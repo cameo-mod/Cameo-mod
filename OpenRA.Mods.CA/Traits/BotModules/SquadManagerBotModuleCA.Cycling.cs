@@ -31,11 +31,14 @@ namespace OpenRA.Mods.CA.Traits
 		const int Capacity = 4 * TargetPrioAllocator.MaxTargets;
 		Dictionary<uint, WPos> previous = new(Capacity);
 		Dictionary<uint, WPos> current = new(Capacity);
-		readonly Dictionary<uint, (int Speed, int Hp, bool Leaving)> motion = new(Capacity);
+		readonly Dictionary<uint, (int Speed, int Hp, bool Leaving, bool Repeated)> motion = new(Capacity);
 		readonly Dictionary<uint, (uint Target, int Group, int Band)> restricted = new(TargetPrioAllocator.MaxShooters);
 		readonly uint[] stationary = new uint[TargetPrioAllocator.MaxShooters];
 		readonly int[] pursuit = new int[TargetPrioAllocator.MaxShooters];
 		int previousTick = -1;
+		int observationGap;
+
+		internal bool Fresh(uint id, int horizon) => Active && observationGap > 0 && observationGap <= horizon && motion.TryGetValue(id, out var sample) && sample.Repeated;
 		int threshold;
 		bool complete;
 
@@ -87,11 +90,14 @@ namespace OpenRA.Mods.CA.Traits
 		internal void Observe(uint id, WPos position, WPos centre, int now, int hp)
 		{
 			var delta = 0;
-			if (previous.TryGetValue(id, out var old) && now > previousTick)
+			var repeated = previous.TryGetValue(id, out var old) && now > previousTick;
+			if (repeated)
+			{
 				delta = (position - centre).HorizontalLength - (old - centre).HorizontalLength;
+			}
 
 			current[id] = position;
-			motion[id] = (delta > 0 ? delta / (now - previousTick) : 0, hp, delta > 0);
+			motion[id] = (delta > 0 ? delta / (now - previousTick) : 0, hp, delta > 0, repeated);
 		}
 
 		internal void Prepare(List<Actor> targets, WPos centre, int now, int limit)
@@ -118,6 +124,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			threshold = limit;
 			(previous, current) = (current, previous);
+			observationGap = now - previousTick;
 			previousTick = now;
 			complete = Active = true;
 		}

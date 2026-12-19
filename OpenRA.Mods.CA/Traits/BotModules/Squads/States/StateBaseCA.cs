@@ -159,6 +159,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 					var attack = new Order("Attack", member, Target.FromActor(target), false);
 					manager.TpStage(st, member, attack);
+#if CAMEO_DEV_LOGGING
+					manager.PursuitIssue(st, member, target, reason);
+#endif
 					SquadOrderDoor.Issue(owner.Bot, attack);
 					owner.OrderMemory.Remove(member);
 					if (previous != target)
@@ -177,7 +180,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			foreach (var member in st.Released)
 			{
 				manager.TpCancelMember(owner, member);
-				var destination = releaseTarget;
+				var destination = st.UnsafeRelease?.Contains(member) == true ? Target.FromPos(member.CenterPosition) : releaseTarget;
 				if (st.Cycling != null && st.Cycling.Release(member.ActorID, out var withdrawn))
 				{
 					// Keep the state's AttackMove, but never send it back after the refused actor.

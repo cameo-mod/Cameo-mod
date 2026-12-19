@@ -15,6 +15,7 @@ skip: [SquadManagerBotModuleCA@classic]
 # checked — the P3 hygiene item). Defaults already on in ai.yaml (e.g.
 # DriveMcvRequests) need no entry.
 needs:
+  tp_pursuit_risk_02: [tp_lethal_first_02, cycling_counter]
   tp_lethal_first_02: [tp_alloc_subset, tp_ledger]
   harv_rebuy_hold_01: [harv_safe_01]            # HARV-LOSS-01: the rebuy hold reads the loss memory and the field verdict of harv_safe_01 (inert without it)
   harv_dock_queue_retreat: [harv_safe_01]       # HARV-DOCK-QUEUE-01: the dock-side exemption is read by the harv_safe_01 retreat (inert without HarvesterSafety)
@@ -135,6 +136,7 @@ effect_classes:
   gc_demand_01: capability             # GARRISON-ALL slice 3: the garrison infantry request is sized by all open houses, capped (learned); asks the unit builder, refuses nothing
   gc_garrison_fit: capability          # GARRISON-FIT-01: the garrison fill takes the nearest walker that fits (sorted once per garrison, ActorID tiebreak) instead of stopping at the nearest one that does not; refuses no garrison, sizes the claim only
   cycling_counter: restraint  # CYCLING-COUNTER-01: suppress pursuit pairs for withdrawing targets.
+  tp_pursuit_risk_02: restraint
   tp_lethal_first_02: capability
   tp_alloc_subset: capability          # TP-2 S1c: the chosen target's kill set is refined to the least overkill; frees shooters for other targets, holds nothing back
   tp_ledger: capability                # TP-2 S2-LEDGER: need net of own shots in flight and other squads' reservations; frees shooters, holds back only a target that takes no damage
@@ -719,6 +721,9 @@ groups:
   gc_garrison_fit:                   # GARRISON-FIT-01. Off = the garrison fill stops at the nearest walker when it does not fit, as before.
     GarrisonContestBotModule:
       GarrisonFitNearest: true
+  tp_pursuit_risk_02:
+    SquadManagerBotModuleCA:
+      TargetPrioPursuitRisk: true
   tp_lethal_first_02:
     SquadManagerBotModuleCA:
       TargetPrioLethalFirst: true

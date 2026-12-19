@@ -40,6 +40,11 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		public readonly TargetPrioAllocator Alloc = new();
 		internal CyclingVisit Cycling;
+		internal bool GuardPursuit;
+		internal HashSet<Actor> UnsafeRelease;
+#if CAMEO_DEV_LOGGING
+		internal int PrimaryWindow, SecondaryWindow;
+#endif
 		public Dictionary<Actor, Order> Pending;
 
 		/// <summary>The target this module last ordered each member to attack (07 F4c: the module's own order record).</summary>
@@ -167,6 +172,10 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			Withdraw(st, member);
+#if CAMEO_DEV_LOGGING
+			if (st.GuardPursuit)
+				ShooterOf(member).Origin = default;
+#endif
 			st.Ordered.Remove(member);
 			tpLedger.ForgetShooter(member.ActorID);
 		}
@@ -176,6 +185,11 @@ namespace OpenRA.Mods.CA.Traits
 			if (!TpStates.TryGetValue(owner, out var st) || !TpLethalOn)
 				return;
 
+#if CAMEO_DEV_LOGGING
+			if (st.GuardPursuit)
+				foreach (var member in st.Ordered.Keys)
+					ShooterOf(member).Origin = default;
+#endif
 			CancelQueued(st, tpLedger);
 		}
 
@@ -227,6 +241,9 @@ namespace OpenRA.Mods.CA.Traits
 			public uint ResTarget;
 			public long ResVolley;
 			public int ResOffset;
+#if CAMEO_DEV_LOGGING
+			public PursuitOrigin Origin;
+#endif
 		}
 
 		AblationLatch ablateTpFocusGuerrilla;
@@ -397,7 +414,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// the horizon. <paramref name="modelled"/> is false when a valid armament has no weapon model (not an allocator shooter).
 		/// </summary>
 		long TpVolley(Actor shooter, Actor target, string armor, int horizon, BotWeaponModelTable table, out int impact, out int cycle, out bool modelled,
-			int withdrawal, out bool stationary, out bool unreachable)
+			int withdrawal, out bool stationary, out bool unreachable, TargetPrioSquadState pursuit = null)
 		{
 			impact = 0;
 			cycle = 1;
@@ -408,6 +425,7 @@ namespace OpenRA.Mods.CA.Traits
 			var dist = (target.CenterPosition - shooter.CenterPosition).HorizontalLength;
 			double total = 0;
 			var latest = -1;
+			bool? allowed = null;
 
 			// ChatGPT round 4 FF01: a pool is shared by its armaments, so its ammunition is budgeted ONCE per call (ammo used so far),
 			// and one shot costs the armament's AmmoUsage (not 1).
@@ -474,6 +492,14 @@ namespace OpenRA.Mods.CA.Traits
 				// the horizon are credited, and the impact is the last credited landing (not one arrival for the whole burst).
 				var flight = FlightTicks(arm.Weapon.Projectile, dist);
 				var leave = Math.Max(ready, moveIn);
+				// Check only a moving arm. An in-range weapon on this shooter remains eligible.
+				if (moveIn > 0 && pursuit != null && pursuit.GuardPursuit &&
+					!(allowed ??= SafePursuit(shooter, target, horizon, pursuit.Cycling)))
+				{
+					if (pursuit.Ordered.TryGetValue(shooter, out var last) && last == target)
+						(pursuit.UnsafeRelease ??= new()).Add(shooter);
+					continue;
+				}
 				var fired = weaponBurst - Math.Max(0, Math.Min(arm.Burst, weaponBurst));
 				if (arm.Burst >= weaponBurst)
 					fired = 0;
@@ -564,6 +590,9 @@ namespace OpenRA.Mods.CA.Traits
 			st.Plan.Clear();
 			st.Released.Clear();
 			st.Cycling?.Start();
+			st.UnsafeRelease?.Clear();
+			st.GuardPursuit = GuardPursuit && purpose != TargetPrioPurpose.Strike &&
+				owner.Type is not (SquadCAType.Air or SquadCAType.Naval or SquadCAType.Fighter or SquadCAType.Gunship or SquadCAType.Bomber);
 
 			// FOCUS-FIRE P0 (A, measuring only): a target this squad had members on died since the last visit.
 			if (DecisionLogOn)
@@ -655,6 +684,19 @@ namespace OpenRA.Mods.CA.Traits
 			if (fair ? !tpQuotaGate.Admit(st.Seq, now, measured ? interval : 0, tpPairsUsed, cost, Math.Max(1, Info.TargetPrioPairQuota))
 				: tpPairsUsed > 0 && tpPairsUsed + cost > Math.Max(1, Info.TargetPrioPairQuota))
 			{
+				if (st.GuardPursuit)
+				{
+					foreach (var pair in st.Ordered)
+						if (!StillStationary(pair.Key, pair.Value))
+						{
+							(st.UnsafeRelease ??= new()).Add(pair.Key);
+							st.Released.Add(pair.Key);
+						}
+
+					foreach (var member in st.Released)
+						st.Ordered.Remove(member);
+				}
+
 				KeepLastPlan(st);
 
 				// Fable A3 (row tp_ledger only): the refused squad keeps firing on its last plan, so its shots are sampled and its kept reservations renewed.
@@ -710,6 +752,9 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 				}
 
+#if CAMEO_DEV_LOGGING
+				st.PrimaryWindow = horizon;
+#endif
 				PlanAllocator(owner, st, groups, horizon, margin, interval, table, purpose);
 			}
 			else
@@ -731,7 +776,11 @@ namespace OpenRA.Mods.CA.Traits
 					}
 
 				if (!still && st.Shooters.Contains(kv.Key))
+				{
+					if (st.GuardPursuit && !StillStationary(kv.Key, kv.Value))
+						(st.UnsafeRelease ??= new()).Add(kv.Key);
 					st.Released.Add(kv.Key);
+				}
 			}
 
 			foreach (var a in st.Released)
@@ -891,7 +940,7 @@ namespace OpenRA.Mods.CA.Traits
 					for (var i = 0; i < free.Count; i++)
 					{
 						var volley = TpVolley(free[i], t, armor, horizon, table, out var impact, out var cycle, out var modelled,
-							withdrawal, out var stationary, out var unreachable);
+							withdrawal, out var stationary, out var unreachable, st);
 						if (!modelled || volley <= 0)
 						{
 							if (cycling != null && unreachable && modelled)
@@ -1024,6 +1073,9 @@ namespace OpenRA.Mods.CA.Traits
 				return 0;
 
 			var horizon = TpKnob("tp.sec_horizon_ticks", Info.TargetPrioSecondaryHorizonTicks, 10, 300);
+#if CAMEO_DEV_LOGGING
+			st.SecondaryWindow = horizon;
+#endif
 			var targets = tpSecActors;
 			var count = Math.Min(free.Count, TargetPrioSecondary.MaxShooters);
 			var sec = tpSecondary ??= new TargetPrioSecondary();
@@ -1057,7 +1109,7 @@ namespace OpenRA.Mods.CA.Traits
 
 					evaluated++;
 					var volley = TpVolley(free[i], targets[j], tpSecArmor[j], horizon, table, out var hit, out _, out var modelled,
-						cycling?.Speed(targets[j].ActorID) ?? 0, out var stationary, out _);
+						cycling?.Speed(targets[j].ActorID) ?? 0, out var stationary, out _, st);
 					if (!modelled || volley <= 0 || (cycling != null && !cycling.Allows(free[i].ActorID, sec.TargetId[j])))
 						continue;
 
