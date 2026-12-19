@@ -538,6 +538,31 @@ class FeatureContractRule(unittest.TestCase):
         self.assertEqual(run.total("hold_contract"), 1)
         self.assertEqual({row["contract_error"] for row in lr.diagnostics(run.rstate, run.table)}, {1})
 
+    def test_weights_without_a_contract_hold(self):
+        # Fable 11c6765b docstring note: MapW read without a FeatureContract (a lenient read) is a contract hold, never an adoption.
+        run = Run(15, CONTRACT2)
+        run.game([mk_seat(CONTEXTS[0], 300, (1000, 0))], 1000)
+        if not run.table.has_mapw():
+            self.skipTest("the first game learned no weight")
+        run.table.feature_contract = None
+        before = run.mapw_state()
+        run.game([mk_seat(CONTEXTS[0], 300, (1000, 0))], 1000)
+        self.assertEqual(run.mapw_state(), before)
+        self.assertIsNone(run.table.feature_contract)
+        self.assertEqual(run.total("hold_contract"), 1)
+
+    def test_a_missing_target_entry_is_a_visible_hold(self):
+        # Fable N1 on 11c6765b: _commit never raises KeyError on a target A did not create; it counts hold_no_entry.
+        rstate = lr.RState("0123456789abcdef", 2)
+        table = fla.Table()
+        plan = {"phi": (1, 0), "fc": "0123456789abcdef", "adopt": False,
+                "steps": [("any", {"m.a": 5}, "step", False, 0, 0)]}
+        lr._commit(rstate, table, "k.x", plan)
+        counters = rstate.entry("k.x", "any").counters
+        self.assertEqual(counters["hold_no_entry"], 1)
+        self.assertEqual(counters["evidence_games"], 0)
+        self.assertEqual(table.personalities, {})
+
     def test_a_contract_without_weights_is_adopted(self):
         run = Run(16, CONTRACT2)
         run.table.feature_contract = "0123456789abcdef"

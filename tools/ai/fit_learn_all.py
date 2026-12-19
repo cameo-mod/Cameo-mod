@@ -165,7 +165,8 @@ class Axes:
     def clone(self):
         """A copy of the four axes and of R's weights (LEARN_COUNCIL step 5a: a new personality table seeds R from "any" by A's own seed rule, design 01
         N-2). The opaque `extra` children belong to the stored entry they were read with and are never copied to another entry (a new personality table
-        or a renamed knob starts from the axes only, as LearnKnobAxes.Clone / LearnAllTrainer.Copy). The copy of `mapw` is never read by A's step."""
+        or a renamed knob starts from the axes and R's weights, without `extra`, as LearnKnobAxes.Clone / LearnAllTrainer.Copy). `mapw` is copied on every
+        clone, also on a knob rename (Fable N3 on 11c6765b); A's step never reads it."""
         c = Axes()
         c.global_ = self.global_
         c.own = dict(self.own)

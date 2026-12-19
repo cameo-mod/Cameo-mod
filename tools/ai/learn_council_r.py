@@ -32,9 +32,9 @@ Rules and interpretations (stated for the code review)
   the mean, as in A's step. n_s = 3 + (1 when the seat's observed style is held by T's pre-game entry), the R1 reader's term count; a table
   with no entry yet has w = 0, so u = 0 and n does not matter.
 - Champion A5 (never written by this step): d_s = 0, as design 02 section 5 step 2 says for a promoted A5.
-- FeatureContract (the safe rule): R steps only when the snapshot's FeatureContract equals the run's. A snapshot without one, or one whose
-  weights are all absent, ADOPTS the run's contract at its first R evaluation (nothing learned is re-read against another basis). A
-  snapshot holding MapW keys under another contract is NOT stepped: every weight and the old FeatureContract are kept byte-identical, the
+- FeatureContract (the safe rule): R steps only when the snapshot's FeatureContract equals the run's. A snapshot that holds no MapW weight (with or
+  without a FeatureContract) ADOPTS the run's contract at its first R evaluation (nothing learned is re-read against another basis). A
+  snapshot holding MapW keys under another contract, or under no FeatureContract at all (a lenient read), is NOT stepped: every weight and the old FeatureContract are kept byte-identical, the
   game counts hold_contract and the diagnostics row shows contract_error = 1 (the reader gives R = 1000 there, so u_last stays). Changing a
   contract that carries weights needs a successor snapshot by ruling; the promoter refuses such a change (history_loss).
 - A MapW key is created when its weight first steps away from 0 and is never deleted (it may hold 0 again later), so the promoter's
@@ -70,7 +70,7 @@ DISTINCT_CAP = 64
 R_STATE_ROOT = "learn_council_r_state"
 R_STATE_VERSION = 1
 R_STATE_FILE = "learn_council_r_state.yaml"
-COUNTERS = ("evidence_games", "steps", "zero_steps", "antiwindup", "clamp_hits", "w_clamp_hits", "hold_no_evidence", "hold_no_phi", "hold_contract")
+COUNTERS = ("evidence_games", "steps", "zero_steps", "antiwindup", "clamp_hits", "w_clamp_hits", "hold_no_evidence", "hold_no_phi", "hold_contract", "hold_no_entry")
 CONTRACT_TEXT_HEAD = "learn_council_phi_contract_v1"
 
 
@@ -332,11 +332,15 @@ def _plan(rstate, cstate, table, game_id, knob, seats, kappa_used, rate_pm, eps,
 
 
 def _commit(rstate, table, knob, plan):
-    """After A's step: every target entry exists (A stepped it); write R's weights and the diagnostics."""
+    """After A's step: write R's weights and the diagnostics. A creates every target entry today; a target whose entry is missing anyway is
+    a visible hold (hold_no_entry, Fable N1 on 11c6765b) instead of a KeyError that stops the fitter mid-run."""
     if plan["adopt"]:
         table.feature_contract = plan["fc"]
     for (target, w_new, outcome, at_clamp, w_clamps, u_post) in plan["steps"]:
-        axes = table.personalities[target][knob]
+        axes = table.personalities.get(target, {}).get(knob)
+        if axes is None:
+            rstate.entry(knob, target).counters["hold_no_entry"] += 1
+            continue
         if axes.mapw != w_new:
             axes.mapw = w_new
         e = rstate.entry(knob, target)
