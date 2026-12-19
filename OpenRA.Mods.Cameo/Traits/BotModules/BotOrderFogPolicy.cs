@@ -33,7 +33,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	{
 		AblationLatch ablate;
 #if CAMEO_DEV_LOGGING
-		readonly Player player;
+		readonly OpenRA.Player player;
 		int lastCandidateFogTick = -1;
 #endif
 
@@ -45,7 +45,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 		}
 
-		public bool ExactFor(Player player) => Info.Enabled && !IsTraitDisabled && !ablate.Off(player, AblationIds.BotOrderFogExact);
+		public bool ExactFor(OpenRA.Player player) => Info.Enabled && !IsTraitDisabled && !ablate.Off(player, AblationIds.BotOrderFogExact);
 
 #if CAMEO_DEV_LOGGING
 		public void TargetRefused(string reason)
