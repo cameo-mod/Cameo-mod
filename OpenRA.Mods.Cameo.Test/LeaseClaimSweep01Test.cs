@@ -61,10 +61,28 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TeamLeadCountingReadsUseTheReadPredicate()
 		{
 			var teamLead = Source(Bots + "SquadManagerBotModuleCA.TeamLead.cs");
-			Assert.That(Count(teamLead, "TeamLeadJoinableRead"), Is.EqualTo(5), "the definition, TeamLeadPoolValue, TeamLeadBlob, and the two TeamLeadPrepare floors");
-			Assert.That(Count(teamLead, "TeamLeadJoinable(u)"), Is.EqualTo(1), "the only claiming call left in this file is the merge take");
+			Assert.That(Count(teamLead, "TeamLeadJoinableRead"), Is.EqualTo(6), "the definition, TeamLeadPoolValue, TeamLeadBlob, the two TeamLeadPrepare floors, and the merge filter");
+			Assert.That(Count(teamLead, "TeamLeadJoinable(u)"), Is.EqualTo(1), "the only claiming call left in this file is the merge take, inside its loop");
 			Assert.That(Body(teamLead, "long TeamLeadPoolValue()", "/// <summary>"), Does.Contain("if (!TeamLeadBarJoinableOn || TeamLeadJoinableRead(u))"));
 			Assert.That(Body(teamLead, "(int Units, long Value) TeamLeadBlob()", "foreach (var s in Squads)"), Does.Contain("Count(TeamLeadJoinableRead)"));
+		}
+
+		// A not-ready batch leaves zero new claims: the merge filters with the read, runs the batch check, and claims only inside its take loop.
+		[Test]
+		public void MergeClaimsOnlyWhatItTakesAndNotAReadyBatchClaimsNothing()
+		{
+			var teamLead = Source(Bots + "SquadManagerBotModuleCA.TeamLead.cs");
+			var merge = Body(teamLead, "bool TeamLeadMergeIntoGatherSquad(", "// A team Rush squad: not the stalemate breaker");
+			Assert.That(merge, Does.Contain("unitsHangingAroundTheBase.Where(u => TeamLeadJoinableRead(u)"), "the filter reads, it does not claim");
+			var batch = merge.IndexOf("BatchReady(joinable.Count", StringComparison.Ordinal);
+			var loop = merge.IndexOf("foreach (var u in joinable)", StringComparison.Ordinal);
+			var claim = merge.IndexOf("TeamLeadJoinable(u)", StringComparison.Ordinal);
+			Assert.That(batch, Is.GreaterThan(0));
+			Assert.That(merge.IndexOf("return false;", batch, StringComparison.Ordinal), Is.LessThan(loop), "a not-ready batch returns before the loop");
+			Assert.That(claim, Is.GreaterThan(loop), "the only claim is inside the take loop");
+			Assert.That(merge.IndexOf("TeamLeadJoinable(", StringComparison.Ordinal), Is.EqualTo(claim), "no claim call precedes the loop");
+			Assert.That(merge, Does.Contain("LedgerClaim(joinDuty, nameof(TeamLeadMergeIntoGatherSquad), \"gather_merge_seq\" + order.Seq, taken);"), "ledger only the taken units");
+			Assert.That(merge, Does.Contain("DutyMapClaim(joinDuty, order.Seq, false, taken);"));
 		}
 
 		[Test]

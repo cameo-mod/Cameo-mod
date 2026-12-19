@@ -157,7 +157,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// ARMY-ONE-ISSUER-01 B1 (sq_rank_enforce): a guard-lent unit joins only its own order (always true for the live order; a closed order's lend goes back to the guard).
 			var joinDuty = order.AllIn ? ArmyDuty.AllIn : ArmyDuty.TeamPush;
-			var joinable = unitsHangingAroundTheBase.Where(u => TeamLeadJoinable(u)
+			var joinable = unitsHangingAroundTheBase.Where(u => TeamLeadJoinableRead(u)
 				&& DutyMayTake(DutyTakeSite.Pool, joinDuty, false, order.Seq, u.Actor, nameof(TeamLeadMergeIntoGatherSquad))).ToList();
 			if (joinable.Count == 0)
 				return false;
@@ -167,22 +167,32 @@ namespace OpenRA.Mods.CA.Traits
 			if (ArmyGroupedJoinOn && !TeamLeadCA.BatchReady(joinable.Count, AllInCA.JoinMinUnits(order.AllIn, Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits)))
 				return false;
 
+			// LEASE-CLAIM-SWEEP-01: the claim comes with the take. Each unit is claimed as it is moved; a unit another module holds by now is skipped and
+			// never walked. Only the taken units are ledgered and counted. Nothing is claimed before the batch check above.
 			var cell = World.Map.CellContaining(TeamLeadRallyOf(squad, order));
+			var taken = new List<UnitWposWrapper>(joinable.Count);
 			foreach (var u in joinable)
 			{
+				if (!TeamLeadJoinable(u))
+					continue;
+
+				taken.Add(u);
 				squad.Units.Add(u);
 				unitsHangingAroundTheBase.Remove(u);
 				bot.QueueOrder(new Order("Move", u.Actor, Target.FromCell(World, cell), false));
 			}
 
-			LedgerClaim(joinDuty, nameof(TeamLeadMergeIntoGatherSquad), "gather_merge_seq" + order.Seq, joinable);
-			DutyMapClaim(joinDuty, order.Seq, false, joinable);
+			if (taken.Count == 0)
+				return false;
+
+			LedgerClaim(joinDuty, nameof(TeamLeadMergeIntoGatherSquad), "gather_merge_seq" + order.Seq, taken);
+			DutyMapClaim(joinDuty, order.Seq, false, taken);
 
 			ReconcileSquadLeases();
 			foreach (var n in notifyIdleBaseUnits)
 				n.UpdatedIdleBaseUnits(unitsHangingAroundTheBase);
 
-			DiagnosticSquadEvent(squad, "team_merge", "seq=" + order.Seq + " units=" + joinable.Count);
+			DiagnosticSquadEvent(squad, "team_merge", "seq=" + order.Seq + " units=" + taken.Count);
 			return true;
 		}
 
