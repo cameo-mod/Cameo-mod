@@ -34,7 +34,7 @@ namespace OpenRA.Mods.Cameo.Test
 		// The registry is YAML and is not linked into the test project; the .cs files are read through the linked source tree.
 		static string RepoFile(string relative) => File.ReadAllText(Path.Combine(RepoRoot(), relative)).Replace("\r\n", "\n");
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => RepoFile(file); // the callers pass repository-relative paths (OpenRA.Mods.CA/...), which the linked source/ copy does not use
 
 		const string SearchPath = "OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/RefinerySiteSearch.cs";
 		const string QueuePath = "OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs";

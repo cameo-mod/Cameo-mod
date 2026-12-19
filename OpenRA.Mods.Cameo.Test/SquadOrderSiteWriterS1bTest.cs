@@ -45,7 +45,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(writer, Does.Contain("void IGameOver.GameOver(World world)"));
 			Assert.That(writer, Does.Contain("WriteSiteRows(world);"));
 			Assert.That(writer, Does.Contain("SquadOrderDoor.DevTakeAndReset()"));
-			var disposing = writer[(writer.IndexOf("void INotifyActorDisposing.Disposing", StringComparison.Ordinal))..];
+			var disposingAt = writer.IndexOf("void INotifyActorDisposing.Disposing", StringComparison.Ordinal);
+			// The Disposing body only: it ends where the WriteSiteRows definition starts (the old slice ran to the end of the file and so always contained that name).
+			var disposing = writer[disposingAt..writer.IndexOf("void WriteSiteRows(World world)", disposingAt, StringComparison.Ordinal)];
 			Assert.That(disposing, Does.Not.Contain("WriteSiteRows"), "disposal is a hand-off only, as in the sibling DEV writers");
 		}
 

@@ -65,7 +65,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var stateBase = Source(Bots + "Squads/States/StateBaseCA.cs");
 			Assert.That(stateBase, Does.Contain("SquadOrderDoor.Issue(owner.Bot, new Order(orderName, null, target, queued, groupedActors: set));"));
 			Assert.That(Count(stateBase, "owner.Bot.QueueOrder(new Order(orderName, null, target, queued, groupedActors: set));"), Is.EqualTo(0), "the funnel's direct queue is gone");
-			Assert.That(Count(stateBase, "SquadOrderDoor.Issue("), Is.EqualTo(1), "one funnel line, so the 18 deduped callers are counted once at this site");
+			Assert.That(Count(stateBase, "SquadOrderDoor.Issue("), Is.EqualTo(5), "the funnel line (the 18 deduped callers are counted once at this site) plus the four later M2-e S2 door sites in StateBaseCA (12-19 integration recount; S1 alone had 1)");
 		}
 	}
 }

@@ -86,7 +86,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(module, Does.Contain("effectiveLack = HarvSafeCA.Lack(effectiveLack, baseIndice.PlayerHarvetserCount, true);"), "the low-effect scan pushes them off");
 
 			var glue = Source("mods/CA/Traits/BotModules/HarvesterBotModuleCA.HarvSafe01.cs");
-			Assert.That(glue, Does.Contain("return safe.Count > 0 ? safe : targets;"), "never stranded: all fields when none is safe");
+			Assert.That(glue, Does.Contain("if (safe.Count > 0)\n\t\t\t\treturn safe;"), "the safe fields when there are any");
+			Assert.That(glue, Does.Contain("return RebuyHoldOn() ? Array.Empty<CPos>() : targets;"), "never stranded: all fields when none is safe, except during a HARV-LOSS-01 rebuy hold (trucks hold at the dock)");
 			Assert.That(glue, Does.Contain("var threat = threatProviders.MergedThreatAt(center, window);"), "the threat map, aged by the window");
 			Assert.That(glue, Does.Contain("if (e.DamageState == DamageState.Dead)"));
 		}

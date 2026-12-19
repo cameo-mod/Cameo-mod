@@ -33,7 +33,7 @@ namespace OpenRA.Mods.Cameo.Test
 		// The registry, switch table and ai.yaml are not linked into the test project; they are read from the repository root.
 		static string RepoFile(string relative) => File.ReadAllText(Path.Combine(RepoRoot(), relative)).Replace("\r\n", "\n");
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => RepoFile(file); // the callers pass repository-relative paths (OpenRA.Mods.CA/...), which the linked source/ copy does not use
 
 		const string SearchPath = "OpenRA.Mods.CA/Traits/BotModules/HarvesterBotModuleCA.HarvSafe01.cs";
 		const string HarvesterPath = "OpenRA.Mods.CA/Traits/BotModules/HarvesterBotModuleCA.cs";
@@ -174,7 +174,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var pin = RepoFile("tools/tests/test_increment_restraint_budget.py");
 
-			Assert.That(pin, Does.Contain("{\"restraint\": 80, \"capability\": 84, \"neutral\": 59}"));
+			Assert.That(pin, Does.Contain("{\"restraint\": 89, \"capability\": 92, \"neutral\": 63}"), "12-19 integration recount; HARV-LOSS moved the pin by one restraint row");
 		}
 	}
 }

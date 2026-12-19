@@ -35,7 +35,7 @@ namespace OpenRA.Mods.Cameo.Test
 		// The YAML and Python switch files are not linked into the test project; the .cs files are read through the linked source tree.
 		static string RepoFile(string relative) => File.ReadAllText(Path.Combine(RepoRoot(), relative)).Replace("\r\n", "\n");
 
-		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+		static string Source(string file) => RepoFile(file); // the callers pass repository-relative paths (OpenRA.Mods.CA/...), which the linked source/ copy does not use
 
 		static int Count(string text, string needle) => Regex.Matches(text, Regex.Escape(needle)).Count;
 
@@ -146,7 +146,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(switches, Does.Contain("\n  enemy_estimate_predict: restraint"), "the effect class (the ratio only falls)");
 			Assert.That(switches, Does.Contain("\n  enemy_estimate_predict: [enemy_estimate]"), "the needs entry: without the estimate pass the group is inert");
-			Assert.That(switches, Does.Contain("\n    SquadManagerBotModuleCA:\n      EnemyEstimatePredict: true\n  air_scout:"), "the spec row, with no stray blank line");
+			Assert.That(switches, Does.Contain("\n    SquadManagerBotModuleCA:\n      EnemyEstimatePredict: true\n  raider_ceiling:"), "the spec row, with no stray blank line (12-19 integration: raider_ceiling follows it in the union order)");
 		}
 	}
 }

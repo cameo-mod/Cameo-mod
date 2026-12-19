@@ -125,7 +125,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(RepoFile(AblationPart), Does.Contain("public const string RaiderCeiling = \"raider_ceiling\";"));
 			Assert.That(switches, Does.Contain("\n  raider_ceiling: restraint"), "the effect class");
-			Assert.That(switches, Does.Contain("\n    SquadManagerBotModuleCA:\n      RaiderCeilingOn: true\n  air_scout:"), "the spec row sits before air_scout");
+			Assert.That(switches, Does.Contain("\n    SquadManagerBotModuleCA:\n      RaiderCeilingOn: true\n  tac_air_edge:"), "the spec row sits right before the next row (12-19 integration: tac_air_edge follows it in the union order)");
 		}
 
 		[Test]

@@ -238,7 +238,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var kit = Source("mods/CA/Traits/BotModules/LearnSignalKit.cs");
 			Assert.That(kit, Does.Not.Contain("static readonly"), "no static state");
-			Assert.That(kit, Does.Not.Contain("static int").And.Not.Contain("static Dictionary").And.Not.Contain("static List"));
+			// No static FIELD of those types (a static method such as LearnRule.Add(int, int) holds no state).
+			Assert.That(kit, Does.Not.Match(@"static\s+(int|long|Dictionary<[^>]*>|List<[^>]*>)\s+\w+\s*(=|;)"));
 			Assert.That(kit, Does.Not.Contain("Random"), "no random draw");
 			Assert.That(kit, Does.Contain("[Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tpublic void Raise(int weight = 1)"), "a note is compiled out of a release caller");
 			Assert.That(kit, Does.Contain("[Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tpublic void Lower(int weight = 1)"));
