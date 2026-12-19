@@ -147,7 +147,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			}
 		}
 
-		// The map vector is per match and the same for every seat. A seat with no provider writes the all-missing vector, so every record carries the contract.
+		// The map vector is per match; each seat reads its own provider, and its distance fields are measured from that seat's own start. A seat with no provider writes the all-missing vector, so every record carries the contract.
 		static ContextFeatureVector MapFeaturesOf(OpenRA.Player p)
 		{
 			foreach (var provider in p.PlayerActor.TraitsImplementing<IBotMapFeatures>())
