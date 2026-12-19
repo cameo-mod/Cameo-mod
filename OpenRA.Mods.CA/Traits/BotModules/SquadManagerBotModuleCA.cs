@@ -2132,10 +2132,34 @@ namespace OpenRA.Mods.CA.Traits
 			return PassesRiskGate(target.Location, attackerValue);
 		}
 
+#if CAMEO_DEV_LOGGING
+		// Shadow samples only the existing endpoint gate; it has no route, loss or order provenance.
+		long attackOpeningsShadowNextTick;
+#endif
+
 		internal bool PassesRiskGate(CPos cell, int attackerValue)
 		{
+#if CAMEO_DEV_LOGGING
+			var sample = DecisionLogOn && World.WorldTick >= attackOpeningsShadowNextTick;
+			var shadowStart = sample ? System.Diagnostics.Stopwatch.GetTimestamp() : 0L;
+#endif
 			var threat = threatProviders.MergedThreatAt(cell);
 			var pass = PassesRiskGate(attackerValue, threat, Info.AttackRiskMargin);
+#if CAMEO_DEV_LOGGING
+			if (sample)
+			{
+				var elapsed = System.Diagnostics.Stopwatch.GetTimestamp() - shadowStart;
+				attackOpeningsShadowNextTick = (long)World.WorldTick + 75;
+				decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", World.WorldTick, ModuleId)
+					.Int("seat", DecisionSeat).Str("topic", "attack_openings_shadow")
+					.Int("cell_x", cell.X).Int("cell_y", cell.Y).Int("attacker_value", attackerValue)
+					.Int("endpoint_threat", threat).Int("legacy_margin_percent", Info.AttackRiskMargin)
+					.Bool("legacy_pass", pass).Str("route_exposure", "unavailable")
+					.Str("predicted_loss", "unavailable").Str("order_provenance", "unavailable")
+					.Long("sample_elapsed_ticks", elapsed)
+					.Long("clock_frequency", System.Diagnostics.Stopwatch.Frequency));
+			}
+#endif
 			if (!pass)
 				AIUtils.BotDebug("AI ({0}): risk gate held a {1}-value squad off {2} (remembered threat {3}, margin {4}%)",
 					Player.ClientIndex, attackerValue, cell, threat, Info.AttackRiskMargin);
