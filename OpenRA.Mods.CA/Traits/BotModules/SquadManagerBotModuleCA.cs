@@ -1175,7 +1175,7 @@ namespace OpenRA.Mods.CA.Traits
 			// UBA-SQUAD-01 S3: off = the book has no listener, so not one call is added to a list write.
 			if (info.SquadLeaseMembership)
 			{
-				squadLeaseAdapter = new SquadLeaseAdapter<Actor, IBotUnitLeases>(claimedBySquads, SquadDoorRegistry, SquadDoorClaim, SquadDoorRelease, SquadDoorBegin, SquadDoorRemovesRefused);
+				squadLeaseAdapter = new SquadLeaseAdapter<Actor, IBotUnitLeases>(claimedBySquads, SquadDoorRegistry, SquadDoorClaim, SquadDoorRelease, SquadDoorBegin, SquadDoorRemovesRefused, SquadDrainKeeps);
 				squadLeaseDoor = squadLeaseAdapter.Door;
 				Members.EnteredIn = squadLeaseAdapter.Entered;
 				Members.Left = squadLeaseAdapter.Left;
@@ -2777,19 +2777,54 @@ namespace OpenRA.Mods.CA.Traits
 				LedgerRelease(nameof(ReleaseDefenders), "defence_over", new[] { u });
 				DutyMapRelease(u);
 				var guerrilla = IsRaiderPick(u.Actor.Info) && Info.JoinGuerrilla > 0 && HarassCapAllows(u.Actor, bot) ? OpenGuerrillaSquad(bot) : null;
+				// M2-e S3b-2b (C1, row squad_remove_drain): with the row on, a transfer to another squad is one door move (leave protectSq, enter the
+				// new squad), so the unit's lease stands and is not dropped and claimed again. Row off: the single add, as before (the unit stays in
+				// protectSq until the Clear: a Double, no door call). A unit that goes to the pool leaves with the drain keep (RemoveFromSquad, keepLease: true).
 				if (guerrilla != null)
 				{
-					guerrilla.Units.Add(u);
+					if (SquadRemoveDrainOn())
+					{
+						using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+						{
+							RemoveFromSquad(protectSq, u, keepLease: false);
+							guerrilla.Units.Add(u);
+						}
+					}
+					else
+						guerrilla.Units.Add(u);
 					LedgerClaim(ArmyDuty.Raid, nameof(ReleaseDefenders), "guerrilla_squad", new[] { u });
 					DutyMapClaim(ArmyDuty.Raid, DutyHold.NoSeq, false, u);
 				}
 				else if (Info.HarasserTypes.Contains(name) && HarassCapAllows(u.Actor, bot))
-					AddToHarassSquad(bot, u);
+				{
+					if (SquadRemoveDrainOn())
+					{
+						using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+						{
+							RemoveFromSquad(protectSq, u, keepLease: false);
+							AddToHarassSquad(bot, u);
+						}
+					}
+					else
+						AddToHarassSquad(bot, u);
+				}
 				else if (Info.FireSupportTypes.Contains(name) && OpenFireSupportSquad(bot) is { } releasedFs)
-					releasedFs.Units.Add(u);
+				{
+					if (SquadRemoveDrainOn())
+					{
+						using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+						{
+							RemoveFromSquad(protectSq, u, keepLease: false);
+							releasedFs.Units.Add(u);
+						}
+					}
+					else
+						releasedFs.Units.Add(u);
+				}
 				else
 				{
 					unitsHangingAroundTheBase.Add(u);
+					RemoveFromSquad(protectSq, u, keepLease: true);
 					LedgerToPool(nameof(ReleaseDefenders), "defender_to_pool", new[] { u });
 					DutyMapToPool(u);
 					if (farFromHome != null && (long)(u.Actor.CenterPosition - homePos).HorizontalLengthSquared > homeRadiusSquared)
@@ -3152,7 +3187,7 @@ namespace OpenRA.Mods.CA.Traits
 						// Another owner holds it — hand the unit off cleanly: out of the
 						// squad and out of activeUnits, so FindNewUnits re-adopts it once
 						// the other module releases.
-						squad.Units.Remove(u);
+						RemoveFromSquad(squad, u, keepLease: false);
 						activeUnits.Remove(a);
 						LedgerHeartbeat("squad_handed_off", a);
 						DutyMapRelease(a);
@@ -3292,10 +3327,17 @@ namespace OpenRA.Mods.CA.Traits
 			RetreatRallyDetach(squad);
 			DiagnosticSquadEvent(squad, "disband");
 			var leases = BotUnitLeases.Of(Player);
+			// S3b-2 (SQUAD-REMOVE-DRAIN, disband): with the row on, a unit still held by this squad keeps its lease through the drain window;
+			// DisbandRemove ends it only when the keep does not take.
+			var drainHeld = leases != null && squadLeaseDoor != null && SquadRemoveDrainOn();
 			if (leases != null)
 				foreach (var u in squad.Units)
+				{
+					if (drainHeld && u.Actor != null && claimedBySquads.Contains(u.Actor))
+						continue;
 					if (u.Actor != null && (claimedBySquads.Remove(u.Actor) | BotMissionLease.ReleasesUnlisted(leases))) // S1 (SQUAD-END-HELD): row on = every unit of the disbanded squad
 						BotMissionLease.EndOwned(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
+				}
 
 			ResolveMissionAttempt(squad, BotMissionAttemptState.Released, BotMissionReasons.Superseded);
 
@@ -3313,7 +3355,12 @@ namespace OpenRA.Mods.CA.Traits
 			LedgerToPool(nameof(DismissSquad), "squad_dismissed_" + squad.Type, squad.Units);
 			DutyMapToPool(squad.Units);
 
-			squad.Units.Clear();
+			// S3b-2 (review N1): the pool add above runs first, so a held unit's release, when the keep does not take, comes after it (in DisbandRemove).
+			if (drainHeld)
+				foreach (var u in squad.Units.ToArray())
+					DisbandRemove(squad, u);
+			else
+				squad.Units.Clear();
 		}
 
 		// Squads kick stuck/blocked units out of their Units list; without a route
