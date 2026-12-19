@@ -5379,6 +5379,8 @@ namespace OpenRA.Mods.CA.Traits
 							? new BaseBuilderQueueEvalCA.CrawlSearchStats()
 							: null;
 #if CAMEO_DEV_LOGGING
+						var evidence = advanceSearch && baseBuilder.CrawlLog.Active ? crawlLaw as ICrawlSearchEvidence : null;
+						var allocatedBefore = evidence == null ? 0 : System.GC.GetAllocatedBytesForCurrentThread();
 						var searchStart = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
 						var toward = advanceSearch
@@ -5391,6 +5393,8 @@ namespace OpenRA.Mods.CA.Traits
 						{
 #if CAMEO_DEV_LOGGING
 							searchStats.ElapsedUs = (System.Diagnostics.Stopwatch.GetTimestamp() - searchStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+							evidence?.ObservePlacementSearch(actorType, crawlAim.Value, searchStats,
+								System.GC.GetAllocatedBytesForCurrentThread() - allocatedBefore);
 #endif
 							// A spent budget is a yield, not a verdict: no park, no base-cell fallback; the building stays queued and the next visit resumes from the cursor.
 							if (searchStats.Yielded)

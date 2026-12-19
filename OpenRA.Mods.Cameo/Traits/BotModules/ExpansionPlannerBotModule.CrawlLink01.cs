@@ -75,6 +75,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Frontier progress (TF-1 NoteDistance saw it): every outstanding link settles and the streak ends.
 		void CrawlLinkCommitmentProgress()
 		{
+#if CAMEO_DEV_LOGGING
+			ObserveCrawlAdvance();
+#endif
 			if (!CrawlLinkCommitmentOn)
 				return;
 
