@@ -1509,8 +1509,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		event System.Action<CPos> IBotTeamMemory.ResourceBeliefChanged
 		{
-			add => teamResource.BeliefChanged += value;
-			remove => teamResource.BeliefChanged -= value;
+			// No joined view (row off, human, disabled, board declined) = no belief to follow: a subscriber is simply never called (its wrapper answers live).
+			add
+			{
+				if (teamResource != null)
+					teamResource.BeliefChanged += value;
+			}
+			remove
+			{
+				if (teamResource != null)
+					teamResource.BeliefChanged -= value;
+			}
 		}
 
 		bool IBotTeamMemory.TryKnownSiteCounts(ResourceMapBotModule map, int index, out int ownUnit, out int ownBase, out int neighbourCount, out int nearbyUnit, out int nearbyBase)

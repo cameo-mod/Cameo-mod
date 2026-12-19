@@ -73,7 +73,12 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Contain("beliefSeam.ResourceBeliefChanged += FallbackDirtyCell;"), "a belief-only change marks the cell dirty like a live change");
 			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.LatchLoad.cs"), Does.Contain("ablateFogResourceSites.Off(player, AblationIds.FogResourceSites);"));
 			Assert.That(Source("mods/CA/Traits/BotModules/IBotTeamMemory.cs"), Does.Contain("event System.Action<CPos> ResourceBeliefChanged;"));
-			Assert.That(Source("mods/Cameo/Traits/BotModules/BotSituation.cs"), Does.Contain("event System.Action<CPos> IBotTeamMemory.ResourceBeliefChanged"));
+			var situation = Source("mods/Cameo/Traits/BotModules/BotSituation.cs");
+			var evt = situation.Substring(situation.IndexOf("event System.Action<CPos> IBotTeamMemory.ResourceBeliefChanged", StringComparison.Ordinal));
+			evt = evt.Substring(0, evt.IndexOf("bool IBotTeamMemory.TryKnownSiteCounts(", StringComparison.Ordinal));
+			Assert.That(evt, Does.Contain("if (teamResource != null)\n					teamResource.BeliefChanged += value;"), "a bot without a joined view subscribes to nothing (teamResource is null for it)");
+			Assert.That(evt, Does.Contain("if (teamResource != null)\n					teamResource.BeliefChanged -= value;"));
+			Assert.That(evt, Does.Not.Contain("=> teamResource."), "no unguarded dereference");
 			Assert.That(Source("mods/Cameo/Traits/BotModules/TeamResourceView.cs"), Does.Contain("public event Action<CPos> BeliefChanged"));
 		}
 
