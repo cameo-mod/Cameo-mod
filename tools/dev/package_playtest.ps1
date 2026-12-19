@@ -99,7 +99,7 @@ set "probe="
 if /i "%~1"=="--verify" (
     if not defined CAMEO_PLAYTEST_VERIFY_DIR exit /b 2
     set "support=%CAMEO_PLAYTEST_VERIFY_DIR%"
-    set "probe=Cameo.VerifyPlaytest=True Game.IntroductionPromptVersion=2 Debug.SystemInformationVersionPrompt=6 Debug.SendSystemInformation=False Game.FetchNews=False"
+    set "probe=Cameo.VerifyPlaytest=True Game.IntroductionPromptVersion=2 Debug.SystemInformationVersionPrompt=6 Debug.SendSystemInformation=False Debug.CheckVersion=False Game.FetchNews=False"
 )
 if not exist "%support%" mkdir "%support%"
 ".\OpenRA.exe" Game.Mod=cameo-dev Engine.EngineDir=. Engine.ModSearchPaths=mods Engine.SupportDir="%support%" %probe%
@@ -157,6 +157,7 @@ Engine $engine
 Extract the entire archive to a short writable path. Keep the files together.
 Windows x64: double-click Start Cameo Playtest.cmd.
 Linux x64 and macOS: from the extracted directory run sh "Start Cameo Playtest.sh".
+If macOS blocks launch, send the warning to the team. Do not disable system security.
 On Apple Silicon use osx-arm64. On Intel Macs use osx-x64.
 The runtime is included. This folder does not need a compiler, SDK or Python.
 Windows was checked at the main menu with a fresh profile and bot decision logging on.
