@@ -61,11 +61,13 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void SourceRequiresTeamArmedAndFullEnemyCoverage()
 		{
-			Assert.That(BotRegionObservation.ChooseSource(true, true, true), Is.EqualTo(BotRegionObservationSource.Team));
-			Assert.That(BotRegionObservation.ChooseSource(true, false, true), Is.EqualTo(BotRegionObservationSource.Own));
-			Assert.That(BotRegionObservation.ChooseSource(false, true, true), Is.EqualTo(BotRegionObservationSource.Own));
-			Assert.That(BotRegionObservation.ChooseSource(false, false, false), Is.EqualTo(BotRegionObservationSource.None));
-			Assert.That(BotRegionObservation.ChooseSource(true, false, false), Is.EqualTo(BotRegionObservationSource.None));
+			Assert.That(BotRegionObservation.ChooseSource(true, true, true, true), Is.EqualTo(BotRegionObservationSource.Team));
+			Assert.That(BotRegionObservation.ChooseSource(true, false, true, false), Is.EqualTo(BotRegionObservationSource.Own));
+			Assert.That(BotRegionObservation.ChooseSource(false, true, true, false), Is.EqualTo(BotRegionObservationSource.Own));
+			Assert.That(BotRegionObservation.ChooseSource(false, false, false, false), Is.EqualTo(BotRegionObservationSource.None));
+			Assert.That(BotRegionObservation.ChooseSource(true, false, false, false), Is.EqualTo(BotRegionObservationSource.None));
+			Assert.That(BotRegionObservation.ChooseSource(true, false, true, true), Is.EqualTo(BotRegionObservationSource.None), "partial board service cannot be labelled own");
+			Assert.That(BotRegionObservation.ChooseSource(false, false, true, true), Is.EqualTo(BotRegionObservationSource.None), "disabled board with served enemies cannot be labelled own");
 		}
 
 		[Test]

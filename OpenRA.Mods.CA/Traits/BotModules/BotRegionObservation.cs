@@ -36,10 +36,10 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		public static BotRegionObservation Unavailable => new(BotRegionObservationStatus.Unavailable, BotRegionObservationSource.None, null, 0);
 
-		/// <summary>Partial coverage is not team-backed; ownAvailable requires a complete own-only view, never a mixed team/own view.</summary>
-		public static BotRegionObservationSource ChooseSource(bool teamArmed, bool everyEnemyCovered, bool ownAvailable) =>
+		/// <summary>Partial team service is never an own-only view. A solo fallback is available only when no relevant enemy is board-served.</summary>
+		public static BotRegionObservationSource ChooseSource(bool teamArmed, bool everyEnemyCovered, bool ownAvailable, bool anyEnemyBoardServed) =>
 			teamArmed && everyEnemyCovered ? BotRegionObservationSource.Team
-				: ownAvailable ? BotRegionObservationSource.Own : BotRegionObservationSource.None;
+				: ownAvailable && !anyEnemyBoardServed ? BotRegionObservationSource.Own : BotRegionObservationSource.None;
 
 		/// <summary>
 		/// Converts owner-supplied evidence to a status. CompleteClearFootprint must represent positive
