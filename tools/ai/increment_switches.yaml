@@ -23,6 +23,7 @@ needs:
   CF_agg_core: [CD_stalemate_breaker]           # IMPL02-AGG-CORE: AggressionOn also needs StalemateBreakerEnabled; without it the group is inert (fail closed)
   CG_agg_team: [CD_stalemate_breaker]           # IMPL02-AGG-TEAM reads the home-threat provider that CD arms; without it the group is inert (fail closed)
   CH_retreat_rally: [CG_agg_team, CF_agg_core]  # A10 RETREAT-RALLY: RetreatRallyOn = AggTeamEnabled && RetreatRallyEnabled && AggressionOn; it reads the agg-core ratio/commit members (CF) and the agg-team defence plan and ally intents (CG); either missing = inert (fail closed), and the applier refuses the arm
+  ab_formula: [enemy_estimate, fight_quote_one] # Typed E1 projection and shared work grant also required at runtime.
   enemy_estimate_predict: [enemy_estimate]    # E1-d: the place strength reads the estimate's UnlocatedAt; without the estimate pass the group is inert (fail closed)
   lease_exact_releases: [lease_mission_callers]  # CONSOLIDATE-FINISH slice R: with mission callers off the squad's End sites are legacy while the door and the modules are exact (a mixed state, never a test state)
   ts_tank_sneak: [pd_director]                  # TANK-SNEAK-01 is an IPressurePlay: without the director it is never asked (fail closed)
@@ -136,6 +137,7 @@ effect_classes:
   gc_scout_01: capability              # GARRISON-ALL slice 2: publishes unexplored probe cells (crawl corridor, middle) to the scout; the scout decides, no order is refused
   gc_demand_01: capability             # GARRISON-ALL slice 3: the garrison infantry request is sized by all open houses, capped (learned); asks the unit builder, refuses nothing
   gc_garrison_fit: capability          # GARRISON-FIT-01: the garrison fill takes the nearest walker that fits (sorted once per garrison, ActorID tiebreak) instead of stopping at the nearest one that does not; refuses no garrison, sizes the claim only
+  ab_formula: capability # Changes relative roll weights only. No candidate exclusion.
   cycling_counter: restraint  # CYCLING-COUNTER-01: suppress pursuit pairs for withdrawing targets.
   tp_pursuit_risk_02: restraint
   tp_lethal_first_02: capability
@@ -1206,6 +1208,9 @@ groups:
   guerrilla_roles:  # GUERRILLA-TYPES-01. Six generic personalities only. Classic retains its original list.
     SquadManagerBotModuleCA:
       GuerrillaRolesOn: true
+  ab_formula: # Requires UnitRoll (no separate registry group), generic typed E1 and E4.
+    UnitBuilderBotModuleCA:
+      ArmyBrainFormula: true
   cycling_counter:  # CYCLING-COUNTER-01. Requires the armed TargetPrioAllocator (tp_alloc).
     SquadManagerBotModuleCA:
       CyclingCounter: true

@@ -165,6 +165,12 @@ namespace OpenRA.Mods.Cameo.Dev
 			if (finished)
 				return;
 
+#if CAMEO_DEV_LOGGING
+			foreach (var source in sources)
+				if (source is UnitBuilderBotModuleCA { HasArmyCapture: true } builder)
+					CallSource(builder, tick, (_, sink) => builder.FinishArmyCapture(sink, tick));
+#endif
+
 			// M0-c: the end row carries the whole-game totals of this sink and the shared queue's counters (all writers), so a read of the end
 			// row alone shows whether the log lost anything. The old two fields are kept as they were.
 #if CAMEO_DEV_LOGGING

@@ -3202,3 +3202,138 @@ learnables:
         sample_floor: 1 game
         switch: cycling_counter
         state: frozen_until_training_gate
+    army.formula.gain:
+        rank: 438
+        name: ARMY-BRAIN S1 FormulaGainPercent frozen prior
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs:UnitBuilderBotModuleCAInfo
+        knob: FormulaGainPercent
+        bounds: min=0,max=200,safety_floor=0,unit=percent
+        prior: 60
+        feature_schema: S.army_mix,E.observed_mix,main_target_style,personality
+        credit_metric: observed_value_trade_per_cost_residual
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: ab_formula
+        state: frozen_until_training_gate
+    army.formula.band_permille:
+        rank: 439
+        name: ARMY-BRAIN S1 FormulaBandPermille frozen prior
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs:UnitBuilderBotModuleCAInfo
+        knob: FormulaBandPermille
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 250
+        feature_schema: S.army_mix,E.observed_mix,main_target_style,personality
+        credit_metric: observed_value_trade_per_cost_residual
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: ab_formula
+        state: frozen_until_training_gate
+    army.step_cost:
+        rank: 440
+        name: ARMY-BRAIN S1 StepCost frozen prior
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs:UnitBuilderBotModuleCAInfo
+        knob: StepCost
+        bounds: min=500,max=5000,safety_floor=500,unit=credits
+        prior: 2000
+        feature_schema: S.army_mix,E.observed_mix,main_target_style,personality
+        credit_metric: observed_value_trade_per_cost_residual
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: ab_formula
+        state: frozen_until_training_gate
+    army.step_max_n:
+        rank: 441
+        name: ARMY-BRAIN S1 StepMaxCount frozen prior
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs:UnitBuilderBotModuleCAInfo
+        knob: StepMaxCount
+        bounds: min=1,max=20,safety_floor=1,unit=units
+        prior: 8
+        feature_schema: S.army_mix,E.observed_mix,main_target_style,personality
+        credit_metric: observed_value_trade_per_cost_residual
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: ab_formula
+        state: frozen_until_training_gate
+    army.range.free_fire_cap_ticks:
+        rank: 442
+        name: ARMY-BRAIN S1 FreeFireCapTicks frozen prior
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs:UnitBuilderBotModuleCAInfo
+        knob: FreeFireCapTicks
+        bounds: min=0,max=1000,safety_floor=0,unit=ticks
+        prior: 250
+        feature_schema: S.army_mix,E.observed_mix,main_target_style,personality
+        credit_metric: observed_value_trade_per_cost_residual
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: ab_formula
+        state: frozen_until_training_gate
+    army.range.unanswered_ticks:
+        rank: 443
+        name: ARMY-BRAIN S1 UnansweredTicks frozen prior
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs:UnitBuilderBotModuleCAInfo
+        knob: UnansweredTicks
+        bounds: min=0,max=1000,safety_floor=0,unit=ticks
+        prior: 250
+        feature_schema: S.army_mix,E.observed_mix,main_target_style,personality
+        credit_metric: observed_value_trade_per_cost_residual
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: ab_formula
+        state: frozen_until_training_gate
+    army.slot.front_q:
+        rank: 444
+        name: ARMY-BRAIN S1 SlotFrontPercentile frozen prior
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs:UnitBuilderBotModuleCAInfo
+        knob: SlotFrontPercentile
+        bounds: min=0,max=100,safety_floor=0,unit=percentile
+        prior: 60
+        feature_schema: S.army_mix,E.observed_mix,main_target_style,personality
+        credit_metric: role_projection_disagreement
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: ab_formula
+        state: frozen_until_training_gate
+    army.slot.back_q:
+        rank: 445
+        name: ARMY-BRAIN S1 SlotBackPercentile frozen prior
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs:UnitBuilderBotModuleCAInfo
+        knob: SlotBackPercentile
+        bounds: min=0,max=100,safety_floor=0,unit=percentile
+        prior: 75
+        feature_schema: S.army_mix,E.observed_mix,main_target_style,personality
+        credit_metric: role_projection_disagreement
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: ab_formula
+        state: frozen_until_training_gate
+    army.slot.fast_q:
+        rank: 446
+        name: ARMY-BRAIN S1 SlotFastPercentile frozen prior
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.cs:UnitBuilderBotModuleCAInfo
+        knob: SlotFastPercentile
+        bounds: min=0,max=100,safety_floor=0,unit=percentile
+        prior: 75
+        feature_schema: S.army_mix,E.observed_mix,main_target_style,personality
+        credit_metric: role_projection_disagreement
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: ab_formula
+        state: frozen_until_training_gate
