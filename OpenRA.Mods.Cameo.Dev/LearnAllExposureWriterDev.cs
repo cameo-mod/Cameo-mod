@@ -42,6 +42,10 @@ namespace OpenRA.Mods.Cameo.Traits
 		bool active;
 		bool done;
 
+		// LEARN-READ-END-GAP-01: the bot seats are fixed at load, while WinState is still undefined. GameOver reads this list and never re-tests Spectating,
+		// which is true for any player with a decided WinState, so every bot seat of a decided game used to be skipped.
+		readonly List<int> botSeats = new List<int>();
+
 		public LearnAllExposureWriterDev(LearnAllExposureWriterDevInfo info)
 		{
 			this.info = info;
@@ -61,6 +65,11 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			// Game order for the fitter: the start time in unix seconds (games of one host never overlap, and the fitter needs a strictly rising seq).
 			seq = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+			botSeats.Clear();
+			for (var i = 0; i < world.Players.Length; i++)
+				if (IsBotSeat(world.Players[i]))
+					botSeats.Add(i);
+
 			active = true;
 		}
 
@@ -89,12 +98,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			done = true;
 			var lines = new List<string>();
 			var dropped = 0;
-			for (var i = 0; i < world.Players.Length; i++)
+			foreach (var i in botSeats)
 			{
 				var p = world.Players[i];
-				if (!IsBotSeat(p))
-					continue;
-
 				var module = Module(p);
 				if (module == null)
 				{

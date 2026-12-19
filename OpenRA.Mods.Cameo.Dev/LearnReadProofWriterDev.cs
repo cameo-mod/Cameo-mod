@@ -38,6 +38,16 @@ namespace OpenRA.Mods.Cameo.Traits
 		string uid;
 		bool done;
 
+		// LEARN-READ-END-GAP-01: the bot seats are fixed once at load. The end phase reads this list and does not re-test
+		// Player.Spectating, which is true for any player with a decided WinState, so every end row used to be skipped.
+		readonly List<BotSeat> botSeats = new List<BotSeat>();
+
+		sealed class BotSeat
+		{
+			public string Seat;
+			public LearnAllBotModule Module;
+		}
+
 		void IWorldLoaded.WorldLoaded(World world, WorldRenderer renderer)
 		{
 			if (!world.WorldActor.Trait<CameoLogHub>().Sink.Enabled)
@@ -53,6 +63,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			try
 			{
 				writer = new AiQueuedJsonlWriter("learn_read_proof_" + uid + ".jsonl", "learn_read_proof");
+				CaptureBotSeats(world);
 				WritePhase(world, "load");
 				writer.Flush(world.WorldTick);
 			}
@@ -101,17 +112,27 @@ namespace OpenRA.Mods.Cameo.Traits
 			writer = null;
 		}
 
-		void WritePhase(World world, string phase)
+		// Load time only: WinState is still undefined here, so Spectating is false for every bot seat. The end phase reads botSeats and never re-tests it.
+		void CaptureBotSeats(World world)
 		{
+			botSeats.Clear();
 			foreach (var p in world.Players)
 			{
 				if (!(p.IsBot && !p.NonCombatant && !p.Spectating))
 					continue;
 
-				var module = p.PlayerActor.TraitsImplementing<LearnAllBotModule>().FirstOrDefault();
-
 				// Join keys of the exposure record (Sonnet R1): game_id = the same uid, seat = LearnAllExposure.SeatId (0-based player index).
 				var seat = LearnAllExposure.SeatId(Array.IndexOf(world.Players, p));
+				botSeats.Add(new BotSeat { Seat = seat, Module = p.PlayerActor.TraitsImplementing<LearnAllBotModule>().FirstOrDefault() });
+			}
+		}
+
+		void WritePhase(World world, string phase)
+		{
+			foreach (var entry in botSeats)
+			{
+				var module = entry.Module;
+				var seat = entry.Seat;
 				if (module == null)
 				{
 					writer.TryWrite(SeatRow(world, phase, seat, null, 0, 0));
