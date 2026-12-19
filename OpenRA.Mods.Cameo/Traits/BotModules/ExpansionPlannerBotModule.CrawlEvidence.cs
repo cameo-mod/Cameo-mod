@@ -56,7 +56,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			if (CrawlDecisionLogOn)
-				decisionHub.Decisions.Commit(CrawlEvidenceLine(phase));
+			{
+				var line = CrawlEvidenceLine(phase);
+				if (phase == "censored")
+				{
+					var cause = crawlCommitIndex < 0 ? "released" :
+						crawlCommitIndex == observedCrawlGoal ? "new_episode" : "goal_switch";
+					if (crawlParkedUntil.TryGetValue(observedCrawlGoal, out var until) && until > world.WorldTick)
+						cause = crawlParkWhy.TryGetValue(observedCrawlGoal, out var why) ? why : "parked";
+
+					line.Str("cause", cause);
+				}
+
+				decisionHub.Decisions.Commit(line);
+			}
 			observedCrawlGoal = observedCrawlRequest = observedCrawlBlock = -1;
 		}
 
@@ -70,15 +83,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void ICrawlSearchEvidence.ObservePlacementSearch(string item, CPos aim, BaseBuilderQueueEvalCA.CrawlSearchStats stats, long bytes)
 		{
 			if (!CrawlDecisionLogOn || observedCrawlGoal < 0 || observedCrawlGoal != crawlCommitIndex ||
-				Target is not FieldScore field || field.Index != observedCrawlGoal || crawlTargetEdge != aim)
+				Target is not FieldScore field || field.Index != observedCrawlGoal)
 				return;
 
-			if (observedCrawlBlock < 0 && stats.Outcome == BaseBuilderQueueEvalCA.CrawlOutcome.TemporarilyBlocked)
+			var mismatch = crawlTargetEdge != aim;
+			if (!mismatch && observedCrawlBlock < 0 && stats.Outcome == BaseBuilderQueueEvalCA.CrawlOutcome.TemporarilyBlocked)
 				observedCrawlBlock = world.WorldTick;
 
 			// Timing and allocation cover the full visit. Revalidated counts the actual revisited cells.
 			decisionHub.Decisions.Commit(CrawlEvidenceLine("search")
-				.Str("item", item).Int("aim_x", aim.X).Int("aim_y", aim.Y)
+				.Bool("aim_mismatch", mismatch).Str("item", item).Int("aim_x", aim.X).Int("aim_y", aim.Y)
 				.Str("outcome", stats.Outcome.ToString()).Str("cause", stats.Cause)
 				.Int("generation", stats.Generation).Int("visit", stats.Visits)
 				.Int("scanned", stats.Scanned).Int("revalidated", stats.Revalidated)
