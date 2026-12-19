@@ -13,6 +13,11 @@
     <Compile Remove="CrawlAdvanceSearchTest.cs" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Superseded by PerfUbSharedQueuesLifetimeTest.cs. Keep the pinned source bytes. -->
+    <Compile Remove="PerfUbSharedQueuesTest.cs" />
+    <!-- Superseded by ProductionCensusLifetimeTest.cs. Keep the pinned source bytes. -->
+    <Compile Remove="ProductionCensusTest.cs" />
+
     <ProjectReference Include="../OpenRA.Mods.CA/OpenRA.Mods.CA.csproj" />
     <ProjectReference Include="../OpenRA.Mods.Cameo/OpenRA.Mods.Cameo.csproj" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/AblationSpec.cs" Link="Dev/AblationSpec.cs" />
