@@ -224,6 +224,29 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void AThreatenedOwnFieldCountsAsCoreAndLivesWithTheAnchor()
+		{
+			var main = RepoFile(Bots + "SquadManagerBotModuleCA.cs");
+			var protectOwn = Between(main, "void ProtectOwn(Actor attacker)", "if (DefendArbiterOn)");
+			Assert.That(protectOwn, Does.Contain("protectSq.ProtectAnchorIsField = ProtectLeashOn && ProtectAnchorIsFieldRaise(victim);"));
+			Assert.That(main, Does.Contain("protectSq.ProtectAnchor = null;\n\t\t\tprotectSq.ProtectAnchorIsField = false;\n"), "the field flag is cleared with the anchor");
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(main, @"ProtectAnchorIsField = ").Count, Is.EqualTo(2), "one writer in ProtectOwn, one clear in the release");
+
+			var world = RepoFile(Bots + "SquadManagerBotModuleCA.ProtectLeash.cs");
+			Assert.That(world, Does.Contain("victim != null && victim.Info.HasTraitInfo<HarvesterInfo>()"), "a field raise is a harvester raise, from trait info, no type list");
+
+			// The cap: within the field's leash the home cap holds, so only the anchor leash binds a field raise.
+			var beyond = Between(world, "internal bool ProtectBeyond(", "internal CPos ProtectReturnCell(");
+			Assert.That(beyond, Does.Contain("if (squad.ProtectAnchorIsField)\n\t\t\t\t\treturn false;"));
+			Assert.That(beyond.IndexOf("squad.ProtectAnchorIsField", StringComparison.Ordinal), Is.GreaterThan(beyond.IndexOf("BeyondLeash(ProtectLeashCA.DistanceCells(", StringComparison.Ordinal)),
+				"the anchor leash is checked before the field skips the home cap");
+
+			var back = Between(world, "internal CPos ProtectReturnCell(", "internal void ProtectDiag(");
+			Assert.That(back, Does.Contain("squad.ProtectAnchorIsField && squad.ProtectAnchor is { } field"));
+			Assert.That(back, Does.Contain("return field;"));
+		}
+
+		[Test]
 		public void TheRowIsOffByDefaultAndArmedInEveryGenericBlock()
 		{
 			var info = RepoFile(Bots + "SquadManagerBotModuleCAInfo.ProtectLeash.cs");

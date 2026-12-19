@@ -46,6 +46,9 @@ namespace OpenRA.Mods.CA.Traits
 			return initialBaseCenter;
 		}
 
+		/// <summary>True when the raise came from an own harvester under fire: the protected point is a threatened own field, and it counts as core (Orchestrator). Info stays readable on a dead actor.</summary>
+		internal static bool ProtectAnchorIsFieldRaise(Actor victim) => victim != null && victim.Info.HasTraitInfo<HarvesterInfo>();
+
 		void RefreshProtectHome()
 		{
 			var now = World.WorldTick;
@@ -96,22 +99,38 @@ namespace OpenRA.Mods.CA.Traits
 			return ProtectLeashCA.NearestCells(cell.X, cell.Y, CollectionsMarshal.AsSpan(protectHomeXs), CollectionsMarshal.AsSpan(protectHomeYs));
 		}
 
-		/// <summary>True when the cell is beyond the leash from the squad's protected point, or beyond it from the nearest own base building (the cap).</summary>
+		/// <summary>True when the cell is beyond the leash from the squad's protected point, or beyond it from the nearest own base building (the cap).
+		/// A threatened own field counts as core: when the protected point is a field, it is a home point too, so the cap is the nearer of the field and the nearest building.
+		/// The cell is already within the leash of the field here, so the cap holds and only the anchor leash binds.</summary>
 		internal bool ProtectBeyond(SquadCA squad, CPos cell, int leash)
 		{
-			if (squad.ProtectAnchor is { } anchor && ProtectLeashCA.BeyondLeash(ProtectLeashCA.DistanceCells(cell.X, cell.Y, anchor.X, anchor.Y), leash))
-				return true;
+			if (squad.ProtectAnchor is { } anchor)
+			{
+				if (ProtectLeashCA.BeyondLeash(ProtectLeashCA.DistanceCells(cell.X, cell.Y, anchor.X, anchor.Y), leash))
+					return true;
+
+				if (squad.ProtectAnchorIsField)
+					return false;
+			}
 
 			return ProtectLeashCA.BeyondLeash(ProtectHomeCells(cell), leash);
 		}
 
-		/// <summary>The cell a squad beyond its leash walks back to: the own base building nearest to it (the protected point when no home building is known).</summary>
+		/// <summary>The cell a squad beyond its leash walks back to: the own base building nearest to it (the protected point when no home building is known).
+		/// When the protected point is a threatened own field (it counts as core), the field is a return point too and the nearer of the two wins.</summary>
 		internal CPos ProtectReturnCell(SquadCA squad, CPos from)
 		{
 			RefreshProtectHome();
 			var index = ProtectLeashCA.NearestIndex(from.X, from.Y, CollectionsMarshal.AsSpan(protectHomeXs), CollectionsMarshal.AsSpan(protectHomeYs));
 			if (index >= 0)
-				return new CPos(protectHomeXs[index], protectHomeYs[index]);
+			{
+				var home = new CPos(protectHomeXs[index], protectHomeYs[index]);
+				if (squad.ProtectAnchorIsField && squad.ProtectAnchor is { } field
+					&& ProtectLeashCA.DistanceCells(from.X, from.Y, field.X, field.Y) < ProtectLeashCA.DistanceCells(from.X, from.Y, home.X, home.Y))
+					return field;
+
+				return home;
+			}
 
 			return squad.ProtectAnchor ?? initialBaseCenter;
 		}

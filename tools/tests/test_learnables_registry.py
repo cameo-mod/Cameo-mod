@@ -102,7 +102,11 @@ class LearnabilityRegistryTests(unittest.TestCase):
         self.assertGreaterEqual(len(records), BASE_RANK_COUNT)
         ranks = []
         switch_text = (ROOT / "tools" / "ai" / "increment_switches.yaml").read_text(encoding="utf-8")
-        known_switches = set(re.findall(r"(?m)^  ([A-Z]{2}_[a-z0-9_]+|ref_learn|raid_path_threat):", switch_text))
+        # A known switch is any group key (two-space indent) under the top-level `groups:` section.
+        # The old whitelist (two capital letters + underscore, plus two fixed names) rejected the
+        # lower-case group names (air_scout, bomber_damage_targets) that later rows registered.
+        groups_text = switch_text.split("\ngroups:\n", 1)[1]
+        known_switches = set(re.findall(r"(?m)^  ([A-Za-z0-9_]+):", groups_text))
 
         required_fields = (
             "rank", "name", "owner", "bounds", "feature_schema",

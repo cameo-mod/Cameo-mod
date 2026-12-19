@@ -2801,6 +2801,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			protectSq.Units.Clear();
 			protectSq.ProtectAnchor = null;
+			protectSq.ProtectAnchorIsField = false;
 			protectionRally = null;
 			protectionHoldUntilTick = -1;
 			protectionQuietSinceTick = -1;
@@ -4720,6 +4721,9 @@ namespace OpenRA.Mods.CA.Traits
 			protectOwnVictim = null;
 			if (ProtectLeashOn)
 				protectSq.ProtectAnchor = ProtectAnchorCell(victim, attacker);
+
+			// PROTECT-LEASH-01: a threatened own field (a harvester raise) counts as core, so the home cap does not pull the squad off the field it was raised for.
+			protectSq.ProtectAnchorIsField = ProtectLeashOn && ProtectAnchorIsFieldRaise(victim);
 
 			if (DefendArbiterOn)
 				ArbiterProtectOwn(attacker, protectTarget, victim, protectSq);
