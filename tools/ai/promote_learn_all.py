@@ -8,6 +8,8 @@ candidate may replace the accepted file, and replaces it atomically.
 Gates (each failure leaves the accepted file untouched; exit code in brackets):
   [2] the candidate (or an existing accepted file) is not a valid snapshot (parse_text_strict: version, ranges, no duplicates, LastSeq == max Games seq, no orphan Applied keys);
   [3] the candidate would LOSE history: every game, applied key and knob of the accepted snapshot must still be in the candidate, and LastSeq may not go down (never reset);
+      LEARN_COUNCIL step 1 (Parse rule): every additive key counts as history too, so the schema Version may not go down and every opaque entry the accepted snapshot
+      carries (an unknown top-level entry or an unknown knob child of a newer version) must still be in the candidate;
   [4] nothing new: the candidate is byte-identical to the accepted file, or holds no knob at all (an empty snapshot never replaces a learned one).
 A missing accepted file is the one first-use case (the candidate becomes the accepted snapshot). The prior accepted file is kept next to the candidate as
 learn_all.accepted.before.<LastSeq>.yaml (never overwritten) and the decision is appended to learn_all_promote.log next to the candidate.
@@ -29,9 +31,14 @@ def read(path):
 
 
 def history_loss(old, new):
-    """Returns a message when `new` drops anything `old` holds, else None."""
+    """Returns a message when `new` drops anything `old` holds, else None. Opaque entries (Parse rule) are compared by key: present, not their bytes."""
     if new.last_seq is None or (old.last_seq is not None and new.last_seq < old.last_seq):
         return "LastSeq goes down (%s -> %s)" % (old.last_seq, new.last_seq)
+    if max(new.version, f.VERSION) < max(old.version, f.VERSION):
+        return "the schema Version goes down (%d -> %d)" % (old.version, new.version)
+    for key in sorted(old.extra):
+        if key not in new.extra:
+            return "opaque entry %s is missing" % key
     for game, seq in old.games.items():
         if new.games.get(game) != seq:
             return "game %s (seq %s) is missing or changed" % (game, seq)
@@ -47,6 +54,9 @@ def history_loss(old, new):
                 for key in old_map:
                     if key not in new_map:
                         return "scope entry %s@%s of %s %s is missing" % (label, key, personality, knob)
+            for key in sorted(old_axes.extra):
+                if key not in new_axes.extra:
+                    return "opaque field %s of %s %s is missing" % (key, personality, knob)
     return None
 
 
