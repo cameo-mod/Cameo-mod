@@ -1,0 +1,37 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License,
+ * either version 3 of the License, or (at your option) any later version.
+ * For more information, see COPYING.
+ */
+#endregion
+
+namespace OpenRA.Mods.CA.Traits
+{
+	/// <summary>
+	/// CLEAR-PLAN-CELLS-01 phase 1a (USER 12-18: a planned footprint blocked only by friendly units is cleared, never re-planned): the ONE occupant classifier.
+	/// It says who holds a footprint cell, from this player's side. Pure: it reads the ownership and the diplomatic relation only. The planned-cell rule and the
+	/// DEV crawl log both read it, so there is one copy. The relation is the one the DEV log has always used: own; else neutral for a non-combatant owner;
+	/// else the player's relationship to the owner.
+	/// </summary>
+	public static class PlanCellOccupant
+	{
+		public enum Relation { Own, Ally, Enemy, Neutral }
+
+		public static Relation Of(Player player, Actor occupant)
+		{
+			if (occupant.Owner == player)
+				return Relation.Own;
+
+			if (occupant.Owner.NonCombatant)
+				return Relation.Neutral;
+
+			var relationship = player.RelationshipWith(occupant.Owner);
+			return relationship == PlayerRelationship.Ally ? Relation.Ally
+				: relationship == PlayerRelationship.Enemy ? Relation.Enemy
+				: Relation.Neutral;
+		}
+	}
+}
