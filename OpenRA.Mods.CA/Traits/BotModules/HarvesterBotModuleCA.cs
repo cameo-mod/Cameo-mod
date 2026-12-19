@@ -176,7 +176,7 @@ namespace OpenRA.Mods.CA.Traits
 			"(rank 419, prior 300). A truck merely queued in a reservation retreats under fire like any other. Needs HarvesterSafety. Off = any reserved truck is exempt, as before.")]
 		public readonly bool HarvDockQueueRetreat = false;
 
-		[Desc("HARV-DOCK-QUEUE-01: the 'at its dock' radius in cells (a truck docking or next in line). A footprint threshold, not a learned knob.")]
+		[Desc("HARV-DOCK-QUEUE-01: the 'at its dock' radius in cells (a truck docking or next in line). STRUCTURAL: a dock footprint threshold, not a learned knob.")]
 		public readonly int HarvDockNearCells = 3;
 
 		[Desc("HARV-SAFE-01: the prior of the learned knob harv.safe_danger_ticks: the danger window of an attacked field, the threat memory age read, and the ",
@@ -1348,10 +1348,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		// The retreat of an attacked harvester (the old response body, shared with HARV-SAFE-01): a loaded one docks at the closest refinery; an empty one
 		// steps clear of the refinery entrance and resumes at the next resource FindNextResource picks.
-		// HARV-DOCK-QUEUE-01: ignoreHost is the dock a queued truck holds a reservation at; the retreat goes to another dock (null = any, as before).
-		void RetreatToDock(IBot bot, Actor self, DockClientManager dockClientManager, IDockHost ignoreHost = null)
+		void RetreatToDock(IBot bot, Actor self, DockClientManager dockClientManager)
 		{
-			var dock = dockClientManager.ClosestDock(ignoreHost, forceEnter: true, ignoreOccupancy: true);
+			var dock = dockClientManager.ClosestDock(null, forceEnter: true, ignoreOccupancy: true);
 			if (dock == null)
 				return;
 

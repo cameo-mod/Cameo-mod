@@ -163,6 +163,7 @@ namespace OpenRA.Mods.CA.Traits
 				var cost = self.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 				harvLoss[key] = (DecayedLossAt(key, now, HarvDangerTicks()) + cost, now);
 				harvRetreatTick.Remove(self.ActorID);
+				HarvDockForget(self);
 				HarvSafeRow("harvester_lost", key, cost, 0);
 
 				// HARV-LOSS-01: a lost truck opens the rebuy hold for its learned window.
@@ -214,19 +215,14 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 			}
 
-			// HARV-DOCK-QUEUE-01: the dock a queued truck holds a reservation at (null unless the row retreats a queued truck); the retreat leaves it.
-			IDockHost queuedAt = null;
+			// HARV-DOCK-QUEUE-01 (row on): the episode response owns the dock cases; it stamps the cooldown only when it orders a move.
+			if (HarvDockQueueRowOn)
+				return HarvDockRetreat(bot, self, dockClientManager, now);
+
 			if (dockClientManager.ReservedHostActor != null)
 			{
-				if (DockReservedExempt(self, dockClientManager, now))
-				{
-					HarvDockRefusal(self, dockClientManager, now);
-					return false;
-				}
-
-				// HARV-DOCK-QUEUE-01: a queued truck retreats; the order below ends its reservation (the move aborts the dock activity).
-				HarvDockRow(self, dockClientManager, "queue_retreat", now);
-				queuedAt = dockClientManager.ReservedHost;
+				HarvSafeRefusal(self, "dock_reserved");
+				return false;
 			}
 
 			harvRetreatTick[self.ActorID] = now;
@@ -234,7 +230,7 @@ namespace OpenRA.Mods.CA.Traits
 				foreach (var id in harvRetreatTick.Where(kv => now - kv.Value >= HarvSafeCA.RetreatCooldownTicks).Select(kv => kv.Key).ToList())
 					harvRetreatTick.Remove(id);
 
-			RetreatToDock(bot, self, dockClientManager, queuedAt);
+			RetreatToDock(bot, self, dockClientManager);
 			return true;
 		}
 

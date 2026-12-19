@@ -59,15 +59,22 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(module, Does.Contain("public readonly int HarvDockNearCells = 3;"));
 
 			var glue = Source("mods/CA/Traits/BotModules/HarvesterBotModuleCA.HarvSafe01.cs");
-			Assert.That(glue, Does.Contain("if (DockReservedExempt(self, dockClientManager, now))"), "the dock-reserved exemption goes through the row");
-			Assert.That(glue, Does.Contain("HarvDockRow(self, dockClientManager, \"queue_retreat\", now);"), "a queued truck is logged as it retreats");
-			Assert.That(glue, Does.Contain("RetreatToDock(bot, self, dockClientManager, queuedAt);"), "a queued truck retreats to another dock, not its own queue");
-			Assert.That(module, Does.Contain("var dock = dockClientManager.ClosestDock(ignoreHost, forceEnter: true, ignoreOccupancy: true);"), "the ignored host is the reserved one");
+			Assert.That(glue, Does.Contain("if (HarvDockQueueRowOn)\n\t\t\t\treturn HarvDockRetreat(bot, self, dockClientManager, now);"), "the row owns the dock cases");
+			Assert.That(glue, Does.Contain("HarvSafeRefusal(self, \"dock_reserved\");"), "row off: the old refusal, as before");
+			Assert.That(glue, Does.Contain("HarvDockForget(self);"), "a truck that dies under attack ends its episode");
 
 			var row = Source("mods/CA/Traits/BotModules/HarvesterBotModuleCA.HarvDockQueue01.cs");
 			Assert.That(row, Does.Contain("bool HarvDockQueueRowOn => Info.HarvDockQueueRetreat && HarvSafeOn && !ablateHarvDockQueue.Off(player, AblationIds.HarvDockQueueRetreat);"));
-			Assert.That(row, Does.Contain("if (!HarvDockQueueRowOn)\n\t\t\t\treturn true;"), "row off: the old exemption, as before");
 			Assert.That(row, Does.Contain("RefineryLearn.Resolve(harvSafeKnobs, HarvSafeCA.DockPatienceKnob"), "the patience is learned");
+			Assert.That(row, Does.Contain("ClosestDock(host ?? (spent ? ep.Dock : null), forceEnter: true, ignoreOccupancy: true)"), "the dock the truck may not return to");
+			Assert.That(row, Does.Contain("if (changed)\n\t\t\t\t\tep.HostChanges++;"), "one dock change per episode is counted");
+			Assert.That(row, Does.Contain("bool StepClearOf("), "the step-clear fallback when no other dock may be used");
+			Assert.That(row, Does.Contain("HarvDockRow(self, dock, \"retreat\", ep, now, ref ep.LoggedMoved);"), "a log row only when an order is issued");
+			Assert.That(row, Does.Contain("harvDockEpisodes.Remove(id);"), "the episode map is pruned");
+			Assert.That(row, Does.Not.Contain("harvEpisodeTick"), "no unused DEV field outside the logging");
+
+			var ai = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "packaging", "ai.yaml")).Replace("\r\n", "\n");
+			Assert.That(ai, Does.Contain("\t\tHarvDockQueueRetreat: true\n"), "armed in the generic block (USER: arm all)");
 			Assert.That(row, Does.Contain("WDist.FromCells(Info.HarvDockNearCells).Length"), "the near radius is read from Info");
 		}
 	}

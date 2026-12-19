@@ -21,20 +21,31 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
-	// HARV-DOCK-QUEUE-01 (row harv_dock_queue_retreat; PT1219 finding, CM_01 ruling 12-19). The dock-reserved exemption of HARV-SAFE-01 held for any truck with a
-	// dock reservation, and a reservation is a queue slot: a truck queued behind a docked truck under fire never retreated. With the row on, the exemption holds
-	// only for a truck at its dock (docking, unloading, or next in line within HarvDockNearCells) and only for harv.dock_patience_ticks (learned, rank 419).
-	// A queued truck retreats like any other; the retreat order ends its reservation.
-	// Reservation age: ticks since the first hit under fire at this reservation (set on hits, so a lower bound on the true reservation age).
+	// HARV-DOCK-QUEUE-01 (row harv_dock_queue_retreat; PT1219 finding, CM_01 ruling 12-19). With the row on, the attack response of a harvester is decided per
+	// EPISODE (the hits of one truck under fire, no more than EpisodeGapTicks apart):
+	// - at its dock, the truck keeps it for the learned patience of its episode (harv.dock_patience_ticks, rank 419);
+	// - otherwise (queued, or the patience is spent) it retreats to another dock: at most one dock change per episode, never to a dock whose field is
+	//   under the danger window;
+	// - when no such dock exists, it steps clear of the dock it holds (the move aborts the dock activity and ends the reservation). An order is counted (cooldown,
+	//   log) only when one is issued.
+	// One episode age per truck: a dock change does not restart it, so the truck cannot ping-pong between two docks.
 	public partial class HarvesterBotModuleCA
 	{
+		// One open episode of a truck under fire: its first and last hit, the dock it last held, its dock changes, and which rows were logged (DEV).
+		sealed class HarvDockEpisode
+		{
+			public int Since;
+			public int LastHit;
+			public IDockHost Dock;
+			public int HostChanges;
+			public bool LoggedRefused;
+			public bool LoggedMoved;
+		}
+
 		AblationLatch ablateHarvDockQueue;
 
-		// Per own harvester: the reservation host it was first hit under and the tick of that first hit.
-		readonly Dictionary<uint, (IDockHost Host, int Since)> harvDockSince = new();
-
-		// Per own harvester: the tick of its last refused or retreating hit (the open episode; DEV logging only).
-		readonly Dictionary<uint, int> harvEpisodeTick = new();
+		// Per own harvester: its open episode (pruned by the episode gap; removed when it dies under attack).
+		readonly Dictionary<uint, HarvDockEpisode> harvDockEpisodes = new();
 
 		bool HarvDockQueueRowOn => Info.HarvDockQueueRetreat && HarvSafeOn && !ablateHarvDockQueue.Off(player, AblationIds.HarvDockQueueRetreat);
 
@@ -45,7 +56,7 @@ namespace OpenRA.Mods.CA.Traits
 				HarvSafeCA.MaxDockPatience);
 		}
 
-		// The truck is at its dock: docking, unloading, or next in line within the near radius of the dock it reserved.
+		// The truck is at its dock: docking, unloading, or next in line within the near radius of the dock it holds.
 		bool AtDock(Actor self, IDockHost host)
 		{
 			var near = WDist.FromCells(Info.HarvDockNearCells).Length;
@@ -53,61 +64,122 @@ namespace OpenRA.Mods.CA.Traits
 			return delta.HorizontalLengthSquared <= (long)near * near;
 		}
 
-		// True = the truck keeps the dock-reserved exemption and is refused. Row off: always true, as before.
-		bool DockReservedExempt(Actor self, DockClientManager dockClientManager, int now)
+		// The episode of this hit: a new one when the truck has none open (its last hit is more than the gap ago). Records the hit.
+		HarvDockEpisode DockEpisodeAt(Actor self, int now, out bool fresh)
 		{
-			if (!HarvDockQueueRowOn)
-				return true;
+			var open = harvDockEpisodes.TryGetValue(self.ActorID, out var ep);
+			fresh = !open || HarvSafeCA.NewEpisode(true, ep.LastHit, now);
+			if (fresh)
+			{
+				if (harvDockEpisodes.Count > 512)
+					foreach (var id in harvDockEpisodes.Where(kv => HarvSafeCA.NewEpisode(true, kv.Value.LastHit, now)).Select(kv => kv.Key).ToList())
+						harvDockEpisodes.Remove(id);
 
-			var host = dockClientManager.ReservedHost;
-			if (host == null)
+				ep = new HarvDockEpisode { Since = now };
+			}
+
+			ep.LastHit = now;
+			harvDockEpisodes[self.ActorID] = ep;
+			return ep;
+		}
+
+		// A truck that died under attack ends its episode (the gap prune covers the rest).
+		void HarvDockForget(Actor self) => harvDockEpisodes.Remove(self.ActorID);
+
+		// The attack response with the row on (called from HarvSafeRetreat after the claim, air and dock-presence checks and the retreat cooldown).
+		// True = an order was issued (the cooldown is stamped and a row logged only then).
+		bool HarvDockRetreat(IBot bot, Actor self, DockClientManager dock, int now)
+		{
+			var ep = DockEpisodeAt(self, now, out _);
+			var host = dock.ReservedHost;
+			if (host != null)
+				ep.Dock = host;
+
+			var patience = DockPatienceTicks();
+			var age = now - ep.Since;
+			var spent = age > patience;
+
+			// A truck at its dock keeps it for the patience of its episode.
+			if (host != null && HarvSafeCA.DockExempt(AtDock(self, host), age, patience))
+			{
+				HarvDockRow(self, dock, "retreat_refused", ep, now, ref ep.LoggedRefused);
+				return false;
+			}
+
+			// The dock the truck may not return to: the one it holds or queues at; once the patience is spent, the episode's last dock.
+			var pick = dock.ClosestDock(host ?? (spent ? ep.Dock : null), forceEnter: true, ignoreOccupancy: true);
+			var target = pick?.Trait;
+			var loaded = !self.Trait<Harvester>().IsEmpty;
+			var changed = target != null && ep.Dock != null && target != ep.Dock;
+			var threatened = target != null && FieldThreatenedAt(world.Map.CellContaining(target.DockPosition));
+			var toTarget = loaded && target != null && (!changed || (ep.HostChanges == 0 && !threatened));
+
+			if (toTarget)
+			{
+				if (!HarvestOrderMayIssue(self))
+					return false;
+
+				if (changed)
+					ep.HostChanges++;
+
+				ep.Dock = target;
+				bot.QueueOrder(new Order("ForceDock", self, Target.FromActor(pick.Value.Actor), false));
+			}
+			else
+			{
+				// Steps clear of the dock held (or the dock the episode last held); the move ends the reservation.
+				var own = host ?? ep.Dock;
+				if (own == null || !StepClearOf(bot, self, own))
+					return false;
+			}
+
+			harvRetreatTick[self.ActorID] = now;
+			if (harvRetreatTick.Count > 512)
+				foreach (var id in harvRetreatTick.Where(kv => now - kv.Value >= HarvSafeCA.RetreatCooldownTicks).Select(kv => kv.Key).ToList())
+					harvRetreatTick.Remove(id);
+
+			HarvDockRow(self, dock, "retreat", ep, now, ref ep.LoggedMoved);
+			return true;
+		}
+
+		// Steps a truck clear of the entrance of the dock it holds. The move aborts the dock activity, which ends the reservation. False = no valid cell or no order.
+		bool StepClearOf(IBot bot, Actor self, IDockHost host)
+		{
+			if (!HarvestOrderMayIssue(self))
 				return false;
 
-			if (!harvDockSince.TryGetValue(self.ActorID, out var seen) || seen.Host != host)
+			var mobile = self.Trait<Mobile>();
+			var deliveryLoc = world.Map.CellContaining(host.DockPosition);
+			var preferredRetreatLoc = deliveryLoc + self.Trait<Harvester>().Info.UnblockCell;
+			bool IsValidRetreatLoc(CPos loc)
 			{
-				seen = (host, now);
-				harvDockSince[self.ActorID] = seen;
+				return loc != deliveryLoc &&
+					mobile.CanEnterCell(loc, check: BlockedByActor.Immovable) &&
+					mobile.CanStayInCell(loc) &&
+					mobile.PathFinder.PathMightExistForLocomotorBlockedByImmovable(
+						mobile.Locomotor, self.Location, loc);
 			}
 
-			return HarvSafeCA.DockExempt(AtDock(self, host), now - seen.Since, DockPatienceTicks());
+			var retreatLoc = mobile.NearestCell(preferredRetreatLoc, IsValidRetreatLoc, 1, 5);
+			if (!IsValidRetreatLoc(retreatLoc))
+				return false;
+
+			bot.QueueOrder(new Order("Move", self, Target.FromCell(world, retreatLoc), false));
+			return true;
 		}
 
+		// One row per episode and event kind (DEV logging only). ep_age = ticks since the episode's first hit; queued = reserved at a dock now.
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
-		void HarvDockRefusal(Actor self, DockClientManager dockClientManager, int now)
+		void HarvDockRow(Actor self, DockClientManager dock, string evt, HarvDockEpisode ep, int now, ref bool logged)
 		{
 #if CAMEO_DEV_LOGGING
-			if (!HarvDockQueueRowOn)
-			{
-				HarvSafeRefusal(self, "dock_reserved");
-				return;
-			}
-
-			HarvDockRow(self, dockClientManager, "retreat_refused", now);
-#endif
-		}
-
-		// One row per episode (a truck's refused or retreating hits no more than HarvSafeCA.EpisodeGapTicks apart), with the fields the PT1219 logs lacked.
-		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
-		void HarvDockRow(Actor self, DockClientManager dockClientManager, string evt, int now)
-		{
-#if CAMEO_DEV_LOGGING
-			if (decisionHub?.Decisions.Enabled != true)
+			if (decisionHub?.Decisions.Enabled != true || logged)
 				return;
 
-			var open = harvEpisodeTick.TryGetValue(self.ActorID, out var last);
-			var newEpisode = HarvSafeCA.NewEpisode(open, last, now);
-			harvEpisodeTick[self.ActorID] = now;
-			if (!newEpisode)
-				return;
-
-			if (harvEpisodeTick.Count > 512)
-				foreach (var id in harvEpisodeTick.Where(kv => now - kv.Value > HarvSafeCA.EpisodeGapTicks).Select(kv => kv.Key).ToList())
-					harvEpisodeTick.Remove(id);
-
-			var host = dockClientManager.ReservedHost;
+			logged = true;
+			var host = dock.ReservedHost;
 			var indice = resourceMapModule?.FindClosestIndiceFromCPos(self.Location);
 			var health = self.TraitOrDefault<Health>();
-			var age = harvDockSince.TryGetValue(self.ActorID, out var seen) ? now - seen.Since : -1;
 			var near = host != null && AtDock(self, host);
 
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
@@ -118,9 +190,10 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("indice_x", indice?.IndiceIndex.X ?? -1)
 				.Int("indice_y", indice?.IndiceIndex.Y ?? -1)
 				.Int("load", self.Trait<Harvester>().Fullness)
-				.Int("dock_id", dockClientManager.ReservedHostActor != null ? (int)dockClientManager.ReservedHostActor.ActorID : -1)
-				.Int("res_age", age)
+				.Int("dock_id", dock.ReservedHostActor != null ? (int)dock.ReservedHostActor.ActorID : -1)
+				.Int("ep_age", now - ep.Since)
 				.Int("near", near ? 1 : 0)
+				.Int("queued", host != null ? 1 : 0)
 				.Int("hp_pct", health != null && health.MaxHP > 0 ? health.HP * 100 / health.MaxHP : 100));
 #endif
 		}
