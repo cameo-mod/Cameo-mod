@@ -4554,8 +4554,8 @@ namespace OpenRA.Mods.CA.Traits
 				// park knob's ticks since the first full walk (Opus F1(b)): then the search ends in the proven verdict (cause *_timeout) and the planner parks the target, which recovers after the park.
 				crawlStream.Finish(advanceStats, world.WorldTick, baseBuilder.RefineryLawProvider()?.CrawlSearchBoundTicks ?? 0);
 
-				// CLEAR-PLAN 1b part 2a: a placed cell ends the placement attempt (the wait and the timed-out cells start afresh)
-				if (found.HasValue)
+				// CLEAR-PLAN 1b part 2a: a placed cell ends the placement attempt (the wait and the timed-out cells start afresh); a probe has no side effects, so it never resets
+				if (found.HasValue && !clearPlanProbing)
 					ClearPlanReset();
 
 				if (found.HasValue)
