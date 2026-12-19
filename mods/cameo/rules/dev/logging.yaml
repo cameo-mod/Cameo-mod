@@ -8,6 +8,8 @@ World:
 	AiSituationLogWriterDev:
 	InsuranceTelemetryDev:
 	AiEngagementLogWriterDev:
+	# L9 truth fields (LEARN_READINESS_02_PLAN_ADDENDUM_01 section C): cameo-ai-truth-<key>.jsonl, the true region values, army centres, garrisons and enemy contacts the estimates are scored against offline.
+	TruthFieldsWriterDev:
 	InfantryRejectCsvWriterDev:
 	AiPlacementLogWriterDev:
 	RaidHarvLogWriterDev:
