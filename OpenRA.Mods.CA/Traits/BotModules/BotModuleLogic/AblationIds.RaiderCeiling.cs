@@ -14,5 +14,6 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		// RAIDER-ELIG-01 (switch row raider_ceiling): the raider cost ceiling runs only while this row is on. Row off = no ceiling; the derived eligibility stays.
 		public const string RaiderCeiling = "raider_ceiling";
+		public const string GuerrillaRoles = "guerrilla_roles";
 	}
 }

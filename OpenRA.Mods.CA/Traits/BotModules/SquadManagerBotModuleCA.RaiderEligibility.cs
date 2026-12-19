@@ -17,26 +17,28 @@ namespace OpenRA.Mods.CA.Traits
 {
 	public partial class SquadManagerBotModuleCA
 	{
-		// RAIDER-ELIG-01 (rank 389, switch row raider_ceiling): the written list is retired for the generic personalities (DerivedRaiders); @classic keeps its written list. A unit is a guerrilla
-		// raider when the derived roles (IBotUnitRoles, the Cameo classifier) give it Skirmisher and it is mobile ground:
-		// not a building, not aircraft, not naval. ClassifyRoles never gives an aircraft Skirmisher (the aircraft branch
-		// returns first), so no flyer is a raider. Expected role outcome for flyers, pinned in RaiderEligibilityTest:
-		// Gunship, Fighter or Bomber, never Skirmisher, never Scout.
+		// GUERRILLA-TYPES-01: BotRoleSets fills the declared guerrilla set once at rules load.
+		// The statistical classifier skips actors with declared roles, so check both sources.
+		AblationLatch ablateGuerrillaRoles;
+
 		internal bool IsGuerrillaRaider(ActorInfo ai)
 		{
-			// @classic keeps its written list (A/B reference, Orchestrator ruling). The derived eligibility is for the generic personalities.
-			if (!Info.DerivedRaiders)
-				return ai != null && Info.GuerrillaTypes.Contains(ai.Name);
-
 			if (ai == null || !ai.HasTraitInfo<MobileInfo>() || ai.HasTraitInfo<BuildingInfo>() || ai.HasTraitInfo<AircraftInfo>())
 				return false;
 
 			if (ai.TraitInfoOrDefault<MobileInfo>()?.Locomotor == "naval")
 				return false;
 
-			// F3 fallback (Orchestrator ruling): with no role provider the declared guerrilla role (the written list) stands.
+			var declared = Info.GuerrillaTypes.Contains(ai.Name);
+			if (declared && Info.GuerrillaRolesOn && !ablateGuerrillaRoles.Off(Player, AblationIds.GuerrillaRoles))
+				return true;
+
+			// Classic has no statistical path. Preserve the generic F3 fallback when no provider is enabled.
+			if (!Info.DerivedRaiders)
+				return false;
+
 			if (ActorRoles is not { } roles)
-				return Info.GuerrillaTypes.Contains(ai.Name);
+				return declared;
 
 			return roles.TryGetValue(ai.Name, out var set) && set.Contains(BotUnitRole.Skirmisher);
 		}
