@@ -177,6 +177,12 @@ namespace OpenRA.Mods.Cameo.Traits
 			public long GoCalls;
 			public long GoTicks;
 			public long GoAllocBytes;
+
+			// PERF-WARMUP-01 (record only, uncapped): JIT compilation on the sim thread inside the module's calls (JitInfo, current thread), total and inside
+			// the calls of 5 ms or more after tick 10. Says whether a late spike was cold code. TimeSpan ticks.
+			public long JitTicks;
+			public long JitMethods;
+			public long JitTicksOver5After10;
 		}
 
 		readonly Dictionary<IBotTick, ModuleStat> moduleWindow = [];
@@ -206,15 +212,30 @@ namespace OpenRA.Mods.Cameo.Traits
 			readonly int gen1;
 			readonly int gen2;
 
-			GcStamp(long pauseTicks, int gen0, int gen1, int gen2)
+			// PERF-WARMUP-01 (DEV, record only): this thread's JIT counters (System.Runtime.JitInfo, currentThread: true), so a timed span says how much
+			// of it was compiling cold code on the sim thread. Other threads' compiles (tier-1 background, log worker) are not counted.
+			readonly int jitMethods;
+			readonly long jitTicks;
+
+			GcStamp(long pauseTicks, int gen0, int gen1, int gen2, int jitMethods, long jitTicks)
 			{
 				this.pauseTicks = pauseTicks;
 				this.gen0 = gen0;
 				this.gen1 = gen1;
 				this.gen2 = gen2;
+				this.jitMethods = jitMethods;
+				this.jitTicks = jitTicks;
 			}
 
-			public static GcStamp Now() => new(GC.GetTotalPauseDuration().Ticks, GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2));
+			public static GcStamp Now() => new(GC.GetTotalPauseDuration().Ticks, GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2),
+				System.Runtime.JitInfo.GetCompiledMethodCount(currentThread: true), System.Runtime.JitInfo.GetCompilationTime(currentThread: true).Ticks);
+
+			/// <summary>Methods this thread compiled since the stamp, and their compile time in TimeSpan ticks.</summary>
+			public (int Methods, long Ticks) DeltaJit()
+			{
+				var now = Now();
+				return (now.jitMethods - jitMethods, now.jitTicks - jitTicks);
+			}
 
 			public (int Gen0, int Gen1, int Gen2) DeltaCounts()
 			{
@@ -992,6 +1013,9 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		void RecordModuleCall(IBotTick t, long ticks, GcStamp gcStart, long allocThread, long allocProc)
 		{
+			// PERF-WARMUP-01: read once, first thing after the call, and kept for the slow row of the same call (RecordSlowCall), so neither row
+			// counts the recorders' own first-run compiles.
+			lastCallJit = gcStart.DeltaJit();
 			var over10 = ticks * 1000 >= 10 * Stopwatch.Frequency ? 1 : 0;
 			var over5 = ticks * 1000 >= 5 * Stopwatch.Frequency;
 
@@ -1001,6 +1025,13 @@ namespace OpenRA.Mods.Cameo.Traits
 			var after10 = !over && world.WorldTick > 10;
 			Bump(moduleWindow, t, ticks, over10, over5, after10, allocThread, allocProc, over);
 			Bump(moduleTotal, t, ticks, over10, over5, after10, allocThread, allocProc, over);
+			if (!over && moduleTotal.TryGetValue(t, out var jitStat))
+			{
+				jitStat.JitTicks += lastCallJit.Ticks;
+				jitStat.JitMethods += lastCallJit.Methods;
+				if (over5 && after10)
+					jitStat.JitTicksOver5After10 += lastCallJit.Ticks;
+			}
 
 			// SPIKE-FRANS-01: every AI shares one client index and prints the same player name, so the seat is its internal name and actor id.
 			tickModuleTicks += ticks;
@@ -1008,8 +1039,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			tickModuleCalls.Add((label, ticks));
 			if (info.ModuleSpikeLogMs > 0 && ticks * 1000 >= info.ModuleSpikeLogMs * Stopwatch.Frequency)
 				Log.Write("debug", string.Format(System.Globalization.CultureInfo.InvariantCulture,
-					"[BOT-MODULE-SPIKE][WT {0}] seat={1}#{2} module={3} = {4:F1} ms {5}",
-					world.WorldTick, player.InternalName, player.PlayerActor.ActorID, label, Ms(ticks), gcStart.Since()));
+					"[BOT-MODULE-SPIKE][WT {0}] seat={1}#{2} module={3} = {4:F1} ms {5} jit[methods={6} ms={7:F1}]",
+					world.WorldTick, player.InternalName, player.PlayerActor.ActorID, label, Ms(ticks), gcStart.Since(),
+					lastCallJit.Methods, TimeSpan.FromTicks(lastCallJit.Ticks).TotalMilliseconds));
 		}
 
 		// One line when a whole bot tick (visit) is slow: the modules' share, the order drain, and the remainder (queue delivery, slot phase,
@@ -1108,10 +1140,12 @@ namespace OpenRA.Mods.Cameo.Traits
 				foreach (var m in rows)
 					Log.Write("perf", string.Format(System.Globalization.CultureInfo.InvariantCulture,
 						"{0} scope=game module={1} total_ms={2:F1} calls={3} max_ms={4:F2} ge10ms={5}"
-						+ " ge5ms={6} ge5ms_after10={7} alloc_kb={8:F0} alloc_max_kb={9:F0} alloc_proc_kb={10:F0} go_calls={11} go_ms={12:F1} go_alloc_kb={13:F0}",
+						+ " ge5ms={6} ge5ms_after10={7} alloc_kb={8:F0} alloc_max_kb={9:F0} alloc_proc_kb={10:F0} go_calls={11} go_ms={12:F1} go_alloc_kb={13:F0}"
+						+ " jit_ms={14:F1} jit_methods={15} jit_ms_ge5_after10={16:F1}",
 						head, m.Name, Ms(m.Stat.Ticks), m.Stat.Calls, Ms(m.Stat.MaxTicks), m.Stat.Over10Ms,
 						m.Stat.Over5Ms, m.Stat.Over5MsAfter10, Kb(m.Stat.AllocBytes), Kb(m.Stat.AllocMaxBytes), Kb(m.Stat.AllocProcBytes),
-						m.Stat.GoCalls, Ms(m.Stat.GoTicks), Kb(m.Stat.GoAllocBytes)));
+						m.Stat.GoCalls, Ms(m.Stat.GoTicks), Kb(m.Stat.GoAllocBytes),
+						TimeSpan.FromTicks(m.Stat.JitTicks).TotalMilliseconds, m.Stat.JitMethods, TimeSpan.FromTicks(m.Stat.JitTicksOver5After10).TotalMilliseconds));
 
 				// One row for the time no module timer sees (2c d): whole bot tick - modules - order drain.
 				Log.Write("perf", string.Format(System.Globalization.CultureInfo.InvariantCulture,
