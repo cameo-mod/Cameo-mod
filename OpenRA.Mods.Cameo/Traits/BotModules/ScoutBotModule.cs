@@ -923,7 +923,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (region < 0)
 					continue;
 
-				var bonus = (int)((long)oreAgeWeight * Math.Min(view.OldestEverAgeTicks, 2500) / 2500);
+				var bonus = OreAgeScore(oreAgeWeight, view.OldestEverAgeTicks);
 				if (!result.TryGetValue(region, out var previous) || bonus > previous)
 					result[region] = bonus;
 			}
@@ -931,7 +931,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return result;
 		}
 
+		internal static int OreAgeScore(int weight, int age) =>
+			(int)((long)Math.Clamp(weight, 0, 3000) * Math.Clamp(age, 0, 2500) / 2500);
+
 		static int OreAgeBonus(Dictionary<int, int> bonuses, int index) => bonuses != null && bonuses.TryGetValue(index, out var value) ? value : 0;
+
 		bool IsResourceSite(RegionMemory regions, int index)
 		{
 			var count = resourceMap.GetIndicesLength();

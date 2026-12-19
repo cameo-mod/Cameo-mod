@@ -111,5 +111,14 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(now, Does.Contain("board.TryAt(cell, tick, out type, out amount, out _);"), "an unseen cell is answered from the remembered record");
 			Assert.That(Source("mods/Cameo/Traits/BotModules/BotSituation.cs"), Does.Contain("return FogResourceViewOn && teamResource.TryNow(cell, player.World.WorldTick, out type, out amount);"));
 		}
+		[Test]
+		public void OreAgeInterestIsBoundedAndZeroForFreshOrMissingMemory()
+		{
+			Assert.That(OpenRA.Mods.Cameo.Traits.BotModules.ScoutBotModule.OreAgeScore(1000, 0), Is.EqualTo(0));
+			Assert.That(OpenRA.Mods.Cameo.Traits.BotModules.ScoutBotModule.OreAgeScore(1000, 1250), Is.EqualTo(500));
+			Assert.That(OpenRA.Mods.Cameo.Traits.BotModules.ScoutBotModule.OreAgeScore(1000, 5000), Is.EqualTo(1000));
+			Assert.That(OpenRA.Mods.Cameo.Traits.BotModules.ScoutBotModule.OreAgeScore(-1, 2500), Is.EqualTo(0));
+			Assert.That(OpenRA.Mods.Cameo.Traits.BotModules.ScoutBotModule.OreAgeScore(4000, 2500), Is.EqualTo(3000));
+		}
 	}
 }

@@ -1,4 +1,4 @@
-# Learnability manifest, sourced from the 40-row fleet LEARN_CATALOG_2026-10-06.md.
+﻿# Learnability manifest, sourced from the 40-row fleet LEARN_CATALOG_2026-10-06.md.
 # Rows are priors: offline-fitted and reviewed. The DEV runtime learner (LearnAllBotModule) adjusts them
 # game by game, and release play uses the last accepted snapshot. Ranges state the
 # accepted parameter domain; safety_floor records the lower invariant the consumer
