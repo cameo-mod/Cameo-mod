@@ -156,7 +156,7 @@ class Records(unittest.TestCase):
         self.assertIsNone(raw["base_builder"]["raw"]["power_deficit_share"])  # no source on master
         self.assertIsNone(raw["raid"]["raw"]["lane_entropy"])
 
-    def test_no_decision_log_scores_perf_only(self):
+    def test_no_decision_log_retains_perf_without_ranking(self):
         with tempfile.TemporaryDirectory() as tmp:
             logs = pathlib.Path(tmp)
             _write_no_dlog_game(logs)
@@ -169,7 +169,8 @@ class Records(unittest.TestCase):
         self.assertEqual(s["out_note"], "NO_DECISION_LOG")
         self.assertEqual(s["S_perf"], 50.0)
         self.assertTrue(s["perf_partial"])
-        self.assertEqual(s["S"], 50.0)
+        self.assertIsNone(s["S"])
+        self.assertEqual(bs.aggregate([rec])["unit_builder"]["n"], 0)
 
     def test_no_decision_log_games_are_skipped_by_default(self):
         # F1: cameo-ai-matches.jsonl is cumulative; without the flag a matches-only game is not scored at all.
@@ -202,6 +203,7 @@ class EngdropSeats(unittest.TestCase):
                 row("seat", 0, index=0, name="Neutral", faction="allies", non_combatant=True)]
         rows += [row("seat", 0, index=i, name=f"Bot {i}", faction="allies", non_combatant=False) for i in (1, 2, 3)]
         rows += [row("series", 300, "modular_bot", seat=i, cash=500, resources=0, us=100) for i in (1, 2, 3)]
+        rows += [row("slow", 600, "EngineerBotModule", seat=3, us=3000)]
         rows += [row("decision", 700, "engineer", seat=1, topic="capture", decision="assigned"),  # seat 1 tried
                  row("decision", 700, "engineer", seat=2, topic="capture", decision="refused", reason="route_refused"),
                  row("end", 30000, "decision_log")]  # seat 3: no capture row at all
@@ -241,6 +243,9 @@ class EngdropSeats(unittest.TestCase):
             self.assertIsNone(self._eng(recs, 3)["raw"]["capture_attempts"])
             self.assertIsNone(recs[3]["scores"]["engineer"]["S_out"])
             self.assertEqual(recs[3]["scores"]["engineer"]["out_note"], "NO_DATA")
+            self.assertIsNotNone(recs[3]["scores"]["engineer"]["S_perf"])
+            self.assertIsNone(recs[3]["scores"]["engineer"]["S"])
+            self.assertEqual(bs.aggregate([recs[3]])["engineer"]["n"], 0)
             self.assertNotIn("ENGINEER_TARGETS_UNOBSERVED", self._eng(recs, 2)["flags"])
             self.assertIn("ZERO_ACTIVITY", self._eng(recs, 2)["flags"])  # its own refused row names a target
 

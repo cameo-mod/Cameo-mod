@@ -6,7 +6,8 @@ Scoring (design section 3). Each metric m has a raw value v_m per bot per game a
 tools/ai/scorecard.yaml (measurement settings, not learnables): s_m = clamp(100 (v - bad) / (good - bad), 0, 100).
 S_out = weighted mean of the module's outcome metrics with data, S_perf = the same over the perf metrics; either is
 "partial" when less than half of its weight has data. Headline S = min(S_out, S_perf) when both exist. A module with no
-outcome signal reads "N/A (no signal)", never 100. Aggregate = median over bots and games, spread = MAD.
+outcome signal reads "N/A (no signal)", never 100. NO_DATA (unobserved engineer targets) and NO_DECISION_LOG retain
+perf diagnostics without a headline. Aggregate = median over bots and games, spread = MAD.
 
 Sources (C# writers at master fef4cb229; all read line by line, read-only):
   decision log  Logs/cameo-bot-decision-*.jsonl (BotDecisionLog.cs:82-151, schema v1: v, kind, t, module, ..., seq)
@@ -729,7 +730,8 @@ def score_module(mcfg: dict, perf_cfg: dict, entry: dict, team: bool) -> dict:
     else:
         out_note = NA if s_out is None else ("partial" if out_partial else "")
     both = [s for s in (s_out, s_perf) if s is not None]
-    return {"S": min(both) if both else None, "S_out": s_out, "S_perf": s_perf, "out_note": out_note,
+    headline = min(both) if both and out_note not in ("NO_DATA", "NO_DECISION_LOG") else None
+    return {"S": headline, "S_out": s_out, "S_perf": s_perf, "out_note": out_note,
             "perf_partial": perf_partial, "subs": {**out_subs, **perf_subs}, "flags": flags}
 
 
