@@ -112,6 +112,7 @@ effect_classes:
   harv_safe_01: restraint            # HARV-SAFE-01 (PT1217 row 6): harvesters avoid unsafe fields (attacked in the danger window, remembered threat, decayed rebuild losses >= field value), retreat per harvester when attacked, an attack evacuates the field once; restraint under M13: an unsafe field is refused to a harvester the old choice would have sent there
   mcv_promo_gate_01: restraint         # MCV-PROMO-GATE-01 (PT1217 row 7): an expansion MCV waits for the army floor and a spare factory; point items (promotions) are ordered only while points exceed the queued and ordered ones, and an unlock waits for a standing producer of a unit it unlocks; the learned max hold exits; restraint under M13: it holds MCVs and unlocks the old code started
   econ_state_01: restraint             # PROD-FIX-01: outside the Surplus economy state S8, S10 and the rescue's non-power picks are held (M13: a hold part = restraint); no reserve, no full-cost test
+  clear_plan_move_off_01: restraint  # CLEAR-PLAN-CELLS-01 1b part 2a (USER 12-18; Orchestrator 12-19): a planned footprint held only by own mobile units keeps its cell and the search does not move on; the units are moved off within a bounded wait (M13: a hold part = restraint)
   bq_order_01: restraint               # BQ-ORDER-01: a wanted production building (first barracks, or Surplus with none in flight) holds the crawl link back in the Building queue until it is in flight or the learned window ends (M13: withholds a link = restraint)
   econ_headroom_01: capability          # PROD-OPENER-01: income plus the spendable bank share against what the busy unit queues spend opens Surplus, so new production starts in Balanced too (M13: adds production = capability)
   upg_army_floor_exit_01: capability  # PROD-FIX-02 D: the upgrade army floor gets a learned time exit (one paid start, then the timer restarts) and never holds an unlocking item; releases a hold, adds none
@@ -1115,6 +1116,10 @@ groups:
   bq_order_01:                       # BQ-ORDER-01 (USER 12-18; Orchestrator). Needs Pipeline01 (armed in ai.yaml, no group); Surplus lift needs EconState and applies with prod_cap_01 off too (it sets the PROD-CAP order itself; never at the unit cap). Off = the planner order as it was (crawl link in S2b ahead of the opening and S8).
     BaseBuilderBotModuleCA:
       BqOrder: true
+
+  clear_plan_move_off_01:            # CLEAR-PLAN-CELLS-01 1b part 2a (USER 12-18; Orchestrator 12-19). Needs the crawl search (armed in ai.yaml, no group); off = the search re-plans past a unit-held cell as before.
+    BaseBuilderBotModuleCA:
+      ClearPlanMoveOff: true
 
   defence_queue_first_copies_01:     # PROD-FIX-02 B (PT1213_PROD_AUDIT_01 section 4, design note 625d139c). Needs Pipeline01 and the queue split (armed in ai.yaml, no group); without them the row is inert. Off = the split defence queue walks S4, S9 and S10 as before.
     BaseBuilderBotModuleCA:

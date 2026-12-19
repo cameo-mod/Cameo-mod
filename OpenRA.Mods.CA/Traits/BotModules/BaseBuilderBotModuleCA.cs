@@ -723,6 +723,12 @@ namespace OpenRA.Mods.CA.Traits
 			"waits behind it in the Building queue; the link type and place stay the crawl planner's, power keeps its own target. The hold decays after the learned window. Needs Pipeline01. Off = the planner order as it was.")]
 		public readonly bool BqOrder = false;
 
+		[Desc("CLEAR-PLAN-CELLS-01 1b part 2a (USER 12-18; row clear_plan_move_off_01): a planned crawl footprint whose only refusal is OWN mobile units keeps its cell; the units are moved off and the plan does not move on. Off = the planner re-plans as it was.")]
+		public readonly bool ClearPlanMoveOff = false;
+
+		[Desc("CLEAR-PLAN-CELLS-01 (knob clear_plan.wait_ticks, learnable rank 410): PRIOR of the ticks a held plan cell waits for its units to move off before the next-best cell. Learnable; clamped 30..900 in code.")]
+		public readonly int ClearPlanWaitTicks = 150;
+
 		[Desc("BQ-ORDER-01: PRIOR of the window in ticks after which a production want that cannot start no longer holds the crawl link (knob bb.bq_order_window_ticks, bounds 300-3000).")]
 		public readonly int BqOrderWindowTicks = 1200;
 
@@ -1696,6 +1702,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool EconStateArmed => Info.EconState && switchesActive;
 		public bool EconHeadroomArmed => Info.EconHeadroom && switchesActive;
 		public bool BqOrderArmed => Info.BqOrder && switchesActive;
+		public bool ClearPlanMoveOffArmed => Info.ClearPlanMoveOff && switchesActive;
 		public bool DefenceQueueFirstCopiesArmed => Info.DefenceQueueFirstCopies && switchesActive;
 		public bool RefLossCancelArmed => Info.RefLossCancel && switchesActive;
 

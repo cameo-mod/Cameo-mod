@@ -193,6 +193,9 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		CPos? ExpansionTarget { get; }
 
+		/// <summary>Borrowed view of the current planned crawl footprints. Null means no active plan. Read during the current decision only.</summary>
+		IReadOnlySet<CPos> CrawlPlannedFootprintCells => null;
+
 		/// <summary>EX-2: the target field is in reach and unclaimed, so a refinery should go there next.</summary>
 		bool WantsRefineryAtExpansionTarget { get; }
 

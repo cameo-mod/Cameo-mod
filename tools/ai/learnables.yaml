@@ -3052,6 +3052,21 @@ learnables:
         sample_floor: 1 game
         switch: protect_feed
         state: frozen_until_training_gate
+    clear_plan.wait_ticks:
+        rank: 410
+        name: "CLEAR-PLAN-CELLS-01 1b part 2a clear_plan.wait_ticks (ticks a held crawl cell waits for its own units to move off before the next-best cell); prior 150 ticks, bounds 30..900 ticks; DEV learn_all producer, inert without a provider"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.ClearPlanMoveOff01.cs:BaseBuilderQueueManagerCA; OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs:BaseBuilderBotModuleCAInfo
+        knob: clear_plan.wait_ticks
+        bounds: min=30,max=900,safety_floor=30,unit=ticks
+        prior: 150
+        feature_schema: CP.hold_ticks,CP.outcome
+        credit_metric: clear_plan_hold_to_clear_ticks
+        scope_keys: faction,matchup,map_feature_vector
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: clear_plan_move_off_01
+        state: frozen_until_training_gate
     scout.ore_age_interest_weight:
         rank: 417
         name: "Maximum scout interest for the age of a team-remembered valuable ore field, including seen-empty fields; age reaches full weight at 2500 ticks."
