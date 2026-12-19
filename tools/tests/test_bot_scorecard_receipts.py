@@ -38,19 +38,47 @@ class ReceiptPairingTests(unittest.TestCase):
 
     def test_mature_placement_same_issuer_and_id(self):
         admit = admission()
-        placed = row("terminal", 2, 30, outcome="placed", confirmed_own=True)
+        placed = row("terminal", 2, 30, outcome="placed", confirmed_own=True, observation_source="own_world_placement")
         result = self.reduce([admit, dict(admit, seq=101), placed, seal(3),
                               row("terminal", 4, 51, outcome="unserved")])
         self.assertEqual((result["numerator"], result["denominator"], result["coverage"]), (1, 1, "COVERED"))
         self.assertEqual(result["issues"], {"late": 1})
 
-    def test_conflicting_admission_and_uncovered_terminal_censor(self):
+    def test_conflicting_admission_removes_only_that_episode_from_raw_counts(self):
         result = self.reduce([
             admission(), dict(admission(2), window_end=45),
-            row("terminal", 3, 30, outcome="placed", confirmed_own=False), seal(4),
+            row("terminal", 3, 30, outcome="placed", confirmed_own=True, observation_source="own_world_placement"),
+            admission(4, episode=2), row("terminal", 5, 45, episode=2, outcome="unserved", service_covered=True), seal(6),
         ])
-        self.assertEqual((result["numerator"], result["denominator"], result["coverage"]), (0, 0, "CENSORED"))
-        self.assertEqual(result["issues"], {"conflicting_admission": 1, "uncovered_outcome": 1})
+        self.assertEqual((result["numerator"], result["denominator"], result["coverage"]), (0, 1, "CENSORED"))
+        self.assertEqual(result["issues"], {"conflicting_duplicate": 1})
+
+    def test_conflicting_terminal_replay_censors_the_episode(self):
+        placed = row("terminal", 2, 30, outcome="placed", confirmed_own=True, observation_source="own_world_placement")
+        result = self.reduce([admission(), placed, dict(placed, confirmed_own=False), seal(3)])
+        self.assertEqual(result["issues"], {"conflicting_duplicate": 1})
+        self.assertEqual(result["denominator"], 0)
+
+    def test_admission_without_one_eligibility_fact_stays_unknown(self):
+        incomplete = admission()
+        del incomplete["issuer_owned"]
+        result = self.reduce([incomplete, seal(2)])
+        self.assertEqual(result["issues"], {"missing_eligibility": 1})
+        self.assertEqual((result["denominator"], result["coverage"]), (0, "CENSORED"))
+
+    def test_fog_observation_needs_own_source_and_tick(self):
+        observed = row("terminal", 2, 30, outcome="placed", confirmed_own=True, observation_source="own_observation")
+        for fields in ({}, {"observation_tick": 31}, {"observation_source": "enemy_truth", "observation_tick": 29}):
+            result = self.reduce([admission(), dict(observed, **fields), seal(3)])
+            self.assertEqual(result["issues"], {"uncovered_outcome": 1})
+            self.assertEqual(result["denominator"], 0)
+        result = self.reduce([admission(), dict(observed, observation_tick=29), seal(3)])
+        self.assertEqual((result["numerator"], result["denominator"], result["coverage"]), (1, 1, "COVERED"))
+
+    def test_post_seal_admission_and_terminal_do_not_change_mature_counts(self):
+        result = self.reduce([seal(1), admission(2), row("terminal", 3, 55, outcome="unserved")])
+        self.assertEqual(result["issues"], {"late": 2})
+        self.assertEqual((result["denominator"], result["coverage"]), (0, "NO_OPPORTUNITY"))
 
     def test_cap_refuses_new_episode_and_terminal_cannot_pair(self):
         result = self.reduce([
@@ -76,7 +104,8 @@ class ReceiptPairingTests(unittest.TestCase):
         rows = [
             {"kind": "header", "t": 0, "game_uid": "match", "started_utc": "2026-12-19T13:00:00Z"},
             {"kind": "series", "t": 15, "seat": 2, "us": 200},
-            admission(), row("terminal", 2, 30, outcome="placed", confirmed_own=True), seal(3),
+            admission(), row("terminal", 2, 30, outcome="placed", confirmed_own=True,
+                             observation_source="own_world_placement"), seal(3),
             {"kind": "end", "t": 52}, row("terminal", 4, 900, outcome="placed", confirmed_own=True),
         ]
         with tempfile.TemporaryDirectory() as tmp:

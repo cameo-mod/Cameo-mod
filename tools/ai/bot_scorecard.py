@@ -261,6 +261,7 @@ class PlacementReceipts:
         self.limit = limit
         self.open = {}
         self.closed = {}
+        self.conflicts = set()
         self.scopes = {}
 
     def add(self, row: dict, game_uid, started_utc) -> None:
@@ -283,7 +284,11 @@ class PlacementReceipts:
             errors["invalid_row"] += 1
             return
         payload = {key: value for key, value in row.items() if key != "seq"}
-        if sequence == state["next"] - 1 and payload == state.get("last"):
+        if sequence == state["next"] - 1:
+            if payload != state.get("last"):
+                errors["conflicting_duplicate"] += 1
+                if state.get("last_key") is not None:
+                    self.conflicts.add(state["last_key"])
             return
         if sequence != state["next"]:
             errors["sequence_gap"] += 1
@@ -291,6 +296,7 @@ class PlacementReceipts:
                 return
         state["next"] = sequence + 1
         state["last"] = payload
+        state["last_key"] = None
 
         phase = row.get("phase")
         if phase == "seal":
@@ -306,6 +312,7 @@ class PlacementReceipts:
             errors["invalid_key"] += 1
             return
         key = (scope, episode, generation)
+        state["last_key"] = key
         previous = self.closed.get(key)
         admission = previous[0] if previous is not None else self.open.get(key)
         if phase == "admit":
@@ -320,7 +327,8 @@ class PlacementReceipts:
             current = (tick, window_end, facts)
             if admission is not None:
                 if admission != current:
-                    errors["conflicting_admission"] += 1
+                    errors["conflicting_duplicate"] += 1
+                    self.conflicts.add(key)
                 return
             if len(self.open) >= self.limit:
                 errors["open_cap"] += 1
@@ -339,16 +347,21 @@ class PlacementReceipts:
             errors["unpaired_terminal"] += 1
             return
         outcome = row.get("outcome")
+        source, observed_tick = row.get("observation_source"), row.get("observation_tick")
+        confirmed_own, service_covered = row.get("confirmed_own"), row.get("service_covered")
         if outcome == "placed":
-            proved = row.get("confirmed_own") is True and tick <= admission[1]
+            observed = source == "own_observation" and type(observed_tick) is int and admission[0] <= observed_tick <= tick
+            proved = confirmed_own is True and tick <= admission[1] and (source == "own_world_placement" or observed)
         elif outcome == "unserved":
-            proved = row.get("service_covered") is True and tick >= admission[1]
+            proved = service_covered is True and tick >= admission[1]
         else:
             proved = False
-        terminal = (tick, outcome if proved else None)
+        proof = (outcome, source, observed_tick, confirmed_own, service_covered)
+        terminal = (tick, outcome if proved else None, proof)
         if previous is not None:
             if previous[1] != terminal:
-                errors["conflicting_terminal"] += 1
+                errors["conflicting_duplicate"] += 1
+                self.conflicts.add(key)
             return
         del self.open[key]
         self.closed[key] = (admission, terminal)
@@ -356,10 +369,11 @@ class PlacementReceipts:
     def reports(self) -> dict:
         reports = {}
         eligible_by_scope = collections.defaultdict(list)
-        for (scope, _, _), pair in self.closed.items():
-            if all(pair[0][2]):
-                eligible_by_scope[scope].append(pair)
-        pending_by_scope = collections.Counter(scope for (scope, _, _), admission in self.open.items() if all(admission[2]))
+        for key, pair in self.closed.items():
+            if key not in self.conflicts and all(pair[0][2]):
+                eligible_by_scope[key[0]].append(pair)
+        pending_by_scope = collections.Counter(key[0] for key, admission in self.open.items()
+                                               if key not in self.conflicts and all(admission[2]))
         for (seat, issuer), state in sorted(self.scopes.items()):
             errors, seal = state["errors"].copy(), state["seal"]
             eligible = eligible_by_scope[(seat, issuer)]
@@ -368,7 +382,7 @@ class PlacementReceipts:
                 errors["missing_seal"] += 1
             else:
                 start, end = seal
-                for (admit_tick, window_end, _), (terminal_tick, outcome) in eligible:
+                for (admit_tick, window_end, _), (terminal_tick, outcome, _) in eligible:
                     if admit_tick >= start and window_end <= end and terminal_tick <= end and outcome is not None:
                         mature.append(outcome)
                     else:
