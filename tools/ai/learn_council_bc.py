@@ -39,7 +39,7 @@ B (design 02 4.4, design 01 5.2)
   = the enemy column of e when own == f (own indicator x enemy column / 1000).
 - Statistics (never reset): S_XX upper triangle, S_Xx, S_Xs, per pair column its distinct evidence games. They do not depend on kappa,
   lambda or n_int, so a later change of a learned prior never invalidates the side file.
-- Solve (at evaluation): kappa x (S_XX + Lambda) beta = kappa x S_Xx + 10^6 x S_Xs over the active columns (every column, a pair only
+- Solve (at evaluation): kappa x (S_XX + Lambda) beta = 1000 x (kappa x S_Xx + 10^6 x S_Xs) over the active columns (every column, a pair only
   once it has >= n_int distinct games), Lambda = 0 on the intercept and lambda x 720720 x 1000^2 on every other column; fraction-free
   Bareiss in the sorted column order (first nonzero pivot), integer back substitution; beta_j = RoundHalfAway(num_j, det).
 - V_B(c) = ClampStore(ExpPermille(RoundHalfAway(sum_j beta_j x col_j(c), 1000))).
@@ -498,7 +498,8 @@ def bareiss_solve(matrix, rhs):
 
 def b_fit(bs, kappa, lambda_micro=B_LAMBDA_MICRO, n_int=B_N_INT):
     """B's exact ridge solve at kappa (no support floor; evaluate_b applies them). Returns {"reason": None, "active": [column keys],
-    "beta": {key: int micro-log per column permille}, "nums": [...], "det": int} or {"reason": "no_rows" | "singular", ...}."""
+    "beta": {key: int}, "nums": [...], "det": int} (the log value is sum_j beta_j c_j / 1000 micro-log) or {"reason": "no_rows" |
+    "singular", ...}."""
     _check_kappa(kappa)
     if not _is_int(lambda_micro) or lambda_micro < 0 or not _is_int(n_int) or n_int < 1:
         raise ValueError("learn.b.lambda is an int >= 0 (micro game-equivalents), learn.b.n_int an int >= 1")
@@ -515,7 +516,9 @@ def b_fit(bs, kappa, lambda_micro=B_LAMBDA_MICRO, n_int=B_N_INT):
                 value += ridge
             row.append(kappa * value)
         matrix.append(row)
-    rhs = [kappa * bs.xx_x.get(a, 0) + MICRO * bs.xs.get(a, 0) for a in active]
+    # x 1000: the prediction is sum_j beta_j c_j / 1000 (b_log_value), so sum_b xx_ab beta_b = 1000 x sum omega c_a z with the label
+    # z = x + 10^6 sigma / kappa (units fix 12-19: without it beta came out 1000 times too small)
+    rhs = [PERMILLE * (kappa * bs.xx_x.get(a, 0) + MICRO * bs.xs.get(a, 0)) for a in active]
     solved = bareiss_solve(matrix, rhs)
     if solved is None:
         return {"reason": "singular", "active": active}

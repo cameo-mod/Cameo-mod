@@ -240,7 +240,7 @@ class TestBareiss(unittest.TestCase):
         ridge = bc.B_LAMBDA_MICRO * lcr.OMEGA_LCM
         matrix = [[KAPPA_TRUE * (bs.xx.get((a, b) if a <= b else (b, a), 0) + (ridge if a == b and a != bc.INTERCEPT else 0))
                    for b in active] for a in active]
-        rhs = [KAPPA_TRUE * bs.xx_x.get(a, 0) + MICRO * bs.xs.get(a, 0) for a in active]
+        rhs = [1000 * (KAPPA_TRUE * bs.xx_x.get(a, 0) + MICRO * bs.xs.get(a, 0)) for a in active]
         self.assertEqual([Fraction(v, fit["det"]) for v in fit["nums"]], frac_solve(matrix, rhs))
         self.assertEqual(fit["beta"], {a: kit.round_half_away(v, fit["det"]) for a, v in zip(active, fit["nums"])})
 
