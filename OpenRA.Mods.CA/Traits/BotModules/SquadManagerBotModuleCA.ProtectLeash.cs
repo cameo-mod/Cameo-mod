@@ -89,7 +89,7 @@ namespace OpenRA.Mods.CA.Traits
 			var map = World.Map;
 			var core = Math.Max(protectHomeCore, Info.ProtectionScanRadius);
 			var milli = TeamLeadRaiderKnob(ProtectLeashCA.LeashKnob, ProtectLeashCA.LeashPrior, ProtectLeashCA.MinLeash, ProtectLeashCA.MaxLeash);
-			return ProtectLeashCA.LeashCells(core, milli, Math.Max(map.MapSize.X, map.MapSize.Y));
+			return ProtectLeashCA.LeashCells(core, milli, Math.Max(map.MapSize.Width, map.MapSize.Height));
 		}
 
 		/// <summary>The distance in cells from a cell to the nearest own base building; -1 when no home building is known.</summary>

@@ -110,7 +110,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>N1: the claim no longer stands (its order closed, its squad no longer lists the unit, or the TTL ran out). Shared by the B1 judge and the B2 view.</summary>
 		bool DutyStale(Actor unit, (DutyHold Hold, object Squad) entry) =>
-			DutyTakeRule.Stale(entry.Hold, DutyOrderLive(entry.Hold.Seq), entry.Squad != null, entry.Squad != null && Members.Contains(unit, entry.Squad),
+			DutyTakeRule.Stale(entry.Hold, DutyOrderLive(entry.Hold.Seq), entry.Squad != null, entry.Squad is ISquadMemberContainer<Actor> held && Members.Contains(unit, held),
 				World.WorldTick, DutyClaimTtl());
 
 		/// <summary>
