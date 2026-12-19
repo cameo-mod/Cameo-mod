@@ -374,6 +374,10 @@ namespace OpenRA.Mods.CA.Traits
 			"Off = the attacker's position, seen or not (classic keeps it). Gated by SwitchCondition.")]
 		public readonly bool FogHonestDefenceCentre = false;
 
+		[Desc("BWM step 5 slice 8b (row fog_resource_sites, capability; needs fog_resource_view): the ore this bot's base builder, its queue managers and the refinery site search read (conyard choice, refinery dock and site legality, the sell rule for a refinery with no ore left) is live where a team member sees the cell now, else what the team remembers. " +
+			"Off = the live resource layer (classic keeps it). Gated by SwitchCondition.")]
+		public readonly bool FogResourceSites = false;
+
 		[Desc("REF-YARD-01 (row ref_yard_fix, RCA-R03): the refinery economy rung's yard bypass and pipeline stage S2 honour only an EXPANSION yard (every yard but the first one seen), plus any yard while no own",
 			"refinery stands. A main yard whose refineries stand beyond RefineryYardRadiusCells no longer skips ref1, war factory, ref2, the interval and the first-copy yield. Off = the old rule for every yard",
 			"(a yard with no own refinery within the radius). Gated by SwitchCondition.")]
@@ -1260,6 +1264,8 @@ namespace OpenRA.Mods.CA.Traits
 		public bool TurretNoHoldArmed => Info.TurretNoHold && switchesActive;
 		public bool FogObservedDefenceTargetArmed => Info.FogObservedDefenceTarget && switchesActive;
 		AblationLatch ablateFogDefenceCentre; // ABLATE-01 hook fog_defence_centre
+		AblationLatch ablateFogResourceSites; // ABLATE-01 hook fog_resource_sites
+		bool FogResourceSitesOn => Info.FogResourceSites && switchesActive && !ablateFogResourceSites.Off(player, AblationIds.FogResourceSites);
 		bool FogDefenceCentreOn => Info.FogHonestDefenceCentre && switchesActive && !ablateFogDefenceCentre.Off(player, AblationIds.FogDefenceCentre);
 
 		AblationLatch ablateRefYardFix; // REF-YARD-01
@@ -2096,6 +2102,9 @@ namespace OpenRA.Mods.CA.Traits
 				ProjectedPowerSupply, ProjectedPowerDemand);
 			playerResources = self.Owner.PlayerActor.Trait<PlayerResources>();
 			resourceLayer = self.World.WorldActor.TraitOrDefault<IResourceLayer>();
+			_ = ablateFogResourceSites.Off(player, AblationIds.FogResourceSites); // LATCH-LOAD-01
+			if (Info.FogResourceSites && resourceLayer != null)
+				resourceLayer = new FogResourceLayer(resourceLayer, player, () => FogResourceSitesOn); // 8b: every reader of this field sees the team's ore view while the row is armed
 			pathFinder = self.World.WorldActor.TraitOrDefault<IPathFinder>();
 			positionsUpdatedModules = self.Owner.PlayerActor.TraitsImplementing<IBotPositionsUpdated>().ToArray();
 			BaseExpansionModules = self.Owner.PlayerActor.TraitsImplementing<IBotBaseExpansion>().ToArray();

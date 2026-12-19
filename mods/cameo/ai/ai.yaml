@@ -7091,6 +7091,8 @@ Player:
 		FogObservedDefenceTarget: true
 		# S6-4 (BWM step 5 slice 6, row fog_defence_centre): a hit own building sets the defence centre at its own position; the attacker's position only while visible. genericbot only.
 		FogHonestDefenceCentre: true
+		# BWM step 5 slice 8b (row fog_resource_sites, capability; needs fog_resource_view): the base builder reads ore live where a team member sees it now, else from the team's memory. genericbot only.
+		FogResourceSites: true
 		# CONSOLIDATE-01 C9 (X6, row ub_refinery_pause_opening): the no-refinery unit-production pause applies only until the first refinery has stood; a bot that loses its refineries keeps building units.
 		RefineryPauseOpeningOnly: true
 		# BASE-FIX-02 (AUDIT_BASE_01): ready_watchdog_all (75 ticks), pb_nospace_ban (3000 ticks), pb_refinery_safety_all_claims; genericbot only.

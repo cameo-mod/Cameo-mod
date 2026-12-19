@@ -162,6 +162,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
+		/// <summary>
+		/// The ore of one cell as the team can know it now: live (type, density) when some living member sees the cell this tick, tested first; else the remembered record (type null, amount 0 = none known).
+		/// True while the view serves. This is the only live read outside the authored seed and the sweep, and it sits behind <see cref="SeenNow"/>.
+		/// </summary>
+		public bool TryNow(CPos cell, int tick, out string type, out int amount)
+		{
+			type = null;
+			amount = 0;
+			if (!Serve(tick))
+				return false;
+
+			if (SeenNow(cell))
+			{
+				var c = layer.GetResource(cell);
+				type = c.Type;
+				amount = c.Density;
+				return true;
+			}
+
+			board.TryAt(cell, tick, out type, out amount, out _);
+			return true;
+		}
+
 		/// <summary>True while the view serves (a layer exists); the remembered record of the cell is then in the out values (type null and amount 0 = no ore known there). False = the view does not serve: the caller keeps the live layer.</summary>
 		public bool TryAt(CPos cell, int tick, out string type, out int amount, out int ageTicks)
 		{

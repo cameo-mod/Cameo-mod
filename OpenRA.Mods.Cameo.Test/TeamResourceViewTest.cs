@@ -31,7 +31,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Contain("if (m.WinState == WinState.Undefined && m.Shroud.IsVisible(cell))"), "a living member's shroud, as the team memory board does");
 			Assert.That(src, Does.Contain("board.Sweep(tick, SweepBudget, seenNow, live);"), "the board tests visibility before it asks for the live value");
 			Assert.That(src, Does.Contain("void OnCellChanged(CPos cell, string type) => board.MarkDirty(cell);"), "the event carries no value into the table");
-			Assert.That(src.Split("layer.GetResource(").Length - 1, Is.EqualTo(2), "the live layer is read in exactly two places: the authored seed and the visible-cell value");
+			Assert.That(src.Split("layer.GetResource(").Length - 1, Is.EqualTo(3), "the live layer is read in exactly three places: the authored seed, the sweep value and the visible-now read (behind SeenNow)");
 		}
 
 		[Test]

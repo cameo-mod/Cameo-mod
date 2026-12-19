@@ -1500,6 +1500,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return FogResourceViewOn && teamResource.TryAt(cell, player.World.WorldTick, out type, out amount, out ageTicks);
 		}
 
+		bool IBotTeamMemory.TryResourceTypeNow(CPos cell, out string type, out int amount)
+		{
+			type = null;
+			amount = 0;
+			return FogResourceViewOn && teamResource.TryNow(cell, player.World.WorldTick, out type, out amount);
+		}
+
 		bool IBotTeamMemory.TryKnownSiteCounts(ResourceMapBotModule map, int index, out int ownUnit, out int ownBase, out int neighbourCount, out int nearbyUnit, out int nearbyBase)
 		{
 			ownUnit = ownBase = neighbourCount = nearbyUnit = nearbyBase = 0;

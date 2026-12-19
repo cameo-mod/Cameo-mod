@@ -54,5 +54,12 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>Slice 8a: the remembered ore of one cell (type, amount, ticks since the team last saw it). True = the view serves, and type null with amount 0 means no ore is known on the cell. False = the row is off or ablated, there is no board, or the map has no resource layer: the reader keeps the live layer.</summary>
 		bool TryResourceAt(CPos cell, out string type, out int amount, out int ageTicks);
+
+		/// <summary>
+		/// Slice 8b (row fog_resource_sites over fog_resource_view): the ore of one cell AS THE TEAM CAN KNOW IT NOW: the live type and density when a living member of the shared-vision team sees the cell this tick
+		/// (the visibility test runs before the value is read), else the remembered record (type null and amount 0 = no ore known). True = the view serves. False = row off or ablated, no board, no resource layer: the
+		/// reader keeps the live layer.
+		/// </summary>
+		bool TryResourceTypeNow(CPos cell, out string type, out int amount);
 	}
 }
