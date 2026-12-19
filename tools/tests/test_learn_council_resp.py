@@ -1,0 +1,1004 @@
+"""LEARN_COUNCIL step 4: the response-model slope estimator (tools/ai/learn_council_resp.py) and the fitter's sink hook.
+
+Spec: fleet pending/LEARN_COUNCIL_01_DESIGN_02.md section 3, ADDENDUM_01 (tests P5-a..e), Fable's review of it (E1, E2, E3), ADDENDUM_02
+(P5-f, P5-g) and Fable's PASS on it (C1, C2, C3). Every fixture runs the REAL fit_learn_all.apply_game (through apply_game_council, which
+calls it exactly once per game and knob). Noise comes from an integer LCG (no `random`, no float); 20 fixed seeds unless stated.
+
+E2 noise: a shared game part plus a seat part. Allies share +0.8 of the variance, the two teams are opposed (-0.8); the two seats of a 1v1
+are opposed. The estimator is evaluated only at checkpoints. Run: python -I tools/tests/test_learn_council_resp.py
+
+Fixture choices the spec leaves open (stated for the review): P5-a noise sd 0.5 (T-R2's pure-noise level); P5-b and P5-c sd 0.2 (P5-b's
+value); P5-b runs 2000 games like (iii); P5-a (iv) 2000 games; P5-b's "ever above 5" is checked at every 100 games and at the end; P5-c
+is judged at game 300; P5-g reuses P5-b's seeds (independent games, known slope) and reports P5-c's ratio too.
+
+Thresholds are kept exactly as specified. Two of them fail on this build and are reported, not loosened:
+- P5-c: measured at game 300 in 20/20 seeds, but kappa_hat is about 1.74 (30 % low) in every seed. A noise-free run recovers 2.500
+  exactly, and an unsaturated start recovers about 2.5 with noise. The miss comes from the spec's model, clip(kappa x d) + noise, at theta/2
+  (kappa x ln 2 = 1.73, deep in saturation).
+- P5-b: kappa_hat above 5 at game 100 in two seeds while still unmeasured (M2); below 5 from game 200 on in every seed.
+"""
+import copy
+import hashlib
+import math
+import os
+import re
+import sys
+import time
+import unittest
+from fractions import Fraction
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "ai"))
+import fit_learn_all as fla  # noqa: E402
+import learn_council_kit as kit  # noqa: E402
+import learn_council_resp as lcr  # noqa: E402
+
+KNOB = "wave_role.frontline"
+SEEDS = tuple(range(1, 21))
+MASK = (1 << 64) - 1
+FACTIONS = ("f0", "f1", "f2", "f3", "f4", "f5")
+STYLES = ("boom", "rush", "turtle")
+LINEUPS = (("f0", "f0", "f1", "f1", "f2", "f2"), ("f3", "f3", "f4", "f4", "f5", "f5"), ("f0", "f1", "f2", "f3", "f4", "f5"),
+           ("f1", "f1", "f1", "f4", "f4", "f4"))
+MAPS = ((("open", 700), ("lanes", 3)), (("open", 300), ("lanes", 3)), (("open", 500), ("lanes", 5)), (("open", 900), ("lanes", 4)))
+CONTRACT = (("open", 500, 200), ("lanes", 4, 1))
+REPORT = []
+
+
+def report(line):
+    REPORT.append(line)
+
+
+# ---------------------------------------------------------------- the fixture simulator
+
+class Lcg:
+    """64-bit LCG (Knuth MMIX constants); outputs the top 31 bits."""
+
+    def __init__(self, seed):
+        self.s = (seed * 0x9E3779B97F4A7C15 + 0x632BE59BD9B4E019) & MASK
+        for _ in range(4):
+            self.next()
+
+    def next(self):
+        self.s = (6364136223846793005 * self.s + 1442695040888963407) & MASK
+        return self.s >> 33
+
+    def below(self, n):
+        return self.next() % n
+
+    def normal(self, sd):
+        """An integer draw with standard deviation sd (Irwin-Hall sum of 12 uniforms)."""
+        t = 0
+        for _ in range(12):
+            t += self.next() >> 11
+        return kit.round_half_away((t - 6 * (1 << 20)) * sd, 1 << 20)
+
+
+def _merge(lineup):
+    out = {}
+    for f in lineup:
+        out[f] = out.get(f, 0) + 1
+    return sorted(out.items())
+
+
+def game_contexts(kind, rng):
+    """[(own, enemies, main target, observed style, team sign)] for one game of a fixture kind."""
+    if kind == "mirror":  # one context: every seat is in one group
+        return [("f0", [("f0", 1)], "f0", "boom", 1), ("f0", [("f0", 1)], "f0", "boom", -1)]
+    if kind == "duel":  # 1v1, the two seats opposed
+        fa, fb = FACTIONS[rng.below(6)], FACTIONS[rng.below(6)]
+        sa, sb = STYLES[rng.below(3)], STYLES[rng.below(3)]
+        return [(fa, [(fb, 1)], fb, sb, 1), (fb, [(fa, 1)], fa, sa, -1)]
+    if kind == "mix":  # 6v6, 6 factions, team lineups, a main target per team, styles drawn per game
+        la, lb = LINEUPS[rng.below(len(LINEUPS))], LINEUPS[rng.below(len(LINEUPS))]
+    elif kind == "distinct":  # 6v6 where every ally has a different faction (Fable E2, P5-a (iv))
+        la = lb = FACTIONS
+    else:
+        raise ValueError(kind)
+    da, db = sorted(set(lb)), sorted(set(la))
+    ma, mb = da[rng.below(len(da))], db[rng.below(len(db))]
+    sa, sb = STYLES[rng.below(3)], STYLES[rng.below(3)]
+    ea, eb = _merge(lb), _merge(la)
+    return [(f, ea, ma, sb, 1) for f in la] + [(f, eb, mb, sa, -1) for f in lb]
+
+
+class Fixture:
+    """One synthetic DEV run of one knob. sigma = clip(kappa x (ln theta - ln v), -1, 1) + noise (+ drift), clipped again by the fitter.
+
+    v is the value the fitter's pre-game table resolves (the runtime reads the latest snapshot), recorded as the read-proof value.
+    cut = (lo, hi): a group (base context) is retired after a drawn 2..5 rows, by a generation suffix on the observed style."""
+
+    def __init__(self, kind, seed, kappa_pm=0, theta=1000, start=1000, sd=500, corr=True, cut=None, drift=0, contract=(), trend=False,
+                 overrides=None, personalities=None, shuffle=False):
+        self.kind, self.kappa_pm, self.corr, self.cut, self.drift = kind, kappa_pm, corr, cut, drift
+        self.rng = Lcg(seed)
+        self.seed = seed
+        self.lt = kit.ln_micro(theta)
+        self.table = fla.Table()
+        if start != 1000:
+            axes = fla.Axes()
+            axes.global_ = start
+            self.table.personalities[fla.ANY] = {KNOB: axes}
+        self.state = lcr.CouncilState(contract, trend=trend)
+        self.sd_shared = math.isqrt(sd * sd * 8 // 10) if corr else 0
+        self.sd_seat = math.isqrt(sd * sd * 2 // 10) if corr else sd
+        self.gens = {}
+        self.overrides = overrides or {}
+        self.personalities = personalities
+        self.shuffle = shuffle
+        self.with_maps = bool(contract)
+        self.t = 0
+        self.held = []  # per game: the group keys of its seats (tests only)
+        self.seats_log = []  # per game: the seats (tests only, small fixtures)
+        self.keep_seats = False
+
+    def _cap(self):
+        lo, hi = self.cut
+        return lo + self.rng.below(hi - lo + 1)
+
+    def _label(self, base):
+        if self.cut is None:
+            return base[3]
+        gen = self.gens.get(base)
+        if gen is None:
+            gen = self.gens[base] = [0, 0, self._cap()]
+        return "%sg%d" % (base[3], gen[0])
+
+    def _count(self, base):
+        if self.cut is None:
+            return
+        gen = self.gens[base]
+        gen[1] += 1
+        if gen[1] >= gen[2]:
+            gen[0] += 1
+            gen[1] = 0
+            gen[2] = self._cap()
+
+    def step(self, trace=None):
+        t = self.t
+        ctx = game_contexts(self.kind, self.rng)
+        shared = self.rng.normal(self.sd_shared) if self.sd_shared else 0
+        bases = [(o, tuple(e), m, s) for (o, e, m, s, _team) in ctx]
+        labels = [self._label(b) for b in bases]
+        features = None
+        if self.with_maps:
+            features = [{"name": n, "value": v, "present": True} for (n, v) in MAPS[self.rng.below(len(MAPS))]]
+        seats = []
+        values = {}
+        for i, (own, enemies, main, _style, team) in enumerate(ctx):
+            pers = self.personalities[i % len(self.personalities)] if self.personalities else None
+            probe = fla.Seat(pers, own, enemies, main, labels[i], 0.0)
+            key = (pers, own, bases[i][1], main, labels[i])
+            v = values.get(key)
+            if v is None:
+                v = values[key] = lcr.fitter_value(self.table, KNOB, probe)
+            base = 0
+            if self.kappa_pm:
+                base = max(-1000, min(1000, kit.round_half_away(self.kappa_pm * (self.lt - kit.ln_micro(v)), 10 ** 6)))
+            total = base + team * shared + self.rng.normal(self.sd_seat)
+            if self.drift:
+                total += kit.round_half_away(self.drift * t, 1000)
+            total = self.overrides.get((t, i), max(-1000, min(1000, total)))
+            seats.append(lcr.CouncilSeat(pers, own, enemies, main, labels[i], total / 1000, seat_id="s%d" % i, events=1, read=True, value=v,
+                                         value_changed=False, clamp_hit=False, map_features=features))
+        for b in bases:
+            self._count(b)
+        self.held.append([lcr.group_key(lcr.row_table(self.table, s.personality, KNOB), s) for s in seats])
+        if self.keep_seats:
+            self.seats_log.append(seats)
+        order = seats[::-1] if self.shuffle and t % 2 else seats
+        lcr.apply_game_council(self.state, self.table, "g%d_%d" % (self.seed, t), KNOB, order, seq=t, trace=trace)
+        self.t += 1
+
+    def run(self, until, trace=None):
+        while self.t < until:
+            self.step(trace)
+
+
+FIXTURES = {
+    "i": dict(kind="mirror", games=2500),
+    "ii": dict(kind="duel", games=875, cut=(2, 5)),
+    "iii": dict(kind="mix", games=2000),
+    "iv": dict(kind="distinct", games=2000),
+    "e3": dict(kind="mix", games=2000, drift=200),
+    "b": dict(kind="mix", games=2000, kappa_pm=2500, sd=200, cut=(2, 5)),
+    "c": dict(kind="mix", games=300, kappa_pm=2500, sd=200, cut=(5, 5), start=500),
+    "d": dict(kind="mirror", games=1000, kappa_pm=2500, sd=200, theta=1500),
+}
+CHECKPOINTS = {"b": tuple(range(100, 2001, 100)), "d": tuple(range(100, 1001, 100))}
+_RUNS = {}
+
+
+def run_fixture(name, seed):
+    """One cached run: the final evaluation (with the jackknife), point estimates at the checkpoints, and for seed 1 the fixture itself."""
+    key = (name, seed)
+    if key in _RUNS:
+        return _RUNS[key]
+    cfg = dict(FIXTURES[name])
+    games = cfg.pop("games")
+    fx = Fixture(seed=seed, **cfg)
+    points = []
+    t0 = time.perf_counter()
+    for cp in CHECKPOINTS.get(name, ()):
+        fx.run(cp)
+        points.append((cp, lcr.evaluate(fx.state, KNOB, jackknife=False)))
+    fx.run(games)
+    sim = time.perf_counter() - t0
+    final = lcr.evaluate(fx.state, KNOB)
+    out = {"final": final, "points": points, "sim_seconds": sim, "fixture": fx if seed == SEEDS[0] else None,
+           "groups": len(fx.state.knobs[KNOB].cells) if KNOB in fx.state.knobs else 0}
+    _RUNS[key] = out
+    return out
+
+
+def kappa_float_text(k):
+    return "None" if k is None else "%.3f" % (k / 1000)
+
+
+def mean_and_se2(values):
+    n = len(values)
+    mean = sum(values, Fraction(0)) / n
+    var = sum(((v - mean) ** 2 for v in values), Fraction(0)) / (n - 1)
+    return mean, var / n, var
+
+
+# ---------------------------------------------------------------- an independent raw-row estimator (C3)
+
+def _gauss(matrix, rhs):
+    d = len(matrix)
+    aug = [list(matrix[i]) + [c[i] for c in rhs] for i in range(d)]
+    for c in range(d):
+        piv = next((r for r in range(c, d) if aug[r][c] != 0), None)
+        if piv is None:
+            return None
+        aug[c], aug[piv] = aug[piv], aug[c]
+        for r in range(d):
+            if r != c and aug[r][c] != 0:
+                f = aug[r][c] / aug[c][c]
+                aug[r] = [a - f * b for a, b in zip(aug[r], aug[c])]
+    return [[aug[i][d + j] / aug[i][i] for i in range(d)] for j in range(len(rhs))]
+
+
+def brute_estimate(rows, d):
+    """kappa and pi (raw units) straight from rows (g, omega, x, z, s, cols): within-group demeaning, then phi partialled by its own
+    normal equations. Returns (kappa, pi) or a reason string."""
+    groups = {}
+    for r in rows:
+        groups.setdefault(r[0], []).append(r)
+    dm = []
+    for rs in groups.values():
+        w = sum(r[1] for r in rs)
+        means = [Fraction(sum(r[1] * r[k] for r in rs), w) for k in (2, 3, 4)]
+        cmeans = [Fraction(sum(r[1] * r[5][j] for r in rs), w) for j in range(d)]
+        for r in rs:
+            dm.append((r[1], r[2] - means[0], r[3] - means[1], r[4] - means[2], [r[5][j] - cmeans[j] for j in range(d)]))
+    if d:
+        a = [[sum(e[0] * e[4][i] * e[4][j] for e in dm) for j in range(d)] for i in range(d)]
+        rhs = [[sum(e[0] * e[4][j] * e[k] for e in dm) for j in range(d)] for k in (1, 2, 3)]
+        sol = _gauss(a, rhs)
+        if sol is None:
+            return "phi_singular"
+        bx, bz, bs = sol
+        res = [(e[0], e[1] - sum(p * q for p, q in zip(e[4], bx)), e[2] - sum(p * q for p, q in zip(e[4], bz)),
+                e[3] - sum(p * q for p, q in zip(e[4], bs))) for e in dm]
+    else:
+        res = [(e[0], e[1], e[2], e[3]) for e in dm]
+    szz = sum(e[0] * e[2] * e[2] for e in res)
+    szx = sum(e[0] * e[2] * e[1] for e in res)
+    szs = sum(e[0] * e[2] * e[3] for e in res)
+    if szx == 0 or szz == 0:
+        return "undefined"
+    return (-szs / szx, szx / szz)
+
+
+def trace_rows(trace):
+    return [(e[2], e[4], e[5], e[6], e[7], e[8], e[1], e[3]) for e in trace if e[0] == "row"]
+
+
+# ---------------------------------------------------------------- unit tests
+
+def mixed_games(n_games, seed=7):
+    """Small multi-personality games for the hook and order tests (signals include None and an out-of-range producer value)."""
+    rng = Lcg(seed)
+    games = []
+    for t in range(n_games):
+        n = 2 + rng.below(7)
+        seats = []
+        for i in range(n):
+            pers = (None, "rush", "turtle", "any")[rng.below(4)]
+            own = FACTIONS[rng.below(6)]
+            enemies = [(FACTIONS[rng.below(6)], 1 + rng.below(2)) for _ in range(1 + rng.below(3))]
+            main = (None, enemies[0][0])[rng.below(2)]
+            style = (None, "boom", "rush")[rng.below(3)]
+            r = rng.below(20)
+            signal = None if r == 0 else (1.5 if r == 1 else (rng.below(1801) - 900) / 1000)
+            seats.append(lcr.CouncilSeat(pers, own, enemies, main, style, signal, seat_id="s%d" % i, events=1 + rng.below(3), read=True,
+                                         value=1000, value_changed=False, clamp_hit=False))
+        games.append(("m%d" % t, seats))
+    return games
+
+
+class Hook(unittest.TestCase):
+    def test_sink_none_and_sink_dict_give_byte_identical_snapshots(self):
+        plain, sinked, council = fla.Table(), fla.Table(), fla.Table()
+        state = lcr.CouncilState()
+        for knob in (KNOB, "army.engage_line_permille"):
+            for gid, seats in mixed_games(80):
+                fla.apply_game(plain, gid, knob, seats)
+                sink = {}
+                fla.apply_game(sinked, gid, knob, seats, sink=sink)
+                lcr.apply_game_council(state, council, gid, knob, seats)
+        text = fla.write_text(plain)
+        self.assertEqual(fla.write_text(sinked), text)
+        self.assertEqual(fla.write_text(council), text)
+        self.assertGreater(state.knob(KNOB).rows, 0)
+
+    def test_the_sink_holds_the_quantised_sums_the_step_used(self):
+        for gid, seats in mixed_games(30, seed=11):
+            table = fla.Table()
+            sink = {}
+            fla.apply_game(table, gid, KNOB, seats, sink=sink)
+            valid = [s for s in seats if fla._finite(s.signal)]
+            if not valid:
+                self.assertEqual(sink, {})
+                continue
+            targets = sorted({s.personality for s in valid if s.personality and s.personality != fla.ANY}) + [fla.ANY]
+            self.assertEqual(sorted(sink), sorted(targets))
+            for target in targets:
+                group = valid if target == fla.ANY else [s for s in valid if s.personality == target]
+                expect = {("G",): (sum(fla._q(fla.seat_signal(s.signal)) for s in group), len(group))}
+
+                def add(k, c):
+                    q, n = expect.get(k, (0, 0))
+                    expect[k] = (q + fla._q(c), n + 1)
+                for s in group:
+                    sig = fla.seat_signal(s.signal)
+                    if s.own_faction is not None:
+                        add(("own", s.own_faction), sig)
+                    en = [e for e in s.enemies if e[1] > 0]
+                    total = sum(e[1] for e in en)
+                    share = {}
+                    for f, w in en:
+                        share[f] = share.get(f, 0.0) + float(w) / total
+                    for f in share:
+                        add(("enemy", f), sig * share[f])
+                    if s.main_target_style is not None:
+                        add(("style", s.main_target_style), sig)
+                self.assertEqual(sink[target], expect)
+
+
+class Records(unittest.TestCase):
+    def records(self):
+        return [{"game_id": "r1", "seq": 5, "seat": "0", "personality": "rush", "own_faction": "f0", "main_target": "f1", "main_target_style": None,
+                 "enemies": [{"faction": "f1", "weight": 1}], "map_features": [{"value": 700, "present": True}, {"value": 3, "present": False}],
+                 "knobs": [{"knob": KNOB, "signal": 0.25, "events": {"up": 2, "down": 1}}, {"knob": "k2", "signal": -0.5, "events": 4}]},
+                {"game_id": "r1", "seq": 5, "seat": "1", "personality": None, "own_faction": "f1", "main_target": "f0", "main_target_style": "boom",
+                 "enemies": [{"faction": "f0", "weight": 1}], "knobs": [{"knob": KNOB, "signal": -0.25}]}]
+
+    def test_join_on_game_id_and_seat(self):
+        read_rows = [{"schema": "cameo-learn-read", "kind": "seat", "phase": "end", "game_id": "r1", "seat": "0"},
+                     {"schema": "cameo-learn-read", "kind": "knob", "phase": "end", "game_id": "r1", "seat": "0", "key": KNOB, "read": True,
+                      "value": 1040, "value_changed": False, "clamp_hit": False},
+                     {"schema": "cameo-learn-read", "kind": "knob", "phase": "load", "game_id": "r1", "seat": "1", "key": KNOB, "read": True,
+                      "value": 990, "value_changed": False, "clamp_hit": False}]
+        joined = lcr.join_records(self.records(), read_rows)
+        a, b = joined[KNOB]
+        self.assertEqual((a.seat_id, a.events, a.read, a.value, a.value_changed, a.clamp_hit), ("0", 3, True, 1040, False, False))
+        self.assertEqual((b.events, b.read, b.value), (None, None, None), "a load-phase row is no proof; no events = A-only")
+        k2 = joined["k2"][0]
+        self.assertEqual((k2.events, k2.read, k2.value), (4, False, None), "proof present, knob row absent = not read")
+        contract = lcr.CouncilState(CONTRACT).contract
+        self.assertEqual(lcr.phi_of(a.map_features, contract), (1000, 0))
+        self.assertIsNone(lcr.phi_of(None, contract))
+        self.assertEqual(lcr.phi_of(None, ()), ())
+        self.assertIsNone(lcr.phi_of([{"name": "lanes", "value": 1, "present": True}], contract), "a name out of contract order")
+
+    def real_records(self, gid, seq, signals, events, fc_sha="ab12", fc_version=3):
+        """The LearnAllExposure.cs shape: per knob {knob, signal number|null, events {up, down}}; per seat 57 map features in contract order
+        (a missing field = value -1, present false) and feature_contract {version, sha256}."""
+        features = [{"value": -1, "present": False} for _ in range(57)]
+        features[3] = {"value": 700, "present": True}
+        features[40] = {"value": 5, "present": True}
+        recs = []
+        for i, (sig, ev) in enumerate(zip(signals, events)):
+            knob = {"knob": KNOB, "signal": sig}
+            if ev is not None:
+                knob["events"] = {"up": ev[0], "down": ev[1]}
+            recs.append({"game_id": gid, "seq": seq, "seat": str(i), "personality": None, "own_faction": FACTIONS[i % 6], "main_target": "f%d" % ((i + 1) % 6),
+                         "main_target_style": None, "enemies": [{"faction": "f%d" % ((i + 1) % 6), "weight": 1}], "knobs": [knob],
+                         "map_features": features, "feature_contract": {"version": fc_version, "sha256": fc_sha}})
+        return recs
+
+    def read_rows(self, table, recs):
+        rows = []
+        for r in recs:
+            seat = fla.Seat(None, r["own_faction"], [(r["main_target"], 1)], r["main_target"], None, 0)
+            rows.append({"kind": "seat", "phase": "end", "game_id": r["game_id"], "seat": r["seat"]})
+            rows.append({"kind": "knob", "phase": "end", "game_id": r["game_id"], "seat": r["seat"], "key": KNOB, "read": True,
+                         "value": lcr.fitter_value(table, KNOB, seat), "value_changed": False, "clamp_hit": False})
+        return rows
+
+    def test_a_null_signal_never_counts_as_evidence_and_never_makes_a_row(self):
+        fx = Fixture("duel", 13, sd=300)
+        fx.run(30)
+        ks = fx.state.knob(KNOB)
+        before = lcr.state_to_text(fx.state)
+        # Below its evidence floor: signal null with events > 0; the only numeric seat counted nothing (0, 0). Not evidence: an exact hold.
+        recs = self.real_records("n1", 100, [None, 0.0], [(3, 1), (0, 0)])
+        seats = lcr.join_records(recs, self.read_rows(fx.table, recs))[KNOB]
+        plain = copy.deepcopy(fx.table)
+        lcr.apply_game_council(fx.state, fx.table, "n1", KNOB, seats)
+        fla.apply_game(plain, "n1", KNOB, seats)
+        self.assertEqual(lcr.state_to_text(fx.state), before)
+        self.assertEqual(fla.write_text(fx.table), fla.write_text(plain))
+        # A numeric zero signal with events > 0 is evidence and one interior row (sigma 0); the null seat still gives none.
+        recs = self.real_records("n2", 101, [None, 0.0], [(4, 0), (1, 1)])
+        trace = []
+        rows_before = ks.rows
+        lcr.apply_game_council(fx.state, fx.table, "n2", KNOB, lcr.join_records(recs, self.read_rows(fx.table, recs))[KNOB], trace=trace)
+        rows = [e for e in trace if e[0] == "row"]
+        self.assertEqual(ks.rows, rows_before + 1)
+        self.assertEqual([e[7] for e in rows], [0])
+        self.assertEqual(rows[0][2][1], "f1", "the row is the numeric seat's")
+
+    def test_the_real_record_shape_and_the_feature_contract(self):
+        contract = (("open", 500, 200, 3), ("lanes", 4, 1, 40))
+        for sha, version, expect in (("AB12", 3, 2), ("ab12", None, 2), ("ffff", 3, 0), ("ab12", 4, 0)):
+            fx = Fixture("duel", 14, sd=300)
+            fx.state = lcr.CouncilState(contract, {"version": 3, "sha256": "ab12"})
+            fx.run(5)
+            recs = self.real_records("c1", 200, [0.3, -0.2], [(2, 1), (1, 2)], fc_sha=sha, fc_version=version)
+            seats = lcr.join_records(recs, self.read_rows(fx.table, recs))[KNOB]
+            self.assertEqual(lcr.phi_of(seats[0].map_features, fx.state.contract), (1000, 1000))
+            trace = []
+            lcr.apply_game_council(fx.state, fx.table, "c1", KNOB, seats, trace=trace)
+            self.assertEqual(len([e for e in trace if e[0] == "row"]), expect, (sha, version))
+        text = lcr.state_to_text(fx.state)
+        self.assertIn('"contract_sha256": "ab12"', text)
+        self.assertEqual(lcr.state_to_text(lcr.state_from_text(text)), text)
+        # A missing events key = an old or uncounted record: A-only for the slope.
+        fx = Fixture("duel", 15, sd=300)
+        fx.run(5)
+        recs = self.real_records("o1", 300, [0.3, -0.2], [None, None])
+        trace = []
+        lcr.apply_game_council(fx.state, fx.table, "o1", KNOB, lcr.join_records(recs, self.read_rows(fx.table, recs))[KNOB], trace=trace)
+        self.assertEqual([e for e in trace if e[0] == "row"], [])
+
+    def test_a_only_records_feed_a_and_z_but_give_no_slope_rows(self):
+        plain, council = fla.Table(), fla.Table()
+        state = lcr.CouncilState()
+        rng = Lcg(3)
+        for t in range(40):
+            recs = [{"game_id": "a%d" % t, "seq": t, "seat": str(i), "personality": None, "own_faction": FACTIONS[rng.below(6)],
+                     "main_target": None, "main_target_style": None, "enemies": [{"faction": FACTIONS[rng.below(6)], "weight": 1}],
+                     "knobs": [{"knob": KNOB, "signal": (rng.below(1601) - 800) / 1000}]} for i in range(4)]
+            fla.apply_records(plain, "a%d" % t, recs)
+            for knob, seats in lcr.join_records(recs, []).items():
+                lcr.apply_game_council(state, council, "a%d" % t, knob, seats)
+        self.assertEqual(fla.write_text(council), fla.write_text(plain))
+        ks = state.knob(KNOB)
+        self.assertEqual(ks.rows, 0)
+        self.assertEqual(ks.cells, {})
+        self.assertEqual(ks.tables[fla.ANY].games, 40, "A-only games still feed the Z totals of other groups")
+        self.assertTrue(any(v != 0 for v in ks.tables[fla.ANY].all.values()))
+
+    def test_sigma_pm_is_exact_and_admitted_signal_is_the_step_signal(self):
+        cases = [(0.437, 437), (-0.4375, -438), (0.0005, 1), (-0.0005, -1), (1.5, 1000), (-7.0, -1000), (0.9995, 1000)]
+        for signal, expect in cases:
+            seat = fla.Seat(None, "f0", [], None, None, signal)
+            self.assertEqual(lcr.sigma_pm(seat), expect, signal)
+            self.assertEqual(lcr.admitted_signal(seat), fla.seat_signal(signal))
+        for bad in (None, float("nan"), float("inf"), True, "0.5"):
+            self.assertIsNone(lcr.admitted_signal(fla.Seat(None, "f0", [], None, None, bad)))
+
+    def test_a_non_evidence_game_is_an_exact_hold(self):
+        fx = Fixture("mix", 4, sd=200)
+        fx.run(30)
+        before = lcr.state_to_text(fx.state)
+        seats = [lcr.CouncilSeat(None, "f0", [("f1", 1)], "f1", "boom", 0.0, seat_id="s0", events=0, read=True, value=1000,
+                                 value_changed=False, clamp_hit=False),
+                 lcr.CouncilSeat(None, "f1", [("f0", 1)], "f0", "boom", 0.3, seat_id="s1", events=2, read=False)]
+        lcr.apply_game_council(fx.state, fx.table, "hold1", KNOB, seats[:1])  # read, but no seat has events > 0
+        lcr.apply_game_council(fx.state, fx.table, "hold2", KNOB, seats[1:])  # events > 0, but nobody read the knob
+        self.assertEqual(lcr.state_to_text(fx.state), before)
+
+    def test_a_replayed_game_leaves_the_council_state_untouched(self):
+        fx = Fixture("duel", 5, sd=200)
+        fx.keep_seats = True
+        fx.run(20)
+        before = lcr.state_to_text(fx.state)
+        lcr.apply_game_council(fx.state, fx.table, "g5_19", KNOB, fx.seats_log[-1])
+        self.assertEqual(lcr.state_to_text(fx.state), before)
+
+
+class Determinism(unittest.TestCase):
+    def test_seat_order_invariance(self):
+        a = Fixture("mix", 9, sd=300, personalities=(None, "rush"))
+        b = Fixture("mix", 9, sd=300, personalities=(None, "rush"), shuffle=True)
+        a.run(80)
+        b.run(80)
+        self.assertEqual(lcr.state_to_text(a.state), lcr.state_to_text(b.state))
+        self.assertEqual(fla.write_text(a.table), fla.write_text(b.table))
+        self.assertGreater(a.state.knob(KNOB).rows, 0)
+        self.assertEqual(lcr.evaluate(a.state, KNOB), lcr.evaluate(b.state, KNOB))
+
+    def test_side_file_round_trip_and_determinism(self):
+        a = Fixture("mix", 12, sd=300, contract=CONTRACT, personalities=(None, "rush"))
+        b = Fixture("mix", 12, sd=300, contract=CONTRACT, personalities=(None, "rush"))
+        a.run(60)
+        b.run(60)
+        text = lcr.state_to_text(a.state)
+        self.assertEqual(lcr.state_to_text(b.state), text, "the same run gives the same text")
+        parsed = lcr.state_from_text(text)
+        self.assertEqual(lcr.state_to_text(parsed), text, "parse then write is byte-identical")
+        self.assertIsNone(re.search(r"\b\d+\.\d+\b|e[+-]\d", text), "no float in the side file")
+        b.state = parsed  # continue the run from the parsed state
+        a.run(90)
+        b.run(90)
+        self.assertEqual(lcr.state_to_text(b.state), lcr.state_to_text(a.state))
+        self.assertEqual(lcr.evaluate(a.state, KNOB), lcr.evaluate(b.state, KNOB))
+        path = os.path.join(HERE, "_tmp_learn_council_state_%d.yaml" % os.getpid())
+        try:
+            lcr.save_state(path, a.state)
+            with open(path, "rb") as handle:
+                raw = handle.read()
+            self.assertNotIn(b"\r", raw)
+            self.assertEqual(raw.decode("utf-8"), lcr.state_to_text(a.state))
+            self.assertEqual(lcr.state_to_text(lcr.load_state(path)), lcr.state_to_text(a.state))
+        finally:
+            if os.path.exists(path):
+                os.remove(path)
+
+    def test_the_parser_refuses_damage(self):
+        fx = Fixture("duel", 2, sd=300)
+        fx.run(30)
+        text = lcr.state_to_text(fx.state)
+        for bad in (text.replace('"version": 1', '"version": 2'), text.replace("[", "[x", 1), text.replace('  "config"', ' "config"', 1),
+                    text.replace('"buckets": 32', '"buckets": 31')):
+            with self.assertRaises((lcr.StateError, ValueError, KeyError)):
+                lcr.state_from_text(bad)
+
+    def test_the_state_has_no_per_game_storage(self):
+        fx = Fixture("duel", 3, sd=300)
+        fx.run(200)
+        text = lcr.state_to_text(fx.state)
+        self.assertNotIn("g3_", text, "no game id is stored")
+        ks = fx.state.knob(KNOB)
+        groups = {g for g in ks.cells}
+        self.assertLessEqual(sum(len(b) for b in ks.cells.values()), len(groups) * lcr.BUCKETS)
+        self.assertLessEqual(set(ks.tables[fla.ANY].own), set(g for held in fx.held for g in held))
+
+
+# ---------------------------------------------------------------- P5-a .. P5-g, E3, C1-C3
+
+class P5aNoise(unittest.TestCase):
+    """P5-a: pure noise (sd 0.5, E2-correlated), A stepping: unmeasured in at least 19 of 20 seeds; no drift of kappa_hat toward 25."""
+
+    def check(self, name, strict_all=False, drift_check=True):
+        finals = [run_fixture(name, s)["final"] for s in SEEDS]
+        measured = [s for s, f in zip(SEEDS, finals) if f["measured"]]
+        kappas = [f["kappa_hat"] for f in finals if f["kappa_hat"] is not None]
+        line = "P5-a(%s): measured %d/20 (seeds %s); reasons %s" % (name, len(measured), measured, sorted({f["reason"] for f in finals}))
+        if kappas and drift_check:
+            mean, se2, _var = mean_and_se2(kappas)
+            line += "; mean kappa_hat %s (se %.3f, n=%d)" % (kappa_float_text(mean), math.sqrt(se2) / 1000, len(kappas))
+        line += "; sim %.1fs/seed" % (sum(run_fixture(name, s)["sim_seconds"] for s in SEEDS) / 20)
+        report(line)
+        if strict_all:
+            self.assertEqual(measured, [], line)
+        self.assertLessEqual(len(measured), 1, line)
+        if drift_check:
+            self.assertEqual(len(kappas), 20, line)
+            self.assertLessEqual(mean * mean, 9 * se2, line)
+
+    def test_i_one_group_never_measured(self):
+        self.check("i", strict_all=True, drift_check=False)
+        for s in SEEDS:
+            self.assertIn(run_fixture("i", s)["final"]["reason"], ("undefined",))
+
+    def test_ii_500_small_groups(self):
+        self.check("ii")
+        report("P5-a(ii): groups per seed %s" % sorted({run_fixture("ii", s)["groups"] for s in SEEDS})[:3])
+
+    def test_iii_6v6_mix(self):
+        self.check("iii")
+
+    def test_iv_6v6_every_ally_a_different_faction(self):
+        self.check("iv")
+
+
+class E3Drift(unittest.TestCase):
+    def test_common_drift_false_measured_rate(self):
+        finals = [run_fixture("e3", s)["final"] for s in SEEDS]
+        measured = [s for s, f in zip(SEEDS, finals) if f["measured"]]
+        signs = sorted({(f["kappa_hat"] > 0) - (f["kappa_hat"] < 0) for f in finals if f["kappa_hat"] is not None})
+        report("E3: drift 0.2 per 1000 games on P5-a(iii): false measured %d/20 = %s; kappa_hat signs %s; reasons %s" % (
+            len(measured), Fraction(len(measured), 20), signs, sorted({f["reason"] for f in finals})))
+        self.assertLessEqual(Fraction(len(measured), 20), Fraction(1, 20))
+
+
+class P5bRealEffect(unittest.TestCase):
+    def test_a_resting_at_theta(self):
+        bad = []
+        never_above = True
+        above = []
+        lines = []
+        for s in SEEDS:
+            r = run_fixture("b", s)
+            f = r["final"]
+            k = f["kappa_hat"]
+            ok = (not f["measured"]) or abs(k - 2500) * 100 <= 15 * 2500
+            if not ok:
+                bad.append(s)
+            for cp, p in r["points"] + [(2000, f)]:
+                if p["kappa_hat"] is not None and p["kappa_hat"] > 5000:
+                    never_above = False
+                    above.append("seed %d game %d: %s (%s)" % (s, cp, kappa_float_text(p["kappa_hat"]), "point only" if cp != 2000 else f["reason"]))
+            lines.append("%d:%s%s" % (s, kappa_float_text(k), "*" if f["measured"] else ""))
+        report("P5-b: kappa_hat at game 2000 per seed (* = measured): %s; failing seeds %s; never above 5 at the checkpoints (every 100 games): %s %s"
+               % (" ".join(lines), bad, never_above, above))
+        self.assertEqual(bad, [])
+        self.assertTrue(never_above)
+
+
+class P5cRecovery(unittest.TestCase):
+    def test_recovery_by_game_300(self):
+        finals = [run_fixture("c", s)["final"] for s in SEEDS]
+        measured = [f for f in finals if f["measured"]]
+        within = [f for f in measured if abs(f["kappa_hat"] - 2500) * 10 <= 2500]
+        report("P5-c: measured at game 300 in %d/20; within 10%% of 2.5: %d of them; kappa_hat %s; reasons %s" % (
+            len(measured), len(within), " ".join(kappa_float_text(f["kappa_hat"]) for f in finals), sorted({str(f["reason"]) for f in finals})))
+        self.assertGreaterEqual(len(measured), 19)
+        self.assertEqual(len(within), len(measured))
+
+
+class P5dSingleContext(unittest.TestCase):
+    def test_no_foreign_shift_is_honest_unmeasured(self):
+        for s in SEEDS:
+            r = run_fixture("d", s)
+            for cp, p in r["points"] + [(1000, r["final"])]:
+                self.assertFalse(p["measured"], (s, cp))
+                self.assertEqual(p["kappa_used"], lcr.KAPPA_MAX, (s, cp))
+            self.assertEqual(r["final"]["reason"], "undefined")
+        report("P5-d: single context with a real effect: unmeasured at every checkpoint in 20/20 seeds, kappa_used 20000 (R's T-R4 numbers are step 5)")
+
+
+class P5eZExactness(unittest.TestCase):
+    def run_null(self, overrides=None):
+        trace = []
+        fx = Fixture("mix", 21, sd=300, overrides=overrides)
+        fx.run(70, trace)
+        return fx, trace
+
+    def test_z_ignores_every_seat_of_a_game_that_holds_a_g_seat(self):
+        fx, trace = self.run_null()
+        rows = trace_rows(trace)
+        by_group = {}
+        for r in rows:
+            by_group.setdefault(r[0], []).append(r)
+        g = max(by_group, key=lambda k: (len(by_group[k]), k))
+        first_game = int(by_group[g][0][6].split("_")[1])
+        held = fx.held[first_game]
+        own_seat = held.index(g)
+        foreign_seat = next(i for i, h in enumerate(held) if h != g)
+        base = {r[6]: r[3] for r in by_group[g]}
+        for seat in (own_seat, foreign_seat):
+            for value in (-900, 0, 750):
+                _fx2, trace2 = self.run_null({(first_game, seat): value})
+                got = {r[6]: r[3] for r in trace_rows(trace2) if r[0] == g}
+                common = set(base) & set(got)
+                self.assertGreaterEqual(len(common), len(base) - 1)
+                for gid in common:
+                    self.assertEqual(got[gid], base[gid], (seat, value, gid))
+        # Sanity: a seat of a game WITHOUT a g seat does move Z_g of the later rows.
+        later = int(by_group[g][-1][6].split("_")[1])
+        free = next(t for t in range(first_game + 1, later) if g not in fx.held[t])
+        _fx3, trace3 = self.run_null({(free, 0): 1000 if base else 0})
+        moved = {r[6]: r[3] for r in trace_rows(trace3) if r[0] == g}
+        self.assertTrue(any(moved.get(gid) != base[gid] for gid in base if int(gid.split("_")[1]) > free))
+
+    def test_z_is_the_exact_sum_of_the_foreign_quantised_deltas(self):
+        trace = []
+        fx = Fixture("mix", 22, sd=300, personalities=(None, "rush"))
+        fx.keep_seats = True
+        lam_log = {}
+        pre_tables = []
+        for t in range(50):
+            pre_tables.append(copy.deepcopy(fx.table))
+            fx.step(trace)
+        all_tot, own_tot = {}, {}
+        game_rows = {}
+        sinks = {}
+        for e in trace:
+            if e[0] == "sink":
+                sinks[e[1]] = e[2]
+            else:
+                game_rows.setdefault(e[1], []).append(e)
+        checked = 0
+        for t in range(50):
+            gid = "g22_%d" % t
+            table = pre_tables[t]
+            seats = fx.seats_log[t]
+            for e in game_rows.get(gid, []):
+                g = e[2]
+                seat = next(s for s in seats if lcr.group_key(lcr.row_table(table, s.personality, KNOB), s) == g)
+                lam = lcr.seat_lambda(table.find(seat.personality, KNOB), seat)
+                self.assertEqual(sum(lam.values()), 1)
+                self.assertEqual(lcr.seat_lambda_int(table.find(seat.personality, KNOB), seat), lcr.lambda_int(lam))
+                expect = sum((w * (all_tot.get((g[0], k), 0) - own_tot.get((g, k), 0)) for k, w in lam.items()), Fraction(0))
+                self.assertEqual(Fraction(e[6], lcr.Z_SCALE), expect, (gid, g))
+                checked += 1
+            held = {}
+            for s in seats:
+                tname = lcr.row_table(table, s.personality, KNOB)
+                held.setdefault(tname, set()).add(lcr.group_key(tname, s))
+            for tname, rec in sinks.get(gid, {}).items():
+                for k, (q, n) in rec.items():
+                    delta = Fraction(q, lcr.RATE_DEN * n * fla.SCALE)  # RATE x sum_q / (n x SCALE)
+                    all_tot[(tname, k)] = all_tot.get((tname, k), 0) + delta
+                    for g in held.get(tname, ()):
+                        own_tot[(g, k)] = own_tot.get((g, k), 0) + delta
+        self.assertGreater(checked, 100)
+        report("P5-e: Z equal to the Fraction sum of the foreign per-scope deltas on %d rows; E1 own-game exclusion and seat order checked" % checked)
+
+
+class P5fBuckets(unittest.TestCase):
+    def test_bucket_pins(self):
+        pins = {"a": 10, "game_001": 18, "0123456789abcdef": 24, "c14f6bbc9": 19, "learn-council.step4": 12, "G_2026_12_19": 23, "x": 4,
+                "ZZZ": 17, "uid-00000000-0000": 18, "g1_0": 3}
+        for gid, b in pins.items():
+            self.assertEqual(int.from_bytes(hashlib.sha256(gid.encode("utf-8")).digest()[:8], "big") % 32, b, gid)
+            self.assertEqual(lcr.bucket_of(gid), b, gid)
+
+    def test_rows_buckets_order_and_totals(self):
+        trace = []
+        fx = Fixture("mix", 31, sd=300)
+        fx.run(120, trace)
+        rows = trace_rows(trace)
+        per_game = {}
+        for r in rows:
+            per_game.setdefault(r[6], set()).add(r[7])
+        for gid, bs in per_game.items():
+            self.assertEqual(bs, {lcr.bucket_of(gid)}, gid)
+        ks = fx.state.knob(KNOB)
+        layout = fx.state.layout
+        # Totals = the sum of the buckets = the rows summed directly.
+        direct = {}
+        for r in rows:
+            cell = direct.setdefault(r[0], [0] * layout.size)
+            layout.add_row(cell, r[1], r[2], r[3], r[4], r[5])
+        for g, bmap in ks.cells.items():
+            tot = [sum(c[i] for c in bmap.values()) for i in range(layout.size)]
+            tot[lcr.Layout.GAMES] = 0
+            self.assertEqual(tot, direct[g], g)
+
+        # Order of games within a bucket: rebuilding the cells in a permuted game order gives the same cells and the same V_J.
+        def rebuild(order):
+            st = lcr.CouncilState()
+            k2 = st.knob(KNOB)
+            k2.row_games, k2.max_groups = ks.row_games, ks.max_groups
+            for gid in order:
+                fed = set()
+                for r in [r for r in rows if r[6] == gid]:
+                    k2.add_row(r[0], r[7], r[1], r[2], r[3], r[4], r[5], r[0] not in fed)
+                    fed.add(r[0])
+            return st
+        games = sorted(per_game, key=lambda gid: int(gid.split("_")[1]))
+        permuted = sorted(games, key=lambda gid: (lcr.bucket_of(gid), -int(gid.split("_")[1])))
+        a, b = rebuild(games), rebuild(permuted)
+        self.assertEqual(a.knob(KNOB).cells, ks.cells)
+        self.assertEqual(b.knob(KNOB).cells, ks.cells)
+        self.assertEqual(lcr.evaluate(b, KNOB), lcr.evaluate(fx.state, KNOB))
+
+
+class P5gJackknife(unittest.TestCase):
+    def ratio(self, name):
+        finals = [run_fixture(name, s)["final"] for s in SEEDS]
+        ks = [f["kappa_hat"] for f in finals]
+        vjs = [f["vj_kappa"] for f in finals]
+        self.assertTrue(all(k is not None for k in ks) and all(v is not None for v in vjs), name)
+        _mean, _se2, var = mean_and_se2(ks)
+        mean_vj = sum(vjs, Fraction(0)) / len(vjs)
+        return mean_vj / var, var, mean_vj
+
+    def test_vj_within_a_factor_of_2_of_the_across_seed_variance(self):
+        r, var, vj = self.ratio("b")
+        report("P5-g: fixture P5-b: mean V_J(kappa) %.4f vs across-seed var %.4f (kappa units^2), ratio %.3f" % (vj / 10 ** 6, var / 10 ** 6, r))
+        self.assertTrue(Fraction(1, 2) <= r <= 2, float(r))
+        rc, varc, vjc = self.ratio("c")
+        report("P5-g: fixture P5-c (reported only): mean V_J %.4f vs across-seed var %.4f, ratio %.3f" % (vjc / 10 ** 6, varc / 10 ** 6, rc))
+
+
+class C1Degenerate(unittest.TestCase):
+    def manual_state(self, rows, d=0):
+        st = lcr.CouncilState(tuple(("p%d" % j, 0, 1) for j in range(d)))
+        ks = st.knob(KNOB)
+        games = set()
+        fed = set()
+        for (g, b, game, x, z, s, cols) in rows:
+            ks.add_row(g, b, 60060, x, z, s, cols, (game, g) not in fed)
+            fed.add((game, g))
+            games.add(game)
+        ks.row_games = len(games)
+        ks.max_groups = 12
+        return st
+
+    def test_a_group_only_in_the_left_out_bucket_drops_out(self):
+        rng = Lcg(5)
+        rows = []
+        for game in range(64):
+            b = game % 32
+            for gi in range(3):
+                rows.append((("any", "f%d" % gi, "", "", ""), b, game, rng.below(9000), rng.below(10 ** 6), rng.below(1999) - 999, ()))
+        rows += [(("any", "lonely", "", "", ""), 5, 900, 100, 7, 3, ()), (("any", "lonely", "", "", ""), 5, 901, 300, 9, -2, ())]
+        res = lcr.evaluate(self.manual_state(rows), KNOB)
+        flat = [(r[0], 60060, r[3], r[4], r[5], r[6], "x", r[1]) for r in rows]
+        k, p = brute_estimate([r[:6] for r in flat], 0)
+        self.assertEqual(res["raw"]["kappa"], k)
+        lone = brute_estimate([r[:6] for r in flat if r[7] != 5], 0)
+        self.assertEqual(res["raw"]["leave_out"][5], lone)
+
+    def test_singular_phi_is_unmeasured_not_an_exception(self):
+        rows = [(("any", "f%d" % (i % 4), "", "", ""), i % 32, i, 100 * i, 37 * i * i, (i * 7) % 300, (5,)) for i in range(200)]
+        res = lcr.evaluate(self.manual_state(rows, d=1), KNOB)
+        self.assertFalse(res["measured"])
+        self.assertEqual(res["reason"], "phi_singular")
+        # A fixture with a constant map feature, through the driver: same answer.
+        fx = Fixture("mix", 6, sd=300, contract=(("open", 500, 200),))
+        fx.with_maps = True
+        global MAPS
+        saved = MAPS
+        try:
+            MAPS = ((("open", 600),),)
+            fx.run(80)
+        finally:
+            MAPS = saved
+        self.assertEqual(lcr.evaluate(fx.state, KNOB)["reason"], "phi_singular")
+
+    def test_phi_singular_only_on_a_leave_out(self):
+        rows = []
+        for i in range(200):
+            b = i % 32
+            phi = (i % 3,) if b == 9 else (0,)
+            rows.append((("any", "f%d" % (i % 4), "", "", ""), b, i, 100 * i + (i % 7), 37 * i * i, (i * 7) % 300, phi))
+        res = lcr.evaluate(self.manual_state(rows, d=1), KNOB)
+        self.assertIn("phi_singular_leave_out", res["reasons"])
+        self.assertFalse(res["measured"])
+
+    def test_zero_s_zx_and_zero_s_zz_are_undefined(self):
+        rows = [(("any", "f%d" % (i % 4), "", "", ""), i % 32, i, 500, 37 * i, (i * 7) % 300, ()) for i in range(200)]
+        res = lcr.evaluate(self.manual_state(rows), KNOB)
+        self.assertEqual(res["reason"], "undefined")  # x constant in every group: S_Zx~ = 0
+        rows = [(("any", "f%d" % (i % 4), "", "", ""), i % 32, i, 100 * i, 11, (i * 7) % 300, ()) for i in range(200)]
+        self.assertEqual(lcr.evaluate(self.manual_state(rows), KNOB)["reason"], "undefined")  # Z constant: S_ZZ~ = 0
+
+    def test_z_spread_only_in_one_bucket_is_undefined_on_that_leave_out(self):
+        rows = [(("any", "f%d" % (i % 4), "", "", ""), i % 32, i, 100 * i + (i % 5), 11, (i * 7) % 300, ()) for i in range(200)]
+        rows += [(("any", "g", "", "", ""), 3, 500, 10, 5, 1, ()), (("any", "g", "", "", ""), 3, 501, 40, 9, -1, ())]
+        res = lcr.evaluate(self.manual_state(rows), KNOB)
+        self.assertIn("undefined_leave_out", res["reasons"])
+        self.assertFalse(res["measured"])
+
+
+class C2Skips(unittest.TestCase):
+    def test_more_than_16_seats_and_a_lambda_outside_d(self):
+        fx = Fixture("mix", 8, sd=300)
+        fx.run(10)
+        plain = copy.deepcopy(fx.table)
+        ks = fx.state.knob(KNOB)
+        games_before, rows_before = ks.tables[fla.ANY].games, ks.rows
+        big = [lcr.CouncilSeat(None, FACTIONS[i % 6], [("f1", 1)], "f1", "boom", 0.1 * ((i % 5) - 2), seat_id="s%d" % i, events=1, read=True,
+                               value=lcr.fitter_value(fx.table, KNOB, fla.Seat(None, FACTIONS[i % 6], [("f1", 1)], "f1", "boom", 0)),
+                               value_changed=False, clamp_hit=False) for i in range(17)]
+        lcr.apply_game_council(fx.state, fx.table, "big17", KNOB, big)
+        fla.apply_game(plain, "big17", KNOB, big)
+        self.assertEqual(fla.write_text(fx.table), fla.write_text(plain), "A's step still runs, unchanged")
+        self.assertEqual(ks.rows, rows_before)
+        self.assertEqual(ks.tables[fla.ANY].games, games_before, "a scope count > 16 adds nothing to the integer Z totals")
+        self.assertEqual(ks.tables[fla.ANY].z_skip, 1)
+
+        enemies = [("f1", 1), ("f2", 16)]  # 17 players: lambda = w / (2 x 3 x 17), outside D
+        odd = [lcr.CouncilSeat(None, "f0", enemies, "f1", None, 0.4, seat_id="s0", events=1, read=True,
+                               value=lcr.fitter_value(fx.table, KNOB, fla.Seat(None, "f0", enemies, "f1", None, 0)), value_changed=False,
+                               clamp_hit=False),
+               lcr.CouncilSeat(None, "f3", [("f0", 1)], "f0", None, -0.2, seat_id="s1", events=1, read=True,
+                               value=lcr.fitter_value(fx.table, KNOB, fla.Seat(None, "f3", [("f0", 1)], "f0", None, 0)), value_changed=False,
+                               clamp_hit=False)]
+        lcr.apply_game_council(fx.state, fx.table, "odd", KNOB, odd)
+        fla.apply_game(plain, "odd", KNOB, odd)
+        self.assertEqual(fla.write_text(fx.table), fla.write_text(plain))
+        self.assertEqual(ks.rows, rows_before, "the whole game gives no slope row in that table")
+        self.assertEqual(ks.tables[fla.ANY].z_skip, 2)
+        self.assertEqual(ks.tables[fla.ANY].games, games_before + 1, "integer deltas still feed the totals")
+        diag = lcr.diagnostics(fx.state, KNOB)
+        self.assertEqual(diag[0]["z_skip"], 2)
+        self.assertEqual(diag[0]["table"], "*")
+        self.assertEqual(set(diag[0]), {"table", "knob", "games_in_z", "v_mismatch", "v_range_skip", "z_skip", "rows", "games", "buckets",
+                                        "s_zz_micro", "f1_milli", "kappa_hat_pm", "measured", "reason", "kappa_used"})
+
+    def test_the_integer_lambda_equals_the_fraction_lambda_on_odd_contexts(self):
+        axes = fla.Axes()
+        axes.enemy = {"f1": 900}
+        axes.own = {"f0": 1100}
+        axes.style = {"boom": 1000}
+        cases = [([("f1", 1), ("f2", 16)], "f1", "boom"), ([("f2", 1), ("f3", 16)], "f2", None), ([("f1", 1), ("f2", 16)], None, None),
+                 ([("f1", 5), ("f1", 2), (None, 3)], "f1", "boom"), ([], "f9", None), ([], None, "rush"), ([("f2", 64)], "f1", "boom")]
+        for enemies, main, style in cases:
+            seat = fla.Seat(None, "f0", enemies, main, style, 0.1)
+            lam = lcr.seat_lambda(axes, seat)
+            self.assertEqual(sum(lam.values()), 1)
+            self.assertEqual(lcr.seat_lambda_int(axes, seat), lcr.lambda_int(lam), (enemies, main, style))
+        self.assertIsNone(lcr.seat_lambda_int(axes, fla.Seat(None, "f0", [("f1", 1), ("f2", 16)], "f1", None, 0.1)))
+        self.assertIsNotNone(lcr.seat_lambda_int(axes, fla.Seat(None, "f0", [("f2", 1), ("f3", 16)], "f2", None, 0.1)),
+                             "17 players that all read G: the summed lambda is inside D")
+
+    def test_v_mismatch_is_counted_never_used(self):
+        fx = Fixture("duel", 4, sd=300)
+        fx.run(20)
+        ks = fx.state.knob(KNOB)
+        rows_before = ks.rows
+        seats = [lcr.CouncilSeat(None, "f0", [("f1", 1)], "f1", "boom", 0.2, seat_id="s0", events=1, read=True, value=777, value_changed=False,
+                                 clamp_hit=False),
+                 lcr.CouncilSeat(None, "f1", [("f0", 1)], "f0", "boom", -0.2, seat_id="s1", events=1, read=True, value=20001,
+                                 value_changed=False, clamp_hit=False)]
+        trace = []
+        lcr.apply_game_council(fx.state, fx.table, "mm", KNOB, seats, trace=trace)
+        self.assertEqual(ks.tables[fla.ANY].v_mismatch, 2)
+        self.assertEqual(ks.tables[fla.ANY].v_range_skip, 1)
+        self.assertEqual(ks.rows, rows_before + 1)
+        self.assertEqual([e[5] for e in trace if e[0] == "row"], [kit.ln_micro(777)], "the row uses the RECORDED value")
+
+
+class C3BruteForce(unittest.TestCase):
+    def check(self, trend):
+        trace = []
+        fx = Fixture("mix", 41, kappa_pm=2500, sd=250, start=700, contract=CONTRACT, trend=trend)
+        fx.run(110, trace)
+        d = fx.state.d
+        rows = trace_rows(trace)
+        res = lcr.evaluate(fx.state, KNOB)
+        self.assertEqual(brute_estimate([r[:6] for r in rows], d), (res["raw"]["kappa"], res["raw"]["pi"]))
+        buckets = sorted({r[7] for r in rows})
+        outs = []
+        for b in buckets:
+            got = brute_estimate([r[:6] for r in rows if r[7] != b], d)
+            self.assertEqual(res["raw"]["leave_out"][b], got, b)
+            outs.append(got)
+        g = len(buckets)
+        for idx, key in ((0, "vj_kappa"), (1, "vj_pi")):
+            vals = [o[idx] for o in outs]
+            mean = sum(vals, Fraction(0)) / g
+            self.assertEqual(res["raw"][key], Fraction(g - 1, g) * sum(((v - mean) ** 2 for v in vals), Fraction(0)))
+        return g, len(rows), d
+
+    def test_vj_from_bucket_sums_equals_leaving_the_raw_rows_out(self):
+        g, n, d = self.check(trend=False)
+        g2, n2, d2 = self.check(trend=True)
+        report("C3: V_J from bucket sums == raw-row leave-one-bucket-out, exact, every bucket: d=%d (%d buckets, %d rows) and d=%d with seq (%d, %d)"
+               % (d, g, n, d2, g2, n2))
+
+
+class Budgets(unittest.TestCase):
+    def test_side_file_size_and_fitter_time_per_game(self):
+        fx = run_fixture("b", SEEDS[0])["fixture"]
+        text = lcr.state_to_text(fx.state)
+        size = len(text.encode("utf-8"))
+        ks = fx.state.knob(KNOB)
+        report("Budget: side file %.2f MB for P5-b seed 1 (2000 6v6 games, %d groups, %d cells, %d scopes)" % (
+            size / 1e6, len(ks.cells), sum(len(b) for b in ks.cells.values()), len(ks.tables[fla.ANY].all)))
+        self.assertLess(size, 50 * 10 ** 6)
+        t0 = time.perf_counter()
+        fx.step()
+        lcr.evaluate(fx.state, KNOB)
+        lcr.diagnostics(fx.state, KNOB)
+        spent = time.perf_counter() - t0
+        report("Budget: one game + full evaluation + N1 rows on that state: %.2f s" % spent)
+        self.assertLessEqual(spent, 10.0)
+
+
+if __name__ == "__main__":
+    started = time.perf_counter()
+    program = unittest.main(exit=False, verbosity=2)
+    print("\n".join(REPORT))
+    print("total runtime %.1f s" % (time.perf_counter() - started))
+    sys.exit(0 if program.result.wasSuccessful() else 1)

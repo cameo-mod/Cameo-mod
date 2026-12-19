@@ -244,7 +244,9 @@ def _mean(pair):
     return pair[0] / (pair[1] * SCALE)
 
 
-def _step_table(table, personality, knob, seats):
+def _step_table(table, personality, knob, seats, sink=None):
+    """sink (LEARN_COUNCIL step 4, optional): a dict that receives sink[personality] = the per-scope (sum of _q contributions, seat count) pairs this step used,
+    keyed ("G",), ("own", f), ("enemy", f), ("style", s). It is written after the step and never read back here, so the step is identical with or without it."""
     existing = table.personalities.get(personality, {}).get(knob)
     if existing is not None:
         pre = existing.clone()
@@ -285,10 +287,17 @@ def _step_table(table, personality, knob, seats):
     for k in sorted(style_map):
         current = pre.style[k] if k in pre.style else geo_mean(style_seeds[k])
         axes.style[k] = step_next(current, _mean(style_map[k]))
+    if sink is not None:
+        record = {("G",): (global_sum, len(seats))}
+        for name, mapping in (("own", own_map), ("enemy", enemy_map), ("style", style_map)):
+            for k in mapping:
+                record[(name, k)] = mapping[k]
+        sink[personality] = record
 
 
-def apply_game(table, game_id, knob, seats):
-    """Mirrors LearnAllTrainer.ApplyGame: all eligible seats of the game combined, one step per axis per table (each personality present, then 'any')."""
+def apply_game(table, game_id, knob, seats, sink=None):
+    """Mirrors LearnAllTrainer.ApplyGame: all eligible seats of the game combined, one step per axis per table (each personality present, then 'any').
+    sink: optional dict passed to every _step_table call (LEARN_COUNCIL step 4); None changes nothing."""
     if game_id is None or knob is None or not seats:
         return False
     valid = [s for s in seats if _finite(s.signal)]
@@ -301,7 +310,7 @@ def apply_game(table, game_id, knob, seats):
         if table.is_applied(key):
             continue
         group = valid if target == ANY else [s for s in valid if s.personality == target]
-        _step_table(table, target, knob, group)
+        _step_table(table, target, knob, group, sink)
         table.applied.add(key)
         changed = True
     return changed
