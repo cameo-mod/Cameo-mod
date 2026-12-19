@@ -241,4 +241,17 @@
     <!-- G10EXP: successor UpgradePauseParity01Test02 pins DEV pause observation. -->
     <Compile Remove="UpgradePauseParity01Test.cs" />
   </ItemGroup>
+  <!-- V04 source-pin successors retain published originals and pin the reviewed stack's source shape. -->
+  <ItemGroup>
+    <Compile Remove="AirRoles01Test.cs" />
+    <Compile Remove="ConsolDup04LearnedYamlTest.cs" />
+    <Compile Remove="DevInstrumentation2cTest.cs" />
+    <Compile Remove="EstimateCompareTest.cs" />
+    <Compile Remove="McvLadderTest.cs" />
+    <Compile Remove="McvSingleIssuerPlannerTest.cs" />
+    <Compile Remove="OrderSourceTest.cs" />
+    <Compile Remove="PerfWarmupJitRowTest.cs" />
+    <Compile Remove="TargetPrio01Test.cs" />
+    <Compile Remove="UbSubstepPerf01Test.cs" />
+  </ItemGroup>
 </Project>
