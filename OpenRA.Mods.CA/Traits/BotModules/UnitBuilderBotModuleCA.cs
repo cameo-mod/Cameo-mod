@@ -2140,6 +2140,10 @@ namespace OpenRA.Mods.CA.Traits
 		void ServeUpgradeQueues(IBot bot)
 		{
 			var inProduction = new HashSet<string>(StringComparer.Ordinal);
+#if CAMEO_DEV_LOGGING
+			if (DecisionLogOn)
+				servicePass++;
+#endif
 			var queuedIn = new Dictionary<string, string>(StringComparer.Ordinal); // item name -> key of the exact queue instance holding it
 			UbSubStart(3);
 			var paidQueued = 0; // UPGRADE-GATE-01: queued upgrade-like items that still draw cash
@@ -2148,6 +2152,10 @@ namespace OpenRA.Mods.CA.Traits
 					foreach (var queued in queue.AllQueued())
 					{
 						inProduction.Add(queued.Item);
+#if CAMEO_DEV_LOGGING
+						if (ServiceWindow(queue) is { } occupied)
+							occupied.BusyPass = servicePass;
+#endif
 						queuedIn[queued.Item] = UpgradeQueueKey(queue);
 						if (queued.RemainingCost > 0)
 							paidQueued++;
@@ -2189,8 +2197,20 @@ namespace OpenRA.Mods.CA.Traits
 				foreach (var queue in AIUtils.FindQueues(player, category))
 				{
 					var slots = LiveFreeSlots(queue);
+#if CAMEO_DEV_LOGGING
+					var observation = ServiceWindow(queue);
+					if (observation != null)
+						observation.Begin(slots > 0 && observation.BusyPass != servicePass);
+#endif
 					if (slots <= 0)
+#if CAMEO_DEV_LOGGING
+					{
+						observation?.End(world.WorldTick);
+#endif
 						continue;
+#if CAMEO_DEV_LOGGING
+					}
+#endif
 
 					var spender = promoOn ? PromoSpender(queue) : null;
 					var promoPoints = 0;
@@ -2204,6 +2224,10 @@ namespace OpenRA.Mods.CA.Traits
 						if (slots <= 0)
 						{
 							PromoQueueEnd(promoPoints, 0, 0, false);
+#if CAMEO_DEV_LOGGING
+							observation?.Reject(ServiceVeto.Points);
+							observation?.End(world.WorldTick);
+#endif
 							continue;
 						}
 					}
@@ -2217,45 +2241,92 @@ namespace OpenRA.Mods.CA.Traits
 						var heldThisPass = 0; // MCV-PROMO-GATE-01: each slot pass reads the same items; the queue's held count is the largest pass
 						foreach (var item in queue.BuildableItems())
 						{
+#if CAMEO_DEV_LOGGING
+							observation?.Candidate();
+#endif
 							if (!ShouldBuild(item.Name, true, queue.Info.Type))
+#if CAMEO_DEV_LOGGING
+							{
+								observation?.Reject(ServiceVeto.Policy);
+#endif
 								continue;
+#if CAMEO_DEV_LOGGING
+							}
+#endif
 
 							// the once-done registry: first sight of the type stamps its available tick; a completed type (or a member of a completed exclusive set) is not started again
 							upgradeDone.Observe(item.Name, world.WorldTick, item.TraitInfoOrDefault<BuildableInfo>()?.Prerequisites);
 							if (onceOn && upgradeDone.IsDone(item.Name))
+#if CAMEO_DEV_LOGGING
+							{
+								observation?.Reject(ServiceVeto.Registry);
+#endif
 								continue;
+#if CAMEO_DEV_LOGGING
+							}
+#endif
 
 							var itemCost = Cost(queue, item);
 
 							// PROD-FIX-02 C: a paid mobile unit waits for the pause vote like any unit; every other served item advances (pay-as-you-go).
 							if (parityOn && UpgradePauseParityCA.HeldByPause(paused, itemCost, ProducesMobileUnit(item)))
+#if CAMEO_DEV_LOGGING
+							{
+								observation?.Reject(ServiceVeto.Pause);
+#endif
 								continue;
+#if CAMEO_DEV_LOGGING
+							}
+#endif
 
 							// UPGRADE-GATE-01: a paid item the gate holds is not offered (one at a time, army floor, affordability); free items always pass.
 							if (gateOn && !UpgradeGateAdmits(item.Name, itemCost))
+#if CAMEO_DEV_LOGGING
+							{
+								observation?.Gate(serviceVerdict, upgradeGateBoughtThisVisit);
+#endif
 								continue;
+#if CAMEO_DEV_LOGGING
+							}
+#endif
 
 							// MCV-PROMO-GATE-01 ruling A: a point item with no standing producer of a unit it unlocks is held (the learned max hold exits);
 							// an admitted one is weighted by the army-mix weight of the units it unlocks, and that weight alone orders the point items (Since 0).
 							if (spender != null && spender.Spends(item.Name))
 							{
 								if (upgradeDone.IsPending(item.Name))
+#if CAMEO_DEV_LOGGING
+								{
+									observation?.Reject(ServiceVeto.Registry);
+#endif
 									continue; // already ordered: it holds its point in the budget and is never ordered twice (also with upg_once_registry off)
+#if CAMEO_DEV_LOGGING
+								}
+#endif
 
 								var verdict = PromoUnlockVerdict(item.Name, out var unlockWeight);
 								if (verdict == McvPromoGateCA.Verdict.Held)
 								{
 									promoHeld = Math.Max(promoHeld, ++heldThisPass);
+#if CAMEO_DEV_LOGGING
+									observation?.Reject(ServiceVeto.Unlock);
+#endif
 									continue;
 								}
 
 								promoExit |= verdict == McvPromoGateCA.Verdict.Exit;
+#if CAMEO_DEV_LOGGING
+								observation?.Offer(gateOn && serviceBypass && itemCost > 0 && itemCost > serviceCashBeforeBypass);
+#endif
 								candidates.Add(new UpgradeServiceCA.Candidate(item.Name, itemCost, unlockWeight, 0));
 								infos.Add(item);
 								byName[item.Name] = item;
 								continue;
 							}
 
+#if CAMEO_DEV_LOGGING
+							observation?.Offer(gateOn && serviceBypass && itemCost > 0 && itemCost > serviceCashBeforeBypass);
+#endif
 							candidates.Add(new UpgradeServiceCA.Candidate(item.Name, itemCost,
 								shares != null && shares.TryGetValue(item.Name, out var w) ? Math.Max(w, 0) : -1, onceOn ? upgradeDone.Since(item.Name) : 0));
 							infos.Add(item);
@@ -2265,6 +2336,10 @@ namespace OpenRA.Mods.CA.Traits
 						// UQ-02 BuildLimit gap: ChooseBelowLimit drops an at-limit item before the choice (ResolveOrder refuses it silently); the count is read only for limited items.
 						var index = UpgradeServiceCA.ChooseBelowLimit(candidates, inProduction, heldByPause,
 							name => BuildLimitFor(queue, byName[name]), name => BuildLimitCountFor(byName[name]), (int)player.PlayerActor.ActorID);
+#if CAMEO_DEV_LOGGING
+						if (index < 0)
+							observation?.NoChoice(candidates.Count);
+#endif
 						if (index < 0)
 							break; // nothing startable now (all researched, next tier locked, unaffordable); looked at again on the next visit
 
@@ -2272,6 +2347,9 @@ namespace OpenRA.Mods.CA.Traits
 						inProduction.Add(item2.Name);
 						SetUnitInterval(item2.Name);
 						bot.QueueOrder(Order.StartProduction(queue.Actor, item2.Name, 1));
+#if CAMEO_DEV_LOGGING
+						observation?.Issued(gateOn && serviceBypass && candidates[index].Cost > 0 && candidates[index].Cost > serviceCashBeforeBypass);
+#endif
 						NotifyStarted(item2.Name, queue.Info.Type);
 						upgradeDone.Started(item2.Name, world.WorldTick);
 						PendingStreamNote("upg_start", item2.Name, world.WorldTick, 0); // CONSOLIDATE-03 P6 DEV hash
@@ -2291,6 +2369,9 @@ namespace OpenRA.Mods.CA.Traits
 
 					if (spender != null)
 						PromoQueueEnd(promoPoints, promoHeld, promoAdmitted, promoExit);
+#if CAMEO_DEV_LOGGING
+					observation?.End(world.WorldTick);
+#endif
 				}
 			}
 
