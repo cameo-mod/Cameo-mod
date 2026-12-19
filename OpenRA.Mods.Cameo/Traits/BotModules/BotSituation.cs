@@ -1440,6 +1440,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				self.Info.TraitInfos<MasterAiBotModuleInfo>().ToList().IndexOf(info));
 			fogMemory = new BotFogMemory(player, info);
 			_ = ablateTeamLogMemory.Off(player, AblationIds.TeamLogMemory); // LATCH-LOAD-01: resolved at creation, never first from the logging path
+			_ = ablateFogResourceView.Off(player, AblationIds.FogResourceView); // LATCH-LOAD-01
 			influenceLayers = new BotInfluenceLayers(info);
 			costCountersInitialized = !player.World.IsLoadingGameSave;
 			lastDecisionTick = -Math.Max(1, info.DecisionInterval);
@@ -1457,9 +1458,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!Info.TeamMemory01 || !player.IsBot || IsTraitDisabled)
 				return;
 
-			teamMember = TeamBrain.For(w, player).Board<TeamMemoryBoard>().Join(player, fogMemory);
+			var brain = TeamBrain.For(w, player);
+			teamMember = brain.Board<TeamMemoryBoard>().Join(player, fogMemory);
 			fogMemory.AttachTeam(teamMember);
+
+			// BWM step 5 slice 8a (row fog_resource_view; needs bwm_team_memory, so only a bot that joined the memory board): the team's ore table. The table is seeded and swept lazily at the first read.
+			if (Info.FogResourceView01 && teamMember != null)
+			{
+				teamResource = brain.Board<TeamResourceView>();
+				teamResource.Join(player);
+			}
 		}
+
+		TeamResourceView teamResource; // BWM step 5 slice 8a: null = row off, human, disabled, or the team memory not joined
+		AblationLatch ablateFogResourceView; // ABLATE-01 hook fog_resource_view
+
+		bool FogResourceViewOn => teamResource != null && !IsTraitDisabled && !ablateFogResourceView.Off(player, AblationIds.FogResourceView);
 
 		// Armed is also "served the last observation": a tick the board declined leaves this bot on its own table (the door follows fogMemory.TeamServing).
 		bool IBotTeamMemory.Armed => teamMember != null && !IsTraitDisabled && fogMemory.TeamServing;
@@ -1470,6 +1484,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			view = IsTraitDisabled || fogMemory == null ? null : fogMemory.HarvesterView(map, player.World.WorldTick);
 			return view != null;
+		}
+
+		bool IBotTeamMemory.TryResourceIndiceView(ResourceMapBotModule map, int index, out IndiceResourceView view)
+		{
+			view = default;
+			return FogResourceViewOn && teamResource.TryIndiceView(map, index, player.World.WorldTick, out view);
+		}
+
+		bool IBotTeamMemory.TryResourceAt(CPos cell, out string type, out int amount, out int ageTicks)
+		{
+			type = null;
+			amount = 0;
+			ageTicks = 0;
+			return FogResourceViewOn && teamResource.TryAt(cell, player.World.WorldTick, out type, out amount, out ageTicks);
 		}
 
 		bool IBotTeamMemory.TryKnownSiteCounts(ResourceMapBotModule map, int index, out int ownUnit, out int ownBase, out int neighbourCount, out int nearbyUnit, out int nearbyBase)

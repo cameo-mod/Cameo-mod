@@ -1,0 +1,72 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
+ */
+#endregion
+
+using System;
+using System.IO;
+using NUnit.Framework;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	// BWM step 5 slice 8a-4 (row fog_resource_view): the world-aware host of the team's ore table, pinned on source (nothing is compiled or run by these pins). The visible-first order, the
+	// event-marks-only rule, the lazy seed, the join conditions and the seam on IBotTeamMemory.
+	[TestFixture]
+	public sealed class TeamResourceViewTest
+	{
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		const string View = "mods/Cameo/Traits/BotModules/TeamResourceView.cs";
+
+		[Test]
+		public void TheLiveValueIsReadOnlyForACellSomeLivingMemberSeesAndTheEventOnlyMarks()
+		{
+			var src = Source(View);
+			Assert.That(src, Does.Contain("if (m.WinState == WinState.Undefined && m.Shroud.IsVisible(cell))"), "a living member's shroud, as the team memory board does");
+			Assert.That(src, Does.Contain("board.Sweep(tick, SweepBudget, seenNow, live);"), "the board tests visibility before it asks for the live value");
+			Assert.That(src, Does.Contain("void OnCellChanged(CPos cell, string type) => board.MarkDirty(cell);"), "the event carries no value into the table");
+			Assert.That(src.Split("layer.GetResource(").Length - 1, Is.EqualTo(2), "the live layer is read in exactly two places: the authored seed and the visible-cell value");
+		}
+
+		[Test]
+		public void TheTableIsSeededOnceFromTheAuthoredMapAtTheFirstServeAndSweptOncePerTick()
+		{
+			var src = Source(View);
+			var serve = src.Substring(src.IndexOf("bool Serve(int tick)", StringComparison.Ordinal));
+			Assert.That(serve.IndexOf("board.Seed(Authored());", StringComparison.Ordinal), Is.GreaterThan(0).And.LessThan(serve.IndexOf("layer.CellChanged += OnCellChanged;", StringComparison.Ordinal)));
+			Assert.That(serve.IndexOf("if (!started)", StringComparison.Ordinal), Is.LessThan(serve.IndexOf("board.Seed(", StringComparison.Ordinal)));
+			Assert.That(serve, Does.Contain("if (layer == null)"), "a map without a resource layer serves nothing");
+		}
+
+		[Test]
+		public void TheRegionViewIsCachedOnTheEnginesRefreshTickAndUsesTheEnginesCellSet()
+		{
+			var src = Source(View);
+			Assert.That(src, Does.Contain("if (cache.RefreshTick[index] != indice.LastRefreshTick)"));
+			Assert.That(src, Does.Contain("world.Map.FindTilesInAnnulus(indice.IndiceCenter, 0, map.GetIndiceScanRadius())"));
+			Assert.That(src, Does.Contain("t => t != null && valuable.Contains(t)"), "the engine's ValuableResourceTypes decide what counts");
+			Assert.That(src, Does.Contain("cache.Generation != map.Generation"), "a new grid is a new cache");
+		}
+
+		[Test]
+		public void TheBotJoinsOnlyWithTheRowOnAndTheTeamMemoryJoinedAndReadsThroughTheLatchedDoor()
+		{
+			var situation = Source("mods/Cameo/Traits/BotModules/BotSituation.cs");
+			Assert.That(situation, Does.Contain("if (Info.FogResourceView01 && teamMember != null)"), "needs bwm_team_memory: only a bot that joined the memory board");
+			Assert.That(situation, Does.Contain("_ = ablateFogResourceView.Off(player, AblationIds.FogResourceView); // LATCH-LOAD-01"));
+			Assert.That(situation, Does.Contain("bool FogResourceViewOn => teamResource != null && !IsTraitDisabled && !ablateFogResourceView.Off(player, AblationIds.FogResourceView);"));
+			Assert.That(situation, Does.Contain("return FogResourceViewOn && teamResource.TryIndiceView(map, index, player.World.WorldTick, out view);"));
+			Assert.That(situation, Does.Contain("return FogResourceViewOn && teamResource.TryAt(cell, player.World.WorldTick, out type, out amount, out ageTicks);"));
+
+			var seam = Source("mods/CA/Traits/BotModules/IBotTeamMemory.cs");
+			Assert.That(seam, Does.Contain("bool TryResourceIndiceView(ResourceMapBotModule map, int index, out IndiceResourceView view);"));
+			Assert.That(seam, Does.Contain("bool TryResourceAt(CPos cell, out string type, out int amount, out int ageTicks);"));
+		}
+	}
+}

@@ -44,5 +44,15 @@ namespace OpenRA.Mods.CA.Traits
 		/// <see cref="TryEnemyIndiceView"/> (own unit and base counts raw, the neighbour count, the two neighbourhood sums). False when the row is off or ablated or there is no memory.
 		/// </summary>
 		bool TryKnownSiteCounts(ResourceMapBotModule map, int index, out int ownUnit, out int ownBase, out int neighbourCount, out int nearbyUnit, out int nearbyBase);
+
+		/// <summary>
+		/// Slice 8a (row fog_resource_view): what the team remembers about the valuable ore of region <paramref name="index"/> of <paramref name="map"/> (cells, amount, the engine's centre rule, oldest age, any never-seen
+		/// authored cell), instead of the live <c>ResourceCellsCount</c> / <c>ResourceCellsCenter</c>. False when the row is off or ablated, the board is not joined (the team memory it needs is off) or there is no layer:
+		/// the reader keeps the live layer.
+		/// </summary>
+		bool TryResourceIndiceView(ResourceMapBotModule map, int index, out IndiceResourceView view);
+
+		/// <summary>Slice 8a: the remembered ore of one cell (type, amount, ticks since the team last saw it). False when the row is off or ablated, no board, or no ore known on the cell.</summary>
+		bool TryResourceAt(CPos cell, out string type, out int amount, out int ageTicks);
 	}
 }
