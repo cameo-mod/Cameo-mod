@@ -23,6 +23,8 @@
     <Compile Remove="ConcaveDeadMemberRuntimeTest.cs" />
     <Compile Remove="TargetPrioCyclingTest.cs" />
 
+    <!-- Preserve the original source pin; TeamLogMemoryBucketsTest covers the bucket-backed writer. -->
+    <Compile Remove="TeamLogMemoryTest.cs" />
     <ProjectReference Include="../OpenRA.Mods.CA/OpenRA.Mods.CA.csproj" />
     <ProjectReference Include="../OpenRA.Mods.Cameo/OpenRA.Mods.Cameo.csproj" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/AblationSpec.cs" Link="Dev/AblationSpec.cs" />

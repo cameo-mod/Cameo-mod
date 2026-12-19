@@ -2043,7 +2043,10 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 			foreach (var queue in queues)
 			{
-				var item = queue.BuildableItems().Where(b => types.Contains(b.Name)).OrderBy(b => Cost(queue, b)).ThenBy(b => b.Name, StringComparer.Ordinal).FirstOrDefault();
+				// Visit the queue's live ordered offers once. An exact tie keeps the first offer.
+				var item = McvRebuildCA.SelectOffer(queue.BuildableItems(), (Builder: this, Queue: queue, Types: types),
+					static (offer, state) => state.Types.Contains(offer.Name) ? (offer.Name, state.Builder.Cost(state.Queue, offer)) : null);
+
 				if (item == null)
 					continue;
 

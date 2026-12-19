@@ -119,6 +119,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			enqueueChars = pendingText.Length;
 			if (result != AiLogAppendResult.RetryableFailure || appender.IsTerminal)
 			{
+				// The accepted queue owns its text. Only a retry needs the writer's copy.
+				pendingText = null;
 				written = true;
 				return;
 			}
@@ -139,19 +141,22 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		string BuildLog(World world)
 		{
-			var gameUid = world.LobbyInfo.GlobalSettings.GameUid;
-			if (string.IsNullOrEmpty(gameUid))
-				gameUid = fallbackGameUid;
+			var worldGameUid = world.LobbyInfo.GlobalSettings.GameUid;
+			var gameUid = string.IsNullOrEmpty(worldGameUid) ? fallbackGameUid : worldGameUid;
 			var lines = new StringBuilder();
+			string SeatOf(OpenRA.Player player) => AiMatchLogWriter.SeatKey(world, player);
+			Func<OpenRA.Player, string> seatOf = SeatOf;
 			foreach (var player in world.Players.Where(AiMatchLogWriter.IsLoggableBot)
-				.OrderBy(p => AiMatchLogWriter.SeatKey(world, p), StringComparer.Ordinal))
+				.OrderBy(seatOf, StringComparer.Ordinal))
 			{
 				var module = player.PlayerActor.TraitsImplementing<MasterAiBotModule>().FirstOrDefault();
 				if (module == null)
 					continue;
+
+				var seat = seatOf(player);
 				foreach (var situation in module.PendingSituations)
-					AppendSituation(lines, p => AiMatchLogWriter.SeatKey(world, p), gameUid, world.LobbyInfo.GlobalSettings.GameUid ?? "", world.Map.Uid,
-						AiMatchLogWriter.SeatKey(world, player), player.Faction.InternalName, player.BotType ?? "",
+					AppendSituation(lines, seatOf, gameUid, worldGameUid ?? "", world.Map.Uid,
+						seat, player.Faction.InternalName, player.BotType ?? "",
 						situation.OwnPersonality, situation);
 			}
 			return lines.ToString();

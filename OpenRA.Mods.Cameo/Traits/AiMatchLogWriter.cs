@@ -47,6 +47,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		bool seenConsumer;
 		BotTakeoverTracker takeover;
 		readonly Dictionary<OpenRA.Player, BotModules.BotFogMemory> signatureMemory = new();
+		readonly Dictionary<OpenRA.Player, List<Actor>> seenActorsByOwner = new();
 		readonly BotModules.MasterAiBotModuleInfo signatureInfo = new();
 #if CAMEO_DEV_LOGGING
 
@@ -340,23 +341,47 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			// BWM step 5 slice 3 (row bwm_team_log_memory): an observer that is a bot with the row on reads that bot's own memory (the team table where the board serves), so it has no second memory
 			// here; the world walk below is built only when some observer still needs its own.
-			Dictionary<OpenRA.Player, Actor[]> byOwner = null;
-			foreach (var observer in players)
+			var populatedBuckets = false;
+			try
 			{
-				if (observer.Shroud == null)
-					continue;
-				if (BotMemoryOf(observer) != null)
+				foreach (var observer in players)
 				{
-					signatureMemory.Remove(observer);
-					continue;
-				}
+					if (observer.Shroud == null)
+						continue;
+					if (BotMemoryOf(observer) != null)
+					{
+						signatureMemory.Remove(observer);
+						continue;
+					}
 
-				byOwner ??= world.Actors.Where(a => a.IsInWorld && !a.IsDead && a.Info.HasTraitInfo<IOccupySpaceInfo>())
-					.GroupBy(a => a.Owner).ToDictionary(g => g.Key, g => g.ToArray());
-				if (!signatureMemory.TryGetValue(observer, out var memory))
-					signatureMemory[observer] = memory = new BotModules.BotFogMemory(observer, signatureInfo);
-				foreach (var enemy in players.Where(p => p != observer && !p.AlliedPlayersMask.Overlaps(observer.PlayerMask)))
-					memory.Observe(enemy, byOwner.GetValueOrDefault(enemy, Array.Empty<Actor>()), world.WorldTick);
+					if (!populatedBuckets)
+					{
+						populatedBuckets = true;
+						PopulateSeenActorBuckets(world);
+					}
+
+					if (!signatureMemory.TryGetValue(observer, out var memory))
+						signatureMemory[observer] = memory = new BotModules.BotFogMemory(observer, signatureInfo);
+					foreach (var enemy in players)
+					{
+						if (enemy == observer || enemy.AlliedPlayersMask.Overlaps(observer.PlayerMask))
+							continue;
+
+						IEnumerable<Actor> actors = seenActorsByOwner.TryGetValue(enemy, out var bucket) ? bucket : Array.Empty<Actor>();
+						memory.Observe(enemy, actors, world.WorldTick);
+					}
+				}
+			}
+			finally
+			{
+				// Observe consumes each bucket synchronously and keeps observation records.
+				if (populatedBuckets)
+					foreach (var bucket in seenActorsByOwner.Values)
+					{
+						bucket.Clear();
+						if (bucket.Capacity > BotModules.BotActorBuckets.RetainCapacity)
+							bucket.Capacity = 0;
+					}
 			}
 #if CAMEO_DEV_LOGGING
 			seenMemoryWindow.Add(world.WorldTick, System.Diagnostics.Stopwatch.GetTimestamp() - seenStart, GC.GetAllocatedBytesForCurrentThread() - seenBytes);
@@ -364,6 +389,21 @@ namespace OpenRA.Mods.Cameo.Traits
 				Log.Write("perf", seenMemoryWindow.TakeLine(world.WorldTick, false, System.Diagnostics.Stopwatch.Frequency));
 #endif
 		}
+
+		void PopulateSeenActorBuckets(World world)
+		{
+			foreach (var actor in world.Actors)
+			{
+				if (!actor.IsInWorld || actor.IsDead || !actor.Info.HasTraitInfo<IOccupySpaceInfo>())
+					continue;
+
+				if (!seenActorsByOwner.TryGetValue(actor.Owner, out var bucket))
+					seenActorsByOwner.Add(actor.Owner, bucket = new List<Actor>());
+
+				bucket.Add(actor);
+			}
+		}
+
 		internal static bool SignatureChanged(BotModules.EnemyProfile a, BotModules.EnemyProfile b) =>
 			a.FactionName != b.FactionName || a.ArmyValue != b.ArmyValue || a.InfantryValue != b.InfantryValue ||
 			a.VehicleValue != b.VehicleValue || a.AirValue != b.AirValue || a.NavalValue != b.NavalValue ||
