@@ -95,5 +95,17 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(safe, Does.Not.Contain("ResourceCellsCenter"));
 			Assert.That(safe, Does.Contain("var center = fieldCells > 0 ? fieldCentre : indice.IndiceCenter;"));
 		}
+
+		[Test]
+		public void TheHarvestTargetsAreCellsTheTeamRemembersOreOnAndTheDoorReportsServingWhenItHasNoOre()
+		{
+			var module = Source("mods/CA/Traits/BotModules/HarvesterBotModuleCA.cs");
+			Assert.That(module, Does.Contain("teamMemory == null || !teamMemory.TryResourceAt(cell, out _, out var amount, out _) || amount > 0;"), "not serving = every cell, as before");
+			Assert.That(module, Does.Contain("claimLayer.CanClaimCell(actor, kvp.Key) &&\n\t\t\t\t\tCellOreKnown(kvp.Key))"));
+
+			var view = Source(View);
+			var at = view.Substring(view.IndexOf("public bool TryAt(", StringComparison.Ordinal));
+			Assert.That(at, Does.Contain("if (!Serve(tick))\n\t\t\t\treturn false;\n\n\t\t\tboard.TryAt(cell, tick, out type, out amount, out ageTicks);\n\t\t\treturn true;"), "true while serving, even for a cell with no known ore");
+		}
 	}
 }

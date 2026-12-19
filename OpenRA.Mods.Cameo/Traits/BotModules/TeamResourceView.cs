@@ -150,13 +150,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
-		/// <summary>The remembered record of one cell (false = no ore known there).</summary>
+		/// <summary>True while the view serves (a layer exists); the remembered record of the cell is then in the out values (type null and amount 0 = no ore known there). False = the view does not serve: the caller keeps the live layer.</summary>
 		public bool TryAt(CPos cell, int tick, out string type, out int amount, out int ageTicks)
 		{
 			type = null;
 			amount = 0;
 			ageTicks = 0;
-			return Serve(tick) && board.TryAt(cell, tick, out type, out amount, out ageTicks);
+			if (!Serve(tick))
+				return false;
+
+			board.TryAt(cell, tick, out type, out amount, out ageTicks);
+			return true;
 		}
 	}
 }

@@ -245,14 +245,22 @@ namespace OpenRA.Mods.CA.Traits
 
 		// BWM step 5 slice 8a (row fog_resource_view): the ONE door for a field's ore cells and centre. With the row on (the team memory serves a view) they are what the team remembers; otherwise the engine's live
 		// resource-map values exactly as before. No other line of the indice scans below reads ResourceCellsCount / ResourceCellsCenter.
-		void FieldOre(ResourceIndice indice, out int cells, out CPos centre)
+		void ResolveTeamMemory()
 		{
 			if (!teamMemoryResolved)
 			{
 				teamMemory = player.PlayerActor.TraitsImplementing<IBotTeamMemory>().FirstOrDefault();
 				teamMemoryResolved = true;
 			}
+		}
 
+		// BWM step 5 slice 8a: with the row on, an ore cell is a harvest target only where the team remembers ore (the authored start ore is known; a regrown cell no one has seen is not). Row off: every cell, as before.
+		bool CellOreKnown(CPos cell) =>
+			teamMemory == null || !teamMemory.TryResourceAt(cell, out _, out var amount, out _) || amount > 0;
+
+		void FieldOre(ResourceIndice indice, out int cells, out CPos centre)
+		{
+			ResolveTeamMemory();
 			if (teamMemory != null
 				&& teamMemory.TryResourceIndiceView(resourceMapModule, indice.IndiceIndex.Y * resourceMapModule.GetIndiceColumnCount() + indice.IndiceIndex.X, out var view))
 			{
@@ -1198,10 +1206,12 @@ namespace OpenRA.Mods.CA.Traits
 			// Prefer resource nearby to the nearest drop off point, otherwise scan from the current location.
 			var scanFromActor = harv.DockClientManager.ClosestDock(null, ignoreOccupancy: true)?.Actor ?? actor;
 
+			ResolveTeamMemory();
 			var targets = resourceTypesByCell
 				.Where(kvp =>
 					harv.Harvester.Info.Resources.Contains(kvp.Value) &&
-					claimLayer.CanClaimCell(actor, kvp.Key))
+					claimLayer.CanClaimCell(actor, kvp.Key) &&
+					CellOreKnown(kvp.Key))
 				.Select(kvp => kvp.Key);
 
 			// Cameo (field spread): steer idle harvesters away from resource indices already at

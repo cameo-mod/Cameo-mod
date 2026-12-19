@@ -52,7 +52,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		bool TryResourceIndiceView(ResourceMapBotModule map, int index, out IndiceResourceView view);
 
-		/// <summary>Slice 8a: the remembered ore of one cell (type, amount, ticks since the team last saw it). False when the row is off or ablated, no board, or no ore known on the cell.</summary>
+		/// <summary>Slice 8a: the remembered ore of one cell (type, amount, ticks since the team last saw it). True = the view serves, and type null with amount 0 means no ore is known on the cell. False = the row is off or ablated, there is no board, or the map has no resource layer: the reader keeps the live layer.</summary>
 		bool TryResourceAt(CPos cell, out string type, out int amount, out int ageTicks);
 	}
 }
