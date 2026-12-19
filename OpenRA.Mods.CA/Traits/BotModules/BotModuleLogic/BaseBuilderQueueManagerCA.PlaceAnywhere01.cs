@@ -60,7 +60,7 @@ namespace OpenRA.Mods.CA.Traits
 				return list;
 
 			foreach (var a in world.ActorsHavingTrait<GivesBuildableArea>())
-				if (!a.IsDead && a.IsInWorld && a.Owner != player && a.Owner.RelationshipWith(player) == PlayerRelationship.Ally
+				if (!a.IsDead && a.IsInWorld && (ClearPlanOn ? PlanCellOccupant.Of(player, a) == PlanCellOccupant.Relation.Ally : (a.Owner != player && a.Owner.RelationshipWith(player) == PlayerRelationship.Ally))
 					&& a.Info.HasTraitInfo<BuildingInfo>() && a.CanBeViewedByPlayer(player))
 					list.Add(a);
 

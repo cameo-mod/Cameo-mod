@@ -8,6 +8,8 @@
  */
 #endregion
 
+using System.Collections.Generic;
+using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits
@@ -34,6 +36,47 @@ namespace OpenRA.Mods.CA.Traits
 			return relationship == PlayerRelationship.Ally ? Relation.Ally
 				: relationship == PlayerRelationship.Enemy ? Relation.Enemy
 				: Relation.Neutral;
+		}
+
+		/// <summary>
+		/// CLEAR-PLAN 1b part 2a: every actor on a footprint tile, from the actor map and the building influence (the two sources the DEV log reads). Pure: no order, no state.
+		/// </summary>
+		public static List<Actor> BlockersAt(World world, IEnumerable<CPos> footprint)
+		{
+			var influence = world.WorldActor.TraitOrDefault<BuildingInfluence>();
+			var found = new List<Actor>();
+			foreach (var t in footprint)
+			{
+				if (!world.Map.Contains(t))
+					continue;
+
+				foreach (var a in world.ActorMap.GetActorsAt(t))
+					if (!found.Contains(a))
+						found.Add(a);
+
+				if (influence != null)
+					foreach (var b in influence.GetBuildingsAt(t))
+						if (!found.Contains(b))
+							found.Add(b);
+			}
+
+			return found;
+		}
+
+		/// <summary>
+		/// CLEAR-PLAN 1b part 2a: true only when there is at least one blocker and every blocker is an OWN mobile unit (not a building). This is the only refusal the move-off rule may clear.
+		/// </summary>
+		public static bool OnlyOwnMovable(Player player, IEnumerable<Actor> blockers)
+		{
+			var any = false;
+			foreach (var a in blockers)
+			{
+				any = true;
+				if (a.Owner != player || !a.Info.HasTraitInfo<MobileInfo>() || a.Info.HasTraitInfo<BuildingInfo>())
+					return false;
+			}
+
+			return any;
 		}
 	}
 }

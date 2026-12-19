@@ -4533,11 +4533,17 @@ namespace OpenRA.Mods.CA.Traits
 						() => BuildingStands(cell, bi),
 						() => (!distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell))
 							&& (distanceRequirement <= 0 || (cell - target).LengthSquared <= distanceRequirement * distanceRequirement)),
-					crawlStream.State);
+					crawlStream.State,
+					cell => ClearPlanHold(cell, bi.Tiles(cell)));
 
 				// a cell, or the proven exhaustion, drops the stream and its state; every other outcome keeps them and stores the cursor: nothing was proven, the caller does not park, UNLESS no cell was found for the
 				// park knob's ticks since the first full walk (Opus F1(b)): then the search ends in the proven verdict (cause *_timeout) and the planner parks the target, which recovers after the park.
 				crawlStream.Finish(advanceStats, world.WorldTick, baseBuilder.RefineryLawProvider()?.CrawlSearchBoundTicks ?? 0);
+
+				// CLEAR-PLAN 1b part 2a: a placed cell ends the placement attempt (the wait and the timed-out cells start afresh)
+				if (found.HasValue)
+					ClearPlanReset();
+
 				if (found.HasValue)
 					return (found.Value, center, actorVariant);
 

@@ -691,7 +691,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		public static CPos? AdvanceSearch(IReadOnlyList<CPos> cells, int partition, CPos aim, int frontierSq, bool sorted, int reachSq,
 			Func<CPos, bool> legal, Func<CPos, IEnumerable<CPos>> footprint, CrawlSearchStats stats, int budget = CrawlSearchBudget,
-			Func<CPos, bool> dynamicRefusal = null, CrawlSearchState state = null)
+			Func<CPos, bool> dynamicRefusal = null, CrawlSearchState state = null, Func<CPos, bool> holdForClearing = null)
 		{
 			state ??= new CrawlSearchState();
 			stats.Cause = "no_legal_cell";
@@ -757,7 +757,19 @@ namespace OpenRA.Mods.CA.Traits
 					}
 
 					if (dynamicRefusal != null && dynamicRefusal(cell))
+					{
+						// CLEAR-PLAN 1b part 2a: a unit-only refusal is held (the plan keeps the cell, the search does not move on); a refusal not held takes today's path
+						if (holdForClearing != null && holdForClearing(cell))
+						{
+							state.Pending.Add(index);
+							stats.Cause = "held_for_clearing";
+							stats.Outcome = CrawlOutcome.TemporarilyBlocked;
+							stats.NextIndex = stats.StartIndex;
+							return null;
+						}
+
 						state.AddBlocked(index);
+					}
 				}
 	#if CAMEO_DEV_LOGGING
 				stats.RevalidationUs += (System.Diagnostics.Stopwatch.GetTimestamp() - revalidationStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
@@ -801,7 +813,19 @@ namespace OpenRA.Mods.CA.Traits
 					if (!Test(cell))
 					{
 						if (advances && dynamicRefusal != null && dynamicRefusal(cell))
+						{
+							// CLEAR-PLAN 1b part 2a: the same hold on the walk; the cursor stays on this cell
+							if (holdForClearing != null && holdForClearing(cell))
+							{
+								state.Pending.Add(index);
+								stats.Cause = "held_for_clearing";
+								stats.Outcome = CrawlOutcome.TemporarilyBlocked;
+								stats.NextIndex = index;
+								return null;
+							}
+
 							state.AddBlocked(index);
+						}
 
 						continue;
 					}

@@ -229,6 +229,14 @@ namespace OpenRA.Mods.CA.Traits
 				var isOwn = a.Owner == player;
 				var isAlly = !isOwn && player.IsAlliedWith(a.Owner);
 				var isEnemy = !isOwn && !isAlly && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy;
+				if (ClearPlanOn)
+				{
+					// CLEAR-PLAN 1b part 2a (N3): one occupant classifier; differs from the copy above only for non-combatant owners (listed in the commit message)
+					var relation = PlanCellOccupant.Of(player, a);
+					isOwn = relation == PlanCellOccupant.Relation.Own;
+					isAlly = relation == PlanCellOccupant.Relation.Ally;
+					isEnemy = relation == PlanCellOccupant.Relation.Enemy;
+				}
 				switch (ExpYardP1RefineryCA.SideOf(isOwn, isAlly, isEnemy, isEnemy && a.CanBeViewedByPlayer(player)))
 				{
 					case ExpYardP1RefineryCA.Side.Friendly:
