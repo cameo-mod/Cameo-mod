@@ -161,7 +161,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var valuable = map.Info.ValuableResourceTypes;
 				var cells = world.Map.FindTilesInAnnulus(indice.IndiceCenter, 0, map.GetIndiceScanRadius());
 				var s = board.Summarize(cells, tick, t => t != null && valuable.Contains(t));
-				cache.View[index] = new IndiceResourceView(s.Cells, s.Amount, s.Centre, s.OldestAgeTicks, s.AnyNeverSeen);
+				cache.View[index] = new IndiceResourceView(s.Cells, s.Amount, s.Centre, s.OldestAgeTicks, s.AnyNeverSeen, s.EverCells, s.OldestEverAgeTicks);
 				cache.RefreshTick[index] = indice.LastRefreshTick;
 			}
 

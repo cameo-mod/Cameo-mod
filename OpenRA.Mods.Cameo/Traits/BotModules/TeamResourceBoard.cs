@@ -220,8 +220,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public readonly int OldestAgeTicks;
 			public readonly bool AnyNeverSeen;
 
-			internal Summary(int cells, long amount, CPos centre, int oldestAgeTicks, bool anyNeverSeen)
+			/// <summary>Every remembered cell of the filtered type in the region, ore or seen-empty (a field the team saw mined out still counts here).</summary>
+			public readonly int EverCells;
+
+			/// <summary>Ticks since the least recently seen of those EverCells cells was seen; 0 when there are none.</summary>
+			public readonly int OldestEverAgeTicks;
+
+			internal Summary(int cells, long amount, CPos centre, int oldestAgeTicks, bool anyNeverSeen, int everCells = 0, int oldestEverAgeTicks = 0)
 			{
+				EverCells = everCells;
+				OldestEverAgeTicks = oldestEverAgeTicks;
 				Cells = cells;
 				Amount = amount;
 				Centre = centre;
@@ -241,9 +249,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			long sx = 0, sy = 0;
 			var oldest = 0;
 			var anyNever = false;
+			var ever = 0;
+			var oldestEver = 0;
 			foreach (var c in cellsOfInterest)
 			{
-				if (!cells.TryGetValue(c, out var r) || r.Amount <= 0 || (typeFilter != null && !typeFilter(r.Type)))
+				if (!cells.TryGetValue(c, out var r) || (typeFilter != null && !typeFilter(r.Type)))
+					continue;
+
+				// Ore or seen-empty alike: the region's memory age, so a field the team saw empty that regrows unseen can draw a look back.
+				ever++;
+				var everAge = now > r.SeenTick ? now - r.SeenTick : 0;
+				if (everAge > oldestEver)
+					oldestEver = everAge;
+
+				if (r.Amount <= 0)
 					continue;
 
 				count++;
@@ -259,7 +278,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			if (count == 0)
-				return new Summary(0, 0, default, 0, false);
+				return new Summary(0, 0, default, 0, false, ever, oldestEver);
 
 			var mean = new CPos((int)(sx / count), (int)(sy / count));
 			var best = default(CPos);
@@ -277,7 +296,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
-			return new Summary(count, amount, best, oldest, anyNever);
+			return new Summary(count, amount, best, oldest, anyNever, ever, oldestEver);
 		}
 	}
 }

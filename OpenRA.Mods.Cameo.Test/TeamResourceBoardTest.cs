@@ -142,6 +142,25 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void SummarizeEverFieldsAlsoCoverSeenEmptyCellsSoAnEmptiedFieldStillAges()
+		{
+			var b = Seeded();
+			var cells = new List<CPos> { new CPos(10, 10), new CPos(11, 10), new CPos(12, 10) };
+			var before = b.Summarize(cells, 500);
+			Assert.That(before.EverCells, Is.EqualTo(2), "the two authored ore cells; the cell with no record is not remembered");
+			Assert.That(before.OldestEverAgeTicks, Is.EqualTo(500));
+
+			b.Note(new CPos(10, 10), "Ore", 0, 450);
+			b.Note(new CPos(11, 10), "Ore", 0, 450);
+			var emptied = b.Summarize(cells, 500);
+			Assert.That(emptied.Cells, Is.EqualTo(0), "no ore known");
+			Assert.That(emptied.EverCells, Is.EqualTo(2), "but the team remembers the field");
+			Assert.That(emptied.OldestEverAgeTicks, Is.EqualTo(50), "and the memory of it is 50 ticks old");
+			Assert.That(b.Summarize(cells, 1450).OldestEverAgeTicks, Is.EqualTo(1000), "the age grows while nobody looks");
+			Assert.That(b.Summarize(cells, 500, t => t == "Gems").EverCells, Is.EqualTo(0), "the type filter applies to seen-empty cells too");
+		}
+
+		[Test]
 		public void SummarizeTakesTheCountedCellNearestTheMeanAndHonoursTheTypeFilter()
 		{
 			var b = new TeamResourceBoard();

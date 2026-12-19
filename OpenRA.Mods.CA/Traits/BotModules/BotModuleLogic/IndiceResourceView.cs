@@ -24,8 +24,16 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly int OldestAgeTicks;
 		public readonly bool AnyNeverSeen;
 
-		public IndiceResourceView(int cells, long amount, CPos centre, int oldestAgeTicks, bool anyNeverSeen)
+		/// <summary>Slice 8d: every remembered valuable-type cell of the region, ore or seen-empty (EverCells above Cells = the team has seen part of the field mined out).</summary>
+		public readonly int EverCells;
+
+		/// <summary>Slice 8d: ticks since the least recently seen of the EverCells cells was seen (0 = none). Unlike OldestAgeTicks it also ages a field the team saw fully empty.</summary>
+		public readonly int OldestEverAgeTicks;
+
+		public IndiceResourceView(int cells, long amount, CPos centre, int oldestAgeTicks, bool anyNeverSeen, int everCells = 0, int oldestEverAgeTicks = 0)
 		{
+			EverCells = everCells;
+			OldestEverAgeTicks = oldestEverAgeTicks;
 			Cells = cells;
 			Amount = amount;
 			Centre = centre;
