@@ -30,6 +30,11 @@ namespace OpenRA.Mods.CA.Traits
 	[Desc("Manages AI base construction.")]
 	public class BaseBuilderBotModuleCAInfo : ConditionalTraitInfo, NotBefore<ResourceMapBotModuleInfo>, NotBefore<IResourceLayerInfo>
 	{
+#if CAMEO_DEV_LOGGING
+		[Desc("DEV-only slow BaseBuilder visit telemetry. Gated by SwitchCondition and ablation row bb_spike_probe.")]
+		public readonly bool BbSpikeProbe = false;
+#endif
+
 		[Desc("Memoises production costs for one BaseBuilder visit when enabled.")]
 		public readonly bool CostCacheVisit = false;
 
@@ -2041,6 +2046,10 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			world = self.World;
 			player = self.Owner;
+#if CAMEO_DEV_LOGGING
+			if (Info.BbSpikeProbe && Game.IsHost && world.Type == WorldType.Regular)
+				bbSpikeProbe = new BbSpikeVisitProbe(world.LobbyInfo.GlobalSettings.GameUid, player.ClientIndex, self.ActorID);
+#endif
 			CrawlLog = new CrawlDecisionLog(this, world, player, world.WorldActor.TraitOrDefault<CameoLogHub>());
 			builders = new BaseBuilderQueueManagerCA[info.BuildingQueues.Count + info.DefenseQueues.Count];
 			RefineryBuildings = new ActorIndex.OwnerAndNamesAndTrait<RefineryInfo>(world, info.RefineryTypes, player);
@@ -2670,6 +2679,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			BbPerfMark(BbPerfEcon);
 			builders[currentBuilderIndex].Tick(bot);
+#if CAMEO_DEV_LOGGING
+			BbSpikeActive?.AfterManager();
+#endif
 
 			if (Info.SellRefineryInterval >= 0 && sellRefinery.TryFire(BotVisitClock.Of(bot)))
 			{
@@ -4187,6 +4199,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		void INotifyActorDisposing.Disposing(Actor self)
 		{
+#if CAMEO_DEV_LOGGING
+			bbSpikeProbe?.Close(world.WorldTick);
+#endif
 			refinerySearch?.Dispose();
 			RefineryBuildings.Dispose();
 			powerBuildings.Dispose();
