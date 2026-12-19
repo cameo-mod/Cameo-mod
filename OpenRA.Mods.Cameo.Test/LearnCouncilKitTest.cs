@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -46,6 +47,32 @@ namespace OpenRA.Mods.Cameo.Test
 				var value = LearnCouncilKit.ExpPermille(x);
 				Assert.That(value, Is.GreaterThanOrEqualTo(previous), x.ToString(CultureInfo.InvariantCulture));
 				previous = value;
+			}
+		}
+
+		[Test]
+		public void ExpPermilleIsMonotoneAtEveryIntegerInWindows()
+		{
+			// Fable N2 (R_LEARN_COUNCIL_KIT_3F1E9E0F_FABLE_01): every integer around 0, both ends, and every k boundary (x = j x ln 2 x 10^6, j != 0).
+			var starts = new List<long> { LearnCouncilKit.ExpMinMicro, -5000, LearnCouncilKit.ExpMaxMicro - 5000 };
+			var ends = new List<long> { LearnCouncilKit.ExpMinMicro + 5000, 5000, LearnCouncilKit.ExpMaxMicro };
+			for (var j = -4L; j <= 4; j++)
+			{
+				if (j == 0)
+					continue;
+				starts.Add(j * 693147 - 3000);
+				ends.Add(j * 693147 + 3000);
+			}
+
+			for (var w = 0; w < starts.Count; w++)
+			{
+				var previous = LearnCouncilKit.ExpPermille(starts[w]);
+				for (var x = starts[w] + 1; x <= ends[w]; x++)
+				{
+					var value = LearnCouncilKit.ExpPermille(x);
+					Assert.That(value, Is.GreaterThanOrEqualTo(previous), x.ToString(CultureInfo.InvariantCulture));
+					previous = value;
+				}
 			}
 		}
 

@@ -24,6 +24,13 @@ def ln_micro_at_60_digits(v):
         return int(value.quantize(decimal.Decimal(1), rounding=decimal.ROUND_HALF_UP))
 
 
+def exp_permille_at_60_digits(x):
+    with decimal.localcontext() as ctx:
+        ctx.prec = 60
+        value = (decimal.Decimal(x) / decimal.Decimal(10 ** 6)).exp() * decimal.Decimal(1000)
+        return int(value.quantize(decimal.Decimal(1), rounding=decimal.ROUND_HALF_UP))
+
+
 class ExpPermille(unittest.TestCase):
     def test_zero_is_exactly_one_thousand(self):
         self.assertEqual(kit.exp_permille(0), 1000)
@@ -35,6 +42,24 @@ class ExpPermille(unittest.TestCase):
             if previous is not None:
                 self.assertGreaterEqual(value, previous, x)
             previous = value
+
+    def test_monotone_at_every_integer_in_windows(self):
+        # Fable N2 (R_LEARN_COUNCIL_KIT_3F1E9E0F_FABLE_01): every integer around 0, both ends, and every k boundary (x = j x ln 2 x 10^6, j != 0).
+        windows = [range(kit.EXP_MIN_MICRO, kit.EXP_MIN_MICRO + 5001), range(-5000, 5001), range(kit.EXP_MAX_MICRO - 5000, kit.EXP_MAX_MICRO + 1)]
+        windows += [range(j * 693147 - 3000, j * 693147 + 3001) for j in range(-4, 5) if j != 0]
+        for window in windows:
+            previous = None
+            for x in window:
+                value = kit.exp_permille(x)
+                if previous is not None:
+                    self.assertGreaterEqual(value, previous, x)
+                previous = value
+
+    def test_an_independent_decimal_exp_sample(self):
+        # Fable N1: not from the mirror. Decimal exp at 60 digits, half up (the values are positive), on and off the 1000-micro grid.
+        sample = sorted(set(range(kit.EXP_MIN_MICRO, kit.EXP_MAX_MICRO + 1, 37000)) | set(range(kit.EXP_MIN_MICRO + 517, kit.EXP_MAX_MICRO, 7919)) | {0, kit.EXP_MIN_MICRO, kit.EXP_MAX_MICRO})
+        for x in sample:
+            self.assertEqual(kit.exp_permille(x), exp_permille_at_60_digits(x), x)
 
     def test_the_input_is_clamped_to_the_range(self):
         self.assertEqual(kit.exp_permille(kit.EXP_MIN_MICRO), 50)
