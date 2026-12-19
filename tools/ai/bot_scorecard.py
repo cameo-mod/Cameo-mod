@@ -273,11 +273,11 @@ class PlacementReceipts:
         scope = (seat, issuer)
         state = self.scopes.setdefault(scope, {"next": 1, "errors": collections.Counter(), "seal": None})
         errors = state["errors"]
-        if state["seal"] is not None:
-            errors["late"] += 1
-            return
         if not game_uid or not started_utc or (row.get("game_uid"), row.get("started_utc")) != (game_uid, started_utc):
             errors["game_mismatch"] += 1
+            return
+        if state["seal"] is not None:
+            errors["late"] += 1
             return
 
         tick, sequence = row.get("t"), row.get("receipt_seq")
@@ -300,6 +300,13 @@ class PlacementReceipts:
         state["last_key"] = None
 
         phase = row.get("phase")
+        if phase == "no_admissions":
+            if sequence != 1 or issuer != "@seat":
+                errors["invalid_seat_status"] += 1
+                return
+            state["no_admissions"] = True
+            state["seal"] = (tick, tick)
+            return
         if phase == "seal":
             start = row.get("covered_from")
             if type(start) is not int or not 0 <= start <= tick or row.get("complete") is not True:
@@ -354,7 +361,8 @@ class PlacementReceipts:
             observed = source == "own_observation" and type(observed_tick) is int and admission[0] <= observed_tick <= tick
             proved = confirmed_own is True and tick <= admission[1] and (source == "own_world_placement" or observed)
         elif outcome == "unserved":
-            proved = service_covered is True and tick >= admission[1]
+            proved = (service_covered is True and source == "owner_service_receipt" and type(observed_tick) is int
+                      and admission[1] <= observed_tick <= tick)
         else:
             proved = False
         proof = (outcome, source, observed_tick, confirmed_own, service_covered)
@@ -384,19 +392,31 @@ class PlacementReceipts:
             else:
                 start, end = seal
                 for (admit_tick, window_end, _), (terminal_tick, outcome, _) in eligible:
-                    if admit_tick >= start and window_end <= end and terminal_tick <= end and outcome is not None:
-                        mature.append(outcome)
-                    else:
+                    if admit_tick < start or window_end > end or terminal_tick > end:
                         errors["uncovered_outcome"] += 1
+                    elif outcome is None:
+                        errors["unknown_outcome"] += 1
+                    else:
+                        mature.append(outcome)
             pending = pending_by_scope[(seat, issuer)]
             if pending:
                 errors["missing_terminal"] += pending
             placed, total = mature.count("placed"), len(mature)
-            obstructed = any(reason != "late" for reason in errors)
+            obstructed = any(reason not in ("late", "unknown_outcome") for reason in errors)
+            if obstructed:
+                coverage = "CENSORED"
+            elif state.get("no_admissions"):
+                coverage = "NO_DATA"
+                errors["no_placement_admissions_observed"] += 1
+            elif total:
+                coverage = "COVERED"
+            elif errors["unknown_outcome"]:
+                coverage = "INSUFFICIENT"
+            else:
+                coverage = "NO_OPPORTUNITY"
             reports.setdefault(seat, {})[issuer] = {
                 "numerator": placed, "denominator": total, "eligible_paired": len(eligible),
-                "coverage": "CENSORED" if obstructed else ("COVERED" if total else "NO_OPPORTUNITY"),
-                "issues": dict(sorted(errors.items()))}
+                "coverage": coverage, "issues": dict(sorted(errors.items()))}
         return reports
 
 
@@ -412,8 +432,10 @@ def read_decision_log(path: pathlib.Path, skip: int) -> dict:
         kind, mod, seat = r.get("kind"), r.get("module") or "", r.get("seat")
         t = r.get("t") if isinstance(r.get("t"), int) else 0
         if kind == "scorecard_receipt":
-            if (mod, r.get("channel")) == PLACEMENT_RECEIPT_CHANNEL:
-                placements.add(r, g["uid"], started_utc)
+            if (mod, r.get("channel")) == PLACEMENT_RECEIPT_CHANNEL and type(seat) is int:
+                seat_row = g["seats"].get(seat)
+                if seat_row is not None and not seat_row.get("non_combatant"):
+                    placements.add(r, g["uid"], started_utc)
             continue
         g["end"] = max(g["end"], t)
         if kind == "header":
@@ -451,6 +473,7 @@ def read_decision_log(path: pathlib.Path, skip: int) -> dict:
                 and s.get("name") not in ("Neutral", "Creeps", "Everyone")]
     g["team"] = len(playable) > 2
     g["placement_receipts"] = placements.reports()
+    g["bots"].update(g["placement_receipts"])
     if not complete_decision_log:
         for issuers in g["placement_receipts"].values():
             for receipt in issuers.values():
@@ -886,11 +909,39 @@ def weighted(metrics: dict, raw: dict, team: bool):
     return num / have, have < 0.5 * total, subs
 
 
+def verified_placement_outcomes(records: list[dict], cfg: dict) -> None:
+    """Attach the verified placement outcome band; leave headline ranking for verified timing coverage."""
+    band = cfg.get("receipt_outcomes", {}).get("base_builder", {}).get("placement_band")
+    for record in records:
+        module = record["modules"].get("base_builder", {})
+        scopes = module.get("placement_receipts")
+        if not scopes:
+            continue
+        placed = sum(receipt["numerator"] for receipt in scopes.values())
+        mature = sum(receipt["denominator"] for receipt in scopes.values())
+        coverage = {receipt["coverage"] for receipt in scopes.values()}
+        censored = "CENSORED" in coverage
+        value = placed / mature if mature and not censored else None
+        score = sub_score(value, band)
+        if censored:
+            note = "CENSORED"
+        elif mature:
+            note = "PERF_COVERAGE_UNAVAILABLE" if score is not None else "NO_BASELINE"
+        else:
+            note = next((state for state in ("INSUFFICIENT", "NO_DATA") if state in coverage), "NO_OPPORTUNITY")
+        module["placement_outcome"] = {"numerator": placed, "denominator": mature, "rate": value,
+                                       "score": score, "note": note}
+
+
 def score_module(mcfg: dict, perf_cfg: dict, entry: dict, team: bool) -> dict:
     raw, flags = entry.get("raw") or {}, list(entry.get("flags") or [])
     s_out, out_partial, out_subs = weighted(mcfg.get("metrics") or {}, raw, team)
     s_perf, perf_partial, perf_subs = weighted(perf_cfg, raw, team)
-    if "NO_DECISION_LOG" in flags:
+    placement = entry.get("placement_outcome")
+    if placement is not None:
+        s_out, out_note = placement["score"], placement["note"]
+        out_subs = {"placement_rate": s_out}
+    elif "NO_DECISION_LOG" in flags:
         s_out, out_note = None, "NO_DECISION_LOG"
     elif "ENGINEER_TARGETS_UNOBSERVED" in flags:
         s_out, out_note = None, "NO_DATA"
@@ -899,7 +950,7 @@ def score_module(mcfg: dict, perf_cfg: dict, entry: dict, team: bool) -> dict:
     else:
         out_note = NA if s_out is None else ("partial" if out_partial else "")
     both = [s for s in (s_out, s_perf) if s is not None]
-    headline = min(both) if both and out_note not in ("NO_DATA", "NO_DECISION_LOG") else None
+    headline = min(both) if both and placement is None and out_note not in ("NO_DATA", "NO_DECISION_LOG") else None
     return {"S": headline, "S_out": s_out, "S_perf": s_perf, "out_note": out_note,
             "perf_partial": perf_partial, "subs": {**out_subs, **perf_subs}, "flags": flags}
 
@@ -1067,6 +1118,12 @@ def render(report: dict) -> str:
             notes = ", ".join(f"{k} x{v}" for k, v in sorted(a["notes"].items()) if k != NA)
             lines.append(f"| {name} | {fmt_s(a['S'])} | {s_out} | {fmt_s(a['S_perf'])} | {fmt_s(a['mad'])} | {a['n']} | "
                          f"{a['flag']} | {'; '.join(a['movers']) or '-'} | {notes or '-'} |")
+        for record in m["records"]:
+            placement = record["modules"].get("base_builder", {}).get("placement_outcome")
+            if placement is not None:
+                lines.append(f"- Placement {record['game']} seat {record['seat']}: "
+                             f"{placement['numerator']}/{placement['denominator']} mature intents; "
+                             f"outcome {fmt_s(placement['score'])}; {placement['note']}")
         for uid, notes in m["game_notes"].items():
             lines.append(f"- game {uid}: {', '.join(sorted(notes))}")
         lines.append("")
@@ -1178,6 +1235,8 @@ def main(argv=None) -> int:
     if args.receipt_csv:
         write_placement_csv(records, manifest_hash, sys.stdout)
         return 0
+    if manifest_hash is not None:
+        verified_placement_outcomes(records, cfg)
     score_records(records, cfg)
     tag_of = {g["uid"]: args.map_tag or map_tag_of(g["map"]) for g in games}
     report = {"config_hash": config_hash(cfg), "maps": {}}

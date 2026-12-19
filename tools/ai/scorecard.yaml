@@ -24,6 +24,11 @@ runtime_dependencies:
     dev_launch_arg: Cameo.BotDecisionLog=True
     enabled_sink_required: true
 
+# Confirmed placements per admitted, mature placement intent (0–1) map directly to 0–100.
+receipt_outcomes:
+  base_builder:
+    placement_band: [0, 1]
+
 perf:
   max_ms_after_t10:
     source: decision log slow rows (t > 10) and state us_max of windows past tick 10 or under 2 ms

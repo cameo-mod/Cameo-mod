@@ -40,6 +40,7 @@ namespace OpenRA.Mods.Cameo.Dev
 		readonly Dictionary<Scope, Issuer> issuers = new();
 		readonly HashSet<Episode> open = new();
 		readonly Dictionary<Player, int> seats = new();
+		readonly HashSet<int> seatsWithAdmissions = new();
 		bool overflowed;
 		bool finished;
 
@@ -106,7 +107,9 @@ namespace OpenRA.Mods.Cameo.Dev
 					issuers.Add(scope, issuer);
 				}
 
+				// The owner issues monotonically increasing IDs for live item instances. Retries reuse their original intent and deadline.
 				open.Add(episode);
+				seatsWithAdmissions.Add(seat);
 				sink.Commit(Line(scope, issuer, transition.Tick, "admit").Long("episode", episode.Id).Int("generation", 0)
 					.Int("window_end", transition.Tick + BotQueuePendingTerminal.MaxInFlightTicks)
 					.Bool("enabled", true).Bool("issuer_owned", true).Bool("ready", true).Bool("legal", true).Bool("safe", true));
@@ -130,6 +133,13 @@ namespace OpenRA.Mods.Cameo.Dev
 			finished = true;
 			foreach (var (scope, issuer) in issuers)
 				sink.Commit(Line(scope, issuer, tick, "seal").Int("covered_from", issuer.FirstTick).Bool("complete", !overflowed));
+
+			if (sink.ScorecardHeaderWritten && !overflowed)
+				foreach (var seat in seats.Values)
+					if (!seatsWithAdmissions.Contains(seat))
+						sink.Commit(Line(new Scope(seat, 0, string.Empty), new Issuer { Label = "@seat" }, tick, "no_admissions"));
+
+			seatsWithAdmissions.Clear();
 			open.Clear();
 			issuers.Clear();
 			seats.Clear();
