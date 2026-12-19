@@ -101,6 +101,7 @@ namespace OpenRA.Mods.CA.Traits
 		AblationLatch ablateTpFocusAll;
 		AblationLatch ablateTpAlloc;
 		AblationLatch ablateTpAllocSubset;
+		AblationLatch ablateTpLethalFirst;
 
 		internal bool TpCombatFirstOn => Info.TargetPrioCombatFirst && !IsTraitDisabled && !ablateTpCombatFirst.Off(Player, AblationIds.TargetPrioCombatFirst);
 		internal bool TpKernelOn => Info.TargetPrioEdpsKernel && !IsTraitDisabled && !ablateTpKernel.Off(Player, AblationIds.TargetPrioEdpsKernel);
@@ -798,6 +799,7 @@ namespace OpenRA.Mods.CA.Traits
 				alloc.Horizon = horizon;
 				alloc.MarginPermille = margin;
 				alloc.SubsetSearch = subset;
+				alloc.LethalFirst = subset && ledger && Info.TargetPrioLethalFirst && !ablateTpLethalFirst.Off(Player, AblationIds.TargetPrioLethalFirst);
 				alloc.SubsetStepBudget = Math.Max(0, TargetPrioAllocator.SubsetStepCap - tpStepsUsed);
 				for (var i = 0; i < free.Count; i++)
 				{

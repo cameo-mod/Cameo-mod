@@ -34,6 +34,7 @@ namespace OpenRA.Mods.CA.Traits
 		public const string CyclingCounter = "cycling_counter";
 
 		// TP-2 S1c (needs tp_alloc): off = greedy + trim kill sets; on = the chosen target's set is refined by a bounded exact subset search (least overkill).
+		public const string TargetPrioLethalFirst = "tp_lethal_first_02";
 		public const string TargetPrioAllocSubset = "tp_alloc_subset";
 
 		// TP-2 S2 (f) (needs tp_alloc): off = the S1 quota (first squad free, charge = shooters x all targets, prep unmetered, no carry);

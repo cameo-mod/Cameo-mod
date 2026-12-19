@@ -109,6 +109,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>TP-2 S1c (row tp_alloc_subset; the caller sets it each plan, default off): refine the chosen target's full kill set by a
 		/// bounded exact subset search. Off = greedy + trim, as before.</summary>
 		public bool SubsetSearch;
+		public bool LethalFirst;
 
 		/// <summary>S1c: at most 12 candidate shooters per refined set. <see cref="SubsetStepCap"/> is the prior of the step budget PER BOT PER TICK
 		/// (Fable F1 ruling, R_TP2_S1C_B9C783CB_01): the caller keeps its own step counter, shared by every plan of the tick, and passes what is left.</summary>
@@ -139,10 +140,10 @@ namespace OpenRA.Mods.CA.Traits
 		readonly int[] sortedCount = new int[MaxTargets];
 
 		// S1c search state (fixed size, no allocation in a plan).
-		readonly int[] subPool = new int[SubsetPoolMax];
-		readonly long[] subSuffix = new long[SubsetPoolMax + 1];
-		readonly int[] subCur = new int[SubsetPoolMax];
-		readonly int[] subBest = new int[SubsetPoolMax];
+		readonly int[] subPool = new int[MaxShooters];
+		readonly long[] subSuffix = new long[MaxShooters + 1];
+		readonly int[] subCur = new int[MaxShooters];
+		readonly int[] subBest = new int[MaxShooters];
 		int subPoolCount;
 		int subTarget;
 		long subGoal;
@@ -273,7 +274,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (best < 0)
 					break;
 
-				// S1c: only the chosen target's full set is refined (the greedy t picked the target; the refined set lands no later).
+				// S1c: only the chosen target's full set is refined (the greedy t picked the target; LethalFirst permits later in-horizon fillers).
 				if (bestFull && SubsetSearch)
 				{
 					bestCount = Refine(best, bestBuf, bestCount);
@@ -304,6 +305,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		bool Better(int j, long t, bool full, int k, long tk, bool fullK)
 		{
+			if (LethalFirst && full != fullK)
+				return full;
+
 			var lhs = Strength[j] * tk;
 			var rhs = Strength[k] * t;
 			if (lhs != rhs)
@@ -415,9 +419,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>
 		/// TP-2 S1c (CHATGPT_S9_TRIAGE_01 row 4; S10 row 16 checklist): the greedy + trim set is not overkill-optimal (need 100, volleys
 		/// 90 / 60 / 40: greedy 150, best 100). The greedy set of <paramref name="buf"/> is the incumbent (a valid answer before any search). The pool is
-		/// the free eligible shooters of j that land no later than the greedy set's latest a, volley descending (then a, then id), at most 12.
+		/// normally capped at 12 free eligible shooters landing by the incumbent's latest impact. LethalFirst searches all eligible shooters.
 		/// A depth-first include/exclude search with a suffix-sum prune looks for a set that reaches the goal with a better key: less overkill,
-		/// then an earlier latest a, then fewer shooters. A full tie keeps the incumbent, so the result is deterministic and never worse than greedy.
+		/// then an earlier latest a, then fewer shooters. A full tie keeps the incumbent unless LethalFirst compares sorted shooter ids.
 		/// Stops when <see cref="SubsetStepBudget"/> is spent, keeping the best set found so far (flagged <see cref="Approximate"/>). Returns the set size written to buf.
 		/// </summary>
 		int Refine(int j, int[] buf, int count)
@@ -439,29 +443,32 @@ namespace OpenRA.Mods.CA.Traits
 			subBestCount = count;
 			subFound = false;
 
-			// Pool: bounded insertion over j's presorted eligible shooters, free ones with a <= the incumbent's latest a.
+			// The sorted row already excludes out-of-horizon and incompatible shots.
+			var limit = LethalFirst ? MaxShooters : SubsetPoolMax;
+			if (LethalFirst)
+				Array.Copy(buf, subBest, count);
 			subPoolCount = 0;
 			var row = j * MaxShooters;
 			for (var k = 0; k < sortedCount[j]; k++)
 			{
 				var i = sorted[row + k];
-				if (Assigned[i] >= 0 || Impact[Pair(i, j)] > latest)
+				if (Assigned[i] >= 0 || (!LethalFirst && Impact[Pair(i, j)] > latest))
 					continue;
 
 				// A full pool drops one candidate here (the new one or the old last): the pool is truncated.
-				if (subPoolCount == SubsetPoolMax)
+				if (subPoolCount == limit)
 					Approximate = true;
 
-				var pos = subPoolCount < SubsetPoolMax ? subPoolCount++ : SubsetPoolMax;
+				var pos = subPoolCount < limit ? subPoolCount++ : limit;
 				while (pos > 0 && PoolsBefore(i, subPool[pos - 1], j))
 				{
-					if (pos < SubsetPoolMax)
+					if (pos < limit)
 						subPool[pos] = subPool[pos - 1];
 
 					pos--;
 				}
 
-				if (pos < SubsetPoolMax)
+				if (pos < limit)
 					subPool[pos] = i;
 			}
 
@@ -510,7 +517,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (over > subBestOver)
 				return;
 
-			if (over == subBestOver && (latest > subBestLatest || (latest == subBestLatest && size >= subBestCount)))
+			if (over == subBestOver && (latest > subBestLatest || (latest == subBestLatest && (size > subBestCount || (size == subBestCount && (!LethalFirst || !EarlierIds(size)))))))
 				return;
 
 			subBestOver = over;
@@ -519,6 +526,26 @@ namespace OpenRA.Mods.CA.Traits
 			subFound = true;
 			for (var k = 0; k < size; k++)
 				subBest[k] = subCur[k];
+		}
+
+		// Equal cardinality. The smallest id in the symmetric difference decides.
+		bool EarlierIds(int size)
+		{
+			ulong different = 0;
+			for (var i = 0; i < size; i++)
+				different ^= (1UL << subCur[i]) ^ (1UL << subBest[i]);
+
+			long first = long.MaxValue;
+			long incumbent = long.MaxValue;
+			for (var i = 0; i < size; i++)
+			{
+				if ((different & (1UL << subCur[i])) != 0)
+					first = Math.Min(first, ShooterId[subCur[i]]);
+				if ((different & (1UL << subBest[i])) != 0)
+					incumbent = Math.Min(incumbent, ShooterId[subBest[i]]);
+			}
+
+			return first < incumbent;
 		}
 
 		/// <summary>S1c pool order: volley descending, then the earlier shot, then the lower id.</summary>
