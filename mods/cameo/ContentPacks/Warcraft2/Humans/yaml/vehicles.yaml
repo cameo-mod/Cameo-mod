@@ -163,6 +163,7 @@ wc2_humans_ballista:
 		Upgrades: wc2_humans_upgrade_ballistastrength, wc2_humans_upgrade_ballistastrengthii, wc2_humans_upgrade_armorstrength, wc2_humans_upgrade_armorstrengthii
 
 wc2_humans_siegeengine:
+	Inherits@BotChargedFix: ^BotChargedFix
 	Inherits@WC2VEHICLE: ^WC2Vehicle
 	Inherits@Template: ^ArtilleryTemplate
 	Inherits@EXP: ^GainsExperienceTD
@@ -189,6 +190,7 @@ wc2_humans_siegeengine:
 		Description: Powerful long range siege unit.
 	-AttackFrontal:
 	AttackFrontalCharged:
+		NestedChargedCondition: bot-charged-fix
 		PauseOnCondition: disabled
 		FacingTolerance: 20
 		ChargeLevel: 20, 40
