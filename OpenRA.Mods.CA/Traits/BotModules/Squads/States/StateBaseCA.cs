@@ -26,7 +26,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// CA F2p2 (2bad89a77): AttackMove instead of Move, so the squad fights on the way home.
 			var orderName = squad.SquadManager.Info.UseUpstreamStateTweaks ? "AttackMove" : "Move";
 			foreach (var a in squad.Units)
-				squad.Bot.QueueOrder(new Order(orderName, a.Actor, Target.FromCell(squad.World, loc), false));
+				SquadOrderDoor.Issue(squad.Bot, new Order(orderName, a.Actor, Target.FromCell(squad.World, loc), false));
 		}
 
 		// DESIGN 19.12: a ground squad that falls back or goes idle returns to the staging point nearest to it (the front, with the
@@ -146,7 +146,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					if (!manager.TryConsumeMicroActions())
 						continue;
 
-					owner.Bot.QueueOrder(new Order("Attack", member, Target.FromActor(target), false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Attack", member, Target.FromActor(target), false));
 					owner.OrderMemory.Remove(member);
 					if (previous != target)
 						manager.TpLogAssign(member, target, reason);
@@ -160,7 +160,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// A member this module put on a target that the new plan leaves free stops shooting it (no overkill) and gets the state's order back.
 			foreach (var member in st.Released)
 			{
-				owner.Bot.QueueOrder(new Order(releaseOrder, member, releaseTarget, false));
+				SquadOrderDoor.Issue(owner.Bot, new Order(releaseOrder, member, releaseTarget, false));
 				owner.OrderMemory.Remove(member);
 				handled.Add(member);
 			}
@@ -405,7 +405,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						{
 							if (!squad.SquadManager.Info.UseSquadOrderDedup
 								|| squad.OrderChanged(u.Actor, SquadOrderKey.ForActor(orderId, repairBuilding)))
-								squad.Bot.QueueOrder(new Order(orderId, u.Actor, Target.FromActor(repairBuilding), orderQueued));
+								SquadOrderDoor.Issue(squad.Bot, new Order(orderId, u.Actor, Target.FromActor(repairBuilding), orderQueued));
 
 							orderQueued = true;
 							alreadyRepair = true;

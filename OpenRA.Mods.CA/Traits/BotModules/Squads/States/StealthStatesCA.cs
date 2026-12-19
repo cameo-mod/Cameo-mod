@@ -288,7 +288,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			foreach (var u in owner.Units)
 				if (u.Actor.IsIdle && (planned == null || !planned.Contains(u.Actor)))
-					owner.Bot.QueueOrder(new Order("Attack", u.Actor, owner.Target, false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Attack", u.Actor, owner.Target, false));
 		}
 
 		public void Deactivate(SquadCA owner) { }
@@ -312,7 +312,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				return false;
 
 			foreach (var unit in units)
-				owner.Bot.QueueOrder(new Order("Attack", unit, owner.Target, false));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Attack", unit, owner.Target, false));
 
 			ordersIssued = true;
 			return true;
@@ -357,7 +357,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			{
 				var target = Target.FromCell(owner.World, retreatCell.Value);
 				foreach (var u in owner.Units)
-					owner.Bot.QueueOrder(new Order("Move", u.Actor, target, false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Move", u.Actor, target, false));
 			}
 			else
 				GoToRandomOwnBuilding(owner);

@@ -295,10 +295,10 @@ namespace OpenRA.Mods.Cameo.Test
 				["States/AirStatesCA.cs"] = 9,
 				["States/GroundConcaveStateCA.cs"] = 2,
 				["States/GroundStatesCA.cs"] = 42,
-				["States/NavyStatesCA.cs"] = 6,
+				["States/NavyStatesCA.cs"] = 0,
 				["States/ProtectionStatesCA.cs"] = 1,
-				["States/StateBaseCA.cs"] = 4,
-				["States/StealthStatesCA.cs"] = 3,
+				["States/StateBaseCA.cs"] = 0,
+				["States/StealthStatesCA.cs"] = 0,
 				["States/TeamLeadGatherStateCA.cs"] = 3,
 			};
 
@@ -313,7 +313,7 @@ namespace OpenRA.Mods.Cameo.Test
 			}
 
 			Assert.That(files.Count(f => expected.ContainsKey(f)), Is.EqualTo(expected.Count), "every listed file still exists");
-			Assert.That(expected.Values.Sum(), Is.EqualTo(77));
+			Assert.That(expected.Values.Sum(), Is.EqualTo(64));
 		}
 
 		[Test]
