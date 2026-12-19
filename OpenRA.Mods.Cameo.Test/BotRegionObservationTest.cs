@@ -144,6 +144,26 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void RegionThreatImplementersAndStatusReportersArePinnedSeparately()
+		{
+			var root = new DirectoryInfo(AppContext.BaseDirectory);
+			while (root != null && !File.Exists(Path.Combine(root.FullName, "mod.config")))
+				root = root.Parent;
+			Assert.That(root, Is.Not.Null);
+			var modules = new[] { "OpenRA.Mods.CA", "OpenRA.Mods.Cameo", "OpenRA.Mods.Fransbot" };
+			var files = modules.SelectMany(module => Directory.EnumerateFiles(Path.Combine(root.FullName, module), "*.cs", SearchOption.AllDirectories)).ToArray();
+			var implementers = files.SelectMany(path => Regex.Matches(File.ReadAllText(path), @"\bclass\s+(\w+)\s*:\s*[^{};]*\bIBotRegionThreatProvider\b")
+				.Cast<Match>().Select(match => match.Groups[1].Value)).ToArray();
+			Assert.That(implementers, Is.EquivalentTo(new[] { "MasterAiBotModule", "ScoutBotModule" }), "a new provider needs an explicit merge review");
+
+			// The default interface member is not a reporter. Register each real reporter in this pin when it lands.
+			var reporters = files.Where(path => Path.GetFileName(path) != "IBotRegionThreatProvider.cs")
+				.Where(path => Regex.IsMatch(File.ReadAllText(path), @"\bbool\s+(?:IBotRegionThreatProvider\.)?TryGetRegionObservation\s*\("))
+				.Select(Path.GetFileName).ToArray();
+			Assert.That(reporters, Is.Empty, "a reporter needs a reviewed authoritative merge before a consumer uses it");
+		}
+
+		[Test]
 		public void CursorResumesByStableIdAcrossCandidateChangesAndHonoursBudget()
 		{
 			var cursor = new BotSectorCursor();
