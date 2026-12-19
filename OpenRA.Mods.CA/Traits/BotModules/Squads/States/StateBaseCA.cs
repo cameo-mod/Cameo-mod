@@ -101,6 +101,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return false;
 		}
 
+		internal static Target PursuitRelease(bool refused, WPos current, Target stateTarget) =>
+			refused ? Target.FromPos(current) : stateTarget;
+
 		static readonly TargetPrioAssignReason[] TargetPrioPasses = [TargetPrioAssignReason.Finisher, TargetPrioAssignReason.KillSet, TargetPrioAssignReason.Partial, TargetPrioAssignReason.Secondary];
 
 		/// <summary>
@@ -159,6 +162,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 					var attack = new Order("Attack", member, Target.FromActor(target), false);
 					manager.TpStage(st, member, attack);
+#if CAMEO_DEV_LOGGING
+					manager.PursuitIssue(st, member, target, reason);
+#endif
 					SquadOrderDoor.Issue(owner.Bot, attack);
 					owner.OrderMemory.Remove(member);
 					if (previous != target)
@@ -177,7 +183,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			foreach (var member in st.Released)
 			{
 				manager.TpCancelMember(owner, member);
-				var destination = releaseTarget;
+				var destination = st.GuardPursuit
+					? PursuitRelease(st.UnsafeRelease?.Contains(member) == true, member.CenterPosition, releaseTarget)
+					: releaseTarget;
 				if (st.Cycling != null && st.Cycling.Release(member.ActorID, out var withdrawn))
 				{
 					// Keep the state's AttackMove, but never send it back after the refused actor.
