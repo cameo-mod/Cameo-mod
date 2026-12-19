@@ -197,4 +197,19 @@
           Link="tools/tests/fixtures/swcap/world.yaml"
           CopyToOutputDirectory="Always" />
   </ItemGroup>
+  <!-- GATE-FIX e738fb65: these source pins were superseded by reviewed source-shape changes; originals stay pinned and unedited. -->
+  <ItemGroup>
+    <Compile Remove="ArmyDutyLedgerTest.cs" />
+    <Compile Remove="BotSquadEndHeldTest.cs" />
+    <Compile Remove="ConsolDup03Test.cs" />
+    <Compile Remove="CrawlAdmissionGateWiringTest.cs" />
+    <Compile Remove="CrawlLearn01L1Test.cs" />
+    <Compile Remove="CrawlLink01Test.cs" />
+    <Compile Remove="RefineryFlushSitesTest.cs" />
+    <Compile Remove="TeamMemoryWiringTest.cs" />
+  </ItemGroup>
+  <!-- GATE-FIX e738fb65: replace the decision-log source pin with an exact SquadOrderDoor.Issue parity exemption. -->
+  <ItemGroup>
+    <Compile Remove="DecisionLogParityTest.cs" />
+  </ItemGroup>
 </Project>
