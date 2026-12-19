@@ -154,6 +154,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"(taken, claimed, yielded to an ally, out of the field list) or the crawl_advance_only park fires; a better score elsewhere does not flip it. Needs DriveBaseCrawl. False = the target is re-picked every plan.")]
 		public readonly bool CrawlTargetSticky = false;
 
+		[Desc("BWM step 5 slice 8b follow-up (row fog_resource_sites, capability; needs fog_resource_view): the refinery fallback scan reads each cell's ore as the team can know it now (live where a member sees it, else remembered) instead of the live resource layer.",
+			"False = the live layer.")]
+		public readonly bool FogResourceSites = false;
+
 		[Desc("crawl_ally_anchor (BS-03 c9 port, light team crawl): with the lobby option allybuild on, the visible allied construction yards are crawl anchors next to our own yards (the crawl cap and the",
 			"target choice measure from the nearest of them) and the allied buildable-area buildings join the frontier the crawl closes on the aim from. Needs CrawlAdvanceOnly. False = own yards and own frontier only.")]
 		public readonly bool CrawlAllyAnchor = false;
@@ -1302,6 +1306,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		IBotTeamMemory fogResourceSeam;
 		bool fogResourceSeamResolved;
 
+		AblationLatch ablateFogResourceSites; // ABLATE-01 hook fog_resource_sites (shared id with the base builder)
+		bool FogResourceSitesOn => Info.FogResourceSites && !IsTraitDisabled && !ablateFogResourceSites.Off(player, AblationIds.FogResourceSites);
+
 		IBotTeamMemory FogResourceViewSeam()
 		{
 			if (!fogResourceSeamResolved)
@@ -2344,8 +2351,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var allyBuild = mapBuildRadius != null && mapBuildRadius.AllyBuildRadiusEnabled;
 			var fpExtent = FootprintExtent(bi);
 			var valuable = resourceMap?.Info.ValuableResourceTypes;
-			resourceLayer ??= world.WorldActor.TraitOrDefault<IResourceLayer>();
-			var layer = resourceLayer;
+			var layer = FallbackResourceLayer();
 
 			// Every dock counts (nexus/hatchery/assimilator carry several DockHost traits); no
 			// DockHost falls back to the zero offset — the identical rule LawRefineryPlacement uses.
@@ -2500,9 +2506,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			fallbackEventsWired = true;
 			world.ActorMap.CellUpdated += FallbackDirtyCell;
 			world.Map.CustomTerrain.CellEntryChanged += FallbackDirtyCell;
-			resourceLayer ??= world.WorldActor.TraitOrDefault<IResourceLayer>();
-			if (resourceLayer != null)
-				resourceLayer.CellChanged += FallbackResourceDirty;
+			var fallbackLayer = FallbackResourceLayer();
+			if (fallbackLayer != null)
+				fallbackLayer.CellChanged += FallbackResourceDirty;
+
+			// A belief-only change (a cell newly seen differs from what the team remembered) raises no live CellChanged: the believed-ore channel marks the same cell dirty.
+			if (Info.FogResourceSites && FogResourceViewSeam() is { } beliefSeam)
+				beliefSeam.ResourceBeliefChanged += FallbackDirtyCell;
+		}
+
+		// Slice 8b follow-up: the fallback scan's resource layer, wrapped once so its reads follow the team's ore belief while row fog_resource_sites is armed (the live layer otherwise).
+		IResourceLayer FallbackResourceLayer()
+		{
+			if (resourceLayer == null)
+			{
+				var live = world.WorldActor.TraitOrDefault<IResourceLayer>();
+				resourceLayer = live != null && Info.FogResourceSites ? new FogResourceLayer(live, player, () => FogResourceSitesOn) : live;
+			}
+
+			return resourceLayer;
 		}
 
 		void FallbackDirtyCell(CPos cell)

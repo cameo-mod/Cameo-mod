@@ -61,5 +61,8 @@ namespace OpenRA.Mods.CA.Traits
 		/// reader keeps the live layer.
 		/// </summary>
 		bool TryResourceTypeNow(CPos cell, out string type, out int amount);
+
+		/// <summary>Slice 8b follow-up: raised with the cell when the believed ore of a cell changes (a sighting that differs from the record). A reader that caches a scan over <see cref="TryResourceTypeNow"/> marks the cell dirty.</summary>
+		event System.Action<CPos> ResourceBeliefChanged;
 	}
 }

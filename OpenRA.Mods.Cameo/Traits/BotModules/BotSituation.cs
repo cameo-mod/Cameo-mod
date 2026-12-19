@@ -1507,6 +1507,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return FogResourceViewOn && teamResource.TryNow(cell, player.World.WorldTick, out type, out amount);
 		}
 
+		event System.Action<CPos> IBotTeamMemory.ResourceBeliefChanged
+		{
+			add => teamResource.BeliefChanged += value;
+			remove => teamResource.BeliefChanged -= value;
+		}
+
 		bool IBotTeamMemory.TryKnownSiteCounts(ResourceMapBotModule map, int index, out int ownUnit, out int ownBase, out int neighbourCount, out int nearbyUnit, out int nearbyBase)
 		{
 			ownUnit = ownBase = neighbourCount = nearbyUnit = nearbyBase = 0;

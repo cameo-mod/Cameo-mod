@@ -47,6 +47,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public IndiceResourceView[] View = Array.Empty<IndiceResourceView>();
 		}
 
+		/// <summary>Slice 8b follow-up: a cell's believed ore changed (see TeamResourceBoard.BeliefChanged).</summary>
+		public event Action<CPos> BeliefChanged
+		{
+			add => board.BeliefChanged += value;
+			remove => board.BeliefChanged -= value;
+		}
+
 		public TeamResourceView()
 		{
 			seenNow = SeenNow;

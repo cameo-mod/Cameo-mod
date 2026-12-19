@@ -47,6 +47,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Grows on every change of the table; 0 before the first. A reader that caches a summary compares it with this.</summary>
 		public int Generation { get; private set; }
 
+		/// <summary>Raised when a cell's remembered type or amount changes (a sighting that differs from the record, or a new cell). A reader that caches a scan over the believed ore marks that cell dirty.</summary>
+		internal event Action<CPos> BeliefChanged;
+
 		/// <summary>The number of remembered cells.</summary>
 		public int Count => cells.Count;
 
@@ -104,6 +107,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				cells[cell] = new Record { Type = type, Amount = amount, SeenTick = tick };
 				order.Add(cell);
 				Generation++;
+				BeliefChanged?.Invoke(cell);
 				return true;
 			}
 
@@ -113,7 +117,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			cells[cell] = next;
 			if (next.Type != old.Type || next.Amount != old.Amount)
+			{
 				Generation++;
+				BeliefChanged?.Invoke(cell);
+			}
 
 			return true;
 		}

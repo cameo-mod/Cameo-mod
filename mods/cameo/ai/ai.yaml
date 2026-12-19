@@ -4752,6 +4752,8 @@ Player:
 		CrawlAdvanceSearch: true
 		# crawl_target_sticky (CRAWL-LONG-01, Opus 11-25): a started crawl keeps its target until reached, invalid or parked (no flip on a re-pick).
 		CrawlTargetSticky: true
+		# BWM step 5 slice 8b follow-up (row fog_resource_sites, capability; needs fog_resource_view): the refinery fallback scan reads ore live where a team member sees the cell, else as remembered.
+		FogResourceSites: true
 		# crawl_ally_anchor (BS-03 c9 port, light team crawl, Opus V08G): with allybuild on, allied yards are crawl anchors and allied buildable-area buildings join the crawl frontier.
 		CrawlAllyAnchor: true
 		# crawl_sticky_expiry (Opus V08G ruling a): a committed crawl target is released and parked after 3000 ticks without frontier progress, for any reason.

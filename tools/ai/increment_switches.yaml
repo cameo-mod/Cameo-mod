@@ -964,8 +964,10 @@ groups:
   bwm_harvester_counts:              # BOT-WORLD-MODEL-01 step 5 slice 5. Co-armed with bwm_team_memory (without it the bot's own table is the source). Off = the harvester reads the engine's live indice enemy counts.
     MasterAiBotModule:
       HarvesterTeamCounts01: true
-  fog_resource_sites:                # BWM step 5 slice 8b (Orchestrator 2026-12-19). Needs fog_resource_view. Off = the base builder reads the live resource layer.
+  fog_resource_sites:                # BWM step 5 slice 8b (Orchestrator 2026-12-19). Needs fog_resource_view. Off = the base builder and the planner's refinery fallback scan read the live resource layer.
     BaseBuilderBotModuleCA:
+      FogResourceSites: true
+    ExpansionPlannerBotModule:
       FogResourceSites: true
   fog_resource_view:                 # BWM step 5 slice 8a (Orchestrator GO 2026-12-19). Needs bwm_team_memory (board join). Off = the planner and the harvester read the live resource layer.
     MasterAiBotModule:

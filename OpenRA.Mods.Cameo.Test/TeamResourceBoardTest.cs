@@ -20,6 +20,32 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public class TeamResourceBoardTest
 	{
+		[Test]
+		public void BeliefChangedFiresForANewCellAndForAChangedValueButNotForAnAgeOnlyOrIdenticalSighting()
+		{
+			var b = Seeded();
+			var raised = new List<CPos>();
+			b.BeliefChanged += raised.Add;
+
+			b.Note(new CPos(10, 10), "Ore", 100, 20); // same value, newer sighting: the age changes, the belief does not
+			Assert.That(raised, Is.Empty);
+
+			b.Note(new CPos(10, 10), "Ore", 60, 40);
+			Assert.That(raised, Is.EqualTo(new[] { new CPos(10, 10) }), "the amount changed");
+
+			b.Note(new CPos(10, 10), "Ore", 60, 60);
+			Assert.That(raised.Count, Is.EqualTo(1), "identical sighting: no event");
+
+			b.Note(new CPos(40, 40), null, 0, 70);
+			Assert.That(raised[^1], Is.EqualTo(new CPos(40, 40)), "a seen-empty cell of the table changes the belief");
+
+			b.Note(new CPos(77, 77), "Ore", 30, 80);
+			Assert.That(raised[^1], Is.EqualTo(new CPos(77, 77)), "ore grown on a cell the table did not hold");
+
+			b.Note(new CPos(99, 99), null, 0, 90);
+			Assert.That(raised.Count, Is.EqualTo(3), "a seen-empty cell that was never in the table adds nothing");
+		}
+
 		static TeamResourceBoard Seeded()
 		{
 			var b = new TeamResourceBoard();

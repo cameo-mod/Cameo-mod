@@ -34,8 +34,12 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Source("mods/CA/Traits/BotModules/BotModuleLogic/AblationIds.FogResourceSites.cs"), Does.Contain("FogResourceSites = \"fog_resource_sites\""));
 
 			var yaml = Source("packaging/ai.yaml");
-			Assert.That(yaml.Split("FogResourceSites: true").Length - 1, Is.EqualTo(1), "armed in the genericbot base builder block only");
-			var block = yaml.Substring(0, yaml.IndexOf("FogResourceSites: true", StringComparison.Ordinal));
+			Assert.That(yaml.Split("FogResourceSites: true").Length - 1, Is.EqualTo(2), "armed in the expansion planner block and the genericbot base builder block only");
+			var first = yaml.IndexOf("FogResourceSites: true", StringComparison.Ordinal);
+			var second = yaml.IndexOf("FogResourceSites: true", first + 1, StringComparison.Ordinal);
+			var plannerBlock = yaml.Substring(0, first);
+			Assert.That(plannerBlock.Substring(plannerBlock.LastIndexOf("\n\tE", StringComparison.Ordinal), 40), Does.StartWith("\n\tExpansionPlannerBotModule:"));
+			var block = yaml.Substring(0, second);
 			Assert.That(block.Substring(block.LastIndexOf("\n\tB", StringComparison.Ordinal), 40), Does.StartWith("\n\tBaseBuilderBotModuleCA@generic"));
 
 			var switches = Fixture("increment_switches.yaml");
@@ -53,6 +57,24 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Contain("return live.GetResource(cell);"), "the live answer is the fallback, whatever declines");
 			foreach (var member in new[] { "live.GetMaxDensity(", "live.CanAddResource(", "live.AddResource(", "live.RemoveResource(", "live.ClearResources(", "live.IsVisible(", "live.IsEmpty", "live.Info", "live.CellChanged += value", "live.CellChanged -= value" })
 				Assert.That(src, Does.Contain(member));
+		}
+
+		[Test]
+		public void ThePlannersRefineryFallbackScanReadsTheWrapperAndIsMarkedDirtyByBeliefChanges()
+		{
+			var src = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
+			Assert.That(src, Does.Contain("public readonly bool FogResourceSites = false;"));
+			Assert.That(src, Does.Contain("bool FogResourceSitesOn => Info.FogResourceSites && !IsTraitDisabled && !ablateFogResourceSites.Off(player, AblationIds.FogResourceSites);"));
+			Assert.That(src, Does.Contain("resourceLayer = live != null && Info.FogResourceSites ? new FogResourceLayer(live, player, () => FogResourceSitesOn) : live;"));
+			Assert.That(src.Split("world.WorldActor.TraitOrDefault<IResourceLayer>()").Length - 1, Is.EqualTo(2), "the fallback wrapper's live read and the field-model build; no other raw read of the field");
+			Assert.That(src, Does.Not.Contain("resourceLayer ??="), "the field is filled only by FallbackResourceLayer");
+			Assert.That(src, Does.Contain("var layer = FallbackResourceLayer();"));
+			Assert.That(src, Does.Contain("fallbackLayer.CellChanged += FallbackResourceDirty;"));
+			Assert.That(src, Does.Contain("beliefSeam.ResourceBeliefChanged += FallbackDirtyCell;"), "a belief-only change marks the cell dirty like a live change");
+			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.LatchLoad.cs"), Does.Contain("ablateFogResourceSites.Off(player, AblationIds.FogResourceSites);"));
+			Assert.That(Source("mods/CA/Traits/BotModules/IBotTeamMemory.cs"), Does.Contain("event System.Action<CPos> ResourceBeliefChanged;"));
+			Assert.That(Source("mods/Cameo/Traits/BotModules/BotSituation.cs"), Does.Contain("event System.Action<CPos> IBotTeamMemory.ResourceBeliefChanged"));
+			Assert.That(Source("mods/Cameo/Traits/BotModules/TeamResourceView.cs"), Does.Contain("public event Action<CPos> BeliefChanged"));
 		}
 
 		[Test]
