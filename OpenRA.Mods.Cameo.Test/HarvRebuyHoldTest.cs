@@ -93,7 +93,10 @@ namespace OpenRA.Mods.Cameo.Test
 			var harvester = Source(HarvesterPath);
 
 			Assert.That(harvester, Does.Contain("HarvRebuyHoldTick(bot);"), "the tick runs before the idle scan");
-			Assert.That(src, Does.Contain("if (a.IsIdle)\n\t\t\t\t\tcontinue;"), "an idle truck is the order path's, not re-armed here");
+			Assert.That(src, Does.Contain("if (!HarvRebuyHoldDue(a))\n\t\t\t\t\tcontinue;"), "a truck is armed only when the decision says so");
+			Assert.That(src, Does.Contain("return activity is FindAndDeliverResources or HarvestResource;"), "an empty working truck is re-armed only while it harvests or finds ore");
+			Assert.That(src, Does.Contain("return activity is HarvestResource;"), "a loaded truck already delivering is left alone");
+			Assert.That(src, Does.Contain("if (a.IsIdle)\n\t\t\t\treturn !harvester.IsEmpty;"), "an idle loaded truck is ForceDocked (N2)");
 			Assert.That(src, Does.Contain("now - last < HarvRebuyHoldArmTicks"), "re-armed at most once per interval (the engine re-queues after every dock)");
 			Assert.That(src, Does.Contain("bot.QueueOrder(new Order(\"Move\", self, Target.FromCell(world, loc), false));"), "an empty truck is moved beside its refinery");
 			Assert.That(src, Does.Contain("harvestersNeedingOrders.Push(wrapper);"), "the release goes through the normal order path");

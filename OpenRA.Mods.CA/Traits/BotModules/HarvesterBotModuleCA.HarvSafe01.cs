@@ -286,16 +286,34 @@ namespace OpenRA.Mods.CA.Traits
 			var now = world.WorldTick;
 			foreach (var a in harvestersIndex.Actors.ToList())
 			{
-				// An idle truck is the order path's (HarvestIfAble); it is not re-armed here.
-				if (a.IsIdle)
+				if (harvHoldArmedTick.TryGetValue(a.ActorID, out var last) && now - last < HarvRebuyHoldArmTicks)
 					continue;
 
-				if (harvHoldArmedTick.TryGetValue(a.ActorID, out var last) && now - last < HarvRebuyHoldArmTicks)
+				if (!HarvRebuyHoldDue(a))
 					continue;
 
 				harvHoldArmedTick[a.ActorID] = now;
 				HarvRebuyHoldArm(bot, a);
 			}
+		}
+
+		// The per-truck decision. An idle loaded truck is ForceDocked (the order path leaves an idle truck alone otherwise). A working truck is re-armed only
+		// while it harvests or finds ore (FindAndDeliverResources, HarvestResource): a new ForceDock or Move on a truck already on its way to the dock
+		// (MoveToDock, GenericDockSequence, Move) would cancel that dock sequence. A loaded truck that is already delivering is left alone.
+		bool HarvRebuyHoldDue(Actor a)
+		{
+			var harvester = a.TraitOrDefault<Harvester>();
+			if (harvester == null)
+				return false;
+
+			if (a.IsIdle)
+				return !harvester.IsEmpty;
+
+			var activity = a.CurrentActivity;
+			if (!harvester.IsEmpty)
+				return activity is HarvestResource;
+
+			return activity is FindAndDeliverResources or HarvestResource;
 		}
 
 		// A loaded truck unloads first (RetreatToDock's rule: ForceDock); an empty one is moved beside its refinery. Re-armed each interval, because the
