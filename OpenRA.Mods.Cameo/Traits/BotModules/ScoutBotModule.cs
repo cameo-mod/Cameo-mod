@@ -598,7 +598,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var region = frontier.Pick(frontierField, from, hasHeading, hasHeading ? state.Heading : CVec.Zero, taken, frontierMemory, tick, tunables);
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): scout_frontier scout={scout.ActorID} region={region} gain={frontier.LastGain} heading_permille={frontier.LastHeading} revisit_halved={frontier.LastHalved} candidates={frontier.LastScanned} memory={frontierMemory.Count} tick={tick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): scout_frontier scout={scout.ActorID} region={region} gain={frontier.LastGain} heading_permille={frontier.LastHeading} revisit_halved={frontier.LastHalved} candidates={frontier.LastScanned} memory={frontierMemory.Count} tick={tick}");
 #endif
 			frontierField.StaleFn = frontierField.InterestFn = frontierField.DangerFn = null;
 			frontierField.Regions = null;
@@ -846,8 +847,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 				var old = OldEnemySpawnRegions(regions, own);
 				if (!old.SetEquals(enemySpawnRegions))
-					Log.Write("debug", $"SPAWN-REGIONS MISMATCH player={player.PlayerName} table=[{string.Join(",", enemySpawnRegions.OrderBy(i => i))}] walk=[{string.Join(",", old.OrderBy(i => i))}]");
-				else
+				{
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"SPAWN-REGIONS MISMATCH player={player.PlayerName} table=[{string.Join(",", enemySpawnRegions.OrderBy(i => i))}] walk=[{string.Join(",", old.OrderBy(i => i))}]");
+				}
+				else if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 					Log.Write("debug", $"SPAWN-REGIONS parity player={player.PlayerName} regions={old.Count} cells={shared.Cells.Count}");
 #endif
 				return enemySpawnRegions;

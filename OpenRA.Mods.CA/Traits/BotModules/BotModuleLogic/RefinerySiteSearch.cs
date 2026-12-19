@@ -1047,7 +1047,8 @@ namespace OpenRA.Mods.CA.Traits
 					.Int("candidates", e.Best.Count).Int("relaxed", e.Relaxed.Count).Bool("strict_done", e.StrictDone)
 					.Bool("fallback_exhausted", e.FallbackExhausted).Str("detail", fields)));
 
-			Log.Write("debug", $"AI ({player.ClientIndex}): REFSCAN ep={e.Key} {evt} item={e.ItemName} producer={e.Producer.ActorID} tick={now} {fields}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): REFSCAN ep={e.Key} {evt} item={e.ItemName} producer={e.Producer.ActorID} tick={now} {fields}");
 #endif
 		}
 	}

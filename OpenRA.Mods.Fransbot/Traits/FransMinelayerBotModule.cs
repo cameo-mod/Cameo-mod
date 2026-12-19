@@ -140,9 +140,12 @@ namespace OpenRA.Mods.Common.Traits
 			currentFavoritePositionIndex = 0;
 			nextAircraftRepairYieldLogTick = 0;
 			pathFinder = self.World.WorldActor.Trait<PathFinder>();
-			FransBotLog.BotDebug(world,
-				"{0}: FransMinelayer AIRCRAFT-FIX PRIORITY active: existing friendly-base mine exclusion remains, and no NEW minefield cycle starts while damaged aircraft has usable FIX service. Native refill already in progress is never interrupted.",
-				player);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: FransMinelayer AIRCRAFT-FIX PRIORITY active: existing friendly-base mine exclusion remains, and no NEW minefield cycle starts while damaged aircraft has usable FIX service. Native refill already in progress is never interrupted.",
+					player);
 		}
 
 		bool HasOwnedAircraftRepairDemand(out int count)
@@ -183,9 +186,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (world.WorldTick >= nextAircraftRepairYieldLogTick)
 				{
 					nextAircraftRepairYieldLogTick = world.WorldTick + Math.Max(250, Info.ScanTick);
-					FransBotLog.BotDebug(world,
-						"{0}: FransMinelayer yields FIX service: {1} damaged aircraft currently has usable repair-depot service, so no new minefield/refill cycle is started this pass.",
-						player, waitingAircraft);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: FransMinelayer yields FIX service: {1} damaged aircraft currently has usable repair-depot service, so no new minefield/refill cycle is started this pass.",
+							player, waitingAircraft);
 				}
 				return;
 			}
@@ -232,9 +238,12 @@ namespace OpenRA.Mods.Common.Traits
 						if (!TryFindBaseSafePathCell(cells, cells.Count / 2, out var midpoint))
 							continue;
 
-						FransBotLog.BotDebug(world,
-							"{0}: FransMinelayer uses fair {1} toward {2}; adding base-safe route midpoint {3} as a minefield candidate.",
-							player, source, fairTarget, midpoint);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: FransMinelayer uses fair {1} toward {2}; adding base-safe route midpoint {3} as a minefield candidate.",
+								player, source, fairTarget, midpoint);
 						EnqueueConflictPosition(midpoint);
 						return;
 					}
@@ -319,9 +328,12 @@ namespace OpenRA.Mods.Common.Traits
 
 			if (IsInsideFriendlyBaseExclusion(minelayingPosition))
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: FransMinelayer rejects final minefield center {1}: it overlaps the friendly-base infrastructure exclusion zone.",
-					player, minelayingPosition);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: FransMinelayer rejects final minefield center {1}: it overlaps the friendly-base infrastructure exclusion zone.",
+						player, minelayingPosition);
 				if (useFavoritePosition)
 					DeleteCurrentFavoritePosition();
 				else

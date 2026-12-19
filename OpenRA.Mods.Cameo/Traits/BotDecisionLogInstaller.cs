@@ -51,6 +51,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					return;
 
 				var settingOn = Game.ModData?.GetSettings<CameoDebugSettings>()?.BotDecisionLog ?? false;
+				OpenRA.Mods.CA.Traits.CameoTelemetry.Capture(world, () => settingOn);
 				if (!ShouldStart(settingOn, false, world.Type, world.IsReplay, world.IsLoadingGameSave, Game.IsHost))
 					return;
 #else

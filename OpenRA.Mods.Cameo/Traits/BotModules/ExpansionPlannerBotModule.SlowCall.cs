@@ -59,7 +59,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			parts.Append(" rest_us=").Append((long)((end - last) * 1000000.0 / System.Diagnostics.Stopwatch.Frequency));
 			parts.Append(CovDevFields());
-			Log.Write("debug", $"EXP-PERF-01 player={player.ClientIndex} tick={world.WorldTick} total_us={(long)(total * 1000)} replan={slowReplan}{parts}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"EXP-PERF-01 player={player.ClientIndex} tick={world.WorldTick} total_us={(long)(total * 1000)} replan={slowReplan}{parts}");
 		}
 #endif
 
@@ -88,6 +89,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void SlowCallEnd()
 		{
 #if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				return;
+#endif
+
+#if CAMEO_DEV_LOGGING
 			var end = System.Diagnostics.Stopwatch.GetTimestamp();
 			double Ms(long from, long to) => (to - from) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
 			var total = Ms(slowStart, end);
@@ -114,8 +120,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (a.Owner == player)
 					actors++;
 
-			Log.Write("debug", $"EXP-SLOW-01 player={player.ClientIndex} tick={world.WorldTick} ms={total.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} replan={slowReplan}{parts} " +
-				$"scores={LastScores?.Count ?? -1} own_actors={actors}{CovDevFields()}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"EXP-SLOW-01 player={player.ClientIndex} tick={world.WorldTick} ms={total.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} replan={slowReplan}{parts} " +
+					$"scores={LastScores?.Count ?? -1} own_actors={actors}{CovDevFields()}");
 #endif
 		}
 	}

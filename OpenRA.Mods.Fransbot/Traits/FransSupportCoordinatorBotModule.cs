@@ -128,9 +128,12 @@ namespace OpenRA.Mods.Common.Traits
 			recentNukeSecureTargetId = 0;
 			recentNukeFollowupUntilTick = -1;
 			nextNukePlanningTick = 0;
-			FransBotLog.BotDebug(world,
-				"{0}: FransSupportCoordinator NUKE PLANNING BACKOFF enabled. Ready-but-unlaunchable FAIR-INTEL planning retries no faster than every {1} WT; an active reserved NUKE->SECURE still checks friendly clearance at the normal {2}-WT coordination cadence.",
-				player, Info.NukePlanningBackoffTicks, Info.ScanInterval);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: FransSupportCoordinator NUKE PLANNING BACKOFF enabled. Ready-but-unlaunchable FAIR-INTEL planning retries no faster than every {1} WT; an active reserved NUKE->SECURE still checks friendly clearance at the normal {2}-WT coordination cadence.",
+					player, Info.NukePlanningBackoffTicks, Info.ScanInterval);
 		}
 
 		void IBotTick.BotTick(IBot bot)
@@ -193,9 +196,12 @@ namespace OpenRA.Mods.Common.Traits
 				nukeStrikeCell = strike;
 				nukeOperationStartedTick = world.WorldTick;
 				nukeReleaseTick = -1;
-				FransBotLog.BotDebug(world,
-					"{0}: SUPPORT OPERATION NUKE->SECURE reserves strike {1} for Ground SECURE {2} at {3}, fair-intel score {4}. Ground stages outside {5} cells; launch waits for friendly mobile clearance.",
-					player, strike, mission.TargetActorId, mission.LastVisibleTargetCell, score, Info.NukeExclusionRadius);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: SUPPORT OPERATION NUKE->SECURE reserves strike {1} for Ground SECURE {2} at {3}, fair-intel score {4}. Ground stages outside {5} cells; launch waits for friendly mobile clearance.",
+						player, strike, mission.TargetActorId, mission.LastVisibleTargetCell, score, Info.NukeExclusionRadius);
 				return true;
 			}
 
@@ -218,9 +224,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (!supportPowerService.TryFirePower(bot, Info.NukeOrder, strike))
 				return false;
 
-			FransBotLog.BotDebug(world,
-				"{0}: SUPPORT OPERATION NUKE-STANDALONE launches at {1}, fair-intel score {2}. No suitable active Ground SECURE existed; friendly exclusion was already clear.",
-				player, strike, score);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: SUPPORT OPERATION NUKE-STANDALONE launches at {1}, fair-intel score {2}. No suitable active Ground SECURE existed; friendly exclusion was already clear.",
+					player, strike, score);
 			return true;
 		}
 
@@ -238,9 +247,12 @@ namespace OpenRA.Mods.Common.Traits
 
 				recentNukeSecureTargetId = nukeSecureTargetId;
 				recentNukeFollowupUntilTick = world.WorldTick + Info.NukeParatrooperFollowupWindowTicks;
-				FransBotLog.BotDebug(world,
-					"{0}: SUPPORT OPERATION NUKE->SECURE releases exclusion at {1} for SECURE {2} after post-launch safety window. Ground may advance now; no enemy kill is assumed until fair intel observes it.",
-					player, nukeStrikeCell, nukeSecureTargetId);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: SUPPORT OPERATION NUKE->SECURE releases exclusion at {1} for SECURE {2} after post-launch safety window. Ground may advance now; no enemy kill is assumed until fair intel observes it.",
+						player, nukeStrikeCell, nukeSecureTargetId);
 				ClearNukeOperation();
 				TryUseMissionAwareParatroopers(bot);
 				return;
@@ -281,9 +293,12 @@ namespace OpenRA.Mods.Common.Traits
 
 			nukeLaunched = true;
 			nukeReleaseTick = world.WorldTick + Info.NukePostLaunchHoldTicks;
-			FransBotLog.BotDebug(world,
-				"{0}: SUPPORT OPERATION NUKE->SECURE launches at {1} for SECURE {2}. Exclusion remains active through WT {3}; Ground attack releases only after that safety window.",
-				player, nukeStrikeCell, nukeSecureTargetId, nukeReleaseTick);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: SUPPORT OPERATION NUKE->SECURE launches at {1} for SECURE {2}. Exclusion remains active through WT {3}; Ground attack releases only after that safety window.",
+					player, nukeStrikeCell, nukeSecureTargetId, nukeReleaseTick);
 		}
 
 		void TryUseMissionAwareParatroopers(IBot bot)
@@ -320,9 +335,12 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			var followup = mission.TargetActorId == recentNukeSecureTargetId && world.WorldTick <= recentNukeFollowupUntilTick;
-			FransBotLog.BotDebug(world,
-				"{0}: SUPPORT OPERATION PARATROOPERS fires at {1} for MISSION {2} target {3}{4}. Drop cell is mission-local, non-water and below critical Ground risk; landed infantry return to ordinary Ground ownership.",
-				player, drop, mission.Type, mission.TargetActorId, followup ? " as NUKE follow-up" : "");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: SUPPORT OPERATION PARATROOPERS fires at {1} for MISSION {2} target {3}{4}. Drop cell is mission-local, non-water and below critical Ground risk; landed infantry return to ordinary Ground ownership.",
+					player, drop, mission.Type, mission.TargetActorId, followup ? " as NUKE follow-up" : "");
 			if (followup)
 			{
 				recentNukeSecureTargetId = 0;
@@ -382,9 +400,12 @@ namespace OpenRA.Mods.Common.Traits
 
 		void CancelNukeOperation(string reason)
 		{
-			FransBotLog.BotDebug(world,
-				"{0}: SUPPORT OPERATION NUKE->SECURE cancels strike {1} for SECURE {2}: {3}. Normal SECURE is released immediately; expensive target planning backs off before retry.",
-				player, nukeStrikeCell, nukeSecureTargetId, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: SUPPORT OPERATION NUKE->SECURE cancels strike {1} for SECURE {2}: {3}. Normal SECURE is released immediately; expensive target planning backs off before retry.",
+					player, nukeStrikeCell, nukeSecureTargetId, reason);
 			ClearNukeOperation();
 			nextNukePlanningTick = world.WorldTick + Info.NukePlanningBackoffTicks;
 		}

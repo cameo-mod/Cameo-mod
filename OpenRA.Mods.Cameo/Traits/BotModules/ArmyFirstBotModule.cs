@@ -306,8 +306,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			shareHolds.TryGetValue(key, out var n);
 			shareHolds[key] = ++n;
 			if (n <= 8 || n % 25 == 0)
-				Log.Write("debug", $"AI ({player.ClientIndex}): SHARE-HOLD share_hold class={admission} item={building.Name} n={n} cost={cost}"
-					+ $" A={share.Army} B={share.Buildings} target={ShareTarget} bank={CashLedger.Bank(playerResources)} tick={tick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(decisionWorld))
+					Log.Write("debug", $"AI ({player.ClientIndex}): SHARE-HOLD share_hold class={admission} item={building.Name} n={n} cost={cost}"
+						+ $" A={share.Army} B={share.Buildings} target={ShareTarget} bank={CashLedger.Bank(playerResources)} tick={tick}");
 		}
 #endif
 
@@ -376,8 +377,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			af2Counts.TryGetValue(key, out var n);
 			af2Counts[key] = ++n;
 			if (n <= 8 || n % 25 == 0)
-				Log.Write("debug", $"AI ({player.ClientIndex}): AF2 {kind} item={building.Name} n={n} defences={scannedDefences}"
-					+ $"+{admittedDefenceTicks.Count} cap={defenceCap} personality={personality?.CurrentPersonality} tick={tick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(decisionWorld))
+					Log.Write("debug", $"AI ({player.ClientIndex}): AF2 {kind} item={building.Name} n={n} defences={scannedDefences}"
+						+ $"+{admittedDefenceTicks.Count} cap={defenceCap} personality={personality?.CurrentPersonality} tick={tick}");
 		}
 #endif
 

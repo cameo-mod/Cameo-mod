@@ -63,10 +63,13 @@ namespace OpenRA.Mods.Cameo.Dev
 
 		public bool Enabled => true;
 
+		public static void Capture(World world) =>
+			CameoTelemetry.Capture(world, static () => !(Game.ModData?.GetSettings<CameoDebugSettings>()?.BotDecisionLog != true));
+
 		/// <summary>Return a sink only when the DEV switch is on and this is a live host game; otherwise null (the release path).</summary>
 		public static BotDecisionLogSinkDev TryStart(World world)
 		{
-			if (Game.ModData?.GetSettings<CameoDebugSettings>()?.BotDecisionLog != true
+			if (!CameoTelemetry.Enabled(world)
 				|| world.Type != WorldType.Regular || world.IsReplay || world.IsLoadingGameSave || !Game.IsHost)
 				return null;
 

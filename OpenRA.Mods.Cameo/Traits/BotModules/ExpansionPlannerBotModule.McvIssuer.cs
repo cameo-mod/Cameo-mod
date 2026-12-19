@@ -130,7 +130,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var next = McvArmedAnswer(mcv);
 			var revoke = McvIssuerLease.Differs(open, next);
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): M2D revoke MCV {mcv.ActorID}: open {open?.Kind} {open?.Cell}, next {next.Kind} {next.Cell}: {(revoke ? "revoked" : "kept, same answer")} at tick {world.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): M2D revoke MCV {mcv.ActorID}: open {open?.Kind} {open?.Cell}, next {next.Kind} {next.Cell}: {(revoke ? "revoked" : "kept, same answer")} at tick {world.WorldTick}");
 #endif
 			return revoke;
 		}

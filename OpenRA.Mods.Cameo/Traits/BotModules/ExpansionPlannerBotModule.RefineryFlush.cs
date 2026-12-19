@@ -264,7 +264,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var t = Target?.Index ?? -1;
 				var tv = t >= 0 ? flushSites.Verdict(FlushFieldKey(t), out _) : RefineryFlushVerdict.Pending;
 				var ts = t >= 0 ? flushSites.Stats(FlushFieldKey(t)) : default;
-				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 flush_pass {micros}us prepare_us {prepareUs} step_us {stepUs} tests {used} changed {(changed < 0 ? "all" : changed.ToString())} fields {flushSites.EntryCount} target {t} verdict {tv} candidates {ts.Candidates} tested {ts.Tested} replans_without_verdict {ts.ReplansWithoutVerdict} rescans {ts.Rescans} at tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 flush_pass {micros}us prepare_us {prepareUs} step_us {stepUs} tests {used} changed {(changed < 0 ? "all" : changed.ToString())} fields {flushSites.EntryCount} target {t} verdict {tv} candidates {ts.Candidates} tested {ts.Tested} replans_without_verdict {ts.ReplansWithoutVerdict} rescans {ts.Rescans} at tick {world.WorldTick}");
 			}
 #endif
 		}
@@ -350,7 +351,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 #if CAMEO_DEV_LOGGING
 			var stats = flushSites.Stats(FlushFieldKey(target.Index));
-			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 in_reach field {target.Index} flush_verdict {verdict}{(capped ? " capped" : "")} candidates {stats.Candidates} tested {stats.Tested} frontier distSq {frontierSq} -> {decision} at tick {world.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 in_reach field {target.Index} flush_verdict {verdict}{(capped ? " capped" : "")} candidates {stats.Candidates} tested {stats.Tested} frontier distSq {frontierSq} -> {decision} at tick {world.WorldTick}");
 #endif
 			return decision;
 		}

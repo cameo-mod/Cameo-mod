@@ -4007,7 +4007,8 @@ namespace OpenRA.Mods.CA.Traits
 			var us = (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000000L / System.Diagnostics.Stopwatch.Frequency;
 			SeenAndPlace(squad, enemyList, out var seen, out var atPlace);
 			var own = squad.Units.Sum(u => u.Actor.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0);
-			Log.Write("debug", $"ESTIMATE-PREDICT tick={World.WorldTick} seat={Array.IndexOf(World.Players, Player)} seen={seen} place={atPlace} own={own} foes={enemyList.Count} ratio_visible={capped:F4} ratio_place={scaled:F4} us={us} on={(EnemyEstimatePredictOn ? 1 : 0)}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				Log.Write("debug", $"ESTIMATE-PREDICT tick={World.WorldTick} seat={Array.IndexOf(World.Players, Player)} seen={seen} place={atPlace} own={own} foes={enemyList.Count} ratio_visible={capped:F4} ratio_place={scaled:F4} us={us} on={(EnemyEstimatePredictOn ? 1 : 0)}");
 		}
 #endif
 

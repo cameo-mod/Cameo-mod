@@ -599,9 +599,12 @@ namespace OpenRA.Mods.Common.Traits
 			retreatStartedWorldTick = -1;
 			ClearRecoveryProgressTracking();
 			ResetMission();
-			FransBotLog.BotDebug(world,
-				"{0}: Air Commander COMBINED SECURE + RAID RECOVERY capacity {1} (index {2}) active for {3}. HARD known SAM/AA exclusion remains {6} cells. RAID doctrine is aircraft-specific: all Air wings prefer FACT/MCV when feasible, then HARV; purpose-matched soft/hard targets follow below those construction targets. PROC is deliberately low priority. Progressive immutable-target strike, {4}-WT pre-strike watchdog, one-pass confirmation, {5}-WT post-strike watchdog and 125% building sizing remain active. On normal RAID completion, aircraft with usable ammo native-AttackMove back to their individual RAID origin cells so remaining ammo can be spent en route; empty aircraft go directly to native service. Only strategic DEFEND pressure at/above the broker SECURE-preempt threshold interrupts/blocks Air SECURE; lower DEFEND may coexist with SECURE. For COMBINED SECURE, Air keeps its normal domain logic but may hold launch until the broker's shared arrival time and releases locally when its support domain is clear; Ground remains territorial authority.",
-				player, BidderKey, Info.WingIndex, string.Join(",", Info.ManagedAircraftTypes.OrderBy(x => x)), Info.RaidPreStrikeProgressWatchdogTicks, Info.RaidStrikeAmmoProgressWatchdogTicks, Info.KnownAntiAirPathSafetyRadius);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Air Commander COMBINED SECURE + RAID RECOVERY capacity {1} (index {2}) active for {3}. HARD known SAM/AA exclusion remains {6} cells. RAID doctrine is aircraft-specific: all Air wings prefer FACT/MCV when feasible, then HARV; purpose-matched soft/hard targets follow below those construction targets. PROC is deliberately low priority. Progressive immutable-target strike, {4}-WT pre-strike watchdog, one-pass confirmation, {5}-WT post-strike watchdog and 125% building sizing remain active. On normal RAID completion, aircraft with usable ammo native-AttackMove back to their individual RAID origin cells so remaining ammo can be spent en route; empty aircraft go directly to native service. Only strategic DEFEND pressure at/above the broker SECURE-preempt threshold interrupts/blocks Air SECURE; lower DEFEND may coexist with SECURE. For COMBINED SECURE, Air keeps its normal domain logic but may hold launch until the broker's shared arrival time and releases locally when its support domain is clear; Ground remains territorial authority.",
+					player, BidderKey, Info.WingIndex, string.Join(",", Info.ManagedAircraftTypes.OrderBy(x => x)), Info.RaidPreStrikeProgressWatchdogTicks, Info.RaidStrikeAmmoProgressWatchdogTicks, Info.KnownAntiAirPathSafetyRadius);
 		}
 
 		protected override void TraitDisabled(Actor self)
@@ -724,9 +727,12 @@ namespace OpenRA.Mods.Common.Traits
 				commandBidService.ReleaseMission(FransCommanderKind.Air, BidderKey, "Air SECURE preempted by active DEFEND pressure");
 				LogAirSecureReleased(preemptableMission, preemptableMission.LastVisibleTargetCell,
 					"strategic DEFEND pressure invoked the existing SECURE preemption transition");
-				FransBotLog.BotDebug(world,
-					"{0}: Air Commander {1} releases SECURE {2} because strategic DEFEND pressure reached the SECURE-preempt threshold; aircraft are freed for defense/rearm.",
-					player, BidderKey, preemptableMission.TargetActorId);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Air Commander {1} releases SECURE {2} because strategic DEFEND pressure reached the SECURE-preempt threshold; aircraft are freed for defense/rearm.",
+						player, BidderKey, preemptableMission.TargetActorId);
 				ResetMission();
 			}
 
@@ -758,9 +764,12 @@ namespace OpenRA.Mods.Common.Traits
 					if (emptyMission.MissionType == FransMissionType.Recon)
 					{
 						commandBidService.ReleaseMission(FransCommanderKind.Air, BidderKey, "RECON aircraft died or is unavailable during persistent probing");
-						FransBotLog.BotDebug(world,
-							"{0}: Air RECON MineCluster {1} lost its aircraft during persistent probing; General keeps the target open for rebid.",
-							player, emptyMission.TargetActorId);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: Air RECON MineCluster {1} lost its aircraft during persistent probing; General keeps the target open for rebid.",
+								player, emptyMission.TargetActorId);
 					}
 					else if (emptyMission.MissionType == FransMissionType.Raid)
 					{
@@ -773,9 +782,12 @@ namespace OpenRA.Mods.Common.Traits
 								? "full-sortie ammo exhausted after STRIKE NOW"
 								: "RAID force lost immediate readiness before STRIKE NOW");
 						if (completedSortie)
-							FransBotLog.BotDebug(world,
-								"{0}: Air RAID full sortie on target {1} is complete: no committed aircraft has usable ammo; recovery owns the surviving group.",
-								player, emptyMission.TargetActorId);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: Air RAID full sortie on target {1} is complete: no committed aircraft has usable ammo; recovery owns the surviving group.",
+									player, emptyMission.TargetActorId);
 					}
 				}
 
@@ -882,9 +894,12 @@ namespace OpenRA.Mods.Common.Traits
 					BeginFight();
 					if (HasAmmo(self) && CanAttackActor(self, e.Attacker) && IsAirAttackCorridorKnownAaSafe(self, e.Attacker, knownAaZones))
 						QueueAttack(bot, self, e.Attacker, true);
-					FransBotLog.BotDebug(world,
-						"{0}: Air RAID LOCAL FIGHT: unexpected visible {1} {2} attacked {3}; the committed wing keeps the same RAID, neutralizes the local attacker through normal FIGHT micro, then resumes the immutable mission target. Hard known-AA exclusion still overrides this behavior.",
-						player, e.Attacker.Info.Name, e.Attacker.ActorID, self);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Air RAID LOCAL FIGHT: unexpected visible {1} {2} attacked {3}; the committed wing keeps the same RAID, neutralizes the local attacker through normal FIGHT micro, then resumes the immutable mission target. Hard known-AA exclusion still overrides this behavior.",
+							player, e.Attacker.Info.Name, e.Attacker.ActorID, self);
 				}
 				// Expected raw SiteIntel resistance was already priced into the accepted MISSION. Unexpected
 				// attackable resistance becomes a short local FIGHT without releasing mission ownership.
@@ -894,9 +909,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (activeAircraft.Contains(self) && activeOrder == FransCommanderOrder.Move)
 			{
 				BeginFight();
-				FransBotLog.BotDebug(world,
-					"{0}: Air Commander MOVE -> FIGHT because {1} was attacked by visible {2} {3}; RiskModel is now ignored. Combat baseline {4}, fallback {5}.",
-					player, self, e.Attacker.Info.Name, e.Attacker.ActorID, retreatBaselineCombatValue, retreatAnchorPoint);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Air Commander MOVE -> FIGHT because {1} was attacked by visible {2} {3}; RiskModel is now ignored. Combat baseline {4}, fallback {5}.",
+						player, self, e.Attacker.Info.Name, e.Attacker.ActorID, retreatBaselineCombatValue, retreatAnchorPoint);
 			}
 
 			if (CanAttackActor(self, e.Attacker) && IsAirAttackCorridorKnownAaSafe(self, e.Attacker))
@@ -1437,9 +1455,12 @@ namespace OpenRA.Mods.Common.Traits
 
 			factRaidDiagnosticLastOutcome[targetId] = outcome;
 			factRaidDiagnosticNextTick[targetId] = world.WorldTick + 500;
-			FransBotLog.BotDebug(world,
-				"{0}: Air capacity {1} FACT RAID diagnostic target {2} at {3}: {4}. Target doctrine remains FACT/MCV first; this diagnostic is read-only and does not alter bidding.",
-				player, BidderKey, targetId, mission.LastVisibleTargetCell, outcome);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Air capacity {1} FACT RAID diagnostic target {2} at {3}: {4}. Target doctrine remains FACT/MCV first; this diagnostic is read-only and does not alter bidding.",
+					player, BidderKey, targetId, mission.LastVisibleTargetCell, outcome);
 		}
 
 		int BuildRaidCandidateSignature(IReadOnlyCollection<Actor> aircraft)
@@ -1734,13 +1755,14 @@ namespace OpenRA.Mods.Common.Traits
 					return;
 				airRaidGeometryCacheReuseProofLogged = true;
 #if CAMEO_DEV_LOGGING
-				OpenRA.Log.Write("debug",
-					$"[AIR RAID BID PERF][WT {world.WorldTick}] player={player} bidder={BidderKey} " +
-					$"cacheProof=FastGeometryReuse raidCapacityMs={elapsedMs:0.00} routeRequests={routeRequests} " +
-					$"routeCacheHits={routeCacheHits} geometryCacheHits={geometryCacheHits} pathSearches={pathSearches} " +
-					$"knownAaZones={knownAaZones.Count} knownAaSignature={diagnostic.KnownAntiAirSignature} " +
-					$"previousRiskRevision={previousRiskRevision} riskRevision={diagnostic.RiskRevision} " +
-					"diagnosticLogWriteExcluded=True");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					OpenRA.Log.Write("debug",
+						$"[AIR RAID BID PERF][WT {world.WorldTick}] player={player} bidder={BidderKey} " +
+						$"cacheProof=FastGeometryReuse raidCapacityMs={elapsedMs:0.00} routeRequests={routeRequests} " +
+						$"routeCacheHits={routeCacheHits} geometryCacheHits={geometryCacheHits} pathSearches={pathSearches} " +
+						$"knownAaZones={knownAaZones.Count} knownAaSignature={diagnostic.KnownAntiAirSignature} " +
+						$"previousRiskRevision={previousRiskRevision} riskRevision={diagnostic.RiskRevision} " +
+						"diagnosticLogWriteExcluded=True");
 #endif
 				return;
 			}
@@ -1748,18 +1770,19 @@ namespace OpenRA.Mods.Common.Traits
 				airRaidGeometryCacheReuseProofLogged = true;
 
 #if CAMEO_DEV_LOGGING
-			OpenRA.Log.Write("debug",
-				$"[AIR RAID BID PERF][WT {world.WorldTick}] player={player} bidder={BidderKey} " +
-				$"raidCapacityMs={elapsedMs:0.00} raidMissions={diagnostic.RaidMissionCount} " +
-				$"templateHits={diagnostic.RaidTemplateHits} templateMisses={diagnostic.RaidTemplateMisses} " +
-				$"candidateEvaluations={diagnostic.Candidates.Count} routeRequests={routeRequests} " +
-				$"routeCacheHits={routeCacheHits} geometryCacheHits={geometryCacheHits} " +
-				$"pathSearches={pathSearches} aircraft={aircraft.Count} " +
-				$"knownAaZones={knownAaZones.Count} knownAaSignature={diagnostic.KnownAntiAirSignature} " +
-				$"preparedExcludedCells={cachedKnownAntiAirPreparedExclusion?.ExcludedCellCount ?? 0} " +
-				$"knownAaSnapshotWT={cachedKnownAntiAirWorldTick} combatSnapshotWT={combatIntelService.SnapshotWorldTick} " +
-				$"previousRiskRevision={previousRiskRevision} riskRevision={diagnostic.RiskRevision} " +
-				$"riskRevisionChanged={riskRevisionChanged} diagnosticLogWriteExcluded=True");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				OpenRA.Log.Write("debug",
+					$"[AIR RAID BID PERF][WT {world.WorldTick}] player={player} bidder={BidderKey} " +
+					$"raidCapacityMs={elapsedMs:0.00} raidMissions={diagnostic.RaidMissionCount} " +
+					$"templateHits={diagnostic.RaidTemplateHits} templateMisses={diagnostic.RaidTemplateMisses} " +
+					$"candidateEvaluations={diagnostic.Candidates.Count} routeRequests={routeRequests} " +
+					$"routeCacheHits={routeCacheHits} geometryCacheHits={geometryCacheHits} " +
+					$"pathSearches={pathSearches} aircraft={aircraft.Count} " +
+					$"knownAaZones={knownAaZones.Count} knownAaSignature={diagnostic.KnownAntiAirSignature} " +
+					$"preparedExcludedCells={cachedKnownAntiAirPreparedExclusion?.ExcludedCellCount ?? 0} " +
+					$"knownAaSnapshotWT={cachedKnownAntiAirWorldTick} combatSnapshotWT={combatIntelService.SnapshotWorldTick} " +
+					$"previousRiskRevision={previousRiskRevision} riskRevision={diagnostic.RiskRevision} " +
+					$"riskRevisionChanged={riskRevisionChanged} diagnosticLogWriteExcluded=True");
 #endif
 
 #if CAMEO_DEV_LOGGING
@@ -1769,16 +1792,17 @@ namespace OpenRA.Mods.Common.Traits
 				var candidateRiskTicks = candidate.Routes.Sum(r => r.Path?.RiskElapsedTimestampTicks ?? 0);
 				var candidateEtaTicks = candidate.Routes.Sum(r => r.Path?.EtaElapsedTimestampTicks ?? 0);
 				var candidateAttributedTicks = candidatePathTicks + candidateRiskTicks + candidateEtaTicks;
-				OpenRA.Log.Write("debug",
-					$"[AIR RAID BID PERF][WT {world.WorldTick}] player={player} bidder={BidderKey} " +
-					$"target={candidate.TargetActorId}/{candidate.TargetActorType}@{candidate.TargetCell} " +
-					$"candidateMs={AirRaidPerformanceMilliseconds(candidate.ElapsedTimestampTicks):0.00} " +
-					$"pathMs={AirRaidPerformanceMilliseconds(candidatePathTicks):0.00} " +
-					$"riskMs={AirRaidPerformanceMilliseconds(candidateRiskTicks):0.00} " +
-					$"etaMs={AirRaidPerformanceMilliseconds(candidateEtaTicks):0.00} " +
-					$"otherMs={AirRaidPerformanceMilliseconds(Math.Max(0, candidate.ElapsedTimestampTicks - candidateAttributedTicks)):0.00} " +
-					$"availableAttackers={candidate.AvailableAttackers} aaPathRejected={candidate.AntiAirPathRejected} " +
-					$"metricRejected={candidate.MetricRejected} routes=[{string.Join(" | ", candidate.Routes.Select(FormatAirRaidRoutePerformance))}]");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					OpenRA.Log.Write("debug",
+						$"[AIR RAID BID PERF][WT {world.WorldTick}] player={player} bidder={BidderKey} " +
+						$"target={candidate.TargetActorId}/{candidate.TargetActorType}@{candidate.TargetCell} " +
+						$"candidateMs={AirRaidPerformanceMilliseconds(candidate.ElapsedTimestampTicks):0.00} " +
+						$"pathMs={AirRaidPerformanceMilliseconds(candidatePathTicks):0.00} " +
+						$"riskMs={AirRaidPerformanceMilliseconds(candidateRiskTicks):0.00} " +
+						$"etaMs={AirRaidPerformanceMilliseconds(candidateEtaTicks):0.00} " +
+						$"otherMs={AirRaidPerformanceMilliseconds(Math.Max(0, candidate.ElapsedTimestampTicks - candidateAttributedTicks)):0.00} " +
+						$"availableAttackers={candidate.AvailableAttackers} aaPathRejected={candidate.AntiAirPathRejected} " +
+						$"metricRejected={candidate.MetricRejected} routes=[{string.Join(" | ", candidate.Routes.Select(FormatAirRaidRoutePerformance))}]");
 			}
 #endif
 		}
@@ -1796,15 +1820,21 @@ namespace OpenRA.Mods.Common.Traits
 
 			if (protectedActorIds.Count == 0)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: Air capacity {1} has no currently feasible full-ammo RAID group to protect; RECON/SECURE may use otherwise-free aircraft.",
-					player, BidderKey);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Air capacity {1} has no currently feasible full-ammo RAID group to protect; RECON/SECURE may use otherwise-free aircraft.",
+						player, BidderKey);
 				return;
 			}
 
-			FransBotLog.BotDebug(world,
-				"{0}: Air capacity {1} protects full-ammo RAID capability for target {2} with actor(s) [{3}]. These aircraft may still answer DEFEND but are withheld from Air RECON/SECURE bids.",
-				player, BidderKey, protectedTargetActorId, string.Join(",", protectedActorIds.OrderBy(id => id)));
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Air capacity {1} protects full-ammo RAID capability for target {2} with actor(s) [{3}]. These aircraft may still answer DEFEND but are withheld from Air RECON/SECURE bids.",
+					player, BidderKey, protectedTargetActorId, string.Join(",", protectedActorIds.OrderBy(id => id)));
 		}
 
 		void SubmitBids(IReadOnlyCollection<Actor> aircraft)
@@ -2037,10 +2067,13 @@ namespace OpenRA.Mods.Common.Traits
 				foreach (var a in committed)
 					activeAircraft.Add(a);
 
-				FransBotLog.BotDebug(world,
-					"{0}: Air Commander accepts MISSION {1} for target {2} at {3}; {4} aircraft, cost {5}. {6}",
-					player, activeOrder, mission.TargetActorId, activeObjective, activeAircraft.Count, mission.TotalCost,
-					activeOrder == FransCommanderOrder.Move ? "RiskModel remains active throughout MOVE; FIGHT will not start until engagement range." : "DEFEND accepts maximum combat risk immediately.");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Air Commander accepts MISSION {1} for target {2} at {3}; {4} aircraft, cost {5}. {6}",
+						player, activeOrder, mission.TargetActorId, activeObjective, activeAircraft.Count, mission.TotalCost,
+						activeOrder == FransCommanderOrder.Move ? "RiskModel remains active throughout MOVE; FIGHT will not start until engagement range." : "DEFEND accepts maximum combat risk immediately.");
 			}
 
 			activeAircraft.RemoveWhere(a => !ready.Contains(a));
@@ -2081,9 +2114,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (target != null && ShouldEnterFight(target))
 				{
 					BeginFight();
-					FransBotLog.BotDebug(world,
-						"{0}: Air Commander MOVE -> FIGHT near {1} against visible {2} {3}; first attack is now authorized and RiskModel is ignored. Combat baseline {4}, fallback {5}.",
-						player, activeObjective, target.Info.Name, target.ActorID, retreatBaselineCombatValue, retreatAnchorPoint);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Air Commander MOVE -> FIGHT near {1} against visible {2} {3}; first attack is now authorized and RiskModel is ignored. Combat baseline {4}, fallback {5}.",
+							player, activeObjective, target.Info.Name, target.ActorID, retreatBaselineCombatValue, retreatAnchorPoint);
 					ExecuteFightMicro(bot, target);
 					return;
 				}
@@ -2199,9 +2235,12 @@ namespace OpenRA.Mods.Common.Traits
 				combinedSecureHoldUntilTick = mission.ExecuteAfterWorldTick;
 				foreach (var aircraft in ResolveCommittedAirActors(mission))
 					QueueStopOrder(null, aircraft);
-				FransBotLog.BotDebug(world,
-					"{0}: Air {1} holds COMBINED SECURE {2} until WT {3}; its ETA is {4} WT and {5} domains are timing departure toward the same area.",
-					player, BidderKey, mission.TargetActorId, mission.ExecuteAfterWorldTick, mission.EstimatedEtaTicks, mission.CombinedSecureGroupSize);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Air {1} holds COMBINED SECURE {2} until WT {3}; its ETA is {4} WT and {5} domains are timing departure toward the same area.",
+						player, BidderKey, mission.TargetActorId, mission.ExecuteAfterWorldTick, mission.EstimatedEtaTicks, mission.CombinedSecureGroupSize);
 			}
 			return true;
 		}
@@ -2210,9 +2249,12 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			if (commandBidService.HasOtherActiveSecureMission(targetActorId, FransCommanderKind.Air, BidderKey))
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: Air {1} leaves COMBINED SECURE {2}: {3}. Another domain assignment remains active, so General does not reset the whole SECURE.",
-					player, BidderKey, targetActorId, reason);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Air {1} leaves COMBINED SECURE {2}: {3}. Another domain assignment remains active, so General does not reset the whole SECURE.",
+						player, BidderKey, targetActorId, reason);
 				return;
 			}
 			generalService.ReportSecureRetreat(targetActorId, reason);
@@ -2256,9 +2298,12 @@ namespace OpenRA.Mods.Common.Traits
 				foreach (var aircraft in committed)
 					activeAircraft.Add(aircraft);
 				LogAirSecureLiveness(mission, "Accepted", activeObjective, "immutable committed snapshot resolved");
-				FransBotLog.BotDebug(world,
-					"{0}: Air Commander accepts GENERAL SECURE {1} {2} at {3}; {4} aircraft, bid cost {5}. Air owns domain-specific CLEAR, including persistent remembered buildings; Air CLEAR closes only the Air domain and never moves Ground ANCHOR.",
-					player, mission.TargetActorType == "fact" ? "enemy FACT" : "MineCluster", mission.TargetActorId, activeObjective, activeAircraft.Count, mission.TotalCost);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Air Commander accepts GENERAL SECURE {1} {2} at {3}; {4} aircraft, bid cost {5}. Air owns domain-specific CLEAR, including persistent remembered buildings; Air CLEAR closes only the Air domain and never moves Ground ANCHOR.",
+						player, mission.TargetActorType == "fact" ? "enemy FACT" : "MineCluster", mission.TargetActorId, activeObjective, activeAircraft.Count, mission.TotalCost);
 			}
 
 			activeAircraft.RemoveWhere(a => a == null || !a.IsInWorld || a.IsDead || a.Owner != player);
@@ -2274,9 +2319,12 @@ namespace OpenRA.Mods.Common.Traits
 					ReportSecureRetreatIfLast(mission.TargetActorId, "Air SECURE committed snapshot physically lost");
 					commandBidService.ReleaseMission(FransCommanderKind.Air, BidderKey, "SECURE committed Air snapshot was physically lost; capacity released for rebid");
 					LogAirSecureReleased(mission, activeObjective, "committed snapshot physically lost");
-					FransBotLog.BotDebug(world,
-						"{0}: Air SECURE MISSION {1} releases {2}: every committed aircraft is dead/missing; this is not a rearm wait.",
-						player, mission.TargetActorId, BidderKey);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Air SECURE MISSION {1} releases {2}: every committed aircraft is dead/missing; this is not a rearm wait.",
+							player, mission.TargetActorId, BidderKey);
 					ResetMission();
 					return;
 				}
@@ -2433,9 +2481,12 @@ namespace OpenRA.Mods.Common.Traits
 				"General accepted the unchanged Commander CLEAR transition", assembled: assembled.Length, required: requiredCount);
 
 			if (mission.CombinedSecureGroupSize > 1 && !transportLossSecure)
-				FransBotLog.BotDebug(world,
-					"{0}: Air COMBINED SECURE support {1} is locally CLEAR at {2}; Air releases its assignment without closing General's target. Ground remains the territorial SECURE authority.",
-					player, mission.TargetActorId, securePoint);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Air COMBINED SECURE support {1} is locally CLEAR at {2}; Air releases its assignment without closing General's target. Ground remains the territorial SECURE authority.",
+						player, mission.TargetActorId, securePoint);
 
 			var releasedAircraft = ResolveCommittedAirActors(mission);
 			commandBidService.ReleaseMission(FransCommanderKind.Air, BidderKey,
@@ -2452,9 +2503,12 @@ namespace OpenRA.Mods.Common.Traits
 			hasLastSafeMoveAnchor = true;
 			lastSafeMoveAnchor = securePoint;
 			retreatBaselineCombatValue = 0;
-			FransBotLog.BotDebug(world,
-				"{0}: Air Commander SECURE {1} is CLEAR at {2}: no persistent remembered enemy building remains inside {3} cells. Air domain mission closes without changing Ground ANCHOR and {4} releases immediately.",
-				player, mission.TargetActorId, securePoint, Info.SecureThreatRadius, BidderKey);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Air Commander SECURE {1} is CLEAR at {2}: no persistent remembered enemy building remains inside {3} cells. Air domain mission closes without changing Ground ANCHOR and {4} releases immediately.",
+					player, mission.TargetActorId, securePoint, Info.SecureThreatRadius, BidderKey);
 			ResetMission();
 		}
 
@@ -2557,9 +2611,12 @@ namespace OpenRA.Mods.Common.Traits
 				ObserveRecoveryProgress(a, retreatAnchorPoint, requireFullAmmo: false, initialize: true);
 			RecruitRecoveryAircraft(aircraft);
 			RefreshTransientReservations();
-			FransBotLog.BotDebug(world,
-				"{0}: Air Commander FIGHT -> RETREAT: combat value {1}/{2}; ANCHOR POINT {3}. Survivors plus newly available/repaired/rearmed free aircraft reinforce this wing until {4}% of the pre-fight value is assembled at the same ANCHOR POINT.",
-				player, currentCombatValue, retreatBaselineCombatValue, retreatAnchorPoint, Info.ResumeOffenseAtOriginalForcePercent);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Air Commander FIGHT -> RETREAT: combat value {1}/{2}; ANCHOR POINT {3}. Survivors plus newly available/repaired/rearmed free aircraft reinforce this wing until {4}% of the pre-fight value is assembled at the same ANCHOR POINT.",
+					player, currentCombatValue, retreatBaselineCombatValue, retreatAnchorPoint, Info.ResumeOffenseAtOriginalForcePercent);
 			foreach (var a in activeAircraft.OrderBy(a => a.ActorID))
 				RouteAirRetreatUnit(bot, a, true);
 		}
@@ -2587,9 +2644,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (assembledValue < requiredValue)
 				return;
 
-			FransBotLog.BotDebug(world,
-				"{0}: Air Commander RETREAT recovery complete at ANCHOR POINT {1}: assembled combat value {2}/{3}.",
-				player, retreatAnchorPoint, assembledValue, requiredValue);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Air Commander RETREAT recovery complete at ANCHOR POINT {1}: assembled combat value {2}/{3}.",
+					player, retreatAnchorPoint, assembledValue, requiredValue);
 			retreatRecoveryActive = false;
 			retreatStartedWorldTick = -1;
 			retreatBaselineCombatValue = 0;
@@ -2693,9 +2753,12 @@ namespace OpenRA.Mods.Common.Traits
 					idleReady++;
 			}
 
-			FransBotLog.BotDebug(world,
-				"{0}: AIR UTILIZATION total {1} | mission-committed {2} in {3} wing(s) | RECON {4} | RAID {5} | SECURE {6} | DEFEND {7} | recovery {8} | rearm {9} | repair {10} | idle-ready {11}.",
-				player, allAircraft.Count, missionCommitted, activeWings.Count, recon, raid, secure, defend, recovery, rearm, repair, idleReady);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: AIR UTILIZATION total {1} | mission-committed {2} in {3} wing(s) | RECON {4} | RAID {5} | SECURE {6} | DEFEND {7} | recovery {8} | rearm {9} | repair {10} | idle-ready {11}.",
+					player, allAircraft.Count, missionCommitted, activeWings.Count, recon, raid, secure, defend, recovery, rearm, repair, idleReady);
 		}
 
 		static CPos GetGroupCenter(IEnumerable<Actor> units)
@@ -2792,9 +2855,12 @@ namespace OpenRA.Mods.Common.Traits
 						if (!HasFullRaidAmmo(droppedAircraft))
 							QueueReturnToBase(bot, droppedAircraft, true);
 					}
-					FransBotLog.BotDebug(world,
-						"{0}: Air RAID {1} gracefully degrades pre-strike group after readiness change: drops [{2}], keeps {3} full-ready aircraft with verified sortie damage {4}/{5}. Mission ownership and target remain unchanged; the ready subset continues instead of forcing a full re-bid.",
-						player, mission.TargetActorId, string.Join(",", dropped), selected.Length, remainingContribution, required);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Air RAID {1} gracefully degrades pre-strike group after readiness change: drops [{2}], keeps {3} full-ready aircraft with verified sortie damage {4}/{5}. Mission ownership and target remain unchanged; the ready subset continues instead of forcing a full re-bid.",
+							player, mission.TargetActorId, string.Join(",", dropped), selected.Length, remainingContribution, required);
 				}
 			}
 			else
@@ -2846,12 +2912,15 @@ namespace OpenRA.Mods.Common.Traits
 				}
 				ResetRaidApproachProgress(visibleTarget ? target : null);
 				RefreshTransientReservations();
-				FransBotLog.BotDebug(world,
-					visibleTarget
-						? "{0}: Air Commander accepts precision RAID {1} {2}: exact {3} aircraft [{4}], current required HP {5}, estimated full-sortie ammo damage {6}. Native Move approaches the exact target; each committed aircraft begins the immutable-target strike as soon as that aircraft reaches valid weapon range."
-						: "{0}: Air Commander accepts precision RAID {1} {2}: exact {3} aircraft [{4}], strike snapshot {6}/{5}. Target is currently unseen; aircraft make one confirmation pass to LastVisibleTargetCell and return to service + ANCHOR if the exact target is not reacquired.",
-					player, mission.TargetActorType, mission.TargetActorId, activeAircraft.Count,
-					string.Join(",", activeAircraft.OrderBy(a => a.ActorID).Select(a => a.ActorID)), required, damage);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						visibleTarget
+							? "{0}: Air Commander accepts precision RAID {1} {2}: exact {3} aircraft [{4}], current required HP {5}, estimated full-sortie ammo damage {6}. Native Move approaches the exact target; each committed aircraft begins the immutable-target strike as soon as that aircraft reaches valid weapon range."
+							: "{0}: Air Commander accepts precision RAID {1} {2}: exact {3} aircraft [{4}], strike snapshot {6}/{5}. Target is currently unseen; aircraft make one confirmation pass to LastVisibleTargetCell and return to service + ANCHOR if the exact target is not reacquired.",
+						player, mission.TargetActorType, mission.TargetActorId, activeAircraft.Count,
+						string.Join(",", activeAircraft.OrderBy(a => a.ActorID).Select(a => a.ActorID)), required, damage);
 			}
 			else
 				activeAircraft.RemoveWhere(a => !selected.Contains(a));
@@ -2875,9 +2944,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (activeAircraft.Count == 0)
 				{
 					commandBidService.ReleaseMission(FransCommanderKind.Air, BidderKey, "RAID full sortie ammo exhausted");
-					FransBotLog.BotDebug(world,
-						"{0}: Air RAID full sortie on target {1} is complete: every surviving committed aircraft exhausted its usable ammo and is now in native ReturnToBase/rearm recovery.",
-						player, mission.TargetActorId);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Air RAID full sortie on target {1} is complete: every surviving committed aircraft exhausted its usable ammo and is now in native ReturnToBase/rearm recovery.",
+							player, mission.TargetActorId);
 					ResetMission();
 					return;
 				}
@@ -2895,9 +2967,12 @@ namespace OpenRA.Mods.Common.Traits
 				activeOrder = FransCommanderOrder.Move;
 				activeOrderStartedWorldTick = world.WorldTick;
 				lostContactSinceWorldTick = -1;
-				FransBotLog.BotDebug(world,
-					"{0}: Air RAID LOCAL FIGHT clear; no immediate attackable combat threat remains, so the same RAID resumes its immutable target without rebid/recovery.",
-					player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Air RAID LOCAL FIGHT clear; no immediate attackable combat threat remains, so the same RAID resumes its immutable target without rebid/recovery.",
+						player);
 			}
 
 			activeObjective = visibleTarget ? target.Location : mission.LastVisibleTargetCell;
@@ -2940,9 +3015,12 @@ namespace OpenRA.Mods.Common.Traits
 					if (raidCommittedCriticalRiskSinceTick < 0)
 					{
 						raidCommittedCriticalRiskSinceTick = world.WorldTick;
-						FransBotLog.BotDebug(world,
-							"{0}: Air RAID keeps commitment through a new high-risk pre-strike route at peak {1} ({2}); abort requires {3} sustained WT at/above score {4}. Known SAM/AA exclusion remains immediate.",
-							player, committedHardPeak, committedHardPeakCell, Info.RaidCommittedRiskAbortHoldTicks, Info.RaidCommittedRiskAbortScore);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: Air RAID keeps commitment through a new high-risk pre-strike route at peak {1} ({2}); abort requires {3} sustained WT at/above score {4}. Known SAM/AA exclusion remains immediate.",
+								player, committedHardPeak, committedHardPeakCell, Info.RaidCommittedRiskAbortHoldTicks, Info.RaidCommittedRiskAbortScore);
 					}
 
 					var heldFor = world.WorldTick - raidCommittedCriticalRiskSinceTick;
@@ -2972,14 +3050,20 @@ namespace OpenRA.Mods.Common.Traits
 				if (raidStrikeIssued)
 				{
 					ResetRaidStrikeAmmoProgress(activeAircraft);
-					FransBotLog.BotDebug(world,
-						"{0}: Air RAID reacquires exact target {1} during the one-pass confirmation; progressive immutable-target strike resumes with surviving remaining ammo.",
-						player, mission.TargetActorId);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Air RAID reacquires exact target {1} during the one-pass confirmation; progressive immutable-target strike resumes with surviving remaining ammo.",
+							player, mission.TargetActorId);
 				}
 				else
-					FransBotLog.BotDebug(world,
-						"{0}: Air RAID reacquires exact target {1} during the one-pass confirmation; pre-strike approach resumes without resetting mission ownership.",
-						player, mission.TargetActorId);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Air RAID reacquires exact target {1} during the one-pass confirmation; pre-strike approach resumes without resetting mission ownership.",
+							player, mission.TargetActorId);
 			}
 
 			var knownAaZonesAtTarget = GetKnownAntiAirZones();
@@ -3016,9 +3100,12 @@ namespace OpenRA.Mods.Common.Traits
 					var stalledFor = raidApproachLastProgressWorldTick < 0 ? 0 : world.WorldTick - raidApproachLastProgressWorldTick;
 					if (stalledFor >= Info.RaidPreStrikeProgressWatchdogTicks)
 					{
-						FransBotLog.BotDebug(world,
-							"{0}: Air RAID pre-STRIKE watchdog on target {1}: {2} committed aircraft made no closer approach for {3} WT; mission ends into normal service recovery instead of remaining bound indefinitely.",
-							player, mission.TargetActorId, approaching.Length, stalledFor);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: Air RAID pre-STRIKE watchdog on target {1}: {2} committed aircraft made no closer approach for {3} WT; mission ends into normal service recovery instead of remaining bound indefinitely.",
+								player, mission.TargetActorId, approaching.Length, stalledFor);
 						CloseRaid(bot, $"pre-STRIKE approach made no progress for {stalledFor} WT", false);
 						return;
 					}
@@ -3043,9 +3130,12 @@ namespace OpenRA.Mods.Common.Traits
 				raidStrikeIssued = true;
 				ResetRaidStrikeAmmoProgress(activeAircraft);
 				ResetRaidApproachProgress(target, approaching);
-				FransBotLog.BotDebug(world,
-					"{0}: Air RAID STRIKE NOW on {1} {2}: {3}/{4} committed aircraft are in valid weapon range and begin the progressive immutable-target strike; {5} continue native Move approach. Estimated full-sortie ammo damage {6}/{7}.",
-					player, target.Info.Name, target.ActorID, inRange.Length, activeAircraft.Count, approaching.Length, damage, required);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Air RAID STRIKE NOW on {1} {2}: {3}/{4} committed aircraft are in valid weapon range and begin the progressive immutable-target strike; {5} continue native Move approach. Estimated full-sortie ammo damage {6}/{7}.",
+						player, target.Info.Name, target.ActorID, inRange.Length, activeAircraft.Count, approaching.Length, damage, required);
 				return;
 			}
 
@@ -3090,9 +3180,12 @@ namespace OpenRA.Mods.Common.Traits
 						return;
 					}
 				}
-				FransBotLog.BotDebug(world,
-					"{0}: Air RAID exact target {1} is gone/unseen; begins ONE-PASS confirmation to LastVisibleTargetCell {2}. No spiral/search waypoints are generated.",
-					player, mission.TargetActorId, activeObjective);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Air RAID exact target {1} is gone/unseen; begins ONE-PASS confirmation to LastVisibleTargetCell {2}. No spiral/search waypoints are generated.",
+						player, mission.TargetActorId, activeObjective);
 				return;
 			}
 
@@ -3223,9 +3316,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (stalledFor < Info.RaidStrikeAmmoProgressWatchdogTicks)
 				return true;
 
-			FransBotLog.BotDebug(world,
-				"{0}: Air RAID post-STRIKE watchdog on target {1}: usable ammo stayed at {2} and no remaining aircraft improved its approach for {3} WT; strike is stalled, so the mission ends into normal service recovery instead of circling indefinitely.",
-				player, targetId, ammo, stalledFor);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Air RAID post-STRIKE watchdog on target {1}: usable ammo stayed at {2} and no remaining aircraft improved its approach for {3} WT; strike is stalled, so the mission ends into normal service recovery instead of circling indefinitely.",
+					player, targetId, ammo, stalledFor);
 			CloseRaid(bot, $"post-STRIKE strike/approach made no progress for {stalledFor} WT", false);
 			return false;
 		}
@@ -3269,9 +3365,12 @@ namespace OpenRA.Mods.Common.Traits
 			RouteAirServiceUnit(bot, aircraft, requireFullAmmo: true, watchdog: false);
 			activeAircraft.Remove(aircraft);
 			RefreshTransientReservations();
-			FransBotLog.BotDebug(world,
-				"{0}: Air RAID aircraft {1} leaves the active strike for normal native Repair/ReturnToBase service: {2}.",
-				player, aircraft, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Air RAID aircraft {1} leaves the active strike for normal native Repair/ReturnToBase service: {2}.",
+					player, aircraft, reason);
 		}
 
 		void StartRaidAttackMoveReturn(IBot bot, string reason)
@@ -3300,9 +3399,12 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			RefreshTransientReservations();
-			FransBotLog.BotDebug(world,
-				"{0}: Air RAID normal completion sends {1} surviving aircraft toward their individual RAID origin cells; aircraft with usable ammo use native AttackMove so remaining ammo may be spent en route, while empty aircraft go directly to native service: {2}.",
-				player, returning.Length, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Air RAID normal completion sends {1} surviving aircraft toward their individual RAID origin cells; aircraft with usable ammo use native AttackMove so remaining ammo may be spent en route, while empty aircraft go directly to native service: {2}.",
+					player, returning.Length, reason);
 			raidMissionOrigins.Clear();
 		}
 
@@ -3325,9 +3427,12 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			RefreshTransientReservations();
-			FransBotLog.BotDebug(world,
-				"{0}: Air RAID recovery routes {1} aircraft through normal native Repair/ReturnToBase service: {2}.",
-				player, recovering.Length, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Air RAID recovery routes {1} aircraft through normal native Repair/ReturnToBase service: {2}.",
+					player, recovering.Length, reason);
 			raidMissionOrigins.Clear();
 		}
 
@@ -3530,9 +3635,12 @@ namespace OpenRA.Mods.Common.Traits
 				}
 				hasReconSearchWaypoint = false;
 				reconLoggedContactIds.Clear();
-				FransBotLog.BotDebug(world,
-					"{0}: Air Commander accepts persistent RECON MineCluster {1} with ONE {2} {3}; plain MOVE from {4} to patrol start {5}. The mission has no coverage-completion threshold.",
-					player, mission.TargetActorId, selected.Info.Name, selected.ActorID, reconOrigin, reconStart);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Air Commander accepts persistent RECON MineCluster {1} with ONE {2} {3}; plain MOVE from {4} to patrol start {5}. The mission has no coverage-completion threshold.",
+						player, mission.TargetActorId, selected.Info.Name, selected.ActorID, reconOrigin, reconStart);
 			}
 
 			if (reconActor == null || !reconActor.IsInWorld || reconActor.IsDead || !IsManagedAircraft(reconActor))
@@ -3553,7 +3661,10 @@ namespace OpenRA.Mods.Common.Traits
 					activeOrder = FransCommanderOrder.Move;
 					hasReconSearchWaypoint = false;
 					QueueStopOrder(bot, reconActor);
-					FransBotLog.BotDebug(world, "{0}: Air RECON {1} redirects to PIONEER exact objective {2}; persistent probing is temporarily superseded until the exact ore cell is scout-cleared.", player, activeTargetActorId, activeObjective);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world, "{0}: Air RECON {1} redirects to PIONEER exact objective {2}; persistent probing is temporarily superseded until the exact ore cell is scout-cleared.", player, activeTargetActorId, activeObjective);
 				}
 				else if (!pioneerWasActive)
 					ResetPioneerReconProgress(reconActor, activeObjective);
@@ -3561,7 +3672,10 @@ namespace OpenRA.Mods.Common.Traits
 			else if (reconPioneerValidationActive)
 			{
 				commandBidService.ReleaseMission(FransCommanderKind.Air, BidderKey, "PIONEER exact-objective RECON completed");
-				FransBotLog.BotDebug(world, "{0}: Air PIONEER exact-objective RECON {1} completed at {2}; releases the one-shot validation mission and returns the aircraft to normal ownership.", player, activeTargetActorId, activeObjective);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: Air PIONEER exact-objective RECON {1} completed at {2}; releases the one-shot validation mission and returns the aircraft to normal ownership.", player, activeTargetActorId, activeObjective);
 				ResetMission();
 				return;
 			}
@@ -3600,10 +3714,13 @@ namespace OpenRA.Mods.Common.Traits
 					activeOrder = FransCommanderOrder.Search;
 					activeOrderStartedWorldTick = world.WorldTick;
 					hasReconSearchWaypoint = false;
-					FransBotLog.BotDebug(world,
-						"{0}: Air RECON {1} begins persistent probing at {2}: vision {3}, spiral spacing {4}, {5} queued plain-Move waypoints per packet. No coverage state is tracked.",
-						player, activeTargetActorId, reconStart, vision, reconSearchSpiral.SpacingCells,
-						commanderCoreService.ReconWaypointBatchSize);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Air RECON {1} begins persistent probing at {2}: vision {3}, spiral spacing {4}, {5} queued plain-Move waypoints per packet. No coverage state is tracked.",
+							player, activeTargetActorId, reconStart, vision, reconSearchSpiral.SpacingCells,
+							commanderCoreService.ReconWaypointBatchSize);
 				}
 				else if (!QueueMove(bot, reconActor, reconStart, false))
 				{
@@ -3617,9 +3734,12 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			if (TryGetReconContact(reconActor, out var contact) && reconLoggedContactIds.Add(contact.ActorID))
-				FransBotLog.BotDebug(world,
-					"{0}: Air RECON MineCluster {1} sees incidental enemy {2} {3} at {4}; plain-Move probing continues and RECON never attacks the contact.",
-					player, activeTargetActorId, contact.Info.Name, contact.ActorID, contact.Location);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Air RECON MineCluster {1} sees incidental enemy {2} {3} at {4}; plain-Move probing continues and RECON never attacks the contact.",
+						player, activeTargetActorId, contact.Info.Name, contact.ActorID, contact.Location);
 
 			// While the current native queue still has movement work, Commander deliberately stays silent.
 			if (hasReconSearchWaypoint && !reconActor.IsIdle &&
@@ -3713,9 +3833,12 @@ namespace OpenRA.Mods.Common.Traits
 			commandBidService.ReleaseMission(FransCommanderKind.Air, BidderKey, $"RECON -> RETREAT: {reason}");
 			reconRetreatActor = unit;
 			reconRetreatOrigin = origin;
-			FransBotLog.BotDebug(world,
-				"{0}: Air persistent RECON {1} -> RETREAT; lone {2} {3} cancels its queued patrol and returns toward {4} with a non-queued plain Move: {5}. General keeps the RECON target open for a later bidder.",
-				player, targetId, unit.Info.Name, unit.ActorID, origin, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Air persistent RECON {1} -> RETREAT; lone {2} {3} cancels its queued patrol and returns toward {4} with a non-queued plain Move: {5}. General keeps the RECON target open for a later bidder.",
+					player, targetId, unit.Info.Name, unit.ActorID, origin, reason);
 			ResetMission();
 			reconRetreatActor = unit;
 			reconRetreatOrigin = origin;
@@ -3735,9 +3858,12 @@ namespace OpenRA.Mods.Common.Traits
 			}
 			if ((reconRetreatActor.Location - reconRetreatOrigin).LengthSquared <= 4)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: Air RECON RETREAT complete for {1} at {2}. Aircraft returns to normal Commander ownership.",
-					player, reconRetreatActor, reconRetreatActor.Location);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Air RECON RETREAT complete for {1} at {2}. Aircraft returns to normal Commander ownership.",
+						player, reconRetreatActor, reconRetreatActor.Location);
 				reconRetreatActor = null;
 				RefreshTransientReservations();
 				return;
@@ -3749,9 +3875,12 @@ namespace OpenRA.Mods.Common.Traits
 		void AbortReconMission(string reason)
 		{
 			commandBidService.ReleaseMission(FransCommanderKind.Air, BidderKey, reason);
-			FransBotLog.BotDebug(world,
-				"{0}: Air persistent RECON MineCluster {1} mission aborted without General completion: {2}. Target remains eligible for rebid.",
-				player, activeTargetActorId, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Air persistent RECON MineCluster {1} mission aborted without General completion: {2}. Target remains eligible for rebid.",
+					player, activeTargetActorId, reason);
 			ResetMission();
 		}
 
@@ -3994,14 +4123,17 @@ namespace OpenRA.Mods.Common.Traits
 			var actorDetails = string.Join(" | ", committedIds.Select(id => FormatAirSecureActorDiagnostic(id, objective)));
 			var moveDetails = string.Join(" | ", committedIds.Select(FormatAirSecureMoveDiagnostic));
 			var clearHold = secureClearSinceWorldTick < 0 ? 0 : Math.Max(0, world.WorldTick - secureClearSinceWorldTick);
-			FransBotLog.BotDebug(world,
-				"{0}: [AIR SECURE LIVENESS] event={1} WT={2} mission={3} targetType={4} bidder={5} branch={6} previousBranch={7} " +
-				"acceptedObjective={8} currentObjective={9} acceptedWT={10} ageWT={11} committed=[{12}] assembled={13}/{14} " +
-				"clearHoldWT={15}/{16} remembered={17} actors=[{18}] moveIntent=[{19}] detail={20}.",
-				player, eventKind, world.WorldTick, mission.TargetActorId, mission.TargetActorType, BidderKey, branch, previousBranch,
-				mission.LastVisibleTargetCell, objective, mission.StartedWorldTick, Math.Max(0, world.WorldTick - mission.StartedWorldTick),
-				string.Join(",", committedIds), assembled < 0 ? "n/a" : assembled.ToString(), required < 0 ? "n/a" : required.ToString(),
-				clearHold, Info.SecureClearHoldTicks, remembered, actorDetails, moveDetails, detail ?? "None");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: [AIR SECURE LIVENESS] event={1} WT={2} mission={3} targetType={4} bidder={5} branch={6} previousBranch={7} " +
+					"acceptedObjective={8} currentObjective={9} acceptedWT={10} ageWT={11} committed=[{12}] assembled={13}/{14} " +
+					"clearHoldWT={15}/{16} remembered={17} actors=[{18}] moveIntent=[{19}] detail={20}.",
+					player, eventKind, world.WorldTick, mission.TargetActorId, mission.TargetActorType, BidderKey, branch, previousBranch,
+					mission.LastVisibleTargetCell, objective, mission.StartedWorldTick, Math.Max(0, world.WorldTick - mission.StartedWorldTick),
+					string.Join(",", committedIds), assembled < 0 ? "n/a" : assembled.ToString(), required < 0 ? "n/a" : required.ToString(),
+					clearHold, Info.SecureClearHoldTicks, remembered, actorDetails, moveDetails, detail ?? "None");
 			lastSecureDiagnosticSignature = signature;
 			lastSecureDiagnosticBranch = branch;
 			nextSecureDiagnosticHeartbeatWorldTick = world.WorldTick + Info.UtilizationLogInterval;
@@ -4265,9 +4397,12 @@ namespace OpenRA.Mods.Common.Traits
 		void MarkRecoveryWatchdogReissue(Actor aircraft, string action)
 		{
 			recoveryLastWatchdogReissueWorldTick[aircraft] = world.WorldTick;
-			FransBotLog.BotDebug(world,
-				"{0}: Air Commander {1} recovery watchdog refreshes {2} for {3} after {4} WT without repair/rearm/regroup progress.",
-				player, BidderKey, action, aircraft, Info.RecoveryProgressWatchdogTicks);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Air Commander {1} recovery watchdog refreshes {2} for {3} after {4} WT without repair/rearm/regroup progress.",
+					player, BidderKey, action, aircraft, Info.RecoveryProgressWatchdogTicks);
 		}
 
 		void RouteAirRetreatUnit(IBot bot, Actor aircraft, bool forceMove)

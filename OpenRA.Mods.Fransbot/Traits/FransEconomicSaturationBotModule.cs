@@ -164,8 +164,11 @@ namespace OpenRA.Mods.Common.Traits
 			samples.Clear();
 			nextProbeLogTick = 0;
 			SetState(FransEconomicState.Growing, force: true, "initial/default development state");
-			FransBotLog.BotDebug(world,
-				"{0}: FransEconomicState QUEUE CAPACITY active: state depends on sustainable production throughput only, never mine/refinery/Oil Derrick counts or fixed high-cash thresholds. Struggling=two-queue MinimumCash pressure; Growing=about three queues; Prosperous=three/four stable queues; Surplus=all existing mature queues sustained.", player);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: FransEconomicState QUEUE CAPACITY active: state depends on sustainable production throughput only, never mine/refinery/Oil Derrick counts or fixed high-cash thresholds. Struggling=two-queue MinimumCash pressure; Growing=about three queues; Prosperous=three/four stable queues; Surplus=all existing mature queues sustained.", player);
 		}
 
 		protected override void TraitDisabled(Actor self)
@@ -232,9 +235,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (world.WorldTick >= nextProbeLogTick)
 				{
 					nextProbeLogTick = world.WorldTick + 500;
-					FransBotLog.BotDebug(world,
-						"{0}: Prosperous state: cash {1}, queue categories busy {2}/{3}; explicit Prosperous producer targets are active while Surplus remains a separate proven throughput state.",
-						player, cash, BusyQueueCount, AvailableQueueCount);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Prosperous state: cash {1}, queue categories busy {2}/{3}; explicit Prosperous producer targets are active while Surplus remains a separate proven throughput state.",
+							player, cash, BusyQueueCount, AvailableQueueCount);
 				}
 				return;
 			}
@@ -399,9 +405,12 @@ namespace OpenRA.Mods.Common.Traits
 				_ => Info.SurplusCondition
 			};
 			stateConditionToken = playerActor.GrantCondition(condition);
-			FransBotLog.BotDebug(world,
-				"{0}: ECONOMY STATE {1} -> {2}: {3}. Current cash {4}; queue categories busy {5}/{6}.",
-				player, previous, state, reason, playerResources?.GetCashAndResources() ?? 0, BusyQueueCount, AvailableQueueCount);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: ECONOMY STATE {1} -> {2}: {3}. Current cash {4}; queue categories busy {5}/{6}.",
+					player, previous, state, reason, playerResources?.GetCashAndResources() ?? 0, BusyQueueCount, AvailableQueueCount);
 		}
 
 		void RevokeStateCondition()

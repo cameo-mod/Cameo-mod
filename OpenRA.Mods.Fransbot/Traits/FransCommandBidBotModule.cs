@@ -408,8 +408,11 @@ namespace OpenRA.Mods.Common.Traits
 			auctions.Clear();
 			transientReservations.Clear();
 			InvalidateMissionBidAvailabilityIndex();
-			FransBotLog.BotDebug(world,
-				"{0}: FransCommandBid current broker active: DEFEND auctions use stable General MissionId even when the visible representative changes; partial DEFEND ranks strength before ETA. SECURE assignments are single-domain; Ground territorial sufficiency is never inferred from cross-domain contribution arithmetic. Strategic DEFEND >= {1} preempts SECURE under the existing coverage rule.", player, Info.SecurePreemptDefendPriorityMinimum);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: FransCommandBid current broker active: DEFEND auctions use stable General MissionId even when the visible representative changes; partial DEFEND ranks strength before ETA. SECURE assignments are single-domain; Ground territorial sufficiency is never inferred from cross-domain contribution arithmetic. Strategic DEFEND >= {1} preempts SECURE under the existing coverage rule.", player, Info.SecurePreemptDefendPriorityMinimum);
 		}
 
 		protected override void TraitDisabled(Actor self)
@@ -825,8 +828,11 @@ namespace OpenRA.Mods.Common.Traits
 					auction.Bids.Clear();
 					auction.AttemptNumber = 0;
 				}
-				FransBotLog.BotDebug(world, "{0}: {1} Commander releases MISSION for target {2}: {3}.",
-					player, commander, mission.TargetActorId, reason);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: {1} Commander releases MISSION for target {2}: {3}.",
+						player, commander, mission.TargetActorId, reason);
 			}
 		}
 
@@ -896,9 +902,12 @@ namespace OpenRA.Mods.Common.Traits
 						!generalService.TryGetDefendIncident(auction.MissionId, out authoritativeDefend))
 					{
 						foreach (var active in auction.ActiveMissions.Values.OrderBy(m => m.Commander).ThenBy(m => m.BidderKey, StringComparer.Ordinal))
-							FransBotLog.BotDebug(world,
-								"{0}: [DEFEND RELEASE] mission={1} representative={2} authoritativeIncident=Inactive reason=General incident lease ended; Broker releases {3}/{4}.",
-								player, auction.MissionId, auction.TargetActorId, active.Commander, active.BidderKey);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: [DEFEND RELEASE] mission={1} representative={2} authoritativeIncident=Inactive reason=General incident lease ended; Broker releases {3}/{4}.",
+									player, auction.MissionId, auction.TargetActorId, active.Commander, active.BidderKey);
 						BotMissionLog.Write(new BotMissionRecord
 						{
 							Player = player, MissionId = $"frans:{auction.MissionId}", Attempt = auction.AttemptNumber,
@@ -930,9 +939,12 @@ namespace OpenRA.Mods.Common.Traits
 					}
 
 					if (oldRepresentative != auction.TargetActorId)
-						FransBotLog.BotDebug(world,
-							"{0}: [DEFEND INCIDENT] mission={1} oldRepresentative={2} newRepresentative={3} action=RepresentativeUpdated cell={4}.",
-							player, auction.MissionId, oldRepresentative, auction.TargetActorId, auction.LastVisibleCell);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: [DEFEND INCIDENT] mission={1} oldRepresentative={2} newRepresentative={3} action=RepresentativeUpdated cell={4}.",
+								player, auction.MissionId, oldRepresentative, auction.TargetActorId, auction.LastVisibleCell);
 					continue;
 				}
 
@@ -945,10 +957,13 @@ namespace OpenRA.Mods.Common.Traits
 					{
 						// MC1 as amended (#691, fransotto): a board that closes unexecuted is a mission-level DENIED event —
 						// no attempt ever existed, so it consumes no attempt number.
-						FransBotLog.BotDebug(world,
-							"{0}: MISSION BROKER board closed for mission {1}: bids={2} window-open-ticks={3}.",
-							player, auction.MissionId, auction.Bids.Count,
-							world.WorldTick - auction.OpenedWorldTick);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: MISSION BROKER board closed for mission {1}: bids={2} window-open-ticks={3}.",
+								player, auction.MissionId, auction.Bids.Count,
+								world.WorldTick - auction.OpenedWorldTick);
 						BotMissionLog.Write(new BotMissionRecord
 						{
 							Player = player, MissionId = $"frans:{auction.MissionId}",
@@ -1024,14 +1039,24 @@ namespace OpenRA.Mods.Common.Traits
 				auction.Bids.Clear();
 				auction.OpenedWorldTick = world.WorldTick;
 				if (pendingTransportLossObjectiveChanged)
-					FransBotLog.BotDebug(world,
-						"{0}: MISSION BROKER LST-loss SECURE incident {1} changes pending objective {2} -> {3}; clears {4} stale bids and restarts the bid window. No bid may cross loss-evidence generations.",
-						player, MissionAuctionId(mission), previousCell, mission.LastVisibleTargetCell, staleBidCount);
+#if CAMEO_DEV_LOGGING
+					{
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: MISSION BROKER LST-loss SECURE incident {1} changes pending objective {2} -> {3}; clears {4} stale bids and restarts the bid window. No bid may cross loss-evidence generations.",
+								player, MissionAuctionId(mission), previousCell, mission.LastVisibleTargetCell, staleBidCount);
+#if CAMEO_DEV_LOGGING
+					}
+#endif
 				else
 				{
-					FransBotLog.BotDebug(world,
-						"{0}: MISSION BROKER target {1} changes pending MissionType {2} -> {3}; clears {4} stale bids and restarts the bid window. No bid may cross MissionType identity.",
-						player, mission.TargetActorId, previousType, mission.Type, staleBidCount);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: MISSION BROKER target {1} changes pending MissionType {2} -> {3}; clears {4} stale bids and restarts the bid window. No bid may cross MissionType identity.",
+							player, mission.TargetActorId, previousType, mission.Type, staleBidCount);
 					BotMissionLog.Write(new BotMissionRecord
 					{
 						Player = player, MissionId = $"frans:{auction.MissionId}",
@@ -1111,25 +1136,42 @@ namespace OpenRA.Mods.Common.Traits
 			WithdrawPendingBidsForCapacity(winner.Commander, winner.BidderKey);
 
 			if (auction.MissionType == FransMissionType.Raid)
-				FransBotLog.BotDebug(world,
-					"{0}: MISSION BROKER starts MISSION RAID {1} {2} at {3} to {4}/{5}: exact committed actor snapshot [{6}], contribution {7}/{8}, ETA {9} WT, price {10}, route peak {11}. No broker re-pricing or preemption.",
-					player, auction.TargetActorType, auction.TargetActorId, auction.LastVisibleCell, next.Commander, next.BidderKey,
-					string.Join(",", next.CommittedActorIds), next.OfferedContribution, next.RequiredContribution,
-					next.EstimatedEtaTicks, next.TotalCost, next.RouteRisk);
+#if CAMEO_DEV_LOGGING
+				{
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: MISSION BROKER starts MISSION RAID {1} {2} at {3} to {4}/{5}: exact committed actor snapshot [{6}], contribution {7}/{8}, ETA {9} WT, price {10}, route peak {11}. No broker re-pricing or preemption.",
+							player, auction.TargetActorType, auction.TargetActorId, auction.LastVisibleCell, next.Commander, next.BidderKey,
+							string.Join(",", next.CommittedActorIds), next.OfferedContribution, next.RequiredContribution,
+							next.EstimatedEtaTicks, next.TotalCost, next.RouteRisk);
+#if CAMEO_DEV_LOGGING
+				}
+#endif
 			else if (auction.MissionType == FransMissionType.Defend)
-				FransBotLog.BotDebug(world,
-					"{0}: MISSION BROKER starts MISSION DEFEND MissionId {1}, representative {2} at {3} to {4}/{5}: strength {6}/{7} units (full={8}), ETA {9} WT, exact actors [{10}], route peak {11}, utility {12} (strength {13}, urgency {14}, asset-risk {15}, response cost {16}, opportunity cost {17}).",
-					player, auction.MissionId, auction.TargetActorId, auction.LastVisibleCell, next.Commander, next.BidderKey,
-					next.OfferedContribution, next.RequiredContribution, next.OfferedContribution >= next.RequiredContribution,
-					next.EstimatedEtaTicks, string.Join(",", next.CommittedActorIds), next.RouteRisk,
-					winner.DefendUtility, winner.DefendStrengthScore, winner.DefendUrgencyScore, winner.DefendAssetRiskScore,
-					winner.DefendResponseTimeCost, winner.DefendOpportunityCost);
+#if CAMEO_DEV_LOGGING
+				{
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: MISSION BROKER starts MISSION DEFEND MissionId {1}, representative {2} at {3} to {4}/{5}: strength {6}/{7} units (full={8}), ETA {9} WT, exact actors [{10}], route peak {11}, utility {12} (strength {13}, urgency {14}, asset-risk {15}, response cost {16}, opportunity cost {17}).",
+							player, auction.MissionId, auction.TargetActorId, auction.LastVisibleCell, next.Commander, next.BidderKey,
+							next.OfferedContribution, next.RequiredContribution, next.OfferedContribution >= next.RequiredContribution,
+							next.EstimatedEtaTicks, string.Join(",", next.CommittedActorIds), next.RouteRisk,
+							winner.DefendUtility, winner.DefendStrengthScore, winner.DefendUrgencyScore, winner.DefendAssetRiskScore,
+							winner.DefendResponseTimeCost, winner.DefendOpportunityCost);
+#if CAMEO_DEV_LOGGING
+				}
+#endif
 			else
-				FransBotLog.BotDebug(world,
-					"{0}: MISSION BROKER starts MISSION {1} {2} at {3} to {4}/{5}: order {6}, priority {7}, exact actors [{8}], price {9}, ETA {10} WT, route peak {11}; capacity owns mission until Commander release/RETREAT.",
-					player, auction.MissionType.ToString().ToUpperInvariant(), auction.TargetActorId, auction.LastVisibleCell,
-					next.Commander, next.BidderKey, next.InitialOrder, next.StrategicPriority,
-					string.Join(",", next.CommittedActorIds), next.TotalCost, next.EstimatedEtaTicks, next.RouteRisk);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: MISSION BROKER starts MISSION {1} {2} at {3} to {4}/{5}: order {6}, priority {7}, exact actors [{8}], price {9}, ETA {10} WT, route peak {11}; capacity owns mission until Commander release/RETREAT.",
+						player, auction.MissionType.ToString().ToUpperInvariant(), auction.TargetActorId, auction.LastVisibleCell,
+						next.Commander, next.BidderKey, next.InitialOrder, next.StrategicPriority,
+						string.Join(",", next.CommittedActorIds), next.TotalCost, next.EstimatedEtaTicks, next.RouteRisk);
 			if (auction.AttemptNumber == 0)
 				auction.AttemptNumber = NextMissionAttempt(auction.MissionId);
 			BotMissionLog.Write(new BotMissionRecord

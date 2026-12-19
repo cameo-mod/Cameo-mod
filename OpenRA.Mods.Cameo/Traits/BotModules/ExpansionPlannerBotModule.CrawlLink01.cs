@@ -66,7 +66,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				crawlLinkCommitment.Paid(cost);
 #if CAMEO_DEV_LOGGING
 			if (written > 0)
-				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 commitment: {written} link(s) written off after {Info.OptionalLinkNonprogressReplans} re-plans without progress, streak {crawlLinkCommitment.Streak}, outstanding {crawlLinkCommitment.OutstandingCount} link(s) {crawlLinkCommitment.OutstandingCost} credits, at tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 commitment: {written} link(s) written off after {Info.OptionalLinkNonprogressReplans} re-plans without progress, streak {crawlLinkCommitment.Streak}, outstanding {crawlLinkCommitment.OutstandingCount} link(s) {crawlLinkCommitment.OutstandingCost} credits, at tick {world.WorldTick}");
 #else
 			_ = written;
 #endif
@@ -84,7 +85,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var settled = crawlLinkCommitment.Progress();
 #if CAMEO_DEV_LOGGING
 			if (settled > 0)
-				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 commitment: {settled} link(s) settled by frontier progress, at tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 commitment: {settled} link(s) settled by frontier progress, at tick {world.WorldTick}");
 #else
 			_ = settled;
 #endif
@@ -100,7 +102,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 			// DEV reason, once per refusal run: the ledger behind the TF-1 refusal 'outstanding commitment'.
 			if (!admits && !crawlLinkCommitRefusing)
-				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 outstanding commitment: {crawlLinkCommitment.OutstandingCount} link(s) {crawlLinkCommitment.OutstandingCost} + {cost} credits over the allowance {CrawlLinkCommitment.EffectiveAllowance(allowance, crawlLinkCommitment.Streak)} (learned {allowance}, streak {crawlLinkCommitment.Streak}), crawl link refused at tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 outstanding commitment: {crawlLinkCommitment.OutstandingCount} link(s) {crawlLinkCommitment.OutstandingCost} + {cost} credits over the allowance {CrawlLinkCommitment.EffectiveAllowance(allowance, crawlLinkCommitment.Streak)} (learned {allowance}, streak {crawlLinkCommitment.Streak}), crawl link refused at tick {world.WorldTick}");
 			crawlLinkCommitRefusing = !admits;
 #endif
 			return admits;
@@ -143,7 +146,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					RecordCrawlLinkStop(target.Index, tick, "in_reach_placeable");
 					CrawlFieldReached(target.Index, tick);
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 in_reach_placeable: field {target.Index} at {target.Center} reached (refinery-wait park {Info.CrawlNoAdvanceParkTicks} ticks), frontier distSq {frontierSq} to the edge {edge} is within the reach {Info.ReachCells}, at tick {tick}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 in_reach_placeable: field {target.Index} at {target.Center} reached (refinery-wait park {Info.CrawlNoAdvanceParkTicks} ticks), frontier distSq {frontierSq} to the edge {edge} is within the reach {Info.ReachCells}, at tick {tick}");
 #endif
 					return true;
 				}
@@ -154,7 +158,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlTargetEdge = null;
 			RecordCrawlRefusal("in_reach_no_link", target);
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 in_reach_no_link: parked target field {target.Index} at {target.Center} for {Info.CrawlNoAdvanceParkTicks} ticks, frontier distSq {frontierSq} to the edge {edge} is within the reach {Info.ReachCells}, at tick {world.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 in_reach_no_link: parked target field {target.Index} at {target.Center} for {Info.CrawlNoAdvanceParkTicks} ticks, frontier distSq {frontierSq} to the edge {edge} is within the reach {Info.ReachCells}, at tick {world.WorldTick}");
 #endif
 			return true;
 		}
@@ -175,7 +180,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				crawlRouteAdvanced = true;
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 route progress: farthest attached path cell {crawlRouteBestAttached} -> {attachedIndex}{(goalReached ? " (goal reached)" : "")}, at tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-LINK-01 route progress: farthest attached path cell {crawlRouteBestAttached} -> {attachedIndex}{(goalReached ? " (goal reached)" : "")}, at tick {world.WorldTick}");
 #endif
 			}
 

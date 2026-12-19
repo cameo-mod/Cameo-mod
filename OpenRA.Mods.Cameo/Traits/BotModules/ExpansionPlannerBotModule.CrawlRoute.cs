@@ -190,10 +190,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (world.WorldTick > 10)
 				crawlRouteMaxCallMs = Math.Max(crawlRouteMaxCallMs, ms);
 
-			Log.Write("debug", $"CRAWL-ROUTE-01 player={player.ClientIndex} tick={world.WorldTick} field={goalIndex} stride={crawlRouteStride} verdict={verdict} " +
-				$"ms={ms.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} max_ms={crawlRouteMaxCallMs.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} " +
-				$"expansions={crawlRouteSearch.LastCallExpansions} tests={crawlRouteSearch.LastCallTests} lookups={crawlRouteSearch.LastCallLookups} " +
-				$"total_expansions={crawlRouteSearch.Expansions} total_tests={crawlRouteSearch.TerrainTests} over_5ms={(ms >= 5.0 && world.WorldTick > 10)}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"CRAWL-ROUTE-01 player={player.ClientIndex} tick={world.WorldTick} field={goalIndex} stride={crawlRouteStride} verdict={verdict} " +
+					$"ms={ms.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} max_ms={crawlRouteMaxCallMs.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} " +
+					$"expansions={crawlRouteSearch.LastCallExpansions} tests={crawlRouteSearch.LastCallTests} lookups={crawlRouteSearch.LastCallLookups} " +
+					$"total_expansions={crawlRouteSearch.Expansions} total_tests={crawlRouteSearch.TerrainTests} over_5ms={(ms >= 5.0 && world.WorldTick > 10)}");
 #endif
 			return verdict;
 		}
@@ -209,9 +210,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (world.WorldTick > 10)
 				crawlRouteMaxCallMs = Math.Max(crawlRouteMaxCallMs, ms);
 
-			Log.Write("debug", $"CRAWL-ROUTE-01 player={player.ClientIndex} tick={world.WorldTick} field={goalIndex} work={work} lookups={lookups} " +
-				$"ms={ms.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} max_ms={crawlRouteMaxCallMs.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} " +
-				$"over_5ms={(ms >= 5.0 && world.WorldTick > 10)}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"CRAWL-ROUTE-01 player={player.ClientIndex} tick={world.WorldTick} field={goalIndex} work={work} lookups={lookups} " +
+					$"ms={ms.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} max_ms={crawlRouteMaxCallMs.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} " +
+					$"over_5ms={(ms >= 5.0 && world.WorldTick > 10)}");
 		}
 #endif
 

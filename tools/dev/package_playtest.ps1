@@ -163,8 +163,9 @@ The runtime is included. This folder does not need a compiler, SDK or Python.
 Windows was checked at the main menu with a fresh profile and bot decision logging on.
 Linux and macOS are built, not launch-verified.
 
-Settings > Advanced controls the host's bot decision log. It defaults on in a fresh
-profile. Please leave it on before starting a match. Independent DEV logs include mission, engagement, context, flight, match,
+Settings > Advanced controls Cameo match telemetry. It defaults on in a fresh
+profile. Please leave it on before starting a match. Changes take effect next game.
+This includes the host's decision log plus mission, engagement, context, flight, match,
 situation, placement, insurance, memory, player, economy, truth, infantry rejects,
 harvester raids, squad orders, learning evidence and debug output.
 SimAggregator and FrameProbe retain their own switches.

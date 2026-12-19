@@ -462,12 +462,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 #if CAMEO_DEV_LOGGING
 			if (lane >= 0)
-				Log.Write("debug", $"AI ({player.ClientIndex}): DEF-LANES lane {lane} weight {(laneAlly?.Lanes ?? lanes).Weight(lane)} " +
-					$"total {(laneAlly?.Lanes ?? lanes).Total()} {(laneAlly != null ? "at ally " + laneAlly.Key : "own")} " +
-					$"(episode: lane placed {laneSplit.LanePlaced}, coverage placed {laneSplit.CoveragePlaced}) at tick {world.WorldTick}");
-			Log.Write("debug", $"AI ({player.ClientIndex}): DEFENSE PLACE {defense.Name} at {best.Value}: covers {bestNew} new base cells " +
-				$"(roles {string.Join("+", roles)}), {(wantPerimeter ? "perimeter" : "interior")} ({perimeter} out / {interior} in), edge {bestEdge}, threat {bestThreat}" +
-				(bestNew == 0 ? " [no new coverage: redundant edge/threat cell]" : "") + $" at tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): DEF-LANES lane {lane} weight {(laneAlly?.Lanes ?? lanes).Weight(lane)} " +
+						$"total {(laneAlly?.Lanes ?? lanes).Total()} {(laneAlly != null ? "at ally " + laneAlly.Key : "own")} " +
+						$"(episode: lane placed {laneSplit.LanePlaced}, coverage placed {laneSplit.CoveragePlaced}) at tick {world.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): DEFENSE PLACE {defense.Name} at {best.Value}: covers {bestNew} new base cells " +
+					$"(roles {string.Join("+", roles)}), {(wantPerimeter ? "perimeter" : "interior")} ({perimeter} out / {interior} in), edge {bestEdge}, threat {bestThreat}" +
+					(bestNew == 0 ? " [no new coverage: redundant edge/threat cell]" : "") + $" at tick {world.WorldTick}");
 #endif
 			return best;
 		}

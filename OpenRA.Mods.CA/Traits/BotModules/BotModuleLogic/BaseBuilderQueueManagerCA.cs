@@ -1312,7 +1312,8 @@ namespace OpenRA.Mods.CA.Traits
 					baseBuilder.StaticRatio.Record(world.WorldTick, item.Name, ValuedCost(item));
 #if CAMEO_DEV_LOGGING
 					if (ratioVerdict == RatioVerdict.ExemptFirst || ratioVerdict == RatioVerdict.ExemptFloat)
-						Log.Write("debug", $"AI ({player.ClientIndex}): RATIO-EXEMPT kind {(ratioVerdict == RatioVerdict.ExemptFirst ? "first" : "float")} start {item.Name} tick {world.WorldTick}");
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+							Log.Write("debug", $"AI ({player.ClientIndex}): RATIO-EXEMPT kind {(ratioVerdict == RatioVerdict.ExemptFirst ? "first" : "float")} start {item.Name} tick {world.WorldTick}");
 #endif
 				}
 
@@ -2055,7 +2056,8 @@ namespace OpenRA.Mods.CA.Traits
 				gap = BaseBuilderQueueEvalCA.FootprintGap(bi.Tiles(cell).ToList(), zone0, zone1);
 			}
 
-			Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 refinery {actorType} at {cell} claims anchor {c.Anchor} field {c.FieldId} tier {c.Tier} gap {gap} branch refinery_episode via {placedVia} yard_id {queue.Actor.ActorID} at tick {world.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 refinery {actorType} at {cell} claims anchor {c.Anchor} field {c.FieldId} tier {c.Tier} gap {gap} branch refinery_episode via {placedVia} yard_id {queue.Actor.ActorID} at tick {world.WorldTick}");
 		}
 #endif
 
@@ -3058,7 +3060,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (EconTraceDue("lowpower"))
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): ECON-TRACE lowpower-override {power.Name} {EconTraceState()}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): ECON-TRACE lowpower-override {power.Name} {EconTraceState()}");
 #endif
 			}
 		}
@@ -3068,7 +3071,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (EconTraceDue("threshold-" + outcome))
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): ECON-TRACE threshold-override {outcome} {pick?.Name ?? "-"} {EconTraceState()}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): ECON-TRACE threshold-override {outcome} {pick?.Name ?? "-"} {EconTraceState()}");
 #endif
 			}
 		}
@@ -3079,7 +3083,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (EconTraceDue("overflow-" + outcome))
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): ECON-TRACE overflow {outcome} {pick?.Name ?? "-"} {EconTraceState()}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): ECON-TRACE overflow {outcome} {pick?.Name ?? "-"} {EconTraceState()}");
 #endif
 			}
 		}
@@ -3094,7 +3099,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (EconTraceDue("shadow-" + item.Name))
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): ECON-TRACE threshold-shadowed-by {item.Name} {EconTraceState()}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): ECON-TRACE threshold-shadowed-by {item.Name} {EconTraceState()}");
 #endif
 			}
 		}
@@ -3200,7 +3206,8 @@ namespace OpenRA.Mods.CA.Traits
 
 #if CAMEO_DEV_LOGGING
 			if (verdict != RatioVerdict.Admit && EconTraceDue("ratio-" + verdict + "-" + item.Name))
-				Log.Write("debug", $"AI ({player.ClientIndex}): RATIO-{verdict} item {item.Name} cost {cost} M {mobile} S {staticTotal} cash {CashLedger.Cash(playerResources)} resources {CashLedger.Stored(playerResources)} capacity {CashLedger.StoredCapacity(playerResources)} bankBar {botLimits?.Info.BankSaturationCash ?? 0} tick {now}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): RATIO-{verdict} item {item.Name} cost {cost} M {mobile} S {staticTotal} cash {CashLedger.Cash(playerResources)} resources {CashLedger.Stored(playerResources)} capacity {CashLedger.StoredCapacity(playerResources)} bankBar {botLimits?.Info.BankSaturationCash ?? 0} tick {now}");
 #endif
 			return verdict;
 		}
@@ -3397,7 +3404,8 @@ namespace OpenRA.Mods.CA.Traits
 					AIUtils.BotDebug("{0} holds the refinery pick: {1} (refineries {2})", queue.Actor.Owner, verdict, count);
 #if CAMEO_DEV_LOGGING
 					// Opus 11-26 (V08G): BotDebug reaches the in-game notification only; this puts the refinery-pick hold into the debug log file (DEV build, once per verdict change).
-					Log.Write("debug", $"AI ({player.ClientIndex}): REF-HOLD refinery pick held {verdict} refineries {count} tick {now} queue {Category}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): REF-HOLD refinery pick held {verdict} refineries {count} tick {now} queue {Category}");
 #endif
 				}
 			}
@@ -4793,7 +4801,8 @@ namespace OpenRA.Mods.CA.Traits
 						var served = team.Where(Counts).Select(a => a.ActorID).OrderBy(id => id).ToList();
 						var fresh = world.ActorsHavingTrait<Mobile>().Where(Counts).Select(a => a.ActorID).OrderBy(id => id).ToList();
 						if (!served.SequenceEqual(fresh))
-							Log.Write("debug", $"TEAM-VISIBLE MISMATCH (known class: overlay as of the pass) turret-scan seat={player.InternalName} tick={world.WorldTick}: team list {served.Count} units, the old walk {fresh.Count}");
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"TEAM-VISIBLE MISMATCH (known class: overlay as of the pass) turret-scan seat={player.InternalName} tick={world.WorldTick}: team list {served.Count} units, the old walk {fresh.Count}");
 					}
 #endif
 
@@ -5156,7 +5165,8 @@ namespace OpenRA.Mods.CA.Traits
 								law.RefineryHandoffPlacementCommitted(handoffId);
 								law.RefineryHandoffOrdered(handoffId, placed.Location.Value);
 #if CAMEO_DEV_LOGGING
-								Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 refinery {actorType} at {placed.Location.Value} claims anchor {c.Anchor} field {c.FieldId} tier {c.Tier} gap {placed.Gap} branch {lastRefineryFlushBranch} yard_id {handoffId} at tick {world.WorldTick}");
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+									Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 refinery {actorType} at {placed.Location.Value} claims anchor {c.Anchor} field {c.FieldId} tier {c.Tier} gap {placed.Gap} branch {lastRefineryFlushBranch} yard_id {handoffId} at tick {world.WorldTick}");
 #endif
 								refineryClaimed = true;
 								if (requestRef != null)
@@ -5186,7 +5196,8 @@ namespace OpenRA.Mods.CA.Traits
 								{
 									law.RefineryHandoffFartherCommitted(handoffId, farther.Value);
 #if CAMEO_DEV_LOGGING
-									Log.Write("debug", $"AI ({player.ClientIndex}): EXP-REF-TXN refinery {actorType} at farther same-field site {farther.Value} for yard {handoffId} at tick {world.WorldTick}");
+									if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+										Log.Write("debug", $"AI ({player.ClientIndex}): EXP-REF-TXN refinery {actorType} at farther same-field site {farther.Value} for yard {handoffId} at tick {world.WorldTick}");
 #endif
 									refineryClaimed = true;
 									if (requestRef != null)
@@ -5216,7 +5227,8 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							law.RefinerySiteCommitted(fallbackSite.Value);
 #if CAMEO_DEV_LOGGING
-							Log.Write("debug", $"AI ({player.ClientIndex}): REF-2 P1a refinery {actorType} at widened site {fallbackSite.Value} at tick {world.WorldTick}");
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"AI ({player.ClientIndex}): REF-2 P1a refinery {actorType} at widened site {fallbackSite.Value} at tick {world.WorldTick}");
 #endif
 							refineryClaimed = true;
 							if (requestRef != null)
@@ -5262,7 +5274,8 @@ namespace OpenRA.Mods.CA.Traits
 						if (claim.Location != null)
 						{
 #if CAMEO_DEV_LOGGING
-							Log.Write("debug", $"AI ({player.ClientIndex}): EX-2 refinery {actorType} at {claim.Location.Value} claims field {field} at tick {world.WorldTick}");
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"AI ({player.ClientIndex}): EX-2 refinery {actorType} at {claim.Location.Value} claims field {field} at tick {world.WorldTick}");
 #endif
 							refineryClaimed = true;
 							return claim;
@@ -5377,7 +5390,8 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							baseBuilder.CrawlLog.Picked(actorType, probed.Location.Value, crawlAim.Value, CrawlProbeFoundStats(probed.Variant), world.WorldTick);
 #if CAMEO_DEV_LOGGING
-							Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EX-1 BaseCrawl {actorType} at {probed.Location.Value} toward field {crawlAim.Value} at tick {world.WorldTick}: the probe's cell, re-tested");
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EX-1 BaseCrawl {actorType} at {probed.Location.Value} toward field {crawlAim.Value} at tick {world.WorldTick}: the probe's cell, re-tested");
 #endif
 							return probed;
 						}
@@ -5411,7 +5425,8 @@ namespace OpenRA.Mods.CA.Traits
 								crawlSearchYield = true;
 								baseBuilder.CrawlLog.SearchYield(actorType, crawlAim.Value, searchStats, crawlStream.State.Blocked.Count, crawlStream.State.Pending.Count, world.WorldTick);
 #if CAMEO_DEV_LOGGING
-								Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-SEARCH {searchStats.Outcome} {actorType} toward {crawlAim.Value} at tick {world.WorldTick}: no verdict, resumes at candidate {searchStats.NextIndex} (blocked {crawlStream.State.Blocked.Count}, pending {crawlStream.State.Pending.Count}), no park{CrawlSearchLine(searchStats)}");
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+									Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-SEARCH {searchStats.Outcome} {actorType} toward {crawlAim.Value} at tick {world.WorldTick}: no verdict, resumes at candidate {searchStats.NextIndex} (blocked {crawlStream.State.Blocked.Count}, pending {crawlStream.State.Pending.Count}), no park{CrawlSearchLine(searchStats)}");
 #endif
 								return (null, null, 0);
 							}
@@ -5431,7 +5446,8 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 							baseBuilder.CrawlLog.NoForwardCell(actorType, crawlAim.Value, anchor, toward.Location, searchStats, world.WorldTick, exhaustedWhy, afterProbe);
 #if CAMEO_DEV_LOGGING
-							Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ADVANCE {actorType} has no forward cell toward {crawlAim.Value} (best {(toward.Location.HasValue ? toward.Location.Value.ToString() : "none")}, frontier {anchor}) at tick {world.WorldTick}: placed at a base cell{CrawlSearchLine(searchStats)}");
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ADVANCE {actorType} has no forward cell toward {crawlAim.Value} (best {(toward.Location.HasValue ? toward.Location.Value.ToString() : "none")}, frontier {anchor}) at tick {world.WorldTick}: placed at a base cell{CrawlSearchLine(searchStats)}");
 #endif
 							return findPos(actorType, distanceToBaseIsImportant, producer, baseCenter, baseCenter, baseBuilder.Info.MinBaseRadius,
 								distanceToBaseIsImportant ? baseBuilder.Info.MaxBaseRadius : world.Map.Grid.MaximumTileSearchRange);
@@ -5441,7 +5457,8 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							baseBuilder.CrawlLog.Picked(actorType, toward.Location.Value, crawlAim.Value, searchStats, world.WorldTick);
 #if CAMEO_DEV_LOGGING
-							Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EX-1 BaseCrawl {actorType} at {toward.Location.Value} toward field {crawlAim.Value} at tick {world.WorldTick}{CrawlSearchLine(searchStats)}");
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EX-1 BaseCrawl {actorType} at {toward.Location.Value} toward field {crawlAim.Value} at tick {world.WorldTick}{CrawlSearchLine(searchStats)}");
 #endif
 							return toward;
 						}
@@ -5504,12 +5521,14 @@ namespace OpenRA.Mods.CA.Traits
 				var (item, cell, tick) = crawlPlacedPending[i];
 				if (playerBuildings.Any(b => !b.IsDead && b.Location == cell))
 				{
-					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ACCEPT {item} stands at {cell}, {world.WorldTick - tick} ticks after the order (engine accepted) at tick {world.WorldTick}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ACCEPT {item} stands at {cell}, {world.WorldTick - tick} ticks after the order (engine accepted) at tick {world.WorldTick}");
 					crawlPlacedPending.RemoveAt(i);
 				}
 				else if (world.WorldTick - tick > CrawlAcceptTimeoutTicks)
 				{
-					Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-REFUSED {item} at {cell}: no building after {world.WorldTick - tick} ticks (engine refused, or the cell was lost) at tick {world.WorldTick}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-REFUSED {item} at {cell}: no building after {world.WorldTick - tick} ticks (engine refused, or the cell was lost) at tick {world.WorldTick}");
 					crawlPlacedPending.RemoveAt(i);
 				}
 			}

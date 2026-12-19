@@ -252,7 +252,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({bot.Player.ClientIndex}): UNIT-REPAIR refused the repair lease for {actor.Info.Name} {actor.ActorID}, no order (tick {actor.World.WorldTick})");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({bot.Player.ClientIndex}): UNIT-REPAIR refused the repair lease for {actor.Info.Name} {actor.ActorID}, no order (tick {actor.World.WorldTick})");
 #endif
 			return false;
 		}

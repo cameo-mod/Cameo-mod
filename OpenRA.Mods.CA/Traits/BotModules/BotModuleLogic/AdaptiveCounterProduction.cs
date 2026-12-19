@@ -243,7 +243,8 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					var fresh = ScoreFresh(candidate);
 					if (fresh != cached)
-						Log.Write("debug", $"AI ({player.ClientIndex}): PERF-BOTTICK-01 SHADOW-MISMATCH counter-score {candidate.Name} cached {cached} fresh {fresh} version {observedVersion} tick {world.WorldTick}");
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+							Log.Write("debug", $"AI ({player.ClientIndex}): PERF-BOTTICK-01 SHADOW-MISMATCH counter-score {candidate.Name} cached {cached} fresh {fresh} version {observedVersion} tick {world.WorldTick}");
 				}
 #endif
 				return cached;

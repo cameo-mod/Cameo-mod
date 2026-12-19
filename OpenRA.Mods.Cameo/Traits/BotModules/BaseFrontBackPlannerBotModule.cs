@@ -800,7 +800,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (window != radarWindowDev)
 			{
 				if (radarCallsDev > 0)
-					Log.Write("debug", $"CAMEO radar scan window {radarWindowDev}: {radarCallsDev} calls, {radarCandidatesDev} candidates, {radarApproachDev} approach cells, {radarPickedDev} picked, {radarMsDev:F1} ms (client {player.ClientIndex})");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"CAMEO radar scan window {radarWindowDev}: {radarCallsDev} calls, {radarCandidatesDev} candidates, {radarApproachDev} approach cells, {radarPickedDev} picked, {radarMsDev:F1} ms (client {player.ClientIndex})");
 
 				radarWindowDev = window;
 				radarCallsDev = radarCandidatesDev = radarApproachDev = radarPickedDev = 0;

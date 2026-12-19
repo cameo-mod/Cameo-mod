@@ -101,8 +101,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						rank++;
 
 			var on = CrawlPlacementAnchorsOn;
-			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} " + CrawlStartGate.RefusalText(field.Index, field.Center, toYard, toFrontier, field.Hops,
-				on ? CrawlStartHopsLearned : 0, on, rank, scored?.Count ?? 0) + $", tick {tick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} " + CrawlStartGate.RefusalText(field.Index, field.Center, toYard, toFrontier, field.Hops,
+					on ? CrawlStartHopsLearned : 0, on, rank, scored?.Count ?? 0) + $", tick {tick}");
 		}
 #endif
 

@@ -124,7 +124,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (tick - lastTotalsLogTick >= 600)
 			{
 				lastTotalsLogTick = tick;
-				Log.Write("debug", $"TEAM-RESOURCE totals tick={tick} members={members.Count} cells={board.Count} generation={board.Generation} dirty_queued={board.DirtyQueued} dirty_overflows={board.DirtyOverflows} full_refusals={board.FullRefusals}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"TEAM-RESOURCE totals tick={tick} members={members.Count} cells={board.Count} generation={board.Generation} dirty_queued={board.DirtyQueued} dirty_overflows={board.DirtyOverflows} full_refusals={board.FullRefusals}");
 			}
 #endif
 			return true;

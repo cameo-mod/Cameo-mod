@@ -389,7 +389,8 @@ namespace OpenRA.Mods.CA.Traits
 			var onlyServed = served.Keys.Where(id => !fresh.ContainsKey(id)).OrderBy(id => id).ToList();
 			var onlyFresh = fresh.Keys.Where(id => !served.ContainsKey(id)).OrderBy(id => id).ToList();
 			var cellDiffs = served.Where(kv => fresh.TryGetValue(kv.Key, out var cells) && !cells.SequenceEqual(kv.Value)).Select(kv => kv.Key).OrderBy(id => id).ToList();
-			Log.Write("debug", $"NEUTRAL-BLOCKERS parity ({Player.ClientIndex}) tick {World.WorldTick}: table {served.Count}, walk {fresh.Count}, only in table [{string.Join(",", onlyServed)}], only in walk [{string.Join(",", onlyFresh)}], different cells [{string.Join(",", cellDiffs)}]");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				Log.Write("debug", $"NEUTRAL-BLOCKERS parity ({Player.ClientIndex}) tick {World.WorldTick}: table {served.Count}, walk {fresh.Count}, only in table [{string.Join(",", onlyServed)}], only in walk [{string.Join(",", onlyFresh)}], different cells [{string.Join(",", cellDiffs)}]");
 		}
 #endif
 

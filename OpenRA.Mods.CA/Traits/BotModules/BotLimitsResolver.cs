@@ -35,7 +35,8 @@ namespace OpenRA.Mods.CA.Traits
 			var current = Current(player);
 #if CAMEO_DEV_LOGGING
 			var verdict = current == cached ? "kept" : $"CORRECTED from {Describe(cached)}";
-			Log.Write("debug", $"AI ({player.ClientIndex}): LC4 {module} BotLimits on its first tick: {Describe(current)}, {verdict} (tick {player.World.WorldTick})");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(player.World))
+				Log.Write("debug", $"AI ({player.ClientIndex}): LC4 {module} BotLimits on its first tick: {Describe(current)}, {verdict} (tick {player.World.WorldTick})");
 #endif
 			return current;
 		}

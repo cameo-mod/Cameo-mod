@@ -87,7 +87,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			neutralTable.Seed();
 			neutralTable.Subscribe();
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"BOT-MAP-MODEL neutral_blockers built at load: ms={System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F1} actors={neutralTable.Count}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(w))
+				Log.Write("debug", $"BOT-MAP-MODEL neutral_blockers built at load: ms={System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F1} actors={neutralTable.Count}");
 #endif
 		}
 
@@ -100,7 +101,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
 			spawnTable = BotSpawnPointTable.Build(w.Map);
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"BOT-MAP-MODEL spawn_points built at load: ms={System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F1} cells={spawnTable.Cells.Count}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(w))
+				Log.Write("debug", $"BOT-MAP-MODEL spawn_points built at load: ms={System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F1} cells={spawnTable.Cells.Count}");
 #endif
 		}
 
@@ -150,7 +152,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			BuildMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 #if CAMEO_DEV_LOGGING
 			foreach (var t in fieldTables)
-				Log.Write("debug", $"BOT-MAP-MODEL resource_fields built at load: ms={BuildMilliseconds:F1} tables={fieldTables.Count} fields={t.Fields.Count} cells={t.CellCount} spreaders={t.Spreaders.Count}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(w))
+					Log.Write("debug", $"BOT-MAP-MODEL resource_fields built at load: ms={BuildMilliseconds:F1} tables={fieldTables.Count} fields={t.Fields.Count} cells={t.CellCount} spreaders={t.Spreaders.Count}");
 #endif
 		}
 

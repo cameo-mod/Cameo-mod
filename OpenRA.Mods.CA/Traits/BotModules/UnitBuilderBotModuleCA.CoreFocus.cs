@@ -87,6 +87,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void CoreFocusLog(string queueType, List<ActorInfo> pool, List<int> core, int multiplier, int shareBefore, int shareAfter)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (coreFocusLogTick.TryGetValue(queueType, out var last) && world.WorldTick - last < 250)
 				return;
 
@@ -106,6 +111,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void CoreFocusChurn(string queueType, List<ActorInfo> pool, List<int> core)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			var names = new List<string>(core.Count);
 			foreach (var i in core)
 				names.Add(pool[i].Name);

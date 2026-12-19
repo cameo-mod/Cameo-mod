@@ -193,8 +193,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (CameoDevArgs.IsEnabled("Cameo.DevAutoOrders"))
 				{
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"bot_takeover: disconnect of {p.InternalName} client {p.ClientIndex} skipped " +
-						$"(enabled={enabled}, candidate={IsTakeoverCandidate(p)})");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(p.World))
+						Log.Write("debug", $"bot_takeover: disconnect of {p.InternalName} client {p.ClientIndex} skipped " +
+							$"(enabled={enabled}, candidate={IsTakeoverCandidate(p)})");
 #endif
 				}
 				return;
@@ -205,7 +206,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (CameoDevArgs.IsEnabled("Cameo.DevAutoOrders"))
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"bot_takeover: disconnect of {p.InternalName} client {p.ClientIndex} -> {decision}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(p.World))
+					Log.Write("debug", $"bot_takeover: disconnect of {p.InternalName} client {p.ClientIndex} -> {decision}");
 #endif
 			}
 			ApplyDecision(p, decision, TakeoverTrigger.Disconnect);
@@ -458,12 +460,16 @@ namespace OpenRA.Mods.Cameo.Traits
 			var logic = p.PlayerActor.TraitsImplementing<IBot>().FirstOrDefault(b => b.Info.Type == info.BotType);
 			if (logic == null)
 			{
-				Log.Write("debug", $"bot_takeover: no IBot of type '{info.BotType}' on the player actor");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(p.World))
+#endif
+					Log.Write("debug", $"bot_takeover: no IBot of type '{info.BotType}' on the player actor");
 				return;
 			}
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"bot_takeover: activated '{info.BotType}' bot for {p.InternalName} on controller client {Controller}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(p.World))
+				Log.Write("debug", $"bot_takeover: activated '{info.BotType}' bot for {p.InternalName} on controller client {Controller}");
 #endif
 			logic.Activate(p);
 		}

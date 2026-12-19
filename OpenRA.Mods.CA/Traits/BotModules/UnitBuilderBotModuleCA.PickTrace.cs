@@ -32,6 +32,11 @@ namespace OpenRA.Mods.CA.Traits
 
 		void PickTraceWrite(string ev, string name, string queueType, string detail)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			var hub = world.WorldActor.TraitOrDefault<CameoLogHub>();
 			if (hub == null || !hub.Sink.Enabled)
 				return;
@@ -52,6 +57,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void PickTraceRollStart()
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (!Info.UnitPickTrace)
 				return;
 
@@ -69,6 +79,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void PickTraceFillStart(ProductionQueue queue)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (!Info.UnitPickTrace)
 				return;
 
@@ -80,6 +95,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void PickTraceEmpty(ProductionQueue queue, int refused, HashSet<string> queueRoles)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (!Info.UnitPickTrace)
 				return;
 
@@ -90,6 +110,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void PickTraceDraw(ProductionQueue queue, List<ActorInfo> pool, int[] units, int pick, int refused, HashSet<string> queueRoles)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (!Info.UnitPickTrace)
 				return;
 
@@ -105,6 +130,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void PickTraceNone(ProductionQueue queue, int refused, int held, ProducerServiceBatch batch)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (!Info.UnitPickTrace)
 				return;
 
@@ -115,6 +145,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void PickTraceRefuse(ProductionQueue queue, int refused, string why, string name, int held, int gateCost, int fullCost, ProducerServiceBatch batch)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (!Info.UnitPickTrace)
 				return;
 
@@ -124,6 +159,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void PickTraceAccept(ProductionQueue queue, int refused, string name, int held, int gateCost, int fullCost, bool paygo, bool leaned, ProducerServiceBatch batch)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (!Info.UnitPickTrace)
 				return;
 
@@ -131,14 +171,26 @@ namespace OpenRA.Mods.CA.Traits
 			PickTraceFillRow(queue, refused, UnitPickArbiter.ResultAccept, UnitPickArbiter.AdmitRule(paygo, leaned), "order", name, held, gateCost, fullCost, batch, ++pickTraceOrder);
 		}
 
-		void PickTraceFillRow(ProductionQueue queue, int refused, string result, string rule, string why, string name, int held, int gateCost, int fullCost, ProducerServiceBatch batch, int orderSeq) =>
+		void PickTraceFillRow(ProductionQueue queue, int refused, string result, string rule, string why, string name, int held, int gateCost, int fullCost, ProducerServiceBatch batch, int orderSeq)
+		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			PickTraceWrite("ub_fill", name ?? "", queue.Info.Type, UnitPickArbiter.FillDetail(new UnitPickArbiter.FillTrace(
 				pickTraceFill, refused, queue.Actor.ActorID, queue.Info.Type, result, rule, why, name ?? "-", held, gateCost, fullCost,
 				batch.Bank, batch.ReservedCash, batch.BankLeft, UnitPickArbiter.HeadroomText(batch.LimitHeadroom, name), rollFirst, orderSeq)));
+		}
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void PickTraceFillEnd(ProductionQueue queue)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (!Info.UnitPickTrace)
 				return;
 

@@ -202,9 +202,12 @@ namespace OpenRA.Mods.Common.Traits
 			cachedRefineryTopology = Array.Empty<EconomicTopologyStamp>();
 			cachedEconomicNodes = Array.Empty<EconomicNode>();
 			RefreshHarvesterSet();
-			FransBotLog.BotDebug(world,
-				"{0}: FransHarvester ORE NODE OWNER active: after the standard opening, economy matching is strict one visible ore-mine <-> one physical PROC <-> one HARV. Surplus HARVs are redistributed before new HARV production is requested.",
-				player);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: FransHarvester ORE NODE OWNER active: after the standard opening, economy matching is strict one visible ore-mine <-> one physical PROC <-> one HARV. Surplus HARVs are redistributed before new HARV production is requested.",
+					player);
 		}
 
 		void IBotTick.BotTick(IBot bot)
@@ -411,9 +414,12 @@ namespace OpenRA.Mods.Common.Traits
 				// destination is the specific unstaffed ore-mine that already has its own PROC.
 				var state = harvesters[harvester];
 				var redirected = TryRedirectToMine(bot, state, mine);
-				FransBotLog.BotDebug(world,
-					"{0}: ore-node assignment {1} -> {2} {3} at {4}; redistribution order={5}.",
-					player, harvester, mine.Info.Name, mine.ActorID, mine.Location, redirected);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: ore-node assignment {1} -> {2} {3} at {4}; redistribution order={5}.",
+						player, harvester, mine.Info.Name, mine.ActorID, mine.Location, redirected);
 			}
 
 			RequestMissingHarvester(bot, mines.Length * Math.Max(1, Info.HarvestersPerServicedMine), hs.Length);
@@ -466,9 +472,12 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			unitBuilder.RequestUnitProduction(bot, harvesterType);
-			FransBotLog.BotDebug(world,
-				"{0}: ore-node economy has {1} paired mine/PROC nodes but {2} HARV; no surplus can cover the deficit, requesting {3} x1 before re-evaluating.",
-				player, targetHarvesters, ownedHarvesterCount, harvesterType);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: ore-node economy has {1} paired mine/PROC nodes but {2} HARV; no surplus can cover the deficit, requesting {3} x1 before re-evaluating.",
+					player, targetHarvesters, ownedHarvesterCount, harvesterType);
 		}
 
 		Target FindResourceNearMine(Actor actor, HarvesterState state, Actor mine)

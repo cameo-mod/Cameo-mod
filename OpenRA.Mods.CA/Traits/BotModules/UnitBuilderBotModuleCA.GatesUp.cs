@@ -95,6 +95,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void GatesUpLog(string queueType)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (rollGated.Count == 0 || gatesUpLogTick.TryGetValue(queueType, out var last) && world.WorldTick - last < 250)
 				return;
 

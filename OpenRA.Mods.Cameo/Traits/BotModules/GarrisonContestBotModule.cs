@@ -608,9 +608,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				bot.QueueOrder(new Order("EnterGarrison", null, garrison.Live != null ? Target.FromActor(garrison.Live) : Target.FromFrozenActor(garrison.Frozen), true, groupedActors: claimed.ToArray()));
 
 #if CAMEO_DEV_LOGGING
-				var line = $"AI ({player.ClientIndex}): GC-1 contest claim on {garrison.Name} {garrison.Id} at {garrison.Cell} - {claimed.Count} walkers leased, at tick {world.WorldTick}";
-				Log.Write("debug", line);
-				CAAIUtils.BotDebug(line);
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				{
+					var line = $"AI ({player.ClientIndex}): GC-1 contest claim on {garrison.Name} {garrison.Id} at {garrison.Cell} - {claimed.Count} walkers leased, at tick {world.WorldTick}";
+					Log.Write("debug", line);
+					CAAIUtils.BotDebug(line);
+				}
 #endif
 				BotMissionLog.Write(new BotMissionRecord
 				{

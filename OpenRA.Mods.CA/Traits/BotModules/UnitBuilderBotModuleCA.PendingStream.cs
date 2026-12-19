@@ -50,6 +50,11 @@ namespace OpenRA.Mods.CA.Traits
 		void PendingStreamNote(string kind, string name, int tick, int amount)
 		{
 #if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
+#if CAMEO_DEV_LOGGING
 			var h = pendingStream;
 			h = PendingMix(h, kind);
 			h = PendingMix(h, name);

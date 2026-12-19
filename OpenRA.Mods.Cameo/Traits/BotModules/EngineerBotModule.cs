@@ -546,7 +546,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			dropSummaryTick = tick;
 			dropSummaryLast = line;
-			Log.Write("debug", $"AI ({player.ClientIndex}): ENGDROP summary {line} (tick {tick})");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): ENGDROP summary {line} (tick {tick})");
 		}
 
 		// ENG-FOG-COMPETENCE-01 D0a (DEV only; observer: no RNG draw, no order, no world write, no clock). Per-game capture counters: refusals by
@@ -581,9 +582,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			captureLedgerSummaryTick = tick;
 			captureLedgerLast = line;
-			Log.Write("debug", $"AI ({player.ClientIndex}): eng_capture_summary {line} final={(captureLedgerFinal ? 1 : 0)}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): eng_capture_summary {line} final={(captureLedgerFinal ? 1 : 0)}");
 			foreach (var row in captureLedger.ClassRows())
-				Log.Write("debug", $"AI ({player.ClientIndex}): eng_capture_class {row} tick={tick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): eng_capture_class {row} tick={tick}");
 		}
 
 		// Report classes only: yard (BaseBuilding), production, refinery, tech site, other. The map half compares the target's distance to the own
@@ -709,7 +712,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (shadow < 0 && fogPick == null)
 				return;
 
-			Log.Write("debug", $"AI ({player.ClientIndex}): eng_shadow_pick tick={world.WorldTick} pass=priority fog_id={fogPick?.ActorID ?? 0} fog_type={fogPick?.Info.Name ?? "none"} fog_value={(fogPick != null ? CostOf(fogPick) : 0)} fog_dist_cells2={(fogPick != null ? (fogPick.CenterPosition - baseCenter).LengthSquared >> 20 : -1)} fog_half={(fogPick != null ? HalfOfTarget(fogPick).ToString() : "none")} shadow_id={(shadow >= 0 ? s.Id : 0)} shadow_type={shadowActor?.Info.Name ?? "none"} shadow_value={(shadow >= 0 ? s.Value : 0)} shadow_dist_cells2={(shadow >= 0 ? s.Key >> 20 : -1)} shadow_half={(shadowActor != null ? HalfOfTarget(shadowActor).ToString() : "none")} excluded_by={(shadow >= 0 ? why : ShadowWhy.FogOnly)} candidates={shadowCands.Count}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): eng_shadow_pick tick={world.WorldTick} pass=priority fog_id={fogPick?.ActorID ?? 0} fog_type={fogPick?.Info.Name ?? "none"} fog_value={(fogPick != null ? CostOf(fogPick) : 0)} fog_dist_cells2={(fogPick != null ? (fogPick.CenterPosition - baseCenter).LengthSquared >> 20 : -1)} fog_half={(fogPick != null ? HalfOfTarget(fogPick).ToString() : "none")} shadow_id={(shadow >= 0 ? s.Id : 0)} shadow_type={shadowActor?.Info.Name ?? "none"} shadow_value={(shadow >= 0 ? s.Value : 0)} shadow_dist_cells2={(shadow >= 0 ? s.Key >> 20 : -1)} shadow_half={(shadowActor != null ? HalfOfTarget(shadowActor).ToString() : "none")} excluded_by={(shadow >= 0 ? why : ShadowWhy.FogOnly)} candidates={shadowCands.Count}");
 		}
 
 		void RecordCaptureResult(Assignment job, bool success)
@@ -718,7 +722,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			captureLedger.Result(world.WorldTick, job.DevValue, job.DevKind, job.DevHalf, job.DevEnemyOwned, success, job.DevPriority);
-			Log.Write("debug", $"AI ({player.ClientIndex}): eng_capture_result target={job.Target?.Info.Name} value={job.DevValue} kind={job.DevKind} half={job.DevHalf} enemy_owned={(job.DevEnemyOwned ? 1 : 0)} pass={job.Pass ?? "none"} success={(success ? 1 : 0)} ticks_since_first_order={world.WorldTick - job.DevFirstTick} via_transport={(job.ViaTransport ? 1 : 0)} priority={(job.DevPriority ? 1 : 0)} tick={world.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): eng_capture_result target={job.Target?.Info.Name} value={job.DevValue} kind={job.DevKind} half={job.DevHalf} enemy_owned={(job.DevEnemyOwned ? 1 : 0)} pass={job.Pass ?? "none"} success={(success ? 1 : 0)} ticks_since_first_order={world.WorldTick - job.DevFirstTick} via_transport={(job.ViaTransport ? 1 : 0)} priority={(job.DevPriority ? 1 : 0)} tick={world.WorldTick}");
 		}
 #endif
 
@@ -1009,7 +1014,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				RegularDrops++;
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): ENGDROP B launch #{RegularDrops} (roll {roll} < chance {tiers.ChancePercent}; A admitted this visit: {admitted}) (tick {visitTick})");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): ENGDROP B launch #{RegularDrops} (roll {roll} < chance {tiers.ChancePercent}; A admitted this visit: {admitted}) (tick {visitTick})");
 				LogDropSummary(visitTick, true);
 #endif
 			}
@@ -1056,7 +1062,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						});
 						BotUnitLeases.TryClaim(leases, a, LeaseOwner, BotLeasePurpose.Capture, Info.LeaseTicks);
 #if CAMEO_DEV_LOGGING
-						Log.Write("debug", $"AI ({player.ClientIndex}): ENG transport HAND-BACK engineer {a.ActorID} delivered at {a.Location} -> capture {t.Info.Name} {t.ActorID} (tick {tick})");
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+							Log.Write("debug", $"AI ({player.ClientIndex}): ENG transport HAND-BACK engineer {a.ActorID} delivered at {a.Location} -> capture {t.Info.Name} {t.ActorID} (tick {tick})");
 #endif
 						continue;
 					}
@@ -1114,7 +1121,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							BotMissionLease.EndHeld(leases, a, LeaseOwner);
 						}
 #if CAMEO_DEV_LOGGING
-						Log.Write("debug", $"AI ({player.ClientIndex}): ENG stuck {a.Info.Name} {a.ActorID} on {job.Job}, stopped and released (tick {tick})");
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+							Log.Write("debug", $"AI ({player.ClientIndex}): ENG stuck {a.Info.Name} {a.ActorID} on {job.Job}, stopped and released (tick {tick})");
 #endif
 						break;
 					default:
@@ -1181,7 +1189,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Reroutes++;
 				BotUnitLeases.TryClaim(leases, a, LeaseOwner, BotLeasePurpose.Capture, Info.LeaseTicks);
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): ENG reroute {a.Info.Name} {a.ActorID} -> {target.Info.Name} {target.ActorID}: {remaining} exposed cells ahead > {ExposedLimitNow()} (tick {tick}; reroutes {Reroutes}, pullbacks {Pullbacks})");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): ENG reroute {a.Info.Name} {a.ActorID} -> {target.Info.Name} {target.ActorID}: {remaining} exposed cells ahead > {ExposedLimitNow()} (tick {tick}; reroutes {Reroutes}, pullbacks {Pullbacks})");
 #endif
 				return false;
 			}
@@ -1199,7 +1208,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			EndMission(a, job, EngineerCheck.Working, true);
 			Pullbacks++;
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): ENG pullback {a.Info.Name} {a.ActorID} from {target.Info.Name} {target.ActorID}: {remaining} exposed cells ahead, no safe route (tick {tick}; reroutes {Reroutes}, pullbacks {Pullbacks})");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): ENG pullback {a.Info.Name} {a.ActorID} from {target.Info.Name} {target.ActorID}: {remaining} exposed cells ahead, no safe route (tick {tick}; reroutes {Reroutes}, pullbacks {Pullbacks})");
 #endif
 			return true;
 		}
@@ -1477,7 +1487,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): ENG {job} {engineer.Info.Name} {engineer.ActorID} -> {target.Info.Name} {target.ActorID} (tick {tick}; captures {CaptureOrders}, bridges {BridgeOrders}, repairs {BuildingRepairOrders}, stuck {StuckStops}, skipped-claimed {SkippedClaimed})");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): ENG {job} {engineer.Info.Name} {engineer.ActorID} -> {target.Info.Name} {target.ActorID} (tick {tick}; captures {CaptureOrders}, bridges {BridgeOrders}, repairs {BuildingRepairOrders}, stuck {StuckStops}, skipped-claimed {SkippedClaimed})");
 #endif
 			return true;
 		}
@@ -1531,7 +1542,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							if (rideProvider.RequestAbort(bot, job.RunId, a, "superseded"))
 								SupersededRideAborts++;
 #if CAMEO_DEV_LOGGING
-							Log.Write("debug", $"AI ({player.ClientIndex}): ENG capture superseded on a ride: run {job.RunId} engineer {a.ActorID}, ride aborts honoured {SupersededRideAborts} (tick {world.WorldTick})");
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"AI ({player.ClientIndex}): ENG capture superseded on a ride: run {job.RunId} engineer {a.ActorID}, ride aborts honoured {SupersededRideAborts} (tick {world.WorldTick})");
 #endif
 						}
 
@@ -1553,7 +1565,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						BotMissionLease.EndHeld(leases, a, LeaseOwner);
 					}
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI ({player.ClientIndex}): ENG capture superseded {a.Info.Name} {a.ActorID} -> {job.Target.Info.Name} {job.Target.ActorID} (tick {world.WorldTick}; superseded {SupersededCaptures})");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): ENG capture superseded {a.Info.Name} {a.ActorID} -> {job.Target.Info.Name} {job.Target.ActorID} (tick {world.WorldTick}; superseded {SupersededCaptures})");
 #endif
 				}
 
@@ -2040,7 +2053,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					{
 						OpportunityDrops++;
 #if CAMEO_DEV_LOGGING
-						Log.Write("debug", $"AI ({player.ClientIndex}): ENGDROP A launch #{OpportunityDrops} -> {first.Info.Name} {first.ActorID} (tick {world.WorldTick})");
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+							Log.Write("debug", $"AI ({player.ClientIndex}): ENGDROP A launch #{OpportunityDrops} -> {first.Info.Name} {first.ActorID} (tick {world.WorldTick})");
 						LogDropSummary(world.WorldTick, true);
 #endif
 						return true;
@@ -2109,7 +2123,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					OpportunityAborts++;
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI ({player.ClientIndex}): ENGDROP A abort #{OpportunityAborts} run {job.RunId} engineer {a.ActorID} -> {job.Target.Info.Name} {job.Target.ActorID}: {reason} (tick {world.WorldTick})");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): ENGDROP A abort #{OpportunityAborts} run {job.RunId} engineer {a.ActorID} -> {job.Target.Info.Name} {job.Target.ActorID}: {reason} (tick {world.WorldTick})");
 					LogDropSummary(world.WorldTick, true);
 #endif
 				}
@@ -2191,7 +2206,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): ENG transport run: {passengers.Count} engineer(s) -> {string.Join(", ", targets.Select(t => $"{t.Info.Name} {t.ActorID}"))} (tick {tick})");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): ENG transport run: {passengers.Count} engineer(s) -> {string.Join(", ", targets.Select(t => $"{t.Info.Name} {t.ActorID}"))} (tick {tick})");
 #endif
 
 			// The remaining candidates list may skip engineers whose claim failed; the caller advances by the scanned count.
@@ -2217,7 +2233,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			GuardedSkips++;
 #if CAMEO_DEV_LOGGING
 			captureLedger.Refuse(EngRefusal.Guarded, 3, target.ActorID);
-			Log.Write("debug", $"AI ({player.ClientIndex}): ENG stealth target {target.Info.Name} {target.ActorID} guarded by {defenders} > {Info.StealthMaxDefenders} (tick {world.WorldTick}; guarded {GuardedSkips})");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): ENG stealth target {target.Info.Name} {target.ActorID} guarded by {defenders} > {Info.StealthMaxDefenders} (tick {world.WorldTick}; guarded {GuardedSkips})");
 #endif
 			return true;
 		}
@@ -2501,7 +2518,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (window != routeWindowDev)
 			{
 				if (routeChecksDev > 0)
-					Log.Write("debug", $"ENG route checks window {routeWindowDev}: {routeChecksDev} calls, {routeFailsDev} refused, {routeMsDev:F1} ms, handoff refusals [{HandoffReasonsDev()}] (client {player.ClientIndex})");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"ENG route checks window {routeWindowDev}: {routeChecksDev} calls, {routeFailsDev} refused, {routeMsDev:F1} ms, handoff refusals [{HandoffReasonsDev()}] (client {player.ClientIndex})");
 
 				routeWindowDev = window;
 				routeChecksDev = routeFailsDev = 0;
@@ -2524,7 +2542,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				UnsafeRoutes++;
 #if CAMEO_DEV_LOGGING
 				captureLedger.Refuse(EngRefusal.Exposed, 0, target.ActorID);
-				Log.Write("debug", $"AI ({player.ClientIndex}): ENG route to {target.Info.Name} {target.ActorID} too exposed: {exposed} cells under fire > {ExposedLimitNow()} (tick {world.WorldTick}; unsafe {UnsafeRoutes})");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): ENG route to {target.Info.Name} {target.ActorID} too exposed: {exposed} cells under fire > {ExposedLimitNow()} (tick {world.WorldTick}; unsafe {UnsafeRoutes})");
 #endif
 				return false;
 			}
@@ -2639,7 +2658,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					RouteRefused = true;
 #if CAMEO_DEV_LOGGING
 					captureLedger.Refuse(EngRefusal.CallCap, EngineerCaptureLedger.CallerIndex(caller), target.ActorID);
-					Log.Write("debug", $"AI ({player.ClientIndex}): ENG saferoute caller={caller} deferred (call cap {routeCallCap}) tick {world.WorldTick}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): ENG saferoute caller={caller} deferred (call cap {routeCallCap}) tick {world.WorldTick}");
 #endif
 					return null;
 				}
@@ -2718,7 +2738,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				RouteRefused = true;
 #if CAMEO_DEV_LOGGING
 				captureLedger.Refuse(EngRefusal.RouteOverrun, EngineerCaptureLedger.CallerIndex(caller), target.ActorID);
-				Log.Write("debug", $"AI ({player.ClientIndex}): ENG saferoute caller={caller} OVERRUN {capturer.Info.Name}->{target.Info.Name} evaluations>{limit} ring={ring.Count} {watch.ElapsedMilliseconds} ms tick {world.WorldTick} (overruns {RouteBudgetOverruns}, deferred {RouteCallsDeferred})");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): ENG saferoute caller={caller} OVERRUN {capturer.Info.Name}->{target.Info.Name} evaluations>{limit} ring={ring.Count} {watch.ElapsedMilliseconds} ms tick {world.WorldTick} (overruns {RouteBudgetOverruns}, deferred {RouteCallsDeferred})");
 #endif
 				return null;
 			}
@@ -2726,7 +2747,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 			// D0a: a report at 5 ms (the PERF RULE gate), was 50 ms; the work units (evaluations) are in the line. Never an input.
 			if (watch.ElapsedMilliseconds >= 5)
-				Log.Write("debug", $"AI ({player.ClientIndex}): ENG saferoute caller={caller} SLOW {capturer.Info.Name}->{target.Info.Name} evaluations={evaluations} ring={ring.Count} path={path.Count} {watch.ElapsedMilliseconds} ms tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): ENG saferoute caller={caller} SLOW {capturer.Info.Name}->{target.Info.Name} evaluations={evaluations} ring={ring.Count} path={path.Count} {watch.ElapsedMilliseconds} ms tick {world.WorldTick}");
 #endif
 			if (path.Count == 0)
 			{

@@ -118,6 +118,13 @@ namespace OpenRA.Mods.Common.Traits
 
 			internal PerfScope(World world, Player player, string label)
 			{
+#if CAMEO_DEV_LOGGING
+				if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				{
+					this = default;
+					return;
+				}
+#endif
 				this.world = world;
 				this.player = player;
 				this.label = label;
@@ -154,10 +161,11 @@ namespace OpenRA.Mods.Common.Traits
 			{
 #if CAMEO_DEV_LOGGING
 				var map = world.Map;
-				OpenRA.Log.Write("debug",
-					$"[MATCH INFO] Map=\"{MatchInfoValue(map.Title)}\" MapUID={MatchInfoValue(map.Uid)} " +
-					$"Tileset={MatchInfoValue(map.Tileset)} Size={map.MapSize.Width}x{map.MapSize.Height} " +
-					$"Package=\"{MatchInfoValue(map.Package?.Name)}\" BuildId={BuildId} Version={PackageVersion}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					OpenRA.Log.Write("debug",
+						$"[MATCH INFO] Map=\"{MatchInfoValue(map.Title)}\" MapUID={MatchInfoValue(map.Uid)} " +
+						$"Tileset={MatchInfoValue(map.Tileset)} Size={map.MapSize.Width}x{map.MapSize.Height} " +
+						$"Package=\"{MatchInfoValue(map.Package?.Name)}\" BuildId={BuildId} Version={PackageVersion}");
 #endif
 			}
 			catch
@@ -184,15 +192,18 @@ namespace OpenRA.Mods.Common.Traits
 			try
 			{
 #if CAMEO_DEV_LOGGING
-				OpenRA.Log.Write("debug", $"[FRANS-BUILD][WT {world.WorldTick}] PACKAGE={PackageVersion} BASE={BasePackageVersion} ID={BuildId}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					OpenRA.Log.Write("debug", $"[FRANS-BUILD][WT {world.WorldTick}] PACKAGE={PackageVersion} BASE={BasePackageVersion} ID={BuildId}");
 #endif
 #if CAMEO_DEV_LOGGING
-				OpenRA.Log.Write("debug", $"[FRANS-BUILD-FILES][WT {world.WorldTick}] {SourceFingerprint};FransBotLog.cs=SELF-{PackageVersion}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					OpenRA.Log.Write("debug", $"[FRANS-BUILD-FILES][WT {world.WorldTick}] {SourceFingerprint};FransBotLog.cs=SELF-{PackageVersion}");
 #endif
 #if CAMEO_DEV_LOGGING
-				OpenRA.Log.Write("debug",
-					$"[FRANS-PERF-CONFIG][WT {world.WorldTick}] module spike >= {ImmediateSpikeMilliseconds:0.0} ms; world-tick wall gap >= {WorldTickGapMilliseconds:0.0} ms; aggregate window {PerfSummaryIntervalWorldTicks} WT. " +
-					"Diagnostic wall-clock measurements only; no gameplay/order side effects.");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					OpenRA.Log.Write("debug",
+						$"[FRANS-PERF-CONFIG][WT {world.WorldTick}] module spike >= {ImmediateSpikeMilliseconds:0.0} ms; world-tick wall gap >= {WorldTickGapMilliseconds:0.0} ms; aggregate window {PerfSummaryIntervalWorldTicks} WT. " +
+						"Diagnostic wall-clock measurements only; no gameplay/order side effects.");
 #endif
 			}
 			catch
@@ -235,8 +246,9 @@ namespace OpenRA.Mods.Common.Traits
 				{
 #if CAMEO_DEV_LOGGING
 					// SPIKE-FRANS-01: every AI prints as "Hard AI 0 (0)" (one shared client), so the seat is its internal name and actor id.
-					OpenRA.Log.Write("debug",
-						$"[FRANS-PERF-SPIKE][WT {world.WorldTick}] seat={player?.InternalName}#{player?.PlayerActor?.ActorID} {label} = {elapsedMs:0.00} ms {gcMark.Since()}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						OpenRA.Log.Write("debug",
+							$"[FRANS-PERF-SPIKE][WT {world.WorldTick}] seat={player?.InternalName}#{player?.PlayerActor?.ActorID} {label} = {elapsedMs:0.00} ms {gcMark.Since()}");
 #endif
 				}
 			}
@@ -263,6 +275,11 @@ namespace OpenRA.Mods.Common.Traits
 
 		public static void PerfWorldHeartbeat(World world)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				return;
+#endif
+
 			if (world == null)
 				return;
 
@@ -286,8 +303,9 @@ namespace OpenRA.Mods.Common.Traits
 						var context = state.Context.Count == 0
 							? "no ferry context"
 							: string.Join(" | ", state.Context.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}={kv.Value}"));
-						OpenRA.Log.Write("debug",
-							$"[FRANS-PERF-WORLD][WT {worldTick}] previous world-tick wall interval = {gapMs:0.00} ms; {context}");
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+							OpenRA.Log.Write("debug",
+								$"[FRANS-PERF-WORLD][WT {worldTick}] previous world-tick wall interval = {gapMs:0.00} ms; {context}");
 #endif
 					}
 				}
@@ -311,16 +329,18 @@ namespace OpenRA.Mods.Common.Traits
 				if (entries.Length > 0)
 				{
 #if CAMEO_DEV_LOGGING
-					OpenRA.Log.Write("debug",
-						$"[FRANS-PERF-SUMMARY][WT {worldTick}] top {entries.Length} Frans profiles over last ~{worldTick - state.LastSummaryWorldTick} WT:");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						OpenRA.Log.Write("debug",
+							$"[FRANS-PERF-SUMMARY][WT {worldTick}] top {entries.Length} Frans profiles over last ~{worldTick - state.LastSummaryWorldTick} WT:");
 #endif
 
 					foreach (var entry in entries)
 					{
 #if CAMEO_DEV_LOGGING
 						var a = entry.Value;
-						OpenRA.Log.Write("debug",
-							$"[FRANS-PERF-SUMMARY][WT {worldTick}] {entry.Key}: calls={a.Calls}, total={TimestampTicksToMilliseconds(a.TotalTimestampTicks):0.00} ms, max={TimestampTicksToMilliseconds(a.MaxTimestampTicks):0.00} ms, >=2ms={a.SlowCalls}");
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+							OpenRA.Log.Write("debug",
+								$"[FRANS-PERF-SUMMARY][WT {worldTick}] {entry.Key}: calls={a.Calls}, total={TimestampTicksToMilliseconds(a.TotalTimestampTicks):0.00} ms, max={TimestampTicksToMilliseconds(a.MaxTimestampTicks):0.00} ms, >=2ms={a.SlowCalls}");
 #endif
 					}
 				}
@@ -341,6 +361,9 @@ namespace OpenRA.Mods.Common.Traits
 		public static void BotDebug(World world, string format, params object[] args)
 		{
 #if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				return;
+
 			EnsureBuildFingerprintLogged(world);
 
 			AIUtils.BotDebug(format, args);
@@ -349,7 +372,8 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				var message = string.Format(format, args);
 				var worldTick = world?.WorldTick ?? -1;
-				OpenRA.Log.Write("debug", $"[FRANS][WT {worldTick}] {message}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					OpenRA.Log.Write("debug", $"[FRANS][WT {worldTick}] {message}");
 			}
 			catch (Exception e)
 			{

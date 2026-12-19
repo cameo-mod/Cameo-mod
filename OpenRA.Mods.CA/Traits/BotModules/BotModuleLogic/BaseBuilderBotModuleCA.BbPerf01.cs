@@ -93,7 +93,8 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			parts.Append(" afterq_us=").Append((end - last) * 1000000 / System.Diagnostics.Stopwatch.Frequency);
-			Log.Write("debug", $"BB-PERF-01 player={player.ClientIndex} tick={world.WorldTick} total_us={totalUs} visits={bbPerfVisits} gc0={System.GC.CollectionCount(0) - bbPerfGc0} gc2={System.GC.CollectionCount(2) - bbPerfGc2}{parts}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"BB-PERF-01 player={player.ClientIndex} tick={world.WorldTick} total_us={totalUs} visits={bbPerfVisits} gc0={System.GC.CollectionCount(0) - bbPerfGc0} gc2={System.GC.CollectionCount(2) - bbPerfGc2}{parts}");
 #endif
 		}
 	}

@@ -458,7 +458,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			timedLastOrderAt[unit] = now;
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"TimedAbility {player.InternalName}: {unit.Info.Name} {unit.ActorID} orders at {now}, allies={allies}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"TimedAbility {player.InternalName}: {unit.Info.Name} {unit.ActorID} orders at {now}, allies={allies}");
 #endif
 		}
 

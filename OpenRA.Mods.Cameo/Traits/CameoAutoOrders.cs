@@ -71,7 +71,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			world = w;
 			armed = true;
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"CAMEO DEV AUTO-ORDERS ACTIVE - {orders.Count} timed order(s) scheduled");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"CAMEO DEV AUTO-ORDERS ACTIVE - {orders.Count} timed order(s) scheduled");
 #endif
 		}
 
@@ -87,7 +88,8 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				world.IssueOrder(new Order(orders[i].OrderString, world.LocalPlayer.PlayerActor, false));
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"CAMEO DEV AUTO-ORDERS issued '{orders[i].OrderString}' at tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"CAMEO DEV AUTO-ORDERS issued '{orders[i].OrderString}' at tick {world.WorldTick}");
 #endif
 				orders.RemoveAt(i);
 			}

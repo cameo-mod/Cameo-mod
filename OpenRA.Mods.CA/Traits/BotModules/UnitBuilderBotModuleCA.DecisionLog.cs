@@ -59,7 +59,8 @@ namespace OpenRA.Mods.CA.Traits
 				terminalOrdinal = 0;
 			}
 
-			Log.Write("debug", $"AI ({player.ClientIndex}): R3 pick_terminal seat {DecisionSeat} tick {terminalTick} queue {queue.Info.Type} actor {queue.Actor.ActorID} opportunity {terminalOrdinal} result {pickTerminal ?? UnitPickTerminal.NoDemand}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): R3 pick_terminal seat {DecisionSeat} tick {terminalTick} queue {queue.Info.Type} actor {queue.Actor.ActorID} opportunity {terminalOrdinal} result {pickTerminal ?? UnitPickTerminal.NoDemand}");
 			terminalOrdinal++;
 #endif
 			pickTerminal = null;

@@ -1085,6 +1085,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void CapturerClassLog(string name, bool strict, bool worker)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			capturerClassLogged ??= new HashSet<string>(StringComparer.Ordinal);
 			if (capturerClassLogged.Add(name))
 				RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},ub_capturer_class,{name},,{(worker ? 2 : strict ? 1 : 0)}");
@@ -1482,8 +1487,15 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
-		void UpgradeStartLog(string name, string queueType, int cost) =>
+		void UpgradeStartLog(string name, string queueType, int cost)
+		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},upg_start,{name},{queueType},{(cost <= 0 ? "free" : "paid")};since={upgradeDone.Since(name)}");
+		}
 
 		// upg_unseen_timeout (Opus 11-25 ruling, DEV only): an order the queue never showed within PendingTimeout (a never-seen order is never done by approximation); the running count tells the
 		// first armed game whether never-seen orders are real after the seen-at-every-visit fix
@@ -1492,14 +1504,26 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void UpgradeReleaseLog(string name, string reason)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},upg_pending_release,{name},,{reason}");
 			if (reason == "timeout")
 				RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},upg_unseen_timeout,{name},,{++upgradeUnseenTimeouts}");
 		}
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
-		void UpgradeDoneLog(string name, string source) =>
+		void UpgradeDoneLog(string name, string source)
+		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},upg_done,{name},,{upgradeDone.DoneCount};upg_done_source={source}");
+		}
 
 #if CAMEO_DEV_LOGGING
 		// UNIT-ALL-01 DEV (Opus 11-25, coverage scorer): one unit_roll.csv row per unit that completes for this bot ("completed" = it enters the world after tick 0, so the starting
@@ -1508,6 +1532,11 @@ namespace OpenRA.Mods.CA.Traits
 
 		void RollUnitBuilt(Actor a)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (IsTraitDisabled || world.WorldTick == 0 || a.Owner != player || !a.Info.HasTraitInfo<IPositionableInfo>() || a.Info.HasTraitInfo<BuildingInfo>())
 				return;
 
@@ -1576,6 +1605,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void UbVisitEnd()
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 #if CAMEO_DEV_LOGGING
 			UbSubStop(4);
 			double Us(int slot) => ubSubAcc[slot] * 1e6 / System.Diagnostics.Stopwatch.Frequency;
@@ -2073,7 +2107,8 @@ namespace OpenRA.Mods.CA.Traits
 				if (now >= nextMcvNoQueueLogTick)
 				{
 					nextMcvNoQueueLogTick = now + 1500;
-					Log.Write("debug", $"AI ({player.ClientIndex}): no yard and no MCV, but {(capableButBusy ? "every queue that can build an MCV is busy" : "no queue can build an MCV")} at tick {now}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): no yard and no MCV, but {(capableButBusy ? "every queue that can build an MCV is busy" : "no queue can build an MCV")} at tick {now}");
 				}
 #endif
 				return;
@@ -2900,7 +2935,8 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 						// ub_affordable_pool: the roll admitted only members that pass this gate, so a refusal here means the two copies of the terms disagree
 						if (roll && AffordablePoolOn)
-							Log.Write("debug", $"AI ({player.ClientIndex}): PERF-BOTTICK-01 AFFORD-POOL-DIVERGE {name} queue {queue.Info.Type} bank {batch.BankLeft} cost {cost} tick {world.WorldTick}");
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"AI ({player.ClientIndex}): PERF-BOTTICK-01 AFFORD-POOL-DIVERGE {name} queue {queue.Info.Type} bank {batch.BankLeft} cost {cost} tick {world.WorldTick}");
 #endif
 						CashRefused(batch, cost, depthQueue && held > 0, unpaidQueued); // CONSOLIDATE-03 P2 (b), DEV only
 						PickRefuse(queue, skip.Count, "afford_cash", name, held, cost, fullCost, batch);
@@ -4166,7 +4202,8 @@ namespace OpenRA.Mods.CA.Traits
 
 #if CAMEO_DEV_LOGGING
 			if (feasible != null)
-				Log.Write("debug", $"AI ({player.ClientIndex}): R3 role_share tick {world.WorldTick} feasible {feasibleKey} roles {roleShares.Count}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): R3 role_share tick {world.WorldTick} feasible {feasibleKey} roles {roleShares.Count}");
 #endif
 
 			foreach (var share in roleShares)
@@ -4195,7 +4232,8 @@ namespace OpenRA.Mods.CA.Traits
 				rollOwed[share.Key] = RoleOwed.Step(rollOwed.GetValueOrDefault(share.Key), share.Value / 100.0, share.Key == role, horizon);
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): R3 owed tick {world.WorldTick} picked {role} horizon {horizon} owed {rollOwed.GetValueOrDefault(role ?? "")}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): R3 owed tick {world.WorldTick} picked {role} horizon {horizon} owed {rollOwed.GetValueOrDefault(role ?? "")}");
 #endif
 		}
 
@@ -4232,6 +4270,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void RollPickLog(string queueType, List<ActorInfo> pool, double[] weights, int pick, bool first, int[] fractions, int[] biases, int[] counterPcts, double[] boosts)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			// pick_id: every pick gets one (logged or not); the start row of the same type quotes it, so a pick with no start row is a dropped pick
 			var pickId = ++rollPickSeq;
 			rollPickIds[pool[pick].Name] = pickId;
@@ -4252,8 +4295,15 @@ namespace OpenRA.Mods.CA.Traits
 		// ub_tech_lean (DEV, record only): one unit_roll.csv row per order started pay-as-you-go by the tech lean: tick,seat,ub_tech_lean,type,queue,price;bank before the order;dearest price of the pool.
 		// The matching ub_unit_built row (same type, same seat) is the check that the lean item was not left stuck.
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
-		void TechLeanLog(string queueType, string name, int price, int bankBefore, int poolMax) =>
+		void TechLeanLog(string queueType, string name, int price, int bankBefore, int poolMax)
+		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},ub_tech_lean,{name},{queueType},{price};{bankBefore};{poolMax}");
+		}
 
 		// ub_pool_empty (DEV, record only): one row per queue type per 250 ticks when the roll has no candidate (or the whole queue is capped out before a roll): tick,seat,ub_pool_empty,,queue,reason;
 		// then every listed type the queue could build with its reject reason (skip, harvester, cappedout, delay, interval, limit, capturer, aircraft...). No behaviour is attached to it.
@@ -4261,11 +4311,24 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<string, int> rollEmptyLogTick = new(StringComparer.Ordinal);
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
-		void RollExclude(string name, string reason) => rollExcluded.Add(name + ":" + reason);
+		void RollExclude(string name, string reason)
+		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
+			rollExcluded.Add(name + ":" + reason);
+		}
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void RollEmptyLog(string queueType, string reason)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (rollEmptyLogTick.TryGetValue(queueType, out var last) && world.WorldTick - last < 250)
 				return;
 
@@ -4276,6 +4339,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void RollCappedLog(string queueType)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			rollExcluded.Clear();
 			foreach (var item in AIUtils.FindQueues(player, queueType).SelectMany(q => q.BuildableItems()).Select(i => i.Name).Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal))
 				rollExcluded.Add(item + ":cappedout(" + string.Join("+", cappedOut.Select(c => c.GetType().Name)) + ")");
@@ -4312,6 +4380,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void RollStartLog(string name, string queueType)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			rollPickIds.Remove(name, out var pickId);
 			RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},ub_unit_start,{name},{queueType},{pickId}");
 		}

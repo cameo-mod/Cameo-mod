@@ -156,7 +156,8 @@ namespace OpenRA.Mods.CA.Traits
 		void HarvesterObserved(int site, int need, HarvesterVerdict verdict)
 		{
 #if CAMEO_DEV_LOGGING
-			harvesterStream.Observe(world.WorldTick, player.ClientIndex, site, harvestersLive, harvestersQueued, harvesterRefineries, need, (int)verdict);
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				harvesterStream.Observe(world.WorldTick, player.ClientIndex, site, harvestersLive, harvestersQueued, harvesterRefineries, need, (int)verdict);
 #endif
 		}
 
