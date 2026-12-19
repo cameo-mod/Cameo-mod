@@ -77,7 +77,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		{
 			var set = SquadOrderDedup.EmitSet(owner.OrderMemory, owner.SquadManager.Info.UseSquadOrderDedup, members, key, terminal);
 			if (set != null)
-				owner.Bot.QueueOrder(new Order(orderName, null, target, queued, groupedActors: set));
+				SquadOrderDoor.Issue(owner.Bot, new Order(orderName, null, target, queued, groupedActors: set));
 		}
 
 		protected static bool BusyAttack(Actor a)

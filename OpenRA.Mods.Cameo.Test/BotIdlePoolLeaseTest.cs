@@ -297,7 +297,7 @@ namespace OpenRA.Mods.Cameo.Test
 				["States/GroundStatesCA.cs"] = 42,
 				["States/NavyStatesCA.cs"] = 6,
 				["States/ProtectionStatesCA.cs"] = 1,
-				["States/StateBaseCA.cs"] = 5,
+				["States/StateBaseCA.cs"] = 4,
 				["States/StealthStatesCA.cs"] = 3,
 				["States/TeamLeadGatherStateCA.cs"] = 3,
 			};
