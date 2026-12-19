@@ -42,11 +42,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		// alternates the engage path and the lure Move even with the rallyMode latch armed.
 		ProtectionEpisode episode;
 
+		// PROTECT-LEASH-01 (row protect_leash): the same confirm-streak hysteresis on "something is beyond the leash", so a target hovering at the boundary neither drops nor re-engages every tick.
+		ProtectionEpisode leashEpisode;
+
 		public void Activate(SquadCA owner)
 		{
 			tryAttackTick = owner.SquadManager.Info.ProtectionScanRadius;
 			rallyMode = 0;
 			episode = default;
+			leashEpisode = default;
 		}
 
 		public void Tick(SquadCA owner)
@@ -67,6 +71,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				rallyMode = 0;
 				episode = default;
 			}
+
+			// PROTECT-LEASH-01 (row protect_leash): an own-base squad never chases beyond its leash; a target that leaves it is dropped, and a squad that is already beyond it walks back.
+			if (owner.SquadManager.ProtectLeashApplies(owner) && LeashGuard(owner, leader, ref closestEnemy))
+				return;
 
 			// "Quiet" also covers a target that is still valid but invisible (fled into fog): the squad cannot
 			// fight it and would otherwise loop Attack→Flee forever with the release timer reset every pass.
@@ -249,6 +257,38 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			QueueDeduped(owner, "AttackMove", SquadOrderKey.ForCell("AttackMove", leader.Location), Target.FromCell(owner.World, leader.Location), followingUnits);
 			if (!owner.SquadManager.Info.UseSquadOrderDedup || owner.TargetActor != null)
 				QueueDeduped(owner, "AttackMove", SquadOrderKey.ForActor("AttackMove", owner.TargetActor), Target.FromActor(owner.TargetActor), attackingUnits);
+		}
+
+		// PROTECT-LEASH-01: true when the squad is beyond its leash and a walk-back order was queued (the tick is handled). Otherwise it may drop a target that left the leash (the
+		// closest enemy and the squad's own target) and let the normal flow go on, which makes the squad quiet and lets the one release trigger dissolve it.
+		bool LeashGuard(SquadCA owner, Actor leader, ref Actor closestEnemy)
+		{
+			var sm = owner.SquadManager;
+			var leash = sm.ProtectLeashCellsNow();
+			var target = closestEnemy ?? (owner.IsTargetValid ? owner.TargetActor : null);
+			var leaderBeyond = sm.ProtectBeyond(owner, leader.Location, leash);
+			var hasTarget = target != null;
+			var targetBeyond = hasTarget && sm.ProtectBeyond(owner, target.Location, leash);
+
+			// Fable F1 (71f42373): a leader far from the protected point with a target inside the leash is on its way to the fight, not beyond the leash.
+			var beyond = ProtectLeashCA.LeashInput(leaderBeyond, hasTarget, targetBeyond);
+			leashEpisode = leashEpisode.Eval(beyond, sm.Info.ProtectionLureEnterConfirmTicks, sm.Info.ProtectionLureAbortConfirmTicks);
+			if (!leashEpisode.Luring)
+				return false;
+
+			if (closestEnemy != null && sm.ProtectBeyond(owner, closestEnemy.Location, leash))
+				closestEnemy = null;
+
+			if (owner.TargetActor != null && sm.ProtectBeyond(owner, owner.TargetActor.Location, leash))
+				owner.TargetActor = null;
+
+			if (!ProtectLeashCA.LeashWalkBack(leaderBeyond, hasTarget, targetBeyond))
+				return false;
+
+			var cell = sm.ProtectReturnCell(owner, leader.Location);
+			QueueDeduped(owner, "Move", SquadOrderKey.ForCell("Move", cell), Target.FromCell(owner.World, cell), owner.Units.Select(u => u.Actor));
+			sm.ProtectDiag(owner, "return leash=" + leash + " to=" + cell.X + "," + cell.Y);
+			return true;
 		}
 
 		// AR-S: the latch wins over the freshly computed mode — a lure that goes quiet keeps

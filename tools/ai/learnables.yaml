@@ -2917,3 +2917,138 @@ learnables:
         sample_floor: 1 game
         switch: tactical_jump
         state: frozen_until_training_gate
+    arb.cover_floor_milli:
+        rank: 354
+        name: "ARBITER-FEED-01 R1 (row arb_feed_cover): the floor of the cover margin the own-threat answer asks of the open attack, per mille (1000 = parity, never below). Prior 1500."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ArbiterFeedCA.cs:ArbiterFeedCA
+        knob: CoverFloorMilli
+        bounds: min=1000,max=4000,safety_floor=1000,unit=permille
+        prior: 1500
+        feature_schema: S.army_value,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: own_base_loss_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: arb_feed_cover
+        state: frozen_until_training_gate
+    arb.cover_decay_ticks:
+        rank: 355
+        name: "ARBITER-FEED-01 R1 (row arb_feed_cover): ticks over which the cover margin falls from the sizing margin to its floor inside one refusal episode. Prior 3000."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ArbiterFeedCA.cs:ArbiterFeedCA
+        knob: CoverDecayTicks
+        bounds: min=300,max=12000,safety_floor=300,unit=ticks
+        prior: 3000
+        feature_schema: S.pool_value,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: own_base_loss_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: arb_feed_cover
+        state: frozen_until_training_gate
+    arb.exit_share_milli:
+        rank: 356
+        name: "ARBITER-FEED-01 R2 (row arb_feed_bar_exit): the engage line over the remembered enemy estimate that the value exit lowers the wave bar to, per mille. Prior 1500."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ArbiterFeedCA.cs:ArbiterFeedCA
+        knob: ExitShareMilli
+        bounds: min=1000,max=4000,safety_floor=1000,unit=permille
+        prior: 1500
+        feature_schema: S.army_value,E.est_enemy_army,M.wave_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: arb_feed_bar_exit
+        state: frozen_until_training_gate
+    arb.bar_decay_ticks:
+        rank: 357
+        name: "ARBITER-FEED-01 R2 (row arb_feed_bar_exit): the no-order onset after which the time exit scales the tier bar down, and the ticks over which it reaches its floor. Prior 3000."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ArbiterFeedCA.cs:ArbiterFeedCA
+        knob: BarOnsetTicks
+        bounds: min=300,max=12000,safety_floor=300,unit=ticks
+        prior: 3000
+        feature_schema: S.pool_value,M.no_order_ticks,M.wave_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: arb_feed_bar_exit
+        state: frozen_until_training_gate
+    arb.bar_floor_milli:
+        rank: 358
+        name: "ARBITER-FEED-01 R2 (row arb_feed_bar_exit): the share of the tier bar the time exit scales down to, per mille. Prior 500."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ArbiterFeedCA.cs:ArbiterFeedCA
+        knob: BarFloorMilli
+        bounds: min=100,max=1000,safety_floor=100,unit=permille
+        prior: 500
+        feature_schema: S.pool_value,M.no_order_ticks,M.wave_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: arb_feed_bar_exit
+        state: frozen_until_training_gate
+    prot.leash_milli:
+        rank: 390
+        name: "PROTECT-LEASH-01 (row protect_leash): the leash of a Protection squad as a permille of the own base's spread (the core radius), measured from the nearest own base building. Prior 1800."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ProtectLeashCA.cs:ProtectLeashCA
+        knob: LeashMilli
+        bounds: min=1000,max=4000,safety_floor=1000,unit=permille
+        prior: 1800
+        feature_schema: S.own.base_spread,E.seen_threat,M.pressure_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: protect_leash
+        state: frozen_until_training_gate
+    prot.engage_min_milli:
+        rank: 391
+        name: "PROTECT-LEASH-01 (row protect_verdict): the cover a Protection squad needs over the fog-honest enemy estimate at the target before it engages outside the core, per mille. Prior 1200."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ProtectLeashCA.cs:ProtectLeashCA
+        knob: EngageMinMilli
+        bounds: min=800,max=4000,safety_floor=800,unit=permille
+        prior: 1200
+        feature_schema: S.army_value,E.est_enemy_at_target,M.pressure_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: protect_verdict
+        state: frozen_until_training_gate
+    prot.min_commit_units:
+        rank: 392
+        name: "PROTECT-LEASH-01 (row protect_verdict and protect_feed): the minimum units a Protection squad commits outside the core, and keeps when no threat is known at home. Prior 3."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ProtectLeashCA.cs:ProtectLeashCA
+        knob: MinCommitUnits
+        bounds: min=1,max=8,safety_floor=1,unit=units
+        prior: 3
+        feature_schema: S.squad_units,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: protect_verdict
+        state: frozen_until_training_gate
+    prot.keep_milli:
+        rank: 393
+        name: "PROTECT-LEASH-01 (row protect_feed): the share of the known threat at home that a quiet Protection squad keeps before it hands the surplus to the idle pool, per mille. Prior 1500."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ProtectLeashCA.cs:ProtectLeashCA
+        knob: KeepMilli
+        bounds: min=1000,max=3000,safety_floor=1000,unit=permille
+        prior: 1500
+        feature_schema: S.army_value,E.known_threat_at_home,M.pressure_outcome,personality
+        credit_metric: own_base_loss_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: protect_feed
+        state: frozen_until_training_gate

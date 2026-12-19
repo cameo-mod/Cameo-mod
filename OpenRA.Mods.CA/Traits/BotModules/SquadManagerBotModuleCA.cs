@@ -2801,6 +2801,8 @@ namespace OpenRA.Mods.CA.Traits
 				AggTeamSendHome(bot, farFromHome, World.Map.CellContaining(homePos));
 
 			protectSq.Units.Clear();
+			protectSq.ProtectAnchor = null;
+			protectSq.ProtectAnchorIsField = false;
 			protectionRally = null;
 			protectionHoldUntilTick = -1;
 			protectionQuietSinceTick = -1;
@@ -4804,6 +4806,12 @@ namespace OpenRA.Mods.CA.Traits
 			// CONSOLIDATE-02 Q3 (sq_defend_arbiter): the draft is sized by the arbiter (P0/P1) instead of the whole pool (X7).
 			var victim = protectOwnVictim;
 			protectOwnVictim = null;
+			if (ProtectLeashOn)
+				protectSq.ProtectAnchor = ProtectAnchorCell(victim, attacker);
+
+			// PROTECT-LEASH-01: a threatened own field (a harvester raise) counts as core, so the home cap does not pull the squad off the field it was raised for.
+			protectSq.ProtectAnchorIsField = ProtectLeashOn && ProtectAnchorIsFieldRaise(victim);
+
 			if (DefendArbiterOn)
 				ArbiterProtectOwn(attacker, protectTarget, victim, protectSq);
 			else if (!protectSq.IsValid)

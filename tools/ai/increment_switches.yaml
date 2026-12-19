@@ -72,6 +72,11 @@ needs:
 effect_classes:
   pb_lane_idle: capability  # LANE-IDLE-01: a parallel-slot queue with a free slot counts as idle (starts a unit); off = the per-site definitions
   sq_join_wave_min: restraint  # TRICKLE-FIX-01: a follower's pre-push join waits until the team pool passes the tier WAVE-MIN bars, so the seat's units stay home (M13: a hold part = restraint)
+  protect_leash: restraint  # PROTECT-LEASH-01: a Protection squad never chases beyond a leash from the nearest own base building; a target beyond it is dropped (a hold/withdraw part = restraint)
+  protect_verdict: restraint  # PROTECT-LEASH-01: outside the core of the own base an engagement needs a minimum of units and cover over the fog-honest enemy estimate at the target
+  protect_feed: capability  # PROTECT-LEASH-01: a quiet Protection squad keeps only what the known threat at home needs; the rest goes to the idle pool, where the arbiter can use it
+  arb_feed_cover: restraint  # ARBITER-FEED-01 R1: the own-threat answer goes only when what it can send covers the open attack at a margin that decays to a parity floor
+  arb_feed_bar_exit: capability  # ARBITER-FEED-01 R2: the final team wave bar has one owner with a time exit and a value exit over the remembered enemy estimate
   sq_repool_close: restraint  # TRICKLE-FIX-01: a closed Done order dismisses its Rush squads to the pool, so their own attacks stop (M13: a hold part = restraint)
   army_remnant: restraint  # TRICKLE-FIX-01 part 3 (R15-02): a pushed order's remnant holds below the WAVE-MIN strength instead of resuming the attack alone (M13: a hold part = restraint)
   tl_arrived_exact: capability  # TRICKLE-FIX-01 R16-01: a squad's arrived value at the rally is the value of its units there (exact), not pro rata by count; off = pro rata
@@ -1137,3 +1142,18 @@ groups:
     # Off = no replacement map, no hand-over.
     UnitBuilderBotModuleCA@generic:
       ProdTransfer: true
+  protect_leash:  # PROTECT-LEASH-01 (row protect_leash). Off = a Protection squad chases the nearest visible enemy wherever it goes.
+    SquadManagerBotModuleCA:
+      ProtectLeashEnabled: true
+  protect_verdict:  # PROTECT-LEASH-01 (row protect_verdict). Off = a Protection squad engages whatever it sees.
+    SquadManagerBotModuleCA:
+      ProtectVerdictEnabled: true
+  protect_feed:  # PROTECT-LEASH-01 (row protect_feed). Off = the whole Protection squad stays until the one release trigger fires.
+    SquadManagerBotModuleCA:
+      ProtectFeedEnabled: true
+  arb_feed_cover:  # ARBITER-FEED-01 R1 (row arb_feed_cover). Needs the defend arbiter (DefendArbiter, armed in ai.yaml); inert without it. Off = the answer takes what the pool has.
+    SquadManagerBotModuleCA:
+      ArbFeedCoverEnabled: true
+  arb_feed_bar_exit:  # ARBITER-FEED-01 R2 (row arb_feed_bar_exit). Needs the one launcher (SquadPipeline02Enabled, armed in ai.yaml); inert without it. Off = the age bar alone.
+    SquadManagerBotModuleCA:
+      ArbFeedBarExitEnabled: true

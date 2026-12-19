@@ -227,6 +227,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <summary>TEAM-GATHER-02 c5: the tick of this pushed squad last next-enemy pick from TeamLeadPrepare (throttle).</summary>
 		public int TeamGoOnTick;
 
+		/// <summary>PROTECT-LEASH-01 (row protect_leash): the protected point (the damaged own asset or its attacker) that raised this own-base Protection squad; the leash is measured from it. Null = no leash (ally and team defence, every other squad).</summary>
+		public CPos? ProtectAnchor;
+
+		/// <summary>PROTECT-LEASH-01 (Orchestrator: a threatened own field counts as core): true when the raise came from an own harvester, so the protected point is a field. The field then counts as a home point for the leash cap and the return walk. Set and cleared together with ProtectAnchor.</summary>
+		public bool ProtectAnchorIsField;
+
 		public bool IsValid => Units.Count > 0;
 
 		/// <summary>PRESSURE-02 R5: a pressure play holds this squad; the director context is its ONLY authority (every other selector and state change skips it).</summary>

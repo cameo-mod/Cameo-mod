@@ -5211,6 +5211,11 @@ Player:
 		SquadPipeline02Enabled: true
 		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
 		TeamJoinWaveMinEnabled: true
+		ProtectLeashEnabled: true
+		ProtectVerdictEnabled: true
+		ProtectFeedEnabled: true
+		ArbFeedCoverEnabled: true
+		ArbFeedBarExitEnabled: true
 		TeamRepoolOnCloseEnabled: true
 		TeamRemnantWaveMinEnabled: true
 		TeamArrivedExact: true
@@ -5508,6 +5513,11 @@ Player:
 		SquadPipeline02Enabled: true
 		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
 		TeamJoinWaveMinEnabled: true
+		ProtectLeashEnabled: true
+		ProtectVerdictEnabled: true
+		ProtectFeedEnabled: true
+		ArbFeedCoverEnabled: true
+		ArbFeedBarExitEnabled: true
 		TeamRepoolOnCloseEnabled: true
 		TeamRemnantWaveMinEnabled: true
 		TeamArrivedExact: true
@@ -5801,6 +5811,11 @@ Player:
 		SquadPipeline02Enabled: true
 		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
 		TeamJoinWaveMinEnabled: true
+		ProtectLeashEnabled: true
+		ProtectVerdictEnabled: true
+		ProtectFeedEnabled: true
+		ArbFeedCoverEnabled: true
+		ArbFeedBarExitEnabled: true
 		TeamRepoolOnCloseEnabled: true
 		TeamRemnantWaveMinEnabled: true
 		TeamArrivedExact: true
@@ -6096,6 +6111,11 @@ Player:
 		SquadPipeline02Enabled: true
 		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
 		TeamJoinWaveMinEnabled: true
+		ProtectLeashEnabled: true
+		ProtectVerdictEnabled: true
+		ProtectFeedEnabled: true
+		ArbFeedCoverEnabled: true
+		ArbFeedBarExitEnabled: true
 		TeamRepoolOnCloseEnabled: true
 		TeamRemnantWaveMinEnabled: true
 		TeamArrivedExact: true
@@ -6391,6 +6411,11 @@ Player:
 		SquadPipeline02Enabled: true
 		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
 		TeamJoinWaveMinEnabled: true
+		ProtectLeashEnabled: true
+		ProtectVerdictEnabled: true
+		ProtectFeedEnabled: true
+		ArbFeedCoverEnabled: true
+		ArbFeedBarExitEnabled: true
 		TeamRepoolOnCloseEnabled: true
 		TeamRemnantWaveMinEnabled: true
 		TeamArrivedExact: true
@@ -6683,6 +6708,11 @@ Player:
 		SquadPipeline02Enabled: true
 		# TRICKLE-FIX-01: follower join waves wait for the team pool to pass the tier bars; a closed Done order re-pools its Rush squads (rows sq_join_wave_min, sq_repool_close).
 		TeamJoinWaveMinEnabled: true
+		ProtectLeashEnabled: true
+		ProtectVerdictEnabled: true
+		ProtectFeedEnabled: true
+		ArbFeedCoverEnabled: true
+		ArbFeedBarExitEnabled: true
 		TeamRepoolOnCloseEnabled: true
 		TeamRemnantWaveMinEnabled: true
 		TeamArrivedExact: true
