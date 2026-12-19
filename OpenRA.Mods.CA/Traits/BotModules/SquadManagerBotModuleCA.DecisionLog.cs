@@ -82,6 +82,7 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("seat", seat).Str("name", name).Str("value", on ? "on" : "off"));
 
 			Switch("value_only_attack_launch", Info.ValueOnlyAttackLaunch);
+			Switch("cycling_counter", Info.CyclingCounter);
 			Switch("use_missions", Info.UseMissions);
 			Switch("stalemate_breaker", Info.StalemateBreakerEnabled);
 			Switch("attack_liveness", Info.AttackLivenessEnabled);

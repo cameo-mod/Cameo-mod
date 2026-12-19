@@ -39,6 +39,7 @@ namespace OpenRA.Mods.CA.Traits
 	internal sealed class TargetPrioSquadState
 	{
 		public readonly TargetPrioAllocator Alloc = new();
+		internal CyclingVisit Cycling;
 
 		/// <summary>The target this module last ordered each member to attack (07 F4c: the module's own order record).</summary>
 		public readonly Dictionary<Actor, Actor> Ordered = new();
@@ -339,11 +340,14 @@ namespace OpenRA.Mods.CA.Traits
 		/// shot against the target type's armour with the shooter's own firepower modifiers. Returns 0 when it cannot hit inside
 		/// the horizon. <paramref name="modelled"/> is false when a valid armament has no weapon model (not an allocator shooter).
 		/// </summary>
-		long TpVolley(Actor shooter, Actor target, string armor, int horizon, BotWeaponModelTable table, out int impact, out int cycle, out bool modelled)
+		long TpVolley(Actor shooter, Actor target, string armor, int horizon, BotWeaponModelTable table, out int impact, out int cycle, out bool modelled,
+			int withdrawal, out bool stationary, out bool unreachable)
 		{
 			impact = 0;
 			cycle = 1;
 			modelled = true;
+			stationary = false;
+			unreachable = false;
 			var s = ShooterOf(shooter);
 			var dist = (target.CenterPosition - shooter.CenterPosition).HorizontalLength;
 			double total = 0;
@@ -399,9 +403,12 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				var range = arm.MaxRange().Length;
-				var moveIn = dist <= range ? 0 : s.Speed > 0 ? (dist - range + s.Speed - 1) / s.Speed : int.MaxValue;
+				var moveIn = CyclingVisit.ClosingTicks(dist - range, s.Speed, withdrawal);
 				if (moveIn == int.MaxValue)
+				{
+					unreachable |= withdrawal > 0 && s.Speed > 0;
 					continue;
+				}
 
 				var percent = 100;
 				foreach (var f in s.Firepower)
@@ -435,6 +442,7 @@ namespace OpenRA.Mods.CA.Traits
 						if (s.Pools[i].Info.Armaments.Contains(arm.Info.Name))
 							poolUsed[i] += credited * usage;
 
+				stationary |= moveIn == 0 && shot > 0 && percent > 0;
 				total += shot * credited * percent / 100;
 				cycle = Math.Max(cycle, arm.Weapon.ReloadDelay);
 			}
@@ -499,6 +507,7 @@ namespace OpenRA.Mods.CA.Traits
 				st.Seq = ++tpSquadSeq;
 			st.Plan.Clear();
 			st.Released.Clear();
+			st.Cycling?.Start();
 
 			// FOCUS-FIRE P0 (A, measuring only): a target this squad had members on died since the last visit.
 			if (DecisionLogOn)
@@ -556,6 +565,14 @@ namespace OpenRA.Mods.CA.Traits
 					tpQuotaGate.Leave(st.Seq);
 				}
 
+#if CAMEO_DEV_LOGGING
+				if (st.Cycling != null)
+				{
+					st.Cycling.Sampled = false;
+					st.Cycling.SampleSide = 0;
+					st.Cycling.Own = null;
+				}
+#endif
 				ReleaseAll(st);
 				return st;
 			}
@@ -620,7 +637,20 @@ namespace OpenRA.Mods.CA.Traits
 			var table = BotWeaponModelTable.Get(World.Map.Rules);
 
 			if (TpAllocOn)
+			{
+				if (purpose != TargetPrioPurpose.Strike && owner.Type is not (SquadCAType.Air or SquadCAType.Naval or SquadCAType.Fighter or SquadCAType.Gunship or SquadCAType.Bomber)
+					&& CyclingOn)
+				{
+					var visit = st.Cycling ??= new CyclingVisit();
+					visit.Prepare(st.Targets, centre, now, TpKnob(CyclingKey, Info.CyclingWithdrawHpPermille, 1, 1000));
+#if CAMEO_DEV_LOGGING
+					if (visit.Active)
+						CyclingCredit(visit, st.Targets);
+#endif
+				}
+
 				PlanAllocator(owner, st, groups, horizon, margin, interval, table, purpose);
+			}
 			else
 				PlanKernel(st, horizon, table);
 
@@ -698,6 +728,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// TP-2 S1c (row tp_alloc_subset, default off): read once per visit; every group's plan uses the same setting.
 			var subset = TpAllocSubsetOn;
+			var cycling = st.Cycling is { Active: true } ? st.Cycling : null;
 			var now = World.WorldTick;
 			if (tpStepsTick != now)
 			{
@@ -762,6 +793,7 @@ namespace OpenRA.Mods.CA.Traits
 
 				// Allocator shooters: members with a modelled valid weapon; the rest stay free for the next group or the attack-move.
 				alloc.Reset(free.Count, keptActors.Count);
+				cycling?.BeginGroup(free.Count);
 				alloc.Interval = interval;
 				alloc.Horizon = horizon;
 				alloc.MarginPermille = margin;
@@ -793,11 +825,31 @@ namespace OpenRA.Mods.CA.Traits
 					alloc.Strength[j] = TpStrength(kept[j].Class, t, free);
 					alloc.Cost[j] = t.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 					alloc.DistSq[j] = kept[j].DistSq;
+					var withdrawal = cycling?.Speed(t.ActorID) ?? 0;
 					for (var i = 0; i < free.Count; i++)
 					{
-						var volley = TpVolley(free[i], t, armor, horizon, table, out var impact, out var cycle, out var modelled);
+						var volley = TpVolley(free[i], t, armor, horizon, table, out var impact, out var cycle, out var modelled,
+							withdrawal, out var stationary, out var unreachable);
 						if (!modelled || volley <= 0)
+						{
+							if (cycling != null && unreachable && modelled)
+							{
+								cycling.Unreachable++;
+								if (alloc.PreviousTargetId[i] == t.ActorID)
+									cycling.CannotClose(free[i].ActorID, t.ActorID);
+							}
+
 							continue;
+						}
+
+						if (cycling != null)
+						{
+							if (!cycling.Allows(free[i].ActorID, g, stationary))
+								continue;
+
+							if (alloc.Need[j] > 0)
+								cycling.Pair(i, j, stationary, alloc.PreviousTargetId[i] == t.ActorID);
+						}
 
 						if (measure)
 							tpHadVolley.Add(free[i]);
@@ -808,6 +860,10 @@ namespace OpenRA.Mods.CA.Traits
 						alloc.CycleTicks[i] = Math.Max(alloc.CycleTicks[i], cycle);
 					}
 				}
+
+				if (cycling != null)
+					for (var i = 0; i < free.Count; i++)
+						cycling.Filter(i, g, alloc, keptActors.Count);
 
 				alloc.Plan();
 				pairs += alloc.Pairs;
@@ -926,22 +982,31 @@ namespace OpenRA.Mods.CA.Traits
 				sec.PreviousTargetId[i] = st.Ordered.TryGetValue(free[i], out var prev) ? prev.ActorID : 0;
 			}
 
+			var cycling = st.Cycling is { Active: true } ? st.Cycling : null;
 			var evaluated = 0;
+			cycling?.BeginGroup(count);
 			for (var i = 0; i < count && evaluated < budget; i++)
 			{
+				var start = evaluated;
 				for (var j = 0; j < targets.Count && evaluated < budget; j++)
 				{
 					if (sec.Need[j] <= 0)
 						continue;
 
 					evaluated++;
-					var volley = TpVolley(free[i], targets[j], tpSecArmor[j], horizon, table, out var hit, out _, out var modelled);
-					if (!modelled || volley <= 0)
+					var volley = TpVolley(free[i], targets[j], tpSecArmor[j], horizon, table, out var hit, out _, out var modelled,
+						cycling?.Speed(targets[j].ActorID) ?? 0, out var stationary, out _);
+					if (!modelled || volley <= 0 || (cycling != null && !cycling.Allows(free[i].ActorID, sec.TargetGroup[j], stationary)))
 						continue;
+
+					if (cycling != null && volley <= sec.Need[j] - sec.Planned[j])
+						cycling.Pair(i, j, stationary, sec.PreviousTargetId[i] == sec.TargetId[j]);
 
 					sec.Volley[TargetPrioSecondary.Pair(i, j)] = volley;
 					tpSecImpact[TargetPrioSecondary.Pair(i, j)] = hit;
 				}
+
+				cycling?.FilterSecondary(i, sec, evaluated - start);
 			}
 
 			sec.Plan();
@@ -1019,7 +1084,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					var t = actors[k];
 					var profile = BotUnitProfiles.Get(rules, t.Info, true);
-					var volley = TpVolley(m, t, profile.Armor, horizon, table, out _, out _, out _);
+					var volley = TpVolley(m, t, profile.Armor, horizon, table, out _, out _, out _, 0, out _, out _);
 					edps[k] = volley <= 0 ? 0 : Math.Max(1, (long)Math.Round(own.DamagePerTickAgainst(profile, true) * 1000, MidpointRounding.AwayFromZero));
 					overkill[k] = Math.Max(0, volley - (t.TraitOrDefault<IHealth>()?.HP ?? 0));
 					dist[k] = (t.CenterPosition - m.CenterPosition).HorizontalLengthSquared;

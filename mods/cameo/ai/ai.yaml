@@ -5149,6 +5149,7 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		CyclingCounter: true # CYCLING-COUNTER-01 (switch row cycling_counter)
 		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
 		TargetPrioAllocSubset: true
 		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
@@ -5451,6 +5452,7 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		CyclingCounter: true # CYCLING-COUNTER-01 (switch row cycling_counter)
 		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
 		TargetPrioAllocSubset: true
 		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
@@ -5749,6 +5751,7 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		CyclingCounter: true # CYCLING-COUNTER-01 (switch row cycling_counter)
 		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
 		TargetPrioAllocSubset: true
 		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
@@ -6049,6 +6052,7 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		CyclingCounter: true # CYCLING-COUNTER-01 (switch row cycling_counter)
 		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
 		TargetPrioAllocSubset: true
 		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
@@ -6349,6 +6353,7 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		CyclingCounter: true # CYCLING-COUNTER-01 (switch row cycling_counter)
 		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
 		TargetPrioAllocSubset: true
 		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).
@@ -6646,6 +6651,7 @@ Player:
 		TargetPrioEdpsKernel: true
 		TargetPrioFocusAllSquads: true
 		TargetPrioAllocator: true
+		CyclingCounter: true # CYCLING-COUNTER-01 (switch row cycling_counter)
 		# TP-2 S1c (F8, USER 12-09 "fix everything"): the chosen target's kill set is refined to the least overkill (ablation row tp_alloc_subset).
 		TargetPrioAllocSubset: true
 		# TP-2 S2 (f) (F8): true-up, prep charge and a FIFO carry for the pair quota (ablation row tp_quota_fair).

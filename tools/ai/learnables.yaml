@@ -3052,3 +3052,18 @@ learnables:
         sample_floor: 1 game
         switch: protect_feed
         state: frozen_until_training_gate
+    tactics.cycling.withdraw_hp_permille:
+        rank: 418
+        name: "CYCLING-COUNTER-01 threshold for replacing pursuit with stationary fire"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.Cycling.cs:SquadManagerBotModuleCA
+        knob: CyclingWithdrawHpPermille
+        bounds: min=1,max=1000,safety_floor=1,unit=permille
+        prior: 350
+        feature_schema: S.squad_shooters,S.targets_seen,E.target_hp_permille,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,squad_type,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: cycling_counter
+        state: frozen_until_training_gate

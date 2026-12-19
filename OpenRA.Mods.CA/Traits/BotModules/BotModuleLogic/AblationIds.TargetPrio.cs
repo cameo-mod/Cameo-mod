@@ -30,6 +30,9 @@ namespace OpenRA.Mods.CA.Traits
 		// Off = no exact-kill allocation: the per-member kernel (06 section 8; needs tp_combat_first).
 		public const string TargetPrioAllocator = "tp_alloc";
 
+		// CYCLING-COUNTER-01 only runs inside the ground allocator.
+		public const string CyclingCounter = "cycling_counter";
+
 		// TP-2 S1c (needs tp_alloc): off = greedy + trim kill sets; on = the chosen target's set is refined by a bounded exact subset search (least overkill).
 		public const string TargetPrioAllocSubset = "tp_alloc_subset";
 
