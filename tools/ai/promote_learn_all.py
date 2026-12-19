@@ -10,7 +10,11 @@ Gates (each failure leaves the accepted file untouched; exit code in brackets):
   [3] the candidate would LOSE history: every game, applied key and knob of the accepted snapshot must still be in the candidate, and LastSeq may not go down (never reset);
       LEARN_COUNCIL step 1 (Parse rule): every additive key counts as history too, so the schema Version may not go down and every opaque entry the accepted snapshot
       carries (an unknown top-level entry or an unknown knob child of a newer version) must still be in the candidate;
-  [4] nothing new: the candidate is byte-identical to the accepted file, or holds no knob at all (an empty snapshot never replaces a learned one).
+      LEARN_COUNCIL step 5a: the v2 keys too: every MapW@ key, the Champion entry and the FeatureContract entry must stay; FeatureContract may change only
+      while the accepted snapshot holds no MapW key;
+  [4] nothing new: the candidate is byte-identical to the accepted file, or holds no knob at all (an empty snapshot never replaces a learned one);
+  [5] PR-6 (LEARN_COUNCIL addendum 01 D6): a `Champion: A5` candidate needs the DEV R side file (--r-state, default learn_council_r_state.yaml next to the
+      candidate) under the candidate's FeatureContract, and every (table, knob) that carries MapW must have more distinct evidence maps than d.
 A missing accepted file is the one first-use case (the candidate becomes the accepted snapshot). The prior accepted file is kept next to the candidate as
 learn_all.accepted.before.<LastSeq>.yaml (never overwritten) and the decision is appended to learn_all_promote.log next to the candidate.
 
@@ -57,7 +61,32 @@ def history_loss(old, new):
             for key in sorted(old_axes.extra):
                 if key not in new_axes.extra:
                     return "opaque field %s of %s %s is missing" % (key, personality, knob)
+            for key in sorted(old_axes.mapw):
+                if key not in new_axes.mapw:
+                    return "MapW@%s of %s %s is missing" % (key, personality, knob)
+    # LEARN_COUNCIL step 5a: the additive v2 keys are history too. Champion may change (A4 <-> A5 is promotion or a fix-forward rollback) but not vanish;
+    # FeatureContract may not vanish, and may change only while the accepted snapshot holds no MapW key (no weight would be read against another contract).
+    if old.champion is not None and new.champion is None:
+        return "the Champion entry is missing"
+    if old.feature_contract is not None:
+        if new.feature_contract is None:
+            return "the FeatureContract entry is missing"
+        if new.feature_contract != old.feature_contract and old.has_mapw():
+            return "FeatureContract changes (%s -> %s) while MapW weights learned under %s exist" % (old.feature_contract, new.feature_contract, old.feature_contract)
     return None
+
+
+def a5_refusal(new, r_state_path):
+    """PR-6 (addendum 01 D6): a Champion: A5 candidate is refused while any (table, knob) carrying MapW has at most d distinct evidence maps in the R side
+    file. Returns a message, or None when the candidate is not A5 or passes."""
+    if new.champion != "A5":
+        return None
+    import learn_council_r as lr  # lazy: the R module is needed only for an A5 candidate
+    try:
+        rstate = lr.load_r_state_file(r_state_path)
+    except (OSError, lr.RStateError) as exc:
+        return "the R side file %s is missing or unreadable (%s)" % (r_state_path, exc)
+    return lr.a5_refusal(new, rstate)
 
 
 def knob_count(table):
@@ -68,6 +97,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--candidate", required=True)
     ap.add_argument("--accepted", default=f.DEFAULT_SNAPSHOT)
+    ap.add_argument("--r-state", default=None, help="the DEV R side file (learn_council_r_state.yaml); read only for a Champion: A5 candidate (PR-6); default: next to the candidate")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
@@ -107,6 +137,9 @@ def main(argv=None):
         loss = history_loss(old, new)
         if loss is not None:
             return refuse(3, "refused: the candidate would lose accepted history (%s)" % loss)
+    a5 = a5_refusal(new, args.r_state if args.r_state is not None else os.path.join(folder, "learn_council_r_state.yaml"))
+    if a5 is not None:
+        return refuse(5, "refused: a Champion: A5 candidate fails the evidence-map gate (%s)" % a5)
 
     if args.dry_run:
         print("would promote %s -> %s (LastSeq %s, %d knobs)" % (candidate_path, accepted_path, new.last_seq, knob_count(new)))

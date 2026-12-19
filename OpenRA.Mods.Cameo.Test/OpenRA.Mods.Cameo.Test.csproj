@@ -62,6 +62,9 @@
           Link="source/mods/Cameo.Dev/LearnAllExposureWriterDev.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/FrameProbeDev.cs"
           Link="source/mods/Cameo.Dev/FrameProbeDev.cs" CopyToOutputDirectory="Always" />
+    <!-- LEARN_COUNCIL step 5a (addendum 01 D7): LearnAllTrainerAOnlyTest pins that the DEV trainer has no R or council member. -->
+    <None Include="../OpenRA.Mods.Cameo.Dev/LearnAllTrainer.cs"
+          Link="source/mods/Cameo.Dev/LearnAllTrainer.cs" CopyToOutputDirectory="Always" />
     <!-- M0-c source pins: the shared queue's merge wiring and the decision log's end row. -->
     <None Include="../OpenRA.Mods.Cameo.Dev/AiLogWriteQueue.cs"
           Link="source/mods/Cameo.Dev/AiLogWriteQueue.cs" CopyToOutputDirectory="Always" />

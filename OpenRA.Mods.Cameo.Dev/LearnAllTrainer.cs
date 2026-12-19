@@ -59,6 +59,11 @@ namespace OpenRA.Mods.Cameo.Dev
 	/// </summary>
 	public readonly record struct SeatObservation(string Personality, string OwnFaction, IReadOnlyList<EnemyObservation> Enemies, string MainTarget, string MainTargetStyle, double? Signal);
 
+	/// <summary>
+	/// LEARN_COUNCIL addendum 01 D7: this trainer stays A-only (the four scopes G, F, E, S). The map scope R (its weights, its closed shadow loop, the v2
+	/// snapshot keys) and every learning-council estimator are stepped only by the offline fitter (tools/ai/learn_council_r.py, learn_council_resp.py), so
+	/// this class is NOT their mirror. LearnAllTrainerAOnlyTest pins that it holds no such member.
+	/// </summary>
 	public static class LearnAllTrainer
 	{
 		const double Scale = 1e9;
