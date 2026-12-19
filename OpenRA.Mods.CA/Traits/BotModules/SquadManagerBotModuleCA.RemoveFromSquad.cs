@@ -73,6 +73,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var leases = BotUnitLeases.Of(Player);
 			var kept = RemoveFromSquad(squad, unit, keepLease: true);
+			// The EndOwned below lives in this partial (RemoveFromSquad.cs), not in SquadManagerBotModuleCA.cs, so the manager file keeps its count of 3 (BotSquadEndHeldTest).
 			if (unit.Actor != null && claimedBySquads.Remove(unit.Actor) && !kept && leases != null)
 				BotMissionLease.EndOwned(leases, unit.Actor, LeaseOwner, BotLeasePurpose.Squad);
 		}

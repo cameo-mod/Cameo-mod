@@ -2777,19 +2777,38 @@ namespace OpenRA.Mods.CA.Traits
 				LedgerRelease(nameof(ReleaseDefenders), "defence_over", new[] { u });
 				DutyMapRelease(u);
 				var guerrilla = IsRaiderPick(u.Actor.Info) && Info.JoinGuerrilla > 0 && HarassCapAllows(u.Actor, bot) ? OpenGuerrillaSquad(bot) : null;
+				// M2-e S3b-2b: a transfer to another squad is one door move (leave protectSq, enter the new squad), so the unit's lease stands and is
+				// not dropped and claimed again. A unit that goes to the pool leaves with the drain keep (RemoveFromSquad, keepLease: true).
 				if (guerrilla != null)
 				{
-					guerrilla.Units.Add(u);
+					using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+					{
+						RemoveFromSquad(protectSq, u, keepLease: false);
+						guerrilla.Units.Add(u);
+					}
 					LedgerClaim(ArmyDuty.Raid, nameof(ReleaseDefenders), "guerrilla_squad", new[] { u });
 					DutyMapClaim(ArmyDuty.Raid, DutyHold.NoSeq, false, u);
 				}
 				else if (Info.HarasserTypes.Contains(name) && HarassCapAllows(u.Actor, bot))
-					AddToHarassSquad(bot, u);
+				{
+					using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+					{
+						RemoveFromSquad(protectSq, u, keepLease: false);
+						AddToHarassSquad(bot, u);
+					}
+				}
 				else if (Info.FireSupportTypes.Contains(name) && OpenFireSupportSquad(bot) is { } releasedFs)
-					releasedFs.Units.Add(u);
+				{
+					using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+					{
+						RemoveFromSquad(protectSq, u, keepLease: false);
+						releasedFs.Units.Add(u);
+					}
+				}
 				else
 				{
 					unitsHangingAroundTheBase.Add(u);
+					RemoveFromSquad(protectSq, u, keepLease: true);
 					LedgerToPool(nameof(ReleaseDefenders), "defender_to_pool", new[] { u });
 					DutyMapToPool(u);
 					if (farFromHome != null && (long)(u.Actor.CenterPosition - homePos).HorizontalLengthSquared > homeRadiusSquared)
@@ -3320,6 +3339,7 @@ namespace OpenRA.Mods.CA.Traits
 			LedgerToPool(nameof(DismissSquad), "squad_dismissed_" + squad.Type, squad.Units);
 			DutyMapToPool(squad.Units);
 
+			// S3b-2 (review N1): the pool add above runs first, so a held unit's release, when the keep does not take, comes after it (in DisbandRemove).
 			if (drainHeld)
 				foreach (var u in squad.Units.ToArray())
 					DisbandRemove(squad, u);
