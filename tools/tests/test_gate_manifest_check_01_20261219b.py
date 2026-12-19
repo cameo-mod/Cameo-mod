@@ -102,6 +102,7 @@ class GateManifestCheckTest(unittest.TestCase):
         gaps, notes = gm.check(str(self.repo), "main", gm.parse_manifest(f"A {a}\nB {b}\n"))
         self.assertEqual(gaps, [])
         self.assertEqual(len(notes), 3)
+        self.assertIn('declared overlaps: 0', notes)
         code, text = self.run_main(f"A {a}\nB {b}\n", "main")
         self.assertEqual(code, 0, text)
 

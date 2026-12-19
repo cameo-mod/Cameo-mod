@@ -71,6 +71,8 @@ RENAMES = {  # pre-repair key -> post-repair key
 DOG_ONLY = {"ra1_soviets_actordogname", "ra2_allies_attackdog", "ra2_soviets_attackdog"}
 # Exact post-baseline changes, confirmed by diag_group_b_maxdiff_02.log.
 # Queue declarations: fd6ea6b7b; inherited superweapon marker: 4a2aeedd5.
+# canonical() translates identity fields using RENAMES_INV: largefactory and
+# heavyindustrialminer become their exact pre-rename Soviet IDs below.
 _GROUP_B_EXACT = [
     ('ra1_soviets_warfactory', ('ReplacedInQueue',), '<missing>', {'Actors': 'ra1_soviets_sovietlargefactory'}),
     ('ra1_soviets_airfield', ('ReplacedInQueue',), '<missing>', {'Actors': 'ra1_soviets_largesovietairfield'}),

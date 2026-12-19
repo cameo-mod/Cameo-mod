@@ -1,4 +1,5 @@
 """Transparent owner identities preserve shared roots and outside consumers."""
+import copy
 import hashlib
 import json
 import sys
@@ -42,12 +43,24 @@ class SharedOwnerWrapperTests(unittest.TestCase):
                            (new, self.before['materialized_wrappers'][new]['resolved'])]
             for name, expected in targets:
                 resolved = self.rules.resolve_weapon(name)
-                # USER ffe728669 retuned only this materialized wrapper. Pin the
-                # full current resolved payload; all other historical hashes stay.
+                payload = node_to_obj(resolved)
                 if name == 'ra1_soviets_dragunovantimaterialsniper_dragunovsniper':
+                    # 1a8d is the fixture's pre-USER resolved wrapper state;
+                    # reverse only the six exact ffe728669 Damage changes.
+                    prior = copy.deepcopy(payload)
+                    for warhead, current, previous in (
+                            ('Warhead@CannonAP_Heavy', '40000', '207030'),
+                            ('Warhead@TankDestroyerCannonPercentage', '20', '103'),
+                            ('Warhead@RailgunWeaponPercentage', '20', '103'),
+                            ('Warhead@LightMissilePercentage', '20', '103'),
+                            ('Warhead@HeavyCannonPercentage', '20', '103'),
+                            ('Warhead@FlakWeaponPercentage', '20', '103')):
+                        self.assertEqual(prior[warhead]['Damage'], current, warhead)
+                        prior[warhead]['Damage'] = previous
                     self.assertEqual(expected, '1a8d8354030ac0d1d1c1f64eb1c9da4f489de96e526d4d1fbd94b7ca633bc707')
+                    self.assertEqual(digest(prior), expected, name)
                     expected = '62ee9bf6e3355d00ffce6790a72c8c252be31fa50908fedcd83f1b413aada329'
-                self.assertEqual(digest(node_to_obj(resolved)), expected, name)
+                self.assertEqual(digest(payload), expected, name)
                 if name == old:
                     self.assertEqual(digest([ordered(c) for c in resolved.children]),
                                      self.before['resolved_ordered_hashes'][old], name)
