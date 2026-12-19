@@ -1225,6 +1225,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Info.RiskRoutingThreatWeight, maxWaypoints, reachable);
 		}
 
+		// TACTICS-01 T5: the remembered anti-air cost of an air route through these cells, each region counted once (the air read of RouteAroundThreat).
+		int IBotRouteThreatRouter.RememberedAirCost(IReadOnlyList<CPos> cells)
+		{
+			var regions = Situation?.Regions;
+			if (IsTraitDisabled || regions == null || cells == null)
+				return 0;
+
+			var seen = new HashSet<int>();
+			var cost = 0;
+			foreach (var cell in cells)
+			{
+				var index = regions.IndexOf(cell);
+				if (index >= 0 && seen.Add(index))
+					cost += RememberedThreatAtRegion(regions, index, true);
+			}
+
+			return cost;
+		}
+
 		// The 6d fogged-scan switch: squads observe fog only when the master AI is
 		// configured to (UseFoggedObservation) and the map actually has shroud —
 		// the same condition Rebuild uses to fog its own snapshot.

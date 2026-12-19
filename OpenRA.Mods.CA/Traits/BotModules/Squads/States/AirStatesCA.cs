@@ -41,6 +41,24 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 #endif
 		}
 
+		// TACTICS-01 T5 (F3): the update source for tac.air_edge_bonus_permille. Behaviour-neutral: compiled out of an official build, and it reads no simulation state.
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		protected static void AirEdgeLog(SquadCA owner, AirEdgeChoice choice, double routeMs)
+		{
+#if CAMEO_DEV_LOGGING
+			var sink = owner.World.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+			if (sink == null || !sink.Enabled)
+				return;
+
+			sink.Commit(BotDecisionLine.Begin("decision", owner.World.WorldTick, "squad_air")
+				.Str("topic", "air_edge").Str("squad", owner.Type.ToString())
+				.Int("threat_cost", (int)choice.ThreatCost).Int("edge_cost", (int)choice.EdgeCost)
+				.Int("forward_cost", (int)choice.ForwardCost).Int("backward_cost", (int)choice.BackwardCost)
+				.Int("discount", (int)choice.Discount).Int("arc_len", choice.ArcLength).Int("route_us", (int)(routeMs * 1000)).Int("lookups", choice.Lookups)
+				.Str("choice", choice.Edge ? "edge" : "threat"));
+#endif
+		}
+
 		// AIR-GARRISON-AA-01: an enemy-owned Garrisonable building is assumed anti-air. Only the owner is read (public, and an
 		// empty garrison stays neutral); the occupants are never read, so the rule is fog-honest.
 		static bool IsGarrisonedEnemyBuilding(Actor unit, SquadCA owner) =>
@@ -560,6 +578,19 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var strikeRoute = needRoute && leader != null
 				? owner.SquadManager.RouteAroundThreat(leader, owner.World.Map.CellContaining(owner.TargetActor.CenterPosition), from: leaderLanding)
 				: null;
+
+			// TACTICS-01 T5 (tac_air_edge): an edge arc round the map competes with the threat route; the cheaper whole-path anti-air cost wins.
+			if (needRoute && leader != null && strikeRoute != null && strikeRoute.Count > 0 && owner.SquadManager.AirEdgeOn)
+			{
+#if CAMEO_DEV_LOGGING
+				var clock = System.Diagnostics.Stopwatch.StartNew();
+#endif
+				var choice = owner.SquadManager.PreferAirEdge(owner.World.Map.CellContaining(leader.CenterPosition), owner.World.Map.CellContaining(owner.TargetActor.CenterPosition), strikeRoute);
+				strikeRoute = choice.Route;
+#if CAMEO_DEV_LOGGING
+				AirEdgeLog(owner, choice, clock.Elapsed.TotalMilliseconds);
+#endif
+			}
 
 			if (needRoute)
 			{
