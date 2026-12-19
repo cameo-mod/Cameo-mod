@@ -1,4 +1,4 @@
-﻿#region Copyright & License Information
+#region Copyright & License Information
 /**
  * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
  * This file is part of OpenRA Combined Arms, which is free software.
@@ -12,6 +12,7 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Pathfinder;
 using OpenRA.Mods.Common.Traits;
@@ -56,22 +57,27 @@ namespace OpenRA.Mods.CA
 		// allocating a LINQ chain. Cache the global production-queue list once per WorldTick (the
 		// actor set is stable within a tick, and identical on every client, so this is deterministic
 		// and behaviour-preserving) and just filter the cached array per call.
-		static int findQueuesCacheTick = -1;
-		static World findQueuesCacheWorld;
-		static TraitPair<ProductionQueue>[] findQueuesCache;
+		sealed class QueueSnapshot
+		{
+			public int Tick = -1;
+			public TraitPair<ProductionQueue>[] Queues;
+		}
+
+		// The snapshot contains actors that reference their world. A weak key and its dependent value
+		// allow the world and its snapshot to be collected together when the game releases the world.
+		static readonly ConditionalWeakTable<World, QueueSnapshot> QueueSnapshots = new();
 
 		/// <summary>The shared per-tick array of every player's queues (the T7 census reads it: no second whole-world scan). Callers filter by owner and must not modify it.</summary>
 		public static TraitPair<ProductionQueue>[] SharedQueues(World world)
 		{
-			// Keyed by the world as well as the tick: a new world whose tick equals the cached one must not read the old world's array.
-			if (findQueuesCacheTick != world.WorldTick || findQueuesCache == null || !ReferenceEquals(findQueuesCacheWorld, world))
+			var snapshot = QueueSnapshots.GetValue(world, static _ => new QueueSnapshot());
+			if (snapshot.Queues == null || snapshot.Tick != world.WorldTick)
 			{
-				findQueuesCache = world.ActorsWithTrait<ProductionQueue>().ToArray();
-				findQueuesCacheTick = world.WorldTick;
-				findQueuesCacheWorld = world;
+				snapshot.Queues = world.ActorsWithTrait<ProductionQueue>().ToArray();
+				snapshot.Tick = world.WorldTick;
 			}
 
-			return findQueuesCache;
+			return snapshot.Queues;
 		}
 
 		public static IEnumerable<ProductionQueue> FindQueues(Player player, string category)
