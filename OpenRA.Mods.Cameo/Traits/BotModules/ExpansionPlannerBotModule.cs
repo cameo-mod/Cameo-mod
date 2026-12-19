@@ -1595,6 +1595,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			crawlProgressTick = world.WorldTick;
 			crawlProgressDist = CrawlDistanceTo(f.Center);
+#if CAMEO_DEV_LOGGING
+			CloseObservedCrawl("censored");
+#endif
 			crawlPauseSince = -1;
 			crawlPauseField = f.Index;
 		}
@@ -5148,6 +5151,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			(claimField, wantsRefinery) = ClaimSelection(lawClaims, wantsRefinery,
 				lawClaims ? (FieldScore?)null : BestClaimField(scores));
 #if CAMEO_DEV_LOGGING
+			ObserveCrawlPublication();
 			UpdateCrawlRefineryFollow(scores, refineryCells, refinery); // CRAWL-FIX-E X5, log only
 #endif
 
