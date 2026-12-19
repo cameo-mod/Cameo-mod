@@ -422,8 +422,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		// landing is a point along the leader-to-target line, at the shortest jumper MaxDistance. Gates: the target is far (learned rank 375), the
 		// landing is on the map, threat-free and near-safe, and the jumped group passes the engage line (army.engage_line_permille) against the
 		// enemy observed at the target. Returns the jumping members when the orders were queued, else null.
-		HashSet<Actor> TryJump(SquadCA owner, Actor target)
+		HashSet<Actor> TryJump(SquadCA owner, Actor target, out CPos? leaderLanding)
 		{
+			leaderLanding = null;
 			if (target == null || owner.Units.Count == 0)
 				return null;
 
@@ -485,6 +486,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				jumped.Add(j.Actor);
 			}
 
+			if (jumped.Contains(leader))
+				leaderLanding = landing;
+
 			return jumped;
 		}
 
@@ -504,8 +508,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var rerouteAfterJump = jumpUntilTick != 0;
 			jumpUntilTick = 0;
 
-			// target is no longer valid, find a new target
-			if (!owner.IsTargetValid)
+			// The target may have disappeared during the jump hold. Reacquire before routing if needed.
+			if (!owner.IsTargetValid || (rerouteAfterJump && !owner.IsTargetVisible))
 			{
 				var closestEnemy = FindAirTarget(owner);
 				if (closestEnemy == null)
@@ -549,11 +553,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// beelining. The router picks the threat read by leader domain —
 			// aircraft pay remembered AntiAir, ground pays Army+Defence.
 			var needRoute = newTarget || routeOutcome == RouteOutcome.NotRouted;
-			var jumped = needRoute && !rerouteAfterJump && owner.SquadManager.TacticalJumpOn ? TryJump(owner, owner.TargetActor) : null;
+			CPos? leaderLanding = null;
+			var jumped = needRoute && !rerouteAfterJump && owner.SquadManager.TacticalJumpOn ? TryJump(owner, owner.TargetActor, out leaderLanding) : null;
 			if (jumped != null)
 				jumpUntilTick = owner.World.WorldTick + JumpHoldTicks;
 			var strikeRoute = needRoute && leader != null
-				? owner.SquadManager.RouteAroundThreat(leader, owner.World.Map.CellContaining(owner.TargetActor.CenterPosition))
+				? owner.SquadManager.RouteAroundThreat(leader, owner.World.Map.CellContaining(owner.TargetActor.CenterPosition), from: leaderLanding)
 				: null;
 
 			if (needRoute)

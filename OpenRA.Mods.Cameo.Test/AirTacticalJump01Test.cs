@@ -35,7 +35,7 @@ namespace OpenRA.Mods.Cameo.Test
 		static string TryJumpBody()
 		{
 			var doc = Source(States);
-			var start = doc.IndexOf("HashSet<Actor> TryJump(SquadCA owner, Actor target)", StringComparison.Ordinal);
+			var start = doc.IndexOf("HashSet<Actor> TryJump(SquadCA owner, Actor target, out CPos? leaderLanding)", StringComparison.Ordinal);
 			var end = doc.IndexOf("public void Activate(SquadCA owner)", start, StringComparison.Ordinal);
 
 			Assert.That(start, Is.GreaterThan(0));
@@ -48,12 +48,12 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var doc = Source(States);
 
-			Assert.That(doc, Does.Contain("var jumped = needRoute && !rerouteAfterJump && owner.SquadManager.TacticalJumpOn ? TryJump(owner, owner.TargetActor) : null;"), "the jump is tried on a fresh route need, behind the switch");
+			Assert.That(doc, Does.Contain("var jumped = needRoute && !rerouteAfterJump && owner.SquadManager.TacticalJumpOn ? TryJump(owner, owner.TargetActor, out leaderLanding) : null;"), "the jump is tried on a fresh route need, behind the switch");
 			Assert.That(doc, Does.Contain("var needRoute = newTarget || routeOutcome == RouteOutcome.NotRouted;"));
 		}
 
 		[Test]
-		public void EveryReadyMemberJumpsToOneLandingAndNoLoneLeaderJump()
+		public void EveryReadyMemberJumpsToOneLanding()
 		{
 			var body = TryJumpBody();
 
@@ -124,6 +124,30 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(doc, Does.Contain("if (owner.World.WorldTick < jumpUntilTick)"), "no route or attack order while the teleport is in flight");
 			Assert.That(doc, Does.Contain("jumpUntilTick = owner.World.WorldTick + JumpHoldTicks;"), "the hold starts on the jump tick");
 			Assert.That(doc, Does.Contain("if (jumped != null)\n\t\t\t\trouteOutcome = RouteOutcome.NotRouted;"), "a jump leaves the route owed");
+		}
+
+		[Test]
+		public void JumpRoutingUsesTheLandingOnlyWhenTheLeaderJumps()
+		{
+			var doc = Source(States);
+			var body = TryJumpBody();
+
+			Assert.That(body, Does.Contain("leaderLanding = null;"));
+			Assert.That(body, Does.Contain("if (jumped.Contains(leader))\n\t\t\t\tleaderLanding = landing;"));
+			Assert.That(doc, Does.Contain("from: leaderLanding"));
+		}
+
+		[Test]
+		public void TargetIsRevalidatedBeforeRoutingWhenTheHoldEnds()
+		{
+			var doc = Source(States);
+			var hold = doc.IndexOf("if (owner.World.WorldTick < jumpUntilTick)", StringComparison.Ordinal);
+			var targetCheck = doc.IndexOf("if (!owner.IsTargetValid || (rerouteAfterJump && !owner.IsTargetVisible))", StringComparison.Ordinal);
+			var route = doc.IndexOf("var strikeRoute =", StringComparison.Ordinal);
+
+			Assert.That(hold, Is.GreaterThanOrEqualTo(0));
+			Assert.That(targetCheck, Is.GreaterThan(hold));
+			Assert.That(route, Is.GreaterThan(targetCheck));
 		}
 
 		[Test]

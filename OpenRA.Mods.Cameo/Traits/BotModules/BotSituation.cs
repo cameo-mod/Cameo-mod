@@ -1177,7 +1177,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// on water or cliffs); aircraft overfly every cell, so they skip the
 		// reachability filter and pay remembered anti-air coverage instead
 		// (CA-5 air-threat routing, AI_ARCHITECTURE §12.8).
-		List<CPos> IBotRouteThreatRouter.RouteAroundThreat(Actor leader, CPos to, int maxWaypoints)
+		List<CPos> IBotRouteThreatRouter.RouteAroundThreat(Actor leader, CPos to, int maxWaypoints, CPos? from)
 		{
 			var regions = Situation?.Regions;
 			if (IsTraitDisabled || !Info.UseRiskRouting || regions == null || leader == null || leader.IsDead || !leader.IsInWorld)
@@ -1198,7 +1198,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var influence = Situation?.Influence;
 			var layered = influence != null && influence.MatchesIndexSpace(regions);
 
-			return RegionRouter.Route(regions, leader.Location, to,
+			return RegionRouter.Route(regions, from ?? leader.Location, to,
 				i =>
 				{
 					if (ThreatBoardServing)

@@ -1329,14 +1329,14 @@ namespace OpenRA.Mods.CA.Traits
 		// 6e risk routing: ask region-memory routers for waypoints that skirt
 		// remembered threat. Returns null (caller keeps direct routing) when
 		// disabled, no router answers, or the router has no useful detour.
-		internal List<CPos> RouteAroundThreat(Actor leader, CPos target, int maxWaypoints = 4)
+		internal List<CPos> RouteAroundThreat(Actor leader, CPos target, int maxWaypoints = 4, CPos? from = null)
 		{
 			if (!Info.UseRiskRouting || IsTraitDisabled || routeRouters == null)
 				return null;
 
 			foreach (var router in routeRouters)
 			{
-				var route = router.RouteAroundThreat(leader, target, maxWaypoints);
+				var route = router.RouteAroundThreat(leader, target, maxWaypoints, from);
 				if (route != null && route.Count > 0)
 					return route;
 			}
