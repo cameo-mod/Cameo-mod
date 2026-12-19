@@ -327,10 +327,11 @@ namespace OpenRA.Mods.CA.Traits
 					var leases = BotUnitLeases.Of(Player);
 					foreach (var u in released)
 					{
-						s.Units.Remove(u);
+						var kept = RemoveFromSquad(s, u, keepLease: true);
 						// S1 (SQUAD-END-HELD): with lease_exact_releases on every unit that leaves is released, also one the gate took over that is not in the claimed set yet.
 						if (leases != null && u.Actor != null && (claimedBySquads.Remove(u.Actor) | BotMissionLease.ReleasesUnlisted(leases)))
-							BotMissionLease.EndOwned(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
+							if (!kept)
+								BotMissionLease.EndOwned(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
 						unitsHangingAroundTheBase.Add(u);
 					}
 
