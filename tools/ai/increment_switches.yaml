@@ -329,6 +329,8 @@ effect_classes:
 
   mcv_single_issuer: restraint       # M2-d (M2D_MCV_SINGLE_ISSUER_COMMIT_PLAN_01 section 4): the order gate refuses an MCV order from any issuer but McvExpansionManagerBotModule (before the lease verdict, emergency included) and repair/beacon/scout skip MCVs; the planner's never-wander ladder (rungs 2-4) only answers the manager's ask. Refuses orders modules used to give (sq_one_issuer / uba_harv_crate_exclude precedent)
 
+  mcv_grace_01: restraint  # MCV-GRACE-01: limits failed-field retries and local recovery movement.
+
   mcv_paygo_no_cash: capability  # MCV-PAYGO-CASH-01 (USER 12-12 pay-as-you-go; PROD-R06-01): an expansion MCV needs the live opportunity only, not the expansion cash. The delay, the opportunity and the single-MCV checks stay.
 
 groups:
@@ -1087,6 +1089,9 @@ groups:
   mcv_single_issuer:                 # M2-d (plan 01 section 4; Fable reviews of commits 2, 3a, 3b, 3c). Armed in mods/cameo/ai/ai.yaml (BotUnitLeaseRegistry, RequiresCondition genericbot) by the arming commit. No switch dependency (needs the G-G engine pin: BotMcvPlan.Via, Revoked). Off = every module may order an MCV as before and the planner answers FieldSite or NoOpinion.
     BotUnitLeaseRegistry:
       McvSingleIssuer: true
+  mcv_grace_01:                     # MCV-GRACE-01: needs mcv_single_issuer, already armed for generic bots. Default off.
+    ExpansionPlannerBotModule:
+      McvGrace01: true
   paygo_defence_queue:               # M8-CASHGATE-01 (census M8_CASHGATE_CENSUS_FABLE_01 4dcfe7e9, G1 + G4). Armed in mods/cameo/ai/ai.yaml. Off = S9/S10 close below the tier line and a ratio-held defence needs a floating bank.
     BaseBuilderBotModuleCA:
       PaygoDefenceQueue: true

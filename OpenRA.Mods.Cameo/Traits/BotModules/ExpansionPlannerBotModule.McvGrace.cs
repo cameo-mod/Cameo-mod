@@ -22,7 +22,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
 	public partial class ExpansionPlannerBotModule
 	{
-		const string McvGraceAblation = "mcv_grace_01";
 		const int McvGraceVisits = 2;
 		const int McvGraceTicks = 72;
 		const int McvGraceLocalRadius = 3;
@@ -55,7 +54,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		AblationLatch ablateMcvGrace;
 		int nextMcvGraceToken;
 
-		bool McvGraceOn => Info.McvGrace01 && !IsTraitDisabled && McvSingleIssuerArmed && !ablateMcvGrace.Off(player, McvGraceAblation);
+		bool McvGraceOn => Info.McvGrace01 && !IsTraitDisabled && McvSingleIssuerArmed && !ablateMcvGrace.Off(player, AblationIds.McvGrace01);
 
 		bool WantsMcvGrace(Actor mcv) => McvGraceOn && mcv != null && mcv.Info.HasTraitInfo<MobileInfo>()
 			&& RoleOf(mcv.Info) != McvRole.BaseBuilding;
