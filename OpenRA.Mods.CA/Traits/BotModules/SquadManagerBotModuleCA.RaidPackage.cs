@@ -38,7 +38,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			// T7: the census candidates (the units of the building-hosted queues in a hybrid game), cheapest then ordinal name. The cache is stamped for a non-null pick in any state
 			// (a positive from partial data is valid; the request path still admits it) and for a null only on a Complete census (Resume / Defer write no refusal anywhere).
-			var result = CensusCheapest(ai => ai.HasTraitInfo<MobileInfo>() && !ai.HasTraitInfo<BuildingInfo>() && Info.GuerrillaTypes.Contains(ai.Name),
+			// RAIDER-ELIG-01: a raider is derived (IsGuerrillaRaider) and under the cost ceiling. The ceiling is read here, before the census filter runs.
+			var ceiling = RaiderCostCeiling();
+			var result = CensusCheapest(ai => ai.HasTraitInfo<MobileInfo>() && !ai.HasTraitInfo<BuildingInfo>() && IsGuerrillaRaider(ai) && CostWithin(ai, ceiling),
 				ai => ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? int.MaxValue);
 			raiderPick = result.Item;
 			if (ProductionCensusPick.ShouldCache(result))

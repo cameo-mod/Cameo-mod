@@ -95,7 +95,7 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Units that form a guerrilla squad.")]
 		public readonly HashSet<string> GuerrillaTypes = new();
 
-		[Desc("Percent chance (0-100) that a pass of new GuerrillaTypes units joins the guerrilla squad. " +
+		[Desc("Percent chance (0-100) that a pass of new guerrilla raiders (derived Skirmisher units, see IsGuerrillaRaider) joins the guerrilla squad. " +
 			"Cameo: the engine this came from compared the other way round (join chance = 100 - value); flipped 2026-09-27.")]
 		public readonly int JoinGuerrilla = 50;
 
@@ -1428,14 +1428,12 @@ namespace OpenRA.Mods.CA.Traits
 			return SquadCAType.Air;
 		}
 
-		// CA-5 ordering rule (12.8): a WRITTEN GuerrillaTypes listing outranks a derived
-		// fighter/gunship/bomber role — but only when the doctrine is on. With the flag
-		// off the master order stands (the air branch runs before guerrilla), so
-		// @classic's overlap actors keep routing to Air squads exactly as written.
-		public static bool GuerrillaOutranksAir(
-			bool doctrineEnabled, string actorName, IReadOnlySet<string> guerrillaTypes)
+		// CA-5 ordering rule (12.8): a guerrilla raider (IsGuerrillaRaider: derived, never a flyer)
+		// outranks a derived fighter/gunship/bomber role - but only when the doctrine is on. With the
+		// flag off the master order stands (the air branch runs before guerrilla).
+		public static bool GuerrillaOutranksAir(bool doctrineEnabled, bool isRaider)
 		{
-			return doctrineEnabled && guerrillaTypes.Contains(actorName);
+			return doctrineEnabled && isRaider;
 		}
 
 		// A member of the written AirUnitsTypes list or - only when the doctrine split is
@@ -2778,7 +2776,7 @@ namespace OpenRA.Mods.CA.Traits
 				var name = u.Actor.Info.Name;
 				LedgerRelease(nameof(ReleaseDefenders), "defence_over", new[] { u });
 				DutyMapRelease(u);
-				var guerrilla = Info.GuerrillaTypes.Contains(name) && Info.JoinGuerrilla > 0 && HarassCapAllows(u.Actor, bot) ? OpenGuerrillaSquad(bot) : null;
+				var guerrilla = IsRaiderPick(u.Actor.Info) && Info.JoinGuerrilla > 0 && HarassCapAllows(u.Actor, bot) ? OpenGuerrillaSquad(bot) : null;
 				if (guerrilla != null)
 				{
 					guerrilla.Units.Add(u);
@@ -4180,7 +4178,7 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var a in newUnits)
 			{
 				// RAID-LOG-01: a guerrilla-type unit that did not win the JoinGuerrilla roll (logging only; the roll is unchanged).
-				if (DecisionLogOn && !guerrillaRoll && joinGuerrilla > 0 && Info.GuerrillaTypes.Contains(a.Info.Name))
+				if (DecisionLogOn && !guerrillaRoll && joinGuerrilla > 0 && IsGuerrillaRaider(a.Info))
 					NoteRaidRefusal("guerrilla_roll_miss", -1, -1, -1);
 
 				// 12.4a naval guard FIRST: an armed `naval` locomotor ships off to a Naval
@@ -4217,16 +4215,6 @@ namespace OpenRA.Mods.CA.Traits
 					// Bomber teams are capped (a full team becomes its own strike team);
 					// role squads merge across actor types - the doctrine is the
 					// formation, not the chassis - but a same-name squad is preferred.
-					// Ordering rule: a WRITTEN GuerrillaTypes listing outranks a
-					// derived air role, but only when the doctrine is on - flag off
-					// keeps master's air-first order so @classic is unmoved.
-					if (GuerrillaOutranksAir(Info.AirDoctrineEnabled, a.Info.Name, Info.GuerrillaTypes)
-						&& guerrillaRoll && HarassCapAllows(a, bot) && OpenGuerrillaSquad(bot) is { } airGuerrilla)
-					{
-						airGuerrilla.Units.Add(new UnitWposWrapper(a));
-						AIUtils.BotDebug("AI ({0}): Added {1} to squad {2}", Player.ClientIndex, a, airGuerrilla.Type);
-					}
-					else
 					{
 						var squadType = AirSquadTypeFor(a.Info.Name);
 						var openSquads = Squads.Where(s => s.Type == squadType &&
@@ -4277,7 +4265,7 @@ namespace OpenRA.Mods.CA.Traits
 					rushSquad.Units.Add(new UnitWposWrapper(a));
 					AIUtils.BotDebug("AI ({0}): Added {1} to squad {2} (infantry rush)", Player.ClientIndex, a, rushSquad.Type);
 				}
-				else if (Info.GuerrillaTypes.Contains(a.Info.Name) && guerrillaRoll && HarassCapAllows(a, bot) && OpenGuerrillaSquad(bot) is { } guerrillaForce)
+				else if (IsRaiderPick(a.Info) && guerrillaRoll && HarassCapAllows(a, bot) && OpenGuerrillaSquad(bot) is { } guerrillaForce)
 				{
 					guerrillaForce.Units.Add(new UnitWposWrapper(a));
 					AIUtils.BotDebug("AI ({0}): Added {1} to squad {2}", Player.ClientIndex, a, guerrillaForce.Type);

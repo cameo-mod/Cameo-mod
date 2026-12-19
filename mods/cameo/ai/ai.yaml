@@ -703,6 +703,7 @@ Player:
 			firesupport: SquadManagerBotModuleCA.FireSupportTypes
 			# the six personalities only: @classic, the A/B reference, keeps its list as written (§2.8a)
 			guerrilla: SquadManagerBotModuleCA@rush.GuerrillaTypes, SquadManagerBotModuleCA@turtle.GuerrillaTypes, SquadManagerBotModuleCA@tech.GuerrillaTypes, SquadManagerBotModuleCA@expansion.GuerrillaTypes, SquadManagerBotModuleCA@steamroller.GuerrillaTypes, SquadManagerBotModuleCA@guerrilla.GuerrillaTypes
+
 		# A role is applied after its additions are reviewed and a match with an affected faction (AI_ARCHITECTURE.md 2.8).
 		# refinery + conyard go together: a bot with neither listed keeps unit production paused forever.
 		# artillery + firesupport stay REPORT-ONLY here: applying them needs the @instance-scoped
@@ -5296,6 +5297,8 @@ Player:
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
 		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
+		RaiderCeilingOn: true # RAIDER-ELIG-01 (switch row raider_ceiling): off = no raider cost ceiling; the derived Skirmisher eligibility stays
+		DerivedRaiders: true # RAIDER-ELIG-01 (generic personalities: derived raiders; @classic keeps its written list)
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-rush
@@ -5590,6 +5593,8 @@ Player:
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
 		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
+		RaiderCeilingOn: true # RAIDER-ELIG-01 (switch row raider_ceiling): off = no raider cost ceiling; the derived Skirmisher eligibility stays
+		DerivedRaiders: true # RAIDER-ELIG-01 (generic personalities: derived raiders; @classic keeps its written list)
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-turtle
@@ -5880,6 +5885,8 @@ Player:
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
 		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
+		RaiderCeilingOn: true # RAIDER-ELIG-01 (switch row raider_ceiling): off = no raider cost ceiling; the derived Skirmisher eligibility stays
+		DerivedRaiders: true # RAIDER-ELIG-01 (generic personalities: derived raiders; @classic keeps its written list)
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-tech
@@ -6172,6 +6179,8 @@ Player:
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
 		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
+		RaiderCeilingOn: true # RAIDER-ELIG-01 (switch row raider_ceiling): off = no raider cost ceiling; the derived Skirmisher eligibility stays
+		DerivedRaiders: true # RAIDER-ELIG-01 (generic personalities: derived raiders; @classic keeps its written list)
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-expansion
@@ -6464,6 +6473,8 @@ Player:
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
 		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
+		RaiderCeilingOn: true # RAIDER-ELIG-01 (switch row raider_ceiling): off = no raider cost ceiling; the derived Skirmisher eligibility stays
+		DerivedRaiders: true # RAIDER-ELIG-01 (generic personalities: derived raiders; @classic keeps its written list)
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-steamroller
@@ -6754,6 +6765,8 @@ Player:
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
 		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
+		RaiderCeilingOn: true # RAIDER-ELIG-01 (switch row raider_ceiling): off = no raider cost ceiling; the derived Skirmisher eligibility stays
+		DerivedRaiders: true # RAIDER-ELIG-01 (generic personalities: derived raiders; @classic keeps its written list)
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-guerrilla
