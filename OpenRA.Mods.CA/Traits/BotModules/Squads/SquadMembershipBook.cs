@@ -49,6 +49,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <summary>M2-e S3: as Entered, with the container that took the unit (its first one). Null = no call.</summary>
 		public Action<TKey, TContainer> EnteredIn;
 
+		/// <summary>
+		/// M2-e S3 must-fix M1: a container dropped a refused unit at the end of its write, and no container holds the unit now. Called
+		/// outside Note, after the book entry is gone, so the manager can finish the hand-off the heartbeat would have made. Null = no call.
+		/// </summary>
+		public Action<TKey> RefusedRemoved;
+
+		/// <summary>Called by a container after its refused unit left it; reports only a unit that no container holds any more.</summary>
+		public void RemovedByRefusal(TKey key) => RefusedRemoved?.Invoke(key);
+
 		public int Adds { get; private set; }
 		public int Removes { get; private set; }
 

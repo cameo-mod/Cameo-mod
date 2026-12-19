@@ -18,7 +18,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	/// that enters its first squad is claimed at once, a unit that leaves its last squad is released at once; a move
 	/// between squads written add-then-remove keeps the lease. Engine-free: the claim and the release are callbacks.
 	/// A refused claim does not keep the unit out of the squad list (a list write cannot fail): the unit is noted and the
-	/// manager's heartbeat hands it off, exactly as before S3. The heartbeat stays the safety net and reports here what
+	/// manager's heartbeat hands it off, exactly as before S3. With squad_door_refused_removes on, the refusing list drops the unit at the
+	/// end of its write and the manager's RemovedByRefusal finishes the hand-off there (M2-e S3). The heartbeat stays the safety net and reports here what
 	/// it still had to do, so a write that went round the door is counted (<see cref="Bypass"/>).
 	/// A move between squads that the squad code writes remove-then-add (a split, a pick for another squad) runs inside
 	/// <see cref="Move"/>: the exit is held until the move ends and an entry in between cancels it, so the lease is

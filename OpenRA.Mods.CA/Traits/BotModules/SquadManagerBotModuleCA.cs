@@ -1179,6 +1179,7 @@ namespace OpenRA.Mods.CA.Traits
 				squadLeaseDoor = squadLeaseAdapter.Door;
 				Members.EnteredIn = squadLeaseAdapter.Entered;
 				Members.Left = squadLeaseAdapter.Left;
+				Members.RefusedRemoved = RemovedByRefusal;
 			}
 		}
 
@@ -3072,6 +3073,16 @@ namespace OpenRA.Mods.CA.Traits
 
 		// M2-e S3 (restraint row squad_door_refused_removes): the door drops a refused unit from the list that took it, at the end of that write. Off = the heartbeat hands it off as before.
 		bool SquadDoorRemovesRefused() => Info.SquadDoorRefusedRemoves && !ablateSquadDoorRefusedRemoves.Off(Player, AblationIds.SquadDoorRefusedRemoves);
+
+		// M2-e S3 must-fix M1: the hand-off the heartbeat makes for a refused member, done for a unit the list dropped at the end of its write
+		// (the heartbeat never sees such a unit). Out of activeUnits so FindNewUnits re-adopts it once the other module releases it; the ledger
+		// line; the duty-map entry. Called only for a unit no squad list holds any more (SquadMemberList.FlushRemovals).
+		void RemovedByRefusal(Actor a)
+		{
+			activeUnits.Remove(a);
+			LedgerHeartbeat("squad_refused_removed", a);
+			DutyMapRelease(a);
+		}
 
 		void ReconcileSquadLeases()
 		{

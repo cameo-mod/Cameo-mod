@@ -36,6 +36,9 @@ namespace OpenRA.Mods.Cameo.Test
 			public readonly HashSet<string> Claimed = new();
 			public readonly List<string> Released = new();
 			public readonly SquadLeaseDoor<string> Door;
+			public readonly List<string> Reported = new();
+			public int ACountWhenReported = -1;
+			public bool HeldWhenReported = true;
 			public bool Grant;
 
 			public Rig(bool removeRefused)
@@ -43,6 +46,12 @@ namespace OpenRA.Mods.Cameo.Test
 				Door = new SquadLeaseDoor<string>(Claimed, _ => Grant, k => Released.Add(k), null, () => removeRefused);
 				Book.EnteredIn = Door.Entered;
 				Book.Left = Door.Left;
+				Book.RefusedRemoved = k =>
+				{
+					Reported.Add(k);
+					ACountWhenReported = A.Count;
+					HeldWhenReported = Book.Contains(k, A) || Book.Contains(k, B);
+				};
 				A.Bind(Book);
 				B.Bind(Book);
 				A.Record();
@@ -127,6 +136,44 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(rig.Book.Contains("a", rig.A), Is.False);
 			Assert.That(rig.Book.ContainerCount("a"), Is.EqualTo(1));
 			Assert.That(rig.Released.Count, Is.EqualTo(0), "B still holds the unit, so the lease is not released");
+		}
+
+		[Test]
+		public void RefusedRemovalIsReportedOnceAfterTheWriteOutsideTheBook()
+		{
+			var rig = new Rig(removeRefused: true);
+			rig.A.Add(new Unit("a"));
+
+			Assert.That(rig.Reported, Is.EqualTo(new[] { "a" }), "the manager's hand-off runs once for the dropped unit");
+			Assert.That(rig.ACountWhenReported, Is.EqualTo(0), "the list is already clean when the hand-off runs");
+			Assert.That(rig.HeldWhenReported, Is.False, "no container holds the unit when it is reported");
+		}
+
+		[Test]
+		public void ADoubleRemovalIsNotReportedBecauseAnotherContainerStillHoldsTheUnit()
+		{
+			var rig = new Rig(removeRefused: true) { Grant = true };
+			rig.A.Add(new Unit("a"));
+			rig.B.Add(new Unit("a"));
+
+			rig.A.DeferRemoval("a");
+			rig.A.Add(new Unit("z"));
+
+			Assert.That(rig.Reported, Is.Empty, "B still holds the unit: activeUnits and the duty map keep it");
+			Assert.That(rig.Book.Contains("a", rig.B), Is.True);
+		}
+
+		[Test]
+		public void TheManagerBindsTheHandOffBehindTheReport()
+		{
+			var manager = RepoFile("OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.cs");
+			Assert.That(manager, Does.Contain("Members.RefusedRemoved = RemovedByRefusal;"), "the book reports refused removals to the manager");
+			Assert.That(manager, Does.Contain("void RemovedByRefusal(Actor a)"));
+
+			var body = manager.Substring(manager.IndexOf("void RemovedByRefusal(Actor a)", StringComparison.Ordinal), 260);
+			Assert.That(body, Does.Contain("activeUnits.Remove(a);"), "FindNewUnits can re-adopt the unit once the other module releases it");
+			Assert.That(body, Does.Contain("LedgerHeartbeat(\"squad_refused_removed\", a);"));
+			Assert.That(body, Does.Contain("DutyMapRelease(a);"));
 		}
 
 		[Test]

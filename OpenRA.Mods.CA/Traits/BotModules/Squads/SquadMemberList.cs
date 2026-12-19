@@ -117,7 +117,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		bool ContainsKey(TKey key)
 		{
 			foreach (var item in items)
-				if (ReferenceEquals(keyOf(item), key))
+				if (EqualityComparer<TKey>.Default.Equals(keyOf(item), key))
 					return true;
 
 			return false;
@@ -173,28 +173,45 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// </summary>
 		public void DeferRemoval(TKey key) => pendingRemovals.Add(key);
 
-		// Removes the first entry of each pending key, then tells the book, as a plain Remove does.
+		// Removes the first entry of each pending key, then tells the book, as a plain Remove does. A nested call (none today) returns at once;
+		// the outer loop takes every pending key, popping from the end, so nothing is scanned twice. After the loop, each removed unit that no
+		// container holds any more is reported to the book (RemovedByRefusal), outside Note. A Double is not reported: another container holds it.
+		bool flushing;
+
 		void FlushRemovals()
 		{
-			if (pendingRemovals.Count == 0)
+			if (flushing || pendingRemovals.Count == 0)
 				return;
 
-			for (var k = 0; k < pendingRemovals.Count; k++)
+			var removed = new List<TKey>();
+			flushing = true;
+			try
 			{
-				var key = pendingRemovals[k];
-				for (var i = 0; i < items.Count; i++)
+				while (pendingRemovals.Count > 0)
 				{
-					if (!EqualityComparer<TKey>.Default.Equals(keyOf(items[i]), key))
-						continue;
+					var key = pendingRemovals[pendingRemovals.Count - 1];
+					pendingRemovals.RemoveAt(pendingRemovals.Count - 1);
+					for (var i = 0; i < items.Count; i++)
+					{
+						if (!EqualityComparer<TKey>.Default.Equals(keyOf(items[i]), key))
+							continue;
 
-					var old = items[i];
-					items.RemoveAt(i);
-					Unnote(old);
-					break;
+						var old = items[i];
+						items.RemoveAt(i);
+						Unnote(old);
+						removed.Add(key);
+						break;
+					}
 				}
 			}
+			finally
+			{
+				flushing = false;
+			}
 
-			pendingRemovals.Clear();
+			foreach (var key in removed)
+				if (Live != null && Live.ContainerCount(key) == 0)
+					Live.RemovedByRefusal(key);
 		}
 
 		public bool Remove(T item)
