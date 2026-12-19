@@ -419,7 +419,7 @@ def _tree(rstate):
 
 def r_state_to_text(rstate):
     out = []
-    lcr._dump(_tree(rstate), 0, out)
+    lcr.dump_tree(_tree(rstate), 0, out)
     return "".join(out)
 
 
@@ -431,7 +431,7 @@ def _int(value, where, lo=None, hi=None):
 
 def r_state_from_text(text):
     try:
-        tree = lcr._parse_tree(text)
+        tree = lcr.parse_tree(text)
     except lcr.StateError as exc:
         raise RStateError(str(exc))
     if set(tree) != {R_STATE_ROOT} or not isinstance(tree[R_STATE_ROOT], dict):
