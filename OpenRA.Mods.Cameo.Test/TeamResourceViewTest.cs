@@ -82,5 +82,18 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(loop, Does.Contain("initialCells[i] = value = liveCells;"));
 			Assert.That(loop, Does.Contain("EffectiveCenter(liveCells, liveCenter, initialCenters[i])"));
 		}
+
+		[Test]
+		public void TheHarvesterReadsEveryFieldCellCountAndCentreThroughOneDoor()
+		{
+			var module = Source("mods/CA/Traits/BotModules/HarvesterBotModuleCA.cs");
+			var safe = Source("mods/CA/Traits/BotModules/HarvesterBotModuleCA.HarvSafe01.cs");
+			Assert.That(module, Does.Contain("teamMemory.TryResourceIndiceView(resourceMapModule, indice.IndiceIndex.Y * resourceMapModule.GetIndiceColumnCount() + indice.IndiceIndex.X, out var view)"), "the engine grid layout: index = y * columns + x");
+			Assert.That(module.Split("ResourceCellsCount").Length - 1, Is.EqualTo(2), "only the door's comment and its live fallback read the engine count");
+			Assert.That(module.Split("ResourceCellsCenter").Length - 1, Is.EqualTo(2), "only the door's comment and its live fallback read the engine centre");
+			Assert.That(safe, Does.Not.Contain("ResourceCellsCount"));
+			Assert.That(safe, Does.Not.Contain("ResourceCellsCenter"));
+			Assert.That(safe, Does.Contain("var center = fieldCells > 0 ? fieldCentre : indice.IndiceCenter;"));
+		}
 	}
 }

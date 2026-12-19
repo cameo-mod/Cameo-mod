@@ -113,10 +113,11 @@ namespace OpenRA.Mods.CA.Traits
 			var window = HarvDangerTicks();
 			var attacked = harvDangerUntil.TryGetValue(indice.IndiceIndex, out var until) && until > now;
 			threatProviders ??= player.PlayerActor.TraitsImplementing<IBotRegionThreatProvider>().ToArray();
-			var center = indice.ResourceCellsCount > 0 ? indice.ResourceCellsCenter : indice.IndiceCenter;
+			FieldOre(indice, out var fieldCells, out var fieldCentre);
+			var center = fieldCells > 0 ? fieldCentre : indice.IndiceCenter;
 			var threat = threatProviders.MergedThreatAt(center, window);
 			var loss = DecayedLossAt(indice.IndiceIndex, now, window);
-			var verdict = HarvSafeCA.Unsafe(attacked, threat, loss, HarvSafeCA.FieldValue(indice.ResourceCellsCount, meanCellValue));
+			var verdict = HarvSafeCA.Unsafe(attacked, threat, loss, HarvSafeCA.FieldValue(fieldCells, meanCellValue));
 			harvUnsafeCache[indice.IndiceIndex] = verdict;
 			return verdict;
 		}
@@ -125,9 +126,12 @@ namespace OpenRA.Mods.CA.Traits
 			harvLoss.TryGetValue(key, out var l) ? HarvSafeCA.DecayedLoss(l.Loss, now - l.Tick, window) : 0;
 
 		// The low-effect scan: the rebuild cost in resource cells taken off a field's attraction.
-		int HarvLossCells(ResourceIndice indice) =>
-			HarvSafeCA.LossCells(DecayedLossAt(indice.IndiceIndex, world.WorldTick, HarvDangerTicks()), indice.ResourceCellsCount,
-				HarvSafeCA.FieldValue(indice.ResourceCellsCount, meanCellValue));
+		int HarvLossCells(ResourceIndice indice)
+		{
+			var fieldCells = FieldCells(indice);
+			return HarvSafeCA.LossCells(DecayedLossAt(indice.IndiceIndex, world.WorldTick, HarvDangerTicks()), fieldCells,
+				HarvSafeCA.FieldValue(fieldCells, meanCellValue));
+		}
 
 		// FindNextResource: the target cells in safe fields; all of them when none is safe (never stranded).
 		IEnumerable<CPos> HarvSafeTargets(IEnumerable<CPos> targets)

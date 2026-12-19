@@ -82,7 +82,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(module, Does.Contain("if (HarvSafeOn)\n\t\t\t{\n\t\t\t\tHarvSafeRespond(bot, self, e);\n\t\t\t\treturn;\n\t\t\t}"), "the attack response");
 			Assert.That(module, Does.Contain("respondToAttackCooldown = 30;\n\t\t\tRetreatToDock(bot, self, dockClientManager);"), "row off: the old response, same order");
 			Assert.That(module, Does.Contain("if (HarvSafeOn)\n\t\t\t\ttargets = HarvSafeTargets(targets);"), "idle harvesters prefer safe fields");
-			Assert.That(module, Does.Contain("if (!saturated && !unsafeField && baseIndice.ResourceCellsCount > 0 && attraction > 0 && lackHarvs > 0)"));
+			Assert.That(module, Does.Contain("if (!saturated && !unsafeField && fieldCells > 0 && attraction > 0 && lackHarvs > 0)"));
 			Assert.That(module, Does.Contain("effectiveLack = HarvSafeCA.Lack(effectiveLack, baseIndice.PlayerHarvetserCount, true);"), "the low-effect scan pushes them off");
 
 			var glue = Source("mods/CA/Traits/BotModules/HarvesterBotModuleCA.HarvSafe01.cs");
