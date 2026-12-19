@@ -202,6 +202,35 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Collected(a)[0].Value, Is.EqualTo(1.0));
 			Assert.That(Collected(b)[0].Value, Is.EqualTo(-1.0), "per world and per seat: no static counter");
 		}
+
+		// MAPFEAT-N3-EVENTS-01: the exposure record's events are note COUNTS (one per note with a positive weight), not the weight sums the balance rule uses.
+		[Test]
+		public void EventsAreNoteCountsNotWeightSums()
+		{
+			var set = new LearnSignalSet();
+			var k = set.Declare("a.cost", 1, () => true);
+			k.Raise(400);
+			k.Raise(250);
+			k.Lower();
+			k.Raise(0); // a zero weight is no note
+			var s = Collected(set)[0];
+			Assert.That(k.RaiseCount, Is.EqualTo(650), "the weights still drive the balance");
+			Assert.That(s.Events, Is.EqualTo((2, 1)), "two raise notes and one lower note, whatever their weights");
+		}
+
+		[Test]
+		public void ABalanceKnobThatNotedNothingReportsZeroEventsACustomRuleThatNotedNothingReportsNone()
+		{
+			var set = new LearnSignalSet();
+			set.Declare("a.armed", 3, () => true);
+			set.DeclareRule("a.rule", () => true, end => 0.25);
+			var rule2 = set.DeclareRule("a.rule2", () => true, end => 0.25);
+			rule2.Lower();
+			var s = Collected(set);
+			Assert.That(s[0].Events, Is.EqualTo((0, 0)), "it acted and saw nothing: information");
+			Assert.That(s[1].Events, Is.Null, "its evidence is its own counters, not ours: no events claimed");
+			Assert.That(s[2].Events, Is.EqualTo((0, 1)));
+		}
 #endif
 
 		[Test]
@@ -221,6 +250,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(kit, Does.Contain("readonly List<LearnKnob> knobs = new(4);"));
 			Assert.That(kit.IndexOf("readonly List<LearnKnob> knobs", StringComparison.Ordinal), Is.GreaterThan(kit.IndexOf("public sealed class LearnSignalSet", StringComparison.Ordinal)));
 			Assert.That(kit.Split(new[] { "#if CAMEO_DEV_LOGGING" }, StringSplitOptions.None).Length - 1, Is.EqualTo(kit.Split(new[] { "#endif" }, StringSplitOptions.None).Length - 1), "every DEV block is closed");
+
+			Assert.That(kit, Does.Contain("into.Add(new LearnSignal(k.Name, value, k.Events));"), "MAPFEAT-N3-EVENTS-01: the kit hands its note counts over");
 
 			var iface = Source("mods/CA/Traits/BotModules/IBotLearnSignals.cs");
 			Assert.That(iface, Does.Contain("void CollectLearnSignals(in LearnGameEnd end, ICollection<LearnSignal> into);"), "the kit feeds the existing seam, which does not change");

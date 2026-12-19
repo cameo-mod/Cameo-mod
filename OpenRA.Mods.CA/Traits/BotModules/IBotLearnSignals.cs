@@ -26,16 +26,24 @@ namespace OpenRA.Mods.CA.Traits
 		}
 	}
 
-	/// <summary>One knob's evidence of one game: <see cref="Value"/> is the signed, bounded outcome in [-1, 1] (positive = the knob's value should rise), null = no evidence (the estimate is kept).</summary>
+	/// <summary>
+	/// One knob's evidence of one game: <see cref="Value"/> is the signed, bounded outcome in [-1, 1] (positive = the knob's value should rise), null = no evidence (the estimate is kept).
+	/// <see cref="Events"/> is the knob's raise and lower counts for the game (MAPFEAT-LOG-01, DEV exposure only); null = not counted, and the exposure record then omits "events".
+	/// </summary>
 	public readonly struct LearnSignal
 	{
 		public readonly string Knob;
 		public readonly double? Value;
+		public readonly (int Up, int Down)? Events;
 
 		public LearnSignal(string knob, double? value)
+			: this(knob, value, null) { }
+
+		public LearnSignal(string knob, double? value, (int Up, int Down)? events)
 		{
 			Knob = knob;
 			Value = value;
+			Events = events;
 		}
 	}
 

@@ -12,9 +12,11 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.CA.Traits.BotModules;
 using OpenRA.Mods.Cameo.Traits.BotModules;
 
 namespace OpenRA.Mods.Cameo.Dev
@@ -42,6 +44,16 @@ namespace OpenRA.Mods.Cameo.Dev
 		/// <summary>A game id / style bucket the fitter accepts ([A-Za-z0-9_.-]+).</summary>
 		public static bool ValidName(string name) => !string.IsNullOrEmpty(name) && name.Length <= 128 && SafeName.IsMatch(name);
 
+		/// <summary>The map-feature contract every seat record carries (MAPFEAT-LOG-01): the version and the ordered field names of the map vector.</summary>
+		public static readonly string FeatureContractHash = ContractHash(ContextFeatureVector.Version, ContextFeatureVector.SchemaFields(ContextFeatureKind.Map));
+
+		/// <summary>SHA-256 (lower-case hex) over the version and the ordered field names. Adding, removing, renaming or reordering a field changes it, so the fitter can tell which contract a record was written under.</summary>
+		public static string ContractHash(int version, IEnumerable<string> fields)
+		{
+			var text = "cameo-map-features|v" + version.ToString(CultureInfo.InvariantCulture) + "|" + string.Join("|", fields);
+			return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))).ToLowerInvariant();
+		}
+
 		/// <summary>
 		/// The valid signals of one seat, in the order given: an invalid knob id is dropped, a duplicate knob keeps the first, a value is clamped to [-1, 1] and NaN / infinity becomes null (no evidence).
 		/// <paramref name="dropped"/> counts what was dropped.
@@ -60,17 +72,23 @@ namespace OpenRA.Mods.Cameo.Dev
 				}
 
 				double? value = s.Value is double v && !double.IsNaN(v) && !double.IsInfinity(v) ? Math.Max(-1.0, Math.Min(1.0, v)) : null;
-				result.Add(new LearnSignal(s.Knob, value));
+				result.Add(new LearnSignal(s.Knob, value, NonNegativeEvents(s.Events)));
 			}
 
 			return result;
 		}
 
+		// Event counts are never negative; a knob without counts stays uncounted (null).
+		static (int Up, int Down)? NonNegativeEvents((int Up, int Down)? events) =>
+			events is { } e ? (Math.Max(0, e.Up), Math.Max(0, e.Down)) : null;
+
 		/// <summary>
 		/// One record line, or null when the seat must not be written: no valid knob (nothing was armed), a personality the fitter would refuse (contains "__" or is not a safe name), or an
 		/// invalid game id. The enemies are one entry per faction with weight = the number of enemy PLAYERS of that faction (the runtime reader counts one entry per player).
+		/// <paramref name="mapFeatures"/> (MAPFEAT-LOG-01) adds "map_features" (the 57 raw values in contract order, each with "present") and "feature_contract" after "knobs";
+		/// null omits both, which is the pre-MAPFEAT record shape the fitter already accepts as A-only evidence. A knob with counted events adds "events":{"up","down"}.
 		/// </summary>
-		public static string Record(string gameId, long seq, string seat, in LearnSeatContext ctx, IReadOnlyList<LearnSignal> signals)
+		public static string Record(string gameId, long seq, string seat, in LearnSeatContext ctx, IReadOnlyList<LearnSignal> signals, ContextFeatureVector mapFeatures = null)
 		{
 			if (!ValidName(gameId) || seq < 0 || string.IsNullOrEmpty(seat) || signals == null || signals.Count == 0)
 				return null;
@@ -120,10 +138,35 @@ namespace OpenRA.Mods.Cameo.Dev
 				else
 					b.Append("null");
 
+				if (signals[i].Events is { } ev)
+					b.Append(",\"events\":{\"up\":").Append(ev.Up.ToString(CultureInfo.InvariantCulture)).Append(",\"down\":").Append(ev.Down.ToString(CultureInfo.InvariantCulture)).Append('}');
+
 				b.Append('}');
 			}
 
-			return b.Append("]}").ToString();
+			b.Append(']');
+			if (mapFeatures != null)
+				AppendMapFeatures(b, mapFeatures);
+
+			return b.Append('}').ToString();
+		}
+
+		// The raw values in contract order: a field the vector does not hold is written as missing (value -1, present false), never skipped, so a position always means the same field.
+		static void AppendMapFeatures(StringBuilder b, ContextFeatureVector features)
+		{
+			b.Append(",\"map_features\":[");
+			var names = ContextFeatureVector.SchemaFields(ContextFeatureKind.Map);
+			for (var i = 0; i < names.Count; i++)
+			{
+				if (i > 0)
+					b.Append(',');
+
+				var m = features.Fields.TryGetValue(names[i], out var found) ? found : ContextFeatureMeasurement.Missing;
+				b.Append("{\"value\":").Append(m.Value.ToString(CultureInfo.InvariantCulture)).Append(",\"present\":").Append(m.Present ? "true" : "false").Append('}');
+			}
+
+			b.Append("],\"feature_contract\":{\"version\":").Append(ContextFeatureVector.Version.ToString(CultureInfo.InvariantCulture))
+				.Append(",\"sha256\":\"").Append(FeatureContractHash).Append("\"}");
 		}
 
 		static string NameOrNull(string name) => ValidName(name) ? Str(name) : "null";

@@ -15,6 +15,7 @@ using System.IO;
 using System.Linq;
 using OpenRA.Graphics;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.CA.Traits.BotModules;
 using OpenRA.Mods.Cameo.Dev;
 using OpenRA.Mods.Cameo.Traits.BotModules;
 using OpenRA.Traits;
@@ -114,7 +115,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				var signals = LearnAllExposure.Sanitize(raw, out var bad);
 				dropped += bad;
-				var line = LearnAllExposure.Record(uid, seq, LearnAllExposure.SeatId(i), module.SeatContext(), signals);
+				var line = LearnAllExposure.Record(uid, seq, LearnAllExposure.SeatId(i), module.SeatContext(), signals, MapFeaturesOf(p));
 				if (line != null)
 					lines.Add(line);
 				else if (raw.Count > 0)
@@ -144,6 +145,15 @@ namespace OpenRA.Mods.Cameo.Traits
 			{
 				Log.Write("debug", "LearnAll exposure unavailable: " + e.GetType().Name);
 			}
+		}
+
+		// The map vector is per match; each seat reads its own provider, and its distance fields are measured from that seat's own start. A seat with no provider writes the all-missing vector, so every record carries the contract.
+		static ContextFeatureVector MapFeaturesOf(OpenRA.Player p)
+		{
+			foreach (var provider in p.PlayerActor.TraitsImplementing<IBotMapFeatures>())
+				return provider.MapFeatures;
+
+			return new ContextFeatureVector(ContextFeatureKind.Map);
 		}
 
 		static bool IsBotSeat(OpenRA.Player p) => p.IsBot && !p.NonCombatant && !p.Spectating;

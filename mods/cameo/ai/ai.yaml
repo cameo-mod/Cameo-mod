@@ -4196,7 +4196,7 @@ Player:
 	# own JSONL channel, writer-election append. The opponent half reads the fog-honest seen
 	# buffer via the IAiSeenProfileSource seam on AiMatchLogWriter (seam ACK
 	# ACK_2026-10-16_context_opponent_seam_devin.md; write-only telemetry, no consumers).
-	# `genericbot && context_features`: off on master until the increment A/B arms it (switch group BX_context_providers).
+	# `genericbot && context_features`: armed on master (GrantConditionOnBotOwner@contextfeatures lists every genericbot tier).
 	ContextFeatureProviderBotModule:
 		RequiresCondition: genericbot && context_features
 	# `genericbot && learn_all`: off on master until the increment A/B arms it. Reads ai/learned/learn_all.yaml once at match start; never fits or writes.
