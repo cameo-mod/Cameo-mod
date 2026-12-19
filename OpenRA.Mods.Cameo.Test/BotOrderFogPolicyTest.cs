@@ -10,12 +10,15 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using NUnit.Framework;
 using OpenRA.Mods.AS.Traits;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Cameo.Traits.BotModules;
 using OpenRA.Support;
 using OpenRA.Traits;
 
@@ -50,6 +53,38 @@ namespace OpenRA.Mods.Cameo.Test
 			SetField(actor, "<IsInWorld>k__BackingField", true);
 			SetField(actor, "defaultVisibility", new Visibility(visible));
 			Assert.That(BotOrderSight.CanTarget(viewer, actor), Is.EqualTo(visible));
+		}
+
+		[Test]
+		public void GenericConditionActivatesAndThenDisablesThePolicy()
+		{
+			var viewer = (Player)RuntimeHelpers.GetUninitializedObject(typeof(Player));
+			var actor = (Actor)RuntimeHelpers.GetUninitializedObject(typeof(Actor));
+			SetField(actor, "<Owner>k__BackingField", viewer);
+			var info = FieldLoader.Load<BotOrderFogPolicyInfo>(new MiniYaml("", new[]
+			{
+				new MiniYamlNode("Enabled", "true"),
+				new MiniYamlNode("RequiresCondition", "genericbot"),
+			}));
+			var policy = new BotOrderFogPolicy(actor, info);
+			Assert.That(policy.ExactFor(viewer), Is.False, "before activation");
+			var observer = ((IObservesVariables)policy).GetVariableObservers().Single();
+			observer.Notifier(actor, new Dictionary<string, int> { ["genericbot"] = 1 });
+			Assert.That(policy.ExactFor(viewer), Is.True, "generic condition enables the provider");
+			observer.Notifier(actor, new Dictionary<string, int> { ["genericbot"] = 0 });
+			Assert.That(policy.ExactFor(viewer), Is.False, "loss of the condition restores legacy behavior");
+		}
+
+		[TestCase(true, false, false, true, false)]  // explored but fogged enemy
+		[TestCase(true, false, true, false, true)]   // one footprint cell visible
+		[TestCase(true, true, false, false, true)]   // ally or always-visible exemption
+		[TestCase(false, false, false, true, true)]  // fog off, explored
+		[TestCase(false, false, true, false, false)] // fog off does not reveal unexplored cells
+		public void CellEvidenceFollowsFogAndExemptions(bool fog, bool exempt, bool visible, bool explored, bool expected)
+		{
+			var method = typeof(BotOrderSight).GetMethod("Admits", BindingFlags.Static | BindingFlags.NonPublic)
+				?? throw new MissingMethodException(nameof(BotOrderSight), "Admits");
+			Assert.That(method.Invoke(null, new object[] { fog, exempt, visible, explored }), Is.EqualTo(expected));
 		}
 
 		[TestCase(PlayerRelationship.Ally, PlayerRelationship.Enemy, true, PlayerRelationship.Ally)]
@@ -113,7 +148,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(engine, Does.Contain("if (a == null || !a.CanBeViewedByPlayer(self.Owner))"));
 			Assert.That(engine, Does.Contain("if (!BotOrderSight.CanTarget(player, a))"));
 			Assert.That(engine, Does.Contain("visibility.AlwaysVisibleRelationships.HasRelationship(relationship)"));
-			Assert.That(engine, Does.Contain("shroud.FogEnabled ? shroud.IsVisible(cell) : shroud.IsExplored(cell)"));
+			Assert.That(engine, Does.Contain("shroud.FogEnabled ? Admits(true, false, shroud.IsVisible(cell), false) :\n\t\t\t\tAdmits(false, false, false, shroud.IsExplored(cell))"));
 			Assert.That(engine, Does.Contain("foreach (var (cell, _) in building.OccupiedCells())\n\t\t\t\t\tif (CellVisible(viewer, cell))"));
 			Assert.That(engine, Does.Contain("mobile.FromCell != mobile.ToCell && !mobile.Info.LocomotorInfo.SharesCell && CellVisible(viewer, mobile.FromCell)"));
 			Assert.That(engine, Does.Contain("TargetRefused(\"candidate_fogged\")"));
