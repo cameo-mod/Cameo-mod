@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections.Generic;
+using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
@@ -171,7 +172,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// economy only).
 		/// </summary>
 		internal void Refresh(RegionMemory regions, IEnumerable<Actor> ownActors,
-			IBotZoneTopology zones, ResourceMapBotModule resourceMap, int tick)
+			IBotZoneTopology zones, ResourceMapBotModule resourceMap, int tick, IBotTeamMemory resourceSeam = null)
 		{
 			EnsureSpace(regions);
 			Array.Clear(threatGround, 0, count);
@@ -197,12 +198,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				for (var i = 0; i < indexCount; i++)
 				{
 					var indice = resourceMap.GetIndice(i);
-					if (indice == null || indice.ResourceCellsCount <= 0)
+					if (indice == null)
+						continue;
+
+					// Slice 8c (row fog_resource_view): the cells the team remembers there; the live count when the seam declines.
+					var cellCount = resourceSeam != null && resourceSeam.TryResourceIndiceView(resourceMap, i, out var believed) ? believed.Cells : indice.ResourceCellsCount;
+					if (cellCount <= 0)
 						continue;
 
 					var index = regions.IndexOf(indice.IndiceCenter);
 					if (index >= 0 && index < count)
-						interest[index] += indice.ResourceCellsCount;
+						interest[index] += cellCount;
 				}
 			}
 

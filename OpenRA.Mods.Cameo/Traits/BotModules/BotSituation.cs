@@ -2137,7 +2137,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// is zone-backed, else from the resource map's sites.
 			if (Info.UseInfluenceLayers)
 				influenceLayers.Refresh(regions, ownActors, zoneTopology,
-					player.PlayerActor.TraitsImplementing<ResourceMapBotModule>().FirstEnabledTraitOrDefault(), tick);
+					player.PlayerActor.TraitsImplementing<ResourceMapBotModule>().FirstEnabledTraitOrDefault(), tick, this);
 
 			// UT-1 (AI_DEEP_RESEARCH.md §5.1): fold this snapshot into the bipolar posture
 			// axes. Every input is fog-honest — enemy figures are the remembered profile

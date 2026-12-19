@@ -187,6 +187,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int lastRegionsGeneration = -1;
 
 		ResourceMapBotModule resourceMap;
+		IBotTeamMemory teamMemory; // slice 8c (row fog_resource_view): the remembered ore of a site; null or a declining seam = the live count
 		IBotMainTargetProvider mainTargetProvider;
 		IBotRequestUnitProduction[] unitBuilders;
 		IBotPersonalityLeadProvider[] leadProviders;
@@ -216,6 +217,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		protected override void TraitEnabled(Actor self)
 		{
 			resourceMap = self.TraitsImplementing<ResourceMapBotModule>().FirstOrDefault(t => t.IsTraitEnabled());
+			teamMemory = self.Owner.PlayerActor.TraitsImplementing<IBotTeamMemory>().FirstOrDefault();
 			mainTargetProvider = self.TraitsImplementing<IBotMainTargetProvider>().FirstOrDefault();
 			unitBuilders = self.TraitsImplementing<IBotRequestUnitProduction>().ToArray();
 			leadProviders = self.Owner.PlayerActor.TraitsImplementing<IBotPersonalityLeadProvider>().ToArray();
@@ -892,7 +894,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			for (var i = 0; i < count; i++)
 			{
 				var indice = resourceMap.GetIndice(i);
-				if (indice.ResourceCellsCount > 0 && regions.IndexOf(indice.IndiceCenter) == index)
+				var cells = teamMemory != null && teamMemory.TryResourceIndiceView(resourceMap, i, out var believed) ? believed.Cells : indice.ResourceCellsCount;
+				if (cells > 0 && regions.IndexOf(indice.IndiceCenter) == index)
 					return true;
 			}
 

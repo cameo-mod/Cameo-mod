@@ -75,6 +75,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		OwnAssetsReader ownAssetsReader;
 		IResourceLayer resourceLayer;
 		ResourceMapBotModule resourceMap;
+		IBotTeamMemory teamMemory; // slice 8c (row fog_resource_view): the ore the team can know on a cell; a declining seam = the live layer
 		bool resourceSearched;
 
 		public SpacingAdvisorBotModule(Actor self, SpacingAdvisorBotModuleInfo info)
@@ -96,6 +97,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			resourceSearched = true;
 			resourceLayer = world.WorldActor.TraitOrDefault<IResourceLayer>();
 			resourceMap = player.PlayerActor.TraitsImplementing<ResourceMapBotModule>().FirstOrDefault(t => t.IsTraitEnabled());
+			teamMemory = player.PlayerActor.TraitsImplementing<IBotTeamMemory>().FirstOrDefault();
 		}
 
 		// True when any cell of the footprint plus its ResourceFrontageCells ring sits on a valuable resource.
@@ -115,7 +117,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					for (var dx = -ring; dx <= ring; dx++)
 					{
 						var c = fp + new CVec(dx, dy);
-						var res = resourceLayer.GetResource(c).Type;
+						var res = teamMemory != null && teamMemory.TryResourceTypeNow(c, out var seenType, out var seenAmount)
+							? (seenAmount > 0 ? seenType : null)
+							: resourceLayer.GetResource(c).Type;
 						if (resourceMap != null
 								? resourceMap.Info.ValuableResourceTypes.Contains(res)
 								: res != null)

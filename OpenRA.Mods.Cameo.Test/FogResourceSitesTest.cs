@@ -82,6 +82,25 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Source("mods/Cameo/Traits/BotModules/TeamResourceView.cs"), Does.Contain("public event Action<CPos> BeliefChanged"));
 		}
 
+		// Slice 8c (rides row fog_resource_view; no new row): the scout's site interest, the influence layer's grid fallback and the spacing advisor's frontage read the team's ore view; a declining seam keeps the live read.
+		[Test]
+		public void TheScoutInfluenceAndSpacingReadsGoThroughTheSeamAndKeepTheLiveReadWhenItDeclines()
+		{
+			var scout = Source("mods/Cameo/Traits/BotModules/ScoutBotModule.cs");
+			Assert.That(scout, Does.Contain("teamMemory = self.Owner.PlayerActor.TraitsImplementing<IBotTeamMemory>().FirstOrDefault();"));
+			Assert.That(scout, Does.Contain("var cells = teamMemory != null && teamMemory.TryResourceIndiceView(resourceMap, i, out var believed) ? believed.Cells : indice.ResourceCellsCount;"));
+
+			var layers = Source("mods/Cameo/Traits/BotModules/BotInfluenceLayers.cs");
+			Assert.That(layers, Does.Contain("int tick, IBotTeamMemory resourceSeam = null)"), "optional: the world-free tests keep their five-argument call");
+			Assert.That(layers, Does.Contain("var cellCount = resourceSeam != null && resourceSeam.TryResourceIndiceView(resourceMap, i, out var believed) ? believed.Cells : indice.ResourceCellsCount;"));
+			Assert.That(Source("mods/Cameo/Traits/BotModules/BotSituation.cs"), Does.Contain(".FirstEnabledTraitOrDefault(), tick, this);"));
+
+			var spacing = Source("mods/Cameo/Traits/BotModules/SpacingAdvisorBotModule.cs");
+			Assert.That(spacing, Does.Contain("teamMemory.TryResourceTypeNow(c, out var seenType, out var seenAmount)"));
+			Assert.That(spacing, Does.Contain("? (seenAmount > 0 ? seenType : null)"));
+			Assert.That(spacing, Does.Contain(": resourceLayer.GetResource(c).Type;"), "the live layer answers whenever the seam declines");
+		}
+
 		[Test]
 		public void TheNowReadTestsVisibilityBeforeItReadsTheLiveValue()
 		{
