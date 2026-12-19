@@ -82,6 +82,8 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 		int raise;
 		int lower;
+		int raiseEvents;
+		int lowerEvents;
 		readonly int minEvidence;
 		readonly Func<bool> armed;
 		readonly Func<LearnGameEnd, double?> rule;
@@ -96,6 +98,15 @@ namespace OpenRA.Mods.CA.Traits
 
 		public int RaiseCount => raise;
 		public int LowerCount => lower;
+
+		/// <summary>MAPFEAT-N3-EVENTS-01: how many raise / lower NOTES the game made (one per call with a positive weight, whatever the weight). RaiseCount / LowerCount add the weights (a weight can be a unit
+		/// cost), so they are evidence mass for the balance rule; the exposure record's <c>events</c> are note counts, the sample size the council weighs a record by. With weight 1 notes the two are equal.</summary>
+		public int RaiseEvents => raiseEvents;
+		public int LowerEvents => lowerEvents;
+
+		/// <summary>The per-game <c>events</c> of this knob for the exposure record: its note counts, or null when nothing was counted (a custom-rule knob that never noted: its evidence is its own counters, not ours).
+		/// A balance-form knob that noted nothing reports (0, 0): it acted and saw no event, which is information.</summary>
+		internal (int Up, int Down)? Events => rule != null && raiseEvents == 0 && lowerEvents == 0 ? null : (raiseEvents, lowerEvents);
 
 		/// <summary>The knob's feature acted in this game (its switch is on); a knob that never acted hands over nothing.</summary>
 		internal bool IsArmed => armed == null || armed();
@@ -115,6 +126,8 @@ namespace OpenRA.Mods.CA.Traits
 		{
 #if CAMEO_DEV_LOGGING
 			raise = LearnRule.Add(raise, weight);
+			if (weight > 0)
+				raiseEvents = (int)Math.Min(LearnRule.CounterCap, (long)raiseEvents + 1);
 #endif
 		}
 
@@ -124,6 +137,8 @@ namespace OpenRA.Mods.CA.Traits
 		{
 #if CAMEO_DEV_LOGGING
 			lower = LearnRule.Add(lower, weight);
+			if (weight > 0)
+				lowerEvents = (int)Math.Min(LearnRule.CounterCap, (long)lowerEvents + 1);
 #endif
 		}
 	}
@@ -211,7 +226,7 @@ namespace OpenRA.Mods.CA.Traits
 					value = null;
 				}
 
-				into.Add(new LearnSignal(k.Name, value));
+				into.Add(new LearnSignal(k.Name, value, k.Events));
 			}
 #endif
 		}
