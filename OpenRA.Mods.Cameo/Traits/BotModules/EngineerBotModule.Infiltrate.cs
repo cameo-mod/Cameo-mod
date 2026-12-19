@@ -23,7 +23,7 @@ using OpenRA.Traits;
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
 	// ENG-ROUTE-02 implements these on the Engineer partial. Each call consumes the existing
-	// SafeRouteCallsPerTick and pass budget. Missing evidence, including a deferral, refuses.
+	// SafeRouteCallsPerTick and pass budget. A deferral preserves an existing mission.
 	public interface IInfiltratorRoute
 	{
 		bool TryRoute(Actor mover, Locomotor locomotor, Actor visibleTarget, out IReadOnlyList<CPos> waypoints, out string refusal);
@@ -51,8 +51,59 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public readonly bool SpyPolicy = false;
 	}
 
+	public enum SpyRouteOutcome { Ready, Deferred, Refused }
+
+	public sealed class SpyRetryMemo
+	{
+		readonly (uint Id, int Wait, long Due)[] slots = new (uint, int, long)[32];
+		int next;
+
+		public bool Waiting(uint id, int now)
+		{
+			foreach (var entry in slots)
+				if (entry.Id == id && now < entry.Due)
+					return true;
+
+			return false;
+		}
+
+		public void Refuse(uint id, int now, int first, int cap, int lease)
+		{
+			var index = -1;
+			for (var i = 0; i < slots.Length; i++)
+				if (slots[i].Wait > 0 && slots[i].Id == id)
+				{
+					index = i;
+					break;
+				}
+
+			if (index < 0)
+			{
+				index = next;
+				next = (next + 1) % slots.Length;
+				slots[index] = default;
+			}
+
+			var prior = slots[index];
+			var wait = InfiltrationRules.Wait(now <= prior.Due + lease ? prior.Wait : 0, first, cap, lease);
+			slots[index] = (id, wait, (long)now + wait);
+		}
+	}
+
 	public static class InfiltrationRules
 	{
+		public static SpyRouteOutcome CheckRoute(IInfiltratorRoute routes, Actor mover, Locomotor locomotor,
+			Actor objective, CPos home, out IReadOnlyList<CPos> path, out string reason)
+		{
+			if (routes.TryRoute(mover, locomotor, objective, out path, out reason) && path != null && path.Count > 0 &&
+				routes.TrySafeExit(mover, locomotor, path[^1], home, out reason))
+				return SpyRouteOutcome.Ready;
+
+			path = null;
+			return reason is "deferred:call_cap" or "deferred:expansion_budget" or "deferred:overrun_wait"
+				? SpyRouteOutcome.Deferred : SpyRouteOutcome.Refused;
+		}
+
 		public static bool Better(int value, uint actor, uint target, int best, uint bestActor, uint bestTarget) =>
 			value > 0 && (value > best || (value == best && (actor < bestActor || (actor == bestActor && target < bestTarget))));
 
@@ -84,8 +135,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		SpyMission spyMission;
 		IInfiltrationPayoff spyPayoff;
 		AblationLatch coreLatch, spyLatch;
-		int spyRetryAt, spyWait;
-		uint spyRefused;
+		int spyCursor;
+		SpyRetryMemo spyRetries;
+
+		// Bind Terra's single sight owner once. The old engine pin has no provider.
+		static class SpySight
+		{
+			public static readonly Func<OpenRA.Player, Actor, bool> CanTarget =
+				typeof(OpenRA.Mods.AS.Traits.ChangeOwnerOnGarrisonerInfo).Assembly
+					.GetType("OpenRA.Mods.AS.Traits.BotOrderSight")?
+					.GetMethod("CanTarget", new[] { typeof(OpenRA.Player), typeof(Actor) })?
+					.CreateDelegate<Func<OpenRA.Player, Actor, bool>>();
+		}
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void SpyReceipt(uint target, string result)
+		{
+#if CAMEO_DEV_LOGGING
+			Log.Write("debug", $"AI ({player.ClientIndex}): spy_mission tick={world.WorldTick} target={target} result={result}");
+#endif
+		}
 
 		bool MissionCoreOn(IBotUnitLeases leases) =>
 			Info.SharedMissionCore && !coreLatch.Off(player, AblationIds.EngineerMissionCore) && PartingLeaseOn &&
@@ -95,9 +164,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool BeginSharedMission(IBotUnitLeases leases, Actor mover, BotLeasePurpose purpose) =>
 			BotMissionLease.Begin(leases, mover, LeaseOwner, purpose, Info.LeaseTicks);
 
-		static bool VisibleEnemy(Actor actor, OpenRA.Player viewer)
+		static bool VisibleEnemy(Actor actor, OpenRA.Player viewer) => CurrentlyEnemy(actor, viewer, SpySight.CanTarget);
+
+		static bool CurrentlyEnemy(Actor actor, OpenRA.Player viewer, Func<OpenRA.Player, Actor, bool> sight)
 		{
-			if (actor == null || !actor.CanBeViewedByPlayer(viewer) || actor.IsDead || !actor.IsInWorld)
+			if (actor == null || sight?.Invoke(viewer, actor) != true || actor.IsDead || !actor.IsInWorld)
 				return false;
 
 			var apparent = actor.EffectiveOwner?.Disguised == true ? actor.EffectiveOwner.Owner : actor.Owner;
@@ -133,8 +204,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (order == null || spyOrders == null || !spyOrders.TryGetValue(order, out var job))
 				return true;
 
+			return ValidMissionOrder(order, job);
+		}
+
+		static bool ValidMissionOrder(Order order, SpyMission job)
+		{
 			var mover = job.Mover;
-			if (mover.IsDead || !mover.IsInWorld || mover.Owner != job.Owner || mover.World.WorldTick >= job.Deadline ||
+			if (mover == null || mover.IsDead || !mover.IsInWorld || mover.Owner != job.Owner || mover.World.WorldTick >= job.Deadline ||
 				!InfiltrationRules.Held(BotUnitLeases.Of(mover.Owner)?.LeaseOf(mover),
 				LeaseOwner, job.Token, job.Revision, mover.World.WorldTick))
 				return false;
@@ -146,9 +222,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void RefuseSpy(uint id)
 		{
-			spyWait = InfiltrationRules.Wait(spyRefused == id ? spyWait : 0, RouteRetryBaseTicksNow(), RouteRetryMaxTicksNow(), Info.LeaseTicks);
-			spyRefused = id;
-			spyRetryAt = world.WorldTick + spyWait;
+			(spyRetries ??= new()).Refuse(id, world.WorldTick, RouteRetryBaseTicksNow(), RouteRetryMaxTicksNow(), Info.LeaseTicks);
+			SpyReceipt(id, "retry");
 		}
 
 		void VisitInfiltration(IBot bot)
@@ -160,20 +235,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			spyPayoff ??= player.PlayerActor.TraitsImplementing<IInfiltrationPayoff>().FirstOrDefault();
 			var bids = spyPayoff?.CurrentBids;
-			if (bids == null || bids.Count > RouteCallCap())
+			if (bids == null || bids.Count == 0)
 				return;
 
 			var best = 0;
 			SpyBid pick = default;
-			for (var i = 0; i < bids.Count; i++)
+			var count = Math.Min(bids.Count, RouteCallCap());
+			if (count < bids.Count)
+				SpyReceipt(0, "scan_capped");
+			for (var i = 0; i < count; i++)
 			{
-				var bid = bids[i];
+				if (spyCursor >= bids.Count)
+					spyCursor = 0;
+				var bid = bids[spyCursor++];
 				var a = bid.Mover;
 				var t = bid.Objective;
 				if (bid.Tick != world.WorldTick || a == null || t == null || IsGone(a) || !a.IsIdle ||
 					a.Info.HasTraitInfo<CapturesInfo>() || a.Info.HasTraitInfo<RepairsBridgesInfo>() ||
 					assigned.ContainsKey(a) || stuckUntil.ContainsKey(a) || leases.LeaseOf(a) != null || !spyPayoff.Exclusive(a) ||
-					!CanEnterSpy(a, t, out var effects) || (t.ActorID == spyRefused && world.WorldTick < spyRetryAt) ||
+					!CanEnterSpy(a, t, out var effects) || spyRetries?.Waiting(t.ActorID, world.WorldTick) == true ||
 					!spyPayoff.TryValue(t, effects, out var value) ||
 					!InfiltrationRules.Better(value, a.ActorID, t.ActorID, best, pick.Mover?.ActorID ?? 0, pick.Objective?.ActorID ?? 0))
 					continue;
@@ -185,16 +265,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (best <= 0 || pick.Mover.TraitOrDefault<Mobile>() is not Mobile mobile || !world.Map.Contains(initialBaseCenter))
 				return;
 
-			if (!routes.TryRoute(pick.Mover, mobile.Locomotor, pick.Objective, out var path, out _) ||
-				path == null || path.Count == 0 || !routes.TrySafeExit(pick.Mover, mobile.Locomotor, path[^1], initialBaseCenter, out _))
+			var result = InfiltrationRules.CheckRoute(routes, pick.Mover, mobile.Locomotor, pick.Objective,
+				initialBaseCenter, out var path, out var reason);
+			if (result != SpyRouteOutcome.Ready)
 			{
-				RefuseSpy(pick.Objective.ActorID);
+				SpyReceipt(pick.Objective.ActorID, reason ?? "invalid_path");
+				if (result == SpyRouteOutcome.Refused)
+					RefuseSpy(pick.Objective.ActorID);
 				return;
 			}
 
-			if (!BeginSharedMission(leases, pick.Mover, BotLeasePurpose.Mission) || leases.LeaseOf(pick.Mover) is not BotLease live ||
-				!InfiltrationRules.Held(live, LeaseOwner, live.Token, live.Revision, world.WorldTick))
+			// A spy only starts on an unleased mover. Retain the acquisition token for rollback.
+			if (leases.LeaseOf(pick.Mover) != null ||
+				!leases.TryClaim(pick.Mover, LeaseOwner, BotLeasePurpose.Mission, Info.LeaseTicks, out var token))
 				return;
+
+			if (leases.LeaseOf(pick.Mover) is not BotLease live ||
+				!InfiltrationRules.Held(live, LeaseOwner, token, live.Revision, world.WorldTick))
+			{
+				if (token > 0)
+					leases.Release(pick.Mover, LeaseOwner, token);
+				SpyReceipt(pick.Objective.ActorID, "claim_invalid");
+				return;
+			}
 
 			spyMission = new SpyMission { Mover = pick.Mover, Objective = pick.Objective, Source = pick.DisguiseSource,
 				Owner = player, Destination = pick.Objective.Location, Token = live.Token, Revision = live.Revision, Deadline = live.ExpiresTick };
@@ -207,17 +300,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				ApproachSpy(bot, path);
 		}
 
+		static void QueueSpyOrder(Order order, SpyMission job, Action<Order> queue)
+		{
+			(spyOrders ??= new()).Add(order, job);
+			queue(order);
+		}
+
 		void SpyIssue(IBot bot, Order order)
 		{
-			(spyOrders ??= new()).Add(order, spyMission);
-			if (!SpyOrderValid(order))
+			if (!ValidMissionOrder(order, spyMission))
 				return;
 
 			// A continuing order must retain its token until dispatch. Engineer PartOrder
 			// refreshes the strict lane. Deadline remains fixed at original acquisition.
 			spyMission.QueuedTick = world.WorldTick;
+			SpyReceipt(spyMission.Objective.ActorID, order.OrderString);
 			var leases = BotUnitLeases.Of(player);
-			PartOrder(bot, leases, spyMission.Mover, order, BotLeasePurpose.Mission);
+			QueueSpyOrder(order, spyMission, queued => PartOrder(bot, leases, spyMission.Mover, queued, BotLeasePurpose.Mission));
 			leases.TryRenewExpected(spyMission.Mover, LeaseOwner, spyMission.Token, BotLeasePurpose.Mission,
 				spyMission.Deadline - world.WorldTick);
 		}
@@ -260,12 +359,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					return;
 
 				job.AwaitDisguise = false;
-				if (!job.Entering && (object)this is IInfiltratorRoute routes && mover.TraitOrDefault<Mobile>() is Mobile mobile &&
-					routes.TryRoute(mover, mobile.Locomotor, job.Objective, out var path, out _) && path != null && path.Count > 0 &&
-					routes.TrySafeExit(mover, mobile.Locomotor, path[^1], initialBaseCenter, out _))
+				if (!job.Entering && (object)this is IInfiltratorRoute routes && mover.TraitOrDefault<Mobile>() is Mobile mobile)
 				{
-					ApproachSpy(bot, path);
-					return;
+					var result = InfiltrationRules.CheckRoute(routes, mover, mobile.Locomotor, job.Objective,
+						initialBaseCenter, out var path, out var reason);
+					if (result == SpyRouteOutcome.Ready)
+					{
+						ApproachSpy(bot, path);
+						return;
+					}
+
+					SpyReceipt(job.Objective.ActorID, reason ?? "invalid_path");
+					if (result == SpyRouteOutcome.Deferred)
+						return;
 				}
 			}
 
