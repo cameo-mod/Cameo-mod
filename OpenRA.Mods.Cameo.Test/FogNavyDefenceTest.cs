@@ -9,8 +9,8 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.CA.Traits.BotModules.Squads;
@@ -39,17 +39,40 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void HiddenCandidatesDoNotChangeTheObservableCounts()
+		public void FogNavyRetreatUsesOnlyOwnedAndVisibleCandidates()
 		{
-			var visible = new[] { (Seen: true, Combatant: true), (Seen: true, Combatant: false) };
-			var withHidden = visible.Concat(new[] { (Seen: false, Combatant: true), (Seen: false, Combatant: false) });
-			var observed = withHidden.Where(a => a.Seen).ToArray();
-			var damage = (int)DamageState.Critical;
+			const int BotPlayer = 1;
+			const int EnemyPlayer = 2;
+			var candidates = new List<(int Owner, bool Visible, bool Combatant)>
+			{
+				(BotPlayer, false, false),
+				(EnemyPlayer, true, true),
+				(EnemyPlayer, false, true),
+				(EnemyPlayer, false, false)
+			};
 
-			Assert.That(NavyPanicCA.ShouldFlee(observed.Count(a => a.Combatant), 1, observed.Length, damage),
-				Is.EqualTo(NavyPanicCA.ShouldFlee(1, 1, 2, damage)));
-			Assert.That(Source("Squads/States/StateBaseCA.cs"),
-				Does.Contain("unit.Owner != squad.Bot.Player && !unit.CanBeViewedByPlayer(squad.Bot.Player)"));
+			(int Observed, int Combatants) Count() => NearbyCombatantsCA.ObservedCounts(
+				candidates, BotPlayer,
+				static (unit, observer) => unit.Owner == observer || unit.Visible,
+				static (unit, _) => unit.Combatant);
+
+			var counts = Count();
+			Assert.That(counts, Is.EqualTo((2, 1)));
+			Assert.That(NavyPanicCA.ShouldFlee(counts.Combatants, 1, counts.Observed, (int)DamageState.Critical), Is.True);
+
+			candidates.RemoveAt(1);
+			counts = Count();
+			Assert.That(counts, Is.EqualTo((1, 0)));
+			Assert.That(NavyPanicCA.ShouldFlee(counts.Combatants, 1, counts.Observed, (int)DamageState.Critical), Is.False);
+		}
+
+		[Test]
+		public void RowOnRetreatUsesTheObservedCountAndPanicDecision()
+		{
+			var source = Source("Squads/States/StateBaseCA.cs").Replace("\r\n", "\n");
+			Assert.That(source, Does.Contain("if (fogHonest)\n\t\t\t\t(observed, combatants) = NearbyCombatantsCA.ObservedCounts("));
+			Assert.That(source, Does.Contain("unit.Owner == owner.Bot.Player || unit.CanBeViewedByPlayer(owner.Bot.Player)"));
+			Assert.That(source, Does.Contain("NavyPanicCA.ShouldFlee(combatants, squad.Units.Count, observed, damage)"));
 		}
 
 		[Test]

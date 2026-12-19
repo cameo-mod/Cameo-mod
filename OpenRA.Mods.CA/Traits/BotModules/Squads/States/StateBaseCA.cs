@@ -273,19 +273,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var observed = units.Count;
 			int combatants;
 			if (fogHonest)
-			{
-				observed = 0;
-				combatants = 0;
-				foreach (var unit in units)
-				{
-					if (unit.Owner != squad.Bot.Player && !unit.CanBeViewedByPlayer(squad.Bot.Player))
-						continue;
-
-					observed++;
-					if (squad.SquadManager.IsPreferredEnemyUnit(unit) && unit.Info.HasTraitInfo<AttackBaseInfo>())
-						combatants++;
-				}
-			}
+				(observed, combatants) = NearbyCombatantsCA.ObservedCounts(
+					units, squad,
+					static (unit, owner) => unit.Owner == owner.Bot.Player || unit.CanBeViewedByPlayer(owner.Bot.Player),
+					static (unit, owner) => owner.SquadManager.IsPreferredEnemyUnit(unit) && unit.Info.HasTraitInfo<AttackBaseInfo>());
 			else
 				combatants = NearbyCombatantsCA.Combatants(squad, units).Count;
 
@@ -529,6 +520,24 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		{
 			return FilterInCandidateOrder(nearby,
 				unit => squad.SquadManager.IsPreferredObservedEnemyUnit(unit) && unit.Info.HasTraitInfo<AttackBaseInfo>());
+		}
+
+		internal static (int Observed, int Combatants) ObservedCounts<T, TObserver>(
+			List<T> candidates, TObserver observer, Func<T, TObserver, bool> isObserved, Func<T, TObserver, bool> isCombatant)
+		{
+			var observed = 0;
+			var combatants = 0;
+			foreach (var candidate in candidates)
+			{
+				if (!isObserved(candidate, observer))
+					continue;
+
+				observed++;
+				if (isCombatant(candidate, observer))
+					combatants++;
+			}
+
+			return (observed, combatants);
 		}
 
 		internal static List<T> FilterInCandidateOrder<T>(IEnumerable<T> candidates, Func<T, bool> isCombatant)
