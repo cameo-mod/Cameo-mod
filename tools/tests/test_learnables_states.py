@@ -15,6 +15,31 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "tools" / "ai" / "learnables.yaml"
 FROZEN = "frozen_until_training_gate"
 SUPERSEDED_PREFIX = "superseded_by "
+NO_PROVIDER = "wired_inert_without_provider"
+# The 20 rows in NO_PROVIDER at the L0 registry truth (cfc49211 with the 108 freezes applied). Pinned by name.
+# A row may leave this state when its provider lands, so the set only shrinks; a row may not enter it unruled.
+NO_PROVIDER_ROWS = frozenset({
+    "air.bomber_aa_risk_weight_permille",
+    "air.bomber_value_weight_permille",
+    "army.engage_line_permille",
+    "crawl.commit_margin_pct",
+    "crawl.contest_line_permille",
+    "crawl.front_cover_radius_cells",
+    "crawl.parity_floor_pct",
+    "crawl.pause_bound_ticks",
+    "crawl.route_discount_permille",
+    "crawl.start_hops",
+    "engineer.route_calls",
+    "harv.value_per_refinery",
+    "power.target_factor",
+    "power.target_margin",
+    "prod_cap.surplus_permille",
+    "scout.region_cooloff_ticks",
+    "tech_contest.escort_speed_floor",
+    "tp.alloc_margin",
+    "unit_effect.type",
+    "wave.min_units_floor",
+})
 
 
 def child(node: miniyaml.Node, key: str) -> miniyaml.Node | None:
@@ -105,6 +130,13 @@ class LearnableStateTruthTests(unittest.TestCase):
                 if name not in source_names:
                     problems.append(f"{entry.key}: owner file missing {name}")
         self.assertEqual(problems, [], "wired rows without a producer")
+
+    def test_no_provider_rows_only_shrink(self):
+        entering = sorted(
+            entry.key for entry in registry_entries()
+            if state_of(entry) == NO_PROVIDER and entry.key not in NO_PROVIDER_ROWS
+        )
+        self.assertEqual(entering, [], "rows entered wired_inert_without_provider; a provider must land first or the row must be frozen")
 
 
 if __name__ == "__main__":
