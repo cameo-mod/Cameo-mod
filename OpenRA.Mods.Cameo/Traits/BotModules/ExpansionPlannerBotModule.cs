@@ -1297,6 +1297,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly OpenRA.Player player;
 		readonly Dictionary<int, int> initialCells = new();
 		readonly Dictionary<int, CPos> initialCenters = new();
+
+		// BWM step 5 slice 8a (row fog_resource_view): the bot's team-memory door, resolved once; null when the bot has none (the live resource layer is read).
+		IBotTeamMemory fogResourceSeam;
+		bool fogResourceSeamResolved;
+
+		IBotTeamMemory FogResourceViewSeam()
+		{
+			if (!fogResourceSeamResolved)
+			{
+				fogResourceSeamResolved = true;
+				fogResourceSeam = player.PlayerActor.TraitsImplementing<IBotTeamMemory>().FirstOrDefault();
+			}
+
+			return fogResourceSeam;
+		}
 		readonly Queue<(int Tick, int Earned)> income = new();
 
 		ResourceMapBotModule resourceMap;
@@ -4956,7 +4971,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			for (var i = 0; i < resourceMap.GetIndicesLength(); i++)
 			{
 				var field = resourceMap.GetIndice(i);
-				if (!FieldPresent(field != null, field?.ResourceCellsCount ?? 0, initialCells.ContainsKey(i)))
+
+				// BWM step 5 slice 8a (row fog_resource_view): with the row on, the field's cells and centre are what the team remembers (the authored start value until a member sees the field again), not the live
+				// resource layer; a field nobody has seen empty is still there. Row off or no team memory: the live values, as before.
+				var liveCells = field?.ResourceCellsCount ?? 0;
+				var liveCenter = field != null ? field.ResourceCellsCenter : default;
+				if (field != null && FogResourceViewSeam() is { } resourceSeam && resourceSeam.TryResourceIndiceView(resourceMap, i, out var seenView))
+				{
+					liveCells = seenView.Cells;
+					liveCenter = seenView.Centre;
+				}
+
+				if (!FieldPresent(field != null, liveCells, initialCells.ContainsKey(i)))
 				{
 					NoteCrawlGoalDrop(i, CrawlLostCause.Depleted);
 					HoldCrawlGoalDrop(i, CrawlLostCause.Depleted);
@@ -4967,15 +4993,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// fixes its value; depletion under the fog is never read (EX-1 adds depletion that was seen).
 				if (!initialCells.TryGetValue(i, out var value))
 				{
-					initialCells[i] = value = field.ResourceCellsCount;
-					initialCenters[i] = field.ResourceCellsCenter;
+					initialCells[i] = value = liveCells;
+					initialCenters[i] = liveCenter;
 				}
 
 				// The centre drifts as the field depletes (the resource map recomputes it every scan), so a refinery near
 				// either the current or the first-seen centre claims it; otherwise a claimed field could look free again.
 				// EX-2d: fully depleted fields report a degenerate live centre — score/aim at the remembered
 				// first-seen centre instead (the field regrows; its location does not move).
-				var center = EffectiveCenter(field.ResourceCellsCount, field.ResourceCellsCenter, initialCenters[i]);
+				var center = EffectiveCenter(liveCells, liveCenter, initialCenters[i]);
 				var claimed = gridRefineries != null
 					? gridRefineries.AnyWithin(center, claimRadiusSquared) || gridRefineries.AnyWithin(initialCenters[i], claimRadiusSquared)
 					: Claimed(center, refineryCells, Info.ClaimRadiusCells)

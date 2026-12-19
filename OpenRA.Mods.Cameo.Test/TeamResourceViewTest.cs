@@ -68,5 +68,19 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(seam, Does.Contain("bool TryResourceIndiceView(ResourceMapBotModule map, int index, out IndiceResourceView view);"));
 			Assert.That(seam, Does.Contain("bool TryResourceAt(CPos cell, out string type, out int amount, out int ageTicks);"));
 		}
+
+		[Test]
+		public void ThePlannerReadsTheFieldCellsAndCentreThroughTheSeamAndKeepsTheLivePathWhenItDeclines()
+		{
+			var src = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
+			var loop = src.Substring(src.IndexOf("for (var i = 0; i < resourceMap.GetIndicesLength(); i++)", StringComparison.Ordinal));
+			loop = loop.Substring(0, loop.IndexOf("SlowCallMark(SlowMarkFields);", StringComparison.Ordinal));
+			Assert.That(loop, Does.Contain("var liveCells = field?.ResourceCellsCount ?? 0;"), "the live value is the default");
+			Assert.That(loop, Does.Contain("FogResourceViewSeam() is { } resourceSeam && resourceSeam.TryResourceIndiceView(resourceMap, i, out var seenView)"));
+			Assert.That(loop, Does.Not.Contain("field.ResourceCellsCount"), "no direct live read is left in the scoring loop");
+			Assert.That(loop, Does.Not.Contain("field.ResourceCellsCenter;\n\t\t\t\t\tinitial"), "the first-seen value comes from the same view");
+			Assert.That(loop, Does.Contain("initialCells[i] = value = liveCells;"));
+			Assert.That(loop, Does.Contain("EffectiveCenter(liveCells, liveCenter, initialCenters[i])"));
+		}
 	}
 }
