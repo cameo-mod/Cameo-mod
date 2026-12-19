@@ -481,7 +481,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheSharedQueueArrayIsKeyedByWorldAsWellAsTick()
 		{
 			var utils = Source("mods/CA/AIUtils.cs");
-			Assert.That(utils, Does.Contain("QueueSnapshots.GetValue(world, static _ => new QueueSnapshot())"));
+			Assert.That(utils, Does.Contain("QueueSnapshots.Get(world, world.WorldTick)"));
 			Assert.That(utils, Does.Contain("foreach (var a in SharedQueues(player.World))"), "FindQueues shares the same keyed array");
 		}
 

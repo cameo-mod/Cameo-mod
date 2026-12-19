@@ -1,4 +1,4 @@
-#region Copyright & License Information
+﻿#region Copyright & License Information
 /**
  * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
  * This file is part of OpenRA Combined Arms, which is free software.
@@ -57,28 +57,35 @@ namespace OpenRA.Mods.CA
 		// allocating a LINQ chain. Cache the global production-queue list once per WorldTick (the
 		// actor set is stable within a tick, and identical on every client, so this is deterministic
 		// and behaviour-preserving) and just filter the cached array per call.
-		sealed class QueueSnapshot
+		internal sealed class QueueSnapshotCache<TKey, TQueue>(Func<TKey, TQueue[]> scan) where TKey : class
 		{
-			public int Tick = -1;
-			public TraitPair<ProductionQueue>[] Queues;
-		}
-
-		// The snapshot contains actors that reference their world. A weak key and its dependent value
-		// allow the world and its snapshot to be collected together when the game releases the world.
-		static readonly ConditionalWeakTable<World, QueueSnapshot> QueueSnapshots = new();
-
-		/// <summary>The shared per-tick array of every player's queues (the T7 census reads it: no second whole-world scan). Callers filter by owner and must not modify it.</summary>
-		public static TraitPair<ProductionQueue>[] SharedQueues(World world)
-		{
-			var snapshot = QueueSnapshots.GetValue(world, static _ => new QueueSnapshot());
-			if (snapshot.Queues == null || snapshot.Tick != world.WorldTick)
+			sealed class Snapshot
 			{
-				snapshot.Queues = world.ActorsWithTrait<ProductionQueue>().ToArray();
-				snapshot.Tick = world.WorldTick;
+				public int Tick;
+				public TQueue[] Queues;
 			}
 
-			return snapshot.Queues;
+			// The queue actors reference their world. The weak key lets that world and its snapshot be collected together.
+			readonly ConditionalWeakTable<TKey, Snapshot> snapshots = new();
+
+			public TQueue[] Get(TKey key, int tick)
+			{
+				var snapshot = snapshots.GetValue(key, static _ => new Snapshot());
+				if (snapshot.Queues == null || snapshot.Tick != tick)
+				{
+					snapshot.Queues = scan(key);
+					snapshot.Tick = tick;
+				}
+
+				return snapshot.Queues;
+			}
 		}
+
+		static readonly QueueSnapshotCache<World, TraitPair<ProductionQueue>> QueueSnapshots =
+			new(static world => world.ActorsWithTrait<ProductionQueue>().ToArray());
+
+		/// <summary>The shared per-tick array of every player's queues (the T7 census reads it: no second whole-world scan). Callers filter by owner and must not modify it.</summary>
+		public static TraitPair<ProductionQueue>[] SharedQueues(World world) => QueueSnapshots.Get(world, world.WorldTick);
 
 		public static IEnumerable<ProductionQueue> FindQueues(Player player, string category)
 		{

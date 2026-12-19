@@ -40,10 +40,10 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheSharedArrayIsPerTickAndPerWorld()
 		{
 			var utils = Source("mods/CA/AIUtils.cs");
-			Assert.That(utils, Does.Contain("ConditionalWeakTable<World, QueueSnapshot> QueueSnapshots"));
-			Assert.That(utils, Does.Contain("QueueSnapshots.GetValue(world, static _ => new QueueSnapshot())"));
-			Assert.That(utils, Does.Contain("if (snapshot.Queues == null || snapshot.Tick != world.WorldTick)"));
-			Assert.That(utils, Does.Contain("snapshot.Queues = world.ActorsWithTrait<ProductionQueue>().ToArray();"), "the same pairs, in the same order, as the walks it replaces");
+			Assert.That(utils, Does.Contain("ConditionalWeakTable<TKey, Snapshot> snapshots"));
+			Assert.That(utils, Does.Contain("QueueSnapshots.Get(world, world.WorldTick)"));
+			Assert.That(utils, Does.Contain("if (snapshot.Queues == null || snapshot.Tick != tick)"));
+			Assert.That(utils, Does.Contain("new(static world => world.ActorsWithTrait<ProductionQueue>().ToArray());"), "the same pairs, in the same order, as the walks it replaces");
 		}
 	}
 }

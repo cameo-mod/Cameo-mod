@@ -19,6 +19,9 @@ namespace OpenRA.Mods.CA.Widgets.Logic
 	{
 		readonly ProductionTabsCAWidget tabs;
 		readonly World world;
+		readonly ProductionPaletteWidget palette;
+		readonly Action<int, int> updateBackground;
+		readonly SubscriptionCleanup subscriptions;
 
 		void SetupProductionGroupButton(ProductionTypeButtonWidget button)
 		{
@@ -53,7 +56,8 @@ namespace OpenRA.Mods.CA.Widgets.Logic
 			tabs = widget.Get<ProductionTabsCAWidget>("PRODUCTION_TABS");
 			world.ActorAdded += tabs.ActorChanged;
 			world.ActorRemoved += tabs.ActorChanged;
-			Game.BeforeGameStart += UnregisterEvents;
+			subscriptions = new SubscriptionCleanup(UnregisterEvents);
+			Game.BeforeGameStart += subscriptions.Dispose;
 
 			var typesContainer = Ui.Root.Get(tabs.TypesContainer);
 			foreach (var i in typesContainer.Children)
@@ -62,21 +66,22 @@ namespace OpenRA.Mods.CA.Widgets.Logic
 			var background = Ui.Root.GetOrNull(tabs.BackgroundContainer);
 			if (background != null)
 			{
-				var palette = tabs.Parent.Get<ProductionPaletteWidget>(tabs.PaletteWidget);
+				var productionPalette = tabs.Parent.Get<ProductionPaletteWidget>(tabs.PaletteWidget);
+				palette = productionPalette;
 				var icontemplate = background.Get("ICON_TEMPLATE");
 
-				Action<int, int> updateBackground = (oldCount, newCount) =>
+				updateBackground = (oldCount, newCount) =>
 				{
 					background.RemoveChildren();
 
 					for (var i = 0; i < newCount; i++)
 					{
-						var x = i % palette.Columns;
-						var y = i / palette.Columns;
+						var x = i % productionPalette.Columns;
+						var y = i / productionPalette.Columns;
 
 						var bg = icontemplate.Clone();
-						bg.Bounds.X = palette.IconSize.X * x;
-						bg.Bounds.Y = palette.IconSize.Y * y;
+						bg.Bounds.X = productionPalette.IconSize.X * x;
+						bg.Bounds.Y = productionPalette.IconSize.Y * y;
 						background.AddChild(bg);
 					}
 				};
@@ -91,14 +96,28 @@ namespace OpenRA.Mods.CA.Widgets.Logic
 		protected override void Dispose(bool disposing)
 		{
 			if (disposing)
-				UnregisterEvents();
+				subscriptions.Dispose();
 
 			base.Dispose(disposing);
 		}
 
+		internal sealed class SubscriptionCleanup(Action unsubscribe) : IDisposable
+		{
+			Action pending = unsubscribe;
+
+			public void Dispose()
+			{
+				var cleanup = pending;
+				pending = null;
+				cleanup?.Invoke();
+			}
+		}
+
 		void UnregisterEvents()
 		{
-			Game.BeforeGameStart -= UnregisterEvents;
+			Game.BeforeGameStart -= subscriptions.Dispose;
+			if (palette != null)
+				palette.OnIconCountChanged -= updateBackground;
 			world.ActorAdded -= tabs.ActorChanged;
 			world.ActorRemoved -= tabs.ActorChanged;
 		}
