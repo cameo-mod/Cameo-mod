@@ -1,0 +1,258 @@
+{
+  "source_commit": "6278225df00c0aa0356961036c44670847321027",
+  "routes": {
+    "ra1_soviets_heavytank": {
+      "105mmThermobaric": "ra1_soviets_heavytank_105mmthermobaric"
+    },
+    "ra1_allies_bastionartillerybunker": {
+      "155mmBastionCryo": "ra1_allies_bastionartillerybunker_155mmbastioncryo"
+    },
+    "td_gdi_apc": {
+      "APCGun_AA": "td_gdi_apc_apcgun_AA"
+    },
+    "td_nod_lasertrooper": {
+      "BlackHandLaser": "td_nod_lasertrooper_blackhandlaser"
+    },
+    "td_gdi_boxer": {
+      "BoxerCannon_AA": "td_gdi_boxer_boxercannon_AA"
+    },
+    "td_nod_buggymkii": {
+      "FireballLauncherBuggy2": "td_nod_buggymkii_fireballlauncherbuggy2"
+    },
+    "ra1_soviets_hindattackhelicopter": {
+      "HindMissilesThermobaric": "ra1_soviets_hindattackhelicopter_hindmissilesthermobaric"
+    },
+    "ra1_soviets_gatlingtank": {
+      "IncendiaryRAGatlingTankCannon_AA": "ra1_soviets_gatlingtank_incendiaryragatlingtankcannon_AA"
+    },
+    "ra1_soviets_kamovattackhelicopter": {
+      "KamovMissilesTesla": "ra1_soviets_kamovattackhelicopter_kamovmissilestesla"
+    },
+    "ra1_soviets_kotinnucleartank": {
+      "KotinCannon": "ra1_soviets_kotinnucleartank_kotincannon",
+      "KotinCannonNuclearShell": "ra1_soviets_kotinnucleartank_kotincannonnuclearshell"
+    },
+    "td_nod_lighttankmkii": {
+      "LightTank2Cannon": "td_nod_lighttankmkii_lighttank2cannon",
+      "LightTank2Missiles": "td_nod_lighttankmkii_lighttank2missiles"
+    },
+    "ra1_allies_cargoplanebomber": {
+      "ParaBombCryo": "ra1_allies_cargoplanebomber_parabombcryo"
+    },
+    "td_gdi_humveemkii": {
+      "RocketsHumvee2AMT_AA": "td_gdi_humveemkii_rocketshumvee2amt_AA"
+    },
+    "ra1_soviets_v2rocketlauncher": {
+      "SCUDThermobaric": "ra1_soviets_v2rocketlauncher_scudthermobaric"
+    },
+    "td_nod_specterartillery": {
+      "SpecterArtilleryShell": "td_nod_specterartillery_specterartilleryshell",
+      "SpecterArtilleryShellUpgrade": "td_nod_specterartillery_specterartilleryshellupgrade"
+    },
+    "ra1_soviets_migattackbomber": {
+      "ThermobaricMaverick": "ra1_soviets_migattackbomber_thermobaricmaverick"
+    },
+    "td_nod_gunturret": {
+      "TurretGunBlackMarket": "td_nod_gunturret_turretgunblackmarket"
+    },
+    "ra1_soviets_volkov": {
+      "VolkovMagneticWeaponIncendiaryNuclearShells": "ra1_soviets_volkov_volkovmagneticweaponincendiarynuclearshells",
+      "VolkovMagneticWeaponIncendiaryTesla": "ra1_soviets_volkov_volkovmagneticweaponincendiarytesla"
+    },
+    "ra1_soviets_nuclearyak": {
+      "YakNuclearBomb": "ra1_soviets_nuclearyak_yaknuclearbomb"
+    },
+    "ra1_soviets_v1rockettruck": {
+      "v1rockets": "ra1_soviets_v1rockettruck_v1rockets"
+    }
+  },
+  "all_weapon_hashes": {
+    "105mmThermobaric": "4166f8764d455f651d0d20a1aec1e26408b5f6ecb67b5e7786c4b1a0016feff4",
+    "155mmBastionCryo": "d4d2e6eb030e66e3b18a510b67c8ab916a94ad9af2ac50c7e4b4f742cbc7b6bb",
+    "APCGun_AA": "f37471a70e9ab4adfcd864c6429ee4bbafd330be2981ddf1d3152b38b7f34fc8",
+    "BlackHandLaser": "797882cd6f30d80abe84d9948ddeb08e0e4cb0937f3980884e4f1fcda0f8370d",
+    "BoxerCannon_AA": "87a1f9addc9db25bc4443c169d0867864f51be6800817508f616a97e9c043f5d",
+    "FireballLauncherBuggy2": "fe8be2387caf8641b951fd249cb23a26f76a23eb2e8f98796a1beef38f2cbbf4",
+    "HindMissilesThermobaric": "e3e571395f6cb2cd705ebaf6632575dfed804f45058d342fd9367331c5a49b4a",
+    "IncendiaryRAGatlingTankCannon_AA": "ade4f1dd9a3e8dc76502a02d187eccfe6e94c0b61fd2bc89e2a65d20a8d4efb5",
+    "KamovMissilesTesla": "9f9d07e9c6539dd802bce077929213501ed95bd913a94d67a35809703823d58a",
+    "KotinCannon": "80e95befd4f779e4f9fc27212f8acf4fc3a5a9ff6f619d7dab6804312242eeb5",
+    "KotinCannonNuclearShell": "85eacd05ff6d9572ad9b92913a42e520347782d5f442ce12c8a0ca4f06bfe226",
+    "LightTank2Cannon": "31edf384e407960d560bfa05d44bb791cc4c706417a6575e1c6abac3088f4a9d",
+    "LightTank2Missiles": "09affef6a760cbbfb1b1beecccaf32709d4fd451f665f8209a58e3dbfff280c6",
+    "ParaBombCryo": "774d0a0578b6a850ba7b690fe3d4e0dc58d853146b1408b507f607aa1bec5bee",
+    "RocketsHumvee2AMT_AA": "0a9266cfb47e495d4bd7925b8b5d77f506a387991b819e30c48ad8d42d1cf6fe",
+    "SCUDThermobaric": "c68d887fa6f0bfef96bdd5d48e4602b02500a3c24ee798374fefc3a43ad542bb",
+    "SpecterArtilleryShell": "64678ff26ce9724f0f60935876c7d8514959b50d7d386cb7c10b42b71eb29700",
+    "SpecterArtilleryShellUpgrade": "8ee089c381d31cba8153fba212ff88a2ffefbab86438c9b7d0cf0d50609e18cb",
+    "ThermobaricMaverick": "b812f80c4ae93576e771982865f8eec57566d65cb84c5248b4842afa9bbdf509",
+    "TurretGunBlackMarket": "8ffc06c8e42bb270c04859c6021f4c3cfcd4f280d5229a43a0be988e46195c45",
+    "VolkovMagneticWeaponIncendiaryNuclearShells": "28a8e3205f7f5dcaf8df04ed2a8aea9b7e44d3f75323e3298a2acfdb1caefe47",
+    "VolkovMagneticWeaponIncendiaryTesla": "8009ee6438d89c846ce9dc3cf6977b23535abfecf7ccaedbda0b60a744a6946f",
+    "YakNuclearBomb": "29dc5ef8f06e20fe75ffe3c47b1854a37c3aa8744b60603b3c8051740dcc290d",
+    "v1rockets": "b8e533064a272829ed2f581095d124b2da38f1fd8c429959f716beaf2356d979"
+  },
+  "all_actor_hashes": {
+    "ra1_soviets_heavytank": "b3b422745d5dee919cf84c49213ff5e6d9273ce11e152518c29908d973149fd1",
+    "ra1_allies_bastionartillerybunker": "ffad340d516a6da0a4057f5eba0ec9c3e42d4bc3aa88c82d963db4b7c407d7f4",
+    "td_gdi_apc": "e94a07b89d87939185d897ed5ffea659087c418c9b00944fd21a278e79f2326d",
+    "td_nod_lasertrooper": "39663725288738fe1c2a600bc0ae3fabf739e0c685810c41f9920e7626118591",
+    "td_gdi_boxer": "9302b721f459f1f1785bade9d3f9038faf2995775bab2f4f5d0e1283c5de9715",
+    "td_nod_buggymkii": "4be5f5ac604cc6d39594d7a4929805ea3f60b97a2f04d20a3825d8e62c109065",
+    "ra1_soviets_hindattackhelicopter": "7014070aad6f120aabbb0f26c7bc319f17f6cfe206b61b3d3eec4182441176eb",
+    "ra1_soviets_gatlingtank": "8f35b619d14feff53ade7e64dc76554fa5ab50f810c90ff4d8e7d9019a2e52a7",
+    "ra1_soviets_kamovattackhelicopter": "d46e9ca9898c4293dd823cf371f0d116169982cc6471bba1d967feab2e1ed9d4",
+    "ra1_soviets_kotinnucleartank": "196ccbf57dfb1f3a4c1f632ab972543bcc8d1b69f6943b5e45b229a55da29d67",
+    "td_nod_lighttankmkii": "a599d9157030a76eb398b5f36978bbf765e44360003b0bc5037e8f3921570fb9",
+    "ra1_allies_cargoplanebomber": "6ad70c9b7f92200ae87c4cad27e8a3b05dce3ee3498dbb42eb7a5e54b222c471",
+    "td_gdi_humveemkii": "fdd2e3f139d5e9c7608118936dc02232df4e28fddc7aa5e238057e58e82d1f4e",
+    "ra1_soviets_v2rocketlauncher": "3c7289c35bf17e7d6ea11c60dd1c469b214485f0f7c2ba9a79fba6ff16be82b0",
+    "td_nod_specterartillery": "43ba39af142120205cb27aa0d8a8bf443155ef192acfd9e03154a3703ec4dad2",
+    "ra1_soviets_migattackbomber": "78b86fbcd9d8fa872c4705e66e0560307c30a45f91fb743c89ae52206658e967",
+    "td_nod_gunturret": "d2fa600a31f135315822fa1024f78afd9b6fa3ee1ef3ba48ea5b1da9d2a65666",
+    "ra1_soviets_volkov": "f56141d8978579e10a1ee11f8cc2d224de9e03836a80f9f73b1d3d95ce1e88b7",
+    "ra1_soviets_nuclearyak": "b711df9e9166841bb96fc3cda14d83b47afcd5ae708bc668d5010853cdff1b86",
+    "ra1_soviets_v1rockettruck": "a3beb5d23945cb026ef83cfb442c300ef4271180c36dc6cb7b4aa24e08dec8a3"
+  },
+  "raw_ordered_hashes": {
+    "105mmThermobaric": "bbb49e0d8bd2a7539b9e2282e1371ef578a4a27752c1d69126c5804989c035c1",
+    "155mmBastionCryo": "bfef4fae3702fbc0aaceeda9f1c7b447c1d87e3237aa0c92b8f59a18c82c59a6",
+    "APCGun_AA": "f9d9c5cdc0091336cdcd047a1b1d7f9ba99f25e94485645f6eed2683567b94b5",
+    "BlackHandLaser": "dc627fa3770bbfcd826bbd69a212229abdea42c5f4373bc11b2e427bdc956a23",
+    "BoxerCannon_AA": "40241720ccda2156ca293f407ef95a847d01c96bdd019ff504612aa2ae7526de",
+    "FireballLauncherBuggy2": "34a814a20d94f92ea368d28dcb0e035a0d17129c4d5f56dad5b9763d99de3eac",
+    "HindMissilesThermobaric": "64e34659c82d07a3e08a17d54667caa3d1b2a4373bf6730a312029081ffe1fe4",
+    "IncendiaryRAGatlingTankCannon_AA": "f41fd4445bc0510767cc6fc02bf19f72f1d8df5483eec0029dbd3dcfd47660cd",
+    "KamovMissilesTesla": "6e391a0a8b6e33dab1588820fbbe8a57b1539762065086544dc369a8d606037b",
+    "KotinCannon": "f94c4a7e0a4397de0ab88a42dea9a8f4a6985a6c0d4e030906853ada2ca581bc",
+    "KotinCannonNuclearShell": "815629157fec0fcec6fe53b211155324b22b733b824966b0747be651265fdbea",
+    "LightTank2Cannon": "42e77a3faf66b96e3b8b9c1994eadee58b249dfe0ab702315fad093a057c72fc",
+    "LightTank2Missiles": "baa6cbe20cffc29f8b49d8232e2c516bc2c0864c55479517a6cf1eb83f14e52a",
+    "ParaBombCryo": "10c28b8498e09597e7e8606432261d302f1254234f9d4ac9df794ef118213eae",
+    "RocketsHumvee2AMT_AA": "971658d9d5d30dd96506f8f89d93700f38b854c4b273d9a5c07d6650359d98e3",
+    "SCUDThermobaric": "ff879611dbaf832b10c3283b2f4a4ba2673b28ae2fc0f1eb20f1f8486fc461ff",
+    "SpecterArtilleryShell": "ef4a5defa0d0c943f98c5651751684a684deeb073b8f446750bc09d9a5811310",
+    "SpecterArtilleryShellUpgrade": "7c1887542ecd5c5b0def00276f30f340c308ae03267ebe9c41e15628b95c8775",
+    "ThermobaricMaverick": "decc608fc61b336ff52131f5c58f5a3bcf71d60cb128c028abe01d71d592c253",
+    "TurretGunBlackMarket": "ee3cdc384003f76d6e1a9c5a1c600fac2adc53b37b831ee0e553070d39bb3384",
+    "VolkovMagneticWeaponIncendiaryNuclearShells": "6b10fa5f828090fb8a151f7888ccbc8024f2d471fdbd045ea64440adc532de4f",
+    "VolkovMagneticWeaponIncendiaryTesla": "e87a6d7537dc3b5ccdf8b8f84faf72727d9d75cde2d60e437d7811cc73783770",
+    "YakNuclearBomb": "3d2e0e0619b8f99dd8ee45ed9ed61f3f18aff9023bc1928b64f24d77aaee3a37",
+    "v1rockets": "21bcbadf76033556f0e5056bc9904db9a473e53bb3cef18a4e2b3e1e05d4d971"
+  },
+  "resolved_ordered_hashes": {
+    "105mmThermobaric": "342db227a42bfa9d680e8b02a6d315b11777bcf4e1adc063934e675eef9bc9d4",
+    "155mmBastionCryo": "cb871e6c2ab4243ea7e32510ce6aa530b9344966f847ce6f4bdaabb63b0a299a",
+    "APCGun_AA": "be3b3a0b4f1577fc524ba61ca2e5d38b903b7d15652b0d323270788b957a5659",
+    "BlackHandLaser": "6b1d23fb19d6c6d9728febd0936c4dd11b400b82322ba352b84da9ce18be5a5c",
+    "BoxerCannon_AA": "f1e2017e7a1aa759fea389b3f01f466a94451772d3ed9343c85a3e8523414d72",
+    "FireballLauncherBuggy2": "a8ccc0d66ce873982e5a7748aa7ad7e419638a22d60e83c4976907f7f3b67573",
+    "HindMissilesThermobaric": "82d02828919160ae9e7ce3b5899179a6141966eeaa54bbf1322d29737843278b",
+    "IncendiaryRAGatlingTankCannon_AA": "2889de9d8d99fe6be360b811b6fae3aa2be7956028ab1360dea1b211c8828444",
+    "KamovMissilesTesla": "3adab94b904a88a626a41957648fe32b22d19f690c47ecd0d91e138ec7338e57",
+    "KotinCannon": "416d343bc21b3d684fe926682a11be6c29158248298314e8d428a47e2b3a1df2",
+    "KotinCannonNuclearShell": "7f07658d35dfdfff6be59744d81ee1e2100e85c27270a7a699fa4de7bd312feb",
+    "LightTank2Cannon": "bcb6716fdaf0d00ec8c18e27090b0b388e7a7fe4f2dd389a0602a25334dd47e4",
+    "LightTank2Missiles": "69ecbcfb4e2942acc96d4475e46d6d3419f504cff2d8b79b66f113d32daf4211",
+    "ParaBombCryo": "9c60e4a1e060cf2a70c48839b96edf1fc23126a63086c476725ead820d9b0a20",
+    "RocketsHumvee2AMT_AA": "d9b0966069398a6e4f07910501a6837534f7fd29f3807877ecd85a32a75bec88",
+    "SCUDThermobaric": "8632d3e7507131f205e915f84136e9f0fb8595990ae195892f36d56bfb37312e",
+    "SpecterArtilleryShell": "13abf3a243425d87bfe3e399748287e9a5163787c9418d0da6cfc3857486c586",
+    "SpecterArtilleryShellUpgrade": "b0a2a94e08a597381bf975fd64312a50b2d8a4ce7bca19e8438d6d2b110c9a0d",
+    "ThermobaricMaverick": "67c0ba9ab4d7b33c516b87527c3d873ea78ad6f4045a3f3e41490ed0c24d3f06",
+    "TurretGunBlackMarket": "5b9e43bdcc8e8e2714bb4ac405f3c383081eb7cbee747c65fae8865c97f98ad1",
+    "VolkovMagneticWeaponIncendiaryNuclearShells": "61088318de973629fef48ee847d246957b46fc8368b847f25032febebeb9a390",
+    "VolkovMagneticWeaponIncendiaryTesla": "2a2b150d09bca1abea114f46a55505d1c3c0714765dc94b733ad9b14991ba6be",
+    "YakNuclearBomb": "a85caab7f2f693f8444c1f83fc4635cd80ca9978b5a111a58ad4ad9f267c4c94",
+    "v1rockets": "e076067dbbce6b47c660c5ebf0b6bea3a8bb8918de867a52ddddbf3ef71edd52"
+  },
+  "raw_consumers": {
+    "105mmThermobaric": [
+      "actor/ra1_soviets_heavytank/Armament@Upgrade/Weapon",
+      "actor/ra1_soviets_heavytank/WithMuzzleSmoke/Weapons"
+    ],
+    "155mmBastionCryo": [
+      "actor/ra1_allies_bastionartillerybunker/Armament@Upgrade/Weapon"
+    ],
+    "APCGun_AA": [
+      "actor/td_gdi_apc/Armament@SECONDARY/Weapon"
+    ],
+    "BlackHandLaser": [
+      "actor/td_nod_lasertrooper/Armament@PRIMARY/Weapon",
+      "actor/td_nod_lasertrooper/Armament@Garrison/Weapon"
+    ],
+    "BoxerCannon_AA": [
+      "actor/td_gdi_boxer/Armament@AA/Weapon"
+    ],
+    "FireballLauncherBuggy2": [
+      "actor/td_nod_buggymkii/Armament@Upgrade/Weapon"
+    ],
+    "HindMissilesThermobaric": [
+      "actor/ra1_soviets_hindattackhelicopter/Armament@MissilesHE/Weapon",
+      "actor/ra1_soviets_hindattackhelicopter/Armament@MissilesHERocketPod1/Weapon",
+      "actor/ra1_soviets_hindattackhelicopter/Armament@MissilesHERocketPod2/Weapon"
+    ],
+    "IncendiaryRAGatlingTankCannon_AA": [
+      "actor/ra1_soviets_gatlingtank/Armament@UpgradeAA/Weapon"
+    ],
+    "KamovMissilesTesla": [
+      "actor/ra1_soviets_kamovattackhelicopter/Armament@MissilesUpgrade/Weapon",
+      "actor/ra1_soviets_kamovattackhelicopter/Armament@MissilesUpgradeRocketPod1/Weapon",
+      "actor/ra1_soviets_kamovattackhelicopter/Armament@MissilesUpgradeRocketPod2/Weapon"
+    ],
+    "KotinCannon": [
+      "actor/ra1_soviets_kotinnucleartank/Armament/Weapon",
+      "actor/ra1_soviets_kotinnucleartank/FireWarheadsOnDeath/Weapon"
+    ],
+    "KotinCannonNuclearShell": [
+      "actor/ra1_soviets_kotinnucleartank/Armament@Upgrade/Weapon",
+      "actor/ra1_soviets_kotinnucleartank/FireWarheadsOnDeath@Upgrade/Weapon"
+    ],
+    "LightTank2Cannon": [
+      "actor/td_nod_lighttankmkii/Armament/Weapon"
+    ],
+    "LightTank2Missiles": [
+      "actor/td_nod_lighttankmkii/Armament@Missile/Weapon"
+    ],
+    "ParaBombCryo": [
+      "actor/ra1_allies_cargoplanebomber/Armament@Cryo/Weapon"
+    ],
+    "RocketsHumvee2AMT_AA": [
+      "actor/td_gdi_humveemkii/Armament@AdvancedMissileTargetingAA/Weapon"
+    ],
+    "SCUDThermobaric": [
+      "actor/ra1_soviets_v2rocketlauncher/Armament@HE/Weapon",
+      "actor/ra1_soviets_v2rocketlauncher/FireWarheadsOnDeath@HE/Weapon"
+    ],
+    "SpecterArtilleryShell": [
+      "actor/td_nod_specterartillery/Armament/Weapon",
+      "actor/td_nod_specterartillery/FireWarheadsOnDeath/Weapon"
+    ],
+    "SpecterArtilleryShellUpgrade": [
+      "actor/td_nod_specterartillery/Armament@Upgrade/Weapon",
+      "actor/td_nod_specterartillery/FireWarheadsOnDeath@Upgrade/Weapon"
+    ],
+    "ThermobaricMaverick": [
+      "actor/ra1_soviets_migattackbomber/Armament@NuclearUpgrade1/Weapon",
+      "actor/ra1_soviets_migattackbomber/Armament@NuclearUpgrade2/Weapon"
+    ],
+    "TurretGunBlackMarket": [
+      "actor/td_nod_gunturret/Armament@Upgrade/Weapon"
+    ],
+    "VolkovMagneticWeaponIncendiaryNuclearShells": [
+      "actor/ra1_soviets_volkov/Armament@IncendiaryNuclearShells/Weapon",
+      "actor/ra1_soviets_volkov/Armament@GARRISONEDIncendiaryNuclearShells/Weapon"
+    ],
+    "VolkovMagneticWeaponIncendiaryTesla": [
+      "actor/ra1_soviets_volkov/Armament@IncendiaryTesla/Weapon",
+      "actor/ra1_soviets_volkov/Armament@GARRISONEDIncendiaryTesla/Weapon"
+    ],
+    "YakNuclearBomb": [
+      "actor/ra1_soviets_nuclearyak/Armament@BOMBS/Weapon"
+    ],
+    "v1rockets": [
+      "actor/ra1_soviets_v1rockettruck/Armament/Weapon",
+      "actor/ra1_soviets_v1rockettruck/FireWarheadsOnDeath/Weapon"
+    ]
+  }
+}
