@@ -19,7 +19,7 @@ namespace OpenRA.Mods.CA.Traits
 	/// share. A defence is therefore never counted twice. Off the flag (FightQuoteOne) no caller reads it.
 	/// E1-d: ScaleAtPlace, the square-law scale of a ratio by the enemy strength at the place, is the one owner of the enemy strength at a place as well.
 	/// </summary>
-	public static partial class BotFightQuote
+	public static class BotFightQuote
 	{
 		/// <summary>The learned unlocated share (row est.fight_unlocated_permille, rank 171; prior 500, bounds 0-1000).</summary>
 		public const string FightUnlocatedKnob = "est.fight_unlocated_permille";

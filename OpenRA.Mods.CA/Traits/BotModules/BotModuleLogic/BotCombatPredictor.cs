@@ -524,7 +524,7 @@ namespace OpenRA.Mods.CA.Traits
 	/// HP share (no focus fire, no range or terrain advantage — deliberately simple; learned per-type factors
 	/// correct it later, CA-1b).
 	/// </summary>
-	public static partial class BotCombatPredictor
+	public static class BotCombatPredictor
 	{
 		public readonly record struct Prediction(double Ratio, double OwnSurvivingFraction, double EnemySurvivingFraction)
 		{
