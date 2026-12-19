@@ -464,14 +464,16 @@ class TestC(unittest.TestCase):
             self.assertEqual(bc.c_kernel(q, row, unit), max(0, 1000 - d), row)
 
     def test_evaluate_c_refuses_identity_terms_that_reach_h(self):
-        """Fable C1 (12-19): rulings 01 Q5 (identities never zero a weight) holds for every parameter set, not only the module constants."""
+        """Fable C1 (12-19): rulings 01 Q5 (identities never zero a weight) holds for every parameter set, not only the module constants.
+        The Orchestrator's bounds (12-19): h in 1000..8000, every delta in 0..1000."""
         run = Run()
         ctx = duel_ctx("f1", "e1")
-        for h, deltas in ((750, (250, 250, 250)), (500, (250, 250, 250)), (1, (0, 0, 1)), (1000, (1000, 0, 0))):
+        for h, deltas in ((750, (250, 250, 250)), (500, (250, 250, 250)), (1, (0, 0, 1)), (1000, (1000, 0, 0)), (999, (0, 0, 0)),
+                          (8001, (0, 0, 0)), (8000, (1001, 0, 0)), (1200, (400, 400, 400))):
             params = dict(bc.C_PARAMS, h=h, delta_f=deltas[0], delta_s=deltas[1], delta_e=deltas[2])
             with self.assertRaises(ValueError, msg=(h, deltas)):
                 bc.evaluate_c(run.state, KNOB, ANY, ctx, 1000, params)
-        ok = dict(bc.C_PARAMS, h=751)
+        ok = dict(bc.C_PARAMS, h=1000)  # the Orchestrator's minimum (12-19); 250 x 3 < 1000
         self.assertEqual(bc.evaluate_c(run.state, KNOB, ANY, ctx, 1000, ok)["reasons"], ["support", "mass"])
 
     def test_an_append_on_every_evidence_game_and_eviction_of_exactly_the_lowest_seq(self):

@@ -132,6 +132,9 @@ BANK_K = 64  # design 02 section 6: game slots per (table, knob); lowered only b
 C_V_PRIOR = 1000  # the authored value, not A's (design 02 4.5)
 C_TAU_PM = 2000  # learn.c.tau prior: 2 game-equivalents in game-permille (design 01 5.3, contract 13)
 C_H_PM = 2000  # learn.c.h (rank 413, Orchestrator 12-19): the kernel bandwidth in permille of a map unit; starting value, learnable
+C_H_MIN = 1000  # learn.c.h bounds (Orchestrator 12-19): 1000..8000; a safety bound, never learned past
+C_H_MAX = 8000
+C_DELTA_MAX = 1000  # learn.c.delta_f/s/e bounds 0..1000
 C_DELTA_F = 250  # learn.c.delta_f (rank 414, Orchestrator 12-19): own-faction mismatch distance; starting value, learnable
 C_DELTA_S = 250  # learn.c.delta_s (rank 415): observed-style mismatch distance; starting value, learnable
 C_DELTA_E = 250  # learn.c.delta_e (rank 416): enemy mismatch distance x (1 - share overlap); starting value, learnable
@@ -168,8 +171,10 @@ def _check_kappa(kappa):
 def _check_c_params(params):
     if set(params) != set(C_PARAMS) or not all(_is_int(params[k]) for k in C_PARAMS):
         raise ValueError("C's parameters are the ints %s" % ", ".join(sorted(C_PARAMS)))
-    if params["tau"] < 0 or params["h"] <= 0 or min(params["delta_f"], params["delta_s"], params["delta_e"]) < 0:
-        raise ValueError("C's parameters: tau >= 0, h > 0, every delta >= 0")
+    deltas = (params["delta_f"], params["delta_s"], params["delta_e"])
+    if params["tau"] < 0 or not C_H_MIN <= params["h"] <= C_H_MAX or min(deltas) < 0 or max(deltas) > C_DELTA_MAX:
+        raise ValueError("C's parameters: tau >= 0, h in %d..%d, every delta in 0..%d (Orchestrator 12-19)"
+                         % (C_H_MIN, C_H_MAX, C_DELTA_MAX))
     if params["delta_f"] + params["delta_s"] + params["delta_e"] >= params["h"]:
         raise ValueError("C's parameters: delta_f + delta_s + delta_e < h (rulings 01 Q5: identities never zero a weight; Fable C1)")
 
@@ -611,7 +616,8 @@ def c_distance(query, row, params=C_PARAMS):
 
 def c_kernel(query, row, params=C_PARAMS):
     """The triangular kernel with bandwidth h (Orchestrator ruling 2, 12-19): k = max(0, 1000 - RoundHalfAway(1000 x d / h)) in 0..1000;
-    0 when either context is unknown (contract 13). h = 1000 gives 1000 - d; h = 500 gives contract 13's 1000 - 2d: one formula."""
+    0 when either context is unknown (contract 13). h = 1000 gives 1000 - d; h = 500 gives contract 13's 1000 - 2d: one formula
+    (the kernel itself takes any h > 0; evaluate_c accepts learn.c.h in 1000..8000 only, Orchestrator 12-19)."""
     if not query.known() or not row.known() or len(query.phi) != len(row.phi):
         return 0
     return max(0, PERMILLE - _round_fraction(c_distance(query, row, params) * PERMILLE / params["h"]))

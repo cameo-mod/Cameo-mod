@@ -2750,10 +2750,10 @@ learnables:
         state: frozen_until_training_gate
     learn.c.h:
         rank: 413
-        name: "Bandwidth of C's triangular kernel in permille of a map unit: k = max(0, 1000 - RoundHalfAway(1000 x d / h)) (LEARN_COUNCIL design 02 sections 4.5 and 6, contract 13; Orchestrator ruling 2 and rank 12-19). h = 1000 gives 1000 - d, h = 500 gives contract 13's 1000 - 2d. Starting value 2000; must stay above delta_f + delta_s + delta_e so identities never zero a weight (rulings 01 Q5): the fitter refuses a parameter set with delta_f + delta_s + delta_e >= h (Fable C1). Max 8000 is a registry bound, not a ruling. FROZEN until the training gate; read by the offline fitter only (tools/ai/learn_council_bc.py), the C# owner mirrors the prior. Never reset"
+        name: "Bandwidth of C's triangular kernel in permille of a map unit: k = max(0, 1000 - RoundHalfAway(1000 x d / h)) (LEARN_COUNCIL design 02 sections 4.5 and 6, contract 13; Orchestrator ruling 2 and rank 12-19). h = 1000 gives 1000 - d, h = 500 gives contract 13's 1000 - 2d. Starting value 2000; must stay above delta_f + delta_s + delta_e so identities never zero a weight (rulings 01 Q5): the fitter refuses a parameter set with delta_f + delta_s + delta_e >= h (Fable C1). Range 1000..8000 (Orchestrator 12-19); the fitter refuses values outside it. FROZEN until the training gate; read by the offline fitter only (tools/ai/learn_council_bc.py), the C# owner mirrors the prior. Never reset"
         owner: OpenRA.Mods.Cameo/Traits/BotModules/LearnAll/LearnCouncilC.cs:LearnCouncilC
         knob: HPrior
-        bounds: min=1,max=8000,safety_floor=1,unit=permille_map_unit
+        bounds: min=1000,max=8000,safety_floor=1000,unit=permille_map_unit
         prior: 2000
         feature_schema: C.phi,C.own,C.style,C.enemy_shares,personality
         credit_metric: council_common_loss_design02_4_1
@@ -2765,7 +2765,7 @@ learnables:
         state: frozen_until_training_gate
     learn.c.delta_f:
         rank: 414
-        name: "Distance C adds when the own faction differs, in permille of a map unit (LEARN_COUNCIL design 02 section 4.5, rulings 01 Q5: identities add distance, never a filter; Orchestrator rank 12-19). Starting value 250. The sum delta_f + delta_s + delta_e must stay below learn.c.h; the fitter refuses otherwise (rulings 01 Q5, Fable C1). Max 1000 is a registry bound, not a ruling. FROZEN until the training gate; read by the offline fitter only, the C# owner mirrors the prior. Never reset"
+        name: "Distance C adds when the own faction differs, in permille of a map unit (LEARN_COUNCIL design 02 section 4.5, rulings 01 Q5: identities add distance, never a filter; Orchestrator rank 12-19). Starting value 250. The sum delta_f + delta_s + delta_e must stay below learn.c.h; the fitter refuses otherwise (rulings 01 Q5, Fable C1). Range 0..1000 (Orchestrator 12-19); the fitter refuses values outside it. FROZEN until the training gate; read by the offline fitter only, the C# owner mirrors the prior. Never reset"
         owner: OpenRA.Mods.Cameo/Traits/BotModules/LearnAll/LearnCouncilC.cs:LearnCouncilC
         knob: DeltaFPrior
         bounds: min=0,max=1000,safety_floor=0,unit=permille_map_unit
@@ -2780,7 +2780,7 @@ learnables:
         state: frozen_until_training_gate
     learn.c.delta_s:
         rank: 415
-        name: "Distance C adds when the observed enemy style differs, in permille of a map unit (LEARN_COUNCIL design 02 section 4.5, rulings 01 Q5; Orchestrator rank 12-19). Observation only: the style is the classifier's estimate, never an enemy's internal state. Starting value 250. The sum delta_f + delta_s + delta_e must stay below learn.c.h; the fitter refuses otherwise (rulings 01 Q5, Fable C1). Max 1000 is a registry bound, not a ruling. FROZEN until the training gate; read by the offline fitter only, the C# owner mirrors the prior. Never reset"
+        name: "Distance C adds when the observed enemy style differs, in permille of a map unit (LEARN_COUNCIL design 02 section 4.5, rulings 01 Q5; Orchestrator rank 12-19). Observation only: the style is the classifier's estimate, never an enemy's internal state. Starting value 250. The sum delta_f + delta_s + delta_e must stay below learn.c.h; the fitter refuses otherwise (rulings 01 Q5, Fable C1). Range 0..1000 (Orchestrator 12-19); the fitter refuses values outside it. FROZEN until the training gate; read by the offline fitter only, the C# owner mirrors the prior. Never reset"
         owner: OpenRA.Mods.Cameo/Traits/BotModules/LearnAll/LearnCouncilC.cs:LearnCouncilC
         knob: DeltaSPrior
         bounds: min=0,max=1000,safety_floor=0,unit=permille_map_unit
@@ -2795,7 +2795,7 @@ learnables:
         state: frozen_until_training_gate
     learn.c.delta_e:
         rank: 416
-        name: "Distance C adds for the enemy mismatch, scaled by 1 - the overlap of the effective enemy shares, in permille of a map unit (LEARN_COUNCIL design 02 section 4.5, rulings 01 Q5; Orchestrator rank 12-19). Starting value 250. The sum delta_f + delta_s + delta_e must stay below learn.c.h; the fitter refuses otherwise (rulings 01 Q5, Fable C1). Max 1000 is a registry bound, not a ruling. FROZEN until the training gate; read by the offline fitter only, the C# owner mirrors the prior. Never reset"
+        name: "Distance C adds for the enemy mismatch, scaled by 1 - the overlap of the effective enemy shares, in permille of a map unit (LEARN_COUNCIL design 02 section 4.5, rulings 01 Q5; Orchestrator rank 12-19). Starting value 250. The sum delta_f + delta_s + delta_e must stay below learn.c.h; the fitter refuses otherwise (rulings 01 Q5, Fable C1). Range 0..1000 (Orchestrator 12-19); the fitter refuses values outside it. FROZEN until the training gate; read by the offline fitter only, the C# owner mirrors the prior. Never reset"
         owner: OpenRA.Mods.Cameo/Traits/BotModules/LearnAll/LearnCouncilC.cs:LearnCouncilC
         knob: DeltaEPrior
         bounds: min=0,max=1000,safety_floor=0,unit=permille_map_unit

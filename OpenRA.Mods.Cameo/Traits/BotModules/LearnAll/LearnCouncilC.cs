@@ -26,6 +26,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>learn.c.h (rank 413): the kernel bandwidth in permille of a map unit, starting value 2000.</summary>
 		public const int HPrior = 2000;
 
+		/// <summary>learn.c.h safety bounds (Orchestrator 12-19): 1000..8000, never learned past; the fitter refuses values outside.</summary>
+		public const int HMin = 1000;
+		public const int HMax = 8000;
+
+		/// <summary>learn.c.delta_f / delta_s / delta_e safety bound (Orchestrator 12-19): 0..1000 each, and their sum stays below h.</summary>
+		public const int DeltaMax = 1000;
+
 		/// <summary>learn.c.delta_f (rank 414): the distance of an own-faction mismatch in permille, starting value 250.</summary>
 		public const int DeltaFPrior = 250;
 
