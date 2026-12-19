@@ -1462,7 +1462,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			teamMember = brain.Board<TeamMemoryBoard>().Join(player, fogMemory);
 			fogMemory.AttachTeam(teamMember);
 
-			// BWM step 5 slice 8a (row fog_resource_view; needs bwm_team_memory, so only a bot that joined the memory board): the team's ore table. The table is seeded and swept lazily at the first read.
+			// BWM step 5 slice 8a (row fog_resource_view; needs bwm_team_memory, so only a bot that joined the memory board): the team's ore table. The first join seeds the table (load time); the sweep runs at the first read of each tick.
 			if (Info.FogResourceView01 && teamMember != null)
 			{
 				teamResource = brain.Board<TeamResourceView>();

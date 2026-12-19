@@ -34,12 +34,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public int SeenTick;
 		}
 
-		/// <summary>Mechanical bound on the dirty set (cells the resource layer reported as changed since the last sweep). An overflow is counted and dropped; the rotating sweep still reaches the cell.</summary>
+		/// <summary>Mechanical bound on the dirty queue (cells the resource layer reported as changed and not yet looked at, or not yet seen). A full queue evicts its OLDEST entry for a new event and counts it.</summary>
 		public const int MaxDirty = 4096;
 
 		readonly Dictionary<CPos, Record> cells = new();
 		readonly List<CPos> order = new(); // the same cells in insertion order: the rotating sweep walks this list
-		readonly HashSet<CPos> dirty = new();
+		readonly HashSet<CPos> dirty = new(); // membership of dirtyQueue
+		readonly Queue<CPos> dirtyQueue = new(); // FIFO: an entry nobody could see yet goes to the back
 		int authoredCount;
 		int cursor;
 
@@ -114,24 +115,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
-		/// <summary>The resource layer reported a change at <paramref name="cell"/>. EVENT ONLY: no value is passed or kept; the next sweep reads the cell if a member sees it.</summary>
+		/// <summary>The resource layer reported a change at <paramref name="cell"/>. EVENT ONLY: no value is passed or kept; a sweep reads the cell once a member sees it.</summary>
 		internal void MarkDirty(CPos cell)
 		{
+			if (dirty.Contains(cell))
+				return;
+
 			if (dirty.Count >= MaxDirty)
 			{
-				if (!dirty.Contains(cell))
-					DirtyOverflows++;
-
-				return;
+				// the exit for an entry nobody ever sees: the oldest one makes room (counted)
+				dirty.Remove(dirtyQueue.Dequeue());
+				DirtyOverflows++;
 			}
 
 			dirty.Add(cell);
+			dirtyQueue.Enqueue(cell);
 		}
 
 		/// <summary>
-		/// One bounded pass, at most once per tick (the first member to call does the team's pass). Visits the dirty cells first, then a rotating chunk of the table, up to
-		/// <paramref name="budget"/> cells in all. A cell is read only when <paramref name="seenNow"/> says some living member sees it now; the live value is fetched by
-		/// <paramref name="live"/> AFTER that test and recorded with <see cref="Note"/>. Returns the number of cells visited (0 = already swept this tick or nothing to do).
+		/// One bounded pass, at most once per tick (the first member to call does the team's pass). First the dirty queue, at most <paramref name="budget"/> minus a quarter of it (so the rotating chunk
+		/// always advances), then a rotating chunk of the table, up to <paramref name="budget"/> cells in all. A cell is read only when <paramref name="seenNow"/> says some living member sees it now; the
+		/// live value is fetched by <paramref name="live"/> AFTER that test and recorded with <see cref="Note"/>. A dirty cell nobody sees now stays queued (to the back) while the table has no record of it
+		/// (new ore that grew out of sight is learned when a member comes to see it); a dirty cell that has a record is dropped after one look (the rotating chunk revisits it). Returns the number of
+		/// cells visited (0 = already swept this tick or nothing to do).
 		/// </summary>
 		internal int Sweep(int tick, int budget, Func<CPos, bool> seenNow, Func<CPos, (string Type, int Amount)> live)
 		{
@@ -140,28 +146,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			LastSweepTick = tick;
 			var visited = 0;
-			if (dirty.Count > 0)
+			var pops = Math.Min(dirtyQueue.Count, budget - Math.Max(1, budget / 4));
+			for (var n = 0; n < pops; n++)
 			{
-				// Copy out, then clear: Note may append to the table but never touches the dirty set.
-				var batch = new List<CPos>(Math.Min(dirty.Count, budget));
-				foreach (var c in dirty)
-				{
-					if (batch.Count >= budget)
-						break;
-
-					batch.Add(c);
-				}
-
-				foreach (var c in batch)
+				var c = dirtyQueue.Dequeue();
+				visited++;
+				if (seenNow(c))
 				{
 					dirty.Remove(c);
-					visited++;
-					if (seenNow(c))
-					{
-						var (type, amount) = live(c);
-						Note(c, type, amount, tick);
-					}
+					var (type, amount) = live(c);
+					Note(c, type, amount, tick);
 				}
+				else if (cells.ContainsKey(c))
+					dirty.Remove(c);
+				else
+					dirtyQueue.Enqueue(c); // unseen and unknown: wait for a sighting, behind everything else
 			}
 
 			var chunk = Math.Min(budget - visited, order.Count);

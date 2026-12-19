@@ -205,6 +205,63 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void AnUnseenNewCellStaysQueuedUntilAMemberSeesItAndThenIsLearned()
+		{
+			var b = Grid(2);
+			var spread = new CPos(50, 50);
+			var reads = 0;
+			b.MarkDirty(spread);
+			for (var tick = 1; tick <= 6; tick++)
+				b.Sweep(tick, 8, c => false, c => { reads++; return ("Ore", 4); });
+
+			Assert.That(reads, Is.EqualTo(0), "while nobody sees it the live value is never read");
+			Assert.That(b.TryAt(spread, 6, out _, out _, out _), Is.False);
+			b.Sweep(7, 8, c => c == spread, c => ("Ore", 4));
+			Assert.That(b.TryAt(spread, 7, out _, out var amount, out _), Is.True, "a harvester that stands there later teaches the table the cell");
+			Assert.That(amount, Is.EqualTo(4));
+			b.Sweep(8, 8, c => c == spread, c => ("Ore", 4));
+			Assert.That(b.TryAt(spread, 8, out _, out _, out _), Is.True);
+			Assert.That(b.DirtyOverflows, Is.EqualTo(0));
+		}
+
+		[Test]
+		public void AQueueOfUnseenCellsStarvesNeitherTheRotatingChunkNorALaterEvent()
+		{
+			var b = Grid(10);
+			for (var i = 0; i < 20; i++)
+				b.MarkDirty(new CPos(500 + i, 0));
+
+			var late = new CPos(900, 0);
+			b.MarkDirty(late);
+			var tableVisits = new HashSet<int>();
+			for (var tick = 1; tick <= 10; tick++)
+				b.Sweep(tick, 4, c => { if (c.X < 10) tableVisits.Add(c.X); return c == late; }, c => ("Ore", 6));
+
+			Assert.That(tableVisits.Count, Is.EqualTo(10), "budget 4: at most 3 queue pops, so the chunk visits one table cell every tick: all 10 in 10 ticks");
+			Assert.That(b.TryAt(late, 10, out _, out _, out _), Is.True, "21 entries at 3 pops per tick: the last one is reached in tick 7");
+		}
+
+		[Test]
+		public void AFullDirtyQueueEvictsItsOldestEntryForANewEvent()
+		{
+			var b = Grid(2);
+			for (var i = 0; i < TeamResourceBoard.MaxDirty; i++)
+				b.MarkDirty(new CPos(1000 + i, 0));
+
+			var fresh = new CPos(9000, 0);
+			b.MarkDirty(fresh);
+			Assert.That(b.DirtyOverflows, Is.EqualTo(1));
+			b.MarkDirty(fresh);
+			Assert.That(b.DirtyOverflows, Is.EqualTo(1), "a repeated event for a queued cell is not a new entry");
+			b.Sweep(1, 8, c => c == fresh, c => ("Ore", 2));
+			Assert.That(b.TryAt(fresh, 1, out _, out _, out _), Is.False, "6 pops per sweep of 8: the fresh entry is at the back of a full queue");
+			for (var tick = 2; tick < 2 + TeamResourceBoard.MaxDirty / 6 + 2; tick++)
+				b.Sweep(tick, 8, c => c == fresh, c => ("Ore", 2));
+
+			Assert.That(b.TryAt(fresh, 5000, out _, out _, out _), Is.True, "reached after the queue ahead of it was rotated");
+		}
+
+		[Test]
 		public void TheBoardReadsNoWorldAndNoLiveResourceLayer()
 		{
 			var src = System.IO.File.ReadAllText(System.IO.Path.Combine(System.AppContext.BaseDirectory, "source", "mods/Cameo/Traits/BotModules/TeamResourceBoard.cs")).Replace("\r\n", "\n");
