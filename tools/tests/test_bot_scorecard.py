@@ -232,11 +232,16 @@ class EngdropSeats(unittest.TestCase):
             self.assertEqual(recs[seat]["scores"]["engineer"]["S_out"], 0.0)
 
     def test_scans_alone_are_not_targets_seen(self):
-        # N3: scans counts passes; with no tries and no own capture row the seat has seen no target.
+        # d699fd55 N3, Orchestrator ruling: scans without a target receipt are explicitly unobserved (NO_DATA).
         for tries in (0, None):  # None = an older log line with no tries fields
             g, recs = self._records({2: {"ab": 0, "tries": tries, "scans": 30, "last": 29000}})
+            self.assertIn("ENGDROP_SHARED_INDEX", g["notes"])
+            self.assertIn("ENGINEER_TARGETS_UNOBSERVED", self._eng(recs, 3)["flags"])
             self.assertNotIn("ZERO_ACTIVITY", self._eng(recs, 3)["flags"])
             self.assertIsNone(self._eng(recs, 3)["raw"]["capture_attempts"])
+            self.assertIsNone(recs[3]["scores"]["engineer"]["S_out"])
+            self.assertEqual(recs[3]["scores"]["engineer"]["out_note"], "NO_DATA")
+            self.assertNotIn("ENGINEER_TARGETS_UNOBSERVED", self._eng(recs, 2)["flags"])
             self.assertIn("ZERO_ACTIVITY", self._eng(recs, 2)["flags"])  # its own refused row names a target
 
     def test_index_order_differs_from_seat_order(self):
@@ -276,7 +281,7 @@ class EngdropSeats(unittest.TestCase):
             segs = bs.read_logs_dir(pathlib.Path(tmp))["engdrop"]
         self.assertEqual(len(segs), 2)
         self.assertEqual((segs[0][1]["names"], segs[0][2]["names"], segs[0][3]["names"]), ({"Multi1"}, {"Multi0"}, set()))
-        self.assertEqual((segs[0][2]["ab"], segs[0][2]["tries"]), (1, 3))
+        self.assertEqual((segs[0][2]["ab"], segs[0][2]["tries"], segs[0][2]["scans"]), (1, 3, 30))
         self.assertIsNone(segs[0][3]["tries"])
         self.assertEqual(segs[1][1]["names"], {"Multi0"})
 

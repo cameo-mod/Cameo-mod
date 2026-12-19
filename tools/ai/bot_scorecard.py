@@ -88,7 +88,7 @@ DEFAULT_BASELINES = HERE / "scorecard_baselines"
 SLOW_US = 2000  # ModularBot.SlowRowMinUs
 TPM = 60000 / c.DEFAULT_TIMESTEP_MS  # nominal ticks per game minute
 NA = "N/A (no signal)"
-ENGDROP = re.compile(r"AI \((\d+)\): ENGDROP summary A=(\d+) B=(\d+) aborts=\d+ scans=\d+(?: tries_A=(\d+) tries_B=(\d+))?"
+ENGDROP = re.compile(r"AI \((\d+)\): ENGDROP summary A=(\d+) B=(\d+) aborts=\d+ scans=(\d+)(?: tries_A=(\d+) tries_B=(\d+))?"
                      r".*\(tick (\d+)\)")
 SEATLINE = re.compile(r"AI \((\d+)\): seat=(\S+)")
 PERFLINE = re.compile(r"BotModuleTiming player=\S+ tick=(\d+) .*?seat=(\S+) scope=game module=(\S+) "
@@ -339,7 +339,7 @@ def read_logs_dir(logs: pathlib.Path) -> dict:
         m = ENGDROP.search(line)
         if not m:
             continue
-        ci, a, b, tries_a, tries_b, tick = (None if x is None else int(x) for x in m.groups())
+        ci, a, b, scans, tries_a, tries_b, tick = (None if x is None else int(x) for x in m.groups())
         if segment is None or tick < last_tick:  # a new game restarts the world tick
             segment = {}
             ext["engdrop"].append(segment)
@@ -349,8 +349,9 @@ def read_logs_dir(logs: pathlib.Path) -> dict:
                 seg_names[-1][pci].add(name)
         pending = []
         last_tick = tick
-        s = segment.setdefault(ci, {"ab": 0, "tries": None, "last": 0})
+        s = segment.setdefault(ci, {"ab": 0, "tries": None, "scans": 0, "last": 0})
         s["ab"], s["last"] = max(s["ab"], a + b), tick
+        s["scans"] = max(s["scans"], scans)
         if tries_a is not None:  # older logs have no tries fields: "seen" then comes from the seat's own rows only
             s["tries"] = max(s["tries"] or 0, tries_a + tries_b)
     for seg, names in zip(ext["engdrop"], seg_names):
@@ -615,7 +616,7 @@ def engdrop_for(g: dict, segment_of: dict, name_to_seat: dict) -> dict:
     InternalName -> seat map; never through the botpassive file-name suffix. One bot with one index needs no lookup.
     When any index has no single name, or the names do not cover every bot seat once (a shared host index,
     SPIKE-FRANS-01, or any other count), every seat gets only the game-level tries, marked shared: no A + B, so one
-    bot's drops never count as another seat's attempts (Fable F2)."""
+    bot's drops never count as another seat's attempts (Fable F2). Shared scans indicate uncertain coverage only."""
     seg = segment_of.get(g["uid"]) or {}
     bots = sorted(g["bots"])
     if seg and len(seg) == len(bots):
@@ -634,7 +635,8 @@ def engdrop_for(g: dict, segment_of: dict, name_to_seat: dict) -> dict:
     if seg:
         g["notes"].add("ENGDROP_SHARED_INDEX")
     tries = [s["tries"] for s in seg.values() if s.get("tries") is not None]
-    game = {"ab": 0, "tries": max(tries) if tries else None, "shared": True}
+    game = {"ab": 0, "tries": max(tries) if tries else None, "shared": True,
+            "scans": max((s.get("scans", 0) for s in seg.values()), default=0)}
     return {seat: game for seat in bots}
 
 
@@ -678,6 +680,8 @@ def bot_records(g: dict, ext: dict, cfg: dict, segment_of: dict) -> list[dict]:
                     attempts, seen = engineer_view(x)
                     if seen and attempts == 0:
                         flags.append("ZERO_ACTIVITY")
+                    elif not seen and (x["engdrop"].get("scans") or 0) > 0:
+                        flags.append("ENGINEER_TARGETS_UNOBSERVED")
             rec["modules"][name] = {"raw": raw, "flags": flags}
         out.append(rec)
     return out
@@ -718,6 +722,8 @@ def score_module(mcfg: dict, perf_cfg: dict, entry: dict, team: bool) -> dict:
     s_perf, perf_partial, perf_subs = weighted(perf_cfg, raw, team)
     if "NO_DECISION_LOG" in flags:
         s_out, out_note = None, "NO_DECISION_LOG"
+    elif "ENGINEER_TARGETS_UNOBSERVED" in flags:
+        s_out, out_note = None, "NO_DATA"
     elif "ZERO_ACTIVITY" in flags and mcfg.get("floor") == "zero_activity":
         s_out, out_note = 0.0, "ZERO_ACTIVITY"
     else:
