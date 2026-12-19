@@ -250,17 +250,159 @@ def observe(a: dict, r: dict, kind: str, mod: str, t: int):
             a["repair"][d] += 1
 
 
+RECEIPT_OPEN_LIMIT = 16384
+PLACEMENT_RECEIPT_CHANNEL = ("base_builder", "placement")
+
+
+class PlacementReceipts:
+    """One decision file's placement receipts, tracked before publishing any outcome counts."""
+
+    def __init__(self, limit: int = RECEIPT_OPEN_LIMIT):
+        self.limit = limit
+        self.open = {}
+        self.closed = {}
+        self.scopes = {}
+
+    def add(self, row: dict, game_uid, started_utc) -> None:
+        seat, issuer = row.get("seat"), row.get("issuer")
+        if type(seat) is not int or seat < 0 or not isinstance(issuer, str) or not issuer:
+            return
+
+        scope = (seat, issuer)
+        state = self.scopes.setdefault(scope, {"next": 1, "errors": collections.Counter(), "seal": None})
+        errors = state["errors"]
+        if state["seal"] is not None:
+            errors["late"] += 1
+            return
+        if not game_uid or not started_utc or (row.get("game_uid"), row.get("started_utc")) != (game_uid, started_utc):
+            errors["game_mismatch"] += 1
+            return
+
+        tick, sequence = row.get("t"), row.get("receipt_seq")
+        if row.get("receipt_v") != 1 or type(tick) is not int or tick < 0 or type(sequence) is not int or sequence < 1:
+            errors["invalid_row"] += 1
+            return
+        payload = {key: value for key, value in row.items() if key != "seq"}
+        if sequence == state["next"] - 1 and payload == state.get("last"):
+            return
+        if sequence != state["next"]:
+            errors["sequence_gap"] += 1
+            if sequence < state["next"]:
+                return
+        state["next"] = sequence + 1
+        state["last"] = payload
+
+        phase = row.get("phase")
+        if phase == "seal":
+            start = row.get("covered_from")
+            if type(start) is not int or not 0 <= start <= tick or row.get("complete") is not True:
+                errors["incomplete_seal"] += 1
+                return
+            state["seal"] = (start, tick)
+            return
+
+        episode, generation = row.get("episode"), row.get("generation")
+        if type(episode) is not int or type(generation) is not int or min(episode, generation) < 0:
+            errors["invalid_key"] += 1
+            return
+        key = (scope, episode, generation)
+        previous = self.closed.get(key)
+        admission = previous[0] if previous is not None else self.open.get(key)
+        if phase == "admit":
+            window_end = row.get("window_end")
+            if type(window_end) is not int or window_end <= tick:
+                errors["invalid_window"] += 1
+                return
+            facts = tuple(row.get(field) for field in ("enabled", "issuer_owned", "ready", "legal", "safe"))
+            if any(type(fact) is not bool for fact in facts):
+                errors["missing_eligibility"] += 1
+                return
+            current = (tick, window_end, facts)
+            if admission is not None:
+                if admission != current:
+                    errors["conflicting_admission"] += 1
+                return
+            if len(self.open) >= self.limit:
+                errors["open_cap"] += 1
+                return
+            self.open[key] = current
+            return
+
+        if phase in ("accept", "progress"):
+            if key not in self.open or tick < admission[0]:
+                errors["unpaired_progress"] += 1
+            return
+        if phase != "terminal":
+            errors["unknown_phase"] += 1
+            return
+        if admission is None or tick < admission[0]:
+            errors["unpaired_terminal"] += 1
+            return
+        outcome = row.get("outcome")
+        if outcome == "placed":
+            proved = row.get("confirmed_own") is True and tick <= admission[1]
+        elif outcome == "unserved":
+            proved = row.get("service_covered") is True and tick >= admission[1]
+        else:
+            proved = False
+        terminal = (tick, outcome if proved else None)
+        if previous is not None:
+            if previous[1] != terminal:
+                errors["conflicting_terminal"] += 1
+            return
+        del self.open[key]
+        self.closed[key] = (admission, terminal)
+
+    def reports(self) -> dict:
+        reports = {}
+        eligible_by_scope = collections.defaultdict(list)
+        for (scope, _, _), pair in self.closed.items():
+            if all(pair[0][2]):
+                eligible_by_scope[scope].append(pair)
+        pending_by_scope = collections.Counter(scope for (scope, _, _), admission in self.open.items() if all(admission[2]))
+        for (seat, issuer), state in sorted(self.scopes.items()):
+            errors, seal = state["errors"].copy(), state["seal"]
+            eligible = eligible_by_scope[(seat, issuer)]
+            mature = []
+            if seal is None:
+                errors["missing_seal"] += 1
+            else:
+                start, end = seal
+                for (admit_tick, window_end, _), (terminal_tick, outcome) in eligible:
+                    if admit_tick >= start and window_end <= end and terminal_tick <= end and outcome is not None:
+                        mature.append(outcome)
+                    else:
+                        errors["uncovered_outcome"] += 1
+            pending = pending_by_scope[(seat, issuer)]
+            if pending:
+                errors["missing_terminal"] += pending
+            placed, total = mature.count("placed"), len(mature)
+            obstructed = any(reason != "late" for reason in errors)
+            reports.setdefault(seat, {})[issuer] = {
+                "numerator": placed, "denominator": total, "eligible_paired": len(eligible),
+                "coverage": "CENSORED" if obstructed else ("COVERED" if total else "NO_OPPORTUNITY"),
+                "issues": dict(sorted(errors.items()))}
+        return reports
+
+
 def read_decision_log(path: pathlib.Path, skip: int) -> dict:
     g = {"uid": None, "map": "", "end": 0, "seats": {}, "bots": set(), "perf": collections.defaultdict(new_perf),
          "sink": new_perf(), "series_perf": collections.defaultdict(new_perf), "acc": collections.defaultdict(new_acc),
          "notes": set(), "path": path, "dlog": True}
     copies = False
+    placements = PlacementReceipts()
+    started_utc = None
     for r in iter_jsonl(path):
         kind, mod, seat = r.get("kind"), r.get("module") or "", r.get("seat")
         t = r.get("t") if isinstance(r.get("t"), int) else 0
+        if kind == "scorecard_receipt":
+            if (mod, r.get("channel")) == PLACEMENT_RECEIPT_CHANNEL:
+                placements.add(r, g["uid"], started_utc)
+            continue
         g["end"] = max(g["end"], t)
         if kind == "header":
             g["uid"], g["map"] = r.get("game_uid") or None, r.get("map_title") or ""
+            started_utc = r.get("started_utc")
         elif kind == "seat" and isinstance(r.get("index"), int):
             g["seats"][r["index"]] = r
         elif kind == "final_state":
@@ -289,6 +431,7 @@ def read_decision_log(path: pathlib.Path, skip: int) -> dict:
     playable = [s for s in g["seats"].values() if not s.get("non_combatant")
                 and s.get("name") not in ("Neutral", "Creeps", "Everyone")]
     g["team"] = len(playable) > 2
+    g["placement_receipts"] = placements.reports()
     return g
 
 
@@ -684,6 +827,8 @@ def bot_records(g: dict, ext: dict, cfg: dict, segment_of: dict) -> list[dict]:
                     elif not seen and (x["engdrop"].get("scans") or 0) > 0:
                         flags.append("ENGINEER_TARGETS_UNOBSERVED")
             rec["modules"][name] = {"raw": raw, "flags": flags}
+            if name == "base_builder" and (receipts := g.get("placement_receipts", {}).get(seat)):
+                rec["modules"][name]["placement_receipts"] = receipts
         out.append(rec)
     return out
 

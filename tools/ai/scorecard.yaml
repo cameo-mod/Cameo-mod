@@ -17,6 +17,13 @@
 version: 1
 skip_ticks: 10
 
+# Prerequisite for the optional DEV receipt stream. The offline tool never enables the sink.
+runtime_dependencies:
+  bot_decision_log:
+    ablation: bot_decision_log
+    dev_launch_arg: Cameo.BotDecisionLog=True
+    enabled_sink_required: true
+
 perf:
   max_ms_after_t10:
     source: decision log slow rows (t > 10) and state us_max of windows past tick 10 or under 2 ms
