@@ -89,7 +89,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 		ContextFeatureVector mapFeatures;
 #if CAMEO_DEV_LOGGING
-		bool mapFailureRowWritten;
+		bool mapRowWritten;
 #endif
 		int regionCount;
 
@@ -135,10 +135,33 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var resourceValues = player.PlayerActor.Info.TraitInfoOrDefault<PlayerResourcesInfo>()?.ResourceValues;
 				var key = (ground?.Info.Name ?? "-") + "|" + (naval?.Info.Name ?? "-") + "|" + ResourceKey(resourceValues);
 				var byKey = SharedGeometry.GetValue(w, _ => new Dictionary<string, BuiltMapGeometry>());
+#if CAMEO_DEV_LOGGING
+				var started = System.Diagnostics.Stopwatch.GetTimestamp();
+				var geometryBuilt = false;
+#endif
 				if (!byKey.TryGetValue(key, out var geometry))
+				{
 					byKey[key] = geometry = BuildGeometry(w, ground, naval, resourceValues);
+#if CAMEO_DEV_LOGGING
+					geometryBuilt = true;
+#endif
+				}
+#if CAMEO_DEV_LOGGING
+				var geometryMs = MillisecondsSince(started);
+#endif
 
 				BuildFeatures(w, geometry);
+#if CAMEO_DEV_LOGGING
+				var totalMs = MillisecondsSince(started);
+				EnqueueRow(JsonSerializer.Serialize(new
+				{
+					row = "map_build_timing",
+					geometry_built = geometryBuilt,
+					geometry_null = geometry == null,
+					geometry_ms = geometryMs,
+					features_ms = totalMs - geometryMs,
+				}));
+#endif
 				if (LogSink?.Enabled == true)
 					EnqueueRow(SafeSerialize(MapFeatures));
 			});
@@ -277,7 +300,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void BuildFeatures(World w, BuiltMapGeometry geometry)
 		{
 			if (geometry == null)
+			{
+				ReportMapMissing("geometry_null");
 				return;
+			}
 			regionCount = geometry.RegionCount;
 			var eligible = w.Players.Where(AiMatchLogWriter.IsEligiblePlayer).ToArray();
 			var indexOf = geometry.IndexOf;
@@ -293,7 +319,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			if (!indexOf.TryGetValue(player.HomeLocation, out var ownStart))
+			{
+				ReportMapMissing("no_own_start");
 				return; // No own anchor: every distance field would be fabricated. Stay all-missing.
+			}
 
 			var enemyStarts = new List<int>();
 			var allyStarts = new List<int>();
@@ -366,15 +395,35 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				// The all-missing vector is the safe fallback. In DEV the failure is named once per seat, so an all-missing vector is never silent (MAPFEAT-LOG-01).
 				mapFeatures = null;
-#if CAMEO_DEV_LOGGING
-				if (!mapFailureRowWritten)
-				{
-					mapFailureRowWritten = true;
-					EnqueueRow(JsonSerializer.Serialize(new { row = "map_features_failed", exception = e.GetType().Name, message = Truncate(e.Message, 200) }));
-				}
-#endif
+				ReportMapFailure(e);
 			}
 		}
+
+#if CAMEO_DEV_LOGGING
+		// MAPFEAT-LOG-01: every all-missing map vector names its cause in DEV, once per seat. A release game writes nothing.
+		void ReportMapMissing(string reason)
+		{
+			if (mapRowWritten)
+				return;
+			mapRowWritten = true;
+			EnqueueRow(JsonSerializer.Serialize(new { row = "map_features_missing", reason }));
+		}
+
+		void ReportMapFailure(Exception e)
+		{
+			if (mapRowWritten)
+				return;
+			mapRowWritten = true;
+			EnqueueRow(JsonSerializer.Serialize(new { row = "map_features_failed", exception = e.GetType().Name, message = Truncate(e.Message, 200) }));
+		}
+
+		static double MillisecondsSince(long started) =>
+			(System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+#else
+		void ReportMapMissing(string reason) { }
+
+		void ReportMapFailure(Exception e) { }
+#endif
 
 #if CAMEO_DEV_LOGGING
 		void SampleCensuses(int tick)
