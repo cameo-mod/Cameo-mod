@@ -504,6 +504,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		{
 			/// <summary>Set by the commit: lease-ended events and LeaseLost callbacks, run after the order is dispatched.</summary>
 			public Action AfterDispatch;
+			public bool Withdrawn { get; init; }
 
 			/// <summary>WIRE-FIX-01 A1: the unit whose own ability order passed without a lease check (stamped and counted by RECORD, never by the evaluation).</summary>
 			public Actor SelfAbilityPassed { get; init; }
@@ -543,6 +544,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			BotModules.BotUnitLeaseRegistry registry = null;
 			var registryResolved = false;
 			var members = new List<GateMember>();
+			if (SquadManagerBotModuleCA.TpWithdrawn(order))
+				return new GatePlan(issuer, emergency, null, members) { Withdrawn = true };
+
 			Actor selfAbilityPassed = null, selfAbilityInGap = null;
 			List<(Actor Unit, string Why)> dutyHeld = null;
 
@@ -619,7 +623,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			Order gated;
 			var group = order.GroupedActors;
 			if (group == null)
-				gated = !SquadManagerBotModuleCA.TpWithdrawn(order) && Passes(order.Subject, order) ? order : null;
+				gated = Passes(order.Subject, order) ? order : null;
 			else
 			{
 				var (survivors, filtered) = BotModules.BotOrderGroup.Filter(group, unit => Passes(unit, order));
@@ -690,6 +694,10 @@ namespace OpenRA.Mods.Cameo.Traits
 		/// <summary>RECORD: counters, the decision-log anomaly and the crossed-order note, once, for an order that was issued or died at the gate (never for a deferred one).</summary>
 		void GateRecord(GatePlan plan)
 		{
+			// A recalled attack never entered lease arbitration.
+			if (plan.Withdrawn)
+				return;
+
 			if (plan.DutyHeld != null)
 				foreach (var (unit, why) in plan.DutyHeld)
 					RecordDutyHeld(plan.Issuer, unit, why);
