@@ -18,7 +18,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	/// that enters its first squad is claimed at once, a unit that leaves its last squad is released at once; a move
 	/// between squads written add-then-remove keeps the lease. Engine-free: the claim and the release are callbacks.
 	/// A refused claim does not keep the unit out of the squad list (a list write cannot fail): the unit is noted and the
-	/// manager's heartbeat hands it off, exactly as before S3. The heartbeat stays the safety net and reports here what
+	/// manager's heartbeat hands it off, exactly as before S3. With squad_door_refused_removes on, the refusing list drops the unit at the
+	/// end of its write and the manager's RemovedByRefusal finishes the hand-off there (M2-e S3). The heartbeat stays the safety net and reports here what
 	/// it still had to do, so a write that went round the door is counted (<see cref="Bypass"/>).
 	/// A move between squads that the squad code writes remove-then-add (a split, a pick for another squad) runs inside
 	/// <see cref="Move"/>: the exit is held until the move ends and an entry in between cancels it, so the lease is
@@ -31,6 +32,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		readonly Func<TKey, bool> claim;
 		readonly Action<TKey> release;
 		readonly Func<TKey, bool> began;
+		readonly Func<bool> removeRefused;
 
 		// Exits held by an open move, in the order they happened (a release order that follows the writes, not a hash order).
 		readonly List<TKey> moveExits = new();
@@ -42,12 +44,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <param name="release">Ends the squad lease.</param>
 		/// <param name="began">UBA-LEASE-MIGRATE: a unit moved to another squad inside one move and kept its lease; this begins a new mission under it and says whether it did
 		/// (null = nothing is called, as before). A refusal ends the old lease and the unit is claimed afresh (new token), so the old squad's queued orders are stale all the same.</param>
-		public SquadLeaseDoor(HashSet<TKey> claimed, Func<TKey, bool> claim, Action<TKey> release, Func<TKey, bool> began = null)
+		public SquadLeaseDoor(HashSet<TKey> claimed, Func<TKey, bool> claim, Action<TKey> release, Func<TKey, bool> began = null, Func<bool> removeRefused = null)
 		{
 			this.claimed = claimed;
 			this.claim = claim;
 			this.release = release;
 			this.began = began;
+			this.removeRefused = removeRefused;
 		}
 
 		/// <summary>Units claimed when they entered a squad.</summary>
@@ -107,8 +110,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			moveHeld.Clear();
 		}
 
-		/// <summary>The unit entered its first squad.</summary>
-		public void Entered(TKey key)
+		/// <summary>The unit entered its first squad (no container named: a refusal cannot take it out of a list).</summary>
+		public void Entered(TKey key) => Entered(key, null);
+
+		/// <summary>
+		/// The unit entered its first squad, in <paramref name="container"/>. A refused claim asks that container to drop the unit at the end of
+		/// its write, when the restraint row is on (M2-e S3); otherwise the unit waits for the heartbeat, as before.
+		/// </summary>
+		public void Entered(TKey key, ISquadMemberContainer<TKey> container)
 		{
 			// Back in a squad within the same move: the lease it holds stands, untouched.
 			if (moveHeld.Remove(key) && claimed.Contains(key))
@@ -135,6 +144,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			{
 				refused.Add(key);
 				Refused++;
+
+				// M2-e S3 (restraint row squad_door_refused_removes): the refusing container drops the unit at the end of its write.
+				if (container != null && removeRefused != null && removeRefused())
+					container.DeferRemoval(key);
 			}
 		}
 
@@ -198,17 +211,20 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		// The registry of the Entered/Left call that is running, so one list write resolves it once. Null between calls.
 		TRegistry current;
 
-		public SquadLeaseAdapter(HashSet<TKey> claimed, Func<TRegistry> resolve, Func<TRegistry, TKey, bool> claim, Action<TRegistry, TKey> release, Func<TRegistry, TKey, bool> begin = null)
+		public SquadLeaseAdapter(HashSet<TKey> claimed, Func<TRegistry> resolve, Func<TRegistry, TKey, bool> claim, Action<TRegistry, TKey> release, Func<TRegistry, TKey, bool> begin = null, Func<bool> removeRefused = null)
 		{
 			this.resolve = resolve;
 			this.claim = claim;
 			this.release = release;
 			this.begin = begin;
-			Door = new SquadLeaseDoor<TKey>(claimed, Claim, Release, begin == null ? null : Begin);
+			Door = new SquadLeaseDoor<TKey>(claimed, Claim, Release, begin == null ? null : Begin, removeRefused);
 		}
 
 		/// <summary>For the membership book: the unit entered its first squad. No effect while the door is closed.</summary>
-		public void Entered(TKey key)
+		public void Entered(TKey key) => Entered(key, null);
+
+		/// <summary>For the membership book: the unit entered its first squad, in <paramref name="container"/> (M2-e S3). No effect while the door is closed.</summary>
+		public void Entered(TKey key, ISquadMemberContainer<TKey> container)
 		{
 			var registry = resolve();
 			if (registry == null)
@@ -218,7 +234,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			current = registry;
 			try
 			{
-				Door.Entered(key);
+				Door.Entered(key, container);
 			}
 			finally
 			{

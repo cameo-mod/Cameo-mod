@@ -35,12 +35,12 @@ namespace OpenRA.Mods.Cameo.Test
 		sealed class Squad
 		{
 			public readonly SquadMemberList<Unit, string> Units = new(u => u.Key);
-			public Squad(SquadMembershipBook<string, object> book) { Units.Bind(book); }
+			public Squad(SquadMembershipBook<string, ISquadMemberContainer<string>> book) { Units.Bind(book); }
 		}
 
 		sealed class Rig
 		{
-			public readonly SquadMembershipBook<string, object> Book = new();
+			public readonly SquadMembershipBook<string, ISquadMemberContainer<string>> Book = new();
 			public readonly Dictionary<string, string> Holder = new();
 			public readonly HashSet<string> Claimed = new();
 			public readonly SquadRoster<Squad> Roster = new(s => s.Units.Record(), s => s.Units.Forget());
@@ -85,7 +85,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheBookTellsOnlyTheFirstEntryAndTheLastExit()
 		{
-			var book = new SquadMembershipBook<string, object>();
+			var book = new SquadMembershipBook<string, ISquadMemberContainer<string>>();
 			var log = new List<string>();
 			book.Entered = k => log.Add("+" + k);
 			book.Left = k => log.Add("-" + k);
@@ -278,7 +278,7 @@ namespace OpenRA.Mods.Cameo.Test
 		// The real lease table (tokens = generations), so a replaced token or an ended lease cannot hide.
 		sealed class TokenRig
 		{
-			public readonly SquadMembershipBook<string, object> Book = new();
+			public readonly SquadMembershipBook<string, ISquadMemberContainer<string>> Book = new();
 			public readonly BotLeaseTable<string> Table = new(enforceGenerations: true);
 			public readonly HashSet<string> Claimed = new();
 			public readonly SquadRoster<Squad> Roster = new(s => s.Units.Record(), s => s.Units.Forget());
@@ -432,7 +432,7 @@ namespace OpenRA.Mods.Cameo.Test
 		// The adapter the squad manager uses, bound to the real lease table. Resolves counts the registry lookups.
 		sealed class AdapterRig
 		{
-			public readonly SquadMembershipBook<string, object> Book = new();
+			public readonly SquadMembershipBook<string, ISquadMemberContainer<string>> Book = new();
 			public readonly BotLeaseTable<string> Table = new(enforceGenerations: true);
 			public readonly HashSet<string> Claimed = new();
 			public readonly SquadRoster<Squad> Roster = new(s => s.Units.Record(), s => s.Units.Forget());

@@ -34,7 +34,7 @@ namespace OpenRA.Mods.Cameo.Test
 		sealed class Squad
 		{
 			public readonly SquadMemberList<Unit, string> Units = new(u => u.Key);
-			public Squad(SquadMembershipBook<string, object> book) { Units.Bind(book); }
+			public Squad(SquadMembershipBook<string, ISquadMemberContainer<string>> book) { Units.Bind(book); }
 		}
 
 		static SquadRoster<Squad> Roster() => new(s => s.Units.Record(), s => s.Units.Forget());
@@ -42,7 +42,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void NothingIsRecordedBeforeTheSquadEntersTheRoster()
 		{
-			var book = new SquadMembershipBook<string, object>();
+			var book = new SquadMembershipBook<string, ISquadMemberContainer<string>>();
 			var squad = new Squad(book);
 			squad.Units.Add(new Unit("a"));
 			Assert.That(book.Count, Is.EqualTo(0), "a squad that is never entered leaves no reference in the book");
@@ -58,7 +58,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void LeavingTheRosterDropsTheMembersAndKeepsTheList()
 		{
-			var book = new SquadMembershipBook<string, object>();
+			var book = new SquadMembershipBook<string, ISquadMemberContainer<string>>();
 			var roster = Roster();
 			var squad = new Squad(book);
 			roster.Add(squad);
@@ -76,7 +76,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void EveryWriteFormKeepsTheBookEqualToTheList()
 		{
-			var book = new SquadMembershipBook<string, object>();
+			var book = new SquadMembershipBook<string, ISquadMemberContainer<string>>();
 			var roster = Roster();
 			var squad = new Squad(book);
 			roster.Add(squad);
@@ -112,7 +112,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void AnItemWithoutAKeyIsKeptAndNotRecorded()
 		{
-			var book = new SquadMembershipBook<string, object>();
+			var book = new SquadMembershipBook<string, ISquadMemberContainer<string>>();
 			var roster = Roster();
 			var squad = new Squad(book);
 			roster.Add(squad);
@@ -126,7 +126,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void AUnitHeldTwiceInOneListStaysRecordedUntilTheLastEntryLeaves()
 		{
-			var book = new SquadMembershipBook<string, object>();
+			var book = new SquadMembershipBook<string, ISquadMemberContainer<string>>();
 			var roster = Roster();
 			var squad = new Squad(book);
 			roster.Add(squad);
@@ -142,7 +142,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void AMoveBetweenTwoSquadsIsSeenAsOneDoubleStep()
 		{
-			var book = new SquadMembershipBook<string, object>();
+			var book = new SquadMembershipBook<string, ISquadMemberContainer<string>>();
 			var roster = Roster();
 			var from = new Squad(book);
 			var to = new Squad(book);
@@ -160,7 +160,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void RemoveAllCallsThePredicateOncePerItemInOrderAndAllowsNesting()
 		{
-			var book = new SquadMembershipBook<string, object>();
+			var book = new SquadMembershipBook<string, ISquadMemberContainer<string>>();
 			var roster = Roster();
 			var squad = new Squad(book);
 			var other = new Squad(book);
@@ -193,7 +193,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void RemoveAllThatLeavesOneOfTwoEntriesKeepsTheUnitRecorded()
 		{
 			// Sol HOLD on fcd4cc25, blocker 1: a predicate that removes only one of two entries of the same unit.
-			var book = new SquadMembershipBook<string, object>();
+			var book = new SquadMembershipBook<string, ISquadMemberContainer<string>>();
 			var roster = Roster();
 			var squad = new Squad(book);
 			roster.Add(squad);
@@ -223,7 +223,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void RosterRemoveAllThatLeavesOneOfTwoEntriesKeepsTheSquad()
 		{
-			var book = new SquadMembershipBook<string, object>();
+			var book = new SquadMembershipBook<string, ISquadMemberContainer<string>>();
 			var left = new List<Squad>();
 			var roster = new SquadRoster<Squad>(s => s.Units.Record(), s =>
 			{
@@ -270,7 +270,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			// The tracked list against List<T> itself, operation by operation. Fixed seed.
 			var rng = new Random(20261205);
-			var book = new SquadMembershipBook<string, object>();
+			var book = new SquadMembershipBook<string, ISquadMemberContainer<string>>();
 			var roster = Roster();
 			var squad = new Squad(book);
 			roster.Add(squad);
@@ -341,7 +341,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheRosterBehavesAsAListAndReportsEnterAndLeaveOnce()
 		{
-			var book = new SquadMembershipBook<string, object>();
+			var book = new SquadMembershipBook<string, ISquadMemberContainer<string>>();
 			var entered = new List<Squad>();
 			var left = new List<Squad>();
 			var roster = new SquadRoster<Squad>(entered.Add, left.Add);

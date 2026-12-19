@@ -76,6 +76,7 @@ effect_classes:
   tl_arrived_exact: capability  # TRICKLE-FIX-01 R16-01: a squad's arrived value at the rally is the value of its units there (exact), not pro rata by count; off = pro rata
   tl_timeout_engage: restraint  # TRICKLE-FIX-01 R16-02: the bar-timeout push also waits for the engage line; off = the timeout pushes on the bars alone
   perf_bb_lane_b: restraint  # Bounded READY scans can defer the placement order.
+  squad_door_refused_removes: restraint  # M2-e S3: a refused lease claim takes the unit out of the squad list that took it, at the end of that write (the heartbeat stays the safety net).
   place_gap_01: restraint  # PLACE-ANYWHERE-GAP-01: a footprint touching a building of any owner is not legal (min 1 free cell, walls and gates exempt); non-fragile items keep it and widen toward the enemy, a fragile item may skip it only in the rear (USER 12-14); no legal cell ends in the existing cancel and refund
   crawl_field_lookahead: restraint
   lease_mission_callers: neutral       # UBA-LEASE-MIGRATE slice 1 (row added with CONSOLIDATE-FINISH R1; the switch has been armed in ai.yaml since its own merge): MCV retarget, harvester reassign and squad move use BeginMission / TryRenewExpected; no new order is issued
@@ -718,6 +719,9 @@ groups:
   squad_lease_membership:            # UBA-SQUAD-01 S3. Needs LeaseGenerationTokens (armed in ai.yaml). Off = squads do not claim or release unit leases.
     SquadManagerBotModuleCA:
       SquadLeaseMembership: true
+  squad_door_refused_removes:        # M2-e S3. Needs squad_lease_membership (the door). Off = a refused claim waits for the heartbeat, as before.
+    SquadManagerBotModuleCA:
+      SquadDoorRefusedRemoves: true
   crawl_route:                       # CRAWL-LEARN-01 L2. Needs crawl_goal_commit. Off = the aim is the straight edge of the field (a cliff band wider than a link step parks the field with no forward cell).
     ExpansionPlannerBotModule:
       CrawlRoute: true
