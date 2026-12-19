@@ -45,6 +45,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		internal IBot Bot;
 		internal World World;
 		internal SquadManagerBotModuleCA SquadManager;
+#if CAMEO_DEV_LOGGING
+		internal readonly AirSortieDecision AirDecision = new();
+		internal IAirSortieObserver[] AirObservers;
+#endif
 		internal MersenneTwister Random;
 
 		private Target target;

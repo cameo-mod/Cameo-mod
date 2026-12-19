@@ -83,6 +83,15 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		readonly StringBuilder builder = new();
 		public int Tick { get; }
+#if CAMEO_DEV_LOGGING
+		public string SortieKind { get; private set; }
+
+		public BotDecisionLine Sortie(string topic)
+		{
+			SortieKind = topic;
+			return Str("topic", topic);
+		}
+#endif
 
 		BotDecisionLine(string kind, int tick, string module)
 		{
