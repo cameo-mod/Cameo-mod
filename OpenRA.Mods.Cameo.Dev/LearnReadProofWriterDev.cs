@@ -62,7 +62,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			{
 				writer?.Close(world.WorldTick);
 				writer = null;
-				Log.Write("debug", "Learn read proof unavailable: " + e.GetType().Name);
+				Log.Write("debug", "WARNING learn_read_proof: unavailable: " + e.GetType().Name + ": " + e.Message);
 			}
 		}
 
@@ -74,13 +74,19 @@ namespace OpenRA.Mods.Cameo.Traits
 			done = true;
 			try
 			{
+				// Terminal protocol, as the sibling DEV writers: hand over the rows so far and drain, write the end rows, then hand them over with the
+				// final record and drain again. A refusal, a worker failure or an incomplete drain is logged, never silent.
+				writer.BeginTerminal(world.WorldTick);
 				WritePhase(world, "end");
-				writer.Flush(world.WorldTick);
+				writer.EndTerminal(world.WorldTick);
+				if (!writer.Complete)
+					Log.Write("debug", "WARNING learn_read_proof: end phase incomplete: records=" + writer.Records + ", failed=" + writer.Failed);
+
 				Log.Write("debug", "Learn read proof: records=" + writer.Records + ", failed=" + writer.Failed);
 			}
 			catch (Exception e)
 			{
-				Log.Write("debug", "Learn read proof terminated: " + e.GetType().Name);
+				Log.Write("debug", "WARNING learn_read_proof: end phase terminated: " + e.GetType().Name + ": " + e.Message);
 			}
 
 			writer.Close(world.WorldTick);
