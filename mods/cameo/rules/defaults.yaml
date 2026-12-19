@@ -7365,7 +7365,9 @@ CPQDEBUGDUMMY:
 #EMP disable traits, use depend on which attack trait the unit uses
 
 ^ChargedFrontalEMP:
+	Inherits@BotChargedFix: ^BotChargedFix
 	AttackFrontalCharged:
+		NestedChargedCondition: bot-charged-fix
 		PauseOnCondition: disabled || blinded
 		FacingTolerance: 10
 		ChargeLevel: 25, 50

@@ -278,6 +278,7 @@ wc2_humans_highelvenarcher:
 		Upgrades: wc2_humans_upgrade_arrowstrength, wc2_humans_upgrade_arrowstrengthii, wc2_humans_upgrade_armorstrength, wc2_humans_upgrade_armorstrengthii, wc2_humans_upgrade_ranger, wc2_humans_upgrade_rangerlongbow, wc2_humans_upgrade_rangerscouting
 
 wc2_humans_dwarvenrifleman:
+	Inherits@BotChargedFix: ^BotChargedFix
 	Inherits@WC2INFANTRY: ^WC2Infantry
 	Inherits@Template: ^HeavyInfantryTemplate
 	Inherits@EXP: ^GainsExperienceTD
@@ -309,6 +310,7 @@ wc2_humans_dwarvenrifleman:
 		Weapon: wc2_dwarf_Rifle
 	-AttackFrontal:
 	AttackFrontalCharged:
+		NestedChargedCondition: bot-charged-fix
 		PauseOnCondition: disabled
 		FacingTolerance: 20
 		ChargeLevel: 0, 4

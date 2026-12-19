@@ -15,6 +15,7 @@ skip: [SquadManagerBotModuleCA@classic]
 # checked — the P3 hygiene item). Defaults already on in ai.yaml (e.g.
 # DriveMcvRequests) need no entry.
 needs:
+  nested_charged_attack: []  # Independent per-owner condition and ablation.
   tp_lethal_first_02: [tp_alloc_subset, tp_ledger]
   harv_rebuy_hold_01: [harv_safe_01]            # HARV-LOSS-01: the rebuy hold reads the loss memory and the field verdict of harv_safe_01 (inert without it)
   harv_dock_queue_retreat: [harv_safe_01]       # HARV-DOCK-QUEUE-01: the dock-side exemption is read by the harv_safe_01 retreat (inert without HarvesterSafety)
@@ -75,6 +76,7 @@ needs:
   danger_feed_combat: [danger_feed_01]   # M3-b S3d: CombatAnalysis drains the feed; without the writer it keeps RespondToAttack (fail closed)
 
 effect_classes:
+  nested_charged_attack: capability  # Active nested charged attacks may charge; the old predicate remains otherwise.
   pb_lane_idle: capability  # LANE-IDLE-01: a parallel-slot queue with a free slot counts as idle (starts a unit); off = the per-site definitions
   sq_join_wave_min: restraint  # TRICKLE-FIX-01: a follower's pre-push join waits until the team pool passes the tier WAVE-MIN bars, so the seat's units stay home (M13: a hold part = restraint)
   protect_leash: restraint  # PROTECT-LEASH-01: a Protection squad never chases beyond a leash from the nearest own base building; a target beyond it is dropped (a hold/withdraw part = restraint)
@@ -332,6 +334,9 @@ effect_classes:
   mcv_paygo_no_cash: capability  # MCV-PAYGO-CASH-01 (USER 12-12 pay-as-you-go; PROD-R06-01): an expansion MCV needs the live opportunity only, not the expansion cash. The delay, the opportunity and the single-MCV checks stay.
 
 groups:
+  nested_charged_attack:
+    GrantConditionOnBotOwner@chargedfix:
+      Bots: noob, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
   pb_lane_idle:  # LANE-IDLE-01 (row pb_lane_idle): sets LaneIdleOne to the value armed in ai.yaml
     UnitBuilderBotModuleCA:
       LaneIdleOne: true
