@@ -214,4 +214,24 @@
   <ItemGroup>
     <Compile Remove="DecisionLogParityTest.cs" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- G10EXP: successor ArmyDutyLedgerTest03 retains the ledger pins with the S3b removal. -->
+    <Compile Remove="ArmyDutyLedgerTest02.cs" />
+    <!-- G10EXP: successor BotSquadEndHeldTest03 pins the kept-lease release guard. -->
+    <Compile Remove="BotSquadEndHeldTest02.cs" />
+    <!-- G10EXP: successor CrawlRefineryFollowTest02 pins DEV observation. -->
+    <Compile Remove="CrawlRefineryFollowTest.cs" />
+    <!-- G10EXP: successor EngRoute01Test02 pins the bounded candidate loop. -->
+    <Compile Remove="EngRoute01Test.cs" />
+    <!-- G10EXP: successor RetreatRallyTest02 pins recall before detach. -->
+    <Compile Remove="RetreatRallyTest.cs" />
+    <!-- G10EXP: successor SqOneIssuerTest02 pins the withdrawn guard. -->
+    <Compile Remove="SqOneIssuerTest.cs" />
+    <!-- G10EXP: successor UnitAll01Test02 pins the DEV registry observation. -->
+    <Compile Remove="UnitAll01Test.cs" />
+    <!-- G10EXP: successor UpgradeArmyFloorExit01Test02 pins DEV verdict observation. -->
+    <Compile Remove="UpgradeArmyFloorExit01Test.cs" />
+    <!-- G10EXP: successor UpgradePauseParity01Test02 pins DEV pause observation. -->
+    <Compile Remove="UpgradePauseParity01Test.cs" />
+  </ItemGroup>
 </Project>
