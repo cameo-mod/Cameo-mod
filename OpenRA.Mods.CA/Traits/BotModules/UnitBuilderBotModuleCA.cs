@@ -188,6 +188,36 @@ namespace OpenRA.Mods.CA.Traits
 			"Harvesters stay out of the roll (their own target). Needs FairProducerService. Gated by SwitchCondition; row ub_unit_roll.")]
 		public readonly bool UnitRoll = false;
 
+		[Desc("Use a complete army-wide typed fight quote for the roll counter term. Requires the generic E1 projection.")]
+		public readonly bool ArmyBrainFormula = false;
+
+		[Desc("Frozen prior for army.formula.gain.")]
+		public readonly int FormulaGainPercent = 60;
+
+		[Desc("Frozen prior for army.formula.band_permille.")]
+		public readonly int FormulaBandPermille = 250;
+
+		[Desc("Frozen prior for army.step_cost.")]
+		public readonly int StepCost = 2000;
+
+		[Desc("Frozen prior for army.step_max_n.")]
+		public readonly int StepMaxCount = 8;
+
+		[Desc("Frozen prior for army.range.free_fire_cap_ticks.")]
+		public readonly int FreeFireCapTicks = 250;
+
+		[Desc("Frozen prior for army.range.unanswered_ticks.")]
+		public readonly int UnansweredTicks = 250;
+
+		[Desc("Frozen prior for army.slot.front_q.")]
+		public readonly int SlotFrontPercentile = 60;
+
+		[Desc("Frozen prior for army.slot.back_q.")]
+		public readonly int SlotBackPercentile = 75;
+
+		[Desc("Frozen prior for army.slot.fast_q.")]
+		public readonly int SlotFastPercentile = 75;
+
 		[Desc("OUTMATCH-01 stage 1 (row outmatch_01; needs UnitRoll). The seat wants an army worth the enemy army it has SEEN x OutmatchExpectPermille x the tier's outmatch factor",
 			"(1000 + 50 (r + 1) per mille, Hard = 1.25), split over the living seats of its team. While it is short of that, the unit roll's counter strength grows (it builds what answers",
 			"the seen army) and the base builder keeps extra cash for units before S9/S10 buildings. Observation only: the input is this module's observed-enemy memory. Off = as before.")]
@@ -3848,7 +3878,8 @@ namespace OpenRA.Mods.CA.Traits
 			// PERF-BOTTICK-01: the same scores in pool order, and their maximum (the pool is not empty here), into a reused list instead of a new one per roll.
 			List<long> scores = null;
 			var best = 0L;
-			if (strength[UnitRoll.Counter] > 0)
+			var army = Info.ArmyBrainFormula && strength[UnitRoll.Counter] > 0 ? ArmyCounters(pool) : null;
+			if (army == null && strength[UnitRoll.Counter] > 0)
 			{
 				scores = rollScores;
 				scores.Clear();
@@ -3904,7 +3935,8 @@ namespace OpenRA.Mods.CA.Traits
 					fractions[i] = UnitEffectFraction(name, fractions[i]);
 
 				biases[i] = UnitPickArbiter.ComposeBias(RollParameters.BiasPct(rollPersonality, role, world.WorldTick), deficitTerm, learnedTerm, waveMixTerm, compositionTerm, openingTerm);
-				counterPcts[i] = scores == null ? 100 : UnitRoll.CounterPct(scores[i], best, strength[UnitRoll.Counter]);
+				counterPcts[i] = army != null ? army[i] :
+					scores == null ? 100 : UnitRoll.CounterPct(scores[i], best, strength[UnitRoll.Counter]);
 			}
 
 			// ub_affordable_pool (keep mask, V08H): the cash/afford gate the fill meets after the pick ("afford_cash"), term for term as the P5 fill loop writes it: UnitPickArbiter.Admit
