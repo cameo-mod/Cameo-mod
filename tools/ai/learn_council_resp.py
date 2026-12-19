@@ -869,6 +869,23 @@ def _partialled(sums, layout):
     return (czz - sum(p * q for p, q in zip(bz, uz)), czx - sum(p * q for p, q in zip(bz, ux)), czs - sum(p * q for p, q in zip(bz, us)))
 
 
+def _partialled_xx(sums, layout):
+    """Fable H3 (c682d079), diagnostics only: S_xx with the phi_f (and seq_f) columns partialled out, S_xx - b_x' A^-1 b_x; None when the
+    phi_f system is singular. M2 and the shrinkage keep the plain S_xx (addendum 03 section 7, accepted by Fable)."""
+    xx = sums[layout.xx]
+    d = layout.d
+    if d == 0:
+        return xx
+    bx = [sums[4 + 3 * j] for j in range(d)]
+    a = [[Fraction(0)] * d for _ in range(d)]
+    for n, (i, j) in enumerate(layout.pairs):
+        a[i][j] = a[j][i] = sums[3 + 3 * d + n]
+    sol = _solve(a, [bx])
+    if sol is None:
+        return None
+    return xx - sum(p * q for p, q in zip(bx, sol[0]))
+
+
 def _jackknife_variance(values):
     g = len(values)
     mean = sum(values, Fraction(0)) / g
@@ -908,7 +925,7 @@ def evaluate(state, knob, s0=S0_DEFAULT, tables=None, jackknife=True, hold=None)
     layout = state.layout
     size = layout.size
     res = {"measured": False, "reason": None, "reasons": [], "rows": 0, "points": 0, "admitted": 0, "games": 0, "buckets": 0,
-           "kappa_hat": None, "pi_hat": None, "vj_kappa": None, "vj_pi": None, "f1": None, "s_zz": None, "s_xx": None,
+           "kappa_hat": None, "pi_hat": None, "vj_kappa": None, "vj_pi": None, "f1": None, "s_zz": None, "s_xx": None, "s_xx_partialled": None,
            "kappa_used": KAPPA_MAX, "raw": {}}
     ks = state.knobs.get(knob)
     by_bucket = {}
@@ -956,6 +973,9 @@ def evaluate(state, knob, s0=S0_DEFAULT, tables=None, jackknife=True, hold=None)
     s_xx = total[layout.xx] / (OMEGA_LCM * MICRO * MICRO)
     res["s_xx"] = s_xx
     res["raw"]["s_xx"] = total[layout.xx]
+    pxx = _partialled_xx(total, layout)
+    if pxx is not None:
+        res["s_xx_partialled"] = pxx / (OMEGA_LCM * MICRO * MICRO)
     ratios, part = _ratios(total, layout)
     kappa_raw = pi_raw = None
     if part is not None:
@@ -1041,7 +1061,8 @@ def diagnostics(state, knob, s0=S0_DEFAULT):
                "seat_rows": sum(tz.seat_rows for tz in picked),
                "points": res["points"], "admitted": res["admitted"],
                "rows": res["rows"], "games": res["games"], "buckets": res["buckets"],
-               "s_zz_micro": _milli(res["s_zz"], MICRO), "s_xx_micro": _milli(res["s_xx"], MICRO), "f1_milli": _milli(res["f1"]),
+               "s_zz_micro": _milli(res["s_zz"], MICRO), "s_xx_micro": _milli(res["s_xx"], MICRO),
+               "s_xx_partialled_micro": _milli(res["s_xx_partialled"], MICRO), "f1_milli": _milli(res["f1"]),
                "kappa_hat_pm": _milli(res["kappa_hat"], 1), "measured": res["measured"], "reason": res["reason"],
                "kappa_used": res["kappa_used"]}
         out.append(row)

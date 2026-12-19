@@ -21,6 +21,8 @@ Fixture choices the spec leaves open (stated for the review):
   assert (> 0 in every seed) is on the finished ones, the count the estimator uses, so a pass by admitting nothing shows.
 - S: P5-b with the shared game part AR(1), rho 1/2, same stationary variance (innovation sd = sd_shared x sqrt(3/4)); checkpoints at
   500, 1000, 1500 and 2000 games with the jackknife.
+- S2 (Fable H1, c682d079): S with the AR(1) shock on every seat with the SAME sign (a group's own noise carries over); same pass rule.
+- Budgets H2 (c682d079): bin denominators per cell <= 64 on P5-b; a mixed lobby (1v1 .. 6v6 per game) is reported only.
 - N: mean V_J(kappa) >= 0.8 x the across-seed variance of kappa_hat, over the seeds where both exist (at least 10 required), on P5-a (iii),
   on a 1v1 null fixture (two opposed seats, no cut, sd 0.5, 2000 games) and on P5-b at 1x (A4).
 - E3: drift +0.2 and -0.2 per 1000 games on P5-a (iii), each with and without the trend column (A3). The variant named by
@@ -63,6 +65,7 @@ KAPPA_TRUE = 2500
 B_1X, B_4X, B_16X = 2000, 8000, 32000
 P5B_16X_ENV = "LEARN_COUNCIL_P5B_16X"
 OPS_PER_SEAT = 64
+DEN_BINS_PER_CELL = 64  # Fable H2 (c682d079): bin denominators per cell on P5-b
 ZUNIT = 10 ** 20
 REPORT = []
 
@@ -117,6 +120,10 @@ def game_contexts(kind, rng):
         return [(fa, [(fb, 1)], fb, sb, 1), (fb, [(fa, 1)], fa, sa, -1)]
     if kind == "mix":  # 6v6, 6 factions, team lineups, a main target per team, styles drawn per game
         la, lb = LINEUPS[rng.below(len(LINEUPS))], LINEUPS[rng.below(len(LINEUPS))]
+    elif kind == "lobby":  # Fable H2 (c682d079): a mixed lobby, 1v1 / 2v2 / 3v3 / 6v6 drawn per game, so omega and W vary
+        size = (1, 2, 3, 6)[rng.below(4)]
+        la = [FACTIONS[rng.below(6)] for _ in range(size)]
+        lb = [FACTIONS[rng.below(6)] for _ in range(size)]
     elif kind == "distinct":  # 6v6 where every ally has a different faction (Fable E2, P5-a (iv))
         la = lb = FACTIONS
     else:
@@ -133,10 +140,11 @@ class Fixture:
 
     v is the value the fitter's pre-game table resolves (the runtime reads the latest snapshot), recorded as the read-proof value.
     cut = (lo, hi): a group (base context) is retired after a drawn lo..hi rows, by a generation suffix on the observed style.
-    ar = (num, den): the shared game part is AR(1) with rho = num / den at the same stationary variance (test S)."""
+    ar = (num, den): the shared game part is AR(1) with rho = num / den at the same stationary variance (test S).
+    ar_same: the shared part enters every seat with the SAME sign instead of the team sign (Fable H1, test S2)."""
 
     def __init__(self, kind, seed, kappa_pm=0, theta=1000, start=1000, sd=500, corr=True, cut=None, drift=0, contract=(), trend=None,
-                 overrides=None, personalities=None, shuffle=False, ar=None):
+                 overrides=None, personalities=None, shuffle=False, ar=None, ar_same=False):
         self.kind, self.kappa_pm, self.corr, self.cut, self.drift = kind, kappa_pm, corr, cut, drift
         self.rng = Lcg(seed)
         self.seed = seed
@@ -150,6 +158,7 @@ class Fixture:
         self.sd_shared = math.isqrt(sd * sd * 8 // 10) if corr else 0
         self.sd_seat = math.isqrt(sd * sd * 2 // 10) if corr else sd
         self.ar = ar
+        self.ar_same = ar_same
         self.prev_shared = None
         if ar is not None:
             num, den = ar
@@ -219,7 +228,7 @@ class Fixture:
             base = 0
             if self.kappa_pm:
                 base = max(-1000, min(1000, kit.round_half_away(self.kappa_pm * (self.lt - kit.ln_micro(v)), 10 ** 6)))
-            total = base + team * shared + self.rng.normal(self.sd_seat)
+            total = base + (shared if self.ar_same else team * shared) + self.rng.normal(self.sd_seat)
             if self.drift:
                 total += kit.round_half_away(self.drift * t, 1000)
             total = self.overrides.get((t, i), max(-1000, min(1000, total)))
@@ -253,11 +262,13 @@ FIXTURES = {
     "c_cut": dict(kind="mix", games=300, kappa_pm=KAPPA_TRUE, sd=200, cut=(5, 5), start=500),
     "d": dict(kind="mirror", games=1000, kappa_pm=KAPPA_TRUE, sd=200, theta=1500),
     "s": dict(kind="mix", games=2000, kappa_pm=KAPPA_TRUE, sd=200, ar=(1, 2)),
+    "s2": dict(kind="mix", games=2000, kappa_pm=KAPPA_TRUE, sd=200, ar=(1, 2), ar_same=True),
+    "lobby": dict(kind="lobby", games=2000, kappa_pm=KAPPA_TRUE, sd=200),
     "n1v1": dict(kind="duel", games=2000),
 }
 CHECKPOINTS = {"b": tuple(range(100, B_1X + 1, 100)) + tuple(range(B_1X + 500, B_4X, 500)), "d": tuple(range(100, 1001, 100)),
-               "s": (500, 1000, 1500)}
-JACKKNIFE_AT_CHECKPOINTS = {"b", "s"}
+               "s": (500, 1000, 1500), "s2": (500, 1000, 1500)}
+JACKKNIFE_AT_CHECKPOINTS = {"b", "s", "s2"}
 E3_VARIANTS = {(False, 1): "e3", (False, -1): "e3n", (True, 1): "e3t", (True, -1): "e3nt"}
 _RUNS = {}
 
@@ -756,7 +767,8 @@ class P5aNoise(unittest.TestCase):
 
     def test_ii_500_small_groups(self):
         self.check("ii", drift="available")
-        report("P5-a(ii): groups per seed %s" % sorted({run_fixture("ii", s)["groups"] for s in SEEDS})[:3])
+        report("P5-a(ii): groups per seed %s; with the cut 2..5 a group never reaches an admitted finished point (it needs 7 points), so"
+               " this test can only pass (Fable c682d079 point 1)" % sorted({run_fixture("ii", s)["groups"] for s in SEEDS})[:3])
 
     def test_iii_6v6_mix(self):
         self.check("iii")
@@ -871,17 +883,26 @@ class SSerialCorrelation(unittest.TestCase):
     """Addendum 03 section 7 S: P5-b with an AR(1) shared game part (rho 0.5) at kappa 2.5: never measured below 0.85 x true (admission on,
     Fable N4)."""
 
-    def test_ar1_game_part_never_measured_low(self):
+    def check(self, name, label):
         bad, lines = [], []
         for s in SEEDS:
-            r = run_fixture("s", s)
+            r = run_fixture(name, s)
             for cp, p in r["points"] + [(r["games"], r["final"])]:
                 if p["measured"] and p["kappa_hat"] * 100 < 85 * KAPPA_TRUE:
                     bad.append("seed %d game %d: %s" % (s, cp, kappa_float_text(p["kappa_hat"])))
             f = r["final"]
             lines.append("%d:%s%s" % (s, kappa_float_text(f["kappa_hat"]), "*" if f["measured"] else ""))
-        report("S (AR(1) rho 0.5, L = 0): kappa_hat at 2000 per seed (* = measured): %s; measured below 0.85 x: %s" % (" ".join(lines), bad))
-        self.assertEqual(bad, [], "test S fails at L = 0: report it and ask for a ruling on the lag L (addendum 03 section 4)")
+        report("%s, L = 0: kappa_hat at 2000 per seed (* = measured): %s; measured below 0.85 x: %s" % (label, " ".join(lines), bad))
+        self.assertEqual(bad, [], "%s fails at L = 0: report it and ask for a ruling on the lag L (addendum 03 section 4)" % label)
+
+    def test_ar1_game_part_never_measured_low(self):
+        # Fable c682d079 point 5: a mild test, because team sign flips per game cancel the carry-over inside a group.
+        self.check("s", "S (AR(1) rho 0.5, team sign)")
+
+    def test_s2_same_sign_ar1_shock_never_measured_low(self):
+        """Fable H1 (c682d079): the AR(1) shared shock enters every seat with the SAME sign (rho 0.5), so a group's own noise carries over
+        across games; same pass rule as S. Required before MEASURE_HOLD is lifted."""
+        self.check("s2", "S2 (AR(1) rho 0.5, same sign on every seat)")
 
 
 class GSameGame(unittest.TestCase):
@@ -1212,8 +1233,8 @@ class C2Skips(unittest.TestCase):
         self.assertEqual(diag[0]["z_skip"], 2)
         self.assertEqual(diag[0]["table"], "*")
         self.assertEqual(set(diag[0]), {"table", "knob", "games_in_z", "v_mismatch", "v_range_skip", "z_skip", "seat_rows", "points", "admitted",
-                                        "rows", "games", "buckets", "s_zz_micro", "s_xx_micro", "f1_milli", "kappa_hat_pm", "measured", "reason",
-                                        "kappa_used"})
+                                        "rows", "games", "buckets", "s_zz_micro", "s_xx_micro", "s_xx_partialled_micro", "f1_milli", "kappa_hat_pm",
+                                        "measured", "reason", "kappa_used"})
 
     def test_the_integer_lambda_equals_the_fraction_lambda_on_odd_contexts(self):
         axes = fla.Axes()
@@ -1341,6 +1362,21 @@ class Budgets(unittest.TestCase):
         for gs in ks.groups.values():
             self.assertLessEqual(len(gs.ring), lcr.H)
             self.assertLessEqual(len(gs.adm), lcr.K_ADMIT)
+
+    def test_bin_denominators_per_cell_stay_bounded(self):
+        """Fable H2 (c682d079): the exact bins are keyed by the denominator W x WF^2 with W = 720720 k / n, so their number per cell depends on
+        the group-size combinations, never on the game count. Asserted on P5-b (<= DEN_BINS_PER_CELL); the mixed lobby (1v1 .. 6v6 per game)
+        is reported, and its bound is set from the slot-word run."""
+        def widest(name):
+            fx = run_fixture(name, SEEDS[0])["fixture"]
+            ks = fx.state.knob(KNOB)
+            sizes = [len(cell[2]) for gs in ks.groups.values() for cell in gs.cells.values()]
+            return (max(sizes) if sizes else 0), len(sizes), fx.t
+        b_max, b_cells, b_games = widest("b")
+        l_max, l_cells, l_games = widest("lobby")
+        report("Budget (H2): bin denominators per cell: P5-b max %d over %d cells (%d games, bound %d); mixed lobby max %d over %d cells"
+               " (%d games, reported only)" % (b_max, b_cells, b_games, DEN_BINS_PER_CELL, l_max, l_cells, l_games))
+        self.assertLessEqual(b_max, DEN_BINS_PER_CELL)
 
 
 if __name__ == "__main__":
