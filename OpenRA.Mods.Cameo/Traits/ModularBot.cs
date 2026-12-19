@@ -228,7 +228,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			}
 
 			public static GcStamp Now() => new(GC.GetTotalPauseDuration().Ticks, GC.CollectionCount(0), GC.CollectionCount(1), GC.CollectionCount(2),
-				System.Runtime.JitInfo.GetCompiledMethodCount(currentThread: true), System.Runtime.JitInfo.GetCompilationTime(currentThread: true).Ticks);
+				(int)System.Runtime.JitInfo.GetCompiledMethodCount(currentThread: true), System.Runtime.JitInfo.GetCompilationTime(currentThread: true).Ticks);
 
 			/// <summary>Methods this thread compiled since the stamp, and their compile time in TimeSpan ticks.</summary>
 			public (int Methods, long Ticks) DeltaJit()
