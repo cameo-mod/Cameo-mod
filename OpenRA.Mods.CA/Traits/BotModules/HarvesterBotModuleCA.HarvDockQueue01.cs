@@ -127,8 +127,8 @@ namespace OpenRA.Mods.CA.Traits
 			}
 			else
 			{
-				// Steps clear of the dock held (or the dock the episode last held); the move ends the reservation.
-				var own = host ?? ep.Dock;
+				// Steps clear of the dock held, else the dock the episode last held, else the closest dock (an unreserved empty truck, as the old retreat).
+				var own = host ?? ep.Dock ?? target;
 				if (own == null || !StepClearOf(bot, self, own))
 					return false;
 			}
@@ -165,6 +165,16 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			bot.QueueOrder(new Order("Move", self, Target.FromCell(world, retreatLoc), false));
+
+			// An empty truck resumes harvesting queued behind the move, as the old retreat did (FindNextResource applies the field safety).
+			if (self.Trait<Harvester>().IsEmpty)
+			{
+				var wrapper = harvesters.TryGetValue(self, out var existingWrapper) ? existingWrapper : new HarvesterTraitWrapper(self);
+				var resourceTarget = FindNextResource(self, wrapper);
+				if (resourceTarget.Type != TargetType.Invalid)
+					bot.QueueOrder(new Order("Harvest", self, resourceTarget, true));
+			}
+
 			return true;
 		}
 
