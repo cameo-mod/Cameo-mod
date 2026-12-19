@@ -33,6 +33,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		readonly Action<TKey> release;
 		readonly Func<TKey, bool> began;
 		readonly Func<bool> removeRefused;
+		readonly Func<TKey, bool> drainKeep;
 
 		// Exits held by an open move, in the order they happened (a release order that follows the writes, not a hash order).
 		readonly List<TKey> moveExits = new();
@@ -44,13 +45,16 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <param name="release">Ends the squad lease.</param>
 		/// <param name="began">UBA-LEASE-MIGRATE: a unit moved to another squad inside one move and kept its lease; this begins a new mission under it and says whether it did
 		/// (null = nothing is called, as before). A refusal ends the old lease and the unit is claimed afresh (new token), so the old squad's queued orders are stale all the same.</param>
-		public SquadLeaseDoor(HashSet<TKey> claimed, Func<TKey, bool> claim, Action<TKey> release, Func<TKey, bool> began = null, Func<bool> removeRefused = null)
+		/// <param name="drainKeep">M2-e S3b-1: true for a unit whose leaving was a drain keep (its squad lease was renewed to the drain window first).
+		/// Such a unit's lease is not released here: it expires on its own inside the window. Null or false = released as before.</param>
+		public SquadLeaseDoor(HashSet<TKey> claimed, Func<TKey, bool> claim, Action<TKey> release, Func<TKey, bool> began = null, Func<bool> removeRefused = null, Func<TKey, bool> drainKeep = null)
 		{
 			this.claimed = claimed;
 			this.claim = claim;
 			this.release = release;
 			this.began = began;
 			this.removeRefused = removeRefused;
+			this.drainKeep = drainKeep;
 		}
 
 		/// <summary>Units claimed when they entered a squad.</summary>
@@ -61,6 +65,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		/// <summary>Units released when they left their last squad.</summary>
 		public int Releases { get; private set; }
+
+		/// <summary>M2-e S3b-1: units that left their last squad on a drain keep (lease kept to expire inside the window, not released).</summary>
+		public int DrainKept { get; private set; }
 
 		/// <summary>Heartbeat claims of a unit the door had refused: the other owner let go in between.</summary>
 		public int LateClaims { get; private set; }
@@ -166,6 +173,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (!claimed.Remove(key))
 				return;
 
+			// M2-e S3b-1: a drain keep leaves the lease to expire on its own inside the window (renewed to it before the removal).
+			if (drainKeep != null && drainKeep(key))
+			{
+				DrainKept++;
+				return;
+			}
+
 			release(key);
 			Releases++;
 		}
@@ -211,13 +225,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		// The registry of the Entered/Left call that is running, so one list write resolves it once. Null between calls.
 		TRegistry current;
 
-		public SquadLeaseAdapter(HashSet<TKey> claimed, Func<TRegistry> resolve, Func<TRegistry, TKey, bool> claim, Action<TRegistry, TKey> release, Func<TRegistry, TKey, bool> begin = null, Func<bool> removeRefused = null)
+		public SquadLeaseAdapter(HashSet<TKey> claimed, Func<TRegistry> resolve, Func<TRegistry, TKey, bool> claim, Action<TRegistry, TKey> release, Func<TRegistry, TKey, bool> begin = null, Func<bool> removeRefused = null, Func<TKey, bool> drainKeep = null)
 		{
 			this.resolve = resolve;
 			this.claim = claim;
 			this.release = release;
 			this.begin = begin;
-			Door = new SquadLeaseDoor<TKey>(claimed, Claim, Release, begin == null ? null : Begin, removeRefused);
+			Door = new SquadLeaseDoor<TKey>(claimed, Claim, Release, begin == null ? null : Begin, removeRefused, drainKeep);
 		}
 
 		/// <summary>For the membership book: the unit entered its first squad. No effect while the door is closed.</summary>

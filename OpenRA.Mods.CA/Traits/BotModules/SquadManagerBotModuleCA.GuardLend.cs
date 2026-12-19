@@ -104,7 +104,7 @@ namespace OpenRA.Mods.CA.Traits
 			armyGuardLentSeq = order.Seq;
 			foreach (var u in armyGuardLend)
 			{
-				guard.Units.Remove(u);
+				RemoveFromSquad(guard, u, keepLease: true);
 				unitsHangingAroundTheBase.Add(u);
 				LedgerLend(nameof(ArmyGuardLendTo), "guard_lend_to_order", new[] { u.Actor });
 

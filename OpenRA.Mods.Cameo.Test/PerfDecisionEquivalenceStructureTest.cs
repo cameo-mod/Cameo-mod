@@ -47,7 +47,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(core, Does.Contain("foreach (var u in squadUnitSnapshot)"));
 			Assert.That(core, Does.Not.Contain("squad.Units.ToList()"));
 			Assert.That(core.IndexOf("squadUnitSnapshot.AddRange(squad.Units)", StringComparison.Ordinal),
-				Is.LessThan(core.IndexOf("squad.Units.Remove(u)", StringComparison.Ordinal)),
+				Is.LessThan(core.IndexOf("RemoveFromSquad(squad, u, keepLease: false)", StringComparison.Ordinal)),
 				"snapshot the ordered members before handoff mutates the source list");
 			Assert.That(source.Split(new[] { "ReconcileSquadLeases();" }, StringSplitOptions.None).Length - 1, Is.EqualTo(3),
 				"retain both normal same-tick passes and the damage-notification pass");

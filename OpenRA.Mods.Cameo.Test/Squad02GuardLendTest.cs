@@ -132,8 +132,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(lend, Does.Contain("if (!ArmyGuardLendOn || order.Pushed || ArmyGuardLentFor(order) || !ArmyGuardPick(out var guard))\n\t\t\t\treturn;"), "an unpushed order only, and one lend per order");
 			Assert.That(lend.IndexOf("armyGuardLentSeq = order.Seq;", StringComparison.Ordinal), Is.GreaterThan(0));
-			Assert.That(lend.IndexOf("armyGuardLentSeq = order.Seq;", StringComparison.Ordinal), Is.LessThan(lend.IndexOf("guard.Units.Remove(u);", StringComparison.Ordinal)), "the order is marked lent before any unit moves");
-			Assert.That(lend.IndexOf("guard.Units.Remove(u);", StringComparison.Ordinal), Is.LessThan(lend.IndexOf("unitsHangingAroundTheBase.Add(u);", StringComparison.Ordinal)));
+			Assert.That(lend.IndexOf("armyGuardLentSeq = order.Seq;", StringComparison.Ordinal), Is.LessThan(lend.IndexOf("RemoveFromSquad(guard, u, keepLease: true);", StringComparison.Ordinal)), "the order is marked lent before any unit moves");
+			Assert.That(lend.IndexOf("RemoveFromSquad(guard, u, keepLease: true);", StringComparison.Ordinal), Is.LessThan(lend.IndexOf("unitsHangingAroundTheBase.Add(u);", StringComparison.Ordinal)));
 			Assert.That(lend, Does.Contain("n.UpdatedIdleBaseUnits(unitsHangingAroundTheBase);"));
 			Assert.That(lend, Does.Contain("if (DiagnosticWriter != null)\n\t\t\t\tDiagnosticTeamEvent(\"army_guard_lend\""), "DEV only, no string built in a release build");
 			Assert.That(lend, Does.Not.Contain("DismissSquad"), "the guard is never dissolved");
