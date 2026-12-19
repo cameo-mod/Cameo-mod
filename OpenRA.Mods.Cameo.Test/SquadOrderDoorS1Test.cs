@@ -15,8 +15,9 @@ using NUnit.Framework;
 
 namespace OpenRA.Mods.Cameo.Test
 {
-	// M2-e S1 (M2E_STRICT_ARMING_AUDIT_DESIGN_02 section 2 step 1): the squad order door. No behaviour change, so the proof is text: the door queues once, the deduped funnel
-	// goes through it, and the DEV counter is compiled out of release. The squad manager needs a World to run, so say so in the gate report: pins, not a run.
+	// M2-e S1 (M2E_STRICT_ARMING_AUDIT_DESIGN_02 section 2 step 1): the squad order door. No behaviour change, so the proof is text: the DEV overload takes the caller's
+	// file and line, the release overload takes no caller information, and the deduped funnel goes through the door. The squad manager needs a World to run, so say so
+	// in the gate report: pins, not a run.
 	[TestFixture]
 	public sealed class SquadOrderDoorS1Test
 	{
@@ -26,22 +27,35 @@ namespace OpenRA.Mods.Cameo.Test
 
 		static int Count(string text, string needle) => Regex.Matches(text, Regex.Escape(needle)).Count;
 
-		[Test]
-		public void TheDoorQueuesExactlyOnceAndNamesItsSiteAtCompileTime()
+		static string Body(string text, string from, string to)
 		{
-			var door = Source(Bots + "SquadOrderDoor.cs");
-			Assert.That(Count(door, "bot.QueueOrder(order);"), Is.EqualTo(1), "the one queue call in the door");
-			Assert.That(door, Does.Contain("[CallerFilePath] string file = \"\""), "the site id comes from the caller's file, at compile time");
-			Assert.That(door, Does.Contain("[CallerLineNumber] int line = 0"));
-			Assert.That(door, Does.Contain("Count(Path.GetFileName(file) + \":\" + line);"), "the site id is the file name and line, never a path");
+			var a = text.IndexOf(from, StringComparison.Ordinal);
+			Assert.That(a, Is.GreaterThanOrEqualTo(0), from);
+			var b = text.IndexOf(to, a + from.Length, StringComparison.Ordinal);
+			Assert.That(b, Is.GreaterThan(a), to);
+			return text[a..b];
 		}
 
 		[Test]
-		public void TheDevCounterIsCompiledOutOfRelease()
+		public void TheDoorHasOneQueueCallPerBuildAndTheDevOneNamesItsSite()
 		{
 			var door = Source(Bots + "SquadOrderDoor.cs");
-			Assert.That(Count(door, "#if CAMEO_DEV_LOGGING"), Is.EqualTo(2), "the call-site count and the counter");
-			Assert.That(Count(door, "#endif"), Is.EqualTo(2));
+			Assert.That(Count(door, "bot.QueueOrder(order);"), Is.EqualTo(2), "one queue call in the DEV overload, one in the release overload");
+			Assert.That(door, Does.Contain("[CallerFilePath] string file = \"\""), "the DEV site id comes from the caller's file, at compile time");
+			Assert.That(door, Does.Contain("[CallerLineNumber] int line = 0"));
+			Assert.That(door, Does.Contain("DevIssuedCounts.TryGetValue((file, line), out var n);"), "the DEV key is the (file, line) tuple, no string per order");
+		}
+
+		[Test]
+		public void TheReleaseOverloadTakesNoCallerInformation()
+		{
+			var door = Source(Bots + "SquadOrderDoor.cs");
+			Assert.That(Count(door, "#if CAMEO_DEV_LOGGING"), Is.EqualTo(1));
+			Assert.That(Count(door, "#else"), Is.EqualTo(1));
+			Assert.That(Count(door, "#endif"), Is.EqualTo(1));
+			var release = Body(door, "#else", "#endif");
+			Assert.That(release, Does.Not.Contain("Caller"), "no builder path or line is baked into the release assembly");
+			Assert.That(release, Does.Contain("public static void Issue(IBot bot, Order order) => bot.QueueOrder(order);"));
 		}
 
 		[Test]
