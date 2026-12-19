@@ -2673,6 +2673,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+    ref.siteless_hold_ticks:
+        rank: 401
+        name: "READY-refinery hold window: ticks a finished refinery waits before the release (cancel and refund) when no legal cell exists (REF-SITELESS-01, Orchestrator ruling B'); design prior 250, not measured"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/RefinerySiteSearch.cs:RefinerySiteSearch
+        knob: RefinerySitelessHoldTicks
+        bounds: min=60,max=2000,safety_floor=60,unit=ticks
+        prior: 250
+        feature_schema: S.refinery_site_rows,E.outcome,personality
+        credit_metric: building_queue_idle_ticks
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     bb.prod_headroom_enter_permille:
         rank: 341
         name: "Supply-to-capacity ratio in permille at which the production headroom opens Surplus: income plus the spendable bank share per window against what the busy unit queues spend plus the pending production buildings (PROD-OPENER-01, ablation row econ_headroom_01; rank issued by the Orchestrator 12-18; design prior, not measured)"

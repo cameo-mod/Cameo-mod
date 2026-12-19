@@ -157,6 +157,11 @@ namespace OpenRA.Mods.CA.Traits
 		// REF-DEMAND-01: the law of the running Pump — the spacing source of every legality check made in it.
 		IBotExpansionTargetProvider pumpLaw;
 
+		// REF-SITELESS-01: the learned knobs of this player (the hold window), read once; and the need-field-reach expiry tick after a release with no
+		// legal cell (-1 = not wanted). A candidate or a placed order clears it.
+		IBotLearnedKnobs siteKnobs;
+		int fieldReachUntil = -1;
+
 		public RefinerySiteSearch(BaseBuilderBotModuleCA baseBuilder, World world, Player player, IResourceLayer resourceLayer)
 		{
 			this.baseBuilder = baseBuilder;
@@ -164,6 +169,21 @@ namespace OpenRA.Mods.CA.Traits
 			this.player = player;
 			this.resourceLayer = resourceLayer;
 		}
+
+		// REF-SITELESS-01 (ruling B'): a READY refinery past its learned window with no legal cell is cancelled and refunded (the release a human can do).
+		// The window is ref.siteless_hold_ticks in the registry, prior 250.
+		public const string SitelessHoldKnob = "RefinerySitelessHoldTicks";
+		public const int SitelessHoldPrior = 250, MinSitelessHold = 60, MaxSitelessHold = 2000;
+
+		int SitelessHoldWindow()
+		{
+			siteKnobs ??= player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+			return RefineryLearn.Resolve(siteKnobs, SitelessHoldKnob, SitelessHoldPrior, MinSitelessHold, MaxSitelessHold);
+		}
+
+		/// <summary>REF-SITELESS-01: true after a release with no legal cell, until the tick the release set (one learned window). The crawl planner reads it
+		/// (CRAWL-REACH: reach the valuable fields); a candidate or a placed order clears it early.</summary>
+		public bool NeedsFieldReach => world.WorldTick < fieldReachUntil;
 
 		/// <summary>Open episodes (tests and DEV records).</summary>
 		public int OpenEpisodes => episodes.Count;
@@ -325,6 +345,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (e.SelfCancelled)
 				return;
 
+			// REF-SITELESS-01: a candidate ends the need for field reach. The release itself is checked after the search step, below.
+			if (e.Best.Count > 0)
+				fieldReachUntil = -1;
+
 			// Once an observed MCV-to-yard binding exists, the normal queue path owns the first
 			// refinery so it can enforce the exact leased field and its bounded retry policy.
 			// A still-in-flight site-search order is allowed to resolve before yielding ownership.
@@ -431,6 +455,23 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
+			// REF-SITELESS-01 (ruling B', Orchestrator 2026-12-19): a READY refinery past its learned window with no candidate in this visit is released:
+			// the cancel and refund a human can do. No whole-map fallback is required for this release. It sits after this visit's search step and after the handoff
+			// early-outs above, so this visit's result decides and a handed-off episode is never released here. The sec 3.6 certificate is not asked for
+			// this release (amended rule, 2026-12-19); the NO-CANCEL gate in EpisodeSitelessRelease still applies.
+			if (e.Outstanding == null && e.ReadyTick is { } readySince)
+			{
+				var window = SitelessHoldWindow();
+				if (now - readySince >= window && baseBuilder.ManagerFor(e.Queue.Info.Type) is { } release
+					&& release.EpisodeSitelessRelease(bot, e.Queue, e.Item, window, e.Best.Count == 0))
+				{
+					e.SelfCancelled = true;
+					fieldReachUntil = now + window;
+					Dev(e, now, "siteless_release", $"ready_age={now - readySince} window={window} candidates=0");
+					return;
+				}
+			}
+
 			e.HandoffDone = true;
 
 			LogHold(e, now, e.FallbackExhausted ? "fallback_exhausted" : "search_pending");
@@ -480,6 +521,7 @@ namespace OpenRA.Mods.CA.Traits
 				var placedVia = via ?? (e.HandoffBest0 == c.Cell ? RefineryPlacedVia.ReservedHit : RefineryPlacedVia.NextBest);
 				qm.EmitEpisodePlacement(bot, e.Queue, e.Item, c.Cell, c.Claim, demand, placedVia);
 				e.Outstanding = c;
+				fieldReachUntil = -1; // REF-SITELESS-01: a placed order ends the need for field reach
 				e.OrderTick = now;
 				e.OutstandingVia = placedVia;
 				e.OutstandingAfterVLast = !RefinerySiteSearchLogic.IsOrderingVisit(now, e.ReadyPrime.Value, settings.OrderLatencyTicks);
