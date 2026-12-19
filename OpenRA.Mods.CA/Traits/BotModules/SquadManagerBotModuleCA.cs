@@ -2777,33 +2777,49 @@ namespace OpenRA.Mods.CA.Traits
 				LedgerRelease(nameof(ReleaseDefenders), "defence_over", new[] { u });
 				DutyMapRelease(u);
 				var guerrilla = IsRaiderPick(u.Actor.Info) && Info.JoinGuerrilla > 0 && HarassCapAllows(u.Actor, bot) ? OpenGuerrillaSquad(bot) : null;
-				// M2-e S3b-2b: a transfer to another squad is one door move (leave protectSq, enter the new squad), so the unit's lease stands and is
-				// not dropped and claimed again. A unit that goes to the pool leaves with the drain keep (RemoveFromSquad, keepLease: true).
+				// M2-e S3b-2b (C1, row squad_remove_drain): with the row on, a transfer to another squad is one door move (leave protectSq, enter the
+				// new squad), so the unit's lease stands and is not dropped and claimed again. Row off: the single add, as before (the unit stays in
+				// protectSq until the Clear: a Double, no door call). A unit that goes to the pool leaves with the drain keep (RemoveFromSquad, keepLease: true).
 				if (guerrilla != null)
 				{
-					using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+					if (SquadRemoveDrainOn())
 					{
-						RemoveFromSquad(protectSq, u, keepLease: false);
-						guerrilla.Units.Add(u);
+						using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+						{
+							RemoveFromSquad(protectSq, u, keepLease: false);
+							guerrilla.Units.Add(u);
+						}
 					}
+					else
+						guerrilla.Units.Add(u);
 					LedgerClaim(ArmyDuty.Raid, nameof(ReleaseDefenders), "guerrilla_squad", new[] { u });
 					DutyMapClaim(ArmyDuty.Raid, DutyHold.NoSeq, false, u);
 				}
 				else if (Info.HarasserTypes.Contains(name) && HarassCapAllows(u.Actor, bot))
 				{
-					using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+					if (SquadRemoveDrainOn())
 					{
-						RemoveFromSquad(protectSq, u, keepLease: false);
-						AddToHarassSquad(bot, u);
+						using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+						{
+							RemoveFromSquad(protectSq, u, keepLease: false);
+							AddToHarassSquad(bot, u);
+						}
 					}
+					else
+						AddToHarassSquad(bot, u);
 				}
 				else if (Info.FireSupportTypes.Contains(name) && OpenFireSupportSquad(bot) is { } releasedFs)
 				{
-					using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+					if (SquadRemoveDrainOn())
 					{
-						RemoveFromSquad(protectSq, u, keepLease: false);
-						releasedFs.Units.Add(u);
+						using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+						{
+							RemoveFromSquad(protectSq, u, keepLease: false);
+							releasedFs.Units.Add(u);
+						}
 					}
+					else
+						releasedFs.Units.Add(u);
 				}
 				else
 				{

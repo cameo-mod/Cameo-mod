@@ -48,10 +48,15 @@ namespace OpenRA.Mods.Cameo.Test
 				moves++;
 
 			Assert.That(moves, Is.EqualTo(3), "guerrilla, harass and fire support each move inside the door");
-			Assert.That(body, Does.Contain("RemoveFromSquad(protectSq, u, keepLease: false);\n\t\t\t\t\t\tguerrilla.Units.Add(u);"),
+			Assert.That(body.Split(new[] { "if (SquadRemoveDrainOn())" }, StringSplitOptions.None).Length - 1, Is.EqualTo(3),
+				"C1: each transfer is gated by the squad_remove_drain row (off = the single add, as before)");
+			Assert.That(body, Does.Contain("RemoveFromSquad(protectSq, u, keepLease: false);\n\t\t\t\t\t\t\tguerrilla.Units.Add(u);"),
 				"the guerrilla transfer removes from protectSq before it adds (remove-then-add inside the move)");
-			Assert.That(body, Does.Contain("RemoveFromSquad(protectSq, u, keepLease: false);\n\t\t\t\t\t\tAddToHarassSquad(bot, u);"));
-			Assert.That(body, Does.Contain("RemoveFromSquad(protectSq, u, keepLease: false);\n\t\t\t\t\t\treleasedFs.Units.Add(u);"));
+			Assert.That(body, Does.Contain("\n\t\t\t\t\telse\n\t\t\t\t\t\tguerrilla.Units.Add(u);"), "row off: the guerrilla add alone");
+			Assert.That(body, Does.Contain("RemoveFromSquad(protectSq, u, keepLease: false);\n\t\t\t\t\t\t\tAddToHarassSquad(bot, u);"));
+			Assert.That(body, Does.Contain("\n\t\t\t\t\telse\n\t\t\t\t\t\tAddToHarassSquad(bot, u);"), "row off: the harass add alone");
+			Assert.That(body, Does.Contain("RemoveFromSquad(protectSq, u, keepLease: false);\n\t\t\t\t\t\t\treleasedFs.Units.Add(u);"));
+			Assert.That(body, Does.Contain("\n\t\t\t\t\telse\n\t\t\t\t\t\treleasedFs.Units.Add(u);"), "row off: the fire support add alone");
 		}
 
 		[Test]
