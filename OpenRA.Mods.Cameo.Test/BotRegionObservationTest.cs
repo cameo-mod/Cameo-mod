@@ -1,0 +1,97 @@
+#region Copyright & License Information
+/*
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version.
+ */
+#endregion
+
+using System;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using OpenRA.Mods.CA.Traits;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	[TestFixture]
+	public class BotRegionObservationTest
+	{
+		sealed class LegacyProvider : IBotRegionThreatProvider
+		{
+			public int RememberedEnemyThreatAt(CPos cell) => 0;
+		}
+
+		[Test]
+		public void LegacyZeroIsUnavailableNotObservedClear()
+		{
+			Assert.That(default(BotRegionObservation), Is.EqualTo(BotRegionObservation.Unavailable));
+			IBotRegionThreatProvider provider = new LegacyProvider();
+			Assert.That(provider.RememberedEnemyThreatAt(CPos.Zero), Is.Zero);
+			Assert.That(provider.TryGetRegionObservation(CPos.Zero, out var observation), Is.False);
+			Assert.That(observation.Status, Is.EqualTo(BotRegionObservationStatus.Unavailable));
+			Assert.That(observation.Source, Is.EqualTo(BotRegionObservationSource.None));
+			Assert.That(observation.LastObservedTick, Is.Null);
+		}
+
+		[Test]
+		public void ClearNeedsCompleteFreshPositiveEvidenceAndThreatDoesNotExpire()
+		{
+			var source = BotRegionObservationSource.Team;
+			var unknown = BotRegionObservation.FromEvidence(source, 7, true, false, null, false, null, 100, 10);
+			Assert.That(unknown.Status, Is.EqualTo(BotRegionObservationStatus.UnexploredOrStale));
+			var partial = BotRegionObservation.FromEvidence(source, 7, true, false, null, false, 99, 100, 10);
+			Assert.That(partial.Status, Is.EqualTo(BotRegionObservationStatus.UnexploredOrStale));
+			var clear = BotRegionObservation.FromEvidence(source, 7, true, false, null, true, 95, 100, 10);
+			Assert.That(clear.Status, Is.EqualTo(BotRegionObservationStatus.ObservedClear));
+			Assert.That(clear.LastObservedTick, Is.EqualTo(95));
+			var stale = BotRegionObservation.FromEvidence(source, 7, true, false, null, true, 89, 100, 10);
+			Assert.That(stale.Status, Is.EqualTo(BotRegionObservationStatus.UnexploredOrStale));
+			var future = BotRegionObservation.FromEvidence(source, 7, true, false, null, true, 101, 100, 10);
+			Assert.That(future.Status, Is.EqualTo(BotRegionObservationStatus.UnexploredOrStale));
+			var threat = BotRegionObservation.FromEvidence(source, 7, true, true, 1, true, 99, 100, 10);
+			Assert.That(threat.Status, Is.EqualTo(BotRegionObservationStatus.RememberedThreat));
+			Assert.That(threat.LastObservedTick, Is.EqualTo(1));
+			Assert.That(BotRegionObservation.FromEvidence(source, 7, false, false, null, true, 99, 100, 10).Status,
+				Is.EqualTo(BotRegionObservationStatus.Unavailable));
+		}
+
+		[Test]
+		public void ResetInvalidatesOldEvidenceEvenWhenGenerationIsUnchanged()
+		{
+			var view = new BotRegionObservationView(1);
+			view.Reset(BotRegionObservationSource.Own, 4);
+			Assert.That(view.TryRecord(12, true, false, null, true, 10), Is.True);
+			Assert.That(view.TryRecord(13, true, false, null, true, 10), Is.False);
+			Assert.That(view.TryGet(13, 10, 5, out _), Is.False);
+			Assert.That(view.TryGet(12, 10, 5, out var own), Is.True);
+			Assert.That(own.Source, Is.EqualTo(BotRegionObservationSource.Own));
+			Assert.That(own.Status, Is.EqualTo(BotRegionObservationStatus.ObservedClear));
+			Assert.That(view.TryGet(12, 16, 5, out var aged), Is.True);
+			Assert.That(aged.Status, Is.EqualTo(BotRegionObservationStatus.UnexploredOrStale));
+			view.Reset(BotRegionObservationSource.Team, 4);
+			Assert.That(view.TryGet(12, 16, 5, out var afterReset), Is.False);
+			Assert.That(afterReset.Status, Is.EqualTo(BotRegionObservationStatus.Unavailable));
+			Assert.That(view.TryRecord(12, true, true, 1, false, null), Is.True);
+			Assert.That(view.TryGet(12, 100, 5, out var team), Is.True);
+			Assert.That(team.Source, Is.EqualTo(BotRegionObservationSource.Team));
+			Assert.That(team.Status, Is.EqualTo(BotRegionObservationStatus.RememberedThreat));
+		}
+
+		[Test]
+		public void RememberedDefenceProviderHasOneReviewedImplementer()
+		{
+			var root = new DirectoryInfo(AppContext.BaseDirectory);
+			while (root != null && !File.Exists(Path.Combine(root.FullName, "mod.config")))
+				root = root.Parent;
+			Assert.That(root, Is.Not.Null);
+			var modules = new[] { "OpenRA.Mods.CA", "OpenRA.Mods.Cameo", "OpenRA.Mods.Fransbot" };
+			var classes = modules.SelectMany(module => Directory.EnumerateFiles(Path.Combine(root.FullName, module), "*.cs", SearchOption.AllDirectories))
+				.SelectMany(path => Regex.Matches(File.ReadAllText(path), @"\bclass\s+(\w+)\s*:\s*[^{};]*\bIBotRememberedDefenceProvider\b")
+					.Cast<Match>().Select(match => match.Groups[1].Value)).ToArray();
+			Assert.That(classes, Is.EquivalentTo(new[] { "MasterAiBotModule" }), "a second provider needs reviewed identity handling");
+		}
+	}
+}

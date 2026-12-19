@@ -25,6 +25,16 @@ namespace OpenRA.Mods.CA.Traits
 		int RememberedEnemyThreatAt(CPos cell);
 
 		/// <summary>
+		/// Optional positive-evidence observation. False means unavailable, never observed clear.
+		/// Implementers must not treat a zero scalar threat or a last enemy sighting as a clear stamp.
+		/// </summary>
+		bool TryGetRegionObservation(CPos cell, out BotRegionObservation observation)
+		{
+			observation = BotRegionObservation.Unavailable;
+			return false;
+		}
+
+		/// <summary>
 		/// E4 addendum 03: the army-only form of the same read (the region's remembered army value, defences left out), for the fight quote's mobile
 		/// term; the defences are counted on their own. The default 0 is "unknown, never penalised": a provider that cannot split its threat into army and
 		/// defence answers 0 and stays out of the army-only read. <see cref="RememberedEnemyThreatAt"/> is unchanged.

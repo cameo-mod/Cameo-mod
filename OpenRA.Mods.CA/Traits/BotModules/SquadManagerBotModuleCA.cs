@@ -2135,6 +2135,7 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 		// Shadow samples only the existing endpoint gate; it has no route, loss or order provenance.
 		long attackOpeningsShadowNextTick;
+		long attackOpeningsClear, attackOpeningsThreat, attackOpeningsStale, attackOpeningsUnavailable;
 #endif
 
 		internal bool PassesRiskGate(CPos cell, int attackerValue)
@@ -2151,6 +2152,24 @@ namespace OpenRA.Mods.CA.Traits
 				var elapsed = System.Diagnostics.Stopwatch.GetTimestamp() - shadowStart;
 				var context = BotOrderSource.TryKey(out var source, out var detail, out var code, out var tier)
 					? BotOrderSource.Describe(source, detail, code, null) : "unavailable";
+				var observation = BotRegionObservation.Unavailable;
+				if (threatProviders != null)
+					foreach (var provider in threatProviders)
+						if (provider != null && provider.IsTraitEnabled())
+						{
+							if (provider.TryGetRegionObservation(cell, out var reported))
+								observation = reported;
+							break;
+						}
+
+				switch (observation.Status)
+				{
+					case BotRegionObservationStatus.ObservedClear: attackOpeningsClear++; break;
+					case BotRegionObservationStatus.RememberedThreat: attackOpeningsThreat++; break;
+					case BotRegionObservationStatus.UnexploredOrStale: attackOpeningsStale++; break;
+					default: attackOpeningsUnavailable++; break;
+				}
+
 				attackOpeningsShadowNextTick = (long)World.WorldTick + 75;
 				decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", World.WorldTick, ModuleId)
 					.Int("seat", DecisionSeat).Str("topic", "attack_openings_shadow")
@@ -2159,6 +2178,11 @@ namespace OpenRA.Mods.CA.Traits
 					.Bool("legacy_pass", pass).Str("route_exposure", "unavailable")
 					.Str("predicted_loss", "unavailable").Str("order_provenance", "unavailable")
 					.Str("source_context", context).Int("source_tier", tier)
+					.Str("observation_scope", "first_enabled_provider").Str("observation_status", observation.Status.ToString())
+					.Str("observation_source", observation.Source.ToString())
+					.Long("status_clear", attackOpeningsClear).Long("status_threat", attackOpeningsThreat)
+					.Long("status_stale", attackOpeningsStale).Long("status_unavailable", attackOpeningsUnavailable)
+					.Long("status_samples", attackOpeningsClear + attackOpeningsThreat + attackOpeningsStale + attackOpeningsUnavailable)
 					.Long("sample_elapsed_stopwatch_ticks", elapsed)
 					.Long("clock_frequency", System.Diagnostics.Stopwatch.Frequency));
 			}
