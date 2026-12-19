@@ -53,8 +53,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>How often a new cell was refused because the table was full (one int, reported by the DEV row only).</summary>
 		internal int FullRefusals;
 
-		/// <summary>How often a changed cell was not queued because the dirty set was full.</summary>
+		/// <summary>How often the full dirty queue evicted its oldest entry for a new event.</summary>
 		internal int DirtyOverflows;
+
+		/// <summary>Changed cells waiting for a sighting or a sweep.</summary>
+		internal int DirtyQueued => dirty.Count;
 
 		/// <summary>The tick of the last sweep; -1 = none yet. One sweep per team per tick, whichever member calls first.</summary>
 		internal int LastSweepTick = -1;

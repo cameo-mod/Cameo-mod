@@ -50,6 +50,17 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheDevRowReportsTheBoardCountersAndIsAbsentFromRelease()
+		{
+			var src = Source(View);
+			var at = src.IndexOf("#if CAMEO_DEV_LOGGING\n\t\t\t// DEV row", StringComparison.Ordinal);
+			Assert.That(at, Is.GreaterThan(0));
+			var row = src.Substring(at, src.IndexOf("#endif", at, StringComparison.Ordinal) - at);
+			Assert.That(row, Does.Contain("dirty_overflows={board.DirtyOverflows}").And.Contain("full_refusals={board.FullRefusals}").And.Contain("dirty_queued={board.DirtyQueued}"));
+			Assert.That(row, Does.Not.Contain("?."), "no null-conditional on a conditional call");
+		}
+
+		[Test]
 		public void TheRegionViewIsCachedOnTheEnginesRefreshTickAndUsesTheEnginesCellSet()
 		{
 			var src = Source(View);

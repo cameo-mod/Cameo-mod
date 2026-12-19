@@ -36,6 +36,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		World world;
 		IResourceLayer layer;
 		bool started;
+#if CAMEO_DEV_LOGGING
+		int lastTotalsLogTick = -600;
+#endif
 
 		sealed class RegionCache
 		{
@@ -109,6 +112,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			board.Sweep(tick, SweepBudget, seenNow, live);
+#if CAMEO_DEV_LOGGING
+			// DEV row, read-only: no decision reads it. The board's counters, one line per 600 ticks per team.
+			if (tick - lastTotalsLogTick >= 600)
+			{
+				lastTotalsLogTick = tick;
+				Log.Write("debug", $"TEAM-RESOURCE totals tick={tick} members={members.Count} cells={board.Count} generation={board.Generation} dirty_queued={board.DirtyQueued} dirty_overflows={board.DirtyOverflows} full_refusals={board.FullRefusals}");
+			}
+#endif
 			return true;
 		}
 
