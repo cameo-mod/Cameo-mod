@@ -150,7 +150,7 @@ namespace OpenRA.Mods.CA.Traits
 	/// Release build: Declare answers an inert knob, Collect adds nothing, nothing is stored.
 	/// <para>
 	/// RULE FOR EVERY PRODUCER (Orchestrator ruling 2026-12-19, MAPFEAT-N3-EVENTS-01): the <c>events</c> of an exposure record are an OBSERVATION COUNT (how many times the knob's feature saw a case), never a
-	/// weight sum, because the council weighs a record by its sample size. A kit knob gets it for free: <see cref="LearnKnob.Events"/> counts notes. A producer outside the kit passes
+	/// weight sum, because the council weighs a record by its sample size. A kit knob gets it for free: <c>LearnKnob.Events</c> counts notes. A producer outside the kit passes
 	/// <c>new LearnSignal(knob, value, (up, down))</c> with its own counts of cases. A knob that never noted reports no events (null): "no events" means "nothing counted", and a zero pair means "it acted
 	/// and saw nothing". Never pass a sum of costs, ticks or values as an event count.
 	/// </para>
