@@ -53,6 +53,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Bonus interest added to regions containing a resource cluster.")]
 		public readonly int ResourceSiteBonus = 3000;
 
+		[Desc("Maximum scout interest for an old team-remembered ore field; 0 disables.")]
+		public readonly int OreAgeInterestWeight = 1000;
+
 		[Desc("Bonus interest per unit of remembered enemy value in a region.")]
 		public readonly int RememberedValueWeight = 1;
 
@@ -487,24 +490,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// CRAWL-SAFETY: provider-published cells (an unexplored crawl aim) ride on top of either
 			// interest source — the boost only moves scouts; it grants no vision.
 			var interestRegions = ProviderInterestRegions(regions);
+			var oreAgeInterest = OreAgeInterest(regions);
 
 			var influence = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Influence;
 			if (LayersMatch(regions, influence))
 			{
 				if (ScoutFrontierOn)
 					return PickFrontier(regions, scout, from, tick, taken, cover ?? taken,
-						i => influence.Staleness[i], i => influence.Interest[i] + ProviderInterest(interestRegions, i), i => influence.ThreatGround[i]);
+						i => influence.Staleness[i], i => influence.Interest[i] + ProviderInterest(interestRegions, i) + OreAgeBonus(oreAgeInterest, i), i => influence.ThreatGround[i]);
 
 				return PickScoutRegion(regions, from, taken,
-					i => influence.Staleness[i], i => influence.Interest[i] + ProviderInterest(interestRegions, i), i => influence.ThreatGround[i]);
+					i => influence.Staleness[i], i => influence.Interest[i] + ProviderInterest(interestRegions, i) + OreAgeBonus(oreAgeInterest, i), i => influence.ThreatGround[i]);
 			}
 
 			if (ScoutFrontierOn)
 				return PickFrontier(regions, scout, from, tick, taken, cover ?? taken,
-					i => Staleness(regions, i, tick), i => Interest(regions, i) + ProviderInterest(interestRegions, i), DangerAt);
+					i => Staleness(regions, i, tick), i => Interest(regions, i) + ProviderInterest(interestRegions, i) + OreAgeBonus(oreAgeInterest, i), DangerAt);
 
 			return PickScoutRegion(regions, from, taken,
-				i => Staleness(regions, i, tick), i => Interest(regions, i) + ProviderInterest(interestRegions, i), DangerAt);
+				i => Staleness(regions, i, tick), i => Interest(regions, i) + ProviderInterest(interestRegions, i) + OreAgeBonus(oreAgeInterest, i), DangerAt);
 		}
 
 		// ---- RM-01 SCOUT-FRONTIER-01 (design d33605f3) ----
@@ -690,11 +694,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var tick = world.WorldTick;
 			var interestRegions = ProviderInterestRegions(regions);
+			var oreAgeInterest = OreAgeInterest(regions);
 			var influence = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Influence;
 			if (LayersMatch(regions, influence))
-				return PickScoutCell(regions, from, maxChecks, acceptable, i => influence.Staleness[i], i => influence.Interest[i] + ProviderInterest(interestRegions, i), i => influence.ThreatGround[i], out cell, out checks, out exhausted);
+				return PickScoutCell(regions, from, maxChecks, acceptable, i => influence.Staleness[i], i => influence.Interest[i] + ProviderInterest(interestRegions, i) + OreAgeBonus(oreAgeInterest, i), i => influence.ThreatGround[i], out cell, out checks, out exhausted);
 
-			return PickScoutCell(regions, from, maxChecks, acceptable, i => Staleness(regions, i, tick), i => Interest(regions, i) + ProviderInterest(interestRegions, i), DangerAt, out cell, out checks, out exhausted);
+			return PickScoutCell(regions, from, maxChecks, acceptable, i => Staleness(regions, i, tick), i => Interest(regions, i) + ProviderInterest(interestRegions, i) + OreAgeBonus(oreAgeInterest, i), DangerAt, out cell, out checks, out exhausted);
 		}
 
 		/// <summary>The stale regions in score order, each centre offered to <paramref name="acceptable"/> until one is taken or maxChecks centres were offered. Fully seen regions are never offered.
@@ -888,6 +893,45 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return interest;
 		}
 
+		const string OreAgeKnob = "scout.ore_age_interest_weight";
+		int oreAgeKnobTick = int.MinValue;
+		int oreAgeWeight;
+
+		// The team view includes known empty cells; no live resource amount is used.
+		Dictionary<int, int> OreAgeInterest(RegionMemory regions)
+		{
+			if (resourceMap == null || teamMemory == null)
+				return null;
+
+			var tick = world.WorldTick;
+			if (oreAgeKnobTick == int.MinValue || tick < oreAgeKnobTick || tick - oreAgeKnobTick >= 250)
+			{
+				oreAgeKnobTick = tick;
+				oreAgeWeight = RefineryLearn.Resolve(ScoutKnobs, OreAgeKnob, Math.Clamp(Info.OreAgeInterestWeight, 0, 3000), 0, 3000);
+			}
+
+			if (oreAgeWeight == 0)
+				return null;
+
+			var result = new Dictionary<int, int>();
+			for (var i = 0; i < resourceMap.GetIndicesLength(); i++)
+			{
+				if (!teamMemory.TryResourceIndiceView(resourceMap, i, out var view) || view.EverCells <= 0 || view.OldestEverAgeTicks <= 0)
+					continue;
+
+				var region = regions.IndexOf(resourceMap.GetIndice(i).IndiceCenter);
+				if (region < 0)
+					continue;
+
+				var bonus = (int)((long)oreAgeWeight * Math.Min(view.OldestEverAgeTicks, 2500) / 2500);
+				if (!result.TryGetValue(region, out var previous) || bonus > previous)
+					result[region] = bonus;
+			}
+
+			return result;
+		}
+
+		static int OreAgeBonus(Dictionary<int, int> bonuses, int index) => bonuses != null && bonuses.TryGetValue(index, out var value) ? value : 0;
 		bool IsResourceSite(RegionMemory regions, int index)
 		{
 			var count = resourceMap.GetIndicesLength();
