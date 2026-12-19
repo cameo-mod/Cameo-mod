@@ -215,6 +215,7 @@ namespace OpenRA.Mods.Cameo.Dev
 		CameoDevLogSink sink;
 		CameoLogHub hub;
 		BotDecisionLogSinkDev decisions;
+		internal ModuleScorecardReceiptWriterDev Scorecard { get; private set; }
 
 		void INotifyCreated.Created(Actor self)
 		{
@@ -231,7 +232,10 @@ namespace OpenRA.Mods.Cameo.Dev
 			// BOT-DECISION-LOG-01 WP1: optional, host-only, OFF unless Cameo.BotDecisionLog=True is passed.
 			decisions = BotDecisionLogSinkDev.TryStart(world);
 			if (decisions != null)
+			{
 				hub.InstallDecisions(decisions);
+				Scorecard = ModuleScorecardReceiptWriterDev.TryStart(world, decisions);
+			}
 			else
 				hub.ReleaseDecisionSources();
 		}
@@ -248,9 +252,17 @@ namespace OpenRA.Mods.Cameo.Dev
 			if (decisions != null)
 				BotDecisionFinalRows.Write(world, decisions, world.WorldTick);
 
+			Scorecard?.Finish(world.WorldTick);
 			decisions?.Finish(world.WorldTick);
 			sink.EndFlight(world.WorldTick, "game_over");
 		}
-		void INotifyActorDisposing.Disposing(Actor self) => sink.EndFlight(self.World.WorldTick, "disposed");
+		void INotifyActorDisposing.Disposing(Actor self)
+		{
+			var tick = self.World.WorldTick;
+			if (Scorecard?.Finish(tick) == true)
+				decisions?.Finish(tick);
+
+			sink.EndFlight(tick, "disposed");
+		}
 	}
 }

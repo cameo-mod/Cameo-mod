@@ -56,6 +56,11 @@ namespace OpenRA.Mods.Cameo.Dev
 		bool headerWritten;
 		bool finished;
 		int lastTick;
+		string scorecardStart;
+
+		internal bool ScorecardHeaderWritten { get; private set; }
+
+		internal void SetScorecardStart(string startedUtc) => scorecardStart = startedUtc;
 
 		BotDecisionLogSinkDev(AiLogFileAppender appender)
 		{
@@ -173,7 +178,7 @@ namespace OpenRA.Mods.Cameo.Dev
 			var engine = CameoDevArgs.Value(EngineArg);
 			var replay = CameoDevArgs.Value(ReplayArg);
 
-			Commit(BotDecisionLine.Begin("header", tick)
+			var header = BotDecisionLine.Begin("header", tick)
 				.Str("game_uid", uid)
 				.Str("map_title", world.Map.Title)
 				.Str("map_uid", world.Map.Uid)
@@ -182,7 +187,11 @@ namespace OpenRA.Mods.Cameo.Dev
 				.Str("engine_sha", engine)
 				.Str("sha_source", mod == null || engine == null ? "missing_arg" : "arg")
 				.Str("replay_name", replay)
-				.Int("seat_count", world.Players.Length));
+				.Int("seat_count", world.Players.Length);
+			if (scorecardStart != null)
+				header.Str("started_utc", scorecardStart);
+			Commit(header);
+			ScorecardHeaderWritten = scorecardStart != null;
 
 			for (var i = 0; i < world.Players.Length; i++)
 			{
