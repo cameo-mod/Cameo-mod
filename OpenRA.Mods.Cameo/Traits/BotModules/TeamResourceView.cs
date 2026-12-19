@@ -20,7 +20,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	/// <summary>
 	/// BOT-WORLD-MODEL-01 step 5 slice 8a-4 (row fog_resource_view): the world-aware host of the team's ore table. It owns the world-free <see cref="TeamResourceBoard"/>, the list of the team's bots, the one
 	/// shim to the resource layer and the shroud, and the per-region view cache. One per team (<c>TeamBrain.Board&lt;TeamResourceView&gt;()</c>).
-	/// Fog honesty: the table is seeded from the AUTHORED map (the public start state; read at the first serve, tick 1 or later, when the layer holds exactly that), and afterwards a cell's live value is read ONLY
+	/// Fog honesty: the table is seeded from the AUTHORED map (the public start state; read at the first join, in the bot's WorldLoaded, when the layer holds exactly that), and afterwards a cell's live value is read ONLY
 	/// after some living member's shroud shows the cell now (the board's Sweep order: test first, value second). The resource layer's CellChanged event only marks a cell dirty; it never carries a value.
 	/// </summary>
 	internal sealed class TeamResourceView
@@ -52,11 +52,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		internal TeamResourceBoard Table => board;
 
-		/// <summary>A bot of the team joins (at world load). Idempotent.</summary>
+		/// <summary>
+		/// A bot of the team joins (in its WorldLoaded, which the world loads AFTER the world actor's traits, so the resource layer holds the authored start state). The first join seeds the table
+		/// from that state and subscribes to the layer's change event: all of it at load time, never in a game tick. Idempotent.
+		/// </summary>
 		public void Join(OpenRA.Player player)
 		{
-			if (player != null && !members.Contains(player))
-				members.Add(player);
+			if (player == null || members.Contains(player))
+				return;
+
+			members.Add(player);
+			if (started)
+				return;
+
+			started = true;
+			world = player.World;
+			layer = world.WorldActor.TraitOrDefault<IResourceLayer>();
+			if (layer == null)
+				return;
+
+			board.Seed(Authored());
+			layer.CellChanged += OnCellChanged;
 		}
 
 		bool SeenNow(CPos cell)
@@ -86,24 +102,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
-		/// <summary>The team's once-per-tick pass (the first bot to ask does it). False = the map has no resource layer or the table was never started.</summary>
+		/// <summary>The team's once-per-tick pass (the first bot to ask does it). False = the map has no resource layer or no bot joined.</summary>
 		bool Serve(int tick)
 		{
-			if (!started)
-			{
-				if (members.Count == 0)
-					return false;
-
-				started = true;
-				world = members[0].World;
-				layer = world.WorldActor.TraitOrDefault<IResourceLayer>();
-				if (layer == null)
-					return false;
-
-				board.Seed(Authored());
-				layer.CellChanged += OnCellChanged;
-			}
-
 			if (layer == null)
 				return false;
 

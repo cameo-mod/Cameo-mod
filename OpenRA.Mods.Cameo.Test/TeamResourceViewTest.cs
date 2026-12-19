@@ -35,13 +35,18 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheTableIsSeededOnceFromTheAuthoredMapAtTheFirstServeAndSweptOncePerTick()
+		public void TheTableIsSeededOnceFromTheAuthoredMapAtTheFirstJoinAndSweptOncePerTick()
 		{
 			var src = Source(View);
+			var join = src.Substring(src.IndexOf("public void Join(", StringComparison.Ordinal));
+			join = join.Substring(0, join.IndexOf("bool SeenNow(", StringComparison.Ordinal));
+			Assert.That(join.IndexOf("if (started)", StringComparison.Ordinal), Is.GreaterThan(0).And.LessThan(join.IndexOf("board.Seed(Authored());", StringComparison.Ordinal)), "one seed per team");
+			Assert.That(join.IndexOf("board.Seed(Authored());", StringComparison.Ordinal), Is.LessThan(join.IndexOf("layer.CellChanged += OnCellChanged;", StringComparison.Ordinal)));
+			Assert.That(join, Does.Contain("if (layer == null)"), "a map without a resource layer serves nothing");
+
 			var serve = src.Substring(src.IndexOf("bool Serve(int tick)", StringComparison.Ordinal));
-			Assert.That(serve.IndexOf("board.Seed(Authored());", StringComparison.Ordinal), Is.GreaterThan(0).And.LessThan(serve.IndexOf("layer.CellChanged += OnCellChanged;", StringComparison.Ordinal)));
-			Assert.That(serve.IndexOf("if (!started)", StringComparison.Ordinal), Is.LessThan(serve.IndexOf("board.Seed(", StringComparison.Ordinal)));
-			Assert.That(serve, Does.Contain("if (layer == null)"), "a map without a resource layer serves nothing");
+			Assert.That(serve, Does.Not.Contain("Seed("), "no seed walk in a game tick (PERF RULE)");
+			Assert.That(serve, Does.Contain("board.Sweep(tick, SweepBudget, seenNow, live);"));
 		}
 
 		[Test]
