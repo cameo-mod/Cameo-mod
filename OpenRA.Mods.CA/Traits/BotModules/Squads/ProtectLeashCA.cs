@@ -15,8 +15,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	/// <summary>
 	/// PROTECT-LEASH-01 (Orchestrator ruling 12-18 on PT1218; USER 12-18, binding: never take bad fights). The pure half of three rows; no world access, no RNG, no
 	/// state, integer maths only (see PROTECT_LEASH_01_DESIGN_FRONTRUNNER_01.md and the Orchestrator's rulings on it).
-	///  - protect_leash: a Protection squad never chases beyond a leash measured from the NEAREST OWN BASE BUILDING (crawl-aware), the leash being a learned permille of the
-	///    base's own spread (the core radius); a target that leaves it is dropped, not chased.
+	///  - protect_leash: a Protection squad never chases beyond a leash measured from its PROTECTED POINT (the damaged own asset that raised it), capped by the distance to
+	///    the nearest own base building (crawl-aware; a threatened own field counts as one), the leash being a learned permille of the base's own spread (the core radius);
+	///    a target that leaves it is dropped, not chased.
 	///  - protect_verdict: outside the core, an engagement needs the squad to cover the estimated opposing force at a learned margin and to field a learned minimum of units.
 	///  - protect_feed: a quiet squad keeps only what the known threat at home needs; the rest goes to the idle pool (the arbiter's feed).
 	/// There is no fixed distance in this file: the core comes from the base's spread, and every factor is a learned permille with a prior and a safety clamp.
@@ -126,6 +127,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		/// <summary>True when a point at <paramref name="homeCells"/> from the nearest home building lies beyond the leash. An unknown home (-1) is never beyond: no leash without a home.</summary>
 		public static bool BeyondLeash(int homeCells, int leashCells) => homeCells >= 0 && homeCells > leashCells;
+
+		/// <summary>The leash latch's input (Fable F1, review 71f42373): the target is beyond the leash, or the leader is beyond it with no target. A leader far from the protected point
+		/// with a target inside the leash is not beyond: it is on its way to the fight (a squad drafted at home for a far field, the far end of a long crawl base).</summary>
+		public static bool LeashInput(bool leaderBeyond, bool hasTarget, bool targetBeyond) => targetBeyond || (leaderBeyond && !hasTarget);
+
+		/// <summary>The squad walks back only when its leader is beyond the leash and it has no target inside the leash to go to.</summary>
+		public static bool LeashWalkBack(bool leaderBeyond, bool hasTarget, bool targetBeyond) => leaderBeyond && (!hasTarget || targetBeyond);
 
 		/// <summary>The zone where a base under attack is always fought: no verdict applies inside the core (and an unknown home counts as inside).</summary>
 		public static bool InsideCore(int homeCells, int coreCells) => homeCells < 0 || homeCells <= coreCells;

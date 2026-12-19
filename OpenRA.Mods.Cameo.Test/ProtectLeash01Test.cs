@@ -82,6 +82,24 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void LeaderFarWithATargetInsideTheLeashIsNotBeyondAndDoesNotWalkBack()
+		{
+			// Fable F1 (71f42373): a squad drafted at home for a far field (or at the far end of a long crawl base) goes to the fight.
+			Assert.That(ProtectLeashCA.LeashInput(leaderBeyond: true, hasTarget: true, targetBeyond: false), Is.False, "leader far, target inside the leash = not beyond");
+			Assert.That(ProtectLeashCA.LeashWalkBack(leaderBeyond: true, hasTarget: true, targetBeyond: false), Is.False, "leader far, target inside the leash = no walk-back");
+
+			Assert.That(ProtectLeashCA.LeashInput(true, false, false), Is.True, "leader far, no target = beyond");
+			Assert.That(ProtectLeashCA.LeashWalkBack(true, false, false), Is.True, "leader far, no target = walk back");
+			Assert.That(ProtectLeashCA.LeashInput(true, true, true), Is.True, "leader far, target beyond = beyond");
+			Assert.That(ProtectLeashCA.LeashWalkBack(true, true, true), Is.True, "leader far, target beyond = walk back");
+			Assert.That(ProtectLeashCA.LeashInput(false, true, true), Is.True, "target beyond = beyond (the target is dropped)");
+			Assert.That(ProtectLeashCA.LeashWalkBack(false, true, true), Is.False, "leader inside = no walk-back");
+			Assert.That(ProtectLeashCA.LeashInput(false, true, false), Is.False);
+			Assert.That(ProtectLeashCA.LeashInput(false, false, false), Is.False);
+			Assert.That(ProtectLeashCA.LeashWalkBack(false, false, false), Is.False);
+		}
+
+		[Test]
 		public void VerdictAlwaysFightsInsideTheCore()
 		{
 			Assert.That(ProtectLeashCA.Judge(5, 10, 100, 1, 1000000, 1200, 3), Is.EqualTo(ProtectLeashCA.Verdict.Core), "one weak unit, huge enemy, still the core");
@@ -201,6 +219,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(body, Does.Contain("closestEnemy = null;"));
 			Assert.That(body, Does.Contain("owner.TargetActor = null;"));
 			Assert.That(body, Does.Contain("leashEpisode.Eval(beyond, sm.Info.ProtectionLureEnterConfirmTicks, sm.Info.ProtectionLureAbortConfirmTicks)"));
+
+			// Fable F1: the latch input and the walk-back go through the pure helpers, so a far leader with a target inside the leash goes to the fight.
+			Assert.That(body, Does.Contain("var beyond = ProtectLeashCA.LeashInput(leaderBeyond, hasTarget, targetBeyond);"));
+			Assert.That(body, Does.Contain("if (!ProtectLeashCA.LeashWalkBack(leaderBeyond, hasTarget, targetBeyond))\n\t\t\t\treturn false;"));
+			Assert.That(body, Does.Not.Contain("if (!leaderBeyond)"));
 		}
 
 		[Test]

@@ -267,7 +267,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var leash = sm.ProtectLeashCellsNow();
 			var target = closestEnemy ?? (owner.IsTargetValid ? owner.TargetActor : null);
 			var leaderBeyond = sm.ProtectBeyond(owner, leader.Location, leash);
-			var beyond = leaderBeyond || (target != null && sm.ProtectBeyond(owner, target.Location, leash));
+			var hasTarget = target != null;
+			var targetBeyond = hasTarget && sm.ProtectBeyond(owner, target.Location, leash);
+
+			// Fable F1 (71f42373): a leader far from the protected point with a target inside the leash is on its way to the fight, not beyond the leash.
+			var beyond = ProtectLeashCA.LeashInput(leaderBeyond, hasTarget, targetBeyond);
 			leashEpisode = leashEpisode.Eval(beyond, sm.Info.ProtectionLureEnterConfirmTicks, sm.Info.ProtectionLureAbortConfirmTicks);
 			if (!leashEpisode.Luring)
 				return false;
@@ -278,7 +282,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (owner.TargetActor != null && sm.ProtectBeyond(owner, owner.TargetActor.Location, leash))
 				owner.TargetActor = null;
 
-			if (!leaderBeyond)
+			if (!ProtectLeashCA.LeashWalkBack(leaderBeyond, hasTarget, targetBeyond))
 				return false;
 
 			var cell = sm.ProtectReturnCell(owner, leader.Location);

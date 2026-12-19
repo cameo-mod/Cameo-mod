@@ -14,8 +14,9 @@ namespace OpenRA.Mods.CA.Traits
 	// No number lives here: every factor is a learned knob with a prior and a safety clamp (ProtectLeashCA, ArbiterFeedCA), and the core radius comes from the base's own spread.
 	public partial class SquadManagerBotModuleCAInfo
 	{
-		[Desc("PROTECT-LEASH-01 (row protect_leash): a Protection squad never chases beyond a leash measured from the nearest own base building (production, construction yard, refinery); the leash is a learned permille " +
-			"of the base's own spread. A target beyond it is dropped, not chased, and members beyond it walk back. A base under attack inside the core is always fought. Off = the squad chases the nearest visible enemy wherever it goes.")]
+		[Desc("PROTECT-LEASH-01 (row protect_leash): a Protection squad never chases beyond a leash measured from its protected point (the damaged own asset that raised it), capped by the distance " +
+			"to the nearest own base building (production, construction yard, refinery; a threatened own field counts as one); the leash is a learned permille of the base's own spread. " +
+			"A target beyond it is dropped, not chased, and a squad beyond it with no target inside it walks back. A base under attack inside the core is always fought. Off = the squad chases the nearest visible enemy wherever it goes.")]
 		public readonly bool ProtectLeashEnabled = false;
 
 		[Desc("PROTECT-LEASH-01 (row protect_verdict): outside the core, a Protection squad engages only with a learned minimum of units and when its value covers the fog-honest estimate of the enemy at the target " +

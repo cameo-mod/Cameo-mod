@@ -14,7 +14,7 @@ namespace OpenRA.Mods.CA.Traits
 	// PROTECT-LEASH-01 and ARBITER-FEED-01 (PT1218 findings 1 to 3): one id per row, the Info switch of the same name is in SquadManagerBotModuleCAInfo.ProtectLeash.cs.
 	public static partial class AblationIds
 	{
-		// A Protection squad never chases beyond a leash from the nearest own base building; a target that leaves it is dropped.
+		// A Protection squad never chases beyond a leash from its protected point (capped by the nearest own base building); a target that leaves it is dropped.
 		public const string ProtectLeash = "protect_leash";
 
 		// Outside the core of the own base an engagement needs a minimum of units and cover over the fog-honest estimate of the enemy at the target.
