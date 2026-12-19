@@ -30,6 +30,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		// LAG-PROBE-01 R3: rows after the first SlowRowEarlyTick ticks have a rolling budget per 300-tick window (SlowRowWindow), so a late spike is
 		// never lost to an early burst. The early rows (startup) keep their own lifetime cap.
 		readonly SlowRowWindow slowWindow = new();
+
+		// PERF-WARMUP-01: the sim-thread JIT delta of the module call just timed (set by RecordModuleCall, read by RecordSlowCall for the same call).
+		(int Methods, long Ticks) lastCallJit;
 		int slowRowsEarly;
 		int slowEarlyOverflow;
 
@@ -58,6 +61,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 
 			var gc = gcStart.DeltaCounts();
+			var jit = lastCallJit;
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("slow", tick, ModuleLabel(t))
 				.Int("seat", moduleLogSeat)
 				.Long("us", us)
@@ -65,6 +69,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Int("gc0", gc.Gen0)
 				.Int("gc1", gc.Gen1)
 				.Int("gc2", gc.Gen2)
+				.Int("jit_methods", jit.Methods)
+				.Long("jit_us", jit.Ticks / (TimeSpan.TicksPerMillisecond / 1000))
 				.Bool("early", early));
 		}
 
