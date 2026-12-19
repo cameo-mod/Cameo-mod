@@ -12,6 +12,10 @@
     <MSBuild Projects="CameoMod.sln" Targets="Build" Properties="Configuration=$(Configuration);CameoDevLogging=true;OutputPath=$(CameoDevOutputPath)" />
     <MSBuild Projects="OpenRA.Mods.Cameo.Dev/OpenRA.Mods.Cameo.Dev.csproj" Targets="Build" Properties="Configuration=$(Configuration);CameoDevLogging=true;OutputPath=$(CameoDevOutputPath)" />
     <MSBuild Projects="engine/OpenRA.Launcher/OpenRA.Launcher.csproj;engine/OpenRA.Server/OpenRA.Server.csproj;engine/OpenRA.Platforms.Default/OpenRA.Platforms.Default.csproj" Targets="Build" Properties="Configuration=$(Configuration);CameoDevLogging=true;OutputPath=$(CameoDevOutputPath)" />
+    <CallTarget Targets="StageDevContent" />
+  </Target>
+  <Target Name="StageDevContent">
+    <Error Condition="'$(CameoDevLogging)' != 'true' or '$(CameoOfficialPackaging)' == 'true'" Text="DEV content staging requires a non-official DEV build." />
     <Error Condition="!Exists('$(MSBuildThisFileDirectory)engine/mods/common')" Text="The engine common mod is missing." />
     <Error Condition="!Exists('$(MSBuildThisFileDirectory)engine/mods/common-content') or !Exists('$(MSBuildThisFileDirectory)mods/cameo-content')" Text="The content installer mods are missing." />
     <!-- DEV-ASM-01: the engine loads shaders from <EngineDir>/glsl with no fallback (ShaderBindings.cs) and reads <EngineDir>/VERSION, and launch-dev.cmd

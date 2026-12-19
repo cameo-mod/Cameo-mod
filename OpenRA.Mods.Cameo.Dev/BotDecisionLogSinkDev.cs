@@ -21,14 +21,13 @@ namespace OpenRA.Mods.Cameo.Dev
 	/// <summary>
 	/// BOT-DECISION-LOG-01 WP1 development sink. One JSONL file per game under the Logs folder, created
 	/// exclusively (never truncated), written through the existing async AiLogFileAppender queue.
-	/// Starts only on the host, in a live regular game, when the DEV host switch Cameo.BotDecisionLog=True is passed.
+	/// Starts only on the host, in a live regular game, when the Advanced checkbox is enabled.
 	/// Records: header (once), seat (per player), switch (per configuration switch), state (every 300 ticks),
 	/// decision, error (a source that threw; it is skipped from then on), gap (batches refused by the shared queue), end.
 	/// Lines are gathered per world tick and written as one batch. A source exception never reaches the simulation.
 	/// </summary>
 	public sealed class BotDecisionLogSinkDev : IBotDecisionSink
 	{
-		public const string SwitchArg = "Cameo.BotDecisionLog";
 		const string ModArg = "Cameo.ModSha";
 		const string EngineArg = "Cameo.EngineSha";
 		const string ReplayArg = "Cameo.ReplayName";
@@ -77,7 +76,7 @@ namespace OpenRA.Mods.Cameo.Dev
 		/// <summary>Return a sink only when the DEV switch is on and this is a live host game; otherwise null (the release path).</summary>
 		public static BotDecisionLogSinkDev TryStart(World world)
 		{
-			if (!CameoDevArgs.IsEnabled(SwitchArg)
+			if (Game.ModData?.GetSettings<CameoDebugSettings>()?.BotDecisionLog != true
 				|| world.Type != WorldType.Regular || world.IsReplay || world.IsLoadingGameSave || !Game.IsHost)
 				return null;
 

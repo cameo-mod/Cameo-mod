@@ -2,7 +2,7 @@
 # 1. Builds the DEV entry point CameoDev.proj (the same restore and build flags the gate chain uses) into artifacts\dev-bin.
 # 2. Runs check C1 (tools\dev\check_dev_assembly.ps1): the DEV assembly and the cameo-dev manifest must be there.
 # 3. Starts artifacts\dev-bin\OpenRA.exe detached with Game.Mod=cameo-dev (the generated manifest that loads OpenRA.Mods.Cameo.Dev.dll and
-#    rules/dev/logging.yaml) and the DEV logging switch Cameo.BotDecisionLog=True, then exits. The console is only needed while building.
+#    rules/dev/logging.yaml) and the saved Advanced logging preference, then exits. The console is only needed while building.
 # Never used for release builds or packaging (it refuses when CameoOfficialPackaging=true). Does not touch engine\bin or the release manifest.
 param(
 	[switch]$NoBuild,
@@ -25,8 +25,16 @@ if (-not $NoBuild -and -not $CheckOnly) {
 		Write-Output "ABORT: engine\mods\common is missing; this tree has no engine folder, so it cannot build."
 		exit 2
 	}
-	if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
-		Write-Output "ABORT: python is not on PATH; CameoDev.proj runs tools\ai\generate_cameo_dev_manifest.py with it."
+	$python = Get-Command python -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+	$pythonOK = $false
+	if ($python) {
+		try {
+			$version = & $python.Source --version 2>&1
+			$pythonOK = ($LASTEXITCODE -eq 0 -and "$version" -match '^Python 3\.')
+		} catch { $pythonOK = $false }
+	}
+	if (-not $pythonOK) {
+		Write-Output "ABORT: python --version must report Python 3. Check PATH and the Windows Store alias. Playtesters should use Start Cameo Playtest.cmd in the prebuilt folder."
 		exit 2
 	}
 	New-Item -ItemType Directory -Force (Join-Path $root "artifacts") | Out-Null
@@ -62,11 +70,8 @@ $launchArgs = @(
 	"Engine.EngineDir=`"$bin`"",
 	"Engine.ModSearchPaths=`"$bin\mods`""
 )
-if (-not ($GameArgs -match '^Cameo\.BotDecisionLog=')) {
-	$launchArgs += "Cameo.BotDecisionLog=True"
-}
 if ($SupportDir) { $launchArgs += "Engine.SupportDir=`"$SupportDir`"" }
-$launchArgs += $GameArgs
+$launchArgs += @($GameArgs -notmatch '^Cameo\.BotDecisionLog=')
 $proc = Start-Process -FilePath (Join-Path $bin "OpenRA.exe") -WorkingDirectory $bin -PassThru -ArgumentList $launchArgs
 $logs = if ($SupportDir) { Join-Path $SupportDir "Logs" } else { Join-Path $env:APPDATA "OpenRA\Logs" }
 Write-Output "started OpenRA.exe PID=$($proc.Id) mod=cameo-dev from $bin ; DEV logs: $logs"

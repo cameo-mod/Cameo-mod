@@ -46,13 +46,19 @@ namespace OpenRA.Mods.Cameo.Traits
 			try
 			{
 #if CAMEO_DEV_LOGGING
+				// The generated manifest owns its writer via CameoDevLogSinkInstaller.
+				if (Game.ModData?.Manifest.Id == "cameo-dev")
+					return;
+
 				var settingOn = Game.ModData?.GetSettings<CameoDebugSettings>()?.BotDecisionLog ?? false;
+				if (!ShouldStart(settingOn, false, world.Type, world.IsReplay, world.IsLoadingGameSave, Game.IsHost))
+					return;
 #else
 				// USER rule (11-14): an official release has no training and no dev logging. Release reads no box and installs no sink.
 				var settingOn = false;
-#endif
 				if (!ShouldStart(settingOn, CameoDevArgs.IsEnabled(DevSwitchArg), world.Type, world.IsReplay, world.IsLoadingGameSave, Game.IsHost))
 					return;
+#endif
 
 				var name = FilePrefix + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss") + "-" + Guid.NewGuid().ToString("N")[..8] + ".jsonl";
 				writer = BotDecisionLogFileWriter.Create(LogDirectory, name);
