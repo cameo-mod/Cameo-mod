@@ -50,6 +50,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Contain(".Str(\"predicted_loss\", \"unavailable\")"));
 			Assert.That(src, Does.Contain(".Str(\"route_exposure\", \"unavailable\")"));
 			Assert.That(src, Does.Contain(".Str(\"order_provenance\", \"unavailable\")"));
+			Assert.That(src, Does.Contain("BotOrderSource.TryKey("));
+			Assert.That(src, Does.Contain(".Long(\"sample_elapsed_stopwatch_ticks\", elapsed)"));
 			Assert.That(src, Does.Contain("attackOpeningsShadowNextTick = (long)World.WorldTick + 75;"));
 		}
 	}

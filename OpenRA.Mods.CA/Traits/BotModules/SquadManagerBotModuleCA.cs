@@ -2149,6 +2149,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (sample)
 			{
 				var elapsed = System.Diagnostics.Stopwatch.GetTimestamp() - shadowStart;
+				var context = BotOrderSource.TryKey(out var source, out var detail, out var code, out var tier)
+					? BotOrderSource.Describe(source, detail, code, null) : "unavailable";
 				attackOpeningsShadowNextTick = (long)World.WorldTick + 75;
 				decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", World.WorldTick, ModuleId)
 					.Int("seat", DecisionSeat).Str("topic", "attack_openings_shadow")
@@ -2156,7 +2158,8 @@ namespace OpenRA.Mods.CA.Traits
 					.Int("endpoint_threat", threat).Int("legacy_margin_percent", Info.AttackRiskMargin)
 					.Bool("legacy_pass", pass).Str("route_exposure", "unavailable")
 					.Str("predicted_loss", "unavailable").Str("order_provenance", "unavailable")
-					.Long("sample_elapsed_ticks", elapsed)
+					.Str("source_context", context).Int("source_tier", tier)
+					.Long("sample_elapsed_stopwatch_ticks", elapsed)
 					.Long("clock_frequency", System.Diagnostics.Stopwatch.Frequency));
 			}
 #endif
