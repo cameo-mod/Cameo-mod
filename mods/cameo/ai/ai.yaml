@@ -4815,6 +4815,20 @@ Player:
 		CrawlLinkProbeVeto: true
 		# CRAWL-LINK-01 F2 COMMITMENT (ablation row crawl_link_commitment; S21_RULING_01 ruling 6, no hard cap): a per-bot ledger of paid crawl links not yet settled by frontier progress, kept across target-field switches; nothing outstanding always admits, more links only while the outstanding cost fits the learned allowance crawl.link_commit_allowance (prior CrawlLinkCommitAllowance, halved per written-off link). Needs BoundCrawlLinkSupply.
 		CrawlLinkCommitment: true
+		# CRAWL-FRONT-01 F1 (ablation row crawl_link_need; USER 12-18 barracks): a ready legal link is the next link, else a scored filler (reach per cost + production queues added, power only when the target admits it); weights are learned priors.
+		CrawlLinkNeed: true
+		CrawlLinkReachWeight: 1000
+		CrawlLinkProdWeight: 1000
+		# CRAWL-FRONT-01 F3 (ablation row crawl_front_pace; design CRAWL_FRONT_01_DESIGN_FABLE_02): the crawl's pace. A new link waits while the head is more than lead cells ahead of the held index (own army + defence cover at a route node, from the base with no gap); the lead grows one cell per CrawlLeadDecayTicks (the exit). WHEN only. Needs UseCrawlSafety and CrawlRoute.
+		CrawlFrontPace: true
+		# CRAWL-REACH-03 (ablation row crawl_parity_production_exempt, PT1218 finding 4): the army-parity gate does not hold back a crawl link that adds production (by trait); the other gates still judge it. Needs UseCrawlSafety.
+		CrawlParityProductionExempt: true
+		# CRAWL-PERF-01 (PT1218 finding 5, EXP-PERF-01 rows): the coverage refresh spent 8 pathfinder probes a tick at about 1.2 ms each (up to 35 ms a call; 179 of 207 planner calls of 5 ms or more, 1.76 s of 2.3 s). One probe a tick keeps the call near the 5 ms rule; the refresh ceilings (32 sites, 64 probes) and the epoch skip are unchanged, so a refresh spans more ticks and resumes where it stopped.
+		CoverageProbesPerTick: 1
+		CrawlLeadCells: 12
+		CrawlLeadDecayTicks: 150
+		CrawlHeldCoverValue: 600
+		CrawlHeldGuardPct: 110
 		CrawlLinkCommitAllowance: 2000
 		# CRAWL-LINK-01 F3 IN REACH (ablation row crawl_link_in_reach; PLAYTEST_20261210_6V6_BEHAV_RCA_01 A): no crawl link is wanted while the own frontier has the target field's edge within ReachCells; the target parks (in_reach_no_link). Needs CrawlAdvanceOnly.
 		CrawlLinkInReach: true

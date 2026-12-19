@@ -25,13 +25,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		const int SlowMarkActors = 3;
 		const int SlowMarkFields = 4;
 		const int SlowMarkTarget = 5;
-		const int SlowMarkClaims = 6;
-		const int SlowMarkMcv = 7;
+		const int SlowMarkAnchorClaim = 6; // CRAWL-PERF-01: the claims phase split in two (PT1218: claims = 20 ms at ticks 4250 and 6250 of game 1, culprit unnamed)
+		const int SlowMarkCrawlWant = 7;
+		const int SlowMarkClaims = 8;
+		const int SlowMarkMcv = 9;
 
 #if CAMEO_DEV_LOGGING
 		const double SlowCallMs = 250.0;
-		static readonly string[] SlowMarkNames = { "mcvsafe", "coverage", "buildables", "actors", "fields", "target", "claims", "mcv" };
-		readonly long[] slowMarks = new long[8];
+		static readonly string[] SlowMarkNames = { "mcvsafe", "coverage", "buildables", "actors", "fields", "target", "anchorclaim", "crawlwant", "claims", "mcv" };
+		readonly long[] slowMarks = new long[10];
 		long slowStart;
 		bool slowReplan;
 

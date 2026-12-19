@@ -418,6 +418,39 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"reason 'outstanding commitment'. Mandatory power bypasses it. Needs BoundCrawlLinkSupply. Off = only the per-target allowance bounds the links.")]
 		public readonly bool CrawlLinkCommitment = false;
 
+		[Desc("CRAWL-FRONT-01 F1 (ablation row crawl_link_need; USER 12-18: barracks are preferred crawl links): a legal link already ready or in production in a Building queue IS the next link; with none queued the filler is chosen by a scored rule",
+			"(crawl reach per cost plus the production queues the building adds; a power plant only when the power target admits it; production links only in Surplus when there is one), never by a name. Needs CrawlAdvanceOnly.",
+			"crawl_power_exempt stays out of the way while the row is on. Off = the cheapest power plant first, else the cheapest other legal link.")]
+		public readonly bool CrawlLinkNeed = false;
+
+		[Desc("CRAWL-FRONT-01 F1: PRIOR of the learned weight of crawl reach per cost in the link score, per mille (knob crawl.link_reach_weight, bounds 0-5000, learnables.yaml rank 369).")]
+		public readonly int CrawlLinkReachWeight = 1000;
+
+		[Desc("CRAWL-FRONT-01 F1: PRIOR of the learned weight of production value (queues added) in the link score, per mille (knob crawl.link_prod_weight, bounds 0-5000, learnables.yaml rank 370).")]
+		public readonly int CrawlLinkProdWeight = 1000;
+
+		[Desc("CRAWL-FRONT-01 F3 (ablation row crawl_front_pace; design CRAWL_FRONT_01_DESIGN_FABLE_02): the crawl's pace. A new link at the head waits while the head is farther ahead of the held index (the farthest sampled route node,",
+			"from the base with no gap, where the own army plus defence cover reaches CrawlHeldCoverValue and CrawlHeldGuardPct percent of the remembered enemy threat) than lead cells; the lead grows by one cell per CrawlLeadDecayTicks",
+			"of waiting, so the crawl never stops for good. It decides WHEN, never where or what. Needs UseCrawlSafety and CrawlRoute. Off = no pace gate.")]
+		public readonly bool CrawlFrontPace = false;
+
+		[Desc("CRAWL-REACH-03 (ablation row crawl_parity_production_exempt, capability; PT1218 finding 4): the army-parity gate (e) does not apply to a crawl link that adds production (a building with a Production trait):",
+			"a production link is the cure for a small army, so a small army must not keep it from going forward. The other gates (farmed route, unscouted aim, contested front, the pace) still judge it.",
+			"Needs UseCrawlSafety. Off = the parity floor gates every optional link.")]
+		public readonly bool CrawlParityProductionExempt = false;
+
+		[Desc("CRAWL-FRONT-01 F3: PRIOR of the lead in route cells (knob crawl.lead_cells, bounds 2-40, learnables.yaml rank 371).")]
+		public readonly int CrawlLeadCells = 12;
+
+		[Desc("CRAWL-FRONT-01 F3: PRIOR of the ticks per extra lead cell, the exit of the gate (knob crawl.lead_decay_ticks, bounds 30-600, learnables.yaml rank 372).")]
+		public readonly int CrawlLeadDecayTicks = 150;
+
+		[Desc("CRAWL-FRONT-01 F3: PRIOR of the own cover value a route node needs to count as held (knob crawl.held_cover_value, bounds 100-6000, learnables.yaml rank 373).")]
+		public readonly int CrawlHeldCoverValue = 600;
+
+		[Desc("CRAWL-FRONT-01 F3: PRIOR of the percent of the remembered enemy threat the own cover must reach at a node (knob crawl.held_guard_pct, bounds 50-300, learnables.yaml rank 374).")]
+		public readonly int CrawlHeldGuardPct = 110;
+
 		[Desc("CRAWL-LINK-01 F2: the prior of the learned commitment allowance, in credits of paid-but-unsettled link spend (clamped to 0..20000; 0 = one outstanding link at a time).")]
 		public readonly int CrawlLinkCommitAllowance = 2000;
 
@@ -4621,6 +4654,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void Replan(IBot bot)
 		{
 			var (refinery, link, crawlLink, defence, queues) = CheapestBuildables();
+			// CRAWL-FRONT-01 F1 (row crawl_link_need): a queued legal link is the next link, else the scored filler; off = the pick above.
+			if (CrawlLinkNeedOn)
+				crawlLink = ApplyCrawlLinkNeed();
 			SlowCallMark(SlowMarkBuildables);
 
 			// REF-1 B3 (§12.24 v2): a transiently unbuildable refinery (prerequisite missing, queue disabled)
@@ -5034,7 +5070,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (Info.FieldCoverage && Info.DriveRefineries)
 			{
 				UpdateAnchorClaim(refineryCells, refineryTiles, buildingTiles, refineryDocks);
+				SlowCallMark(SlowMarkAnchorClaim);
 				UpdateCrawlWant(crawlLink, defence, buildingTiles, buildingCells, guards, defences);
+				SlowCallMark(SlowMarkCrawlWant);
 				UpdateLinkCarry();
 				txnDefenceYardCells = RefineryTxnDefenceObjectives(expansionRefineries);
 				UpdateExpansionRefineryDefence(expansionRefineries, defence, objectiveDefences);
@@ -5930,6 +5968,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (crawlWantBypassedRefineryGate)
 				mandatoryPower = CrawlBypassMandatoryPower(mandatoryPower, HasPositiveDefaultPower(link.Info));
 
+			// CRAWL-FRONT-01 F1 fix-forward (Fable 57553252): under crawl_link_need the link can be a barracks or a scored producer, which must never ride the deficit bypass of the safety and admission gates.
+			if (CrawlLinkNeedOn)
+				mandatoryPower = CrawlBypassMandatoryPower(mandatoryPower, HasPositiveDefaultPower(link.Info));
+
 			// CRAWL-SAFETY (S3): the front ledger evaluates the corridor — a farmed route parks the
 			// target, the parity/scout/cover/escort gates may refuse the optional want; the published
 			// escort request, scout cell and front-defence want ride as side effects either way.
@@ -5985,7 +6027,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				else
 				{
 					// A refusal of the safety gate or the route budget is not a hold on something else the bot is building: the stall clock runs (crawl_goal_commit).
-					crawlRefusalRunsClock = true;
+					// F3: a pure pace wait is a deliberate wait that decays on its own (the lead grows): the clock holds.
+					crawlRefusalRunsClock = !crawlFrontPaceRefused;
 					RecordCrawlRefusal(safetyRefusal ?? "optional_link_refused", Target);
 				}
 
@@ -6023,7 +6066,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					: crawlAllowance.AwaitingProgress > 0 ? "awaiting frontier progress"
 					: "allowance spent";
 				// The TF-1 allowance, the route park and the safety gate are budget refusals: the stall clock runs (crawl_goal_commit), so a spent allowance ends in a logged park of the goal, never in a dead crawl.
-				crawlRefusalRunsClock = true;
+				// F3: a refusal that is only the pace (allowance and commitment admit) is a deliberate wait that decays on its own: the clock holds.
+				crawlRefusalRunsClock = !(crawlFrontPaceRefused && allowanceAdmits && commitAdmits);
 				RecordCrawlRefusal(reason ?? "safety_refused", Target);
 				if (lastCrawlRefusal != reason)
 				{
@@ -6112,6 +6156,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			safetyRefusal = null;
 			safetyThreatRefused = false;
 			safetyParityRefused = false;
+			crawlFrontPaceRefused = false;
 			NoteCrawlAdmissionSource(CrawlAdmissionRule.SourceNone, 0);
 
 			// (d) the corridor watch — own buildable-area cells near the frontier->aim segment whose
@@ -6166,6 +6211,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (parityCoverExempt)
 				parityFloor = 0;
+
+			// CRAWL-REACH-03 (row crawl_parity_production_exempt): a link that adds production is not held by gate (e). Flagged like the cover exemption: the floor is not credited with a pass it did not decide.
+			parityClassExempt = false;
+			if (!parityCoverExempt && ParityExemptsLink(CrawlParityProductionExemptOn, LinkAddsProduction(link.Info)))
+			{
+				parityClassExempt = true;
+				parityCoverExempt = true;
+				parityFloor = 0;
+			}
 
 			// CRAWL-FIX-E X1 (row crawl_parity_team): the team ratio against the learned floor; off = the master gate below, unchanged.
 			if (CrawlParityTeamOn)
@@ -6236,6 +6290,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (corridorOn)
 					RequestCrawlCorridorEscort(frontier.Value, threat, link.Cost, guards, tick);
 			}
+
+			// CRAWL-FRONT-01 F3 (row crawl_front_pace): the last input. Only WHEN; the lead grows while it waits, so it is its own exit and starts no pause clock.
+			if (!CrawlFrontPaceAdmits(guards, defences, out var paceReason))
+				return RefuseSafety(paceReason);
 
 			return true;
 		}
@@ -7288,6 +7346,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var dedicatedAntiAirAllowed = airIntel == null || !airIntel.TryGetEnemyAirIntel(out var airObserved) || airObserved;
 			(ActorInfo Info, int Cost, int BuildTicks) refinery = default, link = default, linkPower = default, linkOther = default, defence = default;
 			var queues = 0;
+			crawlLinkLegal.Clear();
 			foreach (var queue in BuildingQueueTypes().SelectMany(type => CAAIUtils.FindQueues(player, type)).Distinct())
 			{
 				queues++;
@@ -7313,6 +7372,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						// REF-1 B1: the law's crawl link is the cheapest GBA structure, power plants first.
 						if (IsCrawlLink(item))
 						{
+							if (cost > 0 && !crawlLinkLegal.Any(e => e.Info == item))
+								crawlLinkLegal.Add(entry);
+
 							if (IsPowerPlant(item))
 							{
 								if (linkPower.Info == null || cost < linkPower.Cost)
