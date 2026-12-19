@@ -3880,6 +3880,12 @@ namespace OpenRA.Mods.CA.Traits
 			// PERF-BOTTICK-01: the same scores in pool order, and their maximum (the pool is not empty here), into a reused list instead of a new one per roll.
 			List<long> scores = null;
 			var best = 0L;
+#if CAMEO_DEV_LOGGING
+			// Independent A1 denominator at the roll site, before any projection or grant failure.
+			if (Info.ArmyBrainFormula && strength[UnitRoll.Counter] > 0 && DecisionLogOn && UnitRollOn &&
+				!ablateArmy.Off(player, AblationIds.ArmyBrainFormula) && armySource?.Generic != false)
+				armyRollVisits++;
+#endif
 			var army = Info.ArmyBrainFormula && strength[UnitRoll.Counter] > 0 ? ArmyCounters(pool) : null;
 			if (army == null && strength[UnitRoll.Counter] > 0)
 			{

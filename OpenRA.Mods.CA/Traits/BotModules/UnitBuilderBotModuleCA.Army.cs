@@ -112,6 +112,10 @@ namespace OpenRA.Mods.CA.Traits
 				if (armyExchange.Unlocated > 0)
 					return ArmyUnavailable("unlocated_only");
 
+#if CAMEO_DEV_LOGGING
+				if (DecisionLogOn)
+					armyVerifiedEmpty++;
+#endif
 				ArmyCoverage("empty", false);
 				return pct;
 			}
@@ -165,6 +169,27 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 		Dictionary<string, int> armyLastReason;
 		long armyEligibleRolls, armyRankedRolls;
+		long armyRollVisits, armyVerifiedEmpty;
+		bool armyFinalWritten;
+
+		public bool HasArmyCapture => !armyFinalWritten && (armyRollVisits > 0 || armyEligibleRolls > 0 ||
+			(Info.ArmyBrainFormula && DecisionLogOn && UnitRollOn && armySource?.Generic != false &&
+				!ablateArmy.Off(player, AblationIds.ArmyBrainFormula)));
+
+		// Called once by the DEV sink before its end record, even if the module is now disabled.
+		public void FinishArmyCapture(IBotDecisionSink sink, int tick)
+		{
+			if (!HasArmyCapture)
+				return;
+
+			armyFinalWritten = true;
+			sink.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Str("topic", "army_visits").Int("seat", DecisionSeat)
+				.Long("visits", armyRollVisits).Long("verified_empty", armyVerifiedEmpty));
+			sink.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Str("topic", "army_coverage").Int("seat", DecisionSeat).Str("reason", "final").Bool("final", true)
+				.Long("eligible", armyEligibleRolls).Long("ranked", armyRankedRolls));
+		}
 #endif
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
