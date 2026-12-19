@@ -750,5 +750,37 @@ class PromoterV2(unittest.TestCase):
         self.assertIsNone(lr.a5_refusal(fla.parse_text_strict(self.snapshot(three, "A5")), three.rstate))
 
 
+class RReaderGolden(unittest.TestCase):
+    """LEARN_COUNCIL step 5b: the python mirror (u_at, r_permille, a5_value) replays the hand-derived golden file the C# reader
+    (LearnCouncilR, LearnCouncilRTest) replays."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(HERE, "learn_council_r_golden_01.json"), encoding="utf-8") as f:
+            cls.golden = json.load(f)
+
+    def test_constants_match_the_golden_file(self):
+        self.assertEqual(lr.U_MAX, self.golden["u_max"])
+        self.assertEqual(lr.R_MIN, self.golden["r_min"])
+        self.assertEqual(lr.R_MAX, self.golden["r_max"])
+
+    def test_u_and_r_match_the_golden_vectors(self):
+        for v in self.golden["u"]:
+            names = tuple("f%d" % j for j in range(len(v["phi"])))
+            w = dict(zip(names, v["w"]))
+            u = lr.u_at(w, names, tuple(v["phi"]))
+            self.assertEqual(u, v["u"], v)
+            if v["r"] is not None:
+                self.assertEqual(lr.r_permille(u), v["r"], v)
+
+    def test_r_clamp(self):
+        for v in self.golden["r_clamp"]:
+            self.assertEqual(lr.r_permille(v["u"]), v["r"], v)
+
+    def test_a5_on_r1_matches_the_golden_vectors(self):
+        for v in self.golden["a5_r1"]:
+            self.assertEqual(lr.a5_value(v["a4"], v["r"], v["n"]), v["a5"], v)
+
+
 if __name__ == "__main__":
     unittest.main()

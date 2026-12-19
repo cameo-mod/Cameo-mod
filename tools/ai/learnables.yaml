@@ -2718,3 +2718,33 @@ learnables:
         sample_floor: 1 game
         switch: bomber_damage_targets
         state: wired_inert_without_provider
+    learn.map.rate:
+        rank: 411
+        name: "Gain of R's closed shadow loop (the fifth, map scope) in permille: step = rate x mean predicted signal at A5 (LEARN_COUNCIL design 02 section 5 step 5, C9; rank issued by the Orchestrator 12-19). Prior 40; the safety bound 50 keeps the loop monotone (a <= 0.5) and is never learned above. FROZEN until the training gate; read by the offline fitter only (tools/ai/learn_council_r.py), the C# reader mirrors the prior. Never reset"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/LearnAll/LearnCouncilR.cs:LearnCouncilR
+        knob: RatePrior
+        bounds: min=0,max=50,safety_floor=0,unit=permille
+        prior: 40
+        feature_schema: S.map_features,S.admitted_sigma,S.kappa_used,personality
+        credit_metric: r_a5_predicted_signal_residual_squared
+        scope_keys: map_feature_vector
+        method: learn_council_r_closed_loop_frozen_hyperparameter
+        fitter: tools/ai/learn_council_r.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    learn.map.eps:
+        rank: 412
+        name: "Normaliser of R's step in permille^2: w_j += step x phi_j x 1000 / (sum phi^2 + eps), so rho = sum phi^2 / (sum phi^2 + eps) <= 1 (LEARN_COUNCIL design 02 section 5 step 7, C9; rank issued by the Orchestrator 12-19). Prior 10^6 = one normalised unit squared. The fitter requires eps > 0; max 10^8 is a registry bound, not a ruling. FROZEN until the training gate; read by the offline fitter only, the C# reader mirrors the prior. Never reset"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/LearnAll/LearnCouncilR.cs:LearnCouncilR
+        knob: EpsPrior
+        bounds: min=1,max=100000000,safety_floor=1,unit=permille_squared
+        prior: 1000000
+        feature_schema: S.map_features,S.admitted_sigma,S.kappa_used,personality
+        credit_metric: r_a5_predicted_signal_residual_squared
+        scope_keys: map_feature_vector
+        method: learn_council_r_closed_loop_frozen_hyperparameter
+        fitter: tools/ai/learn_council_r.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
