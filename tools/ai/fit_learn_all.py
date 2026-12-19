@@ -138,6 +138,9 @@ class Axes:
         self.own = {}
         self.enemy = {}
         self.style = {}
+        # LEARN_COUNCIL step 1 (Parse rule): the children a NEWER snapshot version added that this fitter does not know, key -> raw lines (verbatim, tabs
+        # included). Opaque: never read, never stepped; written back in key order after the known children (mirrors LearnKnobAxes.Extra).
+        self.extra = {}
 
     def get_own(self, faction):
         return self.own.get(faction, self.global_) if faction is not None else self.global_
@@ -146,6 +149,8 @@ class Axes:
         return self.enemy.get(faction, self.global_) if faction is not None else self.global_
 
     def clone(self):
+        """A copy of the four axes. The opaque `extra` children belong to the stored entry they were read with and are never copied to another entry
+        (a new personality table or a renamed knob starts from the axes only, as LearnKnobAxes.Clone / LearnAllTrainer.Copy)."""
         c = Axes()
         c.global_ = self.global_
         c.own = dict(self.own)
@@ -160,6 +165,12 @@ class Table:
         self.applied = set()
         self.games = {}  # game id -> seq (python-only bookkeeping, the C# reader ignores it)
         self.last_seq = None
+        self.version = VERSION  # the schema version the snapshot was read from; the writer emits max(VERSION, version) (versions are additive only)
+        self.extra = {}  # LEARN_COUNCIL step 1: unknown top-level entries of a newer version, key -> raw lines, written back verbatim in key order
+
+    def extra_count(self):
+        """The number of opaque entries held: every top-level one plus every opaque knob child (mirrors LearnTable.ExtraCount)."""
+        return len(self.extra) + sum(len(axes.extra) for knobs in self.personalities.values() for axes in knobs.values())
 
     def find(self, personality, knob):
         if knob is None:
@@ -310,7 +321,9 @@ def apply_game(table, game_id, knob, seats):
 # ---------------------------------------------------------------- snapshot text (mirrors LearnAllSnapshot.Write / Parse)
 
 def write_text(table, include_applied=True):
-    out = [ROOT + ":\n", "\tVersion: %d\n" % VERSION]
+    """The deterministic snapshot text. LEARN_COUNCIL step 1 (Parse rule): the known entries first, then every opaque entry a newer version carried, verbatim
+    in key order (a knob's after its known children, the top-level ones after every knob); Version = max(VERSION, the version the table was read from)."""
+    out = [ROOT + ":\n", "\tVersion: %d\n" % max(VERSION, table.version)]
     if table.last_seq is not None:
         out.append("\tLastSeq: %d\n" % table.last_seq)
     if include_applied and table.games:
@@ -332,11 +345,71 @@ def write_text(table, include_applied=True):
                 out.append("\t\tEnemy@%s: %d\n" % (k, axes.enemy[k]))
             for k in sorted(axes.style):
                 out.append("\t\tStyle@%s: %d\n" % (k, axes.style[k]))
+            for k in sorted(axes.extra):
+                out.extend(line + "\n" for line in axes.extra[k])
+    for k in sorted(table.extra):
+        out.extend(line + "\n" for line in table.extra[k])
     return "".join(out)
 
 
+# LEARN_COUNCIL step 1 (Parse rule, LEARN_COUNCIL_01_DESIGN_02 section 8). The keys of schema learn_all_v1; a key is the text before the first ':' (trimmed),
+# as MiniYaml reads it. Known entries are read the same in every version; in a NEWER version every other key is opaque data, kept and written back.
+KNOWN_TOP_LEVEL = ("Version", "LastSeq", "Games", "Applied")
+KNOB_FIELD_PREFIXES = ("Own@", "Enemy@", "Style@")
+
+
+def _entry_key(body):
+    return body.split(":", 1)[0].strip()
+
+
+def _is_known_top_level(key):
+    return key in KNOWN_TOP_LEVEL or key.startswith("Knob@")
+
+
+def _is_known_knob_field(key):
+    return key == "Global" or key.startswith(KNOB_FIELD_PREFIXES)
+
+
+def _depth(line):
+    return len(line) - len(line.lstrip("\t"))
+
+
+def _child_groups(raw_children):
+    """The raw lines below one knob head, grouped per child: a depth-2 line starts a group and the deeper lines after it belong to it."""
+    groups = []
+    for ln in raw_children:
+        if _depth(ln) <= 2 or not groups:
+            groups.append([ln])
+        else:
+            groups[-1].append(ln)
+    return groups
+
+
+def _read_knob_field(axes, c):
+    """One knob child body, read leniently as always: a value that is not a positive integer is dropped, never zero; an unknown name is ignored."""
+    name, _, value = c.partition(":")
+    try:
+        v = int(value.strip())
+    except ValueError:
+        return
+    if v <= 0:
+        return
+    v = clamp_store(v)
+    if name == "Global":
+        axes.global_ = v
+    elif name.startswith("Own@"):
+        axes.own[name[4:]] = v
+    elif name.startswith("Enemy@"):
+        axes.enemy[name[6:]] = v
+    elif name.startswith("Style@"):
+        axes.style[name[6:]] = v
+
+
 def parse_text(text):
-    """Returns the table (table.last_seq / table.games carry the python bookkeeping). A damaged / foreign / other-version text is an empty table (never zero)."""
+    """Returns the table (table.last_seq / table.games carry the python bookkeeping). Mirrors LearnAllSnapshot.Parse (Parse rule, LEARN_COUNCIL step 1):
+    an empty text, a foreign root or a missing, non-integer or below-1 Version is UNREADABLE = an empty table (never zero); Version 1..VERSION is read as always;
+    a NEWER version reads every known entry exactly as VERSION and keeps its unknown top-level entries and unknown knob children as opaque raw lines
+    (table.extra, axes.extra; table.extra_count()), so it is never an empty table."""
     table = Table()
     if not text or not text.strip():
         return table
@@ -345,23 +418,28 @@ def parse_text(text):
         return table
     entries, current = [], None
     for ln in lines[1:]:
-        depth = len(ln) - len(ln.lstrip("\t"))
+        depth = _depth(ln)
         body = ln.strip()
         if depth == 1:
-            current = (body, [])
+            current = (body, [], [ln])
             entries.append(current)
         elif depth >= 2 and current is not None:
             current[1].append(body)
+            current[2].append(ln)
     version = None
-    for head, _children in entries:
+    for head, _children, _raw in entries:
         if head.startswith("Version:"):
+            # The FIRST Version entry decides, as in the C# reader (Fable N1, R_LEARN_COUNCIL_PARSE_539869D4_FABLE_01).
             try:
                 version = int(head.split(":", 1)[1].strip())
             except ValueError:
                 version = None
-    if version != VERSION:
+            break
+    if version is None or version < 1:
         return Table()
-    for head, children in entries:
+    newer = version > VERSION
+    table.version = version
+    for head, children, raw in entries:
         if head.startswith("LastSeq:"):
             try:
                 table.last_seq = int(head.split(":", 1)[1].strip())
@@ -383,23 +461,25 @@ def parse_text(text):
             if split <= 0 or split + 2 >= len(key):
                 continue
             axes = table.personalities.setdefault(key[:split], {}).setdefault(key[split + 2:], Axes())
-            for c in children:
-                name, _, value = c.partition(":")
-                try:
-                    v = int(value.strip())
-                except ValueError:
-                    continue
-                if v <= 0:
-                    continue
-                v = clamp_store(v)
-                if name == "Global":
-                    axes.global_ = v
-                elif name.startswith("Own@"):
-                    axes.own[name[4:]] = v
-                elif name.startswith("Enemy@"):
-                    axes.enemy[name[6:]] = v
-                elif name.startswith("Style@"):
-                    axes.style[name[6:]] = v
+            if not newer:
+                # Only the knob's depth-2 children, as the C# reader sees them; a deeper line is never a knob field (Fable N2).
+                for group in _child_groups(raw[1:]):
+                    if _depth(group[0]) == 2:
+                        _read_knob_field(axes, group[0].strip())
+                continue
+            # A newer version: each depth-2 child with the deeper lines below it is one MiniYaml node (as the C# reader sees it). A known child is read from
+            # its own line; an unknown one is kept opaque with its knob (the first of a repeated key wins).
+            for group in _child_groups(raw[1:]):
+                body = group[0].strip()
+                name = _entry_key(body)
+                if _is_known_knob_field(name):
+                    _read_knob_field(axes, body)
+                elif name:
+                    axes.extra.setdefault(name, group)
+        elif newer:
+            key = _entry_key(head)
+            if key and not _is_known_top_level(key):
+                table.extra.setdefault(key, raw)
     return table
 
 
@@ -408,7 +488,11 @@ class SnapshotError(Exception):
 
 
 def parse_text_strict(text):
-    """Strict parse for the FITTER (the release reader keeps its lenient, never-zero parser). Any anomaly raises SnapshotError instead of being dropped."""
+    """Strict parse for the FITTER and the promoter (the release reader keeps its lenient, never-zero parser). Any anomaly raises SnapshotError instead of being dropped.
+
+    Parse rule (LEARN_COUNCIL step 1): Version must appear exactly once as an integer >= 1. At Version == VERSION every entry must be known (an unknown one is damage
+    and is refused, exit 6 in the fitter). At a NEWER version the known entries are validated exactly as at VERSION and the unknown top-level entries and unknown
+    knob children are kept opaque (their key must be well formed and unique; their lines below the head are not interpreted)."""
     if text is None or not text.strip():
         raise SnapshotError("the snapshot file is empty")
     lines = [ln.rstrip("\r") for ln in text.split("\n") if ln.strip() and not ln.lstrip().startswith("#")]
@@ -416,13 +500,16 @@ def parse_text_strict(text):
         raise SnapshotError("the snapshot root is not %s:" % ROOT)
     entries, current = [], None
     for ln in lines[1:]:
-        depth = len(ln) - len(ln.lstrip("\t"))
+        depth = _depth(ln)
         body = ln.strip()
         if depth == 1:
-            current = (body, [])
+            current = (body, [], [ln])
             entries.append(current)
-        elif depth == 2 and current is not None:
-            current[1].append(body)
+        elif depth >= 2 and current is not None:
+            # Deeper lines are legal only inside an opaque entry of a newer version; that is decided per entry once the version is known.
+            if depth == 2:
+                current[1].append(body)
+            current[2].append(ln)
         else:
             raise SnapshotError("unexpected line depth %d: %r" % (depth, ln))
 
@@ -432,8 +519,13 @@ def parse_text_strict(text):
         except ValueError:
             raise SnapshotError("%s is not an integer: %r" % (what, text_value))
 
-    table, versions = Table(), []
+    table = Table()
     singles, knob_keys = set(), set()
+    versions = [to_int(head.split(":", 1)[1], "Version") for head, _children, _raw in entries if head.startswith("Version:")]
+    if len(versions) != 1 or versions[0] < 1:
+        raise SnapshotError("Version must appear exactly once and be an integer >= 1 (found %r)" % (versions,))
+    newer = versions[0] > VERSION
+    table.version = versions[0]
 
     def once(name):
         # Ambiguous persisted state is refused, never normalised: a repeated singleton header would silently overwrite the first.
@@ -441,11 +533,29 @@ def parse_text_strict(text):
             raise SnapshotError("duplicate %s block" % name)
         singles.add(name)
 
-    for head, children in entries:
+    def flat(raw):
+        # A known entry has no line below depth 2, in every version.
+        for ln in raw:
+            if _depth(ln) > 2:
+                raise SnapshotError("unexpected line depth %d: %r" % (_depth(ln), ln))
+
+    def opaque_top_level(head):
+        return newer and not _is_known_top_level(_entry_key(head))
+
+    def opaque_key(body, where):
+        key = _entry_key(body)
+        if ":" not in body or not key:
+            raise SnapshotError("malformed opaque entry in %s: %r" % (where, body))
+        return key
+
+    for head, children, raw in entries:
+        knob_block = head.startswith("Knob@") and head.endswith(":")
+        # Lines below depth 2 are checked per child in a newer knob block, and are free inside an opaque entry; everywhere else they are damage.
+        if not (newer and knob_block) and not opaque_top_level(head):
+            flat(raw)
         if head.startswith("Version:"):
             if children:
                 raise SnapshotError("Version has children")
-            versions.append(to_int(head.split(":", 1)[1], "Version"))
         elif head.startswith("LastSeq:"):
             once("LastSeq")
             if children:
@@ -477,7 +587,7 @@ def parse_text_strict(text):
                 if c[:-1] in table.applied:
                     raise SnapshotError("duplicate Applied entry %r" % c)
                 table.applied.add(c[:-1])
-        elif head.startswith("Knob@") and head.endswith(":"):
+        elif knob_block:
             key = head[len("Knob@"):-1]
             split = key.find("__")
             if split <= 0 or split + 2 >= len(key):
@@ -488,7 +598,26 @@ def parse_text_strict(text):
             axes = table.personalities.setdefault(key[:split], {}).setdefault(key[split + 2:], Axes())
             seen_global = False
             seen_fields = set()
-            for c in children:
+            known = children
+            if newer:
+                # Each depth-2 child with the deeper lines below it is one node: a known child is validated as at VERSION and has no line below it; an unknown
+                # child is kept opaque with its knob, its key unique within the knob.
+                known = []
+                for group in _child_groups(raw[1:]):
+                    if _depth(group[0]) != 2:
+                        raise SnapshotError("unexpected line depth %d: %r" % (_depth(group[0]), group[0]))
+                    body = group[0].strip()
+                    name = _entry_key(body)
+                    if _is_known_knob_field(name):
+                        if len(group) > 1:
+                            raise SnapshotError("unexpected line depth %d: %r" % (_depth(group[1]), group[1]))
+                        known.append(body)
+                    else:
+                        name = opaque_key(body, head)
+                        if name in axes.extra:
+                            raise SnapshotError("duplicate opaque field %r in %s" % (name, head))
+                        axes.extra[name] = group
+            for c in known:
                 name, sep, value = c.partition(":")
                 v = to_int(value, "knob value " + name) if sep else None
                 if v is None or not STORE_MIN <= v <= STORE_MAX:
@@ -508,10 +637,14 @@ def parse_text_strict(text):
                     raise SnapshotError("unknown knob field: %r" % c)
             if not seen_global:
                 raise SnapshotError("knob %s has no Global value" % head)
+        elif opaque_top_level(head):
+            key = opaque_key(head, ROOT)
+            if key in table.extra:
+                raise SnapshotError("duplicate opaque entry %r" % key)
+            table.extra[key] = raw
         else:
+            # Same version: an unknown entry is damage. Any version: a known key in a shape the schema does not have (e.g. "Games: 5") is damage.
             raise SnapshotError("unknown top-level entry: %r" % head)
-    if versions != [VERSION]:
-        raise SnapshotError("Version must appear exactly once and be %d (found %r)" % (VERSION, versions))
     # Sequence state must be consistent: games are applied in order, so LastSeq is exactly the largest game sequence; applied keys belong to a recorded game.
     stray = sorted({k.split("|", 1)[0] for k in table.applied} - set(table.games))
     if stray:

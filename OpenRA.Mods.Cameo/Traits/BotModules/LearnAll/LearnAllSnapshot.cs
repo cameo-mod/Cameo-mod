@@ -30,7 +30,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	///     Enemy@nod: 1041
 	///     Style@boom: 1041
 	/// </code>
-	/// A missing file, a foreign root, another version or a damaged value yields an empty table (every consumer neutral); an unreadable estimate is dropped, never zero.
+	/// A missing file, a foreign root, a missing or non-integer Version or a Version below 1 is UNREADABLE: an empty table (every consumer neutral), and
+	/// <see cref="TryParse"/> says so (the loader reports status "error"). A damaged value yields no estimate (dropped, never zero).
+	/// LEARN_COUNCIL step 1, the Parse rule (LEARN_COUNCIL_01_DESIGN_02 section 8; versions are additive only, an existing key never changes meaning):
+	/// Version 1..<see cref="Version"/> is read as always. A NEWER version is read for every known entry exactly as <see cref="Version"/>; its unknown top-level
+	/// entries and unknown knob children are kept as opaque, ordered data (<see cref="LearnTable.Extra"/>, <see cref="LearnKnobAxes.Extra"/>, counted by
+	/// <see cref="LearnTable.ExtraCount"/>) so a re-save keeps them. A newer file is never an empty table.
 	/// </summary>
 	public static class LearnAllSnapshot
 	{
@@ -39,17 +44,56 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		const string KnobPrefix = "Knob@";
 		const string Separator = "__";
 
+		/// <summary>The top-level keys of schema learn_all_v1 besides the Knob@ blocks. LastSeq and Games are the fitter's bookkeeping: known, read by nobody here.</summary>
+		static readonly string[] KnownTopLevel = ["Version", "LastSeq", "Games", "Applied"];
+
+		static bool IsKnownTopLevel(string key) => Array.IndexOf(KnownTopLevel, key) >= 0 || key.StartsWith(KnobPrefix, StringComparison.Ordinal);
+
+		static bool IsKnownKnobField(string key) =>
+			key == "Global" || key.StartsWith("Own@", StringComparison.Ordinal) || key.StartsWith("Enemy@", StringComparison.Ordinal) || key.StartsWith("Style@", StringComparison.Ordinal);
+
+		/// <summary>The table, or the empty table when the snapshot is unreadable (see <see cref="TryParse"/>).</summary>
 		public static LearnTable Parse(IEnumerable<MiniYamlNode> nodes)
 		{
-			var table = new LearnTable();
+			TryParse(nodes, out var table, out _);
+			return table;
+		}
+
+		/// <summary>
+		/// False when the snapshot is unreadable (no <see cref="Root"/> root, a missing or non-integer Version, a Version below 1): <paramref name="table"/> is then the
+		/// empty table and <paramref name="reason"/> names the cause. True otherwise, with <paramref name="reason"/> null.
+		/// </summary>
+		public static bool TryParse(IEnumerable<MiniYamlNode> nodes, out LearnTable table, out string reason)
+		{
+			table = new LearnTable();
 			var root = nodes?.FirstOrDefault(n => n.Key == Root);
 			if (root == null)
-				return table;
+			{
+				reason = "no " + Root + " root";
+				return false;
+			}
 
 			var version = root.Value.Nodes.FirstOrDefault(n => n.Key == "Version");
-			if (version == null || !int.TryParse(version.Value.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) || v != Version)
-				return table;
+			if (version == null)
+			{
+				reason = "no Version";
+				return false;
+			}
 
+			if (!int.TryParse(version.Value.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var v))
+			{
+				reason = "Version is not an integer";
+				return false;
+			}
+
+			if (v < 1)
+			{
+				reason = "Version is below 1";
+				return false;
+			}
+
+			table.ReadVersion(v);
+			var newer = v > Version;
 			foreach (var node in root.Value.Nodes)
 			{
 				if (node.Key == "Applied")
@@ -67,6 +111,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					var axes = table.Install(key[..split], key[(split + Separator.Length)..]);
 					foreach (var child in node.Value.Nodes)
 					{
+						if (!IsKnownKnobField(child.Key))
+						{
+							// Version 1: ignored as always. A newer version: kept opaque with its knob (the first of a repeated key wins).
+							if (newer && !axes.Extra.ContainsKey(child.Key))
+								axes.Extra[child.Key] = child;
+
+							continue;
+						}
+
 						if (!int.TryParse(child.Value.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value) || value <= 0)
 							continue;
 
@@ -81,12 +134,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							axes.Style[child.Key["Style@".Length..]] = value;
 					}
 				}
+				else if (newer && !IsKnownTopLevel(node.Key))
+					table.KeepExtra(node.Key, node);
 			}
 
-			return table;
+			reason = null;
+			return true;
 		}
 
 		public static LearnTable ParseText(string text, string name = "learn_all") =>
 			Parse(string.IsNullOrWhiteSpace(text) ? null : MiniYaml.FromString(text, name));
+
+		public static bool TryParseText(string text, out LearnTable table, out string reason, string name = "learn_all") =>
+			TryParse(string.IsNullOrWhiteSpace(text) ? null : MiniYaml.FromString(text, name), out table, out reason);
 	}
 }

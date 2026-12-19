@@ -64,14 +64,27 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void ADamagedForeignOrOtherVersionFileIsNeutral()
+		public void ADamagedForeignOrUnversionedFileIsNeutralAndANewerVersionIsReadForItsKnownKeys()
 		{
-			foreach (var text in new[] { null, "", "   ", "Other:\n\tVersion: 1\n", "BotLearnAll:\n\tVersion: 2\n\tKnob@any__k:\n\t\tGlobal: 1500\n", "BotLearnAll:\n\tKnob@any__k:\n\t\tGlobal: 1500\n" })
+			// LEARN_COUNCIL step 1 (Parse rule): unreadable = no root, a foreign root, a missing, non-integer or below-1 Version. A newer version is no longer empty.
+			foreach (var text in new[]
+			{
+				null, "", "   ", "Other:\n\tVersion: 1\n", "BotLearnAll:\n\tKnob@any__k:\n\t\tGlobal: 1500\n", "BotLearnAll:\n\tVersion: 0\n\tKnob@any__k:\n\t\tGlobal: 1500\n",
+				"BotLearnAll:\n\tVersion: -1\n\tKnob@any__k:\n\t\tGlobal: 1500\n", "BotLearnAll:\n\tVersion: x\n\tKnob@any__k:\n\t\tGlobal: 1500\n"
+			})
 			{
 				var table = LearnAllSnapshot.ParseText(text);
 				Assert.That(table.Personalities, Is.Empty, "text: " + text);
 				Assert.That(table.Resolve("any", "k", "gdi", ["nod"], "nod", null), Is.EqualTo(1000));
+				Assert.That(LearnAllSnapshot.TryParseText(text, out var unreadable, out var reason), Is.False, "unreadable: " + text);
+				Assert.That(unreadable.Personalities, Is.Empty);
+				Assert.That(reason, Is.Not.Empty);
 			}
+
+			var newer = LearnAllSnapshot.ParseText("BotLearnAll:\n\tVersion: 2\n\tKnob@any__k:\n\t\tGlobal: 1500\n");
+			Assert.That(newer.Find("any", "k").Global, Is.EqualTo(1500), "versions are additive: a newer file is read for its known keys, never an empty table");
+			Assert.That(newer.FileVersion, Is.EqualTo(2));
+			Assert.That(newer.ExtraCount, Is.EqualTo(0));
 		}
 
 		[Test]
