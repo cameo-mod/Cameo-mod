@@ -148,6 +148,12 @@ namespace OpenRA.Mods.CA.Traits
 	/// its decision points, and implements <see cref="IBotLearnSignals"/> in a DEV-only partial with one line: <c>learn.Collect(end, into)</c>. Counters live in the module instance: per world and per
 	/// seat, no static. At most <see cref="LearnRule.MaxKnobsPerSet"/> knobs; a knob is declared once, at load. Collect runs once per game, from the DEV game-over hook, never on the tick path.
 	/// Release build: Declare answers an inert knob, Collect adds nothing, nothing is stored.
+	/// <para>
+	/// RULE FOR EVERY PRODUCER (Orchestrator ruling 2026-12-19, MAPFEAT-N3-EVENTS-01): the <c>events</c> of an exposure record are an OBSERVATION COUNT (how many times the knob's feature saw a case), never a
+	/// weight sum, because the council weighs a record by its sample size. A kit knob gets it for free: <see cref="LearnKnob.Events"/> counts notes. A producer outside the kit passes
+	/// <c>new LearnSignal(knob, value, (up, down))</c> with its own counts of cases. A knob that never noted reports no events (null): "no events" means "nothing counted", and a zero pair means "it acted
+	/// and saw nothing". Never pass a sum of costs, ticks or values as an event count.
+	/// </para>
 	/// </summary>
 	public sealed class LearnSignalSet
 	{
