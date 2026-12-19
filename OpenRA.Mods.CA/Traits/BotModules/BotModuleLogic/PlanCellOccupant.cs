@@ -8,6 +8,8 @@
  */
 #endregion
 
+using OpenRA.Traits;
+
 namespace OpenRA.Mods.CA.Traits
 {
 	/// <summary>
