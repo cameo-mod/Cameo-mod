@@ -32,11 +32,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// You might be tempted to move these lookups into Activate() but that causes null reference exception.
 			var mobile = first.Trait<Mobile>();
 
-			var navalProductions = owner.World.ActorsHavingTrait<Building>().Where(a
-				=> owner.SquadManager.Info.NavalProductionTypes.Contains(a.Info.Name)
-				&& (!owner.SquadManager.FoggedScans || owner.SquadManager.IsNotHiddenUnit(a))
-				&& mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, first.Location, a.Location)
-				&& a.AppearsHostileTo(first));
+			var navalProductions = owner.SquadManager.FogNavyDefenceOn
+				? owner.SquadManager.VisibleNavyShipyards(first)
+					.Where(a => mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, first.Location, a.Location))
+					.OrderBy(a => a.ActorID).ToList()
+				: owner.World.ActorsHavingTrait<Building>().Where(a
+					=> owner.SquadManager.Info.NavalProductionTypes.Contains(a.Info.Name)
+					&& (!owner.SquadManager.FoggedScans || owner.SquadManager.IsNotHiddenUnit(a))
+					&& mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, first.Location, a.Location)
+					&& a.AppearsHostileTo(first));
 
 			if (navalProductions.Any())
 			{
@@ -346,7 +350,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (!owner.IsValid)
 				return;
 
-			owner.SquadManager.SetAirStrikeTarget(owner.TargetActor);
+			var fogHonest = owner.SquadManager.FogNavyDefenceOn;
+			var previousTarget = owner.TargetActor;
+			if (!fogHonest)
+				owner.SquadManager.SetAirStrikeTarget(previousTarget);
 			var leader = owner.Units[0].Actor;
 			var isDefaultLeader = true;
 
@@ -354,6 +361,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// If there is no threat around, return to AttackMove state for formation
 			var attackScanRadius = WDist.FromCells(owner.SquadManager.Info.AttackScanRadius);
 			var closestEnemy = owner.SquadManager.FindClosestEnemy(leader, attackScanRadius, owner);
+			if (fogHonest)
+			{
+				// Keep the legacy handoff when the previous target is still observed.
+				var strikeTarget = previousTarget == null || (previousTarget.IsInWorld && !previousTarget.IsDead
+					&& owner.SquadManager.IsNotHiddenUnit(previousTarget)) ? previousTarget : closestEnemy;
+				owner.SquadManager.SetAirStrikeTarget(strikeTarget);
+			}
 
 			if (closestEnemy == null)
 			{

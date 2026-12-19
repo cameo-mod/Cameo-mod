@@ -46,6 +46,7 @@ needs:
   team_visible_minelayer_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_minelayer_scan reads the team list only when the board exists (inert, fail closed)
   team_visible_fog_first: [team_visible_set]  # TEAM-VISIBLE-PERF-01: the fog pre-test lives in the board pass; with no board there is no pass (inert, fail closed)
   team_visible_turret_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_turret_scan reads the team list only when the board exists (inert, fail closed)
+  fog_navy_defence: [team_visible_set]  # Naval shipyard reader uses the team board when it serves.
   team_visible_air_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_air_scan reads the team list only when the board exists (inert, fail closed)
   team_visible_stalemate_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_stalemate_scan reads the team list only when the board exists (inert, fail closed)
   team_visible_m13_scan: [team_visible_set]  # BOT-WORLD-MODEL-01 step 4: team_visible_m13_scan reads the team list only when the board exists (inert, fail closed)
@@ -121,6 +122,7 @@ effect_classes:
   tl_blob_all: neutral                 # ARMY-BLOB-01 F1c: the quiet guard (above its floor) and guerrilla squads with no job (learned share) join the gathering blob; changes who joins, holds nothing back
   tl_engage_line: restraint            # ARMY-BLOB-01 F1d: a due team push waits (inside the push bar, bounded by its timeout) while the blob is below the learned engage line over the observed enemy at the target; all-in never waits
   rush_escort_hold: restraint          # RUSH-ESCORT-HOLD F1 (Fable review 12-18): a rush leader waits for a trailing escort at most the learned max hold; the timer restarts when the need clears. Off = no escort hold
+  fog_navy_defence: capability  # S6-3: unseen actors do not contribute to naval decisions.
   garrison_aa: restraint  # AIR-GARRISON-AA-01 (Fable F1): an enemy garrison counts as assumed anti-air at the learned weight; off = the old anti-air counts.
   air_scout: capability   # AIR-SCOUT-01: a helicopter with no frontline or target scouts the enemy base (fog-honest) instead of idling. Off = it idles as before.
   bomber_no_opportunity: restraint   # AIR-ROLES-01 (Fable F1): bombers take no opportunity target; with no strategic target the team returns to base once. Off = the old generic opportunity fallback.
@@ -831,6 +833,9 @@ groups:
   rush_escort_hold:                  # RUSH-ESCORT-HOLD (Fable review F1, 12-18). Armed in ai.yaml (six generic blocks). Off = a rush leader never holds for an escort; the hold is bounded by the learned max hold and restarts when the need clears (F5).
     SquadManagerBotModuleCA:
       RushEscortHold: true
+  fog_navy_defence:
+    SquadManagerBotModuleCA:
+      FogNavyDefence: true
   garrison_aa:                       # AIR-GARRISON-AA-01 (Fable F1). Armed in ai.yaml (six generic blocks). Off = an enemy garrison is never assumed anti-air.
     SquadManagerBotModuleCA:
       GarrisonAaOn: true

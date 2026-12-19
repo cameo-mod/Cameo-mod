@@ -5070,6 +5070,7 @@ Player:
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
+		FogNavyDefence: true
 		UseTeamVisibleStalemateScan: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
@@ -5361,6 +5362,7 @@ Player:
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
+		FogNavyDefence: true
 		UseTeamVisibleStalemateScan: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
@@ -5649,6 +5651,7 @@ Player:
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
+		FogNavyDefence: true
 		UseTeamVisibleStalemateScan: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
@@ -5936,6 +5939,7 @@ Player:
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
+		FogNavyDefence: true
 		UseTeamVisibleStalemateScan: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
@@ -6222,6 +6226,7 @@ Player:
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
+		FogNavyDefence: true
 		UseTeamVisibleStalemateScan: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
@@ -6507,6 +6512,7 @@ Player:
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
+		FogNavyDefence: true
 		UseTeamVisibleStalemateScan: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
