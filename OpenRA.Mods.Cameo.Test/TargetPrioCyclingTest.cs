@@ -51,7 +51,7 @@ namespace OpenRA.Mods.Cameo.Test
 					visit.Pair(i, 1, true, false);
 				}
 
-				visit.Filter(i, 0, a, 2);
+				visit.Filter(i, 0, a);
 			}
 
 			a.Plan();
@@ -97,7 +97,30 @@ namespace OpenRA.Mods.Cameo.Test
 			var free = a.Assigned[0] < 0 ? 0 : 1;
 			Assert.That(visit.Release(a.ShooterId[free], out var refused), Is.True);
 			Assert.That(refused, Is.EqualTo(1u));
-			Assert.That(visit.Allows(a.ShooterId[free], 0, false), Is.False);
+			Assert.That(visit.Allows(a.ShooterId[free], 1), Is.False);
+			Assert.That(visit.Allows(a.ShooterId[free], 2), Is.True);
+			Assert.That(visit.Allows(a.ShooterId[free], 3), Is.True);
+		}
+
+		[Test]
+		public void MaskOnlyRemovesPreviousPursuitPair()
+		{
+			var visit = new CyclingVisit();
+			Sample(visit, 10, true, 100);
+			Sample(visit, 20, true, 200);
+			var a = new TargetPrioAllocator();
+			a.Reset(1, 3);
+			a.ShooterId[0] = 100;
+			a.TargetId[0] = 1;
+			a.Volley[0] = a.Volley[1] = a.Volley[2] = 100;
+			visit.BeginGroup(1);
+			visit.Pair(0, 0, false, true);
+			visit.Pair(0, 1, true, false);
+			visit.Pair(0, 2, false, false);
+			visit.Filter(0, 0, a);
+			Assert.That(a.Volley[0], Is.Zero);
+			Assert.That(a.Volley[1], Is.EqualTo(100));
+			Assert.That(a.Volley[2], Is.EqualTo(100));
 		}
 
 		[Test]

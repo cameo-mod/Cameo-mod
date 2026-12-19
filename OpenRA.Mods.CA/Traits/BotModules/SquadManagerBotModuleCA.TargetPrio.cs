@@ -844,7 +844,7 @@ namespace OpenRA.Mods.CA.Traits
 
 						if (cycling != null)
 						{
-							if (!cycling.Allows(free[i].ActorID, g, stationary))
+							if (!cycling.Allows(free[i].ActorID, t.ActorID))
 								continue;
 
 							if (alloc.Need[j] > 0)
@@ -863,7 +863,7 @@ namespace OpenRA.Mods.CA.Traits
 
 				if (cycling != null)
 					for (var i = 0; i < free.Count; i++)
-						cycling.Filter(i, g, alloc, keptActors.Count);
+						cycling.Filter(i, g, alloc);
 
 				alloc.Plan();
 				pairs += alloc.Pairs;
@@ -996,7 +996,7 @@ namespace OpenRA.Mods.CA.Traits
 					evaluated++;
 					var volley = TpVolley(free[i], targets[j], tpSecArmor[j], horizon, table, out var hit, out _, out var modelled,
 						cycling?.Speed(targets[j].ActorID) ?? 0, out var stationary, out _);
-					if (!modelled || volley <= 0 || (cycling != null && !cycling.Allows(free[i].ActorID, sec.TargetGroup[j], stationary)))
+					if (!modelled || volley <= 0 || (cycling != null && !cycling.Allows(free[i].ActorID, sec.TargetId[j])))
 						continue;
 
 					if (cycling != null && volley <= sec.Need[j] - sec.Planned[j])

@@ -43,6 +43,7 @@ namespace OpenRA.Mods.CA.Traits
 		internal int Masked, Unreachable;
 #if CAMEO_DEV_LOGGING
 		internal int Releases, Substitutions, Deferred;
+		internal bool OverCapacity;
 #endif
 
 		internal static int ClosingTicks(int gap, int speed, int withdrawal)
@@ -79,6 +80,7 @@ namespace OpenRA.Mods.CA.Traits
 			Masked = Unreachable = 0;
 #if CAMEO_DEV_LOGGING
 			Releases = Substitutions = Deferred = 0;
+			OverCapacity = false;
 #endif
 		}
 
@@ -95,7 +97,12 @@ namespace OpenRA.Mods.CA.Traits
 		internal void Prepare(List<Actor> targets, WPos centre, int now, int limit)
 		{
 			if (targets.Count > Capacity)
+			{
+#if CAMEO_DEV_LOGGING
+				OverCapacity = true;
+#endif
 				return;
+			}
 
 			foreach (var target in targets)
 			{
@@ -123,8 +130,8 @@ namespace OpenRA.Mods.CA.Traits
 			Array.Fill(pursuit, -1, 0, count);
 		}
 
-		internal bool Allows(uint shooter, int group, bool inRange) =>
-			!restricted.TryGetValue(shooter, out var r) || r.Group < 0 || (r.Group == group && inRange);
+		internal bool Allows(uint shooter, uint target) =>
+			!MaskedTarget(shooter, out var refused) || refused != target;
 
 		internal void Pair(int i, int j, bool inRange, bool previousTarget)
 		{
@@ -135,21 +142,20 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// At most 24 target bits per group. Only the previous target can be masked.
-		internal void Filter(int i, int group, TargetPrioAllocator alloc, int count)
+		internal void Filter(int i, int group, TargetPrioAllocator alloc)
 		{
 			var j = pursuit[i];
 			if (j < 0 || stationary[i] == 0 || !Restrict(alloc.ShooterId[i], alloc.TargetId[j], group))
 				return;
 
-			for (var k = 0; k < count; k++)
-				if ((stationary[i] & (1u << k)) == 0)
-					alloc.Volley[TargetPrioAllocator.Pair(i, k)] = 0;
+			alloc.Volley[TargetPrioAllocator.Pair(i, j)] = 0;
 		}
 
 		// The longer secondary horizon can make a pair viable for the first time.
 		internal void FilterSecondary(int i, TargetPrioSecondary sec, int evaluated)
 		{
 			var j = pursuit[i];
+			// Only complete rows qualify. No-need targets and exhausted quota leave the secondary row partial.
 			if (j < 0 || evaluated != sec.TargetCount)
 				return;
 
@@ -162,9 +168,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (alternatives == 0 || !Restrict(sec.ShooterId[i], sec.TargetId[j], group))
 				return;
 
-			for (var k = 0; k < evaluated; k++)
-				if ((alternatives & (1u << k)) == 0)
-					sec.Volley[TargetPrioSecondary.Pair(i, k)] = 0;
+			sec.Volley[TargetPrioSecondary.Pair(i, j)] = 0;
 		}
 
 		bool Restrict(uint shooter, uint target, int group)
@@ -315,9 +319,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		internal void CyclingSummary(CyclingVisit visit)
 		{
-			if (DecisionLogOn && visit != null && visit.Active)
+			if (DecisionLogOn && visit != null && (visit.Active || visit.OverCapacity))
 				decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", World.WorldTick, ModuleId)
 					.Int("seat", DecisionSeat).Str("topic", "cycling_counter")
+					.Bool("over_capacity", visit.OverCapacity)
 					.Int("unreachable", visit.Unreachable).Int("masked", visit.Masked)
 					.Int("safe_release", visit.Releases).Int("substitutions", visit.Substitutions).Int("deferred", visit.Deferred));
 		}

@@ -174,7 +174,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var pin = RepoFile("tools/tests/test_increment_restraint_budget.py");
 
-			Assert.That(pin, Does.Contain("{\"restraint\": 89, \"capability\": 92, \"neutral\": 63}"), "12-19 integration recount; HARV-LOSS moved the pin by one restraint row");
+			Assert.That(pin, Does.Contain("{\"restraint\": 90, \"capability\": 92, \"neutral\": 63}"), "CYCLING-COUNTER-01 adds one restraint row");
 		}
 	}
 }
