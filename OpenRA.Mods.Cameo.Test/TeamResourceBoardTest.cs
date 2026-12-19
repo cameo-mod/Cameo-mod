@@ -9,6 +9,7 @@
  */
 #endregion
 
+using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 using OpenRA.Mods.Cameo.Traits.BotModules;
@@ -112,6 +113,81 @@ namespace OpenRA.Mods.Cameo.Test
 			b.Note(new CPos(10, 10), "Ore", 0, 450);
 			b.Note(new CPos(11, 10), "Ore", 0, 450);
 			Assert.That(b.Summarize(cells, 500).Cells, Is.EqualTo(0), "a field seen empty reads as no field");
+		}
+
+		static TeamResourceBoard Grid(int n)
+		{
+			var b = new TeamResourceBoard();
+			var cells = new List<(CPos, string, int)>();
+			for (var i = 0; i < n; i++)
+				cells.Add((new CPos(i, 0), "Ore", 10));
+
+			b.Seed(cells);
+			return b;
+		}
+
+		[Test]
+		public void SweepReadsTheLiveValueOnlyForCellsASeatSeesNow()
+		{
+			var b = Grid(4);
+			var liveReads = new List<CPos>();
+			var visited = b.Sweep(100, 10, c => c.X < 2, c =>
+			{
+				liveReads.Add(c);
+				return ("Ore", 3);
+			});
+
+			Assert.That(visited, Is.EqualTo(4));
+			Assert.That(liveReads, Is.EquivalentTo(new[] { new CPos(0, 0), new CPos(1, 0) }), "the live value of an unseen cell is never fetched");
+			b.TryAt(new CPos(0, 0), 100, out _, out var seenAmount, out _);
+			b.TryAt(new CPos(3, 0), 100, out _, out var unseenAmount, out _);
+			Assert.That((seenAmount, unseenAmount), Is.EqualTo((3, 10)), "a seen cell takes the live value, an unseen one keeps its authored value");
+		}
+
+		[Test]
+		public void SweepRunsOncePerTickAndRotatesThroughTheTableWithinTheBudget()
+		{
+			var b = Grid(10);
+			var seen = new List<int>();
+			Func<CPos, bool> visit = c => { seen.Add(c.X); return false; };
+			Assert.That(b.Sweep(1, 4, visit, c => (null, 0)), Is.EqualTo(4));
+			Assert.That(b.Sweep(1, 4, visit, c => (null, 0)), Is.EqualTo(0), "the second member in the same tick does nothing");
+			b.Sweep(2, 4, visit, c => (null, 0));
+			b.Sweep(3, 4, visit, c => (null, 0));
+			Assert.That(seen, Is.EqualTo(new[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0, 1 }), "the cursor wraps and no cell is skipped");
+		}
+
+		[Test]
+		public void DirtyCellsAreVisitedFirstAndOnlyTheEventIsKept()
+		{
+			var b = Grid(10);
+			b.MarkDirty(new CPos(7, 0));
+			b.MarkDirty(new CPos(8, 0));
+			var order = new List<int>();
+			b.Sweep(5, 3, c => { order.Add(c.X); return false; }, c => (null, 0));
+			Assert.That(order, Is.EqualTo(new[] { 7, 8, 0 }), "dirty cells first, then the rotating chunk");
+			order.Clear();
+			b.Sweep(6, 3, c => { order.Add(c.X); return false; }, c => (null, 0));
+			Assert.That(order, Is.EqualTo(new[] { 1, 2, 3 }), "a visited dirty cell is cleared");
+		}
+
+		[Test]
+		public void ASpreadCellEntersOnlyWhenSeenAndTheDirtySetIsBounded()
+		{
+			var b = Grid(2);
+			var spread = new CPos(50, 50);
+			b.MarkDirty(spread);
+			b.Sweep(1, 5, c => false, c => ("Ore", 4));
+			Assert.That(b.TryAt(spread, 1, out _, out _, out _), Is.False, "an unseen new cell is not recorded and its value was not read");
+			b.MarkDirty(spread);
+			b.Sweep(2, 5, c => c == spread, c => ("Ore", 4));
+			Assert.That(b.TryAt(spread, 2, out _, out var amount, out _), Is.True);
+			Assert.That(amount, Is.EqualTo(4));
+
+			for (var i = 0; i < TeamResourceBoard.MaxDirty + 5; i++)
+				b.MarkDirty(new CPos(1000 + i, 0));
+
+			Assert.That(b.DirtyOverflows, Is.EqualTo(5));
 		}
 
 		[Test]
