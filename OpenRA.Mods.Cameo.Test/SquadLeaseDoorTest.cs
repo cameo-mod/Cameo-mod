@@ -32,6 +32,12 @@ namespace OpenRA.Mods.Cameo.Test
 			public Unit(string key) { Key = key; }
 		}
 
+		// M2-e S3: the book's container type is ISquadMemberContainer<string>; a bare container for the book-only test (no list, so nothing to defer).
+		sealed class Holder : ISquadMemberContainer<string>
+		{
+			public void DeferRemoval(string key) { }
+		}
+
 		sealed class Squad
 		{
 			public readonly SquadMemberList<Unit, string> Units = new(u => u.Key);
@@ -89,7 +95,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var log = new List<string>();
 			book.Entered = k => log.Add("+" + k);
 			book.Left = k => log.Add("-" + k);
-			object a = new(), b = new();
+			ISquadMemberContainer<string> a = new Holder(), b = new Holder();
 
 			book.Add("u", a);
 			book.Add("u", a);
