@@ -24,7 +24,13 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var log = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlExhaustedWhy.cs");
 			Assert.That(log, Does.Contain("var relation = PlanCellOccupant.Of(player, a);"));
-			Assert.That(log, Does.Not.Contain("player.RelationshipWith(a.Owner)"));
+			// Scoped to the CrawlOccupantCause body: the rest of the DEV-log file may read relations for other reasons.
+			var start = log.IndexOf("int CrawlOccupantCause(Actor a)", StringComparison.Ordinal);
+			Assert.That(start, Is.GreaterThanOrEqualTo(0), "CrawlOccupantCause not found in the DEV-log file");
+			var bodyOpen = log.IndexOf('{', start);
+			var bodyClose = log.IndexOf('}', bodyOpen);
+			var body = log.Substring(bodyOpen, bodyClose - bodyOpen + 1);
+			Assert.That(body, Does.Not.Contain("player.RelationshipWith(a.Owner)"));
 		}
 
 		[Test]
