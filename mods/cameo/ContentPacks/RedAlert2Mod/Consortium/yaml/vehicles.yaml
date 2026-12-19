@@ -1426,7 +1426,6 @@ steelconsortium_poseidontank:
 		Upgrades: steelconsortium_upgrade_naniteinfusion, steelconsortium_upgrade_ferrocretecurtain, steelconsortium_upgrade_shieldresistance
 
 steelconsortium_dagger:
-	Inherits@BotChargedFix: ^BotChargedFix
 	Inherits: ^Tank
 	Inherits@Template: ^ArtilleryTemplate
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
@@ -1471,7 +1470,6 @@ steelconsortium_dagger:
 		RequiresCondition: rank-elite
 	-AttackFrontal:
 	AttackFrontalCharged:
-		NestedChargedCondition: bot-charged-fix
 		ChargeLevel: 25, 50
 	WithMuzzleOverlay:
 	Selectable:
