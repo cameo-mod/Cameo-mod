@@ -240,6 +240,8 @@
     <Compile Remove="UpgradeArmyFloorExit01Test.cs" />
     <!-- G10EXP: successor UpgradePauseParity01Test02 pins DEV pause observation. -->
     <Compile Remove="UpgradePauseParity01Test.cs" />
+    <!-- Successor 02 of HarvRebuyHoldTest.cs (stack v04): the published file stays unedited (master bytes); same fixture class; the pin is the v04 final-tree recount. -->
+    <Compile Remove="HarvRebuyHoldTest.cs" />
   </ItemGroup>
   <!-- V04 source-pin successors retain published originals and pin the reviewed stack's source shape. -->
   <ItemGroup>
