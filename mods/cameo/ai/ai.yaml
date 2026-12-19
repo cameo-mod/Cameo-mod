@@ -4615,6 +4615,8 @@ Player:
 		TeamLogMemory01: true
 		# BOT-WORLD-MODEL-01 step 5 slice 5 (row bwm_harvester_counts, neutral; co-armed with bwm_team_memory): the harvester's enemy counts per resource-map indice come from remembered enemy records (the team table, else the bot's own table) instead of the live engine counts; an enemy nobody on the team has seen no longer counts. Off = the engine counts. Pinned in TeamHarvesterCountsTest.
 		HarvesterTeamCounts01: true
+		# BWM step 5 slice 8a (row fog_resource_view, capability; needs bwm_team_memory): the ore the planner and the harvester plan on is the team's remembered ore view (cells a team member has seen; authored start ore known). Off = the live resource layer.
+		FogResourceView01: true
 		StalemateUrgencyEnabled: true
 		RaidFailuresBeforeDormant: 2
 		RequiresCondition: genericbot

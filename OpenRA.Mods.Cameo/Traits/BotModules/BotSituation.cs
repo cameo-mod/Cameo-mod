@@ -319,6 +319,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"The engine's friendly counts are still subtracted (own and allied actors are always known). Decision input changes: an enemy nobody on the team has seen no longer counts, and a remembered one counts until the fog memory forgets it. With TeamMemory01 the team table serves; without it the bot's own table does. False = the harvester reads the engine counts as before.")]
 		public readonly bool HarvesterTeamCounts01 = false;
 
+		[Desc("BWM step 5 slice 8a (row fog_resource_view, capability; needs bwm_team_memory): the ore a bot plans on (expansion fields, harvester targets) is the team's remembered ore view: a cell counts only once any living member of the shared-vision team has seen it, with its last seen amount and age; the authored start ore of the map is known from tick 0. Off = the planner and the harvester read the live resource layer as before. Written once per team and tick, bounded, from the live layer only for cells a team member sees now.")]
+		public readonly bool FogResourceView01 = false;
+
 		[Desc("FOG-FROZEN-01: BotFogMemory remembers a frozen actor only if it is not Hidden (a visibility modifier hides the backing actor) and not Shrouded (no footprint cell explored yet). Both the per-owner walk and the shared snapshot apply it. False = the old walk, which also remembers those actors.")]
 		public readonly bool SkipHiddenShroudedFrozen = true;
 
