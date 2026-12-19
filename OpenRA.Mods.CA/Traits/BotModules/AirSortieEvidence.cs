@@ -18,7 +18,33 @@ namespace OpenRA.Mods.CA.Traits
 		bool Observing { get; }
 		long Decision();
 		void Strike(Actor plane, Actor target, long decision, string route, string squad, bool ready, bool automatic);
-		void Return(Actor plane, long decision);
+		void Return(Actor plane);
+	}
+
+	// One id for a squad's current strike objective, shared by every route revision.
+	public sealed class AirSortieDecision
+	{
+		uint? objective;
+		public long Id { get; private set; }
+
+		public long Strike(IAirSortieObserver observer, uint target)
+		{
+			if (objective != target)
+			{
+				objective = target;
+				Id = observer.Decision();
+			}
+
+			return Id;
+		}
+
+		public long For(uint? target) => objective == target ? Id : 0;
+
+		public void Clear()
+		{
+			objective = null;
+			Id = 0;
+		}
 	}
 
 	// All credits remain provisional through the last callback in a victim tick.
