@@ -49,7 +49,11 @@ namespace OpenRA.Mods.CA.Traits
 		bool harvHoldOn;
 		int harvAnySafeTick = int.MinValue / 2;
 		bool harvAnySafe;
-		readonly HashSet<uint> harvHoldMoved = new();
+		// The per-truck arm tick (a truck is re-armed at most once per HarvRebuyHoldArmTicks), and the live truck count the quota cap uses (the same
+		// number, handed over by the unit builder at its refresh, so the cap and the exit can never disagree).
+		readonly Dictionary<uint, int> harvHoldArmedTick = new();
+		int harvHoldLive;
+		const int HarvRebuyHoldArmTicks = 25;
 
 		// Load time: the mean value of a resource cell (density x the player's value of its type).
 		int meanCellValue;
@@ -233,7 +237,8 @@ namespace OpenRA.Mods.CA.Traits
 			return RefineryLearn.Resolve(harvSafeKnobs, HarvSafeCA.RebuyKnob, HarvSafeCA.RebuyPrior, HarvSafeCA.MinRebuyHold, HarvSafeCA.MaxRebuyHold);
 		}
 
-		int LiveTruckCount() => harvestersIndex.Actors.Count(a => !a.IsDead && a.IsInWorld);
+		// Called by the unit builder's refresh with the cap's own live count (the one number both the quota and the hold's exit read).
+		public void NoteLiveHarvesters(int live) => harvHoldLive = live;
 
 		// Whether any resource cell of the map is in a safe field. Memoised for 25 ticks (the hold's scan cadence; the verdict changes slowly).
 		bool AnySafeFieldCached()
@@ -247,7 +252,7 @@ namespace OpenRA.Mods.CA.Traits
 			return harvAnySafe;
 		}
 
-		// The rebuy hold, memoised per world tick. Its start opens a new move set (harvHoldMoved); its end hands the moved trucks back to the order path.
+		// The rebuy hold, memoised per world tick. Its start clears the arm record (harvHoldArmedTick); its end hands the armed trucks back to the order path.
 		public bool RebuyHoldOn()
 		{
 			var now = world.WorldTick;
@@ -255,16 +260,17 @@ namespace OpenRA.Mods.CA.Traits
 				return harvHoldOn;
 
 			harvHoldTick = now;
-			var on = HarvRebuyHoldRowOn && HarvSafeCA.RebuyHoldActive(harvRebuyHoldUntil, now, LiveTruckCount(), now < harvRebuyHoldUntil && AnySafeFieldCached());
+			// The window is checked first, so the count and the field scan run only inside it.
+			var on = HarvRebuyHoldRowOn && now < harvRebuyHoldUntil && HarvSafeCA.RebuyHoldActive(harvRebuyHoldUntil, now, harvHoldLive, AnySafeFieldCached());
 			if (on && !harvHoldOn)
 			{
-				harvHoldMoved.Clear();
-				HarvRebuyRow("on", LiveTruckCount());
+				harvHoldArmedTick.Clear();
+				HarvRebuyRow("on", harvHoldLive);
 			}
 			else if (!on && harvHoldOn)
 			{
 				ReleaseHeldTrucks();
-				HarvRebuyRow("off", LiveTruckCount());
+				HarvRebuyRow("off", harvHoldLive);
 			}
 
 			harvHoldOn = on;
@@ -277,9 +283,42 @@ namespace OpenRA.Mods.CA.Traits
 			if (!RebuyHoldOn())
 				return;
 
+			var now = world.WorldTick;
 			foreach (var a in harvestersIndex.Actors.ToList())
-				if (harvHoldMoved.Add(a.ActorID))
-					HarvRebuyHoldMove(bot, a);
+			{
+				// An idle truck is the order path's (HarvestIfAble); it is not re-armed here.
+				if (a.IsIdle)
+					continue;
+
+				if (harvHoldArmedTick.TryGetValue(a.ActorID, out var last) && now - last < HarvRebuyHoldArmTicks)
+					continue;
+
+				harvHoldArmedTick[a.ActorID] = now;
+				HarvRebuyHoldArm(bot, a);
+			}
+		}
+
+		// A loaded truck unloads first (RetreatToDock's rule: ForceDock); an empty one is moved beside its refinery. Re-armed each interval, because the
+		// engine re-queues FindAndDeliverResources after every dock.
+		void HarvRebuyHoldArm(IBot bot, Actor self)
+		{
+			if (self.IsDead || !self.IsInWorld || self.Info.HasTraitInfo<BaseSpawnerSlaveInfo>())
+				return;
+
+			var harvester = self.TraitOrDefault<Harvester>();
+			var dockClientManager = self.TraitOrDefault<DockClientManager>();
+			if (harvester == null || dockClientManager == null || !HarvestOrderMayIssue(self))
+				return;
+
+			if (!harvester.IsEmpty)
+			{
+				var dock = dockClientManager.ClosestDock(null, forceEnter: true, ignoreOccupancy: true);
+				if (dock != null)
+					bot.QueueOrder(new Order("ForceDock", self, Target.FromActor(dock.Value.Actor), false));
+				return;
+			}
+
+			HarvRebuyHoldMove(bot, self);
 		}
 
 		void HarvRebuyHoldMove(IBot bot, Actor self)
@@ -317,13 +356,14 @@ namespace OpenRA.Mods.CA.Traits
 		// The hold ended: the moved trucks go back through the order path (HarvestIfAble: an idle truck gets its Harvest order or waits).
 		void ReleaseHeldTrucks()
 		{
-			foreach (var a in harvestersIndex.Actors.Where(a => harvHoldMoved.Contains(a.ActorID)).ToList())
+			foreach (var a in harvestersIndex.Actors.Where(a => harvHoldArmedTick.ContainsKey(a.ActorID)).ToList())
 			{
 				var wrapper = harvesters.TryGetValue(a, out var existing) ? existing : new HarvesterTraitWrapper(a);
+				wrapper.NoResourcesCooldown = 0; // the hold, not a dry field, is why it is waiting: it is not held back by the no-resources cooldown
 				harvestersNeedingOrders.Push(wrapper);
 			}
 
-			harvHoldMoved.Clear();
+			harvHoldArmedTick.Clear();
 		}
 
 		// HARV-LOSS-01: the field threat flag, read by defence and protection: the field at this cell was stamped within the danger window.

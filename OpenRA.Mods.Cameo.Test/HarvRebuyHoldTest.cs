@@ -87,16 +87,39 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheHoldMovesEachTruckOnceToTheDockSideCellAndReleasesThroughTheOrderPath()
+		public void TheHoldRearmsEachWorkingTruckAndReleasesThroughTheOrderPath()
 		{
 			var src = Source(SearchPath);
 			var harvester = Source(HarvesterPath);
 
 			Assert.That(harvester, Does.Contain("HarvRebuyHoldTick(bot);"), "the tick runs before the idle scan");
-			Assert.That(src, Does.Contain("if (harvHoldMoved.Add(a.ActorID))"), "one dock-side move per truck per hold");
-			Assert.That(src, Does.Contain("bot.QueueOrder(new Order(\"Move\", self, Target.FromCell(world, loc), false));"), "the hold is an order, not a trait flag");
+			Assert.That(src, Does.Contain("if (a.IsIdle)\n\t\t\t\t\tcontinue;"), "an idle truck is the order path's, not re-armed here");
+			Assert.That(src, Does.Contain("now - last < HarvRebuyHoldArmTicks"), "re-armed at most once per interval (the engine re-queues after every dock)");
+			Assert.That(src, Does.Contain("bot.QueueOrder(new Order(\"Move\", self, Target.FromCell(world, loc), false));"), "an empty truck is moved beside its refinery");
 			Assert.That(src, Does.Contain("harvestersNeedingOrders.Push(wrapper);"), "the release goes through the normal order path");
+			Assert.That(src, Does.Contain("wrapper.NoResourcesCooldown = 0;"), "the release is not held back by the no-resources cooldown");
 			Assert.That(src, Does.Not.Contain("Harvester.Hold"), "no engine-side flag (Orchestrator ruling: no engine slice)");
+		}
+
+		[Test]
+		public void ALoadedTruckDocksFirstWithForceDockNotAMoveWithCargo()
+		{
+			var src = Source(SearchPath);
+
+			Assert.That(src, Does.Contain("if (!harvester.IsEmpty)"), "the loaded case is tested on the cargo, as RetreatToDock does");
+			Assert.That(src, Does.Contain("bot.QueueOrder(new Order(\"ForceDock\", self, Target.FromActor(dock.Value.Actor), false));"), "a loaded truck docks; it is not moved with its load");
+		}
+
+		[Test]
+		public void TheExitAndTheCapReadOneLiveCount()
+		{
+			var src = Source(SearchPath);
+			var target = Source(TargetPath);
+
+			Assert.That(target, Does.Contain("harvesterModule.NoteLiveHarvesters(harvestersLive);"), "the unit builder hands over the cap's own count");
+			Assert.That(src, Does.Contain("public void NoteLiveHarvesters(int live) => harvHoldLive = live;"));
+			Assert.That(src, Does.Contain("HarvSafeCA.RebuyHoldActive(harvRebuyHoldUntil, now, harvHoldLive, AnySafeFieldCached())"), "the hold's exit reads that same count");
+			Assert.That(src, Does.Not.Contain("harvestersIndex.Actors.Count(a => !a.IsDead && a.IsInWorld)"), "no second count inside the hold");
 		}
 
 		[Test]

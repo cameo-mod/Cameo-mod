@@ -15,6 +15,7 @@ skip: [SquadManagerBotModuleCA@classic]
 # checked — the P3 hygiene item). Defaults already on in ai.yaml (e.g.
 # DriveMcvRequests) need no entry.
 needs:
+  harv_rebuy_hold_01: [harv_safe_01]            # HARV-LOSS-01: the rebuy hold reads the loss memory and the field verdict of harv_safe_01 (inert without it)
   Q_ut3_defend_share: [O_ca2_defend_reserve]    # scales the reserve O creates
   CF_agg_core: [CD_stalemate_breaker]           # IMPL02-AGG-CORE: AggressionOn also needs StalemateBreakerEnabled; without it the group is inert (fail closed)
   CG_agg_team: [CD_stalemate_breaker]           # IMPL02-AGG-TEAM reads the home-threat provider that CD arms; without it the group is inert (fail closed)

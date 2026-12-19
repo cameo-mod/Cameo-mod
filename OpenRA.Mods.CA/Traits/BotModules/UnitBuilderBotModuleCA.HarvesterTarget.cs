@@ -116,6 +116,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// HARV-LOSS-01 (row harv_rebuy_hold_01, owned by the harvester module): while a truck loss holds the rebuy (no safe field, live trucks), no
 			// replacement is wanted beyond the live count. Off = the quota as before.
+			harvesterModule.NoteLiveHarvesters(harvestersLive);
 			if (harvesterModule.RebuyHoldOn())
 			{
 				harvesterTarget = HarvSafeCA.RebuyHoldCap(harvesterTarget, harvestersLive);

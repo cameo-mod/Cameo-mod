@@ -960,6 +960,8 @@ learnables:
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
     harv.safe_danger_ticks:
         rank: 363
         name: Harvester danger window in ticks (HARV-SAFE-01, ablation row harv_safe_01; PT1217_USER_VS_BOT_01 row 6; an attacked field is avoided this long, the threat map is read no older than this, and the rebuild value lost on a field halves once per window; rank issued by the Orchestrator 12-18; design prior, not measured)
