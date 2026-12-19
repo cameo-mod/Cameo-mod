@@ -1,0 +1,29 @@
+# M2-e S2b class column (GroundStatesCA sites 22-42 of the S0b table, rows in table order). Source: codemonkey/m2e-s2a-door-01 @ a66f0ae3.
+# Classes per M2E_STRICT_ARMING_AUDIT_DESIGN_02 section 2 (first rule that matches decides). M needs the caller's collection to be owner.Units or a
+# local built from it in the same call; for a method that takes a unit parameter, every caller is checked.
+# site	order	subject	enclosing	class	why	S2b change
+GroundStatesCA.cs:1445	AttackMove	groupedActors trailChanged	IssueFormationOrders	M	trailChanged from orderChanges (1407), built in this call from the owner.Units loop (1221)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1447	Move	groupedActors retreatChanged	IssueFormationOrders	M	as 1445 (retreatChanged from orderChanges)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1449	Move	groupedActors retreatRearChanged	IssueFormationOrders	M	as 1445 (retreatRearChanged from orderChanges)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1471	Move	u.Actor	IssueFormationOrders	M	foreach over frontline (1462), frontline built from owner.Units (1221) in this call	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1483	Move	u.Actor	IssueFormationOrders	M	foreach over trailing (1474), built from owner.Units (1221) in this call	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1487	Move	rear.Actor	IssueFormationOrders	M	rear is a local (1261) taken from the frontline loop (1262) built from owner.Units in this call	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1670	AttackMove	a.Actor	Tick (1511)	M	foreach over owner.Units in the same Tick (1657)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1702	Move	unit	TryIssueMicroOrder	M	unit is a parameter; both callers pass a member of owner.Units in the same Tick: 1665 (foreach owner.Units, 1657) and 1631 (TargetPrioIssue with members null, so the plan's member is owner.Units[i], StateBaseCA 116-121 and TargetPrio.cs 543)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1728	Move	unit	TryIssueMicroOrder	M	as 1702	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1745	Attack	unit	TryIssueMicroOrder	M	as 1702	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1835	Move	u.Actor	Tick (1789)	M	foreach over owner.Units in the same Tick (1833)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:2069	funnel (QueueDeduped)	followingUnits	Tick	M	followingUnits built in the same Tick from the squad (proof row in the funnel table, S0b)	none; the funnel already goes through the door
+GroundStatesCA.cs:2072	funnel (QueueDeduped)	attackingUnits	Tick	M	as 2069	none; the funnel already goes through the door
+GroundStatesCA.cs:2103	Move	groupedActors owner.Units.Select	Tick (2089)	M	owner.Units in the same Tick	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:2142	funnel (QueueDeduped)	owner.Units.Select	Tick (2117)	M	owner.Units in the same Tick	none; the funnel already goes through the door
+GroundStatesCA.cs:2187	Attack	u.Actor	LegacyUnitOrder	M	u is a parameter; both callers pass u from foreach owner.Units: 2164 (2163) and 2244/2297 (2228)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:2189	AttackMove	u.Actor	LegacyUnitOrder	M	as 2187	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:2276	Attack	unit	TickMicro	M	unit = u.Actor (2230) from foreach owner.Units (2228) in the same method	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:2310	Attack	unit	TickMicro	M	as 2276	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:2322	Move	unit	TickMicro	M	as 2276	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:2406	Attack	unit	TryStructuralAssault	M	unit is a parameter; the caller 2288 passes unit from the TickMicro loop (2230) over owner.Units	QueueOrder -> SquadOrderDoor.Issue
+# Summary: 21 sites in 22-42. Direct to convert: 18 (1445, 1447, 1449, 1471, 1483, 1487, 1670, 1702, 1728, 1745, 1835, 2103, 2187, 2189, 2276, 2310, 2322, 2406).
+# Funnel rows needing no change: 2069, 2072, 2142. Classes: all 18 direct sites are M with the proof above. No S or P site in 22-42.
+# Remaining direct QueueOrder( sites in GroundStatesCA after S2b: 2416, 2492, 2508, 2574 = 4. They are rows 43-46 of the S0b table, after the S2b range,
+# and no S2 slice in the design table names them (S2a = 1-21, S2b = 22-42). Flag to the Orchestrator; not converted here.
