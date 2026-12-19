@@ -5,6 +5,7 @@ from __future__ import annotations
 import pathlib
 import sys
 import unittest
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "audit"))
 sys.path.insert(0, str(ROOT / "tools" / "balance"))
@@ -160,7 +161,7 @@ class SniperDamageProfileTests(unittest.TestCase):
             mammoth_ttk = sniper_hp / damage_per_tick(tusk, sniper_armor, sniper_hp)
             self.assertGreater(sniper_ttk, mammoth_ttk, weapon_name)
 
-    def test_dragunov_keeps_anti_materiel_profile_and_loses_to_mammoth(self):
+    def test_dragunov_keeps_anti_materiel_profile(self):
         weapon = self.rules.resolve_weapon("DragunovSniper")
         warhead = child(weapon, "Warhead@CannonAP_Heavy")
         self.assertIsNotNone(warhead)

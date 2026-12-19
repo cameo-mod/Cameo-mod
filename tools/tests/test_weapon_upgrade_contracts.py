@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import unittest
+
 import _bootstrap  # noqa: F401 — sys.path side effect
 
 import audit_upgrade_regression as upgrade
