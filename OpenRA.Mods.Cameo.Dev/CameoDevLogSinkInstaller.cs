@@ -204,7 +204,11 @@ namespace OpenRA.Mods.Cameo.Dev
 	[Desc("Installs the development logging sink on the world actor.")]
 	public sealed class CameoDevLogSinkInstallerInfo : TraitInfo, Requires<CameoLogHubInfo>
 	{
-		public override object Create(ActorInitializer init) => new CameoDevLogSinkInstaller();
+		public override object Create(ActorInitializer init)
+		{
+			BotDecisionLogSinkDev.Capture(init.Self.World);
+			return new CameoDevLogSinkInstaller();
+		}
 	}
 
 	public sealed class CameoDevLogSinkInstaller : INotifyCreated, IWorldLoaded, ITick, IGameOver, INotifyActorDisposing
@@ -218,14 +222,23 @@ namespace OpenRA.Mods.Cameo.Dev
 
 		void INotifyCreated.Created(Actor self)
 		{
-			sink = new CameoDevLogSink(self);
 			hub = self.Trait<CameoLogHub>();
+			if (!CameoTelemetry.Enabled(self.World))
+				return;
+
+			sink = new CameoDevLogSink(self);
 			hub.Install(sink);
 		}
 
 		void IWorldLoaded.WorldLoaded(World world, WorldRenderer renderer)
 		{
 			Log.Write("debug", DevAssemblyLoadedMarker + " (world " + world.Type + ")");
+			if (sink == null)
+			{
+				hub.ReleaseDecisionSources();
+				return;
+			}
+
 			sink.StartFlight(world);
 
 			// BOT-DECISION-LOG-01 WP1: host-only, controlled by the saved Advanced checkbox.
@@ -241,7 +254,7 @@ namespace OpenRA.Mods.Cameo.Dev
 
 		void ITick.Tick(Actor self)
 		{
-			sink.DrainFlight(self.World.WorldTick);
+			sink?.DrainFlight(self.World.WorldTick);
 			decisions?.Tick(self.World);
 		}
 		void IGameOver.GameOver(World world)
@@ -252,14 +265,14 @@ namespace OpenRA.Mods.Cameo.Dev
 				BotDecisionFinalRows.Write(world, decisions, world.WorldTick);
 
 			decisions?.Finish(world.WorldTick);
-			sink.EndFlight(world.WorldTick, "game_over");
+			sink?.EndFlight(world.WorldTick, "game_over");
 		}
 		void INotifyActorDisposing.Disposing(Actor self)
 		{
 			if (decisions != null)
 				BbSpikePublishPump.Unregister();
 
-			sink.EndFlight(self.World.WorldTick, "disposed");
+			sink?.EndFlight(self.World.WorldTick, "disposed");
 		}
 	}
 }

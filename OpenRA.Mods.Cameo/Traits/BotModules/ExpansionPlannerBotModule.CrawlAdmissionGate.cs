@@ -144,7 +144,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 #if CAMEO_DEV_LOGGING
 			if (fire)
-				Log.Write("debug", $"AI ({player.ClientIndex}): crawl link {crawlOrderItem} left production at tick {world.WorldTick}: early re-plan (one link per admission)");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): crawl link {crawlOrderItem} left production at tick {world.WorldTick}: early re-plan (one link per admission)");
 #endif
 			return fire;
 		}

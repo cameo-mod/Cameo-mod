@@ -59,7 +59,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			refineryWantLogged = now;
 			refineryWantAtLog = refineryWantCount;
-			Log.Write("debug", $"AI ({player.ClientIndex}): BB-REFWANT-STREAM queue {Category} tick {now} n {refineryWantCount} hash {refineryWantStream:x16} gate {gate} picked {picked}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): BB-REFWANT-STREAM queue {Category} tick {now} n {refineryWantCount} hash {refineryWantStream:x16} gate {gate} picked {picked}");
 #endif
 		}
 	}

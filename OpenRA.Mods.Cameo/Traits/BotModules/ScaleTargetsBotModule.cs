@@ -240,7 +240,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var superweapons = limits.Keys.Count(k => superweaponNames.Contains(k));
 				var tech = limits.Keys.Count(k => !superweaponNames.Contains(k) && IsTech(k));
-				Log.Write("debug", $"AI ({player.ClientIndex}): ST BuildingLimits entries taken over by a category: tech {tech}, superweapon {superweapons} of {limits.Count}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): ST BuildingLimits entries taken over by a category: tech {tech}, superweapon {superweapons} of {limits.Count}");
 			}
 #endif
 		}

@@ -211,9 +211,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				assignedTargets.Add(target);
 
 #if CAMEO_DEV_LOGGING
-				var line = $"AI ({player.ClientIndex}): Ordered {repairer} to repair bridge hut {target}";
-				Log.Write("debug", line);
-				OpenRA.Mods.CA.AIUtils.BotDebug(line);
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				{
+					var line = $"AI ({player.ClientIndex}): Ordered {repairer} to repair bridge hut {target}";
+					Log.Write("debug", line);
+					OpenRA.Mods.CA.AIUtils.BotDebug(line);
+				}
 #endif
 			}
 		}

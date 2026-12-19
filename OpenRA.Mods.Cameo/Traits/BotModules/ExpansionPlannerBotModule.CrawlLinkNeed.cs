@@ -160,7 +160,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			crawlLinkNeedLogged = line;
-			OpenRA.Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-FRONT-01 crawl_link_need source={source} link={name ?? "none"} candidates={crawlLinkLegal.Count} at tick {world.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				OpenRA.Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-FRONT-01 crawl_link_need source={source} link={name ?? "none"} candidates={crawlLinkLegal.Count} at tick {world.WorldTick}");
 #else
 			_ = source;
 			_ = name;

@@ -569,10 +569,13 @@ namespace OpenRA.Mods.Common.Traits
 			nextUtilizationLogTick = world.WorldTick + Math.Max(1, Info.UtilizationLogInterval);
 			nextSupportMechanicRequestTick = world.WorldTick;
 
-			FransBotLog.BotDebug(world,
-				"{0}: SpecOps Commander TRANSPORT-AWARE {1} capacity {2}/9 role-index {3} active: mode {4}, actors {5}, RAID targets {6}. Demand production still uses UnitBuilder's explicit mailbox. Tanya C4 may now bid through a reusable Jeep/TRAN insertion when direct target defense or on-foot ETA would reject the mission, while local insertion risk and live abort checks remain mandatory.",
-				player, Info.BidderKey, Info.CommanderIndex, Info.RoleIndex, Info.MissionMode,
-				string.Join(",", Info.ManagedActorTypes.OrderBy(x => x)), string.Join(",", Info.RaidTargetTypes.OrderBy(x => x)));
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: SpecOps Commander TRANSPORT-AWARE {1} capacity {2}/9 role-index {3} active: mode {4}, actors {5}, RAID targets {6}. Demand production still uses UnitBuilder's explicit mailbox. Tanya C4 may now bid through a reusable Jeep/TRAN insertion when direct target defense or on-foot ETA would reject the mission, while local insertion risk and live abort checks remain mandatory.",
+					player, Info.BidderKey, Info.CommanderIndex, Info.RoleIndex, Info.MissionMode,
+					string.Join(",", Info.ManagedActorTypes.OrderBy(x => x)), string.Join(",", Info.RaidTargetTypes.OrderBy(x => x)));
 		}
 
 		void IBotTick.BotTick(IBot bot)
@@ -1082,9 +1085,12 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				QueueStopOrder(bot, actor);
 				ResetRaidLostTargetSearch(false);
-				FransBotLog.BotDebug(world,
-					"{0}: SpecOps {1} RAID reacquires exact target {2}; bounded local RECON ends and the same RAID resumes.",
-					player, Info.BidderKey, mission.TargetActorId);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: SpecOps {1} RAID reacquires exact target {2}; bounded local RECON ends and the same RAID resumes.",
+						player, Info.BidderKey, mission.TargetActorId);
 			}
 
 			if (!Info.RaidTargetTypes.Contains(visibleTarget.Info.Name.ToLowerInvariant()))
@@ -1169,9 +1175,12 @@ namespace OpenRA.Mods.Common.Traits
 				raidSearchSpiral.Reset(center, commanderCoreService.GetReconVisionCells(actor));
 				hasRaidSearchWaypoint = false;
 				QueueStopOrder(bot, actor);
-				FransBotLog.BotDebug(world,
-					"{0}: SpecOps {1} RAID target {2} is gone/unseen at LastVisibleTargetCell {3}; begins {4}-WT local plain-Move RECON before ANCHOR return.",
-					player, Info.BidderKey, mission.TargetActorId, center, commanderCoreService.RaidLostTargetReconTicks);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: SpecOps {1} RAID target {2} is gone/unseen at LastVisibleTargetCell {3}; begins {4}-WT local plain-Move RECON before ANCHOR return.",
+						player, Info.BidderKey, mission.TargetActorId, center, commanderCoreService.RaidLostTargetReconTicks);
 			}
 
 			if (hasRaidSearchWaypoint && !actor.IsIdle && (actor.Location - raidSearchWaypoint).LengthSquared > 4)
@@ -1236,9 +1245,12 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				AbandonCaptureMission(bot, actor);
 				missions[actor] = target;
-				FransBotLog.BotDebug(world,
-					"{0}: SpecOps {1} accepts RAID {2} {3} with {4} {5}; action is CaptureActor, not combat.",
-					player, Info.BidderKey, target.Info.Name, target.ActorID, actor.Info.Name, actor.ActorID);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: SpecOps {1} accepts RAID {2} {3} with {4} {5}; action is CaptureActor, not combat.",
+						player, Info.BidderKey, target.Info.Name, target.ActorID, actor.Info.Name, actor.ActorID);
 			}
 			ManageCapturer(bot, actor, allowAutonomousNeutral: false);
 			if (target.IsInWorld && !target.IsDead && target.Owner == player)
@@ -1267,8 +1279,11 @@ namespace OpenRA.Mods.Common.Traits
 					return;
 				}
 				completedReusableInsertionActorIds.Add(actor.ActorID);
-				FransBotLog.BotDebug(world, "{0}: Tanya {1} completed reusable insertion for C4 RAID {2} {3}; native C4 phase begins while the exact transport remains reserved for extraction.",
-					player, actor.ActorID, target.Info.Name, target.ActorID);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: Tanya {1} completed reusable insertion for C4 RAID {2} {3}; native C4 phase begins while the exact transport remains reserved for extraction.",
+						player, actor.ActorID, target.Info.Name, target.ActorID);
 			}
 
 			var reusableInsertionCompleted = completedReusableInsertionActorIds.Contains(actor.ActorID);
@@ -1311,8 +1326,11 @@ namespace OpenRA.Mods.Common.Traits
 					return;
 				if (transportService.TryRequestReusableTransport(bot, actor, target, landPathAvailable))
 				{
-					FransBotLog.BotDebug(world, "{0}: Tanya {1} hands C4 RAID {2} {3} to reusable insertion-extraction transport.",
-						player, actor.ActorID, target.Info.Name, target.ActorID);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world, "{0}: Tanya {1} hands C4 RAID {2} {3} to reusable insertion-extraction transport.",
+							player, actor.ActorID, target.Info.Name, target.ActorID);
 					return;
 				}
 
@@ -1339,8 +1357,11 @@ namespace OpenRA.Mods.Common.Traits
 			demolitionTargets[actor] = target.ActorID;
 			lastDemolitionOrderTick[actor] = world.WorldTick;
 			if (!sameTarget)
-				FransBotLog.BotDebug(world, "{0}: Tanya {1} begins native C4 demolition against {2} {3}; she is reusable and extraction remains reserved when insertion used transport.",
-					player, actor.ActorID, target.Info.Name, target.ActorID);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: Tanya {1} begins native C4 demolition against {2} {3}; she is reusable and extraction remains reserved when insertion used transport.",
+						player, actor.ActorID, target.Info.Name, target.ActorID);
 		}
 
 		void ExecuteDemolitionRaidMission(IBot bot, Actor actor, Actor target, FransActiveMission mission)
@@ -1373,9 +1394,12 @@ namespace OpenRA.Mods.Common.Traits
 			demolitionTargets[actor] = target.ActorID;
 			lastDemolitionOrderTick[actor] = world.WorldTick;
 			if (!sameTarget)
-				FransBotLog.BotDebug(world,
-					"{0}: SpecOps {1} accepts RAID {2} {3} with Demo Truck {4}; native Attack triggers the stock DemoTruckTargeting/KillsSelf demolition behavior.",
-					player, Info.BidderKey, target.Info.Name, target.ActorID, actor.ActorID);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: SpecOps {1} accepts RAID {2} {3} with Demo Truck {4}; native Attack triggers the stock DemoTruckTargeting/KillsSelf demolition behavior.",
+						player, Info.BidderKey, target.Info.Name, target.ActorID, actor.ActorID);
 		}
 
 		void ReturnRaidActorToAnchor(IBot bot, Actor actor, FransActiveMission mission, bool abandonCapture = false)
@@ -1402,7 +1426,10 @@ namespace OpenRA.Mods.Common.Traits
 			if (extractionStarted)
 			{
 				recoveryReservationsUntil[actor.ActorID] = world.WorldTick + Math.Max(reservationTicks, 1500);
-				FransBotLog.BotDebug(world, "{0}: Tanya {1} finishes C4 mission and begins reserved reusable-transport extraction instead of walking back to MISSION ANCHOR.", player, actor.ActorID);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: Tanya {1} finishes C4 mission and begins reserved reusable-transport extraction instead of walking back to MISSION ANCHOR.", player, actor.ActorID);
 				return;
 			}
 
@@ -1431,9 +1458,12 @@ namespace OpenRA.Mods.Common.Traits
 			generalService.ReportRaidRetreat(mission.TargetActorId, $"SpecOps {Info.BidderKey}: {reason}");
 			ResetRaidLostTargetSearch(false);
 			PublishRecoveryReservations();
-			FransBotLog.BotDebug(world,
-				"{0}: SpecOps {1} aborts RAID {2} into RETREAT/ANCHOR return: {3}.",
-				player, Info.BidderKey, mission.TargetActorId, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: SpecOps {1} aborts RAID {2} into RETREAT/ANCHOR return: {3}.",
+					player, Info.BidderKey, mission.TargetActorId, reason);
 		}
 
 		void FinishRaidMission(IBot bot, Actor actor, FransActiveMission mission, string reason,
@@ -1443,9 +1473,12 @@ namespace OpenRA.Mods.Common.Traits
 			commandBidService.ReleaseMission(FransCommanderKind.SpecOps, Info.BidderKey, reason);
 			ResetRaidLostTargetSearch(false);
 			PublishRecoveryReservations();
-			FransBotLog.BotDebug(world,
-				"{0}: SpecOps {1} ends RAID {2} normally: {3}. Surviving specialist returns toward MISSION ANCHOR; no General cooldown is applied.",
-				player, Info.BidderKey, mission.TargetActorId, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: SpecOps {1} ends RAID {2} normally: {3}. Surviving specialist returns toward MISSION ANCHOR; no General cooldown is applied.",
+					player, Info.BidderKey, mission.TargetActorId, reason);
 		}
 
 		void IBotRespondToAttack.RespondToAttack(IBot bot, Actor self, AttackInfo e)
@@ -1504,9 +1537,12 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			if (exploredMapInitialNeutralOilDerricks.Count > 0)
-				FransBotLog.BotDebug(world,
-					"{0}: Explore Map static knowledge seeds {1} map-start neutral Oil Derrick objective(s); E6 may plan toward them immediately without waiting for a scout to reveal the already-known map object.",
-					player, exploredMapInitialNeutralOilDerricks.Count);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Explore Map static knowledge seeds {1} map-start neutral Oil Derrick objective(s); E6 may plan toward them immediately without waiting for a scout to reveal the already-known map object.",
+						player, exploredMapInitialNeutralOilDerricks.Count);
 		}
 
 		bool IsExploredMapStaticOilDerrick(Actor target)
@@ -1587,9 +1623,12 @@ namespace OpenRA.Mods.Common.Traits
 					{
 						heldState.LossCount = 0;
 						heldState.CooldownUntilTick = 0;
-						FransBotLog.BotDebug(world,
-							"{0}: capture security cleared contested history for {1} after holding it for {2} world ticks.",
-							player, target, Info.RecaptureHistoryResetAfterHeldTicks);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: capture security cleared contested history for {1} after holding it for {2} world ticks.",
+								player, target, Info.RecaptureHistoryResetAfterHeldTicks);
 					}
 
 					continue;
@@ -1610,17 +1649,23 @@ namespace OpenRA.Mods.Common.Traits
 					var cooldown = state.LossCount <= 1 ? Info.FirstRecaptureCooldown : Info.RepeatedRecaptureCooldown;
 					state.CooldownUntilTick = world.WorldTick + cooldown;
 
-					FransBotLog.BotDebug(world,
-						"{0}: capture security marked {1} contested after loss #{2}; recapture blocked until WT {3}.",
-						player, target, state.LossCount, state.CooldownUntilTick);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: capture security marked {1} contested after loss #{2}; recapture blocked until WT {3}.",
+							player, target, state.LossCount, state.CooldownUntilTick);
 				}
 				else if (target.Owner == player)
 				{
 					state.LastCapturedTick = world.WorldTick;
 					state.FirstAttemptConsumed = true;
-					FransBotLog.BotDebug(world,
-						"{0}: capture security observed successful ownership of {1}; capture retention/recapture logic is now active.",
-						player, target);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: capture security observed successful ownership of {1}; capture retention/recapture logic is now active.",
+							player, target);
 				}
 			}
 		}
@@ -1670,9 +1715,12 @@ namespace OpenRA.Mods.Common.Traits
 			var state = GetOrCreateRetentionState(target);
 			state.FirstAttemptConsumed = true;
 			boldFirstCaptureMissions[capturer] = target;
-			FransBotLog.BotDebug(world,
-				"{0}: bold first capture started for known neutral oil derrick {1}; strategic holdability is ignored for this first mission, but visible threats still matter.",
-				player, target);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: bold first capture started for known neutral oil derrick {1}; strategic holdability is ignored for this first mission, but visible threats still matter.",
+					player, target);
 		}
 
 		bool IsCaptureSecurityEligible(Actor target)
@@ -2340,9 +2388,12 @@ namespace OpenRA.Mods.Common.Traits
 			specOpsProductionMailbox.RequestSpecOpsProduction(bot, actorType);
 			nextDemandProductionRequestTick = world.WorldTick + Info.DemandProductionCooldown;
 
-			FransBotLog.BotDebug(world, "{0}: SpecOps {1} demand-production requested {2}: {3} safe/current-or-memory opportunity(ies), " +
-				"{4} owned/queued/requested, desired {5}; production memory {6} WT never authorizes a bid/order.",
-				player, Info.BidderKey, actorType, safeDemandTargets, totalCommittedCapturers, desiredCapturers, Info.DemandOpportunityMemoryTicks);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: SpecOps {1} demand-production requested {2}: {3} safe/current-or-memory opportunity(ies), " +
+					"{4} owned/queued/requested, desired {5}; production memory {6} WT never authorizes a bid/order.",
+					player, Info.BidderKey, actorType, safeDemandTargets, totalCommittedCapturers, desiredCapturers, Info.DemandOpportunityMemoryTicks);
 		}
 
 		void ManageSupportMechanicDemand(IBot bot)
@@ -2389,10 +2440,13 @@ namespace OpenRA.Mods.Common.Traits
 
 			specOpsProductionMailbox.RequestSpecOpsProduction(bot, actorType);
 			nextSupportMechanicRequestTick = world.WorldTick + Info.SupportMechanicProductionCooldown;
-			FransBotLog.BotDebug(world,
-				"{0}: SPECOPS SUPPORT REQUEST publishes {1}: {2} Ground combat vehicle(s) are below {3}% HP; owned/queued/requested {4}/{5}. Mechanic remains support-only and is not a RAID actor.",
-				player, actorType, damagedGroundVehicles, Info.SupportMechanicDamagedVehicleHealthPercent,
-				owned + queued + requested, Info.MaximumSupportMechanics);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: SPECOPS SUPPORT REQUEST publishes {1}: {2} Ground combat vehicle(s) are below {3}% HP; owned/queued/requested {4}/{5}. Mechanic remains support-only and is not a RAID actor.",
+					player, actorType, damagedGroundVehicles, Info.SupportMechanicDamagedVehicleHealthPercent,
+					owned + queued + requested, Info.MaximumSupportMechanics);
 		}
 
 		int CountSafeDemandTargets(Actor referenceSpecialist)
@@ -2526,11 +2580,14 @@ namespace OpenRA.Mods.Common.Traits
 				}
 			}
 
-			FransBotLog.BotDebug(world,
-				"{0}: SPECOPS UTILIZATION {1}: owned {2}, operational {3}, mission-committed {4}, ready {5}, queued {6}, requested {7}, demand-memory {8}; interval compatible RAID {9}, bids {10}, rejected defended {11}, no-actor {12}, capability {13}, route/ETA/risk {14}.",
-				player, Info.BidderKey, owned, operational, missionCommitted, ready, queued, requested, demandOpportunityMemory.Count,
-				utilizationCompatibleRaidTargets.Count, utilizationBidTargets.Count, utilizationDefendedTargets.Count,
-				utilizationNoActorTargets.Count, utilizationCapabilityRejectedTargets.Count, utilizationRouteRejectedTargets.Count);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: SPECOPS UTILIZATION {1}: owned {2}, operational {3}, mission-committed {4}, ready {5}, queued {6}, requested {7}, demand-memory {8}; interval compatible RAID {9}, bids {10}, rejected defended {11}, no-actor {12}, capability {13}, route/ETA/risk {14}.",
+					player, Info.BidderKey, owned, operational, missionCommitted, ready, queued, requested, demandOpportunityMemory.Count,
+					utilizationCompatibleRaidTargets.Count, utilizationBidTargets.Count, utilizationDefendedTargets.Count,
+					utilizationNoActorTargets.Count, utilizationCapabilityRejectedTargets.Count, utilizationRouteRejectedTargets.Count);
 			ClearUtilizationCounters();
 		}
 

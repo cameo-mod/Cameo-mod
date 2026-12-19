@@ -134,7 +134,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			crawlFrontLogged = line;
-			OpenRA.Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-FRONT-01 crawl_front_pace verdict={(admits ? "admit" : "wait")} head_index={head} held_index={held} lead={lead} gap={gap} since={crawlPaceSince} at tick {world.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				OpenRA.Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-FRONT-01 crawl_front_pace verdict={(admits ? "admit" : "wait")} head_index={head} held_index={held} lead={lead} gap={gap} since={crawlPaceSince} at tick {world.WorldTick}");
 #else
 			_ = admits;
 			_ = head;

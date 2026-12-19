@@ -11,6 +11,9 @@
   <!-- CrawlAdvanceSearchTest.cs is a pinned file. It stays on disk, unedited, and is removed from the build here: its successor CrawlAdvanceSearchTest02.cs carries every assertion (Orchestrator ruling, option b). -->
   <ItemGroup>
     <Compile Remove="BotDecisionLogRelease01Test.cs" />
+    <!-- DEV-LOG-SWITCH-01 retains the original fixture names in the Test02 successors. -->
+    <Compile Remove="IdleQueueF0Test.cs" />
+    <Compile Remove="UnitTechLeanTest.cs" />
     <Compile Remove="CrawlAdvanceSearchTest.cs" />
     <!-- Superseded by TeamResourceBoardCapacityTest.cs. Keep the pinned source bytes. -->
     <Compile Remove="TeamResourceBoardTest.cs" />

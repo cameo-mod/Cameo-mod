@@ -356,13 +356,16 @@ namespace OpenRA.Mods.Common.Traits
 			retreatBaselineCombatValue = 0;
 			retreatStartedWorldTick = -1;
 			ResetMission();
-			FransBotLog.BotDebug(world,
-				"{0}: Sea Commander COMBINED SECURE + STRICT LAND-FIRE BACKOFF capacity {1} (index {2}) active. Normal SECURE requires max(5x observed enemy value, {9}% of the bounded free/reachable fleet value). Idle bidding remains topology-only with no native A* path proof in SubmitBids. Direct attackers remain first priority; an unexpected attackable naval defender becomes a local FIGHT without releasing the RAID, then SYRD/SPEN interdiction remains ahead of harvesters/ordinary buildings. Replay hardening makes land/shore fire unambiguous: every visible non-air attacker that is not a configured naval combat type goes to plain-Move BACKOFF, never RAID LOCAL FIGHT. The ship moves roughly {12} cells straight away, extends on each new hit, and resumes after {13} quiet WT. For COMBINED SECURE, Sea may delay launch toward the shared arrival time and releases locally when naval support is clear; Ground remains territorial authority. Fresh remembered stationary-building RAID snapshots remain eligible for {14} WT and use a bounded {15}% free-fleet package floor with at least {16} shore-capable ships when available; no hidden target state is read. No new strategic shore-risk planner is added. GroundTransfer remains decoupled; transport-beach SECURE keeps the {8}-cell landing exclusion ring. RECON uses {3}-waypoint plain-Move probing with {4}% retreat; normal/chokepoint cohesion leads remain {5}/{6} cells.",
-				player, BidderKey, Info.CommanderIndex, commanderCoreService.ReconWaypointBatchSize, commanderCoreService.ReconRetreatHealthPercent,
-				Info.CohesionMaximumLeadCells, Info.CohesionChokepointLeadCells, Info.ScanInterval, Info.TransportBeachKeepClearRadius,
-				Info.SecureFreeFleetCommitPercent, Info.SecureAssemblyNoProgressTimeout, Info.SecureCohesionBypassTicks,
-				Info.LandFireBackoffCells, Info.LandFireQuietTicks, Info.RememberedRaidMaximumAge,
-				Info.RememberedRaidFreeFleetCommitPercent, Info.RememberedRaidMinimumShips);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Sea Commander COMBINED SECURE + STRICT LAND-FIRE BACKOFF capacity {1} (index {2}) active. Normal SECURE requires max(5x observed enemy value, {9}% of the bounded free/reachable fleet value). Idle bidding remains topology-only with no native A* path proof in SubmitBids. Direct attackers remain first priority; an unexpected attackable naval defender becomes a local FIGHT without releasing the RAID, then SYRD/SPEN interdiction remains ahead of harvesters/ordinary buildings. Replay hardening makes land/shore fire unambiguous: every visible non-air attacker that is not a configured naval combat type goes to plain-Move BACKOFF, never RAID LOCAL FIGHT. The ship moves roughly {12} cells straight away, extends on each new hit, and resumes after {13} quiet WT. For COMBINED SECURE, Sea may delay launch toward the shared arrival time and releases locally when naval support is clear; Ground remains territorial authority. Fresh remembered stationary-building RAID snapshots remain eligible for {14} WT and use a bounded {15}% free-fleet package floor with at least {16} shore-capable ships when available; no hidden target state is read. No new strategic shore-risk planner is added. GroundTransfer remains decoupled; transport-beach SECURE keeps the {8}-cell landing exclusion ring. RECON uses {3}-waypoint plain-Move probing with {4}% retreat; normal/chokepoint cohesion leads remain {5}/{6} cells.",
+					player, BidderKey, Info.CommanderIndex, commanderCoreService.ReconWaypointBatchSize, commanderCoreService.ReconRetreatHealthPercent,
+					Info.CohesionMaximumLeadCells, Info.CohesionChokepointLeadCells, Info.ScanInterval, Info.TransportBeachKeepClearRadius,
+					Info.SecureFreeFleetCommitPercent, Info.SecureAssemblyNoProgressTimeout, Info.SecureCohesionBypassTicks,
+					Info.LandFireBackoffCells, Info.LandFireQuietTicks, Info.RememberedRaidMaximumAge,
+					Info.RememberedRaidFreeFleetCommitPercent, Info.RememberedRaidMinimumShips);
 		}
 
 		protected override void TraitDisabled(Actor self)
@@ -451,9 +454,12 @@ namespace OpenRA.Mods.Common.Traits
 					if (emptyMission.MissionType == FransMissionType.Recon)
 					{
 						commandBidService.ReleaseMission(FransCommanderKind.Sea, BidderKey, "RECON ship died during persistent probing; no managed Sea unit remains");
-						FransBotLog.BotDebug(world,
-							"{0}: Sea RECON MineCluster {1} lost its final ship during persistent probing; General keeps the target open for rebid.",
-							player, emptyMission.TargetActorId);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: Sea RECON MineCluster {1} lost its final ship during persistent probing; General keeps the target open for rebid.",
+								player, emptyMission.TargetActorId);
 					}
 					else if (emptyMission.MissionType == FransMissionType.Raid)
 					{
@@ -586,9 +592,12 @@ namespace OpenRA.Mods.Common.Traits
 					BeginFight();
 					if (CanAttackActor(self, e.Attacker))
 						QueueAttack(bot, self, e.Attacker, true);
-					FransBotLog.BotDebug(world,
-						"{0}: Sea RAID LOCAL FIGHT: unexpected visible {1} {2} attacked {3}; the same RAID stays owned, direct combat threat becomes first target, and the original mission resumes after the attacker is neutralized.",
-						player, e.Attacker.Info.Name, e.Attacker.ActorID, self);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Sea RAID LOCAL FIGHT: unexpected visible {1} {2} attacked {3}; the same RAID stays owned, direct combat threat becomes first target, and the original mission resumes after the attacker is neutralized.",
+							player, e.Attacker.Info.Name, e.Attacker.ActorID, self);
 				}
 				// Expected SiteIntel resistance was already part of the accepted MISSION. Unexpected
 				// attackable naval resistance becomes a short local FIGHT instead of an automatic abort.
@@ -598,9 +607,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (missionMember && activeOrder == FransCommanderOrder.Move)
 			{
 				BeginFight();
-				FransBotLog.BotDebug(world,
-					"{0}: Sea Commander MOVE -> FIGHT because {1} was attacked by visible {2} {3}; RiskModel is ignored. Combat baseline {4}, fallback {5}.",
-					player, self, e.Attacker.Info.Name, e.Attacker.ActorID, retreatBaselineCombatValue, retreatAnchorPoint);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Sea Commander MOVE -> FIGHT because {1} was attacked by visible {2} {3}; RiskModel is ignored. Combat baseline {4}, fallback {5}.",
+						player, self, e.Attacker.Info.Name, e.Attacker.ActorID, retreatBaselineCombatValue, retreatAnchorPoint);
 			}
 			if (CanAttackActor(self, e.Attacker))
 				QueueAttack(bot, self, e.Attacker, true);
@@ -671,9 +683,12 @@ namespace OpenRA.Mods.Common.Traits
 			QueueMove(bot, ship, destination, true);
 
 			if (first)
-				FransBotLog.BotDebug(world,
-					"{0}: Sea LAND-FIRE BACKOFF {1} {2}: visible {3} {4} at {5} damaged the ship; plain Move goes away to {6}. Each new land hit silently extends the backoff; after {7} quiet WT Sea resumes the same mission from the new position.",
-					player, ship.Info.Name, ship.ActorID, attacker.Info.Name, attacker.ActorID, attacker.Location, destination, Info.LandFireQuietTicks);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Sea LAND-FIRE BACKOFF {1} {2}: visible {3} {4} at {5} damaged the ship; plain Move goes away to {6}. Each new land hit silently extends the backoff; after {7} quiet WT Sea resumes the same mission from the new position.",
+						player, ship.Info.Name, ship.ActorID, attacker.Info.Name, attacker.ActorID, attacker.Location, destination, Info.LandFireQuietTicks);
 			return true;
 		}
 
@@ -692,9 +707,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (world.WorldTick >= state.QuietUntilTick)
 				{
 					landFireEvasion.Remove(ship);
-					FransBotLog.BotDebug(world,
-						"{0}: Sea LAND-FIRE BACKOFF complete for {1} {2} at {3}: no new visible land hit for {4} WT. Sea resumes normal mission ownership from here.",
-						player, ship.Info.Name, ship.ActorID, ship.Location, Info.LandFireQuietTicks);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Sea LAND-FIRE BACKOFF complete for {1} {2} at {3}: no new visible land hit for {4} WT. Sea resumes normal mission ownership from here.",
+							player, ship.Info.Name, ship.ActorID, ship.Location, Info.LandFireQuietTicks);
 					continue;
 				}
 
@@ -833,10 +851,13 @@ namespace OpenRA.Mods.Common.Traits
 						commandBidService.SubmitMissionBid(mission, new FransCommanderBidReport(
 							FransCommanderKind.Sea, BidderKey, chosen[0].ActorID, chosen.Select(a => a.ActorID).ToArray(),
 							groupPrice, peakRisk, travel, totalCost, slowestEta, required, required, false));
-						FransBotLog.BotDebug(world,
-							"{0}: Sea {1} bids fresh REMEMBERED BUILDING RAID {2} {3} at {4}: {5} shore-capable ships, package value {6}/{7} free-fleet floor, intel age {8}/{9} WT. No hidden target state is read; arrival uses bounded local RECON before any strike.",
-							player, BidderKey, mission.TargetActorType, mission.TargetActorId, targetCell, chosen.Count, totalCost, packageFloor,
-							world.WorldTick - mission.PublishedWorldTick, Info.RememberedRaidMaximumAge);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: Sea {1} bids fresh REMEMBERED BUILDING RAID {2} {3} at {4}: {5} shore-capable ships, package value {6}/{7} free-fleet floor, intel age {8}/{9} WT. No hidden target state is read; arrival uses bounded local RECON before any strike.",
+								player, BidderKey, mission.TargetActorType, mission.TargetActorId, targetCell, chosen.Count, totalCost, packageFloor,
+								world.WorldTick - mission.PublishedWorldTick, Info.RememberedRaidMaximumAge);
 						continue;
 					}
 
@@ -1051,9 +1072,12 @@ namespace OpenRA.Mods.Common.Traits
 				}
 				else
 					activeMoveDestination = activeObjective;
-				FransBotLog.BotDebug(world,
-					"{0}: Sea Commander accepts MISSION {1} for target {2} at {3}; {4} ship(s), move destination {5}, cost {6}.",
-					player, activeOrder, mission.TargetActorId, activeObjective, activeShips.Count, activeMoveDestination, mission.TotalCost);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Sea Commander accepts MISSION {1} for target {2} at {3}; {4} ship(s), move destination {5}, cost {6}.",
+						player, activeOrder, mission.TargetActorId, activeObjective, activeShips.Count, activeMoveDestination, mission.TotalCost);
 			}
 			activeShips.RemoveWhere(s => !ships.Contains(s));
 			if (activeShips.Count == 0)
@@ -1086,9 +1110,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (target != null && ShouldEnterFight())
 				{
 					BeginFight();
-					FransBotLog.BotDebug(world,
-						"{0}: Sea Commander MOVE -> FIGHT at {1} against visible {2} {3}; RiskModel is now ignored. Combat baseline {4}, fallback {5}.",
-						player, activeMoveDestination, target.Info.Name, target.ActorID, retreatBaselineCombatValue, retreatAnchorPoint);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Sea Commander MOVE -> FIGHT at {1} against visible {2} {3}; RiskModel is now ignored. Combat baseline {4}, fallback {5}.",
+							player, activeMoveDestination, target.Info.Name, target.ActorID, retreatBaselineCombatValue, retreatAnchorPoint);
 					ExecuteFight(bot, target);
 					return;
 				}
@@ -1167,9 +1194,12 @@ namespace OpenRA.Mods.Common.Traits
 				var committedIds = (mission.CommittedActorIds ?? Array.Empty<uint>()).ToHashSet();
 				foreach (var ship in ships.Where(s => s != null && s.IsInWorld && !s.IsDead && committedIds.Contains(s.ActorID)))
 					QueueStopOrder(null, ship);
-				FransBotLog.BotDebug(world,
-					"{0}: Sea {1} holds COMBINED SECURE {2} until WT {3}; its ETA is {4} WT and {5} domains are timing departure toward the same area.",
-					player, BidderKey, mission.TargetActorId, mission.ExecuteAfterWorldTick, mission.EstimatedEtaTicks, mission.CombinedSecureGroupSize);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Sea {1} holds COMBINED SECURE {2} until WT {3}; its ETA is {4} WT and {5} domains are timing departure toward the same area.",
+						player, BidderKey, mission.TargetActorId, mission.ExecuteAfterWorldTick, mission.EstimatedEtaTicks, mission.CombinedSecureGroupSize);
 			}
 			return true;
 		}
@@ -1178,9 +1208,12 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			if (commandBidService.HasOtherActiveSecureMission(targetActorId, FransCommanderKind.Sea, BidderKey))
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: Sea {1} leaves COMBINED SECURE {2}: {3}. Another domain assignment remains active, so General does not reset the whole SECURE.",
-					player, BidderKey, targetActorId, reason);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Sea {1} leaves COMBINED SECURE {2}: {3}. Another domain assignment remains active, so General does not reset the whole SECURE.",
+						player, BidderKey, targetActorId, reason);
 				return;
 			}
 			generalService.ReportSecureRetreat(targetActorId, reason);
@@ -1229,9 +1262,12 @@ namespace OpenRA.Mods.Common.Traits
 				foreach (var ship in committed)
 					activeShips.Add(ship);
 				var secureLabel = transportBeachSupport ? "transport beach" : mission.TargetActorType == "fact" ? "enemy FACT" : "MineCluster";
-				FransBotLog.BotDebug(world,
-					"{0}: Sea Commander accepts GENERAL SECURE {1} {2} at {3}; {4} ships, bid cost {5}. Sea owns naval-domain CLEAR only; transport-beach support keeps the configured landing-center exclusion ring and never reserves GroundTransfer LSTs or moves Ground ANCHOR.",
-					player, secureLabel, mission.TargetActorId, activeObjective, activeShips.Count, mission.TotalCost);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Sea Commander accepts GENERAL SECURE {1} {2} at {3}; {4} ships, bid cost {5}. Sea owns naval-domain CLEAR only; transport-beach support keeps the configured landing-center exclusion ring and never reserves GroundTransfer LSTs or moves Ground ANCHOR.",
+						player, secureLabel, mission.TargetActorId, activeObjective, activeShips.Count, mission.TotalCost);
 			}
 
 			activeShips.RemoveWhere(s => !ships.Contains(s) || !FindSeaSecureCell(s, mission.LastVisibleTargetCell, null, secureKeepClear).HasValue);
@@ -1333,9 +1369,12 @@ namespace OpenRA.Mods.Common.Traits
 					cohesionHeldShips.Clear();
 					secureCohesionBypassUntilTick = world.WorldTick + Info.SecureCohesionBypassTicks;
 					secureAssemblyLastProgressTick = world.WorldTick;
-					FransBotLog.BotDebug(world,
-						"{0}: Sea SECURE {1} assembly watchdog replans after {2} WT without progress: {3}/{4} ships reached their assigned support cells. Cohesion is relaxed for {5} WT; support-cell path proofs are recomputed once, not every tick.",
-						player, mission.TargetActorId, Info.SecureAssemblyNoProgressTimeout, assembledCount, activeShips.Count, Info.SecureCohesionBypassTicks);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Sea SECURE {1} assembly watchdog replans after {2} WT without progress: {3}/{4} ships reached their assigned support cells. Cohesion is relaxed for {5} WT; support-cell path proofs are recomputed once, not every tick.",
+							player, mission.TargetActorId, Info.SecureAssemblyNoProgressTimeout, assembledCount, activeShips.Count, Info.SecureCohesionBypassTicks);
 				}
 				return;
 			}
@@ -1357,18 +1396,24 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			if (mission.CombinedSecureGroupSize > 1 && !transportLossSecure)
-				FransBotLog.BotDebug(world,
-					"{0}: Sea COMBINED SECURE support {1} is locally CLEAR at {2}; Sea releases its assignment without closing General's target. Ground remains the territorial SECURE authority.",
-					player, mission.TargetActorId, securePoint);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Sea COMBINED SECURE support {1} is locally CLEAR at {2}; Sea releases its assignment without closing General's target. Ground remains the territorial SECURE authority.",
+						player, mission.TargetActorId, securePoint);
 
 			hasLastSafeMoveAnchor = true;
 			lastSafeMoveAnchor = securePoint;
 			retreatBaselineCombatValue = 0;
 			commandBidService.ReleaseMission(FransCommanderKind.Sea, BidderKey,
 				"Sea SECURE clear complete; naval domain mission closed without changing Ground ANCHOR");
-			FransBotLog.BotDebug(world,
-				"{0}: Sea Commander SECURE {1} is CLEAR at {2}: no visible attackable naval threat and no remembered building remains that this committed fleet can reach and influence from water. Naval domain mission closes without changing Ground ANCHOR; ships release in place.",
-				player, mission.TargetActorId, securePoint);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Sea Commander SECURE {1} is CLEAR at {2}: no visible attackable naval threat and no remembered building remains that this committed fleet can reach and influence from water. Naval domain mission closes without changing Ground ANCHOR; ships release in place.",
+					player, mission.TargetActorId, securePoint);
 			ResetMission();
 		}
 
@@ -1685,9 +1730,12 @@ namespace OpenRA.Mods.Common.Traits
 			activeObjective = retreatAnchorPoint;
 			lostContactSinceWorldTick = -1;
 			PublishTransientReservations();
-			FransBotLog.BotDebug(world,
-				"{0}: Sea Commander FIGHT -> RETREAT: combat value {1}/{2}; ANCHOR POINT {3}. Exact mission survivors remain reserved; only genuinely free reinforcements may join recovery. Recovery requires {4}% of pre-fight combat value.",
-				player, currentCombatValue, retreatBaselineCombatValue, retreatAnchorPoint, Info.ResumeOffenseAtOriginalForcePercent);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Sea Commander FIGHT -> RETREAT: combat value {1}/{2}; ANCHOR POINT {3}. Exact mission survivors remain reserved; only genuinely free reinforcements may join recovery. Recovery requires {4}% of pre-fight combat value.",
+					player, currentCombatValue, retreatBaselineCombatValue, retreatAnchorPoint, Info.ResumeOffenseAtOriginalForcePercent);
 			foreach (var ship in activeShips.OrderBy(s => s.ActorID))
 				RouteSeaRetreatUnit(bot, ship, true);
 		}
@@ -1726,9 +1774,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (assembledValue < requiredValue)
 				return;
 
-			FransBotLog.BotDebug(world,
-				"{0}: Sea Commander RETREAT recovery complete at ANCHOR POINT {1}: assembled combat value {2}/{3}.",
-				player, retreatAnchorPoint, assembledValue, requiredValue);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Sea Commander RETREAT recovery complete at ANCHOR POINT {1}: assembled combat value {2}/{3}.",
+					player, retreatAnchorPoint, assembledValue, requiredValue);
 			retreatRecoveryActive = false;
 			retreatStartedWorldTick = -1;
 			retreatBaselineCombatValue = 0;
@@ -1956,12 +2007,15 @@ namespace OpenRA.Mods.Common.Traits
 					activeShips.Add(ship);
 					raidMissionOrigins[ship] = ship.Location;
 				}
-				FransBotLog.BotDebug(world,
-					visibleTarget
-						? "{0}: Sea Commander accepts precision RAID {1} {2}: exact {3} ships [{4}], required strike {5}, estimated {6}. Synchronized cohesion Plain Move stages distinct reachable firing cells before the existing target-only coordinated strike."
-						: "{0}: Sea Commander accepts precision RAID {1} {2}: exact {3} ships [{4}], strike snapshot {6}/{5}. Target is unseen; force moves to LastVisibleTargetCell and performs bounded local plain-Move RECON before ANCHOR return.",
-					player, mission.TargetActorType, mission.TargetActorId, activeShips.Count,
-					string.Join(",", activeShips.OrderBy(a => a.ActorID).Select(a => a.ActorID)), required, damage);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						visibleTarget
+							? "{0}: Sea Commander accepts precision RAID {1} {2}: exact {3} ships [{4}], required strike {5}, estimated {6}. Synchronized cohesion Plain Move stages distinct reachable firing cells before the existing target-only coordinated strike."
+							: "{0}: Sea Commander accepts precision RAID {1} {2}: exact {3} ships [{4}], strike snapshot {6}/{5}. Target is unseen; force moves to LastVisibleTargetCell and performs bounded local plain-Move RECON before ANCHOR return.",
+						player, mission.TargetActorType, mission.TargetActorId, activeShips.Count,
+						string.Join(",", activeShips.OrderBy(a => a.ActorID).Select(a => a.ActorID)), required, damage);
 			}
 			else
 				activeShips.RemoveWhere(s => !selected.Contains(s));
@@ -1989,9 +2043,12 @@ namespace OpenRA.Mods.Common.Traits
 				activeOrder = FransCommanderOrder.Move;
 				activeOrderStartedWorldTick = world.WorldTick;
 				lostContactSinceWorldTick = -1;
-				FransBotLog.BotDebug(world,
-					"{0}: Sea RAID LOCAL FIGHT clear; no immediate combat threat remains, so the same RAID resumes without rebid/recovery.",
-					player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Sea RAID LOCAL FIGHT clear; no immediate combat threat remains, so the same RAID resumes without rebid/recovery.",
+						player);
 			}
 
 			var navalProducer = FindVisibleNavalProducerInterdictionTarget(visibleTarget ? target : null, mission.LastVisibleTargetCell);
@@ -2016,9 +2073,12 @@ namespace OpenRA.Mods.Common.Traits
 				cohesionHeldShips.Clear();
 				cohesionFormationSlots.Clear();
 				hasCohesionFormationObjective = false;
-				FransBotLog.BotDebug(world,
-					"{0}: Sea RAID reacquires exact target {1}; local RECON ends and the same RAID resumes.",
-					player, mission.TargetActorId);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Sea RAID reacquires exact target {1}; local RECON ends and the same RAID resumes.",
+						player, mission.TargetActorId);
 			}
 
 			activeObjective = target.Location;
@@ -2046,9 +2106,12 @@ namespace OpenRA.Mods.Common.Traits
 				foreach (var ship in activeShips.OrderBy(s => s.ActorID))
 					QueueAttack(bot, ship, target, true);
 				raidStrikeIssued = true;
-				FransBotLog.BotDebug(world,
-					"{0}: Sea RAID STRIKE NOW on {1} {2}: {3} cohesive ships attack the exact target in one Commander tick after synchronized march; estimated first strike {4}/{5}.",
-					player, target.Info.Name, target.ActorID, activeShips.Count, damage, required);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Sea RAID STRIKE NOW on {1} {2}: {3} cohesive ships attack the exact target in one Commander tick after synchronized march; estimated first strike {4}/{5}.",
+						player, target.Info.Name, target.ActorID, activeShips.Count, damage, required);
 			}
 		}
 
@@ -2100,9 +2163,12 @@ namespace OpenRA.Mods.Common.Traits
 				activeOrder = FransCommanderOrder.Search;
 				foreach (var ship in activeShips)
 					QueueStopOrder(bot, ship);
-				FransBotLog.BotDebug(world,
-					"{0}: Sea RAID target {1} is gone/unseen at LastVisibleTargetCell {2}; begins {3}-WT local plain-Move RECON before ANCHOR return.",
-					player, mission.TargetActorId, activeObjective, commanderCoreService.RaidLostTargetReconTicks);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Sea RAID target {1} is gone/unseen at LastVisibleTargetCell {2}; begins {3}-WT local plain-Move RECON before ANCHOR return.",
+						player, mission.TargetActorId, activeObjective, commanderCoreService.RaidLostTargetReconTicks);
 			}
 
 			if (hasRaidSearchWaypoint && activeShips.Any(s => !s.IsIdle) && (center - raidSearchWaypoint).LengthSquared > 4)
@@ -2176,9 +2242,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (returning.Length > 0)
 			{
 				PublishTransientReservations();
-				FransBotLog.BotDebug(world,
-					"{0}: Sea RAID normal completion sends {1} ship(s) by native AttackMove back to their individual RAID origin cells: {2}.",
-					player, returning.Length, reason);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Sea RAID normal completion sends {1} ship(s) by native AttackMove back to their individual RAID origin cells: {2}.",
+						player, returning.Length, reason);
 			}
 			raidMissionOrigins.Clear();
 		}
@@ -2197,9 +2266,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (recovering.Length > 0)
 			{
 				PublishTransientReservations();
-				FransBotLog.BotDebug(world,
-					"{0}: Sea RAID return sends {1} ship(s) to MISSION ANCHOR/recovery point(s): {2}.",
-					player, recovering.Length, reason);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Sea RAID return sends {1} ship(s) to MISSION ANCHOR/recovery point(s): {2}.",
+						player, recovering.Length, reason);
 			}
 			raidMissionOrigins.Clear();
 		}
@@ -2352,9 +2424,12 @@ namespace OpenRA.Mods.Common.Traits
 				reconStart = start.Value;
 				hasReconSearchWaypoint = false;
 				reconLoggedContactIds.Clear();
-				FransBotLog.BotDebug(world,
-					"{0}: Sea Commander accepts persistent RECON MineCluster {1} with ONE {2} {3}; plain MOVE from {4} to water patrol start {5}. The mission has no coverage-completion threshold.",
-					player, mission.TargetActorId, selected.Info.Name, selected.ActorID, reconOrigin, reconStart);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Sea Commander accepts persistent RECON MineCluster {1} with ONE {2} {3}; plain MOVE from {4} to water patrol start {5}. The mission has no coverage-completion threshold.",
+						player, mission.TargetActorId, selected.Info.Name, selected.ActorID, reconOrigin, reconStart);
 			}
 
 			if (reconActor == null || !reconActor.IsInWorld || reconActor.IsDead ||
@@ -2382,9 +2457,12 @@ namespace OpenRA.Mods.Common.Traits
 					activeOrder = FransCommanderOrder.Move;
 					activeOrderStartedWorldTick = world.WorldTick;
 					hasReconSearchWaypoint = false;
-					FransBotLog.BotDebug(world,
-						"{0}: Sea RECON {1} redirects to PIONEER exact objective {2} via reachable water cell {3}; persistent probing is temporarily superseded until the exact ore cell is scout-cleared.",
-						player, activeTargetActorId, activeObjective, reconStart);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Sea RECON {1} redirects to PIONEER exact objective {2} via reachable water cell {3}; persistent probing is temporarily superseded until the exact ore cell is scout-cleared.",
+							player, activeTargetActorId, activeObjective, reconStart);
 				}
 			}
 			else if (reconPioneerValidationActive)
@@ -2393,9 +2471,12 @@ namespace OpenRA.Mods.Common.Traits
 				var completedObjective = activeObjective;
 				var completedUnit = reconActor.ActorID;
 				commandBidService.ReleaseMission(FransCommanderKind.Sea, BidderKey, "PIONEER exact-objective RECON completed");
-				FransBotLog.BotDebug(world,
-					"{0}: SEA PIONEER exact-objective RECON completed: mission={1} target={2} unit={3} reason=ExistingScoutClear action=ReleaseOneShotRecon.",
-					player, completedMission, completedObjective, completedUnit);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: SEA PIONEER exact-objective RECON completed: mission={1} target={2} unit={3} reason=ExistingScoutClear action=ReleaseOneShotRecon.",
+						player, completedMission, completedObjective, completedUnit);
 				ResetMission();
 				return;
 			}
@@ -2422,10 +2503,13 @@ namespace OpenRA.Mods.Common.Traits
 					activeOrder = FransCommanderOrder.Search;
 					activeOrderStartedWorldTick = world.WorldTick;
 					hasReconSearchWaypoint = false;
-					FransBotLog.BotDebug(world,
-						"{0}: Sea RECON {1} begins persistent probing at {2}: vision {3}, spiral spacing {4}, {5} queued plain-Move waypoints per packet. No coverage state is tracked.",
-						player, activeTargetActorId, reconStart, vision, reconSearchSpiral.SpacingCells,
-						commanderCoreService.ReconWaypointBatchSize);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Sea RECON {1} begins persistent probing at {2}: vision {3}, spiral spacing {4}, {5} queued plain-Move waypoints per packet. No coverage state is tracked.",
+							player, activeTargetActorId, reconStart, vision, reconSearchSpiral.SpacingCells,
+							commanderCoreService.ReconWaypointBatchSize);
 				}
 				else
 					QueueMove(bot, reconActor, reconStart, false);
@@ -2436,9 +2520,12 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			if (TryGetReconContact(reconActor, out var contact) && reconLoggedContactIds.Add(contact.ActorID))
-				FransBotLog.BotDebug(world,
-					"{0}: Sea RECON MineCluster {1} sees incidental enemy {2} {3} at {4}; plain-Move probing continues and RECON never attacks the contact.",
-					player, activeTargetActorId, contact.Info.Name, contact.ActorID, contact.Location);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Sea RECON MineCluster {1} sees incidental enemy {2} {3} at {4}; plain-Move probing continues and RECON never attacks the contact.",
+						player, activeTargetActorId, contact.Info.Name, contact.ActorID, contact.Location);
 
 			if (hasReconSearchWaypoint && !reconActor.IsIdle &&
 				(reconActor.Location - reconSearchWaypoint).LengthSquared > 1)
@@ -2516,9 +2603,12 @@ namespace OpenRA.Mods.Common.Traits
 			commandBidService.ReleaseMission(FransCommanderKind.Sea, BidderKey, $"RECON -> RETREAT: {reason}");
 			reconRetreatActor = unit;
 			reconRetreatOrigin = origin;
-			FransBotLog.BotDebug(world,
-				"{0}: Sea persistent RECON {1} -> RETREAT; lone {2} {3} cancels its queued patrol and returns toward {4} with a non-queued plain Move: {5}. General keeps the RECON target open for a later bidder.",
-				player, targetId, unit.Info.Name, unit.ActorID, origin, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Sea persistent RECON {1} -> RETREAT; lone {2} {3} cancels its queued patrol and returns toward {4} with a non-queued plain Move: {5}. General keeps the RECON target open for a later bidder.",
+					player, targetId, unit.Info.Name, unit.ActorID, origin, reason);
 			ResetMission();
 			reconRetreatActor = unit;
 			reconRetreatOrigin = origin;
@@ -2537,9 +2627,12 @@ namespace OpenRA.Mods.Common.Traits
 			}
 			if ((reconRetreatActor.Location - reconRetreatOrigin).LengthSquared <= 4)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: Sea RECON RETREAT complete for {1} at {2}. Ship returns to normal Commander ownership.",
-					player, reconRetreatActor, reconRetreatActor.Location);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Sea RECON RETREAT complete for {1} at {2}. Ship returns to normal Commander ownership.",
+						player, reconRetreatActor, reconRetreatActor.Location);
 				reconRetreatActor = null;
 				return;
 			}
@@ -2549,9 +2642,12 @@ namespace OpenRA.Mods.Common.Traits
 		void AbortReconMission(string reason)
 		{
 			commandBidService.ReleaseMission(FransCommanderKind.Sea, BidderKey, reason);
-			FransBotLog.BotDebug(world,
-				"{0}: Sea persistent RECON MineCluster {1} mission aborted without General completion: {2}. Target remains eligible for rebid.",
-				player, activeTargetActorId, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Sea persistent RECON MineCluster {1} mission aborted without General completion: {2}. Target remains eligible for rebid.",
+					player, activeTargetActorId, reason);
 			ResetMission();
 		}
 

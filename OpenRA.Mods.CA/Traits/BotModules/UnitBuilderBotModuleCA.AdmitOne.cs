@@ -54,6 +54,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void AdmitOneLog(string queueType, List<ActorInfo> pool, List<int> removed)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (removed.Count == 0 || admitOneLogTick.TryGetValue(queueType, out var last) && world.WorldTick - last < 250)
 				return;
 

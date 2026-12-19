@@ -108,7 +108,12 @@ namespace OpenRA.Mods.Cameo.Traits
 		bool wasActive;
 
 		// Diagnostic accumulators (opt-in — see EnableDiagnosticLog). Per ~1s window.
+		#if CAMEO_DEV_LOGGING
+		readonly bool configured;
+		bool diag => configured && OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world);
+#else
 		readonly bool diag;
+#endif
 		long lastLogTime = -1;
 		int winTicks, winSat, winAtCap, winDiscarded;
 		float winSumP, winMinP, winMaxP, winSumScale, winMaxScale;
@@ -116,7 +121,11 @@ namespace OpenRA.Mods.Cameo.Traits
 		public AdaptiveGameSpeed(AdaptiveGameSpeedInfo info)
 		{
 			this.info = info;
+#if CAMEO_DEV_LOGGING
+			configured = info.EnableDiagnosticLog;
+#else
 			diag = info.EnableDiagnosticLog;
+#endif
 			controller = new AdaptiveSpeedController(info.MinimumSpeedPercent, info.OverloadMargin,
 				info.Smoothing, info.RecoveryStep, info.RecoveryRate, info.OverloadHoldTicks, info.SpikeFilterSamples);
 		}

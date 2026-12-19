@@ -1068,7 +1068,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void ThreatParity(string reader, int index, int legacy, int board)
 		{
-			Log.Write("debug", $"THREAT-BOARD-PARITY reader={reader} index={index} old={legacy} board={board} tick={player.World.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(player.World))
+				Log.Write("debug", $"THREAT-BOARD-PARITY reader={reader} index={index} old={legacy} board={board} tick={player.World.WorldTick}");
 		}
 #endif
 
@@ -1736,7 +1737,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							var served = observed.Where(a => a.Info.HasTraitInfo<IOccupySpaceInfo>() && a.CanBeViewedByPlayer(player)).Select(a => a.ActorID);
 							var fresh = enemyActors.Where(a => a.Info.HasTraitInfo<IOccupySpaceInfo>() && a.CanBeViewedByPlayer(player)).Select(a => a.ActorID);
 							if (!served.SequenceEqual(fresh))
-								Log.Write("bot-situation", $"TEAM-VISIBLE MISMATCH (known class: overlay as of the pass) seat={player.InternalName} enemy={enemy.InternalName} tick={tick}: team list {served.Count()} actors, the old list {fresh.Count()}");
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(player.World))
+									Log.Write("bot-situation", $"TEAM-VISIBLE MISMATCH (known class: overlay as of the pass) seat={player.InternalName} enemy={enemy.InternalName} tick={tick}: team list {served.Count()} actors, the old list {fresh.Count()}");
 						}
 #endif
 					}
@@ -1899,8 +1901,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				candidatePersonality = selected.Personality;
 				if (selected != lastTurtleFallbackDecision)
 				{
-					Log.Write("bot-situation", $"TURTLE_FALLBACK seat={player.InternalName} tick={tick} " +
-						$"reason={selected.Reason} candidate={choice.Personality} selected={selected.Personality} expiry={selected.ExpiresTick}");
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(player.World))
+#endif
+						Log.Write("bot-situation", $"TURTLE_FALLBACK seat={player.InternalName} tick={tick} " +
+							$"reason={selected.Reason} candidate={choice.Personality} selected={selected.Personality} expiry={selected.ExpiresTick}");
 					lastTurtleFallbackDecision = selected;
 				}
 			}
@@ -2773,7 +2778,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var own = BuildRegions(space, fogMemory.Remembered(enemy));
 			var diff = RegionRollup.Differences(own, team);
 			if (diff > 0 && teamRegionLines++ < 20)
-				Log.Write("bot-situation", $"TEAM-REGIONS DIFF seat={player.InternalName} enemy={enemy.InternalName} tick={player.World.WorldTick} regions_differing={diff} of {space.CellCount} (an ally sees a centre this bot does not, or the table differs)");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(player.World))
+					Log.Write("bot-situation", $"TEAM-REGIONS DIFF seat={player.InternalName} enemy={enemy.InternalName} tick={player.World.WorldTick} regions_differing={diff} of {space.CellCount} (an ally sees a centre this bot does not, or the table differs)");
 		}
 #endif
 

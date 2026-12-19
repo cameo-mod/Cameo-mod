@@ -33,6 +33,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Conditional("CAMEO_DEV_LOGGING")]
 		void LedgerClaim(ArmyDuty duty, string caller, string reason, IEnumerable<Actor> units)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				return;
+#endif
 			if (!Info.ArmyDutyTrace)
 				return;
 
@@ -75,6 +79,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Conditional("CAMEO_DEV_LOGGING")]
 		void LedgerRelease(string caller, string reason, IEnumerable<Actor> units)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				return;
+#endif
 			if (!Info.ArmyDutyTrace)
 				return;
 
@@ -106,6 +114,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Conditional("CAMEO_DEV_LOGGING")]
 		void LedgerToPool(string caller, string reason, IEnumerable<Actor> units)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				return;
+#endif
 			if (!Info.ArmyDutyTrace)
 				return;
 
@@ -135,6 +147,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Conditional("CAMEO_DEV_LOGGING")]
 		void LedgerLend(string caller, string reason, IEnumerable<Actor> units)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				return;
+#endif
 			if (!Info.ArmyDutyTrace)
 				return;
 
@@ -175,6 +191,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Conditional("CAMEO_DEV_LOGGING")]
 		void LedgerSplit(string caller, int seq, int toArm, IEnumerable<UnitWposWrapper> moved, IEnumerable<UnitWposWrapper> kept)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				return;
+#endif
 			if (!Info.ArmyDutyTrace)
 				return;
 
@@ -196,6 +216,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Conditional("CAMEO_DEV_LOGGING")]
 		void LedgerHeartbeat(string why, Actor unit)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				return;
+#endif
 			if (!Info.ArmyDutyTrace || unit == null)
 				return;
 

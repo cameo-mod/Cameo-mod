@@ -97,7 +97,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (world.WorldTick >= nextAffordLogTick)
 			{
 				nextAffordLogTick = world.WorldTick + 1500;
-				Log.Write("debug", $"AI ({player.ClientIndex}): UNIT-AFFORD-WEIGHT queue {queue.Info.Type} x{percent}% on {affordable}/{lifted.Length} candidates, bank {bank}, tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): UNIT-AFFORD-WEIGHT queue {queue.Info.Type} x{percent}% on {affordable}/{lifted.Length} candidates, bank {bank}, tick {world.WorldTick}");
 			}
 #endif
 
@@ -309,7 +310,8 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			var cash = CashLedger.Bank(playerResources);
 			if (cash < costs[index])
-				Log.Write("debug", $"AI ({player.ClientIndex}): PAYGO admitted {intent.Name} in {best.Info.Type} at cash {cash} < price {costs[index]}, tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): PAYGO admitted {intent.Name} in {best.Info.Type} at cash {cash} < price {costs[index]}, tick {world.WorldTick}");
 #endif
 
 			SetUnitInterval(intent.Name);

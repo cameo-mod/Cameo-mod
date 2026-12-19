@@ -85,7 +85,14 @@ namespace OpenRA.Mods.CA.Traits
 
 		// ub_first_copy_due (DEV, record only): one unit_roll.csv row per forced first-copy pick: tick,seat,ub_first_copy_due,type,queue,overdue ticks;price;types due together.
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
-		void FirstCopyDueLog(string queueType, string name, long overdueBy, int price, int due) =>
+		void FirstCopyDueLog(string queueType, string name, long overdueBy, int price, int due)
+		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			RollLog($"{world.WorldTick},{System.Array.IndexOf(world.Players, player)},ub_first_copy_due,{name},{queueType},{overdueBy};{price};{due}");
+		}
 	}
 }

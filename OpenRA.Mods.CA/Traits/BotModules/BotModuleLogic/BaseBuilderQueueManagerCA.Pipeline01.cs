@@ -416,7 +416,8 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			s8HoldLogged = s.WorldTick;
-			Log.Write("debug", $"AI ({player.ClientIndex}): BB-S8-HOLD queue {Category} tick {s.WorldTick} reason s8_cash_hold type {blocked} bank {s.Bank} age {s.WorldTick - s8HoldStart} max {s.S8HoldMaxTicks} active {BaseBuildPlanCA.S8CashHoldActive(s)} stage {pick.Stage}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): BB-S8-HOLD queue {Category} tick {s.WorldTick} reason s8_cash_hold type {blocked} bank {s.Bank} age {s.WorldTick - s8HoldStart} max {s.S8HoldMaxTicks} active {BaseBuildPlanCA.S8CashHoldActive(s)} stage {pick.Stage}");
 #endif
 		}
 
@@ -589,7 +590,8 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			s8FallthroughLogged = now;
-			Log.Write("debug", $"AI ({player.ClientIndex}): BB-S8-FALLTHROUGH queue {Category} tick {now} bank {s.Bank} line {s.TierLine} s8_offers {s.S8Offers} stage {pick.Stage} candidate {pick.Candidate} tests {pick.Tests}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): BB-S8-FALLTHROUGH queue {Category} tick {now} bank {s.Bank} line {s.TierLine} s8_offers {s.S8Offers} stage {pick.Stage} candidate {pick.Candidate} tests {pick.Tests}");
 #endif
 		}
 

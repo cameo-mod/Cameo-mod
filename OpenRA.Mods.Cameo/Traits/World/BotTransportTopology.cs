@@ -90,7 +90,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			core = TransportTopologyCore.Build(groundCells, navalCells, heightOf);
 			BuildMilliseconds = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"TRANSPORT-TOPOLOGY built at load: ms={BuildMilliseconds:F1} landmasses={core.LandmassCount} naval_regions={core.NavalRegionCount} shore_pairs={core.ShoreAccess.Count}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(w))
+				Log.Write("debug", $"TRANSPORT-TOPOLOGY built at load: ms={BuildMilliseconds:F1} landmasses={core.LandmassCount} naval_regions={core.NavalRegionCount} shore_pairs={core.ShoreAccess.Count}");
 #endif
 		}
 

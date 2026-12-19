@@ -827,7 +827,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 			// One line for the first miss and then every 64th: enough to find the call site, never a flood.
 			if ((ExactReleaseMisses & 63) == 1)
-				Log.Write("debug", $"AI ({player.ClientIndex}): lease exact release MISS #{ExactReleaseMisses}: {owner} released {actor?.Info.Name} {actor?.ActorID} for {asked} but holds it for {held} (tick {world.WorldTick})");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): lease exact release MISS #{ExactReleaseMisses}: {owner} released {actor?.Info.Name} {actor?.ActorID} for {asked} but holds it for {held} (tick {world.WorldTick})");
 #endif
 		}
 
@@ -897,7 +898,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Denied++;
 #if CAMEO_DEV_LOGGING
 			var holder = table.LeaseOf(actor, world.WorldTick);
-			Log.Write("debug", $"AI ({player.ClientIndex}): LC1 lease denied: {owner} wanted {actor.Info.Name} {actor.ActorID} for {purpose}; {holder?.Owner} holds it for {holder?.Purpose} since tick {holder?.AcquiredTick} (tick {world.WorldTick})");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): LC1 lease denied: {owner} wanted {actor.Info.Name} {actor.ActorID} for {purpose}; {holder?.Owner} holds it for {holder?.Purpose} since tick {holder?.AcquiredTick} (tick {world.WorldTick})");
 #endif
 			return false;
 		}
@@ -1026,7 +1028,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				LeaseLostUnheard++;
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): LC1 lease preempted: {owner} took {actor.Info.Name} {actor.ActorID} from {previous} for {purpose} (tick {world.WorldTick})");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): LC1 lease preempted: {owner} took {actor.Info.Name} {actor.ActorID} from {previous} for {purpose} (tick {world.WorldTick})");
 #endif
 			// STAGGER_DESIGN_06 7.1: a gated bot's lease-lost notice is queued to its slot; every other bot, and a
 			// gated bot in its own Running phase, is notified now, exactly as before.
@@ -1209,7 +1212,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (summary != lastSummary)
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): LC1 leases: {table.Count} held, claims {Claims}, denied {Denied}, expired {Expired}, gone {Gone}, self-ability passes {SelfAbilityPasses}, capped {SelfAbilityCapped} at tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): LC1 leases: {table.Count} held, claims {Claims}, denied {Denied}, expired {Expired}, gone {Gone}, self-ability passes {SelfAbilityPasses}, capped {SelfAbilityCapped} at tick {world.WorldTick}");
 #endif
 			}
 

@@ -345,7 +345,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var learnedPath = LearnedFilePath.Resolve(Info.LearnedFile);
 			if (!fs.Exists(learnedPath))
 			{
-				Log.Write("debug", $"AI {player.InternalName}: BO learned: {Info.LearnedFile} missing, everything neutral");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					Log.Write("debug", $"AI {player.InternalName}: BO learned: {Info.LearnedFile} missing, everything neutral");
 				return;
 			}
 
@@ -353,7 +356,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				learned = BuildOrderLearned.Parse(MiniYaml.FromStream(stream, Info.LearnedFile));
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI {player.InternalName}: BO learned: {learned.ScopeCount} knob scopes, {learned.OpeningScopeCount} opening scopes");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI {player.InternalName}: BO learned: {learned.ScopeCount} knob scopes, {learned.OpeningScopeCount} opening scopes");
 #endif
 		}
 

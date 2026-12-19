@@ -129,7 +129,8 @@ namespace OpenRA.Mods.CA.Traits
 					fresh[e.Owner] = fresh.GetValueOrDefault(e.Owner) + UnitValue(e);
 
 			if (fresh.Count != served.Count || fresh.Any(kv => !served.TryGetValue(kv.Key, out var v) || v != kv.Value))
-				Log.Write("debug", $"PERF-F1 MISMATCH ({Player.ClientIndex}): seat-armies (known class: overlay as of the pass) served {served.Count} seats, a fresh walk gives {fresh.Count} (tick {World.WorldTick})");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+					Log.Write("debug", $"PERF-F1 MISMATCH ({Player.ClientIndex}): seat-armies (known class: overlay as of the pass) served {served.Count} seats, a fresh walk gives {fresh.Count} (tick {World.WorldTick})");
 		}
 #endif
 

@@ -378,7 +378,8 @@ namespace OpenRA.Mods.Cameo.Traits
 						var served = team.Where(IsPreferredEnemyUnit).Select(a => a.ActorID).OrderBy(id => id).ToList();
 						var fresh = world.Actors.Where(IsPreferredEnemyUnit).Select(a => a.ActorID).OrderBy(id => id).ToList();
 						if (!served.SequenceEqual(fresh))
-							Log.Write("debug", $"TEAM-VISIBLE MISMATCH (known class: overlay as of the pass) minelayer-scan seat={player.InternalName} tick={world.WorldTick}: team list {served.Count} actors, the old walk {fresh.Count}");
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"TEAM-VISIBLE MISMATCH (known class: overlay as of the pass) minelayer-scan seat={player.InternalName} tick={world.WorldTick}: team list {served.Count} actors, the old walk {fresh.Count}");
 					}
 #endif
 					return team;

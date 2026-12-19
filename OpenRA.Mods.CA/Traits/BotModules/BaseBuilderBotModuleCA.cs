@@ -1497,7 +1497,8 @@ namespace OpenRA.Mods.CA.Traits
 		{
 #if CAMEO_DEV_LOGGING
 			if (rowOn)
-				Log.Write("debug", $"AI ({player.ClientIndex}): {tag} site={site} item={item} producer={producer.ActorID} tick={world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): {tag} site={site} item={item} producer={producer.ActorID} tick={world.WorldTick}");
 #endif
 		}
 		AblationLatch ablateNoFoundation; // BUILD-ALL-B
@@ -2131,7 +2132,8 @@ namespace OpenRA.Mods.CA.Traits
 			fragileNames = markedFragile;
 #if CAMEO_DEV_LOGGING
 			// FRAGILE-TEMPLATE-01: DEV dump of the marker list (the fragile set itself).
-			Log.Write("debug", $"AI ({self.Owner.ClientIndex}): FRAGILE-MARKER-LIST count={markedFragile.Count} [{string.Join(",", markedFragile.OrderBy(n => n, StringComparer.Ordinal))}]");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({self.Owner.ClientIndex}): FRAGILE-MARKER-LIST count={markedFragile.Count} [{string.Join(",", markedFragile.OrderBy(n => n, StringComparer.Ordinal))}]");
 #endif
 
 			var i = 0;
@@ -2240,7 +2242,8 @@ namespace OpenRA.Mods.CA.Traits
 		void TraceSpendIncome(long income)
 		{
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): eco_income window_end={world.WorldTick} income={income} window={SpendIncomeWindowTicks}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): eco_income window_end={world.WorldTick} income={income} window={SpendIncomeWindowTicks}");
 #endif
 		}
 
@@ -2304,7 +2307,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			payStall.EndTick();
 			foreach (var r in payStall.Drain())
-				Log.Write("debug", $"AI ({player.ClientIndex}): eco_pay_stall queue={r.Queue} item={r.Item} head_ticks={r.HeadTicks} pay_stall_ticks={r.StallTicks} paused_ticks={r.PausedTicks} lowpower_ticks={r.LowPowerTicks} paused_producer_ticks={r.PausedProducerTicks} done={(r.Done ? 1 : 0)} tick={world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): eco_pay_stall queue={r.Queue} item={r.Item} head_ticks={r.HeadTicks} pay_stall_ticks={r.StallTicks} paused_ticks={r.PausedTicks} lowpower_ticks={r.LowPowerTicks} paused_producer_ticks={r.PausedProducerTicks} done={(r.Done ? 1 : 0)} tick={world.WorldTick}");
 		}
 #endif
 
@@ -2327,7 +2331,8 @@ namespace OpenRA.Mods.CA.Traits
 			var closed = paidCash.Close(world.WorldTick);
 			if (closed != null)
 				foreach (var kv in closed)
-					Log.Write("debug", $"AI ({player.ClientIndex}): eco_income window_end={world.WorldTick} queue={kv.Key} paid={kv.Value.Paid} left_unfinished={kv.Value.LeftUnfinished} incomplete={(kv.Value.Incomplete ? 1 : 0)} window={SpendIncomeWindowTicks}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): eco_income window_end={world.WorldTick} queue={kv.Key} paid={kv.Value.Paid} left_unfinished={kv.Value.LeftUnfinished} incomplete={(kv.Value.Incomplete ? 1 : 0)} window={SpendIncomeWindowTicks}");
 		}
 #endif
 

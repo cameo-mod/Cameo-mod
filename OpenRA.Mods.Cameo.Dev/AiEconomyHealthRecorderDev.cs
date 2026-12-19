@@ -74,6 +74,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		// DEV only: no orders, no RNG, no gameplay state; reads queue heads and writes this recorder's own dictionary.
 		void ITick.Tick(Actor actor)
 		{
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(self.World))
+				return;
+
 			EmitIncomeWindows(self.World.WorldTick);
 			TickBody(actor);
 		}

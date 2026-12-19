@@ -345,14 +345,17 @@ namespace OpenRA.Mods.Common.Traits
 
 		protected override void TraitEnabled(Actor self)
 		{
-			FransBotLog.BotDebug(world,
-				"{0}: FransUnitBuilder EXACT ECONOMIC RESERVES + PIONEER AIR-SCOUT BOOTSTRAP active: SpecOps still gets first refusal between normal free queues; Sea suspends first below {8}, Air below {9}, with a {12}-aircraft emergency reserve. During opening MCV production, exact native RemainingCost is protected while fully funded surplus Infantry/E6 may continue; after physical MCV the first expansion PROC receives the same absolute reserve while surplus Infantry/Vehicle production may continue. Air resumes at {10}, Sea at {11}; Yak:MiG {4}:{5}, MH60:Longbow {6}:{7}; ARTY/V2RL target {1}% of live Ground combat vehicles. Fallback strategic reserve {2}, feedback {3} WT.",
-				player, Info.GroundVehicleArtilleryShare, Info.CriticalPriorityProductionReserveCash, FeedbackTime,
-				Info.AirFixedWingPrimaryWeight, Info.AirFixedWingSecondaryWeight,
-				Info.AirRotaryWingPrimaryWeight, Info.AirRotaryWingSecondaryWeight,
-				Info.EconomicEmergencySeaSuspendCash, Info.EconomicEmergencyAirSuspendCash,
-				Info.EconomicEmergencyAirResumeCash, Info.EconomicEmergencySeaResumeCash,
-				Info.EconomicEmergencyMinimumAirCombatReserve);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: FransUnitBuilder EXACT ECONOMIC RESERVES + PIONEER AIR-SCOUT BOOTSTRAP active: SpecOps still gets first refusal between normal free queues; Sea suspends first below {8}, Air below {9}, with a {12}-aircraft emergency reserve. During opening MCV production, exact native RemainingCost is protected while fully funded surplus Infantry/E6 may continue; after physical MCV the first expansion PROC receives the same absolute reserve while surplus Infantry/Vehicle production may continue. Air resumes at {10}, Sea at {11}; Yak:MiG {4}:{5}, MH60:Longbow {6}:{7}; ARTY/V2RL target {1}% of live Ground combat vehicles. Fallback strategic reserve {2}, feedback {3} WT.",
+					player, Info.GroundVehicleArtilleryShare, Info.CriticalPriorityProductionReserveCash, FeedbackTime,
+					Info.AirFixedWingPrimaryWeight, Info.AirFixedWingSecondaryWeight,
+					Info.AirRotaryWingPrimaryWeight, Info.AirRotaryWingSecondaryWeight,
+					Info.EconomicEmergencySeaSuspendCash, Info.EconomicEmergencyAirSuspendCash,
+					Info.EconomicEmergencyAirResumeCash, Info.EconomicEmergencySeaResumeCash,
+					Info.EconomicEmergencyMinimumAirCombatReserve);
 		}
 
 		void IBotTick.BotTick(IBot bot)
@@ -663,9 +666,12 @@ namespace OpenRA.Mods.Common.Traits
 						QueueUnitProduction(bot, queue, unit.Name);
 						counters.Record(unit);
 						available -= cost;
-						FransBotLog.BotDebug(world,
-							"{0}: {1} reserve permits {2} {3} on {4}; protected remaining cost {5}, post-order free budget {6}.",
-							player, reserveLabel, category, unit.Name, queue.Actor, protectedReserve, available);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: {1} reserve permits {2} {3} on {4}; protected remaining cost {5}, post-order free budget {6}.",
+								player, reserveLabel, category, unit.Name, queue.Actor, protectedReserve, available);
 					}
 			}
 
@@ -673,9 +679,12 @@ namespace OpenRA.Mods.Common.Traits
 				world.WorldTick - lastCriticalPriorityReserveLogTick >= Math.Max(1, Info.CriticalPriorityProductionLogInterval))
 			{
 				lastCriticalPriorityReserveLogTick = world.WorldTick;
-				FransBotLog.BotDebug(world,
-					"{0}: {1} protected-production budget: cash/resources {2}, exact remaining reserve {3}, safely allocatable Ground budget {4}.",
-					player, reserveLabel, cash, protectedReserve, Math.Max(0, cash - protectedReserve));
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: {1} protected-production budget: cash/resources {2}, exact remaining reserve {3}, safely allocatable Ground budget {4}.",
+						player, reserveLabel, cash, protectedReserve, Math.Max(0, cash - protectedReserve));
 			}
 		}
 
@@ -724,9 +733,12 @@ namespace OpenRA.Mods.Common.Traits
 					QueueUnitProduction(bot, selected, name);
 					available -= cost;
 					RecordOpeningProduction(name, openingPlanUnit: true);
-					FransBotLog.BotDebug(world,
-						"{0}: protected opening budget starts {1} from {2}: {3}; free budget after full-cost guarantee {4}.",
-						player, name, selected.Actor, reason, available);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: protected opening budget starts {1} from {2}: {3}; free budget after full-cost guarantee {4}.",
+							player, name, selected.Actor, reason, available);
 					return true;
 				}
 			}
@@ -764,9 +776,12 @@ namespace OpenRA.Mods.Common.Traits
 				available -= cost;
 				specOpsBuildRequests.Remove(request);
 				RecordOpeningProduction(request);
-				FransBotLog.BotDebug(world,
-					"{0}: protected reserve grants SpecOps {1} in queue {2}; free budget after full-cost guarantee {3}.",
-					player, request, queue.Actor, available);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: protected reserve grants SpecOps {1} in queue {2}; free budget after full-cost guarantee {3}.",
+						player, request, queue.Actor, available);
 				return true;
 			}
 
@@ -816,9 +831,12 @@ namespace OpenRA.Mods.Common.Traits
 					// lineups). The flag gates the opening MCV and the manual harvester below, so an
 					// impossible demand must satisfy the step rather than deadlock the whole opening.
 					openingLightVehicleSatisfied = true;
-					FransBotLog.BotDebug(world,
-						"{0}: Fransbot opening skips the light map-control vehicle: no configured type is producible on any owned queue for this faction.",
-						player);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Fransbot opening skips the light map-control vehicle: no configured type is producible on any owned queue for this faction.",
+							player);
 				}
 			}
 
@@ -828,9 +846,12 @@ namespace OpenRA.Mods.Common.Traits
 				!AnyOpeningCandidateBuildable(Info.HarvesterTypes, queuesByCategory))
 			{
 				openingManualHarvestersStarted = Math.Max(0, Info.OpeningManualHarvesterTarget);
-				FransBotLog.BotDebug(world,
-					"{0}: Fransbot opening skips the manual pre-MCV harvester: no configured harvester type is producible on any owned queue for this faction.",
-					player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Fransbot opening skips the manual pre-MCV harvester: no configured harvester type is producible on any owned queue for this faction.",
+						player);
 			}
 		}
 
@@ -879,9 +900,12 @@ namespace OpenRA.Mods.Common.Traits
 
 					QueueUnitProduction(bot, selected, name);
 					RecordOpeningProduction(name, openingPlanUnit: true);
-					FransBotLog.BotDebug(world,
-						"{0}: Fransbot opening starts {1} from {2}: {3}.",
-						player, name, selected.Actor, reason);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Fransbot opening starts {1} from {2}: {3}.",
+							player, name, selected.Actor, reason);
 					return true;
 				}
 			}
@@ -922,9 +946,12 @@ namespace OpenRA.Mods.Common.Traits
 			QueueUnitProduction(bot, bestQueue, bestUnit.Name);
 			openingLightVehicleSatisfied = true;
 			RecordOpeningProduction(bestUnit.Name);
-			FransBotLog.BotDebug(world,
-				"{0}: Fransbot opening substitutes {1} for the light map-control vehicle step on {2}: no configured light type is buildable for this faction.",
-				player, bestUnit.Name, bestQueue.Actor);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Fransbot opening substitutes {1} for the light map-control vehicle step on {2}: no configured light type is buildable for this faction.",
+					player, bestUnit.Name, bestQueue.Actor);
 			return true;
 		}
 
@@ -971,17 +998,26 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 			var previous = previousEconomicState;
 			previousEconomicState = state;
-			FransBotLog.BotDebug(world,
-				"{0}: UnitBuilder economy {1} -> {2}; Ground E1 target is {3}% of live Ground combat units and ARTY/V2RL combined target remains {4}% of live Ground combat vehicles.",
-				player, previous, state, GroundE1DesiredShare(), Info.GroundVehicleArtilleryShare);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: UnitBuilder economy {1} -> {2}; Ground E1 target is {3}% of live Ground combat units and ARTY/V2RL combined target remains {4}% of live Ground combat vehicles.",
+					player, previous, state, GroundE1DesiredShare(), Info.GroundVehicleArtilleryShare);
 
 			if (state == FransEconomicState.Surplus)
 			{
-				FransBotLog.BotDebug(world, "{0}: UnitBuilder enters Surplus: queues were already saturated; Surplus now means producer throughput is the bottleneck, so BaseBuilder/economy may grow capacity while production continues.", player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: UnitBuilder enters Surplus: queues were already saturated; Surplus now means producer throughput is the bottleneck, so BaseBuilder/economy may grow capacity while production continues.", player);
 			}
 			else if (previous == FransEconomicState.Surplus)
 			{
-				FransBotLog.BotDebug(world, "{0}: UnitBuilder leaves Surplus for {1}; existing military queues remain saturated whenever the normal cash floor is met, while producer growth and composition follow the lower economy state.", player, state);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: UnitBuilder leaves Surplus for {1}; existing military queues remain saturated whenever the normal cash floor is met, while producer growth and composition follow the lower economy state.", player, state);
 			}
 		}
 
@@ -1022,8 +1058,11 @@ namespace OpenRA.Mods.Common.Traits
 					QueueUnitProduction(bot, queue, unit.Name);
 					counters.Record(unit);
 					var capMode = !ignorePositiveUnitLimits ? "hard" : "soft";
-					FransBotLog.BotDebug(world, "{0}: Production saturation fills {1} queue {2} with {3}; positive unit caps are {4}.",
-						player, category, queue.Actor, unit.Name, capMode);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world, "{0}: Production saturation fills {1} queue {2} with {3}; positive unit caps are {4}.",
+							player, category, queue.Actor, unit.Name, capMode);
 				}
 			}
 		}
@@ -1039,8 +1078,11 @@ namespace OpenRA.Mods.Common.Traits
 			// strategic demand memory: UnitBuilder will grant the first compatible queue after the
 			// delay/tech gate opens instead of forcing SpecOps to rediscover the same opportunity.
 			specOpsBuildRequests.Add(requestedActor);
-			FransBotLog.BotDebug(world, "{0}: SPECOPS MAILBOX accepts production request for {1}; pending mailbox count for type is now {2}.",
-				player, requestedActor, specOpsBuildRequests.Count(r => r == requestedActor));
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: SPECOPS MAILBOX accepts production request for {1}; pending mailbox count for type is now {2}.",
+					player, requestedActor, specOpsBuildRequests.Count(r => r == requestedActor));
 		}
 
 		int IFransSpecOpsProductionMailbox.RequestedSpecOpsProductionCount(IBot bot, string requestedActor) =>
@@ -1072,9 +1114,12 @@ namespace OpenRA.Mods.Common.Traits
 				QueueUnitProduction(bot, queue, request);
 				specOpsBuildRequests.Remove(request);
 				RecordOpeningProduction(request);
-				FransBotLog.BotDebug(world,
-					"{0}: UNITBUILDER SPECOPS SLOT granted: {1} starts in queue {2}; {3} mailbox request(s) remain.",
-					player, request, queue.Actor, specOpsBuildRequests.Count);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: UNITBUILDER SPECOPS SLOT granted: {1} starts in queue {2}; {3} mailbox request(s) remain.",
+						player, request, queue.Actor, specOpsBuildRequests.Count);
 				return true;
 			}
 
@@ -1087,42 +1132,57 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				seaProductionSuspendedForEconomy = true;
 				var cancelled = CancelQueuedOrdinaryDomainProduction(bot, queuesByCategory, QueueDomains.Naval.ToArray());
-				FransBotLog.BotDebug(world,
-					"{0}: ECONOMIC EMERGENCY: Sea ordinary production suspends FIRST at cash/resources {1} < {2}; cancelled {3} queued ordinary Sea combat unit(s). Demand-only transport requests are untouched.",
-					player, cash, Info.EconomicEmergencySeaSuspendCash, cancelled);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: ECONOMIC EMERGENCY: Sea ordinary production suspends FIRST at cash/resources {1} < {2}; cancelled {3} queued ordinary Sea combat unit(s). Demand-only transport requests are untouched.",
+						player, cash, Info.EconomicEmergencySeaSuspendCash, cancelled);
 			}
 
 			if (!airProductionSuspendedForEconomy && cash < Info.EconomicEmergencyAirSuspendCash)
 			{
 				airProductionSuspendedForEconomy = true;
 				var cancelled = CancelQueuedOrdinaryAirAboveReserve(bot, queuesByCategory);
-				FransBotLog.BotDebug(world,
-					"{0}: ECONOMIC EMERGENCY: Air ordinary production now also suspends at cash/resources {1} < {2}; cancelled {3} queued Air combat unit(s) above the defensive reserve of {4}. Ground/economy and explicit specialist debt remain active.",
-					player, cash, Info.EconomicEmergencyAirSuspendCash, cancelled, Info.EconomicEmergencyMinimumAirCombatReserve);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: ECONOMIC EMERGENCY: Air ordinary production now also suspends at cash/resources {1} < {2}; cancelled {3} queued Air combat unit(s) above the defensive reserve of {4}. Ground/economy and explicit specialist debt remain active.",
+						player, cash, Info.EconomicEmergencyAirSuspendCash, cancelled, Info.EconomicEmergencyMinimumAirCombatReserve);
 			}
 
 			if (airProductionSuspendedForEconomy && cash >= Info.EconomicEmergencyAirResumeCash)
 			{
 				airProductionSuspendedForEconomy = false;
-				FransBotLog.BotDebug(world, "{0}: ECONOMIC RECOVERY: Air ordinary production resumes first at cash/resources {1} >= {2}.",
-					player, cash, Info.EconomicEmergencyAirResumeCash);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: ECONOMIC RECOVERY: Air ordinary production resumes first at cash/resources {1} >= {2}.",
+						player, cash, Info.EconomicEmergencyAirResumeCash);
 			}
 
 			if (seaProductionSuspendedForEconomy && cash >= Info.EconomicEmergencySeaResumeCash)
 			{
 				seaProductionSuspendedForEconomy = false;
-				FransBotLog.BotDebug(world, "{0}: ECONOMIC RECOVERY: Sea ordinary production resumes last at cash/resources {1} >= {2}.",
-					player, cash, Info.EconomicEmergencySeaResumeCash);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: ECONOMIC RECOVERY: Sea ordinary production resumes last at cash/resources {1} >= {2}.",
+						player, cash, Info.EconomicEmergencySeaResumeCash);
 			}
 
 			if ((seaProductionSuspendedForEconomy || airProductionSuspendedForEconomy) &&
 				(lastEconomicEmergencyLogTick < 0 || world.WorldTick - lastEconomicEmergencyLogTick >= Info.EconomicEmergencyLogInterval))
 			{
 				lastEconomicEmergencyLogTick = world.WorldTick;
-				FransBotLog.BotDebug(world,
-					"{0}: ECONOMIC EMERGENCY HOLD: cash/resources {1}; Sea suspended={2}, Air suspended={3}. Defensive Air reserve {4}, Air resume {5}, Sea resume {6}.",
-					player, cash, seaProductionSuspendedForEconomy, airProductionSuspendedForEconomy,
-					Info.EconomicEmergencyMinimumAirCombatReserve, Info.EconomicEmergencyAirResumeCash, Info.EconomicEmergencySeaResumeCash);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: ECONOMIC EMERGENCY HOLD: cash/resources {1}; Sea suspended={2}, Air suspended={3}. Defensive Air reserve {4}, Air resume {5}, Sea resume {6}.",
+						player, cash, seaProductionSuspendedForEconomy, airProductionSuspendedForEconomy,
+						Info.EconomicEmergencyMinimumAirCombatReserve, Info.EconomicEmergencyAirResumeCash, Info.EconomicEmergencySeaResumeCash);
 			}
 		}
 
@@ -1171,9 +1231,12 @@ namespace OpenRA.Mods.Common.Traits
 							continue;
 
 						QueueUnitProduction(bot, queue, actorType);
-						FransBotLog.BotDebug(world,
-							"{0}: PIONEER AIR-SCOUT DEMAND starts one {1} in {2}: active expansion objective is on another Ground landmass, exact RECON is required, and live+queued combat Air was 0. Normal Air saturation remains unchanged.",
-							player, actorType, queue.Actor);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: PIONEER AIR-SCOUT DEMAND starts one {1} in {2}: active expansion objective is on another Ground landmass, exact RECON is required, and live+queued combat Air was 0. Normal Air saturation remains unchanged.",
+								player, actorType, queue.Actor);
 						return true;
 					}
 
@@ -1200,9 +1263,12 @@ namespace OpenRA.Mods.Common.Traits
 
 					QueueUnitProduction(bot, queue, unit.Name);
 					counters.Record(unit);
-					FransBotLog.BotDebug(world,
-						"{0}: ECONOMIC DEFENSIVE AIR RESERVE: suspended Air domain starts {1} in {2}; live {3}, queued {4}, reserve target {5}.",
-						player, unit.Name, queue.Actor, live, queued, Info.EconomicEmergencyMinimumAirCombatReserve);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: ECONOMIC DEFENSIVE AIR RESERVE: suspended Air domain starts {1} in {2}; live {3}, queued {4}, reserve target {5}.",
+							player, unit.Name, queue.Actor, live, queued, Info.EconomicEmergencyMinimumAirCombatReserve);
 					return true;
 				}
 
@@ -1281,10 +1347,13 @@ namespace OpenRA.Mods.Common.Traits
 				world.WorldTick - lastCriticalPriorityReserveLogTick >= Math.Max(1, Info.CriticalPriorityProductionLogInterval))
 			{
 				lastCriticalPriorityReserveLogTick = world.WorldTick;
-				FransBotLog.BotDebug(world,
-					"{0}: critical priority production reserve holds new UnitBuilder spending at cash/resources {1} < {2}; {3}, so existing/native MCV production receives income before new military saturation orders.",
-					player, cash, Info.CriticalPriorityProductionReserveCash,
-					pendingMcvRequest ? "ExpansionManager has an accepted MCV request waiting for its native queue" : "an MCV/priority strategic unit is physically queued");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: critical priority production reserve holds new UnitBuilder spending at cash/resources {1} < {2}; {3}, so existing/native MCV production receives income before new military saturation orders.",
+						player, cash, Info.CriticalPriorityProductionReserveCash,
+						pendingMcvRequest ? "ExpansionManager has an accepted MCV request waiting for its native queue" : "an MCV/priority strategic unit is physically queued");
 			}
 			return true;
 		}
@@ -1414,9 +1483,12 @@ namespace OpenRA.Mods.Common.Traits
 					{
 						QueueUnitProduction(bot, selected, unit.Name);
 						counters.Record(unit);
-						FransBotLog.BotDebug(world, "{0}: {1} producer {2} is building {3}{4}.",
-							player, category, selected.Actor, unit.Name,
-							selected == preferred ? " from the preferred producer" : " using compatible-producer fallback");
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world, "{0}: {1} producer {2} is building {3}{4}.",
+								player, category, selected.Actor, unit.Name,
+								selected == preferred ? " from the preferred producer" : " using compatible-producer fallback");
 						return;
 					}
 				}
@@ -1471,14 +1543,20 @@ namespace OpenRA.Mods.Common.Traits
 						if (!openingBuildOrderService.OpeningComplete && Info.PriorityRequestedUnitTypes.Contains(name) && !Info.HarvesterTypes.Contains(name))
 						{
 							openingMcvProductionStarted = true;
-							FransBotLog.BotDebug(world,
-								"{0}: OPENING MCV PRODUCTION START accepted by UnitBuilder on producer {1} at WT {2}; exact RemainingCost protection remains active until the MCV is physically complete.",
-								player, selected.Actor, world.WorldTick);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: OPENING MCV PRODUCTION START accepted by UnitBuilder on producer {1} at WT {2}; exact RemainingCost protection remains active until the MCV is physically complete.",
+									player, selected.Actor, world.WorldTick);
 						}
-						FransBotLog.BotDebug(world, "{0}: {1} producer {2} is building requested unit {3}{4} at world tick {5}.",
-							player, category, selected.Actor, name,
-							selected == preferred ? " from the preferred producer" : " using compatible-producer fallback",
-							world.WorldTick);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world, "{0}: {1} producer {2} is building requested unit {3}{4} at world tick {5}.",
+								player, category, selected.Actor, name,
+								selected == preferred ? " from the preferred producer" : " using compatible-producer fallback",
+								world.WorldTick);
 						return true;
 					}
 
@@ -1498,12 +1576,18 @@ namespace OpenRA.Mods.Common.Traits
 				if (!openingBuildOrderService.OpeningComplete && Info.PriorityRequestedUnitTypes.Contains(name) && !Info.HarvesterTypes.Contains(name))
 				{
 					openingMcvProductionStarted = true;
-					FransBotLog.BotDebug(world,
-						"{0}: OPENING MCV PRODUCTION START accepted by UnitBuilder on fallback producer {1} at WT {2}; exact RemainingCost protection remains active until the MCV is physically complete.",
-						player, fallback.Actor, world.WorldTick);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: OPENING MCV PRODUCTION START accepted by UnitBuilder on fallback producer {1} at WT {2}; exact RemainingCost protection remains active until the MCV is physically complete.",
+							player, fallback.Actor, world.WorldTick);
 				}
-				FransBotLog.BotDebug(world, "{0}: fallback producer {1} is building requested unit {2} at world tick {3}.",
-					player, fallback.Actor, name, world.WorldTick);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: fallback producer {1} is building requested unit {2} at world tick {3}.",
+						player, fallback.Actor, name, world.WorldTick);
 				return true;
 			}
 

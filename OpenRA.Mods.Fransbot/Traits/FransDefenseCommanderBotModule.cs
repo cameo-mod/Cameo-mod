@@ -259,9 +259,12 @@ namespace OpenRA.Mods.Common.Traits
 			ClearGeneralIncident();
 			if (pendingDefenseType == null)
 				ClearPendingDefense();
-			FransBotLog.BotDebug(world,
-				"{0}: FransDefenseCommander GROUND EGRESS-AWARE PLACEMENT active: multi-foothold/committed-MSLO and active-front defense remain unchanged, but armed defenses, strategic Defense-queue structures and walls may not occupy Ground Commander's live large-army staging/egress reservation.",
-				player);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: FransDefenseCommander GROUND EGRESS-AWARE PLACEMENT active: multi-foothold/committed-MSLO and active-front defense remain unchanged, but armed defenses, strategic Defense-queue structures and walls may not occupy Ground Commander's live large-army staging/egress reservation.",
+					player);
 		}
 
 		protected override void TraitDisabled(Actor self)
@@ -367,9 +370,12 @@ namespace OpenRA.Mods.Common.Traits
 					{
 						if (!pendingFrontCenter.HasValue || pendingFrontCenter.Value != currentIncident.LastVisibleTargetCell)
 						{
-							FransBotLog.BotDebug(world,
-								"{0}: [DEFENSE SITE] structure={1} incident={2} origin={3} currentThreat={4} action=Reevaluate.",
-								player, pendingDefenseType, pendingIncidentMissionId, pendingOriginCenter, currentIncident.LastVisibleTargetCell);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: [DEFENSE SITE] structure={1} incident={2} origin={3} currentThreat={4} action=Reevaluate.",
+									player, pendingDefenseType, pendingIncidentMissionId, pendingOriginCenter, currentIncident.LastVisibleTargetCell);
 							pendingFrontCenter = currentIncident.LastVisibleTargetCell;
 						}
 					}
@@ -387,9 +393,12 @@ namespace OpenRA.Mods.Common.Traits
 						pendingIncidentMissionId = generalMission.MissionId;
 						pendingFrontCenter = generalMission.LastVisibleTargetCell;
 						pendingPurposeValid = true;
-						FransBotLog.BotDebug(world,
-							"{0}: [DEFENSE SITE] structure={1} incident={2} origin={3} currentThreat={4} action=Reevaluate reason=direct front joined authoritative General incident.",
-							player, pendingDefenseType, pendingIncidentMissionId, pendingOriginCenter, pendingFrontCenter);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: [DEFENSE SITE] structure={1} incident={2} origin={3} currentThreat={4} action=Reevaluate reason=direct front joined authoritative General incident.",
+								player, pendingDefenseType, pendingIncidentMissionId, pendingOriginCenter, pendingFrontCenter);
 					}
 				}
 
@@ -433,9 +442,12 @@ namespace OpenRA.Mods.Common.Traits
 					var footholdReason = $"autonomous FACT + {Info.SecureFootholdRequiredDefenseCount} armed defenses + local {secureProduction.Info.Name} physically established";
 					var completedNow = generalService.CompleteSecureFoothold(secureTargetId, securePhysicalAnchor.Location, footholdReason);
 					if (completedNow)
-						FransBotLog.BotDebug(world,
-							"{0}: DefenseCommander completes SECURE foothold {1} at physical FACT {2}: {3}. Completion is edge-triggered and will not repeat while General holds the established anchor.",
-							player, secureTargetId, securePhysicalAnchor, footholdReason);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: DefenseCommander completes SECURE foothold {1} at physical FACT {2}: {3}. Completion is edge-triggered and will not repeat while General holds the established anchor.",
+								player, secureTargetId, securePhysicalAnchor, footholdReason);
 					// Preserve the completed-foothold hold behavior even after General has
 					// consumed the one-shot transition. Only the diagnostic is edge-triggered.
 					return;
@@ -482,9 +494,12 @@ namespace OpenRA.Mods.Common.Traits
 					secureDefenseCount < Info.DefenseLimitPerAnchor &&
 					TryStartDefense(bot, defenses, secureAnchor, "secure-ground", secureTargetId))
 				{
-					FransBotLog.BotDebug(world,
-						"{0}: DefenseCommander starts SECURE defense {1}/{2} for target {3} at {4} from physical FACT {5}; SECURE foothold waits for two physical armed defenses.",
-						player, secureDefenseCount + 1, Info.SecureFootholdRequiredDefenseCount, secureTargetId, secureCenter, secureAnchor);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: DefenseCommander starts SECURE defense {1}/{2} for target {3} at {4} from physical FACT {5}; SECURE foothold waits for two physical armed defenses.",
+							player, secureDefenseCount + 1, Info.SecureFootholdRequiredDefenseCount, secureTargetId, secureCenter, secureAnchor);
 					return;
 				}
 			}
@@ -549,9 +564,12 @@ namespace OpenRA.Mods.Common.Traits
 				generalIncidentArmedStarted = false;
 				wallPlanNextIndex = 0;
 				nextWallPlanningTick = world.WorldTick;
-				FransBotLog.BotDebug(world,
-					"{0}: DefenseCommander accepts General DEFEND priority {1} at {2} against {3} {4}; armed defense will take the next free owned Defense-queue opportunity and ground pressure may seed a short wall barrier.",
-					player, mission.StrategicPriority, mission.LastVisibleTargetCell, mission.TargetActorType, mission.TargetActorId);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: DefenseCommander accepts General DEFEND priority {1} at {2} against {3} {4}; armed defense will take the next free owned Defense-queue opportunity and ground pressure may seed a short wall barrier.",
+						player, mission.StrategicPriority, mission.LastVisibleTargetCell, mission.TargetActorType, mission.TargetActorId);
 			}
 
 			generalIncidentActorId = mission.TargetActorId;
@@ -604,8 +622,11 @@ namespace OpenRA.Mods.Common.Traits
 			if (string.IsNullOrEmpty(reason) || world.WorldTick < nextGateLogTick)
 				return;
 			nextGateLogTick = world.WorldTick + 500;
-			FransBotLog.BotDebug(world,
-				"{0}: DefenseCommander holds active-front static defense: {1}.", player, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: DefenseCommander holds active-front static defense: {1}.", player, reason);
 		}
 
 		Actor SelectDefenseAnchor(Actor[] conyards, Actor[] defenses, CPos? priorityCenter, bool includeAllConyardsForPriority = false)
@@ -655,9 +676,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (signature == lastSiteStartSuppressionSignature)
 				return;
 			lastSiteStartSuppressionSignature = signature;
-			FransBotLog.BotDebug(world,
-				"{0}: [DEFENSE SITE] incident={1} currentThreat={2} action=SuppressStart reason={3}.",
-				player, incidentMissionId, frontCenter, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: [DEFENSE SITE] incident={1} currentThreat={2} action=SuppressStart reason={3}.",
+					player, incidentMissionId, frontCenter, reason);
 		}
 
 		Actor SelectStrategicAnchor(Actor[] conyards) => conyards
@@ -681,9 +705,12 @@ namespace OpenRA.Mods.Common.Traits
 
 				BeginPending(queue, actorType, false, null, isStrategicStructure: true);
 				lastDefenseQueuedTick = world.WorldTick;
-				FransBotLog.BotDebug(world,
-					"{0}: DefenseCommander accepts BaseBuilder strategic Defense-queue request and starts {1} on queue actor {2} at WT {3}; queue ownership remains single-writer.",
-					player, actorType, queue.Actor.ActorID, world.WorldTick);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: DefenseCommander accepts BaseBuilder strategic Defense-queue request and starts {1} on queue actor {2} at WT {3}; queue ownership remains single-writer.",
+						player, actorType, queue.Actor.ActorID, world.WorldTick);
 				bot.QueueOrder(Order.StartProduction(queue.Actor, actorType, 1));
 				return true;
 			}
@@ -747,10 +774,13 @@ namespace OpenRA.Mods.Common.Traits
 				BeginPending(queue, buildable, false, null, secureTargetId, frontCenter: frontCenter,
 					incidentMissionId: incidentMissionId, siteAnchor: siteAnchor);
 				lastDefenseQueuedTick = world.WorldTick;
-				FransBotLog.BotDebug(world,
-					"{0}: DefenseCommander owns free Defense queue actor {1} and starts {2} at WT {3}{4}.",
-					player, queue.Actor.ActorID, buildable, world.WorldTick,
-					threatType != null ? $" for General/emergency threat {threatType}" : string.Empty);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: DefenseCommander owns free Defense queue actor {1} and starts {2} at WT {3}{4}.",
+						player, queue.Actor.ActorID, buildable, world.WorldTick,
+						threatType != null ? $" for General/emergency threat {threatType}" : string.Empty);
 				bot.QueueOrder(Order.StartProduction(queue.Actor, buildable, 1));
 				return true;
 			}
@@ -789,9 +819,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (!TryFindNextWallLocation(anchor, threatCenter, wallType, wallPlanNextIndex, out var location, out var selectedIndex))
 				{
 					wallPlanNextIndex = Math.Min(Info.WallSegmentsPerIncident, AvailableWallOffsetCount);
-					FransBotLog.BotDebug(world,
-						"{0}: DefenseCommander drops the remaining wall plan near {1}: no short legal barrier cell exists without blocking protected base traffic or the active MCV right-of-way.",
-						player, threatCenter);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: DefenseCommander drops the remaining wall plan near {1}: no short legal barrier cell exists without blocking protected base traffic or the active MCV right-of-way.",
+							player, threatCenter);
 					return false;
 				}
 
@@ -799,10 +832,13 @@ namespace OpenRA.Mods.Common.Traits
 				BeginPending(queue, wallType, true, location, frontCenter: threatCenter,
 					incidentMissionId: generalIncidentMissionId, siteAnchor: anchor);
 				lastDefenseQueuedTick = world.WorldTick;
-				FransBotLog.BotDebug(world,
-					"{0}: DefenseCommander starts wall {1} for General ground DEFEND at {2}; planned segment {3}/{4} is {5}, with the central passage kept open.",
-					player, wallType, threatCenter, wallPlanNextIndex,
-					Math.Min(Info.WallSegmentsPerIncident, AvailableWallOffsetCount), location);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: DefenseCommander starts wall {1} for General ground DEFEND at {2}; planned segment {3}/{4} is {5}, with the central passage kept open.",
+						player, wallType, threatCenter, wallPlanNextIndex,
+						Math.Min(Info.WallSegmentsPerIncident, AvailableWallOffsetCount), location);
 				bot.QueueOrder(Order.StartProduction(queue.Actor, wallType, 1));
 				return true;
 			}
@@ -829,9 +865,12 @@ namespace OpenRA.Mods.Common.Traits
 			pendingIncidentMissionId = incidentMissionId;
 			lastSiteStartSuppressionSignature = null;
 			if (frontCenter.HasValue)
-				FransBotLog.BotDebug(world,
-					"{0}: [DEFENSE SITE] structure={1} incident={2} origin={3} currentThreat={3} anchor={4}/{5} action=StartProduction queue={6}.",
-					player, type, incidentMissionId, frontCenter.Value, siteAnchor?.ActorID ?? 0, siteAnchor?.Location, queue.Actor.ActorID);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: [DEFENSE SITE] structure={1} incident={2} origin={3} currentThreat={3} anchor={4}/{5} action=StartProduction queue={6}.",
+						player, type, incidentMissionId, frontCenter.Value, siteAnchor?.ActorID ?? 0, siteAnchor?.Location, queue.Actor.ActorID);
 		}
 
 		void ManagePendingDefense(IBot bot, Actor anchor, CPos? priorityCenter, bool urgentPreemption = false, bool purposeValid = true)
@@ -859,9 +898,12 @@ namespace OpenRA.Mods.Common.Traits
 
 			if (!purposeValid && !pendingCancelIssued)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: [DEFENSE SITE] structure={1} incident={2} origin={3} currentThreat={4} action=Release reason=no active incident or relevant live FACT remains.",
-					player, pendingDefenseType, pendingIncidentMissionId, pendingOriginCenter, pendingFrontCenter);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: [DEFENSE SITE] structure={1} incident={2} origin={3} currentThreat={4} action=Release reason=no active incident or relevant live FACT remains.",
+						player, pendingDefenseType, pendingIncidentMissionId, pendingOriginCenter, pendingFrontCenter);
 				CancelPending(bot, queue, "originating defensive purpose no longer has an active incident/front and relevant permanent FACT");
 				return;
 			}
@@ -906,18 +948,35 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				pendingPlacementIssuedTick = world.WorldTick;
 				if (pendingIsWall)
-					FransBotLog.BotDebug(world,
-						"{0}: DefenseCommander places owned wall {1} at {2} at WT {3}.",
-						player, pendingDefenseType, location.Value, world.WorldTick);
+#if CAMEO_DEV_LOGGING
+					{
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: DefenseCommander places owned wall {1} at {2} at WT {3}.",
+								player, pendingDefenseType, location.Value, world.WorldTick);
+#if CAMEO_DEV_LOGGING
+					}
+#endif
 				else if (pendingIsStrategicStructure)
-					FransBotLog.BotDebug(world,
-						"{0}: DefenseCommander places strategic Defense-queue structure {1} at rear-base cell {2} around FACT {4} at WT {3}.",
-						player, pendingDefenseType, location.Value, world.WorldTick, anchor);
+#if CAMEO_DEV_LOGGING
+					{
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: DefenseCommander places strategic Defense-queue structure {1} at rear-base cell {2} around FACT {4} at WT {3}.",
+								player, pendingDefenseType, location.Value, world.WorldTick, anchor);
+#if CAMEO_DEV_LOGGING
+					}
+#endif
 				else
-					FransBotLog.BotDebug(world,
-						"{0}: [DEFENSE SITE] structure={1} incident={2} origin={3} currentThreat={4} anchor={5}/{6} action=PlacementIssued cell={7} WT={8}.",
-						player, pendingDefenseType, pendingIncidentMissionId, pendingOriginCenter, pendingFrontCenter,
-						anchor.ActorID, anchor.Location, location.Value, world.WorldTick);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: [DEFENSE SITE] structure={1} incident={2} origin={3} currentThreat={4} anchor={5}/{6} action=PlacementIssued cell={7} WT={8}.",
+							player, pendingDefenseType, pendingIncidentMissionId, pendingOriginCenter, pendingFrontCenter,
+							anchor.ActorID, anchor.Location, location.Value, world.WorldTick);
 				bot.QueueOrder(new Order("PlaceBuilding", playerActor, Target.FromCell(world, location.Value), false)
 				{
 					TargetString = pendingDefenseType,
@@ -946,15 +1005,21 @@ namespace OpenRA.Mods.Common.Traits
 						Info.ProtectedCancelRoleTypes, Info.CheapFastCancelRoleTypes),
 					out var hold) && hold != FransPlacementCancelGuard.FransCancelHold.None)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: DefenseCommander pending cancel of {1} held by placement-cancel guard ({2}): {3}.",
-					player, pendingDefenseType, hold, reason);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: DefenseCommander pending cancel of {1} held by placement-cancel guard ({2}): {3}.",
+						player, pendingDefenseType, hold, reason);
 				return;
 			}
 
 			pendingCancelIssued = true;
-			FransBotLog.BotDebug(world,
-				"{0}: DefenseCommander cancels only its owned {1}: {2}.", player, pendingDefenseType, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: DefenseCommander cancels only its owned {1}: {2}.", player, pendingDefenseType, reason);
 		}
 
 		void ClearPendingDefense()
@@ -1015,9 +1080,12 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			if (bestFallback.HasValue)
-				FransBotLog.BotDebug(world,
-					"{0}: DefenseCommander spacing fallback for {1}: preferred {2} empty cells, best legal clearance {3}; using {4}.",
-					player, defenseType, Info.MinimumDefenseSpacingCells, bestClearance, bestFallback.Value);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: DefenseCommander spacing fallback for {1}: preferred {2} empty cells, best legal clearance {3}; using {4}.",
+						player, defenseType, Info.MinimumDefenseSpacingCells, bestClearance, bestFallback.Value);
 			return bestFallback;
 		}
 

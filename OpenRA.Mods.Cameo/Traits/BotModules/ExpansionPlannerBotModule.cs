@@ -1634,7 +1634,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			RecordCrawlGoalReleased("stalled_parked");
 			crawlCommitIndex = -1;
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-EXPIRY released and parked field {idx} for {Info.CrawlStickyExpiryTicks} ticks: no frontier progress for {tick - crawlProgressTick} ticks (frontier distance {dist}, best {crawlProgressDist}), at tick {tick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-EXPIRY released and parked field {idx} for {Info.CrawlStickyExpiryTicks} ticks: no frontier progress for {tick - crawlProgressTick} ticks (frontier distance {dist}, best {crawlProgressDist}), at tick {tick}");
 #endif
 		}
 
@@ -1814,7 +1815,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					var flight = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Flight;
 					if (flight?.FlightEnabled == true)
 						flight.FlightRefineryWaitPark(Array.IndexOf(world.Players, player), tick, reached);
-					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-REFINERY-WAIT parked field {reached} at tick {tick}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-REFINERY-WAIT parked field {reached} at tick {tick}");
 #endif
 				}
 
@@ -1892,7 +1894,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void LeaseObserved(int kind, uint id, int field, CPos center)
 		{
 #if CAMEO_DEV_LOGGING
-			mcvLeaseStream.Observe(world.WorldTick, player.ClientIndex, kind, id, field, center);
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				mcvLeaseStream.Observe(world.WorldTick, player.ClientIndex, kind, id, field, center);
 #endif
 		}
 
@@ -2244,11 +2247,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					() => FallbackSnapshot(actorInfo, bi, producer, distanceToBaseIsImportant), out site);
 
 #if CAMEO_DEV_LOGGING
-				var forced = RefineryFallbackScan.ForcedLine(player.ClientIndex, item, producer.ActorID,
-					now - scan.ForceStartTick, Info.RefineryFallbackForceAfterTicks, scan.ForcedPolls, verdict, site,
-					baseCenter ?? (producer.OccupiesSpace != null ? producer.Location : default), scan.LastPollWork, scan.Epochs, scan.ExhaustedChain, scan.ExhaustedConfirmed, now);
-				Log.Write("debug", forced);
-				OpenRA.Mods.CA.AIUtils.BotDebug(forced);
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				{
+					var forced = RefineryFallbackScan.ForcedLine(player.ClientIndex, item, producer.ActorID,
+						now - scan.ForceStartTick, Info.RefineryFallbackForceAfterTicks, scan.ForcedPolls, verdict, site,
+						baseCenter ?? (producer.OccupiesSpace != null ? producer.Location : default), scan.LastPollWork, scan.Epochs, scan.ExhaustedChain, scan.ExhaustedConfirmed, now);
+					Log.Write("debug", forced);
+					OpenRA.Mods.CA.AIUtils.BotDebug(forced);
+				}
 #endif
 			}
 			else
@@ -2260,8 +2266,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var pollMs = (System.Diagnostics.Stopwatch.GetTimestamp() - pollStart) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
 				if (pollMs >= 5.0)
-					Log.Write("debug", $"refinery_fallback_terminal_poll player={player.ClientIndex} item={item} producer={producer.ActorID} " +
-						$"tick={now} ms={pollMs:F2} budget={budget} work={scan.LastPollWork} deadline={terminalSweep} verdict={verdict}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"refinery_fallback_terminal_poll player={player.ClientIndex} item={item} producer={producer.ActorID} " +
+							$"tick={now} ms={pollMs:F2} budget={budget} work={scan.LastPollWork} deadline={terminalSweep} verdict={verdict}");
 			}
 #endif
 
@@ -2878,7 +2885,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var ok = anchorReservations.TryReserveAll(set, owner, tick, untilTick, a => AnchorTakenForOwner(a, tick, owner));
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): REPAIR-B3 reserve {set.Count} anchors for site {site} v{modelVersion}: {(ok ? "committed" : "refused")} at tick {tick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): REPAIR-B3 reserve {set.Count} anchors for site {site} v{modelVersion}: {(ok ? "committed" : "refused")} at tick {tick}");
 #endif
 			return ok;
 		}
@@ -2974,7 +2982,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			wantedLinkBuilding = null;
 			RecordCrawlRefusal("no_forward_cell", Target);
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ADVANCE parked target field {Target.Value.Index} at {Target.Value.Center} for {Info.CrawlNoAdvanceParkTicks} ticks: the link found no forward cell, at tick {world.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ADVANCE parked target field {Target.Value.Index} at {Target.Value.Center} for {Info.CrawlNoAdvanceParkTicks} ticks: the link found no forward cell, at tick {world.WorldTick}");
 #endif
 		}
 
@@ -3158,7 +3167,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				yardRampRows = YardRamp.Parse(Info.YardRampRows, out var rampError);
 #if CAMEO_DEV_LOGGING
 				if (rampError != null)
-					Log.Write("debug", $"AI ({self.Owner.ClientIndex}): RM-03 YardRampRows rejected at entry '{rampError}': ramp floor 0");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({self.Owner.ClientIndex}): RM-03 YardRampRows rejected at entry '{rampError}': ramp floor 0");
 #endif
 			}
 		}
@@ -3965,7 +3975,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			allyDedupeLogged[(fieldIndex, ally)] = tick;
-			Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-ALLY-DEDUPE seat {player.ClientIndex} ally seat {ally} cell {center} field {fieldIndex} tick {tick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-ALLY-DEDUPE seat {player.ClientIndex} ally seat {ally} cell {center} field {fieldIndex} tick {tick}");
 #endif
 		}
 
@@ -4216,7 +4227,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (wantedMcvPrerequisite != null)
 				{
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 MCV due but not producible — wants prerequisite building {wantedMcvPrerequisite} at tick {world.WorldTick}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 MCV due but not producible — wants prerequisite building {wantedMcvPrerequisite} at tick {world.WorldTick}");
 #endif
 				}
 				return;
@@ -4240,12 +4252,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				CommitExpansionRequest(mcvType, selectedSite, selectedClaim, requestId);
 #if CAMEO_DEV_LOGGING
 			if (YardRampOn)
-				Log.Write("debug", $"AI ({player.ClientIndex}): RM-03 ramp floor {rampFloor} vs target {preRampTarget} / cover {coverFloor}: "
-					+ (YardRamp.Material(rampFloor, preRampTarget, coverFloor) ? "material" : "immaterial") + $" at tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): RM-03 ramp floor {rampFloor} vs target {preRampTarget} / cover {coverFloor}: "
+						+ (YardRamp.Material(rampFloor, preRampTarget, coverFloor) ? "material" : "immaterial") + $" at tick {world.WorldTick}");
 
-			var line = $"AI ({player.ClientIndex}): greedy MCV request {mcvType}: {active} active yards/MCVs, {queued} queued, cash {CashLedger.Bank(resources)}, at tick {world.WorldTick}";
-			Log.Write("debug", line);
-			OpenRA.Mods.CA.AIUtils.BotDebug(line);
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+			{
+				var line = $"AI ({player.ClientIndex}): greedy MCV request {mcvType}: {active} active yards/MCVs, {queued} queued, cash {CashLedger.Bank(resources)}, at tick {world.WorldTick}";
+				Log.Write("debug", line);
+				OpenRA.Mods.CA.AIUtils.BotDebug(line);
+			}
 #endif
 		}
 
@@ -4259,7 +4275,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (Info.BaseVehiclesAtBase && baseCenter.HasValue && RoleOf(mcv.Info) == McvRole.BaseBuilding)
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): BEV {mcv.Info.Name} {mcv.ActorID} deploys at the base {baseCenter.Value} (not a construction MCV, not a refinery) at tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): BEV {mcv.Info.Name} {mcv.ActorID} deploys at the base {baseCenter.Value} (not a construction MCV, not a refinery) at tick {world.WorldTick}");
 #endif
 				return baseCenter;
 			}
@@ -4327,7 +4344,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					if (landUnreachableLogged.Add(f.Index))
 					{
 #if CAMEO_DEV_LOGGING
-						Log.Write("debug", $"AI ({player.ClientIndex}): LC3 field {f.Index} at {f.Center} is not reachable for {mcv.Info.Name} ({locomotor.Info.Name}) from {mcv.Location} at tick {tick}");
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+							Log.Write("debug", $"AI ({player.ClientIndex}): LC3 field {f.Index} at {f.Center} is not reachable for {mcv.Info.Name} ({locomotor.Info.Name}) from {mcv.Location} at tick {tick}");
 #endif
 					}
 
@@ -4344,7 +4362,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					{
 						RecordFieldRejected(mcv, f, tick);
 #if CAMEO_DEV_LOGGING
-						Log.Write("debug", $"AI ({player.ClientIndex}): BZ field {f.Index} at {f.Center} parked {Info.ParkTicks} ticks — no deployable cell in the annulus for {mcv.Info.Name} at tick {tick}");
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+							Log.Write("debug", $"AI ({player.ClientIndex}): BZ field {f.Index} at {f.Center} parked {Info.ParkTicks} ticks — no deployable cell in the annulus for {mcv.Info.Name} at tick {tick}");
 #endif
 					}
 
@@ -4425,7 +4444,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					rejected.Add(s.Index);
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI ({player.ClientIndex}): MS-0 field {s.Index} at {s.Center} has no route around the enemy zones for {mcv.Info.Name} {mcv.ActorID} at {mcv.Location}, tick {tick}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): MS-0 field {s.Index} at {s.Center} has no route around the enemy zones for {mcv.Info.Name} {mcv.ActorID} at {mcv.Location}, tick {tick}");
 #endif
 					continue;
 				}
@@ -4437,7 +4457,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					rejected.Add(s.Index);
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI ({player.ClientIndex}): M2D field {s.Index} at {s.Center}: more than {BotMcvPlan.MaxPlanVia} waypoints after thinning for {mcv.Info.Name} {mcv.ActorID}, not reachable on this ask, tick {tick}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): M2D field {s.Index} at {s.Center}: more than {BotMcvPlan.MaxPlanVia} waypoints after thinning for {mcv.Info.Name} {mcv.ActorID}, not reachable on this ask, tick {tick}");
 #endif
 					continue;
 				}
@@ -4448,7 +4469,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					parkedUntil[s.Index] = tick + Info.ParkTicks;
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI ({player.ClientIndex}): LC3 parked field {s.Index} at {s.Center} for {Info.ParkTicks} ticks: handed to an idle MCV more than {Info.McvMaxSiteHandouts} times in a row, no yard founded, at tick {tick}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): LC3 parked field {s.Index} at {s.Center} for {Info.ParkTicks} ticks: handed to an idle MCV more than {Info.McvMaxSiteHandouts} times in a row, no yard founded, at tick {tick}");
 #endif
 					continue;
 				}
@@ -4474,7 +4496,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					mcvIssuer.SetVia(mcv.ActorID, planVia);
 
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): EX-3 MCV {mcv.Info.Name} at {mcv.Location} sent to field {s.Index} at {s.Center}: value {s.Value}, hops {s.Hops}, safety {s.Safety:F2}, hand-out {mcvHandout.Count}{(safe != null ? McvSafeZoneNote(safe, mcv, s) : string.Empty)} at tick {tick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): EX-3 MCV {mcv.Info.Name} at {mcv.Location} sent to field {s.Index} at {s.Center}: value {s.Value}, hops {s.Hops}, safety {s.Safety:F2}, hand-out {mcvHandout.Count}{(safe != null ? McvSafeZoneNote(safe, mcv, s) : string.Empty)} at tick {tick}");
 #endif
 				if (McvDeployFailParkOn && safe != null)
 					NoteMcvHandout(mcv, McvHandoutKind.Field, s.Index, s.Center, tick);
@@ -5173,9 +5196,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					claimField = null;
 					wantsRefinery = false;
 #if CAMEO_DEV_LOGGING
-					var parked = $"AI ({player.ClientIndex}): EX-2 parked field {want.Index} at {want.Center} for {Info.ParkTicks} ticks: {now} refinery(ies) built without claiming it, at tick {world.WorldTick}";
-					Log.Write("debug", parked);
-					OpenRA.Mods.CA.AIUtils.BotDebug(parked);
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					{
+						var parked = $"AI ({player.ClientIndex}): EX-2 parked field {want.Index} at {want.Center} for {Info.ParkTicks} ticks: {now} refinery(ies) built without claiming it, at tick {world.WorldTick}";
+						Log.Write("debug", parked);
+						OpenRA.Mods.CA.AIUtils.BotDebug(parked);
+					}
 #endif
 				}
 			}
@@ -5187,10 +5213,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (Target is FieldScore t && t.Index != previous)
 			{
 #if CAMEO_DEV_LOGGING
-				var line = string.Format("AI ({0}): EX-0 target field {1} at {2}: value {3}, hops {4}, payback {5} ticks, threat {6}, score {7:F4} ({8} fields) at tick {9}",
-					player.ClientIndex, t.Index, t.Center, t.Value, t.Hops, t.PaybackTicks, t.Threat, t.Score, scores.Count, world.WorldTick);
-				Log.Write("debug", line);
-				OpenRA.Mods.CA.AIUtils.BotDebug(line);
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				{
+					var line = string.Format("AI ({0}): EX-0 target field {1} at {2}: value {3}, hops {4}, payback {5} ticks, threat {6}, score {7:F4} ({8} fields) at tick {9}",
+						player.ClientIndex, t.Index, t.Center, t.Value, t.Hops, t.PaybackTicks, t.Threat, t.Score, scores.Count, world.WorldTick);
+					Log.Write("debug", line);
+					OpenRA.Mods.CA.AIUtils.BotDebug(line);
+				}
 #endif
 			}
 
@@ -5813,7 +5842,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			lastLinkWantOffReason = reason;
 			nextLinkWantOffLogTick = now + 1500;
-			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-WANT off, reason {reason}, hops {(targetHops.HasValue ? targetHops.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "none")}, claimable anchors in reach {claimable}, link building {linkName ?? "none"}, tick {now}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-WANT off, reason {reason}, hops {(targetHops.HasValue ? targetHops.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : "none")}, claimable anchors in reach {claimable}, link building {linkName ?? "none"}, tick {now}");
 #endif
 		}
 
@@ -5846,7 +5876,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			lastCrawlSwitchState = state;
-			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-SWITCHES {state}, tick {now}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-SWITCHES {state}, tick {now}");
 #endif
 		}
 
@@ -5996,7 +6027,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					lastCrawlRefusal = "beyond crawl cap";
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ADVANCE not started toward field {Target.Value.Index} at {Target.Value.Center}: beyond the crawl cap {CrawlMaxDistanceCells()} of every own yard, at tick {world.WorldTick}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ADVANCE not started toward field {Target.Value.Index} at {Target.Value.Center}: beyond the crawl cap {CrawlMaxDistanceCells()} of every own yard, at tick {world.WorldTick}");
 #endif
 				}
 
@@ -6069,7 +6101,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					wantedLinkBuilding = null;
 					frontSafety.ResetCorridor();
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-PAUSE ended: target field {Target.Value.Index} parked for {Info.CrawlPauseParkTicks} ticks after a pause of {CrawlMaxPauseTicks()} ticks ({safetyRefusal}), at tick {pauseTick}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-PAUSE ended: target field {Target.Value.Index} parked for {Info.CrawlPauseParkTicks} ticks after a pause of {CrawlMaxPauseTicks()} ticks ({safetyRefusal}), at tick {pauseTick}");
 #endif
 					return;
 				}
@@ -6134,13 +6167,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					lastCrawlRefusal = reason;
 #if CAMEO_DEV_LOGGING
-					var refusal = string.Format(
-						"AI ({0}): TF-1 crawl link {1} REFUSED ({2}) target {3} aim {4} distSq {5} paid {6}/{7} count {8}/{9} stall {10} at tick {11}",
-						player.ClientIndex, link.Info.Name, reason, Target.Value.Center, crawlTargetEdge, distanceSq,
-						crawlAllowance.PaidCost, Info.OptionalLinkCostAllowance, crawlAllowance.PaidCount,
-						Info.OptionalLinkCountAllowance, crawlAllowance.NonprogressReplans, world.WorldTick);
-					Log.Write("debug", refusal);
-					OpenRA.Mods.CA.AIUtils.BotDebug(refusal);
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					{
+						var refusal = string.Format(
+							"AI ({0}): TF-1 crawl link {1} REFUSED ({2}) target {3} aim {4} distSq {5} paid {6}/{7} count {8}/{9} stall {10} at tick {11}",
+							player.ClientIndex, link.Info.Name, reason, Target.Value.Center, crawlTargetEdge, distanceSq,
+							crawlAllowance.PaidCost, Info.OptionalLinkCostAllowance, crawlAllowance.PaidCount,
+							Info.OptionalLinkCountAllowance, crawlAllowance.NonprogressReplans, world.WorldTick);
+						Log.Write("debug", refusal);
+						OpenRA.Mods.CA.AIUtils.BotDebug(refusal);
+					}
 #endif
 				}
 
@@ -6153,13 +6189,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			OpenCrawlAdmission();
 			crawlFrontierAnchor = FrontierAnchor(buildingTiles, crawlTargetEdge);
 #if CAMEO_DEV_LOGGING
-			var admitted = string.Format(
-				"AI ({0}): TF-1 crawl link {1} ADMITTED{2} target {3} aim {4} distSq {5} paid {6}/{7} count {8}/{9} at tick {10}",
-				player.ClientIndex, link.Info.Name, mandatoryPower ? " (mandatory power)" : "",
-				Target.Value.Center, crawlTargetEdge, distanceSq, crawlAllowance.PaidCost,
-				Info.OptionalLinkCostAllowance, crawlAllowance.PaidCount, Info.OptionalLinkCountAllowance, world.WorldTick);
-			Log.Write("debug", admitted);
-			OpenRA.Mods.CA.AIUtils.BotDebug(admitted);
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+			{
+				var admitted = string.Format(
+					"AI ({0}): TF-1 crawl link {1} ADMITTED{2} target {3} aim {4} distSq {5} paid {6}/{7} count {8}/{9} at tick {10}",
+					player.ClientIndex, link.Info.Name, mandatoryPower ? " (mandatory power)" : "",
+					Target.Value.Center, crawlTargetEdge, distanceSq, crawlAllowance.PaidCost,
+					Info.OptionalLinkCostAllowance, crawlAllowance.PaidCount, Info.OptionalLinkCountAllowance, world.WorldTick);
+				Log.Write("debug", admitted);
+				OpenRA.Mods.CA.AIUtils.BotDebug(admitted);
+			}
 #endif
 		}
 
@@ -6244,11 +6283,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					crawlParkedUntil[Target.Value.Index] = tick + Info.LossParkTicks;
 					crawlParkWhy.Remove(Target.Value.Index);
 #if CAMEO_DEV_LOGGING
-					var parked = string.Format(
-						"AI ({0}): CRAWL-SAFETY parked target field {1} for {2} ticks — {3} links lost near {4} at tick {5}",
-						player.ClientIndex, Target.Value.Index, Info.LossParkTicks, worst, hottest, tick);
-					Log.Write("debug", parked);
-					OpenRA.Mods.CA.AIUtils.BotDebug(parked);
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					{
+						var parked = string.Format(
+							"AI ({0}): CRAWL-SAFETY parked target field {1} for {2} ticks — {3} links lost near {4} at tick {5}",
+							player.ClientIndex, Target.Value.Index, Info.LossParkTicks, worst, hottest, tick);
+						Log.Write("debug", parked);
+						OpenRA.Mods.CA.AIUtils.BotDebug(parked);
+					}
 #endif
 					return RefuseSafety("route farmed");
 				}
@@ -6597,9 +6639,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			anchorOfferStreaks.Remove(anchor);
 			AnchorParkedObserved(anchor, "claim_fail", tick + Info.RefineryClaimFailParkTicks);
 #if CAMEO_DEV_LOGGING
-			var parked = $"AI ({player.ClientIndex}): REPAIR-B3 parked claim anchor {anchor} for {Info.RefineryClaimFailParkTicks} ticks ({reason}), at tick {tick}";
-			Log.Write("debug", parked);
-			OpenRA.Mods.CA.AIUtils.BotDebug(parked);
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+			{
+				var parked = $"AI ({player.ClientIndex}): REPAIR-B3 parked claim anchor {anchor} for {Info.RefineryClaimFailParkTicks} ticks ({reason}), at tick {tick}";
+				Log.Write("debug", parked);
+				OpenRA.Mods.CA.AIUtils.BotDebug(parked);
+			}
 #endif
 		}
 
@@ -7181,7 +7226,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				evaluatedSites.Clear();
 				coverageFirstBudgetDeferred = -1;
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): REPAIR-B3 coverage pass ceiling hit at tick {world.WorldTick}: refresh budget re-armed for the next pass");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): REPAIR-B3 coverage pass ceiling hit at tick {world.WorldTick}: refresh budget re-armed for the next pass");
 #endif
 			}
 
@@ -7198,24 +7244,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				CovDevSweepDone();
 #if CAMEO_DEV_LOGGING
-				var line = $"AI ({player.ClientIndex}): REPAIR-B3 coverage refresh complete at tick {world.WorldTick}: {anchors.Count} anchors, {coverageSweepScanned} anchor-scans, {coverageBudget.SitesEvaluated} sites, {coverageBudget.ProbesUsed} probes, {coverageBudget.DeferredCandidates} deferred candidates, {coverageBudget.CacheHits} witness cache hits";
-				Log.Write("debug", line);
-				OpenRA.Mods.CA.AIUtils.BotDebug(line);
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				{
+					var line = $"AI ({player.ClientIndex}): REPAIR-B3 coverage refresh complete at tick {world.WorldTick}: {anchors.Count} anchors, {coverageSweepScanned} anchor-scans, {coverageBudget.SitesEvaluated} sites, {coverageBudget.ProbesUsed} probes, {coverageBudget.DeferredCandidates} deferred candidates, {coverageBudget.CacheHits} witness cache hits";
+					Log.Write("debug", line);
+					OpenRA.Mods.CA.AIUtils.BotDebug(line);
+				}
 #endif
 			}
 
 			if (coverageFirstBudgetDeferred >= 0 && hadFirstBudgetDeferred < 0)
 			{
 #if CAMEO_DEV_LOGGING
-				var line = $"AI ({player.ClientIndex}): REPAIR-B3 coverage refresh ceiling reached at tick {world.WorldTick}: anchor {coverageFirstBudgetDeferred} first deferred, {coverageBudget.SitesEvaluated}/{coverageBudget.SiteLimit} sites, {coverageBudget.ProbesUsed}/{coverageBudget.ProbeLimit} probes spent; {coveragePendingAnchors} anchors stay Unknown until the next refresh";
-				Log.Write("debug", line);
-				OpenRA.Mods.CA.AIUtils.BotDebug(line);
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				{
+					var line = $"AI ({player.ClientIndex}): REPAIR-B3 coverage refresh ceiling reached at tick {world.WorldTick}: anchor {coverageFirstBudgetDeferred} first deferred, {coverageBudget.SitesEvaluated}/{coverageBudget.SiteLimit} sites, {coverageBudget.ProbesUsed}/{coverageBudget.ProbeLimit} probes spent; {coveragePendingAnchors} anchors stay Unknown until the next refresh";
+					Log.Write("debug", line);
+					OpenRA.Mods.CA.AIUtils.BotDebug(line);
+				}
 #endif
 			}
 			else if (!coverageBudget.TickProbesOpen && coveragePendingAnchors > 0)
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): REPAIR-B3 coverage tick pacing at tick {world.WorldTick}: {coveragePendingAnchors} anchors pending, resume at cursor {coverageCursor}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): REPAIR-B3 coverage tick pacing at tick {world.WorldTick}: {coveragePendingAnchors} anchors pending, resume at cursor {coverageCursor}");
 #endif
 			}
 
@@ -7319,9 +7372,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				anchorStuck = (null, 0, refineryCells.Count);
 				AnchorParkedObserved(anchor, "stuck", tick + Info.ParkTicks);
 #if CAMEO_DEV_LOGGING
-				var parked = $"AI ({player.ClientIndex}): REF-1 parked anchor {anchor} for {Info.ParkTicks} ticks: wanted {replans} re-plans with no refinery placed, at tick {tick}";
-				Log.Write("debug", parked);
-				OpenRA.Mods.CA.AIUtils.BotDebug(parked);
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				{
+					var parked = $"AI ({player.ClientIndex}): REF-1 parked anchor {anchor} for {Info.ParkTicks} ticks: wanted {replans} re-plans with no refinery placed, at tick {tick}";
+					Log.Write("debug", parked);
+					OpenRA.Mods.CA.AIUtils.BotDebug(parked);
+				}
 #endif
 				return;
 			}
@@ -7338,9 +7394,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			lastIdleReason = reason;
 #if CAMEO_DEV_LOGGING
-			var line = $"AI ({player.ClientIndex}): EX-0 no target at tick {world.WorldTick}: {reason}";
-			Log.Write("debug", line);
-			OpenRA.Mods.CA.AIUtils.BotDebug(line);
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+			{
+				var line = $"AI ({player.ClientIndex}): EX-0 no target at tick {world.WorldTick}: {reason}";
+				Log.Write("debug", line);
+				OpenRA.Mods.CA.AIUtils.BotDebug(line);
+			}
 #endif
 		}
 

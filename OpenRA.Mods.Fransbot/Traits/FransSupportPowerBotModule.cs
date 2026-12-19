@@ -139,7 +139,10 @@ namespace OpenRA.Mods.Common.Traits
 			foreach (var decision in Info.Decisions)
 				powerDecisions[decision.OrderName] = decision;
 
-			FransBotLog.BotDebug(world, "{0}: FransSupportPower FAIR-INTEL NUKE FALLBACK enabled with {1} decision(s); coordinator-owned powers are exposed as readiness/targeting/fire services and are never launched autonomously. FAIR-INTEL NUKE still uses only visible/persistently remembered enemy structures.", player.ResolvedPlayerName, powerDecisions.Count);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: FransSupportPower FAIR-INTEL NUKE FALLBACK enabled with {1} decision(s); coordinator-owned powers are exposed as readiness/targeting/fire services and are never launched autonomously. FAIR-INTEL NUKE still uses only visible/persistently remembered enemy structures.", player.ResolvedPlayerName, powerDecisions.Count);
 		}
 
 		void IBotTick.BotTick(IBot bot)
@@ -166,7 +169,10 @@ namespace OpenRA.Mods.Common.Traits
 
 				if (powerDecision == null)
 				{
-					FransBotLog.BotDebug(world, "{0}: FransSupportPower cannot find decision for {1}.", player.ResolvedPlayerName, sp.Info.OrderName);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world, "{0}: FransSupportPower cannot find decision for {1}.", player.ResolvedPlayerName, sp.Info.OrderName);
 					continue;
 				}
 
@@ -176,21 +182,30 @@ namespace OpenRA.Mods.Common.Traits
 					attackLocation = FindFairIntelNukeAttackLocation(powerDecision, out var nukeScore, out var knownStructures, out var rememberedStructures);
 					if (attackLocation == null)
 					{
-						FransBotLog.BotDebug(world, "{0}: FransSupportPower FAIR-INTEL NUKE found no known enemy-structure cluster above attractiveness {1}; {2} known structure contact(s), {3} remembered-only. Delaying rescan.",
-							player.ResolvedPlayerName, powerDecision.MinimumAttractiveness, knownStructures, rememberedStructures);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world, "{0}: FransSupportPower FAIR-INTEL NUKE found no known enemy-structure cluster above attractiveness {1}; {2} known structure contact(s), {3} remembered-only. Delaying rescan.",
+								player.ResolvedPlayerName, powerDecision.MinimumAttractiveness, knownStructures, rememberedStructures);
 						waitingPowers[sp] += powerDecision.GetNextScanTime(world);
 						continue;
 					}
 
-					FransBotLog.BotDebug(world, "{0}: FransSupportPower FAIR-INTEL NUKE selected {1}, score {2}, from {3} known enemy structure contact(s) ({4} remembered-only).",
-						player.ResolvedPlayerName, attackLocation.Value, nukeScore, knownStructures, rememberedStructures);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world, "{0}: FransSupportPower FAIR-INTEL NUKE selected {1}, score {2}, from {3} known enemy structure contact(s) ({4} remembered-only).",
+							player.ResolvedPlayerName, attackLocation.Value, nukeScore, knownStructures, rememberedStructures);
 				}
 				else
 				{
 					attackLocation = FindDeterministicCoarseAttackLocation(sp);
 					if (attackLocation == null)
 					{
-						FransBotLog.BotDebug(world, "{0}: FransSupportPower found no coarse target for {1}; delaying rescan.", player.ResolvedPlayerName, sp.Info.OrderName);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world, "{0}: FransSupportPower found no coarse target for {1}; delaying rescan.", player.ResolvedPlayerName, sp.Info.OrderName);
 						waitingPowers[sp] += powerDecision.GetNextScanTime(world);
 						continue;
 					}
@@ -198,12 +213,18 @@ namespace OpenRA.Mods.Common.Traits
 					attackLocation = FindFineAttackLocation(sp, attackLocation.Value);
 					if (attackLocation == null)
 					{
-						FransBotLog.BotDebug(world, "{0}: FransSupportPower found no final target for {1}; delaying rescan.", player.ResolvedPlayerName, sp.Info.OrderName);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world, "{0}: FransSupportPower found no final target for {1}; delaying rescan.", player.ResolvedPlayerName, sp.Info.OrderName);
 						waitingPowers[sp] += powerDecision.GetNextScanTime(world);
 						continue;
 					}
 
-					FransBotLog.BotDebug(world, "{0}: FransSupportPower selected deterministic target {1} for {2}.", player.ResolvedPlayerName, attackLocation.Value, sp.Info.OrderName);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world, "{0}: FransSupportPower selected deterministic target {1} for {2}.", player.ResolvedPlayerName, attackLocation.Value, sp.Info.OrderName);
 				}
 				waitingPowers[sp] += 10;
 				bot.QueueOrder(

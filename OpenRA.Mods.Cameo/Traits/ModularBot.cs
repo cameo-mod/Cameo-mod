@@ -383,7 +383,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			player = p;
 			ArmDangerFeed(p);
 #if CAMEO_DEV_LOGGING
-			defendReactions = new DefendReactionTracker(p.InternalName, line => Log.Write("perf", line));
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				defendReactions = new DefendReactionTracker(p.InternalName, line => Log.Write("perf", line));
 #endif
 			tickModules = p.PlayerActor.TraitsImplementing<IBotTick>().ToArray();
 			actionBudget = p.PlayerActor.TraitsImplementing<IBotActionBudget>().FirstEnabledTraitOrDefault();
@@ -445,7 +446,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				DroppedOrders++;
 				NotifyDisposition(true, dropped.Order, BotOrderOutcome.RefusedLocally);
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI {player.InternalName}: ORDERGATE DROPPED {dropped.Issuer ?? "?"} queued {dropped.Order.OrderString} (queue full {info.MaxQueuedOrders}; tick {world.WorldTick})");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI {player.InternalName}: ORDERGATE DROPPED {dropped.Issuer ?? "?"} queued {dropped.Order.OrderString} (queue full {info.MaxQueuedOrders}; tick {world.WorldTick})");
 #endif
 			}
 
@@ -726,7 +728,8 @@ namespace OpenRA.Mods.Cameo.Traits
 					StaleOrders++;
 					RecordLeaseConflict(BotModules.BotOrderVerdict.Stale, plan.Issuer, m.Holder, m.HolderToken, m.Unit, m.Order);
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI {player.InternalName}: ORDERGATE STALE {plan.Issuer ?? "?"} queued {m.Order.OrderString} for {m.Unit.Info.Name} {m.Unit.ActorID} under an older lease; now token {m.HolderToken} rev {m.HolderRevision} (tick {world.WorldTick})");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI {player.InternalName}: ORDERGATE STALE {plan.Issuer ?? "?"} queued {m.Order.OrderString} for {m.Unit.Info.Name} {m.Unit.ActorID} under an older lease; now token {m.HolderToken} rev {m.HolderRevision} (tick {world.WorldTick})");
 #endif
 					continue;
 				}
@@ -745,8 +748,11 @@ namespace OpenRA.Mods.Cameo.Traits
 					if (mcvLines == 1 || mcvLines % BotModules.LeaseConflictLimiter<Actor>.Every == 0)
 					{
 						if (mcvRefusedLine)
-							Log.Write("debug", $"AI {player.InternalName}: ORDERGATE MCV refused {plan.Issuer} {m.Order.OrderString} {m.Unit.Info.Name} {m.Unit.ActorID} (tick {world.WorldTick}; held by {m.Holder ?? "none"}; line {mcvLines} of this kind, issuer and order)");
-						else
+						{
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"AI {player.InternalName}: ORDERGATE MCV refused {plan.Issuer} {m.Order.OrderString} {m.Unit.Info.Name} {m.Unit.ActorID} (tick {world.WorldTick}; held by {m.Holder ?? "none"}; line {mcvLines} of this kind, issuer and order)");
+						}
+						else if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 							Log.Write("debug", $"AI {player.InternalName}: ORDERGATE MCV unattributed {m.Order.OrderString} {m.Unit.Info.Name} {m.Unit.ActorID} (tick {world.WorldTick}; held by {m.Holder ?? "none"}; line {mcvLines} of this kind, issuer and order)");
 					}
 				}
@@ -758,7 +764,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (first)
 				{
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI {player.InternalName}: ORDERGATE {verdict.ToString().ToUpperInvariant()} {plan.Issuer ?? "?"} ordered {m.Unit.Info.Name} {m.Unit.ActorID} ({m.Order.OrderString}) held by {m.Holder} (tick {world.WorldTick}; first of this pair)");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI {player.InternalName}: ORDERGATE {verdict.ToString().ToUpperInvariant()} {plan.Issuer ?? "?"} ordered {m.Unit.Info.Name} {m.Unit.ActorID} ({m.Order.OrderString}) held by {m.Holder} (tick {world.WorldTick}; first of this pair)");
 #endif
 				}
 
@@ -769,7 +776,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (earlier != null && gate.CrossedPairs[(earlier, plan.Issuer)] == 1)
 				{
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI {player.InternalName}: ORDERGATE CROSSED {earlier} then {plan.Issuer} ordered {m.Unit.Info.Name} {m.Unit.ActorID} within {ri.CrossedOrderWindowTicks} ticks (tick {world.WorldTick}; first of this pair)");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI {player.InternalName}: ORDERGATE CROSSED {earlier} then {plan.Issuer} ordered {m.Unit.Info.Name} {m.Unit.ActorID} within {ri.CrossedOrderWindowTicks} ticks (tick {world.WorldTick}; first of this pair)");
 #endif
 				}
 			}
@@ -896,7 +904,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				{
 					dispatchLatency.Close(dispatchRows);
 					foreach (var row in dispatchRows)
-						Log.Write("debug", $"AI {player.InternalName}: dispatch_latency window_end={world.WorldTick} issuer={row.Issuer} n={row.Count} max={row.Max} p95={row.P95} window=250");
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+							Log.Write("debug", $"AI {player.InternalName}: dispatch_latency window_end={world.WorldTick} issuer={row.Issuer} n={row.Count} max={row.Max} p95={row.P95} window=250");
 					dispatchRows.Clear();
 				}
 
@@ -1008,7 +1017,8 @@ namespace OpenRA.Mods.Cameo.Traits
 
 #if CAMEO_DEV_LOGGING
 					if (BotOrderSource.Depth != 0)
-						Log.Write("debug", $"AI {player.InternalName}: ORDERSOURCE depth {BotOrderSource.Depth} after {issuer} (tick {world.WorldTick})");
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+							Log.Write("debug", $"AI {player.InternalName}: ORDERSOURCE depth {BotOrderSource.Depth} after {issuer} (tick {world.WorldTick})");
 #endif
 					issuer = null;
 				}
@@ -1047,10 +1057,11 @@ namespace OpenRA.Mods.Cameo.Traits
 			var label = ModuleLabel(t);
 			tickModuleCalls.Add((label, ticks));
 			if (info.ModuleSpikeLogMs > 0 && ticks * 1000 >= info.ModuleSpikeLogMs * Stopwatch.Frequency)
-				Log.Write("debug", string.Format(System.Globalization.CultureInfo.InvariantCulture,
-					"[BOT-MODULE-SPIKE][WT {0}] seat={1}#{2} module={3} = {4:F1} ms {5} jit[methods={6} ms={7:F1}]",
-					world.WorldTick, player.InternalName, player.PlayerActor.ActorID, label, Ms(ticks), gcStart.Since(),
-					lastCallJit.Methods, TimeSpan.FromTicks(lastCallJit.Ticks).TotalMilliseconds));
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", string.Format(System.Globalization.CultureInfo.InvariantCulture,
+						"[BOT-MODULE-SPIKE][WT {0}] seat={1}#{2} module={3} = {4:F1} ms {5} jit[methods={6} ms={7:F1}]",
+						world.WorldTick, player.InternalName, player.PlayerActor.ActorID, label, Ms(ticks), gcStart.Since(),
+						lastCallJit.Methods, TimeSpan.FromTicks(lastCallJit.Ticks).TotalMilliseconds));
 		}
 
 		// One line when a whole bot tick (visit) is slow: the modules' share, the order drain, and the remainder (queue delivery, slot phase,
@@ -1076,14 +1087,15 @@ namespace OpenRA.Mods.Cameo.Traits
 					overheadTotalMaxTicks = overhead;
 			}
 
-			if (info.ModuleSpikeLogMs > 0 && totalTicks * 1000 >= info.ModuleSpikeLogMs * Stopwatch.Frequency)
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world) && info.ModuleSpikeLogMs > 0 && totalTicks * 1000 >= info.ModuleSpikeLogMs * Stopwatch.Frequency)
 			{
 				var worst = string.Join(", ", tickModuleCalls.OrderByDescending(c => c.Ticks).Take(3)
 					.Select(c => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}={1:F1}ms", c.Name, Ms(c.Ticks))));
-				Log.Write("debug", string.Format(System.Globalization.CultureInfo.InvariantCulture,
-					"[BOT-TICK-SPIKE][WT {0}] seat={1}#{2} mode={3} total={4:F1} ms modules={5:F1} drain={6:F1} other={7:F1} worst: {8} {9}",
-					world.WorldTick, player.InternalName, player.PlayerActor.ActorID, seat == null ? "ungated" : seat.Gated ? "gated" : "n1",
-					Ms(totalTicks), Ms(tickModuleTicks), Ms(drainTicks), Ms(totalTicks - tickModuleTicks - drainTicks), worst, gcStart.Since()));
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", string.Format(System.Globalization.CultureInfo.InvariantCulture,
+						"[BOT-TICK-SPIKE][WT {0}] seat={1}#{2} mode={3} total={4:F1} ms modules={5:F1} drain={6:F1} other={7:F1} worst: {8} {9}",
+						world.WorldTick, player.InternalName, player.PlayerActor.ActorID, seat == null ? "ungated" : seat.Gated ? "gated" : "n1",
+						Ms(totalTicks), Ms(tickModuleTicks), Ms(drainTicks), Ms(totalTicks - tickModuleTicks - drainTicks), worst, gcStart.Since()));
 			}
 
 			tickModuleTicks = 0;
@@ -1129,6 +1141,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		// Game end (final = true): one line per module over the whole game.
 		void ReportModuleTiming(bool final)
 		{
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				return;
+
 			var map = final ? moduleTotal : moduleWindow;
 			if (map.Count == 0)
 				return;
@@ -1147,19 +1162,21 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (final)
 			{
 				foreach (var m in rows)
-					Log.Write("perf", string.Format(System.Globalization.CultureInfo.InvariantCulture,
-						"{0} scope=game module={1} total_ms={2:F1} calls={3} max_ms={4:F2} ge10ms={5}"
-						+ " ge5ms={6} ge5ms_after10={7} alloc_kb={8:F0} alloc_max_kb={9:F0} alloc_proc_kb={10:F0} go_calls={11} go_ms={12:F1} go_alloc_kb={13:F0}"
-						+ " jit_ms={14:F1} jit_methods={15} jit_ms_ge5_after10={16:F1}",
-						head, m.Name, Ms(m.Stat.Ticks), m.Stat.Calls, Ms(m.Stat.MaxTicks), m.Stat.Over10Ms,
-						m.Stat.Over5Ms, m.Stat.Over5MsAfter10, Kb(m.Stat.AllocBytes), Kb(m.Stat.AllocMaxBytes), Kb(m.Stat.AllocProcBytes),
-						m.Stat.GoCalls, Ms(m.Stat.GoTicks), Kb(m.Stat.GoAllocBytes),
-						TimeSpan.FromTicks(m.Stat.JitTicks).TotalMilliseconds, m.Stat.JitMethods, TimeSpan.FromTicks(m.Stat.JitTicksOver5After10).TotalMilliseconds));
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("perf", string.Format(System.Globalization.CultureInfo.InvariantCulture,
+							"{0} scope=game module={1} total_ms={2:F1} calls={3} max_ms={4:F2} ge10ms={5}"
+							+ " ge5ms={6} ge5ms_after10={7} alloc_kb={8:F0} alloc_max_kb={9:F0} alloc_proc_kb={10:F0} go_calls={11} go_ms={12:F1} go_alloc_kb={13:F0}"
+							+ " jit_ms={14:F1} jit_methods={15} jit_ms_ge5_after10={16:F1}",
+							head, m.Name, Ms(m.Stat.Ticks), m.Stat.Calls, Ms(m.Stat.MaxTicks), m.Stat.Over10Ms,
+							m.Stat.Over5Ms, m.Stat.Over5MsAfter10, Kb(m.Stat.AllocBytes), Kb(m.Stat.AllocMaxBytes), Kb(m.Stat.AllocProcBytes),
+							m.Stat.GoCalls, Ms(m.Stat.GoTicks), Kb(m.Stat.GoAllocBytes),
+							TimeSpan.FromTicks(m.Stat.JitTicks).TotalMilliseconds, m.Stat.JitMethods, TimeSpan.FromTicks(m.Stat.JitTicksOver5After10).TotalMilliseconds));
 
 				// One row for the time no module timer sees (2c d): whole bot tick - modules - order drain.
-				Log.Write("perf", string.Format(System.Globalization.CultureInfo.InvariantCulture,
-					"{0} scope=game module=ModularBot.overhead total_ms={1:F1} calls={2} max_ms={3:F2} go_ms={4:F1}",
-					head, Ms(overheadTotalTicks), overheadTotalVisits, Ms(overheadTotalMaxTicks), Ms(overheadGoTicks)));
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("perf", string.Format(System.Globalization.CultureInfo.InvariantCulture,
+						"{0} scope=game module=ModularBot.overhead total_ms={1:F1} calls={2} max_ms={3:F2} go_ms={4:F1}",
+						head, Ms(overheadTotalTicks), overheadTotalVisits, Ms(overheadTotalMaxTicks), Ms(overheadGoTicks)));
 			}
 			else
 			{
@@ -1169,13 +1186,16 @@ namespace OpenRA.Mods.Cameo.Traits
 					m.Stat.Over5Ms, m.Stat.Over5MsAfter10, Kb(m.Stat.AllocBytes), Kb(m.Stat.AllocMaxBytes), m.Stat.GoCalls, Kb(m.Stat.GoAllocBytes))));
 				var line = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} scope=window total_ms={1:F1} calls={2} top: {3}",
 					head, rows.Sum(m => Ms(m.Stat.Ticks)), rows.Sum(m => m.Stat.Calls), top);
-				Log.Write("perf", line);
-				Log.Write("debug", line);
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("perf", line);
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", line);
 
 				// 2c (d): the overhead of the window as its own row, so the top list and its format stay as they were.
-				Log.Write("perf", string.Format(System.Globalization.CultureInfo.InvariantCulture,
-					"{0} scope=window_overhead overhead_ms={1:F1} ticks={2} max_ms={3:F2} go_ms={4:F1}",
-					head, Ms(overheadWindowTicks), overheadWindowVisits, Ms(overheadWindowMaxTicks), Ms(overheadGoWindowTicks)));
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("perf", string.Format(System.Globalization.CultureInfo.InvariantCulture,
+						"{0} scope=window_overhead overhead_ms={1:F1} ticks={2} max_ms={3:F2} go_ms={4:F1}",
+						head, Ms(overheadWindowTicks), overheadWindowVisits, Ms(overheadWindowMaxTicks), Ms(overheadGoWindowTicks)));
 				overheadGoWindowTicks = 0;
 				overheadWindowTicks = 0;
 				overheadWindowVisits = 0;

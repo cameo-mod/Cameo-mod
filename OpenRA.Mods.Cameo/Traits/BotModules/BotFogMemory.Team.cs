@@ -240,7 +240,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
-			Log.Write("debug", $"HARV-COUNTS DIFF tick={tick} player={viewer.PlayerName} indices={harvesterView.Length} compare={info.VerifyTeamMemory} differing={differing} remembered_more={rememberedMore} live_more={liveMore} team={harvesterViewTeam} builds={harvesterBuilds} max_records={harvesterWindowRecords} build_ms_window_max={harvesterWindowMaxMs:F3}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(viewer.World))
+				Log.Write("debug", $"HARV-COUNTS DIFF tick={tick} player={viewer.PlayerName} indices={harvesterView.Length} compare={info.VerifyTeamMemory} differing={differing} remembered_more={rememberedMore} live_more={liveMore} team={harvesterViewTeam} builds={harvesterBuilds} max_records={harvesterWindowRecords} build_ms_window_max={harvesterWindowMaxMs:F3}");
 			harvesterWindowMaxMs = 0;
 			harvesterBuilds = 0;
 			harvesterWindowRecords = 0;

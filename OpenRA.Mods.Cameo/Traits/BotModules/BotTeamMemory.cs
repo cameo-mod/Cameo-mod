@@ -351,7 +351,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (tick - lastDeclineLogTick >= 250)
 			{
 				lastDeclineLogTick = tick;
-				Log.Write("debug", $"TEAM-MEMORY declined tick={tick} why={why} members={members.Count} budget={PassBudget} declined_total={declinedPasses}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(members.Count == 0 ? null : members[0].Player.World))
+					Log.Write("debug", $"TEAM-MEMORY declined tick={tick} why={why} members={members.Count} budget={PassBudget} declined_total={declinedPasses}");
 			}
 #endif
 		}
@@ -476,12 +477,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (tick - lastTotalsLogTick >= 600)
 			{
 				lastTotalsLogTick = tick;
-				Log.Write("debug", $"TEAM-MEMORY totals tick={tick} passes={passes} frozen_walks={frozenWalks} top_ups={topUps} declined={declinedPasses} living={living.Count} region_rollups_built={RegionRollupsBuilt()} region_rollups_shared={RegionRollupsShared()}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"TEAM-MEMORY totals tick={tick} passes={passes} frozen_walks={frozenWalks} top_ups={topUps} declined={declinedPasses} living={living.Count} region_rollups_built={RegionRollupsBuilt()} region_rollups_shared={RegionRollupsShared()}");
 			}
 
 			var ms = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 			if (ms >= 1.0)
-				Log.Write("debug", $"TEAM-MEMORY pass tick={tick} members={members.Count} living={living.Count} listed={visible.Count} frozen_work={work - visible.Count} ms={ms:F2} passes={passes} frozen_walks={frozenWalks} top_ups={topUps}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"TEAM-MEMORY pass tick={tick} members={members.Count} living={living.Count} listed={visible.Count} frozen_work={work - visible.Count} ms={ms:F2} passes={passes} frozen_walks={frozenWalks} top_ups={topUps}");
 #endif
 		}
 
@@ -491,6 +494,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Counting only: nothing here feeds a decision, and no order matters (the lines carry the ids).
 		void CompareWith(World world, OpenRA.Player enemy, Dictionary<uint, ObservedActor> own)
 		{
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				return;
+
 			if (!covered.TryGetValue(enemy, out var owner))
 				return;
 
@@ -552,7 +558,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (tick - lastVerifyLogTick >= 250)
 			{
 				lastVerifyLogTick = tick;
-				Log.Write("debug", $"TEAM-MEMORY verify tick={tick} generation={core.Generation} compared={verifyCompared} missing_explained_by_ally_view={verifyMissingExplained} missing={verifyMissing} extra_live={verifyExtraLive} extra_frozen={verifyExtraFrozen} extra_carried={verifyExtraCarried} extra_unexplained={verifyExtraUnexplained} lines_suppressed={Math.Max(0, verifyLines - 20)}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"TEAM-MEMORY verify tick={tick} generation={core.Generation} compared={verifyCompared} missing_explained_by_ally_view={verifyMissingExplained} missing={verifyMissing} extra_live={verifyExtraLive} extra_frozen={verifyExtraFrozen} extra_carried={verifyExtraCarried} extra_unexplained={verifyExtraUnexplained} lines_suppressed={Math.Max(0, verifyLines - 20)}");
 				verifyCompared = verifyMissingExplained = verifyMissing = verifyExtraLive = verifyExtraFrozen = verifyExtraCarried = verifyExtraUnexplained = verifyLines = 0;
 			}
 		}

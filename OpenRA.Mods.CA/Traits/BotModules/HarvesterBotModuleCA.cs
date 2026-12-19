@@ -489,7 +489,8 @@ namespace OpenRA.Mods.CA.Traits
 		void HarvesterObserved(int live, int queued, int refineries, int need, HarvesterVerdict verdict)
 		{
 #if CAMEO_DEV_LOGGING
-			harvesterStream.Observe(world.WorldTick, player.ClientIndex, HarvesterPlan.SiteModule, live, queued, refineries, need, (int)verdict);
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				harvesterStream.Observe(world.WorldTick, player.ClientIndex, HarvesterPlan.SiteModule, live, queued, refineries, need, (int)verdict);
 #endif
 		}
 
@@ -1339,7 +1340,8 @@ namespace OpenRA.Mods.CA.Traits
 				if (!harvestAblationIgnoredLogged)
 				{
 					harvestAblationIgnoredLogged = true;
-					Log.Write("debug", $"AI ({player.ClientIndex}): the ablation of {AblationIds.HarvesterSingleOwner} has no effect while the harvester lane is migrated; the lease is still claimed.");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): the ablation of {AblationIds.HarvesterSingleOwner} has no effect while the harvester lane is migrated; the lease is still claimed.");
 				}
 #endif
 			}
