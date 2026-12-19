@@ -25,6 +25,9 @@ World:
 		Enabled: true
 	FrameProbeDev:
 Player:
+	# DEV manifest only. The shared BaseBuilder block requires genericbot for this probe.
+	BaseBuilderBotModuleCA@generic:
+		BbSpikeProbe: true
 	AiEconomyHealthRecorderDev:
 	# DEV-only economy knob (STAGGER_EVAL_PLAN_03 option B); inert unless launched with Cameo.DevCashBonus=Multi0:10,..
 	DevCashBonus:

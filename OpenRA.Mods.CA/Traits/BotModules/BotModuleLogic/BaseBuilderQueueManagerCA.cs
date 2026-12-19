@@ -3938,6 +3938,11 @@ namespace OpenRA.Mods.CA.Traits
 		(CPos? Location, int Gap, int Variant) LawRefineryPlacement(string actorType, bool distanceToBaseIsImportant, Actor producer,
 			CPos anchor, IReadOnlyCollection<CPos> fieldCells, int claimRadius, int claimFieldId = -1)
 		{
+#if CAMEO_DEV_LOGGING
+			var bbSpike = baseBuilder.BbSpikeActive;
+			bbSpike?.LawAttempt();
+			var lawStart = bbSpike != null ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
+#endif
 			var actorInfo = world.Map.Rules.Actors[actorType];
 			var bi = actorInfo.TraitInfoOrDefault<BuildingInfo>();
 			if (bi == null)
@@ -3976,6 +3981,9 @@ namespace OpenRA.Mods.CA.Traits
 				var flushVerdict = spacingLaw.RefineryFlushVerdictFor(claimFieldId, actorType, flushScratch, out var flushCapped);
 				if (flushVerdict == RefineryFlushVerdict.None && !flushCapped)
 				{
+#if CAMEO_DEV_LOGGING
+					bbSpike?.ProvenNone();
+#endif
 					AIUtils.BotDebug($"{player} law refinery {actorType}: no flush site at anchor {anchor} field {claimFieldId} (flush owner: None) at tick {world.WorldTick}");
 					return (null, -1, 0);
 				}
@@ -3987,6 +3995,9 @@ namespace OpenRA.Mods.CA.Traits
 						if (BaseBuilderQueueEvalCA.RefinerySiteLegal(world, player, resourceLayer, actorInfo, bi, producer, true, dockOffsets, valuable, f.TopLeft)
 							&& (!spacing || spacingLaw.RefinerySiteSpacingTier(f.TopLeft) != RefineryDemand.SpacingRefused))
 						{
+#if CAMEO_DEV_LOGGING
+							bbSpike?.OwnerServed();
+#endif
 							lastRefineryFlushBranch = "refinery_flush";
 							return (f.TopLeft, f.Gap, 0);
 						}
@@ -4005,9 +4016,19 @@ namespace OpenRA.Mods.CA.Traits
 			var rejectedDockResource = 0;
 			var rejectedDockExit = 0;
 			var rejectedGap = 0;
+#if CAMEO_DEV_LOGGING
+			var scanStart = bbSpike != null ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
+			long firstMove = 0;
+			try
+			{
+#endif
 			foreach (var cell in world.Map.FindTilesInAnnulus(anchor, 0, claimRadius)
 				.OrderBy(c => (c - anchor).LengthSquared).ThenBy(c => c.X).ThenBy(c => c.Y))
 			{
+#if CAMEO_DEV_LOGGING
+				if (bbSpike != null && scanned == 0)
+					firstMove = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 				scanned++;
 				if (!world.CanPlaceBuilding(cell, actorInfo, bi, null))
 				{
@@ -4094,6 +4115,14 @@ namespace OpenRA.Mods.CA.Traits
 
 			AIUtils.BotDebug($"{player} law refinery {actorType}: no site at anchor {anchor} — {scanned} scanned, {rejectedBuild} unbuildable, {rejectedFar} too-far, {rejectedDockResource} dock-on-resource, {rejectedDockExit} dock-no-exit, {rejectedGap} gap-illegal{(spacing ? ", " + rejectedSpacing + " spacing" : "")} at tick {world.WorldTick}");
 			return (null, -1, 0);
+#if CAMEO_DEV_LOGGING
+			}
+			finally
+			{
+				bbSpike?.FallbackComplete(lawStart, scanStart, firstMove, producer.ActorID, claimFieldId, actorType,
+					scanned, rejectedBuild, rejectedFar, rejectedDockResource, rejectedDockExit, rejectedGap, rejectedSpacing);
+			}
+#endif
 		}
 
 		// EXP-REF-TXN-01: the legal refinery cell around the yard that is nearest the yard's field (then nearest the yard, then X, Y). The same legality as the

@@ -51,6 +51,8 @@ namespace OpenRA.Mods.CA.Traits
 			bbPerfGc0 = System.GC.CollectionCount(0);
 			bbPerfGc2 = System.GC.CollectionCount(2);
 			bbPerfStart = System.Diagnostics.Stopwatch.GetTimestamp();
+			if (bbSpikeProbe != null)
+				bbSpikeProbe.Begin(switchesActive && CrawlLog.Active && !bbSpikeAblation.Off(player, AblationIds.BbSpikeProbe));
 #endif
 		}
 
@@ -76,6 +78,14 @@ namespace OpenRA.Mods.CA.Traits
 		{
 #if CAMEO_DEV_LOGGING
 			var end = System.Diagnostics.Stopwatch.GetTimestamp();
+			if (bbSpikeProbe is { Active: true })
+			{
+				var gc0 = System.GC.CollectionCount(0) - bbPerfGc0;
+				var gc2 = System.GC.CollectionCount(2) - bbPerfGc2;
+				bbSpikeProbe.Finish(world.WorldTick, bbPerfStart, end, bbPerfMarks, bbPerfVisits, gc0, gc2);
+				return;
+			}
+
 			var totalUs = (end - bbPerfStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
 			if (totalUs < (long)(BbPerfCallMs * 1000) || world.WorldTick <= 10 || bbPerfLines >= BbPerfLineCap)
 				return;

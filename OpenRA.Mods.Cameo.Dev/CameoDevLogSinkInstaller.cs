@@ -231,7 +231,10 @@ namespace OpenRA.Mods.Cameo.Dev
 			// BOT-DECISION-LOG-01 WP1: optional, host-only, OFF unless Cameo.BotDecisionLog=True is passed.
 			decisions = BotDecisionLogSinkDev.TryStart(world);
 			if (decisions != null)
+			{
 				hub.InstallDecisions(decisions);
+				BbSpikePublishPump.Register();
+			}
 			else
 				hub.ReleaseDecisionSources();
 		}
@@ -251,6 +254,12 @@ namespace OpenRA.Mods.Cameo.Dev
 			decisions?.Finish(world.WorldTick);
 			sink.EndFlight(world.WorldTick, "game_over");
 		}
-		void INotifyActorDisposing.Disposing(Actor self) => sink.EndFlight(self.World.WorldTick, "disposed");
+		void INotifyActorDisposing.Disposing(Actor self)
+		{
+			if (decisions != null)
+				BbSpikePublishPump.Unregister();
+
+			sink.EndFlight(self.World.WorldTick, "disposed");
+		}
 	}
 }
