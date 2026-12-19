@@ -9,6 +9,8 @@
 #endregion
 
 using NUnit.Framework;
+using OpenRA.Mods.CA.Traits.BotModules.Squads;
+using OpenRA.Traits;
 using OpenRA.Mods.CA.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
@@ -16,6 +18,15 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class TargetPrioPursuitTest
 	{
+		[Test]
+		public void LostOrReplannedTargetKeepsStateAttackMoveUnlessGuardRefused()
+		{
+			var here = new WPos(100, 100, 0);
+			var advance = Target.FromPos(new WPos(1000, 1000, 0));
+			Assert.That(StateBaseCA.PursuitRelease(false, here, advance).CenterPosition, Is.EqualTo(advance.CenterPosition));
+			Assert.That(StateBaseCA.PursuitRelease(true, here, advance).CenterPosition, Is.EqualTo(here));
+		}
+
 		[Test]
 		public void UnknownReturnAmbushOrStaleRouteCannotAuthorizePursuit()
 		{

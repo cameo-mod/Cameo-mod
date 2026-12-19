@@ -776,11 +776,7 @@ namespace OpenRA.Mods.CA.Traits
 					}
 
 				if (!still && st.Shooters.Contains(kv.Key))
-				{
-					if (st.GuardPursuit && !StillStationary(kv.Key, kv.Value))
-						(st.UnsafeRelease ??= new()).Add(kv.Key);
 					st.Released.Add(kv.Key);
-				}
 			}
 
 			foreach (var a in st.Released)
