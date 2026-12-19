@@ -46,6 +46,8 @@ namespace OpenRA.Mods.CA.Traits
 		int clearPlanOrders;
 		// The bot that ticks this manager: set at the top of Tick and read by the Move order path. ClearPlanHold refuses while it is null (before the first Tick).
 		IBot clearPlanBot;
+		// Set around the crawl probe's search (CrawlProbe): a probe has no side effects, so the hold refuses (today's path) while this is set.
+		bool clearPlanProbing;
 
 		bool ClearPlanOn => baseBuilder.ClearPlanMoveOffArmed && !ablateClearPlan.Off(player, AblationIds.ClearPlanMoveOff01);
 
@@ -59,7 +61,7 @@ namespace OpenRA.Mods.CA.Traits
 		// Asked by the crawl search for a cell it refuses on a dynamic refusal. True = hold the cell (the plan stays on it, the search does not move on); false = today's path.
 		bool ClearPlanHold(CPos cell, IEnumerable<CPos> footprint)
 		{
-			if (!ClearPlanOn || clearPlanBot == null || clearPlanExpired.Contains(cell))
+			if (!ClearPlanOn || clearPlanBot == null || clearPlanProbing || clearPlanExpired.Contains(cell))
 				return false;
 
 			var tiles = footprint.ToList();

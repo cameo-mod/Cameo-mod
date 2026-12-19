@@ -73,8 +73,11 @@ namespace OpenRA.Mods.CA.Traits
 
 			// distanceToBaseIsImportant: the placement path always passes true (TickQueue's placement block).
 			var stats = new BaseBuilderQueueEvalCA.CrawlSearchStats();
+			// CLEAR-PLAN-CELLS-01 (Leader ruling): a probe has no side effects. While this is set, ClearPlanHold refuses (today's path) and never issues the clear-plan Move order.
+			clearPlanProbing = true;
 			var found = findPos(item, true, producer, anchor, aim, 0, baseBuilder.Info.BaseCrawlRadius, bypassAdvisor: true,
 				advanceFrontier: frontierTiles, advanceStats: stats);
+			clearPlanProbing = false;
 			var verdict = CrawlProbeCA.VerdictOf(found.Location.HasValue, stats.Outcome);
 			crawlProbe.Set(item, aim, anchor, verdict, found.Location, found.Variant, stats.Scanned, now);
 			return verdict;
