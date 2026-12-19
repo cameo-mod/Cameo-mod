@@ -544,7 +544,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			BotModules.BotUnitLeaseRegistry registry = null;
 			var registryResolved = false;
 			var members = new List<GateMember>();
-			if (SquadManagerBotModuleCA.TpWithdrawn(order))
+			if (SquadManagerBotModuleCA.TpWithdrawn(order) ||
+				!BotModules.EngineerBotModule.SpyOrderValid(order))
 				return new GatePlan(issuer, emergency, null, members) { Withdrawn = true };
 
 			Actor selfAbilityPassed = null, selfAbilityInGap = null;

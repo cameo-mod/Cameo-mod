@@ -48,7 +48,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	[TraitLocation(SystemActors.Player)]
 	[Desc("The ONE owner of the bot's engineers (DESIGN §19.3): replaces CaptureManagerBotModuleCA + CncEngineerBotModule,",
 		"which ordered the same idle engineers side by side. classic keeps running the CA copy alone.")]
-	public class EngineerBotModuleInfo : ConditionalTraitInfo
+	public partial class EngineerBotModuleInfo : ConditionalTraitInfo
 	{
 		// The three id lists below: empty = read from CaptureManagerBotModuleCA on the same Player actor (classic's copy,
 		// defined whatever its condition), so the ids live in ai.yaml once (audit_central_ids is lower-only).
@@ -337,7 +337,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 	public enum EngineerCheck { Working, Done, Stuck, Gone }
 
-	public class EngineerBotModule : ConditionalTrait<EngineerBotModuleInfo>, IBotTick, IBotPositionsUpdated, IGameSaveTraitData,
+	public partial class EngineerBotModule : ConditionalTrait<EngineerBotModuleInfo>, IBotTick, IBotPositionsUpdated, IGameSaveTraitData,
 		IBotProtectionRequestProvider, IBotCaptureClaimSource, IBotCapturerTargetAllowance
 #if CAMEO_DEV_LOGGING
 		, IBotGameOverFlush
@@ -938,6 +938,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 			}
 
+			if (spyMission != null)
+				MaintainInfiltration(bot);
+
 			var visitTick = BotVisitClock.Of(bot).VisitTick;
 #if CAMEO_DEV_LOGGING
 			LogCaptureLedger(false);
@@ -974,6 +977,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				Housekeep(bot);
 				QueueCaptureOrders(bot);
+				if (Info.SpyPolicy && Info.SharedMissionCore)
+					VisitInfiltration(bot);
 			}
 		}
 
@@ -1423,7 +1428,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>An engineer this module may order now: ours, idle, not already on a job, not benched, not held by another module.</summary>
 		bool Available(Actor a, IBotUnitLeases leases, bool allowFlyIdle)
 		{
-			if (IsGone(a) || assigned.ContainsKey(a) || stuckUntil.ContainsKey(a))
+			if (IsGone(a) || assigned.ContainsKey(a) || stuckUntil.ContainsKey(a) || spyMission?.Mover == a)
 				return false;
 
 			if (!(a.IsIdle || (allowFlyIdle && a.CurrentActivity is FlyIdle)))
@@ -1441,7 +1446,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool Assign(IBot bot, IBotUnitLeases leases, Actor engineer, EngineerJob job, Order order, Actor target,
 			IReadOnlyList<CPos> waypoints = null, List<CPos> route = null)
 		{
-			if (!BotUnitLeases.TryClaim(leases, engineer, LeaseOwner, PurposeOf(job), Info.LeaseTicks))
+			if (!(job == EngineerJob.Capture && MissionCoreOn(leases)
+				? BeginSharedMission(leases, engineer, BotLeasePurpose.Capture)
+				: BotUnitLeases.TryClaim(leases, engineer, LeaseOwner, PurposeOf(job), Info.LeaseTicks)))
 			{
 #if CAMEO_DEV_LOGGING
 				if (job == EngineerJob.Capture)
