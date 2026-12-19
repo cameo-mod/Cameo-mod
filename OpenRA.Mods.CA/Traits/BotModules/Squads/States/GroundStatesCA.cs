@@ -2413,7 +2413,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var plan = ArtyMicroCA.PlanApproach(pos, targetPos, rangeLen, rangeMargin, assaultDefences, defenceMargin);
 			if (plan.Kind == ArtyApproachKind.Move && owner.SquadManager.TryConsumeMicroActions())
 			{
-				owner.Bot.QueueOrder(new Order("Move", unit, Target.FromPos(plan.Point), false));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Move", unit, Target.FromPos(plan.Point), false));
 				mem.LastAttackId = 0;
 			}
 
@@ -2489,7 +2489,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (point == null || !owner.SquadManager.TryConsumeMicroActions())
 				return false;
 
-			owner.Bot.QueueOrder(new Order("Move", unit, Target.FromPos(point.Value), false));
+			SquadOrderDoor.Issue(owner.Bot, new Order("Move", unit, Target.FromPos(point.Value), false));
 			mem.LastAttackId = 0;
 			return true;
 		}
@@ -2505,7 +2505,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				if (!owner.SquadManager.TryConsumeMicroActions())
 					return false;
 
-				owner.Bot.QueueOrder(new Order("Move", unit, Target.FromPos(point.Value), false));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Move", unit, Target.FromPos(point.Value), false));
 				mem.LastAttackId = 0;
 				return true;
 			}
@@ -2571,7 +2571,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				if ((u.Actor.CenterPosition - parentPos).LengthSquared <= followRangeSquared)
 					continue;
 
-				owner.Bot.QueueOrder(new Order("AttackMove", u.Actor, Target.FromPos(parentPos), false));
+				SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", u.Actor, Target.FromPos(parentPos), false));
 			}
 		}
 
