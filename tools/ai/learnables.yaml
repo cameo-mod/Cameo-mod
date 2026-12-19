@@ -3202,6 +3202,21 @@ learnables:
         sample_floor: 1 game
         switch: cycling_counter
         state: frozen_until_training_gate
+    attack_openings.endpoint_unknown_loss_permille:
+        rank: 423
+        name: Attack openings unknown endpoint loss prior
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotRegionObservation.cs:BotRegionObservationView (planned consumer)
+        knob: endpoint_unknown_loss_permille
+        bounds: min=1,max=4000,safety_floor=1,unit=permille
+        prior: 500
+        feature_schema: S.own_squad_value,E.observed_region_status,M.outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
     army.formula.gain:
         rank: 438
         name: ARMY-BRAIN S1 FormulaGainPercent frozen prior

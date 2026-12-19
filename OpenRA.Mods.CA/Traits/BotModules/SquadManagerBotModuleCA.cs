@@ -2132,10 +2132,53 @@ namespace OpenRA.Mods.CA.Traits
 			return PassesRiskGate(target.Location, attackerValue);
 		}
 
+#if CAMEO_DEV_LOGGING
+		// Shadow samples only the existing endpoint gate; it has no route, loss or order provenance.
+		long attackOpeningsShadowNextTick;
+		long attackOpeningsClear, attackOpeningsThreat, attackOpeningsStale, attackOpeningsUnavailable;
+#endif
+
 		internal bool PassesRiskGate(CPos cell, int attackerValue)
 		{
+#if CAMEO_DEV_LOGGING
+			var sample = DecisionLogOn && World.WorldTick >= attackOpeningsShadowNextTick;
+			var shadowStart = sample ? System.Diagnostics.Stopwatch.GetTimestamp() : 0L;
+#endif
 			var threat = threatProviders.MergedThreatAt(cell);
 			var pass = PassesRiskGate(attackerValue, threat, Info.AttackRiskMargin);
+#if CAMEO_DEV_LOGGING
+			if (sample)
+			{
+				var elapsed = System.Diagnostics.Stopwatch.GetTimestamp() - shadowStart;
+				var context = BotOrderSource.TryKey(out var source, out var detail, out var code, out var tier)
+					? BotOrderSource.Describe(source, detail, code, null) : "unavailable";
+				threatProviders.TryFirstReportedObservation(cell, out var observation);
+
+				switch (observation.Status)
+				{
+					case BotRegionObservationStatus.ObservedClear: attackOpeningsClear++; break;
+					case BotRegionObservationStatus.RememberedThreat: attackOpeningsThreat++; break;
+					case BotRegionObservationStatus.UnexploredOrStale: attackOpeningsStale++; break;
+					default: attackOpeningsUnavailable++; break;
+				}
+
+				attackOpeningsShadowNextTick = (long)World.WorldTick + 75;
+				decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", World.WorldTick, ModuleId)
+					.Int("seat", DecisionSeat).Str("topic", "attack_openings_shadow")
+					.Int("cell_x", cell.X).Int("cell_y", cell.Y).Int("attacker_value", attackerValue)
+					.Int("endpoint_threat", threat).Int("legacy_margin_percent", Info.AttackRiskMargin)
+					.Bool("legacy_pass", pass).Str("route_exposure", "unavailable")
+					.Str("predicted_loss", "unavailable").Str("order_provenance", "unavailable")
+					.Str("source_context", context).Int("source_tier", tier)
+					.Str("observation_scope", "first_reporting_provider").Str("observation_status", observation.Status.ToString())
+					.Str("observation_source", observation.Source.ToString())
+					.Long("status_clear", attackOpeningsClear).Long("status_threat", attackOpeningsThreat)
+					.Long("status_stale", attackOpeningsStale).Long("status_unavailable", attackOpeningsUnavailable)
+					.Long("status_samples", attackOpeningsClear + attackOpeningsThreat + attackOpeningsStale + attackOpeningsUnavailable)
+					.Long("sample_elapsed_stopwatch_ticks", elapsed)
+					.Long("clock_frequency", System.Diagnostics.Stopwatch.Frequency));
+			}
+#endif
 			if (!pass)
 				AIUtils.BotDebug("AI ({0}): risk gate held a {1}-value squad off {2} (remembered threat {3}, margin {4}%)",
 					Player.ClientIndex, attackerValue, cell, threat, Info.AttackRiskMargin);
