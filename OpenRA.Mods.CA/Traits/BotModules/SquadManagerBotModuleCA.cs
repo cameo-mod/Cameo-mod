@@ -805,6 +805,8 @@ namespace OpenRA.Mods.CA.Traits
 			"another module holds, and counts what the door missed (door_bypass). Off, or no lease registry, keeps the " +
 			"heartbeat-only claim and release unchanged.")]
 		public readonly bool SquadLeaseMembership = false;
+		// M2-e S3 (switch SquadDoorRefusedRemoves, restraint row squad_door_refused_removes): a refused lease claim takes the unit out of the squad list that took it, at the end of that write. Off = the heartbeat hands it off as before.
+		public readonly bool SquadDoorRefusedRemoves = false;
 
 		/// <summary>A9: the aggression threshold named by its yaml key (the keys of AggressionPolicyCA.Ranges).</summary>
 		internal int AggressionValue(string key) => key switch
@@ -924,7 +926,7 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly Predicate<Actor> unitCannotBeOrdered;
 		// UBA-SQUAD-01 S2: the membership book of this manager, a shadow of the squad member lists (design 9a8956e1). Nothing reads it for a decision.
 		// The idle pool below is not in it: other modules write that list through the engine's IBotNotifyIdleBaseUnits (a plain List).
-		internal readonly SquadMembershipBook<Actor, object> Members = new();
+		internal readonly SquadMembershipBook<Actor, ISquadMemberContainer<Actor>> Members = new();
 		readonly List<UnitWposWrapper> unitsHangingAroundTheBase = new();
 
 		// Units that the bot already knows about. Any unit not on this list needs to be given a role.
@@ -1173,9 +1175,9 @@ namespace OpenRA.Mods.CA.Traits
 			// UBA-SQUAD-01 S3: off = the book has no listener, so not one call is added to a list write.
 			if (info.SquadLeaseMembership)
 			{
-				squadLeaseAdapter = new SquadLeaseAdapter<Actor, IBotUnitLeases>(claimedBySquads, SquadDoorRegistry, SquadDoorClaim, SquadDoorRelease, SquadDoorBegin);
+				squadLeaseAdapter = new SquadLeaseAdapter<Actor, IBotUnitLeases>(claimedBySquads, SquadDoorRegistry, SquadDoorClaim, SquadDoorRelease, SquadDoorBegin, SquadDoorRemovesRefused);
 				squadLeaseDoor = squadLeaseAdapter.Door;
-				Members.Entered = squadLeaseAdapter.Entered;
+				Members.EnteredIn = squadLeaseAdapter.Entered;
 				Members.Left = squadLeaseAdapter.Left;
 			}
 		}
@@ -3048,6 +3050,7 @@ namespace OpenRA.Mods.CA.Traits
 		readonly SquadLeaseAdapter<Actor, IBotUnitLeases> squadLeaseAdapter;
 		internal readonly SquadLeaseDoor<Actor> squadLeaseDoor;
 		AblationLatch ablateSquadLeaseDoor;
+		AblationLatch ablateSquadDoorRefusedRemoves;
 
 		// The registry, or null when the door is closed: switch off, row ablated, or no registry (classic). Resolved per call, never cached (LC4).
 		IBotUnitLeases SquadDoorRegistry()
@@ -3066,6 +3069,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		// UBA-LEASE-MIGRATE (row lease_mission_callers): a unit that moved to another squad inside one move keeps its lease and token; it is a new mission, so the revision goes up.
 		bool SquadDoorBegin(IBotUnitLeases leases, Actor actor) => BotMissionLease.Begin(leases, actor, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks());
+
+		// M2-e S3 (restraint row squad_door_refused_removes): the door drops a refused unit from the list that took it, at the end of that write. Off = the heartbeat hands it off as before.
+		bool SquadDoorRemovesRefused() => Info.SquadDoorRefusedRemoves && !ablateSquadDoorRefusedRemoves.Off(Player, AblationIds.SquadDoorRefusedRemoves);
 
 		void ReconcileSquadLeases()
 		{

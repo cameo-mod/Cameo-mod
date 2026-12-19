@@ -46,6 +46,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// </summary>
 		public Action<TKey> Entered, Left;
 
+		/// <summary>M2-e S3: as Entered, with the container that took the unit (its first one). Null = no call.</summary>
+		public Action<TKey, TContainer> EnteredIn;
+
 		public int Adds { get; private set; }
 		public int Removes { get; private set; }
 
@@ -74,6 +77,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			{
 				first[key] = container;
 				Entered?.Invoke(key);
+				EnteredIn?.Invoke(key, container);
 				return SquadMemberAddKind.New;
 			}
 

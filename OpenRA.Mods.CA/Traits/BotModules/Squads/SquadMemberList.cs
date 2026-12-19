@@ -21,16 +21,19 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	/// as before. The book is a shadow: it is told, never asked, so nothing here can change a decision.
 	/// An item whose key is null (a wrapper without an actor) is kept in the list and not recorded.
 	/// </summary>
-	public class SquadMemberList<T, TKey> : IList<T>, IReadOnlyList<T>
+	public class SquadMemberList<T, TKey> : IList<T>, IReadOnlyList<T>, ISquadMemberContainer<TKey>
 		where TKey : class
 	{
 		readonly List<T> items = new();
 		readonly Func<T, TKey> keyOf;
 		readonly Predicate<T> removeAllThunk;
-		SquadMembershipBook<TKey, object> book;
+		SquadMembershipBook<TKey, ISquadMemberContainer<TKey>> book;
 		Predicate<T> removeAllMatch;
 		List<TKey> removeAllKeys;
 		List<TKey> removedKeysScratch;
+
+		// M2-e S3: keys whose unit a refused lease claim asks this list to drop. Removed at the end of the list write, never inside Note.
+		readonly List<TKey> pendingRemovals = new();
 
 		// True while the list is outside the manager's squad list (a new squad not entered yet, a dissolved one): nothing is recorded then.
 		bool forgotten = true;
@@ -42,7 +45,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		}
 
 		/// <summary>Names the book. Recording starts with <see cref="Record"/> (the squad enters the squad list), not here.</summary>
-		public void Bind(SquadMembershipBook<TKey, object> to)
+		public void Bind(SquadMembershipBook<TKey, ISquadMemberContainer<TKey>> to)
 		{
 			if (ReferenceEquals(book, to))
 				return;
@@ -63,6 +66,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			foreach (var item in items)
 				Note(item);
+
+			FlushRemovals();
 		}
 
 		/// <summary>
@@ -92,7 +97,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			}
 		}
 
-		SquadMembershipBook<TKey, object> Live => forgotten ? null : book;
+		SquadMembershipBook<TKey, ISquadMemberContainer<TKey>> Live => forgotten ? null : book;
 
 		void Note(T item)
 		{
@@ -130,6 +135,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				items[index] = value;
 				Unnote(old);
 				Note(value);
+				FlushRemovals();
 			}
 		}
 
@@ -137,6 +143,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		{
 			items.Add(item);
 			Note(item);
+			FlushRemovals();
 		}
 
 		public void AddRange(IEnumerable<T> collection)
@@ -148,12 +155,46 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			for (var i = start; i < items.Count; i++)
 				Note(items[i]);
+
+			FlushRemovals();
 		}
 
 		public void Insert(int index, T item)
 		{
 			items.Insert(index, item);
 			Note(item);
+			FlushRemovals();
+		}
+
+		/// <summary>
+		/// M2-e S3: a refused lease claim (the squad door) asks this list to drop the unit. The unit leaves at the end of the list write
+		/// that recorded it (FlushRemovals), never inside Note, so the write that caused the refusal is complete first. Only this list is
+		/// asked: a unit held by another list keeps its place there.
+		/// </summary>
+		public void DeferRemoval(TKey key) => pendingRemovals.Add(key);
+
+		// Removes the first entry of each pending key, then tells the book, as a plain Remove does.
+		void FlushRemovals()
+		{
+			if (pendingRemovals.Count == 0)
+				return;
+
+			for (var k = 0; k < pendingRemovals.Count; k++)
+			{
+				var key = pendingRemovals[k];
+				for (var i = 0; i < items.Count; i++)
+				{
+					if (!EqualityComparer<TKey>.Default.Equals(keyOf(items[i]), key))
+						continue;
+
+					var old = items[i];
+					items.RemoveAt(i);
+					Unnote(old);
+					break;
+				}
+			}
+
+			pendingRemovals.Clear();
 		}
 
 		public bool Remove(T item)

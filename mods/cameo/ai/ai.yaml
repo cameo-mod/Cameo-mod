@@ -5241,6 +5241,7 @@ Player:
 		PressureDirector: true
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
+		SquadDoorRefusedRemoves: true
 		TankSneak: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
@@ -5530,6 +5531,7 @@ Player:
 		PressureDirector: true
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
+		SquadDoorRefusedRemoves: true
 		TankSneak: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
@@ -5815,6 +5817,7 @@ Player:
 		PressureDirector: true
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
+		SquadDoorRefusedRemoves: true
 		TankSneak: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
@@ -6102,6 +6105,7 @@ Player:
 		PressureDirector: true
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
+		SquadDoorRefusedRemoves: true
 		TankSneak: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
@@ -6389,6 +6393,7 @@ Player:
 		PressureDirector: true
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
+		SquadDoorRefusedRemoves: true
 		TankSneak: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
@@ -6673,6 +6678,7 @@ Player:
 		PressureDirector: true
 		# UBA-SQUAD-01 S3 (USER 12-09: finish the single-owner rollout): a unit is claimed when it enters a squad and released when it leaves (ablation row squad_lease_membership).
 		SquadLeaseMembership: true
+		SquadDoorRefusedRemoves: true
 		TankSneak: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
