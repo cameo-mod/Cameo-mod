@@ -111,6 +111,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(now, Does.Contain("board.TryAt(cell, tick, out type, out amount, out _);"), "an unseen cell is answered from the remembered record");
 			Assert.That(Source("mods/Cameo/Traits/BotModules/BotSituation.cs"), Does.Contain("return FogResourceViewOn && teamResource.TryNow(cell, player.World.WorldTick, out type, out amount);"));
 		}
+
 		[Test]
 		public void OreAgeInterestIsBoundedAndZeroForFreshOrMissingMemory()
 		{
@@ -119,6 +120,17 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(OpenRA.Mods.Cameo.Traits.BotModules.ScoutBotModule.OreAgeScore(1000, 5000), Is.EqualTo(1000));
 			Assert.That(OpenRA.Mods.Cameo.Traits.BotModules.ScoutBotModule.OreAgeScore(-1, 2500), Is.EqualTo(0));
 			Assert.That(OpenRA.Mods.Cameo.Traits.BotModules.ScoutBotModule.OreAgeScore(4000, 2500), Is.EqualTo(3000));
+		}
+		[Test]
+		public void OreAgeUsesTheGatedTeamViewInEachScoutPick()
+		{
+			var src = Source("mods/Cameo/Traits/BotModules/ScoutBotModule.cs");
+			Assert.That(src, Does.Contain("AblationIds.ScoutOreAge"));
+			Assert.That(src, Does.Contain("scout.ore_age_interest_weight"));
+			Assert.That(src, Does.Contain("resourceMap == null || teamMemory == null"));
+			Assert.That(src, Does.Contain("oreAgeMemoTick == tick"));
+			Assert.That(src.Split("OreAgeBonus(oreAgeInterest, i)").Length - 1, Is.EqualTo(6));
+			Assert.That(src, Does.Contain("view.EverCells <= 0 || view.OldestEverAgeTicks <= 0"));
 		}
 	}
 }

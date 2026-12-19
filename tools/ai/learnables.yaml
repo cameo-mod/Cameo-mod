@@ -3065,5 +3065,5 @@ learnables:
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
-        switch: fog_resource_view
+        switch: scout_ore_age
         state: frozen_until_training_gate

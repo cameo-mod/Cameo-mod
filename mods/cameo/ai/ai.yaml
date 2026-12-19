@@ -4684,6 +4684,7 @@ Player:
 		EmergencyKeepsPersonality: true
 		EmergencyLossArmyPct: 25
 	ScoutBotModule:
+		ScoutOreAgeEnabled: true # scout_ore_age capability
 		RegionCooloffEnabled: true # ARM-DORMANT-01: switch group scout_region_cooloff
 		LookUnitEnabled: true # ARM-DORMANT-01: switch group scout_look_unit
 		RequiresCondition: genericbot

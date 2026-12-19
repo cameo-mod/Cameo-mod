@@ -56,6 +56,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Maximum scout interest for an old team-remembered ore field; 0 disables.")]
 		public readonly int OreAgeInterestWeight = 1000;
 
+		[Desc("Enable the scout ore-age interest capability.")]
+		public readonly bool ScoutOreAgeEnabled = false;
+
 		[Desc("Bonus interest per unit of remembered enemy value in a region.")]
 		public readonly int RememberedValueWeight = 1;
 
@@ -896,14 +899,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		const string OreAgeKnob = "scout.ore_age_interest_weight";
 		int oreAgeKnobTick = int.MinValue;
 		int oreAgeWeight;
+		AblationLatch ablateScoutOreAge;
+		readonly Dictionary<int, int> oreAgeBonuses = new();
+		RegionMemory oreAgeRegions;
+		int oreAgeMemoTick = int.MinValue;
 
-		// The team view includes known empty cells; no live resource amount is used.
+		// The team view includes known empty cells; age is as of the last region refresh. No live amount is read.
 		Dictionary<int, int> OreAgeInterest(RegionMemory regions)
 		{
-			if (resourceMap == null || teamMemory == null)
+			if (!Info.ScoutOreAgeEnabled || ablateScoutOreAge.Off(player, AblationIds.ScoutOreAge) || resourceMap == null || teamMemory == null)
 				return null;
 
 			var tick = world.WorldTick;
+			if (oreAgeMemoTick == tick && ReferenceEquals(oreAgeRegions, regions))
+				return oreAgeBonuses;
+
+			oreAgeMemoTick = tick;
+			oreAgeRegions = regions;
+			oreAgeBonuses.Clear();
 			if (oreAgeKnobTick == int.MinValue || tick < oreAgeKnobTick || tick - oreAgeKnobTick >= 250)
 			{
 				oreAgeKnobTick = tick;
@@ -913,10 +926,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (oreAgeWeight == 0)
 				return null;
 
-			var result = new Dictionary<int, int>();
+			var result = oreAgeBonuses;
 			for (var i = 0; i < resourceMap.GetIndicesLength(); i++)
 			{
-				if (!teamMemory.TryResourceIndiceView(resourceMap, i, out var view) || view.EverCells <= 0 || view.OldestEverAgeTicks <= 0)
+				if (!teamMemory.TryResourceIndiceView(resourceMap, i, out var view))
+					break;
+				if (view.EverCells <= 0 || view.OldestEverAgeTicks <= 0)
 					continue;
 
 				var region = regions.IndexOf(resourceMap.GetIndice(i).IndiceCenter);
