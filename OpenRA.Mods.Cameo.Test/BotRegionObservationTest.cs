@@ -59,6 +59,16 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void SourceRequiresTeamArmedAndFullEnemyCoverage()
+		{
+			Assert.That(BotRegionObservation.ChooseSource(true, true, true), Is.EqualTo(BotRegionObservationSource.Team));
+			Assert.That(BotRegionObservation.ChooseSource(true, false, true), Is.EqualTo(BotRegionObservationSource.Own));
+			Assert.That(BotRegionObservation.ChooseSource(false, true, true), Is.EqualTo(BotRegionObservationSource.Own));
+			Assert.That(BotRegionObservation.ChooseSource(false, false, false), Is.EqualTo(BotRegionObservationSource.None));
+			Assert.That(BotRegionObservation.ChooseSource(true, false, false), Is.EqualTo(BotRegionObservationSource.None));
+		}
+
+		[Test]
 		public void ClearNeedsCompleteFreshPositiveEvidenceAndThreatDoesNotExpire()
 		{
 			var source = BotRegionObservationSource.Team;
