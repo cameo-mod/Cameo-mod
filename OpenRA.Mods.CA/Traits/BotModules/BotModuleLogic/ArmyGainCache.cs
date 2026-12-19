@@ -10,7 +10,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Linq;
 
 namespace OpenRA.Mods.CA.Traits
 {
@@ -22,7 +21,21 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public sealed class ArmyGainCache
 	{
-		readonly Dictionary<string, (double Gain, int Built)> byType = new(StringComparer.Ordinal);
+		readonly Dictionary<string, (double Gain, int Built)> byType = new(256, StringComparer.Ordinal);
+		readonly List<string> expired = new(256);
+
+		internal void Reserve(int types)
+		{
+			byType.EnsureCapacity(types);
+			expired.EnsureCapacity(types);
+		}
+
+		internal void Reset()
+		{
+			byType.Clear();
+			refresh = 0;
+		}
+
 		int refresh;
 
 		public int Count => byType.Count;
@@ -45,7 +58,11 @@ namespace OpenRA.Mods.CA.Traits
 			if (byType.Count == 0)
 				return;
 
-			foreach (var type in byType.Where(kv => refresh - kv.Value.Built > maxAge).Select(kv => kv.Key).ToList())
+			expired.Clear();
+			foreach (var pair in byType)
+				if (refresh - pair.Value.Built > maxAge)
+					expired.Add(pair.Key);
+			foreach (var type in expired)
 				byType.Remove(type);
 		}
 

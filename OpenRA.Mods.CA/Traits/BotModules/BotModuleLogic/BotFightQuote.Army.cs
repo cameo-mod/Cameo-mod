@@ -19,6 +19,12 @@ namespace OpenRA.Mods.CA.Traits
 	public interface IArmyQuoteSource : IBotEnemyStrengthEstimate
 	{
 		bool Generic { get; }
+
+		// Reserve the whole operation in the shared world pool. Never borrow or carry grants.
+		// No reviewed cost envelope or provider means no grant.
+		bool TryReserveArmyWork(int tick, bool refresh, int poolCount, int gainBudget) => false;
+		// Return a load-time BotUnitProfiles rules profile. Never build one on the roll.
+		bool TryArmyProfile(ActorInfo type, out BotUnitProfile profile);
 		bool TryArmyProjection(EnemyEstimateFrame frame, out ArmyProjection projection);
 	}
 
@@ -44,8 +50,11 @@ namespace OpenRA.Mods.CA.Traits
 
 		public sealed class ArmyExchange
 		{
-			readonly List<(BotUnitProfile Unit, double Count)> own = new();
-			readonly List<(BotUnitProfile Unit, double Count)> enemy = new();
+			readonly List<(BotUnitProfile Unit, double Count)> own = new(TypeCap);
+			readonly List<(BotUnitProfile Unit, double Count)> enemy = new(TypeCap);
+			internal const int TypeCap = 256;
+			readonly SortedList<string, ArmyObservedType> mix = new(TypeCap, StringComparer.Ordinal);
+			readonly SortedList<string, (BotUnitProfile Unit, double Count)> counts = new(TypeCap, StringComparer.Ordinal);
 			readonly Dictionary<string, ArmyRoleProfile> roles = new(StringComparer.Ordinal);
 			readonly ArmyPairCache cache;
 			readonly int freeFire;
@@ -56,7 +65,7 @@ namespace OpenRA.Mods.CA.Traits
 			public long Unlocated { get; private set; }
 			public BotCombatPredictor.Outcome Baseline { get; private set; }
 
-			ArmyExchange(int freeFire, int unanswered)
+			internal ArmyExchange(int freeFire, int unanswered)
 			{
 				this.freeFire = freeFire;
 				this.unanswered = unanswered;
@@ -65,20 +74,22 @@ namespace OpenRA.Mods.CA.Traits
 
 			// Army-wide roll. Reconcile each winning bucket before trim, independent
 			// of the unlocated scalar. A missing winning list fails closed.
-			static bool AddBucket(ArmyBucket bucket, SortedDictionary<string, ArmyObservedType> mix)
+			static bool AddBucket(ArmyBucket bucket, SortedList<string, ArmyObservedType> mix)
 			{
 				var remaining = Math.Max(bucket.Seen, bucket.Remembered);
 				var types = bucket.Seen >= bucket.Remembered ? bucket.SeenTypes : bucket.RememberedTypes;
 				if (types == null || bucket.Seen < 0 || bucket.Remembered < 0)
 					return false;
 
-				foreach (var item in types)
+				for (var index = 0; index < types.Count; index++)
 				{
+					var item = types[index];
 					var p = item.Profile;
 					if (p == null || p.Hp <= 0 || p.Cost <= 0 || item.Value <= 0 || item.Value > remaining ||
-						!mix.TryAdd(p.Name, item))
+						mix.Count == TypeCap || mix.ContainsKey(p.Name))
 						return false;
 
+					mix.Add(p.Name, item);
 					remaining -= item.Value;
 				}
 
@@ -106,65 +117,87 @@ namespace OpenRA.Mods.CA.Traits
 
 			public static bool TryCreate(ArmyProjection input, int tick, int freeFire, int unanswered, out ArmyExchange result)
 			{
-				result = null;
+				var created = new ArmyExchange(freeFire, unanswered);
+				result = created.Refresh(input, tick, true) ? created : null;
+				return result != null;
+			}
+
+			internal bool Refresh(ArmyProjection input, int tick, bool includeRoles = false)
+			{
+				mix.Clear();
+				counts.Clear();
+				enemy.Clear();
+				own.Clear();
+				roles.Clear();
+				cache.Reset();
+				LocatedValue = 0;
 				if (input == null || input.Tick != tick || input.Live == null || input.Roles == null ||
 					input.Built == null || input.Unlocated < 0 || freeFire < 0 || unanswered < 0)
 					return false;
 
-				var mix = new SortedDictionary<string, ArmyObservedType>(StringComparer.Ordinal);
+				Unlocated = input.Unlocated;
 				if (!AddBucket(input.Mobile, mix) || !AddBucket(input.Static, mix) ||
 					Math.Max(input.Mobile.Seen, input.Mobile.Remembered) > long.MaxValue - Math.Max(input.Static.Seen, input.Static.Remembered))
 					return false;
 
-				var quote = new ArmyExchange(freeFire, unanswered) { Unlocated = input.Unlocated };
-				foreach (var item in mix.Values)
+				for (var i = 0; i < mix.Count; i++)
 				{
-					quote.LocatedValue += item.Value;
-					quote.enemy.Add((item.Profile, (double)item.Value / item.Profile.Cost));
+					var item = mix.Values[i];
+					LocatedValue += item.Value;
+					enemy.Add((item.Profile, (double)item.Value / item.Profile.Cost));
 				}
 
-				if (quote.LocatedValue != EnemyAt(input.Mobile.Seen, input.Mobile.Remembered, input.Static.Seen, input.Static.Remembered, 0, 0))
+				if (LocatedValue != EnemyAt(input.Mobile.Seen, input.Mobile.Remembered, input.Static.Seen, input.Static.Remembered, 0, 0))
 					return false;
 
-				quote.DiscardedValue = (long)Math.Round(Trim(quote.enemy));
-				var counts = new SortedDictionary<string, (BotUnitProfile Unit, double Count)>(StringComparer.Ordinal);
+				DiscardedValue = (long)Math.Round(Trim(enemy));
 				uint? previous = null;
-				foreach (var member in input.Live)
+				for (var i = 0; i < input.Live.Count; i++)
 				{
+					var member = input.Live[i];
 					var p = member.Profile;
 					if (p == null || member.RemainingHp <= 0 || member.RemainingHp > p.Hp ||
 						(previous.HasValue && member.Id <= previous.Value))
 						return false;
 
 					previous = member.Id;
-					var role = input.Roles.PrimaryRoleOf(p.Name) ?? "unclassified";
-					if (!quote.roles.TryGetValue(role, out var group))
-						quote.roles.Add(role, group = new ArmyRoleProfile());
-					group.RemainingHp += member.RemainingHp;
-					if (input.Roles.ActorRoles.TryGetValue(p.Name, out var tags) &&
-						(tags.Contains(BotUnitRole.Support) || tags.Contains(BotUnitRole.Transport) || tags.Contains(BotUnitRole.AirTransport)))
-						group.Providers++;
-
-					if (member.CanFire)
-						foreach (var target in quote.enemy)
-						{
-							var key = target.Unit.Name;
-							group.DamagePerTick[key] = group.DamagePerTick.GetValueOrDefault(key) + quote.cache.Of(p, target.Unit).Damage;
-						}
+					if (includeRoles)
+						TrackRole(input.Roles, member);
 
 					// Historical production mix and current field readiness are distinct.
 					if (p.IsBuilding || p.Weapons.Length == 0 || p.Cost <= 0)
 						continue;
 
-					counts.TryGetValue(p.Name, out var current);
+					if (!counts.TryGetValue(p.Name, out var current) && counts.Count == TypeCap)
+						return false;
+
 					counts[p.Name] = (p, current.Count + 1);
 				}
 
-				quote.own.AddRange(counts.Values);
-				Trim(quote.own);
-				quote.Baseline = BotCombatPredictor.EvaluateArmy(quote.own, quote.enemy, freeFire, quote.cache, unanswered);
-				result = quote;
+				for (var i = 0; i < counts.Count; i++)
+					own.Add(counts.Values[i]);
+				Trim(own);
+				Baseline = BotCombatPredictor.EvaluateArmy(own, enemy, freeFire, cache, unanswered);
 				return true;
+			}
+
+			void TrackRole(IBotUnitRoles tagsByType, ArmyMember member)
+			{
+				var p = member.Profile;
+				var role = tagsByType.PrimaryRoleOf(p.Name) ?? "unclassified";
+				if (!roles.TryGetValue(role, out var group))
+					roles.Add(role, group = new ArmyRoleProfile());
+				group.RemainingHp += member.RemainingHp;
+				if (tagsByType.ActorRoles.TryGetValue(p.Name, out var tags) &&
+					(tags.Contains(BotUnitRole.Support) || tags.Contains(BotUnitRole.Transport) || tags.Contains(BotUnitRole.AirTransport)))
+					group.Providers++;
+
+				if (member.CanFire)
+					foreach (var target in enemy)
+					{
+						var key = target.Unit.Name;
+						group.DamagePerTick[key] = group.DamagePerTick.GetValueOrDefault(key) + cache.Of(p, target.Unit).Damage;
+					}
 			}
 
 			public double Gain(BotUnitProfile candidate, int stepCost, int stepMax) =>

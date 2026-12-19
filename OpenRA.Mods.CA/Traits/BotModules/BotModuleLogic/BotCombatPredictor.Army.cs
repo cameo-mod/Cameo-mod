@@ -28,7 +28,9 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public sealed class ArmyPairCache
 	{
-		readonly Dictionary<(BotUnitProfile, BotUnitProfile), (double Damage, double FreeFire)> pairs = [];
+		readonly Dictionary<(BotUnitProfile, BotUnitProfile), (double Damage, double FreeFire)> pairs = new(512);
+		internal readonly List<(BotUnitProfile Unit, double Count)> Candidate = new(13);
+		internal void Reset() => pairs.Clear();
 		readonly int freeFireCapTicks;
 
 		public ArmyPairCache(int freeFireCapTicks) { this.freeFireCapTicks = freeFireCapTicks; }
@@ -36,7 +38,11 @@ namespace OpenRA.Mods.CA.Traits
 		public (double Damage, double FreeFire) Of(BotUnitProfile shooter, BotUnitProfile target)
 		{
 			if (!pairs.TryGetValue((shooter, target), out var pair))
-				pairs[(shooter, target)] = pair = (shooter.DamagePerTickAgainst(target), BotCombatPredictor.FreeFireTicks(shooter, target, freeFireCapTicks));
+			{
+				pair = (shooter.DamagePerTickAgainst(target), BotCombatPredictor.FreeFireTicks(shooter, target, freeFireCapTicks));
+				if (pairs.Count < 512)
+					pairs[(shooter, target)] = pair;
+			}
 
 			return pair;
 		}
@@ -104,27 +110,31 @@ namespace OpenRA.Mods.CA.Traits
 			if (own.Count == 0 || enemy.Count == 0)
 				return default;
 
-			var ownLeft = new double[own.Count];
-			var enemyLeft = new double[enemy.Count];
+			Span<double> ownLeft = own.Count <= 16 ? stackalloc double[own.Count] : new double[own.Count];
+			Span<double> enemyLeft = enemy.Count <= 16 ? stackalloc double[enemy.Count] : new double[enemy.Count];
 			for (var i = 0; i < own.Count; i++)
 				ownLeft[i] = Math.Max(0, own[i].Count);
 			for (var j = 0; j < enemy.Count; j++)
 				enemyLeft[j] = Math.Max(0, enemy[j].Count);
 
 			// Phase 1: free fire. Both sides fire from the starting counts.
-			var enemyHit = new double[enemy.Count];
-			var ownHit = new double[own.Count];
-			Spread(own, ownLeft, enemy, enemyLeft, null, true, -1, freeFireCapTicks, enemyHit, cache);
-			Spread(enemy, enemyLeft, own, ownLeft, null, true, -1, freeFireCapTicks, ownHit, cache);
+			Span<double> enemyHit = enemy.Count <= 16 ? stackalloc double[enemy.Count] : new double[enemy.Count];
+			enemyHit.Clear();
+			Span<double> ownHit = own.Count <= 16 ? stackalloc double[own.Count] : new double[own.Count];
+			ownHit.Clear();
+			Spread(own, ownLeft, enemy, enemyLeft, default, true, -1, freeFireCapTicks, enemyHit, cache);
+			Spread(enemy, enemyLeft, own, ownLeft, default, true, -1, freeFireCapTicks, ownHit, cache);
 			Remove(enemy, enemyLeft, enemyHit);
 			Remove(own, ownLeft, ownHit);
 
 			// Phase 2: the square law on aggregates, each side's damage spread over what it can hit. Only the types the other side can hit
 			// take part: a type nobody can hit is not destroyed by the square law, and it fires in phase 3 instead.
-			var ownReachable = Reachable(enemy, enemyLeft, own, ownLeft, cache);
-			var enemyReachable = Reachable(own, ownLeft, enemy, enemyLeft, cache);
-			var ownDamage = Spread(own, ownLeft, enemy, enemyLeft, ownReachable, true, 0, 0, null, cache);
-			var enemyDamage = Spread(enemy, enemyLeft, own, ownLeft, enemyReachable, true, 0, 0, null, cache);
+			Span<bool> ownReachable = own.Count <= 16 ? stackalloc bool[own.Count] : new bool[own.Count];
+			Reachable(enemy, enemyLeft, own, ownLeft, cache, ownReachable);
+			Span<bool> enemyReachable = enemy.Count <= 16 ? stackalloc bool[enemy.Count] : new bool[enemy.Count];
+			Reachable(own, ownLeft, enemy, enemyLeft, cache, enemyReachable);
+			var ownDamage = Spread(own, ownLeft, enemy, enemyLeft, ownReachable, true, 0, 0, default, cache);
+			var enemyDamage = Spread(enemy, enemyLeft, own, ownLeft, enemyReachable, true, 0, 0, default, cache);
 			var prediction = BotCombatPredictor.Predict(ownDamage, Hp(own, ownLeft, ownReachable), enemyDamage, Hp(enemy, enemyLeft, enemyReachable));
 			for (var i = 0; i < own.Count; i++)
 				if (ownReachable[i])
@@ -137,8 +147,8 @@ namespace OpenRA.Mods.CA.Traits
 			var horizon = unansweredTicks < 0 ? freeFireCapTicks : unansweredTicks;
 			if (horizon > 0)
 			{
-				Array.Clear(enemyHit);
-				Array.Clear(ownHit);
+				enemyHit.Clear();
+				ownHit.Clear();
 				Spread(own, ownLeft, enemy, enemyLeft, ownReachable, false, horizon, 0, enemyHit, cache);
 				Spread(enemy, enemyLeft, own, ownLeft, enemyReachable, false, horizon, 0, ownHit, cache);
 				Remove(enemy, enemyLeft, enemyHit);
@@ -158,10 +168,10 @@ namespace OpenRA.Mods.CA.Traits
 			cache != null ? cache.Of(shooter, target).Damage : shooter.DamagePerTickAgainst(target);
 
 		// Per target type: some attacker that is left can hit it.
-		static bool[] Reachable(IReadOnlyList<(BotUnitProfile Unit, double Count)> attackers, double[] attackersLeft,
-			IReadOnlyList<(BotUnitProfile Unit, double Count)> targets, double[] targetsLeft, ArmyPairCache cache)
+		static void Reachable(IReadOnlyList<(BotUnitProfile Unit, double Count)> attackers, Span<double> attackersLeft,
+			IReadOnlyList<(BotUnitProfile Unit, double Count)> targets, Span<double> targetsLeft, ArmyPairCache cache, Span<bool> reachable)
 		{
-			var reachable = new bool[targets.Count];
+			reachable.Clear();
 			for (var j = 0; j < targets.Count; j++)
 			{
 				if (targetsLeft[j] <= 0)
@@ -170,11 +180,9 @@ namespace OpenRA.Mods.CA.Traits
 				for (var i = 0; i < attackers.Count && !reachable[j]; i++)
 					reachable[j] = attackersLeft[i] > 0 && Damage(attackers[i].Unit, targets[j].Unit, cache) > 0;
 			}
-
-			return reachable;
 		}
 
-		static double Hp(IReadOnlyList<(BotUnitProfile Unit, double Count)> side, double[] left, bool[] counted)
+		static double Hp(IReadOnlyList<(BotUnitProfile Unit, double Count)> side, Span<double> left, Span<bool> counted)
 		{
 			var total = 0.0;
 			for (var i = 0; i < side.Count; i++)
@@ -186,19 +194,19 @@ namespace OpenRA.Mods.CA.Traits
 
 		// Damage of the attackers, each one's damage spread by HP share over the targets it can hit. Only the attackers whose `include`
 		// entry equals `includeValue` fire (include null = all).
-		// hit == null: returns the damage per tick. hit != null: adds the hit points taken per target; over `ticks` when that is >= 0, else
+		// hit.IsEmpty: returns the damage per tick. !hit.IsEmpty: adds the hit points taken per target; over `ticks` when that is >= 0, else
 		// over each pair's free-fire time (capped by capTicks).
-		static double Spread(IReadOnlyList<(BotUnitProfile Unit, double Count)> attackers, double[] attackersLeft,
-			IReadOnlyList<(BotUnitProfile Unit, double Count)> targets, double[] targetsLeft, bool[] include, bool includeValue,
-			double ticks, int capTicks, double[] hit, ArmyPairCache cache)
+		static double Spread(IReadOnlyList<(BotUnitProfile Unit, double Count)> attackers, Span<double> attackersLeft,
+			IReadOnlyList<(BotUnitProfile Unit, double Count)> targets, Span<double> targetsLeft, Span<bool> include, bool includeValue,
+			double ticks, int capTicks, Span<double> hit, ArmyPairCache cache)
 		{
 			var total = 0.0;
-			var freeFire = hit != null && ticks < 0;
-			var perTick = new double[targets.Count];
-			var free = new double[targets.Count];
+			var freeFire = !hit.IsEmpty && ticks < 0;
+			Span<double> perTick = targets.Count <= 16 ? stackalloc double[targets.Count] : new double[targets.Count];
+			Span<double> free = targets.Count <= 16 ? stackalloc double[targets.Count] : new double[targets.Count];
 			for (var i = 0; i < attackers.Count; i++)
 			{
-				if (attackersLeft[i] <= 0 || (include != null && include[i] != includeValue))
+				if (attackersLeft[i] <= 0 || (!include.IsEmpty && include[i] != includeValue))
 					continue;
 
 				var reachable = 0.0;
@@ -229,7 +237,7 @@ namespace OpenRA.Mods.CA.Traits
 						continue;
 
 					var damage = attackersLeft[i] * perTick[j] * targetsLeft[j] * targets[j].Unit.Hp / reachable;
-					if (hit == null)
+					if (hit.IsEmpty)
 						total += damage;
 					else
 						hit[j] += damage * (freeFire ? free[j] : ticks);
@@ -239,7 +247,7 @@ namespace OpenRA.Mods.CA.Traits
 			return total;
 		}
 
-		static void Remove(IReadOnlyList<(BotUnitProfile Unit, double Count)> side, double[] left, double[] hit)
+		static void Remove(IReadOnlyList<(BotUnitProfile Unit, double Count)> side, Span<double> left, Span<double> hit)
 		{
 			for (var i = 0; i < side.Count; i++)
 				if (hit[i] > 0 && side[i].Unit.Hp > 0)
@@ -269,10 +277,12 @@ namespace OpenRA.Mods.CA.Traits
 				return 0;
 
 			var n = StepCount(stepCost, candidate.Cost, maxCount);
-			var with = new List<(BotUnitProfile Unit, double Count)>(own.Count + 1);
+			var with = cache?.Candidate ?? new List<(BotUnitProfile Unit, double Count)>(own.Count + 1);
+			with.Clear();
 			var merged = false;
-			foreach (var (unit, count) in own)
+			for (var index = 0; index < own.Count; index++)
 			{
+				var (unit, count) = own[index];
 				if (!merged && ReferenceEquals(unit, candidate))
 				{
 					with.Add((unit, count + n));
@@ -294,9 +304,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// so the cost scale of the ruleset cannot dominate. band (0..1) is the dead band: the spread of the gains (max - min) over
 		/// bandPermille of their mean size; gains that are almost equal stay near 100 and equal gains give exactly 100.
 		/// </summary>
-		public static void Multipliers(IReadOnlyList<double> gains, int gainPercent, int minPercent, int maxPercent, int bandPermille, int[] percents)
+		public static void Multipliers(IReadOnlyList<double> gains, int gainPercent, int minPercent, int maxPercent, int bandPermille, int[] percents, int length = -1)
 		{
-			var count = gains.Count;
+			var count = length < 0 ? gains.Count : length;
 			for (var i = 0; i < count; i++)
 				percents[i] = 100;
 
@@ -304,8 +314,9 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			double min = double.MaxValue, max = double.MinValue, size = 0;
-			foreach (var g in gains)
+			for (var index = 0; index < count; index++)
 			{
+				var g = gains[index];
 				min = Math.Min(min, g);
 				max = Math.Max(max, g);
 				size += Math.Abs(g);

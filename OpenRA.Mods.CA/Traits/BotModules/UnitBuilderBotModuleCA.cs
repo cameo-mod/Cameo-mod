@@ -1343,6 +1343,8 @@ namespace OpenRA.Mods.CA.Traits
 			// so we must query player traits from self, which refers
 			// for bot modules always to the Player actor.
 			RegisterDecisionLog();
+			if (Info.ArmyBrainFormula)
+				BindArmy(self);
 			requestPause = self.TraitsImplementing<IBotRequestPauseUnitProduction>().ToArray();
 			itemAwareCaps = self.TraitsImplementing<IBotItemAwareUnitCap>().ToArray();
 			playerResources = self.Owner.PlayerActor.Trait<PlayerResources>();

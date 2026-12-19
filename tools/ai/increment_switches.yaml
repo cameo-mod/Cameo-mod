@@ -22,6 +22,7 @@ needs:
   CF_agg_core: [CD_stalemate_breaker]           # IMPL02-AGG-CORE: AggressionOn also needs StalemateBreakerEnabled; without it the group is inert (fail closed)
   CG_agg_team: [CD_stalemate_breaker]           # IMPL02-AGG-TEAM reads the home-threat provider that CD arms; without it the group is inert (fail closed)
   CH_retreat_rally: [CG_agg_team, CF_agg_core]  # A10 RETREAT-RALLY: RetreatRallyOn = AggTeamEnabled && RetreatRallyEnabled && AggressionOn; it reads the agg-core ratio/commit members (CF) and the agg-team defence plan and ally intents (CG); either missing = inert (fail closed), and the applier refuses the arm
+  ab_formula: [enemy_estimate, fight_quote_one] # Typed E1 projection and shared work grant also required at runtime.
   enemy_estimate_predict: [enemy_estimate]    # E1-d: the place strength reads the estimate's UnlocatedAt; without the estimate pass the group is inert (fail closed)
   lease_exact_releases: [lease_mission_callers]  # CONSOLIDATE-FINISH slice R: with mission callers off the squad's End sites are legacy while the door and the modules are exact (a mixed state, never a test state)
   ts_tank_sneak: [pd_director]                  # TANK-SNEAK-01 is an IPressurePlay: without the director it is never asked (fail closed)

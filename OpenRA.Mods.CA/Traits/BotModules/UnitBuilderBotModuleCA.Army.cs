@@ -29,15 +29,45 @@ namespace OpenRA.Mods.CA.Traits
 		BotFightQuote.ArmyExchange armyExchange;
 		int armyRefresh = -1;
 		int armyFrame = -1;
+		IArmyQuoteSource armySource;
+		IReadOnlyList<ActorInfo> armyPool;
+		BotUnitProfile[] armyProfiles;
+		int[] armyPercent;
+		double[] armyGains;
+		Func<int, string> armyName;
+		Func<int, double> armyCompute;
+
+		void BindArmy(Actor self)
+		{
+			armySource = self.TraitsImplementing<IArmyQuoteSource>().FirstOrDefault();
+			if (armySource == null)
+				return;
+
+			armyCache = new ArmyGainCache();
+			armyCache.Reserve(world.Map.Rules.Actors.Count);
+			armyExchange = new BotFightQuote.ArmyExchange(Math.Clamp(Info.FreeFireCapTicks, 0, 1000),
+				Math.Clamp(Info.UnansweredTicks, 0, 1000));
+			armyPercent = new int[BotFightQuote.ArmyExchange.TypeCap];
+			armyGains = new double[armyPercent.Length];
+			armyProfiles = new BotUnitProfile[armyPercent.Length];
+			armyName = i => armyPool[i].Name;
+			armyCompute = i => armyExchange.Gain(armyProfiles[i],
+				Math.Clamp(Info.StepCost, 500, 5000), Math.Clamp(Info.StepMaxCount, 1, 20));
+		}
+
+		internal static bool ArmyEligible(bool enabled, bool roll, bool ablated, bool generic) =>
+			enabled && roll && !ablated && generic;
+
 
 		// Null means unavailable, preserving the original counter including its score calls.
 		int[] ArmyCounters(IReadOnlyList<ActorInfo> pool)
 		{
-			if (!UnitRollOn || ablateArmy.Off(player, AblationIds.ArmyBrainFormula))
+			var source = armySource;
+			if (!ArmyEligible(Info.ArmyBrainFormula, UnitRollOn, ablateArmy.Off(player, AblationIds.ArmyBrainFormula),
+				source == null || source.Generic))
 				return null;
 
-			var source = player.PlayerActor.TraitsImplementing<IArmyQuoteSource>().FirstOrDefault(s => s.Generic && s.Armed);
-			var frame = source?.Current;
+			var frame = source?.Armed == true ? source.Current : null;
 			if (frame == null || frame.Tick != source.Tick || !source.TryArmyProjection(frame, out var input) ||
 				input == null || input.Tick != frame.Tick || input.Built == null)
 				return ArmyUnavailable("missing_projection");
@@ -47,15 +77,22 @@ namespace OpenRA.Mods.CA.Traits
 				return ArmyUnavailable("stale_projection");
 
 			// Sample one exchange per window. An E1 pass can arrive more often than the gain refresh.
-			if (armyExchange == null || now < armyRefresh || now - armyRefresh >= ArmyRefreshTicks || frame.Tick < armyFrame)
+			var refresh = armyRefresh < 0 || now < armyRefresh || now - armyRefresh >= ArmyRefreshTicks || frame.Tick < armyFrame;
+			var budget = ArmyGainCache.Budget(6, pool.Count, ArmyMaxAge);
+			if (pool.Count > armyPercent.Length || !source.TryReserveArmyWork(now, refresh, pool.Count, budget))
 			{
-				if (!BotFightQuote.ArmyExchange.TryCreate(input, frame.Tick, Math.Clamp(Info.FreeFireCapTicks, 0, 1000),
-					Math.Clamp(Info.UnansweredTicks, 0, 1000), out armyExchange))
+				ArmyCoverage("deferred", false);
+				return null;
+			}
+
+			if (refresh)
+			{
+				if (!armyExchange.Refresh(input, frame.Tick))
 					return ArmyUnavailable("typed_mismatch");
 
-				if (armyCache == null || now < armyRefresh || frame.Tick < armyFrame ||
+				if (armyRefresh < 0 || now < armyRefresh || frame.Tick < armyFrame ||
 					now - armyRefresh > ArmyRefreshTicks * ArmyMaxAge || armyExchange.LocatedValue == 0)
-					armyCache = new ArmyGainCache();
+					armyCache.Reset();
 
 				var elapsed = armyRefresh < 0 ? 1 : Math.Clamp((now - armyRefresh) / ArmyRefreshTicks, 1, ArmyMaxAge);
 				for (var interval = 0; interval < elapsed; interval++)
@@ -65,8 +102,8 @@ namespace OpenRA.Mods.CA.Traits
 				armyFrame = frame.Tick;
 			}
 
-			var pct = new int[pool.Count];
-			Array.Fill(pct, 100);
+			var pct = armyPercent;
+			Array.Fill(pct, 100, 0, pool.Count);
 			if (armyExchange.LocatedValue == 0)
 			{
 				if (armyExchange.Unlocated > 0)
@@ -76,12 +113,18 @@ namespace OpenRA.Mods.CA.Traits
 				return pct;
 			}
 
-			var budget = ArmyGainCache.Budget(6, pool.Count, ArmyMaxAge);
-			armyCache.Fill(pool.Count, i => pool[i].Name, budget,
-				i => armyExchange.Gain(BotUnitProfiles.Get(world.Map.Rules, pool[i]), Math.Clamp(Info.StepCost, 500, 5000),
-					Math.Clamp(Info.StepMaxCount, 1, 20)));
+			for (var i = 0; i < pool.Count; i++)
+				if (!source.TryArmyProfile(pool[i], out armyProfiles[i]) || armyProfiles[i]?.Name != pool[i].Name)
+				{
+					ArmyCoverage("profile_not_ready", false);
+					return null;
+				}
 
-			var gains = new double[pool.Count];
+			armyPool = pool;
+			armyCache.Fill(pool.Count, armyName, budget, armyCompute);
+			armyPool = null;
+
+			var gains = armyGains;
 			for (var i = 0; i < pool.Count; i++)
 				if (!armyCache.TryGet(pool[i].Name, ArmyMaxAge, out gains[i]))
 				{
@@ -90,7 +133,7 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 			BotCombatPredictor.Multipliers(gains, Math.Clamp(Info.FormulaGainPercent, 0, 200), 50, 300,
-				Math.Clamp(Info.FormulaBandPermille, 0, 1000), pct);
+				Math.Clamp(Info.FormulaBandPermille, 0, 1000), pct, pool.Count);
 			ArmyCoverage("ranked", true);
 			for (var i = 0; i < pool.Count; i++)
 			{
@@ -110,22 +153,40 @@ namespace OpenRA.Mods.CA.Traits
 
 		int[] ArmyUnavailable(string reason)
 		{
-			armyExchange = null;
-			armyCache = null;
+			armyCache?.Reset();
 			armyRefresh = armyFrame = -1;
 			ArmyCoverage(reason, false);
 			return null;
 		}
 
+#if CAMEO_DEV_LOGGING
+		int armyLastMissing = -1;
+		long armyEligibleRolls, armyRankedRolls;
+#endif
+
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void ArmyCoverage(string reason, bool covered)
 		{
 #if CAMEO_DEV_LOGGING
-			if (DecisionLogOn)
-				decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, "unit_builder")
+			if (!DecisionLogOn)
+				return;
+
+			if (reason != "empty")
+				armyEligibleRolls++;
+			if (covered)
+				armyRankedRolls++;
+			if (reason == "missing_projection")
+			{
+				if (armyLastMissing >= 0 && world.WorldTick - armyLastMissing < ArmyRefreshTicks)
+					return;
+				armyLastMissing = world.WorldTick;
+			}
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, "unit_builder")
+					.Long("eligible", armyEligibleRolls).Long("ranked", armyRankedRolls)
 					.Str("topic", "army_coverage").Int("seat", DecisionSeat).Str("reason", reason)
-					.Bool("covered", covered).Int("frame", armyFrame).Long("typed", armyExchange?.LocatedValue ?? -1)
-					.Long("trimmed", armyExchange?.DiscardedValue ?? -1).Long("unlocated", armyExchange?.Unlocated ?? -1));
+					.Bool("covered", covered).Int("frame", armyFrame).Long("typed", armyFrame < 0 ? -1 : armyExchange.LocatedValue)
+					.Long("trimmed", armyFrame < 0 ? -1 : armyExchange.DiscardedValue).Long("unlocated", armyFrame < 0 ? -1 : armyExchange.Unlocated));
 #endif
 		}
 	}
