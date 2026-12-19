@@ -16,6 +16,7 @@ skip: [SquadManagerBotModuleCA@classic]
 # DriveMcvRequests) need no entry.
 needs:
   tp_pursuit_risk_02: [tp_lethal_first_02, cycling_counter]
+  bot_order_fog_exact: []  # Independent policy; missing provider retains the legacy path.
   tp_lethal_first_02: [tp_alloc_subset, tp_ledger]
   harv_rebuy_hold_01: [harv_safe_01]            # HARV-LOSS-01: the rebuy hold reads the loss memory and the field verdict of harv_safe_01 (inert without it)
   harv_dock_queue_retreat: [harv_safe_01]       # HARV-DOCK-QUEUE-01: the dock-side exemption is read by the harv_safe_01 retreat (inert without HarvesterSafety)
@@ -78,6 +79,7 @@ needs:
 
 effect_classes:
   bb_spike_probe: neutral  # DEV-only phase receipts; mounted in rules/dev/logging.yaml
+  bot_order_fog_exact: restraint  # Fog-honest external ability targeting and exact chance; off preserves legacy.
   pb_lane_idle: capability  # LANE-IDLE-01: a parallel-slot queue with a free slot counts as idle (starts a unit); off = the per-site definitions
   sq_join_wave_min: restraint  # TRICKLE-FIX-01: a follower's pre-push join waits until the team pool passes the tier WAVE-MIN bars, so the seat's units stay home (M13: a hold part = restraint)
   protect_leash: restraint  # PROTECT-LEASH-01: a Protection squad never chases beyond a leash from the nearest own base building; a target beyond it is dropped (a hold/withdraw part = restraint)
@@ -338,6 +340,9 @@ effect_classes:
 
 groups:
   bb_spike_probe:  # DEV-only rules overlay, no shared ai.yaml patch
+  bot_order_fog_exact:
+    BotOrderFogPolicy:
+      Enabled: true
   pb_lane_idle:  # LANE-IDLE-01 (row pb_lane_idle): sets LaneIdleOne to the value armed in ai.yaml
     UnitBuilderBotModuleCA:
       LaneIdleOne: true

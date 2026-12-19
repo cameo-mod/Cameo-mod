@@ -114,6 +114,7 @@
     <!-- WIRE-FIX-01 A7: the transport provider's condition and caps live in fransbot.yaml. -->
     <None Include="../mods/cameo/ai/fransbot.yaml" Link="source/packaging/fransbot.yaml" CopyToOutputDirectory="Always" />
     <!-- PERF-PLAYTEST-01 (Fable N3): the engine formula the metered support power scan copies. -->
+    <None Include="../engine/OpenRA.Mods.AS/Traits/BotModules/ExternalBotOrdersManager.cs" Link="source/engine/ExternalBotOrdersManager.cs" CopyToOutputDirectory="Always" />
     <None Include="../engine/OpenRA.Mods.AS/Traits/BotModules/BotModuleLogic/SupportPowerDecisionAS.cs" Link="source/engine/SupportPowerDecisionAS.cs" CopyToOutputDirectory="Always" />
     <None Include="../engine/OpenRA.Mods.Common/Traits/Buildings/BuildingUtils.cs" Link="source/engine/BuildingUtils.cs" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ai/learned/learn_all.yaml" Link="source/packaging/learn_all.yaml" CopyToOutputDirectory="Always" />
