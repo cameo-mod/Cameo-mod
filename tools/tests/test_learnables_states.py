@@ -16,7 +16,7 @@ REGISTRY = ROOT / "tools" / "ai" / "learnables.yaml"
 FROZEN = "frozen_until_training_gate"
 SUPERSEDED_PREFIX = "superseded_by "
 NO_PROVIDER = "wired_inert_without_provider"
-# The 20 rows in NO_PROVIDER at the L0 registry truth (cfc49211 with the 108 freezes applied). Pinned by name.
+# The rows in NO_PROVIDER at the L0 registry truth (18 after the knob 1-2 ruling of 2026-12-19). Pinned by name.
 # A row may leave this state when its provider lands, so the set only shrinks; a row may not enter it unruled.
 NO_PROVIDER_ROWS = frozenset({
     "air.bomber_aa_risk_weight_permille",
@@ -25,7 +25,6 @@ NO_PROVIDER_ROWS = frozenset({
     "crawl.commit_margin_pct",
     "crawl.contest_line_permille",
     "crawl.front_cover_radius_cells",
-    "crawl.parity_floor_pct",
     "crawl.pause_bound_ticks",
     "crawl.route_discount_permille",
     "crawl.start_hops",
@@ -37,7 +36,6 @@ NO_PROVIDER_ROWS = frozenset({
     "scout.region_cooloff_ticks",
     "tech_contest.escort_speed_floor",
     "tp.alloc_margin",
-    "unit_effect.type",
     "wave.min_units_floor",
 })
 
@@ -76,6 +74,12 @@ def owner_file_names(owner_text: str) -> list[str]:
         if part:
             names.append(part.split(":", 1)[0].strip().rsplit("/", 1)[-1])
     return names
+
+
+FIRST_RUN_WIRED = {
+    "crawl.parity_floor_pct": "ExpansionPlannerBotModule.CrawlFlapGuard.cs",
+    "unit_effect.type": "UnitEffectKnobCentre.cs",
+}
 
 
 def mod_source_file_names() -> set[str]:
@@ -130,6 +134,22 @@ class LearnableStateTruthTests(unittest.TestCase):
                 if name not in source_names:
                     problems.append(f"{entry.key}: owner file missing {name}")
         self.assertEqual(problems, [], "wired rows without a producer")
+
+    def test_first_run_knobs_with_providers_are_wired(self):
+        by_key = {entry.key: entry for entry in registry_entries()}
+        sources = mod_source_file_names()
+        for key, source in FIRST_RUN_WIRED.items():
+            entry = by_key.get(key)
+            self.assertIsNotNone(entry, f"{key} is not registered")
+            self.assertEqual(state_of(entry), "wired", f"{key} has a provider in the code, so it is wired")
+            reference = child(entry, "artifact_ref")
+            self.assertIsNotNone(reference, f"{key} does not reference its artifact")
+            self.assertEqual(reference.value.strip(), "learn_all_v1", f"{key} references the wrong artifact")
+            evidence = child(entry, "evidence")
+            self.assertIsNotNone(evidence, f"{key} has no file:line evidence")
+            self.assertIn(source, evidence.value, f"{key} evidence does not name {source}")
+            self.assertIn(source, sources, f"{key} evidence file is missing: {source}")
+        self.assertTrue((ROOT / "tools" / "ai" / "unit_effect_exposure.py").is_file())
 
     def test_no_provider_rows_only_shrink(self):
         entering = sorted(

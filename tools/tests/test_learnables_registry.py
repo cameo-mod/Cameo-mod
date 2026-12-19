@@ -96,6 +96,12 @@ def registry_data() -> tuple[list[miniyaml.Node], dict[str, tuple[str, miniyaml.
     return records, artifacts
 
 
+def artifact_reference(entry: miniyaml.Node) -> str | None:
+    """The id (schema) of an already-declared artifact that a row points at, or None. A path is declared once."""
+    found = child(entry, "artifact_ref")
+    return found.value.strip() if found is not None else None
+
+
 class LearnabilityRegistryTests(unittest.TestCase):
     def test_registry_has_complete_bounded_rows_and_known_switches(self):
         records, _ = registry_data()
@@ -148,15 +154,33 @@ class LearnabilityRegistryTests(unittest.TestCase):
         self.assertGreaterEqual(min(ranks), 1)
 
     def test_wired_learnables_require_existing_artifacts(self):
-        records, _ = registry_data()
+        records, artifacts = registry_data()
+        by_schema = {schema: path for path, (schema, _) in artifacts.items()}
         for entry in records:
             if required(entry, "state") != "wired":
                 continue
-            artifact = child(entry, "artifact")
-            self.assertIsNotNone(artifact, f"wired learnable {entry.key} has no artifact declaration")
-            path = required(artifact, "path")
+            reference = artifact_reference(entry)
+            if reference is not None:
+                self.assertIn(reference, by_schema, f"wired learnable {entry.key} refers to an undeclared artifact {reference}")
+                path = by_schema[reference]
+            else:
+                artifact = child(entry, "artifact")
+                self.assertIsNotNone(artifact, f"wired learnable {entry.key} has no artifact declaration")
+                path = required(artifact, "path")
             self.assertTrue((ROOT / pathlib.Path(path)).is_file(),
                             f"wired learnable {entry.key} artifact is missing: {path}")
+
+    def test_artifact_references_point_at_a_declared_artifact(self):
+        records, artifacts = registry_data()
+        schemas = [schema for schema, _ in artifacts.values()]
+        repeated = sorted({s for s in schemas if schemas.count(s) > 1})
+        self.assertEqual(repeated, [], "artifact id declared by more than one path")
+        for entry in records:
+            reference = artifact_reference(entry)
+            if reference is None:
+                continue
+            self.assertIsNone(child(entry, "artifact"), f"{entry.key} both declares and references an artifact")
+            self.assertIn(reference, schemas, f"{entry.key} references an undeclared artifact {reference}")
 
     def test_manifest_and_learned_artifacts_do_not_use_identity_fields(self):
         roots = miniyaml.load(REGISTRY)

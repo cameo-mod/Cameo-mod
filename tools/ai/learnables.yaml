@@ -1576,7 +1576,9 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: wired
+        artifact_ref: learn_all_v1
+        evidence: IBotLearnSignals on ExpansionPlannerBotModule at OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlFlapGuard.cs:155; CollectLearnSignals at :176 adds the CrawlParityTeam.FloorKnob signal when the crawl-parity switches are on
     crawl.link_commit_allowance:
         rank: 140
         name: Per-bot allowance, in credits, of paid crawl links not yet settled by frontier progress (CRAWL-LINK-01 F2, ablation row crawl_link_commitment, S21_RULING_01 ruling 6; prior CrawlLinkCommitAllowance 2000; halved per written-off link in the non-progress streak; never refuses a link while nothing is outstanding, mandatory power bypasses it; credit from the DEV CRAWL-LINK-01 commitment lines, up on links settled by progress, down on links written off)
@@ -2072,7 +2074,9 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: wired
+        artifact_ref: learn_all_v1
+        evidence: UnitEffectKnobCentre serves the live centres at OpenRA.Mods.Cameo/Traits/BotModules/LearnAll/UnitEffectKnobCentre.cs:53 (IBotUnitEffectCentre, CentrePermille at :66); the offline producer is tools/ai/unit_effect_exposure.py
     est.hold_ticks:
         rank: 160
         name: "Ticks an Unlocated enemy unit (old cell seen empty) keeps its full value in the enemy-army estimate before the linear decay (BOT_ARMY_ESTIMATE design 02 section 2.3, slice E0 shadow)"
