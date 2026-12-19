@@ -89,6 +89,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var module = Source("mods/CA/Traits/BotModules/HarvesterBotModuleCA.cs");
 			var safe = Source("mods/CA/Traits/BotModules/HarvesterBotModuleCA.HarvSafe01.cs");
 			Assert.That(module, Does.Contain("teamMemory.TryResourceIndiceView(resourceMapModule, indice.IndiceIndex.Y * resourceMapModule.GetIndiceColumnCount() + indice.IndiceIndex.X, out var view)"), "the engine grid layout: index = y * columns + x");
+			Assert.That(module.Split("resourceLayer.GetResource(").Length - 1, Is.EqualTo(2), "the layer is read in the per-cell filler at load and in the door's live fallback only");
+			Assert.That(module.Split("ValuableOreCell(c)").Length - 1, Is.EqualTo(2), "both annulus scans use the door");
 			Assert.That(module.Split("ResourceCellsCount").Length - 1, Is.EqualTo(2), "only the door's comment and its live fallback read the engine count");
 			Assert.That(module.Split("ResourceCellsCenter").Length - 1, Is.EqualTo(2), "only the door's comment and its live fallback read the engine centre");
 			Assert.That(safe, Does.Not.Contain("ResourceCellsCount"));

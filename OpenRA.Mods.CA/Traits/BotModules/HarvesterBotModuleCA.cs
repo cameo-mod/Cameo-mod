@@ -258,6 +258,16 @@ namespace OpenRA.Mods.CA.Traits
 		bool CellOreKnown(CPos cell) =>
 			teamMemory == null || !teamMemory.TryResourceAt(cell, out _, out var amount, out _) || amount > 0;
 
+		// BWM step 5 slice 8a: the annulus reads of a field's cells. Row on: a valuable cell is one the team remembers valuable ore on; row off (or the view not serving): the live layer, as before.
+		bool ValuableOreCell(CPos cell)
+		{
+			ResolveTeamMemory();
+			if (teamMemory != null && teamMemory.TryResourceAt(cell, out var type, out var amount, out _))
+				return amount > 0 && type != null && resourceMapModule.Info.ValuableResourceTypes.Contains(type);
+
+			return resourceMapModule.Info.ValuableResourceTypes.Contains(resourceLayer.GetResource(cell).Type);
+		}
+
 		void FieldOre(ResourceIndice indice, out int cells, out CPos centre)
 		{
 			ResolveTeamMemory();
@@ -892,7 +902,7 @@ namespace OpenRA.Mods.CA.Traits
 					var needHarvs = HarvesterFieldCap.Need(lackHarvs, harvCount, Info.MaxHarvestersPerResourceIndice);
 
 					var nearbyResources = world.Map.FindTilesInAnnulus(resourceCenter, 0, resourceMapModule.GetIndiceScanRadius())
-					.Where(c => resourceMapModule.Info.ValuableResourceTypes.Contains(resourceLayer.GetResource(c).Type)
+					.Where(c => ValuableOreCell(c)
 					&& (harvesters[0].Location - resourceCenter).LengthSquared >= (c - harvesters[0].Location).LengthSquared).ToArray();
 
 					if (nearbyResources.Length <= 0 || needHarvs <= 0)
@@ -1091,7 +1101,7 @@ namespace OpenRA.Mods.CA.Traits
 						continue;
 
 					var cells = world.Map.FindTilesInAnnulus(centers[index], 0, scanRadius)
-						.Where(c => resourceMapModule.Info.ValuableResourceTypes.Contains(resourceLayer.GetResource(c).Type))
+						.Where(c => ValuableOreCell(c))
 						.OrderBy(c => (c - actor.Location).LengthSquared)
 						.ThenBy(c => c.X).ThenBy(c => c.Y)
 						.ToList();
