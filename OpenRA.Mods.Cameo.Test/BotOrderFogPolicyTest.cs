@@ -11,6 +11,8 @@
 
 using System;
 using System.IO;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using NUnit.Framework;
 using OpenRA.Mods.AS.Traits;
 using OpenRA.Mods.CA.Traits;
@@ -23,6 +25,32 @@ namespace OpenRA.Mods.Cameo.Test
 	public sealed class BotOrderFogPolicyTest
 	{
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
+
+		sealed class Visibility : IDefaultVisibility
+		{
+			readonly bool visible;
+			public Visibility(bool visible) { this.visible = visible; }
+			public bool IsVisible(Actor self, Player byPlayer) => visible;
+		}
+
+		static void SetField(object instance, string name, object value)
+		{
+			var field = instance.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
+				?? throw new MissingFieldException(instance.GetType().FullName, name);
+			field.SetValue(instance, value);
+		}
+
+		[TestCase(true)]
+		[TestCase(false)]
+		public void OwnActorStillRequiresTheEnginesVisibilityContract(bool visible)
+		{
+			var viewer = (Player)RuntimeHelpers.GetUninitializedObject(typeof(Player));
+			var actor = (Actor)RuntimeHelpers.GetUninitializedObject(typeof(Actor));
+			SetField(actor, "<Owner>k__BackingField", viewer);
+			SetField(actor, "<IsInWorld>k__BackingField", true);
+			SetField(actor, "defaultVisibility", new Visibility(visible));
+			Assert.That(BotOrderSight.CanTarget(viewer, actor), Is.EqualTo(visible));
+		}
 
 		[TestCase(PlayerRelationship.Ally, PlayerRelationship.Enemy, true, PlayerRelationship.Ally)]
 		[TestCase(PlayerRelationship.Enemy, PlayerRelationship.Ally, true, PlayerRelationship.Ally)]
@@ -83,13 +111,14 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(engine, Does.Contain("random.Next(100) >= entry.Value.Chance : random.Next(100) > entry.Value.Chance"));
 			Assert.That(engine, Does.Contain("IsPreferredTarget(issuer, a, info.ValidRelationships, info.ValidTargets, info.InvalidTargets) && IsNotHiddenUnit(issuer, a)"));
 			Assert.That(engine, Does.Contain("if (a == null || !a.CanBeViewedByPlayer(self.Owner))"));
-			Assert.That(engine, Does.Contain("if (!CurrentlyVisible(self, a))"));
+			Assert.That(engine, Does.Contain("if (!BotOrderSight.CanTarget(player, a))"));
 			Assert.That(engine, Does.Contain("visibility.AlwaysVisibleRelationships.HasRelationship(relationship)"));
-			Assert.That(engine, Does.Contain("foreach (var (cell, _) in building.OccupiedCells())\n\t\t\t\t\tif (player.Shroud.IsVisible(cell))"));
-			Assert.That(engine, Does.Contain("mobile.FromCell != mobile.ToCell && !mobile.Info.LocomotorInfo.SharesCell && player.Shroud.IsVisible(mobile.FromCell)"));
+			Assert.That(engine, Does.Contain("shroud.FogEnabled ? shroud.IsVisible(cell) : shroud.IsExplored(cell)"));
+			Assert.That(engine, Does.Contain("foreach (var (cell, _) in building.OccupiedCells())\n\t\t\t\t\tif (CellVisible(viewer, cell))"));
+			Assert.That(engine, Does.Contain("mobile.FromCell != mobile.ToCell && !mobile.Info.LocomotorInfo.SharesCell && CellVisible(viewer, mobile.FromCell)"));
 			Assert.That(engine, Does.Contain("TargetRefused(\"candidate_fogged\")"));
-			Assert.That(engine, Does.Contain("type == TargetType.Actor && !isSelf && target.Actor.CanBeViewedByPlayer(player)"));
-			Assert.That(engine, Does.Contain("world.Map.Contains(cell) && player.Shroud.IsVisible(cell)"));
+			Assert.That(engine, Does.Contain("type == TargetType.Actor && !isSelf && BotOrderSight.CanTarget(player, target.Actor)"));
+			Assert.That(engine, Does.Contain("world.Map.Contains(cell) && BotOrderSight.CellVisible(player, cell)"));
 			Assert.That(engine, Does.Contain("TargetType.FrozenActor => \"direct_frozen_unverified\""));
 			Assert.That(engine, Does.Contain("(fogPolicy as IBotOrderFogReceipt)?.TargetRefused(refusal);"));
 			var yaml = Source("packaging/ai.yaml");
