@@ -169,14 +169,14 @@ namespace OpenRA.Mods.CA.Traits
 				var enabled = queue.Enabled;
 				var hasItem = enabled && IdleQueueF0CA.HasAny(queue.AllQueued());
 				var state = IdleQueueF0CA.Classify(enabled, hasItem, enabled && !hasItem && IdleQueueF0CA.HasAny(queue.BuildableItems()));
-				if (!ServicePopulation(queue))
+				if (ServicePopulation(queue))
 				{
-					F0TallyOf(queue).Sample(now, state);
+					var tally = F0TallyOf(queue);
+					(tally.Service ??= new UpgradeIdleWindow()).SampleQueue(tally, now, state);
 					continue;
 				}
 
-				var tally = F0TallyOf(queue);
-				(tally.Service ??= new UpgradeIdleWindow()).SampleQueue(tally, now, state);
+				F0TallyOf(queue).Sample(now, state);
 			}
 #endif
 		}
