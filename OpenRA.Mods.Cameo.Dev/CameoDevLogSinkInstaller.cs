@@ -228,7 +228,7 @@ namespace OpenRA.Mods.Cameo.Dev
 			Log.Write("debug", DevAssemblyLoadedMarker + " (world " + world.Type + ")");
 			sink.StartFlight(world);
 
-			// BOT-DECISION-LOG-01 WP1: optional, host-only, OFF unless Cameo.BotDecisionLog=True is passed.
+			// BOT-DECISION-LOG-01 WP1: host-only, controlled by the saved Advanced checkbox.
 			decisions = BotDecisionLogSinkDev.TryStart(world);
 			if (decisions != null)
 				hub.InstallDecisions(decisions);
