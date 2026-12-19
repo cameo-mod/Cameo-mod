@@ -205,6 +205,10 @@ class ByteEquivalenceGoldenTest(unittest.TestCase):
     The live new base changes the template Shield mean used by pricing globally.
     Remove it ONLY in this frozen legacy test and restore the captured TS90mm
     payload; live audits and ledgers retain every compatibility duplicate.
+
+    The legacy census deliberately masks the pricing effect of the live 10x
+    M.A.D. Tank HP increase. The exact live HP assertion detects input drift
+    before the test restores 300,000 on its private ruleset.
     """
 
     GOLDEN = ROOT / "tools/tests/fixtures/heaviness_pricing_golden.json"
@@ -225,7 +229,7 @@ class ByteEquivalenceGoldenTest(unittest.TestCase):
         self.assertIsNotNone(health)
         hp = health.child("HP")
         self.assertIsNotNone(hp)
-        self.assertIn(hp.value, ("300000", "3000000"), "Review M.A.D. Tank census input drift")
+        self.assertEqual(hp.value, "3000000", "Review M.A.D. Tank census input drift")
         hp.value = "300000"
 
         # The census reads authored rows, so restore the exact reviewed source
