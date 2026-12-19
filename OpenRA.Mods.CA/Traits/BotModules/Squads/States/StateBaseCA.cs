@@ -139,12 +139,21 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					st.Ordered.TryGetValue(member, out var previous);
 					if (previous == target && BusyAttack(member))
 					{
+#if CAMEO_DEV_LOGGING
+						st.Cycling?.Record(member, target, previous);
+#endif
 						handled.Add(member);
 						continue;
 					}
 
 					if (!manager.TryConsumeMicroActions())
+					{
+#if CAMEO_DEV_LOGGING
+						if (st.Cycling != null && st.Cycling.MaskedTarget(member.ActorID, out _))
+							st.Cycling.Deferred++;
+#endif
 						continue;
+					}
 
 					SquadOrderDoor.Issue(owner.Bot, new Order("Attack", member, Target.FromActor(target), false));
 					owner.OrderMemory.Remove(member);
@@ -152,6 +161,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						manager.TpLogAssign(member, target, reason);
 
 					st.Ordered[member] = target;
+#if CAMEO_DEV_LOGGING
+					st.Cycling?.Record(member, target, previous);
+#endif
 					manager.TpFirstAssign(st, target);
 					handled.Add(member);
 				}
@@ -160,11 +172,25 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// A member this module put on a target that the new plan leaves free stops shooting it (no overkill) and gets the state's order back.
 			foreach (var member in st.Released)
 			{
-				SquadOrderDoor.Issue(owner.Bot, new Order(releaseOrder, member, releaseTarget, false));
+				var destination = releaseTarget;
+				if (st.Cycling != null && st.Cycling.Release(member.ActorID, out var withdrawn))
+				{
+					// Keep the state's AttackMove, but never send it back after the refused actor.
+					if (releaseTarget.Actor?.ActorID == withdrawn)
+						destination = Target.FromPos(member.CenterPosition);
+#if CAMEO_DEV_LOGGING
+					st.Cycling.Releases++;
+#endif
+				}
+
+				SquadOrderDoor.Issue(owner.Bot, new Order(releaseOrder, member, destination, false));
 				owner.OrderMemory.Remove(member);
 				handled.Add(member);
 			}
 
+#if CAMEO_DEV_LOGGING
+			manager.CyclingSummary(st.Cycling);
+#endif
 			return handled;
 		}
 

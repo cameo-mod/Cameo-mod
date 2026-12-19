@@ -174,7 +174,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var pin = RepoFile("tools/tests/test_increment_restraint_budget.py");
 
-			Assert.That(pin, Does.Contain("{\"restraint\": 91, \"capability\": 96, \"neutral\": 63}"), "12-19 integrated stack recount: CLEAR-PLAN and squad drain restraints, ore-view, scout and guerrilla capabilities");
+			Assert.That(pin, Does.Contain("{\"restraint\": 92, \"capability\": 96, \"neutral\": 63}"), "12-19 integrated stack recount including cycling counter");
 		}
 	}
 }
