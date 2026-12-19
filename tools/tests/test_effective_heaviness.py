@@ -217,6 +217,17 @@ class ByteEquivalenceGoldenTest(unittest.TestCase):
 
     def test_pricing_output_matches_pre_change_golden(self):
         rs = Ruleset(ROOT)
+        # ffe728669 raised live M.A.D. Tank HP, changing the shield weight's
+        # raw-health denominator. Keep the legacy census in this test only.
+        mad_tank = rs.actor("ra1_soviets_madtank")
+        self.assertIsNotNone(mad_tank)
+        health = mad_tank.child("Health")
+        self.assertIsNotNone(health)
+        hp = health.child("HP")
+        self.assertIsNotNone(hp)
+        self.assertIn(hp.value, ("300000", "3000000"), "Review M.A.D. Tank census input drift")
+        hp.value = "300000"
+
         # The census reads authored rows, so restore the exact reviewed source
         # checkpoint as well as the original template set for this legacy test.
         from reviewed_weapon_history import (
