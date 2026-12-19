@@ -288,7 +288,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(merge, Does.Contain("bot.QueueOrder(new Order(\"Move\", u.Actor, Target.FromCell(World, cell), false));"));
 			Assert.That(merge, Does.Contain("if (taken.Count == 0)\n\t\t\t\treturn false;"));
 			Assert.That(merge, Does.Contain("LedgerClaim(joinDuty, nameof(TeamLeadMergeIntoGatherSquad), \"gather_merge_seq\" + order.Seq, taken);"));
-			Assert.That(Precedes(merge, "if (ArmyGroupedJoinOn && !TeamLeadCA.BatchReady(joinable.Count,", "foreach (var u in joinable)"), "batch rejection precedes the take loop");
+			var batchCheck = merge.IndexOf("if (ArmyGroupedJoinOn && !TeamLeadCA.BatchReady(joinable.Count,", StringComparison.Ordinal);
+			var takeLoop = merge.IndexOf("foreach (var u in joinable)", StringComparison.Ordinal);
+			Assert.That(batchCheck, Is.GreaterThanOrEqualTo(0), "batch admission check exists");
+			Assert.That(takeLoop, Is.GreaterThanOrEqualTo(0), "the take loop exists");
+			Assert.That(batchCheck, Is.LessThan(takeLoop), "batch rejection precedes the take loop");
 			Assert.That(Precedes(merge, "bot.QueueOrder(new Order(\"Move\", u.Actor, Target.FromCell(World, cell), false));", "if (taken.Count == 0)"), "orders are issued within the take loop before the empty-take return");
 			Assert.That(Precedes(merge, "if (taken.Count == 0)", "LedgerClaim(joinDuty, nameof(TeamLeadMergeIntoGatherSquad)"), "only taken units are ledgered after the empty-take return");
 		}
