@@ -44,7 +44,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(door, Does.Contain("[CallerFilePath] string file = \"\""), "the DEV site id comes from the caller's file, at compile time");
 			Assert.That(door, Does.Contain("[CallerLineNumber] int line = 0"));
 			Assert.That(door, Does.Contain("var key = (bot.Player, file, line);"), "the DEV key is the (seat, file, line) tuple, no string per order");
-			Assert.That(door, Does.Contain("DevIssuedCounts.TryGetValue(key, out var tally);"));
+			Assert.That(door, Does.Contain("if (!DevIssuedCounts.TryGetValue(key, out var tally))"));
 		}
 
 		[Test]

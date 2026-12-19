@@ -36,6 +36,9 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		void IWorldLoaded.WorldLoaded(World world, WorldRenderer renderer)
 		{
+			// Tallies left by an earlier game in this process must not count toward this one, and must not keep its Player references alive.
+			SquadOrderDoor.DevTakeAndReset();
+
 			if (!world.WorldActor.Trait<OpenRA.Mods.CA.Traits.CameoLogHub>().Sink.Enabled)
 				return;
 
@@ -50,9 +53,6 @@ namespace OpenRA.Mods.Cameo.Traits
 			foreach (var c in uid)
 				if (!(c is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '_' or '.' or '-'))
 					return;
-
-			// Tallies left by an earlier game in this process must not count toward this one.
-			SquadOrderDoor.DevTakeAndReset();
 
 			try
 			{
@@ -81,6 +81,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		{
 			writer?.Close(self.World.WorldTick); // hand-off only: a game that ends by disposal writes no site rows
 			writer = null;
+			SquadOrderDoor.DevTakeAndReset(); // drop the tallies and their Player references with the game
 		}
 
 		void WriteSiteRows(World world)
