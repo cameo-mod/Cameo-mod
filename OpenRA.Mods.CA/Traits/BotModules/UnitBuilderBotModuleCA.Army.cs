@@ -40,6 +40,9 @@ namespace OpenRA.Mods.CA.Traits
 		void BindArmy(Actor self)
 		{
 			armySource = self.TraitsImplementing<IArmyQuoteSource>().FirstOrDefault();
+#if CAMEO_DEV_LOGGING
+			armyLastReason = new Dictionary<string, int>(8, StringComparer.Ordinal);
+#endif
 			if (armySource == null)
 				return;
 
@@ -160,7 +163,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 #if CAMEO_DEV_LOGGING
-		int armyLastMissing = -1;
+		Dictionary<string, int> armyLastReason;
 		long armyEligibleRolls, armyRankedRolls;
 #endif
 
@@ -175,11 +178,13 @@ namespace OpenRA.Mods.CA.Traits
 				armyEligibleRolls++;
 			if (covered)
 				armyRankedRolls++;
-			if (reason == "missing_projection")
+			// Throttle output only. The cumulative denominator includes every missed roll.
+			if (!covered)
 			{
-				if (armyLastMissing >= 0 && world.WorldTick - armyLastMissing < ArmyRefreshTicks)
+				var now = world.WorldTick;
+				if (armyLastReason.TryGetValue(reason, out var previous) && now >= previous && now - previous < ArmyRefreshTicks)
 					return;
-				armyLastMissing = world.WorldTick;
+				armyLastReason[reason] = now;
 			}
 
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, "unit_builder")

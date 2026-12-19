@@ -25,6 +25,8 @@ namespace OpenRA.Mods.CA.Traits
 		bool TryReserveArmyWork(int tick, bool refresh, int poolCount, int gainBudget) => false;
 		// Return a load-time BotUnitProfiles rules profile. Never build one on the roll.
 		bool TryArmyProfile(ActorInfo type, out BotUnitProfile profile);
+		// Read before TryReserveArmyWork. Return only an already published immutable snapshot
+		// for this frame, in O(1), without allocation, rebuilding a census or scanning actors.
 		bool TryArmyProjection(EnemyEstimateFrame frame, out ArmyProjection projection);
 	}
 
