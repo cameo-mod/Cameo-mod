@@ -22,16 +22,18 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool ServicePopulation(ProductionQueue queue) =>
 			DecisionLogOn && queue.Actor.Owner == player &&
-			Array.IndexOf(Info.UnitQueues, queue.Info.Type) >= 0 &&
-			Array.IndexOf(Info.UpgradeServiceQueues, queue.Info.Type) >= 0;
+			ServiceCategory(queue.Info.Type, Info.UnitQueues, Info.UpgradeServiceQueues);
+
+		internal static bool ServiceCategory(string type, string[] units, string[] served) =>
+			Array.IndexOf(units, type) >= 0 && Array.IndexOf(served, type) >= 0;
 
 		UpgradeIdleWindow ServiceWindow(ProductionQueue queue) =>
 			ServicePopulation(queue) ? (F0TallyOf(queue).Service ??= new UpgradeIdleWindow()) : null;
 
 		// First veto per candidate per slot pass. These are counts, independent of the F0 clock.
-		enum ServiceVeto { Policy, Registry, Pause, Points, Unlock, Cash, Army, Preexisting, SameVisit }
+		internal enum ServiceVeto { Policy, Registry, Pause, Points, Unlock, Cash, Army, Preexisting, SameVisit }
 
-		sealed class UpgradeIdleWindow
+		internal sealed class UpgradeIdleWindow
 		{
 			enum Bucket { IssuedBypass, Ordered, Unselected, Unknown, Mixed, Cash, Held, Unobserved, Tail, NoVisit }
 
@@ -144,8 +146,17 @@ namespace OpenRA.Mods.CA.Traits
 				visited = true;
 			}
 
+			public void SampleQueue(IdleQueueF0CA.QueueTally tally, int now, IdleQueueF0CA.QueueState state)
+			{
+				var before = tally.EmptyBuildable;
+				var previous = tally.LastTick;
+				tally.Sample(now, state);
+				if (now > previous)
+					Sample(now, tally.EmptyBuildable - before);
+			}
+
 			// Called only on an advancing F0 sample. A disabled or busy interval discards every pending bucket.
-			public void Sample(int tick, int delta)
+			void Sample(int tick, int delta)
 			{
 				if (cursor >= 0 && delta > 0)
 				{
