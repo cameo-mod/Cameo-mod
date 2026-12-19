@@ -250,6 +250,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"failed is parked for DeployFailParkTicks, and the per-MCV failed-handout breaker runs. Needs MCV-SAFE armed (the handouts are recorded by its guard pass); without it nothing is recorded and nothing changes. Off = the pre-fix handout rules.")]
 		public readonly bool McvDeployFailPark = false;
 
+		[Desc("Recover a failed tagged MCV plan through the existing single issuer and a bounded local deployment fallback.")]
+		public readonly bool McvGrace01 = false;
+
 		[Desc("TEAMCLAIM-HALF-01 switch (ablation row teamclaim_enemy_half): the enemy half is a lower tier, not a ban. An MCV site in the enemy half is",
 			"refused while the own side has a candidate (RequestMcv and the team-claim path), and offered only when that search finds none. A DEV log line per team-claim refusal. Off = the pre-change ban in RequestMcv and no team-path refusal.")]
 		public readonly bool TeamClaimEnemyHalf = false;
@@ -4379,8 +4382,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				weight = f => (baseWeight?.Invoke(f) ?? 1.0) * McvSafeSiteFactor(safe, f);
 			}
 
+			var grace = mcvPlanCapture == mcv && WantsMcvGrace(mcv);
 			// MCV-DEPLOY-FAIL-01: per-MCV breaker. Only with the switch on and McvSafe armed (the handout records come from the guard pass).
-			if (McvDeployFailParkOn && safe != null)
+			if (!grace && McvDeployFailParkOn && safe != null)
 			{
 				mcvDeployFailState.TryGetValue(mcv.ActorID, out var known);
 				// The base try is only taken when there is a base site; with none (fallback off, no base centre, not an expansion MCV) the field loop below goes on,
@@ -4418,7 +4422,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				if (pick is not FieldScore s)
+				{
+					if (grace)
+						return null;
+
 					return safe != null ? McvSafeFallback(safe, mcv) : null;
+				}
 
 				List<CPos> safeRoute = null;
 				if (safe != null && !McvSafeRoute(safe, mcv, s.Center, true, out safeRoute))
@@ -4482,6 +4491,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				LastMcvSite = s.Center;
 				return s.Center;
 			}
+
+			if (grace)
+				return null;
 
 			return safe != null ? McvSafeFallback(safe, mcv) : null;
 		}
