@@ -33,7 +33,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				previousState = currentState;
 
 			if (currentState != null)
+			{
+				squad.SquadManager?.TpRecall(squad);
 				currentState.Deactivate(squad);
+			}
 
 			if (newState != null)
 				currentState = newState;

@@ -3324,6 +3324,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		public void DismissSquad(SquadCA squad)
 		{
+			TpRecall(squad);
 			RetreatRallyDetach(squad);
 			DiagnosticSquadEvent(squad, "disband");
 			var leases = BotUnitLeases.Of(Player);

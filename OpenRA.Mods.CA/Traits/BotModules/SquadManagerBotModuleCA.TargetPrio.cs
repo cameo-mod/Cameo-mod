@@ -40,6 +40,7 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		public readonly TargetPrioAllocator Alloc = new();
 		internal CyclingVisit Cycling;
+		public Dictionary<Actor, Order> Pending;
 
 		/// <summary>The target this module last ordered each member to attack (07 F4c: the module's own order record).</summary>
 		public readonly Dictionary<Actor, Actor> Ordered = new();
@@ -137,6 +138,60 @@ namespace OpenRA.Mods.CA.Traits
 		internal bool TpAllocSubsetOn => Info.TargetPrioAllocSubset && TpAllocOn && !ablateTpAllocSubset.Off(Player, AblationIds.TargetPrioAllocSubset);
 
 		static readonly ConditionalWeakTable<SquadCA, TargetPrioSquadState> TpStates = new();
+		static readonly ConditionalWeakTable<Order, object> Withdrawn = new();
+
+		internal bool TpLethalOn => Info.TargetPrioLethalFirst && TpAllocSubsetOn && TpLedgerOn &&
+			!ablateTpLethalFirst.Off(Player, AblationIds.TargetPrioLethalFirst);
+
+		// Deferred orders preserve their identity through the single-unit gate.
+		public static bool TpWithdrawn(Order order) => order != null && Withdrawn.TryGetValue(order, out _);
+
+		static void Withdraw(TargetPrioSquadState st, Actor member)
+		{
+			if (st.Pending != null && st.Pending.Remove(member, out var old))
+				Withdrawn.GetOrCreateValue(old);
+		}
+
+		internal void TpStage(TargetPrioSquadState st, Actor member, Order order)
+		{
+			if (!TpLethalOn)
+				return;
+
+			Withdraw(st, member);
+			(st.Pending ??= new())[member] = order;
+		}
+
+		internal void TpCancelMember(SquadCA owner, Actor member)
+		{
+			if (!TpLethalOn || !TpStates.TryGetValue(owner, out var st))
+				return;
+
+			Withdraw(st, member);
+			st.Ordered.Remove(member);
+			tpLedger.ForgetShooter(member.ActorID);
+		}
+
+		internal void TpRecall(SquadCA owner)
+		{
+			if (!TpStates.TryGetValue(owner, out var st) || !TpLethalOn)
+				return;
+
+			CancelQueued(st, tpLedger);
+		}
+
+		static void CancelQueued(TargetPrioSquadState st, TargetPrioLedger ledger)
+		{
+			if (st.Pending != null)
+			{
+				foreach (var order in st.Pending.Values)
+					Withdrawn.GetOrCreateValue(order);
+				st.Pending.Clear();
+			}
+
+			st.Ordered.Clear();
+			st.LedgerPlan = 0;
+			ledger.EndSquad(st.Seq);
+		}
 		static readonly ConditionalWeakTable<Actor, TpShooter> TpShooters = new();
 
 		TargetPrioClassCache tpClasses;
@@ -531,7 +586,12 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var a in st.Pruned)
 			{
 				st.Ordered.Remove(a);
-				if (ledgerOn && (a.IsDead || !a.IsInWorld || (members != null && !st.MemberSet.Contains(a))))
+				if (TpLethalOn)
+				{
+					Withdraw(st, a);
+					tpLedger.ForgetShooter(a.ActorID);
+				}
+				else if (ledgerOn && (a.IsDead || !a.IsInWorld || (members != null && !st.MemberSet.Contains(a))))
 					tpLedger.ForgetShooter(a.ActorID);
 			}
 
@@ -799,7 +859,7 @@ namespace OpenRA.Mods.CA.Traits
 				alloc.Horizon = horizon;
 				alloc.MarginPermille = margin;
 				alloc.SubsetSearch = subset;
-				alloc.LethalFirst = subset && ledger && Info.TargetPrioLethalFirst && !ablateTpLethalFirst.Off(Player, AblationIds.TargetPrioLethalFirst);
+				alloc.LethalFirst = TpLethalOn;
 				alloc.SubsetStepBudget = Math.Max(0, TargetPrioAllocator.SubsetStepCap - tpStepsUsed);
 				for (var i = 0; i < free.Count; i++)
 				{

@@ -619,7 +619,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			Order gated;
 			var group = order.GroupedActors;
 			if (group == null)
-				gated = Passes(order.Subject, order) ? order : null;
+				gated = !SquadManagerBotModuleCA.TpWithdrawn(order) && Passes(order.Subject, order) ? order : null;
 			else
 			{
 				var (survivors, filtered) = BotModules.BotOrderGroup.Filter(group, unit => Passes(unit, order));

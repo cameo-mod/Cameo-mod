@@ -8,6 +8,10 @@
  */
 #endregion
 
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
 
@@ -98,7 +102,16 @@ namespace OpenRA.Mods.Cameo.Test
 			ledger.Reserve(1, 2, 8, 40, 15);
 			if (launched)
 				ledger.RecordShot(1, 8, 60, 10, 5, 10);
-			ledger.EndSquad(1);
+			var manager = typeof(SquadManagerBotModuleCA);
+			var type = manager.Assembly.GetType("OpenRA.Mods.CA.Traits.TargetPrioSquadState", true);
+			var state = Activator.CreateInstance(type, true);
+			var queued = (Order)RuntimeHelpers.GetUninitializedObject(typeof(Order));
+			var shooter = (Actor)RuntimeHelpers.GetUninitializedObject(typeof(Actor));
+			type.GetField("Seq").SetValue(state, 1);
+			type.GetField("Pending").SetValue(state, new Dictionary<Actor, Order> { [shooter] = queued });
+			Assert.That(SquadManagerBotModuleCA.TpWithdrawn(queued), Is.False);
+			manager.GetMethod("CancelQueued", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, new[] { state, ledger });
+			Assert.That(SquadManagerBotModuleCA.TpWithdrawn(queued), Is.True);
 			Assert.That(ledger.Reserved(8, 2, 10, 1), Is.Zero);
 			Assert.That(ledger.InFlight(8), Is.EqualTo(expected));
 		}

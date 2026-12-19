@@ -130,6 +130,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 					if (micro != null && micro(member, target))
 					{
+						manager.TpCancelMember(owner, member);
 						st.Ordered.Remove(member);
 						owner.OrderMemory.Remove(member);
 						handled.Add(member);
@@ -148,6 +149,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 					if (!manager.TryConsumeMicroActions())
 					{
+						manager.TpCancelMember(owner, member);
 #if CAMEO_DEV_LOGGING
 						if (st.Cycling != null && st.Cycling.MaskedTarget(member.ActorID, out _))
 							st.Cycling.Deferred++;
@@ -155,7 +157,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						continue;
 					}
 
-					SquadOrderDoor.Issue(owner.Bot, new Order("Attack", member, Target.FromActor(target), false));
+					var attack = new Order("Attack", member, Target.FromActor(target), false);
+					manager.TpStage(st, member, attack);
+					SquadOrderDoor.Issue(owner.Bot, attack);
 					owner.OrderMemory.Remove(member);
 					if (previous != target)
 						manager.TpLogAssign(member, target, reason);
@@ -172,6 +176,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// A member this module put on a target that the new plan leaves free stops shooting it (no overkill) and gets the state's order back.
 			foreach (var member in st.Released)
 			{
+				manager.TpCancelMember(owner, member);
 				var destination = releaseTarget;
 				if (st.Cycling != null && st.Cycling.Release(member.ActorID, out var withdrawn))
 				{
@@ -394,6 +399,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		protected static void Retreat(SquadCA squad, bool flee, bool rearm, bool repair)
 		{
+			if (flee)
+				squad.SquadManager.TpRecall(squad);
+
 			// HACK: "alreadyRepair" is to solve AI repair orders performance,
 			// which is only allow one goes to repairpad at the same time to avoid queueing too many orders.
 			// if repairpad logic is better we can just drop it.
