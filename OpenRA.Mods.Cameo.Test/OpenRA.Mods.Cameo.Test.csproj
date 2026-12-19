@@ -60,6 +60,9 @@
           Link="source/mods/Cameo.Dev/AiPlayerTelemetryDev.Coverage.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/LearnAllExposureWriterDev.cs"
           Link="source/mods/Cameo.Dev/LearnAllExposureWriterDev.cs" CopyToOutputDirectory="Always" />
+    <!-- L3: LearnReadProofL3Test reads the DEV read-proof writer source. -->
+    <None Include="../OpenRA.Mods.Cameo.Dev/LearnReadProofWriterDev.cs"
+          Link="source/mods/Cameo.Dev/LearnReadProofWriterDev.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/FrameProbeDev.cs"
           Link="source/mods/Cameo.Dev/FrameProbeDev.cs" CopyToOutputDirectory="Always" />
     <!-- MEM-LEAK-03 (b): MemLeak03Test reads the DEV memory telemetry source. -->

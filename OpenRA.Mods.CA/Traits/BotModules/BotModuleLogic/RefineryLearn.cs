@@ -18,11 +18,22 @@ namespace OpenRA.Mods.CA.Traits
 		public static int Resolve(IBotLearnedKnobs provider, string key, int prior, int min, int max)
 		{
 			if (provider == null || !provider.TryResolvePermille(key, out var factor))
-				return Math.Clamp(prior, min, max);
+			{
+				var kept = Math.Clamp(prior, min, max);
+				NoteRead(provider, key, prior, min, max, kept, false);
+				return kept;
+			}
 
 			var scaled = ((long)prior * Math.Max(0, factor) + 500) / 1000;
-			return (int)Math.Clamp(scaled, min, max);
+			var value = (int)Math.Clamp(scaled, min, max);
+			NoteRead(provider, key, prior, min, max, value, value != scaled);
+			return value;
 		}
+
+		// L3 read proof (LEARN_READINESS_02_PLAN): DEV only. The call is compiled out of a release build, and the value returned above never depends on it.
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		static void NoteRead(IBotLearnedKnobs provider, string key, int prior, int min, int max, int value, bool clampHit) =>
+			(provider as IBotLearnReadNotes)?.NoteResolved(key, prior, min, max, value, clampHit);
 
 		// The fallback keeps the prior five-cell gap below the strict spacing.
 		public static int RelaxedSpacing(int strict) => Math.Max(1, strict - 5);

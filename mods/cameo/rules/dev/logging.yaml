@@ -14,6 +14,8 @@ World:
 	SquadOrderSiteWriterDev:
 	AblationProviderDev:
 	LearnAllExposureWriterDev:
+	# L3 read proof (LEARN_READINESS_02_PLAN): learn_read_proof_<uid>.jsonl, snapshot knobs at load and the knobs each bot seat read at game end.
+	LearnReadProofWriterDev:
 	# SIM-AGG-01 (engine trait, needs an engine that has SimAggregator): per-window simulation time by pass and trait type,
 	# one flush per 600 ticks into sim_agg.log. DEV builds only; the release yaml does not list it, so a release game pays
 	# one static bool read per timed call and nothing else.

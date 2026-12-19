@@ -43,7 +43,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public override object Create(ActorInitializer init) { return new LearnAllBotModule(init.Self, this); }
 	}
 
-	public class LearnAllBotModule : ConditionalTrait<LearnAllBotModuleInfo>, IBotMixLearning, IBotLearnedKnobs
+	public partial class LearnAllBotModule : ConditionalTrait<LearnAllBotModuleInfo>, IBotMixLearning, IBotLearnedKnobs
 	{
 		readonly World world;
 		readonly OpenRA.Player player;
@@ -110,8 +110,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Refresh();
 			var personality = Personality();
 			var (mainTarget, mainStyle) = ReadMainTarget();
-			return TryResolve(table, personality, knob, ownFaction, enemies, mainTarget, mainStyle, out permille);
+			var held = TryResolve(table, personality, knob, ownFaction, enemies, mainTarget, mainStyle, out permille);
+			NoteKnobRead(knob, held, permille);
+			return held;
 		}
+
+		// L3 read proof: implemented only in LearnAllBotModule.ReadProofDev.cs (CAMEO_DEV_LOGGING). Without it the compiler removes the call, so a release build records nothing.
+		partial void NoteKnobRead(string knob, bool inTable, int permille);
 
 		/// <summary>
 		/// The seat's learning context for the DEV exposure writer: the same player-level facts the decision path reads (own faction, one public faction per enemy PLAYER, the authoritative main target
@@ -205,12 +210,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			refreshedAt = tick;
-			ownFaction = player.Faction?.InternalName ?? "";
-			enemies = world.Players
-				.Where(p => p != player && !p.NonCombatant && !p.Spectating && player.RelationshipWith(p) == PlayerRelationship.Enemy)
-				.Select(BotFactionView.PublicFactionOf)
-				.ToArray();
+			ownFaction = OwnFactionOf(player);
+			enemies = EnemyFactionsOf(world, player);
 		}
+
+		// The one owner of the seat's faction context: the decision cache (Refresh) and the DEV read proof both use it, so they can never disagree.
+		static string OwnFactionOf(OpenRA.Player player) => player.Faction?.InternalName ?? "";
+
+		static string[] EnemyFactionsOf(World world, OpenRA.Player player) => world.Players
+			.Where(p => p != player && !p.NonCombatant && !p.Spectating && player.RelationshipWith(p) == PlayerRelationship.Enemy)
+			.Select(BotFactionView.PublicFactionOf)
+			.ToArray();
 	}
 }
 
