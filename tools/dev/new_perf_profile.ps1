@@ -1,4 +1,5 @@
-# Builder-only. Supply this new directory as Engine.SupportDir for each DEV perf arm.
+# Builder-only. Pass the returned launch_args array to the DEV perf process.
+# The gate must reject any cameo-bot-decision-*.jsonl in this isolated Logs folder.
 # Never use this for the package's fresh-profile menu check or a tester launch.
 param([Parameter(Mandatory = $true)][string]$SupportDir)
 $ErrorActionPreference = 'Stop'
@@ -12,6 +13,8 @@ $utf8 = [Text.UTF8Encoding]::new($false)
 $receipt = [ordered]@{
     support_dir = $path
     bot_decision_log = $false
+    decision_log = $false
+    launch_args = @("Engine.SupportDir=$path", 'CameoDebug.BotDecisionLog=False')
     settings_sha256 = (Get-FileHash -LiteralPath $settings -Algorithm SHA256).Hash
     source = 'isolated perf profile'
 }
