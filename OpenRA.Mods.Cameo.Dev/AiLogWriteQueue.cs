@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Buffers;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -78,6 +79,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		public const int DefaultMaxMerge = 512;
 		public const int MaxMergeChars = 1 << 20;
 		const int RetainGroupCapacity = DefaultMaxMerge;
+		const int MaxPooledTextChars = 16 * 1024;
+		static readonly UTF8Encoding SinkEncoding = new(false);
 		public const int MaxAttempts = 8;
 		public static readonly TimeSpan StallThreshold = TimeSpan.FromMilliseconds(50);
 		public static readonly TimeSpan GameEndFlushTimeout = TimeSpan.FromSeconds(5);
@@ -556,8 +559,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				using (var stream = new FileStream(r.FilePath, FileMode.Append, FileAccess.Write, FileShare.Read))
 				{
 					timing.OpenMs = Lap(lap);
-					var bytes = new UTF8Encoding(false).GetBytes(r.Text);
-					stream.Write(bytes, 0, bytes.Length);
+					WriteUtf8(stream, r.Text);
 					timing.WriteMs = Lap(lap);
 				}
 
@@ -579,6 +581,28 @@ namespace OpenRA.Mods.Cameo.Traits
 				mutex?.Dispose();
 				timing.TotalMs = total.Elapsed.TotalMilliseconds;
 				t = timing;
+			}
+		}
+
+		static void WriteUtf8(Stream stream, string text)
+		{
+			// The encoding buffer belongs solely to this synchronous sink invocation.
+			if (text.Length > MaxPooledTextChars)
+			{
+				var owned = SinkEncoding.GetBytes(text);
+				stream.Write(owned, 0, owned.Length);
+				return;
+			}
+
+			var buffer = ArrayPool<byte>.Shared.Rent(SinkEncoding.GetMaxByteCount(text.Length));
+			try
+			{
+				var count = SinkEncoding.GetBytes(text.AsSpan(), buffer.AsSpan());
+				stream.Write(buffer, 0, count);
+			}
+			finally
+			{
+				ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
 			}
 		}
 	}
