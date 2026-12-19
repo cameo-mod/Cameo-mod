@@ -125,16 +125,17 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(off.Next(100), Is.EqualTo(legacy.Next(100)));
 		}
 
-		[TestCase(TargetType.Actor, false, false, false, "direct_actor_unverified")]
-		[TestCase(TargetType.Actor, false, true, false, null)]
-		[TestCase(TargetType.Actor, true, false, false, null)]
-		[TestCase(TargetType.Terrain, false, false, false, "direct_location_unverified")]
-		[TestCase(TargetType.Terrain, false, false, true, null)]
-		[TestCase(TargetType.FrozenActor, false, true, true, "direct_frozen_unverified")]
-		[TestCase(TargetType.Invalid, false, false, false, null)]
-		public void DirectTargetsFailClosedUnlessVisible(TargetType type, bool self, bool actorVisible, bool cellVisible, string expected)
+		[TestCase(TargetType.Actor, false, false, false, true, "direct_actor_unverified")]
+		[TestCase(TargetType.Actor, false, true, false, true, null)]
+		[TestCase(TargetType.Actor, true, false, false, true, null)]
+		[TestCase(TargetType.Terrain, false, false, false, false, "direct_location_unverified")]
+		[TestCase(TargetType.Terrain, false, false, true, false, null)]
+		[TestCase(TargetType.FrozenActor, false, true, true, false, "direct_frozen_unverified")]
+		[TestCase(TargetType.Invalid, false, false, false, true, "direct_actor_unverified")]
+		[TestCase(TargetType.Invalid, false, false, false, false, null)]
+		public void DirectTargetsFailClosedUnlessVisible(TargetType type, bool self, bool actorVisible, bool cellVisible, bool hasActor, string expected)
 		{
-			Assert.That(ExternalBotOrdersManager.DirectTargetRefusal(type, self, actorVisible, cellVisible), Is.EqualTo(expected));
+			Assert.That(ExternalBotOrdersManager.DirectTargetRefusal(type, self, actorVisible, cellVisible, hasActor), Is.EqualTo(expected));
 		}
 
 		[Test]
