@@ -17,7 +17,7 @@ using OpenRA.Mods.CA.Traits.BotModules.Squads;
 namespace OpenRA.Mods.Cameo.Test
 {
 	// M2-e S3b-1 (restraint row squad_remove_drain): a unit that leaves its last squad on a drain keep keeps its squad lease (the door does not
-	// release it; the lease expires on its own inside the window). Pure door tests plus the source pins of the four callers.
+	// release it; the lease expires on its own inside the window). Pure door tests plus the source pins of the callers and of the held check.
 	[TestFixture]
 	public sealed class SquadRemoveDrainTest
 	{
@@ -26,7 +26,6 @@ namespace OpenRA.Mods.Cameo.Test
 			public readonly HashSet<string> Claimed = new();
 			public readonly List<string> Released = new();
 			public readonly SquadLeaseDoor<string> Door;
-			public bool Keep;
 
 			public Rig(Func<string, bool> drainKeep)
 			{
@@ -81,6 +80,27 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(door.Releases, Is.EqualTo(1));
 			Assert.That(door.DrainKept, Is.EqualTo(0));
+		}
+
+		[Test]
+		public void KeepNeedsAHeldSquadLeaseAndOtherwiseIsAPlainRemoval()
+		{
+			// M1 (Fable, aad4ed0e): Renew falls back to TryClaim, so a unit with no squad lease (or an Idle lease) must not reach it on a keep.
+			// Without a squad lease this manager holds, the function does the plain removal and returns false: no lease is created.
+			var manager = RepoFile("OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RemoveFromSquad.cs");
+			var start = manager.IndexOf("internal bool RemoveFromSquad(", StringComparison.Ordinal);
+			var end = manager.IndexOf("drainingUnits.Add(actor);", start, StringComparison.Ordinal);
+
+			Assert.That(start, Is.GreaterThanOrEqualTo(0));
+			Assert.That(end, Is.GreaterThan(start));
+
+			var body = manager.Substring(start, end - start);
+			var held = body.IndexOf("!claimedBySquads.Contains(actor)", StringComparison.Ordinal);
+			var renew = body.IndexOf("BotMissionLease.Renew(", StringComparison.Ordinal);
+
+			Assert.That(held, Is.GreaterThan(0), "the keep checks the squad lease this manager holds first");
+			Assert.That(renew, Is.GreaterThan(held), "Renew is reached only for a held squad lease");
+			Assert.That(body, Does.Contain("squad.Units.Remove(unit);\n\t\t\t\treturn false;"), "the plain removal returns false");
 		}
 
 		[Test]

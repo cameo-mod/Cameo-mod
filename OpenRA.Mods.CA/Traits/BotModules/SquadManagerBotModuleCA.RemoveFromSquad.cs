@@ -37,12 +37,17 @@ namespace OpenRA.Mods.CA.Traits
 		/// keepLease = true is a drain keep: when the row is on, the door is on and this manager holds the unit's squad lease, the lease is
 		/// renewed to the drain window (LeaseHeartbeatTicks) before the removal, and the door does not release it on the way out; it
 		/// expires on its own. Returns true when the lease was kept (the caller then skips its explicit release). Otherwise a plain removal.
+		/// The keep needs a squad lease this manager already holds (claimedBySquads): Renew would otherwise claim a unit with no lease, or replace
+		/// an Idle lease with a squad lease, and that squad lease would then outlive the membership with no set tracking it. Such a unit gets a plain
+		/// removal and false. Where the caller claims Idle at once (PressureDirector), the kept lease lives zero ticks: the same owner's Idle claim
+		/// replaces it. Not for a removal inside SquadLeaseDoor.Move: there the exit is still released at the end of the move (N1).
 		/// </summary>
 		internal bool RemoveFromSquad(SquadCA squad, UnitWposWrapper unit, bool keepLease)
 		{
 			var actor = unit.Actor;
 			var leases = BotUnitLeases.Of(Player);
 			if (!keepLease || actor == null || leases == null || squadLeaseDoor == null || !SquadRemoveDrainOn()
+				|| !claimedBySquads.Contains(actor)
 				|| !BotMissionLease.Renew(leases, actor, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks()))
 			{
 				squad.Units.Remove(unit);
