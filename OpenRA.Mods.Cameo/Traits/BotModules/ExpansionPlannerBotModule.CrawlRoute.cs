@@ -56,6 +56,48 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		CPos? crawlRouteLastAim;
 		string crawlRouteLogKey;
 
+		const int CrawlPlannedFootprintCount = 5;
+		readonly HashSet<CPos> crawlPlannedFootprintCells = new();
+		readonly List<CVec> crawlPlannedFootprintOffsets = new();
+		BuildingInfo crawlPlannedFootprintBuilding;
+		int crawlPlannedFootprintStart = -1;
+
+		IReadOnlySet<CPos> IBotExpansionTargetProvider.CrawlPlannedFootprintCells =>
+			LawActive && CrawlRouteOn && crawlRouteLastAim.HasValue && crawlTargetEdge == crawlRouteLastAim
+				&& Target?.Index == crawlRouteGoal && crawlPlannedFootprintCells.Count != 0 ? crawlPlannedFootprintCells : null;
+
+		void ResetCrawlPlannedFootprints()
+		{
+			crawlPlannedFootprintCells.Clear();
+			crawlPlannedFootprintStart = -1;
+		}
+
+		void UpdateCrawlPlannedFootprints(int attachedIndex, CPos aim, BuildingInfo building)
+		{
+			var path = crawlRouteSearch.Path;
+			// AimScan either keeps an unbuilt attached waypoint or advances one from a built waypoint.
+			var start = path[attachedIndex] == aim ? attachedIndex : attachedIndex + 1;
+			if (start == crawlPlannedFootprintStart)
+				return;
+
+			ResetCrawlPlannedFootprints();
+			crawlPlannedFootprintStart = start;
+			if (!ReferenceEquals(crawlPlannedFootprintBuilding, building))
+			{
+				crawlPlannedFootprintBuilding = building;
+				crawlPlannedFootprintOffsets.Clear();
+				foreach (var tile in building.Tiles(CPos.Zero))
+					crawlPlannedFootprintOffsets.Add(new CVec(tile.X, tile.Y));
+
+				crawlPlannedFootprintCells.EnsureCapacity(CrawlPlannedFootprintCount * crawlPlannedFootprintOffsets.Count);
+			}
+
+			var end = Math.Min(path.Count, start + CrawlPlannedFootprintCount);
+			for (var i = start; i < end; i++)
+				foreach (var offset in crawlPlannedFootprintOffsets)
+					crawlPlannedFootprintCells.Add(path[i] + offset);
+		}
+
 		// The terrain half of the engine's placement rule (the same test as the base builder's StaticallyPlaceable): every footprint tile inside the map, not on a ramp, a terrain type the building accepts, with the secondary-type
 		// exclusion read at the top-left cell. A cliff, a river or the map edge fails it; what stands on a cell now never does (trees and units move, terrain does not).
 		bool CrawlRouteCellBuildable(CPos cell, BuildingInfo bi)
@@ -127,6 +169,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlRouteBuilding = bi;
 			crawlRouteAimScan = null;
 			crawlRouteLastAim = null;
+			ResetCrawlPlannedFootprints();
 			crawlRouteBestAttached = -1; // CRAWL-LINK-01 F5: a new path is a new baseline (its first aim is not progress)
 #if CAMEO_DEV_LOGGING
 			LogCrawlRouteWork("start", goal.Index, startBegin);
@@ -244,11 +287,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlRouteLastAim = kind == CrawlRouteAimKind.Aim ? (CPos?)aim : null;
 			if (kind == CrawlRouteAimKind.Aim)
 			{
+				UpdateCrawlPlannedFootprints(attachedIndex, aim, bi);
 				NoteCrawlRouteAttached(attachedIndex, false);
 				RecordCrawlRoute("aim", goal.Index, aim);
 				return CrawlRouteResult.Aim;
 			}
 
+			ResetCrawlPlannedFootprints();
 			if (kind == CrawlRouteAimKind.GoalReached)
 			{
 				NoteCrawlRouteAttached(attachedIndex, true);
@@ -309,6 +354,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlRouteBestAttached = -1;
 			crawlRouteAimScan = null;
 			crawlRouteLastAim = null;
+			ResetCrawlPlannedFootprints();
 		}
 
 		// One row when the route state, the goal or the aim changes (not one per replan). Observation only; the decision log must be enabled.

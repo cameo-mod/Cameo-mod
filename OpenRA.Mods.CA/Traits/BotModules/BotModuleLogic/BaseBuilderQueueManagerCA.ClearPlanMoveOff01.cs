@@ -35,6 +35,13 @@ namespace OpenRA.Mods.CA.Traits
 		CPos? clearPlanCell;
 		int clearPlanSince;
 		readonly HashSet<CPos> clearPlanExpired = new HashSet<CPos>();
+		static readonly CVec[] ClearPlanOffOffsets = (from y in Enumerable.Range(-ClearPlanRing, 2 * ClearPlanRing + 1)
+			from x in Enumerable.Range(-ClearPlanRing, 2 * ClearPlanRing + 1)
+			orderby x * x + y * y, y, x
+			select new CVec(x, y)).ToArray();
+
+		readonly CVec[] clearPlanOffOffsets = ClearPlanOffOffsets;
+		readonly HashSet<CPos> clearPlanKeepOut = new HashSet<CPos>();
 		int clearPlanOrderTick = -1;
 		int clearPlanOrders;
 
@@ -88,12 +95,14 @@ namespace OpenRA.Mods.CA.Traits
 				clearPlanOrders = 0;
 			}
 
-			var keepOut = new HashSet<CPos>();
+			var keepOut = clearPlanKeepOut;
+			keepOut.Clear();
 			foreach (var t in tiles)
 				for (var dy = -1; dy <= 1; dy++)
 					for (var dx = -1; dx <= 1; dx++)
 						keepOut.Add(new CPos(t.X + dx, t.Y + dy));
 
+			var planned = baseBuilder.RefineryLawProvider()?.CrawlPlannedFootprintCells;
 			var leases = BotUnitLeases.Of(player);
 			foreach (var unit in blockers)
 			{
@@ -107,7 +116,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (mobile == null)
 					continue;
 
-				var off = ClearPlanOffCell(unit, mobile, keepOut);
+				var off = ClearPlanOffCell(unit, mobile, keepOut, planned);
 				if (off == null || !BotUnitLeases.TryClaim(leases, unit, nameof(BaseBuilderQueueManagerCA), BotLeasePurpose.Mission, ClearPlanLeaseTicks))
 				{
 					ClearPlanLog("refused", cell, blockers.Count);
@@ -120,24 +129,19 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
-		// The nearest free, passable, reachable cell around the unit that lies outside the footprint and its one-cell margin. Ties break by row, then column (deterministic).
+		// The nearest free, passable, reachable cell outside the held margin and planned crawl footprints. Ties break by row, then column (deterministic).
 		// The reachability check is bounded by ClearPlanPathChecks per search.
-		CPos? ClearPlanOffCell(Actor unit, Mobile mobile, HashSet<CPos> keepOut)
+		CPos? ClearPlanOffCell(Actor unit, Mobile mobile, HashSet<CPos> keepOut, IReadOnlySet<CPos> planned)
 		{
 			var from = unit.Location;
 			var influence = world.WorldActor.TraitOrDefault<BuildingInfluence>();
-			var candidates = new List<CPos>();
-			for (var dy = -ClearPlanRing; dy <= ClearPlanRing; dy++)
-				for (var dx = -ClearPlanRing; dx <= ClearPlanRing; dx++)
-				{
-					var c = new CPos(from.X + dx, from.Y + dy);
-					if (world.Map.Contains(c) && !keepOut.Contains(c))
-						candidates.Add(c);
-				}
-
 			var checks = 0;
-			foreach (var c in candidates.OrderBy(p => (p - from).LengthSquared).ThenBy(p => p.Y).ThenBy(p => p.X))
+			foreach (var offset in clearPlanOffOffsets)
 			{
+				var c = new CPos(from.X + offset.X, from.Y + offset.Y);
+				if (!world.Map.Contains(c) || keepOut.Contains(c) || planned?.Contains(c) == true)
+					continue;
+
 				if (!mobile.CanEnterCell(c) || world.ActorMap.GetActorsAt(c).Any() || (influence != null && influence.GetBuildingsAt(c).Any()))
 					continue;
 
