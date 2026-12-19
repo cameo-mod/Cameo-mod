@@ -219,7 +219,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					leader.WPos = leader.Actor.CenterPosition;
 					if (!owner.SquadManager.Info.UseSquadOrderDedup
 						|| owner.OrderChanged(leader.Actor, SquadOrderKey.ForCell("AttackMove", owner.World.Map.CellContaining(owner.Target.CenterPosition))))
-						owner.Bot.QueueOrder(new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
+						SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
 					QueueDeduped(owner, "Stop", SquadOrderKey.Plain("Stop"), Target.Invalid, stopUnits, terminal: true);
 					QueueDeduped(owner, "AttackMove", SquadOrderKey.ForCell("AttackMove", leader.Actor.Location),
 						Target.FromCell(owner.World, leader.Actor.Location), otherUnits);
@@ -232,7 +232,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					leader = GetPathfindLeader(owner, owner.SquadManager.Info.SuggestedNavyLeaderLocomotor);
 
 					// The end of "kickStuck": stop the leader for position record next tick
-					owner.Bot.QueueOrder(new Order("Stop", leader.Actor, false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Stop", leader.Actor, false));
 					kickStuck = 0;
 				}
 
@@ -248,7 +248,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					QueueDeduped(owner, "Scatter", SquadOrderKey.Plain("Scatter"), Target.Invalid, others, terminal: true);
 					if (!owner.SquadManager.Info.UseSquadOrderDedup
 						|| owner.OrderChanged(leader.Actor, SquadOrderKey.ForCell("AttackMove", owner.World.Map.CellContaining(owner.Target.CenterPosition))))
-						owner.Bot.QueueOrder(new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
+						SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
 					makeWay--;
 				}
 				else if (makeWay == 1)
@@ -258,7 +258,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 					// The end of "makeWay": stop the leader for position record next tick
 					// set "makeWay" to -1 to inform that squad just make way for leader
-					owner.Bot.QueueOrder(new Order("Stop", leader.Actor, false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Stop", leader.Actor, false));
 					makeWay = -1;
 				}
 
@@ -312,13 +312,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			{
 				if (!owner.SquadManager.Info.UseSquadOrderDedup
 					|| owner.OrderChanged(leader.Actor, SquadOrderKey.Plain("Stop"), terminal: true))
-					owner.Bot.QueueOrder(new Order("Stop", leader.Actor, false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Stop", leader.Actor, false));
 			}
 			else
 			{
 				if (!owner.SquadManager.Info.UseSquadOrderDedup
 					|| owner.OrderChanged(leader.Actor, SquadOrderKey.ForCell("AttackMove", owner.World.Map.CellContaining(owner.Target.CenterPosition))))
-					owner.Bot.QueueOrder(new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
 			}
 
 			var unitsHurryUp = owner.Units.Where(u => (u.Actor.CenterPosition - leader.Actor.CenterPosition).HorizontalLengthSquared >= occupiedArea * 2).Select(u => u.Actor);

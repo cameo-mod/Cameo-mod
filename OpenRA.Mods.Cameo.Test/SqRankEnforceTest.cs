@@ -228,7 +228,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(main, Does.Contain("DutyMapClaim(waveDuty, waveSeq, false, assaultUnits);"), "site 2");
 			Assert.That(main, Does.Contain("DutyMapSweep();\n\t\t\tStalemateTick(bot);"), "N1 sweep before the breaker and the team pass");
 
-			Assert.That(Source(Bots + "SquadManagerBotModuleCA.TeamLead.cs"), Does.Contain("DutyMapClaim(joinDuty, order.Seq, false, joinable);"), "site 1");
+			Assert.That(Source(Bots + "SquadManagerBotModuleCA.TeamLead.cs"), Does.Contain("DutyMapClaim(joinDuty, order.Seq, false, taken);"), "site 1");
 			Assert.That(Source(Bots + "SquadManagerBotModuleCA.PincerPush.cs"), Does.Contain("DutyMapClaim(ArmyDuty.PincerArm, order.Seq, false, armSquad.Units);"), "site 3");
 			Assert.That(Source(Bots + "SquadManagerBotModuleCA.PincerPush.cs"), Does.Contain("DutyMapClaim(ArmyDuty.PincerArm, order.Seq, false, half.Units);"), "split");
 			Assert.That(Source(Bots + "SquadManagerBotModuleCA.Stalemate.cs"), Does.Contain("DutyMapClaim(ArmyDuty.Stalemate, DutyHold.NoSeq, false, a);"), "site 4");

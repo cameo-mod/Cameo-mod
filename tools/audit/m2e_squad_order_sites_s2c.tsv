@@ -1,0 +1,8 @@
+# M2-e S2c class column (GroundStatesCA rows 43-46 of the S0b table: the four direct sites left after S2a and S2b). Source: codemonkey/m2e-s2b-door-01 @ e256e1d9.
+# Classes per M2E_STRICT_ARMING_AUDIT_DESIGN_02 section 2. With these four converted, GroundStatesCA has 0 direct QueueOrder sites.
+# site	order	subject	enclosing	class	why	S2c change
+GroundStatesCA.cs:2416	Move	unit	TryStructuralAssault	M	unit is a parameter; its only caller (2288) passes unit from the TickMicro loop (2228, unit = u.Actor at 2230) over owner.Units	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:2492	Move	unit	TryKite	M	unit is a parameter; its only caller (2253) is in the same TickMicro loop over owner.Units (2228, 2230)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:2508	Move	unit	TryDefenceBackoff	M	unit is a parameter; its only caller (2260) is in the same TickMicro loop over owner.Units (2228, 2230)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:2574	AttackMove	u.Actor	Tick (2532)	M	foreach over owner.Units in the same Tick (2569), the loop that issues the follow-range order	QueueOrder -> SquadOrderDoor.Issue
+# Summary: 4 direct sites, all M. After S2c GroundStatesCA has 0 direct QueueOrder sites; funnel rows 389, 2069, 2072, 2142 keep the QueueDeduped funnel (already through the door).

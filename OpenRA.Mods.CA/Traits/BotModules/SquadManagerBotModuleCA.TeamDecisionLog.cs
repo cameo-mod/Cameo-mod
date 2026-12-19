@@ -71,7 +71,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var joinable = 0;
 			foreach (var u in unitsHangingAroundTheBase)
-				if (TeamLeadJoinable(u))
+				if (TeamLeadJoinableRead(u))
 					joinable++;
 
 			var (minUnits, minValue) = WaveMinActive ? WaveMinBars() : (0, 0);

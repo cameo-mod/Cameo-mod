@@ -114,7 +114,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// The caller stops at the same floor, so a pool below it neither merges nor forms a one-unit squad.
 			var join = Between(RepoFile(Bots + "SquadManagerBotModuleCA.TeamLead.cs"), "void TeamLeadJoin(IBot bot, int now)", "// Where the order goes, from the leader's own view");
-			Assert.That(join, Does.Contain("if (TeamLeadMergeIntoGatherSquad(bot, order))\n\t\t\t\t\treturn;\n\n\t\t\t\tif (unitsHangingAroundTheBase.Count(TeamLeadJoinable) < AllInCA.JoinMinUnits(order.AllIn, Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits))\n\t\t\t\t\treturn;"));
+			Assert.That(join, Does.Contain("if (TeamLeadMergeIntoGatherSquad(bot, order))\n\t\t\t\t\treturn;\n\n\t\t\t\tif (unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) < AllInCA.JoinMinUnits(order.AllIn, Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits))\n\t\t\t\t\treturn;"));
 			Assert.That(join, Does.Contain("ArmyReinforce(bot, order, now);"), "after the push the group is a WAVE-MIN squad of its own (Q4), never a merge");
 		}
 

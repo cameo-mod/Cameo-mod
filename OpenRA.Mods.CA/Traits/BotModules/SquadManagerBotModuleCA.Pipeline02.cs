@@ -549,7 +549,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var min = AllInCA.JoinMinUnits(order.AllIn, teamLeadIsLeader && !order.GatherOnly && !order.Extending ? Info.TeamLeadLeaderMinUnits : Info.TeamLeadJoinMinUnits,
 				Info.TeamLeadAllInJoinMinUnits);
-			if (unitsHangingAroundTheBase.Count(TeamLeadJoinableCount) < min)
+			if (unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) < min)
 				return false;
 
 			// TRICKLE-FIX-01 (sq_join_wave_min): the seat's own join floor is not enough on its own. The team's idle pool must pass the tier WAVE-MIN bars, so a follower's

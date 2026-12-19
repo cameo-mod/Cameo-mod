@@ -126,11 +126,17 @@ namespace OpenRA.Mods.CA.Traits
 		// A pool unit that can join a ground wave: live, armed, ground (Mobile), neither artillery nor fire support (those never enter the Rush squad).
 		bool TeamLeadJoinable(UnitWposWrapper u) => TeamLeadJoinableShape(u) && PoolLeaseOkWhenOn(u.Actor);
 
-		// The same unit test for a COUNTING-ONLY read (no order and no draft follows): the lease check never takes a claim (PT1218 review, TRICKLE-FIX-01 join gate).
-		bool TeamLeadJoinableCount(UnitWposWrapper u) => TeamLeadJoinableShape(u) && PoolLeaseFreeWhenOn(u.Actor);
-
 		bool TeamLeadJoinableShape(UnitWposWrapper u) => !unitCannotBeOrdered(u.Actor) && u.Actor.Info.HasTraitInfo<AttackBaseInfo>() && u.Actor.Info.HasTraitInfo<MobileInfo>()
 			&& !Info.ArtilleryTypes.Contains(u.Actor.Info.Name) && !Info.FireSupportTypes.Contains(u.Actor.Info.Name);
+
+		// LEASE-CLAIM-SWEEP-01: the same answer as TeamLeadJoinable for a counting or logging read, with no Idle claim. The take sites keep TeamLeadJoinable.
+		bool TeamLeadJoinableRead(UnitWposWrapper u)
+		{
+			var leases = BotUnitLeases.Of(Player);
+			return !unitCannotBeOrdered(u.Actor) && u.Actor.Info.HasTraitInfo<AttackBaseInfo>() && u.Actor.Info.HasTraitInfo<MobileInfo>()
+				&& !Info.ArtilleryTypes.Contains(u.Actor.Info.Name) && !Info.FireSupportTypes.Contains(u.Actor.Info.Name)
+				&& TeamLeadJoinReadRule.PoolOk(IdlePoolOn(leases), BotUnitLeases.IsClaimedByOther(leases, u.Actor, LeaseOwner));
+		}
 
 		// This seat's Rush squad that gathers for the open order (the biggest one): new joinable units merge into it.
 		SquadCA TeamLeadGatheringSquad()
@@ -152,7 +158,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// ARMY-ONE-ISSUER-01 B1 (sq_rank_enforce): a guard-lent unit joins only its own order (always true for the live order; a closed order's lend goes back to the guard).
 			var joinDuty = order.AllIn ? ArmyDuty.AllIn : ArmyDuty.TeamPush;
-			var joinable = unitsHangingAroundTheBase.Where(u => TeamLeadJoinable(u)
+			var joinable = unitsHangingAroundTheBase.Where(u => TeamLeadJoinableRead(u)
 				&& DutyMayTake(DutyTakeSite.Pool, joinDuty, false, order.Seq, u.Actor, nameof(TeamLeadMergeIntoGatherSquad))).ToList();
 			if (joinable.Count == 0)
 				return false;
@@ -162,22 +168,32 @@ namespace OpenRA.Mods.CA.Traits
 			if (ArmyGroupedJoinOn && !TeamLeadCA.BatchReady(joinable.Count, AllInCA.JoinMinUnits(order.AllIn, Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits)))
 				return false;
 
+			// LEASE-CLAIM-SWEEP-01: the claim comes with the take. Each unit is claimed as it is moved; a unit another module holds by now is skipped and
+			// never walked. Only the taken units are ledgered and counted. Nothing is claimed before the batch check above.
 			var cell = World.Map.CellContaining(TeamLeadRallyOf(squad, order));
+			var taken = new List<UnitWposWrapper>(joinable.Count);
 			foreach (var u in joinable)
 			{
+				if (!TeamLeadJoinable(u))
+					continue;
+
+				taken.Add(u);
 				squad.Units.Add(u);
 				unitsHangingAroundTheBase.Remove(u);
 				bot.QueueOrder(new Order("Move", u.Actor, Target.FromCell(World, cell), false));
 			}
 
-			LedgerClaim(joinDuty, nameof(TeamLeadMergeIntoGatherSquad), "gather_merge_seq" + order.Seq, joinable);
-			DutyMapClaim(joinDuty, order.Seq, false, joinable);
+			if (taken.Count == 0)
+				return false;
+
+			LedgerClaim(joinDuty, nameof(TeamLeadMergeIntoGatherSquad), "gather_merge_seq" + order.Seq, taken);
+			DutyMapClaim(joinDuty, order.Seq, false, taken);
 
 			ReconcileSquadLeases();
 			foreach (var n in notifyIdleBaseUnits)
 				n.UpdatedIdleBaseUnits(unitsHangingAroundTheBase);
 
-			DiagnosticSquadEvent(squad, "team_merge", "seq=" + order.Seq + " units=" + joinable.Count);
+			DiagnosticSquadEvent(squad, "team_merge", "seq=" + order.Seq + " units=" + taken.Count);
 			return true;
 		}
 
@@ -419,7 +435,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			long value = 0;
 			foreach (var u in unitsHangingAroundTheBase)
-				if (!TeamLeadBarJoinableOn || TeamLeadJoinable(u))
+				if (!TeamLeadBarJoinableOn || TeamLeadJoinableRead(u))
 					value += UnitValue(u.Actor);
 			return value;
 		}
@@ -529,7 +545,7 @@ namespace OpenRA.Mods.CA.Traits
 		// The member's idle army: the pool plus the units of its formed quiet wave squads (the squads TeamLeadPrepare joins to an order or dismisses).
 		(int Units, long Value) TeamLeadBlob()
 		{
-			var units = TeamLeadBarJoinableOn ? unitsHangingAroundTheBase.Count(TeamLeadJoinable) : unitsHangingAroundTheBase.Count;
+			var units = TeamLeadBarJoinableOn ? unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) : unitsHangingAroundTheBase.Count;
 			var value = TeamLeadPoolValue();
 			foreach (var s in Squads)
 			{
@@ -751,12 +767,12 @@ namespace OpenRA.Mods.CA.Traits
 				if (TeamLeadMergeIntoGatherSquad(bot, order))
 					return;
 
-				if (unitsHangingAroundTheBase.Count(TeamLeadJoinable) < AllInCA.JoinMinUnits(order.AllIn, Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits))
+				if (unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) < AllInCA.JoinMinUnits(order.AllIn, Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits))
 					return;
 			}
 
 			// An all-in order counts the joinable units only (two artillery pieces would form an empty squad each check).
-			if ((order.AllIn ? unitsHangingAroundTheBase.Count(TeamLeadJoinable) : unitsHangingAroundTheBase.Count)
+			if ((order.AllIn ? unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) : unitsHangingAroundTheBase.Count)
 				< AllInCA.JoinMinUnits(order.AllIn, teamLeadIsLeader && !order.GatherOnly && !order.Extending ? Info.TeamLeadLeaderMinUnits : Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits))
 				return;
 

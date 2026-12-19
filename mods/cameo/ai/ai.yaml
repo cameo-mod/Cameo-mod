@@ -5293,6 +5293,7 @@ Player:
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
+		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-rush
@@ -5584,6 +5585,7 @@ Player:
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
+		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-turtle
@@ -5871,6 +5873,7 @@ Player:
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
+		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-tech
@@ -6160,6 +6163,7 @@ Player:
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
+		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-expansion
@@ -6449,6 +6453,7 @@ Player:
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
+		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-steamroller
@@ -6736,6 +6741,7 @@ Player:
 		GarrisonAaOn: true # AIR-GARRISON-AA-01 (switch row garrison_aa, Fable F1): off = no garrison anti-air
 		AirScoutOn: true # AIR-SCOUT-01 (switch row air_scout): off = no helicopter scout
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
+		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
 		RequiresCondition: genericbot && personality-guerrilla

@@ -66,13 +66,6 @@ namespace OpenRA.Mods.CA.Traits
 			return !IdlePoolOn(leases) || PoolLeaseOk(leases, actor);
 		}
 
-		/// <summary>The counting-only twin of the lease-checked read above: with the pool lease on the unit is counted when no other owner holds it, and NO claim is taken. Off: true, the old predicate unchanged.</summary>
-		bool PoolLeaseFreeWhenOn(Actor actor)
-		{
-			var leases = BotUnitLeases.Of(Player);
-			return !IdlePoolOn(leases) || !BotUnitLeases.IsClaimedByOther(leases, actor, LeaseOwner);
-		}
-
 		/// <summary>K2 (IBotUnitLeaseLost): another module claimed a unit this module held. The handler branches on membership: a pool unit is counted (the heartbeat drops it); a squad unit is
 		/// left to the squad heartbeat; anything else is not ours to act on. Same-owner moves (pool to squad) never fire this notice.</summary>
 		public void LeaseLost(Actor actor, string newOwner, BotLeasePurpose purpose)
