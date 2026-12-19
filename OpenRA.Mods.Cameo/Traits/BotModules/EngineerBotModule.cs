@@ -1298,22 +1298,43 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Count(u => u.Info.HasTraitInfo<AttackBaseInfo>() && Judge(u, out var judged)
 					&& player.RelationshipWith(judged) == PlayerRelationship.Enemy && capturer.IsTargetableBy(u));
 
+		readonly List<(Actor Target, double Score, int Ordinal)> safetyRanks = new();
+
+		internal static int CompareSafetyRank(double leftScore, int leftOrdinal, double rightScore, int rightOrdinal)
+		{
+			var byScore = rightScore.CompareTo(leftScore);
+			return byScore != 0 ? byScore : leftOrdinal.CompareTo(rightOrdinal);
+		}
+
 		/// <summary>Orders the try-candidates by RankScore over the nearest CaptureTargetTries x 2 (the rest are dropped).</summary>
 		List<Actor> RankBySafety(Actor capturer, IEnumerable<Actor> candidates)
 		{
 			var tries = Math.Max(1, Info.CaptureTargetTries);
-			return candidates.OrderBy(t => (t.CenterPosition - capturer.CenterPosition).LengthSquared)
-				.Take(tries * 2)
-				.Select(t =>
+			try
+			{
+				foreach (var target in candidates.OrderBy(t => (t.CenterPosition - capturer.CenterPosition).LengthSquared).Take(tries * 2))
 				{
-					var route = SafeRoute(capturer, t, "rank");
-					var exposed = route == null ? int.MaxValue / 2 : ExposedCells(route.Select(c => (c, Danger(capturer, c))), t.Location, Info.ApproachCells);
-					return (Target: t, Score: RankScore(t.GetSellValue(), (t.Location - capturer.Location).Length, exposed, Info.ExposureWeight));
-				})
-				.OrderByDescending(x => x.Score)
-				.Take(tries)
-				.Select(x => x.Target)
-				.ToList();
+					var route = SafeRoute(capturer, target, "rank");
+					var exposed = route == null ? int.MaxValue / 2 :
+						ExposedCells(route.Select(c => (c, Danger(capturer, c))), target.Location, Info.ApproachCells);
+					var score = RankScore(target.GetSellValue(), (target.Location - capturer.Location).Length, exposed, Info.ExposureWeight);
+					safetyRanks.Add((target, score, safetyRanks.Count));
+				}
+
+				safetyRanks.Sort(static (left, right) => CompareSafetyRank(left.Score, left.Ordinal, right.Score, right.Ordinal));
+				var count = Math.Min(tries, safetyRanks.Count);
+				var ranked = new List<Actor>(count);
+				for (var i = 0; i < count; i++)
+					ranked.Add(safetyRanks[i].Target);
+
+				return ranked;
+			}
+			finally
+			{
+				safetyRanks.Clear();
+				if (safetyRanks.Capacity > BotActorBuckets.RetainCapacity)
+					safetyRanks.Capacity = 0;
+			}
 		}
 
 		/// <summary>FB2: how many capturers the safe-target count justifies (Frans
