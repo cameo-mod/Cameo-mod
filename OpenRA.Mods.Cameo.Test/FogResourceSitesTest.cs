@@ -121,12 +121,14 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(OpenRA.Mods.Cameo.Traits.BotModules.ScoutBotModule.OreAgeScore(-1, 2500), Is.EqualTo(0));
 			Assert.That(OpenRA.Mods.Cameo.Traits.BotModules.ScoutBotModule.OreAgeScore(4000, 2500), Is.EqualTo(3000));
 		}
+
 		[Test]
 		public void OreAgeUsesTheGatedTeamViewInEachScoutPick()
 		{
 			var src = Source("mods/Cameo/Traits/BotModules/ScoutBotModule.cs");
 			Assert.That(src, Does.Contain("AblationIds.ScoutOreAge"));
 			Assert.That(src, Does.Contain("scout.ore_age_interest_weight"));
+			Assert.That(Source("packaging/learnables.yaml"), Does.Contain("    scout.ore_age_interest_weight:"));
 			Assert.That(src, Does.Contain("resourceMap == null || teamMemory == null"));
 			Assert.That(src, Does.Contain("oreAgeMemoTick == tick"));
 			Assert.That(src.Split("OreAgeBonus(oreAgeInterest, i)").Length - 1, Is.EqualTo(6));

@@ -930,7 +930,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			for (var i = 0; i < resourceMap.GetIndicesLength(); i++)
 			{
 				if (!teamMemory.TryResourceIndiceView(resourceMap, i, out var view))
-					break;
+					continue; // The seam does not distinguish an absent indice from a global decline.
 				if (view.EverCells <= 0 || view.OldestEverAgeTicks <= 0)
 					continue;
 
