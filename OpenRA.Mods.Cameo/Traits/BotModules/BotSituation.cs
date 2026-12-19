@@ -311,6 +311,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"A region counts as seen now when any living team member sees its centre. The bot keeps its own failed-siege stamps on a copy. False = every bot rolls up its own table.")]
 		public readonly bool TeamRegions01 = false;
 
+		[Desc("BOT-WORLD-MODEL-01 step 5 slice 3 (row bwm_team_log_memory): the world match-log writer (the seen memory behind the context feature provider) reads this bot's own enemy memory (the team table where the board serves) instead of keeping a second memory and a 25-tick world walk for it. " +
+			"Needs fogged observation. Telemetry only: no decision reads it. False = the writer keeps its own memory for this bot.")]
+		public readonly bool TeamLogMemory01 = false;
+
 		[Desc("BOT-WORLD-MODEL-01 step 5 slice 5 (row bwm_harvester_counts): the harvester's enemy counts per resource-map indice (own indice, the eight neighbours, the route-cell test and the avoidance bins) come from remembered enemy records, the team table where the board serves, else the bot's own table, instead of the engine's live fog-blind counts. " +
 			"The engine's friendly counts are still subtracted (own and allied actors are always known). Decision input changes: an enemy nobody on the team has seen no longer counts, and a remembered one counts until the fog memory forgets it. With TeamMemory01 the team table serves; without it the bot's own table does. False = the harvester reads the engine counts as before.")]
 		public readonly bool HarvesterTeamCounts01 = false;
@@ -695,6 +699,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		internal static readonly string[] DemandNames = { "antiair", "antiarmour", "antiinfantry", "detector", "artillery" };
 		readonly OpenRA.Player player;
 		AblationLatch ablateLean; // ABLATE-01 hook pi_lean (DEV provider only; release = on)
+		AblationLatch ablateTeamLogMemory; // ABLATE-01 hook bwm_team_log_memory
 		readonly BotFogMemory fogMemory;
 		TeamMemoryBoard.Member teamMember; // BWM step 5 slice 1: this bot's handle on its team's memory board; null = switch off, human, or disabled at load
 
@@ -832,6 +837,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly Dictionary<string, bool> econVictimTypes = new(StringComparer.Ordinal);
 
 		public BotSituation Situation { get; private set; }
+
+		/// <summary>BWM step 5 slice 3 (row bwm_team_log_memory): this bot's enemy memory for the world log writer, or null (row off or ablated, module off, not fogged, no snapshot yet).</summary>
+		internal BotFogMemory LogMemory => Info.TeamLogMemory01 && !IsTraitDisabled && Info.UseFoggedObservation && player.Shroud != null
+			&& !ablateTeamLogMemory.Off(player, AblationIds.TeamLogMemory) ? Situation?.FogMemory : null;
 		internal int DeathsCostWindow { get; private set; }
 		internal int KillsCostWindow { get; private set; }
 		internal IReadOnlyList<BotSituation> PendingSituations => pendingSituations;
@@ -1408,6 +1417,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			defenceClaimEpisodes = new BotDefenceClaimEpisodes(player.InternalName,
 				self.Info.TraitInfos<MasterAiBotModuleInfo>().ToList().IndexOf(info));
 			fogMemory = new BotFogMemory(player, info);
+			_ = ablateTeamLogMemory.Off(player, AblationIds.TeamLogMemory); // LATCH-LOAD-01: resolved at creation, never first from the logging path
 			influenceLayers = new BotInfluenceLayers(info);
 			costCountersInitialized = !player.World.IsLoadingGameSave;
 			lastDecisionTick = -Math.Max(1, info.DecisionInterval);

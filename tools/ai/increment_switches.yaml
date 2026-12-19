@@ -37,6 +37,7 @@ needs:
   crawl_parity_clock_hold: [crawl_goal_flap_guard, BY_crawl_safety]  # CRAWL-FIX-E X2 change 4 (review R5): CrawlParityClockHoldOn = CrawlGoalFlapGuardOn && not ablated; only a parity refusal of the safety gates (e) starts a hold, and it applies only with the pause bound (armed in ai.yaml, no group); without them the group is inert (fail closed)
   crawl_goal_hold: [crawl_goal_commit]  # CRAWL FULL COMMIT S2 (D4): CrawlGoalHoldOn = CrawlGoalHold && CrawlGoalCommitOn (it replaces the judge of the committed goal); without the commit the group is inert (fail closed)
   crawl_team_goal_claim: [crawl_goal_hold]  # CRAWL FULL COMMIT S2 (D7): CrawlTeamGoalClaimOn = CrawlTeamGoalClaim && CrawlGoalHoldOn (the claim rules are read by the hold judge); without the hold the group is inert (fail closed)
+  crawl_goal_claim_board: [crawl_team_goal_claim, bwm_team_claims]  # CRAWL D7 board move: CrawlGoalBoardOn = UseCrawlGoalClaimBoard && CrawlTeamGoalClaimOn && TeamClaims() != null; without either the group is inert and the registry path runs (fail closed)
   crawl_cover_aim: [BY_crawl_safety]  # CRAWL FULL COMMIT S3 (D5 iv): CrawlCoverAimOn = CrawlCoverAim && UseCrawlSafety (it changes where the safety gate reads the parity cover exemption)
   crawl_admission_corridor: [BY_crawl_safety]  # CRAWL FULL COMMIT S3 (D5 ii): CrawlAdmissionCorridorOn = CrawlAdmissionCorridor && UseCrawlSafety (it adds the recent route threat to the contested-front step, as an escort request only)
   crawl_admission_each_link: [BY_crawl_safety]  # CRAWL FULL COMMIT S3 (D5 one link per admission): CrawlAdmissionEachLinkOn = CrawlAdmissionEachLink && UseCrawlSafety (each link rides on a fresh pass of the safety gate)
@@ -274,8 +275,14 @@ effect_classes:
   team_visible_seat_armies: neutral  # BOT-WORLD-MODEL-01 step 4: the AggTeam per-seat visible armed mobile enemy value is summed over the team's one scan instead of a walk of every actor (fogged scans only); same actors, same sums, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
   team_visible_desire_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the squad-desire enemy list comes from the team's one scan instead of a walk of every actor; same actors, same order, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
   bwm_harvester_counts: neutral  # BOT-WORLD-MODEL-01 step 5 slice 5: the harvester's enemy counts per indice come from remembered enemy records (team table, else own table) instead of the live fog-blind engine counts; same arithmetic (own raw test, the engine's neighbour set, neighbour sum floored once, friendly subtracted, bins keep the box); the decision input changes: an enemy nobody on the team has seen no longer counts and a remembered one counts until forgotten; no new order and no new number
+  fog_defence_centre: capability  # BWM step 5 slice 6 S6-4: a hit own building sets the defence centre at its own position and the attacker's only while visible; the protection squad chases only a visible attacker; moves where defences go, holds nothing back
+  fog_engagement_attacker: capability  # BWM step 5 slice 6: a hit on an own actor names its attacker in the engagement log only while the attacker is visible (else unknown; the damage still counts); narrows what the log and InMatchAdapt know, holds nothing back
+  bwm_team_radar_tracks: neutral  # BOT-WORLD-MODEL-01 step 5 slice 4: one ranged-GPS provider walk and one radar track table per team instead of one per bot; each bot's contacts still pass its own dot test; no decision reads radar contacts
+  bwm_team_log_memory: neutral  # BOT-WORLD-MODEL-01 step 5 slice 3: the world log writer's seen memory (context feature provider, telemetry only) is the bot's own memory instead of a second per-observer memory and walk; no decision reads it
   bwm_team_regions: neutral  # BOT-WORLD-MODEL-01 step 5 slice 2: the per-region roll-up of the remembered enemy values is computed once per team pass and index space instead of once per bot rebuild; same roll-up code, a region centre counts as seen when any living member sees it; the bot stamps its own failed sieges on copies, no decision input changes except that ally-seen empty regions count as observed
   team_threat_board: neutral  # M3-d D2: the threat readers read the team board when armed; off = the per-bot raw sums; fails closed without bwm_team_memory
+  crawl_goal_claim_board: neutral  # CRAWL D7 on the team claim board: the one owner per crawl goal is the board key crawlplan:<fieldId> (expiry = the stale lapse, first claimant keeps the field); the same crawl decisions as the registry claim, with simpler state
+  bwm_team_claims: neutral  # BOT-WORLD-MODEL-01 step 5 slice 7: the team's keyed claim board (TryClaim / Release / Holder, expiry by tick, bounded); no consumer moves in this slice, so no order, queue item or placement changes
   bwm_team_memory: neutral  # BOT-WORLD-MODEL-01 step 5 slice 1: one enemy memory per shared-vision team (written once per team and tick from the step 4 list and each member's frozen layer) instead of one table per bot; same record fields, same forget rule (a cell counts as seen when any member sees it), Situation.Remembered reads the team table, no decision rule changes
   ub_visit_census: neutral  # PERF-UB-01 census (design PERF_UB_CENSUS_01_DESIGN_01): the unit builder's own-actor walks read one per-tick census over the own-asset index (Unit + Stowed + Building); same actors, per-site filters kept, no decision changes
   DA_mic_timed: capability              # DEPLOY-ABILITY-01: DeployBotModule's timed groups (the Mobile Iron Curtain) act (TimedAbilityArmed); armed on master in ai.yaml; nothing is held back
@@ -926,12 +933,32 @@ groups:
   bwm_harvester_counts:              # BOT-WORLD-MODEL-01 step 5 slice 5. Co-armed with bwm_team_memory (without it the bot's own table is the source). Off = the harvester reads the engine's live indice enemy counts.
     MasterAiBotModule:
       HarvesterTeamCounts01: true
+  fog_defence_centre:                # BWM step 5 slice 6 S6-4 (Orchestrator ruling 2026-12-19). No prerequisite row. Off = the attacker's position seen or not.
+    SquadManagerBotModuleCA:
+      FogHonestDefenceCentre: true
+    BaseBuilderBotModuleCA:
+      FogHonestDefenceCentre: true
+  fog_engagement_attacker:           # BWM step 5 slice 6 (Orchestrator GO 2026-12-19). No prerequisite row. Off = the attacker is named whether or not it is visible. The module block has no RequiresCondition (every bot logs); InMatchAdapt, the only reader, is generic-only.
+    EngagementLogBotModule:
+      FogEngagementAttacker: true
+  bwm_team_radar_tracks:             # BOT-WORLD-MODEL-01 step 5 slice 4. No prerequisite row (the radar module has its own condition). Off = every bot walks the providers and keeps its own tracks.
+    RadarContactsBotModule:
+      TeamTracks01: true
+  bwm_team_log_memory:               # BOT-WORLD-MODEL-01 step 5 slice 3. No prerequisite row (fogged observation is an Info condition of the read). Off = the writer keeps its own seen memory for a bot observer.
+    MasterAiBotModule:
+      TeamLogMemory01: true
   bwm_team_regions:                  # BOT-WORLD-MODEL-01 step 5 slice 2. Needs bwm_team_memory. Off = every bot rolls up its own table into RegionMemory.
     MasterAiBotModule:
       TeamRegions01: true
   team_threat_board:                 # M3-d D2 (Orchestrator ruling on c87881cb). Needs bwm_team_memory. Off = readers use the per-bot raw sums
     MasterAiBotModule:
       UseThreatBoard: true
+  crawl_goal_claim_board:            # CRAWL D7 on the team claim board. Needs crawl_team_goal_claim and bwm_team_claims. Off = the registry goal claims run, unchanged.
+    ExpansionPlannerBotModule:
+      UseCrawlGoalClaimBoard: true
+  bwm_team_claims:                   # BOT-WORLD-MODEL-01 step 5 slice 7. No prerequisite. Off = TeamClaims() answers null and no member is armed.
+    ExpansionPlannerBotModule:
+      UseTeamClaimBoard: true
   bwm_team_memory:                   # BOT-WORLD-MODEL-01 step 5 slice 1. Needs team_visible_set. Off = every bot keeps its own BotFogMemory table (the per-bot Observe walk).
     MasterAiBotModule:
       TeamMemory01: true

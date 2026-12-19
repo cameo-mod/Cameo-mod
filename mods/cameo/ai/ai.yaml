@@ -4193,6 +4193,8 @@ Player:
 		RequiresCondition: genericbot && radar_contacts
 		ContactsIntervalTicks: 25
 		TrackGraceTicks: 250
+		# BOT-WORLD-MODEL-01 step 5 slice 4 (row bwm_team_radar_tracks, neutral, telemetry only): one provider walk and one track table per team on the brain; each bot still applies the dot test for itself. Off = every bot walks and tracks alone.
+		TeamTracks01: true
 	# CONTEXT-PROVIDERS (task 01a11190): anonymous map/opponent feature vectors — telemetry only,
 	# own JSONL channel, writer-election append. The opponent half reads the fog-honest seen
 	# buffer via the IAiSeenProfileSource seam on AiMatchLogWriter (seam ACK
@@ -4608,6 +4610,8 @@ Player:
 		TeamMemory01: true
 		# BOT-WORLD-MODEL-01 step 5 slice 2 (row bwm_team_regions, neutral; needs bwm_team_memory): the per-region roll-up comes from the team board where it serves the enemy. Off = every bot rolls up its own table. Pinned in TeamMemoryWiringTest.
 		TeamRegions01: true
+		# BOT-WORLD-MODEL-01 step 5 slice 3 (row bwm_team_log_memory, neutral, telemetry only): the world log writer reads this bot's own enemy memory instead of keeping a second one. Off = the writer keeps its own memory for this bot.
+		TeamLogMemory01: true
 		# BOT-WORLD-MODEL-01 step 5 slice 5 (row bwm_harvester_counts, neutral; co-armed with bwm_team_memory): the harvester's enemy counts per resource-map indice come from remembered enemy records (the team table, else the bot's own table) instead of the live engine counts; an enemy nobody on the team has seen no longer counts. Off = the engine counts. Pinned in TeamHarvesterCountsTest.
 		HarvesterTeamCounts01: true
 		StalemateUrgencyEnabled: true
@@ -4705,6 +4709,8 @@ Player:
 	# EL-0 (AI_ARCHITECTURE 12.30, DESIGN 19.13): record-only engagement + posture log. NO RequiresCondition on purpose: logging is not
 	# behaviour, so genericbot, classic and any other bot are measured identically. No orders, no conditions.
 	EngagementLogBotModule:
+		# BWM step 5 slice 6 (row fog_engagement_attacker): a hit on an own actor names its attacker only while the bot sees it; else unknown, damage still counted.
+		FogEngagementAttacker: true
 	# SHARED-INDEX-01 (BOT-WORLD-MODEL-01 step 2, layer L2): the one own-asset index of a bot. Own actors by class, kept from the world's add and remove events
 	# (a capture is a remove and an add), so the modules stop walking the world for their own buildings. First reader: TacticalMapBotModule (zone owners, own
 	# building cells). Off (OwnAssetIndex01 false) = never hooked, every reader keeps its world walk. Pinned in OwnAssetIndexWiringTest.
@@ -4751,6 +4757,10 @@ Player:
 		CrawlPauseBound: true
 		# Enabled for the maintainer's 2026-10-15 combined playtest (BY).
 		UseCrawlSafety: true
+		# BWM step 5 slice 7 (ablation row bwm_team_claims, neutral): the planner joins the team keyed claim board. No consumer yet.
+		UseTeamClaimBoard: true
+		# CRAWL D7 on the team claim board (ablation row crawl_goal_claim_board, neutral): the one owner per crawl goal is the board key crawlplan:<fieldId>; expiry = the stale lapse. Needs CrawlTeamGoalClaim and UseTeamClaimBoard. Off = the registry path.
+		UseCrawlGoalClaimBoard: true
 		# A newly operational, threatened remote refinery may request bounded defence at its dock.
 		ExpansionRefineryDefence: true
 		# EX-2: every field in reach gets a refinery, beyond the base builder's fixed optimum.
@@ -5089,6 +5099,7 @@ Player:
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
+		FogHonestDefenceCentre: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -5381,6 +5392,7 @@ Player:
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
+		FogHonestDefenceCentre: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -5670,6 +5682,7 @@ Player:
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
+		FogHonestDefenceCentre: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -5958,6 +5971,7 @@ Player:
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
+		FogHonestDefenceCentre: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -6245,6 +6259,7 @@ Player:
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
+		FogHonestDefenceCentre: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -6531,6 +6546,7 @@ Player:
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
 		UseTeamVisibleStalemateScan: true
+		FogHonestDefenceCentre: true
 		UseTeamVisibleM13Scan: true
 		UseTeamVisibleSeatArmies: true
 		UseTeamVisibleDesireScan: true
@@ -7002,7 +7018,10 @@ Player:
 		# TURRET-NOHOLD-01 (row turret_no_hold, OFF until the A/B arms it): a READY ground turret is never held; no in-range support cell = the attacked building's legal cluster, then the own base; genericbot only.
 		TurretNoHold: true
 		# FOG-DEFENCE-TARGET-01 (row fog_defence_target, Leader order, R03-10 side): the defence placement's closest-enemy-structure anchor (BuildingType.Defense fallback + crawl base-cell fallback) comes from enemy buildings in sight or remembered (frozen ghosts) only; nothing known = the base centre. Off = the old world scan. genericbot only; classic keeps the world scan.
-		FogObservedDefenceTarget: false
+		# S6-1 (BWM step 5 slice 6, Orchestrator ruling 2026-12-19, USER: fog-honest everywhere): armed. The Leader's RC1 ruling (b) that switched it off was for that release candidate only. classic keeps the world scan.
+		FogObservedDefenceTarget: true
+		# S6-4 (BWM step 5 slice 6, row fog_defence_centre): a hit own building sets the defence centre at its own position; the attacker's position only while visible. genericbot only.
+		FogHonestDefenceCentre: true
 		# CONSOLIDATE-01 C9 (X6, row ub_refinery_pause_opening): the no-refinery unit-production pause applies only until the first refinery has stood; a bot that loses its refineries keeps building units.
 		RefineryPauseOpeningOnly: true
 		# BASE-FIX-02 (AUDIT_BASE_01): ready_watchdog_all (75 ticks), pb_nospace_ban (3000 ticks), pb_refinery_safety_all_claims; genericbot only.

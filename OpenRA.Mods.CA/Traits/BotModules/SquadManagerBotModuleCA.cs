@@ -4787,7 +4787,10 @@ namespace OpenRA.Mods.CA.Traits
 			// Fogged scans only chase an attacker the bot can actually see; an
 			// unseen attacker still updates the defence center above, and the
 			// protection squad's own radius scan picks up anything it can see.
-			var protectTarget = FoggedScans && !IsNotHiddenUnit(attacker) ? null : attacker;
+			// S6-4 (row fog_defence_centre): with the row on the protection squad chases the attacker only while it is visible (the same DefenceCentreCA test), whatever FoggedScans says.
+			var protectTarget = FogDefenceCentreOn
+				? (DefenceCentreCA.AttackerSeen(attacker, Player) ? attacker : null)
+				: FoggedScans && !IsNotHiddenUnit(attacker) ? null : attacker;
 
 			var protectSq = GetSquadOfType(SquadCAType.Protection);
 			if (protectSq == null)
@@ -4885,6 +4888,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		void IBotPositionsUpdated.UpdatedDefenseCenter(CPos newLocation) { }
 
+		AblationLatch ablateFogDefenceCentre; // ABLATE-01 hook fog_defence_centre
+		bool FogDefenceCentreOn => Info.FogHonestDefenceCentre && !ablateFogDefenceCentre.Off(Player, AblationIds.FogDefenceCentre);
+
 		void IBotRespondToAttack.RespondToAttack(IBot bot, Actor self, AttackInfo e)
 		{
 			if (Info.AttackLivenessEnabled && self.Owner == Player && self.OccupiesSpace != null && e.Attacker != null
@@ -4898,8 +4904,10 @@ namespace OpenRA.Mods.CA.Traits
 			// TODO: Use *CommonNames, instead of hard-coding trait(info)s.
 			if (self.Info.HasTraitInfo<HarvesterInfo>() || self.Info.HasTraitInfo<BuildingInfo>() || self.Info.HasTraitInfo<BaseBuildingInfo>())
 			{
-				foreach (var n in notifyPositionsUpdated)
-					n.UpdatedDefenseCenter(e.Attacker.Location);
+				// S6-4 (row fog_defence_centre): the damaged actor's position unless the attacker is visible now; off = the attacker's position.
+				if (DefenceCentreCA.CentreFor(FogDefenceCentreOn, self, e.Attacker, Player) is { } centre)
+					foreach (var n in notifyPositionsUpdated)
+						n.UpdatedDefenseCenter(centre);
 
 				protectOwnVictim = self;
 				ProtectOwn(e.Attacker);

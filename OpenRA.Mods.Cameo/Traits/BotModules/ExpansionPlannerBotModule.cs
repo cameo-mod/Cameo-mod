@@ -85,6 +85,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"rides bare (default off).")]
 		public readonly bool UseCrawlSafety = false;
 
+		[Desc("BWM step 5 slice 7 (ablation row bwm_team_claims, neutral): the planner joins its team's keyed claim board (TeamClaimBoard: TryClaim / Release / Holder with expiry by tick, first key crawlplan:<fieldId>).",
+			"No consumer moves in this slice. Off = TeamClaims() answers null and nothing is armed.")]
+		public readonly bool UseTeamClaimBoard = false;
+
+		[Desc("CRAWL D7 on the team claim board (ablation row crawl_goal_claim_board, neutral): the one owner per crawl goal lives on the board key crawlplan:<fieldId> instead of the registry's goal claims.",
+			"The claim expires after the learned crawl.team_claim_stale_ticks without route progress (renewed on progress), a reached goal keeps its key until its refinery stands or the refinery wait ends,",
+			"a defeated member's key is removed by the next claimant. Needs crawl_team_goal_claim and bwm_team_claims. Off, or no board = the registry path, unchanged.")]
+		public readonly bool UseCrawlGoalClaimBoard = false;
+
 		[Desc("Request bounded front defence for a newly operational remote refinery when observed enemy threat reaches it or its dock.",
 			"A stalled disabled queue can admit one recovery; if it re-enables, one temporary overlap is possible.",
 			"Uses the existing crawl safety defence claim and placement. False = no follow-through.")]

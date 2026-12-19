@@ -337,12 +337,22 @@ namespace OpenRA.Mods.Cameo.Traits
 			var seenBytes = GC.GetAllocatedBytesForCurrentThread();
 #endif
 			var players = world.Players.Where(IsEligiblePlayer).ToArray();
-			var byOwner = world.Actors.Where(a => a.IsInWorld && !a.IsDead && a.Info.HasTraitInfo<IOccupySpaceInfo>())
-				.GroupBy(a => a.Owner).ToDictionary(g => g.Key, g => g.ToArray());
+
+			// BWM step 5 slice 3 (row bwm_team_log_memory): an observer that is a bot with the row on reads that bot's own memory (the team table where the board serves), so it has no second memory
+			// here; the world walk below is built only when some observer still needs its own.
+			Dictionary<OpenRA.Player, Actor[]> byOwner = null;
 			foreach (var observer in players)
 			{
 				if (observer.Shroud == null)
 					continue;
+				if (BotMemoryOf(observer) != null)
+				{
+					signatureMemory.Remove(observer);
+					continue;
+				}
+
+				byOwner ??= world.Actors.Where(a => a.IsInWorld && !a.IsDead && a.Info.HasTraitInfo<IOccupySpaceInfo>())
+					.GroupBy(a => a.Owner).ToDictionary(g => g.Key, g => g.ToArray());
 				if (!signatureMemory.TryGetValue(observer, out var memory))
 					signatureMemory[observer] = memory = new BotModules.BotFogMemory(observer, signatureInfo);
 				foreach (var enemy in players.Where(p => p != observer && !p.AlliedPlayersMask.Overlaps(observer.PlayerMask)))
@@ -364,7 +374,12 @@ namespace OpenRA.Mods.Cameo.Traits
 		// (seam ACK ACK_2026-10-16_context_opponent_seam_devin.md, bound shape).
 		IReadOnlyCollection<BotModules.ObservedActor> BotModules.IAiSeenProfileSource.SeenActorsOf(
 			OpenRA.Player observer, OpenRA.Player enemy) =>
-			signatureMemory.TryGetValue(observer, out var memory) ? memory.Remembered(enemy) : null;
+			BotMemoryOf(observer) is { } botMemory ? botMemory.Remembered(enemy)
+				: signatureMemory.TryGetValue(observer, out var memory) ? memory.Remembered(enemy) : null;
+
+		// BWM step 5 slice 3: the memory a bot observer already keeps (null = row off or ablated, not a bot, no snapshot yet, not fogged: the caller keeps the old own-memory path).
+		internal static BotModules.BotFogMemory BotMemoryOf(OpenRA.Player observer) =>
+			observer.PlayerActor?.TraitOrDefault<BotModules.MasterAiBotModule>()?.LogMemory;
 
 		void BotModules.IAiSeenProfileSource.EnableSeenMemory() => seenConsumer = true;
 
