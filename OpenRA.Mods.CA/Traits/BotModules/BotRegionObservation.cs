@@ -58,10 +58,11 @@ namespace OpenRA.Mods.CA.Traits
 		}
 	}
 
-	/// <summary>
-	/// Owner-fed sector view. Reset on a source, generation, footprint, ownership or enemy-set change.
-	/// It does not collect vision, infer clear from zero, or elect a team writer.
-	/// </summary>
+	/// <summary>Owner-supplied revisions for every fact whose change invalidates evidence; these are not hashes.</summary>
+	public readonly record struct BotRegionObservationViewKey(BotRegionObservationSource Source, int Generation,
+		long FootprintRevision, long OwnershipRevision, long EnemySetRevision, long GridRevision);
+
+	/// <summary>Owner-fed sector view. It never collects vision or elects a team writer.</summary>
 	public sealed class BotRegionObservationView
 	{
 		readonly record struct Evidence(bool Available, bool RememberedThreat, int? LastThreatTick,
@@ -69,16 +70,19 @@ namespace OpenRA.Mods.CA.Traits
 
 		readonly Dictionary<int, Evidence> sectors = new();
 		readonly int capacity;
-		BotRegionObservationSource source;
-		int generation;
+		BotRegionObservationViewKey key;
+		bool hasKey;
 
 		public BotRegionObservationView(int capacity) { this.capacity = Math.Max(0, capacity); }
 
-		public void Reset(BotRegionObservationSource newSource, int newGeneration)
+		public void SetKey(BotRegionObservationViewKey newKey)
 		{
+			if (hasKey && key == newKey)
+				return;
+
 			sectors.Clear();
-			source = newSource;
-			generation = newGeneration;
+			key = newKey;
+			hasKey = true;
 		}
 
 		public bool TryRecord(int sectorId, bool available, bool rememberedThreat, int? lastThreatTick,
@@ -95,13 +99,25 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (sectors.TryGetValue(sectorId, out var evidence))
 			{
-				observation = BotRegionObservation.FromEvidence(source, generation, evidence.Available, evidence.RememberedThreat,
+				observation = BotRegionObservation.FromEvidence(key.Source, key.Generation, hasKey && evidence.Available, evidence.RememberedThreat,
 					evidence.LastThreatTick, evidence.CompleteClearFootprint, evidence.LastClearTick, now, freshnessTicks);
 				return observation.Status != BotRegionObservationStatus.Unavailable;
 			}
 
 			observation = BotRegionObservation.Unavailable;
 			return false;
+		}
+
+		/// <summary>Out-of-grid cells and unsupported indices never fall through to a sector.</summary>
+		public bool TryGetCell(CPos cell, Func<CPos, bool> contains, Func<CPos, int> indexOf,
+			int now, int freshnessTicks, out BotRegionObservation observation)
+		{
+			observation = BotRegionObservation.Unavailable;
+			if (contains == null || indexOf == null || !contains(cell))
+				return false;
+
+			var index = indexOf(cell);
+			return index >= 0 && TryGet(index, now, freshnessTicks, out observation);
 		}
 	}
 }

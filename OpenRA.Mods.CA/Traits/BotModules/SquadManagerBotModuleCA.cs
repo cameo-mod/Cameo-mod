@@ -2152,15 +2152,7 @@ namespace OpenRA.Mods.CA.Traits
 				var elapsed = System.Diagnostics.Stopwatch.GetTimestamp() - shadowStart;
 				var context = BotOrderSource.TryKey(out var source, out var detail, out var code, out var tier)
 					? BotOrderSource.Describe(source, detail, code, null) : "unavailable";
-				var observation = BotRegionObservation.Unavailable;
-				if (threatProviders != null)
-					foreach (var provider in threatProviders)
-						if (provider != null && provider.IsTraitEnabled())
-						{
-							if (provider.TryGetRegionObservation(cell, out var reported))
-								observation = reported;
-							break;
-						}
+				threatProviders.TryFirstReportedObservation(cell, out var observation);
 
 				switch (observation.Status)
 				{
@@ -2178,7 +2170,7 @@ namespace OpenRA.Mods.CA.Traits
 					.Bool("legacy_pass", pass).Str("route_exposure", "unavailable")
 					.Str("predicted_loss", "unavailable").Str("order_provenance", "unavailable")
 					.Str("source_context", context).Int("source_tier", tier)
-					.Str("observation_scope", "first_enabled_provider").Str("observation_status", observation.Status.ToString())
+					.Str("observation_scope", "first_reporting_provider").Str("observation_status", observation.Status.ToString())
 					.Str("observation_source", observation.Source.ToString())
 					.Long("status_clear", attackOpeningsClear).Long("status_threat", attackOpeningsThreat)
 					.Long("status_stale", attackOpeningsStale).Long("status_unavailable", attackOpeningsUnavailable)

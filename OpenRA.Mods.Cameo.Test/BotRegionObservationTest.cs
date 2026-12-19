@@ -13,6 +13,7 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
@@ -22,6 +23,27 @@ namespace OpenRA.Mods.Cameo.Test
 		sealed class LegacyProvider : IBotRegionThreatProvider
 		{
 			public int RememberedEnemyThreatAt(CPos cell) => 0;
+		}
+
+		sealed class ReportingProvider : IBotRegionThreatProvider, IDisabledTrait
+		{
+			readonly BotRegionObservation observation;
+			public ReportingProvider(BotRegionObservation observation, bool disabled = false) { this.observation = observation; IsTraitDisabled = disabled; }
+			public bool IsTraitDisabled { get; }
+			public int RememberedEnemyThreatAt(CPos cell) => 0;
+			public bool TryGetRegionObservation(CPos cell, out BotRegionObservation result) { result = observation; return true; }
+		}
+
+		[Test]
+		public void DiagnosticSelectionSkipsDisabledAndNonReportingProviders()
+		{
+			var clear = new BotRegionObservation(BotRegionObservationStatus.ObservedClear, BotRegionObservationSource.Team, 5, 1);
+			var threat = new BotRegionObservation(BotRegionObservationStatus.RememberedThreat, BotRegionObservationSource.Own, 4, 1);
+			IBotRegionThreatProvider[] providers = [new LegacyProvider(), new ReportingProvider(clear, true), new ReportingProvider(threat), new ReportingProvider(clear)];
+			Assert.That(providers.TryFirstReportedObservation(CPos.Zero, out var selected), Is.True);
+			Assert.That(selected, Is.EqualTo(threat));
+			Assert.That(new IBotRegionThreatProvider[] { new LegacyProvider() }.TryFirstReportedObservation(CPos.Zero, out var missing), Is.False);
+			Assert.That(missing.Status, Is.EqualTo(BotRegionObservationStatus.Unavailable));
 		}
 
 		[Test]
@@ -59,10 +81,11 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void ResetInvalidatesOldEvidenceEvenWhenGenerationIsUnchanged()
+		public void KeyChangeInvalidatesEvidenceAndSameKeyKeepsIt()
 		{
 			var view = new BotRegionObservationView(1);
-			view.Reset(BotRegionObservationSource.Own, 4);
+			var ownKey = new BotRegionObservationViewKey(BotRegionObservationSource.Own, 4, 1, 2, 3, 4);
+			view.SetKey(ownKey);
 			Assert.That(view.TryRecord(12, true, false, null, true, 10), Is.True);
 			Assert.That(view.TryRecord(13, true, false, null, true, 10), Is.False);
 			Assert.That(view.TryGet(13, 10, 5, out _), Is.False);
@@ -71,13 +94,29 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(own.Status, Is.EqualTo(BotRegionObservationStatus.ObservedClear));
 			Assert.That(view.TryGet(12, 16, 5, out var aged), Is.True);
 			Assert.That(aged.Status, Is.EqualTo(BotRegionObservationStatus.UnexploredOrStale));
-			view.Reset(BotRegionObservationSource.Team, 4);
+			view.SetKey(ownKey);
+			Assert.That(view.TryGet(12, 10, 5, out _), Is.True, "same key must not clear the view");
+			view.SetKey(new BotRegionObservationViewKey(BotRegionObservationSource.Team, 4, 1, 2, 3, 4));
 			Assert.That(view.TryGet(12, 16, 5, out var afterReset), Is.False);
 			Assert.That(afterReset.Status, Is.EqualTo(BotRegionObservationStatus.Unavailable));
 			Assert.That(view.TryRecord(12, true, true, 1, false, null), Is.True);
 			Assert.That(view.TryGet(12, 100, 5, out var team), Is.True);
 			Assert.That(team.Source, Is.EqualTo(BotRegionObservationSource.Team));
 			Assert.That(team.Status, Is.EqualTo(BotRegionObservationStatus.RememberedThreat));
+			var indexCalls = 0;
+			Assert.That(view.TryGetCell(CPos.Zero, _ => false, _ => { indexCalls++; return 12; }, 100, 5, out var outside), Is.False);
+			Assert.That(indexCalls, Is.Zero);
+			Assert.That(outside.Status, Is.EqualTo(BotRegionObservationStatus.Unavailable));
+			Assert.That(view.TryGetCell(CPos.Zero, _ => true, _ => -1, 100, 5, out var unsupported), Is.False);
+			Assert.That(unsupported.Status, Is.EqualTo(BotRegionObservationStatus.Unavailable));
+			view.SetKey(new BotRegionObservationViewKey(BotRegionObservationSource.Team, 4, 2, 2, 3, 4));
+			Assert.That(view.TryGet(12, 100, 5, out _), Is.False, "footprint revision invalidates");
+			Assert.That(view.TryRecord(12, true, true, 1, false, null), Is.True);
+			view.SetKey(new BotRegionObservationViewKey(BotRegionObservationSource.Team, 4, 2, 3, 3, 4));
+			Assert.That(view.TryGet(12, 100, 5, out _), Is.False, "ownership revision invalidates");
+			Assert.That(view.TryRecord(12, true, true, 1, false, null), Is.True);
+			view.SetKey(new BotRegionObservationViewKey(BotRegionObservationSource.Team, 4, 2, 3, 4, 4));
+			Assert.That(view.TryGet(12, 100, 5, out _), Is.False, "enemy-set revision invalidates");
 		}
 
 		[Test]
@@ -92,6 +131,28 @@ namespace OpenRA.Mods.Cameo.Test
 				.SelectMany(path => Regex.Matches(File.ReadAllText(path), @"\bclass\s+(\w+)\s*:\s*[^{};]*\bIBotRememberedDefenceProvider\b")
 					.Cast<Match>().Select(match => match.Groups[1].Value)).ToArray();
 			Assert.That(classes, Is.EquivalentTo(new[] { "MasterAiBotModule" }), "a second provider needs reviewed identity handling");
+		}
+
+		[Test]
+		public void CursorResumesByStableIdAcrossCandidateChangesAndHonoursBudget()
+		{
+			var cursor = new BotSectorCursor();
+			cursor.BeginEvaluation(3, 2);
+			Assert.That(cursor.TryNext(new[] { 10, 20, 30 }, out var first), Is.True);
+			Assert.That(first, Is.EqualTo(10));
+			Assert.That(cursor.TryNext(new[] { 10, 20, 30 }, out var second), Is.True);
+			Assert.That(second, Is.EqualTo(20));
+			Assert.That(cursor.TryNext(new[] { 10, 20, 30 }, out _), Is.False);
+			cursor.BeginEvaluation(3, 2);
+			Assert.That(cursor.TryNext(new[] { 5, 25, 30 }, out var afterChange), Is.True);
+			Assert.That(afterChange, Is.EqualTo(25), "deleted last ID and an inserted lower ID do not skip the next higher ID");
+			Assert.That(cursor.TryNext(new[] { 5, 25, 30 }, out var final), Is.True);
+			Assert.That(final, Is.EqualTo(30));
+			cursor.BeginEvaluation(3, 1);
+			Assert.That(cursor.TryNext(new[] { 5, 25, 30 }, out var wrapped), Is.True);
+			Assert.That(wrapped, Is.EqualTo(5));
+			cursor.Reset();
+			Assert.That(cursor.TryNext(new[] { 5 }, out _), Is.False);
 		}
 	}
 }
