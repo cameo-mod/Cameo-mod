@@ -128,6 +128,15 @@ namespace OpenRA.Mods.CA.Traits
 			&& !Info.ArtilleryTypes.Contains(u.Actor.Info.Name) && !Info.FireSupportTypes.Contains(u.Actor.Info.Name)
 			&& PoolLeaseOkWhenOn(u.Actor);
 
+		// LEASE-CLAIM-SWEEP-01: the same answer as TeamLeadJoinable for a counting or logging read, with no Idle claim. The take sites keep TeamLeadJoinable.
+		bool TeamLeadJoinableRead(UnitWposWrapper u)
+		{
+			var leases = BotUnitLeases.Of(Player);
+			return !unitCannotBeOrdered(u.Actor) && u.Actor.Info.HasTraitInfo<AttackBaseInfo>() && u.Actor.Info.HasTraitInfo<MobileInfo>()
+				&& !Info.ArtilleryTypes.Contains(u.Actor.Info.Name) && !Info.FireSupportTypes.Contains(u.Actor.Info.Name)
+				&& TeamLeadJoinReadRule.PoolOk(IdlePoolOn(leases), BotUnitLeases.IsClaimedByOther(leases, u.Actor, LeaseOwner));
+		}
+
 		// This seat's Rush squad that gathers for the open order (the biggest one): new joinable units merge into it.
 		SquadCA TeamLeadGatheringSquad()
 		{
@@ -415,7 +424,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			long value = 0;
 			foreach (var u in unitsHangingAroundTheBase)
-				if (!TeamLeadBarJoinableOn || TeamLeadJoinable(u))
+				if (!TeamLeadBarJoinableOn || TeamLeadJoinableRead(u))
 					value += UnitValue(u.Actor);
 			return value;
 		}
@@ -525,7 +534,7 @@ namespace OpenRA.Mods.CA.Traits
 		// The member's idle army: the pool plus the units of its formed quiet wave squads (the squads TeamLeadPrepare joins to an order or dismisses).
 		(int Units, long Value) TeamLeadBlob()
 		{
-			var units = TeamLeadBarJoinableOn ? unitsHangingAroundTheBase.Count(TeamLeadJoinable) : unitsHangingAroundTheBase.Count;
+			var units = TeamLeadBarJoinableOn ? unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) : unitsHangingAroundTheBase.Count;
 			var value = TeamLeadPoolValue();
 			foreach (var s in Squads)
 			{
@@ -747,12 +756,12 @@ namespace OpenRA.Mods.CA.Traits
 				if (TeamLeadMergeIntoGatherSquad(bot, order))
 					return;
 
-				if (unitsHangingAroundTheBase.Count(TeamLeadJoinable) < AllInCA.JoinMinUnits(order.AllIn, Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits))
+				if (unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) < AllInCA.JoinMinUnits(order.AllIn, Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits))
 					return;
 			}
 
 			// An all-in order counts the joinable units only (two artillery pieces would form an empty squad each check).
-			if ((order.AllIn ? unitsHangingAroundTheBase.Count(TeamLeadJoinable) : unitsHangingAroundTheBase.Count)
+			if ((order.AllIn ? unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) : unitsHangingAroundTheBase.Count)
 				< AllInCA.JoinMinUnits(order.AllIn, teamLeadIsLeader && !order.GatherOnly && !order.Extending ? Info.TeamLeadLeaderMinUnits : Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits))
 				return;
 

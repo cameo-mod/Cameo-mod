@@ -43,7 +43,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var pipe = RepoFile(Bots + "SquadManagerBotModuleCA.Pipeline02.cs");
 
 			// The seat's own join floor still comes first; the team pool check follows it, skips an all-in order (F4), and applies only while the row is on.
-			Assert.That(pipe, Does.Contain("if (unitsHangingAroundTheBase.Count(TeamLeadJoinable) < min)\n\t\t\t\treturn false;"));
+			Assert.That(pipe, Does.Contain("if (unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) < min)\n\t\t\t\treturn false;"));
 			Assert.That(pipe, Does.Contain("return !ArmyJoinWaveMinOn || order.AllIn || ArmyTeamPoolWaveMin(order);"));
 			Assert.That(pipe, Does.Contain("internal bool ArmyJoinWaveMinOn => ArmyLaunchArbiterOn && Info.TeamJoinWaveMinEnabled && !ablateSqJoinWaveMin.Off(Player, AblationIds.SqJoinWaveMin);"));
 		}

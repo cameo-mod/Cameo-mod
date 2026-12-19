@@ -167,7 +167,7 @@ namespace OpenRA.Mods.CA.Traits
 			long value = 0;
 			foreach (var u in unitsHangingAroundTheBase)
 			{
-				if (!TeamLeadJoinable(u))
+				if (!TeamLeadJoinableRead(u))
 					continue;
 
 				units++;
