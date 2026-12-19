@@ -330,10 +330,11 @@ namespace OpenRA.Mods.CA.Traits
 				var stopActors = new List<Actor>(members.Count);
 				foreach (var u in members)
 				{
-					squad.Units.Remove(u);
+					var kept = m.RemoveFromSquad(squad, u, keepLease: true);
 					// S1 (SQUAD-END-HELD): as the aggressive-team detach, the unit is released whether or not the claimed set names it yet (row on).
 					if (leases != null && (m.claimedBySquads.Remove(u.Actor) | BotMissionLease.ReleasesUnlisted(leases)))
-						BotMissionLease.EndOwned(leases, u.Actor, SquadManagerBotModuleCA.LeaseOwner, BotLeasePurpose.Squad);
+						if (!kept)
+							BotMissionLease.EndOwned(leases, u.Actor, SquadManagerBotModuleCA.LeaseOwner, BotLeasePurpose.Squad);
 
 					m.unitsHangingAroundTheBase.Add(u);
 					if (m.PoolLeaseOkWhenOn(u.Actor))

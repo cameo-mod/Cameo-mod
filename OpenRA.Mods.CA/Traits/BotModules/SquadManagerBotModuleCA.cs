@@ -1175,7 +1175,7 @@ namespace OpenRA.Mods.CA.Traits
 			// UBA-SQUAD-01 S3: off = the book has no listener, so not one call is added to a list write.
 			if (info.SquadLeaseMembership)
 			{
-				squadLeaseAdapter = new SquadLeaseAdapter<Actor, IBotUnitLeases>(claimedBySquads, SquadDoorRegistry, SquadDoorClaim, SquadDoorRelease, SquadDoorBegin, SquadDoorRemovesRefused);
+				squadLeaseAdapter = new SquadLeaseAdapter<Actor, IBotUnitLeases>(claimedBySquads, SquadDoorRegistry, SquadDoorClaim, SquadDoorRelease, SquadDoorBegin, SquadDoorRemovesRefused, SquadDrainKeeps);
 				squadLeaseDoor = squadLeaseAdapter.Door;
 				Members.EnteredIn = squadLeaseAdapter.Entered;
 				Members.Left = squadLeaseAdapter.Left;
@@ -3152,7 +3152,7 @@ namespace OpenRA.Mods.CA.Traits
 						// Another owner holds it — hand the unit off cleanly: out of the
 						// squad and out of activeUnits, so FindNewUnits re-adopts it once
 						// the other module releases.
-						squad.Units.Remove(u);
+						RemoveFromSquad(squad, u, keepLease: false);
 						activeUnits.Remove(a);
 						LedgerHeartbeat("squad_handed_off", a);
 						DutyMapRelease(a);
