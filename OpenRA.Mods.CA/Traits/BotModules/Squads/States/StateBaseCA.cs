@@ -269,22 +269,47 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			var squadUnit = squad.Units[0].Actor;
 			var units = NearbyCombatantsCA.Scan(squad, squadUnit.CenterPosition);
-			var enemyAroundUnit = NearbyCombatantsCA.Combatants(squad, units);
-			if (enemyAroundUnit.Count == 0)
-				return false;
+			var fogHonest = squad.SquadManager.FogNavyDefenceOn;
+			var observed = units.Count;
+			int combatants;
+			if (fogHonest)
+			{
+				observed = 0;
+				combatants = 0;
+				foreach (var unit in units)
+				{
+					if (unit.Owner != squad.Bot.Player && !unit.CanBeViewedByPlayer(squad.Bot.Player))
+						continue;
 
-			var panic = (enemyAroundUnit.Count + squad.Units.Count - units.Count) * (int)DamageState.Critical;
+					observed++;
+					if (squad.SquadManager.IsPreferredEnemyUnit(unit) && unit.Info.HasTraitInfo<AttackBaseInfo>())
+						combatants++;
+				}
+			}
+			else
+				combatants = NearbyCombatantsCA.Combatants(squad, units).Count;
+
+			if (combatants == 0)
+			{
+				if (fogHonest)
+					squad.SquadManager.LogFogNavyPanic(observed, combatants, 0, false);
+
+				return false;
+			}
+
+			var damage = 0;
 			foreach (var u in squad.Units)
 			{
 				var health = u.Actor.TraitOrDefault<IHealth>();
 				if (health != null)
-					panic += (int)health.DamageState;
+					damage += (int)health.DamageState;
 			}
 
-			if (panic > squad.Units.Count * (int)DamageState.Medium)
-				return true;
+			var flee = NavyPanicCA.ShouldFlee(combatants, squad.Units.Count, observed, damage);
+			if (fogHonest)
+				squad.SquadManager.LogFogNavyPanic(observed, combatants, damage, flee);
 
-			return false;
+			return flee;
 		}
 
 		// CA F2p2 (b831676de): behind UseUpstreamStateTweaks the whole activity chain is searched for Resupply/ReturnToBase
