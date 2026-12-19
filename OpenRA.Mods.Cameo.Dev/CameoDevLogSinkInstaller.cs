@@ -219,6 +219,7 @@ namespace OpenRA.Mods.Cameo.Dev
 		CameoDevLogSink sink;
 		CameoLogHub hub;
 		BotDecisionLogSinkDev decisions;
+		internal ModuleScorecardReceiptWriterDev Scorecard { get; private set; }
 
 		void INotifyCreated.Created(Actor self)
 		{
@@ -247,6 +248,7 @@ namespace OpenRA.Mods.Cameo.Dev
 			{
 				hub.InstallDecisions(decisions);
 				BbSpikePublishPump.Register();
+				Scorecard = ModuleScorecardReceiptWriterDev.TryStart(world, decisions);
 			}
 			else
 				hub.ReleaseDecisionSources();
@@ -264,15 +266,20 @@ namespace OpenRA.Mods.Cameo.Dev
 			if (decisions != null)
 				BotDecisionFinalRows.Write(world, decisions, world.WorldTick);
 
+			Scorecard?.Finish(world.WorldTick);
 			decisions?.Finish(world.WorldTick);
 			sink?.EndFlight(world.WorldTick, "game_over");
 		}
 		void INotifyActorDisposing.Disposing(Actor self)
 		{
+			var tick = self.World.WorldTick;
 			if (decisions != null)
 				BbSpikePublishPump.Unregister();
 
-			sink?.EndFlight(self.World.WorldTick, "disposed");
+			if (Scorecard?.Finish(tick) == true)
+				decisions?.Finish(tick);
+
+			sink?.EndFlight(tick, "disposed");
 		}
 	}
 }

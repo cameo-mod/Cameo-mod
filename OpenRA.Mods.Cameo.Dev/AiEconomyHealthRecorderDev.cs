@@ -14,6 +14,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.Cameo.Dev;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
@@ -42,6 +43,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		int lastPulse = -1;
 		int queueIndexTick = -1;
 		bool finished;
+		bool scorecardResolved;
+		ModuleScorecardReceiptWriterDev scorecard;
 		readonly EconomyAcceptedTick accepted = new();
 
 		// M8-0b G1: per-refinery income is a roll-up this recorder feeds from OnResourceAccepted (the ONE observer of the engine notification).
@@ -254,6 +257,13 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		void IBotBuildQueueObserver.OnQueueTransition(in BotQueueTransition transition)
 		{
+			if (!scorecardResolved)
+			{
+				scorecard = self.World.WorldActor.TraitOrDefault<CameoDevLogSinkInstaller>()?.Scorecard;
+				scorecardResolved = true;
+			}
+
+			scorecard?.ObservePlacement(self.Owner, transition);
 			if (state == null || finished)
 				return;
 			FlushAccepted(transition.Tick);

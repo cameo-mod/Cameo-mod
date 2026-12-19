@@ -99,6 +99,8 @@
           Link="source/mods/Cameo.Dev/AiLogWriteQueue.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/BotDecisionLogSinkDev.cs"
           Link="source/mods/Cameo.Dev/BotDecisionLogSinkDev.cs" CopyToOutputDirectory="Always" />
+    <None Include="../OpenRA.Mods.Cameo.Dev/ModuleScorecardReceiptWriterDev.cs"
+          Link="source/mods/Cameo.Dev/ModuleScorecardReceiptWriterDev.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/CameoDevLogSinkInstaller.cs"
           Link="source/mods/Cameo.Dev/CameoDevLogSinkInstaller.cs" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/rules/dev/logging.yaml" Link="source/packaging/dev-logging.yaml" CopyToOutputDirectory="Always" />
