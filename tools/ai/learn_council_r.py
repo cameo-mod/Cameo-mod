@@ -216,6 +216,8 @@ def r_permille(u):
 
 def a5_value(a4, r_pm, n):
     """A5 on the R1 reader (design 02 section 4.2, C2): clamp(RootRounded(FloorDiv(A4^(n+1) x R, 1000), n+1), 50, 20000); R == 1000 short-circuits."""
+    if isinstance(n, bool) or not isinstance(n, int) or not 1 <= n <= 4:
+        raise ValueError("n is the present-term count, 1..4 (as LearnCouncilR.A5R1)")
     a4 = fla.clamp_store(a4)
     if r_pm == 1000:
         return a4

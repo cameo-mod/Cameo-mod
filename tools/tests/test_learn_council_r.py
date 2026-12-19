@@ -515,9 +515,15 @@ class DriverProperties(unittest.TestCase):
         with self.assertRaises(ValueError):
             lr.apply_game_r(run.rstate, run.cstate, run.table, "g", KNOB, [mk_seat(CONTEXTS[0], 300, (1000, 0))], rate_pm=51)
 
+    def test_a5_rejects_a_term_count_outside_1_to_4(self):
+        # Fable N1 on 212a7618: the same range check as LearnCouncilR.A5R1.
+        for n in (0, 5, -1, True):
+            with self.assertRaises(ValueError):
+                lr.a5_value(1000, 2000, n)
+
     def test_a5_equals_a4_bit_exact_at_r_1000(self):
         for a4 in range(50, 20001, 7):
-            for n in range(5):
+            for n in range(1, 5):
                 self.assertEqual(lr.a5_value(a4, 1000, n), a4)
                 self.assertEqual(fla._root_rounded(kit.floor_div(a4 ** (n + 1) * 1000, 1000), n + 1), a4, (a4, n))
         self.assertEqual(lr.r_permille(0), 1000)
