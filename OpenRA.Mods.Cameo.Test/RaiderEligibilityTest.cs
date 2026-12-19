@@ -18,7 +18,7 @@ using OpenRA.Mods.Cameo.Traits.BotModules;
 namespace OpenRA.Mods.Cameo.Test
 {
 	// RAIDER-ELIG-01 (rank 389, switch row raider_ceiling): the guerrilla raider is derived, not written. A raider is a mobile
-	// ground unit the role derivation classes Skirmisher; never a building, never an aircraft, never a ship. The cost ceiling is a
+	// ground unit with a declared guerrilla role or a statistical Skirmisher role; never a building, never an aircraft, never a ship. The cost ceiling is a
 	// learned share of the median buildable mobile ground unit cost. Source pins (no ruleset load) plus the role outcome the
 	// derivation gives to flyers: Gunship, Fighter or Bomber, never Skirmisher and never Scout.
 	[TestFixture]
@@ -129,18 +129,26 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheSixGenericBlocksArmTheSwitchAndOnlyClassicKeepsTheWrittenList()
+		public void OnlyGenericSquadsUseLoadTimeGuerrillaRoles()
 		{
 			var ai = RepoFile(Yaml);
 
 			Assert.That(Count(ai, "\t\tRaiderCeilingOn: true #"), Is.EqualTo(6), "the six generic personality blocks arm the row");
 			Assert.That(Count(ai, "\t\tAirScoutOn: true #"), Is.EqualTo(6), "beside the air_scout arms");
 			Assert.That(Count(ai, "\t\tDerivedRaiders: true #"), Is.EqualTo(6), "the six generic personalities take the derived raiders");
-			Assert.That(Count(ai, "\t\t" + Retired + ": "), Is.EqualTo(1), "only @classic keeps its written list");
+			Assert.That(Count(ai, "\t\t" + Retired + ": "), Is.EqualTo(1));
+			Assert.That(ai, Does.Not.Contain("SquadManagerBotModuleCA@classic." + Retired));
+			Assert.That(Count(ai, "\t\tGuerrillaRolesOn: true #"), Is.EqualTo(6));
+			Assert.That(RepoFile(RaiderPart), Does.Contain("if (!Info.DerivedRaiders)\n\t\t\t\treturn ai != null && Info." + Retired + ".Contains(ai.Name);"));
+			Assert.That(RepoFile(InfoPart), Does.Contain("public readonly bool GuerrillaRolesOn = false;"));
+			Assert.That(RepoFile(AblationPart), Does.Contain("public const string GuerrillaRoles = \"guerrilla_roles\";"));
+			Assert.That(RepoFile(RaiderPart), Does.Contain("!ablateGuerrillaRoles.Off(Player, AblationIds.GuerrillaRoles)"));
+			Assert.That(RepoFile(Switches), Does.Contain("\n  guerrilla_roles: capability"));
+			Assert.That(RepoFile(Switches), Does.Contain("\n    SquadManagerBotModuleCA:\n      GuerrillaRolesOn: true\n"));
 		}
 
 		[Test]
-		public void CSharpNamesTheWrittenListOnlyForClassic()
+		public void OnlyTheInfoFieldAndEligibilityReadTheLoadTimeSet()
 		{
 			var root = RepoRoot();
 			var hits = new List<string>();
@@ -157,7 +165,7 @@ namespace OpenRA.Mods.Cameo.Test
 				}
 			}
 
-			Assert.That(hits.Count, Is.EqualTo(2), "only @classic's field and its eligibility branch name the written list");
+			Assert.That(hits.Count, Is.EqualTo(2), "only the field and the eligibility branch reference the role set");
 			Assert.That(hits.Exists(h => h.EndsWith("/SquadManagerBotModuleCA.cs")), Is.True);
 			Assert.That(hits.Exists(h => h.EndsWith("/SquadManagerBotModuleCA.RaiderEligibility.cs")), Is.True);
 		}

@@ -5309,7 +5309,8 @@ Player:
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
 		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
 		RaiderCeilingOn: true # RAIDER-ELIG-01 (switch row raider_ceiling): off = no raider cost ceiling; the derived Skirmisher eligibility stays
-		DerivedRaiders: true # RAIDER-ELIG-01 (generic personalities: derived raiders; @classic keeps its written list)
+		DerivedRaiders: true # RAIDER-ELIG-01: statistical Skirmishers
+		GuerrillaRolesOn: true # GUERRILLA-TYPES-01: include declared guerrilla roles
 		AirEdgeOn: true # TACTICS-01 T5 (switch row tac_air_edge): off = no edge air route
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
@@ -5612,7 +5613,8 @@ Player:
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
 		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
 		RaiderCeilingOn: true # RAIDER-ELIG-01 (switch row raider_ceiling): off = no raider cost ceiling; the derived Skirmisher eligibility stays
-		DerivedRaiders: true # RAIDER-ELIG-01 (generic personalities: derived raiders; @classic keeps its written list)
+		DerivedRaiders: true # RAIDER-ELIG-01: statistical Skirmishers
+		GuerrillaRolesOn: true # GUERRILLA-TYPES-01: include declared guerrilla roles
 		AirEdgeOn: true # TACTICS-01 T5 (switch row tac_air_edge): off = no edge air route
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
@@ -5911,7 +5913,8 @@ Player:
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
 		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
 		RaiderCeilingOn: true # RAIDER-ELIG-01 (switch row raider_ceiling): off = no raider cost ceiling; the derived Skirmisher eligibility stays
-		DerivedRaiders: true # RAIDER-ELIG-01 (generic personalities: derived raiders; @classic keeps its written list)
+		DerivedRaiders: true # RAIDER-ELIG-01: statistical Skirmishers
+		GuerrillaRolesOn: true # GUERRILLA-TYPES-01: include declared guerrilla roles
 		AirEdgeOn: true # TACTICS-01 T5 (switch row tac_air_edge): off = no edge air route
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
@@ -6212,7 +6215,8 @@ Player:
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
 		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
 		RaiderCeilingOn: true # RAIDER-ELIG-01 (switch row raider_ceiling): off = no raider cost ceiling; the derived Skirmisher eligibility stays
-		DerivedRaiders: true # RAIDER-ELIG-01 (generic personalities: derived raiders; @classic keeps its written list)
+		DerivedRaiders: true # RAIDER-ELIG-01: statistical Skirmishers
+		GuerrillaRolesOn: true # GUERRILLA-TYPES-01: include declared guerrilla roles
 		AirEdgeOn: true # TACTICS-01 T5 (switch row tac_air_edge): off = no edge air route
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
@@ -6513,7 +6517,8 @@ Player:
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
 		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
 		RaiderCeilingOn: true # RAIDER-ELIG-01 (switch row raider_ceiling): off = no raider cost ceiling; the derived Skirmisher eligibility stays
-		DerivedRaiders: true # RAIDER-ELIG-01 (generic personalities: derived raiders; @classic keeps its written list)
+		DerivedRaiders: true # RAIDER-ELIG-01: statistical Skirmishers
+		GuerrillaRolesOn: true # GUERRILLA-TYPES-01: include declared guerrilla roles
 		AirEdgeOn: true # TACTICS-01 T5 (switch row tac_air_edge): off = no edge air route
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback
@@ -6812,7 +6817,8 @@ Player:
 		EnemyEstimatePredict: true # BOT_ARMY_ESTIMATE E1-d (switch row enemy_estimate_predict): off = the visible-only prediction
 		TacticalJumpOn: true # AIR-TACTICAL-JUMP-01 (switch row tactical_jump): off = no group chrono jump
 		RaiderCeilingOn: true # RAIDER-ELIG-01 (switch row raider_ceiling): off = no raider cost ceiling; the derived Skirmisher eligibility stays
-		DerivedRaiders: true # RAIDER-ELIG-01 (generic personalities: derived raiders; @classic keeps its written list)
+		DerivedRaiders: true # RAIDER-ELIG-01: statistical Skirmishers
+		GuerrillaRolesOn: true # GUERRILLA-TYPES-01: include declared guerrilla roles
 		AirEdgeOn: true # TACTICS-01 T5 (switch row tac_air_edge): off = no edge air route
 		BomberDamageTargetsOn: true # AIR-BOMBER-DAMAGE-01 (switch row bomber_damage_targets): off = the tag-priority pick
 		BomberNoOpportunityOn: true # AIR-ROLES-01 (switch row bomber_no_opportunity, Fable F1): off = the old opportunity fallback

@@ -142,6 +142,7 @@ effect_classes:
   garrison_aa: restraint  # AIR-GARRISON-AA-01 (Fable F1): an enemy garrison counts as assumed anti-air at the learned weight; off = the old anti-air counts.
   enemy_estimate_predict: restraint    # BOT_ARMY_ESTIMATE E1-d (FOG-PREDICT, PT1218 finding 2): the loss predictor prices the foe side at the enemy strength at the place (BotFightQuote). The ratio only falls. Off = the visible-only value.
   air_scout: capability   # AIR-SCOUT-01: a helicopter with no frontline or target scouts the enemy base (fog-honest) instead of idling. Off = it idles as before.
+  guerrilla_roles: capability  # GUERRILLA-TYPES-01: admit declared mobile ground raiders alongside statistical Skirmishers.
   raider_ceiling: restraint   # RAIDER-ELIG-01 (rank 389): the guerrilla raider pick stays under a learned share of the median buildable mobile ground unit cost. Off = no cost ceiling; the derived Skirmisher eligibility stays.
   bomber_no_opportunity: restraint   # AIR-ROLES-01 (Fable F1): bombers take no opportunity target; with no strategic target the team returns to base once. Off = the old generic opportunity fallback.
   bomber_damage_targets: capability   # AIR-BOMBER-DAMAGE-01: the bomber strike target is the damage-profile pick (weapon damage vs armour x value over route risk). Off = the tag-priority pick.
@@ -1178,3 +1179,6 @@ groups:
   arb_feed_bar_exit:  # ARBITER-FEED-01 R2 (row arb_feed_bar_exit). Needs the one launcher (SquadPipeline02Enabled, armed in ai.yaml); inert without it. Off = the age bar alone.
     SquadManagerBotModuleCA:
       ArbFeedBarExitEnabled: true
+  guerrilla_roles:  # GUERRILLA-TYPES-01. Six generic personalities only. Classic retains its original list.
+    SquadManagerBotModuleCA:
+      GuerrillaRolesOn: true
