@@ -16,6 +16,7 @@ skip: [SquadManagerBotModuleCA@classic]
 # DriveMcvRequests) need no entry.
 needs:
   harv_rebuy_hold_01: [harv_safe_01]            # HARV-LOSS-01: the rebuy hold reads the loss memory and the field verdict of harv_safe_01 (inert without it)
+  harv_dock_queue_retreat: [harv_safe_01]       # HARV-DOCK-QUEUE-01: the dock-side exemption is read by the harv_safe_01 retreat (inert without HarvesterSafety)
   Q_ut3_defend_share: [O_ca2_defend_reserve]    # scales the reserve O creates
   CF_agg_core: [CD_stalemate_breaker]           # IMPL02-AGG-CORE: AggressionOn also needs StalemateBreakerEnabled; without it the group is inert (fail closed)
   CG_agg_team: [CD_stalemate_breaker]           # IMPL02-AGG-TEAM reads the home-threat provider that CD arms; without it the group is inert (fail closed)
@@ -105,6 +106,7 @@ effect_classes:
   harv_income_edge_01: capability     # HARV-VALUE-02: the income edge (USER 12-14) - the count target = margin x max(base, observed enemy harvester value / own value per harvester) within the cap; a spawner economy is offered one more miner past a met refinery want, bounded by free seen reachable fields (USER 12-18, miners); only raises a target or opens a met want, never holds (M13 capability)
   yuri_harv_count_01: restraint       # YURI-HARV-COUNT-01: harvesters counted by trait; a spawner refinery (deployed miner) fills its refinery slot and full harvester quota, its slaves are free (USER 12-18); no foreign-faction request; restraint under M13: a higher live count can hold a harvester the old list count would have requested
   harv_rebuy_hold_01: restraint       # HARV-LOSS-01: after a truck loss, no replacement truck beyond the live count while no field is safe, and the trucks hold beside their refinery until the hold ends (restraint: it withholds a truck the quota would buy)
+  harv_dock_queue_retreat: restraint  # HARV-DOCK-QUEUE-01 (PT1219; CM_01 ruling 12-19): a truck only queued in a dock reservation retreats under fire, and a truck at its dock keeps the exemption for at most the learned harv.dock_patience_ticks; restraint: a retreating queued truck is withheld from the dock slot it would have kept
   harv_safe_01: restraint            # HARV-SAFE-01 (PT1217 row 6): harvesters avoid unsafe fields (attacked in the danger window, remembered threat, decayed rebuild losses >= field value), retreat per harvester when attacked, an attack evacuates the field once; restraint under M13: an unsafe field is refused to a harvester the old choice would have sent there
   mcv_promo_gate_01: restraint         # MCV-PROMO-GATE-01 (PT1217 row 7): an expansion MCV waits for the army floor and a spare factory; point items (promotions) are ordered only while points exceed the queued and ordered ones, and an unlock waits for a standing producer of a unit it unlocks; the learned max hold exits; restraint under M13: it holds MCVs and unlocks the old code started
   econ_state_01: restraint             # PROD-FIX-01: outside the Surplus economy state S8, S10 and the rescue's non-power picks are held (M13: a hold part = restraint); no reserve, no full-cost test
@@ -1081,6 +1083,10 @@ groups:
   harv_rebuy_hold_01:                # HARV-LOSS-01 (PT1218_USER_VS_BOT_01 finding 4; RCA CM_01/CM_02). Needs harv_safe_01 (the loss memory and the field verdict; the row is inert without HarvesterSafety). Off = the quota and the field choice as before.
     HarvesterBotModuleCA@generic:
       HarvRebuyHold01: true
+
+  harv_dock_queue_retreat:           # HARV-DOCK-QUEUE-01 (PT1219 harvest finding; CM_01 ruling 12-19). Needs harv_safe_01 (the glue; inert without HarvesterSafety). Off = any reserved truck is exempt from the attack retreat, as before.
+    HarvesterBotModuleCA@generic:
+      HarvDockQueueRetreat: true
 
   econ_state_01:                     # PROD-FIX-01 (PT1213_PROD_AUDIT_01 a9f42804, USER 12-14). Needs Pipeline01 (armed in ai.yaml, no group); without it the row is inert. Off = S8, S10 and the QUEUE-BUSY rescue start new production and tech as before.
     BaseBuilderBotModuleCA:

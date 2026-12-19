@@ -977,6 +977,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: frozen_until_training_gate
+    harv.dock_patience_ticks:
+        rank: 419
+        name: Truck dock patience in ticks (HARV-DOCK-QUEUE-01, ablation row harv_dock_queue_retreat; a truck at its dock under fire keeps the dock-reserved exemption for at most this long from its first hit at that reservation; a truck merely queued retreats; prior 300 from the Orchestrator ruling 12-19, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/HarvesterBotModuleCA.HarvDockQueue01.cs:HarvesterBotModuleCA; BotModuleLogic/HarvSafe01.cs:HarvSafeCA
+        knob: HarvDockPatienceTicks
+        bounds: min=60,max=1200,safety_floor=60,unit=ticks
+        prior: 300
+        feature_schema: S.own.harvesters,harvesters_lost,E.seen_threat,personality
+        credit_metric: net_income_after_harvester_losses_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
     harv.safe_danger_ticks:
         rank: 363
         name: Harvester danger window in ticks (HARV-SAFE-01, ablation row harv_safe_01; PT1217_USER_VS_BOT_01 row 6; an attacked field is avoided this long, the threat map is read no older than this, and the rebuild value lost on a field halves once per window; rank issued by the Orchestrator 12-18; design prior, not measured)

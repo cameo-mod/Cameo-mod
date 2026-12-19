@@ -84,5 +84,21 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>The truck target while the hold is on: no replacement beyond the live count.</summary>
 		public static int RebuyHoldCap(int target, int liveTrucks) => Math.Min(target, Math.Max(0, liveTrucks));
+
+		// HARV-DOCK-QUEUE-01 (row harv_dock_queue_retreat, rank 419): the learned patience of a truck that is at its dock under fire.
+		public const string DockPatienceKnob = "harv.dock_patience_ticks";
+		public const int DockPatiencePrior = 300, MinDockPatience = 60, MaxDockPatience = 1200;
+
+		/// <summary>A harvester's refusal episode ends after this many ticks without a refused hit (one log row per episode, not per hit).</summary>
+		public const int EpisodeGapTicks = 200;
+
+		/// <summary>
+		/// The dock-reserved exemption: a reserved truck stays where it is only while it is at its dock (docking, unloading, or next in line within the
+		/// near radius) and has held the reservation under fire for at most the patience. A truck merely queued in a reservation retreats.
+		/// </summary>
+		public static bool DockExempt(bool atDock, int reservedAgeTicks, int patienceTicks) => atDock && reservedAgeTicks <= patienceTicks;
+
+		/// <summary>A refused or retreating hit starts a new episode when the truck has no open one or the last hit is older than the gap.</summary>
+		public static bool NewEpisode(bool open, int lastTick, int now) => !open || now - lastTick > EpisodeGapTicks;
 	}
 }

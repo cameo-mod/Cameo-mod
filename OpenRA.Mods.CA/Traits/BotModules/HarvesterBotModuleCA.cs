@@ -171,6 +171,14 @@ namespace OpenRA.Mods.CA.Traits
 			"and the trucks hold beside their refinery until the hold ends (the learned window harv.rebuy_hold_ticks, rank 406, prior 900). Needs HarvesterSafety. Off = as before.")]
 		public readonly bool HarvRebuyHold01 = false;
 
+		[Desc("HARV-DOCK-QUEUE-01 (row harv_dock_queue_retreat; CM_01 ruling 12-19): a reserved truck keeps the attack-retreat exemption only while it is at its dock ",
+			"(docking, unloading, or next in line within HarvDockNearCells) and has held the reservation under fire for at most the learned harv.dock_patience_ticks ",
+			"(rank 419, prior 300). A truck merely queued in a reservation retreats under fire like any other. Needs HarvesterSafety. Off = any reserved truck is exempt, as before.")]
+		public readonly bool HarvDockQueueRetreat = false;
+
+		[Desc("HARV-DOCK-QUEUE-01: the 'at its dock' radius in cells (a truck docking or next in line). A footprint threshold, not a learned knob.")]
+		public readonly int HarvDockNearCells = 3;
+
 		[Desc("HARV-SAFE-01: the prior of the learned knob harv.safe_danger_ticks: the danger window of an attacked field, the threat memory age read, and the ",
 			"half-life of the lost rebuild value.")]
 		public readonly int HarvSafeDangerTicks = 1500;

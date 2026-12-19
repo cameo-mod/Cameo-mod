@@ -216,8 +216,14 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (dockClientManager.ReservedHostActor != null)
 			{
-				HarvSafeRefusal(self, "dock_reserved");
-				return false;
+				if (DockReservedExempt(self, dockClientManager, now))
+				{
+					HarvDockRefusal(self, dockClientManager, now);
+					return false;
+				}
+
+				// HARV-DOCK-QUEUE-01: a queued truck retreats; the order below ends its reservation (the move aborts the dock activity).
+				HarvDockRow(self, dockClientManager, "queue_retreat", now);
 			}
 
 			harvRetreatTick[self.ActorID] = now;
