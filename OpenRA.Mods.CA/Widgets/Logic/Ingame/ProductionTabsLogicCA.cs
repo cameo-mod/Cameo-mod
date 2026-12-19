@@ -88,6 +88,14 @@ namespace OpenRA.Mods.CA.Widgets.Logic
 			}
 		}
 
+		protected override void Dispose(bool disposing)
+		{
+			if (disposing)
+				UnregisterEvents();
+
+			base.Dispose(disposing);
+		}
+
 		void UnregisterEvents()
 		{
 			Game.BeforeGameStart -= UnregisterEvents;
