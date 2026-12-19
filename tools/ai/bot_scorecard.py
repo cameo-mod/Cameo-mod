@@ -67,6 +67,7 @@ from __future__ import annotations
 import argparse
 import bisect
 import collections
+import csv
 import datetime
 import hashlib
 import json
@@ -406,6 +407,7 @@ def read_decision_log(path: pathlib.Path, skip: int) -> dict:
     copies = False
     placements = PlacementReceipts()
     started_utc = None
+    complete_decision_log = False
     for r in iter_jsonl(path):
         kind, mod, seat = r.get("kind"), r.get("module") or "", r.get("seat")
         t = r.get("t") if isinstance(r.get("t"), int) else 0
@@ -419,6 +421,9 @@ def read_decision_log(path: pathlib.Path, skip: int) -> dict:
             started_utc = r.get("started_utc")
         elif kind == "seat" and isinstance(r.get("index"), int):
             g["seats"][r["index"]] = r
+        elif kind == "end" and mod == "decision_log":
+            complete_decision_log = r.get("queue_stats") is True and all(
+                r.get(key) == 0 for key in ("refused_lines_total", "queue_dropped", "queue_failed"))
         elif kind == "final_state":
             copies = True
         elif kind == "slow_cap" and (r.get("overflow") or 0) > 0:
@@ -446,6 +451,11 @@ def read_decision_log(path: pathlib.Path, skip: int) -> dict:
                 and s.get("name") not in ("Neutral", "Creeps", "Everyone")]
     g["team"] = len(playable) > 2
     g["placement_receipts"] = placements.reports()
+    if not complete_decision_log:
+        for issuers in g["placement_receipts"].values():
+            for receipt in issuers.values():
+                receipt["coverage"] = "CENSORED"
+                receipt["issues"]["decision_log_unproven"] = 1
     return g
 
 
@@ -1063,6 +1073,71 @@ def render(report: dict) -> str:
     return "\n".join(lines)
 
 
+def verify_receipt_manifest(dirs: list[pathlib.Path], manifest: pathlib.Path) -> str:
+    """Verify every file the scorecard will read, using the declared frozen input root."""
+    root = manifest.resolve().parent
+    blob = manifest.read_bytes()
+    declared = {}
+    for number, line in enumerate(blob.decode("utf-8-sig").splitlines(), 1):
+        if not line.strip():
+            continue
+        match = re.fullmatch(r"([0-9a-fA-F]{64}) [ *](.+)", line)
+        if not match:
+            raise ValueError(f"invalid manifest line {number}")
+        digest, name = match.groups()
+        relative = pathlib.PurePosixPath(name.replace(chr(92), "/"))
+        if relative.is_absolute() or ".." in relative.parts or ":" in relative.as_posix():
+            raise ValueError(f"invalid evidence path on manifest line {number}")
+        path = (root / relative).resolve()
+        if not path.is_relative_to(root) or path in declared:
+            raise ValueError(f"outside-root or duplicate evidence path on manifest line {number}")
+        declared[path] = digest.lower()
+
+    fixed_names = (c.MATCH_LOG, c.ENGAGEMENT_LOG, c.SITUATION_LOG, "cameo-ai-economy-health.jsonl", "debug.log", "perf.log")
+    patterns = ("cameo-bot-decision-*.jsonl", "cameo-ai-botpassive-*.jsonl", "learn_all_exposure_*.jsonl")
+    sources = set()
+    for logs in dict.fromkeys(c.logs_dir(d).resolve() for d in dirs):
+        if not logs.is_dir() or not logs.is_relative_to(root):
+            raise ValueError(f"evidence directory is missing or outside manifest root: {logs}")
+        present = {logs / name for name in fixed_names if (logs / name).is_file()}
+        for pattern in patterns:
+            present.update(logs.glob(pattern))
+        expected = {path for path in declared if path.parent == logs
+                    and (path.name in fixed_names or any(path.match(pattern) for pattern in patterns))}
+        missing = expected - {path.resolve() for path in present}
+        if missing:
+            raise ValueError(f"declared scorecard input is missing: {min(missing)}")
+        sources.update(present)
+    if not sources:
+        raise ValueError("no scorecard input files found under manifest root")
+
+    for source in sorted(sources):
+        path = source.resolve()
+        if not path.is_relative_to(root) or path not in declared:
+            raise ValueError(f"scorecard input absent from frozen manifest: {source}")
+        with path.open("rb") as stream:
+            checksum = hashlib.sha256()
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                checksum.update(chunk)
+        if checksum.hexdigest() != declared[path]:
+            raise ValueError(f"scorecard input hash mismatch: {source}")
+    return hashlib.sha256(blob).hexdigest()
+
+
+def write_placement_csv(records: list[dict], manifest_hash: str, stream) -> None:
+    writer = csv.writer(stream, lineterminator="\n")
+    writer.writerow(("manifest_sha256", "game_uid", "seat", "module", "channel", "issuer", "numerator",
+                     "denominator", "coverage", "placement_rate", "issues"))
+    for record in sorted(records, key=lambda r: (r["game"], r["seat"])):
+        module = record["modules"].get("base_builder", {})
+        for issuer, receipt in sorted(module.get("placement_receipts", {}).items()):
+            numerator, denominator = receipt["numerator"], receipt["denominator"]
+            rate = numerator / denominator if receipt["coverage"] == "COVERED" and denominator else None
+            writer.writerow((manifest_hash, record["game"], record["seat"], "base_builder", "placement", issuer,
+                             numerator, denominator, receipt["coverage"], rate,
+                             json.dumps(receipt["issues"], sort_keys=True, separators=(",", ":"))))
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("dirs", nargs="+", type=pathlib.Path, help="match dirs or Logs dirs (a file selects its Logs dir)")
@@ -1070,21 +1145,44 @@ def main(argv=None) -> int:
     ap.add_argument("--baseline", type=pathlib.Path, default=DEFAULT_BASELINES, help="baseline dir (<dir>/<map_tag>.json)")
     ap.add_argument("--write-baseline", action="store_true", help="write the baseline (only on a USER-qualified build)")
     ap.add_argument("--sha", default="unknown", help="git SHA of the scored build, stored in a written baseline")
-    ap.add_argument("--json", action="store_true")
+    formats = ap.add_mutually_exclusive_group()
+    formats.add_argument("--json", action="store_true")
+    formats.add_argument("--receipt-csv", action="store_true", help="write raw placement receipt cohorts as CSV")
+    ap.add_argument("--receipt-manifest", type=pathlib.Path, help="frozen input SHA256SUMS manifest")
     ap.add_argument("--config", type=pathlib.Path, default=DEFAULT_CONFIG)
     ap.add_argument("--include-no-dlog", action="store_true",
                     help="also score matches-only games (no decision log, perf only); they are never stored in a baseline")
     args = ap.parse_args(argv)
 
+    if args.receipt_csv and (args.receipt_manifest is None or args.write_baseline):
+        ap.error("--receipt-csv requires --receipt-manifest and cannot write baselines")
+
     cfg = load_config(args.config)
+    manifest_hash = None
+    if args.receipt_manifest is not None:
+        try:
+            manifest_hash = verify_receipt_manifest(args.dirs, args.receipt_manifest)
+        except (OSError, ValueError) as error:
+            ap.error(str(error))
     games, records = collect(args.dirs, cfg, args.include_no_dlog)
+    if manifest_hash is not None:
+        try:
+            if verify_receipt_manifest(args.dirs, args.receipt_manifest) != manifest_hash:
+                raise ValueError("frozen receipt manifest changed while being read")
+        except (OSError, ValueError) as error:
+            ap.error(str(error))
     if not records:
         print("no bot games found (no decision log" + ("" if args.include_no_dlog else "; --include-no-dlog adds matches-only games")
               + ")", file=sys.stderr)
         return 1
+    if args.receipt_csv:
+        write_placement_csv(records, manifest_hash, sys.stdout)
+        return 0
     score_records(records, cfg)
     tag_of = {g["uid"]: args.map_tag or map_tag_of(g["map"]) for g in games}
     report = {"config_hash": config_hash(cfg), "maps": {}}
+    if manifest_hash is not None:
+        report["receipt_manifest_sha256"] = manifest_hash
     for tag in sorted(set(tag_of.values())):
         recs = [r for r in records if tag_of[r["game"]] == tag]
         agg = aggregate(recs)

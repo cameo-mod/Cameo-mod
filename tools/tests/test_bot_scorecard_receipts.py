@@ -1,4 +1,7 @@
 """Static fixtures for scorecard placement receipt pairing and coverage."""
+import csv
+import hashlib
+import io
 import json
 import pathlib
 import sys
@@ -106,7 +109,9 @@ class ReceiptPairingTests(unittest.TestCase):
             {"kind": "series", "t": 15, "seat": 2, "us": 200},
             admission(), row("terminal", 2, 30, outcome="placed", confirmed_own=True,
                              observation_source="own_world_placement"), seal(3),
-            {"kind": "end", "t": 52}, row("terminal", 4, 900, outcome="placed", confirmed_own=True),
+            {"kind": "end", "module": "decision_log", "t": 52, "queue_stats": True,
+             "refused_lines_total": 0, "queue_dropped": 0, "queue_failed": 0},
+            row("terminal", 4, 900, outcome="placed", confirmed_own=True),
         ]
         with tempfile.TemporaryDirectory() as tmp:
             path = pathlib.Path(tmp) / "decision.jsonl"
@@ -115,8 +120,59 @@ class ReceiptPairingTests(unittest.TestCase):
             records = bs.bot_records(game, bs.read_logs_dir(path.parent), bs.load_config(bs.DEFAULT_CONFIG), {})
         self.assertEqual(game["end"], 52)
         result = records[0]["modules"]["base_builder"]["placement_receipts"]["yard"]
-        self.assertEqual((result["numerator"], result["denominator"]), (1, 1))
+        self.assertEqual((result["numerator"], result["denominator"], result["coverage"]), (1, 1, "COVERED"))
         self.assertNotIn("placement_receipts", records[0]["modules"]["unit_builder"])
+
+    def test_missing_decision_log_completion_censors_raw_receipts(self):
+        rows = [
+            {"kind": "header", "t": 0, "game_uid": "match", "started_utc": "2026-12-19T13:00:00Z"},
+            admission(), row("terminal", 2, 30, outcome="placed", confirmed_own=True,
+                             observation_source="own_world_placement"), seal(3),
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp) / "decision.jsonl"
+            path.write_text("".join(json.dumps(item) + "\n" for item in rows), encoding="utf-8")
+            game = bs.read_decision_log(path, 10)
+        receipt = game["placement_receipts"][2]["yard"]
+        self.assertEqual(receipt["coverage"], "CENSORED")
+        self.assertEqual(receipt["issues"], {"decision_log_unproven": 1})
+
+    def test_verifies_consumed_files_and_rejects_unlisted_side_streams(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            logs = root / "logs"
+            logs.mkdir()
+            decision = logs / "cameo-bot-decision-m.jsonl"
+            decision.write_bytes(b"fixture")
+            manifest = root / "SHA256SUMS.txt"
+            line = f"{hashlib.sha256(b'fixture').hexdigest()}  logs" + chr(92) + decision.name + "\n"
+            manifest.write_bytes(line.encode())
+            self.assertEqual(bs.verify_receipt_manifest([logs], manifest), hashlib.sha256(line.encode()).hexdigest())
+            decision.write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "hash mismatch"):
+                bs.verify_receipt_manifest([logs], manifest)
+            decision.write_bytes(b"fixture")
+            decision.unlink()
+            with self.assertRaisesRegex(ValueError, "declared scorecard input is missing"):
+                bs.verify_receipt_manifest([logs], manifest)
+            decision.write_bytes(b"fixture")
+            (logs / "debug.log").write_bytes(b"unlisted")
+            with self.assertRaisesRegex(ValueError, "absent from frozen manifest"):
+                bs.verify_receipt_manifest([logs], manifest)
+
+    def test_csv_rate_is_deterministic_and_unavailable_for_censored_cohorts(self):
+        records = [{"game": "m", "seat": 2, "modules": {"base_builder": {"placement_receipts": {
+            "yard-b": {"numerator": 1, "denominator": 2, "coverage": "CENSORED", "issues": {"open_cap": 1}},
+            "yard-a": {"numerator": 1, "denominator": 2, "coverage": "COVERED", "issues": {}},
+        }}}}]
+        first, second = io.StringIO(), io.StringIO()
+        bs.write_placement_csv(records, "frozen", first)
+        bs.write_placement_csv(records, "frozen", second)
+        self.assertEqual(first.getvalue(), second.getvalue())
+        first.seek(0)
+        covered, censored = list(csv.DictReader(first))
+        self.assertEqual((covered["issuer"], covered["placement_rate"]), ("yard-a", "0.5"))
+        self.assertEqual((censored["issuer"], censored["placement_rate"]), ("yard-b", ""))
 
     def test_runtime_dependency_spec_and_legacy_config(self):
         dependency = bs.load_config(bs.DEFAULT_CONFIG)["runtime_dependencies"]["bot_decision_log"]
