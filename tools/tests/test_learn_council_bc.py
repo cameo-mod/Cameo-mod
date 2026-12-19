@@ -343,6 +343,19 @@ class TestB(unittest.TestCase):
         self.assertLessEqual(len(bs.xx), bc.B_MAX_COLUMNS * (bc.B_MAX_COLUMNS + 1) // 2)
         self.assertEqual(set(bs.pairs), {c for c in bs.cols if c[0] == "pair"})
 
+    def test_the_trace_names_what_a_cap_refused(self):
+        """Fable N4 (12-19): a cap refusal is named in the DEV trace, not only counted. 16 own factions fill the own cap; the 17th game's
+        own column and its pair (which needs the own column) are refused and named; the row still enters on its other columns."""
+        run = Run()
+        for i in range(16):
+            run.duel("o%02d" % i, "e1", 1500)
+        v = run.value("o16", "e1")
+        trace = []
+        bc.apply_game_bc(run.state, run.cstate, run.table, "g-cap", KNOB, [mk_seat("o16", "e1", 300, v)], seq=17, trace=trace)
+        caps = [t for t in trace if t[0] == "b_col_cap"]
+        self.assertEqual(caps, [("b_col_cap", "g-cap", ANY, ('["own","o16"]', '["pair","o16","e1"]'))])
+        self.assertEqual((run.entry().b.col_cap, run.entry().b.games), (2, 17))
+
     def test_new_columns_of_one_game_never_depend_on_row_order(self):
         rows = [(duel_ctx("o%02d" % i, "x0"), 0, 0) for i in range(20)]
         texts = []
@@ -439,7 +452,8 @@ class TestC(unittest.TestCase):
         self.assertEqual(bc.c_kernel(bc.Context("f1", [], None, None, (0,)), q), 0)
 
     def test_contract_13_toy_is_the_same_kernel_at_h_500(self):
-        """Ruling 2 (12-19): one formula; h = 500 gives contract 13's 1000 - 2d and h = 1000 gives 1000 - d."""
+        """Ruling 2 (12-19): one formula; h = 500 gives contract 13's 1000 - 2d and h = 1000 gives 1000 - d. The toy calls the kernel directly:
+        evaluate_c refuses h = 500 with the 250 deltas (Q5, Fable C1; next test)."""
         q = duel_ctx("f1", "e1", None, (0,))
         toy = dict(bc.C_PARAMS, h=500)
         unit = dict(bc.C_PARAMS, h=1000)
@@ -448,6 +462,17 @@ class TestC(unittest.TestCase):
             self.assertEqual(bc.c_distance(q, row, toy), d, row)
             self.assertEqual(bc.c_kernel(q, row, toy), max(0, 1000 - 2 * d), row)
             self.assertEqual(bc.c_kernel(q, row, unit), max(0, 1000 - d), row)
+
+    def test_evaluate_c_refuses_identity_terms_that_reach_h(self):
+        """Fable C1 (12-19): rulings 01 Q5 (identities never zero a weight) holds for every parameter set, not only the module constants."""
+        run = Run()
+        ctx = duel_ctx("f1", "e1")
+        for h, deltas in ((750, (250, 250, 250)), (500, (250, 250, 250)), (1, (0, 0, 1)), (1000, (1000, 0, 0))):
+            params = dict(bc.C_PARAMS, h=h, delta_f=deltas[0], delta_s=deltas[1], delta_e=deltas[2])
+            with self.assertRaises(ValueError, msg=(h, deltas)):
+                bc.evaluate_c(run.state, KNOB, ANY, ctx, 1000, params)
+        ok = dict(bc.C_PARAMS, h=751)
+        self.assertEqual(bc.evaluate_c(run.state, KNOB, ANY, ctx, 1000, ok)["reasons"], ["support", "mass"])
 
     def test_an_append_on_every_evidence_game_and_eviction_of_exactly_the_lowest_seq(self):
         run = Run()
@@ -589,6 +614,24 @@ class TestDriver(unittest.TestCase):
         self.assertEqual(calls, ["r1", "r2", "r3"])
         self.assertEqual(run.entry().b.games, 3)
         self.assertEqual(len(run.entry().c.slots), 3)
+
+    def test_one_evidence_rule(self):
+        """Fable N1 (12-19): learn_council_r and learn_council_bc use learn_council_resp's evidence rule, the one copy."""
+        self.assertIs(lr.is_evidence, lcr.is_evidence)
+        source = open(os.path.join(HERE, "..", "ai", "learn_council_bc.py"), encoding="utf-8").read()
+        self.assertIn("lcr.is_evidence(seats, valid)", source)
+        self.assertNotIn("a_only_evidence", source)
+
+    def test_a_step_that_does_not_apply_the_game_is_refused_and_b_c_hold(self):
+        """Fable N2 (12-19): B and C commit on the plan's verdict, so a caller step that skips the game is a ValueError, not a drift."""
+        run = Run()
+        run.duel("f1", "e1", 1500)
+        before = run.text()
+        v = run.value("f1", "e1")
+        seats = [mk_seat("f1", "e1", 400, v)]
+        with self.assertRaises(ValueError):
+            bc.apply_game_bc(run.state, run.cstate, run.table, "skipped", KNOB, seats, seq=2, step=lambda: False)
+        self.assertEqual(run.text(), before)
 
     def test_seventeen_rows_use_integer_omega_and_log_the_remainder(self):
         """Ruling 5 (12-19): omega = 720720 // rows; above 16 rows the remainder is counted (DEV) and one game weighs within rows of
@@ -832,6 +875,49 @@ class TestSideFile(unittest.TestCase):
 # ---------------------------------------------------------------- budget (an operation count and side-file bytes, never wall clock)
 
 class TestBudget(unittest.TestCase):
+    def test_evaluate_solves_b_once_per_table_with_the_cache(self):
+        """Fable N3 (12-19), kappa FORCED to KAPPA_TRUE: with a b_fit_cache, evaluate solves B once for many contexts and returns the
+        same values as without it."""
+        run = Run()
+        for _ in range(25):
+            run.duel("f1", "e1", 1500)
+        contexts = [duel_ctx("f1", "e1"), duel_ctx("f2", "e1"), duel_ctx("f1", "e2", "s"), duel_ctx("f3", "e3")]
+        plain = [bc.evaluate(run.state, KNOB, ANY, c, kappa_used=KAPPA_TRUE) for c in contexts]
+        calls = []
+        original = bc.b_fit
+
+        def counting(*args, **kwargs):
+            calls.append(1)
+            return original(*args, **kwargs)
+
+        bc.b_fit = counting
+        try:
+            cache = {}
+            cached = [bc.evaluate(run.state, KNOB, ANY, c, kappa_used=KAPPA_TRUE, b_fit_cache=cache) for c in contexts]
+        finally:
+            bc.b_fit = original
+        self.assertEqual(cached, plain)
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(len(cache), 1)
+
+    def test_one_full_width_b_solve(self):
+        """Fable N3 (12-19): the widest B solve of a d = 0 table, 1 + 16 own + 16 enemy + 16 style + 64 pairs = 113 columns, every pair
+        active (n_int = 1, this check only). Reported: active columns and the bit length of the Bareiss determinant (its cost driver).
+        evaluate (with the cache) and diagnostics solve once per table, never once per context."""
+        state = bc.BCState()
+        bs = state.entry(KNOB, ANY).b
+        lcg = Lcg(7)
+        for o in range(16):
+            for e in range(16):
+                ctx = duel_ctx("o%02d" % o, "x%02d" % e, "s%02d" % ((o + e) % 16))
+                x = kit.ln_micro(500 + lcg.below(3000))
+                bc.b_add_rows(state, bs, [(ctx, x, lcg.below(2001) - 1000)], lcr.OMEGA_LCM)
+        self.assertEqual((bs.kind_count("own"), bs.kind_count("enemy"), bs.kind_count("style"), bs.kind_count("pair")), (16, 16, 16, 64))
+        fit = bc.b_fit(bs, KAPPA_TRUE, n_int=1)
+        self.assertIsNone(fit["reason"])
+        self.assertEqual(len(fit["active"]), 113)
+        report("Budget: one full-width B solve (active columns, determinant bits)", [len(fit["active"]), fit["det"].bit_length()])
+
     def test_operations_per_game_and_side_file_bytes(self):
         """One seat per game, d = 0: four columns (intercept, own, enemy, pair), so B costs 1 + 10 + 8 = 19 per row, C 1 per row and 1 per
         eviction. The side file is bounded once the ring is full: only integer digits grow."""

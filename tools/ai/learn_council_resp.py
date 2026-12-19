@@ -668,6 +668,27 @@ def _z_int(tz, g, lam):
     return MICRO * sum(a * (tz.all.get(k, 0) - own.get(k, 0)) for k, a in lam.items())
 
 
+def is_evidence(seats, valid):
+    """The evidence rule (addendum 01 section 5; design 02 rule for seats without the step-3 fields), the ONE copy: apply_game_council,
+    learn_council_r and learn_council_bc all call it (Fable N1, 12-19). valid = the seats with an admitted signal. Evidence when some seat
+    read the knob and some admitted seat recorded events > 0, or (a seat without events / read proof) an admitted sigma != 0 and not
+    read == false."""
+    read_any = False
+    events_any = False
+    for s in seats:
+        if getattr(s, "read", None) is True:
+            read_any = True
+    a_only_evidence = False
+    for s in valid:
+        events = getattr(s, "events", None)
+        if events is not None and getattr(s, "read", None) is not None:
+            if events > 0:
+                events_any = True
+        elif sigma_pm(s) != 0 and getattr(s, "read", None) is not False:
+            a_only_evidence = True
+    return (read_any and events_any) or a_only_evidence
+
+
 def apply_game_council(state, table, game_id, knob, seats, seq=None, trace=None):
     """ONE game of ONE knob: A's real step (fit_learn_all.apply_game, called exactly once, with a sink), then the council update.
 
@@ -683,22 +704,7 @@ def apply_game_council(state, table, game_id, knob, seats, seq=None, trace=None)
     if any(table.is_applied("%s|%s|%s" % (game_id, t, knob)) for t in targets):
         return fla.apply_game(table, game_id, knob, seats)  # a replay: idempotent, the council state is untouched
 
-    # Evidence (addendum 01 section 5; design 02 rule for seats without the step-3 fields).
-    read_any = False
-    events_any = False
-    for s in seats:
-        if getattr(s, "read", None) is True:
-            read_any = True
-    a_only_evidence = False
-    for s in valid:
-        events = getattr(s, "events", None)
-        if events is not None and getattr(s, "read", None) is not None:
-            if events > 0:
-                events_any = True
-        elif sigma_pm(s) != 0 and getattr(s, "read", None) is not False:
-            a_only_evidence = True
-    evidence = (read_any and events_any) or a_only_evidence
-    if not evidence:
+    if not is_evidence(seats, valid):
         return fla.apply_game(table, game_id, knob, seats)  # exact hold of the council state
     ks = state.knob(knob)
 

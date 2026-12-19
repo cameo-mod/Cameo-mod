@@ -24,8 +24,9 @@ What this module holds
 
 Rules and interpretations (stated for the code review)
 - Integers only; every signed rounding through learn_council_kit.round_half_away (rule C4). No float enters R's state.
-- Evidence = step 4's rule (is_evidence mirrors apply_game_council line for line): some seat read the knob and some admitted seat has
-  events > 0, or (records without events / read proof) some admitted sigma != 0 and not read == false. A null signal is never admitted.
+- Evidence = step 4's rule (is_evidence IS learn_council_resp.is_evidence, the one copy apply_game_council calls): some seat read
+  the knob and some admitted seat has events > 0, or (records without events / read proof) some admitted sigma != 0 and not
+  read == false. A null signal is never admitted.
   A non-evidence game, a replay, a game without phi (empty contract, no usable map_features, disagreeing seats, or a record whose
   feature_contract does not match) and a contract mismatch are EXACT holds of every MapW weight and of FeatureContract (T-R6).
 - The seats of table T are A's group for T (every admitted seat for "any", the personality's seats otherwise); a seat with events = 0 is in
@@ -150,23 +151,7 @@ class RState:
 
 # ---------------------------------------------------------------- evidence, phi, terms
 
-def is_evidence(seats, valid):
-    """Step 4's evidence rule, exactly as apply_game_council evaluates it (addendum 01 section 5, design 02 rule for seats without the step-3
-    fields). valid = the seats with an admitted signal."""
-    read_any = False
-    events_any = False
-    for s in seats:
-        if getattr(s, "read", None) is True:
-            read_any = True
-    a_only_evidence = False
-    for s in valid:
-        events = getattr(s, "events", None)
-        if events is not None and getattr(s, "read", None) is not None:
-            if events > 0:
-                events_any = True
-        elif lcr.sigma_pm(s) != 0 and getattr(s, "read", None) is not False:
-            a_only_evidence = True
-    return (read_any and events_any) or a_only_evidence
+is_evidence = lcr.is_evidence  # step 4's evidence rule: the one copy lives in learn_council_resp (Fable N1, 12-19)
 
 
 def game_phi(seats, cstate):

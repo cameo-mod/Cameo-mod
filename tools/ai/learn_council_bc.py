@@ -62,7 +62,7 @@ Interpretations and priors (Orchestrator rulings 1-5 on 9ef2f0e2, 12-19, are app
   seats are rows"; a seat with events == 0 saw nothing, and as a row it would say "v is right", an anchor on A, so it is left out
   (ruling 4: confirmed).
   Records without the step-3 fields give no B or C row (they stay A-only evidence, as for the slope).
-- I2 Evidence: learn_council_r.is_evidence (step 4's rule, line for line). A non-evidence game is an exact hold of B and C.
+- I2 Evidence: learn_council_resp.is_evidence (step 4's rule, the one copy; Fable N1). A non-evidence game is an exact hold of B and C.
 - I3 Tables (B6): A's targets, each personality present plus `any`; the rows of a table are its group's qualifying seats (every
   admitted seat for `any`), as in learn_council_r. An evidence game with no row in a table changes nothing there (contract 13: an
   empty closure leaves the memory unchanged), so P3 holds for every game that carries a row.
@@ -105,7 +105,6 @@ if HERE not in sys.path:
 import fit_learn_all as fla  # noqa: E402
 import learn_council_kit as kit  # noqa: E402
 import learn_council_resp as lcr  # noqa: E402
-import learn_council_r as lr  # noqa: E402
 
 ANY = fla.ANY
 MICRO = 10 ** 6
@@ -171,6 +170,8 @@ def _check_c_params(params):
         raise ValueError("C's parameters are the ints %s" % ", ".join(sorted(C_PARAMS)))
     if params["tau"] < 0 or params["h"] <= 0 or min(params["delta_f"], params["delta_s"], params["delta_e"]) < 0:
         raise ValueError("C's parameters: tau >= 0, h > 0, every delta >= 0")
+    if params["delta_f"] + params["delta_s"] + params["delta_e"] >= params["h"]:
+        raise ValueError("C's parameters: delta_f + delta_s + delta_e < h (rulings 01 Q5: identities never zero a weight; Fable C1)")
 
 
 # ---------------------------------------------------------------- the common loss (design 02 section 4.1)
@@ -387,9 +388,10 @@ def b_columns(ctx):
     return cols
 
 
-def b_add_rows(state, bs, rows, omega):
+def b_add_rows(state, bs, rows, omega, refused=None):
     """Add the rows of ONE evidence game of one table to B's exact sums. rows = [(Context, x micro-log, sigma_pm)], omega = the row weight
-    (720720 / rows). New columns are created in sorted key order under the caps (a pair needs its own and enemy columns); integer adds."""
+    (720720 / rows). New columns are created in sorted key order under the caps (a pair needs its own and enemy columns); integer adds.
+    refused: an optional list that receives every column key a cap refused in this game (Fable N4, 12-19: DEV says which)."""
     if not rows or not _is_int(omega) or omega <= 0:
         raise ValueError("b_add_rows takes >= 1 row and an int omega > 0")
     full = []
@@ -405,9 +407,13 @@ def b_add_rows(state, bs, rows, omega):
         kind = key[0]
         if kind == "pair" and (("own", key[1]) not in bs.cols or ("enemy", key[2]) not in bs.cols):
             bs.col_cap += 1
+            if refused is not None:
+                refused.append(key)
             continue
         if counts[kind] >= KIND_CAPS[kind]:
             bs.col_cap += 1
+            if refused is not None:
+                refused.append(key)
             continue
         bs.cols.add(key)
         counts[kind] += 1
@@ -667,7 +673,9 @@ def apply_game_bc(state, cstate, table, game_id, knob, seats, seq=None, step=Non
 
     step: None = learn_council_resp.apply_game_council(cstate, table, game_id, knob, seats, seq=seq, trace=trace); else a zero-argument
     callable that runs the step once and returns its result (for example lambda: learn_council_r.apply_game_r(rstate, cstate, table,
-    game_id, knob, seats, seq=seq)). A replay or a non-evidence game is an exact hold of B and C. Returns what the step returns."""
+    game_id, knob, seats, seq=seq)). A replay or a non-evidence game is an exact hold of B and C. Returns what the step returns.
+    B and C commit on the PLAN's verdict (pre-game), so the step must apply the game: after it, every planned table's applied key
+    "game|table|knob" must be set, else ValueError and B and C hold (Fable N2, 12-19; a caller bug, never a silent drift)."""
     if cstate is None and step is None:
         raise ValueError("apply_game_bc needs the council state or a step")
     if cstate is not None and (cstate.contract != state.contract or cstate.contract_hash != state.contract_hash):
@@ -678,7 +686,10 @@ def apply_game_bc(state, cstate, table, game_id, knob, seats, seq=None, step=Non
     else:
         changed = step()
     if plan is not None:
-        _commit(state, knob, plan)
+        missing = [t for (t, _rows, _seq) in plan["steps"] if not table.is_applied("%s|%s|%s" % (game_id, t, knob))]
+        if missing:
+            raise ValueError("N2: the step did not apply game %s for %s; B and C hold" % (game_id, ", ".join(missing)))
+        _commit(state, knob, plan, trace)
     return changed
 
 
@@ -692,7 +703,7 @@ def _plan(state, table, game_id, knob, seats, seq):
     targets = sorted({s.personality for s in valid if s.personality and s.personality != ANY}) + [ANY]
     if any(table.is_applied("%s|%s|%s" % (game_id, t, knob)) for t in targets):
         return None  # a replay: idempotent
-    if not lr.is_evidence(seats, valid):
+    if not lcr.is_evidence(seats, valid):
         return None  # the evidence rule: an exact hold of B's statistics and C's bank
     if seq is not None and not _is_int(seq):
         raise ValueError("seq is an int or None")
@@ -721,7 +732,9 @@ def _plan(state, table, game_id, knob, seats, seq):
     return {"game_id": game_id, "steps": steps}
 
 
-def _commit(state, knob, plan):
+def _commit(state, knob, plan, trace=None):
+    """Write one planned game. trace (DEV and tests, never stored) receives ("b_col_cap", game_id, table, (column texts)) when a cap
+    refused columns: which own / enemy / style factions, phi features or pairs B could not take (Fable N4, 12-19)."""
     for (target, rows, slot_seq) in plan["steps"]:
         entry = state.entry(knob, target)
         if rows is None:
@@ -733,7 +746,10 @@ def _commit(state, knob, plan):
         if remainder:
             entry.b.wide_games += 1  # DEV log: a game whose row weights sum to 720720 - remainder (remainder < rows)
             entry.b.omega_remainder += remainder
-        b_add_rows(state, entry.b, [(ctx, kit.ln_micro(v), s) for (_seat, ctx, v, s) in rows], omega)
+        refused = []
+        b_add_rows(state, entry.b, [(ctx, kit.ln_micro(v), s) for (_seat, ctx, v, s) in rows], omega, refused)
+        if trace is not None and refused:
+            trace.append(("b_col_cap", plan["game_id"], target, tuple(_col_text(k) for k in refused)))
         c_admit(state, entry.c, slot_seq, plan["game_id"], rows)
 
 
@@ -752,11 +768,20 @@ def kappa_for(cstate, knob, kappa_used=None):
 
 
 def evaluate(state, knob, table_name, ctx, cstate=None, kappa_used=None, lambda_micro=B_LAMBDA_MICRO, n_int=B_N_INT,
-             min_games=B_MIN_GAMES, c_params=C_PARAMS):
-    """{"kappa": int or None, "b": evaluate_b(...), "c": evaluate_c(...)} for one (knob, table, context)."""
+             min_games=B_MIN_GAMES, c_params=C_PARAMS, b_fit_cache=None):
+    """{"kappa": int or None, "b": evaluate_b(...), "c": evaluate_c(...)} for one (knob, table, context).
+    b_fit_cache: an optional dict the caller keeps across the contexts of ONE unchanged state (Fable N3, 12-19): B's solve depends on
+    the table, kappa, lambda and n_int only, so it runs once per key, not once per context. The caller drops the dict after any game."""
     kappa = kappa_for(cstate, knob, kappa_used)
+    fit = None
+    entry = state.entries.get((knob, table_name))
+    if b_fit_cache is not None and kappa is not None and entry is not None and entry.b.games >= max(1, min_games):
+        key = (knob, table_name, kappa, lambda_micro, n_int, entry.b.games, entry.b.rows)
+        if key not in b_fit_cache:
+            b_fit_cache[key] = b_fit(entry.b, kappa, lambda_micro, n_int)
+        fit = b_fit_cache[key]
     return {"kappa": kappa,
-            "b": evaluate_b(state, knob, table_name, ctx, kappa, lambda_micro, n_int, min_games),
+            "b": evaluate_b(state, knob, table_name, ctx, kappa, lambda_micro, n_int, min_games, fit=fit),
             "c": evaluate_c(state, knob, table_name, ctx, kappa, c_params)}
 
 
