@@ -25,6 +25,34 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		protected const int StaticAntiAirMultiplier = 3;
 
+#if CAMEO_DEV_LOGGING
+		protected static IAirSortieObserver SortieHost(SquadCA owner)
+		{
+			if (owner.World.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions.Enabled != true)
+				return null;
+
+			IAirSortieObserver result = null;
+			foreach (var host in owner.Bot.Player.PlayerActor.TraitsImplementing<IAirSortieObserver>())
+				if (host.Observing)
+				{
+					if (result != null)
+						return null;
+					result = host;
+				}
+
+			owner.AirDecision = result?.Decision() ?? 0;
+			return result;
+		}
+
+		protected static void Returning(SquadCA owner)
+		{
+			var host = SortieHost(owner);
+			if (host != null)
+				foreach (var unit in owner.Units)
+					host.Return(unit.Actor, owner.AirDecision);
+		}
+#endif
+
 		// AIR-IDLE-01 step 1 (DEV only): one row per air exit, so a DEV playtest shows where a squad leaves the air states.
 		// Behaviour-neutral: compiled out of an official build, and it reads no simulation state.
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
@@ -36,7 +64,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				return;
 
 			sink.Commit(BotDecisionLine.Begin("decision", owner.World.WorldTick, "squad_air")
-				.Str("topic", "air_exit").Str("site", site).Str("squad", owner.Type.ToString())
+				.Int("seat", System.Array.IndexOf(owner.World.Players, owner.Bot.Player)).Long("decision_seq", owner.AirDecision).Str("topic", "air_exit").Str("site", site).Str("squad", owner.Type.ToString())
 				.Int("units", owner.Units.Count).Str("detail", detail));
 #endif
 		}
@@ -51,7 +79,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				return;
 
 			sink.Commit(BotDecisionLine.Begin("decision", owner.World.WorldTick, "squad_air")
-				.Str("topic", "air_edge").Str("squad", owner.Type.ToString())
+				.Int("seat", System.Array.IndexOf(owner.World.Players, owner.Bot.Player)).Long("decision_seq", owner.AirDecision).Str("topic", "air_edge").Str("squad", owner.Type.ToString())
 				.Int("threat_cost", (int)choice.ThreatCost).Int("edge_cost", (int)choice.EdgeCost)
 				.Int("forward_cost", (int)choice.ForwardCost).Int("backward_cost", (int)choice.BackwardCost)
 				.Int("discount", (int)choice.Discount).Int("arc_len", choice.ArcLength).Int("route_us", (int)(routeMs * 1000)).Int("lookups", choice.Lookups)
@@ -399,6 +427,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				return;
 			}
 
+#if CAMEO_DEV_LOGGING
+			SortieHost(owner);
+#endif
 			var e = FindDefenselessTarget(owner);
 			if (e == null)
 			{
@@ -515,6 +546,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public void Tick(SquadCA owner)
 		{
 			var newTarget = false;
+#if CAMEO_DEV_LOGGING
+			var observer = SortieHost(owner);
+			var routeKind = "direct";
+#endif
 
 			if (!owner.IsValid)
 				return;
@@ -588,6 +623,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				var choice = owner.SquadManager.PreferAirEdge(owner.World.Map.CellContaining(leader.CenterPosition), owner.World.Map.CellContaining(owner.TargetActor.CenterPosition), strikeRoute);
 				strikeRoute = choice.Route;
 #if CAMEO_DEV_LOGGING
+				routeKind = choice.Edge ? "edge" : "threat";
 				AirEdgeLog(owner, choice, clock.Elapsed.TotalMilliseconds);
 #endif
 			}
@@ -636,6 +672,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						owner.RearmingUnits.Add(a.Actor);
 						owner.WaitingUnits.Remove(a.Actor);
 						owner.NewUnits.Remove(a.Actor);
+#if CAMEO_DEV_LOGGING
+						observer?.Return(a.Actor, owner.AirDecision);
+#endif
 						owner.Bot.QueueOrder(new Order("ReturnToBase", a.Actor, false));
 						continue;
 					}
@@ -659,7 +698,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 							owner.Bot.QueueOrder(new Order("Move", a.Actor, Target.FromCell(owner.World, RandomBuildingLocation(owner)), false));
 						}
 						else
+						{
+#if CAMEO_DEV_LOGGING
+							observer?.Return(a.Actor, owner.AirDecision);
+#endif
 							owner.Bot.QueueOrder(new Order("ReturnToBase", a.Actor, false));
+						}
 
 						continue;
 					}
@@ -669,6 +713,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					// queued Attack takes over on arrival, so leave it alone.
 					if ((newTarget || rerouteAfterJump || jumped != null || (activityType != typeof(FlyAttack) && activityType != typeof(Fly))) && CanAttackTarget(a.Actor, owner.TargetActor))
 					{
+#if CAMEO_DEV_LOGGING
+						observer?.Strike(a.Actor, owner.TargetActor, owner.AirDecision,
+							strikeRoute?.Count > 0 && routeKind == "direct" ? "routed" : routeKind, owner.Type.ToString(), HasAmmo(ammoPools), false);
+#endif
 						if (strikeRoute != null && strikeRoute.Count > 0)
 						{
 							for (var i = 0; i < strikeRoute.Count; i++)
@@ -684,6 +732,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					else if (activityType == typeof(FlyIdle))
 					{
 						owner.RearmingUnits.Add(a.Actor);
+#if CAMEO_DEV_LOGGING
+						observer?.Return(a.Actor, owner.AirDecision);
+#endif
 						owner.Bot.QueueOrder(new Order("ReturnToBase", a.Actor, false));
 					}
 				}
@@ -695,7 +746,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			{
 				foreach (var a in owner.WaitingUnits.OrderBy(a => a.ActorID))
 					if ((jumped == null || !jumped.Contains(a)) && CanAttackTarget(a, owner.TargetActor))
+					{
+#if CAMEO_DEV_LOGGING
+						observer?.Strike(a, owner.TargetActor, owner.AirDecision, "waiting", owner.Type.ToString(), HasAmmo(a.TraitsImplementing<AmmoPool>()),
+							ReloadsAutomatically(a.TraitsImplementing<AmmoPool>(), a.TraitOrDefault<Rearmable>()));
+#endif
 						owner.Bot.QueueOrder(new Order("Attack", a, Target.FromActor(owner.TargetActor), false));
+					}
 
 				if (jumped == null)
 					owner.WaitingUnits.Clear();
@@ -716,6 +773,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (!owner.IsValid)
 				return;
 
+#if CAMEO_DEV_LOGGING
+			Returning(owner);
+#endif
 			Retreat(owner, flee: false, rearm: true, repair: true);
 
 			AirExitLog(owner, "flee_to_idle", "");

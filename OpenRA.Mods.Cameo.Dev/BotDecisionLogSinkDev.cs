@@ -37,6 +37,16 @@ namespace OpenRA.Mods.Cameo.Dev
 		readonly List<IBotDecisionSource> sources = new();
 		readonly HashSet<IBotDecisionSource> faulted = new();
 		readonly StringBuilder pending = new();
+#if CAMEO_DEV_LOGGING
+		sealed class SortieBatch
+		{
+			public long Pending;
+			public long Accepted;
+			public long Refused;
+		}
+
+		readonly Dictionary<string, SortieBatch> sortieBatches = new();
+#endif
 		long lineSeq; // BDL-ALL-02: "seq" of every written line
 		// BDL-HARDEN-02: dump_id counter, one reusable dump buffer (dumps never nest), wall-clock ticks for the tick record.
 		long dumpSeq;
@@ -97,6 +107,14 @@ namespace OpenRA.Mods.Cameo.Dev
 				return;
 
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
+#if CAMEO_DEV_LOGGING
+			if (line.SortieKind != null)
+			{
+				if (!sortieBatches.TryGetValue(line.SortieKind, out var batch))
+					sortieBatches.Add(line.SortieKind, batch = new SortieBatch());
+				batch.Pending++;
+			}
+#endif
 			pending.Append(line.Build(++lineSeq)).Append('\n');
 			if (!inTick)
 				serializeTicks += System.Diagnostics.Stopwatch.GetTimestamp() - started;
@@ -149,6 +167,17 @@ namespace OpenRA.Mods.Cameo.Dev
 
 			// M0-c: the end row carries the whole-game totals of this sink and the shared queue's counters (all writers), so a read of the end
 			// row alone shows whether the log lost anything. The old two fields are kept as they were.
+#if CAMEO_DEV_LOGGING
+			// A readable end record proves acceptance of its own batch. After drain,
+			// count physical rows by topic. Accepted minus written is worker loss.
+			foreach (var pair in sortieBatches)
+			{
+				var batch = pair.Value;
+				Commit(BotDecisionLine.Begin("end_count", tick, "air_sortie")
+					.Str("record_kind", pair.Key).Long("submitted", batch.Accepted + batch.Pending + batch.Refused)
+					.Long("accepted", batch.Accepted + batch.Pending).Long("refused_by_sink", batch.Refused));
+			}
+#endif
 			var hasQueueStats = AiLogWriteQueue.TryGetSharedStats(out var queueStats);
 			Commit(BotDecisionLine.Begin("end", tick, "decision_log")
 				.Int("refused_batches", refusedBatches)
@@ -303,6 +332,16 @@ namespace OpenRA.Mods.Cameo.Dev
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
 			var result = appender.TryAppend(text.ToString(), tick, out _, finalRecord);
 			lastFlushTicks = System.Diagnostics.Stopwatch.GetTimestamp() - started;
+#if CAMEO_DEV_LOGGING
+			foreach (var batch in sortieBatches.Values)
+			{
+				if (result == AiLogAppendResult.Appended)
+					batch.Accepted += batch.Pending;
+				else
+					batch.Refused += batch.Pending;
+				batch.Pending = 0;
+			}
+#endif
 			if (result == AiLogAppendResult.Appended)
 			{
 				refusedBatches = 0;

@@ -282,6 +282,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				if (noOpportunity && !returnedToPool)
 				{
 					returnedToPool = true;
+#if CAMEO_DEV_LOGGING
+					Returning(owner);
+#endif
 					Retreat(owner, flee: false, rearm: true, repair: true);
 				}
 
