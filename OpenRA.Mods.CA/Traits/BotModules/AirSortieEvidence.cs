@@ -63,6 +63,9 @@ namespace OpenRA.Mods.CA.Traits
 		public int Revisions { get; private set; }
 		public int Dropped { get; private set; }
 
+		public static string Status(int observedTick, int maxVisitGap) =>
+			observedTick >= 0 ? "observed" : maxVisitGap > 1 ? "unknown" : "not_observed";
+
 		public bool Revise()
 		{
 			if (Revisions < 16)

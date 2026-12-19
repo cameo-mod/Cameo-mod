@@ -307,8 +307,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void EndFlight(Flight f, string reason)
 		{
 			f.Evidence.Close(world.WorldTick, true);
+			var gap = Math.Max(f.MaxVisitGap, world.WorldTick - f.LastVisit);
 			sortieSink.Commit(FlightRow(f, "air_sortie_end").Str("reason", reason)
-				.Int("max_visit_gap", Math.Max(f.MaxVisitGap, world.WorldTick - f.LastVisit))
+				.Int("max_visit_gap", gap)
+				.Str("departure_status", AirSortieEvidence.Status(f.Departed, gap))
+				.Str("service_status", AirSortieEvidence.Status(f.ServiceTick, gap))
 				.Int("service_tick", f.ServiceTick).Int("intent", f.Intent).Int("departed", f.Departed).Int("return_requested", f.Requested)
 				.Int("loss", f.Loss).Int("first_hit", f.FirstHit).Long("nominal_taken", f.Taken)
 				.Long("friendly_taken_nominal", f.FriendlyTaken).Long("unclassified_taken_nominal", f.UnclassifiedTaken)

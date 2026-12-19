@@ -711,8 +711,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					if ((newTarget || rerouteAfterJump || jumped != null || (activityType != typeof(FlyAttack) && activityType != typeof(Fly))) && CanAttackTarget(a.Actor, owner.TargetActor))
 					{
 #if CAMEO_DEV_LOGGING
-						observer?.Strike(a.Actor, owner.TargetActor, owner.AirDecision.Strike(observer, owner.TargetActor.ActorID),
-							strikeRoute?.Count > 0 && routeKind == "direct" ? "routed" : routeKind, owner.Type.ToString(), HasAmmo(ammoPools), false);
+						if (a.Actor.IsInWorld && !a.Actor.IsDead && a.Actor.Owner == owner.Bot.Player && owner.TargetActor != null)
+							observer?.Strike(a.Actor, owner.TargetActor, owner.AirDecision.Strike(observer, owner.TargetActor.ActorID),
+								strikeRoute?.Count > 0 && routeKind == "direct" ? "routed" : routeKind, owner.Type.ToString(), HasAmmo(ammoPools), false);
 #endif
 						if (strikeRoute != null && strikeRoute.Count > 0)
 						{
@@ -745,8 +746,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					if ((jumped == null || !jumped.Contains(a)) && CanAttackTarget(a, owner.TargetActor))
 					{
 #if CAMEO_DEV_LOGGING
-						observer?.Strike(a, owner.TargetActor, owner.AirDecision.Strike(observer, owner.TargetActor.ActorID), "waiting", owner.Type.ToString(), HasAmmo(a.TraitsImplementing<AmmoPool>()),
-							ReloadsAutomatically(a.TraitsImplementing<AmmoPool>(), a.TraitOrDefault<Rearmable>()));
+						if (a.IsInWorld && !a.IsDead && a.Owner == owner.Bot.Player && owner.TargetActor != null)
+							observer?.Strike(a, owner.TargetActor, owner.AirDecision.Strike(observer, owner.TargetActor.ActorID), "waiting", owner.Type.ToString(), HasAmmo(a.TraitsImplementing<AmmoPool>()),
+								ReloadsAutomatically(a.TraitsImplementing<AmmoPool>(), a.TraitOrDefault<Rearmable>()));
 #endif
 						owner.Bot.QueueOrder(new Order("Attack", a, Target.FromActor(owner.TargetActor), false));
 					}
