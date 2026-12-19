@@ -5388,6 +5388,8 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 						var searchStart = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
+						// CLEAR-PLAN-CELLS-01 (Leader ruling): the placement search always runs with the probe flag clear, so a probe that threw cannot leave the hold refusing on this path.
+						clearPlanProbing = false;
 						var toward = advanceSearch
 							? findPos(actorType, distanceToBaseIsImportant, producer, anchor, crawlAim.Value, 0, baseBuilder.Info.BaseCrawlRadius, bypassAdvisor: true,
 								advanceFrontier: frontierTiles, advanceStats: searchStats)
