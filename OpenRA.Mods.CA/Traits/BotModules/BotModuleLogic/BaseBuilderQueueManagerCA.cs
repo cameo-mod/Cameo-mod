@@ -843,6 +843,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		public void Tick(IBot bot)
 		{
+			clearPlanBot = bot; // CLEAR-PLAN-CELLS-01: the Move order path needs the bot; ClearPlanHold refuses while this is null.
 			TechLogCompletions(); // TECH-LOG-01 (DEV only; no-op without the sink)
 
 			// REPLAY-HEALTH-LOGGER (F3): the probe reconciles queue state every tick so
