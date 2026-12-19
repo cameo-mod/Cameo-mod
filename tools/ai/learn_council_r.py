@@ -79,6 +79,12 @@ class RStateError(Exception):
     pass
 
 
+class RStateRefused(RStateError, lcr.StateRefused):
+    """An existing R side file of another root, format version, distinct-map cap or FeatureContract: refused, never wiped, never
+    overwritten; a driver exits with learn_council_resp.REFUSE_EXIT_CODE (5). Also a learn_council_resp.StateRefused, so one
+    except clause catches the refusals of all three council side files (the load_state wiring, Fable N1 on c682d079)."""
+
+
 # ---------------------------------------------------------------- the feature contract
 
 def feature_contract_id(contract, contract_hash=None):
@@ -419,17 +425,22 @@ def r_state_from_text(text):
         tree = lcr.parse_tree(text)
     except lcr.StateError as exc:
         raise RStateError(str(exc))
-    if set(tree) != {R_STATE_ROOT} or not isinstance(tree[R_STATE_ROOT], dict):
-        raise RStateError("the root is not %s" % R_STATE_ROOT)
+    if len(tree) != 1 or not isinstance(next(iter(tree.values())), dict):
+        raise RStateError("the side file has not exactly one root mapping")
+    if R_STATE_ROOT not in tree:
+        raise RStateRefused("root %r is not %s: refused, neither wiped nor read" % (next(iter(tree)), R_STATE_ROOT))
     body = tree[R_STATE_ROOT]
-    if set(body) - {"version", "config", "entries"} or body.get("version") != R_STATE_VERSION:
-        raise RStateError("unknown R state version or entry")
+    if body.get("version") != R_STATE_VERSION:
+        raise RStateRefused("R side-file format version %r, this fitter reads version %d: refused, neither wiped nor read"
+                            % (body.get("version"), R_STATE_VERSION))
+    if set(body) - {"version", "config", "entries"}:
+        raise RStateError("unknown R state entry")
     config = body.get("config")
     if not isinstance(config, dict) or set(config) - {"d", "distinct_cap", "feature_contract"}:
         raise RStateError("malformed config")
     d = _int(config.get("d"), "config.d", 0)
     if config.get("distinct_cap") != DISTINCT_CAP:
-        raise RStateError("the state was written under another distinct-map cap")
+        raise RStateRefused("the state was written under another distinct-map cap: refused, the file is untouched")
     fc = config.get("feature_contract")
     if fc is not None and (not isinstance(fc, str) or not fla.FEATURE_CONTRACT_HEX.match(fc)):
         raise RStateError("config.feature_contract is not 16 lower-case hex digits")
@@ -490,6 +501,6 @@ def load_r_state(path, cstate):
         return RState.for_council(cstate)
     rstate = load_r_state_file(path)
     if rstate.feature_contract != feature_contract_id(cstate.contract, cstate.contract_hash) or rstate.d != len(cstate.contract):
-        raise RStateError("%s belongs to FeatureContract %s, the run to %s" % (path, rstate.feature_contract,
-                                                                                feature_contract_id(cstate.contract, cstate.contract_hash)))
+        raise RStateRefused("%s belongs to FeatureContract %s, the run to %s: refused, the file is untouched"
+                            % (path, rstate.feature_contract, feature_contract_id(cstate.contract, cstate.contract_hash)))
     return rstate

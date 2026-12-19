@@ -1385,8 +1385,11 @@ def _state_from_body(body):
 def state_from_text(text):
     """The side file's state. StateRefused (a StateError) when it is of another format version (A6) or other constants; StateError when damaged."""
     tree = parse_tree(text)
-    if set(tree) != {STATE_ROOT} or not isinstance(tree[STATE_ROOT], dict):
-        raise StateError("the root is not %s" % STATE_ROOT)
+    if len(tree) != 1 or not isinstance(next(iter(tree.values())), dict):
+        raise StateError("the side file has not exactly one root mapping")
+    if STATE_ROOT not in tree:
+        # another council side file (R, B/C) under this name: refused like R and B/C refuse a foreign root (the load wiring, 12-19)
+        raise StateRefused("root %r is not %s: refused, neither wiped nor read" % (next(iter(tree)), STATE_ROOT))
     body = tree[STATE_ROOT]
     if set(body) - {"version", "config", "knobs"}:
         raise StateError("unknown entries under %s" % STATE_ROOT)
