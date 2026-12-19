@@ -10,8 +10,8 @@ Binding spec (fleet pending/):
   (C's graded distance, kernel and abstain floors), with rulings 01 Q5 (identities add distance, never a filter; Q6 d <= 8) and
   rulings 02 (a bounded, deterministic, recency-aware bank so every game can change C);
 - contract 13 (EMPIRICAL_MEMORY_CONTRACT.md, the "contract" design 01 5.3 defers to): integer kernel k in 0..1000, one game weighs
-  sum k / n through LCM(1..16) = 720720, abstain below 3 supported games or a mass of 2000, tau = 2 game-equivalents at the authored
-  1000, an unknown context abstains (also for a pair of two unknowns);
+  sum k / n through LCM(1..16) = 720720 (ruling 5: 720720 // n above 16 rows), abstain below 3 supported games or a mass of
+  2000, tau = 2 game-equivalents at the authored 1000, an unknown context abstains (also for a pair of two unknowns);
 - LEARN_COUNCIL_01_DESIGN_02_ADDENDUM_01.md ruling 3 (before kappa is measured B and C abstain and every evidence game still adds to
   the sums), section 4 (labels at f = kappa_used / kappa_true), section 6 P1-b (B from games 1-15, C from a ring of games 1-40), N1, N2.
 
@@ -47,7 +47,7 @@ B (design 02 4.4, design 01 5.2)
   contract; a singular system. Reasons in B_REASONS order.
 
 C (design 02 4.5 and 6, design 01 5.3, contract 13)
-- Ring per (table, knob): K = 64 game slots, a slot = (seq, game id, 1..16 seat rows), rows in text order (seat id text, then the
+- Ring per (table, knob): K = 64 game slots, a slot = (seq, game id, 1..MAX_ROWS seat rows), rows in text order (seat id text, then the
   canonical row text). Every evidence game with rows appends one slot; at K + 1 slots the lowest seq is evicted. A replay (applied key,
   or a game id already in the ring) changes nothing.
 - Label (at evaluation, from the given kappa): y = ClampStore(RoundHalfAway(v x ExpPermille(RoundHalfAway(sigma x 10^6, kappa)), 1000)).
@@ -56,40 +56,40 @@ C (design 02 4.5 and 6, design 01 5.3, contract 13)
 - V_C = RoundHalfAway(tau x 720720 x 1000 + sum_g (720720 / n_g) sum_i k_i y_i, tau x 720720 + sum_g (720720 / n_g) sum_i k_i),
   clamped to the store domain. Abstain: unknown query context, kappa unmeasured, < 3 supported games, mass < 2000 game-permille.
 
-Interpretations and invented priors (stated for the review; each prior marked "not stated" needs a ruling)
+Interpretations and priors (Orchestrator rulings 1-5 on 9ef2f0e2, 12-19, are applied)
 - I1 Row filter (B and C): the slope's row facts (addendum 03 section 5): an admitted signal, events > 0, read == true, an int value
   in 50..20000, value_changed == false, clamp_hit != true, a usable phi and a matching feature contract. Design 01 5.1 says "all valid
-  seats are rows"; a seat with events == 0 saw nothing, and as a row it would say "v is right", an anchor on A, so it is left out.
+  seats are rows"; a seat with events == 0 saw nothing, and as a row it would say "v is right", an anchor on A, so it is left out
+  (ruling 4: confirmed).
   Records without the step-3 fields give no B or C row (they stay A-only evidence, as for the slope).
 - I2 Evidence: learn_council_r.is_evidence (step 4's rule, line for line). A non-evidence game is an exact hold of B and C.
 - I3 Tables (B6): A's targets, each personality present plus `any`; the rows of a table are its group's qualifying seats (every
   admitted seat for `any`), as in learn_council_r. An evidence game with no row in a table changes nothing there (contract 13: an
   empty closure leaves the memory unchanged), so P3 holds for every game that carries a row.
-- I4 omega = 720720 / (rows of the table in the game): one game weighs one game in its table (contract 13's sum k / n; the design 02
-  section 3 "admitted seats of the game" is the slope's pooled weight). A table with > 16 rows in one game is skipped for that game
-  (over_seats), like step 4's C2.
+- I4 omega = 720720 // (rows of the table in the game): one game weighs one game in its table (ruling 5: confirmed). Above 16 rows
+  the division is an integer division; the remainder (< rows) is logged in DEV (wide_games, omega_remainder) and the per-game sum stays
+  within rows of 720720. A table with more than MAX_ROWS = 64 rows in one game is skipped for that game (over_seats).
 - I5 "below 20 evidence games in its table" = BStats.games, the evidence games that added rows to the table.
 - I6 Pair columns are tracked in the statistics from their first nonzero appearance (all earlier rows had value 0 there, so the sums
   are exact) and enter the solve once they have n_int distinct games; their coefficient is 0 before that.
-- I7 The kernel shape is not stated in design 01 5.3; contract 13's toy similarity is 1000 - 2 x distance with a mismatch cost of 250.
-  Here k = 1000 - distance (slope 1), so the three identity terms together (<= 750) can never zero a row: Q5 "never a filter". Design
-  prior, not stated; needs a ruling.
+- I7 Ruling 2: the triangular kernel k = max(0, 1000 - 1000 x d / h), d in permille of a map unit (phi distance plus the identity
+  terms); h = 1000 gives 1000 - d, h = 500 contract 13's 1000 - 2d. With h = 2000 the identity terms together (750) can never zero a
+  row: Q5 "never a filter" (asserted).
 - I8 An unknown context (contract 13) = no own faction, or no enemy weight and no main target, or no phi. A missing style is a value of
   its own ("no style seen"), not unknown. A missing map feature is phi_j = 0 (phi_of), so it adds |phi_j(i)| to the distance.
 - I9 C's seq: the fitter's seq (strictly rising; a non-rising seq for a ring raises ValueError BEFORE A's step). seq None (direct
   calls, tests) = the ring's last seq + 1.
 - Priors (module constants; registry rows come in step 8): learn.b.lambda = 1 game-equivalent (design 01 5.2, stated), held in micro
   game-equivalents (10^6) so a test can pass a tiny ridge; learn.b.n_int = 8 (design 01 5.2, stated); learn.c.tau = 2000 game-permille
-  = 2 game-equivalents (design 01 5.3 and contract 13, stated); learn.c.h = 2000 permille of a normalised unit (design prior, not
-  stated; needs a ruling: one map unit of distance costs 500 kernel permille, two units zero the map part); learn.c.delta_f,
-  learn.c.delta_s, learn.c.delta_e = 250 each (design prior, not stated; contract 13's toy mismatch cost; needs a ruling).
+  = 2 game-equivalents (design 01 5.3 and contract 13, stated); learn.c.h = 2000 permille of a map unit (rank 413) and
+  learn.c.delta_f / delta_s / delta_e = 250 each (ranks 414-416): starting values by ruling 3, learnable, frozen until the training gate.
 
 Bounds (every collection)
 - state.entries: one entry per (knob, table) seen (tables = personalities + any), as step 4 and 5a.
 - BStats.cols <= 1 + 16 own + 16 enemy + 16 style + 8 phi + 64 pair = 121 columns (B_MAX_COLUMNS). A new column beyond its kind's cap
   is refused (col_cap counts it; the row still enters on its other columns); the new columns of one game are created in sorted key
   order, so the cap never depends on seat order. S_XX <= 121 x 122 / 2 entries, S_Xx and S_Xs <= 121, pair counts <= 64.
-- CBank: <= 64 slots x <= 16 rows; a row's enemy map <= 16 factions (a seat with more is not a row).
+- CBank: <= 64 slots x <= MAX_ROWS = 64 rows; a row's enemy map <= 16 factions (a seat with more is not a row).
 - Numbers: Python ints only in the state (Fraction only inside the C distance and the tests' reference solver); signed rounding only
   through learn_council_kit (rule C4). BCState.ops is a deterministic work counter (never stored).
 """
@@ -112,6 +112,7 @@ MICRO = 10 ** 6
 PERMILLE = 1000
 OMEGA_LCM = lcr.OMEGA_LCM
 MAX_SEATS = lcr.MAX_SEATS
+MAX_ROWS = 64  # rows of one table in one game (ruling 5, 12-19: > 16 rows use integer division); hard bound, above it skipped
 SIGMA_FULL = lcr.SIGMA_FULL
 
 # B: learned priors (registry rows land with the C# evaluator in step 8) and structural bounds (never learned).
@@ -131,24 +132,24 @@ KIND_CAPS = {"own": B_MAX_OWN, "enemy": B_MAX_ENEMY, "style": B_MAX_STYLE, "phi"
 BANK_K = 64  # design 02 section 6: game slots per (table, knob); lowered only by ruling
 C_V_PRIOR = 1000  # the authored value, not A's (design 02 4.5)
 C_TAU_PM = 2000  # learn.c.tau prior: 2 game-equivalents in game-permille (design 01 5.3, contract 13)
-C_H_PM = 2000  # learn.c.h: design prior, not stated; needs a ruling (permille of a normalised map unit per 1000 distance)
-C_DELTA_F = 250  # learn.c.delta_f: design prior, not stated (contract 13 toy mismatch cost); needs a ruling
-C_DELTA_S = 250  # learn.c.delta_s: design prior, not stated; needs a ruling
-C_DELTA_E = 250  # learn.c.delta_e: design prior, not stated; needs a ruling
+C_H_PM = 2000  # learn.c.h (rank 413, Orchestrator 12-19): the kernel bandwidth in permille of a map unit; starting value, learnable
+C_DELTA_F = 250  # learn.c.delta_f (rank 414, Orchestrator 12-19): own-faction mismatch distance; starting value, learnable
+C_DELTA_S = 250  # learn.c.delta_s (rank 415): observed-style mismatch distance; starting value, learnable
+C_DELTA_E = 250  # learn.c.delta_e (rank 416): enemy mismatch distance x (1 - share overlap); starting value, learnable
 C_MIN_GAMES = 3  # contract 13 abstain floor: supported games
 C_MIN_MASS = 2000  # contract 13 abstain floor: mass in game-permille
 C_PARAMS = {"tau": C_TAU_PM, "h": C_H_PM, "delta_f": C_DELTA_F, "delta_s": C_DELTA_S, "delta_e": C_DELTA_E}
-assert C_DELTA_F + C_DELTA_S + C_DELTA_E < PERMILLE  # I7: the identity terms alone never zero a kernel weight (Q5)
+assert C_DELTA_F + C_DELTA_S + C_DELTA_E < C_H_PM  # ruling 2: the identity terms alone never zero a kernel weight (Q5)
 
 BC_STATE_ROOT = "learn_council_bc_state"
 BC_STATE_VERSION = 1
 BC_STATE_FILE = "learn_council_bc_state.yaml"
-B_COUNTERS = ("games", "rows", "col_cap", "over_seats")
+B_COUNTERS = ("games", "rows", "col_cap", "over_seats", "wide_games", "omega_remainder")
 C_COUNTERS = ("appended", "evicted", "over_seats")
 B_REASONS = ("kappa_unmeasured", "no_rows", "min_games", "no_phi", "singular")
 C_REASONS = ("unknown_context", "kappa_unmeasured", "support", "mass")
-CONFIG_KEYS = ("bank_k", "max_enemy", "max_own", "max_pairs", "max_seats", "max_style", "omega_lcm", "phi_max")
-CONFIG_VALUES = (BANK_K, B_MAX_ENEMY, B_MAX_OWN, B_MAX_PAIRS, MAX_SEATS, B_MAX_STYLE, OMEGA_LCM, PHI_MAX)
+CONFIG_KEYS = ("bank_k", "max_enemy", "max_own", "max_pairs", "max_rows", "max_seats", "max_style", "omega_lcm", "phi_max")
+CONFIG_VALUES = (BANK_K, B_MAX_ENEMY, B_MAX_OWN, B_MAX_PAIRS, MAX_ROWS, MAX_SEATS, B_MAX_STYLE, OMEGA_LCM, PHI_MAX)
 
 
 def _is_int(value):
@@ -562,8 +563,8 @@ def _row_sort_key(row):
 def c_admit(state, bank, seq, game_id, rows):
     """Append one slot (the game's rows, text order); evict the lowest seq at K + 1. A game id already in the ring is a replay: no change
     (returns False). A seq not above the ring's last seq raises ValueError (the driver checks it before A's step)."""
-    if not rows or len(rows) > MAX_SEATS or not _is_int(seq) or not isinstance(game_id, str):
-        raise ValueError("a slot is (int seq, str game id, 1..16 rows)")
+    if not rows or len(rows) > MAX_ROWS or not _is_int(seq) or not isinstance(game_id, str):
+        raise ValueError("a slot is (int seq, str game id, 1..%d rows)" % MAX_ROWS)
     if any(slot[1] == game_id for slot in bank.slots):
         return False
     if bank.last_seq is not None and seq <= bank.last_seq:
@@ -587,9 +588,10 @@ def c_label(v, sigma_pm, kappa):
 
 
 def c_distance(query, row, params=C_PARAMS):
-    """The graded distance in permille, an exact Fraction: map part sum |dphi_j| x 1000 / h, plus delta_f [own differs], delta_s [style
-    differs], delta_e x (1 - E_eff share overlap). Both contexts known and of one phi length."""
-    d = Fraction(sum(abs(a - b) for a, b in zip(query.phi, row.phi)) * PERMILLE, params["h"])
+    """The graded distance d in permille of a map unit, an exact Fraction: sum |dphi_j| (phi is in permille of a map unit), plus delta_f
+    [own differs], delta_s [style differs], delta_e x (1 - E_eff share overlap). Both contexts known and of one phi length. The bandwidth h
+    enters the kernel, not the distance (Orchestrator ruling 2, 12-19)."""
+    d = Fraction(sum(abs(a - b) for a, b in zip(query.phi, row.phi)))
     if query.own != row.own:
         d += params["delta_f"]
     if query.style != row.style:
@@ -602,14 +604,15 @@ def c_distance(query, row, params=C_PARAMS):
 
 
 def c_kernel(query, row, params=C_PARAMS):
-    """k in 0..1000 = max(0, 1000 - RoundHalfAway(distance)); 0 when either context is unknown (contract 13)."""
+    """The triangular kernel with bandwidth h (Orchestrator ruling 2, 12-19): k = max(0, 1000 - RoundHalfAway(1000 x d / h)) in 0..1000;
+    0 when either context is unknown (contract 13). h = 1000 gives 1000 - d; h = 500 gives contract 13's 1000 - 2d: one formula."""
     if not query.known() or not row.known() or len(query.phi) != len(row.phi):
         return 0
-    return max(0, PERMILLE - _round_fraction(c_distance(query, row, params)))
+    return max(0, PERMILLE - _round_fraction(c_distance(query, row, params) * PERMILLE / params["h"]))
 
 
 def c_slot_terms(bank, query, kappa, params=C_PARAMS):
-    """Per slot, in ring order: (seq, (720720 / n) x sum k_i, (720720 / n) x sum k_i y_i); the y term is 0 when kappa is None."""
+    """Per slot, in ring order: (seq, (720720 // n) x sum k_i, (720720 // n) x sum k_i y_i); the y term is 0 when kappa is None."""
     out = []
     for seq, _gid, rows in bank.slots:
         factor = OMEGA_LCM // len(rows)
@@ -705,7 +708,7 @@ def _plan(state, table, game_id, knob, seats, seq):
         bank = entry.c if entry is not None else None
         if bank is not None and any(slot[1] == game_id for slot in bank.slots):
             continue  # already in the ring: a replay for this table
-        if len(rows) > MAX_SEATS:
+        if len(rows) > MAX_ROWS:
             steps.append((target, None, None))
             continue
         if seq is None:
@@ -725,7 +728,11 @@ def _commit(state, knob, plan):
             entry.b.over_seats += 1
             entry.c.over_seats += 1
             continue
-        omega = OMEGA_LCM // len(rows)
+        omega = OMEGA_LCM // len(rows)  # ruling 5: integer division; 720720 divides every n <= 16 exactly
+        remainder = OMEGA_LCM - omega * len(rows)
+        if remainder:
+            entry.b.wide_games += 1  # DEV log: a game whose row weights sum to 720720 - remainder (remainder < rows)
+            entry.b.omega_remainder += remainder
         b_add_rows(state, entry.b, [(ctx, kit.ln_micro(v), s) for (_seat, ctx, v, s) in rows], omega)
         c_admit(state, entry.c, slot_seq, plan["game_id"], rows)
 
@@ -768,7 +775,8 @@ def diagnostics(state, knob, contexts=(), cstate=None, kappa_used=None, lambda_m
             fit = b_fit(entry.b, kappa, lambda_micro, n_int)
         base = {"knob": knob, "table": t_name, "kappa": kappa, "b_games": entry.b.games, "b_rows": entry.b.rows,
                 "b_columns": len(entry.b.cols), "b_active": len(fit["active"]) if fit is not None else 0, "b_col_cap": entry.b.col_cap,
-                "b_over_seats": entry.b.over_seats, "c_slots": len(entry.c.slots), "c_rows": sum(len(s[2]) for s in entry.c.slots),
+                "b_over_seats": entry.b.over_seats, "b_wide_games": entry.b.wide_games, "b_omega_remainder": entry.b.omega_remainder,
+                "c_slots": len(entry.c.slots), "c_rows": sum(len(s[2]) for s in entry.c.slots),
                 "c_appended": entry.c.appended, "c_evicted": entry.c.evicted, "c_over_seats": entry.c.over_seats}
         if not contexts:
             out.append(base)
@@ -985,7 +993,7 @@ def _c_from(bank, tree, where, d):
             raise BCStateError("%s: the slots are not in rising seq order with distinct game ids" % where)
         prev = seq
         ids.add(gid)
-        rows = [_row_from(r, where + ".rows", d) for r in _seq_items(slot["rows"], where + ".rows", MAX_SEATS)]
+        rows = [_row_from(r, where + ".rows", d) for r in _seq_items(slot["rows"], where + ".rows", MAX_ROWS)]
         if not rows or rows != sorted(rows, key=_row_sort_key):
             raise BCStateError("%s: a slot's rows are empty or not in text order" % where)
         bank.slots.append([seq, gid, tuple(rows)])

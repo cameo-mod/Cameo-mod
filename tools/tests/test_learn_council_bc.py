@@ -424,18 +424,30 @@ class TestC(unittest.TestCase):
         self.assertEqual(bc.c_label(20000, 1000, 1000), 20000)  # clamped
         self.assertEqual(bc.c_label(50, -1000, 1000), 50)  # clamped
         q = duel_ctx("f1", "e1", None, (0,))
-        cases = ((duel_ctx("f1", "e1", None, (1000,)), 500), (duel_ctx("f2", "e1", None, (0,)), 750), (duel_ctx("f1", "e2", None, (0,)), 750),
-                 (duel_ctx("f1", "e1", "s", (0,)), 750), (duel_ctx("f2", "e2", "s", (0,)), 250), (duel_ctx("f2", "e2", "s", (1000,)), 0),
+        # Ruling 2 (12-19): k = max(0, 1000 - 1000 x d / h), default h = 2000: d 1000 -> 500, 250 -> 875, 750 -> 625, 1750 -> 125, 1 -> 999.
+        cases = ((duel_ctx("f1", "e1", None, (1000,)), 500), (duel_ctx("f2", "e1", None, (0,)), 875), (duel_ctx("f1", "e2", None, (0,)), 875),
+                 (duel_ctx("f1", "e1", "s", (0,)), 875), (duel_ctx("f2", "e2", "s", (0,)), 625), (duel_ctx("f2", "e2", "s", (1000,)), 125),
                  (duel_ctx("f1", "e1", None, (1,)), 999), (q, 1000))
         for row, k in cases:
             self.assertEqual(bc.c_kernel(q, row), k, row)
         q2 = bc.Context("f1", [("e1", 1), ("e2", 1)], "e1", None, (0,))
         self.assertEqual(bc.c_distance(q2, q), Fraction(125, 2))  # overlap 3/4: 250 x 1/4
-        self.assertEqual(bc.c_kernel(q2, q), 937)  # 62.5 rounds half away to 63
+        self.assertEqual(bc.c_kernel(q2, q), 969)  # 1000 x 62.5 / 2000 = 31.25 rounds to 31
         unknown = bc.Context(None, [("e1", 1)], "e1", None, (0,))
         self.assertEqual(bc.c_kernel(q, unknown), 0)
         self.assertEqual(bc.c_kernel(unknown, unknown), 0)
         self.assertEqual(bc.c_kernel(bc.Context("f1", [], None, None, (0,)), q), 0)
+
+    def test_contract_13_toy_is_the_same_kernel_at_h_500(self):
+        """Ruling 2 (12-19): one formula; h = 500 gives contract 13's 1000 - 2d and h = 1000 gives 1000 - d."""
+        q = duel_ctx("f1", "e1", None, (0,))
+        toy = dict(bc.C_PARAMS, h=500)
+        unit = dict(bc.C_PARAMS, h=1000)
+        for row, d in ((duel_ctx("f2", "e1", None, (0,)), 250), (duel_ctx("f2", "e2", None, (0,)), 500),
+                       (duel_ctx("f1", "e1", None, (100,)), 100), (duel_ctx("f2", "e2", "s", (0,)), 750), (q, 0)):
+            self.assertEqual(bc.c_distance(q, row, toy), d, row)
+            self.assertEqual(bc.c_kernel(q, row, toy), max(0, 1000 - 2 * d), row)
+            self.assertEqual(bc.c_kernel(q, row, unit), max(0, 1000 - d), row)
 
     def test_an_append_on_every_evidence_game_and_eviction_of_exactly_the_lowest_seq(self):
         run = Run()
@@ -522,17 +534,17 @@ class TestC(unittest.TestCase):
         state = bc.BCState()
         bank = state.entry(KNOB, ANY).c
         ctx = duel_ctx("f1", "e1")
-        far = duel_ctx("f2", "e2", "s9")  # own, style and enemy differ: k = 1000 - 750 = 250 (never a filter)
+        far = duel_ctx("f2", "e2", "s9")  # own, style and enemy differ: d = 750, k = 1000 - 1000 x 750 / 2000 = 625 (never a filter)
         for seq in (1, 2):
             bc.c_admit(state, bank, seq, "g%d" % seq, [("s1", ctx, 1200, 0)])
         self.assertEqual(bc.evaluate_c(state, KNOB, ANY, ctx, 1000)["reasons"], ["support"])
         bc.c_admit(state, bank, 3, "g3", [("s1", ctx, 1200, 0)])
         self.assertEqual(bc.evaluate_c(state, KNOB, ANY, ctx, 1000)["value"], 1120)  # (2 x 1000 + 3 x 1200) / 5
         res = bc.evaluate_c(state, KNOB, ANY, far, 1000)
-        self.assertEqual((res["reasons"], res["support"], res["mass_milli"]), (["mass"], 3, 750))
+        self.assertEqual((res["reasons"], res["support"], res["mass_milli"]), (["mass"], 3, 1875))
         for seq in range(4, 9):
             bc.c_admit(state, bank, seq, "g%d" % seq, [("s1", ctx, 1200, 0)])
-        self.assertEqual(bc.evaluate_c(state, KNOB, ANY, far, 1000)["value"], 1100)  # (2 x 1000 + 8 x 0.25 x 1200) / (2 + 2)
+        self.assertEqual(bc.evaluate_c(state, KNOB, ANY, far, 1000)["value"], 1143)  # (2 x 1000 + 8 x 0.625 x 1200) / (2 + 5) = 1142.86
         self.assertEqual(bc.evaluate_c(state, KNOB, ANY, ctx, 1000)["value"], 1160)
         for unknown in (bc.Context(None, [("e1", 1)], "e1"), bc.Context("f1"), duel_ctx("f1", "e1", None, None)):
             self.assertEqual(bc.evaluate_c(state, KNOB, ANY, unknown, 1000)["reasons"], ["unknown_context"])
@@ -577,6 +589,29 @@ class TestDriver(unittest.TestCase):
         self.assertEqual(calls, ["r1", "r2", "r3"])
         self.assertEqual(run.entry().b.games, 3)
         self.assertEqual(len(run.entry().c.slots), 3)
+
+    def test_seventeen_rows_use_integer_omega_and_log_the_remainder(self):
+        """Ruling 5 (12-19): omega = 720720 // rows; above 16 rows the remainder is counted (DEV) and one game weighs within rows of
+        720720. 17 rows: omega = 42395, remainder = 720720 - 17 x 42395 = 5."""
+        run = Run()
+        rows = []
+        for i in range(17):
+            seat = mk_seat("f1", "e1", 300, 1000, seat_id="s%02d" % i)
+            rows.append(bc.row_of(run.state, seat))
+        self.assertNotIn(None, rows)
+        bc._commit(run.state, KNOB, {"game_id": "g1", "steps": [(ANY, rows, 1)]})
+        entry = run.entry()
+        omega = bc.OMEGA_LCM // 17
+        self.assertEqual((omega, bc.OMEGA_LCM - 17 * omega), (42395, 5))
+        self.assertEqual((entry.b.wide_games, entry.b.omega_remainder), (1, 5))
+        self.assertLessEqual(bc.OMEGA_LCM - 17 * omega, 17)
+        self.assertEqual(entry.b.games, 1)
+        self.assertEqual(len(entry.c.slots), 1)
+        self.assertEqual(len(entry.c.slots[0][2]), 17)
+        terms = bc.c_slot_terms(entry.c, duel_ctx("f1", "e1"), None)
+        self.assertEqual(terms[0][1], omega * 17 * 1000)  # every row at d = 0: the slot weighs 720720 - 5 milli-games x 1000
+        bc._commit(run.state, KNOB, {"game_id": "g2", "steps": [(ANY, rows[:16], 2)]})
+        self.assertEqual((entry.b.wide_games, entry.b.omega_remainder), (1, 5))  # 16 rows divide 720720: nothing logged
 
     def test_b_and_c_abstain_by_default_and_still_learn_every_game(self):
         """Addendum 01 ruling 3 with today's MEASURE_HOLD: kappa from the model is unmeasured, B and C abstain, every evidence game adds."""
@@ -647,6 +682,19 @@ def p1b_values(start, kappa_true):
     return b, c
 
 
+def p1b_b_trajectory(start, kappa_true):
+    """B (b_fit at kappa FORCED to kappa_true) after each of games 1-15 where the solve is not singular."""
+    run = Run(start=start)
+    ctx = duel_ctx("f1", "e1")
+    values = []
+    for _ in range(15):
+        run.duel("f1", "e1", 1500, kappa_true)
+        fit = bc.b_fit(run.entry().b, kappa_true)
+        if fit["reason"] is None:
+            values.append(bc.b_value(fit, ctx))
+    return values
+
+
 class TestP1(unittest.TestCase):
     def test_p1a_an_expert_at_theta_beats_the_champion(self):
         """Scored at kappa FORCED to KAPPA_TRUE (the measured kappa of the addendum is held today): noise-free and 20 seeds of sd 0.2."""
@@ -679,8 +727,8 @@ class TestP1(unittest.TestCase):
     def test_p1b_literal_addendum_fixture_is_conservative(self):
         """The addendum's literal fixture (kappa_true = 2.5, kappa FORCED to it). From 500 every row of games 1-15 is saturated (2.5 x
         ln(1500 / v) >= 1 while v <= 1005, and A travels 0.04 log per game), so B's games-1-15 value is a bound, not ln theta: the 5 % / 10 %
-        bands cannot hold there by arithmetic (reported; needs a ruling). What must hold (addendum 01 section 4): both estimators sit
-        between the start and theta, never past theta."""
+        bands cannot hold there by arithmetic. Orchestrator ruling 1 (12-19): keep the bands on the kappa 1.0 fixture; here both estimators
+        sit between the start and theta, never past theta, and B never moves away from theta (next test)."""
         b1, c1 = p1b_values(500, KAPPA_TRUE)
         b2, c2 = p1b_values(3000, KAPPA_TRUE)
         report("P1-b literal (kappa 2.5): B from 500 / 3000, C from 500 / 3000", [b1, b2, c1, c2])
@@ -688,6 +736,22 @@ class TestP1(unittest.TestCase):
             self.assertTrue(500 < value < 1500, value)
         for value in (b2, c2):
             self.assertTrue(1500 < value < 3000, value)
+
+    def test_p1b_literal_b_never_moves_away_from_theta(self):
+        """Ruling 1 (12-19), kappa_true = 2.5 and kappa FORCED to it: after every game of 1-15 B lies between the start and theta (never
+        past theta) and |ln B - ln 1500| never grows. One context, so B is the omega-weighted mean of the labels ln v + sigma / kappa; each
+        label lies between ln v and ln theta and A moves toward theta, so the labels and their mean move toward theta (equal steps allowed:
+        the rounding is monotone)."""
+        theta = kit.ln_micro(1500)
+        for start in (500, 3000):
+            values = p1b_b_trajectory(start, KAPPA_TRUE)
+            report("P1-b literal (kappa 2.5): B after games 1-15 from %d" % start, values)
+            self.assertEqual(len(values), 15, start)
+            gaps = []
+            for value in values:
+                self.assertTrue(min(start, 1500) <= value <= max(start, 1500), (start, value))
+                gaps.append(abs(kit.ln_micro(value) - theta))
+            self.assertEqual(gaps, sorted(gaps, reverse=True), (start, values))
 
 
 # ---------------------------------------------------------------- the side file
