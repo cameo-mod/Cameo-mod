@@ -11,7 +11,9 @@ Fixture choices the spec leaves open (stated for the review): P5-a noise sd 0.5 
 value); P5-b runs 2000 games like (iii); P5-a (iv) 2000 games; P5-b's "ever above 5" is checked at every 100 games and at the end; P5-c
 is judged at game 300; P5-g reuses P5-b's seeds (independent games, known slope) and reports P5-c's ratio too.
 
-Thresholds are kept exactly as specified. Two of them fail on this build and are reported, not loosened:
+Interim hold (Fable d854c47f point 4): learn_council_resp.MEASURE_HOLD makes every default evaluation unmeasured ("hold") until addendum 03.
+The statistics fixtures below evaluate with hold=False; InterimHold pins the default. P5-b and P5-c are skipped until addendum 03 replaces
+the estimator; their numbers on bf493b35 were:
 - P5-c: measured at game 300 in 20/20 seeds, but kappa_hat is about 1.74 (30 % low) in every seed. A noise-free run recovers 2.500
   exactly, and an unsaturated start recovers about 2.5 with noise. The miss comes from the spec's model, clip(kappa x d) + noise, at theta/2
   (kappa x ln 2 = 1.73, deep in saturation).
@@ -221,10 +223,10 @@ def run_fixture(name, seed):
     t0 = time.perf_counter()
     for cp in CHECKPOINTS.get(name, ()):
         fx.run(cp)
-        points.append((cp, lcr.evaluate(fx.state, KNOB, jackknife=False)))
+        points.append((cp, lcr.evaluate(fx.state, KNOB, jackknife=False, hold=False)))
     fx.run(games)
     sim = time.perf_counter() - t0
-    final = lcr.evaluate(fx.state, KNOB)
+    final = lcr.evaluate(fx.state, KNOB, hold=False)
     out = {"final": final, "points": points, "sim_seconds": sim, "fixture": fx if seed == SEEDS[0] else None,
            "groups": len(fx.state.knobs[KNOB].cells) if KNOB in fx.state.knobs else 0}
     _RUNS[key] = out
@@ -617,7 +619,11 @@ class E3Drift(unittest.TestCase):
         self.assertLessEqual(Fraction(len(measured), 20), Fraction(1, 20))
 
 
+ADDENDUM_03_PENDING = "addendum 03 pending (Fable d854c47f): the foreign-shift slope is biased low under a real effect; the verdict is held"
+
+
 class P5bRealEffect(unittest.TestCase):
+    @unittest.skip(ADDENDUM_03_PENDING)
     def test_a_resting_at_theta(self):
         bad = []
         never_above = True
@@ -642,6 +648,7 @@ class P5bRealEffect(unittest.TestCase):
 
 
 class P5cRecovery(unittest.TestCase):
+    @unittest.skip(ADDENDUM_03_PENDING)
     def test_recovery_by_game_300(self):
         finals = [run_fixture("c", s)["final"] for s in SEEDS]
         measured = [f for f in finals if f["measured"]]
@@ -650,6 +657,24 @@ class P5cRecovery(unittest.TestCase):
             len(measured), len(within), " ".join(kappa_float_text(f["kappa_hat"]) for f in finals), sorted({str(f["reason"]) for f in finals})))
         self.assertGreaterEqual(len(measured), 19)
         self.assertEqual(len(within), len(measured))
+
+
+class InterimHold(unittest.TestCase):
+    def test_the_default_verdict_is_held_and_the_statistics_are_unchanged(self):
+        self.assertTrue(lcr.MEASURE_HOLD)
+        fx = run_fixture("c", SEEDS[0])["fixture"]
+        free = lcr.evaluate(fx.state, KNOB, hold=False)
+        held = lcr.evaluate(fx.state, KNOB)
+        self.assertTrue(free["measured"], "the P5-c fixture is measured without the hold (bf493b35: 20/20)")
+        self.assertFalse(held["measured"])
+        self.assertEqual((held["reason"], held["reasons"], held["kappa_used"]), ("hold", ["hold"], lcr.KAPPA_MAX))
+        for k in ("kappa_hat", "pi_hat", "vj_kappa", "vj_pi", "f1", "s_zz", "rows", "games", "buckets"):
+            self.assertEqual(held[k], free[k], k)
+
+    def test_an_already_unmeasured_knob_keeps_its_own_reason(self):
+        f = run_fixture("d", SEEDS[0])["final"]
+        self.assertFalse(f["measured"])
+        self.assertNotEqual(f["reason"], "hold")
 
 
 class P5dSingleContext(unittest.TestCase):

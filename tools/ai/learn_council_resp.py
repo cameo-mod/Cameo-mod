@@ -72,6 +72,12 @@ M1_BUCKETS = 16
 M3_F1 = 10
 M4_T2 = 9  # t >= 3
 BUCKETS = 32
+
+# Interim (Fable, pending/LEARN_COUNCIL_STEP4_FIX_DIRECTION_FABLE_01.md d854c47f, point 4; Orchestrator 12-19): the estimator of this step is biased
+# low under a real effect (bf493b35: P5-b, P5-c), so until addendum 03 (forward deviations, earlier-signal admission window) is built, every
+# evaluation reports UNMEASURED with reason "hold" and kappa_used = KAPPA_MAX. The statistics are still computed and logged; only the verdict
+# is held. B and C abstain and R steps with kappa_max, exactly as for any unmeasured knob. Tests of the statistics pass hold=False.
+MEASURE_HOLD = True
 PHI_CLAMP = 3000
 MICRO = 10 ** 6
 STATE_ROOT = "learn_council_state"
@@ -701,7 +707,7 @@ REASON_ORDER = ("no_rows", "phi_singular", "undefined", "M1", "M2", "phi_singula
                 "variance_not_evaluated", "M3", "M4")
 
 
-def evaluate(state, knob, s0=S0_DEFAULT, tables=None, jackknife=True):
+def evaluate(state, knob, s0=S0_DEFAULT, tables=None, jackknife=True, hold=None):
     """The slope estimate of one knob from the bucket sums (pooled over every table, or over `tables` only). All values exact.
 
     Returns a dict: measured, reason (the first failing check in REASON_ORDER, None when measured), reasons, rows, games (M1 lower bound),
@@ -815,6 +821,8 @@ def evaluate(state, knob, s0=S0_DEFAULT, tables=None, jackknife=True):
         reasons.append("undefined_variance" if jackknife else "variance_not_evaluated")
 
     reasons = [r for r in REASON_ORDER if r in reasons]
+    if not reasons and (MEASURE_HOLD if hold is None else hold):
+        reasons = ["hold"]
     res["reasons"] = reasons
     res["reason"] = reasons[0] if reasons else None
     if not reasons:
