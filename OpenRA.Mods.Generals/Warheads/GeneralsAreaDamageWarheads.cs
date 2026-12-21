@@ -1,0 +1,60 @@
+#region Copyright & License Information
+/*
+ * Generals content pack module (Generals Update project).
+ */
+#endregion
+
+using System.Collections.Generic;
+using System.Linq;
+using OpenRA.GameRules;
+using OpenRA.Mods.Common;
+using OpenRA.Mods.Cameo.Warheads;
+using OpenRA.Mods.Common.Traits;
+using OpenRA.Traits;
+
+namespace OpenRA.Mods.Generals.Warheads
+{
+	// Armour sweep (2026-12-01; lead G11 (3), option (c)): each Generals actor keeps its old Armor and gains a second one, Gen<StockSet>_<Old>.
+	// Upstream's AreaDamage family AVERAGES class armours (AreaDamageWarhead.cs MultiArmorCombination, 277-281), so a Gen row in its Versus would
+	// be averaged with the old row. These copies keep the Gen rows in their own table, GenVersus, which the base never sees (its armour selection
+	// keeps only types its Versus lists, AreaDamageWarhead.cs 256): the base computes the class row exactly as today, and the Gen row MULTIPLIES
+	// it, like a plating. Other games' weapons have no Gen row and skip the second armour, so they hit our units as today.
+	static class GenArmour
+	{
+		public static int Apply(int classRow, Actor victim, HitShape shape, IReadOnlyDictionary<string, int> genVersus)
+		{
+			if (genVersus.Count == 0)
+				return classRow;
+
+			var gen = victim.TraitsImplementing<Armor>()
+				.Where(a => !a.IsTraitDisabled && a.Info.Type != null && genVersus.ContainsKey(a.Info.Type) &&
+					(shape.Info.ArmorTypes.IsEmpty || shape.Info.ArmorTypes.Contains(a.Info.Type)))
+				.Select(a => genVersus[a.Info.Type]);
+			return Util.ApplyPercentageModifiers(classRow, gen);
+		}
+	}
+
+	[Desc("AreaDamage with a Generals armour layer: GenVersus rows multiply the upstream class result (lead G11 (3) (c)).")]
+	public class GeneralsAreaDamageWarhead : AreaDamageWarhead
+	{
+		[Desc("Versus per Generals armour type (Gen<StockSet>_<Old>), multiplied on top of the class armour result.")]
+		public readonly Dictionary<string, int> GenVersus = new();
+
+		protected override int DamageVersus(Actor victim, HitShape shape, WarheadArgs args)
+		{
+			return GenArmour.Apply(base.DamageVersus(victim, shape, args), victim, shape, GenVersus);
+		}
+	}
+
+	[Desc("AreaDamagePercentage with a Generals armour layer: GenVersus rows multiply the upstream class result (lead G11 (3) (c)).")]
+	public class GeneralsAreaDamagePercentageWarhead : AreaDamagePercentageWarhead
+	{
+		[Desc("Versus per Generals armour type (Gen<StockSet>_<Old>), multiplied on top of the class armour result.")]
+		public readonly Dictionary<string, int> GenVersus = new();
+
+		protected override int DamageVersus(Actor victim, HitShape shape, WarheadArgs args)
+		{
+			return GenArmour.Apply(base.DamageVersus(victim, shape, args), victim, shape, GenVersus);
+		}
+	}
+}

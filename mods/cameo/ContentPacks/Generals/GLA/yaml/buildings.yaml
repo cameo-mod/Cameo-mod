@@ -1,0 +1,2174 @@
+gla_hole4x3:
+	Inherits: ^generals_effects_basebuilding
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@shape: ^4x3Shape
+	Inherits@gensound: ^GeneralsDamageBuilding
+	-Health:
+	Valued:
+		Cost: 200
+	Tooltip:
+		Name: actor_gla_hole4x3.name
+	Building:
+		Footprint: xxxx== xxxx== xxxx== ====== ======
+		Dimensions: 6, 5
+		LocalCenterOffset: -1024, -1024, 0
+	SelectionDecorations:
+	GeneralsHealth:
+		HP: 45000
+	RevealsShroud:
+		Range: 5c0
+	ProvidesPrerequisite@buildingname:
+	Power:
+		Amount: 0
+	RenderSprites:
+		Image: gla_hole2
+		PlayerPalette: generals
+	GrantPeriodicCondition@rebuild:
+		Condition: buildingrebirth
+		CooldownDuration: 3000
+		PauseOnCondition: chronobeamed
+	TransformOnCondition@buildingrebirth:
+		RequiresCondition: buildingrebirth
+		IntoActor: gla_supplystash
+		SkipMakeAnims: false
+	-GpsDot:
+	Capturable:
+		Types: xfact
+
+gla_hole3x3:
+	Inherits: gla_hole4x3
+	Inherits@shape: ^3x3Shape
+	Building:
+		Footprint: xxx== xxx== xxx== ===== =====
+		Dimensions: 5, 5
+		LocalCenterOffset: -1024, -1024, 0
+
+gla_hole2x2:
+	Inherits: gla_hole3x3
+	Inherits@shape: ^2x2Shape
+	Building:
+		Footprint: xx xx ==
+		Dimensions: 2, 3
+	RenderSprites:
+		Image: gla_hole
+
+gla_hole2x2defense:
+	Inherits: gla_hole3x3
+	Inherits@shape: ^2x2Shape
+	Building:
+		Footprint: xx== xx== ==== ====
+		Dimensions: 4, 4
+		LocalCenterOffset: -1024, -1024, 0
+	RenderSprites:
+		Image: gla_hole
+
+gla_commandcenter:
+	GrantExternalConditionToOwner@BuildingsOwned:
+		Condition: BuildingsOwned
+	Inherits: ^generals_effects_basebuilding
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@CPQ: ^CPQConditionWithPrimary
+	Inherits@conyard: ^Conyard
+	Transforms:
+		IntoActor: gla_mobileconstructionvehicle
+	Inherits@repairpower: ^EmergencyRepairPower
+	Inherits@shape: ^3x3Shape
+	Inherits@camo: ^Generals_BuildingCamoLevel2
+	Inherits@fort: ^Generals_GLAFortifiable
+	Inherits@glasupportpowers: ^GeneralsGLASupportPowers
+	Inherits@promotions: ^Promotions
+	-Health:
+	Valued:
+		Cost: 3500
+	Tooltip:
+		Name: actor_gla_commandcenter.name
+	Building:
+		Footprint: xxxxx xxxxx xxxxx
+		Dimensions: 5,3
+	GeneralsHealth:
+		HP: 300000
+	Armor:
+		Type: Wood
+	RevealsShroud:
+		Range: 10c0
+	Production@NORMAL:
+		Produces: Building, Defence
+		RequiresCondition: !classicproductionqueues
+	Production@CLASSICPRODUCTIONQUEUES:
+		Produces: RABuilding, RADefence
+		RequiresCondition: classicproductionqueues
+	BaseBuilding:
+	ProductionBar@BuildingAlpha:
+		ProductionType: Building
+		RequiresCondition: !classicproductionqueues
+	ProductionBar@DefenceAlpha:
+		ProductionType: Defence
+		RequiresCondition: !classicproductionqueues
+	ProductionBar@RABuildingAlpha:
+		ProductionType: RABuilding
+		RequiresCondition: classicproductionqueues
+	ProductionBar@RADefenceAlpha:
+		ProductionType: RADefence
+		RequiresCondition: classicproductionqueues
+	BaseProvider:
+		Range: 14c0
+	ProvidesPrerequisite@buildingname:
+	ProvidesPrerequisite@normal:
+		Prerequisite: gla_commandcenter
+	Power:
+		Amount: 0
+	ProvidesPrerequisite@factionalpha:
+		Prerequisite: mmgla
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_commandcenter
+	RallyPoint:
+		Path: 0,2
+	Exit@1:
+		SpawnOffset: -1024,1024,0 #-1323,1280,0
+		ExitCell: 0,2
+		Facing: 135
+	Voiced:
+		VoiceSet: GLACommandCenterVoice
+	GrantConditionOnPrerequisite@selected:
+		Condition: genselected
+		Prerequisites: glaselected
+	GrantConditionOnPrerequisite@NORMAL:
+		Condition: normal
+		Prerequisites: gla_normalgeneral
+	GrantConditionOnPrerequisite@STEALTH:
+		Condition: gla_stealthgeneral
+		Prerequisites: gla_stealthgeneral
+	GrantConditionOnPrerequisite@DEMO:
+		Condition: gla_demolitiongeneral
+		Prerequisites: gla_demolitiongeneral
+	GrantConditionOnPrerequisite@TOXIN:
+		Condition: gla_toxingeneral
+		Prerequisites: gla_toxingeneral
+	SpawnActorOnDeath@hole:
+		Actor: gla_commandcenter_hole
+	WithIdleOverlay@FLAG:
+		RequiresCondition: !build-incomplete
+		Sequence: idle-anim1
+	WithIdleOverlay@SMOKE:
+		RequiresCondition: !build-incomplete
+		Sequence: idle-anim2
+		Palette: placelinesegment
+
+gla_commandcenter_hole:
+	Inherits: gla_hole3x3
+	TransformOnCondition@buildingrebirth:
+		RequiresCondition: buildingrebirth
+		IntoActor: gla_commandcenter
+
+gla_barracks:
+	Inherits: ^generals_effects_basebuilding
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@gar: ^ClearableGarrison
+	Inherits@shape: ^3x2Shape
+	Inherits@CPQWP: ^CPQConditionWithPrimary
+	Inherits@prod: ^ProducesUnits
+	Inherits@camo: ^Generals_BuildingCamoLevel2
+	Inherits@fort: ^Generals_GLAFortifiable
+	-Health:
+	Valued:
+		Cost: 500
+	Tooltip:
+		Name: actor_gla_barracks.name
+	ProvidesPrerequisite:
+		Prerequisite: barracks
+	Buildable:
+		BuildPaletteOrder: 30
+		Prerequisites: gla_commandcenter, ~glaselected
+		Queue: Building, RABuilding
+		Description: actor_gla_barracks.description
+	Building:
+		Footprint: xxx xxx ===
+		Dimensions: 5, 4
+		LocalCenterOffset: -1024, -1024, 0
+	GeneralsHealth:
+		HP: 60000
+	RevealsShroud:
+		Range: 5c0
+	RallyPoint:
+	Exit@1:
+		SpawnOffset: -426,85,0
+		ExitCell: 0,1
+	Exit@2:
+		SpawnOffset: 298,298,0
+		ExitCell: 1,1
+	Production@NORMAL:
+		Produces: Infantry
+		RequiresCondition: !classicproductionqueues
+	Production@CLASSICPRODUCTIONQUEUES:
+		Produces: RAInfantry
+		RequiresCondition: classicproductionqueues
+	ProductionQueue:
+		Type: Infantry
+		DisplayOrder: 2
+		Group: Infantry
+		ReadyAudio: GenZHSilent
+		BlockedAudio: NoBuild
+		LimitedAudio: GenZHSilent
+		QueuedAudio: GenZHSilent
+		OnHoldAudio: OnHold
+		CancelledAudio: Cancelled
+	ProductionBar@INFANTRYGDI:
+		ProductionType: Infantry
+		RequiresCondition: !classicproductionqueues
+	ProductionBar@RAINFANTRYGDI:
+		ProductionType: RAInfantry
+		RequiresCondition: classicproductionqueues
+	Power:
+		Amount: 0
+	ProvidesPrerequisite@buildingname:
+	Voiced:
+		VoiceSet: GLABarracksVoice
+	SpawnActorOnDeath@hole:
+		Actor: gla_barracks_hole
+	WithIdleOverlay@SMOKE:
+		RequiresCondition: !build-incomplete
+		Sequence: idle-anim2
+		Palette: placelinesegment
+	RenderSprites:
+		PlayerPalette: generals
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 10
+
+gla_barracks_hole:
+	Inherits: gla_hole3x3
+	TransformOnCondition@buildingrebirth:
+		RequiresCondition: buildingrebirth
+		IntoActor: gla_barracks
+
+gla_supplystash:
+	Inherits: ^generals_effects_basebuilding
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@shape: ^3x2Shape
+	Inherits@ref: ^Refinery
+	Inherits@camo: ^Generals_BuildingCamoLevel2
+	Inherits@fort: ^Generals_GLAFortifiable
+	-Health:
+	Valued:
+		Cost: 1500
+	Tooltip:
+		Name: actor_gla_supplystash.name
+	Buildable:
+		BuildPaletteOrder: 20
+		Prerequisites: gla_commandcenter, ~glaselected
+		Queue: Building, RABuilding
+		Description: actor_gla_supplystash.description
+	Building:
+		Footprint: xxx ===
+		Dimensions: 3, 2
+	GeneralsHealth:
+		HP: 120000
+	RevealsShroud:
+		Range: 6c0
+	-Refinery:
+	GeneralsRefinery:
+		TickRate: 15
+		PlayerExperienceModifier: 20
+		UseStorage: false # A154 money C (tools/set-generals-money-c.py, 2026-12-10): was the default (true)
+		ValuePerUnitHundredths: 3750
+	GrantConditionOnPrerequisite@gla_upgrade_workershoes_dock:
+		Condition: workershoesdock
+		Prerequisites: gla_upgrade_workershoes
+	ResourceValueMultiplier@gla_upgrade_workershoes_dock:
+		Modifier: 111
+		RequiresCondition: workershoesdock
+	DockHost:
+		DockOffset: 0,512,0
+		DockAngle: 128
+	StoresResources:
+		Capacity: 2500 #2000
+	DrawLineToTarget:
+	CustomSellValue:
+		Value: 500
+	FreeActor@1:
+		Actor: gla_worker
+		SpawnOffset: 1,1
+		Facing: 64
+		AllowRespawn: True
+	Power:
+		Amount: 0
+	ProvidesPrerequisite@buildingname:
+	GivesBuildableArea:
+		AreaTypes: building, cityi
+	Voiced:
+		VoiceSet: GLASupplyVoice
+	SpawnActorOnDeath@hole:
+		Actor: gla_supplystash_hole
+	WithIdleOverlay@SMOKE:
+		RequiresCondition: !build-incomplete
+		Sequence: idle-anim2
+		Palette: placelinesegment
+	ProximityExternalCondition@stashcamo:
+		Condition: stashcamo
+		Range: 3c0
+		RequiresCondition: camoupgrade && !disabled
+	WithResourceStoragePipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+		PipCount: 17
+		FullSequence: pip-yellow
+	RenderSprites:
+		PlayerPalette: generals
+
+gla_supplystash_hole:
+	Inherits: gla_hole2x2
+	TransformOnCondition@buildingrebirth:
+		RequiresCondition: buildingrebirth
+		IntoActor: gla_supplystash
+
+gla_weaponsdealer:
+	Inherits: ^generals_effects_basebuilding
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@shape: ^4x2Shape
+	Inherits@CPQWP: ^CPQConditionWithPrimary
+	Inherits@prod: ^ProducesUnits
+	Inherits@camo: ^Generals_BuildingCamoLevel2
+	Inherits@fort: ^Generals_GLAFortifiable
+	-Health:
+	Valued:
+		Cost: 2000
+	Tooltip:
+		Name: actor_gla_weaponsdealer.name
+	ProvidesPrerequisite:
+		Prerequisite: gla_weaponsdealer
+	Buildable:
+		BuildPaletteOrder: 50
+		Prerequisites: gla_supplystash, ~glaselected
+		Queue: Building, RABuilding
+		Description: actor_gla_weaponsdealer.description
+	Building:
+		Footprint: xxxx x++x ====
+		Dimensions: 6, 4
+	SelectionDecorations:
+	GeneralsHealth:
+		HP: 110000
+	RevealsShroud:
+		Range: 5c0
+	RallyPoint:
+		Path: 1,4
+	Exit@1:
+		SpawnOffset: 128,256,0
+		ExitCell: 1,1
+		ExitDelay: 3
+	Exit@2:
+		ExitCell: 2,1
+	Production@NORMAL:
+		Produces: Vehicle
+		RequiresCondition: !classicproductionqueues
+	Production@CLASSICPRODUCTIONQUEUES:
+		Produces: RAVehicle
+		RequiresCondition: classicproductionqueues
+	ProductionQueue:
+		Type: Vehicle
+		DisplayOrder: 3
+		Group: Vehicle
+		ReadyAudio: GenZHSilent
+		BlockedAudio: NoBuild
+		LimitedAudio: GenZHSilent
+		QueuedAudio: GenZHSilent
+		OnHoldAudio: OnHold
+		CancelledAudio: Cancelled
+	ProductionBar@VEHICLESCAVENGER:
+		ProductionType: Vehicle
+		RequiresCondition: !classicproductionqueues
+	ProductionBar@RAVEHICLESCAVENGER:
+		ProductionType: RAVehicle
+		RequiresCondition: classicproductionqueues
+	ProvidesPrerequisite@buildingname:
+	ProvidesPrerequisite@vehicleproduction:
+		Prerequisite: vehicleproduction
+	Power:
+		Amount: 0
+	Voiced:
+		VoiceSet: GLAArmsDealerVoice
+	SpawnActorOnDeath@hole:
+		Actor: gla_weaponsdealer_hole
+	WithIdleOverlay@SMOKE:
+		RequiresCondition: !build-incomplete
+		Sequence: idle-anim2
+		Palette: placelinesegment
+	WithProductionOverlay:
+		RequiresCondition: !build-incomplete
+		Sequence: build-top
+	Reservable:
+	RepairsUnits:
+		HpPerStep: 2800
+		Interval: 15
+		PlayerExperience: 25
+		StartRepairingNotification: Repairing
+	RenderSprites:
+		PlayerPalette: generals
+
+gla_weaponsdealer_hole:
+	Inherits: gla_hole4x3
+	TransformOnCondition@buildingrebirth:
+		RequiresCondition: buildingrebirth
+		IntoActor: gla_weaponsdealer
+
+gla_palace:
+	Inherits: ^generals_effects_defense
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@shape: ^3x4Shape
+	Inherits@AUTOTARGET: ^AutoTargetAll
+	Inherits@camo: ^Generals_BuildingCamoLevel2
+	Inherits@fort: ^Generals_GLAFortifiable
+	Inherits@gar: ^ClearableGarrison
+	-Health:
+	Valued:
+		Cost: 2500
+	Tooltip:
+		Name: actor_gla_palace.name
+	Buildable:
+		BuildPaletteOrder: 60
+		Prerequisites: gla_weaponsdealer, ~glaselected
+		Queue: Building, RABuilding
+		Description: actor_gla_palace.description
+	Building:
+		Footprint: xxx== xxx== xxx== xxx== =====
+		Dimensions: 5, 5
+		LocalCenterOffset: -1024, -512, 0
+	GivesBuildableArea:
+		AreaTypes: building
+	SelectionDecorations:
+	GeneralsHealth:
+		HP: 150000
+	Armor:
+		Type: Wood
+	RevealsShroud:
+		Range: 10240
+	ProvidesPrerequisite@buildingname:
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 5
+		EjectOnDeath: false
+	AttackOpenTopped:
+		Armaments: garrisoned
+		PortOffsets: 768,0,1024, 448,-682,1024, -448,-682,1024, -768,0,1024, -448,682,1024, 448,682,1024
+		PauseOnCondition: chronobeamed
+	Turreted:
+		TurnSpeed: 255
+	-QuantizeFacingsFromSequence:
+	BodyOrientation:
+		QuantizedFacings: 8
+	RangeMultiplier@Extrarange:
+		Modifier: 175
+	Production@Research:
+		Produces: Research
+	ProductionBar@Research:
+		ProductionType: Research
+	DetectCloaked:
+		Range: 2c0
+	Voiced:
+		VoiceSet: GLPalaceVoice
+	Power:
+		Amount: 0
+	SpawnActorOnDeath@hole:
+		Actor: gla_palace_hole
+	WithIdleOverlay@SMOKE:
+		RequiresCondition: !build-incomplete
+		Sequence: idle-anim2
+		Palette: placelinesegment
+	ProvidesPrerequisite@hijacker:
+		Prerequisites: gla_palacehijackerproxy
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+	RenderSprites:
+		PlayerPalette: generals
+
+gla_palace_hole:
+	Inherits: gla_hole4x3
+	TransformOnCondition@buildingrebirth:
+		RequiresCondition: buildingrebirth
+		IntoActor: gla_palace
+
+gla_scudstorm:
+	Inherits: ^generals_effects_basebuilding
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@shape: ^5x5Shape
+	Inherits@sw: ^PrimarySuperweapon
+	Inherits@camo: ^Generals_BuildingCamoLevel2
+	-Health:
+	Valued:
+		Cost: 5000
+	Tooltip:
+		Name: actor_gla_scudstorm.name
+	ProvidesPrerequisite:
+		Prerequisite: anyhq
+	Buildable:
+		BuildPaletteOrder: 100
+		Prerequisites: gla_palace, !scudstorm, ~normalscudstorm
+		Queue: Building, RABuilding
+		Description: actor_gla_scudstorm.description
+	Building:
+		Footprint: xxxxx xxxxx xxxxx xxxxx xxxxx
+		Dimensions: 5, 5
+	SelectionDecorations:
+	GeneralsHealth:
+		HP: 210000
+	RevealsShroud:
+		Range: 6827
+	Power:
+		Amount: 0
+	ProvidesPrerequisite@buildingname:
+	Turreted:
+	AttackTurreted:
+		RequiresCondition: ammo
+		OpportunityFire: false
+		PersistentTargeting: false
+		ForceFireIgnoresActors: true
+	GrantConditionOnPrerequisite@gla_upgrade_anthraxbeta:
+		Condition: antraxbetaupgrade
+		Prerequisites: gla_upgrade_anthraxbeta
+	GrantConditionOnPrerequisite@gla_upgrade_anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
+	Armament@Power:
+		Weapon: gla_scud_power
+		LocalOffset: 576,576,218, 576,-576,218, -576,576,218, -576,-576,218
+		LocalYaw: 0,100
+		RequiresCondition: !antraxbetaupgrade && !gla_upgrade_anthraxgamma && !gla_demolitiongeneral
+	Armament@Power2:
+		Weapon: gla_scud_power2
+		LocalOffset: 576,576,218, 576,-576,218, -576,576,218, -576,-576,218
+		LocalYaw: 0,100
+		RequiresCondition: antraxbetaupgrade && !gla_upgrade_anthraxgamma && !gla_demolitiongeneral
+	Armament@Power3:
+		Weapon: gla_scud_power3
+		LocalOffset: 576,576,218, 576,-576,218, -576,576,218, -576,-576,218
+		LocalYaw: 0,100
+		RequiresCondition: gla_upgrade_anthraxgamma && !gla_demolitiongeneral
+	AmmoPool:
+		Ammo: 9
+		AmmoCondition: ammo
+	ReloadAmmoPool:
+		Count: 9
+		Delay: 100
+	AttackOrderPower@PowerMulti:
+		OrderName: GLAScudStorm
+		PauseOnCondition: disabled
+		AllowMultiple: True
+		Prerequisites:
+			1: ~techlevel.superweapons
+		Cursor: attackmove
+		Icons:
+			1: glscudstorm
+		ChargeInterval: 9000
+		Names:
+			1: Scud Storm
+		Descriptions:
+			1: Fires 9 Scud Missiles at the target.
+		EndChargeSpeechNotification: ScudStormReady
+		SelectTargetSpeechNotification: GenZHSilent
+		DisplayTimerRelationships: Ally, Neutral, Enemy
+	RejectsOrders:
+		Except: Sell
+	RenderRangeCircle:
+	SupportPowerChargeBar:
+	Voiced:
+		VoiceSet: GLSCUDStormVoice
+	SpawnActorOnDeath@hole:
+		Actor: gla_scudstorm_hole
+	FireWarheadsOnDeath:
+		Weapon: GLBombTruckToxExplosive
+		EmptyWeapon: GLBombTruckToxExplosive
+		Type: CenterPosition
+	WithIdleOverlay@SMOKE:
+		RequiresCondition: !build-incomplete
+		Sequence: idle-anim2
+		Palette: placelinesegment
+	WithIdleOverlay@SMOKE2:
+		RequiresCondition: !build-incomplete
+		Sequence: idle-anim3
+		Palette: placelinesegment
+	ProvidesPrerequisite@swlimit:
+		Prerequisite: scudstorm
+	RenderSprites:
+		PlayerPalette: generals
+
+gla_scudstorm_hole:
+	Inherits: gla_hole4x3
+	TransformOnCondition@buildingrebirth:
+		RequiresCondition: buildingrebirth && !notransform
+		IntoActor: gla_scudstorm
+	GrantConditionOnPrerequisite@notransform:
+		Condition: notransform
+		Prerequisites: scudstorm, global-swlimit
+
+gla_blackmarket:
+	Inherits: ^generals_effects_oilb_building
+	-RenderSprites:
+	Inherits@2: ^generals_effects_basebuilding
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@shape: ^2x2Shape
+	Inherits@camo: ^Generals_BuildingCamoLevel2
+	Inherits@fort: ^Generals_GLAFortifiable
+	-Health:
+	Selectable:
+		Bounds: 2048, 2048
+	Buildable:
+		Queue: Building, RABuilding
+		BuildPaletteOrder: 70
+		Prerequisites: gla_palace, ~glaselected
+		Description: actor_gla_blackmarket.description
+	Valued:
+		Cost: 2500 #300
+	Tooltip:
+		Name: actor_gla_blackmarket.name
+	ProvidesPrerequisite:
+		Prerequisite: gla_blackmarket
+	Building:
+		Footprint: xx xx ==
+		Dimensions: 4, 4
+		LocalCenterOffset: -1024, -1024, 0
+	GeneralsHealth:
+		HP: 75000
+	Armor:
+		Type: Wood
+	RevealsShroud:
+		Range: 6827
+	Power:
+		Amount: 0
+	WithDeathAnimation:
+		DeathSequence: dead
+		UseDeathTypeSuffix: false
+	# THREE DEAD `GrantConditionOnPrerequisite` BLOCKS REMOVED 2026-09-06. They granted
+	# `gla_promotion_cashbounty1`, `2` and the top rung as CONDITIONS, and no
+	# `RequiresCondition` anywhere read any of them, so the `CashTrickler` below stayed
+	# a flat 25 whether the player bought all three or none. `find-dead-condition-
+	# wiring.py` had reported them since Round 42.
+	#
+	# The intent was a second, mod-invented Cash Bounty that scaled Black Market
+	# income, and it was never finished. Retail's Cash Bounty is a POWER that makes
+	# marked targets pay out, and restoring the three-rank ladder on 2026-09-06 made
+	# that work properly at 10%, 20% and 40%. So the escalation the player is promised
+	# is delivered, by the mechanism retail uses, and this half was superseded rather
+	# than lost.
+	CashTrickler:
+		Interval: 25
+		Amount: 25
+	UpdatesDerrickCount:
+	Production@Research:
+		Produces: Research
+	ProductionBar@Research:
+		ProductionType: Research
+	Voiced:
+		VoiceSet: GLBlackMarketVoice
+	SpawnActorOnDeath@hole:
+		Actor: gla_blackmarket_hole
+	WithIdleOverlay@SMOKE:
+		RequiresCondition: !build-incomplete
+		Sequence: idle-anim2
+		Palette: placelinesegment
+	RenderSprites:
+		PlayerPalette: generals
+
+gla_blackmarket_hole:
+	Inherits: gla_hole2x2
+	TransformOnCondition@buildingrebirth:
+		RequiresCondition: buildingrebirth
+		IntoActor: gla_blackmarket
+
+gla_stingersite_hole:
+	Inherits: gla_hole2x2defense
+	TransformOnCondition@buildingrebirth:
+		RequiresCondition: buildingrebirth
+		IntoActor: gla_stingersite
+
+gla_tunnelnetwork_hole:
+	Inherits: gla_hole2x2
+	TransformOnCondition@buildingrebirth:
+		RequiresCondition: buildingrebirth
+		IntoActor: gla_tunnelnetwork
+
+gla_barracks:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+gla_blackmarket:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+gla_commandcenter:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+gla_palace:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+gla_scudstorm:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+gla_supplystash:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+gla_weaponsdealer:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+# Retail construction loop (tools/wire-retail-construction-loops.py, A14, D82): the engine's AmbientSound loops when no Interval is set.
+# One node per structure actor under its own key, active while the building is under construction.
+gla_barracks:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+gla_blackmarket:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+gla_commandcenter:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+gla_palace:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+gla_scudstorm:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+gla_supplystash:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+gla_weaponsdealer:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+# Retail structure destruction sounds (tools/wire-retail-structure-death-sounds.py, A14, D82).
+gla_barracks:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+
+gla_blackmarket:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+
+gla_commandcenter:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuremediumdeath
+		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
+		Type: CenterPosition
+
+gla_palace:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuremediumdeath
+		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
+		Type: CenterPosition
+
+gla_scudstorm:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_buildingdie
+		EmptyWeapon: generals_retaildeath_fx_buildingdie
+		Type: CenterPosition
+
+gla_supplystash:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+
+gla_weaponsdealer:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuremediumdeath
+		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
+		Type: CenterPosition
+
+gla_scudstorm:
+	AttackOrderPower@PowerMulti:
+		LaunchSound: sscuread.wav
+
+gla_barracks:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+gla_blackmarket:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+gla_commandcenter:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+gla_palace:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+gla_scudstorm:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+gla_supplystash:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+gla_weaponsdealer:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+# Death palette = the palette the body draws with (tools/wire-structure-dead.py, A30 batch 1, 2026-11-17). The Generals sheets are
+# indexed against it; the inherited WithDeathAnimation played `dead` with ra2player.
+gla_barracks:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_barracks_hole:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_blackmarket:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_blackmarket_hole:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_commandcenter:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_commandcenter_hole:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_hole2x2:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_hole2x2defense:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_hole3x3:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_hole4x3:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_palace:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_palace_hole:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_scudstorm:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_scudstorm_hole:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_stingersite_hole:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_supplystash:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_supplystash_hole:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_tunnelnetwork_hole:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_weaponsdealer:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_weaponsdealer_hole:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+# Hole actors draw the dead building's own rubble (tools/install-hole-rubble.py, 2026-12-06): retail GLAHole<Building> adds the building's _R model over UBHole.
+# One sheet per building (glhole_<key>, sequences_hole_rubble.yaml); gla_hole and gla_hole2 stay the images of any hole not listed here.
+gla_commandcenter_hole:
+	RenderSprites:
+		Image: glhole_cmdhq
+
+gla_blackmarket_hole:
+	RenderSprites:
+		Image: glhole_blackmkt
+
+gla_scudstorm_hole:
+	RenderSprites:
+		Image: glhole_scudstrm
+
+gla_tunnelnetwork_hole:
+	RenderSprites:
+		Image: glhole_undtunn
+
+gla_stingersite_hole:
+	RenderSprites:
+		Image: glhole_stingers
+
+gla_palace_hole:
+	RenderSprites:
+		Image: glhole_palace
+
+gla_supplystash_hole:
+	RenderSprites:
+		Image: glhole_supply
+
+gla_barracks_hole:
+	RenderSprites:
+		Image: glhole_barracks
+
+gla_weaponsdealer_hole:
+	RenderSprites:
+		Image: glhole_armdeal
+
+gla_barracks:
+	WithIdleOverlay@top:
+		Sequence: idle-top
+		RequiresCondition: !build-incomplete
+
+gla_weaponsdealer:
+	WithIdleOverlay@top:
+		Sequence: idle-top
+		RequiresCondition: !build-incomplete
+
+gla_weaponsdealer:
+	WithProductionOverlay:
+		RequiresCondition: false
+
+# Generals build times at the stock BuildTime (tools/fix-build-times.py, 2026-11-23): BuildDuration = stock seconds x 30 / (BuildDurationModifier / 100); clock A97r 2026-11-29. The tool plans without this file and rewrites it whole.
+gla_barracks:
+	Buildable:
+		BuildDuration: 1200
+
+gla_blackmarket:
+	Buildable:
+		BuildDuration: 900
+
+gla_commandcenter:
+	Buildable:
+		BuildDuration: 2250
+
+gla_palace:
+	Buildable:
+		BuildDuration: 2250
+
+gla_scudstorm:
+	Buildable:
+		BuildDuration: 1800
+
+gla_supplystash:
+	Buildable:
+		BuildDuration: 300
+
+gla_weaponsdealer:
+	Buildable:
+		BuildDuration: 1800
+
+# Pack balance multipliers set to stock (tools/fix-balance-multipliers-a60.py, 2026-11-26; rows in roster/data/k-balance-multipliers-short-2026-11-24.txt).
+gla_palace:
+	-RangeMultiplier@Extrarange:
+
+# The Scud Storm and the Demolition Scud Storm make retail's Scud explosion sound on death instead of the generic building clips (tools/fix-scudstorm-destruction-sound.py, 2026-12-06).
+gla_scudstorm:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: RetailDeath_WeaponFX_ScudExplosive
+		EmptyWeapon: RetailDeath_WeaponFX_ScudExplosive
+
+gla_barracks:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_barracks_hole:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_blackmarket:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_blackmarket_hole:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_commandcenter:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+	GrantExternalConditionPower@GPSScrambler:
+		IncomingSpeechNotification: GenSWIncomingGPSScrambler
+		SelectTargetSpeechNotification: GenZHSilent
+
+gla_commandcenter_hole:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_hole2x2:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_hole2x2defense:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_hole3x3:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_hole4x3:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_palace:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_palace_hole:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_scudstorm:
+	AttackOrderPower@PowerMulti:
+		DetectedSpeechNotification: GenSWSilent
+		IncomingSpeechNotification: GenSWIncomingScudStorm
+		LaunchSpeechNotification: GenSWSilent
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_scudstorm_hole:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_stingersite_hole:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_supplystash:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_supplystash_hole:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_tunnelnetwork_hole:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_weaponsdealer:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_weaponsdealer_hole:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+gla_barracks:
+	Buildable:
+		Description: actor_gla_barracks.description
+
+gla_commandcenter:
+	Buildable:
+		Description: actor_gla_commandcenter.description
+
+gla_palace:
+	Buildable:
+		Description: actor_gla_palace.description
+
+gla_scudstorm:
+	Buildable:
+		Description: actor_gla_scudstorm.description
+	AttackOrderPower@PowerMulti:
+		Descriptions:
+			1: Strong vs. Everything\n\nCountdown Timer: 5:00
+
+gla_supplystash:
+	Buildable:
+		Description: actor_gla_supplystash.description
+
+gla_weaponsdealer:
+	Tooltip:
+		Name: actor_gla_weaponsdealer.name
+
+gla_blackmarket:
+	Buildable:
+		Description: actor_gla_blackmarket.description
+
+gla_weaponsdealer:
+	Buildable:
+		Description: actor_gla_weaponsdealer.description
+
+gla_commandcenter:  # GLACommandCenterCommandSet, CommandSet.ini 1104-1105
+	ProductionQueue@worker:
+		Type: Worker.GLA
+		Group: Infantry
+		DisplayOrder: 3
+		LowPowerModifier: 200
+		ReadyAudio: GenZHSilent
+		BlockedAudio: NoBuild
+		LimitedAudio: GenZHSilent
+		QueuedAudio: GenZHSilent
+		OnHoldAudio: OnHold
+		CancelledAudio: Cancelled
+	Production@worker:
+		Produces: Worker.GLA
+		PauseOnCondition: disabled
+	ProductionBar@worker:
+		ProductionType: Worker.GLA
+
+gla_supplystash:  # GLASupplyStashCommandSet, CommandSet.ini 1192-1193
+	ProductionQueue@worker:
+		Type: Worker.GLA
+		Group: Infantry
+		DisplayOrder: 3
+		LowPowerModifier: 200
+		ReadyAudio: GenZHSilent
+		BlockedAudio: NoBuild
+		LimitedAudio: GenZHSilent
+		QueuedAudio: GenZHSilent
+		OnHoldAudio: OnHold
+		CancelledAudio: Cancelled
+	Production@worker:
+		Produces: Worker.GLA
+		PauseOnCondition: disabled
+	Exit@worker:
+		SpawnOffset: 512,1024,0
+		ExitCell: 2,3
+	RallyPoint:
+	ProductionBar@worker:
+		ProductionType: Worker.GLA
+
+gla_barracks:
+	Exit@1:
+		SpawnOffset: 173,-67,0
+		ExitCell: 0,2
+	Exit@2:
+		SpawnOffset: 173,-67,0
+		ExitCell: 1,2
+
+gla_weaponsdealer:
+	Exit@1:
+		SpawnOffset: 72,-868,0
+		ExitCell: 0,2
+	Exit@2:
+		SpawnOffset: 72,-868,0
+		ExitCell: 1,1
+
+gla_weaponsdealer:
+	Production@NORMAL:
+		RequiresCondition: false
+	ProductionDoorCycle@NORMAL:
+		Produces: Vehicle
+		RequiresCondition: !classicproductionqueues
+		OpenTicks: 60
+		WaitOpenTicks: 90
+		CloseTicks: 60
+	WithProductionDoorCycleOverlay:
+		Sequence: build-door
+		ZOffset: 1000
+
+# Generals factory doors at the stock times (tools/fix-door-timings.py, 2026-11-24): stock ProductionUpdate door times at 30 ticks a second (tools/stock_clock.py).
+gla_weaponsdealer:  # GLAArmsDealer (FactionBuilding.ini 25856): DoorOpeningTime 2000, DoorWaitOpenTime 3000, DoorCloseTime 2000
+	ProductionDoorCycle@NORMAL:
+		OpenTicks: 60
+		WaitOpenTicks: 90
+		CloseTicks: 60
+
+gla_commandcenter:
+	-GrantExternalConditionPower@EmergencyRepair1:
+	DetonateWeaponPower@EmergencyRepair:
+		OrderName: EmergencyRepair
+		PauseOnCondition: lowpower
+		ChargeInterval: 7200
+		StartFullyCharged: true
+		ActivationDelay: 1
+		DisplayRadarPing: True
+		SelectTargetSpeechNotification: GenZHSilent
+		InsufficientPowerSpeechNotification: InsufficientPower
+		Icons:
+			1: gerepair1
+			2: gerepair2
+			3: gerepair3
+		Names:
+			1: Emergency Repair
+			2: Emergency Repair
+			3: Emergency Repair
+		Descriptions:
+			1: Repairs vehicles in the target area.
+			2: Repairs vehicles in the target area.
+			3: Repairs vehicles in the target area.
+		Prerequisites:
+			1: generals_upemergencyrepair1
+			2: generals_upemergencyrepair2
+			3: generals_upemergencyrepair3
+		Weapons:
+			1: generals_genemergencyrepair1
+			2: generals_genemergencyrepair2
+			3: generals_genemergencyrepair3
+		TargetCircleRanges:
+			1: 3413
+			2: 3413
+			3: 3413
+
+gla_supplystash:   # stock GLASupplyStash 36 x 35 -> 3 x 3
+	Inherits@shape: ^3x3Shape
+	Building:
+		Dimensions: 5, 5
+		Footprint: xxx== xxx== xxx== ===== =====
+		LocalCenterOffset: -1024, -1024, 0
+	Selectable:
+		Bounds: 3072, 3072
+	DockHost:
+		Type: Unload
+		MaxQueueLength: 5
+		DockOffset: 0,2048,0
+		DockAngle: 0
+
+gla_barracks:   # every footprint cell blocks ground units
+	Building:
+		Footprint: xxx== xxx== xxx== =====
+	Exit@1:
+		ExitCell: 0,3
+	Exit@2:
+		ExitCell: 1,3
+
+gla_blackmarket:   # every footprint cell blocks ground units
+	Building:
+		Footprint: xx== xx== xx== ====
+
+gla_commandcenter:   # stock 65 x 65: 28 cells inside the stock box turned onto the grid (margin 17), 8 x 6 box
+	Building:
+		Dimensions: 9, 7
+		Footprint: ___xx___= __xxxx__= xxxxxxxx= xxxxxxxx= _=xxxx__= ___xx___= =========
+		LocalCenterOffset: -512, -512, 0
+	HitShape:
+		Type: Polygon
+			Points: 3875,-6, 6,2505, -3875,6, -6,-2505
+	Selectable:
+		Bounds: 8192, 6144
+	Exit@1:
+		ExitCell: 1,4
+	RallyPoint:
+		Path: 5,6
+
+gla_scudstorm:   # stock 71 x 67: 32 cells inside the stock box turned onto the grid (margin 17), 10 x 6 box
+	Building:
+		Dimensions: 11, 7
+		Footprint: ____xx____= __xxxxxx__= _xxxxxxxx_= _xxxxxxxx_= __xxxxxx__= ____xx____= ===========
+		LocalCenterOffset: -512, -512, 0
+	HitShape:
+		Type: Polygon
+			Points: 4114,70, 126,2659, -4114,-70, -126,-2659
+	Selectable:
+		Bounds: 10240, 6144
+
+gla_supplystash_hole:   # stock GLA hole: gla_supplystash's footprint (the dead building's geometry), every cell blocking
+	Building:
+		Dimensions: 5, 5
+		Footprint: xxx== xxx== xxx== ===== =====
+		LocalCenterOffset: -1024, -1024, 0
+
+gla_blackmarket_hole:   # stock GLA hole: gla_blackmarket's footprint (the dead building's geometry), every cell blocking
+	Building:
+		Dimensions: 4, 4
+		Footprint: xx== xx== xx== ====
+		LocalCenterOffset: -1024, -512, 0
+
+gla_tunnelnetwork_hole:   # stock GLA hole: gla_tunnelnetwork's footprint (the dead building's geometry), every cell blocking
+	Building:
+		Dimensions: 4, 3
+		Footprint: xx== xx== ====
+		LocalCenterOffset: -1024, -512, 0
+
+gla_hole2x2:   # every cell blocking
+	Building:
+		Dimensions: 4, 5
+		Footprint: xx== xx== xx== ==== ====
+		LocalCenterOffset: -1024, -1024, 0
+
+gla_commandcenter_hole:   # stock GLA hole: gla_commandcenter's footprint (the dead building's geometry), every cell blocking
+	Building:
+		Dimensions: 9, 7
+		Footprint: ___xx___= __xxxx__= xxxxxxxx= xxxxxxxx= __xxxx__= ___xx___= =========
+		LocalCenterOffset: -512, -512, 0
+
+gla_scudstorm_hole:   # stock GLA hole: gla_scudstorm's footprint (the dead building's geometry), every cell blocking
+	Building:
+		Dimensions: 11, 7
+		Footprint: ____xx____= __xxxxxx__= _xxxxxxxx_= _xxxxxxxx_= __xxxxxx__= ____xx____= ===========
+		LocalCenterOffset: -512, -512, 0
+
+gla_palace_hole:   # stock GLA hole: gla_palace's footprint (the dead building's geometry), every cell blocking
+	Building:
+		Dimensions: 5, 5
+		Footprint: xxx== xxx== xxx== xxx== =====
+		LocalCenterOffset: -1024, -512, 0
+
+gla_stingersite_hole:   # stock GLA hole: gla_stingersite's footprint (the dead building's geometry), every cell blocking
+	Building:
+		Dimensions: 7, 5
+		Footprint: __xx__= _xxxx_= _xxxx_= __xx__= =======
+		LocalCenterOffset: -512, -512, 0
+
+gla_weaponsdealer:   # every footprint cell blocks ground units (stock blocks the factory's whole geometry); exits leave onto the row below
+	Building:
+		Footprint: xxxx== xxxx== xxxx== ======
+		LocalCenterOffset: -1024, -512, 0
+	Exit@1:
+		ExitCell: 2,3
+	Exit@2:
+		ExitCell: 2,3
+
+gla_barracks:
+	GeneralsHealth:
+		HP: 120000
+
+gla_blackmarket:
+	GeneralsHealth:
+		HP: 120000
+
+gla_commandcenter:
+	GeneralsHealth:
+		HP: 600000
+
+gla_palace:
+	GeneralsHealth:
+		HP: 360000
+
+gla_scudstorm:
+	GeneralsHealth:
+		HP: 480000
+	Armor@gen:
+		Type: GenStructureArmorTough_Concrete
+
+gla_supplystash:
+	GeneralsHealth:
+		HP: 240000
+	Armor@gen:
+		Type: GenStructureArmor_Concrete
+
+gla_weaponsdealer:
+	GeneralsHealth:
+		HP: 240000
+
+gla_scudstorm:
+	Armament@Power:
+		Weapon: gla_scudpower_gen
+
+gla_barracks:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+gla_blackmarket:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+gla_commandcenter:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+gla_palace:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+gla_supplystash:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+gla_weaponsdealer:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+gla_barracks:
+	ProductionQueue:
+		-BlockedAudio:
+
+gla_commandcenter:
+	ProductionQueue@Building:
+		-BlockedAudio:
+		CannotPlaceAudio: NoCanDo
+	ProductionQueue@Defense:
+		-BlockedAudio:
+		CannotPlaceAudio: NoCanDo
+
+gla_weaponsdealer:
+	ProductionQueue:
+		-BlockedAudio:
+
+gla_barracks:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+gla_barracks_hole:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_buildingexplode_genwh
+		Weapon: gla_buildingexplode_genwh
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	Building:
+		Dimensions: 5, 4
+		Footprint: xxx== xxx== xxx== =====
+		LocalCenterOffset: -1024, -512, 0
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	Voiced:
+		VoiceSet: GenBuildingDamageVoice
+
+gla_blackmarket:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+gla_blackmarket_hole:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_buildingexplode_genwh
+		Weapon: gla_buildingexplode_genwh
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	Voiced:
+		VoiceSet: GenBuildingDamageVoice
+
+gla_commandcenter:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+gla_commandcenter_hole:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_buildingexplode_genwh
+		Weapon: gla_buildingexplode_genwh
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	Voiced:
+		VoiceSet: GenBuildingDamageVoice
+
+gla_hole2x2:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_buildingexplode_genwh
+		Weapon: gla_buildingexplode_genwh
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	Voiced:
+		VoiceSet: GenBuildingDamageVoice
+
+gla_hole2x2defense:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_buildingexplode_genwh
+		Weapon: gla_buildingexplode_genwh
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	Voiced:
+		VoiceSet: GenBuildingDamageVoice
+
+gla_hole3x3:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_buildingexplode_genwh
+		Weapon: gla_buildingexplode_genwh
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	Voiced:
+		VoiceSet: GenBuildingDamageVoice
+
+gla_hole4x3:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_buildingexplode_genwh
+		Weapon: gla_buildingexplode_genwh
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	Voiced:
+		VoiceSet: GenBuildingDamageVoice
+
+gla_palace:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+gla_palace_hole:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_buildingexplode_genwh
+		Weapon: gla_buildingexplode_genwh
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	Voiced:
+		VoiceSet: GenBuildingDamageVoice
+
+gla_scudstorm:
+	Armament@Power2:
+		Weapon: gla_scudpower2_genwh
+	Armament@Power3:
+		Weapon: gla_scudpower3_genwh
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_bombtrucktoxexplosive_genwh
+		Weapon: gla_bombtrucktoxexplosive_genwh
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+gla_scudstorm_hole:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_buildingexplode_genwh
+		Weapon: gla_buildingexplode_genwh
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	Voiced:
+		VoiceSet: GenBuildingDamageVoice
+
+gla_stingersite_hole:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_buildingexplode_genwh
+		Weapon: gla_buildingexplode_genwh
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	Voiced:
+		VoiceSet: GenBuildingDamageVoice
+
+gla_supplystash:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+gla_supplystash_hole:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_buildingexplode_genwh
+		Weapon: gla_buildingexplode_genwh
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	Voiced:
+		VoiceSet: GenBuildingDamageVoice
+
+gla_tunnelnetwork_hole:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_buildingexplode_genwh
+		Weapon: gla_buildingexplode_genwh
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	Voiced:
+		VoiceSet: GenBuildingDamageVoice
+
+gla_weaponsdealer:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+gla_weaponsdealer_hole:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_buildingexplode_genwh
+		Weapon: gla_buildingexplode_genwh
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	Building:
+		Dimensions: 6, 4
+		Footprint: xxxx== xxxx== xxxx== ======
+		LocalCenterOffset: -1024, -512, 0
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	Voiced:
+		VoiceSet: GenBuildingDamageVoice
+
+gla_barracks:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Wood
+
+gla_blackmarket:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Wood
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured && !powerdown)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+
+gla_commandcenter:  # stock StructureArmorTough
+	Armor@gen:
+		Type: GenStructureArmorTough_Wood
+
+gla_palace:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Wood
+
+gla_scudstorm:  # stock StructureArmorTough
+	Armor@gen:
+		Type: GenStructureArmorTough_Concrete
+
+gla_supplystash:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Concrete
+
+gla_weaponsdealer:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Wood
+
+gla_scudstorm:  # GLAScudStorm FactionBuilding.ini 10950, not POWERED
+	-GrantConditionOnPowerState@LOWPOWER:
+
+gla_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+
+gla_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-1579), radar off on brown-out (Player.cpp 3268)
+	GrantConditionOnPowerState@RADARLOWPOWER:
+		Condition: radar-lowpower
+		ValidPowerStates: Low, Critical
+	ProvidesRadar:
+		RequiresCondition: !jammed && !disabled && !radar-lowpower
+	ProductionQueue@Building:
+		LowPowerModifier: 160
+		LimitedAudio: GenZHSilent
+		QueuedAudio: GenZHSilent
+		ReadyAudio: GenZHSilent
+	ProductionQueue@Defense:
+		LowPowerModifier: 160
+		LimitedAudio: GenZHSilent
+		QueuedAudio: GenZHSilent
+		ReadyAudio: GenZHSilent
+	AirstrikePower@anthrax:
+		SelectTargetSpeechNotification: GenZHSilent
+	DetonateWeaponPower@GLAmbush3:
+		SelectTargetSpeechNotification: GenZHSilent
+	DetonateWeaponPower@ToxinAmbush:
+		SelectTargetSpeechNotification: GenZHSilent
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+
+gla_weaponsdealer:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+
+gla_palace:
+	WithCargoSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+
+gla_scudstorm:
+	InfiltrateForSupportPowerReset:
+		InfiltratedNotification: BaseAttack
+
+gla_supplystash:
+	InfiltrateForCash:
+		InfiltratedNotification: CreditsStolen
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		Sound: ucreddna.aud
+		Volume: 0.3
+		Ui: True
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	Targetable@lotuscash:
+		TargetTypes: LotusCashHack
+		RequiresCondition: !build-incomplete && !untargetable
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+
+gla_scudstorm:
+	FireWarheadsOnDeath:
+		Weapon: gla_bombtrucktoxexplosive_genwh_rdnosnd
+		EmptyWeapon: gla_bombtrucktoxexplosive_genwh_rdnosnd
+	FireWarheadsOnDeath@exsnd_BuildingDie:
+		Weapon: generals_retaildeath_fx_buildingdie
+		EmptyWeapon: generals_retaildeath_fx_buildingdie
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+	Armament@Demo:
+		Weapon: GLASCUDPOWER_Demo
+		LocalOffset: 576, 576, 218, 576, -576, 218, -576, 576, 218, -576, -576, 218
+		LocalYaw: 0, 100
+		RequiresCondition: gla_demolitiongeneral
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured && !powerdown)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotag.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	GeneralsSuperweaponSpeech:
+		DetectedNotification: GenSWDetectedScudStorm
+		OwnLaunchNotification: GenScudStormLaunched
+		AllyLaunchNotification: GenSWAllyLaunchedScudStorm
+	GrantConditionOnPrerequisite@gla_demolitiongeneral:
+		Condition: gla_demolitiongeneral
+		Prerequisites: gla_demolitiongeneral
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+
+gla_supplystash:
+	BotRoles:
+		Roles: refinery

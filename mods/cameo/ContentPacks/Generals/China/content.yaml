@@ -1,0 +1,21 @@
+Rules:
+	ContentPacks|Generals/China/yaml/templates.yaml
+	ContentPacks|Generals/China/yaml/buildings.yaml
+	ContentPacks|Generals/China/yaml/defenses.yaml
+	ContentPacks|Generals/China/yaml/infantry.yaml
+	ContentPacks|Generals/China/yaml/vehicles.yaml
+	ContentPacks|Generals/China/yaml/aircraft.yaml
+	ContentPacks|Generals/China/yaml/naval.yaml
+	ContentPacks|Generals/China/yaml/upgrades.yaml
+	ContentPacks|Generals/China/yaml/promotions.yaml
+	ContentPacks|Generals/China/yaml/husks.yaml
+
+Weapons:
+	ContentPacks|Generals/China/yaml/weapons.yaml
+
+Sequences:
+	ContentPacks|Generals/China/yaml/sequences.yaml
+
+
+Voices:
+	ContentPacks|Generals/China/yaml/voices.yaml

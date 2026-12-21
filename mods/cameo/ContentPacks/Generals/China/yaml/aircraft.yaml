@@ -1,0 +1,1459 @@
+china_mig:
+	Inherits: ^generals_effects_raneutralplane
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@rearm: ^RearmableAircraft
+	Inherits@migspeed: ^MigSpeedUpgrade
+	-Health:
+	Buildable:
+		BuildDuration: 500
+		Queue: Aircraft, RAAircraft
+		BuildPaletteOrder: 50
+		Prerequisites: china_airfield, ~genmigprereq
+		Description: actor_china_mig.description
+	Valued:
+		Cost: 1200
+	Tooltip:
+		Name: actor_china_mig.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	GeneralsHealth:
+		HP: 16000
+	RevealsShroud:
+		Range: 7c0
+		Type: GroundPosition
+	Armament@1:
+		Weapon: china_migweapon
+		LocalOffset: 0,-1088,0, 0,1088,0
+		LocalYaw: -40, 24
+		PauseOnCondition: !ammo
+		RequiresCondition: !flameupgrade
+	Armament@2:
+		Weapon: Hellfire
+		LocalOffset: 0,1088,0, 0,-1088,0
+		LocalYaw: -40, 24
+		PauseOnCondition: !ammo
+		RequiresCondition: !flameupgrade
+	Armament@1b:
+		Weapon: china_migweaponblue
+		LocalOffset: 0,-1088,0, 0,1088,0
+		LocalYaw: -40, 24
+		PauseOnCondition: !ammo
+		RequiresCondition: flameupgrade
+	Armament@2b:
+		Weapon: Hellfire
+		LocalOffset: 0,1088,0, 0,-1088,0
+		LocalYaw: -40, 24
+		PauseOnCondition: !ammo
+		RequiresCondition: flameupgrade
+	AttackAircraft:
+		FacingTolerance: 20
+		PersistentTargeting: false
+		Voice: GenAttackSilent
+	Aircraft:
+		CruiseAltitude: 2560
+		InitialFacing: 192
+		TurnSpeed: 16
+		Speed: 223
+		RepulsionSpeed: 40
+		MaximumPitch: 56
+	AutoTarget:
+	AmmoPool:
+		Ammo: 8
+		AmmoCondition: ammo
+		ReloadDelay: 25
+	ReloadAmmoPool:
+		Delay: 25
+		Count: 1
+	Selectable:
+		Bounds: 1706, 1237, 0, 42
+	SelectionDecorations:
+	Contrail@1:
+		Offset: -1016,-1161,0
+	Contrail@2:
+		Offset: -1016,1161,0
+	SpawnActorOnDeath:
+		Actor: china_mig_husk
+	LeavesTrails:
+		Offsets: -853,0,171
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+		RequiresCondition: enable-smoke
+	ProducibleWithLevel:
+		Prerequisites: aircraft.upgraded
+	Voiced:
+		VoiceSet: GenCHMiGVoice
+	GrantConditionOnPrerequisite@china_upgrade_blacknapalm:
+		Condition: flameupgrade
+		Prerequisites: china_upgrade_blacknapalm
+	GrantConditionOnPrerequisite@china_upgrade_migarmor:
+		Condition: china_upgrade_migarmor
+		Prerequisites: china_upgrade_migarmor
+	DamageMultiplier@china_upgrade_migarmor:
+		RequiresCondition: china_upgrade_migarmor
+		Modifier: 75
+	ProductionCostMultiplier@china_tankgeneral:
+		Multiplier: 110
+		Prerequisites: china_tankgeneral
+		Queue: Vehicle, RAVehicle
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			400: rank-veteran
+			800: rank-veteran
+		LevelUpNotification: LevelUpRA2
+			WithAmmoPipsDecoration:
+	GrantConditionOnDamageState@SmokeTrail:
+		Condition: enable-smoke
+	RenderSprites:
+		PlayerPalette: generals
+
+china_tacticalnukemig:
+	Inherits: ^generals_effects_raneutralplane
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@rearm: ^RearmableAircraft
+	-Health:
+	Buildable:
+		Queue: Aircraft, RAAircraft
+		BuildPaletteOrder: 50
+		Prerequisites: china_airfield, ~china_nukegeneral
+		Description: actor_china_tacticalnukemig.description
+	Valued:
+		Cost: 1000
+	Tooltip:
+		Name: actor_china_tacticalnukemig.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	GeneralsHealth:
+		HP: 16000
+	RevealsShroud:
+		Range: 7c0
+		Type: GroundPosition
+	Armament@1:
+		Weapon: china_migweapon2
+		LocalOffset: 0,-640,0, 0,640,0
+		LocalYaw: -40, 24
+		PauseOnCondition: !ammo
+		RequiresCondition: !china_upgrade_tacticalnukemig
+	Armament@2:
+		Weapon: china_mignuke
+		LocalOffset: 0,-640,0, 0,640,0
+		LocalYaw: -40, 24
+		PauseOnCondition: !ammo
+		RequiresCondition: china_upgrade_tacticalnukemig
+	AttackAircraft:
+		FacingTolerance: 20
+		PersistentTargeting: false
+		Voice: Attack
+	Aircraft:
+		CruiseAltitude: 2560
+		InitialFacing: 192
+		TurnSpeed: 16
+		Speed: 223
+		RepulsionSpeed: 40
+		MaximumPitch: 56
+	AutoTarget:
+		InitialStance: HoldFire
+	AmmoPool:
+		Ammo: 2
+		AmmoCondition: ammo
+	ReloadAmmoPool:
+		Delay: 30
+		Count: 2
+		RequiresCondition: !china_upgrade_tacticalnukemig
+	Selectable:
+		Bounds: 1706, 1237, 0, 42
+	SelectionDecorations:
+	Contrail@1:
+		Offset: -598,-683,0
+	Contrail@2:
+		Offset: -598,683,0
+	SpawnActorOnDeath:
+		Actor: china_mig_husk
+	LeavesTrails:
+		Offsets: -853,0,171
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+		RequiresCondition: enable-smoke
+	Voiced:
+		VoiceSet: CHMiGVoice
+	GrantConditionOnPrerequisite@china_upgrade_migarmor:
+		Condition: china_upgrade_migarmor
+		Prerequisites: china_upgrade_migarmor
+	DamageMultiplier@china_upgrade_migarmor:
+		RequiresCondition: china_upgrade_migarmor
+		Modifier: 75
+	GrantConditionOnPrerequisite@china_upgrade_tacticalnukemig:
+		Condition: china_upgrade_tacticalnukemig
+		Prerequisites: china_upgrade_tacticalnukemig
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_mig
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+	GrantConditionOnDamageState@SmokeTrail:
+		Condition: enable-smoke
+
+china_helix:
+	Inherits: ^generals_effects_helicopter
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@detect: ^GenericAirDetector
+	Inherits@heliarmorupgrade: ^HeliArmorUpgrade
+	-Health:
+	Buildable:
+		BuildDuration: 1000
+		BuildPaletteOrder: 20
+		Prerequisites: china_airfield, ~genhelixprereq
+		Queue: Aircraft, RAAircraft
+		Description: actor_china_helix.description
+	Valued:
+		Cost: 1500
+	Tooltip:
+		Name: actor_china_helix.name
+		RequiresCondition: !gattlingaddon && !bunkeraddon && !bombaddon && !speakeraddon
+	Tooltip@2:
+		Name: actor_china_helix.name_2
+		RequiresCondition: gattlingaddon
+	Tooltip@3:
+		Name: actor_china_helix.name_3
+		RequiresCondition: bunkeraddon
+	Tooltip@4:
+		Name: actor_china_helix.name_4
+		RequiresCondition: bombaddon
+	Tooltip@5:
+		Name: actor_china_helix.name_5
+		RequiresCondition: speakeraddon
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	GeneralsHealth:
+		HP: 30000
+	RevealsShroud:
+		Range: 7c0
+		Type: GroundPosition
+	Armament@PRIMARY:
+		Weapon: china_helixmg
+		LocalOffset: 85,-213,-85, 85,213,-85
+		MuzzleSequence: muzzle
+		PauseOnCondition: !ammo
+		RequiresCondition: !bombaddon
+	AttackAircraft:
+		FacingTolerance: 20
+		PersistentTargeting: false
+		AttackType: Hover
+		Voice: Attack
+	Aircraft:
+		TurnSpeed: 4
+		Speed: 112
+	AutoTarget:
+	AmmoPool:
+		Ammo: 80
+		ReloadDelay: 8
+		AmmoCondition: ammo
+	Cargo:
+		Types: Infantry, Hacker, Fremen, Vehicle
+		MaxWeight: 5
+		AfterLoadDelay: 0
+		BeforeUnloadDelay: 0
+		AfterUnloadDelay: 0
+		LoadedCondition: loaded
+	SelectionDecorations:
+	WithMuzzleOverlay:
+	SpawnActorOnDeath:
+		Actor: china_helix_husk
+	LeavesTrails:
+		Offsets: -427,0,0
+		Image: smokey
+		MovingInterval: 3
+		StationaryInterval: 3
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+		RequiresCondition: enable-smoke
+	ProducibleWithLevel:
+		Prerequisites: aircraft.upgraded
+	Selectable:
+		DecorationBounds: 1621, 1365
+	Voiced:
+		VoiceSet: GenCHHelixVoice
+	ReloadAmmoPool:
+		Delay: 39
+		Count: 4
+	Production:
+		Produces: Helix.CHINA
+		RequiresCondition: !gattlingaddon && !bunkeraddon && !bombaddon && !speakeraddon
+	ProductionQueue:
+		Type: Helix.CHINA
+		Group: Unit
+		QueueLimit: 1
+		ItemLimit: 1
+		DisplayOrder: 0
+	ProvidesPrerequisite@techtreehack:
+		Prerequisite: hasaddonable
+	GrantConditionOnProduction@gattling:
+		Condition: gattlingaddon
+		Actors: china_helixgattlingturret_plug
+	Armament@GATTLING:
+		Weapon: china_gattlingturret
+		LocalOffset: 85,-213,-85, 85,213,-85
+		MuzzleSequence: muzzle
+		PauseOnCondition: !ammo
+		RequiresCondition: gattlingaddon
+	Armament@GATTLINGAA:
+		Weapon: china_gattlingturret_aa
+		LocalOffset: 85,-213,-85, 85,213,-85
+		MuzzleSequence: muzzle
+		PauseOnCondition: !ammo
+		RequiresCondition: gattlingaddon
+	ReloadDelayMultiplier@GATTLING:
+		Modifier: 45
+		RequiresCondition: gattlingaddon
+	GrantConditionOnProduction@bunker:
+		Condition: bunkeraddon
+		Actors: china_helixbunker_plug
+	Armament@BUNKER1:
+		Name: secondary
+		Weapon: china_guardrifleoverlord
+		LocalOffset: 85,-213,-85, 85,213,-85
+		MuzzleSequence: muzzle
+		RequiresCondition: bunkeraddon
+	Armament@BUNKER2:
+		Name: secondary
+		Weapon: china_guardrifleoverlord
+		LocalOffset: 85,-213,-85, 85,213,-85
+		MuzzleSequence: muzzle
+		RequiresCondition: bunkeraddon && loaded >= 1
+	Armament@BUNKER3:
+		Name: secondary
+		Weapon: china_guardrifleoverlord
+		LocalOffset: 85,-213,-85, 85,213,-85
+		MuzzleSequence: muzzle
+		RequiresCondition: bunkeraddon && loaded >= 2
+	Armament@BUNKER4:
+		Name: secondary
+		Weapon: china_guardrifleoverlord
+		LocalOffset: 85,-213,-85, 85,213,-85
+		MuzzleSequence: muzzle
+		RequiresCondition: bunkeraddon && loaded >= 3
+	Armament@BUNKER5:
+		Name: secondary
+		Weapon: china_tankhunteroverlord
+		LocalOffset: 85,-213,-85, 85,213,-85
+		RequiresCondition: bunkeraddon
+	Armament@BUNKER6:
+		Name: secondary
+		Weapon: china_tankhunteroverlord
+		LocalOffset: 85,-213,-85, 85,213,-85
+		RequiresCondition: bunkeraddon && loaded >= 4
+	ReloadDelayMultiplier@BUNKER:
+		Modifier: 90
+		RequiresCondition: bunkeraddon
+	GrantConditionOnProduction@BOMB:
+		Condition: bombaddon
+		Actors: china_helixnapalmbomb_plug, china_helixnukebomb_plug
+	Armament@BOMB:
+		Name: secondary
+		Weapon: generals_ra2kirovbomb
+		LocalOffset: 85,-213,-85, 85,213,-85
+		MuzzleSequence: muzzle
+		RequiresCondition: bombaddon && !china_nukegeneral
+	Armament@NUKE:
+		Name: secondary
+		Weapon: china_helixnuke
+		LocalOffset: 85,-213,-85, 85,213,-85
+		MuzzleSequence: muzzle
+		RequiresCondition: bombaddon && china_nukegeneral
+	ReloadDelayMultiplier@BOMB:
+		Modifier: 200
+		RequiresCondition: bombaddon
+	GrantConditionOnProduction@speaker:
+		Condition: speakeraddon
+		Actors: china_helixpropagandaspeaker_plug
+	ProximityExternalCondition@PropagandaEffect:
+		Range: 6000
+		ValidRelationships: Ally
+		Condition: PropagandaEffect
+		RequiresCondition: speakeraddon && !disabled
+	WithRangeCircle@propaganda:
+		Range: 6000
+		Type: propaganda
+		Color: 55BBFF
+		RequiresCondition: speakeraddon && !disabled
+	DetectCloaked:
+		RequiresCondition: !disabled && gattlingaddon
+	GrantConditionOnPrerequisite@china_nukegeneral:
+		Condition: china_nukegeneral
+		Prerequisites: china_nukegeneral
+	ProductionCostMultiplier@china_tankgeneral:
+		Multiplier: 110
+		Prerequisites: china_tankgeneral
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			400: rank-veteran
+			800: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+	GrantConditionOnDamageState@SmokeTrail:
+		Condition: enable-smoke
+	RenderSprites:
+		PlayerPalette: generals
+
+	WithIdleOverlay@ROTORAIR:
+		Sequence: rotor
+		RequiresCondition: airborne
+	WithIdleOverlay@ROTORGROUND:
+		Sequence: slow-rotor
+		RequiresCondition: !airborne
+	WithIdleOverlay@ROTORAIR_REAR:
+		Sequence: rotor2
+		RequiresCondition: airborne
+	WithIdleOverlay@ROTORGROUND_REAR:
+		Sequence: slow-rotor2
+		RequiresCondition: !airborne
+
+china_kingraptor:
+	Inherits: usa_kingraptor
+	Valued:
+		Cost: 950   # A154 cost g (tools/set-generals-cost-a154g.py, 2026-12-11): keeps china_kingraptor at today's cost (usa_kingraptor now costs 1100)
+	Buildable:
+		Queue: Aircraft, RAAircraft
+		BuildPaletteOrder: 50
+		# Carried NO positive faction scope, so it sat greyed in every faction's
+		# palette. Every comparable unit has one: china_mig `~genmigprereq`,
+		# china_redguard `~chselected`, usa_raptor `~usaselected`.
+		Prerequisites: china_airfield, ~china_commandcenterleang
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_kingraptor
+	GrantConditionOnPrerequisite@china_upgrade_migarmor:
+		Condition: china_upgrade_migarmor
+		Prerequisites: china_upgrade_migarmor
+	DamageMultiplier@china_upgrade_migarmor:
+		RequiresCondition: china_upgrade_migarmor
+		Modifier: 75
+
+china_leanghelix:
+	Inherits: china_helix
+	Buildable:
+		BuildDuration: 1000
+		Queue: Aircraft, RAAircraft
+		BuildPaletteOrder: 30
+		Prerequisites: china_leangairfield, ~leangselected
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_helix
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			400: rank-veteran
+			800: rank-veteran
+
+china_aurora:
+	Inherits: usa_aurora
+	Buildable:
+		Queue: Aircraft, RAAircraft
+		BuildPaletteOrder: 60
+		# Carried NO positive faction scope, so it sat greyed in every faction's
+		# palette. Every comparable unit has one: china_mig `~genmigprereq`,
+		# china_redguard `~chselected`, usa_raptor `~usaselected`.
+		Prerequisites: china_airfield, ~china_commandcenterleang
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_aurora
+	GrantConditionOnPrerequisite@china_upgrade_migarmor:
+		Condition: china_upgrade_migarmor
+		Prerequisites: china_upgrade_migarmor
+	DamageMultiplier@china_upgrade_migarmor:
+		RequiresCondition: china_upgrade_migarmor
+		Modifier: 75
+
+china_chaff:
+	Inherits@1: ^ExistsInWorld
+	Inherits@2: ^SpriteActor
+	-UpdatesPlayerStatistics:
+	RenderSprites:
+	-QuantizeFacingsFromSequence:
+	BodyOrientation:
+		QuantizedFacings: 32
+	OwnerLostAction:
+		Action: Kill
+	HiddenUnderFog:
+		Type: CenterPosition
+	HitShape:
+	Interactable:
+	WithSpriteControlGroupDecoration:
+	WithSpriteBody:
+		Sequence: idle
+		ForceToGround: true
+	Aircraft:
+		CruiseAltitude: 1
+		Speed: 5
+		Repulsable: false
+		VTOL: true
+		CanHover: true
+		CanSlide: true
+		CanForceLand: false
+	RevealsShroud:
+		Range: 5c0
+		Type: CenterPosition
+	JamsMissiles:
+		Range: 4c0
+	RejectsOrders:
+	Wanders:
+		WanderMoveRadius: 5
+	KillsSelf:
+		RemoveInstead: true
+		Delay: 300
+
+china_jetmignapalmstriker:
+	Inherits: ^GeneralsCopy_ra1_badger  # A143 row 26: was ra1_badger
+	-Health:
+	GeneralsHealth:
+		HP: 150000
+	AttackBomber:
+		FacingTolerance: 32
+	Armament:
+		Weapon: china_badger
+	Aircraft:
+		CruiseAltitude: 2240
+		TurnSpeed: 28
+		Speed: 196
+	RenderSprites:
+		Image: china_badger
+	SpawnActorOnDeath:
+		Actor: china_badger_husk
+
+
+
+
+
+#########################################
+#           CHINA SPECIAL
+#########################################
+
+# Retail flight and ship loops (tools/wire-retail-ambient-loops.py, A14, D80): the engine's AmbientSound loops when no Interval is set.
+# One node per actor under its own key so it does not collide with the AmbientSound nodes the Generals templates already carry.
+china_aurora:
+	AmbientSound@retailloop:
+		SoundFiles: vaurlo2a.wav, vaurlo2b.wav, vaurlo2c.wav
+		Volume: 0.7
+		RequiresCondition: airborne
+
+china_helix:
+	AmbientSound@retailloop:
+		SoundFiles: vhello2a.wav, vhello2b.wav, vhello2c.wav, vhello2d.wav
+		Volume: 0.85
+		RequiresCondition: airborne
+
+china_kingraptor:
+	AmbientSound@retailloop:
+		SoundFiles: vraplo2a.wav, vraplo2b.wav, vraplo2c.wav
+		Volume: 0.6
+		RequiresCondition: airborne
+
+china_leanghelix:
+	AmbientSound@retailloop:
+		SoundFiles: vhello2a.wav, vhello2b.wav, vhello2c.wav, vhello2d.wav
+		Volume: 0.85
+		RequiresCondition: airborne
+
+china_mig:
+	AmbientSound@retailloop:
+		SoundFiles: vmiglo2a.wav, vmiglo2b.wav, vmiglo2c.wav
+		Volume: 0.55
+		RequiresCondition: airborne
+
+china_helix:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+china_mig:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+		PipCount: 4
+		Position: BottomLeft
+		RequiresSelection: True
+
+china_tacticalnukemig:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+china_helix:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_helicopterstartdeath
+		EmptyWeapon: generals_retaildeath_fx_helicopterstartdeath
+		Type: CenterPosition
+
+china_leanghelix:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_helicopterstartdeath
+		EmptyWeapon: generals_retaildeath_fx_helicopterstartdeath
+		Type: CenterPosition
+
+# Aircraft effects as retail (tools/fix-aircraft-effects.py, A53, 2026-11-22): afterburner flare at take-off, damage fire, black engine trails.
+china_mig:
+	WithIdleOverlay@AFTERBURNER1:
+		Image: generals_jetflare
+		Sequence: idle
+		Offset: -472,26,51
+		RequiresCondition: jetafterburner
+	WithIdleOverlay@AFTERBURNER2:
+		Image: generals_jetflare
+		Sequence: idle
+		Offset: -472,-27,51
+		RequiresCondition: jetafterburner
+
+# Helix exhaust as stock (tools/fix-helix-exhaust.py, A67, 2026-11-23): ChinaAir.ini MOVING ParticleSysBone SMOKE01 and SMOKE02 HelixExhaust (ParticleSystem.ini 49681); bones from jet-bone-offsets.json china_helix.
+china_helix:
+	LeavesTrails@EXHAUST1:
+		Offsets: -335,161,426
+		Image: china_helixsmoke
+		MovingInterval: 2
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+		RequiresCondition: cruising
+	LeavesTrails@EXHAUST2:
+		Offsets: -335,-165,426
+		Image: china_helixsmoke
+		MovingInterval: 2
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+		RequiresCondition: cruising
+
+# Kept support powers fly their stock planes (tools/fix-stock-planes.py, 2026-11-24, K: "Looks right, switch"); stock lines in the tool's docstring.
+china_jetmignapalmstriker:
+	RenderSprites:
+		Image: china_jetmignapalmstriker
+		PlayerPalette: generals
+	Aircraft:
+		Speed: 189
+	GeneralsHealth:
+		HP: 24000
+	Tooltip:
+		Name: actor_china_jetmignapalmstriker.name
+
+china_helix:
+	Aircraft:
+		CruiseAltitude: 2560
+
+# china_leanghelix: CruiseAltitude 3000 -> 2560 (stock PreferredHeight 100)
+
+china_leanghelix:
+	Aircraft:
+		CruiseAltitude: 2560
+
+# Pack balance multipliers set to stock (tools/fix-balance-multipliers-a60.py, 2026-11-26; rows in roster/data/k-balance-multipliers-short-2026-11-24.txt).
+china_helix:
+	-ReloadDelayMultiplier@GATTLING:
+	-ReloadDelayMultiplier@BOMB:
+
+# China MiG afterburner flares for its sheet at k (tools/fix-mig-flare-k.py, 2026-11-28; A63 measure on the batch 1b sheet)
+china_mig:
+	WithIdleOverlay@AFTERBURNER1:
+		Offset: -529,29,57
+	WithIdleOverlay@AFTERBURNER2:
+		Offset: -529,-30,57
+
+# China carpet bomb flies the stock Chinese bomber (tools/fix-china-carpet-bomber.py, 2026-11-28). Zero Hour SpecialPowerObjects.ini:
+#   231 Object ChinaJetCarpetBomber; 236 Model NVCBomber; 245 DAMAGED Model NVCBomber_D; ArmorSet AirplaneArmor; 335 MaxHealth 1000.0;
+#   353 Locomotor = SET_NORMAL B52Locomotor (Locomotor.ini 2290-2292, Speed 125); ParticleSysBone Engine01-04 JetBlackTrailThin, WingTip01/02
+#   JetContrailThin; DAMAGED Smoke01 and Smoke03 JetFireLarge and JetSmokeLarge (NVCBomber has SMOKE01 and SMOKE02 only, so stock draws
+#   Smoke01 alone).
+# HP and Speed are usa_jetb52's converted values: AmericaJetB52 (AmericaAir.ini 966) has the same MaxHealth 1000.0 and B52Locomotor.
+# Effect offsets: NVCBomber bones (stock W3D hierarchy, tools/jet-bone-offsets.py bones()) relative to the render pivot, at the sheet's
+# 1.846 px a model unit = 39.38 wu (roster/data/sweep-2026-11-28/a22-nvcbomber-bones.json); they replace the cargo plane's inherited ones.
+# Bomb armaments, ammo and the husk stay inherited from usa_cargoplane_carpet (weapons: A93; husk: A85 batch 5).
+# PlayerPalette: generals (2026-12-03, QA of the first carpet film): usa_cargoplane draws through PlayerPalette raplayer, but every Generals sheet is indexed in the shared
+# Generals palette (china_mig and usa_raptor say PlayerPalette: generals); through raplayer the bomber was drawn as green and blue noise.
+china_jetcarpetbomber:
+	Inherits: usa_cargoplane_carpet
+	RenderSprites:
+		Image: china_jetcarpetbomber
+		PlayerPalette: generals
+	GeneralsHealth:
+		HP: 120000
+	Aircraft:
+		Speed: 148
+	Contrail@1:
+		Offset: -808,2565,323
+	Contrail@2:
+		Offset: -806,-2567,323
+	Contrail@ENG1:
+		Offset: 131,1581,92
+	Contrail@ENG2:
+		Offset: 592,826,92
+	Contrail@ENG3:
+		Offset: 592,-805,92
+	Contrail@ENG4:
+		Offset: 122,-1591,92
+	WithIdleOverlay@JETFIRE1:
+		Offset: 562,-771,373
+	-WithIdleOverlay@JETFIRE2:
+	LeavesTrails@0:
+		Offsets: 562,-771,373
+	-LeavesTrails@1:
+
+china_jetcarpetbomber:
+	Contrail@1:
+		Offset: -664,2107,247
+	Contrail@2:
+		Offset: -662,-2108,247
+	Contrail@ENG1:
+		Offset: 107,1298,69
+	Contrail@ENG2:
+		Offset: 486,678,69
+	Contrail@ENG3:
+		Offset: 486,-661,69
+	Contrail@ENG4:
+		Offset: 100,-1307,69
+
+china_aurora:
+	Contrail@1:
+		Offset: -359,-531,68
+	Contrail@2:
+		Offset: -357,532,68
+
+china_jetmignapalmstriker:
+	Contrail@1:
+		Offset: -320,376,52
+	Contrail@2:
+		Offset: -320,-377,52
+
+china_kingraptor:
+	Contrail@1:
+		Offset: -349,-465,48
+	Contrail@2:
+		Offset: -348,465,48
+
+china_mig:
+	Contrail@1:
+		Offset: -320,-377,52
+	Contrail@2:
+		Offset: -320,376,52
+
+china_tacticalnukemig:
+	Contrail@1:
+		Offset: -320,-377,52
+	Contrail@2:
+		Offset: -320,376,52
+
+china_aurora:
+	Rearmable:
+		RearmActors: dummy_dock, td_gdi_helipad, td_nod_helipad, ra1_allies_helipad, ra1_soviets_airfield, ra1_soviets_largesovietairfield, japan_japaneseairfield, ixian_launchpad, ra2_allies_airforcecommandhq, ra2_soviets_airfield, asianalliance_airforcecommand, steelconsortium_consortiumairpad, latinsyndicate_airstation, naxis_airfield, tkm_airpad, ts_gdi_helipad, forgotten_helipad, ts_nod_helipad, cabal_helipad, usa_airfield, china_airfield, china_leangairfield
+	ReloadAmmoPool:
+		PauseOnCondition: airborne
+
+china_kingraptor:
+	Rearmable:
+		RearmActors: dummy_dock, td_gdi_helipad, td_nod_helipad, ra1_allies_helipad, ra1_soviets_airfield, ra1_soviets_largesovietairfield, japan_japaneseairfield, ixian_launchpad, ra2_allies_airforcecommandhq, ra2_soviets_airfield, asianalliance_airforcecommand, steelconsortium_consortiumairpad, latinsyndicate_airstation, naxis_airfield, tkm_airpad, ts_gdi_helipad, forgotten_helipad, ts_nod_helipad, cabal_helipad, usa_airfield, china_airfield
+	ReloadAmmoPool:
+		PauseOnCondition: airborne
+
+china_mig:
+	Rearmable:
+		RearmActors: dummy_dock, td_gdi_helipad, td_nod_helipad, ra1_allies_helipad, ra1_soviets_airfield, ra1_soviets_largesovietairfield, japan_japaneseairfield, ixian_launchpad, ra2_allies_airforcecommandhq, ra2_soviets_airfield, asianalliance_airforcecommand, steelconsortium_consortiumairpad, latinsyndicate_airstation, naxis_airfield, tkm_airpad, ts_gdi_helipad, forgotten_helipad, ts_nod_helipad, cabal_helipad, usa_airfield, china_airfield
+	ReloadAmmoPool:
+		PauseOnCondition: airborne
+
+china_tacticalnukemig:
+	Rearmable:
+		RearmActors: dummy_dock, td_gdi_helipad, td_nod_helipad, ra1_allies_helipad, ra1_soviets_airfield, ra1_soviets_largesovietairfield, japan_japaneseairfield, ixian_launchpad, ra2_allies_airforcecommandhq, ra2_soviets_airfield, asianalliance_airforcecommand, steelconsortium_consortiumairpad, latinsyndicate_airstation, naxis_airfield, tkm_airpad, ts_gdi_helipad, forgotten_helipad, ts_nod_helipad, cabal_helipad, usa_airfield, china_airfield
+	ReloadAmmoPool:
+		PauseOnCondition: airborne
+
+china_aurora:
+	ChangesHealth@outofammo:
+		Step: 0
+		PercentageStep: -10
+		Delay: 30
+		StartIfBelow: 101
+		RequiresCondition: !ammo && airborne && !has-airfield
+	GrantConditionOnPrerequisite@airfield1:
+		Prerequisites: usa_airfield
+		Condition: has-airfield
+	GrantConditionOnPrerequisite@airfield2:
+		Prerequisites: china_airfield
+		Condition: has-airfield
+	ReloadAmmoPool:
+		Delay: 240
+
+china_kingraptor:
+	ChangesHealth@outofammo:
+		Step: 0
+		PercentageStep: -10
+		Delay: 30
+		StartIfBelow: 101
+		RequiresCondition: !ammo && airborne && !has-airfield
+	GrantConditionOnPrerequisite@airfield1:
+		Prerequisites: usa_airfield
+		Condition: has-airfield
+	GrantConditionOnPrerequisite@airfield2:
+		Prerequisites: china_airfield
+		Condition: has-airfield
+	ReloadAmmoPool:
+		Delay: 40
+
+china_mig:
+	ChangesHealth@outofammo:
+		Step: 0
+		PercentageStep: -10
+		Delay: 30
+		StartIfBelow: 101
+		RequiresCondition: !ammo && airborne && !has-airfield
+	GrantConditionOnPrerequisite@airfield1:
+		Prerequisites: usa_airfield
+		Condition: has-airfield
+	GrantConditionOnPrerequisite@airfield2:
+		Prerequisites: china_airfield
+		Condition: has-airfield
+	ReloadAmmoPool:
+		Delay: 30
+
+china_tacticalnukemig:
+	ChangesHealth@outofammo:
+		Step: 0
+		PercentageStep: -10
+		Delay: 30
+		StartIfBelow: 101
+		RequiresCondition: !ammo && airborne && !has-airfield
+	GrantConditionOnPrerequisite@airfield1:
+		Prerequisites: usa_airfield
+		Condition: has-airfield
+	GrantConditionOnPrerequisite@airfield2:
+		Prerequisites: china_airfield
+		Condition: has-airfield
+	ReloadAmmoPool:
+		Delay: 120
+
+china_aurora:
+	RunwayJet:
+		TakeOffWhenMade: true
+	Aircraft:
+		TakeOffOnCreation: false
+
+china_kingraptor:
+	RunwayJet:
+		TakeOffWhenMade: true
+	Aircraft:
+		TakeOffOnCreation: false
+
+china_mig:
+	RunwayJet:
+		TakeOffWhenMade: true
+	Aircraft:
+		TakeOffOnCreation: false
+
+china_tacticalnukemig:
+	RunwayJet:
+		TakeOffWhenMade: true
+	Aircraft:
+		TakeOffOnCreation: false
+
+china_helix:
+	Selectable:
+		Bounds: 2496, 2104
+		DecorationBounds: 2432, 1365
+
+china_leanghelix:
+	Selectable:
+		Bounds: 2496, 2104
+		DecorationBounds: 2432, 1365
+
+china_mig:
+	Selectable:
+		Bounds: 1352, 984, 0, 32
+	HitShape:
+		Type: Circle
+			Radius: 390
+
+china_tacticalnukemig:
+	Selectable:
+		Bounds: 1352, 984, 0, 32
+
+china_aurora:
+	Buildable:
+		Description: actor_china_aurora.description
+
+china_kingraptor:
+	Buildable:
+		Description: actor_china_kingraptor.description
+
+china_mig:
+	Buildable:
+		Description: actor_china_mig.description
+
+china_helix:
+	GeneralsHealth:
+		HP: 36000
+	Armor@gen:
+		Type: GenChinookArmor_Light
+
+china_kingraptor:
+	GeneralsHealth:
+		HP: 19200
+	Armor@gen:
+		Type: GenAirplaneArmor_Light
+
+china_leanghelix:
+	GeneralsHealth:
+		HP: 36000
+	Armor@gen:
+		Type: GenChinookArmor_Light
+
+china_mig:
+	GeneralsHealth:
+		HP: 19200
+	Armor@gen:
+		Type: GenAirplaneArmor_Light
+
+china_helix:
+	Armament@GATTLING:
+		Weapon: china_gattlingturret_helixminigunweapon
+
+china_kingraptor:
+	Armament@AG:
+		Weapon: usa_raptormissileag
+
+china_leanghelix:
+	Armament@GATTLING:
+		Weapon: china_gattlingturret_helixminigunweapon
+
+china_mig:
+	-Armament@2:
+	-Armament@2b:
+
+china_helix:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_gendeath0
+		Weapon: generals_heliexplode_gendeath0
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_gendeath0
+
+china_kingraptor:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_gendeath0
+		Weapon: generals_heliexplode_gendeath0
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_gendeath0
+
+china_leanghelix:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_gendeath0
+		Weapon: generals_heliexplode_gendeath0
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_gendeath0
+
+china_mig:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_gendeath0
+		Weapon: generals_heliexplode_gendeath0
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_gendeath0
+
+china_aurora:
+	RunwayJet:
+		InHangarCondition: jetinhangar
+	WithShadow:
+		RequiresCondition: enable-shadows && !jetinhangar
+
+china_kingraptor:
+	RunwayJet:
+		InHangarCondition: jetinhangar
+	WithShadow:
+		RequiresCondition: enable-shadows && !jetinhangar
+
+china_mig:
+	RunwayJet:
+		InHangarCondition: jetinhangar
+	WithShadow:
+		RequiresCondition: enable-shadows && !jetinhangar
+
+china_tacticalnukemig:
+	RunwayJet:
+		InHangarCondition: jetinhangar
+	WithShadow:
+		RequiresCondition: enable-shadows && !jetinhangar
+
+china_aurora:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_helix:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_jetmignapalmstriker:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_kingraptor:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_leanghelix:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_mig:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_tacticalnukemig:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_aurora:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_helix:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_jetmignapalmstriker:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_kingraptor:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_leanghelix:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_mig:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_tacticalnukemig:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_helix:
+	-WithShadow:
+	WithGroundShadow:
+		RequiresCondition: enable-shadows
+
+china_helix:
+	Armament@BOMB:
+		Weapon: china_ra2kirovbomb_genwh
+
+china_jetmignapalmstriker:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_genwh
+		Weapon: generals_heliexplode_genwh
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_genwh
+
+china_leanghelix:
+	Armament@BOMB:
+		Weapon: china_ra2kirovbomb_genwh
+
+china_tacticalnukemig:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_genwh
+		Weapon: generals_heliexplode_genwh
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_genwh
+
+china_helix:  # stock ChinookArmor
+	Armor@gen:
+		Type: GenChinookArmor_Light
+
+china_kingraptor:  # stock AirplaneArmor
+	Armor@gen:
+		Type: GenAirplaneArmor_Light
+
+china_leanghelix:  # stock ChinookArmor
+	Armor@gen:
+		Type: GenChinookArmor_Light
+
+china_mig:  # stock AirplaneArmor
+	Armor@gen:
+		Type: GenAirplaneArmor_Light
+
+china_mig:
+
+china_tacticalnukemig:
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	Guard:
+		Voice: Guard
+	VehicleStolenNotice:
+
+china_helix:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+china_leanghelix:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+china_helix:
+	Cargo:
+		UnloadVoice: Unload
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	VehicleStolenNotice:
+	WithCargoSounds:
+		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
+		ExitSounds: vhumexia.wav, vhumexib.wav, vhumexic.wav
+
+china_kingraptor:
+	Armament@AA:
+		Voice: AttackAir
+
+china_leanghelix:
+	Cargo:
+		UnloadVoice: Unload
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	VehicleStolenNotice:
+	Voiced:
+		VoiceSet: GenCHHelixVoice
+	WithCargoSounds:
+		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
+		ExitSounds: vhumexia.wav, vhumexib.wav, vhumexic.wav
+
+china_aurora:
+	Aircraft:
+		LandingSounds: gjetskia.aud, gjetskib.aud
+	DeathSounds@jetfalling:
+		Voice: Die
+		RequiresCondition: airborne && !chronobeamed
+	FireWarheadsOnDeath@jetcrash:
+		Weapon: RetailJetCrash
+		EmptyWeapon: RetailJetCrash
+		Type: CenterPosition
+		RequiresCondition: airborne && !chronobeamed
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsEjectPilot@vet1:
+		PilotActor: usa_pilot
+		RequiresCondition: rank-veteran == 1
+		Voice: Eject
+	GeneralsEjectPilot@vet2:
+		PilotActor: usa_pilot_lvl2
+		RequiresCondition: rank-veteran == 2
+		Voice: Eject
+	GeneralsEjectPilot@vet3:
+		PilotActor: usa_pilot_lvl3
+		RequiresCondition: rank-veteran == 3
+		Voice: Eject
+	GeneralsEventVoices:
+		LowFuelVoice: LowFuel
+	VehicleStolenNotice:
+	Voiced:
+		VoiceSet: GenUSAAuroraVoice
+
+china_kingraptor:
+	Aircraft:
+		LandingSounds: gjetskia.aud, gjetskib.aud
+	DeathSounds@jetfalling:
+		Voice: Die
+		RequiresCondition: airborne && !chronobeamed
+	FireWarheadsOnDeath@jetcrash:
+		Weapon: RetailJetCrash
+		EmptyWeapon: RetailJetCrash
+		Type: CenterPosition
+		RequiresCondition: airborne && !chronobeamed
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsEjectPilot@vet1:
+		PilotActor: usa_pilot
+		RequiresCondition: rank-veteran == 1
+		Voice: Eject
+	GeneralsEjectPilot@vet2:
+		PilotActor: usa_pilot_lvl2
+		RequiresCondition: rank-veteran == 2
+		Voice: Eject
+	GeneralsEjectPilot@vet3:
+		PilotActor: usa_pilot_lvl3
+		RequiresCondition: rank-veteran == 3
+		Voice: Eject
+	GeneralsEventVoices:
+		LowFuelVoice: LowFuel
+	Guard:
+		Voice: Guard
+	VehicleStolenNotice:
+	Voiced:
+		VoiceSet: GenKingRaptorVoice
+
+china_mig:
+	Aircraft:
+		LandingSounds: gjetskia.aud, gjetskib.aud
+	DeathSounds@jetfalling:
+		Voice: Die
+		RequiresCondition: airborne && !chronobeamed
+	FireWarheadsOnDeath@jetcrash:
+		Weapon: RetailJetCrash
+		EmptyWeapon: RetailJetCrash
+		Type: CenterPosition
+		RequiresCondition: airborne && !chronobeamed
+	GeneralsAttackAirVoice:
+		AttackAirVoice: AttackAir
+		AttackVoice: Attack
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	Guard:
+		Voice: Guard
+	VehicleStolenNotice:

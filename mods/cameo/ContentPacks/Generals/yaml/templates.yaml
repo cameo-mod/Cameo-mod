@@ -1,0 +1,2890 @@
+# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
+^Generals_APBulletUpgrade:
+	GrantConditionOnPrerequisite@gla_upgrade_armorpiercingbullets:
+		Condition: bulletsupgrade
+		Prerequisites: gla_upgrade_armorpiercingbullets
+	FirepowerMultiplier@gla_upgrade_armorpiercingbullets:
+		RequiresCondition: bulletsupgrade
+		Modifier: 125
+
+# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
+
+^Generals_DemolitionUpgrade:
+	GrantConditionOnPrerequisite@demolition:
+		Condition: gladeathbomb
+		Prerequisites: gla_upgrade_demolition
+	FireWarheadsOnDeath@demolition:
+		Weapon: GLDemolitionExplode
+		EmptyWeapon: GLDemolitionExplode
+		RequiresCondition: gladeathbomb && !chronobeamed
+
+# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
+
+^Generals_USACompositeArmorUpgrade:
+	GrantConditionOnPrerequisite@usa_upgrade_compositearmor:
+		Condition: usa_upgrade_compositearmor
+		Prerequisites: usa_upgrade_compositearmor
+	DamageMultiplier@usa_upgrade_compositearmor:
+		RequiresCondition: usa_upgrade_compositearmor
+		Modifier: 80
+
+# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
+
+^Generals_CountermeasuresUpgrade:
+	GrantConditionOnPrerequisite@usa_upgrade_countermeasures:
+		Condition: usa_upgrade_countermeasures
+		Prerequisites: usa_upgrade_countermeasures
+	SpeedMultiplier@usa_upgrade_countermeasures:
+		RequiresCondition: usa_upgrade_countermeasures
+		Modifier: 110
+	DamageMultiplier@usa_upgrade_countermeasures:
+		RequiresCondition: usa_upgrade_countermeasures
+		Modifier: 75
+
+# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
+
+^Generals_GLAFortifiable:
+	Inherits@gensound: ^GeneralsDamageBuilding
+	GrantConditionOnPrerequisite@gla_upgrade_fortifiedstructure:
+		Condition: fortupgrade
+		Prerequisites: gla_upgrade_fortifiedstructure
+	DamageMultiplier@gla_upgrade_fortifiedstructure:
+		RequiresCondition: fortupgrade
+		Modifier: 75
+	SpawnActorOnDeath@hole:
+		RequiresCondition: !chronobeamed
+		SpawnAfterDefeat: false
+
+# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
+
+^Generals_BuildingCamoLevel1:
+	GrantConditionOnPrerequisite@gla_upgrade_camonetting:
+		Condition: camoupgrade
+		Prerequisites: gla_upgrade_camonetting
+	Cloak@camonetting:
+		InitialDelay: 90
+		CloakDelay: 90
+		UncloakOn: Damage
+		PauseOnCondition: cloak-force-disabled || base-reveal || disabled
+		RequiresCondition: camoupgrade
+		IsPlayerPalette: true
+		CloakedPalette: cloak
+		CloakStyle: Palette
+
+# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
+
+^Generals_BuildingCamoLevel2:
+	Inherits: ^Generals_BuildingCamoLevel1
+	GrantConditionOnPrerequisite@gla_upgrade_camonetting:
+		Prerequisites: gla_upgrade_stealthcamonetting
+
+# master-port overlay (tools/pr-master-overlay-yaml.py), class F: master's ^UnstableEffect spawns an actor that only master's unloaded rules/shockwave.yaml defines;
+# the base mod's template spawns the pack's own usa_unstableeffects, which is what this key restores.
+
+^FireImmune:
+	Targetable@FireImmune:
+		TargetTypes: FireImmune
+
+^ToxinImmune:
+	Targetable@ToxinImmune:
+		TargetTypes: ToxinImmune
+
+^EmergencyRepairPower:
+	GrantExternalConditionPower@EmergencyRepair1:
+		OrderName: EmergencyRepair
+		PauseOnCondition: lowpower
+		Icons:
+			1: gerepair1
+			2: gerepair2
+			3: gerepair3
+		ChargeInterval: 7200
+		Names:
+			1: Emergency Repair
+			2: Emergency Repair
+			3: Emergency Repair
+		Descriptions:
+			1: Provides repair for vehicles in the target area.
+			2: Provides repair for vehicles in the target area.
+			3: Provides repair for vehicles in the target area.
+		Durations:
+			1: 180
+			2: 180
+			3: 170
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		#BeginChargeSpeechNotification: IronCurtainCharging
+		#EndChargeSpeechNotification: IronCurtainReady
+		DisplayRadarPing: True
+		Conditions:
+			1: repairlvl1
+			2: repairlvl2
+			3: repairlvl3
+		OnFireSound: srepaira.aud
+		Prerequisites:
+			1: generals_upemergencyrepair1
+			2: generals_upemergencyrepair2
+			3: generals_upemergencyrepair3
+		StartFullyCharged: true
+		Dimensions:
+			1: 7,7
+			2: 7,7
+			3: 7,7
+		Footprints:
+			1: ___x___ __xxx__ _xxxxx_ xxxxxxx _xxxxx_ __xxx__ ___x___
+			2: ___x___ __xxx__ _xxxxx_ xxxxxxx _xxxxx_ __xxx__ ___x___
+			3: ___x___ __xxx__ _xxxxx_ xxxxxxx _xxxxx_ __xxx__ ___x___
+	# GrantExternalConditionPower@EmergencyRepair2:
+	# 	OrderName: generals_emergencyrepair2
+	# 	PauseOnCondition: lowpower
+	# 	Icon: gerepair2
+	# 	ChargeInterval: 3000
+	# 	Description: Emergency Repair
+	# 	LongDesc: Provides repair for vehicles in the target area.
+	# 	Range: 3
+	# 	Duration: 100
+	# 	SelectTargetSpeechNotification: SelectTarget
+	# 	InsufficientPowerSpeechNotification: InsufficientPower
+	# 	#BeginChargeSpeechNotification: IronCurtainCharging
+	# 	#EndChargeSpeechNotification: IronCurtainReady
+	# 	DisplayRadarPing: True
+	# 	Condition: repairlvl3
+	# 	OnFireSound: fixit1.aud
+	# 	Prerequisites: generals_upemergencyrepair2, !generals_upemergencyrepair3
+	# 	StartFullyCharged: true
+	# GrantExternalConditionPower@EmergencyRepair3:
+	# 	OrderName: generals_emergencyrepair3
+	# 	PauseOnCondition: lowpower
+	# 	Icon: gerepair3
+	# 	ChargeInterval: 3000
+	# 	Description: Emergency Repair
+	# 	LongDesc: Provides repair for vehicles in the target area.
+	# 	Range: 4
+	# 	Duration: 100
+	# 	SelectTargetSpeechNotification: SelectTarget
+	# 	InsufficientPowerSpeechNotification: InsufficientPower
+	# 	#BeginChargeSpeechNotification: IronCurtainCharging
+	# 	#EndChargeSpeechNotification: IronCurtainReady
+	# 	DisplayRadarPing: True
+	# 	Condition: repairlvl3
+	# 	OnFireSound: fixit1.aud
+	# 	Prerequisites: generals_upemergencyrepair3
+	# 	StartFullyCharged: true
+	SupportPowerChargeBar:
+
+^USASwitchableUpgrades:
+	GrantConditionOnPrerequisite@usabombardmentc:
+		Condition: usabombardmentc
+		Prerequisites: usabombardmentc
+	GrantConditionOnPrerequisite@usasearchndestroyc:
+		Condition: usasearchndestroyc
+		Prerequisites: usasearchndestroyc
+	GrantConditionOnPrerequisite@usaholdthelinec:
+		Condition: usaholdthelinec
+		Prerequisites: usaholdthelinec
+	FirepowerMultiplier@usabombardmentc:
+		Modifier: 125
+		RequiresCondition: usabombardmentc
+	RangeMultiplier@usasearchndestroyc:
+		Modifier: 125
+		RequiresCondition: usasearchndestroyc
+	DamageMultiplier@usaholdthelinec:
+		Modifier: 80
+		RequiresCondition: usaholdthelinec
+
+^GeneralsUSASupportPowers:
+	SpawnActorPower@spysat:
+		PauseOnCondition: lowpower
+		OrderName: SovietSpyPlane
+		Icons:
+			1: gps
+		ChargeInterval: 1800
+		Names:
+			1: Spy Satellite Scan
+		Descriptions:
+			1: Reveals an area of the map\nand cloaked enemy units.
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		EndChargeSpeechNotification: SpyPlaneReady
+		Actors:
+			1: camera.spysat
+		StartFullyCharged: true
+		LifeTime: 250
+		DeploySound: sspysate.aud
+		LaunchSound: sspysate.aud
+		IncomingSound: sspysate.aud
+		SupportPowerPaletteOrder: 10
+		EffectSequence: idle
+	SpawnActorPower@spydrone:
+		PauseOnCondition: lowpower
+		Icons:
+			1: usa_scoutdrone
+		Names:
+			1: Spy Drone
+		Descriptions:
+			1: Spawns a spy drone.\nDetects cloaked units.
+		Prerequisites:
+			1: usa_promotion_spydrone
+		ChargeInterval: 2700
+		LifeTime: -1
+		EndChargeSpeechNotification: SpyPlaneReady
+		SelectTargetSpeechNotification: SelectTarget
+		Actors:
+			1: usa_spydrone
+		SupportPowerPaletteOrder: 20
+		OrderName: SpydronePower
+		StartFullyCharged: true
+		EffectSequence: idle
+	# ParatroopersPower@usaparadrop1:
+	# 	PauseOnCondition: lowpower
+	# 	Prerequisites: usa_promotion_paradrop1, !usa_promotion_paradrop2
+	# 	OrderName: USAParatroopers1
+	# 	Icon: usaparadrop1
+	# 	ChargeInterval: 5000
+	# 	Description: USA Paratroopers
+	# 	LongDesc: Cargo planes drop a squad of infantry\nanywhere on the map.
+	# 	DropItems: usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger
+	# 	ReinforcementsArrivedSpeechNotification: ReinforcementsArrived
+	# 	SelectTargetSpeechNotification: SelectTarget
+	# 	AllowImpassableCells: false
+	# 	QuantizedFacings: 8
+	# 	CameraActor: camera.paradrop
+	#   IncomingSpeechNotification: EnemyUnitsApproaching
+	# 	DisplayBeacon: true
+	# 	BeaconPoster: pinficon
+	# 	ArrowSequence: arrow
+	# 	ClockSequence: clocklarge
+	# 	UnitType: usa_cargoplane
+	# 	SquadSize: 1
+	# 	CircleSequence: circles
+	# 	UseDirectionalTarget: True
+	# 	DirectionArrowAnimation: airstrikedirection
+	# 	StartFullyCharged: true
+	# ParatroopersPower@usaparadrop2:
+	# 	PauseOnCondition: lowpower
+	# 	Prerequisites: usa_promotion_paradrop2, !usa_promotion_paradrop
+	# 	OrderName: USAParatroopers2
+	# 	Icon: usaparadrop2
+	# 	ChargeInterval: 5000
+	# 	Description: USA Paratroopers
+	# 	LongDesc: Cargo planes drop a squad of infantry\nanywhere on the map.
+	# 	DropItems: usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger
+	# 	ReinforcementsArrivedSpeechNotification: ReinforcementsArrived
+	# 	SelectTargetSpeechNotification: SelectTarget
+	# 	AllowImpassableCells: false
+	#   IncomingSpeechNotification: EnemyUnitsApproaching
+	# 	QuantizedFacings: 8
+	# 	CameraActor: camera.paradrop
+	# 	DisplayBeacon: true
+	# 	BeaconPoster: pinficon
+	# 	ArrowSequence: arrow
+	# 	ClockSequence: clocklarge
+	# 	UnitType: usa_cargoplane
+	# 	SquadSize: 2
+	# 	CircleSequence: circles
+	# 	UseDirectionalTarget: True
+	# 	DirectionArrowAnimation: airstrikedirection
+	# 	StartFullyCharged: true
+	ParatroopersPower@usaparadrop3:
+		PauseOnCondition: lowpower
+		Prerequisites:
+			1: usa_promotion_paradrop1
+			2: usa_promotion_paradrop2
+			3: usa_promotion_paradrop
+		OrderName: USAParatroopers
+		Icons:
+			1: usaparadrop1
+			2: usaparadrop2
+			3: usaparadrop3
+		ChargeInterval: 7200
+		Names:
+			1: USA Paratroopers
+			2: USA Paratroopers
+			3: USA Paratroopers
+		Descriptions:
+			1: Cargo planes drop a squad of infantry\nanywhere on the map.
+			2: Cargo planes drop a squad of infantry\nanywhere on the map.
+			3: Cargo planes drop a squad of infantry\nanywhere on the map.
+		DropItems:
+			1: usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger
+			2: usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger
+			3: usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger,usa_ranger
+		ReinforcementsArrivedSpeechNotification: ReinforcementsArrived
+		SelectTargetSpeechNotification: SelectTarget
+		IncomingSpeechNotification: EnemyUnitsApproaching
+		AllowImpassableCells: false
+		QuantizedFacings: 8
+		CameraActor: camera.paradrop
+		DisplayBeacon: true
+		BeaconPosters:
+			3: pinficon
+		ArrowSequence: arrow
+		ClockSequence: clocklarge
+		UnitTypes:
+			3: usa_cargoplane
+		SquadSizes:
+			1: 1
+			2: 2
+			3: 4
+		CircleSequence: circles
+		#UseDirectionalTarget: True
+		DirectionArrowAnimation: airstrikedirection
+		StartFullyCharged: true
+	ClassicAirstrikePower@Spectre:
+		Squad:
+			usa_spectregunship:
+				SpawnOffset: -1536,1024,0
+				TargetOffset: -536,0,0
+		PauseOnCondition: lowpower
+		Prerequisites:
+			1: ~techlevel.superweapons, usa_promotion_spectregunship
+		Icons:
+			1: usagunshipicon
+		ChargeInterval: 7200
+		Names:
+			1: Spectre Gunship
+		Descriptions:
+			1: Deploys a Spectre Gunship to fire on the target.
+		EndChargeSpeechNotification: AirstrikeReady
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		IncomingSpeechNotification: EnemyPlanesApproaching
+		QuantizedFacings: 8
+		DisplayBeacon: True
+		BeaconPosters:
+			1: airstrike
+		BeaconPosterPalette: beaconposter
+		DisplayRadarPing: True
+		CameraActor: camera
+		CameraRemoveDelay: 150
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		#UseDirectionalTarget: True
+		DirectionArrowAnimation: airstrikedirection
+		Strikes: 4
+		CircleDelay: 20
+		OrderName: AirstrikePowerSpectre
+		SupportPowerPaletteOrder: 20
+		StartFullyCharged: true
+	ClassicAirstrikePower@SpectreL1:
+		Squad:
+			usa_spectregunship:
+				SpawnOffset: -1536,1024,0
+				TargetOffset: -536,0,0
+		PauseOnCondition: lowpower
+		Prerequisites:
+			1: ~techlevel.superweapons, usa_promotion_spectregunship1, !usa_promotion_spectregunship2
+		Icons:
+			1: usagunshipicon
+		ChargeInterval: 5400
+		Names:
+			1: Spectre Gunship 1
+		Descriptions:
+			1: Deploys a Spectre Gunship to fire on the target.
+		EndChargeSpeechNotification: AirstrikeReady
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		IncomingSpeechNotification: EnemyPlanesApproaching
+		QuantizedFacings: 8
+		DisplayBeacon: True
+		BeaconPosters:
+			1: airstrike
+		BeaconPosterPalette: beaconposter
+		DisplayRadarPing: True
+		CameraActor: camera
+		CameraRemoveDelay: 150
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		#UseDirectionalTarget: True
+		DirectionArrowAnimation: airstrikedirection
+		Strikes: 1
+		OrbitTicks: 300
+		CircleDelay: 20
+		OrderName: AirstrikePowerSpectreL1
+		SupportPowerPaletteOrder: 20
+		StartFullyCharged: true
+	ClassicAirstrikePower@SpectreL2:
+		Squad:
+			usa_spectregunship:
+				SpawnOffset: -1536,1024,0
+				TargetOffset: -536,0,0
+		PauseOnCondition: lowpower
+		Prerequisites:
+			1: ~techlevel.superweapons, usa_promotion_spectregunship2, !usa_promotion_spectregunship3
+		Icons:
+			1: usagunshipicon
+		ChargeInterval: 5400
+		Names:
+			1: Spectre Gunship 2
+		Descriptions:
+			1: Deploys a Spectre Gunship to fire on the target.
+		EndChargeSpeechNotification: AirstrikeReady
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		IncomingSpeechNotification: EnemyPlanesApproaching
+		QuantizedFacings: 8
+		DisplayBeacon: True
+		BeaconPosters:
+			1: airstrike
+		BeaconPosterPalette: beaconposter
+		DisplayRadarPing: True
+		CameraActor: camera
+		CameraRemoveDelay: 150
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		#UseDirectionalTarget: True
+		DirectionArrowAnimation: airstrikedirection
+		Strikes: 1
+		OrbitTicks: 450
+		CircleDelay: 20
+		OrderName: AirstrikePowerSpectreL2
+		SupportPowerPaletteOrder: 20
+		StartFullyCharged: true
+	ClassicAirstrikePower@SpectreL3:
+		Squad:
+			usa_spectregunship:
+				SpawnOffset: -1536,1024,0
+				TargetOffset: -536,0,0
+		PauseOnCondition: lowpower
+		Prerequisites:
+			1: ~techlevel.superweapons, usa_promotion_spectregunship3
+		Icons:
+			1: usagunshipicon
+		ChargeInterval: 5400
+		Names:
+			1: Spectre Gunship 3
+		Descriptions:
+			1: Deploys a Spectre Gunship to fire on the target.
+		EndChargeSpeechNotification: AirstrikeReady
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		IncomingSpeechNotification: EnemyPlanesApproaching
+		QuantizedFacings: 8
+		DisplayBeacon: True
+		BeaconPosters:
+			1: airstrike
+		BeaconPosterPalette: beaconposter
+		DisplayRadarPing: True
+		CameraActor: camera
+		CameraRemoveDelay: 150
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		#UseDirectionalTarget: True
+		DirectionArrowAnimation: airstrikedirection
+		Strikes: 1
+		OrbitTicks: 600
+		CircleDelay: 20
+		OrderName: AirstrikePowerSpectreL3
+		SupportPowerPaletteOrder: 20
+		StartFullyCharged: true
+	AirstrikePower@fuelbomb:
+		OrderName: USAFuelBomb
+		Icons:
+			1: usafuelbomb
+		ChargeInterval: 10800
+		Names:
+			1: Fuel Air Bomb
+		Descriptions:
+			1: Drops a thermobaric weapon on the target.
+		SelectTargetSpeechNotification: SelectTarget
+		CameraActor: camera
+		CameraRemoveDelay: 150
+		UnitTypes:
+			1: usa_cargoplane_fuelbomb
+		QuantizedFacings: 8
+		DisplayBeacon: true
+		BeaconPosters:
+			1: airstrike
+		SquadSizes:
+			1: 1
+		SquadOffset: 1792,1792,0
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		#UseDirectionalTarget: True
+		DirectionArrowAnimation: airstrikedirection
+		SupportPowerPaletteOrder: 40
+		Prerequisites:
+			1: usa_promotion_fuelairbomb
+		StartFullyCharged: true
+	AirstrikePower@motherbomb:
+		OrderName: USAMotherBomb
+		Icons:
+			1: usamotherbomb
+		ChargeInterval: 10800
+		Names:
+			1: MOAB
+		Descriptions:
+			1: Drops a thermobaric weapon on the target.
+		SelectTargetSpeechNotification: SelectTarget
+		CameraActor: camera
+		CameraRemoveDelay: 150
+		UnitTypes:
+			1: usa_jetb3
+		QuantizedFacings: 8
+		DisplayBeacon: true
+		BeaconPosters:
+			1: airstrike
+		SquadSizes:
+			1: 1
+		SquadOffset: 1792,1792,0
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		UseDirectionalTarget: false
+		DirectionArrowAnimation: airstrikedirection
+		SupportPowerPaletteOrder: 40
+		Prerequisites:
+			1: usa_promotion_fuelairbomb, usa_upgrade_motherofallbombs
+		StartFullyCharged: true
+	AirstrikePower@leaflet:
+		OrderName: USALeaflet
+		Icons:
+			1: usaleaflet
+		ChargeInterval: 9000
+		Names:
+			1: Leaflet Drop
+		Descriptions:
+			1: Drops leaflets onto enemy units, briefly\npreventing them from fighting.
+		SelectTargetSpeechNotification: SelectTarget
+		CameraActor: camera
+		CameraRemoveDelay: 150
+		UnitTypes:
+			1: usa_cargoplane_leaflet
+		QuantizedFacings: 8
+		DisplayBeacon: true
+		BeaconPosters:
+			1: airstrike
+		SquadSizes:
+			1: 1
+		SquadOffset: 1792,1792,0
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		#UseDirectionalTarget: True
+		DirectionArrowAnimation: airstrikedirection
+		SupportPowerPaletteOrder: 40
+		Prerequisites:
+			1: usa_promotion_leafletdrop
+		StartFullyCharged: true
+	AirstrikePower@a101:
+		OrderName: USAA101
+		Icons:
+			1: usaa101
+		ChargeInterval: 7200
+		Names:
+			1: A10 Strike 1
+		Descriptions:
+			1: A single A-10 attacks the target.
+		SelectTargetSpeechNotification: SelectTarget
+		CameraActor: camera
+		CameraRemoveDelay: 150
+		UnitTypes:
+			1: usa_a10bomber
+		QuantizedFacings: 8
+		DisplayBeacon: true
+		BeaconPosters:
+			1: airstrike
+		SquadSizes:
+			1: 1
+		SquadOffset: 1792,1792,0
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		#UseDirectionalTarget: True
+		DirectionArrowAnimation: airstrikedirection
+		SupportPowerPaletteOrder: 40
+		Prerequisites:
+			1: usa_promotion_a10strike1, !usa_promotion_a10strike2, !usa_promotion_a10strike3
+		StartFullyCharged: true
+	AirstrikePower@a102:
+		OrderName: USAA102
+		Icons:
+			1: usaa102
+		ChargeInterval: 7200
+		Names:
+			1: A10 Strike 2
+		Descriptions:
+			1: 2 A-10 aircraft attack the target.
+		SelectTargetSpeechNotification: SelectTarget
+		CameraActor: camera
+		CameraRemoveDelay: 150
+		UnitTypes:
+			1: usa_a10bomber
+		QuantizedFacings: 8
+		DisplayBeacon: true
+		BeaconPosters:
+			1: airstrike
+		SquadSizes:
+			1: 2
+		SquadOffset: 1792,1792,0
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		#UseDirectionalTarget: True
+		DirectionArrowAnimation: airstrikedirection
+		SupportPowerPaletteOrder: 40
+		Prerequisites:
+			1: usa_promotion_a10strike1, usa_promotion_a10strike2, !usa_promotion_a10strike3
+		StartFullyCharged: true
+	AirstrikePower@a103:
+		OrderName: USAA103
+		Icons:
+			1: usaa103
+		ChargeInterval: 7200
+		Names:
+			1: A10 Strike
+		Descriptions:
+			1: 3 A-10 aircraft attack the target.
+		SelectTargetSpeechNotification: SelectTarget
+		CameraActor: camera
+		CameraRemoveDelay: 150
+		UnitTypes:
+			1: usa_a10bomber
+		QuantizedFacings: 8
+		DisplayBeacon: true
+		BeaconPosters:
+			1: airstrike
+		SquadSizes:
+			1: 3
+		SquadOffset: 1792,1792,0
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		#UseDirectionalTarget: True
+		DirectionArrowAnimation: airstrikedirection
+		SupportPowerPaletteOrder: 40
+		Prerequisites:
+			1: usa_promotion_a10strike1, usa_promotion_a10strike2, usa_promotion_a10strike3
+		StartFullyCharged: true
+
+^GeneralsGLASupportPowers:
+	AirstrikePower@anthrax:
+		OrderName: GLAAnthraxBomb
+		Icons:
+			1: glanthraxbomb
+		ChargeInterval: 10800
+		Names:
+			1: Anthrax Bomb
+		Descriptions:
+			1: Drops a biochemical weapon on the target.
+		SelectTargetSpeechNotification: SelectTarget
+		CameraActor: camera
+		CameraRemoveDelay: 150
+		UnitTypes:
+			1: gla_jetcargoplane
+		QuantizedFacings: 8
+		DisplayBeacon: true
+		BeaconPosters:
+			1: airstrike
+		SquadSizes:
+			1: 1
+		SquadOffset: 1792,1792,0
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		#UseDirectionalTarget: True
+		DirectionArrowAnimation: airstrikedirection
+		SupportPowerPaletteOrder: 40
+		Prerequisites:
+			1: gla_promotion_anthraxbomb
+		StartFullyCharged: true
+	# DetonateWeaponPower@GLAmbush1:
+	# 	OrderName: GLAmbush1
+	# 	Prerequisites: gla_promotion_rebelambush1, !gla_promotion_rebelambush2
+	# 	Cursor: ability
+	# 	Icon: glambush1
+	# 	Description: Ambush
+	# 	LongDesc: Spawns a small Rebel squad.
+	# 	IncomingSpeechNotification: EnemyUnitsApproaching
+	# 	SelectTargetSpeechNotification: SelectTarget
+	# 	DisplayRadarPing: True
+	# 	ChargeInterval: 8000
+	# 	ActivationDelay: 50
+	# 	Weapon: gla_ambush1
+	# 	CameraActor: camera
+	# 	CameraRemoveDelay: 240
+	# 	DisplayBeacon: True
+	# 	ArrowSequence: arrow
+	# 	ClockSequence: clock
+	# 	CircleSequence: circles
+	# 	BeaconPoster: rapinficon
+	# 	StartFullyCharged: true
+	# DetonateWeaponPower@GLAmbush2:
+	# 	OrderName: GLAmbush2
+	# 	Prerequisites: gla_promotion_rebelambush2, !gla_promotion_rebelambush
+	# 	Cursor: ability
+	# 	Icon: glambush2
+	# 	Description: Ambush
+	# 	LongDesc: Spawns a medium Rebel squad.
+	# 	IncomingSpeechNotification: EnemyUnitsApproaching
+	# 	SelectTargetSpeechNotification: SelectTarget
+	# 	DisplayRadarPing: True
+	# 	ChargeInterval: 8000
+	# 	ActivationDelay: 50
+	# 	Weapon: gla_ambush2
+	# 	CameraActor: camera
+	# 	CameraRemoveDelay: 240
+	# 	DisplayBeacon: True
+	# 	ArrowSequence: arrow
+	# 	ClockSequence: clock
+	# 	CircleSequence: circles
+	# 	BeaconPoster: rapinficon
+	# 	StartFullyCharged: true
+	DetonateWeaponPower@GLAmbush3:
+		OrderName: GLAmbush
+		Prerequisites:
+			1: gla_promotion_rebelambush1, !gla_toxingeneral
+			2: gla_promotion_rebelambush2, !gla_toxingeneral
+			3: gla_promotion_rebelambush, !gla_toxingeneral
+		Cursor: ability
+		Icons:
+			1: glambush1
+			2: glambush2
+			3: glambush3
+		Names:
+			1: Ambush
+			2: Ambush
+			3: Ambush
+		Descriptions:
+			1: Spawns a small Rebel squad.
+			2: Spawns a medium Rebel squad.
+			3: Spawns a large Rebel squad.
+		IncomingSpeechNotification: EnemyUnitsApproaching
+		SelectTargetSpeechNotification: SelectTarget
+		DisplayRadarPing: True
+		ChargeInterval: 7200
+		ActivationDelay: 50
+		Weapons:
+			1: gla_ambush1
+			2: gla_ambush2
+			3: gla_ambush3
+		CameraRemoveDelay: 240
+		DisplayBeacon: True
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		BeaconPosters:
+			1: rapinficon
+			2: rapinficon
+			3: rapinficon
+		StartFullyCharged: true
+	DetonateWeaponPower@ToxinAmbush:
+		OrderName: GLAmbushToxin
+		Prerequisites:
+			1: gla_promotion_rebelambush, gla_toxingeneral
+		Cursor: ability
+		Icons:
+			1: glambush3
+		Names:
+			1: Ambush
+		Descriptions:
+			1: Spawns a large Rebel squad.
+		IncomingSpeechNotification: EnemyUnitsApproaching
+		SelectTargetSpeechNotification: SelectTarget
+		DisplayRadarPing: True
+		ChargeInterval: 7200
+		ActivationDelay: 50
+		Weapons:
+			1: gla_ambush3toxin
+		CameraActor: camera
+		CameraRemoveDelay: 240
+		DisplayBeacon: True
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		BeaconPosters:
+			1: rapinficon
+		StartFullyCharged: true
+	GrantExternalConditionPower@GPSScrambler:
+		OrderName: GPSScrambler
+		Icons:
+			1: glgpscram
+		ChargeInterval: 7200
+		Names:
+			1: GPS Scrambler
+		Descriptions:
+			1: Cloaks a large group of units.
+		Durations:
+			1: 2000
+		SelectTargetSpeechNotification: SelectTarget
+		DisplayRadarPing: True
+		Conditions:
+			1: tscloak
+		OnFireSound: cloak5.aud
+		Prerequisites:
+			1: gla_promotion_gpsscrambler
+		StartFullyCharged: true
+		Dimensions:
+			1: 7,7
+		Footprints:
+			1: ___x___ __xxx__ _xxxxx_ xxxxxxx _xxxxx_ __xxx__ ___x___
+	# GrantExternalConditionPower@Bounty1:
+	# 	OrderName: CashBounty1
+	# 	Icon: glabounty1
+	# 	ChargeInterval: 3000
+	# 	Description: Cash Bounty
+	# 	LongDesc: Makes selected targets grant 10% of value\nupon being killed or destroyed.
+	# 	Range: 3
+	# 	Duration: 500
+	# 	SelectTargetSpeechNotification: SelectTarget
+	# 	DisplayRadarPing: True
+	# 	Condition: glabounty1
+	# 	ValidStances: Enemy, Neutral
+	# 	Prerequisites: gla_promotion_cashbounty1, !gla_promotion_cashbounty2
+	# 	StartFullyCharged: true
+	# GrantExternalConditionPower@Bounty2:
+	# 	OrderName: CashBounty2
+	# 	Icon: glabounty2
+	# 	ChargeInterval: 3000
+	# 	Description: Cash Bounty
+	# 	LongDesc: Makes selected targets grant 20% of value\nupon being killed or destroyed.
+	# 	Range: 4
+	# 	Duration: 750
+	# 	SelectTargetSpeechNotification: SelectTarget
+	# 	DisplayRadarPing: True
+	# 	Condition: glabounty2
+	# 	ValidStances: Enemy, Neutral
+	# 	Prerequisites: gla_promotion_cashbounty2, !gla_promotion_cashbounty
+	# 	StartFullyCharged: true
+	GrantExternalConditionPower@Bounty3:
+		OrderName: CashBounty3
+		Icons:
+			1: glabounty1
+			2: glabounty2
+			3: glabounty3
+		ChargeInterval: 3000
+		Names:
+			1: Cash Bounty
+			2: Cash Bounty
+			3: Cash Bounty
+		Descriptions:
+			1: Makes selected targets grant 10% of value\nupon being killed or destroyed.
+			2: Makes selected targets grant 20% of value\nupon being killed or destroyed.
+			3: Makes selected targets grant 40% of value\nupon being killed or destroyed.
+		Durations:
+			1: 500
+			2: 750
+			3: 1000
+		SelectTargetSpeechNotification: SelectTarget
+		DisplayRadarPing: True
+		Conditions:
+			1: glabounty1
+			2: glabounty2
+			3: glabounty3
+		ValidStances: Enemy, Neutral
+		Prerequisites:
+			1: gla_promotion_cashbounty1
+			2: gla_promotion_cashbounty2
+			3: gla_promotion_cashbounty
+		StartFullyCharged: true
+		Dimensions:
+			1: 7,7
+			2: 9,9
+			3: 9,9
+		Footprints:
+			1: ___x___ __xxx__ _xxxxx_ xxxxxxx _xxxxx_ __xxx__ ___x___
+			2: ____x____ ___xxx___ __xxxxx__ _xxxxxxx_ xxxxxxxxx _xxxxxxx_ __xxxxx__ ___xxx___ ____x____
+			3: ____x____ ___xxx___ __xxxxx__ _xxxxxxx_ xxxxxxxxx _xxxxxxx_ __xxxxx__ ___xxx___ ____x____
+
+^GeneralsChinaSupportPowers:
+	CashHackPower:
+		OrderName: cashhack
+		Icons:
+			1: cashhack
+		ChargeInterval: 7200
+		Minimum: 1000
+		Maximum: 1000
+		Prerequisites:
+			1: china_promotion_cashhack, !china_promotion_cashhack2
+		Names:
+			1: Cash Hack
+		Descriptions:
+			1: Steal $1000 credits from a selected enemy refinery.
+		OnFireSound: scashhac.aud
+		Notification: CreditsStolen
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		DisplayRadarPing: True
+		Cursor: ability
+		PauseOnCondition: lowpower
+	CashHackPower@2:
+		OrderName: cashhack2
+		Icons:
+			1: cashhack
+		ChargeInterval: 7200
+		Minimum: 2000
+		Maximum: 2000
+		Prerequisites:
+			1: china_promotion_cashhack2, !china_promotion_cashhack3
+		Names:
+			1: Cash Hack 2
+		Descriptions:
+			1: Steal $2000 credits from a selected enemy refinery.
+		OnFireSound: scashhac.aud
+		Notification: CreditsStolen
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		DisplayRadarPing: True
+		Cursor: ability
+		PauseOnCondition: lowpower
+	CashHackPower@3:
+		OrderName: cashhack3
+		Icons:
+			1: cashhack
+		ChargeInterval: 7200
+		Minimum: 4000
+		Maximum: 4000
+		Prerequisites:
+			1: china_promotion_cashhack3
+		Names:
+			1: Cash Hack 3
+		Descriptions:
+			1: Steal $4000 credits from a selected enemy refinery.
+		OnFireSound: scashhac.aud
+		Notification: CreditsStolen
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		DisplayRadarPing: True
+		Cursor: ability
+		PauseOnCondition: lowpower
+	ParatroopersPower@tankdrop:
+		PauseOnCondition: lowpower
+		Prerequisites:
+			1: china_promotion_tankdrop
+		OrderName: TankDrop
+		Icons:
+			1: usaparadrop1 #todo
+		ChargeInterval: 7200
+		Names:
+			1: Tank Drop
+		Descriptions:
+			1: Cargo planes drop Battlemaster tanks\nanywhere on the map.
+		DropItems:
+			1: china_battlemastertank, china_battlemastertank, china_battlemastertank
+		ReinforcementsArrivedSpeechNotification: ReinforcementsArrived
+		IncomingSpeechNotification: EnemyUnitsApproaching
+		SelectTargetSpeechNotification: SelectTarget
+		AllowImpassableCells: false
+		QuantizedFacings: 8
+		CameraActor: camera.paradrop
+		DisplayBeacon: true
+		BeaconPosters:
+			1: pinficon
+		ArrowSequence: arrow
+		ClockSequence: clocklarge
+		UnitTypes:
+			1: usa_cargoplane
+		SquadSizes:
+			1: 1
+		CircleSequence: circles
+		#UseDirectionalTarget: True
+		DirectionArrowAnimation: airstrikedirection
+		StartFullyCharged: true
+	ParatroopersPower@minigunnerdrop1:
+		PauseOnCondition: lowpower
+		Prerequisites:
+			1: china_promotion_infantryparadrop, !china_promotion_infantryparadrop2
+		OrderName: MinigunnerDrop1
+		Icons:
+			1: usaparadrop1 #todo
+		ChargeInterval: 7200
+		Names:
+			1: Infantry Paradrop
+		Descriptions:
+			1: Cargo planes drop 5 minigunners\nanywhere on the map.
+		DropItems:
+			1: china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner
+		ReinforcementsArrivedSpeechNotification: ReinforcementsArrived
+		SelectTargetSpeechNotification: SelectTarget
+		IncomingSpeechNotification: EnemyUnitsApproaching
+		AllowImpassableCells: false
+		QuantizedFacings: 8
+		CameraActor: camera.paradrop
+		DisplayBeacon: true
+		BeaconPosters:
+			1: pinficon
+		ArrowSequence: arrow
+		ClockSequence: clocklarge
+		UnitTypes:
+			1: usa_cargoplane
+		SquadSizes:
+			1: 3
+		CircleSequence: circles
+		#UseDirectionalTarget: True
+		DirectionArrowAnimation: airstrikedirection
+		StartFullyCharged: true
+	ParatroopersPower@minigunnerdrop2:
+		PauseOnCondition: lowpower
+		Prerequisites:
+			1: china_promotion_infantryparadrop2, !china_promotion_infantryparadrop3
+		OrderName: MinigunnerDrop2
+		Icons:
+			1: usaparadrop1 #todo
+		ChargeInterval: 7200
+		Names:
+			1: Infantry Paradrop
+		Descriptions:
+			1: Cargo planes drop 10 minigunners\nanywhere on the map.
+		DropItems:
+			1: china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner
+		ReinforcementsArrivedSpeechNotification: ReinforcementsArrived
+		SelectTargetSpeechNotification: SelectTarget
+		IncomingSpeechNotification: EnemyUnitsApproaching
+		AllowImpassableCells: false
+		QuantizedFacings: 8
+		CameraActor: camera.paradrop
+		DisplayBeacon: true
+		BeaconPosters:
+			1: pinficon
+		ArrowSequence: arrow
+		ClockSequence: clocklarge
+		UnitTypes:
+			1: usa_cargoplane
+		SquadSizes:
+			1: 3
+		CircleSequence: circles
+		#UseDirectionalTarget: True
+		DirectionArrowAnimation: airstrikedirection
+		StartFullyCharged: true
+	ParatroopersPower@minigunnerdrop:
+		PauseOnCondition: lowpower
+		Prerequisites:
+			1: china_promotion_infantryparadrop3
+		OrderName: MinigunnerDrop
+		Icons:
+			1: usaparadrop1 #todo
+		ChargeInterval: 7200
+		Names:
+			1: Infantry Paradrop
+		Descriptions:
+			1: Cargo planes drop 15 minigunners\nanywhere on the map.
+		DropItems:
+			1: china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner,china_minigunner
+		ReinforcementsArrivedSpeechNotification: ReinforcementsArrived
+		SelectTargetSpeechNotification: SelectTarget
+		IncomingSpeechNotification: EnemyUnitsApproaching
+		AllowImpassableCells: false
+		QuantizedFacings: 8
+		CameraActor: camera.paradrop
+		DisplayBeacon: true
+		BeaconPosters:
+			1: pinficon
+		ArrowSequence: arrow
+		ClockSequence: clocklarge
+		UnitTypes:
+			1: usa_cargoplane
+		SquadSizes:
+			1: 3
+		CircleSequence: circles
+		#UseDirectionalTarget: True
+		DirectionArrowAnimation: airstrikedirection
+		StartFullyCharged: true
+	# DetonateWeaponPower@ArtilleryBarrage:
+	# 	OrderName: CHArtilleryBarrage1
+	# 	PauseOnCondition: lowpower
+	# 	Prerequisites: china_promotion_artillerybarrage1, !china_promotion_artillerybarrage2, !china_promotion_artillerybarrage3
+	# 	Icon: chartybarr1
+	# 	Cursor: attackmove
+	# 	ChargeInterval: 6000
+	# 	ActivationDelay: 50
+	# 	Description: Artillery Barrage
+	# 	LongDesc: Off-map guns fire at the target.\nApplies heavy damage over a large area.
+	# 	Weapon: china_barragespawner
+	# 	SelectTargetSpeechNotification: SelectTarget
+	# 	InsufficientPowerSpeechNotification: InsufficientPower
+	# 	DisplayRadarPing: True
+	# 	CameraActor: camera
+	# 	CameraRemoveDelay: 300
+	# 	StartFullyCharged: true
+	# DetonateWeaponPower@ArtilleryBarrage2:
+	# 	OrderName: CHArtilleryBarrage2
+	# 	PauseOnCondition: lowpower
+	# 	Prerequisites: china_promotion_artillerybarrage2, !china_promotion_artillerybarrage3
+	# 	Icon: chartybarr2
+	# 	Cursor: attackmove
+	# 	ChargeInterval: 6000
+	# 	ActivationDelay: 50
+	# 	Description: Artillery Barrage
+	# 	LongDesc: Off-map guns fire at the target.\nApplies heavy damage over a large area.
+	# 	Weapon: china_barragespawner2
+	# 	SelectTargetSpeechNotification: SelectTarget
+	# 	InsufficientPowerSpeechNotification: InsufficientPower
+	# 	DisplayRadarPing: True
+	# 	CameraActor: camera
+	# 	CameraRemoveDelay: 300
+	# 	StartFullyCharged: true
+	DetonateWeaponPower@ArtilleryBarrage3:
+		OrderName: CHArtilleryBarrage
+		PauseOnCondition: lowpower
+		Prerequisites:
+			1: china_promotion_artillerybarrage1
+			2: china_promotion_artillerybarrage2
+			3: china_promotion_artillerybarrage3
+		Icons:
+			1: chartybarr1
+			2: chartybarr2
+			3: chartybarr3
+		Cursor: attackmove
+		ChargeInterval: 9000
+		ActivationDelay: 50
+		Names:
+			1: Artillery Barrage
+			2: Artillery Barrage
+			3: Artillery Barrage
+		Descriptions:
+			1: Off-map guns fire at the target.\nApplies heavy damage over a large area.
+			2: Off-map guns fire at the target.\nApplies heavy damage over a large area.
+			3: Off-map guns fire at the target.\nApplies heavy damage over a large area.
+		Weapons:
+			1: china_barragespawner
+			2: china_barragespawner2
+			3: china_barragespawner3
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		DisplayRadarPing: True
+		CameraActor: camera
+		CameraRemoveDelay: 300
+		StartFullyCharged: true
+	AirstrikePower@carpet:
+		OrderName: CHCarpetBombing
+		Icons:
+			1: chcarpet
+		ChargeInterval: 4500
+		Names:
+			1: Carpet Bombing
+		Descriptions:
+			1: A bomber strikes targets along a line.
+		SelectTargetSpeechNotification: SelectTarget
+		CameraActor: camera
+		CameraRemoveDelay: 150
+		UnitTypes:
+			1: usa_cargoplane_carpet
+		QuantizedFacings: 8
+		DisplayBeacon: true
+		BeaconPosters:
+			1: airstrike
+		SquadSizes:
+			1: 1
+		SquadOffset: 1792,1792,0
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		UseDirectionalTarget: false
+		DirectionArrowAnimation: airstrikedirection
+		SupportPowerPaletteOrder: 40
+		Prerequisites:
+			1: china_promotion_carpetbombing
+		StartFullyCharged: true
+	AirstrikePower@EMP:
+		OrderName: CH_EMP_Bomb
+		Icons:
+			1: chemp
+		ChargeInterval: 10800
+		Names:
+			1: EM Pulse
+		Descriptions:
+			1: A bomber drops a EMP bomb on the target.\nDisables vehicles and defenses.\nInstant-kills most aircraft.
+		SelectTargetSpeechNotification: SelectTarget
+		CameraActor: camera
+		CameraRemoveDelay: 150
+		UnitTypes:
+			1: usa_cargoplane_emp
+		QuantizedFacings: 8
+		DisplayBeacon: true
+		BeaconPosters:
+			1: airstrike
+		SquadSizes:
+			1: 1
+		SquadOffset: 1792,1792,0
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		UseDirectionalTarget: false
+		DirectionArrowAnimation: airstrikedirection
+		SupportPowerPaletteOrder: 40
+		Prerequisites:
+			1: china_promotion_empstrike
+		StartFullyCharged: true
+	AirstrikePower@cluster:
+		OrderName: CHClusterBomb
+		Icons:
+			1: chclustermines
+		ChargeInterval: 7200
+		Names:
+			1: Cluster Mines
+		Descriptions:
+			1: A bomber deploys cluster mines at the target.
+		SelectTargetSpeechNotification: SelectTarget
+		CameraActor: camera
+		CameraRemoveDelay: 150
+		UnitTypes:
+			1: usa_cargoplane_minebomb
+		QuantizedFacings: 8
+		DisplayBeacon: true
+		BeaconPosters:
+			1: airstrike
+		SquadSizes:
+			1: 1
+		SquadOffset: 1792,1792,0
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		#UseDirectionalTarget: True
+		DirectionArrowAnimation: airstrikedirection
+		SupportPowerPaletteOrder: 40
+		Prerequisites:
+			1: china_promotion_clustermines
+		StartFullyCharged: true
+	GrantExternalConditionPower@Frenzy:
+		OrderName: FrenzyPower
+		PauseOnCondition: lowpower
+		Icons:
+			1: chfrenzy3
+			2: chfrenzy2
+			3: chfrenzy3
+		ChargeInterval: 7200
+		Names:
+			1: Frenzy
+			2: Frenzy
+			3: Frenzy
+		Descriptions:
+			1: Increases the firepower of selected vehicles.
+			2: Increases the firepower of selected vehicles.
+			3: Increases the firepower of selected vehicles.
+		Durations:
+			1: 750
+			2: 750
+			3: 1000
+		SelectTargetSpeechNotification: SelectTarget
+		InsufficientPowerSpeechNotification: InsufficientPower
+		OnFireSound: sfrenzya.wav
+		DisplayRadarPing: True
+		Conditions:
+			1: frenzypower1
+			2: frenzypower2
+			3: frenzypower3
+		Prerequisites:
+			1: china_promotion_frenzy
+			2: china_promotion_frenzy2
+			3: china_promotion_frenzy3
+		StartFullyCharged: true
+		Dimensions:
+			1: 7,7
+			2: 7,7
+			3: 9,9
+		Footprints:
+			1: ___x___ __xxx__ _xxxxx_ xxxxxxx _xxxxx_ __xxx__ ___x___
+			2: ___x___ __xxx__ _xxxxx_ xxxxxxx _xxxxx_ __xxx__ ___x___
+			3: ____x____ ___xxx___ __xxxxx__ _xxxxxxx_ xxxxxxxxx _xxxxxxx_ __xxxxx__ ___xxx___ ____x____
+	# GrantExternalConditionPower@Frenzy2:
+	# 	OrderName: FrenzyPower2
+	# 	PauseOnCondition: lowpower
+	# 	Icon: chfrenzy2
+	# 	ChargeInterval: 3000
+	# 	Description: Frenzy
+	# 	LongDesc: Increases the firepower of selected vehicles.
+	# 	Range: 3
+	# 	Duration: 750
+	# 	SelectTargetSpeechNotification: SelectTarget
+	# 	InsufficientPowerSpeechNotification: InsufficientPower
+	# 	OnFireSound: sfrenzya.wav
+	# 	DisplayRadarPing: True
+	# 	Condition: frenzypower2
+	# 	Prerequisites: china_promotion_frenzy2, !china_promotion_frenzy3
+	# 	StartFullyCharged: true
+	# GrantExternalConditionPower@Frenzy3:
+	# 	OrderName: FrenzyPower3
+	# 	PauseOnCondition: lowpower
+	# 	Icon: chfrenzy3
+	# 	ChargeInterval: 3000
+	# 	Description: Frenzy
+	# 	LongDesc: Increases the firepower of selected vehicles.
+	# 	Range: 4
+	# 	Duration: 1000
+	# 	SelectTargetSpeechNotification: SelectTarget
+	# 	InsufficientPowerSpeechNotification: InsufficientPower
+	# 	OnFireSound: sfrenzya.wav
+	# 	DisplayRadarPing: True
+	# 	Condition: frenzypower3
+	# 	Prerequisites: china_promotion_frenzy3
+	# 	StartFullyCharged: true
+
+^GeneralsInstantBuilding:
+	# Keep the build condition available to map scripts and construction overlays.
+	ExternalCondition@build-incomplete:
+		Condition: build-incomplete
+
+^generals_effects_oilb_building:
+	Inherits: ^generals_effects_basebuilding
+	Inherits@cashtrickler: ^CashTricklerWithExperience
+	Inherits@cashtricklerlimit: ^CashTricklerLimited
+	Inherits@shape: ^2x2Shape
+	Inherits@Bot: ^BotMicromanageable
+	Building:
+		Footprint: xx xx
+		Dimensions: 2,2
+	Tooltip:
+		Name: actor_oilb.name
+	RenderSprites:
+		Image: oilb2
+		PlayerPalette: player_rgba
+
+^generals_effects_airstrikeplane:
+	Inherits@1: ^generals_effects_basicunit
+	Inherits@SHADOWS: ^Shadows
+	Inherits@corr: ^Corrodible
+	Armor:
+		Type: Light
+	AppearsOnRadar:
+		UseLocation: true
+	Selectable:
+		Bounds: 1024, 1024
+	SelectionDecorations:
+		MinimumZoom: 0.5
+	Aircraft:
+		CruiseAltitude: 3000
+		RepulsionSpeed: 30
+		MaximumPitch: 30
+		IdealSeparation: 3000
+		IdleTurnSpeed: 8
+		AirborneCondition: airborne
+	GrantCondition@untargetable:
+		Condition: untargetable
+		RequiresCondition: chronobeamed || shrouded
+	Targetable:
+		RequiresCondition: !untargetable
+		TargetTypes: Air, Aircraft
+	HiddenUnderFog:
+		Type: GroundPosition
+	GpsDot:
+		String: Plane
+	CameoRangedGpsDot:
+		Sequence: Plane
+	Tooltip:
+		Name: Plane
+		GenericName: Plane
+	WithShadow:
+		Offset: 43, 128, 0
+		ZOffset: -129
+	WithFacingSpriteBody:
+	SpawnActorOnDeath:
+		RequiresCondition: airborne
+		Actor: aircraft_husk
+	FireWarheadsOnDeath:
+		Weapon: HeliExplode
+		EmptyWeapon: HeliExplode
+		RequiresCondition: airborne
+	FireWarheadsOnDeath@2:
+		Weapon: UnitExplode
+		RequiresCondition: !airborne && !chronobeamed
+	RevealsShroud:
+		Type: GroundPosition
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Type: GroundPosition
+	Targetable@chrono:
+		TargetTypes: Chronobeamable
+		RequiresCondition: !airborne
+	Cloak@TDcloak:
+		DetectionTypes: AirCloak
+	Cloak@TScloak:
+		DetectionTypes: AirCloak
+
+^generals_effects_basebuilding:
+	Inherits: ^generals_effects_building
+	Inherits@2: ^IronCurtainable
+	Inherits@bot: ^BotProductionBehavior
+	Inherits@mindcontrol: ^MindControllableStructure
+	Inherits@forceshield: ^ForceShieldable
+	Inherits@resonant: ^Resonant
+	Inherits@trap: ^BoobyTrappable
+	Inherits@base-reveal: ^Base-reveal
+	Inherits@bounty: ^generals_effects_globalbounty
+	Inherits@ivan: ^BombAttachable
+	Inherits@cloak: ^StealthGenCloakable
+	Inherits@shielded: ^ShieldedShieldable
+	Inherits@chrono: ^ChronoBeamable
+	Inherits@CryoFreezable: ^CryoFreezable
+	Inherits@DisabledOverlay: ^DisabledOverlay
+	Building:
+		RequiresBaseProvider: true
+		BuildSounds: constru2.aud, hvydoor1.aud, placbldg.aud, build5.aud
+		UndeploySounds: cashturn.aud
+		TerrainTypes: Clear,ClearTemperat,ClearWinter,ClearJungle,ClearSnow,ClearDesert,ClearInterior,Road,Concrete,ClearDune
+	RequiresBuildableArea:
+		AreaTypes: building
+		Adjacent: 3
+	Selectable:
+		Priority: 3
+	WithSpriteControlGroupDecoration:
+	CaptureNotification:
+	ShakeOnDeath:
+	FrozenUnderFog:
+	FrozenUnderFogUpdatedByGps:
+	CommandBarBlacklist:
+	SoundOnDamageTransition:
+		DamagedSounds: kaboom1.wav
+		DestroyedSounds: kaboom22.aud
+	MustBeDestroyed:
+		RequiredForShortGame: true
+	RepairableBuilding:
+		RepairPercent: 50
+		RepairInterval: 1
+		RepairStep: 200
+		PlayerExperience: 10
+		RepairingNotification: Repairing
+		RepairCondition: repairing
+	WithDeathAnimation:
+		DeathSequence: dead
+		DeathSequencePalette: ra2player
+		UseDeathTypeSuffix: false
+		RequiresCondition: !chronobeamed
+	GivesBuildableArea:
+		AreaTypes: building
+	CaptureManager:
+		BeingCapturedCondition: being-captured
+	Capturable:
+		RequiresCondition: !build-incomplete && !untargetable
+		Types: building
+	CapturableProgressBar:
+	CapturableProgressBlink:
+	InstantlyRepairable:
+		Types: building
+	Demolishable:
+		Condition: being-demolished
+		RequiresCondition: !build-incomplete && !untargetable
+	GrantCondition@untargetable:
+		Condition: untargetable
+		RequiresCondition: chronobeamed || invulnerability || forceshield || shrouded
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Building, BaseBuilding
+		RequiresCondition: !untargetable
+	Targetable@ivan:
+		TargetTypes: ivanattachable, demolishable
+		RequiresCondition: !ivanbomb && !untargetable
+	Targetable@trappable:
+		TargetTypes: trappable
+		RequiresCondition: !trapped && !untargetable
+	Targetable@chrono:
+		RequiresCondition: !invulnerability && !forceshield
+	FireWarheadsOnDeath:
+		RequiresCondition: !chronobeamed
+		Type: Footprint
+		Weapon: BuildingExplode
+		EmptyWeapon: BuildingExplode
+	Warpable:
+	Sellable:
+		RequiresCondition: !build-incomplete && !being-captured && !being-demolished && !ivanbomb && !untargetable && !controlled
+		SellSounds: cashturn.aud
+	WithMakeAnimation:
+		Condition: build-incomplete
+	WithBuildingRepairDecoration:
+		Image: allyrepair
+		Sequence: repair
+		Position: Center
+		Palette: player
+		IsPlayerPalette: True
+		Scale: 0.40
+		ScaleWithZoom: True
+		Offsets:
+			powerdown: -10, 0
+	GrantCondition@disable:
+		Condition: disabled
+		RequiresCondition: (empdisable || superfreeze || chronobeamed || diskdrain || being-captured) && !invulnerability
+	ExternalCondition@EMP:
+		TotalCap: 1
+		Condition: empdisable
+	TimedConditionBar@EMP:
+		Condition: empdisable
+		Color: FFFFFF
+	Integrity:
+		MaxPercentageStrength: 100
+		DamageRegenDelay: 75
+		RegenInterval: 1
+		RegenAmount: 1000
+		PercentageRegenAmount: 0
+		AffectedByDamageTypes: Tesla
+		ShowSelectionBar: true
+		ActiveCondition: electronics
+	GrantCondition@electronics:
+		Condition: empdisable
+		RequiresCondition: !electronics
+	GpsDot:
+		String: Structure
+	RevealOnDeath:
+	ExternalCondition@spybase:
+		Condition: spybase
+	RevealsShroud@spybase:
+		Range: 3c0
+		RequiresCondition: spybase
+	RevealsShroud:
+		Range: 5c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 4c0
+	ProductionCostMultiplier@AIDefense:
+		Multiplier: 90
+		Prerequisites: defensebot
+	GrantConditionOnBotOwner@defensebot:
+		Condition: defensebot
+		Bots: defenseai
+	ActorStatValues:
+		Stats: Armor, Sight, Power
+	WithIdleOverlay@shrouded:
+		Image: shrouded_overlay_big
+	DamagedByTerrain:
+		Damage: -100
+		DamageInterval: 1
+		Terrain: Concrete
+	GrantConditionOnTerrain@Water:
+		TerrainTypes: Concrete
+		Condition: on_concrete
+	DamageMultiplier@on_concrete:
+		Modifier: 75
+		RequiresCondition: on_concrete
+
+^generals_effects_boatunit:
+	Inherits: ^generals_effects_vehicle
+	WithIdleOverlay@shield1:
+		Sequence: naval-standard
+		StartSequence: naval-standard
+	WithIdleOverlay@shield_damage:
+		Sequence: naval-standard
+	-WithMuzzleGlow:
+	Inherits@snipe: ^DriverKillImmune
+	Mobile:
+		Locomotor: naval
+		TurnSpeed: 40
+		PauseOnCondition: disabled || blinded
+	Tooltip:
+		GenericName: Boat
+	Targetable:
+		TargetTypes: Ground, Water, Ship
+	Passenger:
+		CargoType: None
+	GrantCondition@disable:
+		Condition: disabled
+		RequiresCondition: (empdisable || superfreeze || chronodisabled || diskdrain || leaflet || magnetfreeze || squid) && !invulnerability
+	ProductionCostMultiplier@Industrial:
+		Multiplier: 75
+		Prerequisites: ra2_soviets_industrialplant
+	RevealOnFire:
+		Duration: 50
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeShip
+		EmptyWeapon: UnitExplodeShip
+		RequiresCondition: !chronobeamed
+	-Repairable:
+	RepairableNear:
+		RepairActors: yrygyard, ra2nayard, ra2gayard, ra1_allies_navalyard, cncsyrd, ra1_soviets_subpen, cncspen
+	GpsDot:
+		String: Ship
+	CameoRangedGpsDot:
+		Sequence: Ship
+	GrantConditionOnTerrain@bridge:
+		Condition: underbridge
+		TerrainTypes: Bridge
+	WithAlpha@bridge:
+		Alpha: 0
+		RequiresCondition: underbridge
+	WithColoredSelectionBox@UnderBridge:
+		ColorSource: Player
+		ValidRelationships: Ally, Neutral, Enemy
+		RequiresCondition: underbridge
+
+^generals_effects_civinfantry:
+	Inherits: ^generals_effects_infantry
+	Inherits@2: ^TDRAInfantry
+	-RevealsShroud@base-reveal:
+	-GrantConditionOnPrerequisite@base-reveal:
+	Valued:
+		Cost: 10
+	Tooltip:
+		Name: Civilian
+		GenericVisibility: None
+	Mobile:
+		Speed: 56
+	Health:
+		HP: 5000
+	RevealsShroud:
+		Range: 2c0
+	Passenger:
+		CustomPipType: civilian
+	Garrisoner:
+		CustomPipType: civilian
+	ScaredyCat:
+	Crushable:
+		CrushSound: squish2.aud
+	Voiced:
+		VoiceSet: CivilianMaleVoice
+	Wanders:
+		MinMoveDelay: 150
+		MaxMoveDelay: 750
+	MapEditorData:
+		Categories: Civilian infantry
+
+^generals_effects_defense:
+	Inherits: ^generals_effects_basebuilding
+	Inherits@2: ^BasicDefense
+	-GivesBuildableArea:
+	-CommandBarBlacklist:
+	-AcceptsDeliveredCash:
+	WithIdleOverlay@shrouded:
+		Image: shrouded_overlay
+
+^generals_effects_helicopter:
+	Inherits@1: ^generals_effects_raneutralplane
+	Aircraft:
+		AirborneCondition: airborne
+		CruisingCondition: cruising
+		CanHover: True
+		VTOL: true
+		LandableTerrainTypes: Clear, ClearTemperat, ClearWinter, ClearJungle, ClearSnow, ClearDesert, ClearInterior, Rough, Road, Beach, Tiberium, BlueTiberium, RedTiberium, GoldTiberium, Ore, Gems, RA2Copper, RA2Silver, RA2Ore, RA2Gems, SCMinerals, ClearDune, Dune, Concrete, Sand, SpiceSand, Spice, ZergSoil
+		Crushes: crate, infantry
+		InitialFacing: 896
+		CanSlide: True
+	Hovers@CRUISING:
+		RequiresCondition: cruising && !disabled
+	GpsDot:
+		String: Helicopter
+	CameoRangedGpsDot:
+		Sequence: Helicopter
+	Targetable@helicopter:
+		TargetTypes: Helicopter
+
+^generals_effects_infantry:
+	Inherits: ^generals_effects_defaultinfantry
+	Inherits@2: ^AffectedByTiberium
+	FireWarheadsOnDeath@Mutate:
+		Weapon: MutateEffect
+		EmptyWeapon: MutateEffect
+		DeathTypes: BruteMutate
+		DamageSource: Killer
+	FireWarheadsOnDeath@Virus:
+		Weapon: RA2VirusExplode
+		EmptyWeapon: RA2VirusExplode
+		DeathTypes: RA2VirusDeath
+		DamageSource: Killer
+	FireWarheadsOnDeath@QuestionMutate:
+		Weapon: MutateEffect
+		EmptyWeapon: MutateEffect
+		DeathTypes: QuestionMutate
+	SpawnActorOnDeath@Contaminator:
+		Actor: ordos_contaminator
+		OwnerType: Killer
+		DeathType: ContaminatorMutate
+
+^generals_effects_raneutralplane:
+	Inherits@1: ^generals_effects_basicunit
+	WithIdleOverlay@shield1:
+		Image: hexshield_sphere
+		Sequence: aircraft-standard
+		StartSequence: aircraft-standard
+		Palette: hexshield25
+		IsPlayerPalette: false
+	WithIdleOverlay@shield_damage:
+		Image: hexshield_sphere
+		Sequence: aircraft-standard
+		Palette: hexshield75
+		IsPlayerPalette: false
+	Inherits@ext: ^ExternalConditions
+	Inherits@IC: ^IronCurtainable
+	Inherits@fix: ^Repairable
+	Inherits@EMP: ^UnitDisable
+	Inherits@mag: ^Magnefreezable
+	Inherits@corr: ^Corrodible
+	Inherits@terrordrone: ^TerrorDronableAircraft
+	Inherits@SHADOWS: ^Shadows
+	Armor:
+		Type: Light
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	AppearsOnRadar:
+		UseLocation: true
+	Selectable:
+		Bounds: 1024, 1024
+	SelectionDecorations:
+		MinimumZoom: 0.5
+	Aircraft:
+		CruiseAltitude: 3000
+		RepulsionSpeed: 30
+		MaximumPitch: 30
+		IdealSeparation: 3000
+		IdleTurnSpeed: 8
+		AirborneCondition: airborne
+		TakeOffOnResupply: true
+	GrantCondition@untargetable:
+		Condition: untargetable
+		RequiresCondition: chronobeamed || invulnerability || shrouded
+	Targetable@GROUND:
+		RequiresCondition: !airborne && !untargetable
+		TargetTypes: Ground, Vehicle
+	Targetable@AIRBORNE:
+		RequiresCondition: airborne && !untargetable
+		TargetTypes: Air
+	Targetable@ALL:
+		RequiresCondition: !untargetable
+		TargetTypes: Aircraft
+	Targetable@REPAIR:
+		RequiresCondition: !airborne && !untargetable && damaged
+		TargetTypes: Repair, Healing
+	Targetable@SpecialRepair:
+		RequiresCondition: !untargetable && damaged
+		TargetTypes: SpecialRepair
+	AttackAircraft:
+		PauseOnCondition: disabled || blinded
+	GrantConditionOnDamageState@DAMAGED:
+		Condition: damaged
+		ValidDamageStates: Light, Medium, Heavy, Critical
+	SpeedMultiplier@disable:
+		Modifier: 0
+		RequiresCondition: disabled
+	ProductionCostMultiplier@MassProductionUpgradeRA1:
+		Multiplier: 80
+		Prerequisites: ra1_soviets_upgrade_massproduction
+	ProductionCostMultiplier@LatinIndustrialMethods:
+		Multiplier: 80
+		Prerequisites: latinsyndicate_upgrade_sovietstolentechindustrialmethods
+	ProductionCostMultiplier@DuneFactoryUpgrade:
+		Multiplier: 90
+		Prerequisites: upgrade_hightech
+	ProductionTimeMultiplier@DuneFactoryUpgrade:
+		Multiplier: 90
+		Prerequisites: upgrade_hightech
+	HiddenUnderFog:
+		Type: GroundPosition
+	AttackMove:
+		Voice: Action
+	ProximityCaptor:
+		Types: Plane
+	GpsDot:
+		String: Plane
+	CameoRangedGpsDot:
+		Sequence: Plane
+	Tooltip:
+		Name: Plane
+		GenericName: Plane
+	WithShadow:
+		Offset: 43, 128, 0
+		ZOffset: -129
+	WithFacingSpriteBody:
+	Voiced:
+		VoiceSet: VehicleVoice
+	ProductionCostMultiplier@Industrial:
+		Multiplier: 75
+		Prerequisites: ra2_soviets_industrialplant
+	MapEditorData:
+		Categories: Aircraft
+	SpawnActorOnDeath:
+		RequiresCondition: airborne
+		Actor: aircraft_husk
+	FireWarheadsOnDeath:
+		Weapon: HeliExplode
+		EmptyWeapon: HeliExplode
+		RequiresCondition: airborne
+	FireWarheadsOnDeath@2:
+		Weapon: UnitExplode
+		RequiresCondition: !airborne && !chronobeamed
+	RevealsShroud:
+		Type: GroundPosition
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Type: GroundPosition
+	Targetable@chrono:
+		TargetTypes: Chronobeamable
+		RequiresCondition: !airborne
+	CaptureManager:
+		BeingCapturedCondition: being-captured
+	Capturable:
+		Types: vehicle
+		ValidRelationships: Enemy, Neutral
+		RequiresCondition: !untargetable && !airborne
+	Cloak@TDcloak:
+		DetectionTypes: AirCloak
+	Cloak@TScloak:
+		DetectionTypes: AirCloak
+	Parachutable:
+		FallRate: 20
+		KilledOnImpassableTerrain: false
+	DamageMultiplier@aircraftdisabled:
+		RequiresCondition: (empdisable || superfreeze) && airborne
+		Modifier: 1000
+
+^generals_effects_soldier:
+	Inherits: ^generals_effects_defaultsoldier
+	Inherits@2: ^generals_effects_infantry
+	TakeCover:
+		SpeedModifier: 75
+		Duration: 75
+		DamageModifiers:
+			Prone50Percent: 50
+			Prone75Percent: 75
+			Prone100Percent: 100
+		DamageTriggers: TriggerProne
+		ProneOffset: 400,0,0
+	WithInfantryBody:
+		IdleSequences: idle1, idle2
+		StandSequences: stand, stand2
+	DeathSounds@NORMAL:
+		RequiresCondition: !chronobeamed
+	SpawnActorOnDeath@ZombieInfect:
+		Actor: naxis_undead
+		Probability: 100
+		OwnerType: Killer
+		DeathType: ZombieInfection
+
+^generals_effects_tank:
+	Inherits: ^generals_effects_vehicle
+	Targetable:
+		RequiresCondition: !parachute && !untargetable
+		TargetTypes: Ground, Vehicle, Tank
+	Passenger:
+	Mobile:
+		Locomotor: generals_tracked
+	Tooltip:
+		GenericName: Tank
+
+^generals_effects_vehicle:
+	Inherits: ^generals_effects_basicunit
+	WithIdleOverlay@shield1:
+		Image: hexshield_sphere
+		Sequence: vehicle-standard
+		StartSequence: vehicle-standard
+		Palette: hexshield25
+		IsPlayerPalette: false
+	WithIdleOverlay@shield_damage:
+		Image: hexshield_sphere
+		Sequence: vehicle-standard
+		Palette: hexshield75
+		IsPlayerPalette: false
+	Inherits@muzzleglow: ^MuzzleGlowCannon
+	Inherits@2: ^IronCurtainable
+	Inherits@mindcontrol: ^MindControllable
+	Inherits@rad: ^VehicleRadiation
+	Inherits@terrordrone: ^TerrorDronableVehicle
+	Inherits@fix: ^Repairable
+	Inherits@EMP: ^UnitDisable
+	Inherits@mag: ^Magnefreezable
+	Inherits@corr: ^Corrodible
+	Inherits@cloak: ^AcceptsCloakCrate
+	Inherits@heal: ^MachineShopRepairable
+	Inherits@FrenzyPower: ^FrenzyPower
+	Inherits@driver-dead: ^AffectedByDriverKill
+	Inherits@salvage: ^GenericSalvageBonus
+	Inherits@emergencyrepair: ^EmergencyRepairable
+	Inherits@chrono: ^Chronoshiftable
+	Inherits@LeechEggLayable: ^LeechEggLayable
+	Inherits@squid: ^SquidGrabbable
+	Inherits@GravityWeighter: ^GravityWeighter
+	AttractsWorms:
+	TemporaryOwnerManager:
+	Mobile:
+		Locomotor: generals_wheeled
+		TurnSpeed: 40
+		PauseOnCondition: disabled || blinded
+		RequiresCondition: !driver-dead && !being-captured && !beingterrordroned
+		ImmovableCondition: driver-dead
+		CanMoveBackward: false
+	Selectable:
+		Bounds: 1024, 1024
+	GrantCondition@untargetable:
+		Condition: untargetable
+		RequiresCondition: chronobeamed || invulnerability || shrouded
+	Targetable:
+		RequiresCondition: !parachute && !untargetable
+		TargetTypes: Ground, Vehicle
+	Targetable@ivan:
+		RequiresCondition: !ivanbomb && !untargetable
+	Targetable@ParachuteAir:
+		RequiresCondition: parachute
+		TargetTypes: Air
+	Targetable@chrono:
+		RequiresCondition: !invulnerability
+	Passenger:
+		CargoType: Vehicle
+		CargoConditions:
+			yuri_tankbunker: tankbunkered
+	RangeMultiplier@tankbunker:
+		Modifier: 125
+		RequiresCondition: tankbunkered
+	WithDamageOverlay:
+		Palette: effect
+	WithFacingSpriteBody:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall
+		EmptyWeapon: UnitExplodeSmall
+		RequiresCondition: !chronobeamed
+	Tooltip:
+		Name: Vehicle
+		GenericName: Vehicle
+	Voiced:
+		VoiceSet: VehicleVoice
+	MapEditorData:
+		Categories: Vehicle
+	Targetable@REPAIR:
+		RequiresCondition: !parachute && !untargetable && damaged
+		TargetTypes: Repair, Healing
+	GrantConditionOnDamageState@DAMAGED:
+		Condition: damaged
+		ValidDamageStates: Light, Medium, Heavy, Critical
+	Parachutable:
+		FallRate: 20
+		KilledOnImpassableTerrain: true
+		GroundCorpseSequence:
+		GroundCorpsePalette:
+		WaterImpactSound: splash9.aud
+		WaterCorpseSequence: small_splash
+		ParachutingCondition: parachute
+	WithParachute:
+		ShadowImage: parach_shadow
+		ShadowSequence: idle
+		Image: parach
+		Sequence: idle
+		OpeningSequence: open
+		Offset: 0,0,427
+		RequiresCondition: parachute
+	DamagedByTintedCells@rad:
+		RequiresCondition: !parachute
+	DamagedByTintedCells@genrad:
+		RequiresCondition: !parachute
+	DamagedByTintedCells@tib:
+		RequiresCondition: !parachute
+	CaptureManager:
+		BeingCapturedCondition: being-captured
+	Capturable:
+		Types: vehicle
+		ValidRelationships: Enemy, Neutral
+		RequiresCondition: !untargetable
+	Carryable:
+	GrantConditionOnPrerequisite@METALFACTORY:
+		Condition: techmetalffact
+		Prerequisites: techmetalffact
+	DamageMultiplier@METALFACTORY:
+		RequiresCondition: techmetalffact
+		Modifier: 85
+	ProductionCostMultiplier@MassProductionUpgradeRA1:
+		Multiplier: 80
+		Prerequisites: ra1_soviets_upgrade_massproduction
+	ProductionCostMultiplier@IndustrialPlant:
+		Multiplier: 75
+		Prerequisites: ra2_soviets_industrialplant
+	ProductionCostMultiplier@LatinIndustrialMethods:
+		Multiplier: 80
+		Prerequisites: latinsyndicate_upgrade_sovietstolentechindustrialmethods
+	ProductionCostMultiplier@ShockwaveIndustrial:
+		Multiplier: 90
+		Prerequisites: schindustrialplant
+	ProductionTimeMultiplier@ShockwaveIndustrial:
+		Multiplier: 90
+		Prerequisites: schindustrialplant
+	ProductionCostMultiplier@DuneHeavyFactoryUpgrade:
+		Multiplier: 90
+		Prerequisites: upgrade_heavy
+	ProductionTimeMultiplier@DuneHeavyFactoryUpgrade:
+		Multiplier: 90
+		Prerequisites: upgrade_heavy
+	ProductionCostMultiplier@DuneLightFactoryUpgrade:
+		Multiplier: 90
+		Prerequisites: light_factory
+	ProductionTimeMultiplier@DuneLightFactoryUpgrade:
+		Multiplier: 90
+		Prerequisites: light_factory
+	CashBack:
+		Percentage: 20
+		RequiresCondition: cashrecover
+	GrantConditionOnPrerequisite@CashRecover:
+		Condition: cashrecover
+		Prerequisites: latinsyndicate_upgrade_cashrecovery
+	EdibleByLeap:
+	Crushable:
+		WarnProbability: 0
+		CrushClasses: vehicle
+		RequiresCondition: !untargetable
+	GpsDot:
+		String: Vehicle
+	CameoRangedGpsDot:
+		Sequence: Vehicle
+	TeleportNetworkTransportable:
+	Targetable@disguise:
+		TargetTypes: VehicleDisguise
+	ActorStatValues:
+		Stats: Armor, Sight, Speed
+	Inherits@unstableeffect: ^generals_effects_unstableeffect
+
+^generals_effects_basicunit:
+	Inherits@1: ^ExistsInWorld
+	Inherits@2: ^SpriteActor
+	Inherits@bounty: ^generals_effects_globalbounty
+	Inherits@selection: ^SelectableCombatUnit
+	Inherits@bot: ^BotProductionBehavior
+	Inherits@cloak: ^AcceptsCloakCrate
+	Inherits@StealthGenCloakable: ^StealthGenCloakable
+	Inherits@LockOn: ^LockOn
+	Inherits@ivan: ^BombAttachable
+	Inherits@shielded: ^ShieldedShieldable
+	Inherits@chrono: ^ChronoBeamable
+	Inherits@base-reveal: ^Base-reveal
+	Inherits@Shroudable: ^Shroudable
+	Inherits@Blindable: ^Blindable
+	Inherits@Snareable: ^Snareable
+	Inherits@jammable: ^ArtilleryJammable
+	Inherits@PropagandaEffectBuff: ^PropagandaEffectBuff
+	Inherits@CryoFreezable: ^CryoFreezable
+	Inherits@EnemyInProximity: ^EnemyInProximity
+	Inherits@HealingField: ^AffectedByHealingField
+	Inherits@recall: ^Recallable
+	Huntable:
+	OwnerLostAction:
+		Action: Kill
+	DrawLineToTarget:
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	WithSpriteControlGroupDecoration:
+	SelectionDecorations:
+		MinimumZoom: 0.5
+	Selectable:
+		Bounds: 1024, 1024
+	Guard:
+	Guardable:
+	MustBeDestroyed:
+	Health:
+	HitShape:
+	HiddenUnderFog:
+	ActorLostNotification:
+	RevealsShroud:
+		Range: 5c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 4c0
+	RevealOnFire:
+		Duration: 50
+	RevealOnDeath:
+	ProductionCostMultiplier@AsianDiplomacy:
+		Multiplier: 90
+		Prerequisites: asian_upgrade_diplomacy
+	SpawnActorOnDeath@QueenBroodling1:
+		Actor: SCBROODLING
+		Probability: 100
+		OwnerType: Killer
+		DeathType: QueenBroodlingSpawn
+	SpawnActorOnDeath@QueenBroodling2:
+		Actor: SCBROODLING
+		Probability: 100
+		OwnerType: Killer
+		DeathType: QueenBroodlingSpawn
+	SpawnActorOnDeath@zerg_swarmling:
+		Actor: zerg_swarmling
+		Probability: 100
+		OwnerType: Killer
+		DeathType: SwarmlingSpawn
+	ActorStatValues:
+		Stats: Armor, Sight, Speed
+	Valued:
+		Cost: 0
+	DeliversCash:
+		Type: GrinderCash
+		Sounds: bgrinda.wav
+	WithIdleOverlay@shield1:
+		Image: hexshield_sphere
+		Sequence: vehicle-standard
+		StartSequence: vehicle-standard
+	WithIdleOverlay@shield_damage:
+		Image: hexshield_sphere
+		Sequence: vehicle-standard
+	WithIdleOverlay@shrouded:
+		Image: shrouded_overlay
+	ProductionCostMultiplier@scaledprices:
+		Multiplier: 200
+		Prerequisites: scaledproductionqueues
+
+^generals_effects_building:
+	UpdatesBuildOrder:
+	UpdatesUnitsProduced:
+	Inherits@1: ^ExistsInWorld
+	Inherits@2: ^SpriteActor
+	Inherits@bounty: ^generals_effects_globalbounty
+	Inherits@shape: ^1x1Shape
+	Inherits@selection: ^SelectableBuilding
+	Inherits@Shroudable: ^Shroudable
+	Inherits@Blindable: ^Blindable
+	Inherits@jammable: ^ArtilleryJammable
+	Huntable:
+	OwnerLostAction:
+		Action: Kill
+	SelectionDecorations:
+		MinimumZoom: 0.5
+	WithSpriteControlGroupDecoration:
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Building
+	Armor:
+		Type: Wood
+	Health:
+		HP: 40000
+	Building:
+		Dimensions: 1,1
+		Footprint: x
+	ActorPreviewPlaceBuildingPreview:
+		TilesetPalettes:
+			VOLCANIC: ra_temperat
+	SoundOnDamageTransition:
+		DamagedSounds: xplobig4.aud
+		DestroyedSounds: crumble.aud, xplobig4.aud
+	WithSpriteBody:
+	FireWarheadsOnDeath:
+		Type: Footprint
+		Weapon: BuildingExplode
+		EmptyWeapon: BuildingExplode
+	CaptureNotification:
+		Notification: BuildingCaptured
+		LoseNotification: BuildingLost
+	ActorLostNotification:
+		Notification: BuildingLost
+	ShakeOnDeath:
+	Guardable:
+		Range: 3c0
+	Tooltip:
+		Name: Structure
+		GenericName: Structure
+	FrozenUnderFog:
+	FrozenUnderFogUpdatedByGps:
+	Demolishable:
+	MapEditorData:
+		Categories: Building
+	CommandBarBlacklist:
+	AcceptsDeliveredCash:
+		ValidTypes: NormalCash
+	Targetable@REPAIRING:
+		RequiresCondition: damaged
+		TargetTypes: Repairing
+	GrantConditionOnDamageState@DAMAGED:
+		Condition: damaged
+		ValidDamageStates: Light, Medium, Heavy, Critical
+	GrantConditionOnDamageState@ONFIRE:
+		Condition: critical-fire-trigger
+		ValidDamageStates: Heavy, Critical
+	GrantTimedCondition@CriticalFire:
+		RequiresCondition: critical-fire-trigger
+		Condition: critical-fire
+		Duration: 750
+	WithIdleOverlay@CriticalFire:
+		Image: fire_building
+		Sequence: 1
+		IsDecoration: True
+		Palette: effect
+		RequiresCondition: critical-fire && !build-incomplete && !CryoFreeze
+	SmokeParticleEmitter@CriticalFire:
+		Image: smoke_building_fire_glow
+		Sequences: idle
+		Palette: effect
+		SpawnFrequency: 6, 12
+		Duration: 64
+		Speed: 6, 16
+		Gravity: 30, 70
+		TurnRate: 2
+		Offset: 0,0,128
+		RequiresCondition: critical-fire && !build-incomplete && !CryoFreeze
+	GrantConditionOnPrerequisite@CEMENTFACTORY:
+		Condition: techcementffact
+		Prerequisites: techcementffact
+	DamageMultiplier@CEMENTFACTORY:
+		RequiresCondition: techcementffact
+		Modifier: 85
+	RevealsShroud:
+		Range: 5c0
+		RevealGeneratedShroud: False
+	RevealsShroud@GAPGEN:
+		Range: 4c0
+	ExternalCondition@Boris:
+		Condition: BorisFlare
+	WithColoredOverlay@Boris:
+		RequiresCondition: BorisFlare
+		Color: FF0000AA
+	Inherits@unstableeffect: ^generals_effects_unstableeffect
+
+^generals_effects_defaultinfantry:
+	Inherits@1: ^generals_effects_basicunit
+	Inherits@mindcontrol: ^MindControllable
+	Inherits@disable: ^InfantryDisable
+	Inherits@heal: ^HospitalHealable
+	Inherits@terrordrone: ^TerrorDronableInfantry
+	Inherits@driver-dead: ^CanCaptureDriverlessVehicles
+	Inherits@poisonable: ^Poisonable
+	Inherits@GravityWeighter: ^GravityWeighter
+	TemporaryOwnerManager:
+	OwnerLostAction:
+		Action: Kill
+		DeathTypes: DefaultDeath
+	Armor:
+		Type: None
+	Armor@HAZMAT:
+		Type: HAZMAT
+		RequiresCondition: hazmatsuits && !cyberneticarmor_up
+	Mobile:
+		Locomotor: foot
+		ResponsiveBetweenCells: true
+		PauseOnCondition: disabled || blinded
+		RequiresCondition: !beingterrordroned
+	Selectable:
+		Bounds: 768, 768, 0, -256
+		DecorationBounds: 512, 725, 0, -256
+	GrantCondition@untargetable:
+		Condition: untargetable
+		RequiresCondition: chronobeamed || shrouded
+	Targetable:
+		RequiresCondition: !parachute && !untargetable
+		TargetTypes: Ground, Infantry
+	Targetable@HEAL:
+		RequiresCondition: !parachute && !untargetable && damaged && !Healed
+		TargetTypes: Heal, Healing
+	Targetable@ParachuteAir:
+		RequiresCondition: parachute
+		TargetTypes: Air, Paratrooper
+	DamageMultiplier@parachute:
+		Modifier: 50
+		RequiresCondition: parachute
+	Targetable@disguise:
+		TargetTypes: Disguise
+	GrantConditionOnDamageState@DAMAGED:
+		Condition: damaged
+		ValidDamageStates: Light, Medium, Heavy, Critical
+	QuantizeFacingsFromSequence:
+		Sequence: stand
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+	WithDeathAnimation:
+	AttackMove:
+		Voice: Action
+	Passenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+	MassEntersCargo:
+	SharedPassenger:
+		CargoType: Infantry
+	Garrisoner:
+		GarrisonType: Infantry
+		GarrisonCondition: garrisoned
+	GrantCondition@biggarrisoned:
+		Condition: garrisoned
+		RequiresCondition: biggarrisoned
+	RangeMultiplier@battlefortresspassenger:
+		Modifier: 90
+		RequiresCondition: battlefortresspassenger
+	FirepowerMultiplier@battlefortresspassenger:
+		Modifier: 50
+		RequiresCondition: battlefortresspassenger
+	RangeMultiplier@Garrisoned:
+		Modifier: 115
+		RequiresCondition: garrisoned
+	RangeMultiplier@BigGarrison:
+		Modifier: 130
+		RequiresCondition: biggarrisoned && latinsyndicate_doctrine_lightposts
+	GrantConditionOnPrerequisite@ngbunk2:
+		Condition: latinsyndicate_doctrine_lightposts
+		Prerequisites: latinsyndicate_doctrine_lightposts
+	ProductionCostMultiplier@DuneBarracksUpgrade:
+		Multiplier: 90
+		Prerequisites: upgrade_barracks
+	ProductionTimeMultiplier@DuneBarracksUpgrade:
+		Multiplier: 90
+		Prerequisites: upgrade_barracks
+	ProductionCostMultiplier@yuri_upgrade_bioengineering:
+		Multiplier: 80
+		Prerequisites: yuri_upgrade_bioengineering
+	ProductionTimeMultiplier@yuri_upgrade_bioengineering:
+		Multiplier: 80
+		Prerequisites: yuri_upgrade_bioengineering
+	Crushable:
+		WarnProbability: 75
+		CrushSound: squish2.aud
+	DetectCloaked:
+		Range: 2000
+		RequiresCondition: !disabled
+		DetectionTypes: GroundCloak, Hijacker
+	DeathSounds@NORMAL:
+	Voiced:
+		VoiceSet: GenericVoice
+	HitShape:
+		Type: Circle
+			Radius: 128
+	MapEditorData:
+		Categories: Infantry
+	Parachutable:
+		FallRate: 25
+		KilledOnImpassableTerrain: true
+		GroundCorpseSequence: corpse
+		GroundImpactSound: squishy2.aud
+		WaterImpactSound: splash9.aud
+		WaterCorpseSequence: small_splash
+		ParachutingCondition: parachute
+	WithParachute:
+		ShadowImage: parach_shadow
+		ShadowSequence: idle
+		Image: parach
+		Sequence: idle
+		OpeningSequence: open
+		Offset: 0,0,427
+		RequiresCondition: parachute
+	GrantConditionOnPrerequisite@radsuits:
+		Condition: radsuits
+		Prerequisites: upra2deso
+	GrantConditionOnPrerequisite@hazmatsuits:
+		Condition: hazmatsuits
+		Prerequisites: ra1_soviets_upgrade_hazmatsuits
+	DamagedByTintedCells@rad:
+		Damage: 120
+		DamageInterval: 1
+		DamageTypes: RadiationDeath
+		LayerName: ra2radiation
+		RequiresCondition: !parachute && !radsuits && !hazmatsuits
+	DamagedByTintedCells@genrad:
+		Damage: 120
+		DamageInterval: 1
+		DamageTypes: RadiationDeath
+		LayerName: genradiation
+		RequiresCondition: !parachute && !radsuits && !hazmatsuits
+	DamagedByTintedCells@tib:
+		Damage: 120
+		DamageInterval: 1
+		DamageTypes: TiberiumDeath
+		LayerName: tibradiation
+		RequiresCondition: !parachute && !radsuits && !hazmatsuits
+	DamagedByTintedCells@radhazmat:
+		Damage: 60
+		DamageInterval: 1
+		DamageTypes: RadiationDeath
+		LayerName: ra2radiation
+		RequiresCondition: !parachute && !radsuits && hazmatsuits
+	DamagedByTintedCells@genradhazmat:
+		Damage: 60
+		DamageInterval: 1
+		DamageTypes: RadiationDeath
+		LayerName: genradiation
+		RequiresCondition: !parachute && !radsuits && hazmatsuits
+	DamagedByTintedCells@tibhazmat:
+		Damage: 60
+		DamageInterval: 1
+		DamageTypes: TiberiumDeath
+		LayerName: tibradiation
+		RequiresCondition: !parachute && !radsuits && hazmatsuits
+	PhysicalState@Temperature:
+		RelaxationLinear: 10
+		RelaxationScaled: 100
+	ChangesHealthProportionalToPhysicalState@Overheating:
+		DamageAtMaximum: 100
+		RequiresCondition: Overheating && !hazmatsuits
+	ChangesHealthProportionalToPhysicalState@OverheatingHazmat:
+		PhysicalStateName: Temperature
+		DamageAtMaximum: 25
+		DamageAtMinimum: 0
+		DamageThreshold: 0
+		DamageInterval: 1
+		DamageTypes: FireDeath
+		RequiresCondition: Overheating && hazmatsuits
+	PhysicalStateAura@EnemyProximity:
+		FalloffAmounts: 1, 2, 3, 4, 5
+	EdibleByLeap:
+	Cloneable:
+		Types: NormalInfantry
+	CaptureManager:
+	Captures@CAPTURES:
+		CaptureTypes: ra2garrison
+		ConsumedByCapture: false
+	GpsDot:
+		String: Infantry
+	CameoRangedGpsDot:
+		Sequence: Infantry
+	TeleportNetworkTransportable:
+	ActorStatValues:
+		Stats: Armor, Sight, Speed
+	WithIdleOverlay@shield1:
+		Image: hexshield_infantry
+		Sequence: infantry-standard
+		StartSequence: infantry-standard
+		Palette: hexshield25
+		IsPlayerPalette: false
+	WithIdleOverlay@shield_damage:
+		Image: hexshield_infantry
+		Sequence: infantry-standard
+		Palette: hexshield75
+		IsPlayerPalette: false
+	WithIdleOverlay@shrouded:
+		Image: shrouded_overlay_small
+	Inherits@unstableeffect: ^generals_effects_unstableeffect
+
+^generals_effects_defaultsoldier:
+	Inherits: ^generals_effects_defaultinfantry
+	MustBeDestroyed:
+	Tooltip:
+		Name: Soldier
+		GenericName: Soldier
+	Guard:
+	RevealOnFire:
+		Duration: 50
+		ArmamentNames: primary, secondary, deployed, garrisoned
+	RevealOnDeath:
+	AttackFrontal:
+		FacingTolerance: 8
+		PauseOnCondition: disabled || blinded
+
+^generals_effects_globalbounty:
+	GrantConditionOnPrerequisite@GLOBALBOUNTY:
+		Condition: global-bounty
+		Prerequisites: global-bounty
+	GivesBounty:
+		RequiresCondition: global-bounty
+	TakesBounty:
+		RequiresCondition: global-bounty
+	GivesBounty@mooncoin:
+		Type: MoonCoin
+	WithColoredOverlay@BOUNTY:
+		Color: FFFF00BB
+		RequiresCondition: glabounty1 || glabounty2 || glabounty3
+	ExternalCondition@glabounty1:
+		Condition: glabounty1
+		TotalCap: 1
+	ExternalCondition@glabounty2:
+		Condition: glabounty2
+		TotalCap: 1
+	ExternalCondition@glabounty3:
+		Condition: glabounty3
+		TotalCap: 1
+	GivesBounty@gla1:
+		Percentage: 10
+		RequiresCondition: glabounty1
+	GivesBounty@gla2:
+		Percentage: 20
+		RequiresCondition: glabounty2
+	GivesBounty@gla3:
+		Percentage: 40
+		RequiresCondition: glabounty3
+	GivesBounty@cashbounty:
+		Type: CashBounty
+		ValidRelationships: Enemy
+	GrantConditionOnPrerequisite@cashbounty1:
+		Condition: cashbounty1
+		Prerequisites: gla_promotion_cashbounty1
+	GrantConditionOnPrerequisite@cashbounty2:
+		Condition: cashbounty2
+		Prerequisites: gla_promotion_cashbounty2
+	GrantConditionOnPrerequisite@cashbounty3:
+		Condition: cashbounty3
+		Prerequisites: gla_promotion_cashbounty
+	TakesBounty@cashbounty3:
+		ValidTypes: CashBounty
+		Percentage: 20
+		LevelMod: 100
+		RequiresCondition: cashbounty3
+	TakesBounty@cashbounty2:
+		ValidTypes: CashBounty
+		Percentage: 10
+		LevelMod: 100
+		RequiresCondition: cashbounty2 && !cashbounty3
+	TakesBounty@cashbounty1:
+		ValidTypes: CashBounty
+		Percentage: 5
+		LevelMod: 100
+		RequiresCondition: cashbounty1 && !cashbounty2 && !cashbounty3
+
+^generals_effects_unstableeffect:
+	ExternalCondition@unstableeffect:
+		Condition: generals_unstable_effect
+	SpawnActorOnDeath@unstableeffect:
+		Actor: usa_unstableeffects
+		Probability: 100
+		OwnerType: Killer
+		DeathType: EnforcerPlasmaBall
+		RequiresCondition: generals_unstable_effect > 5
+
+^GeneralsDamageFXMedium:
+	GrantConditionOnDamageState@ONFIRE:
+		ValidDamageStates: Critical
+	WithIdleOverlay@CriticalFire:
+		Image: generals_dfx_flame_medium
+	SmokeParticleEmitter@CriticalFire:
+		Image: generals_dfx_glow_medium
+		SpawnFrequency: 6, 12
+		Speed: 4, 10
+		Gravity: 30, 70
+	GrantConditionOnDamageState@GENDMG:
+		Condition: gen-dmg
+		ValidDamageStates: Heavy, Critical
+	GrantConditionOnDamageState@GENREAL:
+		Condition: gen-really
+		ValidDamageStates: Critical
+	GrantTimedCondition@GENPUFFD:
+		RequiresCondition: gen-dmg
+		Condition: gen-puff-d
+		Duration: 20
+	GrantTimedCondition@GENPUFFR:
+		RequiresCondition: gen-really
+		Condition: gen-puff-r
+		Duration: 20
+	GrantTimedCondition@GENBOOM:
+		RequiresCondition: gen-really
+		Condition: gen-boom
+		Duration: 2
+	GrantTimedCondition@GENWAVE:
+		RequiresCondition: gen-really
+		Condition: gen-wave
+		Duration: 2
+	SmokeParticleEmitter@GENPUFF:
+		RequiresCondition: (gen-puff-d || gen-puff-r) && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_smoke_medium
+		Sequences: idle
+		Palette: effect
+		SpawnFrequency: 2, 3
+		Duration: 64
+		Speed: 4, 10
+		Gravity: 22, 46
+		TurnRate: 2
+		Offset: 0, 0, 256
+	SmokeParticleEmitter@GENSMOKE1:
+		RequiresCondition: gen-dmg && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_smoke_medium
+		Sequences: idle
+		Palette: effect
+		SpawnFrequency: 24, 40
+		Duration: 64
+		Speed: 4, 10
+		Gravity: 22, 46
+		TurnRate: 2
+		Offset: -512, -512, 256, 512, 512, 512
+	SmokeParticleEmitter@GENSMOKE2:
+		RequiresCondition: gen-really && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_smoke_medium
+		Sequences: idle
+		Palette: effect
+		SpawnFrequency: 24, 40
+		Duration: 64
+		Speed: 4, 10
+		Gravity: 22, 46
+		TurnRate: 2
+		Offset: -512, -512, 256, 512, 512, 512
+	SmokeParticleEmitter@GENSMOKE3:
+		RequiresCondition: gen-really && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_smoke_medium
+		Sequences: idle
+		Palette: effect
+		SpawnFrequency: 24, 40
+		Duration: 64
+		Speed: 4, 10
+		Gravity: 22, 46
+		TurnRate: 2
+		Offset: -512, -512, 256, 512, 512, 512
+	SmokeParticleEmitter@GENSPARK1:
+		RequiresCondition: gen-dmg && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_spark
+		Sequences: plus, cross
+		Palette: effect
+		SpawnFrequency: 45, 80
+		Duration: 16
+		Speed: 10, 30
+		Gravity: 6, 18
+		TurnRate: 4
+		Offset: -512, -512, 256, 512, 512, 512
+	SmokeParticleEmitter@GENSPARK2:
+		RequiresCondition: gen-really && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_spark
+		Sequences: plus, cross
+		Palette: effect
+		SpawnFrequency: 45, 80
+		Duration: 16
+		Speed: 10, 30
+		Gravity: 6, 18
+		TurnRate: 4
+		Offset: -512, -512, 256, 512, 512, 512
+	SmokeParticleEmitter@GENBOOM:
+		RequiresCondition: gen-boom && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_boom_medium
+		Sequences: idle
+		Palette: tseffect
+		SpawnFrequency: 1
+		Duration: 20
+		TurnRate: 0
+		Offset: 0, 0, 512
+	SmokeParticleEmitter@GENWAVE:
+		RequiresCondition: gen-wave && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_wave_medium
+		Sequences: idle
+		Palette: ra2effect
+		SpawnFrequency: 1
+		Duration: 21
+		TurnRate: 0
+		Offset: 0, 0, 0
+	SoundOnDamageTransition:
+		DamagedSounds: , 
+		DestroyedSounds: , 
+
+^GeneralsDamageFXSmall:
+	GrantConditionOnDamageState@ONFIRE:
+		ValidDamageStates: Critical
+	WithIdleOverlay@CriticalFire:
+		Image: generals_dfx_flame_small
+	SmokeParticleEmitter@CriticalFire:
+		Image: generals_dfx_glow_small
+		SpawnFrequency: 8, 14
+		Speed: 3, 8
+		Gravity: 20, 44
+	GrantConditionOnDamageState@GENDMG:
+		Condition: gen-dmg
+		ValidDamageStates: Heavy, Critical
+	GrantConditionOnDamageState@GENREAL:
+		Condition: gen-really
+		ValidDamageStates: Critical
+	GrantTimedCondition@GENPUFFD:
+		RequiresCondition: gen-dmg
+		Condition: gen-puff-d
+		Duration: 16
+	GrantTimedCondition@GENPUFFR:
+		RequiresCondition: gen-really
+		Condition: gen-puff-r
+		Duration: 16
+	GrantTimedCondition@GENBOOM:
+		RequiresCondition: gen-really
+		Condition: gen-boom
+		Duration: 2
+	GrantTimedCondition@GENWAVE:
+		RequiresCondition: gen-really
+		Condition: gen-wave
+		Duration: 2
+	SmokeParticleEmitter@GENPUFF:
+		RequiresCondition: (gen-puff-d || gen-puff-r) && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_smoke_small
+		Sequences: idle
+		Palette: effect
+		SpawnFrequency: 2, 4
+		Duration: 64
+		Speed: 3, 8
+		Gravity: 14, 30
+		TurnRate: 2
+		Offset: 0, 0, 192
+	SmokeParticleEmitter@GENSMOKE1:
+		RequiresCondition: gen-dmg && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_smoke_small
+		Sequences: idle
+		Palette: effect
+		SpawnFrequency: 30, 50
+		Duration: 64
+		Speed: 3, 8
+		Gravity: 14, 30
+		TurnRate: 2
+		Offset: -320, -320, 192, 320, 320, 384
+	SmokeParticleEmitter@GENSMOKE2:
+		RequiresCondition: gen-really && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_smoke_small
+		Sequences: idle
+		Palette: effect
+		SpawnFrequency: 30, 50
+		Duration: 64
+		Speed: 3, 8
+		Gravity: 14, 30
+		TurnRate: 2
+		Offset: -320, -320, 192, 320, 320, 384
+	SmokeParticleEmitter@GENSMOKE3:
+		RequiresCondition: gen-really && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_smoke_small
+		Sequences: idle
+		Palette: effect
+		SpawnFrequency: 30, 50
+		Duration: 64
+		Speed: 3, 8
+		Gravity: 14, 30
+		TurnRate: 2
+		Offset: -320, -320, 192, 320, 320, 384
+	SmokeParticleEmitter@GENSPARK1:
+		RequiresCondition: gen-dmg && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_spark
+		Sequences: plus, cross
+		Palette: effect
+		SpawnFrequency: 55, 100
+		Duration: 16
+		Speed: 10, 30
+		Gravity: 6, 18
+		TurnRate: 4
+		Offset: -320, -320, 192, 320, 320, 384
+	SmokeParticleEmitter@GENSPARK2:
+		RequiresCondition: gen-really && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_spark
+		Sequences: plus, cross
+		Palette: effect
+		SpawnFrequency: 55, 100
+		Duration: 16
+		Speed: 10, 30
+		Gravity: 6, 18
+		TurnRate: 4
+		Offset: -320, -320, 192, 320, 320, 384
+	SmokeParticleEmitter@GENBOOM:
+		RequiresCondition: gen-boom && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_boom_small
+		Sequences: idle
+		Palette: tseffect
+		SpawnFrequency: 1
+		Duration: 15
+		TurnRate: 0
+		Offset: 0, 0, 384
+	SmokeParticleEmitter@GENWAVE:
+		RequiresCondition: gen-wave && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_wave_small
+		Sequences: idle
+		Palette: tseffect
+		SpawnFrequency: 1
+		Duration: 12
+		TurnRate: 0
+		Offset: 0, 0, 0
+	SoundOnDamageTransition:
+		DamagedSounds: , 
+		DestroyedSounds: , 
+
+^GeneralsDamageFXTiny:
+	GrantConditionOnDamageState@ONFIRE:
+		ValidDamageStates: Critical
+	WithIdleOverlay@CriticalFire:
+		Image: generals_dfx_flame_tiny
+	SmokeParticleEmitter@CriticalFire:
+		Image: generals_dfx_glow_tiny
+		SpawnFrequency: 10, 18
+		Speed: 2, 6
+		Gravity: 12, 26
+	GrantConditionOnDamageState@GENDMG:
+		Condition: gen-dmg
+		ValidDamageStates: Heavy, Critical
+	GrantConditionOnDamageState@GENREAL:
+		Condition: gen-really
+		ValidDamageStates: Critical
+	GrantTimedCondition@GENPUFFD:
+		RequiresCondition: gen-dmg
+		Condition: gen-puff-d
+		Duration: 16
+	GrantTimedCondition@GENPUFFR:
+		RequiresCondition: gen-really
+		Condition: gen-puff-r
+		Duration: 16
+	GrantTimedCondition@GENBOOM:
+		RequiresCondition: gen-really
+		Condition: gen-boom
+		Duration: 2
+	GrantTimedCondition@GENWAVE:
+		RequiresCondition: gen-really
+		Condition: gen-wave
+		Duration: 2
+	SmokeParticleEmitter@GENPUFF:
+		RequiresCondition: (gen-puff-d || gen-puff-r) && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_smoke_tiny
+		Sequences: idle
+		Palette: effect
+		SpawnFrequency: 3, 5
+		Duration: 64
+		Speed: 2, 6
+		Gravity: 8, 18
+		TurnRate: 2
+		Offset: 0, 0, 128
+	SmokeParticleEmitter@GENSMOKE1:
+		RequiresCondition: gen-dmg && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_smoke_tiny
+		Sequences: idle
+		Palette: effect
+		SpawnFrequency: 36, 60
+		Duration: 64
+		Speed: 2, 6
+		Gravity: 8, 18
+		TurnRate: 2
+		Offset: -192, -192, 128, 192, 192, 256
+	SmokeParticleEmitter@GENSMOKE2:
+		RequiresCondition: gen-really && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_smoke_tiny
+		Sequences: idle
+		Palette: effect
+		SpawnFrequency: 36, 60
+		Duration: 64
+		Speed: 2, 6
+		Gravity: 8, 18
+		TurnRate: 2
+		Offset: -192, -192, 128, 192, 192, 256
+	SmokeParticleEmitter@GENSMOKE3:
+		RequiresCondition: gen-really && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_smoke_tiny
+		Sequences: idle
+		Palette: effect
+		SpawnFrequency: 36, 60
+		Duration: 64
+		Speed: 2, 6
+		Gravity: 8, 18
+		TurnRate: 2
+		Offset: -192, -192, 128, 192, 192, 256
+	SmokeParticleEmitter@GENSPARK1:
+		RequiresCondition: gen-dmg && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_spark
+		Sequences: plus, cross
+		Palette: effect
+		SpawnFrequency: 70, 120
+		Duration: 16
+		Speed: 10, 30
+		Gravity: 6, 18
+		TurnRate: 4
+		Offset: -192, -192, 128, 192, 192, 256
+	SmokeParticleEmitter@GENSPARK2:
+		RequiresCondition: gen-really && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_spark
+		Sequences: plus, cross
+		Palette: effect
+		SpawnFrequency: 70, 120
+		Duration: 16
+		Speed: 10, 30
+		Gravity: 6, 18
+		TurnRate: 4
+		Offset: -192, -192, 128, 192, 192, 256
+	SmokeParticleEmitter@GENBOOM:
+		RequiresCondition: gen-boom && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_boom_tiny
+		Sequences: idle
+		Palette: tseffect
+		SpawnFrequency: 1
+		Duration: 14
+		TurnRate: 0
+		Offset: 0, 0, 256
+	SmokeParticleEmitter@GENWAVE:
+		RequiresCondition: gen-wave && !build-incomplete && !CryoFreeze
+		Image: generals_dfx_wave_tiny
+		Sequences: idle
+		Palette: tseffect
+		SpawnFrequency: 1
+		Duration: 12
+		TurnRate: 0
+		Offset: 0, 0, 0
+	SoundOnDamageTransition:
+		DamagedSounds: , 
+		DestroyedSounds: , 

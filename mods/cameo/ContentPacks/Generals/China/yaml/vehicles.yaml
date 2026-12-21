@@ -1,0 +1,4188 @@
+china_upgrade_capturebuilding:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_capturebuilding.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 30
+		Queue: Infantry, RAInfantry
+		BuildDuration: 1500
+		Description: actor_china_upgrade_capturebuilding.description
+		Prerequisites: china_barracks, ~!china_upgrade_capturebuilding
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: generals_genbuildcapture_icon
+	ProvidesPrerequisite@own:
+		Prerequisite: china_upgrade_capturebuilding
+	ProvidesPrerequisite@template:
+		Prerequisite: usa_upgrade_capturebuilding
+# D38-CAPTURE-UPGRADES end
+
+china_mobileconstructionvehicle:
+	Inherits: ^generals_effects_vehicle
+	Inherits@selection: ^SelectableSupportUnit
+	Inherits@mcv: ^MCV
+	Inherits@conyard: ^Conyard
+	Valued:
+		Cost: 3000
+	Tooltip:
+		Name: actor_china_mobileconstructionvehicle.name
+	Buildable:
+		BuildPaletteOrder: 200
+		Prerequisites: china_propagandacenter, ~chselected
+		Queue: Building, RABuilding
+		Description: actor_china_mobileconstructionvehicle.description
+		BuildDuration: 1500
+		BuildDurationModifier: 100
+	Selectable:
+		Priority: 4
+		DecorationBounds: 1792, 1792
+	SelectionDecorations:
+	GeneralsHealth:
+		HP: 200000
+	Armor:
+		Type: Light
+	Mobile:
+		Speed: 75
+		Locomotor: generals_heavywheeled
+		Voice: GenMobileSilent
+	RevealsShroud:
+		Range: 7c0 #4c0
+	Transforms:
+		IntoActor: china_commandcenter
+		Offset: -1,-1
+		Facing: 96
+		TransformSounds: placbldg.aud, build5.aud
+		NoTransformNotification: BuildingCannotPlaceAudio
+	Voiced:
+		VoiceSet: PRCMCCVoice
+	DetectCloaked:
+		Range: 6c0
+		DetectionTypes: Mine
+		RequiresCondition: !disabled
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	# NOT a construction yard until it deploys. `^Conyard` above brings the
+	# whole production side with it, which let an undeployed MCV build structures
+	# and put a SECOND Construction tab on the sidebar as soon as the player owned
+	# an MCV and a Command Center at once. Radar and build radius are kept.
+	-ProductionQueue@Building:
+	-ProductionQueue@Defense:
+	-Production@NORMAL:
+	-Production@CLASSICPRODUCTIONQUEUES:
+	-ProductionBar@BUILDING:
+	-ProductionBar@DEFENCE:
+	-ProductionBar@RABUILDING:
+	-ProductionBar@RADEFENCE:
+	RenderSprites:
+		Image: china_mcv
+	ProvidesPrerequisite@faction:
+		Prerequisite: mmchina
+
+china_mobileconstructionvehicle_bot:
+	Inherits: china_mobileconstructionvehicle
+	Buildable:
+		BuildPaletteOrder: 200
+		BuildLimit: 1
+		Prerequisites: china_propagandacenter, ~chselected, ~botplayer, generals_allows_mcv
+	RenderSprites:
+		Image: china_mcv
+	Voiced:
+		VoiceSet: PRCMCCVoice
+
+china_battlemastertank:
+	Inherits: ^generals_effects_tank
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@horde: ^HordeBonus
+	Inherits@atom: ^AtomicTankUpgrade
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@EMP: ^TurretEMP
+	Inherits@vo: ^AttackTurretedVoice
+	Valued:
+		Cost: 800
+	Tooltip:
+		Name: actor_china_battlemastertank.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildPaletteOrder: 40
+		Prerequisites: china_weaponsfactory, ~!china_infantrygeneral, ~!china_nukegeneral, ~china_side
+		Queue: Vehicle, RAVehicle
+		BuildDuration: 300
+		BuildDurationModifier: 100
+		Description: actor_china_battlemastertank.description
+	Mobile:
+		Speed: 80
+	GeneralsHealth:
+		HP: 60000
+	Repairable:
+		HpPerStep: 2500
+	Armor:
+		Type: Medium
+	RevealsShroud:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 5
+		Offset: -130,0,0
+	Armament@Normal:
+		Weapon: china_battlemastercannon
+		Recoil: 128
+		RecoilRecovery: 26
+		LocalOffset: 940,0,95
+		MuzzleSequence: muzzle
+		RequiresCondition: !urshellupgrade && !china_upgrade_advancedautoloader
+	Armament@Atomic:
+		Weapon: china_battlemastercannonnuclear
+		Recoil: 128
+		RecoilRecovery: 26
+		LocalOffset: 940,0,95
+		MuzzleSequence: muzzle
+		RequiresCondition: urshellupgrade && !china_upgrade_advancedautoloader
+	#AttackTurreted:
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	SelectionDecorations:
+	Selectable:
+		DecorationBounds: 1194, 1194
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	Voiced:
+		VoiceSet: BattlemasterTankVoice
+	GrantConditionOnPrerequisite@china_upgrade_uraniumshells:
+		Condition: urshellupgrade
+		Prerequisites: china_upgrade_uraniumshells
+	FirepowerMultiplier@china_upgrade_uraniumshells:
+		Modifier: 125
+		RequiresCondition: urshellupgrade
+	GrantConditionOnPrerequisite@china_upgrade_autoloader:
+		Condition: china_upgrade_autoloader
+		Prerequisites: china_upgrade_autoloader
+	ReloadDelayMultiplier@china_upgrade_autoloader:
+		RequiresCondition: china_upgrade_autoloader
+		Modifier: 75
+	ProducibleWithLevel:
+		Prerequisites: china_tankgeneral
+		InitialLevels: 1
+	ProducibleWithLevel@2:
+		Prerequisites: china_promotion_battlemastertraining
+		InitialLevels: 4
+	ProductionCostMultiplier@china_tankgeneral:
+		Multiplier: 90
+		Prerequisites: china_tankgeneral
+		Queue: Vehicle, RAVehicle
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	RenderSprites:
+		PlayerPalette: generals
+
+china_infernocannon:
+	Inherits: ^generals_effects_tank
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@EMP: ^FrontalEMP
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackFrontalVoice
+	Valued:
+		Cost: 900
+	Tooltip:
+		Name: actor_china_infernocannon.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildDuration: 750
+		BuildPaletteOrder: 60
+		Prerequisites: china_weaponsfactory, china_propagandacenter, ~!china_tankgeneral, ~china_side
+		Queue: Vehicle, RAVehicle
+		Description: actor_china_infernocannon.description
+	Mobile:
+		TurnSpeed: 27
+		Speed: 75
+		Voice: GenMobileSilent
+	GeneralsHealth:
+		HP: 12000
+	Repairable:
+		HpPerStep: 569
+	Armor:
+		Type: Light
+	RevealsShroud:
+		Range: 5c0
+	Armament@Normal:
+		Weapon: china_infernocannon
+		LocalOffset: 1525,0,338
+		MuzzleSequence: muzzle
+		RequiresCondition: !flameupgrade
+	Armament@Blue:
+		Weapon: china_infernocannonblue
+		LocalOffset: 1525,0,338
+		MuzzleSequence: muzzle
+		RequiresCondition: flameupgrade
+	AttackFrontal:
+		TargetFrozenActors: True
+		ForceFireIgnoresActors: True
+		FacingTolerance: 0
+	WithMuzzleOverlay:
+	AutoTarget:
+		InitialStanceAI: Defend
+	FireWarheadsOnDeath:
+		Weapon: FlametankExplode
+		EmptyWeapon: FlametankExplode
+		LoadedChance: 75
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	GrantConditionOnPrerequisite@china_upgrade_blacknapalm:
+		Condition: flameupgrade
+		Prerequisites: china_upgrade_blacknapalm
+	ProducibleWithLevel:
+		Prerequisites: china_promotion_artillerytraining
+		InitialLevels: 1
+	Voiced:
+		VoiceSet: CHInfernoCannonVoice
+	ProductionCostMultiplier@china_nukegeneral:
+		Multiplier: 110
+		Prerequisites: china_nukegeneral
+		Queue: Vehicle, RAVehicle
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			400: rank-veteran
+			800: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	RenderSprites:
+		PlayerPalette: generals
+
+	Turreted:
+		Offset: -512,0,0
+		RealignDelay: -1
+		TurnSpeed: 12
+	WithSpriteTurret:
+	AttackTurreted:
+		PauseOnCondition: disabled
+
+china_overlordtank:
+	Inherits: ^generals_effects_tank
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@EMP: ^TurretEMP
+	Inherits@atom: ^AtomicTankUpgrade
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackTurretedVoice
+	Inherits@crush: ^VehicleCrusher
+	Inherits@detect: ^GenericGroundDetector
+	Inherits@cargo: ^CargoVehicle
+	Valued:
+		Cost: 2000
+	Tooltip:
+		Name: actor_china_overlordtank.name
+		RequiresCondition: !addonpropaganda && !addonbunker && !addongattling
+	Tooltip@2:
+		Name: actor_china_overlordtank.name_2
+		RequiresCondition: addonpropaganda
+	Tooltip@3:
+		Name: actor_china_overlordtank.name_3
+		RequiresCondition: addonbunker
+	Tooltip@4:
+		Name: actor_china_overlordtank.name_4
+		RequiresCondition: addongattling
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildDuration: 1000
+		BuildPaletteOrder: 60
+		Prerequisites: china_propagandacenter, ~genoverlordprereq, ~!china_nukegeneral
+		Queue: Vehicle, RAVehicle
+		Description: actor_china_overlordtank.description
+	Mobile:
+		TurnSpeed: 13
+		Locomotor: generals_heavytracked
+		Speed: 55
+		Voice: GenMobileSilent
+	Passenger:
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 5
+		AfterLoadDelay: 0
+		BeforeUnloadDelay: 0
+		AfterUnloadDelay: 0
+	GeneralsHealth:
+		HP: 110000
+	Repairable:
+		HpPerStep: 3333
+	ChangesHealth:
+		Step: 55
+		Delay: 1
+		DamageCooldown: 1
+		HealIfBelow: 100
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 3
+		Offset: -168,0,0
+	Armament@Normal:
+		Weapon: china_overlordcannon
+		LocalOffset: 1570,312,530, 1570,-312,530
+		Recoil: 175
+		RecoilRecovery: 50
+		MuzzleSequence: muzzle
+		RequiresCondition: !urshellupgrade
+	Armament@Atomic:
+		Weapon: china_overlordcannonnuclear
+		LocalOffset: 1570,312,530, 1570,-312,530
+		Recoil: 200
+		RecoilRecovery: 50
+		MuzzleSequence: muzzle
+		RequiresCondition: urshellupgrade
+	AttackTurreted:
+	WithMuzzleOverlay:
+	SelectionDecorations:
+	Selectable:
+		Bounds: 1783, 1173
+		DecorationBounds: 1450, 1450, 0, -128
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	Voiced:
+		VoiceSet: OverlordTankVoice
+	GrantConditionOnPrerequisite@china_upgrade_uraniumshells:
+		Condition: urshellupgrade
+		Prerequisites: china_upgrade_uraniumshells
+	FirepowerMultiplier@china_upgrade_uraniumshells:
+		Modifier: 125
+		RequiresCondition: urshellupgrade
+	Production:
+		Produces: Overlord.CHINA
+		RequiresCondition: !addonpropaganda && !addonbunker && !addongattling
+	ProductionQueue:
+		Type: Overlord.CHINA
+		Group: Unit
+		QueueLimit: 1
+		ItemLimit: 1
+		DisplayOrder: 0
+	ProvidesPrerequisite@techtreehack:
+		Prerequisite: hasaddonable
+	GrantConditionOnProduction@gattling:
+		Condition: addongattling
+		Actors: china_overlordgattlingturret_plug
+	GrantConditionOnProduction@bunker:
+		Condition: addonbunker
+		Actors: china_overlordbunker_plug
+	GrantConditionOnProduction@propaganda:
+		Condition: addonpropaganda
+		Actors: china_overlordpropagandatower_plug
+	Armament@GATTLING:
+		Name: secondary
+		Weapon: china_gattlingturret
+		LocalOffset: 36,187,530, 36,-187,530
+		LocalYaw: -100, 100
+		Recoil: 10
+		MuzzleSequence: muzzle2
+		RequiresCondition: addongattling
+	Armament@GATTLINGAA:
+		Name: secondary
+		Weapon: china_gattlingturret_aa
+		LocalOffset: 36,187,530, 36,-187,530
+		LocalYaw: -100, 100
+		Recoil: 10
+		MuzzleSequence: muzzle2
+		RequiresCondition: addongattling
+	Armament@BUNKER:
+		Name: secondary
+		Weapon: china_guardrifleoverlord
+		LocalOffset: 36,598,530, 36,-598,530
+		MuzzleSequence: muzzle2
+		RequiresCondition: addonbunker
+	Armament@BUNKER2:
+		Name: secondary
+		Weapon: china_guardrifleoverlord
+		LocalOffset: 36,598,530, 36,-598,530
+		MuzzleSequence: muzzle2
+		RequiresCondition: addonbunker && loaded >= 1
+	Armament@BUNKER3:
+		Name: secondary
+		Weapon: china_guardrifleoverlord
+		LocalOffset: 36,598,530, 36,-598,530
+		MuzzleSequence: muzzle2
+		RequiresCondition: addonbunker && loaded >= 2
+	Armament@BUNKER4:
+		Name: secondary
+		Weapon: china_guardrifleoverlord
+		LocalOffset: 36,598,530, 36,-598,530
+		MuzzleSequence: muzzle2
+		RequiresCondition: addonbunker && loaded >= 3
+	Armament@BUNKERMISS:
+		Name: secondary
+		Weapon: china_tankhunteroverlord
+		LocalOffset: 36,187,530, 36,-187,530
+		MuzzleSequence: muzzle
+		RequiresCondition: addonbunker
+	Armament@BUNKERMISS2:
+		Name: secondary
+		Weapon: china_tankhunteroverlord
+		LocalOffset: 36,187,530, 36,-187,530
+		MuzzleSequence: muzzle
+		RequiresCondition: addonbunker && loaded >= 4
+	Armament@BUNKERMISS3:
+		Name: secondary
+		Weapon: china_tankhunteroverlord
+		LocalOffset: 36,187,530, 36,-187,530
+		MuzzleSequence: muzzle
+		RequiresCondition: addonbunker && loaded >= 5
+	ProximityExternalCondition@PropagandaEffect:
+		Range: 6000
+		ValidRelationships: Ally
+		Condition: PropagandaEffect
+		RequiresCondition: addonpropaganda && !disabled
+	WithRangeCircle@propaganda:
+		Range: 6000
+		Type: propaganda
+		Color: 55BBFF
+		RequiresCondition: !disabled && addonpropaganda
+	WithSpriteTurret:
+		RequiresCondition: !addonpropaganda && !addonbunker && !addongattling
+	WithSpriteTurret@GATTLING:
+		RequiresCondition: addongattling
+		Sequence: turretgat
+	WithSpriteTurret@BUNKER:
+		RequiresCondition: addonbunker
+		Sequence: turretbun
+	WithSpriteTurret@PROPAGANDA:
+		RequiresCondition: addonpropaganda
+		Sequence: turretpro
+	DetectCloaked:
+		RequiresCondition: !disabled && addongattling
+	ProducibleWithLevel:
+		Prerequisites: china_tankgeneral
+		InitialLevels: 1
+	ProducibleWithLevel@2:
+		Prerequisites: china_promotion_overlordtraining
+		InitialLevels: 4
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	RenderSprites:
+		PlayerPalette: generals
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+
+china_emperoroverlord:
+	Inherits: china_overlordtank
+	Turreted:
+		Offset: -168,0,0
+	Armament@Normal:
+		LocalOffset: 1149,218,371, 1149,-218,371
+	Armament@Atomic:
+		LocalOffset: 1149,218,371, 1149,-218,371
+	Armament@GATTLING:
+		LocalOffset: 75,131,371, 75,-131,371
+	Armament@GATTLINGAA:
+		LocalOffset: 75,131,371, 75,-131,371
+	-MassEnterableCargo:
+	-WithCargoPipsDecoration:
+	Valued:
+		Cost: 2000
+	Tooltip:
+		Name: actor_china_emperoroverlord.name
+		RequiresCondition: !addongattling
+	Tooltip@4:
+		Name: actor_china_emperoroverlord.name_4
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildPaletteOrder: 60
+		Prerequisites: china_propagandacenter, ~genoverlord2prereq
+		Queue: Vehicle, RAVehicle
+	GeneralsHealth:
+		HP: 150000
+	ChangesHealth:
+		Step: 60
+		Delay: 1
+		DamageCooldown: 1
+		HealIfBelow: 100
+	Production:
+		Produces: EOverlord.CHINA
+		RequiresCondition: !addongattling
+	ProductionQueue:
+		Type: EOverlord.CHINA
+	# -RequiresCondition dropped: the inherited @PropagandaEffect never sets one,
+	# and removing an absent key is a boot failure.
+	-Cargo:
+	-Targetable@garrisoned:
+	Capturable:
+		RequiresCondition: !untargetable
+	-WithSpriteTurret@BUNKER:
+	-WithSpriteTurret@PROPAGANDA:
+	-GrantConditionOnProduction@bunker:
+	-GrantConditionOnProduction@propaganda:
+	-Armament@BUNKER:
+	-Armament@BUNKER2:
+	-Armament@BUNKER3:
+	-Armament@BUNKER4:
+	-Armament@BUNKERMISS:
+	-Armament@BUNKERMISS2:
+	-Armament@BUNKERMISS3:
+	-Tooltip@2:
+	ProducibleWithLevel:
+		Prerequisites: china_tankgeneral
+		InitialLevels: 1
+	WithSpriteTurret:
+		RequiresCondition: !addonpropaganda && !addonbunker
+	RenderSprites:
+		PlayerPalette: generals
+
+china_overlordgattlingturret_plug:
+	Tooltip:
+		Name: actor_china_overlordgattlingturret_plug.name
+	Buildable:
+		BuildPaletteOrder: 10
+		Queue: Overlord.CHINA, EOverlord.CHINA, NukeOverlord.CHINA
+		Description: actor_china_overlordgattlingturret_plug.description
+	Valued:
+		Cost: 1200
+	RenderSprites:
+		Image: china_overlordaddon1
+	Interactable:
+	KillsSelf:
+		RemoveInstead: true
+
+china_overlordbunker_plug:
+	Tooltip:
+		Name: actor_china_overlordbunker_plug.name
+	Buildable:
+		BuildPaletteOrder: 10
+		Queue: Overlord.CHINA, NukeOverlord.CHINA
+		Description: actor_china_overlordbunker_plug.description
+		Prerequisites: ~!china_tankgeneral
+	Valued:
+		Cost: 400
+	RenderSprites:
+		Image: china_overlordaddon2
+	Interactable:
+	KillsSelf:
+		RemoveInstead: true
+
+china_overlordpropagandatower_plug:
+	Tooltip:
+		Name: actor_china_overlordpropagandatower_plug.name
+	Buildable:
+		BuildPaletteOrder: 10
+		Queue: Overlord.CHINA, NukeOverlord.CHINA
+		Description: actor_china_overlordpropagandatower_plug.description
+		Prerequisites: ~!china_tankgeneral
+	Valued:
+		Cost: 500
+	RenderSprites:
+		Image: china_overlordaddon3
+	Interactable:
+	KillsSelf:
+		RemoveInstead: true
+
+china_dragontank:
+	Inherits: ^generals_effects_tank
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@EMP: ^TurretEMP
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackTurretedVoice
+	Valued:
+		Cost: 800
+	Tooltip:
+		Name: actor_china_dragontank.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildDuration: 500
+		Prerequisites: ~chselected
+		BuildPaletteOrder: 40
+		Queue: Vehicle, RAVehicle
+		Description: actor_china_dragontank.description
+	Mobile:
+		Speed: 103
+		RequireForceMoveCondition: deployed
+	Passenger:
+		RequireForceMoveCondition: deployed
+	GeneralsHealth:
+		HP: 28000
+	Repairable:
+		HpPerStep: 2273
+	Armor:
+		Type: Medium
+	RevealsShroud:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 9
+		Offset: 74,0,0
+	Armament@Normal:
+		Weapon: china_dragonflamer
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 622,0,87
+		MuzzleSequence: muzzle
+		RequiresCondition: !flameupgrade && !deployed
+	Armament@Blue:
+		Weapon: china_dragonflamerblue
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 622,0,87
+		MuzzleSequence: muzzle
+		RequiresCondition: flameupgrade && !deployed
+	Armament@Firewall1:
+		Name: firewall1
+		Weapon: china_dragonfirestorm
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 622,0,87
+		MuzzleSequence: muzzle
+		RequiresCondition: !flameupgrade && deployed && firewallcycle < 1
+	Armament@Firewall2:
+		Weapon: china_dragonfirestorm2
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 622,0,87
+		MuzzleSequence: muzzle
+		RequiresCondition: !flameupgrade && deployed && firewallcycle >= 1
+	Armament@FirewallB1:
+		Name: firewall1
+		Weapon: china_dragonfirestormb
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 622,0,87
+		MuzzleSequence: muzzle
+		RequiresCondition: flameupgrade && deployed && firewallcycle < 1
+	Armament@FirewallB2:
+		Weapon: china_dragonfirestormb2
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 622,0,87
+		MuzzleSequence: muzzle
+		RequiresCondition: flameupgrade && deployed && firewallcycle >= 1
+	GrantConditionOnDeploy:
+		DeployedCondition: deployed
+		SkipMakeAnimation: true
+		UndeployOnMove: true
+		UndeployOnPickup: true
+		Voice: Attack
+		PauseOnCondition: disabled
+	WithRangeCircle@Firewall:
+		Range: 4c0
+		RequiresCondition: deployed
+	GrantConditionOnAttack@Firewall:
+		Condition: firewallcycle
+		ArmamentNames: firewall1
+		RequiredShotsPerInstance: 10
+		MaximumInstances: 1
+		RevokeDelay: 100
+		RevokeAll: true
+	AttackTurreted:
+		Armaments: primary, secondary, firewall1
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	Voiced:
+		VoiceSet: CHDragonTankVoice
+	GrantConditionOnPrerequisite@china_upgrade_blacknapalm:
+		Condition: flameupgrade
+		Prerequisites: china_upgrade_blacknapalm
+	FireWarheadsOnDeath:
+		Weapon: FlametankExplode
+		EmptyWeapon: FlametankExplode
+	ProducibleWithLevel:
+		Prerequisites: china_tankgeneral
+		InitialLevels: 1
+	ProductionCostMultiplier@china_tankgeneral:
+		Multiplier: 90
+		Prerequisites: china_tankgeneral
+		Queue: Vehicle, RAVehicle
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	RenderSprites:
+		PlayerPalette: generals
+
+china_gattlingtank:
+	Inherits: ^generals_effects_tank
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@EMP: ^TurretEMP
+	Inherits@chaingun: ^ChaingunUpgrade
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackTurretedVoice
+	Inherits@FusionReactors: ^FusionReactors
+	Valued:
+		Cost: 800
+	Tooltip:
+		Name: actor_china_gattlingtank.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildDuration: 500
+		BuildPaletteOrder: 40
+		Prerequisites: ~disabled, ~gengattlingtankprereq
+		Queue: Vehicle, RAVehicle
+		Description: actor_china_gattlingtank.description
+	Mobile:
+		Speed: 108
+		Voice: GenMobileSilent
+	GeneralsHealth:
+		HP: 30000
+	Repairable:
+		HpPerStep: 2273
+	Armor:
+		Type: Medium
+	RevealsShroud:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 8
+		Offset: -214,0,0
+	Armament@1:
+		Weapon: china_gattlingtank
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 964,52,94, 964,-52,94, 964,52,146, 964,-52,146
+		MuzzleSequence: muzzle
+	Armament@AA:
+		Weapon: china_gattlingtankaa
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 964,52,94, 964,-52,94, 964,52,146, 964,-52,146
+		MuzzleSequence: muzzle
+	AttackTurreted:
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	Voiced:
+		VoiceSet: CHGatlingTankVoice
+	AmmoPool:
+		Ammo: 8
+		AmmoCondition: ammo
+	ReloadAmmoPool:
+		Delay: 50
+		Count: 1
+	ReloadDelayMultiplier@GattlingSpeed:
+		RequiresCondition: !ammo
+		Modifier: 75
+	ProducibleWithLevel:
+		Prerequisites: china_tankgeneral
+		InitialLevels: 1
+	ProducibleWithLevel@2:
+		Prerequisites: china_promotion_gattlingtanktraining
+		InitialLevels: 4
+	ProductionCostMultiplier@china_tankgeneral:
+		Multiplier: 90
+		Prerequisites: china_tankgeneral
+		Queue: Vehicle, RAVehicle
+	GainsExperience:
+		Conditions:
+			160: rank-veteran
+			400: rank-veteran
+			600: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	RenderSprites:
+		PlayerPalette: generals
+
+china_supplytruck:
+	Inherits: ^generals_effects_vehicle
+	Inherits@harv: ^Harvester
+	Inherits@selection: ^SelectableEconomicUnit
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	Buildable:
+		BuildDuration: 500
+		Queue: Vehicle, RAVehicle
+		BuildPaletteOrder: 10
+		Prerequisites: china_supplycenter, ~china_side
+		Description: actor_china_supplytruck.description
+	Valued:
+		Cost: 600 #1100
+	Tooltip:
+		Name: actor_china_supplytruck.name
+	Harvester:
+	GeneralsHealth:
+		HP: 30000
+	Armor:
+		Type: Light
+	Mobile:
+		TurnSpeed: 20
+		Speed: 95
+		Locomotor: generals_wheeled
+	RevealsShroud:
+		Range: 4c0
+	-WithFacingSpriteBody:
+	WithHarvesterSpriteBody:
+		ImageByFullness: china_supplytruck, china_harvfull, china_harvfull
+	WithDockingAnimation:
+		DockSequence: idle
+		DockLoopSequence: idle
+	Voiced:
+		VoiceSet: CHSupplyTruckVoice
+	StoresResources:
+		Capacity: 6
+	RenderSprites:
+		PlayerPalette: generals
+
+china_listeningoutpost:
+	Inherits: ^generals_effects_vehicle
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@cargo: ^CargoVehicle
+	Inherits@detect: ^GenericGroundDetector
+	Valued:
+		Cost: 800
+	Tooltip:
+		Name: actor_china_listeningoutpost.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildPaletteOrder: 60
+		Prerequisites: china_weaponsfactory, ~genlisteningoutpostprereq
+		Queue: Vehicle, RAVehicle
+		Description: actor_china_listeningoutpost.description
+	Mobile:
+		TurnSpeed: 20
+		Speed: 85
+	GeneralsHealth:
+		HP: 24000
+	Repairable:
+		HpPerStep: 1819
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 7c0
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 2
+		InitialUnits: china_tankhunter, china_tankhunter
+		EjectOnDeath: false
+	AttackGarrisoned:
+		Armaments: primary
+		PortOffsets: 487,0,162, 284,-432,162, -284,-432,162, -487,0,162, -284,432,162, 284,432,162
+		PortYaws: 0, 176, 341, 512, 682, 853
+		PortCones: 88, 88, 88, 88, 88, 88
+		Voice: Attack
+		PauseOnCondition: chronobeamed
+	RenderRangeCircle:
+		FallbackRange: 6c0
+	SelectionDecorations:
+	AutoTarget:
+		AllowMovement: true
+	Turreted:
+		TurnSpeed: 10
+	WithIdleOverlay@SPINNER:
+		Sequence: spinner
+		Offset: -256,0,256
+	Voiced:
+		VoiceSet: ListeningOutpostVoice
+	Cloak:
+		InitialDelay: 45
+		CloakDelay: 45
+		UncloakOn: Attack, Unload, Move
+		PauseOnCondition: cloak-force-disabled || base-reveal || disabled
+		IsPlayerPalette: true
+	DetectCloaked:
+		Range: 7c0
+	RenderDetectionCircle:
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+	RenderSprites:
+		PlayerPalette: generals
+
+	Selectable:
+		Bounds: 1877, 1596
+
+china_attackoutpost:
+	Inherits: china_listeningoutpost
+	Valued:
+		Cost: 1000
+	Tooltip:
+		Name: actor_china_attackoutpost.name
+	Buildable:
+		BuildPaletteOrder: 60
+		Prerequisites: china_weaponsfactory, china_propagandacenter, ~genminigunnerprereq
+		Queue: Vehicle, RAVehicle
+		Description: actor_china_attackoutpost.description
+	GeneralsHealth:
+		HP: 35000
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 8
+		InitialUnits: china_tankhunter, china_tankhunter, china_tankhunter
+		EjectOnDeath: false
+	ProximityExternalCondition@PropagandaEffect:
+		Range: 6000
+		ValidRelationships: Ally
+		Condition: PropagandaEffect
+	WithRangeCircle@propaganda:
+		Range: 6000
+		Type: propaganda
+		Color: 55BBFF
+		RequiresCondition: !disabled
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_listeningoutpost
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+
+	Selectable:
+		Bounds: 1877, 1596
+
+china_ecmtank:
+	Inherits: ^generals_effects_tank
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackTurretedVoice
+	Inherits@EMP: ^TurretEMP
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	WithSpriteTurret:		# wire-sprite-turret
+	Valued:
+		Cost: 800
+	Tooltip:
+		Name: actor_china_ecmtank.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildDuration: 500
+		BuildPaletteOrder: 60
+		Prerequisites: china_weaponsfactory, china_propagandacenter, ~china_side
+		Queue: Vehicle, RAVehicle
+		Description: actor_china_ecmtank.description
+	Mobile:
+		Speed: 90
+	GeneralsHealth:
+		HP: 24000
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 8192
+	JamsMissiles:
+		Range: 5c0
+		RequiresCondition: !disabled && !attacking
+		DeflectionStances: Neutral, Enemy
+	RenderJammerCircle:
+	Armament:
+		Weapon: china_ecmdisable
+		LocalOffset: -181,0,361
+		PauseOnCondition: !charged
+	Armament@charge:
+		Name: secondary
+		Weapon: china_ecmcharge
+		LocalOffset: -181,0,361
+	Turreted:
+		Offset: -180,0,0
+	AttackTurreted:
+		Armaments: primary, secondary
+	GrantConditionOnAttack@lockon:
+		Condition: charged
+		ArmamentNames: secondary
+		RequiredShotsPerInstance: 6
+		MaximumInstances: 1
+		RevokeDelay: 60
+		RevokeAll: true
+		RevokeOnNewTarget: true
+	GrantConditionOnAttack:
+		Condition: attacking
+		ArmamentNames: primary, secondary
+		RevokeDelay: 60
+	# dropped by tools/fix-ecm-spinner-doubling.py
+	# the rendered turret carries the dish; this overlay drew a second one
+	# WithIdleOverlay@SPINNER:
+	# Sequence: spinner
+	# Offset: -256,0,256
+	# PauseOnCondition: disabled
+	Voiced:
+		VoiceSet: ECMTankVoice
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	RenderSprites:
+		PlayerPalette: generals
+
+china_troopcrawler:
+	Inherits: ^generals_effects_vehicle
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@detect: ^GenericGroundDetector
+	Inherits@cargo: ^CargoVehicle
+	Valued:
+		Cost: 1400
+	Tooltip:
+		Name: actor_china_troopcrawler.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildDuration: 750
+		BuildPaletteOrder: 30
+		Prerequisites: china_weaponsfactory, ~!china_infantrygeneral, ~china_side
+		Queue: Vehicle, RAVehicle
+		Description: actor_china_troopcrawler.description
+	Mobile:
+		TurnSpeed: 27
+		Speed: 110
+		PauseOnCondition: notmobile || disabled
+	GeneralsHealth:
+		HP: 27500
+	Repairable:
+		HpPerStep: 1440
+	Armor:
+		Type: Medium
+	RevealsShroud:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 10
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 8
+		LoadingCondition: notmobile
+		InitialUnits: china_redguard,china_redguard,china_redguard,china_redguard,china_redguard,china_redguard,china_redguard,china_redguard
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	Voiced:
+		VoiceSet: TroopCrawlerVoice
+	AutoDeployer:
+		DeployChance: 100
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+	RenderSprites:
+		PlayerPalette: generals
+	FireWarheadsOnDeath@healer:
+		Weapon: FakeHealtAPC
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+
+	Selectable:
+		Bounds: 1549, 1220
+
+china_assaulttroopcrawler:
+	Inherits: china_troopcrawler
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Valued:
+		Cost: 2400
+	Tooltip:
+		Name: actor_china_assaulttroopcrawler.name
+	Buildable:
+		BuildDuration: 750
+		BuildPaletteOrder: 60
+		Prerequisites: china_weaponsfactory, ~china_infantrygeneral
+		Queue: Vehicle, RAVehicle
+		Description: actor_china_assaulttroopcrawler.description
+	Mobile:
+		TurnSpeed: 27
+		Speed: 125
+	Passenger:
+	GeneralsHealth:
+		HP: 45000
+	Repairable:
+		HpPerStep: 1819
+	RevealsShroud:
+		Range: 7c0
+	Cargo:
+		MaxWeight: 8
+		InitialUnits: china_minigunner, china_minigunner, china_minigunner, china_minigunner, china_minigunner, china_minigunner, china_minigunner, china_minigunner
+	FireWarheadsOnDeath@healer:
+		Weapon: FakeHealtAPC
+	AttackOpenTopped:
+		Armaments: garrisoned
+		PortOffsets: 454,0,151, 321,-321,151, 0,-454,151, -321,-321,151, -454,0,151, -321,321,151, 0,454,151, 321,321,151
+		Voice: Attack
+		PauseOnCondition: chronobeamed
+	RevealOnFire:
+		ArmamentNames: primary, garrisoned
+	AutoTarget:
+		AllowMovement: true
+	Turreted:
+		TurnSpeed: 10
+	Voiced:
+		VoiceSet: AssaultTroopCrawlerVoice
+	AutoDeployer:
+		RequiresCondition: damagedslow
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+	RenderSprites:
+		PlayerPalette: generals
+
+	Selectable:
+		Bounds: 2206, 1690
+
+china_nukecannon:
+	Inherits: ^generals_effects_tank
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@EMP: ^TurretEMP
+	Inherits@announce: ^AnnounceGlobal
+	Inherits@vo: ^AttackTurretedVoice
+	Valued:
+		Cost: 1600   # A154 cost g (tools/set-generals-cost-a154g.py, 2026-12-11): retail ChinaVehicleNukeLauncher BuildCost 1600 (ChinaVehicle.ini 1411); was 2500
+	Tooltip:
+		Name: actor_china_nukecannon.name
+	Buildable:
+		BuildPaletteOrder: 60
+		Prerequisites: china_propagandacenter, china_promotion_nukecannon, ~!china_tankgeneral, ~!china_infantrygeneral, ~china_side
+		Queue: Vehicle, RAVehicle
+		Description: actor_china_nukecannon.description
+	Mobile:
+		Locomotor: generals_tracked
+		TurnSpeed: 8
+		Speed: 55
+	GeneralsHealth:
+		HP: 25000
+	Repairable:
+		HpPerStep: 2637
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 7c0
+	Turreted:
+		Offset: -98,0,0
+		TurnSpeed: 8 #3
+	Armament@PRIMARY:
+		MuzzleSequence: muzzle
+		Weapon: china_nukecannon
+		LocalOffset: 651,0,492
+		RequiresCondition: !neutronmode
+		PauseOnCondition: !ammo
+	Armament@NEUTRON:
+		MuzzleSequence: muzzle
+		Weapon: china_nukecannonneutron
+		LocalOffset: 651,0,492
+		RequiresCondition: neutronmode
+		PauseOnCondition: !ammo
+	WithTextDecoration@NEUTRON:
+		Text: NEUTRON
+		UsePlayerColor: True
+		RequiresCondition: neutronmode
+	WithTextDecoration@NUCLEAR:
+		Text: NUCLEAR
+		UsePlayerColor: True
+		RequiresCondition: !neutronmode
+	GrantConditionOnDeploy:
+		DeployedCondition: neutronmode
+		RequiresCondition: china_upgrade_neutronshells
+		PauseOnCondition: disabled
+	AttackTurreted:
+	SelectionDecorations:
+	Selectable:
+		Bounds: 1971, 1408
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	WithFacingSpriteBody@Skin1:
+		Sequence: idle2
+		RequiresCondition: !immobile
+		Name: body1
+	Voiced:
+		VoiceSet: CHNukeCannonVoice
+	AmmoPool:
+		Ammo: 1
+		AmmoCondition: ammo
+	ReloadAmmoPool:
+		Delay: 200
+		Count: 1
+	GrantConditionOnAttack@DEPLOY:
+		Condition: immobile
+		RevokeDelay: 100
+	SpeedMultiplier@DEPLOY:
+		Modifier: 0
+		RequiresCondition: immobile
+	WithFacingSpriteBody@Skin2:
+		Sequence: deploy
+		RequiresCondition: immobile
+		Name: body2
+	WithSpriteTurret@Skin2:
+		RequiresCondition: immobile
+		Sequence: turret
+	ProducibleWithLevel:
+		Prerequisites: china_promotion_artillerytraining
+		InitialLevels: 1
+	FireWarheadsOnDeath:
+		Weapon: china_atomictankexplode
+		EmptyWeapon: china_atomictankexplode
+		RequiresCondition: !chronobeamed
+	GrantConditionOnPrerequisite@china_upgrade_neutronshells:
+		Condition: china_upgrade_neutronshells
+		Prerequisites: china_upgrade_neutronshells
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+	RenderSprites:
+		PlayerPalette: generals
+
+	WithMuzzleOverlay:
+
+china_helixgattlingturret_plug:
+	Tooltip:
+		Name: actor_china_helixgattlingturret_plug.name
+	Buildable:
+		BuildPaletteOrder: 10
+		Queue: Helix.CHINA, TransportHelix.CHINA
+		Description: actor_china_helixgattlingturret_plug.description
+		Icon: gatlingicon
+	Valued:
+		Cost: 1200
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_helix
+	Interactable:
+	KillsSelf:
+		RemoveInstead: true
+
+china_helixbunker_plug:
+	Tooltip:
+		Name: actor_china_helixbunker_plug.name
+	Buildable:
+		BuildPaletteOrder: 10
+		Queue: Helix.CHINA
+		Description: actor_china_helixbunker_plug.description
+		Icon: bunkericon
+	Valued:
+		Cost: 400
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_helix
+	Interactable:
+	KillsSelf:
+		RemoveInstead: true
+
+china_helixnapalmbomb_plug:
+	Tooltip:
+		Name: actor_china_helixnapalmbomb_plug.name
+	Buildable:
+		BuildPaletteOrder: 10
+		Queue: Helix.CHINA, AssaultHelix.CHINA
+		Description: actor_china_helixnapalmbomb_plug.description
+		Icon: napalmicon
+	Valued:
+		Cost: 800
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_helix
+	Interactable:
+	KillsSelf:
+		RemoveInstead: true
+
+china_helixpropagandaspeaker_plug:
+	Tooltip:
+		Name: actor_china_helixpropagandaspeaker_plug.name
+	Buildable:
+		BuildPaletteOrder: 10
+		Queue: Helix.CHINA, TransportHelix.CHINA, AssaultHelix.CHINA
+		Description: actor_china_helixpropagandaspeaker_plug.description
+		Icon: speakericon
+	Valued:
+		Cost: 500
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_helix
+	Interactable:
+	KillsSelf:
+		RemoveInstead: true
+
+china_mine:
+	Inherits: ^Mine
+	-Health:
+	RenderSprites:
+		Image: china_mine
+	FireWarheadsOnDeath:
+		Weapon: china_mineexplosive
+	Mine:
+		AvoidFriendly: true
+		BlockFriendly: false
+	-Immobile:
+	Mobile:
+		Locomotor: generals_wheeled
+		Speed: 1
+		PauseOnCondition: dontmove
+	GrantCondition@dontmove:
+		Condition: dontmove
+	RejectsOrders:
+	GeneralsHealth:
+		HP: 20000
+
+china_mine_minefield:
+	Inherits: china_mine
+	GrantConditionOnPrerequisite@neutronmines:
+		Condition: neutronmines
+		Prerequisites: china_upgrade_neutronmines
+	FireWarheadsOnDeath:
+		RequiresCondition: !neutronmines
+	FireWarheadsOnDeath@2:
+		Weapon: china_neutronmineexplosive
+		RequiresCondition: neutronmines
+	WithColoredOverlay@FORCESHIELD: #TODO
+		RequiresCondition: neutronmines
+
+china_mobileconstructionvehicleboss:
+	Inherits: ^generals_effects_vehicle
+	Inherits@selection: ^SelectableSupportUnit
+	Inherits@mcv: ^MCV
+	Inherits@conyard: ^Conyard
+	Valued:
+		Cost: 3000
+	Tooltip:
+		Name: actor_china_mobileconstructionvehicleboss.name
+	Buildable:
+		BuildPaletteOrder: 200
+		Prerequisites: china_propagandacenter, ~leangselected
+		Queue: Building, RABuilding
+		Description: actor_china_mobileconstructionvehicleboss.description
+		BuildDuration: 1500
+		BuildDurationModifier: 100
+	Selectable:
+		Priority: 4
+		DecorationBounds: 1792, 1792
+	SelectionDecorations:
+	GeneralsHealth:
+		HP: 200000
+	Armor:
+		Type: Light
+	Mobile:
+		Speed: 75
+		Locomotor: generals_heavywheeled
+		Voice: GenMobileSilent
+	RevealsShroud:
+		Range: 7c0 #4c0
+	Transforms:
+		IntoActor: china_commandcenterleang
+		Offset: -1,-1
+		Facing: 96
+		TransformSounds: placbldg.aud, build5.aud
+		NoTransformNotification: BuildingCannotPlaceAudio
+	Voiced:
+		VoiceSet: PRCMCCVoice
+	DetectCloaked:
+		Range: 6c0
+		DetectionTypes: Mine
+		RequiresCondition: !disabled
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	# NOT a construction yard until it deploys. `^Conyard` above brings the
+	# whole production side with it, which let an undeployed MCV build structures
+	# and put a SECOND Construction tab on the sidebar as soon as the player owned
+	# an MCV and a Command Center at once. Radar and build radius are kept.
+	-ProductionQueue@Building:
+	-ProductionQueue@Defense:
+	-Production@NORMAL:
+	-Production@CLASSICPRODUCTIONQUEUES:
+	-ProductionBar@BUILDING:
+	-ProductionBar@DEFENCE:
+	-ProductionBar@RABUILDING:
+	-ProductionBar@RADEFENCE:
+	RenderSprites:
+		Image: usa_mobileconstructionvehicle
+	ProvidesPrerequisite@faction:
+		Prerequisite: mmleang
+
+china_mobileconstructionvehicleboss_bot:
+	Inherits: china_mobileconstructionvehicleboss
+	Buildable:
+		BuildPaletteOrder: 200
+		BuildLimit: 1
+		Prerequisites: china_propagandacenter, ~botplayer, generals_allows_mcv
+	RenderSprites:
+		Image: china_mcv
+	Voiced:
+		VoiceSet: PRCMCCVoice
+
+china_leangsupplytruck:
+	Inherits: china_supplytruck
+	Buildable:
+		BuildDuration: 500
+		Queue: Vehicle, RAVehicle
+		Prerequisites: china_leangsupplycenter, ~leangselected
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_supplytruck
+	StoresResources:
+		Capacity: 6
+	Mobile:
+		TurnSpeed: 20
+
+china_tomahawk:
+	Inherits: usa_tomahawk
+	Valued:
+		Cost: 1200
+	Buildable:
+		BuildDuration: 1000
+		BuildPaletteOrder: 40
+		Prerequisites: china_leangweaponsfactory, ~leangselected
+		Queue: Vehicle, RAVehicle
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_tomahawk
+
+	Armament@Normal:
+		MuzzleSequence: muzzle
+	GainsExperience:
+		Conditions:
+			400: rank-veteran
+			800: rank-veteran
+			1600: rank-veteran
+
+china_paladintank:
+	Inherits: usa_paladintank
+	Buildable:
+		BuildDuration: 600
+		BuildPaletteOrder: 40
+		Prerequisites: china_leangweaponsfactory, usa_promotion_paladintank, ~leangselected
+		Queue: Vehicle, RAVehicle
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_paladintank
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+	Valued:
+		Cost: 1100
+
+china_avenger:
+	Inherits: usa_avenger
+	Buildable:
+		BuildDuration: 500
+		BuildPaletteOrder: 40
+		Prerequisites: china_leangweaponsfactory, ~leangselected
+		Queue: Vehicle, RAVehicle
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_avenger
+
+	Armament@Normal:
+		MuzzleSequence: muzzle
+	WithMuzzleOverlay:
+
+china_leangdragontank:
+	Inherits: china_dragontank
+	Buildable:
+		BuildDuration: 500
+		Prerequisites: ~leangselected
+		BuildPaletteOrder: 40
+		Queue: Vehicle, RAVehicle
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_dragontank
+	GrantConditionOnPrerequisite@usa_upgrade_compositearmor:
+		Condition: usa_upgrade_compositearmor
+		Prerequisites: usa_upgrade_compositearmor
+	DamageMultiplier@usa_upgrade_compositearmor:
+		RequiresCondition: usa_upgrade_compositearmor
+		Modifier: 80
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+	Valued:
+		Cost: 800
+
+china_leanggattlingtank:
+	Inherits: china_gattlingtank
+	Buildable:
+		BuildDuration: 500
+		Prerequisites: ~disabled, ~leangselected
+		Queue: Vehicle, RAVehicle
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_gattlingtank
+	GrantConditionOnPrerequisite@usa_upgrade_compositearmor:
+		Condition: usa_upgrade_compositearmor
+		Prerequisites: usa_upgrade_compositearmor
+	DamageMultiplier@usa_upgrade_compositearmor:
+		RequiresCondition: usa_upgrade_compositearmor
+		Modifier: 80
+	GainsExperience:
+		Conditions:
+			160: rank-veteran
+			400: rank-veteran
+			600: rank-veteran
+	Valued:
+		Cost: 800
+
+china_rocketbuggy:
+	Inherits: gla_rocketbuggy
+	Turreted:
+		Offset: -275,0,0
+	Armament@Toxin:
+		LocalOffset: 1095,-168,273, 1095,168,273
+	Armament@Demo:
+		LocalOffset: 1095,-168,273, 1095,168,273
+	Armament@Normal:
+		LocalOffset: 1095,-168,273, 1095,168,273
+	Armament@Extra:
+		LocalOffset: 1095,168,273, 1095,-168,273
+	Armament@NormalUp:
+		LocalOffset: 1095,-168,273, 1095,168,273
+	Buildable:
+		BuildDuration: 300
+		Prerequisites: china_leangweaponsfactory, ~leangselected
+		Queue: Vehicle, RAVehicle
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_rocketbuggy
+	GrantConditionOnPrerequisite@usa_upgrade_compositearmor:
+		Condition: usa_upgrade_compositearmor
+		Prerequisites: usa_upgrade_compositearmor
+	DamageMultiplier@usa_upgrade_compositearmor:
+		RequiresCondition: usa_upgrade_compositearmor
+		Modifier: 80
+	GainsExperience:
+		Conditions:
+			400: rank-veteran
+			800: rank-veteran
+			1600: rank-veteran
+
+china_combatcycle:
+	Inherits: gla_combatcycle
+	Tooltip:
+		Name: actor_china_combatcycle.name
+	Buildable:
+		Prerequisites: ~disabled
+		Queue: Vehicle, RAVehicle
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_combatcycle
+	GrantConditionOnPrerequisite@usa_upgrade_compositearmor:
+		Condition: usa_upgrade_compositearmor
+		Prerequisites: usa_upgrade_compositearmor
+	DamageMultiplier@usa_upgrade_compositearmor:
+		RequiresCondition: usa_upgrade_compositearmor
+		Modifier: 80
+
+	Armament:
+		MuzzleSequence: muzzle
+
+china_neutronmine:
+	Inherits: china_mine_minefield
+	-GrantConditionOnPrerequisite@neutronmines:
+	-FireWarheadsOnDeath:
+	FireWarheadsOnDeath@2:
+		-RequiresCondition: neutronmines
+	WithColoredOverlay@FORCESHIELD: #TODO
+		-RequiresCondition: neutronmines
+
+china_nuclearbattlemaster:
+	Inherits: china_battlemastertank
+	Inherits@weapongradeuraniumshells: ^WeaponGradeUraniumShells
+	Inherits@FusionReactors: ^FusionReactors
+	Tooltip:
+		Name: actor_china_nuclearbattlemaster.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildPaletteOrder: 40
+		Prerequisites: china_weaponsfactory, ~china_nukegeneral
+		IconPalette: ra2
+	RevealsShroud:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 20
+		Offset: -130,0,0
+	Armament@Normal:
+		Weapon: china_battlemastercannonnuclear
+		Recoil: 128
+		RecoilRecovery: 26
+		LocalOffset: 1210,0,95
+		MuzzleSequence: muzzle
+		-RequiresCondition:
+	-Armament@Atomic:
+	Voiced:
+		VoiceSet: BattlemasterTankVoice
+	GrantConditionOnPrerequisite@china_upgrade_uraniumshells:
+		Condition: urshellupgrade
+		Prerequisites: china_upgrade_uraniumshells
+	FirepowerMultiplier@china_upgrade_uraniumshells:
+		Modifier: 125
+		RequiresCondition: urshellupgrade
+	-GrantConditionOnPrerequisite@china_upgrade_autoloader:
+	-ReloadDelayMultiplier@china_upgrade_autoloader:
+	-ProducibleWithLevel:
+	-ProducibleWithLevel@2:
+	-ProductionCostMultiplier@china_tankgeneral:
+	RenderSprites:
+		PlayerPalette: generals
+
+china_nuclearoverlord:
+	Inherits: china_overlordtank
+	Inherits@weapongradeuraniumshells: ^WeaponGradeUraniumShells
+	Inherits@FusionReactors: ^FusionReactors
+	Tooltip:
+		Name: actor_china_nuclearoverlord.name
+		RequiresCondition: !addonpropaganda && !addonbunker && !addongattling
+	Tooltip@2:
+		Name: actor_china_nuclearoverlord.name_2
+		RequiresCondition: addonpropaganda
+	Tooltip@3:
+		Name: actor_china_nuclearoverlord.name_3
+		RequiresCondition: addonbunker
+	Tooltip@4:
+		Name: actor_china_nuclearoverlord.name_4
+		RequiresCondition: addongattling
+	Buildable:
+		Prerequisites: china_propagandacenter, ~china_nukegeneral
+		IconPalette: ra2
+	Turreted:
+		Offset: -168,0,0
+	Armament@Normal:
+		Weapon: china_overlordcannonnuclear
+		LocalOffset: 1329,258,439, 1329,-258,439
+		Recoil: 170
+		RecoilRecovery: 42
+		MuzzleSequence: muzzle
+		RequiresCondition: !urshellupgrade
+	Armament@Atomic:
+		Weapon: china_overlordcannonnuclear
+		LocalOffset: 1329,258,439, 1329,-258,439
+		Recoil: 170
+		RecoilRecovery: 42
+		MuzzleSequence: muzzle
+		RequiresCondition: urshellupgrade
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	Voiced:
+		VoiceSet: OverlordTankVoice
+	GrantConditionOnPrerequisite@china_upgrade_uraniumshells:
+		Condition: urshellupgrade
+		Prerequisites: china_upgrade_uraniumshells
+	Production:
+		Produces: NukeOverlord.CHINA
+		RequiresCondition: !addonpropaganda && !addonbunker && !addongattling
+	ProductionQueue:
+		Type: NukeOverlord.CHINA
+	WithSpriteTurret:
+		RequiresCondition: !addonpropaganda && !addonbunker && !addongattling
+	WithSpriteTurret@PROPAGANDA:
+		Sequence: turretpro
+	-ProducibleWithLevel:
+	-RenderDetectionCircle:
+	RenderSprites:
+		PlayerPalette: generals
+
+china_battlemastertank:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+china_dragontank:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+china_ecmtank:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+china_gattlingtank:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+china_infernocannon:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+china_listeningoutpost:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+china_nukecannon:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+china_overlordtank:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+china_troopcrawler:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+# Retail unit destruction sounds (tools/wire-retail-unit-death-sounds.py, A14, D97).
+china_assaulttroopcrawler:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: china_retaildeath_fx_supplytruckexplosiononefinal
+		EmptyWeapon: china_retaildeath_fx_supplytruckexplosiononefinal
+		Type: CenterPosition
+
+china_attackoutpost:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: china_retaildeath_fx_supplytruckexplosiononefinal
+		EmptyWeapon: china_retaildeath_fx_supplytruckexplosiononefinal
+		Type: CenterPosition
+
+china_avenger:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_generictankdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_generictankdeathexplosion
+		Type: CenterPosition
+
+china_battlemastertank:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		EmptyWeapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		Type: CenterPosition
+
+china_dragontank:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: china_retaildeath_fx_dragontankdeathexplosionfinal
+		EmptyWeapon: china_retaildeath_fx_dragontankdeathexplosionfinal
+		Type: CenterPosition
+
+china_ecmtank:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: china_retaildeath_fx_gattlingexplosiononefinal
+		EmptyWeapon: china_retaildeath_fx_gattlingexplosiononefinal
+		Type: CenterPosition
+
+china_emperoroverlord:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: china_retaildeath_fx_overlordexplosiononefinal
+		EmptyWeapon: china_retaildeath_fx_overlordexplosiononefinal
+		Type: CenterPosition
+
+china_gattlingtank:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: china_retaildeath_fx_gattlingexplosiononefinal
+		EmptyWeapon: china_retaildeath_fx_gattlingexplosiononefinal
+		Type: CenterPosition
+
+china_infernocannon:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_generictankdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_generictankdeathexplosion
+		Type: CenterPosition
+
+china_leangdragontank:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: china_retaildeath_fx_dragontankdeathexplosionfinal
+		EmptyWeapon: china_retaildeath_fx_dragontankdeathexplosionfinal
+		Type: CenterPosition
+
+china_leanggattlingtank:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: china_retaildeath_fx_gattlingexplosiononefinal
+		EmptyWeapon: china_retaildeath_fx_gattlingexplosiononefinal
+		Type: CenterPosition
+
+china_leangsupplytruck:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: china_retaildeath_fx_supplytruckexplosiononefinal
+		EmptyWeapon: china_retaildeath_fx_supplytruckexplosiononefinal
+		Type: CenterPosition
+
+china_listeningoutpost:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: china_retaildeath_fx_supplytruckexplosiononefinal
+		EmptyWeapon: china_retaildeath_fx_supplytruckexplosiononefinal
+		Type: CenterPosition
+
+china_nuclearbattlemaster:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		EmptyWeapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		Type: CenterPosition
+
+china_nuclearoverlord:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: china_retaildeath_fx_overlordexplosiononefinal
+		EmptyWeapon: china_retaildeath_fx_overlordexplosiononefinal
+		Type: CenterPosition
+
+china_nukecannon:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: china_retaildeath_fx_chinavehiclenukecannondeathexplosion
+		EmptyWeapon: china_retaildeath_fx_chinavehiclenukecannondeathexplosion
+		Type: CenterPosition
+
+china_overlordtank:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: china_retaildeath_fx_overlordexplosiononefinal
+		EmptyWeapon: china_retaildeath_fx_overlordexplosiononefinal
+		Type: CenterPosition
+
+china_paladintank:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_generictankdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_generictankdeathexplosion
+		Type: CenterPosition
+
+china_rocketbuggy:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_buggynewdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_buggynewdeathexplosion
+		Type: CenterPosition
+
+china_supplytruck:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: china_retaildeath_fx_supplytruckexplosiononefinal
+		EmptyWeapon: china_retaildeath_fx_supplytruckexplosiononefinal
+		Type: CenterPosition
+
+china_tomahawk:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_americavehicletomahawkdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_americavehicletomahawkdeathexplosion
+		Type: CenterPosition
+
+china_troopcrawler:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: china_retaildeath_fx_supplytruckexplosiononefinal
+		EmptyWeapon: china_retaildeath_fx_supplytruckexplosiononefinal
+		Type: CenterPosition
+
+# Default-mode labels removed (tools/fix-mode-labels.py, A45, 2026-11-20).
+china_nukecannon:
+	-WithTextDecoration@NUCLEAR:
+
+# SpawnFit: the drawn body's centroid lands on the exit's spawn point (tools/fix-spawn-fit.py, A48, 2026-11-20); data roster/data/vehicle-spawn-sizes-2026-11-20.json.
+china_assaulttroopcrawler:
+	SpawnFit:
+		Length: 1370
+		CentroidForward: 15
+		CentroidSide: 0
+
+china_battlemastertank:
+	SpawnFit:
+		Length: 1110
+		CentroidForward: -226
+		CentroidSide: 0
+
+china_dragontank:
+	SpawnFit:
+		Length: 968
+		CentroidForward: 0
+		CentroidSide: 0
+
+china_ecmtank:
+	SpawnFit:
+		Length: 947
+		CentroidForward: 0
+		CentroidSide: 0
+
+china_emperoroverlord:
+	SpawnFit:
+		Length: 1719
+		CentroidForward: -101
+		CentroidSide: 0
+
+china_gattlingtank:
+	SpawnFit:
+		Length: 1053
+		CentroidForward: 25
+		CentroidSide: 0
+
+china_infernocannon:
+	SpawnFit:
+		Length: 1473
+		CentroidForward: -389
+		CentroidSide: 0
+
+china_listeningoutpost:
+	SpawnFit:
+		Length: 1204
+		CentroidForward: 0
+		CentroidSide: 0
+
+china_nuclearbattlemaster:
+	SpawnFit:
+		Length: 1110
+		CentroidForward: -226
+		CentroidSide: 0
+
+china_nuclearoverlord:
+	SpawnFit:
+		Length: 1719
+		CentroidForward: -101
+		CentroidSide: 0
+
+china_nukecannon:
+	SpawnFit:
+		Length: 2196
+		CentroidForward: 0
+		CentroidSide: 0
+
+china_overlordtank:
+	SpawnFit:
+		Length: 1190
+		CentroidForward: -70
+		CentroidSide: 0
+
+china_supplytruck:
+	SpawnFit:
+		Length: 1118
+		CentroidForward: 0
+		CentroidSide: 0
+
+china_troopcrawler:
+	SpawnFit:
+		Length: 1365
+		CentroidForward: 0
+		CentroidSide: 0
+
+# GLA salvage upgrades as retail, first batch (tools/fix-gla-salvage.py, A50, 2026-11-20): armor only from the Battle Bus, Quad Cannon reload 50 and 25 percent, damage 80 percent.
+china_battlemastertank:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+china_dragontank:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+china_ecmtank:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+china_emperoroverlord:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+china_gattlingtank:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+china_infernocannon:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+china_listeningoutpost:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+china_nuclearbattlemaster:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+china_nuclearoverlord:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+china_nukecannon:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+china_overlordtank:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+china_supplytruck:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+china_troopcrawler:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+china_attackoutpost:
+	Buildable:
+		BuildDuration: 750
+
+china_listeningoutpost:
+	Buildable:
+		BuildDuration: 750
+
+china_nukecannon:
+	Buildable:
+		BuildDuration: 1000
+
+china_overlordbunker_plug:
+	Buildable:
+		BuildDuration: 750
+
+china_overlordgattlingturret_plug:
+	Buildable:
+		BuildDuration: 1000
+
+china_mobileconstructionvehicle:
+	-ChangesHealth@SelfHealing:
+
+china_mobileconstructionvehicleboss:
+	-ChangesHealth@SelfHealing:
+
+# A75: actors rewired to a stock model with a turret the pack never drew (tools/install-rewire-unified.py).
+china_mobileconstructionvehicle:
+	RenderSprites:
+		PlayerPalette: generals
+
+# Locomotor outliers to the mod scale (tools/fix-locomotor-parity.py, 2026-11-26): speed x2.3712 a stock dist/s, turn x0.2219 a stock deg/s.
+# china_avenger: Speed 90 -> 71 (stock 30: Boss_TankAvenger BossGeneral.ini 19254 AvengerLocomotor Locomotor.ini 1885)
+china_avenger:
+	Mobile:
+		Speed: 71
+
+# china_battlemastertank: Speed 80 -> 59 (stock 25: ChinaTankBattleMaster ChinaVehicle.ini 110 BattleMasterLocomotor Locomotor.ini 697)
+
+china_battlemastertank:
+	Mobile:
+		Speed: 59
+		Voice: GenMobileSilent
+
+# china_dragontank: Speed 103 -> 71 (stock 30: ChinaTankDragon ChinaVehicle.ini 921 DragonLocomotor Locomotor.ini 819)
+
+china_dragontank:
+	Mobile:
+		Speed: 71
+
+# china_leangdragontank: Speed 103 -> 71 (stock 30: ChinaTankDragon ChinaVehicle.ini 921 DragonLocomotor Locomotor.ini 819)
+
+china_leangdragontank:
+	Mobile:
+		Speed: 71
+
+# china_tomahawk: Speed 50 -> 71 (stock 30: Boss_VehicleTomahawk BossGeneral.ini 18555 TomahawkLocomotor Locomotor.ini 428)
+
+china_tomahawk:
+	Mobile:
+		Speed: 71
+		Voice: GenMobileSilent
+
+# china_assaulttroopcrawler: Speed 125 -> 95 (stock 40: ChinaVehicleTroopCrawler ChinaVehicle.ini 1154 TroopCrawlerLocomotor Locomotor.ini 868)
+
+china_assaulttroopcrawler:
+	Mobile:
+		Speed: 95
+
+# china_helix: CruiseAltitude 3000 -> 2560 (stock PreferredHeight 100)
+
+china_mobileconstructionvehicleboss:
+	RenderSprites:
+		PlayerPalette: generals
+
+china_mobileconstructionvehicleboss_bot:
+	RenderSprites:
+		PlayerPalette: generals
+
+# A79: pack .shp art (temperat) on the pack player palette until stock renders replace it (tools/fix-pack-art-palette.py)
+china_attackoutpost:
+	WithIdleOverlay@SPINNER:
+		Palette: player
+		IsPlayerPalette: true
+
+china_listeningoutpost:
+	WithIdleOverlay@SPINNER:
+		Palette: player
+		IsPlayerPalette: true
+
+china_rocketbuggy:
+	WithSpriteTurret@2:
+		Palette: player
+		IsPlayerPalette: true
+
+china_rocketbuggy:
+	WithSpriteTurret@4:
+		Palette: player
+		IsPlayerPalette: true
+
+# The enter order plays the retail VoiceEnter line (tools/wire-enter-voices.py, A14, 2026-11-24; Passenger.Voice).
+china_assaulttroopcrawler:
+	Passenger:
+		Voice: Enter
+
+china_leangsupplytruck:
+	Passenger:
+		Voice: Enter
+
+china_supplytruck:
+	Passenger:
+		Voice: Enter
+
+china_emperoroverlord:
+	Passenger:
+		Voice: Enter
+
+china_nuclearoverlord:
+	Passenger:
+		Voice: Enter
+
+china_overlordtank:
+	Passenger:
+		Voice: Enter
+
+# tools/fix-attack-voice-slots.py, 2026-12-05 (A126). Retail source: FiringTracker.cpp 253-262: VoiceRapidFire plays when continuous fire goes MEAN to FAST; Weapon.ini GattlingTankGun ContinuousFireTwo = 6 shots at the same target, ContinuousFireCoast = 1000 ms (30 ticks).
+# VoiceAnnouncement plays the phrase when its condition turns on; ValidRelationships None with PlayToOwner True leaves only the owner hearing it (retail: Type = ui voice player).
+china_gattlingtank:
+	GrantConditionOnAttack@RapidFireVoice:
+		Condition: rapidfirevoice
+		RequiredShotsPerInstance: 6
+		MaximumInstances: 1
+		RevokeDelay: 30
+		RevokeOnNewTarget: True
+	VoiceAnnouncement@RapidFireVoice:
+		Voice: RapidFire
+		ValidRelationships: None
+		PlayToOwner: True
+		RequiresCondition: rapidfirevoice
+
+china_leanggattlingtank:
+	GrantConditionOnAttack@RapidFireVoice:
+		Condition: rapidfirevoice
+		RequiredShotsPerInstance: 6
+		MaximumInstances: 1
+		RevokeDelay: 30
+		RevokeOnNewTarget: True
+	VoiceAnnouncement@RapidFireVoice:
+		Voice: RapidFire
+		ValidRelationships: None
+		PlayToOwner: True
+		RequiresCondition: rapidfirevoice
+
+china_assaulttroopcrawler:
+	WithParachute:
+		Offset: 0,0,392
+
+china_battlemastertank:
+	WithParachute:
+		Offset: 0,0,302
+
+china_ecmtank:
+	WithParachute:
+		Offset: 0,0,453
+
+china_emperoroverlord:
+	WithParachute:
+		Offset: 0,0,453
+
+china_infernocannon:
+	WithParachute:
+		Offset: 0,0,453
+
+china_listeningoutpost:
+	WithParachute:
+		Offset: 0,0,664
+
+china_nuclearbattlemaster:
+	WithParachute:
+		Offset: 0,0,302
+
+china_nuclearoverlord:
+	WithParachute:
+		Offset: 0,0,453
+
+china_nukecannon:
+	WithParachute:
+		Offset: 0,0,513
+
+china_supplytruck:
+	WithParachute:
+		Offset: 0,0,422
+
+china_assaulttroopcrawler:
+	Selectable:
+		Bounds: 1352, 1304
+	HitShape:
+		Type: Circle
+			Radius: 554
+
+china_attackoutpost:
+	Selectable:
+		Bounds: 1224, 1232
+
+china_emperoroverlord:
+	Selectable:
+		Bounds: 1783, 1584
+		DecorationBounds: 2120, 1450, 0, -128
+	HitShape:
+		Type: Circle
+			Radius: 640
+
+china_infernocannon:
+	Selectable:
+		Bounds: 1632, 1424
+
+china_leangsupplytruck:
+	Selectable:
+		Bounds: 1024, 1384
+
+china_listeningoutpost:
+	Selectable:
+		Bounds: 1224, 1232
+
+china_nuclearoverlord:
+	Selectable:
+		Bounds: 1783, 1584
+		DecorationBounds: 2120, 1450, 0, -128
+	HitShape:
+		Type: Circle
+			Radius: 640
+
+china_nukecannon:
+	Selectable:
+		Bounds: 1971, 1888
+	HitShape:
+		Type: Circle
+			Radius: 696
+
+china_overlordtank:
+	Selectable:
+		Bounds: 1904, 1600
+		DecorationBounds: 2264, 1450, 0, -128
+	HitShape:
+		Type: Circle
+			Radius: 724
+
+china_paladintank:
+	Selectable:
+		Bounds: 1320, 1184
+		DecorationBounds: 1848, 1194
+
+china_supplytruck:
+	Selectable:
+		Bounds: 1024, 1384
+
+china_troopcrawler:
+	HitShape:
+		Type: Circle
+			Radius: 554
+
+china_battlemastertank:
+	Buildable:
+		Description: actor_china_battlemastertank.description
+
+china_dragontank:
+	Buildable:
+		Description: actor_china_dragontank.description
+
+china_ecmtank:
+	Buildable:
+		Description: actor_china_ecmtank.description
+
+china_helixbunker_plug:
+	Tooltip:
+		Name: actor_china_helixbunker_plug.name
+	Buildable:
+		Description: actor_china_helixbunker_plug.description
+		ReadyAudio: GenUpgradeHelixBunker
+
+china_helixgattlingturret_plug:
+	Tooltip:
+		Name: actor_china_helixgattlingturret_plug.name
+	Buildable:
+		Description: actor_china_helixgattlingturret_plug.description
+		ReadyAudio: GenUpgradeHelixGattlingCannon
+
+china_helixnapalmbomb_plug:
+	Buildable:
+		Description: actor_china_helixnapalmbomb_plug.description
+		Prerequisites: ~!china_nukegeneral
+		ReadyAudio: GenUpgradeHelixNapalmBomb
+
+china_helixpropagandaspeaker_plug:
+	Tooltip:
+		Name: actor_china_helixpropagandaspeaker_plug.name
+	Buildable:
+		Description: actor_china_helixpropagandaspeaker_plug.description
+		ReadyAudio: GenUpgradeHelixSpeakerTower
+
+china_infernocannon:
+	Buildable:
+		Description: actor_china_infernocannon.description
+
+china_leangdragontank:
+	Buildable:
+		Description: actor_china_leangdragontank.description
+
+china_leangsupplytruck:
+	Buildable:
+		Description: actor_china_leangsupplytruck.description
+
+china_listeningoutpost:
+	Buildable:
+		Description: actor_china_listeningoutpost.description
+
+china_overlordbunker_plug:
+	Tooltip:
+		Name: actor_china_overlordbunker_plug.name
+	Buildable:
+		Description: actor_china_overlordbunker_plug.description
+
+china_overlordgattlingturret_plug:
+	Tooltip:
+		Name: actor_china_overlordgattlingturret_plug.name
+	Buildable:
+		Description: actor_china_overlordgattlingturret_plug.description
+
+china_overlordpropagandatower_plug:
+	Buildable:
+		Description: actor_china_overlordpropagandatower_plug.description
+
+china_overlordtank:
+	Buildable:
+		Description: actor_china_overlordtank.description
+
+china_supplytruck:
+	Buildable:
+		Description: actor_china_supplytruck.description
+
+china_troopcrawler:
+	Buildable:
+		Description: actor_china_troopcrawler.description
+
+china_upgrade_capturebuilding:
+	Buildable:
+		Description: actor_china_upgrade_capturebuilding.description
+
+china_nukecannon:
+	Buildable:
+		Description: actor_china_nukecannon.description
+
+china_gattlingtank:
+	Buildable:
+		Prerequisites: ~gengattlingtankprereq
+
+china_leanggattlingtank:
+	Buildable:
+		Prerequisites: ~leangselected
+
+china_supplytruck:
+	Buildable:
+		Queue: SupplyTruck.China
+
+china_mobileconstructionvehicle:
+	-TransformsIntoMobile:
+	-TransformsIntoPassenger:
+	-TransformsIntoRepairable:
+	-Power:
+	-BaseProvider:
+	-ProvidesRadar:
+	Transforms:
+		RequiresCondition: true
+		Voice: GenDeploySilent
+	GeneralsHealth:
+		HP: 25000
+
+china_mobileconstructionvehicleboss:
+	-TransformsIntoMobile:
+	-TransformsIntoPassenger:
+	-TransformsIntoRepairable:
+	-Power:
+	-BaseProvider:
+	-ProvidesRadar:
+	Transforms:
+		RequiresCondition: true
+		Voice: GenDeploySilent
+	GeneralsHealth:
+		HP: 25000
+
+china_avenger:
+	Armament@Normal:
+		LocalOffset: 229,164,296, 229,-171,296
+	Armament@Lights:
+		Turret: hull
+		LocalOffset: 349,-10,365
+	Armament@pointdefense:
+		Turret: hull
+		LocalOffset: 81,-196,340, 81,197,340
+
+china_assaulttroopcrawler:
+	Mobile:
+		Locomotor: genwheeled
+		Voice: GenMobileSilent
+
+china_avenger:
+	Mobile:
+		Locomotor: genwheeled
+
+china_leangsupplytruck:
+	Mobile:
+		Locomotor: genwheeled
+		Voice: GenMobileSilent
+
+china_listeningoutpost:
+	Mobile:
+		Locomotor: genwheeled
+
+china_rocketbuggy:
+	Mobile:
+		Locomotor: genwheeled
+		Voice: GenMobileSilent
+
+china_supplytruck:
+	Mobile:
+		Locomotor: genwheeled
+		Voice: GenMobileSilent
+
+china_troopcrawler:
+	Mobile:
+		Locomotor: genwheeled
+		Voice: GenMobileSilent
+
+china_assaulttroopcrawler:
+	GeneralsHealth:
+		HP: 28800
+	Armor@gen:
+		Type: GenTankArmor_Medium
+
+china_avenger:
+	GeneralsHealth:
+		HP: 60000
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+china_battlemastertank:
+	GeneralsHealth:
+		HP: 48000
+	Armor@gen:
+		Type: GenTankArmor_Medium
+
+china_dragontank:
+	GeneralsHealth:
+		HP: 33600
+	Armor@gen:
+		Type: GenDragonTankArmor_Medium
+
+china_ecmtank:
+	GeneralsHealth:
+		HP: 36000
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+china_emperoroverlord:
+	GeneralsHealth:
+		HP: 132000
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+china_gattlingtank:
+	GeneralsHealth:
+		HP: 36000
+	Armor@gen:
+		Type: GenAntiAirVehicle_Medium
+
+china_infernocannon:
+	GeneralsHealth:
+		HP: 14400
+	Armor@gen:
+		Type: GenTankArmor_Light
+
+china_leangdragontank:
+	GeneralsHealth:
+		HP: 33600
+	Armor@gen:
+		Type: GenDragonTankArmor_Medium
+
+china_leanggattlingtank:
+	GeneralsHealth:
+		HP: 36000
+	Armor@gen:
+		Type: GenAntiAirVehicle_Medium
+
+china_leangsupplytruck:
+	GeneralsHealth:
+		HP: 36000
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+china_listeningoutpost:
+	GeneralsHealth:
+		HP: 28800
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+china_nuclearbattlemaster:
+	GeneralsHealth:
+		HP: 48000
+	Armor@gen:
+		Type: GenTankArmor_Medium
+
+china_nuclearoverlord:
+	GeneralsHealth:
+		HP: 132000
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+china_nukecannon:
+	GeneralsHealth:
+		HP: 28800
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+china_overlordtank:
+	GeneralsHealth:
+		HP: 132000
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+china_paladintank:
+	GeneralsHealth:
+		HP: 60000
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+china_rocketbuggy:
+	GeneralsHealth:
+		HP: 14400
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+china_supplytruck:
+	GeneralsHealth:
+		HP: 36000
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+china_tomahawk:
+	GeneralsHealth:
+		HP: 21600
+	Armor@gen:
+		Type: GenTruckArmor_Heavy
+
+china_troopcrawler:
+	GeneralsHealth:
+		HP: 28800
+	Armor@gen:
+		Type: GenTankArmor_Medium
+
+china_battlemastertank:
+	Armament@Atomic:
+		RequiresCondition: urshellupgrade && !china_upgrade_autoloader
+	Armament@Normal:
+		RequiresCondition: !urshellupgrade && !china_upgrade_autoloader
+	Armament@tankautoloader:
+		Weapon: china_battlemastercannon_tank_battlemastertankgun
+		Recoil: 128
+		RecoilRecovery: 26
+		LocalOffset: 940,0,95
+		MuzzleSequence: muzzle
+		RequiresCondition: !urshellupgrade && china_upgrade_autoloader
+	Armament@tankautoloadernuke:
+		Weapon: china_battlemastercannonnuclear_tank_battlemastertankgun
+		Recoil: 128
+		RecoilRecovery: 26
+		LocalOffset: 940,0,95
+		MuzzleSequence: muzzle
+		RequiresCondition: urshellupgrade && china_upgrade_autoloader
+	ReloadDelayMultiplier@china_upgrade_autoloader:
+		Modifier: 100
+
+china_dragontank:
+	Armament@Blue:
+		Weapon: china_dragonflamerblue_gen
+
+china_leangdragontank:
+	Armament@Blue:
+		Weapon: china_dragonflamerblue_gen
+
+china_rocketbuggy:
+	Armament@Demo:
+		Weapon: gla_rocketbuggymissilesexplosive_gen
+
+china_assaulttroopcrawler:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+china_avenger:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+china_dragontank:
+	FireWarheadsOnDeath:
+		EmptyWeapon: china_flametankexplode_gendeath0
+		Weapon: china_flametankexplode_gendeath0
+
+china_ecmtank:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+china_gattlingtank:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+china_infernocannon:
+	FireWarheadsOnDeath:
+		EmptyWeapon: china_flametankexplode_gendeath0
+		Weapon: china_flametankexplode_gendeath0
+
+china_leangdragontank:
+	FireWarheadsOnDeath:
+		EmptyWeapon: china_flametankexplode_gendeath0
+		Weapon: china_flametankexplode_gendeath0
+
+china_leanggattlingtank:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+china_leangsupplytruck:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+china_listeningoutpost:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+china_paladintank:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+china_rocketbuggy:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_buggyhuskcluster_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+china_supplytruck:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+china_tomahawk:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+china_troopcrawler:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+china_assaulttroopcrawler:
+	SpawnActorOnDeath@husk:
+		Actor: china_troopcrawler_husk
+
+china_avenger:
+	SpawnActorOnDeath@husk:
+		Actor: usa_avenger_husk
+
+china_battlemastertank:
+	SpawnActorOnDeath@husk:
+		Actor: china_battlemastertank_husk
+
+china_dragontank:
+	SpawnActorOnDeath@husk:
+		Actor: china_dragontank_husk
+
+china_ecmtank:
+	SpawnActorOnDeath@husk:
+		Actor: china_ecmtank_husk
+
+china_emperoroverlord:
+	SpawnActorOnDeath@husk:
+		Actor: china_overlordtank_husk
+
+china_gattlingtank:
+	SpawnActorOnDeath@husk:
+		Actor: china_gattlingtank_husk
+
+china_infernocannon:
+	SpawnActorOnDeath@husk:
+		Actor: china_infernocannon_husk
+
+china_leangdragontank:
+	SpawnActorOnDeath@husk:
+		Actor: china_dragontank_husk
+
+china_leanggattlingtank:
+	SpawnActorOnDeath@husk:
+		Actor: china_gattlingtank_husk
+
+china_leangsupplytruck:
+	SpawnActorOnDeath@husk:
+		Actor: china_supplytruck_husk
+
+china_listeningoutpost:
+	SpawnActorOnDeath@husk:
+		Actor: china_listeningoutpost_husk
+
+china_nuclearbattlemaster:
+	SpawnActorOnDeath@husk:
+		Actor: china_battlemastertank_husk
+
+china_nuclearoverlord:
+	SpawnActorOnDeath@husk:
+		Actor: china_overlordtank_husk
+
+china_nukecannon:
+	SpawnActorOnDeath@husk:
+		Actor: china_nukecannon_husk
+
+china_overlordtank:
+	SpawnActorOnDeath@husk:
+		Actor: china_overlordtank_husk
+
+china_paladintank:
+	SpawnActorOnDeath@husk:
+		Actor: usa_paladintank_husk
+
+china_rocketbuggy:
+	SpawnActorOnDeath@husk:
+		Actor: gla_rocketbuggy_husk
+
+china_supplytruck:
+	SpawnActorOnDeath@husk:
+		Actor: china_supplytruck_husk
+
+china_tomahawk:
+	SpawnActorOnDeath@husk:
+		Actor: usa_tomahawk_husk
+
+china_troopcrawler:
+	SpawnActorOnDeath@husk:
+		Actor: china_troopcrawler_husk
+
+china_assaulttroopcrawler:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_attackoutpost:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_avenger:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_battlemastertank:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_combatcycle:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_dragontank:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_ecmtank:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_emperoroverlord:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_gattlingtank:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_infernocannon:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_leangdragontank:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_leanggattlingtank:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_leangsupplytruck:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_listeningoutpost:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_mobileconstructionvehicle:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_mobileconstructionvehicle_bot:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_mobileconstructionvehicleboss:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_mobileconstructionvehicleboss_bot:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_nuclearbattlemaster:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_nuclearoverlord:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_nukecannon:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_overlordtank:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_paladintank:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_rocketbuggy:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_supplytruck:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_tomahawk:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_troopcrawler:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_battlemastertank:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0  # stock deals none in this case (step A copy)
+		Weapon: generals_unitexplodesmall_gendeath0  # stock deals none in this case (step A copy)
+	FireWarheadsOnDeath@china_upgrade_nucleartanks:
+		EmptyWeapon: china_atomictankexplode_gendeath_nucleartankdeathweapon  # stock NuclearTankDeathWeapon 25 r25 + 10 r75 (Weapon.ini 2773)
+		Weapon: china_atomictankexplode_gendeath_nucleartankdeathweapon  # stock NuclearTankDeathWeapon 25 r25 + 10 r75 (Weapon.ini 2773)
+	FireWarheadsOnDeath@upatomictank2:
+		EmptyWeapon: china_atomictankexplode2_gendeath_nucleartankdeathweapon  # stock NuclearTankDeathWeapon 25 r25 + 10 r75 (Weapon.ini 2773)
+		Weapon: china_atomictankexplode2_gendeath_nucleartankdeathweapon  # stock NuclearTankDeathWeapon 25 r25 + 10 r75 (Weapon.ini 2773)
+
+china_emperoroverlord:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0  # stock deals none in this case (step A copy)
+		Weapon: generals_unitexplodesmall_gendeath0  # stock deals none in this case (step A copy)
+	FireWarheadsOnDeath@china_upgrade_nucleartanks:
+		EmptyWeapon: china_atomictankexplode_gendeath_nucleartankdeathweapon  # stock NuclearTankDeathWeapon 25 r25 + 10 r75 (Weapon.ini 2773)
+		Weapon: china_atomictankexplode_gendeath_nucleartankdeathweapon  # stock NuclearTankDeathWeapon 25 r25 + 10 r75 (Weapon.ini 2773)
+	FireWarheadsOnDeath@upatomictank2:
+		EmptyWeapon: china_atomictankexplode2_gendeath_nucleartankdeathweapon  # stock NuclearTankDeathWeapon 25 r25 + 10 r75 (Weapon.ini 2773)
+		Weapon: china_atomictankexplode2_gendeath_nucleartankdeathweapon  # stock NuclearTankDeathWeapon 25 r25 + 10 r75 (Weapon.ini 2773)
+
+china_nuclearbattlemaster:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0  # stock deals none in this case (step A copy)
+		Weapon: generals_unitexplodesmall_gendeath0  # stock deals none in this case (step A copy)
+	FireWarheadsOnDeath@china_upgrade_nucleartanks:
+		RequiresCondition: !chronobeamed && !china_upgrade_isotopestability  # stock StartsActive Yes, ConflictsWith Upgrade_ChinaIsotopeStability, NukeGeneral.ini 16477-16480
+		EmptyWeapon: china_atomictankexplode_gendeath_nuke_nucleartankdeathweapon  # stock Nuke_NuclearTankDeathWeapon 110 r80 + 70 r100 (Weapon.ini 7720)
+		Weapon: china_atomictankexplode_gendeath_nuke_nucleartankdeathweapon  # stock Nuke_NuclearTankDeathWeapon 110 r80 + 70 r100 (Weapon.ini 7720)
+	FireWarheadsOnDeath@upatomictank2:
+		EmptyWeapon: china_atomictankexplode2_gendeathsilent  # stock draws nothing extra in this case (silent copy)
+		Weapon: china_atomictankexplode2_gendeathsilent  # stock draws nothing extra in this case (silent copy)
+
+china_nuclearoverlord:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0  # stock deals none in this case (step A copy)
+		Weapon: generals_unitexplodesmall_gendeath0  # stock deals none in this case (step A copy)
+	FireWarheadsOnDeath@china_upgrade_nucleartanks:
+		RequiresCondition: !chronobeamed && !china_upgrade_isotopestability  # stock StartsActive Yes, ConflictsWith Upgrade_ChinaIsotopeStability, NukeGeneral.ini 16477-16480
+		EmptyWeapon: china_atomictankexplode_gendeath_nuke_nucleartankdeathweapon  # stock Nuke_NuclearTankDeathWeapon 110 r80 + 70 r100 (Weapon.ini 7720)
+		Weapon: china_atomictankexplode_gendeath_nuke_nucleartankdeathweapon  # stock Nuke_NuclearTankDeathWeapon 110 r80 + 70 r100 (Weapon.ini 7720)
+	FireWarheadsOnDeath@upatomictank2:
+		EmptyWeapon: china_atomictankexplode2_gendeathsilent  # stock draws nothing extra in this case (silent copy)
+		Weapon: china_atomictankexplode2_gendeathsilent  # stock draws nothing extra in this case (silent copy)
+
+china_overlordtank:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0  # stock deals none in this case (step A copy)
+		Weapon: generals_unitexplodesmall_gendeath0  # stock deals none in this case (step A copy)
+	FireWarheadsOnDeath@china_upgrade_nucleartanks:
+		EmptyWeapon: china_atomictankexplode_gendeath_nucleartankdeathweapon  # stock NuclearTankDeathWeapon 25 r25 + 10 r75 (Weapon.ini 2773)
+		Weapon: china_atomictankexplode_gendeath_nucleartankdeathweapon  # stock NuclearTankDeathWeapon 25 r25 + 10 r75 (Weapon.ini 2773)
+	FireWarheadsOnDeath@upatomictank2:
+		EmptyWeapon: china_atomictankexplode2_gendeath_nucleartankdeathweapon  # stock NuclearTankDeathWeapon 25 r25 + 10 r75 (Weapon.ini 2773)
+		Weapon: china_atomictankexplode2_gendeath_nucleartankdeathweapon  # stock NuclearTankDeathWeapon 25 r25 + 10 r75 (Weapon.ini 2773)
+
+china_assaulttroopcrawler:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_attackoutpost:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_avenger:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_battlemastertank:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_combatcycle:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_dragontank:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_ecmtank:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_emperoroverlord:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_gattlingtank:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_infernocannon:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_leangdragontank:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_leanggattlingtank:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_leangsupplytruck:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_listeningoutpost:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_mobileconstructionvehicle:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_mobileconstructionvehicle_bot:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_mobileconstructionvehicleboss:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_mobileconstructionvehicleboss_bot:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_nuclearbattlemaster:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_nuclearoverlord:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_nukecannon:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_overlordtank:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_paladintank:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_rocketbuggy:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_supplytruck:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_tomahawk:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_troopcrawler:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_combatcycle:
+	FireWarheadsOnDeath@bomb:
+		EmptyWeapon: gla_terroristexplosive2_genwh
+		Weapon: gla_terroristexplosive2_genwh
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: gla_demolitionexplode_genwh
+		Weapon: gla_demolitionexplode_genwh
+
+china_mobileconstructionvehicle:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_genwh
+		Weapon: generals_unitexplodesmall_genwh
+
+china_mobileconstructionvehicle_bot:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_genwh
+		Weapon: generals_unitexplodesmall_genwh
+
+china_mobileconstructionvehicleboss:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_genwh
+		Weapon: generals_unitexplodesmall_genwh
+
+china_mobileconstructionvehicleboss_bot:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_genwh
+		Weapon: generals_unitexplodesmall_genwh
+
+china_rocketbuggy:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: gla_demolitionexplode_genwh
+		Weapon: gla_demolitionexplode_genwh
+
+china_assaulttroopcrawler:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Medium
+
+china_avenger:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+china_battlemastertank:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Medium
+
+china_dragontank:  # stock DragonTankArmor
+	Armor@gen:
+		Type: GenDragonTankArmor_Medium
+
+china_ecmtank:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+china_emperoroverlord:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+china_gattlingtank:  # stock AntiAirVehicle
+	Armor@gen:
+		Type: GenAntiAirVehicle_Medium
+
+china_infernocannon:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Light
+
+china_leangdragontank:  # stock DragonTankArmor
+	Armor@gen:
+		Type: GenDragonTankArmor_Medium
+
+china_leanggattlingtank:  # stock AntiAirVehicle
+	Armor@gen:
+		Type: GenAntiAirVehicle_Medium
+
+china_leangsupplytruck:  # stock TruckArmor
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+china_listeningoutpost:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+china_nuclearbattlemaster:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Medium
+
+china_nuclearoverlord:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+china_nukecannon:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+china_overlordtank:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+china_paladintank:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+china_rocketbuggy:  # stock TruckArmor
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+china_supplytruck:  # stock TruckArmor
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+china_tomahawk:  # stock TruckArmor
+	Armor@gen:
+		Type: GenTruckArmor_Heavy
+
+china_troopcrawler:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Medium
+
+china_avenger:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+china_emperoroverlord:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+china_nuclearoverlord:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+china_overlordtank:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+china_paladintank:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+china_tomahawk:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+china_nukecannon:  # stock Infa_ChinaVehicleNukeLauncher InfantryGeneral.ini 2066 (Infa_ChinaWarFactoryCommandSet slot 10)
+	Buildable:
+		Prerequisites: china_propagandacenter, china_promotion_nukecannon, ~!china_tankgeneral, ~china_side
+
+china_avenger:
+	Armament@Normal:
+		Voice: AttackAir
+
+china_assaulttroopcrawler:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_attackoutpost:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_avenger:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_battlemastertank:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_dragontank:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_infernocannon:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_leangdragontank:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_leangsupplytruck:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_listeningoutpost:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_mobileconstructionvehicle:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_mobileconstructionvehicle_bot:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_mobileconstructionvehicleboss:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_mobileconstructionvehicleboss_bot:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_nuclearbattlemaster:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_nukecannon:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_paladintank:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_rocketbuggy:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_supplytruck:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_tomahawk:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_troopcrawler:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_assaulttroopcrawler:
+	Cargo:
+		UnloadVoice: Unload
+		EjectOnDeath: true
+
+china_leangsupplytruck:
+	DockClientManager:
+		Voice: Supply
+	Harvester:
+		HarvestVoice: Supply
+
+china_nuclearoverlord:
+	Cargo:
+		UnloadVoice: Unload
+
+china_overlordtank:
+	Cargo:
+		UnloadVoice: Unload
+
+china_supplytruck:
+	DockClientManager:
+		Voice: Supply
+	Harvester:
+		HarvestVoice: Supply
+
+china_troopcrawler:
+	Cargo:
+		UnloadVoice: Unload
+		EjectOnDeath: true
+
+china_avenger:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_GenericTankDeathEffect:
+		Weapon: usa_retaildeath_fx_generictankdeatheffect
+		EmptyWeapon: usa_retaildeath_fx_generictankdeatheffect
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+china_infernocannon:
+	FireWarheadsOnDeath:
+		Weapon: FlametankExplode_GenDeath0_RDNoSnd
+		EmptyWeapon: FlametankExplode_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+china_mobileconstructionvehicle:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenWH_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenWH_RDNoSnd
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+	FireWarheadsOnDeath@exsnd_BattleMasterExplosionOneFinal:
+		Weapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		EmptyWeapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+china_mobileconstructionvehicle_bot:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenWH_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenWH_RDNoSnd
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+	FireWarheadsOnDeath@exsnd_BattleMasterExplosionOneFinal:
+		Weapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		EmptyWeapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+china_mobileconstructionvehicleboss:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenWH_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenWH_RDNoSnd
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+	FireWarheadsOnDeath@exsnd_BattleMasterExplosionOneFinal:
+		Weapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		EmptyWeapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+china_mobileconstructionvehicleboss_bot:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenWH_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenWH_RDNoSnd
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+	FireWarheadsOnDeath@exsnd_BattleMasterExplosionOneFinal:
+		Weapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		EmptyWeapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+china_nukecannon:
+	FireWarheadsOnDeath:
+		Weapon: china_atomictankexplode_rdnosnd
+		EmptyWeapon: china_atomictankexplode_rdnosnd
+	FireWarheadsOnDeath@exsnd_BattleMasterExplosionOneFinal:
+		Weapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		EmptyWeapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+china_paladintank:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_GenericTankDeathEffect:
+		Weapon: usa_retaildeath_fx_generictankdeatheffect
+		EmptyWeapon: usa_retaildeath_fx_generictankdeatheffect
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+china_tomahawk:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_GenericTankDeathEffect:
+		Weapon: usa_retaildeath_fx_generictankdeatheffect
+		EmptyWeapon: usa_retaildeath_fx_generictankdeatheffect
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed

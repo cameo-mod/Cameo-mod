@@ -1,0 +1,835 @@
+china_upgrade_chainguns:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_chainguns.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_china_upgrade_chainguns.description
+		Prerequisites: ~!china_upgrade_chainguns, ~china_commandcenter
+	Valued:
+		Cost: 1500
+	RenderSprites:
+		Image: china_chaingun_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_chainguns
+	ProductionCostMultiplier@china_nukegeneral:
+		Multiplier: 110
+		Prerequisites: china_nukegeneral
+
+china_upgrade_nationalism:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_nationalism.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_china_upgrade_nationalism.description
+		Prerequisites: ~!china_upgrade_nationalism, ~gennationalismprereq
+	Valued:
+		Cost: 2000
+	RenderSprites:
+		Image: china_nationalism_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_nationalism
+	ProductionCostMultiplier@china_nukegeneral:
+		Multiplier: 110
+		Prerequisites: china_nukegeneral
+
+# A154 parity (tools/set-generals-parity-a154.py, 2026-12-10): new row (retail Upgrade_Fanaticism)
+
+china_upgrade_fanaticism:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_fanaticism.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_china_upgrade_fanaticism.description
+		Prerequisites: china_infantrygeneral, china_propagandacenter, ~!china_upgrade_fanaticism
+	Valued:
+		Cost: 2000
+	RenderSprites:
+		Image: china_nationalism_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_fanaticism
+
+china_upgrade_uraniumshells:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_uraniumshells.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_china_upgrade_uraniumshells.description
+		Prerequisites: ~!china_upgrade_uraniumshells, ~gennationalismprereq
+	Valued:
+		Cost: 2500
+	RenderSprites:
+		Image: china_uraniumshell_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_uraniumshells
+
+china_upgrade_nucleartanks:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_nucleartanks.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_china_upgrade_nucleartanks.description
+		Prerequisites: ~!china_upgrade_nucleartanks, ~genatomictanksprereq
+	Valued:
+		Cost: 2000
+	RenderSprites:
+		Image: china_nuketank_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_nucleartanks
+
+china_upgrade_isotopestability:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_isotopestability.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_china_upgrade_isotopestability.description
+		Prerequisites: ~!china_upgrade_isotopestability, ~china_nukegeneral
+	Valued:
+		Cost: 2000
+	RenderSprites:
+		Image: china_upgrade_isotopestability
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_isotopestability
+
+china_upgrade_blacknapalm:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_blacknapalm.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_china_upgrade_blacknapalm.description
+		Prerequisites: ~!china_upgrade_blacknapalm, ~china_commandcenter
+	Valued:
+		Cost: 2000
+	RenderSprites:
+		Image: china_blackfire_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_blacknapalm
+	ProductionCostMultiplier@china_nukegeneral:
+		Multiplier: 110
+		Prerequisites: china_nukegeneral
+
+china_upgrade_neutronshells:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_neutronshells.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_china_upgrade_neutronshells.description
+		Prerequisites: china_promotion_nukecannon, ~!china_upgrade_neutronshells, ~genneutronshellsprereq
+	Valued:
+		Cost: 2500
+	RenderSprites:
+		Image: china_upneutronshell_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_neutronshells
+
+china_upgrade_migarmor:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_migarmor.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_china_upgrade_migarmor.description
+		Prerequisites: ~!china_upgrade_migarmor, ~china_commandcenter
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: china_upmigarmor_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_migarmor
+
+china_upgrade_autoloader:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_autoloader.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_china_upgrade_autoloader.description
+		Prerequisites: ~!china_upgrade_autoloader, ~china_tankgeneral
+	Valued:
+		Cost: 2500
+	RenderSprites:
+		Image: china_autoloader_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_autoloader
+
+china_upgrade_subliminalmessaging:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_subliminalmessaging.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_china_upgrade_subliminalmessaging.description
+		Prerequisites: ~!china_upgrade_subliminalmessaging, ~china_commandcenter
+	Valued:
+		Cost: 500
+	RenderSprites:
+		Image: china_messaging_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_subliminalmessaging
+	ProductionCostMultiplier@china_nukegeneral:
+		Multiplier: 120
+		Prerequisites: china_nukegeneral
+		Queue: Infantry, RAInfantry
+
+china_upgrade_tacticalnukemig:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_tacticalnukemig.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_china_upgrade_tacticalnukemig.description
+		Prerequisites: ~!china_upgrade_tacticalnukemig, ~china_nukegeneral
+	Valued:
+		Cost: 2000
+	RenderSprites:
+		Image: china_upmignuke_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_tacticalnukemig
+
+china_upgrade_satellitehack1:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_satellitehack1.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 250
+		Queue: Research
+		Description: actor_china_upgrade_satellitehack1.description
+		Prerequisites: ~!china_upgrade_satellitehack1, ~china_commandcenter
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: china_upgrade_satellitehack1
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_satellitehack1
+
+china_upgrade_satellitehack2:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_satellitehack2.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 250
+		Queue: Research
+		Description: actor_china_upgrade_satellitehack2.description
+		Prerequisites: ~!china_upgrade_satellitehack2, china_upgrade_satellitehack1, ~china_side
+	Valued:
+		Cost: 2500
+	RenderSprites:
+		Image: china_upgrade_satellitehack2
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_satellitehack2
+
+china_upgrade_landmines:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_landmines.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 190
+		Queue: Research
+		Description: actor_china_upgrade_landmines.description
+		Prerequisites: ~!china_upgrade_landmines, ~china_commandcenter
+	Valued:
+		Cost: 600
+	RenderSprites:
+		Image: china_landmines
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_landmines
+
+china_upgrade_neutronmines:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_neutronmines.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 190
+		Queue: Research
+		Description: actor_china_upgrade_neutronmines.description
+		Prerequisites: china_upgrade_landmines, ~!china_upgrade_neutronmines, ~china_side
+	Valued:
+		Cost: 500 # A154 parity (tools/set-generals-parity-a154.py, 2026-12-10): was 1500, retail Upgrade_ChinaEMPMines 500
+	RenderSprites:
+		Image: china_neutronmines
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_neutronmines
+
+china_upgrade_radiationsuits:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_radiationsuits.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_china_upgrade_radiationsuits.description
+		Prerequisites: ~!china_upgrade_radiationsuits, ~china_commandcenter
+		IconPalette: ra2
+	Valued:
+		Cost: 1500
+	RenderSprites:
+		Image: china_radiationsuits
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_radiationsuits
+
+china_upgrade_radiationwarheads:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_radiationwarheads.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_china_upgrade_radiationwarheads.description
+		Prerequisites: ~!china_upgrade_radiationwarheads, ~china_commandcenter
+		IconPalette: ra2
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: china_radiationwarheads
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_radiationwarheads
+
+china_upgrade_weaponsgradeuraniumshells:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_weaponsgradeuraniumshells.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_china_upgrade_weaponsgradeuraniumshells.description
+		Prerequisites: ~!china_upgrade_weaponsgradeuraniumshells, ~china_commandcenter
+		IconPalette: ra2
+	Valued:
+		Cost: 2500
+	RenderSprites:
+		Image: china_weapongradeuraniumshells
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_weaponsgradeuraniumshells
+
+china_upgrade_fusionreactors:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_fusionreactors.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_china_upgrade_fusionreactors.description
+		Prerequisites: ~!china_upgrade_fusionreactors, ~china_commandcenter
+	Valued:
+		Cost: 2000
+	RenderSprites:
+		Image: china_fusionreactor
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_fusionreactors
+
+# D38-CAPTURE-UPGRADES begin (tools/add-capture-upgrades.py)
+
+china_normal:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_normal.name
+	Buildable:
+		BuildPaletteOrder: 1
+		BuildDuration: 0
+		Queue: Building, RABuilding
+		Description: actor_china_normal.description
+		Prerequisites: ~!chselected, ~china_commandcenter
+	RenderSprites:
+		Image: china_china_icon
+	ProvidesPrerequisite:
+		Prerequisite: chselected
+	ProvidesPrerequisite@2:
+		Prerequisite: china_normal
+
+china_tankgeneral:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_tankgeneral.name
+	Buildable:
+		BuildPaletteOrder: 1
+		BuildDuration: 0
+		Queue: Building, RABuilding
+		Description: actor_china_tankgeneral.description
+		Prerequisites: ~!chselected, ~china_commandcenter
+	RenderSprites:
+		Image: china_tankgeneral_icon
+	ProvidesPrerequisite:
+		Prerequisite: chselected
+	ProvidesPrerequisite@2:
+		Prerequisite: china_tankgeneral
+	ProvidesPrerequisite@3:
+		Prerequisite: canselectrepair
+
+china_infantrygeneral:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_infantrygeneral.name
+	Buildable:
+		BuildPaletteOrder: 1
+		BuildDuration: 0
+		Queue: Building, RABuilding
+		Description: actor_china_infantrygeneral.description
+		Prerequisites: ~!chselected, ~china_commandcenter
+	RenderSprites:
+		Image: china_infgeneral_icon
+	ProvidesPrerequisite:
+		Prerequisite: chselected
+	ProvidesPrerequisite@2:
+		Prerequisite: china_infantrygeneral
+	ProvidesPrerequisite@3:
+		Prerequisite: canselectfrenzy
+
+china_nukegeneral:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_nukegeneral.name
+	Buildable:
+		BuildPaletteOrder: 1
+		BuildDuration: 0
+		Queue: Building, RABuilding
+		Description: actor_china_nukegeneral.description
+		Prerequisites: ~!chselected, ~china_commandcenter
+	RenderSprites:
+		Image: china_nukegeneral_icon
+	ProvidesPrerequisite:
+		Prerequisite: chselected
+	ProvidesPrerequisite@2:
+		Prerequisite: china_nukegeneral
+	ProvidesPrerequisite@3:
+		Prerequisite: china_upgrade_nucleartanks
+	ProvidesPrerequisite@4:
+		Prerequisite: china_upgrade_uraniumshells
+	ProvidesPrerequisite@5:
+		Prerequisite: china_promotion_nukecannon
+	ProvidesPrerequisite@6:
+		Prerequisite: canselectrepair
+
+##################################################
+#	China
+##################################################
+
+# GENERATED by tools/set-generals-tech-tiers.py. Do not hand-edit: the tool
+# rewrites this file wholesale and a hand edit vanishes with no error.
+#
+# The tier 1 DOCTRINE CHOICE, taken from the tier 1 tech building's Research menu.
+# Buying one grants that doctrine's token and the `branchchosen` umbrella; the
+# umbrella is what makes the four mutually exclusive. The commander inside the
+# doctrine is a second, separate choice, in chooser.yaml.
+#
+# These were four look-alike BUILDINGS until round 45. The project owner rejected that: a
+# player saw five identical Strategy Centers in one tab. Do not put them back.
+
+# People's Liberation Army. Tier 1 doctrine choice, in the Research queue.
+china_branchpick_general:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_branchpick_general.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 1
+		BuildDuration: 0
+		Prerequisites: china_propagandacenter, ~chselected, ~!china_branchchosen
+		Description: actor_china_branchpick_general.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: china_china_icon
+	ProvidesPrerequisite@branch:
+		Prerequisite: china_branch_general
+	ProvidesPrerequisite@branchchosen:
+		Prerequisite: china_branchchosen
+
+# Nuclear Artillery Command. Tier 1 doctrine choice, in the Research queue.
+
+china_branchpick_nuke:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_branchpick_nuke.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		BuildDuration: 0
+		Prerequisites: china_propagandacenter, ~chselected, ~!china_branchchosen
+		Description: actor_china_branchpick_nuke.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: china_nukegeneral_icon
+	ProvidesPrerequisite@branch:
+		Prerequisite: china_branch_nuke
+	ProvidesPrerequisite@branchchosen:
+		Prerequisite: china_branchchosen
+
+# Armored Dragon Command. Tier 1 doctrine choice, in the Research queue.
+
+china_branchpick_armor:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_branchpick_armor.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 3
+		BuildDuration: 0
+		Prerequisites: china_propagandacenter, ~chselected, ~!china_branchchosen
+		Description: actor_china_branchpick_armor.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: china_tankgeneral_icon
+	ProvidesPrerequisite@branch:
+		Prerequisite: china_branch_armor
+	ProvidesPrerequisite@branchchosen:
+		Prerequisite: china_branchchosen
+
+# Mass Mobilization Command. Tier 1 doctrine choice, in the Research queue.
+
+china_branchpick_infantry:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_branchpick_infantry.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 4
+		BuildDuration: 0
+		Prerequisites: china_propagandacenter, ~chselected, ~!china_branchchosen
+		Description: actor_china_branchpick_infantry.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: china_infgeneral_icon
+	ProvidesPrerequisite@branch:
+		Prerequisite: china_branch_infantry
+	ProvidesPrerequisite@branchchosen:
+		Prerequisite: china_branchchosen
+
+# GENERATED by tools/set-generals-general-chooser.py. Do not hand-edit: the
+# tool rewrites this file wholesale and a hand edit vanishes with no error.
+#
+# The SECOND-level chooser. Having committed to a branch at the tier 1 building,
+# the player names a commander from that branch's three, in the Research queue.
+#
+# The first block RE-GATES actors defined in vehicles.yaml. Only `Buildable:` is
+# restated, so this file MUST load after vehicles.yaml: it is last in the pack's
+# content.yaml Rules: section and --self-check asserts that.
+
+# --- re-gated: these actors are DEFINED in vehicles.yaml ---
+
+# Generalist China -- People's Liberation Army
+china_normal:
+	Buildable:
+		Queue: Research
+		Prerequisites: ~china_branch_general, ~chselected, ~!china_generalchosen
+	Tooltip:
+		Name: actor_china_normal.name
+	ProvidesPrerequisite@generalchosen:
+		Prerequisite: china_generalchosen
+
+# Tsing Shi "Tao" -- Nuclear Artillery Command
+
+china_nukegeneral:
+	Buildable:
+		Queue: Research
+		Prerequisites: ~china_branch_nuke, ~chselected, ~!china_generalchosen
+	Tooltip:
+		Name: actor_china_nukegeneral.name
+	ProvidesPrerequisite@generalchosen:
+		Prerequisite: china_generalchosen
+
+# Ta Hun "Kwai" -- Armored Dragon Command
+
+china_tankgeneral:
+	Buildable:
+		Queue: Research
+		Prerequisites: ~china_branch_armor, ~chselected, ~!china_generalchosen
+	Tooltip:
+		Name: actor_china_tankgeneral.name
+	ProvidesPrerequisite@generalchosen:
+		Prerequisite: china_generalchosen
+	ProvidesPrerequisite@chooser0:
+		Prerequisite: genoverlord2prereq
+
+# Shin "Fai" -- Mass Mobilization Command
+
+china_infantrygeneral:
+	Buildable:
+		Queue: Research
+		Prerequisites: ~china_branch_infantry, ~chselected, ~!china_generalchosen
+	Tooltip:
+		Name: actor_china_infantrygeneral.name
+	ProvidesPrerequisite@generalchosen:
+		Prerequisite: china_generalchosen
+	ProvidesPrerequisite@chooser0:
+		Prerequisite: genminigunnerprereq
+
+
+# --- coming soon: designed, not yet implemented ---
+# Visible so a player can see the shape of the branch, never buildable:
+# `generals_comingsoon` is granted by nothing in the mod.
+
+china_gen_nie_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_gen_nie_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~china_branch_nuke, ~chselected, !china_generalchosen, generals_comingsoon
+		Description: actor_china_gen_nie_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: china_nukegeneral_icon
+
+china_gen_biao_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_gen_biao_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~china_branch_nuke, ~chselected, !china_generalchosen, generals_comingsoon
+		Description: actor_china_gen_biao_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: china_nukegeneral_icon
+
+china_gen_zhao_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_gen_zhao_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~china_branch_armor, ~chselected, !china_generalchosen, generals_comingsoon
+		Description: actor_china_gen_zhao_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: china_tankgeneral_icon
+
+china_gen_bocheng_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_gen_bocheng_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~china_branch_armor, ~chselected, !china_generalchosen, generals_comingsoon
+		Description: actor_china_gen_bocheng_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: china_tankgeneral_icon
+
+china_gen_peng_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_gen_peng_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~china_branch_infantry, ~chselected, !china_generalchosen, generals_comingsoon
+		Description: actor_china_gen_peng_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: china_infgeneral_icon
+
+china_gen_long_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_gen_long_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~china_branch_infantry, ~chselected, !china_generalchosen, generals_comingsoon
+		Description: actor_china_gen_long_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: china_infgeneral_icon
+
+# China Radar as retail (tools/fix-china-radar.py, 2026-11-19): ChinaCommandCenter RadarUpgrade TriggeredBy Upgrade_ChinaRadar, 500 (FactionBuilding.ini).
+china_upgrade_radar:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_upgrade_radar.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 10
+		Queue: Research
+		Description: actor_china_upgrade_radar.description
+		Prerequisites: ~!china_upgrade_radar, ~china_commandcenter
+	Valued:
+		Cost: 500
+	RenderSprites:
+		Image: china_radarupgrade_icon
+		PlayerPalette: ra2
+	ProvidesPrerequisite:
+		Prerequisite: china_upgrade_radar
+
+china_branchpick_boss:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_branchpick_boss.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 5
+		BuildDuration: 0
+		Prerequisites: china_propagandacenter, ~chselected, ~generals-bossgenerals, ~!china_branchchosen
+		Description: actor_china_branchpick_boss.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: china_china_icon
+	ProvidesPrerequisite@branch:
+		Prerequisite: china_branch_boss
+	ProvidesPrerequisite@branchchosen:
+		Prerequisite: china_branchchosen
+
+china_upgrade_blacknapalm:
+	Buildable:
+		Description: actor_china_upgrade_blacknapalm.description
+
+china_upgrade_chainguns:
+	Buildable:
+		Description: actor_china_upgrade_chainguns.description
+
+china_upgrade_isotopestability:
+	Buildable:
+		Description: actor_china_upgrade_isotopestability.description
+
+china_upgrade_landmines:
+	Buildable:
+		Description: actor_china_upgrade_landmines.description
+
+china_upgrade_nationalism:
+	Buildable:
+		Description: actor_china_upgrade_nationalism.description
+
+china_upgrade_fanaticism:
+	Buildable:
+		Description: actor_china_upgrade_fanaticism.description
+
+china_upgrade_neutronshells:
+	Buildable:
+		Description: actor_china_upgrade_neutronshells.description
+
+china_upgrade_nucleartanks:
+	Buildable:
+		Description: actor_china_upgrade_nucleartanks.description
+
+china_upgrade_satellitehack1:
+	Tooltip:
+		Name: actor_china_upgrade_satellitehack1.name
+	Buildable:
+		Description: actor_china_upgrade_satellitehack1.description
+
+china_upgrade_satellitehack2:
+	Tooltip:
+		Name: actor_china_upgrade_satellitehack2.name
+	Buildable:
+		Description: actor_china_upgrade_satellitehack2.description
+
+china_upgrade_subliminalmessaging:
+	Buildable:
+		Description: actor_china_upgrade_subliminalmessaging.description
+
+china_upgrade_tacticalnukemig:
+	Buildable:
+		Description: actor_china_upgrade_tacticalnukemig.description
+
+china_upgrade_uraniumshells:
+	Buildable:
+		Description: actor_china_upgrade_uraniumshells.description
+
+china_upgrade_nationalism:
+	Buildable:
+		ReadyAudio: GenUpgradeNationalism
+
+china_upgrade_blacknapalm:
+	Buildable:
+		ReadyAudio: GenUpgradeChinaBlackNapalm
+
+china_upgrade_chainguns:
+	Buildable:
+		ReadyAudio: GenUpgradeChinaChainGuns
+
+china_upgrade_migarmor:
+	Buildable:
+		ReadyAudio: GenUpgradeChinaAircraftArmor
+
+china_upgrade_subliminalmessaging:
+	Buildable:
+		ReadyAudio: GenUpgradeChinaSubliminalMessaging
+
+china_upgrade_uraniumshells:
+	Buildable:
+		ReadyAudio: GenUpgradeChinaUraniumShells
+
+china_upgrade_nucleartanks:
+	Buildable:
+		ReadyAudio: GenUpgradeChinaNuclearTanks
+
+china_upgrade_autoloader:
+	Buildable:
+		ReadyAudio: GenUpgradeChinaTankAutoLoader
+
+china_upgrade_weaponsgradeuraniumshells:
+	Buildable:
+		ReadyAudio: GenUpgradeChinaWGUraniumShells
+
+china_upgrade_fusionreactors:
+	Buildable:
+		ReadyAudio: GenUpgradeChinaFusionReactors
+
+china_upgrade_landmines:
+	Buildable:
+		ReadyAudio: GenUpgradeChinaMines
+
+china_upgrade_neutronmines:
+	Buildable:
+		ReadyAudio: GenUpgradeChinaEMPMines
+
+china_upgrade_satellitehack1:
+	Buildable:
+		ReadyAudio: GenUpgradeChinaSatelliteHackOne
+
+china_upgrade_satellitehack2:
+	Buildable:
+		ReadyAudio: GenUpgradeChinaSatelliteHackTwo

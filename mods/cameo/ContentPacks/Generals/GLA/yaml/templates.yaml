@@ -1,0 +1,670 @@
+^GeneralsCopy_ra1_badger:
+	Inherits: ^generals_effects_airstrikeplane
+	ParaDrop:
+		DropRange: 5c0
+		ChuteSound: chute1.aud
+	Selectable:
+		DecorationBounds: 1536, 1536
+	Health:
+		HP: 150000
+	Armor:
+		Type: Bomber
+	Aircraft:
+		CruiseAltitude: 2560
+		TurnSpeed: 20
+		Speed: 175
+		Repulsable: False
+		MaximumPitch: 56
+	Cargo:
+		MaxWeight: 10
+	Valued:
+		Cost: 4000
+	Tooltip:
+		Name: Badger
+	Contrail@1:
+		Offset: -432,560,0
+	Contrail@2:
+		Offset: -432,-560,0
+	SpawnActorOnDeath:
+		Actor: BADR.Husk
+	LeavesTrails@0:
+		Offsets: -432,560,0
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+		RequiresCondition: enable-smoke
+	LeavesTrails@1:
+		Offsets: -432,-560,0
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+		RequiresCondition: enable-smoke
+	RejectsOrders:
+	GivesExperience:
+	DynamicSpeedMultiplier:
+	GrantConditionOnDamageState@SmokeTrail:
+		Condition: enable-smoke
+	RenderSprites:
+		PlayerPalette: raplayer
+
+^GeneralsCopy_tpl_GainsExperienceTD:
+	GainsExperience:
+		LevelUpNotification: LevelUp
+		Conditions:
+			200: rank-veteran
+			400: rank-veteran
+			600: rank-veteran
+			800: rank-veteran
+
+# A143 row 26: ^GeneralsCopy_tpl_E3, the merged node of ^E3 (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_tpl_E3:
+	Inherits: ^generals_effects_soldier
+	Inherits@anim: ^TDRAInfantry
+	Inherits@Template: ^AntiTankAntiAirInfantryTemplate
+	Inherits@EXP: ^GeneralsCopy_tpl_GainsExperienceTD
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
+	Inherits@AntiVeh: ^PrioritizeVehicle
+	Inherits@AntiTank: ^PrioritizeTank
+	Inherits@AntiAir: ^PrioritizeAir
+	Tooltip:
+		Name: TD Rocket Soldier
+	Valued:
+		Cost: 300
+	Buildable:
+		BuildPaletteOrder: 20
+		Queue: Infantry, RAInfantry
+		Description: actor_e3.description
+	Mobile:
+		Speed: 50
+	Health:
+		HP: 9000
+	ChangesHealth@SelfHealing:
+		Step: 9
+	Armament@PRIMARY:
+		Weapon: Rockets
+		LocalOffset: 256,43,341
+		FireDelay: 5
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: Rockets
+	TakeCover:
+		ProneOffset: 180,0,-200
+	WithInfantryBody:
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+	WithDeathAnimation:
+		DeathSequencePalette: raplayer
+	RenderSprites:
+		Image: e3
+		PlayerPalette: raplayer
+
+# A143 row 26: ^GeneralsCopy_tpl_LongRangeSensors, the merged node of ^LongRangeSensors (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_tpl_LongRangeSensors:
+	RevealsShroudMultiplier@td_gdi_upgrade_longrangesensors:
+		RequiresCondition: td_gdi_upgrade_longrangesensors
+		Modifier: 125
+	DetectCloakedMultiplier@td_gdi_upgrade_longrangesensors:
+		RequiresCondition: td_gdi_upgrade_longrangesensors
+		Modifier: 125
+	InaccuracyMultiplier@td_gdi_upgrade_longrangesensors:
+		RequiresCondition: td_gdi_upgrade_longrangesensors
+		Modifier: 75
+	FirepowerMultiplier@td_gdi_upgrade_longrangesensors:
+		RequiresCondition: td_gdi_upgrade_longrangesensors
+		Modifier: 105
+	RangeMultiplier@td_gdi_upgrade_longrangesensors:
+		RequiresCondition: td_gdi_upgrade_longrangesensors
+		Modifier: 105
+	GrantConditionOnPrerequisite@td_gdi_upgrade_longrangesensors:
+		Condition: td_gdi_upgrade_longrangesensors
+		Prerequisites: td_gdi_upgrade_longrangesensors
+	ActorStatValues:
+		Upgrades: td_gdi_upgrade_longrangesensors
+
+# A143 row 26: ^GeneralsCopy_tpl_AdvancedMissileTargeting, the merged node of ^AdvancedMissileTargeting (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_tpl_AdvancedMissileTargeting:
+	RangeMultiplier@td_gdi_upgrade_advancedmissiletargeting:
+		RequiresCondition: td_gdi_upgrade_advancedmissiletargeting
+		Modifier: 115
+	FirepowerMultiplier@td_gdi_upgrade_advancedmissiletargeting:
+		RequiresCondition: td_gdi_upgrade_advancedmissiletargeting
+		Modifier: 115
+	GrantConditionOnPrerequisite@td_gdi_upgrade_advancedmissiletargeting:
+		Condition: td_gdi_upgrade_advancedmissiletargeting
+		Prerequisites: td_gdi_upgrade_advancedmissiletargeting
+	ActorStatValues:
+		Upgrades: td_gdi_upgrade_advancedmissiletargeting
+
+# A143 row 26: ^GeneralsCopy_tpl_CuttingEdgeEquipment, the merged node of ^CuttingEdgeEquipment (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_tpl_CuttingEdgeEquipment:
+	FirepowerMultiplier@td_gdi_upgrade_cuttingedgeequipment:
+		RequiresCondition: td_gdi_upgrade_cuttingedgeequipment
+		Modifier: 110
+	ReloadDelayMultiplier@td_gdi_upgrade_cuttingedgeequipment:
+		RequiresCondition: td_gdi_upgrade_cuttingedgeequipment
+		Modifier: 90
+	ReloadAmmoDelayMultiplier@td_gdi_upgrade_cuttingedgeequipment:
+		RequiresCondition: td_gdi_upgrade_cuttingedgeequipment
+		Modifier: 90
+	DamageMultiplier@td_gdi_upgrade_cuttingedgeequipment:
+		RequiresCondition: td_gdi_upgrade_cuttingedgeequipment
+		Modifier: 90
+	GrantConditionOnPrerequisite@td_gdi_upgrade_cuttingedgeequipment:
+		Condition: td_gdi_upgrade_cuttingedgeequipment
+		Prerequisites: td_gdi_upgrade_cuttingedgeequipment
+	ActorStatValues:
+		Upgrades: td_gdi_upgrade_cuttingedgeequipment
+
+# A143 row 26: ^GeneralsCopy_tpl_GDIRankDecoration, the merged node of ^GDIRankDecoration (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_tpl_GDIRankDecoration:
+	WithDecoration@RANK-1:
+		Image: gdirank
+		Sequence: rank-veteran-1
+		Palette: greyscale
+	WithDecoration@RANK-2:
+		Image: gdirank
+		Sequence: rank-veteran-2
+		Palette: greyscale
+	WithDecoration@RANK-3:
+		Image: gdirank
+		Sequence: rank-veteran-3
+		Palette: greyscale
+	WithDecoration@RANK-ELITE:
+		Image: gdirank
+		Sequence: rank-elite
+		Palette: greyscale
+
+# A143 row 26: ^GeneralsCopy_td_gdi_rocketsoldier, the merged node of td_gdi_rocketsoldier (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_td_gdi_rocketsoldier:
+	Inherits: ^GeneralsCopy_tpl_E3
+	Tooltip:
+		Name: GDI Rocket Soldier
+	Valued:
+		Cost: 450
+	Health:
+		HP: 16000
+	ChangesHealth@SelfHealing:
+		Step: 16
+	Mobile:
+		Speed: 42
+	Inherits@LongRangeSensors: ^GeneralsCopy_tpl_LongRangeSensors
+	Inherits@MissileTargeting: ^GeneralsCopy_tpl_AdvancedMissileTargeting
+	Inherits@CuttingEdge: ^GeneralsCopy_tpl_CuttingEdgeEquipment
+	Inherits@decoration: ^GeneralsCopy_tpl_GDIRankDecoration
+	Buildable:
+		Prerequisites: ~td_gdi_barracks, ~!td_gdi_promotion_missilesoldier
+		Description: Anti-tank infantry.\n  Strong vs Vehicles, Aircraft\n  Weak vs Infantry
+	Armament@PRIMARY:
+		Weapon: generals_td_gdi_rocketsoldier_rockets
+		LocalOffset: 256,43,341
+		FireDelay: 5
+		RequiresCondition: !td_gdi_upgrade_advancedmissiletargeting
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: generals_td_gdi_rocketsoldier_rockets
+		RequiresCondition: !td_gdi_upgrade_advancedmissiletargeting
+	Armament@AdvancedMissileTargeting:
+		Weapon: generals_td_gdi_rocketsoldier_rocketsamt
+		LocalOffset: 256,43,341
+		FireDelay: 5
+		RequiresCondition: td_gdi_upgrade_advancedmissiletargeting
+	Armament@AdvancedMissileTargetingGARRISONED:
+		Name: garrisoned
+		Weapon: generals_td_gdi_rocketsoldier_rocketsamt
+		RequiresCondition: td_gdi_upgrade_advancedmissiletargeting
+	ActorStatValues:
+		Upgrades: td_gdi_upgrade_longrangesensors, td_gdi_upgrade_advancedmissiletargeting, td_gdi_upgrade_cuttingedgeequipment
+
+# A143 row 26: ^GeneralsCopy_E3, the merged node of E3 (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_E3:
+	Inherits: ^GeneralsCopy_td_gdi_rocketsoldier
+	Valued:
+		Cost: 300
+	Health:
+		HP: 9000
+	ChangesHealth@SelfHealing:
+		Step: 9
+	Mobile:
+		Speed: 50
+	Armament@PRIMARY:
+		Weapon: Rockets
+	Armament@GARRISONED:
+		Weapon: Rockets
+	Armament@AdvancedMissileTargeting:
+		Weapon: generals_rocketsamt
+	Armament@AdvancedMissileTargetingGARRISONED:
+		Weapon: generals_rocketsamt
+	Buildable:
+		Description: Anti-tank infantry.\n  Strong vs Vehicles, Aircraft\n  Weak vs Infantry
+		-Queue:
+	Selectable:
+		Class: td_gdi_minigunner
+
+# A143 row 26: ^GeneralsCopy_tpl_RA2InfantryDeathAnimations, the merged node of ^RA2InfantryDeathAnimations (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_tpl_RA2InfantryDeathAnimations:
+	WithDeathAnimation:
+		DeathSequencePalette: ra2infantry
+		DeathTypes:
+			DefaultDeath: 1
+			BulletDeath: 1
+			SmallExplosionDeath: 2
+			ExplosionDeath: 2
+			RippedApartDeath: 2
+	WithDeathAnimation@effect:
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+		DeathTypes:
+			RadiationDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 7
+			ElectricityDeath: 6
+	SpawnActorOnDeath@Flameguy:
+		Probability: 100
+		Actor: RA2Flameguy
+		DeathType: FireDeath
+	FireWarheadsOnDeath@Corpse:
+		DeathTypes: DefaultDeath, BulletDeath, RippedApartDeath
+		Weapon: generals_ra2corpsespawner
+		EmptyWeapon: generals_ra2corpsespawner
+		RequiresCondition: !chronobeamed
+
+# A143 row 26: ^GeneralsCopy_tpl_RA2Parachutes, the merged node of ^RA2Parachutes (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_tpl_RA2Parachutes:
+	WithParachute:
+		ShadowImage: parach_shadow
+		ShadowSequence: idle
+		Image: ra2parach
+		Sequence: idle
+		OpeningSequence: open
+		ClosingSequence: disolve
+		Offset: 0,0,427
+		RequiresCondition: parachute
+		Palette: ra2infantry
+		IsPlayerPalette: true
+
+# A143 row 26: ^GeneralsCopy_tpl_RA2Infantry, the merged node of ^RA2Infantry (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_tpl_RA2Infantry:
+	Inherits@shadow: ^GeneralsCopy_tpl_RA2InfantryDeathAnimations
+	Inherits@para: ^GeneralsCopy_tpl_RA2Parachutes
+	RenderSprites:
+		PlayerPalette: ra2infantry
+	Crushable:
+		CrushSound: igensqua.wav
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@radiation:
+		Voice: Poisoned
+		DeathTypes: RadiationDeath, TiberiumDeath
+		RequiresCondition: !chronobeamed
+
+^GeneralsVehicle:
+	Inherits@faerie: ^GeneralsFaerieFire
+	# Restores the pre-migration `SpawnActorOnDeath@Scraps` that upstream's own cleanup
+	# removed from the shared `^Vehicle` (docs/history/MEGAPLAN_YAML_CLEANUP.md, Phase 4
+	# item 1: "Removed SpawnActorOnDeath@Scraps from ^Vehicle (referenced glscrapcrate
+	# from unloaded generals.yaml)", with the note "should be re-added via template
+	# overrides in the content pack YAML" once the content loads. `gla_scrapcrate`
+	# (ContentPacks/Generals/GLA/yaml/misc.yaml) was otherwise completely orphaned:
+	# not in world.yaml's CrateActors list, not spawned by anything else. Its own
+	# GiveCashCrateAction tiers already differentiate GLA from non-GLA pickups, and
+	# `scrap_create_bonus` (granted by picking it up) is what gates the Scrap Marauder
+	# Tank's Elite/twin-barrel and Elite2/triple-barrel armaments
+	# (GLA/yaml/vehicles.yaml, gla_scrapmaraudertank) - those were equally dead until
+	# this crate could appear on the battlefield.
+	# Scoped here (a Generals-wide template already shared by all three factions,
+	# 93 actors) rather than reopening `rules/defaults.yaml`, per upstream's own
+	# guidance to restore these as content-pack overrides. Probability is a
+	# reasonable default, NOT the recovered original value (not preserved anywhere);
+	# revisit if playtesting shows scrap drops too often or too rarely.
+	GrantConditionOnDamageState@DamagedSlow:
+		Condition: damagedslow
+		ValidDamageStates: Critical
+	SpeedMultiplier@DamagedSlow:
+		RequiresCondition: damagedslow
+		Modifier: 80
+	GrantConditionOnMovement@Pursuit:
+		ValidMovementTypes: Horizontal, Vertical
+		Condition: PursuitMove
+		RequiresCondition: AttackSlow
+	GrantConditionOnAttack@Slowdown:
+		Condition: AttackSlow
+		RequiresCondition: !PursuitMove
+	SpeedMultiplier@Pursuit:
+		RequiresCondition: PursuitMove
+		Modifier: 150
+	SpeedMultiplier@AttackSlow:
+		RequiresCondition: AttackSlow
+		Modifier: 85
+	ReloadDelayMultiplier@AttackSlow:
+		RequiresCondition: AttackSlow
+		Modifier: 95
+	InaccuracyMultiplier@AttackSlow:
+		RequiresCondition: AttackSlow
+		Modifier: 95
+	InaccuracyMultiplier@PursuitMove:
+		RequiresCondition: PursuitMove
+		Modifier: 110
+	DamageMultiplier@PursuitMove:
+		RequiresCondition: PursuitMove
+		Modifier: 90
+	WithParachute:
+		# parachute palette by tools/fix-parachute-palette.py
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+^JunkRepair:
+	GrantConditionOnPrerequisite@gla_upgrade_junkrepair:
+		Condition: junkupgrade
+		Prerequisites: gla_upgrade_junkrepair
+	ChangesHealth@gla_upgrade_junkrepair:
+		Step: 200
+		Delay: 100
+		DamageCooldown: 125
+		RequiresCondition: junkupgrade
+		HealIfBelow: 100
+
+^APRocketUpgrade:
+	GrantConditionOnPrerequisite@gla_upgrade_armorpiercingrockets:
+		Condition: rocketupgrade
+		Prerequisites: gla_upgrade_armorpiercingrockets
+	FirepowerMultiplier@gla_upgrade_armorpiercingrockets:
+		RequiresCondition: rocketupgrade
+		Modifier: 125
+
+^BuildingCaptureUpgrade:
+	GrantConditionOnPrerequisite@capturebuilding:
+		Condition: upcapture
+		Prerequisites: usa_upgrade_capturebuilding
+	Captures:
+		RequiresCondition: upcapture
+		CaptureTypes: building, tech
+		PlayerExperience: 500
+		CaptureDelay: 375
+		ConsumedByCapture: False
+		EnterCursor: ability
+		EnterBlockedCursor: move-blocked
+		Voice: Capture
+
+# Reconstruction of the TD GDI `E1` map-import shim (td_gdi_minigunner plus E1's
+# overrides) as an ABSTRACT template. The engine's map-preview loader
+# (MapPreview.SetCustomRules) resolves only ^-definitions and enforces that a
+# ^template may inherit only other ^-definitions; `^DefaultAngryMob: Inherits: E1`
+# made every custom-rules map's lobby preview fall back to the mod defaults.
+# Field-for-field copy proven equivalent by resolved-output diff on 2026-08-26.
+
+^AngryMobRifleBase:
+	Inherits: ^GeneralsCopy_tpl_E1  # A143 row 26: was ^E1
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	-Health:
+	Mobile:
+		Speed: 63
+	GeneralsHealth:
+		HP: 31000
+	ChangesHealth@SelfHealing:
+		Step: 32
+	DamageMultiplier@ScoutInfantryBuff:
+		Modifier: 100
+	FirepowerMultiplier@ScoutInfantryBuff:
+		Modifier: 100
+	FirepowerMultiplier@td_gdi_minigunner:
+		Modifier: 24
+	Tooltip:
+		Name: template_angrymobriflebase.name
+	Armament@PRIMARY:
+		Weapon: generals_td_gdi_minigunner_minigun
+		RequiresCondition: !td_gdi_upgrade_armorpiercingbullets
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: generals_td_gdi_minigunner_minigun
+		MuzzleSequence: garrison-muzzle
+		RequiresCondition: !td_gdi_upgrade_armorpiercingbullets
+	Armament@Upgrade:
+		Weapon: generals_td_gdi_minigunner_minigun_ap
+		LocalOffset: 128,0,256
+		RequiresCondition: td_gdi_upgrade_armorpiercingbullets
+	Armament@UpgradeGARRISONED:
+		Name: garrisoned
+		Weapon: generals_td_gdi_minigunner_minigun_ap
+		MuzzleSequence: garrison-muzzle
+		RequiresCondition: td_gdi_upgrade_armorpiercingbullets
+	ActorStatValues:
+		Upgrades: td_gdi_upgrade_longrangesensors, td_gdi_upgrade_armorpiercingbullets, td_gdi_upgrade_cuttingedgeequipment
+	Selectable:
+		Class: td_gdi_minigunner
+
+^DefaultAngryMob:
+	Inherits: ^AngryMobRifleBase
+	Inherits@MC: ^MCImmune
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	-ExternalCondition@TSCLOAK:
+	-Cloak@TScloak:
+	-GrantConditionOnDamageState@UNCLOAK:
+	-UpdatesPlayerStatistics:
+	-Buildable:
+	-CaptureManager:
+	-Captures@CAPTURES:
+	-Captures@DRIVER_KILL:
+	-TakeCover:
+	-ActorLostNotification:
+	-MapEditorData:
+	RejectsOrders:
+	Valued:
+		Cost: 250
+	Tooltip:
+		Name: template_defaultangrymob.name
+	-Passenger:
+	GeneralsHealth:
+		HP: 5000
+	Mobile:
+		Speed: 50
+	MobSpawnerSlave:
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+	Selectable:
+		Class: angrymob
+	Voiced:
+		VoiceSet: AngryMobVoice
+	RenderSprites:
+		Image: gla_angrymob
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+	-Armament@PRIMARY:
+
+^AdvancedTrainingUpgrade:
+	GrantConditionOnPrerequisite@usa_upgrade_advancedtraining:
+		Condition: usa_upgrade_advancedtraining
+		Prerequisites: usa_upgrade_advancedtraining
+	GainsExperienceMultiplier@usa_upgrade_advancedtraining:
+		Modifier: 200
+		RequiresCondition: usa_upgrade_advancedtraining
+
+^ProducesDrones:
+	Production:
+		Produces: Drones.USA
+		RequiresCondition: !drone1 && !drone2 && !drone3
+	ProductionQueue:
+		Type: Drones.USA
+		Group: Unit
+		QueueLimit: 1
+		ItemLimit: 1
+		DisplayOrder: 0
+	ProvidesPrerequisite@techtreehack:
+		Prerequisite: hasaddonable
+	GrantConditionOnProduction@repairdrone:
+		Condition: drone1
+		Actors: usa_battledrone_plug
+	GrantConditionOnProduction@hellfiredrone:
+		Condition: drone2
+		Actors: usa_hellfiredrone_plug
+	GrantConditionOnProduction@spydrone:
+		Condition: drone3
+		Actors: usa_spydrone_plug
+	MobSpawnerMaster@drone1:
+		Actors: usa_battledrone
+		RespawnTicks: 500
+		ExitByBudding: false
+		AggregateHealth: false
+		RequiresCondition: drone1 && !driver-dead
+		PauseOnCondition: disabled
+	ChangesHealth@drone1:
+		Step: 200
+		Delay: 100
+		DamageCooldown: 125
+		RequiresCondition: drone1
+		HealIfBelow: 100
+	MobSpawnerMaster@drone2:
+		Actors: usa_hellfiredrone
+		RespawnTicks: 500
+		ExitByBudding: false
+		AggregateHealth: false
+		RequiresCondition: drone2 && !driver-dead
+		PauseOnCondition: disabled
+	MobSpawnerMaster@drone3:
+		Actors: usa_scoutdrone
+		RespawnTicks: 500
+		ExitByBudding: false
+		AggregateHealth: false
+		RequiresCondition: drone3 && !driver-dead
+		PauseOnCondition: disabled
+	SpawnActorOnDeath@pilotrank1:
+		RequiresCondition: rank-veteran == 1 && !chronobeamed
+		Actor: usa_pilot
+	SpawnActorOnDeath@pilotrank2:
+		RequiresCondition: rank-veteran == 2 && !chronobeamed
+		Actor: usa_pilot_lvl2
+	SpawnActorOnDeath@pilotrank3:
+		RequiresCondition: rank-veteran == 3 && !chronobeamed
+		Actor: usa_pilot_lvl3
+	SpawnActorOnDeath@pilotrank4:
+		RequiresCondition: rank-elite && !chronobeamed
+		Actor: usa_pilot_lvl4
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+
+^InfantryInjuries:
+	GrantConditionOnDamageState@injured:
+		Condition: injured
+		ValidDamageStates: Critical
+	SpeedMultiplier@injured:
+		Modifier: 60
+		RequiresCondition: injured
+	InaccuracyMultiplier@injured:
+		Modifier: 500
+		RequiresCondition: injured
+	RangeMultiplier@injured:
+		Modifier: 80
+		RequiresCondition: injured
+	ReloadDelayMultiplier@injured:
+		Modifier: 130
+		RequiresCondition: injured
+	WithInfantryBody:
+		RequiresCondition: !injured
+	WithInfantryBody@injured:
+		StandSequences: stand-injured
+		MoveSequence: run-injured
+		DefaultAttackSequence: shoot-injured
+		RequiresCondition: injured
+
+^GeneralsFaerieFire:
+	FaerieFireMark:
+	FaerieFireRateBonus:
+
+# A143 row 26: ^GeneralsCopy_tpl_E1, the merged node of ^E1 (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_tpl_E1:
+	Inherits: ^generals_effects_soldier
+	Inherits@anim: ^TDRAInfantry
+	Inherits@Template: ^ScoutInfantryTemplate
+	Inherits@EXP: ^GeneralsCopy_tpl_GainsExperienceTD
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
+	Inherits@AntiInf: ^PrioritizeInfantry
+	Tooltip:
+		Name: Minigunner
+	Valued:
+		Cost: 100
+	Mobile:
+		Speed: 60
+	Health:
+		HP: 16000
+	ChangesHealth@SelfHealing:
+		Step: 16
+	Armament@PRIMARY:
+		Weapon: M16
+		LocalOffset: 128,0,256
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: M16
+		MuzzleSequence: garrison-muzzle
+	WithInfantryBody:
+		IdleSequences: idle1,idle2
+		RequiresCondition: !parachute
+	WithInfantryBody@PARACHUTE:
+		StandSequences: parachute
+		RequiresCondition: parachute
+	WithDeathAnimation:
+		DeathSequencePalette: raplayer
+	RenderSprites:
+		Image: e1
+		PlayerPalette: raplayer
+
+# Retail special power sounds (tools/wire-retail-power-sounds.py, A14, D82): InitiateSound is LaunchSound, InitiateAtLocationSound is IncomingSound.
+^GeneralsGLASupportPowers:
+	DetonateWeaponPower@GLAmbush3:
+		IncomingSound: sambusha.aud
+		CameraActor: camera
+	DetonateWeaponPower@ToxinAmbush:
+		IncomingSound: sambusha.aud
+	GrantExternalConditionPower@GPSScrambler:
+		IncomingSound: sscrambl.wav
+
+# Retail unit promotion sound (tools/wire-retail-promotion-sounds.py, A14, D91): GenUnitPromoted replaces the RA2 clip LevelUpRA2.
+^DefaultAngryMob:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+^ProducesDrones:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+^DemolitionUpgrade:
+	FireWarheadsOnDeath@demolition:
+		Weapon: GLDemolitionDestroyed
+		EmptyWeapon: GLDemolitionDestroyed
+		RequiresCondition: gladeathbomb && !demo-detonate && !chronobeamed
+	FireWarheadsOnDeath@detonate:
+		Weapon: gla_terrorist_explosive
+		EmptyWeapon: gla_terrorist_explosive
+		RequiresCondition: gladeathbomb && demo-detonate && !chronobeamed
+	ToggleConditionOnOrder@detonate:
+		OrderName: GeneralsDetonate
+		Condition: demo-detonate
+		RequiresCondition: gladeathbomb
+	KillsSelf@detonate:
+		RequiresCondition: demo-detonate
+		DamageTypes: SuicideDeath

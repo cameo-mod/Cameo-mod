@@ -1,0 +1,328 @@
+usa_promotion_pathfinder:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_promotion_pathfinder.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 47
+		Queue: Promotions
+		Description: actor_usa_promotion_pathfinder.description
+		Prerequisites: !usa_promotion_pathfinder, rank3, rank1, ~usa_side
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_pathfinder
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_pathfinder
+
+usa_promotion_paladintank:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_promotion_paladintank.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 46
+		Queue: Promotions
+		Description: actor_usa_promotion_paladintank.description
+		Prerequisites: !usa_promotion_paladintank, ~!usa_lasergeneral, ~!usa_airforcegeneral, ~!usa_superweaponsgeneral, rank1, ~usa_side
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_paladintank
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_paladintank
+
+usa_promotion_stealthfighter:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_promotion_stealthfighter.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 57
+		Queue: Promotions
+		Description: actor_usa_promotion_stealthfighter.description
+		Prerequisites: !usa_promotion_stealthfighter, rank1, ~!usa_airforcegeneral, ~usa_side
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_stealthfighter
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_stealthfighter
+
+usa_promotion_spydrone:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_promotion_spydrone.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 56
+		Queue: Promotions
+		Description: actor_usa_promotion_spydrone.description
+		Prerequisites: !usa_promotion_spydrone, rank1, ~usa_side
+	RenderSprites:
+		Image: usa_scoutdrone
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_spydrone
+
+usa_promotion_paradrop1:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_promotion_paradrop1.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 11
+		Queue: Promotions
+		Description: actor_usa_promotion_paradrop1.description
+		Prerequisites: ~!usa_promotion_paradrop1, rank3, rank1, ~usa_side
+	RenderSprites:
+		Image: generals_upusaparadrop1_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_paradrop1
+
+usa_promotion_paradrop2:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_promotion_paradrop2.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 14
+		Queue: Promotions
+		Description: actor_usa_promotion_paradrop2.description
+		Prerequisites: ~usa_promotion_paradrop1, ~!usa_promotion_paradrop2, rank3, rank1, ~usa_side
+	RenderSprites:
+		Image: generals_upusaparadrop2_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_paradrop2
+
+usa_promotion_paradrop:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_promotion_paradrop.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 17
+		Queue: Promotions
+		Description: actor_usa_promotion_paradrop.description
+		Prerequisites: ~usa_promotion_paradrop2, ~!usa_promotion_paradrop, rank3, rank1, ~usa_side
+	RenderSprites:
+		Image: generals_upusaparadrop3_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_paradrop
+
+usa_promotion_a10strike1:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_promotion_a10strike1.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 1
+		Queue: Promotions
+		Description: actor_usa_promotion_a10strike1.description
+		Prerequisites: ~!usa_promotion_a10strike1, rank3, rank1, ~usa_side
+	RenderSprites:
+		Image: usa_a101
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_a10strike1
+
+usa_promotion_a10strike2:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_promotion_a10strike2.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 4
+		Queue: Promotions
+		Description: actor_usa_promotion_a10strike2.description
+		Prerequisites: ~usa_promotion_a10strike1, ~!usa_promotion_a10strike2, rank3, rank1
+	RenderSprites:
+		Image: usa_a102
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_a10strike2
+
+usa_promotion_a10strike3:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_promotion_a10strike3.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 7
+		Queue: Promotions
+		Description: actor_usa_promotion_a10strike3.description
+		Prerequisites: ~usa_promotion_a10strike2, ~!usa_promotion_a10strike3, rank3, rank1
+	RenderSprites:
+		Image: usa_a103
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_a10strike3
+
+usa_promotion_spectregunship:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_promotion_spectregunship.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 55
+		Queue: Promotions
+		Description: actor_usa_promotion_spectregunship.description
+		Prerequisites: !usa_promotion_spectregunship, rank5, rank1, ~usa_side, ~!usa_airforcegeneral
+	RenderSprites:
+		Image: usa_spectregunship
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_spectregunship
+
+usa_promotion_leafletdrop:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_promotion_leafletdrop.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 44
+		Queue: Promotions
+		Description: actor_usa_promotion_leafletdrop.description
+		Prerequisites: !usa_promotion_leafletdrop, rank5, rank1, ~usa_side
+	RenderSprites:
+		Image: usa_leaflet_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_leafletdrop
+
+usa_promotion_fuelairbomb:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_promotion_fuelairbomb.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 41
+		Queue: Promotions
+		Description: actor_usa_promotion_fuelairbomb.description
+		Prerequisites: !usa_promotion_fuelairbomb, rank5, rank1, ~usa_side
+	RenderSprites:
+		Image: usa_fuelbomb_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_fuelairbomb
+
+usa_promotion_spectregunship1:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_promotion_spectregunship1.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 20
+		Queue: Promotions
+		Description: actor_usa_promotion_spectregunship1.description
+		Prerequisites: ~!usa_promotion_spectregunship1, ~usa_airforcegeneral, rank3, rank1
+	RenderSprites:
+		Image: usa_spectre1_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_spectregunship1
+
+usa_promotion_spectregunship2:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_promotion_spectregunship2.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 23
+		Queue: Promotions
+		Description: actor_usa_promotion_spectregunship2.description
+		Prerequisites: ~!usa_promotion_spectregunship2, ~usa_promotion_spectregunship1, ~usa_airforcegeneral, rank3, rank1
+	RenderSprites:
+		Image: usa_spectre2_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_spectregunship2
+
+usa_promotion_spectregunship3:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_promotion_spectregunship3.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 26
+		Queue: Promotions
+		Description: actor_usa_promotion_spectregunship3.description
+		Prerequisites: ~!usa_promotion_spectregunship3, ~usa_promotion_spectregunship2, ~usa_airforcegeneral, rank5, rank1
+	RenderSprites:
+		Image: usa_spectre3_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_spectregunship3
+
+# D41-SPECTRE-LADDER end
+
+generals_upemergencyrepair1:
+	Tooltip:
+		Name: actor_upemergencyrepair1.name
+	Buildable:
+		Description: actor_upemergencyrepair1.description
+
+generals_upemergencyrepair2:
+	Buildable:
+		Description: actor_upemergencyrepair2.description
+
+generals_upemergencyrepair3:
+	Buildable:
+		Description: actor_upemergencyrepair3.description
+
+usa_promotion_a10strike1:
+	Buildable:
+		Description: actor_usa_promotion_a10strike1.description
+
+usa_promotion_a10strike2:
+	Buildable:
+		Description: actor_usa_promotion_a10strike2.description
+
+usa_promotion_a10strike3:
+	Buildable:
+		Description: actor_usa_promotion_a10strike3.description
+
+usa_promotion_fuelairbomb:
+	Buildable:
+		Description: actor_usa_promotion_fuelairbomb.description
+
+usa_promotion_leafletdrop:
+	Buildable:
+		Description: actor_usa_promotion_leafletdrop.description
+
+usa_promotion_paladintank:
+	Buildable:
+		Description: actor_usa_promotion_paladintank.description
+
+usa_promotion_paradrop:
+	Buildable:
+		Description: actor_usa_promotion_paradrop.description
+
+usa_promotion_paradrop1:
+	Buildable:
+		Description: actor_usa_promotion_paradrop1.description
+
+usa_promotion_paradrop2:
+	Buildable:
+		Description: actor_usa_promotion_paradrop2.description
+
+usa_promotion_pathfinder:
+	Buildable:
+		Description: actor_usa_promotion_pathfinder.description
+
+usa_promotion_spectregunship:
+	Buildable:
+		Description: actor_usa_promotion_spectregunship.description
+
+usa_promotion_spectregunship1:
+	Buildable:
+		Description: actor_usa_promotion_spectregunship1.description
+
+usa_promotion_spectregunship2:
+	Buildable:
+		Description: actor_usa_promotion_spectregunship2.description
+
+usa_promotion_spectregunship3:
+	Buildable:
+		Description: actor_usa_promotion_spectregunship3.description
+
+usa_promotion_spydrone:
+	Buildable:
+		Description: actor_usa_promotion_spydrone.description
+
+usa_promotion_stealthfighter:
+	Buildable:
+		Description: actor_usa_promotion_stealthfighter.description
+
+# Generated by tools/fix-generals-retail-gates.py (--apply rewrites this file): retail Generals items opened to the base factions (A26 item 3).
+# Delete this file and its line in content.yaml to revert.
+generals_upemergencyrepair1:
+	Buildable:
+		Prerequisites: ~!generals_upemergencyrepair1, canselectrepair, rank3, rank1

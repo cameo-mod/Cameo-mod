@@ -1,0 +1,260 @@
+gla_cargoplane_paradrop:
+	Inherits: ^GeneralsCopy_ra1_badger  # A143 row 26: was ra1_badger
+	-Health:
+	GeneralsHealth:
+		HP: 150000
+	Tooltip:
+		Name: actor_gla_cargoplane_paradrop.name
+	RenderSprites:
+		Image: gla_bomber
+	SpawnActorOnDeath:
+		Actor: gla_cargoplane_husk
+
+gla_jetcargoplane:
+	Inherits: ^generals_effects_raneutralplane
+	-Health:
+	Interactable:
+	-Huntable:
+	-UpdatesPlayerStatistics:
+	AttackBomber:
+		PauseOnCondition: !ammo
+		FacingTolerance: 8
+	Armament@Greem:
+		Weapon: GLToxinBomb
+		RequiresCondition: !antraxbetaupgrade && !gla_upgrade_anthraxgamma
+	Armament@Blue:
+		Weapon: GLToxinBombBlue
+		RequiresCondition: antraxbetaupgrade && !gla_upgrade_anthraxgamma
+	Armament@Purple:
+		Weapon: GLToxinBombPurple
+		RequiresCondition: gla_upgrade_anthraxgamma
+	GeneralsHealth:
+		HP: 200000
+	Aircraft:
+		CruiseAltitude: 2560
+		TurnSpeed: 5
+		Speed: 180
+		Repulsable: False
+		MaximumPitch: 56
+	AmmoPool:
+		Ammo: 1
+	-Selectable:
+	SelectionDecorations:
+	-Voiced:
+	Tooltip:
+		Name: actor_gla_jetcargoplane.name
+	Contrail@1:
+		Offset: -432,560,0
+	Contrail@2:
+		Offset: -432,-560,0
+	SpawnActorOnDeath:
+		Actor: gla_cargoplane_husk
+	LeavesTrails@0:
+		Offsets: -432,560,0
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+		RequiresCondition: enable-smoke
+	LeavesTrails@1:
+		Offsets: -432,-560,0
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+		RequiresCondition: enable-smoke
+	-MapEditorData:
+	RejectsOrders:
+	RenderSprites:
+		Image: gla_bomber
+	GivesExperience:
+		Experience: 1000
+	GrantConditionOnPrerequisite@gla_upgrade_anthraxbeta:
+		Condition: antraxbetaupgrade
+		Prerequisites: gla_upgrade_anthraxbeta
+	GrantConditionOnPrerequisite@gla_upgrade_anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
+	-ExternalCondition@STASIS:
+	-ExternalCondition@EMP:
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+	GrantConditionOnDamageState@SmokeTrail:
+		Condition: enable-smoke
+
+# A143 row 26: ^GeneralsCopy_ra1_badger, the merged node of ra1_badger (another theme's actor), so the pack does not inherit from that theme
+
+# Aircraft effects as retail (tools/fix-aircraft-effects.py, A53, 2026-11-22): afterburner flare at take-off, damage fire, black engine trails.
+gla_cargoplane_paradrop:
+	GrantConditionOnDamageState@JETFIRE:
+		Condition: jetfire
+		ValidDamageStates: Heavy, Critical
+	WithIdleOverlay@JETFIRE1:
+		Image: generals_jetfire
+		Sequence: idle
+		Offset: -68,-776,266
+		RequiresCondition: jetfire
+	WithIdleOverlay@JETFIRE2:
+		Image: generals_jetfire
+		Sequence: idle
+		Offset: 95,605,266
+		RequiresCondition: jetfire
+	Contrail@ENG1:
+		Offset: 242,-990,246
+		TrailLength: 20
+		StartColor: 202020
+		StartColorUsePlayerColor: false
+		StartColorAlpha: 200
+		EndColor: 000000
+		EndColorAlpha: 0
+	Contrail@ENG2:
+		Offset: 499,-503,234
+		TrailLength: 20
+		StartColor: 202020
+		StartColorUsePlayerColor: false
+		StartColorAlpha: 200
+		EndColor: 000000
+		EndColorAlpha: 0
+	Contrail@ENG3:
+		Offset: 494,480,227
+		TrailLength: 20
+		StartColor: 202020
+		StartColorUsePlayerColor: false
+		StartColorAlpha: 200
+		EndColor: 000000
+		EndColorAlpha: 0
+	Contrail@ENG4:
+		Offset: 240,970,246
+		TrailLength: 20
+		StartColor: 202020
+		StartColorUsePlayerColor: false
+		StartColorAlpha: 200
+		EndColor: 000000
+		EndColorAlpha: 0
+
+# Kept support powers fly their stock planes (tools/fix-stock-planes.py, 2026-11-24, K: "Looks right, switch"); stock lines in the tool's docstring.
+gla_jetcargoplane:
+	RenderSprites:
+		Image: gla_jetcargoplane
+		PlayerPalette: generals
+	Aircraft:
+		Speed: 148
+	GeneralsHealth:
+		HP: 120000
+	Tooltip:
+		Name: actor_gla_jetcargoplane.name
+
+gla_jetcargoplane:
+	Contrail@1:
+		Offset: -230,1431,299
+	Contrail@2:
+		Offset: -228,-1435,300
+
+gla_cargoplane_paradrop:
+	RenderSprites:
+		PlayerPalette: generals
+
+gla_cargoplane_paradrop:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_jetcargoplane:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_cargoplane_paradrop:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_jetcargoplane:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_cargoplane_paradrop:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_genwh
+		Weapon: generals_heliexplode_genwh
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_genwh
+
+gla_jetcargoplane:
+	Armament@Blue:
+		Weapon: gla_toxinbombblue_genwh
+	Armament@Greem:
+		Weapon: gla_toxinbomb_genwh
+	Armament@Purple:
+		Weapon: gla_toxinbombpurple_genwh
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_genwh
+		Weapon: generals_heliexplode_genwh
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_genwh
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	VehicleStolenNotice:

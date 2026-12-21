@@ -1,0 +1,25 @@
+# Retail fire sounds the ECM Tank, Battlemaster, Paladin cannon and Toxin Tractor did not play (tools/fix-weapon-sound-gaps.py, 2026-12-05).
+# Registered last in the Weapons list of the last pack, so a faction weapons file cannot override a Report line.
+
+china_ecmdisable:
+	Report: vfrelo2a.aud, vfrelo2b.aud, vfrelo2c.aud, vfrelo2d.aud
+
+china_battlemastercannon:
+	Report: vbatweaa.wav, vbatweab.wav, vbatweac.wav
+
+usa_paladincannon:
+	Report: vpalweaa.wav, vpalweab.wav, vpalweac.wav
+
+gla_tractortoxin:
+	Report: vtoxlo2a.wav, vtoxlo2b.wav, vtoxlo2c.wav, vtoxlo2d.wav
+	Warhead@Cloud:
+		Weapon: GLTractorToxinCloud
+
+gla_tractorcontaminate:
+	Report: vtoxcona.wav, vtoxconb.wav, vtoxconc.wav
+
+gla_tractorcontaminatebeta:
+	Report: vtoxcona.wav, vtoxconb.wav, vtoxconc.wav
+
+gla_tractorcontaminategamma:
+	Report: vtoxcona.wav, vtoxconb.wav, vtoxconc.wav

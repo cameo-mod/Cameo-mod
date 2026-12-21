@@ -1,0 +1,136 @@
+# Override of one key in audio/generals.yaml (upstream's file), written by tools/wire-generals-voices.py
+RedGuardVoice:
+	Voices:
+		Feedback: iredfea, iredfeb, iredfec, iredfed, iredfee
+
+# Retail voice categories Cameo lacked, one key per set (tools/wire-retail-voice-gaps.py, A14).
+# Loaded after the upstream audio/generals.yaml; a set of the same name replaces only the keys it states.
+AssaultTroopCrawlerVoice:
+	Voices:
+		Move: vtromoa, vtromob, vtromoc, vtromod, vtromoe
+
+CHBunkerVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+CHGatlingCannonVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+CHHackerVoice:
+	Voices:
+		CaptureComplete: ihaccoa
+
+CHInternetCenterVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+CHLotusVoice:
+	Voices:
+		CaptureComplete: iblacoa
+
+CHMissileSiloVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+CHNuclearReactorVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+CHPropagandaCenterVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+CHSpeakerTowerVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+CHSupplyTruckVoice:
+	Voices:
+		Build: vsupsef
+
+GLSCUDStormVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+GLTunnelNetworkVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+KingRaptorVoice:
+	Voices:
+		Attack: vrapa2a, vrapa2b, vrapa2c, vrapa2d, vrapa2e, vrapa2f, vrapata, vrapatb, vrapatc, vrapatd, vrapate
+
+PRCAirfieldVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+PRCBarracksVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+		Action:
+
+PRCCommandCenterVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+PRCSupplyVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+PRCWarFactoryVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+USAColdFusionReactorVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+USAParticleCannonVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+# Retail VoiceEnter clips (tools/wire-enter-voices.py, A14, 2026-11-24): one key added to the named set.
+AssaultTroopCrawlerVoice:
+	Voices:
+		Enter: vtromoa, vtromob, vtromoc, vtromod, vtromoe
+
+CHSupplyTruckVoice:
+	Voices:
+		Enter: vsupmoa, vsupmob, vsupmoc, vsupmod, vsupmoe
+
+OverlordTankVoice:
+	Voices:
+		Enter: vovemoa, vovemob, vovemoc, vovemod, vovemoe, vovemof, vovemog
+
+# tools/fix-attack-voice-slots.py, 2026-12-05 (A126). Retail source: ZeroHour Voice.ini GattlingTankVoiceRapid (vgatraa, vgatrab, vgatrac); the object's VoiceRapidFire.
+CHGatlingTankVoice:
+	Voices:
+		RapidFire: vgatraa, vgatrab, vgatrac
+		Crush: vgatcra, vgatcrb, vgatcrc
+		GenMobileSilent:
+
+CHDragonTankVoice:
+	Voices:
+		FirestormOrder: vdraa2a, vdraa2b, vdraa2c, vdraa2d
+
+GenRaptorSlaveVoice:
+	Inherits: VehicleVoice
+	Voices:
+		Die:

@@ -668,3 +668,8 @@ ModCredits:
 	ModTabTitle: mod_title
 DiscordService:
 	ApplicationId: 1269927383994077296
+
+Include: ContentPacks/Generals/content.yaml
+Include: ContentPacks/Generals/GLA/content.yaml
+Include: ContentPacks/Generals/China/content.yaml
+Include: ContentPacks/Generals/USA/content.yaml

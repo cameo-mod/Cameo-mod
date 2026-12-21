@@ -1,0 +1,1934 @@
+usa_commandcenter:
+	GrantExternalConditionToOwner@BuildingsOwned:
+		Condition: BuildingsOwned
+	Inherits: ^generals_effects_basebuilding
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@shape: ^3x3Shape
+	Inherits@CPQ: ^CPQConditionWithPrimary
+	Inherits@conyard: ^Conyard
+	Transforms:
+		IntoActor: usa_mobileconstructionvehicle
+	Inherits@repairpower: ^EmergencyRepairPower
+	Inherits@gensound: ^GeneralsDamageBuilding
+	Inherits@usasupportpowers: ^GeneralsUSASupportPowers
+	Inherits@promotions: ^Promotions
+	-Health:
+	Valued:
+		Cost: 3500
+	Tooltip:
+		Name: actor_usa_commandcenter.name
+	Building:
+		Footprint: xxxxx xxxxx xxxxx
+		Dimensions: 5,3
+	GeneralsHealth:
+		HP: 300000
+	Armor:
+		Type: Wood
+	RevealsShroud:
+		Range: 10c0
+	Production@NORMAL:
+		Produces: Building, Defence
+		RequiresCondition: !classicproductionqueues
+	Production@CLASSICPRODUCTIONQUEUES:
+		Produces: RABuilding, RADefence
+		RequiresCondition: classicproductionqueues
+	BaseBuilding:
+	ProductionBar@BuildingAlpha:
+		ProductionType: Building
+		RequiresCondition: !classicproductionqueues
+	ProductionBar@DefenceAlpha:
+		ProductionType: Defence
+		RequiresCondition: !classicproductionqueues
+	ProductionBar@RABuildingAlpha:
+		ProductionType: RABuilding
+		RequiresCondition: classicproductionqueues
+	ProductionBar@RADefenceAlpha:
+		ProductionType: RADefence
+		RequiresCondition: classicproductionqueues
+	BaseProvider:
+		Range: 14c0
+	ProvidesPrerequisite@buildingname:
+	ProvidesRadar:
+		RequiresCondition: !jammed
+	ExternalCondition@JAMMED:
+		Condition: jammed
+	Power:
+		Amount: 0
+	ProvidesPrerequisite@factionalpha:
+		Prerequisite: mmusa
+	RenderSprites:
+		PlayerPalette: generals
+	RallyPoint:
+		Path: 0,2
+	Exit@1:
+		SpawnOffset: -1024,1024,0 #-1323,1280,0
+		ExitCell: 0,2
+		Facing: 135
+	Voiced:
+		VoiceSet: USACommandCenterVoice
+	GrantConditionOnProduction@1b:
+		Condition: usabombardamentx
+		Actors: usa_doctrine_bombardmentbattleplan
+	GrantConditionOnProduction@2s:
+		Condition: usasearchndestroyx
+		Actors: usa_doctrine_searchanddestroybattleplan
+	GrantConditionOnProduction@3h:
+		Condition: usaholdthelinex
+		Actors: usa_doctrine_holdthelinebattleplan
+	ProvidesPrerequisite@1b:
+		Prerequisite: usa_doctrine_bombardmentbattleplan
+		RequiresCondition: usabombardamentx
+	ProvidesPrerequisite@2s:
+		Prerequisite: usa_doctrine_searchanddestroybattleplan
+		RequiresCondition: usasearchndestroyx
+	ProvidesPrerequisite@3h:
+		Prerequisite: usa_doctrine_holdthelinebattleplan
+		RequiresCondition: usaholdthelinex
+	GrantConditionOnPrerequisite@selected:
+		Condition: genselected
+		Prerequisites: usaselected
+	GrantConditionOnPrerequisite@NORMAL:
+		Condition: normal
+		Prerequisites: usa_normal
+	GrantConditionOnPrerequisite@AIRFORCE:
+		Condition: usa_airforcegeneral
+		Prerequisites: usa_airforcegeneral
+	GrantConditionOnPrerequisite@LASER:
+		Condition: usa_lasergeneral
+		Prerequisites: usa_lasergeneral
+	GrantConditionOnPrerequisite@SUPER:
+		Condition: usa_superweaponsgeneral
+		Prerequisites: usa_superweaponsgeneral
+
+usa_coldfusionreactor:
+	ProvidesPrerequisite@anypower:
+		Prerequisite: anypower
+	Inherits: ^generals_effects_basebuilding
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@shape: ^2x3Shape
+	Inherits@power: ^PowerPlant
+	Inherits@gensound: ^GeneralsDamageBuilding
+	-Health:
+	Buildable:
+		Queue: Building, RABuilding
+		BuildPaletteOrder: 10
+		Prerequisites: usa_commandcenter, ~usaselected
+		Description: actor_usa_coldfusionreactor.description
+	Valued:
+		Cost: 800
+	Tooltip:
+		Name: actor_usa_coldfusionreactor.name
+	Building:
+		Footprint: xx xx ==
+		Dimensions: 4, 4
+		LocalCenterOffset: -1024, -1024, 0
+	Selectable:
+		Bounds: 3072, 2901, 0, -426
+	SelectionDecorations:
+	GeneralsHealth:
+		HP: 90000
+	Armor:
+		Type: Wood
+	RevealsShroud:
+		Range: 6827
+	Power:
+		Amount: 125
+	ScalePowerWithHealth:
+	WithDeathAnimation:
+		DeathSequence: dead
+		UseDeathTypeSuffix: false
+	AcceptsDeliveredExperience:
+		ValidTypes: building
+	Voiced:
+		VoiceSet: USAColdFusionReactorVoice
+	ProductionCostMultiplier@anypower:
+		Multiplier: 50
+		Prerequisites: !anypower
+		Queue: Building, RABuilding
+	ProductionCostMultiplier@usa_lasergeneral:
+		Multiplier: 80
+		Prerequisites: usa_lasergeneral
+		Queue: Building, RABuilding
+	ProductionCostMultiplier@usa_superweaponsgeneral:
+		Multiplier: 120
+		Prerequisites: usa_superweaponsgeneral
+		Queue: Building, RABuilding
+	Production:
+		Produces: PowerPlant.USA
+		RequiresCondition: !powerupgrade && !powerupgrade2
+	ProductionQueue:
+		Type: PowerPlant.USA
+		Group: Addon
+		LowPowerModifier: 200
+		QueueLimit: 1
+		ItemLimit: 1
+		DisplayOrder: 0
+	GrantConditionOnProduction@powerupgrade:
+		Condition: powerupgrade
+		Actors: usa_controlrods_plug
+	PowerMultiplier@upgrade:
+		Modifier: 200
+		RequiresCondition: powerupgrade
+	GrantConditionOnProduction@powerupgrade2:
+		Condition: powerupgrade2
+		Actors: usa_advancedcontrolrods_plug
+	PowerMultiplier@upgrade2:
+		Modifier: 300
+		RequiresCondition: powerupgrade2
+	WithIdleOverlay@RODS:
+		RequiresCondition: powerupgrade
+		Sequence: idle-rods
+	WithIdleOverlay@RODS2:
+		RequiresCondition: powerupgrade2
+		Sequence: idle-rods2
+	PowerMultiplier@laser:
+		Modifier: 150
+		RequiresCondition: usa_lasergeneral
+	GrantConditionOnPrerequisite@usa_lasergeneral:
+		Condition: usa_lasergeneral
+		Prerequisites: usa_lasergeneral
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_barracks:
+	Inherits: ^generals_effects_basebuilding
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@gar: ^ClearableGarrison
+	Inherits@shape: ^3x2Shape
+	Inherits@CPQWP: ^CPQConditionWithPrimary
+	Inherits@prod: ^ProducesUnits
+	Inherits@gensound: ^GeneralsDamageBuilding
+	-Health:
+	Valued:
+		Cost: 600
+	Tooltip:
+		Name: actor_usa_barracks.name
+	ProvidesPrerequisite:
+		Prerequisite: barracks
+	Buildable:
+		BuildPaletteOrder: 30
+		Prerequisites: anypower, ~usaselected
+		Queue: Building, RABuilding
+		Description: actor_usa_barracks.description
+	Building:
+		Footprint: xxx xxx ===
+		Dimensions: 3, 3
+		LocalCenterOffset: 0,-512,0
+	GeneralsHealth:
+		HP: 60000
+	RevealsShroud:
+		Range: 5c0
+	RallyPoint:
+	Exit@1:
+		SpawnOffset: -426,85,0
+		ExitCell: 0,1
+	Exit@2:
+		SpawnOffset: 298,298,0
+		ExitCell: 1,1
+	Production@NORMAL:
+		Produces: Infantry
+		RequiresCondition: !classicproductionqueues
+	Production@CLASSICPRODUCTIONQUEUES:
+		Produces: RAInfantry
+		RequiresCondition: classicproductionqueues
+	ProductionQueue:
+		Type: Infantry
+		DisplayOrder: 2
+		Group: Infantry
+		LowPowerModifier: 300
+		ReadyAudio: GenZHSilent
+		BlockedAudio: NoBuild
+		LimitedAudio: GenZHSilent
+		QueuedAudio: GenZHSilent
+		OnHoldAudio: OnHold
+		CancelledAudio: Cancelled
+	ProductionBar@INFANTRYGDI:
+		ProductionType: Infantry
+		RequiresCondition: !classicproductionqueues
+	ProductionBar@RAINFANTRYGDI:
+		ProductionType: RAInfantry
+		RequiresCondition: classicproductionqueues
+	Power:
+		Amount: -20
+	ProvidesPrerequisite@buildingname:
+	Voiced:
+		VoiceSet: USABarracksVoice
+	RenderSprites:
+		PlayerPalette: generals
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 10
+
+usa_supplycenter:
+	Inherits: ^generals_effects_basebuilding
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@shape: ^3x2Shape
+	Inherits@ref: ^Refinery
+	Inherits@gensound: ^GeneralsDamageBuilding
+	-Health:
+	Valued:
+		Cost: 2000
+	Tooltip:
+		Name: actor_usa_supplycenter.name
+	Buildable:
+		BuildPaletteOrder: 20
+		Prerequisites: anypower, ~usaselected
+		Queue: Building, RABuilding
+		Description: actor_usa_supplycenter.description
+	Building:
+		Footprint: xxx ===
+		Dimensions: 3, 2
+	GeneralsHealth:
+		HP: 120000
+	RevealsShroud:
+		Range: 6c0
+	-Refinery:
+	GeneralsRefinery:
+		TickRate: 15
+		PlayerExperienceModifier: 20
+		UseStorage: false # A154 money C (tools/set-generals-money-c.py, 2026-12-10): was the default (true)
+		ValuePerUnitHundredths: 5000
+	GrantConditionOnPrerequisite@usa_upgrade_supplylines:
+		Condition: usa_upgrade_supplylines
+		Prerequisites: usa_upgrade_supplylines
+	ResourceValueMultiplier@usa_upgrade_supplylines:
+		Modifier: 110
+		RequiresCondition: usa_upgrade_supplylines
+	DockHost:
+		DockOffset: 0,512,0
+		DockAngle: 128
+	StoresResources:
+		Capacity: 2500 #2000
+	DrawLineToTarget:
+	CustomSellValue:
+		Value: 500
+	FreeActor@1:
+		Actor: usa_chinook
+		SpawnOffset: 1,2 # A154 money A (tools/set-generals-money-a.py, 2026-12-10): was 1,1
+		Facing: 64
+		AllowRespawn: True
+	Power:
+		Amount: -30
+	ProvidesPrerequisite@buildingname:
+	SelectionDecorations:
+	GivesBuildableArea:
+		AreaTypes: building, cityi
+	Targetable@Steal:
+		TargetTypes: ThiefInfiltrate, SpyInfiltrate
+	Voiced:
+		VoiceSet: PRCSupplyVoice
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_supplycenter
+	ProductionCostMultiplier@usa_airforcegeneral:
+		Multiplier: 92
+		Prerequisites: usa_airforcegeneral
+	WithResourceStoragePipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+		PipCount: 17
+		FullSequence: pip-yellow
+
+usa_warfactory:
+	Inherits: ^generals_effects_basebuilding
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@shape: ^4x3Shape
+	Inherits@CPQWP: ^CPQConditionWithPrimary
+	Inherits@prod: ^ProducesUnits
+	Inherits@gensound: ^GeneralsDamageBuilding
+	-Health:
+	Valued:
+		Cost: 2000
+	Tooltip:
+		Name: actor_usa_warfactory.name
+	Buildable:
+		BuildPaletteOrder: 50
+		Prerequisites: usa_supplycenter, ~usaselected
+		Queue: Building, RABuilding
+		Description: actor_usa_warfactory.description
+	Building:
+		Footprint: xxxx x++x ====
+		Dimensions: 4, 3
+	WithProductionDoorOverlay:
+		RequiresCondition: !build-incomplete
+		Sequence: build-door
+	SelectionDecorations:
+	GeneralsHealth:
+		HP: 110000
+	RevealsShroud:
+		Range: 5c0
+	RallyPoint:
+		Path: 1,4
+	Exit@1:
+		SpawnOffset: -993,-174,0
+		ExitCell: 1,2
+		ExitDelay: 14
+	Exit@2:
+		SpawnOffset: -993,-174,0
+		ExitCell: 1,3
+		ExitDelay: 14
+	Production@NORMAL:
+		Produces: Vehicle
+		RequiresCondition: !classicproductionqueues
+	Production@CLASSICPRODUCTIONQUEUES:
+		Produces: RAVehicle
+		RequiresCondition: classicproductionqueues
+	ProductionQueue:
+		Type: Vehicle
+		DisplayOrder: 3
+		Group: Vehicle
+		LowPowerModifier: 200
+		ReadyAudio: GenZHSilent
+		BlockedAudio: NoBuild
+		LimitedAudio: GenZHSilent
+		QueuedAudio: GenZHSilent
+		OnHoldAudio: OnHold
+		CancelledAudio: Cancelled
+	ProductionBar@VEHICLESCAVENGER:
+		ProductionType: Vehicle
+		RequiresCondition: !classicproductionqueues
+	ProductionBar@RAVEHICLESCAVENGER:
+		ProductionType: RAVehicle
+		RequiresCondition: classicproductionqueues
+	ProvidesPrerequisite@buildingname:
+	ProvidesPrerequisite@vehicleproduction:
+		Prerequisite: vehicleproduction
+	Power:
+		Amount: -40
+	Voiced:
+		VoiceSet: USAWarFactoryVoice
+	Reservable:
+	RepairsUnits:
+		HpPerStep: 2800
+		Interval: 15
+		PlayerExperience: 25
+		StartRepairingNotification: Repairing
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_strategycenter:
+	Inherits: ^generals_effects_basebuilding
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@shape: ^4x2Shape
+	Inherits@spy: ^InfiltrateForSupportPowerReset
+	Inherits@gensound: ^GeneralsDamageBuilding
+	-Health:
+	Valued:
+		Cost: 2500
+	Tooltip:
+		Name: actor_usa_strategycenter.name
+	ProvidesPrerequisite:
+		Prerequisite: usa_strategycenter
+	Buildable:
+		BuildPaletteOrder: 60
+		Prerequisites: usa_warfactory, !usa_strategycenter, ~usaselected
+		Queue: Building, RABuilding
+		Description: actor_usa_strategycenter.description
+		BuildLimit: 1
+	Building:
+		Footprint: xxxx x===
+		Dimensions: 4, 2
+	SelectionDecorations:
+	GeneralsHealth:
+		HP: 125000
+	RevealsShroud:
+		Range: 13664
+	ProvidesPrerequisite@buildingname:
+	Production@Research:
+		Produces: Research
+	ProductionBar@Research:
+		ProductionType: Research
+	Power:
+		Amount: -50
+	Voiced:
+		VoiceSet: USAStrategyCenterVoice
+	GrantConditionOnPrerequisite@usa_airforcegeneral:
+		Condition: usa_airforcegeneral
+		Prerequisites: usa_airforcegeneral
+	Targetable@infiltrate:
+		RequiresCondition: !untargetable && usa_airforcegeneral
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_strategycenter
+	Armament:
+		Weapon: usa_strategycenterobus
+		RequiresCondition: usabombardmentc
+	AttackTurreted:
+		RequiresCondition: usabombardmentc
+	Turreted:
+		RequiresCondition: usabombardmentc
+		TurnSpeed: 6
+	WithSpriteTurret:
+		RequiresCondition: usabombardmentc
+	GrantConditionOnPrerequisite@usabombardmentc:
+		Condition: usabombardmentc
+		Prerequisites: usabombardmentc
+
+usa_airfield:
+	Inherits: ^generals_effects_basebuilding
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@shape: ^4x3Shape
+	Inherits@prod: ^ProducesUnits
+	Inherits@CPQWP: ^CPQConditionWithPrimary
+	Inherits@gensound: ^GeneralsDamageBuilding
+	-Health:
+	Buildable:
+		Queue: Building, RABuilding
+		BuildPaletteOrder: 130
+		Prerequisites: usa_supplycenter, ~usaselected, usa_warfactory
+		Description: actor_usa_airfield.description
+		BuildDuration: 500
+		BuildDurationModifier: 100
+	Valued:
+		Cost: 1000
+	Tooltip:
+		Name: actor_usa_airfield.name
+	Building:
+		Footprint: ____ xx++ xx== xx==
+		Dimensions: 4, 4
+	GeneralsHealth:
+		HP: 150000
+	Armor:
+		Type: Wood
+	RevealsShroud:
+		Range: 7c0
+	Exit@1:
+		ExitCell: 1,1
+		Facing: 192
+	RallyPoint:
+	Production@NORMAL:
+		Produces: Aircraft
+		RequiresCondition: !classicproductionqueues
+	Production@CLASSICPRODUCTIONQUEUES:
+		Produces: RAAircraft
+		RequiresCondition: classicproductionqueues
+	ProductionQueue:
+		Type: Aircraft
+		DisplayOrder: 4
+		Group: Aircraft
+		LowPowerModifier: 300
+		ReadyAudio: UnitReady
+		BlockedAudio: NoBuild
+		LimitedAudio: BuildingInProgress
+		QueuedAudio: Training
+		OnHoldAudio: OnHold
+		CancelledAudio: Cancelled
+	Reservable:
+	LaysMinefield@docks:
+		Mines: dummy_dock
+		Locations: 3,1, 4,1, 3,2
+	ProductionBar@AIRCRAFTSOVIET:
+		ProductionType: Aircraft
+		RequiresCondition: !classicproductionqueues
+	ProductionBar@RAAIRCRAFTSOVIET:
+		ProductionType: RAAircraft
+		RequiresCondition: classicproductionqueues
+	Power:
+		Amount: -20
+	ProvidesPrerequisite@buildingname:
+	Voiced:
+		VoiceSet: USAAirfieldVoice
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_airfield
+	ProductionCostMultiplier@usa_airforcegeneral:
+		Multiplier: 50
+		Prerequisites: usa_airforcegeneral
+
+usa_supplydropzone:
+	Inherits: ^generals_effects_oilb_building
+	-RenderSprites:
+	Inherits@2: ^generals_effects_basebuilding
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@shape: ^2x2Shape
+	Inherits@gensound: ^GeneralsDamageBuilding
+	-Health:
+	Selectable:
+		Bounds: 2048, 2048
+	HitShape:
+		UseTargetableCellsOffsets: false
+		TargetableOffsets: 0,0,0, 640,-384,0, 640,512,0, -710,-512,0, -710,512,0
+	Buildable:
+		Queue: Building, RABuilding
+		BuildPaletteOrder: 70
+		Prerequisites: usa_strategycenter, ~usaselected
+		Description: actor_usa_supplydropzone.description
+	Valued:
+		Cost: 2500 #300
+	Tooltip:
+		Name: actor_usa_supplydropzone.name
+	ProvidesPrerequisite:
+		Prerequisite: usa_supplydropzone
+	Building:
+		Footprint: xx xx ==
+		Dimensions: 2, 3
+		LocalCenterOffset: -1024, -1024, 0
+	GeneralsHealth:
+		HP: 100000
+	Armor:
+		Type: Wood
+	RevealsShroud:
+		Range: 4c0
+	Power:
+		Amount: -100
+	WithDeathAnimation:
+		DeathSequence: dead
+		UseDeathTypeSuffix: false
+	GrantConditionOnPrerequisite@usa_upgrade_supplylines:
+		Condition: usa_upgrade_supplylines
+		Prerequisites: usa_upgrade_supplylines
+	CashTrickler:
+		Amount: 300
+		Interval: 300
+	UpdatesDerrickCount:
+	CashTricklerMultiplier@supplylines:
+		Modifier: 110
+		RequiresCondition: usa_upgrade_supplylines
+	Voiced:
+		VoiceSet: USASupplyDropVoice
+	WithIdleOverlay@SMOKE:
+		RequiresCondition: !build-incomplete
+		Sequence: idle-anim2
+		Palette: placelinesegment
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_particlecannon:
+	Inherits: ^generals_effects_basebuilding
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@shape: ^4x2Shape
+	Inherits@SW: ^PrimarySuperweapon
+	Inherits@gensound: ^GeneralsDamageBuilding
+	-Health:
+	Valued:
+		Cost: 5000
+	Tooltip:
+		Name: actor_usa_particlecannon.name
+	ProvidesPrerequisite:
+		Prerequisite: anyhq
+	Buildable:
+		BuildPaletteOrder: 100
+		Prerequisites: usa_strategycenter, !particlecannon, ~usaselected
+		Queue: Building, RABuilding
+		Description: actor_usa_particlecannon.description
+	Building:
+		Footprint: xxxx xxxx
+		Dimensions: 4, 2
+	Selectable:
+	SelectionDecorations:
+	GeneralsHealth:
+		HP: 210000
+	RevealsShroud:
+		Range: 6827
+	RenderDetectionCircle:
+	DetectCloaked:
+		Range: 5c0
+		RequiresCondition: !lowpower
+	SpawnActorPower@particlecannon:
+		AllowMultiple: True
+		OrderName: ParticleCannon
+		PauseOnCondition: lowpower
+		Icons:
+			1: ioncannon
+		Names:
+			1: Particle Cannon
+		Descriptions:
+			1: Fires a controllable particle beam.
+		Prerequisites:
+			1: ~techlevel.superweapons
+		ChargeInterval: 7200
+		LifeTime: -1
+		BeginChargeSpeechNotification: GenSWSilent
+		EndChargeSpeechNotification: IonCannonReady
+		SelectTargetSpeechNotification: GenZHSilent
+		DisplayTimerRelationships: Ally, Neutral, Enemy
+		DisplayRadarPing: True
+		Actors:
+			1: usa_particlecannon_beam
+		SupportPowerPaletteOrder: 20
+		EffectSequence: idle
+	WithSupportPowerActivationAnimation:
+		RequiresCondition: !build-incomplete
+	WithSupportPowerActivationOverlay:
+		RequiresCondition: !build-incomplete
+		Sequence: smoke
+	SupportPowerChargeBar:
+	Power:
+		Amount: -200
+	ProvidesPrerequisite@buildingname:
+	Voiced:
+		VoiceSet: USAParticleCannonVoice
+	ProductionCostMultiplier@usa_superweaponsgeneral:
+		Multiplier: 50
+		Prerequisites: usa_superweaponsgeneral
+		Queue: Building, RABuilding
+	ProvidesPrerequisite@swlimit:
+		Prerequisite: particlecannon
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_airfield:
+	-ProductionQueue:
+	ParkingProductionQueue:
+		Type: Aircraft
+		DisplayOrder: 4
+		Group: Aircraft
+		LowPowerModifier: 300
+		ReadyAudio: GenZHSilent
+		BlockedAudio: NoBuild
+		LimitedAudio: GenZHSilent
+		QueuedAudio: GenZHSilent
+		OnHoldAudio: OnHold
+		CancelledAudio: Cancelled
+		PlacesPerAirfield: 4
+		FullTextNotification: Airfield full
+
+usa_airfield:
+	Exit@1:
+		SpawnOffset: 882,-1387,0
+		ExitCell: 2,0
+		Facing: 349
+		ExitDelay: 2
+	Exit@2:
+		SpawnOffset: 1780,-810,0
+		ExitCell: 3,1
+		Facing: 349
+		ExitDelay: 2
+	Exit@3:
+		SpawnOffset: -4016,-729,0
+		ExitCell: -2,1
+		Facing: 675
+		ExitDelay: 2
+	Exit@4:
+		SpawnOffset: -2963,-1406,0
+		ExitCell: -1,0
+		Facing: 675
+		ExitDelay: 2
+
+# D130, generated by tools/fix-generals-runway.py (--apply rewrites this file): Generals jets land on the runway, taxi to a parking place, rearm and take
+# off along the runway (C#: GeneralsRunway, RunwayJet, RunwayLand). Offsets are the retail bones.
+# Delete this file and its line in content.yaml to revert.
+usa_airfield:
+	GeneralsRunway:
+		RunwayStarts: -556,1496,0, 498,818,0
+		RunwayEnds: 1772,2992,0, 2825,2314,0
+		Places: -231,-836,0, 667,-259,0, -3371,-150,0, -2318,-827,0
+		Preps: -1181,1094,0, -127,416,0, -2079,516,0, -1025,-161,0
+		PlaceRunways: 0, 1, 0, 1
+		PlaceFacings: 384, 312, 638, 638
+		MadeInHangar: true
+		Hangars: 882,-1387,0, 1780,-810,0, -4016,-729,0, -2963,-1406,0
+		HangarFacings: 349, 349, 675, 675
+		DoorWaypoints: -135,-734,0, 923,-259,0, -3300,-270,0, -2247,-947,0
+
+usa_airfield:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+usa_barracks:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+usa_coldfusionreactor:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+usa_commandcenter:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+usa_particlecannon:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+	SpawnActorPower@particlecannon:
+		DetectedSpeechNotification: GenSWSilent
+		IncomingSpeechNotification: GenSWIncomingParticleCannon
+
+usa_strategycenter:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+usa_supplycenter:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+usa_supplydropzone:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+usa_warfactory:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+usa_airfield:
+	Buildable:
+		Description: actor_usa_airfield.description
+
+usa_barracks:
+	Buildable:
+		Description: actor_usa_barracks.description
+
+usa_coldfusionreactor:
+	Buildable:
+		Description: actor_usa_coldfusionreactor.description
+
+usa_commandcenter:
+	Buildable:
+		Description: actor_usa_commandcenter.description
+
+usa_particlecannon:
+	Buildable:
+		Description: actor_usa_particlecannon.description
+	SpawnActorPower@particlecannon:
+		Descriptions:
+			1: Strong vs. Buildings\n\nCountdown Timer: 4:00
+
+usa_strategycenter:
+	Buildable:
+		Description: actor_usa_strategycenter.description
+
+usa_supplycenter:
+	Buildable:
+		Description: actor_usa_supplycenter.description
+
+usa_warfactory:
+	Buildable:
+		Description: actor_usa_warfactory.description
+
+usa_supplydropzone:
+	Buildable:
+		Description: actor_usa_supplydropzone.description
+
+# Retail building damage sounds (tools/wire-retail-building-damage-sounds.py, A14, D81): AnnounceOnDamageState plays the actor's
+# Damaged and Critical voice phrases (retail BuildingDamagedStateLight and BuildingDestroy) when its damage state is entered.
+usa_airfield:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+usa_barracks:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+usa_coldfusionreactor:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+usa_commandcenter:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+usa_particlecannon:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+usa_strategycenter:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+usa_supplycenter:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+usa_warfactory:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+# Retail construction loop (tools/wire-retail-construction-loops.py, A14, D82): the engine's AmbientSound loops when no Interval is set.
+# One node per structure actor under its own key, active while the building is under construction.
+usa_airfield:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+usa_barracks:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+usa_coldfusionreactor:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+usa_commandcenter:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+usa_particlecannon:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+usa_strategycenter:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+usa_supplycenter:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+usa_supplydropzone:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+usa_warfactory:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+# Retail structure destruction sounds (tools/wire-retail-structure-death-sounds.py, A14, D82).
+usa_airfield:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuremediumdeath
+		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
+		Type: CenterPosition
+
+usa_barracks:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuremediumdeath
+		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
+		Type: CenterPosition
+
+usa_coldfusionreactor:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+
+usa_commandcenter:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuremediumdeath
+		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
+		Type: CenterPosition
+
+usa_particlecannon:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuremediumdeath
+		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
+		Type: CenterPosition
+
+usa_strategycenter:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuremediumdeath
+		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
+		Type: CenterPosition
+
+usa_supplycenter:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+
+usa_supplydropzone:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuremediumdeath
+		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
+		Type: CenterPosition
+
+usa_warfactory:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuremediumdeath
+		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
+		Type: CenterPosition
+
+# Retail cash sound for a sale (tools/wire-retail-sell-sounds.py, A14, D120): MiscAudio MoneyDepositSound = MoneyDeposited.
+usa_airfield:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+usa_barracks:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+usa_coldfusionreactor:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+usa_commandcenter:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+usa_particlecannon:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+usa_strategycenter:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+usa_supplycenter:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+usa_supplydropzone:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+usa_warfactory:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+# Generated by tools/fix-supply-center-production.py (--apply rewrites this file): the supply centers build their own collectors (retail; A27 P14).
+# Delete this file and its line in content.yaml to revert.
+usa_supplycenter:
+	ProductionQueue@collector:
+		Type: Chinook.USA
+		Group: Aircraft
+		DisplayOrder: 5
+		LowPowerModifier: 200
+		ReadyAudio: GenZHSilent
+		BlockedAudio: NoBuild
+		LimitedAudio: GenZHSilent
+		QueuedAudio: GenZHSilent
+		OnHoldAudio: OnHold
+		CancelledAudio: Cancelled
+	Production@collector:
+		Produces: Chinook.USA
+	Exit@collector:
+		SpawnOffset: 0,0,0
+		ExitCell: 1,2
+	RallyPoint:
+	ProductionBar@collector:
+		ProductionType: Chinook.USA
+
+# Generated by tools/fix-generals-exits-retail.py (--apply rewrites this file): barracks and factory exits from the retail EXITSTART/EXITEND bones
+# (roster/data/marker-check-2026-11-17.txt). Delete this file and its line in content.yaml to revert.
+usa_barracks:
+	Exit@1:
+		SpawnOffset: 789,-58,0
+		ExitCell: 1,1
+	Exit@2:
+		SpawnOffset: 789,-58,0
+		ExitCell: 1,2
+
+usa_warfactory:
+	Exit@1:
+		SpawnOffset: -41,-1106,0
+		ExitCell: 0,1
+	Exit@2:
+		SpawnOffset: -41,-1106,0
+		ExitCell: 0,1
+
+# Generated by tools/fix-generals-door-cycle.py (--apply rewrites this file): retail door order on the Generals factories (A32).
+# Delete this file and its line in content.yaml to revert.
+usa_warfactory:
+	Production@NORMAL:
+		RequiresCondition: false
+	ProductionDoorCycle@NORMAL:
+		Produces: Vehicle
+		RequiresCondition: !classicproductionqueues
+		OpenTicks: 98
+		WaitOpenTicks: 90
+		CloseTicks: 120
+	WithProductionDoorOverlay:
+		RequiresCondition: false
+	WithProductionDoorCycleOverlay:
+		Sequence: build-door
+
+# Death palette = the palette the body draws with (tools/wire-structure-dead.py, A30 batch 1, 2026-11-17). The Generals sheets are
+# indexed against it; the inherited WithDeathAnimation played `dead` with ra2player.
+usa_airfield:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+usa_barracks:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+usa_coldfusionreactor:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+usa_commandcenter:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+usa_particlecannon:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+usa_strategycenter:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+usa_supplycenter:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+usa_supplydropzone:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+usa_warfactory:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+# D134: the airfield's upper layer over the jets (tools/fix-airfield-scale.py, 2026-11-19).
+usa_airfield:
+	WithIdleOverlay@top:
+		Sequence: idle-top
+		RequiresCondition: !build-incomplete
+
+# A32 factory split: the building's upper layer drawn over units in the doorway, and legacy overlays switched off
+# (tools/wire-structure-door.py, 2026-11-17).
+usa_barracks:
+	WithIdleOverlay@top:
+		Sequence: idle-top
+		RequiresCondition: !build-incomplete
+
+usa_warfactory:
+	WithIdleOverlay@top:
+		Sequence: idle-top
+		RequiresCondition: !build-incomplete
+
+# Hangar doors of the airfields (tools/fix-airfield-door-overlay.py, A40, 2026-11-19): retail ProductionUpdate NumDoorAnimations 4.
+usa_airfield:
+	WithAirfieldDoorOverlay:
+
+# Generals build times at the stock BuildTime (tools/fix-build-times.py, 2026-11-23): BuildDuration = stock seconds x 30 / (BuildDurationModifier / 100); clock A97r 2026-11-29. The tool plans without this file and rewrites it whole.
+usa_airfield:
+	Buildable:
+		BuildDuration: 900
+
+usa_barracks:
+	Buildable:
+		BuildDuration: 1200
+
+usa_coldfusionreactor:
+	Buildable:
+		BuildDuration: 1200
+
+usa_commandcenter:
+	Buildable:
+		BuildDuration: 2250
+
+usa_particlecannon:
+	Buildable:
+		BuildDuration: 1800
+
+usa_strategycenter:
+	Buildable:
+		BuildDuration: 3000
+
+usa_supplycenter:
+	Buildable:
+		BuildDuration: 300
+
+usa_supplydropzone:
+	Buildable:
+		BuildDuration: 1350
+
+usa_warfactory:
+	Buildable:
+		BuildDuration: 1800
+
+# Generals factory doors at the stock times (tools/fix-door-timings.py, 2026-11-24): stock ProductionUpdate door times at 30 ticks a second (tools/stock_clock.py).
+usa_warfactory:  # AmericaWarFactory (FactionBuilding.ini 24959): DoorOpeningTime 3250, DoorWaitOpenTime 3000, DoorCloseTime 4000
+	ProductionDoorCycle@NORMAL:
+		OpenTicks: 98
+		WaitOpenTicks: 90
+		CloseTicks: 120
+
+# A75: USA Airfield hangar fronts above aircraft (tools/install-hangar-front.py)
+usa_airfield:
+	WithIdleOverlay@hangarfront:
+		Sequence: idle-hangar-front
+		RequiresCondition: !build-incomplete
+
+# usa_airfield in layers (tools/install-hangar-layers.py, 2026-11-26): the per-door front pieces replace the A75 one-piece front.
+usa_airfield:
+	-WithIdleOverlay@hangarfront:
+	WithIdleOverlay@hangarlayer-r1p1-left:
+		Sequence: idle-hangarlayer-r1p1-left
+		RequiresCondition: !build-incomplete
+	WithIdleOverlay@hangarlayer-r1p1-right:
+		Sequence: idle-hangarlayer-r1p1-right
+		RequiresCondition: !build-incomplete
+	WithIdleOverlay@hangarlayer-r2p1-left:
+		Sequence: idle-hangarlayer-r2p1-left
+		RequiresCondition: !build-incomplete
+	WithIdleOverlay@hangarlayer-r2p1-right:
+		Sequence: idle-hangarlayer-r2p1-right
+		RequiresCondition: !build-incomplete
+	WithIdleOverlay@hangarlayer-r1p2-left:
+		Sequence: idle-hangarlayer-r1p2-left
+		RequiresCondition: !build-incomplete
+	WithIdleOverlay@hangarlayer-r1p2-right:
+		Sequence: idle-hangarlayer-r1p2-right
+		RequiresCondition: !build-incomplete
+	WithIdleOverlay@hangarlayer-r2p2-left:
+		Sequence: idle-hangarlayer-r2p2-left
+		RequiresCondition: !build-incomplete
+	WithIdleOverlay@hangarlayer-r2p2-right:
+		Sequence: idle-hangarlayer-r2p2-right
+		RequiresCondition: !build-incomplete
+	WithIdleOverlay@hangarlayer-backhigh:
+		Sequence: idle-hangarlayer-backhigh
+		RequiresCondition: !build-incomplete
+
+# Stock Emergency Repair: one flat heal pulse (tools/fix-emergency-repair.py, 2026-11-27). FactionBuilding.ini 1256-1259, System.ini 423-535 (HealingAmount 100/200/300, Radius 100).
+usa_commandcenter:
+	-GrantExternalConditionPower@EmergencyRepair1:
+	DetonateWeaponPower@EmergencyRepair:
+		OrderName: EmergencyRepair
+		PauseOnCondition: lowpower
+		ChargeInterval: 7200
+		StartFullyCharged: true
+		ActivationDelay: 1
+		DisplayRadarPing: True
+		SelectTargetSpeechNotification: GenZHSilent
+		InsufficientPowerSpeechNotification: InsufficientPower
+		Icons:
+			1: gerepair1
+			2: gerepair2
+			3: gerepair3
+		Names:
+			1: Emergency Repair
+			2: Emergency Repair
+			3: Emergency Repair
+		Descriptions:
+			1: Repairs vehicles in the target area.
+			2: Repairs vehicles in the target area.
+			3: Repairs vehicles in the target area.
+		Prerequisites:
+			1: generals_upemergencyrepair1
+			2: generals_upemergencyrepair2
+			3: generals_upemergencyrepair3
+		Weapons:
+			1: generals_genemergencyrepair1
+			2: generals_genemergencyrepair2
+			3: generals_genemergencyrepair3
+		TargetCircleRanges:
+			1: 3413
+			2: 3413
+			3: 3413
+
+# A84 footprints at stock size and stock supply docks (tools/fix-a84-footprints.py, 2026-11-27), group supply.
+usa_supplycenter:   # stock AmericaSupplyCenter 44 x 45 -> 3 x 3; the dock cell (the drawn pad) passable
+	Inherits@shape: ^3x3Shape
+	Building:
+		Dimensions: 5, 4
+		Footprint: xxx== xxx== x=x== =====
+		LocalCenterOffset: -1024, -512, 0
+	Selectable:
+		Bounds: 3072, 3072
+	Exit@collector:
+		SpawnOffset: 0,0,0
+		ExitCell: 1,3
+	DockHost:
+		DockOffset: 133,638,0
+
+# A84 footprints at stock size and stock supply docks (tools/fix-a84-footprints.py, 2026-11-27), group barracks.
+usa_barracks:   # every footprint cell blocks ground units
+	Building:
+		Footprint: xxx xxx xxx
+	Exit@1:
+		ExitCell: 1,3
+	Exit@2:
+		ExitCell: 2,3
+
+usa_coldfusionreactor:   # every footprint cell blocks ground units
+	Building:
+		Footprint: xx== xx== xx== ====
+
+usa_strategycenter:   # every footprint cell blocks ground units
+	Building:
+		Footprint: xxxx xxxx
+
+# A84 footprints at stock size and stock supply docks (tools/fix-a84-footprints.py, 2026-11-27), group b1a.
+usa_strategycenter:   # stock 62 x 44: 20 cells inside the stock box turned onto the grid (margin 17), 8 x 4 box
+	Building:
+		Dimensions: 9, 5
+		Footprint: __xxx___= xxxxxxx_= _xxxxxxx= ___xxx__= =========
+		LocalCenterOffset: -512, -512, 0
+	HitShape:
+		Type: Polygon
+			Points: 3161,342, 542,2042, -3161,-342, -542,-2042
+	Selectable:
+		Bounds: 8192, 4096
+
+usa_supplydropzone:   # stock AmericaSupplyDropZone BOX 27 x 27: 2 x 2, every cell blocking
+	Building:
+		Dimensions: 4, 3
+		Footprint: xx== xx== ====
+
+# A84 footprints at stock size and stock supply docks (tools/fix-a84-footprints.py, 2026-11-27), group factories.
+usa_warfactory:   # every footprint cell blocks ground units (stock blocks the factory's whole geometry); exits leave onto the row below
+	Building:
+		Footprint: xxxx xxxx xxxx
+	Exit@1:
+		ExitCell: 1,3
+	Exit@2:
+		ExitCell: 1,3
+
+usa_airfield:   # 50 cells in a 12 x 8 box (was 4 x 4); cells from the top-left moved by +4,2
+	Building:
+		Dimensions: 13, 9
+		Footprint: ____xx______= __xxxxx_____= _xxxxxxxx___= xxxxxxxxxx__= __xxxxxxxxxx= ___xxxxxxxx_= _____xxxxx__= ______xx____= =============
+		LocalCenterOffset: -512, -512, 0
+	Exit@1:
+		ExitCell: 6,2
+	Exit@2:
+		ExitCell: 7,3
+	Exit@3:
+		ExitCell: 2,3
+	Exit@4:
+		ExitCell: 3,2
+	LaysMinefield@docks:
+		Locations: 7,3, 8,3, 7,4
+
+usa_warfactory:   # stock AmericaWarFactory 53 x 60, PlacementViewAngle -135: 24 cells inside the stock box turned onto the grid (margin 17), 8 x 6 box
+	Building:
+		Dimensions: 9, 7
+		Footprint: ___x____= __xxxx__= xxxxxxx_= _xxxxxxx= ==xxxx__= ____x___= =========
+		LocalCenterOffset: -512, -512, 0
+	HitShape:
+		Type: Polygon
+			Points: 3369,129, 214,2177, -3369,-129, -214,-2177
+	Selectable:
+		Bounds: 8192, 6144
+	Exit@1:
+		SpawnOffset: -64,-1372,0
+		ExitCell: 0,4
+	Exit@2:
+		SpawnOffset: -64,-1372,0
+		ExitCell: 0,4
+	RallyPoint:
+		Path: 1,4
+
+usa_barracks:   # stock AmericaBarracks 55 x 45, PlacementViewAngle -45: 18 cells inside the stock box turned onto the grid (margin 17), 6 x 4 box
+	Building:
+		Dimensions: 7, 5
+		Footprint: _xxx__= xxxxxx= xxxxxx= __xxx== =======
+		LocalCenterOffset: -512, -512, 0
+	HitShape:
+		Type: Polygon
+			Points: 2982,188, 303,1926, -2982,-188, -303,-1926
+	Selectable:
+		Bounds: 6144, 4096
+	Exit@1:
+		SpawnOffset: 916,120,0
+		ExitCell: 5,3
+	Exit@2:
+		SpawnOffset: 916,120,0
+		ExitCell: 4,4
+	RallyPoint:
+		Path: 5,3
+
+usa_particlecannon:   # stock AmericaParticleCannonUplink BOX 64 x 38 -> 5 x 3
+	Inherits@shape: ^5x3Shape
+	Building:
+		Dimensions: 6, 4
+		Footprint: xxxxx= xxxxx= xxxxx= ======
+		LocalCenterOffset: -512, -512, 0
+	Selectable:
+		Bounds: 5120, 3072
+
+usa_commandcenter:   # stock AmericaCommandCenter BOX 60 x 70, PlacementViewAngle -135; the cells with drawn wall or roof (tools/cell-wall-evidence.py, cut at 4 units), the apron open -> 7 x 5; 16 cells blocked
+	Inherits@shape: ^5x5Shape
+	Building:
+		Dimensions: 8, 6
+		Footprint: __xxx__= _xxxxx_= _xxxxxx= __xxxx_= _______= ========
+		LocalCenterOffset: -512, -512, 0
+	Selectable:
+		Bounds: 7168, 5120
+	Exit@1:
+		SpawnOffset: -2048, 2048, 0
+		ExitCell: 1, 4
+	RallyPoint:
+		Path: 1, 5
+
+usa_airfield:
+	GeneralsHealth:
+		HP: 180000
+
+usa_barracks:
+	GeneralsHealth:
+		HP: 120000
+
+usa_coldfusionreactor:
+	GeneralsHealth:
+		HP: 96000
+
+usa_commandcenter:
+	GeneralsHealth:
+		HP: 600000
+
+usa_particlecannon:
+	GeneralsHealth:
+		HP: 480000
+	Armor@gen:
+		Type: GenStructureArmorTough_Concrete
+
+usa_strategycenter:
+	GeneralsHealth:
+		HP: 180000
+
+usa_supplycenter:
+	GeneralsHealth:
+		HP: 240000
+	Armor@gen:
+		Type: GenStructureArmor_Concrete
+
+usa_supplydropzone:
+	GeneralsHealth:
+		HP: 120000
+
+usa_warfactory:
+	GeneralsHealth:
+		HP: 240000
+
+# Death damage to stock, step A (tools/fix-generals-death-damage.py): FireWarheadsOnDeath rows of actors whose stock object deals no death damage point at the _GenDeath0 copies.
+usa_airfield:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+usa_barracks:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+usa_coldfusionreactor:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+usa_commandcenter:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+usa_particlecannon:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+usa_strategycenter:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+usa_supplycenter:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+usa_supplydropzone:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+usa_warfactory:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+# A108 (tools/fix-a108-hangar-shadow.py, 2026-12-01). Delete this file and its line in USA/content.yaml to revert (or --revert).
+usa_airfield:
+	GeneralsRunway:
+		HangarExits: -197,-626,0, 713,-124,0, -2880,0,0, -1827,-677,0   # the made jet's tail clear of the drawn arch (a98-measure, refilm2), one tick on
+
+# Generals production speech (tools/fix-generals-blocked-audio.py v2, 2026-12-01): no blocked-exit speech (stock has none; a door wait
+# must never say "can't build"); a refused building placement says NoCanDo, as stock. --revert deletes this file.
+usa_airfield:
+	ParkingProductionQueue:
+		-BlockedAudio:
+
+usa_barracks:
+	ProductionQueue:
+		-BlockedAudio:
+
+usa_commandcenter:
+	ProductionQueue@Building:
+		-BlockedAudio:
+		CannotPlaceAudio: NoCanDo
+	ProductionQueue@Defense:
+		-BlockedAudio:
+		CannotPlaceAudio: NoCanDo
+
+usa_supplycenter:
+	ProductionQueue@collector:
+		-BlockedAudio:
+
+usa_warfactory:
+	ProductionQueue:
+		-BlockedAudio:
+
+# A108 round 2 (tools/fix-parked-bay-lines.py, 2026-12-01): USA parking spots on their bays' drawn centre lines, nose straight out of the bay.
+# Delete this file and its line in USA/content.yaml to revert (or --revert); the A40/A44 values in air_runway.yaml come back.
+usa_airfield:
+	GeneralsRunway:
+		Places: 23,-853,0, 946,-238,0, -3110,-142,0, -2050,-827,0
+		PlaceFacings: 349, 349, 675, 675
+
+usa_airfield:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+usa_barracks:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+usa_coldfusionreactor:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+usa_commandcenter:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+usa_particlecannon:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+usa_strategycenter:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+usa_supplycenter:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+usa_supplydropzone:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+usa_warfactory:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+# Generals armour layer (tools/fix-generals-armour-sets.py, 2026-12-01): each Generals actor gains its stock armour set as a second Armor.
+usa_airfield:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Wood
+
+usa_barracks:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Wood
+
+usa_coldfusionreactor:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Wood
+
+usa_commandcenter:  # stock StructureArmorTough
+	Armor@gen:
+		Type: GenStructureArmorTough_Wood
+
+usa_particlecannon:  # stock StructureArmorTough
+	Armor@gen:
+		Type: GenStructureArmorTough_Concrete
+
+usa_strategycenter:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Wood
+
+usa_supplycenter:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Concrete
+
+usa_supplydropzone:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Wood
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured && !powerdown)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+
+usa_warfactory:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Wood
+
+usa_airfield:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ParkingProductionQueue:
+		LowPowerModifier: 160
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+
+usa_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+
+usa_coldfusionreactor:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+usa_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-1579), radar off on brown-out (Player.cpp 3268)
+	GrantConditionOnPowerState@RADARLOWPOWER:
+		Condition: radar-lowpower
+		ValidPowerStates: Low, Critical
+	ProvidesRadar:
+		RequiresCondition: !jammed && !radar-lowpower
+	ProductionQueue@Building:
+		LowPowerModifier: 160
+		LimitedAudio: GenZHSilent
+		QueuedAudio: GenZHSilent
+		ReadyAudio: GenZHSilent
+	ProductionQueue@Defense:
+		LowPowerModifier: 160
+		LimitedAudio: GenZHSilent
+		QueuedAudio: GenZHSilent
+		ReadyAudio: GenZHSilent
+	AirstrikePower@a101:
+		SelectTargetSpeechNotification: GenZHSilent
+	AirstrikePower@a102:
+		SelectTargetSpeechNotification: GenZHSilent
+	AirstrikePower@a103:
+		SelectTargetSpeechNotification: GenZHSilent
+	AirstrikePower@fuelbomb:
+		SelectTargetSpeechNotification: GenZHSilent
+	AirstrikePower@leaflet:
+		SelectTargetSpeechNotification: GenZHSilent
+	AirstrikePower@motherbomb:
+		SelectTargetSpeechNotification: GenZHSilent
+	ClassicAirstrikePower@Spectre:
+		SelectTargetSpeechNotification: GenZHSilent
+		IncomingSpeechNotification: GenZHSilent
+	ClassicAirstrikePower@SpectreL1:
+		SelectTargetSpeechNotification: GenZHSilent
+		IncomingSpeechNotification: GenZHSilent
+	ClassicAirstrikePower@SpectreL2:
+		SelectTargetSpeechNotification: GenZHSilent
+		IncomingSpeechNotification: GenZHSilent
+	ClassicAirstrikePower@SpectreL3:
+		SelectTargetSpeechNotification: GenZHSilent
+		IncomingSpeechNotification: GenZHSilent
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	ParatroopersPower@usaparadrop3:
+		SelectTargetSpeechNotification: GenZHSilent
+	SoundAtSupportPowerTarget@spydrone:
+		OrderName: SpydronePower
+		Sounds: vdr2crea.wav, vdr2creb.wav
+	SpawnActorPower@spydrone:
+		SelectTargetSpeechNotification: GenZHSilent
+	SpawnActorPower@spysat:
+		SelectTargetSpeechNotification: GenZHSilent
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+
+usa_supplycenter:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue@collector:
+		LowPowerModifier: 160
+
+usa_warfactory:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+
+# tools/install-working-anim-sets.py, 2026-12-05. the overlay trait lines of install-set-A/TRAITS.md; the sequence nodes are in sequences_working_anim_a.yaml.
+usa_supplycenter:
+	WithDockingOverlay:
+		Sequence: unload-overlay
+
+# tools/install-working-anim-sets.py, 2026-12-05. the overlay trait lines of install-set-A2/TRAITS.md; the sequence nodes are in sequences_working_anim_a2.yaml.
+usa_strategycenter:
+	WithIdleOverlay@fans:
+		Sequence: idle-fans-overlay
+		RequiresCondition: !build-incomplete
+
+usa_supplycenter:
+	WithIdleOverlay@fans:
+		Sequence: idle-fans-overlay
+		RequiresCondition: !build-incomplete
+	WithIdleOverlay@a8:
+		Sequence: idle-a8-overlay
+		RequiresCondition: !build-incomplete
+
+# strategy center plan overlays, step 1 (2026-12-05); usa_strategycenter already grants usabombardmentc (USA/yaml/buildings.yaml:488); the other two plan conditions are granted by the two lines below
+# (the verify run found neither on usa_strategycenter nor on usa_shockwavestrategycenter, which inherits it; ^USASwitchableUpgrades has them, the strategy center does not use that template)
+usa_strategycenter:
+	GrantConditionOnPrerequisite@usasearchndestroyc:
+		Condition: usasearchndestroyc
+		Prerequisites: usasearchndestroyc
+	GrantConditionOnPrerequisite@usaholdthelinec:
+		Condition: usaholdthelinec
+		Prerequisites: usaholdthelinec
+	WithIdleOverlay@plangate:
+		Sequence: plan-gate-held-overlay
+		RequiresCondition: usaholdthelinec
+		IsPlayerPalette: true
+		Palette: generals
+	WithIdleOverlay@planradar:
+		Sequence: plan-radar-loop-overlay
+		RequiresCondition: usasearchndestroyc
+		IsPlayerPalette: true
+		Palette: generals
+
+# tools/fix-voice-derived-sets.py, 2026-12-06. The actors take the retail object's voice set (voices_derived_sets.yaml; china_nuclearresearchplant takes the existing CHNuclearReactorVoice).
+usa_supplycenter:
+	Voiced:
+		VoiceSet: USASupplyCenterVoice
+
+usa_coldfusionreactor:
+	InfiltrateForPowerOutage:
+		InfiltratedNotification: BaseAttack
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotaa.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+
+usa_particlecannon:
+	InfiltrateForSupportPowerReset:
+		InfiltratedNotification: BaseAttack
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured && !powerdown)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotag.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	GeneralsSuperweaponSpeech:
+		DetectedNotification: GenSWDetectedParticleCannon
+		OwnLaunchNotification: IonCannonCharging
+		AllyLaunchNotification: GenSWAllyLaunchedParticleCannon
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+
+usa_strategycenter:
+	InfiltrateForSupportPowerReset:
+		InfiltratedNotification: BaseAttack
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotag.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+
+usa_supplycenter:
+	InfiltrateForCash:
+		InfiltratedNotification: CreditsStolen
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		Sound: ucreddna.aud
+		Volume: 0.3
+		Ui: True
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	Targetable@lotuscash:
+		TargetTypes: LotusCashHack
+		RequiresCondition: !build-incomplete && !untargetable
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+
+usa_supplycenter:
+	BotRoles:
+		Roles: refinery

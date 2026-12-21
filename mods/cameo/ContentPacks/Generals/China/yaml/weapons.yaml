@@ -1,0 +1,3287 @@
+china_flameradiationb:
+	Inherits: CHFlameRadiation
+	Warhead@Cloud: SpawnSmokeParticle
+		Duration: 180
+		Speed: 8, 32
+		Image: explosion
+		Sequences: blue_small_napalm
+		Weapon: CHFlameBlue
+
+#####################################################
+# Scorpion Tank Weapons
+#####################################################
+
+china_mineexplosive:
+	ReloadDelay: 350
+	Projectile: InstantExplode
+	Range: 1536
+	Warhead@1Dam: SpreadDamage
+		Spread: 512
+		Damage: 30000
+		InvalidTargets: Infantry
+		ValidRelationships: Neutral, Enemy
+		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@2Dam: SpreadDamage
+		Spread: 0c512
+		Damage: 10000
+		ValidTargets: Infantry
+		ValidRelationships: Neutral, Enemy
+		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@3Eff: CreateEffect
+		Explosions: artillery_explosion
+		ImpactSounds: gexpmina.wav, gexpminb.wav
+
+china_neutronmineexplosive:
+	ReloadDelay: 350
+	Projectile: InstantExplode
+	Range: 1536
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c256
+		Falloff: 100, 100
+		Damage: 10000
+		ValidTargets: Infantry
+		ValidRelationships: Neutral, Enemy
+		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@2Clear: SpreadDamage
+		Spread: 1c0
+		Damage: 15000
+		ValidTargets: LoadedVehicle
+		ValidRelationships: Enemy
+		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@3Driver: ChangeOwnerToNeutral
+		Range: 1024
+		ValidTargets: DriverKill
+		ValidRelationships: Enemy
+		InvalidTargets: LoadedVehicle, DriverKillImmune
+	Warhead@Effect: CreateEffect
+		Explosions: artillery_explosion
+		ImpactSounds: gexpmina.wav, gexpminb.wav
+
+#####################################################
+# Rebel Weapons
+#####################################################
+
+china_tankhuntermissile:
+	Inherits: ^MissileWeapon
+	Report: itanweaa.wav, itanweab.wav, itanweac.wav, itanwead.wav
+	Warhead@1Dam: SpreadDamage
+		Versus:
+			Medium: 100
+			Wood: 50
+			Heavy: 100
+			Light: 50
+			Flak: 10
+			None: 10
+			Concrete: 50
+
+
+china_tankhuntermissileg:
+	Inherits: china_tankhuntermissile
+	Range: 7168
+	ReloadDelay: 75
+
+china_minigunnergatling:
+	Inherits: china_gattlingtank
+	ReloadDelay: 12
+	Range: 4096
+	Report: iremweaa.wav, iremweab.wav, iremweac.wav, iremwead.wav
+	Warhead@1Dam: SpreadDamage
+		ValidTargets: Ground, Water
+		Damage: 900
+		Versus:
+			Light: 40
+			Medium: 10
+			Heavy: 20
+			Concrete: 6
+			Wood: 10
+
+china_minigunnergatlingaa:
+	Inherits: china_minigunnergatling
+	ValidTargets: Air
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Damage: 1000
+		ValidTargets: Air
+		Versus:
+			Light: 110
+			Medium: 65
+			Heavy: 25
+#####################################################
+# Overlord Weapons
+#####################################################
+
+china_overlordcannon:
+	Inherits: ^BallisticWeapon
+	ReloadDelay: 50
+	Burst: 2
+	BurstDelays: 10
+	Range: 6150
+	Report: voveweaa.wav, voveweab.wav, voveweac.wav, vovewead.wav
+	Warhead@1Dam: SpreadDamage
+		Versus:
+			Wood: 100
+			Heavy: 100
+			Concrete: 100
+			Flak: 10
+			Medium: 100
+			None: 10
+		Damage: 15000
+
+china_overlordcannonnuclear:
+	Inherits: china_overlordcannon
+	Warhead@Radiation: CreateTintedCells
+		Spread: 1c0
+		Falloff: 100, 75, 50, 25, 0
+		Level: 125
+		LayerName: genradiation
+
+china_guardrifleoverlord:
+	Inherits: china_guardriflegarrison
+	Burst: 2
+
+china_tankhunteroverlord:
+	Inherits: china_tankhuntermissile
+	Range: 6150
+	Burst: 2
+
+china_helixmg:
+	Inherits: ^HeavyMG
+	ReloadDelay: 5
+	Range: 5120
+	MinRange: 768
+	Report: vcomwe2a.wav, vcomwe2b.wav, vcomwe2c.wav, vcomwe2d.wav
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		Damage: 700
+		Versus:
+			Light: 50
+			Medium: 35
+			Heavy: 25
+			Wood: 50
+			Concrete: 50
+
+china_helixnuke:
+	Inherits: ^GeneralsCopy_RA2KirovBomb  # A143 row 26: was RA2KirovBomb
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c0
+		Versus:
+			Wood: 35
+		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@3Eff: CreateEffect
+		Explosions: nuke_small
+		ImpactSounds: kaboom22.aud
+		ImpactActors: false
+	Warhead@4EffWater: CreateEffect
+		Explosions: nuke_small
+		ImpactSounds: kaboom22.aud
+	Warhead@3Radiation: CreateTintedCells
+		Spread: 1c512
+		Falloff: 100, 66, 33
+		Level: 400
+		LayerName: genradiation
+
+#####################################################
+# Battlemaster Weapons
+#####################################################
+
+china_atomicweapon:
+	Projectile: InstantExplode
+	Warhead@1Dam: SpreadDamage
+		Spread: 512
+		Damage: 4000
+		AffectsParent: true
+		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@2Eff: CreateEffect
+		Explosions: nuke_small
+		ImpactSounds: kaboom22.aud
+		ImpactActors: false
+	Warhead@3Radiation: CreateTintedCells
+		Spread: 1c512
+		Falloff: 100, 66, 33
+		Level: 400
+		LayerName: genradiation
+
+china_atomictankexplode:
+	Inherits: china_atomicweapon
+	Warhead@1Dam: SpreadDamage
+		Spread: 256
+		Damage: 3000
+	Warhead@3Radiation: CreateTintedCells
+		Spread: 1c0
+		Falloff: 100, 100
+		Level: 200
+
+china_atomictankexplode2:
+	Inherits: china_atomictankexplode
+	Warhead@1Dam: SpreadDamage
+		ValidRelationships: Enemy, Neutral
+	-Warhead@3Radiation:
+
+china_nukecannon:
+	Inherits: ArtilleryShell
+	Inherits@Explosion: china_atomicweapon
+	ReloadDelay: 256
+	Range: 16384
+	MinRange: 8192
+	Report: vnukweaa.wav
+	TargetActorCenter: true
+	Projectile: Bullet
+		ContrailLength: 32
+		Speed: 128
+	Warhead@1Dam: SpreadDamage
+		Spread: 2048
+		Falloff: 2048, 1024, 512, 256, 128, 32, 8, 2, 0
+		Damage: 2048
+	Warhead@Percentage: HealthPercentageDamage
+		Damage: 8
+		Spread: 2048
+		Delay: 8
+		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
+		Versus:
+			None: 70
+			Wood: 60
+			Light: 80
+			Medium: 90
+			Heavy: 100
+			Concrete: 50
+	Warhead@3Eff: CreateEffect
+		Image: generals_seq_explosion
+		Explosions: schnukeexplosion
+
+china_nukecannonneutron:
+	Inherits: china_nukecannon
+	ValidTargets: Infantry, DriverKill, LoadedVehicle, Garrisoned, GarrisonedNBC
+	#Warhead@3Eff: CreateEffect
+	#	Explosions: pulse_explosion
+	#	ExplosionPalette: tseffect
+	#	ImpactSounds: ptesto00.aud
+	#Warhead@2Con: GrantExternalCondition
+	#	Condition: empdisable
+	#	Duration: 250
+	#	Range: 6c0
+	-Warhead@3Radiation:
+	Warhead@1Dam: SpreadDamage
+		Spread: 1024
+		Falloff: 1024, 512, 256, 128, 64, 32, 16, 8, 4, 2, 1, 0
+		Damage: 1024
+		ValidTargets: Infantry, NeutronImmune
+	Warhead@3Clear: SpreadDamage
+		Spread: 3c0
+		Damage: 15000
+		ValidTargets: Garrisoned, GarrisonedNBC, LoadedVehicle
+		ValidRelationships: Enemy
+		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@4Driver: ChangeOwnerToNeutral
+		Range: 3072
+		ValidTargets: DriverKill
+		ValidRelationships: Enemy
+		InvalidTargets: LoadedVehicle, NeutronImmune
+		Delay: 8
+
+
+
+china_battlemastercannonnuclear:
+	Inherits: china_battlemastercannon
+	Warhead@Radiation: CreateTintedCells
+		Spread: 0c512
+		Falloff: 100, 75, 50, 25, 0
+		Level: 75
+		LayerName: genradiation
+
+china_dragonflamer:
+	Inherits: ^GeneralsCopy_Flamer  # A143 row 26: was Flamer
+	Burst: 8
+	ReloadDelay: 45
+	BurstDelays: 4
+	Range: 5120
+	Projectile: Bullet
+		Speed: 200
+		TrailImage: fb2
+		Image: FB1
+		Inaccuracy: 512
+	Warhead@1Dam: SpreadDamage
+		Damage: 2500
+		Versus:
+			None: 150
+			Light: 100
+			Medium: 30
+			Heavy: 20
+			Wood: 50
+			Concrete: 50
+			Flak: 150
+	Warhead@2Clear: SpreadDamage
+		Versus:
+			Medium: 25
+			Wood: 50
+			Heavy: 25
+			None: 150
+			Concrete: 50
+			Flak: 150
+		Spread: 0c512
+		Damage: 500
+		ValidTargets: Garrisoned
+		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
+	Report: vdralo2a.wav, vdralo2c.wav, vdralo2d.wav
+
+
+china_dragonflamerblue:
+	Inherits: ^GeneralsCopy_Flamer  # A143 row 26: was Flamer
+	Burst: 8
+	ReloadDelay: 20
+	BurstDelays: 4
+	Range: 5120
+	Projectile: Bullet
+		Speed: 200
+		TrailImage: citywatherthrower
+		Image: blue_fb1
+		Inaccuracy: 512
+	Warhead@1Dam: SpreadDamage
+		Damage: 3750
+		Versus:
+			None: 150
+			Light: 50
+			Medium: 35
+			Heavy: 25
+	Warhead@2Clear: SpreadDamage
+		Spread: 0c512
+		Damage: 700
+		ValidTargets: Garrisoned
+		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@3Eff: CreateEffect
+		Image: generals_seq_explosion
+		Explosions: citywatersplash
+	Report: vdralo2a.wav, vdralo2c.wav, vdralo2d.wav
+
+
+china_dragonfirestorm:
+	Inherits: china_dragonflamer
+	Inherits@Rad: CHFlameRadiation
+	FirstBurstTargetOffset: -1000,-1800,0
+	FollowingBurstTargetOffset: 100,180,0
+	Burst: 10
+	BurstDelays: 5
+	ReloadDelay: 10
+	Range: 4096
+	Warhead@1Dam: SpreadDamage
+		Damage: 1500
+	Warhead@Cloud: SpawnSmokeParticle
+		Count: 1
+	Report: vdralo2a.wav, vdralo2c.wav, vdralo2d.wav
+
+
+china_dragonfirestorm2:
+	Inherits: china_dragonfirestorm
+	FirstBurstTargetOffset: 1000,1800,0
+	FollowingBurstTargetOffset: -100,-180,0
+	Report: vdralo2a.wav, vdralo2c.wav, vdralo2d.wav
+
+
+china_dragonfirestormb:
+	Inherits: china_dragonfirestorm
+	Inherits@2: china_dragonflamerblue
+	Inherits@Rad: china_flameradiationb
+	Warhead@1Dam: SpreadDamage
+		Damage: 3300
+	Report: vdralo2a.wav, vdralo2c.wav, vdralo2d.wav
+
+
+china_dragonfirestormb2:
+	Inherits: china_dragonfirestormb
+	FirstBurstTargetOffset: 1000,1800,0
+	FollowingBurstTargetOffset: -100,-180,0
+	Report: vdralo2a.wav, vdralo2c.wav, vdralo2d.wav
+
+
+
+
+china_migweapon:
+	Inherits: ^MissileWeapon
+	Burst: 2
+	ReloadDelay: 30
+	Projectile: Bullet
+		Speed: 300
+		TrailImage: fb2
+		Image: DRAGON
+		Inaccuracy: 1024
+	Warhead@1Dam: SpreadDamage
+		Damage: 2400
+		Versus:
+			None: 110
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath, FireDeath, Incendiary
+	Warhead@2Smu: LeaveSmudge
+		SmudgeType: Scorch
+		InvalidTargets: Vehicle, Structure, wall
+	Warhead@3Eff: CreateEffect
+		Explosions: china_fball
+		ImpactSounds: flamer2.aud
+		ImpactActors: false
+	Warhead@Shrapnel: FireShrapnel
+		InvalidTargets: FireImmune
+		Weapon: china_infernocannonc
+		Amount: 1
+	Report: vmigweaa.wav, vmigweab.wav
+
+
+china_migweaponblue:
+	Inherits: china_migweapon
+	Inherits@Rad: china_flameradiationb
+	Projectile: Bullet
+		Speed: 300
+		TrailImage: citywatherthrower
+		Image: DRAGON
+		Inaccuracy: 1024
+	Warhead@1Dam: SpreadDamage
+		Damage: 2600
+		Versus:
+			None: 120
+	Warhead@3Eff: CreateEffect
+		Image: generals_seq_explosion
+		Explosions: citywatersplash
+	Warhead@Shrapnel: FireShrapnel
+		InvalidTargets: FireImmune
+		Weapon: china_infernocannoncblue
+	Report: vmigweaa.wav, vmigweab.wav
+
+
+china_migweapon2:
+	Inherits: china_migweapon
+	Warhead@1Dam: SpreadDamage
+		Damage: 3500
+	Warhead@3Eff: CreateEffect
+		Explosions: small_frag
+		ImpactSounds: kaboom25.aud
+	-Warhead@Shrapnel:
+
+china_mignuke:
+	Inherits@1: china_atomicweapon
+	Inherits@2: ^MissileWeapon
+	ReloadDelay: 30
+	Range: 10240
+	TargetActorCenter: true
+	Projectile: Missile
+		RangeLimit: 12c0
+	Warhead@1Dam: SpreadDamage
+		Spread: 512
+		Damage: 15000
+		AffectsParent: True
+		ValidTargets: Ground, Air, Water
+	Warhead@2Eff: CreateEffect
+		ValidTargets: Ground, Air, Water
+	Warhead@1Radiation: CreateTintedCells
+		Spread: 1c512
+		Falloff: 100, 66, 33
+		Level: 250
+		LayerName: genradiation
+
+china_gattlingturret_aa:
+	Inherits: china_gattlingturret
+	ValidTargets: Air
+	Range: 7175
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		ValidTargets: Air
+		Versus:
+			None: 100
+			Wood: 60
+			Light: 90
+			Medium: 80
+			Heavy: 70
+			Concrete: 50
+
+china_gattlingtank:
+	Inherits: ^HeavyMG
+	ReloadDelay: 10
+	Range: 5120
+	Report: bgatweaa.wav, bgatweab.wav, bgatweac.wav, bgatwead.wav
+	Warhead@1Dam: SpreadDamage
+		Versus:
+			Medium: 10
+			Wood: 10
+			Heavy: 10
+			Light: 50
+		Damage: 1000
+
+china_gattlingtankaa:
+	Inherits: china_gattlingtank
+	ValidTargets: Air
+	Range: 7680
+	Projectile: InstantHit
+		Blockable: false
+	Warhead@1Dam: SpreadDamage
+		ValidTargets: Air
+
+china_hackercharge:
+	ReloadDelay: 60
+	Burst: 10
+	BurstDelays: 5
+	Range: 6144
+	TargetActorCenter: true
+	ValidTargets: Defense
+	InvalidTargets: Mine
+	Projectile: LaserZap
+		Width: 0c43
+		UsePlayerColor: True
+	Warhead@1Dam: TargetDamage
+		ValidTargets: Structure
+
+china_superhackercharge:
+	Inherits: china_hackercharge
+	ValidTargets: Defense, Vehicle
+	Warhead@1Dam: TargetDamage
+		ValidTargets: Structure, Vehicle
+
+china_hackerdisable:
+	ReloadDelay: 200
+	Report: ucapture.aud
+	Range: 6144
+	TargetActorCenter: true
+	ValidTargets: Defense
+	InvalidTargets: Mine
+	Projectile: LaserZap
+		Width: 0c43
+		UsePlayerColor: True
+	Warhead@1Dam: TargetDamage
+		Damage: 0
+	Warhead@2Con: GrantExternalCondition
+		Condition: empdisable
+		Duration: 200
+		Range: 1024
+		ValidTargets: Building, Structure
+
+china_lotusdisable:
+	Inherits: china_hackerdisable
+	ReloadDelay: 200
+	ValidTargets: Vehicle
+	Warhead@2Con: GrantExternalCondition
+		Duration: 400
+		Range: 768
+		ValidTargets: Vehicle
+
+china_superlotusdisable:
+	Inherits: china_hackerdisable
+	ReloadDelay: 200
+	Warhead@2Con: GrantExternalCondition
+		Duration: 400
+
+china_lotuscharge:
+	Inherits: china_superhackercharge
+	ValidTargets: Structure, Vehicle
+	InvalidTargets: Defense, Mine
+
+china_superlotuscharge:
+	Inherits: china_lotuscharge
+	ValidTargets: Structure, Vehicle
+	InvalidTargets: Mine
+
+china_lotuscontrol:
+	Inherits: ^GeneralsCopy_RA2MindControl  # A143 row 26: was RA2MindControl
+	ReloadDelay: 120
+	Report: ucapture.aud
+	ValidTargets: MindControlStructure
+	InvalidTargets: Defense
+
+china_ecmcharge:
+	ReloadDelay: 200
+	Range: 8192
+	Burst: 6
+	BurstDelays: 5
+	TargetActorCenter: true
+	ValidTargets: Vehicle
+	Projectile: LaserZap
+		Width: 80
+		UsePlayerColor: True
+		SecondaryBeam: true
+		SecondaryBeamWidth: 100
+		SecondaryBeamColor: FF000035
+	Warhead@1Dam: TargetDamage
+		ValidTargets: Vehicle
+
+china_ecmdisable:
+	Inherits: china_ecmcharge
+	Burst: 1
+	Report: vfrelo2a.aud
+	Warhead@2Ext: GrantExternalCondition
+		Condition: empdisable
+		Duration: 200
+		Range: 768
+		ValidTargets: Vehicle
+
+china_infernocannon:
+	Inherits: ArtilleryShell
+	ReloadDelay: 125
+	MinRange: 1280
+	Range: 12288
+	Report: vinfweaa.wav, vinfweab.wav, vinfweac.wav
+	TargetActorCenter: true
+	Projectile: Bullet
+		Speed: 350
+		TrailImage: fb2
+		Image: FB1
+	Warhead@1Dam: SpreadDamage
+		Spread: 0c341
+		Damage: 4000
+	Warhead@3Eff: CreateEffect
+		Explosions: napalm
+		ImpactSounds: firebl3.aud
+	Warhead@Shr: FireShrapnel
+		InvalidTargets: FireImmune
+		Weapon: china_infernocannonc
+		Amount: 1
+
+china_infernocannonc:
+	Inherits: ^GeneralsCopy_Flamer  # A143 row 26: was Flamer
+	Inherits@Rad: CHFlameRadiation
+	Burst: 1
+	Range: 1536
+	Warhead@1Dam: TargetDamage
+	Projectile: InstantHit
+		Inaccuracy: 512
+
+china_infernocannonblue:
+	Inherits: china_infernocannon
+	Inherits@Rad: CHFlameRadiation
+	Projectile: Bullet
+		Speed: 384
+		TrailImage: blue_fb2
+		Image: blue_fb1
+	Warhead@1Dam: SpreadDamage
+		Damage: 6000
+	Warhead@3Eff: CreateEffect
+		Explosions: blue_building
+	Warhead@Shr: FireShrapnel
+		InvalidTargets: FireImmune
+		Weapon: china_infernocannoncblue
+		Amount: 2
+
+china_infernocannoncblue:
+	Inherits: ^GeneralsCopy_Flamer  # A143 row 26: was Flamer
+	Inherits@Rad: china_flameradiationb
+	Burst: 1
+	Range: 1536
+	Projectile: InstantHit
+		Inaccuracy: 512
+	Warhead@1Dam: TargetDamage
+	Warhead@3Eff: CreateEffect
+		Image: generals_seq_explosion
+		Explosions: citywatersplash
+
+china_guardriflegarrison:
+	Inherits: ^GeneralsCopy_CHGuardRifle  # A143 row 26: was CHGuardRifle
+
+
+	# ZH parity: no air targeting
+	Warhead@Bullet_Medium_Flat:
+		ValidTargets: Ground, Water
+
+	# ZH parity: no air targeting
+	Warhead@Effect:
+		ValidTargets: Ground, Ship
+
+	# ZH parity: no air targeting
+	Warhead@Concrete:
+		ValidTargets: Ground, Water
+
+china_flametower:
+	Inherits: china_dragonflamer
+	Burst: 1
+	ReloadDelay: 6
+	Range: 6144
+	Projectile: Bullet
+		Speed: 200
+		TrailImage: fb2
+		Image: fb3
+		Inaccuracy: 512
+	Warhead@1Dam: SpreadDamage
+		Damage: 2000
+
+
+china_empmig:
+	Range: 1536
+	ReloadDelay: 40
+	Report: chute1.aud
+	Projectile: GravityBomb
+		Image: PARABOMB
+		Velocity: 0, 0, -64
+		Acceleration: 0, 0, 0
+		Shadow: true
+		ValidTargets: Ground, Water
+	Warhead@2Smu: LeaveSmudge
+		SmudgeType: Crater
+		InvalidTargets: Vehicle, Structure, wall, Husk
+	Warhead@1Dam: SpreadDamage
+		Damage: 3000
+		DamageTypes: Prone50Percent, TriggerProne, ElectricityDeath
+		Spread: 1c512
+		ValidTargets: Ground, Water
+		Versus:
+			None: 10
+			Wood: 96
+			Light: 160
+			Medium: 200
+			Heavy: 250
+			Concrete: 45
+	Warhead@3Eff: CreateEffect
+		Explosions: pulse_explosion_small
+		ExplosionPalette: tseffect
+		ImpactActors: false
+	Warhead@2Con: GrantExternalCondition
+		Condition: empdisable
+		Duration: 300
+		Range: 2560
+		ValidTargets: Ground, Water
+	Warhead@3Con: GrantExternalCondition
+		Condition: disabled
+		Duration: 300
+		Range: 2560
+		ValidTargets: Building, Structure
+
+
+china_ramjetturret:
+	Inherits: ^Warhead_Demolition_Light
+	ReloadDelay: 75
+	Range: 7680
+	Warhead@1Dam: SpreadDamage
+		Spread: 512
+		Damage: 25600
+		Versus:
+			None: 55
+			Wood: 40
+			Light: 100
+			Medium: 85
+			Heavy: 70
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, SmallExplosionDeath
+	Burst: 2
+	BurstDelays: 5
+	Inherits@2: ^Projectile_Grenade_Light
+	Inherits@3: ^Effect_Demolition_Light
+	MinRange: 512
+	Projectile: Bullet
+		Speed: 264
+		Blockable: false
+		Inaccuracy: 0c512
+		LaunchAngle: 50
+		ContrailLength: 10
+	ValidTargets: Ground
+	Warhead@3Eff: CreateEffect
+		Explosions: small_poof
+
+
+china_gattlingapc:
+	Inherits: china_gattlingtank
+	ReloadDelay: 12
+
+china_radtank:
+	InvalidTargets: Water, RadiationImmune
+	ReloadDelay: 6
+	Range: 5120
+	Projectile: RadBeam
+		Amplitude: 250
+		WaveLength: 360
+		Color: FF8000
+	Warhead@1Dam: SpreadDamage
+		Spread: 384
+		Damage: 333
+		InvalidTargets: wall, Husk, RadiationImmune
+		Versus:
+			None: 200
+			Light: 60
+			Medium: 45
+			Heavy: 30
+			Wood: 40
+			Concrete: 30
+		DamageTypes: Prone100Percent, TriggerProne, DefaultDeath
+	Warhead@3Eff: CreateEffect
+	Warhead@Clear: SpreadDamage
+		Spread: 0c512
+		Damage: 5000
+		ValidTargets: Garrisoned
+		DamageTypes: Prone100Percent, TriggerProne, DefaultDeath
+	Warhead@Radiation: CreateTintedCells
+		Spread: 0c512
+		Falloff: 100, 75, 50
+		Level: 5
+		LayerName: genradiation
+
+china_radtankdropbarrels:
+	ReloadDelay: 750
+	Range: 128
+	ValidTargets: Ground
+	Warhead@1Dam: SpreadDamage
+		Spread: 2c0
+		Delay: 40
+		Damage: 8000
+		ValidTargets: Ground
+		InvalidTargets: Structure, wall, Husk, RadiationImmune
+		Versus:
+			None: 100
+			Light: 30
+			Medium: 15
+			Heavy: 10
+			Wood: 10
+			Concrete: 10
+	Warhead@Radiation: CreateTintedCells
+		Spread: 2c0
+		Delay: 40
+		Falloff: 100, 75, 50
+		Level: 100
+		LayerName: genradiation
+	Warhead@3Eff: CreateEffect
+		Image: generals_seq_explosion
+		Explosions: radbarreldrop
+	Warhead@Effect: CreateEffect
+		Explosions: napalm
+		Delay: 40
+
+
+china_siegecannon:
+	Inherits: usa_howitzer
+	Projectile: Bullet
+		Speed: 130
+	Warhead@1Dam: SpreadDamage
+		Spread: 0c512
+		Damage: 11000
+	Warhead@Radiation: CreateTintedCells
+		Spread: 1c0
+		Falloff: 100, 75, 50
+		Level: 90
+		LayerName: genradiation
+
+
+china_devastator:
+	Inherits: china_nukecannon
+	ReloadDelay: 85
+	Burst: 2
+	BurstDelays: 12
+	Range: 6144
+	MinRange: 0
+	Report: vnukweaa.wav
+	TargetActorCenter: true
+	Projectile: Bullet
+		ContrailLength: 30
+		Speed: 170
+		LaunchAngle: 20
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c0
+		Damage: 11500
+	Warhead@3Radiation: CreateTintedCells
+		Spread: 1c0
+		Level: 175
+
+china_buratino:
+	Inherits: generals_firerockets
+	Burst: 8
+	BurstDelays: 4
+	ReloadDelay: 64
+	Range: 12800
+	Report: irpgweaa.wav, irpgweab.wav, irpgweac.wav, irpgwead.wav, irpgweae.wav
+	ValidTargets: Ground, Air
+	Projectile: Missile
+		HorizontalRateOfTurn: 1
+		VerticalRateOfTurn: 1
+		LockOnProbability: 0
+		Inaccuracy: 2560
+		RangeLimit: 16c0
+	Warhead@1Dam: SpreadDamage
+		ValidTargets: Ground, Air
+		Spread: 512
+		Damage: 5120
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+
+china_anviltank:
+	ReloadDelay: 25
+	Range: 0
+	Projectile: InstantExplode
+	Warhead@3Dam: SpreadDamage
+		Spread: 3c0
+		Damage: 5000
+	Warhead@1Shake: ShakeScreen
+		Duration: 20
+		Intensity: 3
+		Multiplier: 1,1
+	Warhead@1Con: GrantExternalCondition
+		Condition: empdisable
+		Duration: 25
+		Range: 3840
+		ValidTargets: Ground, Water
+	Warhead@2Con: GrantExternalCondition
+		Condition: disabled
+		Duration: 25
+		Range: 3840
+		ValidTargets: Building, Structure
+
+
+china_siegesoldier:
+	Inherits: usa_mortarhumvee
+	MinRange: 3072
+	ReloadDelay: 175
+
+china_siegesoldier_nuke:
+	Inherits: china_siegesoldier
+	Warhead@3Radiation: CreateTintedCells
+		Spread: 1c768
+		Level: 100
+		LayerName: genradiation
+
+
+china_badger:
+	Inherits: usa_tomahawk
+	Range: 3072
+	ReloadDelay: 800
+	Warhead@1Dam: SpreadDamage
+		Damage: 15000
+		Spread: 2c512
+	Warhead@2ClustF: FireShrapnel
+		InvalidTargets: FireImmune
+		Weapon: china_infernocannonc
+		Amount: 8
+	Warhead@Effect: CreateEffect
+		Explosions: napalm
+		ImpactSounds: firebl3.aud
+	Warhead@3Eff: CreateEffect
+		Image: generals_seq_explosion
+		Explosions: schnukeexplosion
+		ExplosionPalette: effect
+		ImpactSounds: firebl3.aud
+	-Warhead@2Sec:
+
+
+china_guardrifle:
+	Inherits: ^GeneralsCopy_CHGuardRifle  # A143 row 26: was CHGuardRifle
+	# ZH parity fork: redguard rifle cannot target air
+	Warhead@Bullet_MediumFlatCompatibility:
+		ValidTargets: Ground, Water
+	Warhead@Effect:
+		ValidTargets: Ground, Ship
+	Warhead@Concrete:
+		ValidTargets: Ground, Water
+
+# D33-ARMOR-OVERRIDES begin: retail Versus percentages for weapons defined upstream (tools/fix-armor-overrides.py)
+china_battlemastercannon:
+	Warhead@1Dam: SpreadDamage
+		Versus:
+			Wood: 100
+			Heavy: 100
+			Concrete: 100
+			Flak: 10
+			Medium: 100
+			None: 10
+
+china_gattlingturret:
+	Warhead@1Dam: SpreadDamage
+		Versus:
+			Medium: 10
+			Heavy: 10
+# D33-ARMOR-OVERRIDES end
+
+# D37-AUDIO-OVERRIDES begin: retail fire sounds for weapons defined upstream (tools/wire-weapon-fire-sounds.py)
+generals_genawp:
+	Report: ijarwe1a.wav
+# D37-AUDIO-OVERRIDES end
+
+
+# A143 row 26: copy of RA2KirovBomb (another theme's weapon), so the pack does not name it
+generals_ra2kirovbomb:
+	ValidTargets: Ground, Water
+	ReloadDelay: 50
+	Range: 2500
+	TargetActorCenter: true
+	Warhead@Demolition_Heavy: AreaDamage
+		ValidRelationships: Ally, Neutral, Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Ground, Ship
+		Spread: 800
+		Damage: 80000
+		Falloff: 100, 45, 18, 6, 0
+		Versus:
+			HAZMAT: 62
+			COMPOSITE: 100
+			BLAST: 42
+			REFLECTOR: 75
+			ARMOR: 70
+			Shield: 178
+			Wood: 200
+			Steel: 171
+			None: 161
+			AntiAirBuilding: 157
+			AntiAirInfantry: 155
+			Flak: 150
+			Concrete: 144
+			Plate: 133
+			ShipLight: 130
+			AntiAirShip: 120
+			ShipHeavy: 118
+			ShipSuperheavy: 118
+			CyborgLight: 117
+			CyborgMedium: 112
+			ShipMedium: 110
+			CyborgHeavy: 104
+			SubmarineHeavy: 98
+			FlyingInfantry: 97
+			SubmarineLight: 95
+			Scout: 90
+			Light: 85
+			Medium: 84
+			AntiAirVehicle: 84
+			Fighter: 83
+			Heavy: 82
+			Superheavy: 81
+			Bomber: 74
+			CyborgHeroic: 70
+			Helicopter: 67
+			Heroic: 60
+			Spaceship: 59
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PercentageScale: 10000
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 35
+			Wood: 25
+			Steel: 24
+			Concrete: 23
+			AntiAirBuilding: 23
+			None: 22
+			Flak: 21
+			AntiAirInfantry: 21
+			ShipLight: 21
+			Plate: 20
+			AntiAirShip: 20
+			Heroic: 19
+			CyborgLight: 19
+			ShipMedium: 19
+			ShipHeavy: 19
+			Scout: 18
+			CyborgMedium: 18
+			ShipSuperheavy: 18
+			Light: 17
+			CyborgHeavy: 17
+			SubmarineLight: 17
+			Medium: 16
+			FlyingInfantry: 16
+			CyborgHeroic: 16
+			AntiAirVehicle: 16
+			SubmarineHeavy: 16
+			Heavy: 15
+			Superheavy: 14
+			Fighter: 13
+			Bomber: 12
+			Helicopter: 11
+			Spaceship: 10
+	Warhead@Glow: GlowImpact
+		Color: FFB84D
+		Scale: 0.8
+		FadeFrames: 15
+	Warhead@Smudge: LeaveSmudge
+		SmudgeType: Crater
+		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
+	Warhead@DuneRock: LeaveSmudge
+		SmudgeType: RockCrater
+		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
+	Warhead@DuneSand: LeaveSmudge
+		SmudgeType: SandCrater
+		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
+	Warhead@RA2Crater: LeaveSmudge
+		SmudgeType: RA2Crater
+		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
+	Warhead@Effect: CreateEffect
+		Explosions: ra2_verylarge_clsn
+		ImpactSounds: expnew13.wav
+		ValidTargets: Ground, Air, Water
+		ExplosionPalette: ra2effect
+	Warhead@EffectAir: CreateEffect
+		Explosions: big_explosion_air
+		ImpactSounds: kaboom25.aud
+		ImpactActors: false
+		ValidTargets: Air
+	Warhead@ShieldHit: GrantExternalCondition
+		Condition: shieldhit
+		Duration: 12
+		Range: 1250
+		ValidTargets: Shielded
+	Warhead@Concrete: DamagesConcrete
+		Damage: 200
+	Warhead@ShieldHitEffect: CreateEffect
+		ImpactSounds: shielded_shell_hit1.wav, shielded_shell_hit2.wav, shielded_shell_hit3.wav, shielded_shell_hit4.wav
+		ValidTargets: Shielded
+	Warhead@EffectWater: CreateEffect
+		Explosions: ra2_small_watersplash
+		ExplosionPalette: ra2effect
+		ImpactSounds: gexpwasa.wav
+		ValidTargets: Water, Underwater
+		InvalidTargets: Ship, Structure, Bridge
+	Report: vkiratta.wav
+	Projectile: GravityBomb
+		Velocity: 0, 0, -50
+		Acceleration: 0, 0, -10
+		Image: ra2zbomb
+		Palette: playerra2
+		IsPlayerPalette: true
+		Shadow: True
+
+# A143 row 26: ^GeneralsCopy_tpl_Effect_Clsn_VeryLarge_RA2, the merged node of ^Effect_Clsn_VeryLarge_RA2 (another theme's weapon), so the pack does not inherit from that theme
+^GeneralsCopy_tpl_Effect_Clsn_VeryLarge_RA2:
+	Inherits: ^Effect_MissileAP_Heavy
+	Warhead@Effect: CreateEffect
+		Explosions: ra2_verylarge_clsn
+		ExplosionPalette: ra2effect
+		ImpactSounds: expnew13.wav
+		ValidTargets: Ground, Air, Water
+	Warhead@EffectWater: CreateEffect
+		Explosions: ra2_small_watersplash
+		ExplosionPalette: ra2effect
+		ImpactSounds: gexpwasa.wav
+		ValidTargets: Water, Underwater
+		InvalidTargets: Ship, Structure, Bridge
+
+# A143 row 26: ^GeneralsCopy_RA2KirovBomb, the merged node of RA2KirovBomb (another theme's weapon), so the pack does not inherit from that theme
+^GeneralsCopy_RA2KirovBomb:
+	Inherits@wh: ^Warhead_Demolition_Heavy
+	Inherits@fx: ^GeneralsCopy_tpl_Effect_Clsn_VeryLarge_RA2
+	ReloadDelay: 50
+	Range: 2500
+	Report: vkiratta.wav
+	TargetActorCenter: true
+	Projectile: GravityBomb
+		Velocity: 0, 0, -50
+		Acceleration: 0, 0, -10
+		Image: ra2zbomb
+		Palette: playerra2
+		IsPlayerPalette: true
+		Shadow: True
+	Warhead@Demolition_Heavy:
+		ValidTargets: Ground, Ship
+		Damage: 80000
+		Spread: 800
+
+# A143 row 26: ^GeneralsCopy_Flamer, the merged node of Flamer (another theme's weapon), so the pack does not inherit from that theme
+^GeneralsCopy_Flamer:
+	Inherits@wh: ^Warhead_Flame_Light
+	Inherits@proj: ^Projectile_Flame_Light
+	Inherits@fx: ^Effect_Flame_Light
+	ReloadDelay: 35
+	Burst: 15
+	BurstDelays: 1
+	Range: 3603
+	StartBurstReport: flamer2.aud
+	Projectile: Bullet
+		Speed: 150
+		TrailImage: fb4
+		Image: fb3
+		LaunchAngle: 60
+		Inaccuracy: 850
+	Warhead@Flame_Light:
+		Damage: 2000
+
+# A143 row 26: ^GeneralsCopy_RA2MindControl, the merged node of RA2MindControl (another theme's weapon), so the pack does not inherit from that theme
+^GeneralsCopy_RA2MindControl:
+	ReloadDelay: 75
+	Report: iyurat1a.wav
+	Range: 7000
+	TargetActorCenter: true
+	ValidTargets: MindControl
+	InvalidTargets: Hero, MCImmune
+	Projectile: InstantHit
+	Warhead@1Dam: TargetDamage
+		Damage: 0
+
+# Retail impact sounds for Generals weapons that played another game's clip (tools/wire-retail-impact-sounds.py, A14, D78).
+# Every warhead with ImpactSounds gets the retail clips; the template warheads are exclusive by target type (ground, water, air).
+china_battlemastercannon:
+	Warhead@3Eff:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffWater:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+china_infernocannon:
+	Warhead@3Eff:
+		ImpactSounds: gexpfira.wav, gexpfirb.wav, gexpfirc.wav
+
+china_infernocannonblue:
+	Warhead@3Eff:
+		ImpactSounds: gexpfira.wav, gexpfirb.wav, gexpfirc.wav
+
+china_migweapon:
+	Warhead@3Eff:
+		ImpactSounds: gexpfira.wav, gexpfirb.wav, gexpfirc.wav
+	Warhead@4EffAir:
+		ImpactSounds: gexpfira.wav, gexpfirb.wav, gexpfirc.wav
+
+china_tankhuntermissile:
+	Warhead@3Eff:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+china_overlordcannon:
+	Warhead@3Eff:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffWater:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+china_overlordcannonnuclear:
+	Warhead@3Eff:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffWater:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+
+china_superlotusdisable:
+	Range: 12288
+
+china_superlotuscharge:
+	Range: 12288
+
+# tools/fix-officer-retail-report-r24.py, 2026-12-05. The China officer plays retail's RedGuardWeapon clips (ChinaOfficerMachineGun FireSound); the clip list only, nothing else of the weapon changes.
+china_emp_bomb:
+	ReloadDelay: 800
+	Range: 1024
+	Report: chute1.aud
+	Projectile: GravityBomb
+		Image: PARABOMB
+		OpenSequence: open
+		Velocity: 0, 0, -86
+		Acceleration: 0, 0, 0
+		Shadow: False
+	Warhead@1KillAircraft: SpreadDamage
+		Spread: 6c0
+		Falloff: 100, 100
+		Damage: 50000
+		ValidTargets: Air
+		DamageTypes: SmallExplosionDeath
+	Warhead@3Eff: CreateEffect
+		Explosions: pulse_explosion
+		ExplosionPalette: tseffect
+		ImpactSounds: ptesto00.aud
+		ImpactActors: false
+	Warhead@2Con: GrantExternalCondition
+		Condition: empdisable
+		Duration: 250
+		Range: 6144
+		ValidTargets: Ground, Air, Water
+
+china_minebomb:
+	ReloadDelay: 100
+	Range: 1024
+	Report: chute1.aud
+	Projectile: InstantExplode
+	Warhead@1: FireCluster
+		Weapon: china_minespawner
+		Dimensions: 5,5
+		Footprint: __X__ _XXX_ XXXXX _XXX_ __X__
+		ValidTargets: Ground, Air, Water
+
+china_retaildeath_fx_nukegla:
+	Range: 1c0
+	Warhead@snd: CreateEffect
+		ImpactSounds: gexpnuka.wav
+
+china_retaildeath_fx_gattlingexplosiononefinal:
+	Range: 1c0
+	Warhead@snd: CreateEffect
+		ImpactSounds: vgendieg.wav, vgendieh.wav, vgendiei.wav, vgendiej.wav, vgendiek.wav, vgendiel.wav
+
+china_retaildeath_fx_supplytruckexplosiononefinal:
+	Range: 1c0
+	Warhead@snd: CreateEffect
+		ImpactSounds: vgendieg.wav, vgendieh.wav, vgendiei.wav, vgendiej.wav, vgendiek.wav, vgendiel.wav
+
+china_retaildeath_fx_dragontankdeathexplosionfinal:
+	Range: 1c0
+	Warhead@snd: CreateEffect
+		ImpactSounds: vgendieg.wav, vgendieh.wav, vgendiei.wav, vgendiej.wav, vgendiek.wav, vgendiel.wav
+
+china_retaildeath_fx_overlordexplosiononefinal:
+	Range: 1c0
+	Warhead@snd: CreateEffect
+		ImpactSounds: vgendieg.wav, vgendieh.wav, vgendiei.wav, vgendiej.wav, vgendiek.wav, vgendiel.wav
+
+china_retaildeath_fx_chinavehiclenukecannondeathexplosion:
+	Range: 1c0
+	Warhead@snd: CreateEffect
+		ImpactSounds: gexpnuka.wav
+
+china_mignuke:
+	Projectile: Missile
+		PointDefenseTypes: Missile
+
+china_tankhuntermissile:
+	Projectile: Missile
+		PointDefenseTypes: Missile
+
+china_tankhunteroverlord:
+	Projectile: Missile
+		PointDefenseTypes: Missile
+
+china_battlemastercannon:
+	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
+
+china_dragonflamer:
+	Warhead@Flame_Light: AreaDamage
+		DamageTypes: Prone75Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@1Dam: SpreadDamage
+		DamageTypes: FireDeath, Incendiary
+
+china_dragonflamerblue:
+	Warhead@Flame_Light: AreaDamage
+		DamageTypes: Prone75Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@1Dam: SpreadDamage
+		DamageTypes: FireDeath, Incendiary
+
+china_ecmdisable:
+	Warhead@1Dam: TargetDamage
+		DamageTypes: BulletDeath
+
+china_gattlingtank:
+	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
+
+china_gattlingtankaa:
+	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
+
+china_helixmg:
+	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
+
+china_migweapon:
+	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+
+china_minigunnergatling:
+	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
+
+china_minigunnergatlingaa:
+	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
+
+china_tankhuntermissile:
+	Warhead@Percentage: AreaDamagePercentage
+		DamageTypes: Prone100Percent, TriggerProne, ExplosionDeath
+
+china_overlordcannon:
+	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
+
+china_guardrifle:
+	Warhead@Bullet_MediumFlatCompatibility: AreaDamage
+		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
+
+china_battlemastercannonnuclear:
+	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
+
+china_overlordcannonnuclear:
+	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
+
+china_nukecannon:
+	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone100Percent, TriggerProne, ExplosionDeath
+
+china_nukecannonneutron:
+	Warhead@Concussion_MediumFlatCompatibility: AreaDamage
+		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
+	Warhead@1Dam: SpreadDamage
+		DamageTypes: Prone100Percent, TriggerProne, BulletDeath
+	Warhead@3Clear: SpreadDamage
+		DamageTypes: Prone100Percent, TriggerProne, BulletDeath
+
+china_battlemastercannon:	# stock BattleMasterTankGun
+	Range: 5120
+
+china_battlemastercannonnuclear:	# stock BattleMasterTankGun
+	Range: 5120
+
+china_battlemastercannonnuclear_tank_battlemastertankgun:	# stock Tank_BattleMasterTankGun
+	Inherits: china_battlemastercannonnuclear
+	Range: 5120
+	Burst: 3
+	BurstDelays: 15
+	ReloadDelay: 60
+	Warhead@1Dam:
+		Damage: 4800
+		Versus:
+			Flak: 10
+			None: 10
+			Wood: 100
+
+china_battlemastercannon_tank_battlemastertankgun:	# stock Tank_BattleMasterTankGun
+	Inherits: china_battlemastercannon
+	Range: 5120
+	Burst: 3
+	BurstDelays: 15
+	ReloadDelay: 60
+	Warhead@1Dam:
+		Damage: 4800
+		Versus:
+			Flak: 10
+			None: 10
+			Wood: 100
+
+china_dragonflamer:	# stock DragonTankFlameWeapon
+	-Warhead@Flame_Light:
+	Range: 2560
+	Burst: 30
+	BurstDelays: 1
+	ReloadDelay: 1
+	Warhead@1Dam:
+		Damage: 1200
+
+china_dragonflamerblue_gen:	# stock DragonTankFlameWeaponUpgraded
+	Inherits: china_dragonflamerblue
+	-Warhead@Flame_Light:
+	Range: 2560
+	Burst: 1
+	ReloadDelay: 1
+	Warhead@1Dam:
+		Damage: 1500
+		Versus:
+			Flak: 150
+			None: 150
+			Wood: 50
+
+china_gattlingtank:	# stock GattlingTankGun
+	ReloadDelay: 12
+	Warhead@1Dam:
+		Damage: 1800
+
+china_gattlingtankaa:	# stock GattlingTankGunAir
+	Range: 11946
+	ReloadDelay: 12
+	Warhead@1Dam:
+		Damage: 1440
+		Versus:
+			Wood: 50
+
+china_gattlingturret:	# stock GattlingBuildingGun
+	-Warhead@Percentage:
+	Range: 7679
+	ReloadDelay: 8
+	Warhead@1Dam:
+		Damage: 1200
+		Versus:
+			Wood: 10
+
+china_gattlingturret_aa:	# stock GattlingBuildingGunAir
+	Range: 13652
+	ReloadDelay: 8
+	Warhead@1Dam:
+		Damage: 600
+		Versus:
+			Wood: 50
+
+china_gattlingturret_helixminigunweapon:	# stock HelixMinigunWeapon
+	Inherits: china_gattlingturret
+	Range: 3925
+	Warhead@1Dam:
+		Damage: 720
+		Versus:
+			Flak: 100
+			None: 100
+			Wood: 50
+
+china_helixmg:	# stock HelixMinigunWeapon
+	Range: 3925
+	Warhead@1Dam:
+		Damage: 720
+
+china_infernocannon:	# stock InfernoCannonGun
+	-Warhead@Concussion_Medium_Flat:
+	-Warhead@Concrete:
+	Range: 10239
+	ReloadDelay: 120
+	Warhead@1Dam:
+		Damage: 3600
+
+china_infernocannonblue:	# stock InfernoCannonGunUpgraded
+	Range: 10239
+	ReloadDelay: 120
+	Warhead@1Dam:
+		Damage: 3600
+
+china_migweapon:	# stock NapalmMissileWeapon
+	-Warhead@Percentage:
+	Range: 10922
+	Warhead@1Dam:
+		Damage: 9000
+		Versus:
+			None: 100
+
+china_migweaponblue:	# stock BlackNapalmMissileWeapon
+	Range: 10922
+	Warhead@1Dam:
+		Damage: 9000
+		Versus:
+			None: 100
+
+china_minigunnergatling:	# stock Infa_MiniGunnerGun
+	Range: 4266
+	ReloadDelay: 15
+	Warhead@1Dam:
+		Damage: 1200
+
+china_minigunnergatlingaa:	# stock Infa_MiniGunnerGun
+	Range: 4266
+	ReloadDelay: 15
+	Warhead@1Dam:
+		Damage: 1200
+
+china_nukecannon:	# stock NukeCannonGun
+	-Warhead@Concussion_Medium_Flat:
+	-Warhead@Concrete:
+	-Warhead@Percentage:
+	Range: 11946
+	ReloadDelay: 300
+	Warhead@1Dam:
+		Damage: 48000
+
+china_tankhunterbomb_gen:	# stock TNTDetonationWeapon (damage and Versus only, tools/a93_explicit_pairs.py)
+	Inherits: china_tankhunterbomb
+	-Warhead@Demolition_Heavy_Flat:
+	-Warhead@Concrete:
+	-Warhead@CollapsedTanyaBombCannonAP_LightPercentage:
+	-Warhead@CollapsedTanyaBombCannonHE_HeavyPercentage:
+	-Warhead@CollapsedTanyaBombCannonHE_MediumPercentage:
+	-Warhead@CollapsedTanyaBombConcussion_MediumPercentage:
+	-Warhead@CollapsedTanyaBombDemolition_HeavyPercentage:
+	-Warhead@CollapsedTanyaBombDemolition_LightPercentage:
+	Warhead@1Dam:
+		Damage: 60000
+		Versus:
+			Flak: 100
+			None: 100
+			Wood: 100
+
+china_tankhuntermissile:	# stock ChinaInfantryTankHunterMissileLauncher
+	-Warhead@Percentage:
+	Range: 5973
+	ReloadDelay: 30
+	Warhead@1Dam:
+		Damage: 4800
+
+china_overlordcannon:	# stock OverlordTankGun
+	Range: 5973
+	BurstDelays: 9
+	ReloadDelay: 60
+	Warhead@1Dam:
+		Damage: 9600
+
+china_overlordcannonnuclear:	# stock OverlordTankGun
+	Range: 5973
+	BurstDelays: 9
+	ReloadDelay: 60
+	Warhead@1Dam:
+		Damage: 9600
+
+china_guardrifle:	# stock RedguardMachineGun
+	-Warhead@Concrete:
+	Range: 3413
+	ReloadDelay: 30
+	Warhead@Bullet_MediumFlatCompatibility:
+		Damage: 1800
+		Versus:
+			Flak: 100
+			None: 100
+			Wood: 50
+
+china_tankhunterattach1:	# carrier pointed at the Generals copy (tools/a93_explicit_pairs.py)
+	Warhead@1:
+		Weapon: china_tankhunterbomb_gen
+
+china_tankhunterattach2:	# carrier pointed at the Generals copy (tools/a93_explicit_pairs.py)
+	Warhead@1:
+		Weapon: china_tankhunterbomb_gen
+
+china_battlemastercannonnuclear:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 114
+			GenAntiAirVehicle_Light: 114
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 90
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 57
+			GenComancheArmor_Light: 114
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 100
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 114
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 114
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 114
+			GenTruckArmor_Medium: 100
+
+china_gattlingtank:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 240
+			GenAntiAirVehicle_Light: 100
+			GenAntiAirVehicle_Medium: 500
+			GenAvengerArmor_Heavy: 500
+			GenBaseDefenseArmor_Heavy: 250
+			GenBattleBusTruckArmor_Heavy: 250
+			GenChinookArmor_Heavy: 500
+			GenChinookArmor_Light: 100
+			GenComancheArmor_Light: 240
+			GenDragonTankArmor_Medium: 250
+			GenFireBaseArmor_Heavy: 300
+			GenInvulnerableArmor_Heavy: 10
+			GenStingerSiteArmor_Heavy: 300
+			GenStructureArmorInternetCenter_Heavy: 100
+			GenStructureArmorTough_Concrete: 40
+			GenStructureArmor_Concrete: 40
+			GenStructureArmor_Heavy: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 20
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 500
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 500
+
+china_gattlingtankaa:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 240
+			GenAntiAirVehicle_Light: 100
+			GenAntiAirVehicle_Medium: 500
+			GenAvengerArmor_Heavy: 500
+			GenBaseDefenseArmor_Heavy: 500
+			GenBattleBusTruckArmor_Heavy: 250
+			GenChinookArmor_Heavy: 500
+			GenChinookArmor_Light: 100
+			GenComancheArmor_Light: 240
+			GenDragonTankArmor_Medium: 250
+			GenFireBaseArmor_Heavy: 500
+			GenInvulnerableArmor_Heavy: 10
+			GenStingerSiteArmor_Heavy: 500
+			GenStructureArmorInternetCenter_Heavy: 500
+			GenStructureArmorTough_Concrete: 200
+			GenStructureArmor_Concrete: 200
+			GenStructureArmor_Heavy: 500
+			GenTankArmor_Heavy: 250
+			GenTankArmor_Light: 50
+			GenTankArmor_Medium: 250
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 500
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 500
+
+china_gattlingturret:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 240
+			GenAntiAirVehicle_Light: 100
+			GenAntiAirVehicle_Medium: 500
+			GenAvengerArmor_Heavy: 500
+			GenBaseDefenseArmor_Heavy: 250
+			GenBattleBusTruckArmor_Heavy: 250
+			GenChinookArmor_Heavy: 500
+			GenChinookArmor_Light: 100
+			GenComancheArmor_Light: 240
+			GenDragonTankArmor_Medium: 250
+			GenFireBaseArmor_Heavy: 300
+			GenInvulnerableArmor_Heavy: 10
+			GenStingerSiteArmor_Heavy: 300
+			GenStructureArmorInternetCenter_Heavy: 100
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 20
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 500
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 500
+
+china_gattlingturret_aa:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 133
+			GenAntiAirVehicle_Light: 56
+			GenAntiAirVehicle_Medium: 62
+			GenAvengerArmor_Heavy: 71
+			GenBaseDefenseArmor_Heavy: 71
+			GenBattleBusTruckArmor_Heavy: 36
+			GenChinookArmor_Heavy: 71
+			GenChinookArmor_Light: 56
+			GenComancheArmor_Light: 133
+			GenDragonTankArmor_Medium: 31
+			GenFireBaseArmor_Heavy: 71
+			GenInvulnerableArmor_Heavy: 1
+			GenStingerSiteArmor_Heavy: 71
+			GenStructureArmorInternetCenter_Heavy: 71
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 71
+			GenTankArmor_Heavy: 36
+			GenTankArmor_Light: 28
+			GenTankArmor_Medium: 31
+			GenToxinTruckArmor_Light: 56
+			GenTruckArmor_Heavy: 71
+			GenTruckArmor_Light: 56
+			GenTruckArmor_Medium: 62
+
+china_gattlingturret_helixminigunweapon:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 200
+			GenAntiAirVehicle_Light: 100
+			GenAntiAirVehicle_Medium: 500
+			GenAvengerArmor_Heavy: 500
+			GenBaseDefenseArmor_Heavy: 500
+			GenBattleBusTruckArmor_Heavy: 250
+			GenChinookArmor_Heavy: 500
+			GenChinookArmor_Light: 100
+			GenComancheArmor_Light: 200
+			GenDragonTankArmor_Medium: 250
+			GenFireBaseArmor_Heavy: 500
+			GenInvulnerableArmor_Heavy: 10
+			GenStingerSiteArmor_Heavy: 500
+			GenStructureArmorInternetCenter_Heavy: 500
+			GenStructureArmorTough_Concrete: 500
+			GenStructureArmor_Concrete: 500
+			GenStructureArmor_Heavy: 500
+			GenTankArmor_Heavy: 250
+			GenTankArmor_Light: 50
+			GenTankArmor_Medium: 250
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 500
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 500
+
+china_helixmg:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 200
+			GenAntiAirVehicle_Light: 100
+			GenAntiAirVehicle_Medium: 143
+			GenAvengerArmor_Heavy: 200
+			GenBaseDefenseArmor_Heavy: 200
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 200
+			GenChinookArmor_Light: 100
+			GenComancheArmor_Light: 200
+			GenDragonTankArmor_Medium: 71
+			GenFireBaseArmor_Heavy: 200
+			GenInvulnerableArmor_Heavy: 4
+			GenStingerSiteArmor_Heavy: 200
+			GenStructureArmorInternetCenter_Heavy: 200
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 200
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 50
+			GenTankArmor_Medium: 71
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 200
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 143
+
+china_infernocannon:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+
+china_infernocannonblue:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+
+china_migweapon:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 25
+			GenAntiAirVehicle_Light: 30
+			GenAntiAirVehicle_Medium: 30
+			GenAvengerArmor_Heavy: 23
+			GenBaseDefenseArmor_Heavy: 25
+			GenBattleBusTruckArmor_Heavy: 75
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 100
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 40
+			GenInvulnerableArmor_Heavy: 1
+			GenStingerSiteArmor_Heavy: 40
+			GenStructureArmorInternetCenter_Heavy: 100
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+
+china_migweaponblue:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+
+china_minigunnergatling:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 300
+			GenAntiAirVehicle_Light: 125
+			GenAntiAirVehicle_Medium: 500
+			GenAvengerArmor_Heavy: 250
+			GenBaseDefenseArmor_Heavy: 125
+			GenBattleBusTruckArmor_Heavy: 125
+			GenChinookArmor_Heavy: 250
+			GenChinookArmor_Light: 125
+			GenComancheArmor_Light: 300
+			GenDragonTankArmor_Medium: 250
+			GenFireBaseArmor_Heavy: 150
+			GenInvulnerableArmor_Heavy: 5
+			GenStingerSiteArmor_Heavy: 150
+			GenStructureArmorInternetCenter_Heavy: 50
+			GenStructureArmorTough_Concrete: 167
+			GenStructureArmor_Concrete: 167
+			GenStructureArmor_Heavy: 50
+			GenTankArmor_Heavy: 50
+			GenTankArmor_Light: 25
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 125
+			GenTruckArmor_Heavy: 250
+			GenTruckArmor_Light: 125
+			GenTruckArmor_Medium: 500
+
+china_minigunnergatlingaa:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 109
+			GenAntiAirVehicle_Light: 45
+			GenAntiAirVehicle_Medium: 77
+			GenAvengerArmor_Heavy: 200
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 200
+			GenChinookArmor_Light: 45
+			GenComancheArmor_Light: 109
+			GenDragonTankArmor_Medium: 38
+			GenFireBaseArmor_Heavy: 120
+			GenInvulnerableArmor_Heavy: 4
+			GenStingerSiteArmor_Heavy: 120
+			GenStructureArmorInternetCenter_Heavy: 40
+			GenStructureArmorTough_Concrete: 167
+			GenStructureArmor_Concrete: 167
+			GenStructureArmor_Heavy: 40
+			GenTankArmor_Heavy: 40
+			GenTankArmor_Light: 9
+			GenTankArmor_Medium: 15
+			GenToxinTruckArmor_Light: 45
+			GenTruckArmor_Heavy: 200
+			GenTruckArmor_Light: 45
+			GenTruckArmor_Medium: 77
+
+china_nukecannon:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+
+china_tankhuntermissile:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 240
+			GenAntiAirVehicle_Light: 100
+			GenAntiAirVehicle_Medium: 50
+			GenAvengerArmor_Heavy: 50
+			GenBaseDefenseArmor_Heavy: 25
+			GenBattleBusTruckArmor_Heavy: 50
+			GenChinookArmor_Heavy: 25
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 240
+			GenDragonTankArmor_Medium: 20
+			GenFireBaseArmor_Heavy: 25
+			GenInvulnerableArmor_Heavy: 1
+			GenStingerSiteArmor_Heavy: 25
+			GenStructureArmorInternetCenter_Heavy: 50
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 50
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 200
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 40
+			GenTruckArmor_Heavy: 50
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 50
+
+china_overlordcannon:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 114
+			GenAntiAirVehicle_Light: 114
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 90
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 57
+			GenComancheArmor_Light: 114
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 100
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 114
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 114
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 114
+			GenTruckArmor_Medium: 100
+
+china_overlordcannonnuclear:
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 114
+			GenAntiAirVehicle_Light: 114
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 90
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 57
+			GenComancheArmor_Light: 114
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 100
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 114
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 114
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 114
+			GenTruckArmor_Medium: 100
+
+china_flametankexplode_gendeath0:
+	Inherits: FlametankExplode
+	-Warhead@Flame_Medium:
+	-Warhead@GroundFire:
+
+china_atomictankexplode2_gendeathsilent:  # stock deals no death damage in this case
+	Inherits: china_atomictankexplode2
+	-Warhead@1Dam:
+	-Warhead@2Eff:
+
+china_atomictankexplode2_gendeath_nucleartankdeathweapon:  # stock NuclearTankDeathWeapon (Weapon.ini 2773)
+	Inherits: china_atomictankexplode2
+	-Warhead@1Dam:
+	Warhead@GenDeathDam: SpreadDamage
+		Damage: 3000
+		Range: 0, 853, 854, 2560, 2561
+		Falloff: 100, 100, 40, 40, 0
+		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
+		Versus:
+			Flak: 100
+			None: 100
+			Wood: 100
+
+china_atomictankexplode_gendeath_nucleartankdeathweapon:  # stock NuclearTankDeathWeapon (Weapon.ini 2773)
+	Inherits: china_atomictankexplode
+	-Warhead@1Dam:
+	-Warhead@3Radiation:
+	Warhead@GenDeathDam: SpreadDamage
+		Damage: 3000
+		Range: 0, 853, 854, 2560, 2561
+		Falloff: 100, 100, 40, 40, 0
+		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
+		Versus:
+			Flak: 100
+			None: 100
+			Wood: 100
+
+china_atomictankexplode_gendeath_nuke_nucleartankdeathweapon:  # stock Nuke_NuclearTankDeathWeapon (Weapon.ini 7720)
+	Inherits: china_atomictankexplode
+	-Warhead@1Dam:
+	-Warhead@3Radiation:
+	Warhead@GenDeathDam: SpreadDamage
+		Damage: 13200
+		Range: 0, 2730, 2731, 3413, 3414
+		Falloff: 100, 100, 64, 64, 0
+		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
+		Versus:
+			Flak: 100
+			None: 100
+			Wood: 100
+
+china_atomicweapon_gendeath_chinapowerplantdeathweapon:  # stock ChinaPowerPlantDeathWeapon (Weapon.ini 2795)
+	Inherits: china_atomicweapon
+	-Warhead@1Dam:
+	-Warhead@3Radiation:
+	Warhead@GenDeathDam: SpreadDamage
+		Damage: 48000
+		Range: 0, 1707, 1708, 3413, 3414
+		Falloff: 100, 100, 12, 12, 0
+		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
+		Versus:
+			Flak: 100
+			None: 100
+			Wood: 100
+
+china_atomictankexplode_gendeath_nucleartankdeathweapon:  # stock NuclearTankDeathWeapon FireOCL OCL_RadiationFieldSmall
+	Warhead@GenField: SpawnActor
+		Actors: gen_field_radiationfieldsmall
+		Range: 1
+		ForceGround: true
+
+china_atomictankexplode_gendeath_nuke_nucleartankdeathweapon:  # stock Nuke_NuclearTankDeathWeapon FireOCL OCL_RadiationFieldSmall
+	Warhead@GenField: SpawnActor
+		Actors: gen_field_radiationfieldsmall
+		Range: 1
+		ForceGround: true
+
+china_atomicweapon_gendeath_chinapowerplantdeathweapon:  # stock ChinaPowerPlantDeathWeapon FireOCL OCL_RadiationFieldMedium
+	Warhead@GenField: SpawnActor
+		Actors: gen_field_radiationfieldmedium
+		Range: 1
+		ForceGround: true
+	Warhead@GenShake: ShakeScreen
+		Duration: 10
+		Intensity: 5
+		Multiplier: 1, 1
+
+china_nukecannon:  # stock NukeCannonGun ProjectileDetonationOCL OCL_RadiationFieldMedium
+	Warhead@GenField: SpawnActor
+		Actors: gen_field_radiationfieldmedium
+		Range: 1
+		ForceGround: true
+
+china_dragonfirestorm:
+	Warhead@Glow: GeneralsGlowImpact
+
+china_dragonfirestorm2:
+	Warhead@Glow: GeneralsGlowImpact
+
+china_dragonfirestormb:
+	Warhead@Glow: GeneralsGlowImpact
+
+china_dragonfirestormb2:
+	Warhead@Glow: GeneralsGlowImpact
+
+china_dragonflamer:
+	Warhead@Glow: GeneralsGlowImpact
+
+china_dragonflamerblue_gen:
+	Warhead@Glow: GeneralsGlowImpact
+
+china_helixnuke:
+	Warhead@Glow: GeneralsGlowImpact
+
+china_infernocannon:
+	Warhead@Glow: GeneralsGlowImpact
+
+china_infernocannonblue:
+	Warhead@Glow: GeneralsGlowImpact
+
+china_neutronmineexplosive:
+	Warhead@3Driver: GeneralsChangeOwnerToNeutral
+
+china_nukecannon:
+	Warhead@Glow: GeneralsGlowImpact
+
+china_nukecannonneutron:
+	Warhead@Glow: GeneralsGlowImpact
+	Warhead@4Driver: GeneralsChangeOwnerToNeutral
+
+china_flametankexplode_gendeath0:
+	Warhead@Glow: GeneralsGlowImpact
+
+china_ra2kirovbomb_genwh:
+	Inherits: ^GeneralsCopy_RA2KirovBomb  # A143 row 26: was RA2KirovBomb
+	Warhead@Glow: GeneralsGlowImpact
+
+china_battlemastercannon:  # stock BattleMasterTankGun ARMOR_PIERCING
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 114
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 90
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 57
+			GenComancheArmor_Light: 114
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 114
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 100
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 114
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 114
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 114
+			GenTruckArmor_Medium: 100
+
+china_battlemastercannonnuclear:  # stock BattleMasterTankGun ARMOR_PIERCING
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 114
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 90
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 57
+			GenComancheArmor_Light: 114
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 114
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 100
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 114
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 114
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 114
+			GenTruckArmor_Medium: 100
+
+china_dragonflamer:  # stock DragonTankFlameWeapon FLAME
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 333
+			GenAvengerArmor_Heavy: 500
+			GenBaseDefenseArmor_Heavy: 250
+			GenBattleBusTruckArmor_Heavy: 250
+			GenChinookArmor_Heavy: 250
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 100
+			GenDragonTankArmor_Medium: 0
+			GenFireBaseArmor_Heavy: 250
+			GenHazMatHumanArmor_Flak: 17
+			GenHazMatHumanArmor_None: 17
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 50
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 5
+			GenQuadCannonArmor_Medium: 167
+			GenStingerSiteArmor_Heavy: 250
+			GenStructureArmorInternetCenter_Heavy: 250
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 250
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 125
+			GenTankArmor_Light: 25
+			GenTankArmor_Medium: 83
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 500
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 333
+	Warhead@2Clear:
+		Versus:
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 400
+			GenAvengerArmor_Heavy: 400
+			GenBaseDefenseArmor_Heavy: 200
+			GenBattleBusTruckArmor_Heavy: 200
+			GenChinookArmor_Heavy: 200
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 100
+			GenDragonTankArmor_Medium: 0
+			GenFireBaseArmor_Heavy: 200
+			GenHazMatHumanArmor_Flak: 17
+			GenHazMatHumanArmor_None: 17
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 50
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 4
+			GenQuadCannonArmor_Medium: 200
+			GenStingerSiteArmor_Heavy: 200
+			GenStructureArmorInternetCenter_Heavy: 200
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 200
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 25
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 400
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 400
+
+china_dragonflamerblue_gen:  # stock DragonTankFlameWeaponUpgraded FLAME
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 200
+			GenAntiAirVehicle_Medium: 286
+			GenAvengerArmor_Heavy: 400
+			GenBaseDefenseArmor_Heavy: 200
+			GenBattleBusTruckArmor_Heavy: 200
+			GenChinookArmor_Heavy: 200
+			GenChinookArmor_Light: 100
+			GenComancheArmor_Light: 200
+			GenDragonTankArmor_Medium: 0
+			GenFireBaseArmor_Heavy: 200
+			GenHazMatHumanArmor_Flak: 17
+			GenHazMatHumanArmor_None: 17
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 4
+			GenQuadCannonArmor_Medium: 143
+			GenStingerSiteArmor_Heavy: 200
+			GenStructureArmorInternetCenter_Heavy: 200
+			GenStructureArmorTough_Concrete: 50
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 50
+			GenStructureArmor_Heavy: 200
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 50
+			GenTankArmor_Medium: 71
+			GenToxinTruckArmor_Light: 200
+			GenTruckArmor_Heavy: 400
+			GenTruckArmor_Light: 200
+			GenTruckArmor_Medium: 286
+	Warhead@2Clear:
+		Versus:
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 50
+			GenBattleBusTruckArmor_Heavy: 50
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 100
+			GenDragonTankArmor_Medium: 0
+			GenFireBaseArmor_Heavy: 50
+			GenHazMatHumanArmor_Flak: 25
+			GenHazMatHumanArmor_None: 25
+			GenHumanArmor_Flak: 150
+			GenHumanArmor_None: 150
+			GenHumveeArmor_Light: 50
+			GenInfGen_HumanArmor_None: 150
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 50
+			GenStingerSiteArmor_Heavy: 50
+			GenStructureArmorInternetCenter_Heavy: 50
+			GenStructureArmorTough_Concrete: 50
+			GenStructureArmorTough_Wood: 50
+			GenStructureArmor_Concrete: 50
+			GenStructureArmor_Heavy: 50
+			GenStructureArmor_Wood: 50
+			GenTankArmor_Heavy: 25
+			GenTankArmor_Light: 25
+			GenTankArmor_Medium: 25
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+
+china_gattlingtank:  # stock GattlingTankGun GATTLING
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 240
+			GenAntiAirVehicle_Medium: 500
+			GenAvengerArmor_Heavy: 500
+			GenBaseDefenseArmor_Heavy: 250
+			GenBattleBusTruckArmor_Heavy: 250
+			GenChinookArmor_Heavy: 500
+			GenChinookArmor_Light: 100
+			GenComancheArmor_Light: 240
+			GenDragonTankArmor_Medium: 250
+			GenFireBaseArmor_Heavy: 300
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 10
+			GenQuadCannonArmor_Medium: 500
+			GenStingerSiteArmor_Heavy: 300
+			GenStructureArmorInternetCenter_Heavy: 100
+			GenStructureArmorTough_Concrete: 40
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 40
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 20
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 500
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 500
+
+china_gattlingtankaa:  # stock GattlingTankGunAir SMALL_ARMS
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 240
+			GenAntiAirVehicle_Medium: 500
+			GenAvengerArmor_Heavy: 500
+			GenBaseDefenseArmor_Heavy: 500
+			GenBattleBusTruckArmor_Heavy: 250
+			GenChinookArmor_Heavy: 500
+			GenChinookArmor_Light: 100
+			GenComancheArmor_Light: 240
+			GenDragonTankArmor_Medium: 250
+			GenFireBaseArmor_Heavy: 500
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 10
+			GenQuadCannonArmor_Medium: 500
+			GenStingerSiteArmor_Heavy: 500
+			GenStructureArmorInternetCenter_Heavy: 500
+			GenStructureArmorTough_Concrete: 200
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 200
+			GenStructureArmor_Heavy: 500
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 250
+			GenTankArmor_Light: 50
+			GenTankArmor_Medium: 250
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 500
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 500
+
+china_gattlingturret_aa:  # stock GattlingBuildingGunAir SMALL_ARMS
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 133
+			GenAntiAirVehicle_Medium: 62
+			GenAvengerArmor_Heavy: 71
+			GenBaseDefenseArmor_Heavy: 71
+			GenBattleBusTruckArmor_Heavy: 36
+			GenChinookArmor_Heavy: 71
+			GenChinookArmor_Light: 56
+			GenComancheArmor_Light: 133
+			GenDragonTankArmor_Medium: 31
+			GenFireBaseArmor_Heavy: 71
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 56
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 62
+			GenStingerSiteArmor_Heavy: 71
+			GenStructureArmorInternetCenter_Heavy: 71
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 71
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 36
+			GenTankArmor_Light: 28
+			GenTankArmor_Medium: 31
+			GenToxinTruckArmor_Light: 56
+			GenTruckArmor_Heavy: 71
+			GenTruckArmor_Light: 56
+			GenTruckArmor_Medium: 62
+
+china_gattlingturret_helixminigunweapon:  # stock HelixMinigunWeapon COMANCHE_VULCAN
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 200
+			GenAntiAirVehicle_Medium: 500
+			GenAvengerArmor_Heavy: 500
+			GenBaseDefenseArmor_Heavy: 500
+			GenBattleBusTruckArmor_Heavy: 250
+			GenChinookArmor_Heavy: 500
+			GenChinookArmor_Light: 100
+			GenComancheArmor_Light: 200
+			GenDragonTankArmor_Medium: 250
+			GenFireBaseArmor_Heavy: 500
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 10
+			GenQuadCannonArmor_Medium: 500
+			GenStingerSiteArmor_Heavy: 500
+			GenStructureArmorInternetCenter_Heavy: 500
+			GenStructureArmorTough_Concrete: 500
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 500
+			GenStructureArmor_Heavy: 500
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 250
+			GenTankArmor_Light: 50
+			GenTankArmor_Medium: 250
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 500
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 500
+		Damage: 720  # stock flat damage per hit (lead 12:0x)
+
+china_helixmg:  # stock HelixMinigunWeapon COMANCHE_VULCAN
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 200
+			GenAntiAirVehicle_Medium: 143
+			GenAvengerArmor_Heavy: 200
+			GenBaseDefenseArmor_Heavy: 200
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 200
+			GenChinookArmor_Light: 100
+			GenComancheArmor_Light: 200
+			GenDragonTankArmor_Medium: 71
+			GenFireBaseArmor_Heavy: 200
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 4
+			GenQuadCannonArmor_Medium: 143
+			GenStingerSiteArmor_Heavy: 200
+			GenStructureArmorInternetCenter_Heavy: 200
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 200
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 50
+			GenTankArmor_Medium: 71
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 200
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 143
+
+china_infernocannon:  # stock InfernoCannonGun EXPLOSION
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+
+china_infernocannonblue:  # stock InfernoCannonGunUpgraded EXPLOSION
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+
+china_migweapon:  # stock NapalmMissileWeapon JET_MISSILES
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 25
+			GenAntiAirVehicle_Medium: 30
+			GenAvengerArmor_Heavy: 23
+			GenBaseDefenseArmor_Heavy: 25
+			GenBattleBusTruckArmor_Heavy: 75
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 100
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 40
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 30
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 30
+			GenStingerSiteArmor_Heavy: 40
+			GenStructureArmorInternetCenter_Heavy: 100
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+
+china_migweaponblue:  # stock BlackNapalmMissileWeapon EXPLOSION
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+
+china_minigunnergatling:  # stock Infa_MiniGunnerGun GATTLING
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 300
+			GenAntiAirVehicle_Medium: 500
+			GenAvengerArmor_Heavy: 250
+			GenBaseDefenseArmor_Heavy: 125
+			GenBattleBusTruckArmor_Heavy: 125
+			GenChinookArmor_Heavy: 250
+			GenChinookArmor_Light: 125
+			GenComancheArmor_Light: 300
+			GenDragonTankArmor_Medium: 250
+			GenFireBaseArmor_Heavy: 150
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 125
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 5
+			GenQuadCannonArmor_Medium: 500
+			GenStingerSiteArmor_Heavy: 150
+			GenStructureArmorInternetCenter_Heavy: 50
+			GenStructureArmorTough_Concrete: 167
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 167
+			GenStructureArmor_Heavy: 50
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 50
+			GenTankArmor_Light: 25
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 125
+			GenTruckArmor_Heavy: 250
+			GenTruckArmor_Light: 125
+			GenTruckArmor_Medium: 500
+
+china_minigunnergatlingaa:  # stock Infa_MiniGunnerGun GATTLING
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 109
+			GenAntiAirVehicle_Medium: 77
+			GenAvengerArmor_Heavy: 200
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 200
+			GenChinookArmor_Light: 45
+			GenComancheArmor_Light: 109
+			GenDragonTankArmor_Medium: 38
+			GenFireBaseArmor_Heavy: 120
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 45
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 4
+			GenQuadCannonArmor_Medium: 77
+			GenStingerSiteArmor_Heavy: 120
+			GenStructureArmorInternetCenter_Heavy: 40
+			GenStructureArmorTough_Concrete: 167
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 167
+			GenStructureArmor_Heavy: 40
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 40
+			GenTankArmor_Light: 9
+			GenTankArmor_Medium: 15
+			GenToxinTruckArmor_Light: 45
+			GenTruckArmor_Heavy: 200
+			GenTruckArmor_Light: 45
+			GenTruckArmor_Medium: 77
+	Report: bgatweaa.wav, bgatweab.wav, bgatweac.wav, bgatwead.wav
+
+china_nukecannon:  # stock NukeCannonGun EXPLOSION
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+
+china_tankhuntermissile:  # stock ChinaInfantryTankHunterMissileLauncher INFANTRY_MISSILE
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 240
+			GenAntiAirVehicle_Medium: 50
+			GenAvengerArmor_Heavy: 50
+			GenBaseDefenseArmor_Heavy: 25
+			GenBattleBusTruckArmor_Heavy: 50
+			GenChinookArmor_Heavy: 25
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 240
+			GenDragonTankArmor_Medium: 20
+			GenFireBaseArmor_Heavy: 25
+			GenHazMatHumanArmor_Flak: 1000
+			GenHazMatHumanArmor_None: 1000
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 50
+			GenStingerSiteArmor_Heavy: 25
+			GenStructureArmorInternetCenter_Heavy: 50
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 50
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 200
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 40
+			GenTruckArmor_Heavy: 50
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 50
+
+china_overlordcannon:  # stock OverlordTankGun ARMOR_PIERCING
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 114
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 90
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 57
+			GenComancheArmor_Light: 114
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 114
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 100
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 114
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 114
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 114
+			GenTruckArmor_Medium: 100
+
+china_overlordcannonnuclear:  # stock OverlordTankGun ARMOR_PIERCING
+	Warhead@1Dam:
+		Versus:
+			GenAirplaneArmor_Light: 114
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 90
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 57
+			GenComancheArmor_Light: 114
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 114
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 100
+			GenStructureArmorTough_Concrete: 100
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 114
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 114
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 114
+			GenTruckArmor_Medium: 100
+
+china_guardrifle:  # stock RedguardMachineGun SMALL_ARMS
+	Warhead@Bullet_MediumFlatCompatibility: GeneralsAreaDamage
+		GenVersus:
+			GenAirplaneArmor_Light: 111
+			GenAntiAirVehicle_Medium: 60
+			GenAvengerArmor_Heavy: 75
+			GenBaseDefenseArmor_Heavy: 75
+			GenBattleBusTruckArmor_Heavy: 37
+			GenChinookArmor_Heavy: 75
+			GenChinookArmor_Light: 46
+			GenComancheArmor_Light: 111
+			GenDragonTankArmor_Medium: 30
+			GenFireBaseArmor_Heavy: 75
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 46
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 60
+			GenStingerSiteArmor_Heavy: 75
+			GenStructureArmorInternetCenter_Heavy: 75
+			GenStructureArmorTough_Concrete: 81
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Concrete: 81
+			GenStructureArmor_Heavy: 75
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 37
+			GenTankArmor_Light: 23
+			GenTankArmor_Medium: 30
+			GenToxinTruckArmor_Light: 46
+			GenTruckArmor_Heavy: 75
+			GenTruckArmor_Light: 46
+			GenTruckArmor_Medium: 60
+		PercentageScale: 0  # the folded percentage half: stock has no percentage damage
+
+china_bigatomicweapon:
+	-Warhead@Nuclear_Super:
+	-Warhead@Nuclear_Super_Percentage:
+	Warhead@Stock_Flat: SpreadDamage
+		ValidRelationships: Ally, Neutral, Enemy
+		ValidTargets: Ground, Water, Air
+		Damage: 36000
+		Range: 0, 7168, 7169
+		Falloff: 100, 100, 0
+		DamageCalculationType: CenterPosition
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenQuadCannonArmor_Medium: 100
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Wood: 100
+	Warhead@Stock_Slope: SpreadDamage
+		ValidRelationships: Ally, Neutral, Enemy
+		ValidTargets: Ground, Water, Air
+		Damage: 384000
+		Range: 0, 2048, 6729
+		Falloff: 100, 100, 0
+		DamageCalculationType: CenterPosition
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenQuadCannonArmor_Medium: 100
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Wood: 100
+
+china_retaildeath_fx_supplytruckexplosiononefinal:
+	Range: 1c0
+	Warhead@snd: CreateEffect
+		ImpactSounds: vgendieg.aud, vgendieh.aud, vgendiei.aud, vgendiej.aud, vgendiek.aud, vgendiel.aud
+
+china_atomictankexplode_rdnosnd:
+	Inherits: china_atomictankexplode
+	Warhead@2Eff:
+		-ImpactSounds:
+
+GenDebris_Airfield_A:
+	ValidTargets: Ground, Water
+	ReloadDelay: 60
+	Range: 8c0
+	Projectile: Bullet
+		Speed: 115
+		Blockable: false
+		LaunchAngle: 177
+		Inaccuracy: 128
+		Image: china_debris
+		Sequences: p01, p02, p03, p04, p05, p06, p07, p08, p09, p10
+		Shadow: true
+		BounceCount: 1
+		BounceRangeModifier: 20
+	Warhead@Rest: CreateEffect
+		Image: china_debris
+		Explosions: r01, r02, r03, r04, r05, r06, r07, r08, r09, r10
+		ImpactActors: false
+
+GenDebris_Airfield_B:
+	ValidTargets: Ground, Water
+	ReloadDelay: 60
+	Range: 8c0
+	Projectile: Bullet
+		Speed: 31
+		Blockable: false
+		LaunchAngle: 240
+		Inaccuracy: 128
+		Image: china_debris
+		Sequences: p11, p12, p13, p14, p15, p16, p17, p18, p19, p20
+		Shadow: true
+		BounceCount: 1
+		BounceRangeModifier: 20
+	Warhead@Rest: CreateEffect
+		Image: china_debris
+		Explosions: r11, r12, r13, r14, r15, r16, r17, r18, r19, r20
+		ImpactActors: false
+
+GenDebris_Airfield_C:
+	ValidTargets: Ground, Water
+	ReloadDelay: 60
+	Range: 8c0
+	Projectile: Bullet
+		Speed: 31
+		Blockable: false
+		LaunchAngle: 240
+		Inaccuracy: 128
+		Image: china_debris
+		Sequences: p21, p22, p23, p24, p25, p26, p27, p28, p29, p30
+		Shadow: true
+		BounceCount: 1
+		BounceRangeModifier: 20
+	Warhead@Rest: CreateEffect
+		Image: china_debris
+		Explosions: r21, r22, r23, r24, r25, r26, r27, r28, r29, r30
+		ImpactActors: false
+
+GenDebris_Large_A:
+	ValidTargets: Ground, Water
+	ReloadDelay: 60
+	Range: 8c0
+	Projectile: Bullet
+		Speed: 112
+		Blockable: false
+		LaunchAngle: 177
+		Inaccuracy: 128
+		Image: china_debris
+		Sequences: p01, p02, p03, p04, p05, p06, p07, p08, p09, p10
+		Shadow: true
+		BounceCount: 1
+		BounceRangeModifier: 20
+	Warhead@Rest: CreateEffect
+		Image: china_debris
+		Explosions: r01, r02, r03, r04, r05, r06, r07, r08, r09, r10
+		ImpactActors: false
+
+GenDebris_Large_B:
+	ValidTargets: Ground, Water
+	ReloadDelay: 60
+	Range: 8c0
+	Projectile: Bullet
+		Speed: 39
+		Blockable: false
+		LaunchAngle: 238
+		Inaccuracy: 128
+		Image: china_debris
+		Sequences: p11, p12, p13, p14, p15, p16, p17, p18, p19, p20
+		Shadow: true
+		BounceCount: 1
+		BounceRangeModifier: 20
+	Warhead@Rest: CreateEffect
+		Image: china_debris
+		Explosions: r11, r12, r13, r14, r15, r16, r17, r18, r19, r20
+		ImpactActors: false
+
+GenDebris_Large_C:
+	ValidTargets: Ground, Water
+	ReloadDelay: 60
+	Range: 8c0
+	Projectile: Bullet
+		Speed: 39
+		Blockable: false
+		LaunchAngle: 240
+		Inaccuracy: 128
+		Image: china_debris
+		Sequences: p21, p22, p23, p24, p25, p26, p27, p28, p29, p30
+		Shadow: true
+		BounceCount: 1
+		BounceRangeModifier: 20
+	Warhead@Rest: CreateEffect
+		Image: china_debris
+		Explosions: r21, r22, r23, r24, r25, r26, r27, r28, r29, r30
+		ImpactActors: false
+
+GenDebris_Small_A:
+	ValidTargets: Ground, Water
+	ReloadDelay: 60
+	Range: 8c0
+	Projectile: Bullet
+		Speed: 119
+		Blockable: false
+		LaunchAngle: 177
+		Inaccuracy: 128
+		Image: china_debris
+		Sequences: p01, p02, p03, p04, p05, p06, p07, p08, p09, p10
+		Shadow: true
+		BounceCount: 1
+		BounceRangeModifier: 20
+	Warhead@Rest: CreateEffect
+		Image: china_debris
+		Explosions: r01, r02, r03, r04, r05, r06, r07, r08, r09, r10
+		ImpactActors: false
+
+GenDebris_Small_B:
+	ValidTargets: Ground, Water
+	ReloadDelay: 60
+	Range: 8c0
+	Projectile: Bullet
+		Speed: 24
+		Blockable: false
+		LaunchAngle: 240
+		Inaccuracy: 128
+		Image: china_debris
+		Sequences: p11, p12, p13, p14, p15, p16, p17, p18, p19, p20
+		Shadow: true
+		BounceCount: 1
+		BounceRangeModifier: 20
+	Warhead@Rest: CreateEffect
+		Image: china_debris
+		Explosions: r11, r12, r13, r14, r15, r16, r17, r18, r19, r20
+		ImpactActors: false
+
+GenDebris_Small_C:
+	ValidTargets: Ground, Water
+	ReloadDelay: 60
+	Range: 8c0
+	Projectile: Bullet
+		Speed: 24
+		Blockable: false
+		LaunchAngle: 240
+		Inaccuracy: 128
+		Image: china_debris
+		Sequences: p21, p22, p23, p24, p25, p26, p27, p28, p29, p30
+		Shadow: true
+		BounceCount: 1
+		BounceRangeModifier: 20
+	Warhead@Rest: CreateEffect
+		Image: china_debris
+		Explosions: r21, r22, r23, r24, r25, r26, r27, r28, r29, r30
+		ImpactActors: false

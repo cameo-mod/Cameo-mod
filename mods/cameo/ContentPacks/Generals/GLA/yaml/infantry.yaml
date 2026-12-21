@@ -1,0 +1,3122 @@
+gla_stingersite_soldier:
+	Inherits: ^generals_effects_soldier
+	Inherits@faerie: ^GeneralsFaerieFire
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@EXT: ^ExternalConditions
+	Inherits@MC: ^MCImmune
+	Inherits@camo: ^Generals_BuildingCamoLevel1
+	Inherits@APR: ^APRocketUpgrade
+	-Health:
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	RenderSprites:
+		Image: e3
+	Valued:
+		Cost: 300
+	Tooltip:
+		Name: actor_gla_stingersite_soldier.name
+	Mobile:
+		Speed: 42
+	GeneralsHealth:
+		HP: 6000
+	AutoTarget:
+		AllowMovement: false
+		InitialStanceAI: Defend
+		EnableStances: false
+	AttackFrontal:
+		OutsideRangeRequiresForceFire: true
+		FacingTolerance: 2
+	Selectable:
+		Priority: 4
+	Armament@PRIMARY:
+		Weapon: gla_stingersite_missile
+		LocalOffset: 256,43,341
+		RequiresCondition: !gla_toxingeneral
+	Armament@Toxin:
+		Weapon: gla_stingersite_missile_toxin
+		LocalOffset: 256,43,341
+		RequiresCondition: gla_toxingeneral
+	GrantConditionOnPrerequisite@gla_toxingeneral:
+		Condition: gla_toxingeneral
+		Prerequisites: gla_toxingeneral
+	TakeCover:
+		ProneOffset: 180,0,-200
+	MobSpawnerSlave:
+	RejectsOrders:
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+	Voiced:
+		VoiceSet: RPGTrooperVoice
+	-MapEditorData:
+	-ActorLostNotification:
+	WithDeathAnimation:
+		CrushedSequence: die-crushed   # wire-infantry-variants
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			FireDeath: 5
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+			ElectricityDeath: 7
+			Incendiary: 5
+			Tesla: 7
+
+gla_angrymob:
+	Inherits@barracksheal: ^GeneralsBarracksHealing
+	Inherits@faerie: ^GeneralsFaerieFire
+	Inherits@1: ^ExistsInWorld
+	Inherits@3: ^SpriteActor
+	Inherits@selection: ^SelectableCombatUnit
+	Inherits@bot: ^BotProductionBehavior
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@vo: ^AttackTurretedVoice
+	Inherits@announce: ^AnnounceOnBuild
+	-AppearsOnRadar:
+	OwnerLostAction:
+		Action: Kill
+		DeathTypes: DefaultDeath
+	Buildable:
+		BuildPaletteOrder: 30
+		Queue: Infantry, RAInfantry
+		Description: actor_gla_angrymob.description
+		Prerequisites: gla_palace, ~glaselected
+	Tooltip:
+		Name: actor_gla_angrymob.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Valued:
+		Cost: 2000
+	GeneralsHealth:
+		HP: 100
+	Mobile:
+		Speed: 50
+		Locomotor: foot
+	Guardable:
+	SelectionDecorations:
+	WithSpriteControlGroupDecoration:
+	Selectable:
+		Bounds: 2048, 2048
+	AttackMove:
+	DrawLineToTarget:
+	MobSpawnerMaster:
+		Actors: gla_angrymobgunman_slave, gla_angrymobgunman_slave, gla_angrymobgunman_slave, gla_angrymobgunman_slave, gla_angrymobgunman_slave, gla_angrymobveteran_slave, gla_angrymobveteran_slave, gla_angrymobveteran_slave, gla_angrymobveteran_slave, gla_angrymobveteran_slave, gla_angrymobmolotov_slave, gla_angrymobmolotov_slave, gla_angrymobmolotov_slave, gla_angrymobmolotov_slave, gla_angrymobmolotov_slave
+		RespawnTicks: 250
+		SpawnAllAtOnce: false
+		ExitByBudding: false
+	AttackTurreted:
+		PersistentTargeting: false
+	Turreted:
+		TurnSpeed: 255
+	Armament:
+		Weapon: gla_angrymob_targeting
+	AutoTarget:
+		ScanRadius: 6
+	WithSpriteBody:
+		Sequence: dot
+	HitShape:
+	HiddenUnderFog:
+		Type: CenterPosition
+	RevealsShroud:
+		Type: CenterPosition
+	SpeedMultiplier@Generic:
+		Modifier: 200
+	DamageMultiplier@INVINCIBLE:
+		Modifier: 0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_angrymob
+	Voiced:
+		VoiceSet: AngryMobVoice
+
+gla_angrymobgunman_slave:
+	Inherits: ^DefaultAngryMob
+	Inherits@faerie: ^GeneralsFaerieFire
+	WithDeathAnimation:		# fix-deathtype-coverage
+		DeathTypes:
+			ElectricityDeath: 7
+			Incendiary: 5
+			Tesla: 7
+		DeathSequencePalette: generals
+	AttackFrontal:
+		FacingTolerance: 0
+	GrantConditionOnPrerequisite@gla_upgrade_armthemob:
+		Condition: ak47upgrade
+		Prerequisites: gla_upgrade_armthemob
+	Armament:
+		LocalOffset: 128,0,256
+		Weapon: gla_angrymobpistol
+		PauseOnCondition: ak47upgrade
+	Armament@AK47:
+		LocalOffset: 128,0,256
+		Weapon: gla_angrymobak47
+		PauseOnCondition: !ak47upgrade
+	RenderSprites:
+		PlayerPalette: generals
+	WithParachute:
+		# parachute palette by tools/fix-parachute-palette.py
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+gla_angrymobveteran_slave:
+	Inherits: ^DefaultAngryMob
+	Inherits@faerie: ^GeneralsFaerieFire
+	WithInfantryBody:
+		IdleSequences: idle1, idle2, idle3, idle4   # wire-infantry-variants
+	WithDeathAnimation:		# fix-deathtype-coverage
+		DeathTypes:
+			ElectricityDeath: 7
+			Incendiary: 5
+			Tesla: 7
+		DeathSequencePalette: generals
+	AttackFrontal:
+		FacingTolerance: 0
+	GrantConditionOnPrerequisite@gla_upgrade_armthemob:
+		Condition: ak47upgrade
+		Prerequisites: gla_upgrade_armthemob
+	Armament:
+		LocalOffset: 128,0,256
+		Weapon: gla_angrymobpistol
+		PauseOnCondition: ak47upgrade
+	Armament@AK47:
+		LocalOffset: 128,0,256
+		Weapon: gla_angrymobak47
+		PauseOnCondition: !ak47upgrade
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_rebel
+	GeneralsHealth:
+		HP: 7500
+	Mobile:
+		Speed: 40
+	FirepowerMultiplier:
+		Modifier: 125
+	WithParachute:
+		# parachute palette by tools/fix-parachute-palette.py
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+gla_angrymobmolotov_slave:
+	Inherits: ^DefaultAngryMob
+	Inherits@faerie: ^GeneralsFaerieFire
+	WithDeathAnimation:		# fix-deathtype-coverage
+		DeathTypes:
+			ElectricityDeath: 6
+			Incendiary: 5
+			Tesla: 6
+			BruteMutate: 8
+			TiberiumDeath: 4
+			RadiationDeath: 4
+	Armament:
+		Weapon: gla_angrymobmolotov
+		LocalOffset: 0,0,555
+		FireDelay: 15
+	AttackFrontal:
+		FacingTolerance: 0
+	Mobile:
+		Speed: 45
+	RenderSprites:
+		Image: generals_seq_ra2terror
+
+gla_rebel:
+	Inherits: ^generals_effects_soldier
+	Inherits@barracksheal: ^GeneralsBarracksHealing
+	Inherits@faerie: ^GeneralsFaerieFire
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@AP: ^Generals_APBulletUpgrade
+	Inherits@cap: ^BuildingCaptureUpgrade
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	Valued:
+		Cost: 150
+	Tooltip:
+		Name: actor_gla_rebel.name
+	Buildable:
+		BuildDuration: 250
+		BuildPaletteOrder: 20
+		Prerequisites: barracks, ~gle1prereq
+		Queue: Infantry, RAInfantry
+		Description: actor_gla_rebel.description
+	Mobile:
+		Speed: 56
+	GeneralsHealth:
+		HP: 8000
+	AutoTarget:
+	Armament@PRIMARY:
+		LocalOffset: 256,43,341
+		Weapon: gla_rebelak47
+	Armament@SECONDARY:
+		Weapon: gla_rebelattach
+		Cursor: c4
+		RequiresCondition: gla_upgrade_boobytraps
+	Armament@TRAP:
+		Weapon: gla_rebeltrap
+		Cursor: c4
+		TargetRelationships: Ally, Neutral
+		ForceTargetRelationships: Ally, Neutral
+		RequiresCondition: gla_upgrade_boobytraps
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: gla_rebelak47garrison
+		MuzzleSequence: garrison-muzzle
+	WithMuzzleOverlay:
+	AttackFrontal:
+		FacingTolerance: 0
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	AcceptsDeliveredExperience:
+		ValidTypes: infantry
+	Voiced:
+		VoiceSet: RebelVoice
+	RenderSprites:
+		PlayerPalette: generals
+	GrantConditionOnPrerequisite@trap:
+		Condition: gla_upgrade_boobytraps
+		Prerequisites: gla_upgrade_boobytraps
+	GrantConditionOnPrerequisite@gla_upgrade_camouflage:
+		Condition: camoupgrade
+		Prerequisites: gla_upgrade_camouflage
+	Cloak:
+		InitialDelay: 75
+		CloakDelay: 75
+		UncloakOn: Attack, Unload, Infiltrate, Demolish, Damage
+		PauseOnCondition: cloak-force-disabled || base-reveal
+		RequiresCondition: camoupgrade
+		IsPlayerPalette: true
+	ProducibleWithLevel:
+		Prerequisites: gla_stealthgeneral
+		InitialLevels: 1
+	GainsExperience:
+		Conditions:
+			267: rank-veteran
+			400: rank-veteran
+			800: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	WithInfantryBody:
+		IdleSequences: idle1, idle2, idle3, idle4   # wire-infantry-variants
+	WithDeathAnimation:
+		CrushedSequence: die-crushed   # wire-infantry-variants
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			FireDeath: 5
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+			ElectricityDeath: 7
+			Incendiary: 5
+			Tesla: 7
+	WithParachute:
+		# parachute palette by tools/fix-parachute-palette.py
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+gla_toxinrebel:
+	Inherits: gla_rebel
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Valued:
+		Cost: 200
+	Tooltip:
+		Name: actor_gla_toxinrebel.name
+	Buildable:
+		BuildPaletteOrder: 20
+		Prerequisites: barracks, ~gle1toxinprereq
+		Queue: Infantry, RAInfantry
+		Description: actor_gla_toxinrebel.description
+	Armament@PRIMARY:
+		Weapon: gla_rebel_toxin
+		LocalOffset: 256,43,341
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: GLRebelToxinGarrison
+		-MuzzleSequence:
+		MuzzleSequence: garrison-muzzle
+	-WithMuzzleOverlay:
+	GrantConditionOnPrerequisite@gla_upgrade_anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
+	FirepowerMultiplier@gla_upgrade_anthraxgamma:
+		RequiresCondition: gla_upgrade_anthraxgamma
+		Modifier: 125
+	RenderSprites:
+		PlayerPalette: generals
+	-GrantConditionOnPrerequisite@gla_upgrade_camouflage:
+	-Cloak:
+	-GrantConditionOnPrerequisite@gla_upgrade_armorpiercingbullets:
+	-FirepowerMultiplier@gla_upgrade_armorpiercingbullets:
+	-GrantConditionOnPrerequisite@trap:
+	-Armament@SECONDARY:
+	-Armament@TRAP:
+	-ProducibleWithLevel:
+	Targetable@Immune:
+		TargetTypes: ToxinImmune
+	Voiced:
+		VoiceSet: ToxinRebelVoice
+	WithDeathAnimation:
+		CrushedSequence: die-crushed   # wire-infantry-variants
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			FireDeath: 5
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+			ElectricityDeath: 7
+			Incendiary: 5
+			Tesla: 7
+	WithParachute:
+		# parachute palette by tools/fix-parachute-palette.py
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+gla_jarmenkell:
+	Inherits: ^generals_effects_soldier
+	Inherits@barracksheal: ^GeneralsBarracksHealing
+	Inherits@faerie: ^GeneralsFaerieFire
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
+	Inherits@MC: ^MCImmune
+	Inherits@announce: ^AnnounceGlobal
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@AP: ^Generals_APBulletUpgrade
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	Buildable:
+		BuildDuration: 1000
+		BuildLimit: 1
+		BuildPaletteOrder: 125
+		Queue: Infantry, RAInfantry
+		Description: actor_gla_jarmenkell.description
+		Prerequisites: barracks, gla_palace, ~glaselected
+	Valued:
+		Cost: 1500
+	Tooltip:
+		Name: actor_gla_jarmenkell.name
+	Mobile:
+		Speed: 71
+	GeneralsHealth:
+		HP: 10000
+	Passenger:
+		CustomPipType: red
+	AutoTarget:
+	Armament@PRIMARY:
+		Weapon: gla_kellsniper
+	Armament@VEHICLE:
+		Weapon: gla_kellsnipervehicle
+		Name: secondary
+		Voice: SnipePilot
+	Armament@demolition:
+		Weapon: gla_kellattach
+		Cursor: c4
+		RequiresCondition: gla_demolitiongeneral
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: gla_kellsniper
+	Armament@GARRISONED2:
+		Name: garrisoned
+		Weapon: gla_kellsnipervehicle
+		Voice: SnipePilot
+	ReloadArmamentsBar:
+		Armaments: secondary
+	AttackFrontal:
+		FacingTolerance: 0
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	WithInfantryBody:
+		IdleSequences: idle1, idle2, idle3, idle4   # wire-infantry-variants
+	AcceptsDeliveredExperience:
+		ValidTypes: infantry
+	Voiced:
+		VoiceSet: GLJarmenVoice
+	RenderSprites:
+		PlayerPalette: generals
+	Cloak:
+		InitialDelay: 60
+		CloakDelay: 60
+		PauseOnCondition: cloak-force-disabled || base-reveal
+		IsPlayerPalette: true
+	RevealsShroud:
+		Range: 6c0
+	GrantConditionOnPrerequisite@gla_demolitiongeneral:
+		Condition: gla_demolitiongeneral
+		Prerequisites: gla_demolitiongeneral
+	FirepowerMultiplier@gla_upgrade_armorpiercingbullets:
+		Modifier: 250
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			400: rank-veteran
+			800: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	WithDeathAnimation:
+		CrushedSequence: die-crushed   # wire-infantry-variants
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			FireDeath: 5
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+			ElectricityDeath: 7
+			Incendiary: 5
+			Tesla: 7
+	WithParachute:
+		# parachute palette by tools/fix-parachute-palette.py
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+gla_rpgtrooper:
+	Inherits: ^GeneralsCopy_E3  # A143 row 26: was E3
+	Inherits@barracksheal: ^GeneralsBarracksHealing
+	Inherits@faerie: ^GeneralsFaerieFire
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@AP: ^APRocketUpgrade
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	-Health:
+	GeneralsHealth:
+		HP: 9000
+	WithDeathAnimation:		# fix-deathtype-coverage
+		DeathTypes:
+			ElectricityDeath: 7
+			Incendiary: 5
+			Tesla: 7
+		DeathSequencePalette: generals
+	Valued:
+		Cost: 300
+	Tooltip:
+		Name: actor_gla_rpgtrooper.name
+	Buildable:
+		BuildPaletteOrder: 20
+		Prerequisites: barracks, ~glaselected
+		Queue: Infantry, RAInfantry
+		Description: actor_gla_rpgtrooper.description
+	Armament@PRIMARY:
+		Weapon: gla_trooper_rpg_missile
+		LocalOffset: 256,43,341
+		FireDelay: 5
+		RequiresCondition: !gla_toxingeneral
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: gla_trooper_rpg_missile_g
+		RequiresCondition: !gla_toxingeneral
+	Armament@PRIMARYToxin:
+		Weapon: gla_trooper_rpg_missile_toxin
+		LocalOffset: 256,43,341
+		FireDelay: 5
+		RequiresCondition: gla_toxingeneral
+	Armament@GARRISONEDToxin:
+		Name: garrisoned
+		Weapon: gla_trooperrpgmissilegtoxin
+		RequiresCondition: gla_toxingeneral
+	Voiced:
+		VoiceSet: RPGTrooperVoice
+	GrantConditionOnPrerequisite@gla_toxingeneral:
+		Condition: gla_toxingeneral
+		Prerequisites: gla_toxingeneral
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+	WithInfantryBody:		# fix-foreign-pool: stand2 seq removed (foreign art)
+		StandSequences: stand
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_rpgtrooper
+	# strip-gdi-upgrades-from-generals: three Tiberian Dawn GDI research trees reached this unit through Inherits: E3
+	-RevealsShroudMultiplier@td_gdi_upgrade_longrangesensors:
+	-DetectCloakedMultiplier@td_gdi_upgrade_longrangesensors:
+	-InaccuracyMultiplier@td_gdi_upgrade_longrangesensors:
+	-FirepowerMultiplier@td_gdi_upgrade_longrangesensors:
+	-RangeMultiplier@td_gdi_upgrade_longrangesensors:
+	-GrantConditionOnPrerequisite@td_gdi_upgrade_longrangesensors:
+	-RangeMultiplier@td_gdi_upgrade_advancedmissiletargeting:
+	-FirepowerMultiplier@td_gdi_upgrade_advancedmissiletargeting:
+	-GrantConditionOnPrerequisite@td_gdi_upgrade_advancedmissiletargeting:
+	-Armament@AdvancedMissileTargeting:
+	-Armament@AdvancedMissileTargetingGARRISONED:
+	-FirepowerMultiplier@td_gdi_upgrade_cuttingedgeequipment:
+	-ReloadDelayMultiplier@td_gdi_upgrade_cuttingedgeequipment:
+	-ReloadAmmoDelayMultiplier@td_gdi_upgrade_cuttingedgeequipment:
+	-DamageMultiplier@td_gdi_upgrade_cuttingedgeequipment:
+	-GrantConditionOnPrerequisite@td_gdi_upgrade_cuttingedgeequipment:
+	WithParachute:
+		# parachute palette by tools/fix-parachute-palette.py
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+gla_terrorist:
+	Inherits: ^generals_effects_infantry
+	Inherits@barracksheal: ^GeneralsBarracksHealing
+	Inherits@faerie: ^GeneralsFaerieFire
+	Inherits@announce: ^AnnounceOnBuild
+	-Health:
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	WithInfantryBody:		# wire-infantry-idle
+		IdleSequences: idle1, idle2   # wire-infantry-variants
+		StandSequences: stand, stand2
+	GeneralsHealth:
+		HP: 12000
+	Mobile:
+		Speed: 62
+	Valued:
+		Cost: 200
+	Tooltip:
+		Name: actor_gla_terrorist.name
+	Buildable:
+		BuildDuration: 250
+		BuildPaletteOrder: 30
+		Prerequisites: gla_barracks, ~glaselected
+		Queue: Infantry, RAInfantry
+		Description: actor_gla_terrorist.description
+	Voiced:
+		VoiceSet: GLATerroristVoice
+	GrantConditionOnPrerequisite@gla_demolitiongeneral:
+		Condition: gla_demolitiongeneral
+		Prerequisites: gla_demolitiongeneral
+	SpeedMultiplier@gla_demolitiongeneral:
+		RequiresCondition: gla_demolitiongeneral
+		Modifier: 135
+	DamageMultiplier@gla_demolitiongeneral:
+		RequiresCondition: gla_demolitiongeneral
+		Modifier: 75
+	GrantConditionOnPrerequisite@gla_toxingeneral:
+		Condition: gla_toxingeneral
+		Prerequisites: gla_toxingeneral
+	FireWarheadsOnDeath@antraxbeta1:
+		Weapon: GLAnthraxBlue
+		EmptyWeapon: GLAnthraxBlue
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && !disabled
+	FireWarheadsOnDeath:
+		Weapon: gla_terrorist_explosive
+		EmptyWeapon: gla_terrorist_explosive
+		RequiresCondition: !gla_demolitiongeneral && !disabled
+	FireWarheadsOnDeath@2:
+		Weapon: gla_terrorist_explosive2
+		EmptyWeapon: gla_terrorist_explosive2
+		RequiresCondition: gla_demolitiongeneral && !disabled
+	RenderSprites:
+		PlayerPalette: generals
+	WithDeathAnimation:
+		CrushedSequence: die-crushed   # wire-infantry-variants
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 8
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			FireDeath: 5
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+			ElectricityDeath: 7
+			Incendiary: 5
+			Tesla: 7
+	WithParachute:
+		# parachute palette by tools/fix-parachute-palette.py
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+gla_saboteur:
+	Inherits: ^generals_effects_soldier
+	Inherits@barracksheal: ^GeneralsBarracksHealing
+	Inherits@faerie: ^GeneralsFaerieFire
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@EXT: ^ExternalConditions
+	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	-Health:
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Buildable:
+		Queue: Infantry, RAInfantry
+		BuildPaletteOrder: 90
+		Prerequisites: gla_weaponsdealer, !gla_demolitiongeneral, !gla_toxingeneral, ~gla_side
+		Description: actor_gla_saboteur.description
+	Valued:
+		Cost: 800
+	Tooltip:
+		Name: actor_gla_saboteur.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	-Guard:
+	GeneralsHealth:
+		HP: 12000
+	Mobile:
+		Speed: 80
+		Voice: Move
+	RevealsShroud:
+		Range: 5c0
+	Passenger:
+		CustomPipType: blue
+		Voice: Move
+	Disguise:
+		DisguisedCondition: disguise
+	Infiltrates:
+		Types: SpyInfiltrate
+		Notification: BuildingInfiltrated
+		PlayerExperience: 50
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		IdleSequences: idle1	# fix-foreign-pool: idle2 seq removed (foreign art)
+		StandSequences: stand	# fix-foreign-pool: stand2 seq removed (foreign art)
+	IgnoresDisguise:
+	Cloak:
+		InitialDelay: 60
+		CloakDelay: 60
+		UncloakOn: Unload
+		PauseOnCondition: disabled || base-reveal
+		IsPlayerPalette: true
+	AttackMove:
+		Voice: Move
+	Voiced:
+		VoiceSet: GLSaboteurVoice
+	RenderSprites:
+		PlayerPalette: generals
+	WithDeathAnimation:
+		CrushedSequence: die-crushed   # wire-infantry-variants
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			FireDeath: 5
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+			ElectricityDeath: 6
+			Incendiary: 5
+			Tesla: 6
+	WithParachute:
+		# parachute palette by tools/fix-parachute-palette.py
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+gla_hijacker:
+	Inherits: ^generals_effects_soldier
+	Inherits@barracksheal: ^GeneralsBarracksHealing
+	Inherits@faerie: ^GeneralsFaerieFire
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	Valued:
+		Cost: 400
+	Tooltip:
+		Name: actor_gla_hijacker.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildDuration: 500
+		BuildPaletteOrder: 30
+		Prerequisites: gla_palacehijackerproxy, gla_promotion_hijacker, ~!anysgla, ~glaselected
+		Queue: Infantry, RAInfantry
+		Description: actor_gla_hijacker.description
+	Mobile:
+		Speed: 71
+	GeneralsHealth:
+		HP: 10000
+	Passenger:
+		CustomPipType: blue
+	CaptureManager:
+	Captures@CAPTURES:
+		CaptureTypes: vehicle
+		PlayerExperience: 50
+		ConsumedByCapture: true
+		Voice: Attack
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Crushable:
+		WarnProbability: 95
+	Cloak@1:
+		InitialDelay: 250
+		CloakDelay: 120
+		UncloakOn: Attack, Unload, Infiltrate, Demolish, Move
+		DetectionTypes: Cloak, Thief
+		PauseOnCondition: cloak-force-disabled || base-reveal || disabled
+		RequiresCondition: !gla_stealthgeneral
+		IsPlayerPalette: true
+	Cloak@2:
+		InitialDelay: 120
+		CloakDelay: 60
+		UncloakOn: Attack, Unload, Infiltrate, Demolish
+		DetectionTypes: Cloak, Thief
+		PauseOnCondition: cloak-force-disabled || base-reveal || disabled
+		RequiresCondition: gla_stealthgeneral
+		IsPlayerPalette: true
+	WithInfantryBody:
+		-IdleSequences:
+		StandSequences: stand
+	GrantConditionOnDamageState@UNCLOAK:
+		Condition: cloak-force-disabled
+		ValidDamageStates: Critical
+	GrantConditionOnPrerequisite@gla_stealthgeneral:
+		Condition: gla_stealthgeneral
+		Prerequisites: gla_stealthgeneral
+	Voiced:
+		VoiceSet: GLHijackerVoice
+	RenderSprites:
+		PlayerPalette: generals
+	WithDeathAnimation:
+		CrushedSequence: die-crushed   # wire-infantry-variants
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			FireDeath: 5
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+			ElectricityDeath: 7
+			Incendiary: 5
+			Tesla: 7
+	WithParachute:
+		# parachute palette by tools/fix-parachute-palette.py
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+	RevealsShroud:
+		Range: 3413
+
+gla_worker:
+	Inherits: ^generals_effects_soldier
+	Inherits@barracksheal: ^GeneralsBarracksHealing
+	Inherits@faerie: ^GeneralsFaerieFire
+	Inherits@selection: ^SelectableEconomicUnit
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@anim: ^GeneralsCopy_tpl_RA2Infantry  # A143 row 26: was ^RA2Infantry
+	Inherits@harv: ^Harvester
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	Valued:
+		Cost: 200
+	Tooltip:
+		Name: actor_gla_worker.name
+	Buildable:
+		BuildDuration: 150
+		BuildPaletteOrder: 10
+		Prerequisites: barracks, ~!anysgla, ~glaselected
+		Queue: Infantry, RAInfantry
+		Description: actor_gla_worker.description
+	Mobile:
+		Speed: 75
+	GeneralsHealth:
+		HP: 10000
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	WithDeathAnimation:		# fix-deathtype-coverage
+		DeathTypes:
+			BruteMutate: 8
+			ElectricityDeath: 6
+			FireDeath: 5
+			Incendiary: 5
+			QuestionMutate: 1
+			RadiationDeath: 4
+			Tesla: 6
+			TiberiumDeath: 4
+		CrushedSequence: die-crushed   # wire-infantry-variants
+		# ^RA2Infantry supplies ra2infantry; the worker's dies draw rendered
+		# yrslav PNGs authored for the embedded generals palette.
+		DeathSequencePalette: generals
+	AcceptsDeliveredExperience:
+		ValidTypes: infantry
+	Voiced:
+		VoiceSet: WorkerVoice
+	Harvester:
+		BaleLoadDelay: 8
+		BaleUnloadAmount: 2
+		BaleUnloadDelay: 5
+		FullyLoadedSpeed: 75
+	ChangesHealth:
+		Step: 500
+		Delay: 20
+		DamageCooldown: 50
+		HealIfBelow: 50
+	WithSpriteBody:
+	WithInfantryBody:
+		IdleSequences: idle, idle1   # wire-infantry-variants
+		DefaultAttackSequence: shoot
+	WithDockingAnimation:
+	Cloneable:
+		Types: NormalInfantry
+	-DamagedByTerrain:
+	-TakeCover:
+	Armament@PRIMARY:
+		LocalOffset: 256,43,341
+		Weapon: gla_workerhealbuilding
+		TargetRelationships: Ally
+	AutoTarget:
+		ScanRadius: 7
+		InitialStance: AttackAnything
+	AutoTargetPriority@DEFAULT:
+		ValidTargets: Structure
+	AttackFrontal:
+		Voice: Repair
+		FacingTolerance: 0
+	GrantConditionOnDeploy@clearmines:
+		DeployedCondition: clearmines
+		Voice: Repair
+		PauseOnCondition: disabled
+	DetectCloaked:
+		Range: 4c0
+		DetectionTypes: Mine
+		RequiresCondition: clearmines && !disabled
+	RenderDetectionCircle:
+	GrantConditionOnPrerequisite@gla_upgrade_workershoes:
+		Condition: newshoesupgrade
+		Prerequisites: gla_upgrade_workershoes
+	SpeedMultiplier@gla_upgrade_workershoes:
+		RequiresCondition: newshoesupgrade
+		Modifier: 115
+	ProducibleWithLevel:
+		Prerequisites: gla_stealthgeneral
+		InitialLevels: 1
+	ProximityExternalCondition@clearmines:
+		Condition: trap-neutralized
+		Range: 4c0
+		RequiresCondition: !disabled && clearmines
+		ValidRelationships: Neutral, Enemy
+	Cloak@stashcamo:
+		PauseOnCondition: disabled
+	RenderSprites:
+		PlayerPalette: generals
+		Image: generals_seq_yrslav
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+	StoresResources:
+		Capacity: 2
+	RevealsShroud:
+		Range: 3413
+
+gla_miasma_comingsoon:
+	Inherits: gla_jarmenkell
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	WithDeathAnimation:		# fix-deathtype-coverage
+		DeathTypes:
+			ElectricityDeath: 7
+			Incendiary: 5
+			Tesla: 7
+	Buildable:
+		Queue: Infantry
+		BuildPaletteOrder: 900
+		Prerequisites: ~gla_side, ~gla_branch_toxin, generals_comingsoon
+		Description: actor_gla_miasma_comingsoon.description
+	Tooltip:
+		Name: actor_gla_miasma_comingsoon.name
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: gla_jarmenkell
+	WithParachute:
+		# parachute palette by tools/fix-parachute-palette.py
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+# Stealth and Subversion Command. Branch commando. Disguises as an enemy unit, and opens tunnel exits where she has walked.
+
+gla_mirage_comingsoon:
+	Inherits: gla_jarmenkell
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	WithDeathAnimation:		# fix-deathtype-coverage
+		DeathTypes:
+			ElectricityDeath: 7
+			Incendiary: 5
+			Tesla: 7
+	Buildable:
+		Queue: Infantry
+		BuildPaletteOrder: 900
+		Prerequisites: ~gla_side, ~gla_branch_stealth, generals_comingsoon
+		Description: actor_gla_mirage_comingsoon.description
+	Tooltip:
+		Name: actor_gla_mirage_comingsoon.name
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: gla_jarmenkell
+	WithParachute:
+		# parachute palette by tools/fix-parachute-palette.py
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+# Demolition and Terror Command. Branch commando. Rigs any friendly vehicle into a bomb, and does not blow himself up.
+
+gla_tinker_comingsoon:
+	Inherits: gla_jarmenkell
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	WithDeathAnimation:		# fix-deathtype-coverage
+		DeathTypes:
+			ElectricityDeath: 7
+			Incendiary: 5
+			Tesla: 7
+	Buildable:
+		Queue: Infantry
+		BuildPaletteOrder: 900
+		Prerequisites: ~gla_side, ~gla_branch_demo, generals_comingsoon
+		Description: actor_gla_tinker_comingsoon.description
+	Tooltip:
+		Name: actor_gla_tinker_comingsoon.name
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: gla_jarmenkell
+	WithParachute:
+		# parachute palette by tools/fix-parachute-palette.py
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+gla_jarmenkell:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+gla_rebel:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+gla_rpgtrooper:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+gla_worker:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+# Retail stealth on and off sounds in the engine's Cloak trait (tools/wire-retail-cloak-sounds.py, A14, D100).
+gla_jarmenkell:
+	Cloak@TDcloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@TScloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@WC2INVISIBILITY:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+
+gla_rebel:
+	Cloak@TDcloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@TScloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@WC2INVISIBILITY:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+
+gla_saboteur:
+	Cloak@TDcloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@TScloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@WC2INVISIBILITY:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+
+gla_toxinrebel:
+	Cloak@TDcloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@TScloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@WC2INVISIBILITY:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+
+# Generals infantry never go prone, as in retail (tools/fix-generals-no-prone.py, D132, 2026-11-17): TakeCover disabled by a
+# condition nothing grants (generals-never-prone).
+gla_hijacker:
+	TakeCover:
+		RequiresCondition: false
+
+gla_jarmenkell:
+	TakeCover:
+		RequiresCondition: false
+
+gla_miasma_comingsoon:
+	TakeCover:
+		RequiresCondition: false
+
+gla_mirage_comingsoon:
+	TakeCover:
+		RequiresCondition: false
+
+gla_rebel:
+	TakeCover:
+		RequiresCondition: false
+
+gla_rpgtrooper:
+	TakeCover:
+		RequiresCondition: false
+
+gla_saboteur:
+	TakeCover:
+		RequiresCondition: false
+
+gla_stingersite_soldier:
+	TakeCover:
+		RequiresCondition: false
+
+gla_tinker_comingsoon:
+	TakeCover:
+		RequiresCondition: false
+
+gla_toxinrebel:
+	TakeCover:
+		RequiresCondition: false
+
+# Retail wounded stance is the REALLYDAMAGED art, so infantry show it at 35 percent (tools/fix-generals-health.py, D131, 2026-11-19).
+gla_angrymobgunman_slave:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+gla_angrymobmolotov_slave:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+gla_angrymobveteran_slave:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+gla_hijacker:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+gla_jarmenkell:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+gla_miasma_comingsoon:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+gla_mirage_comingsoon:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+gla_rebel:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+gla_rpgtrooper:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+gla_saboteur:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+gla_stingersite_soldier:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+gla_terrorist:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+gla_tinker_comingsoon:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+gla_toxinrebel:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+gla_worker:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+gla_rpgtrooper:
+	Buildable:
+		BuildDuration: 150
+
+gla_saboteur:
+	Buildable:
+		BuildDuration: 750
+
+gla_angrymobgunman_slave:
+	Armament@GARRISONED:
+		Weapon: generals_td_gdi_minigunner_minigun_ap
+
+gla_angrymobmolotov_slave:
+	Armament@GARRISONED:
+		Weapon: generals_td_gdi_minigunner_minigun_ap
+
+gla_angrymobveteran_slave:
+	Armament@GARRISONED:
+		Weapon: generals_td_gdi_minigunner_minigun_ap
+
+gla_rebel:
+	Armament@GARRISONED:
+		Weapon: gla_rebelak47  # was gla_rebelak47garrison
+
+gla_rpgtrooper:
+	Armament@GARRISONED:
+		Weapon: gla_trooper_rpg_missile  # was GLTrooperRPGMissileG
+
+gla_toxinrebel:
+	Armament@GARRISONED:
+		Weapon: gla_rebel_toxin  # was GLRebelToxinGarrison
+
+# Stock InfantryDustTrails (tools/fix-infantry-dust.py, A70, 2026-11-24): ParticleSysBone None InfantryDustTrails while MOVING (ChinaInfantry.ini 480 and the other infantry), ParticleSystem.ini 5159-5205.
+gla_hijacker:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+gla_jarmenkell:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+gla_rebel:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+gla_rpgtrooper:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+gla_saboteur:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+gla_terrorist:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+gla_toxinrebel:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+gla_worker:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+# Stock has no AutoHealBehavior on these objects (tools/fix-selfheal-retail.py, 2026-11-26): the CA self-heal is removed; children inherit the removal.
+gla_angrymobgunman_slave:
+	-ChangesHealth@SelfHealing:
+
+gla_angrymobmolotov_slave:
+	-ChangesHealth@SelfHealing:
+
+gla_angrymobveteran_slave:
+	-ChangesHealth@SelfHealing:
+
+gla_rpgtrooper:
+	-ChangesHealth@SelfHealing:
+
+# GLA Terrorists as stock (tools/fix-terrorist-suicide.py, 2026-11-26): GLAInfantry.ini 1326-1440, Weapon.ini 2267-2278.
+gla_terrorist:
+	AttackFrontal:
+		FacingTolerance: 128
+		PauseOnCondition: disabled
+		Voice: Attack
+	AutoTarget:
+		AttackAnythingCondition: stance-attackanything
+	Armament@PRIMARY:
+		Weapon: SuicideBomberTargeting
+	GrantConditionOnAttack@suicide:
+		Condition: triggered
+		PauseOnCondition: disabled
+	KillsSelf@suicide:
+		RequiresCondition: triggered && !disabled
+		DamageTypes: SuicideDeath
+	Targetable@terrorist:
+		TargetTypes: Terrorist
+	FireWarheadsOnDeath:
+		DeathTypes: SuicideDeath, FireDeath, Incendiary
+	FireWarheadsOnDeath@2:
+		DeathTypes: SuicideDeath, FireDeath, Incendiary
+
+gla_worker:
+	Mobile:
+		Speed: 59
+		Voice: GenMobileSilent
+
+# gla_shockwaveworker: Speed 75 -> 59 (stock 25: GLAInfantryWorker GLAInfantry.ini 3769 FastHumanLocomotor Locomotor.ini 60)
+
+gla_hijacker:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_jarmenkell:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_miasma_comingsoon:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_mirage_comingsoon:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_rebel:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_saboteur:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_terrorist:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_tinker_comingsoon:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_toxinrebel:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_terrorist:
+	GarrisonPassenger:
+		Voice: Enter
+
+gla_hijacker:
+	GarrisonPassenger:
+		Voice: Enter
+
+gla_saboteur:
+	GarrisonPassenger:
+		Voice: Enter
+
+gla_toxinrebel:
+	GarrisonPassenger:
+		Voice: Enter
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+gla_terrorist:
+	-SpeedMultiplier@gla_demolitiongeneral:
+	-DamageMultiplier@gla_demolitiongeneral:
+
+gla_angrymob:
+	-SpeedMultiplier@Generic:
+	Mobile:
+		Speed: 43
+
+gla_terrorist:
+	FireWarheadsOnDeath:
+		DeathTypes: SuicideDeath, ExplosionDeath, FireDeath, Incendiary, LaserKill, CrushKill
+	FireWarheadsOnDeath@2:
+		DeathTypes: SuicideDeath, ExplosionDeath, FireDeath, Incendiary, LaserKill, CrushKill
+
+gla_jarmenkell:
+	AnnounceOnSeen:
+		Notification: GenEnemyJarmenKellDetected
+	NotifyOwnerWhenSeen:
+		Notification: GenOwnJarmenKellDetected
+
+gla_angrymob:
+	Selectable:
+		Bounds: 496, 720
+
+gla_hijacker:
+	Selectable:
+		Bounds: 544, 768, 0, -256
+		DecorationBounds: 392, 725, 0, -256
+	HitShape:
+		Type: Circle
+			Radius: 394
+
+gla_jarmenkell:
+	Selectable:
+		Bounds: 768, 568, 0, -192
+
+gla_miasma_comingsoon:
+	Selectable:
+		Bounds: 768, 568, 0, -192
+
+gla_mirage_comingsoon:
+	Selectable:
+		Bounds: 768, 568, 0, -192
+
+gla_rebel:
+	Selectable:
+		DecorationBounds: 688, 725, 0, -256
+	HitShape:
+		Type: Circle
+			Radius: 394
+
+gla_saboteur:
+	Selectable:
+		Bounds: 424, 768, 0, -256
+		DecorationBounds: 304, 725, 0, -256
+	HitShape:
+		Type: Circle
+			Radius: 394
+
+gla_tinker_comingsoon:
+	Selectable:
+		Bounds: 768, 568, 0, -192
+
+gla_toxinrebel:
+	Selectable:
+		DecorationBounds: 688, 725, 0, -256
+
+gla_worker:
+	Selectable:
+		Bounds: 496, 768, 0, -256
+		DecorationBounds: 360, 1536
+	HitShape:
+		Type: Circle
+			Radius: 394
+
+gla_hijacker:
+	Buildable:
+		Description: actor_gla_hijacker.description
+
+gla_jarmenkell:
+	Buildable:
+		Description: actor_gla_jarmenkell.description
+
+gla_rebel:
+	Buildable:
+		Description: actor_gla_rebel.description
+
+gla_saboteur:
+	Buildable:
+		Description: actor_gla_saboteur.description
+
+gla_terrorist:
+	Buildable:
+		Description: actor_gla_terrorist.description
+
+gla_worker:
+	Buildable:
+		Description: actor_gla_worker.description
+
+gla_rpgtrooper:
+	Buildable:
+		Description: actor_gla_rpgtrooper.description
+
+gla_hijacker:
+	-Passenger:
+	GarrisonPassenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+			usa_barracks: barracksheal
+			china_barracks: barracksheal
+			china_leangbarracks: barracksheal
+			gla_barracks: barracksheal
+			usa_ambulance: ambulanceheal
+
+gla_jarmenkell:
+	-Passenger:
+	GarrisonPassenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+			usa_barracks: barracksheal
+			china_barracks: barracksheal
+			china_leangbarracks: barracksheal
+			gla_barracks: barracksheal
+			usa_ambulance: ambulanceheal
+		Voice: Move
+
+gla_rebel:
+	-Passenger:
+	GarrisonPassenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+			usa_barracks: barracksheal
+			china_barracks: barracksheal
+			china_leangbarracks: barracksheal
+			gla_barracks: barracksheal
+			usa_ambulance: ambulanceheal
+		Voice: Move
+
+gla_rpgtrooper:
+	-Passenger:
+	GarrisonPassenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+			usa_barracks: barracksheal
+			china_barracks: barracksheal
+			china_leangbarracks: barracksheal
+			gla_barracks: barracksheal
+			usa_ambulance: ambulanceheal
+		Voice: Move
+
+gla_saboteur:
+	-Passenger:
+	GarrisonPassenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+			usa_barracks: barracksheal
+			china_barracks: barracksheal
+			china_leangbarracks: barracksheal
+			gla_barracks: barracksheal
+			usa_ambulance: ambulanceheal
+
+gla_terrorist:
+	-Passenger:
+	GarrisonPassenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+			usa_barracks: barracksheal
+			china_barracks: barracksheal
+			china_leangbarracks: barracksheal
+			gla_barracks: barracksheal
+			usa_ambulance: ambulanceheal
+
+gla_worker:
+	-Passenger:
+	GarrisonPassenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+			usa_barracks: barracksheal
+			china_barracks: barracksheal
+			china_leangbarracks: barracksheal
+			gla_barracks: barracksheal
+			usa_ambulance: ambulanceheal
+
+gla_hijacker:
+	Buildable:
+		Prerequisites: gla_barracks, gla_palace, gla_promotion_hijacker, ~glaselected
+
+gla_worker:
+	Buildable:
+		Queue: Worker.GLA
+		Prerequisites: ~glaselected
+
+gla_angrymobveteran_slave:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences: idle1, idle2
+
+gla_jarmenkell:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences: idle1, idle2
+
+gla_miasma_comingsoon:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences: idle1, idle2
+
+gla_mirage_comingsoon:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences: idle1, idle2
+
+gla_rebel:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences: idle1, idle2
+
+gla_terrorist:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences: idle1, idle2
+
+gla_tinker_comingsoon:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences: idle1, idle2
+
+gla_toxinrebel:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences: idle1, idle2
+
+gla_hijacker:
+	GarrisonPassenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+gla_jarmenkell:
+	GarrisonPassenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+gla_rebel:
+	GarrisonPassenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+gla_rpgtrooper:
+	GarrisonPassenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+gla_saboteur:
+	GarrisonPassenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+gla_terrorist:
+	GarrisonPassenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+gla_worker:
+	GarrisonPassenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+gla_angrymobgunman_slave:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+	WithDeathAnimation:
+		DeathTypes:
+			-FireDeath:
+			-Incendiary:
+
+gla_angrymobmolotov_slave:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+	WithDeathAnimation:
+		DeathTypes:
+			-FireDeath:
+			-Incendiary:
+
+gla_angrymobveteran_slave:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+	WithDeathAnimation:
+		DeathTypes:
+			-FireDeath:
+			-Incendiary:
+
+gla_hijacker:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+	WithDeathAnimation:
+		DeathTypes:
+			-FireDeath:
+			-Incendiary:
+
+gla_jarmenkell:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+	WithDeathAnimation:
+		DeathTypes:
+			-FireDeath:
+			-Incendiary:
+
+gla_miasma_comingsoon:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+	WithDeathAnimation:
+		DeathTypes:
+			-Incendiary:
+
+gla_mirage_comingsoon:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+	WithDeathAnimation:
+		DeathTypes:
+			-Incendiary:
+
+gla_rebel:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+	WithDeathAnimation:
+		DeathTypes:
+			-FireDeath:
+			-Incendiary:
+
+gla_rpgtrooper:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+	WithDeathAnimation:
+		DeathTypes:
+			-FireDeath:
+			-Incendiary:
+
+gla_saboteur:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+	WithDeathAnimation:
+		DeathTypes:
+			-FireDeath:
+			-Incendiary:
+
+gla_stingersite_soldier:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+	WithDeathAnimation:
+		DeathTypes:
+			-FireDeath:
+			-Incendiary:
+
+gla_tinker_comingsoon:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+	WithDeathAnimation:
+		DeathTypes:
+			-Incendiary:
+
+gla_toxinrebel:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+	WithDeathAnimation:
+		DeathTypes:
+			-FireDeath:
+			-Incendiary:
+
+gla_worker:
+	-SpawnActorOnDeath@Flameguy:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+	WithDeathAnimation:
+		DeathTypes:
+			-FireDeath:
+			-Incendiary:
+
+gla_jarmenkell:
+	Crushable:
+		CrushClasses: vehicle
+
+gla_hijacker:
+	GeneralsHealth:
+		HP: 12000
+
+gla_jarmenkell:
+	GeneralsHealth:
+		HP: 24000
+
+gla_rebel:
+	GeneralsHealth:
+		HP: 14400
+
+gla_rpgtrooper:
+	GeneralsHealth:
+		HP: 12000
+
+gla_saboteur:
+	GeneralsHealth:
+		HP: 14400
+
+gla_terrorist:
+	GeneralsHealth:
+		HP: 14400
+
+gla_toxinrebel:
+	GeneralsHealth:
+		HP: 14400
+
+gla_worker:
+	GeneralsHealth:
+		HP: 12000
+
+gla_hijacker:   # VoiceSet GLHijackerVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+gla_jarmenkell:   # VoiceSet GLJarmenVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+gla_miasma_comingsoon:   # VoiceSet GLJarmenVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+gla_mirage_comingsoon:   # VoiceSet GLJarmenVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+gla_rebel:   # VoiceSet RebelVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+gla_rpgtrooper:   # VoiceSet RPGTrooperVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+gla_saboteur:   # VoiceSet GLSaboteurVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+gla_stingersite_soldier:   # VoiceSet RPGTrooperVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+gla_terrorist:   # VoiceSet GLATerroristVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+gla_tinker_comingsoon:   # VoiceSet GLJarmenVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+gla_toxinrebel:   # VoiceSet ToxinRebelVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+gla_worker:   # VoiceSet WorkerVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+gla_angrymobgunman_slave:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+gla_angrymobmolotov_slave:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+gla_angrymobveteran_slave:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+gla_hijacker:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+gla_jarmenkell:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+gla_miasma_comingsoon:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+gla_mirage_comingsoon:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+gla_rebel:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+gla_rpgtrooper:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+gla_saboteur:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+gla_stingersite_soldier:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+gla_terrorist:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+gla_tinker_comingsoon:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+gla_toxinrebel:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+gla_worker:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+gla_angrymobgunman_slave:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+gla_angrymobmolotov_slave:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+gla_angrymobveteran_slave:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+gla_hijacker:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+gla_jarmenkell:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+gla_miasma_comingsoon:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+gla_mirage_comingsoon:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+gla_rebel:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+gla_rpgtrooper:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+gla_saboteur:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+gla_stingersite_soldier:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	Inherits@demo: ^Generals_DemolitionUpgrade
+
+gla_terrorist:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+gla_tinker_comingsoon:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+gla_toxinrebel:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+gla_worker:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+gla_angrymobgunman_slave:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: gla_demolitionexplode_genwh
+		Weapon: gla_demolitionexplode_genwh
+
+gla_angrymobmolotov_slave:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: gla_demolitionexplode_genwh
+		Weapon: gla_demolitionexplode_genwh
+
+gla_angrymobveteran_slave:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: gla_demolitionexplode_genwh
+		Weapon: gla_demolitionexplode_genwh
+
+gla_hijacker:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: gla_demolitionexplode_genwh
+		Weapon: gla_demolitionexplode_genwh
+
+gla_jarmenkell:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: gla_demolitionexplode_genwh
+		Weapon: gla_demolitionexplode_genwh
+
+gla_miasma_comingsoon:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: gla_demolitionexplode_genwh
+		Weapon: gla_demolitionexplode_genwh
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+
+gla_mirage_comingsoon:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: gla_demolitionexplode_genwh
+		Weapon: gla_demolitionexplode_genwh
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+
+gla_rebel:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: gla_demolitionexplode_genwh
+		Weapon: gla_demolitionexplode_genwh
+
+gla_rpgtrooper:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: gla_demolitionexplode_genwh
+		Weapon: gla_demolitionexplode_genwh
+
+gla_saboteur:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: gla_demolitionexplode_genwh
+		Weapon: gla_demolitionexplode_genwh
+
+gla_terrorist:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_terroristexplosive_genwh
+		Weapon: gla_terroristexplosive_genwh
+	FireWarheadsOnDeath@2:
+		EmptyWeapon: gla_terroristexplosive2_genwh
+		Weapon: gla_terroristexplosive2_genwh
+
+gla_tinker_comingsoon:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: gla_demolitionexplode_genwh
+		Weapon: gla_demolitionexplode_genwh
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+
+gla_toxinrebel:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: gla_demolitionexplode_genwh
+		Weapon: gla_demolitionexplode_genwh
+
+gla_worker:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: gla_demolitionexplode_genwh
+		Weapon: gla_demolitionexplode_genwh
+
+gla_hijacker:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+gla_jarmenkell:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+gla_rebel:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+gla_rpgtrooper:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_Flak
+	Armament@GARRISONED:
+		Weapon: gla_trooperrpgmissile_genarm
+	Armament@PRIMARY:
+		Weapon: gla_trooperrpgmissile_genarm
+	Armament@PRIMARYToxin:
+		Weapon: gla_trooperrpgmissiletoxin_genarm
+
+gla_saboteur:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+gla_terrorist:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+gla_toxinrebel:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+	Armament@GARRISONED:
+		Weapon: gla_rebeltoxin_genarm
+	Armament@PRIMARY:
+		Weapon: gla_rebeltoxin_genarm
+
+gla_worker:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+gla_rpgtrooper:
+	-FirepowerMultiplier@GlobalBuffs:
+
+gla_angrymobgunman_slave:
+	-FirepowerMultiplier@GlobalBuffs:
+	-FirepowerMultiplier@td_gdi_minigunner:
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	MobSpawnerSlave:
+		MasterDeadCondition: demo-detonate
+
+gla_angrymobmolotov_slave:
+	-FirepowerMultiplier@GlobalBuffs:
+	-FirepowerMultiplier@td_gdi_minigunner:
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	MobSpawnerSlave:
+		MasterDeadCondition: demo-detonate
+
+gla_angrymobveteran_slave:
+	-FirepowerMultiplier@GlobalBuffs:
+	-FirepowerMultiplier@td_gdi_minigunner:
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	MobSpawnerSlave:
+		MasterDeadCondition: demo-detonate
+
+gla_angrymob:  # stock GLAInfantryAngryMobPistol01 PoisonedBehavior (GLAInfantry.ini 1961): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+	Inherits@demo: ^Generals_DemolitionUpgrade
+
+gla_hijacker:  # stock GLAInfantryHijacker PoisonedBehavior (GLAInfantry.ini 3467): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+gla_jarmenkell:  # stock GLAInfantryJarmenKell PoisonedBehavior (GLAInfantry.ini 692): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+gla_rebel:  # stock GLAInfantryRebel PoisonedBehavior (GLAInfantry.ini 308): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+gla_rpgtrooper:  # stock GLAInfantryTunnelDefender PoisonedBehavior (GLAInfantry.ini 927): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+gla_saboteur:  # stock GLAInfantrySaboteur PoisonedBehavior (GLAInfantry.ini 4104): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+gla_terrorist:  # stock GLAInfantryTerrorist PoisonedBehavior (GLAInfantry.ini 1444): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+gla_toxinrebel:  # stock GLAInfantryRebel PoisonedBehavior (GLAInfantry.ini 308): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+gla_worker:  # stock GLAInfantryWorker PoisonedBehavior (GLAInfantry.ini 3843): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+gla_hijacker:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_jarmenkell:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_rebel:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_rpgtrooper:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+
+gla_saboteur:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_toxinrebel:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_worker:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_hijacker:
+	Captures@CAPTURES:
+		Voice: EnterHostile
+	Captures@DRIVER_KILL:
+		Voice: EnterHostile
+
+gla_rebel:
+	Captures@CAPTURES:
+		CaptureCompleteVoice: TaskComplete
+
+gla_terrorist:
+	Captures@CAPTURES:
+		Voice: EnterHostile
+	Captures@DRIVER_KILL:
+		Voice: EnterHostile
+
+gla_toxinrebel:
+	Captures@CAPTURES:
+		CaptureCompleteVoice: TaskComplete
+
+gla_worker:
+	Captures@CAPTURES:
+		Voice: EnterHostile
+	Captures@DRIVER_KILL:
+		Voice: EnterHostile
+	DockClientManager:
+		Voice: Supply
+	Harvester:
+		HarvestVoice: Supply
+		MaxUnloadQueue: 9
+
+gla_worker:
+	GrantConditionOnDeploy@clearmines:
+		Voice: Disarm
+
+gla_hijacker:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+
+gla_jarmenkell:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+
+gla_rebel:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	GeneralsEventVoices:
+		FearVoice: Fear
+		TaskCompleteVoice: TaskComplete
+		TaskCompleteWeapons: gla_rebeltrap
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+
+gla_saboteur:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+
+gla_terrorist:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath, FireDeath, PsychicDeath
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+
+gla_toxinrebel:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+
+gla_worker:
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	GeneralsConditionSound@mineclear:
+		RequiresCondition: clearmines
+		Sounds: gminecla.aud, gmineclb.aud
+	GeneralsCrushVoice:
+		MoveVoice: Move
+		UpgradedVoice: MoveUpgraded
+		UpgradedCondition: newshoesupgrade
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsSuppliesDepletedVoice:
+		Voice: SuppliesDepleted
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8

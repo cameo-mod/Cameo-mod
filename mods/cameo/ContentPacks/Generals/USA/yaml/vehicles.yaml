@@ -1,0 +1,2618 @@
+usa_upgrade_capturebuilding:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_upgrade_capturebuilding.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 30
+		Queue: Infantry, RAInfantry
+		Description: actor_usa_upgrade_capturebuilding.description
+		Prerequisites: barracks, ~!usa_upgrade_capturebuilding, ~usaselected
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: generals_genbuildcapture_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_upgrade_capturebuilding
+
+usa_humvee:
+	Inherits: ^generals_effects_vehicle
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@training: ^AdvancedTrainingUpgrade
+	Inherits@EMP: ^FrontalEMP
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@cargo: ^CargoVehicle
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	Valued:
+		Cost: 700
+	Tooltip:
+		Name: actor_usa_humvee.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+		OverrideActor: usa_humvee
+	Buildable:
+		BuildDuration: 500
+		BuildPaletteOrder: 20
+		Prerequisites: usa_warfactory, ~disabled, ~usa_side
+		Queue: Vehicle, RAVehicle
+		Description: actor_usa_humvee.description
+	Mobile:
+		TurnSpeed: 40
+		Speed: 130
+	Selectable:
+		Class: usa_humvee
+	GeneralsHealth:
+		HP: 24000
+	Repairable:
+		HpPerStep: 1819
+	Armor:
+		Type: Light
+	RevealsShroud:
+		Range: 9168
+	Turreted:
+		TurnSpeed: 10
+		Offset: -112,0,0
+	Armament:
+		Weapon: usa_humveemg
+		LocalOffset: 272,0,80
+		MuzzleSequence: muzzle
+	AttackTurreted:
+		Armaments: primary, secondary, tertiary, tertiaryup
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	Inherits@EXT: ^ExternalConditions
+	Inherits@IFV: ^IFVConditions
+	AcceptsDeliveredExperience:
+		ValidTypes: usa_pilot
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 5
+		LoadingCondition: notmobile
+	Armament@mg:
+		Weapon: usa_rangermggarrison
+	Armament@mg2:
+		Weapon: usa_rangermggarrison
+	Armament@mg3:
+		Weapon: usa_rangermggarrison
+	Armament@mg4:
+		Weapon: usa_rangermggarrison
+	Armament@mg5:
+		Weapon: usa_rangermggarrison
+	Armament@missile:
+		Weapon: usa_missiledefendergarrisoned
+	Armament@missile2:
+		Weapon: usa_missiledefendergarrisoned
+	Armament@missile3:
+		Weapon: usa_missiledefendergarrisoned
+	Armament@missile4:
+		Weapon: usa_missiledefendergarrisoned
+	Armament@missile5:
+		Weapon: usa_missiledefendergarrisoned
+	Armament@Tow:
+		Weapon: usa_humveemissile
+		LocalOffset: 272,0,80
+		MuzzleSequence: muzzle
+		RequiresCondition: usa_upgrade_towmissile
+	Inherits@ProducesDrones: ^ProducesDrones
+	-Health:
+	Voiced:
+		VoiceSet: USAHumveeVoice
+	GrantConditionOnPrerequisite@usa_upgrade_towmissile:
+		Condition: usa_upgrade_towmissile
+		Prerequisites: usa_upgrade_towmissile
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_humvee
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	GainsExperienceMultiplier:
+		Modifier: 15
+	ProductionCostMultiplier@usa_airforcegeneral:
+		Multiplier: 107
+		Prerequisites: usa_airforcegeneral
+	WithDecoration@drone2:
+		Image: usa_humvee   # fix-drone-decal-image
+		Sequence: drone2   # wire-misc-deadseqs
+		RequiresCondition: drone2   # wire-misc-deadseqs
+	WithDecoration@drone1:
+		Image: usa_humvee   # fix-drone-decal-image
+		Sequence: drone1   # wire-misc-deadseqs
+		RequiresCondition: drone1   # wire-misc-deadseqs
+
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+
+usa_humvee_bot1:
+	Inherits: usa_humvee
+	Buildable:
+		BuildDuration: 500
+		Prerequisites: usa_warfactory, ~hardbotplayer
+	Cargo:
+		InitialUnits: usa_ranger, usa_ranger, usa_ranger, usa_ranger, usa_missiledefender
+	ProductionCostMultiplier:
+		Multiplier: 230
+	RenderSprites:
+		PlayerPalette: generals
+	RevealsShroud:
+		Range: 9168
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+	Mobile:
+		TurnSpeed: 40
+
+usa_humvee_bot2:
+	Inherits: usa_humvee_bot1
+	Cargo:
+		InitialUnits: usa_missiledefender, usa_missiledefender, usa_missiledefender, usa_missiledefender, usa_ranger
+	ProductionCostMultiplier:
+		Multiplier: 280
+	RenderSprites:
+		PlayerPalette: generals
+	RevealsShroud:
+		Range: 9168
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+	Buildable:
+		BuildDuration: 500
+	Mobile:
+		TurnSpeed: 40
+
+usa_battledrone_plug:
+	Tooltip:
+		Name: actor_usa_battledrone_plug.name
+	Buildable:
+		Prerequisites:
+		BuildPaletteOrder: 10
+		Queue: Drones.USA
+		Description: actor_usa_battledrone_plug.description
+	Valued:
+		Cost: 300
+	RenderSprites:
+		Image: usa_battledrone
+	Interactable:
+	KillsSelf:
+		RemoveInstead: true
+
+usa_hellfiredrone_plug:
+	Tooltip:
+		Name: actor_usa_hellfiredrone_plug.name
+	Buildable:
+		Prerequisites:
+		BuildPaletteOrder: 10
+		Queue: Drones.USA
+		Description: actor_usa_hellfiredrone_plug.description
+	Valued:
+		Cost: 500
+	RenderSprites:
+		Image: usa_hellfiredrone
+	Interactable:
+	KillsSelf:
+		RemoveInstead: true
+
+usa_spydrone_plug:
+	Tooltip:
+		Name: actor_usa_spydrone_plug.name
+	Buildable:
+		Prerequisites:
+		BuildPaletteOrder: 10
+		Queue: Drones.USA
+		Description: actor_usa_spydrone_plug.description
+	Valued:
+		Cost: 500
+	RenderSprites:
+		Image: usa_scoutdrone
+	Interactable:
+	KillsSelf:
+		RemoveInstead: true
+
+usa_tomahawk:
+	Inherits: ^generals_effects_tank
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@training: ^AdvancedTrainingUpgrade
+	Inherits@EMP: ^TurretEMP
+	Inherits@Announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackTurretedVoice
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	Inherits@compositearmorusa: ^Generals_USACompositeArmorUpgrade
+	Valued:
+		Cost: 1200
+	Tooltip:
+		Name: actor_usa_tomahawk.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildDuration: 1000
+		BuildPaletteOrder: 40
+		Prerequisites: usa_warfactory, usa_strategycenter, ~!usa_lasergeneral, ~usaselected
+		Queue: Vehicle, RAVehicle
+		Description: actor_usa_tomahawk.description
+	Mobile:
+		Speed: 50
+	GeneralsHealth:
+		HP: 18000
+	Repairable:
+		HpPerStep: 2557
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 5
+		Offset: -122,19,0
+	Armament@Normal:
+		MuzzleSequence: muzzle
+		Weapon: usa_tomahawk
+		Recoil: 128
+		RecoilRecovery: 26
+		LocalOffset: 770,-19,76
+		ReloadingCondition: reloading
+	#MissileSpawnerMaster:
+	#	Actors: usa_missile
+	#	RespawnTicks: 150
+	#	LoadedCondition: ammo
+	AttackTurreted:
+		Voice: GenAttackSilent
+	WithMuzzleOverlay:
+	WithSpriteTurret@Reload:
+		Sequence: turret-reload
+		RequiresCondition: reloading
+	WithSpriteTurret@Normal:
+		Sequence: turret
+		RequiresCondition: !reloading
+	SelectionDecorations:
+	Selectable:
+		DecorationBounds: 1194, 1194
+	Inherits@EXT: ^ExternalConditions
+	AcceptsDeliveredExperience:
+		ValidTypes: usa_pilot
+	Voiced:
+		VoiceSet: TomahawkLauncherVoice
+	RenderSprites:
+		PlayerPalette: generals
+	Inherits@ProducesDrones: ^ProducesDrones
+	-Health:
+	ProductionCostMultiplier@usa_airforcegeneral:
+		Multiplier: 125
+		Prerequisites: usa_airforcegeneral
+	GainsExperience:
+		Conditions:
+			400: rank-veteran
+			800: rank-veteran
+			1600: rank-veteran
+
+usa_crusadertank:
+	Inherits: ^generals_effects_tank
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@training: ^AdvancedTrainingUpgrade
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackTurretedVoice
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	Inherits@compositearmorusa: ^Generals_USACompositeArmorUpgrade
+	Valued:
+		Cost: 900
+	Tooltip:
+		Name: actor_usa_crusadertank.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildPaletteOrder: 40
+		Prerequisites: usa_warfactory, ~!usa_lasergeneral, ~!usa_airforcegeneral, ~!usa_superweaponsgeneral, ~usa_side
+		Queue: Vehicle, RAVehicle
+		BuildDuration: 300
+		BuildDurationModifier: 100
+		Description: actor_usa_crusadertank.description
+	Mobile:
+		Speed: 85
+		Voice: GenMobileSilent
+	GeneralsHealth:
+		HP: 50000
+	Repairable:
+		HpPerStep: 2557
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 5
+		Offset: -253,0,0
+	Armament@Normal:
+		Weapon: usa_crusadercannon
+		Recoil: 128
+		RecoilRecovery: 26
+		LocalOffset: 1149,0,105
+		MuzzleSequence: muzzle
+	AttackTurreted:
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	SelectionDecorations:
+	Selectable:
+		DecorationBounds: 1194, 1194
+	Inherits@EXT: ^ExternalConditions
+	AcceptsDeliveredExperience:
+		ValidTypes: usa_pilot
+	Voiced:
+		VoiceSet: USACrusaderTankVoice
+	Inherits@ProducesDrones: ^ProducesDrones
+	-Health:
+	RenderSprites:
+		PlayerPalette: generals
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+
+usa_lasercrusader:
+	Inherits: usa_crusadertank
+	Inherits@IDISABLE: ^DisabledOverlay
+	Valued:
+		Cost: 900
+	Tooltip:
+		Name: actor_usa_lasercrusader.name
+	Buildable:
+		BuildPaletteOrder: 40
+		Prerequisites: usa_warfactory, ~usa_lasergeneral
+		Queue: Vehicle, RAVehicle
+		Description: actor_usa_lasercrusader.description
+	Mobile:
+		PauseOnCondition: disabled || lowpower
+		Voice: GenMobileSilent
+	Armament@Normal:
+		LocalOffset: 1218,0,310
+		Weapon: usa_lasercrusadercannon
+	Power:
+		Amount: -5
+	Turreted:
+		TurnSpeed: 5
+		Offset: -253,0,0
+	AttackTurreted:
+		PauseOnCondition: disabled || lowpower
+	Voiced:
+		VoiceSet: USALaserTankVoice
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_paladintank:
+	Inherits: ^generals_effects_tank
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@training: ^AdvancedTrainingUpgrade
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackTurretedVoice
+	Inherits@PLD: ^PointLaserDefenseSystem
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	Inherits@compositearmorusa: ^Generals_USACompositeArmorUpgrade
+	Valued:
+		Cost: 1100
+	Tooltip:
+		Name: actor_usa_paladintank.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildDuration: 600
+		BuildPaletteOrder: 40
+		Prerequisites: usa_warfactory, usa_promotion_paladintank, ~!usa_lasergeneral, ~!usa_airforcegeneral, ~!usa_superweaponsgeneral, ~usaselected
+		Queue: Vehicle, RAVehicle
+		Description: actor_usa_paladintank.description
+	Mobile:
+		Speed: 60
+		Voice: GenMobileSilent
+	Passenger:
+	GeneralsHealth:
+		HP: 50000
+	Repairable:
+		HpPerStep: 2557
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 5
+		Offset: -346,0,0
+	Armament@Normal:
+		Weapon: usa_paladincannon
+		Recoil: 128
+		RecoilRecovery: 26
+		LocalOffset: 1437,0,128
+		MuzzleSequence: muzzle
+	Armament@Laser:
+		Weapon: usa_paladinlaser
+		LocalOffset: 62,0,171
+	AttackTurreted:
+		Turrets: primary, pointdefense
+		Armaments: primary, secondary, pointdefense
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	SelectionDecorations:
+	Selectable:
+		DecorationBounds: 1194, 1194
+	Inherits@EXT: ^ExternalConditions
+	AcceptsDeliveredExperience:
+		ValidTypes: usa_pilot
+	Voiced:
+		VoiceSet: USAPaladinTankVoice
+	Inherits@ProducesDrones: ^ProducesDrones
+	-Health:
+	RenderSprites:
+		PlayerPalette: generals
+	ChangesHealth:
+		Step: 40
+		Delay: 1
+		DamageCooldown: 1
+		HealIfBelow: 100
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+
+usa_sentrydrone:
+	Inherits: ^generals_effects_vehicle
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@MC: ^MCImmune
+	Inherits@EMP: ^TurretEMP
+	Inherits@vo: ^AttackTurretedVoice
+	Inherits@snipe: ^DriverKillImmune
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	Inherits@compositearmorusa: ^Generals_USACompositeArmorUpgrade
+	Valued:
+		Cost: 800
+	Tooltip:
+		Name: actor_usa_sentrydrone.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildDuration: 500
+		BuildPaletteOrder: 40
+		Prerequisites: usa_warfactory, ~usa_side
+		Queue: Vehicle, RAVehicle
+		Description: actor_usa_sentrydrone.description
+	Mobile:
+		Speed: 100
+	GeneralsHealth:
+		HP: 30000
+	Repairable:
+		HpPerStep: 2557
+	Armor:
+		Type: Light
+	RevealsShroud:
+		Range: 7c0
+	Turreted:
+		TurnSpeed: 5
+		Offset: 0,0,0
+	Armament@Normal:
+		Weapon: usa_sentrydronemg
+		Recoil: 128
+		RecoilRecovery: 26
+		LocalOffset: 768,0,90
+		MuzzleSequence: muzzle
+		RequiresCondition: usa_upgrade_sentrydronegun
+	AttackTurreted:
+	WithMuzzleOverlay:
+	WithSpriteTurret@1:
+		Sequence: turretnone
+		RequiresCondition: !usa_upgrade_sentrydronegun
+	WithSpriteTurret@2:
+		RequiresCondition: usa_upgrade_sentrydronegun
+	SelectionDecorations:
+	Selectable:
+		DecorationBounds: 1194, 1194
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	Voiced:
+		VoiceSet: USASentryDroneVoiceNoCreate
+	Cloak:
+		InitialDelay: 90
+		CloakDelay: 90
+		UncloakOn: Attack, Move, Unload
+		PauseOnCondition: cloak-force-disabled || base-reveal || disabled
+		IsPlayerPalette: true
+	DetectCloaked:
+		Range: 9c0
+	RenderDetectionCircle:
+	RenderSprites:
+		PlayerPalette: generals
+	AmmoPool:
+		Ammo: 16
+		AmmoCondition: ammo
+	ReloadAmmoPool:
+		Delay: 25
+		Count: 1
+	ReloadDelayMultiplier@GattlingSpeed:
+		RequiresCondition: !ammo
+		Modifier: 50
+	GrantConditionOnPrerequisite@usa_upgrade_sentrydronegun:
+		Condition: usa_upgrade_sentrydronegun
+		Prerequisites: usa_upgrade_sentrydronegun
+	GrantConditionOnPrerequisite@usa_upgrade_dronearmor:
+		Condition: usa_upgrade_dronearmor
+		Prerequisites: usa_upgrade_dronearmor
+	DamageMultiplier@usa_upgrade_dronearmor:
+		RequiresCondition: usa_upgrade_dronearmor
+		Modifier: 75
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+	ProductionCostMultiplier@usa_airforcegeneral:
+		Multiplier: 60
+		Prerequisites: usa_airforcegeneral
+
+usa_avenger:
+	Inherits: ^generals_effects_vehicle
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@training: ^AdvancedTrainingUpgrade
+	Inherits@PLD: ^PointLaserDefenseSystem
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackTurretedVoice
+	Inherits@EMP: ^TurretEMP
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	Inherits@compositearmorusa: ^Generals_USACompositeArmorUpgrade
+	AutoTargetPriority@AA:
+		ValidTargets: Missile, Air
+		Priority: 2
+	Valued:
+		Cost: 2000
+	Tooltip:
+		Name: actor_usa_avenger.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildDuration: 500
+		BuildPaletteOrder: 70
+		Prerequisites: usa_warfactory, ~usa_side
+		Queue: Vehicle, RAVehicle
+		Description: actor_usa_avenger.description
+	Mobile:
+		Speed: 90
+	GeneralsHealth:
+		HP: 30000
+	Repairable:
+		HpPerStep: 2557
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 5
+		Offset: -311,0,281
+	Armament@Normal:
+		MuzzleSequence: muzzle
+		Weapon: usa_avengerlaser
+		Recoil: 128
+		RecoilRecovery: 26
+		LocalOffset: 332,164,130, 332,-171,130
+	Armament@Lights:
+		Weapon: usa_avengerbluelaser
+		LocalOffset: 10,1,1, 10,-1,1
+	Armament@pointdefense:
+		Weapon: usa_avengerpdlaser
+	Armament@designator:
+		Name: designator
+		Weapon: usa_avengertargetdesignator
+	AttackTurreted:
+		Armaments: primary, secondary, pointdefense, primaryup, designator
+	ProximityExternalCondition@avenger:
+		Condition: avengerguided
+		Range: 5c0
+		RequiresCondition: !disabled
+	GrantConditionOnPrerequisite@LASER:
+		Prerequisites: usa_lasergeneral
+		Condition: usa_lasergeneral
+	FirepowerMultiplier@lasergen:
+		Modifier: 115
+		RequiresCondition: usa_lasergeneral
+	WithSpriteTurret:
+	SelectionDecorations:
+	Selectable:
+		DecorationBounds: 1194, 1194
+	Inherits@EXT: ^ExternalConditions
+	AcceptsDeliveredExperience:
+		ValidTypes: usa_pilot
+	Voiced:
+		VoiceSet: USAAvengerVoice
+	Inherits@ProducesDrones: ^ProducesDrones
+	-Health:
+	RenderSprites:
+		PlayerPalette: generals
+	ProductionCostMultiplier@usa_lasergeneral:
+		Multiplier: 90
+		Prerequisites: usa_lasergeneral
+		Queue: Vehicle, RAVehicle
+	ProductionCostMultiplier@usa_airforcegeneral:
+		Multiplier: 125
+		Prerequisites: usa_airforcegeneral
+
+	WithMuzzleOverlay:
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+
+usa_ambulance:
+	Inherits: ^generals_effects_vehicle
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@EMP: ^TurretEMP
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackTurretedVoice
+	Inherits@cargo: ^CargoVehicle
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	Inherits@compositearmorusa: ^Generals_USACompositeArmorUpgrade
+	Valued:
+		Cost: 600
+	Tooltip:
+		Name: actor_usa_ambulance.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildPaletteOrder: 20
+		Prerequisites: usa_warfactory, ~disabled, ~usa_side
+		Queue: Vehicle, RAVehicle
+		Description: actor_usa_ambulance.description
+	Mobile:
+		TurnSpeed: 16
+		Speed: 146
+		PauseOnCondition: notmobile || disabled
+	GeneralsHealth:
+		HP: 24000
+	Repairable:
+		HpPerStep: 1819
+	Armor:
+		Type: Light
+	RevealsShroud:
+		Range: 7c0
+	Turreted:
+		TurnSpeed: 10
+		Offset: -85,0,128
+	Armament:
+		Weapon: usa_ambulanceheal
+		TargetRelationships: Ally
+		ForceTargetRelationships: None
+	WithRangeCircle@heal:
+		Range: 4c0
+	AttackTurreted:
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 4
+		LoadingCondition: notmobile
+	Voiced:
+		VoiceSet: USAAmbulanceVoice
+	ProductionCostMultiplier@usa_airforcegeneral:
+		Multiplier: 133
+		Prerequisites: usa_airforcegeneral
+
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+
+usa_microwavetank:
+	Inherits: ^generals_effects_tank
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@training: ^AdvancedTrainingUpgrade
+	Inherits@emp: ^TurretEMP
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackTurretedVoice
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	Inherits@compositearmorusa: ^Generals_USACompositeArmorUpgrade
+	Valued:
+		Cost: 800
+	Tooltip:
+		Name: actor_usa_microwavetank.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildDuration: 500
+		BuildPaletteOrder: 40
+		Prerequisites: usa_warfactory, usa_strategycenter, ~usa_side
+		Queue: Vehicle, RAVehicle
+		Description: actor_usa_microwavetank.description
+	Mobile:
+		Speed: 95
+	GeneralsHealth:
+		HP: 48000
+	Repairable:
+		HpPerStep: 2557
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 5
+		Offset: -50,0,149
+	Armament@Normal:
+		Weapon: usa_microwaveflame
+		LocalOffset: 763,0,89
+		MuzzleSequence: muzzle
+	Armament@ClearGarrison:
+		Weapon: usa_microwaveclear
+		LocalOffset: 763,0,89
+		MuzzleSequence: muzzle
+	Armament@Disable:
+		Weapon: usa_microwavedisable
+		Recoil: 128
+		RecoilRecovery: 26
+		LocalOffset: 763,0,89
+	WithRangeCircle@microwavefield:
+		Range: 2c512
+	AttackTurreted:
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	SelectionDecorations:
+	Selectable:
+		DecorationBounds: 1194, 1194
+	Inherits@EXT: ^ExternalConditions
+	AcceptsDeliveredExperience:
+		ValidTypes: usa_pilot
+	Voiced:
+		VoiceSet: USAMicrowaveTankVoice
+	Inherits@ProducesDrones: ^ProducesDrones
+	-Health:
+	ProductionCostMultiplier@usa_airforcegeneral:
+		Multiplier: 125
+		Prerequisites: usa_airforcegeneral
+	RenderSprites:
+		PlayerPalette: generals
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+
+usa_mobileconstructionvehicle:
+	Inherits: ^generals_effects_vehicle
+	Inherits@selection: ^SelectableSupportUnit
+	Inherits@mcv: ^MCV
+	Inherits@conyard: ^Conyard
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	Inherits@compositearmorusa: ^Generals_USACompositeArmorUpgrade
+	Valued:
+		Cost: 3000
+	Tooltip:
+		Name: actor_usa_mobileconstructionvehicle.name
+	Buildable:
+		BuildPaletteOrder: 200
+		Prerequisites: usa_strategycenter, ~usaselected
+		Queue: Building, RABuilding
+		Description: actor_usa_mobileconstructionvehicle.description
+		BuildDuration: 1500
+		BuildDurationModifier: 100
+	Selectable:
+		Priority: 4
+		DecorationBounds: 1792, 1792
+	SelectionDecorations:
+	GeneralsHealth:
+		HP: 200000
+	Armor:
+		Type: Light
+	Mobile:
+		Speed: 75
+		Locomotor: generals_heavywheeled
+		Voice: GenMobileSilent
+	RevealsShroud:
+		Range: 7c0 #4c0
+	Transforms:
+		IntoActor: usa_commandcenter
+		Offset: -1,-1
+		Facing: 96
+		TransformSounds: placbldg.aud, build5.aud
+		NoTransformNotification: BuildingCannotPlaceAudio
+	Voiced:
+		VoiceSet: USAMCCVoice
+	DetectCloaked:
+		Range: 6c0
+		DetectionTypes: Mine
+		RequiresCondition: !disabled
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	# NOT a construction yard until it deploys. `^Conyard` above brings the
+	# whole production side with it, which let an undeployed MCV build structures
+	# and put a SECOND Construction tab on the sidebar as soon as the player owned
+	# an MCV and a Command Center at once. Radar and build radius are kept.
+	-ProductionQueue@Building:
+	-ProductionQueue@Defense:
+	-Production@NORMAL:
+	-Production@CLASSICPRODUCTIONQUEUES:
+	-ProductionBar@BUILDING:
+	-ProductionBar@DEFENCE:
+	-ProductionBar@RABUILDING:
+	-ProductionBar@RADEFENCE:
+	ProvidesPrerequisite@faction:
+		Prerequisite: mmusa
+
+usa_mobileconstructionvehicle_bot:
+	Inherits: usa_mobileconstructionvehicle
+	Buildable:
+		BuildPaletteOrder: 200
+		BuildLimit: 1
+		Prerequisites: usa_strategycenter, ~usaselected, ~botplayer, generals_allows_mcv
+	RenderSprites:
+		Image: usa_mobileconstructionvehicle
+	Voiced:
+		VoiceSet: USAMCCVoice
+
+usa_controlrods_plug:
+	Tooltip:
+		Name: actor_usa_controlrods_plug.name
+	Buildable:
+		BuildPaletteOrder: 10
+		Queue: PowerPlant.USA
+		Description: actor_usa_controlrods_plug.description
+		Prerequisites: anypower, ~!usa_superweaponsgeneral, ~usa_commandcenter
+	Valued:
+		Cost: 500
+	RenderSprites:
+		Image: usa_controlrod_icon
+	Interactable:
+	KillsSelf:
+		RemoveInstead: true
+
+usa_advancedcontrolrods_plug:
+	Tooltip:
+		Name: actor_usa_advancedcontrolrods_plug.name
+	Buildable:
+		BuildPaletteOrder: 10
+		Queue: PowerPlant.USA
+		Description: actor_usa_advancedcontrolrods_plug.description
+		Prerequisites: anypower, ~usa_superweaponsgeneral
+	Valued:
+		Cost: 500
+	RenderSprites:
+		Image: usa_controlrod2_icon
+	Interactable:
+	KillsSelf:
+		RemoveInstead: true
+
+usa_chinook:
+	Inherits: ^generals_effects_helicopter
+	Inherits@harv: ^Harvester
+	Inherits@selection: ^SelectableEconomicUnit
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@CM: ^Generals_CountermeasuresUpgrade
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	Inherits@SHADOWS: ^Shadows
+	-Health:
+	Targetable@helicopter:
+		TargetTypes: Helicopter
+	Buildable:
+		BuildDuration: 500
+		Queue: Aircraft, RAAircraft
+		BuildPaletteOrder: 10
+		Prerequisites: usa_supplycenter, ~usa_side
+		Description: actor_usa_chinook.description
+	Valued:
+		Cost: 1200 #1100
+	Tooltip:
+		Name: actor_usa_chinook.name
+	Harvester:
+	GeneralsHealth:
+		HP: 30000
+	-Aircraft:
+	-Hovers@CRUISING:
+	-AttackAircraft:
+	HitShape:
+		TargetableOffsets: 0,0,1024
+		Type: Circle
+			Radius: 512
+			VerticalTopOffset: 1024
+			VerticalBottomOffset: 1024
+	Selectable:
+		Bounds: 2394, 1737, 0, -1066
+	Mobile:
+		Speed: 120
+		Locomotor: fakeaircraft
+		PauseOnCondition: disabled
+	AttackGarrisoned:
+		PortOffsets: 304,152,1189, 304,-152,1189, -304,152,1189, -304,-152,1189
+		PortYaws: 0, 0, 512, 512
+		PortCones: 512, 512, 512, 512
+		Armaments: garrisoned
+		Voice: Attack
+		RequiresCondition: combatchinook
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 10240
+		Type: CenterPosition
+	WithHarvestAnimation:
+	WithDockingAnimation:
+		DockSequence: harvest
+		DockLoopSequence: harvest
+	GpsDot:
+		String: Harvester
+	SpawnActorOnDeath:
+		Actor: usa_chinook_husk
+		-RequiresCondition:
+	Voiced:
+		VoiceSet: USAChinookVoice
+	Cargo:
+		Types: Infantry, Hacker, Fremen, Vehicle
+		MaxWeight: 8
+		AfterLoadDelay: 0
+		BeforeUnloadDelay: 0
+		AfterUnloadDelay: 0
+		LoadedCondition: loaded
+	Hovers:
+		InitialHeight: 1c0
+		MinHoveringAltitude: 1c43
+	-Targetable@GROUND:
+	Targetable@AIRBORNE:
+		RequiresCondition: !chronobeamed
+	WithShadow:
+		Offset: 0,0,-800
+	GrantConditionOnPrerequisite@usa_upgrade_supplylines:
+		Condition: usa_upgrade_supplylines
+		Prerequisites: usa_upgrade_supplylines
+	GrantConditionOnPrerequisite@usa_airforcegeneral:
+		Condition: usa_airforcegeneral
+		Prerequisites: usa_airforcegeneral
+	ProductionCostMultiplier@usa_airforcegeneral:
+		Multiplier: 90
+		Prerequisites: usa_airforcegeneral
+		Queue: Aircraft, RAAircraft
+
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+	StoresResources:
+		Capacity: 12
+	RenderSprites:
+		PlayerPalette: generals
+
+	WithIdleOverlay@ROTORAIR:
+		Sequence: rotor
+		RequiresCondition: airborne
+		Offset: 597,0,320
+	WithIdleOverlay@ROTORAIR_REAR:
+		Sequence: rotor2
+		RequiresCondition: airborne
+		Offset: -597,0,320
+	WithIdleOverlay@ROTORGROUND:
+		Sequence: slow-rotor
+		RequiresCondition: !airborne
+		Offset: 597,0,320
+	WithIdleOverlay@ROTORGROUND_REAR:
+		Sequence: slow-rotor2
+		RequiresCondition: !airborne
+		Offset: -597,0,320
+
+usa_upgrade_rocketpods:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_upgrade_rocketpods.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 300
+		BuildDuration: 1200
+		BuildDurationModifier: 100
+		Queue: Aircraft, RAAircraft
+		Description: actor_usa_upgrade_rocketpods.description
+		Prerequisites: ~!usa_upgrade_rocketpods, usa_strategycenter, ~usa_side
+	Valued:
+		Cost: 800
+	RenderSprites:
+		Image: usa_misspod_icon
+	ProvidesPrerequisite@upgradename:
+
+################################################################
+#
+#	Leang
+#
+################################################################
+
+usa_avenger:
+	WithParachute:
+		Offset: 0,0,302
+
+usa_crusadertank:
+	WithParachute:
+		Offset: 0,0,302
+
+usa_humvee:
+	WithParachute:
+		Offset: 0,0,347
+
+usa_lasercrusader:
+	WithParachute:
+		Offset: 0,0,302
+
+usa_paladintank:
+	WithParachute:
+		Offset: 0,0,302
+
+usa_tomahawk:
+	WithParachute:
+		Offset: 0,0,302
+
+usa_chinook:
+	Selectable:
+		Bounds: 1808, 1584, 0, -968
+		DecorationBounds: 1200, 1536
+	HitShape:
+		Type: Circle
+			Radius: 431
+
+usa_crusadertank:
+	Selectable:
+		Bounds: 1184, 1048
+		DecorationBounds: 1640, 1194
+
+usa_humvee:
+	HitShape:
+		Type: Circle
+			Radius: 390
+
+usa_humvee_bot1:
+	HitShape:
+		Type: Circle
+			Radius: 390
+
+usa_humvee_bot2:
+	HitShape:
+		Type: Circle
+			Radius: 390
+
+usa_lasercrusader:
+	Selectable:
+		Bounds: 1184, 1048
+		DecorationBounds: 1640, 1194
+
+usa_paladintank:
+	Selectable:
+		Bounds: 1320, 1184
+		DecorationBounds: 1848, 1194
+
+usa_advancedcontrolrods_plug:
+	Buildable:
+		Description: actor_usa_advancedcontrolrods_plug.description
+
+usa_avenger:
+	Buildable:
+		Description: actor_usa_avenger.description
+
+usa_battledrone_plug:
+	Buildable:
+		Description: actor_usa_battledrone_plug.description
+
+usa_crusadertank:
+	Buildable:
+		Description: actor_usa_crusadertank.description
+
+usa_hellfiredrone_plug:
+	Buildable:
+		Description: actor_usa_hellfiredrone_plug.description
+
+usa_humvee:
+	Buildable:
+		Description: actor_usa_humvee.description
+
+usa_humvee_bot1:
+	Buildable:
+		Description: actor_usa_humvee_bot1.description
+
+usa_humvee_bot2:
+	Buildable:
+		Description: actor_usa_humvee_bot2.description
+
+usa_microwavetank:
+	Buildable:
+		Description: actor_usa_microwavetank.description
+
+usa_paladintank:
+	Buildable:
+		Description: actor_usa_paladintank.description
+
+usa_tomahawk:
+	Buildable:
+		Description: actor_usa_tomahawk.description
+
+usa_upgrade_capturebuilding:
+	Buildable:
+		Description: actor_usa_upgrade_capturebuilding.description
+
+usa_upgrade_rocketpods:
+	Tooltip:
+		Name: actor_usa_upgrade_rocketpods.name
+	Buildable:
+		Description: actor_usa_upgrade_rocketpods.description
+
+# D107, generated by tools/fix-variant-text.py (--apply rewrites this file): variant, STRONG, CURATED and WEAK object descriptions from the retail base text.
+# A merge block; delete this file and its line in content.yaml to revert.
+usa_ambulance:
+	Buildable:
+		Description: actor_usa_ambulance.description
+
+usa_chinook:
+	Buildable:
+		Description: actor_usa_chinook.description
+
+usa_chinook:
+	AmbientSound@retailloop:
+		SoundFiles: vchilo2a.wav, vchilo2b.wav, vchilo2c.wav, vchilo2d.wav
+		Volume: 0.45
+		RequiresCondition: airborne
+
+usa_humvee:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+usa_sentrydrone:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+# Retail unit destruction sounds (tools/wire-retail-unit-death-sounds.py, A14, D97).
+usa_ambulance:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: usa_retaildeath_fx_generictankdeatheffect
+		EmptyWeapon: usa_retaildeath_fx_generictankdeatheffect
+		Type: CenterPosition
+
+usa_avenger:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_generictankdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_generictankdeathexplosion
+		Type: CenterPosition
+
+usa_chinook:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_helicopterstartdeath
+		EmptyWeapon: generals_retaildeath_fx_helicopterstartdeath
+		Type: CenterPosition
+
+usa_crusadertank:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_generictankdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_generictankdeathexplosion
+		Type: CenterPosition
+
+usa_humvee:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		EmptyWeapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		Type: CenterPosition
+
+usa_humvee_bot1:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		EmptyWeapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		Type: CenterPosition
+
+usa_humvee_bot2:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		EmptyWeapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		Type: CenterPosition
+
+usa_lasercrusader:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_generictankdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_generictankdeathexplosion
+		Type: CenterPosition
+
+usa_microwavetank:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_generictankdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_generictankdeathexplosion
+		Type: CenterPosition
+
+usa_paladintank:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_generictankdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_generictankdeathexplosion
+		Type: CenterPosition
+
+usa_sentrydrone:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_americavehicletomahawkdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_americavehicletomahawkdeathexplosion
+		Type: CenterPosition
+
+usa_tomahawk:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_americavehicletomahawkdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_americavehicletomahawkdeathexplosion
+		Type: CenterPosition
+
+# Generated by tools/fix-generals-techlevel-low.py (--apply rewrites this file). Nothing in the mod provides techlevel.low, so these Generals actors
+# could never be built (proven in a match, roster/data/vanilla-parity-engine-2026-11-17.txt). Each line is the merged prerequisite list with that
+# token removed. Classes and the actors left alone: roster/data/techlevel-low-<date>.txt. Listed last in USA/content.yaml. Delete this file and its line to revert.
+usa_ambulance:
+	Buildable:
+		Prerequisites: usa_warfactory, ~usa_side
+
+usa_humvee:
+	Buildable:
+		Prerequisites: usa_warfactory, ~usa_side
+
+usa_chinook:
+	Buildable:
+		Queue: Chinook.USA
+
+# Chinook rotor overlays on the hubs: the rendered rotor sheets are registered to the body (tools/fix-chinook-rotor-offsets.py, 2026-11-17).
+usa_chinook:
+	WithIdleOverlay@ROTORAIR:
+		Offset: 0,0,0
+	WithIdleOverlay@ROTORAIR_REAR:
+		Offset: 0,0,0
+	WithIdleOverlay@ROTORGROUND:
+		Offset: 0,0,0
+	WithIdleOverlay@ROTORGROUND_REAR:
+		Offset: 0,0,0
+
+# SpawnFit: the drawn body's centroid lands on the exit's spawn point (tools/fix-spawn-fit.py, A48, 2026-11-20); data roster/data/vehicle-spawn-sizes-2026-11-20.json.
+usa_avenger:
+	SpawnFit:
+		Length: 962
+		CentroidForward: 0
+		CentroidSide: 0
+
+usa_chinook:
+	SpawnFit:
+		Length: 1334
+		CentroidForward: 0
+		CentroidSide: 0
+
+usa_crusadertank:
+	SpawnFit:
+		Length: 1348
+		CentroidForward: -359
+		CentroidSide: 0
+
+usa_humvee:
+	SpawnFit:
+		Length: 927
+		CentroidForward: 0
+		CentroidSide: 0
+
+usa_lasercrusader:
+	SpawnFit:
+		Length: 1348
+		CentroidForward: -359
+		CentroidSide: 0
+
+usa_microwavetank:
+	SpawnFit:
+		Length: 1109
+		CentroidForward: 0
+		CentroidSide: 0
+
+usa_paladintank:
+	SpawnFit:
+		Length: 1471
+		CentroidForward: -378
+		CentroidSide: 0
+
+usa_sentrydrone:
+	SpawnFit:
+		Length: 499
+		CentroidForward: -37
+		CentroidSide: -12
+
+usa_tomahawk:
+	SpawnFit:
+		Length: 899
+		CentroidForward: 35
+		CentroidSide: 17
+
+# GLA salvage upgrades as retail, first batch (tools/fix-gla-salvage.py, A50, 2026-11-20): armor only from the Battle Bus, Quad Cannon reload 50 and 25 percent, damage 80 percent.
+usa_ambulance:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+usa_avenger:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+usa_crusadertank:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+usa_humvee:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+usa_humvee_bot1:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+usa_humvee_bot2:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+usa_lasercrusader:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+usa_microwavetank:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+usa_paladintank:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+usa_sentrydrone:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+usa_tomahawk:
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+
+usa_ambulance:
+	Buildable:
+		BuildDuration: 500
+
+usa_ambulance:
+	Inherits@prioritizeheal: ^PrioritizeHeal
+	Cargo:
+		MaxWeight: 3
+
+usa_mobileconstructionvehicle:
+	-ChangesHealth@SelfHealing:
+
+# A75: actors rewired to a stock model with a turret the pack never drew (tools/install-rewire-unified.py).
+usa_mobileconstructionvehicle:
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_ambulance:
+	RenderSprites:
+		PlayerPalette: generals
+
+# The Generals MCVs drive on Move and deploy on the deploy order (tools/fix-mcv-move.py, 2026-11-26).
+usa_mobileconstructionvehicle:
+	-TransformsIntoMobile:
+	-TransformsIntoPassenger:
+	-TransformsIntoRepairable:
+	-Power:
+	-BaseProvider:
+	-ProvidesRadar:
+	Transforms:
+		RequiresCondition: true
+		Voice: GenDeploySilent
+	GeneralsHealth:
+		HP: 25000
+
+# Locomotor outliers to the mod scale (tools/fix-locomotor-parity.py, 2026-11-26): speed x2.3712 a stock dist/s, turn x0.2219 a stock deg/s.
+# usa_avenger: Speed 90 -> 71 (stock 30: AmericaTankAvenger AmericaVehicle.ini 2500 AvengerLocomotor Locomotor.ini 1885)
+usa_avenger:
+	Mobile:
+		Speed: 71
+
+# usa_microwavetank: Speed 95 -> 71 (stock 30: AmericaTankMicrowave AmericaVehicle.ini 2742 CrusaderLocomotor Locomotor.ini 481)
+
+usa_microwavetank:
+	Mobile:
+		Speed: 71
+
+# usa_tomahawk: Speed 50 -> 71 (stock 30: AmericaVehicleTomahawk AmericaVehicle.ini 393 TomahawkLocomotor Locomotor.ini 428)
+
+usa_tomahawk:
+	Mobile:
+		Speed: 71
+		Voice: GenMobileSilent
+
+# usa_sentrydrone: Speed 100 -> 142 (stock 60: AmericaVehicleSentryDrone AmericaVehicle.ini 2217 SentryLocomotor Locomotor.ini 4380 (the map paired MISSION_; same locomotor))
+
+usa_sentrydrone:
+	Mobile:
+		Speed: 142
+
+# usa_comanche: CruiseAltitude 3000 -> 2560 (stock PreferredHeight 100)
+
+# Avenger and Paladin emitters from the stock bones (tools/fix-emitter-offsets.py, 2026-11-26).
+usa_avenger:
+	Armament@Normal:
+		LocalOffset: 229,164,296, 229,-171,296
+	Armament@Lights:
+		Turret: hull
+		LocalOffset: 349,-10,365
+	Armament@pointdefense:
+		Turret: hull
+		LocalOffset: 81,-196,340, 81,197,340
+
+usa_paladintank:
+	Armament@Laser:
+		LocalOffset: -361,-4,514
+	Armament@pointdefense:
+		LocalOffset: -361,-4,514
+
+# The enter order plays the retail VoiceEnter line (tools/wire-enter-voices.py, A14, 2026-11-24; Passenger.Voice).
+usa_lasercrusader:
+	Passenger:
+		Voice: Enter
+
+usa_sentrydrone:
+	-ReloadDelayMultiplier@GattlingSpeed:
+
+usa_ambulance:
+	Mobile:
+		Locomotor: genwheeled
+		Voice: GenMobileSilent
+
+usa_avenger:
+	Mobile:
+		Locomotor: genwheeled
+
+usa_humvee:
+	Mobile:
+		Locomotor: genwheeled
+		Voice: GenMobileSilent
+
+usa_humvee_bot1:
+	Mobile:
+		Locomotor: genwheeled
+		Voice: GenMobileSilent
+
+usa_humvee_bot2:
+	Mobile:
+		Locomotor: genwheeled
+		Voice: GenMobileSilent
+
+usa_ambulance:
+	GeneralsHealth:
+		HP: 28800
+	Armor@gen:
+		Type: GenToxinTruckArmor_Light
+
+usa_avenger:
+	GeneralsHealth:
+		HP: 36000
+	Armor@gen:
+		Type: GenAvengerArmor_Heavy
+
+usa_chinook:
+	GeneralsHealth:
+		HP: 36000
+	Armor@gen:
+		Type: GenChinookArmor_Heavy
+
+usa_crusadertank:
+	GeneralsHealth:
+		HP: 57600
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+usa_humvee:
+	GeneralsHealth:
+		HP: 28800
+	Armor@gen:
+		Type: GenAntiAirVehicle_Light
+
+usa_humvee_bot1:
+	GeneralsHealth:
+		HP: 28800
+	Armor@gen:
+		Type: GenAntiAirVehicle_Light
+
+usa_humvee_bot2:
+	GeneralsHealth:
+		HP: 28800
+	Armor@gen:
+		Type: GenAntiAirVehicle_Light
+
+usa_lasercrusader:
+	GeneralsHealth:
+		HP: 57600
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+usa_microwavetank:
+	GeneralsHealth:
+		HP: 57600
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+usa_paladintank:
+	GeneralsHealth:
+		HP: 60000
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+usa_sentrydrone:
+	GeneralsHealth:
+		HP: 36000
+	Armor@gen:
+		Type: GenAntiAirVehicle_Light
+
+usa_tomahawk:
+	GeneralsHealth:
+		HP: 21600
+	Armor@gen:
+		Type: GenTruckArmor_Heavy
+
+# A93: the Humvee's passenger armaments fire only with that many passengers of the kind (W8-1, 2026-11-28), and armaments pointed at a Generals copy of a weapon (A97r 2026-11-29: a weapon another game names, or one weapon serving several stock weapons). tools/fix-generals-weapons-a93.py.
+usa_humvee:
+	Armament@mg2:
+		RequiresCondition: ifv-mg >= 2
+	Armament@mg3:
+		RequiresCondition: ifv-mg >= 3
+	Armament@mg4:
+		RequiresCondition: ifv-mg >= 4
+	Armament@mg5:
+		RequiresCondition: ifv-mg >= 5
+	Armament@missile2:
+		RequiresCondition: ifv-miss >= 2
+	Armament@missile3:
+		RequiresCondition: ifv-miss >= 3
+	Armament@missile4:
+		RequiresCondition: ifv-miss >= 4
+	Armament@missile5:
+		RequiresCondition: ifv-miss >= 5
+
+usa_humvee_bot1:
+	Armament@mg2:
+		RequiresCondition: ifv-mg >= 2
+	Armament@mg3:
+		RequiresCondition: ifv-mg >= 3
+	Armament@mg4:
+		RequiresCondition: ifv-mg >= 4
+	Armament@mg5:
+		RequiresCondition: ifv-mg >= 5
+	Armament@missile2:
+		RequiresCondition: ifv-miss >= 2
+	Armament@missile3:
+		RequiresCondition: ifv-miss >= 3
+	Armament@missile4:
+		RequiresCondition: ifv-miss >= 4
+	Armament@missile5:
+		RequiresCondition: ifv-miss >= 5
+
+usa_humvee_bot2:
+	Armament@mg2:
+		RequiresCondition: ifv-mg >= 2
+	Armament@mg3:
+		RequiresCondition: ifv-mg >= 3
+	Armament@mg4:
+		RequiresCondition: ifv-mg >= 4
+	Armament@mg5:
+		RequiresCondition: ifv-mg >= 5
+	Armament@missile2:
+		RequiresCondition: ifv-miss >= 2
+	Armament@missile3:
+		RequiresCondition: ifv-miss >= 3
+	Armament@missile4:
+		RequiresCondition: ifv-miss >= 4
+	Armament@missile5:
+		RequiresCondition: ifv-miss >= 5
+
+usa_sentrydrone:
+	Armament@Normal:
+		Weapon: usa_sentrydronemg_gen
+
+usa_ambulance:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+usa_avenger:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+usa_chinook:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_gendeath0
+		Weapon: generals_heliexplode_gendeath0
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_gendeath0
+
+usa_crusadertank:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+usa_humvee:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+usa_humvee_bot1:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+usa_humvee_bot2:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+usa_lasercrusader:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+usa_microwavetank:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+usa_paladintank:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+usa_sentrydrone:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+usa_tomahawk:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+# Generals ground vehicles leave their stock dead hull (tools/fix-generals-husks.py, 2026-11-30; --apply rewrites this file, --revert deletes it).
+# Stock: each vehicle's death OCL (roster/data/sweep-2026-11-28/playtest/husk-plan.csv), hull lifetime = DestructionDelay, KindOf HULK.
+# Step 2 (2026-12-01): the team's stock hull images (roster/shadow-2026-11-30/husks/husk-map.json), drawn without the black overlay.
+usa_ambulance:
+	SpawnActorOnDeath@husk:
+		Actor: usa_ambulance_husk
+
+usa_avenger:
+	SpawnActorOnDeath@husk:
+		Actor: usa_avenger_husk
+
+usa_crusadertank:
+	SpawnActorOnDeath@husk:
+		Actor: usa_crusadertank_husk
+
+usa_humvee:
+	SpawnActorOnDeath@husk:
+		Actor: usa_humvee_husk
+
+usa_humvee_bot1:
+	SpawnActorOnDeath@husk:
+		Actor: usa_humvee_husk
+
+usa_humvee_bot2:
+	SpawnActorOnDeath@husk:
+		Actor: usa_humvee_husk
+
+usa_lasercrusader:
+	SpawnActorOnDeath@husk:
+		Actor: usa_crusadertank_husk
+
+usa_microwavetank:
+	SpawnActorOnDeath@husk:
+		Actor: usa_microwavetank_husk
+
+usa_paladintank:
+	SpawnActorOnDeath@husk:
+		Actor: usa_paladintank_husk
+
+usa_sentrydrone:
+	SpawnActorOnDeath@husk:
+		Actor: usa_sentrydrone_husk
+
+usa_tomahawk:
+	SpawnActorOnDeath@husk:
+		Actor: usa_tomahawk_husk
+
+usa_ambulance:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_avenger:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_chinook:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_crusadertank:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_humvee:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_humvee_bot1:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_humvee_bot2:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_lasercrusader:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_microwavetank:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_mobileconstructionvehicle:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_mobileconstructionvehicle_bot:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_paladintank:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_sentrydrone:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_tomahawk:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_ambulance:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_avenger:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_chinook:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_crusadertank:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_humvee:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_humvee_bot1:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_humvee_bot2:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_lasercrusader:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_microwavetank:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_mobileconstructionvehicle:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_mobileconstructionvehicle_bot:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_paladintank:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_sentrydrone:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_tomahawk:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+# The Generals helicopters cast ONE shadow (WithGroundShadow, OpenRA.Mods.Generals) instead of one copy per sprite layer (tools/install-heli-shadows.py).
+usa_chinook:
+	-WithShadow:
+	WithGroundShadow:
+		RequiresCondition: enable-shadows
+
+usa_humvee:
+	Armament@cannon:
+		Weapon: usa_ra2miragegun_genwh
+	Armament@chem:
+		Weapon: usa_ra2radbeamweapon_genwh
+	Armament@fire:
+		Weapon: usa_bigflamer_genwh
+	Armament@flak:
+		Weapon: usa_ra2flaktrackgun_genwh
+	Armament@grenade:
+		Weapon: generals_grenade_genwh
+	Armament@thrax:
+		Weapon: usa_ra2radbeamweapon_genwh
+
+usa_humvee_bot1:
+	Armament@cannon:
+		Weapon: usa_ra2miragegun_genwh
+	Armament@chem:
+		Weapon: usa_ra2radbeamweapon_genwh
+	Armament@fire:
+		Weapon: usa_bigflamer_genwh
+	Armament@flak:
+		Weapon: usa_ra2flaktrackgun_genwh
+	Armament@grenade:
+		Weapon: generals_grenade_genwh
+	Armament@thrax:
+		Weapon: usa_ra2radbeamweapon_genwh
+
+usa_humvee_bot2:
+	Armament@cannon:
+		Weapon: usa_ra2miragegun_genwh
+	Armament@chem:
+		Weapon: usa_ra2radbeamweapon_genwh
+	Armament@fire:
+		Weapon: usa_bigflamer_genwh
+	Armament@flak:
+		Weapon: usa_ra2flaktrackgun_genwh
+	Armament@grenade:
+		Weapon: generals_grenade_genwh
+	Armament@thrax:
+		Weapon: usa_ra2radbeamweapon_genwh
+
+usa_mobileconstructionvehicle:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_genwh
+		Weapon: generals_unitexplodesmall_genwh
+
+usa_mobileconstructionvehicle_bot:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_genwh
+		Weapon: generals_unitexplodesmall_genwh
+
+usa_ambulance:  # stock ToxinTruckArmor
+	Armor@gen:
+		Type: GenToxinTruckArmor_Light
+
+usa_avenger:  # stock AvengerArmor
+	Armor@gen:
+		Type: GenAvengerArmor_Heavy
+
+usa_chinook:  # stock ChinookArmor
+	Armor@gen:
+		Type: GenChinookArmor_Heavy
+
+usa_crusadertank:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+usa_humvee:  # stock HumveeArmor
+	Armor@gen:
+		Type: GenHumveeArmor_Light
+
+usa_humvee_bot1:  # stock HumveeArmor
+	Armor@gen:
+		Type: GenHumveeArmor_Light
+
+usa_humvee_bot2:  # stock HumveeArmor
+	Armor@gen:
+		Type: GenHumveeArmor_Light
+
+usa_lasercrusader:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+usa_microwavetank:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+usa_paladintank:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Heavy
+
+usa_sentrydrone:  # stock HumveeArmor
+	Armor@gen:
+		Type: GenHumveeArmor_Light
+
+usa_tomahawk:  # stock TruckArmor
+	Armor@gen:
+		Type: GenTruckArmor_Heavy
+
+usa_lasercrusader:  # Lazr_AmericaTankCrusader LaserGeneral.ini 5717
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	GrantCondition@disable:
+		RequiresCondition: ((empdisable || superfreeze || chronobeamed || diskdrain || being-captured) && !invulnerability) || build-incomplete || lowpower
+	ProductionQueue:
+		LowPowerModifier: 160
+
+usa_avenger:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+usa_crusadertank:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+usa_humvee:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+usa_humvee_bot1:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+usa_humvee_bot2:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+usa_microwavetank:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+usa_paladintank:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+usa_tomahawk:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+# tools/fix-attack-voice-slots.py, 2026-12-05 (A126). Retail source: usa_humveemissile is Ground and Air at the MG's range (5120); the MG armament is first in trait order, so only an air target reaches Armament@Tow.
+# In player words: a Humvee with the TOW upgrade ordered at a ground target says its ordinary attack line, because the machine gun and the missile reach equally far and the order is read against the machine gun first; ordered at an aircraft only the missile can fire, so it says the air line. Both weapons fire exactly as before; only the spoken line depends on this. Read from AttackBase.cs, not yet heard in a game.
+usa_humvee:
+	Armament@Tow:
+		Voice: AttackAir
+
+# tools/fix-avenger-paint-voice.py, 2026-12-06. An armament's own Voice phrase replaces the attack trait's for the orders it is chosen for (AttackBase.cs 228-231); the Avenger's laser armaments only hit air, so they carry the air lines.
+usa_avenger:
+	Armament@Normal:
+		Voice: AttackAir
+
+# tools/wire-death-type-sounds.py, 2026-12-10 (A14 group 3): Zero Hour death-type sounds from Object/*.ini, FXList.ini, SoundEffects.ini.
+usa_ambulance:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_avenger:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_crusadertank:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_humvee:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_humvee_bot1:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_humvee_bot2:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_lasercrusader:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_microwavetank:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_mobileconstructionvehicle:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_mobileconstructionvehicle_bot:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_paladintank:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_sentrydrone:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_tomahawk:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_chinook:
+	Cargo:
+		UnloadVoice: Unload
+	DockClientManager:
+		Voice: Supply
+	Harvester:
+		HarvestVoice: Supply
+
+usa_humvee:
+	Cargo:
+		UnloadVoice: Unload
+
+usa_humvee_bot1:
+	Cargo:
+		UnloadVoice: Unload
+
+usa_humvee_bot2:
+	Cargo:
+		UnloadVoice: Unload
+
+usa_upgrade_rocketpods:
+	Buildable:
+		ReadyAudio: GenUpgradeComancheRocketPods
+
+# tools/wire-airf-chinook-voice.py, 2026-12-11: the Air Force General's Chinook (retail CombatChinookVoiceSelect, Voice.ini 5305): the plain Chinook Select list plus vchcseb and vchcsec.
+usa_chinook:
+	Voiced:
+		RequiresCondition: !usa_airforcegeneral
+	Voiced@airf:
+		VoiceSet: USAAirFChinookVoice
+		RequiresCondition: usa_airforcegeneral
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsSuppliesDepletedVoice:
+		Voice: SuppliesDepleted
+	VehicleStolenNotice:
+	WithCargoSounds:
+		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
+		ExitSounds: vhumexia.wav, vhumexib.wav, vhumexic.wav
+
+# tools/wire-death-explosions.py, 2026-12-10 (third-hold list item b): Zero Hour death explosion sounds from Object/*.ini, FXList.ini, SoundEffects.ini.
+usa_ambulance:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_GenericTankDeathExplosion:
+		Weapon: generals_retaildeath_fx_generictankdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_generictankdeathexplosion
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+usa_avenger:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_GenericTankDeathEffect:
+		Weapon: usa_retaildeath_fx_generictankdeatheffect
+		EmptyWeapon: usa_retaildeath_fx_generictankdeatheffect
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+usa_crusadertank:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_GenericTankDeathEffect:
+		Weapon: usa_retaildeath_fx_generictankdeatheffect
+		EmptyWeapon: usa_retaildeath_fx_generictankdeatheffect
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+usa_lasercrusader:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_GenericTankDeathEffect:
+		Weapon: usa_retaildeath_fx_generictankdeatheffect
+		EmptyWeapon: usa_retaildeath_fx_generictankdeatheffect
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+usa_microwavetank:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_GenericTankDeathEffect:
+		Weapon: usa_retaildeath_fx_generictankdeatheffect
+		EmptyWeapon: usa_retaildeath_fx_generictankdeatheffect
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+usa_mobileconstructionvehicle:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenWH_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenWH_RDNoSnd
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+	FireWarheadsOnDeath@exsnd_BattleMasterExplosionOneFinal:
+		Weapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		EmptyWeapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+usa_mobileconstructionvehicle_bot:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenWH_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenWH_RDNoSnd
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+	FireWarheadsOnDeath@exsnd_BattleMasterExplosionOneFinal:
+		Weapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		EmptyWeapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+usa_paladintank:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_GenericTankDeathEffect:
+		Weapon: usa_retaildeath_fx_generictankdeatheffect
+		EmptyWeapon: usa_retaildeath_fx_generictankdeatheffect
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+usa_sentrydrone:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_GenericTankDeathEffect:
+		Weapon: usa_retaildeath_fx_generictankdeatheffect
+		EmptyWeapon: usa_retaildeath_fx_generictankdeatheffect
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+usa_tomahawk:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_GenericTankDeathEffect:
+		Weapon: usa_retaildeath_fx_generictankdeatheffect
+		EmptyWeapon: usa_retaildeath_fx_generictankdeatheffect
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed

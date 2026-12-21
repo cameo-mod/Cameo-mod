@@ -1,0 +1,353 @@
+usa_battleship:
+	Inherits: ^generals_effects_boatunit
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@EMP: ^TurretEMP
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	Valued:
+		Cost: 4000
+	Tooltip:
+		Name: actor_usa_battleship.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildPaletteOrder: 50
+		Prerequisites: anypower, usa_strategycenter, ~usa_side
+		Queue: Naval, RANaval
+		Description: actor_usa_battleship.description
+	Mobile:
+		TurnSpeed: 6
+		Speed: 48
+	GeneralsHealth:
+		HP: 120000
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 40960
+	Turreted@PRIMARY:
+		Turret: primary
+		Offset: -950,0,390
+		TurnSpeed: 3
+	Turreted@SECONDARY:
+		Turret: secondary
+		Offset: 800,0,390
+		TurnSpeed: 3
+	Armament@PRIMARY:
+		Turret: primary
+		Weapon: usa_battleshipcannon
+		LocalOffset: 480,-100,40, 480,100,40, 480,0,40
+		Recoil: 171
+		RecoilRecovery: 34
+		MuzzleSequence: muzzle
+	Armament@SECONDARY:
+		Name: secondary
+		Turret: secondary
+		Weapon: usa_battleshipcannon
+		LocalOffset: 480,-100,40, 480,100,40, 480,0,40
+		Recoil: 171
+		RecoilRecovery: 34
+		MuzzleSequence: muzzle
+	AttackTurreted:
+		Turrets: primary, secondary
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	DetectCloaked:
+		Range: 5c0
+		DetectionTypes: Underwater
+	RenderDetectionCircle:
+	Selectable:
+		Bounds: 1830, 1220
+		DecorationBounds: 1877, 1877
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	WithSpriteTurret@PRIMARY:
+		Turret: primary
+	WithSpriteTurret@SECONDARY:
+		Turret: secondary
+	Voiced:
+		VoiceSet: USAPaladinTankVoice
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+	RenderSprites:
+		PlayerPalette: generals
+	WithParachute:
+		# parachute palette by tools/fix-parachute-palette.py
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+usa_carrier:
+	Inherits: ^generals_effects_boatunit
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@EMP: ^TurretEMP
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	Valued:
+		Cost: 6000
+	Tooltip:
+		Name: actor_usa_carrier.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildPaletteOrder: 50
+		Prerequisites: anypower, usa_strategycenter, ~usa_side
+		Queue: Naval, RANaval
+		Description: actor_usa_carrier.description
+	Mobile:
+		TurnSpeed: 8
+		Speed: 40
+	GeneralsHealth:
+		HP: 360000
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 7c0
+	Turreted@PRIMARY:
+		Turret: primary
+		Offset: -950,0,390
+		TurnSpeed: 3
+	Turreted@SECONDARY:
+		Turret: secondary
+		Offset: 800,0,390
+		TurnSpeed: 3
+	Armament@PRIMARY:
+		MuzzleSequence: muzzle
+		Turret: primary
+		Weapon: generals_ra2carriertarget
+		LocalOffset: 480,-100,40, 480,100,40, 480,0,40
+		Recoil: 171
+		RecoilRecovery: 34
+	Armament@SECONDARY:
+		MuzzleSequence: muzzle
+		Name: secondary
+		Turret: secondary
+		Weapon: generals_ra2carriertarget
+		LocalOffset: 480,-100,40, 480,100,40, 480,0,40
+		Recoil: 171
+		RecoilRecovery: 34
+	CarrierMaster:
+		Actors: usa_raptor_slave, usa_raptor_slave
+		RearmTicks: 150
+		RespawnTicks: 300
+		SlaveDisposalOnKill: KillSlaves
+		SpawnAllAtOnce: false
+		InstaRepair: true
+	AttackTurreted:
+		Turrets: primary, secondary
+	WithMuzzleOverlay:
+	DetectCloaked:
+		Range: 8c0
+		DetectionTypes: Underwater
+	RenderDetectionCircle:
+	Selectable:
+		DecorationBounds: 1877, 1877
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	Voiced:
+		VoiceSet: AlliesNavalVoice
+	RenderSprites:
+	ProductionCostMultiplier@china_tankgeneral:
+		Multiplier: 90
+		Prerequisites: usa_airforcegeneral
+		Queue: Naval, RANaval
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+
+usa_battleship:
+	Selectable:
+		Bounds: 1392, 944
+
+usa_carrier:
+	Tooltip:
+		Name: actor_usa_carrier.name
+
+usa_carrier:
+	Buildable:
+		Description: actor_usa_carrier.description
+
+usa_battleship:
+	AmbientSound@retailloop:
+		SoundFiles: vbshlo2a.wav, vbshlo2b.wav, vbshlo2c.wav
+		Volume: 0.6
+
+usa_battleship:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+usa_carrier:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+usa_carrier:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuremediumdeath
+		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
+		Type: CenterPosition
+
+usa_carrier:
+	Buildable:
+		BuildDuration: 1500
+
+usa_carrier:
+	RenderSprites:
+		PlayerPalette: generals
+	Turreted@PRIMARY:
+		Offset: -9200,0,390
+	Turreted@SECONDARY:
+		Offset: 7750,0,390
+
+usa_battleship:
+	Armor@gen:
+		Type: GenInvulnerableArmor_Heavy
+
+usa_carrier:
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+
+usa_battleship:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodeship_gendeath0
+		Weapon: generals_unitexplodeship_gendeath0
+
+usa_carrier:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodeship_gendeath0
+		Weapon: generals_unitexplodeship_gendeath0
+
+usa_battleship:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_carrier:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@china_upgrade_subliminalmessaging:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_battleship:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_carrier:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_battleship:  # stock InvulnerableArmor
+	Armor@gen:
+		Type: GenInvulnerableArmor_Heavy
+
+usa_carrier:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+
+# tools/fix-voice-battleship-barracks.py, 2026-12-06. Both Battleships take the retail Battleship voice set (voices_battleship_barracks.yaml).
+usa_battleship:
+	Voiced:
+		VoiceSet: USABattleshipVoice
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsConditionSound@driverdead:
+		RequiresCondition: driver-dead
+		Sounds: gvehsnia.aud
+		OnlyOnce: true
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	GeneralsTurretMoveLoop@turretloop:
+		Turret: primary
+		AttackSounds: vovelo1a.aud
+		LoopSounds: vovelo2a.aud, vovelo2b.aud
+		DecaySounds: vovelo3a.aud
+		LoopDelay: 13
+		StopDelay: 10
+		Volume: 0.4
+	VehicleStolenNotice:
+
+# usa_carrier uses the Generals carrier voice set (retail select clips); tools/fix-carrier-select-voice.py, 2026-12-05.
+usa_carrier:
+	Voiced:
+		VoiceSet: GeneralsCarrierVoice
+
+# usa_carrier makes the two building damage sounds, as retail's structure does (tools/fix-carrier-damage-sound.py, 2026-12-05).
+usa_carrier:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsConditionSound@driverdead:
+		RequiresCondition: driver-dead
+		Sounds: gvehsnia.aud
+		OnlyOnce: true
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	VehicleStolenNotice:

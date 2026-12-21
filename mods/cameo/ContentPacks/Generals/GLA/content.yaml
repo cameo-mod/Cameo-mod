@@ -1,0 +1,21 @@
+Rules:
+	ContentPacks|Generals/GLA/yaml/templates.yaml
+	ContentPacks|Generals/GLA/yaml/buildings.yaml
+	ContentPacks|Generals/GLA/yaml/defenses.yaml
+	ContentPacks|Generals/GLA/yaml/infantry.yaml
+	ContentPacks|Generals/GLA/yaml/vehicles.yaml
+	ContentPacks|Generals/GLA/yaml/aircraft.yaml
+	ContentPacks|Generals/GLA/yaml/upgrades.yaml
+	ContentPacks|Generals/GLA/yaml/promotions.yaml
+	ContentPacks|Generals/GLA/yaml/husks.yaml
+	ContentPacks|Generals/GLA/yaml/misc.yaml
+
+Weapons:
+	ContentPacks|Generals/GLA/yaml/weapons.yaml
+
+Sequences:
+	ContentPacks|Generals/GLA/yaml/sequences.yaml
+
+
+Voices:
+	ContentPacks|Generals/GLA/yaml/voices.yaml

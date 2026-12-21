@@ -1,0 +1,580 @@
+^GeneralsCopy_ra1_badger_bomber:
+	Inherits: ^GeneralsCopy_ra1_badger
+	AttackBomber:
+		FacingTolerance: 32
+	Armament:
+		Weapon: generals_parabomb
+	RenderSprites:
+		Image: ra1_badger
+
+^GeneralsCopy_tpl_RA2KirovArmorPlatings:
+	DamageMultiplier@ra2_soviets_upgrade_kirovarmorplatings:
+		Modifier: 75
+		RequiresCondition: ra2_soviets_upgrade_kirovarmorplatings
+	GrantConditionOnPrerequisite@ra2_soviets_upgrade_kirovarmorplatings:
+		Condition: ra2_soviets_upgrade_kirovarmorplatings
+		Prerequisites: ra2_soviets_upgrade_kirovarmorplatings
+	ActorStatValues:
+		Upgrades: ra2_soviets_upgrade_kirovarmorplatings
+
+# A143 row 26: ^GeneralsCopy_tpl_RA2SovietsRadShells, the merged node of ^RA2SovietsRadShells (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_tpl_RA2SovietsRadShells:
+	GrantConditionOnPrerequisite@ra2_soviets_doctrine_nuclearmunitions:
+		Condition: ra2_soviets_doctrine_nuclearmunitions
+		Prerequisites: ra2_soviets_doctrine_nuclearmunitions
+	FirepowerMultiplier@ra2_soviets_doctrine_nuclearmunitions:
+		Modifier: 105
+		RequiresCondition: ra2_soviets_doctrine_nuclearmunitions
+	ActorStatValues:
+		Upgrades: ra2_soviets_doctrine_nuclearmunitions
+
+# A143 row 26: ^GeneralsCopy_tpl_RA2SovietsFireShells, the merged node of ^RA2SovietsFireShells (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_tpl_RA2SovietsFireShells:
+	GrantConditionOnPrerequisite@ra2_soviets_doctrine_firemunitions:
+		Condition: ra2_soviets_doctrine_firemunitions
+		Prerequisites: ra2_soviets_doctrine_firemunitions
+	ActorStatValues:
+		Upgrades: ra2_soviets_doctrine_firemunitions
+
+# A143 row 26: ^GeneralsCopy_tpl_RA2SovietsTeslaShells, the merged node of ^RA2SovietsTeslaShells (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_tpl_RA2SovietsTeslaShells:
+	GrantConditionOnPrerequisite@ra2_soviets_doctrine_teslamunitions:
+		Condition: ra2_soviets_doctrine_teslamunitions
+		Prerequisites: ra2_soviets_doctrine_teslamunitions
+	ActorStatValues:
+		Upgrades: ra2_soviets_doctrine_teslamunitions
+
+# A143 row 26: ^GeneralsCopy_tpl_RA2SovietsArmorPlatings, the merged node of ^RA2SovietsArmorPlatings (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_tpl_RA2SovietsArmorPlatings:
+	SpeedMultiplier@ra2_soviets_doctrine_heavyarmorplatings:
+		Modifier: 90
+		RequiresCondition: ra2_soviets_doctrine_heavyarmorplatings
+	DamageMultiplier@ra2_soviets_doctrine_heavyarmorplatings:
+		Modifier: 70
+		RequiresCondition: ra2_soviets_doctrine_heavyarmorplatings
+	GrantConditionOnPrerequisite@ra2_soviets_doctrine_heavyarmorplatings:
+		Condition: ra2_soviets_doctrine_heavyarmorplatings
+		Prerequisites: ra2_soviets_doctrine_heavyarmorplatings
+	ActorStatValues:
+		Upgrades: ra2_soviets_doctrine_heavyarmorplatings
+
+# A143 row 26: ^GeneralsCopy_tpl_RA2SovietsReactiveArmor, the merged node of ^RA2SovietsReactiveArmor (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_tpl_RA2SovietsReactiveArmor:
+	Armor@HAZMAT:
+		Type: HAZMAT
+		RequiresCondition: ra2_soviets_doctrine_reactivearmor
+	DamagedByTintedCells@rad:
+		RequiresCondition: !ra2_soviets_doctrine_reactivearmor
+	DamagedByTintedCells@genrad:
+		RequiresCondition: !ra2_soviets_doctrine_reactivearmor
+	DamagedByTintedCells@tib:
+		RequiresCondition: !ra2_soviets_doctrine_reactivearmor
+	WithDecoration@HAZMAT:
+		Image: pips
+		Sequence: pip_hazmat
+		Position: BottomRight
+		RequiresCondition: ra2_soviets_doctrine_reactivearmor
+	SpeedMultiplier@ra2_soviets_doctrine_reactivearmor:
+		Modifier: 95
+		RequiresCondition: ra2_soviets_doctrine_reactivearmor
+	DamageMultiplier@ra2_soviets_doctrine_reactivearmor:
+		RequiresCondition: ra2_soviets_doctrine_reactivearmor
+		Modifier: 90
+	GrantConditionOnPrerequisite@ra2_soviets_doctrine_reactivearmor:
+		Condition: ra2_soviets_doctrine_reactivearmor
+		Prerequisites: ra2_soviets_doctrine_reactivearmor
+	ActorStatValues:
+		Upgrades: ra2_soviets_doctrine_reactivearmor
+
+# A143 row 26: ^GeneralsCopy_tpl_RA2SovietsTeslaDischargeArmor, the merged node of ^RA2SovietsTeslaDischargeArmor (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_tpl_RA2SovietsTeslaDischargeArmor:
+	Inherits@EnemyInProximity: ^EnemyInProximity
+	SpeedMultiplier@ra2_soviets_upgrade_tesladischargearmor1:
+		Modifier: 85
+		RequiresCondition: ra2_soviets_doctrine_tesladischargearmor && EnemyInProximity
+	SpeedMultiplier@ra2_soviets_upgrade_tesladischargearmor2:
+		Modifier: 115
+		RequiresCondition: ra2_soviets_doctrine_tesladischargearmor && !EnemyInProximity
+	Armor@REFLECTOR:
+		Type: REFLECTOR
+		RequiresCondition: ra2_soviets_doctrine_tesladischargearmor
+	DamageMultiplier@ra2_soviets_doctrine_tesladischargearmor:
+		Modifier: 90
+		RequiresCondition: ra2_soviets_doctrine_tesladischargearmor
+	FireWarheads@Tesla:
+		Weapons: generals_teslaarmordischargedummy
+		Interval: 1
+		RequiresCondition: tesladischargearmor && !tesladischargearmorcooldown && EnemyInMaxProximity
+	GrantTimedCondition@tesladischargearmorcooldown:
+		RequiresCondition: tesladischargearmor
+		PauseOnCondition: !tesladischargearmor
+		Condition: tesladischargearmorcooldown
+		Duration: 5
+	GrantConditionOnDamage@tesladischargearmor:
+		RequiresCondition: ra2_soviets_doctrine_tesladischargearmor && !disabled
+		Condition: tesladischargearmor
+		Duration: 10
+		PlayerRelationship: Ally, Neutral, Enemy
+	ChangesPhysicalState@tesladischargearmor:
+		PhysicalStateName: EnemyProximity
+		Amount: -10000
+		Delay: 1
+		RequiresCondition: tesladischargearmor && !tesladischargearmorcooldown && EnemyInMaxProximity
+	PhysicalStateAuraConsumer@EnemyProximity:
+		RequiresCondition: ra2_soviets_doctrine_tesladischargearmor
+	PhysicalStateBar@EnemyProximity:
+		RequiresCondition: ra2_soviets_doctrine_tesladischargearmor
+	WithPhysicalStateColoredOverlay@EnemyProximity:
+		RequiresCondition: ra2_soviets_doctrine_tesladischargearmor
+	GrantConditionOnPrerequisite@ra2_soviets_doctrine_tesladischargearmor:
+		Condition: ra2_soviets_doctrine_tesladischargearmor
+		Prerequisites: ra2_soviets_doctrine_tesladischargearmor
+	ActorStatValues:
+		Upgrades: ra2_soviets_doctrine_tesladischargearmor
+
+# A143 row 26: ^GeneralsCopy_ra2v3rocket, the merged node of ra2v3rocket (another theme's actor), so the pack does not inherit from that theme
+
+^GeneralsCopy_ra2v3rocket:
+	Inherits: ^ShootableMissile
+	Inherits@RA2KirovArmorPlatings: ^GeneralsCopy_tpl_RA2KirovArmorPlatings
+	Inherits@ra2sovietsRadShells: ^GeneralsCopy_tpl_RA2SovietsRadShells
+	Inherits@ra2sovietsFireShells: ^GeneralsCopy_tpl_RA2SovietsFireShells
+	Inherits@ra2sovietsTeslaShells: ^GeneralsCopy_tpl_RA2SovietsTeslaShells
+	Inherits@ra2sovietsArmorPlatings: ^GeneralsCopy_tpl_RA2SovietsArmorPlatings
+	Inherits@ra2sovietsReactiveArmor: ^GeneralsCopy_tpl_RA2SovietsReactiveArmor
+	Inherits@ra2sovietsTeslaDischargeArmor: ^GeneralsCopy_tpl_RA2SovietsTeslaDischargeArmor
+	Health:
+		HP: 25000
+	RevealsShroud:
+		Range: 5000
+		Type: CenterPosition
+	BallisticMissileCA:
+		LaunchAngle: 125
+		Speed: 175
+		AirborneCondition: airborne
+		LaunchSounds: vv3latta.wav, vv3lattb.wav
+	LeavesTrails:
+		Image: ra2_smokey
+		Palette: ra2effect
+		MovingInterval: 1
+		Type: CenterPosition
+		SpawnAtLastPosition: false
+		Offsets: -450, 0, 0
+	MissileSpawnerSlave:
+	-FireWarheadsOnDeath:
+	-DamagedByTintedCells@rad:
+	-DamagedByTintedCells@genrad:
+	-DamagedByTintedCells@tib:
+	-SpeedMultiplier@ra2_soviets_doctrine_heavyarmorplatings:
+	-SpeedMultiplier@ra2_soviets_doctrine_reactivearmor:
+	-SpeedMultiplier@ra2_soviets_upgrade_tesladischargearmor1:
+	-SpeedMultiplier@ra2_soviets_upgrade_tesladischargearmor2:
+	SpawnedExplodes:
+		Weapon: generals_ra2scud
+		EmptyWeapon: generals_ra2scud
+		RequiresCondition: !ra2_soviets_doctrine_nuclearmunitions && !ra2_soviets_doctrine_firemunitions && !ra2_soviets_doctrine_teslamunitions && !airborne
+	SpawnedExplodes@rad:
+		Weapon: generals_ra2scud_rad
+		EmptyWeapon: generals_ra2scud_rad
+		RequiresCondition: ra2_soviets_doctrine_nuclearmunitions && !airborne
+	SpawnedExplodes@fire:
+		Weapon: generals_ra2scud_fire
+		EmptyWeapon: generals_ra2scud_fire
+		RequiresCondition: ra2_soviets_doctrine_firemunitions && !airborne
+	SpawnedExplodes@tesla:
+		Weapon: generals_ra2scud_tesla
+		EmptyWeapon: generals_ra2scud_tesla
+		RequiresCondition: ra2_soviets_doctrine_teslamunitions && !airborne
+	RenderSprites:
+		Image: ra2v3rocket
+		PlayerPalette: playerra2
+	WithFacingSpriteBody:
+	ActorStatValues:
+		Upgrades: ra2_soviets_upgrade_kirovarmorplatings, ra2_soviets_upgrade_gastroburners, ra2_soviets_doctrine_heavyarmorplatings, ra2_soviets_doctrine_reactivearmor, ra2_soviets_doctrine_tesladischargearmor, ra2_soviets_doctrine_nuclearmunitions, ra2_soviets_doctrine_firemunitions, ra2_soviets_doctrine_teslamunitions
+
+# Restores hooks that upstream's own dead-content cleanup stripped from SHARED,
+# mod-wide templates in `rules/defaults.yaml` while Generals was still dormant and
+# the actor they referenced could not resolve. Per
+# docs/history/MEGAPLAN_YAML_CLEANUP.md, Phase 4 item 1: "these SpawnActorOnDeath
+# blocks should be re-added via template overrides in the content pack YAML" once
+# the content loads. Additive only: each block below adds a child key the shared
+# definition does not already have, so this does not shadow or reorder anything
+# `rules/defaults.yaml` itself declares.
+#
+# `^UnstableEffect` (rules/defaults.yaml) was stripped from `^Vehicle`,
+# `^SeaCreature`, `^DefaultInfantry` and `^Building` because it names
+# `susaunstableeffects`, from the then-unloaded `shockwave.yaml`. Its own trait
+# body already points at the current, live, renamed actor (`usa_unstableeffects`,
+# ContentPacks/Generals/USA/yaml/aircraft.yaml) and needs no change; only the
+# INHERITANCE was missing. Without it, `usa_shockwaveenforcerdroneunstableeffect`
+# (USA/yaml/weapons.yaml)'s `GrantExternalCondition: unstableeffexternal`
+# warhead has no `ExternalCondition` trait anywhere willing to host that
+# condition name, so the grant silently no-ops on every target in the game:
+# the USA Enforcer Drone's whole stacking-plasma-then-explode mechanic could
+# not function for anyone, not just Generals actors.
+#
+# `^SeaCreature`'s own `Targetable` lists `Ground` alongside `Water`/`Ship`, so
+# it is a valid target for `usa_shockwaveenforcerdroneunstableeffect` (`ValidTargets:
+# Ground`) despite the name; restored here to match the original scope exactly
+# rather than guessing it out.
+^LaserMissilesUpgrade:
+	GrantConditionOnPrerequisite@usa_upgrade_laserguidedmissiles:
+		Condition: usa_upgrade_laserguidedmissiles
+		Prerequisites: usa_upgrade_laserguidedmissiles
+	FirepowerMultiplier@usa_upgrade_laserguidedmissiles:
+		RequiresCondition: usa_upgrade_laserguidedmissiles
+		Modifier: 125
+	InaccuracyMultiplier@usa_upgrade_laserguidedmissiles:
+		RequiresCondition: usa_upgrade_laserguidedmissiles
+		Modifier: 75
+
+^GeneralsDrone:
+	Inherits: ^generals_effects_raneutralplane
+	Inherits@PLD: ^PointLaserDefenseSystem
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	Inherits@compositearmorusa: ^Generals_USACompositeArmorUpgrade
+	-Health:
+	-Selectable:
+	Interactable:
+	RevealsShroud:
+		Range: 3c0
+		Type: CenterPosition
+	GeneralsHealth:
+		HP: 9000
+	Aircraft:
+		CruiseAltitude: 1c256
+		InitialFacing: 192
+		TurnSpeed: 8
+		Speed: 75
+		RepulsionSpeed: 40
+		MaximumPitch: 56
+		CanForceLand: false
+		VTOL: true
+	AttackAircraft:
+		AttackType: Hover
+		PersistentTargeting: false
+		FacingTolerance: 20
+	-SpawnActorOnDeath:
+	-ActorLostNotification:
+	-UpdatesPlayerStatistics:
+	GrantConditionOnPrerequisite@usa_upgrade_dronearmor:
+		Condition: usa_upgrade_dronearmor
+		Prerequisites: usa_upgrade_dronearmor
+	DamageMultiplier@usa_upgrade_dronearmor:
+		RequiresCondition: usa_upgrade_dronearmor
+		Modifier: 75
+	MobSpawnerSlave:
+		GrantConditionWhenMasterIsDisabled: notenabled
+		GrantConditionWhenMasterIsPaused: paused
+	KillsSelf@masterdisabled:
+		RequiresCondition: paused
+	RejectsOrders:
+	-MapEditorData:
+	Armament@pointdefense:
+		RequiresCondition: haspointdefense
+
+^WalkerStomping:
+	GrantConditionOnMovement@nomoving:
+		Condition: moving
+		ValidMovementTypes: Horizontal, Vertical, Turn
+	AmbientSound:
+		SoundFiles: exosuitmoveloop.wav
+		RequiresCondition: moving
+		Interval: 15
+
+# D67-BARRACKS-HEAL begin (tools/add-barracks-healing.py)
+
+^GeneralsBarracksHealing:
+	Passenger:
+		CargoConditions:
+			usa_barracks: barracksheal
+			china_barracks: barracksheal
+			china_leangbarracks: barracksheal
+			gla_barracks: barracksheal
+	ChangesHealth@barracksheal:
+		PercentageStep: 5
+		Delay: 3
+		StartIfBelow: 100
+		RequiresCondition: barracksheal
+# D67-BARRACKS-HEAL end
+
+^GeneralsChinaSupportPowers:
+	AirstrikePower@EMP:
+		Names:
+			1: EMP Pulse
+		Descriptions:
+			1: Strong vs. Vehicles\n\nCountdown Timer: 6:00
+	AirstrikePower@carpet:
+		Names:
+			1: Carpet Bomb
+		Descriptions:
+			1: Carpet Bomb target area\n\nCountdown Timer: 2:30
+	AirstrikePower@cluster:
+		Descriptions:
+			1: Drops mines by plane\n\nCountdown Timer: 4:00
+	DetonateWeaponPower@GLSneakAttack:
+		OrderName: GLSneakAttack
+		Prerequisites:
+			1: gla_promotion_sneakattack
+		Cursor: ability
+		Icons:
+			1: glsneakatk
+		Names:
+			1: Sneak Attack
+		Descriptions:
+			1: Digs a tunnel entrance at the target. It shakes the ground after 5 seconds and then works as a Tunnel Network.
+		SelectTargetSpeechNotification: SelectTarget
+		IncomingSpeechNotification: GenSWIncomingSneakAttack
+		DisplayRadarPing: True
+		ChargeInterval: 4500
+		ActivationDelay: 10
+		Weapons:
+			1: GLSneakAttackTunnel
+		TargetCircleRanges:
+			1: 1c683
+		CameraActor: camera
+		CameraRemoveDelay: 240
+		DisplayBeacon: False
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		StartFullyCharged: true
+	ParatroopersPower@gentankdrop1:
+		PauseOnCondition: lowpower
+		Prerequisites:
+			1: china_promotion_tankdrop1, !china_promotion_tankdrop2, !china_promotion_tankdrop3
+		OrderName: GenTankDrop1
+		Icons:
+			1: usaparadrop1
+		ChargeInterval: 7200
+		Names:
+			1: Tank Drop
+		Descriptions:
+			1: Cargo planes drop Battlemaster tanks\nanywhere on the map.
+		DropItems:
+			1: china_battlemastertank
+		ReinforcementsArrivedSpeechNotification: ReinforcementsArrived
+		IncomingSpeechNotification: EnemyUnitsApproaching
+		SelectTargetSpeechNotification: SelectTarget
+		AllowImpassableCells: false
+		QuantizedFacings: 8
+		CameraActor: camera.paradrop
+		DisplayBeacon: true
+		BeaconPosters:
+			1: pinficon
+		ArrowSequence: arrow
+		ClockSequence: clocklarge
+		UnitTypes:
+			1: usa_cargoplane
+		SquadSizes:
+			1: 1
+		CircleSequence: circles
+		DirectionArrowAnimation: airstrikedirection
+		StartFullyCharged: true
+	ParatroopersPower@gentankdrop2:
+		PauseOnCondition: lowpower
+		Prerequisites:
+			1: china_promotion_tankdrop1, china_promotion_tankdrop2, !china_promotion_tankdrop3
+		OrderName: GenTankDrop2
+		Icons:
+			1: usaparadrop1
+		ChargeInterval: 7200
+		Names:
+			1: Tank Drop
+		Descriptions:
+			1: Cargo planes drop Battlemaster tanks\nanywhere on the map.
+		DropItems:
+			1: china_battlemastertank, china_battlemastertank
+		ReinforcementsArrivedSpeechNotification: ReinforcementsArrived
+		IncomingSpeechNotification: EnemyUnitsApproaching
+		SelectTargetSpeechNotification: SelectTarget
+		AllowImpassableCells: false
+		QuantizedFacings: 8
+		CameraActor: camera.paradrop
+		DisplayBeacon: true
+		BeaconPosters:
+			1: pinficon
+		ArrowSequence: arrow
+		ClockSequence: clocklarge
+		UnitTypes:
+			1: usa_cargoplane
+		SquadSizes:
+			1: 1
+		CircleSequence: circles
+		DirectionArrowAnimation: airstrikedirection
+		StartFullyCharged: true
+	ParatroopersPower@gentankdrop3:
+		PauseOnCondition: lowpower
+		Prerequisites:
+			1: china_promotion_tankdrop1, china_promotion_tankdrop2, china_promotion_tankdrop3
+		OrderName: GenTankDrop3
+		Icons:
+			1: usaparadrop1
+		ChargeInterval: 7200
+		Names:
+			1: Tank Drop
+		Descriptions:
+			1: Cargo planes drop Battlemaster tanks\nanywhere on the map.
+		DropItems:
+			1: china_battlemastertank, china_battlemastertank, china_battlemastertank, china_battlemastertank
+		ReinforcementsArrivedSpeechNotification: ReinforcementsArrived
+		IncomingSpeechNotification: EnemyUnitsApproaching
+		SelectTargetSpeechNotification: SelectTarget
+		AllowImpassableCells: false
+		QuantizedFacings: 8
+		CameraActor: camera.paradrop
+		DisplayBeacon: true
+		BeaconPosters:
+			1: pinficon
+		ArrowSequence: arrow
+		ClockSequence: clocklarge
+		UnitTypes:
+			1: usa_cargoplane
+		SquadSizes:
+			1: 1
+		CircleSequence: circles
+		DirectionArrowAnimation: airstrikedirection
+		StartFullyCharged: true
+
+^GeneralsGLASupportPowers:
+	AirstrikePower@anthrax:
+		Descriptions:
+			1: Strong vs. Infantry\n\nCountdown Timer: 6:00
+	GrantExternalConditionPower@GPSScrambler:
+		Descriptions:
+			1: GPS Scramber\nCountdown Timer: 4:00
+
+^GeneralsUSASupportPowers:
+	AirstrikePower@fuelbomb:
+		Descriptions:
+			1: Strong vs. Buildings\n\nCountdown Timer: 6:00
+	AirstrikePower@leaflet:
+		Descriptions:
+			1: Strong vs. Infantry\n\nCountdown Timer: 6:00
+	SpawnActorPower@spydrone:
+		Descriptions:
+			1: Create spy drone over target\n\nCountdown Timer: 1:30
+	SpawnActorPower@spysat:
+		Names:
+			1: Spy Satellite
+		Descriptions:
+			1: Reveal target area. Spot hidden units\n\nCountdown Timer: 1:00
+
+# Retail special power sounds (tools/wire-retail-power-sounds.py, A14, D82): InitiateSound is LaunchSound, InitiateAtLocationSound is IncomingSound.
+^EmergencyRepairPower:
+	GrantExternalConditionPower@EmergencyRepair1:
+		IncomingSound: srepaira.aud
+
+^GeneralsUSASupportPowers:
+	SpawnActorPower@spydrone:
+		IncomingSound: vdr2crea.wav
+
+^GeneralsBarracksHealing:
+	Passenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+	ChangesHealth@ambulanceheal:
+		PercentageStep: 5
+		Delay: 6
+		StartIfBelow: 100
+		RequiresCondition: ambulanceheal
+
+# Stock GLA Cash Bounty (tools/fix-cash-bounty.py, 2026-11-26): FactionBuilding.ini 2016-2027, Player.cpp 2432-2450.
+^GeneralsGLASupportPowers:
+	-GrantExternalConditionPower@Bounty3:
+	DetonateWeaponPower@GLSneakAttack:
+		OrderName: GLSneakAttack
+		Prerequisites:
+			1: gla_promotion_sneakattack
+		Cursor: ability
+		Icons:
+			1: glsneakatk
+		Names:
+			1: Sneak Attack
+		Descriptions:
+			1: Digs a tunnel entrance at the target. It shakes the ground after 5 seconds and then works as a Tunnel Network.
+		SelectTargetSpeechNotification: SelectTarget
+		IncomingSpeechNotification: GenSWIncomingSneakAttack
+		DisplayRadarPing: True
+		ChargeInterval: 4500
+		ActivationDelay: 10
+		Weapons:
+			1: GLSneakAttackTunnel
+		TargetCircleRanges:
+			1: 1c683
+		CameraActor: camera
+		CameraRemoveDelay: 240
+		DisplayBeacon: False
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		StartFullyCharged: true
+
+# USA Paradrop levels 1-2 and stock plane counts (tools/fix-paradrop-levels.py, 2026-11-27). Stock: ObjectCreationList.ini 4847-4939 (1 / 1 / 2 cargo planes).
+^GeneralsUSASupportPowers:
+	ParatroopersPower@usaparadrop3:
+		UnitTypes:
+			1: usa_cargoplane
+			2: usa_cargoplane
+		BeaconPosters:
+			1: pinficon
+			2: pinficon
+		SquadSizes:
+			1: 1
+			2: 1
+			3: 2
+
+# Stock capture time (tools/fix-capture-delay.py, 2026-11-27): UnpackTime 3000 + PreparationTime 20000 ms = 690 ticks (AmericaInfantry.ini 1035-1036, ChinaInfantry.ini 406-407, GLAInfantry.ini 322-323).
+^BuildingCaptureUpgrade:
+	Captures:
+		CaptureDelay: 690
+
+# ^GeneralsVehicle AttackSlow / Pursuit to 100 (tools/fix-generals-attackslow.py, A97r 2026-11-29, lead ruling A60: no stock source,
+# GameData.ini WeaponBonus 23 lines, none while attacking). Template in GLA/yaml/templates.yaml 26-49. Delete this file and its line to revert.
+^GeneralsVehicle:
+	SpeedMultiplier@Pursuit:
+		Modifier: 100
+	SpeedMultiplier@AttackSlow:
+		Modifier: 100
+	ReloadDelayMultiplier@AttackSlow:
+		Modifier: 100
+	InaccuracyMultiplier@AttackSlow:
+		Modifier: 100
+	InaccuracyMultiplier@PursuitMove:
+		Modifier: 100
+	DamageMultiplier@PursuitMove:
+		Modifier: 100
+
+# Generals lingering fields (tools/fix-generals-field-actors.py, 2026-12-01): one actor per stock field object, stock life and interval.
+^GenField:
+	Interactable:
+	Immobile:
+		OccupiesSpace: false
+	BodyOrientation:
+		QuantizedFacings: 1
+	KillsSelf:
+		RemoveInstead: true
+	Armor:
+		Type: GenHazardArmor
+	ExternalCondition@hazardcleanable:
+		Condition: hazard-cleanable
+	HiddenUnderShroud:
+		Type: CenterPosition
+	HitShape:
+	Targetable:
+		TargetTypes: GenHazard
+		RequiresCondition: hazard-cleanable
+
+# Generals supply piles live in their own sequences image (tools/fix-supply-crates-image.py, 2026-12-03): the upstream `resources:` node has a duplicate
+# ra2gold18 key and the engine rejects any second source that adds to it. --revert deletes this file.
+^BaseWorld:
+	ResourceRenderer:
+		ResourceTypes:
+			GESupplies:
+				Image: generals_gensupplypiles

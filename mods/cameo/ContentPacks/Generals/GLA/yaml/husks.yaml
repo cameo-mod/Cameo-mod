@@ -1,0 +1,279 @@
+gla_cargoplane_husk:
+	Inherits: ^PlaneHusk
+	-Health:
+	GeneralsHealth:
+		HP: 28000
+	Tooltip:
+		Name: actor_gla_cargoplane_husk.name
+	Aircraft:
+		TurnSpeed: 5
+		Speed: 149
+	LeavesTrails@0:
+		Offsets: -432,560,0
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	LeavesTrails@1:
+		Offsets: -432,-560,0
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	RenderSprites:
+		Image: gla_bomber
+	-RevealOnDeath:
+
+gla_scorpiontank_husk:
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_gla_scorpiontank_husk.name
+	TransformOnCapture:
+		IntoActor: gla_scorpiontank
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_scorpiontank
+
+gla_maraudertank_husk:
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_gla_maraudertank_husk.name
+	TransformOnCapture:
+		IntoActor: gla_maraudertank
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_maraudertank
+
+gla_toxintractor_husk:
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_gla_toxintractor_husk.name
+	TransformOnCapture:
+		IntoActor: gla_toxintractor
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_toxintractor
+
+gla_quadcannon_husk:
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_gla_quadcannon_husk.name
+	TransformOnCapture:
+		IntoActor: gla_quadcannon
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_quadcannon
+
+gla_scudlauncher_husk:
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_gla_scudlauncher_husk.name
+	TransformOnCapture:
+		IntoActor: gla_scudlauncher
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_scudlauncher
+
+# A79: pack .shp art (temperat) on the pack player palette until stock renders replace it (tools/fix-pack-art-palette.py)
+gla_maraudertank_husk:
+	WithIdleOverlay@Burns:
+		Palette: player
+		IsPlayerPalette: true
+
+gla_quadcannon_husk:
+	WithIdleOverlay@Burns:
+		Palette: player
+		IsPlayerPalette: true
+
+gla_scorpiontank_husk:
+	WithIdleOverlay@Burns:
+		Palette: player
+		IsPlayerPalette: true
+
+gla_scudlauncher_husk:
+	WithIdleOverlay@Burns:
+		Palette: player
+		IsPlayerPalette: true
+
+gla_toxintractor_husk:
+	WithIdleOverlay@Burns:
+		Palette: player
+		IsPlayerPalette: true
+
+gla_cargoplane_husk:
+	RenderSprites:
+		PlayerPalette: generals
+
+gla_battlebus_husk:  # stock DeadBattleBusHulk, 408 ticks
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_gla_battlebus_husk.name
+	ChangesHealth:
+		Delay: 20
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_battlebus_husk
+	-WithColoredOverlay@IDISABLE:
+
+gla_bombtruck_husk:  # stock DeadBombTruckHulk, 528 ticks
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_gla_bombtruck_husk.name
+	ChangesHealth:
+		Delay: 26
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_bombtruck_husk
+	-WithColoredOverlay@IDISABLE:
+
+gla_combatcycle_toxin_husk:  # stock GLACombatBikeToppledHulk, 90 ticks
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_gla_combatcycle_toxin_husk.name
+	ChangesHealth:
+		Delay: 4
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_combatcycle_toxin_husk
+	-WithColoredOverlay@IDISABLE:
+
+gla_maraudertank_husk:  # stock DeadMarauderHulk, 408 ticks
+	ChangesHealth:
+		Delay: 20
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		Image: gla_maraudertank_husk
+	-WithColoredOverlay@IDISABLE:
+
+gla_quadcannon_husk:  # stock DeadQuadCannonHulk, 528 ticks
+	ChangesHealth:
+		Delay: 26
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		Image: gla_quadcannon_husk
+	-WithColoredOverlay@IDISABLE:
+
+gla_radarvan_husk:  # stock DeadRadarVanHulk, 528 ticks
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_gla_radarvan_husk.name
+	ChangesHealth:
+		Delay: 26
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_radarvan_husk
+	-WithColoredOverlay@IDISABLE:
+
+gla_rocketbuggy_husk:  # stock DeadRocketBuggyHulk, 528 ticks
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_gla_rocketbuggy_husk.name
+	ChangesHealth:
+		Delay: 26
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_rocketbuggy_husk
+	-WithColoredOverlay@IDISABLE:
+
+gla_scorpiontank_husk:  # stock DeadScorpionHulk, 408 ticks
+	ChangesHealth:
+		Delay: 20
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		Image: gla_scorpiontank_husk
+	-WithColoredOverlay@IDISABLE:
+
+gla_scudlauncher_husk:  # stock DeadSCUDLauncherHulk, 288 ticks
+	ChangesHealth:
+		Delay: 14
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		Image: gla_scudlauncher_husk
+	-WithColoredOverlay@IDISABLE:
+
+gla_toxintractor_husk:  # stock DeadToxinTractorHulk, 528 ticks
+	ChangesHealth:
+		Delay: 26
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		Image: gla_toxintractor_husk
+	-WithColoredOverlay@IDISABLE:

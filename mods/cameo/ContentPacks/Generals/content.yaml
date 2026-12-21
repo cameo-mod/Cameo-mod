@@ -1,0 +1,57 @@
+# Theme wrapper for the Generals content pack.
+#
+# Deliberately EMPTY of sections, and its Include in mod.yaml is deliberately the LAST
+# one in the file rather than sitting with the other theme includes at lines 131-168.
+# Both choices are load-order decisions, not style.
+#
+# Why the position matters. Manifest.cs splices each `Include:` into the node tree at the
+# point the line appears, so the includes at 131-168 contribute their rules BEFORE the
+# explicit `cameo|rules/*.yaml` list further down. Measured on this tree: ContentPacks
+# entries occupy rules indices 0-291, while `cameo|rules/generals.yaml` sits at 307, after
+# every explicit rules file including defaults.yaml, tech.yaml, husks.yaml, promotions.yaml
+# and ai/ai.yaml. Generals therefore wins every conflicting field today, and `Player` is
+# defined in 35 live rules files with `World` in 29. Putting this Include with the others
+# would move the Generals content roughly 270 places earlier and flip all of it.
+#
+# Placing this line last keeps the split faction packs after the monolith, so nothing about
+# relative load order changes as blocks move out of `rules/generals.yaml` and into
+# `ContentPacks/Generals/<Faction>/`. The proof is a byte-identical `dump_resolved --all`
+# across the split, which is the only evidence that counts.
+#
+# No sections are listed here on purpose. `rules/generals.yaml` is already in mod.yaml's
+# Rules: list at index 307; naming it here as well would load it twice.
+# `split_faction.py` adds each faction's own `Include:` immediately after this one.
+
+# G10 hold A (tools/move-to-generals-module.py): the Generals pack loads its own module; --revert removes these lines.
+Assemblies: OpenRA.Mods.Cameo.Unified.dll, OpenRA.Mods.AS.dll, OpenRA.Mods.CA.dll, OpenRA.Mods.Cameo.dll, OpenRA.Mods.Cnc.dll, OpenRA.Mods.D2k.dll, OpenRA.Mods.Common.dll, OpenRA.Mods.Fransbot.dll, OpenRA.Mods.Generals.dll
+RendererConstants:
+	SequenceIndexedSheetSize: 4096
+	SequenceBgraSheetSize: 4096
+
+# G10 hold B (tools/move-to-generals-module-b.py): shared-file Generals content, moved here; --revert restores the backup.
+Rules:
+	ContentPacks|Generals/yaml/templates.yaml
+	ContentPacks|Generals/yaml/buildings.yaml
+	ContentPacks|Generals/yaml/vehicles.yaml
+	ContentPacks|Generals/yaml/promotions.yaml
+	ContentPacks|Generals/yaml/ai.yaml
+	ContentPacks|Generals/yaml/misc.yaml
+Weapons:
+	ContentPacks|Generals/yaml/weapons.yaml
+Sequences:
+	ContentPacks|Generals/yaml/sequences.yaml
+FileSystem: ContentInstallerFileSystem
+	SystemPackages:
+		~cameo|bits/generals/bibs
+
+FluentMessages:
+	ContentPacks|Generals/translations/en.ftl
+	ContentPacks|Generals/yaml/generals_detonate_en.ftl
+
+# Generals detonate button (from live's content.yaml; the World trait GeneralsDetonateUi loads this widget)
+ChromeLayout:
+	ContentPacks|Generals/yaml/chrome_generals_detonate.yaml
+Hotkeys:
+	ContentPacks|Generals/yaml/hotkeys_generals.yaml
+Chrome:
+	ContentPacks|Generals/yaml/chrome_generals_detonate_images.yaml

@@ -1,0 +1,702 @@
+usa_upgrade_flashbanggrenades:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_upgrade_flashbanggrenades.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_usa_upgrade_flashbanggrenades.description
+		Prerequisites: ~!usa_upgrade_flashbanggrenades, ~usa_commandcenter
+	Valued:
+		Cost: 800
+	RenderSprites:
+		Image: usa_grenade_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_upgrade_flashbanggrenades
+
+usa_upgrade_towmissile:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_upgrade_towmissile.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_usa_upgrade_towmissile.description
+		Prerequisites: ~!usa_upgrade_towmissile, ~usa_commandcenter
+	Valued:
+		Cost: 800
+	RenderSprites:
+		Image: usa_towmiss_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_upgrade_towmissile
+
+usa_upgrade_sentrydronegun:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_upgrade_sentrydronegun.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_usa_upgrade_sentrydronegun.description
+		Prerequisites: ~!usa_upgrade_sentrydronegun, ~usa_commandcenter
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: usa_dronegun_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_upgrade_sentrydronegun
+
+usa_upgrade_chemicalsuit:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_upgrade_chemicalsuit.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_usa_upgrade_chemicalsuit.description
+		Prerequisites: ~!usa_upgrade_chemicalsuit, ~usa_commandcenter
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: usa_chemsuit_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_upgrade_chemicalsuit
+
+usa_upgrade_compositearmor:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_upgrade_compositearmor.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_usa_upgrade_compositearmor.description
+		Prerequisites: ~!usa_upgrade_compositearmor, ~usa_commandcenter
+	Valued:
+		Cost: 2000
+	RenderSprites:
+		Image: usa_armor_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_upgrade_compositearmor
+
+usa_upgrade_laserguidedmissiles:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_upgrade_laserguidedmissiles.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_usa_upgrade_laserguidedmissiles.description
+		Prerequisites: ~!usa_upgrade_laserguidedmissiles, ~usa_commandcenter
+	Valued:
+		Cost: 1500
+	RenderSprites:
+		Image: usa_lasmiss_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_upgrade_laserguidedmissiles
+
+usa_upgrade_supplylines:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_upgrade_supplylines.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_usa_upgrade_supplylines.description
+		Prerequisites: ~!usa_upgrade_supplylines, ~usa_commandcenter
+	Valued:
+		Cost: 800
+	RenderSprites:
+		Image: usa_supplylines_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_upgrade_supplylines
+
+usa_doctrine_bombardmentbattleplan:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_doctrine_bombardmentbattleplan.name
+	Buildable:
+		ReadyAudio: BattlePlanBombardment
+		ReadyTextNotification: Bombardment battle plan active.
+		BuildPaletteOrder: 10
+		Queue: Research
+		Description: actor_usa_doctrine_bombardmentbattleplan.description
+		Prerequisites: ~!usabombardmentc, ~!usasearchndestroyc, ~!usaholdthelinec, ~usa_strategycenter
+		BuildDuration: 250
+		BuildDurationModifier: 100
+	RenderSprites:
+		Image: usa_bombardement
+	ProvidesPrerequisite:
+		Prerequisite: usabombardmentc
+
+usa_doctrine_searchanddestroybattleplan:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_doctrine_searchanddestroybattleplan.name
+	Buildable:
+		ReadyAudio: BattlePlanSearchAndDestroy
+		ReadyTextNotification: Search and Destroy battle plan active.
+		BuildPaletteOrder: 10
+		BuildDuration: 250
+		BuildDurationModifier: 100
+		Queue: Research
+		Description: actor_usa_doctrine_searchanddestroybattleplan.description
+		Prerequisites: ~!usabombardmentc, ~!usasearchndestroyc, ~!usaholdthelinec, ~usa_strategycenter
+	RenderSprites:
+		Image: usa_searchanddestroy
+	ProvidesPrerequisite:
+		Prerequisite: usasearchndestroyc
+
+usa_doctrine_holdthelinebattleplan:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_doctrine_holdthelinebattleplan.name
+	Buildable:
+		ReadyAudio: BattlePlanHoldTheLine
+		ReadyTextNotification: Hold the Line battle plan active.
+		BuildPaletteOrder: 10
+		Queue: Research
+		BuildDuration: 250
+		BuildDurationModifier: 100
+		Description: actor_usa_doctrine_holdthelinebattleplan.description
+		Prerequisites: ~!usabombardmentc, ~!usasearchndestroyc, ~!usaholdthelinec, ~usa_strategycenter
+	RenderSprites:
+		Image: usa_doctrine_holdthelinebattleplan
+	ProvidesPrerequisite:
+		Prerequisite: usaholdthelinec
+
+usa_upgrade_bunkerbusters:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_upgrade_bunkerbusters.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_usa_upgrade_bunkerbusters.description
+		Prerequisites: ~!usa_upgrade_bunkerbusters, ~usa_commandcenter
+	Valued:
+		Cost: 1500
+	RenderSprites:
+		Image: usa_bunkerbuster_icon
+
+usa_upgrade_countermeasures:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_upgrade_countermeasures.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_usa_upgrade_countermeasures.description
+		Prerequisites: ~!usa_upgrade_countermeasures, ~usa_commandcenter
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: usa_counter_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_upgrade_countermeasures
+
+usa_upgrade_advancedtraining:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_upgrade_advancedtraining.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_usa_upgrade_advancedtraining.description
+		Prerequisites: ~!usa_upgrade_advancedtraining, ~usa_commandcenter
+	Valued:
+		Cost: 1500
+	RenderSprites:
+		Image: usa_training_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_upgrade_advancedtraining
+
+usa_upgrade_dronearmor:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_upgrade_dronearmor.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_usa_upgrade_dronearmor.description
+		Prerequisites: ~!usa_upgrade_dronearmor, ~usa_commandcenter
+	Valued:
+		Cost: 500
+	RenderSprites:
+		Image: usa_dronearmor_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_upgrade_dronearmor
+	ProductionCostMultiplier@usa_airforcegeneral:
+		Multiplier: 50
+		Prerequisites: usa_airforcegeneral
+
+usa_upgrade_stealthcomanche:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_upgrade_stealthcomanche.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_usa_upgrade_stealthcomanche.description
+		Prerequisites: ~!usa_upgrade_stealthcomanche, ~usa_airforcegeneral
+		BuildDuration: 1500
+		BuildDurationModifier: 100
+	RenderSprites:
+		Image: usa_upgrade_stealthcomanche
+	Valued:
+		Cost: 1500
+	ProvidesPrerequisite:
+		Prerequisite: usa_upgrade_stealthcomanche
+
+usa_upgrade_motherofallbombs:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_upgrade_motherofallbombs.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_usa_upgrade_motherofallbombs.description
+		Prerequisites: ~usa_promotion_fuelairbomb, ~!usa_upgrade_motherofallbombs
+	Valued:
+		Cost: 4000
+	RenderSprites:
+		Image: usa_motherbomb_icon
+	ProvidesPrerequisite:
+		Prerequisite: usa_upgrade_motherofallbombs
+
+usa_normal:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_normal.name
+	Buildable:
+		BuildPaletteOrder: 1
+		BuildDuration: 0
+		Queue: Building, RABuilding
+		Description: actor_usa_normal.description
+		Prerequisites: ~!usaselected, ~usa_commandcenter
+	RenderSprites:
+		Image: usa_usa_icon
+	ProvidesPrerequisite:
+		Prerequisite: usaselected
+	ProvidesPrerequisite@2:
+		Prerequisite: usa_normal
+
+usa_airforcegeneral:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_airforcegeneral.name
+	Buildable:
+		BuildPaletteOrder: 1
+		BuildDuration: 0
+		Queue: Building, RABuilding
+		Description: actor_usa_airforcegeneral.description
+		Prerequisites: ~!usaselected, ~usa_commandcenter
+	RenderSprites:
+		Image: usa_airforcegeneral_icon
+	ProvidesPrerequisite:
+		Prerequisite: usaselected
+	ProvidesPrerequisite@2:
+		Prerequisite: usa_airforcegeneral
+	ProvidesPrerequisite@3:
+		Prerequisite: usa_promotion_stealthfighter
+	ProvidesPrerequisite@4:
+		Prerequisite: canselectrepair
+
+usa_lasergeneral:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_lasergeneral.name
+	Buildable:
+		BuildPaletteOrder: 1
+		BuildDuration: 0
+		Queue: Building, RABuilding
+		Description: actor_usa_lasergeneral.description
+		Prerequisites: ~!usaselected, ~usa_commandcenter
+	RenderSprites:
+		Image: usa_lasergeneral_icon
+	ProvidesPrerequisite:
+		Prerequisite: usaselected
+	ProvidesPrerequisite@2:
+		Prerequisite: usa_lasergeneral
+
+usa_superweaponsgeneral:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_superweaponsgeneral.name
+	Buildable:
+		BuildPaletteOrder: 1
+		BuildDuration: 0
+		Queue: Building, RABuilding
+		Description: actor_usa_superweaponsgeneral.description
+		Prerequisites: ~!usaselected, ~usa_commandcenter
+	RenderSprites:
+		Image: usa_supergeneral_icon
+	ProvidesPrerequisite:
+		Prerequisite: usaselected
+	ProvidesPrerequisite@2:
+		Prerequisite: usa_superweaponsgeneral
+
+################################################################
+#
+#	USA
+#
+################################################################
+
+# GENERATED by tools/set-generals-tech-tiers.py. Do not hand-edit: the tool
+# rewrites this file wholesale and a hand edit vanishes with no error.
+#
+# The tier 1 DOCTRINE CHOICE, taken from the tier 1 tech building's Research menu.
+# Buying one grants that doctrine's token and the `branchchosen` umbrella; the
+# umbrella is what makes the four mutually exclusive. The commander inside the
+# doctrine is a second, separate choice, in chooser.yaml.
+#
+# These were four look-alike BUILDINGS until round 45. The project owner rejected that: a
+# player saw five identical Strategy Centers in one tab. Do not put them back.
+
+# US Armed Forces Command. Tier 1 doctrine choice, in the Research queue.
+usa_branchpick_general:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_branchpick_general.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 1
+		BuildDuration: 0
+		Prerequisites: usa_strategycenter, ~usaselected, ~!usa_branchchosen
+		Description: actor_usa_branchpick_general.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: usa_usa_icon
+	ProvidesPrerequisite@branch:
+		Prerequisite: usa_branch_general
+	ProvidesPrerequisite@branchchosen:
+		Prerequisite: usa_branchchosen
+
+# Special Operations Command. Tier 1 doctrine choice, in the Research queue.
+
+usa_branchpick_spec:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_branchpick_spec.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		BuildDuration: 0
+		Prerequisites: usa_strategycenter, ~usaselected, ~!usa_branchchosen
+		Description: actor_usa_branchpick_spec.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: usa_supergeneral_icon
+	ProvidesPrerequisite@branch:
+		Prerequisite: usa_branch_spec
+	ProvidesPrerequisite@branchchosen:
+		Prerequisite: usa_branchchosen
+
+# Tactical Air Command. Tier 1 doctrine choice, in the Research queue.
+
+usa_branchpick_air:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_branchpick_air.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 3
+		BuildDuration: 0
+		Prerequisites: usa_strategycenter, ~usaselected, ~!usa_branchchosen
+		Description: actor_usa_branchpick_air.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: usa_airforcegeneral_icon
+	ProvidesPrerequisite@branch:
+		Prerequisite: usa_branch_air
+	ProvidesPrerequisite@branchchosen:
+		Prerequisite: usa_branchchosen
+
+# Ground Forces Command. Tier 1 doctrine choice, in the Research queue.
+
+usa_branchpick_army:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_branchpick_army.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 4
+		BuildDuration: 0
+		Prerequisites: usa_strategycenter, ~usaselected, ~!usa_branchchosen, generals_comingsoon
+		Description: actor_usa_branchpick_army.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: usa_lasergeneral_icon
+	ProvidesPrerequisite@branch:
+		Prerequisite: usa_branch_army
+	ProvidesPrerequisite@branchchosen:
+		Prerequisite: usa_branchchosen
+
+# GENERATED by tools/set-generals-general-chooser.py. Do not hand-edit: the
+# tool rewrites this file wholesale and a hand edit vanishes with no error.
+#
+# The SECOND-level chooser. Having committed to a branch at the tier 1 building,
+# the player names a commander from that branch's three, in the Research queue.
+#
+# The first block RE-GATES actors defined in vehicles.yaml. Only `Buildable:` is
+# restated, so this file MUST load after vehicles.yaml: it is last in the pack's
+# content.yaml Rules: section and --self-check asserts that.
+
+# --- re-gated: these actors are DEFINED in vehicles.yaml ---
+
+# Generalist USA -- US Armed Forces Command
+usa_normal:
+	Buildable:
+		Queue: Research
+		Prerequisites: ~usa_branch_general, ~usaselected, ~!usa_generalchosen
+	Tooltip:
+		Name: actor_usa_normal.name
+	ProvidesPrerequisite@generalchosen:
+		Prerequisite: usa_generalchosen
+
+# Alexis Alexander -- Special Operations Command
+
+usa_superweaponsgeneral:
+	Buildable:
+		Queue: Research
+		Prerequisites: ~usa_branch_spec, ~usaselected, ~!usa_generalchosen
+	Tooltip:
+		Name: actor_usa_superweaponsgeneral.name
+	ProvidesPrerequisite@generalchosen:
+		Prerequisite: usa_generalchosen
+
+# Malcolm Townes -- Special Operations Command
+
+usa_lasergeneral:
+	Buildable:
+		Queue: Research
+		Prerequisites: ~usa_branch_spec, ~usaselected, ~!usa_generalchosen
+	Tooltip:
+		Name: actor_usa_lasergeneral.name
+	ProvidesPrerequisite@generalchosen:
+		Prerequisite: usa_generalchosen
+
+# Griffon "Eagle Eye" Granger -- Tactical Air Command
+
+usa_airforcegeneral:
+	Buildable:
+		Queue: Research
+		Prerequisites: ~usa_branch_air, ~usaselected, ~!usa_generalchosen
+	Tooltip:
+		Name: actor_usa_airforcegeneral.name
+	ProvidesPrerequisite@generalchosen:
+		Prerequisite: usa_generalchosen
+
+
+# --- coming soon: designed, not yet implemented ---
+# Visible so a player can see the shape of the branch, never buildable:
+# `generals_comingsoon` is granted by nothing in the mod.
+
+usa_gen_thorne_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_gen_thorne_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~usa_branch_spec, ~usaselected, !usa_generalchosen, generals_comingsoon
+		Description: actor_usa_gen_thorne_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: usa_supergeneral_icon
+
+usa_gen_moore_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_gen_moore_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~usa_branch_air, ~usaselected, !usa_generalchosen, generals_comingsoon
+		Description: actor_usa_gen_moore_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: usa_airforcegeneral_icon
+
+usa_gen_lemay_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_gen_lemay_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~usa_branch_air, ~usaselected, !usa_generalchosen, generals_comingsoon
+		Description: actor_usa_gen_lemay_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: usa_airforcegeneral_icon
+
+usa_gen_schwarzkopf_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_gen_schwarzkopf_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~usa_branch_army, ~usaselected, !usa_generalchosen, generals_comingsoon
+		Description: actor_usa_gen_schwarzkopf_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: usa_usa_icon
+
+usa_gen_mattis_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_gen_mattis_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~usa_branch_army, ~usaselected, !usa_generalchosen, generals_comingsoon
+		Description: actor_usa_gen_mattis_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: usa_usa_icon
+
+usa_gen_cross_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_gen_cross_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~usa_branch_army, ~usaselected, !usa_generalchosen, generals_comingsoon
+		Description: actor_usa_gen_cross_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: usa_usa_icon
+
+usa_branchpick_boss_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_usa_branchpick_boss_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 5
+		Prerequisites: usa_strategycenter, ~usaselected, ~generals-bossgenerals, ~!usa_branchchosen, generals_comingsoon
+		Description: actor_usa_branchpick_boss_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: usa_supergeneral_icon
+
+usa_upgrade_advancedtraining:
+	Buildable:
+		Description: actor_usa_upgrade_advancedtraining.description
+
+usa_upgrade_bunkerbusters:
+	Buildable:
+		Description: actor_usa_upgrade_bunkerbusters.description
+
+usa_upgrade_chemicalsuit:
+	Tooltip:
+		Name: actor_usa_upgrade_chemicalsuit.name
+	Buildable:
+		Description: actor_usa_upgrade_chemicalsuit.description
+
+usa_upgrade_compositearmor:
+	Buildable:
+		Description: actor_usa_upgrade_compositearmor.description
+
+usa_upgrade_countermeasures:
+	Buildable:
+		Description: actor_usa_upgrade_countermeasures.description
+
+usa_upgrade_dronearmor:
+	Buildable:
+		Description: actor_usa_upgrade_dronearmor.description
+
+usa_upgrade_flashbanggrenades:
+	Tooltip:
+		Name: actor_usa_upgrade_flashbanggrenades.name
+	Buildable:
+		Description: actor_usa_upgrade_flashbanggrenades.description
+
+usa_upgrade_laserguidedmissiles:
+	Tooltip:
+		Name: actor_usa_upgrade_laserguidedmissiles.name
+	Buildable:
+		Description: actor_usa_upgrade_laserguidedmissiles.description
+
+usa_upgrade_motherofallbombs:
+	Buildable:
+		Description: actor_usa_upgrade_motherofallbombs.description
+
+usa_upgrade_sentrydronegun:
+	Buildable:
+		Description: actor_usa_upgrade_sentrydronegun.description
+
+usa_upgrade_supplylines:
+	Buildable:
+		Description: actor_usa_upgrade_supplylines.description
+
+usa_upgrade_towmissile:
+	Buildable:
+		Description: actor_usa_upgrade_towmissile.description
+
+# Upgrades play their retail ResearchSound line instead of the generic EVA one (Upgrade.ini ResearchSound; ProductionUpdate.cpp 925-934; tools/wire-upgrade-research-sound.py, 2026-12-11).
+usa_upgrade_flashbanggrenades:
+	Buildable:
+		ReadyAudio: GenUpgradeAmericaRangerFlashBangGrenade
+
+usa_upgrade_towmissile:
+	Buildable:
+		ReadyAudio: GenUpgradeAmericaTOWMissile
+
+usa_upgrade_laserguidedmissiles:
+	Buildable:
+		ReadyAudio: GenUpgradeAmericaLaserMissiles
+
+usa_upgrade_advancedtraining:
+	Buildable:
+		ReadyAudio: GenUpgradeAmericaAdvancedTraining
+
+usa_upgrade_dronearmor:
+	Buildable:
+		ReadyAudio: GenUpgradeAmericaDroneArmor
+
+usa_upgrade_compositearmor:
+	Buildable:
+		ReadyAudio: GenUpgradeAmericaCompositeArmor
+
+usa_upgrade_supplylines:
+	Buildable:
+		ReadyAudio: GenUpgradeAmericaSupplyLines
+
+usa_upgrade_countermeasures:
+	Buildable:
+		ReadyAudio: GenUpgradeAmericaCountermeasures
+
+usa_upgrade_bunkerbusters:
+	Buildable:
+		ReadyAudio: GenUpgradeAmericaBunkerBusters
+
+usa_upgrade_chemicalsuit:
+	Buildable:
+		ReadyAudio: GenUpgradeAmericaChemicalSuits

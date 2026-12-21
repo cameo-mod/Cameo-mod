@@ -1,0 +1,251 @@
+# tools/fix-repair-near.py, 2026-12-06 (a copy of fix-repair-actors.py). A Generals vehicle that has only Repairable is sent onto the centre of a building whose footprint blocks every ground unit, so it stops outside and never repairs.
+# RepairableNear sends it within CloseEnough of the nearest footprint cell instead (1c512 = 1536 wu, a tank next to the footprint, also at a corner). RepairActors are the same seven names as fix-repair-actors.py (the first three retail, the last four an extension).
+# The vehicle's Repairable (and its HpPerStep) is not touched; the order for this trait is RepairNear.
+china_assaulttroopcrawler:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_attackoutpost:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_avenger:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_battlemastertank:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_combatcycle:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_dragontank:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_ecmtank:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_emperoroverlord:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_gattlingtank:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_infernocannon:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_leangdragontank:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_leanggattlingtank:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_leangsupplytruck:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_listeningoutpost:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_mobileconstructionvehicle:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_mobileconstructionvehicle_bot:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_mobileconstructionvehicleboss:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_mobileconstructionvehicleboss_bot:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_nuclearbattlemaster:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_nuclearoverlord:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_nukecannon:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_overlordtank:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_paladintank:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_rocketbuggy:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_supplytruck:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_tomahawk:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+china_troopcrawler:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_battlebus:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_battlebus_e1:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_battlebus_e2:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_battlebus_toxin:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_bombtruck:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_combatcycle:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_combatcycle_e3:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_combatcycle_terror:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_combatcycle_toxin:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_demolitionmaraudertank:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_maraudertank:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_mobileconstructionvehicle:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_mobileconstructionvehicle_bot:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_quadcannon:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_radarvan:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_rocketbuggy:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_scorpiontank:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_scudlauncher:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_scudlauncher_exp:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_scudlauncher_tox:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_technical:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+gla_toxintractor:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+usa_ambulance:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+usa_avenger:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+usa_crusadertank:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+usa_humvee:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+usa_humvee_bot1:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+usa_humvee_bot2:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+usa_lasercrusader:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+usa_microwavetank:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+usa_mobileconstructionvehicle:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+usa_mobileconstructionvehicle_bot:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+usa_paladintank:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+usa_sentrydrone:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512
+usa_tomahawk:
+	RepairableNear:
+		RepairActors: usa_warfactory, china_weaponsfactory, gla_weaponsdealer, china_leangweaponsfactory
+		CloseEnough: 1c512

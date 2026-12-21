@@ -1,0 +1,306 @@
+gla_scrapcrate:
+	Inherits: ^Crate
+	Tooltip:
+		Name: actor_gla_scrapcrate.name
+	SalvageCrateAction:
+		SelectionShares: 1000
+		Sound: gsalvage.wav
+		Prerequisites: glaselected
+	RenderSprites:
+		Image: gla_scrapbox
+
+gla_palacehijackerproxy:
+	Interactable:
+	Tooltip:
+		Name: actor_gla_palacehijackerproxy.name
+
+gla_scudlauncher_missile:
+	Inherits: ^ShootableMissile
+	Inherits@SHADOWS: ^Shadows
+	-Health:
+	GeneralsHealth:
+		HP: 18000
+	RenderSprites:
+		Image: glscudmiss
+	BallisticMissile:
+		LaunchAngle: 75
+	LeavesTrails:
+		Image: laserfire
+		MovingInterval: 5
+		Type: CenterPosition
+	WithShadow:
+		Offset: 43, 128, 0
+		ZOffset: -129
+	WithFacingSpriteBody:
+	MissileSpawnerSlave:
+	SpawnedExplodes:
+		Weapon: GLASCUD
+		EmptyWeapon: GLASCUD
+
+gla_scudlauncher_missiletox:
+	Inherits: gla_scudlauncher_missile
+	SpawnedExplodes:
+		Weapon: gla_scudtoxin
+		EmptyWeapon: gla_scudtoxin
+
+gla_crate:
+	Inherits: ^Crate
+	RenderSprites:
+		Palette: generalsbase
+		Image: gla_demotrap
+	ExplodeCrateAction@fire:
+		Weapon: GLBarrelExplode2
+		SelectionShares: 111
+	Cloak:
+		InitialDelay: 8
+		CloakDelay: 8
+		PauseOnCondition: cloak-force-disabled || base-reveal || disabled || triggered
+		IsPlayerPalette: true
+		UncloakOn: Attack, Unload, Infiltrate, Demolish, Move
+	Parachutable:
+		FallRate: 20
+		KilledOnImpassableTerrain: true
+		GroundCorpseSequence:
+		GroundCorpsePalette:
+		WaterImpactSound: splash9.aud
+		WaterCorpseSequence: small_splash
+		ParachutingCondition: parachute
+	WithParachute:
+		ShadowImage: parach_shadow
+		ShadowSequence: idle
+		Image: parach
+		Sequence: idle
+		OpeningSequence: open
+		Offset: 0,0,427
+		RequiresCondition: parachute
+	Passenger:
+		CargoType: Scrapcrate
+	WithCrateBody:
+		XmasImages: gla_crate
+
+# Stock crate ground ring (tools/fix-crate-decal.py, A72, 2026-11-24): CreateCrateDie.cpp 244 TERRAIN_DECAL_CRATE, texture EXJunkCrate (W3DModelDraw.cpp 286), size 2.5 x radius 12 (CreateCrateDie.cpp 245-246, Crate.ini 214).
+gla_scrapcrate:
+	WithIdleOverlay@crateDecal:
+		Image: gla_cratedecal
+		Sequence: idle
+
+# Generals movement profiles preserve crush death cues on pack vehicles.
+World:
+	Locomotor@GENERALS_WHEELED:
+		Name: generals_wheeled
+		Crushes: mine, crate
+		TerrainSpeeds:
+			Clear: 80
+			ClearTemperat: 80
+			ClearWinter: 80
+			ClearJungle: 80
+			ClearSnow: 80
+			ClearDesert: 80
+			ClearInterior: 80
+			ClearDune: 80
+			Dune: 50
+			Rough: 50
+			Road: 100
+			Bridge: 100
+			Tiberium: 50
+			BlueTiberium: 50
+			RedTiberium: 50
+			GoldTiberium: 50
+			Beach: 50
+			Ford: 50
+			Ore: 70
+			Gems: 70
+			RA2Copper: 70
+			RA2Silver: 70
+			RA2Ore: 70
+			RA2Gems: 70
+			SCMinerals: 40
+			Veins: 70
+			Concrete: 100
+			Sand: 80
+			SpiceSand: 90
+			Transition: 80
+			Spice: 80
+			ZergSoil: 80
+			Rails: 90
+		CrushDamageTypes: CrushKill
+	Locomotor@GENERALS_HEAVYWHEELED:
+		Name: generals_heavywheeled
+		Crushes: mine, crate, infantry
+		TerrainSpeeds:
+			Clear: 80
+			ClearTemperat: 80
+			ClearWinter: 80
+			ClearJungle: 80
+			ClearSnow: 80
+			ClearDesert: 80
+			ClearInterior: 80
+			ClearDune: 80
+			Dune: 50
+			Rough: 50
+			Road: 100
+			Bridge: 100
+			Tiberium: 50
+			BlueTiberium: 50
+			RedTiberium: 50
+			GoldTiberium: 50
+			Beach: 50
+			Ford: 50
+			Ore: 70
+			Gems: 70
+			RA2Copper: 70
+			RA2Silver: 70
+			RA2Ore: 70
+			RA2Gems: 70
+			SCMinerals: 40
+			Veins: 70
+			Concrete: 100
+			Sand: 80
+			SpiceSand: 80
+			Transition: 80
+			Spice: 70
+			ZergSoil: 80
+			Rails: 80
+		CrushDamageTypes: CrushKill
+	Locomotor@GENERALS_TRACKED:
+		Name: generals_tracked
+		Crushes: wall, crate, infantry, mine
+		TerrainSpeeds:
+			Clear: 80
+			ClearTemperat: 80
+			ClearWinter: 80
+			ClearJungle: 80
+			ClearSnow: 80
+			ClearDesert: 80
+			ClearInterior: 80
+			ClearDune: 80
+			Dune: 50
+			Rough: 70
+			Road: 100
+			Bridge: 100
+			Tiberium: 70
+			BlueTiberium: 70
+			RedTiberium: 70
+			GoldTiberium: 70
+			Beach: 70
+			Ford: 70
+			Ore: 70
+			Gems: 70
+			RA2Copper: 70
+			RA2Silver: 70
+			RA2Ore: 70
+			RA2Gems: 70
+			SCMinerals: 40
+			Veins: 70
+			Concrete: 100
+			Sand: 80
+			SpiceSand: 80
+			Transition: 80
+			Spice: 70
+			ZergSoil: 80
+			Rails: 80
+		CrushDamageTypes: CrushKill
+	Locomotor@GENERALS_HEAVYTRACKED:
+		Name: generals_heavytracked
+		Crushes: wall, heavywall, crate, infantry, mine, vehicle
+		TerrainSpeeds:
+			Clear: 80
+			ClearTemperat: 80
+			ClearWinter: 80
+			ClearJungle: 80
+			ClearSnow: 80
+			ClearDesert: 80
+			ClearInterior: 80
+			ClearDune: 80
+			Dune: 50
+			Rough: 70
+			Road: 100
+			Bridge: 100
+			Tiberium: 70
+			BlueTiberium: 70
+			RedTiberium: 70
+			GoldTiberium: 70
+			Beach: 70
+			Ford: 70
+			Ore: 70
+			Gems: 70
+			RA2Copper: 70
+			RA2Silver: 70
+			RA2Ore: 70
+			RA2Gems: 70
+			SCMinerals: 40
+			Veins: 70
+			Concrete: 100
+			Sand: 80
+			SpiceSand: 80
+			Transition: 80
+			Spice: 70
+			ZergSoil: 80
+			Rails: 80
+		CrushDamageTypes: CrushKill
+
+gla_scudlauncher_missile:
+	SpawnedExplodes:
+		EmptyWeapon: gla_scud_gen
+		Weapon: gla_scud_gen
+
+gla_scudlauncher_missile:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_genwh
+		Weapon: generals_heliexplode_genwh
+
+gla_scudlauncher_missiletox:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_genwh
+		Weapon: generals_heliexplode_genwh
+
+gla_sneakattackdigger:
+	BodyOrientation:
+		QuantizedFacings: 8
+	Health:
+		HP: 1
+	HitShape:
+		Type: Circle
+			Radius: 128
+	Immobile:
+		OccupiesSpace: false
+	KillsSelf:
+		Delay: 1
+	SpawnActorOnDeath:
+		Actor: gla_sneakattacktunnelstart
+		SkipMakeAnimations: true
+
+gla_sneakattacktunnel:
+	Inherits: gla_tunnelnetwork
+	-Buildable:
+	-FreeActor@1:
+	-FreeActor@2:
+	-SpawnActorOnDeath@hole:
+	Armament@PRIMARY:
+		Weapon: GLSneakAttackTunnelDummy
+	AutoTarget:
+		InitialStance: HoldFire
+	RenderSprites:
+		Image: gla_tunnelnetwork
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	Building:
+		Dimensions: 4, 3
+		Footprint: xx== xx== ====
+		LocalCenterOffset: -1024, -512, 0
+
+gla_sneakattacktunnelstart:
+	Inherits: gla_sneakattacktunnel
+	-TeleportNetwork:
+	-TeleportNetworkPrimaryExit:
+	GrantDelayedCondition@surface:
+		Condition: surfaced
+		Delay: 150
+	TransformOnCondition@surface:
+		RequiresCondition: surfaced
+		IntoActor: gla_sneakattacktunnel
+		SkipMakeAnims: true
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	Building:
+		Dimensions: 4, 3
+		Footprint: xx== xx== ====
+		LocalCenterOffset: -1024, -512, 0

@@ -1,0 +1,839 @@
+a77base_patriotdefensesystem:
+	Inherits: ^generals_effects_defense
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@AUTOTARGET: ^AutoTargetAll
+	Inherits@IDISABLE: ^DisabledOverlay
+	Inherits@EMP: ^DefenseTurretedEMP
+	Inherits@gensound: ^GeneralsDamageBuilding
+	-Health:
+	Valued:
+		Cost: 1500
+	Tooltip:
+		Name: actor_a77base_patriotdefensesystem.name
+	Buildable:
+		BuildPaletteOrder: 40
+		Prerequisites: usa_barracks, ~disabled, ~!usa_lasergeneral, ~!usa_superweaponsgeneral, ~usaselected
+		Queue: Defence, RADefence
+		BuildDurationModifier: 40
+		Description: actor_a77base_patriotdefensesystem.description
+	Selectable:
+		Bounds: 1024, 1024
+	SelectionDecorations:
+	GeneralsHealth:
+		HP: 58000
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 7c0
+	Turreted:
+		TurnSpeed: 12
+		Offset: 0,0,120
+	WithSpriteBody:
+	WithSpriteTurret:
+	Armament@NORMAL:
+		MuzzleSequence: muzzle
+		Weapon: usa_patriotmissag
+		LocalOffset: -85,120,340, -85,-120,340
+		LocalYaw: -100, 100
+		Recoil: 10
+	Armament@AA:
+		MuzzleSequence: muzzle
+		Weapon: usa_patriotmissaa
+		LocalOffset: -85,120,340, -85,-120,340
+		LocalYaw: -100, 100
+		Recoil: 10
+	AttackTurreted:
+		PauseOnCondition: disabled || lowpower
+	BodyOrientation:
+		QuantizedFacings: 8
+	DetectCloaked:
+		Range: 5c0
+		RequiresCondition: !disabled && !lowpower
+	Power:
+		Amount: -30
+	Voiced:
+		VoiceSet: CHGatlingCannonVoice
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_patriotdefensesystem
+	ProximityExternalCondition@patriotrange:
+		Condition: patriotrange
+		ValidRelationships: Ally
+		Range: 2c0
+	ExternalCondition@patriotrange:
+		Condition: patriotrange
+	RangeMultiplier@patriotrange1:
+		Modifier: 115
+		RequiresCondition: patriotrange == 1
+	RangeMultiplier@patriotrange2:
+		Modifier: 133
+		RequiresCondition: patriotrange == 2
+	RangeMultiplier@patriotrange3:
+		Modifier: 150
+		RequiresCondition: patriotrange == 3
+	RangeMultiplier@patriotrange4:
+		Modifier: 180
+		RequiresCondition: patriotrange == 4
+	RangeMultiplier@patriotrange5:
+		Modifier: 220
+		RequiresCondition: patriotrange >= 5
+
+	WithMuzzleOverlay:
+
+usa_emppatriot:
+	Inherits: a77base_patriotdefensesystem
+	Tooltip:
+		Name: actor_usa_emppatriot.name
+	Valued:
+		Cost: 900   # A154 parity d (tools/set-generals-parity-a154d.py, 2026-12-11): retail SupW_AmericaPatriotBattery BuildCost 900 (SuperWeaponGeneral.ini 15332); was 1500 inherited from a77base_patriotdefensesystem
+	Buildable:
+		Prerequisites: usa_barracks, ~disabled, ~usa_superweaponsgeneral
+	Armament@NORMAL:
+		MuzzleSequence: muzzle
+		Weapon: usa_emp_patriotmissag
+	Armament@AA:
+		MuzzleSequence: muzzle
+		Weapon: usa_emp_patriotmissaa
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_patriotdefensesystem
+
+	WithMuzzleOverlay:
+
+usa_firebase:
+	Inherits: ^generals_effects_defense
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@shape: ^2x2Shape
+	Inherits@AUTOTARGET: ^AutoTargetAll
+	Inherits@EMP: ^DefenseTurretedEMP
+	Inherits@gar: ^ClearableGarrison
+	Inherits@gensound: ^GeneralsDamageBuilding
+	-Health:
+	Tooltip:
+		Name: actor_usa_firebase.name
+	Selectable:
+		Class: usa_firebase
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_firebase
+	Building:
+		Footprint: xx== xx== ====
+		Dimensions: 4, 3
+		LocalCenterOffset: -1024, -512, 0
+	Buildable:
+		BuildPaletteOrder: 40
+		Prerequisites: usa_barracks, ~usaselected
+		Queue: Defence, RADefence
+		BuildDurationModifier: 40
+		Description: actor_usa_firebase.description
+	Valued:
+		Cost: 1000
+	CustomSellValue:
+		Value: 500
+	GeneralsHealth:
+		HP: 100000
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 12288
+	Turreted:
+		TurnSpeed: 128
+		Offset: 0,0,115
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 4
+		PassengerConditions:
+			usa_missiledefender: ifv-miss
+			gla_rpgtrooper: ifv-miss
+			china_tankhunter: ifv-miss
+			ra1_allies_rocketsoldier: ifv-miss
+			ra2_allies_guardiangi: ifv-miss
+	Armament@Passenger1:
+		Weapon: usa_rangermggarrison
+		LocalOffset: 109,0,54
+		MuzzleSequence: muzzle
+		PauseOnCondition: chronobeamed
+		RequiresCondition: loaded >= 1
+	Armament@Passenger2:
+		Weapon: usa_rangermggarrison
+		LocalOffset: 109,0,54
+		MuzzleSequence: muzzle
+		PauseOnCondition: chronobeamed
+		RequiresCondition: loaded >= 2
+	Armament@Passenger3:
+		Weapon: usa_rangermggarrison
+		LocalOffset: 109,0,54
+		MuzzleSequence: muzzle
+		PauseOnCondition: chronobeamed
+		RequiresCondition: loaded >= 3
+	Armament@Passenger4:
+		Weapon: usa_rangermggarrison
+		LocalOffset: 109,0,54
+		MuzzleSequence: muzzle
+		PauseOnCondition: chronobeamed
+		RequiresCondition: loaded >= 4
+	Armament@PassengerMiss:
+		Weapon: usa_missiledefendergarrisoned
+		LocalOffset: 109,0,54
+		MuzzleSequence: muzzle
+		PauseOnCondition: chronobeamed
+		RequiresCondition: ifv-miss >= 1
+	Armament@PassengerMiss2:
+		Weapon: usa_missiledefendergarrisoned
+		LocalOffset: 109,0,54
+		MuzzleSequence: muzzle
+		PauseOnCondition: chronobeamed
+		RequiresCondition: ifv-miss >= 2
+	Armament@PassengerMiss3:
+		Weapon: usa_missiledefendergarrisoned
+		LocalOffset: 109,0,54
+		MuzzleSequence: muzzle
+		PauseOnCondition: chronobeamed
+		RequiresCondition: ifv-miss >= 3
+	Armament@PassengerMiss4:
+		Weapon: usa_missiledefendergarrisoned
+		LocalOffset: 109,0,54
+		MuzzleSequence: muzzle
+		PauseOnCondition: chronobeamed
+		RequiresCondition: ifv-miss >= 4
+	AttackTurreted:
+	Power:
+		Amount: -40
+	DetectCloaked:
+		Range: 6c0
+	Voiced:
+		VoiceSet: USAFirebaseVoice
+	Armament:
+		Weapon: usa_firebaseobus
+		LocalOffset: 333,0,288
+	WithSpriteTurret:
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+
+usa_firebase_e1:
+	Inherits: usa_firebase
+	Tooltip:
+		Name: actor_usa_firebase_e1.name
+	Buildable:
+		Prerequisites: usa_barracks, ~botplayer
+	Valued:
+		Cost: 1300
+	Cargo:
+		InitialUnits: usa_ranger, usa_ranger, usa_ranger, usa_ranger
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_firebase_e3:
+	Inherits: usa_firebase
+	Tooltip:
+		Name: actor_usa_firebase_e3.name
+	Buildable:
+		Prerequisites: usa_barracks, ~botplayer
+	Valued:
+		Cost: 1600
+	Cargo:
+		InitialUnits: usa_ranger, usa_ranger, usa_ranger, usa_missiledefender
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_patriotdefensesystem:	# A154 parity c (tools/set-generals-parity-a154c.py, 2026-12-11): the Generals-lobby Patriot Battery at retail numbers (AmericaPatriotBattery FactionBuilding.ini 28472, AirF_ 16206)
+	Inherits: a77base_patriotdefensesystem
+	Valued:
+		Cost: 1000
+	Buildable:
+		Prerequisites: anypower, ~usaselected, ~!usa_lasergeneral, ~!usa_superweaponsgeneral
+		BuildDuration: 1875
+		Description: Ground and air defense. Can relay position of enemy to nearby Patriots\nPower Required: 3
+		Queue: Defence, RADefence
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	Armament@AA:
+		MuzzleSequence: muzzle
+	Armament@NORMAL:
+		MuzzleSequence: muzzle
+	Armor@gen:
+		Type: GenBaseDefenseArmor_Heavy
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuretinydeath
+		EmptyWeapon: generals_retaildeath_fx_structuretinydeath
+		Type: CenterPosition
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsHealth:
+		HP: 120000
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	GrantCondition@disable:
+		RequiresCondition: ((empdisable || superfreeze || chronobeamed || diskdrain || being-captured) && !invulnerability) || build-incomplete || lowpower
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	Inherits@damagefx: ^GeneralsDamageFXTiny
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+	ProvidesPrerequisite@generals:
+		Prerequisite: usa_patriotdefensesystem
+	ProximityExternalCondition@patriotrange:
+		RequiresCondition: !disabled
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_patriotdefensesystem
+	Sellable:
+		SellSounds: ucredupa.wav
+	Tooltip:
+		Name: Patriot Missile System
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+	Voiced:
+		VoiceSet: USAPatriotVoice
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+	WithMuzzleOverlay:
+
+usa_lazrpatriotdefensesystem:	# A154 lazr i (tools/set-generals-lazr-a154i.py, 2026-12-11): the Laser General's own Patriot Battery (retail Lazr_AmericaPatriotBattery, LaserGeneral.ini 16526 to 17005); draws usa_patriotdefensesystem until the team's art tool sets Image, Turreted Offset and the fire point
+	Inherits: a77base_patriotdefensesystem
+	Valued:
+		Cost: 1000
+	Tooltip:
+		Name: actor_usa_lazrpatriotdefensesystem.name
+	Buildable:
+		Prerequisites: anypower, ~usa_lasergeneral
+		BuildDuration: 1875
+		Description: Ground and air defense. Can relay position of enemy to nearby Patriots\nPower Required: 3
+		Queue: Defence, RADefence
+	Power:
+		Amount: -50
+	Armament@NORMAL:
+		Weapon: usa_lazrpatriotmissag
+		LocalOffset: 469, 0, 451
+		LocalYaw: 0
+		MuzzleSequence: muzzle
+	Armament@AA:
+		Weapon: usa_lazrpatriotmissaa
+		LocalOffset: 469, 0, 451
+		LocalYaw: 0
+		MuzzleSequence: muzzle
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	Armor@gen:
+		Type: GenBaseDefenseArmor_Heavy
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuretinydeath
+		EmptyWeapon: generals_retaildeath_fx_structuretinydeath
+		Type: CenterPosition
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsHealth:
+		HP: 120000
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	GrantCondition@disable:
+		RequiresCondition: ((empdisable || superfreeze || chronobeamed || diskdrain || being-captured) && !invulnerability) || build-incomplete || lowpower
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	Inherits@damagefx: ^GeneralsDamageFXTiny
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+	ProvidesPrerequisite@generals:
+		Prerequisite: usa_patriotdefensesystem
+	ProximityExternalCondition@patriotrange:
+		RequiresCondition: !disabled
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_lazrpatriotdefensesystem
+	Sellable:
+		SellSounds: ucredupa.wav
+	Turreted:
+		Offset: 34, -22, 0
+		InitialFacing: 675
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+	Voiced:
+		VoiceSet: USAPatriotVoice
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+	WithMuzzleOverlay:
+
+a77base_patriotdefensesystem:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+usa_emppatriot:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+usa_firebase:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+usa_firebase_e1:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+usa_firebase_e3:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+	CaptureNotification:
+		LoseNotification: GenOurBuildingCaptured
+		Notification: GenZHSilent
+
+usa_firebase:
+	Buildable:
+		Description: actor_usa_firebase.description
+
+usa_firebase_e1:
+	Buildable:
+		Description: actor_usa_firebase_e1.description
+
+usa_firebase_e3:
+	Buildable:
+		Description: actor_usa_firebase_e3.description
+
+usa_emppatriot:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+usa_firebase:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+usa_firebase_e1:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+usa_firebase_e3:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+a77base_patriotdefensesystem:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+usa_emppatriot:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+usa_firebase:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+usa_firebase_e1:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+usa_firebase_e3:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+a77base_patriotdefensesystem:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+usa_emppatriot:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuretinydeath
+		EmptyWeapon: generals_retaildeath_fx_structuretinydeath
+		Type: CenterPosition
+
+usa_firebase:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuremediumdeath
+		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
+		Type: CenterPosition
+
+usa_firebase_e1:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuremediumdeath
+		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
+		Type: CenterPosition
+
+usa_firebase_e3:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuremediumdeath
+		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
+		Type: CenterPosition
+
+a77base_patriotdefensesystem:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuretinydeath
+		EmptyWeapon: generals_retaildeath_fx_structuretinydeath
+		Type: CenterPosition
+
+usa_emppatriot:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+usa_firebase:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+usa_firebase_e1:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+usa_firebase_e3:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+a77base_patriotdefensesystem:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+usa_emppatriot:
+	Buildable:
+		Prerequisites: usa_barracks, ~usa_superweaponsgeneral
+
+a77base_patriotdefensesystem:
+	Buildable:
+		Prerequisites: usa_barracks, ~!usa_lasergeneral, ~!usa_superweaponsgeneral, ~usaselected
+
+usa_emppatriot:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+usa_firebase:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+usa_firebase_e1:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+usa_firebase_e3:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+a77base_patriotdefensesystem:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+usa_emppatriot:
+	Buildable:
+		BuildDuration: 1875
+
+usa_firebase:
+	Buildable:
+		BuildDuration: 1875
+
+usa_firebase_e1:
+	Buildable:
+		BuildDuration: 1875
+
+usa_firebase_e3:
+	Buildable:
+		BuildDuration: 1875
+
+a77base_patriotdefensesystem:
+	Buildable:
+		Prerequisites: ~disabled
+
+a77base_patriotdefensesystem:
+	RenderSprites:
+		Image: usa_patriotdefensesystem
+
+usa_emppatriot:
+	GeneralsHealth:
+		HP: 120000
+	Armor@gen:
+		Type: GenBaseDefenseArmor_Heavy
+
+usa_firebase:
+	GeneralsHealth:
+		HP: 120000
+	Armor@gen:
+		Type: GenFireBaseArmor_Heavy
+
+usa_firebase_e1:
+	GeneralsHealth:
+		HP: 120000
+	Armor@gen:
+		Type: GenFireBaseArmor_Heavy
+
+usa_firebase_e3:
+	GeneralsHealth:
+		HP: 120000
+	Armor@gen:
+		Type: GenFireBaseArmor_Heavy
+
+usa_emppatriot:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+usa_firebase:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+usa_firebase_e1:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+usa_firebase_e3:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+usa_emppatriot:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+usa_firebase:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+usa_firebase_e1:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+usa_firebase_e3:
+	PeriodicExplosion@boobytrap:
+		Weapon: gla_barrelexplode_genwh
+
+usa_emppatriot:  # stock BaseDefenseArmor
+	Armor@gen:
+		Type: GenBaseDefenseArmor_Heavy
+
+usa_firebase:  # stock FireBaseArmor
+	Armor@gen:
+		Type: GenFireBaseArmor_Heavy
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+
+usa_firebase_e1:  # stock FireBaseArmor
+	Armor@gen:
+		Type: GenFireBaseArmor_Heavy
+	Building:
+		Dimensions: 4, 3
+		Footprint: xx== xx== ====
+		LocalCenterOffset: -1024, -512, 0
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+
+usa_firebase_e3:  # stock FireBaseArmor
+	Armor@gen:
+		Type: GenFireBaseArmor_Heavy
+	Building:
+		Dimensions: 4, 3
+		Footprint: xx== xx== ====
+		LocalCenterOffset: -1024, -512, 0
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXMedium
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+
+a77base_patriotdefensesystem:  # AmericaPatriotBattery FactionBuilding.ini 28472
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	GrantCondition@disable:
+		RequiresCondition: ((empdisable || superfreeze || chronobeamed || diskdrain || being-captured) && !invulnerability) || build-incomplete || lowpower
+	ProximityExternalCondition@patriotrange:
+		RequiresCondition: !disabled
+
+usa_emppatriot:  # AmericaPatriotBattery FactionBuilding.ini 28472
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	GrantCondition@disable:
+		RequiresCondition: ((empdisable || superfreeze || chronobeamed || diskdrain || being-captured) && !invulnerability) || build-incomplete || lowpower
+	ProximityExternalCondition@patriotrange:
+		RequiresCondition: !disabled
+
+a77base_patriotdefensesystem:   # also: usa_emppatriot
+	Turreted:
+		Offset: 16,-28,0
+		InitialFacing: 675
+	Armament@NORMAL:
+		LocalOffset: 9,-68,437, 9,64,437, 9,-68,347, 9,63,347
+		LocalYaw: 0, 0, 0, 0
+	Armament@AA:
+		LocalOffset: 9,-68,437, 9,64,437, 9,-68,347, 9,63,347
+		LocalYaw: 0, 0, 0, 0
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXTiny
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+
+usa_emppatriot:
+	Voiced:
+		VoiceSet: USAPatriotVoice
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.5
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXTiny
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud

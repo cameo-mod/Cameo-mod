@@ -1,0 +1,38 @@
+Rules:
+	ContentPacks|Generals/USA/yaml/templates.yaml
+	ContentPacks|Generals/USA/yaml/buildings.yaml
+	ContentPacks|Generals/USA/yaml/defenses.yaml
+	ContentPacks|Generals/USA/yaml/infantry.yaml
+	ContentPacks|Generals/USA/yaml/vehicles.yaml
+	ContentPacks|Generals/USA/yaml/aircraft.yaml
+	ContentPacks|Generals/USA/yaml/naval.yaml
+	ContentPacks|Generals/USA/yaml/upgrades.yaml
+	ContentPacks|Generals/USA/yaml/promotions.yaml
+	ContentPacks|Generals/USA/yaml/husks.yaml
+	ContentPacks|Generals/USA/yaml/misc.yaml
+	ContentPacks|Generals/USA/yaml/generals_gap_gla_fake_buildings.yaml
+	ContentPacks|Generals/USA/yaml/rules_repair_near.yaml
+	ContentPacks|Generals/USA/yaml/rules_repair_hp_per_step.yaml
+
+Weapons:
+	ContentPacks|Generals/USA/yaml/weapons.yaml
+	ContentPacks|Generals/yaml/weapons_retail_sound_gaps.yaml
+	ContentPacks|Generals/USA/yaml/generals_gap_gla_fake_buildings_weapons.yaml
+	ContentPacks|Generals/USA/yaml/generals_gap_secondary_damage_full_weapons.yaml
+	ContentPacks|Generals/USA/yaml/generals_gap_secondary_damage_retail_weapons_v3.yaml
+
+Sequences:
+	ContentPacks|Generals/USA/yaml/sequences.yaml
+
+
+Notifications:
+	ContentPacks|Generals/USA/yaml/notifications.yaml
+
+Voices:
+	ContentPacks|Generals/USA/yaml/voices.yaml
+
+# D71-EVA-MOUNT begin (tools/wire-generals-eva.py)
+FileSystem: ContentInstallerFileSystem
+	SystemPackages:
+		~cameo|bits/generals/eva: generals_eva
+# D71-EVA-MOUNT end

@@ -1,0 +1,575 @@
+china_promotion_redguardtraining:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_redguardtraining.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 45
+		Queue: Promotions
+		Description: actor_china_promotion_redguardtraining.description
+		Prerequisites: !china_promotion_redguardtraining, rank1, ~genredguardtrainingprereq
+	RenderSprites:
+		Image: china_redtraining_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_redguardtraining
+
+china_promotion_artillerytraining:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_artillerytraining.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 27
+		Queue: Promotions
+		Description: actor_china_promotion_artillerytraining.description
+		Prerequisites: !china_promotion_artillerytraining, ~!china_tankgeneral, ~!china_infantrygeneral, rank1, ~china_side
+	RenderSprites:
+		Image: china_artytraining_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_artillerytraining
+
+china_promotion_battlemastertraining:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_battlemastertraining.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 29
+		Queue: Promotions
+		Description: actor_china_promotion_battlemastertraining.description
+		Prerequisites: ~china_tankgeneral, !china_promotion_battlemastertraining, rank1
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_battlemastertank
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_battlemastertraining
+
+china_promotion_nukecannon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_nukecannon.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 40
+		Queue: Promotions
+		Description: actor_china_promotion_nukecannon.description
+		Prerequisites: !china_promotion_nukecannon, ~!china_tankgeneral, ~!china_infantrygeneral, rank1, ~china_side
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_nukecannon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_nukecannon
+
+china_promotion_cashhack:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_cashhack.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 1
+		Queue: Promotions
+		Description: actor_china_promotion_cashhack.description
+		Prerequisites: !china_promotion_cashhack, ~!china_tankgeneral, rank3, rank1, ~china_side
+	RenderSprites:
+		Image: china_promotion_cashhack
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_cashhack
+
+china_promotion_tankdrop:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_tankdrop.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 48
+		Queue: Promotions
+		Description: actor_china_promotion_tankdrop.description
+		Prerequisites: ~disabled, !china_promotion_tankdrop, ~china_tankgeneral, rank3, rank1
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_tankdrop1_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_tankdrop
+
+china_promotion_infantryparadrop:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_infantryparadrop.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 10
+		Queue: Promotions
+		Description: actor_china_promotion_infantryparadrop.description
+		Prerequisites: !china_promotion_infantryparadrop, ~china_infantrygeneral, rank3, rank1
+	RenderSprites:
+		Image: generals_upusaparadrop1_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_infantryparadrop
+
+china_promotion_artillerybarrage1:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_artillerybarrage1.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 0
+		Queue: Promotions
+		Description: actor_china_promotion_artillerybarrage1.description
+		Prerequisites: ~!china_promotion_artillerybarrage1, rank3, rank1, ~china_side
+	RenderSprites:
+		Image: china_upartybarrage1_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_artillerybarrage1
+
+china_promotion_artillerybarrage2:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_artillerybarrage2.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 3
+		Queue: Promotions
+		Description: actor_china_promotion_artillerybarrage2.description
+		Prerequisites: ~china_promotion_artillerybarrage1, ~!china_promotion_artillerybarrage2, rank3, rank1, ~china_side
+	RenderSprites:
+		Image: china_upartybarrage2_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_artillerybarrage2
+
+china_promotion_artillerybarrage3:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_artillerybarrage3.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 6
+		Queue: Promotions
+		Description: actor_china_promotion_artillerybarrage3.description
+		Prerequisites: ~china_promotion_artillerybarrage2, ~!china_promotion_artillerybarrage3, rank3, rank1, ~china_side
+	RenderSprites:
+		Image: china_upartybarrage3_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_artillerybarrage3
+
+china_promotion_frenzy:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_frenzy.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 9
+		Queue: Promotions
+		Description: actor_china_promotion_frenzy.description
+		Prerequisites: ~!china_promotion_frenzy, canselectfrenzy, rank1, ~china_side
+	RenderSprites:
+		Image: china_upfrenzy1_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_frenzy
+
+china_promotion_frenzy2:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_frenzy2.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 12
+		Queue: Promotions
+		Description: actor_china_promotion_frenzy2.description
+		Prerequisites: ~china_promotion_frenzy, ~!china_promotion_frenzy2, rank3, rank1, ~china_side
+	RenderSprites:
+		Image: china_upfrenzy2_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_frenzy2
+
+china_promotion_frenzy3:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_frenzy3.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 15
+		Queue: Promotions
+		Description: actor_china_promotion_frenzy3.description
+		Prerequisites: ~china_promotion_frenzy2, ~!china_promotion_frenzy3, rank3, rank1, ~china_side
+	RenderSprites:
+		Image: china_upfrenzy3_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_frenzy3
+
+china_promotion_carpetbombing:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_carpetbombing.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 31
+		Queue: Promotions
+		Description: actor_china_promotion_carpetbombing.description
+		Prerequisites: !china_promotion_carpetbombing, rank_carpetbomb, rank1, ~china_side
+	RenderSprites:
+		Image: china_carpetbomb_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_carpetbombing
+
+china_promotion_empstrike:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_empstrike.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 33
+		Queue: Promotions
+		Description: actor_china_promotion_empstrike.description
+		Prerequisites: !china_promotion_empstrike, rank5, rank1, ~china_side
+	RenderSprites:
+		Image: china_emp_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_empstrike
+
+china_promotion_clustermines:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_clustermines.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 2
+		Queue: Promotions
+		Description: actor_china_promotion_clustermines.description
+		Prerequisites: !china_promotion_clustermines, rank3, rank1, ~china_side
+	RenderSprites:
+		Image: china_clustermines_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_clustermines
+
+##################################################
+#	USA Generals
+##################################################
+
+china_promotion_sneakattack:
+	Inherits: gla_promotion_sneakattack
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 46
+		Queue: Promotions
+		Prerequisites: ~disabled
+
+china_promotion_leangartillerybarrage1:
+	Inherits: china_promotion_artillerybarrage1
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 11
+		Queue: Promotions
+		Prerequisites: ~!china_promotion_artillerybarrage1, rank3, rank1, ~china_commandcenterleang
+
+china_promotion_leangartillerybarrage2:
+	Inherits: china_promotion_artillerybarrage2
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 14
+		Queue: Promotions
+		Prerequisites: ~china_promotion_artillerybarrage1, ~!china_promotion_artillerybarrage2, rank3, rank1, ~china_commandcenterleang
+
+china_promotion_leangartillerybarrage3:
+	Inherits: china_promotion_artillerybarrage3
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 17
+		Prerequisites: ~china_promotion_artillerybarrage2, ~!china_promotion_artillerybarrage3, rank3, rank1, ~china_commandcenterleang
+		Queue: Promotions
+
+china_promotion_pathfinder:
+	Inherits: usa_promotion_pathfinder
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 43
+		Queue: Promotions
+		Prerequisites: !usa_promotion_pathfinder, rank1, ~china_commandcenterleang
+	RenderSprites:
+		PlayerPalette: generals
+
+china_promotion_paladintank:
+	Inherits: usa_promotion_paladintank
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 42
+		Prerequisites: !usa_promotion_paladintank, ~!usa_lasergeneral, ~!usa_airforcegeneral, ~!usa_superweaponsgeneral, rank1, ~china_commandcenterleang
+		Queue: Promotions
+	RenderSprites:
+		PlayerPalette: generals
+
+china_promotion_leangempstrike:
+	Inherits: china_promotion_empstrike
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 38
+		Prerequisites: !china_promotion_empstrike, rank5, rank1, ~china_commandcenterleang
+		Queue: Promotions
+
+china_promotion_spectregunship:
+	Inherits: usa_promotion_spectregunship
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 47
+		Prerequisites: !usa_promotion_spectregunship, rank5, rank1, ~china_commandcenterleang
+		Queue: Promotions
+
+china_promotion_leangclustermines:
+	Inherits: china_promotion_clustermines
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 37
+		Queue: Promotions
+		Prerequisites: !china_promotion_clustermines, rank1, ~china_commandcenterleang
+
+china_promotion_leangcarpetbombing:
+	Inherits: china_promotion_carpetbombing
+	Buildable:
+		ForceIconLocation: true
+		Prerequisites: !china_promotion_carpetbombing, rank3, rank1, ~china_commandcenterleang
+		BuildPaletteOrder: 36
+		Queue: Promotions
+
+china_promotion_tankdrop1:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_tankdrop1.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 18
+		Queue: Promotions
+		Description: actor_china_promotion_tankdrop1.description
+		Prerequisites: ~!china_promotion_tankdrop1, ~generals_tank_paradrop, rank3, rank1
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_tankdrop1_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_tankdrop1
+
+china_promotion_cashhack2:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_cashhack2.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 4
+		Queue: Promotions
+		Description: actor_china_promotion_cashhack2.description
+		Prerequisites: ~china_promotion_cashhack, ~!china_promotion_cashhack2, ~!china_tankgeneral, rank3, rank1, ~china_side
+	RenderSprites:
+		Image: china_upchinacashhack2_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_cashhack2
+
+china_promotion_cashhack3:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_cashhack3.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 7
+		Queue: Promotions
+		Description: actor_china_promotion_cashhack3.description
+		Prerequisites: ~china_promotion_cashhack2, ~!china_promotion_cashhack3, ~!china_tankgeneral, rank3, rank1, ~china_side
+	RenderSprites:
+		Image: china_upchinacashhack3_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_cashhack3
+
+china_promotion_infantryparadrop2:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_infantryparadrop2.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 13
+		Queue: Promotions
+		Description: actor_china_promotion_infantryparadrop2.description
+		Prerequisites: ~china_promotion_infantryparadrop, ~!china_promotion_infantryparadrop2, ~china_infantrygeneral, rank3, rank1
+	RenderSprites:
+		Image: generals_upusaparadrop2_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_infantryparadrop2
+
+china_promotion_infantryparadrop3:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_infantryparadrop3.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 16
+		Queue: Promotions
+		Description: actor_china_promotion_infantryparadrop3.description
+		Prerequisites: ~china_promotion_infantryparadrop2, ~!china_promotion_infantryparadrop3, ~china_infantrygeneral, rank3, rank1
+	RenderSprites:
+		Image: generals_upusaparadrop3_icon
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_infantryparadrop3
+
+# D38-CHINA-LADDERS end
+
+# D59-CHINA-TRAINING begin (tools/add-china-training-sciences.py)
+
+china_promotion_gattlingtanktraining:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_gattlingtanktraining.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 34
+		Queue: Promotions
+		Description: actor_china_promotion_gattlingtanktraining.description
+		Prerequisites: ~china_tankgeneral, !china_promotion_gattlingtanktraining, rank1
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_gattlingtank
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_gattlingtanktraining
+
+china_promotion_overlordtraining:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_china_promotion_overlordtraining.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 41
+		Queue: Promotions
+		Description: actor_china_promotion_overlordtraining.description
+		Prerequisites: ~china_tankgeneral, !china_promotion_overlordtraining, rank1
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_overlordtank
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_overlordtraining
+# D59-CHINA-TRAINING end
+
+china_promotion_tankdrop2:
+	Inherits: china_promotion_tankdrop1
+	Tooltip:
+		Name: actor_china_promotion_tankdrop2.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 21
+		Prerequisites: ~!china_promotion_tankdrop2, ~china_promotion_tankdrop1, rank3, rank1, ~generals_tank_paradrop
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_tankdrop2
+	RenderSprites:
+		Image: china_tankdrop2_icon
+		PlayerPalette: generals
+
+china_promotion_tankdrop3:
+	Inherits: china_promotion_tankdrop1
+	Tooltip:
+		Name: actor_china_promotion_tankdrop3.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 24
+		Prerequisites: ~!china_promotion_tankdrop3, ~china_promotion_tankdrop2, rank3, rank1, ~generals_tank_paradrop
+	ProvidesPrerequisite:
+		Prerequisite: china_promotion_tankdrop3
+	RenderSprites:
+		Image: china_tankdrop3_icon
+		PlayerPalette: generals
+
+china_promotion_artillerybarrage1:
+	Buildable:
+		Description: actor_china_promotion_artillerybarrage1.description
+
+china_promotion_artillerybarrage2:
+	Buildable:
+		Description: actor_china_promotion_artillerybarrage2.description
+
+china_promotion_artillerybarrage3:
+	Buildable:
+		Description: actor_china_promotion_artillerybarrage3.description
+
+china_promotion_artillerytraining:
+	Buildable:
+		Description: actor_china_promotion_artillerytraining.description
+
+china_promotion_battlemastertraining:
+	Buildable:
+		Description: actor_china_promotion_battlemastertraining.description
+
+china_promotion_carpetbombing:
+	Buildable:
+		Description: actor_china_promotion_carpetbombing.description
+
+china_promotion_cashhack:
+	Tooltip:
+		Name: actor_china_promotion_cashhack.name
+	Buildable:
+		Description: actor_china_promotion_cashhack.description
+
+china_promotion_cashhack2:
+	Buildable:
+		Description: actor_china_promotion_cashhack2.description
+
+china_promotion_cashhack3:
+	Buildable:
+		Description: actor_china_promotion_cashhack3.description
+
+china_promotion_clustermines:
+	Buildable:
+		Description: actor_china_promotion_clustermines.description
+
+china_promotion_empstrike:
+	Tooltip:
+		Name: actor_china_promotion_empstrike.name
+	Buildable:
+		Description: actor_china_promotion_empstrike.description
+
+china_promotion_frenzy:
+	Tooltip:
+		Name: actor_china_promotion_frenzy.name
+	Buildable:
+		Description: actor_china_promotion_frenzy.description
+
+china_promotion_frenzy2:
+	Buildable:
+		Description: actor_china_promotion_frenzy2.description
+
+china_promotion_frenzy3:
+	Buildable:
+		Description: actor_china_promotion_frenzy3.description
+
+china_promotion_infantryparadrop:
+	Tooltip:
+		Name: actor_china_promotion_infantryparadrop.name
+	Buildable:
+		Description: actor_china_promotion_infantryparadrop.description
+
+china_promotion_infantryparadrop2:
+	Buildable:
+		Description: actor_china_promotion_infantryparadrop2.description
+
+china_promotion_infantryparadrop3:
+	Buildable:
+		Description: actor_china_promotion_infantryparadrop3.description
+
+china_promotion_nukecannon:
+	Buildable:
+		Description: actor_china_promotion_nukecannon.description
+
+china_promotion_redguardtraining:
+	Buildable:
+		Description: actor_china_promotion_redguardtraining.description
+
+china_promotion_tankdrop1:
+	Buildable:
+		Description: actor_china_promotion_tankdrop1.description
+
+china_promotion_tankdrop2:
+	Buildable:
+		Description: actor_china_promotion_tankdrop2.description
+
+china_promotion_tankdrop3:
+	Buildable:
+		Description: actor_china_promotion_tankdrop3.description
+
+china_promotion_nukecannon:  # stock SCIENCE_NukeLauncher (Infa_SCIENCE_CHINA_CommandSetRank1 slot 3)
+	Buildable:
+		Prerequisites: !china_promotion_nukecannon, ~!china_tankgeneral, rank1, ~china_side
+
+china_promotion_artillerytraining:  # stock SCIENCE_ArtilleryTraining (Infa_SCIENCE_CHINA_CommandSetRank1 slot 2)
+	Buildable:
+		Prerequisites: !china_promotion_artillerytraining, ~!china_tankgeneral, rank1, ~china_side

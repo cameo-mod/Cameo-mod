@@ -1,0 +1,485 @@
+usa_cargoplane_husk:
+	Inherits: ^PlaneHusk
+	-Health:
+	GeneralsHealth:
+		HP: 28000
+	Tooltip:
+		Name: actor_usa_cargoplane_husk.name
+	Aircraft:
+		TurnSpeed: 5
+		Speed: 149
+	LeavesTrails@0:
+		Offsets: -432,560,0
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	LeavesTrails@1:
+		Offsets: -432,-560,0
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	RenderSprites:
+		Image: usa_cargoplane
+	-RevealOnDeath:
+
+usa_a10bomber_husk:
+	Inherits: ^PlaneHusk
+	-Health:
+	GeneralsHealth:
+		HP: 28000
+	Tooltip:
+		Name: actor_usa_a10bomber_husk.name
+	Aircraft:
+		TurnSpeed: 5
+		Speed: 149
+	LeavesTrails@0:
+		Offsets: -432,560,0
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	LeavesTrails@1:
+		Offsets: -432,-560,0
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	-RevealOnDeath:
+	RenderSprites:
+		Image: a10
+
+usa_chinook_husk:
+	Inherits: ^HelicopterHusk
+	-Health:
+	GeneralsHealth:
+		HP: 14000
+	Tooltip:
+		Name: actor_usa_chinook_husk.name
+	Aircraft:
+		TurnSpeed: 4
+		Speed: 140
+	WithIdleOverlay@PRIMARY:
+		Offset: -597,0,320
+		Sequence: rotor
+	WithIdleOverlay@SECONDARY:
+		Offset: 597,0,320
+		Sequence: rotor2
+	WithFacingSpriteBody:
+		Sequence: idle-body
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_chinook
+	AmbientSound@deathloop:
+		SoundFiles: vcomlo4a.wav, vcomlo4b.wav
+
+usa_spectregunship_husk:
+	Inherits: ^PlaneHusk
+	-Health:
+	GeneralsHealth:
+		HP: 28000
+	Tooltip:
+		Name: actor_usa_spectregunship_husk.name
+	Aircraft:
+		TurnSpeed: 5
+		Speed: 149
+	LeavesTrails@0:
+		Offsets: -432,560,0
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	LeavesTrails@1:
+		Offsets: -432,-560,0
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	RenderSprites:
+		Image: usa_spectregunship
+	-RevealOnDeath:
+
+usa_raptor_husk:
+	Inherits: ^PlaneHusk
+	-Health:
+	GeneralsHealth:
+		HP: 28000
+	Tooltip:
+		Name: actor_usa_raptor_husk.name
+	Contrail@1:
+		Offset: -598,-683,0
+	Contrail@2:
+		Offset: -598,683,0
+	Aircraft:
+		TurnSpeed: 4
+		Speed: 223
+	LeavesTrails:
+		Offsets: -853,0,171
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_raptor
+
+usa_kingraptor_husk:
+	Inherits: usa_raptor_husk
+	Tooltip:
+		Name: actor_usa_kingraptor_husk.name
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_kingraptor
+
+usa_stealthfighter_husk:
+	Inherits: ^PlaneHusk
+	-Health:
+	GeneralsHealth:
+		HP: 28000
+	Tooltip:
+		Name: actor_usa_stealthfighter_husk.name
+	Contrail@1:
+		Offset: -598,-683,0
+	Contrail@2:
+		Offset: -598,683,0
+	Aircraft:
+		TurnSpeed: 4
+		Speed: 223
+	LeavesTrails:
+		Offsets: -853,0,171
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_stealthfighter
+
+usa_aurora_husk:
+	Inherits: ^PlaneHusk
+	-Health:
+	GeneralsHealth:
+		HP: 28000
+	Tooltip:
+		Name: actor_usa_aurora_husk.name
+	Contrail@1:
+		Offset: -598,-683,0
+	Contrail@2:
+		Offset: -598,683,0
+	Aircraft:
+		TurnSpeed: 4
+		Speed: 223
+	LeavesTrails:
+		Offsets: -853,0,171
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_aurora
+
+usa_auroraalpha_husk:
+	Inherits: usa_aurora_husk
+	Tooltip:
+		Name: actor_usa_auroraalpha_husk.name
+	RenderSprites:
+		Image: usa_auroraalpha
+
+usa_comanche_husk:
+	Inherits: ^HelicopterHusk
+	-Health:
+	GeneralsHealth:
+		HP: 14000
+	Tooltip:
+		Name: actor_usa_comanche_husk.name
+	Aircraft:
+		TurnSpeed: 7
+		Speed: 180
+	WithIdleOverlay:
+		Offset: 0,0,85
+		Sequence: rotor
+	LeavesTrails:
+		Offsets: -427,0,0
+		Image: smokey
+		MovingInterval: 3
+		StationaryInterval: 3
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_comanche
+	AmbientSound@deathloop:
+		SoundFiles: vcomlo4a.wav, vcomlo4b.wav
+
+usa_supportstealthfighter_husk:
+	Inherits: ^PlaneHusk
+	-Health:
+	GeneralsHealth:
+		HP: 28000
+	Tooltip:
+		Name: actor_usa_supportstealthfighter_husk.name
+	Contrail@1:
+		Offset: -598,-683,0
+	Contrail@2:
+		Offset: -598,683,0
+	Aircraft:
+		TurnSpeed: 16
+		Speed: 223
+	LeavesTrails:
+		Offsets: -853,0,171
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_supportstealthfighter
+
+usa_aurora_husk:
+	Contrail@1:
+		Offset: -1206,-1377,0
+	Contrail@2:
+		Offset: -1206,1377,0
+
+usa_auroraalpha_husk:
+	Contrail@1:
+		Offset: -1206,-1377,0
+	Contrail@2:
+		Offset: -1206,1377,0
+
+usa_kingraptor_husk:
+	Contrail@1:
+		Offset: -1027,-1173,0
+	Contrail@2:
+		Offset: -1027,1173,0
+
+usa_raptor_husk:
+	Contrail@1:
+		Offset: -1027,-1173,0
+	Contrail@2:
+		Offset: -1027,1173,0
+
+usa_supportstealthfighter_husk:
+	Contrail@1:
+		Offset: -932,-1065,0
+	Contrail@2:
+		Offset: -932,1065,0
+
+usa_auroraalpha_husk:
+	Contrail@1:
+		Offset: -364,-540,72
+	Contrail@2:
+		Offset: -363,541,72
+
+usa_aurora_husk:
+	Contrail@1:
+		Offset: -359,-531,68
+	Contrail@2:
+		Offset: -357,532,68
+
+usa_kingraptor_husk:
+	Contrail@1:
+		Offset: -349,-465,48
+	Contrail@2:
+		Offset: -348,465,48
+
+usa_raptor_husk:
+	Contrail@1:
+		Offset: -319,-424,49
+	Contrail@2:
+		Offset: -317,424,49
+
+usa_stealthfighter_husk:
+	Contrail@1:
+		Offset: -419,-345,-16
+	Contrail@2:
+		Offset: -421,357,-16
+
+usa_supportstealthfighter_husk:
+	Contrail@1:
+		Offset: -419,-345,-16
+	Contrail@2:
+		Offset: -421,357,-16
+
+usa_spectregunship_husk:
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_cargoplane_husk:
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_ambulance_husk:  # stock AmericaVehicleAmbulanceDeadHull, 408 ticks
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_usa_ambulance_husk.name
+	ChangesHealth:
+		Delay: 20
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_ambulance_husk
+	-WithColoredOverlay@IDISABLE:
+
+usa_avenger_husk:  # stock DeadAvengerHulk, 288 ticks
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_usa_avenger_husk.name
+	ChangesHealth:
+		Delay: 14
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_avenger_husk
+	-WithColoredOverlay@IDISABLE:
+
+usa_crusadertank_husk:  # stock DeadCrusaderHulk, 288 ticks
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_usa_crusadertank_husk.name
+	ChangesHealth:
+		Delay: 14
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_crusadertank_husk
+	-WithColoredOverlay@IDISABLE:
+
+usa_humvee_husk:  # stock AmericaVehicleHumveeDeadHull, 600 ticks
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_usa_humvee_husk.name
+	ChangesHealth:
+		Delay: 30
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_humvee_husk
+	-WithColoredOverlay@IDISABLE:
+
+usa_microwavetank_husk:  # stock DeadMicrowaveHulk, 600 ticks
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_usa_microwavetank_husk.name
+	ChangesHealth:
+		Delay: 30
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_microwavetank_husk
+	-WithColoredOverlay@IDISABLE:
+
+usa_paladintank_husk:  # stock DeadPaladinHulk, 288 ticks
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_usa_paladintank_husk.name
+	ChangesHealth:
+		Delay: 14
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_paladintank_husk
+	-WithColoredOverlay@IDISABLE:
+
+usa_sentrydrone_husk:  # stock AmericaVehicleSentryDroneHulk, 288 ticks
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_usa_sentrydrone_husk.name
+	ChangesHealth:
+		Delay: 14
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_sentrydrone_husk
+	-WithColoredOverlay@IDISABLE:
+
+usa_tomahawk_husk:  # stock AmericaVehicleTomahawkHulk, 288 ticks
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_usa_tomahawk_husk.name
+	ChangesHealth:
+		Delay: 14
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_tomahawk_husk
+	-WithColoredOverlay@IDISABLE:
