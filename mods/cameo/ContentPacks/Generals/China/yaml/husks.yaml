@@ -405,6 +405,10 @@ china_leangcombatcycleterror:
 	RenderSprites:
 		PlayerPalette: generals
 		Image: gla_combatcycle
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
+	Targetable@KELLBIKE:
+		TargetTypes: CombatBike
 
 china_leangmig:
 	Inherits: china_mig
@@ -427,6 +431,8 @@ china_leangoverlordtank:
 	RenderSprites:
 		PlayerPalette: generals
 		Image: china_overlordtank
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
 
 china_leangpatriot:
 	Inherits: usa_patriotdefensesystem

@@ -2279,35 +2279,21 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
-       },
-       {
-        "damage": "21600",
-        "falloff": null,
-        "spread": null,
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "12500",
-        "falloff": null,
-        "spread": "0c512",
-        "tag": "2Clear",
-        "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "7679",
-      "reloaddelay": "30",
+      "reloaddelay": "750",
       "slot": "Armament@VEHICLE",
       "versus_templates": [
-       "gla_kellsniper"
+       "gla_kellsnipervehicle"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "gla_kellsnipervehicle",
+      "weapon": "GLKellSniperVehicleDeploy",
       "weapon_class_source": "template"
      },
      {
@@ -2376,35 +2362,21 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
-       },
-       {
-        "damage": "21600",
-        "falloff": null,
-        "spread": null,
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "12500",
-        "falloff": null,
-        "spread": "0c512",
-        "tag": "2Clear",
-        "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": false,
       "range": "7679",
-      "reloaddelay": "30",
+      "reloaddelay": "750",
       "slot": "Armament@GARRISONED2",
       "versus_templates": [
-       "gla_kellsniper"
+       "gla_kellsnipervehicle"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "gla_kellsnipervehicle",
+      "weapon": "GLKellSniperVehicleDeploy",
       "weapon_class_source": "template"
      }
     ],
@@ -2519,35 +2491,21 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
-       },
-       {
-        "damage": "21600",
-        "falloff": null,
-        "spread": null,
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "12500",
-        "falloff": null,
-        "spread": "0c512",
-        "tag": "2Clear",
-        "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "7679",
-      "reloaddelay": "30",
+      "reloaddelay": "750",
       "slot": "Armament@VEHICLE",
       "versus_templates": [
-       "gla_kellsniper"
+       "gla_kellsnipervehicle"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "gla_kellsnipervehicle",
+      "weapon": "GLKellSniperVehicleDeploy",
       "weapon_class_source": "template"
      },
      {
@@ -2616,35 +2574,21 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
-       },
-       {
-        "damage": "21600",
-        "falloff": null,
-        "spread": null,
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "12500",
-        "falloff": null,
-        "spread": "0c512",
-        "tag": "2Clear",
-        "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": false,
       "range": "7679",
-      "reloaddelay": "30",
+      "reloaddelay": "750",
       "slot": "Armament@GARRISONED2",
       "versus_templates": [
-       "gla_kellsniper"
+       "gla_kellsnipervehicle"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "gla_kellsnipervehicle",
+      "weapon": "GLKellSniperVehicleDeploy",
       "weapon_class_source": "template"
      }
     ],
@@ -2753,35 +2697,21 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
-       },
-       {
-        "damage": "21600",
-        "falloff": null,
-        "spread": null,
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "12500",
-        "falloff": null,
-        "spread": "0c512",
-        "tag": "2Clear",
-        "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "7679",
-      "reloaddelay": "30",
+      "reloaddelay": "750",
       "slot": "Armament@VEHICLE",
       "versus_templates": [
-       "gla_kellsniper"
+       "gla_kellsnipervehicle"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "gla_kellsnipervehicle",
+      "weapon": "GLKellSniperVehicleDeploy",
       "weapon_class_source": "template"
      },
      {
@@ -2850,35 +2780,21 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
-       },
-       {
-        "damage": "21600",
-        "falloff": null,
-        "spread": null,
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "12500",
-        "falloff": null,
-        "spread": "0c512",
-        "tag": "2Clear",
-        "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": false,
       "range": "7679",
-      "reloaddelay": "30",
+      "reloaddelay": "750",
       "slot": "Armament@GARRISONED2",
       "versus_templates": [
-       "gla_kellsniper"
+       "gla_kellsnipervehicle"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "gla_kellsnipervehicle",
+      "weapon": "GLKellSniperVehicleDeploy",
       "weapon_class_source": "template"
      }
     ],
@@ -2974,6 +2890,7 @@
       "weapon_class_source": "template"
      },
      {
+      "armament_name": "boobytrapattach",
       "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
       "design_weapon_class": null,
@@ -2991,6 +2908,7 @@
       "weapon_class_source": "none"
      },
      {
+      "armament_name": "boobytrap",
       "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": null,
@@ -3532,35 +3450,21 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
-       },
-       {
-        "damage": "21600",
-        "falloff": null,
-        "spread": null,
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "12500",
-        "falloff": null,
-        "spread": "0c512",
-        "tag": "2Clear",
-        "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "7679",
-      "reloaddelay": "30",
+      "reloaddelay": "750",
       "slot": "Armament@VEHICLE",
       "versus_templates": [
-       "gla_kellsniper"
+       "gla_kellsnipervehicle"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "gla_kellsnipervehicle",
+      "weapon": "GLKellSniperVehicleDeploy",
       "weapon_class_source": "template"
      },
      {
@@ -3629,35 +3533,21 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
-       },
-       {
-        "damage": "21600",
-        "falloff": null,
-        "spread": null,
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "12500",
-        "falloff": null,
-        "spread": "0c512",
-        "tag": "2Clear",
-        "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": false,
       "range": "7679",
-      "reloaddelay": "30",
+      "reloaddelay": "750",
       "slot": "Armament@GARRISONED2",
       "versus_templates": [
-       "gla_kellsniper"
+       "gla_kellsnipervehicle"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "gla_kellsnipervehicle",
+      "weapon": "GLKellSniperVehicleDeploy",
       "weapon_class_source": "template"
      }
     ],

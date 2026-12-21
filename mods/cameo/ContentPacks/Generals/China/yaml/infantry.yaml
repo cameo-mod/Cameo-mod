@@ -306,12 +306,13 @@ china_hacker:
 		LocalOffset: 256,43,341
 		Weapon: china_hackerdisable
 		RequiresCondition: undeployed
-		PauseOnCondition: !hack-complete
+		PauseOnCondition: (!hack-complete) || !abilitybot
 	Armament@PRIMARYCHARGE:
 		LocalOffset: 256,43,341
 		Name: secondary
 		Weapon: china_hackercharge
 		RequiresCondition: undeployed
+		PauseOnCondition: !abilitybot
 	Armament@GARRISONED:
 		Name: garrisoned
 		Weapon: china_hackerdisable
@@ -472,26 +473,30 @@ china_blacklotus:
 	Armament@PRIMARY:
 		LocalOffset: 256,43,341
 		Weapon: china_lotusdisable
-		PauseOnCondition: !hack-complete
+		PauseOnCondition: (!hack-complete) || (!lotus-ordered && !abilitybot)
+		ForceTargetRelationships: Enemy
 	Armament@SUPER:
 		LocalOffset: 256,43,341
 		Weapon: china_superlotusdisable
-		PauseOnCondition: !hack-complete
+		PauseOnCondition: (!hack-complete) || (!lotus-ordered && !abilitybot)
 		RequiresCondition: china_infantrygeneral
+		ForceTargetRelationships: Enemy
 	Armament@CONTROL:
 		Weapon: china_lotuscontrol
 		Name: control
-		PauseOnCondition: !hack-complete
+		PauseOnCondition: (!hack-complete) || (!lotus-ordered && !abilitybot)
 	Armament@CHARGE:
 		LocalOffset: 256,43,341
 		Name: secondary
 		Weapon: china_lotuscharge
 		RequiresCondition: !china_infantrygeneral
+		PauseOnCondition: (!lotus-ordered && !abilitybot)
 	Armament@SUPERCHARGE:
 		LocalOffset: 256,43,341
 		Name: secondary
 		Weapon: china_superlotuscharge
 		RequiresCondition: china_infantrygeneral
+		PauseOnCondition: (!lotus-ordered && !abilitybot)
 	MindControllerCA:
 		ArmamentNames: control
 		Capacity: 1
@@ -2768,11 +2773,21 @@ china_blacklotus:
 		FearVoice: Fear
 		TaskCompleteVoice: DisableVehicleComplete
 		TaskCompleteWeapons: china_lotusdisable, china_superlotusdisable
+	GeneralsTargetedAttackAbility@lotus:
+		ArmamentNames: primary, control
+		ActiveCondition: lotus-ordered
+		ChargeArmamentNames: secondary
+		TargetRelationships: Enemy, Neutral
+		Type: lotus
+		Voice: Attack
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	GrantConditionOnBotOwner@abilitybot:
+		Condition: abilitybot
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
 	LotusCashHackPower@lotuscash:
 		OrderName: lotuscashhack
 		Icons:
@@ -2988,6 +3003,25 @@ china_hacker:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	Armament@HackButton:
+		Name: hackbtn
+		Weapon: china_hackerdisable
+		LocalOffset: 256, 43, 341
+	FireArmamentAtPositionPower@hackbuilding:
+		Armament: hackbtn
+		OrderName: hackbuilding
+		AllowMultiple: True
+		Icons:
+			1: china_hacker
+		Names:
+			1: Disable Building
+		Descriptions:
+			1: Hack an enemy defense or building to disable it. Does not need the hacker to deploy; the internet hack stays on Deploy.
+		ChargeInterval: 200
+		StartFullyCharged: True
+		Cursor: ability
+		RequiresCondition: undeployed
+		FiringCondition: hackbuilding-firing
 	GeneralsEventVoices:
 		FearVoice: Fear
 		TaskCompleteVoice: TaskComplete
@@ -2997,6 +3031,9 @@ china_hacker:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	GrantConditionOnBotOwner@abilitybot:
+		Condition: abilitybot
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
 
 china_leanghacker:
 	Voiced:

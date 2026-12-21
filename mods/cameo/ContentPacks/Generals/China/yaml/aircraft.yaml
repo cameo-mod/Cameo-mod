@@ -257,6 +257,7 @@ china_helix:
 		PersistentTargeting: false
 		AttackType: Hover
 		Voice: Attack
+		Armaments: primary, secondary, napalm, napalmnuke
 	Aircraft:
 		TurnSpeed: 4
 		Speed: 112
@@ -367,17 +368,18 @@ china_helix:
 		Condition: bombaddon
 		Actors: china_helixnapalmbomb_plug, china_helixnukebomb_plug
 	Armament@BOMB:
-		Name: secondary
+		Name: napalm
 		Weapon: generals_ra2kirovbomb
 		LocalOffset: 85,-213,-85, 85,213,-85
 		MuzzleSequence: muzzle
 		RequiresCondition: bombaddon && !china_nukegeneral
 	Armament@NUKE:
-		Name: secondary
+		Name: napalmnuke
 		Weapon: china_helixnuke
 		LocalOffset: 85,-213,-85, 85,213,-85
 		MuzzleSequence: muzzle
 		RequiresCondition: bombaddon && china_nukegeneral
+		PauseOnCondition: (!napalm-ordered && !abilitybot)
 	ReloadDelayMultiplier@BOMB:
 		Modifier: 200
 		RequiresCondition: bombaddon
@@ -1242,6 +1244,7 @@ china_helix:
 china_helix:
 	Armament@BOMB:
 		Weapon: china_ra2kirovbomb_genwh
+		PauseOnCondition: (!napalm-ordered && !abilitybot)
 
 china_jetmignapalmstriker:
 	FireWarheadsOnDeath:
@@ -1317,6 +1320,21 @@ china_helix:
 		UpSounds: gpowerup.wav
 		DownVolume: 1
 		UpVolume: 0.9
+	GrantConditionOnBotOwner@abilitybot:
+		Condition: abilitybot
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
+	TargetedAttackAbility@napalm:
+		ArmamentName: napalm
+		ActiveCondition: napalm-ordered
+		Type: napalm
+		Voice: Attack
+		RequiresCondition: bombaddon && !china_nukegeneral
+	TargetedAttackAbility@napalmnuke:
+		ArmamentName: napalmnuke
+		ActiveCondition: napalm-ordered
+		Type: napalm
+		Voice: Attack
+		RequiresCondition: bombaddon && china_nukegeneral
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav

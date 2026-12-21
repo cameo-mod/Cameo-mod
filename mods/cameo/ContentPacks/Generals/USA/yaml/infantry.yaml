@@ -128,6 +128,7 @@ usa_missiledefender:
 		Name: laser
 		Weapon: usa_missiledefenderlaser
 		LocalOffset: 256,43,341
+		PauseOnCondition: (!laser-ordered && !abilitybot)
 	AttackFrontal:
 		Armaments: primary, secondary, laser
 		FacingTolerance: 0
@@ -2329,6 +2330,14 @@ usa_missiledefender:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	GrantConditionOnBotOwner@abilitybot:
+		Condition: abilitybot
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
+	TargetedAttackAbility@laser:
+		ArmamentName: laser
+		ActiveCondition: laser-ordered
+		Type: laser
+		Voice: Attack
 
 usa_ranger:
 	Captures@CAPTURES:

@@ -375,7 +375,7 @@
       "weapon_class_source": "none"
      },
      {
-      "armament_name": "secondary",
+      "armament_name": "napalm",
       "damage_warheads": [
        {
         "damage": "80000",
@@ -402,7 +402,7 @@
       "weapon_class_source": "template"
      },
      {
-      "armament_name": "secondary",
+      "armament_name": "napalmnuke",
       "damage_warheads": [
        {
         "damage": "80000",
@@ -1075,7 +1075,7 @@
       "weapon_class_source": "none"
      },
      {
-      "armament_name": "secondary",
+      "armament_name": "napalm",
       "damage_warheads": [
        {
         "damage": "80000",
@@ -1102,7 +1102,7 @@
       "weapon_class_source": "template"
      },
      {
-      "armament_name": "secondary",
+      "armament_name": "napalmnuke",
       "damage_warheads": [
        {
         "damage": "80000",
@@ -4122,6 +4122,28 @@
       "warheads": [],
       "weapon": "china_hackerdisable",
       "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "hackbtn",
+      "damage_warheads": [
+       {
+        "damage": "0",
+        "falloff": null,
+        "spread": null,
+        "tag": "1Dam",
+        "type": "TargetDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "6144",
+      "reloaddelay": "200",
+      "slot": "Armament@HackButton",
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "china_hackerdisable",
+      "weapon_class_source": "none"
      }
     ],
     "armor": {
@@ -4444,35 +4466,21 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
-       },
-       {
-        "damage": "21600",
-        "falloff": null,
-        "spread": null,
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "12500",
-        "falloff": null,
-        "spread": "0c512",
-        "tag": "2Clear",
-        "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "7679",
-      "reloaddelay": "30",
+      "reloaddelay": "750",
       "slot": "Armament@VEHICLE",
       "versus_templates": [
-       "gla_kellsniper"
+       "gla_kellsnipervehicle"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "gla_kellsnipervehicle",
+      "weapon": "GLKellSniperVehicleDeploy",
       "weapon_class_source": "template"
      },
      {
@@ -4541,35 +4549,21 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
-       },
-       {
-        "damage": "21600",
-        "falloff": null,
-        "spread": null,
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "12500",
-        "falloff": null,
-        "spread": "0c512",
-        "tag": "2Clear",
-        "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": false,
       "range": "7679",
-      "reloaddelay": "30",
+      "reloaddelay": "750",
       "slot": "Armament@GARRISONED2",
       "versus_templates": [
-       "gla_kellsniper"
+       "gla_kellsnipervehicle"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "gla_kellsnipervehicle",
+      "weapon": "GLKellSniperVehicleDeploy",
       "weapon_class_source": "template"
      }
     ],
@@ -4905,6 +4899,28 @@
       "range": "6144",
       "reloaddelay": "200",
       "slot": "Armament@GARRISONED",
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "china_hackerdisable",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "hackbtn",
+      "damage_warheads": [
+       {
+        "damage": "0",
+        "falloff": null,
+        "spread": null,
+        "tag": "1Dam",
+        "type": "TargetDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "6144",
+      "reloaddelay": "200",
+      "slot": "Armament@HackButton",
       "versus_templates": [],
       "warheads": [],
       "weapon": "china_hackerdisable",

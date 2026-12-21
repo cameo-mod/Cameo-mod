@@ -1223,6 +1223,7 @@ gla_scudlauncher:
 		RequiresCondition: deployed
 	AutoTarget:
 		ScanRadius: 10
+		InitialStance: ReturnFire
 	AttackFrontal:
 		TargetFrozenActors: True
 		ForceFireIgnoresActors: True
@@ -1394,6 +1395,7 @@ gla_bombtruck:
 		FacingTolerance: 128
 	Armament@PRIMARY:
 		Weapon: SuicideBomberTargeting
+		PauseOnCondition: (!triggered && !abilitybot)
 	GrantConditionOnAttack:
 		Condition: triggered
 		PauseOnCondition: disabled

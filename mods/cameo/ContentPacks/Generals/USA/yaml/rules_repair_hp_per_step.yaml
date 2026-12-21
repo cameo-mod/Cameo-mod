@@ -41,6 +41,8 @@ china_assaulttroopcrawler:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -82,6 +84,8 @@ china_attackoutpost:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -205,6 +209,10 @@ china_combatcycle:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
+	Targetable@KELLBIKE:
+		TargetTypes: CombatBike
 	VehicleStolenNotice:
 china_dragontank:
 	Repairable:
@@ -321,12 +329,20 @@ china_ecmtank:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	GrantConditionOnBotOwner@abilitybot:
+		Condition: abilitybot
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	TargetedAttackAbility@ecm:
+		ArmamentName: primary
+		ActiveCondition: ecm-ordered
+		Type: ecm
+		Voice: Attack
 	VehicleStolenNotice:
 china_emperoroverlord:
 	Repairable:
@@ -630,6 +646,8 @@ china_leangsupplytruck:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		TargetTypes: DriverKill
 	VehicleStolenNotice:
 china_listeningoutpost:
 	Repairable:
@@ -668,6 +686,8 @@ china_listeningoutpost:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -717,6 +737,8 @@ china_mobileconstructionvehicle:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		TargetTypes: DriverKill
 	VehicleStolenNotice:
 	VoiceAnnouncement:
 		RequiresCondition: produced
@@ -769,6 +791,8 @@ china_mobileconstructionvehicle_bot:
 		ValidMovementTypes: Horizontal, Vertical
 	Mobile:
 		Voice: GenMobileSilent
+	Targetable@DRIVERKILL:
+		TargetTypes: DriverKill
 	Transforms:
 		Voice: GenDeploySilent
 	VehicleStolenNotice:
@@ -821,6 +845,8 @@ china_mobileconstructionvehicleboss:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		TargetTypes: DriverKill
 	VehicleStolenNotice:
 	VoiceAnnouncement:
 		RequiresCondition: produced
@@ -873,6 +899,8 @@ china_mobileconstructionvehicleboss_bot:
 		ValidMovementTypes: Horizontal, Vertical
 	Mobile:
 		Voice: GenMobileSilent
+	Targetable@DRIVERKILL:
+		TargetTypes: DriverKill
 	Transforms:
 		Voice: GenDeploySilent
 	VehicleStolenNotice:
@@ -973,10 +1001,14 @@ china_nuclearoverlord:
 		ValidMovementTypes: Horizontal, Vertical
 	Mobile:
 		Voice: GenMobileSilent
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
 	VehicleStolenNotice:
 china_nukecannon:
 	Repairable:
 		HpPerStep: 3200
+	AutoTarget:
+		InitialStance: ReturnFire
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1068,6 +1100,8 @@ china_overlordtank:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
 	VehicleStolenNotice:
 china_paladintank:
 	Repairable:
@@ -1210,6 +1244,8 @@ china_supplytruck:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		TargetTypes: DriverKill
 	VehicleStolenNotice:
 china_tomahawk:
 	Repairable:
@@ -1312,6 +1348,8 @@ china_troopcrawler:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -1353,6 +1391,8 @@ gla_battlebus:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -1394,6 +1434,8 @@ gla_battlebus_e1:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -1435,6 +1477,8 @@ gla_battlebus_e2:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -1476,6 +1520,8 @@ gla_battlebus_toxin:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -1511,6 +1557,9 @@ gla_bombtruck:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	GrantConditionOnBotOwner@abilitybot:
+		Condition: abilitybot
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
 		ValidDamageStates: Critical
@@ -1555,6 +1604,10 @@ gla_combatcycle:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
+	Targetable@KELLBIKE:
+		TargetTypes: CombatBike
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vcycswia.wav
@@ -1596,6 +1649,10 @@ gla_combatcycle_e3:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
+	Targetable@KELLBIKE:
+		TargetTypes: CombatBike
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vcycswia.wav
@@ -1636,6 +1693,10 @@ gla_combatcycle_terror:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
+	Targetable@KELLBIKE:
+		TargetTypes: CombatBike
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vcycswia.wav
@@ -1676,6 +1737,10 @@ gla_combatcycle_toxin:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
+	Targetable@KELLBIKE:
+		TargetTypes: CombatBike
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vcycswia.wav
@@ -1795,6 +1860,8 @@ gla_mobileconstructionvehicle:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	Targetable@DRIVERKILL:
+		TargetTypes: DriverKill
 	VehicleStolenNotice:
 	VoiceAnnouncement:
 		RequiresCondition: produced
@@ -1830,6 +1897,8 @@ gla_mobileconstructionvehicle_bot:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	Targetable@DRIVERKILL:
+		TargetTypes: DriverKill
 	Transforms:
 		Voice: GenDeploySilent
 	VehicleStolenNotice:
@@ -2145,6 +2214,8 @@ gla_technical:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
 	VehicleStolenNotice:
 gla_toxintractor:
 	Repairable:
@@ -2298,6 +2369,8 @@ usa_ambulance:
 		Condition: hazard-cleanable
 		ValidRelationships: Ally, Neutral, Enemy
 		Range: 3c341
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -2465,6 +2538,8 @@ usa_humvee:
 		ValidMovementTypes: Horizontal, Vertical
 	SpawnActorPower@spy:
 		SelectTargetSpeechNotification: GenZHSilent
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -2526,6 +2601,8 @@ usa_humvee_bot1:
 		ValidMovementTypes: Horizontal, Vertical
 	SpawnActorPower@spy:
 		SelectTargetSpeechNotification: GenZHSilent
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -2587,6 +2664,8 @@ usa_humvee_bot2:
 		ValidMovementTypes: Horizontal, Vertical
 	SpawnActorPower@spy:
 		SelectTargetSpeechNotification: GenZHSilent
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -2739,6 +2818,8 @@ usa_mobileconstructionvehicle:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Targetable@DRIVERKILL:
+		TargetTypes: DriverKill
 	VehicleStolenNotice:
 	VoiceAnnouncement:
 		RequiresCondition: produced
@@ -2791,6 +2872,8 @@ usa_mobileconstructionvehicle_bot:
 		ValidMovementTypes: Horizontal, Vertical
 	Mobile:
 		Voice: GenMobileSilent
+	Targetable@DRIVERKILL:
+		TargetTypes: DriverKill
 	Transforms:
 		Voice: GenDeploySilent
 	VehicleStolenNotice:

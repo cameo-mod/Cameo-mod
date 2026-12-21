@@ -1004,11 +1004,12 @@ china_ecmtank:
 	Armament:
 		Weapon: china_ecmdisable
 		LocalOffset: -181,0,361
-		PauseOnCondition: !charged
+		PauseOnCondition: (!charged) || (!ecm-ordered && !abilitybot)
 	Armament@charge:
 		Name: secondary
 		Weapon: china_ecmcharge
 		LocalOffset: -181,0,361
+		PauseOnCondition: (!ecm-ordered && !abilitybot)
 	Turreted:
 		Offset: -180,0,0
 	AttackTurreted:

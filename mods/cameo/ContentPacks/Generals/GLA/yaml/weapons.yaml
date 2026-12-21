@@ -5866,6 +5866,19 @@ GLDemolitionDestroyed:
 	Warhead@1Dam:
 		Damage: 1000
 
+GLKellSniperVehicleDeploy:
+	Inherits: gla_kellsnipervehicle
+	-Warhead@1Dam:
+	-Warhead@2Clear:
+	ReloadDelay: 750
+	InvalidTargets: DriverKillImmune
+	Warhead@3Driver:
+		InvalidTargets: Infantry, Ship, Structure, wall, Husk, Air, DriverKillImmune
+		UnloadPassengers: true
+		KillPassengersOf: CombatBike
+	Warhead@4Splat:
+		InvalidTargets: Infantry, Ship, Structure, wall, Husk, Air, DriverKillImmune
+
 GLSneakAttackTunnel:
 	Range: 3072
 	Projectile: InstantHit

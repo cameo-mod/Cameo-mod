@@ -2,12 +2,20 @@
 /*
  * Generals content pack module (Generals Update project). Copy of an upstream Cameo warhead with the Invalid-target guard
  * (G10 hold B, lead 2026-12-01 08:23, ruling (1)(b)): the Generals weapons use this copy; upstream's file goes back to the base text.
+ *
+ * Kell snipe change (2026-12-19, lead ruling 10:5x, option 1). Two options, both off by default so every other weapon behaves as before:
+ *   UnloadPassengers: eject transport passengers before neutralizing the vehicle, so cargo ownership and disabled movement do not keep them inside.
+ *     Retail evacuates them (TransportContain.cpp 645-657).
+ *   KillPassengersOf: when the target has one of these target types, its passengers are taken out of the cargo and killed before the owner
+ *     change (retail ActiveBody.cpp 389-440: a sniped combat bike's rider dies and the bike is left empty).
  */
 #endregion
 
 using System.Linq;
 using OpenRA.GameRules;
+using OpenRA.Mods.Common.Traits;
 using OpenRA.Mods.Common.Warheads;
+using OpenRA.Primitives;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Warheads
@@ -19,6 +27,12 @@ namespace OpenRA.Mods.Generals.Warheads
 		public readonly string Owner = "Neutral";
 
 		public readonly WDist Range = WDist.FromCells(1);
+
+		[Desc("Evacuate transport passengers under their original owner before neutralizing the vehicle.")]
+		public readonly bool UnloadPassengers = false;
+
+		[Desc("Targets with one of these target types lose their passengers: each is taken out of the cargo and killed before the owner change.")]
+		public readonly BitSet<TargetableType> KillPassengersOf;
 
 		public override void DoImpact(in Target target, WarheadArgs args)
 		{
@@ -49,11 +63,75 @@ namespace OpenRA.Mods.Generals.Warheads
 				if (!IsValidAgainst(a, firedBy))
 					continue;
 
-				a.ChangeOwner(a.World.Players.First(p => p.InternalName == Owner)); // Permanent
+				if (!KillPassengersOf.IsEmpty && KillPassengersOf.Overlaps(a.GetEnabledTargetTypes()))
+				{
+					var cargo = a.TraitOrDefault<Cargo>();
+					if (cargo != null)
+						foreach (var p in cargo.Passengers.ToArray())
+						{
+							cargo.Unload(a, p);
+							p.Kill(firedBy);
+						}
+				}
 
-				// Stop shooting, you have new enemies
-				a.CancelActivity();
+				var neutral = a.World.Players.First(p => p.InternalName == Owner);
+
+				if (UnloadPassengers)
+				{
+					a.CancelActivity();
+					EvacuatePassengers(a);
+					a.ChangeOwner(neutral);
+				}
+				else
+				{
+					a.ChangeOwner(neutral); // Permanent
+
+					// Stop shooting, you have new enemies
+					a.CancelActivity();
+				}
 			}
 		}
+		static void EvacuatePassengers(Actor carrier)
+		{
+			var cargo = carrier.TraitOrDefault<Cargo>();
+			if (cargo == null)
+				return;
+
+			var location = carrier.Location;
+			var spawn = carrier.CenterPosition;
+			foreach (var passenger in cargo.Passengers.ToArray())
+			{
+				// Remove the passenger before ChangeOwner can transfer off-world cargo.
+				cargo.Unload(carrier, passenger);
+				carrier.World.AddFrameEndTask(world =>
+				{
+					if (passenger.Disposed || passenger.IsDead)
+						return;
+
+					var positionable = passenger.Trait<IPositionable>();
+					var exit = carrier.IsInWorld && !carrier.IsDead ? cargo.ChooseExitSubCell(passenger) : null;
+					if (exit.HasValue)
+						positionable.SetPosition(passenger, exit.Value.Cell, exit.Value.SubCell);
+					else
+					{
+						var nearby = world.Map.FindTilesInCircle(location, 5)
+							.Select(cell => (Cell: cell, SubCell: positionable.GetAvailableSubCell(cell)))
+							.Where(candidate => candidate.SubCell != SubCell.Invalid)
+							.Select(candidate => ((CPos Cell, SubCell SubCell)?)candidate)
+							.FirstOrDefault();
+
+						if (nearby.HasValue)
+							positionable.SetPosition(passenger, nearby.Value.Cell, nearby.Value.SubCell);
+						else
+							positionable.SetPosition(passenger, location);
+					}
+
+					positionable.SetCenterPosition(passenger, spawn);
+					passenger.Trait<Passenger>().OnBeforeAddedToWorld(passenger);
+					world.Add(passenger);
+				});
+			}
+		}
+
 	}
 }

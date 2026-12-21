@@ -259,12 +259,16 @@ gla_rebel:
 		Weapon: gla_rebelattach
 		Cursor: c4
 		RequiresCondition: gla_upgrade_boobytraps
+		Name: boobytrapattach
+		PauseOnCondition: !abilitybot
 	Armament@TRAP:
 		Weapon: gla_rebeltrap
 		Cursor: c4
 		TargetRelationships: Ally, Neutral
 		ForceTargetRelationships: Ally, Neutral
 		RequiresCondition: gla_upgrade_boobytraps
+		Name: boobytrap
+		PauseOnCondition: (!boobytrap-ordered && !abilitybot)
 	Armament@GARRISONED:
 		Name: garrisoned
 		Weapon: gla_rebelak47garrison
@@ -272,6 +276,7 @@ gla_rebel:
 	WithMuzzleOverlay:
 	AttackFrontal:
 		FacingTolerance: 0
+		Armaments: primary, secondary, boobytrapattach, boobytrap
 	Inherits@EXT: ^ExternalConditions
 	-Health:
 	WithInfantryBody@PARACHUTE:		# wire-parachute-body
@@ -429,8 +434,9 @@ gla_jarmenkell:
 	Armament@PRIMARY:
 		Weapon: gla_kellsniper
 	Armament@VEHICLE:
-		Weapon: gla_kellsnipervehicle
+		Weapon: GLKellSniperVehicleDeploy
 		Name: secondary
+		PauseOnCondition: !kell-snipe-ordered && !kell-bot
 		Voice: SnipePilot
 	Armament@demolition:
 		Weapon: gla_kellattach
@@ -441,7 +447,8 @@ gla_jarmenkell:
 		Weapon: gla_kellsniper
 	Armament@GARRISONED2:
 		Name: garrisoned
-		Weapon: gla_kellsnipervehicle
+		Weapon: GLKellSniperVehicleDeploy
+		PauseOnCondition: !kell-bot
 		Voice: SnipePilot
 	ReloadArmamentsBar:
 		Armaments: secondary
@@ -3003,11 +3010,19 @@ gla_jarmenkell:
 		RequiresCondition: !chronobeamed
 	GeneralsEventVoices:
 		FearVoice: Fear
+	GeneralsTargetedAttackAbility@SNIPE:
+		ArmamentNames: secondary
+		ActiveCondition: kell-snipe-ordered
+		Type: kellsnipe
+		Voice: SnipePilot
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	GrantConditionOnBotOwner@kellbot:
+		Condition: kell-bot
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
 
 gla_rebel:
 	DeathSounds@NORMAL:
@@ -3028,11 +3043,21 @@ gla_rebel:
 		FearVoice: Fear
 		TaskCompleteVoice: TaskComplete
 		TaskCompleteWeapons: gla_rebeltrap
+	GeneralsTargetedAttackAbility@boobytrap:
+		ArmamentNames: boobytrap
+		ActiveCondition: boobytrap-ordered
+		TargetRelationships: Ally, Neutral
+		Type: boobytrap
+		Voice: Attack
+		RequiresCondition: gla_upgrade_boobytraps
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	GrantConditionOnBotOwner@abilitybot:
+		Condition: abilitybot
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
 
 gla_saboteur:
 	DeathSounds@NORMAL:
