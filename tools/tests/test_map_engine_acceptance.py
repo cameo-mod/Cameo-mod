@@ -1,5 +1,6 @@
 """Offline checks for tools/ai/map_engine_acceptance.py; nothing here launches a game."""
 import json
+import os
 import pathlib
 import sys
 import tempfile
@@ -27,6 +28,12 @@ def record(planned, me):
 
 PLANNED = [seat("Multi0", "1,1", "A", "control"), seat("Multi1", "2,2", "A", "control"),
            seat("Multi2", "9,9", "B", "treatment"), seat("Multi3", "8,8", "B", "treatment")]
+
+
+# These drive the Windows process-tree code (os.name patched to "nt", PowerShell/taskkill, WindowsPath,
+# kernel32 exit codes). On a POSIX host pathlib cannot build a WindowsPath and the identity-checked kill
+# is PowerShell-only, so they fail for the host, not the code; the campaign host is Windows.
+WINDOWS_ONLY = "Windows process-tree path (the campaign host); not runnable on POSIX"
 
 
 class SeatProofTests(unittest.TestCase):
@@ -164,6 +171,7 @@ class OwnedProcessMonitoringTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "required memory sample missing for owned PID 2"):
                 acceptance.sample_owned_tree(rows)
 
+    @unittest.skipUnless(os.name == "nt", WINDOWS_ONLY)
     def test_windows_child_discovery_requires_engine_descendant(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d) / "engine"
@@ -186,6 +194,7 @@ class OwnedProcessMonitoringTests(unittest.TestCase):
             self.assertTrue(result["child_found"])
             self.assertEqual({1, 2}, {int(r["ProcessId"]) for r in result["rows"]})
 
+    @unittest.skipUnless(os.name == "nt", WINDOWS_ONLY)
     def test_windows_missing_game_child_is_not_accepted_as_discovered(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d) / "engine"
@@ -203,6 +212,7 @@ class OwnedProcessMonitoringTests(unittest.TestCase):
                 result = acceptance.discover_owned_tree(Popen(), root, support)
             self.assertFalse(result["child_found"])
 
+    @unittest.skipUnless(os.name == "nt", WINDOWS_ONLY)
     def test_windows_direct_game_root_is_accepted_only_with_exact_cell_arguments(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d) / "engine"
@@ -269,6 +279,7 @@ class OwnedProcessMonitoringTests(unittest.TestCase):
                 [cell["verdict"] for cell in receipt["cells"]])
             self.assertIn("cell-0", receipt["cells"][1]["problems"][0])
 
+    @unittest.skipUnless(os.name == "nt", WINDOWS_ONLY)
     def test_windows_empty_root_path_requires_exact_popen_and_cell_command(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d) / "engine"
@@ -295,6 +306,7 @@ class OwnedProcessMonitoringTests(unittest.TestCase):
                     with self.assertRaisesRegex(RuntimeError, "does not pin this cell's Launch arguments"):
                         acceptance.discover_owned_tree(Popen(), root, support, direct_game_args=expected)
 
+    @unittest.skipUnless(os.name == "nt", WINDOWS_ONLY)
     def test_exited_launcher_still_discovers_and_pid_scoped_cleans_same_cell_child(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d) / "engine"
@@ -325,6 +337,7 @@ class OwnedProcessMonitoringTests(unittest.TestCase):
             self.assertEqual([], remaining)
             self.assertEqual([["taskkill.exe", "/PID", "2", "/T", "/F"]], calls)
 
+    @unittest.skipUnless(os.name == "nt", WINDOWS_ONLY)
     def test_sampled_descendant_without_support_arg_is_cleaned_but_new_one_is_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d) / "engine"
@@ -366,6 +379,7 @@ class OwnedProcessMonitoringTests(unittest.TestCase):
                     acceptance.discover_owned_tree(ExitedPopen(), root, support,
                         previously_observed=observed)
 
+    @unittest.skipUnless(os.name == "nt", WINDOWS_ONLY)
     def test_tree_cleanup_uses_root_pid_and_tree_scope(self):
         with tempfile.TemporaryDirectory() as d:
             root = pathlib.Path(d) / "engine"

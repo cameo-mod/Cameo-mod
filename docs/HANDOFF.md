@@ -6,6 +6,21 @@ Next: `C:/cameo-wt/codex-learn-p0-fix` / `codex/learn-p0-fix` (base229a2563b), s
 
 Current Boss pointer (2026-10-12): M13 tempo arms for `BV_m13_liveness` on `codex/m13-tempo-boss` (base c4766c189) - bank saturation, first-wave cap, min-wave floor; knobs/tier tables/non-bypassed gates in `docs/design/M13_TEMPO.md`. Default-off; classic untouched; no boot/runtime claim.
 
+## 2026-12-22 — Claude: BU-pilot readiness re-check on master `e87c9d17`
+
+- **The 2026-10-10 fixes landed and were extended.** `OpenRA.Platforms.Null`, headless A5 qualification and the
+  map-acceptance receipts were pinned on 10-11 (`d50079112`), and the manifest was re-pinned through 10-17.
+- **Pilot dormant since then.** No pilot/runner/manifest commit after 2026-10-18; `execution_approved` is still false.
+  `BU_harvester_logistics` is still an unshipped restraint group.
+- **The candidate manifest is stale against today's master.** Both dry-runs refuse it with `baseline AI payload
+  mismatch`: the manifest pins source `e34395431` (10-17), and 485 commits have touched `mods/cameo/ai` since.
+  Before any launch: re-pin to a chosen master on the Windows host (binary pins come from that build). Then re-run
+  A5 and `map_engine_acceptance.py`.
+- **Campaign suites on Linux:** 9 tests drive Windows-only process-tree code (`os.name` patched to "nt",
+  PowerShell/taskkill, `WindowsPath`, kernel32). They errored on any POSIX host. On Linux the runner's identity-checked
+  kill does not run: the watched child kept running, by design, since the runner is Windows-only. They are now
+  `skipUnless(os.name == "nt")`; every other campaign suite is green on Linux.
+
 ## 2026-10-10 — Claude: the A/B blockers the local agents could not clear are fixed — continue from here
 
 `Agent: Claude (Opus) · branch ccr-c7f51935-i53fkj · cloud container · base c07bef43 · engine 6da7fce14` · boot gate:

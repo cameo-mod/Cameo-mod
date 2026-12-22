@@ -5,6 +5,12 @@ import campaign_runner as runner
 from unittest.mock import patch
 
 
+# These drive the Windows process-tree code (os.name patched to "nt", PowerShell/taskkill, WindowsPath,
+# kernel32 exit codes). On a POSIX host pathlib cannot build a WindowsPath and the identity-checked kill
+# is PowerShell-only, so they fail for the host, not the code; the campaign host is Windows.
+WINDOWS_ONLY = "Windows process-tree path (the campaign host); not runnable on POSIX"
+
+
 class CampaignRunnerTests(unittest.TestCase):
 	def test_monitor_accepts_sample_race_after_prior_sample_and_exit(self):
 		class Process:
@@ -206,6 +212,7 @@ class CampaignRunnerTests(unittest.TestCase):
 			self.assertLess(now[0], 3000)
 			self.assertEqual(-9, proc.returncode)
 
+	@unittest.skipUnless(os.name == "nt", WINDOWS_ONLY)
 	def test_monitor_kill_covers_owned_game_child_not_just_launcher_handle(self):
 		# Sol finding 3: a single-PID mock can never prove tree cleanup. Launch a
 		# real launcher plus a real child marked owned via its command line; the
@@ -436,6 +443,7 @@ class CampaignRunnerTests(unittest.TestCase):
 		self.assertIsNone(runner.match_game_uid([]))
 		self.assertIsNone(runner.match_game_uid([{"player":{"home":"M0"}}]))
 
+	@unittest.skipUnless(os.name == "nt", WINDOWS_ONLY)
 	def test_windows_orphan_kill_helper_invokes_identity_checked_powershell(self):
 		with tempfile.TemporaryDirectory() as temp:
 			exe = pathlib.Path(temp) / "OpenRA.exe"
