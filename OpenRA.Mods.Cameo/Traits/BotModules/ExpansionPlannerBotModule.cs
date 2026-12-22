@@ -4139,6 +4139,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void RequestMcv(IBot bot)
 		{
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("mcv_fields");
+#endif
 			wantedMcvPrerequisite = null;
 			if (unitBuilders == null || resources == null)
 				return;
@@ -4149,10 +4152,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var farFieldFree = freeLongFieldCount > 0;
 
 			// Yards + construction MCVs in the field + MCVs already in a queue (factory-level and player-level).
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("mcv_actors");
+#endif
 			var active = world.Actors.Count(a => a.Owner == player && !a.IsDead
 				&& (constructionMcvTypes.Contains(a.Info.Name) || constructionYardTypes.Contains(a.Info.Name)));
 			// The trait registry already includes PlayerActor's shared queues.
 			// Enumerate each registered queue once, retaining every queued item.
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("mcv_queues");
+#endif
 			var queued = world.ActorsWithTrait<ProductionQueue>()
 				.Where(tp => tp.Actor.Owner == player && tp.Trait.Enabled)
 				.SelectMany(tp => tp.Trait.AllQueued())
@@ -4162,6 +4171,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// MCVs flowing, TechRush ones hold back (the engine's own gates still apply on top either way).
 			// Scale targets (DESIGN 19.10): with an enabled provider the construction-yard target IS this count, and UT-4's
 			// axis lean lives inside the provider (one multiplier, never two), so the planner applies neither fixed number.
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("mcv_target");
+#endif
 			var targetCount = Info.McvTargetCount;
 			if (scaleTargetProviders.TryTarget("conyard", out var scaledYards))
 				targetCount = scaledYards;
@@ -4214,11 +4226,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// REF-1 B2: the request rides under the cash reserve — queueing the MCV costs nothing until
 			// production starts, so the standing want must not wait for a re-plan that happens to see cash.
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("mcv_ownership");
+#endif
 			if (ExpansionClaimOn)
 			{
 				// Cleanup must run while an MCV is already queued too; otherwise orphan actor claims and
 				// expired request intents can survive indefinitely behind the admission early return.
 				ReconcileExpansionOwnership(bot);
+#if CAMEO_DEV_LOGGING
+				expPhases.Next("mcv_reserve");
+#endif
 				if (queued > 0)
 				{
 					RevalidatePendingExpansionSites();
@@ -4228,6 +4246,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					return;
 			}
 
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("mcv_due");
+#endif
 			if (!McvDue(ExpansionClaimOn || farFieldFree, active + queued, targetCount))
 				return;
 
@@ -4235,6 +4256,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (unitBuilder == null)
 				return;
 
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("mcv_producible");
+#endif
 			var producible = world.ActorsWithTrait<ProductionQueue>()
 				.Where(a => a.Actor.Owner == player && a.Trait.Enabled)
 				.SelectMany(a => a.Trait.BuildableItems())
@@ -4242,10 +4266,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Where(constructionMcvTypes.Contains)
 				.Distinct()
 				.ToArray();
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("mcv_request");
+#endif
 			if (producible.Length == 0)
 			{
 				// REF-1 B2: the MCV is due but not producible — its missing prerequisite becomes a building
 				// want (td_gdi: the repair facility gating the MCV for ~10k ticks of the trace).
+#if CAMEO_DEV_LOGGING
+				expPhases.Next("mcv_prereq");
+#endif
 				wantedMcvPrerequisite = MissingMcvPrerequisite();
 				if (wantedMcvPrerequisite != null)
 				{
@@ -4786,6 +4816,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// production is cash-gated downstream.
 				if (Info.DriveMcvRequests)
 					RequestMcv(bot);
+#if CAMEO_DEV_LOGGING
+				expPhases.Next("no_ref_tail");
+#endif
 				WithdrawCrawlPower();
 				Idle($"no refinery buildable ({queues} building queue(s) searched)");
 				return;
@@ -5215,16 +5248,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				frontSafety.ResetCorridor();
 			}
 
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("claim_leg");
+#endif
 			StepCrawlWindowLeg(buildingTiles, crawlLink);
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("claim_front");
+#endif
 			UpdateFrontObjective(CoverDefenceOption(), buildingTiles);
 
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("claim_select");
+#endif
 			(claimField, wantsRefinery) = ClaimSelection(lawClaims, wantsRefinery,
 				lawClaims ? (FieldScore?)null : BestClaimField(scores));
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("claim_dev");
+#endif
 #if CAMEO_DEV_LOGGING
 			ObserveCrawlPublication();
 			UpdateCrawlRefineryFollow(scores, refineryCells, refinery); // CRAWL-FIX-E X5, log only
 #endif
 
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("claim_track");
+#endif
 			if (lawClaims)
 			{
 				// The anchor claim (UpdateAnchorClaim) carries its own loop guard; TrackClaim is the field claim's.
@@ -7336,13 +7384,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void UpdateAnchorClaim(List<CPos> refineryCells, List<IReadOnlyCollection<CPos>> refineryTiles, List<CPos> buildingTiles,
 			List<(CPos[] Cells, BitSet<DockType>[] Types, bool[] Enabled)> refineryDocks = null)
 		{
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("anchor_model");
+#endif
 			EnsureAnchorModel(refineryCells, refineryTiles, buildingTiles, refineryDocks);
 			yardRefineryHandoff.RemoveServedFields(ResourceFieldServed);
 			FieldGateTrackLosses(refineryCells, world.WorldTick);
 
 			// G-REF-2: the flush owner steps its scans before the claim order is rebuilt (it reads the last kept order for its scan order).
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("anchor_flush");
+#endif
 			RefineryFlushReplan(buildingTiles);
 
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("anchor_pending");
+#endif
 			anchorClaim = null;
 			anchorClaimFieldCenter = null;
 			wantsRefinery = false;
@@ -7372,6 +7429,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// a foreign hold on a parked anchor stays valid so the anchor recycles to its owner.
 			anchorReservations.Prune(tick, a => AnchorServedOrPending(a, tick));
 
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("anchor_queue");
+#endif
 			var queued = 0;
 			var builder = baseBuilders.FirstOrDefault(t => t.IsTraitEnabled());
 			if (builder != null && builder.Info.RefInFlightUnbound)
@@ -7384,6 +7444,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					if (builder.BuildingsBeingProduced.TryGetValue(r, out var n))
 						queued += n;
 
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("anchor_order");
+#endif
 			var order = ClaimOrder(anchors, anchorFieldIds, fieldCellsById, refineryCells, buildingTiles,
 				serve, Info.ReachCells,
 				i => AnchorBlockedForClaims(i, tick),
@@ -7391,6 +7454,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				null, out unservedInReach, out unservedFieldsInReach, out _,
 				out claimableAnchorsInReach, out unservedBeyondReach,
 				RouteRank, CoverageUnknown, DemandOverride, FlushNoSite());
+#if CAMEO_DEV_LOGGING
+			expPhases.Next("anchor_publish");
+#endif
 			unclaimedAnchorsInReach = order.Count;
 			RefDemandObserved(tick);
 			keptClaimOrder.AddRange(order);
@@ -7501,6 +7567,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			(ActorInfo Info, int Cost, int BuildTicks) power, (ActorInfo Info, int Cost, int BuildTicks) other) =>
 			power.Info != null ? power : other;
 
+		readonly HashSet<ActorInfo> crawlLinkSeen = new();
+
 		((ActorInfo Info, int Cost, int BuildTicks) Refinery, (ActorInfo Info, int Cost, int BuildTicks) Link,
 			(ActorInfo Info, int Cost, int BuildTicks) CrawlLink, (ActorInfo Info, int Cost, int BuildTicks) Defence,
 			int Queues) CheapestBuildables()
@@ -7514,6 +7582,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			(ActorInfo Info, int Cost, int BuildTicks) refinery = default, link = default, linkPower = default, linkOther = default, defence = default;
 			var queues = 0;
 			crawlLinkLegal.Clear();
+			crawlLinkSeen.Clear();
 			foreach (var queue in BuildingQueueTypes().SelectMany(type => CAAIUtils.FindQueues(player, type)).Distinct())
 			{
 				queues++;
@@ -7524,31 +7593,35 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						continue;
 
 					var cost = item.TraitInfos<ValuedInfo>().FirstOrDefault()?.Cost ?? 0;
-					var entry = (item, cost, queue.GetBuildTime(item, bi));
+					// Classic queues may walk every producer to price time. Do it once,
+					// and only if this exact queue/item wins a slot or enters the legal list.
+					int? ticks = null;
+					(ActorInfo, int, int) Entry() => (item, cost, ticks ??= queue.GetBuildTime(item, bi));
+
 					// The Refinery trait, from rules: the by-name lists were emptied by the role rollout (§2.8).
 					if (item.HasTraitInfo<RefineryInfo>())
 					{
 						if (refinery.Info == null || cost < refinery.Cost)
-							refinery = entry;
+							refinery = Entry();
 					}
 					else
 					{
 						if (cost > 0 && (link.Info == null || cost < link.Cost))
-							link = entry;
+							link = Entry();
 
 						// REF-1 B1: the law's crawl link is the cheapest GBA structure, power plants first.
 						if (IsCrawlLink(item))
 						{
-							if (cost > 0 && !crawlLinkLegal.Any(e => e.Info == item))
-								crawlLinkLegal.Add(entry);
+							if (cost > 0 && crawlLinkSeen.Add(item))
+								crawlLinkLegal.Add(Entry());
 
 							if (IsPowerPlant(item))
 							{
 								if (linkPower.Info == null || cost < linkPower.Cost)
-									linkPower = entry;
+									linkPower = Entry();
 							}
 							else if (linkOther.Info == null || cost < linkOther.Cost)
-								linkOther = entry;
+								linkOther = Entry();
 						}
 
 						// CRAWL-SAFETY: the front defence is the cheapest armed structure — a turret
@@ -7557,7 +7630,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						if (cost > 0 && item.HasTraitInfo<AttackBaseInfo>()
 							&& BaseBuilderQueueEvalCA.AirDefenceAdmits(BaseBuilderQueueEvalCA.IsDedicatedAntiAir(item), dedicatedAntiAirAllowed)
 							&& (defence.Info == null || cost < defence.Cost))
-							defence = entry;
+							defence = Entry();
 
 					}
 				}

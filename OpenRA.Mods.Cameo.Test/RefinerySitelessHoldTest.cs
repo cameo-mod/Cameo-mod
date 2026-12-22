@@ -154,7 +154,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var registry = RepoFile("tools/ai/learnables.yaml");
 
 			Assert.That(registry, Does.Contain("    ref.siteless_hold_ticks:\n        rank: 401\n"), "the next free rank after Frontrunner's 390-400");
-			Assert.That(registry, Does.Contain("        knob: RefinerySitelessHoldTicks\n        bounds: min=60,max=2000,safety_floor=60,unit=ticks\n        prior: 250\n"));
+			Assert.That(registry, Does.Contain("        knob: ref.siteless_hold_ticks\n        bounds: min=60,max=2000,safety_floor=60,unit=ticks\n        prior: 250\n"));
 			Assert.That(registry, Does.Contain("        switch: unscheduled\n"));
 		}
 	}

@@ -259,7 +259,7 @@ namespace OpenRA.Mods.CA.Traits
 			IReadOnlySet<CPos> objectivePlan = null, IBotFrontDefenseObjectiveProvider objectiveProvider = null)
 		{
 #if CAMEO_DEV_LOGGING
-			using var bbStep = BbStepScope.Step(baseBuilder.BbSpikeActive, BbStep.Search);
+			using var bbStep = BbStepScope.Step(baseBuilder.BbSpikeActive, BbStep.SearchAnywhere);
 			placeStepStamp = BbPlaceStepStamp.Now();
 #endif
 			placeAnywhereRan = true;

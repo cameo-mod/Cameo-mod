@@ -26,7 +26,9 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		Other,
 		Choice,
-		Search,
+		SearchNative,
+		SearchAnywhere,
+		SearchProbe,
 		Rank,
 		Check
 	}
@@ -72,7 +74,7 @@ namespace OpenRA.Mods.CA.Traits
 	internal sealed partial class BbSpikeVisitProbe
 	{
 		const int SplitQueueSlots = 16;
-		const int StepCount = 5;
+		const int StepCount = 7;
 
 		readonly QueueTime[] queueTimes = new QueueTime[SplitQueueSlots];
 		readonly long[] stepTicks = new long[SplitQueueSlots * StepCount];
@@ -208,7 +210,10 @@ namespace OpenRA.Mods.CA.Traits
 				var steps = i * StepCount;
 				var total = Microseconds(queue.Elapsed);
 				var choice = Microseconds(stepTicks[steps + (int)BbStep.Choice]);
-				var search = Microseconds(stepTicks[steps + (int)BbStep.Search]);
+				var nativeTicks = stepTicks[steps + (int)BbStep.SearchNative];
+				var anywhereTicks = stepTicks[steps + (int)BbStep.SearchAnywhere];
+				var probeTicks = stepTicks[steps + (int)BbStep.SearchProbe];
+				var search = Microseconds(nativeTicks + anywhereTicks + probeTicks);
 				var rank = Microseconds(stepTicks[steps + (int)BbStep.Rank]);
 				var check = Microseconds(stepTicks[steps + (int)BbStep.Check]);
 				var inSweep = swept && queue.Start >= sweepStart && queue.Start <= sweepEnd;
@@ -219,7 +224,8 @@ namespace OpenRA.Mods.CA.Traits
 
 				// other_us is the remainder, so the five parts add up to total_us without truncation loss.
 				BbSpikePublishPump.Offer(new SplitQueue(game, seat, owner, tick, queue.Producer, queue.Category, inSweep ? 1 : 0, total,
-					choice, search, rank, check, total - choice - search - rank - check, queue.Checks, queue.PauseTicks / 10, queue.AllocBytes));
+					choice, search, rank, check, total - choice - search - rank - check, queue.Checks, queue.PauseTicks / 10, queue.AllocBytes,
+					Microseconds(nativeTicks), Microseconds(anywhereTicks), Microseconds(probeTicks)));
 			}
 
 			var sweep = swept ? Microseconds(sweepEnd - sweepStart) : 0;
@@ -244,7 +250,8 @@ namespace OpenRA.Mods.CA.Traits
 			long SweepUs, long SweepQueuesUs, long SweepRestUs, long ResumeQueuesUs, int Queues, int QueuesDropped,
 			long ClaimsUs, long FallbackUs, long SamplesUs);
 		internal readonly record struct SplitQueue(Guid Game, int Seat, uint Owner, int Tick, uint Producer, string Category, int Sweep, long TotalUs,
-			long ChoiceUs, long SearchUs, long RankUs, long CheckUs, long OtherUs, int Checks, long GcPauseUs, long AllocBytes);
+			long ChoiceUs, long SearchUs, long RankUs, long CheckUs, long OtherUs, int Checks, long GcPauseUs, long AllocBytes,
+			long NativeUs, long AnywhereUs, long ProbeUs);
 	}
 
 	public static partial class BbSpikePublishPump
@@ -295,6 +302,7 @@ namespace OpenRA.Mods.CA.Traits
 		static void Write(BbSpikeVisitProbe.SplitQueue row) =>
 			Log.Write("debug", $"BB-SPIKE-SPLIT game={row.Game:N} seat={row.Seat} owner={row.Owner} tick={row.Tick} part=queue " +
 				$"producer={row.Producer} category={row.Category} sweep={row.Sweep} total_us={row.TotalUs} choice_us={row.ChoiceUs} search_us={row.SearchUs} " +
+				$"search_native_us={row.NativeUs} search_anywhere_us={row.AnywhereUs} search_probe_us={row.ProbeUs} " +
 				$"rank_us={row.RankUs} check_us={row.CheckUs} other_us={row.OtherUs} checks={row.Checks} " +
 				$"gc_pause_us={row.GcPauseUs} alloc_bytes={row.AllocBytes}");
 	}

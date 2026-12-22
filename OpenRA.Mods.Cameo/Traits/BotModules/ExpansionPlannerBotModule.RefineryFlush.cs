@@ -259,13 +259,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var used = RefineryFlushSites.ChecksPerReplan - budget;
 			var prepareUs = flushPrepareTicks * 1000000 / System.Diagnostics.Stopwatch.Frequency;
 			var stepUs = flushStepTicks * 1000000 / System.Diagnostics.Stopwatch.Frequency;
-			if (used > 0 || changed != 0)
+			// Include unchanged and zero-probe passes. One row per enabled replan.
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 			{
 				var t = Target?.Index ?? -1;
 				var tv = t >= 0 ? flushSites.Verdict(FlushFieldKey(t), out _) : RefineryFlushVerdict.Pending;
 				var ts = t >= 0 ? flushSites.Stats(FlushFieldKey(t)) : default;
-				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
-					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 flush_pass {micros}us prepare_us {prepareUs} step_us {stepUs} tests {used} changed {(changed < 0 ? "all" : changed.ToString())} fields {flushSites.EntryCount} target {t} verdict {tv} candidates {ts.Candidates} tested {ts.Tested} replans_without_verdict {ts.ReplansWithoutVerdict} rescans {ts.Rescans} at tick {world.WorldTick}");
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 flush_pass {micros}us prepare_us {prepareUs} step_us {stepUs} tests {used} changed {(changed < 0 ? "all" : changed.ToString())} fields {flushSites.EntryCount} target {t} verdict {tv} candidates {ts.Candidates} tested {ts.Tested} replans_without_verdict {ts.ReplansWithoutVerdict} rescans {ts.Rescans} at tick {world.WorldTick}");
 			}
 #endif
 		}

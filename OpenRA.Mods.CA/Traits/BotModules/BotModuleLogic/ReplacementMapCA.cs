@@ -100,6 +100,9 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
+		// The static plan order is significant. Queue eligibility is still read at each roll.
+		internal string[] MappedPlans(IEnumerable<string> planned) => planned.Where(replacements.ContainsKey).ToArray();
+
 		/// <summary>
 		/// The first buildable replacement of a planned type that is not buildable now (the target HandOver hands its share to), or null.
 		/// The unit roll reads this view: it has no share table to hand over into, so it takes the hand-over as a fraction.

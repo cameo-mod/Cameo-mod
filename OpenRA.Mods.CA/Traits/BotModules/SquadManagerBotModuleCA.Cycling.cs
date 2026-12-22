@@ -317,6 +317,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		public void CollectLearnSignals(in LearnGameEnd end, ICollection<LearnSignal> into)
 		{
+			if (!IsTraitDisabled && waveChannel != null)
+				waveProof.Collect(end, into, CameoTelemetry.Enabled(World) ? Player.InternalName : null);
+
 			if (IsTraitDisabled || !Info.CyclingCounter || cyclingMaskCount == 0 || cyclingPursuitCount == 0)
 				return;
 

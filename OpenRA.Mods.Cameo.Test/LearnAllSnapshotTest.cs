@@ -99,6 +99,76 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(axes.EnemyFaction["allies"], Is.EqualTo(LearnAllMath.StoreMin));
 		}
 
+		static string Knob(string personality, string key, string fields) => $"\tKnob@{personality}__{key}:\n{fields}";
+
+		[TestCase("CrawlMinimumGain", "bb.crawl_minimum_gain")]
+		[TestCase("CrawlLossMemory", "bb.crawl_loss_memory")]
+		[TestCase("CrawlLossRadius", "bb.crawl_loss_radius")]
+		[TestCase("CrawlRankVisits", "bb.crawl_rank_visits")]
+		[TestCase("PlaceAnywhereCellsPerTick", "bb.place_anywhere_cells_per_tick")]
+		[TestCase("RefinerySitelessHoldTicks", "ref.siteless_hold_ticks")]
+		public void LegacyOnlyBlocksKeepTheirValuesAndExistingClamp(string legacy, string canonical)
+		{
+			var table = LearnAllSnapshot.ParseText("BotLearnAll:\n\tVersion: 1\n" +
+				Knob("any", legacy, "\t\tGlobal: 1234\n\t\tOwn@gdi: 1\n\t\tEnemy@nod: 99999999\n\t\tStyle@boom: 1400\n"));
+			var axes = table.Find("any", canonical);
+			Assert.That(axes.Global, Is.EqualTo(1234));
+			Assert.That(axes.OwnFaction["gdi"], Is.EqualTo(LearnAllMath.StoreMin));
+			Assert.That(axes.EnemyFaction["nod"], Is.EqualTo(LearnAllMath.StoreMax));
+			Assert.That(axes.Style["boom"], Is.EqualTo(1400));
+			Assert.That(table.Find("any", legacy), Is.Null);
+		}
+
+		[Test]
+		public void CanonicalOnlyAndAnUnlistedKnobKeepTheirOriginalMeaning()
+		{
+			var table = LearnAllSnapshot.ParseText("BotLearnAll:\n\tVersion: 1\n" +
+				Knob("any", "bb.crawl_loss_memory", "\t\tGlobal: 1300\n") +
+				Knob("any", "CrawlLossMemoryOther", "\t\tGlobal: 1450\n"));
+			Assert.That(table.Find("any", "bb.crawl_loss_memory").Global, Is.EqualTo(1300));
+			Assert.That(table.Find("any", "CrawlLossMemoryOther").Global, Is.EqualTo(1450));
+		}
+
+		[TestCase(1200, false)]
+		[TestCase(1200, true)]
+		[TestCase(1600, false)]
+		[TestCase(1600, true)]
+		public void ValidCanonicalEntriesWinAndMissingEntriesUseLegacyInTheSamePersonality(int legacyGlobal, bool canonicalFirst)
+		{
+			const string Canonical = "bb.crawl_loss_memory";
+			const string Legacy = "CrawlLossMemory";
+			var current = Knob("any", Canonical, "\t\tGlobal: 1200\n\t\tOwn@gdi: 1350\n");
+			var old = Knob("any", Legacy, $"\t\tGlobal: {legacyGlobal}\n\t\tEnemy@nod: 1700\n");
+			var rush = Knob("rush", Legacy, "\t\tGlobal: 1800\n\t\tEnemy@nod: 1900\n");
+			var table = LearnAllSnapshot.ParseText("BotLearnAll:\n\tVersion: 1\n" + (canonicalFirst ? current + old : old + current) + rush);
+
+			var shared = table.Find("any", Canonical);
+			Assert.That(shared.Global, Is.EqualTo(1200));
+			Assert.That(shared.OwnFaction["gdi"], Is.EqualTo(1350));
+			Assert.That(shared.EnemyFaction["nod"], Is.EqualTo(1700), "the sparse registry block does not discard the old enemy axis");
+			Assert.That(table.Find("rush", Canonical).Global, Is.EqualTo(1800));
+			Assert.That(table.Find("rush", Canonical).EnemyFaction["nod"], Is.EqualTo(1900));
+			Assert.That(table.Find("any", Legacy), Is.Null);
+		}
+
+		[TestCase("", false)]
+		[TestCase("", true)]
+		[TestCase("\t\tGlobal: banana\n\t\tOwn@gdi: 0\n\t\tEnemy@nod: -5\n\t\tStyle@boom:\n", false)]
+		[TestCase("\t\tGlobal: banana\n\t\tOwn@gdi: 0\n\t\tEnemy@nod: -5\n\t\tStyle@boom:\n", true)]
+		public void EmptyOrInvalidRegistryEntriesDoNotDiscardLegacyValues(string registryFields, bool canonicalFirst)
+		{
+			const string Canonical = "bb.crawl_loss_memory";
+			var current = Knob("any", Canonical, registryFields);
+			var old = Knob("any", "CrawlLossMemory", "\t\tGlobal: 1400\n\t\tOwn@gdi: 1500\n\t\tEnemy@nod: 1600\n\t\tStyle@boom: 1700\n");
+			var table = LearnAllSnapshot.ParseText("BotLearnAll:\n\tVersion: 1\n" + (canonicalFirst ? current + old : old + current));
+
+			var axes = table.Find("any", Canonical);
+			Assert.That(axes.Global, Is.EqualTo(1400));
+			Assert.That(axes.OwnFaction["gdi"], Is.EqualTo(1500));
+			Assert.That(axes.EnemyFaction["nod"], Is.EqualTo(1600));
+			Assert.That(axes.Style["boom"], Is.EqualTo(1700));
+		}
+
 		[Test]
 		public void ThePersonalityTableWinsAndAnUnknownPersonalityReadsTheGlobalOne()
 		{

@@ -26,4 +26,12 @@ namespace OpenRA.Mods.Cameo
 		public bool BotDecisionLog = false;
 #endif
 	}
+#if CAMEO_DEV_LOGGING
+	// Accessed during mod filesystem initialization, once per process; later setting changes need restart.
+	public static class LoadBaselineProcessConsent
+	{
+		public static readonly bool Enabled;
+		static LoadBaselineProcessConsent() => Enabled = Game.Settings?.GetOrCreate<CameoDebugSettings>(null)?.BotDecisionLog ?? false;
+	}
+#endif
 }

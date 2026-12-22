@@ -136,7 +136,13 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Regex.Matches(all, @"\(int Units, int Value\) WaveMinBars\(\)").Count, Is.EqualTo(1), "one definition");
 			Assert.That(Regex.Matches(all, @"WaveMinBars\(\)").Count, Is.EqualTo(20), "the definition and the 19 readers (launch, publish, issue, push bar, timeout, keep-going, pincer, rejoin, stalemate, late push, push-sync barrier, logs)");
 			Assert.That(Regex.Matches(all, @"WaveBarUnits\(").Count, Is.EqualTo(2), "the definition and its one caller, WaveMinBars: no reader builds its own bar");
-			Assert.That(Regex.Matches(all, @"WaveBarValueAware\.UnitBar\(").Count, Is.EqualTo(1), "one formula");
+
+			// M9.03 G3: a DEV build asks the same formula once more with a floor of 1, to see whether the floor decided the bar. It is compiled out of a release build and is
+			// never returned; the bar itself still has one call.
+			const string DevRead = "#if CAMEO_DEV_LOGGING\n\t\t\tvar natural = WaveBarValueAware.UnitBar(tierUnits, valueBar, units, value, 1);\n"
+				+ "\t\t\twaveLiveBinding = FloorDecides(waveBarFloor, tierUnits, natural, Info.TeamLeadJoinMinUnits, waveBarLiveUnits) ? waveBarFloor : 0;\n#endif\n";
+			Assert.That(Regex.Matches(all, Regex.Escape(DevRead)).Count, Is.EqualTo(1), "the one DEV read of the formula");
+			Assert.That(Regex.Matches(all.Replace(DevRead, string.Empty), @"WaveBarValueAware\.UnitBar\(").Count, Is.EqualTo(1), "one formula");
 		}
 
 		[Test]

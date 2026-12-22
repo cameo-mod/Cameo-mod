@@ -126,7 +126,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(q, Does.Contain("|| !RingClear(cell))"), "the advisor legal-cell list still rejects a blocked spacing ring");
 			Assert.That(q, Does.Contain("if (PlaceGapOn && !bi.AllowInvalidPlacement && !GapExempt(actorInfo))\n\t\t\t\tPlaceGapCA.RingFree("),
 				"the cached ring uses the same feature gate and placement exemptions");
-			Assert.That(Regex.Matches(q, @"Any\(ownBuildingBuffer\.Contains\)").Count, Is.EqualTo(6), "no admission test is left without the gap");
+			// PERF-ANNULUS-01: the advisor legal-cell list makes the same buffer test through AdvisorBuffered, on the same footprint offsets and still right before the ring test (6 -> 5 + 1).
+			Assert.That(Regex.Matches(q, @"Any\(ownBuildingBuffer\.Contains\)").Count, Is.EqualTo(5), "no admission test is left without the gap");
+			Assert.That(q, Does.Contain("|| BaseBuilderQueueEvalCA.AdvisorBuffered(cell, footprint, bi.AllowInvalidPlacement, ownBuildingBuffer)\n\t\t\t\t\t|| !RingClear(cell))\n\t\t\t\t\tcontinue;"),
+				"the advisor legal-cell list tests the buffer, then the spacing ring");
+			Assert.That(Regex.Matches(q, @"AdvisorBuffered\(").Count, Is.EqualTo(1));
 
 			var a = Source(Logic + "BaseBuilderQueueManagerCA.PlaceAnywhere01.cs");
 			Assert.That(a, Does.Contain("&& !baseBuilder.PlacementMasked(item.Item, cell)\n\t\t\t\t\t&& !BaseBuilderBotModuleCA.CrawlFootprintBlocked(objectivePlan, bi, cell)\n\t\t\t\t\t&& PlaceAnywhereGapOk(actorInfo, bi, cell));"),

@@ -29,6 +29,7 @@ needs:
   CG_agg_team: [CD_stalemate_breaker]           # IMPL02-AGG-TEAM reads the home-threat provider that CD arms; without it the group is inert (fail closed)
   CH_retreat_rally: [CG_agg_team, CF_agg_core]  # A10 RETREAT-RALLY: RetreatRallyOn = AggTeamEnabled && RetreatRallyEnabled && AggressionOn; it reads the agg-core ratio/commit members (CF) and the agg-team defence plan and ally intents (CG); either missing = inert (fail closed), and the applier refuses the arm
   enemy_estimate_predict: [enemy_estimate]    # E1-d: the place strength reads the estimate's UnlocatedAt; without the estimate pass the group is inert (fail closed)
+  enemy_estimate_outmatch: [enemy_estimate, outmatch_01]
   parting_strict_01: [uba_parting_helper, lease_lifecycle]
   engineer_mission_core: [engineer_parting_lease, lease_mission_callers, lease_exact_releases, uba_parting_helper]
   infiltrate_01: [engineer_mission_core] # ENG-ROUTE-02 and payoff required at runtime, add route dependency when registered.
@@ -120,6 +121,7 @@ effect_classes:
   contest_order: capability            # C1 slice 2 CONTEST ORDER: the contest ramp reads its learned rows; no order is issued until slice 3 (off in code)
   fight_quote_one: capability           # E4-b ONE FIGHT QUOTE: the team order's enemy at the target adds the learned unlocated share; nothing is refused
   outmatch_01: capability              # OUTMATCH-01 stage 1: behind the outmatch target the unit roll leans on counters and S9/S10 buildings wait for cash; nothing is refused
+  enemy_estimate_outmatch: capability   # E1-d changes the strength input only.
   prod_cap_01: capability              # PROD-CAP-01: one more production building while the free bank exceeds what the unit queues can spend; the stage only moves forward, nothing is held
   paygo_defence_queue: capability      # M8-CASHGATE-01: cash never closes the defence queue (S9/S10 below the tier line, the ratio's low-bank hold); removes a hold, adds none
   cash_reserve_removal_01: capability  # USER 12-12: remove bot savings holds while preserving native upfront payment
@@ -938,6 +940,9 @@ groups:
   outmatch_01:                       # OUTMATCH-01 stage 1 (FIX_PLAN_20261209B F2). Needs UnitRoll (armed in ai.yaml; it has no registry group, so there is no needs entry). Off = the counter strength and the S9/S10 reserve as before.
     UnitBuilderBotModuleCA:
       Outmatch: true
+  enemy_estimate_outmatch:
+    UnitBuilderBotModuleCA:
+      EnemyEstimateOutmatch: true
   contest_order:                     # C1 slice 2. Needs the team leader (armed in ai.yaml, slice 3). Off = no caller reads the contest ramp.
     SquadManagerBotModuleCA:
       ContestOrder: true

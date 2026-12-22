@@ -798,6 +798,7 @@ namespace OpenRA.Mods.CA.Traits
 				observer.OnQueueTransition(in transition);
 
 #if CAMEO_DEV_LOGGING
+			baseBuilder.PowerReceipt(in transition);
 			if (kind is BotQueueTransitionKind.Placed or BotQueueTransitionKind.Cancelled or BotQueueTransitionKind.Removed)
 				FrontObjectiveTerminalLog(producer, item, kind, reason, site, transition.EpisodeId);
 #endif
@@ -2856,6 +2857,11 @@ namespace OpenRA.Mods.CA.Traits
 		public bool BuildingDelayRunning(string name) =>
 			baseBuilder.Info.BuildingDelays != null && baseBuilder.Info.BuildingDelays.TryGetValue(name, out var delay)
 			&& BaseBuilderQueueEvalCA.StillDelayed(KnobTicks(delay * buildingDelayModifier / 100, name), world.WorldTick);
+#if CAMEO_DEV_LOGGING
+		internal int BuildingDelayDeadlineForLog(string name) =>
+			baseBuilder.Info.BuildingDelays != null && baseBuilder.Info.BuildingDelays.TryGetValue(name, out var delay)
+				? KnobTicks(delay * buildingDelayModifier / 100, name) : -1;
+#endif
 
 		bool BuildingStillDelayed(string name)
 		{
@@ -5316,12 +5322,16 @@ namespace OpenRA.Mods.CA.Traits
 				return true;
 			}
 
+			// Bind once per annulus. The offsets above retain BuildingInfo.Tiles order, including holes.
+			Func<CPos, CPos, bool> buildable = (tile, origin) =>
+				world.Map.Contains(tile) && world.IsCellBuildable(tile, origin, actorInfo, bi, null);
+
 			foreach (var cell in world.Map.FindTilesInAnnulus(baseCenter, baseBuilder.Info.MinBaseRadius,
 				Math.Max(baseBuilder.Info.MaxBaseRadius, baseBuilder.Info.MaximumDefenseRadius)))
 			{
 				// Same short-circuit order as the engine-backed advisor gate. This memo is for one synchronous scan.
-				if (!world.CanPlaceBuilding(cell, actorInfo, bi, null) || !CloseEnough(cell)
-					|| (ownBuildingBuffer != null && !bi.AllowInvalidPlacement && bi.Tiles(cell).Any(ownBuildingBuffer.Contains))
+				if (!BaseBuilderQueueEvalCA.AdvisorCanPlace(cell, footprint, bi.AllowInvalidPlacement, buildable) || !CloseEnough(cell)
+					|| BaseBuilderQueueEvalCA.AdvisorBuffered(cell, footprint, bi.AllowInvalidPlacement, ownBuildingBuffer)
 					|| !RingClear(cell))
 					continue;
 
@@ -5551,7 +5561,7 @@ namespace OpenRA.Mods.CA.Traits
 		(CPos? Location, CPos? BaseCenter, int Variant) ChooseBuildLocation(string actorType, bool distanceToBaseIsImportant, Actor producer, BuildingType type, ExpansionDemand demand = null)
 		{
 #if CAMEO_DEV_LOGGING
-			using var bbStep = BbStepScope.Step(baseBuilder.BbSpikeActive, BbStep.Search);
+			using var bbStep = BbStepScope.Step(baseBuilder.BbSpikeActive, BbStep.SearchNative);
 #endif
 			var actorInfo = world.Map.Rules.Actors[actorType];
 			var baseCenter = baseBuilder.GetBaseCenterForActor(actorInfo);

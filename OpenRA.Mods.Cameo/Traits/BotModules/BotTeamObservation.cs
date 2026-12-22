@@ -340,6 +340,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
+#if CAMEO_DEV_LOGGING
+		// Read only the published overlay. No Refresh or Serves call on a proof path.
+		internal bool PublishedSight(uint id, OpenRA.Player member) => board != null && board.IsVisibleTo(id, member);
+#endif
+
 		public bool IsVisibleTo(Actor enemy, OpenRA.Player member)
 		{
 			if (!Armed || enemy == null)

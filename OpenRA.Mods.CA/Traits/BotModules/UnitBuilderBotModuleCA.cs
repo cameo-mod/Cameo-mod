@@ -200,6 +200,9 @@ namespace OpenRA.Mods.CA.Traits
 			"the seen army) and the base builder keeps extra cash for units before S9/S10 buildings. Observation only: the input is this module's observed-enemy memory. Off = as before.")]
 		public readonly bool Outmatch = false;
 
+		[Desc("Use the published fog estimate for the Outmatch target when available.")]
+		public readonly bool EnemyEstimateOutmatch = false;
+
 		[Desc("OUTMATCH-01 prior, learned (om.boost_k_permille): boost per mille = deficit x this / own army value, capped at 200. Range 50-1000.")]
 		public readonly int OutmatchBoostKPermille = 200;
 
@@ -758,6 +761,8 @@ namespace OpenRA.Mods.CA.Traits
 		// local routing disposition arrives — only ever populated while armed.
 		readonly BuildIntentLedger buildIntents = new BuildIntentLedger();
 		ReplacementMapCA replacementMap;
+		string[] rollReplacementPlans;
+		readonly HashSet<string> rollReplacementNames = new(StringComparer.Ordinal);
 
 		// T7: the shared production census (resolved once; null = none installed, then nothing is recorded).
 		IBotProductionCensus productionCensus;
@@ -1333,7 +1338,11 @@ namespace OpenRA.Mods.CA.Traits
 		protected override void Created(Actor self)
 		{
 			if (Info.ProdTransfer)
+			{
 				replacementMap = ReplacementMapCA.Build(ReplacementMapCA.FactsFrom(self.World.Map.Rules.Actors.Values));
+				if (Info.UnitsToBuild != null)
+					rollReplacementPlans = replacementMap.MappedPlans(Info.UnitsToBuild.Keys);
+			}
 
 			// Special case handling is required for the Player actor.
 			// Created is called before Player.PlayerActor is assigned,
@@ -1635,6 +1644,7 @@ namespace OpenRA.Mods.CA.Traits
 
 #if CAMEO_DEV_LOGGING
 			UbSubStop(4);
+			ubPhases.Next("csv");
 			double Us(int slot) => ubSubAcc[slot] * 1e6 / System.Diagnostics.Stopwatch.Frequency;
 			var total = Us(4);
 			if (total < 5000.0)
@@ -1771,6 +1781,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		void IBotTick.BotTick(IBot bot)
 		{
+#if CAMEO_DEV_LOGGING
+			using var unitVisitTiming = new UnitVisitTiming(this);
+#endif
 			// B1 (Orchestrator 12-13): UB's own tick starts with the aircraft tick caches dropped, so a value read earlier in this world tick
 			// (an outside caller, before MasterAi's fog refresh) never stands in for this tick's reads.
 			ResetAircraftTickCaches();
@@ -1791,17 +1804,29 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			// IDLE-QUEUE F0 (DEV only, [Conditional]): every visit, also a held one, samples the unit queues for the unit_queue_busy row (UnitBuilderBotModuleCA.IdleQueueF0.cs).
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("sample");
+#endif
 			F0SampleQueues(false);
 
 			// FIRST-COPY-DUE-01: the due clocks are sampled on every bot visit, also while a queue is busy or production is paused (the roll alone would visit too rarely).
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("first_clocks");
+#endif
 			if (FirstCopyDueOn)
 				SweepFirstCopyClocks(false);
 
 			// TF-2: keep the reservation live even while unit production is paused — the floor
 			// must decay the moment its conditions stop holding, not linger until the next build.
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("reserve");
+#endif
 			UpdateMobileReserve();
 
 			// UNIT-ALL-01: the roll's counter term reads the OBSERVED enemy memory only (the composition provider's fog memory); no provider = no observation, never the omniscient sample.
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("counters");
+#endif
 			if (UnitRollOn)
 				counters.ObserveFogOnly(Info.AdaptiveObservationInterval, compositionProvider);
 			else if (CounterWeight > 0)
@@ -1809,6 +1834,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			// Decrement any active unit intervals, removing any that reach zero
 			// PROD-FIX-01 F-D: pb_interval_elapsed counts the game ticks since the last visit (round-robin visits are many ticks apart).
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("intervals");
+#endif
 			var intervalStep = ProdBusyCA.IntervalStep(IntervalElapsedOn, lastIntervalTick, world.WorldTick);
 			lastIntervalTick = world.WorldTick;
 			foreach (KeyValuePair<string, int> i in activeUnitIntervals.ToList())
@@ -1819,27 +1847,45 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			// NW-REGRESS-01 fix 1 (row harv_paygo): economy first, a harvester takes a shared free slot before the MCV; with the row off the order is the original one.
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("harv_first");
+#endif
 			var harvesterFirst = HarvPaygoOn;
 			if (harvesterFirst && HarvesterTargetOn)
 				TryServeHarvesterTarget(bot);
 
 			// MCV-REBUILD-01: runs first, before the pause votes, the cash floor, the shares and the unit intervals and delays.
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("mcv");
+#endif
 			if (McvRebuildOn)
 				TryRebuildMcv(bot);
 
 			// HARV-01: a harvester below the target starts before the pause votes and the army mix (UnitBuilderBotModuleCA.HarvesterTarget.cs).
 			// Under harv_paygo the call above already ran this visit and this one meets the 25-tick throttle at once.
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("harv");
+#endif
 			if (HarvesterTargetOn)
 				TryServeHarvesterTarget(bot);
 
 			// NW-REGRESS-01 fix 1 (rows harv_paygo, mcv_paygo): the waiting harvester requests, then the waiting construction-MCV request, before the pause votes (UnitBuilderBotModuleCA.NwPaygo.cs).
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("paygo");
+#endif
 			TryServePaygoRequests(bot);
 
 			// UPGRADE-QUEUE-01: runs before the pause votes and the cash floor (see ServeUpgradeQueues for what it keeps).
 			// No period and no re-check delay (user rule: no delay): every bot visit looks at every served queue.
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("upgrade");
+#endif
 			if (UpgradeServiceOn)
 				ServeUpgradeQueues(bot);
 
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("gate");
+#endif
 			var baseBuilderPause = requestPause.FirstOrDefault(rp => ReferenceEquals(rp, baseBuilder));
 
 			// PROD-IDLE item-aware cap: under the fair service a cap that says which items it counts stops only those
@@ -1884,6 +1930,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (buildCalls.Call(clock.VisitTick, clock.Elapsed, FeedbackTime + Info.UnitBuilderInterval))
 			{
+#if CAMEO_DEV_LOGGING
+				ubPhases.Next("composition");
+#endif
 				visitGapTicks = lastPassTick < 0 ? 0 : world.WorldTick - lastPassTick;
 				lastPassTick = world.WorldTick;
 				CatPass(visitGapTicks); // INF-STARVE-01, DEV only
@@ -1896,10 +1945,16 @@ namespace OpenRA.Mods.CA.Traits
 				// request scan and every category visit this pass — no call site can
 				// oversubscribe a slot, cash or headroom another site already claimed.
 				// Discarded when the pass ends; nothing durable. Flag off never allocates.
+#if CAMEO_DEV_LOGGING
+				ubPhases.Next("batch");
+#endif
 				var batch = FairService ? new ProducerServiceBatch(CashLedger.Bank(playerResources)) : null;
 				SeedBatchWithPaygoStarts(batch); // CR-009: the recovery / paygo starts of this visit already hold their slots
 				CashLedgerRow(); // CONSOLIDATE-03 P2 (b), DEV only
 
+#if CAMEO_DEV_LOGGING
+				ubPhases.Next("intents");
+#endif
 				if (FairService && buildIntents.HasWaiting)
 				{
 					// U1 (service-contract §4): every pending external request is examined
@@ -1950,6 +2005,9 @@ namespace OpenRA.Mods.CA.Traits
 				// §12.14 PL-1: a trailing Steamroller lead relaxes both cash floors
 				// toward spending sooner — at target (or leads off) the multiplier
 				// is 1 and the floors are unchanged.
+#if CAMEO_DEV_LOGGING
+				ubPhases.Next("cash");
+#endif
 				var cashLean = BotPersonalityLeads.Lean(leadProviders, "steamroller");
 
 				// Don't produce if we don't have enough cash
@@ -1968,6 +2026,9 @@ namespace OpenRA.Mods.CA.Traits
 					currentQueueIndex = ProdBusyCA.RotateStart(currentQueueIndex, Info.UnitQueues.Length);
 
 				// UNIT-MIX-01: a category below its value floor is served first this pass (same batch, same cash and unit rules); the rotation below goes on after it.
+#if CAMEO_DEV_LOGGING
+				ubPhases.Next("mix");
+#endif
 				if (UnitMixOn)
 					foreach (var queueType in UnitMixDeficitQueues().ToList())
 						BuildUnit(bot, queueType, idleUnitCount < IdleUnitsLimit, false,
@@ -1975,6 +2036,9 @@ namespace OpenRA.Mods.CA.Traits
 
 				// CONSOLIDATE-01 C8: with ub_first_item_round the category loop runs twice. Round 1 gives every queue its FIRST item (a 4-deep tank queue can no longer take
 				// four items before infantry has one); round 2 is today's loop and fills the depth. Round 1 restores the rotation cursors, so the pass rotates exactly once.
+#if CAMEO_DEV_LOGGING
+				ubPhases.Next("round");
+#endif
 				if (FirstItemRoundOn)
 				{
 					var firstRoundStopped = false;
@@ -2006,6 +2070,9 @@ namespace OpenRA.Mods.CA.Traits
 						return;
 				}
 
+#if CAMEO_DEV_LOGGING
+				ubPhases.Next("categories");
+#endif
 				ServeCategories();
 
 				// Returns true when StopCategorySweep ended the sweep (the cash bar), false when every category was served.
@@ -3349,6 +3416,10 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					SetUnitInterval(name);
 					EmitIntentProduction(bot, queue.Actor, intent);
+#if CAMEO_DEV_LOGGING
+					if (paygoMcv)
+						McvDelayGateSnapshot(name, queue);
+#endif
 					NotifyStarted(name, queue.Info.Type);
 					if (paygoMcv)
 						mcvStartTick = world.WorldTick; // the same start stamp as the rebuild step and the paygo request step: a second MCV request this visit or the next 30 ticks sees this one as in production
@@ -3655,9 +3726,17 @@ namespace OpenRA.Mods.CA.Traits
 			if (replacementMap == null)
 				return null;
 
-			var buildable = queue.BuildableItems().Select(b => b.Name).ToHashSet(StringComparer.Ordinal);
+			var plans = ReferenceEquals(table, Info.UnitsToBuild) ? rollReplacementPlans : replacementMap.MappedPlans(table.Keys);
+			if (plans == null || plans.Length == 0)
+				return null;
+
+			var buildable = rollReplacementNames;
+			buildable.Clear();
+			foreach (var item in queue.BuildableItems())
+				buildable.Add(item.Name);
+
 			Dictionary<string, int> handed = null;
-			foreach (var planned in table.Keys)
+			foreach (var planned in plans)
 			{
 				var target = replacementMap.FirstBuildableReplacement(planned, buildable);
 				if (target == null)

@@ -180,6 +180,10 @@ namespace OpenRA.Mods.Cameo.Test
 				Set(Manager, "Squads", new SquadRoster<SquadCA>(s => s.Units.Record(), s => s.Units.Forget()));
 				SetNew(Manager, "unitsHangingAroundTheBase", "activeUnits", "claimedBySquads", "heldBySquadsScratch", "squadUnitsScratch", "squadMissions", "fireUnits",
 					"drainingUnits", "cachedUnitValues", "teamPushSyncOffered", "teamPushSyncPlans", "teamPushSyncAbsent", "Members");
+#if CAMEO_DEV_LOGGING
+				// M9.03 G3: the DEV wave credit notes the members at the rally in a fixed array. A shell object runs no field initializer, so the fixture makes it like the class does.
+				Set(Manager, "waveRead", Array.CreateInstance(Field(Manager, "waveRead").FieldType.GetElementType(), WaveBarValueAware.MaxFloor));
+#endif
 				if (door)
 					ArmDoor();
 			}

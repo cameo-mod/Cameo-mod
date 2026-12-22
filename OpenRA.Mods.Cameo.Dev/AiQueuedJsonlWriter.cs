@@ -37,7 +37,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		bool closed;
 
 		internal AiQueuedJsonlWriter(string fileName, string writer,
-			long byteLimit = AiEconomyHealthLogWriter.MaximumFileBytes, int recordLimit = AiEconomyHealthLogWriter.MaximumRecords)
+			long byteLimit = AiEconomyHealthLogWriter.MaximumFileBytes, int recordLimit = AiEconomyHealthLogWriter.MaximumRecords, AiLogStreamReceipt receipt = null)
 		{
 			if (byteLimit < 1 || recordLimit < 1)
 				throw new ArgumentOutOfRangeException(nameof(byteLimit));
@@ -51,7 +51,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			// Exclusive create: existing evidence is never overwritten (same rule as the synchronous writer).
 			using (new FileStream(Path.Combine(directory, fileName), FileMode.CreateNew, FileAccess.Write, FileShare.Read)) { }
-			appender = new AiLogFileAppender(fileName, writer);
+			appender = new AiLogFileAppender(fileName, writer, receipt);
 			Debug.Assert(appender.FilePath == Path.Combine(directory, fileName), "queued writer: create and append paths diverged");
 			queueFailuresAtStart = AiLogWriteQueue.Shared.Failed;
 		}

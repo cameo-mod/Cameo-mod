@@ -58,7 +58,7 @@ class TechSpeedFloorRowTest(unittest.TestCase):
         scopes = set(self.row['scope_keys'].split(','))
         self.assertLessEqual(scopes, ALLOWED_SCOPES)
         self.assertEqual(self.row['switch'], 'unscheduled', 'the row is not wired to a switch yet')
-        self.assertEqual(self.row['state'], 'wired_inert_without_provider')
+        self.assertEqual(self.row['state'], 'frozen_until_training_gate')
 
     def test_header_no_longer_claims_values_are_frozen_at_match_start(self):
         header = chr(10).join(line for line in self.text.splitlines()[:6] if line.startswith('#'))

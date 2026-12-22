@@ -80,6 +80,10 @@ namespace OpenRA.Mods.CA.Traits
 		// Every world tick, on the bot's host only (the bot is set by BotEnabled, which runs nowhere else). With no call or start open it is a few field reads and allocates nothing.
 		void ITick.Tick(Actor self)
 		{
+#if CAMEO_DEV_LOGGING
+			if (waveGroup != null)
+				WaveCheck();
+#endif
 			if (bot == null || !Info.TeamPushSync || IsTraitDisabled || World.IsLoadingGameSave)
 				return;
 
@@ -265,6 +269,10 @@ namespace OpenRA.Mods.CA.Traits
 					if (!TeamPushSyncAtRally(order, u.Actor, rally))
 						continue;
 
+#if CAMEO_DEV_LOGGING
+					if (seat.Arrived < WaveCap)
+						waveRead[seat.Arrived] = new WaveMember(u.Actor.ActorID, u.Actor.Generation);
+#endif
 					seat.Arrived++;
 					seat.ArrivedValue += value;
 				}
@@ -325,6 +333,10 @@ namespace OpenRA.Mods.CA.Traits
 			var (minUnits, minValue) = WaveMinActive ? WaveMinBars() : (0, 0);
 			var strong = units > 0 && (order.AllIn || !TeamLeadPushBarOn || TeamLeadCA.PushBarPassed(units, value, Info.TeamLeadJoinMinUnits, minUnits, minValue));
 			var verdict = TeamPushSyncCA.Decide(now, order.SyncDeadline, waited, strong);
+#if CAMEO_DEV_LOGGING
+			if (verdict == TeamPushSyncCA.Verdict.Go)
+				WaveGate(order, seats, units, minUnits);
+#endif
 			if (verdict == TeamPushSyncCA.Verdict.Go)
 				return false;
 
@@ -580,6 +592,7 @@ namespace OpenRA.Mods.CA.Traits
 			var to = going.Target.Type != TargetType.Invalid ? going.Target.CenterPosition : order.Target;
 			SquadOrderDoor.Issue(bot, new Order("AttackMove", null, Target.FromCell(World, World.Map.CellContaining(to)), false, groupedActors: free.Select(u => u.Actor).ToArray()));
 #if CAMEO_DEV_LOGGING
+			WaveDepart(order, going, atStart);
 			if (atStart)
 				JoinRecorder?.FollowLast(order.Seq, order.SyncEpochTick);
 #endif

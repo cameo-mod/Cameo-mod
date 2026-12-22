@@ -1,0 +1,89 @@
+"""The same registry holds frozen estimates in the CLI and private DEV preview."""
+import contextlib
+import io
+import json
+import tempfile
+import unittest
+from dataclasses import replace
+from pathlib import Path
+from unittest.mock import patch
+
+import test_validate_learn_all_receipt_m906_v2 as inputs
+import fit_learn_all as fitter
+import m906_candidate_preview as preview
+from fitter_receipt import receipt_for
+
+FROZEN = "tactics.cycling.withdraw_hp_permille"
+LEGACY = "CrawlLossMemory"
+CANONICAL = "bb.crawl_loss_memory"
+ACTIVE = "army.engage_line_permille"
+
+
+def parent_text():
+    return ("BotLearnAll:\n\tVersion: 1\n"
+            f"\tKnob@any__{FROZEN}:\n\t\tGlobal: 1400\n\t\tOwn@a: 1450\n"
+            "\t\tEnemy@b: 1500\n\t\tStyle@rush: 1600\n"
+            f"\tKnob@any__{LEGACY}:\n\t\tGlobal: 1375\n")
+
+
+def records():
+    rows = [inputs.evidence(index) for index in (1, 4)]
+    for row in rows:
+        row["knobs"].extend({"knob": key, "signal": 0.75} for key in (FROZEN, CANONICAL))
+    return rows
+
+
+class RegistryFreezeTests(unittest.TestCase):
+    def assert_frozen_values(self, table):
+        original = fitter.parse_text_strict(parent_text())
+        for key in (FROZEN, LEGACY):
+            before, after = original.personalities["any"][key], table.personalities["any"][key]
+            self.assertEqual((after.global_, after.own, after.enemy, after.style),
+                             (before.global_, before.own, before.enemy, before.style))
+        self.assertNotIn(CANONICAL, table.personalities["any"])
+        self.assertEqual({key.rsplit("|", 1)[-1] for key in table.applied}, {ACTIVE})
+
+    def test_cli_reports_and_preserves_a_frozen_row_while_an_active_row_steps(self):
+        with tempfile.TemporaryDirectory() as work:
+            snapshot = Path(work) / "learn_all.yaml"
+            exposure = Path(work) / "exposure.jsonl"
+            snapshot.write_text(parent_text(), encoding="utf-8")
+            exposure.write_bytes(inputs.lines(records()))
+            err = io.StringIO()
+            args = ["--snapshot", str(snapshot), "--exposures", str(exposure),
+                    "--receipt", receipt_for([str(exposure)])]
+            with contextlib.redirect_stderr(err):
+                self.assertEqual(fitter.main(args), 0)
+                once = snapshot.read_bytes()
+                self.assertEqual(fitter.main(args), 0)
+            self.assertIn(FROZEN, err.getvalue())
+            self.assertIn(CANONICAL, err.getvalue())
+            self.assertEqual(snapshot.read_bytes(), once)
+            self.assert_frozen_values(fitter.parse_text_strict(once.decode("utf-8")))
+
+    def test_candidate_uses_the_same_registry_filter_and_applied_key_set(self):
+        facts = inputs.sealed()
+        facts["exposure"] = inputs.lines(records())
+        facts["end"] = replace(facts["end"], exposure_sha256=inputs.digest(facts["exposure"]))
+        parent = parent_text().encode("utf-8")
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            draft = preview.prepare_candidate(
+                **facts, receipt=inputs.gate.prepare_receipt(**facts), working_parent=parent,
+                expected_parent_sha256=inputs.digest(parent), slot_id="first", attempt_number=1, completed=())
+        self.assert_frozen_values(fitter.parse_text_strict(draft.candidate.decode("utf-8")))
+        self.assertEqual({key.rsplit("|", 1)[-1] for key in draft.added_applied}, {ACTIVE})
+        self.assertIn(FROZEN, err.getvalue())
+
+    def test_frozen_legacy_alias_is_not_an_allowed_signal_or_seed(self):
+        rows = records()
+        rows[0]["knobs"] = [{"knob": LEGACY, "signal": 0.5}]
+        with contextlib.redirect_stderr(io.StringIO()):
+            filtered, seeds = fitter.training_inputs(rows)
+        self.assertEqual(filtered[0]["knobs"], [])
+        self.assertNotIn(CANONICAL, seeds)
+
+    def test_missing_registry_fails_closed(self):
+        with (tempfile.TemporaryDirectory() as work, patch.object(fitter, "REGISTRY", Path(work) / "missing.yaml"),
+              self.assertRaisesRegex(fitter.SnapshotError, "registry unreadable")):
+            fitter.training_inputs(records())

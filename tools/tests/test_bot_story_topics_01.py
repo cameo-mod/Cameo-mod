@@ -64,5 +64,12 @@ class BotStoryTopicsTest(unittest.TestCase):
         self.assertEqual(dict(hist[2]), {"squad_fire:retreat": 1})
 
 
+    def test_mcv_delay_gate_emission_is_counted_once(self):
+        row = {"kind": "decision", "seat": 2, "module": "unit_builder", "topic": "mcv_delay_gate_pass", "reason": "order_emitted", "stage": "order_emitted"}
+        hist = bot_story.reason_histogram([row])
+        self.assertEqual(hist[2]["mcv_delay_gate_pass:order_emitted"], 1)
+        self.assertEqual(sum(hist[2].values()), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

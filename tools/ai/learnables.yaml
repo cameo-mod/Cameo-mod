@@ -60,7 +60,7 @@ learnables:
         owner: BotLimits.cs:BotLimits; SquadManagerBotModuleCA.cs:SquadManagerBotModuleCA
         bounds: min=25,max=100,safety_floor=25,unit=retreat_multiplier_percent
         feature_schema: E.seen_force_ratio,E.seen_defences,E.urgency,map_features,squad_type,phase
-        credit_metric: median_predicted_force_ratio
+        credit_metric: observed_start_force_ratio_cutoff_from_labelled_engagements
         method: bayesian_smooth_threshold
         scope_keys: faction,matchup,doctrine,map_feature_vector,squad_type,phase
         fitter: tools/ai/fit_fight_learning.py
@@ -948,6 +948,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     harv.income_edge_margin_permille:
         rank: 333
         name: Harvester income edge over the observed enemy, per mille (HARV-VALUE-02, ablation row harv_income_edge_01; USER 12-14 "slightly more income than the enemy"; floor 1000 = parity, prior 1200 issued by the Orchestrator 12-14; design prior, not measured)
@@ -1068,6 +1069,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     tp.alloc_horizon_ticks:
         rank: 61
         name: TARGET-PRIO plan horizon H in ticks, a volley landing later is not planned (TARGET_PRIO_06 section 8, ablation row tp_alloc)
@@ -1309,6 +1311,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: frozen_until_training_gate
+        activation_note: The T8 armed resolver scales prior 3 and clamps to 1..6; the off-path zero is a sentinel outside the resolver. Frozen pending signal and accepted read proof.
     gf.window_cells:
         rank: 83
         name: "Cells either side of the lead where the flank score falls to 0 (GARRISON-FLANK-01, ablation row gc_flank_01; provisional rank)"
@@ -1339,6 +1342,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     gf.side_cells:
         rank: 84
         name: "Cells beside the crawl axis where the flank score falls to 0 (GARRISON-FLANK-01, ablation row gc_flank_01; provisional rank)"
@@ -1579,6 +1583,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     crawl.front_cover_radius_cells:
         rank: 312
         name: Radius (cells) inside which own armed buildings count as cover for the crawl's safety gate, at the frontier and at the aim of the next link (CRAWL FULL COMMIT S3 D5 iv, ablation rows crawl_safety and crawl_cover_aim)
@@ -1594,6 +1599,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     crawl.contest_line_permille:
         rank: 89
         name: Engage line, per mille of the observed enemy strength at an enemy-settled field the own army must reach for the crawl to contest the field instead of yielding it (CRAWL-LEARN-01 F6d, ablation row crawl_contest; prior = the OUTMATCH engagement commit 1100 + 20 (r + 1) with r the difficulty rank)
@@ -1746,6 +1752,7 @@ learnables:
         sample_floor: 1 game
         switch: ER_route_retry
         state: wired_awaiting_artifact
+        activation_note: The reader scales a positive prior. No T8 producer for this key was identified.
     engineer.route_retry_cap:
         rank: 152
         name: "Engineer route retry cap: the longest wait after a capture route is refused (C7 slice (b)). The wait doubles with each refusal up to this cap; a refused site is never dropped. Prior only until a snapshot is committed."
@@ -1760,7 +1767,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: ER_route_retry
-        state: wired_awaiting_artifact
+        state: frozen_until_training_gate
     engineer.route_exposed_cells:
         rank: 153
         name: "Engineer safe route exposure limit: how many cells of a capture route may lie under fire before the route is refused (C7 slice (b) route gate and the reroute check). The mode (MaxExposedRouteCells below zero or not) stays on the config. Prior only until a snapshot is committed."
@@ -1775,7 +1782,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: ER_route_retry
-        state: wired_awaiting_artifact
+        state: frozen_until_training_gate
     tech_contest.escort_speed_floor:
         rank: 100
         name: "Tech contest escort speed floor: the minimum speed of the anti-infantry escort, learned per faction; the escort is the cheapest buildable ground unit that attacks infantry and meets this floor (TECH-CONTEST-01 S4c, pinned selection PickContestGroup; ablation row tc_capture_all, not yet wired)"
@@ -1790,7 +1797,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     army.engage_line_permille:
         rank: 101
         name: "The ONE engage line, per mille of the enemy observed at the objective, that the own strength able to reach it must meet to engage (S11 ENGAGE-QUOTE, pending/S11_ENGAGE_QUOTE_DESIGN_01.md 164e6f17, Fable PASS C1-C3; read by the team blob F1d, ablation row tl_engage_line; the crawl contest F6d switches to it in its own commit 2; prior = tier line 1100 + 20 (r + 1), Hard 1220)"
@@ -1807,6 +1814,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     ga.w_flank:
         rank: 110
         name: "Weight of the crawl-axis flank part in a garrison's claim value, per mille (GARRISON-ALL, ablation row gc_all_01; provisional rank)"
@@ -1942,6 +1950,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     sq.duty_claim_ttl_ticks:
         rank: 103
         name: "Ticks after which a squad-manager duty claim with no team order and no known squad no longer holds its unit (ARMY-ONE-ISSUER-01 B1, ablation row sq_rank_enforce; pending/ARMY_ONE_ISSUER_01_DESIGN_02.md section 1.5). Credit: a refusal that ends in a TTL release shrinks it; a TTL release followed by the old holder re-claiming the unit within 250 ticks grows it."
@@ -1972,6 +1981,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     transport.landing_craft_pool:
         rank: 151
         name: "Landing-craft pool cap (physical + queued + requested craft) of a bot that plans transports on the shared world topology, with no live Frans strategic map (BOT-WORLD-MODEL-01 step 3 S3a, design 04 section 4.4 ruling Q3, ablation row transport_topology). Start value 1; 3 = the code default MaximumLandingCraftPool; 0 = no landing craft. A bot with a live Frans map does not read it and keeps its mounted pool. FROZEN: read-only at the start value until the training gate; S3a records only the transport outcome rows, and S3b adds the producer of the credit rows. Never reset"
@@ -2018,6 +2028,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     power.target_margin:
         rank: 123
         name: Learned multiplier for the base-builder additive power reserve prior
@@ -2034,6 +2045,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     tp.sec_horizon_ticks:
         rank: 270
         name: TARGET-PRIO secondary horizon in ticks, the longest wait (move-in, reload, flight) a free shooter's secondary volley may take (FOCUS-FIRE P0 part B, ablation row tp_secondary)
@@ -2063,7 +2075,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: raid_path_threat
-        state: wired_awaiting_artifact
+        state: frozen_until_training_gate
     raid.lost_recon:
         rank: 271
         name: "Raid harvest signal raid.lost_recon (reacquire time after a lost raid target (budget used up = -200)); prior 400 ticks, bounds 100..1200 ticks; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
@@ -2730,7 +2742,8 @@ learnables:
         rank: 401
         name: "READY-refinery hold window: ticks a finished refinery waits before the release (cancel and refund) when no legal cell exists (REF-SITELESS-01, Orchestrator ruling B'); design prior 250, not measured"
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/RefinerySiteSearch.cs:RefinerySiteSearch
-        knob: RefinerySitelessHoldTicks
+        knob: ref.siteless_hold_ticks
+        seed_from: RefinerySitelessHoldTicks
         bounds: min=60,max=2000,safety_floor=60,unit=ticks
         prior: 250
         feature_schema: S.refinery_site_rows,E.outcome,personality
@@ -2741,6 +2754,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: frozen_until_training_gate
+        activation_note: The reader uses this exact registry key. Frozen pending direction and accepted read proof.
     bb.prod_headroom_enter_permille:
         rank: 341
         name: "Supply-to-capacity ratio in permille at which the production headroom opens Surplus: income plus the spendable bank share per window against what the busy unit queues spend plus the pending production buildings (PROD-OPENER-01, ablation row econ_headroom_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
@@ -2803,6 +2817,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: frozen_until_training_gate
+        activation_note: The T8 resolver adds the configured window prior before scaling and subtracts it afterward, so the zero grace prior can move. A full sampling window is still required. Frozen pending signal and accepted read proof.
     bb.bq_order_window_ticks:
         rank: 345
         name: "Ticks after which a production want that cannot start (no space, every type at its limit) no longer holds the crawl link back in the Building queue; the hold also ends the moment a production building is in flight (BQ-ORDER-01, ablation row bq_order_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
@@ -2878,6 +2893,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     air.bomber_aa_risk_weight_permille:
         rank: 353
         name: "Permille weight of the route AA risk in the bomber damage score (AIR-BOMBER-DAMAGE-01, rank 353; design prior, not measured)"
@@ -2893,6 +2909,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     raid.guerrilla_cost_ceiling_permille:
         rank: 389
         name: "Permille of the median buildable mobile ground unit cost that a guerrilla raider or harasser may cost (RAIDER-ELIG-01, rank 389; design prior, not measured)"
@@ -2953,6 +2970,7 @@ learnables:
         sample_floor: 1 game
         switch: arb_feed_cover
         state: frozen_until_training_gate
+        activation_note: No T8 bot call to ArbiterFeedCA. The helper and declared prior do not establish an effective learned reader.
     arb.cover_decay_ticks:
         rank: 355
         name: "ARBITER-FEED-01 R1 (row arb_feed_cover): ticks over which the cover margin falls from the sizing margin to its floor inside one refusal episode. Prior 3000."
@@ -2968,6 +2986,7 @@ learnables:
         sample_floor: 1 game
         switch: arb_feed_cover
         state: frozen_until_training_gate
+        activation_note: No T8 bot call to ArbiterFeedCA. The helper and declared prior do not establish an effective learned reader.
     arb.exit_share_milli:
         rank: 356
         name: "ARBITER-FEED-01 R2 (row arb_feed_bar_exit): the engage line over the remembered enemy estimate that the value exit lowers the wave bar to, per mille. Prior 1500."
@@ -2983,6 +3002,7 @@ learnables:
         sample_floor: 1 game
         switch: arb_feed_bar_exit
         state: frozen_until_training_gate
+        activation_note: No T8 bot call to ArbiterFeedCA. The helper and declared prior do not establish an effective learned reader.
     arb.bar_decay_ticks:
         rank: 357
         name: "ARBITER-FEED-01 R2 (row arb_feed_bar_exit): the no-order onset after which the time exit scales the tier bar down, and the ticks over which it reaches its floor. Prior 3000."
@@ -2998,6 +3018,7 @@ learnables:
         sample_floor: 1 game
         switch: arb_feed_bar_exit
         state: frozen_until_training_gate
+        activation_note: No T8 bot call to ArbiterFeedCA. The helper and declared prior do not establish an effective learned reader.
     arb.bar_floor_milli:
         rank: 358
         name: "ARBITER-FEED-01 R2 (row arb_feed_bar_exit): the share of the tier bar the time exit scales down to, per mille. Prior 500."
@@ -3013,6 +3034,7 @@ learnables:
         sample_floor: 1 game
         switch: arb_feed_bar_exit
         state: frozen_until_training_gate
+        activation_note: No T8 bot call to ArbiterFeedCA. The helper and declared prior do not establish an effective learned reader.
     prot.leash_milli:
         rank: 390
         name: "PROTECT-LEASH-01 (row protect_leash): the leash of a Protection squad as a permille of the own base's spread (the core radius), measured from the nearest own base building. Prior 1800."
@@ -3208,6 +3230,7 @@ learnables:
         sample_floor: 1 game
         switch: cycling_counter
         state: frozen_until_training_gate
+        activation_note: T8 emits a paired mask-versus-pursuit outcome through CyclingCredit. Both sides need samples. Causal direction at the HP boundary and accepted next-read evidence remain open.
     def_lanes.entry_weight:
         rank: 420
         name: "Weight of a newly screened entry (DEF-LANE-LOCAL-01)"
@@ -3268,6 +3291,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: frozen_until_training_gate
+        activation_note: No T8 reader for this key. The owner is a planned consumer.
     eng.sneak_loss_backoff_pct:
         rank: 456
         name: Engineer reconnaissance loss retry multiplier
@@ -3347,7 +3371,8 @@ learnables:
         rank: 458
         name: "Minimum squared distance gain for crawl ranking"
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlNowaste.cs:BaseBuilderQueueManagerCA
-        knob: CrawlMinimumGain
+        knob: bb.crawl_minimum_gain
+        seed_from: CrawlMinimumGain
         bounds: min=1,max=1024,safety_floor=1,unit=cells_squared
         prior: 1
         feature_schema: S.crawl_minimum_gain
@@ -3358,11 +3383,13 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: frozen_until_training_gate
+        activation_note: The reader uses this exact registry key. Frozen pending direction and accepted read proof.
     bb.crawl_loss_memory:
         rank: 464
         name: "Own destroyed structure site memory in ticks"
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlNowaste.cs:BaseBuilderQueueManagerCA
-        knob: CrawlLossMemory
+        knob: bb.crawl_loss_memory
+        seed_from: CrawlLossMemory
         bounds: min=1,max=65535,safety_floor=1,unit=ticks
         prior: 750
         feature_schema: S.crawl_loss_memory
@@ -3373,11 +3400,13 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: frozen_until_training_gate
+        activation_note: The reader uses this exact registry key. Frozen pending direction and accepted read proof.
     bb.crawl_loss_radius:
         rank: 465
         name: "Own destroyed structure exposure radius in cells"
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlNowaste.cs:BaseBuilderQueueManagerCA
-        knob: CrawlLossRadius
+        knob: bb.crawl_loss_radius
+        seed_from: CrawlLossRadius
         bounds: min=0,max=2,safety_floor=0,unit=cells
         prior: 1
         feature_schema: S.crawl_loss_radius
@@ -3388,11 +3417,13 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: frozen_until_training_gate
+        activation_note: The reader uses this exact registry key. Frozen pending direction and accepted read proof.
     bb.crawl_rank_visits:
         rank: 459
         name: "Visit limit for optional crawl placement ranking"
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlNowaste.cs:BaseBuilderQueueManagerCA
-        knob: CrawlRankVisits
+        knob: bb.crawl_rank_visits
+        seed_from: CrawlRankVisits
         bounds: min=1,max=64,safety_floor=1,unit=visits
         prior: 4
         feature_schema: S.crawl_rank_visits
@@ -3403,11 +3434,13 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: frozen_until_training_gate
+        activation_note: The reader uses this exact registry key. Frozen pending direction and accepted read proof.
     bb.place_anywhere_cells_per_tick:
         rank: 457
         name: "Native READY placement cursor work per Lane C grant (PERF-N4). Design prior 32; hard cap 64"
         owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.PlaceAnywhere01.cs:BaseBuilderQueueManagerCA
-        knob: PlaceAnywhereCellsPerTick
+        knob: bb.place_anywhere_cells_per_tick
+        seed_from: PlaceAnywhereCellsPerTick
         bounds: min=8,max=64,safety_floor=8,unit=cells
         prior: 32
         feature_schema: S.place_anywhere_scan_work
@@ -3418,6 +3451,7 @@ learnables:
         sample_floor: 1 game
         switch: perf_bb_one_scan_per_tick
         state: frozen_until_training_gate
+        activation_note: The reader uses this exact registry key. Frozen pending direction and accepted read proof.
     repair.max_wait_ticks:
         rank: 468
         name: "REPAIR-USE-01: ticks a queued unit may wait for the pad before it is overdue and goes first (anti-starvation); a slow far unit is never passed over for good"

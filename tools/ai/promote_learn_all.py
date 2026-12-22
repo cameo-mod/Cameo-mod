@@ -13,25 +13,28 @@ Gates (each failure leaves the accepted file untouched; exit code in brackets):
       LEARN_COUNCIL step 5a: the v2 keys too: every MapW@ key, the Champion entry and the FeatureContract entry must stay; FeatureContract may change only
       while the accepted snapshot holds no MapW key;
   [4] nothing new: the candidate is byte-identical to the accepted file, or holds no knob at all (an empty snapshot never replaces a learned one);
+  [6] the candidate or accepted parent bytes differ from the operator-approved SHA-256 pins;
   [5] PR-6 (LEARN_COUNCIL addendum 01 D6): a `Champion: A5` candidate needs the DEV R side file (--r-state, default learn_council_r_state.yaml next to the
       candidate) under the candidate's FeatureContract, and every (table, knob) that carries MapW must have more distinct evidence maps than d.
 A missing accepted file is the one first-use case (the candidate becomes the accepted snapshot). The prior accepted file is kept next to the candidate as
 learn_all.accepted.before.<LastSeq>.yaml (never overwritten) and the decision is appended to learn_all_promote.log next to the candidate.
 
-Usage: python tools/ai/promote_learn_all.py --candidate <work>/learn_all.yaml [--accepted mods/cameo/ai/learned/learn_all.yaml] [--dry-run]
+Usage: python tools/ai/promote_learn_all.py --candidate <work>/learn_all.yaml --approved-candidate-sha256 <hash> --approved-parent-sha256 <hash-or-absent> [--accepted <snapshot>] [--dry-run]
 """
 import argparse
 import datetime
+import hashlib
 import os
 import sys
+import tempfile
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fit_learn_all as f  # noqa: E402
 
 
-def read(path):
-    with open(path, "r", encoding="utf-8") as handle:
-        return handle.read()
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
 
 
 def history_loss(old, new):
@@ -97,12 +100,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--candidate", required=True)
     ap.add_argument("--accepted", default=f.DEFAULT_SNAPSHOT)
+    ap.add_argument("--approved-candidate-sha256", required=True)
+    ap.add_argument("--approved-parent-sha256", required=True, help="approved accepted SHA-256, or absent on first use")
     ap.add_argument("--r-state", default=None, help="the DEV R side file (learn_council_r_state.yaml); read only for a Champion: A5 candidate (PR-6); default: next to the candidate")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
     candidate_path = os.path.normpath(args.candidate)
-    accepted_path = os.path.normpath(args.accepted)
+    accepted_path = os.path.realpath(args.accepted)
     folder = os.path.dirname(os.path.abspath(candidate_path))
     log_path = os.path.join(folder, "learn_all_promote.log")
 
@@ -115,23 +120,47 @@ def main(argv=None):
         log("REFUSED exit=%d %s" % (code, message))
         return code
 
+    if args.dry_run:
+        return promote(args, candidate_path, accepted_path, folder, log, refuse)
     try:
-        new_text = read(candidate_path)
+        lock = f.acquire_lock(accepted_path + ".promote.lock", f.LOCK_WAIT_SECONDS)
+    except (OSError, f.LockBusy) as exc:
+        return refuse(8, "refused: cannot lock the accepted snapshot (%s)" % exc)
+    try:
+        return promote(args, candidate_path, accepted_path, folder, log, refuse)
+    finally:
+        f.release_lock(lock)
+
+
+def promote(args, candidate_path, accepted_path, folder, log, refuse):
+    try:
+        new_bytes = Path(candidate_path).read_bytes()
+        if digest(new_bytes) != args.approved_candidate_sha256.lower():
+            return refuse(6, "refused: candidate SHA-256 differs from approval")
+        new_text = new_bytes.decode("utf-8")
         new = f.parse_text_strict(new_text)
-    except (OSError, f.SnapshotError) as exc:
+    except (OSError, UnicodeError, f.SnapshotError) as exc:
         return refuse(2, "refused: the candidate %s is not a valid snapshot (%s)" % (candidate_path, exc))
 
-    old_text, old = None, None
-    if os.path.exists(accepted_path):
+    old_bytes, old = None, None
+    try:
+        old_bytes = Path(accepted_path).read_bytes()
+    except FileNotFoundError:
+        pass
+    except OSError as exc:
+        return refuse(2, "refused: cannot read the accepted snapshot (%s)" % exc)
+    parent = digest(old_bytes) if old_bytes is not None else "absent"
+    if parent != args.approved_parent_sha256.lower():
+        return refuse(6, "refused: accepted SHA-256 differs from the approved parent")
+    if old_bytes is not None:
         try:
-            old_text = read(accepted_path)
-            old = f.parse_text_strict(old_text)
-        except (OSError, f.SnapshotError) as exc:
+            old = f.parse_text_strict(old_bytes.decode("utf-8"))
+        except (UnicodeError, f.SnapshotError) as exc:
             return refuse(2, "refused: the accepted snapshot %s is not valid (%s); it was left untouched" % (accepted_path, exc))
 
     if knob_count(new) == 0:
         return refuse(4, "refused: the candidate holds no knob (an empty snapshot never replaces a learned one)")
-    if old_text is not None and old_text == new_text:
+    if old_bytes == new_bytes:
         return refuse(4, "refused: the candidate is identical to the accepted snapshot (nothing new)")
     if old is not None:
         loss = history_loss(old, new)
@@ -145,21 +174,30 @@ def main(argv=None):
         print("would promote %s -> %s (LastSeq %s, %d knobs)" % (candidate_path, accepted_path, new.last_seq, knob_count(new)))
         return 0
 
-    if old_text is not None:
-        backup = os.path.join(folder, "learn_all.accepted.before.%s.yaml" % old.last_seq)
-        if os.path.exists(backup):
-            return refuse(3, "refused: %s already exists (a backup is never overwritten)" % backup)
-        with open(backup, "w", encoding="utf-8", newline="\n") as handle:
-            handle.write(old_text)
-    tmp = accepted_path + ".tmp"
+    tmp = None
     try:
-        with open(tmp, "w", encoding="utf-8", newline="\n") as handle:
-            handle.write(new_text)
+        with tempfile.NamedTemporaryFile(mode="wb", prefix=".learn_all.promote.",
+                                         dir=os.path.dirname(accepted_path), delete=False) as handle:
+            tmp = handle.name
+            handle.write(new_bytes)
             handle.flush()
             os.fsync(handle.fileno())
+        if old_bytes is not None:
+            backup = os.path.join(folder, "learn_all.accepted.before.%s.yaml" % old.last_seq)
+            try:
+                with open(backup, "xb") as handle:
+                    handle.write(old_bytes)
+                    handle.flush()
+                    os.fsync(handle.fileno())
+            except FileExistsError:
+                return refuse(3, "refused: %s already exists (a backup is never overwritten)" % backup)
         os.replace(tmp, accepted_path)
+        tmp = None
     except OSError as exc:
         return refuse(2, "refused: the accepted snapshot could not be written (%s); it was left untouched" % exc)
+    finally:
+        if tmp is not None:
+            os.unlink(tmp)
     log("PROMOTED lastseq=%s knobs=%d accepted=%s" % (new.last_seq, knob_count(new), accepted_path))
     print("promoted: LastSeq %s, %d knobs -> %s" % (new.last_seq, knob_count(new), accepted_path))
     return 0

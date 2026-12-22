@@ -296,7 +296,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		// SITE-RELEASE-01: the learned age describes a prolonged hold. Only the existing whole-domain certificate can authorize a no-site cancel.
 		// The window is ref.siteless_hold_ticks in the registry, prior 250.
-		public const string SitelessHoldKnob = "RefinerySitelessHoldTicks";
+		public const string SitelessHoldKnob = "ref.siteless_hold_ticks";
 		public const int SitelessHoldPrior = 250, MinSitelessHold = 60, MaxSitelessHold = 2000;
 
 		int SitelessHoldWindow()

@@ -337,6 +337,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			RefreshHardFloorCensus();
 			var power = PowerArbiter.PowerChange(item);
+#if CAMEO_DEV_LOGGING
+			if (power.Supply > 0 && learnPower?.Active == true)
+				learnPower.Cancel(world.WorldTick);
+#endif
 			var deferredRefinery = Info.RefineryTypes.Contains(item.Name) && !HardFloorFits(power);
 			hardFloorOrders.Add(queue);
 			hardFloorPlantIssued |= power.Supply > power.Demand;

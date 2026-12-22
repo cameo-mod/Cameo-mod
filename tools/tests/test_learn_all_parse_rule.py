@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "ai"))
 sys.path.insert(0, HERE)
 import fit_learn_all as f  # noqa: E402
 import promote_learn_all as p  # noqa: E402
-from fitter_receipt import receipt_for  # noqa: E402
+from fitter_receipt import promotion_args, receipt_for  # noqa: E402
 
 KNOB = "wave_role.frontline"
 
@@ -261,7 +261,7 @@ class PromoterParseRule(unittest.TestCase):
     def promote(self, name, text):
         cand = os.path.join(self.work, name)
         self.write(cand, text)
-        return p.main(["--candidate", cand, "--accepted", self.accepted])
+        return p.main(promotion_args(cand, self.accepted))
 
     def test_pr5_a_candidate_that_drops_an_opaque_key_is_refused(self):
         before = self.read(self.accepted)
@@ -286,7 +286,7 @@ class PromoterParseRule(unittest.TestCase):
         exp = os.path.join(self.work, "exp_g2.jsonl")
         self.write(exp, json.dumps(rec) + "\n")
         self.assertEqual(f.main(["--exposures", exp, "--snapshot", cand, "--receipt", receipt_for([exp])]), 0)
-        self.assertEqual(p.main(["--candidate", cand, "--accepted", self.accepted]), 0, "the fitted v3 candidate keeps every opaque key")
+        self.assertEqual(p.main(promotion_args(cand, self.accepted)), 0, "the fitted v3 candidate keeps every opaque key")
         self.assertEqual(self.read(self.accepted), self.read(cand))
         self.assertEqual(self.read(os.path.join(self.work, "learn_all.accepted.before.7.yaml")), V3.encode("utf-8"))
 

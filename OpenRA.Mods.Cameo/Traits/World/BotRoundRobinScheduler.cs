@@ -60,6 +60,9 @@ namespace OpenRA.Mods.Cameo.Traits
 	}
 
 	public sealed class BotRoundRobinScheduler : ITick, IGameSaveTraitData, INotifyGameLoaded, IGameOver
+#if CAMEO_DEV_LOGGING
+		, INotifyActorDisposing
+#endif
 	{
 		// 11.2: the scheduler's own data is versioned. A newer version refuses the load, naming the version.
 		public const int SchedulerDataVersion = 1;
@@ -68,6 +71,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly BotRoundRobinSchedulerInfo info;
 		bool resolvedFromSave;
 #if CAMEO_DEV_LOGGING
+		BotJitEventsDev jitEvents;
+		void INotifyActorDisposing.Disposing(Actor self) => jitEvents?.Finish();
 		bool loggedFirstRoster;
 		int loggedN = -1;
 #endif
@@ -247,6 +252,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (world.IsLoadingGameSave)
 				return;
 
+#if CAMEO_DEV_LOGGING
+			if (!world.IsGameOver && OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				(jitEvents ??= new BotJitEventsDev()).Mark(world.WorldTick);
+#endif
 			Core.Advance(world.WorldTick);
 		}
 
@@ -254,6 +263,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		void IGameOver.GameOver(World w)
 		{
 #if CAMEO_DEV_LOGGING
+			jitEvents?.Finish();
 			foreach (var seat in Core.Registered)
 			{
 				((SeatBinding)seat.Bot).Bot.FlushModuleTiming();

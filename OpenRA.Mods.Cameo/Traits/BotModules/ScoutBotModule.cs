@@ -208,6 +208,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			world = self.World;
 			player = self.Owner;
+#if CAMEO_DEV_LOGGING
+			if (info.RegionCooloffEnabled)
+				cooloffCredit = new ScoutCooloffCredit();
+#endif
 			unitCannotBeOrdered = a => a == null || a.IsDead || !a.IsInWorld || a.Owner != player;
 		}
 
@@ -308,6 +312,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// OBSERVATION-GAP P0 (row scout_region_cooloff; DELTA_02 K3, DELTA_03 N2/N3, R_OBS_GAP_01 C2): at the retarget (never earlier) the target is judged served
 			// or not; a served region cools for RetargetTicks, an unserved one for the learned cool-off.
 			var cooloffOn = RegionCooloffOn;
+#if CAMEO_DEV_LOGGING
+			cooloffCredit?.ObserveGate(cooloffOn);
+#endif
 			foreach (var scout in scouts.ToArray())
 			{
 				var actor = scout.Actor;
@@ -336,6 +343,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					NoteFrontierAssignment(regions, actor, region, tick);
 
 				taken.Add(region);
+#if CAMEO_DEV_LOGGING
+				if (cooloffOn && cooloffCredit != null)
+				{
+					regionCooloff.TryGet(region, out var priorWindow);
+					cooloffCredit.Assign(region, tick, (long)tick + System.Math.Max(0, Info.RetargetTicks) + System.Math.Max(1, Info.ScanInterval), priorWindow);
+				}
+#endif
 				scoutTargets[actor] = (region, tick);
 				bot.QueueOrder(new Order("Move", actor, Target.FromCell(world, regions.CenterOf(region)), false));
 			}
@@ -808,6 +822,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			frontierState.Clear();
 			frontierMemory.Clear();
 			regionCooloff.Clear();
+#if CAMEO_DEV_LOGGING
+			cooloffCredit?.ResetPending();
+#endif
 		}
 
 		int Staleness(RegionMemory regions, int index, int tick)

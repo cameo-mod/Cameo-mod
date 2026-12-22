@@ -2077,6 +2077,10 @@ namespace OpenRA.Mods.CA.Traits
 			var manager = builders?.FirstOrDefault(m => m != null);
 			return manager != null && manager.BuildingDelayRunning(name);
 		}
+#if CAMEO_DEV_LOGGING
+		internal int BuildingDelayDeadlineForLog(string name) =>
+			builders?.FirstOrDefault(m => m != null)?.BuildingDelayDeadlineForLog(name) ?? -1;
+#endif
 
 		// REFSCAN D-5: the site-first refinery search (TREATMENT); inert while the law provider does not enable it.
 		RefinerySiteSearch refinerySearch;
@@ -2232,6 +2236,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		void ObserveCrawlRemoval(Actor actor)
 		{
+#if CAMEO_DEV_LOGGING
+			if (learnPower?.Active == true && actor.Owner == player && actor.Info.HasTraitInfo<BuildingInfo>())
+				learnPower.Cancel(world.WorldTick);
+#endif
 			if (actor.Owner == player && actor.IsDead && actor.Info.HasTraitInfo<BuildingInfo>())
 				crawlLossAt[actor.Location] = world.WorldTick;
 		}
@@ -2519,6 +2527,13 @@ namespace OpenRA.Mods.CA.Traits
 			CollectTrackedQueues();
 			SamplePayStall();
 			SamplePaidCash();
+			if (learnPower?.Active == true)
+			{
+				if (PlayerPower == null)
+					learnPower.Cancel(world.WorldTick);
+				else
+					learnPower.Sample(world.WorldTick, PlayerPower.PowerProvided, PlayerPower.PowerDrained, PlayerPower.PowerOutageRemainingTicks != 0);
+			}
 #endif
 			BbPerfMark(BbPerfPre);
 			BotTickBody(bot);

@@ -84,3 +84,6 @@ report_td_ra1.html
 
 # Local DEV build output (CameoDev.proj): never commit (96e20128 swept it in once)
 /artifacts/dev-bin/
+
+# M9.06 promotion synchronization is local to the accepted snapshot.
+/mods/cameo/ai/learned/learn_all.yaml.promote.lock

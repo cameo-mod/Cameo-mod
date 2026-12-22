@@ -194,6 +194,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			// JIT-WARM-01: the same counters over every call after tick 10, the fast ones included.
 			public long JitTicksAfter10;
 			public long JitMethodsAfter10;
+			public long TechScans;
+			public long TechBytes;
 		}
 
 		readonly Dictionary<IBotTick, ModuleStat> moduleWindow = [];
@@ -222,6 +224,13 @@ namespace OpenRA.Mods.Cameo.Traits
 			readonly int gen0;
 			readonly int gen1;
 			readonly int gen2;
+			readonly (long Count, long Bytes) tech;
+			public long PauseUs => (GC.GetTotalPauseDuration().Ticks - pauseTicks) / 10;
+			public (long Count, long Bytes) TechDelta()
+			{
+				var end = OpenRA.Mods.Common.Traits.TechTree.ScanTotals;
+				return (end.Count - tech.Count, end.Bytes - tech.Bytes);
+			}
 
 			// PERF-WARMUP-01 (DEV, record only): this thread's JIT counters (System.Runtime.JitInfo, currentThread: true), so a timed span says how much
 			// of it was compiling cold code on the sim thread. Other threads' compiles (tier-1 background, log worker) are not counted.
@@ -230,6 +239,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			GcStamp(long pauseTicks, int gen0, int gen1, int gen2, int jitMethods, long jitTicks)
 			{
+				tech = OpenRA.Mods.Common.Traits.TechTree.ScanTotals;
 				this.pauseTicks = pauseTicks;
 				this.gen0 = gen0;
 				this.gen1 = gen1;
@@ -1257,6 +1267,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			// PERF-WARMUP-01: read once, first thing after the call, and kept for the slow row of the same call (RecordSlowCall), so neither row
 			// counts the recorders' own first-run compiles.
 			lastCallJit = gcStart.DeltaJit();
+			lastPauseUs = gcStart.PauseUs;
+			lastTech = gcStart.TechDelta();
 			var over10 = ticks * 1000 >= 10 * Stopwatch.Frequency ? 1 : 0;
 			var over5 = ticks * 1000 >= 5 * Stopwatch.Frequency;
 
@@ -1268,6 +1280,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			Bump(moduleTotal, t, ticks, over10, over5, after10, allocThread, allocProc, over);
 			if (!over && moduleTotal.TryGetValue(t, out var jitStat))
 			{
+				jitStat.TechScans += lastTech.Count;
+				jitStat.TechBytes += lastTech.Bytes;
 				jitStat.JitTicks += lastCallJit.Ticks;
 				jitStat.JitMethods += lastCallJit.Methods;
 				if (over5 && after10)
@@ -1394,12 +1408,13 @@ namespace OpenRA.Mods.Cameo.Traits
 							"{0} scope=game module={1} total_ms={2:F1} calls={3} max_ms={4:F2} ge10ms={5}"
 							+ " ge5ms={6} ge5ms_after10={7} alloc_kb={8:F0} alloc_max_kb={9:F0} alloc_proc_kb={10:F0} go_calls={11} go_ms={12:F1} go_alloc_kb={13:F0}"
 							+ " jit_ms={14:F1} jit_methods={15} jit_ms_ge5_after10={16:F1}"
-							+ " jit_ms_after10={17:F1} jit_methods_after10={18}",
+							+ " jit_ms_after10={17:F1} jit_methods_after10={18}"
+							+ " tech_scans={19} tech_scan_b={20}",
 							head, m.Name, Ms(m.Stat.Ticks), m.Stat.Calls, Ms(m.Stat.MaxTicks), m.Stat.Over10Ms,
 							m.Stat.Over5Ms, m.Stat.Over5MsAfter10, Kb(m.Stat.AllocBytes), Kb(m.Stat.AllocMaxBytes), Kb(m.Stat.AllocProcBytes),
 							m.Stat.GoCalls, Ms(m.Stat.GoTicks), Kb(m.Stat.GoAllocBytes),
 							TimeSpan.FromTicks(m.Stat.JitTicks).TotalMilliseconds, m.Stat.JitMethods, TimeSpan.FromTicks(m.Stat.JitTicksOver5After10).TotalMilliseconds,
-							TimeSpan.FromTicks(m.Stat.JitTicksAfter10).TotalMilliseconds, m.Stat.JitMethodsAfter10));
+							TimeSpan.FromTicks(m.Stat.JitTicksAfter10).TotalMilliseconds, m.Stat.JitMethodsAfter10, m.Stat.TechScans, m.Stat.TechBytes));
 
 				// One row for the time no module timer sees (2c d): whole bot tick - modules - order drain.
 				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))

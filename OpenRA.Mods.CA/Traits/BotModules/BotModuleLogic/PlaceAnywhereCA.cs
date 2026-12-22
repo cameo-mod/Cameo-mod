@@ -23,7 +23,7 @@ namespace OpenRA.Mods.CA.Traits
 	public static class PlaceAnywhereCA
 	{
 		/// <summary>Candidate work per Lane C grant. The bounds also apply to accepted learned snapshots.</summary>
-		public const string CellBudgetKnob = "PlaceAnywhereCellsPerTick";
+		public const string CellBudgetKnob = "bb.place_anywhere_cells_per_tick";
 		public const int CellBudget = 32;
 		public const int MinCellBudget = 8;
 		public const int MaxCellBudget = 64;

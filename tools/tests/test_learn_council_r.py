@@ -24,6 +24,7 @@ import learn_council_kit as kit  # noqa: E402
 import learn_council_resp as lcr  # noqa: E402
 import learn_council_r as lr  # noqa: E402
 import promote_learn_all as p  # noqa: E402
+from fitter_receipt import promotion_args  # noqa: E402
 
 KNOB = "wave_role.frontline"
 SEEDS = tuple(range(1, 21))
@@ -727,7 +728,7 @@ class PromoterV2(unittest.TestCase):
         if os.path.exists(accepted):
             os.remove(accepted)
         self.write(cand, text)
-        args = ["--candidate", cand, "--accepted", accepted] + list(extra)
+        args = promotion_args(cand, accepted) + list(extra)
         if r_state is not None:
             args += ["--r-state", r_state]
         code = p.main(args)

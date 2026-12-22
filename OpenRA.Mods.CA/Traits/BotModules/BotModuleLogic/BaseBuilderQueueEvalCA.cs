@@ -1097,6 +1097,27 @@ namespace OpenRA.Mods.CA.Traits
 			Func<bool> withinRequirement, Func<bool> outsideBuffer) =>
 			canPlace() && closeEnough() && withinRequirement() && outsideBuffer();
 
+		// BuildingUtils.CanPlaceBuilding without the per-cell Tiles iterator and All closure.
+		internal static bool AdvisorCanPlace(CPos cell, CVec[] footprint, bool allowInvalid, Func<CPos, CPos, bool> buildable)
+		{
+			if (!allowInvalid)
+				foreach (var offset in footprint)
+					if (!buildable(cell + offset, cell))
+						return false;
+
+			return true;
+		}
+
+		internal static bool AdvisorBuffered(CPos cell, CVec[] footprint, bool allowInvalid, HashSet<CPos> buffer)
+		{
+			if (buffer != null && !allowInvalid)
+				foreach (var offset in footprint)
+					if (buffer.Contains(cell + offset))
+						return true;
+
+			return false;
+		}
+
 		/// <summary>The native BuildingInfo adjacency geometry, using a per-search provider lookup and relative footprint tiles.</summary>
 		public static bool AdvisorProviderWithin(CPos topLeft, CPos start, CPos end, CVec[] footprint,
 			int adjacent, bool isCircular, Func<CPos, bool> providerAt)

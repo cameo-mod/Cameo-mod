@@ -515,6 +515,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			var tick = self.World.WorldTick;
 			try
 			{
+#if CAMEO_DEV_LOGGING
+				PollBuildingOrders(tick);
+#endif
 				if (tick % info.MovementIntervalTicks == 0)
 				{
 					PruneEvents(tick);

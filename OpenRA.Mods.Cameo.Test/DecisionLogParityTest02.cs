@@ -118,6 +118,12 @@ namespace OpenRA.Mods.Cameo.Test
 		static readonly Dictionary<string, int> ReviewedBaseline = new()
 		{
 			["OpenRA.Mods.CA/Traits/BotModules/CameoLogHub.cs"] = 1,
+			// BUILD2-PROOF-ROWS-01: the declaration of the record-only observer method BuildingOrder (empty default body, returns nothing). It logs a start; it issues no order.
+			["OpenRA.Mods.CA/Traits/BotModules/IBotBuildingPickObserver.cs"] = 1,
+			["OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01.cs"] = 1, // the one call of that observer, after the start was decided
+			// M9.03 G1: ScoutCooloffCredit.Assign (one call and its declaration) opens a DEV learning episode for a region. The scout order below it is the same in both builds.
+			["OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.cs"] = 1,
+			["OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.Cooloff.cs"] = 1,
 			["OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.LatePush.cs"] = 7,
 			["OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TeamLead.cs"] = 1,
 			["OpenRA.Mods.Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs"] = 1,

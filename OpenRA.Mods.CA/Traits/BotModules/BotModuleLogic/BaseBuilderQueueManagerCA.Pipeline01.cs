@@ -37,6 +37,8 @@ namespace OpenRA.Mods.CA.Traits
 		{
 #if CAMEO_DEV_LOGGING
 			using var bbStep = BbStepScope.Step(baseBuilder.BbSpikeActive, BbStep.Choice);
+			foreach (var observer in PickObservers)
+				observer.BuildingVisit(player, world.WorldTick, queue);
 #endif
 			// A6 replaces the building cash floor and its starvation clock, and S1-S7 ride at reserve 0 by construction: no clock run and no
 			// exemption marker is kept on this path (RatioGate reads antiRushPickName, so it is cleared here as ChooseBuildingToBuild does).
@@ -154,9 +156,17 @@ namespace OpenRA.Mods.CA.Traits
 			if (pickStage == BaseBuildStage.S8ProductionCycle)
 				lastCycledProduction = pickCandidate;
 
+#if CAMEO_DEV_LOGGING
+			if (pickStage == BaseBuildStage.S1Power && load == null && ReferenceEquals(item, hardFloorPlant))
+				baseBuilder.NotePowerDecision(item, queue.Actor.ActorID);
+#endif
 			EconGrowthStarted(item, pickStage, rescued); // PROD-FIX-01: one growth start per Surplus, then Balanced
 
 			prodCapAccepted = item.Name; prodCapAcceptedTick = world.WorldTick; // A' (DESIGN_02 §3): last accepted start and its tick, carried on the prod_cap line. Observation only.
+#if CAMEO_DEV_LOGGING
+			foreach (var observer in PickObservers)
+				observer.BuildingOrder(player, world.WorldTick, queue, item.Name, pickCandidate, pickStage.ToString());
+#endif
 			return true;
 		}
 

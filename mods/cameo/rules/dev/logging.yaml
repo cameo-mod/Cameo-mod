@@ -14,6 +14,8 @@ World:
 	AiPlacementLogWriterDev:
 	RaidHarvLogWriterDev:
 	SquadOrderSiteWriterDev:
+	# E-RMAP-C readers (DEV only): rmap_seat, rmap_census, rmap_obs, rmap_slow, picks_on_unknown. Observation only.
+	RmapLogWriterDev:
 	AblationProviderDev:
 	LearnAllExposureWriterDev:
 	# L3 read proof (LEARN_READINESS_02_PLAN): learn_read_proof_<uid>.jsonl, snapshot knobs at load and the knobs each bot seat read at game end.
@@ -24,6 +26,7 @@ World:
 	SimAggregator:
 		Enabled: true
 	FrameProbeDev:
+	LoadBaselineDev:
 Player:
 	# DEV manifest only. The shared BaseBuilder block requires genericbot for this probe.
 	BaseBuilderBotModuleCA@generic:
@@ -31,3 +34,6 @@ Player:
 	AiEconomyHealthRecorderDev:
 	# DEV-only economy knob (STAGGER_EVAL_PLAN_03 option B); inert unless launched with Cameo.DevCashBonus=Multi0:10,..
 	DevCashBonus:
+	# E-RMAP-C (DEV only): the engine's observation timing sums (handler and capture time per bot tick) are filled only when this is on; an official build never sets it.
+	ResourceMapBotModule:
+		ObservationTiming: true

@@ -157,6 +157,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Name("sweep-water", () => typeof(OpenRA.Mods.CA.AIUtils).GetMethods(Declared)
 					.Where(m => m.Name is nameof(OpenRA.Mods.CA.AIUtils.IsAreaAvailable) or nameof(OpenRA.Mods.CA.AIUtils.OwnedAreaCells))
 					.SelectMany(m => new[] { m.MakeGenericMethod(typeof(BaseProvider)), m.MakeGenericMethod(typeof(GivesBuildableArea)) }));
+				// PERF-MODULES-01: interface dispatch is invisible to Follow. Seed the concrete
+				// ticks and first replan before optional discovery can hit its time limit.
+				Name("replan", () => typeof(ExpansionPlannerBotModule).GetMethods(Declared)
+					.Where(m => m.Name == nameof(ExpansionPlannerBotModule.Replan)));
+				Name("planner", () => Ticks(roots, typeof(ExpansionPlannerBotModule)));
+				Name("units", () => Ticks(roots, typeof(OpenRA.Mods.CA.Traits.UnitBuilderBotModuleCA)));
+				Name("master", () => Ticks(roots, typeof(MasterAiBotModule)));
+				Name("engineer", () => Ticks(roots, typeof(EngineerBotModule)));
+				Name("garrison", () => Ticks(roots, typeof(GarrisonContestBotModule)));
+				Name("staging", () => Ticks(roots, typeof(ArmyStagingBotModule)));
+				Name("harvester", () => Ticks(roots, typeof(OpenRA.Mods.CA.Traits.HarvesterBotModuleCA)));
+				Name("style", () => Ticks(roots, typeof(ObservedStyleBotModule)));
+				Name("engagement", () => Ticks(roots, typeof(EngagementLogBotModule)));
+				Name("siege", () => Ticks(roots, typeof(OpenRA.Mods.CA.Traits.SiegeEvaluatorBotModule)));
+				Name("crates", () => Ticks(roots, typeof(OpenRA.Mods.Cameo.Traits.CratePickupBotModule)));
+				Name("scout", () => Ticks(roots, typeof(ScoutBotModule)));
+				Name("tactical", () => Ticks(roots, typeof(TacticalMapBotModule)));
+				Name("unit-repair", () => Ticks(roots, typeof(UnitRepairBotModule)));
 				Drain();
 #if CAMEO_DEV_LOGGING
 				namedPrepared = prepared.Count;

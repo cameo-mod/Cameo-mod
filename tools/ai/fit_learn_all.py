@@ -61,6 +61,10 @@ import os
 import re
 import sys
 import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "audit"))
+import miniyaml  # noqa: E402
 
 ONE = 1000
 STORE_MIN = 50
@@ -921,7 +925,51 @@ def apply_records(table, game, records):
 # Commit 1 renames only the F1d key; Frontrunner's commit 2 adds crawl.contest_line_permille in front, so the crawl key seeds first where both exist.
 SEED_FROM = {
     "army.engage_line_permille": ("tl.engage_line_permille",),
+    "bb.crawl_minimum_gain": ("CrawlMinimumGain",),
+    "bb.crawl_loss_memory": ("CrawlLossMemory",),
+    "bb.crawl_loss_radius": ("CrawlLossRadius",),
+    "bb.crawl_rank_visits": ("CrawlRankVisits",),
+    "bb.place_anywhere_cells_per_tick": ("PlaceAnywhereCellsPerTick",),
+    "ref.siteless_hold_ticks": ("RefinerySitelessHoldTicks",),
 }
+
+
+REGISTRY = Path(__file__).with_name("learnables.yaml")
+
+
+def training_inputs(records):
+    """Filter frozen registry keys before replay admission, seeding or stepping."""
+    try:
+        roots = miniyaml.load_text(REGISTRY.read_text(encoding="utf-8-sig"), str(REGISTRY))
+        sections = [node for node in roots if node.key == "learnables"]
+        if len(sections) != 1 or not sections[0].children:
+            raise ValueError("expected one nonempty learnables section")
+        names, frozen = set(), set()
+        for row in sections[0].children:
+            states = [node.value for node in row.children if node.key == "state"]
+            if row.key in names or len(states) != 1 or not states[0]:
+                raise ValueError("missing or ambiguous state for " + row.key)
+            names.add(row.key)
+            if states[0].startswith("frozen"):
+                frozen.add(row.key)
+                alias = row.get("knob")
+                if alias:
+                    frozen.add(alias)
+                frozen.update(SEED_FROM.get(row.key, ()))
+    except (OSError, ValueError) as exc:
+        raise SnapshotError("learnability registry unreadable: " + str(exc)) from exc
+
+    families = tuple(key[:-6] for key in frozen if key.endswith(".<type>"))
+
+    def blocked(key):
+        return key in frozen or any(key.startswith(prefix) and len(key) > len(prefix) for prefix in families)
+
+    held = sorted({item["knob"] for record in records for item in record.get("knobs", []) if blocked(item["knob"])})
+    if held:
+        print("frozen registry knobs kept unchanged: " + ", ".join(held), file=sys.stderr)
+        records = [dict(record, knobs=[item for item in record.get("knobs", []) if not blocked(item["knob"])])
+                   for record in records]
+    return records, {key: sources for key, sources in SEED_FROM.items() if not blocked(key)}
 
 
 def seed_superseded(table, seed_from=None):
@@ -1081,6 +1129,11 @@ def main(argv=None):
         else:
             old_text, table = None, Table()
 
+        try:
+            records, seed_from = training_inputs(records)
+        except SnapshotError as exc:
+            return refuse(6, "refused: %s; snapshot unchanged" % exc)
+
         known = table.games.get(game)
         already = known is not None or any(k.startswith(game + "|") for k in table.applied)
         if known is not None and known != seq:
@@ -1093,7 +1146,7 @@ def main(argv=None):
                 return refuse(7, "refused: game %s is already closed; it would newly apply %s (a closed game can only be replayed exactly, never extended)" % (game, ", ".join(extra)))
 
         # S11: a renamed knob starts from what its superseded key learned, per scope, before this game's step (idempotent; written only with a step).
-        seed_superseded(table)
+        seed_superseded(table, seed_from)
         before = stored_values(table)
         steps = apply_records(table, game, records)
         missing = missing_signals(records)

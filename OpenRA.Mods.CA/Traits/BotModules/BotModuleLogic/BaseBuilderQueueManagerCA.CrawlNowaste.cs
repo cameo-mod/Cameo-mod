@@ -202,7 +202,7 @@ namespace OpenRA.Mods.CA.Traits
 			var frame = new CrawlFrame
 			{
 				Plan = law.CrawlPlannedFootprintCells,
-				Minimum = RefineryLearn.Resolve(CrawlKnobs(), "CrawlMinimumGain", 1, 1, 1024)
+				Minimum = RefineryLearn.Resolve(CrawlKnobs(), "bb.crawl_minimum_gain", 1, 1, 1024)
 			};
 			frame.Add(law.CrawlTargetEdge);
 			foreach (var field in law.CrawlNextFields)
@@ -250,8 +250,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (lossMemoryTick != world.WorldTick)
 			{
 				lossMemoryTick = world.WorldTick;
-				lossMemory = RefineryLearn.Resolve(CrawlKnobs(), "CrawlLossMemory", 750, 1, 65535);
-				lossRadius = RefineryLearn.Resolve(CrawlKnobs(), "CrawlLossRadius", 1, 0, 2);
+				lossMemory = RefineryLearn.Resolve(CrawlKnobs(), "bb.crawl_loss_memory", 750, 1, 65535);
+				lossRadius = RefineryLearn.Resolve(CrawlKnobs(), "bb.crawl_loss_radius", 1, 0, 2);
 			}
 
 			for (var y = -lossRadius; y <= lossRadius; y++)
@@ -390,7 +390,7 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 			if (pass.Domain == null)
 			{
-				pass.Limit = RefineryLearn.Resolve(CrawlKnobs(), "CrawlRankVisits", 4, 1, 64);
+				pass.Limit = RefineryLearn.Resolve(CrawlKnobs(), "bb.crawl_rank_visits", 4, 1, 64);
 				var area = actor.TraitInfoOrDefault<RequiresBuildableAreaInfo>();
 				var rects = new List<PlaceAnywhereCA.Rect>();
 				if (area == null || player.PlayerActor.Trait<DeveloperMode>().BuildAnywhere)

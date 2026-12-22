@@ -46,6 +46,7 @@
     <Compile Include="../OpenRA.Mods.Cameo.Dev/FrameProbeWindow.cs" Link="Dev/FrameProbeWindow.cs" />
     <!-- LAG-PROBE-01 R3: DEV-only pure class, guarded out of the release Cameo assembly, compiled into the test assembly only when the Cameo assembly does not have it. -->
     <Compile Include="../OpenRA.Mods.Cameo/Traits/SlowRowWindow.cs" Link="Dev/SlowRowWindow.cs" Condition="'$(CameoDevLogging)' != 'true'" />
+    <Compile Include="../OpenRA.Mods.Cameo.Dev/RmapLogRows.cs" Link="Dev/RmapLogRows.cs" />
     <!-- DEV-only pure class: guarded out of the release Cameo assembly, compiled into the test assembly only when the Cameo assembly does not have it. -->
     <!-- ENG-FOG-COMPETENCE-01 D0a: DEV-only ledger, guarded out of the release Cameo assembly. -->
     <Compile Include="../OpenRA.Mods.Cameo/Traits/BotModules/EngineerAdmissionShadow.cs" Link="Dev/EngineerAdmissionShadow.cs" Condition="'$(CameoDevLogging)' != 'true'" />
@@ -95,6 +96,8 @@
     <None Include="../OpenRA.Mods.Cameo.Dev/LearnAllTrainer.cs"
           Link="source/mods/Cameo.Dev/LearnAllTrainer.cs" CopyToOutputDirectory="Always" />
     <!-- M0-c source pins: the shared queue's merge wiring and the decision log's end row. -->
+    <None Include="../OpenRA.Mods.Cameo.Dev/LoadBaselineDev.cs" Link="source/mods/Cameo.Dev/LoadBaselineDev.cs" CopyToOutputDirectory="Always" />
+    <None Include="../OpenRA.Mods.Cameo.Dev/AiQueuedJsonlWriter.cs" Link="source/mods/Cameo.Dev/AiQueuedJsonlWriter.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/AiLogWriteQueue.cs"
           Link="source/mods/Cameo.Dev/AiLogWriteQueue.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/BotDecisionLogSinkDev.cs"

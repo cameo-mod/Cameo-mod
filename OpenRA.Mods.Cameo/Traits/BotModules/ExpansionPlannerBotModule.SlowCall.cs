@@ -31,6 +31,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		const int SlowMarkMcv = 9;
 
 #if CAMEO_DEV_LOGGING
+		readonly OpenRA.Mods.CA.Traits.BotVisitPhasesDev expPhases = new();
 		const double SlowCallMs = 250.0;
 		static readonly string[] SlowMarkNames = { "mcvsafe", "coverage", "buildables", "actors", "fields", "target", "anchorclaim", "crawlwant", "claims", "mcv" };
 		readonly long[] slowMarks = new long[10];
@@ -58,6 +59,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			parts.Append(" rest_us=").Append((long)((end - last) * 1000000.0 / System.Diagnostics.Stopwatch.Frequency));
+			parts.Append(" seat=").Append(player.InternalName);
+			expPhases.Append(parts, end);
 			parts.Append(CovDevFields());
 			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 				Log.Write("debug", $"EXP-PERF-01 player={player.ClientIndex} tick={world.WorldTick} total_us={(long)(total * 1000)} replan={slowReplan}{parts}");
@@ -71,6 +74,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			System.Array.Clear(slowMarks, 0, slowMarks.Length);
 			slowReplan = false;
 			slowStart = System.Diagnostics.Stopwatch.GetTimestamp();
+			expPhases.Begin(slowStart, "prior");
 			CovDevResetCall();
 #endif
 		}
@@ -80,6 +84,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 #if CAMEO_DEV_LOGGING
 			slowMarks[mark] = System.Diagnostics.Stopwatch.GetTimestamp();
+			if (mark == SlowMarkAnchorClaim)
+				expPhases.Next("crawl");
+			else if (mark == SlowMarkCrawlWant)
+				expPhases.Next("claim_carry");
+			else if (mark == SlowMarkClaims)
+				expPhases.Next("post_claim");
+			else if (mark == SlowMarkMcv)
+				expPhases.Next("tail");
 			if (mark >= SlowMarkBuildables)
 				slowReplan = true;
 #endif
@@ -115,6 +127,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			parts.Append(" rest=").Append(Ms(last, end).ToString("F1", System.Globalization.CultureInfo.InvariantCulture));
+			parts.Append(" seat=").Append(player.InternalName);
+			expPhases.Append(parts, end);
 			var actors = 0;
 			foreach (var a in world.Actors)
 				if (a.Owner == player)

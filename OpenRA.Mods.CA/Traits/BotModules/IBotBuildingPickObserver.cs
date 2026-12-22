@@ -17,6 +17,11 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public interface IBotBuildingPickObserver
 	{
+#if CAMEO_DEV_LOGGING
+		void BuildingVisit(Player owner, int tick, OpenRA.Mods.Common.Traits.ProductionQueue queue) { }
+		void BuildingOrder(Player owner, int tick, OpenRA.Mods.Common.Traits.ProductionQueue queue, string buyer, string candidate, string stage) { }
+#endif
+
 		/// <summary>The planner admitted <paramref name="actor"/> (the start: the candidate, or the power plant A5 swapped in) from <paramref name="stage"/>.</summary>
 		void BuildingPicked(Player owner, int tick, string actor, string stage, string candidate, int bank);
 

@@ -73,6 +73,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		internal static void NoteLegacyKnobs(string rows)
+		{
+#if CAMEO_DEV_LOGGING
+			Log.Write("debug", "LEARN-SNAPSHOT-LEGACY-KNOBS " + rows.Replace("\r", "\\r").Replace("\n", "\\n"));
+#endif
+		}
+
 		/// <summary>LC2-Q5, DEV only: one debug row per snapshot load that ends in status "error", with the reason. A release build compiles the call away (Conditional) and the body out (#if).</summary>
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		static void NoteError(string sourceName, string reason)

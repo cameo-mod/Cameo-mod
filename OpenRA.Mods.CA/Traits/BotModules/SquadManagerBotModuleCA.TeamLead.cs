@@ -1586,6 +1586,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		internal void TeamLeadNoteGo(SquadCA squad, TeamLeadOrder order)
 		{
+#if CAMEO_DEV_LOGGING
+			if (waveGroup == squad)
+				WaveFinish(0);
+#endif
 			squad.TeamPushSeq = order.Seq;
 			squad.TeamTargetSeq = order.TargetSeq;
 			DiagnosticSquadEvent(squad, "team_go", "seq=" + order.Seq + " why=" + order.PushReason);

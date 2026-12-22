@@ -21,6 +21,16 @@ REGISTRY = os.path.join(HERE, "..", "ai", "learnables.yaml")
 NEW, OLD, CRAWL = "army.engage_line_permille", "tl.engage_line_permille", "crawl.contest_line_permille"
 
 
+READER_RENAMES = {
+    "bb.crawl_minimum_gain": ("CrawlMinimumGain",),
+    "bb.crawl_loss_memory": ("CrawlLossMemory",),
+    "bb.crawl_loss_radius": ("CrawlLossRadius",),
+    "bb.crawl_rank_visits": ("CrawlRankVisits",),
+    "bb.place_anywhere_cells_per_tick": ("PlaceAnywhereCellsPerTick",),
+    "ref.siteless_hold_ticks": ("RefinerySitelessHoldTicks",),
+}
+
+
 def axes(global_, own=None, enemy=None, style=None):
     a = f.Axes()
     a.global_ = global_
@@ -96,6 +106,23 @@ class Seed(unittest.TestCase):
         self.assertEqual(new.style, {"boom": 1050})
         self.assertEqual(f.seed_superseded(t, order), 0)
 
+    def test_reader_renames_preserve_old_only_axes_and_existing_canonical_values(self):
+        for canonical, (legacy,) in READER_RENAMES.items():
+            with self.subTest(key=canonical):
+                table = f.Table()
+                original = axes(1400, {"gdi": 1450}, {"nod": 1600}, {"boom": 1500})
+                table.personalities["any"] = {legacy: original}
+                table.personalities["rush"] = {legacy: original.clone(), canonical: axes(1250, {"gdi": 1260})}
+                f.seed_superseded(table)
+                seeded = table.personalities["any"][canonical]
+                self.assertEqual((seeded.global_, seeded.own, seeded.enemy, seeded.style),
+                                 (1400, {"gdi": 1450}, {"nod": 1600}, {"boom": 1500}))
+                kept = table.personalities["rush"][canonical]
+                self.assertEqual((kept.global_, kept.own, kept.enemy, kept.style),
+                                 (1250, {"gdi": 1260}, {"nod": 1600}, {"boom": 1500}))
+                self.assertIs(table.personalities["any"][legacy], original)
+                self.assertEqual(original.own, {"gdi": 1450})
+
     def test_nothing_to_seed_from_changes_nothing(self):
         t = f.Table()
         t.personalities["any"] = {"k": axes(900)}
@@ -105,7 +132,7 @@ class Seed(unittest.TestCase):
 
 
 class Registry(unittest.TestCase):
-    def test_the_seed_map_is_the_registry_seed_from_and_commit_1_renames_only_the_f1d_key(self):
+    def test_the_seed_map_matches_the_registry_and_reviewed_renames(self):
         rows = registry_rows()
         declared = {}
         for key, body in rows.items():
@@ -113,7 +140,7 @@ class Registry(unittest.TestCase):
             if m:
                 declared[key] = tuple(x.strip() for x in m.group(1).split(","))
         self.assertEqual(declared, {k: v for k, v in f.SEED_FROM.items()})
-        self.assertEqual(f.SEED_FROM, {NEW: (OLD,)}, "C2: the crawl key is added in commit 2, not before")
+        self.assertEqual(f.SEED_FROM, {NEW: (OLD,), **READER_RENAMES})
 
     def test_the_new_row_and_the_superseded_rows(self):
         rows = registry_rows()

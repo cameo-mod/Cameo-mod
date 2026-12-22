@@ -1382,6 +1382,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 			}
 
+#if CAMEO_DEV_LOGGING
+			engPhaseStart = System.Diagnostics.Stopwatch.GetTimestamp();
+			engPhases.Begin(engPhaseStart, "missions");
+#endif
 			if (sneakMover != null)
 				MaintainSneak(bot);
 
@@ -1391,6 +1395,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var visitTick = BotVisitClock.Of(bot).VisitTick;
 #if CAMEO_DEV_LOGGING
 			LogCaptureLedger(false);
+			engPhases.Next("repair");
 #endif
 			if (repairCooldown.Ready(visitTick))
 			{
@@ -1407,6 +1412,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
+#if CAMEO_DEV_LOGGING
+			engPhases.Next("recheck");
+#endif
 			if (Info.RouteRecheckTicks > 0 && Info.MaxExposedRouteCells >= 0 && routeRecheck.TryFire(BotVisitClock.Of(bot)))
 			{
 				var tick = world.WorldTick;
@@ -1416,17 +1424,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						Recheck(bot, leases, a, job, tick);
 			}
 
+#if CAMEO_DEV_LOGGING
+			engPhases.Next("drop");
+#endif
 			// ENGDROP: before the ordinary capture planning, so a drop takes its crew first (A commits before B).
 			if (dropStarted && UsesDropScheduler)
 				RunDropScheduler(bot, visitTick);
 
+#if CAMEO_DEV_LOGGING
+			engPhases.Next("capture");
+#endif
 			if (captureTicks.TryFire(BotVisitClock.Of(bot)))
 			{
 				Housekeep(bot);
 				QueueCaptureOrders(bot);
+#if CAMEO_DEV_LOGGING
+				engPhases.Next("spy");
+#endif
 				if (Info.SpyPolicy && Info.SharedMissionCore)
 					VisitInfiltration(bot);
 			}
+#if CAMEO_DEV_LOGGING
+			EndEngineerPhases();
+#endif
 		}
 
 		/// <summary>

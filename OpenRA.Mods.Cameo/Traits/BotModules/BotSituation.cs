@@ -726,6 +726,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		long IBotEnemyStrengthEstimate.SeenNow(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.SeenNow(fogMemory.EstimateSlot(enemy)) ?? 0;
 		int IBotEnemyStrengthEstimate.AgeTicks(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.AgeTicks(fogMemory.EstimateSlot(enemy)) ?? int.MaxValue;
 		long IBotEnemyStrengthEstimate.ProductionRateMilli(OpenRA.Player enemy) => fogMemory.EstimateCurrent?.RateMilli(fogMemory.EstimateSlot(enemy)) ?? 0;
+#if CAMEO_DEV_LOGGING
+		bool IBotEnemyStrengthEstimate.TryEstimateRow(int tick, bool regular, ref bool held, out int capped) =>
+			fogMemory.TryEstimateRow(tick, regular, ref held, out capped);
+#endif
 		// E1-b seam end.
 
 		// E1-c2c: the estimate's whole-game counters, once more at the end of the log (DEV builds only; nothing is written otherwise).

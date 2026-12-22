@@ -59,7 +59,7 @@ namespace OpenRA.Mods.CA.Traits
 		CrawlProbeCA.Verdict CrawlProbe(Actor producer, IBotExpansionTargetProvider law, string item)
 		{
 #if CAMEO_DEV_LOGGING
-			using var bbStep = BbStepScope.Step(baseBuilder.BbSpikeActive, BbStep.Search);
+			using var bbStep = BbStepScope.Step(baseBuilder.BbSpikeActive, BbStep.SearchProbe);
 #endif
 			var target = baseBuilder.ExpansionTarget();
 			if (target == null || !law.CrawlAdvanceOnly || !law.CrawlAdvanceSearch)

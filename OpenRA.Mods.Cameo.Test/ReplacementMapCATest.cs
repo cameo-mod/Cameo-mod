@@ -100,6 +100,20 @@ namespace OpenRA.Mods.Cameo.Test
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file));
 
 		[Test]
+		public void RollPlansKeepOrderAndReadAvailabilityAgain()
+		{
+			var map = Sample();
+			var plans = map.MappedPlans(new[] { "tesla", "ambiguous", "unlisted", "rifle" });
+			Assert.That(plans, Is.EqualTo(new[] { "tesla", "rifle" }));
+			var available = new HashSet<string>(StringComparer.Ordinal) { "heatray" };
+			Assert.That(map.FirstBuildableReplacement(plans[0], available), Is.EqualTo("heatray"));
+			available.Clear();
+			available.Add("ak47");
+			Assert.That(map.FirstBuildableReplacement(plans[0], available), Is.Null);
+			Assert.That(map.FirstBuildableReplacement(plans[1], available), Is.EqualTo("ak47"));
+		}
+
+		[Test]
 		public void AFirstBuildableReplacementIsTheMappedTargetOnly()
 		{
 			var map = Sample();

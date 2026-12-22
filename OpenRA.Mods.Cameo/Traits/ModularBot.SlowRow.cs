@@ -33,6 +33,8 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		// PERF-WARMUP-01: the sim-thread JIT delta of the module call just timed (set by RecordModuleCall, read by RecordSlowCall for the same call).
 		(int Methods, long Ticks) lastCallJit;
+		long lastPauseUs;
+		(long Count, long Bytes) lastTech;
 		int slowRowsEarly;
 		int slowEarlyOverflow;
 
@@ -69,6 +71,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Int("gc0", gc.Gen0)
 				.Int("gc1", gc.Gen1)
 				.Int("gc2", gc.Gen2)
+				.Long("gc_pause_us", lastPauseUs)
+				.Long("tech_scans", lastTech.Count)
+				.Long("tech_scan_b", lastTech.Bytes)
 				.Int("jit_methods", jit.Methods)
 				.Long("jit_us", jit.Ticks / (TimeSpan.TicksPerMillisecond / 1000))
 				.Bool("early", early));

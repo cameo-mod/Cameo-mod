@@ -23,7 +23,7 @@ SCHEMA_VERSION = 1
 # Observation thresholds for the detectors; they describe the log, they are not bot knobs.
 STALL_TICKS = 3000
 # tech_upgrade and eng_sneak have no decision emitter in the T5 tree or any frozen patch: future-only.
-REASON_TOPICS = ("garrison", "production_gate", "place_anywhere", "crawl_waste", "squad_fire", "team_push_sync", "unit_repair", "tech_upgrade", "tech_build", "eng_sneak")
+REASON_TOPICS = ("garrison", "production_gate", "place_anywhere", "crawl_waste", "squad_fire", "team_push_sync", "unit_repair", "tech_upgrade", "tech_build", "eng_sneak", "mcv_delay_gate_pass")
 # Module-shaped decision rows with no topic (REPAIR B _03 emits module=unit_repair, no topic).
 REASON_MODULES = ("unit_repair",)
 

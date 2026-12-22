@@ -70,6 +70,9 @@ namespace OpenRA.Mods.CA.Traits
 			var (tierUnits, valueBar) = WaveMinTierBars();
 			if (waveBarGeneration.Freeze(order.Seq, WaveBarLiveUnits(tierUnits, valueBar)))
 				WaveBarLog("frozen", order.Seq, tierUnits, valueBar, waveBarGeneration.Units, force: true);
+#if CAMEO_DEV_LOGGING
+			waveFrozenBinding = waveLiveBinding;
+#endif
 		}
 
 		/// <summary>E2: the live value-aware bar, built at most once per tick per (tier bar, value bar).</summary>
@@ -84,6 +87,10 @@ namespace OpenRA.Mods.CA.Traits
 			waveBarLiveTier = tierUnits;
 			waveBarLiveValueBar = valueBar;
 			waveBarLiveUnits = WaveBarValueAware.UnitBar(tierUnits, valueBar, units, value, WaveBarFloor());
+#if CAMEO_DEV_LOGGING
+			var natural = WaveBarValueAware.UnitBar(tierUnits, valueBar, units, value, 1);
+			waveLiveBinding = FloorDecides(waveBarFloor, tierUnits, natural, Info.TeamLeadJoinMinUnits, waveBarLiveUnits) ? waveBarFloor : 0;
+#endif
 			if (waveBarLiveUnits < tierUnits)
 				WaveBarLog("live", WaveBarGeneration.NoOrder, tierUnits, valueBar, waveBarLiveUnits, force: false, units, value);
 
