@@ -116,8 +116,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	}
 
 	public partial class GarrisonContestBotModule : ConditionalTrait<GarrisonContestBotModuleInfo>, IBotTick, IBotMissionProvider,
-		IBotCaptureClaimSource
+		IBotCaptureClaimSource, ITransportOrderRefusal
 	{
+		void ITransportOrderRefusal.TransportOrderRefused(Actor unit)
+		{
+			foreach (var walkers in claimWalkers.Values)
+				if (walkers.Remove(unit))
+					return;
+		}
+
 		const string LeaseOwner = nameof(GarrisonContestBotModule);
 
 		readonly World world;
@@ -130,6 +137,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// Building ActorID -> walkers en route. Released on arrival, death, or the building leaving neutral hands.
 		readonly Dictionary<uint, List<Actor>> claimWalkers = new();
+		HashSet<Actor> strictActiveWalkers;
 
 		// TC-2e: the claimed garrison's cell per ActorID - buildings do not move, so it is written once at claim
 		// time and dropped with the claim. This is what CaptureClaimPositions publishes to the blackboard.
@@ -295,6 +303,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				CaptureRules.CaptureShardTier(shardRank, shardSize, TeamBlackboard.CaptureShard(garrison.Cell, shardSize));
 
 			// Housekeeping first: drop walkers that arrived, died, lost their lease, or whose target stopped being neutral.
+			var strictTransport = leases is BotUnitLeaseRegistry { StrictTransportOrdersOn: true };
 			var prune = new List<(uint Building, bool AnyInside, bool Superseded, bool TimedOut, bool WalkersLost)>();
 			foreach (var (building, walkers) in claimWalkers)
 			{
@@ -364,21 +373,36 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 				else
 				{
+					// Before this window an idle walker may still have the approach or entry in the order FIFO.
+					var idleGraceElapsed = strictTransport && claimStartTicks.TryGetValue(building, out var claimStarted) &&
+						GarrisonContestRules.IdleGraceElapsed((long)world.WorldTick - claimStarted, LeaseHeartbeatTicks());
+					var retiredIdle = false;
 					walkers.RemoveAll(w =>
 					{
 						// IsInside calls TraitOrDefault - destroyed actors throw, so the guards must run first.
-						var inside = !w.IsDead && w.IsInWorld && w.Owner == player && IsInside(w);
+						var valid = !w.IsDead && w.IsInWorld && w.Owner == player;
+						var inside = valid && IsInside(w);
+						var idleOutside = idleGraceElapsed && valid && w.IsIdle && !inside;
 						var done = GarrisonContestRules.WalkerDone(inside, w.IsDead, w.IsInWorld, w.Owner == player,
+							idleOutside,
 							() => leases == null || !leases.TryClaim(w, LeaseOwner, BotLeasePurpose.Garrison, LeaseHeartbeatTicks()));
 						if (done)
 						{
 							anyInside |= inside;
 							walkersLost |= w.IsDead || !w.IsInWorld; // own unit lost on the way: own-unit knowledge, the same whatever the hidden state of the building
+							retiredIdle |= idleOutside;
 							BotMissionLease.EndExact(leases, w, LeaseOwner, BotLeasePurpose.Garrison);
 						}
 
 						return done;
 					});
+
+					// Even an unseen house with an Unknown result must not immediately take the same walker again.
+					if (retiredIdle && (!contestCooldowns.TryGetValue(building, out var retry) || retry.Ready(world.WorldTick)))
+					{
+						retry.Start(world.WorldTick, Info.ContestRetryCooldownTicks);
+						contestCooldowns[building] = retry;
+					}
 				}
 
 
@@ -510,13 +534,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// The spare-infantry buffer: only what exceeds the floor may walk, and only walkers that can
 			// actually fight from a garrison - a rifleman that cannot shoot through a port is wasted weight.
+			HashSet<Actor> alreadyWalking = null;
+			if (strictTransport)
+			{
+				alreadyWalking = strictActiveWalkers ??= new();
+				foreach (var walkers in claimWalkers.Values)
+					foreach (var walker in walkers)
+						alreadyWalking.Add(walker);
+			}
+
 			// Trait-indexed: only actors that carry the Garrisoner trait (CanFightFromGarrison needs GarrisonerInfo), not every actor of the world.
 			var capable = world.ActorsHavingTrait<Garrisoner>()
 				.Where(a => a.Owner == player
+					&& !TransportOrderAdmission.AlreadyWalking(alreadyWalking, a)
 					&& GarrisonContestRules.IsContestWalker(a.IsInWorld && !a.IsDead, a.IsIdle,
 						CanFightFromGarrison(a), BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner)))
 				.OrderBy(a => a.ActorID)
 				.ToList();
+			alreadyWalking?.Clear();
 			var pool = capable.Skip(SpareFloor()).ToList();
 			scanCapable = capable.Count;
 			scanPool = pool.Count;

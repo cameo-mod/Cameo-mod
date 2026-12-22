@@ -46,6 +46,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public int BindRetryTick = int.MinValue;
 			public bool TeamClaim;
 			public int DeployTick;
+			public YardEvacuation Evacuation;
 
 			// S5 fix round: an order is not a refinery. OrderedTick/OrderedSite = a placement order is out; PlacedTick = the tick the refinery ACTOR was created at that site.
 			public int OrderedTick = -1;

@@ -15,6 +15,7 @@ skip: [SquadManagerBotModuleCA@classic]
 # checked — the P3 hygiene item). Defaults already on in ai.yaml (e.g.
 # DriveMcvRequests) need no entry.
 needs:
+  exp_evac_01: [exp_site_ladder, mcv_single_issuer]
   squad_fire_01: []  # Independent same-owner fire response gate.
   team_push_sync_01: [sq_rank_enforce]  # The start skips units on a better-ranked duty (duty map); without the rank rule it would order them. Inert without the team lead.
   tp_pursuit_risk_02: [tp_lethal_first_02, cycling_counter]
@@ -31,6 +32,7 @@ needs:
   enemy_estimate_predict: [enemy_estimate]    # E1-d: the place strength reads the estimate's UnlocatedAt; without the estimate pass the group is inert (fail closed)
   enemy_estimate_outmatch: [enemy_estimate, outmatch_01]
   parting_strict_01: [uba_parting_helper, lease_lifecycle]
+  strict_transport_orders: []  # Requires the existing generation and stale-order guards in the generic registry.
   engineer_mission_core: [engineer_parting_lease, lease_mission_callers, lease_exact_releases, uba_parting_helper]
   infiltrate_01: [engineer_mission_core] # ENG-ROUTE-02 and payoff required at runtime, add route dependency when registered.
   lease_exact_releases: [lease_mission_callers]  # CONSOLIDATE-FINISH slice R: with mission callers off the squad's End sites are legacy while the door and the modules are exact (a mixed state, never a test state)
@@ -76,7 +78,6 @@ needs:
   bwm_harvester_counts: [bwm_team_memory]  # BOT-WORLD-MODEL-01 step 5 slice 5: the harvester counts remembered enemies; without the team memory the bot's own table is the source, so the row is inert-safe (fails closed to the live engine counts when off)
   bwm_team_regions: [bwm_team_memory]  # BOT-WORLD-MODEL-01 step 5 slice 2: the roll-up reads the team table; without the team memory (board declined or switch off) every bot rolls up its own table (inert, fail closed)
   bwm_team_memory: [team_visible_set]  # BOT-WORLD-MODEL-01 step 5 slice 1: the team memory is written from the step 4 list; without the board the pass is declined and every bot keeps its own table (inert, fail closed)
-  team_threat_board: [bwm_team_memory]  # M3-d D2: the board is written by the team memory's writer; without the team memory the board never serves and the readers keep the per-bot path (inert, fail closed)
   sq_one_issuer: [sq_rank_enforce]  # ARMY-ONE-ISSUER-01 B2: SqOneIssuerOn = SqOneIssuer && SqRankEnforceOn (it judges against B1's duty map); without it the group is inert (fail closed)
   DA_mic_timed: [M_cn3_deploy]  # DEPLOY-ABILITY-01 S2: DeployBotModule is built only for genericbot holders by the cn3 grant (M_cn3_deploy); without it the timed group is inert (fail closed)
   DA_irontrooper_timed: [M_cn3_deploy]  # RA2-IRON-TROOPER-01: the Iron Trooper timed group (DeployBotModule, irontrooper) is built only with the cn3 grant (M_cn3_deploy); without it the group is inert (fail closed)
@@ -147,6 +148,7 @@ effect_classes:
   defence_queue_first_copies_01: capability  # PROD-FIX-02 B: the split defence queue also walks S5 for its listed non-armed first copies (superweapon hosts, generators); adds starts, holds nothing
   exp_yard_p1_refinery: capability     # EXP-FOLLOWUP-01 (c): the expansion yard's own refinery starts at once, ahead of every bot-side gate; the only hold is a truly unsafe site, nothing is cancelled
   exp_site_ladder: neutral             # EXP-FOLLOWUP-01 (d1): per-yard site counts, a derived rung and DEV rows only; no order, queue item or placement changes (d2/d3 add the behaviour and re-class it with a reviewed note)
+  exp_evac_01: capability  # Enables a native relocation order for a lost expansion yard.
   pd_director: capability              # PRESSURE-02 D0b: one early-pressure budget from the shared military allocation; inert until a play registers
   fog_engcrate: capability  # Seen or remembered engineer and crate objectives
   fog_remember: capability  # Frozen engineer target records
@@ -259,6 +261,7 @@ effect_classes:
   AD_spaced_base_placement: neutral
   uba_parting_helper: neutral        # UBA-SPEC-01 L3-P: the six parting sites order, then release, through BotMissionLease.OrderThenRelease (same orders and releases; the switch is only which statements run)
   parting_strict_01: restraint
+  strict_transport_orders: restraint
   engineer_mission_core: neutral
   infiltrate_01: capability
   engineer_parting_lease: restraint    # UBA-SPEC-01 L3-E: a parting order keeps the Engineer lease for PartingLeaseTicks (fix A); a refused renewal drops the job (fix B).
@@ -337,7 +340,6 @@ effect_classes:
   bwm_team_radar_tracks: neutral  # BOT-WORLD-MODEL-01 step 5 slice 4: one ranged-GPS provider walk and one radar track table per team instead of one per bot; each bot's contacts still pass its own dot test; no decision reads radar contacts
   bwm_team_log_memory: neutral  # BOT-WORLD-MODEL-01 step 5 slice 3: the world log writer's seen memory (context feature provider, telemetry only) is the bot's own memory instead of a second per-observer memory and walk; no decision reads it
   bwm_team_regions: neutral  # BOT-WORLD-MODEL-01 step 5 slice 2: the per-region roll-up of the remembered enemy values is computed once per team pass and index space instead of once per bot rebuild; same roll-up code, a region centre counts as seen when any living member sees it; the bot stamps its own failed sieges on copies, no decision input changes except that ally-seen empty regions count as observed
-  team_threat_board: neutral  # M3-d D2: the threat readers read the team board when armed; off = the per-bot raw sums; fails closed without bwm_team_memory
   crawl_goal_claim_board: neutral  # CRAWL D7 on the team claim board: the one owner per crawl goal is the board key crawlplan:<fieldId> (expiry = the stale lapse, first claimant keeps the field); the same crawl decisions as the registry claim, with simpler state
   bwm_team_claims: neutral  # BOT-WORLD-MODEL-01 step 5 slice 7: the team's keyed claim board (TryClaim / Release / Holder, expiry by tick, bounded); no consumer moves in this slice, so no order, queue item or placement changes
   bwm_team_memory: neutral  # BOT-WORLD-MODEL-01 step 5 slice 1: one enemy memory per shared-vision team (written once per team and tick from the step 4 list and each member's frozen layer) instead of one table per bot; same record fields, same forget rule (a cell counts as seen when any member sees it), Situation.Remembered reads the team table, no decision rule changes
@@ -698,6 +700,9 @@ groups:
   uba_parting_helper:                # UBA-SPEC-01 L3-P: the six parting sites use BotMissionLease.OrderThenRelease. Off = the inline statements; the same orders and releases either way.
     BotUnitLeaseRegistry:
       PartingOrderHelper: true
+  strict_transport_orders:
+    BotUnitLeaseRegistry:
+      StrictTransportOrders: true
   parting_strict_01:                 # Held OFF until dispatch and cleanup migration have both passed review.
     BotUnitLeaseRegistry:
       StrictParting: false
@@ -937,6 +942,9 @@ groups:
       ExpSiteLadder: true
     BaseBuilderBotModuleCA:
       ExpSiteLadderEnabled: true
+  exp_evac_01:
+    ExpansionPlannerBotModule:
+      ExpEvac: true
   outmatch_01:                       # OUTMATCH-01 stage 1 (FIX_PLAN_20261209B F2). Needs UnitRoll (armed in ai.yaml; it has no registry group, so there is no needs entry). Off = the counter strength and the S9/S10 reserve as before.
     UnitBuilderBotModuleCA:
       Outmatch: true
@@ -1082,9 +1090,6 @@ groups:
   bwm_team_regions:                  # BOT-WORLD-MODEL-01 step 5 slice 2. Needs bwm_team_memory. Off = every bot rolls up its own table into RegionMemory.
     MasterAiBotModule:
       TeamRegions01: true
-  team_threat_board:                 # M3-d D2 (Orchestrator ruling on c87881cb). Needs bwm_team_memory. Off = readers use the per-bot raw sums
-    MasterAiBotModule:
-      UseThreatBoard: true
   crawl_goal_claim_board:            # CRAWL D7 on the team claim board. Needs crawl_team_goal_claim and bwm_team_claims. Off = the registry goal claims run, unchanged.
     ExpansionPlannerBotModule:
       UseCrawlGoalClaimBoard: true

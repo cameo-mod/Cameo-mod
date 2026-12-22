@@ -66,8 +66,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public override object Create(ActorInitializer init) { return new LoadCargoBotModuleAS(init.Self, this); }
 	}
 
-	public class LoadCargoBotModuleAS : ConditionalTrait<LoadCargoBotModuleASInfo>, IBotTick
+	public class LoadCargoBotModuleAS : ConditionalTrait<LoadCargoBotModuleASInfo>, IBotTick, ITransportOrderRefusal
 	{
+		void ITransportOrderRefusal.TransportOrderRefused(Actor unit)
+		{
+			for (var i = activePassengers.Count - 1; i >= 0; i--)
+				if (activePassengers[i].Actor == unit)
+					activePassengers.RemoveAt(i);
+		}
+
 		const string LeaseOwner = nameof(LoadCargoBotModuleAS);
 
 		readonly World world;

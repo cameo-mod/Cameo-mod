@@ -1,11 +1,58 @@
+using System;
+using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits.BotModules;
+using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
 	[TestFixture]
 	public sealed class SquadFireRulesCATest
 	{
+		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory,
+			"source", "mods", "CA", "Traits", "BotModules", file)).Replace("\r\n", "\n");
+
+		static string EnemyHitGate()
+		{
+			var text = Source("SquadManagerBotModuleCA.SquadFire.cs");
+			var start = text.IndexOf("bool FireEnemyHit(", StringComparison.Ordinal);
+			return text[start..text.IndexOf("void RecordFireHit(", start, StringComparison.Ordinal)];
+		}
+
+		[Test]
+		public void AnEnemyHitCounts()
+		{
+			Assert.That(SquadFireRulesCA.IsEnemyHit(PlayerRelationship.Enemy), Is.True);
+		}
+
+		[Test]
+		public void AnUnrevealedEnemyStillCounts()
+		{
+			Assert.That(EnemyHitGate(), Does.Contain("Player.RelationshipWith(owner)"));
+			Assert.That(EnemyHitGate(), Does.Not.Contain("FireVisible"));
+			Assert.That(EnemyHitGate(), Does.Not.Contain("CanBeViewedByPlayer"));
+		}
+
+		[Test]
+		public void WorldAndTiberiumDamageIsNoHit()
+		{
+			Assert.That(SquadFireRulesCA.IsEnemyHit(PlayerRelationship.Neutral), Is.False);
+			Assert.That(SquadFireRulesCA.IsEnemyHit(null), Is.False);
+		}
+
+		[Test]
+		public void OwnAndAlliedSplashIsNoHit()
+		{
+			Assert.That(SquadFireRulesCA.IsEnemyHit(PlayerRelationship.Ally), Is.False);
+		}
+
+		[Test]
+		public void SquadFireAndRepairQueueAskTheSameRule()
+		{
+			Assert.That(Source("SquadManagerBotModuleCA.SquadFire.cs"), Does.Contain("|| !FireEnemyHit(hit) ||"));
+			Assert.That(Source("SquadManagerBotModuleCA.cs"), Does.Contain("if (e.Damage is { Value: > 0 } && FireEnemyHit(e)\n"));
+		}
+
 		[Test]
 		public void FirstValidContainerWinsEvenWhenTwoContainTheVictim()
 		{

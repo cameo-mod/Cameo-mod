@@ -457,6 +457,24 @@ namespace OpenRA.Mods.CA.Traits
 			DiagnosticTeamEvent("team_takeover", "tick=" + World.WorldTick);
 		}
 
+#if CAMEO_DEV_LOGGING
+		const int TeamRowTicks = 600;
+		int teamArmyRowTick;
+		int teamHeldRowTick;
+
+		// DEV only: where this seat's army is while the team bars see no idle blob - the units of each squad type and the units answering fire.
+		void TeamArmyRow(int now, int blobUnits)
+		{
+			if (DiagnosticWriter == null || now - teamArmyRowTick < TeamRowTicks)
+				return;
+
+			teamArmyRowTick = now;
+			var squads = string.Join(" ", Squads.Where(s => s.IsValid).GroupBy(s => s.Type).OrderBy(g => g.Key)
+				.Select(g => g.Key.ToString().ToLowerInvariant() + "=" + g.Sum(s => s.Units.Count)));
+			DiagnosticTeamEvent("team_army", "blob=" + blobUnits + " fire=" + fireUnits.Count + " " + squads);
+		}
+#endif
+
 		/// <summary>One team pass, at most every TeamLeadCheckTicks per bot: publish the own pool; the first bot of the team to arrive in a window also elects and keeps the order.</summary>
 		void TeamLeadTick(IBot bot)
 		{
@@ -482,6 +500,9 @@ namespace OpenRA.Mods.CA.Traits
 			// TEAM-LEAD-02: the blob is every idle army unit of the member - the pool plus its formed quiet squads, not the pool alone.
 			var (poolUnits, poolValue) = TeamLeadCadenceActive ? TeamLeadBlob() : (unitsHangingAroundTheBase.Count, TeamLeadPoolValue());
 			team.Publish(teamLeadKey, poolUnits, poolValue, now, TeamLeadCadenceActive && TeamLeadIdleAtLimit());
+#if CAMEO_DEV_LOGGING
+			TeamArmyRow(now, poolUnits);
+#endif
 			if (now >= team.NextEvalTick)
 			{
 				team.NextEvalTick = now + Info.TeamLeadCheckTicks;
@@ -1265,6 +1286,15 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (!order.Extending)
 				DiagnosticTeamEvent("team_push_hold", "seq=" + order.Seq + " arrived=" + units + "/" + value + " bars=" + needUnits + "/" + minValue + " idle=" + teamIdle + " age=" + (now - order.IssueTick));
+#if CAMEO_DEV_LOGGING
+			// DEV only: the row above is written once; the same hold going on is repeated here with what the order still counts.
+			else if (DiagnosticWriter != null && now - teamHeldRowTick >= TeamRowTicks)
+			{
+				teamHeldRowTick = now;
+				DiagnosticTeamEvent("team_push_held", "seq=" + order.Seq + " arrived=" + units + "/" + value + " committed=" + committedUnits + " reports=" + order.ReportCount
+					+ " age=" + (now - order.IssueTick));
+			}
+#endif
 
 			// TEAM-GATHER-01 (tl_grace_hold): a held push counts as life of the order, so the no-report grace cannot run out under it.
 			if (TeamLeadGraceHoldOn)

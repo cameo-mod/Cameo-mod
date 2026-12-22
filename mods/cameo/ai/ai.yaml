@@ -4556,6 +4556,7 @@ Player:
 		# UBA-SPEC-01 L3-E: EngineerBotModule is strict only together with its switch (engineer_parting_lease). Ablate both or neither: switch off + migrated = a refused CaptureActor order after delivery.
 		# UBA-SPEC-01 L3-P (switch PartingOrderHelper): the six parting sites order, then release, through BotMissionLease.OrderThenRelease.
 		PartingOrderHelper: true
+		StrictTransportOrders: true
 		# UBA-CORE-02-STALE: a queued order is dropped at the gate when its issuer's own lease on the unit was replaced after queueing (ablation row stale_order_guard).
 		StaleOrderGuard: true
 		# UBA-LEASE-MIGRATE slice 1: the MCV retarget, the harvester reassign and a squad move begin a new mission (BeginMission); a plain renewal uses TryRenewExpected (ablation row lease_mission_callers).
@@ -4634,7 +4635,6 @@ Player:
 		UseZoneTopology: false # ZG-c merged default-on without an A/B (#718); switch group D re-arms it for the next increment A/B
 		# IM-1 (AI_DEEP_RESEARCH §3.3): publish per-region influence layers on the situation snapshot; scouts are the first consumer.
 		UseInfluenceLayers: false # off until the next increment A/B (same convention as group D); switch group H re-arms it
-		UseThreatBoard: false # M3-d D2 disarmed (D2-DISARM-01, ChatGPT report 04 section 2.1): the threat readers use the raw per-bot sums again (pre-D2). Re-arm only through the team_threat_board row after D2-RAW-01.
 		# CA-6 (AI_ARCHITECTURE 12.9): remembered defences join the beatability
 		# check -- weak measures ownArmy vs ArmyValue+DefenceValue. Own A/B
 		# variable -- flip on the candidate worktree only.
@@ -4904,6 +4904,7 @@ Player:
 		# EXP-FOLLOWUP-01 (d1) (row exp_site_ladder, M7 site ladder): per expansion yard, the site counts and the derived rung, with the DEV rows exp_site_state,
 		# exp_yard_lost and exp_yard_packed. State and rows only: no order, queue item or placement changes. Needs ExpRefTxn.
 		ExpSiteLadder: true
+		ExpEvac: true
 		# REPAIR-B3 (SPEC_2026-10-09 §1): shared coverage — a usable own refinery serves every anchor inside an
 		# inclusive Euclidean radius-10 (the default 0 would fall back to ClaimRadiusCells = 8).
 		AnchorServeRadiusCells: 10

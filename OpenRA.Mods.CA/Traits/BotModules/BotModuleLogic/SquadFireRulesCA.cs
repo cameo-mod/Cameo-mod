@@ -4,6 +4,7 @@
 
 using System;
 using System.Collections.Generic;
+using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits.BotModules
 {
@@ -44,6 +45,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules
 		public static bool CanVisitResponseUnit(bool firstOrder, bool idle) => firstOrder || idle;
 
 		public static bool DecisionDue(int now, int hitTick) => hitTick >= 0 && now > hitTick;
+
+		// Only an enemy's damage is a hit. The world actor (Tiberium and other terrain), own and allied splash are not.
+		// Sight is no input: a shooter that is not revealed still counts.
+		public static bool IsEnemyHit(PlayerRelationship? attacker) => attacker == PlayerRelationship.Enemy;
 
 		// An unavailable threat estimate is not zero threat. Unknown sources always retreat.
 		public static bool Engage(bool visible, bool threatKnown, int ownValue, int observedThreat, int learnedPercent) =>

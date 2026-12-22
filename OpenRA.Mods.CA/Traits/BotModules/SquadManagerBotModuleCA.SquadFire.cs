@@ -83,9 +83,13 @@ namespace OpenRA.Mods.CA.Traits
 			return RefineryLearn.Resolve(fireKnobs, key, prior, min, max);
 		}
 
+		// SQUAD-FIRE-ENEMY-01: both hit paths (squad fire and the repair queue) ask this.
+		bool FireEnemyHit(AttackInfo hit) =>
+			SquadFireRulesCA.IsEnemyHit(hit.Attacker?.Owner is { } owner ? Player.RelationshipWith(owner) : null);
+
 		void RecordFireHit(Actor victim, AttackInfo hit)
 		{
-			if (victim.Owner != Player || hit?.Damage == null || hit.Damage.Value <= 0 || FireUnitsOwn(victim) || fireHits.ContainsKey(victim))
+			if (victim.Owner != Player || hit?.Damage == null || hit.Damage.Value <= 0 || !FireEnemyHit(hit) || FireUnitsOwn(victim) || fireHits.ContainsKey(victim))
 				return;
 
 			var context = BotHitContextCA.Current;

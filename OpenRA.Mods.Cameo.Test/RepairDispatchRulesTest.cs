@@ -393,7 +393,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void AHitReleasesHarvestersTooAndARepairIsNotAHit()
 		{
 			var respond = Section(RepoFile(Manager), "void IBotRespondToAttack.RespondToAttack(", "void RespondToAssetAttack(");
-			Assert.That(respond, Does.Contain("if (e.Damage is { Value: > 0 } && BotUnitLeases.Of(Player)?.LeaseOf(self) is { Purpose: BotLeasePurpose.Repair })\n\t\t\t\tNoteFireRepairHit(self);"));
+			Assert.That(respond, Does.Contain("if (e.Damage is { Value: > 0 } && FireEnemyHit(e)\n\t\t\t\t&& BotUnitLeases.Of(Player)?.LeaseOf(self) is { Purpose: BotLeasePurpose.Repair })\n\t\t\t\tNoteFireRepairHit(self);"));
 			Assert.That(respond, Does.Contain("if (SquadFireOn && !FirePriorityAsset(self))\n\t\t\t\tRecordFireHit(self, e);"), "squad fire still leaves harvesters to the asset path");
 		}
 

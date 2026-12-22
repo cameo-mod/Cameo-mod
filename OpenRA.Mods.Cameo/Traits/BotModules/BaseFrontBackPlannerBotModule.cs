@@ -398,6 +398,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var inRange = 0;
 			var newCov = 0;
 			var r2 = rangeCells * rangeCells;
+			if (approach is HashSet<CPos> cells)
+			{
+				foreach (var candidate in cells)
+				{
+					if ((candidate - cell).LengthSquared > r2)
+						continue;
+
+					inRange++;
+					if (!covered.Contains(candidate))
+						newCov++;
+				}
+
+				return (inRange, newCov);
+			}
+
 			foreach (var c in approach)
 			{
 				if ((c - cell).LengthSquared > r2)
@@ -423,6 +438,161 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return n;
 		}
 
+		// One buffer per planner. Capacity limits the sort only, never the legal set.
+		readonly RadarSearch radarSearch = new();
+
+		internal sealed class RadarSearch
+		{
+			readonly struct Entry
+			{
+				public readonly CPos Cell;
+				public readonly int Setback;
+				readonly int ordinal;
+
+				public Entry(CPos cell, int setback, int ordinal)
+				{
+					Cell = cell;
+					Setback = setback;
+					this.ordinal = ordinal;
+				}
+
+				public int Tie(Entry other)
+				{
+					var xy = CompareCell(Cell, other.Cell);
+					return xy != 0 ? xy : ordinal.CompareTo(other.ordinal);
+				}
+
+				public int CompareTo(Entry other)
+				{
+					var order = Setback.CompareTo(other.Setback);
+					return order != 0 ? order : Tie(other);
+				}
+			}
+
+			internal const int Capacity = 512;
+			readonly Entry[] entries = new Entry[Capacity];
+			bool busy;
+
+			static int Uncovered(IReadOnlyCollection<CPos> approach, IReadOnlySet<CPos> covered)
+			{
+				var total = 0;
+				if (approach is HashSet<CPos> cells)
+				{
+					foreach (var cell in cells)
+						if (!covered.Contains(cell))
+							total++;
+
+					return total;
+				}
+
+				foreach (var c in approach)
+					if (!covered.Contains(c))
+						total++;
+
+				return total;
+			}
+
+			// In-place max heap. The live prefix shrinks by one per extraction.
+			void Sift(int root, int end)
+			{
+				while (2 * root + 1 < end)
+				{
+					var child = 2 * root + 1;
+					if (child + 1 < end && entries[child].CompareTo(entries[child + 1]) < 0)
+						child++;
+
+					if (entries[root].CompareTo(entries[child]) >= 0)
+						break;
+
+					(entries[root], entries[child]) = (entries[child], entries[root]);
+					root = child;
+				}
+			}
+
+			void Sort(int count)
+			{
+				for (var i = count / 2 - 1; i >= 0; i--)
+					Sift(i, count);
+
+				for (var end = count - 1; end > 0; end--)
+				{
+					(entries[0], entries[end]) = (entries[end], entries[0]);
+					Sift(0, end);
+				}
+			}
+
+			internal FrontBackPick Pick(IReadOnlyList<CPos> candidates, CPos baseCenter, BaseFront front,
+				IReadOnlyCollection<CPos> approach, IReadOnlySet<CPos> covered,
+				int rangeCells, int minSetback, int maxSetback)
+			{
+				if (!front.HasLine)
+					return FrontBackPick.None;
+
+				if (busy || candidates.Count > Capacity)
+					return ChooseRadarCell(candidates, baseCenter, front, approach, covered, rangeCells, minSetback, maxSetback);
+
+				busy = true;
+				try
+				{
+					var count = 0;
+					for (var i = 0; i < candidates.Count; i++)
+					{
+						var cell = candidates[i];
+						var setback = front.RearProj - Project(cell, baseCenter, front.DirX, front.DirY);
+						if (setback >= minSetback && setback <= maxSetback)
+							entries[count++] = new Entry(cell, setback, i);
+					}
+
+					if (count == 0)
+						return FrontBackPick.None;
+
+					long ceiling = 0;
+					if (count > 1)
+					{
+						ceiling = (long)CoverageScore * Uncovered(approach, covered);
+						Sort(count);
+						if (ceiling > int.MaxValue || ceiling - entries[0].Setback > int.MaxValue)
+							return ChooseRadarCell(candidates, baseCenter, front, approach, covered, rangeCells, minSetback, maxSetback);
+					}
+
+					var best = default(Entry);
+					var score = int.MinValue;
+					var added = 0;
+					var overlap = 0;
+					for (var i = 0; i < count; i++)
+					{
+						var item = entries[i];
+						if (i != 0)
+						{
+							var upper = ceiling - item.Setback;
+							if (upper < score)
+								break;
+							if (upper == score && item.Tie(best) >= 0)
+								continue;
+						}
+
+						var cell = item.Cell;
+						var (inRange, fresh) = CoverageCounts(cell, rangeCells, approach, covered);
+						var value = fresh * CoverageScore - item.Setback;
+						if (i == 0 || value > score || (value == score && item.Tie(best) < 0))
+						{
+							best = item;
+							score = value;
+							added = fresh;
+							overlap = inRange - fresh;
+						}
+					}
+
+					return new FrontBackPick(best.Cell, false, front.Id, Project(best.Cell, baseCenter, front.DirX, front.DirY),
+						added, overlap, best.Setback);
+				}
+				finally
+				{
+					busy = false;
+				}
+			}
+		}
+
 		/// <summary>
 		/// Radar pick (§19.15b): strictly inside the setback band behind the rearmost defence, scored by NEWLY
 		/// covered approach cells (union coverage) then smaller setback. No legal candidate = FrontBackPick.None;
@@ -440,8 +610,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var bestNew = 0;
 			var bestOverlap = 0;
 			var bestSetback = 0;
-			foreach (var cell in candidates)
+			for (var i = 0; i < candidates.Count; i++)
 			{
+				var cell = candidates[i];
 				var proj = Project(cell, baseCenter, front.DirX, front.DirY);
 				var setback = front.RearProj - proj;
 				if (setback < minSetback || setback > maxSetback)
@@ -1060,12 +1231,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 #if CAMEO_DEV_LOGGING
-			var radarWatch = System.Diagnostics.Stopwatch.StartNew();
+			var radarWatch = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
-			var pick = ChooseRadarCell(candidates, target.Centre, target, lastUnionApproach, lastUnionCovered,
+			var pick = radarSearch.Pick(candidates, target.Centre, target, lastUnionApproach, lastUnionCovered,
 				RadarRangeCells(building), Info.RadarMinSetbackCells, Info.RadarMaxSetbackCells);
 #if CAMEO_DEV_LOGGING
-			RadarScanDev(candidates.Count(), lastUnionApproach.Count, radarWatch.Elapsed.TotalMilliseconds, pick.Cell != null);
+			RadarScanDev(candidates.Count, lastUnionApproach.Count, System.Diagnostics.Stopwatch.GetElapsedTime(radarWatch).TotalMilliseconds, pick.Cell != null);
 #endif
 			var inside = frontRadarCount.GetValueOrDefault(target);
 			var required = RequiredNewCoverage(inside, Info.RadarMinNewCoverageCells);

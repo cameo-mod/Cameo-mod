@@ -805,6 +805,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// site, so a claim proven blocked stops holding one of the claim slots (Sonnet HOLD point 2). Unseeded = deferred: the claim stays, nothing is memoized.
 		bool TeamSiteFresh(CPos site)
 		{
+			if (EvacuatedCenter(site))
+				return false;
+
 			if (TeamSiteAdmissible(site))
 				return true;
 

@@ -328,6 +328,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
+			visibleZoneStart = mcvLadderZones.Count;
 			foreach (var a in world.ActorsHavingTrait<AttackBase>())
 			{
 				if (a.IsDead || !a.IsInWorld || a.Owner == null || a.Info.HasTraitInfo<HarvesterInfo>()

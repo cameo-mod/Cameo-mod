@@ -804,6 +804,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("M2-c exact parting ends. Requires PartingOrderHelper and lifecycle. Keep disabled until the queue migration is complete.")]
 		public readonly bool StrictParting = false;
 
+		[Desc("Require a matching captured lease for transport and garrison entry orders at the order gate.")]
+		public readonly bool StrictTransportOrders = false;
+
 		[Desc("M2-e E2 (row idle_pool_lease): the squad manager's idle pool holds a lease (purpose Idle) for each pooled unit, so its own orders pass the strict order gate. The lease yields to every other module's claim.",
 			"Off = the pool is unleased as before.")]
 		public readonly bool IdlePoolLease = false;
@@ -1280,6 +1283,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public bool PartingOrderHelperOn => Info.PartingOrderHelper;
 		public bool IdlePoolLeaseOn => Info.IdlePoolLease;
+
+		AblationLatch ablateStrictTransport;
+		internal bool TransportAdmissionReady => Info.EnforceAtOrderGate && table.EnforceGenerations && StaleOrderGuardOn;
+		internal bool StrictTransportOrdersOn => Info.StrictTransportOrders && TransportAdmissionReady &&
+			!ablateStrictTransport.Off(player, AblationIds.StrictTransportOrders);
+
+#if CAMEO_DEV_LOGGING
+		internal bool SquadShadowReady => TransportAdmissionReady &&
+			!string.IsNullOrEmpty(player.BotType) && !string.Equals(player.BotType, "classic", StringComparison.OrdinalIgnoreCase) &&
+			Info.EmergencyModules.Contains(nameof(SquadManagerBotModuleCA)) && ((IBotUnitLeases)this).MissionCallers && LifecycleOn;
+#endif
 
 		/// <summary>M2-d (switch McvSingleIssuer): only the MCV expansion manager may order an MCV. One flag for the order gate and the planner.</summary>
 		public bool McvSingleIssuerOn => Info.McvSingleIssuer;

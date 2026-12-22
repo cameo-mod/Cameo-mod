@@ -5017,8 +5017,9 @@ namespace OpenRA.Mods.CA.Traits
 			RespondToAssetAttack(self, e);
 
 			// REPAIR-USE-01: a hit releases every unit the repair queue holds, harvesters too and with squad fire off as well.
-			// A repair is a negative damage event and is not a hit.
-			if (e.Damage is { Value: > 0 } && BotUnitLeases.Of(Player)?.LeaseOf(self) is { Purpose: BotLeasePurpose.Repair })
+			// A repair is a negative damage event and is not a hit; nor is terrain, own or allied damage. A unit whose health falls still leaves (RepairDispatch.Judge).
+			if (e.Damage is { Value: > 0 } && FireEnemyHit(e)
+				&& BotUnitLeases.Of(Player)?.LeaseOf(self) is { Purpose: BotLeasePurpose.Repair })
 				NoteFireRepairHit(self);
 
 			if (SquadFireOn && !FirePriorityAsset(self))

@@ -3617,3 +3617,18 @@ learnables:
         sample_floor: 1 game
         switch: squad_fire_01
         state: frozen_until_training_gate
+    exp.evac_delay_ticks:
+        rank: 491
+        name: Steadiness window for observed expansion-yard overmatch
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.Evacuation.cs:ExpansionPlannerBotModule
+        knob: exp.evac_delay_ticks
+        bounds: min=250,max=750,safety_floor=250,unit=ticks
+        prior: 500
+        feature_schema: S.exp_site_state,E.observed_local_threat,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: exp_evac_01
+        state: frozen_until_training_gate

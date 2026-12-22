@@ -3584,7 +3584,8 @@ namespace OpenRA.Mods.CA.Traits
 					baseBuilder.RefineryLawProvider()?.RefineryPickOffered(); // ref_park_evaluated_only: the refinery itself was offered (a low-power pick returns the power plant: not an offer)
 			}
 
-			return pick;
+			// POWER-FIRST-REFINERY-01: a first refinery short of power goes to A5 as itself, and A5 starts the plant it needs. A plant pick, or none, ends here.
+			return pick != refinery && FirstRefineryGoesToA5 ? refinery : pick;
 		}
 
 		// REF-FIELD-02: true = the refinery pick waits this pass. The rise clock and the yield clock live on the module (shared by its queues).

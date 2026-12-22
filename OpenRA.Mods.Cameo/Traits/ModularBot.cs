@@ -121,7 +121,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 	}
 
-	public sealed partial class ModularBot : ITick, IBot, INotifyDamage, IBotOrderTracking, IBotSlotPhase, OpenRA.Mods.CA.IBotVisitClock
+	public sealed partial class ModularBot : ITick, IBot, INotifyDamage, IBotOrderTracking, IBotSlotPhase, OpenRA.Mods.CA.IBotVisitClock,
+		INotifyWinStateChanged, INotifyActorDisposing
 	{
 		public bool IsEnabled;
 
@@ -282,6 +283,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		// in attribution — verdicts compare TypeOf(issuer) to the type-named lease owner, so they can never desync.
 		readonly BotModules.BotOrderGate<Actor> gate = new();
 		readonly Dictionary<object, string> issuerOf = [];
+		readonly Dictionary<string, ITransportOrderRefusal> transportReceivers = [];
+		BotModules.TransportEvictions<Actor> transportEvictions;
+		bool transportRecoveryClosed;
 		string issuer;
 		bool emergency;
 		int gatePruneTick;
@@ -411,7 +415,12 @@ namespace OpenRA.Mods.Cameo.Traits
 			actionBudget = p.PlayerActor.TraitsImplementing<IBotActionBudget>().FirstEnabledTraitOrDefault();
 			attackResponseModules = p.PlayerActor.TraitsImplementing<IBotRespondToAttack>().ToArray();
 			foreach (var t in tickModules)
-				issuerOf[t] = BotIssuer.Of(t, p.PlayerActor);
+			{
+				var label = BotIssuer.Of(t, p.PlayerActor);
+				issuerOf[t] = label;
+				if (t is ITransportOrderRefusal transport)
+					transportReceivers[label] = transport;
+			}
 			foreach (var t in attackResponseModules)
 				issuerOf.TryAdd(t, BotIssuer.Of(t, p.PlayerActor));
 			foreach (var ibe in p.PlayerActor.TraitsImplementing<IBotEnabled>())
@@ -502,11 +511,20 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		void Enqueue((Order Order, string Issuer, bool Emergency, BotModules.BotOrderStamps<Actor> Stamps, int EnqueuedTick) item, PartBook.Ticket part = null)
 		{
+#if CAMEO_DEV_LOGGING
+			var squadOrder = BotModules.TransportOrderAdmission.SquadShadowLane(item.Issuer, false);
+			if (squadOrder)
+				SquadShadowQueueCount.Enqueue();
+
+			var shadowIndex = RecordAdmissionShadow(item.Order, item.Issuer, item.Emergency,
+				part != null, squadOrder, item.Stamps, item.EnqueuedTick);
+#endif
 			while (orders.Count >= info.MaxQueuedOrders)
 			{
 				var eviction = parts?.Detach(orders.First);
 				var dropped = orders.First.Value;
 #if CAMEO_DEV_LOGGING
+				squadShadowSamples?.Complete(orders.First, "evicted");
 				if (decisionHub?.Join is { } joinEviction)
 					joinEviction.End(player, joinEviction.Take(orders.First), "evicted", dropped.Order, dropped.Issuer);
 #endif
@@ -514,6 +532,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				DroppedOrders++;
 				if (eviction != null)
 					parts.Close(eviction, PartEnd.Evicted, world.WorldTick);
+				RecordTransportEviction(dropped.Order, dropped.Issuer, dropped.Stamps);
 				NotifyDisposition(true, dropped.Order, BotOrderOutcome.RefusedLocally);
 #if CAMEO_DEV_LOGGING
 				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
@@ -539,6 +558,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			}
 
 #if CAMEO_DEV_LOGGING
+			if (shadowIndex >= 0)
+				squadShadowSamples.Bind(shadowIndex, node);
 			decisionHub?.Join?.LogEnqueue(node, player, item.Order, item.Issuer);
 #endif
 			if (moduleLogOn)
@@ -580,6 +601,218 @@ namespace OpenRA.Mods.Cameo.Traits
 			return stamps;
 		}
 
+#if CAMEO_DEV_LOGGING
+		internal int StrictSquadWouldDrop { get; private set; }
+		internal int StrictTransportWouldRefuseMembers { get; private set; }
+
+		SquadManagerBotModuleCA squadShadowManager;
+		string squadShadowManagerIssuer;
+		BotModules.SquadShadowSamples squadShadowSamples;
+
+		internal BotModules.SquadShadowAccounting SquadShadowQueueCount;
+		internal BotModules.SquadShadowCounts SquadShadowNavy;
+		internal BotModules.SquadShadowCounts SquadShadowAircraft;
+		internal BotModules.SquadShadowCounts SquadShadowModuleSingle;
+		internal BotModules.SquadShadowCounts SquadShadowModuleGroup;
+		internal BotModules.SquadShadowCounts SquadShadowAmbientSingle;
+		internal BotModules.SquadShadowCounts SquadShadowAmbientGroup;
+
+		internal BotModules.SquadShadowSamples SquadShadowSamples => squadShadowSamples;
+
+		int RecordAdmissionShadow(Order order, string by, bool urgent, bool parting, bool squad,
+			BotModules.BotOrderStamps<Actor> stamps, int tick)
+		{
+			var group = order.GroupedActors;
+			var transport = !parting && BotModules.TransportOrderAdmission.OrderIssuer(by, order.OrderString, group != null) != null;
+			if (!transport && !squad)
+				return -1;
+
+			var registry = BotUnitLeases.Of(player) as BotModules.BotUnitLeaseRegistry;
+			if (squad && !SquadShadowQueueCount.Classify(urgent, parting, registry?.SquadShadowReady == true, tick))
+				return -1;
+
+			bool Missing(Actor unit) => BotModules.BotOrderGroup.UnitInScope(unit, player) &&
+				BotModules.TransportOrderAdmission.CapturedStamp(stamps, unit) == null;
+
+			if (transport && registry?.TransportAdmissionReady == true)
+			{
+				if (group == null)
+					StrictTransportWouldRefuseMembers += Missing(order.Subject) ? 1 : 0;
+				else
+					foreach (var member in group)
+						if (Missing(member))
+							StrictTransportWouldRefuseMembers++;
+
+				return -1;
+			}
+
+			// Measure the same original-order predicate as ARM, including its nonemergency scope.
+			if (!squad)
+				return -1;
+
+			if (squadShadowManagerIssuer != by)
+			{
+				squadShadowManagerIssuer = by;
+				squadShadowManager = null;
+				foreach (var module in tickModules)
+					if (module is SquadManagerBotModuleCA manager && issuerOf.TryGetValue(module, out var label) && label == by)
+					{
+						squadShadowManager = manager;
+						break;
+					}
+			}
+
+			var missing = 0;
+			var underFire = false;
+			var navy = false;
+			var aircraft = false;
+			void Observe(Actor unit)
+			{
+				if (!BotModules.BotOrderGroup.UnitInScope(unit, player))
+					return;
+
+				if (BotModules.TransportOrderAdmission.CapturedStamp(stamps, unit) == null)
+					missing++;
+
+				if (!underFire && squadShadowManager?.ShadowHasActiveFireResponse(unit) == true)
+					underFire = true;
+				if (!navy && squadShadowManager?.ShadowIsNaval(unit) == true)
+					navy = true;
+				if (!aircraft && unit.Info.HasTraitInfo<AircraftInfo>())
+					aircraft = true;
+			}
+
+			if (group == null)
+				Observe(order.Subject);
+			else
+				foreach (var member in group)
+					Observe(member);
+
+			var ambient = BotIssuer.Current == by;
+			if (ambient && group == null)
+				SquadShadowAmbientSingle.Count(underFire);
+			else if (ambient)
+				SquadShadowAmbientGroup.Count(underFire);
+			else if (group == null)
+				SquadShadowModuleSingle.Count(underFire);
+			else
+				SquadShadowModuleGroup.Count(underFire);
+
+			if (navy)
+				SquadShadowNavy.Count(underFire);
+			if (aircraft)
+				SquadShadowAircraft.Count(underFire);
+
+			if (missing == 0)
+				return -1;
+
+			StrictSquadWouldDrop++;
+			squadShadowSamples ??= BotModules.SquadShadowSamples.For(world);
+			return squadShadowSamples.Reserve(player.PlayerActor.ActorID, tick, by, order.OrderString,
+				group?.Length ?? 1, missing, underFire);
+		}
+#endif
+
+		void RecoverTransportMember(Actor unit, string issuerType, BotModules.BotLeaseStamp? stamp,
+			IBotUnitLeases leases, ITransportOrderRefusal receiver)
+		{
+			if (unit == null || (!unit.IsDead && !BotModules.BotOrderGroup.UnitInScope(unit, player)))
+				return;
+
+			// A dead actor can still be in the issuer's membership. The registry owns dead-lease cleanup.
+			var lease = unit.IsDead ? null : leases.LeaseOf(unit);
+			var recovery = BotModules.TransportOrderAdmission.Recovery(issuerType, lease, stamp);
+			if (recovery == BotModules.TransportRecovery.Ignore)
+				return;
+
+			if (recovery == BotModules.TransportRecovery.ReleaseAndRemove &&
+				!leases.Release(unit, lease.Value.Owner, lease.Value.Token))
+				return;
+
+			receiver.TransportOrderRefused(unit);
+		}
+
+		void RecordTransportEviction(Order order, string by, BotModules.BotOrderStamps<Actor> stamps)
+		{
+			if (transportRecoveryClosed || player.WinState == WinState.Lost)
+				return;
+
+			var group = order.GroupedActors;
+			var issuerType = BotModules.TransportOrderAdmission.OrderIssuer(by, order.OrderString, group != null);
+			if (issuerType == null ||
+				BotUnitLeases.Of(player) is not BotModules.BotUnitLeaseRegistry registry || !registry.StrictTransportOrdersOn ||
+				!transportReceivers.ContainsKey(by))
+				return;
+
+			// Enqueue can be called from inside a receiver's own walker loop.
+			void Record(Actor unit)
+			{
+				if (unit == null || (!unit.IsDead && !BotModules.BotOrderGroup.UnitInScope(unit, player)))
+					return;
+
+				transportEvictions ??= new();
+				transportEvictions.Add(new(unit, by, issuerType, BotModules.TransportOrderAdmission.CapturedStamp(stamps, unit)));
+			}
+
+			if (group == null)
+				Record(order.Subject);
+			else
+				foreach (var member in group)
+					Record(member);
+		}
+
+		void DrainTransportEvictions()
+		{
+			var notices = transportEvictions;
+			var count = notices?.Count ?? 0;
+			if (count == 0)
+				return;
+
+			var registry = BotUnitLeases.Of(player) as BotModules.BotUnitLeaseRegistry;
+			for (var i = 0; i < count && notices.Count != 0; i++)
+			{
+				var member = notices.Take();
+				if (registry?.StrictTransportOrdersOn == true &&
+					transportReceivers.TryGetValue(member.Issuer, out var receiver))
+					RecoverTransportMember(member.Unit, member.IssuerType, member.Stamp, registry, receiver);
+			}
+		}
+
+		void CloseTransportRecovery()
+		{
+			transportRecoveryClosed = true;
+			transportEvictions?.Clear();
+			transportEvictions = null;
+			transportReceivers.Clear();
+		}
+
+		void INotifyWinStateChanged.OnPlayerWon(OpenRA.Player winner) { }
+
+		void INotifyWinStateChanged.OnPlayerLost(OpenRA.Player loser)
+		{
+			if (loser == player)
+				CloseTransportRecovery();
+		}
+
+		void INotifyActorDisposing.Disposing(Actor self) => CloseTransportRecovery();
+
+		void RecoverTransportRefusals(GatePlan plan, BotModules.BotOrderStamps<Actor> stamps)
+		{
+			if (plan.TransportIssuer == null || !transportReceivers.TryGetValue(plan.Issuer, out var receiver) ||
+				BotUnitLeases.Of(player) is not BotModules.BotUnitLeaseRegistry registry || !registry.StrictTransportOrdersOn)
+				return;
+
+			foreach (var m in plan.Members)
+				if (m.Verdict is BotModules.BotOrderVerdict.Refuse or BotModules.BotOrderVerdict.Stale)
+					RecoverTransportMember(m.Unit, plan.TransportIssuer,
+						BotModules.TransportOrderAdmission.CapturedStamp(stamps, m.Unit), registry, receiver);
+
+			if (plan.DutyHeld != null)
+				foreach (var (unit, _) in plan.DutyHeld)
+					RecoverTransportMember(unit, plan.TransportIssuer,
+						BotModules.TransportOrderAdmission.CapturedStamp(stamps, unit), registry, receiver);
+		}
+
 		/// <summary>UBA-CORE-02-STALE: orders (members) dropped at the gate because the issuer's lease on the unit was replaced after the order was queued.</summary>
 		public int StaleOrders { get; private set; }
 
@@ -588,6 +821,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		{
 			/// <summary>M2-d: the unit is an MCV and the switch McvSingleIssuer is on (false whenever the switch is off).</summary>
 			public bool Mcv { get; init; }
+			public bool TransportRefused { get; init; }
 		}
 
 		/// <summary>The result of evaluating an order against the leases, with NOTHING changed yet: the order to issue (null = it dies at the gate) and every judged member.</summary>
@@ -596,6 +830,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			/// <summary>Set by the commit: lease-ended events and LeaseLost callbacks, run after the order is dispatched.</summary>
 			public Action AfterDispatch;
 			public bool Withdrawn { get; init; }
+			public string TransportIssuer { get; init; }
 
 			/// <summary>WIRE-FIX-01 A1: the unit whose own ability order passed without a lease check (stamped and counted by RECORD, never by the evaluation).</summary>
 			public Actor SelfAbilityPassed { get; init; }
@@ -634,26 +869,31 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (inFlightPart != null)
 					inFlightPart.Returned = true;
 #if CAMEO_DEV_LOGGING
+				squadShadowSamples?.Complete(joinDispatch.Node, "dispatched");
 				joinDispatch.Recorder?.End(player, joinDispatch.Serial, "issued", plan.Gated, item.Issuer);
 #endif
 			},
 			plan => plan.AfterDispatch?.Invoke(),
-			GateRecord);
+			plan =>
+			{
+				GateRecord(plan);
+				RecoverTransportRefusals(plan, item.Stamps);
+			});
 
 #if CAMEO_DEV_LOGGING
-		(IssuerJoinRecorder Recorder, long Serial) joinDispatch;
+		(IssuerJoinRecorder Recorder, long Serial, object Node) joinDispatch;
 
 		// Nested drains restore the outer trace even on a refusal, deferral or exception.
 		readonly struct DispatchTrace : IDisposable
 		{
 			readonly ModularBot bot;
-			readonly (IssuerJoinRecorder Recorder, long Serial) prior;
+			readonly (IssuerJoinRecorder Recorder, long Serial, object Node) prior;
 
-			internal DispatchTrace(ModularBot bot, IssuerJoinRecorder recorder, long serial)
+			internal DispatchTrace(ModularBot bot, IssuerJoinRecorder recorder, long serial, object node)
 			{
 				this.bot = bot;
 				prior = bot.joinDispatch;
-				bot.joinDispatch = (recorder, serial);
+				bot.joinDispatch = (recorder, serial, node);
 			}
 
 			public void Dispose() => bot.joinDispatch = prior;
@@ -677,6 +917,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				!BotModules.EngineerBotModule.SpyOrderValid(order))
 				return new GatePlan(issuer, emergency, null, members) { Withdrawn = true };
 
+			var transportIssuer = BotModules.TransportOrderAdmission.OrderIssuer(issuer, order.OrderString, order.GroupedActors != null);
+			string strictTransportIssuer = null;
 			Actor selfAbilityPassed = null, selfAbilityInGap = null;
 			List<(Actor Unit, string Why)> dutyHeld = null;
 
@@ -692,6 +934,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				{
 					registryResolved = true;
 					registry = BotUnitLeases.Of(player) as BotModules.BotUnitLeaseRegistry;
+					if (registry?.StrictTransportOrdersOn == true)
+						strictTransportIssuer = transportIssuer;
 				}
 
 				if (registry == null)
@@ -745,6 +989,13 @@ namespace OpenRA.Mods.Cameo.Traits
 					return false;
 				}
 
+				if (strictTransportIssuer != null && BotModules.TransportOrderAdmission.Refuses(strictTransportIssuer, lease,
+					BotModules.TransportOrderAdmission.CapturedStamp(stamps, unit)))
+				{
+					members.Add(new GateMember(unit, o, lease?.Owner, lease?.Token ?? 0, BotModules.BotOrderVerdict.Refuse, lease?.Revision ?? 0) { TransportRefused = true });
+					return false;
+				}
+
 				var verdict = BotModules.BotOrderGate<Actor>.Decide(issuer, lease?.Owner, ri.EnforceAtOrderGate, emergency, ri.EmergencyModules, registry.IsMigratedLane(issuer));
 				members.Add(new GateMember(unit, o, lease?.Owner, lease?.Token ?? 0, verdict, lease?.Revision ?? 0) { Mcv = mcv });
 				return verdict != BotModules.BotOrderVerdict.Refuse;
@@ -760,7 +1011,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				gated = !filtered ? order : survivors.Length == 0 ? null : BotModules.BotOrderGroup.RebuildWithMembers(order, survivors);
 			}
 
-			return new GatePlan(issuer, emergency, gated, members) { SelfAbilityPassed = selfAbilityPassed, SelfAbilityInGap = selfAbilityInGap, DutyHeld = dutyHeld };
+			return new GatePlan(issuer, emergency, gated, members) { SelfAbilityPassed = selfAbilityPassed, SelfAbilityInGap = selfAbilityInGap, TransportIssuer = strictTransportIssuer, DutyHeld = dutyHeld };
 		}
 
 		// WIRE-FIX-01 A1 (Sonnet e229aa26 C4): GrantConditionOnDeploy is a toggle, so the pass is given in the deploy direction only: every enabled deploy trait of the unit is undeployed.
@@ -863,7 +1114,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				// M2-d: the same MCV rule the evaluation applied (m.Mcv is false whenever the switch is off), counted as McvForeignRefused or McvUnattributed.
 				var mcvArmed = registry.McvSingleIssuerOn;
-				var (verdict, first) = gate.Judge(plan.Issuer, m.Holder, ri.EnforceAtOrderGate, plan.Emergency, ri.EmergencyModules, registry.IsMigratedLane(plan.Issuer), mcvArmed, m.Mcv);
+				var (verdict, first) = gate.Judge(plan.Issuer, m.Holder, ri.EnforceAtOrderGate, plan.Emergency, ri.EmergencyModules, registry.IsMigratedLane(plan.Issuer), mcvArmed, m.Mcv, m.TransportRefused);
 #if CAMEO_DEV_LOGGING
 				// A3: capped per (kind, issuer, order string): line 1, then every LeaseConflictLimiter.Every-th, with the running count (the counters stay exact).
 				var mcvRefusedLine = BotModules.BotOrderGate<Actor>.McvForeignIssuer(mcvArmed, m.Mcv, plan.Issuer);
@@ -968,12 +1219,19 @@ namespace OpenRA.Mods.Cameo.Traits
 #if CAMEO_DEV_LOGGING
 			var tickGcStart = GcStamp.Now();
 			var tickStart = Stopwatch.GetTimestamp();
+			if (SquadShadowQueueCount.FirstReadyTick == null &&
+				!string.Equals(player.BotType, "classic", StringComparison.OrdinalIgnoreCase))
+				SquadShadowQueueCount.NoteReady(
+					BotUnitLeases.Of(player) is BotModules.BotUnitLeaseRegistry { SquadShadowReady: true }, world.WorldTick);
+
 			tickModuleTicks = 0;
 			tickModuleCalls.Clear();
 			defendReactions?.Expire(world.WorldTick);
 			if (defendReactions != null && world.WorldTick % DefendReactionTracker.NearBaseProbeTicks == 0)
 				ProbeEnemyNearBase();
 #endif
+
+			DrainTransportEvictions();
 
 			// QW-B: the family roster is built at the first bot tick, once every bot has activated.
 			if (info.SlotPhasedTimers)
@@ -1043,6 +1301,15 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		void DrainQueueCore()
 		{
+			// RunModules has returned, including any issuer loop that queued a stand-down order.
+			DrainTransportEvictions();
+			DispatchQueuedOrders();
+			// Deferral can evict a second order while reinserting the detached head.
+			DrainTransportEvictions();
+		}
+
+		void DispatchQueuedOrders()
+		{
 			ReconcileLeaseConflicts();
 			#if CAMEO_DEV_LOGGING
 			// R5: one dispatch_latency row per issuer per 250-tick window, logged when the window index changes.
@@ -1079,7 +1346,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				// AR-8: the gate runs here, when the order would act — a refused order costs no action.
 				// UBA-CORE-01b: evaluate (pure) -> budget -> revalidate -> commit lease change -> dispatch -> record.
 #if CAMEO_DEV_LOGGING
-				using var dispatchTrace = new DispatchTrace(this, joinRecorder, serial);
+				using var dispatchTrace = new DispatchTrace(this, joinRecorder, serial, node);
 #endif
 				BotModules.BotDispatchResult result;
 				try
@@ -1105,6 +1372,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				}
 				catch
 				{
+#if CAMEO_DEV_LOGGING
+					squadShadowSamples?.Complete(node, "dispatch_unknown");
+#endif
 					if (part != null && !part.Closed)
 						parts.Close(part, part.Returned ? PartEnd.Issued :
 							part.Entered ? PartEnd.DispatchUnknown : PartEnd.Aborted, world.WorldTick);
@@ -1123,6 +1393,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				{
 					case BotModules.BotDispatchResult.CommitFailed:
 					case BotModules.BotDispatchResult.Refused:
+#if CAMEO_DEV_LOGGING
+						squadShadowSamples?.Complete(node, result == BotModules.BotDispatchResult.Refused ? "refused" : "commit_failed");
+#endif
 						// Tracked orders are never grouped, so a null gate result means the
 						// exact registered instance died here — terminal RefusedLocally.
 						NotifyDisposition(true, item.Order, BotOrderOutcome.RefusedLocally);
@@ -1140,11 +1413,13 @@ namespace OpenRA.Mods.Cameo.Traits
 								var displaced = orders.First;
 								var evicted = parts.Detach(displaced);
 #if CAMEO_DEV_LOGGING
+								squadShadowSamples?.Complete(displaced, "evicted");
 								joinRecorder?.End(player, joinRecorder.Take(displaced), "evicted", displaced.Value.Order, displaced.Value.Issuer);
 #endif
 								orders.RemoveFirst();
 								DroppedOrders++;
 								parts.Close(evicted, PartEnd.Evicted, world.WorldTick);
+								RecordTransportEviction(displaced.Value.Order, displaced.Value.Issuer, displaced.Value.Stamps);
 								NotifyDisposition(true, displaced.Value.Order, BotOrderOutcome.RefusedLocally);
 							}
 
@@ -1155,6 +1430,7 @@ namespace OpenRA.Mods.Cameo.Traits
 							if (part != null)
 								parts.Requeue(part);
 #if CAMEO_DEV_LOGGING
+							squadShadowSamples?.Rebind(node, orders.First);
 							joinRecorder?.Retry(orders.First, serial);
 #endif
 							NotifyDisposition(false, item.Order, BotOrderOutcome.Deferred);
@@ -1192,6 +1468,22 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		// The module loop. A gated bot calls it once per visit; every other bot, every tick.
 		void RunModules()
+		{
+			// PERF-PREREQ-SCAN-01: one owned-prerequisite scan for the whole visit of this bot (TechTree.BeginVisit). The modules only read the world
+			// here and issue orders, which act in a later tick; an actor change inside the visit drops the answer in the engine all the same.
+			var prerequisites = player?.PlayerActor.TraitOrDefault<TechTree>();
+			prerequisites?.BeginVisit();
+			try
+			{
+				RunModuleLoop();
+			}
+			finally
+			{
+				prerequisites?.EndVisit();
+			}
+		}
+
+		void RunModuleLoop()
 		{
 			// Every module ticks every tick — timers (scan intervals, countdowns)
 			// live inside BotTick, so an attention budget must not skip whole

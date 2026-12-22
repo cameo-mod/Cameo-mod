@@ -132,7 +132,7 @@ namespace OpenRA.Mods.Cameo.Test
 			// CrawlRefineryFollow.ClaimDetailOf. All are reads. The planner's per-tick caches they touch (FieldGateBlocks, DemandVerdict) were already
 			// filled by UpdateAnchorClaim earlier in the same Replan, so a DEV read refreshes nothing the release path would not have.
 			["OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlRefineryFollow.cs"] = 5,
-			["OpenRA.Mods.Cameo/Traits/ModularBot.cs"] = 2, // P4 order_src, log-only
+			["OpenRA.Mods.Cameo/Traits/ModularBot.cs"] = 3, // P4 order_src, log-only; M2-e shadow: TransportOrderAdmission.OrderIssuer, a pure name lookup for the DEV refusal counters
 			["OpenRA.Mods.Cameo/Traits/ModularBot.OrderSource.cs"] = 3, // P4 order_src, log-only
 		};
 

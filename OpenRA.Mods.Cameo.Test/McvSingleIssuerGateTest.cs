@@ -118,7 +118,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var record = Section(bot, "void GateRecord(GatePlan plan)", "void RecordLeaseConflict(");
 			Assert.That(Count(record, "gate.Judge("), Is.EqualTo(1));
-			Assert.That(record, Does.Contain("registry.IsMigratedLane(plan.Issuer), mcvArmed, m.Mcv);"));
+			Assert.That(record, Does.Contain("registry.IsMigratedLane(plan.Issuer), mcvArmed, m.Mcv, m.TransportRefused);"));
 
 			// Condition C2: the DEV lines name the issuer, the order string and the unit; DEV builds only.
 			var refused = record.IndexOf("ORDERGATE MCV refused {plan.Issuer} {m.Order.OrderString} {m.Unit.Info.Name} {m.Unit.ActorID}", StringComparison.Ordinal);

@@ -676,6 +676,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"queue item and no placement changes in d1. Needs ExpRefTxn. Off = no ladder state and no rows.")]
 		public readonly bool ExpSiteLadder = false;
 
+		[Desc("Relocate a persistently outmatched expansion yard to verified friendly ground through native redeploy. Requires ExpSiteLadder and McvSingleIssuer.")]
+		public readonly bool ExpEvac = false;
+
 		[Desc("REF-1: ticks an anchor stays pending after a produced refinery was committed to it — covers the window",
 			"between the placement order and the building landing so a second refinery cannot claim the same anchor.")]
 		public readonly int AnchorClaimPendingTicks = 2000;
@@ -5000,6 +5003,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				RefineryTxnCensus(yardObservations, liveYardIds);
 				SiteLadderSettle(siteLadder);
+				SettleEvacuation(bot, siteLadder, yardCells, guards);
 				if (Info.DriveRefineries && fields != null)
 				{
 					var deployAnnulus = DeployAnnulusRadii();

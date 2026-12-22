@@ -53,9 +53,22 @@ namespace OpenRA.Mods.CA.Traits
 			return refLossState;
 		}
 
-		/// <summary>A5 and S1 exemption: a refinery start while the last refinery is lost is never swapped for a power plant.</summary>
+		/// <summary>A5 exemption: a refinery start while the last refinery is lost is not swapped for a power plant, unless the power floor refuses the refinery.</summary>
 		bool RefLossRefineryFirst(ProductionQueue queue, ActorInfo info) =>
-			baseBuilder.Info.RefineryTypes.Contains(info.Name) && RefineryLost(queue);
+			baseBuilder.Info.RefineryTypes.Contains(info.Name) && RefineryLost(queue) && baseBuilder.PowerAllowsPick(queue, info, null);
+
+		/// <summary>POWER-FIRST-REFINERY-01: with the power floor on, the first (or the lost) refinery reaches A5 even when it is short of power.</summary>
+		bool FirstRefineryGoesToA5 => PipelineOn && baseBuilder.HardFloorActive && baseBuilder.RefineryCountWithQueued() <= 0;
+
+		/// <summary>The barracks-first policy of the old ladder (BarracksBeforeRefineryFactions), which the pipeline did not read.</summary>
+		bool FirstBarracksLeads => RefLossCancelCA.FirstBarracksLeads(BaseBuilderQueueEvalCA.OpeningBarracksPolicy(botLimits != null,
+			botLimits != null && botLimits.Info.PrioritizeBarracksBeforeRefinery,
+			baseBuilder.Info.BarracksBeforeRefineryFactions.Contains(player.Faction.InternalName),
+			baseBuilder.OpeningBarracksPriorityCompleted), baseBuilder.RefineryEverOwned);
+
+		bool OpeningHoldsFirstRefinery(ProductionQueue queue, List<ActorInfo> buildable, BaseBuildSnapshot snapshot) =>
+			FirstBarracksLeads && RefLossCancelCA.HoldsFirstRefinery(snapshot.OpeningActive, baseBuilder.RefineryCountWithQueued(), baseBuilder.HasBuiltOrQueuedBarracks(),
+				OpeningCheapest(queue, buildable, a => baseBuilder.Info.BarracksTypes.Contains(a.Name), false) != null);
 
 		/// <summary>Cancels the building in production for the lost refinery (the one NO-CANCEL-01 exception). True = the cancel went out (the sweep ends).</summary>
 		bool RefLossCancel(IBot bot, ProductionQueue queue, ProductionItem current)
@@ -65,6 +78,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			var b = baseBuilder.Info;
 			if (baseBuilder.HardFloorPreserveBeforeRefineryCancel(queue, current.ActorInfo))
+				return false;
+
+			// POWER-FIRST-REFINERY-01: the opening's first barracks is not cancelled for a refinery that was never owned.
+			if (b.BarracksTypes.Contains(current.Item) && FirstBarracksLeads)
 				return false;
 
 			var name = current.Item;

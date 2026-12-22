@@ -33,5 +33,14 @@ namespace OpenRA.Mods.CA.Traits
 		/// entry on the producer's enabled queues (Order.CancelProduction removes the last same-name entry, so only a unique one is the provable item).</summary>
 		public static bool MayCancel(bool ready, bool isRefinery, bool isDefence, bool isYard, int sameNameEntries) =>
 			!ready && !isRefinery && !isDefence && !isYard && sameNameEntries == 1;
+
+		/// <summary>POWER-FIRST-REFINERY-01 (USER 11-22: power plant, barracks, refinery): the opening's first barracks leads while the barracks-first
+		/// policy is open and the player has never owned a refinery. After a loss the refinery leads again.</summary>
+		public static bool FirstBarracksLeads(bool openingPolicy, bool refineryEverOwned) => openingPolicy && !refineryEverOwned;
+
+		/// <summary>The first refinery leaves S2 to the opening stage: that stage is open, no refinery and no barracks stands or is queued, and a barracks
+		/// can be ordered. If that barracks then fails a start test, the opening offers the refinery next on the same sweep.</summary>
+		public static bool HoldsFirstRefinery(bool openingStage, int refineriesWithQueued, bool barracksWithQueued, bool barracksOffered) =>
+			openingStage && refineriesWithQueued <= 0 && !barracksWithQueued && barracksOffered;
 	}
 }

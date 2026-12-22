@@ -61,6 +61,55 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void TheFirstBarracksComesBeforeTheFirstRefinery()
+		{
+			Assert.That(BaseBuilderQueueEvalCA.OpeningBarracksPolicy(true, true, true, false), Is.True, "a listed faction before its first barracks");
+			Assert.That(RefLossCancelCA.FirstBarracksLeads(true, false), Is.True);
+			Assert.That(RefLossCancelCA.FirstBarracksLeads(false, false), Is.False, "a barracks has stood, or the faction is not listed");
+			Assert.That(RefLossCancelCA.FirstBarracksLeads(true, true), Is.False, "a lost refinery is rebuilt first");
+
+			Assert.That(RefLossCancelCA.HoldsFirstRefinery(true, 0, false, true), Is.True, "the barracks goes first");
+			Assert.That(RefLossCancelCA.HoldsFirstRefinery(true, 0, true, true), Is.False, "a barracks stands or is queued: the refinery is next");
+			Assert.That(RefLossCancelCA.HoldsFirstRefinery(true, 0, false, false), Is.False, "no barracks can be ordered: the refinery is not held");
+			Assert.That(RefLossCancelCA.HoldsFirstRefinery(false, 0, false, true), Is.False, "the opening stage is closed: nothing would offer the barracks");
+			Assert.That(RefLossCancelCA.HoldsFirstRefinery(true, 1, false, true), Is.False, "only the first refinery");
+		}
+
+		[Test]
+		public void TheOpeningOffersTheBarracksAndThenTheRefineryOnOneSweep()
+		{
+			var s = new BaseBuildSnapshot
+			{
+				OpeningActive = true,
+				OpeningOrder = BaseFix01CA.StandardOrder(false),
+				OpeningStatus = role => role switch
+				{
+					OpeningRole.Power => ("powr", 1),
+					OpeningRole.Barracks => ("barr", 0),
+					OpeningRole.Refinery => ("proc", 0),
+					_ => (null, 0)
+				}
+			};
+			var offers = BaseBuildPlanCA.StageCandidates(BaseBuildStage.S3Opening, s, new MersenneTwister(1)).Select(c => c.Name).Take(2).ToList();
+			Assert.That(offers, Is.EqualTo(new[] { "barr", "proc" }), "a barracks that cannot start leaves the slot to the refinery: no dead end");
+		}
+
+		[Test]
+		public void ThePowerFirstRefineryWiring()
+		{
+			var glue = Source(Dir + "BaseBuilderQueueManagerCA.RefLossCancel01.cs");
+			Assert.That(glue, Does.Contain("&& RefineryLost(queue) && baseBuilder.PowerAllowsPick(queue, info, null);"), "the A5 exemption ends where the floor refuses the refinery");
+			Assert.That(glue, Does.Contain("if (b.BarracksTypes.Contains(current.Item) && FirstBarracksLeads)\n\t\t\t\treturn false;"), "the first barracks is not cancelled");
+			Assert.That(glue, Does.Contain("PipelineOn && baseBuilder.HardFloorActive && baseBuilder.RefineryCountWithQueued() <= 0;"));
+
+			var stages = Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01Stages.cs");
+			Assert.That(stages, Does.Contain("var refinery = barracksFirst ? null : ChooseWantedRefinery(queue, buildable, power);"));
+
+			var queue = Source(Dir + "BaseBuilderQueueManagerCA.cs");
+			Assert.That(queue, Does.Contain("return pick != refinery && FirstRefineryGoesToA5 ? refinery : pick;"));
+		}
+
+		[Test]
 		public void TheWiringIsBehindTheRowAndFollowsTheCancelBinding()
 		{
 			var glue = Source(Dir + "BaseBuilderQueueManagerCA.RefLossCancel01.cs");

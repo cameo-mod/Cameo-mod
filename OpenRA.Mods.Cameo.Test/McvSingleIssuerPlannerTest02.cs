@@ -258,8 +258,15 @@ namespace OpenRA.Mods.Cameo.Test
 			var hits = Directory.GetFiles(dir, "ExpansionPlannerBotModule*.cs")
 				.Select(f => (Name: Path.GetFileName(f), N: Count(File.ReadAllText(f), "QueueOrder(")))
 				.Where(h => h.N > 0)
+				.OrderBy(h => h.Name, StringComparer.Ordinal)
 				.ToArray();
-			Assert.That(hits, Is.EqualTo(new[] { ("ExpansionPlannerBotModule.McvSafe.cs", 4) }), "the four MCV orders of MCV-SAFE, no other");
+			Assert.That(hits, Is.EqualTo(new[] { ("ExpansionPlannerBotModule.Evacuation.cs", 1), ("ExpansionPlannerBotModule.McvSafe.cs", 4) }), "the four MCV orders of MCV-SAFE and the one yard order of EXP-EVAC-01, no other");
+
+			// EXP-EVAC-01 orders an own construction yard, never an MCV: the guard stands before the one order.
+			var evacuation = Bots("ExpansionPlannerBotModule.Evacuation.cs");
+			var yardOnly = evacuation.IndexOf("|| BotUnitLeases.Of(player).IsMcvType(yard.Info))\n\t\t\t\t\tcontinue;", StringComparison.Ordinal);
+			Assert.That(yardOnly, Is.GreaterThan(0), "an MCV is skipped");
+			Assert.That(evacuation.IndexOf("bot.QueueOrder(new Order(\"Move\", yard, ", StringComparison.Ordinal), Is.GreaterThan(yardOnly), "the order goes to the yard, behind the guard");
 
 			var safe = Bots("ExpansionPlannerBotModule.McvSafe.cs");
 			var issue = Section(safe, "void McvSafeIssue(Actor mcv", "CPos? McvSafeFallback(");

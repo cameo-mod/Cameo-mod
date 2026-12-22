@@ -245,8 +245,10 @@ namespace OpenRA.Mods.CA.Traits
 			return false;
 		}
 
+		internal bool RefineryEverOwned => hardFloorRefinerySeen || refineryEverOwned;
+
 		bool HardFloorCanDeferForRefinery(ProductionQueue queue, ActorInfo item) =>
-			Info.RefineryTypes.Contains(item.Name) && (hardFloorRefinerySeen || refineryEverOwned)
+			Info.RefineryTypes.Contains(item.Name) && RefineryEverOwned
 			&& hardFloorRefineryToken < 0 && !hardFloorRefineryQueued
 			&& RefineryCountWithQueued() == 0 && AIUtils.CountActorByCommonName(ConstructionYardBuildings) > 0
 			&& !HardFloorHasAffordablePlant()

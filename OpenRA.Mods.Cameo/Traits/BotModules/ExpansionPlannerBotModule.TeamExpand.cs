@@ -933,6 +933,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool TeamExpandSiteLegal(Actor mcv, CPos site)
 		{
+			if (EvacuatedCenter(site))
+				return false;
+
 			if (!LongMcvCenterEligible(site) || ActiveMcvSiteReserved(site, mcv.ActorID))
 				return false;
 

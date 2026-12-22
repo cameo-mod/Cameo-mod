@@ -289,6 +289,71 @@ namespace OpenRA.Mods.Cameo.Traits
 			builder.Append("]}");
 		}
 
+		static void AppendSquadShadow(StringBuilder builder, ModularBot bot)
+		{
+			var moduleSingle = bot.SquadShadowModuleSingle;
+			var moduleGroup = bot.SquadShadowModuleGroup;
+			var ambientSingle = bot.SquadShadowAmbientSingle;
+			var ambientGroup = bot.SquadShadowAmbientGroup;
+			var normal = moduleSingle.Normal + moduleGroup.Normal + ambientSingle.Normal + ambientGroup.Normal;
+			var underFire = moduleSingle.UnderFire + moduleGroup.UnderFire + ambientSingle.UnderFire + ambientGroup.UnderFire;
+
+			AppendObjectPropertyStart(builder, "strict_squad_shadow");
+			var queue = bot.SquadShadowQueueCount;
+			AppendNumber(builder, "all", queue.All, true);
+			AppendNumber(builder, "emergency", queue.Emergency);
+			AppendNumber(builder, "parting", queue.Parting);
+			AppendNumber(builder, "not_ready", queue.NotReady);
+			AppendNumber(builder, "queued_before_ready", queue.BeforeReady);
+			AppendNumber(builder, "first_ready_tick", queue.FirstReadyTick ?? -1);
+			AppendNumber(builder, "orders", queue.Eligible);
+			AppendNumber(builder, "normal", normal);
+			AppendNumber(builder, "under_fire", underFire);
+			AppendSquadShadowPath(builder, "module_single", moduleSingle);
+			AppendSquadShadowPath(builder, "module_group", moduleGroup);
+			AppendSquadShadowPath(builder, "ambient_single", ambientSingle);
+			AppendSquadShadowPath(builder, "ambient_group", ambientGroup);
+			AppendSquadShadowPath(builder, "navy_members_present", bot.SquadShadowNavy);
+			AppendSquadShadowPath(builder, "aircraft_members_present", bot.SquadShadowAircraft);
+			AppendString(builder, "ambient_under_fire_status",
+				ambientSingle.UnderFire + ambientGroup.UnderFire == 0 ? "not covered, by design" : "HOLD");
+			AppendArrayPropertyStart(builder, "hits");
+			var samples = bot.SquadShadowSamples;
+			var first = true;
+			if (samples != null)
+				for (var i = 0; i < samples.Count; i++)
+				{
+					var hit = samples.At(i);
+					if (hit.Seat != ((IBot)bot).Player.PlayerActor.ActorID)
+						continue;
+
+					if (!first)
+						builder.Append(',');
+
+					first = false;
+					AppendObjectStart(builder);
+					AppendNumber(builder, "tick", hit.Tick, true);
+					AppendString(builder, "issuer", hit.Issuer);
+					AppendString(builder, "order", hit.Order);
+					AppendNumber(builder, "members", hit.Members);
+					AppendNumber(builder, "missing_stamps", hit.MissingStamps);
+					AppendBoolean(builder, "under_fire", hit.UnderFire);
+					AppendBoolean(builder, "dispatched", hit.Outcome == "dispatched");
+					AppendString(builder, "outcome", hit.Outcome);
+					builder.Append('}');
+				}
+
+			builder.Append("]}");
+		}
+
+		static void AppendSquadShadowPath(StringBuilder builder, string path, BotModules.SquadShadowCounts counts)
+		{
+			AppendObjectPropertyStart(builder, path);
+			AppendNumber(builder, "normal", counts.Normal, true);
+			AppendNumber(builder, "under_fire", counts.UnderFire);
+			builder.Append('}');
+		}
+
 		/// <summary>
 		/// DESIGN §19.6: what the order gate did for this bot — orders refused (another module held the unit), preempted
 		/// (an emergency took it), conflicts (watch mode: would have been refused), crossed orders (two modules ordered one
@@ -312,6 +377,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			AppendNumber(builder, "mcv_foreign_refused", g.McvForeignRefused);
 			AppendNumber(builder, "mcv_unattributed", g.McvUnattributed);
 			AppendNumber(builder, "dropped_full_queue", bot.DroppedOrders);
+			AppendNumber(builder, "strict_squad_would_drop", bot.StrictSquadWouldDrop);
+			AppendSquadShadow(builder, bot);
+			AppendNumber(builder, "strict_transport_would_refuse_members", bot.StrictTransportWouldRefuseMembers);
 			AppendArrayPropertyStart(builder, "pairs");
 			var i = 0;
 			foreach (var ((issuer, holder, verdict), n) in g.Pairs.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key.Issuer, StringComparer.Ordinal))

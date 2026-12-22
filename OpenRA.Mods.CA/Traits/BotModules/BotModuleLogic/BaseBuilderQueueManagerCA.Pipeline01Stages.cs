@@ -72,10 +72,12 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (baseBuilder.YardWantsFirstRefinery())
 			{
-				var refinery = ChooseWantedRefinery(queue, buildable, power);
+				// POWER-FIRST-REFINERY-01: the opening's first barracks comes before the first refinery; S3 offers both in that order on this same sweep.
+				var barracksFirst = OpeningHoldsFirstRefinery(queue, buildable, snapshot);
+				var refinery = barracksFirst ? null : ChooseWantedRefinery(queue, buildable, power);
 				if (refinery != null)
 					yield return refinery.Name;
-				else
+				else if (!barracksFirst)
 					RefineryHeldObserved(RefineryHoldGate(buildable)); // BUILD-ALL-B, DEV only
 			}
 			else if (ZoneDemandAtS2(law))
