@@ -2777,12 +2777,12 @@ china_troopcrawler:
 china_assaulttroopcrawler:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2790,7 +2790,7 @@ china_assaulttroopcrawler:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2799,12 +2799,12 @@ china_assaulttroopcrawler:
 china_attackoutpost:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2812,7 +2812,7 @@ china_attackoutpost:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2821,12 +2821,12 @@ china_attackoutpost:
 china_avenger:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2834,7 +2834,7 @@ china_avenger:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2843,12 +2843,12 @@ china_avenger:
 china_battlemastertank:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2856,7 +2856,7 @@ china_battlemastertank:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2865,12 +2865,12 @@ china_battlemastertank:
 china_combatcycle:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2878,7 +2878,7 @@ china_combatcycle:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2887,12 +2887,12 @@ china_combatcycle:
 china_dragontank:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2900,7 +2900,7 @@ china_dragontank:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2909,12 +2909,12 @@ china_dragontank:
 china_ecmtank:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2922,7 +2922,7 @@ china_ecmtank:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2931,12 +2931,12 @@ china_ecmtank:
 china_emperoroverlord:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2944,7 +2944,7 @@ china_emperoroverlord:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2953,12 +2953,12 @@ china_emperoroverlord:
 china_gattlingtank:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2966,7 +2966,7 @@ china_gattlingtank:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2975,12 +2975,12 @@ china_gattlingtank:
 china_infernocannon:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2988,7 +2988,7 @@ china_infernocannon:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -2997,12 +2997,12 @@ china_infernocannon:
 china_leangdragontank:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3010,7 +3010,7 @@ china_leangdragontank:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3019,12 +3019,12 @@ china_leangdragontank:
 china_leanggattlingtank:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3032,7 +3032,7 @@ china_leanggattlingtank:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3041,12 +3041,12 @@ china_leanggattlingtank:
 china_leangsupplytruck:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3054,7 +3054,7 @@ china_leangsupplytruck:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3063,12 +3063,12 @@ china_leangsupplytruck:
 china_listeningoutpost:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3076,7 +3076,7 @@ china_listeningoutpost:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3085,12 +3085,12 @@ china_listeningoutpost:
 china_mobileconstructionvehicle:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3098,7 +3098,7 @@ china_mobileconstructionvehicle:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3107,12 +3107,12 @@ china_mobileconstructionvehicle:
 china_mobileconstructionvehicle_bot:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3120,7 +3120,7 @@ china_mobileconstructionvehicle_bot:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3129,12 +3129,12 @@ china_mobileconstructionvehicle_bot:
 china_mobileconstructionvehicleboss:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3142,7 +3142,7 @@ china_mobileconstructionvehicleboss:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3151,12 +3151,12 @@ china_mobileconstructionvehicleboss:
 china_mobileconstructionvehicleboss_bot:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3164,7 +3164,7 @@ china_mobileconstructionvehicleboss_bot:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3173,12 +3173,12 @@ china_mobileconstructionvehicleboss_bot:
 china_nuclearbattlemaster:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3186,7 +3186,7 @@ china_nuclearbattlemaster:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3195,12 +3195,12 @@ china_nuclearbattlemaster:
 china_nuclearoverlord:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3208,7 +3208,7 @@ china_nuclearoverlord:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3217,12 +3217,12 @@ china_nuclearoverlord:
 china_nukecannon:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3230,7 +3230,7 @@ china_nukecannon:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3239,12 +3239,12 @@ china_nukecannon:
 china_overlordtank:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3252,7 +3252,7 @@ china_overlordtank:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3261,12 +3261,12 @@ china_overlordtank:
 china_paladintank:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3274,7 +3274,7 @@ china_paladintank:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3283,12 +3283,12 @@ china_paladintank:
 china_rocketbuggy:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3296,7 +3296,7 @@ china_rocketbuggy:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3305,12 +3305,12 @@ china_rocketbuggy:
 china_supplytruck:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3318,7 +3318,7 @@ china_supplytruck:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3327,12 +3327,12 @@ china_supplytruck:
 china_tomahawk:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3340,7 +3340,7 @@ china_tomahawk:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3349,12 +3349,12 @@ china_tomahawk:
 china_troopcrawler:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -3362,7 +3362,7 @@ china_troopcrawler:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6

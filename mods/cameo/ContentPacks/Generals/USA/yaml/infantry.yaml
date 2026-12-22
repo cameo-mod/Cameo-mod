@@ -1632,12 +1632,12 @@ usa_ranger:   # VoiceSet USARangerVoice has a Garrison key
 usa_biohazardtech:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1645,7 +1645,7 @@ usa_biohazardtech:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1654,12 +1654,12 @@ usa_biohazardtech:
 usa_colonelburton:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1667,7 +1667,7 @@ usa_colonelburton:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1676,12 +1676,12 @@ usa_colonelburton:
 usa_colonelburton_bot:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1689,7 +1689,7 @@ usa_colonelburton_bot:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1698,12 +1698,12 @@ usa_colonelburton_bot:
 usa_halo_comingsoon:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1711,7 +1711,7 @@ usa_halo_comingsoon:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1720,12 +1720,12 @@ usa_halo_comingsoon:
 usa_lodestar_comingsoon:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1733,7 +1733,7 @@ usa_lodestar_comingsoon:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1742,12 +1742,12 @@ usa_lodestar_comingsoon:
 usa_missiledefender:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1755,7 +1755,7 @@ usa_missiledefender:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1764,12 +1764,12 @@ usa_missiledefender:
 usa_pathfinder:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1777,7 +1777,7 @@ usa_pathfinder:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1786,12 +1786,12 @@ usa_pathfinder:
 usa_pilot:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1799,7 +1799,7 @@ usa_pilot:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1808,12 +1808,12 @@ usa_pilot:
 usa_pilot_lvl2:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1821,7 +1821,7 @@ usa_pilot_lvl2:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1830,12 +1830,12 @@ usa_pilot_lvl2:
 usa_pilot_lvl3:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1843,7 +1843,7 @@ usa_pilot_lvl3:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1852,12 +1852,12 @@ usa_pilot_lvl3:
 usa_pilot_lvl4:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1865,7 +1865,7 @@ usa_pilot_lvl4:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1874,12 +1874,12 @@ usa_pilot_lvl4:
 usa_rainmaker_comingsoon:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1887,7 +1887,7 @@ usa_rainmaker_comingsoon:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1896,12 +1896,12 @@ usa_rainmaker_comingsoon:
 usa_ranger:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -1909,7 +1909,7 @@ usa_ranger:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6

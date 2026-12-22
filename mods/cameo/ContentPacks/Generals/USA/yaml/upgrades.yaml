@@ -116,6 +116,8 @@ usa_upgrade_supplylines:
 		Image: usa_supplylines_icon
 	ProvidesPrerequisite:
 		Prerequisite: usa_upgrade_supplylines
+	ProvidesPrerequisite@upstream_usaupsupplylines:
+		Prerequisite: usaupsupplylines
 
 usa_doctrine_bombardmentbattleplan:
 	Inherits: ^UpgradeTemplate

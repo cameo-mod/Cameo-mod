@@ -162,12 +162,12 @@ gla_cargoplane_paradrop:
 gla_cargoplane_paradrop:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -175,7 +175,7 @@ gla_cargoplane_paradrop:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -184,12 +184,12 @@ gla_cargoplane_paradrop:
 gla_jetcargoplane:
 	WithColoredOverlay@PropagandaEffect:
 		RequiresCondition: false
-	WithColoredOverlay@china_upgrade_subliminalmessaging:
+	WithColoredOverlay@upsubliminal:
 		RequiresCondition: false
 	WithDecoration@propagandaenthusiastic:
 		Image: generals_propaganda
 		Sequence: enthusiastic
-		RequiresCondition: PropagandaEffect && !china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && !upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6
@@ -197,7 +197,7 @@ gla_jetcargoplane:
 	WithDecoration@propagandasubliminal:
 		Image: generals_propaganda
 		Sequence: subliminal
-		RequiresCondition: PropagandaEffect && china_upgrade_subliminalmessaging
+		RequiresCondition: PropagandaEffect && upsubliminal
 		RequiresSelection: true
 		Position: TopLeft
 		Margin: 4,6

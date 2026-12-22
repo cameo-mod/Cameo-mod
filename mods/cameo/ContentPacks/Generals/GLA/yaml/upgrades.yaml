@@ -84,6 +84,8 @@ gla_upgrade_stealthcamonetting:
 		Prerequisite: gla_upgrade_camonetting
 	ProvidesPrerequisite@2:
 		Prerequisite: gla_upgrade_stealthcamonetting
+	ProvidesPrerequisite@upstream_upcamonetting2:
+		Prerequisite: upcamonetting2
 
 gla_upgrade_fortifiedstructure:
 	Inherits: ^UpgradeTemplate

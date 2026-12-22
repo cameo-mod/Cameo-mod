@@ -79,11 +79,20 @@ usa_commandcenter:
 	ProvidesPrerequisite@1b:
 		Prerequisite: usa_doctrine_bombardmentbattleplan
 		RequiresCondition: usabombardamentx
+	ProvidesPrerequisite@upstream_usabombardament:
+		Prerequisite: usabombardament
+		RequiresCondition: usabombardamentx
 	ProvidesPrerequisite@2s:
 		Prerequisite: usa_doctrine_searchanddestroybattleplan
 		RequiresCondition: usasearchndestroyx
+	ProvidesPrerequisite@upstream_usasearchndestroy:
+		Prerequisite: usasearchndestroy
+		RequiresCondition: usasearchndestroyx
 	ProvidesPrerequisite@3h:
 		Prerequisite: usa_doctrine_holdthelinebattleplan
+		RequiresCondition: usaholdthelinex
+	ProvidesPrerequisite@upstream_usaholdtheline:
+		Prerequisite: usaholdtheline
 		RequiresCondition: usaholdthelinex
 	GrantConditionOnPrerequisite@selected:
 		Condition: genselected
