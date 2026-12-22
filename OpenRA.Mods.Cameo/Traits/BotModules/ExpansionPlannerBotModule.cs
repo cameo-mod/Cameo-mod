@@ -85,6 +85,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"rides bare (default off).")]
 		public readonly bool UseCrawlSafety = false;
 
+		[Desc("Request a ground defence for an exposed committed crawl anchor or a newly claimed field refinery.")]
+		public readonly bool FrontObjectiveDefence = false;
+
+		[Desc("DEF-COVER-01 coverage and queue work units per world tick. The learned grant is clamped to 32–128.")]
+		public readonly int FrontCoverWorkPerTick = 64;
+
 		[Desc("BWM step 5 slice 7 (ablation row bwm_team_claims, neutral): the planner joins its team's keyed claim board (TeamClaimBoard: TryClaim / Release / Holder with expiry by tick, first key crawlplan:<fieldId>).",
 			"No consumer moves in this slice. Off = TeamClaims() answers null and nothing is armed.")]
 		public readonly bool UseTeamClaimBoard = false;
@@ -1705,6 +1711,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool CrawlRefineryWaitParked(int field) =>
 			crawlRefineryParkedUntil.TryGetValue(field, out var until) && world.WorldTick < until;
+		readonly List<(int Field, CPos Center)> nextBuildFields = [];
+		IReadOnlyList<(int Field, CPos Center)> IBotExpansionTargetProvider.CrawlNextFields =>
+			LawActive && Info.DriveBaseCrawl && CrawlFieldLookaheadOn ? nextBuildFields : Array.Empty<(int, CPos)>();
+
 		int[] crawlItinerary = Array.Empty<int>();
 		AblationLatch ablateCrawlFieldLookahead;
 		bool CrawlFieldLookaheadOn => Info.CrawlFieldLookaheadEnabled && Info.DriveBaseCrawl && CrawlAdvanceOnlyOn
@@ -1824,6 +1834,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				crawlItinerary = itinerary.Select(f => f.Index).ToArray();
+				nextBuildFields.Clear();
+				foreach (var field in itinerary)
+					if (field.Hops > 0)
+						nextBuildFields.Add((field.Index, field.Center));
 
 				// crawl_goal_commit: the committed goal stands until reached, unreachable, lost or beaten by the learned margin; the lookahead head is only its challenger.
 				if (CrawlGoalCommitOn)
@@ -1848,6 +1862,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 			else
 			{
+				nextBuildFields.Clear();
 				crawlItinerary = Array.Empty<int>();
 				crawlRefineryWait.Observe(-1, world.WorldTick, 0);
 			}
@@ -2153,6 +2168,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			ZonePendingRecord(anchor);
 			AnchorPendingObserved(anchor, until);
 			RefineryPlacedObserved(anchor, site);
+			RememberFrontRefinery(anchor, site, until);
 
 			// ECON-A-FIX (R6): a commit is ground truth — the demand's hold (if any) promoted to the
 			// pending commit; the demand releases its side when the binding unwinds anyway.
@@ -2982,6 +2998,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			crawlParkedUntil[Target.Value.Index] = world.WorldTick + Info.CrawlNoAdvanceParkTicks;
 			NoteCrawlParkWhy(Target.Value.Index, CrawlGoalHold.BlockedNoForward);
+			WithdrawCrawlPower();
 			wantedLinkBuilding = null;
 			RecordCrawlRefusal("no_forward_cell", Target);
 #if CAMEO_DEV_LOGGING
@@ -3045,10 +3062,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// queue in the same window is refused. All ride the interface defaults (null / admit) under
 		// classic and switch-off.
 		string IBotExpansionTargetProvider.WantedFrontDefence =>
-			LawActive && Info.DriveBaseCrawl && Info.UseCrawlSafety ? wantedFrontDefence : null;
+			LawActive && Info.DriveBaseCrawl && Info.UseCrawlSafety
+				&& (frontObjective == null || FrontObjectiveLive(frontObjective.Value)) ? wantedFrontDefence : null;
 
 		CPos? IBotExpansionTargetProvider.FrontDefenceCell =>
-			LawActive && Info.DriveBaseCrawl && Info.UseCrawlSafety ? frontDefenceCell : null;
+			LawActive && Info.DriveBaseCrawl && Info.UseCrawlSafety
+				&& (frontObjective == null || FrontObjectiveLive(frontObjective.Value)) ? frontDefenceCell : null;
 
 		bool IBotExpansionTargetProvider.TryClaimFrontDefence(object owner, string item, int cost)
 		{
@@ -3067,6 +3086,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					expansionDefenceRecovery.StartedRecovery(item);
 			}
 			frontDefenceClaim = (owner, item);
+			paidFrontObjective = frontObjective;
 			return true;
 		}
 
@@ -4737,6 +4757,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void Replan(IBot bot)
 		{
+			if (frontObjective != null)
+			{
+				frontObjective = null;
+				wantedFrontDefence = null;
+				frontDefenceCell = null;
+			}
+
+			crawlGapCandidate = null;
 			var (refinery, link, crawlLink, defence, queues) = CheapestBuildables();
 			// CRAWL-FRONT-01 F1 (row crawl_link_need): a queued legal link is the next link, else the scored filler; off = the pick above.
 			if (CrawlLinkNeedOn)
@@ -4758,6 +4786,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// production is cash-gated downstream.
 				if (Info.DriveMcvRequests)
 					RequestMcv(bot);
+				WithdrawCrawlPower();
 				Idle($"no refinery buildable ({queues} building queue(s) searched)");
 				return;
 			}
@@ -4892,6 +4921,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (buildingCells.Count == 0)
 			{
+				WithdrawCrawlPower();
 				Idle("no own building gives buildable area");
 				return;
 			}
@@ -5167,6 +5197,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				UpdateAnchorClaim(refineryCells, refineryTiles, buildingTiles, refineryDocks);
 				SlowCallMark(SlowMarkAnchorClaim);
 				UpdateCrawlWant(crawlLink, defence, buildingTiles, buildingCells, guards, defences);
+				// Bind only after the actual route, safety, refinery and commitment gates.
+				crawlPowerWait = CrawlPowerWait.Publish(crawlPowerWait, crawlGapCandidate, wantedLinkBuilding,
+					Target?.Index ?? -1, crawlTargetEdge, crawlFrontierAnchor);
 				SlowCallMark(SlowMarkCrawlWant);
 				UpdateLinkCarry();
 				txnDefenceYardCells = RefineryTxnDefenceObjectives(expansionRefineries);
@@ -5176,12 +5209,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 			else
 			{
+				WithdrawCrawlPower();
 				wantedLinkBuilding = null;
 				crawlTargetEdge = null;
 				frontSafety.ResetCorridor();
 			}
 
 			StepCrawlWindowLeg(buildingTiles, crawlLink);
+			UpdateFrontObjective(CoverDefenceOption(), buildingTiles);
 
 			(claimField, wantsRefinery) = ClaimSelection(lawClaims, wantsRefinery,
 				lawClaims ? (FieldScore?)null : BestClaimField(scores));
@@ -7523,6 +7558,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							&& BaseBuilderQueueEvalCA.AirDefenceAdmits(BaseBuilderQueueEvalCA.IsDedicatedAntiAir(item), dedicatedAntiAirAllowed)
 							&& (defence.Info == null || cost < defence.Cost))
 							defence = entry;
+
 					}
 				}
 			}

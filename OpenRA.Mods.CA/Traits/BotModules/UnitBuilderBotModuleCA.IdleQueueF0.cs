@@ -169,6 +169,8 @@ namespace OpenRA.Mods.CA.Traits
 				var enabled = queue.Enabled;
 				var hasItem = enabled && IdleQueueF0CA.HasAny(queue.AllQueued());
 				var state = IdleQueueF0CA.Classify(enabled, hasItem, enabled && !hasItem && IdleQueueF0CA.HasAny(queue.BuildableItems()));
+				if (Info.QueueReasonMatrix && DecisionLogOn)
+					QueueReasonObserve(queue, "sample", state.ToString(), null, -1, -1, true, force);
 				if (ServicePopulation(queue))
 				{
 					var tally = F0TallyOf(queue);
@@ -275,6 +277,8 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			F0SampleQueues(true);
+			if (Info.QueueReasonMatrix)
+				QueueReasonFlush();
 			var window = f0WindowStart < 0 ? 0 : tick - f0WindowStart;
 			f0WindowStart = tick;
 			var seat = DecisionSeat;

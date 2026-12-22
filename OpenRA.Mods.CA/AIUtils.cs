@@ -28,14 +28,31 @@ namespace OpenRA.Mods.CA
 	{
 		public static bool IsAreaAvailable<T>(World world, Player player, Map map, int radius, FrozenSet<string> terrainTypes)
 		{
-			var cells = world.ActorsHavingTrait<T>().Where(a => a.Owner == player);
+			if (terrainTypes.Count == 0)
+				return false;
+
+			bool IsSuitable(CPos candidate) => map.Contains(candidate) && terrainTypes.Contains(map.GetTerrainInfo(candidate).Type);
+
+			Func<CPos, bool> suitable = IsSuitable;
+			Func<CPos, bool> fits = cell => IsSuitable(cell)
+				&& Util.AdjacentCells(world, Target.FromCell(world, cell)).All(suitable);
 
 			// TODO: Properly check building foundation rather than 3x3 area.
-			return cells.Select(a => map.FindTilesInCircle(a.Location, radius)
-				.Count(c => map.Contains(c) && terrainTypes.Contains(map.GetTerrainInfo(c).Type) &&
-					Util.AdjacentCells(world, Target.FromCell(world, c))
-						.All(ac => map.Contains(ac) && terrainTypes.Contains(map.GetTerrainInfo(ac).Type))))
-							.Any(availableCells => availableCells > 0);
+			foreach (var actor in world.ActorsHavingTrait<T>())
+				if (actor.Owner == player && HasTerrainPatch(map.FindTilesInCircle(actor.Location, radius), fits))
+					return true;
+
+			return false;
+		}
+
+		// This is an existence check. A successful patch ends the current provider's tile scan.
+		internal static bool HasTerrainPatch(IEnumerable<CPos> cells, Func<CPos, bool> fits)
+		{
+			foreach (var cell in cells)
+				if (fits(cell))
+					return true;
+
+			return false;
 		}
 
 		/// <summary>

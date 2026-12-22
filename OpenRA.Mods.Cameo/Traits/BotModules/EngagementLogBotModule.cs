@@ -116,6 +116,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public int ClosedEngagementCount { get; private set; }
 
+#if CAMEO_DEV_LOGGING
+		public CameoLogHub JoinHub { private get; set; }
+#endif
 		public EngagementLogBotModule(Actor self, EngagementLogBotModuleInfo info)
 			: base(info)
 		{
@@ -838,6 +841,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 				else if (u.F.Combat)
 				{
+#if CAMEO_DEV_LOGGING
+					if (s != null)
+						JoinHub?.Join?.Contact(player, s.Id, tick, u.Id, u.Actor?.Generation ?? -1);
+#endif
 					seen.OwnCommittedValue += u.F.Value;
 					seen.OwnCommittedUnits++;
 					if (u.Artillery)

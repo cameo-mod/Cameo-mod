@@ -22,7 +22,10 @@ from itertools import groupby
 SCHEMA_VERSION = 1
 # Observation thresholds for the detectors; they describe the log, they are not bot knobs.
 STALL_TICKS = 3000
-REASON_TOPICS = ("garrison", "production_gate", "place_anywhere")
+# tech_upgrade and eng_sneak have no decision emitter in the T5 tree or any frozen patch: future-only.
+REASON_TOPICS = ("garrison", "production_gate", "place_anywhere", "crawl_waste", "squad_fire", "team_push_sync", "unit_repair", "tech_upgrade", "tech_build", "eng_sneak")
+# Module-shaped decision rows with no topic (REPAIR B _03 emits module=unit_repair, no topic).
+REASON_MODULES = ("unit_repair",)
 
 
 def first_key_hook(pairs):
@@ -137,11 +140,19 @@ def refusals(records):
 
 
 def reason_histogram(records):
-    """Per seat: decision reasons for the topics in REASON_TOPICS."""
+    """Per seat: decision reasons. One key per row: the topic if present, else the module (REASON_MODULES only); each row counts once."""
     result = defaultdict(Counter)
     for r in records:
-        if r.get("kind") == "decision" and r.get("topic") in REASON_TOPICS and isinstance(r.get("seat"), int):
-            result[r["seat"]][f"{r.get('topic')}:{r.get('reason')}"] += 1
+        if r.get("kind") != "decision" or not isinstance(r.get("seat"), int):
+            continue
+        topic = r.get("topic")
+        if topic in REASON_TOPICS:
+            key = topic
+        elif topic is None and r.get("module") in REASON_MODULES:
+            key = r["module"]
+        else:
+            continue
+        result[r["seat"]][f"{key}:{r.get('reason', r.get('decision'))}"] += 1
     return result
 
 

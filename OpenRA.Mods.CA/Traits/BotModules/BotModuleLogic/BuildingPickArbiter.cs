@@ -124,7 +124,12 @@ namespace OpenRA.Mods.CA.Traits
 			if (name == null)
 				return BuildingRule.FirstCopyListed;
 
-			if (s.Fractions != null)
+			if (BaseBuildPlanCA.OrdinalFrozenFractions(s.Fractions) is { } fractions)
+			{
+				if (fractions.TryGetValue(name, out var value) && value > 0)
+					return BuildingRule.FirstCopyListed;
+			}
+			else if (s.Fractions != null)
 				foreach (var kv in s.Fractions)
 					if (kv.Key == name && kv.Value > 0)
 						return BuildingRule.FirstCopyListed;

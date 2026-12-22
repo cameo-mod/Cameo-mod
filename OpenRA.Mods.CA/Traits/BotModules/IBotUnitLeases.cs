@@ -18,6 +18,8 @@ namespace OpenRA.Mods.CA.Traits
 	/// <remarks>`Idle` (M2-e E2) is the squad manager's pool holder: it yields to ANY claim by another owner (BotLeaseTable.TryClaim) and is never a claim against anyone else (IsClaimedByOther). It is appended last so every existing value keeps its number.</remarks>
 	public enum BotLeasePurpose { Squad, Scout, Beacon, Capture, Engineer, Crate, McvExpansion, Mission, Emergency, Repair, Garrison, Harvest, Idle }
 
+	public enum PartingReleaseResult { Released, NoLease, Refused }
+
 	/// <summary>
 	/// M2-e E1 (M2E_LANES_IDLE_TRISTATE_DESIGN_01 section 1; UBA_IMPL_PLAN_14 :84): a heartbeat's eligibility verdict for a unit a module already holds.
 	/// Qualified = still eligible: renew. Deferred = cannot be read now (out of the world, an invisible target): keep a valid claim, never release it and never fall
@@ -191,6 +193,16 @@ namespace OpenRA.Mods.CA.Traits
 
 		// UBA-SPEC-01 L3-P: the registry switch PartingOrderHelper (default off; the registry overrides it).
 		bool PartingOrderHelperOn => false;
+
+		// Old providers cannot prove the identity of a mission.
+		bool ScopedParting(Actor actor, string owner) => false;
+		PartingReleaseResult ReleaseExpected(Actor actor, string owner, long token, int revision) => PartingReleaseResult.Refused;
+
+		bool TryClaimParting(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks, out BotLease issued)
+		{
+			issued = default;
+			return false;
+		}
 
 		/// <summary>M2-e E2 (row idle_pool_lease): true when the squad manager's idle pool holds a lease for each pooled unit (purpose Idle, yields to every claim). False (the default) = the pool is unleased as before.</summary>
 		bool IdlePoolLeaseOn => false;

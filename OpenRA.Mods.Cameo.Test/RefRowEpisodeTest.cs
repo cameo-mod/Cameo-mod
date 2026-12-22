@@ -29,7 +29,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheEpisodeEmissionCarriesThePlacedVia()
 		{
 			var q = Source(Queue);
-			Assert.That(q, Does.Contain("RefineryAnchorClaim? claim, ExpansionDemand demand, RefineryPlacedVia placedVia)"));
+			Assert.That(q, Does.Contain("RefineryAnchorClaim? claim, ExpansionDemand demand, RefineryPlacedVia placedVia, bool refreshBuildings = true)"));
 
 			var s = Source(Search);
 			Assert.That(s, Does.Contain("var placedVia = via ?? (e.HandoffBest0 == c.Cell ? RefineryPlacedVia.ReservedHit : RefineryPlacedVia.NextBest);"));

@@ -151,6 +151,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		BotPeriod scanTicks; // STAGGER-06 F1
 		IBotRequestUnitProduction[] requestUnitProduction;
 
+#if CAMEO_DEV_LOGGING
+		public CameoLogHub JoinHub { private get; set; }
+#endif
 		public GarrisonContestBotModule(Actor self, GarrisonContestBotModuleInfo info)
 			: base(info)
 		{
@@ -310,15 +313,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					foreach (var w in walkers)
 					{
 						var stop = !w.IsDead && w.IsInWorld && w.Owner == player && !IsInside(w) ? new Order("Stop", w, false) : null;
-						if (BotMissionLease.PartingHelperOn(leases))
-							BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, w, LeaseOwner, stop, BotLeasePurpose.Garrison);
-						else
+#if CAMEO_DEV_LOGGING
+						var standDownTrace = JoinHub?.Join;
+						var priorId = standDownTrace?.GarrisonId ?? -1L;
+						if (standDownTrace != null)
+							standDownTrace.GarrisonId = building;
+						try
 						{
-							if (stop != null)
-								bot.QueueOrder(stop);
+#endif
+							if (BotMissionLease.PartingHelperOn(leases))
+								BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, w, LeaseOwner, stop, BotLeasePurpose.Garrison);
+							else
+							{
+								if (stop != null)
+									bot.QueueOrder(stop);
 
-							BotMissionLease.EndExact(leases, w, LeaseOwner, BotLeasePurpose.Garrison);
+								BotMissionLease.EndExact(leases, w, LeaseOwner, BotLeasePurpose.Garrison);
+							}
+#if CAMEO_DEV_LOGGING
 						}
+						finally
+						{
+							if (standDownTrace != null)
+								standDownTrace.GarrisonId = priorId;
+						}
+#endif
 					}
 
 					walkers.Clear();
@@ -604,8 +623,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				scanIssued++;
 				GarrisonRow("ordered", candidates.Count, NearestCells(candidates, anchorCell), garrison.Id, garrison.Name, garrison.FlankScore, garrison);
-				bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(world, garrison.Cell), false, groupedActors: claimed.ToArray()));
-				bot.QueueOrder(new Order("EnterGarrison", null, garrison.Live != null ? Target.FromActor(garrison.Live) : Target.FromFrozenActor(garrison.Frozen), true, groupedActors: claimed.ToArray()));
+#if CAMEO_DEV_LOGGING
+				var claimTrace = JoinHub?.Join;
+				var priorId = claimTrace?.GarrisonId ?? -1L;
+				if (claimTrace != null)
+					claimTrace.GarrisonId = garrison.Id;
+				try
+				{
+#endif
+					bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(world, garrison.Cell), false, groupedActors: claimed.ToArray()));
+					bot.QueueOrder(new Order("EnterGarrison", null, garrison.Live != null ? Target.FromActor(garrison.Live) : Target.FromFrozenActor(garrison.Frozen), true, groupedActors: claimed.ToArray()));
+#if CAMEO_DEV_LOGGING
+				}
+				finally
+				{
+					if (claimTrace != null)
+						claimTrace.GarrisonId = priorId;
+				}
+#endif
 
 #if CAMEO_DEV_LOGGING
 				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))

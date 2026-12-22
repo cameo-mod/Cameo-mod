@@ -524,7 +524,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(queue, Does.Contain("const int FartherFieldSample = 64;"));
 			Assert.That(scan, Does.Contain("fartherScans[key] = FartherBegin(yardCell, fieldCells, radius);\n\t\t\t\treturn null;"), "the call that starts a pass tests nothing");
 			Assert.That(scan, Does.Contain("FartherPrepare(scan, yardCell);\n\t\t\t\treturn null;"), "a preparation step tests nothing");
-			Assert.That(scan, Does.Contain("var end = Math.Min(scan.Cells.Count, scan.Cursor + FartherCellsPerCall);"));
+			Assert.That(scan, Does.Contain("var grant = RanksCrawl(actorType) ? Math.Min(FartherCellsPerCall, ClaimLeft()) : FartherCellsPerCall;").And.Contain("var end = Math.Min(scan.Cells.Count, scan.Cursor + grant);"));
 			Assert.That(scan, Does.Contain("for (var i = scan.Cursor; i < end; i++)"), "the legality tests run from the cursor, never over the whole list");
 			Assert.That(scan, Does.Not.Contain("FindTilesInAnnulus"), "the ring is listed once per pass");
 			Assert.That(scan, Does.Not.Contain(".Sort("), "no sort in a test step");

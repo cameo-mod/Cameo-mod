@@ -77,6 +77,27 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				if (transition.PlacedActorId != 0)
 					line.Long("actor", transition.PlacedActorId);
+#if CAMEO_DEV_LOGGING
+				if (transition.Kind == BotQueueTransitionKind.Placed && transition.Crawl is { Tier: > 0 } proof)
+				{
+					line.Bool("crawl_advance", proof.Advance).Bool("crawl_known", proof.Known)
+						.Int("crawl_delta", proof.Delta).Int("crawl_tier", proof.Tier)
+						.Str("crawl_reason", proof.Reason).Str("crawl_source", proof.Source)
+						.Int("crawl_issued", proof.Issued)
+						.Int("ready_tick", proof.ReadyTick).Int("placed_tick", transition.Tick)
+						.Str("placement_phase", proof.Phase ?? proof.Source);
+					if (proof.Goal is CPos goal)
+						line.Int("crawl_goal_x", goal.X).Int("crawl_goal_y", goal.Y);
+
+					if (proof.Tier >= 2)
+						hub.Decisions.Commit(BotDecisionLine.Begin("decision", transition.Tick, ModuleId)
+							.Int("seat", seat).Str("topic", "crawl_waste").Str("reason", proof.Reason)
+							.Int("crawl_tier", proof.Tier).Str("crawl_source", proof.Source)
+							.Str("item", transition.ItemId).Str("queue", transition.Queue)
+							.Long("producer", transition.ProducerActorId).Long("episode", transition.EpisodeId)
+							.Long("actor", transition.PlacedActorId));
+				}
+#endif
 			}
 
 			hub.Decisions.Commit(line

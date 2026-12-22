@@ -98,6 +98,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlClaimOwner = null;
 			crawlClaimItem = null;
 			crawlPaidAdmission = crawlAdmissionId;
+			// A committed link is no longer an unqueued consumer. Never count its drain twice.
+			crawlPowerWait = null;
 
 			// The watch for the early re-plan: this order, its producer and its queues (resolved once per order).
 			crawlOrderState = CrawlAdmissionRule.OrderIssued;

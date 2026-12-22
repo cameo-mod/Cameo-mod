@@ -84,6 +84,7 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<string, ActorInfo[]> promoUnlocked = new(StringComparer.Ordinal);
 		readonly Dictionary<Actor, IBotProductionPoints> promoSpenders = new(); // bounded: pruned of dead producers above PromoSpenderCacheBound (Orchestrator 12-18 memory rule)
 		const int PromoSpenderCacheBound = 32;
+		readonly Dictionary<(ActorInfo Actor, string Type), bool> promoProduces = new(); // bounded by the rules: (actor type, queue type)
 		readonly HashSet<string> promoCommittedNames = new(StringComparer.Ordinal);
 		readonly HashSet<string> promoPointQueueTypes = new(StringComparer.Ordinal);
 		Dictionary<string, Dictionary<string, int>> promoMixThisVisit;
@@ -123,6 +124,14 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>The point read seam of the queue's producer actor, or null when its items spend no points (cached per actor; rules are static).</summary>
 		IBotProductionPoints PromoSpender(ProductionQueue queue)
 		{
+			// TECH-UPGRADE-01: a point is charged when the actor carrying the trait produces, so a queue is a point queue only when that actor itself
+			// produces the queue's type. The player actor produces Promotions only: its upgrade, research and add-on items are built by buildings.
+			if (!promoProduces.TryGetValue((queue.Actor.Info, queue.Info.Type), out var produces))
+				promoProduces[(queue.Actor.Info, queue.Info.Type)] = produces = queue.Actor.Info.TraitInfos<ProductionInfo>().Any(p => p.Produces.Contains(queue.Info.Type));
+
+			if (!produces)
+				return null;
+
 			if (promoSpenders.TryGetValue(queue.Actor, out var spender))
 				return spender;
 

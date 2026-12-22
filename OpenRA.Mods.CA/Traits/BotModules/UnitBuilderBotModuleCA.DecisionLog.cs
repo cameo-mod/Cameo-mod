@@ -151,6 +151,10 @@ namespace OpenRA.Mods.CA.Traits
 				reason += why;
 
 			F0NoteGate(queue, reason); // IDLE-QUEUE F0 (DEV only, [Conditional]): the gate field of the queue's unit_queue_busy row
+#if CAMEO_DEV_LOGGING
+			if (Info.QueueReasonMatrix)
+				QueueReasonObserve(queue, "pick", reason, unit, cost, refused, false, false);
+#endif
 
 			var type = queue.Info.Type;
 			if (!pickByQueue.TryGetValue(type, out var tracker))

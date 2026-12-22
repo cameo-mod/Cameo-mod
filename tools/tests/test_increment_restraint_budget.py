@@ -18,8 +18,9 @@ class RestraintBudgetTests(unittest.TestCase):
     def test_reviewed_catalogue_covers_every_group(self):
         _, groups, _ = switches.load_spec(switches.SPEC)
         classes = switches.load_effect_classes(switches.SPEC, groups)
-        self.assertEqual(Counter(classes.values()), {"restraint": 96, "capability": 99, "neutral": 65})
+        self.assertEqual(Counter(classes.values()), {"restraint": 101, "capability": 103, "neutral": 68})
         self.assertEqual(classes["power_target_guard"], "restraint")
+        self.assertEqual(classes["econ_lowcash_first_refinery_01"], "restraint")
         self.assertEqual(classes["ref_learn"], "restraint")
         self.assertEqual(classes["TF4_turtle_fallback_expiry"], "restraint")
         self.assertEqual(classes["BP_squad_desire"], "restraint")
@@ -32,6 +33,9 @@ class RestraintBudgetTests(unittest.TestCase):
         self.assertEqual(classes["CF_agg_core"], "restraint")
         _, _, needs = switches.load_spec(switches.SPEC)
         self.assertEqual(needs["CF_agg_core"], ["CD_stalemate_breaker"])
+        self.assertEqual(needs["econ_lowcash_first_refinery_01"], [])
+        self.assertEqual(groups["econ_lowcash_first_refinery_01"],
+                         {"BaseBuilderBotModuleCA@generic": {"EconLowCashFirstRefinery": "true"}})
         self.assertEqual(groups["CF_agg_core"], {"SquadManagerBotModuleCA": {"AggressionEnabled": "true"}})
         self.assertEqual(classes["CE_botpassive_diagnostics"], "neutral")
         self.assertEqual(classes["CG_agg_team"], "capability")

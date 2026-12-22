@@ -79,7 +79,7 @@ namespace OpenRA.Mods.CA.Traits
 					requester.RequestUnitProduction(bot, pick.Name);
 			}
 
-			var allowed = RaidPackage.Allows(raidValue, raiders, totalValue, candidateValue, Info.HarassCapPercent, minRaid, cheapest, out var package, out var cap, RaidCapFloorValue(minRaid, cheapest));
+			var allowed = RaidPackage.Allows(raidValue, raiders, totalValue, candidateValue, Info.HarassCapPercent, minRaid, cheapest, out var package, out var cap, RaidCapFloorValue(cheapest));
 			if (DecisionLogOn)
 			{
 				if (demand > 0)

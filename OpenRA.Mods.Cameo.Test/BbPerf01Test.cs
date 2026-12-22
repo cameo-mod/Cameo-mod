@@ -29,7 +29,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void EveryHelperIsConditionalAndAReleaseBuildKeepsNothing()
 		{
 			var perf = Source(Perf);
-			Assert.That(Regex.Matches(perf, Regex.Escape("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]")).Count, Is.EqualTo(4), "begin, mark, visit, end");
+			Assert.That(Regex.Matches(perf, Regex.Escape("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]")).Count, Is.EqualTo(5), "begin, mark, visit, econ mark, end");
 			Assert.That(perf, Does.Not.Contain("Random"), "no draw");
 			Assert.That(perf, Does.Not.Contain("static int").And.Not.Contain("static long"), "no static counter");
 

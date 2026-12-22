@@ -44,8 +44,12 @@ namespace OpenRA.Mods.Cameo.Dev
 		/// <summary>A game id / style bucket the fitter accepts ([A-Za-z0-9_.-]+).</summary>
 		public static bool ValidName(string name) => !string.IsNullOrEmpty(name) && name.Length <= 128 && SafeName.IsMatch(name);
 
-		/// <summary>The map-feature contract every seat record carries (MAPFEAT-LOG-01): the version and the ordered field names of the map vector.</summary>
-		public static readonly string FeatureContractHash = ContractHash(ContextFeatureVector.Version, ContextFeatureVector.SchemaFields(ContextFeatureKind.Map));
+		/// <summary>DEV exposure contract only. Version 2 requires the graph to mark water share missing when no naval basis exists.
+		/// The independent ContextFeatureEncoding schema and the game receipt keep their own versions.</summary>
+		public const int FeatureContractVersion = 2;
+
+		/// <summary>Every map-bearing seat row uses this recorder version and the same ordered names as the raw map vector.</summary>
+		public static readonly string FeatureContractHash = ContractHash(FeatureContractVersion, ContextFeatureVector.SchemaFields(ContextFeatureKind.Map));
 
 		/// <summary>SHA-256 (lower-case hex) over the version and the ordered field names. Adding, removing, renaming or reordering a field changes it, so the fitter can tell which contract a record was written under.</summary>
 		public static string ContractHash(int version, IEnumerable<string> fields)
@@ -165,7 +169,7 @@ namespace OpenRA.Mods.Cameo.Dev
 				b.Append("{\"value\":").Append(m.Value.ToString(CultureInfo.InvariantCulture)).Append(",\"present\":").Append(m.Present ? "true" : "false").Append('}');
 			}
 
-			b.Append("],\"feature_contract\":{\"version\":").Append(ContextFeatureVector.Version.ToString(CultureInfo.InvariantCulture))
+			b.Append("],\"feature_contract\":{\"version\":").Append(FeatureContractVersion.ToString(CultureInfo.InvariantCulture))
 				.Append(",\"sha256\":\"").Append(FeatureContractHash).Append("\"}");
 		}
 

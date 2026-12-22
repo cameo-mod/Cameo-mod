@@ -119,6 +119,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly Dictionary<BaseFront, int> frontUncoveredApproach = new();
 		readonly HashSet<CPos> lastUnionApproach = new();
 		readonly HashSet<CPos> lastUnionCovered = new();
+		readonly List<CPos> footprintCells = new();
+		readonly FootprintClusterMemo footprintClusterMemo;
 		int lastWantedRadars;
 		int lastFrontsWithoutRadar;
 
@@ -127,6 +129,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			world = self.World;
 			player = self.Owner;
+			footprintClusterMemo = new FootprintClusterMemo(info.FrontLinkRadius);
 			world.ActorAdded += Added;
 			world.ActorRemoved += Removed;
 		}
@@ -146,6 +149,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		bool IBotFrontBackAdvisor.IsActive => !IsTraitDisabled && Info.Enabled;
+
+		internal sealed class FootprintClusterMemo(int linkRadius)
+		{
+			readonly List<CPos> footprint = new();
+			readonly List<(List<CPos> Cells, HashSet<CPos> CellSet)> clusters = new();
+
+			internal IReadOnlyList<(List<CPos> Cells, HashSet<CPos> CellSet)> Resolve(IReadOnlyCollection<CPos> cells)
+			{
+				if (cells.Count == footprint.Count && cells.SequenceEqual(footprint))
+					return clusters;
+
+				footprint.Clear();
+				footprint.AddRange(cells);
+				clusters.Clear();
+				foreach (var cluster in DefenseCoveragePlanner.ClusterFronts(cells, linkRadius))
+					clusters.Add((cluster, new HashSet<CPos>(cluster)));
+
+				return clusters;
+			}
+		}
 
 		// --- world-free helpers (tested) ---
 
@@ -838,15 +861,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			lastWantedRadars = 0;
 			lastFrontsWithoutRadar = 0;
 
-			var cells = new List<CPos>();
+			footprintCells.Clear();
 			foreach (var b in owned)
 			{
 				var bi = b.Info.TraitInfoOrDefault<BuildingInfo>();
 				if (bi != null)
-					cells.AddRange(bi.Tiles(b.Location));
+					footprintCells.AddRange(bi.Tiles(b.Location));
 			}
 
-			if (cells.Count == 0)
+			// Refresh observed anchors, defences and radar state even when the footprint clusters are reusable.
+			var footprintClusters = footprintClusterMemo.Resolve(footprintCells);
+			if (footprintClusters.Count == 0)
 				return;
 
 			baseBuilders ??= player.PlayerActor.TraitsImplementing<BaseBuilderBotModuleCA>().ToArray();
@@ -857,7 +882,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			frontsSeenNow.Clear();
 
 			var clusterIndex = 0;
-			foreach (var cluster in DefenseCoveragePlanner.ClusterFronts(cells, Info.FrontLinkRadius))
+			foreach (var (cluster, clusterSet) in footprintClusters)
 			{
 				var centre = Centroid(cluster);
 				var anchors = EnemyAnchors(centre);
@@ -865,7 +890,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					anchors.Add((aim, FrontAnchorKind.Expansion));
 
 				// Only this cluster's own defences draw its line — a remote outpost's towers never move it (B2).
-				var clusterSet = new HashSet<CPos>(cluster);
 				var perimeter = ClusterDefences(
 						owned.Where(b => b.Info.HasTraitInfo<AttackBaseInfo>()).Select(b => b.Location), clusterSet)
 					.Where(d => DefenseCoveragePlanner.Edgeness(d, centre, maxRadius) >= Info.PerimeterEdgePercent)
@@ -914,7 +938,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var uncovered = 0;
 				foreach (var c in approach)
 				{
-					lastUnionApproach.Add(c);
+					// Coverage depends on the cell and the providers, which are fixed in this Refresh.
+					// Every front still counts its own uncovered cells, including overlaps.
+					if (!lastUnionApproach.Add(c))
+					{
+						if (!lastUnionCovered.Contains(c))
+							uncovered++;
+						continue;
+					}
+
 					var coveredBy = false;
 					foreach (var (cell, range) in lastProviders)
 						if (range > 0 && (c - cell).LengthSquared <= range * range)

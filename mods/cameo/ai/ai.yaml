@@ -4771,6 +4771,7 @@ Player:
 		CrawlPauseBound: true
 		# Enabled for the maintainer's 2026-10-15 combined playtest (BY).
 		UseCrawlSafety: true
+		FrontObjectiveDefence: true
 		# BWM step 5 slice 7 (ablation row bwm_team_claims, neutral): the planner joins the team keyed claim board. No consumer yet.
 		UseTeamClaimBoard: true
 		# CRAWL D7 on the team claim board (ablation row crawl_goal_claim_board, neutral): the one owner per crawl goal is the board key crawlplan:<fieldId>; expiry = the stale lapse. Needs CrawlTeamGoalClaim and UseTeamClaimBoard. Off = the registry path.
@@ -5082,6 +5083,8 @@ Player:
 		FogEngCrate: true
 		# FOG-REMEMBER-01 (Orchestrator GO 11-28): genericbot engineers judge an unseen candidate or defender by its frozen record; row fog_remember. Classic untouched.
 		FogRemember: true
+		EngSneak: true
+		SneakLossBackoffPct: 200
 		# PERF-EXP-ENG-01 item 3 (row perf_capture_prefilter): the random-owner capture scan tests for a CaptureManager before the fog judgment; same candidates and order.
 		PerfCapturePrefilter: true
 	# Try to get a MCV from a crate if we don't have one
@@ -5111,6 +5114,7 @@ Player:
 		RequiresCondition: genericbot && personality-rush
 		Notification: notification-bot-personality-rush
 	SquadManagerBotModuleCA@rush:
+		SquadFireEnabled: true
 		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
@@ -5255,6 +5259,7 @@ Player:
 		DefendOneEnabled: false
 		CashLivenessCapAllInEnabled: true
 		TeamDefendTwoTierEnabled: true
+		TeamReliefMinimumPercent: 75
 		# CONSOLIDATE-03 P7 (b) row sq_guard_floor: the home guard keeps this percent of its units at home (personality prior, learnable) and guard-lend lends only the units above it; 0 during an open all-in.
 		GuardFloorEnabled: true
 		GuardFloorPercent: 20
@@ -5299,6 +5304,8 @@ Player:
 		SquadDoorRefusedRemoves: true
 		SquadRemoveDrain: true # M2-e S3b-1 (switch row squad_remove_drain): off = the squad lease leaves at once, as before (S3b-2b C1: a protection transfer is one door move only with the row on)
 		TankSneak: true
+		# TEAM-PUSH-SYNC-01 (USER 12-21: the team's armies start a big push together): call every pool to the rally, wait for the slowest seat, start on one tick (row team_push_sync_01).
+		TeamPushSync: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
 		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
@@ -5420,6 +5427,7 @@ Player:
 		RequiresCondition: genericbot && personality-turtle
 		Notification: notification-bot-personality-turtle
 	SquadManagerBotModuleCA@turtle:
+		SquadFireEnabled: true
 		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
@@ -5562,6 +5570,7 @@ Player:
 		DefendOneEnabled: false
 		CashLivenessCapAllInEnabled: true
 		TeamDefendTwoTierEnabled: true
+		TeamReliefMinimumPercent: 75
 		# CONSOLIDATE-03 P7 (b) row sq_guard_floor: the home guard keeps this percent of its units at home (personality prior, learnable) and guard-lend lends only the units above it; 0 during an open all-in.
 		GuardFloorEnabled: true
 		GuardFloorPercent: 60
@@ -5606,6 +5615,8 @@ Player:
 		SquadDoorRefusedRemoves: true
 		SquadRemoveDrain: true # M2-e S3b-1 (switch row squad_remove_drain): off = the squad lease leaves at once, as before (S3b-2b C1: a protection transfer is one door move only with the row on)
 		TankSneak: true
+		# TEAM-PUSH-SYNC-01 (USER 12-21: the team's armies start a big push together): call every pool to the rally, wait for the slowest seat, start on one tick (row team_push_sync_01).
+		TeamPushSync: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
 		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
@@ -5726,6 +5737,7 @@ Player:
 		RequiresCondition: genericbot && personality-tech
 		Notification: notification-bot-personality-tech
 	SquadManagerBotModuleCA@tech:
+		SquadFireEnabled: true
 		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
@@ -5865,6 +5877,7 @@ Player:
 		DefendOneEnabled: false
 		CashLivenessCapAllInEnabled: true
 		TeamDefendTwoTierEnabled: true
+		TeamReliefMinimumPercent: 75
 		# CONSOLIDATE-03 P7 (b) row sq_guard_floor: the home guard keeps this percent of its units at home (personality prior, learnable) and guard-lend lends only the units above it; 0 during an open all-in.
 		GuardFloorEnabled: true
 		GuardFloorPercent: 40
@@ -5909,6 +5922,8 @@ Player:
 		SquadDoorRefusedRemoves: true
 		SquadRemoveDrain: true # M2-e S3b-1 (switch row squad_remove_drain): off = the squad lease leaves at once, as before (S3b-2b C1: a protection transfer is one door move only with the row on)
 		TankSneak: true
+		# TEAM-PUSH-SYNC-01 (USER 12-21: the team's armies start a big push together): call every pool to the rally, wait for the slowest seat, start on one tick (row team_push_sync_01).
+		TeamPushSync: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
 		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
@@ -6031,6 +6046,7 @@ Player:
 		RequiresCondition: genericbot && personality-expansion
 		Notification: notification-bot-personality-expansion
 	SquadManagerBotModuleCA@expansion:
+		SquadFireEnabled: true
 		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
@@ -6170,6 +6186,7 @@ Player:
 		DefendOneEnabled: false
 		CashLivenessCapAllInEnabled: true
 		TeamDefendTwoTierEnabled: true
+		TeamReliefMinimumPercent: 75
 		# CONSOLIDATE-03 P7 (b) row sq_guard_floor: the home guard keeps this percent of its units at home (personality prior, learnable) and guard-lend lends only the units above it; 0 during an open all-in.
 		GuardFloorEnabled: true
 		GuardFloorPercent: 40
@@ -6214,6 +6231,8 @@ Player:
 		SquadDoorRefusedRemoves: true
 		SquadRemoveDrain: true # M2-e S3b-1 (switch row squad_remove_drain): off = the squad lease leaves at once, as before (S3b-2b C1: a protection transfer is one door move only with the row on)
 		TankSneak: true
+		# TEAM-PUSH-SYNC-01 (USER 12-21: the team's armies start a big push together): call every pool to the rally, wait for the slowest seat, start on one tick (row team_push_sync_01).
+		TeamPushSync: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
 		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
@@ -6335,6 +6354,7 @@ Player:
 		RequiresCondition: genericbot && personality-steamroller
 		Notification: notification-bot-personality-steamroller
 	SquadManagerBotModuleCA@steamroller:
+		SquadFireEnabled: true
 		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
@@ -6475,6 +6495,7 @@ Player:
 		DefendOneEnabled: false
 		CashLivenessCapAllInEnabled: true
 		TeamDefendTwoTierEnabled: true
+		TeamReliefMinimumPercent: 75
 		# CONSOLIDATE-03 P7 (b) row sq_guard_floor: the home guard keeps this percent of its units at home (personality prior, learnable) and guard-lend lends only the units above it; 0 during an open all-in.
 		GuardFloorEnabled: true
 		GuardFloorPercent: 20
@@ -6519,6 +6540,8 @@ Player:
 		SquadDoorRefusedRemoves: true
 		SquadRemoveDrain: true # M2-e S3b-1 (switch row squad_remove_drain): off = the squad lease leaves at once, as before (S3b-2b C1: a protection transfer is one door move only with the row on)
 		TankSneak: true
+		# TEAM-PUSH-SYNC-01 (USER 12-21: the team's armies start a big push together): call every pool to the rally, wait for the slowest seat, start on one tick (row team_push_sync_01).
+		TeamPushSync: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
 		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
@@ -6638,6 +6661,7 @@ Player:
 		RequiresCondition: genericbot && personality-guerrilla
 		Notification: notification-bot-personality-guerrilla
 	SquadManagerBotModuleCA@guerrilla:
+		SquadFireEnabled: true
 		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
@@ -6777,6 +6801,7 @@ Player:
 		DefendOneEnabled: false
 		CashLivenessCapAllInEnabled: true
 		TeamDefendTwoTierEnabled: true
+		TeamReliefMinimumPercent: 75
 		# CONSOLIDATE-03 P7 (b) row sq_guard_floor: the home guard keeps this percent of its units at home (personality prior, learnable) and guard-lend lends only the units above it; 0 during an open all-in.
 		GuardFloorEnabled: true
 		GuardFloorPercent: 30
@@ -6821,6 +6846,8 @@ Player:
 		SquadDoorRefusedRemoves: true
 		SquadRemoveDrain: true # M2-e S3b-1 (switch row squad_remove_drain): off = the squad lease leaves at once, as before (S3b-2b C1: a protection transfer is one door move only with the row on)
 		TankSneak: true
+		# TEAM-PUSH-SYNC-01 (USER 12-21: the team's armies start a big push together): call every pool to the rally, wait for the slowest seat, start on one tick (row team_push_sync_01).
+		TeamPushSync: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
 		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
@@ -7159,7 +7186,7 @@ Player:
 		PlaceAnywhere: true
 		# PLACE-ANYWHERE-02 (row place_anywhere_02): the whole-area search covers the engine's own domain (whole map for a building with no buildable-area requirement, allied areas in view with the ally build option) and a finished pass is rerun when the provider set changed under it.
 		PlaceAnywhereFullDomain: true
-		# CRAWL-POWER-01 (row crawl_power_exempt): the planner's active crawl link may start above the power target, bounded per crawl episode.
+		# A crawl timeout alone cannot waive the armed power target.
 		CrawlPowerExempt: true
 		# PERF-BB-01 Lane A (row perf_bb_sweep_memo): the gap buffer and the advisor's legal cells are built once per sweep and reused; same cells and picks, less time per READY visit.
 		PerfSweepMemo: true
@@ -7173,6 +7200,8 @@ Player:
 		# (S8, S10, a non-power rescue pick) starts only in Surplus = every eligible unit queue busy AND the bank rising over the learned window; one start, then Balanced.
 		# No reserve and no full-cost test; the windows and thresholds are the priors of the learned knobs bb.econ_* (code defaults). @generic only.
 		EconState: true
+		# ECON-LOWCASH-01 (USER starvation ruling): reserve only the live first-refinery price in generic building queues; the first refinery itself may start pay-as-you-go below it. No unit-side hold or fixed threshold.
+		EconLowCashFirstRefinery: true
 		# PROD-OPENER-01 (USER 12-18, Orchestrator design GO; row econ_headroom_01): production headroom = income plus the spendable bank share (prod_cap horizon) against what the busy unit queues spend, with a production building in flight counted once. While every served unit queue is busy and the supply is at least the learned multiple (bb.prod_headroom_*), ONE growth start (a production or tech building) is admitted in Balanced too (then the dwell). No reserve; the bank is a signal. EconState decides, ProdCap only orders the walk.
 		EconHeadroom: true
 		# BQ-ORDER-01 (USER 12-18, Orchestrator; row bq_order_01): a wanted production building (the opening's first barracks, or Surplus with none in flight) keeps the crawl link out of the Building queue until it is in flight or the learned window (bb.bq_order_window_ticks, prior 1200) ends; link type and place stay the crawl planner's. @generic only.
@@ -7219,6 +7248,8 @@ Player:
 		PwInflightEmergency: true
 		PwInflightAdmit: true
 		PowerTargetGuard: true
+		PowerTargetFactorPermille: 1200
+		PowerTargetMargin: 200
 		# POWER-QUEUED-SVC-01 (ablation row power_queued_svc_01): a queued plant counts toward the projected supply only while its queue can progress (enabled, live producer, head not on hold). Needs PowerTargetGuard.
 		PowerQueuedService: true
 		# BUILD-ALL-B (row bb_no_foundation, user ruling 11-25): no concrete (terrain foundation) on any base-builder path; CONCRETE-PLAN-01 after the playtest.

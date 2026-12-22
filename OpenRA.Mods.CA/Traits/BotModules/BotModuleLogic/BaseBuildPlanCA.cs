@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.Common;
@@ -82,6 +83,15 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public sealed class BaseBuildSnapshot
 	{
+		internal List<TechOffer> TechOffers;
+		internal int TechTests;
+		internal List<string> TechDefences;
+		internal string TechHold;
+#if CAMEO_DEV_LOGGING
+		internal string TechChecking;
+		internal Dictionary<string, string> TechSkips;
+		internal void TechSkip(string name, string reason) => (TechSkips ??= new()).TryAdd(name, reason);
+#endif
 		public int WorldTick;
 		public bool DefenceQueue;
 
@@ -103,6 +113,7 @@ namespace OpenRA.Mods.CA.Traits
 		// RATIO-2X inputs (mobile army value and live + queued static defence value; HasArmyValues false = no provider or no usable measure).
 		public int TierLine;
 		public bool LowCashCut; // c6: R9 (pb_essentials_low_cash): below the tier line only S1-S7 run
+		public bool HardFloorPowerFirst;
 		public bool SustainedActive;
 		public bool DefenceThreatSeen;
 		public bool HasArmyValues;
@@ -247,6 +258,74 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var tests = 0;
 			HashSet<string> failed = null;
+			snapshot.TechTests = 0;
+			if (snapshot.TechOffers != null)
+			{
+				// A missing defence has priority only if the real S9 checks and claim succeed.
+				if (snapshot.DefenceQueue && snapshot.TechDefences != null)
+				{
+					foreach (var name in snapshot.TechDefences)
+					{
+						if (tests >= MaxFeasibilityTests - 2)
+							break;
+
+						var defence = new BaseBuildCandidate(name, BaseBuildStage.S9ExtraDefence);
+						if (!feasibility.StageAdmits(defence))
+							continue;
+
+						tests++;
+						if (feasibility.Feasible(defence, out var item) && item != null && feasibility.TryClaim(defence, item))
+						{
+							snapshot.TechHold = "defence_first";
+							return new BaseBuildPick(item, defence.Stage, name, tests);
+						}
+
+						(failed ??= new HashSet<string>(StringComparer.Ordinal)).Add(name);
+					}
+				}
+
+				// Charge at most two attempts, including stage refusals.
+				foreach (var offer in snapshot.TechOffers)
+				{
+					if (snapshot.TechTests >= 2)
+						break;
+
+					snapshot.TechTests++;
+					var first = new BaseBuildCandidate(offer.Name, BaseBuildStage.S5CoreOnce);
+					if (!feasibility.StageAdmits(first))
+					{
+#if CAMEO_DEV_LOGGING
+						snapshot.TechSkip(offer.Name, "stage_cap");
+#endif
+						OfferRejected(snapshot, first, "stage_not_admitted");
+						BuildingPickArbiter.Refuse(refusals, snapshot, first, BuildingReason.StageCap);
+						continue;
+					}
+
+					tests++;
+#if CAMEO_DEV_LOGGING
+					snapshot.TechChecking = offer.Name;
+#endif
+					var ok = feasibility.Feasible(first, out var start);
+#if CAMEO_DEV_LOGGING
+					snapshot.TechChecking = null;
+#endif
+					if (ok && start != null && feasibility.TryClaim(first, start))
+						return new BaseBuildPick(start, first.Stage, first.Name, tests);
+
+#if CAMEO_DEV_LOGGING
+					if (ok && start != null)
+						snapshot.TechSkip(offer.Name, "claim");
+#endif
+					OfferRejected(snapshot, first, ok ? "claim_refused" : "infeasible");
+					BuildingPickArbiter.Refuse(refusals, snapshot, first, ok ? BuildingReason.ClaimRefused : BuildingReason.Infeasible);
+					(failed ??= new HashSet<string>(StringComparer.Ordinal)).Add(offer.Name);
+				}
+			}
+
+			if (tests >= MaxFeasibilityTests)
+				return new BaseBuildPick(null, BaseBuildStage.None, null, tests);
+
 			var cycleOffered = false;
 
 			// c6: the cash tiers. Below the tier line the walk stops after S7 (S9 only with a threat seen), S8 needs the bank at the line, and SUSTAINED cash moves
@@ -426,6 +505,12 @@ namespace OpenRA.Mods.CA.Traits
 		// S1 (power when short). "Would be short" is A5's swap on every candidate.
 		static IEnumerable<BaseBuildCandidate> PowerCandidates(BaseBuildSnapshot s)
 		{
+			if (s.HardFloorPowerFirst)
+			{
+				yield return new BaseBuildCandidate(s.PowerType, BaseBuildStage.S1Power);
+				yield break;
+			}
+
 			if (PowerShort(s) && !s.RefineryLostFirst)
 				yield return new BaseBuildCandidate(s.PowerType, BaseBuildStage.S1Power);
 		}
@@ -486,8 +571,18 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
-		static Dictionary<string, int> FractionTable(IEnumerable<KeyValuePair<string, int>> fractions)
+		// Live BuildingFractions already has unique ordinal keys. Keep the enumerable fallback
+		// for callers that supply a different comparer or duplicate entries.
+		internal static IReadOnlyDictionary<string, int> OrdinalFrozenFractions(IEnumerable<KeyValuePair<string, int>> fractions) =>
+			fractions is FrozenDictionary<string, int> table
+				&& (ReferenceEquals(table.Comparer, StringComparer.Ordinal) || ReferenceEquals(table.Comparer, EqualityComparer<string>.Default))
+				? table : null;
+
+		static IReadOnlyDictionary<string, int> FractionTable(IEnumerable<KeyValuePair<string, int>> fractions)
 		{
+			if (OrdinalFrozenFractions(fractions) is { } frozen)
+				return frozen;
+
 			var table = new Dictionary<string, int>(StringComparer.Ordinal);
 			foreach (var kv in fractions)
 				table.TryAdd(kv.Key, kv.Value);

@@ -214,6 +214,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				AiMatchLogWriter.AppendNumber(b, "min", note.Min);
 				AiMatchLogWriter.AppendNumber(b, "max", note.Max);
 				AiMatchLogWriter.AppendNumber(b, "resolved", note.Resolved);
+				if (note.PriorShift != 0)
+					AiMatchLogWriter.AppendNumber(b, "prior_shift", note.PriorShift);
+
 				AiMatchLogWriter.AppendBoolean(b, "resolved_changed", note.ResolvedChanged);
 			}
 

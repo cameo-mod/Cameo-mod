@@ -952,6 +952,12 @@ def economy_health_file_status(
     """
     health_path = support / "Logs" / "cameo-ai-economy-health.jsonl"
     try:
+        from economy_invariants import resolve_economy_files
+        ids = {row.get("game_uid") for row in match_records if isinstance(row, dict)}
+        if len(ids) != 1 or len(match_records) == 0:
+            raise ValueError("per-game support leaf must contain exactly one match UID")
+        game_uid_for_path = next(iter(ids))
+        health_path, _raw_path = resolve_economy_files(support, game_uid_for_path)
         if not health_path.is_file():
             return "UNKNOWN", f"missing expected economy-health file: {health_path}"
         data = health_path.read_bytes()
@@ -1060,6 +1066,12 @@ def sentinel_economy_collect(
     failures: list[str] = []
     health_path = support / "Logs" / "cameo-ai-economy-health.jsonl"
     try:
+        from economy_invariants import resolve_economy_files
+        ids = {row.get("game_uid") for row in match_records if isinstance(row, dict)}
+        if len(ids) != 1 or len(match_records) == 0:
+            raise ValueError("per-game support leaf must contain exactly one match UID")
+        game_uid_for_path = next(iter(ids))
+        health_path, _raw_path = resolve_economy_files(support, game_uid_for_path)
         if not health_path.is_file():
             failures.append(f"integrity: missing expected economy-health file: {health_path}")
             return "UNKNOWN", failures[0], seat_reports, failures

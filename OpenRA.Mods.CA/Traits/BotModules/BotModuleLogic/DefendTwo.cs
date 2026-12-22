@@ -27,6 +27,35 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>A ledger entry older than this many ticks (two send passes of the default cadence) is ignored.</summary>
 		public const int LedgerMaxAgeTicks = 100;
 
+		// In-transit units have no guaranteed arrival. Size an independent group against
+		// the observed gap before ledger credits. Never round a positive need to zero.
+		public static long ReliefFloor(long need, int percent)
+		{
+			if (need <= 0 || percent <= 0)
+				return 0;
+
+			var p = Math.Min(percent, 100);
+			return need / 100 * p + (need % 100 * p + 99) / 100;
+		}
+
+		public static bool Timely(long distanceSquared, int speed, int ticksLeft)
+		{
+			if (distanceSquared < 0 || speed <= 0 || ticksLeft < 0)
+				return false;
+
+			var reach = (long)speed * ticksLeft;
+			return reach >= 3037000500L || reach * reach >= distanceSquared;
+		}
+
+		public static long ReliefQuota(long quota, long floor, long spare, long need, long committed)
+		{
+			if (floor <= 0)
+				return quota;
+
+			var remaining = need - Math.Max(0, committed);
+			return quota <= 0 || spare < floor || remaining < floor ? 0 : Math.Max(quota, floor);
+		}
+
 		/// <summary>
 		/// The value the team sends in total: <paramref name="marginPercent"/> percent of the seen attack, rounded up, MINUS the defence already there, never below 0 (so the total presence at the victim is the margin x the attackers).
 		/// Not (attack - defence) x margin: that under-sends exactly when defence is present. No attack seen = 0 (a blind alarm uses <see cref="BlindNeed"/>).

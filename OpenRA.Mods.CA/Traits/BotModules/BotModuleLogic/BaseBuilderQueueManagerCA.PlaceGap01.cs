@@ -20,15 +20,15 @@ namespace OpenRA.Mods.CA.Traits
 	// 1. LEGALITY: a footprint may not touch a building of ANY owner (a ring of PlaceGapCA.MinGapCells around it is free of buildings). It is the last admission test of every
 	//    placement search: the preferred path (findPos and its advisor, crawl and legal-cell lists) and PlaceAnywhereSearch. Walls (line build) and gates are exempt on both
 	//    sides. The advisor's own gap of 2 on the preferred path and the re-ranking are unchanged: a wider spread stays a preference, the 1 cell is the clamp.
-	//    USER 12-14 amendment: a NON-fragile building never drops the gap; when the rear is full its search widens over the whole build area, toward the enemy, never zone-refused.
+	//    A completed preferred pass can yield to engine legality. Fragile items first complete a rear pass without the gap.
 	//    A FRAGILE building (baseBuilder.IsFragileType: traits and templates, no type list) stays in the protected rear (a cell no nearer the enemy than the base centre) and is never
-	//    placed forward: a gap-legal rear cell first; with none, a rear cell without the gap. The decision log (topic place_anywhere) names the reason per placement:
+	//    placed forward during the preferred passes: a gap-legal rear cell first; with none, a rear cell without the gap. The decision log names the preferred reason:
 	//    gap_kept, forward_widened, fragile_gap_skipped.
 	// 2. A whole-area pass that ends with no legal cell is "really no legal space": it falls into the existing failure path (failure budget, cancel and refund, no-space ban),
 	//    also when the pass was started by the READY watchdog (before: that case returned and held the item READY for ever).
 	//    The gap counts real structures of any owner (a Building with a selection trait: civilian, tech, allied, enemy). Trees, rocks and decorations are terrain: no gap.
 	// (A per-footprint "no space" memo was part 3 of 390a45c7; Fable's review R_PLACE_ANYWHERE_GAP_01_390A45C7_FABLE_01 F1/F2 removed it. The existing per-item no-space ban stands.
-	//  A fragile item with no rear cell is cancelled by the existing failure path and logged as fragile_no_rear: USER 12-14 "never crawled forward" beats the 12-09 "cancel only when no cell anywhere".)
+	//  A full no-gap rear miss can enter the unrestricted final pass.)
 	// Row off = placement legality as before, bit for bit.
 	partial class BaseBuilderQueueManagerCA
 	{
@@ -68,7 +68,7 @@ namespace OpenRA.Mods.CA.Traits
 			return PlaceGapCA.RingFree(bi.Tiles(cell), PlaceGapCA.MinGapCells, gapBlockedAt);
 		}
 
-		// USER 12-14 amendment: non-fragile buildings always keep the gap and widen toward the enemy; a fragile one stays in the rear and may skip the gap only there.
+		// In the preferred passes, non-fragile items retain the gap and fragile items retain the rear.
 		// The pass of one READY item runs phase 0 (gap) and, for a fragile item with no gap-legal rear cell, phase 1 (rear, no gap).
 		int placeGapPhase;
 		bool placeGapFragile;
@@ -78,7 +78,22 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool PlaceAnywhereGapOk(ActorInfo actorInfo, BuildingInfo bi, CPos cell)
 		{
-			if (!PlaceGapOn)
+			// A cell failing spacing, legality or refinery reservations cannot
+			// invalidate a saturation verdict. Check the temporary plan last.
+			if (!PlaceAnywhereSpacingOk(actorInfo, bi, cell))
+				return false;
+
+			if (!defenseMaskActive || !BaseBuilderBotModuleCA.CrawlFootprintBlocked(
+				defenseProvider?.CrawlPlannedFootprintCells, bi, cell))
+				return true;
+
+			crawlPassRejected = true;
+			return false;
+		}
+
+		bool PlaceAnywhereSpacingOk(ActorInfo actorInfo, BuildingInfo bi, CPos cell)
+		{
+			if (!PlaceGapOn && !placeGapFragile)
 				return true;
 
 			if (!placeGapFragile)
@@ -87,8 +102,6 @@ namespace OpenRA.Mods.CA.Traits
 			return PlaceGapCA.IsRear(cell, placeGapBase, placeGapAnchor) && (placeGapPhase == 1 || SpaceGapOk(actorInfo, bi, cell));
 		}
 
-		// The reason of a pass that ended with no cell: a rear-only (fragile) item says so (the failure-path block stays free of the fragile word: FragileRuleTest pins that).
-		string PlaceGapNoCellReason() => PlaceGapOn && placeGapFragile ? "fragile_no_rear" : "no_legal_cell";
 
 		/// <summary>The decision-log reason of a cell the whole-area pass found: gap_kept, forward_widened (non-fragile, nearer the enemy than the base centre) or fragile_gap_skipped.</summary>
 		string PlaceGapReasonFor(CPos cell, bool skippedGap)

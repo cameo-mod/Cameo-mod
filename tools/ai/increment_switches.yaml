@@ -15,7 +15,10 @@ skip: [SquadManagerBotModuleCA@classic]
 # checked — the P3 hygiene item). Defaults already on in ai.yaml (e.g.
 # DriveMcvRequests) need no entry.
 needs:
+  squad_fire_01: []  # Independent same-owner fire response gate.
+  team_push_sync_01: [sq_rank_enforce]  # The start skips units on a better-ranked duty (duty map); without the rank rule it would order them. Inert without the team lead.
   tp_pursuit_risk_02: [tp_lethal_first_02, cycling_counter]
+  econ_lowcash_first_refinery_01: []  # Independent generic building-queue policy; the Info flag stays default-off elsewhere.
   bot_order_fog_exact: []  # Independent policy; missing provider retains the legacy path.
   nested_charged_attack: []  # Independent per-owner condition and ablation.
   tp_lethal_first_02: [tp_alloc_subset, tp_ledger]
@@ -26,9 +29,12 @@ needs:
   CG_agg_team: [CD_stalemate_breaker]           # IMPL02-AGG-TEAM reads the home-threat provider that CD arms; without it the group is inert (fail closed)
   CH_retreat_rally: [CG_agg_team, CF_agg_core]  # A10 RETREAT-RALLY: RetreatRallyOn = AggTeamEnabled && RetreatRallyEnabled && AggressionOn; it reads the agg-core ratio/commit members (CF) and the agg-team defence plan and ally intents (CG); either missing = inert (fail closed), and the applier refuses the arm
   enemy_estimate_predict: [enemy_estimate]    # E1-d: the place strength reads the estimate's UnlocatedAt; without the estimate pass the group is inert (fail closed)
+  parting_strict_01: [uba_parting_helper, lease_lifecycle]
   engineer_mission_core: [engineer_parting_lease, lease_mission_callers, lease_exact_releases, uba_parting_helper]
   infiltrate_01: [engineer_mission_core] # ENG-ROUTE-02 and payoff required at runtime, add route dependency when registered.
   lease_exact_releases: [lease_mission_callers]  # CONSOLIDATE-FINISH slice R: with mission callers off the squad's End sites are legacy while the door and the modules are exact (a mixed state, never a test state)
+  fog_remember: [fog_engcrate]
+  eng_sneak: [fog_engcrate, fog_remember]
   ts_tank_sneak: [pd_director]                  # TANK-SNEAK-01 is an IPressurePlay: without the director it is never asked (fail closed)
   expansion_refinery_defence: [BY_crawl_safety]
   crawl_route: [crawl_goal_commit]              # CRAWL-LEARN-01 L2: CrawlRouteOn = CrawlRoute && CrawlGoalCommitOn (one committed goal to route to); without the commit the group is inert (fail closed)
@@ -80,9 +86,14 @@ needs:
   danger_feed_combat: [danger_feed_01]   # M3-b S3d: CombatAnalysis drains the feed; without the writer it keeps RespondToAttack (fail closed)
 
 effect_classes:
+  squad_fire_01: restraint
+  issuer_join_01: neutral  # DEV-only capture overlay
+  site_release_receipt_01: neutral  # DEV-only refinery release intent receipt; no activation in shared ai.yaml
   bb_spike_probe: neutral  # DEV-only phase receipts; mounted in rules/dev/logging.yaml
+  queue_reason_matrix_01: neutral  # DEV-only partial queue receipts; default off and uncovered visits stay unknown.
   bot_order_fog_exact: restraint  # Fog-honest external ability targeting and exact chance; off preserves legacy.
   nested_charged_attack: capability  # Active nested charged attacks may charge; the old predicate remains otherwise.
+  def_lane_local_01: restraint  # Local candidate domain and crawl footprint veto.
   pb_lane_idle: capability  # LANE-IDLE-01: a parallel-slot queue with a free slot counts as idle (starts a unit); off = the per-site definitions
   sq_join_wave_min: restraint  # TRICKLE-FIX-01: a follower's pre-push join waits until the team pool passes the tier WAVE-MIN bars, so the seat's units stay home (M13: a hold part = restraint)
   protect_leash: restraint  # PROTECT-LEASH-01: a Protection squad never chases beyond a leash from the nearest own base building; a target beyond it is dropped (a hold/withdraw part = restraint)
@@ -111,6 +122,7 @@ effect_classes:
   outmatch_01: capability              # OUTMATCH-01 stage 1: behind the outmatch target the unit roll leans on counters and S9/S10 buildings wait for cash; nothing is refused
   prod_cap_01: capability              # PROD-CAP-01: one more production building while the free bank exceeds what the unit queues can spend; the stage only moves forward, nothing is held
   paygo_defence_queue: capability      # M8-CASHGATE-01: cash never closes the defence queue (S9/S10 below the tier line, the ratio's low-bank hold); removes a hold, adds none
+  cash_reserve_removal_01: capability  # USER 12-12: remove bot savings holds while preserving native upfront payment
   paygo_upgrade: capability            # M8-CASHGATE-01: no cash reserve and no full-cost test on a paid upgrade; removes a hold, adds none
   paygo_opening_defence: restraint     # M8-CASHGATE-01: the opening defence unit starts without its full cost, but the learned unit cap (prior 3) can refuse units the old starting-cash budget admitted with a large starting cash (M13; Workhorse review 506bcf78 F1)
   paygo_stale_release: capability      # M8-CASHGATE-01: a stale unit hold is released by age alone, whatever the bank
@@ -123,6 +135,8 @@ effect_classes:
   harv_safe_01: restraint            # HARV-SAFE-01 (PT1217 row 6): harvesters avoid unsafe fields (attacked in the danger window, remembered threat, decayed rebuild losses >= field value), retreat per harvester when attacked, an attack evacuates the field once; restraint under M13: an unsafe field is refused to a harvester the old choice would have sent there
   mcv_promo_gate_01: restraint         # MCV-PROMO-GATE-01 (PT1217 row 7): an expansion MCV waits for the army floor and a spare factory; point items (promotions) are ordered only while points exceed the queued and ordered ones, and an unlock waits for a standing producer of a unit it unlocks; the learned max hold exits; restraint under M13: it holds MCVs and unlocks the old code started
   econ_state_01: restraint             # PROD-FIX-01: outside the Surplus economy state S8, S10 and the rescue's non-power picks are held (M13: a hold part = restraint); no reserve, no full-cost test
+  econ_lowcash_first_refinery_01: restraint  # Holds only generic Building queue spends until the live first-refinery price is covered; the first refinery itself is pay-as-you-go exempt.
+  team_push_sync_01: restraint  # TEAM-PUSH-SYNC-01: a due team push waits for the slowest seat up to the learned limit and leaves far units for the next batch (M13: a hold part = restraint)
   clear_plan_move_off_01: restraint  # CLEAR-PLAN-CELLS-01 1b part 2a (USER 12-18; Orchestrator 12-19): a planned footprint held only by own mobile units keeps its cell and the search does not move on; the units are moved off within a bounded wait (M13: a hold part = restraint)
   bq_order_01: restraint               # BQ-ORDER-01: a wanted production building (first barracks, or Surplus with none in flight) holds the crawl link back in the Building queue until it is in flight or the learned window ends (M13: withholds a link = restraint)
   econ_headroom_01: capability          # PROD-OPENER-01: income plus the spendable bank share against what the busy unit queues spend opens Surplus, so new production starts in Balanced too (M13: adds production = capability)
@@ -132,6 +146,9 @@ effect_classes:
   exp_yard_p1_refinery: capability     # EXP-FOLLOWUP-01 (c): the expansion yard's own refinery starts at once, ahead of every bot-side gate; the only hold is a truly unsafe site, nothing is cancelled
   exp_site_ladder: neutral             # EXP-FOLLOWUP-01 (d1): per-yard site counts, a derived rung and DEV rows only; no order, queue item or placement changes (d2/d3 add the behaviour and re-class it with a reviewed note)
   pd_director: capability              # PRESSURE-02 D0b: one early-pressure budget from the shared military allocation; inert until a play registers
+  fog_engcrate: capability  # Seen or remembered engineer and crate objectives
+  fog_remember: capability  # Frozen engineer target records
+  eng_sneak: capability  # Engineer reconnaissance on shared sneak lanes
   ts_tank_sneak: capability            # TANK-SNEAK-01: one early tank group to the enemy backline; needs pd_director
   raid_path_threat: restraint          # RAID-PATH-THREAT-01 (RAID-R06-01/02, R07-RAID-02): the raid route avoids remembered threat and recent incidents, the whole route (not only the waypoints) is risk-gated, and a new threat on the remaining route of a still target replans or holds; more raids are held and re-routed
   raid_lanes_pick: capability          # HARASS-LANES S1+S2: guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (softmax with an exploration floor); changes the route only, holds nothing back
@@ -239,6 +256,7 @@ effect_classes:
   AJ_field_coverage: capability
   AD_spaced_base_placement: neutral
   uba_parting_helper: neutral        # UBA-SPEC-01 L3-P: the six parting sites order, then release, through BotMissionLease.OrderThenRelease (same orders and releases; the switch is only which statements run)
+  parting_strict_01: restraint
   engineer_mission_core: neutral
   infiltrate_01: capability
   engineer_parting_lease: restraint    # UBA-SPEC-01 L3-E: a parting order keeps the Engineer lease for PartingLeaseTicks (fix A); a refused renewal drops the job (fix B).
@@ -345,6 +363,9 @@ effect_classes:
   mcv_paygo_no_cash: capability  # MCV-PAYGO-CASH-01 (USER 12-12 pay-as-you-go; PROD-R06-01): an expansion MCV needs the live opportunity only, not the expansion cash. The delay, the opportunity and the single-MCV checks stay.
 
 groups:
+  queue_reason_matrix_01:  # DEV-only overlay when separately armed; no shared ai.yaml patch
+  issuer_join_01:  # CameoDevLogSinkInstaller.IssuerJoin defaults false
+  site_release_receipt_01:  # DEV-only receipt fixture override; no shared ai.yaml patch
   bb_spike_probe:  # DEV-only rules overlay, no shared ai.yaml patch
   bot_order_fog_exact:
     BotOrderFogPolicy:
@@ -352,6 +373,11 @@ groups:
   nested_charged_attack:
     GrantConditionOnBotOwner@chargedfix:
       Bots: noob, easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
+  # Requires LaneDefences (armed directly in ai.yaml, no def_lanes group).
+  # The runtime latch also observes the def_lanes ablation. Ranks 420-422.
+  def_lane_local_01:
+    DefenseCoveragePlanner:
+      LocalDefenseSites: true
   pb_lane_idle:  # LANE-IDLE-01 (row pb_lane_idle): sets LaneIdleOne to the value armed in ai.yaml
     UnitBuilderBotModuleCA:
       LaneIdleOne: true
@@ -670,6 +696,9 @@ groups:
   uba_parting_helper:                # UBA-SPEC-01 L3-P: the six parting sites use BotMissionLease.OrderThenRelease. Off = the inline statements; the same orders and releases either way.
     BotUnitLeaseRegistry:
       PartingOrderHelper: true
+  parting_strict_01:                 # Held OFF until dispatch and cleanup migration have both passed review.
+    BotUnitLeaseRegistry:
+      StrictParting: false
   engineer_mission_core:
     EngineerBotModule:
       SharedMissionCore: true
@@ -715,6 +744,17 @@ groups:
   pd_director:                       # PRESSURE-02 D0b/D0c. Off = no allocation, no ledger, no play is asked or ticked (inert with no play registered).
     SquadManagerBotModuleCA:
       PressureDirector: true
+  fog_engcrate:
+    EngineerBotModule:
+      FogEngCrate: true
+    CratePickupBotModule:
+      FogEngCrate: true
+  fog_remember:
+    EngineerBotModule:
+      FogRemember: true
+  eng_sneak:
+    EngineerBotModule:
+      EngSneak: true
   ts_tank_sneak:                     # TANK-SNEAK-01. Needs pd_director. Off = the play is never started.
     SquadManagerBotModuleCA:
       TankSneak: true
@@ -1122,6 +1162,16 @@ groups:
   paygo_defence_queue:               # M8-CASHGATE-01 (census M8_CASHGATE_CENSUS_FABLE_01 4dcfe7e9, G1 + G4). Armed in mods/cameo/ai/ai.yaml. Off = S9/S10 close below the tier line and a ratio-held defence needs a floating bank.
     BaseBuilderBotModuleCA:
       PaygoDefenceQueue: true
+  cash_reserve_removal_01: # Default OFF. Named generic queue owners only; both ArmyFirst instances are generic-only.
+    BaseBuilderBotModuleCA@generic:
+      RemoveSavingCashHolds: true
+    UnitBuilderBotModuleCA@generic:
+      RemoveSavingCashHolds: true
+    ArmyFirstBotModule:
+      RemoveSavingCashHolds: true
+    ArmyFirstBotModule@af02:
+      RemoveSavingCashHolds: true
+  # paygo_upgrade remains available to the legacy path. Its saving-reserve leg is retired under cash_reserve_removal_01.
   paygo_upgrade:                     # M8-CASHGATE-01 (G2). Needs UpgradeGate (armed in ai.yaml, no group); without it the row is inert. Off = a paid upgrade waits for bank - unpaid - reserve >= full cost.
     UnitBuilderBotModuleCA:
       PaygoUpgrade: true
@@ -1152,6 +1202,10 @@ groups:
   econ_state_01:                     # PROD-FIX-01 (PT1213_PROD_AUDIT_01 a9f42804, USER 12-14). Needs Pipeline01 (armed in ai.yaml, no group); without it the row is inert. Off = S8, S10 and the QUEUE-BUSY rescue start new production and tech as before.
     BaseBuilderBotModuleCA:
       EconState: true
+
+  econ_lowcash_first_refinery_01:    # ECON-LOWCASH-01; restraint, generic BaseBuilder only. Off = the previous first-building selection and cash admission.
+    BaseBuilderBotModuleCA@generic:
+      EconLowCashFirstRefinery: true
 
   econ_headroom_01:                  # PROD-OPENER-01 (USER 12-18; Orchestrator design GO). Needs EconState and Pipeline01 (both armed in ai.yaml, no group); without them the row is inert. Off = the economy state as PROD-FIX-01 left it (no headroom entry).
     BaseBuilderBotModuleCA:
@@ -1234,3 +1288,9 @@ groups:
   cycling_counter:  # CYCLING-COUNTER-01. Requires the armed TargetPrioAllocator (tp_alloc).
     SquadManagerBotModuleCA:
       CyclingCounter: true
+  team_push_sync_01:  # TEAM-PUSH-SYNC-01. Six generic personalities only. Off = every squad starts a pushed order on its own next pass.
+    SquadManagerBotModuleCA:
+      TeamPushSync: true
+  squad_fire_01:
+    SquadManagerBotModuleCA:
+      SquadFireEnabled: true

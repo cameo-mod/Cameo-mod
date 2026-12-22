@@ -31,6 +31,18 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public static class BaseBuilderQueueEvalCA
 	{
+		/// <summary>Before a first own-faction refinery is queued, a new building-queue spend keeps its live price covered.</summary>
+		public static bool FirstRefinerySpendAllowed(bool firstRefineryQueued, bool isRefinery,
+			int bank, int cost, int refineryCost) =>
+			firstRefineryQueued || isRefinery || (long)bank - Math.Max(0, cost) >= Math.Max(0, refineryCost);
+
+		/// <summary>The hard power floor cannot stop the unqueued first refinery below its actual price.</summary>
+		public static bool FirstRefineryPowerFloorExempt(bool firstRefineryQueued, bool isRefinery, int bank, int refineryCost) =>
+			!firstRefineryQueued && isRefinery && bank < refineryCost;
+
+		/// <summary>Prefer the first refinery when the bank is below its live price or a selected spend would cross it.</summary>
+		public static bool PreferFirstRefinery(int bank, int refineryCost, bool selectedIsRefinery, int selectedCost) =>
+			bank < refineryCost || (!selectedIsRefinery && (long)bank - Math.Max(0, selectedCost) < refineryCost);
 		/// <summary>
 		/// TQ2: a queued item waits when the tick already queued one, or when cash is short —
 		/// except refineries (economy first) and the planner's own wants (the crawl link and the
@@ -1085,6 +1097,30 @@ namespace OpenRA.Mods.CA.Traits
 			Func<bool> withinRequirement, Func<bool> outsideBuffer) =>
 			canPlace() && closeEnough() && withinRequirement() && outsideBuffer();
 
+		/// <summary>The native BuildingInfo adjacency geometry, using a per-search provider lookup and relative footprint tiles.</summary>
+		public static bool AdvisorProviderWithin(CPos topLeft, CPos start, CPos end, CVec[] footprint,
+			int adjacent, bool isCircular, Func<CPos, bool> providerAt)
+		{
+			var adjacentSq = adjacent * adjacent;
+			for (var y = start.Y; y < end.Y; y++)
+				for (var x = start.X; x < end.X; x++)
+				{
+					if (!providerAt(new CPos(x, y)))
+						continue;
+
+					foreach (var offset in footprint)
+					{
+						var tile = topLeft + offset;
+						var dx = x - tile.X;
+						var dy = y - tile.Y;
+						if (isCircular ? dx * dx + dy * dy <= adjacentSq : Math.Abs(dx) <= adjacent && Math.Abs(dy) <= adjacent)
+							return true;
+					}
+				}
+
+			return false;
+		}
+
 		/// <summary>FP6: a ranking advisor's answer stands only while it names one of the offered cells.</summary>
 		public static CPos AdvisorPick(CPos? chosen, IReadOnlyList<CPos> candidates) =>
 			chosen.HasValue && candidates.Contains(chosen.Value) ? chosen.Value : candidates[0];
@@ -2049,6 +2085,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>REF-LOSS-CANCEL-01: the building in production was cancelled because the last refinery is lost (the refinery goes next).</summary>
 		RefineryLost,
+		DefSiteExpiredCrawl,
+		DefLaneRetryNext,
+		DefRequestExpiredNoSite,
+		DefRequestReopened,
 	}
 
 	public enum BotQueueCancellationClass
@@ -2105,10 +2145,11 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>REF-LATENCY-01: the actor that proved a Placed (the placement receipt); 0 = none (a plug, or not a proven placement).</summary>
 		public readonly uint PlacedActorId;
+		public readonly CrawlPlacementProof Crawl;
 
 		public BotQueueTransition(int tick, string itemId, string queue, BuildingType category, uint producerActorId,
 			uint episodeId, BotQueueTransitionKind kind, BotQueueTransitionReason reason, bool playerActive, bool? producerLive,
-			BotQueueCancellationClass cancellationClass, CPos? site = null, uint placedActorId = 0)
+			BotQueueCancellationClass cancellationClass, CPos? site = null, uint placedActorId = 0, CrawlPlacementProof crawl = default)
 		{
 			Tick = tick;
 			ItemId = itemId;
@@ -2123,6 +2164,7 @@ namespace OpenRA.Mods.CA.Traits
 			CancellationClass = cancellationClass;
 			Site = site;
 			PlacedActorId = placedActorId;
+			Crawl = crawl;
 		}
 	}
 
@@ -2258,6 +2300,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>REF-LATENCY-01: the actor the last successful placement proof found at <see cref="Site"/> (0 = none yet, or a plug).</summary>
 		public uint ProvenActorId;
+		public CrawlPlacementProof Crawl;
 
 		/// <summary>Non-null for PlacePlug requests: the plug type whose host slot flipping to
 		/// occupied (AcceptsPlug false) is the proof — plugs create no actor.</summary>

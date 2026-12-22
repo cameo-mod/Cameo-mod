@@ -128,7 +128,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					continue;
 
 				for (var i = 0; i < path.Count; i++)
-					owner.Bot.QueueOrder(new Order("Move", a.Actor, Target.FromCell(owner.World, path[i]), i != 0));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Move", a.Actor, Target.FromCell(owner.World, path[i]), i != 0));
 			}
 		}
 

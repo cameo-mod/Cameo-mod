@@ -263,7 +263,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(s4, Does.Not.Contain("StaticRatio.Record"));
 
 			// The planner's A5 swap, which replaces PickOrPower here, is null-safe for a base with no power plant to build.
-			Assert.That(Source(PipelineFile), Does.Contain("if (!HasSufficientPowerForActor(info) && power != null && power != info"));
+			Assert.That(Source(PipelineFile), Does.Contain(": !HasSufficientPowerForActor(info) ? power : null;\n\t\t\tif (relief != null && relief != info"));
 		}
 
 		[Test]

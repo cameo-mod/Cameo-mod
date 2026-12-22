@@ -226,7 +226,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheStageSourcesAreWiredToTheWorldHelpersAndTheSwitchIsOffByDefault()
 		{
 			var stages = Source(StagesFile);
-			Assert.That(stages, Does.Contain("case BaseBuildStage.S2ExpansionRefinery: return PipelineExpansionStage(queue, buildable, power, law);"));
+			Assert.That(stages, Does.Contain("case BaseBuildStage.S2ExpansionRefinery: return PipelineExpansionStage(queue, buildable, power, law, snapshot);"));
 			Assert.That(stages, Does.Contain("case BaseBuildStage.S6PassiveIncome: return PipelinePassiveIncomeStage(queue, buildable, power, law);"));
 			Assert.That(stages, Does.Contain("case BaseBuildStage.S7RefineryPerField: return PipelineRefineryStage(queue, buildable, power);"));
 			Assert.That(stages, Does.Contain("if (baseBuilder.YardWantsFirstRefinery())"), "S2 only for a yard that wants its refinery (REF-YARD-01)");

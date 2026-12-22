@@ -3,6 +3,7 @@ regression flags, baseline re-score on a config change, silent modules, engineer
 with --include-no-dlog, never in a baseline), ENGDROP per-seat attempts with a shared client index.
 Tiny synthetic fixtures written to a temp dir; no game, no real logs."""
 import contextlib
+import hashlib
 import io
 import json
 import pathlib
@@ -14,6 +15,31 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "ai"))
 import bot_scorecard as bs  # noqa: E402
 
 CFG = bs.load_config(bs.DEFAULT_CONFIG)
+
+class EconomyPerGameTests(unittest.TestCase):
+    def test_uid_matched_game_rows_override_legacy_and_are_manifested(self):
+        with tempfile.TemporaryDirectory() as temp:
+            logs = pathlib.Path(temp)
+            legacy = logs / "cameo-ai-economy-health.jsonl"
+            legacy.write_text(json.dumps({"game_uid": "g", "player": "p", "tick": 1}) + "\n" +
+                              json.dumps({"game_uid": "old", "player": "p", "tick": 2}) + "\n", encoding="utf-8")
+            directory = logs / "economy" / "g"
+            directory.mkdir(parents=True)
+            game = directory / legacy.name
+            game.write_text(json.dumps({"game_uid": "g", "player": "p", "tick": 3}) + "\n", encoding="utf-8")
+            rows = bs.read_logs_dir(logs)["econ"]
+            self.assertEqual([r["tick"] for r in rows[("g", "p")]], [3])
+            self.assertEqual([r["tick"] for r in rows[("old", "p")]], [2])
+            truth = logs / "cameo-ai-truth-test.jsonl"
+            truth.write_text("{}\n", encoding="utf-8")
+            manifest = logs / "manifest.sha256"
+            manifest.write_text("".join(hashlib.sha256(path.read_bytes()).hexdigest() + "  " +
+                                path.relative_to(logs).as_posix() + "\n" for path in (legacy, game, truth)), encoding="utf-8")
+            self.assertEqual(len(bs.verify_receipt_manifest([logs], manifest)), 64)
+            game.write_text(game.read_text(encoding="utf-8") + " ", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                bs.verify_receipt_manifest([logs], manifest)
+
 
 
 def _write_jsonl(path: pathlib.Path, rows: list[dict]):

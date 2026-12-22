@@ -61,6 +61,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>R7: idle pool, reserve, preposition.</summary>
 		Idle,
+
+		/// <summary>R4: an attack response owns its group until expiry or higher defence duty.</summary>
+		FireResponse,
 	}
 
 	/// <summary>
@@ -113,6 +116,7 @@ namespace OpenRA.Mods.CA.Traits
 			ArmyDuty.OwnBaseDefend => 3,
 			ArmyDuty.AllyDefend => 2,
 			ArmyDuty.GuardLend => 4,
+			ArmyDuty.FireResponse => 4,
 			ArmyDuty.TeamPush => 5,
 			ArmyDuty.PincerArm => 5,
 			ArmyDuty.AllIn => 5,

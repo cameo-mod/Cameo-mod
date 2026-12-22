@@ -64,6 +64,9 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			var b = baseBuilder.Info;
+			if (baseBuilder.HardFloorPreserveBeforeRefineryCancel(queue, current.ActorInfo))
+				return false;
+
 			var name = current.Item;
 			var sameName = 0;
 			foreach (var q in queue.Actor.TraitsImplementing<ProductionQueue>())

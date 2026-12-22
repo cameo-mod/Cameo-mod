@@ -78,7 +78,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public CPos Home => squad.SquadManager.DesireHome;
 		public CPos? Reinforcement => squad.SquadManager.FindAttachableAssault(squad)?.Units[0].Actor.Location;
 		public void QueueOrder(Actor member, string order, CPos cell) =>
-			squad.Bot.QueueOrder(new Order(order, member, Target.FromCell(squad.World, cell), false));
+			SquadOrderDoor.Issue(squad.Bot, new Order(order, member, Target.FromCell(squad.World, cell), false));
 
 		public (SquadDesireStance Stance, bool Safe, CPos? Target) Evaluate(IBotSquadDesire provider)
 		{

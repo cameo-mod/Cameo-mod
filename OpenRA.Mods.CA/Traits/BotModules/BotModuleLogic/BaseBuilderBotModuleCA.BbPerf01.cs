@@ -73,6 +73,16 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 		}
 
+		// BB-SWEEP-SPLIT-01: the steps inside econ_us (expansion prebuild, production scaling, refinery search pump, ref2 stall sample), each timed
+		// from the previous one, the first from the power mark; what is left up to the econ mark is the tail. Read by the BB-SPIKE probe only.
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void BbPerfEconMark(int mark)
+		{
+#if CAMEO_DEV_LOGGING
+			BbSpikeActive?.EconMark(mark);
+#endif
+		}
+
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void BbPerfEnd()
 		{

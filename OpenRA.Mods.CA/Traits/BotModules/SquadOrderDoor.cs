@@ -33,8 +33,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules
 
 		public static void Issue(IBot bot, Order order, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
 		{
+			bot.QueueOrder(order);
+
 			var key = (bot.Player, file, line);
-			var tick = bot.Player.PlayerActor.World.WorldTick;
+			if (key.Item1?.PlayerActor?.World is not { } world)
+				return;
+
+			var tick = world.WorldTick;
 			if (!DevIssuedCounts.TryGetValue(key, out var tally))
 			{
 				tally = new DevSiteTally { FirstTick = tick };
@@ -43,7 +48,6 @@ namespace OpenRA.Mods.CA.Traits.BotModules
 
 			tally.Issued++;
 			tally.LastTick = tick;
-			bot.QueueOrder(order);
 		}
 
 		// DEV only: returns the tallies since the last take and clears them. The S1b row writer takes them once per game, at game over.

@@ -148,7 +148,8 @@ namespace OpenRA.Mods.CA.Traits
 			var wouldDie = arbiter ? priority == DefendPriority.P2AllyFalls : TeamDefendCA.WouldDie(alarm.AttackValue, alarm.DefenceValue, Info.TeamLeadDefendTeamDiePercent);
 			var leases = BotUnitLeases.Of(Player);
 			var drafted = 0;
-			var draftable = unitsHangingAroundTheBase.Where(u => !unitCannotBeOrdered(u.Actor) && IsDefenderDraftable(u, leases)).ToList();
+			var draftable = unitsHangingAroundTheBase.Where(u => !unitCannotBeOrdered(u.Actor) && IsDefenderDraftable(u, leases)
+				&& DutyMayTake(DutyTakeSite.Pool, ArmyDuty.AllyDefend, false, DutyHold.NoSeq, u.Actor, nameof(TeamDefendTick))).ToList();
 
 			// CONSOLIDATE-03 P7 (b) row sq_defend_one: the one ally-defend rule: the pool units inside the ally-defence radius of the victim, the DEFEND-ALLY draft limit, one response cooldown with the local scan.
 			// CONSOLIDATE-02 Q4b (X8, Opus D2): every teammate answers, but with its share, not its whole pool: the team together sends the attack's worth at the margin,
@@ -207,6 +208,13 @@ namespace OpenRA.Mods.CA.Traits
 					if (!TeamDefendCA.SquadResponds(free, blob, wouldDie))
 						continue;
 				}
+
+				if (FireSquadHeld(s, ArmyDuty.AllyDefend))
+					continue;
+
+				foreach (var u in s.Units)
+					if (FireUnitsOwn(u.Actor))
+						DutyMapClaim(ArmyDuty.AllyDefend, DutyHold.NoSeq, false, u);
 
 				s.TargetActor = attacker;
 				s.FuzzyStateMachine.ChangeState(s, new GroundUnitsAttackMoveStateCA(), false);

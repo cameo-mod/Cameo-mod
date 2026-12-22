@@ -96,14 +96,25 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(paygo, Does.Contain("if (!admits)\n\t\t\t\tmcvGateHeldSince = -1;"), "F1: a consult the other legs refuse ends the hold clock");
 
 			var module = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
-			Assert.That(module, Does.Contain("slots = Math.Min(slots, PromoBudget(spender));"), "a point queue's free slots are capped by the free points");
+			// TECH-UPGRADE-01: the point budget holds point items only, so a zero budget never blocks the queue's cash items
+			var spends = module.IndexOf("if (spender != null && spender.Spends(item.Name))", StringComparison.Ordinal);
+			Assert.That(spends, Is.GreaterThan(0));
+			Assert.That(module.IndexOf("if (PromoBudget(spender) <= 0)", StringComparison.Ordinal), Is.GreaterThan(spends), "a point item needs a free point, judged per item");
+			Assert.That(module, Does.Not.Contain("slots = Math.Min(slots, PromoBudget(spender));"), "no queue-wide cap");
+			Assert.That(module, Does.Not.Contain("if (promoBudget <= 0)"), "committing the last point does not end the slot loop");
 			Assert.That(module, Does.Contain("if (verdict == McvPromoGateCA.Verdict.Held)"), "ruling A holds an unlock without a producer");
-			Assert.That(module, Does.Contain("candidates.Add(new UpgradeServiceCA.Candidate(item.Name, itemCost, unlockWeight, 0));"), "the army-mix weight orders the unlocks");
+			Assert.That(module, Does.Contain("candidates.Add(new UpgradeServiceCA.Candidate(item.Name, itemCost, unlockWeight, 0, tierUnlock));"), "the army-mix weight orders the unlocks");
 			Assert.That(module, Does.Contain("if (Info.McvPromoGate)\n\t\t\t\tPromoGateIndex(self.World.Map.Rules);"), "the unlock index is built at load");
 
 			var glue = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.McvPromoGate01.cs");
 			Assert.That(glue, Does.Contain("promoBudget = McvPromoGateCA.PointBudget(spender.Points, promoCommittedNames.Count);"));
 			Assert.That(glue, Does.Contain("upgradeDone.IsUnseen(name)"), "an order the queue has not shown yet holds its point");
+
+			// TECH-UPGRADE-01: the trait charges a point when its own actor produces, so only a queue that actor produces for is a point queue
+			Assert.That(glue, Does.Contain("produces = queue.Actor.Info.TraitInfos<ProductionInfo>().Any(p => p.Produces.Contains(queue.Info.Type));"));
+			Assert.That(glue, Does.Contain("if (!produces)\n\t\t\t\treturn null;"), "the player actor's upgrade, research and add-on queues cost no point");
+			Assert.That(Source("mods/Cameo/Traits/UsePointsOnProduction.cs"), Does.Contain("void INotifyProduction.UnitProduced(Actor self, Actor other, CPos exit)"),
+				"the point is charged on production by the actor that carries the trait");
 			Assert.That(glue, Does.Contain("if (!promoHeldThisVisit)\n\t\t\t\tpromoHeldSince = -1;"), "F2: a visit that held nothing ends the promo hold clock");
 			Assert.That(module, Does.Contain("if (promoOn)\n\t\t\t\tPromoVisitEnd();"));
 

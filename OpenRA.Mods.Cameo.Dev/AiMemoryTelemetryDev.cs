@@ -68,6 +68,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (!world.WorldActor.Trait<OpenRA.Mods.CA.Traits.CameoLogHub>().Sink.Enabled)
 				return;
 
+			// SPRITE-COUNT-01: one row per world load, the menu world included.
+			OpenRA.Mods.Cameo.Graphics.SpriteCountDev.Report(world);
+
 			sampleIntervalTicks = world.WorldActor.Info.TraitInfo<AiMemoryTelemetryInfo>().SampleIntervalTicks;
 			if (sampleIntervalTicks <= 0)
 				return;
@@ -211,6 +214,13 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			AiMatchLogWriter.AppendNumber(b, "worlds_alive", worldsAlive);
 			AiMatchLogWriter.AppendNumber(b, "worlds_disposed_alive", worldsDisposedAlive);
+
+			// MEM-NATIVE-01: the sprite sheets of this world's cache (with the cross-map pool: every game's, so growth shows).
+			// 4 bytes per pixel for both sheet types: each sheet is uploaded as an RGBA8 texture.
+			OpenRA.Mods.Cameo.Graphics.SpriteCountDev.SheetTotals(world.Map.Sequences.SpriteCache,
+				out var sheets32, out var bytes32, out var sheetsIndexed, out var bytesIndexed);
+			AiMatchLogWriter.AppendNumber(b, "sprite_sheets", sheets32 + sheetsIndexed);
+			AiMatchLogWriter.AppendNumber(b, "sprite_sheet_bytes", bytes32 + bytesIndexed);
 
 			AiMatchLogWriter.AppendArrayPropertyStart(b, "bots");
 			var firstBot = true;

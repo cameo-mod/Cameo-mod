@@ -198,7 +198,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				if (current == null || current is FlyIdle)
 				{
 					for (var i = 0; i < waypoints.Count; i++)
-						owner.Bot.QueueOrder(new Order("Move", u.Actor, Target.FromCell(owner.World, waypoints[i]), i != 0));
+						SquadOrderDoor.Issue(owner.Bot, new Order("Move", u.Actor, Target.FromCell(owner.World, waypoints[i]), i != 0));
 				}
 			}
 		}

@@ -133,7 +133,8 @@ namespace OpenRA.Mods.CA.Traits
 		bool TeamLeadJoinableRead(UnitWposWrapper u)
 		{
 			var leases = BotUnitLeases.Of(Player);
-			return !unitCannotBeOrdered(u.Actor) && u.Actor.Info.HasTraitInfo<AttackBaseInfo>() && u.Actor.Info.HasTraitInfo<MobileInfo>()
+			return !unitCannotBeOrdered(u.Actor)
+				&& !FireTakeBlocks(u.Actor, ArmyDuty.TeamPush, false) && u.Actor.Info.HasTraitInfo<AttackBaseInfo>() && u.Actor.Info.HasTraitInfo<MobileInfo>()
 				&& !Info.ArtilleryTypes.Contains(u.Actor.Info.Name) && !Info.FireSupportTypes.Contains(u.Actor.Info.Name)
 				&& TeamLeadJoinReadRule.PoolOk(IdlePoolOn(leases), BotUnitLeases.IsClaimedByOther(leases, u.Actor, LeaseOwner));
 		}
@@ -143,7 +144,8 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			SquadCA best = null;
 			foreach (var s in Squads)
-				if (s.IsValid && s.Type == SquadCAType.Rush && s.FuzzyStateMachine?.CurrentState is TeamLeadGatherStateCA && (best == null || s.Units.Count > best.Units.Count))
+				if (s.IsValid && s.Type == SquadCAType.Rush && s.FuzzyStateMachine?.CurrentState is TeamLeadGatherStateCA && (best == null || s.Units.Count > best.Units.Count)
+					&& !TeamPushSyncIsAbsent(teamLeadTeam?.Order, s))
 					best = s;
 
 			return best;
@@ -153,7 +155,7 @@ namespace OpenRA.Mods.CA.Traits
 		bool TeamLeadMergeIntoGatherSquad(IBot bot, TeamLeadOrder order)
 		{
 			var squad = TeamLeadGatheringSquad();
-			if (squad == null)
+			if (squad == null || FireSquadHeld(squad))
 				return false;
 
 			// ARMY-ONE-ISSUER-01 B1 (sq_rank_enforce): a guard-lent unit joins only its own order (always true for the live order; a closed order's lend goes back to the guard).
@@ -180,7 +182,7 @@ namespace OpenRA.Mods.CA.Traits
 				taken.Add(u);
 				squad.Units.Add(u);
 				unitsHangingAroundTheBase.Remove(u);
-				bot.QueueOrder(new Order("Move", u.Actor, Target.FromCell(World, cell), false));
+				SquadOrderDoor.Issue(bot, new Order("Move", u.Actor, Target.FromCell(World, cell), false));
 			}
 
 			if (taken.Count == 0)
@@ -1133,6 +1135,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			// A report stays only while its squad is in the gather state (tl_gather_hold keeps a fighting squad in it: the fight is no state change).
 			order.Prune(o => o is SquadCA q && q.IsValid && q.FuzzyStateMachine?.CurrentState is TeamLeadGatherStateCA);
+			// TEAM-PUSH-SYNC-01: nor does the report of a squad that is on a better-ranked duty (fire response, defence); the push bars do not wait for it.
+			TeamPushSyncDropAbsent(order);
 			// An order published by the leader's team check has no squad yet: the members form theirs on their next check and report from the gather
 			// state one squad pass later, so the no-report grace is longer while TEAM-LEAD-02 publishes (Info switch; the row only changes the publish).
 			var reportGrace = (Info.TeamLeadCadenceEnabled ? 5 : 2) * Info.TeamLeadCheckTicks;
@@ -1201,7 +1205,12 @@ namespace OpenRA.Mods.CA.Traits
 					if (TeamLeadCA.PincerPushDue(now, order.IssueTick, Info.TeamLeadGatherMinTicks, Info.TeamLeadPincerGatherMaxTicks, Info.TeamLeadPincerHoldTicks,
 						ready0, ready1, order.FirstReadyTick) && !TeamLeadPincerThinCollapse(order, now) && !TeamLeadPushHeld(order, now))
 					{
+						// TEAM-PUSH-SYNC-01: the push waits for the slowest seat first.
+						if (TeamPushSyncHolds(team, order, now))
+							return;
+
 						order.PushTick = now;
+						TeamPushSyncSchedule(order, now);
 						TeamLeadAllInPushRecord(order, now);
 						order.PushReason = ready0 && ready1 ? "pincer_ready" : now - order.IssueTick >= Info.TeamLeadPincerGatherMaxTicks ? "pincer_window" : "pincer_hold";
 						DiagnosticTeamEvent("team_push", "seq=" + order.Seq + " why=" + order.PushReason + " age=" + (now - order.IssueTick) + " prongs=" + committed0 + "/" + committed1);
@@ -1221,7 +1230,12 @@ namespace OpenRA.Mods.CA.Traits
 				if (ArmyPincerPushOn && TeamLeadPincerAtPush(order, now))
 					return;
 
+				// TEAM-PUSH-SYNC-01: the push waits for the slowest seat first.
+				if (TeamPushSyncHolds(team, order, now))
+					return;
+
 				order.PushTick = now;
+				TeamPushSyncSchedule(order, now);
 				TeamLeadAllInPushRecord(order, now);
 				order.PushReason = now - order.IssueTick >= Info.TeamLeadGatherMaxTicks ? "window" : "arrived";
 				DiagnosticTeamEvent("team_push", "seq=" + order.Seq + " why=" + order.PushReason + " age=" + (now - order.IssueTick) + " committed=" + committed + " arrived=" + arrived);
@@ -1285,6 +1299,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			TeamLeadBarTimeoutPushLog(order, now, units, value, minUnits, minValue);
 			order.PushTick = now;
+			TeamPushSyncSchedule(order, now);
 			TeamLeadAllInPushRecord(order, now);
 			order.PushReason = "bar_timeout";
 			DiagnosticTeamEvent("team_push", "seq=" + order.Seq + " why=" + order.PushReason + " age=" + (now - order.IssueTick) + " committed=" + order.CommittedTotals().Units

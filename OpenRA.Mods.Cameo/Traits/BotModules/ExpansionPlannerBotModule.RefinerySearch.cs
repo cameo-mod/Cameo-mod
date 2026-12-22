@@ -78,6 +78,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return kept;
 		}
 
+		bool IBotExpansionTargetProvider.RefineryClaimCurrent(RefineryAnchorClaim claim)
+		{
+			// The outer list can be rebuilt every tick. Its published inner lists are immutable.
+			var id = claim.FieldId;
+			if (!LawActive || (uint)id >= (uint)fieldCellsById.Count || !claim.MatchesField(fieldCellsById[id]))
+				return false;
+
+			if (zonesActive)
+				return id < anchors.Count && anchors[id] == claim.Anchor;
+
+			for (var i = 0; i < anchors.Count; i++)
+				if (anchors[i] == claim.Anchor && anchorFieldIds[i] == id)
+					return true;
+
+			return false;
+		}
+
+		bool IBotExpansionTargetProvider.RefineryPollIsAtomic(Actor producer, string item) =>
+			Info.RefineryFallbackTierMaxDist <= 0 ||
+			(fallbackScans.TryGetValue((producer.ActorID, item), out var scan) &&
+				(scan.Tier >= Info.RefineryFallbackTierMaxDist || scan.ForceDue(Info.RefineryFallbackForceAfterTicks, world.WorldTick)));
+
+
 		RefineryFallbackOutcome IBotExpansionTargetProvider.PollRefineryFallbackSite(Actor producer, string item,
 			bool distanceToBaseIsImportant, int cellBudget, bool terminalSweep, out CPos? site)
 		{

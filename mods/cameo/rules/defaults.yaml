@@ -8562,6 +8562,7 @@ CPQDEBUGDUMMY:
 		Prerequisites: 4ship
 
 ^RepairFacility:
+	BotRepairDepot:
 	Inherits@DisabledOverlay: ^DisableOnPowerDown
 	Buildable:
 		Queue: Building, RABuilding

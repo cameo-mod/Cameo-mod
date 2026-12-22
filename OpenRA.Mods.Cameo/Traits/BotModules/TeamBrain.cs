@@ -97,6 +97,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			/// <summary>M3-b S3c: drains this member's own danger feed up to now (null = the member reads no feed). Called before the board reads its lanes.</summary>
 			public Action Sync;
+			public Func<int, CPos?> LocalEntry;
+			public Action<int> MirrorPlacement;
 		}
 
 		readonly List<Member> members = new();

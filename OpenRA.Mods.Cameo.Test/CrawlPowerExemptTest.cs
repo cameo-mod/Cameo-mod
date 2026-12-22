@@ -77,12 +77,16 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void EachPowerVetoSiteAsksTheExemption()
+		public void ArmedPipelineNeverUsesTimeoutAsPowerEvidence()
 		{
 			var pipeline = Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01.cs");
 			var queue = Source(Dir + "BaseBuilderQueueManagerCA.cs");
 			var pattern = new Regex(Regex.Escape("&& !baseBuilder.CrawlPowerExemptAdmits("));
-			Assert.That(pattern.Matches(pipeline).Count, Is.EqualTo(4), "Pipeline01 has four veto sites");
+			Assert.That(pattern.Matches(pipeline).Count, Is.Zero);
+			Assert.That(pipeline, Does.Contain("PowerAllowsPick(queue, start, start == info ? null : info)"));
+			var owner = Source(Base + "BaseBuilderBotModuleCA.cs");
+			var gate = owner.Substring(owner.IndexOf("public bool CrawlPowerExemptAdmits(", StringComparison.Ordinal));
+			Assert.That(gate.IndexOf("if (HardFloorActive)", StringComparison.Ordinal), Is.InRange(0, gate.IndexOf("if (powerTargetPlantIssuedThisBotTick)", StringComparison.Ordinal)));
 			Assert.That(pattern.Matches(queue).Count, Is.EqualTo(2), "the queue manager has two veto sites");
 		}
 

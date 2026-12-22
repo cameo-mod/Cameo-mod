@@ -121,7 +121,7 @@ namespace OpenRA.Mods.CA.Traits
 			var minRaid = HarassMinOn ? Info.HarassMinUnits : 0;
 			var ceiling = RaiderCostCeiling();
 			CommitPressure(line.Str("pick", pick?.Name ?? "none").Int("cost", cheapest).Int("raider_ceiling", ceiling == int.MaxValue ? -1 : ceiling)
-				.Str("state", state.ToString()).Int("census_gen", Census?.Generation ?? 0).Int("census_oldest_age", Census?.OldestRowAge ?? 0).Int("census_ticks_complete", cc.CompleteTicks).Int("census_ticks_incomplete", cc.IncompleteTicks).Int("census_ticks_unavailable", cc.UnavailableTicks).Int("census_longest_incomplete", cc.LongestIncompleteRun).Int("census_max_visit_gap", cc.MaxVisitGap).Int("buildable", buildable).Int("matches", matches).Int("min_raid", minRaid).Long("floor", RaidCapFloorValue(minRaid, cheapest)));
+				.Str("state", state.ToString()).Int("census_gen", Census?.Generation ?? 0).Int("census_oldest_age", Census?.OldestRowAge ?? 0).Int("census_ticks_complete", cc.CompleteTicks).Int("census_ticks_incomplete", cc.IncompleteTicks).Int("census_ticks_unavailable", cc.UnavailableTicks).Int("census_longest_incomplete", cc.LongestIncompleteRun).Int("census_max_visit_gap", cc.MaxVisitGap).Int("buildable", buildable).Int("matches", matches).Int("min_raid", minRaid).Long("floor", RaidCapFloorValue(cheapest)));
 		}
 	}
 }

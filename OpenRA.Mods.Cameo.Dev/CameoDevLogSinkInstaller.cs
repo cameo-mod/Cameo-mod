@@ -204,10 +204,12 @@ namespace OpenRA.Mods.Cameo.Dev
 	[Desc("Installs the development logging sink on the world actor.")]
 	public sealed class CameoDevLogSinkInstallerInfo : TraitInfo, Requires<CameoLogHubInfo>
 	{
+		public readonly bool IssuerJoin = false;
+
 		public override object Create(ActorInitializer init)
 		{
 			BotDecisionLogSinkDev.Capture(init.Self.World);
-			return new CameoDevLogSinkInstaller();
+			return new CameoDevLogSinkInstaller { JoinEnabled = IssuerJoin };
 		}
 	}
 
@@ -216,6 +218,7 @@ namespace OpenRA.Mods.Cameo.Dev
 		/// <summary>DEV-ASM-01 (check C2): the one debug.log line that proves this assembly was loaded through the cameo-dev manifest. tools/boot_gate.ps1 -Mod cameo-dev reads it.</summary>
 		public const string DevAssemblyLoadedMarker = "[CAMEO-DEV] Dev assembly loaded";
 
+		internal bool JoinEnabled { get; init; }
 		CameoDevLogSink sink;
 		CameoLogHub hub;
 		BotDecisionLogSinkDev decisions;
@@ -247,6 +250,20 @@ namespace OpenRA.Mods.Cameo.Dev
 			if (decisions != null)
 			{
 				hub.InstallDecisions(decisions);
+				if (JoinEnabled)
+				{
+					hub.StartJoin(world);
+					foreach (var p in world.Players)
+					{
+						if (p.PlayerActor == null)
+							continue;
+
+						foreach (var log in p.PlayerActor.TraitsImplementing<OpenRA.Mods.Cameo.Traits.BotModules.EngagementLogBotModule>())
+							log.JoinHub = hub;
+						foreach (var garrison in p.PlayerActor.TraitsImplementing<OpenRA.Mods.Cameo.Traits.BotModules.GarrisonContestBotModule>())
+							garrison.JoinHub = hub;
+					}
+				}
 				BbSpikePublishPump.Register();
 				Scorecard = ModuleScorecardReceiptWriterDev.TryStart(world, decisions);
 			}
@@ -266,6 +283,7 @@ namespace OpenRA.Mods.Cameo.Dev
 			if (decisions != null)
 				BotDecisionFinalRows.Write(world, decisions, world.WorldTick);
 
+			hub?.EndJoin();
 			Scorecard?.Finish(world.WorldTick);
 			decisions?.Finish(world.WorldTick);
 			sink?.EndFlight(world.WorldTick, "game_over");
@@ -273,6 +291,7 @@ namespace OpenRA.Mods.Cameo.Dev
 		void INotifyActorDisposing.Disposing(Actor self)
 		{
 			var tick = self.World.WorldTick;
+			hub?.EndJoin();
 			if (decisions != null)
 				BbSpikePublishPump.Unregister();
 

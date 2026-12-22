@@ -536,6 +536,40 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>The tick the blob was released (-1 = still gathering).</summary>
 		public int PushTick = -1;
 
+		// ---- TEAM-PUSH-SYNC-01: the barrier before the push and the shared start tick after it (-1 = not open, not set) ----
+
+		/// <summary>The tick the barrier opened: every seat answers it by sending its joinable pool to the rally.</summary>
+		public int SyncOpenTick { get; private set; } = -1;
+
+		/// <summary>The tick the barrier stops waiting.</summary>
+		public int SyncDeadline = -1;
+
+		/// <summary>The world tick on which every seat starts its gathered units.</summary>
+		public int SyncEpochTick = -1;
+
+		/// <summary>The most units the order held at one time since the barrier opened: the size of the blob at the rally.</summary>
+		public int SyncBlobUnits;
+
+		int syncOpenIssue = -1;
+		readonly HashSet<string> syncAcks = new(StringComparer.Ordinal);
+
+		/// <summary>The seat has offered the call to every unit of its joinable pool.</summary>
+		public void AcknowledgeSync(string seat) => syncAcks.Add(seat);
+
+		public bool SyncAcknowledged(string seat) => syncAcks.Contains(seat);
+
+		/// <summary>True when this call opened the barrier. A restarted gather phase (a new <see cref="IssueTick"/>, such as a pincer) opens a new one.</summary>
+		public bool OpenSync(int now)
+		{
+			if (SyncOpenTick >= 0 && syncOpenIssue == IssueTick)
+				return false;
+
+			SyncOpenTick = now;
+			syncOpenIssue = IssueTick;
+			syncAcks.Clear();
+			return true;
+		}
+
 		public bool Cancelled;
 
 		/// <summary>Why the order was cancelled (set with <see cref="Cancelled"/>; null while it lives): leader_changed, max_age, no_reports.</summary>

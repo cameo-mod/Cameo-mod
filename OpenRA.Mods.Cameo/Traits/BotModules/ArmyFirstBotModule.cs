@@ -23,6 +23,9 @@ namespace OpenRA.Mods.Cameo.Traits
 	public class ArmyFirstBotModuleInfo : ConditionalTraitInfo
 	{
 		public override object Create(ActorInitializer init) { return new ArmyFirstBotModule(this, init); }
+		[Desc("Retire the owner cash-saving vetoes. Preserve upfront payment and non-cash admission rules.")]
+		public readonly bool RemoveSavingCashHolds = false;
+
 
 		[Desc("Cash-poor vote: hold non-essential buildings while CashAndResources is below this. Once paused, stays paused until cash "
 			+ "recovers above ArmyReserveHighCash - hysteresis keeps building production from flickering every tick.")]
@@ -199,6 +202,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		OpenRA.Player player;
 		AblationLatch ablateArmyRatio; // ABLATE-01 hook pi_army_ratio (DEV provider only; release = on)
 		AblationLatch ablateRecovery; // ABLATE-01 hook pi_recovery: the production-reserve term of the General gate
+		AblationLatch ablateCashReserveRemoval;
+		bool CashReserveRemovalOn => info.RemoveSavingCashHolds && !ablateCashReserveRemoval.Off(player, AblationIds.CashReserveRemoval);
+
 		CashBook cashBook;
 		BotLimits botLimits;
 		IBotPersonalityLeadProvider[] leadProviders;
@@ -270,10 +276,10 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			var armyHolds = ArmyFirstEval.ArmyCountHolds(hasUnitProducer, CashLedger.Bank(playerResources), armyUnits,
 				info.MinArmyUnitsBeforeBuildings, info.ArmyFirstMinCash);
-			var holds = ArmyFirstEval.Holds(essential, paused, armyHolds)
+			var holds = ArmyFirstEval.Holds(essential, paused && !CashReserveRemovalOn, armyHolds)
 				|| !ablateArmyRatio.Off(player, AblationIds.ArmyRatio)
 					&& ArmyFirstEval.ShareHolds(essential, admission, share, cost, ShareTarget)
-				|| !ablateRecovery.Off(player, AblationIds.Recovery)
+				|| !CashReserveRemovalOn && !ablateRecovery.Off(player, AblationIds.Recovery)
 					&& ArmyFirstEval.ReserveHolds(essential, admission, CashLedger.Bank(playerResources), Committed(), cost,
 						ReserveLine());
 #if CAMEO_DEV_LOGGING

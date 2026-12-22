@@ -430,7 +430,9 @@ def read_decision_log(path: pathlib.Path, skip: int) -> dict:
     complete_decision_log = False
     for r in iter_jsonl(path):
         kind, mod, seat = r.get("kind"), r.get("module") or "", r.get("seat")
-        t = r.get("t") if isinstance(r.get("t"), int) else 0
+        t = r.get("t")
+        if type(t) is not int or t < 0:
+            raise ValueError(f"MISSING decision tick in {path}")
         if kind == "scorecard_receipt":
             if (mod, r.get("channel")) == PLACEMENT_RECEIPT_CHANNEL and type(seat) is int:
                 seat_row = g["seats"].get(seat)
@@ -439,7 +441,12 @@ def read_decision_log(path: pathlib.Path, skip: int) -> dict:
             continue
         g["end"] = max(g["end"], t)
         if kind == "header":
-            g["uid"], g["map"] = r.get("game_uid") or None, r.get("map_title") or ""
+            if g["uid"] is not None:
+                raise ValueError(f"duplicate decision header in {path}")
+            uid = r.get("game_uid")
+            if not isinstance(uid, str) or not uid.strip() or uid.strip() != uid:
+                raise ValueError(f"MISSING game_uid in {path}")
+            g["uid"], g["map"] = uid, r.get("map_title") or ""
             started_utc = r.get("started_utc")
         elif kind == "seat" and isinstance(r.get("index"), int):
             g["seats"][r["index"]] = r
@@ -468,7 +475,8 @@ def read_decision_log(path: pathlib.Path, skip: int) -> dict:
             perf_exact(g["series_perf"][seat], t, r.get("us"), skip)
         else:
             observe(g["acc"][seat], r, kind, mod, t)
-    g["uid"] = g["uid"] or path.stem
+    if g["uid"] is None:
+        raise ValueError(f"MISSING game_uid in {path}")
     playable = [s for s in g["seats"].values() if not s.get("non_combatant")
                 and s.get("name") not in ("Neutral", "Creeps", "Everyone")]
     g["team"] = len(playable) > 2
@@ -480,6 +488,35 @@ def read_decision_log(path: pathlib.Path, skip: int) -> dict:
                 receipt["coverage"] = "CENSORED"
                 receipt["issues"]["decision_log_unproven"] = 1
     return g
+
+
+def economy_health_rows(logs: pathlib.Path):
+    """Use each UID-matched game file once, then legacy rows for other UIDs."""
+    from replay_health import read_jsonl
+
+    base = logs / "economy"
+    seen = set()
+    if base.exists():
+        if base.is_symlink() or not base.is_dir():
+            raise ValueError("invalid economy evidence directory")
+        for directory in sorted(base.iterdir()):
+            if directory.is_symlink() or not directory.is_dir():
+                raise ValueError("invalid per-game economy directory")
+            path = directory / "cameo-ai-economy-health.jsonl"
+            if path.is_symlink() or not path.is_file():
+                raise ValueError("incomplete per-game economy evidence")
+            rows, _ = read_jsonl(path)
+            ids = {row.get("game_uid") for row in rows if isinstance(row, dict)}
+            if not rows or len(ids) != 1 or any(not isinstance(row, dict) for row in rows):
+                raise ValueError("malformed or mixed per-game economy evidence")
+            uid = next(iter(ids))
+            if not isinstance(uid, str) or not uid or uid != directory.name or uid in seen:
+                raise ValueError("ambiguous or mismatched per-game economy UID")
+            seen.add(uid)
+            yield from rows
+    for row in iter_jsonl(logs / "cameo-ai-economy-health.jsonl"):
+        if row.get("game_uid") not in seen:
+            yield row
 
 
 def read_logs_dir(logs: pathlib.Path) -> dict:
@@ -513,7 +550,7 @@ def read_logs_dir(logs: pathlib.Path) -> dict:
         for r in iter_jsonl(path):
             if r.get("record") == "health":
                 ext["passive"][(r.get("game_uid"), r.get("seat"))].append(r)
-    for r in iter_jsonl(logs / "cameo-ai-economy-health.jsonl"):
+    for r in economy_health_rows(logs):
         ext["econ"][(r.get("game_uid"), r.get("player"))].append(r)
     for path in sorted(logs.glob("learn_all_exposure_*.jsonl")):
         for r in iter_jsonl(path):
@@ -1031,7 +1068,17 @@ def load_baseline(path: pathlib.Path, cfg: dict) -> tuple[dict | None, str]:
     if data.get("config_hash") == config_hash(cfg):
         return data.get("modules") or {}, f"{path.name} sha={data.get('git_sha')}"
     games = [dict(g) for g in data.get("games") or []]
-    return aggregate(score_records(games, cfg)), f"{path.name} sha={data.get('git_sha')} (re-scored: config changed)"
+    # Baseline modules may contain a score computed with the previous placement band.
+    # This file alone cannot prove the original receipt manifest. Keep a null placement
+    # marker so score_module cannot silently substitute the ordinary base-builder band.
+    withheld = False
+    for game in games:
+        builder = game.get("modules", {}).get("base_builder", {})
+        if "placement_outcome" in builder or builder.get("placement_receipts"):
+            builder["placement_outcome"] = {"score": None, "note": "PLACEMENT_REVERIFY_REQUIRED"}
+            withheld = True
+    detail = ", placement withheld pending receipt verification" if withheld else ""
+    return aggregate(score_records(games, cfg)), f"{path.name} sha={data.get('git_sha')} (re-scored: config changed{detail})"
 
 
 def write_baseline(path: pathlib.Path, payload: dict):
@@ -1076,7 +1123,8 @@ def no_dlog_games(ext: dict, known: set, label_to_mod: dict) -> list[dict]:
     return list(games.values())
 
 
-def collect(dirs: list[pathlib.Path], cfg: dict, include_no_dlog: bool = False) -> tuple[list[dict], list[dict]]:
+def collect(dirs: list[pathlib.Path], cfg: dict, include_no_dlog: bool = False, *,
+            strict_decisions: bool = False) -> tuple[list[dict], list[dict]]:
     """Games with a decision log; matches-only (NO_DECISION_LOG) games too only when include_no_dlog is set (Fable F1:
     cameo-ai-matches.jsonl is cumulative, so by default they would be every old game of the folder)."""
     skip = int(cfg.get("skip_ticks", 10))
@@ -1086,9 +1134,22 @@ def collect(dirs: list[pathlib.Path], cfg: dict, include_no_dlog: bool = False) 
         ext = read_logs_dir(logs)
         # The DEV sink names its file by a GUID, so game order is the file's last write (the game end).
         files = sorted(logs.glob("cameo-bot-decision-*.jsonl"), key=lambda f: (f.stat().st_mtime, f.name))
-        dir_games = [g for g in (read_decision_log(f, skip) for f in files) if g["uid"] not in seen]
+        dir_games = []
+        skipped = False
+        for path in files:
+            try:
+                game = read_decision_log(path, skip)
+            except ValueError as error:
+                if strict_decisions:
+                    raise
+                print(f"skipping invalid decision log {path}: {error}", file=sys.stderr)
+                skipped = True
+                continue
+            if game["uid"] not in seen:
+                dir_games.append(game)
         segment_of = {}
-        if len(ext["engdrop"]) == len(dir_games):  # one ENGDROP segment per game, both in game order
+        # Skipping even one file invalidates the positional debug-log join.
+        if not skipped and len(ext["engdrop"]) == len(dir_games):
             for g, seg in zip(dir_games, ext["engdrop"]):
                 if all(s["last"] <= g["end"] + 50 for s in seg.values()):
                     segment_of[g["uid"]] = seg
@@ -1131,7 +1192,7 @@ def render(report: dict) -> str:
 
 
 def verify_receipt_manifest(dirs: list[pathlib.Path], manifest: pathlib.Path) -> str:
-    """Verify every file the scorecard will read, using the declared frozen input root."""
+    """Verify scorecard inputs and pin each directory's offline truth stream without scoring its labels."""
     root = manifest.resolve().parent
     blob = manifest.read_bytes()
     declared = {}
@@ -1151,7 +1212,10 @@ def verify_receipt_manifest(dirs: list[pathlib.Path], manifest: pathlib.Path) ->
         declared[path] = digest.lower()
 
     fixed_names = (c.MATCH_LOG, c.ENGAGEMENT_LOG, c.SITUATION_LOG, "cameo-ai-economy-health.jsonl", "debug.log", "perf.log")
-    patterns = ("cameo-bot-decision-*.jsonl", "cameo-ai-botpassive-*.jsonl", "learn_all_exposure_*.jsonl")
+    truth_pattern = "cameo-ai-truth-*.jsonl"
+    patterns = ("cameo-bot-decision-*.jsonl", "cameo-ai-botpassive-*.jsonl", "learn_all_exposure_*.jsonl",
+                truth_pattern)
+    seen_uids = set()
     sources = set()
     for logs in dict.fromkeys(c.logs_dir(d).resolve() for d in dirs):
         if not logs.is_dir() or not logs.is_relative_to(root):
@@ -1159,11 +1223,19 @@ def verify_receipt_manifest(dirs: list[pathlib.Path], manifest: pathlib.Path) ->
         present = {logs / name for name in fixed_names if (logs / name).is_file()}
         for pattern in patterns:
             present.update(logs.glob(pattern))
+        present.update((logs / "economy").glob("*/cameo-ai-economy-health.jsonl"))
         expected = {path for path in declared if path.parent == logs
                     and (path.name in fixed_names or any(path.match(pattern) for pattern in patterns))}
+        expected.update(path for path in declared if path.parent.parent.parent == logs
+                        and path.parent.parent.name == "economy"
+                        and path.name == "cameo-ai-economy-health.jsonl")
         missing = expected - {path.resolve() for path in present}
         if missing:
             raise ValueError(f"declared scorecard input is missing: {min(missing)}")
+        # Frozen evidence needs nonempty local truth for each actual game.
+        truth = [path for path in present if path.match(truth_pattern)]
+        if not truth or any(path.is_symlink() or not path.is_file() or path.stat().st_size == 0 for path in truth):
+            raise ValueError(f"MISSING truth stream or invalid truth file in {logs}")
         sources.update(present)
     if not sources:
         raise ValueError("no scorecard input files found under manifest root")
@@ -1178,6 +1250,28 @@ def verify_receipt_manifest(dirs: list[pathlib.Path], manifest: pathlib.Path) ->
                 checksum.update(chunk)
         if checksum.hexdigest() != declared[path]:
             raise ValueError(f"scorecard input hash mismatch: {source}")
+    # Match only after verifying all bytes. The writer hashes the exact UTF-8 UID.
+    truth_files = {(p.parent, p.name) for p in sources if p.match(truth_pattern)}
+    for path in sorted(sources):
+        if not path.match("cameo-bot-decision-*.jsonl"):
+            continue
+        uid = None
+        for row in iter_jsonl(path):
+            if row.get("kind") != "header":
+                continue
+            if uid is not None:
+                raise ValueError(f"duplicate decision header in {path}")
+            uid = row.get("game_uid")
+            if not isinstance(uid, str) or not uid.strip() or uid.strip() != uid:
+                raise ValueError(f"MISSING game_uid in {path}")
+        if uid is None:
+            raise ValueError(f"MISSING game_uid in {path}")
+        if uid in seen_uids:
+            raise ValueError(f"duplicate game_uid in {path}")
+        seen_uids.add(uid)
+        key = hashlib.sha256(uid.encode("utf-8")).hexdigest()
+        if (path.parent, f"cameo-ai-truth-{key}.jsonl") not in truth_files:
+            raise ValueError(f"MISSING truth for decision game in {path}")
     return hashlib.sha256(blob).hexdigest()
 
 
@@ -1221,7 +1315,11 @@ def main(argv=None) -> int:
             manifest_hash = verify_receipt_manifest(args.dirs, args.receipt_manifest)
         except (OSError, ValueError) as error:
             ap.error(str(error))
-    games, records = collect(args.dirs, cfg, args.include_no_dlog)
+    try:
+        games, records = collect(args.dirs, cfg, args.include_no_dlog,
+                                 strict_decisions=manifest_hash is not None or args.write_baseline)
+    except ValueError as error:
+        ap.error(str(error))
     if manifest_hash is not None:
         try:
             if verify_receipt_manifest(args.dirs, args.receipt_manifest) != manifest_hash:

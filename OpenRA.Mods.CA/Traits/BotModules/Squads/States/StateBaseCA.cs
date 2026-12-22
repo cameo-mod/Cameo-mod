@@ -418,6 +418,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var rearmingUnits = new List<Actor>();
 			var fleeingUnits = new List<Actor>();
 
+			// REPAIR-USE-01: with the repair queue on, damaged members are offered to it after this loop (a handover edits squad.Units).
+			var queueRepair = repair && RepairDispatch.IsRegistered(squad.Bot.Player);
+			var repairUnits = new List<Actor>();
+
 			foreach (var u in squad.Units)
 			{
 				if (IsRearming(u.Actor, squad) || IsAttackingAndTryAttack(u.Actor).IsFiring)
@@ -436,9 +440,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					}
 				}
 
+				if (queueRepair && !orderQueued)
+					repairUnits.Add(u.Actor);
+
 				// Try repair units.
 				// Don't use grounp order here becuase we have 2 kinds of repaid orders and we need to find repair building for both traits.
-				if (repair && !alreadyRepair)
+				if (repair && !queueRepair && !alreadyRepair)
 				{
 					Actor repairBuilding = null;
 					var orderId = "Repair";
@@ -475,6 +482,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				if (flee && !orderQueued)
 					fleeingUnits.Add(u.Actor);
 			}
+
+			// REPAIR-USE-01: only a unit the queue really took leaves the retreat. Every other one keeps its normal order below.
+			foreach (var unit in repairUnits)
+				if (RepairDispatch.TryDispatch(squad, unit))
+					fleeingUnits.Remove(unit);
 
 			if (rearmingUnits.Count > 0)
 				QueueDeduped(squad, "ReturnToBase", SquadOrderKey.Plain("ReturnToBase"), Target.Invalid, rearmingUnits, terminal: true, queued: true);

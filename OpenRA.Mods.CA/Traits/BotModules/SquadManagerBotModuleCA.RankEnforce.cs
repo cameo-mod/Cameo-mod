@@ -40,13 +40,21 @@ namespace OpenRA.Mods.CA.Traits
 
 		// ---- the map writes (one per ledger hook; single-unit overloads so a release build allocates nothing per unit) ----
 
-		void DutyMapClaim(ArmyDuty duty, int seq, bool core, Actor unit)
+		bool DutyMapClaim(ArmyDuty duty, int seq, bool core, Actor unit)
 		{
-			if (unit == null || !SqRankEnforceOn)
-				return;
+			if (unit == null || !DutyMayTakeFireResponse(unit, duty, core, seq, nameof(DutyMapClaim)))
+				return false;
 
-			Members.TryGet(unit, out var squad);
-			dutyMap[unit.ActorID] = (new DutyHold(duty, seq, core, World.WorldTick), squad);
+			if (duty != ArmyDuty.FireResponse && DetachFireMember(unit))
+				dutyMap.Remove(unit.ActorID);
+
+			if (SqRankEnforceOn)
+			{
+				Members.TryGet(unit, out var squad);
+				dutyMap[unit.ActorID] = (new DutyHold(duty, seq, core, World.WorldTick), squad);
+			}
+
+			return true;
 		}
 
 		void DutyMapClaim(ArmyDuty duty, int seq, bool core, UnitWposWrapper unit) => DutyMapClaim(duty, seq, core, unit.Actor);
@@ -63,10 +71,14 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Back to the idle pool (R7): a hand-back, never a take.</summary>
 		void DutyMapToPool(Actor unit)
 		{
-			if (unit == null || !SqRankEnforceOn)
+			if (unit == null)
 				return;
 
-			dutyMap[unit.ActorID] = (new DutyHold(ArmyDuty.Idle, DutyHold.NoSeq, false, World.WorldTick), null);
+			if (DetachFireMember(unit))
+				dutyMap.Remove(unit.ActorID);
+
+			if (SqRankEnforceOn)
+				dutyMap[unit.ActorID] = (new DutyHold(ArmyDuty.Idle, DutyHold.NoSeq, false, World.WorldTick), null);
 		}
 
 		void DutyMapToPool(UnitWposWrapper unit) => DutyMapToPool(unit.Actor);
@@ -119,6 +131,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		bool DutyMayTake(DutyTakeSite site, ArmyDuty claimant, bool claimantCore, int claimantSeq, Actor unit, string caller)
 		{
+			if (!DutyMayTakeFireResponse(unit, claimant, claimantCore, claimantSeq, caller))
+				return false;
+
 			if (unit == null || !SqRankEnforceOn || !dutyMap.TryGetValue(unit.ActorID, out var entry))
 				return true;
 
@@ -129,6 +144,18 @@ namespace OpenRA.Mods.CA.Traits
 
 			DutyRefusals++;
 			DutyRefuseRow(site, claimant, claimantSeq, hold, why, unit, caller);
+			return false;
+		}
+
+		bool DutyMayTakeFireResponse(Actor unit, ArmyDuty claimant, bool core, int seq, string caller)
+		{
+			if (!FireTakeBlocks(unit, claimant, core))
+				return true;
+
+			DutyRefusals++;
+			if (dutyMap.TryGetValue(unit.ActorID, out var entry))
+				DutyRefuseRow(DutyTakeSite.Pool, claimant, seq, entry.Hold, "fire_response", unit, caller);
+
 			return false;
 		}
 
@@ -168,7 +195,7 @@ namespace OpenRA.Mods.CA.Traits
 		List<UnitWposWrapper> DutyWaveKeep(TeamLeadOrder waveOrder)
 		{
 			// Every GuardLend entry is in dutyLent (written together, dropped together), so no lend = nothing a pool site can refuse.
-			if (!SqRankEnforceOn || dutyLent.Count == 0)
+			if ((!SqRankEnforceOn || dutyLent.Count == 0) && fireResponses.Count == 0)
 				return null;
 
 			var duty = WaveDuty(waveOrder);

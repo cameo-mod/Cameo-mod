@@ -24,16 +24,44 @@ namespace OpenRA.Mods.CA.Traits
 				return kept;
 			}
 
-			var scaled = ((long)prior * Math.Max(0, factor) + 500) / 1000;
+			var scaled = Scale(prior, factor);
 			var value = (int)Math.Clamp(scaled, min, max);
 			NoteRead(provider, key, prior, min, max, value, value != scaled);
 			return value;
 		}
 
+		static long Scale(int prior, int factor) => ((long)prior * Math.Max(0, factor) + 500) / 1000;
+
+		/// <summary>Scale grace in positive ticks. Only the configured window prior sets the shift. The learned window controls sampling independently.</summary>
+		public static int ResolveHeadroomGrace(IBotLearnedKnobs provider, int gracePrior, int windowPrior)
+		{
+			const string Key = EconStateCA.HeadroomGraceKnob;
+			const int Max = EconStateCA.MaxHeadroomGrace;
+			var prior = Math.Clamp(gracePrior, 0, Max);
+			var shift = Math.Clamp(windowPrior, EconStateCA.MinWindow, EconStateCA.MaxWindow);
+			var value = prior;
+			var clampHit = false;
+			if (provider != null && provider.TryResolvePermille(Key, out var factor))
+			{
+				// Subtract before the native clamp. Translation preserves both endpoints and the clamp-hit test.
+				var scaled = Scale(prior + shift, factor) - shift;
+				value = (int)Math.Clamp(scaled, 0, Max);
+				clampHit = value != scaled;
+			}
+
+			NoteRead(provider, Key, prior, 0, Max, value, clampHit, shift);
+			return value;
+		}
+
 		// L3 read proof (LEARN_READINESS_02_PLAN): DEV only. The call is compiled out of a release build, and the value returned above never depends on it.
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
-		static void NoteRead(IBotLearnedKnobs provider, string key, int prior, int min, int max, int value, bool clampHit) =>
-			(provider as IBotLearnReadNotes)?.NoteResolved(key, prior, min, max, value, clampHit);
+		static void NoteRead(IBotLearnedKnobs provider, string key, int prior, int min, int max, int value, bool clampHit, int shift = 0)
+		{
+			if (shift != 0 && provider is IBotLearnShiftedReadNotes notes)
+				notes.NoteShiftedResolved(key, prior, min, max, value, clampHit, shift);
+			else
+				(provider as IBotLearnReadNotes)?.NoteResolved(key, prior, min, max, value, clampHit);
+		}
 
 		// The fallback keeps the prior five-cell gap below the strict spacing.
 		public static int RelaxedSpacing(int strict) => Math.Max(1, strict - 5);

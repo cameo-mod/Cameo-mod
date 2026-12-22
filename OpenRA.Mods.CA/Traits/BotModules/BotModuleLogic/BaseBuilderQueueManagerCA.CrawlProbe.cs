@@ -58,6 +58,9 @@ namespace OpenRA.Mods.CA.Traits
 		// No aim, the advance search off or no own frontier = Pending (placement takes its other path, which the probe does not judge). Pending never refuses.
 		CrawlProbeCA.Verdict CrawlProbe(Actor producer, IBotExpansionTargetProvider law, string item)
 		{
+#if CAMEO_DEV_LOGGING
+			using var bbStep = BbStepScope.Step(baseBuilder.BbSpikeActive, BbStep.Search);
+#endif
 			var target = baseBuilder.ExpansionTarget();
 			if (target == null || !law.CrawlAdvanceOnly || !law.CrawlAdvanceSearch)
 				return CrawlProbeCA.Verdict.Pending;

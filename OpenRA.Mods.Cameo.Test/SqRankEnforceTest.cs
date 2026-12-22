@@ -55,7 +55,16 @@ namespace OpenRA.Mods.Cameo.Test
 					continue;
 
 				foreach (ArmyDuty claimant in Enum.GetValues(typeof(ArmyDuty)))
+				{
+					// SQUAD-FIRE-01: a unit that answers an attack is held at rank 4. Only a defence (rank 1-3) or the response itself takes it.
+					if (holder == ArmyDuty.FireResponse && claimant is not (ArmyDuty.OwnBaseDefend or ArmyDuty.AllyDefend or ArmyDuty.FireResponse))
+					{
+						Assert.That(DutyTakeRule.Refuse(DutyTakeSite.Pool, claimant, false, None, Hold(holder), false), Is.EqualTo("fire_response"), claimant + " from " + holder);
+						continue;
+					}
+
 					Assert.That(Allows(DutyTakeSite.Pool, claimant, Hold(holder)), Is.True, claimant + " from " + holder);
+				}
 			}
 		}
 
@@ -125,7 +134,13 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			foreach (ArmyDuty holder in Enum.GetValues(typeof(ArmyDuty)))
 				foreach (var site in new[] { DutyTakeSite.Pool, DutyTakeSite.OwnSquadPick, DutyTakeSite.Breaker })
-					Assert.That(Allows(site, ArmyDuty.AllIn, Hold(holder, seq: 4)), Is.True, "all-in from " + holder + " at " + site);
+				{
+					// The one exception (SQUAD-FIRE-01): an all-in leaves an active fire response alone, as DutyArbiter.AllInMayTake does.
+					if (holder == ArmyDuty.FireResponse)
+						Assert.That(DutyTakeRule.Refuse(site, ArmyDuty.AllIn, false, None, Hold(holder), false), Is.EqualTo("fire_response"), "at " + site);
+					else
+						Assert.That(Allows(site, ArmyDuty.AllIn, Hold(holder, seq: 4)), Is.True, "all-in from " + holder + " at " + site);
+				}
 		}
 
 		[Test]
@@ -133,6 +148,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			Assert.That(Allows(DutyTakeSite.Breaker, ArmyDuty.Stalemate, Hold(ArmyDuty.OwnBaseDefend), stale: true), Is.True);
 			Assert.That(Allows(DutyTakeSite.OwnSquadPick, ArmyDuty.OwnBaseDefend, Hold(ArmyDuty.AllyDefend), stale: true), Is.True);
+			Assert.That(Allows(DutyTakeSite.Pool, ArmyDuty.AllIn, Hold(ArmyDuty.FireResponse), stale: true), Is.True);
+			Assert.That(Allows(DutyTakeSite.Pool, ArmyDuty.TeamPush, Hold(ArmyDuty.FireResponse), stale: true), Is.True);
 		}
 
 		[Test]
@@ -183,8 +200,24 @@ namespace OpenRA.Mods.Cameo.Test
 			var map = Source(Bots + "SquadManagerBotModuleCA.RankEnforce.cs");
 			Assert.That(map, Does.Contain("internal bool SqRankEnforceOn => Info.SqRankEnforce && !ablateSqRankEnforce.Off(Player, AblationIds.SqRankEnforce);"));
 
-			// Off = no write, no read: every entry point returns at once.
-			Assert.That(Regex.Matches(map, @"if \(unit == null \|\| !SqRankEnforceOn\)").Count, Is.EqualTo(3), "claim, to-pool and lend writes");
+			// Off = the rank rule writes and reads nothing. Only a running fire response may still refuse a claim or drop its own entry.
+			Assert.That(Regex.Matches(map, @"dutyMap\[unit\.ActorID\] = ").Count, Is.EqualTo(3), "claim, to-pool and lend writes, each behind the switch");
+			Assert.That(map, Does.Contain("if (unit == null || !DutyMayTakeFireResponse(unit, duty, core, seq, nameof(DutyMapClaim)))\n\t\t\t\treturn false;\n\n"
+				+ "\t\t\tif (duty != ArmyDuty.FireResponse && DetachFireMember(unit))\n\t\t\t\tdutyMap.Remove(unit.ActorID);\n\n"
+				+ "\t\t\tif (SqRankEnforceOn)\n\t\t\t{\n\t\t\t\tMembers.TryGet(unit, out var squad);\n\t\t\t\tdutyMap[unit.ActorID] = "), "claim");
+			Assert.That(map, Does.Contain("if (DetachFireMember(unit))\n\t\t\t\tdutyMap.Remove(unit.ActorID);\n\n\t\t\tif (SqRankEnforceOn)\n\t\t\t\tdutyMap[unit.ActorID] = "), "to-pool");
+			Assert.That(map, Does.Contain("if (unit == null || !SqRankEnforceOn)\n\t\t\t\treturn;\n\n\t\t\tdutyMap[unit.ActorID] = (new DutyHold(ArmyDuty.GuardLend,"), "lend");
+			Assert.That(map, Does.Contain("if (!FireTakeBlocks(unit, claimant, core))\n\t\t\t\treturn true;"), "no fire response on the unit = no refusal");
+
+			// Fire units exist only while squad fire is on, so with that row off as well nothing above does anything.
+			var fire = Source(Bots + "SquadManagerBotModuleCA.SquadFire.cs");
+			Assert.That(fire, Does.Contain("bool FireUnitsOwn(Actor unit) => fireUnits.TryGetValue(unit, out var response) && World.WorldTick < response.Expiry;"));
+			Assert.That(fire, Does.Contain("unit != null && FireUnitsOwn(unit) && SquadFireRulesCA.RankBlocks(claimant, core);"));
+			Assert.That(fire, Does.Contain("bool DetachFireMember(Actor unit)\n\t\t{\n\t\t\tif (!fireUnits.Remove(unit, out var response))\n\t\t\t\treturn false;"), "a unit without a fire response loses nothing");
+			Assert.That(fire, Does.Contain("void FireResponseTick(IBot bot)\n\t\t{\n\t\t\tif (!SquadFireOn)\n\t\t\t\treturn;"));
+			Assert.That(Regex.Matches(fire, @"StartFireResponse\(").Count, Is.EqualTo(2), "the definition and the one call in FireResponseTick");
+			Assert.That(Regex.Matches(fire, @"fireUnits\.Add\(").Count, Is.EqualTo(1));
+			Assert.That(fire, Does.Contain("fireUnits.Add(member.Actor, response);\n\t\t\t\tdutyMap[id] = (new DutyHold(ArmyDuty.FireResponse,"), "the fire response writes its own duty only");
 			Assert.That(map, Does.Contain("if (unit != null && SqRankEnforceOn)\n\t\t\t\tdutyMap.Remove(unit.ActorID);"));
 			Assert.That(map, Does.Contain("if (unit == null || !SqRankEnforceOn || !dutyMap.TryGetValue(unit.ActorID, out var entry))\n\t\t\t\treturn true;"));
 			Assert.That(map, Does.Contain("void DutyMapSweep()\n\t\t{\n\t\t\tif (!SqRankEnforceOn)\n\t\t\t\treturn;"));
@@ -274,7 +307,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(back, Is.GreaterThan(lists), "put back after the pool is cleared");
 
 			var map = Source(Bots + "SquadManagerBotModuleCA.RankEnforce.cs");
-			Assert.That(map, Does.Contain("if (!SqRankEnforceOn || dutyLent.Count == 0)\n\t\t\t\treturn null;"), "off or no lend: no walk");
+			Assert.That(map, Does.Contain("if ((!SqRankEnforceOn || dutyLent.Count == 0) && fireResponses.Count == 0)\n\t\t\t\treturn null;"), "no lend or fire response: no pool walk");
 			Assert.That(map, Does.Contain("DutyMayTake(DutyTakeSite.Pool, duty, false, seq, u.Actor, nameof(CreateAttackForce))"));
 
 			// Fable S1: a closed lend never goes into the M13 response or intent squad.

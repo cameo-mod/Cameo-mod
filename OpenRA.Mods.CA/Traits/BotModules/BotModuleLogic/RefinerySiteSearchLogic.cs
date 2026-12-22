@@ -164,6 +164,10 @@ namespace OpenRA.Mods.CA.Traits
 		public static bool IsOrderingVisit(int visit, int readyTick, int latency) =>
 			visit + latency <= readyTick + DeadlineTicks;
 
+		// A completed preference pass or the learned READY hold window ends exclusive search.
+		public static bool ReleaseToPlaceAnywhere(int readyTicks, int holdWindow, bool passComplete) =>
+			passComplete || readyTicks >= holdWindow;
+
 		/// <summary>
 		/// REF-LATENCY-01 (Leader ruling 2026-12-06): an order still unresolved is overdue, and so read as rejected, only when MORE than
 		/// <paramref name="latency"/> ticks have passed since it was issued. An order applied at exactly the bound is on time.

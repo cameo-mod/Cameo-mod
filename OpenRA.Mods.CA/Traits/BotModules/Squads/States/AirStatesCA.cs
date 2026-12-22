@@ -528,7 +528,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var jumped = new HashSet<Actor>();
 			foreach (var j in jumpers)
 			{
-				owner.Bot.QueueOrder(new Order("PortableChronoTeleport", j.Actor, Target.FromCell(owner.World, landing), false));
+				SquadOrderDoor.Issue(owner.Bot, new Order("PortableChronoTeleport", j.Actor, Target.FromCell(owner.World, landing), false));
 				jumped.Add(j.Actor);
 			}
 
@@ -672,7 +672,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 #if CAMEO_DEV_LOGGING
 						observer?.Return(a.Actor);
 #endif
-						owner.Bot.QueueOrder(new Order("ReturnToBase", a.Actor, false));
+						SquadOrderDoor.Issue(owner.Bot, new Order("ReturnToBase", a.Actor, false));
 						continue;
 					}
 
@@ -680,7 +680,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					{
 						owner.WaitingUnits.Add(a.Actor);
 						owner.NewUnits.Remove(a.Actor);
-						owner.Bot.QueueOrder(new Order("Move", a.Actor, Target.FromCell(owner.World, RandomBuildingLocation(owner)), false));
+						SquadOrderDoor.Issue(owner.Bot, new Order("Move", a.Actor, Target.FromCell(owner.World, RandomBuildingLocation(owner)), false));
 					}
 
 					if (owner.WaitingUnits.Contains(a.Actor))
@@ -692,14 +692,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						{
 							owner.RearmingUnits.Remove(a.Actor);
 							owner.WaitingUnits.Add(a.Actor);
-							owner.Bot.QueueOrder(new Order("Move", a.Actor, Target.FromCell(owner.World, RandomBuildingLocation(owner)), false));
+							SquadOrderDoor.Issue(owner.Bot, new Order("Move", a.Actor, Target.FromCell(owner.World, RandomBuildingLocation(owner)), false));
 						}
 						else
 						{
 #if CAMEO_DEV_LOGGING
 							observer?.Return(a.Actor);
 #endif
-							owner.Bot.QueueOrder(new Order("ReturnToBase", a.Actor, false));
+							SquadOrderDoor.Issue(owner.Bot, new Order("ReturnToBase", a.Actor, false));
 						}
 
 						continue;
@@ -718,12 +718,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						if (strikeRoute != null && strikeRoute.Count > 0)
 						{
 							for (var i = 0; i < strikeRoute.Count; i++)
-								owner.Bot.QueueOrder(new Order("Move", a.Actor, Target.FromCell(owner.World, strikeRoute[i]), i != 0));
+								SquadOrderDoor.Issue(owner.Bot, new Order("Move", a.Actor, Target.FromCell(owner.World, strikeRoute[i]), i != 0));
 
-							owner.Bot.QueueOrder(new Order("Attack", a.Actor, Target.FromActor(owner.TargetActor), true));
+							SquadOrderDoor.Issue(owner.Bot, new Order("Attack", a.Actor, Target.FromActor(owner.TargetActor), true));
 						}
 						else
-							owner.Bot.QueueOrder(new Order("Attack", a.Actor, Target.FromActor(owner.TargetActor), false));
+							SquadOrderDoor.Issue(owner.Bot, new Order("Attack", a.Actor, Target.FromActor(owner.TargetActor), false));
 
 						continue;
 					}
@@ -733,7 +733,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 #if CAMEO_DEV_LOGGING
 						observer?.Return(a.Actor);
 #endif
-						owner.Bot.QueueOrder(new Order("ReturnToBase", a.Actor, false));
+						SquadOrderDoor.Issue(owner.Bot, new Order("ReturnToBase", a.Actor, false));
 					}
 				}
 				else
@@ -750,7 +750,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 							observer?.Strike(a, owner.TargetActor, owner.AirDecision.Strike(observer, owner.TargetActor.ActorID), "waiting", owner.Type.ToString(), HasAmmo(a.TraitsImplementing<AmmoPool>()),
 								ReloadsAutomatically(a.TraitsImplementing<AmmoPool>(), a.TraitOrDefault<Rearmable>()));
 #endif
-						owner.Bot.QueueOrder(new Order("Attack", a, Target.FromActor(owner.TargetActor), false));
+						SquadOrderDoor.Issue(owner.Bot, new Order("Attack", a, Target.FromActor(owner.TargetActor), false));
 					}
 
 				if (jumped == null)

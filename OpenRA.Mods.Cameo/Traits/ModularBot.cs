@@ -20,6 +20,9 @@ using OpenRA.Mods.Common.Traits;
 using OpenRA.Support;
 using OpenRA.Traits;
 
+using PartBook = OpenRA.Mods.Cameo.Traits.BotModules.PartingBook<OpenRA.Actor>;
+using PartEnd = OpenRA.Mods.Cameo.Traits.BotModules.PartingTerminal;
+
 namespace OpenRA.Mods.Cameo.Traits
 {
 	// Shadows OpenRA.Mods.Common.Traits.ModularBotInfo/ModularBot (assembly order puts
@@ -140,6 +143,10 @@ namespace OpenRA.Mods.Cameo.Traits
 		// (`Type@ordinal`, or a provider's ambient IssueAs name) and the attack-response flag.
 		// The gate judges at ISSUE time, so the context travels with the order.
 		readonly LinkedList<(Order Order, string Issuer, bool Emergency, BotModules.BotOrderStamps<Actor> Stamps, int EnqueuedTick)> orders = [];
+		PartBook parts;
+		PartBook.Ticket inFlightPart;
+		bool drainingOrders;
+
 
 		// M2-c step 2 (proof 04 R5): enqueue-to-dispatch latency per issuer, DEV only. Read by the DEV log, never by a decision.
 #if CAMEO_DEV_LOGGING
@@ -183,6 +190,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			public long JitTicks;
 			public long JitMethods;
 			public long JitTicksOver5After10;
+
+			// JIT-WARM-01: the same counters over every call after tick 10, the fast ones included.
+			public long JitTicksAfter10;
+			public long JitMethodsAfter10;
 		}
 
 		readonly Dictionary<IBotTick, ModuleStat> moduleWindow = [];
@@ -437,13 +448,62 @@ namespace OpenRA.Mods.Cameo.Traits
 			return true;
 		}
 
-		void Enqueue((Order Order, string Issuer, bool Emergency, BotModules.BotOrderStamps<Actor> Stamps, int EnqueuedTick) item)
+		// P-a admission only. Caller wiring follows separately. No current-holder ticket manufacture.
+		internal bool EnqueuePart(Order order, Actor actor, BotLease issued)
+		{
+			var by = BotIssuer.Current ?? issuer;
+			if (by == null || actor == null || order == null || order.Subject != actor || order.GroupedActors != null
+				|| BotIssuer.TypeOf(by) != issued.Owner || issued.Purpose == BotLeasePurpose.Idle
+				|| BotUnitLeases.Of(player) is not BotModules.BotUnitLeaseRegistry registry)
+				return false;
+
+			var book = registry.PartingQueue(info.MaxQueuedOrders, issued.Owner);
+			if (book == null || (parts != null && book != parts))
+				return false;
+
+			parts = book;
+			var part = book.Reserve(actor, issued, world.WorldTick);
+			if (part == null)
+				return false;
+
+			try
+			{
+				Enqueue((order, by, emergency, CaptureStamps(by, order), world.WorldTick), part);
+				return part.Node != null;
+			}
+			catch
+			{
+				if (part.Node != null && !part.Closed)
+				{
+					var attached = (LinkedListNode<(Order, string, bool, BotModules.BotOrderStamps<Actor>, int)>)part.Node;
+					if (attached.List == orders)
+						orders.Remove(attached);
+					book.Close(part, PartEnd.Aborted, world.WorldTick);
+				}
+
+				throw;
+			}
+			finally
+			{
+				if (part.Node == null)
+					book.Close(part, PartEnd.Aborted, world.WorldTick);
+			}
+		}
+
+		void Enqueue((Order Order, string Issuer, bool Emergency, BotModules.BotOrderStamps<Actor> Stamps, int EnqueuedTick) item, PartBook.Ticket part = null)
 		{
 			while (orders.Count >= info.MaxQueuedOrders)
 			{
+				var eviction = parts?.Detach(orders.First);
 				var dropped = orders.First.Value;
+#if CAMEO_DEV_LOGGING
+				if (decisionHub?.Join is { } joinEviction)
+					joinEviction.End(player, joinEviction.Take(orders.First), "evicted", dropped.Order, dropped.Issuer);
+#endif
 				orders.RemoveFirst();
 				DroppedOrders++;
+				if (eviction != null)
+					parts.Close(eviction, PartEnd.Evicted, world.WorldTick);
 				NotifyDisposition(true, dropped.Order, BotOrderOutcome.RefusedLocally);
 #if CAMEO_DEV_LOGGING
 				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
@@ -451,7 +511,26 @@ namespace OpenRA.Mods.Cameo.Traits
 #endif
 			}
 
-			orders.AddLast(item);
+			if (part != null && !parts.Matches(part, world.WorldTick))
+				return;
+
+			var node = orders.AddLast(item);
+			if (part != null)
+			{
+				try
+				{
+					parts.Attach(node, part);
+				}
+				catch
+				{
+					orders.Remove(node);
+					throw;
+				}
+			}
+
+#if CAMEO_DEV_LOGGING
+			decisionHub?.Join?.LogEnqueue(node, player, item.Order, item.Issuer);
+#endif
 			if (moduleLogOn)
 				CountQueuedOrder(item.Issuer);
 			NotifyDisposition(false, item.Order, BotOrderOutcome.LocallyQueued);
@@ -525,13 +604,51 @@ namespace OpenRA.Mods.Cameo.Traits
 		/// </summary>
 		BotModules.BotDispatchResult GateAndDispatch((Order Order, string Issuer, bool Emergency, BotModules.BotOrderStamps<Actor> Stamps, int EnqueuedTick) item) => BotModules.BotOrderDispatch.Run(
 			() => GateEvaluate(item.Issuer, item.Emergency, item.Order, item.Stamps),
-			plan => plan.Gated == null,
+			plan =>
+			{
+#if CAMEO_DEV_LOGGING
+				if (plan.Gated == null)
+					joinDispatch.Recorder?.End(player, joinDispatch.Serial, plan.Withdrawn ? "withdrawn" : "refused", item.Order, item.Issuer);
+#endif
+				return plan.Gated == null;
+			},
 			GateHoldersUnchanged,
 			() => actionBudget == null || actionBudget.TryConsumeActions(),
 			GateCommitLeases,
-			plan => world.IssueOrder(plan.Gated),
+			plan =>
+			{
+				if (inFlightPart != null)
+					inFlightPart.Entered = true;
+
+				world.IssueOrder(plan.Gated);
+				if (inFlightPart != null)
+					inFlightPart.Returned = true;
+#if CAMEO_DEV_LOGGING
+				joinDispatch.Recorder?.End(player, joinDispatch.Serial, "issued", plan.Gated, item.Issuer);
+#endif
+			},
 			plan => plan.AfterDispatch?.Invoke(),
 			GateRecord);
+
+#if CAMEO_DEV_LOGGING
+		(IssuerJoinRecorder Recorder, long Serial) joinDispatch;
+
+		// Nested drains restore the outer trace even on a refusal, deferral or exception.
+		readonly struct DispatchTrace : IDisposable
+		{
+			readonly ModularBot bot;
+			readonly (IssuerJoinRecorder Recorder, long Serial) prior;
+
+			internal DispatchTrace(ModularBot bot, IssuerJoinRecorder recorder, long serial)
+			{
+				this.bot = bot;
+				prior = bot.joinDispatch;
+				bot.joinDispatch = (recorder, serial);
+			}
+
+			public void Dispose() => bot.joinDispatch = prior;
+		}
+#endif
 
 		/// <summary>
 		/// DESIGN §19.6: a unit order from a module that does not hold the unit's lease is refused when the registry
@@ -894,6 +1011,28 @@ namespace OpenRA.Mods.Cameo.Traits
 		// Output metering: every tick, gated or not (D-1).
 		void DrainOrders()
 		{
+			if (parts == null)
+			{
+				DrainQueueCore();
+				return;
+			}
+
+			if (drainingOrders)
+				return;
+
+			drainingOrders = true;
+			try
+			{
+				DrainQueueCore();
+			}
+			finally
+			{
+				drainingOrders = false;
+			}
+		}
+
+		void DrainQueueCore()
+		{
 			ReconcileLeaseConflicts();
 			#if CAMEO_DEV_LOGGING
 			// R5: one dispatch_latency row per issuer per 250-tick window, logged when the window index changes.
@@ -918,12 +1057,59 @@ namespace OpenRA.Mods.Cameo.Traits
 			var ordersToIssueThisTick = Math.Min(orders.Count / quotient + (orders.Count % quotient == 0 ? 0 : 1), orders.Count);
 			for (var i = 0; i < ordersToIssueThisTick && orders.Count > 0; i++)
 			{
-				var item = orders.First.Value;
+				var node = orders.First;
+				var item = node.Value;
+				var part = parts?.Detach(node);
+#if CAMEO_DEV_LOGGING
+				var joinRecorder = decisionHub?.Join;
+				var serial = joinRecorder?.Take(node) ?? 0;
+#endif
 				orders.RemoveFirst();
 
 				// AR-8: the gate runs here, when the order would act — a refused order costs no action.
 				// UBA-CORE-01b: evaluate (pure) -> budget -> revalidate -> commit lease change -> dispatch -> record.
-				switch (GateAndDispatch(item))
+#if CAMEO_DEV_LOGGING
+				using var dispatchTrace = new DispatchTrace(this, joinRecorder, serial);
+#endif
+				BotModules.BotDispatchResult result;
+				try
+				{
+					inFlightPart = part;
+					var stale = part != null && !parts.Matches(part, world.WorldTick);
+					result = stale ? BotModules.BotDispatchResult.Refused : GateAndDispatch(item);
+#if CAMEO_DEV_LOGGING
+					if (stale)
+						joinRecorder?.End(player, serial, "refused", item.Order, item.Issuer);
+#endif
+					if (part != null && result != BotModules.BotDispatchResult.Deferred)
+					{
+						var end = result switch
+						{
+							BotModules.BotDispatchResult.Issued => PartEnd.Issued,
+							BotModules.BotDispatchResult.CommitFailed => PartEnd.CommitFailed,
+							_ => stale ? PartEnd.Stale : PartEnd.Refused
+						};
+
+						parts.Close(part, end, world.WorldTick);
+					}
+				}
+				catch
+				{
+					if (part != null && !part.Closed)
+						parts.Close(part, part.Returned ? PartEnd.Issued :
+							part.Entered ? PartEnd.DispatchUnknown : PartEnd.Aborted, world.WorldTick);
+					throw;
+				}
+				finally
+				{
+					inFlightPart = null;
+				}
+
+#if CAMEO_DEV_LOGGING
+				if (result == BotModules.BotDispatchResult.CommitFailed)
+					joinRecorder?.End(player, serial, "commit_failed", item.Order, item.Issuer);
+#endif
+				switch (result)
 				{
 					case BotModules.BotDispatchResult.CommitFailed:
 					case BotModules.BotDispatchResult.Refused:
@@ -936,8 +1122,44 @@ namespace OpenRA.Mods.Cameo.Traits
 						// The budget, not the gate, stopped it: it goes back to the front for next tick
 						// instead of vanishing the way a dequeued-then-abandoned order used to. Nothing was
 						// changed: no lease, no counter, no log line (a deferred order leaves no trace).
-						orders.AddFirst(item);
-						NotifyDisposition(false, item.Order, BotOrderOutcome.Deferred);
+						try
+						{
+							// Deferral normally has no callbacks. Keep the detached head if a hook refilled the queue.
+							while (part != null && orders.Count >= info.MaxQueuedOrders)
+							{
+								var displaced = orders.First;
+								var evicted = parts.Detach(displaced);
+#if CAMEO_DEV_LOGGING
+								joinRecorder?.End(player, joinRecorder.Take(displaced), "evicted", displaced.Value.Order, displaced.Value.Issuer);
+#endif
+								orders.RemoveFirst();
+								DroppedOrders++;
+								parts.Close(evicted, PartEnd.Evicted, world.WorldTick);
+								NotifyDisposition(true, displaced.Value.Order, BotOrderOutcome.RefusedLocally);
+							}
+
+							if (part == null)
+								orders.AddFirst(item);
+							else
+								orders.AddFirst(node);
+							if (part != null)
+								parts.Requeue(part);
+#if CAMEO_DEV_LOGGING
+							joinRecorder?.Retry(orders.First, serial);
+#endif
+							NotifyDisposition(false, item.Order, BotOrderOutcome.Deferred);
+						}
+						catch
+						{
+							if (part != null && !part.Closed)
+							{
+								if (node.List == orders)
+									orders.Remove(node);
+								parts.Close(part, PartEnd.Aborted, world.WorldTick);
+							}
+
+							throw;
+						}
 						return;
 				}
 
@@ -1050,6 +1272,11 @@ namespace OpenRA.Mods.Cameo.Traits
 				jitStat.JitMethods += lastCallJit.Methods;
 				if (over5 && after10)
 					jitStat.JitTicksOver5After10 += lastCallJit.Ticks;
+				if (after10)
+				{
+					jitStat.JitTicksAfter10 += lastCallJit.Ticks;
+					jitStat.JitMethodsAfter10 += lastCallJit.Methods;
+				}
 			}
 
 			// SPIKE-FRANS-01: every AI shares one client index and prints the same player name, so the seat is its internal name and actor id.
@@ -1166,11 +1393,13 @@ namespace OpenRA.Mods.Cameo.Traits
 						Log.Write("perf", string.Format(System.Globalization.CultureInfo.InvariantCulture,
 							"{0} scope=game module={1} total_ms={2:F1} calls={3} max_ms={4:F2} ge10ms={5}"
 							+ " ge5ms={6} ge5ms_after10={7} alloc_kb={8:F0} alloc_max_kb={9:F0} alloc_proc_kb={10:F0} go_calls={11} go_ms={12:F1} go_alloc_kb={13:F0}"
-							+ " jit_ms={14:F1} jit_methods={15} jit_ms_ge5_after10={16:F1}",
+							+ " jit_ms={14:F1} jit_methods={15} jit_ms_ge5_after10={16:F1}"
+							+ " jit_ms_after10={17:F1} jit_methods_after10={18}",
 							head, m.Name, Ms(m.Stat.Ticks), m.Stat.Calls, Ms(m.Stat.MaxTicks), m.Stat.Over10Ms,
 							m.Stat.Over5Ms, m.Stat.Over5MsAfter10, Kb(m.Stat.AllocBytes), Kb(m.Stat.AllocMaxBytes), Kb(m.Stat.AllocProcBytes),
 							m.Stat.GoCalls, Ms(m.Stat.GoTicks), Kb(m.Stat.GoAllocBytes),
-							TimeSpan.FromTicks(m.Stat.JitTicks).TotalMilliseconds, m.Stat.JitMethods, TimeSpan.FromTicks(m.Stat.JitTicksOver5After10).TotalMilliseconds));
+							TimeSpan.FromTicks(m.Stat.JitTicks).TotalMilliseconds, m.Stat.JitMethods, TimeSpan.FromTicks(m.Stat.JitTicksOver5After10).TotalMilliseconds,
+							TimeSpan.FromTicks(m.Stat.JitTicksAfter10).TotalMilliseconds, m.Stat.JitMethodsAfter10));
 
 				// One row for the time no module timer sees (2c d): whole bot tick - modules - order drain.
 				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
@@ -1273,7 +1502,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			if (seat == null || !seat.Gated)
 			{
-				DeliverAttack(self, e, false);
+				DeliverAttack(self, e, false, world.WorldTick);
 				return;
 			}
 
@@ -1295,13 +1524,13 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			// 6.3: a gated bot's attack response is queued to its slot and delivered through the same body.
 			if (!TryDefer(() => AttackEvent.From(self, e)))
-				DeliverAttack(self, e, true);
+				DeliverAttack(self, e, true, world.WorldTick);
 		}
 
 		// 6.3: today's Damaged body. The context is identical: PerfSample, the unsynced wrapper and flag, emergency = true,
 		// the issuer per module, and the module order. The gated path restores the previous issuer and flag instead of
 		// resetting them, so a nested delivery inside a running module does not clobber that module's issuer.
-		void DeliverAttack(Actor self, AttackInfo e, bool gatedPath)
+		void DeliverAttack(Actor self, AttackInfo e, bool gatedPath, int hitTick)
 		{
 			using (new PerfSample("bot_attack_response"))
 			{
@@ -1322,7 +1551,16 @@ namespace OpenRA.Mods.Cameo.Traits
 							continue;
 
 						issuer = issuerOf.TryGetValue(t, out var n) ? n : t.GetType().Name;
-						t.RespondToAttack(this, self, e);
+						var previousHit = BotHitContextCA.Current;
+						try
+						{
+							BotHitContextCA.Current = new BotHitContextCA.Snapshot(hitTick, self.ActorID);
+							t.RespondToAttack(this, self, e);
+						}
+						finally
+						{
+							BotHitContextCA.Current = previousHit;
+						}
 					}
 
 					if (gatedPath)
@@ -1374,7 +1612,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					// A destroyed attacker is delivered as null (all 18 RespondToAttack implementations null-check it first).
 					var info = QueuedAttackInfo(a.Self, a.Info);
 					if (info != null)
-						DeliverAttack(a.Self, info, true);
+						DeliverAttack(a.Self, info, true, a.ArrivalTick);
 				}
 				else if (ev is OrderDispositionEvent disposition)
 				{

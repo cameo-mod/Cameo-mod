@@ -11,6 +11,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using OpenRA.Mods.CA.Traits.BotModules;
 using OpenRA.Mods.CA.Traits.BotModules.Squads;
 using OpenRA.Mods.Common.Pathfinder;
 using OpenRA.Mods.Common.Traits;
@@ -393,7 +394,7 @@ namespace OpenRA.Mods.CA.Traits
 			for (var i = 0; i < cells.Count; i++)
 			{
 				var name = attackLast && i == cells.Count - 1 ? "AttackMove" : "Move";
-				squad.Bot.QueueOrder(new Order(name, null, Target.FromCell(World, cells[i]), i > 0, groupedActors: actors));
+				SquadOrderDoor.Issue(squad.Bot, new Order(name, null, Target.FromCell(World, cells[i]), i > 0, groupedActors: actors));
 			}
 		}
 
@@ -816,7 +817,7 @@ namespace OpenRA.Mods.CA.Traits
 				() =>
 				{
 					if (actors.Length > 0)
-						squad.Bot.QueueOrder(new Order("Stop", null, false, groupedActors: actors));
+						SquadOrderDoor.Issue(squad.Bot, new Order("Stop", null, false, groupedActors: actors));
 				},
 				() => RaidReturnToNormal(squad));
 

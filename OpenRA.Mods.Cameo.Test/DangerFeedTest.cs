@@ -159,7 +159,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void K1_TheWriterIsTheFirstStatementOfTheUnsyncedBlockOfDeliverAttack()
 		{
 			var bot = RepoFile("OpenRA.Mods.Cameo/Traits/ModularBot.cs");
-			var deliver = Between(bot, "void DeliverAttack(Actor self, AttackInfo e, bool gatedPath)", "/// <summary>HOTFIX-RR-01 B");
+			var deliver = Between(bot, "void DeliverAttack(Actor self, AttackInfo e, bool gatedPath, int hitTick)", "/// <summary>HOTFIX-RR-01 B");
 			var block = Between(deliver, "Sync.RunUnsynced(", "foreach (var t in attackResponseModules)");
 			Assert.That(block, Does.Contain("RecordDangerEvent(self, e);"), "the writer sits in the unsynced block");
 			var before = block.Substring(0, block.IndexOf("RecordDangerEvent(self, e);", StringComparison.Ordinal));

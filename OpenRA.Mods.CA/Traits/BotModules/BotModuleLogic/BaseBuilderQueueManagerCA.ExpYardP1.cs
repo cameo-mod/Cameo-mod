@@ -113,11 +113,15 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				// No random draw: the most valuable producible refinery type (one per faction in practice).
 				refinery = GetProducibleBuilding(baseBuilder.Info.RefineryTypes, queue.BuildableItems(), ValuedCost);
-				engineAdmits = refinery != null && queue.CanQueue(refinery, out _, out _);
+				engineAdmits = refinery != null && queue.CanQueue(refinery, out _, out _)
+					&& (!baseBuilder.CashReserveRemovalOn || CashLedger.AdmitWithoutSaving(queue, refinery, CashLedger.Bank(playerResources), baseBuilder.ProductionCost(queue, refinery)));
 			}
 
 			var want = new ExpYardP1RefineryCA.Want(true, true, refineryQueued, prebuilt, guarded, refinery != null, engineAdmits);
 			if (!ExpYardP1RefineryCA.Wants(want))
+				return false;
+
+			if (!baseBuilder.HardFloorAllows(queue, refinery, allowRefineryRecovery: false))
 				return false;
 
 			var verdict = ExpYardP1Verdict(queue, refinery, yardId, yardCell, law);
@@ -133,6 +137,10 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 			}
 
+			var enforceFloor = baseBuilder.HardFloorActive;
+			if (enforceFloor && !AdmitPlanned(bot, queue, refinery))
+				return false;
+
 			cashClock.Reset(queue.Actor.ActorID);
 			p1StartTick[yardId] = now;
 			if (p1StartTick.Count > 64)
@@ -141,7 +149,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			law.RefineryHandoffBlocked(yardId, "picked_in_queue"); // the shared queue's pin: the item is placed for the yard it was started for
 			law.RefineryPickOffered();
-			AdmitPlanned(bot, queue, refinery);
+			if (!enforceFloor)
+				AdmitPlanned(bot, queue, refinery);
 			ExpRefQueuedObserved(queue, yardId, refinery, verdict);
 			return !ExpYardP1RefineryCA.OtherStartAllowed(step);
 		}

@@ -24,27 +24,29 @@ What this module holds
   group's ring finishes when H later points exist; an admitted finished point adds its contribution to its bucket's exact sums.
 - evaluate(state, knob, ...): kappa_hat, pi_hat, V_J of both, F1, M1-M4 by exact rational comparisons, kappa_used.
 - diagnostics(state, knob, ...): the N1 rows per (table, knob), plus the pooled decision row (table "*").
-- state_to_text / state_from_text / save_state / load_state: the deterministic DEV side file learn_council_state.yaml (format version 2).
+- state_to_text / state_from_text / save_state / load_state: the deterministic DEV side file learn_council_state.yaml (format version 3).
 - dump_tree / parse_tree: the side-file text grammar, public (Fable 11c6765b choice 10). _dump / _parse_tree stay as aliases;
   learn_council_r.py now calls the public names.
 
 The estimator (addendum 03 sections 2-7). x_f, s_f, phi_f below are the addendum's forward deviations (x, s, phi with the degree sign).
 - A point is (game, group) inside one table: W = sum omega, Sx = sum omega x, Ss = sum omega sigma_pm, Sp_j = sum omega phi_j over the
   group's qualifying rows of that game, and Z (one value: the key fixes lambda). Rows of one game are one time point.
-- Point t is finished when H later points of its group exist. With WF = sum W_u, SxF = sum Sx_u, ... over those H points:
-  x_f = Sx_t / W_t - SxF / WF, and s_f, phi_f the same way; the weight is W_t. Exact integers: the point's vector is
-  (Z W WF, Sx WF - W SxF, Ss WF - W SsF, Sp_j WF - W SpF_j) and every sum W a b over it is (vector_a x vector_b) / (W WF^2). The sums are
-  kept per denominator W WF^2 (integer bins), so nothing stored is a Fraction and no denominator grows with the run.
-- s_f = -kappa x_f + sum_j h_j phi_f_j + e_f with the instruments (Z in levels, phi_f): just identified, solved exactly with phi_f partialled
-  out: S_ab~ = S_ab - S_a,phi S_phi,phi^-1 S_phi,b; kappa_hat = -S_Zs~ / S_Zx~. No group demeaning: the transform removes the group level.
+- Before points enter their rings, x, s and phi are exactly W-weighted-centred within each table/game: A''_g = C A_g - (C/k_T) k_g A_T,
+  C = OMEGA_LCM. A one-group table gives no point; its E1 totals still update and its single_group counter increments.
+- Point t is finished when H later points of its group exist. With WF = sum W_u over those H points:
+  x_f, s_f, phi_f are their A'' forward deviations; Z is not centred and stays at its pre-game level.
+- Exact integer vector: (Z W WF, Sx WF - W SxF, Ss WF - W SsF, Sp_j WF - W SpF_j). Each product is divided by W WF^2; integer
+  bins retain that denominator, so nothing stored is a Fraction and no denominator grows with the run.
+- kappa_hat = -S_Zs~ / S_Zx~ is scale free after phi partialling. pi_hat and V_J(pi) remove the extra factor C and C^2 respectively.
 - The |sigma| < 1000 row filter is REMOVED: a saturated row inside a window enters as data. events > 0, read == true, value_changed ==
   false and clamp_hit != true stay row filters (facts about how the value was played, not outcomes).
-- Jackknife: delete one bucket = drop the finished contributions of the points in that bucket, the transforms unchanged; V_J as in
-  addendum 02, over the non-empty buckets.
-- M1: >= 30 games holding an admitted finished point (K1, exact), >= 60 admitted finished points, >= 16 non-empty buckets.
-- M2: S_xx = sum W x_f^2 per unit row weight (omega / 720720 per seat) >= (0.05 log)^2 x 30 and >= 2 x S0 (A5).
+- Jackknife: a delete-one bucket drops every contribution stored in that bucket, including outcome cross-products attributed from later
+  points. The transform is unchanged; V_J is computed over every bucket cell, including a cell whose count is zero.
+- M1: >= 30 games holding an admitted finished point (K1, exact), >= 60 admitted finished points, >= 16 buckets with a positive cell
+  count. Foreign attribution can add cells without adding a finished point.
+- M2: S_xx~ = S_xx partialled on the kept phi columns >= (0.05 log)^2 x 30 and >= 2 x S0 (A5).
 - M3: F1 >= 10 (A2). M4: kappa_hat > 0 and kappa_hat^2 >= M4_T^2 x V_J(kappa) (A4).
-- kappa_used = clamp(RoundHalfAway(kappa_hat x (S_xx + S0), S_xx), 1000, 20000); M2 keeps f = (S_xx + S0) / S_xx <= 1.5 (D2).
+- kappa_used = clamp(RoundHalfAway(kappa_hat x (S_xx~ + S0), S_xx~), 1000, 20000); M2 keeps f = (S_xx~ + S0) / S_xx~ <= 1.5 (D2).
 
 Fable's conditions on addendum 03 (wording chosen for the code review)
 - A1 (add_point): admission is decided ONCE, when point t arrives, from the K = 4 points of its group immediately before it, finished or
@@ -79,7 +81,7 @@ Conditions K1-K4 (Fable 9bc9190a, built here)
   rate, scale, H, K, band, lag) or format version differ from the run's is REFUSED (StateRefused, REFUSE_EXIT_CODE = 5, the fitter's
   refusal code): never wiped, never overwritten; load_state only reads. A new contract needs a new side-file name, by ruling.
 - K4 (CouncilState.ops): a deterministic work counter, not stored: one per seat examined, per qualifying seat row, per point arrival,
-  1 + H per finished point, and one per E1 total updated. The Budgets test asserts the per-game count and the side-file bytes; the wall
+  1 + H per finished point, plus H per admitted point for foreign-cell attribution, and one per E1 total updated. The Budgets test asserts the per-game count and the side-file bytes; the wall
   clock is reported only.
 
 Interpretations (stated for the code review)
@@ -132,6 +134,7 @@ M3_F1 = 10
 M4_T = 3
 M4_T2 = M4_T * M4_T
 BUCKETS = 32
+M5_T = None  # learn.resp.m5_t; structural. None fails closed until the selected threshold is reviewed.
 
 H = 4  # learn.resp.h: the forward window (addendum 03 section 3); structural like BUCKETS, never learned. Fallback by ruling: H = 1
 K_ADMIT = 4  # K: the earlier points the admission reads (section 5, A1); an estimator safety clamp, never learned
@@ -150,7 +153,7 @@ MEASURE_HOLD = True
 PHI_CLAMP = 3000
 MICRO = 10 ** 6
 STATE_ROOT = "learn_council_state"
-STATE_VERSION = 2  # A6: version 1 (step 4, bf493b35) is refused, never read as this format
+STATE_VERSION = 3  # A6: version 2 and earlier are refused, never read as this format
 REFUSE_EXIT_CODE = 5  # fit_learn_all.main's refusal exit code; a driver maps StateRefused to it (K3)
 
 RATE_DEN = 25
@@ -276,24 +279,25 @@ def contract_identity(value):
 
 
 def contract_matches(expected, recorded):
-    """A record's feature contract matches the fitter's when the sha256 agrees and, when both name one, the version agrees. No expected
-    contract = every record matches; an expected contract and a record without a readable one = no match (no slope row)."""
+    """No expected contract preserves legacy A. A specified contract must have the same explicit version and hash on both sides."""
     if expected is None:
         return True
-    if recorded is None:
+    if recorded is None or expected[0] is None or recorded[0] is None:
         return False
-    return expected[1] == recorded[1] and (expected[0] is None or recorded[0] is None or expected[0] == recorded[0])
+    return expected[1] == recorded[1] and expected[0] == recorded[0]
 
 
 def phi_of(map_features, contract):
-    """Build choice 2: phi_j = clamp(RoundHalfAway((v_j - c_j) x 1000, s_j), -3000, 3000); a missing or absent field gives 0.
-    contract entries are (name, c_j, s_j, index): index = the feature's position in the record's map_features list (the feature contract's
-    order). Returns () for an empty contract, None when a non-empty contract has no usable feature list (no slope row)."""
+    """Normalize present fields; no present field means no phi, not evidence of a zero map.
+
+    Empty contract remains (); absent individual fields remain zero when at least one field is observed.
+    """
     if not contract:
         return ()
     if not isinstance(map_features, list):
         return None
     out = []
+    any_present = False
     for (name, center, spread, index) in contract:
         entry = map_features[index] if index < len(map_features) else None
         if entry is None:
@@ -307,10 +311,39 @@ def phi_of(map_features, contract):
         value = entry.get("value")
         if not _is_int(value):
             return None
+        any_present = True
         out.append(max(-PHI_CLAMP, min(PHI_CLAMP, kit.round_half_away((value - center) * 1000, spread))))
-    return tuple(out)
+    return tuple(out) if any_present else None
 
 
+
+def agreed_game_phi(seats, state):
+    """One game-level vector: each supplied seat must match raw fields and presence masks.
+
+    This cannot establish that every required seat supplied a receipt; that needs the game receipt contract.
+    """
+    if not state.contract or not seats:
+        return None
+    found_phi = None
+    found_raw = None
+    for s in seats:
+        if not contract_matches(state.contract_hash, contract_identity(getattr(s, "feature_contract", None))):
+            return None
+        features = getattr(s, "map_features", None)
+        phi = phi_of(features, state.contract)
+        if phi is None:
+            return None
+        raw = []
+        for name, center, spread, index in state.contract:
+            entry = features[index] if index < len(features) else None
+            present = entry is not None and entry.get("present") is True
+            raw.append((present, entry["value"] if present else None))
+        raw = tuple(raw)
+        if found_raw is None:
+            found_raw, found_phi = raw, phi
+        elif raw != found_raw or phi != found_phi:
+            return None
+    return found_phi
 # ---------------------------------------------------------------- contexts: table, group key, lambda, fitter value
 
 def row_table(table, personality, knob):
@@ -476,7 +509,7 @@ class Layout:
 P_GAME, P_BUCKET, P_ADMITTED, P_W, P_SX, P_SS, P_Z, P_SP = range(8)
 POINT_BASE = P_SP
 
-TABLE_COUNTERS = ("games", "seat_rows", "points", "admitted", "rows", "v_mismatch", "v_range_skip", "z_skip")
+TABLE_COUNTERS = ("games", "seat_rows", "points", "admitted", "rows", "v_mismatch", "v_range_skip", "z_skip", "single_group")
 KNOB_COUNTERS = ("evidence_games", "seat_rows", "points", "admitted", "finished", "rows")
 
 
@@ -581,13 +614,14 @@ def _marker_finish(markers, games, game_key, bucket):
         del markers[game_key]
 
 
-def _cell_add(cells, bucket, w, den, nums):
-    """Add one admitted finished point (weight w, bin denominator den, Layout numerators) to its bucket's cell. Integer adds: order-free."""
+def _cell_add(cells, bucket, w, den, nums, record_point=True):
+    """Add Layout numerators to a bucket cell; only the owning point increments its count and weight."""
     cell = cells.get(bucket)
     if cell is None:
         cell = cells[bucket] = [0, 0, {}]
-    cell[0] += 1
-    cell[1] += w
+    if record_point:
+        cell[0] += 1
+        cell[1] += w
     acc = cell[2].get(den)
     if acc is None:
         cell[2][den] = list(nums)
@@ -596,7 +630,7 @@ def _cell_add(cells, bucket, w, den, nums):
             acc[i] += n
 
 
-def add_point(state, knob, g, game_key, bucket, w, sx, ss, sp, z, trace=None, game_id=None):
+def add_point(state, knob, g, game_key, bucket, w, sx, ss, sp, z, trace=None, game_id=None, admission_ss=None):
     """One point (game, group) arrives: g = the group key (g[0] is its table), game_key = the knob's evidence-game ordinal of the game (a fresh
     ordinal per game; the driver passes ks.evidence_games), bucket = bucket_of(game id), w = sum omega, sx / ss / sp = the omega-weighted sums
     of x, sigma_pm and the phi columns (with seq when the state has the trend column), z = Z_int of the group before the game.
@@ -607,7 +641,8 @@ def add_point(state, knob, g, game_key, bucket, w, sx, ss, sp, z, trace=None, ga
     layout = state.layout
     sp = tuple(sp)
     if not (_is_int(game_key) and game_key > 0 and _is_int(bucket) and 0 <= bucket < BUCKETS and _is_int(w) and w > 0 and _is_int(sx)
-            and _is_int(ss) and _is_int(z) and len(sp) == layout.d and all(_is_int(p) for p in sp)):
+            and _is_int(ss) and _is_int(z) and len(sp) == layout.d and all(_is_int(p) for p in sp)
+            and (admission_ss is None or _is_int(admission_ss))):
         raise ValueError("a point is (game ordinal > 0, bucket, W > 0, int Sx, Ss, Sp[d], Z)")
     ks = state.knob(knob)
     tz = ks.table(g[0])
@@ -615,7 +650,7 @@ def add_point(state, knob, g, game_key, bucket, w, sx, ss, sp, z, trace=None, ga
     admitted = 0
     if len(gs.adm) >= 2 and abs(sum(e[1] for e in gs.adm)) <= BAND * sum(e[0] for e in gs.adm):
         admitted = 1
-    gs.adm.append([w, ss])
+    gs.adm.append([w, ss if admission_ss is None else admission_ss])
     del gs.adm[:-K_ADMIT]
     gs.ring.append([game_key, bucket, admitted, w, sx, ss, z] + list(sp))
     ks.points += 1
@@ -644,15 +679,30 @@ def _finish(state, ks, tz, gs, g, trace):
     fwd = gs.ring[:H]
     w = point[P_W]
     wf = sum(u[P_W] for u in fwd)
-    vec = [point[P_Z] * w * wf,
-           point[P_SX] * wf - w * sum(u[P_SX] for u in fwd),
-           point[P_SS] * wf - w * sum(u[P_SS] for u in fwd)]
-    for j in range(layout.d):
-        vec.append(point[P_SP + j] * wf - w * sum(u[P_SP + j] for u in fwd))
+    z = point[P_Z] * w * wf
+    x_parts = [point[P_SX] * wf] + [-w * u[P_SX] for u in fwd]
+    s_parts = [point[P_SS] * wf] + [-w * u[P_SS] for u in fwd]
+    phi = [point[P_SP + j] * wf - w * sum(u[P_SP + j] for u in fwd) for j in range(layout.d)]
+    vec = [z, sum(x_parts), sum(s_parts)] + phi
     den = w * wf * wf
     nums = layout.products(vec)
     bucket = point[P_BUCKET]
-    _cell_add(gs.cells, bucket, w, den, nums)
+    own_nums = list(nums)
+    own_nums[Layout.ZX] = z * x_parts[0]
+    own_nums[Layout.ZS] = z * s_parts[0]
+    for j, p in enumerate(phi):
+        own_nums[4 + 3 * j] = x_parts[0] * p
+        own_nums[5 + 3 * j] = s_parts[0] * p
+    _cell_add(gs.cells, bucket, w, den, own_nums)
+    for u, x_u, s_u in zip(fwd, x_parts[1:], s_parts[1:]):
+        foreign = [0] * layout.size
+        foreign[Layout.ZX] = z * x_u
+        foreign[Layout.ZS] = z * s_u
+        for j, p in enumerate(phi):
+            foreign[4 + 3 * j] = x_u * p
+            foreign[5 + 3 * j] = s_u * p
+        _cell_add(gs.cells, u[P_BUCKET], 0, den, foreign, record_point=False)
+    state.ops += H
     ks.rows += 1
     tz.rows += 1
     _marker_finish(ks.markers, ks.m1_games, point[P_GAME], bucket)
@@ -689,6 +739,17 @@ def is_evidence(seats, valid):
     return (read_any and events_any) or a_only_evidence
 
 
+def _centering_factor_base(k_t):
+    """Fail closed unless the exact table row count divides the common centring scale."""
+    if not _is_int(k_t) or k_t <= 0 or OMEGA_LCM % k_t != 0:
+        raise StateError("game centring row count must divide OMEGA_LCM")
+    return OMEGA_LCM // k_t
+
+
+def _centered_sum(factor_base, k_g, a_g, a_total):
+    """Exact integer C*A_g - (C/k_T)*k_g*A_T."""
+    return OMEGA_LCM * a_g - factor_base * k_g * a_total
+
 def apply_game_council(state, table, game_id, knob, seats, seq=None, trace=None):
     """ONE game of ONE knob: A's real step (fit_learn_all.apply_game, called exactly once, with a sink), then the council update.
 
@@ -697,6 +758,7 @@ def apply_game_council(state, table, game_id, knob, seats, seq=None, trace=None)
     ("sink", game_id, sink) per game, and add_point's "point" / "finish" entries. Returns what apply_game returns."""
     if game_id is None or knob is None or not seats:
         return fla.apply_game(table, game_id, knob, seats)
+    phi_agrees = not state.contract or agreed_game_phi(seats, state) is not None
     valid = [s for s in seats if admitted_signal(s) is not None]
     if not valid:
         return fla.apply_game(table, game_id, knob, seats)
@@ -721,6 +783,8 @@ def apply_game_council(state, table, game_id, knob, seats, seq=None, trace=None)
         t_name = row_table(table, s.personality, knob)
         g = group_key(t_name, s)
         present.setdefault(t_name, {}).setdefault(g, group_scopes(s))
+        if not phi_agrees:
+            continue  # preserve present groups for the A-only Z bookkeeping
         sp = sigma_pm(s)
         if sp is None or getattr(s, "events", None) is None or getattr(s, "read", None) is not True:
             continue
@@ -780,10 +844,11 @@ def apply_game_council(state, table, game_id, knob, seats, seq=None, trace=None)
         ops += 1
         pt = points.get(g)
         if pt is None:
-            pt = points[g] = [0, 0, 0, [0] * d, z]
+            pt = points[g] = [0, 0, 0, [0] * d, z, 0]
         pt[0] += omega
         pt[1] += omega * x
         pt[2] += omega * sp
+        pt[5] += 1
         for j, p in enumerate(cols):
             pt[3][j] += omega * p
         ks.seat_rows += 1
@@ -791,9 +856,25 @@ def apply_game_council(state, table, game_id, knob, seats, seq=None, trace=None)
         if trace is not None:
             trace.append(("row", game_id, g, b, omega, x, z, sp, cols))
     state.ops += ops
-    for g in sorted(points):
-        w, sx, ss, sp_sums, z = points[g]
-        add_point(state, knob, g, game_key, b, w, sx, ss, sp_sums, z, trace=trace, game_id=game_id)
+    by_table = {}
+    for g, pt in points.items():
+        by_table.setdefault(g[0], []).append((g, pt))
+    for t_name in sorted(by_table):
+        table_points = sorted(by_table[t_name], key=lambda item: item[0])
+        if len(table_points) == 1:
+            ks.table(t_name).single_group += 1
+            continue
+        k_t = sum(pt[5] for _g, pt in table_points)
+        factor_base = _centering_factor_base(k_t)
+        total_sx = sum(pt[1] for _g, pt in table_points)
+        total_ss = sum(pt[2] for _g, pt in table_points)
+        total_sp = [sum(pt[3][j] for _g, pt in table_points) for j in range(d)]
+        for g, pt in table_points:
+            sx = _centered_sum(factor_base, pt[5], pt[1], total_sx)
+            ss = _centered_sum(factor_base, pt[5], pt[2], total_ss)
+            sp = tuple(_centered_sum(factor_base, pt[5], pt[3][j], total_sp[j]) for j in range(d))
+            add_point(state, knob, g, game_key, b, pt[0], sx, ss, sp, pt[4], trace=trace, game_id=game_id,
+                      admission_ss=pt[2])
 
     # E1 bookkeeping (build choice 5): every counted game adds to the table totals; a game that held a g seat adds to g's own totals.
     ops = 0
@@ -876,8 +957,7 @@ def _partialled(sums, layout):
 
 
 def _partialled_xx(sums, layout):
-    """Fable H3 (c682d079), diagnostics only: S_xx with the phi_f (and seq_f) columns partialled out, S_xx - b_x' A^-1 b_x; None when the
-    phi_f system is singular. M2 and the shrinkage keep the plain S_xx (addendum 03 section 7, accepted by Fable)."""
+    """S_xx with the phi_f (and seq_f) columns partialled out, S_xx - b_x' A^-1 b_x; None when the phi_f system is singular."""
     xx = sums[layout.xx]
     d = layout.d
     if d == 0:
@@ -892,6 +972,36 @@ def _partialled_xx(sums, layout):
     return xx - sum(p * q for p, q in zip(bx, sol[0]))
 
 
+def _phi_support(layout, contract, trend, fractions):
+    names = [entry[0] for entry in contract] + (["seq"] if trend else [])
+    pair_index = {pair: i for i, pair in enumerate(layout.pairs)}
+    kept, dropped, thin = [], [], []
+    for j, name in enumerate(names):
+        diagonal = 3 + 3 * layout.d + pair_index[(j, j)]
+        support = sum(1 for sums in fractions.values() if sums[diagonal] > 0)
+        if support >= 2:
+            kept.append(j)
+        elif support == 1:
+            thin.append(name)
+        else:
+            dropped.append(name)
+    return kept, dropped, thin
+
+
+def _project_sums(sums, layout, kept, projected):
+    out = [0] * projected.size
+    out[:3] = sums[:3]
+    pair_index = {pair: i for i, pair in enumerate(layout.pairs)}
+    for new_j, old_j in enumerate(kept):
+        for field in range(3):
+            out[3 + 3 * new_j + field] = sums[3 + 3 * old_j + field]
+    for n, (i, j) in enumerate(projected.pairs):
+        old_pair = pair_index[(kept[i], kept[j])]
+        out[3 + 3 * projected.d + n] = sums[3 + 3 * layout.d + old_pair]
+    out[projected.xx] = sums[layout.xx]
+    return out
+
+
 def _jackknife_variance(values):
     g = len(values)
     mean = sum(values, Fraction(0)) / g
@@ -899,7 +1009,7 @@ def _jackknife_variance(values):
 
 
 REASON_ORDER = ("no_rows", "phi_singular", "undefined", "M1", "M2", "phi_singular_leave_out", "undefined_leave_out", "undefined_variance",
-                "variance_not_evaluated", "M3", "M4")
+                "variance_not_evaluated", "M3", "M4", "M5")
 
 
 def _ratios(sums, layout):
@@ -913,7 +1023,7 @@ def _ratios(sums, layout):
     return (-szs / szx, szx / szz), part
 
 
-def evaluate(state, knob, s0=S0_DEFAULT, tables=None, jackknife=True, hold=None):
+def evaluate(state, knob, s0=S0_DEFAULT, tables=None, jackknife=True, hold=None, m5_t=None):
     """The slope estimate of one knob from the bucket sums of the admitted finished points: pooled over every table (tables=None, the "*"
     row), or over ONE table (tables=[name], K2). All values exact.
 
@@ -930,8 +1040,9 @@ def evaluate(state, knob, s0=S0_DEFAULT, tables=None, jackknife=True, hold=None)
     s0 = Fraction(s0)
     layout = state.layout
     size = layout.size
-    res = {"measured": False, "reason": None, "reasons": [], "rows": 0, "points": 0, "admitted": 0, "games": 0, "buckets": 0,
+    res = {"measured": False, "reason": None, "reasons": [], "rows": 0, "points": 0, "admitted": 0, "games": 0, "buckets": 0, "m1_buckets": 0,
            "kappa_hat": None, "pi_hat": None, "vj_kappa": None, "vj_pi": None, "f1": None, "s_zz": None, "s_xx": None, "s_xx_partialled": None,
+           "m5_q": None,
            "kappa_used": KAPPA_MAX, "raw": {}}
     ks = state.knobs.get(knob)
     by_bucket = {}
@@ -964,25 +1075,33 @@ def evaluate(state, knob, s0=S0_DEFAULT, tables=None, jackknife=True, hold=None)
     res["rows"] = rows
     res["games"] = games
     res["buckets"] = len(by_bucket)
+    m1_buckets = sum(1 for acc in by_bucket.values() if acc[0] > 0)
+    res["m1_buckets"] = m1_buckets
+    reasons = []
+    frac = {b: _bin_fractions(by_bucket[b][2], size) for b in sorted(by_bucket)}
+    kept, phi_dropped, phi_dropped_thin = _phi_support(layout, state.contract, state.trend, frac)
+    phi_names = [entry[0] for entry in state.contract] + (["seq"] if state.trend else [])
+    res["phi_kept"] = [phi_names[j] for j in kept]
+    res["phi_dropped"] = phi_dropped
+    res["phi_dropped_thin"] = phi_dropped_thin
     if rows == 0:
         res["reason"] = "no_rows"
         res["reasons"] = ["no_rows"]
         return res
-
-    reasons = []
-    frac = {b: _bin_fractions(by_bucket[b][2], size) for b in sorted(by_bucket)}
     total = [Fraction(0)] * size
     for b in sorted(frac):
         for i in range(size):
             total[i] += frac[b][i]
     res["raw"]["sums"] = total
-    s_xx = total[layout.xx] / (OMEGA_LCM * MICRO * MICRO)
+    eval_layout = Layout(len(kept))
+    eval_total = _project_sums(total, layout, kept, eval_layout)
+    s_xx = total[layout.xx] / (OMEGA_LCM * OMEGA_LCM * OMEGA_LCM * MICRO * MICRO)
     res["s_xx"] = s_xx
     res["raw"]["s_xx"] = total[layout.xx]
-    pxx = _partialled_xx(total, layout)
+    pxx = _partialled_xx(eval_total, eval_layout)
     if pxx is not None:
-        res["s_xx_partialled"] = pxx / (OMEGA_LCM * MICRO * MICRO)
-    ratios, part = _ratios(total, layout)
+        res["s_xx_partialled"] = pxx / (OMEGA_LCM * OMEGA_LCM * OMEGA_LCM * MICRO * MICRO)
+    ratios, part = _ratios(eval_total, eval_layout)
     kappa_raw = pi_raw = None
     if part is not None:
         szz, szx, szs = part
@@ -993,11 +1112,12 @@ def evaluate(state, knob, s0=S0_DEFAULT, tables=None, jackknife=True, hold=None)
     else:
         kappa_raw, pi_raw = ratios
         res["kappa_hat"] = kappa_raw * MICRO
-        res["pi_hat"] = pi_raw * D
+        res["pi_hat"] = pi_raw * D / OMEGA_LCM
         res["raw"].update({"kappa": kappa_raw, "pi": pi_raw})
-    if games < M1_GAMES or rows < M1_ROWS or len(by_bucket) < M1_BUCKETS:
+    if games < M1_GAMES or rows < M1_ROWS or m1_buckets < M1_BUCKETS:
         reasons.append("M1")
-    if s_xx < M2_FLOOR or s_xx < 2 * s0:  # A5: the two lines are equal today
+    decision_xx = res["s_xx_partialled"]
+    if decision_xx is not None and (decision_xx < M2_FLOOR or decision_xx < 2 * s0):  # A5: the two lines are equal today
         reasons.append("M2")
 
     if jackknife and kappa_raw is not None and len(by_bucket) >= 2:
@@ -1005,7 +1125,8 @@ def evaluate(state, knob, s0=S0_DEFAULT, tables=None, jackknife=True, hold=None)
         failed = None
         for b in sorted(by_bucket):
             rest = [t - f for t, f in zip(total, frac[b])]
-            got, _part_b = _ratios(rest, layout)
+            rest_eval = _project_sums(rest, layout, kept, eval_layout)
+            got, _part_b = _ratios(rest_eval, eval_layout)
             leave_out[b] = got
             if isinstance(got, str) and failed is None:
                 failed = got + "_leave_out"
@@ -1017,7 +1138,7 @@ def evaluate(state, knob, s0=S0_DEFAULT, tables=None, jackknife=True, hold=None)
             vp = _jackknife_variance([leave_out[b][1] for b in sorted(leave_out)])
             res["raw"].update({"vj_kappa": vk, "vj_pi": vp})
             res["vj_kappa"] = vk * MICRO * MICRO
-            res["vj_pi"] = vp * D * D
+            res["vj_pi"] = vp * D * D / (OMEGA_LCM * OMEGA_LCM)
             if vk == 0 or vp == 0:
                 reasons.append("undefined_variance")
             else:
@@ -1029,6 +1150,16 @@ def evaluate(state, knob, s0=S0_DEFAULT, tables=None, jackknife=True, hold=None)
     elif kappa_raw is not None:
         reasons.append("undefined_variance" if jackknife else "variance_not_evaluated")
 
+    m5_threshold = M5_T if m5_t is None else m5_t
+    if m5_threshold is not None and (not _is_int(m5_threshold) or m5_threshold <= 0):
+        raise ValueError("m5_t must be None or a positive integer")
+    if kappa_raw is not None:
+        vj_kappa = res["raw"].get("vj_kappa")
+        if vj_kappa is not None and vj_kappa > 0:
+            res["m5_q"] = kappa_raw * kappa_raw / vj_kappa
+            res["raw"]["m5_q"] = res["m5_q"]
+    if m5_threshold is None or res["m5_q"] is None or res["m5_q"] < m5_threshold * m5_threshold:
+        reasons.append("M5")
     reasons = [r for r in REASON_ORDER if r in reasons]
     if not reasons and (MEASURE_HOLD if hold is None else hold):
         reasons = ["hold"]
@@ -1036,7 +1167,7 @@ def evaluate(state, knob, s0=S0_DEFAULT, tables=None, jackknife=True, hold=None)
     res["reason"] = reasons[0] if reasons else None
     if not reasons:
         res["measured"] = True
-        f = res["kappa_hat"] * (s_xx + s0) / s_xx
+        f = res["kappa_hat"] * (decision_xx + s0) / decision_xx
         res["kappa_used"] = max(KAPPA_MIN, min(KAPPA_MAX, kit.round_half_away(f.numerator, f.denominator)))
     return res
 
@@ -1061,14 +1192,16 @@ def diagnostics(state, knob, s0=S0_DEFAULT):
             picked = [ks.tables[name]]
         row = {"table": "*" if name is None else name, "knob": knob,
                "games_in_z": sum(tz.games for tz in picked),
+                "single_group": sum(tz.single_group for tz in picked),
                "v_mismatch": sum(tz.v_mismatch for tz in picked),
                "v_range_skip": sum(tz.v_range_skip for tz in picked),
                "z_skip": sum(tz.z_skip for tz in picked),
                "seat_rows": sum(tz.seat_rows for tz in picked),
                "points": res["points"], "admitted": res["admitted"],
-               "rows": res["rows"], "games": res["games"], "buckets": res["buckets"],
+               "phi_kept": res["phi_kept"], "phi_dropped": res["phi_dropped"], "phi_dropped_thin": res["phi_dropped_thin"],
+               "rows": res["rows"], "games": res["games"], "buckets": res["buckets"], "m1_buckets": res["m1_buckets"],
                "s_zz_micro": _milli(res["s_zz"], MICRO), "s_xx_micro": _milli(res["s_xx"], MICRO),
-               "s_xx_partialled_micro": _milli(res["s_xx_partialled"], MICRO), "f1_milli": _milli(res["f1"]),
+               "s_xx_partialled_micro": _milli(res["s_xx_partialled"], MICRO), "m5_q_micro": _milli(res["m5_q"], MICRO), "f1_milli": _milli(res["f1"]),
                "kappa_hat_pm": _milli(res["kappa_hat"], 1), "measured": res["measured"], "reason": res["reason"],
                "kappa_used": res["kappa_used"]}
         out.append(row)
@@ -1096,7 +1229,7 @@ def _seq_tree(items):
 def _state_tree(state):
     contract = {"%03d" % i: {"name": n, "c": c, "s": s, "index": x} for i, (n, c, s, x) in enumerate(state.contract)}
     config = {"band": BAND, "buckets": BUCKETS, "contract": contract, "d_lambda_lcm": LAMBDA_LCM, "h": H, "k": K_ADMIT, "lag": LAG,
-              "omega_lcm": OMEGA_LCM, "rate_den": RATE_DEN, "scale": fla.SCALE, "trend": 1 if state.trend else 0}
+              "omega_lcm": OMEGA_LCM, "rate_den": RATE_DEN, "scale": fla.SCALE, "trend": 1 if state.trend else 0, "centred": 1}
     if state.contract_hash is not None:
         config["contract_sha256"] = state.contract_hash[1]
         if state.contract_hash[0] is not None:
@@ -1301,6 +1434,8 @@ def _state_from_body(body):
     constants = tuple(config.get(k) for k in ("buckets", "omega_lcm", "d_lambda_lcm", "rate_den", "scale", "h", "k", "band", "lag"))
     if constants != (BUCKETS, OMEGA_LCM, LAMBDA_LCM, RATE_DEN, fla.SCALE, H, K_ADMIT, BAND, LAG):
         raise StateRefused("the state was written under other constants (buckets, omega, lambda LCM, rate, scale, H, K, band or lag)")
+    if config.get("centred") != 1:
+        raise StateRefused("the state was written without game centring")
     contract = [(e["name"], e["c"], e["s"], e["index"]) for _k, e in sorted(_need_dict(config.get("contract", {}), "contract").items())]
     identity = None
     if "contract_sha256" in config:
@@ -1371,7 +1506,11 @@ def _state_from_body(body):
                 bins = {}
                 for dtext, nums in _need_dict(cb["bins"], gw + ".bins").items():
                     bins[_positive_key(dtext, gw + ".bins")] = _need_ints(nums, gw + ".bins", layout.size)
-                gs.cells[b] = [_need_int(cb["n"], gw + ".n", 1), _need_int(cb["w"], gw + ".w", 1), bins]
+                count = _need_int(cb["n"], gw + ".n", 0)
+                weight = _need_int(cb["w"], gw + ".w", 0)
+                if (count == 0) != (weight == 0):
+                    raise StateError("%s.cells: point count and weight must both be zero or both be positive" % gw)
+                gs.cells[b] = [count, weight, bins]
         # K1: every marker counts exactly the admitted ring points of its game (per knob and per table).
         if {k: m[1] for k, m in ks.markers.items()} != expect_knob:
             raise StateError("%s: the game markers disagree with the point rings (K1)" % where)

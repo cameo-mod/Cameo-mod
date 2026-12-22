@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -78,6 +79,59 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(taken, Has.Count.EqualTo(1));
 			reference.Next(4000);
 			Assert.That(rng.Next(1000000), Is.EqualTo(reference.Next(1000000)), "one draw for the first entry only");
+		}
+
+		[TestCase(0)]
+		[TestCase(1)]
+		[TestCase(5)]
+		[TestCase(811)]
+		public void WeightedOrderMatchesLegacyDrawsAndRngState(int count)
+		{
+			var weights = Enumerable.Range(0, count).Select(i => i % 7 == 0 ? -1 : i % 11 == 0 ? int.MaxValue : i * 13 + 1).ToArray();
+			for (var seed = 0; seed < 8; seed++)
+			{
+				foreach (var length in new[] { 0, Math.Min(3, count), count })
+				{
+					var expected = new MersenneTwister(seed);
+					var actual = new MersenneTwister(seed);
+					Assert.That(ModeBias.WeightedIndexOrder(weights, actual).Take(length),
+						Is.EqualTo(LegacyWeightedOrder(weights, expected).Take(length).ToArray()), $"seed {seed}, prefix {length}");
+					Assert.That(actual.TotalCount, Is.EqualTo(expected.TotalCount));
+					Assert.That(actual.Next(), Is.EqualTo(expected.Next()));
+				}
+			}
+		}
+
+		static IEnumerable<int> LegacyWeightedOrder(int[] weights, MersenneTwister rng)
+		{
+			var remaining = weights.Select((weight, index) => (Index: index, Weight: Math.Clamp(weight, 1, 1_000_000))).ToList();
+			while (remaining.Count > 0)
+			{
+				var draw = rng.Next(remaining.Sum(x => x.Weight));
+				var position = 0;
+				while (draw >= remaining[position].Weight)
+					draw -= remaining[position++].Weight;
+
+				var winner = remaining[position].Index;
+				remaining.RemoveAt(position);
+				yield return winner;
+			}
+		}
+
+		[Test]
+		public void FirstCopyRuleKeepsOrdinalAndDuplicateSemantics()
+		{
+			var snapshot = Snap(null);
+			const BaseBuildStage Stage = BaseBuildStage.S5CoreOnce;
+			var fractions = new Dictionary<string, int> { ["aa"] = 4, ["bb"] = 0 };
+			snapshot.Fractions = fractions.ToFrozenDictionary();
+			Assert.That(BuildingPickArbiter.RuleOf(Stage, snapshot, "aa"), Is.EqualTo(BuildingRule.FirstCopyListed));
+			Assert.That(BuildingPickArbiter.RuleOf(Stage, snapshot, "bb"), Is.EqualTo(BuildingRule.FirstCopyTechDepth));
+
+			snapshot.Fractions = fractions.ToFrozenDictionary(StringComparer.OrdinalIgnoreCase);
+			Assert.That(BuildingPickArbiter.RuleOf(Stage, snapshot, "AA"), Is.EqualTo(BuildingRule.FirstCopyTechDepth));
+			snapshot.Fractions = new[] { KeyValuePair.Create("aa", 0), KeyValuePair.Create("aa", 4) };
+			Assert.That(BuildingPickArbiter.RuleOf(Stage, snapshot, "aa"), Is.EqualTo(BuildingRule.FirstCopyListed));
 		}
 
 		[Test]
@@ -226,7 +280,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(wiring, Does.Contain("if (baseBuilder.MbAntiRushArmed && AntiRushSetOn && AntiRushWantedNow())"), "no anti-rush bias without the S4 set");
 			Assert.That(wiring, Does.Contain("bool AntiRushWantedNow() => EarlyDefenceWanted();"), "S4's wanting test (CONSOLIDATE-03 P1 (a): the one early-defence test)");
 			Assert.That(wiring, Does.Contain("if (baseBuilder.MbOpeningArmed && s.OpeningActive)"));
-			Assert.That(wiring, Does.Contain("return values.Compose(ids);"));
+			Assert.That(wiring, Does.Contain("milli = ModeBias.Combine(milli, values.Get(id), values.Cap);"));
 			Assert.That(wiring, Does.Contain("if (profiles.Count == 0)\n\t\t\t\treturn null;"), "null while no trigger holds");
 
 			var module = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");

@@ -117,7 +117,7 @@ namespace OpenRA.Mods.Cameo.Test
 			// The fallback block ends where PLACE-ANYWHERE-GAP-01's verdict test begins (it used to be the next `if (location == null)`; PROTOSS-STALL-FIX-01 and the gap verdict now sit between).
 			var end = manager.IndexOf("if (preferredIncomplete && location == null && !PlaceGapVerdictIsFinal)", gate + 1, StringComparison.Ordinal);
 			var block = manager.Substring(gate, end - gate);
-			Assert.That(block, Does.Contain("PlaceAnywhereSearch(currentBuilding.Item"));
+			Assert.That(block, Does.Contain("PlaceAnywhereSearch(currentBuilding"));
 			Assert.That(block, Does.Contain("location = anywhere.Cell;"));
 			Assert.That(block, Does.Not.Contain("Cancel").And.Not.Contain("Fragile"));
 		}

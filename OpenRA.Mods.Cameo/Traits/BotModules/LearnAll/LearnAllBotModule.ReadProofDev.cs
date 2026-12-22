@@ -18,7 +18,7 @@ using OpenRA.Mods.CA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
-	public partial class LearnAllBotModule : IBotLearnReadNotes
+	public partial class LearnAllBotModule : IBotLearnShiftedReadNotes
 	{
 		/// <summary>Bound on distinct knobs noted per seat (the registry holds about 190 rows); further keys only count as overflow.</summary>
 		internal const int ReadNoteKeyCap = 512;
@@ -34,9 +34,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public int FirstTick;
 			public int LastTick;
 
-			// Set only when the read came through RefineryLearn.Resolve; direct TryResolvePermille readers have no prior here.
+			// The resolver supplies native bounds and values. A shifted read also carries its configured offset.
 			public bool HasResolved;
 			public int Prior;
+			public int PriorShift;
 			public int Min;
 			public int Max;
 			public int Resolved;
@@ -73,7 +74,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			note.LastTick = tick;
 		}
 
-		void IBotLearnReadNotes.NoteResolved(string knob, int prior, int min, int max, int value, bool clampHit)
+		void IBotLearnReadNotes.NoteResolved(string knob, int prior, int min, int max, int value, bool clampHit) =>
+			RecordResolved(knob, prior, min, max, value, clampHit, 0);
+
+		void IBotLearnShiftedReadNotes.NoteShiftedResolved(string knob, int prior, int min, int max, int value, bool clampHit, int shift) =>
+			RecordResolved(knob, prior, min, max, value, clampHit, shift);
+
+		void RecordResolved(string knob, int prior, int min, int max, int value, bool clampHit, int shift)
 		{
 			// TryResolvePermille noted the read first; no note = the gate refused (module off or ablated), so nothing was read.
 			if (knob == null || !readNotes.TryGetValue(knob, out var note))
@@ -84,6 +91,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			note.HasResolved = true;
 			note.Prior = prior;
+			note.PriorShift = shift;
 			note.Min = min;
 			note.Max = max;
 			note.Resolved = value;

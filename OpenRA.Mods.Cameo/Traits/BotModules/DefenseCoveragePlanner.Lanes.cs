@@ -77,6 +77,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			laneShare = RefineryLearn.Resolve(laneKnobs, "def_lanes.split", Info.LaneSharePercent, 0, 100);
 			laneAllyShare = RefineryLearn.Resolve(laneKnobs, "def_lanes.ally_share", Info.LaneAllySharePercent, 0, 100);
 			laneSpread = RefineryLearn.Resolve(laneKnobs, "def_lanes.spread", Info.LaneSpreadPermille, 0, 2000);
+			if (LocalSites)
+			{
+				entryWeight = RefineryLearn.Resolve(laneKnobs, "def_lanes.entry_weight", Info.EntryWeightPercent, 25, 300);
+				secondSide = RefineryLearn.Resolve(laneKnobs, "def_lanes.second_side", Info.SecondSidePercent, 0, 100);
+				expansionUrgency = RefineryLearn.Resolve(laneKnobs, "def_lanes.expansion_urgency", Info.ExpansionUrgencyPercent, 100, 300);
+			}
+
 			if (laneMember != null)
 				laneMember.DecayPermille = laneDecay;
 
@@ -112,6 +119,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var home = player.HomeLocation;
 			laneMember = laneBoard.Join(player.InternalName, lanes, home.X, home.Y, laneDecay, Info.LaneDecayIntervalTicks, () => player.WinState == WinState.Lost);
 			laneMember.Sync = DrainLaneFeed;
+			if (Info.LocalDefenseSites)
+			{
+				laneMember.LocalEntry = TeamEntry;
+				laneMember.MirrorPlacement = lane => shadowLanes?.NotePlaced(lane);
+			}
 		}
 
 		// M3-b S3c: the feed is armed for this owner: the owner's writer is on (DangerFeed01) and this reader's switch is on. Resolved once.
@@ -180,6 +192,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Observed only: the bearing of an attacker the bot can see, else the bearing of the building that was hit.
 			var home = player.HomeLocation;
 			var seen = ev.AttackerInWorld && ev.AttackerVisibleToVictimOwner;
+			if (UseObservation(seen, DangerFeedParity.Verify) && LocalSites)
+				ObserveLocal(ev.VictimCell, ev.AttackerCenterCell, ev.Tick);
 			var toAttacker = seen ? ev.AttackerCenterCell - home : CVec.Zero;
 			var toBuilding = ev.VictimCell - home;
 			var bucket = DefenseLanes.OriginBucket(seen, toAttacker.X, toAttacker.Y, toBuilding.X, toBuilding.Y, Info.LaneBuckets);
@@ -216,6 +230,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Observed only: the bearing of an attacker the bot can see, else the bearing of the building that was hit.
 			var home = player.HomeLocation;
 			var seen = attacker.IsInWorld && attacker.CanBeViewedByPlayer(player);
+			if (UseObservation(seen, false) && LocalSites)
+				ObserveLocal(self.Location, world.Map.CellContaining(attacker.CenterPosition), world.WorldTick);
 			var toAttacker = seen ? world.Map.CellContaining(attacker.CenterPosition) - home : CVec.Zero;
 			var toBuilding = self.Location - home;
 			var bucket = DefenseLanes.OriginBucket(seen, toAttacker.X, toAttacker.Y, toBuilding.X, toBuilding.Y, Info.LaneBuckets);
@@ -333,7 +349,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (lanes == null || !LanesArmed)
 				return null;
 
-			return [new MiniYamlNode(SavedLanes.SaveKey, SavedLanes.Encode(lanes.Save(laneSplit)))];
+			var result = new List<MiniYamlNode> { new MiniYamlNode(SavedLanes.SaveKey, SavedLanes.Encode(lanes.Save(laneSplit))) };
+			if (LocalSites)
+				result.Add(new MiniYamlNode(LocalSaveKey, SaveLocal()));
+			return result;
 		}
 
 		void IGameSaveTraitData.ResolveTraitData(Actor self, MiniYaml data)
@@ -349,6 +368,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			RefreshLaneKnobs();
 			EnsureLanes();
 			lanes.Restore(state, laneSplit);
+			if (LocalSites && data.NodeWithKeyOrDefault(LocalSaveKey) is MiniYamlNode local)
+				RestoreLocal(local.Value.Value);
 			if (DangerFeedParity.Verify)
 			{
 				shadowLanes ??= new DefenseLanes(Info.LaneBuckets);

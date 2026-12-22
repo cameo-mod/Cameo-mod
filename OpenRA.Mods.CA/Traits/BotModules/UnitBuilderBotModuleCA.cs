@@ -23,6 +23,10 @@ namespace OpenRA.Mods.CA.Traits
 	[Desc("Controls AI unit production.")]
 	public class UnitBuilderBotModuleCAInfo : ConditionalTraitInfo
 	{
+#if CAMEO_DEV_LOGGING
+		[Desc("DEV-only partial queue reason receipts; default off.")]
+		public readonly bool QueueReasonMatrix = false;
+#endif
 		// TODO: Investigate whether this might the (or at least one) reason why bots occasionally get into a state of doing nothing.
 		// Reason: If this is less than SquadSize, the bot might get stuck between not producing more units due to this,
 		// but also not creating squads since there aren't enough idle units.
@@ -169,6 +173,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("PROD-FIX-01 F-F: the pass-level ProductionMinCashRequirement floor no longer ends the unit pass or the category sweep; an affordable unit is",
 			"still built (the batch bank and the reserve gate still apply). Gated by SwitchCondition; row pb_no_unit_floor.")]
 		public readonly bool NoUnitFloor = false;
+		[Desc("Retire the owner cash-saving vetoes. Preserve upfront payment and non-cash admission rules.")]
+		public readonly bool RemoveSavingCashHolds = false;
+
 
 		[Desc("INFANTRY-IDLE-01: the queue types the idle floor serves.")]
 		public readonly string[] IdleQueueFloorQueues = { "Infantry", "RAInfantry", "SCZergInfantry" };
@@ -824,6 +831,9 @@ namespace OpenRA.Mods.CA.Traits
 		// B6 (M8 addendum 06/07/09): the unit-pass cash gates are off while this is true. The switch lives on the base builder
 		// (BaseBuilderBotModuleCAInfo.UnitAdmissionB6, armed in BaseBuilderBotModuleCA@generic); no base builder = off = today.
 		bool B6On => baseBuilder != null && baseBuilder.UnitAdmissionB6On;
+		AblationLatch ablateCashReserveRemoval;
+		bool CashReserveRemovalOn => Info.RemoveSavingCashHolds && !ablateCashReserveRemoval.Off(player, AblationIds.CashReserveRemoval);
+
 
 		// ABLATE-01 hooks (DEV-only provider; absent in release = always on): one cached answer per row.
 		AblationLatch ablateFairProducer, ablateRoleMix, ablateDerivedWeights, ablateQueueDepth, ablateRecovery, ablateUpgradeService, ablateUpgradeBuildingAddons, ablateUpgradeOnce, ablateCapturerStrict, ablateCapturerWorkers, ablateUnitMixCapturer;
@@ -1239,13 +1249,25 @@ namespace OpenRA.Mods.CA.Traits
 
 		int CapturerAllowance()
 		{
-			if (capturerAllowanceTick == world.WorldTick)
-				return capturerAllowanceCached;
+			if (capturerAllowanceTick != world.WorldTick)
+			{
+				capturerAllowanceTick = world.WorldTick;
+				capturerAllowanceProvider ??= player.PlayerActor
+					.TraitsImplementing<IBotCapturerTargetAllowance>().FirstEnabledTraitOrDefault();
+				capturerAllowanceCached = capturerAllowanceProvider?.CapturerTargetAllowance ?? 0;
+			}
 
-			capturerAllowanceTick = world.WorldTick;
-			capturerAllowanceProvider ??= player.PlayerActor
-				.TraitsImplementing<IBotCapturerTargetAllowance>().FirstEnabledTraitOrDefault();
-			return capturerAllowanceCached = capturerAllowanceProvider?.CapturerTargetAllowance ?? 0;
+			// Cache only real targets. A scout death or completion can close the floor within the tick.
+			return ScoutAllowance(capturerAllowanceCached, capturerAllowanceCached == 0 &&
+				capturerAllowanceProvider?.CapturerScoutOpportunity == true, TicksSinceLastCapturerCompletion(), EngineerCompletionInterval);
+		}
+
+		public static int ScoutAllowance(int known, bool opportunity, int elapsed, int interval)
+		{
+			if (known != 0 || !opportunity || (elapsed >= 0 && elapsed < interval))
+				return known;
+
+			return 1;
 		}
 
 		// S1b: capturers sitting in our own production queues — one in production at a time.
@@ -1325,7 +1347,8 @@ namespace OpenRA.Mods.CA.Traits
 			techTree = self.Owner.PlayerActor.TraitOrDefault<TechTree>();
 
 			// PROD-FIX-02 D (Fable 237873a4 N4, Orchestrator GO; USER perf rule: static work at load): the unlock set is a rules scan, built here, never mid-game.
-			if (Info.UpgradeArmyFloorExit)
+			// TECH-UPGRADE-01: the upgrade service orders its items by it, so it is built for the service too.
+			if (Info.UpgradeService || Info.UpgradeArmyFloorExit)
 				UpgradeUnlockRequired();
 
 			// UB-PICK-FU-01 (c): the aircraft and Buildable facts of every actor type are read once here, at load; the ruleset is fixed for a game.
@@ -1835,6 +1858,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (held)
 			{
+#if CAMEO_DEV_LOGGING
+				if (Info.QueueReasonMatrix)
+					QueueReasonObserve(null, "global_hold", "global_owner_hold", null, -1, -1, false, false);
+#endif
 				NoteProductionGate("held", firstVoter: firstPauseVoter);
 				return;
 			}
@@ -1928,7 +1955,7 @@ namespace OpenRA.Mods.CA.Traits
 				// Don't produce if we don't have enough cash
 				// PROD-FIX-01 F-F: pb_no_unit_floor lets an affordable unit through whatever the bank (the batch still gates the spend).
 				var noUnitFloor = NoUnitFloorOn;
-				if (!noUnitFloor && CashLedger.Bank(playerResources) < BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean))
+				if (!CashReserveRemovalOn && !noUnitFloor && CashLedger.Bank(playerResources) < BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean))
 				{
 					NoteProductionGate("cash_floor", BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean));
 					return;
@@ -2001,7 +2028,7 @@ namespace OpenRA.Mods.CA.Traits
 							// while the bank stays at/above the tier bar the MaximiseProductionCash break is skipped.
 							// B6 (addendum 07:23): the saturation verdict reads live cash on the armed path, never the virtual bank.
 							var saturated = ProductionSaturationCA.Saturated(
-								ProdBusyCA.SaturationBank(SatBatchOn && !B6On, CashLedger.BankLong(playerResources), batch?.BankLeft), BankSaturationThreshold);
+								ProdBusyCA.SaturationBank(SatBatchOn && !B6On && !CashReserveRemovalOn, CashLedger.BankLong(playerResources), batch?.BankLeft), BankSaturationThreshold);
 
 							// PERF: We tick only one type of valid queue at a time
 							// if AI gets enough cash, it can fill all of its queues with enough ticks
@@ -2011,7 +2038,7 @@ namespace OpenRA.Mods.CA.Traits
 							// The fair path's batch nets this pass's orders; the legacy path (FairProducerService ablated, DEV only) has no batch,
 							// so its bank never drops during the pass and only the reserve-gated item checks stop spending (Sonnet LOW 2).
 							var bankNow = CashLedger.BankLong(playerResources);
-							if (ProdBusyCA.SweepStops(B6On, AllCategoriesOn, saturated, bankNow,
+							if (ProdBusyCA.SweepStops(B6On || CashReserveRemovalOn, AllCategoriesOn, saturated, bankNow,
 								BotPersonalityLeads.Scaled(MaximiseProductionCash, cashLean), batch?.BankLeft ?? bankNow,
 								noUnitFloor ? 0 : BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean)))
 							{
@@ -2195,6 +2222,7 @@ namespace OpenRA.Mods.CA.Traits
 							occupied.BusyPass = servicePass;
 #endif
 						queuedIn[queued.Item] = UpgradeQueueKey(queue);
+						TechUpgradeQueued(queued.Item, queued.RemainingCost); // TECH-UPGRADE-01 DEV: the item holding the one paid start
 						if (queued.RemainingCost > 0)
 							paidQueued++;
 					}
@@ -2217,13 +2245,18 @@ namespace OpenRA.Mods.CA.Traits
 				foreach (var pendingName in upgradeDone.PendingNames)
 					inProduction.Add(pendingName);
 
-			// MCV-PROMO-GATE-01 (row mcv_promo_gate_01): on a queue whose items spend a player point, the free slots are capped by the points not yet
-			// committed to queued or ordered point items, and an unlock is admitted only while a producer of a unit it unlocks stands (ruling A).
+			// MCV-PROMO-GATE-01 (row mcv_promo_gate_01): on a queue whose items spend a player point, a point item is offered only while a point is not yet
+			// committed to queued or ordered point items (TECH-UPGRADE-01: the queue's other items are not held by points), and an unlock is admitted only
+			// while a producer of a unit it unlocks stands (ruling A).
 			var promoOn = McvPromoGateOn;
 			if (promoOn)
 				PromoVisitBegin();
 
 			var paused = requestPause.Any(rp => rp.IsTraitEnabled() && rp.PauseUnitProduction && rp is not IBotItemAwareUnitCap);
+			// TECH-UPGRADE-01: with the gate on one paid start serves every queue. A queue only bids the paid item its own admission chose; the best bid is
+			// started after the last queue, so an item one queue refused never decides another queue's turn. Free items start at once.
+			var paidBids = new List<(ProductionQueue Queue, ActorInfo Item, UpgradeServiceCA.Candidate Candidate)>();
+			upgradeTickableTypes = null; // the producers are read again every visit
 			foreach (var category in Info.UpgradeServiceQueues)
 			{
 				if (!UpgradeQueueServed(category))
@@ -2258,19 +2291,13 @@ namespace OpenRA.Mods.CA.Traits
 					if (spender != null)
 					{
 						promoPoints = spender.Points;
-						slots = Math.Min(slots, PromoBudget(spender));
-						if (slots <= 0)
-						{
-							PromoQueueEnd(promoPoints, 0, 0, false);
-#if CAMEO_DEV_LOGGING
-							observation?.Reject(ServiceVeto.Points);
-							observation?.End(world.WorldTick);
-#endif
-							continue;
-						}
+						PromoBudget(spender); // read the committed point items now: the queue's promo row lists them even when no point item is offered
 					}
 
+					TechUpgradeQueueBegin();
 					var shares = GetUnitsToBuildForCategory(queue.Info.Type);
+					var runnable = UpgradeQueueRunnable(queue);
+					var bidding = false;
 					for (; slots > 0; slots--)
 					{
 						var candidates = new List<UpgradeServiceCA.Candidate>();
@@ -2305,6 +2332,18 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 
 							var itemCost = Cost(queue, item);
+							var tierUnlock = UpgradeUnlocks(item.Name); // TECH-UPGRADE-01: from the rules' prerequisites, cached per name
+
+							// TECH-UPGRADE-01: a queue bids one paid item; its other free slots still take free items
+							if (bidding && itemCost > 0)
+#if CAMEO_DEV_LOGGING
+							{
+								observation?.Reject(ServiceVeto.SameVisit);
+#endif
+								continue;
+#if CAMEO_DEV_LOGGING
+							}
+#endif
 
 							// PROD-FIX-02 C: a paid mobile unit waits for the pause vote like any unit; every other served item advances (pay-as-you-go).
 							if (parityOn && UpgradePauseParityCA.HeldByPause(paused, itemCost, ProducesMobileUnit(item)))
@@ -2318,10 +2357,26 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 
 							// UPGRADE-GATE-01: a paid item the gate holds is not offered (one at a time, army floor, affordability); free items always pass.
-							if (gateOn && !UpgradeGateAdmits(item.Name, itemCost))
+							if (CashReserveRemovalOn && !CashLedger.AdmitWithoutSaving(queue, item, CashLedger.Bank(playerResources), itemCost))
+								continue;
+
+							// TECH-UPGRADE-01: the one paid start goes only to a queue whose producer can tick it now
+							if (itemCost > 0 && !runnable)
+#if CAMEO_DEV_LOGGING
+							{
+								observation?.Reject(ServiceVeto.Pause);
+								TechUpgradeHeld("producer_paused", item.Name, tierUnlock);
+#endif
+								continue;
+#if CAMEO_DEV_LOGGING
+							}
+#endif
+
+							if (gateOn && !UpgradeGateAdmits(item.Name, itemCost, tierUnlock))
 #if CAMEO_DEV_LOGGING
 							{
 								observation?.Gate(serviceVerdict, upgradeGateBoughtThisVisit);
+								TechUpgradeHeld(serviceVerdict, item.Name, tierUnlock);
 #endif
 								continue;
 #if CAMEO_DEV_LOGGING
@@ -2342,6 +2397,18 @@ namespace OpenRA.Mods.CA.Traits
 								}
 #endif
 
+								// TECH-UPGRADE-01: the point budget is judged per point item, never for the queue
+								if (PromoBudget(spender) <= 0)
+#if CAMEO_DEV_LOGGING
+								{
+									observation?.Reject(ServiceVeto.Points);
+									TechUpgradeHeld("no_points", item.Name, tierUnlock);
+#endif
+									continue;
+#if CAMEO_DEV_LOGGING
+								}
+#endif
+
 								var verdict = PromoUnlockVerdict(item.Name, out var unlockWeight);
 								if (verdict == McvPromoGateCA.Verdict.Held)
 								{
@@ -2349,6 +2416,7 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 									observation?.Reject(ServiceVeto.Unlock);
 #endif
+									TechUpgradeHeld("unlock_held", item.Name, tierUnlock);
 									continue;
 								}
 
@@ -2356,7 +2424,7 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 								observation?.Offer(gateOn && serviceBypass && itemCost > 0 && itemCost > serviceCashBeforeBypass);
 #endif
-								candidates.Add(new UpgradeServiceCA.Candidate(item.Name, itemCost, unlockWeight, 0));
+								candidates.Add(new UpgradeServiceCA.Candidate(item.Name, itemCost, unlockWeight, 0, tierUnlock));
 								infos.Add(item);
 								byName[item.Name] = item;
 								continue;
@@ -2366,7 +2434,7 @@ namespace OpenRA.Mods.CA.Traits
 							observation?.Offer(gateOn && serviceBypass && itemCost > 0 && itemCost > serviceCashBeforeBypass);
 #endif
 							candidates.Add(new UpgradeServiceCA.Candidate(item.Name, itemCost,
-								shares != null && shares.TryGetValue(item.Name, out var w) ? Math.Max(w, 0) : -1, onceOn ? upgradeDone.Since(item.Name) : 0));
+								shares != null && shares.TryGetValue(item.Name, out var w) ? Math.Max(w, 0) : -1, onceOn ? upgradeDone.Since(item.Name) : 0, tierUnlock));
 							infos.Add(item);
 							byName[item.Name] = item;
 						}
@@ -2383,34 +2451,67 @@ namespace OpenRA.Mods.CA.Traits
 
 						var item2 = infos[index];
 						inProduction.Add(item2.Name);
-						SetUnitInterval(item2.Name);
-						bot.QueueOrder(Order.StartProduction(queue.Actor, item2.Name, 1));
-#if CAMEO_DEV_LOGGING
-						observation?.Issued(gateOn && serviceBypass && candidates[index].Cost > 0 && candidates[index].Cost > serviceCashBeforeBypass);
-#endif
-						NotifyStarted(item2.Name, queue.Info.Type);
-						upgradeDone.Started(item2.Name, world.WorldTick);
-						PendingStreamNote("upg_start", item2.Name, world.WorldTick, 0); // CONSOLIDATE-03 P6 DEV hash
-						UpgradeStartLog(item2.Name, queue.Info.Type, Cost(queue, item2));
-						AIUtils.BotDebug("AI: {0} upgrade service starts {1} in {2}.", player, item2.Name, queue.Info.Type);
-						if (gateOn)
-							UpgradeGateStarted(item2.Name, candidates[index].Cost);
+						if (gateOn && candidates[index].Cost > 0)
+						{
+							paidBids.Add((queue, item2, candidates[index]));
+							bidding = true;
+							TechUpgradeBid();
+						}
+						else
+							StartUpgrade(queue, item2, candidates[index]);
 
+						// TECH-UPGRADE-01: committing the last point does not end the loop; the queue's next free slot can still take a cash item
 						if (spender != null && spender.Spends(item2.Name))
 						{
 							promoAdmitted++;
 							PromoStarted();
-							if (promoBudget <= 0)
-								break; // the last free point is committed; the next visit reads the queue again
 						}
 					}
 
+					TechUpgradeQueueEnd(UpgradeQueueKey(queue), queue.Info.Type);
 					if (spender != null)
 						PromoQueueEnd(promoPoints, promoHeld, promoAdmitted, promoExit);
 #if CAMEO_DEV_LOGGING
-					observation?.End(world.WorldTick);
+					if (!bidding)
+						observation?.End(world.WorldTick); // a bidding queue's window ends when its bid is decided
 #endif
 				}
+			}
+
+			if (paidBids.Count > 0)
+			{
+				var best = UpgradeServiceCA.BestBid(paidBids.Select(b => b.Candidate).ToList(), (int)player.PlayerActor.ActorID);
+				for (var i = 0; i < paidBids.Count; i++)
+				{
+					var (queue, item2, chosen) = paidBids[i];
+					if (i == best)
+						StartUpgrade(queue, item2, chosen);
+#if CAMEO_DEV_LOGGING
+					else
+						ServiceWindow(queue)?.Reject(ServiceVeto.SameVisit);
+
+					ServiceWindow(queue)?.End(world.WorldTick);
+#endif
+				}
+			}
+
+			// the one issue path of the service: a free item (every item with the gate off) at once, the paid start after all queues have bid
+			void StartUpgrade(ProductionQueue queue, ActorInfo item2, UpgradeServiceCA.Candidate chosen)
+			{
+				SetUnitInterval(item2.Name);
+				bot.QueueOrder(Order.StartProduction(queue.Actor, item2.Name, 1));
+#if CAMEO_DEV_LOGGING
+				ServiceWindow(queue)?.Issued(gateOn && serviceBypass && chosen.Cost > 0 && chosen.Cost > serviceCashBeforeBypass);
+#endif
+				NotifyStarted(item2.Name, queue.Info.Type);
+				upgradeDone.Started(item2.Name, world.WorldTick);
+				PendingStreamNote("upg_start", item2.Name, world.WorldTick, 0); // CONSOLIDATE-03 P6 DEV hash
+				UpgradeStartLog(item2.Name, queue.Info.Type, Cost(queue, item2));
+				AIUtils.BotDebug("AI: {0} upgrade service starts {1} in {2}.", player, item2.Name, queue.Info.Type);
+				if (gateOn)
+					UpgradeGateStarted(item2.Name, chosen.Cost);
+
+				TechUpgradeStarted(UpgradeQueueKey(queue), queue.Info.Type, item2.Name, chosen.TierUnlock);
 			}
 
 			if (gateOn)
@@ -2741,11 +2842,11 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					// Saturation lapses mid-fill: stop slotting the moment the bank drops below
 					// the bar. The reserved bank counts — emitted orders are spent cash.
-					if (saturated && !ProductionSaturationCA.Saturated(B6On ? CashLedger.Bank(playerResources) : batch.BankLeft, BankSaturationThreshold))
+					if (saturated && !ProductionSaturationCA.Saturated(B6On || CashReserveRemovalOn ? CashLedger.Bank(playerResources) : batch.BankLeft, BankSaturationThreshold))
 					{
 						// B6 gate 17 (C8): saturation ends here; the rest of the fill follows the normal (not saturated) rule. Off = break, today, with
 						// UNIT-PICK's ReserveHeld terminal exactly as before B6 (gate 3 resolution).
-						if (!B6On)
+						if (!B6On && !CashReserveRemovalOn)
 						{
 							NoteTerminal(UnitPickTerminal.ReserveHeld);
 							break;
@@ -2919,15 +3020,18 @@ namespace OpenRA.Mods.CA.Traits
 					// depth-cash gates below are evaluated at cost 0 for it, so a bank of 0 or the tier reserve can still hold it; Everything else keeps the full gates.
 					// TIER-MIX-01 (row ub_tech_lean): a late pick from the top of this queue's pool, on an empty queue with a share of its price already in the bank, is pay-as-you-go too; the order
 					// still reserves its full price below, so the rest of the pass sees the whole commitment.
-					var admission = UnitPickArbiter.Admit(roll, rollFirst, batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On ? 0 : RollParameters.TechLeanBankPct));
+					var admission = UnitPickArbiter.Admit(roll, rollFirst, batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On || CashReserveRemovalOn ? 0 : RollParameters.TechLeanBankPct));
 					var paygo = admission.Paygo;
 					var leaned = admission.Leaned;
 					var cost = admission.GateCost;
 					// NW-REGRESS-01 fix 1 (row unit_afford_weight): the price leaves the gates (cost 0); it is a roll weight now (ChooseRollUnit). The order still reserves the full price below.
 					cost = UnitGateCost(cost);
 
-					if (!CashLedger.UnitPassAffords(B6On, batch.BankLeft, cost) || !ReserveAdmits(batch, cost)
-						|| !B6On && depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))
+					var cashAdmits = CashReserveRemovalOn
+						? CashLedger.AdmitWithoutSaving(queue, unit, batch.BankLeft, fullCost)
+						: CashLedger.UnitPassAffords(B6On, batch.BankLeft, cost) && ReserveAdmits(batch, cost)
+							&& !(!B6On && depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost));
+					if (!cashAdmits)
 					{
 						ObserveUnitCashAdmission(unit, cost, false, !batch.Affords(cost));
 						if (logThis)
@@ -3204,14 +3308,17 @@ namespace OpenRA.Mods.CA.Traits
 					queue = McvPaygoCA.PickRequestQueue(
 						buildableInfo.Queue
 							.SelectMany(pq => AIUtils.FindQueues(player, pq))
-							.Where(q => q.BuildableItems().Any(b => b.Name == name)),
-						LiveFreeSlots, q => RequestGateCost(q, actorInfo), paygo || B6On, batch, ReserveAdmits); // B6 gate 9: the external request reads pay-as-you-go on the armed path (no afford, no reserve)
+							.Where(q => q.BuildableItems().Any(b => b.Name == name))
+							.Where(q => !CashReserveRemovalOn || CashLedger.AdmitWithoutSaving(q, actorInfo, batch.BankLeft, Cost(q, actorInfo))),
+						LiveFreeSlots, q => RequestGateCost(q, actorInfo), paygo || B6On || CashReserveRemovalOn, batch, ReserveAdmits); // B6 gate 9: the external request reads pay-as-you-go on the armed path (no afford, no reserve)
 				}
 				else
 				{
 					foreach (var pq in buildableInfo.Queue)
 					{
-						queue = AIUtils.FindQueues(player, pq).FirstOrDefault(q => IsIdleQueue(q));
+						queue = AIUtils.FindQueues(player, pq).FirstOrDefault(q => IsIdleQueue(q)
+							&& (!CashReserveRemovalOn || (q.BuildableItems().Any(b => b.Name == name)
+								&& CashLedger.AdmitWithoutSaving(q, actorInfo, CashLedger.Bank(playerResources), Cost(q, actorInfo)))));
 						if (queue != null)
 							break;
 					}
@@ -4036,6 +4143,9 @@ namespace OpenRA.Mods.CA.Traits
 				var admission = UnitPickArbiter.Admit(true, !rollOrdered.Contains(a.Name), batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, rollCash.Held, world.WorldTick,
 					RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On ? 0 : RollParameters.TechLeanBankPct));
 				var cost = UnitGateCost(admission.GateCost);
+				if (CashReserveRemovalOn)
+					return CashLedger.AdmitWithoutSaving(queue, a, batch.BankLeft, fullCost);
+
 				return CashLedger.UnitPassAffords(B6On, batch.BankLeft, cost) && ReserveAdmits(batch, cost)
 					&& !(!B6On && rollCash.DepthQueue && rollCash.Held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, rollCash.UnpaidQueued, cost));
 			}

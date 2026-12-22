@@ -41,7 +41,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			new AiPlacementLogWriterDev(init.Self.Info.TraitInfo<AiPlacementLogWriterInfo>());
 	}
 
-	public class AiPlacementLogWriterDev : IWorldLoaded, IGameOver, ITick, IBotPlacementObserver
+	public class AiPlacementLogWriterDev : IWorldLoaded, IGameOver, ITick, IBotPlacementObserver, IBotDefenseDeadlineObserver
 	{
 		readonly AiPlacementLogWriterInfo info;
 		readonly StringBuilder lines = new();
@@ -140,6 +140,49 @@ namespace OpenRA.Mods.Cameo.Traits
 				AppendRefineryLifecycle(world, "refinery_lost", t.Owner, tick, t, transition.LostCause);
 				trackedRefineries.Remove(id);
 			}
+		}
+
+		void IBotDefenseDeadlineObserver.DefenseDeadlineEvent(OpenRA.Player owner, int tick, uint producer, uint episode, string item,
+			BotQueueTransitionReason reason, DefenseSiteKind lane, CPos anchor, CPos? site, int age, int grant, int cursor, string cause)
+		{
+			if (!eligibleAtWorldLoad || written || !AiMatchLogWriter.IsLoggableBot(owner))
+				return;
+
+			var name = reason switch
+			{
+				BotQueueTransitionReason.DefSiteExpiredCrawl => "def_site_expired_crawl",
+				BotQueueTransitionReason.DefLaneRetryNext => "def_lane_retry_next",
+				BotQueueTransitionReason.DefRequestExpiredNoSite => "def_request_expired_no_site",
+				BotQueueTransitionReason.DefRequestReopened => "def_request_reopened",
+				_ => null
+			};
+
+			if (name == null)
+				return;
+
+			var uid = world.LobbyInfo.GlobalSettings.GameUid;
+			if (string.IsNullOrEmpty(uid))
+				uid = fallbackGameUid;
+
+			var seat = AiMatchLogWriter.SeatKey(world, owner);
+			AiMatchLogWriter.AppendObjectStart(lines);
+			AiMatchLogWriter.AppendNumber(lines, "schema", 2, true);
+			AiMatchLogWriter.AppendString(lines, "kind", "def_lane_request");
+			AiMatchLogWriter.AppendString(lines, "game_uid", uid);
+			AiMatchLogWriter.AppendString(lines, "seat", seat);
+			AiMatchLogWriter.AppendString(lines, "record_id", $"{uid}|{seat}|{producer}|{episode}|{item}|{tick}|{grant}|{name}");
+			AiMatchLogWriter.AppendNumber(lines, "tick", tick);
+			AiMatchLogWriter.AppendNumber(lines, "producer", (long)producer);
+			AiMatchLogWriter.AppendNumber(lines, "episode_id", (long)episode);
+			AiMatchLogWriter.AppendString(lines, "item", item);
+			AiMatchLogWriter.AppendString(lines, "reason", name);
+			AiMatchLogWriter.AppendString(lines, "lane", $"{lane}@{anchor.X},{anchor.Y}");
+			AiMatchLogWriter.AppendString(lines, "site", site is CPos cell ? $"{cell.X},{cell.Y}" : "");
+			AiMatchLogWriter.AppendNumber(lines, "ready_age", age);
+			AiMatchLogWriter.AppendNumber(lines, "grant", grant);
+			AiMatchLogWriter.AppendNumber(lines, "cursor", cursor);
+			AiMatchLogWriter.AppendString(lines, "reopen_cause", cause);
+			lines.Append("}\n");
 		}
 
 		void AppendRefineryLifecycle(World world, string kind, OpenRA.Player player, int tick, TrackedRefinery t, string cause)

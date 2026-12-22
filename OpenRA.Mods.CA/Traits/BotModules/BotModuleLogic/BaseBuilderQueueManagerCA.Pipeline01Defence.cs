@@ -148,11 +148,20 @@ namespace OpenRA.Mods.CA.Traits
 				yield break;
 
 			var names = new HashSet<string>(buildable.Select(a => a.Name), StringComparer.Ordinal);
+			var law = baseBuilder.RefineryLawProvider();
+			var objective = law?.WantedFrontDefence;
+			var offeredObjective = objective != null && names.Contains(objective)
+				&& law is IBotFrontDefenseObjectiveProvider cover && cover.TryGetFrontDefenseRequest(objective, out _)
+				&& !NoSpaceBanned(objective) && !PlannerTypeInFlight(objective);
+			if (offeredObjective)
+				yield return objective;
+
 			var defences = baseBuilder.Info.BuildingFractions
 				.Where(kv => names.Contains(kv.Key) && world.Map.Rules.Actors.TryGetValue(kv.Key, out var info) && IsArmedDefenceInfo(info))
 				.OrderBy(kv => kv.Key, StringComparer.Ordinal);
 			foreach (var kv in defences.Shuffle(BotRng.For(player, nameof(BaseBuilderQueueManagerCA))))
-				yield return kv.Key;
+				if (!offeredObjective || kv.Key != objective)
+					yield return kv.Key;
 		}
 
 		// The stage caps that need the world, per stage: S4 none (D1: RATIO-2X exempt, no need gate; the cap counts the set but never vetoes it), S5 buildable and not a yard or refinery, S8 the admission votes (Pipeline01Cycle.cs), S9 as above plus the admission votes, S10 the old
@@ -161,6 +170,13 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			switch (candidate.Stage)
 			{
+				case BaseBuildStage.S2ExpansionRefinery:
+					// An objective can also be produced by a shared or general building queue.
+					// Keep the same defence admission on that route as on S9.
+					var law = baseBuilder.RefineryLawProvider();
+					return law is not IBotFrontDefenseObjectiveProvider cover || !cover.TryGetFrontDefenseRequest(candidate.Name, out _)
+						|| (!NoSpaceBanned(candidate.Name) && !PlannerTypeInFlight(candidate.Name)
+							&& PipelineExtraDefenceAdmits(queue, buildableNames, candidate.Name));
 				case BaseBuildStage.S5CoreOnce:
 					// No army-share, RATIO or need cap: S5 is never vetoed by later rules. Only a type this player cannot build (a doctrine alternative) or a
 					// type with a stage of its own (yard, refinery) is skipped, at no test cost.

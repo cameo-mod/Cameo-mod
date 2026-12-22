@@ -350,7 +350,7 @@ namespace OpenRA.Mods.CA.Traits
 			// With the pool lease on, the pool lease claim check adopts the unit (an Idle claim of ours) before it is ordered, and skips one another owner holds; off = true, as before.
 			foreach (var u in units)
 				if (u.Actor != null && !unitCannotBeOrdered(u.Actor) && PoolLeaseOkWhenOn(u.Actor))
-					bot.QueueOrder(new Order("AttackMove", u.Actor, Target.FromCell(World, homeCell), false));
+					SquadOrderDoor.Issue(bot, new Order("AttackMove", u.Actor, Target.FromCell(World, homeCell), false));
 		}
 
 		/// <summary>Pool units the plan keeps home for the defence are taken out of the pool for the launch (the caller puts them back).</summary>

@@ -251,7 +251,8 @@ namespace OpenRA.Mods.CA.Traits
 
 					var a = u.Actor;
 					if (a == null || a.IsDead || !a.IsInWorld || !m.PressureMatches(a, category) || m.Info.ExcludeFromSquadsTypes.Contains(a.Info.Name)
-						|| m.IsNavalUnit(a) || !m.PoolLeaseOk(leases, a))
+						|| m.IsNavalUnit(a) || !m.PoolLeaseOk(leases, a)
+						|| !m.DutyMayTake(DutyTakeSite.Pool, ArmyDuty.StandaloneAttack, false, DutyHold.NoSeq, a, "pressure_pool"))
 						continue;
 
 					if (maxUnitValue > 0 && m.UnitValue(a) > maxUnitValue)
@@ -311,7 +312,7 @@ namespace OpenRA.Mods.CA.Traits
 					m.NoteSquadLaunch(m.pressureSquads[playId]);
 
 				var actors = members.Select(u => u.Actor).ToArray();
-				m.pressureSquads[playId].Bot.QueueOrder(new Order(attackMove ? "AttackMove" : "Move", null, Target.FromCell(m.World, cell), false, groupedActors: actors));
+				SquadOrderDoor.Issue(m.pressureSquads[playId].Bot, new Order(attackMove ? "AttackMove" : "Move", null, Target.FromCell(m.World, cell), false, groupedActors: actors));
 				return actors.Length;
 			}
 
@@ -342,7 +343,7 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 				if (stopActors.Count > 0)
-					squad.Bot.QueueOrder(new Order("Stop", null, false, groupedActors: stopActors.ToArray()));
+					SquadOrderDoor.Issue(squad.Bot, new Order("Stop", null, false, groupedActors: stopActors.ToArray()));
 
 				// An emptied play squad goes through the ordinary dismissal (telemetry, ledgers); the next claim makes a new one.
 				if (squad.Units.Count == 0)

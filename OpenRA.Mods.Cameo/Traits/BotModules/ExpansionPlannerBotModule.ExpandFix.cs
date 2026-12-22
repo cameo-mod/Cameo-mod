@@ -263,6 +263,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void INotifyActorDisposing.Disposing(Actor self)
 		{
+			UnloadDefenceCover();
 			UnhookCoverageEpoch();
 			UnhookRefineryTxn();
 			UnhookRefineryFlush();
@@ -283,7 +284,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (assetIndexHooked)
 				SeedAssetIndex();
 
+			LoadDefenceCover();
 			WarmModelsAtLoad();
+			PrewarmPlannerMethods();
 #if CAMEO_DEV_LOGGING
 			LoadCacheSpanDev.End(w, "expansion_warm_models", loadStart);
 #endif

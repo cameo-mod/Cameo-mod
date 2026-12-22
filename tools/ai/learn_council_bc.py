@@ -689,7 +689,7 @@ def apply_game_bc(state, cstate, table, game_id, knob, seats, seq=None, step=Non
         raise ValueError("apply_game_bc needs the council state or a step")
     if cstate is not None and (cstate.contract != state.contract or cstate.contract_hash != state.contract_hash):
         raise ValueError("C6: the B/C state and the council state carry one phi contract")
-    plan = _plan(state, table, game_id, knob, seats, seq)
+    plan = None if state.contract and lcr.agreed_game_phi(seats, state) is None else _plan(state, table, game_id, knob, seats, seq)
     if step is None:
         changed = lcr.apply_game_council(cstate, table, game_id, knob, seats, seq=seq, trace=trace)
     else:

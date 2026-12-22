@@ -769,7 +769,7 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 				if (!force && (!a.IsIdle || (a.Location - rally).LengthSquared <= minSquared))
 					continue;
-				bot.QueueOrder(new Order("AttackMove", a, Target.FromCell(World, rally), false));
+				SquadOrderDoor.Issue(bot, new Order("AttackMove", a, Target.FromCell(World, rally), false));
 			}
 		}
 

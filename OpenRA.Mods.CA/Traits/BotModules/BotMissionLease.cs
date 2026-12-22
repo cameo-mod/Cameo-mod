@@ -65,6 +65,12 @@ namespace OpenRA.Mods.CA.Traits
 			if (leases == null)
 				return;
 
+			if (leases.ScopedParting(actor, owner))
+			{
+				leases.ReleaseExpected(actor, owner, 0, -1);
+				return;
+			}
+
 			if (!leases.MissionCallers)
 			{
 				leases.Release(actor, owner);
@@ -89,6 +95,12 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (leases == null)
 				return;
+
+			if (leases.ScopedParting(actor, owner))
+			{
+				leases.ReleaseExpected(actor, owner, 0, -1);
+				return;
+			}
 
 			if (!leases.ExactReleases)
 			{
@@ -115,6 +127,12 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (leases == null)
 				return;
+
+			if (leases.ScopedParting(actor, owner))
+			{
+				leases.ReleaseExpected(actor, owner, 0, -1);
+				return;
+			}
 
 			if (!leases.ExactReleases)
 			{

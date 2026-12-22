@@ -16,6 +16,60 @@ using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
+	// One published load per physical crawl step, shared by every queue. A repeated
+	// planner visit is not a new step. Speculative A5 probes never spend this receipt.
+	public sealed class CrawlPowerWait
+	{
+		readonly int field;
+		readonly CPos? edge;
+		readonly CPos? frontier;
+		int placedAtOrder;
+		public readonly ActorInfo Load;
+		public bool Ordered { get; private set; }
+
+		CrawlPowerWait(ActorInfo load, int field, CPos? edge, CPos? frontier)
+		{
+			Load = load;
+			this.field = field;
+			this.edge = edge;
+			this.frontier = frontier;
+		}
+
+		public static CrawlPowerWait Publish(CrawlPowerWait previous, ActorInfo blocked, string admitted,
+			int field, CPos? edge, CPos? frontier)
+		{
+			if (blocked == null || blocked.Name != admitted || field < 0)
+				return null;
+
+			if (previous != null && previous.Load == blocked && previous.field == field &&
+				previous.edge == edge && previous.frontier == frontier)
+				return previous;
+
+			return new CrawlPowerWait(blocked, field, edge, frontier);
+		}
+
+		// Called only after the floor confirms this load is still blocked.
+		public bool SpentForBlockedLoad(ActorInfo load, int placedSupply)
+		{
+			if (!Ordered || Load != load)
+				return false;
+
+			if (placedSupply > placedAtOrder)
+				Ordered = false;
+
+			return Ordered;
+		}
+
+		public void NotePlantOrdered(ActorInfo load, int placedSupply)
+		{
+			if (Load != load || Ordered)
+				return;
+
+			placedAtOrder = placedSupply;
+			Ordered = true;
+		}
+	}
+
 	/// <summary>
 	/// ECON-A-FIX (REVIEW_2026-10-06_econ_a R6, REF-1 §12.24 v2): anchor reservations owned by expansion
 	/// demands — while a demand's refinery sits on a producer queue its anchor is off the market for
@@ -173,6 +227,10 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly int FieldId;
 		public readonly int Tier;
 		public readonly IReadOnlyCollection<CPos> ResourceCells;
+		readonly int cellCount;
+
+		public bool MatchesField(IReadOnlyCollection<CPos> current) =>
+			ReferenceEquals(ResourceCells, current) && cellCount == (current?.Count ?? 0);
 
 		public RefineryAnchorClaim(CPos anchor, CPos fieldCenter, int fieldId, int tier, IReadOnlyCollection<CPos> resourceCells)
 		{
@@ -181,6 +239,7 @@ namespace OpenRA.Mods.CA.Traits
 			FieldId = fieldId;
 			Tier = tier;
 			ResourceCells = resourceCells;
+			cellCount = resourceCells?.Count ?? 0;
 		}
 	}
 
@@ -398,6 +457,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		string WantedLinkBuilding => null;
 
+		/// <summary>Concrete unqueued crawl consumer awaiting A5 relief, if any.</summary>
+		CrawlPowerWait WaitingCrawlPower => null;
+
 		/// <summary>CRAWL-FRONT-01 F1 (row crawl_link_need): any legal link ready in a Building queue is crawl-placed, and the crawl power exemption stands down. False = the previous behaviour.</summary>
 		bool CrawlLinkNeed => false;
 
@@ -422,6 +484,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>G-REF-2: the placer's NOW test failed on this statically legal cell; the owner re-tests it statically (traffic never flips the verdict).</summary>
 		void RefineryFlushNowFailed(int claimFieldId, CPos cell) { }
+
+		// Eligible, unserved field centers in the planner's existing rolling window.
+		IReadOnlyList<(int Field, CPos Center)> CrawlNextFields => Array.Empty<(int, CPos)>();
 
 		/// <summary>
 		/// REF-1 B1: the crawl aim refined to the target field's resource cell nearest our frontier — every building
@@ -596,6 +661,11 @@ namespace OpenRA.Mods.CA.Traits
 		/// no removal, no streak write, no park. Default empty.
 		/// </summary>
 		IReadOnlyList<RefineryAnchorClaim> PeekRefineryClaims(CPos? near) => Array.Empty<RefineryAnchorClaim>();
+
+		// True when the next poll also needs an indivisible coherence sweep or forced drain.
+		bool RefineryPollIsAtomic(Actor producer, string item) => true;
+
+		bool RefineryClaimCurrent(RefineryAnchorClaim claim) => false;
 
 		/// <summary>
 		/// REFSCAN sec 3.3 O-3: the widened poll under an explicit per-call cell budget (the search charges

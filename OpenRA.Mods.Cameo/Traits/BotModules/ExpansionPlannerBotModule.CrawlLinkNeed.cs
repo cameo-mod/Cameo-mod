@@ -46,6 +46,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		string crawlLinkNeedLogged;
 #endif
 
+		ActorInfo crawlGapCandidate;
+		CrawlPowerWait crawlPowerWait;
+
+		CrawlPowerWait IBotExpansionTargetProvider.WaitingCrawlPower =>
+			LawActive && Info.DriveBaseCrawl && CrawlLinkNeedOn && crawlPowerWait?.Load.Name == wantedLinkBuilding
+				? crawlPowerWait : null;
+
+		void WithdrawCrawlPower()
+		{
+			if (crawlPowerWait != null && wantedLinkBuilding == crawlPowerWait.Load.Name)
+				wantedLinkBuilding = null;
+			crawlPowerWait = null;
+		}
+
 		(ActorInfo Info, int Cost, int BuildTicks) ApplyCrawlLinkNeed()
 		{
 			// A real power deficit: only a plant may be the link, so a queued barracks is ignored and the filler is a plant (the link is then mandatory power, see UpdateCrawlWant).
@@ -81,14 +95,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// rising = open; anything else = closed. PROD-OPENER's graded headroom replaces this one line when it merges.
 			var headroom = bb != null && bb.EconStateArmed && bb.EconMachine.Current.State == EconState.Surplus ? CrawlLinkNeed.HeadroomFull : 0;
 			var candidates = new List<CrawlLinkNeed.Candidate>(crawlLinkLegal.Count);
+			List<CrawlLinkNeed.Candidate> waiting = null;
 			foreach (var entry in crawlLinkLegal)
 			{
+				var gap = bb != null && !bb.HardFloorAllowsCrawlWant(entry.Info);
+				if (gap && (deficit || !bb.Pipeline01Armed || IsPowerPlant(entry.Info) || !bb.HardFloorCrawlGap(entry.Info)))
+					continue;
+
 				var production = entry.Info.TraitInfos<ProductionInfo>().Count();
 				var need = 0;
 				var plant = IsPowerPlant(entry.Info);
 				if (plant)
 				{
-					// A plant the power target does not admit is no candidate: the link never overbuilds power (1.25x / +500 stays). With a real deficit the target is not asked: the plant is needed.
+					// The same projected target also guards the timeout fallback.
 					if (!deficit && bb != null && !bb.PowerPlantFitsTarget(entry.Info))
 						continue;
 
@@ -96,24 +115,33 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				var dim = entry.Info.TraitInfo<BuildingInfo>().Dimensions;
-				candidates.Add(new CrawlLinkNeed.Candidate(entry.Info.Name, entry.Cost, dim.X * dim.Y, production, need, plant && HasPositiveDefaultPower(entry.Info)));
+				var pool = gap ? (waiting ??= new List<CrawlLinkNeed.Candidate>()) : candidates;
+				pool.Add(new CrawlLinkNeed.Candidate(entry.Info.Name, entry.Cost, dim.X * dim.Y, production, need, plant && HasPositiveDefaultPower(entry.Info)));
 			}
 
 			var reach = RefineryLearn.Resolve(RefineryKnobs, CrawlLinkNeed.ReachKnob, CrawlLinkNeed.ClampWeight(Info.CrawlLinkReachWeight), CrawlLinkNeed.MinWeight, CrawlLinkNeed.MaxWeight);
 			var prod = RefineryLearn.Resolve(RefineryKnobs, CrawlLinkNeed.ProdKnob, CrawlLinkNeed.ClampWeight(Info.CrawlLinkProdWeight), CrawlLinkNeed.MinWeight, CrawlLinkNeed.MaxWeight);
 			var best = CrawlLinkNeed.Choose(candidates, headroom, reach, prod, deficit);
+			if (best == null && waiting != null)
+			{
+				best = CrawlLinkNeed.Choose(waiting, headroom, reach, prod, false);
+				if (best != null)
+					crawlGapCandidate = crawlLinkLegal.First(e => e.Info.Name == best.Value.Name).Info;
+			}
+
 			if (best == null)
 				return ApplyCrawlLinkNone();
 
 			ClearCrawlLinkNone();
 			var chosen = crawlLinkLegal.First(e => e.Info.Name == best.Value.Name);
-			CrawlLinkNeedLog(headroom > 0 ? "scored_open" : "scored_closed", chosen.Info.Name);
+			CrawlLinkNeedLog(crawlGapCandidate != null ? "waiting_power" : headroom > 0 ? "scored_open" : "scored_closed", chosen.Info.Name);
 			return chosen;
 		}
 
 		// F2 exit (Fable 57553252): no filler this plan. After crawl.pause_bound_ticks of continuous none the cheapest legal link is published and latched (source none_bound) until a normal pick appears.
 		(ActorInfo Info, int Cost, int BuildTicks) ApplyCrawlLinkNone()
 		{
+			var bb = baseBuilders?.FirstOrDefault(b => b.IsTraitEnabled());
 			var tick = world.WorldTick;
 			if (crawlLinkNoneSince < 0)
 				crawlLinkNoneSince = tick;
@@ -121,7 +149,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (crawlLinkNoneBoundName != null)
 			{
 				foreach (var entry in crawlLinkLegal)
-					if (entry.Info.Name == crawlLinkNoneBoundName)
+					if (entry.Info.Name == crawlLinkNoneBoundName && (bb == null || bb.HardFloorAllowsCrawlWant(entry.Info)))
 					{
 						CrawlLinkNeedLog("none_bound", entry.Info.Name);
 						return entry;
@@ -135,7 +163,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var legal = new List<CrawlLinkNeed.Candidate>(crawlLinkLegal.Count);
 				foreach (var entry in crawlLinkLegal)
-					legal.Add(new CrawlLinkNeed.Candidate(entry.Info.Name, entry.Cost, 0, 0));
+					if (bb == null || bb.HardFloorAllowsCrawlWant(entry.Info))
+						legal.Add(new CrawlLinkNeed.Candidate(entry.Info.Name, entry.Cost, 0, 0));
 
 				var cheapest = CrawlLinkNeed.Cheapest(legal);
 				if (cheapest != null)

@@ -34,6 +34,179 @@ function Write-Checksums([string]$Dir) {
     } finally { $writer.Dispose() }
 }
 
+# PKG-SETTINGS-CHECK-01 (G1): saved player settings must never ship in a playtest. A settings file from the
+# builder's profile would silently override the tester's fresh defaults (the bound telemetry checkbox among them).
+# Every check below fails closed: a hit, an unreadable entry or an unreadable listing stops packaging, and nothing
+# is deleted, repaired or excepted automatically. File contents are never read or printed (the one allowlisted engine file is only hashed).
+# The one engine file with that name is UI chrome that CameoDev.proj stages from engine/mods/common (it is not a saved
+# setting). It is allowed by EXACT path, as a regular file, in every platform payload and nowhere else.
+$settingsAllowed = 'mods/common/chrome/settings.yaml'
+# Reference for that file: SHA-256 and size of engine mods/common/chrome/settings.yaml, taken from the pinned engine sources with git show (identical at
+# 92118097ed12b6571278101af37162f7106a5aab, the mod.config pin, and at a4c4ca43, the v04 pin). A constant, never read back from the working engine
+# tree, which is also the copy source. An engine bump that changes the file stops the build here; the constants are then updated deliberately.
+$settingsAllowedSha = '26C6999A92EB1FEA75B4A1F0AA050CCFC32E145941FAEBE9B65AD6A020D3ED9A'
+$settingsAllowedSize = 1288L
+
+function Stop-Package([string]$Message) {
+    # The top-level catch marks the output as incomplete once this run has created it, then rethrows.
+    throw $Message
+}
+
+function Test-SavedSettingsName([string]$Leaf) {
+    # Windows ignores trailing dots and spaces in a name, so those forms are the same file there.
+    $name = $Leaf.TrimEnd('.', ' ')
+    return ($name -ieq 'settings.yaml') -or ($name -ieq 'settings.yml')
+}
+
+# $Rel is the path inside one platform payload ('/' separators). True only for the exact allowlisted regular file whose SHA-256 equals the engine source of the pinned checkout.
+function Test-SettingsAllowed([string]$Rel, [bool]$IsFolder, [string]$FullPath) {
+    if ($IsFolder -or !($Rel -ceq $settingsAllowed)) { return $false }
+    # Size first (cheap, and a different length can never be the pinned file), then the pinned hash.
+    if ([IO.FileInfo]::new($FullPath).Length -ne $settingsAllowedSize) { return $false }
+    return (Get-FileHash -LiteralPath $FullPath -Algorithm SHA256).Hash -eq $settingsAllowedSha
+}
+
+# The same exact path for an archive entry. A listing has no content, so the size must equal the engine source (the content hash was checked on the folder the archive was made from).
+function Test-SettingsAllowedListed([string]$Rel, [string]$Folder, [long]$Size) {
+    # The record must say "Folder = -" itself; a missing flag is not read as a file.
+    return $Folder -ceq '-' -and ($Rel -ceq $settingsAllowed) -and $Size -eq $settingsAllowedSize
+}
+
+# $RidFolders: $Dir is the output root, whose first path segment must be one of the platform folders.
+function Assert-NoSavedSettings([string]$Dir, [string]$Stage, [bool]$RidFolders = $false) {
+    if (!(Test-Path -LiteralPath $Dir -PathType Container)) { Stop-Package "Settings check ($Stage): missing directory." }
+    $allowed = 0
+    # Allowed hits per payload: key '.' for one payload folder, the platform folder name for the output root.
+    $allowedBy = @{}
+    $seen = 0
+    $pending = [Collections.Generic.Stack[string]]::new()
+    $pending.Push($Dir)
+    while ($pending.Count -gt 0) {
+        $current = $pending.Pop()
+        # EnumerateFileSystemInfos lists hidden and system entries too; an access error propagates and stops the build.
+        foreach ($entry in [IO.DirectoryInfo]::new($current).EnumerateFileSystemInfos()) {
+            $seen++
+            $rel = $entry.FullName.Substring($Dir.Length).TrimStart('\', '/').Replace('\', '/')
+            $isFolder = $entry -is [IO.DirectoryInfo]
+            if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) { Stop-Package "Settings check ($Stage): link or reparse point at $rel." }
+            if (Test-SavedSettingsName $entry.Name) {
+                $inside = $rel
+                $payloadKey = '.'
+                if ($RidFolders) {
+                    $cut = $rel.IndexOf('/')
+                    $inside = if ($cut -gt 0 -and ($platforms -contains $rel.Substring(0, $cut))) { $rel.Substring($cut + 1) } else { '' }
+                    if ($cut -gt 0) { $payloadKey = $rel.Substring(0, $cut) }
+                }
+                if (Test-SettingsAllowed $inside $isFolder $entry.FullName) { $allowed++; $allowedBy[$payloadKey] = 1 + [int]$allowedBy[$payloadKey] }
+                else { Stop-Package "Settings check ($Stage): saved settings file, or not the engine chrome file, at $rel." }
+            }
+            if ($isFolder) { $pending.Push($entry.FullName) }
+        }
+    }
+    if ($seen -eq 0) { Stop-Package "Settings check ($Stage): nothing to inspect." }
+    # The engine chrome file must be PRESENT exactly once in every payload (all platform folders of the output root): a nonempty tree without it fails closed.
+    $required = if ($RidFolders) { @($platforms) } else { @('.') }
+    foreach ($key in $required) {
+        $count = [int]$allowedBy[$key]
+        if ($count -ne 1) { Stop-Package "Settings check ($Stage): the engine chrome file $settingsAllowed must exist exactly once in $key (found $count)." }
+    }
+    Write-Host "Settings check ($Stage): $allowed allowlisted (sha ok), 0 other"
+}
+
+# Checks the entry list of a finished 7z, not the folder it was made from. Returns the number of entries checked.
+function Assert-ArchiveListing([string]$Archive, [string]$Rid) {
+    $lines = @(& $seven l -slt $Archive)
+    if ($LASTEXITCODE -ne 0) { Stop-Package "Settings check (archive $Rid): 7z listing failed ($LASTEXITCODE)." }
+    if ($lines.Count -eq 0) { Stop-Package "Settings check (archive $Rid): empty listing." }
+    $start = @(0..($lines.Count - 1) | Where-Object { $lines[$_] -ceq '----------' })
+    if ($start.Count -ne 1) { Stop-Package "Settings check (archive $Rid): listing has no single entry section." }
+    $entries = 0
+    $paths = [Collections.Generic.List[string]]::new()
+    $record = 0
+    $pathLines = 0
+    $path = ''
+    $folder = ''
+    $size = -1L
+    $allowed = 0
+    for ($i = $start[0] + 1; $i -le $lines.Count; $i++) {
+        $line = if ($i -lt $lines.Count) { [string]$lines[$i] } else { '' }
+        if ($line.Trim().Length -eq 0) {
+            if ($record -gt 0) {
+                if ($pathLines -ne 1) { Stop-Package "Settings check (archive $Rid): entry without exactly one path." }
+                # A finished record: every path part is checked; only the exact allowlisted regular file may carry the name.
+                $parts = $path.Split('/')
+                $hit = $false
+                foreach ($part in $parts) { if (Test-SavedSettingsName $part) { $hit = $true } }
+                if ($hit) {
+                    if (Test-SettingsAllowedListed $path.Substring($Rid.Length + 1) $folder $size) { $allowed++ }
+                    else { Stop-Package "Settings check (archive $Rid): saved settings entry, or not the engine chrome file, $path." }
+                }
+            }
+            $record = 0
+            $pathLines = 0
+            $path = ''
+            $folder = ''
+            $size = -1L
+            continue
+        }
+        # Header-style record lines only. A name with an embedded line break shows up as a line that does not parse.
+        if ($line -notmatch '^[A-Za-z][A-Za-z ]* =( |$)') { Stop-Package "Settings check (archive $Rid): unparseable listing line." }
+        $record++
+        if ($line -ceq 'Folder = +') { $folder = '+' } elseif ($line -ceq 'Folder = -') { $folder = '-' }
+        if ($line -match '^Size = (\d+)$') { $size = [long]$Matches[1] }
+        if ($line.StartsWith('Path = ', [StringComparison]::Ordinal)) {
+            $pathLines++
+            $entries++
+            $path = $line.Substring(7).Replace('\', '/')
+            if ($path.Length -eq 0 -or $path.StartsWith('/') -or $path -match '(^|/)\.\.(/|$)' -or $path -match '^[A-Za-z]:') { Stop-Package "Settings check (archive $Rid): unsafe entry path." }
+            if ($path -ne $Rid -and !$path.StartsWith("$Rid/", [StringComparison]::Ordinal)) { Stop-Package "Settings check (archive $Rid): entry outside $Rid." }
+            if ($path -eq $Rid) { $path = "$Rid/" }
+            $paths.Add($path)
+        }
+    }
+    # The engine chrome file must be listed exactly once: an archive without it, or with it twice, fails closed.
+    if ($allowed -ne 1) { Stop-Package "Settings check (archive $Rid): the engine chrome file $settingsAllowed must be listed exactly once (found $allowed)." }
+    Write-Host "Settings check (archive $Rid): $allowed allowlisted (path and size ok), 0 other"
+    $launcher = if ($Rid -eq 'win-x64') { 'Start Cameo Playtest.cmd' } else { 'Start Cameo Playtest.sh' }
+    foreach ($expected in @("$Rid/$launcher", "$Rid/README_PLAYTEST.txt", "$Rid/mods/cameo-dev/mod.yaml")) {
+        if (!($paths | Where-Object { $_ -ieq $expected })) { Stop-Package "Settings check (archive $Rid): listing is missing $expected." }
+    }
+    return $entries
+}
+
+# A listing has no content, so the archived BYTES of the one allowlisted entry are checked here: only that entry is extracted to a fresh temp directory
+# outside the output tree, hashed against the constant, and the directory is deleted again. Any failure, a missing entry included, stops the build.
+# Boundary: the temp directory and the output root are resolved to full paths first; a temp directory equal to or inside the output root stops the build before anything is created.
+# Deletion: the temp directory must be gone afterwards; a delete that fails or leaves it behind stops the build even when the hash matched.
+function Assert-ArchivedSettingsHash([string]$Archive, [string]$Rid, [string]$OutputRoot) {
+    $temp = Join-Path ([IO.Path]::GetTempPath()) ('cameo-g1-' + [guid]::NewGuid().ToString('N'))
+    $tempFull = [IO.Path]::GetFullPath($temp).TrimEnd('\', '/')
+    $rootFull = [IO.Path]::GetFullPath($OutputRoot).TrimEnd('\', '/')
+    if ($tempFull -ieq $rootFull -or ($tempFull + '\').StartsWith($rootFull + '\', [StringComparison]::OrdinalIgnoreCase)) {
+        Stop-Package "Settings check (archive $Rid): the temp directory $tempFull is the output root or inside it ($rootFull)."
+    }
+    New-Item -ItemType Directory -Path $temp | Out-Null
+    $failure = $null
+    try {
+        $entry = ("$Rid/$settingsAllowed").Replace('/', '\')
+        & $seven e $Archive "-o$temp" -y -- $entry | Out-Null
+        if ($LASTEXITCODE -ne 0) { Stop-Package "Settings check (archive $Rid): extracting the engine chrome entry failed ($LASTEXITCODE)." }
+        $files = @([IO.DirectoryInfo]::new($temp).EnumerateFileSystemInfos())
+        if ($files.Count -ne 1) { Stop-Package "Settings check (archive $Rid): extraction gave $($files.Count) items, expected exactly the engine chrome file." }
+        $file = $files[0]
+        if ($file -is [IO.DirectoryInfo] -or ($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $file.Name -cne 'settings.yaml') { Stop-Package "Settings check (archive $Rid): the extracted entry is not a regular settings.yaml file." }
+        if ($file.Length -ne $settingsAllowedSize) { Stop-Package "Settings check (archive $Rid): the archived engine chrome file is $($file.Length) bytes, expected $settingsAllowedSize." }
+        if ((Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash -ne $settingsAllowedSha) { Stop-Package "Settings check (archive $Rid): the archived engine chrome file hash differs from the constant." }
+    } catch { $failure = $_ }
+    # Only the directory this call created. The delete always runs; its error is never swallowed (see below).
+    $deleteError = $null
+    try { Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction Stop } catch { $deleteError = $_.Exception.Message }
+    # The original failure, if any, is the verdict; a delete problem on top of a failure is part of the same stop.
+    if ($failure) { throw $failure }
+    if ($deleteError -or (Test-Path -LiteralPath $temp)) { Stop-Package "Settings check (archive $Rid): the temp directory $temp could not be deleted ($deleteError)." }
+    Write-Host "Settings check (archive $Rid): archived engine chrome file sha ok, temp directory deleted"
+}
+
 function Assert-Payload([string]$Dir, [string]$Rid) {
     $exe = 'OpenRA'
     $core = 'libcoreclr.so'
@@ -120,6 +293,7 @@ chmod +x ./OpenRA ./OpenRA.Server
 exec ./OpenRA Game.Mod=cameo-dev Engine.EngineDir=. Engine.ModSearchPaths=mods
 '@
 
+$outCreated = $false
 Push-Location $root
 try {
     if (!(Test-Path -LiteralPath $seven)) { throw "Builder needs $seven" }
@@ -148,7 +322,10 @@ try {
     if ($out -notmatch '^[A-Za-z]:\\' -or $out.Contains(';')) { throw 'Use a local drive path without semicolons.' }
     Assert-Space $root 1GB
     Assert-Space $out 1GB
+    # G1: a fresh, unique output only (7z a would otherwise update an archive left behind by an earlier run).
+    if (Test-Path -LiteralPath $out) { throw "Output already exists: $out" }
     New-Item -ItemType Directory -Path $out | Out-Null
+    $outCreated = $true
     $readme = @"
 Cameo DEV playtest $name
 Mod $sha
@@ -185,6 +362,7 @@ Existing installations may use a legacy support directory.
         'engine/OpenRA.Platforms.Default/OpenRA.Platforms.Default.csproj',
         'engine/OpenRA.Server/OpenRA.Server.csproj','engine/OpenRA.Launcher/OpenRA.Launcher.csproj'
     $bytes = 0L
+    $archivesChecked = 0
     foreach ($rid in $platforms) {
         Assert-Space $out ([Math]::Max(1GB, [long]$bytes))
         $dir = Join-Path $out $rid
@@ -203,6 +381,8 @@ Existing installations may use a legacy support directory.
             [IO.File]::WriteAllText("$dir\Start Cameo Playtest.sh", ($unix -replace '\r','') + [char]10, $utf8)
         }
         [IO.File]::WriteAllText("$dir\README_PLAYTEST.txt", $readme, $utf8)
+        # G1: the payload is complete (launcher and README included); nothing else is added before the checksums and the archive.
+        Assert-NoSavedSettings $dir "$rid payload"
         Write-Checksums $dir
         $bytes = (Get-ChildItem -LiteralPath $dir -File -Recurse -Force | Measure-Object -Property Length -Sum).Sum
         if ($bytes -le 0) { throw "Empty package $rid" }
@@ -215,10 +395,24 @@ Existing installations may use a legacy support directory.
             if ($LASTEXITCODE -ne 0 -or (Get-Item -LiteralPath $archive).Length -le 0) { throw "Archive failed for $rid" }
             & $seven t $archive
             if ($LASTEXITCODE -ne 0) { throw "Archive integrity check failed for $rid" }
+            $listed = Assert-ArchiveListing $archive $rid
+            Assert-ArchivedSettingsHash $archive $rid $out
+            $archivesChecked++
+            Write-Host "$rid archive listing checked: $listed entries, no saved settings"
         } finally { Pop-Location }
         Write-Host "$archive $((Get-Item -LiteralPath $archive).Length) bytes SHA256 $((Get-FileHash -LiteralPath $archive).Hash)"
     }
     [IO.File]::WriteAllText("$out\README_PLAYTEST.txt", $readme, $utf8)
+    # G1: the whole output tree, then every archive must have been listed, before the checksums and the success message.
+    Assert-NoSavedSettings $out "output tree" $true
+    if ($archivesChecked -ne @($platforms).Count) { Stop-Package "Settings check: $archivesChecked of $(@($platforms).Count) archives were listed." }
     Write-Checksums $out
+    Assert-NoSavedSettings $out "output tree after checksums" $true
     Write-Host "Local playtest complete at $out"
+} catch {
+    # Mark the output as incomplete, but only a folder this run created. Any failure counts, not only the settings checks.
+    if ($outCreated) {
+        try { [IO.File]::WriteAllText((Join-Path $out 'INCOMPLETE_DO_NOT_SHIP.txt'), "Packaging stopped: " + $_.Exception.Message + [Environment]::NewLine + "Do not hand out anything from this folder." + [Environment]::NewLine, $utf8) } catch { }
+    }
+    throw
 } finally { Pop-Location }

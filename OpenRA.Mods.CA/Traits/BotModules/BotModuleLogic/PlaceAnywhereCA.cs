@@ -22,8 +22,14 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public static class PlaceAnywhereCA
 	{
-		/// <summary>Legality tests per visit (one queue visit per sweep); a longer pass resumes at the cursor on the next visit. Keeps one call far under 5 ms.</summary>
-		public const int CellBudget = 300;
+		/// <summary>Candidate work per Lane C grant. The bounds also apply to accepted learned snapshots.</summary>
+		public const string CellBudgetKnob = "PlaceAnywhereCellsPerTick";
+		public const int CellBudget = 32;
+		public const int MinCellBudget = 8;
+		public const int MaxCellBudget = 64;
+
+		public static int ResolveCellBudget(IBotLearnedKnobs knobs) =>
+			RefineryLearn.Resolve(knobs, CellBudgetKnob, CellBudget, MinCellBudget, MaxCellBudget);
 
 		/// <summary>A rectangle of candidate top-left cells: X, Y, width, height.</summary>
 		public readonly record struct Rect(int X, int Y, int W, int H)
@@ -83,7 +89,8 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// One resumable pass. <paramref name="seen"/> skips a cell an earlier rectangle of this pass already tested (free: no budget). The first legal cell in rectangle order wins.
+		/// One resumable pass. Every cell inspected by the cursor spends one unit, including a duplicate skipped by <paramref name="seen"/>.
+		/// An empty rectangle also spends one unit. Tested counts only legality calls. The first legal cell in rectangle order wins.
 		/// Complete = the cursor is past the last rectangle; Found is set only with a legal cell.
 		/// </summary>
 		public readonly record struct Step(CPos? Found, int Tested, bool Complete, Cursor Next);
@@ -93,8 +100,9 @@ namespace OpenRA.Mods.CA.Traits
 			var r = start.Rect;
 			var c = start.Cell;
 			var tested = 0;
-			while (r < rects.Count)
+			while (r < rects.Count && budget > 0)
 			{
+				budget--;
 				var rect = rects[r];
 				if (c >= rect.Count)
 				{
@@ -104,24 +112,21 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 				var cell = new CPos(rect.X + c % rect.W, rect.Y + c / rect.W);
-				c++;
+				if (++c == rect.Count)
+				{
+					r++;
+					c = 0;
+				}
+
 				if (seen != null && !seen.Add(cell))
 					continue;
-
-				if (tested >= budget)
-				{
-					// Budget spent: this cell was not tested, so step back onto it for the next visit.
-					seen?.Remove(cell);
-					c--;
-					return new Step(null, tested, false, new Cursor(r, c));
-				}
 
 				tested++;
 				if (legal(cell))
 					return new Step(cell, tested, false, new Cursor(r, c));
 			}
 
-			return new Step(null, tested, true, new Cursor(r, 0));
+			return new Step(null, tested, r == rects.Count, new Cursor(r, c));
 		}
 	}
 }

@@ -151,7 +151,9 @@ namespace OpenRA.Mods.CA.Traits
 				else if (EconRescueHolds(info.Name, null, snapshot, !OwnedOrQueued(info)))
 					econHeld++; // PROD-FIX-01: the economy state is not Surplus; PROD-FIX-02 E: econ_hold_no_justified_item, not a bug
 				// M8 B5 (design 01 section 5.4): the verdict reads the stage the start would be admitted under; an armed stage has no cash test, so it is never 'cash'.
-				else if (!CashLedger.AdmitStage(snapshot.Paygo, OwnedOrQueued(info) ? BaseBuildStage.S10Fractions : QueueBusyCA.RescueStage(QueueBusy02On, true),
+				else if (baseBuilder.CashReserveRemovalOn
+					? !CashLedger.AdmitWithoutSaving(queue, info, snapshot.Bank, baseBuilder.ProductionCost(queue, info))
+					: !CashLedger.AdmitStage(snapshot.Paygo, OwnedOrQueued(info) ? BaseBuildStage.S10Fractions : QueueBusyCA.RescueStage(QueueBusy02On, true),
 					snapshot.Bank, baseBuilder.ProductionCost(queue, info), OwnedOrQueued(info) ? reserve : firstReserve))
 					cash++;
 				else if (baseBuilder.ExpansionPrebuildEnabled && baseBuilder.DemandForQueuedItem(info.Name, queue.Actor) != null)
@@ -164,6 +166,10 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var (reason, gate) = QueueBusyCA.Classify(new QueueBusyCA.Counts(feasible, cash, space, limited, delayed, other, otherGate, econHeld));
+#if CAMEO_DEV_LOGGING
+			if (baseBuilder.Info.QueueReasonMatrix)
+				QueueReasonBase(sink, queue, reason, gate, snapshot.Bank);
+#endif
 			var key = gate == null ? reason : reason + ":" + gate;
 			var line = queueEmptyLog.Note(world.WorldTick, "base_builder", Array.IndexOf(world.Players, player), key);
 			if (line == null)

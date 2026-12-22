@@ -36,7 +36,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			switch (stage)
 			{
-				case BaseBuildStage.S2ExpansionRefinery: return PipelineExpansionStage(queue, buildable, power, law);
+				case BaseBuildStage.S2ExpansionRefinery: return PipelineExpansionStage(queue, buildable, power, law, snapshot);
 				case BaseBuildStage.S4AntiRush: return PipelineAntiRushStage(queue, buildable);
 				case BaseBuildStage.S5CoreOnce: return PipelineCoreOnceStage(queue, buildable, snapshot);
 				case BaseBuildStage.S6PassiveIncome: return PipelinePassiveIncomeStage(queue, buildable, power, law);
@@ -51,8 +51,17 @@ namespace OpenRA.Mods.CA.Traits
 		// its first refinery stands, after that the opening's war factory and S7 own its refineries), through the
 		// existing wanted-refinery helper (refinery law, safety over all claims, max, economy gate, bank-free). S2b: the planner's own wants after it
 		// (the due MCV's prerequisite, the crawl front defence, the crawl link; claims are taken at admission, A7). Types in flight are not asked again.
-		IEnumerable<string> PipelineExpansionStage(ProductionQueue queue, List<ActorInfo> buildable, ActorInfo power, IBotExpansionTargetProvider law)
+		IEnumerable<string> PipelineExpansionStage(ProductionQueue queue, List<ActorInfo> buildable, ActorInfo power, IBotExpansionTargetProvider law, BaseBuildSnapshot snapshot)
 		{
+			if (baseBuilder.EconLowCashFirstRefineryApplies(queue))
+			{
+				var firstRefinery = FirstBuildableRefineryForCash(queue, buildable);
+				if (firstRefinery != null && FirstRefineryCashPriority(queue, firstRefinery, snapshot.Bank, power))
+				{
+					yield return firstRefinery.Name;
+					yield break;
+				}
+			}
 			// MCV-START-01: the due MCV prerequisite first (its own delay, cost, power and limits are still checked by the planner). Off = the S2b want after the refinery demand.
 			if (McvStartOn && law != null)
 			{
@@ -96,13 +105,27 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
+		internal static bool HasPlannerTypeInFlight(bool queued, int held) => queued || held > 0;
+
+		bool PlannerTypeInFlight(string item)
+		{
+			var law = baseBuilder.RefineryLawProvider();
+			var held = law is IBotFrontDefenseObjectiveProvider cover ? cover.HeldReleasedFrontDefenses(item) : 0;
+			var queued = baseBuilder.BuildingsBeingProduced != null && baseBuilder.BuildingsBeingProduced.ContainsKey(item);
+			return HasPlannerTypeInFlight(queued, held);
+		}
+
 		// The planner want as the old ladder's PlannerWantPick: skipped while the type is in production, else the producible building, power-resolved.
 		ActorInfo PipelinePlannerWant(string want, List<ActorInfo> buildable, ActorInfo power)
 		{
-			if (want == null || (baseBuilder.BuildingsBeingProduced?.ContainsKey(want) ?? false))
+			if (want == null || NoSpaceBanned(want) || PlannerTypeInFlight(want))
 				return null;
 
 			var pick = GetProducibleBuilding(new HashSet<string> { want }, buildable, a => 0);
+			// Keep the concrete load through S2b so A5 sees its draw and can attribute the plant.
+			if (pick != null && baseBuilder.RefineryLawProvider()?.WaitingCrawlPower?.Load == pick)
+				return pick;
+
 			return pick == null ? null : BaseBuilderQueueEvalCA.PickOrPower(pick, power, HasSufficientPowerForActor);
 		}
 

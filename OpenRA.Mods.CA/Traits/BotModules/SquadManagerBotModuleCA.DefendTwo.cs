@@ -25,6 +25,151 @@ namespace OpenRA.Mods.CA.Traits
 	public partial class SquadManagerBotModuleCA
 	{
 		AblationLatch ablateTeamDefendTwo;
+		public const string ReliefMinimumKnob = "team.relief_min_percent";
+		IBotLearnedKnobs reliefKnobs;
+		bool reliefKnobsResolved;
+
+		int ReliefMinimum()
+		{
+			if (Info.TeamReliefMinimumPercent <= 0)
+				return 0;
+
+			if (!reliefKnobsResolved)
+			{
+				reliefKnobs = Player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+				reliefKnobsResolved = true;
+			}
+
+			return RefineryLearn.Resolve(reliefKnobs, ReliefMinimumKnob, Info.TeamReliefMinimumPercent, 1, 100);
+		}
+
+		// F4-RELIEF-TELEMETRY-01: one bounded row per changed outcome for this victim/attacker.
+#if CAMEO_DEV_LOGGING
+		string lastReliefLogVictimKey;
+		uint lastReliefLogAttackerId;
+		string lastReliefLogDecision;
+
+		int ReliefFloorUnits(List<DefendCandidate> candidates, List<(SquadCA Squad, int Value, long DistanceSquared)> freeSquads, long floor)
+		{
+			if (floor <= 0)
+				return 0;
+
+			var best = 0;
+			long poolValue = 0;
+			var poolUnits = 0;
+			foreach (var candidate in candidates.OrderBy(c => c.DistSq).ThenBy(c => c.Index))
+			{
+				poolValue += Math.Max(1, candidate.Value);
+				poolUnits++;
+				if (poolValue >= floor)
+				{
+					best = poolUnits;
+					break;
+				}
+			}
+
+			foreach (var free in freeSquads)
+			{
+				if (free.Value < floor)
+					continue;
+
+				var count = free.Squad.Units.Count;
+				if (best == 0 || count < best)
+					best = count;
+			}
+
+			return best;
+		}
+
+		void AddReliefSentGroup(SquadCA squad, ref int count, ref long value)
+		{
+			foreach (var unit in squad.Units)
+			{
+				var actor = unit.Actor;
+				if (actor == null || !actor.IsInWorld || actor.IsDead)
+					continue;
+
+				count++;
+				value += Math.Max(1, UnitValue(actor));
+			}
+		}
+
+		void NoteReliefDecision(int tick, string victimKey, uint attackerId, bool blind, long threatValue, int minimum, long floorValue, int sentCount, long sentValue, string decision, List<DefendCandidate> candidates, List<(SquadCA Squad, int Value, long DistanceSquared)> freeSquads)
+		{
+			if (!DecisionLogOn || decisionHub?.Decisions.Enabled != true)
+				return;
+
+			if (string.Equals(lastReliefLogVictimKey, victimKey, StringComparison.Ordinal) &&
+				lastReliefLogAttackerId == attackerId &&
+				string.Equals(lastReliefLogDecision, decision, StringComparison.Ordinal))
+				return;
+
+			var floorUnits = ReliefFloorUnits(candidates, freeSquads, floorValue);
+			lastReliefLogVictimKey = victimKey;
+			lastReliefLogAttackerId = attackerId;
+			lastReliefLogDecision = decision;
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", DecisionSeat).Str("topic", "relief")
+				.Str("threatened_ally", victimKey ?? string.Empty)
+				.Str("threat_kind", blind ? "blind_assessment" : "observed_attack")
+				.Long("threat_value", threatValue)
+				.Int("relief_min_percent", minimum)
+				.Int("floor_units", floorUnits).Long("floor_value", floorValue)
+				.Int("group_sent_count", sentCount).Long("group_sent_value", sentValue)
+				.Str("decision", decision));
+		}
+#endif
+
+		// Optimistic travel estimate to the observed alarm position. Never search paths in a send pass.
+		bool ReliefTimely(Actor unit, WPos point, int left, ref int checks)
+		{
+			if (checks <= 0 || unit == null || !unit.IsInWorld || unit.IsDead || unit.Owner != Player)
+				return false;
+
+			checks--;
+			var speed = unit.Info.TraitInfoOrDefault<MobileInfo>()?.Speed ?? 0;
+			return DefendTwo.Timely((unit.CenterPosition - point).HorizontalLengthSquared, speed, left);
+		}
+
+		bool ReliefGroup(SquadCA squad, WPos point, int left, long floor, ref int checks)
+		{
+			long value = 0;
+			foreach (var member in squad.Units)
+			{
+				if (!ReliefTimely(member.Actor, point, left, ref checks))
+					return false;
+
+				value += UnitValue(member.Actor);
+			}
+
+			return floor > 0 && value >= floor;
+		}
+
+		bool ReliefRedirect(SquadCA squad, WPos point, int left, long floor)
+		{
+			var reserved = squad.Units.Count;
+			return ReliefGroup(squad, point, left, floor, ref reserved);
+		}
+
+		void FilterReliefRedirects(WPos attackerPos, int left, long floor, ref int checks)
+		{
+			// Reserve the scan as a whole so hash iteration cannot choose who gets the last check.
+			var budget = checks;
+			foreach (var old in defendTwoSquads)
+			{
+				budget -= old.Units.Count;
+				if (budget < 0)
+					break;
+			}
+
+			if (budget < 0)
+				defendTwoSquads.Clear();
+			else
+			{
+				defendTwoSquads.RemoveWhere(s => !ReliefRedirect(s, attackerPos, left, floor));
+				checks = budget;
+			}
+		}
 
 		// The Protection squad serves the alarm (set when T2 drafts into it) and the free squads T2 redirected; both reset when the alarm's victim changes or the alarm is over.
 		bool defendTwoHome;
@@ -140,6 +285,11 @@ namespace OpenRA.Mods.CA.Traits
 				defendTwoHome = false;
 				defendTwoVictim = null;
 				defendTwoSquads.Clear();
+#if CAMEO_DEV_LOGGING
+				lastReliefLogVictimKey = null;
+				lastReliefLogAttackerId = 0;
+				lastReliefLogDecision = null;
+#endif
 				team.ClearDefendLedger();
 				return;
 			}
@@ -155,6 +305,13 @@ namespace OpenRA.Mods.CA.Traits
 			if (alarm.VictimKey == key || fightingHome)
 			{
 				team.PublishDefendSpare(key, 0, now);
+				if (victimChanged && Info.TeamReliefMinimumPercent > 0)
+				{
+					DefendTwoMaintain(home, alarm, false);
+					defendTwoHome = false;
+					defendTwoSquads.Clear();
+				}
+
 				team.PublishDefendCommit(key, DefendTwoCommit(alarm, home), now);
 				DefendTwoMaintain(home, alarm, true);
 				return;
@@ -167,11 +324,34 @@ namespace OpenRA.Mods.CA.Traits
 			var attackerPos = alarm.AttackerPos;
 			var leases = BotUnitLeases.Of(Player);
 
+			var blind = DefendTwo.IsBlind(alarm.AttackerId);
+			var need = blind ? DefendTwo.BlindNeed(Info.TeamDefendBlindValue, alarm.DefenceValue) : DefendTwo.Need(alarm.AttackValue, alarm.DefenceValue, Info.TeamDefendMarginPercent);
+			var minimum = ReliefMinimum();
+			var relief = minimum > 0;
+			var floor = DefendTwo.ReliefFloor(need, minimum);
+			#if CAMEO_DEV_LOGGING
+			var reliefLogOn = minimum > 0 && DecisionLogOn;
+			#endif
+			var left = Math.Max(1, Info.TeamLeadDefendTeamAlarmTicks) - (now - alarm.Tick);
+			var checks = 256; // CPU safety limit across all new ETA checks in this pass.
+
 			// A new victim: the defenders already on the way (home guard and redirected squads) are pointed at the new alarm; they keep counting as commit.
 			if (victimChanged)
 			{
 				if (defendTwoHome && home is { IsValid: true })
-					DefendTwoPoint(home, seen, alarm);
+				{
+					if (!relief || ReliefGroup(home, attackerPos, left, floor, ref checks))
+						DefendTwoPoint(home, seen, alarm);
+					else
+					{
+						home.Target = Target.Invalid;
+						defendTwoHome = false;
+					}
+				}
+
+				// Leave an insufficient squad on its existing orders and remove its credit for the new alarm.
+				if (relief)
+					FilterReliefRedirects(attackerPos, left, floor, ref checks);
 
 				foreach (var s in defendTwoSquads)
 				{
@@ -186,9 +366,22 @@ namespace OpenRA.Mods.CA.Traits
 			var candidates = new List<DefendCandidate>(draftable.Count);
 			for (var i = 0; i < draftable.Count; i++)
 			{
+				if (relief && !ReliefTimely(draftable[i].Actor, attackerPos, left, ref checks))
+					continue;
+
 				var value = UnitValue(draftable[i].Actor);
+				if (relief && value <= 0)
+					continue;
 				spare += value;
 				candidates.Add(new DefendCandidate(i, value, (draftable[i].Actor.CenterPosition - attackerPos).HorizontalLengthSquared));
+			}
+
+			// A pool draft becomes one Protection group. Never fill a shortfall with an
+			// unrelated squad or another seat's unconfirmed spare.
+			if (relief && (floor == 0 || spare < floor))
+			{
+				spare = 0;
+				candidates.Clear();
 			}
 
 			var freeSquads = new List<(SquadCA Squad, int Value, long DistanceSquared)>();
@@ -214,6 +407,9 @@ namespace OpenRA.Mods.CA.Traits
 						continue;
 				}
 
+				if (relief && (defendTwoSquads.Contains(s) || !ReliefGroup(s, attackerPos, left, floor, ref checks)))
+					continue;
+
 				if (free)
 				{
 					var value = SquadValueOf(s);
@@ -227,10 +423,10 @@ namespace OpenRA.Mods.CA.Traits
 			// The ledger, in this order: publish the spare of the pre-send snapshot, read the sums, compute the quota, send, then publish the commit from the live squads.
 			team.PublishDefendSpare(key, spare, now);
 			var others = team.DefendSumsExcept(key, now, DefendTwo.LedgerMaxAgeTicks);
-			var blind = DefendTwo.IsBlind(alarm.AttackerId);
-			var need = blind ? DefendTwo.BlindNeed(Info.TeamDefendBlindValue, alarm.DefenceValue) : DefendTwo.Need(alarm.AttackValue, alarm.DefenceValue, Info.TeamDefendMarginPercent);
 			var committed = others.Commit + DefendTwoCommit(alarm, home);
 			var quota = DefendTwo.Quota(need, committed, spare, others.Spare + spare);
+			if (relief)
+				quota = DefendTwo.ReliefQuota(quota, floor, spare, need, committed);
 
 			// Pool units, nearest the attacker position first, until the quota is reached (no radius, no preservation reserve: the quota is the bound).
 			var drafted = 0;
@@ -246,7 +442,7 @@ namespace OpenRA.Mods.CA.Traits
 					unitsHangingAroundTheBase.Remove(u);
 					LedgerClaim(ArmyDuty.AllyDefend, nameof(TeamDefendTwoTick), "team_defend_two_pool", new[] { u });
 					DutyMapClaim(ArmyDuty.AllyDefend, DutyHold.NoSeq, false, u);
-					sent += Math.Max(1, candidates[i].Value);
+					sent += Math.Max(1, relief ? UnitValue(u.Actor) : candidates[i].Value);
 				}
 
 				defendTwoHome = true;
@@ -255,7 +451,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (defendTwoHome && home is { IsValid: true })
 			{
-				if (!home.IsTargetValid)
+				if (!home.IsTargetValid || (relief && drafted > 0))
 					DefendTwoPoint(home, seen, alarm);
 				else if (seen != null && home.Target.Type == TargetType.Terrain)
 					home.TargetActor = seen;
@@ -285,6 +481,26 @@ namespace OpenRA.Mods.CA.Traits
 
 			team.PublishDefendCommit(key, DefendTwoCommit(alarm, home), now);
 			DefendTwoMaintain(home, alarm, true);
+			#if CAMEO_DEV_LOGGING
+			if (reliefLogOn)
+			{
+				var groupSentCount = 0;
+				long groupSentValue = 0;
+				if (defendTwoHome && home is { IsValid: true, IsTargetValid: true })
+					AddReliefSentGroup(home, ref groupSentCount, ref groupSentValue);
+				foreach (var squad in defendTwoSquads)
+					if (squad.IsValid && squad.IsTargetValid)
+						AddReliefSentGroup(squad, ref groupSentCount, ref groupSentValue);
+
+				var remaining = Math.Max(0, need - Math.Max(0, committed));
+				var decision = groupSentCount > 0 ? "sent"
+					: floor > 0 && spare < floor && remaining >= floor ? "withheld_below_min"
+					: "no_qualifying_threat";
+				NoteReliefDecision(now, alarm.VictimKey, alarm.AttackerId, blind,
+					blind ? Info.TeamDefendBlindValue : alarm.AttackValue, minimum, floor,
+					groupSentCount, groupSentValue, decision, candidates, freeSquads);
+			}
+			#endif
 			if (drafted + redirected + blobs.Count == 0)
 				return;
 

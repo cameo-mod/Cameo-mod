@@ -92,7 +92,7 @@ namespace OpenRA.Mods.Cameo.Test
 				"an upgrade that only unlocks the next upgrade of a chain is no unlock");
 			Assert.That(exit, Does.Contain("foreach (var power in actor.TraitInfos<SupportPowerInfo>())"));
 			Assert.That(exit, Does.Contain("info.TraitInfos<ITechTreePrerequisiteInfo>().SelectMany(p => p.Prerequisites(info))"));
-			Assert.That(Source(Dir + "UnitBuilderBotModuleCA.cs"), Does.Contain("if (Info.UpgradeArmyFloorExit)\n\t\t\t\tUpgradeUnlockRequired();"),
+			Assert.That(Source(Dir + "UnitBuilderBotModuleCA.cs"), Does.Contain("if (Info.UpgradeService || Info.UpgradeArmyFloorExit)\n\t\t\t\tUpgradeUnlockRequired();"),
 				"the rules scan runs at module creation, not mid-game (USER perf rule, Fable N4)");
 		}
 

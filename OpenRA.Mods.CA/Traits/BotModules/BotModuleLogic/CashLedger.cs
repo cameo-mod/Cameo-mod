@@ -34,6 +34,14 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		// ---- Buildings and defences (the staged planner, one ledger per BaseBuilderQueueManagerCA, keyed by the manager, not the class) ----
 
+		// CASH-RESERVE-REMOVAL-01: progressive starts keep no nominal-cost savings.
+		// Upfront queues and instant placement retain the native payment requirement.
+		public static bool AdmitWithoutSaving(bool upfront, long bank, int cost) => !upfront || cost <= 0 || bank >= cost;
+
+		public static bool AdmitWithoutSaving(ProductionQueue queue, ActorInfo item, long bank, int cost) =>
+			AdmitWithoutSaving(queue.Info.PayUpFront || item.HasTraitInfo<InstantlyPlacedInfo>()
+				&& !queue.Actor.Info.HasTraitInfo<BuilderUnitInfo>(), bank, cost);
+
 		/// <summary>The bank a building or defence manager reads: the live bank less this manager's own starts of this sweep (when every producer is served).</summary>
 		public static int BuildingBank(bool allProducers, int rawNow, int orderedThisManager) =>
 			ProdBusyCA.SweepBank(allProducers, rawNow, orderedThisManager);

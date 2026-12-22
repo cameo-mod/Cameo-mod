@@ -55,6 +55,9 @@ def side_file_paths(folder):
 
 def load_council(state_path, r_path, bc_path, contract=(), contract_hash=None, trend=lcr.TREND_DEFAULT):
     """(council state, R state, B/C state) for this run, or CouncilLoadError (see the module text). Read only."""
+    identity = lcr.contract_identity(contract_hash)
+    if contract and (identity is None or identity[0] is None):
+        raise CouncilLoadError(REFUSE_EXIT_CODE, state_path, "non-empty feature contract requires a versioned expected identity")
     cstate = _guarded(state_path, lambda: lcr.load_state(state_path, contract, contract_hash, trend))
     rstate = _guarded(r_path, lambda: lr.load_r_state(r_path, cstate))
     bcstate = _guarded(bc_path, lambda: bc.load_bc_state_for(bc_path, cstate))

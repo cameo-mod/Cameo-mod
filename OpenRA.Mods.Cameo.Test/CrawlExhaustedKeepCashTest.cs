@@ -76,7 +76,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var planned = Pipeline();
 			// POWER-OVERBUILD-01: the common power veto sits between the item lookup and the settle, so a vetoed plant never settles the probe (it did not take the lane).
 			var itemAt = planned.IndexOf("var item = world.Map.Rules.Actors[pickName];", StringComparison.Ordinal);
-			var vetoAt = planned.IndexOf("&& !baseBuilder.CrawlPowerExemptAdmits(item))\n\t\t\t\treturn false;", StringComparison.Ordinal);
+			var vetoAt = planned.IndexOf("if (!powerAdmitted)\n\t\t\t\treturn false;", StringComparison.Ordinal);
 			var settleAt = planned.IndexOf("CrawlProbeSettle(law, item.Name);", StringComparison.Ordinal);
 			Assert.That(itemAt, Is.GreaterThanOrEqualTo(0));
 			Assert.That(vetoAt, Is.GreaterThan(itemAt), "the power veto follows the item lookup");

@@ -30,9 +30,18 @@ namespace OpenRA.Mods.CA.Traits
 	[Desc("Manages AI base construction.")]
 	public class BaseBuilderBotModuleCAInfo : ConditionalTraitInfo, NotBefore<ResourceMapBotModuleInfo>, NotBefore<IResourceLayerInfo>
 	{
+		[Desc("Retire the owner cash-saving vetoes. Preserve upfront payment and non-cash admission rules.")]
+		public readonly bool RemoveSavingCashHolds = false;
+
 #if CAMEO_DEV_LOGGING
+		[Desc("DEV-only partial queue reason receipts; default off.")]
+		public readonly bool QueueReasonMatrix = false;
+
 		[Desc("DEV-only slow BaseBuilder visit telemetry. Gated by SwitchCondition and ablation row bb_spike_probe.")]
 		public readonly bool BbSpikeProbe = false;
+
+		[Desc("DEV-only whole-domain refinery release intent receipts. Default off.")]
+		public readonly bool SiteReleaseReceipt = false;
 #endif
 
 		[Desc("Memoises production costs for one BaseBuilder visit when enabled.")]
@@ -59,11 +68,11 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("FOG-BB-01: the resource-yard enemy count and the sell decision count only enemies this player can see now. Gated by FogSeenOnly (SwitchCondition genericbot, row fog_bb_seen_only); classic keeps the omniscient counts.")]
 		public readonly bool FogSeenOnlyEnemies = false;
 
-		[Desc("POWER-OVERBUILD-01: learned prior supply-to-demand ratio in per mille; runtime clamp is at least 1000 (1.0).")]
-		public readonly int PowerTargetFactorPermille = 1250;
+		[Desc("POWER-OVERBUILD-01: learned prior supply-to-demand ratio in per mille, minimum 1000, with an armed hard floor of 1200 (1.2x).")]
+		public readonly int PowerTargetFactorPermille = 1200;
 
-		[Desc("POWER-OVERBUILD-01: learned additive reserve prior in power units; runtime clamp is at least zero.")]
-		public readonly int PowerTargetMargin = 500;
+		[Desc("POWER-OVERBUILD-01: learned additive reserve prior in power units, minimum zero, with an armed hard floor of 200.")]
+		public readonly int PowerTargetMargin = 200;
 
 		[Desc("Tells the AI what building types are considered infantry production facilities.")]
 		public readonly FrozenSet<string> BarracksTypes = FrozenSet<string>.Empty;
@@ -662,7 +671,7 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("PLACE-ANYWHERE-02 (ChatGPT S10 review, row place_anywhere_02): the whole-area search of PLACE-ANYWHERE-01 covers the engine's own placement domain. A building with no RequiresBuildableArea is also searched over the whole map; with the lobby ally build option the allied buildable-area buildings in view are searched too; a pass that ended with no cell runs again (at most 3 times) when a provider appeared or left while it ran. Needs PlaceAnywhere. Gated by SwitchCondition. Off = PLACE-ANYWHERE-01 as it was.")]
 		public readonly bool PlaceAnywhereFullDomain = false;
 
-		[Desc("CRAWL-POWER-01 (row crawl_power_exempt): a power plant that is the planner's active crawl link may start above the power target. Bounded per crawl episode (at most 5 plants of that name started, and at most one queued at a time; see CrawlPowerExemptAdmits). Gated by SwitchCondition. Off = the power target vetoes every plant start, the crawl link included.")]
+		[Desc("CRAWL-POWER-01: legacy episode cap. Under the hard floor a link request alone never authorizes surplus power.")]
 		public readonly bool CrawlPowerExempt = false;
 
 		[Desc("QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): with the pipeline armed, an empty Building queue whose planner found nothing takes a rescue pick on the same sweep (the MCV prerequisite want first, then the cheapest legal, affordable, unbanned first copy). A placement latch or a hold of another item no longer stops the pick; BuildingDelays and BuildingLimits still exclude their item. Each empty sweep is classified in the decision log (topic queue_empty). Gated by SwitchCondition; row queue_busy_01.")]
@@ -703,6 +712,9 @@ namespace OpenRA.Mods.CA.Traits
 			"then the state falls back to Balanced. No reserve and no full-cost test. Off = today, bit for bit.")]
 		public readonly bool EconState = false;
 
+		[Desc("ECON-LOWCASH-01: before the first own-faction refinery is queued, a building-queue spend yields when it would leave less than the live refinery price; the refinery itself is pay-as-you-go exempt. Generic bots only. Off = the old pick and cash gates.")]
+		public readonly bool EconLowCashFirstRefinery = false;
+
 		[Desc("PROD-FIX-02 B (PT1213_PROD_AUDIT_01 section 4; row defence_queue_first_copies_01): a split defence queue also walks S5 and builds there, once each, its ",
 			"listed BuildingFractions first copies that are no armed defence (superweapon hosts, gap and stealth generators). The kind comes from traits only. S4 and S9 keep ",
 			"the armed defences. Off = the split defence queue walks S4, S9 and S10 as before.")]
@@ -740,7 +752,7 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("PROD-OPENER-01: PRIOR of the weight in permille with which a production building in flight counts as one more average queue of capacity (knob bb.prod_headroom_pending_weight_permille, bounds 0-2000).")]
 		public readonly int EconHeadroomPendingWeightPermille = 1000;
 
-		[Desc("PROD-OPENER-01: PRIOR of the earliest tick at which the headroom may open (knob bb.prod_headroom_grace_ticks, bounds 0-3000; the first full window still applies). The prior 0 is a fixed opener: the knob resolves as prior x factor, so a factor cannot move a 0.")]
+		[Desc("PROD-OPENER-01: earliest tick for production headroom (bb.prod_headroom_grace_ticks, 0-3000). Scale after adding the configured EconWindowTicks prior, then subtract that shift. A full window is still required.")]
 		public readonly int EconHeadroomGraceTicks = 0;
 
 		[Desc("PROD-FIX-01: PRIOR of the learned window in ticks over which the bank rise and the income are read (knob bb.econ_window_ticks, bounds 250-3000).")]
@@ -1290,6 +1302,9 @@ namespace OpenRA.Mods.CA.Traits
 		public bool CostCacheOn => switchesActive && Info.CostCacheVisit && !ablateCostCacheVisit.Off(player, AblationIds.CostCacheVisit);
 		AblationLatch ablatePipeline01; // CONSOLIDATE-01 c2
 		public bool Pipeline01Armed => Info.BbPipeline01 && switchesActive && !ablatePipeline01.Off(player, AblationIds.BbPipeline01);
+		AblationLatch ablateEconLowCashFirstRefinery;
+		public bool EconLowCashFirstRefineryArmed => Info.EconLowCashFirstRefinery && switchesActive
+			&& !ablateEconLowCashFirstRefinery.Off(player, AblationIds.EconLowCashFirstRefinery);
 		// CONSOLIDATE-01 c3: the tech depth of every building type (prerequisite-graph distance from the construction yard), built once on the first S5
 		// sweep by the queue manager and shared by this player's producers (BaseBuilderQueueManagerCA.CoreDepths). Null until then.
 		public IReadOnlyDictionary<string, int> CoreTechDepth;
@@ -1319,11 +1334,19 @@ namespace OpenRA.Mods.CA.Traits
 		public bool TechChainPaygoArmed => Info.BbTechChainPaygo && switchesActive && !ablateTechChainPaygo.Off(player, AblationIds.BbTechChainPaygo);
 		AblationLatch ablateBuildAllListed; // BUILD-ALL-B
 		public bool BuildAllListedArmed => Info.BbBuildAllListed && switchesActive && !ablateBuildAllListed.Off(player, AblationIds.BbBuildAllListed);
+#if CAMEO_DEV_LOGGING
+		AblationLatch ablateSiteReleaseReceipt;
+		internal bool SiteReleaseReceiptArmed => Info.SiteReleaseReceipt && switchesActive
+			&& !ablateSiteReleaseReceipt.Off(player, "site_release_receipt_01");
+#endif
 		AblationLatch ablateNoCancel; // NO-CANCEL-01
 		public bool NoCancelArmed => Info.BbNoCancel && switchesActive && !ablateNoCancel.Off(player, AblationIds.BbNoCancel);
 		AblationLatch ablateS8RejectedFallthrough; // S8-STARVE-01
 		public bool S8RejectedFallthroughArmed => Info.BbS8RejectedFallthrough && switchesActive && !ablateS8RejectedFallthrough.Off(player, AblationIds.BbS8RejectedFallthrough);
 		AblationLatch ablateS8CashHold; // S8-CASH-HOLD
+		AblationLatch ablateCashReserveRemoval;
+		internal bool CashReserveRemovalOn => Info.RemoveSavingCashHolds && !ablateCashReserveRemoval.Off(player, AblationIds.CashReserveRemoval);
+
 		public bool S8CashHoldArmed => Info.BbS8CashHold && S8RejectedFallthroughArmed && !ablateS8CashHold.Off(player, AblationIds.BbS8CashHold);
 
 		/// <summary>B6 (M8 addendum 06/07/09): the unit-pass cash gates and the S9 reserve gate read this. Off when switches are inactive (classic) or the flag is off.</summary>
@@ -1395,7 +1418,27 @@ namespace OpenRA.Mods.CA.Traits
 		AblationLatch ablatePowerQueuedSvc;
 		public bool PowerQueuedServiceOn => Info.PowerQueuedService && switchesActive && !ablatePowerQueuedSvc.Off(player, AblationIds.PowerQueuedSvc);
 		public int ProjectedPowerTarget => PowerAssessment.TargetSupply;
-		public PowerArbiter.Assessment PowerAssessment { get; private set; }
+		PowerArbiter.Assessment powerAssessment;
+		public PowerArbiter.Assessment PowerAssessment
+		{
+			get
+			{
+				if (!HardFloorActive)
+					return powerAssessment;
+
+				RefreshHardFloorCensus();
+				var demand = hardFloorReservedDrain <= long.MaxValue - hardFloorDemand
+					? hardFloorDemand + hardFloorReservedDrain : long.MaxValue;
+				return powerAssessment with
+				{
+					ProjectedSupply = (int)Math.Min(int.MaxValue, hardFloorSupply),
+					ProjectedDemand = (int)Math.Min(int.MaxValue, demand),
+					TargetSupply = (int)Math.Min(int.MaxValue, PowerArbiter.HardFloorTarget(demand, powerTargetFactorPermille, powerTargetMargin))
+				};
+			}
+
+			private set => powerAssessment = value;
+		}
 		bool powerTargetPlantIssuedThisBotTick;
 		const int PowerRescueReadyGraceTicks = 30;
 		readonly Dictionary<PowerArbiter.ReadyQueueClockKey, int> readyPowerQueueSinceTicks = new();
@@ -1474,6 +1517,13 @@ namespace OpenRA.Mods.CA.Traits
 				return true;
 			if (PowerTargetArmed && powerTargetPlantIssuedThisBotTick)
 				return false;
+			if (HardFloorActive)
+			{
+				var power = PowerArbiter.PowerChange(plant);
+				return HardFloorWantsPlant && !hardFloorPlantIssued && power.Supply > power.Demand
+					&& HardFloorImproves(power);
+			}
+
 			long amount = 0;
 			foreach (var power in plant.TraitInfos<PowerInfo>())
 				if (power.EnabledByDefault)
@@ -1652,7 +1702,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool OneScanPerTickArmed => Info.OneScanPerTick && switchesActive;
 		public bool PlaceAnywhereFullDomainArmed => Info.PlaceAnywhereFullDomain && switchesActive;
 
-		// CRAWL-POWER-01: a power plant that is the planner's active crawl link may start above the power target. Bounded per crawl episode:
+		// Legacy cap. A link identity and an elapsed timeout provide no exclusive reach proof.
 		// an episode is the run of calls in which the planner's wanted link stays the same non-null name. Inside an episode at most
 		// CrawlPowerExemptCap plants of that name are started (owned plus queued, counted from the episode's first count), and only when none
 		// of that name is queued or in production. The episode state is in memory only: a save or load starts a new episode (documented reset).
@@ -1666,6 +1716,10 @@ namespace OpenRA.Mods.CA.Traits
 		public bool CrawlPowerExemptAdmits(ActorInfo plant)
 		{
 			if (plant == null || !CrawlPowerExemptOn)
+				return false;
+
+			// No current planner receipt proves unique additional reach and refinery priority.
+			if (HardFloorActive)
 				return false;
 
 			// Same-pass latch: another producer in this tick already issued a plant past the target; one exempt start per pass.
@@ -1742,6 +1796,38 @@ namespace OpenRA.Mods.CA.Traits
 						n += q;
 
 			return n;
+		}
+
+		// ECON-LOWCASH-01: this temporary price floor belongs only to the configured building queues.
+		public bool EconLowCashFirstRefineryApplies(ProductionQueue queue) =>
+			queue != null && EconLowCashFirstRefineryArmed && Info.BuildingQueues.Contains(queue.Info.Type);
+
+		public int? FirstRefineryReserveCost()
+		{
+			if (!EconLowCashFirstRefineryArmed || Info.RefineryTypes.Count == 0 || HasQueuedRefinery() || RefineryCountWithQueued() > 0)
+				return null;
+
+			var lowestCost = int.MaxValue;
+			foreach (var category in Info.BuildingQueues)
+				foreach (var queue in AIUtils.FindQueues(player, category))
+					foreach (var refinery in queue.BuildableItems())
+						if (Info.RefineryTypes.Contains(refinery.Name))
+							lowestCost = Math.Min(lowestCost, Math.Max(0, ProductionCost(queue, refinery)));
+
+			return lowestCost == int.MaxValue ? null : lowestCost;
+		}
+
+		public bool FirstRefineryPowerFloorExempt(ProductionQueue queue, ActorInfo item, int bank) =>
+			EconLowCashFirstRefineryApplies(queue) && item != null && BaseBuilderQueueEvalCA.FirstRefineryPowerFloorExempt(
+				HasQueuedRefinery() || RefineryCountWithQueued() > 0, Info.RefineryTypes.Contains(item.Name), bank, ProductionCost(queue, item));
+
+		public bool FirstRefinerySpendAllowed(ProductionQueue queue, string itemName, int bank, int cost)
+		{
+			if (!EconLowCashFirstRefineryApplies(queue) || Info.RefineryTypes.Contains(itemName) || HasQueuedRefinery() || RefineryCountWithQueued() > 0)
+				return true;
+
+			var reserve = FirstRefineryReserveCost();
+			return !reserve.HasValue || BaseBuilderQueueEvalCA.FirstRefinerySpendAllowed(false, false, bank, cost, reserve.Value);
 		}
 
 		/// <summary>REF-FIELD-02: an own vehicle factory stands or one is in production.</summary>
@@ -2047,6 +2133,9 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			world = self.World;
 			player = self.Owner;
+			repairDepots = RepairDepotsAtLoad(world.Map.Rules);
+			TechBuildings = TechBuildIndex.AtLoad(world.Map.Rules);
+			HardFloorPowerTypes = info.PowerTargetGuard ? PowerSourcesAtLoad(world.Map.Rules) : FrozenSet<string>.Empty;
 #if CAMEO_DEV_LOGGING
 			if (Info.BbSpikeProbe && Game.IsHost && world.Type == WorldType.Regular)
 				bbSpikeProbe = new BbSpikeVisitProbe(world.LobbyInfo.GlobalSettings.GameUid, player.ClientIndex, self.ActorID);
@@ -2080,7 +2169,14 @@ namespace OpenRA.Mods.CA.Traits
 
 		void SwitchConditionChanged(Actor self, IReadOnlyDictionary<string, int> conditions)
 		{
-			switchesActive = Info.SwitchCondition.Evaluate(conditions);
+			var active = Info.SwitchCondition.Evaluate(conditions);
+			if (active != switchesActive)
+			{
+				hardFloorCensusTick = -1;
+				hardFloorRefineryToken = -1;
+			}
+
+			switchesActive = active;
 		}
 
 		// Use for proactive targeting.
@@ -2108,8 +2204,41 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>FRAGILE-TEMPLATE-01: the fragile name set (marker OR hand list) for the front/back planner.</summary>
 		public IReadOnlySet<string> FragileNames => fragileNames;
 
+		// Keyed by the paid item across lanes, changing offers and domain rebuilds.
+		sealed class CrawlReadyStamp
+		{
+			public int Tick;
+		}
+
+		readonly System.Runtime.CompilerServices.ConditionalWeakTable<ProductionItem, CrawlReadyStamp> crawlReady = new();
+
+		internal int CrawlReadyAt(ProductionItem item)
+		{
+			if (!crawlReady.TryGetValue(item, out var stamp))
+			{
+				stamp = new CrawlReadyStamp { Tick = world.WorldTick };
+				crawlReady.Add(item, stamp);
+			}
+
+			return stamp.Tick;
+		}
+
+		// One timestamp per own destroyed origin, bounded by the map. A sale or capture is not a death.
+		readonly Dictionary<CPos, int> crawlLossAt = [];
+		internal CPos CrawlHome => initialBaseCenter;
+
+		internal bool RecentCrawlLoss(CPos cell, int memory) =>
+			crawlLossAt.TryGetValue(cell, out var tick) && (long)world.WorldTick - tick <= memory;
+
+		void ObserveCrawlRemoval(Actor actor)
+		{
+			if (actor.Owner == player && actor.IsDead && actor.Info.HasTraitInfo<BuildingInfo>())
+				crawlLossAt[actor.Location] = world.WorldTick;
+		}
+
 		protected override void Created(Actor self)
 		{
+			self.World.ActorRemoved += ObserveCrawlRemoval;
 			PlayerPower = self.Owner.PlayerActor.TraitOrDefault<PowerManager>();
 			powerTargetFactorPermille = Math.Clamp(Info.PowerTargetFactorPermille, PowerArbiter.MinFactorPermille, int.MaxValue);
 			powerTargetMargin = Math.Max(0, Info.PowerTargetMargin);
@@ -2130,7 +2259,11 @@ namespace OpenRA.Mods.CA.Traits
 			var rulesActors = self.World.Map.Rules.Actors;
 			var markedFragile = rulesActors.Where(a => BotFragileRule.IsFragile(a.Value)).Select(a => a.Key).ToFrozenSet();
 			fragileNames = markedFragile;
+			TechManagers = self.Owner.PlayerActor.TraitsImplementing<SquadManagerBotModuleCA>().ToArray();
 #if CAMEO_DEV_LOGGING
+			if (player.IsBot && CameoTelemetry.Enabled(world))
+				Log.Write("debug", TechBuildings.LoadRow(player, world.Map.Rules));
+
 			// FRAGILE-TEMPLATE-01: DEV dump of the marker list (the fragile set itself).
 			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 				Log.Write("debug", $"AI ({self.Owner.ClientIndex}): FRAGILE-MARKER-LIST count={markedFragile.Count} [{string.Join(",", markedFragile.OrderBy(n => n, StringComparer.Ordinal))}]");
@@ -2162,10 +2295,37 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>REFSCAN: true iff a site-search episode owns this queue item (the queue sweep must not place it).</summary>
 		public bool RefinerySearchOwns(ProductionItem item) => refinerySearch != null && refinerySearch.Owns(item);
+		internal bool RefinerySearchReleased(ProductionItem item) => refinerySearch?.WasReleased(item) == true;
 
 		/// <summary>REFSCAN F2: the reservation mask at the queue's emission point (non-episode placements).</summary>
 		public bool PlacementMasked(string item, CPos topLeft) =>
 			refinerySearch != null && world.Map.Rules.Actors.TryGetValue(item, out var ai) && refinerySearch.Masked(ai, topLeft);
+
+		// Defence only. No synthetic refinery episode, and no dependency on an active refinery search.
+		internal bool PlacementMasked(string item, CPos topLeft, BuildingInfo footprint,
+			IBotExpansionTargetProvider provider, out bool crawlOnly)
+		{
+			crawlOnly = false;
+			if (PlacementMasked(item, topLeft))
+				return true;
+
+			crawlOnly = CrawlFootprintBlocked(provider?.CrawlPlannedFootprintCells, footprint, topLeft);
+			return crawlOnly;
+		}
+
+		// BuildingInfo.Tiles(origin) includes every non-empty cell, including passable
+		// ones. Walk the same frozen offsets directly to avoid four LINQ iterators per cell.
+		internal static bool CrawlFootprintBlocked(IReadOnlySet<CPos> plan, BuildingInfo footprint, CPos origin) =>
+			plan is { Count: > 0 } && footprint != null && OverlapsCrawlPlan(plan, footprint.Footprint, origin);
+
+		internal static bool OverlapsCrawlPlan(IReadOnlySet<CPos> plan, FrozenDictionary<CVec, FootprintCellType> shape, CPos origin)
+		{
+			foreach (var tile in shape)
+				if (tile.Value != FootprintCellType.Empty && plan.Contains(origin + tile.Key))
+					return true;
+
+			return false;
+		}
 
 		/// <summary>REFSCAN: the queue manager that owns emission for a queue category (the observation owner first).</summary>
 		internal BaseBuilderQueueManagerCA ManagerFor(string category)
@@ -2175,6 +2335,21 @@ namespace OpenRA.Mods.CA.Traits
 					return b;
 
 			return null;
+		}
+
+		public bool ObjectiveDefenceTypeHeld(string item) =>
+			RefineryLawProvider() is IBotFrontDefenseObjectiveProvider cover && cover.HeldReleasedFrontDefenses(item) > 0;
+
+		public bool ObjectiveDefenceTypeBanned(string item)
+		{
+			if (ObjectiveDefenceTypeHeld(item))
+				return true;
+
+			foreach (var manager in builders)
+				if (manager != null && manager.ObjectiveTypeBanActive(item))
+					return true;
+
+			return false;
 		}
 
 		// REFSCAN D-6 (a), engine 234178b0: the MCV deploy cell choice consults the same mask (own player only).
@@ -2493,6 +2668,7 @@ namespace OpenRA.Mods.CA.Traits
 			long immediateSupply = projectedSupply;
 			long immediateDemand = projectedDemand;
 			var powerTargetOn = PowerTargetArmed;
+			var observeDefenseReady = ActiveLocalAdvisor() != null;
 			eligiblePowerRescueCoverage = 0;
 			if (powerTargetOn)
 			{
@@ -2529,6 +2705,12 @@ namespace OpenRA.Mods.CA.Traits
 					var recountInFlight = InFlightRecountCA.Recounts(RecountInFlightArmed, CashLedger.Bank(playerResources), Info.BuildingProductionMinCashRequirement);
 					foreach (var queue in queues)
 					{
+						if (queue.CurrentItem() is { Done: true } readyHead)
+							CrawlReadyAt(readyHead);
+
+						if (observeDefenseReady && queue.CurrentItem() is ProductionItem head)
+							ObserveDefenseHead(head);
+
 						// Every queued building contributes to projection, independent of start caller or the cash-gated legacy recount.
 						if (powerTargetOn && projectedPowerQueues.Add(queue))
 						{
@@ -2647,6 +2829,7 @@ namespace OpenRA.Mods.CA.Traits
 				SweepExpansionDemands(bot);
 			}
 
+			BbPerfEconMark(0);
 			if (ProductionScalingEnabled)
 			{
 				// BZ_production_scaling: the income window is shared with ECON-A — sample it even
@@ -2657,9 +2840,12 @@ namespace OpenRA.Mods.CA.Traits
 				UpdateProductionScaling();
 			}
 
+			BbPerfEconMark(1);
+
 			// REFSCAN D-5 (sec 2): the search pump and the READY handoff run here, every bot visit, ahead of the
 			// queue managers' rotation and queue-sweep cooldown — the placement path never waits on the queue sweep.
 			refinerySearch?.Pump(bot, RefineryLawProvider());
+			BbPerfEconMark(2);
 
 			// REF2-FIRST-01, row ref2_stall_release (Haiku FIX, Opus ruling): the stall clock is sampled once per bot visit, unconditionally while armed and not finished, independent of the pick-time
 			// callers (a not-startable spell can then never go unseen). Two flag reads on most visits; the sampler itself spaces its evaluations (Ref2First.SampleTicks) and reuses cached values.
@@ -2678,6 +2864,8 @@ namespace OpenRA.Mods.CA.Traits
 
 				ref2Sampler?.Ref2StallSample();
 			}
+
+			BbPerfEconMark(3);
 
 			// REF-TIER-01 (DEV only): one record per change of the tier state.
 			RefTierObserveDev();
@@ -2721,6 +2909,12 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		public bool TryGetBuildingLimit(string actorName, out int limit)
 		{
+			if (Info.BuildingLimits == null)
+			{
+				limit = 0;
+				return false;
+			}
+
 			if (!Info.BuildingLimits.TryGetValue(actorName, out limit))
 				return false;
 
@@ -3007,6 +3201,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (item == null || !Info.RefineryTypes.Contains(item.Item))
 				return;
 
+			refinerySearch?.ClearFieldReach();
 			var now = world.WorldTick;
 			if (refPlacementMarks.Count > 0)
 			{

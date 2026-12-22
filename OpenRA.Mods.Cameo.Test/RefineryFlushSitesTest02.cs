@@ -402,7 +402,10 @@ namespace OpenRA.Mods.Cameo.Test
 			var law = Section(Source(Bbqm), "(CPos? Location, int Gap, int Variant) LawRefineryPlacement(", "// EXP-REF-TXN-01:");
 			Assert.That(law, Does.Contain("int claimRadius, int claimFieldId = -1)"));
 			Assert.That(law, Does.Contain("var flushVerdict = spacingLaw.RefineryFlushVerdictFor(claimFieldId, actorType, flushScratch, out var flushCapped);"));
-			Assert.That(law, Does.Contain("foreach (var f in RefineryFlushSites.PickOrder(flushScratch, anchor, claimRadius))"));
+			Assert.That(law, Does.Contain("var ordered = RefineryFlushSites.PickOrder(flushScratch, anchor, claimRadius);")
+				.And.Contain("ordered.Take(ClaimLeft()).OrderBy(f => f.FallbackOnly)")
+				.And.Contain(".ThenBy(f => ServiceRank(actorInfo, bi, f.TopLeft)).ThenBy(f => f.Gap)")
+				.And.Contain("foreach (var f in offers)"));
 			Assert.That(law, Does.Contain("BaseBuilderQueueEvalCA.RefinerySiteLegal(world, player, resourceLayer, actorInfo, bi, producer, true, dockOffsets, valuable, f.TopLeft)"), "the NOW test with the real producer");
 			Assert.That(law.IndexOf("RefineryFlushVerdictFor(", StringComparison.Ordinal), Is.LessThan(law.IndexOf("foreach (var cell in world.Map.FindTilesInAnnulus(anchor, 0, claimRadius)", StringComparison.Ordinal)),
 				"the old scan stays below for Pending, a capped None and no cell passing now");
@@ -442,7 +445,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(carry.Split("QueuedItemNamesByProducer(").Length - 1, Is.EqualTo(1));
 
 			var planner = Source(Planner);
-			Assert.That(planner, Does.Contain("UpdateCrawlWant(crawlLink, defence, buildingTiles, buildingCells, guards, defences);\n\t\t\t\tSlowCallMark(SlowMarkCrawlWant);\n\t\t\t\tUpdateLinkCarry();"), "the DEV perf marker sits between want refresh and carry without changing their order");
+			Assert.That(planner, Does.Contain("UpdateCrawlWant(crawlLink, defence, buildingTiles, buildingCells, guards, defences);\n\t\t\t\t// Bind only after the actual route, safety, refinery and commitment gates.\n\t\t\t\tcrawlPowerWait = CrawlPowerWait.Publish(crawlPowerWait, crawlGapCandidate, wantedLinkBuilding,\n\t\t\t\t\tTarget?.Index ?? -1, crawlTargetEdge, crawlFrontierAnchor);\n\t\t\t\tSlowCallMark(SlowMarkCrawlWant);\n\t\t\t\tUpdateLinkCarry();"), "the DEV perf marker sits between want refresh and carry without changing their order");
 		}
 
 		[Test]

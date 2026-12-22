@@ -28,7 +28,7 @@ namespace OpenRA.Mods.CA.Traits
 		internal BbSpikeVisitProbe BbSpikeActive => bbSpikeProbe is { Active: true } ? bbSpikeProbe : null;
 	}
 
-	internal sealed class BbSpikeVisitProbe
+	internal sealed partial class BbSpikeVisitProbe
 	{
 		const int WindowTicks = 300;
 		readonly Guid game;
@@ -67,6 +67,7 @@ namespace OpenRA.Mods.CA.Traits
 			fallbackTotals = default;
 			fallbackMax = 0;
 			slowestFallback = default;
+			SplitBegin();
 		}
 
 		internal void AfterManager() => managerEnd = Stopwatch.GetTimestamp();
@@ -128,6 +129,7 @@ namespace OpenRA.Mods.CA.Traits
 				dropped++;
 
 			enqueueMax = Math.Max(enqueueMax, Stopwatch.GetTimestamp() - enqueueStart);
+			SplitPublish(tick, marks);
 		}
 
 		void PublishSummary(int tick, bool final)
@@ -163,7 +165,7 @@ namespace OpenRA.Mods.CA.Traits
 
 	// Game.LogicTick drains delayed actions before World.Tick, on the same thread.
 	// Publication never captures a World or actor. Separate rings reserve dispose receipts.
-	public static class BbSpikePublishPump
+	public static partial class BbSpikePublishPump
 	{
 		const int PublishBudget = 32;
 		static readonly Ring<BbSpikeVisitProbe.Detail> Details = new(256);
@@ -226,11 +228,12 @@ namespace OpenRA.Mods.CA.Traits
 				count++;
 			}
 
-			if (count > 0 || summaryDrops > 0 || finalDrops > 0)
-				Log.Write("debug", $"BB-SPIKE-PUBLISH rows={count} window_dropped={summaryDrops} final_dropped={finalDrops} publish_us={BbSpikeVisitProbe.Microseconds(Stopwatch.GetTimestamp() - start)}");
+			count = PublishSplits(count);
+			if (count > 0 || summaryDrops > 0 || finalDrops > 0 || splitDrops > 0)
+				Log.Write("debug", $"BB-SPIKE-PUBLISH rows={count} window_dropped={summaryDrops} final_dropped={finalDrops} publish_us={BbSpikeVisitProbe.Microseconds(Stopwatch.GetTimestamp() - start)} split_dropped={splitDrops}");
 
-			summaryDrops = finalDrops = 0;
-			if (producers > 0 || !Details.Empty || !Summaries.Empty || !FinalSummaries.Empty)
+			summaryDrops = finalDrops = splitDrops = 0;
+			if (producers > 0 || !Details.Empty || !Summaries.Empty || !FinalSummaries.Empty || SplitsPending)
 				Schedule();
 		}
 

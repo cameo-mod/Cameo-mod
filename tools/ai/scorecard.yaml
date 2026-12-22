@@ -21,7 +21,7 @@ skip_ticks: 10
 runtime_dependencies:
   bot_decision_log:
     ablation: bot_decision_log
-    dev_launch_arg: Cameo.BotDecisionLog=True
+    dev_launch_arg: CameoDebug.BotDecisionLog=True
     enabled_sink_required: true
 
 # Confirmed placements per admitted, mature placement intent (0–1) map directly to 0–100.

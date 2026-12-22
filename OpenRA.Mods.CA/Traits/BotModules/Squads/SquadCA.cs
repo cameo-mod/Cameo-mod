@@ -212,12 +212,24 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 				// P4: the order-source scope (DEV only; a release build contains no call). Closed again before any return of this method.
 				BotOrderSource.Enter("squad", FuzzyStateMachine?.CurrentState, (int)Type, TargetSourceTier);
-				if (desire != null)
-					(desireController ??= new SquadDesireController<Actor>()).Tick(CreateDesireExecution(), desire);
-				else
-					FuzzyStateMachine.Update(this);
-
-				BotOrderSource.Exit();
+#if CAMEO_DEV_LOGGING
+				var recorder = SquadManager.JoinRecorder;
+				var saved = recorder?.Enter(this) ?? default;
+#endif
+				try
+				{
+					if (desire != null)
+						(desireController ??= new SquadDesireController<Actor>()).Tick(CreateDesireExecution(), desire);
+					else
+						FuzzyStateMachine.Update(this);
+				}
+				finally
+				{
+#if CAMEO_DEV_LOGGING
+					recorder?.Exit(saved);
+#endif
+					BotOrderSource.Exit();
+				}
 
 				if (SquadManager.Info.UseSquadOrderDedup)
 				{

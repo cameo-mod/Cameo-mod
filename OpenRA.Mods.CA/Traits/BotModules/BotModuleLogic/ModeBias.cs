@@ -50,31 +50,48 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		public static IEnumerable<int> WeightedIndexOrder(IReadOnlyList<int> weights, MersenneTwister rng)
 		{
-			var remaining = new List<int>(weights.Count);
-			var w = new List<int>(weights.Count);
+			var count = weights.Count;
+			var active = new int[count];
+			var tree = new long[count + 1];
 			long total = 0;
-			for (var i = 0; i < weights.Count; i++)
+			for (var index = 0; index < count; index++)
 			{
-				var clamped = Math.Clamp(weights[i], 1, MaxWeight);
-				remaining.Add(i);
-				w.Add(clamped);
-				total += clamped;
+				var weight = Math.Clamp(weights[index], 1, MaxWeight);
+				active[index] = weight;
+				total += weight;
+
+				// Build the Fenwick tree in one pass. Each index adds its completed block to its parent.
+				var node = index + 1;
+				tree[node] += weight;
+				var parent = node + (node & -node);
+				if (parent <= count)
+					tree[parent] += tree[node];
 			}
 
-			while (remaining.Count > 0)
+			var highestBit = 1;
+			while (highestBit <= count / 2)
+				highestBit <<= 1;
+
+			while (total > 0)
 			{
-				var r = rng.Next((int)total);
-				var at = 0;
-				while (at < remaining.Count - 1 && r >= w[at])
+				long remainder = rng.Next((int)total);
+				var picked = 0;
+				// Find the first live entry whose cumulative weight is strictly above the draw.
+				for (var bit = highestBit; bit > 0; bit >>= 1)
 				{
-					r -= w[at];
-					at++;
+					var next = picked + bit;
+					if (next <= count && tree[next] <= remainder)
+					{
+						picked = next;
+						remainder -= tree[next];
+					}
 				}
 
-				var picked = remaining[at];
-				total -= w[at];
-				remaining.RemoveAt(at);
-				w.RemoveAt(at);
+				var weight = active[picked];
+				total -= weight;
+				for (var node = picked + 1; node <= count; node += node & -node)
+					tree[node] -= weight;
+
 				yield return picked;
 			}
 		}

@@ -74,7 +74,7 @@ namespace OpenRA.Mods.CA.Traits
 			for (var i = 0; i < Squads.Count; i++)
 			{
 				var s = Squads[i];
-				if (!s.IsValid)
+				if (!s.IsValid || FireSquadHeld(s))
 					continue;
 
 				armyPlanSquads.Add(new ArmyPlanSquad(i, ArmySquadKindOf(s.Type), ArmyHolderOf(s), s.Units.Count, SquadValueOf(s)));
@@ -159,7 +159,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			foreach (var s in Squads)
 			{
-				if (!s.IsValid || s.Type is not (SquadCAType.Artillery or SquadCAType.Support or SquadCAType.FireSupport))
+				if (!s.IsValid || FireSquadHeld(s) || s.Type is not (SquadCAType.Artillery or SquadCAType.Support or SquadCAType.FireSupport))
 					continue;
 
 				var want = s.Type == SquadCAType.FireSupport && artillery != null ? artillery : main;

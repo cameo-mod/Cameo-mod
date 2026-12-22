@@ -39,12 +39,12 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>(a) The lowest value the raid cap may take; 0 with the row off (the cap is then the percent share alone).</summary>
-		long RaidCapFloorValue(int minRaid, int cheapest)
+		long RaidCapFloorValue(int cheapest)
 		{
 			if (!PressureEarly03On)
 				return 0;
 
-			return RaidPackage.CapFloor(minRaid, cheapest, PressureEarlyKnob(PressureRaidFloorKnob, Info.PressureRaidFloorUnits, 0, 6));
+			return RaidPackage.CapFloor(cheapest, PressureEarlyKnob(PressureRaidFloorKnob, Info.PressureRaidFloorUnits, 1, 6));
 		}
 
 		/// <summary>

@@ -855,7 +855,7 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void AmongNotDoneCandidatesTheOldestAvailableGoesFirstFreeOrPaid()
+		public void AmongNotDoneCandidatesATierUnlockGoesFirstThenValueAndCostAndWaitingTimeBreaksATie()
 		{
 			var items = new[]
 			{
@@ -863,10 +863,13 @@ namespace OpenRA.Mods.Cameo.Test
 				new UpgradeServiceCA.Candidate("light_old", 1000, 10, 100),
 				new UpgradeServiceCA.Candidate("free_new", 0, 0, 9000),
 			};
-			Assert.That(UpgradeServiceCA.Choose(items, new HashSet<string>(), false), Is.EqualTo(1), "the oldest paid item goes before a newer free one");
-			Assert.That(UpgradeServiceCA.Choose(items, new HashSet<string> { "light_old" }, false), Is.EqualTo(0), "then the next oldest");
-			Assert.That(UpgradeServiceCA.Choose(new[] { new UpgradeServiceCA.Candidate("paid", 500, 90, 10), new UpgradeServiceCA.Candidate("free", 0, 0, 10) }, new HashSet<string>(), false), Is.EqualTo(1), "free only breaks a tie in Since");
+			Assert.That(UpgradeServiceCA.Choose(items, new HashSet<string>(), false), Is.EqualTo(2), "a free item goes before a paid one, however long that one has waited");
+			Assert.That(UpgradeServiceCA.Choose(items, new HashSet<string> { "free_new" }, false), Is.EqualTo(0), "then the higher value, not the older one");
+			Assert.That(UpgradeServiceCA.Choose(items, new HashSet<string> { "free_new", "heavy_new" }, false), Is.EqualTo(1));
+			Assert.That(UpgradeServiceCA.Choose(new[] { new UpgradeServiceCA.Candidate("paid", 500, 90, 10), new UpgradeServiceCA.Candidate("free", 0, 0, 10) }, new HashSet<string>(), false), Is.EqualTo(1), "free before paid");
 			Assert.That(UpgradeServiceCA.Choose(new[] { new UpgradeServiceCA.Candidate("a", 1, 5, 10), new UpgradeServiceCA.Candidate("b", 1, 9, 10) }, new HashSet<string>(), false), Is.EqualTo(1), "equal since and cost class: the weight decides");
+			Assert.That(UpgradeServiceCA.Choose(new[] { new UpgradeServiceCA.Candidate("newer", 1, 5, 900), new UpgradeServiceCA.Candidate("older", 1, 5, 10) }, new HashSet<string>(), false), Is.EqualTo(1), "equal value and cost: the longer wait decides");
+			Assert.That(UpgradeServiceCA.Choose(new[] { new UpgradeServiceCA.Candidate("free", 0, 90, 10), new UpgradeServiceCA.Candidate("tier", 5000, 0, 900, true) }, new HashSet<string>(), false), Is.EqualTo(1), "the next tech level first");
 		}
 
 		[Test]

@@ -108,6 +108,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			running.Clear();
 			quotaRuns.Clear();
+			staleRetries.Clear();
 		}
 
 		void IBotTick.BotTick(IBot bot)
@@ -213,6 +214,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			foreach (var sp in stale)
 			{
 				nextScanTick.Remove(sp);
+				staleRetries.Reset(sp);
 				running.Remove(sp);
 				quotaRuns.Remove(sp);
 			}

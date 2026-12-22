@@ -77,7 +77,15 @@ namespace OpenRA.Mods.Cameo.Test
 			var source = RepoFile(Module);
 			var stops = Regex.Matches(source, Regex.Escape("PartOrder(bot, leases, a, new Order(\"Stop\", a, false), PurposeOf(job.Job));")).Count;
 			Assert.That(stops, Is.EqualTo(2), "the stuck and the superseded Stop");
-			Assert.That(source, Does.Contain("PartOrder(bot, leases, a, new Order(\"Move\", a, Target.FromCell(world, initialBaseCenter), false), PurposeOf(job.Job));"), "the pullback Move");
+
+			// The pullback Move lives in PartCaptureHome. Recheck lets only a Capture job through, so the fixed purpose equals PurposeOf(job.Job).
+			var from = source.IndexOf("void PartCaptureHome(IBot bot, IBotUnitLeases leases, Actor mover)", StringComparison.Ordinal);
+			Assert.That(from, Is.GreaterThan(0));
+			var home = source[from..source.IndexOf("\n\t\t}\n", from, StringComparison.Ordinal)];
+			Assert.That(home, Does.Contain("var move = new Order(\"Move\", mover, Target.FromCell(world, initialBaseCenter), false);\n\t\t\tif (PartingLeaseOn)\n\t\t\t\tPartOrder(bot, leases, mover, move, BotLeasePurpose.Capture);"), "the pullback Move");
+			Assert.That(source, Does.Contain("assigned.Remove(a);\n\t\t\tPartCaptureHome(bot, leases, a);\n\t\t\tEndMission(a, job, EngineerCheck.Working, true);"), "the pullback uses it");
+			Assert.That(source, Does.Contain("if (target == null || job.Job != EngineerJob.Capture || "), "capture jobs only");
+			Assert.That(source, Does.Contain("static BotLeasePurpose PurposeOf(EngineerJob job) => job == EngineerJob.Capture ? BotLeasePurpose.Capture : BotLeasePurpose.Engineer;"));
 		}
 
 		[Test]

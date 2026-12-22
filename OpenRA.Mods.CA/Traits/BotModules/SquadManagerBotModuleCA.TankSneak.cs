@@ -74,6 +74,144 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>What the seat sees or remembers of the enemy at a cell (the merged threat grid); 0 with no provider.</summary>
 		int TankSneakExposure(CPos cell) => threatProviders == null ? 0 : Math.Max(0, threatProviders.MergedThreatAt(cell));
 
+		// Independent journeys share geometry and observation, never orders or lane history.
+		public sealed class EngineerJourney
+		{
+			internal readonly Func<int, int> Draw;
+			internal readonly RaidLaneBoard History = new();
+			internal readonly HashSet<CPos> Visited = new();
+			internal readonly List<(uint Id, int X, int Y, bool Harvester)> Sites = new();
+
+			public EngineerJourney(Func<int, int> draw)
+			{
+				Draw = draw ?? throw new ArgumentNullException(nameof(draw));
+			}
+		}
+
+		Func<CPos, bool> sneakExplored;
+
+		static Func<CPos, bool> ExploredBy(SquadManagerBotModuleCA m) =>
+			m.sneakExplored ??= s => m.Player.Shroud.IsExplored(s);
+
+		public bool HasSneakStart
+		{
+			get
+			{
+				foreach (var cell in InfantryRushStarts())
+					if (!Player.Shroud.IsExplored(cell))
+						return true;
+
+				return false;
+			}
+		}
+
+		public int EngineerSneakExposure(CPos cell) => TankSneakExposure(cell);
+
+		// A capture handoff already has a visible destination. Use the same lane geometry without
+		// consuming an exploration destination or drawing from the tank play's lane stream.
+		public List<CPos> EngineerRoute(Actor mover, EngineerJourney journey, CPos? visibleDestination = null)
+		{
+			if (IsTraitDisabled || mover.Owner != Player)
+				return null;
+
+			CPos dest;
+			if (visibleDestination is CPos visible)
+				dest = visible;
+			else
+			{
+				var ctx = pressureContext ??= new PressureContext(this);
+				if (!TankSneakPlay.SelectDestination(this, mover, ctx, journey.Sites, journey.Visited, out dest, true))
+				{
+					journey.Visited.Clear();
+					return null;
+				}
+
+				journey.Visited.Add(dest);
+			}
+
+			var path = new SneakPath(this, journey).BuildRoute(mover, dest);
+			path.Add(dest);
+			return path;
+		}
+
+		readonly struct SneakPath
+		{
+			readonly SquadManagerBotModuleCA manager;
+			readonly EngineerJourney journey;
+
+			public SneakPath(SquadManagerBotModuleCA manager, EngineerJourney journey)
+			{
+				this.manager = manager;
+				this.journey = journey;
+			}
+
+			bool RaidLanesOn => manager.RaidLanesOn;
+			int TankSneakExposure(CPos cell) => manager.TankSneakExposure(cell);
+
+			List<TankSneak.Pt> RaidLanesSneakArc(IReadOnlyList<TankSneak.Pt> ring, int from, int to, CPos start, CPos dest) =>
+				manager.RaidLanesSneakArc(ring, from, to, start, dest, journey);
+
+			public List<CPos> BuildRoute(Actor leader, CPos dest)
+			{
+				var m = this;
+				var map = manager.World.Map;
+				var b = map.Bounds;
+				var ring = TankSneak.Ring(b.Left, b.Top, b.Right - 1, b.Bottom - 1, Math.Max(1, manager.Info.TankSneakRingInset), Math.Max(2, manager.Info.TankSneakRingStep));
+				var result = new List<CPos>();
+				if (ring.Count < 4)
+					return result;
+
+				var from = TankSneak.Nearest(ring, leader.Location.X, leader.Location.Y);
+				var to = TankSneak.Nearest(ring, dest.X, dest.Y);
+				// HARASS-LANES S2 (row raid_lanes_pick; switch ON only): the arc is a seeded pick over the two ring arcs and the static edge lanes
+				// (RaidLanes), so a zero-exposure tie no longer sends every game along the same edge. Null or switch off: the old ChooseArc, unchanged.
+				var arc = m.RaidLanesOn ? m.RaidLanesSneakArc(ring, from, to, leader.Location, dest) : null;
+				arc ??= TankSneak.ChooseArc(ring, from, to, p => m.TankSneakExposure(new CPos(p.X, p.Y)));
+				var mobile = leader.TraitOrDefault<Mobile>();
+				foreach (var p in arc)
+				{
+					var c = new CPos(p.X, p.Y);
+					if (!map.Contains(c) || (mobile != null && mobile.Locomotor.MovementCostForCell(c) == PathGraph.MovementCostForUnreachableCell))
+						continue;
+
+					result.Add(c);
+				}
+
+				return result;
+			}
+		}
+
+		public static bool SneakStart(IReadOnlyList<CPos> starts, Func<CPos, bool> explored,
+			HashSet<CPos> hopped, CPos from, out CPos dest, bool unexploredOnly = false)
+		{
+			dest = default;
+			var best = long.MaxValue;
+			var found = false;
+			for (var passIndex = 0; passIndex < (unexploredOnly ? 1 : 2); passIndex++)
+			{
+				var pass = passIndex == 0; // unexplored starts first, then any (no per-call array)
+				for (var index = 0; index < starts.Count; index++)
+				{
+					var s = starts[index];
+					if (pass && explored(s))
+						continue;
+
+					var d = (long)(s.X - from.X) * (s.X - from.X) + (long)(s.Y - from.Y) * (s.Y - from.Y);
+					if (d < best && (!hopped.Contains(s)))
+					{
+						best = d;
+						dest = s;
+						found = true;
+					}
+				}
+
+				if (found)
+					return true;
+			}
+
+			return false;
+		}
+
 		sealed class TankSneakPlay : IPressurePlay
 		{
 			readonly SquadManagerBotModuleCA m;
@@ -251,7 +389,7 @@ namespace OpenRA.Mods.CA.Traits
 
 				startValue = PresentValue();
 				payoff.CreditsSpent = (int)Math.Min(int.MaxValue, startValue);
-				route = BuildRoute(leader, destination);
+				route = new SneakPath(m, null).BuildRoute(leader, destination);
 				legIndex = 0;
 				legTick = now;
 				stage = TankSneak.Stage.Travel;
@@ -262,6 +400,10 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			bool PickDestination(Actor leader, IPressureContext ctx, out CPos dest)
+				=> SelectDestination(m, leader, ctx, destBuf, hopped, out dest);
+
+			public static bool SelectDestination(SquadManagerBotModuleCA m, Actor leader, IPressureContext ctx,
+				List<(uint Id, int X, int Y, bool Harvester)> destBuf, HashSet<CPos> hopped, out CPos dest, bool skipVisitedSites = false)
 			{
 				dest = default;
 				var sites = ctx.ObservedEconomy();
@@ -270,7 +412,8 @@ namespace OpenRA.Mods.CA.Traits
 					var list = destBuf;
 					list.Clear();
 					foreach (var s in sites)
-						list.Add((s.ActorId, s.Location.X, s.Location.Y, s.Kind == PressureSiteKind.EnemyHarvester));
+						if (!skipVisitedSites || !hopped.Contains(s.Location))
+							list.Add((s.ActorId, s.Location.X, s.Location.Y, s.Kind == PressureSiteKind.EnemyHarvester));
 
 					var i = TankSneak.PickTarget(list, leader.Location.X, leader.Location.Y);
 					if (i >= 0)
@@ -280,68 +423,14 @@ namespace OpenRA.Mods.CA.Traits
 					}
 				}
 
-				return NextStart(leader.Location, out dest);
+				return SneakStart(m.InfantryRushStarts(), ExploredBy(m), hopped, leader.Location, out dest, skipVisitedSites);
 			}
 
 			// The nearest public start position the seat has not explored (its own shroud), else the nearest one at all; none left = false.
 			bool NextStart(CPos from, out CPos dest)
-			{
-				dest = default;
-				var best = long.MaxValue;
-				var found = false;
-				for (var passIndex = 0; passIndex < 2; passIndex++)
-				{
-					var pass = passIndex == 0; // unexplored starts first, then any (no per-call array)
-					foreach (var s in m.InfantryRushStarts())
-					{
-						if (pass && m.Player.Shroud.IsExplored(s))
-							continue;
-
-						var d = (long)(s.X - from.X) * (s.X - from.X) + (long)(s.Y - from.Y) * (s.Y - from.Y);
-						if (d < best && (!hopped.Contains(s)))
-						{
-							best = d;
-							dest = s;
-							found = true;
-						}
-					}
-
-					if (found)
-						return true;
-				}
-
-				return false;
-			}
+				=> SneakStart(m.InfantryRushStarts(), ExploredBy(m), hopped, from, out dest);
 
 			readonly HashSet<CPos> hopped = new();
-
-			List<CPos> BuildRoute(Actor leader, CPos dest)
-			{
-				var map = m.World.Map;
-				var b = map.Bounds;
-				var ring = TankSneak.Ring(b.Left, b.Top, b.Right - 1, b.Bottom - 1, Math.Max(1, m.Info.TankSneakRingInset), Math.Max(2, m.Info.TankSneakRingStep));
-				var result = new List<CPos>();
-				if (ring.Count < 4)
-					return result;
-
-				var from = TankSneak.Nearest(ring, leader.Location.X, leader.Location.Y);
-				var to = TankSneak.Nearest(ring, dest.X, dest.Y);
-				// HARASS-LANES S2 (row raid_lanes_pick; switch ON only): the arc is a seeded pick over the two ring arcs and the static edge lanes
-				// (RaidLanes), so a zero-exposure tie no longer sends every game along the same edge. Null or switch off: the old ChooseArc, unchanged.
-				var arc = m.RaidLanesOn ? m.RaidLanesSneakArc(ring, from, to, leader.Location, dest) : null;
-				arc ??= TankSneak.ChooseArc(ring, from, to, p => m.TankSneakExposure(new CPos(p.X, p.Y)));
-				var mobile = leader.TraitOrDefault<Mobile>();
-				foreach (var p in arc)
-				{
-					var c = new CPos(p.X, p.Y);
-					if (!map.Contains(c) || (mobile != null && mobile.Locomotor.MovementCostForCell(c) == PathGraph.MovementCostForUnreachableCell))
-						continue;
-
-					result.Add(c);
-				}
-
-				return result;
-			}
 
 			bool AbortNow(Actor leader)
 			{

@@ -73,7 +73,7 @@ namespace OpenRA.Mods.CA.Traits
 				EconHeadroomOn ? RefineryLearn.Resolve(econKnobs, EconStateCA.HeadroomEnterKnob, b.EconHeadroomEnterPermille, EconStateCA.MinHeadroomEnter, EconStateCA.MaxHeadroomEnter) : 0,
 				EconHeadroomOn ? RefineryLearn.Resolve(econKnobs, EconStateCA.HeadroomExitKnob, b.EconHeadroomExitPermille, EconStateCA.MinHeadroomExit, EconStateCA.MaxHeadroomEnter) : 0,
 				RefineryLearn.Resolve(econKnobs, EconStateCA.HeadroomPendingWeightKnob, b.EconHeadroomPendingWeightPermille, 0, EconStateCA.MaxHeadroomPendingWeight),
-				RefineryLearn.Resolve(econKnobs, EconStateCA.HeadroomGraceKnob, b.EconHeadroomGraceTicks, 0, EconStateCA.MaxHeadroomGrace)).Clamped();
+				RefineryLearn.ResolveHeadroomGrace(econKnobs, b.EconHeadroomGraceTicks, b.EconWindowTicks)).Clamped();
 
 			var busy = EconUnitQueuesBusy(machine, now, policy.WindowTicks);
 			var reading = machine.Sample(now, CashLedger.Bank(playerResources), CashLedger.Earned(playerResources), busy, policy.WindowTicks, EconHeadroomRead(policy));

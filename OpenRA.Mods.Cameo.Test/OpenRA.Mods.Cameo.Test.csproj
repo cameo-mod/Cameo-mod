@@ -256,4 +256,56 @@
     <Compile Remove="TargetPrio01Test.cs" />
     <Compile Remove="UbSubstepPerf01Test.cs" />
   </ItemGroup>
+  <!-- GATE-STACK-COMPOSE-01 (COUNCIL-04 gate stack): union of every reviewed row Compile Remove entry, generated mechanically, one writer. Traced in GATE_STACK_CSPROJ_COMPOSE_FRONTRUNNER_02.md. -->
+  <ItemGroup>
+    <!-- MAP_FEATURE_PRODUCER_GAP_TERRA_01 -->
+    <Compile Remove="ContextFeaturesTest.cs" />
+    <!-- M9_06_H2_RECORDER_V2_CODEXCLI_01 -->
+    <Compile Remove="LearnAllExposureTest.cs" />
+    <!-- SITE_RELEASE_CERTIFICATE_P0_F2CDA9A10_SOL_01 -->
+    <Compile Remove="RefinerySitelessHoldTest.cs" />
+    <!-- M2E_02_ORDER_DOOR_PIN_SUCCESSORS_F2CDA9A10 -->
+    <Compile Remove="AirScout01Test.cs" />
+    <Compile Remove="ArmyDutyLedgerTest03.cs" />
+    <Compile Remove="BotIdlePoolLeaseTest.cs" />
+    <Compile Remove="DefenceDetachTest.cs" />
+    <Compile Remove="PressureDirector02Test.cs" />
+    <Compile Remove="Squad02Q5Test.cs" />
+    <Compile Remove="TeamLeadTest.cs" />
+    <!-- POWER_BUNDLE_TERRA_COMPOSE_01_PART4_02 -->
+    <Compile Remove="PowerHardFloorOwner05Test.cs" />
+    <!-- POWER_BUNDLE_TERRA_OWNER07_IMPORT_FIX_01 -->
+    <Compile Remove="PowerHardFloorOwner06Test.cs" />
+    <!-- POWER_BUNDLE_TERRA_OWNER08_NULL_LIMIT_FIX_01 -->
+    <Compile Remove="PowerHardFloorOwner07Test.cs" />
+    <!-- POWER_BUNDLE_TERRA_OWNER09_FOOTPRINT_FIX_01 -->
+    <Compile Remove="PowerHardFloorOwner08Test.cs" />
+    <!-- CASH_RESERVE_REMOVAL_SOL_02 -->
+    <Compile Remove="B6UnitAdmission01Test.cs" />
+    <Compile Remove="CashLedgerTest.cs" />
+    <Compile Remove="Essentials01Test.cs" />
+    <Compile Remove="McvPaygo01Test.cs" />
+    <Compile Remove="UbAffordablePoolTest.cs" />
+    <Compile Remove="UnitAdmitOneTest.cs" />
+    <Compile Remove="UnitMix01Test.cs" />
+    <Compile Remove="UnitPickArbiterTest.cs" />
+    <Compile Remove="UnitTechLeanTest02.cs" />
+    <!-- RANK_77_RAID_FLOOR_CODEXCLI_01 -->
+    <Compile Remove="Pressure03Test.cs" />
+    <!-- DEF_OFF_astra_def-lane-stack-02_f12ad51d3 -->
+    <Compile Remove="DefenceReady01Test.cs" />
+    <!-- EVIDENCE_JOIN_ISSUER_F2CDA9A10_ASTRA_03 -->
+    <Compile Remove="RetreatRallyTest02.cs" />
+    <Compile Remove="BotExactReleaseSitesTest.cs" />
+    <Compile Remove="EstimateCompareTest02.cs" />
+    <!-- STACK_C04_STALE_PIN_SUCCESSORS_TERRA_01 -->
+    <Compile Remove="SustainedFix01Test.cs" />
+    <Compile Remove="CrawlAdvanceSearchTest02.cs" />
+    <Compile Remove="CrawlDecisionLogTest.cs" />
+    <Compile Remove="PartingOrderHelperTest.cs" />
+    <Compile Remove="CashLivenessTest.cs" />
+    <Compile Remove="S2QueueFixTest.cs" />
+    <!-- GATE_STACK_COUNT_SUCCESSOR_FRONTRUNNER_01 -->
+    <Compile Remove="HarvRebuyHoldTest02.cs" />
+  </ItemGroup>
 </Project>

@@ -19,4 +19,10 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		void NoteResolved(string knob, int prior, int min, int max, int value, bool clampHit);
 	}
+
+	/// <summary>One resolved note in native units, with the fixed shift used for the multiplier.</summary>
+	public interface IBotLearnShiftedReadNotes : IBotLearnReadNotes
+	{
+		void NoteShiftedResolved(string knob, int prior, int min, int max, int value, bool clampHit, int shift);
+	}
 }

@@ -161,22 +161,8 @@ is_evidence = lcr.is_evidence  # step 4's evidence rule: the one copy lives in l
 
 
 def game_phi(seats, cstate):
-    """The game's phi (the map is static, every seat recorded the same one): the phi of every seat whose feature_contract matches and whose
-    map_features give a usable vector. None when no seat gives one, when two seats disagree, or when the contract is empty."""
-    if not cstate.contract:
-        return None
-    found = None
-    for s in seats:
-        if not lcr.contract_matches(cstate.contract_hash, lcr.contract_identity(getattr(s, "feature_contract", None))):
-            continue
-        phi = lcr.phi_of(getattr(s, "map_features", None), cstate.contract)
-        if phi is None:
-            continue
-        if found is None:
-            found = phi
-        elif phi != found:
-            return None
-    return found
+    """Use the shared whole-game agreement rule for the R arm."""
+    return lcr.agreed_game_phi(seats, cstate)
 
 
 def present_terms(axes, seat):

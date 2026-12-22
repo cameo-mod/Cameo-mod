@@ -65,6 +65,50 @@ namespace OpenRA.Mods.Cameo.Test
 				"An unstarted manager remains ready when the trait is re-enabled.");
 		}
 
+		// ECON-LOWCASH-01: these are synthetic live refinery prices, not configured cash thresholds.
+		[Test]
+		public void FirstRefineryTakesPriorityBelowPriceAndOnlyWhenSpendBreaksIt()
+		{
+			const int refineryCost = 3000;
+			Assert.That(BaseBuilderQueueEvalCA.PreferFirstRefinery(2500, refineryCost, false, 0), Is.True,
+				"below price, queue the first available refinery before another building spend");
+			Assert.That(BaseBuilderQueueEvalCA.PreferFirstRefinery(5000, refineryCost, false, 2000), Is.False,
+				"a first plant may precede it when the exact refinery price remains covered");
+			Assert.That(BaseBuilderQueueEvalCA.PreferFirstRefinery(5000, refineryCost, false, 2001), Is.True,
+				"a non-refinery building yields when its spend crosses below the live price");
+			Assert.That(BaseBuilderQueueEvalCA.PreferFirstRefinery(12345, refineryCost, false, 1000), Is.False,
+				"the ordinary $12,345 start is unchanged");
+		}
+
+		[Test]
+		public void FirstRefineryPowerFloorExemptionIsLimitedToAnUnqueuedRefineryBelowPrice()
+		{
+			const int refineryCost = 3000;
+			Assert.That(BaseBuilderQueueEvalCA.FirstRefineryPowerFloorExempt(false, true, 2500, refineryCost), Is.True);
+			Assert.That(BaseBuilderQueueEvalCA.FirstRefineryPowerFloorExempt(false, true, 3000, refineryCost), Is.False,
+				"at the actual price the ordinary power floor applies");
+			Assert.That(BaseBuilderQueueEvalCA.FirstRefineryPowerFloorExempt(false, true, 5000, refineryCost), Is.False);
+			Assert.That(BaseBuilderQueueEvalCA.FirstRefineryPowerFloorExempt(true, true, 2500, refineryCost), Is.False);
+			Assert.That(BaseBuilderQueueEvalCA.FirstRefineryPowerFloorExempt(false, false, 2500, refineryCost), Is.False);
+		}
+
+		[Test]
+		public void FirstRefinerySpendKeepsTheLivePriceOnlyForBuildingQueuesBeforeTheFirstStart()
+		{
+			const int refineryCost = 3000;
+			Assert.That(BaseBuilderQueueEvalCA.FirstRefinerySpendAllowed(false, false, 2500, 0, refineryCost), Is.False,
+				"at $2,500 another building spend may not take the refinery's live price");
+			Assert.That(BaseBuilderQueueEvalCA.FirstRefinerySpendAllowed(false, true, 2500, refineryCost, refineryCost), Is.True,
+				"the first refinery is the sole price-floor exception");
+			Assert.That(BaseBuilderQueueEvalCA.FirstRefinerySpendAllowed(false, false, 5000, 2000, refineryCost), Is.True,
+				"a first plant may start when it leaves the exact price");
+			Assert.That(BaseBuilderQueueEvalCA.FirstRefinerySpendAllowed(false, false, 5000, 2001, refineryCost), Is.False);
+			Assert.That(BaseBuilderQueueEvalCA.FirstRefinerySpendAllowed(false, false, 12345, 1000, refineryCost), Is.True,
+				"normal starting cash is unchanged");
+			Assert.That(BaseBuilderQueueEvalCA.FirstRefinerySpendAllowed(true, false, 0, 1000, refineryCost), Is.True,
+				"after the refinery is queued the building floor ends");
+		}
+
 		// BlockedByCash
 
 		[Test]

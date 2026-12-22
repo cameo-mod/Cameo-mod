@@ -17,8 +17,9 @@ namespace OpenRA.Mods.Cameo.Test
 {
 	/// <summary>
 	/// UNIT-REPAIR-01: with the switch ClaimBeforeOrder on, the Repair lease is claimed before each repair order
-	/// (RepairNear, Repair and the mobile-repairer Move), and a refused claim issues no order (DEV line). Off = the order
-	/// first and the claim after, as before. Static source pins only.
+	/// (the mobile-repairer Move), and a refused claim issues no order (DEV line). Off = the order
+	/// first and the claim after, as before. REPAIR-USE-01 moved RepairNear and Repair to the repair queue, which claims when
+	/// a unit joins. Static source pins only.
 	/// </summary>
 	[TestFixture]
 	public class UnitRepairClaimFirstTest
@@ -57,18 +58,17 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(mobileClaim, Is.GreaterThan(0));
 			Assert.That(mobileClaim, Is.LessThan(move), "the mobile-repairer Move comes after its claim");
 
-			var repairNear = source.IndexOf("bot.QueueOrder(new Order(\"RepairNear\", actor, Target.FromActor(repairBuilding), false));", StringComparison.Ordinal);
-			var repair = source.IndexOf("bot.QueueOrder(new Order(\"Repair\", actor, Target.FromActor(repairBuilding), false));", StringComparison.Ordinal);
-			Assert.That(repairNear, Is.GreaterThan(0));
-			Assert.That(repair, Is.GreaterThan(0));
+			// REPAIR-USE-01: the depot orders are the queue's. It claims at the join, and only a unit in the queue is ordered.
+			Assert.That(source, Does.Not.Contain("new Order(\"Repair"), "no depot order is left in this module");
+			Assert.That(source, Does.Contain("RepairDispatch.Offer(actor);"));
 
-			var claimsBeforeNear = source.LastIndexOf("if (ClaimBeforeOrderOn && !ClaimFirst(bot, leases, actor))", repairNear, StringComparison.Ordinal);
-			Assert.That(claimsBeforeNear, Is.GreaterThan(source.IndexOf("if (repairableNear != null)", StringComparison.Ordinal)), "RepairNear has its claim inside its branch");
-			Assert.That(claimsBeforeNear, Is.LessThan(repairNear), "RepairNear: claim, then order");
-
-			var claimsBeforeRepair = source.LastIndexOf("if (ClaimBeforeOrderOn && !ClaimFirst(bot, leases, actor))", repair, StringComparison.Ordinal);
-			Assert.That(claimsBeforeRepair, Is.GreaterThan(repairNear), "Repair has its own claim");
-			Assert.That(claimsBeforeRepair, Is.LessThan(repair), "Repair: claim, then order");
+			var queue = RepoFile("OpenRA.Mods.CA/Traits/BotModules/RepairDispatchCA.cs");
+			var claim = queue.IndexOf("leases.TryClaim(unit, LeaseOwner, BotLeasePurpose.Repair, LeaseHeartbeatTicks);", StringComparison.Ordinal);
+			var refused = queue.IndexOf("Record(world, unit.Owner, \"repair_queue_refused\", \"lease\", unit, depot);\n\t\t\t\treturn false;", StringComparison.Ordinal);
+			var join = queue.IndexOf("Enter(s, e, unit, depot, near, ledger, squad != null);", StringComparison.Ordinal);
+			Assert.That(claim, Is.GreaterThan(0));
+			Assert.That(refused, Is.GreaterThan(claim), "a refused claim ends here");
+			Assert.That(join, Is.GreaterThan(refused), "claim, then the queue");
 		}
 
 		[Test]

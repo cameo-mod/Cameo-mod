@@ -326,7 +326,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 				// The objective prongs attack-move (the fan did): a prong that meets something shoots it.
 				p.Orders++;
-				owner.Bot.QueueOrder(new Order(shape == DeployShape.Objective ? "AttackMove" : "Move", p.Actor, Target.FromCell(owner.World, owner.World.Map.CellContaining(p.Slot)), false));
+				SquadOrderDoor.Issue(owner.Bot, new Order(shape == DeployShape.Objective ? "AttackMove" : "Move", p.Actor, Target.FromCell(owner.World, owner.World.Map.CellContaining(p.Slot)), false));
 			}
 		}
 
@@ -579,7 +579,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			}
 
 			if (due != null)
-				owner.Bot.QueueOrder(new Order("AttackMove", null, Target.FromPos(anchor), false, groupedActors: due.ToArray()));
+				SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", null, Target.FromPos(anchor), false, groupedActors: due.ToArray()));
 
 			if (pending.Count == 0)
 				owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsAttackState(), false);
