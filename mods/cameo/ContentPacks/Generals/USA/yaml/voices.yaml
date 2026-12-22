@@ -241,10 +241,10 @@ USAPaladinTankVoice:
 GeneralsCarrierVoice:
 	DefaultVariant: .wav
 	Voices:
-		Select: gen-vairsea, gen-vairseb, gen-vairsec
-		Move: gen-vairmoa, gen-vairmob
-		Action: gen-vairmoa, gen-vairmob
-		Attack: gen-vairata, gen-vairatb, gen-vairatc, gen-vairatd, gen-vairate
+		Select: gen_vairsea, gen_vairseb, gen_vairsec
+		Move: gen_vairmoa, gen_vairmob
+		Action: gen_vairmoa, gen_vairmob
+		Attack: gen_vairata, gen_vairatb, gen_vairatc, gen_vairatd, gen_vairate
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 

@@ -403,6 +403,59 @@ gla_tractorcontaminategamma:
 gla_tunneltoxinweapon:
 	Inherits: GLRebelToxinGarrison
 	Range: 5461
+	ReloadDelay: 21
+	Burst: 3
+	BurstDelays: 3
+	Report: irebweaa.wav, irebweab.wav, irebweac.wav, irebwead.wav, irebweae.wav
+	Warhead@1Dam: SpreadDamage
+		Spread: 200
+		Damage: 1200
+		InvalidTargets: Structure, wall, Husk, ToxinImmune
+		Versus:
+			None: 100
+			Light: 55
+			Medium: 40
+			Heavy: 20
+			Wood: 50
+			Concrete: 50
+			GenAirplaneArmor_Light: 45
+			GenAntiAirVehicle_Light: 91
+			GenAntiAirVehicle_Medium: 125
+			GenAvengerArmor_Heavy: 250
+			GenBaseDefenseArmor_Heavy: 5
+			GenBattleBusTruckArmor_Heavy: 125
+			GenChinookArmor_Heavy: 125
+			GenChinookArmor_Light: 45
+			GenComancheArmor_Light: 45
+			GenDragonTankArmor_Medium: 62
+			GenFireBaseArmor_Heavy: 0
+			GenInvulnerableArmor_Heavy: 5
+			GenStingerSiteArmor_Heavy: 500
+			GenStructureArmorInternetCenter_Heavy: 5
+			GenStructureArmor_Heavy: 5
+			GenTankArmor_Heavy: 125
+			GenTankArmor_Light: 45
+			GenTankArmor_Medium: 62
+			GenToxinTruckArmor_Light: 0
+			GenTruckArmor_Heavy: 250
+			GenTruckArmor_Light: 91
+			GenTruckArmor_Medium: 125
+			GenHazMatHumanArmor_None: 0
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 91
+			GenInfGen_HumanArmor_None: 60
+			GenQuadCannonArmor_Medium: 125
+			GenStructureArmorTough_Concrete: 2
+			GenStructureArmorTough_Wood: 2
+			GenStructureArmor_Concrete: 2
+			GenStructureArmor_Wood: 2
+		DamageTypes: Prone100Percent, TriggerProne, RadiationDeath, GenPoison
+	Warhead@Clear: SpreadDamage
+		Spread: 0c512
+		Damage: 500
+		ValidTargets: Garrisoned
+		DamageTypes: Prone100Percent, TriggerProne, RadiationDeath, GenPoison
 
 #####################################################
 # Suicide Weapons
@@ -1942,13 +1995,13 @@ gla_scudlaunch:
 		DamageTypes: ExplosionDeath
 
 gla_kellsniper:
-	Warhead@Bullet_MediumFlatCompatibility: AreaDamage
+	Warhead@Bullet_Medium_Flat: AreaDamage
 		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
 	Warhead@1Dam: SpreadDamage
 		DamageTypes: BulletDeath
 
 gla_kellsnipervehicle:
-	Warhead@Bullet_MediumFlatCompatibility: AreaDamage
+	Warhead@Bullet_Medium_Flat: AreaDamage
 		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
 	Warhead@1Dam: SpreadDamage
 		DamageTypes: BulletDeath
@@ -1960,11 +2013,11 @@ gla_maraudershell:
 		DamageTypes: Prone50Percent, TriggerProne, MakeScrapbox, BulletDeath
 
 gla_quadcannonair_aa:
-	Warhead@Flak_MediumFlatCompatibility: AreaDamage
+	Warhead@Flak_Medium_Flat: AreaDamage
 		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
 
 gla_quadcannonground:
-	Warhead@Flak_MediumFlatCompatibility: AreaDamage
+	Warhead@Flak_Medium_Flat: AreaDamage
 		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
 
 gla_rebelak47:
@@ -2031,7 +2084,7 @@ gla_scud_gen:	# stock SCUDLauncherGunExplosive (damage and Versus only, tools/a9
 			Wood: 100
 
 gla_kellsniper:	# stock GLAJarmenKellRifle
-	-Warhead@Bullet_MediumFlatCompatibility:
+	-Warhead@Bullet_Medium_Flat:
 	-Warhead@Concrete:
 	Range: 7679
 	ReloadDelay: 30
@@ -2043,7 +2096,7 @@ gla_kellsniper:	# stock GLAJarmenKellRifle
 			Wood: 0
 
 gla_kellsnipervehicle:	# stock GLAJarmenKellRifle
-	-Warhead@Bullet_MediumFlatCompatibility:
+	-Warhead@Bullet_Medium_Flat:
 	Range: 7679
 	ReloadDelay: 30
 	Warhead@1Dam:
@@ -2122,7 +2175,7 @@ gla_maraudershell_maraudertankgunupgradeone:	# stock MarauderTankGunUpgradeOne
 			Wood: 100
 
 gla_quadcannonair_aa:	# stock QuadCannonGunAir
-	-Warhead@Flak_MediumFlatCompatibility:
+	-Warhead@Flak_Medium_Flat:
 	Range: 11946
 	Warhead@1Dam:
 		Damage: 600
@@ -2142,7 +2195,7 @@ gla_quadcannonair_aa_quadcannongunupgradeoneair:	# stock QuadCannonGunUpgradeOne
 			Wood: 50
 
 gla_quadcannonground:	# stock QuadCannonGun
-	-Warhead@Flak_MediumFlatCompatibility:
+	-Warhead@Flak_Medium_Flat:
 	-Warhead@Concrete:
 	Range: 5120
 	Warhead@1Dam:

@@ -403,7 +403,7 @@ gla_kellsniper:
 
 
 	# ZH parity: no air targeting
-	Warhead@Bullet_MediumFlatCompatibility:
+	Warhead@Bullet_Medium_Flat:
 		ValidTargets: Ground, Water
 
 	# ZH parity: no air targeting
@@ -2317,43 +2317,6 @@ gla_bombtrucktoxexplosive_genwh:
 		InvalidTargets: Terrorist
 	Warhead@Demolition_Heavy:
 		InvalidTargets: Terrorist
-
-gla_tunneltoxinweapon:
-	Burst: 3
-	BurstDelays: 3
-	ReloadDelay: 21
-	Warhead@1Dam:
-		DamageTypes: Prone100Percent, TriggerProne, RadiationDeath
-		Versus:
-			Concrete: 50
-			GenAirplaneArmor_Light: 218
-			GenAntiAirVehicle_Light: 91
-			GenAntiAirVehicle_Medium: 125
-			GenAvengerArmor_Heavy: 250
-			GenBaseDefenseArmor_Heavy: 250
-			GenBattleBusTruckArmor_Heavy: 125
-			GenChinookArmor_Heavy: 250
-			GenChinookArmor_Light: 91
-			GenComancheArmor_Light: 218
-			GenDragonTankArmor_Medium: 62
-			GenFireBaseArmor_Heavy: 250
-			GenInvulnerableArmor_Heavy: 5
-			GenStingerSiteArmor_Heavy: 250
-			GenStructureArmorInternetCenter_Heavy: 250
-			GenStructureArmor_Heavy: 250
-			GenTankArmor_Heavy: 125
-			GenTankArmor_Light: 45
-			GenTankArmor_Medium: 62
-			GenToxinTruckArmor_Light: 91
-			GenTruckArmor_Heavy: 250
-			GenTruckArmor_Light: 91
-			GenTruckArmor_Medium: 125
-			None: 100
-			Wood: 50
-	Warhead@Clear:
-		DamageTypes: Prone100Percent, TriggerProne, RadiationDeath
-
-# restore step 10 `sonic` (tools/pr-restore.py): the base's value on the pack's own block, loaded after master's weapons and the pack's own.
 
 usa_avengerbluelaser:
 	Warhead@Resonance: ApplyPhysicalState

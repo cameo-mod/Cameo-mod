@@ -956,7 +956,7 @@ china_badger:
 china_guardrifle:
 	Inherits: ^GeneralsCopy_CHGuardRifle  # A143 row 26: was CHGuardRifle
 	# ZH parity fork: redguard rifle cannot target air
-	Warhead@Bullet_MediumFlatCompatibility:
+	Warhead@Bullet_Medium_Flat:
 		ValidTargets: Ground, Water
 	Warhead@Effect:
 		ValidTargets: Ground, Ship
@@ -1093,7 +1093,7 @@ generals_ra2kirovbomb:
 		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
 	Warhead@Effect: CreateEffect
 		Explosions: ra2_verylarge_clsn
-		ImpactSounds: expnew13.wav
+		ImpactSounds: ts_expnew13.aud
 		ValidTargets: Ground, Air, Water
 		ExplosionPalette: ra2effect
 	Warhead@EffectAir: CreateEffect
@@ -1132,7 +1132,7 @@ generals_ra2kirovbomb:
 	Warhead@Effect: CreateEffect
 		Explosions: ra2_verylarge_clsn
 		ExplosionPalette: ra2effect
-		ImpactSounds: expnew13.wav
+		ImpactSounds: ts_expnew13.aud
 		ValidTargets: Ground, Air, Water
 	Warhead@EffectWater: CreateEffect
 		Explosions: ra2_small_watersplash
@@ -1372,7 +1372,7 @@ china_overlordcannon:
 		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
 
 china_guardrifle:
-	Warhead@Bullet_MediumFlatCompatibility: AreaDamage
+	Warhead@Bullet_Medium_Flat: AreaDamage
 		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
 
 china_battlemastercannonnuclear:
@@ -1388,7 +1388,7 @@ china_nukecannon:
 		DamageTypes: Prone100Percent, TriggerProne, ExplosionDeath
 
 china_nukecannonneutron:
-	Warhead@Concussion_MediumFlatCompatibility: AreaDamage
+	Warhead@Concussion_Medium_Flat: AreaDamage
 		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
 	Warhead@1Dam: SpreadDamage
 		DamageTypes: Prone100Percent, TriggerProne, BulletDeath
@@ -1586,7 +1586,7 @@ china_guardrifle:	# stock RedguardMachineGun
 	-Warhead@Concrete:
 	Range: 3413
 	ReloadDelay: 30
-	Warhead@Bullet_MediumFlatCompatibility:
+	Warhead@Bullet_Medium_Flat:
 		Damage: 1800
 		Versus:
 			Flak: 100
@@ -2969,7 +2969,7 @@ china_overlordcannonnuclear:  # stock OverlordTankGun ARMOR_PIERCING
 			GenTruckArmor_Medium: 100
 
 china_guardrifle:  # stock RedguardMachineGun SMALL_ARMS
-	Warhead@Bullet_MediumFlatCompatibility: GeneralsAreaDamage
+	Warhead@Bullet_Medium_Flat: GeneralsAreaDamage
 		GenVersus:
 			GenAirplaneArmor_Light: 111
 			GenAntiAirVehicle_Medium: 60

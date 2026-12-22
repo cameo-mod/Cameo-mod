@@ -1392,11 +1392,11 @@
    "gla_toxinnetwork": {
     "armaments": [
      {
-      "burst": "2",
-      "burstdelays": "5",
+      "burst": "3",
+      "burstdelays": "3",
       "damage_warheads": [
        {
-        "damage": "800",
+        "damage": "1200",
         "falloff": null,
         "spread": "200",
         "tag": "1Dam",
@@ -1410,11 +1410,11 @@
         "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "5461",
-      "reloaddelay": "30",
+      "reloaddelay": "21",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
        "GLRebelToxinGarrison"

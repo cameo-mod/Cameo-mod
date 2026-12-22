@@ -4492,7 +4492,7 @@ generals_genawp:
 		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
 
 usa_avengerlaser:
-	Warhead@Flak_MediumFlatCompatibility: AreaDamage
+	Warhead@Flak_Medium_Flat: AreaDamage
 		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
 	Warhead@1Dam: SpreadDamage
 		DamageTypes: BulletDeath
@@ -4598,7 +4598,7 @@ usa_ambulanceheal:	# stock AutoHealBehavior x2 (AmericaVehicle.ini 731-745)
 		Spread: 3413
 
 usa_avengerlaser:	# stock AvengerPointDefenseLaserOne (module)
-	-Warhead@Flak_MediumFlatCompatibility:
+	-Warhead@Flak_Medium_Flat:
 	-Warhead@Concrete:
 	Range: 3413
 	ReloadDelay: 15

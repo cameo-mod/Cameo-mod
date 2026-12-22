@@ -496,7 +496,7 @@ china_promotion_leangcashbounty1:
 	Inherits: gla_promotion_cashbounty1
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 0
+		BuildPaletteOrder: 20
 		Queue: Promotions
 		Prerequisites: ~!gla_promotion_cashbounty1, rank3, rank1, ~china_commandcenterleang
 
@@ -504,7 +504,7 @@ china_promotion_leangcashbounty2:
 	Inherits: gla_promotion_cashbounty2
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 3
+		BuildPaletteOrder: 23
 		Queue: Promotions
 		Prerequisites: ~gla_promotion_cashbounty1, ~!gla_promotion_cashbounty2, rank3, rank1, ~china_commandcenterleang
 
@@ -512,7 +512,7 @@ china_promotion_leangcashbounty3:
 	Inherits: gla_promotion_cashbounty
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 6
+		BuildPaletteOrder: 26
 		Queue: Promotions
 		Prerequisites: ~gla_promotion_cashbounty2, ~!gla_promotion_cashbounty, rank3, rank1, ~china_commandcenterleang
 
@@ -520,6 +520,6 @@ china_promotion_leangsneakattack:
 	Inherits: china_promotion_sneakattack
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 46
+		BuildPaletteOrder: 39
 		Queue: Promotions
 		Prerequisites: !gla_promotion_sneakattack, rank5, rank1, ~china_commandcenterleang

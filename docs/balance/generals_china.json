@@ -5759,18 +5759,11 @@
    "china_redguard": {
     "armaments": [
      {
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       }
-      ],
+      "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
-      "pricing": true,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
       "range": "3413",
       "reloaddelay": "30",
       "slot": "Armament@PRIMARY",
@@ -5785,17 +5778,10 @@
      },
      {
       "armament_name": "garrisoned",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       }
-      ],
+      "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
+      "extraction_note": "no_damage_warheads",
       "pricing": false,
       "range": "3413",
       "reloaddelay": "30",

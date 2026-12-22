@@ -1052,21 +1052,21 @@ china_minigunner:
 		Stride: 8
 		Tick: 80
 	die4:
-		Filename: china_minigunner_die4.png
+		Filename: china_minigunner_die2.png
 		Start: 0
 		Length: 8
 		Facings: 8
-		Offset: -1,-3
+		Offset: 0, -3
 		Scale: 1
 		ShadowStart: -1
 		Stride: 8
 		Tick: 80
 	die3:
-		Filename: china_minigunner_die3.png
+		Filename: china_minigunner_die1.png
 		Start: 0
 		Length: 8
 		Facings: 8
-		Offset: -1,-3
+		Offset: 0, -3
 		Scale: 1
 		ShadowStart: -1
 		Stride: 8
