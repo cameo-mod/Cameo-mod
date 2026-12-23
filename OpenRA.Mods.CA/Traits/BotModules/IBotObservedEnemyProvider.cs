@@ -18,8 +18,9 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public readonly struct BotObservedEnemy
 	{
-		public BotObservedEnemy(uint actorId, CPos location, int lastSeenTick, bool harvester, bool refinery, OpenRA.Player owner)
+		public BotObservedEnemy(uint actorId, CPos location, int lastSeenTick, bool harvester, bool refinery, OpenRA.Player owner, int value = 0)
 		{
+			Value = value;
 			ActorId = actorId;
 			Location = location;
 			LastSeenTick = lastSeenTick;
@@ -34,6 +35,9 @@ namespace OpenRA.Mods.CA.Traits
 		public bool Harvester { get; }
 		public bool Refinery { get; }
 		public OpenRA.Player Owner { get; }
+
+		/// <summary>HARV-VALUE-02: the observed value (the sighting's own value, else the observed type's cost); 0 = unknown.</summary>
+		public int Value { get; }
 	}
 
 	/// <summary>

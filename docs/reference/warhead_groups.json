@@ -8321,7 +8321,7 @@
     "examples": [
      "ra1_soviets_hammertank_cannon_thermobaric:Warhead@Thermobaric_Heavy",
      "ra1_soviets_monstertank_120mm_cannon_inferno:Warhead@CannonFire_Heavy",
-     "ra1_soviets_v1rockettruck_v1rocketsthermobaric:Warhead@Thermobaric_Heavy",
+     "ra1_soviets_katyusha_v1rocketsthermobaric:Warhead@Thermobaric_Heavy",
      "SteelKatyCannons:Warhead@CannonFire_Heavy_Flat",
      "SteelKatyCannons_elite:Warhead@CannonFire_Heavy_Flat",
      "td_nod_ballisticmissilesubmarine_honestjohn:Warhead@MissileFire_Heavy",
@@ -8361,7 +8361,7 @@
      "SteelKatyCannons_elite",
      "ra1_soviets_hammertank_cannon_thermobaric",
      "ra1_soviets_monstertank_120mm_cannon_inferno",
-     "ra1_soviets_v1rockettruck_v1rocketsthermobaric",
+     "ra1_soviets_katyusha_v1rocketsthermobaric",
      "td_nod_ballisticmissilesubmarine_honestjohn",
      "td_nod_ssmlauncher_honestjohn"
     ]
@@ -10389,7 +10389,7 @@
     "examples": [
      "RA2RTruckRocket:Warhead@MissileHE_Medium",
      "ra1_soviets_grad_rocket:Warhead@MissileHE_Heavy_Flat",
-     "ra1_soviets_v1rockettruck_v1rockets:Warhead@MissileHE_Medium_Flat",
+     "ra1_soviets_katyusha_v1rockets:Warhead@MissileHE_Medium_Flat",
      "ra1_soviets_v2rocketlauncher_scud:Warhead@MissileHE_Heavy"
     ],
     "factor": 1.0481699474394752,
@@ -10424,7 +10424,7 @@
     "weapons": [
      "RA2RTruckRocket",
      "ra1_soviets_grad_rocket",
-     "ra1_soviets_v1rockettruck_v1rockets",
+     "ra1_soviets_katyusha_v1rockets",
      "ra1_soviets_v2rocketlauncher_scud"
     ]
    },

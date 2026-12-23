@@ -62,6 +62,7 @@ Player:
 			wc2_orcs_cannontower_plug: 1
 			wc2_orcs_orcgoldmine_bot: 1
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			wc2_orcs_mobileconstructionvehicleorc: 5000
 		UnitIntervals:

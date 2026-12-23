@@ -23,6 +23,10 @@ namespace OpenRA.Mods.CA.Traits
 	[Desc("Controls AI unit production.")]
 	public class UnitBuilderBotModuleCAInfo : ConditionalTraitInfo
 	{
+#if CAMEO_DEV_LOGGING
+		[Desc("DEV-only partial queue reason receipts; default off.")]
+		public readonly bool QueueReasonMatrix = false;
+#endif
 		// TODO: Investigate whether this might the (or at least one) reason why bots occasionally get into a state of doing nothing.
 		// Reason: If this is less than SquadSize, the bot might get stuck between not producing more units due to this,
 		// but also not creating squads since there aren't enough idle units.
@@ -79,6 +83,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("UPG-ADDONS: the BuildingAddons queue (the army_* level 2-3 upgrades) is served by the upgrade service when it is listed in UpgradeServiceQueues. False = it is skipped (row upg_building_addons).")]
 		public readonly bool UpgradeBuildingAddons = false;
 
+		[Desc("ADDON-PLACE-01: an item queued behind a finished head item of its queue does not count as a paid start in flight (row addon_place_01). False = every unpaid queued item counts.")]
+		public readonly bool UpgradeSlotSkipsBlocked = false;
+
 		[Desc("UPGRADE-COVERAGE: the once-done registry's gameplay effect (row upg_once_registry): a completed type (or a member of a completed symmetric exclusive set) is not offered again, an ordered item stays reserved",
 			"until its order settles, and the oldest-available candidate goes first. The DEV rows ub_upgrade_available / ub_upgrade_done do not depend on it. Ships OFF until it has a PASS.")]
 		public readonly bool UpgradeOnceRegistry = false;
@@ -96,6 +103,14 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("UPGRADE-GATE-01: the own mobile army value (credits) below which no paid upgrade starts. Prior of the learned knob ub.upg_army_floor.")]
 		public readonly int UpgradeGateArmyFloor = 3000;
+
+		[Desc("PROD-FIX-02 D (research 13 A7; row upg_army_floor_exit_01): the army floor gets a time exit and an unlock exemption. A paid item held by the floor for",
+			"longer than the learned ub.upg_army_floor_max_hold gets ONE paid start past the floor, then the timer restarts; an item that provides a prerequisite some",
+			"unit, building or support power needs (rules, at load) is never held by the floor. The one-at-a-time, unmeasured-army and cash rules stay. Off = today.")]
+		public readonly bool UpgradeArmyFloorExit = false;
+
+		[Desc("PROD-FIX-02 D: PRIOR of the learned knob ub.upg_army_floor_max_hold (ticks, bounds 750-18000): the longest the army floor may hold a paid item.")]
+		public readonly int UpgradeArmyFloorMaxHoldTicks = 4500;
 
 		[Desc("CONSOLIDATE-03 P6 (b), row pst_settle_authoritative: the upgrade settle reads the owned prerequisites from the player's own TechTree (the engine's owner-only check). False = the bot's own scan (today's behaviour). @generic false.")]
 		public readonly bool PstSettleAuthoritative = false;
@@ -161,6 +176,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("PROD-FIX-01 F-F: the pass-level ProductionMinCashRequirement floor no longer ends the unit pass or the category sweep; an affordable unit is",
 			"still built (the batch bank and the reserve gate still apply). Gated by SwitchCondition; row pb_no_unit_floor.")]
 		public readonly bool NoUnitFloor = false;
+		[Desc("Retire the owner cash-saving vetoes. Preserve upfront payment and non-cash admission rules.")]
+		public readonly bool RemoveSavingCashHolds = false;
+
 
 		[Desc("INFANTRY-IDLE-01: the queue types the idle floor serves.")]
 		public readonly string[] IdleQueueFloorQueues = { "Infantry", "RAInfantry", "SCZergInfantry" };
@@ -184,6 +202,9 @@ namespace OpenRA.Mods.CA.Traits
 			"(1000 + 50 (r + 1) per mille, Hard = 1.25), split over the living seats of its team. While it is short of that, the unit roll's counter strength grows (it builds what answers",
 			"the seen army) and the base builder keeps extra cash for units before S9/S10 buildings. Observation only: the input is this module's observed-enemy memory. Off = as before.")]
 		public readonly bool Outmatch = false;
+
+		[Desc("Use the published fog estimate for the Outmatch target when available.")]
+		public readonly bool EnemyEstimateOutmatch = false;
 
 		[Desc("OUTMATCH-01 prior, learned (om.boost_k_permille): boost per mille = deficit x this / own army value, capped at 200. Range 50-1000.")]
 		public readonly int OutmatchBoostKPermille = 200;
@@ -342,6 +363,11 @@ namespace OpenRA.Mods.CA.Traits
 			"Empty = every pause vote holds paid upgrade-service items (the UPGRADE-QUEUE-01 rule).")]
 		public readonly string[] UpgradeServiceThroughPause = { "Upgrades", "Research", "Addons" };
 
+		[Desc("PROD-FIX-02 C (research 13 R13-02; row upg_pause_parity_01): pause parity by capability, not by queue label. UpgradeServiceThroughPause is not read;",
+			"a paid served item is held by a unit-production pause vote only when it produces a mobile unit (Mobile or Aircraft), so a paid BuildingAddons plug and",
+			"the same paid item on the Upgrades queue get the same verdict. Off = the label list as before.")]
+		public readonly bool UpgradePauseParity = false;
+
 		[Desc("Only queue construction of a new unit when above this requirement.",
 			"BotLimits.MaximiseProductionCashRequirement overrides this per difficulty (DESIGN §19.1).")]
 		public readonly int MaximiseProductionCashRequirement = 10000;
@@ -445,6 +471,10 @@ namespace OpenRA.Mods.CA.Traits
 			"recovery. Gated by SwitchCondition.")]
 		public readonly bool BuildIntentTracking = false;
 
+		[Desc("PROD-TRANSFER-01: a planned unit type that cannot be built hands its share to its mapped replacement (a ReplacedInQueue",
+			"declaration or the single token candidate) when that replacement is buildable in the queue; the share table, or the unit roll's fraction (ub_unit_roll). Off = the old selection.")]
+		public readonly bool ProdTransfer = false;
+
 		[Desc("MCV-REBUILD-01: no construction yard, no MCV and none queued starts an MCV at once in any queue that can build one, bypassing share, idle cap, cash floor,",
 			"UnitIntervals and UnitDelays. Gated by SwitchCondition; row mcv_rebuild_first.")]
 		public readonly bool McvRebuildFirst = false;
@@ -485,7 +515,35 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("MCV-PAYGO-CASH-01 (USER 12-12 pay-as-you-go; PROD-R06-01): an expansion MCV needs only the live long-range opportunity, not the expansion cash. The delay, the opportunity and the single-MCV checks stay. Gated by SwitchCondition; row mcv_paygo_no_cash.")]
 		public readonly bool McvPaygoNoCash = false;
 
-		[Desc("HARV-01: harvesters per refinery in both directions (HarvesterTarget). Below the target (HarvesterTargetPerRefinery, 2 by the binding rule,",
+		[Desc("MCV-PROMO-GATE-01 (PT1217_USER_VS_BOT_01 row 7; row mcv_promo_gate_01): an EXPANSION MCV (a construction yard stands) starts only with the mobile army at the ",
+			"learned floor ub.upg_army_floor and a spare factory (a second producer, or a free place at the only one); after the learned max hold one may start. The no-yard rebuild is ",
+			"never held. Promotion half: items that spend a player point are ordered only while the points exceed the point items queued or ordered, and an unlock only ",
+			"while a producer of a unit it unlocks stands (the same max hold exits); the unlock whose units the army mix weights most goes first. Gated by SwitchCondition. Off = as before.")]
+		public readonly bool McvPromoGate = false;
+
+		[Desc("MCV-PROMO-GATE-01: the prior of the learned knob ub.mcv_gate_max_hold (ticks an expansion MCV may be held before one starts).")]
+		public readonly int McvGateMaxHoldTicks = 4500;
+
+		[Desc("YARD-RECOVERY-01 (row mcv_topup_slot_01): a construction MCV may take the top-up slot of a serial queue, the slot the unit roll takes before the running ",
+			"item ends. Without it the roll fills the queue first and a waiting MCV request never finds an empty queue. Gated by SwitchCondition. Off = as before.")]
+		public readonly bool McvTopUpSlot = false;
+
+		[Desc("YARD-RECOVERY-01 (row yard_first_01): with no construction yard and no MCV the rebuild runs before the harvester steps, and harvesters (while one lives), ",
+			"units and paid upgrades wait while the bank does not cover the MCV (at most 1500 ticks from the loss, again from its start, 3000 in all). Gated by SwitchCondition.")]
+		public readonly bool YardFirst = false;
+
+		[Desc("HARV-EARLY-SLOT-01 (row harv_topup_slot_01): a wanted harvester may take the top-up slot of a serial queue, before the expansion MCV and the unit roll, ",
+			"while no other harvester is in a queue. Target, cap and money rules stay. Gated by SwitchCondition. Off = a harvester needs an empty queue.")]
+		public readonly bool HarvTopUpSlot = false;
+
+		[Desc("YARD-RECOVERY-01 (USER 12-22; row yard_cancel_head_01): with no yard, no MCV and every factory busy, the running item of one serial factory is cancelled ",
+			"with a refund and the MCV starts there, when bank plus refund cover it. Gated by SwitchCondition. Off = the MCV waits for a slot.")]
+		public readonly bool YardCancelHead = false;
+
+		[Desc("YARD-RECOVERY-01: the prior of the learned knob yard.cancel_wait_ticks (a running item with at most this many ticks left is waited for, not cancelled).")]
+		public readonly int YardCancelWaitTicks = 250;
+
+		[Desc("HARV-01: harvesters per refinery in both directions (HarvesterTarget). Below the target (HarvesterTargetPerRefinery, code default 2,",
 			"per refinery) with the bank at HarvesterTargetMinCash, a harvester starts first, before the pause votes, cash floor and army mix. At the cap (target +",
 			"HarvesterCapSlackPerRefinery per refinery) no harvester type is built on any path. Gated by SwitchCondition; row hv_harvester_target.")]
 		public readonly bool HvHarvesterTarget = false;
@@ -503,8 +561,13 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("HARV-01: harvesters allowed per refinery above the target before the cap holds.")]
 		public readonly int HarvesterCapSlackPerRefinery = 1;
 
-		[Desc("HARV-01: the harvester target per refinery (never below 2). The binding rule is 2 per refinery and a cap of 3; the harvester module's own HarvestersPerRefinery (3 on generic) does not move it.")]
+		[Desc("HARV-01: the harvester target per refinery (never below 2). The code default is 2 with a cap of 3; the generic bot sets 4 with a cap of 5 in ai.yaml (USER value rule of 12-06/12-07). The harvester module's own HarvestersPerRefinery (3 on generic) does not move it.")]
 		public readonly int HarvesterTargetPerRefinery = 2;
+
+		[Desc("HARV-FIRST-MONEY-01: at or above 2 harvesters per standing refinery a harvester below the target starts first only while money is short: " +
+			"the bank does not cover the unpaid rest of everything in the own queues plus that harvester. Otherwise the free slot goes to the army mix. " +
+			"Needs HvHarvesterTarget. false = a harvester below the target always starts first, as before.")]
+		public readonly bool HarvesterFirstOnlyWhileMoneyShort = true;
 
 		[Desc("HARV-01: ticks a start may stay out of the queue before a refresh treats it as refused. Until then the cached count stands, so a late order cannot exceed the cap.")]
 		public readonly int HarvesterOrderLatencyTicks = 30;
@@ -598,6 +661,9 @@ namespace OpenRA.Mods.CA.Traits
 		// consumes); Unresolved entries can only arrive via an armed-save load and
 		// keep counting once so off-mode never re-requests an in-flight commitment.
 		public int Count(string name) { return intents.Count(i => i.Name == name); }
+
+		/// <summary>Requests of this name not yet emitted. Under BuildIntentTracking=ON an emitted request stays counted by <see cref="Count"/> while the production census counts it too.</summary>
+		public int WaitingCount(string name) { return intents.Count(i => i.Name == name && i.State == BuildIntentState.Waiting); }
 
 		// The production-used off/on selection (Sol EB513352). retainCoverage=false
 		// is the legacy boundary: a successful emission consumes the request —
@@ -721,6 +787,9 @@ namespace OpenRA.Mods.CA.Traits
 		// intentBindings ties an emitted Order instance to its intent until the
 		// local routing disposition arrives — only ever populated while armed.
 		readonly BuildIntentLedger buildIntents = new BuildIntentLedger();
+		ReplacementMapCA replacementMap;
+		string[] rollReplacementPlans;
+		readonly HashSet<string> rollReplacementNames = new(StringComparer.Ordinal);
 
 		// T7: the shared production census (resolved once; null = none installed, then nothing is recorded).
 		IBotProductionCensus productionCensus;
@@ -794,6 +863,9 @@ namespace OpenRA.Mods.CA.Traits
 		// B6 (M8 addendum 06/07/09): the unit-pass cash gates are off while this is true. The switch lives on the base builder
 		// (BaseBuilderBotModuleCAInfo.UnitAdmissionB6, armed in BaseBuilderBotModuleCA@generic); no base builder = off = today.
 		bool B6On => baseBuilder != null && baseBuilder.UnitAdmissionB6On;
+		AblationLatch ablateCashReserveRemoval;
+		bool CashReserveRemovalOn => Info.RemoveSavingCashHolds && !ablateCashReserveRemoval.Off(player, AblationIds.CashReserveRemoval);
+
 
 		// ABLATE-01 hooks (DEV-only provider; absent in release = always on): one cached answer per row.
 		AblationLatch ablateFairProducer, ablateRoleMix, ablateDerivedWeights, ablateQueueDepth, ablateRecovery, ablateUpgradeService, ablateUpgradeBuildingAddons, ablateUpgradeOnce, ablateCapturerStrict, ablateCapturerWorkers, ablateUnitMixCapturer;
@@ -846,9 +918,11 @@ namespace OpenRA.Mods.CA.Traits
 		const int RollFloorMin = 1;
 		const int RollFloorMax = 100;
 
-		void ResolveRollKnob(string key, int prior, int min, int max)
+		void ResolveRollKnob(string key, int prior, int min, int max) => ResolveRollKnob(key, "ub.roll." + key, prior, min, max);
+
+		void ResolveRollKnob(string key, string knob, int prior, int min, int max)
 		{
-			if (rollKnobs != null && rollKnobs.TryResolvePermille("ub.roll." + key, out var permille))
+			if (rollKnobs != null && rollKnobs.TryResolvePermille(knob, out var permille))
 				RollParameters.Override(key, (int)Math.Clamp(((long)prior * Math.Max(0, permille) + 500) / 1000, min, max));
 			else
 				RollParameters.ClearOverride(key);
@@ -856,6 +930,23 @@ namespace OpenRA.Mods.CA.Traits
 
 		// A perf budget, not a behaviour number: the pass runs once per this many ticks (LearnAll refreshes its own cache on the same period). Every roll in between sees the same values.
 		const int RollKnobsPeriod = 250;
+
+		// ALLOC-BOT-REUSE-01 site 2: the table key, the learned knob and the yaml value of every listed type, in the order of UnitsToBuild. Built at the
+		// first pass and kept, because the names and the yaml values never change in a game; only the learned value is read at every pass.
+		(string Key, string Knob, int Prior)[] rollFractionKnobs;
+
+		(string Key, string Knob, int Prior)[] FractionKnobs()
+		{
+			var knobs = new (string Key, string Knob, int Prior)[Info.UnitsToBuild.Count];
+			var i = 0;
+			foreach (var unit in Info.UnitsToBuild)
+			{
+				var key = UnitRollTable.FractionKey(unit.Key);
+				knobs[i++] = (key, "ub.roll." + key, unit.Value);
+			}
+
+			return knobs;
+		}
 
 		void ApplyLearnedRollKnobs()
 		{
@@ -877,8 +968,9 @@ namespace OpenRA.Mods.CA.Traits
 			ResolveRollKnob(UnitRollTable.FloorKey, Info.UnitRollFloorPct, RollFloorMin, RollFloorMax);
 
 			// The family knobs: each listed type's fraction, each personality bias (early and late) and each mode-profile strength. The priors are the yaml values; the keys are the table's own.
-			foreach (var unit in Info.UnitsToBuild.Keys)
-				ResolveRollKnob(UnitRollTable.FractionKey(unit), Info.UnitsToBuild[unit], 0, UnitRollTable.MaxValue);
+			rollFractionKnobs ??= FractionKnobs();
+			foreach (var (key, knob, prior) in rollFractionKnobs)
+				ResolveRollKnob(key, knob, prior, 0, UnitRollTable.MaxValue);
 
 			if (Info.UnitRollBias != null)
 				foreach (var bias in Info.UnitRollBias)
@@ -1055,6 +1147,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void CapturerClassLog(string name, bool strict, bool worker)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			capturerClassLogged ??= new HashSet<string>(StringComparer.Ordinal);
 			if (capturerClassLogged.Add(name))
 				RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},ub_capturer_class,{name},,{(worker ? 2 : strict ? 1 : 0)}");
@@ -1204,27 +1301,72 @@ namespace OpenRA.Mods.CA.Traits
 
 		int CapturerAllowance()
 		{
-			if (capturerAllowanceTick == world.WorldTick)
-				return capturerAllowanceCached;
+			if (capturerAllowanceTick != world.WorldTick)
+			{
+				capturerAllowanceTick = world.WorldTick;
+				capturerAllowanceProvider ??= player.PlayerActor
+					.TraitsImplementing<IBotCapturerTargetAllowance>().FirstEnabledTraitOrDefault();
+				capturerAllowanceCached = capturerAllowanceProvider?.CapturerTargetAllowance ?? 0;
+			}
 
-			capturerAllowanceTick = world.WorldTick;
-			capturerAllowanceProvider ??= player.PlayerActor
-				.TraitsImplementing<IBotCapturerTargetAllowance>().FirstEnabledTraitOrDefault();
-			return capturerAllowanceCached = capturerAllowanceProvider?.CapturerTargetAllowance ?? 0;
+			// Cache only real targets. A scout death or completion can close the floor within the tick.
+			return ScoutAllowance(capturerAllowanceCached, capturerAllowanceCached == 0 &&
+				capturerAllowanceProvider?.CapturerScoutOpportunity == true, TicksSinceLastCapturerCompletion(), EngineerCompletionInterval);
+		}
+
+		public static int ScoutAllowance(int known, bool opportunity, int elapsed, int interval)
+		{
+			if (known != 0 || !opportunity || (elapsed >= 0 && elapsed < interval))
+				return known;
+
+			return 1;
 		}
 
 		// S1b: capturers sitting in our own production queues — one in production at a time.
+		// PERF-UB-SHARED-LISTS-01: counted once per tick, from the shared queue list. Nothing queues or removes an item inside a bot visit: the bot's orders act
+		// in a later tick, and what this visit has already emitted is in PendingCapturers, which every caller adds itself.
+		int queuedCapturersTick = -1, queuedCapturersCached;
+
 		int QueuedCapturers()
 		{
+			if (queuedCapturersTick != world.WorldTick)
+			{
+				queuedCapturersTick = world.WorldTick;
+				queuedCapturersCached = CountCapturers(AIUtils.FindEnabledQueues(player));
+			}
+
+#if CAMEO_DEV_LOGGING
+			QueuedCapturersParity();
+#endif
+			return queuedCapturersCached;
+		}
+
+		int CountCapturers(IEnumerable<ProductionQueue> queues)
+		{
 			var count = 0;
-			foreach (var group in OpenRA.Mods.Common.AIUtils.FindQueuesByCategory(player))
-				foreach (var q in group)
-					foreach (var item in q.AllQueued())
-						if (world.Map.Rules.Actors.TryGetValue(item.Item, out var queued) && IsCapturer(queued))
-							count++;
+			foreach (var q in queues)
+				foreach (var item in q.AllQueued())
+					if (world.Map.Rules.Actors.TryGetValue(item.Item, out var queued) && IsCapturer(queued))
+						count++;
 
 			return count;
 		}
+
+#if CAMEO_DEV_LOGGING
+		int queuedCapturersUses;
+
+		// DEV proof: on every 8th use the kept count must equal the old walk of the whole world. The first check writes one row, a difference always does.
+		void QueuedCapturersParity()
+		{
+			if (queuedCapturersUses++ % 8 != 0)
+				return;
+
+			using var check = DevCheckClock.Check();
+			var fresh = CountCapturers(OpenRA.Mods.Common.AIUtils.FindQueuesByCategory(player).SelectMany(group => group));
+			if (fresh != queuedCapturersCached || queuedCapturersUses == 1)
+				Log.Write("debug", $"UB-SHARED-LISTS-01 {(fresh == queuedCapturersCached ? "ok" : "MISMATCH")} list=queued_capturers player={player.InternalName} kept={queuedCapturersCached} fresh={fresh} tick={world.WorldTick}");
+		}
+#endif
 
 		// S1b: the difficulty-line pacing interval (BotLimits value; 0 = off) and the ticks since
 		// the last detected capturer completion (-1 until the first one finishes).
@@ -1275,6 +1417,13 @@ namespace OpenRA.Mods.CA.Traits
 
 		protected override void Created(Actor self)
 		{
+			if (Info.ProdTransfer)
+			{
+				replacementMap = ReplacementMapCA.Build(ReplacementMapCA.FactsFrom(self.World.Map.Rules.Actors.Values));
+				if (Info.UnitsToBuild != null)
+					rollReplacementPlans = replacementMap.MappedPlans(Info.UnitsToBuild.Keys);
+			}
+
 			// Special case handling is required for the Player actor.
 			// Created is called before Player.PlayerActor is assigned,
 			// so we must query player traits from self, which refers
@@ -1286,9 +1435,19 @@ namespace OpenRA.Mods.CA.Traits
 			cashBook = self.Owner.PlayerActor.Trait<CashBook>();
 			techTree = self.Owner.PlayerActor.TraitOrDefault<TechTree>();
 
+			// PROD-FIX-02 D (Fable 237873a4 N4, Orchestrator GO; USER perf rule: static work at load): the unlock set is a rules scan, built here, never mid-game.
+			// TECH-UPGRADE-01: the upgrade service orders its items by it, so it is built for the service too.
+			if (Info.UpgradeService || Info.UpgradeArmyFloorExit)
+				UpgradeUnlockRequired();
+
 			// UB-PICK-FU-01 (c): the aircraft and Buildable facts of every actor type are read once here, at load; the ruleset is fixed for a game.
 			foreach (var info in self.World.Map.Rules.Actors.Values)
 				aircraftTypeFacts[info] = new AircraftTypeFacts(info.TraitInfoOrDefault<AircraftInfo>() != null, info.HasTraitInfo<BuildableInfo>());
+
+			// MCV-PROMO-GATE-01: the unlock index of the promotion half is static and built here, at load.
+			if (Info.McvPromoGate)
+				PromoGateIndex(self.World.Map.Rules);
+
 			compositionProvider = self.TraitsImplementing<IBotEnemyCompositionProvider>().FirstOrDefault();
 			leadProviders = self.TraitsImplementing<IBotPersonalityLeadProvider>().ToArray();
 			compositionsModule = Info.UseCompositions ? self.World.WorldActor.TraitOrDefault<UnitCompositionsBotModule>() : null;
@@ -1440,8 +1599,15 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
-		void UpgradeStartLog(string name, string queueType, int cost) =>
+		void UpgradeStartLog(string name, string queueType, int cost)
+		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},upg_start,{name},{queueType},{(cost <= 0 ? "free" : "paid")};since={upgradeDone.Since(name)}");
+		}
 
 		// upg_unseen_timeout (Opus 11-25 ruling, DEV only): an order the queue never showed within PendingTimeout (a never-seen order is never done by approximation); the running count tells the
 		// first armed game whether never-seen orders are real after the seen-at-every-visit fix
@@ -1450,14 +1616,26 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void UpgradeReleaseLog(string name, string reason)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},upg_pending_release,{name},,{reason}");
 			if (reason == "timeout")
 				RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},upg_unseen_timeout,{name},,{++upgradeUnseenTimeouts}");
 		}
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
-		void UpgradeDoneLog(string name, string source) =>
+		void UpgradeDoneLog(string name, string source)
+		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},upg_done,{name},,{upgradeDone.DoneCount};upg_done_source={source}");
+		}
 
 #if CAMEO_DEV_LOGGING
 		// UNIT-ALL-01 DEV (Opus 11-25, coverage scorer): one unit_roll.csv row per unit that completes for this bot ("completed" = it enters the world after tick 0, so the starting
@@ -1466,6 +1644,11 @@ namespace OpenRA.Mods.CA.Traits
 
 		void RollUnitBuilt(Actor a)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (IsTraitDisabled || world.WorldTick == 0 || a.Owner != player || !a.Info.HasTraitInfo<IPositionableInfo>() || a.Info.HasTraitInfo<BuildingInfo>())
 				return;
 
@@ -1507,7 +1690,7 @@ namespace OpenRA.Mods.CA.Traits
 		void UbSubStart(int slot)
 		{
 #if CAMEO_DEV_LOGGING
-			ubSubStart[slot] = System.Diagnostics.Stopwatch.GetTimestamp();
+			ubSubStart[slot] = DevCheckClock.Now();
 #endif
 		}
 
@@ -1515,7 +1698,7 @@ namespace OpenRA.Mods.CA.Traits
 		void UbSubStop(int slot)
 		{
 #if CAMEO_DEV_LOGGING
-			ubSubAcc[slot] += System.Diagnostics.Stopwatch.GetTimestamp() - ubSubStart[slot];
+			ubSubAcc[slot] += DevCheckClock.Now() - ubSubStart[slot];
 #endif
 		}
 
@@ -1535,7 +1718,13 @@ namespace OpenRA.Mods.CA.Traits
 		void UbVisitEnd()
 		{
 #if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
+#if CAMEO_DEV_LOGGING
 			UbSubStop(4);
+			ubPhases.Next("csv");
 			double Us(int slot) => ubSubAcc[slot] * 1e6 / System.Diagnostics.Stopwatch.Frequency;
 			var total = Us(4);
 			if (total < 5000.0)
@@ -1672,6 +1861,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		void IBotTick.BotTick(IBot bot)
 		{
+#if CAMEO_DEV_LOGGING
+			using var unitVisitTiming = new UnitVisitTiming(this);
+#endif
 			// B1 (Orchestrator 12-13): UB's own tick starts with the aircraft tick caches dropped, so a value read earlier in this world tick
 			// (an outside caller, before MasterAi's fog refresh) never stands in for this tick's reads.
 			ResetAircraftTickCaches();
@@ -1692,17 +1884,29 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			// IDLE-QUEUE F0 (DEV only, [Conditional]): every visit, also a held one, samples the unit queues for the unit_queue_busy row (UnitBuilderBotModuleCA.IdleQueueF0.cs).
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("sample");
+#endif
 			F0SampleQueues(false);
 
 			// FIRST-COPY-DUE-01: the due clocks are sampled on every bot visit, also while a queue is busy or production is paused (the roll alone would visit too rarely).
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("first_clocks");
+#endif
 			if (FirstCopyDueOn)
 				SweepFirstCopyClocks(false);
 
 			// TF-2: keep the reservation live even while unit production is paused — the floor
 			// must decay the moment its conditions stop holding, not linger until the next build.
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("reserve");
+#endif
 			UpdateMobileReserve();
 
 			// UNIT-ALL-01: the roll's counter term reads the OBSERVED enemy memory only (the composition provider's fog memory); no provider = no observation, never the omniscient sample.
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("counters");
+#endif
 			if (UnitRollOn)
 				counters.ObserveFogOnly(Info.AdaptiveObservationInterval, compositionProvider);
 			else if (CounterWeight > 0)
@@ -1710,6 +1914,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			// Decrement any active unit intervals, removing any that reach zero
 			// PROD-FIX-01 F-D: pb_interval_elapsed counts the game ticks since the last visit (round-robin visits are many ticks apart).
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("intervals");
+#endif
 			var intervalStep = ProdBusyCA.IntervalStep(IntervalElapsedOn, lastIntervalTick, world.WorldTick);
 			lastIntervalTick = world.WorldTick;
 			foreach (KeyValuePair<string, int> i in activeUnitIntervals.ToList())
@@ -1720,27 +1927,53 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			// NW-REGRESS-01 fix 1 (row harv_paygo): economy first, a harvester takes a shared free slot before the MCV; with the row off the order is the original one.
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("harv_first");
+#endif
+			// YARD-RECOVERY-01 (row yard_first_01): with the yard known gone the MCV looks for its slot before the harvesters; the call below then returns at once.
+			if (YardFirstOn && McvRebuildOn && yardDead && YardMcvFirst())
+				TryRebuildMcv(bot);
+
 			var harvesterFirst = HarvPaygoOn;
 			if (harvesterFirst && HarvesterTargetOn)
 				TryServeHarvesterTarget(bot);
 
 			// MCV-REBUILD-01: runs first, before the pause votes, the cash floor, the shares and the unit intervals and delays.
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("mcv");
+#endif
 			if (McvRebuildOn)
 				TryRebuildMcv(bot);
 
 			// HARV-01: a harvester below the target starts before the pause votes and the army mix (UnitBuilderBotModuleCA.HarvesterTarget.cs).
 			// Under harv_paygo the call above already ran this visit and this one meets the 25-tick throttle at once.
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("harv");
+#endif
 			if (HarvesterTargetOn)
 				TryServeHarvesterTarget(bot);
 
 			// NW-REGRESS-01 fix 1 (rows harv_paygo, mcv_paygo): the waiting harvester requests, then the waiting construction-MCV request, before the pause votes (UnitBuilderBotModuleCA.NwPaygo.cs).
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("paygo");
+#endif
+			// HARV-EARLY-SLOT-01 (row harv_topup_slot_01): a harvester below its target takes a top-up slot before the expansion MCV (Orchestrator 12-23) and the unit roll. One is in
+			// production at a time, so the MCV gets the next slot. The rebuild of a lost yard ran above and stays first.
+			TryServeHarvesterEarlySlot(bot);
+
 			TryServePaygoRequests(bot);
 
 			// UPGRADE-QUEUE-01: runs before the pause votes and the cash floor (see ServeUpgradeQueues for what it keeps).
 			// No period and no re-check delay (user rule: no delay): every bot visit looks at every served queue.
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("upgrade");
+#endif
 			if (UpgradeServiceOn)
 				ServeUpgradeQueues(bot);
 
+#if CAMEO_DEV_LOGGING
+			ubPhases.Next("gate");
+#endif
 			var baseBuilderPause = requestPause.FirstOrDefault(rp => ReferenceEquals(rp, baseBuilder));
 
 			// PROD-IDLE item-aware cap: under the fair service a cap that says which items it counts stops only those
@@ -1759,6 +1992,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (held)
 			{
+#if CAMEO_DEV_LOGGING
+				if (Info.QueueReasonMatrix)
+					QueueReasonObserve(null, "global_hold", "global_owner_hold", null, -1, -1, false, false);
+#endif
 				NoteProductionGate("held", firstVoter: firstPauseVoter);
 				return;
 			}
@@ -1779,10 +2016,28 @@ namespace OpenRA.Mods.CA.Traits
 
 			openingDefenseCalls = default;
 
+			// REFINERY-FIRST-01: a started refinery for a reached field has the first call on cash until it is paid (bounded; not under attack).
+			if (baseBuilder != null && baseBuilder.RefineryFirstCashHold)
+			{
+				NoteProductionGate("held_refinery_first");
+				return;
+			}
+
+			// YARD-RECOVERY-01: no yard and no MCV: the MCV has the first call on cash until the bank covers it (bounded).
+			if (YardCashHold())
+			{
+				NoteProductionGate("held_yard_mcv");
+				return;
+			}
+
 			if (buildCalls.Call(clock.VisitTick, clock.Elapsed, FeedbackTime + Info.UnitBuilderInterval))
 			{
+#if CAMEO_DEV_LOGGING
+				ubPhases.Next("composition");
+#endif
 				visitGapTicks = lastPassTick < 0 ? 0 : world.WorldTick - lastPassTick;
 				lastPassTick = world.WorldTick;
+				CatPass(visitGapTicks); // INF-STARVE-01, DEV only
 
 				// UNIT-ALL-01: compositions are a mode bias profile under the roll: one is selected (and expires) only while the composition profile is on; they never replace the table.
 				if (!UnitRollOn || RollProfileOn(UnitRoll.Composition))
@@ -1792,10 +2047,16 @@ namespace OpenRA.Mods.CA.Traits
 				// request scan and every category visit this pass — no call site can
 				// oversubscribe a slot, cash or headroom another site already claimed.
 				// Discarded when the pass ends; nothing durable. Flag off never allocates.
+#if CAMEO_DEV_LOGGING
+				ubPhases.Next("batch");
+#endif
 				var batch = FairService ? new ProducerServiceBatch(CashLedger.Bank(playerResources)) : null;
 				SeedBatchWithPaygoStarts(batch); // CR-009: the recovery / paygo starts of this visit already hold their slots
 				CashLedgerRow(); // CONSOLIDATE-03 P2 (b), DEV only
 
+#if CAMEO_DEV_LOGGING
+				ubPhases.Next("intents");
+#endif
 				if (FairService && buildIntents.HasWaiting)
 				{
 					// U1 (service-contract §4): every pending external request is examined
@@ -1846,12 +2107,15 @@ namespace OpenRA.Mods.CA.Traits
 				// §12.14 PL-1: a trailing Steamroller lead relaxes both cash floors
 				// toward spending sooner — at target (or leads off) the multiplier
 				// is 1 and the floors are unchanged.
+#if CAMEO_DEV_LOGGING
+				ubPhases.Next("cash");
+#endif
 				var cashLean = BotPersonalityLeads.Lean(leadProviders, "steamroller");
 
 				// Don't produce if we don't have enough cash
 				// PROD-FIX-01 F-F: pb_no_unit_floor lets an affordable unit through whatever the bank (the batch still gates the spend).
 				var noUnitFloor = NoUnitFloorOn;
-				if (!noUnitFloor && CashLedger.Bank(playerResources) < BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean))
+				if (!CashReserveRemovalOn && !noUnitFloor && CashLedger.Bank(playerResources) < BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean))
 				{
 					NoteProductionGate("cash_floor", BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean));
 					return;
@@ -1864,6 +2128,9 @@ namespace OpenRA.Mods.CA.Traits
 					currentQueueIndex = ProdBusyCA.RotateStart(currentQueueIndex, Info.UnitQueues.Length);
 
 				// UNIT-MIX-01: a category below its value floor is served first this pass (same batch, same cash and unit rules); the rotation below goes on after it.
+#if CAMEO_DEV_LOGGING
+				ubPhases.Next("mix");
+#endif
 				if (UnitMixOn)
 					foreach (var queueType in UnitMixDeficitQueues().ToList())
 						BuildUnit(bot, queueType, idleUnitCount < IdleUnitsLimit, false,
@@ -1871,6 +2138,9 @@ namespace OpenRA.Mods.CA.Traits
 
 				// CONSOLIDATE-01 C8: with ub_first_item_round the category loop runs twice. Round 1 gives every queue its FIRST item (a 4-deep tank queue can no longer take
 				// four items before infantry has one); round 2 is today's loop and fills the depth. Round 1 restores the rotation cursors, so the pass rotates exactly once.
+#if CAMEO_DEV_LOGGING
+				ubPhases.Next("round");
+#endif
 				if (FirstItemRoundOn)
 				{
 					var firstRoundStopped = false;
@@ -1902,6 +2172,9 @@ namespace OpenRA.Mods.CA.Traits
 						return;
 				}
 
+#if CAMEO_DEV_LOGGING
+				ubPhases.Next("categories");
+#endif
 				ServeCategories();
 
 				// Returns true when StopCategorySweep ended the sweep (the cash bar), false when every category was served.
@@ -1913,7 +2186,10 @@ namespace OpenRA.Mods.CA.Traits
 							currentQueueIndex = 0;
 
 						if (UpgradeServiceOn && Array.IndexOf(Info.UpgradeServiceQueues, Info.UnitQueues[currentQueueIndex]) >= 0)
+						{
+							CatSkip(Info.UnitQueues[currentQueueIndex], "upgrade_service"); // INF-STARVE-01, DEV only
 							continue;
+						}
 
 						if (AIUtils.FindQueues(player, Info.UnitQueues[currentQueueIndex]).Any())
 						{
@@ -1921,20 +2197,26 @@ namespace OpenRA.Mods.CA.Traits
 							// while the bank stays at/above the tier bar the MaximiseProductionCash break is skipped.
 							// B6 (addendum 07:23): the saturation verdict reads live cash on the armed path, never the virtual bank.
 							var saturated = ProductionSaturationCA.Saturated(
-								ProdBusyCA.SaturationBank(SatBatchOn && !B6On, CashLedger.BankLong(playerResources), batch?.BankLeft), BankSaturationThreshold);
+								ProdBusyCA.SaturationBank(SatBatchOn && !B6On && !CashReserveRemovalOn, CashLedger.BankLong(playerResources), batch?.BankLeft), BankSaturationThreshold);
 
 							// PERF: We tick only one type of valid queue at a time
 							// if AI gets enough cash, it can fill all of its queues with enough ticks
+							CatSkip(Info.UnitQueues[currentQueueIndex], firstItemRoundPass ? "visited_round1" : "visited"); // INF-STARVE-01, DEV only
 							BuildUnit(bot, Info.UnitQueues[currentQueueIndex], idleUnitCount < IdleUnitsLimit, false, saturated, batch);
 
 							// The fair path's batch nets this pass's orders; the legacy path (FairProducerService ablated, DEV only) has no batch,
 							// so its bank never drops during the pass and only the reserve-gated item checks stop spending (Sonnet LOW 2).
 							var bankNow = CashLedger.BankLong(playerResources);
-							if (ProdBusyCA.SweepStops(B6On, AllCategoriesOn, saturated, bankNow,
+							if (ProdBusyCA.SweepStops(B6On || CashReserveRemovalOn, AllCategoriesOn, saturated, bankNow,
 								BotPersonalityLeads.Scaled(MaximiseProductionCash, cashLean), batch?.BankLeft ?? bankNow,
 								noUnitFloor ? 0 : BotPersonalityLeads.Scaled(Info.ProductionMinCashRequirement, cashLean)))
+							{
+								CatSkip(Info.UnitQueues[currentQueueIndex], "sweep_stop"); // INF-STARVE-01, DEV only: the categories after this one were not visited
 								return true;
+							}
 						}
+						else
+							CatSkip(Info.UnitQueues[currentQueueIndex], "no_queue"); // INF-STARVE-01, DEV only: the category has no production queue, so no row in the others means not reached
 					}
 
 					return false;
@@ -1969,6 +2251,10 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var now = world.WorldTick;
+			if (mcvVisitTick == now)
+				return;
+
+			mcvVisitTick = now;
 			var queues = AIUtils.SharedQueues(world).Where(a => a.Actor.Owner == player && a.Trait.Enabled).Select(a => a.Trait).ToArray();
 
 			// The need is recomputed every 25 ticks; while it holds, every visit looks for a free slot so the MCV wins it before the ordinary fill.
@@ -1979,24 +2265,33 @@ namespace OpenRA.Mods.CA.Traits
 				var mcvs = world.ActorsHavingTrait<Transforms>().Count(a => a.Owner == player && !a.IsDead && types.Contains(a.Info.Name));
 				var queued = queues.Any(q => q.AllQueued().Any(i => types.Contains(i.Item)));
 				mcvNeeded = McvRebuildCA.NeedsMcv(yards, mcvs, queued);
+				YardNote(yards, mcvs);
 			}
+
+			YardPowerRow(queues); // YARD-RECOVERY-01, DEV only
 
 			if (!mcvNeeded)
 				return;
 
 			ProductionQueue best = null;
 			ActorInfo bestItem = null;
+			yardMcvPrice = int.MaxValue;
 #if CAMEO_DEV_LOGGING
 			var capableButBusy = false;
 #endif
 			foreach (var queue in queues)
 			{
-				var item = queue.BuildableItems().Where(b => types.Contains(b.Name)).OrderBy(b => Cost(queue, b)).ThenBy(b => b.Name, StringComparer.Ordinal).FirstOrDefault();
+				// Visit the queue's live ordered offers once. An exact tie keeps the first offer.
+				var item = McvRebuildCA.SelectOffer(queue.BuildableItems(), (Builder: this, Queue: queue, Types: types),
+					static (offer, state) => state.Types.Contains(offer.Name) ? (offer.Name, state.Builder.Cost(state.Queue, offer)) : null);
+
 				if (item == null)
 					continue;
 
+				yardMcvPrice = Math.Min(yardMcvPrice, Cost(queue, item));
+
 				// harv_paygo: the slot a harvester took this visit is not free for the MCV (PaygoFreeSlots = the live slots with the row off)
-				if (PaygoFreeSlots(queue) <= 0)
+				if (PaygoFreeSlots(queue) <= 0 && !McvTopUpFree(queue))
 				{
 #if CAMEO_DEV_LOGGING
 					capableButBusy = true;
@@ -2013,12 +2308,16 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (best == null)
 			{
+				if (YardCancelOn && TryYardCancelHead(bot, queues))
+					return;
+
 #if CAMEO_DEV_LOGGING
 				// DEV: nothing can build an MCV now (no factory, a missing prerequisite or every capable queue busy) - logged once per 1500 ticks.
 				if (now >= nextMcvNoQueueLogTick)
 				{
 					nextMcvNoQueueLogTick = now + 1500;
-					Log.Write("debug", $"AI ({player.ClientIndex}): no yard and no MCV, but {(capableButBusy ? "every queue that can build an MCV is busy" : "no queue can build an MCV")} at tick {now}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): no yard and no MCV, but {(capableButBusy ? "every queue that can build an MCV is busy" : "no queue can build an MCV")} at tick {now}");
 				}
 #endif
 				return;
@@ -2088,6 +2387,10 @@ namespace OpenRA.Mods.CA.Traits
 		void ServeUpgradeQueues(IBot bot)
 		{
 			var inProduction = new HashSet<string>(StringComparer.Ordinal);
+#if CAMEO_DEV_LOGGING
+			if (DecisionLogOn)
+				servicePass++;
+#endif
 			var queuedIn = new Dictionary<string, string>(StringComparer.Ordinal); // item name -> key of the exact queue instance holding it
 			UbSubStart(3);
 			var paidQueued = 0; // UPGRADE-GATE-01: queued upgrade-like items that still draw cash
@@ -2096,7 +2399,17 @@ namespace OpenRA.Mods.CA.Traits
 					foreach (var queued in queue.AllQueued())
 					{
 						inProduction.Add(queued.Item);
+#if CAMEO_DEV_LOGGING
+						if (ServiceWindow(queue) is { } occupied)
+							occupied.BusyPass = servicePass;
+#endif
 						queuedIn[queued.Item] = UpgradeQueueKey(queue);
+
+						// ADDON-PLACE-01: it waits behind a finished item and draws no cash, so it holds no paid start.
+						if (UpgradeSlotBlocked(queue, queued))
+							continue;
+
+						TechUpgradeQueued(queued.Item, queued.RemainingCost); // TECH-UPGRADE-01 DEV: the item holding the one paid start
 						if (queued.RemainingCost > 0)
 							paidQueued++;
 					}
@@ -2106,6 +2419,14 @@ namespace OpenRA.Mods.CA.Traits
 			UpgradeScanOnce();
 			UpgradeSettle(queuedIn);
 			UbSubStop(2);
+
+			// REFINERY-FIRST-01: an unpaid refinery for a reached field counts as the one paid start.
+			if (baseBuilder != null && baseBuilder.RefineryFirstCashHold)
+				paidQueued++;
+
+			// YARD-RECOVERY-01: so does the unpaid MCV of a player with no yard.
+			if (YardCashHold())
+				paidQueued++;
 
 			// UPGRADE-GATE-01 (row upg_gate): the facts of this visit, read once (UnitBuilderBotModuleCA.UpgradeGate.cs). It reads only
 			// queuedIn, paidQueued, its own outstanding list and cash, none of which the scan or the settle above changes.
@@ -2119,43 +2440,196 @@ namespace OpenRA.Mods.CA.Traits
 				foreach (var pendingName in upgradeDone.PendingNames)
 					inProduction.Add(pendingName);
 
+			// MCV-PROMO-GATE-01 (row mcv_promo_gate_01): on a queue whose items spend a player point, a point item is offered only while a point is not yet
+			// committed to queued or ordered point items (TECH-UPGRADE-01: the queue's other items are not held by points), and an unlock is admitted only
+			// while a producer of a unit it unlocks stands (ruling A).
+			var promoOn = McvPromoGateOn;
+			if (promoOn)
+				PromoVisitBegin();
+
 			var paused = requestPause.Any(rp => rp.IsTraitEnabled() && rp.PauseUnitProduction && rp is not IBotItemAwareUnitCap);
+			// TECH-UPGRADE-01: with the gate on one paid start serves every queue. A queue only bids the paid item its own admission chose; the best bid is
+			// started after the last queue, so an item one queue refused never decides another queue's turn. Free items start at once.
+			var paidBids = new List<(ProductionQueue Queue, ActorInfo Item, UpgradeServiceCA.Candidate Candidate)>();
+			upgradeTickableTypes = null; // the producers are read again every visit
 			foreach (var category in Info.UpgradeServiceQueues)
 			{
 				if (!UpgradeQueueServed(category))
 					continue;
 
-				var heldByPause = UpgradeServiceCA.HeldByPause(paused, ServedThroughPause(category));
+				// PROD-FIX-02 C (row upg_pause_parity_01): with parity the pause is judged per item below (capability), never by the queue label.
+				var parityOn = UpgradePauseParityOn;
+				var heldByPause = !parityOn && UpgradeServiceCA.HeldByPause(paused, ServedThroughPause(category));
 				foreach (var queue in AIUtils.FindQueues(player, category))
 				{
 					var slots = LiveFreeSlots(queue);
+#if CAMEO_DEV_LOGGING
+					var observation = ServiceWindow(queue);
+					if (observation != null)
+						observation.Begin(slots > 0 && observation.BusyPass != servicePass);
+#endif
 					if (slots <= 0)
+#if CAMEO_DEV_LOGGING
+					{
+						observation?.End(world.WorldTick);
+#endif
 						continue;
+#if CAMEO_DEV_LOGGING
+					}
+#endif
 
+					var spender = promoOn ? PromoSpender(queue) : null;
+					var promoPoints = 0;
+					var promoHeld = 0;
+					var promoAdmitted = 0;
+					var promoExit = false;
+					if (spender != null)
+					{
+						promoPoints = spender.Points;
+						PromoBudget(spender); // read the committed point items now: the queue's promo row lists them even when no point item is offered
+					}
+
+					TechUpgradeQueueBegin();
 					var shares = GetUnitsToBuildForCategory(queue.Info.Type);
+					var runnable = UpgradeQueueRunnable(queue);
+					var bidding = false;
 					for (; slots > 0; slots--)
 					{
 						var candidates = new List<UpgradeServiceCA.Candidate>();
 						var infos = new List<ActorInfo>();
 						var byName = new Dictionary<string, ActorInfo>(StringComparer.Ordinal);
+						var heldThisPass = 0; // MCV-PROMO-GATE-01: each slot pass reads the same items; the queue's held count is the largest pass
 						foreach (var item in queue.BuildableItems())
 						{
+#if CAMEO_DEV_LOGGING
+							observation?.Candidate();
+#endif
 							if (!ShouldBuild(item.Name, true, queue.Info.Type))
+#if CAMEO_DEV_LOGGING
+							{
+								observation?.Reject(ServiceVeto.Policy);
+#endif
 								continue;
+#if CAMEO_DEV_LOGGING
+							}
+#endif
 
 							// the once-done registry: first sight of the type stamps its available tick; a completed type (or a member of a completed exclusive set) is not started again
 							upgradeDone.Observe(item.Name, world.WorldTick, item.TraitInfoOrDefault<BuildableInfo>()?.Prerequisites);
 							if (onceOn && upgradeDone.IsDone(item.Name))
+#if CAMEO_DEV_LOGGING
+							{
+								observation?.Reject(ServiceVeto.Registry);
+#endif
 								continue;
+#if CAMEO_DEV_LOGGING
+							}
+#endif
 
 							var itemCost = Cost(queue, item);
+							var tierUnlock = UpgradeUnlocks(item.Name); // TECH-UPGRADE-01: from the rules' prerequisites, cached per name
+
+							// TECH-UPGRADE-01: a queue bids one paid item; its other free slots still take free items
+							if (bidding && itemCost > 0)
+#if CAMEO_DEV_LOGGING
+							{
+								observation?.Reject(ServiceVeto.SameVisit);
+#endif
+								continue;
+#if CAMEO_DEV_LOGGING
+							}
+#endif
+
+							// PROD-FIX-02 C: a paid mobile unit waits for the pause vote like any unit; every other served item advances (pay-as-you-go).
+							if (parityOn && UpgradePauseParityCA.HeldByPause(paused, itemCost, ProducesMobileUnit(item)))
+#if CAMEO_DEV_LOGGING
+							{
+								observation?.Reject(ServiceVeto.Pause);
+#endif
+								continue;
+#if CAMEO_DEV_LOGGING
+							}
+#endif
 
 							// UPGRADE-GATE-01: a paid item the gate holds is not offered (one at a time, army floor, affordability); free items always pass.
-							if (gateOn && !UpgradeGateAdmits(item.Name, itemCost))
+							if (CashReserveRemovalOn && !CashLedger.AdmitWithoutSaving(queue, item, CashLedger.Bank(playerResources), itemCost))
 								continue;
 
+							// TECH-UPGRADE-01: the one paid start goes only to a queue whose producer can tick it now
+							if (itemCost > 0 && !runnable)
+#if CAMEO_DEV_LOGGING
+							{
+								observation?.Reject(ServiceVeto.Pause);
+								TechUpgradeHeld("producer_paused", item.Name, tierUnlock);
+#endif
+								continue;
+#if CAMEO_DEV_LOGGING
+							}
+#endif
+
+							if (gateOn && !UpgradeGateAdmits(item.Name, itemCost, tierUnlock))
+#if CAMEO_DEV_LOGGING
+							{
+								observation?.Gate(serviceVerdict, upgradeGateBoughtThisVisit);
+								TechUpgradeHeld(serviceVerdict, item.Name, tierUnlock);
+#endif
+								continue;
+#if CAMEO_DEV_LOGGING
+							}
+#endif
+
+							// MCV-PROMO-GATE-01 ruling A: a point item with no standing producer of a unit it unlocks is held (the learned max hold exits);
+							// an admitted one is weighted by the army-mix weight of the units it unlocks, and that weight alone orders the point items (Since 0).
+							if (spender != null && spender.Spends(item.Name))
+							{
+								if (upgradeDone.IsPending(item.Name))
+#if CAMEO_DEV_LOGGING
+								{
+									observation?.Reject(ServiceVeto.Registry);
+#endif
+									continue; // already ordered: it holds its point in the budget and is never ordered twice (also with upg_once_registry off)
+#if CAMEO_DEV_LOGGING
+								}
+#endif
+
+								// TECH-UPGRADE-01: the point budget is judged per point item, never for the queue
+								if (PromoBudget(spender) <= 0)
+#if CAMEO_DEV_LOGGING
+								{
+									observation?.Reject(ServiceVeto.Points);
+									TechUpgradeHeld("no_points", item.Name, tierUnlock);
+#endif
+									continue;
+#if CAMEO_DEV_LOGGING
+								}
+#endif
+
+								var verdict = PromoUnlockVerdict(item.Name, out var unlockWeight);
+								if (verdict == McvPromoGateCA.Verdict.Held)
+								{
+									promoHeld = Math.Max(promoHeld, ++heldThisPass);
+#if CAMEO_DEV_LOGGING
+									observation?.Reject(ServiceVeto.Unlock);
+#endif
+									TechUpgradeHeld("unlock_held", item.Name, tierUnlock);
+									continue;
+								}
+
+								promoExit |= verdict == McvPromoGateCA.Verdict.Exit;
+#if CAMEO_DEV_LOGGING
+								observation?.Offer(gateOn && serviceBypass && itemCost > 0 && itemCost > serviceCashBeforeBypass);
+#endif
+								candidates.Add(new UpgradeServiceCA.Candidate(item.Name, itemCost, unlockWeight, 0, tierUnlock));
+								infos.Add(item);
+								byName[item.Name] = item;
+								continue;
+							}
+
+#if CAMEO_DEV_LOGGING
+							observation?.Offer(gateOn && serviceBypass && itemCost > 0 && itemCost > serviceCashBeforeBypass);
+#endif
 							candidates.Add(new UpgradeServiceCA.Candidate(item.Name, itemCost,
-								shares != null && shares.TryGetValue(item.Name, out var w) ? Math.Max(w, 0) : -1, onceOn ? upgradeDone.Since(item.Name) : 0));
+								shares != null && shares.TryGetValue(item.Name, out var w) ? Math.Max(w, 0) : -1, onceOn ? upgradeDone.Since(item.Name) : 0, tierUnlock));
 							infos.Add(item);
 							byName[item.Name] = item;
 						}
@@ -2163,26 +2637,83 @@ namespace OpenRA.Mods.CA.Traits
 						// UQ-02 BuildLimit gap: ChooseBelowLimit drops an at-limit item before the choice (ResolveOrder refuses it silently); the count is read only for limited items.
 						var index = UpgradeServiceCA.ChooseBelowLimit(candidates, inProduction, heldByPause,
 							name => BuildLimitFor(queue, byName[name]), name => BuildLimitCountFor(byName[name]), (int)player.PlayerActor.ActorID);
+#if CAMEO_DEV_LOGGING
+						if (index < 0)
+							observation?.NoChoice(candidates.Count);
+#endif
 						if (index < 0)
 							break; // nothing startable now (all researched, next tier locked, unaffordable); looked at again on the next visit
 
 						var item2 = infos[index];
 						inProduction.Add(item2.Name);
-						SetUnitInterval(item2.Name);
-						bot.QueueOrder(Order.StartProduction(queue.Actor, item2.Name, 1));
-						NotifyStarted(item2.Name, queue.Info.Type);
-						upgradeDone.Started(item2.Name, world.WorldTick);
-						PendingStreamNote("upg_start", item2.Name, world.WorldTick, 0); // CONSOLIDATE-03 P6 DEV hash
-						UpgradeStartLog(item2.Name, queue.Info.Type, Cost(queue, item2));
-						AIUtils.BotDebug("AI: {0} upgrade service starts {1} in {2}.", player, item2.Name, queue.Info.Type);
-						if (gateOn)
-							UpgradeGateStarted(item2.Name, candidates[index].Cost);
+						if (gateOn && candidates[index].Cost > 0)
+						{
+							paidBids.Add((queue, item2, candidates[index]));
+							bidding = true;
+							TechUpgradeBid();
+						}
+						else
+							StartUpgrade(queue, item2, candidates[index]);
+
+						// TECH-UPGRADE-01: committing the last point does not end the loop; the queue's next free slot can still take a cash item
+						if (spender != null && spender.Spends(item2.Name))
+						{
+							promoAdmitted++;
+							PromoStarted();
+						}
 					}
+
+					TechUpgradeQueueEnd(UpgradeQueueKey(queue), queue.Info.Type);
+					if (spender != null)
+						PromoQueueEnd(promoPoints, promoHeld, promoAdmitted, promoExit);
+#if CAMEO_DEV_LOGGING
+					if (!bidding)
+						observation?.End(world.WorldTick); // a bidding queue's window ends when its bid is decided
+#endif
 				}
+			}
+
+			if (paidBids.Count > 0)
+			{
+				var best = UpgradeServiceCA.BestBid(paidBids.Select(b => b.Candidate).ToList(), (int)player.PlayerActor.ActorID);
+				for (var i = 0; i < paidBids.Count; i++)
+				{
+					var (queue, item2, chosen) = paidBids[i];
+					if (i == best)
+						StartUpgrade(queue, item2, chosen);
+#if CAMEO_DEV_LOGGING
+					else
+						ServiceWindow(queue)?.Reject(ServiceVeto.SameVisit);
+
+					ServiceWindow(queue)?.End(world.WorldTick);
+#endif
+				}
+			}
+
+			// the one issue path of the service: a free item (every item with the gate off) at once, the paid start after all queues have bid
+			void StartUpgrade(ProductionQueue queue, ActorInfo item2, UpgradeServiceCA.Candidate chosen)
+			{
+				SetUnitInterval(item2.Name);
+				bot.QueueOrder(Order.StartProduction(queue.Actor, item2.Name, 1));
+#if CAMEO_DEV_LOGGING
+				ServiceWindow(queue)?.Issued(gateOn && serviceBypass && chosen.Cost > 0 && chosen.Cost > serviceCashBeforeBypass);
+#endif
+				NotifyStarted(item2.Name, queue.Info.Type);
+				upgradeDone.Started(item2.Name, world.WorldTick);
+				PendingStreamNote("upg_start", item2.Name, world.WorldTick, 0); // CONSOLIDATE-03 P6 DEV hash
+				UpgradeStartLog(item2.Name, queue.Info.Type, Cost(queue, item2));
+				AIUtils.BotDebug("AI: {0} upgrade service starts {1} in {2}.", player, item2.Name, queue.Info.Type);
+				if (gateOn)
+					UpgradeGateStarted(item2.Name, chosen.Cost);
+
+				TechUpgradeStarted(UpgradeQueueKey(queue), queue.Info.Type, item2.Name, chosen.TierUnlock);
 			}
 
 			if (gateOn)
 				UpgradeGateEnd();
+
+			if (promoOn)
+				PromoVisitEnd();
 		}
 
 		void TryBuildOpeningDefense(IBot bot)
@@ -2325,6 +2856,9 @@ namespace OpenRA.Mods.CA.Traits
 			return buildIntents.Count(requestedActor);
 		}
 
+		/// <summary>R16-13: requests of this name still waiting to be emitted; an emitted one is the production census's to count.</summary>
+		public int WaitingRequestCount(string requestedActor) => buildIntents.WaitingCount(requestedActor);
+
 		void BuildUnit(IBot bot, string category, bool buildRandom, bool excludeLimited, bool saturated = false,
 			ProducerServiceBatch batch = null)
 		{
@@ -2451,6 +2985,7 @@ namespace OpenRA.Mods.CA.Traits
 				CapturerArmyCounts(out _, out armedInfantryAlive);
 
 			// INFANTRY-REJECT-LOG-01: null unless the DEV sink is on; then only the infantry queues are counted.
+			var offerBudget = offers; // INF-STARVE-01, DEV only (read by CatSkip after the loop)
 			var rejectLog = InfantryRejectLogOn ? infantryRejectLog : null;
 			if (firstItemRoundPass)
 				rejectLog = null; // C8: round 2 revisits every queue, so DEV rows are written once per queue per pass
@@ -2470,21 +3005,29 @@ namespace OpenRA.Mods.CA.Traits
 				var loadedTicks = depthQueue ? LoadedBuildTicks(queue) : 0L;
 				var freeSlots = depthQueue ? QueueDepthCA.FreeSlots(queuedItems, loadedTicks, visitGapTicks) : LiveFreeSlots(queue);
 				if (freeSlots <= 0)
+				{
+					CatSkip(category, queuedItems > 0 ? "queue_covered" : "no_free_slot"); // INF-STARVE-01, DEV only
 					continue;
+				}
 
 				// C8 first-item round: a single-slot queue that already holds an item waits for the depth round and costs no offer.
 				if (firstItemRoundPass && depthQueue && queuedItems > 0)
+				{
+					CatSkip(category, "first_round_deferred"); // INF-STARVE-01, DEV only
 					continue;
+				}
 
 				// Item-aware cap reached: a queue that can build nothing the cap leaves uncounted costs no offer and no scan.
 				if (cappedOut.Length > 0 && !queue.BuildableItems().Any(a => !CappedOut(a)))
 				{
 					F0CappedPick(queue); // IDLE-QUEUE F0 (DEV only, [Conditional]): pick reason pool_empty:no_buildable (empty list) or pool_empty:cappedout
 					RollCappedLog(queue.Info.Type);
+					CatSkip(category, "capped_out"); // INF-STARVE-01, DEV only
 					continue;
 				}
 
 				offers--;
+				var pendingBefore = batch.PendingOf(queue); // INF-STARVE-01, DEV only (read by CatSkip below)
 				var skip = new HashSet<string>(StringComparer.Ordinal);
 				var shares = GetUnitsToBuildForCategory(queue.Info.Type);
 				var baselineTried = false;
@@ -2494,11 +3037,11 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					// Saturation lapses mid-fill: stop slotting the moment the bank drops below
 					// the bar. The reserved bank counts — emitted orders are spent cash.
-					if (saturated && !ProductionSaturationCA.Saturated(B6On ? CashLedger.Bank(playerResources) : batch.BankLeft, BankSaturationThreshold))
+					if (saturated && !ProductionSaturationCA.Saturated(B6On || CashReserveRemovalOn ? CashLedger.Bank(playerResources) : batch.BankLeft, BankSaturationThreshold))
 					{
 						// B6 gate 17 (C8): saturation ends here; the rest of the fill follows the normal (not saturated) rule. Off = break, today, with
 						// UNIT-PICK's ReserveHeld terminal exactly as before B6 (gate 3 resolution).
-						if (!B6On)
+						if (!B6On && !CashReserveRemovalOn)
 						{
 							NoteTerminal(UnitPickTerminal.ReserveHeld);
 							break;
@@ -2545,6 +3088,7 @@ namespace OpenRA.Mods.CA.Traits
 						// no_buildable was logged by PickEmpty inside the roll; none_affordable is logged here, once per visit.
 						if (rollNoneAffordable)
 							PickNone(queue, skip.Count, held, batch);
+						CatSkip(category, rollNoneAffordable ? "roll_none_affordable" : "roll_empty"); // INF-STARVE-01, DEV only: the roll path writes no infantry_reject row
 						// the composition (now only a bias profile) ends with the fill, as it did when the old pick came up empty
 						// ub_affordable_pool: nothing affordable is not an empty composition (refusing every member one by one, as the row-off path does, leaves skip non-empty too)
 						if (skip.Count == 0 && !rollNoneAffordable && activeComposition != null && CompositionAppliesToCategory(activeComposition, queue.Info.Type))
@@ -2671,15 +3215,18 @@ namespace OpenRA.Mods.CA.Traits
 					// depth-cash gates below are evaluated at cost 0 for it, so a bank of 0 or the tier reserve can still hold it; Everything else keeps the full gates.
 					// TIER-MIX-01 (row ub_tech_lean): a late pick from the top of this queue's pool, on an empty queue with a share of its price already in the bank, is pay-as-you-go too; the order
 					// still reserves its full price below, so the rest of the pass sees the whole commitment.
-					var admission = UnitPickArbiter.Admit(roll, rollFirst, batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On ? 0 : RollParameters.TechLeanBankPct));
+					var admission = UnitPickArbiter.Admit(roll, rollFirst, batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On || CashReserveRemovalOn ? 0 : RollParameters.TechLeanBankPct));
 					var paygo = admission.Paygo;
 					var leaned = admission.Leaned;
 					var cost = admission.GateCost;
 					// NW-REGRESS-01 fix 1 (row unit_afford_weight): the price leaves the gates (cost 0); it is a roll weight now (ChooseRollUnit). The order still reserves the full price below.
 					cost = UnitGateCost(cost);
 
-					if (!CashLedger.UnitPassAffords(B6On, batch.BankLeft, cost) || !ReserveAdmits(batch, cost)
-						|| !B6On && depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost))
+					var cashAdmits = CashReserveRemovalOn
+						? CashLedger.AdmitWithoutSaving(queue, unit, batch.BankLeft, fullCost)
+						: CashLedger.UnitPassAffords(B6On, batch.BankLeft, cost) && ReserveAdmits(batch, cost)
+							&& !(!B6On && depthQueue && held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, unpaidQueued, cost));
+					if (!cashAdmits)
 					{
 						ObserveUnitCashAdmission(unit, cost, false, !batch.Affords(cost));
 						if (logThis)
@@ -2687,7 +3234,8 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 						// ub_affordable_pool: the roll admitted only members that pass this gate, so a refusal here means the two copies of the terms disagree
 						if (roll && AffordablePoolOn)
-							Log.Write("debug", $"AI ({player.ClientIndex}): PERF-BOTTICK-01 AFFORD-POOL-DIVERGE {name} queue {queue.Info.Type} bank {batch.BankLeft} cost {cost} tick {world.WorldTick}");
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"AI ({player.ClientIndex}): PERF-BOTTICK-01 AFFORD-POOL-DIVERGE {name} queue {queue.Info.Type} bank {batch.BankLeft} cost {cost} tick {world.WorldTick}");
 #endif
 						CashRefused(batch, cost, depthQueue && held > 0, unpaidQueued); // CONSOLIDATE-03 P2 (b), DEV only
 						PickRefuse(queue, skip.Count, "afford_cash", name, held, cost, fullCost, batch);
@@ -2724,6 +3272,7 @@ namespace OpenRA.Mods.CA.Traits
 						AddToActiveCompositionProducedValue(unit);
 				}
 
+				CatSkip(category, batch.PendingOf(queue) > pendingBefore ? "ordered" : "no_order"); // INF-STARVE-01, DEV only
 				EndPickTerminal(queue);
 				PickTraceFillEnd(queue);
 
@@ -2735,6 +3284,8 @@ namespace OpenRA.Mods.CA.Traits
 						world.WorldActor.TraitOrDefault<CameoLogHub>()?.Sink.InfantryRejectRow(Array.IndexOf(world.Players, player), "infantry_reject.csv", line, world.WorldTick);
 				}
 			}
+
+			CatSkip(category, offers <= 0 && offerBudget < queues.Count ? "budget_stopped" : "budget_ok"); // INF-STARVE-01, DEV only: queues after the offer budget were not reached
 		}
 
 		static int LiveFreeSlots(ProductionQueue queue) =>
@@ -2952,14 +3503,17 @@ namespace OpenRA.Mods.CA.Traits
 					queue = McvPaygoCA.PickRequestQueue(
 						buildableInfo.Queue
 							.SelectMany(pq => AIUtils.FindQueues(player, pq))
-							.Where(q => q.BuildableItems().Any(b => b.Name == name)),
-						LiveFreeSlots, q => RequestGateCost(q, actorInfo), paygo || B6On, batch, ReserveAdmits); // B6 gate 9: the external request reads pay-as-you-go on the armed path (no afford, no reserve)
+							.Where(q => q.BuildableItems().Any(b => b.Name == name))
+							.Where(q => !CashReserveRemovalOn || CashLedger.AdmitWithoutSaving(q, actorInfo, batch.BankLeft, Cost(q, actorInfo))),
+						LiveFreeSlots, q => RequestGateCost(q, actorInfo), paygo || B6On || CashReserveRemovalOn, batch, ReserveAdmits); // B6 gate 9: the external request reads pay-as-you-go on the armed path (no afford, no reserve)
 				}
 				else
 				{
 					foreach (var pq in buildableInfo.Queue)
 					{
-						queue = AIUtils.FindQueues(player, pq).FirstOrDefault(q => IsIdleQueue(q));
+						queue = AIUtils.FindQueues(player, pq).FirstOrDefault(q => IsIdleQueue(q)
+							&& (!CashReserveRemovalOn || (q.BuildableItems().Any(b => b.Name == name)
+								&& CashLedger.AdmitWithoutSaving(q, actorInfo, CashLedger.Bank(playerResources), Cost(q, actorInfo)))));
 						if (queue != null)
 							break;
 					}
@@ -2990,6 +3544,10 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					SetUnitInterval(name);
 					EmitIntentProduction(bot, queue.Actor, intent);
+#if CAMEO_DEV_LOGGING
+					if (paygoMcv)
+						McvDelayGateSnapshot(name, queue);
+#endif
 					NotifyStarted(name, queue.Info.Type);
 					if (paygoMcv)
 						mcvStartTick = world.WorldTick; // the same start stamp as the rebuild step and the paygo request step: a second MCV request this visit or the next 30 ticks sees this one as in production
@@ -3280,10 +3838,50 @@ namespace OpenRA.Mods.CA.Traits
 			return null;
 		}
 
+		// PROD-TRANSFER-01: the planned shares, with a not-buildable planned type handed to its replacement (ReplacementMapCA). Off = unchanged.
+		Dictionary<string, int> TransferShares(ProductionQueue queue, Dictionary<string, int> shares)
+		{
+			if (shares == null || replacementMap == null)
+				return shares;
+
+			return replacementMap.HandOver(shares, queue.BuildableItems().Select(b => b.Name).ToHashSet(StringComparer.Ordinal));
+		}
+
+		// PROD-TRANSFER-01 (review F1): the unit roll has no share table to hand over into, so the hand-over enters the roll as a fraction. Returns each buildable
+		// replacement of a planned type that is not buildable now, with the largest planned fraction handed to it. Map off = null: the roll is unchanged.
+		Dictionary<string, int> RollHandOver(ProductionQueue queue, Dictionary<string, int> table)
+		{
+			if (replacementMap == null)
+				return null;
+
+			var plans = ReferenceEquals(table, Info.UnitsToBuild) ? rollReplacementPlans : replacementMap.MappedPlans(table.Keys);
+			if (plans == null || plans.Length == 0)
+				return null;
+
+			var buildable = rollReplacementNames;
+			buildable.Clear();
+			foreach (var item in queue.BuildableItems())
+				buildable.Add(item.Name);
+
+			Dictionary<string, int> handed = null;
+			foreach (var planned in plans)
+			{
+				var target = replacementMap.FirstBuildableReplacement(planned, buildable);
+				if (target == null)
+					continue;
+
+				handed ??= new Dictionary<string, int>(StringComparer.Ordinal);
+				var share = RollParameters.Fraction(planned);
+				handed[target] = Math.Max(handed.TryGetValue(target, out var seen) ? seen : 0, share);
+			}
+
+			return handed;
+		}
+
 		ActorInfo ChooseRandomUnitToBuild(ProductionQueue queue, bool excludeLimited,
 			Dictionary<string, int> shares = null, HashSet<string> retrySkip = null)
 		{
-			var unitsToBuildShares = shares ?? GetUnitsToBuildForCategory(queue.Info.Type);
+			var unitsToBuildShares = TransferShares(queue, shares ?? GetUnitsToBuildForCategory(queue.Info.Type));
 			if (unitsToBuildShares == null || unitsToBuildShares.Count == 0)
 				return null;
 
@@ -3351,7 +3949,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!buildableThings.Any())
 				return null;
 
-			var unitsToBuildShares = shares ?? GetUnitsToBuildForCategory(queue.Info.Type);
+			var unitsToBuildShares = TransferShares(queue, shares ?? GetUnitsToBuildForCategory(queue.Info.Type));
 			if (unitsToBuildShares == null || unitsToBuildShares.Count == 0)
 				return null;
 
@@ -3584,12 +4182,15 @@ namespace OpenRA.Mods.CA.Traits
 
 			ApplyLearnedRollKnobs();
 
+			// PROD-TRANSFER-01 (review F1): a planned type that is not buildable now hands its fraction to its replacement; the replacement joins the pool below.
+			var handed = RollHandOver(queue, table);
+
 			var items = new List<ActorInfo>();
 			rollExcluded.Clear();
 			rollGated.Clear();
 			foreach (var a in RollBuildableSorted(queue))
 			{
-				if (!table.ContainsKey(a.Name))
+				if (!table.ContainsKey(a.Name) && (handed == null || !handed.ContainsKey(a.Name)))
 					continue;
 
 				// ENG-REARM-01 (row ub_capturer_rearm): a consumed capturer type is a first copy again while a target is known (before every gate and the weights read the flag).
@@ -3731,6 +4332,8 @@ namespace OpenRA.Mods.CA.Traits
 					openingTerm = UnitRoll.Boost(Info.OpeningDefenseUnitTypes.Contains(name), strength[UnitRoll.Opening]);
 
 				fractions[i] = RollParameters.Fraction(name);
+				if (handed != null && handed.TryGetValue(name, out var handOverShare))
+					fractions[i] = Math.Max(fractions[i], handOverShare);
 				if (unitEffectOn)
 					fractions[i] = UnitEffectFraction(name, fractions[i]);
 
@@ -3747,6 +4350,9 @@ namespace OpenRA.Mods.CA.Traits
 				var admission = UnitPickArbiter.Admit(true, !rollOrdered.Contains(a.Name), batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, rollCash.Held, world.WorldTick,
 					RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On ? 0 : RollParameters.TechLeanBankPct));
 				var cost = UnitGateCost(admission.GateCost);
+				if (CashReserveRemovalOn)
+					return CashLedger.AdmitWithoutSaving(queue, a, batch.BankLeft, fullCost);
+
 				return CashLedger.UnitPassAffords(B6On, batch.BankLeft, cost) && ReserveAdmits(batch, cost)
 					&& !(!B6On && rollCash.DepthQueue && rollCash.Held > 0 && !CashLedger.UnitDepthAdmits(batch.BankLeft, rollCash.UnpaidQueued, cost));
 			}
@@ -3913,7 +4519,8 @@ namespace OpenRA.Mods.CA.Traits
 
 #if CAMEO_DEV_LOGGING
 			if (feasible != null)
-				Log.Write("debug", $"AI ({player.ClientIndex}): R3 role_share tick {world.WorldTick} feasible {feasibleKey} roles {roleShares.Count}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): R3 role_share tick {world.WorldTick} feasible {feasibleKey} roles {roleShares.Count}");
 #endif
 
 			foreach (var share in roleShares)
@@ -3942,7 +4549,8 @@ namespace OpenRA.Mods.CA.Traits
 				rollOwed[share.Key] = RoleOwed.Step(rollOwed.GetValueOrDefault(share.Key), share.Value / 100.0, share.Key == role, horizon);
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): R3 owed tick {world.WorldTick} picked {role} horizon {horizon} owed {rollOwed.GetValueOrDefault(role ?? "")}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): R3 owed tick {world.WorldTick} picked {role} horizon {horizon} owed {rollOwed.GetValueOrDefault(role ?? "")}");
 #endif
 		}
 
@@ -3979,6 +4587,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void RollPickLog(string queueType, List<ActorInfo> pool, double[] weights, int pick, bool first, int[] fractions, int[] biases, int[] counterPcts, double[] boosts)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			// pick_id: every pick gets one (logged or not); the start row of the same type quotes it, so a pick with no start row is a dropped pick
 			var pickId = ++rollPickSeq;
 			rollPickIds[pool[pick].Name] = pickId;
@@ -3999,8 +4612,15 @@ namespace OpenRA.Mods.CA.Traits
 		// ub_tech_lean (DEV, record only): one unit_roll.csv row per order started pay-as-you-go by the tech lean: tick,seat,ub_tech_lean,type,queue,price;bank before the order;dearest price of the pool.
 		// The matching ub_unit_built row (same type, same seat) is the check that the lean item was not left stuck.
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
-		void TechLeanLog(string queueType, string name, int price, int bankBefore, int poolMax) =>
+		void TechLeanLog(string queueType, string name, int price, int bankBefore, int poolMax)
+		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},ub_tech_lean,{name},{queueType},{price};{bankBefore};{poolMax}");
+		}
 
 		// ub_pool_empty (DEV, record only): one row per queue type per 250 ticks when the roll has no candidate (or the whole queue is capped out before a roll): tick,seat,ub_pool_empty,,queue,reason;
 		// then every listed type the queue could build with its reject reason (skip, harvester, cappedout, delay, interval, limit, capturer, aircraft...). No behaviour is attached to it.
@@ -4008,11 +4628,24 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<string, int> rollEmptyLogTick = new(StringComparer.Ordinal);
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
-		void RollExclude(string name, string reason) => rollExcluded.Add(name + ":" + reason);
+		void RollExclude(string name, string reason)
+		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
+			rollExcluded.Add(name + ":" + reason);
+		}
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void RollEmptyLog(string queueType, string reason)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (rollEmptyLogTick.TryGetValue(queueType, out var last) && world.WorldTick - last < 250)
 				return;
 
@@ -4023,6 +4656,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void RollCappedLog(string queueType)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			rollExcluded.Clear();
 			foreach (var item in AIUtils.FindQueues(player, queueType).SelectMany(q => q.BuildableItems()).Select(i => i.Name).Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal))
 				rollExcluded.Add(item + ":cappedout(" + string.Join("+", cappedOut.Select(c => c.GetType().Name)) + ")");
@@ -4059,6 +4697,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void RollStartLog(string name, string queueType)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			rollPickIds.Remove(name, out var pickId);
 			RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},ub_unit_start,{name},{queueType},{pickId}");
 		}
@@ -4148,16 +4791,37 @@ namespace OpenRA.Mods.CA.Traits
 
 			nextCompositionSelectTick = GetNextCompositionSelectTick();
 
-			var playerQueues = OpenRA.Mods.Common.AIUtils.FindQueuesByCategory(player);
+			// PERF-UB-SHARED-LISTS-02: only the types of the player's enabled queues are asked for, read from the shared queue list.
+			var playerQueueTypes = AIUtils.FindEnabledQueues(player).Select(q => q.Info.Type).ToHashSet();
+#if CAMEO_DEV_LOGGING
+			CompositionQueueTypesParity(playerQueueTypes);
+#endif
 			var candidates = possibleActiveCompositions
 				.Where(c => IsCompositionTimeValid(c)
 					&& IsCompositionIntervalValid(c)
 					&& AreCompositionPrerequisitesMet(c)
-					&& CanProduceAnyUnitInCompositionForEachQueueCategory(c, playerQueues))
+					&& CanProduceAnyUnitInCompositionForEachQueueCategory(c, playerQueueTypes))
 				.ToArray();
 
 			return candidates.Length != 0 ? candidates.Random(BotRng.For(player, nameof(UnitBuilderBotModuleCA))) : null;
 		}
+
+#if CAMEO_DEV_LOGGING
+		int compositionQueueTypesUses;
+
+		// DEV proof: on every 8th use the types must equal those of the old walk of the whole world. The first check writes one row, a difference always does.
+		void CompositionQueueTypesParity(HashSet<string> kept)
+		{
+			if (compositionQueueTypesUses++ % 8 != 0)
+				return;
+
+			using var check = DevCheckClock.Check();
+			var fresh = OpenRA.Mods.Common.AIUtils.FindQueuesByCategory(player).Select(group => group.Key).ToHashSet();
+			var same = kept.SetEquals(fresh);
+			if (!same || compositionQueueTypesUses == 1)
+				Log.Write("debug", $"UB-SHARED-LISTS-02 {(same ? "ok" : "MISMATCH")} list=composition_types player={player.InternalName} kept={kept.Count} fresh={fresh.Count} tick={world.WorldTick}");
+		}
+#endif
 
 		bool IsCompositionIntervalValid(UnitComposition composition)
 		{
@@ -4201,7 +4865,7 @@ namespace OpenRA.Mods.CA.Traits
 			return false;
 		}
 
-		bool CanProduceAnyUnitInCompositionForEachQueueCategory(UnitComposition composition, ILookup<string, ProductionQueue> playerQueues)
+		bool CanProduceAnyUnitInCompositionForEachQueueCategory(UnitComposition composition, HashSet<string> playerQueueTypes)
 		{
 			var byQueue = composition.UnitPrerequisitesByQueue;
 			if (byQueue == null || byQueue.Count == 0)
@@ -4209,7 +4873,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			foreach (var queueCategory in byQueue.Keys)
 			{
-				if (!playerQueues.Contains(queueCategory))
+				if (!playerQueueTypes.Contains(queueCategory))
 					continue;
 
 				if (!CanProduceAnyUnitInCompositionForQueueCategory(composition, queueCategory))
@@ -4337,13 +5001,23 @@ namespace OpenRA.Mods.CA.Traits
 		// (the air-to-air pool is shared with allies, upstream counts their queues too).
 		List<string> QueuedAircraft(bool ownOnly)
 		{
+			// PERF-UB-SHARED-LISTS-02: the queues come from the shared queue list, grouped by type as before, so the names keep their order. What is in a queue is read live.
+			var result = QueuedAircraftIn(ownOnly, static p => AIUtils.FindEnabledQueues(p).ToLookup(q => q.Info.Type));
+#if CAMEO_DEV_LOGGING
+			QueuedAircraftParity(ownOnly, result);
+#endif
+			return result;
+		}
+
+		List<string> QueuedAircraftIn(bool ownOnly, Func<Player, ILookup<string, ProductionQueue>> queuesByType)
+		{
 			var result = new List<string>();
 			foreach (var p in world.Players)
 			{
 				if (p != player && (ownOnly || !p.IsAlliedWith(player)))
 					continue;
 
-				foreach (var group in OpenRA.Mods.Common.AIUtils.FindQueuesByCategory(p))
+				foreach (var group in queuesByType(p))
 					foreach (var q in group)
 						foreach (var item in q.AllQueued())
 							if (world.Map.Rules.Actors.TryGetValue(item.Item, out var ai) && ai.HasTraitInfo<AircraftInfo>())
@@ -4352,6 +5026,23 @@ namespace OpenRA.Mods.CA.Traits
 
 			return result;
 		}
+
+#if CAMEO_DEV_LOGGING
+		int queuedAircraftUses;
+
+		// DEV proof: on every 8th use the names must equal those of the old walks of the whole world, in the same order. The first check writes one row, a difference always does.
+		void QueuedAircraftParity(bool ownOnly, List<string> kept)
+		{
+			if (queuedAircraftUses++ % 8 != 0)
+				return;
+
+			using var check = DevCheckClock.Check();
+			var fresh = QueuedAircraftIn(ownOnly, OpenRA.Mods.Common.AIUtils.FindQueuesByCategory);
+			var same = kept.SequenceEqual(fresh);
+			if (!same || queuedAircraftUses == 1)
+				Log.Write("debug", $"UB-SHARED-LISTS-02 {(same ? "ok" : "MISMATCH")} list=queued_aircraft player={player.InternalName} own_only={ownOnly} kept={kept.Count} fresh={fresh.Count} tick={world.WorldTick}");
+		}
+#endif
 
 		// Orchestrator 12-13 (per-candidate scans): CanBuildMoreOfAircraft runs once per candidate, so the allied aircraft, the queued names
 		// per owner scope and the enemy air-threat count are each read once per world tick (TickCacheCA). A bot order shows in no queue

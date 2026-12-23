@@ -62,12 +62,12 @@ namespace OpenRA.Mods.CA.Traits
 			var values = baseBuilder.ModeBiasValues;
 			return name =>
 			{
-				var ids = new List<string>(profiles.Count);
+				var milli = ModeBias.Neutral;
 				foreach (var (id, member) in profiles)
 					if (member(name))
-						ids.Add(id);
+						milli = ModeBias.Combine(milli, values.Get(id), values.Cap);
 
-				return values.Compose(ids);
+				return milli;
 			};
 		}
 

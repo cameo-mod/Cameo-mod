@@ -117,6 +117,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			["OpenRA.Mods.CA/Traits/BotModules/CameoLogHub.cs"] = 1,
 			["OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.LatePush.cs"] = 7,
+			["OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.GatherHoldSnapshot01.cs"] = 2, // Two pure reads: orderability and lease ownership.
 			["OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TeamLead.cs"] = 1,
 			["OpenRA.Mods.Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs"] = 1,
 			["OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs"] = 1,

@@ -94,6 +94,7 @@ Player:
 			latinsyndicate_latinaadefender: 10
 			latinsyndicate_defensebureau: 10
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			latinsyndicate_syndicatemobileconstructionvehicle: 5000
 		UnitIntervals:

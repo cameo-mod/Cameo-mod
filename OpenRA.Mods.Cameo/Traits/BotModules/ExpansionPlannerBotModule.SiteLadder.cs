@@ -111,7 +111,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			ref var t = ref c.Tallies[i];
 			t.Production |= kind;
-			if (info.HasTraitInfo<RefineryInfo>())
+			if (CountsAsFieldRefinery(info))
 				t.Refinery = true;
 
 			// K2: the friendly defence value is read through the one published accessor only.
@@ -174,6 +174,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			packed.PackedTick = world.WorldTick;
+			if (packed.Evacuation.Status == YardEvacuation.State.Ordered)
+				{
+					ParkEvacuatedSite(packed);
+					EvacRow(packed, "outcome", "packed");
+				}
 			RecordSiteLadderEnd("exp_yard_packed", packed, world.WorldTick);
 		}
 
@@ -220,6 +225,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			r.DeathTick = tick;
 			r.LostCause = cause;
+			if (r.Evacuation.Status == YardEvacuation.State.Ordered)
+				EvacRow(r, "outcome", cause);
 			RecordSiteLadderEnd("exp_yard_lost", r, tick);
 		}
 

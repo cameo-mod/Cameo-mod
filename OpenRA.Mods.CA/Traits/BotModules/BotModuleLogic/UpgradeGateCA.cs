@@ -61,5 +61,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>A paid item's order counts as outstanding until the queue shows it or <paramref name="timeoutTicks"/> passed (then it is released, not assumed done).</summary>
 		public static bool OutstandingExpired(int orderedTick, int now, int timeoutTicks) => now - orderedTick > Math.Max(0, timeoutTicks);
+
+		/// <summary>ADDON-PLACE-01: an item that waits behind a finished item at the head of its queue draws no cash until the head leaves, so it does not hold the one paid start.</summary>
+		public static bool BehindFinishedHead(bool headDone, bool isHead) => headDone && !isHead;
 	}
 }

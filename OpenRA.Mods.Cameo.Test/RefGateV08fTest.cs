@@ -95,7 +95,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			const string Dir = "mods/CA/Traits/BotModules/BotModuleLogic/";
 			var stages = Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01Stages.cs");
-			Assert.That(stages, Does.Contain("\t\t\t\tif (refinery != null)\n\t\t\t\t\tyield return refinery.Name;\n\t\t\t\telse\n\t\t\t\t\tS2RefineryHeldObserved(buildable); // ref_s2_hold_log, DEV only\n\t\t\t}\n\n\t\t\tif (law == null)"),
+			Assert.That(stages, Does.Contain("\t\t\t\tif (refinery != null)\n\t\t\t\t\tyield return refinery.Name;\n\t\t\t\telse\n\t\t\t\t\tS2RefineryHeldObserved(buildable); // ref_s2_hold_log, DEV only\n\t\t\t}\n\n\t\t\telse\n\t\t\t\tRefFirstServiceS2Row(queue, \"no_demand\");\n\n\t\t\tif (law == null)"),
 				"the log sits in the ZoneDemandAtS2 branch (the one followed by the law == null return)");
 			var at = stages.IndexOf("void S2RefineryHeldObserved(", StringComparison.Ordinal);
 			Assert.That(at, Is.GreaterThan(0));

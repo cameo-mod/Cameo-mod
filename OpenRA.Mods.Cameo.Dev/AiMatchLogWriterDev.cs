@@ -29,8 +29,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			new AiMatchLogWriterDev(init.Self.Info.TraitInfo<AiMatchLogWriterInfo>());
 	}
 
-	public class AiMatchLogWriterDev : IWorldLoaded, IGameOver, ITick
+	public class AiMatchLogWriterDev : IWorldLoaded, IGameOver, ITick, INotifyActorDisposing, INotifyGameLoaded
 	{
+		void INotifyGameLoaded.GameLoaded(World w) => BotModules.LearnAllBotModule.ResumeGeneration(w);
+
 		readonly AiMatchLogWriterInfo info;
 
 		string fallbackGameUid;
@@ -47,12 +49,23 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly Dictionary<(OpenRA.Player Observer, OpenRA.Player Enemy), List<SignatureSample>> signatures = new();
 		readonly BotModules.MasterAiBotModuleInfo signatureInfo = new();
 		bool gameEnded;
+		internal LearnEndDev Terminal { get; private set; }
+		void INotifyActorDisposing.Disposing(Actor self) => Terminal?.Finish(self.World, true);
+
+		internal readonly record struct SignatureValues(string FactionName, int ArmyValue, int InfantryValue,
+			int VehicleValue, int AirValue, int NavalValue, int DefenceValue, int BuildingCount,
+			int HarvesterCount, int KnownRegions, int LastSeenTick)
+		{
+			internal static SignatureValues Of(BotModules.EnemyProfile p) => p == null ? default :
+				new(p.FactionName, p.ArmyValue, p.InfantryValue, p.VehicleValue, p.AirValue, p.NavalValue,
+					p.DefenceValue, p.BuildingCount, p.HarvesterCount, p.KnownRegions, p.LastSeenTick);
+		}
 
 		internal sealed class SignatureSample
 		{
 			public int Tick;
-			public BotModules.EnemyProfile Seen;
-			public BotModules.EnemyProfile Truth;
+			public SignatureValues Seen;
+			public SignatureValues Truth;
 		}
 
 		internal static bool SignatureSampleDue(int tick, int lastTick, bool changed, int floorTicks) =>
@@ -74,6 +87,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 			}
 
+			Terminal = LearnEndDev.Begin(world, info.FileName);
 			takeover = world.WorldActor.TraitOrDefault<BotTakeoverTracker>();
 
 			// Save replay-in eventually clears IsLoadingGameSave. Keep the exclusion
@@ -88,12 +102,16 @@ namespace OpenRA.Mods.Cameo.Traits
 			}
 
 			fallbackGameUid = Guid.NewGuid().ToString("N");
-			appender = new AiLogFileAppender(info.FileName, nameof(AiMatchLogWriterDev));
+			appender = new AiLogFileAppender(info.FileName, nameof(AiMatchLogWriterDev), Terminal?.MatchReceipt);
+			concession = TrainConcedeDev.Start(world);
 		}
+
+		TrainConcedeDev concession;
 
 		void ITick.Tick(Actor self)
 		{
 			var world = self.World;
+			concession?.Tick();
 			// Separate, record-only fog memory: never reuse an omniscient bot profile.
 			if (!written && eligibleAtWorldLoad && IsLogOwner() && world.WorldTick % 25 == 0)
 				SampleSignatures(world);
@@ -123,6 +141,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (eligibleAtWorldLoad && IsLogOwner())
 				SampleSignatures(world);
 			CaptureAndAppend(world);
+			// Retries read the serialized pendingText only.
+			signatures.Clear();
+			signatureMemory.Clear();
 			for (var i = 0; i < 7 && !written && pendingText != null; i++)
 				TryAppend(world.WorldTick);
 
@@ -151,6 +172,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 
 			pendingText ??= BuildLog(world);
+			Terminal?.Matches(pendingText);
 			if (string.IsNullOrEmpty(pendingText))
 			{
 				// An empty record only means nothing loggable has resolved yet. It latches
@@ -289,6 +311,71 @@ namespace OpenRA.Mods.Cameo.Traits
 			builder.Append("]}");
 		}
 
+		static void AppendSquadShadow(StringBuilder builder, ModularBot bot)
+		{
+			var moduleSingle = bot.SquadShadowModuleSingle;
+			var moduleGroup = bot.SquadShadowModuleGroup;
+			var ambientSingle = bot.SquadShadowAmbientSingle;
+			var ambientGroup = bot.SquadShadowAmbientGroup;
+			var normal = moduleSingle.Normal + moduleGroup.Normal + ambientSingle.Normal + ambientGroup.Normal;
+			var underFire = moduleSingle.UnderFire + moduleGroup.UnderFire + ambientSingle.UnderFire + ambientGroup.UnderFire;
+
+			AppendObjectPropertyStart(builder, "strict_squad_shadow");
+			var queue = bot.SquadShadowQueueCount;
+			AppendNumber(builder, "all", queue.All, true);
+			AppendNumber(builder, "emergency", queue.Emergency);
+			AppendNumber(builder, "parting", queue.Parting);
+			AppendNumber(builder, "not_ready", queue.NotReady);
+			AppendNumber(builder, "queued_before_ready", queue.BeforeReady);
+			AppendNumber(builder, "first_ready_tick", queue.FirstReadyTick ?? -1);
+			AppendNumber(builder, "orders", queue.Eligible);
+			AppendNumber(builder, "normal", normal);
+			AppendNumber(builder, "under_fire", underFire);
+			AppendSquadShadowPath(builder, "module_single", moduleSingle);
+			AppendSquadShadowPath(builder, "module_group", moduleGroup);
+			AppendSquadShadowPath(builder, "ambient_single", ambientSingle);
+			AppendSquadShadowPath(builder, "ambient_group", ambientGroup);
+			AppendSquadShadowPath(builder, "navy_members_present", bot.SquadShadowNavy);
+			AppendSquadShadowPath(builder, "aircraft_members_present", bot.SquadShadowAircraft);
+			AppendString(builder, "ambient_under_fire_status",
+				ambientSingle.UnderFire + ambientGroup.UnderFire == 0 ? "not covered, by design" : "HOLD");
+			AppendArrayPropertyStart(builder, "hits");
+			var samples = bot.SquadShadowSamples;
+			var first = true;
+			if (samples != null)
+				for (var i = 0; i < samples.Count; i++)
+				{
+					var hit = samples.At(i);
+					if (hit.Seat != ((IBot)bot).Player.PlayerActor.ActorID)
+						continue;
+
+					if (!first)
+						builder.Append(',');
+
+					first = false;
+					AppendObjectStart(builder);
+					AppendNumber(builder, "tick", hit.Tick, true);
+					AppendString(builder, "issuer", hit.Issuer);
+					AppendString(builder, "order", hit.Order);
+					AppendNumber(builder, "members", hit.Members);
+					AppendNumber(builder, "missing_stamps", hit.MissingStamps);
+					AppendBoolean(builder, "under_fire", hit.UnderFire);
+					AppendBoolean(builder, "dispatched", hit.Outcome == "dispatched");
+					AppendString(builder, "outcome", hit.Outcome);
+					builder.Append('}');
+				}
+
+			builder.Append("]}");
+		}
+
+		static void AppendSquadShadowPath(StringBuilder builder, string path, BotModules.SquadShadowCounts counts)
+		{
+			AppendObjectPropertyStart(builder, path);
+			AppendNumber(builder, "normal", counts.Normal, true);
+			AppendNumber(builder, "under_fire", counts.UnderFire);
+			builder.Append('}');
+		}
+
 		/// <summary>
 		/// DESIGN §19.6: what the order gate did for this bot — orders refused (another module held the unit), preempted
 		/// (an emergency took it), conflicts (watch mode: would have been refused), crossed orders (two modules ordered one
@@ -312,6 +399,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			AppendNumber(builder, "mcv_foreign_refused", g.McvForeignRefused);
 			AppendNumber(builder, "mcv_unattributed", g.McvUnattributed);
 			AppendNumber(builder, "dropped_full_queue", bot.DroppedOrders);
+			AppendNumber(builder, "strict_squad_would_drop", bot.StrictSquadWouldDrop);
+			AppendSquadShadow(builder, bot);
+			AppendNumber(builder, "strict_transport_would_refuse_members", bot.StrictTransportWouldRefuseMembers);
 			AppendArrayPropertyStart(builder, "pairs");
 			var i = 0;
 			foreach (var ((issuer, holder, verdict), n) in g.Pairs.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key.Issuer, StringComparer.Ordinal))
@@ -462,6 +552,15 @@ namespace OpenRA.Mods.Cameo.Traits
 				AppendString(lines, "recorded_utc", DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture));
 				AppendString(lines, "mod_version", Game.ModData.Manifest.Metadata.Version);
 				AppendString(lines, "game_uid", gameUid);
+				if (Terminal != null)
+				{
+					if (Terminal.Generation == null)
+						lines.Append(",\"generation_id\":null");
+					else
+						AppendString(lines, "generation_id", Terminal.Generation);
+					AppendString(lines, "policy_hash", Terminal.Policy);
+					AppendString(lines, "snapshot_sha256", Terminal.Snapshot);
+				}
 				AppendString(lines, "map_uid", world.Map.Uid);
 				AppendString(lines, "map_title", world.Map.Title);
 				AppendNumber(lines, "duration_ticks", world.WorldTick);
@@ -479,6 +578,18 @@ namespace OpenRA.Mods.Cameo.Traits
 				// so the home cell is what tells the two sides of a duel apart.
 				AppendString(lines, "home", $"{player.HomeLocation.X},{player.HomeLocation.Y}");
 				AppendString(lines, "outcome", Outcome(player.WinState));
+				if (concession != null && concession.Recorded(player, out var request))
+				{
+					var detail = TrainConcedeGate.Describe(Array.IndexOf(world.Players, player), team, request);
+					Terminal?.Concessions.TryAdd(detail.seat, detail);
+					AppendObjectPropertyStart(lines, "concession");
+					AppendNumber(lines, "team", detail.team, true);
+					AppendNumber(lines, "tick", detail.tick);
+					AppendNumber(lines, "since", detail.since);
+					AppendString(lines, "reason", detail.reason);
+					lines.Append('}');
+				}
+
 				AppendPersonalitySummary(lines, recorder);
 				var priorsStates = player.PlayerActor.TraitsImplementing<OpenRA.Mods.CA.Traits.BotModuleLogic.IBotEngagementPriors>()
 					.Select(p => p.PriorsState).Where(s => s != null).ToArray();
@@ -560,7 +671,7 @@ namespace OpenRA.Mods.Cameo.Traits
 						continue;
 					var truth = ProfileOf(owned.Select(a => BotModules.BotFogMemory.Classify(a.Info,
 						a.ActorID, a.Location, a.GetEnabledTargetTypes(), world.WorldTick, signatureInfo)));
-					history.Add(new SignatureSample { Tick = world.WorldTick, Seen = seen, Truth = truth });
+					history.Add(new SignatureSample { Tick = world.WorldTick, Seen = SignatureValues.Of(seen), Truth = SignatureValues.Of(truth) });
 					if (info.SignatureHistoryCapPerPair > 0 && history.Count > info.SignatureHistoryCapPerPair)
 						history.RemoveRange(0, history.Count - info.SignatureHistoryCapPerPair);
 				}
@@ -568,6 +679,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 
 		internal static bool SignatureChanged(BotModules.EnemyProfile a, BotModules.EnemyProfile b) =>
+			SignatureChanged(SignatureValues.Of(a), b);
+
+		static bool SignatureChanged(SignatureValues a, BotModules.EnemyProfile b) =>
 			a.FactionName != b.FactionName || a.ArmyValue != b.ArmyValue || a.InfantryValue != b.InfantryValue ||
 			a.VehicleValue != b.VehicleValue || a.AirValue != b.AirValue || a.NavalValue != b.NavalValue ||
 			a.DefenceValue != b.DefenceValue || a.BuildingCount != b.BuildingCount ||
@@ -611,20 +725,25 @@ namespace OpenRA.Mods.Cameo.Traits
 					{
 						if (!first) builder.Append(',');
 						first = false;
-						AppendOpponentSignature(builder, SeatKey(world, enemy), sample.Seen,
+						AppendSignatureValues(builder, SeatKey(world, enemy), sample.Seen,
 							enemy.Faction.InternalName, Outcome(enemy.WinState), sample.Truth, sample.Tick);
 					}
 			builder.Append(']');
 		}
 
 		internal static void AppendOpponentSignature(StringBuilder builder, string seat,
-			BotModules.EnemyProfile profile, string trueFaction, string outcome, BotModules.EnemyProfile truth = null, int tick = 0)
+			BotModules.EnemyProfile profile, string trueFaction, string outcome, BotModules.EnemyProfile truth = null, int tick = 0) =>
+			AppendSignatureValues(builder, seat, SignatureValues.Of(profile), trueFaction, outcome,
+				SignatureValues.Of(truth), tick, profile != null);
+
+		static void AppendSignatureValues(StringBuilder builder, string seat, SignatureValues profile,
+			string trueFaction, string outcome, SignatureValues truth, int tick, bool hasProfile = true)
 		{
 			AppendObjectStart(builder);
 			AppendString(builder, "seat", seat, true);
 			AppendNumber(builder, "tick", tick);
 			builder.Append(",\"seen\":");
-			if (profile == null) builder.Append("null");
+			if (!hasProfile) builder.Append("null");
 			else
 			{
 				builder.Append('{');
@@ -644,7 +763,6 @@ namespace OpenRA.Mods.Cameo.Traits
 			AppendObjectPropertyStart(builder, "truth");
 			AppendString(builder, "faction", trueFaction, true);
 			AppendString(builder, "outcome", outcome);
-			truth ??= new BotModules.EnemyProfile();
 			AppendNumber(builder, "army_value", truth.ArmyValue);
 			AppendNumber(builder, "infantry_value", truth.InfantryValue);
 			AppendNumber(builder, "vehicle_value", truth.VehicleValue);

@@ -50,7 +50,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(from, Is.GreaterThan(0));
 			var to = module.IndexOf("return true;", from, StringComparison.Ordinal);
 			var block = module[from..to];
-			Assert.That(block, Does.Contain("case HarvesterIdleOrder.Step.Order:\n\t\t\t\t\tbot.QueueOrder(new Order(\"Harvest\", h.Actor, newSafeResourcePatch, false));\n\t\t\t\t\tbreak;"));
+			Assert.That(block, Does.Contain("case HarvesterIdleOrder.Step.Order:\n\t\t\t\t\tbot.QueueOrder(new Order(\"Harvest\", h.Actor, newSafeResourcePatch, false));\n\t\t\t\t\tHarvReturnDestination(h.Actor, newSafeResourcePatch, \"idle\");\n\t\t\t\t\tbreak;"));
 			Assert.That(block, Does.Contain("case HarvesterIdleOrder.Step.NoResource:\n\t\t\t\t\th.NoResourcesCooldown = Info.ScanIntervalMultiplerWhenNoResources;\n\t\t\t\t\tbreak;"));
 			Assert.That(block, Does.Not.Contain("Step.Refused"), "a refused lease starts no cool-off and issues no order");
 

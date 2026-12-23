@@ -66,7 +66,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				track.Ask(true, false);
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): M2D ladder MCV {id} at {mcv.Location}: rung 2, nearest safe field {fieldSite} with {via.Length} waypoints, tick {now}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): M2D ladder MCV {id} at {mcv.Location}: rung 2, nearest safe field {fieldSite} with {via.Length} waypoints, tick {now}");
 #endif
 				return BotMcvPlan.FieldSite(fieldSite, via);
 			}
@@ -81,9 +82,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var own = McvLadderCellOk(mcv, mcv.Location, profile, zones, now, false);
 			var rung = track.Ask(false, own);
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): M2D ladder MCV {id} at {mcv.Location}: {rung}"
-				+ (rung == McvLadderRung.CellBudget ? $", cause {McvLadderCA.CauseCellBudget} (spiral {track.Spiral?.Next ?? 0}/{track.Spiral?.Total ?? 0})" : string.Empty)
-				+ (rung == McvLadderRung.SpiralCell ? $", cell {track.FoundCell}" : string.Empty) + $", tick {now}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): M2D ladder MCV {id} at {mcv.Location}: {rung}"
+					+ (rung == McvLadderRung.CellBudget ? $", cause {McvLadderCA.CauseCellBudget} (spiral {track.Spiral?.Next ?? 0}/{track.Spiral?.Total ?? 0})" : string.Empty)
+					+ (rung == McvLadderRung.SpiralCell ? $", cell {track.FoundCell}" : string.Empty) + $", tick {now}");
 #endif
 			switch (rung)
 			{
@@ -242,7 +244,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				parkedUntil[s.Index] = tick + Info.ParkTicks;
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): M2D ladder rung 2 parked field {s.Index} at {s.Center} for {Info.ParkTicks} ticks: handed to an idle MCV more than {Info.McvMaxSiteHandouts} times in a row, tick {tick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): M2D ladder rung 2 parked field {s.Index} at {s.Center} for {Info.ParkTicks} ticks: handed to an idle MCV more than {Info.McvMaxSiteHandouts} times in a row, tick {tick}");
 #endif
 				return false;
 			}
@@ -325,6 +328,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
+			visibleZoneStart = mcvLadderZones.Count;
 			foreach (var a in world.ActorsHavingTrait<AttackBase>())
 			{
 				if (a.IsDead || !a.IsInWorld || a.Owner == null || a.Info.HasTraitInfo<HarvesterInfo>()
@@ -384,7 +388,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				mcvIssuer.CopyIds(mcvLadderScratch);
 				foreach (var id in mcvLadderScratch)
-					if (mcvIssuer.Flagged(id))
+					if (mcvIssuer.Flagged(id) && mcvGrace?.ContainsKey(id) != true)
 						McvLadderTrackOf(id).Want();
 			}
 
@@ -398,6 +402,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var budget = McvLadderCA.StepBudget(Info.McvLadderCellBudget);
 			foreach (var id in mcvLadderScratch)
 			{
+				if (mcvGrace?.ContainsKey(id) == true)
+				{
+					mcvLadder.Remove(id);
+					continue;
+				}
+
 				var track = mcvLadder[id];
 				var mcv = world.GetActorById(id);
 				if (mcv == null || mcv.IsDead || mcv.Owner != player || !mcv.Info.HasTraitInfo<MobileInfo>() || DeployProfile(mcv) is not { } profile)
@@ -435,10 +445,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 #if CAMEO_DEV_LOGGING
 				if (track.TakeNoCellRow())
-					Log.Write("debug", $"AI ({player.ClientIndex}): mcv_no_cell_anywhere mcv={id} type={mcv.Info.Name} at={mcv.Location} scanned={track.Spiral?.Scanned ?? 0} spiral={track.Spiral?.Total ?? 0} tick={now}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): mcv_no_cell_anywhere mcv={id} type={mcv.Info.Name} at={mcv.Location} scanned={track.Spiral?.Scanned ?? 0} spiral={track.Spiral?.Total ?? 0} tick={now}");
 
 				if (track.NoOrderRowDue(now, out var since))
-					Log.Write("debug", $"AI ({player.ClientIndex}): mcv_noorder mcv={id} type={mcv.Info.Name} at={mcv.Location} since={since} ticks={now - since} abandoned={track.Abandoned} status={track.Status} tick={now}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): mcv_noorder mcv={id} type={mcv.Info.Name} at={mcv.Location} since={since} ticks={now - since} abandoned={track.Abandoned} status={track.Status} tick={now}");
 #endif
 			}
 

@@ -11,7 +11,9 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using NUnit.Framework;
+using OpenRA.Activities;
 using OpenRA.Mods.CA.Traits.BotModules.Squads;
 using OpenRA.Traits;
 
@@ -24,6 +26,43 @@ namespace OpenRA.Mods.Cameo.Test
 		// maintainer's "move one tile, stand, move" report. The rule must preserve micro:
 		// re-tasking is fine while a unit is in motion or attacking; only a byte-identical
 		// repeat of the in-flight order is suppressed.
+
+		sealed class EscortMove : Activity
+		{
+			public override bool Tick(Actor self) => false;
+		}
+
+		[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "ActorID")]
+		static extern ref uint ActorId(Actor actor);
+
+		[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "currentActivity")]
+		static extern ref Activity CurrentActivity(Actor actor);
+
+		[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "OrderMemory")]
+		static extern ref Dictionary<Actor, SquadOrderKey> OrderMemory(SquadCA squad);
+
+		[Test]
+		public void ArtilleryTrailRetriesOnlyIdleMembersAndResetsOnExit()
+		{
+			var squad = (SquadCA)RuntimeHelpers.GetUninitializedObject(typeof(SquadCA));
+			OrderMemory(squad) = new Dictionary<Actor, SquadOrderKey>();
+			var busy = (Actor)RuntimeHelpers.GetUninitializedObject(typeof(Actor));
+			var idle = (Actor)RuntimeHelpers.GetUninitializedObject(typeof(Actor));
+			ActorId(busy) = 1;
+			ActorId(idle) = 2;
+			CurrentActivity(busy) = new EscortMove();
+			var members = new[] { busy, idle };
+			Actor[] Trail(int x) => SquadOrderDedup.EmitSet(squad.OrderMemory, true, members,
+				SquadOrderKey.ForCell("AttackMove", new CPos(x, 4)), terminal: false);
+
+			Assert.That(Trail(3), Is.EqualTo(members));
+			Assert.That(Trail(3), Is.EqualTo(new[] { idle }));
+			CurrentActivity(idle) = new EscortMove();
+			Assert.That(Trail(3), Is.Null);
+			Assert.That(Trail(4), Is.EqualTo(members));
+			new ArtilleryUnitsIdleStateCA().Deactivate(squad);
+			Assert.That(Trail(4), Is.EqualTo(members));
+		}
 
 		[Test]
 		public void UnarmedAlwaysIssues()

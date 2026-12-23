@@ -59,7 +59,8 @@ namespace OpenRA.Mods.CA.Traits
 				terminalOrdinal = 0;
 			}
 
-			Log.Write("debug", $"AI ({player.ClientIndex}): R3 pick_terminal seat {DecisionSeat} tick {terminalTick} queue {queue.Info.Type} actor {queue.Actor.ActorID} opportunity {terminalOrdinal} result {pickTerminal ?? UnitPickTerminal.NoDemand}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): R3 pick_terminal seat {DecisionSeat} tick {terminalTick} queue {queue.Info.Type} actor {queue.Actor.ActorID} opportunity {terminalOrdinal} result {pickTerminal ?? UnitPickTerminal.NoDemand}");
 			terminalOrdinal++;
 #endif
 			pickTerminal = null;
@@ -150,6 +151,10 @@ namespace OpenRA.Mods.CA.Traits
 				reason += why;
 
 			F0NoteGate(queue, reason); // IDLE-QUEUE F0 (DEV only, [Conditional]): the gate field of the queue's unit_queue_busy row
+#if CAMEO_DEV_LOGGING
+			if (Info.QueueReasonMatrix)
+				QueueReasonObserve(queue, "pick", reason, unit, cost, refused, false, false);
+#endif
 
 			var type = queue.Info.Type;
 			if (!pickByQueue.TryGetValue(type, out var tracker))
@@ -256,6 +261,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			// IDLE-QUEUE F0 (DEV only, [Conditional]): the unit_queue_busy rows and the open mcv_paygo starts (UnitBuilderBotModuleCA.IdleQueueF0.cs).
 			F0DescribeState(sink, tick);
+
+			// INF-STARVE-01 (DEV only, [Conditional]): the unit_builder category skip counters and the pass cadence (UnitBuilderBotModuleCA.CategorySkip01.cs).
+			CatSkipDescribeState(sink, tick);
 		}
 	}
 }

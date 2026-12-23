@@ -32,35 +32,84 @@ namespace OpenRA.Mods.Cameo.Traits
 
 	public sealed class AiMemoryTelemetryDev : IWorldLoaded, ITick, IGameOver, INotifyActorDisposing
 	{
+		// MEM-LEAK-03 (b): the menu (shellmap) world is sampled too, so an idle menu period has a curve.
+		// Bounded: at most MenuWorldFileCap menu files per process, each capped at MenuRecordCap rows and MenuByteCap bytes.
+		internal const int MenuWorldFileCap = 64;
+		internal const int MenuRecordCap = 4096;
+		internal const long MenuByteCap = 8L * 1024 * 1024;
+
+		// MEM-LEAK-03 (b): fixed ring of weak references to every world this process loaded (sim thread only).
+		// A disposed world that is still alive after a gen2 collection is retained by something: the RCA item 1 signal.
+		internal const int WorldRingSize = 32;
+		static readonly WeakReference<World>[] WorldRing = new WeakReference<World>[WorldRingSize];
+		static int worldRingNext;
+		static int menuWorlds;
+
 		int sampleIntervalTicks;
 		AiQueuedJsonlWriter writer;
 		Process process;
 		string uid;
+		string worldKind;
 		bool ended;
+
+		static void TrackWorld(World world)
+		{
+			WorldRing[worldRingNext] = new WeakReference<World>(world);
+			worldRingNext = (worldRingNext + 1) % WorldRingSize;
+		}
+
+		internal static string MenuUid(int processId, long startUtcTicks, int sequence) =>
+			"menu-" + processId.ToString(System.Globalization.CultureInfo.InvariantCulture)
+			+ "-" + startUtcTicks.ToString(System.Globalization.CultureInfo.InvariantCulture)
+			+ "-" + sequence.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
 		void IWorldLoaded.WorldLoaded(World world, WorldRenderer renderer)
 		{
 			if (!world.WorldActor.Trait<OpenRA.Mods.CA.Traits.CameoLogHub>().Sink.Enabled)
 				return;
 
+			// SPRITE-COUNT-01: one row per world load, the menu world included.
+			OpenRA.Mods.Cameo.Graphics.SpriteCountDev.Report(world);
+
 			sampleIntervalTicks = world.WorldActor.Info.TraitInfo<AiMemoryTelemetryInfo>().SampleIntervalTicks;
 			if (sampleIntervalTicks <= 0)
 				return;
 
-			if (!AiMatchLogWriter.Eligible(world.Type, world.IsReplay, world.IsLoadingGameSave, Game.IsHost))
-				return;
+			TrackWorld(world);
+			var menu = world.Type == WorldType.Shellmap;
+			if (menu)
+			{
+				// The menu world has no GameUid and is not host-gated; it gets a per-process key instead.
+				if (menuWorlds >= MenuWorldFileCap)
+					return;
+			}
+			else
+			{
+				if (!AiMatchLogWriter.Eligible(world.Type, world.IsReplay, world.IsLoadingGameSave, Game.IsHost))
+					return;
 
-			uid = world.LobbyInfo.GlobalSettings.GameUid;
-			if (string.IsNullOrEmpty(uid) || uid.Length > 128)
-				return;
+				uid = world.LobbyInfo.GlobalSettings.GameUid;
+				if (string.IsNullOrEmpty(uid) || uid.Length > 128)
+					return;
+			}
 
 			try
 			{
 				var directory = Path.Combine(Platform.SupportDir, "Logs");
 				Directory.CreateDirectory(directory);
-				var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(uid))).ToLowerInvariant();
-				writer = new AiQueuedJsonlWriter($"cameo-ai-memory-{key}.jsonl", "memory");
 				process = Process.GetCurrentProcess();
+				if (menu)
+				{
+					uid = MenuUid(process.Id, process.StartTime.ToUniversalTime().Ticks, ++menuWorlds);
+					worldKind = "menu";
+				}
+				else
+					worldKind = "game";
+
+				var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(uid))).ToLowerInvariant();
+				writer = menu
+					? new AiQueuedJsonlWriter($"cameo-ai-memory-menu-{key}.jsonl", "memory", MenuByteCap, MenuRecordCap)
+					: new AiQueuedJsonlWriter($"cameo-ai-memory-{key}.jsonl", "memory");
 			}
 			// Fail closed on any setup fault — Process/GC APIs may throw beyond IO
 			// (platform-not-supported, access-denied variants); telemetry must never
@@ -110,8 +159,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			var b = new StringBuilder(1024);
 			AiMatchLogWriter.AppendObjectStart(b);
 			AiMatchLogWriter.AppendString(b, "schema", "cameo-memory", true);
-			AiMatchLogWriter.AppendNumber(b, "version", 1);
+			AiMatchLogWriter.AppendNumber(b, "version", 2);
 			AiMatchLogWriter.AppendString(b, "game_uid", uid);
+			AiMatchLogWriter.AppendString(b, "world_kind", worldKind);
 			AiMatchLogWriter.AppendNumber(b, "tick", world.WorldTick);
 			AiMatchLogWriter.AppendNumber(b, "timestep", world.Timestep);
 			AiMatchLogWriter.AppendNumber(b, "private_bytes", process.PrivateMemorySize64);
@@ -149,6 +199,29 @@ namespace OpenRA.Mods.Cameo.Traits
 					actorCount++;
 			AiMatchLogWriter.AppendNumber(b, "world_actors", actorCount);
 
+			// Worlds this process loaded that the GC has not collected; disposed ones are retained by a root.
+			var worldsAlive = 0;
+			var worldsDisposedAlive = 0;
+			foreach (var weak in WorldRing)
+			{
+				if (weak == null || !weak.TryGetTarget(out var w))
+					continue;
+
+				worldsAlive++;
+				if (w.Disposing)
+					worldsDisposedAlive++;
+			}
+
+			AiMatchLogWriter.AppendNumber(b, "worlds_alive", worldsAlive);
+			AiMatchLogWriter.AppendNumber(b, "worlds_disposed_alive", worldsDisposedAlive);
+
+			// MEM-NATIVE-01: the sprite sheets of this world's cache (with the cross-map pool: every game's, so growth shows).
+			// 4 bytes per pixel for both sheet types: each sheet is uploaded as an RGBA8 texture.
+			OpenRA.Mods.Cameo.Graphics.SpriteCountDev.SheetTotals(world.Map.Sequences.SpriteCache,
+				out var sheets32, out var bytes32, out var sheetsIndexed, out var bytesIndexed);
+			AiMatchLogWriter.AppendNumber(b, "sprite_sheets", sheets32 + sheetsIndexed);
+			AiMatchLogWriter.AppendNumber(b, "sprite_sheet_bytes", bytes32 + bytesIndexed);
+
 			AiMatchLogWriter.AppendArrayPropertyStart(b, "bots");
 			var firstBot = true;
 			foreach (var player in world.Players.Where(AiMatchLogWriter.IsLoggableBot))
@@ -179,7 +252,16 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			b.Append(']');
 			b.Append('}');
-			writer.TryWrite(b.ToString()); writer.Flush(world.WorldTick); // PERF-SPK-01: one non-blocking hand-off per sample
+			// MEM-LEAK-03 (Fable N2): a refused row (cap reached or stream failed) ends the channel, so no further rows are built.
+			if (!writer.TryWrite(b.ToString()))
+			{
+				ended = true;
+				writer.Close(world.WorldTick);
+				writer = null;
+				return;
+			}
+
+			writer.Flush(world.WorldTick); // PERF-SPK-01: one non-blocking hand-off per sample
 		}
 
 		void IGameOver.GameOver(World world)

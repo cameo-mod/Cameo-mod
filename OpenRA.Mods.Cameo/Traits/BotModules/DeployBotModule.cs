@@ -362,7 +362,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var threatened = world.FindActorsInCircle(unit.CenterPosition, WDist.FromCells(group.ThreatRange))
 				.Any(a =>
 					!a.IsDead && a.IsInWorld && a != unit
-					&& !player.IsAlliedWith(a.Owner)
+					&& !BotTeam.SameTeam(player, a.Owner)
 					&& !a.Owner.NonCombatant
 					&& a.Owner != world.WorldActor.Owner
 					&& a.Info.HasTraitInfo<ITargetableInfo>()
@@ -371,7 +371,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var nearbyAllies = world.FindActorsInCircle(unit.CenterPosition, WDist.FromCells(group.AllyScanRadius))
 				.Count(a =>
 					!a.IsDead && a.IsInWorld && a != unit
-					&& player.IsAlliedWith(a.Owner)
+					&& BotTeam.SameTeam(player, a.Owner)
 					&& a.Info.HasTraitInfo<IMoveInfo>());
 
 			if (isDeployed)
@@ -458,7 +458,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			timedLastOrderAt[unit] = now;
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"TimedAbility {player.InternalName}: {unit.Info.Name} {unit.ActorID} orders at {now}, allies={allies}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"TimedAbility {player.InternalName}: {unit.Info.Name} {unit.ActorID} orders at {now}, allies={allies}");
 #endif
 		}
 
@@ -470,7 +471,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return world.FindActorsInCircle(unit.CenterPosition, WDist.FromCells(radius))
 				.Count(a =>
 					!a.IsDead && a.IsInWorld && a != unit
-					&& player.IsAlliedWith(a.Owner)
+					&& BotTeam.SameTeam(player, a.Owner)
 					&& a.Info.TraitInfoOrDefault<MobileInfo>()?.Locomotor is { } locomotor && locomotor != "foot"
 					&& !a.Info.HasTraitInfo<AircraftInfo>());
 		}
@@ -642,7 +643,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return world.FindActorsInCircle(unit.CenterPosition, WDist.FromCells(radius))
 				.Where(a =>
 					!a.IsDead && a.IsInWorld && a != unit
-					&& !player.IsAlliedWith(a.Owner)
+					&& !BotTeam.SameTeam(player, a.Owner)
 					&& !a.Owner.NonCombatant
 					&& a.Owner != world.WorldActor.Owner
 					&& a.Info.HasTraitInfo<ITargetableInfo>()

@@ -25,6 +25,27 @@ namespace OpenRA.Mods.Cameo.Test
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n");
 
 		[Test]
+		public void PublishedEstimateReplacesOnlyTheOutmatchInput()
+		{
+			Assert.That(new UnitBuilderBotModuleCAInfo().EnemyEstimateOutmatch, Is.False);
+			Assert.That(UnitBuilderBotModuleCA.SelectOutmatch(false, 6000, 10000), Is.EqualTo((6000L, false)));
+			Assert.That(UnitBuilderBotModuleCA.SelectOutmatch(true, 6000, null), Is.EqualTo((6000L, false)));
+			Assert.That(UnitBuilderBotModuleCA.SelectOutmatch(true, 6000, 0), Is.EqualTo((0L, true)));
+			var pick = UnitBuilderBotModuleCA.SelectOutmatch(true, 6000, 10000);
+			Assert.That(pick, Is.EqualTo((10000L, true)));
+			Assert.That(OutmatchCA.Target(pick.Value, 1100, 1250, 2), Is.EqualTo(6875));
+			var large = UnitBuilderBotModuleCA.SelectOutmatch(true, 0, long.MaxValue);
+			Assert.That(OutmatchCA.Boost(OutmatchCA.Target(large.Value, 1500, 1600, 1), 1, 1000), Is.EqualTo(OutmatchCA.BoostCap));
+			Assert.That(Source("packaging/ai.yaml").Split("\t\tEnemyEstimateOutmatch: true\n").Length - 1, Is.EqualTo(1));
+			var wiring = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.Outmatch01.cs");
+			Assert.That(wiring, Does.Contain("candidate.Armed && candidate.Current != null").And.Contain("provider?.EnemyArmyTotal"));
+			Assert.That(wiring, Does.Contain("seen = input.Value;").And.Contain("outmatch.live").And.Contain("enemy_smoothed"));
+			Assert.That(wiring, Does.Contain("outmatch.old_boost").And.Contain("outmatch.new_boost").And.Contain("outmatch.new_boost_step_max"));
+			Assert.That(wiring.IndexOf("maxNewBoostStep = Math.Max", StringComparison.Ordinal),
+				Is.LessThan(wiring.IndexOf("provider.TryEstimateRow(", StringComparison.Ordinal)));
+		}
+
+		[Test]
 		public void HardOutmatchesByAQuarterOnTheTierLine()
 		{
 			Assert.That(OutmatchCA.Permille(600), Is.EqualTo(1250), "Hard: share line 600 = r 4 = 1000 + 50 x 5");

@@ -29,7 +29,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		readonly Actor self;
 		readonly CameoLogHub hub;
-		readonly Dictionary<string, BotDecisionReasonTracker> heldByItem = new();
+		readonly Dictionary<(uint Producer, string Queue, string Item, uint Episode), BotDecisionReasonTracker> heldByItem = new();
 
 		public BuildQueueDecisionObserver(Actor self)
 		{
@@ -46,11 +46,11 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 
 			var seat = Array.IndexOf(self.World.Players, self.Owner);
+			var key = (transition.ProducerActorId, transition.Queue, transition.ItemId, transition.EpisodeId);
 			BotDecisionLine line;
 			if (transition.Kind == BotQueueTransitionKind.Held)
 			{
 				// A hold is re-checked every visit: change-only, plus once per 300 ticks while it lasts.
-				var key = transition.Queue + "/" + transition.ItemId;
 				if (!heldByItem.TryGetValue(key, out var tracker))
 					heldByItem[key] = tracker = new BotDecisionReasonTracker("held");
 
@@ -62,7 +62,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			{
 				if (transition.Kind == BotQueueTransitionKind.Placed || transition.Kind == BotQueueTransitionKind.Removed
 					|| transition.Kind == BotQueueTransitionKind.Cancelled)
-					heldByItem.Remove(transition.Queue + "/" + transition.ItemId);
+					heldByItem.Remove(key);
 
 				line = BotDecisionLine.Begin("decision", transition.Tick, ModuleId)
 					.Int("seat", seat)
@@ -77,12 +77,37 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				if (transition.PlacedActorId != 0)
 					line.Long("actor", transition.PlacedActorId);
+#if CAMEO_DEV_LOGGING
+				if (transition.Kind == BotQueueTransitionKind.Placed && transition.Crawl is { Tier: > 0 } proof)
+				{
+					line.Bool("crawl_advance", proof.Advance).Bool("crawl_known", proof.Known)
+						.Int("crawl_delta", proof.Delta).Int("crawl_tier", proof.Tier)
+						.Str("crawl_reason", proof.Reason).Str("crawl_source", proof.Source)
+						.Int("crawl_issued", proof.Issued)
+						.Int("ready_tick", proof.ReadyTick).Int("placed_tick", transition.Tick)
+						.Str("placement_phase", proof.GapPhase ?? proof.Phase ?? proof.Source);
+					if (proof.Gap != int.MaxValue)
+						line.Int("resource_gap", proof.Gap);
+
+					if (proof.Goal is CPos goal)
+						line.Int("crawl_goal_x", goal.X).Int("crawl_goal_y", goal.Y);
+
+					if (proof.Tier >= 2)
+						hub.Decisions.Commit(BotDecisionLine.Begin("decision", transition.Tick, ModuleId)
+							.Int("seat", seat).Str("topic", "crawl_waste").Str("reason", proof.Reason)
+							.Int("crawl_tier", proof.Tier).Str("crawl_source", proof.Source)
+							.Str("item", transition.ItemId).Str("queue", transition.Queue)
+							.Long("producer", transition.ProducerActorId).Long("episode", transition.EpisodeId)
+							.Long("actor", transition.PlacedActorId));
+				}
+#endif
 			}
 
 			hub.Decisions.Commit(line
 				.Str("item", transition.ItemId)
 				.Str("queue", transition.Queue)
 				.Str("category", transition.Category.ToString())
+				.Long("producer", transition.ProducerActorId)
 				.Long("episode", transition.EpisodeId));
 		}
 	}

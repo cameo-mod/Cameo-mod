@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "ai"))
 sys.path.insert(0, HERE)
 import fit_learn_all as f  # noqa: E402
 import promote_learn_all as p  # noqa: E402
-from fitter_receipt import receipt_for  # noqa: E402
+from fitter_receipt import promotion_args, receipt_for  # noqa: E402
 
 
 def record(game, seq, knobs=None, seat="s1"):
@@ -48,7 +48,7 @@ class Base(unittest.TestCase):
     def run_main(self, argv):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = f.main(argv)
+            code = f.main(argv, test_unregistered_knobs=("wave_role.frontline",))
         return code, out.getvalue() + err.getvalue()
 
 
@@ -67,7 +67,7 @@ class PromotionScopeHistory(Base):
         os.makedirs(os.path.dirname(candidate))
         with open(candidate, "w", encoding="utf-8", newline="\n") as handle:
             handle.write("".join(line for i, line in enumerate(lines) if i != own[0]))
-        code = p.main(["--candidate", candidate, "--accepted", accepted])
+        code = p.main(promotion_args(candidate, accepted))
         self.assertEqual(code, 3)
         with open(accepted, encoding="utf-8") as handle:
             self.assertIn("Own@", handle.read(), "the accepted file is untouched")

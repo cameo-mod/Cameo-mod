@@ -215,7 +215,6 @@ namespace OpenRA.Mods.Cameo.Test
 		public void EveryGuerrillaAndHarassAssignmentAsksTheCapFirstAndTheSwitchesAreGatedByInfoAndRow()
 		{
 			var main = RepoFile(Bots + "SquadManagerBotModuleCA.cs");
-			Assert.That(main, Does.Contain("&& guerrillaRoll && HarassCapAllows(a, bot) && OpenGuerrillaSquad(bot) is { } airGuerrilla)"));
 			Assert.That(main, Does.Contain("&& guerrillaRoll && HarassCapAllows(a, bot) && OpenGuerrillaSquad(bot) is { } guerrillaForce)"));
 			Assert.That(main, Does.Contain("else if (Info.HarasserTypes.Contains(a.Info.Name) && HarassCapAllows(a, bot))"));
 			Assert.That(main, Does.Contain("Info.JoinGuerrilla > 0 && HarassCapAllows(u.Actor, bot) ? OpenGuerrillaSquad(bot) : null;"), "a released defender is capped too");

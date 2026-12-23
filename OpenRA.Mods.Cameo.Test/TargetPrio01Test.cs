@@ -288,7 +288,8 @@ namespace OpenRA.Mods.Cameo.Test
 			foreach (var id in new[] { "tp_alloc_subset", "tp_quota_fair", "tp_ledger", "tp_secondary" })
 				Assert.That(ids, Does.Contain(id), "TARGET-PRIO TP-2: S1c, S2 (f) and S2-LEDGER rows");
 
-			Assert.That(ids.Count(i => i.StartsWith("tp_", StringComparison.Ordinal)), Is.EqualTo(13));
+			// 6f60f405 adds tp_lethal_first_02.
+			Assert.That(ids.Count(i => i.StartsWith("tp_", StringComparison.Ordinal)), Is.EqualTo(14));
 		}
 	}
 }

@@ -155,7 +155,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var s = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
 			var caps = s.IndexOf("if (baseBuilder.HasMaxRefineriesFor(refinery))", StringComparison.Ordinal);
-			var gate = s.IndexOf("if (RefineryEconomyGateOn && RefineryEconomyHolds(queue, buildableThings))", StringComparison.Ordinal);
+			var gate = s.IndexOf("if (RefineryEconomyGateOn && RefineryEconomyHolds(queue, buildableThings, firstService))", StringComparison.Ordinal);
 			var pick = s.IndexOf("var pick = BaseBuilderQueueEvalCA.PickOrPower(refinery, power, HasSufficientPowerForActor);", StringComparison.Ordinal);
 			Assert.That(caps, Is.GreaterThan(0));
 			Assert.That(gate, Is.GreaterThan(caps));

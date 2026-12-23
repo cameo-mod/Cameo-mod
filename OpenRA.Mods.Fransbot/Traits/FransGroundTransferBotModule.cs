@@ -405,9 +405,12 @@ namespace OpenRA.Mods.Common.Traits
 			scanTicks = (int)((self.ActorID + 17u) % (uint)Info.ScanInterval) + 1;
 			nextPlanningTick = world.WorldTick;
 			nextLandingCraftProductionRequestTick = world.WorldTick;
-			FransBotLog.BotDebug(world,
-				"{0}: Ground Transfer FOLLOW-ON REINFORCEMENT active. GroundTransfer owns Ground passengers + LST logistics only. One ready LST may begin streaming boarding immediately; passengers use a broad embark zone and dynamically choose the nearest compatible ready LST with free Cargo instead of being permanently locked to one craft. Busy/reserved LSTs remain part of the shared bounded pool, so logistics waits for reuse instead of manufacturing replacement craft. Sea remains fully decoupled and supports only through the independent destination-shore SECURE.",
-				player);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Ground Transfer FOLLOW-ON REINFORCEMENT active. GroundTransfer owns Ground passengers + LST logistics only. One ready LST may begin streaming boarding immediately; passengers use a broad embark zone and dynamically choose the nearest compatible ready LST with free Cargo instead of being permanently locked to one craft. Busy/reserved LSTs remain part of the shared bounded pool, so logistics waits for reuse instead of manufacturing replacement craft. Sea remains fully decoupled and supports only through the independent destination-shore SECURE.",
+					player);
 		}
 
 		protected override void TraitDisabled(Actor self)
@@ -605,17 +608,23 @@ namespace OpenRA.Mods.Common.Traits
 				general.RequestSeaTransportBeachSecure(wave.SeaSupportRequestId, wave.TargetShore.NavalCell, world.WorldTick + Info.SeaSecureLeaseTicks);
 
 				IssueAssembleOrders(bot, wave, force: true);
-				FransBotLog.BotDebug(world,
-					"{0}: GROUND TRANSFER CONVOY starts {1}-unit wave {2}->{3} using {4} LST(s) [{5}], embark {6}/{7}, landing {8}/{9}; target {10} ({11}), local value {12}/{13}, landing risk {14}/{15}. {16}. Sea combat is fully decoupled: General opened independent Sea-only SECURE {17} at the destination landing shore; no Sea ship is reserved or ordered by GroundTransfer.",
-					player, wave.Units.Count, wave.SourceLandmassId, wave.TargetLandmassId, wave.Crafts.Count,
-					string.Join(",", wave.Crafts.Select(a => a.ActorID)), wave.SourceShore.GroundCell, wave.SourceShore.NavalCell,
-					wave.TargetShore.NavalCell, wave.TargetShore.GroundCell, targetCell, missionType?.ToString() ?? "ForwardAnchor",
-					currentTargetValue, requiredTargetValue, landingRisk.Score, landingRisk.CriticalThreshold, reason, wave.SeaSupportRequestId);
-				FransBotLog.BotDebug(world,
-					"{0}: {1} wave={2} transition=None->Assemble reason=acquired mission={3}/{4} groundActors=[{5}] crafts=[{6}] sourceShore={7}/{8} destinationShore={9}/{10} seaLease={11} {12}.",
-					player, LivenessDiagnosticPrefix, WaveDiagnosticId(wave), missionType?.ToString() ?? "ForwardAnchor", targetActorId,
-					ActorIds(wave.Units), ActorIds(wave.Crafts), wave.SourceShore.GroundCell, wave.SourceShore.NavalCell,
-					wave.TargetShore.GroundCell, wave.TargetShore.NavalCell, wave.SeaSupportRequestId, ReservationDiagnostic(wave));
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GROUND TRANSFER CONVOY starts {1}-unit wave {2}->{3} using {4} LST(s) [{5}], embark {6}/{7}, landing {8}/{9}; target {10} ({11}), local value {12}/{13}, landing risk {14}/{15}. {16}. Sea combat is fully decoupled: General opened independent Sea-only SECURE {17} at the destination landing shore; no Sea ship is reserved or ordered by GroundTransfer.",
+						player, wave.Units.Count, wave.SourceLandmassId, wave.TargetLandmassId, wave.Crafts.Count,
+						string.Join(",", wave.Crafts.Select(a => a.ActorID)), wave.SourceShore.GroundCell, wave.SourceShore.NavalCell,
+						wave.TargetShore.NavalCell, wave.TargetShore.GroundCell, targetCell, missionType?.ToString() ?? "ForwardAnchor",
+						currentTargetValue, requiredTargetValue, landingRisk.Score, landingRisk.CriticalThreshold, reason, wave.SeaSupportRequestId);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: {1} wave={2} transition=None->Assemble reason=acquired mission={3}/{4} groundActors=[{5}] crafts=[{6}] sourceShore={7}/{8} destinationShore={9}/{10} seaLease={11} {12}.",
+						player, LivenessDiagnosticPrefix, WaveDiagnosticId(wave), missionType?.ToString() ?? "ForwardAnchor", targetActorId,
+						ActorIds(wave.Units), ActorIds(wave.Crafts), wave.SourceShore.GroundCell, wave.SourceShore.NavalCell,
+						wave.TargetShore.GroundCell, wave.TargetShore.NavalCell, wave.SeaSupportRequestId, ReservationDiagnostic(wave));
 				LogPlanningOutcome(missionType, targetActorId, targetCell, targetLandmassId,
 					"Acquire", "NoneToAssemble",
 					$"{sourceDiagnostic} convoy=[{convoyDiagnostic}] selectedUnits=[{ActorIds(selected)}] reservedCrafts=[{ActorIds(usedCrafts)}]");
@@ -643,10 +652,13 @@ namespace OpenRA.Mods.Common.Traits
 
 			lastPlanningDiagnosticSignature = signature;
 			lastPlanningDiagnosticTick = world.WorldTick;
-			FransBotLog.BotDebug(world,
-				"{0}: {1} mission={2}/{3} targetCell={4} targetLM={5} result={6} reason={7} {8}.",
-				player, PlanningDiagnosticPrefix, missionType?.ToString() ?? "ForwardAnchor", targetActorId,
-				targetCell, targetLandmassId, result, rejectionReason, details);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: {1} mission={2}/{3} targetCell={4} targetLM={5} result={6} reason={7} {8}.",
+					player, PlanningDiagnosticPrefix, missionType?.ToString() ?? "ForwardAnchor", targetActorId,
+					targetCell, targetLandmassId, result, rejectionReason, details);
 		}
 
 		int DesiredCraftCount(int transferableUnits)
@@ -684,10 +696,13 @@ namespace OpenRA.Mods.Common.Traits
 			if (corridorState == LandingCraftCorridorState.TransportLossBlocked)
 			{
 				nextLandingCraftProductionRequestTick = world.WorldTick + Info.LandingCraftProductionRequestCooldown;
-				FransBotLog.BotDebug(world,
-					"{0}: GROUND TRANSFER suppresses new LST production for mission {1}/{2}, landmass {3} -> {4}; all fair-known common shoreline corridors intersect an active LST-loss SECURE exclusion. Existing combat SECURE work may clear it; logistics retries after cooldown/revision change. {5}",
-					player, missionType?.ToString() ?? "ForwardAnchor", targetActorId, sourceLandmassId, targetLandmassId,
-					blockerAttribution);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GROUND TRANSFER suppresses new LST production for mission {1}/{2}, landmass {3} -> {4}; all fair-known common shoreline corridors intersect an active LST-loss SECURE exclusion. Existing combat SECURE work may clear it; logistics retries after cooldown/revision change. {5}",
+						player, missionType?.ToString() ?? "ForwardAnchor", targetActorId, sourceLandmassId, targetLandmassId,
+						blockerAttribution);
 				return SupplyState("TransportLossCorridorBlocked",
 					$"sourceShores={sourceShoreCandidates} targetShores={targetShoreCandidates} commonPairs={commonShorePairs} lossSafePairs={lossSafeShorePairs} regions=[{string.Join(",", safeNavalRegions)}] {blockerAttribution}");
 			}
@@ -775,10 +790,13 @@ namespace OpenRA.Mods.Common.Traits
 				}
 
 				nextLandingCraftProductionRequestTick = world.WorldTick + Info.LandingCraftProductionRequestCooldown;
-				FransBotLog.BotDebug(world,
-					"{0}: GROUND TRANSFER logistics demand queues {1} for naval region {2}; producerBinding={3}. Global non-strategic pool {4}/{5}, hard cap {6}, guaranteed regional supply {7}/{8}. Wrong-region craft remain reusable but do not satisfy this exact corridor.",
-					player, craftType, selected.NavalRegionId, producerBinding, pool.AuthoritativeCount, nonStrategicCap,
-					transportService.MaximumLandingCraftPool, selected.GuaranteedCount, desiredBoundedCount);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GROUND TRANSFER logistics demand queues {1} for naval region {2}; producerBinding={3}. Global non-strategic pool {4}/{5}, hard cap {6}, guaranteed regional supply {7}/{8}. Wrong-region craft remain reusable but do not satisfy this exact corridor.",
+						player, craftType, selected.NavalRegionId, producerBinding, pool.AuthoritativeCount, nonStrategicCap,
+						transportService.MaximumLandingCraftPool, selected.GuaranteedCount, desiredBoundedCount);
 				return SupplyState(producerBinding == "RegionBound" ? "RegionBoundProductionStarted" : "UnboundProductionRequested",
 					$"requiredRegion={selected.NavalRegionId} unboundSharedQueued={unboundSharedQueued} regions=[{regionalDetails}] queue={queueState}");
 			}
@@ -802,9 +820,12 @@ namespace OpenRA.Mods.Common.Traits
 
 			nextLandingCraftProductionRequestTick = world.WorldTick + Info.LandingCraftProductionRequestCooldown;
 			unitBuilder.RequestUnitProduction(bot, craftType);
-			FransBotLog.BotDebug(world,
-				"{0}: GROUND TRANSFER logistics demand requests {1}; non-strategic physical+queued+requested LST pool {2}/{3}, global hard cap {4}, convoy demand {5}. The final pool slot stays reserved for PIONEER regional sea supply; all existing craft remain reusable when strategically free.",
-				player, craftType, pool.AuthoritativeCount, nonStrategicCap, transportService.MaximumLandingCraftPool, desiredBoundedCount);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: GROUND TRANSFER logistics demand requests {1}; non-strategic physical+queued+requested LST pool {2}/{3}, global hard cap {4}, convoy demand {5}. The final pool slot stays reserved for PIONEER regional sea supply; all existing craft remain reusable when strategically free.",
+					player, craftType, pool.AuthoritativeCount, nonStrategicCap, transportService.MaximumLandingCraftPool, desiredBoundedCount);
 			return SupplyState("GenericRequestTopologyUnresolved",
 				$"sourceShores={sourceShoreCandidates} targetShores={targetShoreCandidates} commonPairs={commonShorePairs}");
 		}
@@ -1612,18 +1633,24 @@ namespace OpenRA.Mods.Common.Traits
 					var mobile = craft.TraitOrDefault<Mobile>();
 					if (mobile != null && !HasTransportLossSafeNavalRoute(craft, mobile, craft.Location, targetSlot))
 					{
-						FransBotLog.BotDebug(world,
-							"{0}: GROUND TRANSFER sister-LST safety reacts immediately after {1} convoy loss(es): surviving craft {2} now crosses the fresh LST-loss SECURE, so the convoy returns instead of continuing into the same incident.",
-							player, lost.Length, craft.ActorID);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: GROUND TRANSFER sister-LST safety reacts immediately after {1} convoy loss(es): surviving craft {2} now crosses the fresh LST-loss SECURE, so the convoy returns instead of continuing into the same incident.",
+								player, lost.Length, craft.ActorID);
 						BeginConvoyReturn(bot, craft.ActorID,
 							"sister LST loss created or refreshed a blocking transport-loss exclusion");
 						return true;
 					}
 				}
 
-			FransBotLog.BotDebug(world,
-				"{0}: GROUND TRANSFER convoy lost {1} LST(s) after departure; {2} craft remain and continue the fixed crossing/landing with surviving cargo after immediate loss-zone revalidation.",
-				player, lost.Length, wave.Crafts.Count);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: GROUND TRANSFER convoy lost {1} LST(s) after departure; {2} craft remain and continue the fixed crossing/landing with surviving cargo after immediate loss-zone revalidation.",
+					player, lost.Length, wave.Crafts.Count);
 			return true;
 		}
 
@@ -1661,9 +1688,12 @@ namespace OpenRA.Mods.Common.Traits
 				IssueBoardingOrders(bot, survivors);
 				LogWaveTransition(wave, TransferState.Assemble, TransferState.Boarding,
 					"first compatible LST entered the boarding-ready radius");
-				FransBotLog.BotDebug(world,
-					"{0}: GROUND TRANSFER dynamic BOARDING begins as soon as {1}/{2} LST(s) are inside the boarding-ready radius; {3}/{4} passengers are already near staging. Remaining LSTs and passengers may keep approaching while ready Cargo starts loading.",
-					player, readyCrafts, wave.Crafts.Count, assembled, survivors.Length);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GROUND TRANSFER dynamic BOARDING begins as soon as {1}/{2} LST(s) are inside the boarding-ready radius; {3}/{4} passengers are already near staging. Remaining LSTs and passengers may keep approaching while ready Cargo starts loading.",
+						player, readyCrafts, wave.Crafts.Count, assembled, survivors.Length);
 				return;
 			}
 
@@ -1750,9 +1780,12 @@ namespace OpenRA.Mods.Common.Traits
 				ClearBoardingTracking(wave, unit);
 				TryRelocateBoardingSlot(wave, unit);
 				wave.LastProgressTick = world.WorldTick;
-				FransBotLog.BotDebug(world,
-					"{0}: GROUND TRANSFER passenger {1} made no native boarding cell progress for {2} WT; only that EnterTransport is cancelled, the passenger returns to the dynamic queue and may use another free LST.",
-					player, unit.ActorID, Info.BoardingNativeTimeout);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GROUND TRANSFER passenger {1} made no native boarding cell progress for {2} WT; only that EnterTransport is cancelled, the passenger returns to the dynamic queue and may use another free LST.",
+						player, unit.ActorID, Info.BoardingNativeTimeout);
 			}
 
 			if (loaded != wave.LastLoadedCount || reserved != wave.LastBoardingReservedCount || metric < wave.LastMovementMetric)
@@ -1844,9 +1877,12 @@ namespace OpenRA.Mods.Common.Traits
 				ClearBoardingTracking(wave, unit);
 				reservedGroundUnits.Remove(unit);
 			}
-			FransBotLog.BotDebug(world,
-				"{0}: GROUND TRANSFER BOUNDED DEPARTURE launches {1} loaded passenger(s) and releases {2} straggler(s): {3}. A useful convoy leaves instead of waiting indefinitely for a perfect manifest.",
-				player, loaded, unboarded.Length, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: GROUND TRANSFER BOUNDED DEPARTURE launches {1} loaded passenger(s) and releases {2} straggler(s): {3}. A useful convoy leaves instead of waiting indefinitely for a perfect manifest.",
+					player, loaded, unboarded.Length, reason);
 			BeginCrossing(bot, loaded);
 		}
 
@@ -1979,9 +2015,12 @@ namespace OpenRA.Mods.Common.Traits
 			IssueCrossingOrders(bot, force: true);
 			LogWaveTransition(wave, TransferState.Boarding, TransferState.Crossing,
 				$"convoy departed with {loadedCount} loaded passenger(s)");
-			FransBotLog.BotDebug(world,
-				"{0}: GROUND TRANSFER convoy fully/partially boarded ({1} passenger(s)); {2} LST(s) cross toward cached landing slots around {3}. uses bounded recovery: same leg -> local landing alternatives -> retreat to embark shore, never indefinite crossing stall.",
-				player, loadedCount, wave.Crafts.Count, wave.TargetShore.NavalCell);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: GROUND TRANSFER convoy fully/partially boarded ({1} passenger(s)); {2} LST(s) cross toward cached landing slots around {3}. uses bounded recovery: same leg -> local landing alternatives -> retreat to embark shore, never indefinite crossing stall.",
+					player, loadedCount, wave.Crafts.Count, wave.TargetShore.NavalCell);
 		}
 
 		void ResetCrossingProgress(TransferWave wave)
@@ -2020,9 +2059,12 @@ namespace OpenRA.Mods.Common.Traits
 					var mobile = craft.TraitOrDefault<Mobile>();
 					if (mobile != null && !HasTransportLossSafeNavalRoute(craft, mobile, craft.Location, targetSlot))
 					{
-						FransBotLog.BotDebug(world,
-							"{0}: GROUND TRANSFER aborts active crossing because a new LST-loss SECURE now blocks the cached sea leg for craft {1}; convoy returns toward embark instead of feeding more transports through the unresolved incident.",
-							player, craft.ActorID);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: GROUND TRANSFER aborts active crossing because a new LST-loss SECURE now blocks the cached sea leg for craft {1}; convoy returns toward embark instead of feeding more transports through the unresolved incident.",
+								player, craft.ActorID);
 						BeginConvoyReturn(bot, craft.ActorID,
 							"transport-loss exclusion revision blocked the cached crossing leg");
 						return;
@@ -2063,9 +2105,12 @@ namespace OpenRA.Mods.Common.Traits
 					wave.CrossingLastProgressTick[craft] = world.WorldTick;
 					QueueStopOrder(bot, craft);
 					bot.QueueOrder(new Order("Move", craft, Target.FromCell(world, slot), false));
-					FransBotLog.BotDebug(world,
-						"{0}: GROUND TRANSFER LST {1} crossing stalled; cached-leg retry {2}/{3} toward {4}.",
-						player, craft.ActorID, sameRetries + 1, Info.CrossingSameLegRetries, slot);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: GROUND TRANSFER LST {1} crossing stalled; cached-leg retry {2}/{3} toward {4}.",
+							player, craft.ActorID, sameRetries + 1, Info.CrossingSameLegRetries, slot);
 					continue;
 				}
 
@@ -2079,9 +2124,12 @@ namespace OpenRA.Mods.Common.Traits
 					wave.CrossingLastProgressTick[craft] = world.WorldTick;
 					QueueStopOrder(bot, craft);
 					bot.QueueOrder(new Order("Move", craft, Target.FromCell(world, alternate), false));
-					FransBotLog.BotDebug(world,
-						"{0}: GROUND TRANSFER LST {1} switches to bounded local landing recovery {2}/{3} at {4}. At most {5} cells are considered; no full shoreline replan.",
-						player, craft.ActorID, recoveryAttempt + 1, Info.MaximumCrossingRecoveryAttempts, alternate, Info.CrossingRecoveryCandidateLimit);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: GROUND TRANSFER LST {1} switches to bounded local landing recovery {2}/{3} at {4}. At most {5} cells are considered; no full shoreline replan.",
+							player, craft.ActorID, recoveryAttempt + 1, Info.MaximumCrossingRecoveryAttempts, alternate, Info.CrossingRecoveryCandidateLimit);
 					continue;
 				}
 
@@ -2166,12 +2214,15 @@ namespace OpenRA.Mods.Common.Traits
 					QueueStopOrder(bot, craft);
 					bot.QueueOrder(new Order("Move", craft, Target.FromCell(world, slot), false));
 				}
-			FransBotLog.BotDebug(world,
-				"{0}: {1} wave={2} transition={3}->Returning reason={4} triggerCraft={5} sameLegRetries={6}/{7} alternateAttempts={8}/{9} returnTargets=[{10}] groundActors=[{11}] crafts=[{12}] seaLeaseBefore={13} seaLeaseHeld=False {14}; native Moves queued for the exact surviving convoy.",
-				player, LivenessDiagnosticPrefix, WaveDiagnosticId(wave), previousState, reason, stalledCraftId,
-				sameLegRetries, Info.CrossingSameLegRetries, recoveryAttempts, Info.MaximumCrossingRecoveryAttempts,
-				CraftTargets(wave, wave.SourceCraftSlots), ActorIds(wave.Units), ActorIds(wave.Crafts), seaLeaseBefore,
-				ReservationDiagnostic(wave));
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: {1} wave={2} transition={3}->Returning reason={4} triggerCraft={5} sameLegRetries={6}/{7} alternateAttempts={8}/{9} returnTargets=[{10}] groundActors=[{11}] crafts=[{12}] seaLeaseBefore={13} seaLeaseHeld=False {14}; native Moves queued for the exact surviving convoy.",
+					player, LivenessDiagnosticPrefix, WaveDiagnosticId(wave), previousState, reason, stalledCraftId,
+					sameLegRetries, Info.CrossingSameLegRetries, recoveryAttempts, Info.MaximumCrossingRecoveryAttempts,
+					CraftTargets(wave, wave.SourceCraftSlots), ActorIds(wave.Units), ActorIds(wave.Crafts), seaLeaseBefore,
+					ReservationDiagnostic(wave));
 		}
 
 		void ManageReturning(IBot bot, Actor[] survivors)
@@ -2249,18 +2300,24 @@ namespace OpenRA.Mods.Common.Traits
 			if (!wave.ReturnUnloadPhaseLogged)
 			{
 				wave.ReturnUnloadPhaseLogged = true;
-				FransBotLog.BotDebug(world,
-					"{0}: {1} wave={2} state=Returning event=ReturnShoreReached crafts=[{3}] cargo={4} {5}.",
-					player, LivenessDiagnosticPrefix, WaveDiagnosticId(wave), ActorIds(wave.Crafts),
-					wave.Crafts.Where(IsLiveActor).Sum(c => c.TraitOrDefault<Cargo>()?.PassengerCount ?? 0),
-					ReservationDiagnostic(wave));
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: {1} wave={2} state=Returning event=ReturnShoreReached crafts=[{3}] cargo={4} {5}.",
+						player, LivenessDiagnosticPrefix, WaveDiagnosticId(wave), ActorIds(wave.Crafts),
+						wave.Crafts.Where(IsLiveActor).Sum(c => c.TraitOrDefault<Cargo>()?.PassengerCount ?? 0),
+						ReservationDiagnostic(wave));
 			}
 			var loaded = survivors.Count(IsLoadedIntoAssignedCraft);
 			if (loaded == 0)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: GROUND TRANSFER retreat completed: convoy returned to embark landmass {1}, unloaded surviving Ground cargo, and releases it back to Ground Commander.",
-					player, wave.SourceLandmassId);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GROUND TRANSFER retreat completed: convoy returned to embark landmass {1}, unloaded surviving Ground cargo, and releases it back to Ground Commander.",
+						player, wave.SourceLandmassId);
 				ReleaseWave(cancelActivities: false, "crossing recovery exhausted; convoy safely returned and unloaded");
 				return;
 			}
@@ -2297,12 +2354,15 @@ namespace OpenRA.Mods.Common.Traits
 				if (shouldIssueUnload || (diagnosticDue && (!canUnload || world.WorldTick - realProgressTick >= Info.UnloadStallTimeout)))
 				{
 					wave.ReturnUnloadNextDiagnosticTick[craft] = world.WorldTick + Info.UnloadStallTimeout;
-					FransBotLog.BotDebug(world,
-						"{0}: {1} wave={2} state=Returning event=ReturnUnload craft={3}:{4} cell={5} cargo={6} canUnload={7} lastCargoProgressWT={8} noCargoProgressWT={9} unloadEverIssued={10} unloadQueued={11} currentActivity={12} isIdle={13} {14}.",
-						player, LivenessDiagnosticPrefix, WaveDiagnosticId(wave), craft.ActorID, craft.Info.Name,
-						craft.Location, count, canUnload, realProgressTick, world.WorldTick - realProgressTick,
-						wave.ReturnUnloadIssued.Contains(craft), shouldIssueUnload, currentActivity, craft.IsIdle,
-						ReservationDiagnostic(wave));
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: {1} wave={2} state=Returning event=ReturnUnload craft={3}:{4} cell={5} cargo={6} canUnload={7} lastCargoProgressWT={8} noCargoProgressWT={9} unloadEverIssued={10} unloadQueued={11} currentActivity={12} isIdle={13} {14}.",
+							player, LivenessDiagnosticPrefix, WaveDiagnosticId(wave), craft.ActorID, craft.Info.Name,
+							craft.Location, count, canUnload, realProgressTick, world.WorldTick - realProgressTick,
+							wave.ReturnUnloadIssued.Contains(craft), shouldIssueUnload, currentActivity, craft.IsIdle,
+							ReservationDiagnostic(wave));
 				}
 			}
 		}
@@ -2337,9 +2397,12 @@ namespace OpenRA.Mods.Common.Traits
 				bot.QueueOrder(new Order("Unload", craft, false));
 				wave.UnloadIssued.Add(craft);
 			}
-			FransBotLog.BotDebug(world,
-				"{0}: GROUND TRANSFER convoy reached landing screen at {1}/{2}; native Unload is issued independently to {3} craft. tracks cargo progress per LST and may use bounded alternate landing slots if one ramp stalls.",
-				player, wave.TargetShore.NavalCell, wave.TargetShore.GroundCell, wave.UnloadIssued.Count);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: GROUND TRANSFER convoy reached landing screen at {1}/{2}; native Unload is issued independently to {3} craft. tracks cargo progress per LST and may use bounded alternate landing slots if one ramp stalls.",
+					player, wave.TargetShore.NavalCell, wave.TargetShore.GroundCell, wave.UnloadIssued.Count);
 		}
 
 		void ManageUnloading(IBot bot, Actor[] survivors)
@@ -2413,9 +2476,12 @@ namespace OpenRA.Mods.Common.Traits
 						wave.LastCraftUnloadProgressTick[craft] = world.WorldTick;
 						QueueStopOrder(bot, craft);
 						bot.QueueOrder(new Order("Move", craft, Target.FromCell(world, alternate), false));
-						FransBotLog.BotDebug(world,
-							"{0}: GROUND TRANSFER LST {1} unload stalled with {2} passenger(s); bounded landing recovery {3}/{4} moves to alternate naval cell {5} before another native Unload.",
-							player, craft.ActorID, count, attempt + 1, Info.MaximumUnloadRecoveryAttempts, alternate);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: GROUND TRANSFER LST {1} unload stalled with {2} passenger(s); bounded landing recovery {3}/{4} moves to alternate naval cell {5} before another native Unload.",
+								player, craft.ActorID, count, attempt + 1, Info.MaximumUnloadRecoveryAttempts, alternate);
 						continue;
 					}
 
@@ -2435,14 +2501,17 @@ namespace OpenRA.Mods.Common.Traits
 					var realProgressTick = wave.DestinationUnloadLastRealProgressTick.TryGetValue(craft, out var lastRealProgress)
 						? lastRealProgress : wave.StateStartedTick;
 					var target = wave.TargetCraftSlots.TryGetValue(craft, out var targetSlot) ? targetSlot : wave.TargetShore.NavalCell;
-					FransBotLog.BotDebug(world,
-						"{0}: {1} wave={2} state=Unloading event=FinalUnloadRetry craft={3}:{4} cell={5} target={6} distanceSq={7} cargo={8} bestCargo={9} canUnload={10} lastCargoProgressWT={11} noCargoProgressWT={12} alternateAttempts={13}/{14} alternateExhausted=True unloadQueued={15} currentActivity={16} isIdle={17} {18}.",
-						player, LivenessDiagnosticPrefix, WaveDiagnosticId(wave), craft.ActorID, craft.Info.Name,
-						craft.Location, target, (craft.Location - target).LengthSquared, count,
-						wave.LastCraftCargoCount.TryGetValue(craft, out var bestCargo) ? bestCargo : count,
-						canUnload, realProgressTick, world.WorldTick - realProgressTick, attempt,
-						Info.MaximumUnloadRecoveryAttempts, unloadQueued, currentActivity, craft.IsIdle,
-						ReservationDiagnostic(wave));
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: {1} wave={2} state=Unloading event=FinalUnloadRetry craft={3}:{4} cell={5} target={6} distanceSq={7} cargo={8} bestCargo={9} canUnload={10} lastCargoProgressWT={11} noCargoProgressWT={12} alternateAttempts={13}/{14} alternateExhausted=True unloadQueued={15} currentActivity={16} isIdle={17} {18}.",
+							player, LivenessDiagnosticPrefix, WaveDiagnosticId(wave), craft.ActorID, craft.Info.Name,
+							craft.Location, target, (craft.Location - target).LengthSquared, count,
+							wave.LastCraftCargoCount.TryGetValue(craft, out var bestCargo) ? bestCargo : count,
+							canUnload, realProgressTick, world.WorldTick - realProgressTick, attempt,
+							Info.MaximumUnloadRecoveryAttempts, unloadQueued, currentActivity, craft.IsIdle,
+							ReservationDiagnostic(wave));
 				}
 				else if (world.WorldTick >= wave.NextUnloadRetryTick && craft.IsIdle && cargo.CanUnload())
 					bot.QueueOrder(new Order("Unload", craft, false));
@@ -2513,9 +2582,12 @@ namespace OpenRA.Mods.Common.Traits
 			var required = Math.Max(1, (inWorld.Length * Info.RegroupRequiredPercent + 99) / 100);
 			if (regrouped >= required || world.WorldTick - wave.StateStartedTick >= Info.RegroupTimeout)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: GROUND TRANSFER CONVOY handoff complete on landmass {1}: {2}/{3} surviving units regrouped near {4}. Ground reservations release now; ordinary Ground Commanders resume mission ownership.",
-					player, wave.TargetLandmassId, regrouped, inWorld.Length, wave.TargetShore.GroundCell);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GROUND TRANSFER CONVOY handoff complete on landmass {1}: {2}/{3} surviving units regrouped near {4}. Ground reservations release now; ordinary Ground Commanders resume mission ownership.",
+						player, wave.TargetLandmassId, regrouped, inWorld.Length, wave.TargetShore.GroundCell);
 				ReleaseWave(cancelActivities: false, "target regroup handoff complete");
 				return;
 			}
@@ -2583,11 +2655,14 @@ namespace OpenRA.Mods.Common.Traits
 
 		void LogWaveTransition(TransferWave wave, TransferState previous, TransferState current, string reason)
 		{
-			FransBotLog.BotDebug(world,
-				"{0}: {1} wave={2} transition={3}->{4} reason={5} ageWT={6} stateAgeWT={7} groundActors=[{8}] crafts=[{9}] {10}.",
-				player, LivenessDiagnosticPrefix, WaveDiagnosticId(wave), previous, current, reason,
-				world.WorldTick - wave.StartedTick, world.WorldTick - wave.StateStartedTick,
-				ActorIds(wave.Units), ActorIds(wave.Crafts), ReservationDiagnostic(wave));
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: {1} wave={2} transition={3}->{4} reason={5} ageWT={6} stateAgeWT={7} groundActors=[{8}] crafts=[{9}] {10}.",
+					player, LivenessDiagnosticPrefix, WaveDiagnosticId(wave), previous, current, reason,
+					world.WorldTick - wave.StartedTick, world.WorldTick - wave.StateStartedTick,
+					ActorIds(wave.Units), ActorIds(wave.Crafts), ReservationDiagnostic(wave));
 		}
 
 		void RebaseReturnDiagnostic(TransferWave wave, Actor craft, CPos target)
@@ -2622,13 +2697,16 @@ namespace OpenRA.Mods.Common.Traits
 			var lastProgressTick = wave.ReturnLastDistanceProgressTick.TryGetValue(craft, out var progressTick)
 				? progressTick : wave.StateStartedTick;
 			var recoveryAttempts = wave.CrossingRecoveryAttempts.TryGetValue(craft, out var attempts) ? attempts : 0;
-			FransBotLog.BotDebug(world,
-				"{0}: {1} wave={2} state=Returning event=MoveReissue outcome={3} craft={4}:{5} cell={6} target={7} distanceSq={8} bestDistanceSq={9} lastProgressWT={10} noProgressWT={11} sameLegRetries={12}/{13} alternateAttempts={14}/{15} alternateExhausted={16} moveReissued=True currentActivity={17} isIdle={18} {19}.",
-				player, LivenessDiagnosticPrefix, WaveDiagnosticId(wave), outcome, craft.ActorID, craft.Info.Name,
-				craft.Location, target, distanceSquared, bestDistanceSquared, lastProgressTick,
-				world.WorldTick - lastProgressTick, sameLegRetries, Info.CrossingSameLegRetries,
-				recoveryAttempts, Info.MaximumCrossingRecoveryAttempts, alternateExhausted,
-				currentActivity, craft.IsIdle, ReservationDiagnostic(wave));
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: {1} wave={2} state=Returning event=MoveReissue outcome={3} craft={4}:{5} cell={6} target={7} distanceSq={8} bestDistanceSq={9} lastProgressWT={10} noProgressWT={11} sameLegRetries={12}/{13} alternateAttempts={14}/{15} alternateExhausted={16} moveReissued=True currentActivity={17} isIdle={18} {19}.",
+					player, LivenessDiagnosticPrefix, WaveDiagnosticId(wave), outcome, craft.ActorID, craft.Info.Name,
+					craft.Location, target, distanceSquared, bestDistanceSquared, lastProgressTick,
+					world.WorldTick - lastProgressTick, sameLegRetries, Info.CrossingSameLegRetries,
+					recoveryAttempts, Info.MaximumCrossingRecoveryAttempts, alternateExhausted,
+					currentActivity, craft.IsIdle, ReservationDiagnostic(wave));
 		}
 
 
@@ -2682,16 +2760,22 @@ namespace OpenRA.Mods.Common.Traits
 				general.ReleaseSeaTransportBeachSecure(wave.SeaSupportRequestId);
 				seaLeaseReleased = true;
 			}
-			FransBotLog.BotDebug(world,
-				"{0}: GROUND TRANSFER CONVOY closes wave {1}->{2}: {3}. LSTs={4}, Sea support request={5}, reserved Ground survivors released={6}.",
-				player, wave.SourceLandmassId, wave.TargetLandmassId, reason, wave.Crafts.Count, wave.SeaSupportRequestId,
-				wave.Units.Count(a => a != null && !a.Disposed && !a.IsDead));
-			FransBotLog.BotDebug(world,
-				"{0}: {1} wave={2} transition={3}->Released reason={4} groundActors=[{5}] crafts=[{6}] groundReservationsAfter={7} transportReservationsAfter={8} seaLeaseReleased={9} seaLease={10}.",
-				player, LivenessDiagnosticPrefix, waveId, state, reason, groundActorIds, craftIds,
-				wave.Units.Count(reservedGroundUnits.Contains),
-				wave.Crafts.Count(c => c != null && transportService.IsTransportReserved(c)),
-				seaLeaseReleased, seaSupportRequestId);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: GROUND TRANSFER CONVOY closes wave {1}->{2}: {3}. LSTs={4}, Sea support request={5}, reserved Ground survivors released={6}.",
+					player, wave.SourceLandmassId, wave.TargetLandmassId, reason, wave.Crafts.Count, wave.SeaSupportRequestId,
+					wave.Units.Count(a => a != null && !a.Disposed && !a.IsDead));
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: {1} wave={2} transition={3}->Released reason={4} groundActors=[{5}] crafts=[{6}] groundReservationsAfter={7} transportReservationsAfter={8} seaLeaseReleased={9} seaLease={10}.",
+					player, LivenessDiagnosticPrefix, waveId, state, reason, groundActorIds, craftIds,
+					wave.Units.Count(reservedGroundUnits.Contains),
+					wave.Crafts.Count(c => c != null && transportService.IsTransportReserved(c)),
+					seaLeaseReleased, seaSupportRequestId);
 			activeWave = null;
 			nextPlanningTick = world.WorldTick + Info.WaveCooldown;
 		}

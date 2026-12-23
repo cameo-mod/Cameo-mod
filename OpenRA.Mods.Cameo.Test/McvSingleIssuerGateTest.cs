@@ -118,7 +118,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var record = Section(bot, "void GateRecord(GatePlan plan)", "void RecordLeaseConflict(");
 			Assert.That(Count(record, "gate.Judge("), Is.EqualTo(1));
-			Assert.That(record, Does.Contain("registry.IsMigratedLane(plan.Issuer), mcvArmed, m.Mcv);"));
+			Assert.That(record, Does.Contain("registry.IsMigratedLane(plan.Issuer), mcvArmed, m.Mcv, m.TransportRefused);"));
 
 			// Condition C2: the DEV lines name the issuer, the order string and the unit; DEV builds only.
 			var refused = record.IndexOf("ORDERGATE MCV refused {plan.Issuer} {m.Order.OrderString} {m.Unit.Info.Name} {m.Unit.ActorID}", StringComparison.Ordinal);
@@ -190,6 +190,7 @@ namespace OpenRA.Mods.Cameo.Test
 			["Cameo/Traits/BotModules/DeployBotModule.cs"] = "world.ActorsHavingTrait<GrantConditionOnDeploy>()",
 			["Cameo/Traits/BotModules/EngineerBotModule.cs"] = "world.ActorsHavingTrait<Captures>()",
 			["Cameo/Traits/BotModules/ExpansionPlannerBotModule.McvSafe.cs"] = "void McvSafeIssue(Actor mcv", // the planner: its MCV orders are off while the switch is on (commit 3a, McvSingleIssuerPlannerTest)
+			["Cameo/Traits/BotModules/ExpansionPlannerBotModule.SlaveMinerField01.cs"] = "miner.Info.TraitInfos<BuildingInfo>().FirstOrDefault() is not { } here)\n\t\t\t\t\tcontinue;", // own deployed ore refineries, buildings only (SLAVE-MINER-FIELD-01)
 			["Cameo/Traits/BotModules/GarrisonContestBotModule.cs"] = "world.ActorsHavingTrait<Garrisoner>()",
 			["Cameo/Traits/BotModules/GarrisonDefenseBotModule.cs"] = "CanFightFromGarrison(a)",
 			["Cameo/Traits/BotModules/PlugSpawnerBotModuleCA.cs"] = "world.ActorsHavingTrait<Pluggable>()",
@@ -197,6 +198,7 @@ namespace OpenRA.Mods.Cameo.Test
 			["Cameo/Traits/BotModules/UnitRepairBotModule.cs"] = Clause,
 			["CA/Traits/BotModules/BaseBuilderBotModuleCA.cs"] = "world.ActorsHavingTrait<Refinery>()", // buildings
 			["CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs"] = "world.ActorsHavingTrait<BaseProvider>()", // buildings and enemy units
+			["CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.RefineryReady.cs"] = "world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player)", // counts only (PROTOSS-STALL-FIX-01): the one order is a CancelProduction of a queue item, no unit selection
 			["CA/Traits/BotModules/CaptureManagerBotModuleCA.cs"] = "world.ActorsHavingTrait<Captures>()",
 			["CA/Traits/BotModules/HarvesterBotModuleCA.cs"] = "world.ActorsHavingTrait<Harvester>()",
 			["CA/Traits/BotModules/SquadManagerBotModuleCA.AggTeam.cs"] = "World.ActorsHavingTrait<BaseBuilding>()", // buildings

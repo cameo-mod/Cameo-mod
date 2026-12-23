@@ -82,6 +82,9 @@ namespace OpenRA.Mods.CA.Traits
 		// W2 (log only): the entry point of the opening policy. With the log off this is the core call, unchanged.
 		ActorInfo ChooseBuildingToBuild(ProductionQueue queue)
 		{
+#if CAMEO_DEV_LOGGING
+			using var bbStep = BbStepScope.Step(baseBuilder.BbSpikeActive, BbStep.Choice);
+#endif
 			if (!OpeningLogOn)
 				return ChooseBuildingToBuildCore(queue);
 
@@ -110,7 +113,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var limitsPresent = botLimits != null;
 			var prioritize = limitsPresent && botLimits.Info.PrioritizeBarracksBeforeRefinery;
-			var factionListed = baseBuilder.Info.BarracksBeforeRefineryFactions.Contains(player.Faction.InternalName);
+			var factionListed = baseBuilder.BarracksFirstFaction;
 			var completed = baseBuilder.OpeningBarracksPriorityCompleted;
 			var policyActive = BaseBuilderQueueEvalCA.OpeningBarracksPolicy(limitsPresent, prioritize, factionListed, completed);
 			var builtOrQueued = baseBuilder.HasBuiltOrQueuedBarracks();

@@ -16,6 +16,60 @@ using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
+	// One published load per physical crawl step, shared by every queue. A repeated
+	// planner visit is not a new step. Speculative A5 probes never spend this receipt.
+	public sealed class CrawlPowerWait
+	{
+		readonly int field;
+		readonly CPos? edge;
+		readonly CPos? frontier;
+		int placedAtOrder;
+		public readonly ActorInfo Load;
+		public bool Ordered { get; private set; }
+
+		CrawlPowerWait(ActorInfo load, int field, CPos? edge, CPos? frontier)
+		{
+			Load = load;
+			this.field = field;
+			this.edge = edge;
+			this.frontier = frontier;
+		}
+
+		public static CrawlPowerWait Publish(CrawlPowerWait previous, ActorInfo blocked, string admitted,
+			int field, CPos? edge, CPos? frontier)
+		{
+			if (blocked == null || blocked.Name != admitted || field < 0)
+				return null;
+
+			if (previous != null && previous.Load == blocked && previous.field == field &&
+				previous.edge == edge && previous.frontier == frontier)
+				return previous;
+
+			return new CrawlPowerWait(blocked, field, edge, frontier);
+		}
+
+		// Called only after the floor confirms this load is still blocked.
+		public bool SpentForBlockedLoad(ActorInfo load, int placedSupply)
+		{
+			if (!Ordered || Load != load)
+				return false;
+
+			if (placedSupply > placedAtOrder)
+				Ordered = false;
+
+			return Ordered;
+		}
+
+		public void NotePlantOrdered(ActorInfo load, int placedSupply)
+		{
+			if (Load != load || Ordered)
+				return;
+
+			placedAtOrder = placedSupply;
+			Ordered = true;
+		}
+	}
+
 	/// <summary>
 	/// ECON-A-FIX (REVIEW_2026-10-06_econ_a R6, REF-1 §12.24 v2): anchor reservations owned by expansion
 	/// demands — while a demand's refinery sits on a producer queue its anchor is off the market for
@@ -173,6 +227,10 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly int FieldId;
 		public readonly int Tier;
 		public readonly IReadOnlyCollection<CPos> ResourceCells;
+		readonly int cellCount;
+
+		public bool MatchesField(IReadOnlyCollection<CPos> current) =>
+			ReferenceEquals(ResourceCells, current) && cellCount == (current?.Count ?? 0);
 
 		public RefineryAnchorClaim(CPos anchor, CPos fieldCenter, int fieldId, int tier, IReadOnlyCollection<CPos> resourceCells)
 		{
@@ -181,6 +239,7 @@ namespace OpenRA.Mods.CA.Traits
 			FieldId = fieldId;
 			Tier = tier;
 			ResourceCells = resourceCells;
+			cellCount = resourceCells?.Count ?? 0;
 		}
 	}
 
@@ -192,6 +251,12 @@ namespace OpenRA.Mods.CA.Traits
 	public interface IBotExpansionTargetProvider
 	{
 		CPos? ExpansionTarget { get; }
+
+		/// <summary>Borrowed view of the current planned crawl footprints. Null means no active plan. Read during the current decision only.</summary>
+		IReadOnlySet<CPos> CrawlPlannedFootprintCells => null;
+
+		/// <summary>Goes up whenever the planned cells change, also when they later change back; 0 while there is no active plan. A search over several visits tells by it that the plan moved.</summary>
+		int CrawlPlanRevision => 0;
 
 		/// <summary>EX-2: the target field is in reach and unclaimed, so a refinery should go there next.</summary>
 		bool WantsRefineryAtExpansionTarget { get; }
@@ -248,6 +313,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>EXP-REF-TXN-01: the cells of this yard's field when a farther same-field site may be searched now (the flush sites failed); null = not now.</summary>
 		IReadOnlyCollection<CPos> RefineryHandoffFartherCells(uint producerId, bool nearTried) => null;
 
+		/// <summary>EXP-REF-EARLY-SEARCH-01: the same cells for a search while the refinery is still in production. Asking takes nothing from the pace of <see cref="RefineryHandoffFartherCells"/>; null = nothing to search.</summary>
+		IReadOnlyCollection<CPos> RefineryHandoffEarlyCells(uint producerId) => null;
+
 		/// <summary>EXP-REF-TXN-01: the radius around the yard the farther search scans.</summary>
 		int RefineryHandoffFartherRadius => 0;
 
@@ -270,6 +338,19 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>FE-1: the number of anchors; the physical ceiling of the refinery count.</summary>
 		int RefineryAnchorCount => 0;
+
+		/// <summary>REFINERY-FIRST-01: the resource fields our buildings have reached that hold no friendly refinery, have none on the way there and are safe; <paramref name="anchor"/> = the first in claim order.</summary>
+		int RefineryFirstFields(out CPos anchor)
+		{
+			anchor = default;
+			return 0;
+		}
+
+		RefineryAnchorClaim? FirstServiceClaim(Func<RefineryAnchorClaim, bool> reserved) => null;
+		bool FirstServiceCurrent(RefineryAnchorClaim claim) => false;
+		int FirstServiceFieldId(RefineryAnchorClaim claim) => -1;
+		bool FirstServiceSameField(RefineryAnchorClaim a, RefineryAnchorClaim b) => a.Anchor == b.Anchor;
+		void FirstServiceDefer(RefineryAnchorClaim claim, FirstServiceReleaseReason reason) { }
 
 		/// <summary>FE-1: anchors within building reach that no own refinery serves yet.</summary>
 		int UnservedAnchorsInReach => 0;
@@ -395,6 +476,15 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		string WantedLinkBuilding => null;
 
+		/// <summary>Concrete unqueued crawl consumer awaiting A5 relief, if any.</summary>
+		CrawlPowerWait WaitingCrawlPower => null;
+
+		/// <summary>CRAWL-FRONT-01 F1 (row crawl_link_need): any legal link ready in a Building queue is crawl-placed, and the crawl power exemption stands down. False = the previous behaviour.</summary>
+		bool CrawlLinkNeed => false;
+
+		/// <summary>CRAWL-FRONT-01 F1 (F2 exit): the published want is the link the none-bound exit chose (no filler for crawl.pause_bound_ticks). The crawl power exemption then admits it although the row stood it down. False = never.</summary>
+		bool CrawlLinkNoneBound => false;
+
 		/// <summary>
 		/// G-REF-2 FX3 (placement only): the last admitted link while the replan admits none and the item is still in an own queue for the same, unparked, unreleased target.
 		/// Read ONLY by the placement classification (lawLink); no purchase path reads it, so a carry can never buy a link. Null = no carry (default, switch off).
@@ -413,6 +503,14 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>G-REF-2: the placer's NOW test failed on this statically legal cell; the owner re-tests it statically (traffic never flips the verdict).</summary>
 		void RefineryFlushNowFailed(int claimFieldId, CPos cell) { }
+
+		/// <summary>REF-SITE-PROTECT-01: adds to `into` what must stay free at each field in demand that still waits for its refinery (its best legal site, or its gap rings). Default: nothing.</summary>
+		void RefSiteProtect(RefSiteProtectCA into) { }
+
+		// Eligible, unserved field centers in the planner's existing rolling window.
+		IReadOnlyList<(int Field, CPos Center)> CrawlNextFields => Array.Empty<(int, CPos)>();
+
+		IEnumerable<CPos> ForwardFields => CrawlNextFields.Select(f => f.Center);
 
 		/// <summary>
 		/// REF-1 B1: the crawl aim refined to the target field's resource cell nearest our frontier — every building
@@ -587,6 +685,11 @@ namespace OpenRA.Mods.CA.Traits
 		/// no removal, no streak write, no park. Default empty.
 		/// </summary>
 		IReadOnlyList<RefineryAnchorClaim> PeekRefineryClaims(CPos? near) => Array.Empty<RefineryAnchorClaim>();
+
+		// True when the next poll also needs an indivisible coherence sweep or forced drain.
+		bool RefineryPollIsAtomic(Actor producer, string item) => true;
+
+		bool RefineryClaimCurrent(RefineryAnchorClaim claim) => false;
 
 		/// <summary>
 		/// REFSCAN sec 3.3 O-3: the widened poll under an explicit per-call cell budget (the search charges

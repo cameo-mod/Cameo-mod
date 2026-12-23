@@ -184,7 +184,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		static void WritePersonality(World world, OpenRA.Player player, string personality, string reason, int tick)
 		{
 			var displayPersonality = char.ToUpperInvariant(personality[0]) + personality[1..];
-			Log.Write("debug", $"{OpenRA.Mods.CA.BotDisplayName.For(player)} (seat={player.InternalName}) is now playing as {displayPersonality} [personality={personality} reason={reason} tick={tick}]");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"{OpenRA.Mods.CA.BotDisplayName.For(player)} (seat={player.InternalName}) is now playing as {displayPersonality} [personality={personality} reason={reason} tick={tick}]");
 		}
 #endif
 

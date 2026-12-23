@@ -93,6 +93,7 @@ Player:
 			ra1_allies_bastionartillerybunker: 10
 			ra1_allies_gapgenerator: 1
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			ra1_allies_mobileconstructionvehicle: 5000
 			ra1_allies_minelayer: 4500

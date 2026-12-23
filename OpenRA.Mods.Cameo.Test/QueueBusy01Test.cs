@@ -80,6 +80,17 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void AnEconomyHeldSweepIsNoJustifiedItemNotABug()
+		{
+			// PROD-FIX-02 E (Orchestrator 12-14): the economy state holds what could start = econ_hold_no_justified_item; space and limits rank below it.
+			Assert.That(QueueBusyCA.EconHoldNoJustifiedItem, Is.EqualTo("econ_hold_no_justified_item"));
+			Assert.That(QueueBusyCA.Classify(new QueueBusyCA.Counts(0, 0, 1, 1, 1, 0, null, 2)), Is.EqualTo((QueueBusyCA.EconHoldNoJustifiedItem, (string)null)));
+			Assert.That(QueueBusyCA.Classify(new QueueBusyCA.Counts(0, 1, 0, 0, 0, 0, null, 2)).Reason, Is.EqualTo(QueueBusyCA.CashStarved), "cash still ranks first");
+			Assert.That(QueueBusyCA.Classify(new QueueBusyCA.Counts(0, 0, 0, 0, 0, 1, "ref2_holds", 2)), Is.EqualTo((QueueBusyCA.BugOther, "ref2_holds")), "a real bug is still named");
+			Assert.That(QueueBusyCA.Classify(new QueueBusyCA.Counts(1, 0, 0, 0, 0, 0, null, 2)).Gate, Is.EqualTo("rescue_missed_feasible"));
+		}
+
+		[Test]
 		public void ThePlacementLatchStopsAPickOnlyWithTheRowOff()
 		{
 			Assert.That(QueueBusyCA.LatchStopsPick(false, 3, 3), Is.True, "row off: the old latch");
@@ -93,7 +104,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var p = Planned();
 			var none = p.IndexOf("if (pick.IsNone)", StringComparison.Ordinal);
 			var rescue = p.IndexOf("QueueBusyRescue(queue, buildable, power, snapshot, law)", StringComparison.Ordinal);
-			var admit = p.IndexOf("if (!AdmitPlanned(bot, queue, item))", StringComparison.Ordinal);
+			var admit = p.IndexOf("if (!AdmitPlanned(bot, queue, item, pickStage, snapshot.DefenceThreatSeen, pickCandidate != null && pickCandidate != pickName))", StringComparison.Ordinal);
 			Assert.That(none, Is.GreaterThan(0));
 			Assert.That(rescue, Is.GreaterThan(none));
 			Assert.That(admit, Is.GreaterThan(rescue), "the rescued item is admitted by the same tail, in the same call");

@@ -189,7 +189,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ai, Does.Contain("\tBotTeamObservation:\n\t\tRequiresCondition: genericbot\n\t\tTeamVisibleSet01: true\n"));
 			Assert.That(Count(ai, "\tBotTeamObservation:"), Is.EqualTo(1));
 			foreach (var personality in new[] { "rush", "turtle", "tech", "expansion", "steamroller", "guerrilla" })
-				Assert.That(ai, Does.Contain($"\tSquadManagerBotModuleCA@{personality}:\n\t\tUseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN\n\t\tUseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL\n\t\tUseTeamVisibleEnemyScan: true\n"), personality);
+				Assert.That(ai, Does.Contain($"\tSquadManagerBotModuleCA@{personality}:\n\t\tSquadFireEnabled: true\n\t\tUseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN\n\t\tUseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL\n\t\tUseTeamVisibleEnemyScan: true\n"), personality);
 
 			Assert.That(ai, Does.Not.Contain("SquadManagerBotModuleCA@classic:\n\t\tUseTeamVisibleEnemyScan"), "the classic reference keeps the per-bot scan");
 		}
@@ -350,7 +350,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(board, Does.Contain("Every bit of the mask is that member's OWN"), "S23 (a): the group is not a visibility claim");
 			Assert.That(Source("mods/CA/Traits/BotModules/IBotTeamObservation.cs"), Does.Contain("AND the board served this tick"));
 			var brain = Source("mods/Cameo/Traits/BotModules/TeamBrain.cs");
-			Assert.That(brain, Does.Contain("player.IsAlliedWith(p)"), "the group key is the Ally relation, which is what RevealsShroud.ValidRelationships defaults to");
+			Assert.That(brain, Does.Contain("BotTeam.SameTeam(player, p)"), "the group key is the alliance by mask (TEAM-SEATS-01): the Ally relation without the engine's defeated-player shortcut");
 		}
 
 		[Test]

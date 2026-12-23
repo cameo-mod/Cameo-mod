@@ -1,0 +1,220 @@
+# BOT MODULE SCORECARD settings for tools/ai/bot_scorecard.py (design pending/BOT_MODULE_SCORECARD_DESIGN_WORKHORSE_01.md, 20843d68).
+#
+# MEASUREMENT SETTINGS ONLY. These bands and weights tell an offline tool how to turn logged values into 0-100 scores.
+# They are NOT bot behaviour and NOT learnables: no bot reads this file, and nothing here enters learnables.yaml.
+# Per-map baselines are test tooling, so the "never a map ID" learning rule does not apply here.
+#
+# band: [bad, good]   s = clamp(100 * (v - bad) / (good - bad), 0, 100). bad > good means lower is better.
+# band_team:          optional band used instead in team games (more than two playable seats).
+# w:                  weight in the module score. w 0 = informational (shown, never scored).
+# source:             where the raw value comes from (documentation; the extractor is picked by the metric name).
+#                     "no source on master" = no log writes it yet; the metric reads "no data" until one does.
+# labels:             ModularBot module labels (trait type, "@N" stripped) whose timing rows feed S_perf.
+# floor: zero_activity  engineer only: targets seen (own capture rows or ENGDROP tries) but no capture attempt -> S_out 0 and flag ZERO_ACTIVITY.
+# Changing anything here changes the config hash; stored baselines then re-score from their raw values.
+# Keep this file in the fixed subset bot_scorecard.parse_yaml reads: 2-space nesting, scalars, [a, b] lists, no '#' inside values.
+
+version: 1
+skip_ticks: 10
+
+# Prerequisite for the optional DEV receipt stream. The offline tool never enables the sink.
+runtime_dependencies:
+  bot_decision_log:
+    ablation: bot_decision_log
+    dev_launch_arg: CameoDebug.BotDecisionLog=True
+    enabled_sink_required: true
+
+# Confirmed placements per admitted, mature placement intent (0–1) map directly to 0–100.
+receipt_outcomes:
+  base_builder:
+    placement_band: [0, 1]
+
+perf:
+  max_ms_after_t10:
+    source: decision log slow rows (t > 10) and state us_max of windows past tick 10 or under 2 ms
+    band: [5, 2]
+    w: 1
+  ge5ms_count_after_t10:
+    source: decision log slow rows with t > 10 and us >= 5000 (lower bound - slow rows are capped per window)
+    band: [1, 0]
+    w: 1
+  slow_rows_per_10k_ticks:
+    source: decision log slow rows (us >= 2000) with t > 10, per 10000 ticks after tick 10
+    band: [20, 0]
+    w: 1
+  us_total_share:
+    source: state us_total of the module / us_total of all modules of the bot
+    band: [1, 0]
+    w: 0
+
+modules:
+  unit_builder:
+    labels: [UnitBuilderBotModuleCA]
+    metrics:
+      idle_queue_share_rich:
+        source: matches stats.stats_timeline idle_queues > 0 while banked >= bank_min, else unit_builder pick decision rows
+        bank_min: 1000
+        band: [0.30, 0.02]
+        w: 3
+      refused_share:
+        source: unit_builder state pick_counts, refused_* / (queued + refused_*)
+        band: [0.50, 0.10]
+        w: 1
+  base_builder:
+    labels: [BaseBuilderBotModuleCA]
+    metrics:
+      queue_idle_windows:
+        source: economy_invariants.analyze BUILDING_QUEUE_IDLE findings (cameo-ai-economy-health.jsonl)
+        band: [5, 0]
+        w: 2
+      float_share:
+        source: series rows with cash + resources >= bank_min
+        bank_min: 10000
+        band: [0.30, 0.0]
+        w: 2
+      power_deficit_share:
+        source: series power_drained > power_provided (no source on master)
+        band: [0.20, 0.0]
+        w: 1
+  harvester:
+    labels: [HarvesterBotModuleCA]
+    metrics:
+      income_rate_consistency:
+        source: series income_since_last / harvesters per minute, mean of min(1, rate / median rate of the bot)
+        band: [0.5, 1.0]
+        w: 2
+      under_limit_broke_share:
+        source: harvester state tracked_harvesters < harvester_limit while the last series bank < cash_max
+        cash_max: 1000
+        band: [0.4, 0.0]
+        w: 1
+      anomalies_per_hour:
+        source: anomaly rows of module harvester per game hour
+        band: [6, 0]
+        w: 1
+  expansion:
+    labels: [ExpansionPlannerBotModule]
+    metrics:
+      mcv_deploy_rate:
+        source: mcv_expansion mcv_produced ids (start MCV excluded) whose rows stop before end - grace_ticks
+        start_mcv_max_tick: 750
+        grace_ticks: 600
+        band: [0.5, 1.0]
+        # Informational (w 0, Fable N1): an MCV whose rows stop early reads as deployed, so a killed MCV counts as deployed.
+        # Give it weight again once the extractor reads exp_site_state / conyard_deployed instead.
+        w: 0
+      deploy_fail_per_mcv:
+        source: mcv_expansion mcv_deploy_fail + safety_abort rows per MCV id
+        band: [1.0, 0.0]
+        w: 1
+      crawl_success_share:
+        source: crawl decision rows outcome, success / all outcomes except continuing
+        success: [Found]
+        continuing: [YieldBudget, RevalidationRequired]
+        band: [0.3, 0.9]
+        w: 2
+      fields_held_15min:
+        source: cameo-ai-situations.jsonl expansion.fields_harvested at minute 15 (expansion_report harvested_at)
+        band: [0, 3]
+        band_team: [0, 2]
+        w: 1
+  squad_manager:
+    labels: [SquadManagerBotModuleCA]
+    metrics:
+      idle_combat_share:
+        source: botpassive health idle_combat_units / combat_units (mean over rows)
+        band: [0.5, 0.1]
+        w: 2
+      stuck_squads_per_hour:
+        source: botpassive health stuck_squads, sum of rises per game hour
+        band: [3, 0]
+        w: 1
+      engagement_trade:
+        source: engagements (non-skirmish) outcome.enemy_killed_value / outcome.own_lost_value
+        ratio_cap: 3.0
+        band: [0.5, 1.5]
+        w: 2
+      launches_first_15min:
+        source: squad_manager state attack_counts launch* with t <= minute 15
+        band: [0, 2]
+        w: 1
+  raid:
+    labels: []
+    metrics:
+      lane_entropy:
+        source: raid_lane rows (no source on master)
+        band: [0.2, 0.8]
+        w: 2
+      raid_outcome_y:
+        source: raid_lane_end rows (no source on master)
+        band: [0.3, 1.5]
+        w: 2
+  engineer:
+    labels: [EngineerBotModule]
+    floor: zero_activity
+    metrics:
+      capture_attempts:
+        source: engineer capture rows assigned + sent (or ENGDROP A + B when its index maps to the seat), only when targets were seen (own capture rows or ENGDROP tries_A + tries_B, not scans)
+        band: [0, 2]
+        w: 2
+      capture_success_share:
+        source: engineer capture rows ownership_changed / (ownership_changed + ended)
+        band: [0.2, 0.7]
+        w: 2
+  scout:
+    labels: [ScoutBotModule]
+    metrics:
+      scout_looks_per_10min:
+        source: scout_look rows (no source on master)
+        band: [1, 4]
+        w: 1
+  support_power:
+    labels: [SupportPowerSliceBotModule]
+    metrics:
+      powers_used_share:
+        source: support_power fired rows / (fired + ready runs with no fire) from state powers
+        band: [0.3, 0.9]
+        w: 1
+  garrison_contest:
+    labels: [GarrisonContestBotModule]
+    metrics:
+      contest_win_share:
+        source: contest reason codes (no source on master)
+        band: [0.2, 0.6]
+        w: 1
+  army_first:
+    labels: [ArmyFirstBotModule]
+    metrics:
+      hold_admit_share:
+        source: army_first building_hold followed by building_admit for the same item
+        band: [0.3, 0.9]
+        w: 1
+  base_repair:
+    labels: [BaseRepairBotModule]
+    metrics:
+      repair_started_share:
+        source: base_repair repair_order / (repair_order + repair_hold)
+        band: [0.3, 0.9]
+        w: 1
+  learn_all:
+    labels: []
+    metrics:
+      exposure_present:
+        source: learn_all_exposure_<uid>.jsonl row for the seat with a non-zero signal spread (0 absent, 1 present)
+        band: [0, 1]
+        w: 1
+  decision_log:
+    labels: []
+    perf_source: decision_log
+  capture_manager:
+    labels: [CaptureManagerBotModuleCA]
+  load_garrisoner:
+    labels: [LoadGarrisonerBotModuleCA]
+  garrison_defense:
+    labels: [GarrisonDefenseBotModule]
+  tactical_map:
+    labels: [TacticalMapBotModule]
+  in_match_adapt:
+    labels: [InMatchAdaptBotModule]
+  stealth_doctrine:
+    labels: [StealthDoctrineBotModule]

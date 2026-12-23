@@ -109,12 +109,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public readonly int TravelMilli;
 		public readonly int Version;
 
-		public RefineryRouteWitness(bool reachable, int routeMilli, int travelMilli, int version)
+		// PERF-EXPANSION-NEXT-01: the tick until which a search that was cut off at the limit counts; 0 = the search was not cut off.
+		public readonly int CutOffUntil;
+
+		public RefineryRouteWitness(bool reachable, int routeMilli, int travelMilli, int version, int cutOffUntil = 0)
 		{
 			Reachable = reachable;
 			RouteMilli = routeMilli;
 			TravelMilli = travelMilli;
 			Version = version;
+			CutOffUntil = cutOffUntil;
 		}
 	}
 
@@ -193,6 +197,30 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				&& outbound.RouteMilli <= legLimitMilli
 				&& inbound.RouteMilli <= legLimitMilli;
 
+		/// <summary>PERF-EXPANSION-NEXT-01: how long a cut-off "no" counts at most. A wall, a tree or an enemy building that disappears can open a way, and nothing reports that
+		/// to the coverage model. Safety constants, not learned. The second one spreads the legs, so that they do not run out together.</summary>
+		public const int CutOffTicks = 3000;
+		public const int CutOffSpreadTicks = 750;
+
+		public static int CutOffUntil(int tick, CPos dock, CPos patch, bool outbound) =>
+			tick + CutOffTicks + (int)(unchecked((uint)(dock.X * 31 + dock.Y * 17 + patch.X * 7 + patch.Y * 3 + (outbound ? 0 : CutOffSpreadTicks / 2))) % CutOffSpreadTicks);
+
+		/// <summary>Whether a stored route is still the answer after the own blockers changed. With cells: as long as none of them changed. No route exists: only when nothing
+		/// changed. Cut off (no route within the limit): until it runs out, or a blocker is removed that lies close enough to both ends for a route within the limit to use
+		/// its cell. A new blocker, or a removal further away, cannot turn that "no" into a "yes".</summary>
+		public static bool WitnessSurvives(RefineryRouteWitness witness, List<CPos> path, CPos dock, CPos patch, int legLimitMilli, HashSet<CPos> changed, HashSet<CPos> removed, int tick) =>
+			witness.CutOffUntil > 0
+				? tick < witness.CutOffUntil && !removed.Any(c => ShortestMilli(dock, c) + ShortestMilli(c, patch) <= legLimitMilli)
+				: (path.Count > 0 || changed.Count == 0) && !path.Any(changed.Contains);
+
+		/// <summary>The length of a route between two cells on open ground, in the measure of <see cref="RouteLengthMilli"/>: no real route is shorter.</summary>
+		static int ShortestMilli(CPos a, CPos b)
+		{
+			var dx = Math.Abs(a.X - b.X);
+			var dy = Math.Abs(a.Y - b.Y);
+			return Math.Max(dx, dy) * MilliPerCell + Math.Min(dx, dy) * (MilliPerDiagonal - MilliPerCell);
+		}
+
 		/// <summary>
 		/// The pair's travel rank in simulation ticks (R1 — terrain speed matters: a longer
 		/// fast-terrain route must outrank a shorter slow one). The slower leg bounds a round trip;
@@ -242,6 +270,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			anyCovered ? RefineryCoverageVerdict.Covered
 				: anyDeferred ? RefineryCoverageVerdict.Unknown
 				: RefineryCoverageVerdict.Unserved;
+
+		/// <summary>
+		/// REF2-LATE-01 fix C (row coverage_far_fields_01): answers every still Unknown anchor that has no refinery inside the serve radius. No pair of such an anchor is ever
+		/// evaluated, so its verdict is the aggregation over nothing, as in the sweep. An anchor with a refinery inside the radius stays Unknown. No search, no allocation.
+		/// </summary>
+		public static void AnswerFarAnchors(byte[] verdicts, IReadOnlyList<CPos> anchors, IReadOnlyList<CPos> refineries, int serveRadiusCells)
+		{
+			for (var a = 0; a < verdicts.Length && a < anchors.Count; a++)
+			{
+				if (verdicts[a] != (byte)RefineryCoverageVerdict.Unknown)
+					continue;
+
+				var near = false;
+				for (var r = 0; r < refineries.Count && !near; r++)
+					near = WithinServeRadius(anchors[a], refineries[r], serveRadiusCells);
+
+				if (!near)
+					verdicts[a] = (byte)Aggregate(false, false);
+			}
+		}
 
 		/// <summary>
 		/// REPAIR-B3 (R4): the pair's post-walk decision — unexamined field cells mean the pair is
@@ -299,12 +347,42 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>
 		/// One directed leg: from → to under <paramref name="locomotor"/>'s movement rules, stationary
 		/// actors blocking, movers ignored. Returns the path cells or an empty list when unreachable.
+		/// PERF-EXPANSION-NEXT-01: also empty, with <paramref name="cutOff"/> set, when the cheapest route is proven longer than <paramref name="limitCells"/>. The search takes cells in the order of their
+		/// lowest possible total cost, so once that is above <see cref="CostBound"/> no route within the limit can still be the cheapest one. A route within the limit is
+		/// found exactly as before.
 		/// </summary>
-		public static List<CPos> ProbeLeg(World world, Locomotor locomotor, CPos from, CPos to)
+		public static List<CPos> ProbeLeg(World world, Locomotor locomotor, CPos from, CPos to, int limitCells, out bool cutOff)
 		{
-			var search = PathSearch.ToTargetCell(world, locomotor, null, new[] { from }, to,
+			// The search borrows a map-sized layer from a pool; without the dispose every probe allocated a new one.
+			using var search = PathSearch.ToTargetCell(world, locomotor, null, new[] { from }, to,
 				BlockedByActor.Stationary, 100, laneBias: false);
-			return search.FindPath();
+			var graph = search.Graph;
+			var bound = LegCostBound(world, locomotor, limitCells);
+			if (bound < int.MaxValue)
+				search.TargetPredicate = cell => cell == to || graph[cell].EstimatedTotalCost > bound;
+
+			var path = search.FindPath();
+			cutOff = path.Count > 0 && path[0] != to;
+			return cutOff ? new List<CPos>() : path;
+		}
+
+		/// <summary>The highest cost a route of at most <paramref name="limitCells"/> cells can have when no cell costs more than <paramref name="worstCellCost"/>. One spare
+		/// cell covers the rounding of the diagonal steps. No limit or no cost = no bound.</summary>
+		public static int CostBound(int worstCellCost, int limitCells) =>
+			worstCellCost <= 0 || limitCells <= 0 ? int.MaxValue : (int)Math.Min(int.MaxValue, (limitCells + 1L) * worstCellCost);
+
+		static int LegCostBound(World world, Locomotor locomotor, int limitCells)
+		{
+			// A movement layer (subterranean, jumpjet) has entry and exit costs of its own: such a locomotor keeps the full search.
+			foreach (var layer in world.GetCustomMovementLayers())
+				if (layer != null && layer.EnabledForLocomotor(locomotor.Info))
+					return int.MaxValue;
+
+			var worst = 0;
+			foreach (var terrain in locomotor.Info.TerrainSpeeds.Values)
+				worst = Math.Max(worst, terrain.Cost);
+
+			return CostBound(worst, limitCells);
 		}
 	}
 }

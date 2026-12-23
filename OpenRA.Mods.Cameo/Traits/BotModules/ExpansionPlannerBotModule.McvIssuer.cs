@@ -48,6 +48,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		BotMcvPlan IBotMcvExpansionSiteProvider.McvExpansionPlan(Actor mcv)
 		{
+			// SLAVE-MINER-FIELD-01: without the single issuer a mobile refinery still gets its own field and deploy cell (with it, McvArmedAnswer asks after the lease).
+			if (!IsTraitDisabled && !McvSingleIssuerArmed && SlaveMinerOwns(mcv))
+				return SlaveMinerAnswer(mcv);
+
 			// Off (or the planner disabled): exactly the interface's default adapter.
 			if (IsTraitDisabled || !McvSingleIssuerArmed)
 			{
@@ -69,6 +73,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (mcv == null)
 				return default;
 
+			// SLAVE-MINER-FIELD-01: a mobile refinery has its own field and deploy cell, never the MCV's far fields or the ladder.
+			if (SlaveMinerOwns(mcv))
+				return SlaveMinerAnswer(mcv);
+
+			return WantsMcvGrace(mcv) ? McvGraceAnswer(mcv) : McvNormalAnswer(mcv);
+		}
+
+		BotMcvPlan McvNormalAnswer(Actor mcv)
+		{
 			var id = mcv.ActorID;
 			mcvIssuer.ClearVia(id);
 
@@ -79,7 +92,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var site = ((IBotMcvExpansionSiteProvider)this).McvExpansionSite(mcv);
 			mcvPlanCapture = outer;
 			if (!site.HasValue)
+			{
+				if (WantsMcvGrace(mcv))
+					return default;
+
 				return McvNoSiteAnswer(mcv);
+			}
 
 			// Rung 1, the planned site: a rung-4 search from an older position is void.
 			McvLadderSiteFound(id);
@@ -99,6 +117,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			var id = mcv.ActorID;
+
+			McvRouteCommitReceipt(id, plan, outcome); // MCV-ROUTE-COMMIT-01: the idle clock of the hand-out starts at the order
+			if (CaptureMcvGraceReceipt(id, plan, outcome, rejection))
+				return;
 
 			// 3b: the ladder's fail clock follows the receipts (Abandoned and Rejected count, M4); Deployed and Lost drop its state.
 			McvLadderReceipt(id, outcome);
@@ -123,6 +145,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!EnsureMcvLease(mcv))
 				return false;
 
+			if (McvGraceOn && mcvGrace != null && mcvGrace.TryGetValue(mcv.ActorID, out var grace) && grace.Ordered)
+				return grace.Terminal == null;
+
 			// M2: revoke only when the next answer differs from the open plan; the same plan would only stop and restart the MCV.
 			// Fable 3a review point (a), known and kept: this runs a full armed answer, so TrackMcvHandout counts one extra hand-out per abort (rung 1, and
 			// rung 2's hand-out in 3b). A new field therefore starts at hand-out 2 after an abort; with McvMaxSiteHandouts = 3 it parks one ask sooner.
@@ -130,7 +155,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var next = McvArmedAnswer(mcv);
 			var revoke = McvIssuerLease.Differs(open, next);
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): M2D revoke MCV {mcv.ActorID}: open {open?.Kind} {open?.Cell}, next {next.Kind} {next.Cell}: {(revoke ? "revoked" : "kept, same answer")} at tick {world.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): M2D revoke MCV {mcv.ActorID}: open {open?.Kind} {open?.Cell}, next {next.Kind} {next.Cell}: {(revoke ? "revoked" : "kept, same answer")} at tick {world.WorldTick}");
 #endif
 			return revoke;
 		}
@@ -185,6 +211,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var mcv = world.GetActorById(id);
 				if (mcv == null || mcv.IsDead || mcv.Owner != player)
 				{
+					if (mcvGrace?.Remove(id) == true)
+						mcvPending.Remove(id);
+
 					EndMcvIssuerLease(id, mcv);
 					mcvIssuer.Drop(id);
 					continue;
@@ -192,6 +221,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				if (!McvIssuerLease.Lost(leases?.LeaseOf(mcv)))
 					continue;
+
+				if (mcvGrace?.Remove(id) == true)
+					mcvPending.Remove(id);
 
 				mcvIssuer.ForgetToken(id);
 				if (mcvLeases.Holds(id))

@@ -16,6 +16,7 @@ using OpenRA.Mods.CA.Activities;
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Primitives;
+using OpenRA.Support;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits
@@ -49,6 +50,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("If true, charge will be lost while turning.")]
 		public readonly bool LosesChargeWhileTurning = false;
 
+		[ConsumedConditionReference]
+		[Desc("Condition enabling recognition of an active nested charged attack; absent keeps the legacy predicate.")]
+		public readonly BooleanExpression NestedChargedCondition = null;
+
 		public readonly bool ShowSelectionBar = false;
 		public readonly Color SelectionBarColor = Color.FromArgb(128, 200, 255);
 
@@ -62,6 +67,8 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Stack<int> chargingTokens = new Stack<int>();
 
 		bool charging;
+		bool nestedChargedEnabled;
+		AblationLatch ablateNestedCharged; // DEV ablation is cached for the first owner.
 		int shotsFired;
 		int requiredChargeLevel;
 
@@ -111,6 +118,29 @@ namespace OpenRA.Mods.CA.Traits
 			requiredChargeLevel = Common.Util.RandomInRange(self.World.SharedRandom, info.ChargeLevel);
 		}
 
+		public override IEnumerable<VariableObserver> GetVariableObservers()
+		{
+			foreach (var observer in base.GetVariableObservers())
+				yield return observer;
+
+			if (Info.NestedChargedCondition != null)
+				yield return new VariableObserver(NestedChargedConditionChanged, Info.NestedChargedCondition.Variables);
+		}
+
+		void NestedChargedConditionChanged(Actor self, IReadOnlyDictionary<string, int> conditions)
+		{
+			nestedChargedEnabled = Info.NestedChargedCondition.Evaluate(conditions);
+		}
+
+		static bool HasActiveNestedCharge(Activity current)
+		{
+			for (var activity = current?.ChildActivity; activity != null; activity = activity.ChildActivity)
+				if (activity is AttackCharged && activity.State == ActivityState.Active)
+					return true;
+
+			return false;
+		}
+
 		protected override void TraitEnabled(Actor self)
 		{
 			if (self.CurrentActivity is Attack && !(self.CurrentActivity is AttackCharged))
@@ -138,8 +168,12 @@ namespace OpenRA.Mods.CA.Traits
 			// Stop charging when we lose our target
 			bool isTurning = IsTurning;
 
+			var legacyAttack = self.CurrentActivity is AttackCharged || self.CurrentActivity is AttackMoveActivity || self.CurrentActivity is Hunt || self.CurrentActivity is HuntCA;
+			var nestedAttack = !legacyAttack && !reloading && IsAiming && nestedChargedEnabled
+				&& !ablateNestedCharged.Off(self.Owner, AblationIds.NestedChargedAttack)
+				&& HasActiveNestedCharge(self.CurrentActivity);
 			charging =
-				(self.CurrentActivity is AttackCharged || self.CurrentActivity is AttackMoveActivity || self.CurrentActivity is Hunt || self.CurrentActivity is HuntCA)
+				(legacyAttack || nestedAttack)
 				&& !reloading
 				&& IsAiming
 				&& (!isTurning || (isTurning && ChargeLevel > 0 && !Info.LosesChargeWhileTurning));

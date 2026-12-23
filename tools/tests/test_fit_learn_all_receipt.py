@@ -63,7 +63,7 @@ class Workdir:
             argv += ["--exposures", os.path.join(folder, "learn_all_exposure_none.jsonl")]
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = fit.main(argv)
+            code = fit.main(argv, test_unregistered_knobs=(KNOB,))
         return code, out.getvalue() + err.getvalue()
 
     def text(self):

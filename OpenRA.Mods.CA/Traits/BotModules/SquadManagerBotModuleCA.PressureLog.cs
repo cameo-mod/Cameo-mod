@@ -90,8 +90,8 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// The raid package probe: the cheapest raider the seat could pick (or none), how many GuerrillaTypes exist, how many buildable mobile items there are and how
-		/// many of them are GuerrillaTypes, the minimum raid and the cap floor that results. Written when the pick changes and then every 300 ticks, so a clean game
+		/// The raid package probe: the cheapest raider the seat could pick (or none), the raider cost ceiling (-1 = none), how many buildable mobile items there are and how
+		/// many of them are derived raiders, the minimum raid and the cap floor that results. Written when the pick changes and then every 300 ticks, so a clean game
 		/// settles why the pick was empty in playtest C.
 		/// </summary>
 		void RaiderPickRow(ActorInfo pick, ProductionCensusState state)
@@ -109,7 +109,7 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var candidate in censusScratch)
 			{
 				buildable++;
-				if (Info.GuerrillaTypes.Contains(candidate.Item.Name))
+				if (IsGuerrillaRaider(candidate.Item))
 					matches++;
 			}
 
@@ -119,8 +119,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			var cheapest = pick?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
 			var minRaid = HarassMinOn ? Info.HarassMinUnits : 0;
-			CommitPressure(line.Str("pick", pick?.Name ?? "none").Int("cost", cheapest).Int("guerrilla_types", Info.GuerrillaTypes.Count)
-				.Str("state", state.ToString()).Int("census_gen", Census?.Generation ?? 0).Int("census_oldest_age", Census?.OldestRowAge ?? 0).Int("census_ticks_complete", cc.CompleteTicks).Int("census_ticks_incomplete", cc.IncompleteTicks).Int("census_ticks_unavailable", cc.UnavailableTicks).Int("census_longest_incomplete", cc.LongestIncompleteRun).Int("census_max_visit_gap", cc.MaxVisitGap).Int("buildable", buildable).Int("matches", matches).Int("min_raid", minRaid).Long("floor", RaidCapFloorValue(minRaid, cheapest)));
+			var ceiling = RaiderCostCeiling();
+			CommitPressure(line.Str("pick", pick?.Name ?? "none").Int("cost", cheapest).Int("raider_ceiling", ceiling == int.MaxValue ? -1 : ceiling)
+				.Str("state", state.ToString()).Int("census_gen", Census?.Generation ?? 0).Int("census_oldest_age", Census?.OldestRowAge ?? 0).Int("census_ticks_complete", cc.CompleteTicks).Int("census_ticks_incomplete", cc.IncompleteTicks).Int("census_ticks_unavailable", cc.UnavailableTicks).Int("census_longest_incomplete", cc.LongestIncompleteRun).Int("census_max_visit_gap", cc.MaxVisitGap).Int("buildable", buildable).Int("matches", matches).Int("min_raid", minRaid).Long("floor", RaidCapFloorValue(cheapest)));
 		}
 	}
 }

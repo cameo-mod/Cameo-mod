@@ -16,8 +16,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
 	// OBSERVATION-GAP P0 (ablation row scout_region_cooloff; OBSERVATION_GAP_P0_FABLE_DELTA_02 K3, DELTA_03 0cb456df N2/N3): see ScoutRegionCooloff.
 	// Fog-honest: "served" reads only the bot's own fog memory (BotSituation.Remembered: live sightings that passed CanBeViewedByPlayer plus the frozen layer);
-	// no enemy actor, trait or order is read. The knob stays at its prior until a learning-signal provider lands (Fable review 0cb456df, note N2): only the resolve
-	// through the learned-knob seam and the DEV signal rows are here, no training plumbing.
+	// no enemy actor, trait or order is read. DEV records only completed follow-ups.
 	public partial class ScoutBotModule
 	{
 		AblationLatch ablateRegionCooloff;
@@ -75,7 +74,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			downFirstSeen = -1;
 			var situation = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation;
 			if (situation?.Enemies == null)
+			{
+#if CAMEO_DEV_LOGGING
+				cooloffCredit?.Invalidate();
+#endif
 				return false;
+			}
 
 			var hasWindow = regionCooloff.TryGet(region, out var window);
 			var served = false;
@@ -97,6 +101,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var ticks = served ? Info.RetargetTicks : RegionCooloffTicksLearned;
 			var signal = regionCooloff.EndLook(region, assignedTick, served, downFirstSeen, tick, ticks, Info.RetargetTicks, out var previous);
+#if CAMEO_DEV_LOGGING
+			cooloffCredit?.Finish(region, assignedTick, tick, previous, signal);
+#endif
 			if (signal == ScoutRegionCooloff.Signal.Down)
 				RecordCooloffSignal("down", region, previous, assignedTick, downFirstSeen, tick);
 			else if (signal == ScoutRegionCooloff.Signal.Up)
@@ -164,4 +171,52 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 		}
 	}
+
+#if CAMEO_DEV_LOGGING
+	public partial class ScoutBotModule : IBotLearnSignals
+	{
+		readonly ScoutCooloffCredit cooloffCredit;
+
+		void IBotLearnSignals.CollectLearnSignals(in LearnGameEnd end, ICollection<LearnSignal> into)
+		{
+			cooloffCredit?.Collect(end, into, CameoTelemetry.Enabled(world) ? player.InternalName : null);
+		}
+	}
+
+	internal sealed class ScoutCooloffCredit
+	{
+		readonly LearnEpisodes<ScoutRegionCooloff.Window> episodes = new();
+		readonly LearnEpisodes<ScoutRegionCooloff.Window>.Channel cooldown;
+
+		public ScoutCooloffCredit()
+		{
+			cooldown = episodes.Register(ScoutRegionCooloff.Knob, 3);
+		}
+
+		public long Censored => cooldown.Censored;
+		public void ObserveGate(bool on) => cooldown.Observe(on);
+		public void Invalidate() => cooldown.Observe(false);
+		public void ResetPending() => episodes.Expire(long.MaxValue);
+
+		public void Assign(int region, int tick, long deadline, ScoutRegionCooloff.Window previous)
+		{
+			if (previous.Learned)
+				episodes.Start(region, cooldown, tick, deadline, previous);
+			else
+				episodes.Close(region, tick, 0);
+		}
+
+		public void Finish(int region, int assigned, int tick, ScoutRegionCooloff.Window previous, ScoutRegionCooloff.Signal outcome)
+		{
+			if (!episodes.TryRead(region, out var start, out var saved))
+				return;
+
+			var same = start == assigned && previous.Learned && saved.Start == previous.Start && saved.End == previous.End;
+			episodes.Close(region, tick, !same ? 0 : outcome == ScoutRegionCooloff.Signal.Up ? 1 :
+				outcome == ScoutRegionCooloff.Signal.Down ? -1 : 0);
+		}
+
+		public void Collect(in LearnGameEnd end, ICollection<LearnSignal> into, string seat = null) => episodes.Collect(end, into, seat);
+	}
+#endif
 }

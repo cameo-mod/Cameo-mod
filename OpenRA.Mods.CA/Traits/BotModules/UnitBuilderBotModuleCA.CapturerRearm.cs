@@ -99,6 +99,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void CapturerRearmLog(string name, bool rearmed)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			CapturerArmyCounts(out var alive, out _);
 			RollLog($"{world.WorldTick},{Array.IndexOf(world.Players, player)},ub_capturer_rearm,{name},,{(rearmed ? 1 : 0)};{CapturerAllowance()};{alive};{QueuedCapturers()}");
 		}
@@ -109,6 +114,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void RequestFailLog(BuildIntent intent, string reason, ActorInfo actorInfo, ProducerServiceBatch batch)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (intent.FailedSweeps % 5 != 0)
 				return;
 

@@ -61,6 +61,10 @@ import os
 import re
 import sys
 import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "audit"))
+import miniyaml  # noqa: E402
 
 ONE = 1000
 STORE_MIN = 50
@@ -69,7 +73,17 @@ RATE = 0.04
 MAX_LOG_STEP = 0.08
 ANY = "any"
 ROOT = "BotLearnAll"
-VERSION = 1
+# LEARN_COUNCIL step 5a (LEARN_COUNCIL_01_DESIGN_02 section 8, additive v2 keys): VERSION 2 knows the knob child MapW@<feature id> (R's weight, micro-log per
+# normalised feature unit) and the top-level FeatureContract (16 lower-case hex) and Champion (A4 | A5). A table with no v2 content is still written as the
+# Version 1 bytes (BASE_VERSION), so the shared golden learn_all_golden.json (the C# writer, which stays at Version 1) keeps pinning the same text; a table
+# with any v2 content is written as Version 2 and then always carries Champion (A4 unless it was read as A5). The C# reader stays at Version 1, so it reads
+# a v2 file under the Parse rule: every known v1 entry exactly, every v2 key kept opaque.
+VERSION = 2
+BASE_VERSION = 1
+V2_SINCE = 2
+CHAMPIONS = ("A4", "A5")
+MAPW_PREFIX = "MapW@"
+MAPW_MAX = 10 ** 9
 DEFAULT_SNAPSHOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "mods", "cameo", "ai", "learned", "learn_all.yaml")
 
 
@@ -138,6 +152,13 @@ class Axes:
         self.own = {}
         self.enemy = {}
         self.style = {}
+        # LEARN_COUNCIL step 1 (Parse rule): the children a NEWER snapshot version added that this fitter does not know, key -> raw lines (verbatim, tabs
+        # included). Opaque: never read, never stepped; written back in key order after the known children (mirrors LearnKnobAxes.Extra).
+        self.extra = {}
+        # LEARN_COUNCIL step 5a: R's weights, feature id -> int micro-log per normalised unit (|w| <= MAPW_MAX). Written as MapW@<id> (v2). A key is
+        # created only when its weight first steps away from 0 and is never deleted afterwards (it may hold 0 again), so the promoter's presence check
+        # (history_loss) never sees a learned key disappear.
+        self.mapw = {}
 
     def get_own(self, faction):
         return self.own.get(faction, self.global_) if faction is not None else self.global_
@@ -146,11 +167,16 @@ class Axes:
         return self.enemy.get(faction, self.global_) if faction is not None else self.global_
 
     def clone(self):
+        """A copy of the four axes and of R's weights (LEARN_COUNCIL step 5a: a new personality table seeds R from "any" by A's own seed rule, design 01
+        N-2). The opaque `extra` children belong to the stored entry they were read with and are never copied to another entry (a new personality table
+        or a renamed knob starts from the axes and R's weights, without `extra`, as LearnKnobAxes.Clone / LearnAllTrainer.Copy). `mapw` is copied on every
+        clone, also on a knob rename (Fable N3 on 11c6765b); A's step never reads it."""
         c = Axes()
         c.global_ = self.global_
         c.own = dict(self.own)
         c.enemy = dict(self.enemy)
         c.style = dict(self.style)
+        c.mapw = dict(self.mapw)
         return c
 
 
@@ -160,6 +186,26 @@ class Table:
         self.applied = set()
         self.games = {}  # game id -> seq (python-only bookkeeping, the C# reader ignores it)
         self.last_seq = None
+        # The schema version the snapshot was read from (a new table: BASE_VERSION). The writer emits written_version() (versions are additive only).
+        self.version = BASE_VERSION
+        self.extra = {}  # LEARN_COUNCIL step 1: unknown top-level entries of a newer version, key -> raw lines, written back verbatim in key order
+        # LEARN_COUNCIL step 5a (v2): the snapshot's champion (None = not written yet, reads as A4) and the 16-hex feature contract its MapW keys belong to.
+        self.champion = None
+        self.feature_contract = None
+
+    def has_mapw(self):
+        return any(axes.mapw for knobs in self.personalities.values() for axes in knobs.values())
+
+    def has_v2_content(self):
+        return self.champion is not None or self.feature_contract is not None or self.has_mapw()
+
+    def written_version(self):
+        """max(the version read, VERSION when the table holds a v2 key, else BASE_VERSION): a v1 table keeps its v1 bytes, a v2 key makes it v2."""
+        return max(self.version, VERSION if self.has_v2_content() else BASE_VERSION)
+
+    def extra_count(self):
+        """The number of opaque entries held: every top-level one plus every opaque knob child (mirrors LearnTable.ExtraCount)."""
+        return len(self.extra) + sum(len(axes.extra) for knobs in self.personalities.values() for axes in knobs.values())
 
     def find(self, personality, knob):
         if knob is None:
@@ -244,7 +290,9 @@ def _mean(pair):
     return pair[0] / (pair[1] * SCALE)
 
 
-def _step_table(table, personality, knob, seats):
+def _step_table(table, personality, knob, seats, sink=None):
+    """sink (LEARN_COUNCIL step 4, optional): a dict that receives sink[personality] = the per-scope (sum of _q contributions, seat count) pairs this step used,
+    keyed ("G",), ("own", f), ("enemy", f), ("style", s). It is written after the step and never read back here, so the step is identical with or without it."""
     existing = table.personalities.get(personality, {}).get(knob)
     if existing is not None:
         pre = existing.clone()
@@ -285,10 +333,17 @@ def _step_table(table, personality, knob, seats):
     for k in sorted(style_map):
         current = pre.style[k] if k in pre.style else geo_mean(style_seeds[k])
         axes.style[k] = step_next(current, _mean(style_map[k]))
+    if sink is not None:
+        record = {("G",): (global_sum, len(seats))}
+        for name, mapping in (("own", own_map), ("enemy", enemy_map), ("style", style_map)):
+            for k in mapping:
+                record[(name, k)] = mapping[k]
+        sink[personality] = record
 
 
-def apply_game(table, game_id, knob, seats):
-    """Mirrors LearnAllTrainer.ApplyGame: all eligible seats of the game combined, one step per axis per table (each personality present, then 'any')."""
+def apply_game(table, game_id, knob, seats, sink=None):
+    """Mirrors LearnAllTrainer.ApplyGame: all eligible seats of the game combined, one step per axis per table (each personality present, then 'any').
+    sink: optional dict passed to every _step_table call (LEARN_COUNCIL step 4); None changes nothing."""
     if game_id is None or knob is None or not seats:
         return False
     valid = [s for s in seats if _finite(s.signal)]
@@ -301,7 +356,7 @@ def apply_game(table, game_id, knob, seats):
         if table.is_applied(key):
             continue
         group = valid if target == ANY else [s for s in valid if s.personality == target]
-        _step_table(table, target, knob, group)
+        _step_table(table, target, knob, group, sink)
         table.applied.add(key)
         changed = True
     return changed
@@ -310,7 +365,12 @@ def apply_game(table, game_id, knob, seats):
 # ---------------------------------------------------------------- snapshot text (mirrors LearnAllSnapshot.Write / Parse)
 
 def write_text(table, include_applied=True):
-    out = [ROOT + ":\n", "\tVersion: %d\n" % VERSION]
+    """The deterministic snapshot text. LEARN_COUNCIL step 1 (Parse rule): the known entries first, then every opaque entry a newer version carried, verbatim
+    in key order (a knob's after its known children, the top-level ones after every knob); Version = table.written_version().
+    LEARN_COUNCIL step 5a: a knob's MapW@ children follow its Style@ children in key order; at Version >= 2 the top-level Champion (always) and FeatureContract
+    (when set) follow every knob, sorted by key together with the opaque top-level entries."""
+    version = table.written_version()
+    out = [ROOT + ":\n", "\tVersion: %d\n" % version]
     if table.last_seq is not None:
         out.append("\tLastSeq: %d\n" % table.last_seq)
     if include_applied and table.games:
@@ -332,11 +392,98 @@ def write_text(table, include_applied=True):
                 out.append("\t\tEnemy@%s: %d\n" % (k, axes.enemy[k]))
             for k in sorted(axes.style):
                 out.append("\t\tStyle@%s: %d\n" % (k, axes.style[k]))
+            for k in sorted(axes.mapw):
+                out.append("\t\t%s%s: %d\n" % (MAPW_PREFIX, k, axes.mapw[k]))
+            for k in sorted(axes.extra):
+                out.extend(line + "\n" for line in axes.extra[k])
+    tail = dict(table.extra)
+    if version >= V2_SINCE:
+        # A known v2 key is never opaque at Version >= 2, so it cannot collide with an opaque entry.
+        assert "Champion" not in tail and "FeatureContract" not in tail
+        tail["Champion"] = ["\tChampion: %s" % (table.champion or "A4")]
+        if table.feature_contract is not None:
+            tail["FeatureContract"] = ["\tFeatureContract: %s" % table.feature_contract]
+    for k in sorted(tail):
+        out.extend(line + "\n" for line in tail[k])
     return "".join(out)
 
 
+# LEARN_COUNCIL step 1 (Parse rule, LEARN_COUNCIL_01_DESIGN_02 section 8). The keys of schema learn_all_v1; a key is the text before the first ':' (trimmed),
+# as MiniYaml reads it. Known entries are read the same in every version; in a NEWER version every other key is opaque data, kept and written back.
+KNOWN_TOP_LEVEL = ("Version", "LastSeq", "Games", "Applied")
+KNOB_FIELD_PREFIXES = ("Own@", "Enemy@", "Style@")
+# LEARN_COUNCIL step 5a: the keys schema learn_all_v2 adds. They are known only in a file of Version >= 2; in a Version 1 file they stay unknown, so a v1
+# file reads exactly as before (the lenient reader ignores them, the strict one refuses them as damage).
+V2_TOP_LEVEL = ("Champion", "FeatureContract")
+FEATURE_CONTRACT_HEX = re.compile(r"^[0-9a-f]{16}\Z")
+
+
+def _entry_key(body):
+    return body.split(":", 1)[0].strip()
+
+
+def _is_known_top_level(key, version=BASE_VERSION):
+    return key in KNOWN_TOP_LEVEL or key.startswith("Knob@") or (version >= V2_SINCE and key in V2_TOP_LEVEL)
+
+
+def _is_known_knob_field(key, version=BASE_VERSION):
+    return key == "Global" or key.startswith(KNOB_FIELD_PREFIXES) or (version >= V2_SINCE and key.startswith(MAPW_PREFIX))
+
+
+def _mapw_id_ok(fid):
+    return bool(fid) and GAME_ID.match(fid) is not None
+
+
+def _depth(line):
+    return len(line) - len(line.lstrip("\t"))
+
+
+def _child_groups(raw_children):
+    """The raw lines below one knob head, grouped per child: a depth-2 line starts a group and the deeper lines after it belong to it."""
+    groups = []
+    for ln in raw_children:
+        if _depth(ln) <= 2 or not groups:
+            groups.append([ln])
+        else:
+            groups[-1].append(ln)
+    return groups
+
+
+def _read_knob_field(axes, c, version=BASE_VERSION):
+    """One knob child body, read leniently as always: a value that is not a positive integer is dropped, never zero; an unknown name is ignored.
+    At Version >= 2 a MapW@<id> child is read as a signed integer weight (0 included); a bad id, a non-integer or |w| > MAPW_MAX is dropped."""
+    name, _, value = c.partition(":")
+    if version >= V2_SINCE and name.startswith(MAPW_PREFIX):
+        fid = name[len(MAPW_PREFIX):]
+        try:
+            w = int(value.strip())
+        except ValueError:
+            return
+        if _mapw_id_ok(fid) and -MAPW_MAX <= w <= MAPW_MAX and fid not in axes.mapw:
+            axes.mapw[fid] = w
+        return
+    try:
+        v = int(value.strip())
+    except ValueError:
+        return
+    if v <= 0:
+        return
+    v = clamp_store(v)
+    if name == "Global":
+        axes.global_ = v
+    elif name.startswith("Own@"):
+        axes.own[name[4:]] = v
+    elif name.startswith("Enemy@"):
+        axes.enemy[name[6:]] = v
+    elif name.startswith("Style@"):
+        axes.style[name[6:]] = v
+
+
 def parse_text(text):
-    """Returns the table (table.last_seq / table.games carry the python bookkeeping). A damaged / foreign / other-version text is an empty table (never zero)."""
+    """Returns the table (table.last_seq / table.games carry the python bookkeeping). Mirrors LearnAllSnapshot.Parse (Parse rule, LEARN_COUNCIL step 1):
+    an empty text, a foreign root or a missing, non-integer or below-1 Version is UNREADABLE = an empty table (never zero); Version 1..VERSION is read as always;
+    a NEWER version reads every known entry exactly as VERSION and keeps its unknown top-level entries and unknown knob children as opaque raw lines
+    (table.extra, axes.extra; table.extra_count()), so it is never an empty table."""
     table = Table()
     if not text or not text.strip():
         return table
@@ -345,23 +492,28 @@ def parse_text(text):
         return table
     entries, current = [], None
     for ln in lines[1:]:
-        depth = len(ln) - len(ln.lstrip("\t"))
+        depth = _depth(ln)
         body = ln.strip()
         if depth == 1:
-            current = (body, [])
+            current = (body, [], [ln])
             entries.append(current)
         elif depth >= 2 and current is not None:
             current[1].append(body)
+            current[2].append(ln)
     version = None
-    for head, _children in entries:
+    for head, _children, _raw in entries:
         if head.startswith("Version:"):
+            # The FIRST Version entry decides, as in the C# reader (Fable N1, R_LEARN_COUNCIL_PARSE_539869D4_FABLE_01).
             try:
                 version = int(head.split(":", 1)[1].strip())
             except ValueError:
                 version = None
-    if version != VERSION:
+            break
+    if version is None or version < 1:
         return Table()
-    for head, children in entries:
+    newer = version > VERSION
+    table.version = version
+    for head, children, raw in entries:
         if head.startswith("LastSeq:"):
             try:
                 table.last_seq = int(head.split(":", 1)[1].strip())
@@ -383,23 +535,34 @@ def parse_text(text):
             if split <= 0 or split + 2 >= len(key):
                 continue
             axes = table.personalities.setdefault(key[:split], {}).setdefault(key[split + 2:], Axes())
-            for c in children:
-                name, _, value = c.partition(":")
-                try:
-                    v = int(value.strip())
-                except ValueError:
-                    continue
-                if v <= 0:
-                    continue
-                v = clamp_store(v)
-                if name == "Global":
-                    axes.global_ = v
-                elif name.startswith("Own@"):
-                    axes.own[name[4:]] = v
-                elif name.startswith("Enemy@"):
-                    axes.enemy[name[6:]] = v
-                elif name.startswith("Style@"):
-                    axes.style[name[6:]] = v
+            if not newer:
+                # Only the knob's depth-2 children, as the C# reader sees them; a deeper line is never a knob field (Fable N2).
+                for group in _child_groups(raw[1:]):
+                    if _depth(group[0]) == 2:
+                        _read_knob_field(axes, group[0].strip(), version)
+                continue
+            # A newer version: each depth-2 child with the deeper lines below it is one MiniYaml node (as the C# reader sees it). A known child is read from
+            # its own line; an unknown one is kept opaque with its knob (the first of a repeated key wins).
+            for group in _child_groups(raw[1:]):
+                body = group[0].strip()
+                name = _entry_key(body)
+                if _is_known_knob_field(name, version):
+                    _read_knob_field(axes, body, version)
+                elif name:
+                    axes.extra.setdefault(name, group)
+        elif version >= V2_SINCE and _entry_key(head) == "Champion":
+            # v2 (step 5a): the first well-formed Champion entry wins; anything else is dropped (lenient, never an error).
+            value = head.partition(":")[2].strip()
+            if value in CHAMPIONS and table.champion is None:
+                table.champion = value
+        elif version >= V2_SINCE and _entry_key(head) == "FeatureContract":
+            value = head.partition(":")[2].strip()
+            if FEATURE_CONTRACT_HEX.match(value) and table.feature_contract is None:
+                table.feature_contract = value
+        elif newer:
+            key = _entry_key(head)
+            if key and not _is_known_top_level(key, version):
+                table.extra.setdefault(key, raw)
     return table
 
 
@@ -408,7 +571,13 @@ class SnapshotError(Exception):
 
 
 def parse_text_strict(text):
-    """Strict parse for the FITTER (the release reader keeps its lenient, never-zero parser). Any anomaly raises SnapshotError instead of being dropped."""
+    """Strict parse for the FITTER and the promoter (the release reader keeps its lenient, never-zero parser). Any anomaly raises SnapshotError instead of being dropped.
+
+    Parse rule (LEARN_COUNCIL step 1): Version must appear exactly once as an integer >= 1. At Version == VERSION every entry must be known (an unknown one is damage
+    and is refused, exit 6 in the fitter). At a NEWER version the known entries are validated exactly as at VERSION and the unknown top-level entries and unknown
+    knob children are kept opaque (their key must be well formed and unique; their lines below the head are not interpreted).
+    Step 5a (v2 keys, known from Version 2 on): Champion once, A4 or A5; FeatureContract once, 16 lower-case hex; MapW@<id> unique per knob, id like a game id,
+    a signed integer |w| <= 10^9; a MapW without a FeatureContract is refused. In a Version 1 file these keys are unknown entries (refused, as before)."""
     if text is None or not text.strip():
         raise SnapshotError("the snapshot file is empty")
     lines = [ln.rstrip("\r") for ln in text.split("\n") if ln.strip() and not ln.lstrip().startswith("#")]
@@ -416,13 +585,16 @@ def parse_text_strict(text):
         raise SnapshotError("the snapshot root is not %s:" % ROOT)
     entries, current = [], None
     for ln in lines[1:]:
-        depth = len(ln) - len(ln.lstrip("\t"))
+        depth = _depth(ln)
         body = ln.strip()
         if depth == 1:
-            current = (body, [])
+            current = (body, [], [ln])
             entries.append(current)
-        elif depth == 2 and current is not None:
-            current[1].append(body)
+        elif depth >= 2 and current is not None:
+            # Deeper lines are legal only inside an opaque entry of a newer version; that is decided per entry once the version is known.
+            if depth == 2:
+                current[1].append(body)
+            current[2].append(ln)
         else:
             raise SnapshotError("unexpected line depth %d: %r" % (depth, ln))
 
@@ -432,8 +604,13 @@ def parse_text_strict(text):
         except ValueError:
             raise SnapshotError("%s is not an integer: %r" % (what, text_value))
 
-    table, versions = Table(), []
+    table = Table()
     singles, knob_keys = set(), set()
+    versions = [to_int(head.split(":", 1)[1], "Version") for head, _children, _raw in entries if head.startswith("Version:")]
+    if len(versions) != 1 or versions[0] < 1:
+        raise SnapshotError("Version must appear exactly once and be an integer >= 1 (found %r)" % (versions,))
+    newer = versions[0] > VERSION
+    table.version = version = versions[0]
 
     def once(name):
         # Ambiguous persisted state is refused, never normalised: a repeated singleton header would silently overwrite the first.
@@ -441,11 +618,29 @@ def parse_text_strict(text):
             raise SnapshotError("duplicate %s block" % name)
         singles.add(name)
 
-    for head, children in entries:
+    def flat(raw):
+        # A known entry has no line below depth 2, in every version.
+        for ln in raw:
+            if _depth(ln) > 2:
+                raise SnapshotError("unexpected line depth %d: %r" % (_depth(ln), ln))
+
+    def opaque_top_level(head):
+        return newer and not _is_known_top_level(_entry_key(head), version)
+
+    def opaque_key(body, where):
+        key = _entry_key(body)
+        if ":" not in body or not key:
+            raise SnapshotError("malformed opaque entry in %s: %r" % (where, body))
+        return key
+
+    for head, children, raw in entries:
+        knob_block = head.startswith("Knob@") and head.endswith(":")
+        # Lines below depth 2 are checked per child in a newer knob block, and are free inside an opaque entry; everywhere else they are damage.
+        if not (newer and knob_block) and not opaque_top_level(head):
+            flat(raw)
         if head.startswith("Version:"):
             if children:
                 raise SnapshotError("Version has children")
-            versions.append(to_int(head.split(":", 1)[1], "Version"))
         elif head.startswith("LastSeq:"):
             once("LastSeq")
             if children:
@@ -477,7 +672,7 @@ def parse_text_strict(text):
                 if c[:-1] in table.applied:
                     raise SnapshotError("duplicate Applied entry %r" % c)
                 table.applied.add(c[:-1])
-        elif head.startswith("Knob@") and head.endswith(":"):
+        elif knob_block:
             key = head[len("Knob@"):-1]
             split = key.find("__")
             if split <= 0 or split + 2 >= len(key):
@@ -488,8 +683,40 @@ def parse_text_strict(text):
             axes = table.personalities.setdefault(key[:split], {}).setdefault(key[split + 2:], Axes())
             seen_global = False
             seen_fields = set()
-            for c in children:
+            known = children
+            if newer:
+                # Each depth-2 child with the deeper lines below it is one node: a known child is validated as at VERSION and has no line below it; an unknown
+                # child is kept opaque with its knob, its key unique within the knob.
+                known = []
+                for group in _child_groups(raw[1:]):
+                    if _depth(group[0]) != 2:
+                        raise SnapshotError("unexpected line depth %d: %r" % (_depth(group[0]), group[0]))
+                    body = group[0].strip()
+                    name = _entry_key(body)
+                    if _is_known_knob_field(name, version):
+                        if len(group) > 1:
+                            raise SnapshotError("unexpected line depth %d: %r" % (_depth(group[1]), group[1]))
+                        known.append(body)
+                    else:
+                        name = opaque_key(body, head)
+                        if name in axes.extra:
+                            raise SnapshotError("duplicate opaque field %r in %s" % (name, head))
+                        axes.extra[name] = group
+            for c in known:
                 name, sep, value = c.partition(":")
+                if version >= V2_SINCE and name.startswith(MAPW_PREFIX):
+                    # v2 (step 5a): R's weight, a signed integer |w| <= MAPW_MAX (0 allowed: a key, once created, is never deleted), id = a feature name.
+                    fid = name[len(MAPW_PREFIX):]
+                    if not _mapw_id_ok(fid):
+                        raise SnapshotError("malformed MapW feature id in %s: %r" % (head, c))
+                    w = to_int(value, "MapW value " + name) if sep else None
+                    if w is None or not -MAPW_MAX <= w <= MAPW_MAX:
+                        raise SnapshotError("MapW value missing or outside -%d..%d: %r" % (MAPW_MAX, MAPW_MAX, c))
+                    if name in seen_fields:
+                        raise SnapshotError("duplicate axis field %r in %s" % (name, head))
+                    seen_fields.add(name)
+                    axes.mapw[fid] = w
+                    continue
                 v = to_int(value, "knob value " + name) if sep else None
                 if v is None or not STORE_MIN <= v <= STORE_MAX:
                     raise SnapshotError("knob value missing or outside the store domain %d..%d: %r" % (STORE_MIN, STORE_MAX, c))
@@ -508,10 +735,30 @@ def parse_text_strict(text):
                     raise SnapshotError("unknown knob field: %r" % c)
             if not seen_global:
                 raise SnapshotError("knob %s has no Global value" % head)
+        elif version >= V2_SINCE and _entry_key(head) == "Champion":
+            once("Champion")
+            if children:
+                raise SnapshotError("Champion has children")
+            value = head.partition(":")[2].strip()
+            if value not in CHAMPIONS:
+                raise SnapshotError("Champion must be one of %s: %r" % ("|".join(CHAMPIONS), head))
+            table.champion = value
+        elif version >= V2_SINCE and _entry_key(head) == "FeatureContract":
+            once("FeatureContract")
+            if children:
+                raise SnapshotError("FeatureContract has children")
+            value = head.partition(":")[2].strip()
+            if not FEATURE_CONTRACT_HEX.match(value):
+                raise SnapshotError("FeatureContract must be 16 lower-case hex digits: %r" % head)
+            table.feature_contract = value
+        elif opaque_top_level(head):
+            key = opaque_key(head, ROOT)
+            if key in table.extra:
+                raise SnapshotError("duplicate opaque entry %r" % key)
+            table.extra[key] = raw
         else:
+            # Same version: an unknown entry is damage. Any version: a known key in a shape the schema does not have (e.g. "Games: 5") is damage.
             raise SnapshotError("unknown top-level entry: %r" % head)
-    if versions != [VERSION]:
-        raise SnapshotError("Version must appear exactly once and be %d (found %r)" % (VERSION, versions))
     # Sequence state must be consistent: games are applied in order, so LastSeq is exactly the largest game sequence; applied keys belong to a recorded game.
     stray = sorted({k.split("|", 1)[0] for k in table.applied} - set(table.games))
     if stray:
@@ -522,6 +769,9 @@ def parse_text_strict(text):
             raise SnapshotError("LastSeq %r is not the largest Games sequence %d" % (table.last_seq, max(table.games.values())))
     elif table.last_seq is not None:
         raise SnapshotError("LastSeq is present but no game has a recorded sequence")
+    if table.has_mapw() and table.feature_contract is None:
+        # A weight without the contract it was learned under could be read against any feature set: refused, never guessed (step 5a).
+        raise SnapshotError("MapW entries without a FeatureContract")
     return table
 
 
@@ -675,7 +925,89 @@ def apply_records(table, game, records):
 # Commit 1 renames only the F1d key; Frontrunner's commit 2 adds crawl.contest_line_permille in front, so the crawl key seeds first where both exist.
 SEED_FROM = {
     "army.engage_line_permille": ("tl.engage_line_permille",),
+    "bb.crawl_minimum_gain": ("CrawlMinimumGain",),
+    "bb.crawl_loss_memory": ("CrawlLossMemory",),
+    "bb.crawl_loss_radius": ("CrawlLossRadius",),
+    "bb.crawl_rank_visits": ("CrawlRankVisits",),
+    "bb.place_anywhere_cells_per_tick": ("PlaceAnywhereCellsPerTick",),
+    "ref.siteless_hold_ticks": ("RefinerySitelessHoldTicks",),
 }
+
+
+REGISTRY = Path(__file__).with_name("learnables.yaml")
+# M9.01 P1 (route row 8, "every learnable wired or frozen"): a row that is not wired is held. A planned row has no consumer yet and a superseded row
+# only seeds its successor (SEED_FROM reads the stored values, so the seed still happens); neither may take a step.
+HELD_STATES = ("frozen", "planned", "superseded")
+
+
+def training_inputs(records, *, test_unregistered_knobs=()):
+    """Hold frozen, planned and superseded signals one by one and refuse a game that carries an unregistered signal (M9.01 admission).
+
+    Orchestrator ruling 2026-12-22, one rule: a held signal is never stepped, is named with its count, and the game still counts (a step after
+    every game); a finite signal for a key the registry does not know is a registry fault, so the whole game is refused and the key is named.
+    A key is known by its row key, by the row's knob alias, or by a family row whose key or alias ends in ".<type>" (longest prefix wins).
+    test_unregistered_knobs is for test fixtures only: no command-line path sets it, and it never admits a key the registry holds.
+    """
+    try:
+        roots = miniyaml.load_text(REGISTRY.read_text(encoding="utf-8-sig"), str(REGISTRY))
+        sections = [node for node in roots if node.key == "learnables"]
+        if len(sections) != 1 or not sections[0].children:
+            raise ValueError("expected one nonempty learnables section")
+        names, aliases, families, frozen = {}, {}, {}, set()
+        for row in sections[0].children:
+            states = [node.value for node in row.children if node.key == "state"]
+            if row.key in names or len(states) != 1 or not states[0]:
+                raise ValueError("missing or ambiguous state for " + row.key)
+            state = states[0]
+            names[row.key] = state
+            alias = row.get("knob")
+            if alias:
+                aliases.setdefault(alias, state)
+            for key in (row.key, alias):
+                if key and key.endswith(".<type>"):
+                    prefix = key[:-6]
+                    if families.setdefault(prefix, state) != state:
+                        raise ValueError("ambiguous state for family " + prefix)
+            if state.startswith(HELD_STATES):
+                frozen.add(row.key)
+                if alias:
+                    frozen.add(alias)
+                frozen.update(SEED_FROM.get(row.key, ()))
+    except (OSError, ValueError) as exc:
+        raise SnapshotError("learnability registry unreadable: " + str(exc)) from exc
+
+    prefixes = sorted(families, key=len, reverse=True)
+
+    def state_for(key):
+        """The registry state of a signal key, or "" when the registry does not know it."""
+        if key in names:
+            return names[key]
+        if key in aliases:
+            return aliases[key]
+        return next((families[prefix] for prefix in prefixes if key.startswith(prefix) and len(key) > len(prefix)), "")
+
+    def blocked(key):
+        return key in frozen or state_for(key).startswith(HELD_STATES)
+
+    unknown = sorted({item["knob"] for record in records for item in record.get("knobs", [])
+                      if _finite(item.get("signal")) and not blocked(item["knob"]) and not state_for(item["knob"])
+                      and item["knob"] not in test_unregistered_knobs})
+    if unknown:
+        raise SnapshotError("unregistered training signal, the game is refused until tools/ai/learnables.yaml has a row for: " + ", ".join(unknown))
+
+    counts = {}
+    for record in records:
+        for item in record.get("knobs", []):
+            if blocked(item["knob"]):
+                counts[item["knob"]] = counts.get(item["knob"], 0) + 1
+    held = sorted(counts)
+    if held:
+        print("frozen registry knobs kept unchanged: " + ", ".join(held), file=sys.stderr)
+        detail = ", ".join("%s=%d (%s)" % (key, counts[key], state_for(key) or "seed source of a held row") for key in held)
+        print("held signals not stepped: %d (%s)" % (sum(counts.values()), detail), file=sys.stderr)
+        records = [dict(record, knobs=[item for item in record.get("knobs", []) if not blocked(item["knob"])])
+                   for record in records]
+    return records, {key: sources for key, sources in SEED_FROM.items() if not blocked(key)}
 
 
 def seed_superseded(table, seed_from=None):
@@ -755,13 +1087,34 @@ def release_lock(handle):
         handle.close()
 
 
-def main(argv=None):
+def main(argv=None, *, test_unregistered_knobs=()):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--exposures", nargs="*", default=[], help="exposure JSONL of ONE game (the post-game step passes that game's files); required unless --receipt is given")
     ap.add_argument("--receipt", help="the game receipt of ONE valid game (learn_all_receipt.json); with it a game without any exposure record is closed as zero-signal")
     ap.add_argument("--snapshot", default=None, help="the WORKING snapshot of this DEV run (required); the accepted file is never a target, promote_learn_all.py is its only writer")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--council", action="store_true", help="DEV: record a council shadow after the A snapshot write")
+    ap.add_argument("--read-proof", help="DEV with --council: this game's end-phase read proof JSONL")
+    ap.add_argument("--batch", help="DEV with --council: id of the parallel batch that shared one played snapshot")
+    ap.add_argument("--batch-pos", help="DEV with --batch: planned one-based position and size, i/n")
+    ap.add_argument("--batch-origin", help="disk SHA-256 of the snapshot all games in this batch played")
     args = ap.parse_args(argv)
+    if args.read_proof is not None and not args.council:
+        ap.error("--read-proof needs --council")
+    batch = None
+    batch_args = (args.batch, args.batch_pos, args.batch_origin)
+    if any(arg is not None for arg in batch_args):
+        if not args.council or any(arg is None for arg in batch_args):
+            ap.error("--batch, --batch-pos and --batch-origin must be supplied together with --council")
+        where = re.fullmatch(r"([1-9][0-9]*)/([1-9][0-9]*)", args.batch_pos)
+        if not GAME_ID.fullmatch(args.batch) or where is None:
+            ap.error("invalid council batch id or --batch-pos (expected i/n)")
+        position, size = map(int, where.groups())
+        if position > size:
+            ap.error("--batch-pos must be within its batch size")
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", args.batch_origin):
+            ap.error("--batch-origin must be the played snapshot's SHA-256")
+        batch = args.batch, position, size, args.batch_origin.lower()
 
     if args.snapshot is None:
         ap.error("--snapshot is required: a DEV step writes a working snapshot, never the accepted one (promote_learn_all.py)")
@@ -817,6 +1170,19 @@ def main(argv=None):
         log("REFUSED exit=%d %s" % (code, message))
         return code
 
+    hook = None
+    shadow_records = records
+    if args.council:
+        try:
+            import learn_council_hook
+            hook = learn_council_hook.CouncilHook(path, log, read_proof=args.read_proof, dry_run=args.dry_run, batch=batch)
+        except Exception as exc:
+            line = "COUNCIL_ERROR %s %s" % (type(exc).__name__, " ".join(str(exc).split())[:400])
+            print(line, file=sys.stderr)
+            if not args.dry_run:
+                with contextlib.suppress(Exception):
+                    log(line)
+
     # One writer at a time: everything from the read of the snapshot to its replacement is under the lock.
     try:
         lock = acquire_lock(path + ".lock", LOCK_WAIT_SECONDS)
@@ -826,14 +1192,25 @@ def main(argv=None):
         return refuse(6, "refused: the lock file of %s could not be opened (%s); the accepted snapshot was left untouched" % (path, exc))
     try:
         # A missing snapshot is the one first-use case. An EXISTING one must be a fully valid snapshot: never reset, never silently repaired.
+        origin_text = None
         if os.path.exists(path):
-            old_text = open(path, "r", encoding="utf-8").read()
+            if hook is not None and batch is not None and batch[2] > 1:
+                with open(path, "r", encoding="utf-8", newline="") as snapshot:
+                    origin_text = snapshot.read()
+                old_text = origin_text.replace("\r\n", "\n").replace("\r", "\n")
+            else:
+                old_text = open(path, "r", encoding="utf-8").read()
             try:
                 table = parse_text_strict(old_text)
             except SnapshotError as exc:
                 return refuse(6, "refused: the existing snapshot %s is not valid (%s); it was left untouched, no step was applied" % (path, exc))
         else:
             old_text, table = None, Table()
+
+        try:
+            records, seed_from = training_inputs(records, test_unregistered_knobs=test_unregistered_knobs)
+        except SnapshotError as exc:
+            return refuse(6, "refused: %s; snapshot unchanged" % exc)
 
         known = table.games.get(game)
         already = known is not None or any(k.startswith(game + "|") for k in table.applied)
@@ -847,12 +1224,16 @@ def main(argv=None):
                 return refuse(7, "refused: game %s is already closed; it would newly apply %s (a closed game can only be replayed exactly, never extended)" % (game, ", ".join(extra)))
 
         # S11: a renamed knob starts from what its superseded key learned, per scope, before this game's step (idempotent; written only with a step).
-        seed_superseded(table)
+        seed_superseded(table, seed_from)
         before = stored_values(table)
         steps = apply_records(table, game, records)
+        if hook is not None:
+            hook.capture(table)
         missing = missing_signals(records)
         if steps == 0 and already:
             print("game %s: already closed; snapshot unchanged" % game)
+            if hook is not None:
+                hook.replay()
             return 0
         # steps == 0 here = a valid game without any finite signal: it is closed (game count +1) with every estimate and the observation keys untouched.
         if steps == 0:
@@ -866,6 +1247,8 @@ def main(argv=None):
         new_text = write_text(table)
         if args.dry_run:
             sys.stdout.write(new_text)
+            if hook is not None:
+                hook.finish(old_text, game, seq, records, seed_from, shadow_records, origin_text=origin_text)
             return 0
         try:
             if write_text(parse_text_strict(new_text)) != new_text:
@@ -886,6 +1269,8 @@ def main(argv=None):
             with contextlib.suppress(OSError):
                 os.remove(tmp)
             return refuse(6, "refused: the snapshot could not be written (%s); the accepted snapshot was left untouched" % exc)
+        if hook is not None:
+            hook.finish(old_text, game, seq, records, seed_from, shadow_records, origin_text=origin_text)
         # Diagnostic counts only (never read back): observations = (personality, knob) steps, moved = stored values that changed, missing = entries without a finite signal.
         if not records:
             # A valid game (it has a receipt) in which no bot wrote an exposure line: closed, counted, nothing else.

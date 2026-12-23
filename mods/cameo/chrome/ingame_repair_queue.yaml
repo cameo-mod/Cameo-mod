@@ -1,0 +1,46 @@
+# REPAIR-QUEUE-HUMAN-01: the queue of the selected repair depot. RepairQueuePanelLogic loads it into REPAIR_QUEUE_ROOT.
+Background@REPAIR_QUEUE_PANEL:
+	X: 5
+	Y: WINDOW_HEIGHT - HEIGHT - 200
+	Width: 435
+	Height: 150
+	Children:
+		Label@TITLE:
+			X: 14
+			Y: 8
+			Width: PARENT_WIDTH - 28
+			Height: 18
+			Font: SmallBold
+			Contrast: true
+		ScrollPanel@LIST:
+			X: 10
+			Y: 30
+			Width: PARENT_WIDTH - 20
+			Height: PARENT_HEIGHT - 40
+			Children:
+				# A fixed number of copies of ROW shows whatever part of the queue is scrolled into view.
+				RepairQueueRows@ROWS:
+					X: 2
+					Width: PARENT_WIDTH - 27
+					Height: 18
+					Children:
+						Container@ROW:
+							Width: PARENT_WIDTH
+							Height: 18
+							Children:
+								Label@PLACE:
+									X: 4
+									Width: 24
+									Height: 18
+									Font: TinyBold
+								Label@UNIT:
+									X: 30
+									Width: 116
+									Height: 18
+									Font: TinyBold
+									Contrast: true
+								Label@STATUS:
+									X: 152
+									Width: PARENT_WIDTH - 156
+									Height: 18
+									Font: TinyBold

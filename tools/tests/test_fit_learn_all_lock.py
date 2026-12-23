@@ -20,7 +20,7 @@ from fitter_receipt import receipt_for  # noqa: E402
 
 def record(game, seq, signal=0.5):
     return {"game_id": game, "seq": seq, "seat": "s1", "personality": "rush", "own_faction": "gdi", "main_target": "nod", "main_target_style": None,
-            "enemies": [{"faction": "nod", "weight": 1}], "knobs": [{"knob": "raid.start_tick", "signal": signal}]}
+            "enemies": [{"faction": "nod", "weight": 1}], "knobs": [{"knob": "army.engage_line_permille", "signal": signal}]}
 
 
 class LockTest(unittest.TestCase):

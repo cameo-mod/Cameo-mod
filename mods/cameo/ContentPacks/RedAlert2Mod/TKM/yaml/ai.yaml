@@ -40,6 +40,7 @@ Player:
 			tkm_quadturretbunker: 15
 			tkm_tankturretbunker: 15
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			tkm_mobileconstructionvehicletkm: 5000
 		UnitIntervals:

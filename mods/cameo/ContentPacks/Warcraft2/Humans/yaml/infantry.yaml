@@ -51,6 +51,8 @@ wc2_humans_militiapeasant:
 		Upgrades: wc2_humans_upgrade_swordstrength, wc2_humans_upgrade_swordstrengthii, wc2_humans_upgrade_armorstrength, wc2_humans_upgrade_armorstrengthii
 
 wc2_humans_footman:
+	ReplacedInQueue:
+		Actors: wc2_humans_warcraft3footman
 	Inherits@WC2INFANTRY: ^WC2Infantry
 	Inherits@Template: ^MeleeInfantryTemplate
 	Inherits@EXP: ^GainsExperienceTD
@@ -150,6 +152,8 @@ wc2_humans_warcraft3footman:
 # Arhcer also has built-in ranger stuff so that ranger's upgrades and spells will be applied to already-built archers, just as in WC2.
 
 wc2_humans_elvenarcher:
+	ReplacedInQueue:
+		Actors: wc2_humans_elvenranger, wc2_humans_highelvenarcher
 	Inherits@WC2INFANTRY: ^WC2Infantry
 	Inherits@Template: ^AntiTankAntiAirInfantryTemplate
 	Inherits@EXP: ^GainsExperienceTD
@@ -205,6 +209,7 @@ wc2_humans_elvenarcher:
 
 wc2_humans_elvenranger:
 	Inherits@wc2_humans_elvenarcher: wc2_humans_elvenarcher
+	-ReplacedInQueue:
 	Tooltip:
 		Name: Elven Ranger
 	Buildable:
@@ -273,6 +278,7 @@ wc2_humans_highelvenarcher:
 		Upgrades: wc2_humans_upgrade_arrowstrength, wc2_humans_upgrade_arrowstrengthii, wc2_humans_upgrade_armorstrength, wc2_humans_upgrade_armorstrengthii, wc2_humans_upgrade_ranger, wc2_humans_upgrade_rangerlongbow, wc2_humans_upgrade_rangerscouting
 
 wc2_humans_dwarvenrifleman:
+	Inherits@BotChargedFix: ^BotChargedFix
 	Inherits@WC2INFANTRY: ^WC2Infantry
 	Inherits@Template: ^HeavyInfantryTemplate
 	Inherits@EXP: ^GainsExperienceTD
@@ -304,6 +310,7 @@ wc2_humans_dwarvenrifleman:
 		Weapon: wc2_dwarf_Rifle
 	-AttackFrontal:
 	AttackFrontalCharged:
+		NestedChargedCondition: bot-charged-fix
 		PauseOnCondition: disabled
 		FacingTolerance: 20
 		ChargeLevel: 0, 4
@@ -965,6 +972,8 @@ wc2_humans_highelfsorceress:
 ####################################################################################################
 
 wc2_humans_alleria:
+	ReplacedInQueue:
+		Actors: wc2_humans_alleria_elite
 	Inherits@WC2INFANTRY: ^WC2Infantry
 	Inherits@AntiAir: ^AntiTankAntiAirInfantryTemplate
 	Inherits@EXP: ^GainsExperienceTD
@@ -1055,6 +1064,8 @@ wc2_humans_alleria_elite:
 		Upgrades: wc2_humans_upgrade_arrowstrength, wc2_humans_upgrade_arrowstrengthii, wc2_humans_upgrade_armorstrength, wc2_humans_upgrade_armorstrengthii, wc2_humans_upgrade_ranger, wc2_humans_upgrade_rangerlongbow, wc2_humans_upgrade_rangerscouting
 
 wc2_humans_danath:
+	ReplacedInQueue:
+		Actors: wc2_humans_danath_elite
 	Inherits@WC2INFANTRY: ^WC2Infantry
 	Inherits@Melee: ^MeleeInfantryTemplate
 	Inherits@EXP: ^GainsExperienceTD

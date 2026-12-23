@@ -138,7 +138,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Set("perimeter_cells", cells.Count(c => !positions.Contains((c.X - 1, c.Y)) || !positions.Contains((c.X + 1, c.Y)) ||
 				!positions.Contains((c.X, c.Y - 1)) || !positions.Contains((c.X, c.Y + 1))));
 			Set("blocked_share_permille", ContextFeatureEncoding.Ratio(cells.Count(c => !c.GroundPassable), cells.Length));
-			Set("water_share_permille", ContextFeatureEncoding.Ratio(cells.Count(c => c.NavalPassable), cells.Length));
+			if (navalEdges != null)
+				Set("water_share_permille", ContextFeatureEncoding.Ratio(cells.Count(c => c.NavalPassable), cells.Length));
 			Set("elevation_spread", ContextFeatureEncoding.Saturate((BigInteger)cells.Max(c => c.Height) - cells.Min(c => c.Height)));
 			Set("own_start_degree", edges[offsets[ownStart]].Count(e => e.Cost > 0 && cells[offsets[e.To]].GroundPassable));
 			Set("openness_permille", ContextFeatureEncoding.Ratio(distances.Values.Count(d => d >= 0), (long)width * height));

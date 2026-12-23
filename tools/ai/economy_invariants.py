@@ -24,6 +24,33 @@ from replay_health import EvidenceError, atomic_report, identity, integer, read_
 POLICY = "economy-invariants-v2"
 
 
+def resolve_economy_files(support, game_uid):
+    """Select one UID-matched game stream; refuse malformed or ambiguous evidence."""
+    if not isinstance(game_uid, str) or not game_uid:
+        raise EvidenceError("missing game UID for economy evidence")
+    logs = Path(support) / "Logs"
+    base = logs / "economy"
+    matches = []
+    if base.exists():
+        if not base.is_dir() or base.is_symlink():
+            raise EvidenceError("invalid economy evidence directory")
+        for directory in sorted(base.iterdir()):
+            if directory.is_symlink() or not directory.is_dir():
+                raise EvidenceError("invalid per-game economy directory")
+            path = directory / "cameo-ai-economy-health.jsonl"
+            if path.is_symlink() or not path.is_file():
+                raise EvidenceError("incomplete per-game economy evidence")
+            rows, _ = read_jsonl(path)
+            ids = {row.get("game_uid") for row in rows if isinstance(row, dict)}
+            if not rows or len(ids) != 1 or any(not isinstance(row, dict) for row in rows):
+                raise EvidenceError("malformed or mixed per-game economy evidence")
+            if game_uid in ids:
+                matches.append(directory)
+    if len(matches) > 1:
+        raise EvidenceError("ambiguous per-game economy evidence")
+    directory = matches[0] if matches else logs
+    return directory / "cameo-ai-economy-health.jsonl", directory / "cameo-ai-economy-raw.jsonl"
+
 def _map_tree_sha256(root):
     """Match run_ai_match_batch._map_sha256 for directory maps."""
     digest = hashlib.sha256()
@@ -394,10 +421,10 @@ def main():
                         help="pre-registered exact SHA-256 of --fixture-script")
     args = parser.parse_args()
     try:
-        rows, receipt = read_jsonl(args.support / "Logs/cameo-ai-economy-health.jsonl")
+        health_path, raw_path = resolve_economy_files(args.support, args.game_uid)
+        rows, receipt = read_jsonl(health_path)
         # PERF-SPK-01 decision (a): the raw stream is checked whenever its file exists. Health-only evidence dirs written before
         # SPK-01 (no raw file) keep their verdict; a raw file that is present must pass the sequence check.
-        raw_path = args.support / "Logs/cameo-ai-economy-raw.jsonl"
         if raw_path.exists():
             raw_rows, _ = read_jsonl(raw_path)
             raw_sequence_check(raw_rows, args.game_uid, args.player)

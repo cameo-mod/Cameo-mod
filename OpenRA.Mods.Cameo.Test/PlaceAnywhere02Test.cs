@@ -101,7 +101,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(a, Does.Contain("a.CanBeViewedByPlayer(player)"));
 
 			// A1 and A2 are wired through the pure rules.
-			Assert.That(a, Does.Contain("if (PlaceAnywhereCA.NeedsMapRect(PlaceAnywhere02On, rba != null))"));
+			Assert.That(a, Does.Contain("if ((placeGapFragile && placeGapPhase == 1) || PlaceAnywhereCA.NeedsMapRect(PlaceAnywhere02On, rba != null))"));
 			Assert.That(a, Does.Contain("if (step.Complete && step.Found == null && PlaceAnywhereCA.PassMustRestart(PlaceAnywhere02On, placeAnywhereSignature,"));
 			Assert.That(a, Does.Contain("placeAnywhereRestarts++;\n\t\t\t\tplaceAnywhereRects = null;"));
 		}

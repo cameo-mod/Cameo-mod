@@ -59,6 +59,7 @@ Player:
 			japan_ballistatower: 15
 			japan_waveforceturret: 10
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			japan_japanesemobileconstructionvehicle: 5000
 			japan_corewarfactory: 15000

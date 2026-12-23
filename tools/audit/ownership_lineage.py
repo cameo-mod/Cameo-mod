@@ -18,7 +18,7 @@ SOURCE_COMMIT = '6278225df00c0aa0356961036c44670847321027'
 ROUTE_HASHES = {
     'closed_remaining_names_20260910.json': 'c94edeb972f9bdbdd6993cebdb4f4b758f3e7027512e252f7465ab722d898f5a',
     'test_lookup_owned_names_20260910.json': 'e5a7f8619b0e8d0eb7214c0119b1c4737548f43bf0af4f4dacb3f2c4679f04c6',
-    'converter_owned_names_20260910.json': '133048360862ff162a35e9c1baca35c42f159ccdeb7c4923b6f4bbac1428f968',
+    'converter_owned_names_lineage_20260910.json': '133048360862ff162a35e9c1baca35c42f159ccdeb7c4923b6f4bbac1428f968',
     'chained_owned_names_20260910.json': '0612be0a99e6d23d68bdf8fccebbb5f62ddc31ab212039645f71a865e41ab35d',
 }
 
@@ -52,6 +52,16 @@ def load_renames(repo):
                 if old in result:
                     raise ValueError(f'duplicate rename identity: {old}')
                 result[old] = new
+    # RENAME-KATYUSHA-01 (77bfec05e) renamed these live owner identities.
+    # Preserve the frozen routes and follow the reviewed transitions as separate edges.
+    for old, new in (
+        ('ra1_soviets_v1rockettruck_v1rockets', 'ra1_soviets_katyusha_v1rockets'),
+        ('ra1_soviets_v1rockettruck_v1rocketsthermobaric',
+         'ra1_soviets_katyusha_v1rocketsthermobaric'),
+    ):
+        if old in result or old not in result.values():
+            raise ValueError(f'invalid reviewed rename continuation: {old}')
+        result[old] = new
     validate_renames(result)
     return result
 

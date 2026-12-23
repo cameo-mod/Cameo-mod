@@ -108,6 +108,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			running.Clear();
 			quotaRuns.Clear();
+			staleRetries.Clear();
 		}
 
 		void IBotTick.BotTick(IBot bot)
@@ -213,6 +214,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			foreach (var sp in stale)
 			{
 				nextScanTick.Remove(sp);
+				staleRetries.Reset(sp);
 				running.Remove(sp);
 				quotaRuns.Remove(sp);
 			}
@@ -242,8 +244,11 @@ namespace OpenRA.Mods.Cameo.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void ScanLog(SupportPowerInstance sp, Running run, bool found)
 		{
-			Log.Write("debug", $"AI ({player.ClientIndex}): SUPPORTPOWER-SLICE-01 scan {sp.Info.OrderName} candidates {run.Scan.Count} ticks {world.WorldTick - run.Scan.StartTick} " +
-				$"best {run.Scan.BestScore} found {(found ? 1 : 0)} tick {world.WorldTick}");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				Log.Write("debug", $"AI ({player.ClientIndex}): SUPPORTPOWER-SLICE-01 scan {sp.Info.OrderName} candidates {run.Scan.Count} ticks {world.WorldTick - run.Scan.StartTick} " +
+					$"best {run.Scan.BestScore} found {(found ? 1 : 0)} tick {world.WorldTick}");
 		}
 	}
 }

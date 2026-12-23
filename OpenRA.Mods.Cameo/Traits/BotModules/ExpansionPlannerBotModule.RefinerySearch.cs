@@ -47,6 +47,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				i => AnchorCommittedForClaims(i, tick),
 				near, out _, out _, out var tiers, out _, out _,
 				RouteRank, CoverageUnknown, DemandOverride, FlushNoSite());
+			FieldOrderApply(order, tiers, lastBuildingTiles, near, lastRefineryCells.Count > 0, tick); // FIELD-ORDER-VALUE-01
 
 			var kept = PeekFilter(order, anchors, anchorOfferStreaks, Info.RefineryClaimFailAttempts);
 			var claims = new List<RefineryAnchorClaim>(kept.Count);
@@ -78,6 +79,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return kept;
 		}
 
+		bool IBotExpansionTargetProvider.RefineryClaimCurrent(RefineryAnchorClaim claim)
+		{
+			// The outer list can be rebuilt every tick. Its published inner lists are immutable.
+			var id = claim.FieldId;
+			if (!LawActive || (uint)id >= (uint)fieldCellsById.Count || !claim.MatchesField(fieldCellsById[id]))
+				return false;
+
+			if (zonesActive)
+				return id < anchors.Count && anchors[id] == claim.Anchor;
+
+			for (var i = 0; i < anchors.Count; i++)
+				if (anchors[i] == claim.Anchor && anchorFieldIds[i] == id)
+					return true;
+
+			return false;
+		}
+
+		bool IBotExpansionTargetProvider.RefineryPollIsAtomic(Actor producer, string item) =>
+			Info.RefineryFallbackTierMaxDist <= 0 ||
+			(fallbackScans.TryGetValue((producer.ActorID, item), out var scan) &&
+				(scan.Tier >= Info.RefineryFallbackTierMaxDist || scan.ForceDue(Info.RefineryFallbackForceAfterTicks, world.WorldTick)));
+
+
 		RefineryFallbackOutcome IBotExpansionTargetProvider.PollRefineryFallbackSite(Actor producer, string item,
 			bool distanceToBaseIsImportant, int cellBudget, bool terminalSweep, out CPos? site)
 		{
@@ -93,6 +117,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// cells being every anchor plus every field cell (the widened scan's metric, 80646D1B). Fields whose
 		/// bounding box cannot beat the running minimum are skipped, so the cost stays near the closest fields.
 		/// </summary>
+		// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
 		int IBotExpansionTargetProvider.RefineryResourceGap(string item, CPos topLeft)
 		{
 			if (!LawActive || !world.Map.Rules.Actors.TryGetValue(item, out var actorInfo)

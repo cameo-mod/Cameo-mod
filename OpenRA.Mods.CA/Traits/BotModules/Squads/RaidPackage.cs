@@ -48,17 +48,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		}
 
 		/// <summary>
-		/// PRESSURE-03 (row pressure_03): the value the raid cap may never go below, so the percent share can never refuse the first raid of the cheapest eligible type.
-		/// <paramref name="floorUnits"/> raiders of the cheapest buildable raider (0 or less = the minimum raid, at least one raider). 0 when the cheapest raider is unknown.
-		/// The percent share itself stays as it is (and learned); only its lower bound is set here.
+		/// PRESSURE-03 (row pressure_03) sets a lower bound on the percent share using the cheapest buildable raider.
+		/// The resolved <paramref name="floorUnits"/> is independent of the minimum raid size. An unknown price gives no floor.
 		/// </summary>
-		public static long CapFloor(int minRaid, int cheapestBuildable, int floorUnits)
+		public static long CapFloor(int cheapestBuildable, int floorUnits)
 		{
 			if (cheapestBuildable <= 0)
 				return 0;
 
-			var units = floorUnits > 0 ? floorUnits : Math.Max(1, minRaid);
-			return (long)cheapestBuildable * units;
+			return (long)cheapestBuildable * Math.Max(1, floorUnits);
 		}
 
 		/// <summary>PRESSURE-03 (b): a cell at squared distance <paramref name="distSquared"/> (cells) lies inside the base of <paramref name="radiusCells"/> cells. A radius of 0 or less = no base.</summary>

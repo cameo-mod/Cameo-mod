@@ -60,7 +60,7 @@ learnables:
         owner: BotLimits.cs:BotLimits; SquadManagerBotModuleCA.cs:SquadManagerBotModuleCA
         bounds: min=25,max=100,safety_floor=25,unit=retreat_multiplier_percent
         feature_schema: E.seen_force_ratio,E.seen_defences,E.urgency,map_features,squad_type,phase
-        credit_metric: median_predicted_force_ratio
+        credit_metric: observed_start_force_ratio_cutoff_from_labelled_engagements
         method: bayesian_smooth_threshold
         scope_keys: faction,matchup,doctrine,map_feature_vector,squad_type,phase
         fitter: tools/ai/fit_fight_learning.py
@@ -92,7 +92,7 @@ learnables:
         sample_floor: 100 effective episodes
         switch: unscheduled
         state: wired_inert_empty_snapshot
-        activation_note: LEARN-ALL-02 holds the four-axis (global, own faction, enemy faction, observed style) permille tables for every learned knob, wave_role.<role> first (the unit-mix role weights). LearnAllBotModule is off by default (empty Bots list of GrantConditionOnBotOwner@learnall) and the committed snapshot is empty = neutral 1000; release reads it only, DEV trains it one step per game. Other knobs (unit_effect, fogmem, raid) register their own rows when armed.
+        activation_note: LEARN-ALL-02 holds the four-axis (global, own faction, enemy faction, observed style) permille tables for every learned knob, wave_role.<role> first (the unit-mix role weights). LearnAllBotModule is armed on master (the Bots list of GrantConditionOnBotOwner@learnall covers every genericbot tier and exploit_*) and the committed snapshot is empty = neutral 1000; release reads it only, DEV trains it one step per game. Other knobs (unit_effect, fogmem, raid) register their own rows when armed.
         artifact:
             path: mods/cameo/ai/learned/learn_all.yaml
             schema: learn_all_v1
@@ -600,7 +600,7 @@ learnables:
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
         switch: ref_learn
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     refinery.spacing:
         rank: 42
         name: Refinery strict spacing
@@ -616,7 +616,7 @@ learnables:
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
         switch: ref_learn
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     refinery.target_t1:
         rank: 43
         name: Basic tier refinery target
@@ -631,7 +631,7 @@ learnables:
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
         switch: ref_learn
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     refinery.target_t2:
         rank: 44
         name: Radar tier refinery target
@@ -646,7 +646,7 @@ learnables:
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
         switch: ref_learn
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     refinery.target_t3:
         rank: 45
         name: Tech centre tier refinery target
@@ -661,7 +661,7 @@ learnables:
         method: learn_all_v1_four_value_geometric_mean
         fitter: tools/ai/fit_learn_all.py
         switch: ref_learn
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     defence_ratio:
         rank: 52
         name: Defence ratio per personality (RATIO-2X factor, DEF-RATIO-PERS-01)
@@ -690,7 +690,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     def_lanes.gain_attack:
         rank: 47
         name: Lane weight per new attack (DEF-LANES-01, ablation row def_lanes)
@@ -705,7 +705,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     def_lanes.gain_strength:
         rank: 48
         name: Lane weight per 10000 damage taken (DEF-LANES-01, ablation row def_lanes)
@@ -720,7 +720,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     def_lanes.decay:
         rank: 49
         name: Lane weight decay per 750 ticks (DEF-LANES-01, ablation row def_lanes)
@@ -735,7 +735,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     def_lanes.split:
         rank: 50
         name: Coverage / lane placement split (lane share) (DEF-LANES-01, ablation row def_lanes)
@@ -750,7 +750,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     def_lanes.ally_share:
         rank: 51
         name: Ally share of lane weight and lane budget (DEF-LANES-01, P2, ablation row def_lanes_team)
@@ -765,7 +765,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     def_lanes.spread:
         rank: 53
         name: Team spread per defence already placed on an ally lane (DEF-LANES-01, P2, ablation row def_lanes_team)
@@ -780,7 +780,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ub.roll.fraction:
         rank: 261
         name: Unit roll base fraction per listed unit type (UNIT-ALL-01 UnitsToBuild); one knob per type, key ub.roll.fraction.<unit>, prior = the yaml fraction
@@ -795,7 +795,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ub.roll.bias:
         rank: 262
         name: Unit roll personality bias per personality.role, early and late (UnitRollBias / UnitRollBiasLate); key ub.roll.bias.<p>.<role> and ub.roll.biaslate.<p>.<role>, prior = the yaml percent
@@ -810,7 +810,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ub.roll.strength:
         rank: 263
         name: Unit roll mode-profile strength per profile (UnitRollProfiles: composition, counter, wavemix, roledeficit, opening, learned); key ub.roll.strength.<profile>, prior = the yaml percent
@@ -825,7 +825,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ub.roll.floor:
         rank: 260
         name: Unit roll floor, percent of the mean weight, so every listed type keeps a chance (UNIT-ALL-01 UnitRollFloorPct; hard bound 1..100)
@@ -840,7 +840,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ub.roll.owed_horizon:
         rank: 264
         name: Unit roll owed horizon, picks over which a role's owed share saturates at the full boost (R3 (b) UnitRoleOwedHorizon; hard bound 1..1000)
@@ -855,7 +855,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ub.opening_defence_need:
         rank: 322
         name: Number of opening defence units started while the refinery hold is on (M8-CASHGATE-01, ablation row paygo_opening_defence; a quantity cap that replaces the starting-cash budget; the prior of 3 units is a design prior, not measured)
@@ -870,7 +870,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ub.upg_cash_reserve:
         rank: 55
         name: Protected cash reserve an upgrade start must leave (UPGRADE-GATE-01, ablation row upg_gate)
@@ -885,7 +885,8 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
+        activation_note: Historical reserve for the OFF path. CASH-RESERVE-REMOVAL-01 retires the saving vote when selected and leaves prior snapshots readable.
     ub.upg_army_floor:
         rank: 56
         name: Own mobile army value below which no paid upgrade starts (UPGRADE-GATE-01, ablation row upg_gate)
@@ -900,7 +901,37 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
+    ub.upg_army_floor_max_hold:
+        rank: 331
+        name: Longest time in ticks the upgrade army floor may hold a paid item before ONE paid start passes the floor and the timer restarts (decay-or-exit rule; research 13 A7) (PROD-FIX-02 D, ablation row upg_army_floor_exit_01; rank issued by the Orchestrator 12-14; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeArmyFloorExit.cs:UnitBuilderBotModuleCA; UnitBuilderBotModuleCA.UpgradeGate.cs:UnitBuilderBotModuleCA
+        knob: UpgradeArmyFloorMaxHoldTicks
+        bounds: min=750,max=18000,safety_floor=750,unit=ticks
+        prior: 4500
+        feature_schema: S.army_value,S.bank,S.upgrade_ordered_total,E.seen_threat,personality
+        credit_metric: army_value_during_cash_drought_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    ub.mcv_gate_max_hold:
+        rank: 366
+        name: Ticks an expansion MCV or a promotion unlock may be held before it may start (MCV-PROMO-GATE-01, ablation row mcv_promo_gate_01; PT1217_USER_VS_BOT_01 row 7; the decay-or-exit of the army-floor/spare-factory MCV gate and of the producer-stands unlock gate; rank issued by the Orchestrator 12-18; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.McvPromoGate01.cs:UnitBuilderBotModuleCA; BotModuleLogic/McvPromoGate01.cs:McvPromoGateCA
+        knob: McvGateMaxHoldTicks
+        bounds: min=750,max=18000,safety_floor=750,unit=ticks
+        prior: 4500
+        feature_schema: S.army_value,S.own.production_buildings,S.expansions,S.promotion_points,E.seen_threat,personality
+        credit_metric: expansion_survival_and_unlock_use_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
 
     harv.value_per_refinery:
         rank: 54
@@ -917,6 +948,67 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
+    harv.income_edge_margin_permille:
+        rank: 333
+        name: Harvester income edge over the observed enemy, per mille (HARV-VALUE-02, ablation row harv_income_edge_01; USER 12-14 "slightly more income than the enemy"; floor 1000 = parity, prior 1200 issued by the Orchestrator 12-14; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/HarvesterBotModuleCA.HarvIncomeEdge01.cs:HarvesterBotModuleCA; BotModuleLogic/HarvIncomeEdge01.cs:HarvIncomeEdgeCA
+        knob: HarvIncomeEdgeMarginPermille
+        bounds: min=1000,max=3000,safety_floor=1000,unit=permille
+        prior: 1200
+        feature_schema: S.own.harvesters,live_harvester_value,standing_refineries,E.seen_harvester_value,M.earned,S.army_value,personality
+        credit_metric: net_income_over_observed_enemy_income_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    harv.rebuy_hold_ticks:
+        rank: 406
+        name: Truck rebuy hold window in ticks (HARV-LOSS-01, ablation row harv_rebuy_hold_01; after a truck loss, no replacement truck beyond the live count while no field is safe, and the trucks hold beside their refinery; design prior 900, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/HarvesterBotModuleCA.HarvSafe01.cs:HarvesterBotModuleCA; BotModuleLogic/HarvSafe01.cs:HarvSafeCA
+        knob: HarvRebuyHoldTicks
+        bounds: min=60,max=4000,safety_floor=60,unit=ticks
+        prior: 900
+        feature_schema: S.own.harvesters,harvesters_lost,E.seen_threat,personality
+        credit_metric: net_income_after_harvester_losses_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    harv.dock_patience_ticks:
+        rank: 419
+        name: Truck dock patience in ticks (HARV-DOCK-QUEUE-01, ablation row harv_dock_queue_retreat; a truck at its dock under fire keeps the dock-reserved exemption for at most this long from its first hit at that reservation; a truck merely queued retreats; prior 300 from the Orchestrator ruling 12-19, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/HarvesterBotModuleCA.HarvDockQueue01.cs:HarvesterBotModuleCA; BotModuleLogic/HarvSafe01.cs:HarvSafeCA
+        knob: HarvDockPatienceTicks
+        bounds: min=60,max=1200,safety_floor=60,unit=ticks
+        prior: 300
+        feature_schema: S.own.harvesters,harvesters_lost,E.seen_threat,personality
+        credit_metric: net_income_after_harvester_losses_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    harv.safe_danger_ticks:
+        rank: 363
+        name: Harvester danger window in ticks (HARV-SAFE-01, ablation row harv_safe_01; PT1217_USER_VS_BOT_01 row 6; an attacked field is avoided this long, the threat map is read no older than this, and the rebuild value lost on a field halves once per window; rank issued by the Orchestrator 12-18; design prior, not measured)
+        owner: OpenRA.Mods.CA/Traits/BotModules/HarvesterBotModuleCA.HarvSafe01.cs:HarvesterBotModuleCA; BotModuleLogic/HarvSafe01.cs:HarvSafeCA
+        knob: HarvSafeDangerTicks
+        bounds: min=250,max=9000,safety_floor=250,unit=ticks
+        prior: 1500
+        feature_schema: S.own.harvesters,harvesters_lost,harvester_value_lost,M.earned,E.seen_threat,personality
+        credit_metric: net_income_after_harvester_losses_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
     engineer.route_calls:
         rank: 57
         name: Engineer safe-route searches per world tick (ENGINEER-CAPTURE-02, ablation row er_route_learned_cap; the hard perf cap SafeRouteCallsHardCap bounds it)
@@ -946,7 +1038,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ir.package_value:
         rank: 59
         name: Early infantry raid package value (INFANTRY-RUSH-01, ablation row ir_infantry_rush; provisional rank)
@@ -961,7 +1053,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     tp.alloc_margin:
         rank: 60
         name: TARGET-PRIO exact-kill margin, per mille of a target's need that a kill set must reach (TARGET_PRIO_06 section 8, ablation row tp_alloc)
@@ -977,6 +1069,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     tp.alloc_horizon_ticks:
         rank: 61
         name: TARGET-PRIO plan horizon H in ticks, a volley landing later is not planned (TARGET_PRIO_06 section 8, ablation row tp_alloc)
@@ -991,10 +1084,10 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     crawl.start_hops:
         rank: 62
-        name: Crawl start reach in link hops from the nearest placement anchor (CRAWL-REACH-02 slice A, ablation row crawl_placement_anchors; the crawl cap and the MCV planner are not scaled by it)
+        name: Crawl start reach in link hops from the nearest placement anchor (CRAWL-REACH-02 slice A, ablation row crawl_placement_anchors; the prior is McvFarFieldStartHops, 3, while row mcv_far_field_01 is on, which also leaves the fields inside this reach to the crawl in the MCV planner; the crawl cap is not scaled by it)
         owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlReach.cs:ExpansionPlannerBotModule; CrawlStartGate.cs:CrawlStartGate
         knob: CrawlStartHops
         bounds: min=1,max=4,safety_floor=1,unit=link_hops
@@ -1036,7 +1129,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     pd.budget_floor:
         rank: 67
         name: Early-pressure budget floor in credits, above 0 so the opening funds the first play; yields to a live home threat (PRESSURE-02 D0b R1, ablation row pd_director; provisional rank)
@@ -1051,7 +1144,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     pd.main_reserve_pct:
         rank: 68
         name: Share of the army value the main wave keeps before any pressure budget, percent (PRESSURE-02 D0b, ablation row pd_director; provisional rank)
@@ -1066,7 +1159,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     queue_busy.need_power:
         rank: 69
         name: Need weight of a power plant in the rescue pick of an empty Building queue, per mille (QUEUE-BUSY-02, ablation row queue_busy_02; provisional rank)
@@ -1081,7 +1174,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     queue_busy.need_production:
         rank: 70
         name: Need weight of a production building in the rescue pick of an empty Building queue, per mille (QUEUE-BUSY-02, ablation row queue_busy_02; provisional rank)
@@ -1096,7 +1189,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     queue_busy.need_other:
         rank: 71
         name: Need weight of every other building in the rescue pick of an empty Building queue, per mille (QUEUE-BUSY-02, ablation row queue_busy_02; provisional rank)
@@ -1111,7 +1204,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ts.budget:
         rank: 72
         name: Tank sneak group value in credits (TANK-SNEAK-01, ablation row ts_tank_sneak; provisional rank)
@@ -1126,7 +1219,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ts.launch_delay:
         rank: 73
         name: Tank sneak ticks between the group being complete and its departure (TANK-SNEAK-01, ablation row ts_tank_sneak; provisional rank)
@@ -1141,7 +1234,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ts.abort_ratio:
         rank: 74
         name: Tank sneak percent of the start value the group may lose before it turns back (TANK-SNEAK-01, ablation row ts_tank_sneak; provisional rank)
@@ -1156,7 +1249,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     crawl.route_discount_permille:
         rank: 64
         name: Share of a field's income in per mille that is lost for every cell of construction route crawled before its refinery can start (CRAWL-LEARN-01 L2b, ablation row crawl_window)
@@ -1186,7 +1279,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     gf.lead_cells:
         rank: 82
         name: "Cells ahead of the nearest own building along the crawl axis where a neutral garrison scores best (GARRISON-FLANK-01, ablation row gc_flank_01; provisional rank)"
@@ -1201,14 +1294,15 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     pd.raid_floor_units:
         rank: 77
-        name: Raiders of the cheapest buildable type the raid cap floor holds, 0 = HarassMinUnits (PRESSURE-03 (a), ablation row pressure_03; provisional rank)
+        name: Raiders of the cheapest buildable type the raid cap floor holds (PRESSURE-03 (a), ablation row pressure_03; provisional rank)
         owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.Pressure03.cs:SquadManagerBotModuleCA; Squads/RaidPackage.cs:RaidPackage
         knob: PressureRaidFloorUnits
-        bounds: min=0,max=6,safety_floor=0,unit=units
-        prior: 0
+        bounds: min=1,max=6,safety_floor=1,unit=units
+        bounds_permille: [499, 1834]
+        prior: 3
         feature_schema: S.army_value,S.income,E.seen_defence,M.pressure_outcome,personality
         credit_metric: pressure_value_traded_less_main_army_shortfall_residual
         scope_keys: faction,matchup,doctrine
@@ -1216,7 +1310,8 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
+        activation_note: The T8 armed resolver scales prior 3 and clamps to 1..6; the off-path zero is a sentinel outside the resolver. Frozen pending signal and accepted read proof.
     gf.window_cells:
         rank: 83
         name: "Cells either side of the lead where the flank score falls to 0 (GARRISON-FLANK-01, ablation row gc_flank_01; provisional rank)"
@@ -1231,7 +1326,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     prod_cap.surplus_permille:
         rank: 76
         name: Surplus factor, per mille of one horizon of unit spending the free bank must exceed before one more production building is wanted (PROD-CAP-01, ablation row prod_cap_01; provisional rank)
@@ -1247,6 +1342,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     gf.side_cells:
         rank: 84
         name: "Cells beside the crawl axis where the flank score falls to 0 (GARRISON-FLANK-01, ablation row gc_flank_01; provisional rank)"
@@ -1261,7 +1357,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     pd.base_radius_cells:
         rank: 78
         name: Radius in cells around the own base inside which a raid target is refused unless an enemy is seen there (PRESSURE-03 (b), ablation row pressure_03; provisional rank)
@@ -1276,7 +1372,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     gf.max_houses:
         rank: 85
         name: "Flank garrison claims at once (GARRISON-FLANK-01, ablation row gc_flank_01; provisional rank)"
@@ -1291,7 +1387,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     om.boost_k_permille:
         rank: 79
         name: Boost per mille per unit of outmatch deficit over own army value, capped at 200 (OUTMATCH-01 stage 1, ablation row outmatch_01; provisional rank)
@@ -1306,7 +1402,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     om.expect_permille:
         rank: 80
         name: Expected enemy army as per mille of the seen enemy army (OUTMATCH-01 stage 1, ablation row outmatch_01; provisional rank)
@@ -1321,7 +1417,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     om.counter_gain_pct:
         rank: 81
         name: Percent the unit roll counter strength grows by at the full outmatch boost (OUTMATCH-01 stage 1, ablation row outmatch_01; provisional rank)
@@ -1336,7 +1432,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     gf.walkers_per_house:
         rank: 86
         name: "Garrison weight sent into a flank house (GARRISON-FLANK-01, ablation row gc_flank_01; provisional rank)"
@@ -1351,7 +1447,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     tl.raider_blob_pct:
         rank: 97
         name: Share of the seat's guerrilla units that may gather with the team blob, percent; the rest keep raiding (ARMY-BLOB-01 F1c, ablation row tl_blob_all; provisional rank)
@@ -1366,7 +1462,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     tl.raider_idle_ticks:
         rank: 98
         name: Ticks a guerrilla squad sits idle with no target before it has no job and may join the gathering team blob (ARMY-BLOB-01 F1c, ablation row tl_blob_all; provisional rank)
@@ -1381,7 +1477,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     tl.engage_line_permille:
         rank: 99
         name: Engage line of the team blob, per mille of the enemy observed at the order target, below which a due push waits (ARMY-BLOB-01 F1d, ablation row tl_engage_line; provisional rank). SUPERSEDED by army.engage_line_permille (S11 ENGAGE-QUOTE commit 1); rank 99 stays with this row and is never reused; the fitter seeds each scope of the new key from this one
@@ -1411,7 +1507,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     crawl.goal_stale_ticks:
         rank: 88
         name: Ticks the committed crawl goal's field may stay out of the bot's own vision before it is published as scout interest (CRAWL-LEARN-01 F6c, ablation row crawl_goal_scout)
@@ -1426,7 +1522,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     crawl.team_claim_stale_ticks:
         rank: 298
         name: Ticks without crawl route progress after which a bot's published crawl goal claim lapses, so an ally may pick and commit the field (CRAWL FULL COMMIT S2 D7, ablation row crawl_team_goal_claim)
@@ -1441,7 +1537,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     crawl.corridor_sample_nodes:
         rank: 299
         name: Route nodes the crawl's contested-front gate samples for remembered threat between the farthest attached node and the goal (CRAWL FULL COMMIT S3 D5 ii, ablation row crawl_admission_corridor)
@@ -1456,7 +1552,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     crawl.corridor_memory_ticks:
         rank: 310
         name: Oldest memory (ticks since the region's newest sighting) the crawl's route reading counts as threat; older memory is unknown (CRAWL FULL COMMIT S3 D5 ii, review ruling B1 b, ablation row crawl_admission_corridor)
@@ -1471,7 +1567,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     crawl.pause_bound_ticks:
         rank: 311
         name: Longest pause (ticks) of a crawl the safety gate keeps refusing for enemy value at the frontier or aim, or for parity; then the goal is parked and the next one picked (CRAWL FULL COMMIT S3, ablation row crawl_pause_bound; prior = the difficulty-scaled CrawlMaxPause 900 + 150 r)
@@ -1487,6 +1583,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     crawl.front_cover_radius_cells:
         rank: 312
         name: Radius (cells) inside which own armed buildings count as cover for the crawl's safety gate, at the frontier and at the aim of the next link (CRAWL FULL COMMIT S3 D5 iv, ablation rows crawl_safety and crawl_cover_aim)
@@ -1502,6 +1599,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     crawl.contest_line_permille:
         rank: 89
         name: Engage line, per mille of the observed enemy strength at an enemy-settled field the own army must reach for the crawl to contest the field instead of yielding it (CRAWL-LEARN-01 F6d, ablation row crawl_contest; prior = the OUTMATCH engagement commit 1100 + 20 (r + 1) with r the difficulty rank)
@@ -1531,7 +1629,9 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: wired
+        artifact_ref: learn_all_v1
+        evidence: IBotLearnSignals on ExpansionPlannerBotModule at OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlFlapGuard.cs:155; CollectLearnSignals at :176 adds the CrawlParityTeam.FloorKnob signal when the crawl-parity switches are on
     crawl.link_commit_allowance:
         rank: 140
         name: Per-bot allowance, in credits, of paid crawl links not yet settled by frontier progress (CRAWL-LINK-01 F2, ablation row crawl_link_commitment, S21_RULING_01 ruling 6; prior CrawlLinkCommitAllowance 2000; halved per written-off link in the non-progress streak; never refuses a link while nothing is outstanding, mandatory power bypasses it; credit from the DEV CRAWL-LINK-01 commitment lines, up on links settled by progress, down on links written off)
@@ -1546,7 +1646,97 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
+    crawl.link_reach_weight:
+        rank: 369
+        name: Weight of crawl reach per cost in the crawl link score (CRAWL-FRONT-01 F1, ablation row crawl_link_need, USER 12-18 barracks; prior 1000, per mille; the link score is reach weight x footprint cells per 1000 credits + production weight x queues added x 30; credit from the DEV CRAWL-FRONT-01 crawl_link_need rows)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlLinkNeed.cs:ExpansionPlannerBotModule; CrawlLinkNeed.cs:CrawlLinkNeed
+        knob: CrawlLinkReachWeight
+        bounds: min=0,max=5000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.crawl_link_source,S.crawl_links_placed,E.outcome,personality
+        credit_metric: link_progress_per_credit
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    crawl.link_prod_weight:
+        rank: 370
+        name: Weight of production value (queues added) in the crawl link score (CRAWL-FRONT-01 F1, ablation row crawl_link_need, USER 12-18 barracks; prior 1000, per mille; the link score is reach weight x footprint cells per 1000 credits + production weight x queues added x 30; credit from the DEV CRAWL-FRONT-01 crawl_link_need rows)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlLinkNeed.cs:ExpansionPlannerBotModule; CrawlLinkNeed.cs:CrawlLinkNeed
+        knob: CrawlLinkProdWeight
+        bounds: min=0,max=5000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.crawl_link_source,S.crawl_links_placed,E.outcome,personality
+        credit_metric: link_progress_per_credit
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    crawl.lead_cells:
+        rank: 371
+        name: Lead of the crawl head over the held index, in route cells, before a new link waits (CRAWL-FRONT-01 F3, ablation row crawl_front_pace; prior 12; the lead then grows one cell per crawl.lead_decay_ticks of waiting; credit from the DEV crawl_front_pace rows)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlFront.cs:ExpansionPlannerBotModule; CrawlFront.cs:CrawlFront
+        knob: CrawlLeadCells
+        bounds: min=2,max=40,safety_floor=2,unit=cells
+        prior: 12
+        feature_schema: S.crawl_front_gap,S.own_cover_on_route,E.outcome,personality
+        credit_metric: buildings_lost_at_head_per_link
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    crawl.lead_decay_ticks:
+        rank: 372
+        name: Ticks of waiting per extra lead cell, the exit of the crawl pace gate (CRAWL-FRONT-01 F3, ablation row crawl_front_pace; prior 150; credit from the DEV crawl_front_pace rows)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlFront.cs:ExpansionPlannerBotModule; CrawlFront.cs:CrawlFront
+        knob: CrawlLeadDecayTicks
+        bounds: min=30,max=600,safety_floor=30,unit=ticks
+        prior: 150
+        feature_schema: S.crawl_front_gap,S.own_cover_on_route,E.outcome,personality
+        credit_metric: buildings_lost_at_head_per_link
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    crawl.held_cover_value:
+        rank: 373
+        name: Own cover value (army plus defences near the node) a route node needs to count as held (CRAWL-FRONT-01 F3, ablation row crawl_front_pace; prior 600; credit from the DEV crawl_front_pace rows)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlFront.cs:ExpansionPlannerBotModule; CrawlFront.cs:CrawlFront
+        knob: CrawlHeldCoverValue
+        bounds: min=100,max=6000,safety_floor=100,unit=credits
+        prior: 600
+        feature_schema: S.crawl_front_gap,S.own_cover_on_route,E.outcome,personality
+        credit_metric: buildings_lost_at_head_per_link
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    crawl.held_guard_pct:
+        rank: 374
+        name: Percent of the remembered enemy threat the own cover must reach at a route node to count as held (CRAWL-FRONT-01 F3, ablation row crawl_front_pace; prior 110; credit from the DEV crawl_front_pace rows)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlFront.cs:ExpansionPlannerBotModule; CrawlFront.cs:CrawlFront
+        knob: CrawlHeldGuardPct
+        bounds: min=50,max=300,safety_floor=50,unit=percent
+        prior: 110
+        feature_schema: S.crawl_front_gap,S.own_cover_on_route,E.outcome,personality
+        credit_metric: buildings_lost_at_head_per_link
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
     engineer.route_retry_backoff:
         rank: 118
         name: "Engineer route retry backoff: the first wait after a capture route is refused (C7 slice (b)); it doubles with each refusal up to the cap, and the cap is a bound. NOT LEARNED: no module emits a learn signal for this knob, so it cannot move; the prior is the value in play."
@@ -1562,6 +1752,7 @@ learnables:
         sample_floor: 1 game
         switch: ER_route_retry
         state: wired_awaiting_artifact
+        activation_note: The reader scales a positive prior. No T8 producer for this key was identified.
     engineer.route_retry_cap:
         rank: 152
         name: "Engineer route retry cap: the longest wait after a capture route is refused (C7 slice (b)). The wait doubles with each refusal up to this cap; a refused site is never dropped. Prior only until a snapshot is committed."
@@ -1576,7 +1767,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: ER_route_retry
-        state: wired_awaiting_artifact
+        state: frozen_until_training_gate
     engineer.route_exposed_cells:
         rank: 153
         name: "Engineer safe route exposure limit: how many cells of a capture route may lie under fire before the route is refused (C7 slice (b) route gate and the reroute check). The mode (MaxExposedRouteCells below zero or not) stays on the config. Prior only until a snapshot is committed."
@@ -1591,7 +1782,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: ER_route_retry
-        state: wired_awaiting_artifact
+        state: frozen_until_training_gate
     tech_contest.escort_speed_floor:
         rank: 100
         name: "Tech contest escort speed floor: the minimum speed of the anti-infantry escort, learned per faction; the escort is the cheapest buildable ground unit that attacks infantry and meets this floor (TECH-CONTEST-01 S4c, pinned selection PickContestGroup; ablation row tc_capture_all, not yet wired)"
@@ -1606,7 +1797,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     army.engage_line_permille:
         rank: 101
         name: "The ONE engage line, per mille of the enemy observed at the objective, that the own strength able to reach it must meet to engage (S11 ENGAGE-QUOTE, pending/S11_ENGAGE_QUOTE_DESIGN_01.md 164e6f17, Fable PASS C1-C3; read by the team blob F1d, ablation row tl_engage_line; the crawl contest F6d switches to it in its own commit 2; prior = tier line 1100 + 20 (r + 1), Hard 1220)"
@@ -1623,6 +1814,7 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
     ga.w_flank:
         rank: 110
         name: "Weight of the crawl-axis flank part in a garrison's claim value, per mille (GARRISON-ALL, ablation row gc_all_01; provisional rank)"
@@ -1637,7 +1829,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ga.w_middle:
         rank: 111
         name: "Weight of the closeness to the middle between the starts in a garrison's claim value, per mille (GARRISON-ALL, ablation row gc_all_01; provisional rank)"
@@ -1652,7 +1844,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ga.w_tech:
         rank: 112
         name: "Weight of the closeness to a tech building in a garrison's claim value, per mille (GARRISON-ALL, ablation row gc_all_01; provisional rank)"
@@ -1667,7 +1859,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ga.w_cover:
         rank: 113
         name: "Weight of the coverage gain in a garrison's claim value, per mille (GARRISON-ALL, ablation row gc_all_01; provisional rank)"
@@ -1682,7 +1874,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ga.cover_radius_cells:
         rank: 114
         name: "Radius in cells of the area a garrisoned house covers (GARRISON-ALL, ablation row gc_all_01; provisional rank)"
@@ -1697,7 +1889,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ga.tech_reach_cells:
         rank: 115
         name: "Distance in cells from a tech building at which the tech part of a garrison's value falls to 0 (GARRISON-ALL, ablation row gc_all_01; provisional rank)"
@@ -1712,7 +1904,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ga.max_claims:
         rank: 116
         name: "Garrison claims at once while GARRISON-ALL is on (GARRISON-ALL, ablation row gc_all_01; provisional rank)"
@@ -1727,7 +1919,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     ga.request_cap:
         rank: 117
         name: "Most garrison infantry asked of the unit builder at once while GARRISON-ALL demand is on (GARRISON-ALL slice 3, ablation row gc_demand_01; provisional rank)"
@@ -1742,7 +1934,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     wave.min_units_floor:
         rank: 102
         name: "Learned floor of the value-aware WAVE-MIN unit bar: the fewest units a wave may launch with when its eligible combat units carry the value bar alone (ARMY-BLOB-01 F1e E2, ablation row wave_bar_value_aware; pending/ARMY_BLOB_01_F1E_DESIGN_01.md b04bfea8, Fable PASS C2: clamped to the seat's tier unit bar, the bar only drops)"
@@ -1757,7 +1949,8 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
+        activation_note: M9.03 direction and event floor are proposals. The DEV build emits this key through IBotLearnSignals, so the fitter holds it. Unfreeze only with proof of sign, attribution, event floor and censor rule.
     sq.duty_claim_ttl_ticks:
         rank: 103
         name: "Ticks after which a squad-manager duty claim with no team order and no known squad no longer holds its unit (ARMY-ONE-ISSUER-01 B1, ablation row sq_rank_enforce; pending/ARMY_ONE_ISSUER_01_DESIGN_02.md section 1.5). Credit: a refusal that ends in a TTL release shrinks it; a TTL release followed by the old holder re-claiming the unit within 250 ticks grows it."
@@ -1772,10 +1965,10 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     scout.region_cooloff_ticks:
         rank: 121
-        name: "Ticks a scout target region that was not served when its scout was retargeted is skipped by the scout's target pick (OBSERVATION-GAP P0, DELTA_02 K3 / DELTA_03 N2-N3, ablation row scout_region_cooloff). Served = a remembered enemy building in the region seen live or first seen after the assignment. Signals (DEV rows scout_cooloff_signal): down = a cooled region later served by a building first seen inside its cool-off; up = re-assigned within 750 ticks after the cool-off ended and again not served. One step per game per scope; stays at the prior until a signal provider lands"
+        name: "Ticks a scout target region that was not served when its scout was retargeted is skipped by the scout's target pick (OBSERVATION-GAP P0, DELTA_02 K3 / DELTA_03 N2-N3, ablation row scout_region_cooloff). Served = a remembered enemy building in the region seen live or first seen after the assignment. Signals (DEV rows scout_cooloff_signal): down = a cooled region later served by a building first seen inside its cool-off; up = re-assigned within 750 ticks after the cool-off ended and again not served. One step per game per scope. FROZEN: the DEV build collects the signal, no game steps it"
         owner: OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.Cooloff.cs:ScoutBotModule; ScoutRegionCooloff.cs:ScoutRegionCooloff
         knob: RegionCooloffTicks
         bounds: min=750,max=9000,safety_floor=750,unit=ticks
@@ -1787,7 +1980,8 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
+        activation_note: M9.03 direction and event floor are proposals. The DEV build emits this key through IBotLearnSignals, so the fitter holds it. Unfreeze only with proof of sign, attribution, event floor and censor rule.
     transport.landing_craft_pool:
         rank: 151
         name: "Landing-craft pool cap (physical + queued + requested craft) of a bot that plans transports on the shared world topology, with no live Frans strategic map (BOT-WORLD-MODEL-01 step 3 S3a, design 04 section 4.4 ruling Q3, ablation row transport_topology). Start value 1; 3 = the code default MaximumLandingCraftPool; 0 = no landing craft. A bot with a live Frans map does not read it and keeps its mounted pool. FROZEN: read-only at the start value until the training gate; S3a records only the transport outcome rows, and S3b adds the producer of the credit rows. Never reset"
@@ -1817,13 +2011,14 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     power.target_factor:
         rank: 122
         name: Learned multiplier for the base-builder projected power supply-to-demand ratio
         owner: OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs:BaseBuilderBotModuleCA
         knob: power.target_factor
         bounds: min=800,max=2400,safety_floor=800,unit=multiplier_permille
+        # Neutral multiplier on the 1200 permille seed (armed floor 1200).
         prior: 1000
         feature_schema: S.power_demand,S.projected_supply,E.power_state,M.building_queue,map_features,phase
         credit_metric: power_shortfall_and_overbuild_cost_avoided
@@ -1832,13 +2027,15 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
+        activation_note: M9.03 direction and event floor are proposals. The DEV build emits this key through IBotLearnSignals, so the fitter holds it. Unfreeze only with proof of sign, attribution, event floor and censor rule.
     power.target_margin:
         rank: 123
         name: Learned multiplier for the base-builder additive power reserve prior
         owner: OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs:BaseBuilderBotModuleCA
         knob: power.target_margin
         bounds: min=0,max=4000,safety_floor=0,unit=multiplier_permille
+        # Neutral multiplier on the 200 power reserve seed (armed floor 200).
         prior: 1000
         feature_schema: S.power_demand,S.projected_supply,E.power_state,M.building_queue,map_features,phase
         credit_metric: power_shortfall_and_overbuild_cost_avoided
@@ -1847,7 +2044,8 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
+        activation_note: M9.03 direction and event floor are proposals. The DEV build emits this key through IBotLearnSignals, so the fitter holds it. Unfreeze only with proof of sign, attribution, event floor and censor rule.
     tp.sec_horizon_ticks:
         rank: 270
         name: TARGET-PRIO secondary horizon in ticks, the longest wait (move-in, reload, flight) a free shooter's secondary volley may take (FOCUS-FIRE P0 part B, ablation row tp_secondary)
@@ -1862,7 +2060,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     raid.path_threat_k:
         rank: 321
         name: "Raid route threat weight: path cost per unit of remembered threat (and per package value of a recent incident) on the explored-only raid route search, in thousandths (RAID-PATH-THREAT-01, ablation row raid_path_threat). 0 = the threat does not steer the search."
@@ -1877,7 +2075,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: raid_path_threat
-        state: wired_awaiting_artifact
+        state: frozen_until_training_gate
     raid.lost_recon:
         rank: 271
         name: "Raid harvest signal raid.lost_recon (reacquire time after a lost raid target (budget used up = -200)); prior 400 ticks, bounds 100..1200 ticks; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
@@ -1892,7 +2090,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     raid.move_refresh:
         rank: 272
         name: "Raid harvest signal raid.move_refresh (move refresh drift threshold for an eligible refresh); prior 125 ticks, bounds 25..300 ticks; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
@@ -1907,7 +2105,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     raid.req_margin:
         rank: 273
         name: "Raid harvest signal raid.req_margin (raid force requirement margin); prior 150 percent, bounds 100..300 percent; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
@@ -1922,7 +2120,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     raid.recon_radius:
         rank: 274
         name: "Raid harvest signal raid.recon_radius (reconnaissance radius around the target); prior 8 cells, bounds 3..16 cells; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
@@ -1937,7 +2135,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     raid.incident_loss:
         rank: 275
         name: "Raid harvest signal raid.incident_loss (incident loss share that triggers a retreat); prior 25 percent, bounds 10..60 percent; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
@@ -1952,7 +2150,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     raid.incident_window:
         rank: 276
         name: "Raid harvest signal raid.incident_window (span from the first loss of a lost raid to the trigger); prior 300 ticks, bounds 100..900 ticks; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
@@ -1967,7 +2165,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     raid.incident_decay:
         rank: 277
         name: "Raid harvest signal raid.incident_decay (incident cell decay time); prior 3000 ticks, bounds 600..9000 ticks; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
@@ -1982,7 +2180,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     raid.waypoint_spacing:
         rank: 278
         name: "Raid harvest signal raid.waypoint_spacing (waypoint spacing along the explored lane); prior 8 cells, bounds 4..16 cells; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
@@ -1997,7 +2195,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     raid.defence_radius:
         rank: 279
         name: "Raid harvest signal raid.defence_radius (defence radius a raid must stay outside); prior 6 cells, bounds 3..12 cells; DEV learn_all producer tools/ai/extract_raid_harv_signals.py, live directional, inert without a provider"
@@ -2012,7 +2210,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     unit_effect.type:
         rank: 280
         name: "Unit effect centre per own unit type (knob unit_effect.<type>); prior 1000 permille, clamped 500..2000; DEV learn_all producer tools/ai/unit_effect_exposure.py, live directional, neutral without a provider"
@@ -2027,7 +2225,9 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: wired
+        artifact_ref: learn_all_v1
+        evidence: UnitEffectKnobCentre serves the live centres at OpenRA.Mods.Cameo/Traits/BotModules/LearnAll/UnitEffectKnobCentre.cs:53 (IBotUnitEffectCentre, CentrePermille at :66); the offline producer is tools/ai/unit_effect_exposure.py
     est.hold_ticks:
         rank: 160
         name: "Ticks an Unlocated enemy unit (old cell seen empty) keeps its full value in the enemy-army estimate before the linear decay (BOT_ARMY_ESTIMATE design 02 section 2.3, slice E0 shadow)"
@@ -2042,7 +2242,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     est.memory_ticks:
         rank: 161
         name: "Ticks after the last sighting at which an Unlocated enemy unit leaves the estimate (decay reaches 0; design 02 section 2.3). Kept above est.hold_ticks by the reader"
@@ -2057,7 +2257,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     est.enemy_prod_mirror_permille:
         rank: 162
         name: "How much more or less than the bot's own production the unseen enemy is assumed to make, per mille (latent unseen-production pool, design 02 section 2.4)"
@@ -2072,7 +2272,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     est.base_stale_ticks:
         rank: 163
         name: "Ticks without any cell of the enemy's remembered construction yard in view after which its base core counts as stale and the unscouted assumption max(remembered, own) applies (design 02 section 2.4)"
@@ -2087,7 +2287,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     est.unseen_cap_ticks:
         rank: 164
         name: "The unseen-production pool never exceeds its per-tick rate times this many ticks (design 02 section 2.4)"
@@ -2102,7 +2302,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     est.army_spend_share_floor_permille:
         rank: 165
         name: "Floor of the bot's own army share of spend used in the economy term of the unseen pool, so a cash-starved bot does not shrink it (design 02 addendum 01 N7)"
@@ -2117,7 +2317,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     est.income_per_refinery_milli:
         rank: 166
         name: "Assumed income of one enemy refinery per tick times 1000 in the economy term (E0 prior; slice E1 derives the start value from the public rules, N7)"
@@ -2132,7 +2332,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     est.income_per_harvester_milli:
         rank: 167
         name: "Assumed income of one enemy harvester per tick times 1000 in the economy term (E0 prior; slice E1 derives the start value from the public rules, N7)"
@@ -2147,7 +2347,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     est.own_window_ticks:
         rank: 168
         name: "Sliding window of the bot's own army production the unseen-pool rate mirrors (design 02 section 2.4)"
@@ -2162,7 +2362,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     est.kill_blind_trust_permille:
         rank: 169
         name: "Share of a unit's value that leaves the enemy-army estimate when the bot's own unit killed it and no team member saw the cell (design E1 F2; 1000 = the plain rule)"
@@ -2177,7 +2377,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     est.fight_unlocated_permille:
         rank: 171
         name: "E4 BotFightQuote (design 02 section 2.8): the share of UnlocatedAt that counts in a fight quote at a cell, per mille (prior 500, bounds 0-1000). Read by BotFightQuote.EnemyAt under FightQuoteOne only; off = EngageQuote as today."
@@ -2297,7 +2497,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     bb.econ_window_ticks:
         rank: 323
         name: Window in ticks over which the economy state machine reads the bank rise and the income (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
@@ -2312,7 +2512,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     bb.econ_dwell_ticks:
         rank: 324
         name: Minimum ticks between two economy state changes (hysteresis dwell) (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
@@ -2327,7 +2527,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     bb.econ_grace_ticks:
         rank: 325
         name: Opening grace in ticks before the first economy state change (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
@@ -2342,7 +2542,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     bb.econ_surplus_enter_rise:
         rank: 326
         name: Bank rise per window that enters Surplus while every eligible unit queue is busy (a rise above 0 is always needed) (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
@@ -2357,7 +2557,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     bb.econ_surplus_exit_drop:
         rank: 327
         name: Bank drop per window that leaves Surplus (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
@@ -2372,7 +2572,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     bb.econ_starve_enter_income:
         rank: 328
         name: Income per window below which the bot enters Starved (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
@@ -2387,7 +2587,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     bb.econ_starve_exit_income:
         rank: 329
         name: Income per window at which Starved is left (never below the enter value) (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
@@ -2402,7 +2602,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     bb.econ_growth_max_closed:
         rank: 330
         name: Longest time in ticks growth (new production or tech) may stay closed before the economy state machine admits ONE growth start and restarts the timer (decay-or-exit rule; Sonnet a94933f4 F1) (PROD-FIX-01, ablation row econ_state_01; rank issued by the Orchestrator 12-14; design prior, not measured)
@@ -2417,7 +2617,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     crawl.allyref_path_bound:
         rank: 313
         name: "Harvester path bound in cells for an allied refinery to serve a crawl field (CRAWL-ALLYREF-01, ablation row crawl_allyref_01; prior 8: a harvester walk from the field must reach the refinery dock approach within this many 8-neighbour steps over harvester-passable terrain; the probe budget per call is a fixed count, not learned)"
@@ -2432,7 +2632,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     rl.gate_lane_margin_permille:
         rank: 282
         name: Guerrilla launch gate lane margin in permille, a Guerrilla squad leaves Idle only if its value is at least this share of the remembered threat along its lane and at its target (RL_launch_gate, RCA_NO_WAVE 1674ae9a item 3; provisional rank)
@@ -2447,7 +2647,7 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: RL_launch_gate
-        state: wired_inert_without_provider
+        state: frozen_until_training_gate
     rl.gate_reform_cooldown_ticks:
         rank: 284
         name: Ticks no Guerrilla squad forms or grows after the launch gate held and dissolved one (RL_launch_gate; provisional rank)
@@ -2462,4 +2662,1913 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: RL_launch_gate
+        state: frozen_until_training_gate
+    sq.rush_escort_max_hold_ticks:
+        rank: 334
+        name: "Longest continuous hold, in ticks, that a rush leader keeps waiting for a trailing escort (RUSH-ESCORT-HOLD, switch row rush_escort_hold, Fable F1/F5; the timer restarts when the need clears; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/States/GroundStatesCA.cs:GroundUnitsAttackMoveStateCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RushEscort.cs:SquadManagerBotModuleCA
+        knob: RushEscortHoldMaxTicks
+        bounds: min=100,max=1800,safety_floor=100,unit=ticks
+        prior: 450
+        feature_schema: S.rush_escort_hold_rows,E.outcome,personality
+        credit_metric: rush_escort_hold_ticks_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    sq.concave_commit_retry_ticks:
+        rank: 335
+        name: "Ticks a concave-formation commit keeps retrying a due member before it is dropped (was the constant 60; GroundConcaveStateCA; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/States/GroundConcaveStateCA.cs:GroundUnitsConcaveStateCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RushEscort.cs:SquadManagerBotModuleCA
+        knob: ConcaveCommitRetryTicks
+        bounds: min=20,max=300,safety_floor=20,unit=ticks
+        prior: 60
+        feature_schema: S.concave_commit_rows,E.outcome,personality
+        credit_metric: concave_commit_retry_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    sq.rush_escort_waiting_permille:
+        rank: 336
+        name: "Escort radius area factor while the rush leader waits, permille of the occupied area (was the constant 2 = 2000 permille; MarchEvalCA.EscortRadiusSquared; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/MarchEvalCA.cs:MarchEvalCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RushEscort.cs:SquadManagerBotModuleCA
+        knob: RushEscortWaitingPermille
+        bounds: min=1000,max=6000,safety_floor=1000,unit=permille
+        prior: 2000
+        feature_schema: S.rush_escort_hold_rows,E.outcome,personality
+        credit_metric: rush_escort_radius_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    sq.rush_escort_moving_permille:
+        rank: 337
+        name: "Escort radius area factor while the rush leader moves, permille of the occupied area (was the constant 3 = 3000 permille; MarchEvalCA.EscortRadiusSquared; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/MarchEvalCA.cs:MarchEvalCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RushEscort.cs:SquadManagerBotModuleCA
+        knob: RushEscortMovingPermille
+        bounds: min=1000,max=8000,safety_floor=1000,unit=permille
+        prior: 3000
+        feature_schema: S.rush_escort_hold_rows,E.outcome,personality
+        credit_metric: rush_escort_radius_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    ref.handoff_retries:
+        rank: 338
+        name: "Ready-watchdog handoffs a READY refinery gets before its whole-area pass; a complete pass with no legal cell then cancels and refunds it (PROTOSS-STALL-FIX-01, rank 338; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.RefineryReady.cs:BaseBuilderQueueManagerCA; OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs:BaseBuilderBotModuleCAInfo
+        knob: RefineryHandoffRetries
+        bounds: min=0,max=6,safety_floor=0,unit=handoffs
+        prior: 3
+        feature_schema: S.refinery_handoff_rows,E.outcome,personality
+        credit_metric: refinery_stall_ticks_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    ref.siteless_hold_ticks:
+        rank: 401
+        name: "READY-refinery hold window: ticks a finished refinery waits before the release (cancel and refund) when no legal cell exists (REF-SITELESS-01, Orchestrator ruling B'); design prior 250, not measured"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/RefinerySiteSearch.cs:RefinerySiteSearch
+        knob: ref.siteless_hold_ticks
+        seed_from: RefinerySitelessHoldTicks
+        bounds: min=60,max=2000,safety_floor=60,unit=ticks
+        prior: 250
+        feature_schema: S.refinery_site_rows,E.outcome,personality
+        credit_metric: building_queue_idle_ticks
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: The reader uses this exact registry key. Frozen pending direction and accepted read proof.
+    bb.prod_headroom_enter_permille:
+        rank: 341
+        name: "Supply-to-capacity ratio in permille at which the production headroom opens Surplus: income plus the spendable bank share per window against what the busy unit queues spend plus the pending production buildings (PROD-OPENER-01, ablation row econ_headroom_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconHeadroom01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconHeadroomEnterPermille
+        bounds: min=1000,max=4000,safety_floor=1000,unit=permille
+        prior: 1250
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    bb.prod_headroom_exit_permille:
+        rank: 342
+        name: "Ratio in permille below which a Surplus opened by the production headroom ends (never above the enter value) (PROD-OPENER-01, ablation row econ_headroom_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconHeadroom01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconHeadroomExitPermille
+        bounds: min=500,max=4000,safety_floor=500,unit=permille
+        prior: 1000
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    bb.prod_headroom_pending_weight_permille:
+        rank: 343
+        name: "Weight in permille with which a production building in flight counts as one more average queue of spend capacity, so a building that is not up yet does not invite a second (PROD-OPENER-01, ablation row econ_headroom_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconHeadroom01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconHeadroomPendingWeightPermille
+        bounds: min=0,max=2000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    bb.prod_headroom_grace_ticks:
+        rank: 344
+        name: "Earliest tick for production headroom with a full window (PROD-OPENER-01, econ_headroom_01). Down only for a harmful wait caused by grace alone. Up only for a verified too-early opening that a longer legal grace alone would have prevented. Masked or unobserved evidence is null."
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.EconState01.cs:BaseBuilderQueueManagerCA; RefineryLearn.cs:RefineryLearn; EconStateCA.cs:EconStateCA; BaseBuilderBotModuleCA.cs:BaseBuilderBotModuleCAInfo
+        knob: EconHeadroomGraceTicks
+        bounds: min=0,max=3000,safety_floor=0,unit=ticks
+        prior: 0
+        shift: prior of bb.econ_window_ticks
+        bounds_permille: [1000, 5000]
+        feature_schema: S.bank,S.income,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: The T8 resolver adds the configured window prior before scaling and subtracts it afterward, so the zero grace prior can move. A full sampling window is still required. Frozen pending signal and accepted read proof.
+    bb.econ_growth_keep_permille:
+        rank: 492
+        name: "Share in permille of the price of the production or tech building just started that must stay free (bank less unpaid queued cost, less the start) for Surplus to stay open after a growth start (FACTORY-GROWTH-01, ablation row factory_growth_01; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.FactoryGrowth01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconGrowthKeepPermille
+        bounds: min=250,max=8000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.bank,S.unpaid_queued,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    bb.depot_setback_cells:
+        rank: 495
+        name: "Cells behind the front defence line at which the one service depot is wanted (DEPOT-BEHIND-FRONT-01, ablation row depot_behind_front_01; rank issued by the Orchestrator 12-22; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.DepotSetback.cs:BaseBuilderQueueManagerCA; DepotSetbackCA.cs:DepotSetbackCA
+        knob: DepotSetbackCells
+        bounds: min=1,max=12,safety_floor=1,unit=cells
+        prior: 3
+        feature_schema: S.static_defence_value,S.damaged_units,E.observed_local_threat,M.outcome,personality
+        credit_metric: depot_repaired_units_less_broken_visits_and_depot_losses
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: depot_behind_front_01
+        state: frozen_until_training_gate
+        activation_note: No record emits this signal yet. Its parts are already logged by the DEV build: unit_repair rows repair_queue_released (reason repaired against hit, stale, pad_clock, stalled, preempted, gone) and repair_queue_reroute depot_gone, each with the depot as target_id, and the structure_lost telemetry event of that actor.
+    bb.bq_order_window_ticks:
+        rank: 345
+        name: "Ticks after which a production want that cannot start (no space, every type at its limit) no longer holds the crawl link back in the Building queue; the hold also ends the moment a production building is in flight (BQ-ORDER-01, ablation row bq_order_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.BqOrder01.cs:BaseBuilderQueueManagerCA; BqOrderCA.cs:BqOrderCA
+        knob: BqOrderWindowTicks
+        bounds: min=300,max=3000,safety_floor=300,unit=ticks
+        prior: 1200
+        feature_schema: S.bank,S.income,S.production_buildings,S.crawl_links,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    air.garrison_assumed_aa_permille:
+        rank: 350
+        name: "Permille of one visible AA unit that an enemy-owned garrisoned building counts for in the air anti-air gates (AIR-GARRISON-AA-01, rank 350; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.GarrisonAA.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.GarrisonAA.cs:SquadManagerBotModuleCAInfo
+        knob: GarrisonAssumedAaPermille
+        bounds: min=0,max=4000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.garrison_aa_rows,E.outcome,personality
+        credit_metric: air_garrison_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    air.scout_aim_ticks:
+        rank: 351
+        name: "Ticks a helicopter scout aim is kept before the squad re-aims (AIR-SCOUT-01, rank 351; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.AirScoutThreat.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.AirScout.cs:SquadManagerBotModuleCAInfo
+        knob: ScoutAimTicks
+        bounds: min=300,max=3000,safety_floor=300,unit=ticks
+        prior: 900
+        feature_schema: S.air_scout_rows,E.outcome,personality
+        credit_metric: air_scout_exit_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: air_scout
+        state: frozen_until_training_gate
+    tac.air_edge_bonus_permille:
+        rank: 388
+        name: "Permille discount on the edge arc's remembered anti-air cost in an air strike (TACTICS-01 T5, rank 388; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.AirEdge.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.AirEdge.cs:SquadManagerBotModuleCAInfo
+        knob: AirEdgeBonusPermille
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 200
+        feature_schema: S.tac_air_edge_rows,E.outcome,personality
+        credit_metric: tac_air_edge_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    air.bomber_value_weight_permille:
+        rank: 352
+        name: "Permille weight of the target value in the bomber damage score (AIR-BOMBER-DAMAGE-01, rank 352; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.BomberDamage.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.BomberDamage.cs:SquadManagerBotModuleCAInfo
+        knob: BomberValueWeightPermille
+        bounds: min=0,max=4000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.bomber_damage_rows,E.outcome,personality
+        credit_metric: air_bomber_target_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
         state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
+    air.bomber_aa_risk_weight_permille:
+        rank: 353
+        name: "Permille weight of the route AA risk in the bomber damage score (AIR-BOMBER-DAMAGE-01, rank 353; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.BomberDamage.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.BomberDamage.cs:SquadManagerBotModuleCAInfo
+        knob: BomberAaRiskWeightPermille
+        bounds: min=0,max=4000,safety_floor=0,unit=permille
+        prior: 1000
+        feature_schema: S.bomber_damage_rows,E.outcome,personality
+        credit_metric: air_bomber_target_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: wired_inert_without_provider
+        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
+    raid.guerrilla_cost_ceiling_permille:
+        rank: 389
+        name: "Permille of the median buildable mobile ground unit cost that a guerrilla raider or harasser may cost (RAIDER-ELIG-01, rank 389; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.RaiderEligibility.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.RaiderEligibility.cs:SquadManagerBotModuleCAInfo
+        knob: RaiderCostCeilingPermille
+        bounds: min=1000,max=10000,safety_floor=1000,unit=permille
+        prior: 3000
+        feature_schema: S.raid_pick_rows,E.outcome,personality
+        credit_metric: raid_pick_cost_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    air.tactical_jump_distance_cells:
+        rank: 375
+        name: "Cells: the far strike-target distance that makes a group chrono jump worth trying (AIR-TACTICAL-JUMP-01, rank 375; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TacticalJump.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.TacticalJump.cs:SquadManagerBotModuleCAInfo
+        knob: TacticalJumpDistanceCells
+        bounds: min=4,max=60,safety_floor=4,unit=cells
+        prior: 24
+        feature_schema: S.tactical_jump_rows,E.outcome,personality
+        credit_metric: air_tactical_jump_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: tactical_jump
+        state: frozen_until_training_gate
+    air.tactical_jump_share_permille:
+        rank: 376
+        name: "Permille: the share of the squad's value that must be able to jump, else nobody jumps (AIR-TACTICAL-JUMP-01, rank 376; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TacticalJump.cs:SquadManagerBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCAInfo.TacticalJump.cs:SquadManagerBotModuleCAInfo
+        knob: TacticalJumpSharePermille
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 800
+        feature_schema: S.tactical_jump_rows,E.outcome,personality
+        credit_metric: air_tactical_jump_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: tactical_jump
+        state: frozen_until_training_gate
+    arb.cover_floor_milli:
+        rank: 354
+        name: "ARBITER-FEED-01 R1 (row arb_feed_cover): the floor of the cover margin the own-threat answer asks of the open attack, per mille (1000 = parity, never below). Prior 1500."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ArbiterFeedCA.cs:ArbiterFeedCA
+        knob: CoverFloorMilli
+        bounds: min=1000,max=4000,safety_floor=1000,unit=permille
+        prior: 1500
+        feature_schema: S.army_value,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: own_base_loss_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: arb_feed_cover
+        state: frozen_until_training_gate
+        activation_note: No T8 bot call to ArbiterFeedCA. The helper and declared prior do not establish an effective learned reader.
+    arb.cover_decay_ticks:
+        rank: 355
+        name: "ARBITER-FEED-01 R1 (row arb_feed_cover): ticks over which the cover margin falls from the sizing margin to its floor inside one refusal episode. Prior 3000."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ArbiterFeedCA.cs:ArbiterFeedCA
+        knob: CoverDecayTicks
+        bounds: min=300,max=12000,safety_floor=300,unit=ticks
+        prior: 3000
+        feature_schema: S.pool_value,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: own_base_loss_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: arb_feed_cover
+        state: frozen_until_training_gate
+        activation_note: No T8 bot call to ArbiterFeedCA. The helper and declared prior do not establish an effective learned reader.
+    arb.exit_share_milli:
+        rank: 356
+        name: "ARBITER-FEED-01 R2 (row arb_feed_bar_exit): the engage line over the remembered enemy estimate that the value exit lowers the wave bar to, per mille. Prior 1500."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ArbiterFeedCA.cs:ArbiterFeedCA
+        knob: ExitShareMilli
+        bounds: min=1000,max=4000,safety_floor=1000,unit=permille
+        prior: 1500
+        feature_schema: S.army_value,E.est_enemy_army,M.wave_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: arb_feed_bar_exit
+        state: frozen_until_training_gate
+        activation_note: No T8 bot call to ArbiterFeedCA. The helper and declared prior do not establish an effective learned reader.
+    arb.bar_decay_ticks:
+        rank: 357
+        name: "ARBITER-FEED-01 R2 (row arb_feed_bar_exit): the no-order onset after which the time exit scales the tier bar down, and the ticks over which it reaches its floor. Prior 3000."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ArbiterFeedCA.cs:ArbiterFeedCA
+        knob: BarOnsetTicks
+        bounds: min=300,max=12000,safety_floor=300,unit=ticks
+        prior: 3000
+        feature_schema: S.pool_value,M.no_order_ticks,M.wave_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: arb_feed_bar_exit
+        state: frozen_until_training_gate
+        activation_note: No T8 bot call to ArbiterFeedCA. The helper and declared prior do not establish an effective learned reader.
+    arb.bar_floor_milli:
+        rank: 358
+        name: "ARBITER-FEED-01 R2 (row arb_feed_bar_exit): the share of the tier bar the time exit scales down to, per mille. Prior 500."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ArbiterFeedCA.cs:ArbiterFeedCA
+        knob: BarFloorMilli
+        bounds: min=100,max=1000,safety_floor=100,unit=permille
+        prior: 500
+        feature_schema: S.pool_value,M.no_order_ticks,M.wave_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: arb_feed_bar_exit
+        state: frozen_until_training_gate
+        activation_note: No T8 bot call to ArbiterFeedCA. The helper and declared prior do not establish an effective learned reader.
+    prot.leash_milli:
+        rank: 390
+        name: "PROTECT-LEASH-01 (row protect_leash): the leash of a Protection squad as a permille of the own base's spread (the core radius), measured from the nearest own base building. Prior 1800."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ProtectLeashCA.cs:ProtectLeashCA
+        knob: LeashMilli
+        bounds: min=1000,max=4000,safety_floor=1000,unit=permille
+        prior: 1800
+        feature_schema: S.own.base_spread,E.seen_threat,M.pressure_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: protect_leash
+        state: frozen_until_training_gate
+    prot.engage_min_milli:
+        rank: 391
+        name: "PROTECT-LEASH-01 (row protect_verdict): the cover a Protection squad needs over the fog-honest enemy estimate at the target before it engages outside the core, per mille. Prior 1200."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ProtectLeashCA.cs:ProtectLeashCA
+        knob: EngageMinMilli
+        bounds: min=800,max=4000,safety_floor=800,unit=permille
+        prior: 1200
+        feature_schema: S.army_value,E.est_enemy_at_target,M.pressure_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: protect_verdict
+        state: frozen_until_training_gate
+    prot.min_commit_units:
+        rank: 392
+        name: "PROTECT-LEASH-01 (row protect_verdict and protect_feed): the minimum units a Protection squad commits outside the core, and keeps when no threat is known at home. Prior 3."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ProtectLeashCA.cs:ProtectLeashCA
+        knob: MinCommitUnits
+        bounds: min=1,max=8,safety_floor=1,unit=units
+        prior: 3
+        feature_schema: S.squad_units,E.seen_army_value,M.pressure_outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: protect_verdict
+        state: frozen_until_training_gate
+    prot.keep_milli:
+        rank: 393
+        name: "PROTECT-LEASH-01 (row protect_feed): the share of the known threat at home that a quiet Protection squad keeps before it hands the surplus to the idle pool, per mille. Prior 1500."
+        owner: OpenRA.Mods.CA/Traits/BotModules/Squads/ProtectLeashCA.cs:ProtectLeashCA
+        knob: KeepMilli
+        bounds: min=1000,max=3000,safety_floor=1000,unit=permille
+        prior: 1500
+        feature_schema: S.army_value,E.known_threat_at_home,M.pressure_outcome,personality
+        credit_metric: own_base_loss_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: protect_feed
+        state: frozen_until_training_gate
+    clear_plan.wait_ticks:
+        rank: 410
+        name: "CLEAR-PLAN-CELLS-01 1b part 2a clear_plan.wait_ticks (ticks a held crawl cell waits for its own units to move off before the next-best cell); prior 150 ticks, bounds 30..900 ticks; DEV learn_all producer, inert without a provider"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.ClearPlanMoveOff01.cs:BaseBuilderQueueManagerCA; OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs:BaseBuilderBotModuleCAInfo
+        knob: clear_plan.wait_ticks
+        bounds: min=30,max=900,safety_floor=30,unit=ticks
+        prior: 150
+        feature_schema: CP.hold_ticks,CP.outcome
+        credit_metric: clear_plan_hold_to_clear_ticks
+        scope_keys: faction,matchup,map_feature_vector
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: clear_plan_move_off_01
+        state: frozen_until_training_gate
+    learn.map.rate:
+        rank: 411
+        name: "Gain of R's closed shadow loop (the fifth, map scope) in permille: step = rate x mean predicted signal at A5 (LEARN_COUNCIL design 02 section 5 step 5, C9; rank issued by the Orchestrator 12-19). Prior 40; the safety bound 50 keeps the loop monotone (a <= 0.5) and is never learned above. FROZEN until the training gate; read by the offline fitter only (tools/ai/learn_council_r.py), the C# reader mirrors the prior. Never reset"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/LearnAll/LearnCouncilR.cs:LearnCouncilR
+        knob: RatePrior
+        bounds: min=0,max=50,safety_floor=0,unit=permille
+        prior: 40
+        feature_schema: S.map_features,S.admitted_sigma,S.kappa_used,personality
+        credit_metric: r_a5_predicted_signal_residual_squared
+        scope_keys: map_feature_vector
+        method: learn_council_r_closed_loop_frozen_hyperparameter
+        fitter: tools/ai/learn_council_r.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    learn.map.eps:
+        rank: 412
+        name: "Normaliser of R's step in permille^2: w_j += step x phi_j x 1000 / (sum phi^2 + eps), so rho = sum phi^2 / (sum phi^2 + eps) <= 1 (LEARN_COUNCIL design 02 section 5 step 7, C9; rank issued by the Orchestrator 12-19). Prior 10^6 = one normalised unit squared. The fitter requires eps > 0; max 10^8 is a registry bound, not a ruling. FROZEN until the training gate; read by the offline fitter only, the C# reader mirrors the prior. Never reset"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/LearnAll/LearnCouncilR.cs:LearnCouncilR
+        knob: EpsPrior
+        bounds: min=1,max=100000000,safety_floor=1,unit=permille_squared
+        prior: 1000000
+        feature_schema: S.map_features,S.admitted_sigma,S.kappa_used,personality
+        credit_metric: r_a5_predicted_signal_residual_squared
+        scope_keys: map_feature_vector
+        method: learn_council_r_closed_loop_frozen_hyperparameter
+        fitter: tools/ai/learn_council_r.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    learn.c.h:
+        rank: 413
+        name: "Bandwidth of C's triangular kernel in permille of a map unit: k = max(0, 1000 - RoundHalfAway(1000 x d / h)) (LEARN_COUNCIL design 02 sections 4.5 and 6, contract 13; Orchestrator ruling 2 and rank 12-19). h = 1000 gives 1000 - d, h = 500 gives contract 13's 1000 - 2d. Starting value 2000; must stay above delta_f + delta_s + delta_e so identities never zero a weight (rulings 01 Q5): the fitter refuses a parameter set with delta_f + delta_s + delta_e >= h (Fable C1). Range 1000..8000 (Orchestrator 12-19); the fitter refuses values outside it. FROZEN until the training gate; read by the offline fitter only (tools/ai/learn_council_bc.py), the C# owner mirrors the prior. Never reset"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/LearnAll/LearnCouncilC.cs:LearnCouncilC
+        knob: HPrior
+        bounds: min=1000,max=8000,safety_floor=1000,unit=permille_map_unit
+        prior: 2000
+        feature_schema: C.phi,C.own,C.style,C.enemy_shares,personality
+        credit_metric: council_common_loss_design02_4_1
+        scope_keys: faction,matchup,map_feature_vector
+        method: learn_council_c_kernel_frozen_hyperparameter
+        fitter: tools/ai/learn_council_bc.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    learn.c.delta_f:
+        rank: 414
+        name: "Distance C adds when the own faction differs, in permille of a map unit (LEARN_COUNCIL design 02 section 4.5, rulings 01 Q5: identities add distance, never a filter; Orchestrator rank 12-19). Starting value 250. The sum delta_f + delta_s + delta_e must stay below learn.c.h; the fitter refuses otherwise (rulings 01 Q5, Fable C1). Range 0..1000 (Orchestrator 12-19); the fitter refuses values outside it. FROZEN until the training gate; read by the offline fitter only, the C# owner mirrors the prior. Never reset"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/LearnAll/LearnCouncilC.cs:LearnCouncilC
+        knob: DeltaFPrior
+        bounds: min=0,max=1000,safety_floor=0,unit=permille_map_unit
+        prior: 250
+        feature_schema: C.phi,C.own,C.style,C.enemy_shares,personality
+        credit_metric: council_common_loss_design02_4_1
+        scope_keys: faction,matchup,map_feature_vector
+        method: learn_council_c_kernel_frozen_hyperparameter
+        fitter: tools/ai/learn_council_bc.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    learn.c.delta_s:
+        rank: 415
+        name: "Distance C adds when the observed enemy style differs, in permille of a map unit (LEARN_COUNCIL design 02 section 4.5, rulings 01 Q5; Orchestrator rank 12-19). Observation only: the style is the classifier's estimate, never an enemy's internal state. Starting value 250. The sum delta_f + delta_s + delta_e must stay below learn.c.h; the fitter refuses otherwise (rulings 01 Q5, Fable C1). Range 0..1000 (Orchestrator 12-19); the fitter refuses values outside it. FROZEN until the training gate; read by the offline fitter only, the C# owner mirrors the prior. Never reset"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/LearnAll/LearnCouncilC.cs:LearnCouncilC
+        knob: DeltaSPrior
+        bounds: min=0,max=1000,safety_floor=0,unit=permille_map_unit
+        prior: 250
+        feature_schema: C.phi,C.own,C.style,C.enemy_shares,personality
+        credit_metric: council_common_loss_design02_4_1
+        scope_keys: faction,matchup,map_feature_vector
+        method: learn_council_c_kernel_frozen_hyperparameter
+        fitter: tools/ai/learn_council_bc.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    learn.c.delta_e:
+        rank: 416
+        name: "Distance C adds for the enemy mismatch, scaled by 1 - the overlap of the effective enemy shares, in permille of a map unit (LEARN_COUNCIL design 02 section 4.5, rulings 01 Q5; Orchestrator rank 12-19). Starting value 250. The sum delta_f + delta_s + delta_e must stay below learn.c.h; the fitter refuses otherwise (rulings 01 Q5, Fable C1). Range 0..1000 (Orchestrator 12-19); the fitter refuses values outside it. FROZEN until the training gate; read by the offline fitter only, the C# owner mirrors the prior. Never reset"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/LearnAll/LearnCouncilC.cs:LearnCouncilC
+        knob: DeltaEPrior
+        bounds: min=0,max=1000,safety_floor=0,unit=permille_map_unit
+        prior: 250
+        feature_schema: C.phi,C.own,C.style,C.enemy_shares,personality
+        credit_metric: council_common_loss_design02_4_1
+        scope_keys: faction,matchup,map_feature_vector
+        method: learn_council_c_kernel_frozen_hyperparameter
+        fitter: tools/ai/learn_council_bc.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    scout.ore_age_interest_weight:
+        rank: 417
+        name: "Maximum scout interest for the age of a team-remembered valuable ore field, including seen-empty fields; age reaches full weight at 2500 ticks."
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.cs:ScoutBotModule
+        knob: OreAgeInterestWeight
+        bounds: min=0,max=3000,safety_floor=0,unit=interest
+        prior: 1000
+        feature_schema: S.scout_region,E.observed_ore_age,personality
+        credit_metric: scouting_ore_refresh_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: scout_ore_age
+        state: frozen_until_training_gate
+    tactics.cycling.withdraw_hp_permille:
+        rank: 418
+        name: "CYCLING-COUNTER-01 threshold for replacing pursuit with stationary fire"
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.Cycling.cs:SquadManagerBotModuleCA
+        knob: CyclingWithdrawHpPermille
+        bounds: min=1,max=1000,safety_floor=1,unit=permille
+        prior: 350
+        feature_schema: S.squad_shooters,S.targets_seen,E.target_hp_permille,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,squad_type,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: cycling_counter
+        state: frozen_until_training_gate
+        activation_note: T8 emits a paired mask-versus-pursuit outcome through CyclingCredit. Both sides need samples. Causal direction at the HP boundary and accepted next-read evidence remain open.
+    def_lanes.entry_weight:
+        rank: 420
+        name: "Weight of a newly screened entry (DEF-LANE-LOCAL-01)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.Lanes.cs:DefenseCoveragePlanner
+        knob: EntryWeightPercent
+        bounds: min=25,max=300,safety_floor=25,unit=percent
+        prior: 100
+        feature_schema: S.static_defence_value,S.building_losses,E.seen_threat,lane_attack_weight,personality
+        credit_metric: building_losses_per_defence_value_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: def_lane_local_01
+        state: frozen_until_training_gate
+    def_lanes.second_side:
+        rank: 421
+        name: "Pressure retained for secondary approaches (DEF-LANE-LOCAL-01)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.Lanes.cs:DefenseCoveragePlanner
+        knob: SecondSidePercent
+        bounds: min=0,max=100,safety_floor=0,unit=percent
+        prior: 65
+        feature_schema: S.static_defence_value,S.building_losses,E.seen_threat,lane_attack_weight,personality
+        credit_metric: building_losses_per_defence_value_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: def_lane_local_01
+        state: frozen_until_training_gate
+    def_lanes.expansion_urgency:
+        rank: 422
+        name: "Entry priority at a deployed expansion (DEF-LANE-LOCAL-01)"
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/DefenseCoveragePlanner.Lanes.cs:DefenseCoveragePlanner
+        knob: ExpansionUrgencyPercent
+        bounds: min=100,max=300,safety_floor=100,unit=percent
+        prior: 125
+        feature_schema: S.static_defence_value,S.building_losses,E.seen_threat,lane_attack_weight,personality
+        credit_metric: building_losses_per_defence_value_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: def_lane_local_01
+        state: frozen_until_training_gate
+    attack_openings.endpoint_unknown_loss_permille:
+        rank: 423
+        name: Attack openings unknown endpoint loss prior
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotRegionObservation.cs:BotRegionObservationView (planned consumer)
+        knob: endpoint_unknown_loss_permille
+        bounds: min=1,max=4000,safety_floor=1,unit=permille
+        prior: 500
+        feature_schema: S.own_squad_value,E.observed_region_status,M.outcome,personality
+        credit_metric: value_traded_per_fight_residual
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: No T8 reader for this key. The owner is a planned consumer.
+    eng.sneak_loss_backoff_pct:
+        rank: 456
+        name: Engineer reconnaissance loss retry multiplier
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/EngineerBotModule.cs:EngineerBotModuleInfo
+        knob: SneakLossBackoffPct
+        bounds: min=101,max=400,safety_floor=101,unit=percent
+        prior: 200
+        feature_schema: E.outcome,S.escort_refusals
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: eng_sneak
+        state: wired_awaiting_artifact
+    def_cover.work_per_tick:
+        rank: 462
+        name: Bounded defence coverage and queue work per tick
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.DefenceCover.cs:ExpansionPlannerBotModule
+        knob: FrontCoverWorkPerTick
+        bounds: min=32,max=128,safety_floor=32,unit=work_units
+        prior: 64
+        feature_schema: S.static_defence_value,S.building_losses,E.seen_threat,lane_attack_weight,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    team.relief_min_percent:
+        rank: 447
+        name: Minimum timely allied relief group
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.DefendTwo.cs:SquadManagerBotModuleCA
+        knob: TeamReliefMinimumPercent
+        bounds: min=1,max=100,safety_floor=1,unit=percent
+        prior: 75
+        feature_schema: S.own.team_defend_requests,E.outcome,M.outcome,personality
+        credit_metric: ally_survival_less_relief_losses
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    sq.deploy_ahead_range_pct:
+        rank: 515
+        name: How far out a deployable squad unit sets up, against its deployed weapon range
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.DeployAhead.cs:SquadManagerBotModuleCA
+        knob: DeployAheadRangePct
+        bounds: min=70,max=130,safety_floor=70,unit=percent
+        prior: 100
+        feature_schema: S.own.deploy_ahead,E.outcome,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: deploy_ahead_01
+        state: frozen_until_training_gate
+    team.push_sync_barrier_ticks:
+        rank: 466
+        name: Longest wait of a due team push for its slowest seat
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TeamPushSync.cs:SquadManagerBotModuleCA
+        knob: TeamPushSyncBarrierTicks
+        bounds: min=100,max=1200,safety_floor=100,unit=ticks
+        prior: 600
+        feature_schema: S.own.team_push_sync,E.outcome,M.outcome,personality
+        credit_metric: push_value_destroyed_less_push_losses
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: team_push_sync_01
+        state: frozen_until_training_gate
+    team.push_sync_arrive_percent:
+        rank: 467
+        name: Share of its committed units a seat needs at the rally before the team push starts
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TeamPushSync.cs:SquadManagerBotModuleCA
+        knob: TeamPushSyncArrivePercent
+        bounds: min=70,max=100,safety_floor=70,unit=percent
+        prior: 90
+        feature_schema: S.own.team_push_sync,E.outcome,M.outcome,personality
+        credit_metric: push_value_destroyed_less_push_losses
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: team_push_sync_01
+        state: frozen_until_training_gate
+    bb.crawl_minimum_gain:
+        rank: 458
+        name: "Minimum squared distance gain for crawl ranking"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlNowaste.cs:BaseBuilderQueueManagerCA
+        knob: bb.crawl_minimum_gain
+        seed_from: CrawlMinimumGain
+        bounds: min=1,max=1024,safety_floor=1,unit=cells_squared
+        prior: 1
+        feature_schema: S.crawl_minimum_gain
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: The reader uses this exact registry key. Frozen pending direction and accepted read proof.
+    bb.crawl_loss_memory:
+        rank: 464
+        name: "Own destroyed structure site memory in ticks"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlNowaste.cs:BaseBuilderQueueManagerCA
+        knob: bb.crawl_loss_memory
+        seed_from: CrawlLossMemory
+        bounds: min=1,max=65535,safety_floor=1,unit=ticks
+        prior: 750
+        feature_schema: S.crawl_loss_memory
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: The reader uses this exact registry key. Frozen pending direction and accepted read proof.
+    bb.crawl_loss_radius:
+        rank: 465
+        name: "Own destroyed structure exposure radius in cells"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlNowaste.cs:BaseBuilderQueueManagerCA
+        knob: bb.crawl_loss_radius
+        seed_from: CrawlLossRadius
+        bounds: min=0,max=2,safety_floor=0,unit=cells
+        prior: 1
+        feature_schema: S.crawl_loss_radius
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: The reader uses this exact registry key. Frozen pending direction and accepted read proof.
+    bb.crawl_rank_visits:
+        rank: 459
+        name: "Visit limit for optional crawl placement ranking"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlNowaste.cs:BaseBuilderQueueManagerCA
+        knob: bb.crawl_rank_visits
+        seed_from: CrawlRankVisits
+        bounds: min=1,max=64,safety_floor=1,unit=visits
+        prior: 4
+        feature_schema: S.crawl_rank_visits
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: The reader uses this exact registry key. Frozen pending direction and accepted read proof.
+    bb.power_relief_retry_ticks:
+        rank: 600
+        name: "Retry stalled S5 relief after this interval"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01.cs:BaseBuilderQueueManagerCA
+        knob: bb.power_relief_retry_ticks
+        bounds: min=250,max=2250,safety_floor=250,unit=ticks
+        prior: 750
+        feature_schema: S.power_relief_retry_ticks
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: The reader uses this exact registry key. Frozen pending direction and accepted read proof.
+    bb.crawl_progress_weight:
+        rank: 496
+        name: "Weight of one cell of progress toward the open crawl goal in the site score of a crawl building (CRAWL-SPREAD-DIR-01, ablation row crawl_spread_dir_01; rank issued by the Orchestrator 12-22; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlSpreadDir.cs:BaseBuilderQueueManagerCA; CrawlSpreadCA.cs:CrawlSpreadCA
+        knob: bb.crawl_progress_weight
+        bounds: min=500,max=2000,safety_floor=500,unit=permille
+        prior: 1000
+        feature_schema: S.crawl_edge_distance,S.building_gap,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: crawl_spread_dir_01
+        state: frozen_until_training_gate
+        activation_note: The decision log names gain, gap, goal and the best rejected site of each placement (topic crawl_spread_dir_01). No signal producer yet; frozen pending direction and accepted read proof.
+    bb.crawl_gap_weight:
+        rank: 497
+        name: "Weight of one free cell to the nearest own building in the site score of a crawl building; the bounds keep it below the progress weight (CRAWL-SPREAD-DIR-01, ablation row crawl_spread_dir_01; rank issued by the Orchestrator 12-22; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlSpreadDir.cs:BaseBuilderQueueManagerCA; CrawlSpreadCA.cs:CrawlSpreadCA
+        knob: bb.crawl_gap_weight
+        bounds: min=0,max=400,safety_floor=0,unit=permille
+        prior: 250
+        feature_schema: S.crawl_edge_distance,S.building_gap,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: crawl_spread_dir_01
+        state: frozen_until_training_gate
+        activation_note: The decision log names gain, gap, goal and the best rejected site of each placement (topic crawl_spread_dir_01). No signal producer yet; frozen pending direction and accepted read proof.
+    bb.crawl_goal_reach_cells:
+        rank: 498
+        name: "Distance in cells from the base edge at which a crawl goal counts as reached and the next goal takes over (CRAWL-SPREAD-DIR-01, ablation row crawl_spread_dir_01; rank issued by the Orchestrator 12-22; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlSpreadDir.cs:BaseBuilderQueueManagerCA; CrawlSpreadCA.cs:CrawlSpreadCA
+        knob: bb.crawl_goal_reach_cells
+        bounds: min=1,max=6,safety_floor=1,unit=cells
+        prior: 2
+        feature_schema: S.crawl_edge_distance,S.building_gap,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: crawl_spread_dir_01
+        state: frozen_until_training_gate
+        activation_note: The decision log names gain, gap, goal and the best rejected site of each placement (topic crawl_spread_dir_01). No signal producer yet; frozen pending direction and accepted read proof.
+    bb.place_anywhere_cells_per_tick:
+        rank: 457
+        name: "Native READY placement cursor work per Lane C grant (PERF-N4). Design prior 32; hard cap 64"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.PlaceAnywhere01.cs:BaseBuilderQueueManagerCA
+        knob: bb.place_anywhere_cells_per_tick
+        seed_from: PlaceAnywhereCellsPerTick
+        bounds: min=8,max=64,safety_floor=8,unit=cells
+        prior: 32
+        feature_schema: S.place_anywhere_scan_work
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: perf_bb_one_scan_per_tick
+        state: frozen_until_training_gate
+        activation_note: The reader uses this exact registry key. Frozen pending direction and accepted read proof.
+    repair.max_wait_ticks:
+        rank: 468
+        name: "REPAIR-USE-01: ticks a queued unit may wait for the pad before it is overdue and goes first (anti-starvation); a slow far unit is never passed over for good"
+        owner: OpenRA.Mods.CA/Traits/BotModules/RepairDispatchCA.cs:RepairDispatch
+        knob: RepairMaxWaitTicks
+        bounds: min=25,max=20000,safety_floor=25,unit=ticks
+        prior: 1500
+        feature_schema: S.repair_queue_wait
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    repair.pad_limit_ticks:
+        rank: 469
+        name: "REPAIR-USE-01: ticks a pad holder may run without progress (travel plus repair, restarted on arrival and each health rise) before it is jammed"
+        owner: OpenRA.Mods.CA/Traits/BotModules/RepairDispatchCA.cs:RepairDispatch
+        knob: RepairPadLimitTicks
+        bounds: min=100,max=30000,safety_floor=100,unit=ticks
+        prior: 2400
+        feature_schema: S.repair_queue_pad
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    repair.swap_margin_ticks:
+        rank: 470
+        name: "REPAIR-USE-01: ticks a waiter's estimated arrival must beat the pad holder's by before it takes over (hysteresis; a holder on the pad is never swapped out)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/RepairDispatchCA.cs:RepairDispatch
+        knob: RepairSwapMarginTicks
+        bounds: min=0,max=2000,safety_floor=0,unit=ticks
+        prior: 40
+        feature_schema: S.repair_queue_swap
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    repair.jam_cooldown_ticks:
+        rank: 471
+        name: "REPAIR-USE-01: ticks a jammed unit waits before it may be queued again at the same depot"
+        owner: OpenRA.Mods.CA/Traits/BotModules/RepairDispatchCA.cs:RepairDispatch
+        knob: RepairJamCooldownTicks
+        bounds: min=0,max=6000,safety_floor=0,unit=ticks
+        prior: 600
+        feature_schema: S.repair_queue_cooldown
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    repair.squad_away_percent:
+        rank: 472
+        name: "REPAIR-USE-01: at most this share of a squad's units may be away for repair at once (at least one unit; the most damaged go first)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/RepairDispatchCA.cs:RepairDispatch
+        knob: RepairSquadAwayPercent
+        bounds: min=5,max=60,safety_floor=5,unit=percent
+        prior: 30
+        feature_schema: S.repair_squad_away
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    repair.squad_health_percent:
+        rank: 473
+        name: "REPAIR-USE-01: squad members at or below this percent of max health are sent to repair even when not retreating"
+        owner: OpenRA.Mods.CA/Traits/BotModules/RepairDispatchCA.cs:RepairDispatch
+        knob: RepairSquadHealthPercent
+        bounds: min=5,max=90,safety_floor=5,unit=percent
+        prior: 40
+        feature_schema: S.repair_squad_health
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    repair.hit_quiet_ticks:
+        rank: 474
+        name: "REPAIR-USE-01: quiet ticks after the last hit before a unit may be queued again (separate from the jam cooldown)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/RepairDispatchCA.cs:RepairDispatch
+        knob: RepairHitQuietTicks
+        bounds: min=0,max=3000,safety_floor=0,unit=ticks
+        prior: 150
+        feature_schema: S.repair_hit_quiet
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+    squad_fire.cooldown_ticks:
+        rank: 460
+        name: Time a response owns an attacked squad or pool group
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SquadFire.cs:SquadManagerBotModuleCA
+        knob: SquadFireCooldownTicks
+        bounds: min=25,max=1500,safety_floor=25,unit=ticks
+        prior: 150
+        feature_schema: S.squad_fire_damage,E.observed_local_threat,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: squad_fire_01
+        state: frozen_until_training_gate
+    squad_fire.engage_percent:
+        rank: 461
+        name: Observed local odds required for a firing response to engage
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SquadFire.cs:SquadManagerBotModuleCA
+        knob: SquadFireEngagePercent
+        bounds: min=1,max=400,safety_floor=1,unit=percent
+        prior: 100
+        feature_schema: S.squad_fire_damage,E.observed_local_threat,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: squad_fire_01
+        state: frozen_until_training_gate
+    squad_fire.pool_radius:
+        rank: 463
+        name: Idle-pool response cluster radius
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SquadFire.cs:SquadManagerBotModuleCA
+        knob: SquadFirePoolRadius
+        bounds: min=1,max=24,safety_floor=1,unit=cells
+        prior: 6
+        feature_schema: S.squad_fire_damage,E.observed_local_threat,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: squad_fire_01
+        state: frozen_until_training_gate
+    squad_fire.retreat_step:
+        rank: 490
+        name: Retreat sampling step for an under-fire unit
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SquadFire.cs:SquadManagerBotModuleCA
+        knob: SquadFireRetreatStep
+        bounds: min=1,max=16,safety_floor=1,unit=cells
+        prior: 4
+        feature_schema: S.squad_fire_damage,E.observed_local_threat,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: squad_fire_01
+        state: frozen_until_training_gate
+    squad_fire.rejoin_wait_ticks:
+        rank: 526
+        name: Maximum time for the survivors to regroup after stepping out of unseen fire
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.FireRejoin.cs:SquadManagerBotModuleCA
+        knob: SquadFireRejoinWaitTicks
+        bounds: min=0,max=750,safety_floor=0,unit=ticks
+        prior: 250
+        feature_schema: S.squad_fire_damage,E.observed_local_threat,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: squad_fire_rejoin_01
+        state: frozen_until_training_gate
+    squad_fire.unseen_loss_pct:
+        rank: 507
+        name: Losses under unseen fire above which a group goes home
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SquadFireUnseen.cs:SquadManagerBotModuleCA
+        knob: SquadFireUnseenLossPercent
+        bounds: min=10,max=90,safety_floor=10,unit=percent
+        prior: 50
+        feature_schema: S.squad_fire_damage,E.observed_local_threat,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: squad_fire_unseen_01
+        state: frozen_until_training_gate
+    exp.evac_delay_ticks:
+        rank: 491
+        name: Steadiness window for observed expansion-yard overmatch
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.Evacuation.cs:ExpansionPlannerBotModule
+        knob: exp.evac_delay_ticks
+        bounds: min=250,max=750,safety_floor=250,unit=ticks
+        prior: 500
+        feature_schema: S.exp_site_state,E.observed_local_threat,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: exp_evac_01
+        state: frozen_until_training_gate
+    bb.aa_first_need:
+        rank: 493
+        name: Anti-air defences offered ahead of the other extra defences after an enemy air sighting
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.AaFirst01.cs:BaseBuilderQueueManagerCA
+        knob: bb.aa_first_need
+        bounds: min=1,max=6,safety_floor=1,unit=units
+        prior: 2
+        feature_schema: S.static_defence_value,E.observed_local_threat,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: aa_first_01
+        state: frozen_until_training_gate
+    slave_miner.reach_cells:
+        rank: 511
+        name: Cells from a deployed mobile refinery within which resources count as in reach
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.SlaveMinerField01.cs:ExpansionPlannerBotModule
+        knob: slave_miner.reach_cells
+        bounds: min=3,max=12,safety_floor=3,unit=cells
+        prior: 8
+        feature_schema: S.exp_site_state,E.observed_local_threat,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: slave_miner_field_01
+        state: frozen_until_training_gate
+    ref.first_service_other_starts:
+        rank: 599
+        name: Other building starts allowed while a reachable unserved field waits for its refinery
+        owner: OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.RefFirstService01.cs:BaseBuilderBotModuleCA
+        knob: ref.first_service_other_starts
+        bounds: min=1,max=4,safety_floor=1,unit=starts
+        prior: 2
+        feature_schema: S.ref_first_service_s2,E.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: ref_first_service_01
+        state: frozen_until_training_gate
+        activation_note: Use reachable first-service wait and refinery survival as evidence before enabling credit. The reader uses the accepted snapshot and a prior of 2.
+    field.dist_base_cells:
+        rank: 512
+        name: Distance base of the field score in cells; a larger base makes the way to a field count less against its value (FIELD-ORDER-VALUE-01, ablation row field_order_value_01)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.FieldOrder.cs:ExpansionPlannerBotModule; OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/FieldScoreCA.cs:FieldScoreCA
+        knob: FieldOrderDistBaseCells
+        bounds: min=2,max=40,safety_floor=2,unit=cells
+        prior: 10
+        feature_schema: S.income,S.refinery_count,M.field_value,M.field_distance,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: field_order_value_01
+        state: frozen_until_training_gate
+        activation_note: The row field_order records each choice with its score parts and the runner-up; no credit is fed to the fitter yet. Signal to build - income per refinery in the 3,000 ticks after it stands.
+    field.stock_half_value:
+        rank: 513
+        name: Full stock of a resource patch (credits) at which its field score counts half; smaller means small rich fields are taken sooner (FIELD-ORDER-VALUE-01)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.FieldOrder.cs:ExpansionPlannerBotModule; OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/FieldScoreCA.cs:FieldScoreCA
+        knob: FieldOrderStockHalfValue
+        bounds: min=2000,max=200000,safety_floor=2000,unit=credits
+        prior: 20000
+        feature_schema: S.income,S.refinery_count,M.field_value,M.field_stock,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: field_order_value_01
+        state: frozen_until_training_gate
+        activation_note: Same signal as field.dist_base_cells. The stock is the full authored patch; the live, seen stock joins in stage S2.
+    field.danger_half_value:
+        rank: 514
+        name: Remembered enemy value (credits) at a field at which its field score counts half; smaller means the bot avoids a watched field sooner (FIELD-ORDER-VALUE-01)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.FieldOrder.cs:ExpansionPlannerBotModule; OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/FieldScoreCA.cs:FieldScoreCA
+        knob: FieldOrderDangerHalfValue
+        bounds: min=200,max=20000,safety_floor=200,unit=credits
+        prior: 2000
+        feature_schema: S.income,E.observed_local_threat,M.field_value,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: field_order_value_01
+        state: frozen_until_training_gate
+        activation_note: Signal to build - refineries lost within 3,000 ticks of standing, against the threat read at the choice. The unit is credits of remembered enemy value (army and defences of the region).
+    slave_miner.cells_per_miner:
+        rank: 517
+        name: Resource cells of a field for each mobile refinery it takes; smaller puts more of them at a big field (SLAVE-MINER-SPREAD-01)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.SlaveMinerField01.cs:ExpansionPlannerBotModule
+        knob: slave_miner.cells_per_miner
+        bounds: min=10,max=200,safety_floor=10,unit=cells
+        prior: 40
+        feature_schema: S.income,S.refinery_count,M.field_value,M.field_stock,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: slave_miner_spread_01
+        state: frozen_until_training_gate
+        activation_note: The row miner_goal records the number a field takes (capacity); no credit is fed to the fitter yet. Signal to build - income per mobile refinery in the 3,000 ticks after it deploys.
+    aa.seen_air_gain_pct:
+        rank: 509
+        name: Own anti-air defence value wanted, in percent of the remembered enemy air value (AA-SEEN-AIR-01, SMART-B4; ablation row aa_seen_air_01)
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.AaSeenAir01.cs:BaseBuilderQueueManagerCA; AaSeenAirCA.cs:AaSeenAirCA
+        knob: aa.seen_air_gain_pct
+        bounds: min=0,max=400,safety_floor=0,unit=pct
+        prior: 25
+        feature_schema: S.static_defence_value,E.seen_air_value,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: aa_seen_air_01
+        state: frozen_until_training_gate
+        activation_note: The row bb_aa_seen records the need; no credit is fed to the fitter yet. Signal to build - value lost to aircraft per 1,000 ticks after the first sighting.
+    target.power_weight_permille:
+        rank: 510
+        name: Weight of seen power-drawing defences against seen power plants; at or above the plants' value a ground attack squad picks the plants first (POWER-TARGET-01, SMART-B4; ablation row power_target_01). 0 = never.
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.PowerTarget.cs:SquadManagerBotModuleCA; PowerTargetCA.cs:PowerTargetCA; RefineryLearn.cs:RefineryLearn
+        knob: PowerTargetWeightPermille
+        bounds: min=0,max=4000,safety_floor=0,unit=permille
+        prior: 0
+        shift: 1000
+        bounds_permille: [1000, 5000]
+        feature_schema: E.seen_powered_defence_value,E.seen_generator_value,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: power_target_01
+        state: frozen_until_training_gate
+        activation_note: At weight 0 the choice never fires, so there is no outcome to learn from. Unfreeze needs a shadow row (a seen power plant would have won at weight 1000) and a ruled small start weight.
+    ahead.defence_won_kill_value:
+        rank: 499
+        name: Enemy value seen destroyed near a defended base before the team counter-attacks (SMART-B1-DEFENCE-WON-01, ablation row sq_ahead_defence_won)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.DefenceWon.cs:SquadManagerBotModuleCA; Squads/AllInAhead.cs:AllInAhead
+        knob: ahead.defence_won_kill_value
+        bounds: min=500,max=20000,safety_floor=500,unit=value
+        prior: 3000
+        feature_schema: S.defence_won_rows,E.seen_destroyed_value,E.seen_army_value,M.outcome,personality
+        credit_metric: defence_counter_net_ratio
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sq_ahead_defence_won
+        state: frozen_until_training_gate
+        activation_note: The outcome row is defence_won_result (value sent, killed, lost); no credit is fed to the fitter yet. The training gate sets the state to wired once a signal exists.
+    ahead.defence_won_ratio_pct:
+        rank: 500
+        name: Own army against the attackers last seen leaving, in percent, before the team counter-attacks (SMART-B1-DEFENCE-WON-01, ablation row sq_ahead_defence_won)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.DefenceWon.cs:SquadManagerBotModuleCA; Squads/AllInAhead.cs:AllInAhead
+        knob: ahead.defence_won_ratio_pct
+        bounds: min=100,max=400,safety_floor=100,unit=pct
+        prior: 150
+        feature_schema: S.defence_won_rows,E.seen_destroyed_value,E.seen_army_value,M.outcome,personality
+        credit_metric: defence_counter_net_ratio
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sq_ahead_defence_won
+        state: frozen_until_training_gate
+        activation_note: The outcome row is defence_won_result (value sent, killed, lost); no credit is fed to the fitter yet. The training gate sets the state to wired once a signal exists.
+    ahead.defence_won_window_ticks:
+        rank: 501
+        name: Ticks a kill near a defended base counts toward the counter-attack (SMART-B1-DEFENCE-WON-01, ablation row sq_ahead_defence_won)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.DefenceWon.cs:SquadManagerBotModuleCA; Squads/AllInAhead.cs:AllInAhead
+        knob: ahead.defence_won_window_ticks
+        bounds: min=250,max=4500,safety_floor=250,unit=ticks
+        prior: 1500
+        feature_schema: S.defence_won_rows,E.seen_destroyed_value,E.seen_army_value,M.outcome,personality
+        credit_metric: defence_counter_net_ratio
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sq_ahead_defence_won
+        state: frozen_until_training_gate
+        activation_note: The outcome row is defence_won_result (value sent, killed, lost); no credit is fed to the fitter yet. The training gate sets the state to wired once a signal exists.
+    build_role.eco:
+        rank: 502
+        name: Learned building preference per personality, share weight of the refineries (PERSONALITY-BUILD-01 slice 1, release switch UseRoleWeights)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BuildRoleWeights.cs:BuildRoleWeights
+        knob: build_role.eco
+        bounds: min=700,max=1400,safety_floor=700,unit=permille
+        prior: 1000
+        feature_schema: S.building_starts_by_category,E.army_value,M.outcome,personality
+        credit_metric: build_role_value_ratio
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: No credit is fed to the fitter yet. A weight below 1000 only orders the first copies; it never lowers a share cap. The training gate sets the state to wired once a signal exists.
+    build_role.production:
+        rank: 503
+        name: Learned building preference per personality, share weight of the production buildings (PERSONALITY-BUILD-01 slice 1, release switch UseRoleWeights)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BuildRoleWeights.cs:BuildRoleWeights
+        knob: build_role.production
+        bounds: min=700,max=1400,safety_floor=700,unit=permille
+        prior: 1000
+        feature_schema: S.building_starts_by_category,E.army_value,M.outcome,personality
+        credit_metric: build_role_value_ratio
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: No credit is fed to the fitter yet. A weight below 1000 only orders the first copies; it never lowers a share cap. The training gate sets the state to wired once a signal exists.
+    build_role.tech:
+        rank: 504
+        name: Learned building preference per personality, share weight of the tech buildings (PERSONALITY-BUILD-01 slice 1, release switch UseRoleWeights)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BuildRoleWeights.cs:BuildRoleWeights
+        knob: build_role.tech
+        bounds: min=700,max=1400,safety_floor=700,unit=permille
+        prior: 1000
+        feature_schema: S.building_starts_by_category,E.army_value,M.outcome,personality
+        credit_metric: build_role_value_ratio
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: No credit is fed to the fitter yet. A weight below 1000 only orders the first copies; it never lowers a share cap. The training gate sets the state to wired once a signal exists.
+    build_role.defence:
+        rank: 505
+        name: Learned building preference per personality, share weight of the defences (PERSONALITY-BUILD-01 slice 1, release switch UseRoleWeights)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BuildRoleWeights.cs:BuildRoleWeights
+        knob: build_role.defence
+        bounds: min=700,max=1400,safety_floor=700,unit=permille
+        prior: 1000
+        feature_schema: S.building_starts_by_category,E.army_value,M.outcome,personality
+        credit_metric: build_role_value_ratio
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: No credit is fed to the fitter yet. A weight below 1000 only orders the first copies; it never lowers a share cap. The training gate sets the state to wired once a signal exists.
+    build_role.superweapon:
+        rank: 506
+        name: Learned building preference per personality, share weight of the superweapons (PERSONALITY-BUILD-01 slice 1, release switch UseRoleWeights)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BuildRoleWeights.cs:BuildRoleWeights
+        knob: build_role.superweapon
+        bounds: min=700,max=1400,safety_floor=700,unit=permille
+        prior: 1000
+        feature_schema: S.building_starts_by_category,E.army_value,M.outcome,personality
+        credit_metric: build_role_value_ratio
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: No credit is fed to the fitter yet. A weight below 1000 only orders the first copies; it never lowers a share cap. The training gate sets the state to wired once a signal exists.
+    relief.travel_ratio_pct:
+        rank: 525
+        name: Minimum ally travel relative to a relief strike in percent
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.ReliefStrike.cs:SquadManagerBotModuleCA
+        knob: relief.travel_ratio_pct
+        bounds: min=100,max=400,safety_floor=100,unit=pct
+        prior: 150
+        feature_schema: S.tl_defend_team,E.seen_army_value,M.outcome,personality
+        credit_metric: relief_strike_outcome
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: tl_relief_strike
+        state: frozen_until_training_gate
+        activation_note: Dispatch outcomes only. No credit to the counter trigger.
+    ts.repeat_wait_ticks:
+        rank: 560
+        name: Delay before next raid
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: ts.repeat_wait_ticks
+        bounds: min=500,max=9000,safety_floor=500,unit=ticks
+        prior: 1500
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    ts.repeat_backoff_pct:
+        rank: 561
+        name: Delay multiplier on raid loss
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: ts.repeat_backoff_pct
+        bounds: min=100,max=400,safety_floor=100,unit=pct
+        prior: 200
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.unit_w_speed:
+        rank: 562
+        name: Raid weight for speed
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: raid.unit_w_speed
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 300
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.unit_w_cloak:
+        rank: 563
+        name: Raid weight for cloak
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: raid.unit_w_cloak
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 300
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.unit_w_damage:
+        rank: 564
+        name: Raid weight for damage
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: raid.unit_w_damage
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 300
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.unit_w_cost:
+        rank: 565
+        name: Raid weight for cost
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: raid.unit_w_cost
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 100
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.unit_score_floor:
+        rank: 566
+        name: Minimum role score
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: raid.unit_score_floor
+        bounds: min=0,max=900,safety_floor=0,unit=permille
+        prior: 100
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    ts.min_units:
+        rank: 567
+        name: Minimum group size for a repeat raid
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: ts.min_units
+        bounds: min=3,max=8,safety_floor=3,unit=units
+        prior: 3
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.outpost_min_cells:
+        rank: 568
+        name: Outpost distance from public starts
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: raid.outpost_min_cells
+        bounds: min=1,max=100,safety_floor=1,unit=cells
+        prior: 20
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.target_threat_bar:
+        rank: 569
+        name: Maximum threat on a raid leg or site
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: raid.target_threat_bar
+        bounds: min=0,max=4000,safety_floor=0,unit=credits
+        prior: 1000
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.growth_pct_per_min:
+        rank: 578
+        name: Raid group growth per normal minute
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: raid.growth_pct_per_min
+        bounds: min=0,max=50,safety_floor=0,unit=pct
+        prior: 10
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    har.fight_ratio_pct:
+        rank: 570
+        name: Fight while strong
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.HitAndRun.cs:SquadManagerBotModuleCA
+        knob: har.fight_ratio_pct
+        bounds: min=20,max=150,safety_floor=20,unit=pct
+        prior: 60
+        feature_schema: S.hit_and_run_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_strike_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: hit_and_run_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    har.return_ratio_pct:
+        rank: 571
+        name: Reenter below fight threshold
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.HitAndRun.cs:SquadManagerBotModuleCA
+        knob: har.return_ratio_pct
+        bounds: min=10,max=100,safety_floor=10,unit=pct
+        prior: 40
+        feature_schema: S.hit_and_run_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_strike_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: hit_and_run_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    har.lead_ticks:
+        rank: 572
+        name: Escape lead time
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.HitAndRun.cs:SquadManagerBotModuleCA
+        knob: har.lead_ticks
+        bounds: min=25,max=300,safety_floor=25,unit=ticks
+        prior: 75
+        feature_schema: S.hit_and_run_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_strike_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: hit_and_run_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    har.contact_horizon_ticks:
+        rank: 573
+        name: Seen defender contact horizon
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.HitAndRun.cs:SquadManagerBotModuleCA
+        knob: har.contact_horizon_ticks
+        bounds: min=100,max=900,safety_floor=100,unit=ticks
+        prior: 300
+        feature_schema: S.hit_and_run_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_strike_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: hit_and_run_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    har.wait_ticks:
+        rank: 574
+        name: Wait before a repeat strike
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.HitAndRun.cs:SquadManagerBotModuleCA
+        knob: har.wait_ticks
+        bounds: min=150,max=3000,safety_floor=150,unit=ticks
+        prior: 500
+        feature_schema: S.hit_and_run_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_strike_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: hit_and_run_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    har.repair_health_pct:
+        rank: 575
+        name: Repair at wait anchor
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.HitAndRun.cs:SquadManagerBotModuleCA
+        knob: har.repair_health_pct
+        bounds: min=10,max=80,safety_floor=10,unit=pct
+        prior: 40
+        feature_schema: S.hit_and_run_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_strike_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: hit_and_run_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    har.map_age_ticks:
+        rank: 576
+        name: Oldest sight stamp for return
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.HitAndRun.cs:SquadManagerBotModuleCA
+        knob: har.map_age_ticks
+        bounds: min=50,max=1500,safety_floor=50,unit=ticks
+        prior: 250
+        feature_schema: S.hit_and_run_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_strike_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: hit_and_run_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    har.max_strikes:
+        rank: 577
+        name: Maximum strikes per group
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.HitAndRun.cs:SquadManagerBotModuleCA
+        knob: har.max_strikes
+        bounds: min=1,max=10,safety_floor=1,unit=strikes
+        prior: 4
+        feature_schema: S.hit_and_run_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_strike_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: hit_and_run_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    busy.min_share_permille:
+        rank: 580
+        name: Minimum share of remembered army
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ArmyBusySnapshot.cs:ArmyBusySnapshot
+        knob: busy.min_share_permille
+        bounds: min=300,max=900,safety_floor=300,unit=permille
+        prior: 500
+        feature_schema: S.army_busy_fact_01,E.seen_army_value,M.outcome,personality
+        credit_metric: army_busy_shadow
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: army_busy_fact_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    busy.min_value:
+        rank: 581
+        name: Minimum observed group value
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ArmyBusySnapshot.cs:ArmyBusySnapshot
+        knob: busy.min_value
+        bounds: min=500,max=6000,safety_floor=500,unit=credits
+        prior: 1500
+        feature_schema: S.army_busy_fact_01,E.seen_army_value,M.outcome,personality
+        credit_metric: army_busy_shadow
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: army_busy_fact_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    busy.max_age_ticks:
+        rank: 582
+        name: Maximum age of observed group
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ArmyBusySnapshot.cs:ArmyBusySnapshot
+        knob: busy.max_age_ticks
+        bounds: min=150,max=900,safety_floor=150,unit=ticks
+        prior: 300
+        feature_schema: S.army_busy_fact_01,E.seen_army_value,M.outcome,personality
+        credit_metric: army_busy_shadow
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: army_busy_fact_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    busy.contact_share_pct:
+        rank: 583
+        name: Friendly value required for contact
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ArmyBusySnapshot.cs:ArmyBusySnapshot
+        knob: busy.contact_share_pct
+        bounds: min=10,max=100,safety_floor=10,unit=pct
+        prior: 30
+        feature_schema: S.army_busy_fact_01,E.seen_army_value,M.outcome,personality
+        credit_metric: army_busy_shadow
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: army_busy_fact_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    busy.hold_ticks:
+        rank: 587
+        name: Time within the same contact radius
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ArmyBusySnapshot.cs:ArmyBusySnapshot
+        knob: busy.hold_ticks
+        bounds: min=150,max=1500,safety_floor=150,unit=ticks
+        prior: 300
+        feature_schema: S.army_busy_fact_01,E.seen_army_value,M.outcome,personality
+        credit_metric: army_busy_shadow
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: army_busy_fact_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    busy.contact_cells:
+        rank: 588
+        name: Contact and stationary radius
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ArmyBusySnapshot.cs:ArmyBusySnapshot
+        knob: busy.contact_cells
+        bounds: min=6,max=30,safety_floor=6,unit=cells
+        prior: 12
+        feature_schema: S.army_busy_fact_01,E.seen_army_value,M.outcome,personality
+        credit_metric: army_busy_shadow
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: army_busy_fact_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    ref2.hold_max_ticks:
+        rank: 596
+        name: Longest time one refinery hold blocks other new building starts (REF2-FIRST-HOLD-02)
+        owner: OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.Ref2Hold02.cs:BaseBuilderBotModuleCA
+        knob: ref2.hold_max_ticks
+        bounds: min=250,max=6000,safety_floor=250,unit=ticks
+        prior: 1500
+        feature_schema: S.income,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: ref2_hold_02
+        state: frozen_until_training_gate
+        activation_note: Frozen until the training gate; no credit signal is built yet.
+    wave.start_bar_permille:
+        rank: 494
+        name: Start bar of an attack wave in a 1v1, in permille of the difficulty line's unit and value bars (ATTACK-BAR-LEARNED-01, ablation row wave_bar_learned)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.WaveStartBar.cs:SquadManagerBotModuleCA; BotModuleLogic/WaveStartBar.cs:WaveStartBar
+        knob: wave.start_bar_permille
+        bounds: min=500,max=1250,safety_floor=500,unit=permille
+        prior: 750
+        feature_schema: S.attack_bar_rows,S.launch_units,S.launch_value,E.seen_army_value,M.outcome,personality
+        credit_metric: wave_survival_sign
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: wave_bar_learned
+        state: frozen_until_training_gate
+        activation_note: The credit is built (SquadManagerBotModuleCA.WaveCredit.cs, event floor 3; a wiped wave raises, a wave at 80 percent or more alive lowers). The training gate sets the state to wired.
+    yard.cancel_wait_ticks:
+        rank: 516
+        name: Ticks a running factory item may still need before a bot with no yard and no MCV cancels it for the MCV; smaller means it cancels sooner (YARD-RECOVERY-01)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.YardRecovery01.cs:UnitBuilderBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/YardRecoveryCA.cs:YardRecoveryCA
+        knob: YardCancelWaitTicks
+        bounds: min=0,max=1500,safety_floor=0,unit=ticks
+        prior: 250
+        feature_schema: S.income,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: yard_cancel_head_01
+        state: frozen_until_training_gate
+        activation_note: The row yard_cancel_head records each cancel with its refund, the ticks left and the wait. Signal to build - ticks from the yard loss to the next standing yard.
+    push.reinforce_min_units:
+        rank: 518
+        name: Smallest group of idle units (pool plus the guard's spare units) that follows a running push below the bar for starting a wave (PUSH-REINFORCE-01, ablation row push_reinforce_01)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.PushReinforce.cs:SquadManagerBotModuleCA; PushReinforceCA.cs:PushReinforceCA
+        knob: TeamLeadJoinMinUnits
+        bounds: min=2,max=12,safety_floor=2,unit=units
+        prior: 3
+        feature_schema: S.army_value,S.own_army_value,E.seen_army_value,M.pressure_outcome,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: push_reinforce_01
+        state: frozen_until_training_gate
+        activation_note: The prior is the join floor of a team order (TeamLeadJoinMinUnits). The row push_reinforce records every verdict; signal to build - value lost by a sent group before it reached the blob, against the damage the order did after the send.
+    field.crawl_value_weight_pct:
+        rank: 520
+        name: Weight of the resource value in the worth of a field for the crawl, in percent; 0 means the crawl counts cells only, 100 means the value of one unit, the income per harvester load (FIELD-ORDER-VALUE-01 S2a)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.FieldWorth.cs:ExpansionPlannerBotModule; OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/FieldScoreCA.cs:FieldScoreCA
+        knob: FieldOrderCrawlWeightPercent
+        bounds: min=0,max=200,safety_floor=0,unit=percent
+        prior: 100
+        feature_schema: S.income,M.field_value,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: field_order_crawl_01
+        state: frozen_until_training_gate
+        activation_note: Signal to build - income per tick 3,000 ticks after a crawl goal was reached, against the worth it was picked with. The existing field score rows show the worth in their value field.
+    guard.draft_margin_pct:
+        rank: 522
+        name: Margin over the value a defence channel carries up to which the home guard is filled from the idle pool (TEAM-REPUSH-01, ablation row guard_draft_sized_01)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.GuardDraft.cs:SquadManagerBotModuleCA; BotModuleLogic/GuardDraftCA.cs:GuardDraftCA
+        knob: GuardDraftMarginPercent
+        bounds: min=100,max=400,safety_floor=100,unit=percent
+        prior: 150
+        feature_schema: S.army_value,S.own_army_value,E.seen_army_value,M.pressure_outcome,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: guard_draft_sized_01
+        state: frozen_until_training_gate
+        activation_note: The prior is the arbiter defend margin (ArbiterDefendMarginPercent 150). The row guard_draft records every sized pass; signal to build - value of own buildings lost at a guarded point while units were left free, against the value those free units did in a team order.
+    finish.lead_ratio_pct:
+        rank: 519
+        name: Own team army as a percentage of the seen enemy army plus defence from which the leader drops the waits between waves (FINISH-LEAD-01, ablation row finish_lead_01)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.FinishLead.cs:SquadManagerBotModuleCA; BotModuleLogic/FinishLeadCA.cs:FinishLeadCA
+        knob: FinishLeadRatioPercent
+        bounds: min=150,max=800,safety_floor=150,unit=percent
+        prior: 300
+        feature_schema: S.army_value,S.own_army_value,E.seen_army_value,M.pressure_outcome,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: finish_lead_01
+        state: frozen_until_training_gate
+        activation_note: The prior is three times the seen enemy army plus defence. The row finish_lead records every dropped wait (order, wait, own, enemy, defence, pct); signal to build - value lost by a wave that pushed with a dropped wait, against the ticks from that push to the end of the game

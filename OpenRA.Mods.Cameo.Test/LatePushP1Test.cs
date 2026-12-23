@@ -429,8 +429,8 @@ namespace OpenRA.Mods.Cameo.Test
 			// The free-army definition of the join pass is the one of the blob.
 			var free = RepoFile(Bots + "SquadManagerBotModuleCA.LatePushBars.cs");
 			var freeBody = Between(free, "int LatePushFreeUnits()", "// The share of the eligible army one order commits now");
-			Assert.That(blob, Does.Contain("unitsHangingAroundTheBase.Count(TeamLeadJoinable) : unitsHangingAroundTheBase.Count"));
-			Assert.That(freeBody, Does.Contain("if (TeamLeadJoinable(u))"));
+			Assert.That(blob, Does.Contain("unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) : unitsHangingAroundTheBase.Count"));
+			Assert.That(freeBody, Does.Contain("if (TeamLeadJoinableRead(u))"));
 			Assert.That(freeBody, Does.Contain("units = unitsHangingAroundTheBase.Count;"));
 			Assert.That(freeBody, Does.Contain("if (TeamLeadWaveSquad(s))\n\t\t\t\t\tunits += s.Units.Count;"));
 

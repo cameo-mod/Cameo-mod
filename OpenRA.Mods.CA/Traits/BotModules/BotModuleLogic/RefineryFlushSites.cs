@@ -98,6 +98,7 @@ namespace OpenRA.Mods.CA.Traits
 			public bool HasFinished;
 			public RefineryFlushVerdict Finished;
 			public bool FinishedCapped;
+			public int FinishedCandidates;
 			public int ReplansWithoutVerdict;
 			public int Rescans;
 			public int LastSeenReplan;
@@ -109,6 +110,12 @@ namespace OpenRA.Mods.CA.Traits
 		CVec footprintMax;
 		int footprintExtent;
 		int replan;
+
+		/// <summary>REFINERY-FIRST-01 (row ref_flush_empty_01), set by the planner at each pass: a finished None of a field with no candidate at all is no proof and reads Pending.</summary>
+		public bool EmptyIsPending;
+
+		/// <summary>True = this finished verdict comes from an empty candidate list: nothing was tested, so nothing was proven. `candidates` = the list size when the scan finished.</summary>
+		public static bool EmptyNone(bool on, RefineryFlushVerdict finished, int candidates) => on && finished == RefineryFlushVerdict.None && candidates == 0;
 
 		/// <summary>The refinery type the cache was built for. A different type drops every entry (the footprint and the docks differ).</summary>
 		public string RefineryType { get; private set; }
@@ -273,6 +280,7 @@ namespace OpenRA.Mods.CA.Traits
 				e.HasFinished = true;
 				e.Finished = placeable ? RefineryFlushVerdict.Placeable : RefineryFlushVerdict.None;
 				e.FinishedCapped = e.Capped;
+				e.FinishedCandidates = e.Candidates.Count;
 				e.ReplansWithoutVerdict = 0;
 			}
 			else if (!e.HasFinished)
@@ -349,7 +357,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>The last finished verdict of field `key` (Pending before the first finished scan).</summary>
 		public RefineryFlushVerdict Verdict(long key, out bool capped)
 		{
-			if (entries.TryGetValue(key, out var e) && e.HasFinished)
+			if (entries.TryGetValue(key, out var e) && e.HasFinished && !EmptyNone(EmptyIsPending, e.Finished, e.FinishedCandidates))
 			{
 				capped = e.Finished == RefineryFlushVerdict.None && e.FinishedCapped;
 				return e.Finished;
@@ -387,6 +395,8 @@ namespace OpenRA.Mods.CA.Traits
 			readonly int height;
 			readonly int[] dist;
 
+			// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
+			[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
 			public NearDistance(IReadOnlyList<CPos> tiles, int reach)
 			{
 				if (tiles.Count == 0 || reach < 0)

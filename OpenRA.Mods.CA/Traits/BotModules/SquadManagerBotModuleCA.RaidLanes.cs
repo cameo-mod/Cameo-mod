@@ -93,10 +93,10 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>One raid that took a lane: who, when, and the lane's buckets (the geometry allies compare their own lanes with).</summary>
-		readonly record struct RaidLaneUse(Player Owner, int Tick, int[] Buckets);
+		internal readonly record struct RaidLaneUse(Player Owner, int Tick, int[] Buckets);
 
 		/// <summary>The per-World raid board (team hivemind channel for raids): every seat publishes its own lane uses; a seat reads its own and its allies'.</summary>
-		sealed class RaidLaneBoard
+		internal sealed class RaidLaneBoard
 		{
 			public readonly List<RaidLaneUse> Uses = new();
 		}
@@ -308,12 +308,20 @@ namespace OpenRA.Mods.CA.Traits
 			return sum;
 		}
 
+		// Recency is already sampled into each candidate. The caller owns the sole commit.
+		public static int PickSneakLane(IReadOnlyList<RaidLanes.Features> candidates, RaidLanes.Priors priors,
+			Func<int, int> draw, out double[] probabilities)
+		{
+			probabilities = RaidLanes.Probabilities(candidates, priors);
+			return RaidLanes.Pick(probabilities, draw);
+		}
+
 		/// <summary>The own and allied raid recency of a lane: every board use, weighted by its bucket overlap with the lane and decayed by its age. Enemy uses are never read.</summary>
-		(double Own, double Ally) RaidLaneRecency(int[] buckets, int now)
+		(double Own, double Ally) RaidLaneRecency(int[] buckets, int now, RaidLaneBoard board = null)
 		{
 			double own = 0;
 			double ally = 0;
-			if (!RaidLaneBoards.TryGetValue(World, out var board))
+			if (board == null && !RaidLaneBoards.TryGetValue(World, out board))
 				return (own, ally);
 
 			foreach (var use in board.Uses)
@@ -333,9 +341,9 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>Publishes one lane use on the per-World board; uses older than eight half-lives are dropped.</summary>
-		void RaidLaneRecordUse(int[] buckets, int now)
+		void RaidLaneRecordUse(int[] buckets, int now, RaidLaneBoard board = null)
 		{
-			var board = RaidLaneBoards.GetValue(World, _ => new RaidLaneBoard());
+			board ??= RaidLaneBoards.GetValue(World, _ => new RaidLaneBoard());
 			var horizon = 8L * Math.Max(1, Info.RaidLaneRecencyHalfLifeTicks);
 			board.Uses.RemoveAll(u => now - u.Tick > horizon);
 			board.Uses.Add(new RaidLaneUse(Player, now, buckets));
@@ -468,7 +476,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// and the static lanes toward the destination's enemy start whose edge fraction is at least the RaidLaneSneakEdgeMinPct prior and that do not repeat either arc. Null = the
 		/// caller keeps the old ChooseArc. Replaces ChooseArc's tie rule (zero exposure on both arcs: the shorter, then forward, every game).
 		/// </summary>
-		internal List<TankSneak.Pt> RaidLanesSneakArc(IReadOnlyList<TankSneak.Pt> ring, int from, int to, CPos leaderCell, CPos dest)
+		internal List<TankSneak.Pt> RaidLanesSneakArc(IReadOnlyList<TankSneak.Pt> ring, int from, int to, CPos leaderCell, CPos dest, EngineerJourney journey = null)
 		{
 			var forward = TankSneak.Arc(ring, from, to, true);
 			if (forward.Count == 0)
@@ -535,20 +543,21 @@ namespace OpenRA.Mods.CA.Traits
 			var features = new List<RaidLanes.Features>(options.Count);
 			for (var k = 0; k < options.Count; k++)
 			{
-				var (own, ally) = RaidLaneRecency(buckets[k], now);
+				var (own, ally) = RaidLaneRecency(buckets[k], now, journey?.History);
 				var edge = RaidLanes.EdgeFraction(dense[k], b.Left, b.Top, b.Right, b.Bottom, Info.RaidLaneEdgeCells);
 
 				// TODO(HARASS-LANES S3): mainOverlap reads 0 until the main army's last route is recorded.
 				features.Add(new RaidLanes.Features(lenRatio[k], edge, exposure[k], 0.0, own, ally));
 			}
 
-			var probabilities = RaidLanes.Probabilities(features, RaidLanePriors());
-			var choice = RaidLanes.Pick(probabilities, n => BotRng.For(Player, nameof(RaidLanes)).Next(n));
+			Func<int, int> draw = journey == null ? n => BotRng.For(Player, nameof(RaidLanes)).Next(n) : journey.Draw;
+			var choice = PickSneakLane(features, RaidLanePriors(), draw, out var probabilities);
 			if (choice < 0)
 				return null;
 
-			RaidLaneRecordUse(buckets[choice], now);
-			RaidLaneRow("TankSneak", 0, enemyStart, options.Count, choice, choice, features[choice], probabilities);
+			RaidLaneRecordUse(buckets[choice], now, journey?.History);
+			if (journey == null)
+				RaidLaneRow("TankSneak", 0, enemyStart, options.Count, choice, choice, features[choice], probabilities);
 
 			var chosen = options[choice];
 			var result = new List<TankSneak.Pt>(chosen.Length);

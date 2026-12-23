@@ -590,10 +590,13 @@ namespace OpenRA.Mods.Common.Traits
 			ClearDefenseIncidents();
 			missionsByActorId.Clear();
 			currentMissions.Clear();
-			FransBotLog.BotDebug(world,
-				"{0}: FransGeneral FAN-RECON MISSION model active: up to {1} RECON, {2} RAID and {3} SECURE opportunities on a {4}-mission board. DEFEND incidents keep stable MissionId auction identity while the visible representative may change. SECURE strategic objects are ore/gem mines plus remembered enemy FACTs; Ground SECURE creates territorial anchors, Air/Sea keep domain CLEAR memory, and ExpansionManager consumes raw RECON/SECURE intel handoff without General computing MCV feasibility. RAID ETA recheck + RETREAT cooldown remain {5}/{6} WT margins; stationary building RAID snapshots may remain fair remembered opportunities for up to {7} WT after vision is lost, while mobile RAID targets remain visible-only.",
-				player, Info.MaximumActiveReconMissions, Info.MaximumActiveRaidMissions, Info.MaximumActiveSecureMissions, Info.MaximumPublishedMissions,
-				Info.RaidPostEtaRecheckMarginTicks, Info.RaidRetreatCooldownTicks, Info.RaidRememberedBuildingLifetimeTicks);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: FransGeneral FAN-RECON MISSION model active: up to {1} RECON, {2} RAID and {3} SECURE opportunities on a {4}-mission board. DEFEND incidents keep stable MissionId auction identity while the visible representative may change. SECURE strategic objects are ore/gem mines plus remembered enemy FACTs; Ground SECURE creates territorial anchors, Air/Sea keep domain CLEAR memory, and ExpansionManager consumes raw RECON/SECURE intel handoff without General computing MCV feasibility. RAID ETA recheck + RETREAT cooldown remain {5}/{6} WT margins; stationary building RAID snapshots may remain fair remembered opportunities for up to {7} WT after vision is lost, while mobile RAID targets remain visible-only.",
+					player, Info.MaximumActiveReconMissions, Info.MaximumActiveRaidMissions, Info.MaximumActiveSecureMissions, Info.MaximumPublishedMissions,
+					Info.RaidPostEtaRecheckMarginTicks, Info.RaidRetreatCooldownTicks, Info.RaidRememberedBuildingLifetimeTicks);
 		}
 
 		protected override void TraitDisabled(Actor self)
@@ -704,8 +707,9 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				var steps = string.Join(", ", scanSteps.OrderByDescending(kv => kv.Value.Ticks).Take(10)
 					.Select(kv => FormattableString.Invariant($"{kv.Key}={kv.Value.Ticks * 1000.0 / Stopwatch.Frequency:0.0}ms/{kv.Value.Calls}c")));
-				OpenRA.Log.Write("debug", FormattableString.Invariant(
-					$"[FRANS-SCAN-SPIKE][WT {world.WorldTick}] seat={player.InternalName}#{player.PlayerActor.ActorID} total={totalMs:0.0} ms contacts={combatIntelService.EnemyCombatContacts.Count} missions={currentMissions.Count} {gc.Since()} steps(inclusive): {steps}"));
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					OpenRA.Log.Write("debug", FormattableString.Invariant(
+						$"[FRANS-SCAN-SPIKE][WT {world.WorldTick}] seat={player.InternalName}#{player.PlayerActor.ActorID} total={totalMs:0.0} ms contacts={combatIntelService.EnemyCombatContacts.Count} missions={currentMissions.Count} {gc.Since()} steps(inclusive): {steps}"));
 			}
 
 			scanSteps.Clear();
@@ -784,10 +788,13 @@ namespace OpenRA.Mods.Common.Traits
 					defendIncidentAssetValues[attacker.ActorID] = Math.Max(replacedAssetValue, defendedAssetPriority);
 					defendIncidentLastAssessmentTicks[attacker.ActorID] = world.WorldTick;
 					lastPublishedWorldTick = -1;
-					FransBotLog.BotDebug(world,
-						"{0}: GENERAL merges local defense pressure and changes incident representative {1} {2} -> {3} {4} at {5}; stable DEFEND MissionId {6}, priority {7}, memory through WT {8}.",
-						player, oldType, existingId, attacker.Info.Name, attacker.ActorID, attacker.Location, stableMissionId,
-						defendTargetPriority[attacker.ActorID], until);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: GENERAL merges local defense pressure and changes incident representative {1} {2} -> {3} {4} at {5}; stable DEFEND MissionId {6}, priority {7}, memory through WT {8}.",
+							player, oldType, existingId, attacker.Info.Name, attacker.ActorID, attacker.Location, stableMissionId,
+							defendTargetPriority[attacker.ActorID], until);
 					return;
 				}
 
@@ -817,10 +824,13 @@ namespace OpenRA.Mods.Common.Traits
 			var defendMissionId = EnsureDefenseIncidentMissionId(attacker.ActorID);
 			lastPublishedWorldTick = -1;
 			var defendIntel = BuildSiteIntel(attacker.Location, Info.DefenseClusterRadius, Info.DefenseMemoryTicks, attacker);
-			FransBotLog.BotDebug(world,
-				"{0}: GENERAL publishes MISSION DEFEND at {1}, representative {2} {3}, stable MissionId {11}, priority {4}; raw SiteIntel [{5}]. Trigger: observed attack on owned {6} {7}; visible pressure {8} from {9} mobile threat(s), memory through WT {10}.",
-				player, attacker.Location, attacker.Info.Name, attacker.ActorID, defensePriority, FormatSiteIntelForLog(defendIntel),
-				self.Info.Name, self.ActorID, visiblePressure, mobileThreats, until, defendMissionId);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: GENERAL publishes MISSION DEFEND at {1}, representative {2} {3}, stable MissionId {11}, priority {4}; raw SiteIntel [{5}]. Trigger: observed attack on owned {6} {7}; visible pressure {8} from {9} mobile threat(s), memory through WT {10}.",
+					player, attacker.Location, attacker.Info.Name, attacker.ActorID, defensePriority, FormatSiteIntelForLog(defendIntel),
+					self.Info.Name, self.ActorID, visiblePressure, mobileThreats, until, defendMissionId);
 		}
 
 		void RecordRaidInterference(Actor attacker)
@@ -834,9 +844,12 @@ namespace OpenRA.Mods.Common.Traits
 
 			var interferenceValue = GetRaidInterferenceValue(attacker.ActorID);
 			var finalUtility = GetRaidMissionPriority(attacker.ActorID, attacker.Location);
-			FransBotLog.BotDebug(world,
-				"{0}: [RAID INTERFERENCE] target={1}#{2} recentHostileAction=0/{3}WT interferenceValue={4} finalUtility={5}.",
-				player, attacker.Info.Name, attacker.ActorID, Info.RaidInterferenceMemoryTicks, interferenceValue, finalUtility);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: [RAID INTERFERENCE] target={1}#{2} recentHostileAction=0/{3}WT interferenceValue={4} finalUtility={5}.",
+					player, attacker.Info.Name, attacker.ActorID, Info.RaidInterferenceMemoryTicks, interferenceValue, finalUtility);
 		}
 
 		public IReadOnlyList<FransMission> CurrentMissions
@@ -888,16 +901,22 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				currentMissions[index] = mission;
 				missionsByActorId[mission.TargetActorId] = mission;
-				FransBotLog.BotDebug(world,
-					"{0}: GENERAL coalesces duplicate target id {1}: {2} priority {3} replaces {4} priority {5}.",
-					player, mission.TargetActorId, mission.Type, mission.StrategicPriority, existingMission.Type, existingMission.StrategicPriority);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GENERAL coalesces duplicate target id {1}: {2} priority {3} replaces {4} priority {5}.",
+						player, mission.TargetActorId, mission.Type, mission.StrategicPriority, existingMission.Type, existingMission.StrategicPriority);
 			}
 			else
 			{
 				missionsByActorId[mission.TargetActorId] = existingMission;
-				FransBotLog.BotDebug(world,
-					"{0}: GENERAL suppresses duplicate target id {1}: keeps {2} priority {3} over {4} priority {5}.",
-					player, mission.TargetActorId, existingMission.Type, existingMission.StrategicPriority, mission.Type, mission.StrategicPriority);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GENERAL suppresses duplicate target id {1}: keeps {2} priority {3} over {4} priority {5}.",
+						player, mission.TargetActorId, existingMission.Type, existingMission.StrategicPriority, mission.Type, mission.StrategicPriority);
 			}
 		}
 
@@ -1001,9 +1020,12 @@ namespace OpenRA.Mods.Common.Traits
 
 			domainSecureClearWorldTick.Remove((requestId, FransCommanderKind.Sea));
 			lastPublishedWorldTick = -1;
-			FransBotLog.BotDebug(world,
-				"{0}: GENERAL opens Sea-only transport-beach SECURE {1} at {2}. Sea may clear/support the destination independently; this is not a Ground territorial SECURE and creates no ANCHOR.",
-				player, requestId, beachCell);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: GENERAL opens Sea-only transport-beach SECURE {1} at {2}. Sea may clear/support the destination independently; this is not a Ground territorial SECURE and creates no ANCHOR.",
+					player, requestId, beachCell);
 		}
 
 		public void ReleaseSeaTransportBeachSecure(uint requestId)
@@ -1012,9 +1034,12 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 			domainSecureClearWorldTick.Remove((requestId, FransCommanderKind.Sea));
 			lastPublishedWorldTick = -1;
-			FransBotLog.BotDebug(world,
-				"{0}: GENERAL closes Sea-only transport-beach SECURE {1}; the GroundTransfer landing wave no longer needs this naval support request.",
-				player, requestId);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: GENERAL closes Sea-only transport-beach SECURE {1}; the GroundTransfer landing wave no longer needs this naval support request.",
+					player, requestId);
 		}
 
 		public bool IsSeaTransportBeachSecureRequested(uint requestId) =>
@@ -1231,9 +1256,12 @@ namespace OpenRA.Mods.Common.Traits
 					$"new LST loss {lostActorId} at {lossCell} moves clear-evidence anchor from {previousEvidenceCell} and resets any pending observed-clear evidence",
 					GetTransportLossDangerEvidenceCount(existing.Incident.LatestLossCell));
 				if (existing.Incident.LossCount == Info.TransportLossSevereLossCount)
-					FransBotLog.BotDebug(world,
-						"{0}: LST-loss SECURE incident {1} escalates to STRATEGIC TRANSPORT CLOSURE after {2} losses. Logistics exclusion expands from {3} to {4} cells and remains closed until this exact incident is genuinely CLEAR; combat Commanders may still enter normally.",
-						player, existing.Id, existing.Incident.LossCount, Info.TransportLossRouteExclusionRadius, GetTransportLossExclusionRadius(existing.Incident.LossCount));
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: LST-loss SECURE incident {1} escalates to STRATEGIC TRANSPORT CLOSURE after {2} losses. Logistics exclusion expands from {3} to {4} cells and remains closed until this exact incident is genuinely CLEAR; combat Commanders may still enter normally.",
+							player, existing.Id, existing.Incident.LossCount, Info.TransportLossRouteExclusionRadius, GetTransportLossExclusionRadius(existing.Incident.LossCount));
 				return;
 			}
 
@@ -1284,13 +1312,16 @@ namespace OpenRA.Mods.Common.Traits
 			var clearHeldFor = incident.ObservedClearSinceWorldTick < 0
 				? 0
 				: Math.Max(0, world.WorldTick - incident.ObservedClearSinceWorldTick);
-			FransBotLog.BotDebug(world,
-				"{0}: [LST-LOSS LIFECYCLE] incident={1} mission={1} sourceActor={2} incidentCell={3} latestLossCell={4} ageWT={5} sinceLastLossWT={6} losses={7} state={8} exclusionActive={9} exclusionRadius={10} owner={11} observedClearWT={12}/{13} dangerEvidence={14} reason={15}.",
-				player, incidentId, incident.LatestLostActorId, incident.Cell, incident.LatestLossCell,
-				Math.Max(0, world.WorldTick - incident.OpenedWorldTick), Math.Max(0, world.WorldTick - incident.LastLossWorldTick),
-				incident.LossCount, state, exclusionActive, GetTransportLossExclusionRadius(incident.LossCount),
-				GetTransportLossSecureOwner(incidentId), clearHeldFor, Info.TransportLossObservedClearHoldTicks,
-				dangerEvidenceCount, reason ?? "unspecified");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: [LST-LOSS LIFECYCLE] incident={1} mission={1} sourceActor={2} incidentCell={3} latestLossCell={4} ageWT={5} sinceLastLossWT={6} losses={7} state={8} exclusionActive={9} exclusionRadius={10} owner={11} observedClearWT={12}/{13} dangerEvidence={14} reason={15}.",
+					player, incidentId, incident.LatestLostActorId, incident.Cell, incident.LatestLossCell,
+					Math.Max(0, world.WorldTick - incident.OpenedWorldTick), Math.Max(0, world.WorldTick - incident.LastLossWorldTick),
+					incident.LossCount, state, exclusionActive, GetTransportLossExclusionRadius(incident.LossCount),
+					GetTransportLossSecureOwner(incidentId), clearHeldFor, Info.TransportLossObservedClearHoldTicks,
+					dangerEvidenceCount, reason ?? "unspecified");
 			incident.NextLifecycleDiagnosticWorldTick = world.WorldTick + Math.Max(Info.ScanInterval, Info.StrategicAssessmentInterval);
 		}
 
@@ -1537,9 +1568,12 @@ namespace OpenRA.Mods.Common.Traits
 				latestGroundAnchorTargetId = candidate.TargetId;
 				latestGroundAnchorPoint = candidate.Point;
 				if (!previousHasAnchor || previousTargetId != candidate.TargetId)
-					FransBotLog.BotDebug(world,
-						"{0}: Ground FORWARD ANCHOR selects territorial SECURE {1} at {2}; fair CombatIntel knows an enemy building or Ground-combat contact within {3} cells. Idle/rebuilt Ground may stage here while that front relevance remains.",
-						player, candidate.TargetId, candidate.Point, Info.SecureRiskAssessmentRadius);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: Ground FORWARD ANCHOR selects territorial SECURE {1} at {2}; fair CombatIntel knows an enemy building or Ground-combat contact within {3} cells. Idle/rebuilt Ground may stage here while that front relevance remains.",
+							player, candidate.TargetId, candidate.Point, Info.SecureRiskAssessmentRadius);
 				return;
 			}
 
@@ -1547,9 +1581,12 @@ namespace OpenRA.Mods.Common.Traits
 			latestGroundAnchorTargetId = 0;
 			latestGroundAnchorPoint = default;
 			if (previousHasAnchor)
-				FransBotLog.BotDebug(world,
-					"{0}: Ground FORWARD ANCHOR releases territorial SECURE {1}; no fair enemy-building/Ground-combat intel remains within {2} cells of any secured territory. Territorial SECURE/MCV permission remains intact, but idle Ground no longer masses there.",
-					player, previousTargetId, Info.SecureRiskAssessmentRadius);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Ground FORWARD ANCHOR releases territorial SECURE {1}; no fair enemy-building/Ground-combat intel remains within {2} cells of any secured territory. Territorial SECURE/MCV permission remains intact, but idle Ground no longer masses there.",
+						player, previousTargetId, Info.SecureRiskAssessmentRadius);
 		}
 
 		bool TryGetNextSecurePoint(out CPos securePoint)
@@ -1630,9 +1667,12 @@ namespace OpenRA.Mods.Common.Traits
 					// only for yet-unassigned Sea bids and is no longer needed after assignment.
 					activeRaidTargets.Remove(id);
 					activeRaidSnapshots.Remove(id);
-					FransBotLog.BotDebug(world,
-						"{0}: GENERAL releases RAID board target {1} after Commander ETA recheck WT {2}: target is no longer currently visible/eligible. The active Commander owns local lost-target RECON/return; General drops the board snapshot now.",
-						player, id, recheckTick);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: GENERAL releases RAID board target {1} after Commander ETA recheck WT {2}: target is no longer currently visible/eligible. The active Commander owns local lost-target RECON/return; General drops the board snapshot now.",
+							player, id, recheckTick);
 					continue;
 				}
 
@@ -1648,9 +1688,12 @@ namespace OpenRA.Mods.Common.Traits
 
 					activeRaidTargets.Remove(id);
 					activeRaidSnapshots.Remove(id);
-					FransBotLog.BotDebug(world,
-						"{0}: GENERAL releases unassigned RAID board target {1}: target is no longer visible/eligible and no fresh remembered stationary-building snapshot remains.",
-						player, id);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: GENERAL releases unassigned RAID board target {1}: target is no longer visible/eligible and no fresh remembered stationary-building snapshot remains.",
+							player, id);
 					continue;
 				}
 
@@ -1659,9 +1702,12 @@ namespace OpenRA.Mods.Common.Traits
 					activeRaidTargets.Remove(id);
 					activeRaidSnapshots.Remove(id);
 					raidTargetCooldownUntil[id] = world.WorldTick + Info.RaidNoBidBackoffTicks;
-					FransBotLog.BotDebug(world,
-						"{0}: GENERAL backs off visible RAID target {1} after {2} WT with no winning Commander MISSION; short publication backoff through WT {3}.",
-						player, id, Info.RaidNoBidBackoffTicks, raidTargetCooldownUntil[id]);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: GENERAL backs off visible RAID target {1} after {2} WT with no winning Commander MISSION; short publication backoff through WT {3}.",
+							player, id, Info.RaidNoBidBackoffTicks, raidTargetCooldownUntil[id]);
 				}
 			}
 
@@ -1697,10 +1743,13 @@ namespace OpenRA.Mods.Common.Traits
 				var rawIntel = BuildSiteIntel(chosen.Target.Location, Info.RaidSiteIntelRadius, Info.RaidIntelFreshTicks, chosen.Target);
 				activeRaidSnapshots[chosen.Target.ActorID] = new FransMission(chosen.Target, chosen.Target.ActorID, chosen.Target.Info.Name, chosen.Target.Owner, chosen.Target.Location, false,
 					chosen.Target.Info.HasTraitInfo<BuildingInfo>(), rawIntel, FransMissionType.Raid, GetRaidMissionPriority(chosen.Target.ActorID, chosen.Target.Location), world.WorldTick);
-				FransBotLog.BotDebug(world,
-					"{0}: GENERAL publishes MISSION RAID target {1} {2} at {3}: HP snapshot {4}, strategic value {5}, fresh site samples {6}/9, priority {7}; raw SiteIntel [{8}]. General utility may include SECURE proximity and decaying recent-hostile-action value; Commander doctrine still ranks target types.",
-					player, chosen.Target.Info.Name, chosen.Target.ActorID, chosen.Target.Location, chosen.Hp, chosen.Value,
-					chosen.FreshSamples, chosen.Priority, FormatSiteIntelForLog(rawIntel));
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GENERAL publishes MISSION RAID target {1} {2} at {3}: HP snapshot {4}, strategic value {5}, fresh site samples {6}/9, priority {7}; raw SiteIntel [{8}]. General utility may include SECURE proximity and decaying recent-hostile-action value; Commander doctrine still ranks target types.",
+						player, chosen.Target.Info.Name, chosen.Target.ActorID, chosen.Target.Location, chosen.Hp, chosen.Value,
+						chosen.FreshSamples, chosen.Priority, FormatSiteIntelForLog(rawIntel));
 			}
 
 			// Fog-honest remembered strikes: stationary buildings cannot move, so a building
@@ -1737,10 +1786,13 @@ namespace OpenRA.Mods.Common.Traits
 					activeRaidSnapshots[contact.ActorId] = new FransMission(null, contact.ActorId, contact.ActorType, contact.Owner,
 						contact.LastSeenCell, true, true, rememberedIntel, FransMissionType.Raid,
 						GetRaidMissionPriority(contact.ActorId, contact.LastSeenCell), world.WorldTick);
-					FransBotLog.BotDebug(world,
-						"{0}: GENERAL seeds REMEMBERED BUILDING RAID objective {1} {2} at remembered cell {3}: last seen {4} WT ago, republish loop will emit it within the {5} WT remembered lifetime.",
-						player, contact.ActorType, contact.ActorId, contact.LastSeenCell,
-						world.WorldTick - contact.LastSeenWorldTick, Info.RaidRememberedBuildingLifetimeTicks);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: GENERAL seeds REMEMBERED BUILDING RAID objective {1} {2} at remembered cell {3}: last seen {4} WT ago, republish loop will emit it within the {5} WT remembered lifetime.",
+							player, contact.ActorType, contact.ActorId, contact.LastSeenCell,
+							world.WorldTick - contact.LastSeenWorldTick, Info.RaidRememberedBuildingLifetimeTicks);
 				}
 			}
 
@@ -1829,9 +1881,12 @@ namespace OpenRA.Mods.Common.Traits
 			activeRaidTargets.Remove(raidTargetActorId);
 			activeRaidSnapshots.Remove(raidTargetActorId);
 			raidTargetCooldownUntil[raidTargetActorId] = world.WorldTick + Info.RaidRetreatCooldownTicks;
-			FransBotLog.BotDebug(world,
-				"{0}: GENERAL receives RAID RETREAT for target {1}: {2}; retry cooldown through WT {3}. Lost visibility/normal target disappearance never uses this cooldown.",
-				player, raidTargetActorId, reason ?? "Commander RETREAT", raidTargetCooldownUntil[raidTargetActorId]);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: GENERAL receives RAID RETREAT for target {1}: {2}; retry cooldown through WT {3}. Lost visibility/normal target disappearance never uses this cooldown.",
+					player, raidTargetActorId, reason ?? "Commander RETREAT", raidTargetCooldownUntil[raidTargetActorId]);
 			lastPublishedWorldTick = -1;
 		}
 
@@ -1892,9 +1947,12 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			if (spawnProbeTargets.Count > 0)
-				FransBotLog.BotDebug(world,
-					"{0}: GENERAL seeds {1} enemy-spawn RECON probe(s) from public map mpspawn data at [{2}]; own spawn {3} excluded. A fog-honest bot cannot find the enemy base from ore patrols alone.",
-					player, spawnProbeTargets.Count, string.Join(", ", spawnProbeTargets.Values), home);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GENERAL seeds {1} enemy-spawn RECON probe(s) from public map mpspawn data at [{2}]; own spawn {3} excluded. A fog-honest bot cannot find the enemy base from ore patrols alone.",
+						player, spawnProbeTargets.Count, string.Join(", ", spawnProbeTargets.Values), home);
 		}
 
 		void UpdateSpawnProbeObservationMemory()
@@ -2135,9 +2193,12 @@ namespace OpenRA.Mods.Common.Traits
 						.FirstOrDefault();
 					if (replaceable.HasValue)
 					{
-						FransBotLog.BotDebug(world,
-							"{0}: GENERAL yields unowned SECURE slot {1} so pioneer-MCV SECURE REQUIRED expansion work can enter the {2}-slot board. Active Commander SECURE ownership is never preempted.",
-							player, replaceable.Value, Info.MaximumActiveSecureMissions);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: GENERAL yields unowned SECURE slot {1} so pioneer-MCV SECURE REQUIRED expansion work can enter the {2}-slot board. Active Commander SECURE ownership is never preempted.",
+								player, replaceable.Value, Info.MaximumActiveSecureMissions);
 						ReleaseActiveSecureToCooldown(replaceable.Value, "yielded to SECURE REQUIRED expansion-unblock demand", Info.SecureNoBidBackoffTicks);
 					}
 				}
@@ -2250,22 +2311,31 @@ namespace OpenRA.Mods.Common.Traits
 				if (candidate.ExpansionBlocked)
 				{
 					pioneerExpansionPrioritySecureTargets.Add(candidate.Key);
-					FransBotLog.BotDebug(world,
-						"{0}: GENERAL prioritizes SECURE {1} at {2} with +{3} expansion-unblock bonus because the SINGLE active pioneer objective marked this area SECURE REQUIRED. If PIONEER abandons/switches that objective, this bonus-owned SECURE is released instead of continuing as a stale invasion.",
-						player, candidate.Key, candidate.Cell, Info.ExpansionBlockedSecurePriorityBonus);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: GENERAL prioritizes SECURE {1} at {2} with +{3} expansion-unblock bonus because the SINGLE active pioneer objective marked this area SECURE REQUIRED. If PIONEER abandons/switches that objective, this bonus-owned SECURE is released instead of continuing as a stale invasion.",
+							player, candidate.Key, candidate.Cell, Info.ExpansionBlockedSecurePriorityBonus);
 				}
 				if (candidate.FrontierContinuous)
-					FransBotLog.BotDebug(world,
-						"{0}: GENERAL gives SECURE {1} at {2} +{3} FRONTIER CONTINUITY because it lies within {4} cells of current Ground Forward Anchor {5}. Contiguous front growth outranks a similarly valuable distant sector.",
-						player, candidate.Key, candidate.Cell, Info.SecureFrontierContinuityBonus, Info.SecureFrontierContinuityRadius, frontierAnchor);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: GENERAL gives SECURE {1} at {2} +{3} FRONTIER CONTINUITY because it lies within {4} cells of current Ground Forward Anchor {5}. Contiguous front growth outranks a similarly valuable distant sector.",
+							player, candidate.Key, candidate.Cell, Info.SecureFrontierContinuityBonus, Info.SecureFrontierContinuityRadius, frontierAnchor);
 
 				var secureIntel = BuildSiteIntel(candidate.Cell, Info.SecureRiskAssessmentRadius, Info.StrategicIntelAgingAgeTicks);
-				FransBotLog.BotDebug(world,
-					candidate.StandaloneFact
-						? "{0}: GENERAL publishes MISSION SECURE enemy FACT {1} at {2}, slot {3}/{4}: 1 Construction Yard = 1 ore-node strategic object, strategic score {7}; raw SiteIntel [{8}]."
-						: "{0}: GENERAL publishes MISSION SECURE MineCluster {1} at {2}, slot {3}/{4}: {5} available ore node(s) + {6} enemy Construction Yard(s), strategic score {7}; raw SiteIntel [{8}]. FACT and ore each contribute the same base strategic value.",
-					player, candidate.Key, candidate.Cell, activeSecureTargets.Count, Info.MaximumActiveSecureMissions,
-					candidate.AvailableNodes, candidate.ConstructionYards, candidate.Score, FormatSiteIntelForLog(secureIntel));
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						candidate.StandaloneFact
+							? "{0}: GENERAL publishes MISSION SECURE enemy FACT {1} at {2}, slot {3}/{4}: 1 Construction Yard = 1 ore-node strategic object, strategic score {7}; raw SiteIntel [{8}]."
+							: "{0}: GENERAL publishes MISSION SECURE MineCluster {1} at {2}, slot {3}/{4}: {5} available ore node(s) + {6} enemy Construction Yard(s), strategic score {7}; raw SiteIntel [{8}]. FACT and ore each contribute the same base strategic value.",
+						player, candidate.Key, candidate.Cell, activeSecureTargets.Count, Info.MaximumActiveSecureMissions,
+						candidate.AvailableNodes, candidate.ConstructionYards, candidate.Score, FormatSiteIntelForLog(secureIntel));
 				PublishSecureMission(candidate.Key, candidate.StandaloneFact ? "fact" : "minecluster",
 					candidate.StandaloneFact ? candidate.Fact.Owner : candidate.Cluster.Representative.Owner, candidate.Cell);
 			}
@@ -2445,10 +2515,13 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 			var appliedCooldown = cooldownTicks > 0 ? cooldownTicks : Info.SecureTargetCooldownTicks;
 			secureTargetCooldownUntil[secureTargetActorId] = world.WorldTick + appliedCooldown;
-			FransBotLog.BotDebug(world,
-				"{0}: GENERAL releases MISSION SECURE {1} {2}: {3}; cooldown through WT {4}. {5}/{6} SECURE slot(s) remain active.",
-				player, standaloneFactSecureTargets.Contains(secureTargetActorId) ? "enemy FACT" : "MineCluster", secureTargetActorId,
-				reason ?? "released", secureTargetCooldownUntil[secureTargetActorId], Math.Max(0, activeSecureTargets.Count - 1), Info.MaximumActiveSecureMissions);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: GENERAL releases MISSION SECURE {1} {2}: {3}; cooldown through WT {4}. {5}/{6} SECURE slot(s) remain active.",
+					player, standaloneFactSecureTargets.Contains(secureTargetActorId) ? "enemy FACT" : "MineCluster", secureTargetActorId,
+					reason ?? "released", secureTargetCooldownUntil[secureTargetActorId], Math.Max(0, activeSecureTargets.Count - 1), Info.MaximumActiveSecureMissions);
 			activeSecureTargets.Remove(secureTargetActorId);
 			activeSecurePublishedWorldTick.Remove(secureTargetActorId);
 			pioneerExpansionPrioritySecureTargets.Remove(secureTargetActorId);
@@ -2556,9 +2629,12 @@ namespace OpenRA.Mods.Common.Traits
 						activeReconTargets.Remove(key);
 						activeReconWithoutMissionSinceTick.Remove(key);
 						reconTargetCooldownUntil[key] = world.WorldTick + Info.ReconNoBidBackoffTicks;
-						FransBotLog.BotDebug(world,
-							"{0}: GENERAL backs off new RECON MineCluster {1}: no Commander bid for {2} WT; target may be reconsidered after WT {3}. Existing active persistent RECON patrols are untouched.",
-							player, key, Info.ReconNoBidBackoffTicks, reconTargetCooldownUntil[key]);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: GENERAL backs off new RECON MineCluster {1}: no Commander bid for {2} WT; target may be reconsidered after WT {3}. Existing active persistent RECON patrols are untouched.",
+								player, key, Info.ReconNoBidBackoffTicks, reconTargetCooldownUntil[key]);
 						continue;
 					}
 
@@ -2593,9 +2669,12 @@ namespace OpenRA.Mods.Common.Traits
 				activeReconTargets[probe.Key] = probe.Value;
 				activeReconWithoutMissionSinceTick[probe.Key] = world.WorldTick;
 				spawnProbeSlotsUsed++;
-				FransBotLog.BotDebug(world,
-					"{0}: GENERAL publishes MISSION RECON EnemySpawnProbe {1} at {2}, probe slot {3}/{4}: map-file mpspawn candidate minus own spawn; retires on observation so SECURE/RAID can act on what the scout finds.",
-					player, probe.Key, probe.Value, spawnProbeSlotsUsed, Info.EnemySpawnReconMaxSlots);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GENERAL publishes MISSION RECON EnemySpawnProbe {1} at {2}, probe slot {3}/{4}: map-file mpspawn candidate minus own spawn; retires on observation so SECURE/RAID can act on what the scout finds.",
+						player, probe.Key, probe.Value, spawnProbeSlotsUsed, Info.EnemySpawnReconMaxSlots);
 			}
 
 			while (true)
@@ -2687,10 +2766,13 @@ namespace OpenRA.Mods.Common.Traits
 				activeReconTargets[key] = missionCell;
 				activeReconWithoutMissionSinceTick[key] = world.WorldTick;
 				var reconIntel = BuildSiteIntel(missionCell, Info.SecureRiskAssessmentRadius, Info.StrategicIntelAgingAgeTicks);
-				FransBotLog.BotDebug(world,
-					"{0}: GENERAL publishes MISSION RECON MineCluster {1} at {2}, slot {3}/{4}, priority {5}; raw SiteIntel [{6}]. Strategic anchor {7} at {8}. Commander chooses scout/capability/ETA/risk.",
-					player, key, missionCell, GlobalReconSlotCount(), reconSlotLimit, missionPriority,
-					FormatSiteIntelForLog(reconIntel), anchorKind, reconAnchor);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GENERAL publishes MISSION RECON MineCluster {1} at {2}, slot {3}/{4}, priority {5}; raw SiteIntel [{6}]. Strategic anchor {7} at {8}. Commander chooses scout/capability/ETA/risk.",
+						player, key, missionCell, GlobalReconSlotCount(), reconSlotLimit, missionPriority,
+						FormatSiteIntelForLog(reconIntel), anchorKind, reconAnchor);
 			}
 
 			foreach (var pair in activeReconTargets.OrderBy(p => p.Key))
@@ -2853,10 +2935,13 @@ namespace OpenRA.Mods.Common.Traits
 			reconTargetCooldownUntil[reconTargetActorId] = world.WorldTick + Info.ReconTargetCooldownTicks;
 			activeReconTargets.Remove(reconTargetActorId);
 			activeReconWithoutMissionSinceTick.Remove(reconTargetActorId);
-			FransBotLog.BotDebug(world,
-				"{0}: GENERAL closes MISSION RECON MineCluster {1} at {2}: {3}. Target cooldown through WT {4}; global RECON occupancy remains {5}/{6} (accepted persistent missions still count after board-slot closure).",
-				player, reconTargetActorId, reconCell, reason ?? "completed", reconTargetCooldownUntil[reconTargetActorId],
-				GlobalReconSlotCount(), Info.MaximumActiveReconMissions);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: GENERAL closes MISSION RECON MineCluster {1} at {2}: {3}. Target cooldown through WT {4}; global RECON occupancy remains {5}/{6} (accepted persistent missions still count after board-slot closure).",
+					player, reconTargetActorId, reconCell, reason ?? "completed", reconTargetCooldownUntil[reconTargetActorId],
+					GlobalReconSlotCount(), Info.MaximumActiveReconMissions);
 			lastPublishedWorldTick = -1;
 		}
 
@@ -2885,10 +2970,13 @@ namespace OpenRA.Mods.Common.Traits
 			lastPublishedWorldTick = -1;
 
 			if (firstEstablishment)
-				FransBotLog.BotDebug(world,
-					"{0}: GENERAL establishes TERRITORIAL SECURE ANCHOR {1} {2} at {3}: {4}. MCV/foothold permission is permanent until a real SECURE invalidation; Forward Anchor is separate and exists only while fair enemy-building/Ground-combat intel makes secured territory an active front; {5}.",
-					player, standaloneFact ? "enemy FACT" : "MineCluster", secureTargetActorId, anchorCell,
-					reason ?? "Commander reports initial area clear", standaloneFact ? "standalone FACT SECURE has no ore foothold-development queue" : "BaseBuilder develops the ore foothold independently");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GENERAL establishes TERRITORIAL SECURE ANCHOR {1} {2} at {3}: {4}. MCV/foothold permission is permanent until a real SECURE invalidation; Forward Anchor is separate and exists only while fair enemy-building/Ground-combat intel makes secured territory an active front; {5}.",
+						player, standaloneFact ? "enemy FACT" : "MineCluster", secureTargetActorId, anchorCell,
+						reason ?? "Commander reports initial area clear", standaloneFact ? "standalone FACT SECURE has no ore foothold-development queue" : "BaseBuilder develops the ore foothold independently");
 			return true;
 		}
 
@@ -2911,9 +2999,12 @@ namespace OpenRA.Mods.Common.Traits
 				domainSecureClearWorldTick[(secureTargetActorId, commander)] = world.WorldTick;
 				domainSecureClearCells[(secureTargetActorId, commander)] = clearCell;
 				lastPublishedWorldTick = -1;
-				FransBotLog.BotDebug(world,
-					"{0}: GENERAL accepts Sea transport-beach SECURE CLEAR {1} at {2}: {3}. The lease stays open while GroundTransfer is active; Sea re-bids only after newer relevant intel.",
-					player, secureTargetActorId, clearCell, reason ?? "landing beach clear");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GENERAL accepts Sea transport-beach SECURE CLEAR {1} at {2}: {3}. The lease stays open while GroundTransfer is active; Sea re-bids only after newer relevant intel.",
+						player, secureTargetActorId, clearCell, reason ?? "landing beach clear");
 				return true;
 			}
 
@@ -2933,9 +3024,12 @@ namespace OpenRA.Mods.Common.Traits
 				standaloneFactSecureTargets.Remove(secureTargetActorId);
 			lastPublishedWorldTick = -1;
 
-			FransBotLog.BotDebug(world,
-				"{0}: GENERAL accepts {1} domain SECURE CLEAR for target {2} at {3}: {4}. {1} will not bid this target again until newer domain-relevant enemy intel appears; Ground may SECURE it immediately. Ground ANCHOR, GROUND-SECURED MCV permission and ore foothold state are unchanged.",
-				player, commander, secureTargetActorId, clearCell, reason ?? "domain area clear");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: GENERAL accepts {1} domain SECURE CLEAR for target {2} at {3}: {4}. {1} will not bid this target again until newer domain-relevant enemy intel appears; Ground may SECURE it immediately. Ground ANCHOR, GROUND-SECURED MCV permission and ore foothold state are unchanged.",
+					player, commander, secureTargetActorId, clearCell, reason ?? "domain area clear");
 			return true;
 		}
 
@@ -2979,9 +3073,12 @@ namespace OpenRA.Mods.Common.Traits
 				domainSecureClearWorldTick.Remove((secureTargetActorId, FransCommanderKind.Air));
 				domainSecureClearWorldTick.Remove((secureTargetActorId, FransCommanderKind.Sea));
 				lastPublishedWorldTick = -1;
-				FransBotLog.BotDebug(world,
-					"{0}: GENERAL receives LST-loss SECURE RETREAT for incident {1}: {2}. The observed loss incident stays open with no target-wide cooldown so another capable Ground/Air/Sea bidder may respond.",
-					player, secureTargetActorId, reason ?? "Commander RETREAT");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GENERAL receives LST-loss SECURE RETREAT for incident {1}: {2}. The observed loss incident stays open with no target-wide cooldown so another capable Ground/Air/Sea bidder may respond.",
+						player, secureTargetActorId, reason ?? "Commander RETREAT");
 				return;
 			}
 
@@ -2989,9 +3086,12 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				domainSecureClearWorldTick.Remove((secureTargetActorId, FransCommanderKind.Sea));
 				lastPublishedWorldTick = -1;
-				FransBotLog.BotDebug(world,
-					"{0}: GENERAL receives Sea transport-beach SECURE RETREAT for {1}: {2}. The support lease stays open without territorial cooldown so another Sea capacity may respond.",
-					player, secureTargetActorId, reason ?? "Sea support RETREAT");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GENERAL receives Sea transport-beach SECURE RETREAT for {1}: {2}. The support lease stays open without territorial cooldown so another Sea capacity may respond.",
+						player, secureTargetActorId, reason ?? "Sea support RETREAT");
 				return;
 			}
 
@@ -3012,9 +3112,12 @@ namespace OpenRA.Mods.Common.Traits
 			activeSecureTargets.Remove(secureTargetActorId);
 			activeSecurePublishedWorldTick.Remove(secureTargetActorId);
 			secureTargetCooldownUntil[secureTargetActorId] = world.WorldTick + Info.SecureTargetCooldownTicks;
-			FransBotLog.BotDebug(world,
-				"{0}: GENERAL receives SECURE RETREAT for {1} {2}: {3}. Intel-derived undeveloped ANCHOR/development state is cleared and retry cooldown runs through WT {4}.",
-				player, standaloneFact ? "enemy FACT" : "MineCluster", secureTargetActorId, reason ?? "Commander RETREAT", secureTargetCooldownUntil[secureTargetActorId]);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: GENERAL receives SECURE RETREAT for {1} {2}: {3}. Intel-derived undeveloped ANCHOR/development state is cleared and retry cooldown runs through WT {4}.",
+					player, standaloneFact ? "enemy FACT" : "MineCluster", secureTargetActorId, reason ?? "Commander RETREAT", secureTargetCooldownUntil[secureTargetActorId]);
 			if (standaloneFact)
 				standaloneFactSecureTargets.Remove(secureTargetActorId);
 			lastPublishedWorldTick = -1;
@@ -3048,12 +3151,15 @@ namespace OpenRA.Mods.Common.Traits
 			else
 				secureTargetCooldownUntil.Remove(secureTargetActorId);
 
-			FransBotLog.BotDebug(world,
-				applyCooldown
-					? "{0}: GENERAL releases undeveloped SECURE ANCHOR MineCluster {1}: {2}. Cooldown through WT {3}; {4} pending foothold(s) remain."
-					: "{0}: GENERAL reopens cleared SECURE MineCluster {1}: {2}. No cooldown is applied; the latest Ground ANCHOR is retained while the territory becomes eligible for SECURE again immediately; {4} pending foothold(s) remain.",
-				player, secureTargetActorId, reason ?? "foothold no longer valid",
-				applyCooldown ? secureTargetCooldownUntil[secureTargetActorId] : world.WorldTick, pendingSecureFootholds.Count);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					applyCooldown
+						? "{0}: GENERAL releases undeveloped SECURE ANCHOR MineCluster {1}: {2}. Cooldown through WT {3}; {4} pending foothold(s) remain."
+						: "{0}: GENERAL reopens cleared SECURE MineCluster {1}: {2}. No cooldown is applied; the latest Ground ANCHOR is retained while the territory becomes eligible for SECURE again immediately; {4} pending foothold(s) remain.",
+					player, secureTargetActorId, reason ?? "foothold no longer valid",
+					applyCooldown ? secureTargetCooldownUntil[secureTargetActorId] : world.WorldTick, pendingSecureFootholds.Count);
 			lastPublishedWorldTick = -1;
 		}
 
@@ -3158,9 +3264,12 @@ namespace OpenRA.Mods.Common.Traits
 			establishedSecureAnchorPoints[secureTargetActorId] = establishedCell;
 			completedSecureFootholds.Add(secureTargetActorId);
 			establishedSecureDefenseHoldUntil[secureTargetActorId] = world.WorldTick + Info.SecureDefenseHoldTicks;
-			FransBotLog.BotDebug(world,
-				"{0}: GENERAL SECURE ANCHOR DEVELOPED for MineCluster {1} at {2}: {3}. The ANCHOR was created earlier by CLEAR; FACT + two armed defenses + required local TENT/BARR/WEAP are now physical. Ground SECURE already completed at CLEAR -> ANCHOR and was released immediately so the next SECURE can begin without waiting for foothold construction. {4} other undeveloped anchor(s) remain.",
-				player, secureTargetActorId, establishedCell, reason ?? "FACT + support established", pendingSecureFootholds.Count);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: GENERAL SECURE ANCHOR DEVELOPED for MineCluster {1} at {2}: {3}. The ANCHOR was created earlier by CLEAR; FACT + two armed defenses + required local TENT/BARR/WEAP are now physical. Ground SECURE already completed at CLEAR -> ANCHOR and was released immediately so the next SECURE can begin without waiting for foothold construction. {4} other undeveloped anchor(s) remain.",
+					player, secureTargetActorId, establishedCell, reason ?? "FACT + support established", pendingSecureFootholds.Count);
 			lastPublishedWorldTick = -1;
 			return true;
 		}
@@ -3175,9 +3284,12 @@ namespace OpenRA.Mods.Common.Traits
 
 			if (mineClusterService == null)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: GENERAL STRATEGIC ASSESSMENT read-only unavailable: no FransMineCluster service. DEFEND/SECURE/RECON/RAID board remains available.",
-					player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GENERAL STRATEGIC ASSESSMENT read-only unavailable: no FransMineCluster service. DEFEND/SECURE/RECON/RAID board remains available.",
+						player);
 				return;
 			}
 
@@ -3253,26 +3365,29 @@ namespace OpenRA.Mods.Common.Traits
 				: "n/a";
 			var intelAgeSummary = enemyEconomyIntelAge >= 0 ? enemyEconomyIntelAge.ToString() : "none";
 
-			FransBotLog.BotDebug(world,
-				"{0}: GENERAL STRATEGIC ASSESSMENT read-only: ore-mine sectors friendly {1} ({2} mine nodes), known enemy {3} ({4} mine nodes), contested {5}; known team resource position {6}. Own economy {7} refinery/{8} harvester; throughput {9}, queues busy {10}. Enemy economy intel {11}: known refinery {12}, visible harvester {13}, newest age {14} WT. Enemy combat visible {15} value {16}; believed value {17}. MineClusters only; no full-map grid. This assessment line is diagnostic only; RECON publication is handled separately.",
-				player,
-				friendlyProductiveClusters.Length,
-				friendlyMineNodes,
-				enemyProductiveClusters.Length,
-				enemyMineNodes,
-				contestedClusters,
-				resourcePosition,
-				ownRefineries.Length,
-				ownHarvesters.Length,
-				throughputState,
-				queueSummary,
-				intelQuality,
-				knownEnemyRefineries.Length,
-				visibleEnemyHarvesters.Length,
-				intelAgeSummary,
-				combatIntelService.VisibleEnemyCombatUnitCount,
-				combatIntelService.VisibleEnemyCombatValue,
-				combatIntelService.EstimatedEnemyCombatValue);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: GENERAL STRATEGIC ASSESSMENT read-only: ore-mine sectors friendly {1} ({2} mine nodes), known enemy {3} ({4} mine nodes), contested {5}; known team resource position {6}. Own economy {7} refinery/{8} harvester; throughput {9}, queues busy {10}. Enemy economy intel {11}: known refinery {12}, visible harvester {13}, newest age {14} WT. Enemy combat visible {15} value {16}; believed value {17}. MineClusters only; no full-map grid. This assessment line is diagnostic only; RECON publication is handled separately.",
+					player,
+					friendlyProductiveClusters.Length,
+					friendlyMineNodes,
+					enemyProductiveClusters.Length,
+					enemyMineNodes,
+					contestedClusters,
+					resourcePosition,
+					ownRefineries.Length,
+					ownHarvesters.Length,
+					throughputState,
+					queueSummary,
+					intelQuality,
+					knownEnemyRefineries.Length,
+					visibleEnemyHarvesters.Length,
+					intelAgeSummary,
+					combatIntelService.VisibleEnemyCombatUnitCount,
+					combatIntelService.VisibleEnemyCombatValue,
+					combatIntelService.EstimatedEnemyCombatValue);
 		}
 
 		bool IsLiveMineCluster(FransMineCluster cluster)
@@ -3465,9 +3580,12 @@ namespace OpenRA.Mods.Common.Traits
 					if (forceAnchor.HasValue)
 					{
 						anchorPoint = forceAnchor.Value;
-						FransBotLog.BotDebug(world,
-							"{0}: GENERAL assigns FORCE-AWARE Ground SECURE assembly ANCHOR {1} for objective {2}; medoid selected from {3} exact committed actors instead of reusing an unrelated historical anchor.",
-							player, anchorPoint, missionObjective, committed.Length);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: GENERAL assigns FORCE-AWARE Ground SECURE assembly ANCHOR {1} for objective {2}; medoid selected from {3} exact committed actors instead of reusing an unrelated historical anchor.",
+								player, anchorPoint, missionObjective, committed.Length);
 						return true;
 					}
 				}
@@ -3491,17 +3609,23 @@ namespace OpenRA.Mods.Common.Traits
 					return false;
 
 				anchorPoint = service.Location;
-				FransBotLog.BotDebug(world,
-					"{0}: GENERAL assigns AIR ANCHOR {1} at {2} for {3} {4}; Air uses its nearest compatible aircraft-production base and never a generic StrategicMap ground anchor.",
-					player, service.Info.Name, anchorPoint, subject.Info.Name, subject.ActorID);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GENERAL assigns AIR ANCHOR {1} at {2} for {3} {4}; Air uses its nearest compatible aircraft-production base and never a generic StrategicMap ground anchor.",
+						player, service.Info.Name, anchorPoint, subject.Info.Name, subject.ActorID);
 				return true;
 			}
 
 			if (commander == FransCommanderKind.Ground && TryGetLatestGroundAnchor(out anchorPoint))
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: GENERAL assigns latest successful SECURE ANCHOR {1} for Ground mission objective {2}. DEFEND may temporarily pull units away but never moves this ANCHOR.",
-					player, anchorPoint, missionObjective);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GENERAL assigns latest successful SECURE ANCHOR {1} for Ground mission objective {2}. DEFEND may temporarily pull units away but never moves this ANCHOR.",
+						player, anchorPoint, missionObjective);
 				return true;
 			}
 
@@ -3575,9 +3699,12 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			if (found)
-				FransBotLog.BotDebug(world,
-					"{0}: GENERAL assigns ANCHOR POINT {1} for {2} mission objective {3}; StrategicMap supplied the natural candidate and RiskModel validated the recovery route.",
-					player, anchorPoint, commander, missionObjective);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: GENERAL assigns ANCHOR POINT {1} for {2} mission objective {3}; StrategicMap supplied the natural candidate and RiskModel validated the recovery route.",
+						player, anchorPoint, commander, missionObjective);
 			return found;
 		}
 

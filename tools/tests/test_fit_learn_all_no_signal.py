@@ -38,7 +38,7 @@ class Workdir:
         if records:
             argv += ["--receipt", receipt_for([path])]
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = fit.main(argv)
+            code = fit.main(argv, test_unregistered_knobs=(KNOB,))
         return code, out.getvalue() + err.getvalue()
 
     def text(self):
@@ -76,8 +76,11 @@ class NoSignalTest(unittest.TestCase):
 
     def test_a_game_without_evidence_does_not_write_the_superseded_key_seed(self):
         # S11 (master 3079aadda) seeds a renamed knob from its old key "written only with a step". A no-signal close is not a step.
-        (new, olds), = fit.SEED_FROM.items()
-        self.assertEqual(self.w.run([record("g1", 1, 0.5, knob=olds[0])])[0], 0)
+        new = "army.engage_line_permille"
+        olds = fit.SEED_FROM[new]
+        # The old key is superseded, so the fitter holds its signals (M9.01): the snapshot of game 1 is written here, not trained.
+        with open(self.w.snapshot, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write("BotLearnAll:\n\tVersion: 1\n\tLastSeq: 1\n\tGames:\n\t\tg1: 1\n\tKnob@any__%s:\n\t\tGlobal: 1180\n" % olds[0])
         before = self.w.table()
         self.assertNotIn(new, before.personalities["any"], "game 1 seeds nothing: the old key did not exist before its own step")
         code, out = self.w.run([record("g2", 2, None)])

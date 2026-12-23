@@ -73,6 +73,32 @@ namespace OpenRA.Mods.Cameo.Test
 		// --- fronts ---
 
 		[Test]
+		public void FootprintClusterMemoRebuildsAfterBuildingPlacementAndRemoval()
+		{
+			var memo = new BaseFrontBackPlannerBotModule.FootprintClusterMemo(2);
+			var left = new CPos(3, 4);
+			var bridge = new CPos(5, 4);
+			var right = new CPos(7, 4);
+			var split = new[] { left, right };
+
+			var initial = memo.Resolve(split);
+			Assert.That(initial.Count, Is.EqualTo(2));
+			var leftCluster = initial[0].Cells;
+			Assert.That(memo.Resolve(new[] { left, right })[0].Cells, Is.SameAs(leftCluster));
+
+			// The added footprint bridges the colonies; the new layout must be computed this visit.
+			var merged = memo.Resolve(new[] { left, bridge, right });
+			Assert.That(merged.Count, Is.EqualTo(1));
+			Assert.That(merged[0].CellSet, Is.EquivalentTo(new[] { left, bridge, right }));
+
+			var removed = memo.Resolve(split);
+			Assert.That(removed.Count, Is.EqualTo(2));
+			Assert.That(removed[0].Cells, Is.Not.SameAs(leftCluster));
+			Assert.That(removed[0].CellSet, Is.EquivalentTo(new[] { left }));
+			Assert.That(removed[1].CellSet, Is.EquivalentTo(new[] { right }));
+		}
+
+		[Test]
 		public void AnchorsWithinMergeAngleShareAFront()
 		{
 			var fronts = BaseFrontBackPlannerBotModule.BuildFronts(Center,

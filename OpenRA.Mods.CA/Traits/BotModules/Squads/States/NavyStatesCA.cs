@@ -32,11 +32,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// You might be tempted to move these lookups into Activate() but that causes null reference exception.
 			var mobile = first.Trait<Mobile>();
 
-			var navalProductions = owner.World.ActorsHavingTrait<Building>().Where(a
-				=> owner.SquadManager.Info.NavalProductionTypes.Contains(a.Info.Name)
-				&& (!owner.SquadManager.FoggedScans || owner.SquadManager.IsNotHiddenUnit(a))
-				&& mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, first.Location, a.Location)
-				&& a.AppearsHostileTo(first));
+			var navalProductions = owner.SquadManager.FogNavyDefenceOn
+				? owner.SquadManager.VisibleNavyShipyards(first)
+					.Where(a => mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, first.Location, a.Location))
+					.OrderBy(a => a.ActorID).ToList()
+				: owner.World.ActorsHavingTrait<Building>().Where(a
+					=> owner.SquadManager.Info.NavalProductionTypes.Contains(a.Info.Name)
+					&& (!owner.SquadManager.FoggedScans || owner.SquadManager.IsNotHiddenUnit(a))
+					&& mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, first.Location, a.Location)
+					&& a.AppearsHostileTo(first));
 
 			if (navalProductions.Any())
 			{
@@ -219,7 +223,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					leader.WPos = leader.Actor.CenterPosition;
 					if (!owner.SquadManager.Info.UseSquadOrderDedup
 						|| owner.OrderChanged(leader.Actor, SquadOrderKey.ForCell("AttackMove", owner.World.Map.CellContaining(owner.Target.CenterPosition))))
-						owner.Bot.QueueOrder(new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
+						SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
 					QueueDeduped(owner, "Stop", SquadOrderKey.Plain("Stop"), Target.Invalid, stopUnits, terminal: true);
 					QueueDeduped(owner, "AttackMove", SquadOrderKey.ForCell("AttackMove", leader.Actor.Location),
 						Target.FromCell(owner.World, leader.Actor.Location), otherUnits);
@@ -232,7 +236,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					leader = GetPathfindLeader(owner, owner.SquadManager.Info.SuggestedNavyLeaderLocomotor);
 
 					// The end of "kickStuck": stop the leader for position record next tick
-					owner.Bot.QueueOrder(new Order("Stop", leader.Actor, false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Stop", leader.Actor, false));
 					kickStuck = 0;
 				}
 
@@ -248,7 +252,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					QueueDeduped(owner, "Scatter", SquadOrderKey.Plain("Scatter"), Target.Invalid, others, terminal: true);
 					if (!owner.SquadManager.Info.UseSquadOrderDedup
 						|| owner.OrderChanged(leader.Actor, SquadOrderKey.ForCell("AttackMove", owner.World.Map.CellContaining(owner.Target.CenterPosition))))
-						owner.Bot.QueueOrder(new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
+						SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
 					makeWay--;
 				}
 				else if (makeWay == 1)
@@ -258,7 +262,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 					// The end of "makeWay": stop the leader for position record next tick
 					// set "makeWay" to -1 to inform that squad just make way for leader
-					owner.Bot.QueueOrder(new Order("Stop", leader.Actor, false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Stop", leader.Actor, false));
 					makeWay = -1;
 				}
 
@@ -312,13 +316,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			{
 				if (!owner.SquadManager.Info.UseSquadOrderDedup
 					|| owner.OrderChanged(leader.Actor, SquadOrderKey.Plain("Stop"), terminal: true))
-					owner.Bot.QueueOrder(new Order("Stop", leader.Actor, false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Stop", leader.Actor, false));
 			}
 			else
 			{
 				if (!owner.SquadManager.Info.UseSquadOrderDedup
 					|| owner.OrderChanged(leader.Actor, SquadOrderKey.ForCell("AttackMove", owner.World.Map.CellContaining(owner.Target.CenterPosition))))
-					owner.Bot.QueueOrder(new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
 			}
 
 			var unitsHurryUp = owner.Units.Where(u => (u.Actor.CenterPosition - leader.Actor.CenterPosition).HorizontalLengthSquared >= occupiedArea * 2).Select(u => u.Actor);
@@ -346,7 +350,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (!owner.IsValid)
 				return;
 
-			owner.SquadManager.SetAirStrikeTarget(owner.TargetActor);
+			var fogHonest = owner.SquadManager.FogNavyDefenceOn;
+			var previousTarget = owner.TargetActor;
+			if (!fogHonest)
+				owner.SquadManager.SetAirStrikeTarget(previousTarget);
 			var leader = owner.Units[0].Actor;
 			var isDefaultLeader = true;
 
@@ -354,6 +361,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// If there is no threat around, return to AttackMove state for formation
 			var attackScanRadius = WDist.FromCells(owner.SquadManager.Info.AttackScanRadius);
 			var closestEnemy = owner.SquadManager.FindClosestEnemy(leader, attackScanRadius, owner);
+			if (fogHonest)
+			{
+				// Keep the legacy handoff when the previous target is still observed.
+				var strikeTarget = previousTarget == null || (previousTarget.IsInWorld && !previousTarget.IsDead
+					&& owner.SquadManager.IsNotHiddenUnit(previousTarget)) ? previousTarget : closestEnemy;
+				owner.SquadManager.SetAirStrikeTarget(strikeTarget);
+			}
 
 			if (closestEnemy == null)
 			{

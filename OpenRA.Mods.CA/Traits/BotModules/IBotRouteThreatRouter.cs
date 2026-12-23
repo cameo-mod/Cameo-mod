@@ -25,8 +25,16 @@ namespace OpenRA.Mods.CA.Traits
 		/// Waypoints (ending at <paramref name="to"/>) that avoid remembered enemy
 		/// threat, or null when the router is disabled or has no useful detour.
 		/// <paramref name="leader"/> identifies the squad so the router can match
-		/// waypoints to its locomotor.
+		/// waypoints to its locomotor. When supplied, <paramref name="from"/> is the
+		/// routing origin. Otherwise the route starts at the leader's current cell.
 		/// </summary>
-		List<CPos> RouteAroundThreat(Actor leader, CPos to, int maxWaypoints);
+		List<CPos> RouteAroundThreat(Actor leader, CPos to, int maxWaypoints, CPos? from = null);
+
+		/// <summary>
+		/// TACTICS-01 T5: the remembered anti-air cost of an air route through
+		/// <paramref name="cells"/>, each region counted once: the same per-region
+		/// read the air router pays. 0 when the router is disabled.
+		/// </summary>
+		int RememberedAirCost(IReadOnlyList<CPos> cells);
 	}
 }

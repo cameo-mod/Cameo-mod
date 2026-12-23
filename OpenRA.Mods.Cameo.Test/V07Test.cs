@@ -343,7 +343,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(wiring, Does.Contain("teamLeadAllInPicking = allIn != null && why == TeamLeadCA.PublishWhy.Ready;"));
 			Assert.That(wiring, Does.Contain("(!AllInCA.JoinsAgain(order.AllIn, teamLeadJoinedSeq, order.Seq) && !order.GatherOnly && !order.Extending)"), "members re-join an all-in order");
 			Assert.That(wiring, Does.Contain("AllInCA.JoinMinUnits(order.AllIn, Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits)"));
-			Assert.That(wiring, Does.Contain("(order.AllIn ? unitsHangingAroundTheBase.Count(TeamLeadJoinable) : unitsHangingAroundTheBase.Count)"), "an all-in order counts joinable units only");
+			Assert.That(wiring, Does.Contain("(order.AllIn ? unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) : unitsHangingAroundTheBase.Count)"), "an all-in order counts joinable units only");
 			Assert.That(wiring, Does.Contain("(TeamLeadRaiderRecallOn || TeamLeadAllInOrderOpen)"), "raiders join an all-in order whatever the clock");
 			Assert.That(wiring, Does.Contain("((TeamLeadHuntViaOrderOn && FinishModeActive) || teamLeadAllInPicking || StalemateScoutHunts)"), "an all-in order with no known target hunts");
 			Assert.That(wiring, Does.Contain("TeamLeadAllInRecord(\"all_in_start\""));

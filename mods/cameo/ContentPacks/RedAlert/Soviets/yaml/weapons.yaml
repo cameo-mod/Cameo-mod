@@ -107,13 +107,13 @@ ra1_soviets_ak47conscript_rifle:
 	BurstDelays: 2
 	SoundVolume: 0.5
 	ValidTargets: Ground, Water
-	Report: ra1_soviets_sounds|conscriptak.wav
+	StartBurstReport: ra1_soviets_sounds|conscriptak.wav
 	Warhead@Bullet_Medium_Flat: AreaDamage
 		PercentageDenominator: 10000
 		InvalidTargets: Air
 		ValidTargets: Ground, Water, Air
-		Damage: 560
-		PercentageScale: 9975
+		Damage: 4000
+		PercentageScale: 8000
 		ValidRelationships: Ally, Neutral, Enemy
 		FriendlyFireDamage: 50
 		FriendlyFireSpread: 50
@@ -1466,7 +1466,7 @@ ra1_soviets_heatraytank_heatray4:
 		BeamDuration: 16
 		Thickness: 80
 		QuantizationCount: 16
-ra1_soviets_v1rockettruck_v1rockets:
+ra1_soviets_katyusha_v1rockets:
 	Inherits@wh2: ^Warhead_Demolition_Light
 	Inherits@proj: ^Projectile_Grenade_Light
 	Inherits@fx: ^Effect_Demolition_Light
@@ -1569,7 +1569,7 @@ ra1_soviets_v1rockettruck_v1rockets:
 			SubmarineLight: 14
 			SubmarineHeavy: 14
 	-Warhead@Demolition_Light:
-ra1_soviets_v1rockettruck_v1rocketsthermobaric:
+ra1_soviets_katyusha_v1rocketsthermobaric:
 	Inherits@collapsewh: ^Warhead_Thermobaric_Heavy
 	Inherits@fx_cover0: ^Effect_AlliedTigerCannon
 	Inherits@fx_cover1: ^Effect_Flame_Heavy
@@ -13110,25 +13110,25 @@ ra1_soviets_gatlingtank_teslaragatlingtankcannonarcfragment1aa:
 ra1_soviets_madtank_madtankdetonate:
 	Inherits@wh: ^Warhead_Nuclear_Super
 	Inherits@fx: ^Effect_Nuclear_Super
-	InvalidTargets: MADTank, Infantry
+	ValidTargets: Structure, Building, Defense, wall
 	Warhead@Damage: AreaDamagePercentage
-		Spread: 12500
-		Damage: 10
-		AffectsParent: true
+		Spread: 10000
+		Damage: 20
 		Delay: 1
-		InvalidTargets: Infantry
+		AffectsParent: true
+		ValidTargets: MADTank, Structure, Building, Defense, wall
 	Warhead@Nuclear_Super:
-		Spread: 1250
-		Damage: 75000
+		Spread: 15000
+		Damage: 150000
 		Delay: 2
 		AffectsParent: true
-		InvalidTargets: Infantry
+		ValidTargets: MADTank, Structure, Building, Defense, wall
 	Warhead@Nuclear_Super_Percentage: AreaDamagePercentage
-		Spread: 15000
-		Damage: 15
+		Spread: 20000
+		Damage: 10
 		Delay: 3
 		AffectsParent: true
-		InvalidTargets: Infantry
+		ValidTargets: MADTank, Structure, Building, Defense, wall
 	Warhead@Smudge1: LeaveSmudge
 		SmudgeType: Crater
 		Size: 5
@@ -13856,22 +13856,22 @@ ra1_soviets_rocketsoldier_rocketsra:
 ra1_soviets_dragunovantimaterialsniper_dragunovsniper:
 	Inherits: DragunovSniper
 	Warhead@CannonAP_Heavy:
-		Damage: 207030
+		Damage: 40000
 	Warhead@TankDestroyerCannonPercentage:
 		PercentageDenominator: 2500
-		Damage: 103
+		Damage: 20
 	Warhead@RailgunWeaponPercentage:
 		PercentageDenominator: 2500
-		Damage: 103
+		Damage: 20
 	Warhead@LightMissilePercentage:
 		PercentageDenominator: 2500
-		Damage: 103
+		Damage: 20
 	Warhead@HeavyCannonPercentage:
 		PercentageDenominator: 2500
-		Damage: 103
+		Damage: 20
 	Warhead@FlakWeaponPercentage:
 		PercentageDenominator: 2500
-		Damage: 103
+		Damage: 20
 	Warhead@Effect:
 		ImpactSounds: xplos.aud
 	-Warhead@LegacyRailgunExtraDamage:

@@ -71,7 +71,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		/// <summary>round(P^(1/n)) for a positive integer P: the floor root by bisection, then rounded to the nearest integer root (half rounds up).</summary>
-		static int RootRounded(BigInteger product, int n)
+		internal static int RootRounded(BigInteger product, int n)
 		{
 			// The root of a product of values in [StoreMin, StoreMax] lies in the same range.
 			int lo = StoreMin, hi = StoreMax;
@@ -103,6 +103,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public readonly SortedDictionary<string, int> EnemyFaction = new(StringComparer.Ordinal);
 		public readonly SortedDictionary<string, int> Style = new(StringComparer.Ordinal);
 
+		/// <summary>
+		/// LEARN_COUNCIL step 1 (Parse rule): the children of this knob that a NEWER snapshot version added and this build does not know, kept as opaque
+		/// MiniYaml subtrees in ordinal key order so a re-save carries them verbatim. Never read by Resolve, never copied to another entry (see <see cref="Clone"/>).
+		/// </summary>
+		public readonly SortedDictionary<string, MiniYamlNode> Extra = new(StringComparer.Ordinal);
+
 		public int Own(string faction) => faction != null && OwnFaction.TryGetValue(faction, out var v) ? v : Global;
 		public int Enemy(string faction) => faction != null && EnemyFaction.TryGetValue(faction, out var v) ? v : Global;
 
@@ -124,6 +130,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return hasMain ? LearnAllMath.TeamEnemy(per, Enemy(mainTarget)) : LearnAllMath.GeoMean(per);
 		}
 
+		/// <summary>A copy of the four axes. The opaque <see cref="Extra"/> children belong to the stored entry they were read with and are not copied.</summary>
 		public LearnKnobAxes Clone()
 		{
 			var c = new LearnKnobAxes { Global = Global };
@@ -149,9 +156,45 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		readonly SortedDictionary<string, SortedDictionary<string, LearnKnobAxes>> personalities = new(StringComparer.Ordinal);
 		readonly SortedSet<string> appliedGames = new(StringComparer.Ordinal);
+		readonly SortedDictionary<string, MiniYamlNode> extra = new(StringComparer.Ordinal);
 
 		public IReadOnlyDictionary<string, SortedDictionary<string, LearnKnobAxes>> Personalities => personalities;
 		public IReadOnlyCollection<string> AppliedGames => appliedGames;
+
+		/// <summary>
+		/// LEARN_COUNCIL step 1 (Parse rule): the top-level entries of a NEWER snapshot version that this build does not know, kept as opaque MiniYaml subtrees
+		/// in ordinal key order (the first of a repeated key wins). Never read by Resolve; a re-save emits them verbatim after the known entries.
+		/// </summary>
+		public IReadOnlyDictionary<string, MiniYamlNode> Extra => extra;
+
+		/// <summary>The schema version of the snapshot this table was read from (a new table: the reader's own version). Versions are additive only.</summary>
+		public int FileVersion { get; private set; } = LearnAllSnapshot.Version;
+
+		/// <summary>The number of opaque entries held: every top-level <see cref="Extra"/> entry plus every opaque child of every knob.</summary>
+		public int ExtraCount
+		{
+			get
+			{
+				var n = extra.Count;
+				foreach (var knobs in personalities.Values)
+				{
+					foreach (var axes in knobs.Values)
+						n += axes.Extra.Count;
+				}
+
+				return n;
+			}
+		}
+
+		/// <summary>Load-side: records the schema version the snapshot carried.</summary>
+		public void ReadVersion(int version) => FileVersion = version;
+
+		/// <summary>Load-side: keeps one unknown top-level entry of a newer version as opaque data; a repeated key keeps the first.</summary>
+		public void KeepExtra(string key, MiniYamlNode node)
+		{
+			if (key != null && !extra.ContainsKey(key))
+				extra[key] = node;
+		}
 
 		public bool HasPersonality(string personality) => personalities.ContainsKey(personality ?? AnyPersonality);
 

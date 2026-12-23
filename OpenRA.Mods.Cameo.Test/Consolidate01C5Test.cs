@@ -226,7 +226,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(stages, Does.Contain("case BaseBuildStage.S9ExtraDefence: return PipelineExtraDefenceStage(buildable);"));
 			Assert.That(stages, Does.Contain("default: return null;"));
 
-			Assert.That(Source(PipelineFile), Does.Contain("public bool StageAdmits(BaseBuildCandidate candidate) => qm.PipelineStageAdmits(queue, buildableNames, candidate);"));
+			Assert.That(Source(PipelineFile), Does.Contain("public bool StageAdmits(BaseBuildCandidate candidate)\n\t\t\t{\n\t\t\t\tvar admits = qm.PipelineStageAdmits(queue, buildableNames, candidate);\n\t\t\t\tif (!admits && candidate.Stage == BaseBuildStage.S2ExpansionRefinery\n\t\t\t\t\t&& qm.baseBuilder.Info.RefineryTypes.Contains(candidate.Name))\n\t\t\t\t\tqm.RefFirstServiceS2Outcome(queue, null);\n\n\t\t\t\treturn admits;\n\t\t\t}"));
 
 			var d = Source(DefenceFile);
 			var admits = Between(d, "bool PipelineStageAdmits(", "bool PipelineExtraDefenceAdmits(");
@@ -263,7 +263,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(s4, Does.Not.Contain("StaticRatio.Record"));
 
 			// The planner's A5 swap, which replaces PickOrPower here, is null-safe for a base with no power plant to build.
-			Assert.That(Source(PipelineFile), Does.Contain("if (!HasSufficientPowerForActor(info) && power != null && power != info"));
+			Assert.That(Source(PipelineFile), Does.Contain(": !HasSufficientPowerForActor(info) ? power : null;\n\t\t\tif (relief != null && relief != info"));
 		}
 
 		[Test]

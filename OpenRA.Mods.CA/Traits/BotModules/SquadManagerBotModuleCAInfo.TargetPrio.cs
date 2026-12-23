@@ -36,6 +36,9 @@ namespace OpenRA.Mods.CA.Traits
 			"then fewer shooters; a tie keeps the greedy set. Off = greedy + trim.")]
 		public readonly bool TargetPrioAllocSubset = false;
 
+		[Desc("Prefer coverable targets within each priority group and minimize excess over all eligible volleys within the subset budget.")]
+		public readonly bool TargetPrioLethalFirst = false;
+
 		[Desc("TARGET-PRIO TP-2 S2 (f) (DEV row tp_quota_fair; needs TargetPrioAllocator). On: the pair quota charges the real planned pairs (true-up after the plan) " +
 			"and the prep scans; a refused squad is carried in FIFO order (refusal tick, then squad sequence), the oldest one admitted on a later tick even over the quota, " +
 			"at most one per tick. Off = the S1 quota.")]

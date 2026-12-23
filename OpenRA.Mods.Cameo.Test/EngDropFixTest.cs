@@ -182,5 +182,26 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(abort, Does.Contain("RunIdentity"), "a stale generation is refused");
 			Assert.That(abort, Does.Contain("AbortRequested"), "idempotent: one honoured request");
 		}
+
+		// ---- ENG-DROP-SPLIT-01: the DEV marks of the drop timers ----
+
+		[Test]
+		public void TheDropMarksStandAtTheProviderCallsAndNeverReachARelease()
+		{
+			var engineer = Engineer();
+			var release = System.Text.RegularExpressions.Regex.Replace(engineer, "#if CAMEO_DEV_LOGGING\n.*?\n#(else|endif)", "",
+				System.Text.RegularExpressions.RegexOptions.Singleline);
+			Assert.That(engineer, Does.Contain("DropMark(").And.Contain("BeginDropSplit();").And.Contain("EndDropSplit();"));
+			Assert.That(release, Does.Not.Contain("DropMark(").And.Not.Contain("DropSplit()"));
+
+			var plan = Section(engineer, "bool TryOpportunityRun(", "void RecheckDropRuns(");
+			Assert.That(plan.IndexOf("DropMark(DropPart.Plan)", StringComparison.Ordinal), Is.GreaterThan(0)
+				.And.LessThan(plan.IndexOf("!provider.TryPlanCaptureRoute(", StringComparison.Ordinal)));
+
+			var run = Section(engineer, "int TryTransportRun(", "var tick = world.WorldTick;");
+			var at = new[] { "DropMark(DropPart.Ready)", "!provider.CanStartCaptureRun(", "DropMark(DropPart.Commit)", "provider.TryRequestConstrainedCaptureRun(" }
+				.Select(s => run.IndexOf(s, StringComparison.Ordinal)).ToArray();
+			Assert.That(at, Is.Ordered.And.All.GreaterThan(0));
+		}
 	}
 }

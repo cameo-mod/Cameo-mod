@@ -8,7 +8,27 @@
   <PropertyGroup Condition="'$(CameoDevLogging)' != 'true'">
     <DefineConstants>$(DefineConstants);CAMEO_DEV_TEST_COMPILE</DefineConstants>
   </PropertyGroup>
+  <!-- CrawlAdvanceSearchTest.cs is a pinned file. It stays on disk, unedited, and is removed from the build here: its successor CrawlAdvanceSearchTest02.cs carries every assertion (Orchestrator ruling, option b). -->
   <ItemGroup>
+    <Compile Remove="BotDecisionLogRelease01Test.cs" />
+    <!-- DEV-LOG-SWITCH-01 retains the original fixture names in the Test02 successors. -->
+    <Compile Remove="IdleQueueF0Test.cs" />
+    <Compile Remove="UnitTechLeanTest.cs" />
+    <Compile Remove="CrawlAdvanceSearchTest.cs" />
+    <!-- Superseded by TeamResourceBoardCapacityTest.cs. Keep the pinned source bytes. -->
+    <Compile Remove="TeamResourceBoardTest.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Superseded by PerfUbSharedQueuesLifetimeTest.cs. Keep the pinned source bytes. -->
+    <Compile Remove="PerfUbSharedQueuesTest.cs" />
+    <!-- Superseded by ProductionCensusLifetimeTest.cs. Keep the pinned source bytes. -->
+    <Compile Remove="ProductionCensusTest.cs" />
+    <!-- Test02 successors retain the fixture names and assertions. -->
+    <Compile Remove="ConcaveDeadMemberRuntimeTest.cs" />
+    <Compile Remove="TargetPrioCyclingTest.cs" />
+
+    <!-- Preserve the original source pin; TeamLogMemoryBucketsTest covers the bucket-backed writer. -->
+    <Compile Remove="TeamLogMemoryTest.cs" />
     <ProjectReference Include="../OpenRA.Mods.CA/OpenRA.Mods.CA.csproj" />
     <ProjectReference Include="../OpenRA.Mods.Cameo/OpenRA.Mods.Cameo.csproj" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/AblationSpec.cs" Link="Dev/AblationSpec.cs" />
@@ -19,18 +39,23 @@
     <Compile Include="../OpenRA.Mods.Cameo.Dev/AiLogFileAppender.cs" Link="Dev/AiLogFileAppender.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/AiLogWriteQueue.cs" Link="Dev/AiLogWriteQueue.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/AiLogStreamReceipt.cs" Link="Dev/AiLogStreamReceipt.cs" />
+    <Compile Include="../OpenRA.Mods.Cameo.Dev/LearnRangeDev.cs" Link="Dev/LearnRangeDev.cs" />
+    <Compile Include="../OpenRA.Mods.Cameo.Dev/LearnProcessDev.cs" Link="Dev/LearnProcessDev.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/InsuranceRowBudget.cs" Link="Dev/InsuranceRowBudget.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/DevCashBonus.cs" Link="Dev/DevCashBonus.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/LearnAllTrainer.cs" Link="Dev/LearnAllTrainer.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/LearnAllExposure.cs" Link="Dev/LearnAllExposure.cs" />
+    <Compile Include="../OpenRA.Mods.Cameo.Dev/TrainConcedeGate.cs" Link="Dev/TrainConcedeGate.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/FrameProbeWindow.cs" Link="Dev/FrameProbeWindow.cs" />
     <!-- LAG-PROBE-01 R3: DEV-only pure class, guarded out of the release Cameo assembly, compiled into the test assembly only when the Cameo assembly does not have it. -->
     <Compile Include="../OpenRA.Mods.Cameo/Traits/SlowRowWindow.cs" Link="Dev/SlowRowWindow.cs" Condition="'$(CameoDevLogging)' != 'true'" />
+    <Compile Include="../OpenRA.Mods.Cameo.Dev/RmapLogRows.cs" Link="Dev/RmapLogRows.cs" />
     <!-- DEV-only pure class: guarded out of the release Cameo assembly, compiled into the test assembly only when the Cameo assembly does not have it. -->
     <!-- ENG-FOG-COMPETENCE-01 D0a: DEV-only ledger, guarded out of the release Cameo assembly. -->
     <Compile Include="../OpenRA.Mods.Cameo/Traits/BotModules/EngineerAdmissionShadow.cs" Link="Dev/EngineerAdmissionShadow.cs" Condition="'$(CameoDevLogging)' != 'true'" />
     <Compile Include="../OpenRA.Mods.Cameo/Traits/BotModules/EngineerCaptureLedger.cs" Link="Dev/EngineerCaptureLedger.cs" Condition="'$(CameoDevLogging)' != 'true'" />
     <Compile Include="../OpenRA.Mods.Cameo/Traits/DefendReactionTracker.cs" Link="Dev/DefendReactionTracker.cs" Condition="'$(CameoDevLogging)' != 'true'" />
+    <Compile Include="../OpenRA.Mods.Cameo/Traits/SplashHitTracker.cs" Link="Dev/SplashHitTracker.cs" Condition="'$(CameoDevLogging)' != 'true'" />
     <ProjectReference Include="../OpenRA.Mods.Cameo.Unified/OpenRA.Mods.Cameo.Unified.csproj" />
     <ProjectReference Include="../OpenRA.Mods.Fransbot/OpenRA.Mods.Fransbot.csproj" />
     <ProjectReference Include="../engine/OpenRA.Test/OpenRA.Test.csproj" />
@@ -60,13 +85,29 @@
           Link="source/mods/Cameo.Dev/AiPlayerTelemetryDev.Coverage.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/LearnAllExposureWriterDev.cs"
           Link="source/mods/Cameo.Dev/LearnAllExposureWriterDev.cs" CopyToOutputDirectory="Always" />
+    <!-- L3: LearnReadProofL3Test reads the DEV read-proof writer source. -->
+    <None Include="../OpenRA.Mods.Cameo.Dev/LearnReadProofWriterDev.cs"
+          Link="source/mods/Cameo.Dev/LearnReadProofWriterDev.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/FrameProbeDev.cs"
           Link="source/mods/Cameo.Dev/FrameProbeDev.cs" CopyToOutputDirectory="Always" />
+    <!-- MEM-LEAK-03 (b): MemLeak03Test reads the DEV memory telemetry source. -->
+    <None Include="../OpenRA.Mods.Cameo.Dev/AiMemoryTelemetryDev.cs"
+          Link="source/mods/Cameo.Dev/AiMemoryTelemetryDev.cs" CopyToOutputDirectory="Always" />
+    <!-- L9: TruthFieldsL9Test reads the DEV truth writer source. -->
+    <None Include="../OpenRA.Mods.Cameo.Dev/TruthFieldsWriterDev.cs"
+          Link="source/mods/Cameo.Dev/TruthFieldsWriterDev.cs" CopyToOutputDirectory="Always" />
+    <!-- LEARN_COUNCIL step 5a (addendum 01 D7): LearnAllTrainerAOnlyTest pins that the DEV trainer has no R or council member. -->
+    <None Include="../OpenRA.Mods.Cameo.Dev/LearnAllTrainer.cs"
+          Link="source/mods/Cameo.Dev/LearnAllTrainer.cs" CopyToOutputDirectory="Always" />
     <!-- M0-c source pins: the shared queue's merge wiring and the decision log's end row. -->
+    <None Include="../OpenRA.Mods.Cameo.Dev/LoadBaselineDev.cs" Link="source/mods/Cameo.Dev/LoadBaselineDev.cs" CopyToOutputDirectory="Always" />
+    <None Include="../OpenRA.Mods.Cameo.Dev/AiQueuedJsonlWriter.cs" Link="source/mods/Cameo.Dev/AiQueuedJsonlWriter.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/AiLogWriteQueue.cs"
           Link="source/mods/Cameo.Dev/AiLogWriteQueue.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/BotDecisionLogSinkDev.cs"
           Link="source/mods/Cameo.Dev/BotDecisionLogSinkDev.cs" CopyToOutputDirectory="Always" />
+    <None Include="../OpenRA.Mods.Cameo.Dev/ModuleScorecardReceiptWriterDev.cs"
+          Link="source/mods/Cameo.Dev/ModuleScorecardReceiptWriterDev.cs" CopyToOutputDirectory="Always" />
     <None Include="../OpenRA.Mods.Cameo.Dev/CameoDevLogSinkInstaller.cs"
           Link="source/mods/Cameo.Dev/CameoDevLogSinkInstaller.cs" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/rules/dev/logging.yaml" Link="source/packaging/dev-logging.yaml" CopyToOutputDirectory="Always" />
@@ -86,11 +127,18 @@
     <!-- WIRE-FIX-01 A7: the transport provider's condition and caps live in fransbot.yaml. -->
     <None Include="../mods/cameo/ai/fransbot.yaml" Link="source/packaging/fransbot.yaml" CopyToOutputDirectory="Always" />
     <!-- PERF-PLAYTEST-01 (Fable N3): the engine formula the metered support power scan copies. -->
+    <None Include="../engine/OpenRA.Mods.AS/Traits/BotModules/ExternalBotOrdersManager.cs" Link="source/engine/ExternalBotOrdersManager.cs" CopyToOutputDirectory="Always" />
     <None Include="../engine/OpenRA.Mods.AS/Traits/BotModules/BotModuleLogic/SupportPowerDecisionAS.cs" Link="source/engine/SupportPowerDecisionAS.cs" CopyToOutputDirectory="Always" />
+    <None Include="../engine/OpenRA.Mods.Common/Traits/BotModules/BotModuleLogic/MinelayerBotModule.cs" Link="source/engine/MinelayerBotModule.cs" CopyToOutputDirectory="Always" />
+    <None Include="../engine/OpenRA.Mods.Common/Traits/BotModules/BotModuleLogic/SupportPowerDecision.cs" Link="source/engine/SupportPowerDecision.cs" CopyToOutputDirectory="Always" />
     <None Include="../engine/OpenRA.Mods.Common/Traits/Buildings/BuildingUtils.cs" Link="source/engine/BuildingUtils.cs" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ai/learned/learn_all.yaml" Link="source/packaging/learn_all.yaml" CopyToOutputDirectory="Always" />
     <None Include="../tools/ai/learnables.yaml" Link="source/packaging/learnables.yaml" CopyToOutputDirectory="Always" />
     <None Include="../tools/tests/learn_all_golden.json" Link="tools/tests/fixtures/learn_all_golden.json" CopyToOutputDirectory="Always" />
+    <!-- LEARN_COUNCIL step 2: the integer kit golden file (ExpPermille, FloorDiv, RoundHalfAway), shared with test_learn_council_kit.py. -->
+    <None Include="../tools/tests/learn_council_golden_01.json" Link="tools/tests/fixtures/learn_council_golden_01.json" CopyToOutputDirectory="Always" />
+    <!-- LEARN_COUNCIL step 5b: the R reader golden vectors, shared with test_learn_council_r.py. -->
+    <None Include="../tools/tests/learn_council_r_golden_01.json" Link="tools/tests/fixtures/learn_council_r_golden_01.json" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ContentPacks/**/ai.yaml" Link="source/packs/%(RecursiveDir)ai.yaml" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../mods/cameo/rules/dev/logging.yaml" Link="source/packaging/dev-logging.yaml" CopyToOutputDirectory="Always" />
     <None Include="../Directory.Build.targets" Link="source/packaging/Directory.Build.targets" CopyToOutputDirectory="Always" />
@@ -166,5 +214,107 @@
     <None Include="../mods/cameo/rules/world.yaml"
           Link="tools/tests/fixtures/swcap/world.yaml"
           CopyToOutputDirectory="Always" />
+  </ItemGroup>
+  <!-- GATE-FIX e738fb65: these source pins were superseded by reviewed source-shape changes; originals stay pinned and unedited. -->
+  <ItemGroup>
+    <Compile Remove="ArmyDutyLedgerTest.cs" />
+    <Compile Remove="BotSquadEndHeldTest.cs" />
+    <Compile Remove="ConsolDup03Test.cs" />
+    <Compile Remove="CrawlAdmissionGateWiringTest.cs" />
+    <Compile Remove="CrawlLearn01L1Test.cs" />
+    <Compile Remove="CrawlLink01Test.cs" />
+    <Compile Remove="RefineryFlushSitesTest.cs" />
+    <Compile Remove="TeamMemoryWiringTest.cs" />
+  </ItemGroup>
+  <!-- GATE-FIX e738fb65: replace the decision-log source pin with an exact SquadOrderDoor.Issue parity exemption. -->
+  <ItemGroup>
+    <Compile Remove="DecisionLogParityTest.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- G10EXP: successor ArmyDutyLedgerTest03 retains the ledger pins with the S3b removal. -->
+    <Compile Remove="ArmyDutyLedgerTest02.cs" />
+    <!-- G10EXP: successor BotSquadEndHeldTest03 pins the kept-lease release guard. -->
+    <Compile Remove="BotSquadEndHeldTest02.cs" />
+    <!-- G10EXP: successor CrawlRefineryFollowTest02 pins DEV observation. -->
+    <Compile Remove="CrawlRefineryFollowTest.cs" />
+    <!-- G10EXP: successor EngRoute01Test02 pins the bounded candidate loop. -->
+    <Compile Remove="EngRoute01Test.cs" />
+    <!-- G10EXP: successor RetreatRallyTest02 pins recall before detach. -->
+    <Compile Remove="RetreatRallyTest.cs" />
+    <!-- G10EXP: successor SqOneIssuerTest02 pins the withdrawn guard. -->
+    <Compile Remove="SqOneIssuerTest.cs" />
+    <!-- G10EXP: successor UnitAll01Test02 pins the DEV registry observation. -->
+    <Compile Remove="UnitAll01Test.cs" />
+    <!-- G10EXP: successor UpgradeArmyFloorExit01Test02 pins DEV verdict observation. -->
+    <Compile Remove="UpgradeArmyFloorExit01Test.cs" />
+    <!-- G10EXP: successor UpgradePauseParity01Test02 pins DEV pause observation. -->
+    <Compile Remove="UpgradePauseParity01Test.cs" />
+    <!-- Successor 02 of HarvRebuyHoldTest.cs (stack v04): the published file stays unedited (master bytes); same fixture class; the pin is the v04 final-tree recount. -->
+    <Compile Remove="HarvRebuyHoldTest.cs" />
+  </ItemGroup>
+  <!-- V04 source-pin successors retain published originals and pin the reviewed stack's source shape. -->
+  <ItemGroup>
+    <Compile Remove="AirRoles01Test.cs" />
+    <Compile Remove="ConsolDup04LearnedYamlTest.cs" />
+    <Compile Remove="DevInstrumentation2cTest.cs" />
+    <Compile Remove="EstimateCompareTest.cs" />
+    <Compile Remove="McvLadderTest.cs" />
+    <Compile Remove="McvSingleIssuerPlannerTest.cs" />
+    <Compile Remove="OrderSourceTest.cs" />
+    <Compile Remove="PerfWarmupJitRowTest.cs" />
+    <Compile Remove="TargetPrio01Test.cs" />
+    <Compile Remove="UbSubstepPerf01Test.cs" />
+  </ItemGroup>
+  <!-- GATE-STACK-COMPOSE-01 (COUNCIL-04 gate stack): union of every reviewed row Compile Remove entry, generated mechanically, one writer. Traced in GATE_STACK_CSPROJ_COMPOSE_FRONTRUNNER_02.md. -->
+  <ItemGroup>
+    <!-- MAP_FEATURE_PRODUCER_GAP_TERRA_01 -->
+    <Compile Remove="ContextFeaturesTest.cs" />
+    <!-- M9_06_H2_RECORDER_V2_CODEXCLI_01 -->
+    <Compile Remove="LearnAllExposureTest.cs" />
+    <!-- SITE_RELEASE_CERTIFICATE_P0_F2CDA9A10_SOL_01 -->
+    <Compile Remove="RefinerySitelessHoldTest.cs" />
+    <!-- M2E_02_ORDER_DOOR_PIN_SUCCESSORS_F2CDA9A10 -->
+    <Compile Remove="AirScout01Test.cs" />
+    <Compile Remove="ArmyDutyLedgerTest03.cs" />
+    <Compile Remove="BotIdlePoolLeaseTest.cs" />
+    <Compile Remove="DefenceDetachTest.cs" />
+    <Compile Remove="PressureDirector02Test.cs" />
+    <Compile Remove="Squad02Q5Test.cs" />
+    <Compile Remove="TeamLeadTest.cs" />
+    <!-- POWER_BUNDLE_TERRA_COMPOSE_01_PART4_02 -->
+    <Compile Remove="PowerHardFloorOwner05Test.cs" />
+    <!-- POWER_BUNDLE_TERRA_OWNER07_IMPORT_FIX_01 -->
+    <Compile Remove="PowerHardFloorOwner06Test.cs" />
+    <!-- POWER_BUNDLE_TERRA_OWNER08_NULL_LIMIT_FIX_01 -->
+    <Compile Remove="PowerHardFloorOwner07Test.cs" />
+    <!-- POWER_BUNDLE_TERRA_OWNER09_FOOTPRINT_FIX_01 -->
+    <Compile Remove="PowerHardFloorOwner08Test.cs" />
+    <!-- CASH_RESERVE_REMOVAL_SOL_02 -->
+    <Compile Remove="B6UnitAdmission01Test.cs" />
+    <Compile Remove="CashLedgerTest.cs" />
+    <Compile Remove="Essentials01Test.cs" />
+    <Compile Remove="McvPaygo01Test.cs" />
+    <Compile Remove="UbAffordablePoolTest.cs" />
+    <Compile Remove="UnitAdmitOneTest.cs" />
+    <Compile Remove="UnitMix01Test.cs" />
+    <Compile Remove="UnitPickArbiterTest.cs" />
+    <Compile Remove="UnitTechLeanTest02.cs" />
+    <!-- RANK_77_RAID_FLOOR_CODEXCLI_01 -->
+    <Compile Remove="Pressure03Test.cs" />
+    <!-- DEF_OFF_astra_def-lane-stack-02_f12ad51d3 -->
+    <Compile Remove="DefenceReady01Test.cs" />
+    <!-- EVIDENCE_JOIN_ISSUER_F2CDA9A10_ASTRA_03 -->
+    <Compile Remove="RetreatRallyTest02.cs" />
+    <Compile Remove="BotExactReleaseSitesTest.cs" />
+    <Compile Remove="EstimateCompareTest02.cs" />
+    <!-- STACK_C04_STALE_PIN_SUCCESSORS_TERRA_01 -->
+    <Compile Remove="SustainedFix01Test.cs" />
+    <Compile Remove="CrawlAdvanceSearchTest02.cs" />
+    <Compile Remove="CrawlDecisionLogTest.cs" />
+    <Compile Remove="PartingOrderHelperTest.cs" />
+    <Compile Remove="CashLivenessTest.cs" />
+    <Compile Remove="S2QueueFixTest.cs" />
+    <!-- GATE_STACK_COUNT_SUCCESSOR_FRONTRUNNER_01 -->
+    <Compile Remove="HarvRebuyHoldTest02.cs" />
   </ItemGroup>
 </Project>

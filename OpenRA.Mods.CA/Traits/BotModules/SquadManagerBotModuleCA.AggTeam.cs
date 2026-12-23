@@ -129,7 +129,8 @@ namespace OpenRA.Mods.CA.Traits
 					fresh[e.Owner] = fresh.GetValueOrDefault(e.Owner) + UnitValue(e);
 
 			if (fresh.Count != served.Count || fresh.Any(kv => !served.TryGetValue(kv.Key, out var v) || v != kv.Value))
-				Log.Write("debug", $"PERF-F1 MISMATCH ({Player.ClientIndex}): seat-armies (known class: overlay as of the pass) served {served.Count} seats, a fresh walk gives {fresh.Count} (tick {World.WorldTick})");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+					Log.Write("debug", $"PERF-F1 MISMATCH ({Player.ClientIndex}): seat-armies (known class: overlay as of the pass) served {served.Count} seats, a fresh walk gives {fresh.Count} (tick {World.WorldTick})");
 		}
 #endif
 
@@ -327,10 +328,12 @@ namespace OpenRA.Mods.CA.Traits
 					var leases = BotUnitLeases.Of(Player);
 					foreach (var u in released)
 					{
-						s.Units.Remove(u);
+						TpCancelMember(s, u.Actor);
+						var kept = RemoveFromSquad(s, u, keepLease: true);
 						// S1 (SQUAD-END-HELD): with lease_exact_releases on every unit that leaves is released, also one the gate took over that is not in the claimed set yet.
 						if (leases != null && u.Actor != null && (claimedBySquads.Remove(u.Actor) | BotMissionLease.ReleasesUnlisted(leases)))
-							BotMissionLease.EndOwned(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
+							if (!kept)
+								BotMissionLease.EndOwned(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
 						unitsHangingAroundTheBase.Add(u);
 					}
 
@@ -347,7 +350,7 @@ namespace OpenRA.Mods.CA.Traits
 			// With the pool lease on, the pool lease claim check adopts the unit (an Idle claim of ours) before it is ordered, and skips one another owner holds; off = true, as before.
 			foreach (var u in units)
 				if (u.Actor != null && !unitCannotBeOrdered(u.Actor) && PoolLeaseOkWhenOn(u.Actor))
-					bot.QueueOrder(new Order("AttackMove", u.Actor, Target.FromCell(World, homeCell), false));
+					SquadOrderDoor.Issue(bot, new Order("AttackMove", u.Actor, Target.FromCell(World, homeCell), false));
 		}
 
 		/// <summary>Pool units the plan keeps home for the defence are taken out of the pool for the launch (the caller puts them back).</summary>
@@ -666,14 +669,48 @@ namespace OpenRA.Mods.CA.Traits
 					if (d != a && IsPreferredObservedEnemyUnit(d) && d.Info.HasTraitInfo<AttackBaseInfo>() && !d.Info.HasTraitInfo<HarvesterInfo>())
 						defence += UnitValue(d);
 
-				list.Add(new AggTeamPolicyCA.TargetCandidate(a.ActorID, UnitValue(a), (int)Math.Min(int.MaxValue, defence),
+				var seen = (int)Math.Min(int.MaxValue, defence);
+				var shared = AggTargetThreatOn ? threatProviders.MergedThreatAt(World.Map.CellContaining(a.CenterPosition)) : 0;
+				var own = 0;
+				if (AggTargetThreatOn && threatProviders != null)
+					for (var i = 0; i < threatProviders.Length; i++)
+						if (threatProviders[i] != null && threatProviders[i].IsTraitEnabled())
+							own = Math.Max(own, threatProviders[i].VisibleTargetMapValue(a));
+				var scored = new AggTeamPolicyCA.TargetCandidate(a.ActorID, UnitValue(a), AggTargetThreatPolicy.Select(AggTargetThreatOn, seen, shared, own),
 					key ? AggP(nameof(SquadManagerBotModuleCAInfo.AggTeamTargetKeyWeightPercent), a.Owner) : eco ? AggP(nameof(SquadManagerBotModuleCAInfo.AggTeamTargetEconomyWeightPercent), a.Owner) : AggP(nameof(SquadManagerBotModuleCAInfo.AggTeamTargetOtherWeightPercent), a.Owner),
-					key || eco, (long)(a.CenterPosition - from).HorizontalLengthSquared, a.Owner != null ? seatArmy.GetValueOrDefault(a.Owner) : 0));
+					key || eco, (long)(a.CenterPosition - from).HorizontalLengthSquared, a.Owner != null ? seatArmy.GetValueOrDefault(a.Owner) : 0);
+#if CAMEO_DEV_LOGGING
+				scored = scored with { SeenDefence = seen, SharedDefence = shared, OwnDefence = own };
+#endif
+				list.Add(scored);
 			}
 
 			var id = AggTeamPolicyCA.PickTarget(list, AggP(nameof(SquadManagerBotModuleCAInfo.AggTeamTargetDistanceHalfCells)),
 				AggP(nameof(SquadManagerBotModuleCAInfo.AggTeamTargetWeakSeatBonusPercent)) * (aggFinishActive ? Math.Max(1, AggP(nameof(SquadManagerBotModuleCAInfo.AggTeamFinishWeakSeatMultiplier))) : 1), AggP(nameof(SquadManagerBotModuleCAInfo.AggTeamTargetReachCells)));
 			var picked = id == null ? null : candidates.FirstOrDefault(a => a.ActorID == id.Value);
+#if CAMEO_DEV_LOGGING
+			if (AggTargetThreatOn && DecisionLogOn && picked != null && (!aggTargetThreatLogged || aggTargetThreatLogId != picked.ActorID || World.WorldTick < aggTargetThreatLogTick || (long)World.WorldTick - aggTargetThreatLogTick >= 250))
+				for (var i = 0; i < list.Count; i++)
+					if (list[i].Id == picked.ActorID)
+					{
+						var c = list[i];
+						if (!aggTargetThreatLogged || aggTargetThreatLogId != c.Id || aggTargetThreatLogSeen != c.SeenDefence || aggTargetThreatLogShared != c.SharedDefence
+							|| aggTargetThreatLogOwn != c.OwnDefence || aggTargetThreatLogResult != c.Defence || World.WorldTick < aggTargetThreatLogTick || (long)World.WorldTick - aggTargetThreatLogTick >= 250)
+						{
+							decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", World.WorldTick, ModuleId)
+								.Int("seat", DecisionSeat).Str("topic", "agg_target_threat").Int("count", 1).Long("target", c.Id)
+								.Int("seen", c.SeenDefence).Int("shared", c.SharedDefence).Int("own", c.OwnDefence).Int("result", c.Defence));
+							aggTargetThreatLogged = true;
+							aggTargetThreatLogTick = World.WorldTick;
+							aggTargetThreatLogId = c.Id;
+							aggTargetThreatLogSeen = c.SeenDefence;
+							aggTargetThreatLogShared = c.SharedDefence;
+							aggTargetThreatLogOwn = c.OwnDefence;
+							aggTargetThreatLogResult = c.Defence;
+						}
+						break;
+					}
+#endif
 			if (picked != null && picked != nearest)
 				AggPicks++;
 			return picked ?? nearest;

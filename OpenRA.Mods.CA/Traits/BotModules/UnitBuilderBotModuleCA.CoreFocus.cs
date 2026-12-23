@@ -50,10 +50,10 @@ namespace OpenRA.Mods.CA.Traits
 				// on every roll, and a refused pick re-rolls, so a low-cash fill paid about pool x pool live GetProductionCost calls (V08G Multi4: 98% of the visit in the pick).
 				price[i] = Cost(queue, pool[i]);
 				settled[i] = rollOrdered.Contains(pool[i].Name);
-				eligible[i] = settled[i] && (B6On || CoreFocus.Affordable(price[i], rollBankLeft, RollParameters.CoreFocusBankPct)); // B6 gate 15: core focus is a rank weight on the armed path, not a bank refusal
+				eligible[i] = settled[i] && (B6On || CashReserveRemovalOn || CoreFocus.Affordable(price[i], rollBankLeft, RollParameters.CoreFocusBankPct)); // B6 gate 15: core focus is a rank weight on the armed path, not a bank refusal
 
 				// P5 (b) row ub_admit_one: a type the fill's admission would refuse right now is not eligible for the core (narrows the eligible set only; the fill hands the forecast over while the row is on).
-				if (rollAdmit != null && eligible[i] && !R4Forecast(price[i]))
+				if (rollAdmit != null && eligible[i] && !R4Forecast(queue, pool[i], price[i]))
 				{
 					eligible[i] = false;
 					admitOneRemoved.Add(i);
@@ -87,6 +87,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void CoreFocusLog(string queueType, List<ActorInfo> pool, List<int> core, int multiplier, int shareBefore, int shareAfter)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (coreFocusLogTick.TryGetValue(queueType, out var last) && world.WorldTick - last < 250)
 				return;
 
@@ -106,6 +111,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void CoreFocusChurn(string queueType, List<ActorInfo> pool, List<int> core)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			var names = new List<string>(core.Count);
 			foreach (var i in core)
 				names.Add(pool[i].Name);

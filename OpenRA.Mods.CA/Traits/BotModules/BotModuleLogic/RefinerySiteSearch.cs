@@ -11,6 +11,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using OpenRA.Mods.CA;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Support;
@@ -41,9 +42,124 @@ namespace OpenRA.Mods.CA.Traits
 		// has no STAGGER, so a visit is every tick (V = 1) and the D-3 units were sized for one visit per N ticks.
 		const int FullListSearchIntervalTicks = 25;
 
+		// One integer allowance across all producers. Preserve the normal prefetch grant.
+		// A ready queue can borrow at most one more grant, never a fresh budget after TryPlace.
+		internal struct PumpBudget
+		{
+			internal int Left;
+			internal bool ClaimsStarted;
+			bool atomicPoll;
+
+			internal PumpBudget(int normal, int deadline, bool ready)
+			{
+				Left = ready ? (int)Math.Min(deadline, 2L * normal) : normal;
+				ClaimsStarted = atomicPoll = false;
+			}
+
+			internal int Share(int remaining, int limit) =>
+				Left == 0 ? 0 : Math.Min(limit, 1 + (Left - 1) / remaining);
+
+			internal void Settle(int grant, int unused) => Left -= grant - unused;
+
+			internal bool AllowPoll(bool atomic)
+			{
+				if (!atomic)
+					return true;
+				if (atomicPoll)
+					return false;
+
+				atomicPoll = true;
+				return true;
+			}
+		}
+
+		// Dilation by one and by two. Zone zero is tested first, so overlap is immaterial.
+		// A min-heap has exactly the old (distance squared, X, Y) order without a bulk sort.
+		internal sealed class AnchorWork
+		{
+			internal readonly System.Collections.Generic.PriorityQueue<CPos, (int, int, int)> Cells = new();
+			internal readonly HashSet<CPos> Inner = new();
+			internal readonly HashSet<CPos> Outer = new();
+			IEnumerator<CPos> tiles;
+			IEnumerator<CPos> resources;
+			CPos center;
+
+			internal void Reset()
+			{
+				tiles?.Dispose();
+				resources?.Dispose();
+				tiles = resources = null;
+				Cells.Clear();
+				Inner.Clear();
+				Outer.Clear();
+			}
+
+			internal bool Resume(bool current)
+			{
+				if (!current)
+					Reset();
+
+				return current;
+			}
+
+			internal void Begin(CPos anchor, IEnumerable<CPos> annulus, IReadOnlyCollection<CPos> field)
+			{
+				Reset();
+				center = anchor;
+				tiles = annulus.GetEnumerator();
+				resources = field?.GetEnumerator();
+			}
+
+			internal bool Preparing => tiles != null || resources != null;
+
+			internal void Step()
+			{
+				for (var i = 0; i < ChunkUnits; i++)
+				{
+					if (tiles != null)
+					{
+						if (tiles.MoveNext())
+						{
+							var t = tiles.Current;
+							Cells.Enqueue(t, ((t - center).LengthSquared, t.X, t.Y));
+							continue;
+						}
+
+						tiles.Dispose();
+						tiles = null;
+					}
+
+					if (resources == null)
+						return;
+					if (!resources.MoveNext())
+					{
+						resources.Dispose();
+						resources = null;
+						return;
+					}
+
+					var c = resources.Current;
+					for (var dy = -2; dy <= 2; dy++)
+						for (var dx = -2; dx <= 2; dx++)
+						{
+							var cell = new CPos(c.X + dx, c.Y + dy);
+							if (Math.Abs(dx) <= 1 && Math.Abs(dy) <= 1)
+								Inner.Add(cell);
+							else
+								Outer.Add(cell);
+						}
+				}
+			}
+		}
+
+		internal static bool BetterForPlacement(bool relaxed, int rank, bool bestRelaxed, int bestRank) =>
+			relaxed == bestRelaxed ? rank < bestRank : !relaxed;
+
+
 		sealed class Candidate
 		{
 			public CPos Cell;
+			public RefinerySiteScore Ranked;
 			public RefinerySiteScore Score;
 			public RefineryAnchorClaim? Claim;
 			public int FoundTick;
@@ -51,6 +167,28 @@ namespace OpenRA.Mods.CA.Traits
 			// REF-DEMAND-01: the site is legal only at the fallback spacing (its zone's full-spacing pass found none).
 			public bool SpacingFallback;
 		}
+
+#if CAMEO_DEV_LOGGING
+		// Counts include repeated candidate checks and revalidation, not unique cells.
+		internal sealed class RejectionCounts
+		{
+			int footprint, range, dock, reserved;
+
+			public void Count(BaseBuilderQueueEvalCA.SiteVerdict verdict)
+			{
+				switch (verdict)
+				{
+					case BaseBuilderQueueEvalCA.SiteVerdict.Footprint: footprint++; break;
+					case BaseBuilderQueueEvalCA.SiteVerdict.Range: range++; break;
+					case BaseBuilderQueueEvalCA.SiteVerdict.Dock: dock++; break;
+					case BaseBuilderQueueEvalCA.SiteVerdict.Reserved: reserved++; break;
+				}
+			}
+
+			public BotDecisionLine Append(BotDecisionLine line) => line.Int("reject_footprint", footprint)
+				.Int("reject_range", range).Int("reject_dock", dock).Int("reject_reserved", reserved);
+		}
+#endif
 
 		sealed class Episode
 		{
@@ -63,10 +201,13 @@ namespace OpenRA.Mods.CA.Traits
 			public BuildingInfo Bi;
 			public List<WVec> DockOffsets;
 			public int OpenTick;
+			public RefineryAnchorClaim? FirstService;
+			public bool FirstServicePassDone;
 
 			public readonly List<Candidate> Best = new();
 			public int Rotate;
 			public CPos? MaskCell;
+			public CPos? HeldAnchor;
 
 			// Candidate stream state.
 			public bool InO3R;
@@ -74,10 +215,11 @@ namespace OpenRA.Mods.CA.Traits
 			public bool NextChunkIsO3 = true;
 			public List<RefineryAnchorClaim> Anchors;
 			public int AnchorIndex;
-			public List<CPos> Annulus;
-			public int AnnulusIndex;
-			public HashSet<CPos> Zone0;
-			public HashSet<CPos> Zone1;
+			public readonly List<RefineryAnchorClaim> ClaimBuffer = new();
+			public readonly AnchorWork Work = new();
+			public bool StartedAnchor;
+			public int ChunkLeft = ChunkUnits;
+			public int CheckedAt = -1;
 			public bool FallbackExhausted;
 
 			// REF-DEMAND-01: sites legal only at the fallback spacing wait here, never in Best, until the strict (full spacing) search has finished
@@ -87,7 +229,12 @@ namespace OpenRA.Mods.CA.Traits
 
 			// READY timeline (sec 4).
 			public int? ReadyTick;
+#if CAMEO_DEV_LOGGING
+			public int NextHoldLogTick;
+			public readonly RejectionCounts SiteRejections = new();
+#endif
 			public int? ReadyPrime;
+			public CPos? LastPreferred;
 			public bool DemandHold;
 			public bool HandoffDone;
 			public CPos? HandoffBest0;
@@ -100,7 +247,7 @@ namespace OpenRA.Mods.CA.Traits
 			public int? VLast;
 			public bool McvOverlap;
 			public int? FirstFind;
-			public bool SelfCancelled;
+			public int HoldWindow;
 			public readonly Dictionary<CPos, int> LastIllegal = new();
 
 			public int Units;
@@ -114,7 +261,14 @@ namespace OpenRA.Mods.CA.Traits
 		readonly IResourceLayer resourceLayer;
 		readonly RefineryReservationMask mask = new();
 		readonly List<Episode> episodes = new();
+		readonly List<Episode> visiting = new();
+		readonly List<Candidate> checking = new();
+		readonly List<CPos> docks = new();
+		readonly List<CPos> footprint = new();
+		PumpBudget budget;
+		int firstEpisode;
 		readonly Dictionary<ProductionItem, Episode> byItem = new();
+		readonly ConditionalWeakTable<ProductionItem, object> released = new();
 		readonly Dictionary<CPos, long> anchorHeldBy = new();
 		readonly HashSet<CPos> watched = new();
 		readonly HashSet<CPos> dirty = new();
@@ -129,6 +283,11 @@ namespace OpenRA.Mods.CA.Traits
 		// REF-DEMAND-01: the law of the running Pump — the spacing source of every legality check made in it.
 		IBotExpansionTargetProvider pumpLaw;
 
+		// REF-SITELESS-01: the learned knobs of this player (the hold window), read once; and the need-field-reach expiry tick after a release with no
+		// legal cell (-1 = not wanted). A candidate or a placed order clears it.
+		IBotLearnedKnobs siteKnobs;
+		int fieldReachUntil = -1;
+
 		public RefinerySiteSearch(BaseBuilderBotModuleCA baseBuilder, World world, Player player, IResourceLayer resourceLayer)
 		{
 			this.baseBuilder = baseBuilder;
@@ -137,11 +296,29 @@ namespace OpenRA.Mods.CA.Traits
 			this.resourceLayer = resourceLayer;
 		}
 
+		// SITE-RELEASE-01: the learned age describes a prolonged hold. Only the existing whole-domain certificate can authorize a no-site cancel.
+		// The window is ref.siteless_hold_ticks in the registry, prior 250.
+		public const string SitelessHoldKnob = "ref.siteless_hold_ticks";
+		public const int SitelessHoldPrior = 250, MinSitelessHold = 60, MaxSitelessHold = 2000;
+
+		int SitelessHoldWindow()
+		{
+			siteKnobs ??= player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+			return RefineryLearn.Resolve(siteKnobs, SitelessHoldKnob, SitelessHoldPrior, MinSitelessHold, MaxSitelessHold);
+		}
+
+		/// <summary>REF-SITELESS-01: true after a release with no legal cell, until the tick the release set (one learned window). The crawl planner reads it
+		/// (CRAWL-REACH: reach the valuable fields); a candidate or a placed order clears it early.</summary>
+		public bool NeedsFieldReach => world.WorldTick < fieldReachUntil;
+
 		/// <summary>Open episodes (tests and DEV records).</summary>
 		public int OpenEpisodes => episodes.Count;
 
 		/// <summary>True iff an open episode owns this queue item — the queue sweep must not place it.</summary>
 		public bool Owns(ProductionItem item) => item != null && byItem.ContainsKey(item);
+
+		internal bool WasReleased(ProductionItem item) => released.TryGetValue(item, out _);
+		internal void ClearFieldReach() => fieldReachUntil = -1;
 
 		/// <summary>
 		/// F2: the mask check for a placement that is not an episode's own (the queue sweep's emission point and
@@ -160,6 +337,9 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (!wired)
 				return;
+
+			foreach (var episode in episodes)
+				episode.Work.Reset();
 
 			world.ActorMap.CellUpdated -= CellChanged;
 			world.Map.CustomTerrain.CellEntryChanged -= CellChanged;
@@ -212,8 +392,33 @@ namespace OpenRA.Mods.CA.Traits
 			var now = world.WorldTick;
 			BindNewItems(law, now);
 
-			foreach (var e in episodes.ToList())
-				Visit(bot, law, settings, e, now);
+			visiting.Clear();
+			var ready = false;
+			foreach (var episode in episodes)
+			{
+				visiting.Add(episode);
+				ready |= episode.Item.Done;
+			}
+
+			budget = new PumpBudget(settings.SearchVisitUnits, settings.DeadlineVisitUnits, ready);
+			if (firstEpisode >= visiting.Count)
+				firstEpisode = 0;
+
+			// Even without a search share, observe death, handoff, order timeout and Ready expiry.
+			for (var i = 0; i < visiting.Count; i++)
+			{
+				var e = visiting[(firstEpisode + i) % visiting.Count];
+				var grant = budget.Share(visiting.Count - i, e.Item.Done ? settings.DeadlineVisitUnits : settings.SearchVisitUnits);
+				// Charge visit setup, including binding and header checks. With a
+				// single credit, bundle setup with one step so even tiny grants progress.
+				var left = grant > 1 ? grant - 1 : grant;
+				Visit(bot, law, settings, e, now, ref left);
+				budget.Settle(grant, left);
+			}
+
+			if (visiting.Count > 1)
+				firstEpisode = (firstEpisode + 1) % visiting.Count;
+			visiting.Clear();
 
 			dirty.Clear();
 			if (watchStale)
@@ -248,7 +453,8 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					foreach (var item in queue.AllQueued())
 					{
-						if (!baseBuilder.Info.RefineryTypes.Contains(item.Item) || byItem.ContainsKey(item)
+						if (!baseBuilder.Info.RefineryTypes.Contains(item.Item) || byItem.ContainsKey(item) || baseBuilder.RefPlacementMarkLive(item)
+							|| released.TryGetValue(item, out _)
 							|| law.RefineryHandoffField(ServedYardOf(law, queue.Actor.ActorID)).HasValue
 							|| item.Item == link || item.Item == front)
 							continue;
@@ -267,6 +473,7 @@ namespace OpenRA.Mods.CA.Traits
 							Bi = bi,
 							DockOffsets = ai.TraitInfos<DockHostInfo>().Select(d => d.DockOffset).DefaultIfEmpty(WVec.Zero).ToList(),
 							OpenTick = now,
+							FirstService = baseBuilder.FirstServiceFor(item),
 						};
 
 						episodes.Add(e);
@@ -277,7 +484,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
-		void Visit(IBot bot, IBotExpansionTargetProvider law, RefinerySiteSearchSettings settings, Episode e, int now)
+		void Visit(IBot bot, IBotExpansionTargetProvider law, RefinerySiteSearchSettings settings, Episode e, int now, ref int units)
 		{
 			if (e.Producer.IsDead || !e.Producer.IsInWorld || e.Producer.Owner != player)
 			{
@@ -288,14 +495,14 @@ namespace OpenRA.Mods.CA.Traits
 			if (!e.Queue.AllQueued().Any(i => ReferenceEquals(i, e.Item)))
 			{
 				// The item left its queue: an accepted PlaceBuilding removes it (Placed); a cancel removes it
-				// without one of our orders in flight (Cancelled; the certified no-site cancel is its own end).
-				End(e, e.SelfCancelled ? RefineryEpisodeEnd.CancelledNoSite
-					: e.Outstanding != null ? RefineryEpisodeEnd.Placed : RefineryEpisodeEnd.Cancelled);
+				// without one of our orders in flight (Cancelled).
+				End(e, e.Outstanding != null ? RefineryEpisodeEnd.Placed : RefineryEpisodeEnd.Cancelled);
 				return;
 			}
 
-			if (e.SelfCancelled)
-				return;
+			// REF-SITELESS-01: a candidate ends the need for field reach. The release itself is checked after the search step, below.
+			if (e.Best.Count > 0)
+				fieldReachUntil = -1;
 
 			// Once an observed MCV-to-yard binding exists, the normal queue path owns the first
 			// refinery so it can enforce the exact leased field and its bounded retry policy.
@@ -321,27 +528,36 @@ namespace OpenRA.Mods.CA.Traits
 				else
 				{
 					e.ReadyPrime = now;
+					e.HoldWindow = SitelessHoldWindow();
 					Dev(e, now, "ready", $"tR={e.ReadyTick} hold={(e.DemandHold ? 1 : 0)}");
 					ExpirePrefetchedRelaxed(e, now);
+					if (e.FirstService.HasValue)
+					{
+						if (e.FirstServicePassDone && e.Best.Count == 0)
+							RestartFirstServicePass(e);
+					}
 				}
 			}
 
 			var ready = e.ReadyPrime != null;
-			var units = ready && e.Best.Count == 0 && e.Outstanding == null ? settings.DeadlineVisitUnits : settings.SearchVisitUnits;
 			var handoffVisit = ready && !e.HandoffDone;
 			if (handoffVisit)
 				e.HandoffBest0 = e.Best.Count > 0 ? e.Best[0].Cell : null;
 
 			e.FallbackExhausted = false;
-			Revalidate(law, e, now, ref units);
+			if (units > (ready ? RefinerySiteSearchLogic.K : 1))
+				Revalidate(law, e, now, ref units);
 
 			if (!ready)
 			{
-				if (e.Best.Count < RefinerySiteSearchLogic.K || e.FullListSearchCooldown.Ready(now))
+				e.LastPreferred = PreferredAnchor(law, demand);
+				if (units > 0 && (e.Best.Count < RefinerySiteSearchLogic.K || e.FullListSearchCooldown.Ready(now)))
 				{
 					e.FullListSearchCooldown.Start(now, FullListSearchIntervalTicks);
 					Search(law, settings, e, demand, now, ref units, false);
 				}
+
+				LogHold(e, now, "await_deployment");
 
 				UpdateMask(e);
 				return;
@@ -353,7 +569,7 @@ namespace OpenRA.Mods.CA.Traits
 				// Sec 4.2 step 3: still queued (Done) after t_order + L_o*, so the order was rejected at application.
 				e.Rejections++;
 				e.Best.Remove(e.Outstanding);
-				Dev(e, now, "reject", $"cell={e.Outstanding.Cell}");
+				Dev(e, now, "reject", $"cell={e.Outstanding.Cell} reason=order_unresolved_after_latency");
 				e.Outstanding = null;
 				watchStale = true;
 			}
@@ -367,24 +583,42 @@ namespace OpenRA.Mods.CA.Traits
 			// Sec 4.2 step 4: the duplicate guard — no re-issue before t_order + L_o*.
 			if (e.Outstanding == null)
 			{
-				if (!TryPlace(bot, law, settings, e, demand, now, handoffVisit ? null : RefineryPlacedVia.DeadlinePhase))
+				RefreshFirstService(law, e, demand, now);
+				if (!e.FirstService.HasValue && ReleaseIfDue(e, now, false))
+					return;
+
+				// A crawl can reach a field before or after READY. Refresh only on
+				// transitions so a stable target cannot keep restarting a paged scan.
+				var preferred = e.FirstService?.Anchor ?? PreferredAnchor(law, demand);
+				var cached = e.Best.Count == 0 ? null : e.Best[0].Claim?.Anchor;
+				if (RefinerySiteSearchLogic.RefreshForAnchor(preferred, cached, e.LastPreferred, handoffVisit))
 				{
-					// Sec 4.3: the deadline phase — the search runs on at the deadline cap; a find places at once.
-					units = Math.Max(units, settings.DeadlineVisitUnits);
+					e.Best.Clear();
+					e.Relaxed.Clear();
+					e.InO3R = false;
+					e.Anchors = null;
+					e.StrictDone = false;
+					UpdateMask(e);
+					watchStale = true;
+				}
+
+				e.LastPreferred = preferred;
+				if (!TryPlace(bot, law, settings, e, demand, now, handoffVisit ? null : RefineryPlacedVia.DeadlinePhase, ref units))
+				{
+					// Keep live dispatch checks inside this share. Never wait for a better score.
+					var reserve = Math.Min(RefinerySiteSearchLogic.K, units / 2);
+					units -= reserve;
 					Search(law, settings, e, demand, now, ref units, true);
-					if (!TryPlace(bot, law, settings, e, demand, now, RefineryPlacedVia.DeadlinePhase)
-						&& e.FallbackExhausted && RefineryDemand.RelaxedGate(e.StrictDone, e.Best.Count, e.Relaxed.Count) != RefineryDemand.RelaxedStep.Deferred
-						&& baseBuilder.ManagerFor(e.Queue.Info.Type) is { } qm
-						&& qm.EpisodeCertifiedCancel(bot, e.Queue, e.Item))
-					{
-						// Sec 3.6: the only cancel authority, the _08 certificate with two verdicts.
-						e.SelfCancelled = true;
-						Dev(e, now, "cancel", "nosite");
-					}
+					units += reserve;
+					if (!TryPlace(bot, law, settings, e, demand, now, RefineryPlacedVia.DeadlinePhase, ref units)
+						&& !e.FirstService.HasValue && ReleaseIfDue(e, now, e.FallbackExhausted && e.Best.Count == 0))
+						return;
 				}
 			}
 
 			e.HandoffDone = true;
+
+			LogHold(e, now, e.FallbackExhausted ? "fallback_exhausted" : "search_pending");
 
 			// Sec 4.3 / E-2: v_last is the last visit with v + L_o* <= t_R' + 75, from the real visit schedule;
 			// "held a reserved site at v_last" = an order outstanding when that visit ends.
@@ -399,11 +633,29 @@ namespace OpenRA.Mods.CA.Traits
 
 		// Sec 4.2 step 1: live recheck of the K-list in order; the first legal member is ordered this visit.
 		bool TryPlace(IBot bot, IBotExpansionTargetProvider law, RefinerySiteSearchSettings settings, Episode e,
-			ExpansionDemand demand, int now, RefineryPlacedVia? via)
+			ExpansionDemand demand, int now, RefineryPlacedVia? via, ref int units)
 		{
-			while (e.Best.Count > 0)
+			var qm = baseBuilder.ManagerFor(e.Queue.Info.Type);
+			if (qm == null)
+				return false;
+
+			while (units > 0 && e.Best.Count > 0)
 			{
+				units--;
+				// Strict before relaxed, then service rank, then the original stable list order.
 				var c = e.Best[0];
+				var rank = qm.ServiceRank(e.ActorInfo, e.Bi, c.Cell);
+				for (var i = 1; i < e.Best.Count; i++)
+				{
+					var other = e.Best[i];
+					var next = qm.ServiceRank(e.ActorInfo, e.Bi, other.Cell);
+					if (!BetterForPlacement(other.SpacingFallback, next, c.SpacingFallback, rank))
+						continue;
+
+					c = other;
+					rank = next;
+				}
+
 				e.Units++;
 				if (!LegalFor(e, c))
 				{
@@ -411,14 +663,25 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 				}
 
-				var qm = baseBuilder.ManagerFor(e.Queue.Info.Type);
-				if (qm == null)
-					return false;
+				// A prefetched site may still be buildable after its nearby field
+				// disappears. Let the ordered scan decide whether to reuse it as
+				// a distant fallback instead of spending the old near-field rank.
+				if (c.Claim is { } claim
+					? !law.RefineryClaimCurrent(claim)
+					: RefinerySiteSearchLogic.NeedsGapCheck(c.Score, c.FoundTick, now)
+						&& !RefinerySiteSearchLogic.AdmitSample(law.RefineryResourceGap(e.ItemName, c.Cell)))
+				{
+					Dev(e, now, "lost_nearby_field", $"cell={c.Cell} old_gap={c.Score.Gap}");
+					e.Best.Remove(c);
+					watchStale = true;
+					continue;
+				}
 
 				// G-REF-2 defect (3): the placed-via is decided before the emission so the episode's REF-1 row carries the same label as the order.
 				var placedVia = via ?? (e.HandoffBest0 == c.Cell ? RefineryPlacedVia.ReservedHit : RefineryPlacedVia.NextBest);
 				qm.EmitEpisodePlacement(bot, e.Queue, e.Item, c.Cell, c.Claim, demand, placedVia);
 				e.Outstanding = c;
+				fieldReachUntil = -1; // REF-SITELESS-01: a placed order ends the need for field reach
 				e.OrderTick = now;
 				e.OutstandingVia = placedVia;
 				e.OutstandingAfterVLast = !RefinerySiteSearchLogic.IsOrderingVisit(now, e.ReadyPrime.Value, settings.OrderLatencyTicks);
@@ -434,14 +697,16 @@ namespace OpenRA.Mods.CA.Traits
 		// Sec 3.4 / N-b: Best[0], then dirty members, then one rotated member — each one unit.
 		void Revalidate(IBotExpansionTargetProvider law, Episode e, int now, ref int units)
 		{
-			if (e.Best.Count == 0)
+			if (units == 0 || e.Best.Count == 0)
 				return;
 
-			var check = new List<Candidate> { e.Best[0] };
+			var check = checking;
+			check.Clear();
+			check.Add(e.Best[0]);
 			if (dirty.Count > 0)
-				foreach (var c in e.Best.Skip(1))
-					if (e.Bi.Tiles(c.Cell).Any(dirty.Contains))
-						check.Add(c);
+				for (var i = 1; i < e.Best.Count; i++)
+					if (e.Bi.Tiles(e.Best[i].Cell).Any(dirty.Contains))
+						check.Add(e.Best[i]);
 
 			if (e.Best.Count > 1)
 			{
@@ -463,6 +728,8 @@ namespace OpenRA.Mods.CA.Traits
 				if (!LegalFor(e, c))
 					Drop(e, c, now);
 			}
+
+			check.Clear();
 		}
 
 		void Drop(Episode e, Candidate c, int now)
@@ -504,19 +771,24 @@ namespace OpenRA.Mods.CA.Traits
 			if (!world.Map.Contains(cell))
 				return false;
 
-			if (!BaseBuilderQueueEvalCA.RefinerySiteLegal(world, player, resourceLayer, e.ActorInfo, e.Bi, e.Producer, true,
-					e.DockOffsets, baseBuilder.ResourceMapModule?.Info.ValuableResourceTypes, cell))
-				return false;
+			var verdict = BaseBuilderQueueEvalCA.CheckRefinerySite(world, player, resourceLayer, e.ActorInfo, e.Bi, e.Producer, true,
+				e.DockOffsets, baseBuilder.ResourceMapModule?.Info.ValuableResourceTypes, cell);
 
-			// FIX-1 (587A0D62): the candidate's dock cells are checked too, so a site whose dock falls on another
-			// episode's reserved footprint or dock is refused before that episode's building exists.
-			return mask.IsEmpty || !mask.BlocksSite(e.Bi.Tiles(cell), DockCells(e, cell), e.Key);
+			// Check both footprint and dock against reservations from other episodes.
+			if (verdict == BaseBuilderQueueEvalCA.SiteVerdict.Legal && !mask.IsEmpty && mask.BlocksSite(e.Bi.Tiles(cell), DockCells(e, cell), e.Key))
+				verdict = BaseBuilderQueueEvalCA.SiteVerdict.Reserved;
+
+#if CAMEO_DEV_LOGGING
+			e.SiteRejections.Count(verdict);
+#endif
+			return verdict == BaseBuilderQueueEvalCA.SiteVerdict.Legal;
 		}
 
 		// The dock cells of a site at this top-left cell: the same cells UpdateMask reserves and LegalCell checks.
 		List<CPos> DockCells(Episode e, CPos cell)
 		{
-			var cells = new List<CPos>(e.DockOffsets.Count);
+			var cells = docks;
+			cells.Clear();
 			foreach (var off in e.DockOffsets)
 				cells.Add(world.Map.CellContaining(world.Map.CenterOfCell(cell) + e.Bi.CenterOffset(world) + off));
 
@@ -525,18 +797,25 @@ namespace OpenRA.Mods.CA.Traits
 
 		void Offer(Episode e, CPos cell, RefinerySiteScore score, RefineryAnchorClaim? claim, int now, bool spacingFallback = false)
 		{
+			// A distant fallback belongs to the released search. It must not outrank a serving site.
+			var manager = baseBuilder.ManagerFor(e.Queue.Info.Type);
+			if (manager?.RanksCrawl(e.ItemName) == true && score.Class == 1 && !RefinerySiteSearchLogic.AdmitSample(score.Gap))
+				return;
+
 			var c = new Candidate { Cell = cell, Score = score, Claim = claim, FoundTick = now, SpacingFallback = spacingFallback };
+			var rank = manager?.ServiceRank(e.ActorInfo, e.Bi, cell) ?? 0;
+			c.Ranked = new RefinerySiteScore(CrawlPlacementOrder.SiteOrder(spacingFallback, rank, score.Class), score.Tier, score.Gap, score.D2, score.X, score.Y);
 			if (!spacingFallback)
 				EvictRelaxedForStrict(e, cell, now);
 
 			if (spacingFallback)
 			{
 				// Deferred: a relaxed site never enters Best before the strict search is exhausted (PromoteRelaxed).
-				RefinerySiteSearchLogic.InsertBest(e.Relaxed, c, x => x.Score, x => x.Cell);
+				RefinerySiteSearchLogic.InsertBest(e.Relaxed, c, x => x.Ranked, x => x.Cell);
 				return;
 			}
 
-			if (RefinerySiteSearchLogic.InsertBest(e.Best, c, x => x.Score, x => x.Cell) < 0)
+			if (RefinerySiteSearchLogic.InsertBest(e.Best, c, x => x.Ranked, x => x.Cell) < 0)
 				return;
 
 			e.FirstFind ??= now;
@@ -573,7 +852,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			foreach (var r in evicted)
-				RefinerySiteSearchLogic.InsertBest(e.Relaxed, r, x => x.Score, x => x.Cell);
+				RefinerySiteSearchLogic.InsertBest(e.Relaxed, r, x => x.Ranked, x => x.Cell);
 
 			watchStale = true;
 			Dev(e, now, "relaxed_outranked", $"n={evicted.Count} strict={cell}");
@@ -585,7 +864,7 @@ namespace OpenRA.Mods.CA.Traits
 			e.StrictDone = true;
 			if (RefineryDemand.RelaxedGate(true, e.Best.Count, e.Relaxed.Count) == RefineryDemand.RelaxedStep.Promote)
 				foreach (var c in e.Relaxed)
-					if (LegalFor(e, c) && RefinerySiteSearchLogic.InsertBest(e.Best, c, x => x.Score, x => x.Cell) >= 0)
+					if (LegalFor(e, c) && RefinerySiteSearchLogic.InsertBest(e.Best, c, x => x.Ranked, x => x.Cell) >= 0)
 					{
 						e.FirstFind ??= now;
 						watchStale = true;
@@ -599,14 +878,29 @@ namespace OpenRA.Mods.CA.Traits
 		void Search(IBotExpansionTargetProvider law, RefinerySiteSearchSettings settings, Episode e, ExpansionDemand demand,
 			int now, ref int units, bool deadline)
 		{
+			if (e.FirstServicePassDone)
+				return;
+
 			// Every iteration charges a unit or moves the stream to a charging step; the guard is a backstop only.
 			var guard = 0;
 			while (units > 0 && guard++ < 65536)
 			{
 				if (!e.InO3R)
 				{
+					if (e.Anchors == null && budget.ClaimsStarted)
+						return;
+#if CAMEO_DEV_LOGGING
+					using var timing = new PumpTiming(baseBuilder.BbSpikeActive, 0);
+#endif
 					if (!StepClaims(law, e, demand, now, ref units))
 					{
+						if (e.FirstService.HasValue)
+						{
+							PromoteRelaxed(e, now);
+							e.FirstServicePassDone = true;
+							return;
+						}
+
 						e.InO3R = true;
 						e.O3RUnits = 0;
 					}
@@ -614,24 +908,130 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 				}
 
-				if (e.O3RUnits >= O3RPhaseVisits * settings.SearchVisitUnits)
+				if (e.O3RUnits >= O3RPhaseVisits * settings.SearchVisitUnits && e.ChunkLeft == ChunkUnits)
 				{
 					e.InO3R = false;
 					e.Anchors = null;
 					continue;
 				}
 
-				var chunk = Math.Min(units, ChunkUnits);
+				// Keep partial O-3 / sample chunks in the same order over a yield.
+				int chunk;
 				if (e.NextChunkIsO3)
-					StepFallback(law, settings, e, now, chunk, deadline);
-				else
-					StepSamples(law, e, now, chunk);
+				{
+#if CAMEO_DEV_LOGGING
+					using var timing = new PumpTiming(baseBuilder.BbSpikeActive, 1);
+#endif
+					var atomic = law.RefineryPollIsAtomic(e.Producer, e.ItemName);
+					if (!budget.AllowPoll(atomic))
+						return;
 
-				e.NextChunkIsO3 = !e.NextChunkIsO3;
-				units -= chunk;
+					var checks = Math.Min(units - 1, 1 + e.Relaxed.Count);
+					chunk = Math.Min(e.ChunkLeft, Math.Min(units - checks, settings.OrderBuildUnits));
+					// One poll includes its site recheck and at most K relaxed validations.
+					// The terminal coherence pass must finish in this tick. Debit the rest
+					// of this share for it and never admit a second such poll in this Pump.
+					units = atomic ? 0 : units - chunk - checks;
+					StepFallback(law, settings, e, now, chunk, deadline);
+				}
+				else
+				{
+#if CAMEO_DEV_LOGGING
+					using var timing = new PumpTiming(baseBuilder.BbSpikeActive, 2);
+#endif
+					// Each sample includes a legal check and possible gap/rank work.
+					// Snapshot setup is charged on the first batch for this producer.
+					if (units > 1 && (providersTick != now || providersFor != (e.Producer.ActorID, e.ItemName)))
+						units--;
+
+					chunk = Math.Min(e.ChunkLeft, Math.Max(1, units / 2));
+					units -= units == 1 ? 1 : 2 * chunk;
+					StepSamples(law, e, now, chunk);
+				}
+
+				e.ChunkLeft -= chunk;
+				if (e.ChunkLeft == 0)
+				{
+					e.NextChunkIsO3 = !e.NextChunkIsO3;
+					e.ChunkLeft = ChunkUnits;
+				}
+
 				e.Units += chunk;
 				e.O3RUnits += chunk;
+				if (deadline && e.FallbackExhausted)
+					return;
 			}
+		}
+
+		void RefreshFirstService(IBotExpansionTargetProvider law, Episode e, ExpansionDemand demand, int now)
+		{
+			if (!baseBuilder.RefFirstServiceArmed || demand?.ReservedClaim != null || baseBuilder.RequestedRefineries.Count != 0)
+			{
+				if (e.FirstService.HasValue)
+				{
+					e.FirstService = null;
+					baseBuilder.ForgetFirstService(e.Item);
+					RestartFirstServicePass(e);
+				}
+
+				return;
+			}
+
+			if (e.FirstService is { } claim)
+			{
+				var noSite = e.FirstServicePassDone && e.Best.Count == 0;
+				var timeout = (long)now - e.ReadyPrime.Value >= e.HoldWindow;
+				if (!noSite && !timeout && law.FirstServiceCurrent(claim))
+					return;
+
+				if (noSite || timeout)
+					law.FirstServiceDefer(claim, noSite ? FirstServiceReleaseReason.NoSite : FirstServiceReleaseReason.ReadyDeadline);
+
+				baseBuilder.ForgetFirstService(e.Item);
+			}
+
+			var next = (long)now - e.ReadyPrime.Value < e.HoldWindow ? baseBuilder.FirstServiceClaim() : null;
+			if (!e.FirstService.HasValue && !next.HasValue)
+				return;
+
+			e.FirstService = next;
+			if (next is { } nextClaim)
+				baseBuilder.BindFirstService(e.Item, nextClaim);
+
+			RestartFirstServicePass(e);
+		}
+
+		void RestartFirstServicePass(Episode e)
+		{
+			e.Best.Clear();
+			e.Relaxed.Clear();
+			e.Anchors = null;
+			e.InO3R = false;
+			e.StrictDone = false;
+			e.FirstServicePassDone = false;
+			UpdateMask(e);
+			watchStale = true;
+		}
+
+		bool ReleaseIfDue(Episode e, int now, bool passComplete)
+		{
+			var ticks = now - e.ReadyPrime.Value;
+			if (!RefinerySiteSearchLogic.ReleaseToPlaceAnywhere(ticks, e.HoldWindow, passComplete))
+				return false;
+
+			released.Add(e.Item, new object());
+			fieldReachUntil = now + e.HoldWindow;
+			Dev(e, now, "refscan_release", $"ticks={ticks} passes={(passComplete ? 1 : 0)}");
+			End(e, RefineryEpisodeEnd.Handoff);
+			return true;
+		}
+
+		CPos? PreferredAnchor(IBotExpansionTargetProvider law, ExpansionDemand demand)
+		{
+			if (demand?.ReservedClaim is { } reserved && law.RefineryAnchorReserved(reserved.Anchor, demand))
+				return reserved.Anchor;
+
+			return demand == null && baseBuilder.RequestedRefineries.Count == 0 && law.WantsRefineryAtExpansionTarget ? law.RefineryClaimTarget : null;
 		}
 
 		// O-1 + O-2: one charged step (an anchor's preparation, or one annulus cell). False = the pass is done.
@@ -640,27 +1040,52 @@ namespace OpenRA.Mods.CA.Traits
 			if (e.Anchors == null)
 			{
 				// O-1: the ECON-A R6 claim the demand reserved at admission (tier 0), then O-2 in the ladder's order.
-				e.Anchors = new List<RefineryAnchorClaim>();
+				budget.ClaimsStarted = true;
+				var setup = Math.Min(units, ChunkUnits);
+				units -= setup;
+				e.Units += setup;
+				e.Anchors = e.ClaimBuffer;
+				e.Anchors.Clear();
 				e.Relaxed.Clear();
 				e.StrictDone = false;
 				CPos? o1 = null;
-				if (demand?.ReservedClaim is { } reserved && law.RefineryAnchorReserved(reserved.Anchor, demand))
+				if (demand?.ReservedClaim is { } reserved && law.RefineryAnchorReserved(reserved.Anchor, demand)
+					&& law.RefineryClaimCurrent(reserved))
 				{
 					e.Anchors.Add(reserved);
 					o1 = reserved.Anchor;
 				}
 
+				if (e.FirstService is { } first)
+				{
+					e.Anchors.Clear();
+					e.Anchors.Add(first);
+					e.AnchorIndex = 0;
+					e.Work.Reset();
+					e.StartedAnchor = false;
+					return true;
+				}
+
 				var requestRef = demand?.Mcv ?? BaseBuilderQueueEvalCA.FirstRequestedRefinery(baseBuilder.RequestedRefineries);
 				CPos? near = requestRef != null && baseBuilder.RequestedRefineries.TryGetValue(requestRef, out var request)
 					? request.ConyardLoc : null;
+				// Only promote a claim the planner still offers. An MCV reservation
+				// or an explicit yard request always keeps its own priority.
+				var priority = o1 == null && near == null ? PreferredAnchor(law, demand) : null;
 				foreach (var claim in law.PeekRefineryClaims(near))
-					if (claim.Anchor != o1)
+				{
+					if (claim.Anchor == o1)
+						continue;
+
+					if (claim.Anchor == priority)
+						e.Anchors.Insert(0, claim);
+					else
 						e.Anchors.Add(claim);
+				}
 
 				e.AnchorIndex = 0;
-				e.Annulus = null;
-				units--;
-				e.Units++;
+				e.Work.Reset();
+				e.StartedAnchor = false;
 				return e.Anchors.Count > 0;
 			}
 
@@ -668,58 +1093,65 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			var anchor = e.Anchors[e.AnchorIndex];
+			if (!e.StartedAnchor || e.CheckedAt != now)
+			{
+				e.CheckedAt = now;
+				if (!e.Work.Resume(law.RefineryClaimCurrent(anchor)))
+				{
+					// Skip this stale claim rather than resetting to the first anchor forever.
+					// The next pass re-peeks. Other candidates and the Ready clock survive.
+					e.AnchorIndex++;
+					e.StartedAnchor = false;
+					units--;
+					e.Units++;
+					return true;
+				}
+			}
+
 			var tier = e.AnchorIndex;
 
 			// A full K-list whose worst member beats any site this tier can give skips the rest of the pass.
 			if (e.Best.Count >= RefinerySiteSearchLogic.K
-				&& e.Best[^1].Score.CompareTo(new RefinerySiteScore(0, tier, 0, 0, int.MinValue, int.MinValue)) < 0)
+				&& e.Best[^1].Ranked.CompareTo(new RefinerySiteScore(0, tier, 0, 0, int.MinValue, int.MinValue)) < 0)
 			{
 				e.AnchorIndex = e.Anchors.Count;
 				return false;
 			}
 
-			if (e.Annulus == null)
+			var work = e.Work;
+			if (!e.StartedAnchor)
 			{
-				e.Annulus = world.Map.FindTilesInAnnulus(anchor.Anchor, 0, law.ExpansionTargetClaimRadius)
-					.OrderBy(c => (c - anchor.Anchor).LengthSquared).ThenBy(c => c.X).ThenBy(c => c.Y).ToList();
-				e.AnnulusIndex = 0;
-				e.Zone0 = e.Zone1 = null;
-				var cost = 1 + e.Annulus.Count / 16;
-				if (anchor.ResourceCells != null && anchor.ResourceCells.Count > 0)
-				{
-					e.Zone0 = Dilate(anchor.ResourceCells);
-					e.Zone1 = Dilate(e.Zone0);
-					e.Zone1.ExceptWith(e.Zone0);
-					cost += anchor.ResourceCells.Count / 16;
-				}
-
-				units -= cost;
-				e.Units += cost;
-				return true;
+				work.Begin(anchor.Anchor, world.Map.FindTilesInAnnulus(anchor.Anchor, 0, law.ExpansionTargetClaimRadius), anchor.ResourceCells);
+				e.StartedAnchor = true;
 			}
 
-			if (e.AnnulusIndex >= e.Annulus.Count)
-			{
-				e.AnchorIndex++;
-				e.Annulus = null;
-				return true;
-			}
-
-			var cell = e.Annulus[e.AnnulusIndex++];
 			units--;
 			e.Units++;
+			if (work.Preparing)
+			{
+				work.Step();
+				return true;
+			}
+
+			if (!work.Cells.TryDequeue(out var cell, out _))
+			{
+				e.AnchorIndex++;
+				e.StartedAnchor = false;
+				return true;
+			}
+
 			var d2 = (long)(cell - anchor.Anchor).LengthSquared;
 			if (e.Best.Count >= RefinerySiteSearchLogic.K
-				&& e.Best[^1].Score.CompareTo(new RefinerySiteScore(0, tier, 0, d2, int.MinValue, int.MinValue)) < 0)
+				&& e.Best[^1].Ranked.CompareTo(new RefinerySiteScore(0, tier, 0, d2, int.MinValue, int.MinValue)) < 0)
 			{
 				// Annulus cells come in d2 order: nothing later on this anchor can enter the K-list.
-				e.AnnulusIndex = e.Annulus.Count;
+				work.Cells.Clear();
 				return true;
 			}
 
 			if (anchorHeldBy.TryGetValue(anchor.Anchor, out var holder) && holder != e.Key)
 			{
-				e.AnnulusIndex = e.Annulus.Count;
+				work.Cells.Clear();
 				return true;
 			}
 
@@ -741,9 +1173,11 @@ namespace OpenRA.Mods.CA.Traits
 			// The law's gap rule (QM LawRefineryPlacement): gap 0 or 1 only; an anchor with no resource cells is
 			// the plain nearest-placeable case and scores as gap 0.
 			var gap = 0;
-			if (e.Zone0 != null)
+			if (work.Inner.Count != 0)
 			{
-				gap = BaseBuilderQueueEvalCA.FootprintGap(e.Bi.Tiles(cell).ToList(), e.Zone0, e.Zone1);
+				footprint.Clear();
+				footprint.AddRange(e.Bi.Tiles(cell));
+				gap = BaseBuilderQueueEvalCA.FootprintGap(footprint, work.Inner, work.Outer);
 				if (gap < 0 || gap > 1)
 					return true;
 			}
@@ -813,7 +1247,11 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 				}
 
-				Offer(e, cell, new RefinerySiteScore(1, 0, law.RefineryResourceGap(e.ItemName, cell), 0, cell.X, cell.Y), null, now);
+				// Random provider samples have no field reservation. Leave wider sites
+				// to the ordered fallback scan instead of accepting arbitrary base cells.
+				var gap = law.RefineryResourceGap(e.ItemName, cell);
+				if (RefinerySiteSearchLogic.AdmitSample(gap))
+					Offer(e, cell, new RefinerySiteScore(1, 0, gap, 0, cell.X, cell.Y), null, now);
 			}
 		}
 
@@ -822,11 +1260,11 @@ namespace OpenRA.Mods.CA.Traits
 		void UpdateMask(Episode e)
 		{
 			var site = e.Outstanding ?? (e.Best.Count > 0 ? e.Best[0] : null);
-			if (site?.Cell == e.MaskCell && site != null)
-				return;
 
-			foreach (var a in anchorHeldBy.Where(kv => kv.Value == e.Key).Select(kv => kv.Key).ToList())
-				anchorHeldBy.Remove(a);
+			// A better score can replace the claim without moving the footprint.
+			RefinerySiteSearchLogic.UpdateAnchor(anchorHeldBy, e.Key, ref e.HeldAnchor, site?.Claim?.Anchor);
+			if (site?.Cell == e.MaskCell)
+				return;
 
 			if (site == null)
 			{
@@ -835,17 +1273,18 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 			}
 
-			var cells = e.Bi.Tiles(site.Cell).ToList();
+			var cells = footprint;
+			cells.Clear();
+			cells.AddRange(e.Bi.Tiles(site.Cell));
 			cells.AddRange(DockCells(e, site.Cell));
 
 			mask.Set(e.Key, cells);
 			e.MaskCell = site.Cell;
-			if (site.Claim is { } claim && !anchorHeldBy.ContainsKey(claim.Anchor))
-				anchorHeldBy[claim.Anchor] = e.Key;
 		}
 
 		void End(Episode e, RefineryEpisodeEnd end)
 		{
+#if CAMEO_DEV_LOGGING
 			var now = world.WorldTick;
 			var facts = new RefineryEpisodeFacts
 			{
@@ -861,29 +1300,59 @@ namespace OpenRA.Mods.CA.Traits
 			};
 
 			var cls = RefinerySiteSearchLogic.Classify(facts);
-			Dev(e, now, "end", $"end={end} cls={cls} tR={e.ReadyTick?.ToString() ?? "-"} tRp={e.ReadyPrime?.ToString() ?? "-"} "
-				+ $"order={(e.Outstanding != null ? e.OrderTick.ToString() : "-")} placed={(end == RefineryEpisodeEnd.Placed ? now.ToString() : "-")} "
+			// A disappearing item does not itself prove placement or cancellation.
+			var inferredEnd = end == RefineryEpisodeEnd.Placed || end == RefineryEpisodeEnd.Cancelled;
+			Dev(e, now, "end", $"end={(inferredEnd ? "Unknown" : end.ToString())} cls={(inferredEnd ? "UNKNOWN" : cls)} tR={e.ReadyTick?.ToString() ?? "-"} tRp={e.ReadyPrime?.ToString() ?? "-"} "
+				+ $"order={(e.Outstanding != null ? e.OrderTick.ToString() : "-")} placed=- "
 				+ $"vlast={e.VLast?.ToString() ?? "-"} vfind={e.Outstanding?.FoundTick.ToString() ?? "-"} first={e.FirstFind?.ToString() ?? "-"} "
 				+ $"hold={(e.DemandHold ? 1 : 0)} rej={e.Rejections} units={e.Units} draws={e.Draws}");
+#endif
 
 			mask.Release(e.Key);
-			foreach (var a in anchorHeldBy.Where(kv => kv.Value == e.Key).Select(kv => kv.Key).ToList())
-				anchorHeldBy.Remove(a);
+			RefinerySiteSearchLogic.UpdateAnchor(anchorHeldBy, e.Key, ref e.HeldAnchor, null);
 
+			e.Work.Reset();
 			byItem.Remove(e.Item);
 			episodes.Remove(e);
 			watchStale = true;
 		}
 
-		static HashSet<CPos> Dilate(IEnumerable<CPos> cells)
+#if CAMEO_DEV_LOGGING
+		readonly ref struct PumpTiming
 		{
-			var result = new HashSet<CPos>(cells);
-			foreach (var c in cells)
-				for (var dy = -1; dy <= 1; dy++)
-					for (var dx = -1; dx <= 1; dx++)
-						result.Add(new CPos(c.X + dx, c.Y + dy));
+			readonly BbSpikeVisitProbe probe;
+			readonly int phase;
+			readonly long start;
 
-			return result;
+			internal PumpTiming(BbSpikeVisitProbe probe, int phase)
+			{
+				this.probe = probe;
+				this.phase = phase;
+				start = probe == null ? 0 : DevCheckClock.Now();
+			}
+
+			public void Dispose() => probe?.AddPumpTicks(phase, DevCheckClock.Now() - start);
+		}
+#endif
+
+#if CAMEO_DEV_LOGGING
+		internal static bool TakeHoldSample(int now, int? readyTick, bool cancelled, bool outstanding, ref int nextTick)
+		{
+			if (cancelled || !readyTick.HasValue || outstanding || now < nextTick)
+				return false;
+
+			nextTick = now + 250;
+			return true;
+		}
+#endif
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void LogHold(Episode e, int now, string reason)
+		{
+#if CAMEO_DEV_LOGGING
+			if (TakeHoldSample(now, e.ReadyTick, false, e.Outstanding != null, ref e.NextHoldLogTick))
+				Dev(e, now, reason, "");
+#endif
 		}
 
 		// Sec 8: the per-event DEV record (DEV build only; the official build carries no dev logging).
@@ -891,7 +1360,18 @@ namespace OpenRA.Mods.CA.Traits
 		void Dev(Episode e, int now, string evt, string fields)
 		{
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): REFSCAN ep={e.Key} {evt} item={e.ItemName} producer={e.Producer.ActorID} tick={now} {fields}");
+			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+			if (sink?.Enabled == true)
+				sink.Commit(e.SiteRejections.Append(BotDecisionLine.Begin("decision", now, "base_builder")
+					.Int("seat", Array.IndexOf(world.Players, player)).Str("topic", "refinery_search")
+					.Str("queue", e.Queue.Info.Group ?? e.Queue.Info.Type)
+					.Long("search_id", e.Key).Long("producer", e.Producer.ActorID).Str("item", e.ItemName)
+					.Str("reason", evt).Int("ready_age", e.ReadyTick.HasValue ? now - e.ReadyTick.Value : -1)
+					.Int("candidates", e.Best.Count).Int("relaxed", e.Relaxed.Count).Bool("strict_done", e.StrictDone)
+					.Bool("fallback_exhausted", e.FallbackExhausted).Str("detail", fields)));
+
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): REFSCAN ep={e.Key} {evt} item={e.ItemName} producer={e.Producer.ActorID} tick={now} {fields}");
 #endif
 		}
 	}

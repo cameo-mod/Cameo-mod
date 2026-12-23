@@ -15,5 +15,6 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		public const string RecountInFlight = "bb_recount_in_flight"; // off = in-flight buildings are recounted only at bank >= BuildingProductionMinCashRequirement
 		public const string BbPipeline01 = "bb_pipeline_01"; // off = the old pick ladder (ChooseBuildingToBuild) and the TickQueue post-pick vetoes
+		public const string EconLowCashFirstRefinery = "econ_lowcash_first_refinery_01";
 	}
 }

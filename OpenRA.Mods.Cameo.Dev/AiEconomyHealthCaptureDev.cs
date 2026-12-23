@@ -35,6 +35,18 @@ namespace OpenRA.Mods.Cameo.Traits
 		AiQueuedJsonlWriter raw;
 		int tickCount;
 		bool ended;
+#if CAMEO_DEV_LOGGING
+			// One entry per bot seat holding ALL its BaseBuilderBotModuleCA instances (one per bot type). Only the enabled one is drained and summarised.
+			readonly List<List<OpenRA.Mods.CA.Traits.BaseBuilderBotModuleCA>> powerCensus = [];
+
+		static OpenRA.Mods.CA.Traits.BaseBuilderBotModuleCA ActiveCensus(List<OpenRA.Mods.CA.Traits.BaseBuilderBotModuleCA> seat)
+		{
+			foreach (var module in seat)
+				if (!module.IsTraitDisabled)
+					return module;
+			return null;
+		}
+#endif
 
 		void IWorldLoaded.WorldLoaded(World world, WorldRenderer renderer)
 		{
@@ -44,18 +56,25 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (!AiMatchLogWriter.Eligible(world.Type, world.IsReplay, world.IsLoadingGameSave, Game.IsHost))
 				return;
 			var uid = world.LobbyInfo.GlobalSettings.GameUid;
+			var directory = Path.Combine(Platform.SupportDir, "Logs", "economy", uid.ToString());
+			var healthName = Path.Combine("economy", uid.ToString(), "cameo-ai-economy-health.jsonl");
+			var rawName = Path.Combine("economy", uid.ToString(), "cameo-ai-economy-raw.jsonl");
+			var attemptedPath = directory;
 			try
 			{
-				var directory = Path.Combine(Platform.SupportDir, "Logs");
+				if (!Guid.TryParse(uid.ToString(), out _))
+					throw new IOException("Invalid game UID for economy capture");
 				Directory.CreateDirectory(directory);
-				health = new AiQueuedJsonlWriter("cameo-ai-economy-health.jsonl", "economy-health");
-				raw = new AiQueuedJsonlWriter("cameo-ai-economy-raw.jsonl", "economy-raw");
+				attemptedPath = Path.Combine(Platform.SupportDir, "Logs", healthName);
+				health = new AiQueuedJsonlWriter(healthName, "economy-health");
+				attemptedPath = Path.Combine(Platform.SupportDir, "Logs", rawName);
+				raw = new AiQueuedJsonlWriter(rawName, "economy-raw");
 			}
 			catch (Exception e) when (e is IOException or UnauthorizedAccessException)
 			{
 				health = null;
 				raw = null;
-				Log.Write("debug", "Economy health capture unavailable: " + e.GetType().Name);
+				Log.Write("debug", "Economy health capture unavailable: " + e.GetType().Name + " path=" + attemptedPath);
 				return;
 			}
 
@@ -63,6 +82,13 @@ namespace OpenRA.Mods.Cameo.Traits
 			{
 				if (!AiMatchLogWriter.IsLoggableBot(player))
 					continue;
+#if CAMEO_DEV_LOGGING
+				// PT1220 crash fix: a bot player carries one BaseBuilderBotModuleCA per bot type, so TraitOrDefault throws.
+				// Keep every instance per seat; the enabled one is chosen at drain/summary time, when conditions are settled.
+				var seatModules = new List<OpenRA.Mods.CA.Traits.BaseBuilderBotModuleCA>(player.PlayerActor.TraitsImplementing<OpenRA.Mods.CA.Traits.BaseBuilderBotModuleCA>());
+				if (seatModules.Count > 0 && powerCensus.Count < MaximumPlayers)
+					powerCensus.Add(seatModules);
+#endif
 				var recorder = player.PlayerActor.TraitOrDefault<AiEconomyHealthRecorderDev>();
 				if (recorder == null || recorders.Count == MaximumPlayers)
 					continue;
@@ -80,6 +106,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				recorder.Observe(self.World.WorldTick);
 			if (++tickCount % FlushEveryTicks == 0)
 			{
+#if CAMEO_DEV_LOGGING
+				DrainPowerCensus();
+#endif
 				health?.Flush(self.World.WorldTick);
 				raw?.Flush(self.World.WorldTick);
 			}
@@ -90,6 +119,13 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (ended)
 				return;
 			ended = true;
+#if CAMEO_DEV_LOGGING
+			// Census rows and one summary per census bot go into the same batch before the terminal drain.
+			DrainPowerCensus();
+			foreach (var seat in powerCensus)
+				if (ActiveCensus(seat) is { } census)
+					health?.TryWrite(census.PowerCensusSummaryRow());
+#endif
 			// PERF-SPK-01: drain and check before any terminal row, so a worker failure seen here reads as incomplete
 			// (the recorders read Complete while they write the end record).
 			health?.BeginTerminal(world.WorldTick);
@@ -100,6 +136,14 @@ namespace OpenRA.Mods.Cameo.Traits
 			raw?.EndTerminal(world.WorldTick);
 			AiLogWriteQueue.FlushSharedForGameEnd();
 		}
+
+#if CAMEO_DEV_LOGGING
+		void DrainPowerCensus()
+		{
+			foreach (var seat in powerCensus)
+				ActiveCensus(seat)?.PowerCensusDrain(row => health != null && health.TryWrite(row));
+		}
+#endif
 
 		void INotifyActorDisposing.Disposing(Actor self)
 		{

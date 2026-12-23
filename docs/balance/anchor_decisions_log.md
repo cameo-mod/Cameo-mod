@@ -912,7 +912,7 @@ baseline + Sturm Tiger. *(`ra2_tractor_driveby` = flag, likely a special/civilia
   60 spd / 15000 rng. **Confirm** (mind the tech-tier match — Allied Artillery is early T1).
 - **Members = Artillery-template WITHOUT `AttackTurreted`** (frontal): `td_nod_artillery`,
   `naxis_grille`, **`naxis_brummbr`** (Brummbär — frontal casemate gun ⇒ pure Artillery, NOT
-  ArtilleryTank; needs the umlaut rename), `naxis_donnerschlag`, `ra1_soviets_v1rockettruck` /
+  ArtilleryTank; needs the umlaut rename), `naxis_donnerschlag`, `ra1_soviets_katyusha` /
   `v2rocketlauncher` / `nuclearv2launcher`, `ra2_soviets_v3rocketlauncher`, `td_nod_specterartillery` /
   `chemicalssmlauncher`, `japan_ballista`, WC2 ballista/catapult/siege-engine, `ixian_ixmissiletank` /
   `ixsiegetank`, `steelconsortium_dagger` / `hammerheadartillerytank`, `ordos_deviatorartillery`,

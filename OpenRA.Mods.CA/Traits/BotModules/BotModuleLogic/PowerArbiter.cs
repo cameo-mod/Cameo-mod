@@ -90,6 +90,59 @@ namespace OpenRA.Mods.CA.Traits
 			return (int)Math.Min(int.MaxValue, Math.Max(proportional, additive));
 		}
 
+		public const int HardFloorFactorPermille = 1200;
+		public const int HardFloorMargin = 200;
+
+		static Int128 HardFloorRequired(Int128 demand, int factorPermille, int margin)
+		{
+			var proportional = (demand * Math.Max(HardFloorFactorPermille, factorPermille) + 999) / 1000;
+			var additive = demand + Math.Max(HardFloorMargin, margin);
+			return Int128.Max(proportional, additive);
+		}
+
+		public static long HardFloorTarget(long demand, int factorPermille, int margin) =>
+			(long)Int128.Min(long.MaxValue, HardFloorRequired(Math.Max(0, demand), factorPermille, margin));
+
+		public static bool HardFloorAdmits(long supply, long demand, long candidateSupply, long candidateDemand, int factorPermille, int margin) =>
+			supply >= 0 && demand >= 0 && candidateSupply >= 0 && candidateDemand >= 0
+			&& (Int128)supply + candidateSupply >= HardFloorRequired((Int128)demand + candidateDemand, factorPermille, margin);
+
+		public static bool HardFloorAtOrBelow(long supply, long demand, int factorPermille, int margin) =>
+			supply >= 0 && demand >= 0 && supply <= HardFloorRequired(demand, factorPermille, margin);
+		// A plant must improve the signed margin after its own draw. At equality the
+		// start gate may use that improvement to open headroom for the next load.
+		public static bool HardFloorImproves(long supply, long demand, long candidateSupply, long candidateDemand,
+			int factorPermille, int margin, bool allowAtTarget = false)
+		{
+			if (supply < 0 || demand < 0 || candidateSupply <= 0 || candidateDemand < 0)
+				return false;
+
+			var before = HardFloorRequired(demand, factorPermille, margin);
+			if (supply > before || (supply == before && !allowAtTarget))
+				return false;
+
+			var after = HardFloorRequired((Int128)demand + candidateDemand, factorPermille, margin);
+			return candidateSupply > after - before;
+		}
+
+		public static (long Supply, long Demand) PowerChange(ActorInfo item)
+		{
+			long supply = 0;
+			long demand = 0;
+			foreach (var power in item.TraitInfos<PowerInfo>())
+			{
+				if (!power.EnabledByDefault)
+					continue;
+
+				if (power.Amount > 0)
+					supply += power.Amount;
+				else
+					demand -= (long)power.Amount;
+			}
+
+			return (supply, demand);
+		}
+
 		public static Assessment Assess(int projectedSupply, int projectedDemand, int factorPermille, int margin, int immediateSupply, int immediateDemand) =>
 			new(projectedSupply, projectedDemand, TargetSupply(projectedDemand, factorPermille, margin), immediateSupply, immediateDemand);
 

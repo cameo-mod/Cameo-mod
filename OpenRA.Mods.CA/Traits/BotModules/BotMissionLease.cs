@@ -65,6 +65,12 @@ namespace OpenRA.Mods.CA.Traits
 			if (leases == null)
 				return;
 
+			if (leases.ScopedParting(actor, owner))
+			{
+				leases.ReleaseExpected(actor, owner, 0, -1);
+				return;
+			}
+
 			if (!leases.MissionCallers)
 			{
 				leases.Release(actor, owner);
@@ -89,6 +95,12 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (leases == null)
 				return;
+
+			if (leases.ScopedParting(actor, owner))
+			{
+				leases.ReleaseExpected(actor, owner, 0, -1);
+				return;
+			}
 
 			if (!leases.ExactReleases)
 			{
@@ -115,6 +127,12 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (leases == null)
 				return;
+
+			if (leases.ScopedParting(actor, owner))
+			{
+				leases.ReleaseExpected(actor, owner, 0, -1);
+				return;
+			}
 
 			if (!leases.ExactReleases)
 			{
@@ -203,6 +221,16 @@ namespace OpenRA.Mods.CA.Traits
 			if (exact is BotLeasePurpose purpose)
 				EndExact(leases, actor, owner, purpose);
 			else
+				EndHeld(leases, actor, owner);
+		}
+
+		/// <summary>M2-c: queue a parting order, then renew the owner's lease for its bounded drain window.</summary>
+		public static void OrderThenPart(Action<Order> queue, IBotUnitLeases leases, Actor actor, string owner, Order order, BotLeasePurpose purpose, int ticks)
+		{
+			if (order != null)
+				queue(order);
+
+			if (!BotUnitLeases.TryClaim(leases, actor, owner, purpose, ticks))
 				EndHeld(leases, actor, owner);
 		}
 

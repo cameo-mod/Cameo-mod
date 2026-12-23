@@ -12,6 +12,7 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Pathfinder;
 using OpenRA.Mods.Common.Traits;
@@ -27,14 +28,31 @@ namespace OpenRA.Mods.CA
 	{
 		public static bool IsAreaAvailable<T>(World world, Player player, Map map, int radius, FrozenSet<string> terrainTypes)
 		{
-			var cells = world.ActorsHavingTrait<T>().Where(a => a.Owner == player);
+			if (terrainTypes.Count == 0)
+				return false;
+
+			bool IsSuitable(CPos candidate) => map.Contains(candidate) && terrainTypes.Contains(map.GetTerrainInfo(candidate).Type);
+
+			Func<CPos, bool> suitable = IsSuitable;
+			Func<CPos, bool> fits = cell => IsSuitable(cell)
+				&& Util.AdjacentCells(world, Target.FromCell(world, cell)).All(suitable);
 
 			// TODO: Properly check building foundation rather than 3x3 area.
-			return cells.Select(a => map.FindTilesInCircle(a.Location, radius)
-				.Count(c => map.Contains(c) && terrainTypes.Contains(map.GetTerrainInfo(c).Type) &&
-					Util.AdjacentCells(world, Target.FromCell(world, c))
-						.All(ac => map.Contains(ac) && terrainTypes.Contains(map.GetTerrainInfo(ac).Type))))
-							.Any(availableCells => availableCells > 0);
+			foreach (var actor in world.ActorsHavingTrait<T>())
+				if (actor.Owner == player && HasTerrainPatch(map.FindTilesInCircle(actor.Location, radius), fits))
+					return true;
+
+			return false;
+		}
+
+		// This is an existence check. A successful patch ends the current provider's tile scan.
+		internal static bool HasTerrainPatch(IEnumerable<CPos> cells, Func<CPos, bool> fits)
+		{
+			foreach (var cell in cells)
+				if (fits(cell))
+					return true;
+
+			return false;
 		}
 
 		/// <summary>
@@ -56,30 +74,91 @@ namespace OpenRA.Mods.CA
 		// allocating a LINQ chain. Cache the global production-queue list once per WorldTick (the
 		// actor set is stable within a tick, and identical on every client, so this is deterministic
 		// and behaviour-preserving) and just filter the cached array per call.
-		static int findQueuesCacheTick = -1;
-		static World findQueuesCacheWorld;
-		static TraitPair<ProductionQueue>[] findQueuesCache;
-
-		/// <summary>The shared per-tick array of every player's queues (the T7 census reads it: no second whole-world scan). Callers filter by owner and must not modify it.</summary>
-		public static TraitPair<ProductionQueue>[] SharedQueues(World world)
+		internal sealed class QueueSnapshotCache<TKey, TQueue>(Func<TKey, TQueue[]> scan) where TKey : class
 		{
-			// Keyed by the world as well as the tick: a new world whose tick equals the cached one must not read the old world's array.
-			if (findQueuesCacheTick != world.WorldTick || findQueuesCache == null || !ReferenceEquals(findQueuesCacheWorld, world))
+			sealed class Snapshot
 			{
-				findQueuesCache = world.ActorsWithTrait<ProductionQueue>().ToArray();
-				findQueuesCacheTick = world.WorldTick;
-				findQueuesCacheWorld = world;
+				public int Tick;
+				public TQueue[] Queues;
 			}
 
-			return findQueuesCache;
+			// The queue actors reference their world. The weak key lets that world and its snapshot be collected together.
+			readonly ConditionalWeakTable<TKey, Snapshot> snapshots = new();
+
+			public TQueue[] Get(TKey key, int tick)
+			{
+				var snapshot = snapshots.GetValue(key, static _ => new Snapshot());
+				if (snapshot.Queues == null || snapshot.Tick != tick)
+				{
+					snapshot.Queues = scan(key);
+					snapshot.Tick = tick;
+				}
+
+				return snapshot.Queues;
+			}
 		}
 
+		static readonly QueueSnapshotCache<World, TraitPair<ProductionQueue>> QueueSnapshots =
+			new(static world => world.ActorsWithTrait<ProductionQueue>().ToArray());
+
+		/// <summary>The shared per-tick array of every player's queues (the T7 census reads it: no second whole-world scan). Callers filter by owner and must not modify it.</summary>
+		public static TraitPair<ProductionQueue>[] SharedQueues(World world) => QueueSnapshots.Get(world, world.WorldTick);
+
+		// PERF-UB-SHARED-LISTS-01: the same array, chained by owner and by owner and type once per tick for all bots (SharedQueueIndex).
+		static readonly ConditionalWeakTable<World, SharedQueueIndex<Player, TraitPair<ProductionQueue>>> QueueIndexes = new();
+
+		static SharedQueueIndex<Player, TraitPair<ProductionQueue>> QueueIndexOf(World world) =>
+			QueueIndexes.GetValue(world, static _ => new SharedQueueIndex<Player, TraitPair<ProductionQueue>>(static q => q.Actor.Owner, static q => q.Trait.Info.Type));
+
+		// The chain only narrows the walk: the owner and Enabled are read live per queue, when the caller reaches it.
 		public static IEnumerable<ProductionQueue> FindQueues(Player player, string category)
 		{
-			foreach (var a in SharedQueues(player.World))
-				if (a.Actor.Owner == player && a.Trait.Info.Type == category && a.Trait.Enabled)
+			var world = player.World;
+#if CAMEO_DEV_LOGGING
+			QueueIndexParity(player, category);
+#endif
+			foreach (var a in QueueIndexOf(world).OfType(SharedQueues(world), WorldActorStamp.Of(world), player, category))
+				if (a.Actor.Owner == player && a.Trait.Enabled)
 					yield return a.Trait;
 		}
+
+		/// <summary>The player's enabled queues of every type, in the order of the shared array.</summary>
+		public static IEnumerable<ProductionQueue> FindEnabledQueues(Player player)
+		{
+			var world = player.World;
+			foreach (var a in QueueIndexOf(world).OfOwner(SharedQueues(world), WorldActorStamp.Of(world), player))
+				if (a.Actor.Owner == player && a.Trait.Enabled)
+					yield return a.Trait;
+		}
+
+#if CAMEO_DEV_LOGGING
+		static int queueIndexUses;
+
+		// DEV proof: on every 8th use the chain must give the queues of the full walk it replaces, in the same order. The first check writes one row, a difference always does.
+		static void QueueIndexParity(Player player, string category)
+		{
+			if (queueIndexUses++ % 8 != 0)
+				return;
+
+			// The shared list is built before the clock stops: building it is work the release build does too.
+			var world = player.World;
+			var chain = QueueIndexOf(world).OfType(SharedQueues(world), WorldActorStamp.Of(world), player, category);
+			using var check = DevCheckClock.Check();
+			var kept = new List<ProductionQueue>();
+			foreach (var a in chain)
+				if (a.Actor.Owner == player && a.Trait.Enabled)
+					kept.Add(a.Trait);
+
+			var full = new List<ProductionQueue>();
+			foreach (var a in SharedQueues(world))
+				if (a.Actor.Owner == player && a.Trait.Info.Type == category && a.Trait.Enabled)
+					full.Add(a.Trait);
+
+			var same = kept.SequenceEqual(full);
+			if (!same || queueIndexUses == 1)
+				Log.Write("debug", $"UB-SHARED-LISTS-01 {(same ? "ok" : "MISMATCH")} list=queues player={player.InternalName} type={category} kept={kept.Count} fresh={full.Count} tick={world.WorldTick}");
+		}
+#endif
 
 		// Includes disabled queues because they can still contain previously queued work.
 		public static IEnumerable<ProductionQueue> FindAllQueuesIncludingDisabled(Player player)

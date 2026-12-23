@@ -41,8 +41,10 @@ namespace OpenRA.Mods.CA.Traits
 				baseBuilder.RefineryGateYieldSince = now;
 
 			// minIntervalTicks 0: the interval is outranked
-			return RefineryFieldGateCA.Economy(true, count, yardWithoutRefinery, factoryBuildable, factoryOwnedOrQueued, factoryWaitReleased, now,
+			var verdict = RefineryFieldGateCA.Economy(true, count, yardWithoutRefinery, factoryBuildable, factoryOwnedOrQueued, factoryWaitReleased, now,
 				baseBuilder.RefineryGateLastRiseTick, 0, essential, baseBuilder.RefineryGateYieldSince, baseBuilder.Info.RefineryEssentialYieldTicks);
+			RefineryVerdictTier(verdict);
+			return verdict;
 		}
 
 		// DEV only (compiled out of a release build with its call and arguments): the tier state, one record per CHANGE of (refineries, target, personality percent, radar, tech, anchor). A map with no claimable

@@ -78,7 +78,7 @@ namespace OpenRA.Mods.CA.Traits
 			var aside = new List<UnitWposWrapper>();
 			foreach (var u in unitsHangingAroundTheBase)
 			{
-				if (keep.Count < send && TeamLeadJoinable(u) && (only == null || only.Contains(u.Actor.ActorID)))
+				if (keep.Count < send && (only == null || only.Contains(u.Actor.ActorID)) && TeamLeadJoinable(u))
 					keep.Add(u);
 				else
 					aside.Add(u);
@@ -136,7 +136,7 @@ namespace OpenRA.Mods.CA.Traits
 				return true;
 
 			unitsHangingAroundTheBase.RemoveAll(u => unitCannotBeOrdered(u.Actor));
-			var joinable = unitsHangingAroundTheBase.Count(TeamLeadJoinable);
+			var joinable = unitsHangingAroundTheBase.Count(TeamLeadJoinableRead);
 			var send = LatePush.ReinforceSend(key.Committed, alive, joinable);
 
 			// One real group or nothing: below the join floor the key stays unspent and the units wait in the pool.
@@ -185,7 +185,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			unitsHangingAroundTheBase.RemoveAll(u => unitCannotBeOrdered(u.Actor));
 			var only = new HashSet<uint>(ids);
-			var available = unitsHangingAroundTheBase.Count(u => only.Contains(u.Actor.ActorID) && TeamLeadJoinable(u));
+			var available = unitsHangingAroundTheBase.Count(u => only.Contains(u.Actor.ActorID) && TeamLeadJoinableRead(u));
 			if (available == 0)
 				return false;
 

@@ -41,6 +41,19 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		public ICameoLogSink Sink { get; private set; } = NullCameoLogSink.Instance;
 #if CAMEO_DEV_LOGGING
+		public IssuerJoinRecorder Join { get; private set; }
+		public void StartJoin(World world)
+		{
+			if (Decisions.Enabled && Join == null)
+				Join = new IssuerJoinRecorder(world, Decisions);
+		}
+
+		public void EndJoin()
+		{
+			Join?.Finish();
+			Join = null;
+		}
+
 		public IFlightRecorderSink Flight => Sink as IFlightRecorderSink;
 #endif
 

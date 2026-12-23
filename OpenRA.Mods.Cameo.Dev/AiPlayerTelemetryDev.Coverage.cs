@@ -192,6 +192,84 @@ namespace OpenRA.Mods.Cameo.Traits
 					startDist: Cells(actor.Location, seat.Home), actorId: actor.ActorID);
 		}
 
+#if CAMEO_DEV_LOGGING
+		// One visit per planned producer. Event seq alone cannot join several same-tick starts.
+		long visitId;
+		int visitTick;
+		OpenRA.Player visitOwner;
+		ProductionQueue visitQueue;
+		readonly Queue<(OpenRA.Player Owner, ProductionQueue Queue, string Buyer, int Tick, long Visit)> pendingBuyers = new();
+
+		void IBotBuildingPickObserver.BuildingVisit(OpenRA.Player owner, int tick, ProductionQueue queue)
+		{
+			visitId++;
+			visitOwner = owner;
+			visitTick = tick;
+			visitQueue = queue;
+		}
+
+		static void AppendVisit(System.Text.StringBuilder b, ProductionQueue queue, int tick, long visit)
+		{
+			AiMatchLogWriter.AppendNumber(b, "visit", visit);
+			AiMatchLogWriter.AppendNumber(b, "visit_tick", tick);
+			AiMatchLogWriter.AppendNumber(b, "producer", queue.Actor.ActorID);
+			AiMatchLogWriter.AppendString(b, "queue", queue.Info.Type);
+		}
+
+		void AppendShadowVisit(System.Text.StringBuilder b, OpenRA.Player owner, int tick)
+		{
+			if (visitQueue != null && visitOwner == owner && visitTick == tick)
+				AppendVisit(b, visitQueue, tick, visitId);
+		}
+
+		void IBotBuildingPickObserver.BuildingOrder(OpenRA.Player owner, int tick, ProductionQueue queue, string buyer, string candidate, string stage)
+		{
+			if (writer == null || ended || visitQueue != queue || visitOwner != owner || visitTick != tick)
+				return;
+
+			var pending = pendingBuyers.Count < 64;
+			if (pending)
+				pendingBuyers.Enqueue((owner, queue, buyer, tick, visitId));
+
+			ObserverRow(owner, "bb_buyer", b =>
+			{
+				AppendVisit(b, queue, tick, visitId);
+				AiMatchLogWriter.AppendString(b, "candidate", candidate ?? "");
+				AiMatchLogWriter.AppendString(b, "stage", stage);
+				AiMatchLogWriter.AppendString(b, "buyer", buyer);
+				AiMatchLogWriter.AppendString(b, "outcome", pending ? "order_sent" : "order_sent_probe_capped");
+			});
+		}
+
+		void PollBuildingOrders(int tick)
+		{
+			var count = Math.Min(8, pendingBuyers.Count);
+			for (var i = 0; i < count; i++)
+			{
+				var probe = pendingBuyers.Dequeue();
+				var queue = probe.Queue;
+				var actor = queue.Actor;
+				var gone = !actor.IsInWorld || actor.IsDead || actor.Owner != probe.Owner;
+				var head = gone ? null : queue.CurrentItem();
+				if (!gone && head == null && tick - probe.Tick < 150)
+				{
+					pendingBuyers.Enqueue(probe);
+					continue;
+				}
+
+				var outcome = gone ? "producer_lost" : head == null ? "unobserved"
+					: head.Item != probe.Buyer ? "different_head" : head.Done ? "ready" : head.Paused ? "paused" : "producing";
+				ObserverRow(probe.Owner, "bb_buyer_queue", b =>
+				{
+					AppendVisit(b, queue, probe.Tick, probe.Visit);
+					AiMatchLogWriter.AppendString(b, "buyer", probe.Buyer);
+					AiMatchLogWriter.AppendString(b, "head", head?.Item ?? "");
+					AiMatchLogWriter.AppendString(b, "outcome", outcome);
+				});
+			}
+		}
+#endif
+
 		void IBotBuildingPickObserver.BuildingPicked(OpenRA.Player owner, int tick, string actor, string stage, string candidate, int bank)
 		{
 			ObserverRow(owner, "bb_pick", b =>
@@ -257,6 +335,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			// M8-1 (B1): the file row that the armed DEV game reads; BotDebug alone reaches only the chat line.
 			ObserverRow(owner, "bb_b1_shadow", b =>
 			{
+#if CAMEO_DEV_LOGGING
+				AppendShadowVisit(b, owner, tick);
+#endif
 				AiMatchLogWriter.AppendString(b, "actor", actor);
 				AiMatchLogWriter.AppendString(b, "stage", stage);
 				AiMatchLogWriter.AppendString(b, "reason", reason);
@@ -271,6 +352,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			// M8 B5 (K1 read-out): the file row the first armed DEV game reads for S1, S3, S5, S6, S8 and S10; BotDebug alone reaches only the chat line.
 			ObserverRow(owner, "bb_b5_shadow", b =>
 			{
+#if CAMEO_DEV_LOGGING
+				AppendShadowVisit(b, owner, tick);
+#endif
 				AiMatchLogWriter.AppendString(b, "actor", actor);
 				AiMatchLogWriter.AppendString(b, "stage", stage);
 				AiMatchLogWriter.AppendString(b, "reason", reason);

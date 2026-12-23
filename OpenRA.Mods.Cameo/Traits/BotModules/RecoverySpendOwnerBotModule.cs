@@ -70,7 +70,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				return null;
 
 			planner ??= new RecoveryEssentialPlannerCA(player, baseBuilder.Info);
-			return planner.Select(ledger.OutstandingEntries(), minimumExcessPower);
+			return planner.Select(ledger.OutstandingEntries(), minimumExcessPower, baseBuilder);
 		}
 
 		List<MiniYamlNode> IGameSaveTraitData.IssueTraitData(Actor self)

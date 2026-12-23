@@ -67,7 +67,7 @@ namespace OpenRA.Mods.CA.Traits
 			ArmyDutyLedger.IsCoreUnderAttack(yardHit, productionHit, refineryHit, observedAttackerValue, CoreAttackThreshold(homeDefenceValue));
 
 		/// <summary>The all-in claim rule (Opus change 3): it claims everything at R4-R7, including the other team orders it replaces, and never a unit held at R1-R3 (an active core defence is R1).</summary>
-		public static bool AllInMayTake(DutyClaim holder) => holder.Duty == ArmyDuty.None || EffectiveRank(holder) >= AllInHighestTakenRank;
+		public static bool AllInMayTake(DutyClaim holder) => holder.Duty != ArmyDuty.FireResponse && (holder.Duty == ArmyDuty.None || EffectiveRank(holder) >= AllInHighestTakenRank);
 
 		/// <summary>The units an all-in must leave alone, each with the effective rank that holds it (the refusal the sq_all_in_ledger row logs): "unit:R2", "unit:R1" for an active core defence. Sorted by unit id.</summary>
 		public static List<string> AllInRefusals(IEnumerable<(uint Unit, DutyClaim Holder)> units) =>

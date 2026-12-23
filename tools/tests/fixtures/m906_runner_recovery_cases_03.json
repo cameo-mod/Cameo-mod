@@ -1,0 +1,423 @@
+{
+    "kind":  "m906_runner_recovery_cases",
+    "version":  2,
+    "fixture_contract":  "Schedule only listed actions in order under named written authorization. All other shared bytes and the original attempt remain unchanged. No case is executable until a controller and fault harness are reviewed.",
+    "cases":  [
+                  {
+                      "stage":  "R00",
+                      "case_id":  "lock_busy",
+                      "action":  "HOLD_LOCK",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R00",
+                      "case_id":  "windows_unlock_and_body_both_raise",
+                      "action":  "HOLD_REVALIDATE_CHECKPOINT",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R01",
+                      "case_id":  "complete_prefix_older_than_trusted_checkpoint",
+                      "action":  "HOLD_JOURNAL",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R01",
+                      "case_id":  "last_journal_row_torn",
+                      "action":  "HOLD_JOURNAL",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R01",
+                      "case_id":  "registered_path_id_mismatch",
+                      "action":  "HOLD_IDENTITY",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R02",
+                      "case_id":  "reserved_never_launched",
+                      "action":  "HOLD_RESERVED",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R03",
+                      "case_id":  "interrupted_natural_close_missing",
+                      "action":  "REFUSE_ORIGINAL_SLOT",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R03",
+                      "case_id":  "new_game_uid_reuses_interrupted_slot",
+                      "action":  "REFUSE_ORIGINAL_SLOT",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R04",
+                      "case_id":  "same_original_valid_unadmitted",
+                      "action":  "REVALIDATE_AND_ADMIT",
+                      "allowed_actions":  [
+                                              "append_admission"
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R05",
+                      "case_id":  "verified_admission_without_fit_intent",
+                      "action":  "PREVIEW_AND_RECORD_INTENT",
+                      "allowed_actions":  [
+                                              "isolated_preview",
+                                              "append_fit_intent"
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R06",
+                      "case_id":  "fit_intent_with_receipt_absent",
+                      "action":  "PUBLISH_EXACT_ACTIVE",
+                      "allowed_actions":  [
+                                              "publish_active",
+                                              "append_receipt_publication"
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R07",
+                      "case_id":  "active_exact_awaits_journal_result",
+                      "action":  "RECORD_PUBLICATION_ONLY",
+                      "allowed_actions":  [
+                                              "append_receipt_publication"
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R07",
+                      "case_id":  "existing_active_foreign",
+                      "action":  "HOLD_RECEIPT",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R08",
+                      "case_id":  "active_exact_parent_exact",
+                      "action":  "RESUME_ORIGINAL_FIT",
+                      "allowed_actions":  [
+                                              "fit_original_at_most_once"
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R08",
+                      "case_id":  "fitter_refuses_after_resume",
+                      "action":  "HOLD_FIT_RESULT",
+                      "allowed_actions":  [
+                                              "append_fit_refusal"
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R09",
+                      "case_id":  "new_candidate_exact_fit_result_missing",
+                      "action":  "RECORD_FIT_ONLY",
+                      "allowed_actions":  [
+                                              "append_fit_result"
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R10",
+                      "case_id":  "candidate_or_working_third_hash",
+                      "action":  "HOLD_BYTES",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R11",
+                      "case_id":  "fit_verified_no_retirement_intent",
+                      "action":  "RECORD_RETIREMENT_INTENT",
+                      "allowed_actions":  [
+                                              "append_retirement_intent"
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R12",
+                      "case_id":  "active_exact_and_archive_absent",
+                      "action":  "ARCHIVE_EXACT_RECEIPT",
+                      "allowed_actions":  [
+                                              "publish_archive",
+                                              "verify_archive",
+                                              "remove_exact_active",
+                                              "append_retirement_result"
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R13",
+                      "case_id":  "both_receipts_exact_after_archive_publish_crash",
+                      "action":  "REMOVE_EXACT_ACTIVE",
+                      "allowed_actions":  [
+                                              "verify_archive",
+                                              "remove_exact_active",
+                                              "append_retirement_result"
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R13",
+                      "case_id":  "retired_foreign_and_active_exact",
+                      "action":  "HOLD_RECEIPT",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R14",
+                      "case_id":  "archive_exact_after_active_unlink_crash",
+                      "action":  "RECORD_RETIREMENT_ONLY",
+                      "allowed_actions":  [
+                                              "verify_archive",
+                                              "append_retirement_result"
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R14",
+                      "case_id":  "both_receipts_absent",
+                      "action":  "HOLD_RECEIPT",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R15",
+                      "case_id":  "fit_retired_attestation_missing",
+                      "action":  "RECOVER_EVIDENCE_ONLY",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R16",
+                      "case_id":  "historical_exact_replay_after_newer_fit",
+                      "action":  "ACK_NO_OP",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  true,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R16",
+                      "case_id":  "duplicate_uid_changed_evidence",
+                      "action":  "HOLD_DUPLICATE_UID",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R16",
+                      "case_id":  "distinct_restart_uid_same_terminal_second",
+                      "action":  "HOLD_EQUAL_SECOND_SEQ",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R17",
+                      "case_id":  "copied_approval_or_missing_manual_word",
+                      "action":  "HOLD_MANUAL",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R18",
+                      "case_id":  "approval_exact_old_accepted_write_interrupted_after_archive",
+                      "action":  "RETRY_MANUAL_REPLACEMENT",
+                      "allowed_actions":  [
+                                              "verify_archive",
+                                              "replace_accepted_with_exact_candidate",
+                                              "append_promotion_result"
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  true
+                  },
+                  {
+                      "stage":  "R19",
+                      "case_id":  "postimage_exact_before_promotion_result",
+                      "action":  "RECORD_PROMOTION_ONLY",
+                      "allowed_actions":  [
+                                              "verify_archive",
+                                              "append_promotion_result"
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R19",
+                      "case_id":  "postimage_exact_rollback_archive_missing",
+                      "action":  "HOLD_ROLLBACK_EVIDENCE",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R20",
+                      "case_id":  "promotion_exact_replay",
+                      "action":  "ACK_NO_OP",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R01",
+                      "case_id":  "foreign_stage_record_in_intent_jsonl",
+                      "action":  "HOLD_JOURNAL",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R01",
+                      "case_id":  "stage_journal_links_missing_or_wrong_fit_intent_sha",
+                      "action":  "HOLD_JOURNAL",
+                      "allowed_actions":  [
+
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  false,
+                      "accepted_write":  false
+                  },
+                  {
+                      "stage":  "R16",
+                      "case_id":  "happy_path_verified_fit_retired_and_attested",
+                      "action":  "ACK_COMPLETED",
+                      "allowed_actions":  [
+                                              "append_admission",
+                                              "isolated_preview",
+                                              "append_fit_intent",
+                                              "publish_active",
+                                              "append_receipt_publication",
+                                              "fit_original_at_most_once",
+                                              "append_fit_result",
+                                              "append_retirement_intent",
+                                              "publish_archive",
+                                              "verify_archive",
+                                              "remove_exact_active",
+                                              "append_retirement_result",
+                                              "record_final_attestation",
+                                              "acknowledge"
+                                          ],
+                      "automatic_restart":  false,
+                      "advance_batch":  true,
+                      "accepted_write":  false
+                  }
+              ],
+    "fault_injection":  [
+                            "scratch_flush",
+                            "no_clobber_publish",
+                            "working_snapshot_replace",
+                            "active_receipt_unlink",
+                            "result_fsync"
+                        ]
+}

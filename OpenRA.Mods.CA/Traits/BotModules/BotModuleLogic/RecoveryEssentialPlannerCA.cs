@@ -40,7 +40,7 @@ namespace OpenRA.Mods.CA.Traits
 			&& actor.TraitInfos<ProductionInfo>().Any(p => p.Produces.Any(landQueues.Contains));
 
 		public (ProductionQueue Queue, ActorInfo Item, RecoverySpendPolicyCA.EssentialLane Lane)? Select(
-			IReadOnlyCollection<RecoverySpendEntry> outstanding, int minimumExcessPower)
+			IReadOnlyCollection<RecoverySpendEntry> outstanding, int minimumExcessPower, BaseBuilderBotModuleCA baseBuilder = null)
 		{
 			var world = player.World;
 			var actors = world.Actors.Where(a => a.Owner == player && !a.IsDead && a.IsInWorld).ToArray();
@@ -50,6 +50,7 @@ namespace OpenRA.Mods.CA.Traits
 			var queued = queues.SelectMany(q => q.AllQueued()).Select(i => i.Item)
 				.Concat(outstanding.Select(x => x.Key.Item)).ToHashSet(StringComparer.Ordinal);
 
+			var hardFloor = baseBuilder?.PowerTargetArmed == true && baseBuilder.PlayerPower != null;
 			var powerQueued = queued.Any(info.PowerTypes.Contains);
 			var powerCovered = actors.Any(a => info.PowerTypes.Contains(a.Info.Name)
 				&& a.TraitsImplementing<Power>().Any(p => !p.IsTraitDisabled && p.GetEnabledPower() > 0))
@@ -73,9 +74,12 @@ namespace OpenRA.Mods.CA.Traits
 
 				// BuildableItems filters by current cash for PayUpFront queues. A
 				// legal recovery route must remain visible while its funds accumulate.
+				var floorPlant = hardFloor ? baseBuilder.HardFloorPlant(queue) : null;
 				foreach (var item in queue.AllItems().Where(queue.CanBuild))
 				{
-					if (!powerQueued && info.PowerTypes.Contains(item.Name)
+					if (hardFloor && ReferenceEquals(baseBuilder.HardFloorPlant(queue), item))
+						candidates.Add((queue, item, RecoverySpendPolicyCA.EssentialLane.Power, ordinal));
+					else if (!hardFloor && !powerQueued && info.PowerTypes.Contains(item.Name)
 						&& item.TraitInfos<PowerInfo>().Where(p => p.EnabledByDefault).Sum(p => p.Amount) > 0)
 					{
 						var power = (queue, item, RecoverySpendPolicyCA.EssentialLane.Power, ordinal);
@@ -83,16 +87,16 @@ namespace OpenRA.Mods.CA.Traits
 						if (!powerCovered || PowerArbiter.Short(powerManager != null, powerManager?.ExcessPower ?? 0, minimumExcessPower))
 							candidates.Add(power);
 					}
-					if (!refineryCovered && info.RefineryTypes.Contains(item.Name))
+					if (!refineryCovered && info.RefineryTypes.Contains(item.Name) && (!hardFloor || baseBuilder.HardFloorAllows(queue, item)))
 						candidates.Add((queue, item, RecoverySpendPolicyCA.EssentialLane.Refinery, ordinal));
-					if (!productionCovered && IsLandProduction(item))
+					if (!productionCovered && IsLandProduction(item) && (!hardFloor || baseBuilder.HardFloorAllows(queue, item)))
 						candidates.Add((queue, item, RecoverySpendPolicyCA.EssentialLane.Production, ordinal));
 				}
 			}
 
 			var pick = candidates.OrderBy(c => c.Lane).ThenBy(c => c.Queue.Actor.ActorID).ThenBy(c => c.Ordinal)
 				.ThenBy(c => c.Item.Name, StringComparer.Ordinal).FirstOrDefault();
-			if (pick.Queue != null && pick.Lane != RecoverySpendPolicyCA.EssentialLane.Power && powerManager != null
+			if (!hardFloor && pick.Queue != null && pick.Lane != RecoverySpendPolicyCA.EssentialLane.Power && powerManager != null
 				&& !PowerArbiter.Admits(true, pick.Item.TraitInfos<PowerInfo>().Where(p => p.EnabledByDefault)
 					.Sum(p => p.Amount), powerManager.ExcessPower, minimumExcessPower))
 			{

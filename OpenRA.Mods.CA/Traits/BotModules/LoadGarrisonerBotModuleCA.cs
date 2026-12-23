@@ -45,8 +45,15 @@ namespace OpenRA.Mods.CA.Traits
 		public override object Create(ActorInitializer init) { return new LoadGarrisonerBotModuleCA(init.Self, this); }
 	}
 
-	public class LoadGarrisonerBotModuleCA : ConditionalTrait<LoadGarrisonerBotModuleCAInfo>, IBotTick
+	public class LoadGarrisonerBotModuleCA : ConditionalTrait<LoadGarrisonerBotModuleCAInfo>, IBotTick, ITransportOrderRefusal
 	{
+		void ITransportOrderRefusal.TransportOrderRefused(Actor unit)
+		{
+			for (var i = activeGarrisoner.Count - 1; i >= 0; i--)
+				if (activeGarrisoner[i].Actor == unit)
+					activeGarrisoner.RemoveAt(i);
+		}
+
 		// AR-9 (§19.6): the loader holds a BotLeasePurpose.Garrison claim on every walking
 		// garrisoner — an idle infantry unit is squad-draftable, so without the claim a squad
 		// could draft a unit already marching to a garrison. Renewed each scan, released when
@@ -135,7 +142,9 @@ namespace OpenRA.Mods.CA.Traits
 						stuckGarrisoner[p.Actor] = world.WorldTick + StuckExpiryTicks;
 
 						// Order before release (GC-1 convention): the Stop is ours while the lease is held.
-						if (BotMissionLease.PartingHelperOn(leases))
+						if (leases != null && leases.TransportPartingLeaseOn)
+							BotMissionLease.OrderThenPart(bot.QueueOrder, leases, p.Actor, LeaseOwner, new Order("Stop", p.Actor, false), BotLeasePurpose.Garrison, 25);
+						else if (BotMissionLease.PartingHelperOn(leases))
 							BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, p.Actor, LeaseOwner, new Order("Stop", p.Actor, false), BotLeasePurpose.Garrison);
 						else
 						{

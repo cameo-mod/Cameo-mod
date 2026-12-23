@@ -67,7 +67,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var core = pipeline.IndexOf("bool PipelineFeasibleCore(", StringComparison.Ordinal);
 			Assert.That(core, Is.GreaterThan(0), "the method exists");
 			var body = pipeline.Substring(core);
-			var gate = body.IndexOf("if (!CashLedger.AdmitStage(s.Paygo, c.Stage,", StringComparison.Ordinal);
+			var gate = body.IndexOf("if (!firstRefineryCashPriority && !CashLedger.AdmitStage(s.Paygo, c.Stage,", StringComparison.Ordinal);
 			var techWaiver = body.IndexOf("TechChainPaygo.Waives(c.Stage", StringComparison.Ordinal);
 			var listedWaiver = body.IndexOf("BuildAllListed.Waives(c.Stage", StringComparison.Ordinal);
 			Assert.That(gate, Is.GreaterThan(0));

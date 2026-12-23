@@ -8,18 +8,32 @@ World:
 	AiSituationLogWriterDev:
 	InsuranceTelemetryDev:
 	AiEngagementLogWriterDev:
+	# L9 truth fields (LEARN_READINESS_02_PLAN_ADDENDUM_01 section C): cameo-ai-truth-<key>.jsonl, the true region values, army centres, garrisons and enemy contacts the estimates are scored against offline.
+	TruthFieldsWriterDev:
 	InfantryRejectCsvWriterDev:
 	AiPlacementLogWriterDev:
 	RaidHarvLogWriterDev:
+	SquadOrderSiteWriterDev:
+	# E-RMAP-C readers (DEV only): rmap_seat, rmap_census, rmap_obs, rmap_slow, picks_on_unknown. Observation only.
+	RmapLogWriterDev:
 	AblationProviderDev:
 	LearnAllExposureWriterDev:
+	# L3 read proof (LEARN_READINESS_02_PLAN): learn_read_proof_<uid>.jsonl, snapshot knobs at load and the knobs each bot seat read at game end.
+	LearnReadProofWriterDev:
 	# SIM-AGG-01 (engine trait, needs an engine that has SimAggregator): per-window simulation time by pass and trait type,
 	# one flush per 600 ticks into sim_agg.log. DEV builds only; the release yaml does not list it, so a release game pays
 	# one static bool read per timed call and nothing else.
 	SimAggregator:
 		Enabled: true
 	FrameProbeDev:
+	LoadBaselineDev:
 Player:
+	# DEV manifest only. The shared BaseBuilder block requires genericbot for this probe.
+	BaseBuilderBotModuleCA@generic:
+		BbSpikeProbe: true
 	AiEconomyHealthRecorderDev:
 	# DEV-only economy knob (STAGGER_EVAL_PLAN_03 option B); inert unless launched with Cameo.DevCashBonus=Multi0:10,..
 	DevCashBonus:
+	# E-RMAP-C (DEV only): the engine's observation timing sums (handler and capture time per bot tick) are filled only when this is on; an official build never sets it.
+	ResourceMapBotModule:
+		ObservationTiming: true

@@ -22,5 +22,11 @@ namespace OpenRA.Mods.CA.Traits
 
 		// BWM step 5 slice 5 (neutral; needs bwm_team_memory): off = the harvester reads the engine's live indice enemy counts (fog blind); on = the counts come from remembered enemy records (the team table, or the bot's own table when the board did not serve).
 		public const string HarvesterCounts = "bwm_harvester_counts";
+
+		// BWM step 5 slice 3 (neutral, telemetry only): off = the world log writer keeps its own seen memory for a bot observer (a second BotFogMemory and a 25-tick world walk); on = it reads the bot's own memory, the team table where the board serves.
+		public const string TeamLogMemory = "bwm_team_log_memory";
+
+		// BWM step 5 slice 4 (neutral, telemetry only): off = every bot walks the ranged-GPS providers and keeps its own radar tracks; on = one frame walk and one track table per team on the brain.
+		public const string TeamRadarTracks = "bwm_team_radar_tracks";
 	}
 }

@@ -79,6 +79,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		// PROD-FIX-01 (row econ_state_01), a closed stage: S8 or S10 while the economy state is not Surplus (appended last so the earlier values keep their numbers).
 		EconHold,
+
+		// ROLL-BUILDABLE-01 (row roll_buildable_01): one entry per roll, its name is the NUMBER of listed types left out before the draw because this queue cannot build them.
+		NotBuildable,
 	}
 
 	/// <summary>One refusal: the candidate (null for a closed stage or the K stop), the stage, why, and the named rule of that stage.</summary>
@@ -124,7 +127,12 @@ namespace OpenRA.Mods.CA.Traits
 			if (name == null)
 				return BuildingRule.FirstCopyListed;
 
-			if (s.Fractions != null)
+			if (BaseBuildPlanCA.OrdinalFrozenFractions(s.Fractions) is { } fractions)
+			{
+				if (fractions.TryGetValue(name, out var value) && value > 0)
+					return BuildingRule.FirstCopyListed;
+			}
+			else if (s.Fractions != null)
 				foreach (var kv in s.Fractions)
 					if (kv.Key == name && kv.Value > 0)
 						return BuildingRule.FirstCopyListed;
@@ -135,7 +143,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Records why <paramref name="stage"/> is closed to the walk, if it is: the same pure tests the walk runs next, in the same order. No-op when open.</summary>
 		public static void NoteClosed(List<BuildingRefusal> refusals, BaseBuildStage stage, BaseBuildSnapshot s, bool cycleOffered)
 		{
-			if (!QueueStageSplit.Allowed(stage, s.QueueSplit, s.DefenceQueue))
+			if (!QueueStageSplit.Allowed(stage, s.QueueSplit, s.DefenceQueue, s.DefenceFirstCopies))
 			{
 				refusals.Add(new BuildingRefusal(null, stage, BuildingReason.QueueSplit, RuleOf(stage, s, null)));
 				return;
@@ -161,6 +169,21 @@ namespace OpenRA.Mods.CA.Traits
 			var reason = holds && BaseBuildTiersCA.Open(stage, s.TierLine, s.Bank, s.LowCashCut, s.SustainedActive, s.DefenceThreatSeen, false, s.ProdCapShort)
 				? BuildingReason.CycleHold : BuildingReason.TierCut;
 			refusals.Add(new BuildingRefusal(null, stage, reason, RuleOf(stage, s, null)));
+		}
+
+		/// <summary>ROLL-BUILDABLE-01: one entry with the number of listed types the roll of <paramref name="stage"/> leaves out before the draw. No-op with the row off or none left out.</summary>
+		public static void NoteFiltered(List<BuildingRefusal> refusals, BaseBuildStage stage, BaseBuildSnapshot s)
+		{
+			if (s.Fractions == null || !BaseBuildPlanCA.RollFilters(s, stage))
+				return;
+
+			var left = 0;
+			foreach (var kv in s.Fractions)
+				if (!BaseBuildPlanCA.RollKeeps(s, stage, kv.Key))
+					left++;
+
+			if (left > 0)
+				refusals.Add(new BuildingRefusal(left.ToString(System.Globalization.CultureInfo.InvariantCulture), stage, BuildingReason.NotBuildable, RuleOf(stage, s, null)));
 		}
 
 		/// <summary>DEV rows: the first <paramref name="max"/> refusals as "stage:name:reason" joined by ';' (name '-' for a closed stage), then "+n" for the rest.</summary>

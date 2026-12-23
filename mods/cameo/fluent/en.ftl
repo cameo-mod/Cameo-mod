@@ -690,3 +690,17 @@ checkbox-remaster-art-container =
     .label = C&C Remastered HD Art (requires restart)
     .tooltip = Render Tiberian Dawn terrain with C&C Remastered Collection HD artwork. Requires the Collection installed via Steam. Toggle this, then restart the game for it to take effect.
 checkbox-bot-decision-log-container = Log bot decisions (host, takes effect next game)
+
+## The repair queue of a depot (RepairQueueDisplay): selected units, selected depot and its list
+repair-queue-title = Repair queue: { $count }
+repair-queue-place = Place { $place } of { $count }: { $status }
+repair-queue-to-pad = to the pad, { $time } away
+repair-queue-approaching = { $time } away
+repair-queue-waiting = waiting
+repair-queue-repairing = repairing
+repair-queue-rearming = rearming
+repair-queue-no-funds = repair paused, not enough money
+repair-queue-depot-off = depot out of order
+repair-queue-blocked = cannot reach the pad now
+repair-queue-moved-back = { $status } (another unit goes first)
+repair-queue-other-unit = Other unit

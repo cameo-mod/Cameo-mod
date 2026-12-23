@@ -226,6 +226,25 @@ namespace OpenRA.Mods.Cameo.Traits
 		public static (int Start, int End) AlignedPart(int from, int to, int bin, int i) =>
 			(i == 0 ? from : (from / bin + i) * bin, Math.Min((from / bin + i + 1) * bin, to));
 
+		readonly RetryWindow<SupportPowerInstance> staleRetries = new();
+
+		internal sealed class RetryWindow<T>
+		{
+			readonly HashSet<T> retried = [];
+
+			internal void Reset(T power) => retried.Remove(power);
+			internal void Clear() => retried.Clear();
+
+			internal int RetryAfterMiss(T power, int now, int delay, bool hadBest, bool affordable, bool ignoreVisibility)
+			{
+				if (hadBest && affordable && !ignoreVisibility && retried.Add(power))
+					return now;
+
+				Reset(power);
+				return now + delay;
+			}
+		}
+
 		void QuotaTick(IBot bot, int now)
 		{
 			KnowBins();
@@ -243,6 +262,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (sp.Disabled || !sp.Ready || !decisions.TryGetValue(sp.Info.OrderName, out var decision))
 				{
 					quotaRuns.Remove(sp);
+					staleRetries.Reset(sp);
 					continue;
 				}
 
@@ -256,6 +276,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				{
 					if (!CashLedger.CanPayNow(CashLedger.Bank(playerResource), sp.Info.Cost))
 					{
+						staleRetries.Reset(sp);
 						nextScanTick[sp] = now + decision.GetNextScanTime(random);
 						NoteSupportPower(sp, "no_cash", false, 0, false, 0, 0, WPos.Zero, decision);
 						continue;
@@ -274,11 +295,14 @@ namespace OpenRA.Mods.Cameo.Traits
 				quotaRuns.Remove(sp);
 				if (!run.Found)
 				{
-					nextScanTick[sp] = now + decision.GetNextScanTime(random);
+					// Keep the decision's RNG draw. This power has already consumed its turn.
+					nextScanTick[sp] = staleRetries.RetryAfterMiss(sp, now, decision.GetNextScanTime(random),
+						run.HasBest, run.HasBest && scan.World.Affordable(), decision.IgnoreVisibility);
 					NoteSupportPower(sp, "no_target", true, run.CandidateCount, run.HasBest, run.BestScore, run.StartTick, run.BestPos, decision);
 					continue;
 				}
 
+				staleRetries.Reset(sp);
 				// Valid target found: the same short wait and the same order as the engine module.
 				nextScanTick[sp] = now + 10;
 				bot.QueueOrder(

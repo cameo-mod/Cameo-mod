@@ -32,7 +32,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 		static string SafeRouteBody(string e)
 		{
-			var start = e.IndexOf("List<CPos> SafeRoute(Actor capturer, Actor target, string caller = \"\")", StringComparison.Ordinal);
+			var start = e.IndexOf("List<CPos> SafeRoute(Actor capturer, Actor target, string caller = \"\",", StringComparison.Ordinal);
 			Assert.That(start, Is.GreaterThan(0));
 			return e.Substring(start, e.IndexOf("// CA parent verbatim, kept for MaxExposedRouteCells < 0", start, StringComparison.Ordinal) - start);
 		}
@@ -178,7 +178,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(spend, Is.GreaterThan(lookup), "a memo hit costs no search from the per-tick cap");
 			Assert.That(store, Is.GreaterThan(overrun), "an overrun (null) is never stored");
 			Assert.That(store, Is.GreaterThan(empty), "an empty path (null) is never stored");
-			Assert.That(body, Does.Contain("var reuse = RouteReuseOn;"));
+			Assert.That(body, Does.Contain("var reuse = !sneakRear.HasValue && RouteReuseOn;"));
 			Assert.That(body, Does.Contain("if (reuse)\n\t\t\t\trouteMemo.Store("), "off = nothing stored, nothing served: the old flow");
 		}
 

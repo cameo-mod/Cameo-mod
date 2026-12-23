@@ -198,7 +198,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			snapshot.Scope = scope;
 			snapshot.ArmedModules = ArmedModules();
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI {player.InternalName}: plan-bandit resolve diag: tick={world.WorldTick} players={world.Players.Count()} lobby={world.LobbyInfo?.Clients.Count ?? -1} me={world.LobbyInfo?.Clients.FirstOrDefault(c => c.Index == player.ClientIndex)?.Index ?? -1} enemy='{enemyFaction}'");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI {player.InternalName}: plan-bandit resolve diag: tick={world.WorldTick} players={world.Players.Count()} lobby={world.LobbyInfo?.Clients.Count ?? -1} me={world.LobbyInfo?.Clients.FirstOrDefault(c => c.Index == player.ClientIndex)?.Index ?? -1} enemy='{enemyFaction}'");
 #endif
 
 			LoadLearned();
@@ -211,7 +212,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					snapshot.PersonalityArm = arm;
 					snapshot.PersonalityPinned = true;
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI {player.InternalName}: plan-bandit personality arm '{arm}' (scope {scope})");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI {player.InternalName}: plan-bandit personality arm '{arm}' (scope {scope})");
 #endif
 				}
 			}
@@ -223,7 +225,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					snapshot.PlanArm = arm;
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI {player.InternalName}: plan-bandit plan arm '{arm}' (scope {scope})");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI {player.InternalName}: plan-bandit plan arm '{arm}' (scope {scope})");
 #endif
 				}
 			}
@@ -235,7 +238,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var learnedPath = LearnedFilePath.Resolve(Info.LearnedFile);
 			if (!fs.Exists(learnedPath))
 			{
-				Log.Write("debug", $"AI {player.InternalName}: plan-bandit learned: {Info.LearnedFile} missing, priors only");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					Log.Write("debug", $"AI {player.InternalName}: plan-bandit learned: {Info.LearnedFile} missing, priors only");
 				return;
 			}
 
@@ -243,7 +249,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				learned = PlanBanditLearned.Parse(MiniYaml.FromStream(stream, Info.LearnedFile));
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI {player.InternalName}: plan-bandit learned: {learned.ScopeCount} scopes");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI {player.InternalName}: plan-bandit learned: {learned.ScopeCount} scopes");
 #endif
 		}
 

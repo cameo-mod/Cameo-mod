@@ -87,7 +87,7 @@ HydraSpit:
 		Width: 25
 		TrailImage: sczhsplash
 	Warhead@BulletChem_Light:
-		Damage: 18000
+		Damage: 8000
 	Inherits@w6fx: ^sc_zerg_hydraspit
 
 ^sc_zerg_spithidspit:

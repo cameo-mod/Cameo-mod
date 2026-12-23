@@ -92,6 +92,7 @@ Player:
 			plymouth_gp_rpg: 10
 			plymouth_gp_stickyfoam: 5
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			eden_convec_structure_factory: 5000
 			plymouth_convec_structure_factory: 5000

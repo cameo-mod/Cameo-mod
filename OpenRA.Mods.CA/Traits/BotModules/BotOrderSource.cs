@@ -91,4 +91,14 @@ namespace OpenRA.Mods.CA.Traits
 			return string.Concat(source, codeName != null ? "/" + codeName : string.Empty, detail != null ? "/" + detail : string.Empty);
 		}
 	}
+
+#if CAMEO_DEV_LOGGING
+	// Read only while formatting a budgeted issuer_join_v1 request row.
+	internal static class IssuerJoinLog
+	{
+		internal static string DescribeSource(OpenRA.Mods.CA.Traits.BotModules.Squads.SquadCA squad) =>
+			BotOrderSource.TryKey(out var tag, out var detail, out var code, out _)
+				? BotOrderSource.Describe(tag, detail, code, squad?.Type.ToString()) : "unknown";
+	}
+#endif
 }

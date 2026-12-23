@@ -650,6 +650,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Any of the three switches keeps estimator state, so any of them saves it (the forecast window must not be lost when claims are off).
 			var crawlSave = SaveCrawlLookahead();
 			var nodes = new List<MiniYamlNode>();
+#if CAMEO_DEV_LOGGING
+			if (self.TraitOrDefault<LearnAllBotModule>()?.SavePin is string pin)
+				nodes.Add(new MiniYamlNode(LearnGenerationDev.SaveKey, pin));
+#endif
 			if (crawlSave != null)
 				nodes.Add(new MiniYamlNode(CrawlLookaheadSaveKey, crawlSave));
 
@@ -683,6 +687,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			if (world.IsReplay)
 				return;
+#if CAMEO_DEV_LOGGING
+			if (data.NodeWithKeyOrDefault(LearnGenerationDev.SaveKey) is MiniYamlNode saved)
+				LearnAllBotModule.SupplyPin(self, saved.Value.Value);
+#endif
 
 			if (CrawlFieldLookaheadOn && data.NodeWithKeyOrDefault(CrawlLookaheadSaveKey) is MiniYamlNode crawlNode)
 				pendingCrawlLookaheadSave = CrawlLookaheadSave.Decode(crawlNode.Value.Value);
@@ -798,7 +806,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					halfRefused = true;
 #if CAMEO_DEV_LOGGING
-					Log.Write("debug", $"AI ({player.ClientIndex}): TC-HALF team claim refused enemy-half site {candidate} for {mcv.Info.Name} {mcv.ActorID} at {mcv.Location}, tick {now}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): TC-HALF team claim refused enemy-half site {candidate} for {mcv.Info.Name} {mcv.ActorID} at {mcv.Location}, tick {now}");
 #endif
 					return false;
 				}
@@ -932,6 +941,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool TeamExpandSiteLegal(Actor mcv, CPos site)
 		{
+			if (EvacuatedCenter(site))
+				return false;
+
 			if (!LongMcvCenterEligible(site) || ActiveMcvSiteReserved(site, mcv.ActorID))
 				return false;
 
@@ -942,7 +954,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
-		void TeamExpandFallback(Actor mcv) =>
-			Log.Write("debug", $"AI ({player.ClientIndex}): team_expand_fallback mcv {mcv.ActorID} tick {world.WorldTick}");
+		void TeamExpandFallback(Actor mcv)
+		{
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				Log.Write("debug", $"AI ({player.ClientIndex}): team_expand_fallback mcv {mcv.ActorID} tick {world.WorldTick}");
+		}
 	}
 }

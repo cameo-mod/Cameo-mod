@@ -16,5 +16,6 @@ namespace OpenRA.Mods.CA.Traits
 	public static partial class AblationIds
 	{
 		public const string ExpSiteLadder = "exp_site_ladder";
+		public const string ExpEvac = "exp_evac_01";
 	}
 }

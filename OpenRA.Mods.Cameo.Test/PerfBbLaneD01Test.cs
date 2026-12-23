@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
@@ -24,6 +25,29 @@ namespace OpenRA.Mods.Cameo.Test
 		static string Source(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file));
 
 		static (uint Id, CPos Cell)[] Owned() => new[] { (1u, new CPos(3, 4)), (2u, new CPos(9, 9)) };
+
+		[Test]
+		public void WaterScanStopsAtTheFirstSuitablePatch()
+		{
+			var first = new CPos(3, 4);
+			var match = new CPos(4, 4);
+
+			IEnumerable<CPos> Cells()
+			{
+				yield return first;
+				yield return match;
+				throw new InvalidOperationException("The tile after the first suitable patch must not be read.");
+			}
+
+			var tested = new List<CPos>();
+			Assert.That(AIUtils.HasTerrainPatch(Cells(), cell =>
+			{
+				tested.Add(cell);
+				return cell == match;
+			}), Is.True);
+			Assert.That(tested, Is.EqualTo(new[] { first, match }));
+			Assert.That(AIUtils.HasTerrainPatch(new[] { first }, cell => cell == match), Is.False);
+		}
 
 		[Test]
 		public void UnchangedOwnedListReusesTheStoredAnswer()

@@ -161,7 +161,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Source(Plan), Does.Contain("public CashLedger.PaygoStages Paygo = CashLedger.PaygoStages.None;"));
 			var pipeline = Source(Pipeline);
 			Assert.That(pipeline, Does.Contain("Paygo = baseBuilder.PaygoArmed,"));
-			Assert.That(pipeline, Does.Contain("if (!CashLedger.AdmitStage(s.Paygo, c.Stage, s.Bank, startCost, a6Reserve))"));
+			Assert.That(pipeline, Does.Contain("if (!firstRefineryCashPriority && !CashLedger.AdmitStage(s.Paygo, c.Stage, s.Bank, startCost, a6Reserve))"));
+			Assert.That(pipeline, Does.Contain("var firstRefineryCashPriority = FirstRefineryCashPriority(queue, info, s.Bank, power);"), "only the emergency first refinery skips the cash test");
 			Assert.That(pipeline, Does.Not.Contain("CashLedger.AdmitStage(baseBuilder.UnitAdmissionB6On"), "the B6 bool no longer reaches the call site");
 		}
 
@@ -175,13 +176,13 @@ namespace OpenRA.Mods.Cameo.Test
 			var core = whole.IndexOf("bool PipelineFeasibleCore(", StringComparison.Ordinal);
 			Assert.That(core, Is.GreaterThan(0), "the method exists");
 			var body = whole.Substring(core);
-			var powerInfo = body.IndexOf("PowerPlantFitsTarget(info,", StringComparison.Ordinal);
-			var powerStart = body.IndexOf("PowerPlantFitsTarget(start,", StringComparison.Ordinal);
-			var gate = body.IndexOf("if (!CashLedger.AdmitStage(s.Paygo, c.Stage,", StringComparison.Ordinal);
+			var powerInfo = body.IndexOf("HardFloorPlantForLoad(queue, info)", StringComparison.Ordinal);
+			var powerStart = body.IndexOf("PowerAllowsPick(queue, start,", StringComparison.Ordinal);
+			var gate = body.IndexOf("if (!firstRefineryCashPriority && !CashLedger.AdmitStage(s.Paygo, c.Stage,", StringComparison.Ordinal);
 			var duplicate = body.IndexOf("baseBuilder.DemandForQueuedItem(start.Name, queue.Actor) != null", StringComparison.Ordinal);
 
-			Assert.That(powerInfo, Is.GreaterThan(0), "the first power refusal (before the A5 swap)");
-			Assert.That(powerStart, Is.GreaterThan(0), "the second power refusal (after the A5 swap)");
+			Assert.That(powerInfo, Is.GreaterThan(0), "the load check (before the A5 swap)");
+			Assert.That(powerStart, Is.GreaterThan(0), "the actual start check (after the A5 swap)");
 			Assert.That(gate, Is.GreaterThan(0));
 			Assert.That(duplicate, Is.GreaterThan(0));
 			Assert.That(powerInfo, Is.LessThan(gate));

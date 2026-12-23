@@ -223,7 +223,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(row, Does.Contain("bounds: min=750,max=9000,safety_floor=750,unit=ticks"));
 			Assert.That(row, Does.Contain("\n        prior: 3000\n"));
 			Assert.That(row, Does.Contain("method: learn_all_v1_four_value_geometric_mean"));
-			Assert.That(row, Does.Contain("state: wired_inert_without_provider"));
+			Assert.That(row, Does.Contain("state: frozen_until_training_gate"), "the DEV collector emits the key, so the fitter must hold it");
 		}
 
 		// ---- wiring ----

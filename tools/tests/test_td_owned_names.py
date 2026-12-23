@@ -29,7 +29,7 @@ def ordered(node):
 class TDOwnedNameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.before = json.loads((ROOT / 'tools/tests/fixtures/td_owned_names_20260910.json').read_text(encoding='utf-8'))
+        cls.before = json.loads((ROOT / 'tools/tests/fixtures/td_owned_names_20260910_build2_l3.json').read_text(encoding='utf-8'))
         cls.rules = WithoutUnifiedBalance(ROOT)
         cls.mapping = {old: new for route in cls.before['routes'].values() for old, new in route.items()}
 

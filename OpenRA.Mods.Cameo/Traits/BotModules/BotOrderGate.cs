@@ -103,7 +103,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// (M2-d) apply <see cref="McvForeignIssuer"/> first, the same rule the evaluation applied; both false = exactly as before.
 		/// </summary>
 		public (BotOrderVerdict Verdict, bool FirstOfPair) Judge(string issuer, string holder, bool enforce, bool emergency,
-			ICollection<string> emergencyModules, bool strict = false, bool mcvArmed = false, bool subjectIsMcv = false)
+			ICollection<string> emergencyModules, bool strict = false, bool mcvArmed = false, bool subjectIsMcv = false, bool transportRefused = false)
 		{
 			if (issuer == null)
 			{
@@ -116,7 +116,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (mcvForeign)
 				McvForeignRefused++;
 
-			var verdict = mcvForeign ? BotOrderVerdict.Refuse : Decide(issuer, holder, enforce, emergency, emergencyModules, strict);
+			var verdict = mcvForeign || transportRefused ? BotOrderVerdict.Refuse : Decide(issuer, holder, enforce, emergency, emergencyModules, strict);
 			switch (verdict)
 			{
 				case BotOrderVerdict.Allow: return (verdict, false);

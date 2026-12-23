@@ -103,6 +103,21 @@ namespace OpenRA.Mods.CA.Traits
 			var alarm = new TeamDefendCA.Alarm(now, TeamLeadKeyOf(victim.Owner), victim.ActorID, victim.CenterPosition, attacker.ActorID, attacker.CenterPosition, attack, defence);
 			if (two ? DefendTwo.Replaces(team.DefendAlarm, alarm, now, Info.TeamLeadDefendTeamAlarmTicks) : TeamDefendCA.Replaces(team.DefendAlarm, alarm, now, Info.TeamLeadDefendTeamAlarmTicks))
 			{
+				if (two)
+				{
+					var enemy = attacker.Owner.PlayerActor.ActorID;
+					if (team.DefendAlarm is not { } previous || previous.VictimKey != alarm.VictimKey ||
+						!TeamDefendCA.Active(now, previous.Tick, Info.TeamLeadDefendTeamAlarmTicks))
+					{
+						team.StrikeUsed = false;
+#if CAMEO_DEV_LOGGING
+						team.StrikeRefusalLogged = false;
+#endif
+					}
+
+					team.StrikeEnemy = enemy;
+				}
+
 				team.DefendAlarm = alarm;
 				if (DiagnosticWriter != null)
 					DiagnosticTeamEvent("team_defend_alarm", "victim=" + alarm.VictimKey + " actor=" + victim.Info.Name + "#" + victim.ActorID + " attacker=" + attacker.Info.Name + "#" + attacker.ActorID
@@ -116,6 +131,9 @@ namespace OpenRA.Mods.CA.Traits
 		// are redirected, and a blob that already pushed is redirected only when the ally would die. A bot that is fighting at its own base keeps its units.
 		void TeamDefendTick(IBot bot)
 		{
+			if (strikeSquad != null)
+				MaintainReliefStrike();
+
 			if (!TeamDefendOn || teamLeadTeam?.DefendAlarm is not { } alarm)
 				return;
 
@@ -148,7 +166,8 @@ namespace OpenRA.Mods.CA.Traits
 			var wouldDie = arbiter ? priority == DefendPriority.P2AllyFalls : TeamDefendCA.WouldDie(alarm.AttackValue, alarm.DefenceValue, Info.TeamLeadDefendTeamDiePercent);
 			var leases = BotUnitLeases.Of(Player);
 			var drafted = 0;
-			var draftable = unitsHangingAroundTheBase.Where(u => !unitCannotBeOrdered(u.Actor) && IsDefenderDraftable(u, leases)).ToList();
+			var draftable = unitsHangingAroundTheBase.Where(u => !unitCannotBeOrdered(u.Actor) && IsDefenderDraftable(u, leases)
+				&& DutyMayTake(DutyTakeSite.Pool, ArmyDuty.AllyDefend, false, DutyHold.NoSeq, u.Actor, nameof(TeamDefendTick))).ToList();
 
 			// CONSOLIDATE-03 P7 (b) row sq_defend_one: the one ally-defend rule: the pool units inside the ally-defence radius of the victim, the DEFEND-ALLY draft limit, one response cooldown with the local scan.
 			// CONSOLIDATE-02 Q4b (X8, Opus D2): every teammate answers, but with its share, not its whole pool: the team together sends the attack's worth at the margin,
@@ -207,6 +226,13 @@ namespace OpenRA.Mods.CA.Traits
 					if (!TeamDefendCA.SquadResponds(free, blob, wouldDie))
 						continue;
 				}
+
+				if (FireSquadHeld(s, ArmyDuty.AllyDefend))
+					continue;
+
+				foreach (var u in s.Units)
+					if (FireUnitsOwn(u.Actor))
+						DutyMapClaim(ArmyDuty.AllyDefend, DutyHold.NoSeq, false, u);
 
 				s.TargetActor = attacker;
 				s.FuzzyStateMachine.ChangeState(s, new GroundUnitsAttackMoveStateCA(), false);

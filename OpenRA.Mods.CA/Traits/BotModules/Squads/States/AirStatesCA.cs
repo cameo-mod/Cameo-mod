@@ -10,6 +10,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using OpenRA.Mods.AS.Traits;
 using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Traits;
@@ -24,6 +25,74 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		protected const int StaticAntiAirMultiplier = 3;
 
+#if CAMEO_DEV_LOGGING
+		protected static IAirSortieObserver SortieHost(SquadCA owner)
+		{
+			if (!owner.IsValid || owner.World.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions.Enabled != true)
+				return null;
+
+			IAirSortieObserver result = null;
+			owner.AirObservers ??= owner.Bot.Player.PlayerActor.TraitsImplementing<IAirSortieObserver>().ToArray();
+			foreach (var host in owner.AirObservers)
+				if (host.Observing)
+				{
+					if (result != null)
+						return null;
+					result = host;
+				}
+
+			return result;
+		}
+
+		protected static void Returning(SquadCA owner)
+		{
+			var host = SortieHost(owner);
+			if (host != null)
+				foreach (var unit in owner.Units)
+					host.Return(unit.Actor);
+		}
+#endif
+
+		// AIR-IDLE-01 step 1 (DEV only): one row per air exit, so a DEV playtest shows where a squad leaves the air states.
+		// Behaviour-neutral: compiled out of an official build, and it reads no simulation state.
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		protected static void AirExitLog(SquadCA owner, string site, string detail)
+		{
+#if CAMEO_DEV_LOGGING
+			var sink = owner.World.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+			if (sink == null || !sink.Enabled)
+				return;
+
+			sink.Commit(BotDecisionLine.Begin("decision", owner.World.WorldTick, "squad_air")
+				.Int("seat", System.Array.IndexOf(owner.World.Players, owner.Bot.Player)).Long("decision_seq", owner.AirDecision.For(owner.TargetActor?.ActorID)).Str("topic", "air_exit").Str("site", site).Str("squad", owner.Type.ToString())
+				.Int("units", owner.Units.Count).Str("detail", detail));
+#endif
+		}
+
+		// TACTICS-01 T5 (F3): the update source for tac.air_edge_bonus_permille. Behaviour-neutral: compiled out of an official build, and it reads no simulation state.
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		protected static void AirEdgeLog(SquadCA owner, AirEdgeChoice choice, double routeMs)
+		{
+#if CAMEO_DEV_LOGGING
+			var sink = owner.World.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+			if (sink == null || !sink.Enabled)
+				return;
+
+			sink.Commit(BotDecisionLine.Begin("decision", owner.World.WorldTick, "squad_air")
+				.Int("seat", System.Array.IndexOf(owner.World.Players, owner.Bot.Player)).Long("decision_seq", owner.AirDecision.For(owner.TargetActor?.ActorID)).Str("topic", "air_edge").Str("squad", owner.Type.ToString())
+				.Int("threat_cost", (int)choice.ThreatCost).Int("edge_cost", (int)choice.EdgeCost)
+				.Int("forward_cost", (int)choice.ForwardCost).Int("backward_cost", (int)choice.BackwardCost)
+				.Int("discount", (int)choice.Discount).Int("arc_len", choice.ArcLength).Int("route_us", (int)(routeMs * 1000)).Int("lookups", choice.Lookups)
+				.Str("choice", choice.Edge ? "edge" : "threat"));
+#endif
+		}
+
+		// AIR-GARRISON-AA-01: an enemy-owned Garrisonable building is assumed anti-air. Only the owner is read (public, and an
+		// empty garrison stays neutral); the occupants are never read, so the rule is fog-honest.
+		static bool IsGarrisonedEnemyBuilding(Actor unit, SquadCA owner) =>
+			unit.Info.HasTraitInfo<GarrisonableInfo>() && owner.SquadManager.Player.RelationshipWith(unit.Owner) == PlayerRelationship.Enemy;
+
+		// Counts are permille of one visible AA unit: a plain AA unit 1000, a static AA type 3000, a garrison the learned weight.
 		protected static int CountAntiAirUnits(IEnumerable<Actor> units, SquadCA owner)
 		{
 			if (!units.Any())
@@ -37,7 +106,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 				if (owner.SquadManager.Info.StaticAntiAirTypes.Contains(unit.Info.Name))
 				{
-					missileUnitsCount += StaticAntiAirMultiplier;
+					missileUnitsCount += StaticAntiAirMultiplier * 1000;
+					continue;
+				}
+
+				if (owner.SquadManager.GarrisonAaOn && IsGarrisonedEnemyBuilding(unit, owner))
+				{
+					owner.SquadManager.CanaryObserved(unit, "aa-gate");
+					missileUnitsCount += owner.SquadManager.GarrisonAssumedAaPermille;
 					continue;
 				}
 
@@ -50,14 +126,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					{
 						if (a.Weapon.IsValidTarget(AirTargetTypes))
 						{
-							missileUnitsCount++;
+							missileUnitsCount += 1000;
 							break;
 						}
 					}
 				}
 			}
 
-			return missileUnitsCount / StaticAntiAirMultiplier;
+			return missileUnitsCount / (StaticAntiAirMultiplier * 1000);
 		}
 
 		// CA-5: the farthest this unit's air-valid weapons reach. Zero = not AA.
@@ -91,6 +167,19 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				if (unit == null || unit.IsDead)
 					continue;
 
+				// AIR-GARRISON-AA-01 (Fable 386db810 F2): the garrison is judged before its weapons, so occupants never set its range.
+				// Static AA types keep their own weight.
+				if (owner.SquadManager.GarrisonAaOn && !owner.SquadManager.Info.StaticAntiAirTypes.Contains(unit.Info.Name) && IsGarrisonedEnemyBuilding(unit, owner))
+				{
+					if ((unit.CenterPosition - loc).HorizontalLength <= WDist.FromCells(owner.SquadManager.Info.DangerScanRadius).Length)
+					{
+						owner.SquadManager.CanaryObserved(unit, "aa-gate");
+						missileUnitsCount += owner.SquadManager.GarrisonAssumedAaPermille;
+					}
+
+					continue;
+				}
+
 				var range = AntiAirRange(unit);
 				if (range == WDist.Zero || (unit.CenterPosition - loc).HorizontalLength > range.Length)
 					continue;
@@ -100,11 +189,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				owner.SquadManager.CanaryObserved(unit, "aa-gate");
 
 				missileUnitsCount += owner.SquadManager.Info.StaticAntiAirTypes.Contains(unit.Info.Name)
-					? StaticAntiAirMultiplier
-					: 1;
+					? StaticAntiAirMultiplier * 1000
+					: 1000;
 			}
 
-			return missileUnitsCount / StaticAntiAirMultiplier;
+			return missileUnitsCount / (StaticAntiAirMultiplier * 1000);
 		}
 
 		// CA-5: NearToPosSafely with per-unit AA ranges for the doctrine states.
@@ -322,6 +411,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 	class AirIdleStateCA : AirStateBaseCA, IState
 	{
+		// AIR-IDLE-01 step 1: the no-target exit is logged once per idle episode, not once per tick.
+		bool loggedNoTarget;
+
 		public void Activate(SquadCA owner) { }
 
 		public void Tick(SquadCA owner)
@@ -337,8 +429,17 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			var e = FindDefenselessTarget(owner);
 			if (e == null)
-				return;
+			{
+				if (!loggedNoTarget)
+				{
+					loggedNoTarget = true;
+					AirExitLog(owner, "idle_no_target", "");
+				}
 
+				return;
+			}
+
+			AirExitLog(owner, "idle_to_attack", "");
 			owner.TargetActor = e;
 			owner.FuzzyStateMachine.ChangeState(owner, new AirAttackStateCA(), true);
 		}
@@ -351,19 +452,114 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		// Set after the strike route is attempted for the current target —
 		// the state may be entered with a valid target (AirIdle already
 		// picked one), where newTarget never fires but routing still applies.
-		bool routedCurrentTarget;
+		// AIR-IDLE-01 step 1: the route outcome replaces the old routed bool. NotRouted = no route attempt yet for the current
+		// target; Routed = the strike route has waypoints; Direct = the attack goes straight in (no route, or no leader).
+		enum RouteOutcome { NotRouted, Routed, Direct }
+
+		RouteOutcome routeOutcome = RouteOutcome.NotRouted;
+
+		// AIR-TACTICAL-JUMP-01 fix-forward: a jump owes the route again. JumpHoldTicks is an order debounce (a perf budget, not a
+		// behaviour value): while the teleport is in flight nobody is ordered; then every member is re-routed from the new position.
+		const int JumpHoldTicks = 25;
+		int jumpUntilTick;
+
+		// AIR-TACTICAL-JUMP-01 (switch row tactical_jump): the squad's chrono jump on a far target. Every member whose chrono can teleport jumps to the
+		// same landing in the same tick; nobody jumps below the learned share of the squad's value (rank 376). The
+		// landing is a point along the leader-to-target line, at the shortest jumper MaxDistance. Gates: the target is far (learned rank 375), the
+		// landing is on the map, threat-free and near-safe, and the jumped group passes the engage line (army.engage_line_permille) against the
+		// enemy observed at the target. Returns the jumping members when the orders were queued, else null.
+		HashSet<Actor> TryJump(SquadCA owner, Actor target, out CPos? leaderLanding)
+		{
+			leaderLanding = null;
+			if (target == null || owner.Units.Count == 0)
+				return null;
+
+			var map = owner.World.Map;
+			var leader = owner.Units.FirstOrDefault().Actor;
+			var leaderCell = map.CellContaining(leader.CenterPosition);
+			var targetCell = map.CellContaining(target.CenterPosition);
+			var dx = targetCell.X - leaderCell.X;
+			var dy = targetCell.Y - leaderCell.Y;
+			var distance = System.Math.Sqrt((double)dx * dx + (double)dy * dy);
+			if (distance < owner.SquadManager.TacticalJumpDistanceCells)
+				return null;
+
+			var members = owner.Units.Select(u => u.Actor).ToList();
+			var jumpers = members
+				.Select(a => (Actor: a, Chrono: a.TraitOrDefault<PortableChronoCA>()))
+				.Where(j => j.Chrono != null && j.Chrono.CanTeleport)
+				.ToList();
+			if (jumpers.Count == 0)
+				return null;
+
+			long total = 0;
+			foreach (var a in members)
+				total += owner.SquadManager.JumpUnitValue(a);
+
+			long ready = 0;
+			foreach (var j in jumpers)
+				ready += owner.SquadManager.JumpUnitValue(j.Actor);
+
+			if (total <= 0 || ready * 1000L < total * owner.SquadManager.TacticalJumpSharePermille)
+				return null;
+
+			var step = jumpers.Min(j => j.Chrono.MaxDistance);
+			if (step <= 0 || step >= distance)
+				return null;
+
+			var landing = new CPos(
+				leaderCell.X + (int)System.Math.Round(dx * step / distance),
+				leaderCell.Y + (int)System.Math.Round(dy * step / distance));
+			if (!map.Contains(landing) || owner.SquadManager.JumpLandingThreatAt(landing) != 0
+				|| !NearToPosSafely(owner, map.CenterOfCell(landing)))
+				return null;
+
+			var line = owner.SquadManager.JumpEngageLinePermille();
+			if (line <= 0)
+				return null;
+
+			var reach = EngageQuote.Reach(members
+				.Select(a => (Value: (long)owner.SquadManager.JumpUnitValue(a), CanReach: jumpers.Any(j => j.Actor == a)))
+				.ToList());
+			var enemy = owner.SquadManager.JumpObservedEnemyAt(target.CenterPosition);
+			if (!EngageQuote.Engage(reach, enemy, line))
+				return null;
+
+			var jumped = new HashSet<Actor>();
+			foreach (var j in jumpers)
+			{
+				SquadOrderDoor.Issue(owner.Bot, new Order("PortableChronoTeleport", j.Actor, Target.FromCell(owner.World, landing), false));
+				jumped.Add(j.Actor);
+			}
+
+			if (jumped.Contains(leader))
+				leaderLanding = landing;
+
+			return jumped;
+		}
 
 		public void Activate(SquadCA owner) { }
 
 		public void Tick(SquadCA owner)
 		{
 			var newTarget = false;
+#if CAMEO_DEV_LOGGING
+			var observer = SortieHost(owner);
+			var routeKind = "direct";
+#endif
 
 			if (!owner.IsValid)
 				return;
 
-			// target is no longer valid, find a new target
-			if (!owner.IsTargetValid)
+			// AIR-TACTICAL-JUMP-01 fix-forward: while the teleport is in flight nobody gets a route or attack order.
+			if (owner.World.WorldTick < jumpUntilTick)
+				return;
+
+			var rerouteAfterJump = jumpUntilTick != 0;
+			jumpUntilTick = 0;
+
+			// The target may have disappeared during the jump hold. Reacquire before routing if needed.
+			if (!owner.IsTargetValid || (rerouteAfterJump && !owner.IsTargetVisible))
 			{
 				var closestEnemy = FindAirTarget(owner);
 				if (closestEnemy == null)
@@ -375,6 +571,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						owner.SquadManager.AirTargetPool(true).Where(t => owner.SquadManager.IsPreferredObservedEnemyUnit(t) && owner.SquadManager.IsAirSquadTargetType(t, owner)).ToList(),
 						owner, owner.SquadManager.TagsOf);
 					closestEnemy = units.Where(owner.SquadManager.IsNotHiddenUnit).ClosestToIgnoringPath(a.CenterPosition) ?? units.ClosestToIgnoringPath(a.CenterPosition);
+					AirExitLog(owner, "attack_random_fallback", closestEnemy == null ? "none" : "picked");
 				}
 
 				if (closestEnemy != null)
@@ -384,6 +581,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				}
 				else
 				{
+					AirExitLog(owner, "attack_no_target_flee", "");
 					owner.FuzzyStateMachine.ChangeState(owner, new AirFleeStateCA(), true);
 					return;
 				}
@@ -391,6 +589,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			if (!NearToPosSafely(owner, owner.TargetActor.CenterPosition))
 			{
+				AirExitLog(owner, "attack_unsafe_flee", "");
 				owner.FuzzyStateMachine.ChangeState(owner, new AirFleeStateCA(), true);
 				return;
 			}
@@ -403,13 +602,38 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// waypoints that skirt remembered anti-air coverage instead of
 			// beelining. The router picks the threat read by leader domain —
 			// aircraft pay remembered AntiAir, ground pays Army+Defence.
-			var needRoute = newTarget || !routedCurrentTarget;
+			var needRoute = newTarget || routeOutcome == RouteOutcome.NotRouted;
+			CPos? leaderLanding = null;
+			var jumped = needRoute && !rerouteAfterJump && owner.SquadManager.TacticalJumpOn ? TryJump(owner, owner.TargetActor, out leaderLanding) : null;
+			if (jumped != null)
+				jumpUntilTick = owner.World.WorldTick + JumpHoldTicks;
 			var strikeRoute = needRoute && leader != null
-				? owner.SquadManager.RouteAroundThreat(leader, owner.World.Map.CellContaining(owner.TargetActor.CenterPosition))
+				? owner.SquadManager.RouteAroundThreat(leader, owner.World.Map.CellContaining(owner.TargetActor.CenterPosition), from: leaderLanding)
 				: null;
 
+			// TACTICS-01 T5 (tac_air_edge): an edge arc round the map competes with the threat route; the cheaper whole-path anti-air cost wins.
+			if (needRoute && leader != null && strikeRoute != null && strikeRoute.Count > 0 && owner.SquadManager.AirEdgeOn)
+			{
+#if CAMEO_DEV_LOGGING
+				var clock = System.Diagnostics.Stopwatch.StartNew();
+#endif
+				var choice = owner.SquadManager.PreferAirEdge(owner.World.Map.CellContaining(leader.CenterPosition), owner.World.Map.CellContaining(owner.TargetActor.CenterPosition), strikeRoute);
+				strikeRoute = choice.Route;
+#if CAMEO_DEV_LOGGING
+				routeKind = choice.Edge ? "edge" : "threat";
+				AirEdgeLog(owner, choice, clock.Elapsed.TotalMilliseconds);
+#endif
+			}
+
 			if (needRoute)
-				routedCurrentTarget = true;
+			{
+				routeOutcome = strikeRoute != null && strikeRoute.Count > 0 ? RouteOutcome.Routed : RouteOutcome.Direct;
+				AirExitLog(owner, "attack_route", routeOutcome.ToString());
+			}
+
+			// A jump does not count as routed: the first pass after the hold re-routes everyone from the new position.
+			if (jumped != null)
+				routeOutcome = RouteOutcome.NotRouted;
 
 			// CA F2p2 (71754fc06): evaluated lazily - the limit check is only needed when the squad would otherwise keep waiting.
 			System.Func<bool> canBuildMoreOfAircraft = () => leader != null && !limitOne && owner.SquadManager.CanBuildMoreOfAircraft(leader.Info);
@@ -428,6 +652,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			foreach (var a in owner.Units)
 			{
+				// a jumper's teleport order stands; the other members get their route below
+				if (jumped != null && jumped.Contains(a.Actor))
+					continue;
+
 				var currentActivity = a.Actor.CurrentActivity;
 				if (currentActivity == null) continue;
 				var activityType = currentActivity.GetType();
@@ -441,7 +669,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						owner.RearmingUnits.Add(a.Actor);
 						owner.WaitingUnits.Remove(a.Actor);
 						owner.NewUnits.Remove(a.Actor);
-						owner.Bot.QueueOrder(new Order("ReturnToBase", a.Actor, false));
+#if CAMEO_DEV_LOGGING
+						observer?.Return(a.Actor);
+#endif
+						SquadOrderDoor.Issue(owner.Bot, new Order("ReturnToBase", a.Actor, false));
 						continue;
 					}
 
@@ -449,7 +680,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					{
 						owner.WaitingUnits.Add(a.Actor);
 						owner.NewUnits.Remove(a.Actor);
-						owner.Bot.QueueOrder(new Order("Move", a.Actor, Target.FromCell(owner.World, RandomBuildingLocation(owner)), false));
+						SquadOrderDoor.Issue(owner.Bot, new Order("Move", a.Actor, Target.FromCell(owner.World, RandomBuildingLocation(owner)), false));
 					}
 
 					if (owner.WaitingUnits.Contains(a.Actor))
@@ -461,10 +692,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						{
 							owner.RearmingUnits.Remove(a.Actor);
 							owner.WaitingUnits.Add(a.Actor);
-							owner.Bot.QueueOrder(new Order("Move", a.Actor, Target.FromCell(owner.World, RandomBuildingLocation(owner)), false));
+							SquadOrderDoor.Issue(owner.Bot, new Order("Move", a.Actor, Target.FromCell(owner.World, RandomBuildingLocation(owner)), false));
 						}
 						else
-							owner.Bot.QueueOrder(new Order("ReturnToBase", a.Actor, false));
+						{
+#if CAMEO_DEV_LOGGING
+							observer?.Return(a.Actor);
+#endif
+							SquadOrderDoor.Issue(owner.Bot, new Order("ReturnToBase", a.Actor, false));
+						}
 
 						continue;
 					}
@@ -472,24 +708,32 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					// target switched or not attacking, attack the target. A unit
 					// mid-Fly is transiting the strike route's waypoints — its
 					// queued Attack takes over on arrival, so leave it alone.
-					if ((newTarget || (activityType != typeof(FlyAttack) && activityType != typeof(Fly))) && CanAttackTarget(a.Actor, owner.TargetActor))
+					if ((newTarget || rerouteAfterJump || jumped != null || (activityType != typeof(FlyAttack) && activityType != typeof(Fly))) && CanAttackTarget(a.Actor, owner.TargetActor))
 					{
+#if CAMEO_DEV_LOGGING
+						if (a.Actor.IsInWorld && !a.Actor.IsDead && a.Actor.Owner == owner.Bot.Player && owner.TargetActor != null)
+							observer?.Strike(a.Actor, owner.TargetActor, owner.AirDecision.Strike(observer, owner.TargetActor.ActorID),
+								strikeRoute?.Count > 0 && routeKind == "direct" ? "routed" : routeKind, owner.Type.ToString(), HasAmmo(ammoPools), false);
+#endif
 						if (strikeRoute != null && strikeRoute.Count > 0)
 						{
 							for (var i = 0; i < strikeRoute.Count; i++)
-								owner.Bot.QueueOrder(new Order("Move", a.Actor, Target.FromCell(owner.World, strikeRoute[i]), i != 0));
+								SquadOrderDoor.Issue(owner.Bot, new Order("Move", a.Actor, Target.FromCell(owner.World, strikeRoute[i]), i != 0));
 
-							owner.Bot.QueueOrder(new Order("Attack", a.Actor, Target.FromActor(owner.TargetActor), true));
+							SquadOrderDoor.Issue(owner.Bot, new Order("Attack", a.Actor, Target.FromActor(owner.TargetActor), true));
 						}
 						else
-							owner.Bot.QueueOrder(new Order("Attack", a.Actor, Target.FromActor(owner.TargetActor), false));
+							SquadOrderDoor.Issue(owner.Bot, new Order("Attack", a.Actor, Target.FromActor(owner.TargetActor), false));
 
 						continue;
 					}
 					else if (activityType == typeof(FlyIdle))
 					{
 						owner.RearmingUnits.Add(a.Actor);
-						owner.Bot.QueueOrder(new Order("ReturnToBase", a.Actor, false));
+#if CAMEO_DEV_LOGGING
+						observer?.Return(a.Actor);
+#endif
+						SquadOrderDoor.Issue(owner.Bot, new Order("ReturnToBase", a.Actor, false));
 					}
 				}
 				else
@@ -499,14 +743,29 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (owner.WaitingUnits.Count > 0 && owner.WaitingUnits.Count >= owner.RearmingUnits.Count && (noPatience || !canBuildMoreOfAircraft()))
 			{
 				foreach (var a in owner.WaitingUnits.OrderBy(a => a.ActorID))
-					if (CanAttackTarget(a, owner.TargetActor))
-						owner.Bot.QueueOrder(new Order("Attack", a, Target.FromActor(owner.TargetActor), false));
+					if ((jumped == null || !jumped.Contains(a)) && CanAttackTarget(a, owner.TargetActor))
+					{
+#if CAMEO_DEV_LOGGING
+						if (a.IsInWorld && !a.IsDead && a.Owner == owner.Bot.Player && owner.TargetActor != null)
+							observer?.Strike(a, owner.TargetActor, owner.AirDecision.Strike(observer, owner.TargetActor.ActorID), "waiting", owner.Type.ToString(), HasAmmo(a.TraitsImplementing<AmmoPool>()),
+								ReloadsAutomatically(a.TraitsImplementing<AmmoPool>(), a.TraitOrDefault<Rearmable>()));
+#endif
+						SquadOrderDoor.Issue(owner.Bot, new Order("Attack", a, Target.FromActor(owner.TargetActor), false));
+					}
 
-				owner.WaitingUnits.Clear();
+				if (jumped == null)
+					owner.WaitingUnits.Clear();
+				else
+					owner.WaitingUnits.IntersectWith(jumped);
 			}
 		}
 
-		public void Deactivate(SquadCA owner) { }
+		public void Deactivate(SquadCA owner)
+		{
+#if CAMEO_DEV_LOGGING
+			owner.AirDecision.Clear();
+#endif
+		}
 	}
 
 	class AirFleeStateCA : AirStateBaseCA, IState
@@ -518,8 +777,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (!owner.IsValid)
 				return;
 
+#if CAMEO_DEV_LOGGING
+			Returning(owner);
+#endif
 			Retreat(owner, flee: false, rearm: true, repair: true);
 
+			AirExitLog(owner, "flee_to_idle", "");
 			owner.FuzzyStateMachine.ChangeState(owner, IdleStateFor(owner), true);
 		}
 

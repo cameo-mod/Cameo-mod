@@ -124,6 +124,28 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public static class RefinerySiteSearchLogic
 	{
+		internal static bool RefreshForAnchor(CPos? preferred, CPos? cached, CPos? previous, bool firstReady = false) =>
+			preferred.HasValue ? preferred != cached && (firstReady || preferred != previous) : previous.HasValue;
+
+		// A contested anchor remains unheld by this episode so a later visit can retry.
+		internal static void UpdateAnchor(Dictionary<CPos, long> owners, long episode, ref CPos? held, CPos? wanted)
+		{
+			if (held == wanted)
+				return;
+
+			if (held is { } previous && owners.TryGetValue(previous, out var owner) && owner == episode)
+				owners.Remove(previous);
+
+			held = wanted is { } next && owners.TryAdd(next, episode) ? next : null;
+		}
+
+		// Chebyshev distance between footprint and resource tiles, allowing one empty cell.
+		internal static bool AdmitSample(int gap) => gap >= 0 && gap <= 2;
+
+		// Class 0 stores an anchor-zone score, not a resource distance.
+		internal static bool NeedsGapCheck(RefinerySiteScore score, int foundTick, int now) =>
+			foundTick < now && score.Class == 1 && AdmitSample(score.Gap);
+
 		/// <summary>K, the size of the best-so-far list (sec 3.4).</summary>
 		public const int K = 4;
 
@@ -141,6 +163,10 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		public static bool IsOrderingVisit(int visit, int readyTick, int latency) =>
 			visit + latency <= readyTick + DeadlineTicks;
+
+		// A completed preference pass or the learned READY hold window ends exclusive search.
+		public static bool ReleaseToPlaceAnywhere(int readyTicks, int holdWindow, bool passComplete) =>
+			passComplete || readyTicks >= holdWindow;
 
 		/// <summary>
 		/// REF-LATENCY-01 (Leader ruling 2026-12-06): an order still unresolved is overdue, and so read as rejected, only when MORE than
