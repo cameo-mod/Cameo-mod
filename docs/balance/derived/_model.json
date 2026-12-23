@@ -116,7 +116,7 @@
   },
   "armor_census": {
    "Bomber": 67,
-   "Concrete": 333,
+   "Concrete": 335,
    "Fighter": 25,
    "Flak": 52,
    "Heavy": 226,
@@ -130,7 +130,7 @@
    "Spaceship": 22,
    "Steel": 36,
    "Superheavy": 101,
-   "Wood": 747
+   "Wood": 745
   },
   "reference_hp": 200000,
   "reference_hp_measured": 63600,
