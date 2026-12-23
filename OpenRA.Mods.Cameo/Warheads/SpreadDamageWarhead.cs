@@ -33,7 +33,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 			}
 
 			var damage = Util.ApplyPercentageModifiers(Damage, args.DamageModifiers.Append(DamageVersus(victim, shape, args)));
-			damage = UnifiedBalance.Final(victim, firedBy, args, damage);
+			damage = UnifiedBalance.Final(victim, firedBy, args, damage, this);
 			victim.InflictDamage(firedBy, new Damage(damage, DamageTypes, GetProjectileType(args)));
 		}
 	}

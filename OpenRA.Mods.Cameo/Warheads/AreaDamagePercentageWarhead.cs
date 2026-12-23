@@ -81,7 +81,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 			// finer unit only needs the remaining factor. Applied LAST, on the largest
 			// intermediate, so the extra division costs the least precision.
 			damage = ApplyPercentageDenominator(damage, PercentageDenominator);
-			damage = UnifiedBalance.Final(victim, firedBy, args, damage);
+			damage = UnifiedBalance.Final(victim, firedBy, args, damage, this);
 			victim.InflictDamage(firedBy, new Damage(damage, DamageTypes, GetProjectileType(args)));
 			ApplyPhysicalState(victim, firedBy, damage);
 			ApplyIntegrityScale(victim, firedBy, damage);

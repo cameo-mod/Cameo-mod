@@ -64,7 +64,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var args = new WarheadArgs { SourceActor = worldActor };
 			Assert.That(UnifiedBalance.IsOn(worldActor), Is.False);
 			Assert.That(UnifiedBalance.Versus(worldActor, new Dictionary<string, int> { { "Heavy", 50 } }, args, out _), Is.False);
-			Assert.That(UnifiedBalance.Final(worldActor, worldActor, args, 10000), Is.EqualTo(10000));
+			Assert.That(UnifiedBalance.Final(worldActor, worldActor, args, 10000, this), Is.EqualTo(10000));
 		}
 
 		// A shooter of the Tank class and a target of 40 armor, every layer at 100: 8,000 damage is 8000 / 1.4 = 5714,
@@ -99,7 +99,35 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// The first warhead killed it. The second one of the same impact pays no fixed part, and the game goes on.
 			Set(victim, "Disposed", true);
-			Assert.That(scene.Hit(victim, shooter, 1, 8000), Is.EqualTo(5714));
+			Assert.That(scene.Hit(victim, shooter, 1, 8000, "second"), Is.EqualTo(5714));
+		}
+
+		[Test]
+		public void TwoShotsOnOneSpotInOneTickBothPayTheFixedPart()
+		{
+			var scene = new Scene(true);
+			var shooter = scene.Actor("shooter");
+			var victim = scene.Actor("target");
+
+			// Two barrels, each with a weapon of two warheads: the first warhead of each shot loses 400, the second nothing.
+			for (var shot = 0; shot < 3; shot++)
+			{
+				Assert.That(scene.Hit(victim, shooter, 1, 8000), Is.EqualTo(5314));
+				Assert.That(scene.Hit(victim, shooter, 1, 8000, "second"), Is.EqualTo(5714));
+			}
+		}
+
+		[Test]
+		public void AWarheadThatHitsTwicePerImpactPaysOnce()
+		{
+			var scene = new Scene(true);
+			var shooter = scene.Actor("shooter");
+			var victim = scene.Actor("target");
+			for (var shot = 0; shot < 2; shot++)
+			{
+				Assert.That(scene.Hit(victim, shooter, 1, 8000), Is.EqualTo(5314));
+				Assert.That(scene.Hit(victim, shooter, 1, 8000, "first", true), Is.EqualTo(5714));
+			}
 		}
 
 		[Test]
@@ -190,8 +218,8 @@ namespace OpenRA.Mods.Cameo.Test
 			public WarheadArgs Args(Actor shooter, int impact) =>
 				new() { Weapon = gun, SourceActor = shooter, ImpactPosition = new WPos(impact, 0, 0) };
 
-			public int Hit(Actor victim, Actor shooter, int impact, int damage) =>
-				UnifiedBalance.Final(victim, shooter, Args(shooter, impact), damage);
+			public int Hit(Actor victim, Actor shooter, int impact, int damage, string warhead = "first", bool percentageHalf = false) =>
+				UnifiedBalance.Final(victim, shooter, Args(shooter, impact), damage, warhead, percentageHalf);
 
 			void Add(Actor actor, object trait) =>
 				traits.GetType().GetMethod("AddTrait", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Invoke(traits, [actor, trait]);

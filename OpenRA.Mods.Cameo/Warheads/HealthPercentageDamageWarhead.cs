@@ -34,7 +34,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 
 			var healthInfo = victim.Info.TraitInfo<HealthInfo>();
 			var damage = Util.ApplyPercentageModifiers(healthInfo.HP, args.DamageModifiers.Append(Damage, DamageVersus(victim, shape, args)));
-			damage = UnifiedBalance.Final(victim, firedBy, args, damage);
+			damage = UnifiedBalance.Final(victim, firedBy, args, damage, this);
 			victim.InflictDamage(firedBy, new Damage(damage, DamageTypes, GetProjectileType(args)));
 		}
 	}

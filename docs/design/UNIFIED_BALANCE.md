@@ -51,7 +51,8 @@ A covered hit:
    percentage. A percentage warhead starts from its share of the target's health. The layer percentage is the cube root of
    three table values (damage type against weight, delivery against unit type, attacker class against class group), rounded to a whole percent; a target with two unit types counts their geometric mean.
 2. Divided by (100 + armor number) / 100.
-3. Minus 10 x the armor number (10 for a Scout, so 100; 50 for a Superheavy, so 500), once per impact on one target however many warheads of the weapon land in that tick. A
+3. Minus 10 x the armor number (10 for a Scout, so 100; 50 for a Superheavy, so 500), once per impact on one target however many warheads of the weapon land in that tick. A second
+   shot pays it again, also when it hits the same spot in the same tick. A
    warhead with a delay lands later and pays it again. Fire and chemical damage skip this step.
 4. At least 10% of step 1 gets through, and never less than 1.
 

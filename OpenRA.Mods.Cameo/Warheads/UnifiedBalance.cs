@@ -137,8 +137,9 @@ namespace OpenRA.Mods.Cameo.Warheads
 		}
 
 		/// <summary>Damage after the layers and the armor number. `damage` holds everything but those (falloff, firepower,
-		/// shield row or plating). Returns it unchanged when the tables do not cover the hit.</summary>
-		public static int Final(Actor victim, Actor firedBy, WarheadArgs args, int damage)
+		/// shield row or plating). Returns it unchanged when the tables do not cover the hit. `warhead` is the one that deals it,
+		/// `percentageHalf` says whether it is the second application of a warhead that hits twice.</summary>
+		public static int Final(Actor victim, Actor firedBy, WarheadArgs args, int damage, object warhead, bool percentageHalf = false)
 		{
 			if (damage <= 0 || !Find(victim, firedBy, args, out var tables, out var unit, out var shooter, out var weapon))
 				return damage;
@@ -157,9 +158,10 @@ namespace OpenRA.Mods.Cameo.Warheads
 				return burnt;
 			}
 
-			// One impact on one victim takes the fixed part once, however many warheads it has.
+			// One impact on one victim takes the fixed part once, however many warheads it has. A second shot takes it again, also
+			// when it lands on the same spot in the same tick.
 			var key = (victim.ActorID, firedBy.ActorID, args.Weapon, args.ImpactPosition);
-			var left = tables.FixedLeft(victim.World.WorldTick, key, 10 * unit.Armor);
+			var left = tables.FixedLeft(victim.World.WorldTick, key, warhead, percentageHalf, 10 * unit.Armor);
 			var result = Layered(d, v, unit.Armor, false, left, out var next);
 			tables.SetFixedLeft(key, next);
 			if (tables.Info.Trace)

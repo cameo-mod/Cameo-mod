@@ -766,7 +766,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 			if (damage <= 0)
 				return;
 
-			damage = UnifiedBalance.Final(victim, firedBy, args, damage);
+			damage = UnifiedBalance.Final(victim, firedBy, args, damage, this, true);
 			victim.InflictDamage(firedBy, new Damage(damage, DamageTypes, GetProjectileType(args)));
 			ApplyPhysicalState(victim, firedBy, damage);
 			ApplyIntegrityScale(victim, firedBy, damage);
@@ -793,7 +793,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 		protected virtual void InflictPrimaryDamage(Actor victim, Actor firedBy, HitShape shape, WarheadArgs args)
 		{
 			var damage = Util.ApplyPercentageModifiers(Damage, args.DamageModifiers.Append(DamageVersus(victim, shape, args)));
-			damage = UnifiedBalance.Final(victim, firedBy, args, damage);
+			damage = UnifiedBalance.Final(victim, firedBy, args, damage, this);
 			victim.InflictDamage(firedBy, new Damage(damage, DamageTypes, GetProjectileType(args)));
 			ApplyPhysicalState(victim, firedBy, damage);
 			ApplyIntegrityScale(victim, firedBy, damage);
