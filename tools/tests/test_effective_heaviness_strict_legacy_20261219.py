@@ -232,6 +232,23 @@ class ByteEquivalenceGoldenTest(unittest.TestCase):
         self.assertEqual(hp.value, "3000000", "Review M.A.D. Tank census input drift")
         hp.value = "300000"
 
+        # DUNE_REPAIR_PAD_01 (f4d8fda2d, build 3) gave both Dune repair pads
+        # ^RepairFacility: armour Wood -> Concrete, HP 40000 -> 250000. Both feed the
+        # live census. Keep the legacy census in this test only.
+        facility = rs.actor("^RepairFacility")
+        self.assertIsNotNone(facility)
+        self.assertEqual((facility.get("Armor", "Type"), facility.get("Health", "HP")),
+                         ("Concrete", "250000"), "Review Dune repair pad census input drift")
+        for name in ("atreides_repairpad", "corrino_repairpad"):
+            pad = rs.actor(name)
+            self.assertIsNotNone(pad, name)
+            self.assertEqual(pad.get("Inherits@repairfacility"), "^RepairFacility", name)
+            # Neither pad authors these rows; an authored one would be a new census input.
+            self.assertIsNone(pad.child("Armor"), name)
+            self.assertIsNone(pad.child("Health"), name)
+            pad.children += [field("Armor", children=[field("Type", "Wood")]),
+                             field("Health", children=[field("HP", "40000")])]
+
         # The census reads authored rows, so restore the exact reviewed source
         # checkpoint as well as the original template set for this legacy test.
         from reviewed_weapon_history import (
