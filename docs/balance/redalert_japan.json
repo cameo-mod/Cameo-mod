@@ -163,8 +163,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/aircraft.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1740"
     },
     "design": {
      "category": "Aircraft",
@@ -175,8 +175,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/aircraft.yaml#Health.HP",
-     "v": "122500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "122000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -192,8 +192,8 @@
      "RAAircraft"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/aircraft.yaml#Repairable.HpPerStep",
-     "v": "6125"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "6100"
     },
     "resolved_firepower_modifiers": [
      {
@@ -451,8 +451,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/aircraft.yaml#Valued.Cost",
-     "v": "2000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1760"
     },
     "design": {
      "category": "Aircraft",
@@ -691,8 +691,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/aircraft.yaml#Valued.Cost",
-     "v": "1200"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1800"
     },
     "design": {
      "category": "Aircraft",
@@ -708,8 +708,8 @@
      "v": 0.5
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/aircraft.yaml#Health.HP",
-     "v": "30000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "27000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -724,8 +724,8 @@
      "RAAircraft"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/aircraft.yaml#Repairable.HpPerStep",
-     "v": "1500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "1350"
     },
     "resolved_firepower_modifiers": [
      {
@@ -742,8 +742,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "30"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "27"
     },
     "shield_flat": {
      "src": "inherited",
@@ -943,8 +943,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "3000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2770"
     },
     "design": {
      "class_anchor": null,
@@ -1625,8 +1625,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/defenses.yaml#Valued.Cost",
-     "v": "1000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "990"
     },
     "design": {
      "category": "Defenses",
@@ -1637,8 +1637,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/defenses.yaml#Health.HP",
-     "v": "110000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "109000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2048,8 +2048,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#Valued.Cost",
-     "v": "500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "380"
     },
     "design": {
      "category": "Infantry",
@@ -2060,8 +2060,8 @@
      "unit_class": 0.75
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#Health.HP",
-     "v": "20000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "22000"
     },
     "name": "Archer Maiden",
     "prerequisites": [
@@ -2082,8 +2082,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "20"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "22"
     },
     "shield_condition": {
      "src": "inherited",
@@ -2525,8 +2525,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#Valued.Cost",
-     "v": "200"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "300"
     },
     "design": {
      "category": "Infantry",
@@ -2542,8 +2542,8 @@
      "v": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#Health.HP",
-     "v": "15000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "12000"
     },
     "name": "Imperial Scoutsman",
     "prerequisites": [
@@ -2568,8 +2568,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "15"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "12"
     },
     "shield_condition": {
      "src": "inherited",
@@ -2751,8 +2751,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#Valued.Cost",
-     "v": "200"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "600"
     },
     "design": {
      "category": "Infantry",
@@ -2763,8 +2763,8 @@
      "unit_class": 0.4
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#Health.HP",
-     "v": "15000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "10000"
     },
     "name": "Japanese Flamethrower",
     "prerequisites": [
@@ -2783,8 +2783,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "15"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "10"
     },
     "shield_condition": {
      "src": "inherited",
@@ -2889,8 +2889,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#Valued.Cost",
-     "v": "900"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "600"
     },
     "design": {
      "category": "Aircraft",
@@ -2906,8 +2906,8 @@
      "v": 0.5
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#Health.HP",
-     "v": "24000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "55000"
     },
     "name": "Rocket Angel",
     "prerequisites": [
@@ -2942,8 +2942,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "24"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "55"
     },
     "shield_condition": {
      "src": "inherited",
@@ -3147,8 +3147,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#Valued.Cost",
-     "v": "300"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "450"
     },
     "design": {
      "category": "Infantry",
@@ -3159,8 +3159,8 @@
      "unit_class": 0.75
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#Health.HP",
-     "v": "35000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "23000"
     },
     "name": "Samurai",
     "prerequisites": [
@@ -3180,8 +3180,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "35"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "23"
     },
     "shield_condition": {
      "src": "inherited",
@@ -3413,8 +3413,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#Valued.Cost",
-     "v": "400"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "600"
     },
     "design": {
      "category": "Infantry",
@@ -3425,8 +3425,8 @@
      "unit_class": 0.8
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#Health.HP",
-     "v": "48000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "54000"
     },
     "name": "Tank Buster",
     "prerequisites": [
@@ -3446,8 +3446,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "48"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "54"
     },
     "shield_condition": {
      "src": "inherited",
@@ -4585,8 +4585,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1150"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "770"
     },
     "design": {
      "category": "Vehicles",
@@ -4602,8 +4602,8 @@
      "v": 0.75
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Health.HP",
-     "v": "65000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "150000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -4619,8 +4619,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "3250"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "7500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -4631,8 +4631,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "26"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "60"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4738,8 +4738,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1200"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1440"
     },
     "design": {
      "category": "Vehicles",
@@ -4750,8 +4750,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Health.HP",
-     "v": "130000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "132000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -4767,8 +4767,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "6500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "6600"
     },
     "resolved_firepower_modifiers": [
      {
@@ -4779,8 +4779,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "104"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "106"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5828,8 +5828,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Valued.Cost",
-     "v": "10000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "8680"
     },
     "design": {
      "category": "Tanks",
@@ -5840,8 +5840,8 @@
      "unit_class": 0.4
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Health.HP",
-     "v": "750000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "774000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5859,8 +5859,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "37500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "38700"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5871,8 +5871,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "300"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "310"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5980,8 +5980,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Valued.Cost",
-     "v": "900"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1050"
     },
     "design": {
      "category": "Vehicles",
@@ -5992,8 +5992,8 @@
      "unit_class": 0.5
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Health.HP",
-     "v": "60000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "52000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6009,8 +6009,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "3000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "2600"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6021,8 +6021,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "24"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "21"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6118,8 +6118,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1700"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2550"
     },
     "design": {
      "category": "Tanks",
@@ -6130,8 +6130,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Health.HP",
-     "v": "120000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "67000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6148,8 +6148,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "6000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "3350"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6160,8 +6160,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "96"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "54"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6689,8 +6689,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Valued.Cost",
-     "v": "800"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1080"
     },
     "design": {
      "category": "Tanks",
@@ -6701,8 +6701,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Health.HP",
-     "v": "110000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "113000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6718,8 +6718,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "5500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "5650"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6730,8 +6730,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "44"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "45"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6841,8 +6841,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "1000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1010"
     },
     "design": {
      "category": "Vehicles",
@@ -7500,8 +7500,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Health.HP",
-     "v": "650000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "529000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7517,8 +7517,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "32500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "26450"
     },
     "resolved_firepower_modifiers": [
      {
@@ -7529,8 +7529,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "260"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "212"
     },
     "shield_flat": {
      "src": "inherited",
@@ -7637,8 +7637,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Valued.Cost",
-     "v": "300"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "450"
     },
     "design": {
      "category": "Vehicles",
@@ -7649,8 +7649,8 @@
      "unit_class": 0.333
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Health.HP",
-     "v": "25000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "20000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7666,8 +7666,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "1250"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "1000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -7678,8 +7678,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "8"
     },
     "shield_flat": {
      "src": "inherited",
@@ -7746,8 +7746,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Valued.Cost",
-     "v": "10000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "13500"
     },
     "design": {
      "category": "Tanks",
@@ -7758,8 +7758,8 @@
      "unit_class": 0.4
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Health.HP",
-     "v": "3000000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "3375000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7776,8 +7776,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "150000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "168750"
     },
     "resolved_firepower_modifiers": [
      {
@@ -7788,8 +7788,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "1200"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "1350"
     },
     "shield_flat": {
      "src": "inherited",
@@ -7851,8 +7851,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1600"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1070"
     },
     "design": {
      "class_anchor": "light_tank",
@@ -7862,8 +7862,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Health.HP",
-     "v": "60000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "89000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7879,8 +7879,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "3000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "4450"
     },
     "resolved_firepower_modifiers": [
      {
@@ -7891,8 +7891,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "24"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "36"
     },
     "shield_flat": {
      "src": "inherited",
@@ -8171,8 +8171,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1800"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1200"
     },
     "design": {
      "category": "Vehicles",
@@ -8183,8 +8183,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Health.HP",
-     "v": "60000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "78000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8201,8 +8201,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "3000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "3900"
     },
     "resolved_firepower_modifiers": [
      {
@@ -8213,8 +8213,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "24"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "31"
     },
     "shield_flat": {
      "src": "inherited",

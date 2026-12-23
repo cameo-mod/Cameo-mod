@@ -1,0 +1,40 @@
+#region Copyright & License Information
+/*
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
+ */
+#endregion
+
+using OpenRA.GameRules;
+using OpenRA.Mods.Common;
+using OpenRA.Mods.Common.Traits;
+using OpenRA.Traits;
+
+namespace OpenRA.Mods.Cameo.Warheads
+{
+	[Desc("Apply damage to the targeted actor. With the UnifiedBalanceTables world trait the damage follows the unified balance tables.")]
+	public class TargetDamageWarhead : OpenRA.Mods.Common.Warheads.TargetDamageWarhead
+	{
+		protected override int DamageVersus(Actor victim, HitShape shape, WarheadArgs args)
+		{
+			return UnifiedBalance.Versus(victim, Versus, args, out var versus) ? versus : base.DamageVersus(victim, shape, args);
+		}
+
+		protected override void InflictDamage(Actor victim, Actor firedBy, HitShape shape, WarheadArgs args)
+		{
+			if (!UnifiedBalance.IsOn(victim))
+			{
+				base.InflictDamage(victim, firedBy, shape, args);
+				return;
+			}
+
+			var damage = Util.ApplyPercentageModifiers(Damage, args.DamageModifiers.Append(DamageVersus(victim, shape, args)));
+			damage = UnifiedBalance.Final(victim, firedBy, args, damage);
+			victim.InflictDamage(firedBy, new Damage(damage, DamageTypes, GetProjectileType(args)));
+		}
+	}
+}

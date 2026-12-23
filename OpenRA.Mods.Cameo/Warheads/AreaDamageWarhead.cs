@@ -466,7 +466,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 
 		protected override int DamageVersus(Actor victim, HitShape shape, WarheadArgs args)
 		{
-			return VersusFrom(effectiveVersus, victim, shape);
+			return UnifiedBalance.Versus(victim, effectiveVersus, args, out var versus) ? versus : VersusFrom(effectiveVersus, victim, shape);
 		}
 
 		/// <summary>
@@ -766,6 +766,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 			if (damage <= 0)
 				return;
 
+			damage = UnifiedBalance.Final(victim, firedBy, args, damage);
 			victim.InflictDamage(firedBy, new Damage(damage, DamageTypes, GetProjectileType(args)));
 			ApplyPhysicalState(victim, firedBy, damage);
 			ApplyIntegrityScale(victim, firedBy, damage);
@@ -774,7 +775,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 		/// <summary>The percentage half's armor lookup: its own table, or Versus when it has none.</summary>
 		int PercentageDamageVersus(Actor victim, HitShape shape, WarheadArgs args)
 		{
-			return VersusFrom(effectivePercentageVersus, victim, shape);
+			return UnifiedBalance.Versus(victim, effectivePercentageVersus, args, out var versus) ? versus : VersusFrom(effectivePercentageVersus, victim, shape);
 		}
 
 
@@ -792,6 +793,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 		protected virtual void InflictPrimaryDamage(Actor victim, Actor firedBy, HitShape shape, WarheadArgs args)
 		{
 			var damage = Util.ApplyPercentageModifiers(Damage, args.DamageModifiers.Append(DamageVersus(victim, shape, args)));
+			damage = UnifiedBalance.Final(victim, firedBy, args, damage);
 			victim.InflictDamage(firedBy, new Damage(damage, DamageTypes, GetProjectileType(args)));
 			ApplyPhysicalState(victim, firedBy, damage);
 			ApplyIntegrityScale(victim, firedBy, damage);
