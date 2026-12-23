@@ -15,7 +15,7 @@ namespace OpenRA.Mods.CA.Traits
 {
 	// MCV-PROMO-GATE-01 (PT1217_USER_VS_BOT_01 section 7 row 7; Orchestrator rulings 12-18 Q1 = A, Q2 as proposed). MCV half: an EXPANSION MCV (a
 	// construction yard stands; the no-yard rebuild stays immediate) starts only when the mobile army is at or above the learned army floor
-	// (ub.upg_army_floor, shared with the upgrade gate) AND a factory is spare: a second enabled producer of the MCV, or the only producer's queue is empty.
+	// (ub.upg_army_floor, shared with the upgrade gate) AND a factory is spare: a second enabled producer of the MCV, or the only producer has a place free.
 	// Promotion half: (1) items that spend a player point (the point is taken when the item FINISHES) are ordered only while the points exceed the point
 	// items already queued or ordered; the old service saw an empty serial queue as one free slot on every visit and ordered three unlocks on three ticks
 	// with one point, and the engine cancelled two of them at the finish (RCA of game c03a278f). (2) Ruling A: an unlock is admitted only while a producer
@@ -34,8 +34,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		public enum Verdict { Open, Exit, Held }
 
-		/// <summary>A factory is spare for an MCV: two or more enabled producers can build it, or the only one has nothing queued.</summary>
-		public static bool SurplusFactory(int producers, bool onlyProducerIdle) => producers >= 2 || (producers == 1 && onlyProducerIdle);
+		/// <summary>A factory is spare for an MCV: two or more enabled producers can build it, or the only one has a place free (an empty queue, or a top-up slot).</summary>
+		public static bool SurplusFactory(int producers, bool onlyProducerFree) => producers >= 2 || (producers == 1 && onlyProducerFree);
 
 		/// <summary>The army leg: no army provider = no hold (as the upgrade gate); a provider without a usable snapshot holds; else army value at or above the floor.</summary>
 		public static bool ArmyAtFloor(bool providerApplies, bool measured, long armyValue, int floor) =>

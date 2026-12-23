@@ -49,8 +49,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var block = RegistryBlock();
 			Assert.That(block, Does.Contain("\t\tEnforceAtOrderGate: true\n"), "strict = the order gate refuses unleased orders");
-			Assert.That(block, Does.Contain("\t\tMigratedModules: HarvesterBotModuleCA, EngineerBotModule, ScoutBotModule, CratePickupBotModule\n"),
-				"the four lane modules are migrated onto the strict gate");
+			Assert.That(block, Does.Contain("\t\tMigratedModules: HarvesterBotModuleCA, EngineerBotModule, ScoutBotModule, CratePickupBotModule, GarrisonContestBotModule, LoadCargoBotModuleAS, LoadGarrisonerBotModuleCA\n"),
+				"all seven migrated lane modules are enforced at the strict gate");
 		}
 
 		[Test]

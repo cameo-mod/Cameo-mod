@@ -48,9 +48,10 @@ namespace OpenRA.Mods.CA.Traits
 			var floor = RefineryLearn.Resolve(mcvGateKnobs, "ub.upg_army_floor", Info.UpgradeGateArmyFloor, 0, UpgradeGateArmyFloorMax);
 			var army = McvPromoGateCA.ArmyAtFloor(applies, measured, measured ? mcvGateArmy.MobileValue : 0, floor);
 
-			// The factory leg: the own enabled queues that can build this MCV now; one producer counts as spare only with nothing queued.
+			// The factory leg: the own enabled queues that can build this MCV now; one producer counts as spare while the MCV can take a place in
+			// it, the question the start itself asks (MCV_REQUEST_STARVED_01): a free slot, or a serial queue whose running item ends before the next pass. mcv_topup_slot_01 off = nothing queued.
 			var producers = 0;
-			var onlyIdle = false;
+			var onlyFree = false;
 			foreach (var pair in AIUtils.SharedQueues(world))
 			{
 				var queue = pair.Trait;
@@ -58,10 +59,10 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				producers++;
-				onlyIdle = !queue.AllQueued().Any();
+				onlyFree = McvTopUpOn ? PaygoFreeSlots(queue) > 0 || McvTopUpFree(queue) : !queue.AllQueued().Any();
 			}
 
-			var surplus = McvPromoGateCA.SurplusFactory(producers, onlyIdle);
+			var surplus = McvPromoGateCA.SurplusFactory(producers, onlyFree);
 			var maxHold = RefineryLearn.Resolve(mcvGateKnobs, McvPromoGateCA.MaxHoldKnob, Info.McvGateMaxHoldTicks, McvPromoGateCA.MinMaxHold, McvPromoGateCA.MaxMaxHold);
 
 			// The hold clock ends once an MCV started after it began; it counts only held time.

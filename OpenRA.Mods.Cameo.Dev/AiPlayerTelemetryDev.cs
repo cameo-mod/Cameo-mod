@@ -60,6 +60,24 @@ namespace OpenRA.Mods.Cameo.Traits
 		string uid;
 		bool ended;
 
+		// ATTACK_WAVE_LOG_FIX_02: attack_contact (version 2) episodes per attacker-target pair, kept across passes. The scratch list
+		// holds the pairs present in the current pass (cleared each pass, never reallocated); unit costs are cached per unit type.
+		const int AttackContactEndTicks = 500;
+		readonly Dictionary<(SeatTelemetry Attacker, string Target), AttackContactState> attackContacts = new();
+		readonly List<AttackContactState> attackContactScratch = new();
+		readonly Dictionary<ActorInfo, int> contactCostByType = new();
+
+		// MOVEMENT_SAMPLE_TIMING_01 (DEV only): MovementSample pass timing in Stopwatch units ("Sw"). Read only by MovementTimingWrite at game end.
+		long timingPasses;
+		long timingPassesAfterTen;
+		long timingPassSw;
+		long timingLoopSw;
+		long timingSweepSw;
+		long timingMaxSw;
+		int timingMaxSwTick;
+		long timingOverGate;
+		readonly long[] timingBuckets = new long[5];
+
 		public AiPlayerTelemetryDev(AiPlayerTelemetryInfo info)
 		{
 			this.info = info;
@@ -566,6 +584,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		void MovementSample(World world)
 		{
+			var timingStart = System.Diagnostics.Stopwatch.GetTimestamp();
 			var eligible = world.Players.Where(AiMatchLogWriter.IsEligiblePlayer).ToArray();
 			var enemyHomes = new Dictionary<SeatTelemetry, List<(string Seat, CPos Home)>>();
 			foreach (var seat in seats.Values)
@@ -578,6 +597,11 @@ namespace OpenRA.Mods.Cameo.Traits
 			var seen = new Dictionary<SeatTelemetry, HashSet<uint>>();
 			foreach (var seat in seats.Values)
 				seen[seat] = [];
+
+			// attack_contact (ATTACK_WAVE_LOG_FIX_02): one tick and one squared reach per pass; the scratch list is reused.
+			var tick = world.WorldTick;
+			attackContactScratch.Clear();
+			var reachSq = info.EnemyTerritoryCells < 0 ? -1L : (long)info.EnemyTerritoryCells * info.EnemyTerritoryCells;
 
 			foreach (var actor in world.Actors)
 			{
@@ -605,6 +629,40 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (!IsCombatUnit(actor) || !seen.TryGetValue(seat, out var ids))
 					continue;
 
+				// attack_contact (ATTACK_WAVE_LOG_FIX_02): every combat unit within reach of an enemy home counts, uncapped (the tracking
+				// cap below does not apply). dx*dx + dy*dy > reach*reach is the same test as Cells > EnemyTerritoryCells, without the sqrt.
+				var at = actor.Location;
+				var cost = ContactCost(actor);
+				foreach (var target in enemies)
+				{
+					long dx = at.X - target.Home.X;
+					long dy = at.Y - target.Home.Y;
+					if (dx * dx + dy * dy > reachSq)
+						continue;
+
+					var key = (seat, target.Seat);
+					if (!attackContacts.TryGetValue(key, out var pair))
+					{
+						pair = new AttackContactState { Attacker = seat, Target = target.Seat };
+						attackContacts[key] = pair;
+					}
+
+					if (pair.Stamp != tick)
+					{
+						pair.Stamp = tick;
+						pair.Units = 0;
+						pair.Cost = 0;
+						pair.SumX = 0;
+						pair.SumY = 0;
+						attackContactScratch.Add(pair);
+					}
+
+					pair.Units++;
+					pair.Cost += cost;
+					pair.SumX += at.X;
+					pair.SumY += at.Y;
+				}
+
 				if (ids.Count >= info.MaxTrackedUnitsPerPlayer && !seat.Units.ContainsKey(actor.ActorID))
 					continue;
 
@@ -614,6 +672,11 @@ namespace OpenRA.Mods.Cameo.Traits
 				var (enemy, _) = NearestEnemy(cell, enemies);
 				seat.Dists[actor.ActorID] = (Cells(cell, seat.Home), enemy);
 			}
+
+			// attack_contact (ATTACK_WAVE_LOG_FIX_02): one sweep per pass, after every actor has been counted.
+			var timingLoopEnd = System.Diagnostics.Stopwatch.GetTimestamp();
+			AttackContactSweep(tick);
+			var timingSweepEnd = System.Diagnostics.Stopwatch.GetTimestamp();
 
 			foreach (var seat in seats.Values)
 			{
@@ -654,6 +717,7 @@ namespace OpenRA.Mods.Cameo.Traits
 						seat.PreviousDists.Remove(id);
 					}
 			}
+			MovementTimingPass(tick, timingStart, timingLoopEnd, timingSweepEnd, System.Diagnostics.Stopwatch.GetTimestamp());
 		}
 
 		static (double Distance, string Seat) NearestEnemy(CPos cell, List<(string Seat, CPos Home)> enemies)
@@ -671,6 +735,140 @@ namespace OpenRA.Mods.Cameo.Traits
 			}
 
 			return (best, bestSeat);
+		}
+
+		sealed class AttackContactState
+		{
+			public SeatTelemetry Attacker;
+			public string Target;
+			public bool Open;
+			public int Start;
+			public int Last;
+			public int Stamp = -1;
+			public int Units;
+			public long Cost;
+			public long SumX;
+			public long SumY;
+		}
+
+		// attack_contact sweep, once per MovementSample pass (every MovementIntervalTicks, after the unit loop). A pair opens on the
+		// first present pass of an episode and closes with cause absent once no unit has been present for AttackContactEndTicks.
+		void AttackContactSweep(int tick)
+		{
+			foreach (var pair in attackContactScratch)
+			{
+				if (!pair.Open)
+				{
+					pair.Open = true;
+					pair.Start = tick;
+					EmitAttackContact(pair, "open", 0, null);
+				}
+
+				pair.Last = tick;
+			}
+
+			foreach (var pair in attackContacts.Values)
+				if (pair.Open && pair.Stamp != tick && tick - pair.Last >= AttackContactEndTicks)
+					CloseAttackContact(pair, "absent");
+		}
+
+		// Finishes every episode still open at game end, once, from its last observed presence (cause game_end).
+		void CloseOpenAttackContacts()
+		{
+			foreach (var pair in attackContacts.Values)
+				if (pair.Open)
+					CloseAttackContact(pair, "game_end");
+		}
+
+		void CloseAttackContact(AttackContactState pair, string cause)
+		{
+			pair.Open = false;
+			EmitAttackContact(pair, "close", pair.Last - pair.Start, cause);
+		}
+
+		int ContactCost(Actor actor)
+		{
+			if (!contactCostByType.TryGetValue(actor.Info, out var cost))
+			{
+				cost = CostOf(actor);
+				contactCostByType[actor.Info] = cost;
+			}
+
+			return cost;
+		}
+
+		void EmitAttackContact(AttackContactState pair, string phase, int durationTicks, string cause)
+		{
+			var b = BeginEvent(pair.Attacker, "attack_contact", 2, out _);
+			AiMatchLogWriter.AppendString(b, "phase", phase);
+			AiMatchLogWriter.AppendString(b, "to_seat", pair.Target);
+			if (phase == "open")
+			{
+				var cx = (int)Math.Round((double)pair.SumX / pair.Units);
+				var cy = (int)Math.Round((double)pair.SumY / pair.Units);
+				AiMatchLogWriter.AppendNumber(b, "units", pair.Units);
+				AiMatchLogWriter.AppendNumber(b, "cost", pair.Cost);
+				AiMatchLogWriter.AppendString(b, "cell",
+					cx.ToString(CultureInfo.InvariantCulture) + "," + cy.ToString(CultureInfo.InvariantCulture));
+			}
+			else
+			{
+				AiMatchLogWriter.AppendString(b, "cause", cause);
+				AiMatchLogWriter.AppendNumber(b, "duration_ticks", durationTicks);
+			}
+
+			b.Append('}');
+			writer.TryWrite(b.ToString());
+		}
+
+		// MOVEMENT_SAMPLE_TIMING_01 (DEV only): one MovementSample pass, from its first line to the MovementTimingPass call at its end. Passes at
+		// ticks 0-10 count in "passes" only; the max and the over-5 ms count start after tick 10 (PERF RULE). Every later pass counts.
+		void MovementTimingPass(int tick, long start, long loopEnd, long sweepEnd, long end)
+		{
+			timingPasses++;
+			if (tick <= 10)
+				return;
+
+			var total = end - start;
+			timingPassesAfterTen++;
+			timingPassSw += total;
+			timingLoopSw += loopEnd - start;
+			timingSweepSw += sweepEnd - loopEnd;
+			if (total > timingMaxSw)
+			{
+				timingMaxSw = total;
+				timingMaxSwTick = tick;
+			}
+
+			if (total * 1000 >= System.Diagnostics.Stopwatch.Frequency * 5)
+				timingOverGate++;
+			var ms = total * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+			timingBuckets[ms < 1 ? 0 : ms < 2 ? 1 : ms < 5 ? 2 : ms < 10 ? 3 : 4]++;
+		}
+
+		// One perf.log line at game end (the only write this patch makes). Means and max are whole microseconds. Nothing is written during play.
+		void MovementTimingWrite(int endTick)
+		{
+			try
+			{
+				var freq = System.Diagnostics.Stopwatch.Frequency;
+				var n = timingPassesAfterTen;
+				var tailSw = timingPassSw - timingLoopSw - timingSweepSw;
+				Log.Write("perf", "MOVEMENT_SAMPLE_TIMING_01 game_end=" + endTick + " seats=" + seats.Count
+					+ " passes=" + timingPasses + " after10=" + n
+					+ " mean_us=" + (n == 0 ? 0 : timingPassSw * 1000000 / freq / n)
+					+ " max_us=" + timingMaxSw * 1000000 / freq + " max_at=" + timingMaxSwTick
+					+ " over5ms_after10=" + timingOverGate
+					+ " loop_mean_us=" + (n == 0 ? 0 : timingLoopSw * 1000000 / freq / n)
+					+ " sweep_mean_us=" + (n == 0 ? 0 : timingSweepSw * 1000000 / freq / n)
+					+ " tail_mean_us=" + (n == 0 ? 0 : tailSw * 1000000 / freq / n)
+					+ " lt1ms=" + timingBuckets[0] + " ms1to2=" + timingBuckets[1] + " ms2to5=" + timingBuckets[2]
+					+ " ms5to10=" + timingBuckets[3] + " ge10ms=" + timingBuckets[4]);
+			}
+			catch (Exception e)
+			{
+				Log.Write("debug", "MOVEMENT_SAMPLE_TIMING_01 write failed: " + e.GetType().Name);
+			}
 		}
 
 		void PollSupportPowers()
@@ -1198,12 +1396,16 @@ namespace OpenRA.Mods.Cameo.Traits
 					if (category == "economy")
 						continue;
 
-					s.Units++;
 					if (s.UnitTypes.Count < info.MaxUnitTypesPerSample || s.UnitTypes.ContainsKey(name))
 						s.UnitTypes[name] = s.UnitTypes.TryGetValue(name, out var n) ? n + 1 : 1;
 					else
 						s.UnitTypes["other"] = s.UnitTypes.TryGetValue("other", out var n) ? n + 1 : 1;
 
+					// Keep the type census for diagnostics. Only combat units belong in the army totals.
+					if (!IsCombatUnit(actor))
+						continue;
+
+					s.Units++;
 					var cost = CostOf(actor);
 					switch (category)
 					{
@@ -1395,6 +1597,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			{
 				Log.Write("debug", "Player telemetry final sample failed: " + e.GetType().Name);
 			}
+
+			// attack_contact (ATTACK_WAVE_LOG_FIX_02): an episode still open at game end closes once, before the terminal drain.
+			CloseOpenAttackContacts();
+			MovementTimingWrite(world.WorldTick);
 
 			writer?.Dispose();
 			// No terminal row, as the players and memory writers write none. Close hands over complete rows only and the shared

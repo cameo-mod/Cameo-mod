@@ -13,8 +13,9 @@ using System.Collections.Generic;
 namespace OpenRA.Mods.CA.Traits
 {
 	// DOCTRINE-FINISH-01 x AA-FIRST-01 (BUILD3_INTERACTION_01 K1): while the anti-air need is unmet, the anti-air of S9 passes the doctrine hold. Nothing else does.
+	// AA-SEEN-AIR-01 (Orchestrator 12-22): past the hold only up to twice the AA-FIRST-01 number; the guns above that wait for the doctrine or the end of the hold.
 	partial class BaseBuilderQueueManagerCA
 	{
-		partial void AntiAirStillNeeded(HashSet<string> buildableNames, ref string[] antiAir) => antiAir = AaFirstNames(buildableNames);
+		partial void AntiAirStillNeeded(HashSet<string> buildableNames, ref string[] antiAir) => antiAir = AaFirstNames(buildableNames, true);
 	}
 }

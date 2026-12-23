@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using OpenRA.Mods.CA.Traits;
 
 namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
@@ -21,7 +22,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	/// <see cref="Note"/>, which the writer calls for a cell a living member sees NOW. A cell nobody has seen keeps its authored value: the readers never see a live value of an unseen cell.
 	/// This class is world-free (cells, types and amounts are passed in), so its rules run in tests. Bounded: the table never exceeds the authored cell count plus <see cref="MaxExtraCells"/>.
 	/// </summary>
-	public sealed class TeamResourceBoard
+	public sealed class TeamResourceBoard : IKnownHarvesterOre
 	{
 		/// <summary>Mechanical bound on cells that appear beyond the authored set (ore spread seen later). A full table refuses new cells and counts it; it is not a behaviour number.</summary>
 		public const int MaxExtraCells = 16384;
@@ -53,6 +54,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>The number of remembered cells.</summary>
 		public int Count => cells.Count;
 
+		int positiveCells;
+		public bool HasKnownOre => positiveCells > 0;
+		public bool HasOreAt(CPos cell) => cells.TryGetValue(cell, out var record) && record.Amount > 0;
+
+		public IEnumerable<KeyValuePair<CPos, string>> PositiveCells()
+		{
+			if (positiveCells == 0)
+				yield break;
+
+			foreach (var cell in order)
+			{
+				var record = cells[cell];
+				if (record.Amount > 0)
+					yield return new KeyValuePair<CPos, string>(cell, record.Type);
+			}
+		}
+
 		/// <summary>How often a new cell was refused because the table was full (one int, reported by the DEV row only).</summary>
 		internal int FullRefusals;
 
@@ -79,6 +97,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 			authoredCount = cells.Count;
+			positiveCells = authoredCount;
 			Generation++;
 			return true;
 		}
@@ -105,6 +124,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				cells[cell] = new Record { Type = type, Amount = amount, SeenTick = tick };
+				positiveCells++;
 				order.Add(cell);
 				Generation++;
 				BeliefChanged?.Invoke(cell);
@@ -116,6 +136,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			cells[cell] = next;
+			if ((old.Amount > 0) != (next.Amount > 0))
+				positiveCells += next.Amount > 0 ? 1 : -1;
+
 			if (next.Type != old.Type || next.Amount != old.Amount)
 			{
 				Generation++;

@@ -91,6 +91,73 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return CrawlRefineryFollow.ClaimDetailOf(inOrder, anyServed, anyBlocked);
 		}
 
+		// FIELD-ORDER S2b step A (Orchestrator 12-23, USER game g15: one refinery all game while the planner wanted one). A second row beside every follow row: what the refinery side says about the
+		// followed field per anchor of its patch (same patch lookup as FollowClaimDetail), the zone facts behind the verdict, and the builder facts the first blocker hides. Reads only.
+		BotDecisionLine FollowVerdictLine(CrawlRefineryFollow.Slot slot, int tick, bool queued, bool producing, bool noCash, bool valueCap, bool lanesFull, string busyItem, string earlierStage, long bank)
+		{
+			var nearest = RefDemandZones ? NearestZone(slot.Center) : -1;
+			var patch = RefDemandZones ? ResourceFieldIdForAnchor(nearest) : slot.Field;
+			var site = FlushNoSite();
+			int count = 0, demand = 0, outOfRadius = 0, unreachable = 0, zoneCap = 0, allied = 0, inOrder = 0, noSite = 0;
+			for (var a = 0; a < anchors.Count; a++)
+			{
+				if (ResourceFieldIdForAnchor(a) != patch)
+					continue;
+
+				count++;
+				switch (DemandVerdict(a))
+				{
+					case RefineryDemand.Verdict.Demand: demand++; break;
+					case RefineryDemand.Verdict.OutOfRadius: outOfRadius++; break;
+					case RefineryDemand.Verdict.Unreachable: unreachable++; break;
+					case RefineryDemand.Verdict.ZoneCap: zoneCap++; break;
+					default: allied++; break;
+				}
+
+				if (keptClaimOrder.Contains(a))
+					inOrder++;
+
+				if (site != null && site(a))
+					noSite++;
+			}
+
+			// The zone of the nearest anchor: the yard radius, the harvester route and the crawl-touch clause of RefreshZoneReach, as last computed.
+			var z = nearest >= 0 && nearest < anchorFieldIds.Length ? anchorFieldIds[nearest] : -1;
+			var known = z >= 0 && z < zoneInRadius.Length && z < zoneCellsById.Count;
+			var touch = known && lastBuildingTiles != null && !zoneReachable[z] && FrontierTouchesRefineryZone(lastBuildingTiles, zoneCellsById[z], Info.ReachCells);
+			return BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "crawl_follow_verdict")
+				.Int("field", slot.Field)
+				.Int("patch", patch)
+				.Int("anchors", count)
+				.Int("demand", demand)
+				.Int("out_of_radius", outOfRadius)
+				.Int("unreachable", unreachable)
+				.Int("zone_cap", zoneCap)
+				.Int("allied", allied)
+				.Int("in_order", inOrder)
+				.Int("no_site", noSite)
+				.Int("zone", z)
+				.Int("zone_in_radius", known && zoneInRadius[z] ? 1 : 0)
+				.Int("zone_reachable", known && zoneReachable[z] ? 1 : 0)
+				.Int("frontier_touch", touch ? 1 : 0)
+				.Long("yard_dist_sq", known && z < zoneYardDistSq.Length ? zoneYardDistSq[z] : -1)
+				.Int("yard_radius", Info.YardRadiusCells)
+				.Int("standing", known ? ZoneStandingCount(z) : -1)
+				.Int("cap", known ? ZoneCapAt(z) : -1)
+				.Int("wanted", wantsRefinery ? 1 : 0)
+				.Int("claimable", unclaimedAnchorsInReach)
+				.Int("queued", queued ? 1 : 0)
+				.Int("producing", producing ? 1 : 0)
+				.Int("no_cash", noCash ? 1 : 0)
+				.Long("bank", bank)
+				.Int("value_cap", valueCap ? 1 : 0)
+				.Int("lanes_full", lanesFull ? 1 : 0)
+				.Str("busy_item", busyItem ?? "")
+				.Str("earlier_stage", earlierStage ?? "");
+		}
+
 		// Every replan while a slot is set: one observation per followed field, a row when it is due (blocker change, end, or 1500 ticks).
 		void UpdateCrawlRefineryFollow(List<FieldScore> scores, List<CPos> refineryCells, (ActorInfo Info, int Cost, int BuildTicks) refinery)
 		{
@@ -186,6 +253,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				var detail = CrawlRefineryFollow.DetailOf(observation, blocker);
 				decisionHub.Decisions.Commit(CrawlRefineryFollow.Line(Seat, tick, ModuleId, slot, refinery.Info?.Name, state, blocker, detail));
+				decisionHub.Decisions.Commit(FollowVerdictLine(slot, tick, queued, producing, noCash, valueCap, lanesFull, busyItem, earlierStage, bank));
 				if (CrawlRefineryFollow.Ends(state))
 				{
 					decisionHub.Decisions.Commit(CrawlRefineryFollow.EndLine(Seat, tick, ModuleId, slot, refinery.Info?.Name, state, blocker, detail));

@@ -66,6 +66,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var closestEnemy = owner.SquadManager.FindClosestEnemy(leader, protectionScanRadius);
 
 			var holding = owner.SquadManager.TryGetProtectionRally(out var rally);
+			var scopedRelease = owner.SquadManager.GuardReleaseScopeApplies(owner);
+			var quiet = closestEnemy == null && (!owner.IsTargetValid || !owner.IsTargetVisible);
+			if (scopedRelease && owner.SquadManager.ShouldReleaseScopedDefenders(owner, holding, quiet))
+			{
+				owner.SquadManager.ReleaseDefenders(owner.Bot, owner);
+				return;
+			}
+
 			if (!holding || (leader.Location - rally).LengthSquared <= owner.SquadManager.Info.LureRallyRadiusCells * owner.SquadManager.Info.LureRallyRadiusCells)
 			{
 				rallyMode = 0;
@@ -95,7 +103,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				}
 
 				// DF release: a defence that stayed quiet long enough is over — everyone back to their job.
-				if (owner.SquadManager.ShouldReleaseDefenders(true))
+				if (!scopedRelease && owner.SquadManager.ShouldReleaseDefenders(true))
 				{
 					owner.SquadManager.ReleaseDefenders(owner.Bot, owner);
 					return;
@@ -111,7 +119,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				return;
 			}
 
-			owner.SquadManager.ShouldReleaseDefenders(false);
+			if (!scopedRelease)
+				owner.SquadManager.ShouldReleaseDefenders(false);
 
 			// TEAM-DEFEND-02 (row tm_defend_two_tier): the alarm's attacker is unseen, so T2 gave the squad a TERRAIN target (Target.Actor is null). Nothing below may read TargetActor then: the squad walks to the cell with an
 			// attack-move, and T2 clears the target (-> the quiet release above) once the leader stands there with no attacker in sight. Before the row existed no code gave this squad a terrain target, so no old path reaches this branch.

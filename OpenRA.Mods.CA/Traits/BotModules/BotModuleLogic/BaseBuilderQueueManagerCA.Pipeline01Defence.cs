@@ -195,6 +195,9 @@ namespace OpenRA.Mods.CA.Traits
 		// caps plus the defence cap for a defence (so the cap holds whichever stage reaches it, and after the af02 votes are retired). Other stages: no cap.
 		bool PipelineStageAdmits(ProductionQueue queue, HashSet<string> buildableNames, BaseBuildCandidate candidate)
 		{
+#if CAMEO_DEV_LOGGING
+			using var planStep = BbPlanScope.Step(baseBuilder.BbSpikeActive, candidate.Stage, BbPlanScope.Admit);
+#endif
 			switch (candidate.Stage)
 			{
 				case BaseBuildStage.S2ExpansionRefinery:

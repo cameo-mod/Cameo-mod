@@ -152,7 +152,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var planner = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs");
 			var search = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.RefinerySearch.cs");
-			Assert.That(Regex.Matches(planner, @"var order = ClaimOrder\(").Count + Regex.Matches(search, @"var order = ClaimOrder\(").Count, Is.EqualTo(4));
+			Assert.That(Regex.Matches(planner, @"var order = ClaimOrder(?:Core)?\(").Count + Regex.Matches(search, @"var order = ClaimOrder(?:Core)?\(").Count, Is.EqualTo(4));
 			Assert.That(Regex.Matches(planner, @"\n\t\t\tFieldOrderApply\(order, ").Count, Is.EqualTo(3));
 			Assert.That(Regex.Matches(search, @"\n\t\t\tFieldOrderApply\(order, ").Count, Is.EqualTo(1));
 			Assert.That(planner, Does.Contain("FlushNoSite());\n\t\t\tFieldOrderApply(order, null, buildingTiles, null, refineryCells.Count > 0, tick, true);"), "before the order is kept");

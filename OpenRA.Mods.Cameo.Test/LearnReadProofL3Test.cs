@@ -78,7 +78,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(seam, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tstatic void NoteRead("));
 
 			var module = Source("mods/Cameo/Traits/BotModules/LearnAll/LearnAllBotModule.cs");
-			Assert.That(module, Does.Contain("var held = TryResolve(table, personality, knob, ownFaction, enemies, mainTarget, mainStyle, out permille);\n\t\t\tNoteKnobRead(knob, held, permille);\n\t\t\treturn held;"));
+			Assert.That(module, Does.Contain("var held = TryResolve(table, personality, knob, ownFaction, enemies, mainTarget, mainStyle, out permille);\n#if CAMEO_DEV_LOGGING\n\t\t\tif (Info.LearnCouncilActive)\n\t\t\t\tReadCouncil(personality, knob, mainTarget, mainStyle, held, ref permille);\n#endif\n\t\t\tNoteKnobRead(knob, held, permille);\n\t\t\treturn held;"));
 			Assert.That(module, Does.Contain("partial void NoteKnobRead(string knob, bool inTable, int permille);"), "no body in the release file");
 			Assert.That(module, Does.Contain("ownFaction = OwnFactionOf(player);\n\t\t\tenemies = EnemyFactionsOf(world, player);"), "one owner of the faction context");
 

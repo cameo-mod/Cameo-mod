@@ -101,6 +101,7 @@ namespace OpenRA.Mods.CA.Traits
 			state.Search ??= CrawlSpreadStart(queue, actor, bi, frame, pass, baseCrawl, NativeLegal());
 
 			var search = state.Search;
+			search.PreferUnlost = PreferUnlost(actor);
 			var more = search.Step(CrawlPlacementOrder.CursorSlots(budget, false), RefineryLearn.Resolve(CrawlKnobs(), "bb.crawl_rank_visits", 4, 1, 64),
 				deadline, cell => Legal(cell, actor, bi), LostHere);
 #if CAMEO_DEV_LOGGING

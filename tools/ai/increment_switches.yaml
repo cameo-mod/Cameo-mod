@@ -15,12 +15,29 @@ skip: [SquadManagerBotModuleCA@classic]
 # checked — the P3 hygiene item). Defaults already on in ai.yaml (e.g.
 # DriveMcvRequests) need no entry.
 needs:
+  aa_seen_air_01: [aa_first_01]  # The seen-air need only raises the count AA-FIRST-01 offers; without that row nothing reads it.
   exp_evac_01: [exp_site_ladder, mcv_single_issuer]
   mcv_route_commit_01: [mcv_single_issuer]  # Reads the manager's Ordered receipt, which only the single issuer sends. Also needs McvDeployFailPark (armed in ai.yaml, no group).
+  exp_ref_early_search_01: []  # EXP-REF-EARLY-SEARCH-01: no row needed; it works on the yard handoff of the expansion planner (ExpRefTxn, armed in ai.yaml, no group); without it nothing is searched or reported
+  mcv_needs_early_01: []  # MCV-NEEDS-EARLY-01: no group to name; needs BbPipeline01 (base builder) and the expansion planner that names the prerequisite, both armed in ai.yaml. Without them it is inert.
+  harv_value_target_01: [yuri_harv_count_01]  # HARV-VALUE-TARGET-01: the plain and spawner refineries come from the trait count. Also needs HarvesterRefineryValueCap and HvHarvesterTarget (armed in ai.yaml, no group).
   field_order_value_01: []  # Needs RefDemand (armed in ai.yaml, no group): the score and the patch rule are read only with resource zones.
   squad_fire_01: []  # Independent same-owner fire response gate.
+  squad_fire_unseen_01: [squad_fire_01]  # The answer to an unseen shooter runs inside the fire response.
+  squad_fire_rejoin_01: [squad_fire_unseen_01]
+  power_target_01: []  # Independent: reads seen and remembered enemy buildings only.
+  push_reinforce_01: []  # Needs the one launcher; with the guard lend (both armed in ai.yaml, no group) the guard's spare units join too, without it only the idle pool.
   refinery_first_01: []  # No group to name: needs BbPipeline01 (base builder) and RefDemand (expansion planner), both armed in ai.yaml without a group. Without them it is inert.
+  ref_flush_empty_01: [refinery_first_01]  # Read only while RefineryFirst is armed (RefFlushEmptyArmed); without it the row is inert.
+  ref_one_order_01: [refinery_first_01]  # Read only while RefineryFirst is armed (RefOneOrderArmed); without it the row is inert.
+  ref_site_protect_01: [refinery_first_01]  # Read only while RefineryFirst is armed (RefSiteProtectArmed); also needs PlaceAnywhere (armed in ai.yaml, no group). Without either the row is inert.
+  ref_first_service_01: [refinery_first_01]
   addon_place_01: []  # Independent: places or cancels a finished add-on; the paid-slot rule only stops counting items that cannot draw cash.
+  slave_miner_spread_01: [slave_miner_field_01]  # Changes only how many miners the miner's own field choice gives a field.
+  guard_draft_sized_01: []  # Stands alone: it only caps the standing home-guard draft of PrepositionDefenceTick.
+  guard_release_scope_01: []  # Scope the guard's release and retasking independently of draft sizing.
+  finish_lead_01: []  # Stands alone: reads the ahead scan (army snapshot, observed enemy facts); inert without the team lead or without enemy facts.
+  agg_target_threat_01: [CG_agg_team]  # Uses remembered defence in AggTeam target scoring.
   team_push_sync_01: [sq_rank_enforce]  # The start skips units on a better-ranked duty (duty map); without the rank rule it would order them. Inert without the team lead.
   tp_pursuit_risk_02: [tp_lethal_first_02, cycling_counter]
   econ_lowcash_first_refinery_01: []  # Independent generic building-queue policy; the Info flag stays default-off elsewhere.
@@ -29,7 +46,9 @@ needs:
   tp_lethal_first_02: [tp_alloc_subset, tp_ledger]
   harv_rebuy_hold_01: [harv_safe_01]            # HARV-LOSS-01: the rebuy hold reads the loss memory and the field verdict of harv_safe_01 (inert without it)
   harv_dock_queue_retreat: [harv_safe_01]       # HARV-DOCK-QUEUE-01: the dock-side exemption is read by the harv_safe_01 retreat (inert without HarvesterSafety)
+  harv_safe_return_01a: [harv_dock_queue_retreat]  # The retreat uses the existing dock episode and field safety.
   Q_ut3_defend_share: [O_ca2_defend_reserve]    # scales the reserve O creates
+  learn_council_active: [EB_learn_all]
   CF_agg_core: [CD_stalemate_breaker]           # IMPL02-AGG-CORE: AggressionOn also needs StalemateBreakerEnabled; without it the group is inert (fail closed)
   CG_agg_team: [CD_stalemate_breaker]           # IMPL02-AGG-TEAM reads the home-threat provider that CD arms; without it the group is inert (fail closed)
   CH_retreat_rally: [CG_agg_team, CF_agg_core]  # A10 RETREAT-RALLY: RetreatRallyOn = AggTeamEnabled && RetreatRallyEnabled && AggressionOn; it reads the agg-core ratio/commit members (CF) and the agg-team defence plan and ally intents (CG); either missing = inert (fail closed), and the applier refuses the arm
@@ -43,11 +62,14 @@ needs:
   fog_remember: [fog_engcrate]
   eng_sneak: [fog_engcrate, fog_remember]
   ts_tank_sneak: [pd_director]                  # TANK-SNEAK-01 is an IPressurePlay: without the director it is never asked (fail closed)
+  sneak_raids_more_01: [ts_tank_sneak]
+  hit_and_run_01: [sneak_raids_more_01]
   expansion_refinery_defence: [BY_crawl_safety]
   crawl_route: [crawl_goal_commit]              # CRAWL-LEARN-01 L2: CrawlRouteOn = CrawlRoute && CrawlGoalCommitOn (one committed goal to route to); without the commit the group is inert (fail closed)
   crawl_goal_scout: [crawl_goal_commit]  # CRAWL-LEARN-01 F6c: CrawlGoalScoutOn = CrawlGoalScout && CrawlGoalCommitOn (only a COMMITTED goal's field is looked at); without the commit the group is inert (fail closed)
   crawl_contest: [crawl_presence]  # CRAWL-LEARN-01 F6d: CrawlContestOn = CrawlContest && CrawlPresenceOn (it decides what the observed presence counts as; with no presence there is nothing to contest); without the presence the group is inert (fail closed)
   crawl_forward: [crawl_goal_commit]  # CRAWL-LEARN-01 F6a: CrawlForwardOn = CrawlForward && CrawlGoalCommitOn (only a COMMITTED goal is crawled toward past a claimable anchor); without the commit the group is inert (fail closed)
+  mcv_far_field_01: [crawl_placement_anchors]  # MCV-FAR-FIELD-01: McvFarFieldOn = McvFarField && CrawlPlacementAnchorsOn (only then does the crawl start gate read crawl.start_hops); without it the row is inert
   crawl_window: [crawl_route, crawl_goal_commit]  # CRAWL-LEARN-01 L2b: CrawlWindowOn = CrawlWindow && CrawlRouteOn (it measures its legs with the route search and picks the head the commit keeps); without them the group is inert (fail closed)
   bwm_resource_field_table: [perf_exp_load_models]  # BOT-WORLD-MODEL-01 step 7 table 1: UsesSharedFieldTable = UseSharedFieldTable && PerfLoadModels (the table feeds the load model, which is the row's own path); without it the group is inert (fail closed)
   crawl_parity_team: [BY_crawl_safety]  # CRAWL-FIX-E X1: CrawlParityTeamOn = CrawlParityTeam && UseCrawlSafety (it changes the safety gate (e)); without the safety gates the group is inert (fail closed)
@@ -59,6 +81,7 @@ needs:
   crawl_team_goal_claim: [crawl_goal_hold]  # CRAWL FULL COMMIT S2 (D7): CrawlTeamGoalClaimOn = CrawlTeamGoalClaim && CrawlGoalHoldOn (the claim rules are read by the hold judge); without the hold the group is inert (fail closed)
   crawl_goal_claim_board: [crawl_team_goal_claim, bwm_team_claims]  # CRAWL D7 board move: CrawlGoalBoardOn = UseCrawlGoalClaimBoard && CrawlTeamGoalClaimOn && TeamClaims() != null; without either the group is inert and the registry path runs (fail closed)
   crawl_cover_aim: [BY_crawl_safety]  # CRAWL FULL COMMIT S3 (D5 iv): CrawlCoverAimOn = CrawlCoverAim && UseCrawlSafety (it changes where the safety gate reads the parity cover exemption)
+  main_building_drop_off_01: []  # MAIN-BUILDING-REFINERY-01: no row needed; it corrects the refinery list of the expansion planner
   crawl_admission_corridor: [BY_crawl_safety]  # CRAWL FULL COMMIT S3 (D5 ii): CrawlAdmissionCorridorOn = CrawlAdmissionCorridor && UseCrawlSafety (it adds the recent route threat to the contested-front step, as an escort request only)
   crawl_admission_each_link: [BY_crawl_safety]  # CRAWL FULL COMMIT S3 (D5 one link per admission): CrawlAdmissionEachLinkOn = CrawlAdmissionEachLink && UseCrawlSafety (each link rides on a fresh pass of the safety gate)
   crawl_link_probe: [crawl_advance_search]  # CRAWL-FIX-E X6 (review R3): CrawlExhaustedKeepCashOn = CrawlExhaustedKeepCash && CrawlAdvanceSearchOn (the probe IS the advance search); per queue it also needs queue_busy_01 (armed in ai.yaml, no group); without them the group is inert (fail closed)
@@ -79,6 +102,7 @@ needs:
   fog_resource_sites: [fog_resource_view]  # BWM step 5 slice 8b: the sites read the ore view the 8a table serves; without it (board declined, switch off) the layer wrapper answers live
   scout_ore_age: [fog_resource_view]  # Team-remembered ore age requires the team view.
   fog_resource_view: [bwm_team_memory]  # BWM step 5 slice 8a: the ore view is written by the team memory's board join; without the team memory (board declined or switch off) the readers keep the live resource layer
+  harvester_known_ore_01: [fog_resource_view]
   bwm_harvester_counts: [bwm_team_memory]  # BOT-WORLD-MODEL-01 step 5 slice 5: the harvester counts remembered enemies; without the team memory the bot's own table is the source, so the row is inert-safe (fails closed to the live engine counts when off)
   bwm_team_regions: [bwm_team_memory]  # BOT-WORLD-MODEL-01 step 5 slice 2: the roll-up reads the team table; without the team memory (board declined or switch off) every bot rolls up its own table (inert, fail closed)
   bwm_team_memory: [team_visible_set]  # BOT-WORLD-MODEL-01 step 5 slice 1: the team memory is written from the step 4 list; without the board the pass is declined and every bot keeps its own table (inert, fail closed)
@@ -90,12 +114,27 @@ needs:
   danger_feed_army: [danger_feed_01]     # M3-b S3a: ArmyStaging drains the feed at BotTick; without the writer it keeps RespondToAttack (fail closed)
   danger_feed_scout: [danger_feed_01]    # M3-b S3b: Scout drains the feed before each read; without the writer it keeps its old path (fail closed)
   danger_feed_combat: [danger_feed_01]   # M3-b S3d: CombatAnalysis drains the feed; without the writer it keeps RespondToAttack (fail closed)
+  deploy_ahead_01: []  # Independent: works on the squad manager's own units.
 
 effect_classes:
+  mcv_topup_slot_01: capability  # YARD-RECOVERY-01: a construction MCV may also take the top-up slot of a serial queue; adds a start, holds nothing
+  harv_topup_slot_01: capability  # HARV-EARLY-SLOT-01: a wanted harvester may also take the top-up slot of a serial queue, after the MCV; adds a start, holds nothing
+  yard_first_01: restraint  # YARD-RECOVERY-01: with no yard and no MCV other starts wait until the bank covers the MCV (1500 ticks, again from the MCV start, 3000 in all); off = no hold
+  yard_cancel_head_01: capability  # YARD-RECOVERY-01: with no yard, no MCV and no free slot one running item is cancelled with a refund and the MCV starts there
   squad_fire_01: restraint
+  squad_fire_unseen_01: capability  # SMART-B2: a group hit by an unseen shooter attacks the seen shot cell or steps out to a friend instead of walking home; adds orders, withholds none
+  squad_fire_rejoin_01: restraint  # Wait for the marching group after an unseen hit.
+  power_target_01: capability  # POWER-TARGET-01 (SMART-B4): a ground attack squad picks the main enemy's seen power plants first while his seen powered defences outweigh them; narrows the pick only when a plant is a candidate
+  push_reinforce_01: capability  # PUSH-REINFORCE-01: while a pushed order has a living blob, the idle pool and the guard's spare units join it below the starting bar when blob and group pass WAVE-MIN together and the way is safe; adds a send, withholds none
+  guard_draft_sized_01: restraint  # TEAM-REPUSH-01: the standing home-guard draft (predicted attack, protection request, ally defend, ally assist) stops when the guard covers the carried value times the learned margin; the units left stay in the pool (a hold part = restraint)
+  guard_release_scope_01: restraint  # Release quiet protection squads with no blocker on the guarded asset.
+  finish_lead_01: capability  # FINISH-LEAD-01: while the team army is far above the seen enemy army plus defence, the leader drops the pincer turn at the push, the gather minimum of a full wave, the barrier wait of a lone seat and the pause after an order that got no squad; removes waits, withholds no order
+  agg_target_threat_01: capability  # AGG-TARGET-THREAT-01: include shared remembered defence in AggTeam target scoring.
+  terrain_step_off_01: capability  # TIB-STEP-OFF-01: an idle or gathering unit that the ground hurts (Tiberium) gets one Move to the nearest cell that does not; adds an order, withholds none
   issuer_join_01: neutral  # DEV-only capture overlay
   site_release_receipt_01: neutral  # DEV-only refinery release intent receipt; no activation in shared ai.yaml
   bb_spike_probe: neutral  # DEV-only phase receipts; mounted in rules/dev/logging.yaml
+  deploy_ahead_01: restraint  # DEPLOY-AHEAD-01: set-up squad units are left out of advance orders until their target is gone (M13: a hold part = restraint)
   queue_reason_matrix_01: neutral  # DEV-only partial queue receipts; default off and uncovered visits stay unknown.
   bot_order_fog_exact: restraint  # Fog-honest external ability targeting and exact chance; off preserves legacy.
   nested_charged_attack: capability  # Active nested charged attacks may charge; the old predicate remains otherwise.
@@ -136,9 +175,11 @@ effect_classes:
   ub_capturer_rearm: capability        # ENG-REARM-01 (PT1214-ENG): a consumed capturer type counts as a first copy of the unit roll again (FirstBoost weight) while none is alive or queued and a capturable target is known; it adds a pick, removes none; the capturer cap and interval still apply
   ref_loss_cancel_01: restraint       # REF-LOSS-CANCEL-01: with the last refinery lost the building in production is cancelled and the refinery goes next (A5/S1 exempt); restraint under M13 (Fable F2): refuses the S1 power start and cancels a building the old code finished, as paygo_opening_defence
   harv_income_edge_01: capability     # HARV-VALUE-02: the income edge (USER 12-14) - the count target = margin x max(base, observed enemy harvester value / own value per harvester) within the cap; a spawner economy is offered one more miner past a met refinery want, bounded by free seen reachable fields (USER 12-18, miners); only raises a target or opens a met want, never holds (M13 capability)
+  harv_value_target_01: capability    # HARV-VALUE-TARGET-01 (USER 12-23): harvesters are wanted until their value is 4000 credits (learned) per plain refinery, not until a number is reached; a 500-credit worker gets 8 instead of 4
   yuri_harv_count_01: restraint       # YURI-HARV-COUNT-01: harvesters counted by trait; a spawner refinery (deployed miner) fills its refinery slot and full harvester quota, its slaves are free (USER 12-18); no foreign-faction request; restraint under M13: a higher live count can hold a harvester the old list count would have requested
   harv_rebuy_hold_01: restraint       # HARV-LOSS-01: after a truck loss, no replacement truck beyond the live count while no field is safe, and the trucks hold beside their refinery until the hold ends (restraint: it withholds a truck the quota would buy)
   harv_dock_queue_retreat: restraint  # HARV-DOCK-QUEUE-01 (PT1219; CM_01 ruling 12-19): a truck only queued in a dock reservation retreats under fire, and a truck at its dock keeps the exemption for at most the learned harv.dock_patience_ticks; restraint: a retreating queued truck is withheld from the dock slot it would have kept
+  harv_safe_return_01a: capability  # Enables a safe local retreat inside dock patience.
   harv_safe_01: restraint            # HARV-SAFE-01 (PT1217 row 6): harvesters avoid unsafe fields (attacked in the danger window, remembered threat, decayed rebuild losses >= field value), retreat per harvester when attacked, an attack evacuates the field once; restraint under M13: an unsafe field is refused to a harvester the old choice would have sent there
   mcv_promo_gate_01: restraint         # MCV-PROMO-GATE-01 (PT1217 row 7): an expansion MCV waits for the army floor and a spare factory; point items (promotions) are ordered only while points exceed the queued and ordered ones, and an unlock waits for a standing producer of a unit it unlocks; the learned max hold exits; restraint under M13: it holds MCVs and unlocks the old code started
   econ_state_01: restraint             # PROD-FIX-01: outside the Surplus economy state S8, S10 and the rescue's non-power picks are held (M13: a hold part = restraint); no reserve, no full-cost test
@@ -148,20 +189,32 @@ effect_classes:
   clear_plan_move_off_01: restraint  # CLEAR-PLAN-CELLS-01 1b part 2a (USER 12-18; Orchestrator 12-19): a planned footprint held only by own mobile units keeps its cell and the search does not move on; the units are moved off within a bounded wait (M13: a hold part = restraint)
   bq_order_01: restraint               # BQ-ORDER-01: a wanted production building (first barracks, or Surplus with none in flight) holds the crawl link back in the Building queue until it is in flight or the learned window ends (M13: withholds a link = restraint)
   passive_rank_01: restraint           # PASSIVE-RANK-01: in Surplus the passive-income stage is walked behind the production cycle, so a passive-income start waits for a feasible production building (M13: delays a start = restraint)
+  depot_behind_front_01: neutral      # DEPOT-BEHIND-FRONT-01: the one service depot takes a legal site behind the front defences; moves a site, adds and withholds no start
+  build_forward_01: restraint           # BUILD-FORWARD-01: prefer new area and bound repeat S5 relief
+  lost_cell_link_01: neutral           # site preference only, never holds a start
   crawl_hold_01: restraint             # CRAWL-HOLD-01: a rotating blocked crawl search holds its READY building until the watchdog, and a placement order in flight blocks a second one (M13: a hold part = restraint)
   econ_headroom_01: capability          # PROD-OPENER-01: income plus the spendable bank share against what the busy unit queues spend opens Surplus, so new production starts in Balanced too (M13: adds production = capability)
   factory_growth_01: capability         # FACTORY-GROWTH-01: a growth start keeps Surplus open while the free money covers the learned share of the started building's price; adds production starts, holds nothing (M13: capability)
   upg_army_floor_exit_01: capability  # PROD-FIX-02 D: the upgrade army floor gets a learned time exit (one paid start, then the timer restarts) and never holds an unlocking item; releases a hold, adds none
   upg_pause_parity_01: capability     # PROD-FIX-02 C: a pause vote holds a paid served item only when it produces a mobile unit (capability, not queue label); BuildingAddons plugs advance like Upgrades; holds nothing new
   defence_queue_first_copies_01: capability  # PROD-FIX-02 B: the split defence queue also walks S5 for its listed non-armed first copies (superweapon hosts, generators); adds starts, holds nothing
+  roll_buildable_01: neutral          # ROLL-BUILDABLE-01: a listed type this queue cannot build is left out before the draw instead of being refused after it; the odds of the buildable types, the caps and the tests stay; adds and holds nothing
   exp_yard_p1_refinery: capability     # EXP-FOLLOWUP-01 (c): the expansion yard's own refinery starts at once, ahead of every bot-side gate; the only hold is a truly unsafe site, nothing is cancelled
+  exp_ref_early_search_01: neutral     # EXP-REF-EARLY-SEARCH-01: the site search of a yard's refinery starts while it is in production, in the same steps; adds and withholds no start, places nothing before ready
+  mcv_needs_early_01: neutral     # MCV-NEEDS-EARLY-01: the missing prerequisite of the wanted MCV is tried ahead of the tech first copies; moves the order, adds no start and withholds none
   exp_site_ladder: neutral             # EXP-FOLLOWUP-01 (d1): per-yard site counts, a derived rung and DEV rows only; no order, queue item or placement changes (d2/d3 add the behaviour and re-class it with a reviewed note)
   exp_evac_01: capability  # Enables a native relocation order for a lost expansion yard.
   mcv_route_commit_01: capability  # MCV-ROUTE-COMMIT-01: the idle clock of an MCV hand-out starts at the manager's order; removes a false failed-deploy verdict and its field park, holds nothing
   field_order_value_01: neutral  # FIELD-ORDER-VALUE-01: the refinery claim order ranks unserved fields by expected income and treats the zones of one resource patch as one field; moves the order, adds and withholds no start
+  field_order_crawl_01: neutral  # FIELD-ORDER-VALUE-01 S2a: the crawl weighs a field by resource value as well as size; moves the ranking, holds and adds nothing
   aa_first_01: capability  # AA-FIRST-01: S9 offers anti-air ahead of the other extras after an air sighting, until the learned need is met (adds a preference, holds nothing)
+  aa_seen_air_01: capability  # AA-SEEN-AIR-01 (SMART-B4): the anti-air need of AA-FIRST-01 grows with the remembered enemy air value (raises a preference, holds nothing)
   addon_place_01: capability  # ADDON-PLACE-01: a finished add-on is placed on an accepting own host (or cancelled with a refund), and an add-on waiting behind it holds no paid upgrade start; adds orders, frees the queue
   refinery_first_01: restraint         # REFINERY-FIRST-01: a refinery for a reached, unserved field starts first; until it is paid (at most 1000 ticks, not under attack) new units and buildings wait, and a refused one keeps items dearer than the bank off its lane (at most 3000 ticks). M13: withholds starts = restraint
+  ref_flush_empty_01: capability       # REFINERY-FIRST-01, second part: the crawl target is scanned on its own field and a "no site" verdict from an empty candidate list is no proof; more sites are found, nothing is refused
+  ref_one_order_01: restraint          # REFINERY-FIRST-01, second part: a ready refinery keeps its one placement order while the cell is legal (at most the crawl order limit); withholds a second order
+  ref_site_protect_01: restraint       # REF-SITE-PROTECT-01: no other building takes the best legal refinery site of a waiting field (a ready building with no other cell is let through); refuses placements = restraint
+  ref_first_service_01: restraint     # Holds optional building starts until a reachable unserved field gets its refinery or the claim expires.
   tier_finish_hold_01: restraint       # DOCTRINE-FINISH-01: extra defences (S9) and optional crawl links wait while a tier doctrine in production cannot be paid; ends when it is done, lost, covered, or after twice its build time (M13: withholds starts = restraint)
   tier_producer_rear_01: neutral       # DOCTRINE-FINISH-01: the only producer of an open tier doctrine is placed at the rear and is no crawl link; moves a site, adds and withholds no start
   pd_director: capability              # PRESSURE-02 D0b: one early-pressure budget from the shared military allocation; inert until a play registers
@@ -169,7 +222,12 @@ effect_classes:
   fog_remember: capability  # Frozen engineer target records
   eng_sneak: capability  # Engineer reconnaissance on shared sneak lanes
   ts_tank_sneak: capability            # TANK-SNEAK-01: one early tank group to the enemy backline; needs pd_director
+  sneak_raids_more_01: capability
+  hit_and_run_01: restraint
+  army_busy_fact_01: neutral
+  hit_and_run_02: capability
   raid_path_threat: restraint          # RAID-PATH-THREAT-01 (RAID-R06-01/02, R07-RAID-02): the raid route avoids remembered threat and recent incidents, the whole route (not only the waypoints) is risk-gated, and a new threat on the remaining route of a still target replans or holds; more raids are held and re-routed
+  raid_remembered: capability          # RAID-REMEMBERED-01: with no harvester or refinery in view, a harvester raid may start toward a remembered enemy refinery; needs RaidHarvEnabled; same size and risk gates
   raid_lanes_pick: capability          # HARASS-LANES S1+S2: guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (softmax with an exploration floor); changes the route only, holds nothing back
   RL_launch_gate: restraint            # RCA_NO_WAVE 1674ae9a item 3: a Guerrilla squad leaves Idle only on a lane where its value covers the learned margin x the remembered threat on and near that lane (local test, never the whole enemy army; the pick keeps to the safe lanes); when every lane is unsafe it is dissolved into the pool and no Guerrilla squad re-forms for a learned cooldown; unknown threat passes
   pressure_03: capability              # PRESSURE-03: the raid cap never refuses the first raid of a small army; a raid never takes a target inside its own base
@@ -203,12 +261,16 @@ effect_classes:
   sq_one_issuer: restraint             # ARMY-ONE-ISSUER-01 B2: the order gate drops a listed issuer's (SendUnitToAttack) order for a unit a squad-manager duty holds; the unit stays with its duty
   ER_route_retry: restraint            # FIX-C7 (b): a refused capture site is not route-checked again until its learned wait ends; one retry per pass; nothing is ordered or refused
   wave_bar_value_aware: capability    # ARMY-BLOB-01 F1e E2: the WAVE-MIN unit bar drops to ceil(value bar / mean eligible combat unit value) when the combat units carry the value bar alone (learned floor, never above the tier bar), frozen per team order; value bar unchanged
+  wave_bar_learned: capability        # ATTACK-BAR-LEARNED-01: in a 1v1 the tier's WAVE-MIN bars are scaled by the learned wave.start_bar_permille (prior 750, 500-1250; at least 5 units); team games keep the tier bars; the engage line still decides last
+  sq_ahead_defence_won: capability     # SMART-B1-DEFENCE-WON-01: after a won home or team defence the team order is all-in and goes where the attackers were last seen; the wave minimum is unchanged
+  tl_relief_strike: capability
   tl_contest_target: capability       # ARMY-BLOB-01 F1e E1: the leader's order-target pick takes a published contest target (crawl_contest) after the focus tier, re-checked on its own ready blob at the shared engage line; skipped when stale, superseded, below the line, all-in or under home defence
   tp_quota_fair: neutral               # TP-2 S2 (f): quota accounting (true-up, prep charge) and a FIFO carry of refused squads; changes which plan runs when, not what a plan does
   perf_bb_sweep_memo: neutral  # PERF-BB-01 Lane A: the base builder's gap buffer and advisor legal-cell list are built once per sweep and reused; identical cells and picks, no new order, nothing refused
   perf_bb_one_scan_per_tick: neutral  # PERF-BB-01 Lane C: at most one PlaceAnywhere step per manager per tick; identical placements and picks; a deferred item waits one visit; nothing refused, no failure spent
   crawl_placement_anchors: capability  # CRAWL-REACH-02 slice A: more fields may start a crawl (reach from every placement anchor); nothing is held back
   crawl_goal_commit: capability  # CRAWL-LEARN-01 L1: a far goal inside the crawl cap may start a crawl and a self-caused stall no longer parks it; the aim changes only past the learned margin
+  mcv_far_field_01: restraint  # MCV-FAR-FIELD-01: an MCV is not offered a field in the crawl's start window while another safe field is left; exits: none left, last try of an ask, main yard lost, crawl gate does not take it
   crawl_route: capability  # CRAWL-LEARN-01 L2: the crawl link aims at the next waypoint of a buildable-cell path around cliffs and water; a goal with no path is parked instead of aimed at straight
   crawl_goal_scout: capability  # CRAWL-LEARN-01 F6c: the committed goal's field that was out of our vision for the learned time is asked of the scout module; it spends nothing and holds nothing back
   crawl_presence: restraint  # CRAWL-LEARN-01 F6b: a field with OBSERVED enemy economy (refinery, working harvester) on it scores lower for the crawl, the rolling route and the MCV planner; a field the bot has not seen is never marked
@@ -223,6 +285,8 @@ effect_classes:
   bwm_resource_field_table: neutral  # BOT-WORLD-MODEL-01 step 7 table 1: the field model the planners build in the loading screen is one world table taken by every planner instead of a map scan per bot; same fields, same ids, same spreader list, same validity rule (cell watch + spreader re-read), dropped for a bot exactly as before, so the result is the same
   perf_exp_load_models: neutral  # PERF-EXP-ENG-01 item 4: the planner's field and zone models are built in the loading screen instead of at the first replan; read again and compared at first use, dropped when the map read differently, so the result is the same
   p1_coverage_cache: neutral  # P1 COVERAGE CACHE S1 (design 77ced8db + addendum 01 6d7a6559): the planner's coverage input step is skipped when no input changed since the last full build (actor add/remove edges, dock states, RefDemand, a cached actor gone); identical inputs and verdicts, no new order, nothing refused
+  coverage_far_fields_01: capability  # REF2-LATE-01 fix C: after a new building a field with no own refinery inside the serve radius can be claimed at once instead of waiting behind the path searches of other fields; same verdicts and searches, holds nothing
+  ref2_hold_02: restraint              # REF2-FIRST-HOLD-02: with one refinery and a claimable field, other new building starts wait for the refinery, at most ref2.hold_max_ticks
   crawl_parity_production_exempt: capability  # CRAWL-REACH-03: a crawl link that adds production (by trait) is no longer refused by the army-parity floor; more links go forward, nothing is refused that was admitted
   crawl_parity_cover_exempt: capability  # MIDDLE-01: a crawl link inside the own defence cover is no longer refused by the army-parity floor
   crawl_goal_flap_guard: restraint  # CRAWL-FIX-E X2: a stalled goal can no longer hide behind a same-plan re-commit, so the sticky expiry and the pause bound park it; a parity pause ends at the pause bound
@@ -241,6 +305,7 @@ effect_classes:
   crawl_link_commitment: restraint  # CRAWL-LINK-01 F2 (S21 ruling 6, no hard cap): a per-bot ledger of paid links not settled by progress, kept across field switches; nothing outstanding always admits, more only within the learned allowance halved per write-off; a refused link is a TF-1 budget refusal
   crawl_link_route_progress: capability  # CRAWL-LINK-01 F5: a link that attaches a later cell of the same buildable path is progress on a detour too, so TF-1 claims and the F2 ledger settle and the crawl goes on around a cliff
   crawl_link_in_reach: restraint  # CRAWL-LINK-01 F3: no crawl link is wanted while the own frontier has the target field's edge within ReachCells; the target parks (in_reach_no_link)
+  main_building_drop_off_01: capability  # MAIN-BUILDING-REFINERY-01: a field beside a main building with the Refinery trait still asks for its real refinery, and every such expansion yard gets its record; adds refinery starts, holds nothing
   B1_stage_admission: capability  # M8 B1 (StageAdmissionB1, code default OFF, armed in ai.yaml with this commit): S2 and S7 starts carry no A6 test on the armed path. Class proposed by the author.
   B7_stage_admission: capability  # M8 B7 (StageAdmissionB7, code default OFF, armed on BaseBuilderBotModuleCA@generic by groups row B7_stage_admission): S4 anti-rush starts carry no bank filter and no A6 test on the armed path. Class proposed by the author.
   B6_unit_admission: capability  # M8 B6 (UnitAdmissionB6): the armed unit pass starts what the live cash pays for; the affordability, reserve, sweep and S9 A6 tests are off while armed. Class proposed by the author; the arming review may re-class it.
@@ -331,6 +396,7 @@ effect_classes:
   expansion_refinery_defence: capability
   EA_obs_style_provider: neutral
   EB_learn_all: restraint
+  learn_council_active: restraint  # DEV only. Experts may raise or lower the accepted A estimate.
   ED_siege_memory: restraint
   scout_region_cooloff: neutral  # OBSERVATION-GAP P0 (DELTA_02 K3, DELTA_03 N2/N3): a served scout target is left at once and a region left unserved is skipped for the learned cool-off (soonest-ending when all cool); changes which region a scout looks at, holds nothing back
   own_asset_index: neutral  # SHARED-INDEX-01 (BOT-WORLD-MODEL-01 step 2): own buildings read from the shared own-asset index instead of a world walk; same actors, same order, no decision changes
@@ -350,6 +416,7 @@ effect_classes:
   fog_resource_sites: capability  # BWM step 5 slice 8b: the base builder, its queue managers and the refinery site search read an unseen cell's ore from the team's memory, not the live layer (conyard choice, refinery dock/site legality, the no-ore sell rule); adds no hold
   scout_ore_age: capability  # Old remembered ore fields add scout interest; off keeps the old score.
   fog_resource_view: capability  # BWM step 5 slice 8a: the planner and the harvester plan on the ore the team has seen (last seen amount and age; authored start ore known), not on the live resource layer; adds no hold, no restraint; fails closed to the live layer without bwm_team_memory
+  harvester_known_ore_01: capability  # M3a: visible and remembered ore for truck scans, targets, safety and income
   fog_defence_centre: capability  # BWM step 5 slice 6 S6-4: a hit own building sets the defence centre at its own position and the attacker's only while visible; the protection squad chases only a visible attacker; moves where defences go, holds nothing back
   fog_engagement_attacker: capability  # BWM step 5 slice 6: a hit on an own actor names its attacker in the engagement log only while the attacker is visible (else unknown; the damage still counts); narrows what the log and InMatchAdapt know, holds nothing back
   bwm_team_radar_tracks: neutral  # BOT-WORLD-MODEL-01 step 5 slice 4: one ranged-GPS provider walk and one radar track table per team instead of one per bot; each bot's contacts still pass its own dot test; no decision reads radar contacts
@@ -380,6 +447,7 @@ effect_classes:
   mcv_grace_01: restraint  # MCV-GRACE-01: limits failed-field retries and local recovery movement.
   mcv_abort_field_01: restraint  # MCV-ABORT-FIELD-01: for McvAbortReturnTicks after an en-route abort the MCV is offered only the aborted field or a nearer one; the field's park is cut from ParkTicks to that time
   slave_miner_field_01: capability  # SLAVE-MINER-FIELD-01: a mobile refinery gets its own field choice, a deploy cell next to the resources and packs up when nothing is in reach
+  slave_miner_spread_01: capability  # SLAVE-MINER-SPREAD-01: a field takes more mobile refineries the more resource cells it has
   opening_all_factions_01: restraint  # OPENING-ALL-FACTIONS-01: barracks-first for every faction, and a hold: no 3rd barracks before the first refinery, the refinery no later than the 4th non-power start (defences pass under threat).
 
   mcv_paygo_no_cash: capability  # MCV-PAYGO-CASH-01 (USER 12-12 pay-as-you-go; PROD-R06-01): an expansion MCV needs the live opportunity only, not the expansion cash. The delay, the opportunity and the single-MCV checks stay.
@@ -757,6 +825,9 @@ groups:
   EB_learn_all:  # ARM-ALL-01: arms the learned-snapshot provider (global x own x enemy x observed style) on the genericbot tiers.
     GrantConditionOnBotOwner@learnall:
       Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod, exploit_rush, exploit_turtle, exploit_guerrilla, exploit_expansion, exploit_steamroller, exploit_tech
+  learn_council_active:
+    LearnAllBotModule:
+      LearnCouncilActive: true
   ED_siege_memory:  # ARM-ALL-01: CA-2c failed-siege memory on (SiegeEvaluatorBotModule is genericbot-only).
     SiegeEvaluatorBotModule:
       SiegeMemoryEnabled: true
@@ -766,6 +837,9 @@ groups:
   crawl_goal_commit:                 # CRAWL-LEARN-01 L1. Needs crawl_target_sticky and crawl_field_lookahead. Off = the crawl goal follows the lookahead head, the start hop window decides the start and a self-caused stall can park the goal (the pre-row behaviour).
     ExpansionPlannerBotModule:
       CrawlGoalCommit: true
+  mcv_far_field_01:                  # MCV-FAR-FIELD-01 (USER 12-23). Needs crawl_placement_anchors. Off = every field at McvMinHops or more is an MCV field and crawl.start_hops starts from CrawlStartHops (2).
+    ExpansionPlannerBotModule:
+      McvFarField: true
   pd_director:                       # PRESSURE-02 D0b/D0c. Off = no allocation, no ledger, no play is asked or ticked (inert with no play registered).
     SquadManagerBotModuleCA:
       PressureDirector: true
@@ -783,9 +857,24 @@ groups:
   ts_tank_sneak:                     # TANK-SNEAK-01. Needs pd_director. Off = the play is never started.
     SquadManagerBotModuleCA:
       TankSneak: true
+  sneak_raids_more_01:
+    SquadManagerBotModuleCA:
+      SneakRaidsMore: true
+  hit_and_run_01:
+    SquadManagerBotModuleCA:
+      HitRunEnabled: true
+  army_busy_fact_01:
+    MasterAiBotModule:
+      ArmyBusyFact01: true
+  hit_and_run_02:
+    SquadManagerBotModuleCA:
+      HitAndRun02: true
   raid_path_threat:                  # RAID-PATH-THREAT-01. Needs RaidHarvEnabled (armed in ai.yaml for the same blocks). Off = the explored-only route, waypoints gated only, the early return for a still target. Armed in ai.yaml in the same change (arm-all rule). k = learned raid.path_threat_k (prior 100 milli, 0..4000).
     SquadManagerBotModuleCA:
       RaidPathThreat: true
+  raid_remembered:                   # RAID-REMEMBERED-01. Needs RaidHarvEnabled (armed in ai.yaml for the same blocks). Off = a raid starts only toward a target in view.
+    SquadManagerBotModuleCA:
+      RaidRememberedEnabled: true
   raid_lanes_pick:                   # HARASS-LANES S1+S2 (USER playtest 12-12; design 47b71876). Off = the Guerrilla/Harass two-route coin flip and the TankSneak ChooseArc, as before.
     SquadManagerBotModuleCA:
       RaidLanesPick: true
@@ -894,6 +983,12 @@ groups:
   p1_coverage_cache:                 # P1 COVERAGE CACHE S1. No prerequisite. Off = the coverage inputs are rebuilt on every visit (same verdicts, slower).
     ExpansionPlannerBotModule:
       CoverageInputEpoch: true
+  coverage_far_fields_01:            # REF2-LATE-01 fix C. No prerequisite. Off = every field waits for its turn in the coverage check, also those far from every own refinery.
+    ExpansionPlannerBotModule:
+      CoverageFarFields: true
+  ref2_hold_02:                      # REF2-FIRST-HOLD-02. No prerequisite. Off = only the REF2-FIRST-01 holds. Needs fix C to matter.
+    BaseBuilderBotModuleCA:
+      Ref2Hold02: true
   crawl_parity_cover_exempt:         # MIDDLE-01 (RCA_01 B1, ruling R-b). Needs BY_crawl_safety. Off = the parity floor gates every optional crawl link, also under the own defences.
     ExpansionPlannerBotModule:
       CrawlParityCoverExempt: true
@@ -955,6 +1050,12 @@ groups:
   exp_yard_p1_refinery:              # EXP-FOLLOWUP-01 (c) (EXP_FOLLOWUP_01_RULING A1 + A2). No dependency (the yard handoff comes from the expansion planner, armed in ai.yaml; without it nothing is wanted). Off = the yard's refinery goes through the ordinary pick and its gates.
     BaseBuilderBotModuleCA:
       ExpYardP1RefineryEnabled: true
+  exp_ref_early_search_01:           # EXP-REF-EARLY-SEARCH-01 (Orchestrator 12-23). Off = the farther-site search starts when the refinery is ready and a waiting yard keeps the blocker not_asked.
+    BaseBuilderBotModuleCA:
+      ExpRefEarlySearch: true
+  mcv_needs_early_01:                # MCV-NEEDS-EARLY-01 (Orchestrator 12-23). Off = tech first copies go ahead of the MCV prerequisite, as before.
+    BaseBuilderBotModuleCA:
+      McvNeedsEarly: true
   exp_site_ladder:                   # EXP-FOLLOWUP-01 (d1) (M7 site ladder; EXP_FOLLOWUP_01_RULING items 2-4). Needs ExpRefTxn on the expansion planner (armed in ai.yaml, no group). Off = no ladder state and no exp_site_state / exp_yard_lost / exp_yard_packed rows; d1 changes no behaviour.
     ExpansionPlannerBotModule:
       ExpSiteLadder: true
@@ -963,23 +1064,44 @@ groups:
   exp_evac_01:
     ExpansionPlannerBotModule:
       ExpEvac: true
+  main_building_drop_off_01:         # MAIN-BUILDING-REFINERY-01 (Orchestrator 12-23). Off = a main building with the Refinery trait serves every field in range, and its expansion asks for no refinery.
+    ExpansionPlannerBotModule:
+      MainBuildingDropOffOnly: true
   aa_first_01:                       # AA-FIRST-01 (USER game 2, GAME2_AA_MONEY_TRACE_SONNET_01). Needs Pipeline01 and ExtraDefence (armed in ai.yaml, no group). Off = S9 as before.
     BaseBuilderBotModuleCA:
       AaFirst: true
   refinery_first_01:                 # REFINERY-FIRST-01 (USER 12-22). Off = the refinery of a reached field competes with every other building start, as in build 2.
     BaseBuilderBotModuleCA:
       RefineryFirst: true
+  ref_flush_empty_01:                # REFINERY-FIRST-01, second part. Needs refinery_first_01. Off = the target scan and the empty-list verdict as in build 3.
+    BaseBuilderBotModuleCA:
+      RefFlushEmpty01: true
+  ref_one_order_01:                  # REFINERY-FIRST-01, second part. Needs refinery_first_01. Off = the order mark lapses after 24 ticks.
+    BaseBuilderBotModuleCA:
+      RefOneOrder01: true
+  ref_site_protect_01:               # REF-SITE-PROTECT-01 (USER 12-23). Needs refinery_first_01. Off = build 3 (only an active refinery search reserves cells).
+    BaseBuilderBotModuleCA:
+      RefSiteProtect01: true
+  ref_first_service_01:
+    BaseBuilderBotModuleCA:
+      RefFirstService01: true
   addon_place_01:                    # ADDON-PLACE-01 (Orchestrator 12-22, USER games g2-g4). Off = no add-on is placed where the building manager does not serve the add-on queue, as in build 2.
     PlugSpawnerBotModuleCA:
       AddonPlace: true
     UnitBuilderBotModuleCA:
       UpgradeSlotSkipsBlocked: true
+  aa_seen_air_01:                    # AA-SEEN-AIR-01 (SMART-B4 first half, USER game 2). Needs aa_first_01. Off = the fixed AA-FIRST-01 need.
+    BaseBuilderBotModuleCA:
+      AaSeenAir: true
   mcv_route_commit_01:               # MCV-ROUTE-COMMIT-01 (Orchestrator 12-22). Off = the idle clock runs from the first ask and an aborted trip's next field is parked after one guard pass.
     ExpansionPlannerBotModule:
       McvRouteCommit: true
   field_order_value_01:              # FIELD-ORDER-VALUE-01 (Orchestrator 12-22, USER: double refinery on ore, blue late or never). Off = nearest field first and one field per zone, as in build 2.
     ExpansionPlannerBotModule:
       FieldOrderValue: true
+  field_order_crawl_01:              # FIELD-ORDER-VALUE-01 stage S2a (Orchestrator 12-22: no west side took the blue early). Off = the crawl ranks fields by cell count, as in build 2.
+    ExpansionPlannerBotModule:
+      FieldOrderCrawlValue: true
   outmatch_01:                       # OUTMATCH-01 stage 1 (FIX_PLAN_20261209B F2). Needs UnitRoll (armed in ai.yaml; it has no registry group, so there is no needs entry). Off = the counter strength and the S9/S10 reserve as before.
     UnitBuilderBotModuleCA:
       Outmatch: true
@@ -1046,6 +1168,15 @@ groups:
   wave_bar_value_aware:              # ARMY-BLOB-01 F1e E2. Needs WAVE-MIN (armed in ai.yaml; without it the bar is off in code). Off = the tier unit bar for every roster.
     SquadManagerBotModuleCA:
       WaveBarValueAware: true
+  wave_bar_learned:                  # ATTACK-BAR-LEARNED-01 (USER 12-22). Needs WAVE-MIN; acts in a 1v1 only. Off = the tier bars, and wave.min_units_floor acts there again.
+    SquadManagerBotModuleCA:
+      WaveBarLearned: true
+  sq_ahead_defence_won:              # SMART-B1-DEFENCE-WON-01. Needs the dynamic all-in (ArmyAheadEnabled). Off = the nine ahead triggers only.
+    SquadManagerBotModuleCA:
+      ArmyAheadDefenceWonEnabled: true
+  tl_relief_strike:
+    SquadManagerBotModuleCA:
+      ReliefStrikeEnabled: true
   tl_contest_target:                 # ARMY-BLOB-01 F1e E1. Needs the team leader and the crawl_contest provider (armed in ai.yaml: the leader in the six generic blocks, the provider in the one genericbot ExpansionPlannerBotModule block; with no provider or no published target the tier is skipped). Off = the pick as before.
     SquadManagerBotModuleCA:
       TeamLeadContestTarget: true
@@ -1108,6 +1239,9 @@ groups:
   fog_resource_view:                 # BWM step 5 slice 8a (Orchestrator GO 2026-12-19). Needs bwm_team_memory (board join). Off = the planner and the harvester read the live resource layer.
     MasterAiBotModule:
       FogResourceView01: true
+  harvester_known_ore_01:
+    HarvesterBotModuleCA@generic:
+      HarvesterKnownOre01: true
   fog_defence_centre:                # BWM step 5 slice 6 S6-4 (Orchestrator ruling 2026-12-19). No prerequisite row. Off = the attacker's position seen or not.
     SquadManagerBotModuleCA:
       FogHonestDefenceCentre: true
@@ -1210,7 +1344,10 @@ groups:
   slave_miner_field_01:              # SLAVE-MINER-FIELD-01 (Orchestrator 12-22). Off = the MCV field rules and the construction-yard deploy search drive the miner.
     ExpansionPlannerBotModule:
       SlaveMinerField: true
-  opening_all_factions_01:           # OPENING-ALL-FACTIONS-01 (USER 11-22; Orchestrator 12-22). Off = the BarracksBeforeRefineryFactions list and no opening ban.
+  slave_miner_spread_01:             # SLAVE-MINER-SPREAD-01 (Orchestrator 12-22, USER: more miners next to the resources). Off = one mobile refinery for a field.
+    ExpansionPlannerBotModule:
+      SlaveMinerSpread: true
+  opening_all_factions_01:          # OPENING-ALL-FACTIONS-01 (USER 11-22; Orchestrator 12-22). Off = the BarracksBeforeRefineryFactions list and no opening ban.
     BaseBuilderBotModuleCA@generic:
       OpeningAllFactions: true
   paygo_defence_queue:               # M8-CASHGATE-01 (census M8_CASHGATE_CENSUS_FABLE_01 4dcfe7e9, G1 + G4). Armed in mods/cameo/ai/ai.yaml. Off = S9/S10 close below the tier line and a ratio-held defence needs a floating bank.
@@ -1241,6 +1378,18 @@ groups:
   mcv_promo_gate_01:                 # MCV-PROMO-GATE-01 (PT1217_USER_VS_BOT_01 section 7 row 7; Orchestrator rulings 12-18 Q1 = A, Q2). The MCV half needs McvPaygo (armed in ai.yaml); the no-yard rebuild is never held. Off = expansion MCVs and promotion unlocks start as before.
     UnitBuilderBotModuleCA@generic:
       McvPromoGate: true
+  mcv_topup_slot_01:                 # YARD-RECOVERY-01 (game 89de9ab5: an MCV asked for 8,000 ticks, never queued). Needs FairService and the queue depth (both armed in ai.yaml). Off = a construction MCV needs an empty serial queue.
+    UnitBuilderBotModuleCA@generic:
+      McvTopUpSlot: true
+  harv_topup_slot_01:                # HARV-EARLY-SLOT-01 (6v6 of 12-22: 3,093 of 3,211 failed harvester sweeps read no_free_slot). Needs FairService and the queue depth (both armed in ai.yaml). Off = a harvester needs an empty serial queue.
+    UnitBuilderBotModuleCA@generic:
+      HarvTopUpSlot: true
+  yard_first_01:                     # YARD-RECOVERY-01 (Orchestrator 12-22). Needs McvRebuildFirst (armed in ai.yaml). Off = harvesters look for a slot before the rebuild and nothing keeps cash for it.
+    UnitBuilderBotModuleCA@generic:
+      YardFirst: true
+  yard_cancel_head_01:               # YARD-RECOVERY-01 (USER 12-22, the one exception to never cancelling). Needs McvRebuildFirst (armed in ai.yaml). Off = the rebuild waits for a free slot.
+    UnitBuilderBotModuleCA@generic:
+      YardCancelHead: true
   harv_safe_01:                      # HARV-SAFE-01 (PT1217_USER_VS_BOT_01 section 7 row 6; Orchestrator scope 12-18 after the USER ruling: no refinery placement change). Needs ResourceMapBotModule (genericbot has it). Off = the old attack response and field choice.
     HarvesterBotModuleCA@generic:
       HarvesterSafety: true
@@ -1252,6 +1401,9 @@ groups:
   harv_dock_queue_retreat:           # HARV-DOCK-QUEUE-01 (PT1219 harvest finding; CM_01 ruling 12-19). Needs harv_safe_01 (the glue; inert without HarvesterSafety). Off = any reserved truck is exempt from the attack retreat, as before.
     HarvesterBotModuleCA@generic:
       HarvDockQueueRetreat: true
+  harv_safe_return_01a:              # HARV-SAFE-RETURN-01A: leave an unsafe reserved dock early when the local clearing is safe and reachable.
+    HarvesterBotModuleCA@generic:
+      HarvSafeReturnA: true
 
   econ_state_01:                     # PROD-FIX-01 (PT1213_PROD_AUDIT_01 a9f42804, USER 12-14). Needs Pipeline01 (armed in ai.yaml, no group); without it the row is inert. Off = S8, S10 and the QUEUE-BUSY rescue start new production and tech as before.
     BaseBuilderBotModuleCA:
@@ -1277,6 +1429,18 @@ groups:
     BaseBuilderBotModuleCA:
       PassiveRank: true
 
+  depot_behind_front_01:             # DEPOT-BEHIND-FRONT-01 (USER 12-22; Orchestrator 12-22). Needs the crawl search (armed in ai.yaml, no group); without it the row is inert. Off = the depot site nearest the front lane, as before.
+    BaseBuilderBotModuleCA:
+      DepotBehindFront: true
+
+  build_forward_01:  # Requires PlaceAnywhereFullDomain, OneScanPerTick and REF_SITE_PROTECT _04.
+    BaseBuilderBotModuleCA:
+      BuildForward: true
+
+  lost_cell_link_01:
+    BaseBuilderBotModuleCA:
+      LostCellLink: true
+
   crawl_hold_01:                     # CRAWL-HOLD-01 (Orchestrator 12-22). Needs PlaceAnywhereFullDomain and the READY watchdog (armed in ai.yaml, no group); without them the row is inert. Off = a rotating search goes to the base chooser at once and orders may overlap, as before.
     BaseBuilderBotModuleCA:
       CrawlHoldNearest: true
@@ -1292,6 +1456,10 @@ groups:
   defence_queue_first_copies_01:     # PROD-FIX-02 B (PT1213_PROD_AUDIT_01 section 4, design note 625d139c). Needs Pipeline01 and the queue split (armed in ai.yaml, no group); without them the row is inert. Off = the split defence queue walks S4, S9 and S10 as before.
     BaseBuilderBotModuleCA:
       DefenceQueueFirstCopies: true
+
+  roll_buildable_01:                 # ROLL-BUILDABLE-01 (SPIKE_FIX_DESIGN_01 9874d2a0; Orchestrator 12-23). Needs Pipeline01 (armed in ai.yaml, no group). Off = every listed type of every faction is weighed and drawn, then refused.
+    BaseBuilderBotModuleCA:
+      RollBuildable: true
 
   tier_finish_hold_01:               # DOCTRINE-FINISH-01 (Orchestrator 12-22). Needs Pipeline01 (armed in ai.yaml, no group). Off = extra defences and crawl links compete with the doctrine.
     BaseBuilderBotModuleCA:
@@ -1320,6 +1488,10 @@ groups:
   harv_income_edge_01:               # HARV-VALUE-02 (HARV_VALUE_02_INCOME_EDGE_SIZING_01 6b02081d; Orchestrator rulings Q1-Q4 + spawner ruling A; USER 12-18 miner rule). Read by the unit builder's count target (HvHarvesterTarget, armed) and the base builder's refinery stage; the spawner path needs yuri_harv_count_01. Off = the old target and refinery want.
     HarvesterBotModuleCA@generic:
       HarvIncomeEdge: true
+
+  harv_value_target_01:              # HARV-VALUE-TARGET-01 (USER 12-23). The harvester module owns the demanded value; the unit builder reads it (HvHarvesterTarget, armed). Off = the count target 4, the cap 5 and the module need of 4.
+    HarvesterBotModuleCA@generic:
+      HarvesterValueTarget: true
 
   mcv_paygo_no_cash:  # MCV-PAYGO-CASH-01: the switch row for the genericbot expansion admission without the cash term. Armed in mods/cameo/ai/ai.yaml (genericbot block) by the arming commit; off = the cash term stays.
     UnitBuilderBotModuleCA@generic:
@@ -1372,3 +1544,33 @@ groups:
   squad_fire_01:
     SquadManagerBotModuleCA:
       SquadFireEnabled: true
+  squad_fire_unseen_01:              # SMART-B2 part 1 (Orchestrator 12-22). Off = every hit by an unseen shooter sends an idle group home and a marching one walks on, as before.
+    SquadManagerBotModuleCA:
+      SquadFireUnseen: true
+  squad_fire_rejoin_01:  # Off keeps the ordinary post-fire march.
+    SquadManagerBotModuleCA:
+      SquadFireRejoin: true
+  power_target_01:                   # POWER-TARGET-01 (SMART-B4 second half, Orchestrator 12-22). Off = the pick as before. Inert while the weight is 0.
+    SquadManagerBotModuleCA:
+      PowerTargets: true
+  push_reinforce_01:                 # PUSH-REINFORCE-01 (Orchestrator 12-22, USER game g5). Off = a pushed order takes the pool only as a full WAVE-MIN group and the guard lends only before the push.
+    SquadManagerBotModuleCA:
+      PushReinforce: true
+  guard_draft_sized_01:              # TEAM-REPUSH-01 (Orchestrator 12-23, 6v6 of 12-22: 838 of 1,159 new units went into the home guard). Off = every draftable unit of the pool on every pass.
+    SquadManagerBotModuleCA:
+      GuardDraftSized: true
+  guard_release_scope_01:            # Match a quiet guard's hold signals to its asset and allow live retasking.
+    SquadManagerBotModuleCA:
+      GuardReleaseScope: true
+  finish_lead_01:                    # FINISH-LEAD-01 (Orchestrator 12-22, FINISH_LEAD_01_FINDINGS ae70b146). Off = the four waits between waves as before, whatever the lead.
+    SquadManagerBotModuleCA:
+      FinishLead: true
+  agg_target_threat_01:              # AGG-TARGET-THREAT-01. Off = seen defence only.
+    SquadManagerBotModuleCA:
+      AggTargetThreat: true
+  terrain_step_off_01:               # TIB-STEP-OFF-01 (Orchestrator 12-22). Independent of squad_fire_01. Off = the unit stands on the hurting ground until something else moves it, as before.
+    SquadManagerBotModuleCA:
+      TerrainStepOff: true
+  deploy_ahead_01:  # DEPLOY-AHEAD-01. Six generic personalities only. Off = a unit sets up only by its own orders, as before.
+    SquadManagerBotModuleCA:
+      DeployAheadEnabled: true

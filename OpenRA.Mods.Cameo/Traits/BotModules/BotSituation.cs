@@ -397,6 +397,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public readonly int PressuredArmyRatio = 60;
 		public readonly int EmergencyCheckInterval = 25;
+		[Desc("Report observed enemy concentrations and allied contact without issuing orders.")]
+		public readonly bool ArmyBusyFact01 = false;
+
 		public readonly int SnapshotInterval = 150;
 		public readonly int DecisionInterval = 1500;
 		public readonly int WeightReach = 250;
@@ -692,7 +695,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 
-	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotEnemyKillNote, IBotEnemyStrengthEstimate, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider, IBotDecisionFinalRows, IBotTeamMemory, IWorldLoaded
+	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotEnemyKillNote, IBotEnemyStrengthEstimate, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider, IBotDecisionFinalRows, IBotTeamMemory, IWorldLoaded, IBotArmyBusyProvider
 	{
 		static readonly string[] DefaultPersonalities = { "rush", "turtle", "tech", "expansion", "steamroller", "guerrilla" };
 		internal static readonly string[] DemandNames = { "antiair", "antiarmour", "antiinfantry", "detector", "artillery" };
@@ -948,6 +951,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Reservations are advisory unsynchronized state. They intentionally do
 			// not survive save/load because a fresh snapshot republishes intent.
 			missionReservations[(mission.Type, mission.RegionIndex)] = missionTick;
+		}
+
+		int IBotRegionThreatProvider.VisibleTargetMapValue(Actor target)
+		{
+			if (IsTraitDisabled || target == null || !target.CanBeViewedByPlayer(player))
+				return 0;
+
+			var ai = target.Info;
+			var armed = ai.HasTraitInfo<AttackBaseInfo>();
+			var building = ai.HasTraitInfo<BuildingInfo>();
+			if (building ? !IsDefence(target) : !armed || ai.HasTraitInfo<HarvesterInfo>())
+				return 0;
+
+			return BotFogMemory.ObservedValue(ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0, building && armed,
+				ai.TraitInfoOrDefault<OpenRA.Mods.AS.Traits.GarrisonableInfo>()?.MaxWeight ?? 0, Info.GarrisonOccupantValue);
 		}
 
 		// The 6c risk gate's fog-honest read: remembered enemy combat value in the
@@ -1385,6 +1403,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return FogResourceViewOn && teamResource.TryIndiceView(map, index, player.World.WorldTick, out view);
 		}
 
+		IKnownHarvesterOre IBotTeamMemory.HarvesterOre() =>
+			FogResourceViewOn ? teamResource.HarvesterOre(player.World.WorldTick) : null;
+
 		bool IBotTeamMemory.TryResourceAt(CPos cell, out string type, out int amount, out int ageTicks)
 		{
 			type = null;
@@ -1554,7 +1575,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void Rebuild(int tick, IBot bot)
 		{
 			// ALLOC-GC-01 batch 1: the same live list and owner lists, refilled in place (same order); released at the end of this method.
+			if (Info.ArmyBusyFact01 && Info.UseFoggedObservation && player.Shroud != null && !ablateArmyBusy.Off(player, AblationIds.ArmyBusyFact))
+			{
+				armyBusy ??= new ArmyBusySnapshot(player);
+				armyBusy.Begin();
+			}
+			else
+				armyBusy = null;
+
+			actorBuckets.Busy = armyBusy;
 			actorBuckets.Rebuild(player.World.Actors);
+			actorBuckets.Busy = null;
 			var actors = actorBuckets.Live;
 			var actorsByOwner = actorBuckets.ByOwner;
 			var ownActors = actorsByOwner.TryGetValue(player, out var ownedActors) ? ownedActors : BotActorBuckets.None;
@@ -1699,6 +1730,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				regions.ByEnemy, regions.CellCount, tick, staleAfterTicks);
 
 			var threats = TrackThreats(tick, enemies, actorsByOwner, ownBuildings, fogged);
+			armyBusy?.Publish(tick, profiles);
 			var enemyArmy = profiles.Values.Sum(p => p.ArmyValue);
 			var urgency = stalemate == null
 				? MasterAiEval.ClassifyUrgency(currentUrgency,
@@ -2855,7 +2887,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int AlliedCommitments(OpenRA.Player enemy)
 		{
 			return player.World.Players
-				.Where(p => p != player && p.IsBot && IsEligible(p) && player.IsAlliedWith(p))
+				.Where(p => p != player && p.IsBot && IsEligible(p) && BotTeam.SameTeam(player, p))
 				.Select(p => p.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation)
 				.Count(s => s?.MainTarget == enemy);
 		}
@@ -3387,6 +3419,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// E4 (addendum 03, Fable point 3): the actor-level defence test, the same clause the fog memory records a Defence with. The fight quote's seen split reads it.
 		bool IBotMobileStaticValues.IsSeenDefence(Actor actor) => actor != null && IsDefence(actor);
 
+		AblationLatch ablateArmyBusy;
+		ArmyBusySnapshot armyBusy;
+
+		bool IBotArmyBusyProvider.TryArmyBusy(OpenRA.Player enemy, out BotArmyBusyFact fact)
+		{
+			fact = default;
+			return !IsTraitDisabled && enemy != null && armyBusy != null && player.Shroud != null &&
+				player.RelationshipWith(enemy) == PlayerRelationship.Enemy && enemy.WinState == WinState.Undefined &&
+				armyBusy.TryGet(enemy, player.World.WorldTick, out fact);
+		}
+
 		List<BotThreatTracker.Group> previousThreatGroups = new();
 		List<BotPredictedThreat> predictedThreats = new();
 
@@ -3405,7 +3448,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var seen = new List<BotThreatTracker.Unit>();
 			foreach (var enemy in enemies)
 			{
-				if (fogged)
+				if (fogged && armyBusy != null)
+				{
+					foreach (var s in fogMemory.Remembered(enemy))
+						if (s.Combat && s.LastSeenTick == tick)
+							seen.Add(new BotThreatTracker.Unit(s.Location, Math.Max(1, s.Value))
+							{
+								OwnerId = enemy.PlayerActor.ActorID,
+								UnitId = s.ActorID,
+								BusyValue = s.Value
+							});
+				}
+				else if (fogged)
 					seen.AddRange(fogMemory.Remembered(enemy).Where(s => s.Combat && s.LastSeenTick == tick)
 						.Select(s => new BotThreatTracker.Unit(s.Location, Math.Max(1, s.Value))));
 				else if (actorsByOwner.TryGetValue(enemy, out var list))
@@ -3413,7 +3467,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			var groups = BotThreatTracker.Track(previousThreatGroups,
-				BotThreatTracker.Cluster(seen, Info.ThreatGroupRadiusCells, tick), Info.ThreatMatchRadiusCells);
+				BotThreatTracker.Cluster(seen, Info.ThreatGroupRadiusCells, tick, armyBusy), Info.ThreatMatchRadiusCells);
 			previousThreatGroups = groups;
 
 			var assets = ownBuildings.Select(b => (b.Location, Value(b))).ToList();

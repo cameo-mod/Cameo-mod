@@ -39,10 +39,13 @@
     <Compile Include="../OpenRA.Mods.Cameo.Dev/AiLogFileAppender.cs" Link="Dev/AiLogFileAppender.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/AiLogWriteQueue.cs" Link="Dev/AiLogWriteQueue.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/AiLogStreamReceipt.cs" Link="Dev/AiLogStreamReceipt.cs" />
+    <Compile Include="../OpenRA.Mods.Cameo.Dev/LearnRangeDev.cs" Link="Dev/LearnRangeDev.cs" />
+    <Compile Include="../OpenRA.Mods.Cameo.Dev/LearnProcessDev.cs" Link="Dev/LearnProcessDev.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/InsuranceRowBudget.cs" Link="Dev/InsuranceRowBudget.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/DevCashBonus.cs" Link="Dev/DevCashBonus.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/LearnAllTrainer.cs" Link="Dev/LearnAllTrainer.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/LearnAllExposure.cs" Link="Dev/LearnAllExposure.cs" />
+    <Compile Include="../OpenRA.Mods.Cameo.Dev/TrainConcedeGate.cs" Link="Dev/TrainConcedeGate.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/FrameProbeWindow.cs" Link="Dev/FrameProbeWindow.cs" />
     <!-- LAG-PROBE-01 R3: DEV-only pure class, guarded out of the release Cameo assembly, compiled into the test assembly only when the Cameo assembly does not have it. -->
     <Compile Include="../OpenRA.Mods.Cameo/Traits/SlowRowWindow.cs" Link="Dev/SlowRowWindow.cs" Condition="'$(CameoDevLogging)' != 'true'" />
@@ -52,6 +55,7 @@
     <Compile Include="../OpenRA.Mods.Cameo/Traits/BotModules/EngineerAdmissionShadow.cs" Link="Dev/EngineerAdmissionShadow.cs" Condition="'$(CameoDevLogging)' != 'true'" />
     <Compile Include="../OpenRA.Mods.Cameo/Traits/BotModules/EngineerCaptureLedger.cs" Link="Dev/EngineerCaptureLedger.cs" Condition="'$(CameoDevLogging)' != 'true'" />
     <Compile Include="../OpenRA.Mods.Cameo/Traits/DefendReactionTracker.cs" Link="Dev/DefendReactionTracker.cs" Condition="'$(CameoDevLogging)' != 'true'" />
+    <Compile Include="../OpenRA.Mods.Cameo/Traits/SplashHitTracker.cs" Link="Dev/SplashHitTracker.cs" Condition="'$(CameoDevLogging)' != 'true'" />
     <ProjectReference Include="../OpenRA.Mods.Cameo.Unified/OpenRA.Mods.Cameo.Unified.csproj" />
     <ProjectReference Include="../OpenRA.Mods.Fransbot/OpenRA.Mods.Fransbot.csproj" />
     <ProjectReference Include="../engine/OpenRA.Test/OpenRA.Test.csproj" />
@@ -125,6 +129,8 @@
     <!-- PERF-PLAYTEST-01 (Fable N3): the engine formula the metered support power scan copies. -->
     <None Include="../engine/OpenRA.Mods.AS/Traits/BotModules/ExternalBotOrdersManager.cs" Link="source/engine/ExternalBotOrdersManager.cs" CopyToOutputDirectory="Always" />
     <None Include="../engine/OpenRA.Mods.AS/Traits/BotModules/BotModuleLogic/SupportPowerDecisionAS.cs" Link="source/engine/SupportPowerDecisionAS.cs" CopyToOutputDirectory="Always" />
+    <None Include="../engine/OpenRA.Mods.Common/Traits/BotModules/BotModuleLogic/MinelayerBotModule.cs" Link="source/engine/MinelayerBotModule.cs" CopyToOutputDirectory="Always" />
+    <None Include="../engine/OpenRA.Mods.Common/Traits/BotModules/BotModuleLogic/SupportPowerDecision.cs" Link="source/engine/SupportPowerDecision.cs" CopyToOutputDirectory="Always" />
     <None Include="../engine/OpenRA.Mods.Common/Traits/Buildings/BuildingUtils.cs" Link="source/engine/BuildingUtils.cs" CopyToOutputDirectory="Always" />
     <None Include="../mods/cameo/ai/learned/learn_all.yaml" Link="source/packaging/learn_all.yaml" CopyToOutputDirectory="Always" />
     <None Include="../tools/ai/learnables.yaml" Link="source/packaging/learnables.yaml" CopyToOutputDirectory="Always" />

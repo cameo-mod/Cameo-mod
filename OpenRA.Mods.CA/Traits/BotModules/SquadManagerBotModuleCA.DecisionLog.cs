@@ -132,6 +132,7 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("max_idle", bdlMaxIdle)));
 
 			DescribeWaveMinState(sink, tick); // W1-LOG-01
+			DescribeHarvRaidGate(sink, tick); // RAID-GATE-COUNT-01
 		}
 	}
 }

@@ -32,7 +32,7 @@ namespace OpenRA.Mods.CA.Traits
 		bool harvSafeKnobsResolved;
 
 		// Per field (resource-map indice): the end of its danger window, and the rebuild value lost there with the tick of the last loss.
-		readonly Dictionary<int2, int> harvDangerUntil = new();
+		readonly Dictionary<int2, (int Since, int Until)> harvDangerUntil = new();
 		readonly Dictionary<int2, (long Loss, int Tick)> harvLoss = new();
 
 		// Per own harvester: the tick of its last retreat order.
@@ -111,7 +111,7 @@ namespace OpenRA.Mods.CA.Traits
 				return cached;
 
 			var window = HarvDangerTicks();
-			var attacked = harvDangerUntil.TryGetValue(indice.IndiceIndex, out var until) && until > now;
+			var attacked = harvDangerUntil.TryGetValue(indice.IndiceIndex, out var danger) && danger.Until > now;
 			threatProviders ??= player.PlayerActor.TraitsImplementing<IBotRegionThreatProvider>().ToArray();
 			FieldOre(indice, out var fieldCells, out var fieldCentre);
 			var center = fieldCells > 0 ? fieldCentre : indice.IndiceCenter;
@@ -157,8 +157,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			var now = world.WorldTick;
 			var key = indice.IndiceIndex;
-			var fresh = HarvSafeCA.FreshStamp(harvDangerUntil.TryGetValue(key, out var until), until, now);
-			harvDangerUntil[key] = now + HarvDangerTicks();
+			var fresh = HarvSafeCA.FreshStamp(harvDangerUntil.TryGetValue(key, out var danger), danger.Until, now);
+			harvDangerUntil[key] = (fresh ? now : danger.Since, now + HarvDangerTicks());
 			harvUnsafeCache.Remove(key);
 
 			if (e.DamageState == DamageState.Dead)
@@ -168,7 +168,7 @@ namespace OpenRA.Mods.CA.Traits
 				harvLoss[key] = (DecayedLossAt(key, now, HarvDangerTicks()) + cost, now);
 				harvRetreatTick.Remove(self.ActorID);
 				HarvDockForget(self);
-				HarvSafeRow("harvester_lost", key, cost, 0);
+				HarvSafeRow("harvester_lost", key, cost, 0, self, e.Attacker);
 
 				// HARV-LOSS-01: a lost truck opens the rebuy hold for its learned window.
 				if (HarvRebuyHoldRowOn)
@@ -258,7 +258,10 @@ namespace OpenRA.Mods.CA.Traits
 				return harvAnySafe;
 
 			harvAnySafeTick = now;
-			harvAnySafe = resourceTypesByCell.Keys.Any(c => !IndiceUnsafe(resourceMapModule.FindClosestIndiceFromCPos(c)));
+			var known = KnownOre();
+			harvAnySafe = known != null
+				? HarvestCells(known).Any(pair => !IndiceUnsafe(resourceMapModule.FindClosestIndiceFromCPos(pair.Key)))
+				: resourceTypesByCell.Keys.Any(c => !IndiceUnsafe(resourceMapModule.FindClosestIndiceFromCPos(c)));
 			return harvAnySafe;
 		}
 
@@ -398,7 +401,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool FieldThreatenedAt(CPos cell)
 		{
 			var indice = resourceMapModule?.FindClosestIndiceFromCPos(cell);
-			return indice != null && harvDangerUntil.TryGetValue(indice.IndiceIndex, out var until) && until > world.WorldTick;
+			return indice != null && harvDangerUntil.TryGetValue(indice.IndiceIndex, out var danger) && danger.Until > world.WorldTick;
 		}
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
@@ -408,12 +411,15 @@ namespace OpenRA.Mods.CA.Traits
 			if (decisionHub?.Decisions.Enabled != true)
 				return;
 
-			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
+			var row = BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
 				.Int("seat", Seat)
 				.Str("decision", "harv_safe")
 				.Str("event", "retreat_refused")
 				.Str("reason", reason)
-				.Str("actor", self.Info.Name));
+				.Str("actor", self.Info.Name);
+			if (HarvSafeReturnAOn)
+				row = row.Long("actor_id", self.ActorID);
+			decisionHub.Decisions.Commit(row);
 #endif
 		}
 
@@ -434,13 +440,13 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
-		void HarvSafeRow(string what, int2 key, int cost, int evacuated)
+		void HarvSafeRow(string what, int2 key, int cost, int evacuated, Actor self = null, Actor killer = null)
 		{
 #if CAMEO_DEV_LOGGING
 			if (decisionHub?.Decisions.Enabled != true)
 				return;
 
-			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
+			var row = BotDecisionLine.Begin("decision", world.WorldTick, ModuleId)
 				.Int("seat", Seat)
 				.Str("decision", "harv_safe")
 				.Str("event", what)
@@ -449,7 +455,11 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("lost_cost", cost)
 				.Int("evacuated", evacuated)
 				.Long("field_loss", DecayedLossAt(key, world.WorldTick, HarvDangerTicks()))
-				.Int("danger_ticks", HarvDangerTicks()));
+				.Int("danger_ticks", HarvDangerTicks());
+			if (self != null && HarvSafeReturnAOn)
+				row = row.Long("actor_id", self.ActorID).Int("x", self.Location.X).Int("y", self.Location.Y)
+					.Str("killer", killer?.Info.Name ?? "unknown").Str("killer_owner", killer?.Owner.InternalName ?? "unknown");
+			decisionHub.Decisions.Commit(row);
 #endif
 		}
 	}

@@ -30,6 +30,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Table = table;
 			PolicyHash = policyHash;
 		}
+
+#if CAMEO_DEV_LOGGING
+		public readonly string SnapshotSha256;
+
+		public LearnLoadResult(string status, LearnTable table, string policyHash, byte[] raw)
+			: this(status, table, policyHash)
+		{
+			SnapshotSha256 = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(raw)).ToLowerInvariant();
+		}
+#endif
 	}
 
 	/// <summary>
@@ -59,7 +69,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					using (var text = new MemoryStream(bytes))
 					{
 						if (LearnAllSnapshot.TryParse(MiniYaml.FromStream(text, sourceName), out var table, out var reason))
+#if CAMEO_DEV_LOGGING
+							return new LearnLoadResult("loaded", table, hash, bytes);
+#else
 							return new LearnLoadResult("loaded", table, hash);
+#endif
 
 						NoteError(sourceName, reason);
 						return new LearnLoadResult("error", new LearnTable(), "");

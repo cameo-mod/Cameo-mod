@@ -555,8 +555,14 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(RaidRecon.Next(RaidPhase.Strike, RaidEvent.RetreatDone), Is.EqualTo(RaidPhase.Strike));
 			Assert.That(RaidRecon.Next(RaidPhase.Retreat, RaidEvent.TargetReacquired), Is.EqualTo(RaidPhase.Retreat));
 
+			foreach (var p in new[] { RaidPhase.Travel, RaidPhase.Strike, RaidPhase.LostRecon })
+				Assert.That(RaidRecon.Next(p, RaidEvent.WithdrawalDone), Is.EqualTo(RaidPhase.Travel));
+
+			Assert.That(RaidRecon.Next(RaidPhase.Retreat, RaidEvent.WithdrawalDone), Is.EqualTo(RaidPhase.Retreat));
+			Assert.That(RaidRecon.IsRelease(RaidEvent.WithdrawalDone), Is.False);
+
 			// Every release event ends the raid from every phase, and Released never leaves.
-			var releases = new[] { RaidEvent.AssignmentLost, RaidEvent.JointOff, RaidEvent.ValueBelowMin, RaidEvent.AllInRecall };
+			var releases = new[] { RaidEvent.AssignmentLost, RaidEvent.JointOff, RaidEvent.ValueBelowMin, RaidEvent.AllInRecall, RaidEvent.HitAndRunEnd };
 			foreach (var ev in releases)
 			{
 				Assert.That(RaidRecon.IsRelease(ev), Is.True);

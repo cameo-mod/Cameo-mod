@@ -104,7 +104,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		{
 			var player = world.LocalPlayer;
 			if (world.Type != WorldType.Regular || world.IsReplay || player == null ||
-				player.Spectating || player.NonCombatant || player.IsBot)
+				player.NonCombatant || player.IsBot)
 				return null;
 
 			var outcome = FinalOutcome(player.WinState);

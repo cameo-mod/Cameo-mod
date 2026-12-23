@@ -224,7 +224,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var partial = RepoFile(Bots + "SquadManagerBotModuleCA.DutyLedger.cs");
 			var hooks = partial.Split('\n').Count(l => l.TrimStart().StartsWith("void Ledger", StringComparison.Ordinal));
-			Assert.That(hooks, Is.EqualTo(9), "claim x2, release x2, to-pool x2, lend, split, heartbeat");
+			Assert.That(hooks, Is.EqualTo(11), "claim x2, release x2, to-pool x2, lend, split, heartbeat, draft, census");
 			Assert.That(partial.Split(new[] { "[Conditional(\"CAMEO_DEV_LOGGING\")]" }, StringSplitOptions.None).Length - 1, Is.EqualTo(hooks), "every hook is [Conditional]: the call and its arguments are gone from release");
 
 			var dir = new DirectoryInfo(AppContext.BaseDirectory);
@@ -244,6 +244,30 @@ namespace OpenRA.Mods.Cameo.Test
 				Assert.That(text.Split(new[] { "ArmyDutyLedger.Rank(ArmyDuty.FireResponse)" }, StringSplitOptions.None).Length - 1, Is.EqualTo(ranks), Path.GetFileName(file));
 				Assert.That(text.Replace("ArmyDutyLedger.Rank(ArmyDuty.FireResponse)", "", StringComparison.Ordinal), Does.Not.Contain("ArmyDutyLedger"), Path.GetFileName(file));
 			}
+		}
+
+		// TEAM-REPUSH-01 (Orchestrator 12-23): the standing home-guard draft names its channel and publisher, and a census shows the joins and leaves no hook saw. Both write only.
+		[Test]
+		public void TheDraftRowNamesChannelAndPublisherAndTheCensusCountsPerLook()
+		{
+			var manager = RepoFile(Bots + "SquadManagerBotModuleCA.cs");
+			var claim = manager.IndexOf("\"m13_response\" : \"protect_request\", new[] { u });", StringComparison.Ordinal);
+			var draft = manager.IndexOf("LedgerDraft(channel.ToString(), threat, request, ", StringComparison.Ordinal);
+			Assert.That(claim, Is.GreaterThan(0));
+			Assert.That(draft, Is.GreaterThan(claim), "the draft row follows the claims of its pass");
+			Assert.That(manager.IndexOf("protectionRally = rally;", draft, StringComparison.Ordinal), Is.GreaterThan(draft), "and stands before the rally is set");
+			Assert.That(manager.Split(new[] { "LedgerDraft(" }, StringSplitOptions.None).Length - 1, Is.EqualTo(1));
+			Assert.That(manager, Does.Contain("\t\t\tCleanSquads();\n\t\t\tReconcileSquadLeases();\n\t\t\tLedgerCensus();"), "once per manager pass, behind the clean-up");
+
+			var partial = RepoFile(Bots + "SquadManagerBotModuleCA.DutyLedger.cs");
+			Assert.That(partial, Does.Contain("DutyWrite(\"draft\", ArmyDuty.OwnBaseDefend.ToString(), nameof(PrepositionDefenceTick),"));
+			Assert.That(partial, Does.Contain("$\"channel={channel};publisher={publisher.Replace(',', '_')};carried={carried};eta={eta};cell={cell.X}|{cell.Y};guard_units={guardUnits};drafted={ids.Count};units={ArmyDutyLedger.IdList(ids)}\""), "no comma in the detail");
+			Assert.That(partial, Does.Contain("dutyCensusNext = World.WorldTick + 100;"), "a look every 100 ticks, not per unit");
+			Assert.That(partial, Does.Contain("actor is not { IsInWorld: true, IsDead: false } ? \"dead\" : actor.Owner != Player ? \"lost\" : \"-\""), "a death is named");
+			Assert.That(partial, Does.Contain("DutyWrite(\"census\", \"-\", nameof(LedgerCensus), $\"{key};n={ids.Count};ledgered={ledgered};units={ArmyDutyLedger.IdList(ids)}\");"));
+			var census = partial.Substring(partial.IndexOf("void LedgerCensus()", StringComparison.Ordinal));
+			census = census.Substring(0, census.IndexOf("string DutyPoolHash()", StringComparison.Ordinal));
+			Assert.That(census, Does.Not.Contain("dutyLedger.Claim(").And.Not.Contain("dutyLedger.Release(").And.Not.Contain("dutyLedger.ToPool(").And.Not.Contain("QueueOrder("), "the census changes neither the ledger nor the game");
 		}
 
 		[Test]

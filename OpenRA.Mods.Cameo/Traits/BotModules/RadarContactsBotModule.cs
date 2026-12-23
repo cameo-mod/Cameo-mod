@@ -160,7 +160,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var seen = new HashSet<uint>();
 			foreach (var p in world.Players)
 			{
-				if (p != player && !player.IsAlliedWith(p))
+				if (p != player && !BotTeam.SameTeam(player, p))
 					continue;
 
 				var allied = p.PlayerActor?.TraitOrDefault<RangedGpsWatcher>();
@@ -290,11 +290,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				anyWatcherGranted: true,
 				frozenPortraitVisible: portrait,
 				actorLooksAllied: a.EffectiveOwner != null && a.EffectiveOwner.Owner != null
-					&& player.IsAlliedWith(a.EffectiveOwner.Owner),
+					&& BotTeam.SameTeam(player, a.EffectiveOwner.Owner),
 				visibilityModifierDenies: a.TraitsImplementing<IVisibilityModifier>().Any(m => !m.IsVisible(a, player)),
 				shroudBlocks: !dot.Info.VisibleInShroud && !player.Shroud.IsExplored(a.CenterPosition),
 				providerInRange: dot.Providers.Exists(p => CameoRangedGpsDotEffect.ProviderCountsForViewer(
-					p.Owner == player, player.IsAlliedWith(p.Owner), p.IsDead)),
+					p.Owner == player, BotTeam.SameTeam(player, p.Owner), p.IsDead)),
 				alreadyVisible: a.TraitOrDefault<IDefaultVisibility>()?.IsVisible(a, player) ?? false);
 			if (!visible)
 				return;

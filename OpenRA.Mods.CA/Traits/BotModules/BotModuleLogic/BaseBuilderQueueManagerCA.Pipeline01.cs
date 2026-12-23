@@ -33,6 +33,14 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<string, int> pipelineOwned = new();
 		Actor[] pipelineOwnedFor;
 
+		// ALLOC-BOT-REUSE-01 site 3: the lists of one queue visit, refilled at the next. Queues are visited one after the other and a visit is over when
+		// TickQueuePlanned returns; the snapshot that still names them afterwards is not read before the next visit replaces it.
+		readonly List<ActorInfo> pipelineBuildable = [];
+		readonly List<string> pipelineBuildableNames = [];
+
+		// The S3 airfield role: a set of yaml types, the same for the whole game and never changed by a reader.
+		HashSet<string> pipelineAirRole;
+
 		bool TickQueuePlanned(IBot bot, ProductionQueue queue)
 		{
 #if CAMEO_DEV_LOGGING
@@ -55,7 +63,9 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			ChoicePart(BbChoicePart.List);
-			var buildable = queue.BuildableItems().ToList();
+			var buildable = pipelineBuildable;
+			buildable.Clear();
+			buildable.AddRange(queue.BuildableItems());
 			buildable.RemoveAll(actor => !baseBuilder.StartAllowed(actor));
 			if (baseBuilder.NoFoundationArmed)
 				buildable = FoundationExclusion.Without(buildable, baseBuilder.FoundationTypes); // BUILD-ALL-B: no concrete on any stage
@@ -73,19 +83,22 @@ namespace OpenRA.Mods.CA.Traits
 
 			ChoicePart(BbChoicePart.Plan);
 			pipelineFeasibility ??= new PipelineFeasibility(this);
+			RefFirstServiceVisit(queue, law, buildable, snapshot.OpeningActive);
 			pipelineFeasibility.Begin(queue, buildable, power, law, snapshot);
 			ChoicePart(BbChoicePart.Observers);
 			OfferedCollect(snapshot); // bb_skip, DEV only
 			RefusalsCollect(snapshot); // bb_decide_row, DEV only
 			ChoicePart(BbChoicePart.Plan);
 			crawlProbeRefused = null; // CRAWL-FIX-E X6: a probe refusal belongs to this sweep only
-			PrepareTechTurn(snapshot, buildable);
+			PrepareTechTurn(queue, snapshot, buildable, power);
 			var pick = BaseBuildPlanCA.Plan(snapshot, pipelineFeasibility, BotRng.For(player, nameof(BaseBuilderQueueManagerCA)));
+			ChoicePart(BbChoicePart.Plan); // the last stage ends here
 			FinishTechTurn(snapshot);
 			ChoicePart(BbChoicePart.Observers);
 			SkipsObserved(buildable, snapshot, pick); // bb_skip, DEV only
 			S8FallthroughObserved(snapshot, pick); // bb_s8_rejected_fallthrough, DEV only
 			DecideObserved(snapshot, pick); // bb_decide_row, DEV only
+			RollObserved(queue, snapshot, pick); // ROLL-BUILDABLE-01, DEV only
 			ChoicePart(BbChoicePart.Rest);
 			S8HoldUpdate(snapshot, pick); // bb_s8_cash_hold
 			var pickName = pick.Name;
@@ -154,7 +167,7 @@ namespace OpenRA.Mods.CA.Traits
 				baseBuilder.LogPowerPick(queue, item, pickStage, pickCandidate, load, powerAdmitted);
 #endif
 			ChoicePart(BbChoicePart.Rest);
-			if (!powerAdmitted)
+			if (!powerAdmitted || RefFirstServiceBlocks(item, pickStage, snapshot.DefenceThreatSeen, pickCandidate != null && pickCandidate != pickName))
 				return false;
 
 			CrawlProbeSettle(law, item.Name); // X6: another item took the lane = the exhausted target parks; the K1 link = no park
@@ -164,7 +177,7 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 			PickObserved(item.Name, pickStage, pickCandidate, snapshot.Bank);
 			ChoicePart(BbChoicePart.Rest);
-			if (!AdmitPlanned(bot, queue, item))
+			if (!AdmitPlanned(bot, queue, item, pickStage, snapshot.DefenceThreatSeen, pickCandidate != null && pickCandidate != pickName))
 				return false;
 
 			if (load != null)
@@ -173,6 +186,9 @@ namespace OpenRA.Mods.CA.Traits
 			// c6: only the admitted S8 candidate moves the cycle (the stage source is a query); the production type tried, also when A5 built the power plant instead.
 			if (pickStage == BaseBuildStage.S8ProductionCycle)
 				lastCycledProduction = pickCandidate;
+
+			if (pickStage == BaseBuildStage.S5CoreOnce && load != null && baseBuilder.BuildForwardOn)
+				baseBuilder.BuildForwardStarted(load.Name, RefineryLearn.Resolve(CrawlKnobs(), "bb.power_relief_retry_ticks", 750, 250, 2250));
 
 #if CAMEO_DEV_LOGGING
 			if (pickStage == BaseBuildStage.S1Power && load == null && ReferenceEquals(item, hardFloorPlant))
@@ -248,6 +264,10 @@ namespace OpenRA.Mods.CA.Traits
 				staticValuesResolved = true;
 			}
 
+			pipelineBuildableNames.Clear();
+			foreach (var a in buildable)
+				pipelineBuildableNames.Add(a.Name);
+
 			var armyValues = staticValues != null && MobileStaticRatioCA.MeasureUsable(staticValues.HasSnapshot, staticValues.SnapshotTick, now);
 			var s = new BaseBuildSnapshot
 			{
@@ -265,7 +285,7 @@ namespace OpenRA.Mods.CA.Traits
 				HasArmyValues = armyValues,
 				MobileValue = armyValues ? staticValues.MobileValue : 0,
 				StaticDefenceValue = armyValues ? StaticDefenceValue(now) : 0,
-				Buildable = buildable.Select(a => a.Name).ToList(),
+				Buildable = pipelineBuildableNames,
 				HasPowerManager = playerPower != null,
 				ExcessPower = EmergencyExcess(),
 				PowerMargin = minimumExcessPower,
@@ -277,6 +297,7 @@ namespace OpenRA.Mods.CA.Traits
 				Fractions = b.BuildingFractions,
 				BuildingCount = playerBuildings.Length,
 				FractionMilli = FractionMilli,
+				OrderMilli = OrderMilli,
 				IntervalActive = name => b.BuildingIntervals != null && b.BuildingIntervals.ContainsKey(name) && activeBuildingIntervals.ContainsKey(name),
 				CoreOnceListedOnly = baseBuilder.BuildAllListedArmed,
 				S8RejectedFallthrough = baseBuilder.S8RejectedFallthroughArmed,
@@ -325,7 +346,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (OpeningStepOn && !s.DefenceQueue && now < b.OpeningStandardMaxTicks
 				&& OwnedOrQueuedCount(b.ConstructionYardTypes) <= 1 && !(law != null && law.WantedFrontDefence != null))
 			{
-				var airRole = new HashSet<string>(b.ProductionTypes.Except(b.BarracksTypes).Except(b.VehiclesFactoryTypes).Except(b.NavalProductionTypes));
+				var airRole = pipelineAirRole ??= new HashSet<string>(b.ProductionTypes.Except(b.BarracksTypes).Except(b.VehiclesFactoryTypes).Except(b.NavalProductionTypes));
 				s.OpeningActive = true;
 				s.OpeningOrder = BaseFix01CA.StandardOrder(b.OpeningSecondBarracksFirstFactions.Contains(player.Faction.InternalName));
 				s.OpeningStatus = role => PipelineOpeningStatus(role, queue, buildable, power, airRole);
@@ -529,7 +550,17 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool PipelineFeasible(ProductionQueue queue, HashSet<string> buildableNames, ActorInfo power, BaseBuildSnapshot s, BaseBuildCandidate c, out string admitted)
 		{
+#if CAMEO_DEV_LOGGING
+			using var planStep = BbPlanScope.Step(baseBuilder.BbSpikeActive, c.Stage, BbPlanScope.Test);
+#endif
 			var feasible = PipelineFeasibleCore(queue, buildableNames, power, s, c, out admitted, out var cashCost);
+			RefFirstServiceFeasible(queue, c, admitted, cashCost, s.Bank);
+			if (feasible && RefFirstServiceBlocks(world.Map.Rules.Actors[admitted], c.Stage, s.DefenceThreatSeen, c.Name != admitted))
+			{
+				NoteFailedTest(c.Name, "first_service_budget");
+				admitted = null;
+				feasible = false;
+			}
 #if CAMEO_DEV_LOGGING
 			if (!feasible && s.TechChecking == c.Name)
 				s.TechSkip(c.Name, cashCost > 0 ? "cash" : "feasibility");
@@ -575,6 +606,12 @@ namespace OpenRA.Mods.CA.Traits
 				&& relief.TraitInfos<PowerInfo>().Where(i => i.EnabledByDefault).Sum(p => p.Amount) > 0
 				&& !RefLossRefineryFirst(queue, info))
 			{
+				if (c.Stage == BaseBuildStage.S5CoreOnce && baseBuilder.BuildForwardHold(info.Name))
+				{
+					NoteFailedTest(c.Name, "a5_relief_hold");
+					return false;
+				}
+
 				NoteFailedTest(c.Name, "a5_relief_basic");
 				if (!PipelineBasicFeasible(buildableNames, s, relief))
 					return false;
@@ -872,6 +909,9 @@ namespace OpenRA.Mods.CA.Traits
 		// candidate's stage, null = the QUEUE-BUSY rescue. Row off (or this queue's rescue off) = master's claim.
 		bool PipelineTryClaim(ProductionQueue queue, IBotExpansionTargetProvider law, string admitted, BaseBuildStage? stage = null)
 		{
+#if CAMEO_DEV_LOGGING
+			using var planStep = BbPlanScope.Step(baseBuilder.BbSpikeActive, stage ?? BaseBuildStage.None, BbPlanScope.Commit);
+#endif
 			if (law == null)
 				return true;
 
@@ -905,7 +945,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		// The admitted start: the same tail as TickQueue's admission (order, storage observation, ratio record, share bookkeeping, producer order,
 		// sweep cost, in-flight count, interval). The only place the planned path writes state besides the A7 claim. Keep in step with TickQueue.
-		bool AdmitPlanned(IBot bot, ProductionQueue queue, ActorInfo item)
+		bool AdmitPlanned(IBot bot, ProductionQueue queue, ActorInfo item, BaseBuildStage stage = BaseBuildStage.None, bool defenceThreat = false, bool powerRelief = false)
 		{
 			// The planner checks the actual pick before settling the probe. ExpYardP1 checks its stricter
 			// no-recovery rule before handoff. Do not charge a second power margin at emission.
@@ -922,7 +962,8 @@ namespace OpenRA.Mods.CA.Traits
 				: null;
 			baseBuilder.HardFloorNoteOrder(queue, item);
 			var produceOrder = Order.StartProduction(queue.Actor, item.Name, 1);
-			var observer = baseBuilder.TrackStart(queue, item, produceOrder, storageReservation);
+			var firstService = RefFirstServiceForStart(queue, item);
+			var observer = baseBuilder.TrackStart(queue, item, produceOrder, storageReservation, firstService);
 			if (observer == null || !(bot is IBotOrderTracking tracking && tracking.QueueOrderTracked(produceOrder, observer)))
 			{
 				baseBuilder.UntrackedStart(produceOrder);
@@ -931,6 +972,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (storageReservation != null)
 				baseBuilder.StorageObservation.NoteEmitted(storageReservation, world.WorldTick);
+
+			if (baseBuilder.RefFirstServiceArmed)
+				baseBuilder.FirstServiceStarted(baseBuilder.Info.RefineryTypes.Contains(item.Name), RefFirstServiceCounted(item, stage, defenceThreat, powerRelief));
 
 			queuedAt[queue.Actor.ActorID] = (item.Name, world.WorldTick);
 			baseBuilder.RefineryLawProvider()?.NoteCrawlLinkOrdered(queue.Actor, item.Name); // D5: the order uses the planner's admission (one link per admission)
@@ -981,9 +1025,18 @@ namespace OpenRA.Mods.CA.Traits
 				buildableNames.Clear();
 				foreach (var a in buildable)
 					buildableNames.Add(a.Name);
+				snapshot.RollBuildable = qm.RollBuildableOn ? buildableNames : null; // ROLL-BUILDABLE-01 (row roll_buildable_01)
 			}
 
-			public bool StageAdmits(BaseBuildCandidate candidate) => qm.PipelineStageAdmits(queue, buildableNames, candidate); // c5: S9, S10 (Pipeline01Defence.cs)
+			public bool StageAdmits(BaseBuildCandidate candidate)
+			{
+				var admits = qm.PipelineStageAdmits(queue, buildableNames, candidate);
+				if (!admits && candidate.Stage == BaseBuildStage.S2ExpansionRefinery
+					&& qm.baseBuilder.Info.RefineryTypes.Contains(candidate.Name))
+					qm.RefFirstServiceS2Outcome(queue, null);
+
+				return admits;
+			}
 
 			public bool Feasible(BaseBuildCandidate candidate, out string admitted) =>
 				qm.PipelineFeasible(queue, buildableNames, power, snapshot, candidate, out admitted);
@@ -992,6 +1045,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			public bool CashOnlyBlocked(BaseBuildCandidate candidate, int minBankPercent) =>
 				qm.PipelineCashOnly(queue, buildableNames, power, snapshot, candidate, minBankPercent);
+
+#if CAMEO_DEV_LOGGING
+			public void StageEntered(BaseBuildStage stage) => qm.baseBuilder.BbSpikeActive?.PlanMark(BbPlanScope.Cell(stage, BbPlanScope.Offer));
+#endif
 		}
 	}
 }

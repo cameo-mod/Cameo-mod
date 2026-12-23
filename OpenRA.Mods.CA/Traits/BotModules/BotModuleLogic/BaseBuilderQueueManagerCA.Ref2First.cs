@@ -190,10 +190,15 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>True = this NEW start is not offered now: a radar provider (row ref2_before_radar) or a 2nd or later production building (row ref2_before_prod2) while ref2 is due.</summary>
-		bool Ref2Holds(ActorInfo info, Func<string, bool> buildable)
+		bool Ref2Holds(ActorInfo info, Func<string, bool> buildable, bool observe = false)
 		{
 			// OPENING-ALL-FACTIONS-01: the opening ban is a new-start hold too; the three admission paths ask it here.
 			if (OpeningBanHolds(info))
+				return true;
+
+			// REF2-FIRST-HOLD-02: with one refinery, a claimable field and a bank below the refinery price, the money stays for the refinery (own row, own exits).
+			// observe = the report path (decision log only): it repeats the decision and changes nothing.
+			if (observe ? Ref2Hold02Peek(info) : Ref2Hold02Holds(info))
 				return true;
 
 			if (!Ref2AnyArmed)

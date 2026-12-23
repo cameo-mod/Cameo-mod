@@ -265,8 +265,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var plan = Source(Dir + "BaseBuildPlanCA.cs");
 			Assert.That(plan, Does.Contain("public Func<string, int> BiasMilli;"));
-			Assert.That(plan, Does.Contain("? ModeBias.WeightedOrder(s.Fractions, s.BiasMilli, rng)"));
-			Assert.That(plan, Does.Contain(": s.Fractions.OrderBy(kv => kv.Key, StringComparer.Ordinal).Shuffle(rng);"), "the old path is unchanged");
+			Assert.That(plan, Does.Contain("? ModeBias.WeightedOrder(fractions, s.BiasMilli, rng)"));
+			Assert.That(plan, Does.Contain(": fractions.OrderBy(kv => kv.Key, StringComparer.Ordinal).Shuffle(rng);"), "the old path is unchanged");
 			Assert.That(plan, Does.Contain("milli = ModeBias.CombineMilli(milli, s.BiasMilli(name));"));
 
 			var p1 = Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01.cs");

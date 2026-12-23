@@ -91,6 +91,7 @@ namespace OpenRA.Mods.Cameo.Test
 				["AggTeam"] = 11, ["DecisionLog"] = 1, ["DefendAlly"] = 3, ["DefendTwo"] = 2, ["DutyLedger"] = 1, ["GuardLend"] = 2, ["HarassCap"] = 1, ["IdlePool"] = 4,
 				["LatePush"] = 4, ["LatePushBars"] = 2, ["LatePushP2"] = 15, ["Pipeline02"] = 13, ["PressureDirector"] = 4, ["RankEnforce"] = 9, ["Stalemate"] = 4,
 				["Stalemate01"] = 1, ["TargetPick"] = 4, ["TeamDecisionLog"] = 2, ["TeamLead"] = 23, ["V07"] = 1, ["V07Defend"] = 2, ["WaveBar"] = 1, ["WaveMin"] = 5, ["WaveMix"] = 1,
+				["GatherHoldSnapshot01"] = 2,
 				[""] = 53,
 			};
 

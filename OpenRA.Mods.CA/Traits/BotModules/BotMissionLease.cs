@@ -224,6 +224,16 @@ namespace OpenRA.Mods.CA.Traits
 				EndHeld(leases, actor, owner);
 		}
 
+		/// <summary>M2-c: queue a parting order, then renew the owner's lease for its bounded drain window.</summary>
+		public static void OrderThenPart(Action<Order> queue, IBotUnitLeases leases, Actor actor, string owner, Order order, BotLeasePurpose purpose, int ticks)
+		{
+			if (order != null)
+				queue(order);
+
+			if (!BotUnitLeases.TryClaim(leases, actor, owner, purpose, ticks))
+				EndHeld(leases, actor, owner);
+		}
+
 		/// <summary>
 		/// CONSOLIDATE-FINISH slice R6 (EXACT-TRANSFER, row lease_exact_releases; design faf5c14b section 2 as ruled by the Leader 12-09): a module takes a unit for a ride
 		/// that another module holds for a capture job. Row off = the legacy unconditional Transfer (it takes the unit from ANY holder), exactly as before.

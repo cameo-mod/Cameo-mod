@@ -755,7 +755,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Count(src, "Order.CancelProduction("), Is.EqualTo(5));
 			Assert.That(Count(src, "new Order("), Is.EqualTo(2));
 			Assert.That(Count(src, "BotRng.For("), Is.EqualTo(14));
-			Assert.That(Count(src, ".Next("), Is.EqualTo(7));
+			// EXP-REF-EARLY-SEARCH-01: ExpRefEarlySearchCA.Next moves the search cursor (7 -> 8). It is no RNG draw.
+			Assert.That(Count(src, ".Next("), Is.EqualTo(8));
 			// DEF lane removes one comment token and adds OrderedDefense notify plus PlaceBuildingVariantsInfo lookup: 28 - 1 + 2 = 29.
 			// PERF-ANNULUS-01: the advisor legal-cell list asks AdvisorCanPlace (Map.Contains and IsCellBuildable per footprint cell, the body of CanPlaceBuilding) instead of
 			// calling CanPlaceBuilding (29 -> 28). The same legality test: no order, RNG draw or production call changes.

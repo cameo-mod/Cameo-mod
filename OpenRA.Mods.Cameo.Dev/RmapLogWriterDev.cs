@@ -298,7 +298,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			var baseTypes = seat.Module.Info.EnemyBaseBuildingTypes;
 			foreach (var a in world.FindActorsInCircle(origin, radius))
 			{
-				if (a.Owner.RelationshipWith(seat.Player) != PlayerRelationship.Enemy)
+				// The assigned stance: at game over the seat is decided, RelationshipWith answers Ally for every owner and the last rows would count no enemy.
+				if (!a.Owner.EnemyPlayersMask.Overlaps(seat.Player.PlayerMask))
 					continue;
 
 				if (baseTypes.Contains(a.Info.Name))

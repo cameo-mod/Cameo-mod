@@ -258,6 +258,10 @@ namespace OpenRA.Mods.CA.Traits
 					if (maxUnitValue > 0 && m.UnitValue(a) > maxUnitValue)
 						continue;
 
+					if (category == PressureUnitCategory.Any && m.tankSneakPlay != null && playId == m.tankSneakPlay.Id &&
+						!m.tankSneakPlay.AcceptRaidUnit(a, room, picked.Count))
+						continue;
+
 					var unitValue = m.UnitValue(a);
 					if (unitValue > room)
 						continue;

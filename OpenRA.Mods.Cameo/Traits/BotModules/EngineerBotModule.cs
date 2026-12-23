@@ -659,7 +659,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var rear = SneakRearAnchor(lane, destination);
 			var lethal = rear.HasValue ? SneakKnownLethal(destination) : null;
 			var route = lethal != null ? SafeRoute(mover, target, "gate", rear, lethal) : null;
+#if CAMEO_DEV_LOGGING
+			if (!ObserveSneakGate(mover, target, route, 0, destination, route == null ? -1 : ExposedLimitNow(), lethal, "handoff"))
+#else
 			if (route == null || !SneakRouteAccepts(route, 0, destination, Info.ApproachCells, ExposedLimitNow(), sneakManager.EngineerSneakExposure, lethal))
+#endif
 				return RefuseSneakHandoff(mover, target, destination, "route_refused");
 
 			var points = SneakWaypoints(route, Info.RouteWaypointSpacing, Info.ApproachCells, destination);
@@ -1444,12 +1448,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			engPhases.Next("drop");
 			engDropScanTicks = 0;
 			engDropTries = 0;
+			BeginDropSplit();
 #endif
 			// ENGDROP: before the ordinary capture planning, so a drop takes its crew first (A commits before B).
 			if (dropStarted && UsesDropScheduler)
 				RunDropScheduler(bot, visitTick);
 
 #if CAMEO_DEV_LOGGING
+			EndDropSplit();
 			engPhases.Next("capture");
 #endif
 			if (captureTicks.TryFire(BotVisitClock.Of(bot)))
@@ -1477,7 +1483,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (dropRecheck.Ready(visitTick))
 			{
 				dropRecheck.Start(visitTick, Info.DropRiskRecheckTicks);
+#if CAMEO_DEV_LOGGING
+				DropMark(DropPart.Recheck);
+#endif
 				RecheckDropRuns(bot);
+#if CAMEO_DEV_LOGGING
+				DropMark(DropPart.Rest);
+#endif
 			}
 
 			var tiers = DropTiers;
@@ -1637,9 +1649,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// unit, and the release is then a no-op for us.
 		void PartOrder(IBot bot, IBotUnitLeases leases, Actor a, Order order, BotLeasePurpose purpose)
 		{
-			bot.QueueOrder(order);
-			if (!BotUnitLeases.TryClaim(leases, a, LeaseOwner, purpose, Info.PartingLeaseTicks))
-				BotMissionLease.EndHeld(leases, a, LeaseOwner);
+			BotMissionLease.OrderThenPart(bot.QueueOrder, leases, a, LeaseOwner, order, purpose, Info.PartingLeaseTicks);
 		}
 
 		bool PartingLeaseOn => Info.PartingLease;
@@ -1654,8 +1664,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (job.FromSneak)
 			{
 				var lethal = SneakKnownLethal(target.Location);
+#if CAMEO_DEV_LOGGING
+				if (lethal != null && ObserveSneakGate(a, target, job.Route, NearestRouteCell(job.Route, a.Location),
+					target.Location, ExposedLimitNow(), lethal, "recheck"))
+#else
 				if (lethal != null && SneakRouteAccepts(job.Route, NearestRouteCell(job.Route, a.Location), target.Location,
 					Info.ApproachCells, ExposedLimitNow(), sneakManager.EngineerSneakExposure, lethal))
+#endif
 					return false;
 
 				return PullBackCapture(bot, leases, a, job, "sneak_route_exposed");
@@ -2555,6 +2570,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var leases = BotUnitLeases.Of(player);
 #if CAMEO_DEV_LOGGING
+			DropMark(DropPart.Scan);
 			var dropScanStart = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
 			var capturers = world.ActorsHavingTrait<Captures>()
@@ -2571,6 +2587,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 			// ENG-CAPTURE-PERF-01: the module's own share of a drop visit (crew, targets, guard test); the rest of sub_drop_us is the tries, that is the transport provider.
 			engDropScanTicks += System.Diagnostics.Stopwatch.GetTimestamp() - dropScanStart;
+			engDropPool += pool.Count;
+			DropMark(DropPart.Filter);
 #endif
 			if (pool.Count == 0)
 				return false;
@@ -2594,6 +2612,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var crew = capturers.OrderBy(c => (c.CenterPosition - first.CenterPosition).LengthSquared).ThenBy(c => c.ActorID).ToList();
 #if CAMEO_DEV_LOGGING
+				DropMark(DropPart.Rest);
 				engDropTries++;
 				if (opportunity)
 					opportunityTries++;
@@ -2615,6 +2634,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 				else if (TryTransportRun(bot, leases, crew, first, pool, provider) > 0)
 					return true;
+
+#if CAMEO_DEV_LOGGING
+				DropMark(DropPart.Filter);
+#endif
 			}
 
 			return false;
@@ -2637,15 +2660,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			dropPlanTick[target.ActorID] = Math.Max(1, world.WorldTick);
 
+#if CAMEO_DEV_LOGGING
+			DropMark(DropPart.Area);
+#endif
 			var constraints = BuildDropConstraints();
+#if CAMEO_DEV_LOGGING
+			if (constraints != null)
+				DropMark(DropPart.Plan);
+#endif
 			if (constraints == null || !provider.TryPlanCaptureRoute([crew[0]], [target], constraints, out var journey))
 				return false;
 
+#if CAMEO_DEV_LOGGING
+			DropMark(DropPart.Area);
+#endif
 			var samples = VisibilityStamps.SampleRoute(journey, Info.DropRouteSamples);
 			AreaMemory.Observe(target.Location, AvoidanceCells, samples, world.WorldTick);
 			if (!DropArea(target, samples).Undefended)
 				return false;
 
+#if CAMEO_DEV_LOGGING
+			DropMark(DropPart.Rest);
+#endif
 			return TryTransportRun(bot, leases, crew, target, [target], provider, allowProduction: false, constraints, opportunity: true, samples, journey) > 0;
 		}
 
@@ -2734,17 +2770,30 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// ENGDROP: Trigger A asks the side-effect-free readiness first; only a ready run reaches the commit request.
 			string runId = null;
-			if (passengers.Count == 0 || bindBroken || (opportunity && !provider.CanStartCaptureRun(passengers, targets, constraints ?? DropConstraints.None))
+			if (passengers.Count == 0 || bindBroken
+#if CAMEO_DEV_LOGGING
+				|| (opportunity && DropMark(DropPart.Ready))
+#endif
+				|| (opportunity && !provider.CanStartCaptureRun(passengers, targets, constraints ?? DropConstraints.None))
+#if CAMEO_DEV_LOGGING
+				|| DropMark(DropPart.Commit)
+#endif
 				|| !(constraints != null
 					? provider.TryRequestConstrainedCaptureRun(bot, passengers, targets, constraints, allowProduction, opportunity ? vettedRoute : null, out runId)
 					: provider.TryRequestCaptureRun(bot, passengers, targets)))
 			{
+#if CAMEO_DEV_LOGGING
+				DropMark(DropPart.Rest);
+#endif
 				foreach (var p in passengers)
 					BotMissionLease.EndHeld(leases, p, LeaseOwner);
 
 				return 0;
 			}
 
+#if CAMEO_DEV_LOGGING
+			DropMark(DropPart.Rest);
+#endif
 			var tick = world.WorldTick;
 			for (var k = 0; k < passengers.Count; k++)
 			{
@@ -3093,7 +3142,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			var exposed = ExposedCells(route.Select(c => (c, Danger(capturer, c))), target.Location, Info.ApproachCells);
+#if CAMEO_DEV_LOGGING
+			var shadowLimit = ExposedLimitNow();
+			ObserveRouteGate(capturer, target, route, exposed, shadowLimit);
+			if (exposed > shadowLimit)
+#else
 			if (exposed > ExposedLimitNow())
+#endif
 			{
 				UnsafeRoutes++;
 #if CAMEO_DEV_LOGGING

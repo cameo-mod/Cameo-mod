@@ -261,8 +261,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool FieldHasResources(HarvIncomeEdgeCA.Field field)
 		{
+			var known = KnownOre();
 			foreach (var c in field.Cells)
-				if (resourceTypesByCell.ContainsKey(c))
+				if (known == null || player.Shroud.IsVisible(c) ? resourceTypesByCell.ContainsKey(c) : known.HasOreAt(c))
 					return true;
 
 			return false;

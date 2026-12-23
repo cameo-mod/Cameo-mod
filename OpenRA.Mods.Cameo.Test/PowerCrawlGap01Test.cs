@@ -150,7 +150,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(update, Is.GreaterThanOrEqualTo(0));
 			Assert.That(planner.IndexOf("crawlPowerWait = CrawlPowerWait.Publish(", StringComparison.Ordinal), Is.GreaterThan(update));
 			Assert.That(stages, Does.Contain("WaitingCrawlPower?.Load == pick)"));
-			var commit = pipeline.IndexOf("if (!AdmitPlanned(bot, queue, item))", StringComparison.Ordinal);
+			var commit = pipeline.IndexOf("if (!AdmitPlanned(bot, queue, item, pickStage, snapshot.DefenceThreatSeen, pickCandidate != null && pickCandidate != pickName))", StringComparison.Ordinal);
 			Assert.That(commit, Is.GreaterThanOrEqualTo(0));
 			Assert.That(pipeline.IndexOf("NotePlantOrdered(load, baseBuilder.PlayerPower.PowerProvided)", StringComparison.Ordinal), Is.GreaterThan(commit));
 			Assert.That(admission, Does.Contain("crawlPowerWait = null;"));

@@ -21,7 +21,7 @@ namespace OpenRA.Mods.CA.Traits
 	/// <summary>
 	/// CRAWL-HOLD-01 (USER: every non-fragile building advances the crawl; Orchestrator 12-22; row crawl_hold_01; game 3 trace): the pure rules.
 	/// A blocked crawl search keeps the READY building until the READY watchdog ends the wait, one placement order is in flight per item, and the
-	/// wait ends at the legal cell nearest the crawl aim. No world access and no random draw in this class.
+	/// wait ends at a ranked cell, then the nearest legal fallback. No world access and no random draw in this class.
 	/// </summary>
 	public static class CrawlHoldCA
 	{
@@ -103,6 +103,8 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>The cursor after a found cell: back to the nearest cell once per item (its order may not land), after that on from where it was.</summary>
 		public static int Resume(bool rewound, int next) => rewound ? next : 0;
 
+		public static bool UseRank(int rank, bool depot) => rank < 2 || (depot && rank == 2);
+
 		public static bool OrdersSpent(int orders) => orders >= MaxNearestOrders;
 	}
 
@@ -111,6 +113,8 @@ namespace OpenRA.Mods.CA.Traits
 		sealed class CrawlHoldState
 		{
 			public bool Rotate;
+			public bool RankTried;
+			public CPos? CleanRankTwo;
 			public int OrderedAt = -1;
 			public CPos OrderedCell;
 			public ActorInfo Ordered;
@@ -154,6 +158,9 @@ namespace OpenRA.Mods.CA.Traits
 		bool TryCrawlHoldNearest(IBot bot, ProductionQueue queue, ProductionItem item, ActorInfo actor, string orderString, out bool active)
 		{
 			active = false;
+			if (TryBuildForward(bot, queue, item, actor, orderString, out active))
+				return true;
+
 			if (!item.Done || !CrawlHoldApplies(actor) || !CrawlHoldWaitEnded(item))
 				return false;
 
@@ -179,6 +186,34 @@ namespace OpenRA.Mods.CA.Traits
 				return true;
 			}
 
+			// Both the ready and the pending lane enter here. Use a fresh domain, not an expired spread cursor.
+			if (!state.RankTried)
+			{
+				CPos? choice = null;
+				var variant = 0;
+				var source = "native";
+				var more = RankReady(queue, item, actor, false, false, ref choice, ref variant, ref source, out var ranked, holdRank: true);
+				state.RankTried = !more;
+				if (ranked && choice is CPos picked)
+				{
+					var isLink = baseBuilder.RefineryLawProvider()?.WantedLinkBuilding == actor.Name;
+					var rank = frame.Evaluate(bi, picked, out _, out _, isLink);
+					if (CrawlHoldCA.UseRank(rank, baseBuilder.IsRepairDepot(actor)))
+					{
+						state.Orders++;
+						return PlaceHeldCell(bot, queue, item, actor, orderString, picked, true, out active);
+					}
+
+					if (rank == 2 && PreferUnlost(actor) && !LostHere(picked))
+						state.CleanRankTwo = picked;
+				}
+
+				KeepPendingAnywhere(queue, item, BuildingType.Building);
+				CrawlHoldLog(more ? "rank_deferred" : "rank_miss", item, choice, true);
+				CrawlHoldHeld(queue, item);
+				return true;
+			}
+
 			// One step per manager per tick, the same grant as the whole-area search.
 			NotePlaceAnywhereStep();
 			if (state.Cells == null)
@@ -190,13 +225,19 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var link = baseBuilder.RefineryLawProvider()?.WantedLinkBuilding == actor.Name;
-			var step = CrawlHoldCA.Scan(state.Cells, state.Next, CrawlGrant(),
-				cell => EngineLegal(cell, actor, bi, queue.Actor)
-					&& !baseBuilder.PlacementMasked(actor.Name, cell)
-					&& SpaceGapOk(actor, bi, cell)
-					&& frame.Evaluate(bi, cell, out _, out _, link) != 3,
-				LostHere);
+			bool LegalNear(CPos cell) => EngineLegal(cell, actor, bi, queue.Actor)
+				&& !baseBuilder.PlacementMasked(actor.Name, cell)
+				&& SpaceGapOk(actor, bi, cell)
+				&& frame.Evaluate(bi, cell, out _, out _, link) != 3;
+
+			var step = CrawlHoldCA.Scan(state.Cells, state.Next, CrawlGrant(), LegalNear, LostHere);
 			state.Next = step.Next;
+			if (state.CleanRankTwo is CPos kept && (step.Found != null || state.Next >= state.Cells.Length) && LostCellLinkCA.UseKept(step.Found, kept, LegalNear, LostHere))
+			{
+				state.CleanRankTwo = null;
+				state.Orders++;
+				return PlaceHeldCell(bot, queue, item, actor, orderString, kept, true, out active);
+			}
 
 			if (step.Found is not CPos near)
 			{
@@ -216,15 +257,20 @@ namespace OpenRA.Mods.CA.Traits
 			state.Next = CrawlHoldCA.Resume(state.Rewound, step.Next);
 			state.Rewound = true;
 			state.Orders++;
+			return PlaceHeldCell(bot, queue, item, actor, orderString, near, false, out active);
+		}
+
+		bool PlaceHeldCell(IBot bot, ProductionQueue queue, ProductionItem item, ActorInfo actor, string orderString, CPos near, bool ranked, out bool active)
+		{
 			DropPendingAnywhere(queue);
 			PlaceAnywhereReset();
 			lastFrontBackPick = null;
 			demandAdvisedDefense = false;
-			CrawlHoldLog("nearest_cell", item, near, true);
+			CrawlHoldLog(ranked ? "rank_cell" : "nearest_cell", item, near, true);
 			crawlHoldPlacing = true;
 			try
 			{
-				active = FinishReadyPlacement(bot, queue, item, actor, null, BuildingType.Building, near, 0, orderString, false, false, 0, false);
+				active = FinishReadyPlacement(bot, queue, item, actor, null, BuildingType.Building, near, 0, orderString, false, false, 0, false, rankedHold: ranked);
 			}
 			finally
 			{

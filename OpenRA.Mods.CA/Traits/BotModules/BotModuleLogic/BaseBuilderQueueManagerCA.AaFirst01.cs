@@ -22,7 +22,7 @@ namespace OpenRA.Mods.CA.Traits
 		bool aaFirstKnobsResolved;
 
 		/// <summary>The anti-air types S9 offers first; empty when the row is off, no enemy aircraft were seen, or the own count has reached the learned need.</summary>
-		string[] AaFirstNames(HashSet<string> buildableNames)
+		string[] AaFirstNames(HashSet<string> buildableNames, bool pastHold = false)
 		{
 			if (!baseBuilder.AaFirstArmed || ablateAaFirst.Off(player, AblationIds.AaFirst01))
 				return [];
@@ -55,7 +55,8 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var need = RefineryLearn.Resolve(aaFirstKnobs, AaFirstCA.NeedKnob, AaFirstCA.PriorNeed, AaFirstCA.MinNeed, AaFirstCA.MaxNeed);
-			return AaFirstCA.First(buildable, ownedDedicated, ownedHitsAir, need);
+			// AA-SEEN-AIR-01 (row aa_seen_air_01): the need grows with the enemy air value seen; unchanged when that row is off.
+			return AaFirstCA.First(buildable, ownedDedicated, ownedHitsAir, AaSeenNeed(need, buildable, pastHold));
 		}
 
 		AaFirstCA.Defence AaFirstDefenceOf(string name) =>

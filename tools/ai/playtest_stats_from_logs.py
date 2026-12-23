@@ -91,7 +91,7 @@ def read_channel(path):
                 health.reject_unknown_fields(row, health.PLAYER_EVENT_V1_FIELDS, "player-event v1")
                 known_kinds = health.PLAYER_EVENT_KINDS
             elif version == 2:
-                health.reject_unknown_fields(row, health.PLAYER_EVENT_V2_FIELDS, "player-event v2")
+                health.reject_unknown_fields(row, health.v2_field_set(row.get("kind")), "player-event v2")
                 known_kinds = health.PLAYER_EVENT_V2_KINDS
             else:
                 raise health.EvidenceError("unsupported player-event version")
@@ -103,6 +103,8 @@ def read_channel(path):
             kind = row.get("kind")
             if kind not in known_kinds:
                 raise health.EvidenceError(f"unsupported player-event kind: {kind}")
+            if kind == "attack_contact":
+                health.validate_attack_contact_shape(row)
             events[row.get("seat")][kind] += 1
             if kind == "first_unit_enemy_territory":
                 events[row["seat"]]["first_contact_tick"] = row["tick"]

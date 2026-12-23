@@ -65,7 +65,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[TestCase("baseBuilder.PowerAllowsPick(", "Rest")]
 		[TestCase("baseBuilder.LogPowerPick(", "Observers")]
 		[TestCase("PickObserved(item.Name", "Observers")]
-		[TestCase("AdmitPlanned(bot, queue, item)", "Rest")]
+		[TestCase("AdmitPlanned(bot, queue, item, pickStage, snapshot.DefenceThreatSeen, pickCandidate != null && pickCandidate != pickName)", "Rest")]
 		public void EveryStageOfThePlannerIsTimedInItsPart(string call, string part) =>
 			Assert.That(PartAt(Planned(), call), Is.EqualTo(part));
 
@@ -87,7 +87,44 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(probe, Does.Contain("choice_rest_us={row.ChoiceUs - row.ListUs - row.SnapshotUs - row.PlanUs - row.RescueUs - row.ObserversUs}\");"));
 		}
 
+		// DEFENCE-CHOICE-SPLIT-01: the plan part is reported per planner stage, and the stage with the most time by what it did.
+		[Test]
+		public void ThePlanPartIsSplitByStageAndEveryMarkIsDevOnly()
+		{
+			var plan = Source("BaseBuildPlanCA.cs");
+			Assert.That(plan, Does.Contain("NoteStage(feasibility, stage);\n\t\t\t\tif (refusals != null)"), "the mark is the first thing of a stage");
+			Assert.That(plan, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tstatic void NoteStage("));
+
+			var manager = Source("BaseBuilderQueueManagerCA.Pipeline01.cs");
+			var defence = Source("BaseBuilderQueueManagerCA.Pipeline01Defence.cs");
+			foreach (var (source, method, kind) in new[]
+			{
+				(manager, "bool PipelineFeasible(", "c.Stage, BbPlanScope.Test"),
+				(manager, "bool PipelineTryClaim(", "stage ?? BaseBuildStage.None, BbPlanScope.Commit"),
+				(defence, "bool PipelineStageAdmits(", "candidate.Stage, BbPlanScope.Admit")
+			})
+			{
+				var body = source[source.IndexOf(method, StringComparison.Ordinal)..];
+				var open = body.IndexOf("\t\t{\n", StringComparison.Ordinal) + 4;
+				Assert.That(body[open..], Does.StartWith(
+					"#if CAMEO_DEV_LOGGING\n\t\t\tusing var planStep = BbPlanScope.Step(baseBuilder.BbSpikeActive, " + kind + ");\n#endif\n"), method);
+			}
+
+			Assert.That(Planned(), Does.Contain("nameof(BaseBuilderQueueManagerCA)));\n\t\t\tChoicePart(BbChoicePart.Plan);"), "the last stage ends with the walk");
+
+			var probe = Source("BaseBuilderBotModuleCA.BbSweepSplit.cs");
+			Assert.That(probe, Does.Contain("if (currentStep == BbStep.ChoicePlan)\n\t\t\t\tplanCellTicks[openQueue * PlanCells + planCell] += elapsed;"),
+				"only plan time is counted, so the stages add up to choice_plan_us");
+			Assert.That(probe, Does.Contain("choice_plan_us={row.PlanUs} {row.Stages} choice_rescue_us="));
+		}
+
 #if CAMEO_DEV_LOGGING
+		[Test]
+		public void EveryPlannerStageHasItsOwnCells()
+		{
+			Assert.That(Enum.GetValues<BaseBuildStage>().Max(s => (int)s) + 1, Is.EqualTo(BbSpikeVisitProbe.PlanStages));
+		}
+
 		[Test]
 		public void EveryStepHasItsOwnPlaceInTheQueueRecord()
 		{

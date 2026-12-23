@@ -111,7 +111,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			ref var t = ref c.Tallies[i];
 			t.Production |= kind;
-			if (info.HasTraitInfo<RefineryInfo>())
+			if (CountsAsFieldRefinery(info))
 				t.Refinery = true;
 
 			// K2: the friendly defence value is read through the one published accessor only.

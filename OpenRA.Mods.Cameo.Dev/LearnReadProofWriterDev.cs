@@ -37,6 +37,23 @@ namespace OpenRA.Mods.Cameo.Traits
 		AiQueuedJsonlWriter writer;
 		string uid;
 		bool done;
+		internal readonly AiLogStreamReceipt StreamReceipt = new();
+		StringBuilder expected = new();
+		internal string TakeProof()
+		{
+			var text = expected.ToString();
+			expected = null;
+			return text;
+		}
+
+		internal int ProofRows { get; private set; }
+		internal bool EndComplete { get; private set; }
+
+		void WriteProof(string line)
+		{
+			if (writer.TryWrite(line))
+				expected.Append(line).Append('\n');
+		}
 
 		// LEARN-READ-END-GAP-01: the bot seats are fixed once at load. The end phase reads this list and does not re-test
 		// Player.Spectating, which is true for any player with a decided WinState, so every end row used to be skipped.
@@ -47,6 +64,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			public string Seat;
 			public LearnAllBotModule Module;
 		}
+
+		// FIFTH-SCOPE-SHADOW-01: the player actor of every bot seat, in the order of botSeats. Read once, at game end, for the map row.
+		readonly List<Actor> botPlayerActors = new List<Actor>();
 
 		void IWorldLoaded.WorldLoaded(World world, WorldRenderer renderer)
 		{
@@ -62,7 +82,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			try
 			{
-				writer = new AiQueuedJsonlWriter("learn_read_proof_" + uid + ".jsonl", "learn_read_proof");
+				writer = new AiQueuedJsonlWriter("learn_read_proof_" + uid + ".jsonl", "learn_read_proof", receipt: StreamReceipt);
 				CaptureBotSeats(world);
 				WritePhase(world, "load");
 				writer.Flush(world.WorldTick);
@@ -89,7 +109,14 @@ namespace OpenRA.Mods.Cameo.Traits
 				// final record and drain again. A refusal, a worker failure or an incomplete drain is logged, never silent.
 				writer.BeginTerminal(world.WorldTick);
 				WritePhase(world, "end");
+
+				// The end rows are handed over before the map row is tried: a refused map row marks the writer failed, and a failed writer drops its batch.
+				writer.Flush(world.WorldTick, finalRecord: true);
+				WriteMapRow(world);
 				writer.EndTerminal(world.WorldTick);
+				ProofRows = writer.Records;
+				EndComplete = writer.Complete;
+				StreamReceipt.Seal();
 				if (!writer.Complete)
 					Log.Write("debug", "WARNING learn_read_proof: end phase incomplete: records=" + writer.Records + ", failed=" + writer.Failed);
 
@@ -116,6 +143,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		void CaptureBotSeats(World world)
 		{
 			botSeats.Clear();
+			botPlayerActors.Clear();
 			foreach (var p in world.Players)
 			{
 				if (!(p.IsBot && !p.NonCombatant && !p.Spectating))
@@ -124,6 +152,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				// Join keys of the exposure record (Sonnet R1): game_id = the same uid, seat = LearnAllExposure.SeatId (0-based player index).
 				var seat = LearnAllExposure.SeatId(Array.IndexOf(world.Players, p));
 				botSeats.Add(new BotSeat { Seat = seat, Module = p.PlayerActor.TraitsImplementing<LearnAllBotModule>().FirstOrDefault() });
+				botPlayerActors.Add(p.PlayerActor);
 			}
 		}
 
@@ -135,7 +164,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				var seat = entry.Seat;
 				if (module == null)
 				{
-					writer.TryWrite(SeatRow(world, phase, seat, null, 0, 0));
+					WriteProof(SeatRow(world, phase, seat, null, 0, 0));
 					continue;
 				}
 
@@ -151,13 +180,13 @@ namespace OpenRA.Mods.Cameo.Traits
 						nonPrior++;
 				}
 
-				writer.TryWrite(SeatRow(world, phase, seat, module, knobs.Count, nonPrior));
+				WriteProof(SeatRow(world, phase, seat, module, knobs.Count, nonPrior));
 				foreach (var row in rows)
-					writer.TryWrite(row);
+					WriteProof(row);
 
 				// M904-SUMMARY-ROW-01: the unit roll fractions, which have no note per type.
 				if (phase == "end" && module.FractionReads.Passes > 0)
-					writer.TryWrite(FamilyRow(world, phase, seat, module.FractionReads));
+					WriteProof(FamilyRow(world, phase, seat, module.FractionReads));
 			}
 		}
 
@@ -261,6 +290,34 @@ namespace OpenRA.Mods.Cameo.Traits
 			AiMatchLogWriter.AppendNumber(b, "tick", world.WorldTick);
 			AiMatchLogWriter.AppendString(b, "seat", seat);
 			return b;
+		}
+
+		// FIFTH-SCOPE-SHADOW-01: one row per game, at game end only (the providers build their vectors after this trait's world load, and the
+		// exposure rows are written at game end too). Shadow only: the seats' raw map vectors compared field by field, no name or id, R fixed at 1000.
+		void WriteMapRow(World world)
+		{
+			try
+			{
+				WriteProof(MapRow(world));
+			}
+
+			// Fail closed: a fault loses the map row, never the seat and knob rows already handed over.
+			catch (Exception e)
+			{
+				Log.Write("debug", "WARNING learn_read_proof: map row unavailable: " + e.GetType().Name + ": " + e.Message);
+			}
+		}
+
+		string MapRow(World world)
+		{
+			var vectors = new List<OpenRA.Mods.CA.Traits.BotModules.ContextFeatureVector>(botPlayerActors.Count);
+			foreach (var playerActor in botPlayerActors)
+				vectors.Add(MapScopeShadowDev.VectorOf(playerActor));
+
+			var b = Start(world, "map", "end", "");
+			MapScopeShadowDev.AppendRow(b, vectors, LearnAllExposure.FeatureContractVersion, LearnAllExposure.FeatureContractHash);
+			b.Append('}');
+			return b.ToString();
 		}
 	}
 }

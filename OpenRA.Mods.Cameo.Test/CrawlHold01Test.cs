@@ -19,7 +19,7 @@ using OpenRA.Mods.CA.Traits;
 namespace OpenRA.Mods.Cameo.Test
 {
 	// CRAWL-HOLD-01 (row crawl_hold_01, game 3 trace): a blocked crawl search keeps the READY building, one order per item at a time, and the wait ends
-	// at the legal cell nearest the crawl aim. Pure tests of CrawlHoldCA and source pins of the wiring.
+	// at the ranked winner or nearest legal fallback. Pure tests of CrawlHoldCA and source pins of the wiring.
 	[TestFixture]
 	public sealed class CrawlHold01Test
 	{
@@ -41,6 +41,28 @@ namespace OpenRA.Mods.Cameo.Test
 				CrawlHoldCA.Collect(keys, seen, Index, rect, aim, dims);
 
 			return CrawlHoldCA.Sorted(keys);
+		}
+
+		[TestCase(0, false, true)]
+		[TestCase(1, false, true)]
+		[TestCase(2, false, false)]
+		[TestCase(2, true, true)]
+		[TestCase(3, true, false)]
+		public void OnlyTheDepotMayPreferSetbackOverGain(int rank, bool depot, bool expected)
+		{
+			Assert.That(CrawlHoldCA.UseRank(rank, depot), Is.EqualTo(expected));
+		}
+
+		[Test]
+		public void ExpiredHoldRanksOnceBeforeNearest()
+		{
+			var glue = Source(Logic + "BaseBuilderQueueManagerCA.CrawlHold01.cs");
+			var rank = glue.IndexOf("holdRank: true", StringComparison.Ordinal);
+			Assert.That(rank, Is.GreaterThan(0).And.LessThan(glue.IndexOf("CrawlHoldListStep(item,", StringComparison.Ordinal)));
+			Assert.That(glue, Does.Contain("if (!state.RankTried)").And.Contain("state.RankTried = !more;"));
+			Assert.That(glue, Does.Contain("rankedHold: ranked"));
+			var code = Source(Logic + "BaseBuilderQueueManagerCA.CrawlNowaste.cs");
+			Assert.That(code, Does.Contain("holdRank ? new CrawlPass()").And.Contain("!holdRank || SpaceGapOk(info, shape, cell)"));
 		}
 
 		[Test]

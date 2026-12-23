@@ -984,6 +984,13 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>V07 TEAM-DEFEND: the team alarm in force (null = none ever raised; check TeamDefendCA.Active for its age). Host-side, shared by every bot of the team.</summary>
 		public TeamDefendCA.Alarm? DefendAlarm;
+		internal Dictionary<uint, List<(uint Id, WPos Pos)>> StrikeSites;
+		internal int StrikeSeenAt;
+		internal uint StrikeEnemy;
+		internal bool StrikeUsed;
+#if CAMEO_DEV_LOGGING
+		internal bool StrikeRefusalLogged;
+#endif
 
 		// TEAM-DEFEND-02 (row tm_defend_two_tier): what each answering seat could send to the alarm (spare) and what it has on its way (commit), the latest per seat key with the publish tick. Values and ticks only: no actor reference.
 		// A seat publishes its spare before it computes its quota and its commit after it sends; entries older than DefendTwo.LedgerMaxAgeTicks are ignored. The commits are cleared only when the alarm's victim changes or the alarm is over (never on a same-victim refresh); the spare entries only age out.

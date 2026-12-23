@@ -24,7 +24,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var pipeline = Source("CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01.cs");
 			const string tail = "prodCapAccepted = item.Name; prodCapAcceptedTick = world.WorldTick; // A' (DESIGN_02 §3): last accepted start and its tick, carried on the prod_cap line. Observation only.\n#if CAMEO_DEV_LOGGING\n\t\t\tforeach (var observer in PickObservers)\n\t\t\t\tobserver.BuildingOrder(player, world.WorldTick, queue, item.Name, pickCandidate, pickStage.ToString());\n#endif\n\t\t\treturn true;";
-			var veto = pipeline.IndexOf("if (!AdmitPlanned(bot, queue, item))\n\t\t\t\treturn false;", StringComparison.Ordinal);
+			var veto = pipeline.IndexOf("if (!AdmitPlanned(bot, queue, item, pickStage, snapshot.DefenceThreatSeen, pickCandidate != null && pickCandidate != pickName))\n\t\t\t\treturn false;", StringComparison.Ordinal);
 			var plant = pipeline.IndexOf("law?.WaitingCrawlPower?.NotePlantOrdered(", StringComparison.Ordinal);
 			var cycle = pipeline.IndexOf("lastCycledProduction = pickCandidate;", StringComparison.Ordinal);
 			Assert.That(veto, Is.GreaterThanOrEqualTo(0));

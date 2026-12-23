@@ -330,7 +330,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						try
 						{
 #endif
-							if (BotMissionLease.PartingHelperOn(leases))
+							if (stop != null && leases != null && leases.TransportPartingLeaseOn)
+								BotMissionLease.OrderThenPart(bot.QueueOrder, leases, w, LeaseOwner, stop, BotLeasePurpose.Garrison, 25);
+							else if (BotMissionLease.PartingHelperOn(leases))
 								BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, w, LeaseOwner, stop, BotLeasePurpose.Garrison);
 							else
 							{

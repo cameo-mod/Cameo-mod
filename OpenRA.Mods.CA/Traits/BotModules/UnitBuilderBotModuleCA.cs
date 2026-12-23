@@ -516,13 +516,32 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly bool McvPaygoNoCash = false;
 
 		[Desc("MCV-PROMO-GATE-01 (PT1217_USER_VS_BOT_01 row 7; row mcv_promo_gate_01): an EXPANSION MCV (a construction yard stands) starts only with the mobile army at the ",
-			"learned floor ub.upg_army_floor and a spare factory (a second producer, or the only one idle); after the learned max hold one may start. The no-yard rebuild is ",
+			"learned floor ub.upg_army_floor and a spare factory (a second producer, or a free place at the only one); after the learned max hold one may start. The no-yard rebuild is ",
 			"never held. Promotion half: items that spend a player point are ordered only while the points exceed the point items queued or ordered, and an unlock only ",
 			"while a producer of a unit it unlocks stands (the same max hold exits); the unlock whose units the army mix weights most goes first. Gated by SwitchCondition. Off = as before.")]
 		public readonly bool McvPromoGate = false;
 
 		[Desc("MCV-PROMO-GATE-01: the prior of the learned knob ub.mcv_gate_max_hold (ticks an expansion MCV may be held before one starts).")]
 		public readonly int McvGateMaxHoldTicks = 4500;
+
+		[Desc("YARD-RECOVERY-01 (row mcv_topup_slot_01): a construction MCV may take the top-up slot of a serial queue, the slot the unit roll takes before the running ",
+			"item ends. Without it the roll fills the queue first and a waiting MCV request never finds an empty queue. Gated by SwitchCondition. Off = as before.")]
+		public readonly bool McvTopUpSlot = false;
+
+		[Desc("YARD-RECOVERY-01 (row yard_first_01): with no construction yard and no MCV the rebuild runs before the harvester steps, and harvesters (while one lives), ",
+			"units and paid upgrades wait while the bank does not cover the MCV (at most 1500 ticks from the loss, again from its start, 3000 in all). Gated by SwitchCondition.")]
+		public readonly bool YardFirst = false;
+
+		[Desc("HARV-EARLY-SLOT-01 (row harv_topup_slot_01): a wanted harvester may take the top-up slot of a serial queue, before the expansion MCV and the unit roll, ",
+			"while no other harvester is in a queue. Target, cap and money rules stay. Gated by SwitchCondition. Off = a harvester needs an empty queue.")]
+		public readonly bool HarvTopUpSlot = false;
+
+		[Desc("YARD-RECOVERY-01 (USER 12-22; row yard_cancel_head_01): with no yard, no MCV and every factory busy, the running item of one serial factory is cancelled ",
+			"with a refund and the MCV starts there, when bank plus refund cover it. Gated by SwitchCondition. Off = the MCV waits for a slot.")]
+		public readonly bool YardCancelHead = false;
+
+		[Desc("YARD-RECOVERY-01: the prior of the learned knob yard.cancel_wait_ticks (a running item with at most this many ticks left is waited for, not cancelled).")]
+		public readonly int YardCancelWaitTicks = 250;
 
 		[Desc("HARV-01: harvesters per refinery in both directions (HarvesterTarget). Below the target (HarvesterTargetPerRefinery, code default 2,",
 			"per refinery) with the bank at HarvesterTargetMinCash, a harvester starts first, before the pause votes, cash floor and army mix. At the cap (target +",
@@ -899,9 +918,11 @@ namespace OpenRA.Mods.CA.Traits
 		const int RollFloorMin = 1;
 		const int RollFloorMax = 100;
 
-		void ResolveRollKnob(string key, int prior, int min, int max)
+		void ResolveRollKnob(string key, int prior, int min, int max) => ResolveRollKnob(key, "ub.roll." + key, prior, min, max);
+
+		void ResolveRollKnob(string key, string knob, int prior, int min, int max)
 		{
-			if (rollKnobs != null && rollKnobs.TryResolvePermille("ub.roll." + key, out var permille))
+			if (rollKnobs != null && rollKnobs.TryResolvePermille(knob, out var permille))
 				RollParameters.Override(key, (int)Math.Clamp(((long)prior * Math.Max(0, permille) + 500) / 1000, min, max));
 			else
 				RollParameters.ClearOverride(key);
@@ -909,6 +930,23 @@ namespace OpenRA.Mods.CA.Traits
 
 		// A perf budget, not a behaviour number: the pass runs once per this many ticks (LearnAll refreshes its own cache on the same period). Every roll in between sees the same values.
 		const int RollKnobsPeriod = 250;
+
+		// ALLOC-BOT-REUSE-01 site 2: the table key, the learned knob and the yaml value of every listed type, in the order of UnitsToBuild. Built at the
+		// first pass and kept, because the names and the yaml values never change in a game; only the learned value is read at every pass.
+		(string Key, string Knob, int Prior)[] rollFractionKnobs;
+
+		(string Key, string Knob, int Prior)[] FractionKnobs()
+		{
+			var knobs = new (string Key, string Knob, int Prior)[Info.UnitsToBuild.Count];
+			var i = 0;
+			foreach (var unit in Info.UnitsToBuild)
+			{
+				var key = UnitRollTable.FractionKey(unit.Key);
+				knobs[i++] = (key, "ub.roll." + key, unit.Value);
+			}
+
+			return knobs;
+		}
 
 		void ApplyLearnedRollKnobs()
 		{
@@ -930,8 +968,9 @@ namespace OpenRA.Mods.CA.Traits
 			ResolveRollKnob(UnitRollTable.FloorKey, Info.UnitRollFloorPct, RollFloorMin, RollFloorMax);
 
 			// The family knobs: each listed type's fraction, each personality bias (early and late) and each mode-profile strength. The priors are the yaml values; the keys are the table's own.
-			foreach (var unit in Info.UnitsToBuild.Keys)
-				ResolveRollKnob(UnitRollTable.FractionKey(unit), Info.UnitsToBuild[unit], 0, UnitRollTable.MaxValue);
+			rollFractionKnobs ??= FractionKnobs();
+			foreach (var (key, knob, prior) in rollFractionKnobs)
+				ResolveRollKnob(key, knob, prior, 0, UnitRollTable.MaxValue);
 
 			if (Info.UnitRollBias != null)
 				foreach (var bias in Info.UnitRollBias)
@@ -1891,6 +1930,10 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			ubPhases.Next("harv_first");
 #endif
+			// YARD-RECOVERY-01 (row yard_first_01): with the yard known gone the MCV looks for its slot before the harvesters; the call below then returns at once.
+			if (YardFirstOn && McvRebuildOn && yardDead && YardMcvFirst())
+				TryRebuildMcv(bot);
+
 			var harvesterFirst = HarvPaygoOn;
 			if (harvesterFirst && HarvesterTargetOn)
 				TryServeHarvesterTarget(bot);
@@ -1914,6 +1957,10 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			ubPhases.Next("paygo");
 #endif
+			// HARV-EARLY-SLOT-01 (row harv_topup_slot_01): a harvester below its target takes a top-up slot before the expansion MCV (Orchestrator 12-23) and the unit roll. One is in
+			// production at a time, so the MCV gets the next slot. The rebuild of a lost yard ran above and stays first.
+			TryServeHarvesterEarlySlot(bot);
+
 			TryServePaygoRequests(bot);
 
 			// UPGRADE-QUEUE-01: runs before the pause votes and the cash floor (see ServeUpgradeQueues for what it keeps).
@@ -1973,6 +2020,13 @@ namespace OpenRA.Mods.CA.Traits
 			if (baseBuilder != null && baseBuilder.RefineryFirstCashHold)
 			{
 				NoteProductionGate("held_refinery_first");
+				return;
+			}
+
+			// YARD-RECOVERY-01: no yard and no MCV: the MCV has the first call on cash until the bank covers it (bounded).
+			if (YardCashHold())
+			{
+				NoteProductionGate("held_yard_mcv");
 				return;
 			}
 
@@ -2197,6 +2251,10 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var now = world.WorldTick;
+			if (mcvVisitTick == now)
+				return;
+
+			mcvVisitTick = now;
 			var queues = AIUtils.SharedQueues(world).Where(a => a.Actor.Owner == player && a.Trait.Enabled).Select(a => a.Trait).ToArray();
 
 			// The need is recomputed every 25 ticks; while it holds, every visit looks for a free slot so the MCV wins it before the ordinary fill.
@@ -2207,13 +2265,17 @@ namespace OpenRA.Mods.CA.Traits
 				var mcvs = world.ActorsHavingTrait<Transforms>().Count(a => a.Owner == player && !a.IsDead && types.Contains(a.Info.Name));
 				var queued = queues.Any(q => q.AllQueued().Any(i => types.Contains(i.Item)));
 				mcvNeeded = McvRebuildCA.NeedsMcv(yards, mcvs, queued);
+				YardNote(yards, mcvs);
 			}
+
+			YardPowerRow(queues); // YARD-RECOVERY-01, DEV only
 
 			if (!mcvNeeded)
 				return;
 
 			ProductionQueue best = null;
 			ActorInfo bestItem = null;
+			yardMcvPrice = int.MaxValue;
 #if CAMEO_DEV_LOGGING
 			var capableButBusy = false;
 #endif
@@ -2226,8 +2288,10 @@ namespace OpenRA.Mods.CA.Traits
 				if (item == null)
 					continue;
 
+				yardMcvPrice = Math.Min(yardMcvPrice, Cost(queue, item));
+
 				// harv_paygo: the slot a harvester took this visit is not free for the MCV (PaygoFreeSlots = the live slots with the row off)
-				if (PaygoFreeSlots(queue) <= 0)
+				if (PaygoFreeSlots(queue) <= 0 && !McvTopUpFree(queue))
 				{
 #if CAMEO_DEV_LOGGING
 					capableButBusy = true;
@@ -2244,6 +2308,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (best == null)
 			{
+				if (YardCancelOn && TryYardCancelHead(bot, queues))
+					return;
+
 #if CAMEO_DEV_LOGGING
 				// DEV: nothing can build an MCV now (no factory, a missing prerequisite or every capable queue busy) - logged once per 1500 ticks.
 				if (now >= nextMcvNoQueueLogTick)
@@ -2355,6 +2422,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			// REFINERY-FIRST-01: an unpaid refinery for a reached field counts as the one paid start.
 			if (baseBuilder != null && baseBuilder.RefineryFirstCashHold)
+				paidQueued++;
+
+			// YARD-RECOVERY-01: so does the unpaid MCV of a player with no yard.
+			if (YardCashHold())
 				paidQueued++;
 
 			// UPGRADE-GATE-01 (row upg_gate): the facts of this visit, read once (UnitBuilderBotModuleCA.UpgradeGate.cs). It reads only

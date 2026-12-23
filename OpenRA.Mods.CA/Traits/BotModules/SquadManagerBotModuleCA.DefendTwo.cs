@@ -204,6 +204,15 @@ namespace OpenRA.Mods.CA.Traits
 			if (!DefendTwo.Replaces(team.DefendAlarm, alarm, now, Info.TeamLeadDefendTeamAlarmTicks))
 				return true;
 
+			team.StrikeEnemy = 0;
+			if (team.DefendAlarm is not { } previous || previous.VictimKey != alarm.VictimKey ||
+				!TeamDefendCA.Active(now, previous.Tick, Info.TeamLeadDefendTeamAlarmTicks))
+			{
+				team.StrikeUsed = false;
+#if CAMEO_DEV_LOGGING
+				team.StrikeRefusalLogged = false;
+#endif
+			}
 			team.DefendAlarm = alarm;
 			if (DiagnosticWriter != null)
 				DiagnosticTeamEvent("team_defend_alarm", "victim=" + alarm.VictimKey + " actor=" + victim.Info.Name + "#" + victim.ActorID + " attacker=none blind=1 defence=" + defence + " by=" + teamLeadKey);
@@ -386,6 +395,12 @@ namespace OpenRA.Mods.CA.Traits
 
 			var freeSquads = new List<(SquadCA Squad, int Value, long DistanceSquared)>();
 			var blobs = new List<SquadCA>();
+			var considerStrike = relief && !wouldDie && seen != null && !team.StrikeUsed && ReliefStrikeOn;
+			StrikeChoice choice = default;
+#if CAMEO_DEV_LOGGING
+			strikeRefusal = !relief ? "relief_off" : wouldDie ? "rescue" : seen == null ? "unseen" :
+				!considerStrike ? "disabled" : "no_free_squad";
+#endif
 			foreach (var s in Squads)
 			{
 				if (s == home || !s.IsValid)
@@ -407,6 +422,13 @@ namespace OpenRA.Mods.CA.Traits
 						continue;
 				}
 
+				if (considerStrike && choice.Squad == null && free && !defendTwoSquads.Contains(s) &&
+					ChooseStrike(s, alarm, seen, left, out choice))
+				{
+					spare += choice.Value;
+					continue;
+				}
+
 				if (relief && (defendTwoSquads.Contains(s) || !ReliefGroup(s, attackerPos, left, floor, ref checks)))
 					continue;
 
@@ -425,6 +447,27 @@ namespace OpenRA.Mods.CA.Traits
 			var others = team.DefendSumsExcept(key, now, DefendTwo.LedgerMaxAgeTicks);
 			var committed = others.Commit + DefendTwoCommit(alarm, home);
 			var quota = DefendTwo.Quota(need, committed, spare, others.Spare + spare);
+			if (quota > 0 && choice.Squad != null)
+			{
+				StartStrike(choice, alarm);
+				defendTwoSquads.Add(choice.Squad);
+				team.PublishDefendCommit(key, DefendTwoCommit(alarm, home), now);
+				DefendTwoMaintain(home, alarm, true);
+				return;
+			}
+
+#if CAMEO_DEV_LOGGING
+			if (Info.ReliefStrikeEnabled && !team.StrikeUsed && !team.StrikeRefusalLogged &&
+				DecisionLogOn && decisionHub?.Decisions.Enabled == true)
+			{
+				team.StrikeRefusalLogged = true;
+				decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", now, ModuleId)
+					.Int("seat", DecisionSeat).Str("topic", "tl_defend_team").Str("mode", "strike")
+					.Str("phase", "refused").Int("alarm_tick", alarm.Tick).Long("enemy_seat", team.StrikeEnemy)
+					.Str("reason", choice.Squad != null ? "quota" : strikeRefusal));
+			}
+#endif
+
 			if (relief)
 				quota = DefendTwo.ReliefQuota(quota, floor, spare, need, committed);
 

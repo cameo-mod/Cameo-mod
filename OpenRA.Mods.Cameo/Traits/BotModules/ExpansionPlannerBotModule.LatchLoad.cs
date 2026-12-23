@@ -34,6 +34,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			_ = ablateExpRefTxn.Off(player, AblationIds.ExpRefTxn);
 			_ = ablateExpYardDefence.Off(player, AblationIds.ExpYardDefence);
 			_ = ablateExpSiteLadder.Off(player, AblationIds.ExpSiteLadder);
+			_ = ablateMainBuildingDropOff.Off(player, AblationIds.MainBuildingDropOff01);
 			_ = ablateCrawlLinkNeed.Off(player, AblationIds.CrawlLinkNeed);
 			_ = ablateCrawlFrontPace.Off(player, AblationIds.CrawlFrontPace);
 			_ = ablateCrawlParityProduction.Off(player, AblationIds.CrawlParityProductionExempt);

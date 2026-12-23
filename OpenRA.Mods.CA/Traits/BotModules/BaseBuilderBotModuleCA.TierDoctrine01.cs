@@ -224,6 +224,9 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<(uint Producer, string Queue, string Name), (int Tick, string Reason, string Missing)> buildableFilterRows = new();
 #endif
 
+		/// <summary>The types BuildableFilterRow can write a row for; empty while the index is not built.</summary>
+		internal IReadOnlyCollection<string> TierRearProducerNames => (IReadOnlyCollection<string>)tierRearProducers?.Keys ?? System.Array.Empty<string>();
+
 		/// <summary>(c) DEV only: why S5 cannot start a tier producer (its StageCap refusal), one row per change. Only types this bot's queue has listed once: no rows for other factions.</summary>
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		internal void BuildableFilterRow(ProductionQueue queue, bool offered, string name)

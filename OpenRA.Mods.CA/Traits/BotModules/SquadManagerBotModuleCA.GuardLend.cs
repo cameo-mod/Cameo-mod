@@ -124,6 +124,8 @@ namespace OpenRA.Mods.CA.Traits
 		// the open order nothing more is counted (it lends once; the lent units are in the pool or the squad).
 		void ArmyGuardBlob(ref int units, ref long value)
 		{
+			GuardLendWhy(SelectProtectionRequest(), TeamLeadOpenOrder()); // TEAM-REPUSH-01, DEV only: the clause that keeps the guard's units out of the blob (reads only)
+
 			if (!ArmyGuardLendOn || ArmyGuardLentFor(TeamLeadOpenOrder()) || !ArmyGuardPick(out _))
 				return;
 

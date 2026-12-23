@@ -26,7 +26,15 @@ namespace OpenRA.Mods.Cameo.Traits
 			"A field the engine Info lacks, so a boot with it set proves the shadow is the type in use.")]
 		public readonly bool RecordInArsenalLedger = true;
 
-		public override object Create(ActorInitializer init) { return new UpdatesPlayerStatistics(this, init.Self); }
+		public override object Create(ActorInitializer init)
+		{
+			var stats = new UpdatesPlayerStatistics(this, init.Self);
+#if CAMEO_DEV_LOGGING
+			if (init.Contains<PlaceBuildingInit>(this))
+				stats.PlacedAtTick = init.Self.World.WorldTick;
+#endif
+			return stats;
+		}
 	}
 
 	public class UpdatesPlayerStatistics : INotifyKilled, INotifyCreated, INotifyOwnerChanged, INotifyActorDisposing
@@ -35,6 +43,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly OpenRA.Mods.Common.Traits.UpdatesPlayerStatistics inner;
 		readonly string type;
 		readonly int cost;
+#if CAMEO_DEV_LOGGING
+		internal int PlacedAtTick = -1;
+#endif
 
 		public UpdatesPlayerStatistics(UpdatesPlayerStatisticsInfo info, Actor self)
 		{
@@ -56,6 +67,21 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		void INotifyKilled.Killed(Actor self, AttackInfo e)
 		{
+#if CAMEO_DEV_LOGGING
+			if (self.Owner.IsBot && self.Info.HasTraitInfo<BuildingInfo>() && OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(self.World))
+			{
+				var attacker = e.Attacker;
+				var attackerCell = attacker?.OccupiesSpace != null ? attacker.Location.ToString() : "none";
+				var game = self.World.LobbyInfo.GlobalSettings.GameUid;
+				var tick = self.World.WorldTick;
+				var age = PlacedAtTick < 0 ? -1 : tick - PlacedAtTick;
+				var maxHp = self.TraitOrDefault<IHealth>()?.MaxHP ?? -1;
+				Log.Write("debug", $"structure_lost game_uid={game} tick={tick} seat={self.Owner.InternalName} "
+					+ $"actor={self.Info.Name} actor_id={self.ActorID} cell={self.Location} attacker={attacker?.Info.Name ?? "none"} "
+					+ $"attacker_owner={attacker?.Owner?.InternalName ?? "none"} attacker_id={attacker?.ActorID ?? 0} attacker_cell={attackerCell} "
+					+ $"projectile={e.ProjectileType ?? "none"} damage={e.Damage.Value} max_hp={maxHp} placement_age={age}");
+			}
+#endif
 			// The engine skips a player who already won or lost; so does the ledger.
 			var counts = info.RecordInArsenalLedger && self.Owner.WinState == WinState.Undefined;
 			((INotifyKilled)inner).Killed(self, e);

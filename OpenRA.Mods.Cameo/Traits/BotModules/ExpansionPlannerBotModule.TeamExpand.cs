@@ -650,6 +650,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Any of the three switches keeps estimator state, so any of them saves it (the forecast window must not be lost when claims are off).
 			var crawlSave = SaveCrawlLookahead();
 			var nodes = new List<MiniYamlNode>();
+#if CAMEO_DEV_LOGGING
+			if (self.TraitOrDefault<LearnAllBotModule>()?.SavePin is string pin)
+				nodes.Add(new MiniYamlNode(LearnGenerationDev.SaveKey, pin));
+#endif
 			if (crawlSave != null)
 				nodes.Add(new MiniYamlNode(CrawlLookaheadSaveKey, crawlSave));
 
@@ -683,6 +687,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			if (world.IsReplay)
 				return;
+#if CAMEO_DEV_LOGGING
+			if (data.NodeWithKeyOrDefault(LearnGenerationDev.SaveKey) is MiniYamlNode saved)
+				LearnAllBotModule.SupplyPin(self, saved.Value.Value);
+#endif
 
 			if (CrawlFieldLookaheadOn && data.NodeWithKeyOrDefault(CrawlLookaheadSaveKey) is MiniYamlNode crawlNode)
 				pendingCrawlLookaheadSave = CrawlLookaheadSave.Decode(crawlNode.Value.Value);

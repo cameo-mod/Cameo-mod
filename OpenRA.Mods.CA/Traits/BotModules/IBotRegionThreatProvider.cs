@@ -24,6 +24,9 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		int RememberedEnemyThreatAt(CPos cell);
 
+		/// <summary>Map-valued contribution for a visible target; zero when unavailable or not seen.</summary>
+		int VisibleTargetMapValue(Actor target) => 0;
+
 		/// <summary>
 		/// Optional positive-evidence observation. False means unavailable, never observed clear.
 		/// Implementers must not treat a zero scalar threat or a last enemy sighting as a clear stamp.
@@ -74,6 +77,19 @@ namespace OpenRA.Mods.CA.Traits
 
 			observation = BotRegionObservation.Unavailable;
 			return false;
+		}
+
+		/// <summary>Array form of the same enabled-provider maximum without an interface enumerator.</summary>
+		public static int MergedThreatAt(this IBotRegionThreatProvider[] providers, CPos cell)
+		{
+			var threat = 0;
+			if (providers == null)
+				return threat;
+
+			for (var i = 0; i < providers.Length; i++)
+				if (providers[i] != null && providers[i].IsTraitEnabled())
+					threat = Math.Max(threat, providers[i].RememberedEnemyThreatAt(cell));
+			return threat;
 		}
 
 		public static int MergedThreatAt(this IEnumerable<IBotRegionThreatProvider> providers, CPos cell)

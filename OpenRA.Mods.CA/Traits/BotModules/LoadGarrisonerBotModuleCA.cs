@@ -142,7 +142,9 @@ namespace OpenRA.Mods.CA.Traits
 						stuckGarrisoner[p.Actor] = world.WorldTick + StuckExpiryTicks;
 
 						// Order before release (GC-1 convention): the Stop is ours while the lease is held.
-						if (BotMissionLease.PartingHelperOn(leases))
+						if (leases != null && leases.TransportPartingLeaseOn)
+							BotMissionLease.OrderThenPart(bot.QueueOrder, leases, p.Actor, LeaseOwner, new Order("Stop", p.Actor, false), BotLeasePurpose.Garrison, 25);
+						else if (BotMissionLease.PartingHelperOn(leases))
 							BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, p.Actor, LeaseOwner, new Order("Stop", p.Actor, false), BotLeasePurpose.Garrison);
 						else
 						{

@@ -350,7 +350,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(board, Does.Contain("Every bit of the mask is that member's OWN"), "S23 (a): the group is not a visibility claim");
 			Assert.That(Source("mods/CA/Traits/BotModules/IBotTeamObservation.cs"), Does.Contain("AND the board served this tick"));
 			var brain = Source("mods/Cameo/Traits/BotModules/TeamBrain.cs");
-			Assert.That(brain, Does.Contain("player.IsAlliedWith(p)"), "the group key is the Ally relation, which is what RevealsShroud.ValidRelationships defaults to");
+			Assert.That(brain, Does.Contain("BotTeam.SameTeam(player, p)"), "the group key is the alliance by mask (TEAM-SEATS-01): the Ally relation without the engine's defeated-player shortcut");
 		}
 
 		[Test]

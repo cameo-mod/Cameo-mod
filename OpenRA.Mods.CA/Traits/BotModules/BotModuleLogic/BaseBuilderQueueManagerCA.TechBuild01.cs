@@ -174,7 +174,7 @@ namespace OpenRA.Mods.CA.Traits
 			return bank <= 0 ? "cash" : null;
 		}
 
-		void PrepareTechTurn(BaseBuildSnapshot s, List<ActorInfo> buildable)
+		void PrepareTechTurn(ProductionQueue queue, BaseBuildSnapshot s, List<ActorInfo> buildable, ActorInfo power)
 		{
 			techOffers.Clear();
 			techDefences.Clear();
@@ -215,7 +215,8 @@ namespace OpenRA.Mods.CA.Traits
 					index.Strategic.Contains(name)));
 			}
 
-			if (techOffers.Count == 0)
+			var mcvNeed = McvNeedNow(s, buildable); // MCV-NEEDS-EARLY-01, null with the row off
+			if (techOffers.Count == 0 && mcvNeed == null)
 				return;
 
 			var refinery = false;
@@ -233,6 +234,16 @@ namespace OpenRA.Mods.CA.Traits
 				techGuard?.CoreUnderAttackNow == true, s.Bank);
 			if (s.TechHold == null)
 			{
+				s.McvNeed = mcvNeed;
+				if (mcvNeed != null && RefineryAheadOfPrerequisite(queue, buildable, power, s, out _) is { } ahead)
+				{
+					s.McvNeedAhead = ahead.Name;
+					s.McvNeedAheadIsPlant = !info.RefineryTypes.Contains(ahead.Name);
+				}
+
+				if (techOffers.Count == 0)
+					return;
+
 				techOffers.Sort();
 				s.TechOffers = techOffers;
 				if (techDefences.Count != 0 && BaseBuildTiersCA.Open(BaseBuildStage.S9ExtraDefence, s.TierLine,

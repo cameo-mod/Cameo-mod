@@ -21,7 +21,7 @@ Player:
 			naxis_airfield: 1500
 		BuildingDelays:
 			naxis_radar: 3000
-			naxis_academy: 6000
+			naxis_academy: 5000
 			naxis_techcenter: 6000
 			naxis_naxirocketsilo: 9000
 		BuildingLimits:

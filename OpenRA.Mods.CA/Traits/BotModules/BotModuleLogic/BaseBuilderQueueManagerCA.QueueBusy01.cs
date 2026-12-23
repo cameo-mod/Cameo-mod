@@ -143,7 +143,7 @@ namespace OpenRA.Mods.CA.Traits
 					space++;
 				else if (BuildingStillDelayed(info.Name))
 					delayed++;
-				else if (Ref2Holds(info, names.Contains))
+				else if (Ref2Holds(info, names.Contains, true))
 				{
 					other++;
 					otherGate ??= "ref2_holds";

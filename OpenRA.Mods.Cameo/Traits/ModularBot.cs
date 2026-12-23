@@ -161,6 +161,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		OpenRA.Player player;
 		IBotActionBudget actionBudget;
 
+		// DEPLOY-AHEAD-01: modules that hold set-up units take them out of advance orders.
+		IBotDeployHold[] deployHolds;
+
 		IBotTick[] tickModules;
 		IBotRespondToAttack[] attackResponseModules;
 
@@ -448,6 +451,15 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		void IBot.QueueOrder(Order order)
 		{
+			// DEPLOY-AHEAD-01 (row deploy_ahead_01): a unit that is set up is left out of advance orders.
+			deployHolds ??= player.PlayerActor.TraitsImplementing<IBotDeployHold>().ToArray();
+			foreach (var hold in deployHolds)
+			{
+				order = hold.WithoutHeld(order);
+				if (order == null)
+					return;
+			}
+
 			// The ambient scope wins: a provider emitting inside another module's call charges itself
 			// (BotIssuer.IssueAs), otherwise the module ticking now is the issuer. `emergency` rides along —
 			// it describes the emission context, not the world state at issue.
@@ -1795,6 +1807,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		/// <summary>Game end (ENG-FOG-COMPETENCE-01): every module that reports at game over flushes, without needing another bot visit. Idempotent per module.</summary>
 		public void FlushGameOverModules()
 		{
+			splashHits?.Flush(world.WorldTick);
 			foreach (var m in player.PlayerActor.TraitsImplementing<BotModules.IBotGameOverFlush>())
 				m.FlushGameOver();
 		}
@@ -1814,6 +1827,8 @@ namespace OpenRA.Mods.Cameo.Traits
 					: self.Info.HasTraitInfo<HarvesterInfo>() ? DefendReactionTracker.HarvesterAttacked
 					: DefendReactionTracker.UnitAttacked,
 					self.ActorID, self.Location.X, self.Location.Y);
+
+			NoteSplashHit(self, e);
 #endif
 
 			if (seat == null || !seat.Gated)

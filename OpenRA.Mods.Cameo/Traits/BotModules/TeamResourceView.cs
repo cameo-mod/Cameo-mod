@@ -193,6 +193,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
+		public IKnownHarvesterOre HarvesterOre(int tick) => Serve(tick) ? board : null;
+
 		/// <summary>True while the view serves (a layer exists); the remembered record of the cell is then in the out values (type null and amount 0 = no ore known there). False = the view does not serve: the caller keeps the live layer.</summary>
 		public bool TryAt(CPos cell, int tick, out string type, out int amount, out int ageTicks)
 		{

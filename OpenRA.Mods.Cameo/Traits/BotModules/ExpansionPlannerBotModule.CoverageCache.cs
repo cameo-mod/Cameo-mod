@@ -261,7 +261,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var tp in world.ActorsWithTrait<Refinery>())
 			{
 				var a = tp.Actor;
-				if (a.Owner != player || a.IsDead || !a.IsInWorld)
+				if (a.Owner != player || a.IsDead || !a.IsInWorld || !CountsAsFieldRefinery(a.Info))
 					continue;
 
 				g.RefineryCells.Add(a.Location);

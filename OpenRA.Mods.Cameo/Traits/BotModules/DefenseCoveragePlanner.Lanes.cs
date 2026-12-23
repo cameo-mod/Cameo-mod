@@ -102,7 +102,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Board membership can lag alliance changes; authorize every read against current relations.
 		bool LaneMemberAdmitted(string key) => world.Players.Any(p =>
 			string.Equals(p.InternalName, key, StringComparison.Ordinal)
-			&& (p == player || (!p.NonCombatant && player.IsAlliedWith(p))));
+			&& (p == player || (!p.NonCombatant && BotTeam.SameTeam(player, p))));
 
 		// Call RefreshLaneKnobs first. The only place a lane memory is created.
 		void EnsureLanes()

@@ -58,6 +58,7 @@ namespace OpenRA.Mods.CA.Traits
 				var firstRefinery = FirstBuildableRefineryForCash(queue, buildable);
 				if (firstRefinery != null && FirstRefineryCashPriority(queue, firstRefinery, snapshot.Bank, power))
 				{
+					RefFirstServiceS2Row(queue, "opening_first_refinery_cash");
 					yield return firstRefinery.Name;
 					yield break;
 				}
@@ -65,8 +66,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// REFINERY-FIRST-01 (row refinery_first_01, USER 12-22): a reached, safe field without a refinery: its refinery is the next start, ahead of the MCV prerequisite and every later stage.
 			// S1 (power) stays ahead, and A5 puts the plant in its place when the refinery would stay below the power floor. The law, max, safety and the first war factory still hold it.
-			var refineryFirst = RefineryFirstDueNow;
-			var dueRefinery = refineryFirst ? ChooseWantedRefinery(queue, buildable, power) : null;
+			var dueRefinery = RefineryAheadOfPrerequisite(queue, buildable, power, snapshot, out var refineryFirst);
 			if (dueRefinery != null)
 				yield return dueRefinery.Name;
 
@@ -88,6 +88,8 @@ namespace OpenRA.Mods.CA.Traits
 				// POWER-FIRST-REFINERY-01: the opening's first barracks comes before the first refinery; S3 offers both in that order on this same sweep.
 				var barracksFirst = OpeningHoldsFirstRefinery(queue, buildable, snapshot);
 				var refinery = barracksFirst ? null : ChooseWantedRefinery(queue, buildable, power);
+				RefFirstServiceS2Row(queue, barracksFirst ? "opening_barracks" : refinery == null ? lastRefineryGate.ToString()
+					: baseBuilder.Info.RefineryTypes.Contains(refinery.Name) ? "offered" : "power_first");
 				if (refinery != null)
 					yield return refinery.Name;
 				else if (!barracksFirst)
@@ -97,11 +99,16 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				// REF-S2-01 (row bb_refinery_s2): unmet refinery zone demand on the building queue, ahead of S3-S5; the helper keeps the law, safety, max and economy gate.
 				var refinery = ChooseWantedRefinery(queue, buildable, power);
+				RefFirstServiceS2Row(queue, refinery == null ? lastRefineryGate.ToString()
+					: baseBuilder.Info.RefineryTypes.Contains(refinery.Name) ? "offered" : "power_first");
 				if (refinery != null)
 					yield return refinery.Name;
 				else
 					S2RefineryHeldObserved(buildable); // ref_s2_hold_log, DEV only
 			}
+
+			else
+				RefFirstServiceS2Row(queue, "no_demand");
 
 			if (law == null)
 				yield break;

@@ -412,7 +412,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (constructionMcvTypes.Contains(name))
 				into.Mcvs.Add(a);
 
-			if (!own && a.Info.HasTraitInfo<RefineryInfo>())
+			// MAIN-BUILDING-REFINERY-01: an ally's main building is in AllyYards and serves no field.
+			if (!own && CountsAsFieldRefinery(a.Info))
 				into.AllyRefineries.Add(a);
 		}
 

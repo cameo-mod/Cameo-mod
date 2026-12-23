@@ -290,6 +290,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return misses;
 		}
 
+		/// <summary>EXP-REF-EARLY-SEARCH-01: the guards of <see cref="FartherScanDue"/> without its pace; asking changes nothing.</summary>
+		internal bool FartherScanOpen(uint yardId, int now) =>
+			byYard.TryGetValue(yardId, out var r) && r.PlacedTick < 0 && !r.OrderedSite.HasValue && (r.FartherNotBefore == int.MinValue || now >= r.FartherNotBefore);
+
 		/// <summary>The farther same-field scan is paced: one scan per <paramref name="interval"/> ticks per yard, none while an order is out or a back-off runs.</summary>
 		internal bool FartherScanDue(uint yardId, int now, int interval)
 		{

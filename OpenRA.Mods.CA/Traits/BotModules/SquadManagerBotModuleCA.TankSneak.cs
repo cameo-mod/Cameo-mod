@@ -46,6 +46,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			InfantryRushStarts();
 			PressureRegister(tankSneakPlay ??= new TankSneakPlay(this));
+			if (Info.SneakRaidsMore)
+				tankSneakPlay.PrepareRoles();
 		}
 
 		static int TankSneakCost(ActorInfo ai) => ai.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
@@ -212,10 +214,10 @@ namespace OpenRA.Mods.CA.Traits
 			return false;
 		}
 
-		sealed class TankSneakPlay : IPressurePlay
+		sealed partial class TankSneakPlay : IPressurePlay
 		{
 			readonly SquadManagerBotModuleCA m;
-			readonly PressurePayoff payoff = new();
+			PressurePayoff payoff = new();
 			readonly List<uint> ids = new();
 			readonly Dictionary<uint, (CPos Cell, bool Moved)> travelCells = new();
 			readonly List<uint> stalledTravelMembers = new();
@@ -264,6 +266,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			public int BudgetWanted(in PressureView view)
 			{
+				if (stage == TankSneak.Stage.Idle && m.TankSneakOn && m.MoreRaidsOn)
+					return WantRaid(view);
+
 				if (stage != TankSneak.Stage.Idle || !m.TankSneakOn || m.TankSneakPickTank() == null)
 					return 0;
 
@@ -272,6 +277,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			public bool TryStart(in PressureView view, int budgetGranted, IPressureContext context)
 			{
+				if (stage == TankSneak.Stage.Idle && m.MoreRaidsOn)
+					return choice != null && StartRaid(view, budgetGranted);
+
 				if (stage != TankSneak.Stage.Idle || budgetGranted <= 0 || m.TankSneakPickTank() == null)
 					return false;
 
@@ -287,6 +295,12 @@ namespace OpenRA.Mods.CA.Traits
 
 			public void Tick(in PressureView view, IPressureContext context)
 			{
+				if (repeat)
+				{
+					RaidTick(view, context);
+					return;
+				}
+
 				var now = view.Tick;
 				switch (stage)
 				{
@@ -768,7 +782,14 @@ namespace OpenRA.Mods.CA.Traits
 				if (startValue > 0)
 					payoff.OwnValueLost = (int)Math.Min(int.MaxValue, Math.Max(0, startValue - PresentValue()));
 
-				if (m.DecisionLogOn)
+				if (repeat)
+				{
+					FinishRaid(now, reason);
+					ids.Clear();
+					foreach (var member in Held())
+						ids.Add(member.ActorID);
+				}
+				else if (m.DecisionLogOn)
 					m.TankSneakRow("end", ids.Count, startValue, default, reason);
 
 				if (ids.Count > 0)
@@ -777,7 +798,10 @@ namespace OpenRA.Mods.CA.Traits
 				ids.Clear();
 				travelCells.Clear();
 				stalledTravelMembers.Clear();
-				stage = TankSneak.Stage.Done;
+				if (repeat)
+					ResetRaid();
+				else
+					stage = TankSneak.Stage.Done;
 			}
 		}
 	}

@@ -10,6 +10,8 @@
 
 using System;
 using System.IO;
+using OpenRA;
+using OpenRA.Mods.CA.Traits;
 using NUnit.Framework;
 
 namespace OpenRA.Mods.Cameo.Test
@@ -56,10 +58,87 @@ namespace OpenRA.Mods.Cameo.Test
 			var registry = RepoFile("OpenRA.Mods.Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs");
 			Assert.That(registry, Does.Contain("public readonly bool PartingOrderHelper = false;"));
 			Assert.That(registry, Does.Contain("public bool PartingOrderHelperOn => Info.PartingOrderHelper;"));
+			Assert.That(registry, Does.Contain("public readonly bool TransportPartingLease = false;"));
+			Assert.That(registry, Does.Contain("public bool TransportPartingLeaseOn => Info.TransportPartingLease;"));
 			Assert.That(RepoFile("OpenRA.Mods.CA/Traits/BotModules/IBotUnitLeases.cs"), Does.Contain("bool PartingOrderHelperOn => false;"), "no registry = off");
 
 			var yaml = RepoFile("mods/cameo/ai/ai.yaml");
 			Assert.That(Count(yaml, "\t\tPartingOrderHelper: true\n"), Is.EqualTo(1), "armed once, in the generic registry block");
+			Assert.That(Count(yaml, "\t\tTransportPartingLease: true\n"), Is.EqualTo(1));
+		}
+
+		#pragma warning disable CS0618
+		sealed class LeaseProbe : IBotUnitLeases
+		{
+			public int Now { get; set; }
+			public int ExpiresAt { get; private set; }
+			string owner;
+			BotLeasePurpose purpose;
+			int acquiredTick;
+
+			public bool TryClaim(Actor actor, string nextOwner, BotLeasePurpose nextPurpose, int durationTicks)
+			{
+				if (LeaseOf(actor) is BotLease held && held.Owner != nextOwner)
+					return false;
+				owner = nextOwner;
+				purpose = nextPurpose;
+				acquiredTick = Now;
+				ExpiresAt = durationTicks > 0 ? Now + durationTicks : int.MaxValue;
+				return true;
+			}
+
+			public void Release(Actor actor, string releaseOwner)
+			{
+				if (LeaseOf(actor) is BotLease held && held.Owner == releaseOwner)
+					owner = null;
+			}
+
+			public bool IsClaimedByOther(Actor actor, string caller) => LeaseOf(actor) is BotLease held && held.Owner != caller;
+			public BotLease? LeaseOf(Actor actor) => owner == null || Now >= ExpiresAt ? null : new BotLease(owner, purpose, acquiredTick, ExpiresAt, 1);
+			public bool Preempt(Actor actor, string nextOwner, BotLeasePurpose nextPurpose, int durationTicks) => false;
+			public bool Transfer(Actor actor, string nextOwner, BotLeasePurpose nextPurpose, int durationTicks) => false;
+		}
+		#pragma warning restore CS0618
+
+		[Test]
+		public void OrderThenPartKeepsTheStrictLeaseUntilTheDrainWindowEnds()
+		{
+			const string owner = "LoadCargoBotModuleAS";
+			var purpose = BotLeasePurpose.Mission;
+			var leases = new LeaseProbe { Now = 100 };
+			Assert.That(leases.TryClaim(null, owner, purpose, 400), Is.True);
+
+			var queued = 0;
+			BotMissionLease.OrderThenPart(order =>
+			{
+				Assert.That(order, Is.Not.Null);
+				Assert.That(leases.LeaseOf(null)?.Owner, Is.EqualTo(owner), "the queued Stop has its owner's live lease");
+				queued++;
+			}, leases, null, owner, new Order("Stop", null, false), purpose, 25);
+
+			Assert.That(queued, Is.EqualTo(1));
+			Assert.That(leases.LeaseOf(null)?.Owner, Is.EqualTo(owner), "the strict gate sees the live owner during the parting window");
+			leases.Now = 124;
+			Assert.That(leases.LeaseOf(null)?.Owner, Is.EqualTo(owner));
+			leases.Now = 125;
+			Assert.That(leases.LeaseOf(null), Is.Null, "the parting lease ends at 25 ticks");
+			Assert.That(leases.TryClaim(null, "next-owner", purpose, 50), Is.True);
+		}
+
+		[Test]
+		public void AFailedPartingRenewalLeavesAnotherOwnersLeaseAlone()
+		{
+			var leases = new LeaseProbe { Now = 10 };
+			const string other = "OtherModule";
+			Assert.That(leases.TryClaim(null, other, BotLeasePurpose.Garrison, 100), Is.True);
+			var queued = 0;
+
+			BotMissionLease.OrderThenPart(_ => queued++, leases, null, "GarrisonContestBotModule", new Order("Stop", null, false),
+				BotLeasePurpose.Garrison, 25);
+
+			Assert.That(queued, Is.EqualTo(1));
+			Assert.That(leases.LeaseOf(null)?.Owner, Is.EqualTo(other));
+			Assert.That(leases.ExpiresAt, Is.EqualTo(110));
 		}
 
 		[Test]
@@ -81,6 +160,10 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var garrisoner = RepoFile(Garrisoner);
 			Assert.That(garrisoner, Does.Contain("BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, p.Actor, LeaseOwner, new Order(\"Stop\", p.Actor, false), BotLeasePurpose.Garrison);"));
+			Assert.That(cargo, Does.Contain("BotMissionLease.OrderThenPart(bot.QueueOrder, leases, p.Actor, LeaseOwner, new Order(\"Stop\", p.Actor, false), BotLeasePurpose.Mission, 25);"));
+			Assert.That(garrisoner, Does.Contain("BotMissionLease.OrderThenPart(bot.QueueOrder, leases, p.Actor, LeaseOwner, new Order(\"Stop\", p.Actor, false), BotLeasePurpose.Garrison, 25);"));
+			Assert.That(garrison, Does.Contain("BotMissionLease.OrderThenPart(bot.QueueOrder, leases, w, LeaseOwner, stop, BotLeasePurpose.Garrison, 25);"));
+			Assert.That(engineer, Does.Contain("BotMissionLease.OrderThenPart(bot.QueueOrder, leases, a, LeaseOwner, order, purpose, Info.PartingLeaseTicks);"));
 		}
 
 		[Test]
@@ -98,9 +181,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(classesEnd, Is.GreaterThan(classesStart));
 			var neutral = System.Text.RegularExpressions.Regex.Matches(rows[classesStart..classesEnd], @"\n  \w+: neutral\b").Count;
 			Assert.That(neutral, Is.GreaterThan(0));
-			Assert.That(neutral, Is.EqualTo(69), "stack neutral class count");
-			Assert.That(System.Text.RegularExpressions.Regex.Matches(rows[classesStart..classesEnd], @"\n  \w+: restraint\b").Count, Is.EqualTo(109));
-			Assert.That(System.Text.RegularExpressions.Regex.Matches(rows[classesStart..classesEnd], @"\n  \w+: capability\b").Count, Is.EqualTo(110));
+			Assert.That(neutral, Is.EqualTo(76), "stack neutral class count");
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(rows[classesStart..classesEnd], @"\n  \w+: restraint\b").Count, Is.EqualTo(122));
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(rows[classesStart..classesEnd], @"\n  \w+: capability\b").Count, Is.EqualTo(133));
 			Assert.That(rows[classesStart..classesEnd], Does.Contain("  issuer_join_01: neutral").And.Contain("  site_release_receipt_01: neutral").And.Contain("  queue_reason_matrix_01: neutral"), "the three stack additions remain neutral");
 		}
 	}

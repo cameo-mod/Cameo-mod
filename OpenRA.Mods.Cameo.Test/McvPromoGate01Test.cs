@@ -26,7 +26,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void AFactoryIsSpareWithTwoProducersOrAnIdleOne()
 		{
 			Assert.That(McvPromoGateCA.SurplusFactory(0, true), Is.False, "no producer");
-			Assert.That(McvPromoGateCA.SurplusFactory(1, false), Is.False, "the only factory is busy");
+			Assert.That(McvPromoGateCA.SurplusFactory(1, false), Is.False, "the only factory has no place free");
 			Assert.That(McvPromoGateCA.SurplusFactory(1, true), Is.True);
 			Assert.That(McvPromoGateCA.SurplusFactory(2, false), Is.True);
 		}
@@ -94,6 +94,11 @@ namespace OpenRA.Mods.Cameo.Test
 			var paygo = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.NwPaygo.cs");
 			Assert.That(paygo, Does.Contain("return admits && (!hasYard || !McvPromoGateOn || McvGateAdmits(name));"), "only expansion MCVs; the no-yard rebuild is never held");
 			Assert.That(paygo, Does.Contain("if (!admits)\n\t\t\t\tmcvGateHeldSince = -1;"), "F1: a consult the other legs refuse ends the hold clock");
+
+			// MCV_REQUEST_STARVED_01: with one factory the gate asks the slot question of the start (YARD-RECOVERY-01); a slot a harvester took this visit is not free
+			var gate = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.McvPromoGate01.cs");
+			Assert.That(gate, Does.Contain("onlyFree = McvTopUpOn ? PaygoFreeSlots(queue) > 0 || McvTopUpFree(queue) : !queue.AllQueued().Any();"));
+			Assert.That(gate, Does.Contain("McvPromoGateCA.SurplusFactory(producers, onlyFree)"));
 
 			var module = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
 			// TECH-UPGRADE-01: the point budget holds point items only, so a zero budget never blocks the queue's cash items

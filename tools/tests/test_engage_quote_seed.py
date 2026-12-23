@@ -141,6 +141,9 @@ class Registry(unittest.TestCase):
                 declared[key] = tuple(x.strip() for x in m.group(1).split(","))
         self.assertEqual(declared, {k: v for k, v in f.SEED_FROM.items()})
         self.assertEqual(f.SEED_FROM, {NEW: (OLD,), **READER_RENAMES})
+        # Rank 600 is new. It cannot inherit an unrelated power setting.
+        self.assertIn("bb.power_relief_retry_ticks", rows)
+        self.assertNotIn("bb.power_relief_retry_ticks", f.SEED_FROM)
 
     def test_the_new_row_and_the_superseded_rows(self):
         rows = registry_rows()

@@ -236,7 +236,7 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				var isOwn = a.Owner == player;
-				var isAlly = !isOwn && player.IsAlliedWith(a.Owner);
+				var isAlly = !isOwn && BotTeam.SameTeam(player, a.Owner);
 				var isEnemy = !isOwn && !isAlly && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy;
 				if (ClearPlanOn)
 				{

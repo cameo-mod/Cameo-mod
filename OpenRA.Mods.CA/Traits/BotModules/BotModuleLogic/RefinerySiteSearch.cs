@@ -201,6 +201,8 @@ namespace OpenRA.Mods.CA.Traits
 			public BuildingInfo Bi;
 			public List<WVec> DockOffsets;
 			public int OpenTick;
+			public RefineryAnchorClaim? FirstService;
+			public bool FirstServicePassDone;
 
 			public readonly List<Candidate> Best = new();
 			public int Rotate;
@@ -471,6 +473,7 @@ namespace OpenRA.Mods.CA.Traits
 							Bi = bi,
 							DockOffsets = ai.TraitInfos<DockHostInfo>().Select(d => d.DockOffset).DefaultIfEmpty(WVec.Zero).ToList(),
 							OpenTick = now,
+							FirstService = baseBuilder.FirstServiceFor(item),
 						};
 
 						episodes.Add(e);
@@ -528,6 +531,11 @@ namespace OpenRA.Mods.CA.Traits
 					e.HoldWindow = SitelessHoldWindow();
 					Dev(e, now, "ready", $"tR={e.ReadyTick} hold={(e.DemandHold ? 1 : 0)}");
 					ExpirePrefetchedRelaxed(e, now);
+					if (e.FirstService.HasValue)
+					{
+						if (e.FirstServicePassDone && e.Best.Count == 0)
+							RestartFirstServicePass(e);
+					}
 				}
 			}
 
@@ -575,12 +583,13 @@ namespace OpenRA.Mods.CA.Traits
 			// Sec 4.2 step 4: the duplicate guard — no re-issue before t_order + L_o*.
 			if (e.Outstanding == null)
 			{
-				if (ReleaseIfDue(e, now, false))
+				RefreshFirstService(law, e, demand, now);
+				if (!e.FirstService.HasValue && ReleaseIfDue(e, now, false))
 					return;
 
 				// A crawl can reach a field before or after READY. Refresh only on
 				// transitions so a stable target cannot keep restarting a paged scan.
-				var preferred = PreferredAnchor(law, demand);
+				var preferred = e.FirstService?.Anchor ?? PreferredAnchor(law, demand);
 				var cached = e.Best.Count == 0 ? null : e.Best[0].Claim?.Anchor;
 				if (RefinerySiteSearchLogic.RefreshForAnchor(preferred, cached, e.LastPreferred, handoffVisit))
 				{
@@ -602,7 +611,7 @@ namespace OpenRA.Mods.CA.Traits
 					Search(law, settings, e, demand, now, ref units, true);
 					units += reserve;
 					if (!TryPlace(bot, law, settings, e, demand, now, RefineryPlacedVia.DeadlinePhase, ref units)
-						&& ReleaseIfDue(e, now, e.FallbackExhausted && e.Best.Count == 0))
+						&& !e.FirstService.HasValue && ReleaseIfDue(e, now, e.FallbackExhausted && e.Best.Count == 0))
 						return;
 				}
 			}
@@ -869,6 +878,9 @@ namespace OpenRA.Mods.CA.Traits
 		void Search(IBotExpansionTargetProvider law, RefinerySiteSearchSettings settings, Episode e, ExpansionDemand demand,
 			int now, ref int units, bool deadline)
 		{
+			if (e.FirstServicePassDone)
+				return;
+
 			// Every iteration charges a unit or moves the stream to a charging step; the guard is a backstop only.
 			var guard = 0;
 			while (units > 0 && guard++ < 65536)
@@ -882,6 +894,13 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 					if (!StepClaims(law, e, demand, now, ref units))
 					{
+						if (e.FirstService.HasValue)
+						{
+							PromoteRelaxed(e, now);
+							e.FirstServicePassDone = true;
+							return;
+						}
+
 						e.InO3R = true;
 						e.O3RUnits = 0;
 					}
@@ -944,6 +963,56 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
+		void RefreshFirstService(IBotExpansionTargetProvider law, Episode e, ExpansionDemand demand, int now)
+		{
+			if (!baseBuilder.RefFirstServiceArmed || demand?.ReservedClaim != null || baseBuilder.RequestedRefineries.Count != 0)
+			{
+				if (e.FirstService.HasValue)
+				{
+					e.FirstService = null;
+					baseBuilder.ForgetFirstService(e.Item);
+					RestartFirstServicePass(e);
+				}
+
+				return;
+			}
+
+			if (e.FirstService is { } claim)
+			{
+				var noSite = e.FirstServicePassDone && e.Best.Count == 0;
+				var timeout = (long)now - e.ReadyPrime.Value >= e.HoldWindow;
+				if (!noSite && !timeout && law.FirstServiceCurrent(claim))
+					return;
+
+				if (noSite || timeout)
+					law.FirstServiceDefer(claim, noSite ? FirstServiceReleaseReason.NoSite : FirstServiceReleaseReason.ReadyDeadline);
+
+				baseBuilder.ForgetFirstService(e.Item);
+			}
+
+			var next = (long)now - e.ReadyPrime.Value < e.HoldWindow ? baseBuilder.FirstServiceClaim() : null;
+			if (!e.FirstService.HasValue && !next.HasValue)
+				return;
+
+			e.FirstService = next;
+			if (next is { } nextClaim)
+				baseBuilder.BindFirstService(e.Item, nextClaim);
+
+			RestartFirstServicePass(e);
+		}
+
+		void RestartFirstServicePass(Episode e)
+		{
+			e.Best.Clear();
+			e.Relaxed.Clear();
+			e.Anchors = null;
+			e.InO3R = false;
+			e.StrictDone = false;
+			e.FirstServicePassDone = false;
+			UpdateMask(e);
+			watchStale = true;
+		}
+
 		bool ReleaseIfDue(Episode e, int now, bool passComplete)
 		{
 			var ticks = now - e.ReadyPrime.Value;
@@ -985,6 +1054,16 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					e.Anchors.Add(reserved);
 					o1 = reserved.Anchor;
+				}
+
+				if (e.FirstService is { } first)
+				{
+					e.Anchors.Clear();
+					e.Anchors.Add(first);
+					e.AnchorIndex = 0;
+					e.Work.Reset();
+					e.StartedAnchor = false;
+					return true;
 				}
 
 				var requestRef = demand?.Mcv ?? BaseBuilderQueueEvalCA.FirstRequestedRefinery(baseBuilder.RequestedRefineries);

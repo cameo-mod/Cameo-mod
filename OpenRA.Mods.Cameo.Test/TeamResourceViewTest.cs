@@ -11,7 +11,9 @@
 
 using System;
 using System.IO;
+using System.Linq;
 using NUnit.Framework;
+using OpenRA.Mods.Cameo.Traits.BotModules;
 
 namespace OpenRA.Mods.Cameo.Test
 {
@@ -124,6 +126,60 @@ namespace OpenRA.Mods.Cameo.Test
 			var view = Source(View);
 			var at = view.Substring(view.IndexOf("public bool TryAt(", StringComparison.Ordinal));
 			Assert.That(at, Does.Contain("if (!Serve(tick))\n\t\t\t\treturn false;\n\n\t\t\tboard.TryAt(cell, tick, out type, out amount, out ageTicks);\n\t\t\treturn true;"), "true while serving, even for a cell with no known ore");
+		}
+
+		[TestCase(0)]
+		[TestCase(9)]
+		public void HiddenLastCellDoesNotChangeTheGateOrTargetTypeUntilSeen(int hidden)
+		{
+			var board = new TeamResourceBoard();
+			var cell = new CPos(1, 2);
+			board.Seed(new[] { (cell, "Ore", 2), (cell, "Ore", 2) });
+			board.MarkDirty(cell);
+			board.Sweep(10, 8, _ => false, _ => throw new InvalidOperationException());
+			Assert.That(board.HasKnownOre && board.HasOreAt(cell), Is.True);
+			Assert.That(board.PositiveCells().Single().Value, Is.EqualTo("Ore"));
+			board.Sweep(11, 8, _ => true, _ => ("Gems", hidden));
+			Assert.That(board.HasKnownOre, Is.EqualTo(hidden > 0));
+			Assert.That(board.HasOreAt(cell), Is.EqualTo(hidden > 0));
+			Assert.That(board.PositiveCells().Select(p => p.Value), Is.EqualTo(hidden > 0 ? new[] { "Gems" } : Array.Empty<string>()));
+			board.Note(cell, null, 0, 12);
+			board.Note(cell, null, 0, 13);
+			Assert.That(board.Count, Is.EqualTo(1));
+			Assert.That(board.HasKnownOre, Is.False);
+			board.Note(cell, "Ore", 1, 14);
+			Assert.That(board.HasKnownOre, Is.True);
+		}
+
+		[Test]
+		public void UnknownGrowthReturnsThroughTheSweepEvenWhenNoOreWasKnown()
+		{
+			var board = new TeamResourceBoard();
+			var cell = new CPos(4, 4);
+			board.MarkDirty(cell);
+			board.Sweep(12, 8, _ => false, _ => throw new InvalidOperationException());
+			Assert.That(board.HasKnownOre, Is.False);
+			board.Sweep(13, 8, _ => true, _ => ("Ore", 1));
+			Assert.That(board.PositiveCells().Single().Key, Is.EqualTo(cell));
+			Assert.That(board.HasKnownOre, Is.True);
+		}
+
+		[Test]
+		public void HarvesterOwnSightPrecedesMemoryAndOnlyDeclineUsesTheLiveGate()
+		{
+			var src = Source("mods/CA/Traits/BotModules/HarvesterBotModuleCA.cs");
+			Assert.That(src, Does.Contain("public readonly bool HarvesterKnownOre01 = false;"));
+			Assert.That(src, Does.Contain("Info.HarvesterKnownOre01 && !ablateKnownOre.Off(player, AblationIds.HarvesterKnownOre01)"));
+			Assert.That(src, Does.Contain("known == null ? resourceLayer.IsEmpty : !known.HasKnownOre && visibleOre.Count == 0"));
+			Assert.That(src, Does.Contain("player.Shroud.OnShroudChanged += OreSightChanged;").And.Contain("player.Shroud.OnShroudChanged -= OreSightChanged;"));
+			Assert.That(src, Does.Contain("player.Shroud.IsVisible(cell) && resourceTypesByCell.TryGetValue(cell, out var type)"));
+			Assert.That(src, Does.Contain("if (!player.Shroud.IsVisible(pair.Key))\n\t\t\t\t\tyield return pair;"));
+			Assert.That(src, Does.Contain("var targets = known != null\n\t\t\t\t? HarvestCells(known)"));
+			Assert.That(Source("mods/CA/Traits/BotModules/HarvesterBotModuleCA.HarvSafe01.cs"), Does.Contain("HarvestCells(known).Any("));
+			Assert.That(Source("mods/CA/Traits/BotModules/HarvesterBotModuleCA.HarvIncomeEdge01.cs"), Does.Contain("known == null || player.Shroud.IsVisible(c) ? resourceTypesByCell.ContainsKey(c) : known.HasOreAt(c)"));
+			Assert.That(Source("mods/Cameo/Traits/BotModules/BotSituation.cs"), Does.Contain("FogResourceViewOn ? teamResource.HarvesterOre(player.World.WorldTick) : null"));
+			Assert.That(Source(View), Does.Contain("HarvesterOre(int tick) => Serve(tick) ? board : null;"));
+			Assert.That(Source("packaging/ai.yaml").Split("HarvesterKnownOre01: true").Length, Is.EqualTo(2));
 		}
 	}
 }

@@ -240,7 +240,7 @@ namespace OpenRA.Mods.Cameo.Test
 				"player.FrozenActorLayer", "player.RelationshipWith(fa.Owner) != PlayerRelationship.Enemy", "fa.Info.HasTraitInfo<BuildingInfo>()",
 				"McvSafePolicyCA.ZoneRadius(armed ? McvWeaponRangeCells(fa.Info) : 0, artillery, margin)",
 				"!a.CanBeViewedByPlayer(player)", "range >= artilleryMin",
-				"player.Shroud.IsExplored(start)", "mcvLossZones.RemoveAll(", "d.Value.Value == \"mpspawn\"", "p == player || player.IsAlliedWith(p)",
+				"player.Shroud.IsExplored(start)", "mcvLossZones.RemoveAll(", "d.Value.Value == \"mpspawn\"", "p == player || BotTeam.SameTeam(player, p)",
 				"ArmyStagingEval.EnemySpawnCandidates(mcvStarts, homes, policy.McvSafeParam(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvSpawnMatchCells)))",
 			})
 				Assert.That(zones, Does.Contain(guard), guard);

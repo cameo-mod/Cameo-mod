@@ -60,11 +60,11 @@ namespace OpenRA.Mods.CA.Traits
 			if (target.Type == TargetType.Invalid)
 				return false;
 
-			if (target.Type == TargetType.Actor && target.Actor != null && !target.Actor.IsDead && !Player.IsAlliedWith(target.Actor.Owner)
+			if (target.Type == TargetType.Actor && target.Actor != null && !target.Actor.IsDead && !BotTeam.SameTeam(Player, target.Actor.Owner)
 				&& !target.Actor.Owner.NonCombatant && TargetObserved(target.Actor))
 				return false;
 
-			if (target.Type == TargetType.FrozenActor && target.FrozenActor != null && !Player.IsAlliedWith(target.FrozenActor.Owner)
+			if (target.Type == TargetType.FrozenActor && target.FrozenActor != null && target.FrozenActor.Owner != null && !BotTeam.SameTeam(Player, target.FrozenActor.Owner)
 				&& !target.FrozenActor.Owner.NonCombatant)
 				return false;
 

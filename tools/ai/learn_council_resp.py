@@ -107,6 +107,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import sys
 from fractions import Fraction
 
@@ -153,7 +154,7 @@ MEASURE_HOLD = True
 PHI_CLAMP = 3000
 MICRO = 10 ** 6
 STATE_ROOT = "learn_council_state"
-STATE_VERSION = 3  # A6: version 2 and earlier are refused, never read as this format
+STATE_VERSION = 4  # COUNCIL-BATCH-01: an open batch and its pending E1 totals
 REFUSE_EXIT_CODE = 5  # fit_learn_all.main's refusal exit code; a driver maps StateRefused to it (K3)
 
 RATE_DEN = 25
@@ -228,21 +229,44 @@ def parse_events(entry):
     return None
 
 
+def family_read(families, knob, read_overflow):
+    """(read, value, value_changed, clamp_hit) of a knob without a row of its own, from the seat's family rows [(prefix, row)].
+
+    A family row (M904-SUMMARY-ROW-01, key "<prefix>*") counts the reads of one knob per listed type. A type gets a row of its own when the snapshot
+    holds it or its value was not neutral, so a type without one was read with the neutral value. Two caps can refuse such a row: own_rows_dropped (the
+    family) and read_overflow of the seat row (the common note table). Unless both are 0 (missing or damaged counts too)
+    that cannot be told: read None (A-only). No family of the knob = not read."""
+    for (prefix, row) in families:
+        if len(knob) > len(prefix) and knob.startswith(prefix):
+            reads, dropped = row.get("reads"), row.get("own_rows_dropped")
+            if not _is_int(reads) or reads < 0 or not _is_int(dropped) or dropped != 0 or not _is_int(read_overflow) or read_overflow != 0:
+                return (None, None, None, None)
+            return (True, fla.ONE, False, False) if reads > 0 else (False, None, None, None)
+    return (False, None, None, None)
+
+
 def join_records(records, read_rows=()):
     """Exposure records (one per seat of ONE game) joined with the read-proof rows on game_id + seat. Returns {knob: [CouncilSeat]}.
 
     A seat has a read proof when the read-proof file holds an end-phase row for it (kind "seat" or "knob"). Then a missing end-phase knob row
-    means read = false (the writer lists only the knobs the seat read). No proof row for the seat = read None (A-only)."""
+    means read = false (the writer lists only the knobs the seat read), unless a family row of the seat stands for the knob (family_read).
+    No proof row for the seat = read None (A-only)."""
     proof_seats = set()
     knob_rows = {}
+    family_rows = {}
+    seat_overflow = {}
     for row in read_rows:
         if not isinstance(row, dict) or row.get("phase") != "end":
             continue
         key = (row.get("game_id"), row.get("seat"))
         if row.get("kind") in ("seat", "knob"):
             proof_seats.add(key)
+        if row.get("kind") == "seat":
+            seat_overflow[key] = row.get("read_overflow")
         if row.get("kind") == "knob" and isinstance(row.get("key"), str):
             knob_rows[key + (row["key"],)] = row
+        if row.get("kind") == "family" and isinstance(row.get("key"), str) and row["key"].endswith(".*"):
+            family_rows.setdefault(key, []).append((row["key"][:-1], row))
     result = {}
     for rec in records:
         enemies = [(e.get("faction"), int(e.get("weight", 1))) for e in rec.get("enemies", [])]
@@ -252,11 +276,15 @@ def join_records(records, read_rows=()):
             read = value = value_changed = clamp_hit = None
             if has_proof:
                 row = knob_rows.get(seat_key + (k["knob"],))
-                read = bool(row is not None and row.get("read") is True)
-                if read:
-                    value = row.get("value") if _is_int(row.get("value")) else None
-                    value_changed = row.get("value_changed") if isinstance(row.get("value_changed"), bool) else None
-                    clamp_hit = row.get("clamp_hit") if isinstance(row.get("clamp_hit"), bool) else None
+                if row is None:
+                    read, value, value_changed, clamp_hit = family_read(family_rows.get(seat_key, ()), k["knob"],
+                                                                        seat_overflow.get(seat_key))
+                else:
+                    read = row.get("read") is True
+                    if read:
+                        value = row.get("value") if _is_int(row.get("value")) else None
+                        value_changed = row.get("value_changed") if isinstance(row.get("value_changed"), bool) else None
+                        clamp_hit = row.get("clamp_hit") if isinstance(row.get("clamp_hit"), bool) else None
             seat = CouncilSeat(rec.get("personality"), rec.get("own_faction"), enemies, rec.get("main_target"), rec.get("main_target_style"),
                                k.get("signal"), seat_id=rec.get("seat"), events=parse_events(k.get("events")), read=read, value=value,
                                value_changed=value_changed, clamp_hit=clamp_hit, map_features=rec.get("map_features"),
@@ -513,6 +541,24 @@ TABLE_COUNTERS = ("games", "seat_rows", "points", "admitted", "rows", "v_mismatc
 KNOB_COUNTERS = ("evidence_games", "seat_rows", "points", "admitted", "finished", "rows")
 
 
+class ZTotals:
+    def __init__(self):
+        self.all = {}
+        self.own = {}
+        self.games = 0
+
+
+class CouncilBatch:
+    def __init__(self, batch_id, first_seq, size, position, origin, baseline_text):
+        self.id = batch_id
+        self.first_seq = first_seq
+        self.size = size
+        self.position = position
+        self.origin = origin
+        self.baseline_text = baseline_text
+        self.baseline = fla.parse_text_strict(baseline_text) if baseline_text else fla.Table()
+
+
 class TableZ:
     """One (table, knob): the E1 bookkeeping (cumulative per-scope delta totals of every counted game, and per group the totals of the games
     that held a seat of that group, only the group's own scopes), the K1 game count per bucket and marker map, and the N1 counters.
@@ -521,6 +567,7 @@ class TableZ:
     def __init__(self):
         self.all = {}
         self.own = {}
+        self.pending = None  # optional E1 totals written only while a batch is open
         self.m1_games = {}  # bucket -> games counted for M1 (K1)
         self.markers = {}  # game ordinal -> [counted 0/1, admitted points still unfinished] (K1)
         for name in TABLE_COUNTERS:
@@ -560,6 +607,11 @@ class KnobState:
         return gs
 
 
+def _add_totals(dst, src):
+    for scope, value in src.items():
+        dst[scope] = dst.get(scope, 0) + value
+
+
 class CouncilState:
     """The DEV side-file state. contract = ((name, c_j, s_j[, index]), ...), default EMPTY (d = 0); index = the feature's position in the
     record's map_features list, default the entry's own position. trend adds the per-point game-seq column (E3, A3)."""
@@ -581,6 +633,52 @@ class CouncilState:
         self.layout = Layout(len(self.contract) + (1 if self.trend else 0))
         self.knobs = {}
         self.ops = 0  # K4: deterministic work counter (never stored)
+        self.batch = None
+
+    def close_batch(self, commit=True):
+        if self.batch is None:
+            return
+
+        for ks in self.knobs.values():
+            for tz in ks.tables.values():
+                pending = tz.pending
+                if pending is None:
+                    continue
+
+                if commit:
+                    _add_totals(tz.all, pending.all)
+                    self.ops += len(pending.all)
+                    for group, values in pending.own.items():
+                        _add_totals(tz.own.setdefault(group, {}), values)
+                        self.ops += len(values)
+                    tz.games += pending.games
+
+                tz.pending = None
+        self.batch = None
+
+    def before_game(self, batch, seq, baseline_text, actual_origin):
+        """Latch the snapshot actually played. Position is a schedule index, not a clock."""
+        if batch is None or batch[2] == 1:
+            self.close_batch()
+            return
+
+        batch_id, position, size, origin = batch
+        previous = self.batch
+        if previous is not None and batch_id == previous.id:
+            if (size, origin) != (previous.size, previous.origin) or position <= previous.position:
+                raise StateRefused("batch size or origin changed, or its position is not increasing")
+            previous.position = position
+            return
+
+        if actual_origin != origin:
+            raise StateRefused("batch origin SHA-256 does not match the pre-game snapshot")
+
+        self.close_batch()
+        self.batch = CouncilBatch(batch_id, seq, size, position, origin, baseline_text)
+
+    def after_game(self):
+        if self.batch is not None and self.batch.position == self.batch.size:
+            self.close_batch()
 
     @property
     def d(self):
@@ -770,7 +868,8 @@ def apply_game_council(state, table, game_id, knob, seats, seq=None, trace=None)
         return fla.apply_game(table, game_id, knob, seats)  # exact hold of the council state
     ks = state.knob(knob)
 
-    # Pre-game context of every seat (before A's step mutates the table).
+    # A still steps on the live merge table. Played values and scope weights are read from the batch origin.
+    evidence_table = state.batch.baseline if state.batch is not None else table
     n_admitted = len(valid)
     omega = OMEGA_LCM // n_admitted if n_admitted <= MAX_SEATS else 0
     present = {}  # table -> {group: scopes}
@@ -780,7 +879,7 @@ def apply_game_council(state, table, game_id, knob, seats, seq=None, trace=None)
     ops = 0
     for s in seats:
         ops += 1
-        t_name = row_table(table, s.personality, knob)
+        t_name = row_table(evidence_table, s.personality, knob)
         g = group_key(t_name, s)
         present.setdefault(t_name, {}).setdefault(g, group_scopes(s))
         if not phi_agrees:
@@ -791,7 +890,7 @@ def apply_game_council(state, table, game_id, knob, seats, seq=None, trace=None)
         tz = ks.table(t_name)
         entry = cache.get(g)
         if entry is None:
-            entry = cache[g] = [fitter_value(table, knob, s), table.find(s.personality, knob), None, False]
+            entry = cache[g] = [fitter_value(evidence_table, knob, s), evidence_table.find(s.personality, knob), None, False]
         v_fit, axes = entry[0], entry[1]
         v = s.value
         if not _is_int(v):
@@ -811,7 +910,7 @@ def apply_game_council(state, table, game_id, knob, seats, seq=None, trace=None)
         if state.trend:
             if not _is_int(seq):
                 continue
-            phi = phi + (seq,)
+            phi = phi + (state.batch.first_seq if state.batch is not None else seq,)
         if not entry[3]:
             entry[2], entry[3] = seat_lambda_int(axes, s), True
         lam = entry[2]
@@ -884,12 +983,16 @@ def apply_game_council(state, table, game_id, knob, seats, seq=None, trace=None)
         rec = sink[t_name]
         tz = ks.table(t_name)
         inc = {k: q * (OMEGA_LCM // n) for k, (q, n) in rec.items()}
-        for k, value in inc.items():
-            tz.all[k] = tz.all.get(k, 0) + value
+        totals = tz
+        if state.batch is not None:
+            if tz.pending is None:
+                tz.pending = ZTotals()
+            totals = tz.pending
+        _add_totals(totals.all, inc)
         ops += len(inc)
-        tz.games += 1
+        totals.games += 1
         for g, scopes in present.get(t_name, {}).items():
-            own = tz.own.setdefault(g, {})
+            own = totals.own.setdefault(g, {})
             for k in scopes:
                 if k in inc:
                     own[k] = own.get(k, 0) + inc[k]
@@ -903,6 +1006,45 @@ def group_z(state, knob, table_name, g, axes, seat):
     tz = state.knob(knob).table(table_name)
     lam = lambda_int(seat_lambda(axes, seat))
     return None if lam is None else _z_int(tz, g, lam)
+
+
+def _marker_drop(markers, game_key):
+    """One admitted point of the game leaves unfinished (a gap closes it): the marker loses it; the entry goes with its last point."""
+    entry = markers[game_key]
+    entry[1] -= 1
+    if entry[1] == 0:
+        del markers[game_key]
+
+
+def gap_restart(state):
+    """A gap (games A applied without the council; hook plan 02, Fable C3 and 1f6b1f29 item 3): the slope sums restart from the
+    state of a council that starts now, and keep every finished point.
+    - Every open ring point is closed as undefined (its forward window would span A steps the council never saw). An admitted
+      point leaves its markers; a game whose first point already finished keeps its M1 count. The admission windows are cleared.
+    - Z is read as a LEVEL (_finish: Z W WF enters S_ZZ, S_Zx, S_Zs, S_Zphi), and the E1 totals miss the gap games' deltas. They
+      restart at zero with the table's Z game count, exactly as at first use, whose baseline is the council's start: Z is undefined
+      until the table's next counted game (apply_game_council, tz.games == 0), then measured from the new baseline.
+    So the sums a gap and N later games add equal the sums a fresh state gets from the same N games (tested). Cells, M1 game
+    counts and the counters other than the table's Z game count are kept. Returns the number of ring points closed."""
+    closed = 0
+    for name in sorted(state.knobs):
+        ks = state.knobs[name]
+        for g in sorted(ks.groups):
+            gs = ks.groups[g]
+            for point in gs.ring:
+                if point[P_ADMITTED]:
+                    _marker_drop(ks.markers, point[P_GAME])
+                    _marker_drop(ks.tables[g[0]].markers, point[P_GAME])
+                closed += 1
+            gs.ring = []
+            gs.adm = []
+        for t_name in sorted(ks.tables):
+            tz = ks.tables[t_name]
+            tz.all = {}
+            tz.own = {}
+            tz.games = 0
+    state.ops += closed
+    return closed
 
 
 # ---------------------------------------------------------------- the estimator
@@ -1243,6 +1385,13 @@ def _state_tree(state):
                               "own": {_group_text(g): {_scope_text(k): v for k, v in own.items()} for g, own in tz.own.items()},
                               "games": {"%02d" % b: n for b, n in tz.m1_games.items()},
                               "markers": {"%d" % k: list(m) for k, m in tz.markers.items()}}
+            if tz.pending is not None:
+                pn = tz.pending
+                tables[t_name]["pending"] = {
+                    "games": pn.games,
+                    "all": {_scope_text(k): v for k, v in pn.all.items()},
+                    "own": {_group_text(g): {_scope_text(k): v for k, v in values.items()} for g, values in pn.own.items()},
+                }
         groups = {}
         for g, gs in ks.groups.items():
             cells = {}
@@ -1253,7 +1402,12 @@ def _state_tree(state):
                        "games": {"%02d" % b: n for b, n in ks.m1_games.items()},
                        "markers": {"%d" % k: list(m) for k, m in ks.markers.items()},
                        "tables": tables, "groups": groups}
-    return {STATE_ROOT: {"version": STATE_VERSION, "config": config, "knobs": knobs}}
+    body = {"version": STATE_VERSION, "config": config, "knobs": knobs}
+    if state.batch is not None:
+        b = state.batch
+        body["batch"] = {"id": b.id, "first_seq": b.first_seq, "size": b.size,
+                         "position": b.position, "origin": b.origin, "baseline": b.baseline_text}
+    return {STATE_ROOT: body}
 
 
 def dump_tree(tree, depth, out):
@@ -1443,6 +1597,22 @@ def _state_from_body(body):
     if config.get("trend") not in (0, 1):
         raise StateError("config.trend is not 0 or 1")
     state = CouncilState(contract, identity, config.get("trend") == 1)
+    if "batch" in body:
+        b = _need_dict(body["batch"], "batch")
+        if set(b) != {"id", "first_seq", "size", "position", "origin", "baseline"}:
+            raise StateError("batch: unexpected entries")
+        if not isinstance(b["id"], str) or not fla.GAME_ID.fullmatch(b["id"]) or not isinstance(b["baseline"], str):
+            raise StateError("batch: invalid id or baseline")
+        first = _need_int(b["first_seq"], "batch.first_seq", 0)
+        size = _need_int(b["size"], "batch.size", 2)
+        position = _need_int(b["position"], "batch.position", 1)
+        origin = b["origin"]
+        if position >= size or not isinstance(origin, str) or not re.fullmatch(r"[0-9a-f]{64}", origin):
+            raise StateError("batch: invalid position or origin hash")
+        try:
+            state.batch = CouncilBatch(b["id"], first, size, position, origin, b["baseline"])
+        except fla.SnapshotError as exc:
+            raise StateError("batch: bad baseline: %s" % exc) from exc
     layout = state.layout
     for name, kb in _need_dict(body.get("knobs", {}), "knobs").items():
         where = "knob %s" % name
@@ -1460,8 +1630,9 @@ def _state_from_body(body):
         for t_name, tb in _need_dict(kb["tables"], where + ".tables").items():
             tw = "%s/%s" % (where, t_name)
             tb = _need_dict(tb, tw)
-            if set(tb) != {"counters", "all", "own", "games", "markers"}:
-                raise StateError("%s: the entries are not counters, all, own, games, markers" % tw)
+            fields = {"counters", "all", "own", "games", "markers"}
+            if not fields <= set(tb) or set(tb) - fields - {"pending"}:
+                raise StateError("%s: unexpected table entries" % tw)
             tz = ks.table(t_name)
             tc = _need_dict(tb["counters"], tw + ".counters")
             if set(tc) != set(TABLE_COUNTERS):
@@ -1471,6 +1642,21 @@ def _state_from_body(body):
             tz.all = {tuple(json.loads(k)): _need_int(v, tw + ".all") for k, v in _need_dict(tb["all"], tw + ".all").items()}
             tz.own = {tuple(json.loads(g)): {tuple(json.loads(k)): _need_int(v, tw + ".own") for k, v in _need_dict(own, tw + ".own").items()}
                       for g, own in _need_dict(tb["own"], tw + ".own").items()}
+            if "pending" in tb:
+                if state.batch is None:
+                    raise StateError("%s: pending totals without a batch" % tw)
+                pending = _need_dict(tb["pending"], tw + ".pending")
+                if set(pending) != {"games", "all", "own"}:
+                    raise StateError("%s: unexpected pending totals entries" % tw)
+                pz = tz.pending = ZTotals()
+                pz.games = _need_int(pending["games"], tw + ".pending.games", 1)
+                if pz.games > state.batch.position:
+                    raise StateError("%s: too many pending games" % tw)
+                pz.all = {tuple(json.loads(k)): _need_int(v, tw + ".pending.all")
+                          for k, v in _need_dict(pending["all"], tw + ".pending.all").items()}
+                pz.own = {tuple(json.loads(g)): {tuple(json.loads(k)): _need_int(v, tw + ".pending.own")
+                                                for k, v in _need_dict(own, tw + ".pending.own").items()}
+                          for g, own in _need_dict(pending["own"], tw + ".pending.own").items()}
             tz.m1_games = _games_from(tb["games"], tw + ".games")
             tz.markers = _markers_from(tb["markers"], tw + ".markers")
         expect_knob, expect_table = {}, {}
@@ -1530,7 +1716,7 @@ def state_from_text(text):
         # another council side file (R, B/C) under this name: refused like R and B/C refuse a foreign root (the load wiring, 12-19)
         raise StateRefused("root %r is not %s: refused, neither wiped nor read" % (next(iter(tree)), STATE_ROOT))
     body = tree[STATE_ROOT]
-    if set(body) - {"version", "config", "knobs"}:
+    if set(body) - {"version", "config", "knobs", "batch"}:
         raise StateError("unknown entries under %s" % STATE_ROOT)
     version = body.get("version")
     if version != STATE_VERSION:

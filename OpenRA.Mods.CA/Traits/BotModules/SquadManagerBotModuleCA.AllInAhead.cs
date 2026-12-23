@@ -92,7 +92,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (p.NonCombatant)
 					continue;
 
-				if (p == Player || Player.IsAlliedWith(p))
+				if (p == Player || BotTeam.SameTeam(Player, p))
 				{
 					if (p.WinState == WinState.Undefined)
 						v.TeamSeats++;
@@ -104,7 +104,8 @@ namespace OpenRA.Mods.CA.Traits
 						losses += stats.DeathsCost;
 					}
 				}
-				else if (Player.RelationshipWith(p) == PlayerRelationship.Enemy)
+				// ALLIN-DEFEAT-TRIGGER-01: by the masks, so that a fallen enemy is still an enemy here and the Defeat trigger sees it.
+				else if (BotTeam.IsEnemyTeam(Player, p))
 				{
 					if (p.WinState == WinState.Lost)
 						v.Defeated++;
@@ -221,8 +222,12 @@ namespace OpenRA.Mods.CA.Traits
 			var pick = AheadPick(v, Info, AheadTriggerOn, aheadDefeatsHandled);
 			if (pick.Index < 0)
 			{
-				aheadLastFired = -1;
-				return null;
+				// SMART-B1-DEFENCE-WON-01: no trigger fired; a won defence is the last input.
+				var won = DefenceWonWhy(now);
+				if (won == null)
+					aheadLastFired = -1;
+
+				return won;
 			}
 
 			var trigger = (AheadTrigger)pick.Index;

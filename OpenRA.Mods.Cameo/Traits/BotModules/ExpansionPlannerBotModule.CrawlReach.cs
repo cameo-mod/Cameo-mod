@@ -27,7 +27,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int crawlStartHopsTick = int.MinValue;
 		int crawlStartHops;
 
-		// The learned StartHops (knob crawl.start_hops, bounds 1..4, prior Info.CrawlStartHops): refreshed at most every 250 ticks, read through the same learned-knob seam as the refinery knobs.
+		// The learned StartHops (knob crawl.start_hops, bounds 1..4, prior Info.CrawlStartHops, or McvFarFieldStartHops with MCV-FAR-FIELD-01 on): refreshed at most every 250 ticks, read through the same learned-knob seam as the refinery knobs.
 		int CrawlStartHopsLearned
 		{
 			get
@@ -36,7 +36,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (crawlStartHopsTick == int.MinValue || tick - crawlStartHopsTick >= CrawlStartHopsRefreshTicks || tick < crawlStartHopsTick)
 				{
 					crawlStartHopsTick = tick;
-					crawlStartHops = RefineryLearn.Resolve(RefineryKnobs, CrawlStartGate.StartHopsKnob, CrawlStartGate.ClampStartHops(Info.CrawlStartHops),
+					var prior = McvFarField.StartHopsPrior(McvFarFieldOn, Info.McvFarFieldStartHops, Info.CrawlStartHops);
+					crawlStartHops = RefineryLearn.Resolve(RefineryKnobs, CrawlStartGate.StartHopsKnob, CrawlStartGate.ClampStartHops(prior),
 						CrawlStartGate.MinStartHops, CrawlStartGate.MaxStartHops);
 				}
 

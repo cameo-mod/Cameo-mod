@@ -106,7 +106,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var due = stage.IndexOf("yield return dueRefinery.Name;", StringComparison.Ordinal);
 			Assert.That(due, Is.GreaterThan(0));
 			Assert.That(stage.IndexOf("if (McvStartOn && law != null)", StringComparison.Ordinal), Is.GreaterThan(due));
-			Assert.That(stage.IndexOf("if (refineryFirst)\n", StringComparison.Ordinal), Is.GreaterThan(due), "not offered twice");
+			Assert.That(stage.IndexOf("if (refineryFirst)\n\t\t\t{", StringComparison.Ordinal), Is.GreaterThan(due), "not offered twice");
 			Assert.That((int)BaseBuildStage.S1Power, Is.LessThan((int)BaseBuildStage.S2ExpansionRefinery), "the power stage stays ahead");
 
 			var pipeline = Source(Logic + "BaseBuilderQueueManagerCA.Pipeline01.cs");

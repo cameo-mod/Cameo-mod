@@ -339,10 +339,13 @@ namespace OpenRA.Mods.CA.Traits
 			return true;
 		}
 
+		internal bool PreferUnlost { get; set; }
+
 		// The first goal with a scanned site gives the fallback; before that the first goal's native cell.
 		void KeepFallback()
 		{
-			if (best == null || anyFound || (Winner != null && found == 0))
+			if (best == null || (PreferUnlost && Winner is CrawlSiteCA saved && saved.Lost != best.Value.Lost
+				? best.Value.Lost : anyFound || (Winner != null && found == 0)))
 				return;
 
 			anyFound = found > 0;
@@ -364,6 +367,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool End(CrawlSiteCA site)
 		{
+			if (LostCellLinkCA.KeepEarlier(PreferUnlost, Winner, site))
+				return false;
+
 			Winner = site;
 			Alternative = second;
 			WinnerGoal = goals[goal];

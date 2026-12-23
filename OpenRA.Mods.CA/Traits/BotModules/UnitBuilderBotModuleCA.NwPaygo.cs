@@ -280,6 +280,10 @@ namespace OpenRA.Mods.CA.Traits
 					if (HarvesterTargetOn && HarvesterOverCap(intent.Name))
 						continue;
 
+					// YARD-RECOVERY-01: with the yard gone the MCV is paid first; the last harvester is still replaced
+					if (harvestersLive > 0 && YardCashHold())
+						break;
+
 					if (TryStartPaygoRequest(bot, intent))
 						AIUtils.BotDebug("AI: {0} decided to build {1}: harvester request, pay-as-you-go (harv_paygo).", player, intent.Name);
 				}
@@ -307,22 +311,24 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// The first enabled queue that can build the requested actor and still has a free slot this visit (cheapest first, then queue order); false when none.
-		bool TryStartPaygoRequest(IBot bot, BuildIntent intent)
+		// earlyHarvester (HARV-EARLY-SLOT-01): the caller may also use a top-up slot (HarvTopUpFree).
+		bool TryStartPaygoRequest(IBot bot, BuildIntent intent, bool earlyHarvester = false)
 		{
 			if (!world.Map.Rules.Actors.TryGetValue(intent.Name, out var info))
 				return false;
 
+			var mcv = IsPaygoMcvRequest(intent.Name); // YARD-RECOVERY-01: an MCV also takes a top-up slot (McvTopUpFree)
 			var queues = new List<ProductionQueue>();
 			var free = new List<int>();
 			var costs = new List<int>();
 			foreach (var pair in AIUtils.SharedQueues(world))
 			{
 				var queue = pair.Trait;
-				if (pair.Actor.Owner != player || !queue.Enabled || PaygoFreeSlots(queue) <= 0 || !queue.BuildableItems().Any(b => b.Name == intent.Name)) // PERF-ALLOC-FIX2: a full queue never wins (CheapestFree), so it is not priced
+				if (pair.Actor.Owner != player || !queue.Enabled || (PaygoFreeSlots(queue) <= 0 && !(mcv && McvTopUpFree(queue)) && !(earlyHarvester && HarvTopUpFree(queue))) || !queue.BuildableItems().Any(b => b.Name == intent.Name)) // PERF-ALLOC-FIX2: a full queue never wins (CheapestFree), so it is not priced
 					continue;
 
 				queues.Add(queue);
-				free.Add(PaygoFreeSlots(queue));
+				free.Add(Math.Max(1, PaygoFreeSlots(queue))); // the skip above passed only queues with a slot
 				costs.Add(Cost(queue, info));
 			}
 

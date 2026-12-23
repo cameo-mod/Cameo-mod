@@ -72,7 +72,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void ThePickHookSetsAcceptedOrderAndTickTogetherAfterAdmission()
 		{
 			var text = Pipeline();
-			var admit = text.IndexOf("if (!AdmitPlanned(bot, queue, item))", StringComparison.Ordinal);
+			var admit = text.IndexOf("if (!AdmitPlanned(bot, queue, item, pickStage, snapshot.DefenceThreatSeen, pickCandidate != null && pickCandidate != pickName))", StringComparison.Ordinal);
 			var set = text.IndexOf("prodCapAccepted = item.Name; prodCapAcceptedTick = world.WorldTick;", StringComparison.Ordinal);
 
 			Assert.That(admit, Is.GreaterThan(0), "the admission call is present");

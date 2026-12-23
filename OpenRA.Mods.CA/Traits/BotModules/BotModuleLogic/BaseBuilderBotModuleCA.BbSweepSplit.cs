@@ -70,6 +70,32 @@ namespace OpenRA.Mods.CA.Traits
 		}
 	}
 
+	// DEFENCE-CHOICE-SPLIT-01: what the planner did inside one stage of choice_plan_us. Offer = everything between the three calls: the draw of the next candidate and the walk itself.
+	internal readonly ref struct BbPlanScope
+	{
+		internal const int Offer = 0;
+		internal const int Admit = 1;
+		internal const int Test = 2;
+		internal const int Commit = 3;
+		internal const int Kinds = 4;
+
+		readonly BbSpikeVisitProbe probe;
+		readonly int previous;
+
+		BbPlanScope(BbSpikeVisitProbe probe, int previous)
+		{
+			this.probe = probe;
+			this.previous = previous;
+		}
+
+		internal static int Cell(BaseBuildStage stage, int kind) => (int)stage * Kinds + kind;
+
+		internal static BbPlanScope Step(BbSpikeVisitProbe probe, BaseBuildStage stage, int kind) =>
+			probe != null ? new BbPlanScope(probe, probe.PlanMark(Cell(stage, kind))) : default;
+
+		public void Dispose() => probe?.PlanMark(previous);
+	}
+
 	// GC and JIT counters where a placement step starts, for a slow step in the existing perf_bb_lane_c row (same counters as the slow row).
 	internal readonly record struct BbPlaceStepStamp(long PauseTicks, int Gen0, long JitTicks)
 	{
@@ -81,9 +107,13 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		const int SplitQueueSlots = 16;
 		const int StepCount = 12;
+		internal const int PlanStages = 11;
+		const int PlanCells = PlanStages * BbPlanScope.Kinds;
 
 		readonly QueueTime[] queueTimes = new QueueTime[SplitQueueSlots];
 		readonly long[] stepTicks = new long[SplitQueueSlots * StepCount];
+		readonly long[] planCellTicks = new long[SplitQueueSlots * PlanCells];
+		int planCell;
 		readonly long[] econMarks = new long[4];
 		readonly long[] pumpTicks = new long[3];
 
@@ -126,6 +156,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			openQueue = queueCount++;
 			Array.Clear(stepTicks, openQueue * StepCount, StepCount);
+			Array.Clear(planCellTicks, openQueue * PlanCells, PlanCells);
+			planCell = 0;
 			ref var queue = ref queueTimes[openQueue];
 			queue = default;
 			queue.Producer = producer;
@@ -177,8 +209,46 @@ namespace OpenRA.Mods.CA.Traits
 
 		void Accumulate(long now)
 		{
-			stepTicks[openQueue * StepCount + (int)currentStep] += now - stepStart;
+			var elapsed = now - stepStart;
+			stepTicks[openQueue * StepCount + (int)currentStep] += elapsed;
+			if (currentStep == BbStep.ChoicePlan)
+				planCellTicks[openQueue * PlanCells + planCell] += elapsed;
+
 			stepStart = now;
+		}
+
+		// The clock moves to another cell (stage x kind) of the plan part; returns the cell it leaves. Only time of the plan part is counted, so the cells add up to choice_plan_us:
+		// a site search nested in a stage keeps its own time, and the rescue, which runs the same tests, stays in its own part.
+		internal int PlanMark(int cell)
+		{
+			var previous = planCell;
+			if (openQueue >= 0)
+				Accumulate(DevCheckClock.Now());
+
+			planCell = cell;
+			return previous;
+		}
+
+		long StageTicks(int slot, int stage)
+		{
+			var cell = slot * PlanCells + stage * BbPlanScope.Kinds;
+			return planCellTicks[cell] + planCellTicks[cell + BbPlanScope.Admit] + planCellTicks[cell + BbPlanScope.Test] + planCellTicks[cell + BbPlanScope.Commit];
+		}
+
+		PlanSplit PlanOf(int slot)
+		{
+			var top = 0;
+			for (var stage = 1; stage < PlanStages; stage++)
+				if (StageTicks(slot, stage) > StageTicks(slot, top))
+					top = stage;
+
+			long Us(int stage) => Microseconds(StageTicks(slot, stage));
+			var cell = slot * PlanCells + top * BbPlanScope.Kinds;
+			return new PlanSplit(Us(0), Us(1), Us(2), Us(3), Us(4), Us(5), Us(6), Us(7), Us(8), Us(9), Us(10), top,
+				Microseconds(planCellTicks[cell + BbPlanScope.Offer]),
+				Microseconds(planCellTicks[cell + BbPlanScope.Admit]),
+				Microseconds(planCellTicks[cell + BbPlanScope.Test]),
+				Microseconds(planCellTicks[cell + BbPlanScope.Commit]));
 		}
 
 		// Called for a slow visit only. econ_us is split from the power mark; a mark that was not reached reads 0.
@@ -240,7 +310,7 @@ namespace OpenRA.Mods.CA.Traits
 					choice, search, rank, check, total - choice - search - rank - check, queue.Checks, queue.PauseTicks / 10, queue.AllocBytes,
 					Microseconds(nativeTicks), Microseconds(anywhereTicks), Microseconds(probeTicks), Microseconds(listTicks),
 					Microseconds(snapshotTicks), Microseconds(planTicks), Microseconds(rescueTicks), Microseconds(observerTicks),
-					Microseconds(site.ScanTicks), Microseconds(site.RankTicks), site.Scans, site.Cells, site.Legal));
+					Microseconds(site.ScanTicks), Microseconds(site.RankTicks), site.Scans, site.Cells, site.Legal, PlanOf(i)));
 			}
 
 			var sweep = swept ? Microseconds(sweepEnd - sweepStart) : 0;
@@ -272,7 +342,18 @@ namespace OpenRA.Mods.CA.Traits
 		internal readonly record struct SplitQueue(Guid Game, int Seat, uint Owner, int Tick, uint Producer, string Category, int Sweep, long TotalUs,
 			long ChoiceUs, long SearchUs, long RankUs, long CheckUs, long OtherUs, int Checks, long GcPauseUs, long AllocBytes,
 			long NativeUs, long AnywhereUs, long ProbeUs, long ListUs, long SnapshotUs, long PlanUs, long RescueUs, long ObserversUs,
-			long SiteScanUs, long SiteRankUs, int SiteScans, int SiteCells, int SiteLegal);
+			long SiteScanUs, long SiteRankUs, int SiteScans, int SiteCells, int SiteLegal, PlanSplit Stages);
+
+		// S0 = the plan part outside every stage (the feasibility set-up and the tech turn's own work). Top = the stage with the most time, and what it did.
+		internal readonly record struct PlanSplit(long S0, long S1, long S2, long S3, long S4, long S5, long S6, long S7, long S8, long S9, long S10,
+			int Top, long TopOffer, long TopAdmit, long TopTest, long TopCommit)
+		{
+			// Built by the publish pump, not in the bot visit.
+			public override string ToString() =>
+				$"plan_s0_us={S0} plan_s1_us={S1} plan_s2_us={S2} plan_s3_us={S3} plan_s4_us={S4} plan_s5_us={S5} plan_s6_us={S6} plan_s7_us={S7} " +
+				$"plan_s8_us={S8} plan_s9_us={S9} plan_s10_us={S10} plan_top_stage={Top} plan_top_offer_us={TopOffer} plan_top_admit_us={TopAdmit} " +
+				$"plan_top_test_us={TopTest} plan_top_claim_us={TopCommit}";
+		}
 	}
 
 	public static partial class BbSpikePublishPump
@@ -327,7 +408,7 @@ namespace OpenRA.Mods.CA.Traits
 				$"site_scan_us={row.SiteScanUs} site_rank_us={row.SiteRankUs} site_scans={row.SiteScans} site_cells={row.SiteCells} site_legal={row.SiteLegal} " +
 				$"rank_us={row.RankUs} check_us={row.CheckUs} other_us={row.OtherUs} checks={row.Checks} " +
 				$"gc_pause_us={row.GcPauseUs} alloc_bytes={row.AllocBytes} choice_list_us={row.ListUs} choice_snapshot_us={row.SnapshotUs} " +
-				$"choice_plan_us={row.PlanUs} choice_rescue_us={row.RescueUs} choice_observers_us={row.ObserversUs} " +
+				$"choice_plan_us={row.PlanUs} {row.Stages} choice_rescue_us={row.RescueUs} choice_observers_us={row.ObserversUs} " +
 				$"choice_rest_us={row.ChoiceUs - row.ListUs - row.SnapshotUs - row.PlanUs - row.RescueUs - row.ObserversUs}");
 	}
 }

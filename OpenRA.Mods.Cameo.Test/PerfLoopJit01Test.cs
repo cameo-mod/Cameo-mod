@@ -30,7 +30,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			"BaseBuilderQueueEvalCA.NearBaseCells",
 			"BaseBuilderQueueEvalCA.PartitionNearFirst",
-			"ExpansionPlannerBotModule.ClaimOrder",
+			"ClaimDistanceMemo.Measure",
+			"ExpansionPlannerBotModule.ClaimOrderCore",
 			"ExpansionPlannerBotModule.FrontierTouchesRefineryZone",
 			"ExpansionPlannerBotModule.OpenRA.Mods.CA.Traits.IBotExpansionTargetProvider.RefineryResourceGap",
 			"ExpansionTelemetry.Capture",

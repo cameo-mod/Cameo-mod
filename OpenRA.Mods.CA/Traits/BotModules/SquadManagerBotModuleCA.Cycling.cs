@@ -320,6 +320,14 @@ namespace OpenRA.Mods.CA.Traits
 			if (!IsTraitDisabled && waveChannel != null)
 				waveProof.Collect(end, into, CameoTelemetry.Enabled(World) ? Player.InternalName : null);
 
+			// SIG-RAID-01: the nine raid knobs (frozen in the registry until their rows are seen in a game).
+			if (!IsTraitDisabled)
+				RaidLearnCollect(end, into);
+
+			// SIG-FIGHT-01: the engage line's end row; its signal is handed over only when the hold is lifted (FightSignalHeld).
+			if (!IsTraitDisabled)
+				FightCollect(end, into);
+
 			if (IsTraitDisabled || !Info.CyclingCounter || cyclingMaskCount == 0 || cyclingPursuitCount == 0)
 				return;
 

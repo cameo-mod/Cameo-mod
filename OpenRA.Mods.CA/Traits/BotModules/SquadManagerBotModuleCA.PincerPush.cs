@@ -49,8 +49,12 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 			}
 
+			// FINISH-LEAD-01: far ahead, the blob pushes as one; a pincer turn would cost a second gather.
+			if (FinishLeadDrops(order, now, FinishLeadCA.NoPincer, "no_pincer"))
+				return false;
+
 			var (units, value) = order.ArrivedTotals();
-			var (minUnits, minValue) = WaveMinActive ? WaveMinBars() : (0, 0);
+			var (minUnits, minValue) = WaveMinActive ? WavePincerBars() : (0, 0);
 			var armPercent = Info.TeamLeadPincerArmPercent;
 			if (!PincerWideCA.PincerBlob(units, value, Info.TeamLeadJoinMinUnits, WaveMinCA.Limits(minUnits, minValue), minUnits, minValue, armPercent))
 			{

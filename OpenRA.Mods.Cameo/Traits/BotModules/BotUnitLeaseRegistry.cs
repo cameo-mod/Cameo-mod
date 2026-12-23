@@ -800,6 +800,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		[Desc("UBA-SPEC-01 L3-P (switch): the six parting sites (order, then release) go through BotMissionLease.OrderThenRelease. Off = the inline statements as before; the same orders and releases either way.")]
 		public readonly bool PartingOrderHelper = false;
+		[Desc("M2-c: transport Stop orders keep their existing owner's lease through the order drain, then let it expire after the short parting window. Off = the current order-then-release path.")]
+		public readonly bool TransportPartingLease = false;
 
 		[Desc("M2-c exact parting ends. Requires PartingOrderHelper and lifecycle. Keep disabled until the queue migration is complete.")]
 		public readonly bool StrictParting = false;
@@ -1282,6 +1284,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public bool IsMigratedLane(string issuer) => IsMigrated(Info.MigratedModules, issuer);
 
 		public bool PartingOrderHelperOn => Info.PartingOrderHelper;
+		public bool TransportPartingLeaseOn => Info.TransportPartingLease;
 		public bool IdlePoolLeaseOn => Info.IdlePoolLease;
 
 		AblationLatch ablateStrictTransport;

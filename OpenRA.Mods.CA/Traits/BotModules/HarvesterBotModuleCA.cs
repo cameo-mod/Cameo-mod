@@ -161,11 +161,19 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("HARV-VALUE-02: the prior of the learned knob harv.income_edge_margin_permille (1000 = parity, the floor; 1200 = 20% more).")]
 		public readonly int HarvIncomeEdgeMarginPermille = 1200;
 
+		[Desc("HARV-VALUE-TARGET-01 (USER 12-23; row harv_value_target_01): harvesters are wanted by credit value, not by number: while the live value plus the queued value is ",
+			"below harv.value_per_refinery x the plain refineries that stand (or the income edge above it). It replaces HarvestersPerRefinery, AdditionalHarvesters and the unit ",
+			"builder's count target and count cap. A spawner refinery keeps its own quota. Needs HarvesterRefineryValueCap and HarvesterCountByTrait. Off = the counts, as before.")]
+		public readonly bool HarvesterValueTarget = false;
+
 		[Desc("HARV-SAFE-01 (PT1217_USER_VS_BOT_01 row 6; row harv_safe_01): harvesters avoid fields under threat, retreat when attacked, and a field's value ",
 			"counts the rebuild cost of the harvesters lost there. A field is unsafe while an own harvester was attacked there within the danger window, while the ",
 			"threat map remembers enemy strength at it, or while its decayed harvester losses are worth what it holds; idle and low-effect re-routing prefer safe ",
 			"fields (all fields when none is safe); an attack evacuates the field's other harvesters once. Needs ResourceMapBotModule. Off = as before.")]
 		public readonly bool HarvesterSafety = false;
+
+		[Desc("Use team ore memory and own sight for harvester scans, targets, safety and income. Requires FogResourceView01.")]
+		public readonly bool HarvesterKnownOre01 = false;
 
 		[Desc("HARV-LOSS-01 (row harv_rebuy_hold_01): after a truck loss, while no field is safe and trucks live, no replacement truck is wanted beyond the live count, ",
 			"and the trucks hold beside their refinery until the hold ends (the learned window harv.rebuy_hold_ticks, rank 406, prior 900). Needs HarvesterSafety. Off = as before.")]
@@ -175,6 +183,9 @@ namespace OpenRA.Mods.CA.Traits
 			"(docking, unloading, or next in line within HarvDockNearCells) and has held the reservation under fire for at most the learned harv.dock_patience_ticks ",
 			"(rank 419, prior 300). A truck merely queued in a reservation retreats under fire like any other. Needs HarvesterSafety. Off = any reserved truck is exempt, as before.")]
 		public readonly bool HarvDockQueueRetreat = false;
+
+		[Desc("HARV-SAFE-RETURN-01A: leave a threatened reserved dock during patience when the existing local search finds a safe reachable clearing.")]
+		public readonly bool HarvSafeReturnA = false;
 
 		[Desc("HARV-DOCK-QUEUE-01: the 'at its dock' radius in cells (a truck docking or next in line). STRUCTURAL: a dock footprint threshold, not a learned knob.")]
 		public readonly int HarvDockNearCells = 3;
@@ -249,6 +260,55 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (teamMemory != null)
 				teamMemory.TryEnemyIndiceView(resourceMapModule, out enemyView);
+		}
+
+		AblationLatch ablateKnownOre;
+		SortedSet<CPos> visibleOre;
+
+		// The team sweep is paged. Track the owner's visible positives immediately, including newly
+		// revealed growth that has no board record yet. Hidden layer changes never add a candidate.
+		void OreSightChanged(PPos projected)
+		{
+			foreach (var uv in world.Map.Unproject(projected))
+			{
+				var cell = uv.ToCPos(world.Map);
+				if (!resourceTypesByCell.ContainsKey(cell))
+					continue;
+
+				if (player.Shroud.IsVisible(cell))
+					visibleOre.Add(cell);
+				else
+					visibleOre.Remove(cell);
+			}
+		}
+
+		IKnownHarvesterOre KnownOre()
+		{
+			if (visibleOre == null)
+				return null;
+
+			ResolveTeamMemory();
+			return teamMemory?.HarvesterOre();
+		}
+
+		bool ResourceScanEmpty()
+		{
+			if (resourceLayer == null)
+				return true;
+
+			var known = KnownOre();
+			return known == null ? resourceLayer.IsEmpty : !known.HasKnownOre && visibleOre.Count == 0;
+		}
+
+		IEnumerable<KeyValuePair<CPos, string>> HarvestCells(IKnownHarvesterOre known)
+		{
+			foreach (var cell in visibleOre)
+				if (player.Shroud.IsVisible(cell) && resourceTypesByCell.TryGetValue(cell, out var type))
+					yield return new KeyValuePair<CPos, string>(cell, type);
+
+			foreach (var pair in known.PositiveCells())
+				if (!player.Shroud.IsVisible(pair.Key))
+					yield return pair;
 		}
 
 		// BWM step 5 slice 8a (row fog_resource_view): the ONE door for a field's ore cells and centre. With the row on (the team memory serves a view) they are what the team remembers; otherwise the engine's live
@@ -381,6 +441,16 @@ namespace OpenRA.Mods.CA.Traits
 						resourceTypesByCell.Add(cell, resource.Type);
 				}
 
+				if (Info.HarvesterKnownOre01 && !ablateKnownOre.Off(player, AblationIds.HarvesterKnownOre01))
+				{
+					visibleOre = new SortedSet<CPos>(Comparer<CPos>.Create((a, b) => a.Bits.CompareTo(b.Bits)));
+					foreach (var cell in resourceTypesByCell.Keys)
+						if (player.Shroud.IsVisible(cell))
+							visibleOre.Add(cell);
+
+					player.Shroud.OnShroudChanged += OreSightChanged;
+				}
+
 				resourceLayer.CellChanged += ResourceCellChanged;
 			}
 
@@ -394,6 +464,14 @@ namespace OpenRA.Mods.CA.Traits
 				resourceTypesByCell.Remove(cell);
 			else
 				resourceTypesByCell[cell] = resourceType;
+
+			if (visibleOre != null && player.Shroud.IsVisible(cell))
+			{
+				if (resourceType == null)
+					visibleOre.Remove(cell);
+				else
+					visibleOre.Add(cell);
+			}
 		}
 
 		void IBotTick.BotTick(IBot bot)
@@ -410,7 +488,7 @@ namespace OpenRA.Mods.CA.Traits
 				limitsRechecked = true;
 			}
 
-			if (resourceLayer == null || resourceLayer.IsEmpty)
+			if (ResourceScanEmpty())
 			{
 				var elapsed = BotVisitClock.Of(bot).Elapsed;
 				HarvesterScanCooldown.Freeze(ref scanForIdleHarvestersCooldown, elapsed);
@@ -508,6 +586,7 @@ namespace OpenRA.Mods.CA.Traits
 			WriteSwitch(sink, tick, "HarvesterRefineryValueCap", HarvRefineryCapOn ? "on" : "off");
 			WriteSwitch(sink, tick, "HarvesterCountByTrait", HarvCountByTraitOn ? "on" : "off");
 			WriteSwitch(sink, tick, "HarvIncomeEdge", IncomeEdgeOn ? "on" : "off");
+			WriteSwitch(sink, tick, "HarvesterValueTarget", ValueTargetOn ? "on" : "off");
 			WriteSwitch(sink, tick, "HarvesterSafety", HarvSafeOn ? "on" : "off");
 			WriteSwitch(sink, tick, "HarvestersPerRefinery", Info.HarvestersPerRefinery.ToString(CultureInfo.InvariantCulture));
 			WriteSwitch(sink, tick, "MaxHarvesters", Info.MaxHarvesters.ToString(CultureInfo.InvariantCulture));
@@ -549,8 +628,8 @@ namespace OpenRA.Mods.CA.Traits
 		int harvCapLast, harvCapValueLast, harvCapStandingLast, harvCapPerRefineryLast;
 		bool HarvRefineryCapOn => Info.HarvesterRefineryValueCap && !ablateHarvRefineryCap.Off(player, AblationIds.HarvRefineryCap);
 
-		// True = one more harvester may be requested. The hold is recorded here (change only, like the other holds); a request is recorded by RequestNeeded.
-		bool RefineryValueCapAdmits(int numHarvesters, int limit)
+		// The learned value per standing refinery (HARV-CAP-01 and HARV-VALUE-TARGET-01 read the same knob here).
+		int HarvesterValuePerRefineryNow()
 		{
 			if (!harvCapKnobsResolved)
 			{
@@ -558,8 +637,14 @@ namespace OpenRA.Mods.CA.Traits
 				harvCapKnobsResolved = true;
 			}
 
-			var perRefinery = RefineryLearn.Resolve(harvCapKnobs, HarvesterRefineryCap.Knob, Info.HarvesterValuePerRefinery,
+			return RefineryLearn.Resolve(harvCapKnobs, HarvesterRefineryCap.Knob, Info.HarvesterValuePerRefinery,
 				HarvesterRefineryCap.MinPerRefinery, HarvesterRefineryCap.MaxPerRefinery);
+		}
+
+		// True = one more harvester may be requested. The hold is recorded here (change only, like the other holds); a request is recorded by RequestNeeded.
+		bool RefineryValueCapAdmits(int numHarvesters, int limit)
+		{
+			var perRefinery = HarvesterValuePerRefineryNow();
 			var standing = refineries.Actors.Count(a => !a.IsDead && a.IsInWorld);
 			var cap = HarvesterRefineryCap.Cap(perRefinery, standing);
 
@@ -759,7 +844,14 @@ namespace OpenRA.Mods.CA.Traits
 				// HARV-CAP-01: with the row on, the cap by standing refineries is the one production gate. USER rule (2026-11-08, confirmed 2026-12-06): harvesters are
 				// limited by VALUE, never by count. So `limit` (BotLimits.HarvesterLimit, or the ScaleTargets "harvester" target when a provider answers) and MaxHarvesters
 				// do NOT gate here, exactly as under HarvesterValueLimit (HarvesterValueCap.MayProduce). They are still passed on for the decision log.
-				if (HarvRefineryCapOn)
+				// HARV-VALUE-TARGET-01: with the row on and a plain refinery standing the demanded value is the one test, for the cap and for the need.
+				var byValue = TryValueDemand(out var valueDemand);
+				if (byValue)
+				{
+					if (!ValueDemandAdmits(valueDemand, numHarvesters, limit))
+						return;
+				}
+				else if (HarvRefineryCapOn)
 				{
 					if (!RefineryValueCapAdmits(numHarvesters, limit))
 						return;
@@ -792,6 +884,7 @@ namespace OpenRA.Mods.CA.Traits
 						}
 
 					harvCountTooLow = HarvesterPlan.ModuleTooLow(numHarvesters, queuedHarvesters, refineryCount, Info.HarvestersPerRefinery, Info.AdditionalHarvesters, countQueued);
+					harvCountTooLow |= byValue;
 					HarvesterObserved(numHarvesters, queuedHarvesters, refineryCount, HarvesterPlan.ModuleNeed(refineryCount, Info.HarvestersPerRefinery, Info.AdditionalHarvesters), HarvesterPlan.ModuleVerdict(harvCountTooLow));
 				}
 
@@ -1127,6 +1220,7 @@ namespace OpenRA.Mods.CA.Traits
 						continue;
 
 					bot.QueueOrder(new Order("Harvest", actor, Target.FromCell(world, cells[0]), false));
+					HarvReturnDestination(actor, cells[0], "logistics");
 					AIUtils.BotDebug($"AI: Harvester {actor} re-routed to field at {cells[0]} (reservation {reserved[index]}, cells {cellsCount[index]})");
 					remaining[index]--;
 					lastReassignCooldown[actor] = HarvesterLogisticsCooldown.Start(now, Info.LogisticsReassignCooldownTicks);
@@ -1211,6 +1305,7 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				case HarvesterIdleOrder.Step.Order:
 					bot.QueueOrder(new Order("Harvest", h.Actor, newSafeResourcePatch, false));
+					HarvReturnDestination(h.Actor, newSafeResourcePatch, "idle");
 					break;
 				case HarvesterIdleOrder.Step.NoResource:
 					h.NoResourcesCooldown = Info.ScanIntervalMultiplerWhenNoResources;
@@ -1226,7 +1321,12 @@ namespace OpenRA.Mods.CA.Traits
 			var scanFromActor = harv.DockClientManager.ClosestDock(null, ignoreOccupancy: true)?.Actor ?? actor;
 
 			ResolveTeamMemory();
-			var targets = resourceTypesByCell
+			var known = KnownOre();
+			var targets = known != null
+				? HarvestCells(known)
+					.Where(pair => harv.Harvester.Info.Resources.Contains(pair.Value) && claimLayer.CanClaimCell(actor, pair.Key))
+					.Select(pair => pair.Key)
+				: resourceTypesByCell
 				.Where(kvp =>
 					harv.Harvester.Info.Resources.Contains(kvp.Value) &&
 					claimLayer.CanClaimCell(actor, kvp.Key) &&
@@ -1315,6 +1415,9 @@ namespace OpenRA.Mods.CA.Traits
 			refineries.Dispose();
 			harvestersIndex.Dispose();
 			producerIndex?.Dispose();
+
+			if (visibleOre != null)
+				player.Shroud.OnShroudChanged -= OreSightChanged;
 
 			if (resourceLayer != null)
 				resourceLayer.CellChanged -= ResourceCellChanged;

@@ -29,8 +29,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			new AiMatchLogWriterDev(init.Self.Info.TraitInfo<AiMatchLogWriterInfo>());
 	}
 
-	public class AiMatchLogWriterDev : IWorldLoaded, IGameOver, ITick
+	public class AiMatchLogWriterDev : IWorldLoaded, IGameOver, ITick, INotifyActorDisposing, INotifyGameLoaded
 	{
+		void INotifyGameLoaded.GameLoaded(World w) => BotModules.LearnAllBotModule.ResumeGeneration(w);
+
 		readonly AiMatchLogWriterInfo info;
 
 		string fallbackGameUid;
@@ -47,6 +49,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly Dictionary<(OpenRA.Player Observer, OpenRA.Player Enemy), List<SignatureSample>> signatures = new();
 		readonly BotModules.MasterAiBotModuleInfo signatureInfo = new();
 		bool gameEnded;
+		internal LearnEndDev Terminal { get; private set; }
+		void INotifyActorDisposing.Disposing(Actor self) => Terminal?.Finish(self.World, true);
 
 		internal readonly record struct SignatureValues(string FactionName, int ArmyValue, int InfantryValue,
 			int VehicleValue, int AirValue, int NavalValue, int DefenceValue, int BuildingCount,
@@ -83,6 +87,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 			}
 
+			Terminal = LearnEndDev.Begin(world, info.FileName);
 			takeover = world.WorldActor.TraitOrDefault<BotTakeoverTracker>();
 
 			// Save replay-in eventually clears IsLoadingGameSave. Keep the exclusion
@@ -97,12 +102,16 @@ namespace OpenRA.Mods.Cameo.Traits
 			}
 
 			fallbackGameUid = Guid.NewGuid().ToString("N");
-			appender = new AiLogFileAppender(info.FileName, nameof(AiMatchLogWriterDev));
+			appender = new AiLogFileAppender(info.FileName, nameof(AiMatchLogWriterDev), Terminal?.MatchReceipt);
+			concession = TrainConcedeDev.Start(world);
 		}
+
+		TrainConcedeDev concession;
 
 		void ITick.Tick(Actor self)
 		{
 			var world = self.World;
+			concession?.Tick();
 			// Separate, record-only fog memory: never reuse an omniscient bot profile.
 			if (!written && eligibleAtWorldLoad && IsLogOwner() && world.WorldTick % 25 == 0)
 				SampleSignatures(world);
@@ -163,6 +172,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 
 			pendingText ??= BuildLog(world);
+			Terminal?.Matches(pendingText);
 			if (string.IsNullOrEmpty(pendingText))
 			{
 				// An empty record only means nothing loggable has resolved yet. It latches
@@ -542,6 +552,15 @@ namespace OpenRA.Mods.Cameo.Traits
 				AppendString(lines, "recorded_utc", DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture));
 				AppendString(lines, "mod_version", Game.ModData.Manifest.Metadata.Version);
 				AppendString(lines, "game_uid", gameUid);
+				if (Terminal != null)
+				{
+					if (Terminal.Generation == null)
+						lines.Append(",\"generation_id\":null");
+					else
+						AppendString(lines, "generation_id", Terminal.Generation);
+					AppendString(lines, "policy_hash", Terminal.Policy);
+					AppendString(lines, "snapshot_sha256", Terminal.Snapshot);
+				}
 				AppendString(lines, "map_uid", world.Map.Uid);
 				AppendString(lines, "map_title", world.Map.Title);
 				AppendNumber(lines, "duration_ticks", world.WorldTick);
@@ -559,6 +578,18 @@ namespace OpenRA.Mods.Cameo.Traits
 				// so the home cell is what tells the two sides of a duel apart.
 				AppendString(lines, "home", $"{player.HomeLocation.X},{player.HomeLocation.Y}");
 				AppendString(lines, "outcome", Outcome(player.WinState));
+				if (concession != null && concession.Recorded(player, out var request))
+				{
+					var detail = TrainConcedeGate.Describe(Array.IndexOf(world.Players, player), team, request);
+					Terminal?.Concessions.TryAdd(detail.seat, detail);
+					AppendObjectPropertyStart(lines, "concession");
+					AppendNumber(lines, "team", detail.team, true);
+					AppendNumber(lines, "tick", detail.tick);
+					AppendNumber(lines, "since", detail.since);
+					AppendString(lines, "reason", detail.reason);
+					lines.Append('}');
+				}
+
 				AppendPersonalitySummary(lines, recorder);
 				var priorsStates = player.PlayerActor.TraitsImplementing<OpenRA.Mods.CA.Traits.BotModuleLogic.IBotEngagementPriors>()
 					.Select(p => p.PriorsState).Where(s => s != null).ToArray();

@@ -674,7 +674,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		static bool DepotUsable(Player owner, Actor depot) =>
 			RepairDepotRule.Usable(depot != null, depot == null || depot.IsDead, depot != null && depot.IsInWorld,
-				depot != null && owner.IsAlliedWith(depot.Owner));
+				depot != null && BotTeam.SameTeam(owner, depot.Owner));
 
 		// The repair building of a damaged unit: RepairableNear first, then a Repairable depot, as UnitRepairBotModule ranked them.
 		// The engine returns allied buildings too. A building the unit has no path to does not count; aircraft need none.

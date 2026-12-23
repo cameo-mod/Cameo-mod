@@ -727,6 +727,7 @@
 ^PrioritizeBuilding:
 	AutoTargetPriority@BUILDING:
 		ValidTargets: Building
+		InvalidTargets: wall
 		Priority: 20
 
 ^PrioritizeDefence:
@@ -4708,7 +4709,7 @@
 		AreaTypes: building
 		Adjacent: 5
 	Targetable:
-		TargetTypes: Ground, wall
+		TargetTypes: Ground, Structure, Building, wall
 	Crushable:
 		CrushClasses: wall
 		CrushSound: sandbag2.aud

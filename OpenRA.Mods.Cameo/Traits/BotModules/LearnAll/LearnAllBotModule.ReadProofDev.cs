@@ -107,8 +107,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		/// <summary>
-		/// The four scope values of one knob for this seat as of now, plus their combined value. Record-only: the faction context is computed locally through the same owners the
-		/// decision cache uses (OwnFactionOf, EnemyFactionsOf), and no refresh phase or cached decision field is touched. False when the snapshot holds nothing for the knob.
+		/// The four scope values of one knob for this seat as of now, plus their combined value. Record-only: the faction context is computed locally (OwnFactionOf, and the public
+		/// faction of every enemy of the assigned stance, because the decision list is empty at game over), and no refresh phase or cached decision field is touched. False when the
+		/// snapshot holds nothing for the knob.
 		/// </summary>
 		internal bool TryReadScopes(string knob, out int global, out int own, out int enemyEff, out int style, out int value)
 		{
@@ -122,7 +123,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var (mainTarget, mainStyle) = ReadMainTarget();
 			global = axes.Global;
 			own = axes.Own(OwnFactionOf(player));
-			enemyEff = axes.EnemyEff(EnemyFactionsOf(world, player), mainTarget);
+			enemyEff = axes.EnemyEff(StanceEnemyFactionsOf(world.Players, player, BotFactionView.PublicFactionOf), mainTarget);
 			style = mainStyle != null && axes.Style.TryGetValue(mainStyle, out var s) ? s : 0;
 			value = LearnAllMath.Resolve(global, own, enemyEff, style);
 			return true;

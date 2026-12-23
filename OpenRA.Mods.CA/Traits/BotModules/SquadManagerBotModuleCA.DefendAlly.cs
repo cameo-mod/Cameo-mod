@@ -231,8 +231,12 @@ namespace OpenRA.Mods.CA.Traits
 
 				var toDraft = DefendDraftLimit(draftable.Count, false, Info, utilityAxesProviders);
 				if (toDraft > 0)
-				{
 					protectSq ??= RegisterNewSquad(bot, SquadCAType.Protection, attacker);
+
+				if (toDraft > 0 || HasGuardReleaseScope(protectSq))
+					NoteGuardReleaseHit(protectSq, friendly, replace: false);
+				if (toDraft > 0)
+				{
 					for (var i = 0; i < toDraft; i++)
 					{
 						protectSq.Units.Add(draftable[i]);

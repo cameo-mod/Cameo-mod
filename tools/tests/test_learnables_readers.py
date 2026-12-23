@@ -20,7 +20,9 @@ INDIRECT = (
      (("ExpansionPlannerBotModule.RefDemand.cs", '$"refinery.target_t{tier}"'),)),
     (("ub.roll.floor",), (("UnitBuilderBotModuleCA.cs", "ResolveRollKnob(UnitRollTable.FloorKey,"),
                           ("UnitRollTable.cs", 'FloorKey = "floor"'))),
-    (("ub.roll.fraction",), (("UnitBuilderBotModuleCA.cs", "ResolveRollKnob(UnitRollTable.FractionKey("),
+    (("ub.roll.fraction",), (("UnitBuilderBotModuleCA.cs", "UnitRollTable.FractionKey(unit.Key)"),
+                             ("UnitBuilderBotModuleCA.cs", "ResolveRollKnob(key, knob, prior, 0,"),
+                             ("UnitBuilderBotModuleCA.cs", "rollKnobs.TryResolvePermille(knob,"),
                              ("UnitRollTable.cs", '"fraction." + unit'))),
     (("ub.roll.bias",), (("UnitBuilderBotModuleCA.cs", 'ResolveRollKnob("bias." + bias.Key,'),
                          ("UnitBuilderBotModuleCA.cs", 'ResolveRollKnob("biaslate." + bias.Key,'))),
@@ -32,6 +34,10 @@ INDIRECT = (
                                         ("RefineryLearn.cs", "Key = EconStateCA.HeadroomGraceKnob"),
                                         ("EconStateCA.cs", '"bb.prod_headroom_grace_ticks"'),
                                         ("BaseBuilderQueueManagerCA.EconState01.cs", "RefineryLearn.ResolveHeadroomGrace("))),
+    (("target.power_weight_permille",), (("PowerTargetCA.cs", 'WeightKnob = "target.power_weight_permille"'),
+                                        ("SquadManagerBotModuleCA.PowerTarget.cs",
+                                         "RefineryLearn.ResolveShifted(powerTargetKnobs, PowerTargetCA.WeightKnob,"),
+                                        ("RefineryLearn.cs", "var scaled = Scale(prior + shift, factor) - shift;"))),
     (("tactics.cycling.withdraw_hp_permille",), (
         ("SquadManagerBotModuleCA.Cycling.cs", 'CyclingKey = "tactics.cycling.withdraw_hp_permille"'),
         ("SquadManagerBotModuleCA.TargetPrio.cs", "TpKnob(CyclingKey,"))),
@@ -39,6 +45,10 @@ INDIRECT = (
      (("learn_council_r.py", "rate_pm=RATE_PM_PRIOR, eps=EPS_PRIOR"),)),
     (("learn.c.h", "learn.c.delta_f", "learn.c.delta_s", "learn.c.delta_e"),
      (("learn_council_bc.py", '"h": C_H_PM, "delta_f": C_DELTA_F, "delta_s": C_DELTA_S, "delta_e": C_DELTA_E'),)),
+    (("build_role.eco", "build_role.production", "build_role.tech", "build_role.defence", "build_role.superweapon"),
+     (("BuildRoleWeights.cs", '=> "build_role.eco",'), ("BuildRoleWeights.cs", '=> "build_role.production",'),
+      ("BuildRoleWeights.cs", '=> "build_role.tech",'), ("BuildRoleWeights.cs", '=> "build_role.defence",'),
+      ("BuildRoleWeights.cs", '=> "build_role.superweapon",'), ("BuildRoleWeights.cs", "reader.TryResolvePermille(key,"))),
 )
 
 RAID = {

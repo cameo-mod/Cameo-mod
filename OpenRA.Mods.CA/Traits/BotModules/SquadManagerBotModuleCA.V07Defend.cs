@@ -103,6 +103,21 @@ namespace OpenRA.Mods.CA.Traits
 			var alarm = new TeamDefendCA.Alarm(now, TeamLeadKeyOf(victim.Owner), victim.ActorID, victim.CenterPosition, attacker.ActorID, attacker.CenterPosition, attack, defence);
 			if (two ? DefendTwo.Replaces(team.DefendAlarm, alarm, now, Info.TeamLeadDefendTeamAlarmTicks) : TeamDefendCA.Replaces(team.DefendAlarm, alarm, now, Info.TeamLeadDefendTeamAlarmTicks))
 			{
+				if (two)
+				{
+					var enemy = attacker.Owner.PlayerActor.ActorID;
+					if (team.DefendAlarm is not { } previous || previous.VictimKey != alarm.VictimKey ||
+						!TeamDefendCA.Active(now, previous.Tick, Info.TeamLeadDefendTeamAlarmTicks))
+					{
+						team.StrikeUsed = false;
+#if CAMEO_DEV_LOGGING
+						team.StrikeRefusalLogged = false;
+#endif
+					}
+
+					team.StrikeEnemy = enemy;
+				}
+
 				team.DefendAlarm = alarm;
 				if (DiagnosticWriter != null)
 					DiagnosticTeamEvent("team_defend_alarm", "victim=" + alarm.VictimKey + " actor=" + victim.Info.Name + "#" + victim.ActorID + " attacker=" + attacker.Info.Name + "#" + attacker.ActorID
@@ -116,6 +131,9 @@ namespace OpenRA.Mods.CA.Traits
 		// are redirected, and a blob that already pushed is redirected only when the ally would die. A bot that is fighting at its own base keeps its units.
 		void TeamDefendTick(IBot bot)
 		{
+			if (strikeSquad != null)
+				MaintainReliefStrike();
+
 			if (!TeamDefendOn || teamLeadTeam?.DefendAlarm is not { } alarm)
 				return;
 

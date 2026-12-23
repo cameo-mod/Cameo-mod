@@ -213,7 +213,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					stuckPassengers.Add(p.Actor);
 
 					// Order before release (GC-1 convention): the Stop is ours while the lease is still held.
-					if (BotMissionLease.PartingHelperOn(leases))
+					if (leases != null && leases.TransportPartingLeaseOn)
+						BotMissionLease.OrderThenPart(bot.QueueOrder, leases, p.Actor, LeaseOwner, new Order("Stop", p.Actor, false), BotLeasePurpose.Mission, 25);
+					else if (BotMissionLease.PartingHelperOn(leases))
 						BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, p.Actor, LeaseOwner, new Order("Stop", p.Actor, false), BotLeasePurpose.Mission);
 					else
 					{

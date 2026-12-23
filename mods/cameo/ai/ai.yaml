@@ -3919,15 +3919,21 @@ Player:
 		# HARV-VALUE-02 (row harv_income_edge_01; USER 12-14 income edge, USER 12-18 miners): slightly more harvester income than the OBSERVED enemy (learned margin
 		# harv.income_edge_margin_permille, prior 1200, floor 1000); spawner economies get one more miner past a met refinery want, bounded by free seen reachable fields.
 		HarvIncomeEdge: true
+		# HARV-VALUE-TARGET-01 (USER 12-23, row harv_value_target_01): harvesters are wanted by value, not by number: 4000 credits (learned) per plain refinery = 8 of 500, 4 of 1000 or
+		# 3 of 1500, and more against a richer observed enemy. It replaces HarvestersPerRefinery, AdditionalHarvesters and the unit builder's target 4 / cap 5. @generic only.
+		HarvesterValueTarget: true
 		# HARV-SAFE-01 (PT1217 row 6, row harv_safe_01): harvesters avoid fields under threat (attacked in the danger window, remembered threat, decayed rebuild
 		# losses), retreat per harvester when attacked, and an attack evacuates the field once. Learned window harv.safe_danger_ticks (prior 1500).
 		HarvesterSafety: true
 		# HARV-LOSS-01 (row harv_rebuy_hold_01): after a truck loss, no replacement beyond the live count while no field is safe; trucks hold beside the refinery
 		# until the hold ends. Learned window harv.rebuy_hold_ticks (rank 406, prior 900).
 		HarvRebuyHold01: true
+		# M3a: use own sight and shared ore memory instead of hidden depletion or growth.
+		HarvesterKnownOre01: true
 		# HARV-DOCK-QUEUE-01 (row harv_dock_queue_retreat; PT1219, CM_01 ruling 12-19): a truck only queued in a dock reservation retreats under fire; a truck at its
 		# dock keeps the exemption for at most the learned harv.dock_patience_ticks (rank 419, prior 300).
 		HarvDockQueueRetreat: true
+		HarvSafeReturnA: true
 		RequiresCondition: genericbot
 		HarvestersPerRefinery: 3
 		MaxHarvesters: 24
@@ -4219,6 +4225,7 @@ Player:
 		RequiresCondition: genericbot && learn_all
 		LearnedFile: ai/learned/learn_all.yaml
 		RefreshTicks: 250
+		LearnCouncilActive: true
 	# OBS-STYLE-PROVIDER-01: the observed style of the main target (apparent observations only; switch obs_style_provider, off by default; ablation row obs_style_provider).
 	ObservedStyleBotModule:
 		RequiresCondition: genericbot && obs_style_provider
@@ -4233,6 +4240,7 @@ Player:
 		KnobMax: 1600
 		JitterPct: 8
 		UseLearnedBuildOrder: false
+		UseRoleWeights: false
 		LearnedFile: ai/learned/build_order_knobs.yaml
 		ReactEvalTicks: 125
 		ReactStep: 100
@@ -4557,16 +4565,18 @@ Player:
 		# INFANTRY-DEPLOY-01 step 1 _02 (USER 2026-12-22): the deploy toggle is armed beside the timed order, so squad-held GI, Guardian GI,
 		# Enforcer, Javelin and the other SiegeMode units can deploy again. ModularBot.IsUndeployed gives the deploy direction only, and only
 		# to a unit whose toggle is sent on Attack (not Periodically or BecomingIdle), whose deploy trait UndeployOnMove, and that is undeployed.
-		# So the 9 Zerg burrow units, the GDI Defense Rig and the Hammerhead artillery stay out (14 units pass). An ordered undeploy is still
+		# So the 9 Zerg burrow units, the GDI Defense Rig and the Hammerhead artillery stay out (15 units pass). An ordered undeploy is still
 		# refused at the gate. No other order is armed here.
 		SelfAbilityOrders: GrantTimedConditionOnDeploy, GrantConditionOnDeploy
 		# CONSOLIDATE-FINISH L1: the first strict lane. The order gate refuses any order HarvesterBotModuleCA issues for a unit that holds no live lease (every one of its
 		# order sites claims the Harvest lease first). The value is the module TYPE name; an instance name such as HarvesterBotModuleCA@generic matches no issuer.
 		# Needs HarvesterSingleOwner: true on the same bot (pinned by HarvesterLaneTest).
-		MigratedModules: HarvesterBotModuleCA, EngineerBotModule, ScoutBotModule, CratePickupBotModule
+		MigratedModules: HarvesterBotModuleCA, EngineerBotModule, ScoutBotModule, CratePickupBotModule, GarrisonContestBotModule, LoadCargoBotModuleAS, LoadGarrisonerBotModuleCA
 		# UBA-SPEC-01 L3-E: EngineerBotModule is strict only together with its switch (engineer_parting_lease). Ablate both or neither: switch off + migrated = a refused CaptureActor order after delivery.
 		# UBA-SPEC-01 L3-P (switch PartingOrderHelper): the six parting sites order, then release, through BotMissionLease.OrderThenRelease.
 		PartingOrderHelper: true
+		# M2-c: keep a transport Stop's lease through the order drain for the short 25-tick parting window.
+		TransportPartingLease: true
 		StrictTransportOrders: true
 		# UBA-CORE-02-STALE: a queued order is dropped at the gate when its issuer's own lease on the unit was replaced after queueing (ablation row stale_order_guard).
 		StaleOrderGuard: true
@@ -4641,6 +4651,7 @@ Player:
 		RaidFailuresBeforeDormant: 2
 		RequiresCondition: genericbot
 		UseFoggedObservation: true
+		ArmyBusyFact01: true
 		# ZG-c: spatial memory + risk routing index by the zone graph when an enabled, built
 		# TacticalMapBotModule exists (genericbot); the square grid stays the fallback otherwise.
 		UseZoneTopology: false # ZG-c merged default-on without an A/B (#718); switch group D re-arms it for the next increment A/B
@@ -4805,6 +4816,9 @@ Player:
 		McvAbortField: true
 		# SLAVE-MINER-FIELD-01 (row slave_miner_field_01): a slave miner goes to the nearest safe unserved field, deploys next to its resources, holds that goal and moves on when nothing is in reach. Genericbot only.
 		SlaveMinerField: true
+		# SLAVE-MINER-SPREAD-01 (row slave_miner_spread_01; USER: more slave miners next to the resources): a big field takes one miner for every SlaveMinerCellsPerMiner resource cells.
+		SlaveMinerSpread: true
+		SlaveMinerCellsPerMiner: 40
 		# EXPAND-FIX-01 (playtest 2026-12-04: MCVs next to own/ally MCVs, into ground a crawl already covers). F1 McvAllyAccess (ablation row mcv_ally_access): the MCV gate measures from the own and the visible allied yards (with crawl_ally_anchor).
 		McvAllyAccess: true
 		# F2 McvAllyExclusion (ablation row mcv_ally_exclusion): no MCV field within max(ClaimRadiusCells, the short crawl range) of an MCV site, within that range of an allied yard, or within ClaimRadiusCells of an allied refinery.
@@ -4817,6 +4831,9 @@ Player:
 		CrawlLinkStop: true
 		# CRAWL-REACH-02 slice A (ablation row crawl_placement_anchors; USER 12-08: the crawl reaches the most valuable fields wherever the map puts them): the start gate admits a field within the learned CrawlStartHops (prior 2, knob crawl.start_hops) of the nearest own building that gives buildable area, the engine's placement rule, not only within 14 cells of a construction yard. The crawl cap and the MCV planner still measure from the yards.
 		CrawlPlacementAnchors: true
+		# MCV-FAR-FIELD-01 (row mcv_far_field_01; USER 12-23: the MCV takes the far field, the base crawls to the near one): a field the crawl may start toward is the crawl's. The MCV gets it only when no other safe field is left or the main yard is lost. A free field the crawl does not take is always open to the MCV.
+		# While the row is on, the learned crawl.start_hops starts from McvFarFieldStartHops (3) instead of CrawlStartHops (2), so the crawl may start toward the fields the MCV leaves to it.
+		McvFarField: true
 		# CRAWL-LEARN-01 L1 COMMIT (ablation row crawl_goal_commit; plan CRAWL_LEARN_01_PLAN_03): the crawl goal is ONE committed field chosen at the pick, kept until reached, unreachable or lost or until another crawlable field beats it by the learned CrawlCommitMarginPct (prior 50, knob crawl.commit_margin_pct); a far goal inside the crawl cap may start a crawl outside the hop window, and a stall the bot caused itself never parks it. Every crawl refusal writes its reason to the decision log.
 		CrawlGoalCommit: true
 		# CRAWL-LEARN-01 L2 FIELD ROUTE (ablation row crawl_route; USER 12-09: crawl around a cliff, never over it): the crawl link aims at the next waypoint of a path of buildable cells from the own frontier to the committed goal field, not at the straight line, so a cliff or river band wider than a link step is gone around. A goal with no buildable path is parked with its reason logged (no_buildable_path).
@@ -4839,6 +4856,8 @@ Player:
 		PerfLoadModels: true
 		# P1 COVERAGE CACHE S1 (row p1_coverage_cache; PLANNER_P1_COVERAGE_CACHE_DESIGN_01 77ced8db + addendum 01 6d7a6559): the coverage input step (refinery, buildable-area and spreader scans, the model build) runs only when an input changed since the last full build; same decisions, less time per visit.
 		CoverageInputEpoch: true
+		# REF2-LATE-01 fix C (row coverage_far_fields_01; REF2_FIX_B_CLAIM_RULE_WORKHORSE_01 7ddc901a): after a new building a field with no own refinery within the serve radius is unserved at once. It used to wait, unclaimable, behind the path searches of other fields (up to about 2,000 ticks in the build 3 6v6). Same answers, same searches.
+		CoverageFarFields: true
 		# MIDDLE-01 (PLAYTEST_20261210_INFORMAL_BEHAV_RCA_01 B1, Orchestrator ruling R-b): the parity floor does not gate a crawl link inside the own defence cover (armed-building value >= FrontCoverMinValue within FrontCoverRadiusCells of the frontier); it applies only beyond cover.
 		CrawlParityCoverExempt: true
 		# BOT-WORLD-MODEL-01 step 7 table 1 (row bwm_resource_field_table; needs perf_exp_load_models): the field model comes from the world's one resource-field table (World: BotMapModel) instead of this bot's own map scan at load.
@@ -4923,6 +4942,9 @@ Player:
 		# exp_yard_lost and exp_yard_packed. State and rows only: no order, queue item or placement changes. Needs ExpRefTxn.
 		ExpSiteLadder: true
 		ExpEvac: true
+		# MAIN-BUILDING-REFINERY-01 (row main_building_drop_off_01): a main building that also takes resources (Zerg, Protoss, Terran, both Warcraft 2 sides) is a drop-off point only.
+		# It never counts as the refinery of a field, so a new expansion of these factions asks for its real refinery like every other faction. By trait, no type list.
+		MainBuildingDropOffOnly: true
 		# REPAIR-B3 (SPEC_2026-10-09 §1): shared coverage — a usable own refinery serves every anchor inside an
 		# inclusive Euclidean radius-10 (the default 0 would fall back to ClaimRadiusCells = 8).
 		AnchorServeRadiusCells: 10
@@ -4939,6 +4961,10 @@ Player:
 		# (value per unit from ResourceValues x full stock / distance, lowered by remembered danger), and the zones of one resource patch are one field for
 		# "has a refinery": no second refinery on a patch while an unserved field is in reach. Generic planner block; RefDemand gates it.
 		FieldOrderValue: true
+		# FIELD-ORDER-VALUE-01 stage S2a (row field_order_crawl_01): the crawl goal, the three-field window and the MCV site weigh a field by the value of its resource,
+		# not by its cell count alone (blue before ore of the same size and distance). Weight learned, field.crawl_value_weight_pct, prior below.
+		FieldOrderCrawlValue: true
+		FieldOrderCrawlWeightPercent: 100
 		# ECO-TIMING-FLOOR (row eco_timing_floor, HANS_PROFILE_DESIGN_01 row 1, Opus V08G): >= 2 own refineries by tick 3700 and aim for 6 by 5000 at Hard (150 ticks per rank, 500-tick lead) when zones are in reach.
 		EcoTimingFloor: true
 		EcoFloorLateRefineryTarget: 6
@@ -5139,11 +5165,23 @@ Player:
 		RequiresCondition: genericbot && personality-rush
 		Notification: notification-bot-personality-rush
 	SquadManagerBotModuleCA@rush:
+		AggTargetThreat: true
 		SquadFireEnabled: true
 		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
+		# TIB-STEP-OFF-01 (Orchestrator 12-22; row terrain_step_off_01): an idle or gathering unit that loses health to the ground under it (Tiberium) moves once to the nearest cell that does not hurt it, never toward the enemy. The six generic personalities only.
+		TerrainStepOff: true
+		SquadFireUnseen: true
+		SquadFireRejoin: true
+		# POWER-TARGET-01 (SMART-B4 second half; row power_target_01): acts only when target.power_weight_permille is above 0; its start is 0.
+		PowerTargets: true
+		# PUSH-REINFORCE-01 (row push_reinforce_01): a running push takes the idle pool and the guard's spare units below the starting bar while its blob lives, blob and group pass WAVE-MIN together and the way is safe.
+		PushReinforce: true
+		GuardDraftSized: true
+		FinishLead: true
+		GuardReleaseScope: true
 		FogNavyDefence: true
 		UseTeamVisibleStalemateScan: true
 		FogHonestDefenceCentre: true
@@ -5244,6 +5282,8 @@ Player:
 		SqOneIssuer: true
 		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
 		WaveBarValueAware: true
+		# ATTACK-BAR-LEARNED-01 (USER 12-22): in a 1v1 the difficulty line's wave bars are the start value, scaled by the learned wave.start_bar_permille (prior 750, 500-1250; never below 5 units). Team games keep the line. Row wave_bar_learned.
+		WaveBarLearned: true
 		# ARMY-BLOB-01 F1e E1 (playtest 12-09C: the crawl published field 7 in contest mode and nothing read it): the leader's order-target pick takes a published contest target after the focus tier and before the nearest seen enemy, re-checked on the seat's own ready blob against the observed enemy at the shared engage line; stale, superseded or below-line targets are skipped, all-in and an active home defence never take one. Row tl_contest_target.
 		TeamLeadContestTarget: true
 		TeamLeadGatherHoldEnabled: true
@@ -5270,6 +5310,8 @@ Player:
 		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
+		# SMART-B1-DEFENCE-WON-01 (USER 12-22): after a won home or team defence the team order is all-in and goes where the attackers were last seen; the wave minimum stays. Row sq_ahead_defence_won.
+		ArmyAheadDefenceWonEnabled: true
 		TeamLeadGatherRangeEnabled: true
 		TeamLeadHuntViaOrderEnabled: true
 		TeamLeadIssueFloorEnabled: true
@@ -5284,6 +5326,7 @@ Player:
 		DefendOneEnabled: false
 		CashLivenessCapAllInEnabled: true
 		TeamDefendTwoTierEnabled: true
+		ReliefStrikeEnabled: true
 		TeamReliefMinimumPercent: 75
 		# CONSOLIDATE-03 P7 (b) row sq_guard_floor: the home guard keeps this percent of its units at home (personality prior, learnable) and guard-lend lends only the units above it; 0 during an open all-in.
 		GuardFloorEnabled: true
@@ -5307,6 +5350,7 @@ Player:
 		LatePushHandoverEnabled: true
 		# RAID-HARV-01 P1 (row raid_harv; design 01 D7, design 02, deltas 01 and 02): the native harvester raid. OFF until its A/B passes; the keys below are the PRIORS of the nine learned raid numbers (4-value rule, DEV only).
 		RaidHarvEnabled: true
+		RaidRememberedEnabled: true
 		# INFANTRY-RUSH-01 (USER playtest 12-07): one early infantry raid, learned onset tick and package value (row ir_infantry_rush).
 		InfantryRush: true
 		RaidHarvLostReconTicks: 400
@@ -5329,8 +5373,13 @@ Player:
 		SquadDoorRefusedRemoves: true
 		SquadRemoveDrain: true # M2-e S3b-1 (switch row squad_remove_drain): off = the squad lease leaves at once, as before (S3b-2b C1: a protection transfer is one door move only with the row on)
 		TankSneak: true
+		SneakRaidsMore: true
+		HitRunEnabled: true
+		HitAndRun02: true
 		# TEAM-PUSH-SYNC-01 (USER 12-21: the team's armies start a big push together): call every pool to the rally, wait for the slowest seat, start on one tick (row team_push_sync_01).
 		TeamPushSync: true
+		# DEPLOY-AHEAD-01 (USER 12-22; row deploy_ahead_01): deployable squad units set up before contact and stay while the target is in reach.
+		DeployAheadEnabled: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
 		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
@@ -5452,11 +5501,23 @@ Player:
 		RequiresCondition: genericbot && personality-turtle
 		Notification: notification-bot-personality-turtle
 	SquadManagerBotModuleCA@turtle:
+		AggTargetThreat: true
 		SquadFireEnabled: true
 		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
+		# TIB-STEP-OFF-01 (Orchestrator 12-22; row terrain_step_off_01): an idle or gathering unit that loses health to the ground under it (Tiberium) moves once to the nearest cell that does not hurt it, never toward the enemy. The six generic personalities only.
+		TerrainStepOff: true
+		SquadFireUnseen: true
+		SquadFireRejoin: true
+		# POWER-TARGET-01 (SMART-B4 second half; row power_target_01): acts only when target.power_weight_permille is above 0; its start is 0.
+		PowerTargets: true
+		# PUSH-REINFORCE-01 (row push_reinforce_01): a running push takes the idle pool and the guard's spare units below the starting bar while its blob lives, blob and group pass WAVE-MIN together and the way is safe.
+		PushReinforce: true
+		GuardDraftSized: true
+		FinishLead: true
+		GuardReleaseScope: true
 		FogNavyDefence: true
 		UseTeamVisibleStalemateScan: true
 		FogHonestDefenceCentre: true
@@ -5555,6 +5616,8 @@ Player:
 		SqOneIssuer: true
 		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
 		WaveBarValueAware: true
+		# ATTACK-BAR-LEARNED-01 (USER 12-22): in a 1v1 the difficulty line's wave bars are the start value, scaled by the learned wave.start_bar_permille (prior 750, 500-1250; never below 5 units). Team games keep the line. Row wave_bar_learned.
+		WaveBarLearned: true
 		# ARMY-BLOB-01 F1e E1 (playtest 12-09C: the crawl published field 7 in contest mode and nothing read it): the leader's order-target pick takes a published contest target after the focus tier and before the nearest seen enemy, re-checked on the seat's own ready blob against the observed enemy at the shared engage line; stale, superseded or below-line targets are skipped, all-in and an active home defence never take one. Row tl_contest_target.
 		TeamLeadContestTarget: true
 		TeamLeadGatherHoldEnabled: true
@@ -5581,6 +5644,8 @@ Player:
 		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
+		# SMART-B1-DEFENCE-WON-01 (USER 12-22): after a won home or team defence the team order is all-in and goes where the attackers were last seen; the wave minimum stays. Row sq_ahead_defence_won.
+		ArmyAheadDefenceWonEnabled: true
 		TeamLeadGatherRangeEnabled: true
 		TeamLeadHuntViaOrderEnabled: true
 		TeamLeadIssueFloorEnabled: true
@@ -5595,6 +5660,7 @@ Player:
 		DefendOneEnabled: false
 		CashLivenessCapAllInEnabled: true
 		TeamDefendTwoTierEnabled: true
+		ReliefStrikeEnabled: true
 		TeamReliefMinimumPercent: 75
 		# CONSOLIDATE-03 P7 (b) row sq_guard_floor: the home guard keeps this percent of its units at home (personality prior, learnable) and guard-lend lends only the units above it; 0 during an open all-in.
 		GuardFloorEnabled: true
@@ -5618,6 +5684,7 @@ Player:
 		LatePushHandoverEnabled: true
 		# RAID-HARV-01 P1 (row raid_harv; design 01 D7, design 02, deltas 01 and 02): the native harvester raid. OFF until its A/B passes; the keys below are the PRIORS of the nine learned raid numbers (4-value rule, DEV only).
 		RaidHarvEnabled: true
+		RaidRememberedEnabled: true
 		# INFANTRY-RUSH-01 (USER playtest 12-07): one early infantry raid, learned onset tick and package value (row ir_infantry_rush).
 		InfantryRush: true
 		RaidHarvLostReconTicks: 400
@@ -5640,8 +5707,13 @@ Player:
 		SquadDoorRefusedRemoves: true
 		SquadRemoveDrain: true # M2-e S3b-1 (switch row squad_remove_drain): off = the squad lease leaves at once, as before (S3b-2b C1: a protection transfer is one door move only with the row on)
 		TankSneak: true
+		SneakRaidsMore: true
+		HitRunEnabled: true
+		HitAndRun02: true
 		# TEAM-PUSH-SYNC-01 (USER 12-21: the team's armies start a big push together): call every pool to the rally, wait for the slowest seat, start on one tick (row team_push_sync_01).
 		TeamPushSync: true
+		# DEPLOY-AHEAD-01 (USER 12-22; row deploy_ahead_01): deployable squad units set up before contact and stay while the target is in reach.
+		DeployAheadEnabled: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
 		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
@@ -5762,11 +5834,23 @@ Player:
 		RequiresCondition: genericbot && personality-tech
 		Notification: notification-bot-personality-tech
 	SquadManagerBotModuleCA@tech:
+		AggTargetThreat: true
 		SquadFireEnabled: true
 		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
+		# TIB-STEP-OFF-01 (Orchestrator 12-22; row terrain_step_off_01): an idle or gathering unit that loses health to the ground under it (Tiberium) moves once to the nearest cell that does not hurt it, never toward the enemy. The six generic personalities only.
+		TerrainStepOff: true
+		SquadFireUnseen: true
+		SquadFireRejoin: true
+		# POWER-TARGET-01 (SMART-B4 second half; row power_target_01): acts only when target.power_weight_permille is above 0; its start is 0.
+		PowerTargets: true
+		# PUSH-REINFORCE-01 (row push_reinforce_01): a running push takes the idle pool and the guard's spare units below the starting bar while its blob lives, blob and group pass WAVE-MIN together and the way is safe.
+		PushReinforce: true
+		GuardDraftSized: true
+		FinishLead: true
+		GuardReleaseScope: true
 		FogNavyDefence: true
 		UseTeamVisibleStalemateScan: true
 		FogHonestDefenceCentre: true
@@ -5862,6 +5946,8 @@ Player:
 		SqOneIssuer: true
 		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
 		WaveBarValueAware: true
+		# ATTACK-BAR-LEARNED-01 (USER 12-22): in a 1v1 the difficulty line's wave bars are the start value, scaled by the learned wave.start_bar_permille (prior 750, 500-1250; never below 5 units). Team games keep the line. Row wave_bar_learned.
+		WaveBarLearned: true
 		# ARMY-BLOB-01 F1e E1 (playtest 12-09C: the crawl published field 7 in contest mode and nothing read it): the leader's order-target pick takes a published contest target after the focus tier and before the nearest seen enemy, re-checked on the seat's own ready blob against the observed enemy at the shared engage line; stale, superseded or below-line targets are skipped, all-in and an active home defence never take one. Row tl_contest_target.
 		TeamLeadContestTarget: true
 		TeamLeadGatherHoldEnabled: true
@@ -5888,6 +5974,8 @@ Player:
 		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
+		# SMART-B1-DEFENCE-WON-01 (USER 12-22): after a won home or team defence the team order is all-in and goes where the attackers were last seen; the wave minimum stays. Row sq_ahead_defence_won.
+		ArmyAheadDefenceWonEnabled: true
 		TeamLeadGatherRangeEnabled: true
 		TeamLeadHuntViaOrderEnabled: true
 		TeamLeadIssueFloorEnabled: true
@@ -5902,6 +5990,7 @@ Player:
 		DefendOneEnabled: false
 		CashLivenessCapAllInEnabled: true
 		TeamDefendTwoTierEnabled: true
+		ReliefStrikeEnabled: true
 		TeamReliefMinimumPercent: 75
 		# CONSOLIDATE-03 P7 (b) row sq_guard_floor: the home guard keeps this percent of its units at home (personality prior, learnable) and guard-lend lends only the units above it; 0 during an open all-in.
 		GuardFloorEnabled: true
@@ -5925,6 +6014,7 @@ Player:
 		LatePushHandoverEnabled: true
 		# RAID-HARV-01 P1 (row raid_harv; design 01 D7, design 02, deltas 01 and 02): the native harvester raid. OFF until its A/B passes; the keys below are the PRIORS of the nine learned raid numbers (4-value rule, DEV only).
 		RaidHarvEnabled: true
+		RaidRememberedEnabled: true
 		# INFANTRY-RUSH-01 (USER playtest 12-07): one early infantry raid, learned onset tick and package value (row ir_infantry_rush).
 		InfantryRush: true
 		RaidHarvLostReconTicks: 400
@@ -5947,8 +6037,13 @@ Player:
 		SquadDoorRefusedRemoves: true
 		SquadRemoveDrain: true # M2-e S3b-1 (switch row squad_remove_drain): off = the squad lease leaves at once, as before (S3b-2b C1: a protection transfer is one door move only with the row on)
 		TankSneak: true
+		SneakRaidsMore: true
+		HitRunEnabled: true
+		HitAndRun02: true
 		# TEAM-PUSH-SYNC-01 (USER 12-21: the team's armies start a big push together): call every pool to the rally, wait for the slowest seat, start on one tick (row team_push_sync_01).
 		TeamPushSync: true
+		# DEPLOY-AHEAD-01 (USER 12-22; row deploy_ahead_01): deployable squad units set up before contact and stay while the target is in reach.
+		DeployAheadEnabled: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
 		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
@@ -6071,11 +6166,23 @@ Player:
 		RequiresCondition: genericbot && personality-expansion
 		Notification: notification-bot-personality-expansion
 	SquadManagerBotModuleCA@expansion:
+		AggTargetThreat: true
 		SquadFireEnabled: true
 		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
+		# TIB-STEP-OFF-01 (Orchestrator 12-22; row terrain_step_off_01): an idle or gathering unit that loses health to the ground under it (Tiberium) moves once to the nearest cell that does not hurt it, never toward the enemy. The six generic personalities only.
+		TerrainStepOff: true
+		SquadFireUnseen: true
+		SquadFireRejoin: true
+		# POWER-TARGET-01 (SMART-B4 second half; row power_target_01): acts only when target.power_weight_permille is above 0; its start is 0.
+		PowerTargets: true
+		# PUSH-REINFORCE-01 (row push_reinforce_01): a running push takes the idle pool and the guard's spare units below the starting bar while its blob lives, blob and group pass WAVE-MIN together and the way is safe.
+		PushReinforce: true
+		GuardDraftSized: true
+		FinishLead: true
+		GuardReleaseScope: true
 		FogNavyDefence: true
 		UseTeamVisibleStalemateScan: true
 		FogHonestDefenceCentre: true
@@ -6171,6 +6278,8 @@ Player:
 		SqOneIssuer: true
 		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
 		WaveBarValueAware: true
+		# ATTACK-BAR-LEARNED-01 (USER 12-22): in a 1v1 the difficulty line's wave bars are the start value, scaled by the learned wave.start_bar_permille (prior 750, 500-1250; never below 5 units). Team games keep the line. Row wave_bar_learned.
+		WaveBarLearned: true
 		# ARMY-BLOB-01 F1e E1 (playtest 12-09C: the crawl published field 7 in contest mode and nothing read it): the leader's order-target pick takes a published contest target after the focus tier and before the nearest seen enemy, re-checked on the seat's own ready blob against the observed enemy at the shared engage line; stale, superseded or below-line targets are skipped, all-in and an active home defence never take one. Row tl_contest_target.
 		TeamLeadContestTarget: true
 		TeamLeadGatherHoldEnabled: true
@@ -6197,6 +6306,8 @@ Player:
 		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
+		# SMART-B1-DEFENCE-WON-01 (USER 12-22): after a won home or team defence the team order is all-in and goes where the attackers were last seen; the wave minimum stays. Row sq_ahead_defence_won.
+		ArmyAheadDefenceWonEnabled: true
 		TeamLeadGatherRangeEnabled: true
 		TeamLeadHuntViaOrderEnabled: true
 		TeamLeadIssueFloorEnabled: true
@@ -6211,6 +6322,7 @@ Player:
 		DefendOneEnabled: false
 		CashLivenessCapAllInEnabled: true
 		TeamDefendTwoTierEnabled: true
+		ReliefStrikeEnabled: true
 		TeamReliefMinimumPercent: 75
 		# CONSOLIDATE-03 P7 (b) row sq_guard_floor: the home guard keeps this percent of its units at home (personality prior, learnable) and guard-lend lends only the units above it; 0 during an open all-in.
 		GuardFloorEnabled: true
@@ -6234,6 +6346,7 @@ Player:
 		LatePushHandoverEnabled: true
 		# RAID-HARV-01 P1 (row raid_harv; design 01 D7, design 02, deltas 01 and 02): the native harvester raid. OFF until its A/B passes; the keys below are the PRIORS of the nine learned raid numbers (4-value rule, DEV only).
 		RaidHarvEnabled: true
+		RaidRememberedEnabled: true
 		# INFANTRY-RUSH-01 (USER playtest 12-07): one early infantry raid, learned onset tick and package value (row ir_infantry_rush).
 		InfantryRush: true
 		RaidHarvLostReconTicks: 400
@@ -6256,8 +6369,13 @@ Player:
 		SquadDoorRefusedRemoves: true
 		SquadRemoveDrain: true # M2-e S3b-1 (switch row squad_remove_drain): off = the squad lease leaves at once, as before (S3b-2b C1: a protection transfer is one door move only with the row on)
 		TankSneak: true
+		SneakRaidsMore: true
+		HitRunEnabled: true
+		HitAndRun02: true
 		# TEAM-PUSH-SYNC-01 (USER 12-21: the team's armies start a big push together): call every pool to the rally, wait for the slowest seat, start on one tick (row team_push_sync_01).
 		TeamPushSync: true
+		# DEPLOY-AHEAD-01 (USER 12-22; row deploy_ahead_01): deployable squad units set up before contact and stay while the target is in reach.
+		DeployAheadEnabled: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
 		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
@@ -6379,11 +6497,23 @@ Player:
 		RequiresCondition: genericbot && personality-steamroller
 		Notification: notification-bot-personality-steamroller
 	SquadManagerBotModuleCA@steamroller:
+		AggTargetThreat: true
 		SquadFireEnabled: true
 		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
+		# TIB-STEP-OFF-01 (Orchestrator 12-22; row terrain_step_off_01): an idle or gathering unit that loses health to the ground under it (Tiberium) moves once to the nearest cell that does not hurt it, never toward the enemy. The six generic personalities only.
+		TerrainStepOff: true
+		SquadFireUnseen: true
+		SquadFireRejoin: true
+		# POWER-TARGET-01 (SMART-B4 second half; row power_target_01): acts only when target.power_weight_permille is above 0; its start is 0.
+		PowerTargets: true
+		# PUSH-REINFORCE-01 (row push_reinforce_01): a running push takes the idle pool and the guard's spare units below the starting bar while its blob lives, blob and group pass WAVE-MIN together and the way is safe.
+		PushReinforce: true
+		GuardDraftSized: true
+		FinishLead: true
+		GuardReleaseScope: true
 		FogNavyDefence: true
 		UseTeamVisibleStalemateScan: true
 		FogHonestDefenceCentre: true
@@ -6480,6 +6610,8 @@ Player:
 		SqOneIssuer: true
 		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
 		WaveBarValueAware: true
+		# ATTACK-BAR-LEARNED-01 (USER 12-22): in a 1v1 the difficulty line's wave bars are the start value, scaled by the learned wave.start_bar_permille (prior 750, 500-1250; never below 5 units). Team games keep the line. Row wave_bar_learned.
+		WaveBarLearned: true
 		# ARMY-BLOB-01 F1e E1 (playtest 12-09C: the crawl published field 7 in contest mode and nothing read it): the leader's order-target pick takes a published contest target after the focus tier and before the nearest seen enemy, re-checked on the seat's own ready blob against the observed enemy at the shared engage line; stale, superseded or below-line targets are skipped, all-in and an active home defence never take one. Row tl_contest_target.
 		TeamLeadContestTarget: true
 		TeamLeadGatherHoldEnabled: true
@@ -6506,6 +6638,8 @@ Player:
 		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
+		# SMART-B1-DEFENCE-WON-01 (USER 12-22): after a won home or team defence the team order is all-in and goes where the attackers were last seen; the wave minimum stays. Row sq_ahead_defence_won.
+		ArmyAheadDefenceWonEnabled: true
 		TeamLeadGatherRangeEnabled: true
 		TeamLeadHuntViaOrderEnabled: true
 		TeamLeadIssueFloorEnabled: true
@@ -6520,6 +6654,7 @@ Player:
 		DefendOneEnabled: false
 		CashLivenessCapAllInEnabled: true
 		TeamDefendTwoTierEnabled: true
+		ReliefStrikeEnabled: true
 		TeamReliefMinimumPercent: 75
 		# CONSOLIDATE-03 P7 (b) row sq_guard_floor: the home guard keeps this percent of its units at home (personality prior, learnable) and guard-lend lends only the units above it; 0 during an open all-in.
 		GuardFloorEnabled: true
@@ -6543,6 +6678,7 @@ Player:
 		LatePushHandoverEnabled: true
 		# RAID-HARV-01 P1 (row raid_harv; design 01 D7, design 02, deltas 01 and 02): the native harvester raid. OFF until its A/B passes; the keys below are the PRIORS of the nine learned raid numbers (4-value rule, DEV only).
 		RaidHarvEnabled: true
+		RaidRememberedEnabled: true
 		# INFANTRY-RUSH-01 (USER playtest 12-07): one early infantry raid, learned onset tick and package value (row ir_infantry_rush).
 		InfantryRush: true
 		RaidHarvLostReconTicks: 400
@@ -6565,8 +6701,13 @@ Player:
 		SquadDoorRefusedRemoves: true
 		SquadRemoveDrain: true # M2-e S3b-1 (switch row squad_remove_drain): off = the squad lease leaves at once, as before (S3b-2b C1: a protection transfer is one door move only with the row on)
 		TankSneak: true
+		SneakRaidsMore: true
+		HitRunEnabled: true
+		HitAndRun02: true
 		# TEAM-PUSH-SYNC-01 (USER 12-21: the team's armies start a big push together): call every pool to the rally, wait for the slowest seat, start on one tick (row team_push_sync_01).
 		TeamPushSync: true
+		# DEPLOY-AHEAD-01 (USER 12-22; row deploy_ahead_01): deployable squad units set up before contact and stay while the target is in reach.
+		DeployAheadEnabled: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
 		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
@@ -6686,11 +6827,23 @@ Player:
 		RequiresCondition: genericbot && personality-guerrilla
 		Notification: notification-bot-personality-guerrilla
 	SquadManagerBotModuleCA@guerrilla:
+		AggTargetThreat: true
 		SquadFireEnabled: true
 		UseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN
 		UseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL
 		UseTeamVisibleEnemyScan: true
 		UseTeamVisibleAirScan: true
+		# TIB-STEP-OFF-01 (Orchestrator 12-22; row terrain_step_off_01): an idle or gathering unit that loses health to the ground under it (Tiberium) moves once to the nearest cell that does not hurt it, never toward the enemy. The six generic personalities only.
+		TerrainStepOff: true
+		SquadFireUnseen: true
+		SquadFireRejoin: true
+		# POWER-TARGET-01 (SMART-B4 second half; row power_target_01): acts only when target.power_weight_permille is above 0; its start is 0.
+		PowerTargets: true
+		# PUSH-REINFORCE-01 (row push_reinforce_01): a running push takes the idle pool and the guard's spare units below the starting bar while its blob lives, blob and group pass WAVE-MIN together and the way is safe.
+		PushReinforce: true
+		GuardDraftSized: true
+		FinishLead: true
+		GuardReleaseScope: true
 		FogNavyDefence: true
 		UseTeamVisibleStalemateScan: true
 		FogHonestDefenceCentre: true
@@ -6786,6 +6939,8 @@ Player:
 		SqOneIssuer: true
 		# ARMY-BLOB-01 F1e E2 (playtest 12-09C: a heavy roster with more than the WAVE-MIN value never launched, the unit bar counted heads): the WAVE-MIN unit bar is ceil(value bar / mean value of the seat's eligible combat roster) when those combat units carry the value bar alone, never below the learned floor wave.min_units_floor and never above the tier unit bar; frozen per team order (launch, push bar and bar-timeout push read one bar). Value bar unchanged. Row wave_bar_value_aware.
 		WaveBarValueAware: true
+		# ATTACK-BAR-LEARNED-01 (USER 12-22): in a 1v1 the difficulty line's wave bars are the start value, scaled by the learned wave.start_bar_permille (prior 750, 500-1250; never below 5 units). Team games keep the line. Row wave_bar_learned.
+		WaveBarLearned: true
 		# ARMY-BLOB-01 F1e E1 (playtest 12-09C: the crawl published field 7 in contest mode and nothing read it): the leader's order-target pick takes a published contest target after the focus tier and before the nearest seen enemy, re-checked on the seat's own ready blob against the observed enemy at the shared engage line; stale, superseded or below-line targets are skipped, all-in and an active home defence never take one. Row tl_contest_target.
 		TeamLeadContestTarget: true
 		TeamLeadGatherHoldEnabled: true
@@ -6812,6 +6967,8 @@ Player:
 		TeamTimeoutEngage: true
 		# V08F-FIX-02: ALLIN family switch, code default false; on wherever the one launcher is on (behaviour unchanged).
 		ArmyAheadEnabled: true
+		# SMART-B1-DEFENCE-WON-01 (USER 12-22): after a won home or team defence the team order is all-in and goes where the attackers were last seen; the wave minimum stays. Row sq_ahead_defence_won.
+		ArmyAheadDefenceWonEnabled: true
 		TeamLeadGatherRangeEnabled: true
 		TeamLeadHuntViaOrderEnabled: true
 		TeamLeadIssueFloorEnabled: true
@@ -6826,6 +6983,7 @@ Player:
 		DefendOneEnabled: false
 		CashLivenessCapAllInEnabled: true
 		TeamDefendTwoTierEnabled: true
+		ReliefStrikeEnabled: true
 		TeamReliefMinimumPercent: 75
 		# CONSOLIDATE-03 P7 (b) row sq_guard_floor: the home guard keeps this percent of its units at home (personality prior, learnable) and guard-lend lends only the units above it; 0 during an open all-in.
 		GuardFloorEnabled: true
@@ -6849,6 +7007,7 @@ Player:
 		LatePushHandoverEnabled: true
 		# RAID-HARV-01 P1 (row raid_harv; design 01 D7, design 02, deltas 01 and 02): the native harvester raid. OFF until its A/B passes; the keys below are the PRIORS of the nine learned raid numbers (4-value rule, DEV only).
 		RaidHarvEnabled: true
+		RaidRememberedEnabled: true
 		# INFANTRY-RUSH-01 (USER playtest 12-07): one early infantry raid, learned onset tick and package value (row ir_infantry_rush).
 		InfantryRush: true
 		RaidHarvLostReconTicks: 400
@@ -6871,8 +7030,13 @@ Player:
 		SquadDoorRefusedRemoves: true
 		SquadRemoveDrain: true # M2-e S3b-1 (switch row squad_remove_drain): off = the squad lease leaves at once, as before (S3b-2b C1: a protection transfer is one door move only with the row on)
 		TankSneak: true
+		SneakRaidsMore: true
+		HitRunEnabled: true
+		HitAndRun02: true
 		# TEAM-PUSH-SYNC-01 (USER 12-21: the team's armies start a big push together): call every pool to the rally, wait for the slowest seat, start on one tick (row team_push_sync_01).
 		TeamPushSync: true
+		# DEPLOY-AHEAD-01 (USER 12-22; row deploy_ahead_01): deployable squad units set up before contact and stay while the target is in reach.
+		DeployAheadEnabled: true
 		# HARASS-LANES S1+S2 (USER playtest 12-12: the early raids took the same route every game): guerrilla, harass and infantry-rush squads and the tank sneak pick a seeded lane from one static lane set (row raid_lanes_pick).
 		RaidLanesPick: true
 		# RAID-PATH-THREAT-01 (row raid_path_threat, group raid_path_threat; bug tier RAID-R06-01/02, R07-RAID-02): the raid route search costs the remembered threat (learned raid.path_threat_k) and recent incidents, the whole route is risk-gated on every 4th cell, and a still target no longer skips the check of the corridor ahead.
@@ -7053,7 +7217,7 @@ Player:
 		RequiresCondition: genericbot || classicbot
 		ActorTypesAndAttackOptions:
 		ValidTargets: Structure
-		InvalidTargets: Water, Defense
+		InvalidTargets: Water, Defense, wall
 		TargetDistances: Furthest
 	# GC-1 (AI_ARCHITECTURE §12.19): when the garrison-contest switch arms, the CA loader yields the genericbot
 	# slice to GarrisonContestBotModule - it picks targets nearest-first with leases, not map-random, and its
@@ -7239,11 +7403,20 @@ Player:
 		BqOrder: true
 		# PASSIVE-RANK-01 (USER game 3dc39282, Orchestrator 12-22; row passive_rank_01): in Surplus the passive-income stage S6 is walked directly behind the production cycle S8 (a feasible factory wins the sweep; with none S6 is reached in the same sweep). Order only, no hold. @generic only.
 		PassiveRank: true
+		# DEPOT-BEHIND-FRONT-01 (USER 12-22, Orchestrator; row depot_behind_front_01): the one service depot stands just behind the front defences (bb.depot_setback_cells, prior 3 cells), off the planned crawl footprint; with no such legal site, the legal site closest to the line. A reachable site always beats an unreachable one. A site choice only. @generic only.
+		DepotBehindFront: true
+		BuildForward: true
+		LostCellLink: true
 		# PROD-FIX-02 B (PT1213_PROD_AUDIT_01, row defence_queue_first_copies_01): a split defence queue also walks S5 for its listed first copies that are no armed
 		# defence (superweapon hosts, gap and stealth generators), kind from traits only; S4 and S9 keep the armed defences. @generic only.
 		DefenceQueueFirstCopies: true
+		# ROLL-BUILDABLE-01 (row roll_buildable_01): the building rolls weigh and draw only what this queue can build now; same odds, fewer draws. @generic only.
+		RollBuildable: true
 		# AA-FIRST-01 (USER game 2, row aa_first_01): once enemy aircraft were seen, S9 offers anti-air first until the learned need (bb.aa_first_need, prior 2) is met. @generic only.
 		AaFirst: true
+		# AA-SEEN-AIR-01 (SMART-B4, USER game 2, row aa_seen_air_01): the anti-air need grows with the enemy air value remembered (aa.seen_air_gain_pct, prior 25 percent,
+		# counted in the cheapest buildable anti-air defence, at most 12; past the doctrine hold only twice the AA-FIRST-01 number). Needs AaFirst. @generic only.
+		AaSeenAir: true
 		# DOCTRINE-FINISH-01 (Orchestrator 12-22; rows tier_finish_hold_01, tier_producer_rear_01): extra defences and optional crawl links wait while a tier doctrine cannot be paid,
 		# and the only producer of an open tier doctrine is placed at the rear. @generic only.
 		TierFinishHold: true
@@ -7253,6 +7426,8 @@ Player:
 		RefLossCancel: true
 		# MCV-START-01 (playtest 12-09 NW, F5; row mcv_start_01): the due MCV prerequisite is the first S2 candidate, so it takes the next Building-queue slot on the tick its delay ends (its delays and limits still apply); genericbot with the pipeline only.
 		McvStart: true
+		# MCV-NEEDS-EARLY-01 (USER game 12-23; row mcv_needs_early_01): the building the wanted MCV still misses goes ahead of the tech first copies, after the opening and a due refinery (its start delay still applies). @generic only.
+		McvNeedsEarly: true
 		# PROD-CAP-01 (USER playtest 12-09, row prod_cap_01): while the bank above the reserve exceeds what the busy unit queues spend in the learned horizon, the next production building is walked right behind the opening.
 		ProdCap: true
 		# CONSOLIDATE-01 c7 (yaml arm, V08): the base-build pipeline replaces the old pick ladder for the tier bots (rows bb_pipeline_01,
@@ -7306,6 +7481,8 @@ Player:
 		StageAdmissionB5: true
 		# REF2-FIRST-01 (rows ref2_before_radar, ref2_before_prod2, ref2_floor, ref2_stall_release, USER BINDING 11-26): at least 2 refineries early; ref2 before the radar (TECH exempt) and before the 2nd production building of a role (RUSH exempt); the hold ends after Ref2StallTicks (750) startable without a refinery starting.
 		Ref2First: true
+		# REF2-FIRST-HOLD-02 (row ref2_hold_02, REF2-LATE-01): with one refinery, a claimable field and a bank below the refinery price, no other new building start; ceiling = learned ref2.hold_max_ticks.
+		Ref2Hold02: true
 		# OPENING-ALL-FACTIONS-01 (row opening_all_factions_01, USER BINDING 11-22: power, barracks, refinery for every faction): no faction list; at most 2 barracks before the first refinery, which is no later than the 4th non-power start; a defence passes that turn while the base is threatened, and the wait ends after 750 ticks.
 		OpeningAllFactions: true
 		# REF-TIER-01 (rows ref_tier_floor, ref_tier_personality, USER BINDING 11-26): refinery target floor 2 early / 4 after a radar provider / 6 after a tech centre, scaled by personality (expansion x1.25, rush x0.75 before the radar); a demand floor, not a hold.
@@ -7337,9 +7514,20 @@ Player:
 		# EXP-FOLLOWUP-01 (c) (row exp_yard_p1_refinery, EXP_FOLLOWUP_01_RULING A1 + A2): the expansion yard's own refinery is started at once, ahead of every bot-side gate
 		# (cash, economy interval, power-first, shared-queue yield, the old unsafe-field hold); the only hold is a truly unsafe site. genericbot only.
 		ExpYardP1RefineryEnabled: true
+		# EXP-REF-EARLY-SEARCH-01 (row exp_ref_early_search_01): the farther-site search of the expansion yard's refinery runs while it is in production; the ready refinery tests the found cells again.
+		# A yard that waits behind another building reports queue_busy:<item>. genericbot only.
+		ExpRefEarlySearch: true
 		# REFINERY-FIRST-01 (USER 12-22; row refinery_first_01): a reached, safe field without a refinery gets it as the next building start of the lane; only a power plant it needs may go first.
 		# Until it is paid it has the first call on cash (bounded, not under attack); nothing in production is cancelled. The first refinery and the opening order are unchanged. genericbot only.
 		RefineryFirst: true
+		# REFINERY-FIRST-01, second part (USER games of 12-23): the crawl target is scanned on its own field and a "no site" verdict from an empty candidate list is no proof
+		# (row ref_flush_empty_01); a ready refinery has one placement order at a time (row ref_one_order_01). Off = build 3.
+		RefFlushEmpty01: true
+		RefOneOrder01: true
+		# REF-SITE-PROTECT-01 (USER 12-23, row ref_site_protect_01): at every field in demand that still waits for its refinery, no other building takes the best legal
+		# refinery site (with one cell around it); a ready building with no other legal cell is let through. Off = build 3.
+		RefSiteProtect01: true
+		RefFirstService01: true
 		# EXP-FOLLOWUP-01 (d1) (row exp_site_ladder): the base-builder half of the M7 site ladder switch; nothing reads it before d2.
 		ExpSiteLadderEnabled: true
 		# G-REF-1 (CONSOLIDATE_FINISH_ROW_G_BRIEF_01_G_REF_1; Orchestrator: off in code, armed in yaml): the refinery law compares the live unclaimed anchors with the UNBOUND refineries in the queues, and the planner's own in-flight number reads the same count. Off = today's law; genericbot only.
@@ -7756,6 +7944,14 @@ Player:
 		# MCV-PROMO-GATE-01 (PT1217 row 7, row mcv_promo_gate_01): an expansion MCV waits for the army floor (ub.upg_army_floor) and a spare factory; promotion
 		# unlocks are ordered only while points exceed the queued and ordered ones, and only while a producer of an unlocked unit stands. Learned max hold ub.mcv_gate_max_hold (prior 4500).
 		McvPromoGate: true
+		# YARD-RECOVERY-01 (USER 12-22; rows mcv_topup_slot_01, yard_first_01, yard_cancel_head_01): an MCV takes the slot the unit roll tops up; with no yard and no
+		# MCV the rebuild goes first and keeps the cash, and a busy factory gives up its running item (refund) unless it ends within yard.cancel_wait_ticks (prior 250).
+		McvTopUpSlot: true
+		YardFirst: true
+		YardCancelHead: true
+		YardCancelWaitTicks: 250
+		# HARV-EARLY-SLOT-01 (row harv_topup_slot_01): a wanted harvester takes the slot the unit roll tops up, before the expansion MCV; one harvester in production at a time.
+		HarvTopUpSlot: true
 		# PROD-BUSY-01 (USER P0: every queue busy while cash > reserve): every factory of every category served on every pass.
 		# Rows pb_all_factories / pb_all_categories; genericbot only (SwitchCondition above).
 		ServeAllFactories: true

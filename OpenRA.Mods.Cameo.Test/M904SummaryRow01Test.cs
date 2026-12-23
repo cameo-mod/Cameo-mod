@@ -114,10 +114,12 @@ namespace OpenRA.Mods.Cameo.Test
 			// The prefix must stay the key the unit builder really asks for.
 			Assert.That(family, Does.Contain("FractionPrefix = \"ub.roll.fraction.\";"));
 			Assert.That(Source("mods/CA/Traits/BotModules/BotModuleLogic/UnitRollTable.cs"), Does.Contain("FractionKey(string unit) => \"fraction.\" + unit;"));
-			Assert.That(Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs"), Does.Contain("TryResolvePermille(\"ub.roll.\" + key, out var permille)"));
+			var builder = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
+			Assert.That(builder, Does.Contain("var key = UnitRollTable.FractionKey(unit.Key);\n\t\t\t\tknobs[i++] = (key, \"ub.roll.\" + key, unit.Value);"), "built once (ALLOC-BOT-REUSE-01 site 2)");
+			Assert.That(builder, Does.Contain("TryResolvePermille(knob, out var permille)"), "asked at every pass");
 
 			var writer = Source("mods/Cameo.Dev/LearnReadProofWriterDev.cs");
-			Assert.That(writer, Does.Contain("if (phase == \"end\" && module.FractionReads.Passes > 0)\n\t\t\t\t\twriter.TryWrite(FamilyRow(world, phase, seat, module.FractionReads));"));
+			Assert.That(writer, Does.Contain("if (phase == \"end\" && module.FractionReads.Passes > 0)\n\t\t\t\t\tWriteProof(FamilyRow(world, phase, seat, module.FractionReads));"));
 			foreach (var field in new[] { "\"types\"", "\"passes\"", "\"in_table_types\"", "\"differing_types\"", "\"own_rows\"", "\"own_rows_dropped\"" })
 				Assert.That(writer, Does.Contain(field), field);
 		}

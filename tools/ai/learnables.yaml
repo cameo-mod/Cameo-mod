@@ -1087,7 +1087,7 @@ learnables:
         state: frozen_until_training_gate
     crawl.start_hops:
         rank: 62
-        name: Crawl start reach in link hops from the nearest placement anchor (CRAWL-REACH-02 slice A, ablation row crawl_placement_anchors; the crawl cap and the MCV planner are not scaled by it)
+        name: Crawl start reach in link hops from the nearest placement anchor (CRAWL-REACH-02 slice A, ablation row crawl_placement_anchors; the prior is McvFarFieldStartHops, 3, while row mcv_far_field_01 is on, which also leaves the fields inside this reach to the crawl in the MCV planner; the crawl cap is not scaled by it)
         owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlReach.cs:ExpansionPlannerBotModule; CrawlStartGate.cs:CrawlStartGate
         knob: CrawlStartHops
         bounds: min=1,max=4,safety_floor=1,unit=link_hops
@@ -2833,6 +2833,22 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: frozen_until_training_gate
+    bb.depot_setback_cells:
+        rank: 495
+        name: "Cells behind the front defence line at which the one service depot is wanted (DEPOT-BEHIND-FRONT-01, ablation row depot_behind_front_01; rank issued by the Orchestrator 12-22; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.DepotSetback.cs:BaseBuilderQueueManagerCA; DepotSetbackCA.cs:DepotSetbackCA
+        knob: DepotSetbackCells
+        bounds: min=1,max=12,safety_floor=1,unit=cells
+        prior: 3
+        feature_schema: S.static_defence_value,S.damaged_units,E.observed_local_threat,M.outcome,personality
+        credit_metric: depot_repaired_units_less_broken_visits_and_depot_losses
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: depot_behind_front_01
+        state: frozen_until_training_gate
+        activation_note: No record emits this signal yet. Its parts are already logged by the DEV build: unit_repair rows repair_queue_released (reason repaired against hit, stale, pad_clock, stalled, preempted, gone) and repair_queue_reroute depot_gone, each with the depot as target_id, and the structure_lost telemetry event of that actor.
     bb.bq_order_window_ticks:
         rank: 345
         name: "Ticks after which a production want that cannot start (no space, every type at its limit) no longer holds the crawl link back in the Building queue; the hold also ends the moment a production building is in flight (BQ-ORDER-01, ablation row bq_order_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
@@ -3352,6 +3368,21 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: frozen_until_training_gate
+    sq.deploy_ahead_range_pct:
+        rank: 515
+        name: How far out a deployable squad unit sets up, against its deployed weapon range
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.DeployAhead.cs:SquadManagerBotModuleCA
+        knob: DeployAheadRangePct
+        bounds: min=70,max=130,safety_floor=70,unit=percent
+        prior: 100
+        feature_schema: S.own.deploy_ahead,E.outcome,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: deploy_ahead_01
+        state: frozen_until_training_gate
     team.push_sync_barrier_ticks:
         rank: 466
         name: Longest wait of a due team push for its slowest seat
@@ -3442,6 +3473,22 @@ learnables:
         bounds: min=1,max=64,safety_floor=1,unit=visits
         prior: 4
         feature_schema: S.crawl_rank_visits
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: The reader uses this exact registry key. Frozen pending direction and accepted read proof.
+    bb.power_relief_retry_ticks:
+        rank: 600
+        name: "Retry stalled S5 relief after this interval"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01.cs:BaseBuilderQueueManagerCA
+        knob: bb.power_relief_retry_ticks
+        bounds: min=250,max=2250,safety_floor=250,unit=ticks
+        prior: 750
+        feature_schema: S.power_relief_retry_ticks
         credit_metric: none_no_signal_producer
         scope_keys: faction,matchup,doctrine
         method: learn_all_v1_four_value_geometric_mean
@@ -3680,6 +3727,36 @@ learnables:
         sample_floor: 1 game
         switch: squad_fire_01
         state: frozen_until_training_gate
+    squad_fire.rejoin_wait_ticks:
+        rank: 526
+        name: Maximum time for the survivors to regroup after stepping out of unseen fire
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.FireRejoin.cs:SquadManagerBotModuleCA
+        knob: SquadFireRejoinWaitTicks
+        bounds: min=0,max=750,safety_floor=0,unit=ticks
+        prior: 250
+        feature_schema: S.squad_fire_damage,E.observed_local_threat,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: squad_fire_rejoin_01
+        state: frozen_until_training_gate
+    squad_fire.unseen_loss_pct:
+        rank: 507
+        name: Losses under unseen fire above which a group goes home
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SquadFireUnseen.cs:SquadManagerBotModuleCA
+        knob: SquadFireUnseenLossPercent
+        bounds: min=10,max=90,safety_floor=10,unit=percent
+        prior: 50
+        feature_schema: S.squad_fire_damage,E.observed_local_threat,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: squad_fire_unseen_01
+        state: frozen_until_training_gate
     exp.evac_delay_ticks:
         rank: 491
         name: Steadiness window for observed expansion-yard overmatch
@@ -3725,6 +3802,22 @@ learnables:
         sample_floor: 1 game
         switch: slave_miner_field_01
         state: frozen_until_training_gate
+    ref.first_service_other_starts:
+        rank: 599
+        name: Other building starts allowed while a reachable unserved field waits for its refinery
+        owner: OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.RefFirstService01.cs:BaseBuilderBotModuleCA
+        knob: ref.first_service_other_starts
+        bounds: min=1,max=4,safety_floor=1,unit=starts
+        prior: 2
+        feature_schema: S.ref_first_service_s2,E.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: ref_first_service_01
+        state: frozen_until_training_gate
+        activation_note: Use reachable first-service wait and refinery survival as evidence before enabling credit. The reader uses the accepted snapshot and a prior of 2.
     field.dist_base_cells:
         rank: 512
         name: Distance base of the field score in cells; a larger base makes the way to a field count less against its value (FIELD-ORDER-VALUE-01, ablation row field_order_value_01)
@@ -3773,3 +3866,709 @@ learnables:
         switch: field_order_value_01
         state: frozen_until_training_gate
         activation_note: Signal to build - refineries lost within 3,000 ticks of standing, against the threat read at the choice. The unit is credits of remembered enemy value (army and defences of the region).
+    slave_miner.cells_per_miner:
+        rank: 517
+        name: Resource cells of a field for each mobile refinery it takes; smaller puts more of them at a big field (SLAVE-MINER-SPREAD-01)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.SlaveMinerField01.cs:ExpansionPlannerBotModule
+        knob: slave_miner.cells_per_miner
+        bounds: min=10,max=200,safety_floor=10,unit=cells
+        prior: 40
+        feature_schema: S.income,S.refinery_count,M.field_value,M.field_stock,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: slave_miner_spread_01
+        state: frozen_until_training_gate
+        activation_note: The row miner_goal records the number a field takes (capacity); no credit is fed to the fitter yet. Signal to build - income per mobile refinery in the 3,000 ticks after it deploys.
+    aa.seen_air_gain_pct:
+        rank: 509
+        name: Own anti-air defence value wanted, in percent of the remembered enemy air value (AA-SEEN-AIR-01, SMART-B4; ablation row aa_seen_air_01)
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.AaSeenAir01.cs:BaseBuilderQueueManagerCA; AaSeenAirCA.cs:AaSeenAirCA
+        knob: aa.seen_air_gain_pct
+        bounds: min=0,max=400,safety_floor=0,unit=pct
+        prior: 25
+        feature_schema: S.static_defence_value,E.seen_air_value,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: aa_seen_air_01
+        state: frozen_until_training_gate
+        activation_note: The row bb_aa_seen records the need; no credit is fed to the fitter yet. Signal to build - value lost to aircraft per 1,000 ticks after the first sighting.
+    target.power_weight_permille:
+        rank: 510
+        name: Weight of seen power-drawing defences against seen power plants; at or above the plants' value a ground attack squad picks the plants first (POWER-TARGET-01, SMART-B4; ablation row power_target_01). 0 = never.
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.PowerTarget.cs:SquadManagerBotModuleCA; PowerTargetCA.cs:PowerTargetCA; RefineryLearn.cs:RefineryLearn
+        knob: PowerTargetWeightPermille
+        bounds: min=0,max=4000,safety_floor=0,unit=permille
+        prior: 0
+        shift: 1000
+        bounds_permille: [1000, 5000]
+        feature_schema: E.seen_powered_defence_value,E.seen_generator_value,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: power_target_01
+        state: frozen_until_training_gate
+        activation_note: At weight 0 the choice never fires, so there is no outcome to learn from. Unfreeze needs a shadow row (a seen power plant would have won at weight 1000) and a ruled small start weight.
+    ahead.defence_won_kill_value:
+        rank: 499
+        name: Enemy value seen destroyed near a defended base before the team counter-attacks (SMART-B1-DEFENCE-WON-01, ablation row sq_ahead_defence_won)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.DefenceWon.cs:SquadManagerBotModuleCA; Squads/AllInAhead.cs:AllInAhead
+        knob: ahead.defence_won_kill_value
+        bounds: min=500,max=20000,safety_floor=500,unit=value
+        prior: 3000
+        feature_schema: S.defence_won_rows,E.seen_destroyed_value,E.seen_army_value,M.outcome,personality
+        credit_metric: defence_counter_net_ratio
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sq_ahead_defence_won
+        state: frozen_until_training_gate
+        activation_note: The outcome row is defence_won_result (value sent, killed, lost); no credit is fed to the fitter yet. The training gate sets the state to wired once a signal exists.
+    ahead.defence_won_ratio_pct:
+        rank: 500
+        name: Own army against the attackers last seen leaving, in percent, before the team counter-attacks (SMART-B1-DEFENCE-WON-01, ablation row sq_ahead_defence_won)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.DefenceWon.cs:SquadManagerBotModuleCA; Squads/AllInAhead.cs:AllInAhead
+        knob: ahead.defence_won_ratio_pct
+        bounds: min=100,max=400,safety_floor=100,unit=pct
+        prior: 150
+        feature_schema: S.defence_won_rows,E.seen_destroyed_value,E.seen_army_value,M.outcome,personality
+        credit_metric: defence_counter_net_ratio
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sq_ahead_defence_won
+        state: frozen_until_training_gate
+        activation_note: The outcome row is defence_won_result (value sent, killed, lost); no credit is fed to the fitter yet. The training gate sets the state to wired once a signal exists.
+    ahead.defence_won_window_ticks:
+        rank: 501
+        name: Ticks a kill near a defended base counts toward the counter-attack (SMART-B1-DEFENCE-WON-01, ablation row sq_ahead_defence_won)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.DefenceWon.cs:SquadManagerBotModuleCA; Squads/AllInAhead.cs:AllInAhead
+        knob: ahead.defence_won_window_ticks
+        bounds: min=250,max=4500,safety_floor=250,unit=ticks
+        prior: 1500
+        feature_schema: S.defence_won_rows,E.seen_destroyed_value,E.seen_army_value,M.outcome,personality
+        credit_metric: defence_counter_net_ratio
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sq_ahead_defence_won
+        state: frozen_until_training_gate
+        activation_note: The outcome row is defence_won_result (value sent, killed, lost); no credit is fed to the fitter yet. The training gate sets the state to wired once a signal exists.
+    build_role.eco:
+        rank: 502
+        name: Learned building preference per personality, share weight of the refineries (PERSONALITY-BUILD-01 slice 1, release switch UseRoleWeights)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BuildRoleWeights.cs:BuildRoleWeights
+        knob: build_role.eco
+        bounds: min=700,max=1400,safety_floor=700,unit=permille
+        prior: 1000
+        feature_schema: S.building_starts_by_category,E.army_value,M.outcome,personality
+        credit_metric: build_role_value_ratio
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: No credit is fed to the fitter yet. A weight below 1000 only orders the first copies; it never lowers a share cap. The training gate sets the state to wired once a signal exists.
+    build_role.production:
+        rank: 503
+        name: Learned building preference per personality, share weight of the production buildings (PERSONALITY-BUILD-01 slice 1, release switch UseRoleWeights)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BuildRoleWeights.cs:BuildRoleWeights
+        knob: build_role.production
+        bounds: min=700,max=1400,safety_floor=700,unit=permille
+        prior: 1000
+        feature_schema: S.building_starts_by_category,E.army_value,M.outcome,personality
+        credit_metric: build_role_value_ratio
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: No credit is fed to the fitter yet. A weight below 1000 only orders the first copies; it never lowers a share cap. The training gate sets the state to wired once a signal exists.
+    build_role.tech:
+        rank: 504
+        name: Learned building preference per personality, share weight of the tech buildings (PERSONALITY-BUILD-01 slice 1, release switch UseRoleWeights)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BuildRoleWeights.cs:BuildRoleWeights
+        knob: build_role.tech
+        bounds: min=700,max=1400,safety_floor=700,unit=permille
+        prior: 1000
+        feature_schema: S.building_starts_by_category,E.army_value,M.outcome,personality
+        credit_metric: build_role_value_ratio
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: No credit is fed to the fitter yet. A weight below 1000 only orders the first copies; it never lowers a share cap. The training gate sets the state to wired once a signal exists.
+    build_role.defence:
+        rank: 505
+        name: Learned building preference per personality, share weight of the defences (PERSONALITY-BUILD-01 slice 1, release switch UseRoleWeights)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BuildRoleWeights.cs:BuildRoleWeights
+        knob: build_role.defence
+        bounds: min=700,max=1400,safety_floor=700,unit=permille
+        prior: 1000
+        feature_schema: S.building_starts_by_category,E.army_value,M.outcome,personality
+        credit_metric: build_role_value_ratio
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: No credit is fed to the fitter yet. A weight below 1000 only orders the first copies; it never lowers a share cap. The training gate sets the state to wired once a signal exists.
+    build_role.superweapon:
+        rank: 506
+        name: Learned building preference per personality, share weight of the superweapons (PERSONALITY-BUILD-01 slice 1, release switch UseRoleWeights)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/BuildRoleWeights.cs:BuildRoleWeights
+        knob: build_role.superweapon
+        bounds: min=700,max=1400,safety_floor=700,unit=permille
+        prior: 1000
+        feature_schema: S.building_starts_by_category,E.army_value,M.outcome,personality
+        credit_metric: build_role_value_ratio
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
+        activation_note: No credit is fed to the fitter yet. A weight below 1000 only orders the first copies; it never lowers a share cap. The training gate sets the state to wired once a signal exists.
+    relief.travel_ratio_pct:
+        rank: 525
+        name: Minimum ally travel relative to a relief strike in percent
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.ReliefStrike.cs:SquadManagerBotModuleCA
+        knob: relief.travel_ratio_pct
+        bounds: min=100,max=400,safety_floor=100,unit=pct
+        prior: 150
+        feature_schema: S.tl_defend_team,E.seen_army_value,M.outcome,personality
+        credit_metric: relief_strike_outcome
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: tl_relief_strike
+        state: frozen_until_training_gate
+        activation_note: Dispatch outcomes only. No credit to the counter trigger.
+    ts.repeat_wait_ticks:
+        rank: 560
+        name: Delay before next raid
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: ts.repeat_wait_ticks
+        bounds: min=500,max=9000,safety_floor=500,unit=ticks
+        prior: 1500
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    ts.repeat_backoff_pct:
+        rank: 561
+        name: Delay multiplier on raid loss
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: ts.repeat_backoff_pct
+        bounds: min=100,max=400,safety_floor=100,unit=pct
+        prior: 200
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.unit_w_speed:
+        rank: 562
+        name: Raid weight for speed
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: raid.unit_w_speed
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 300
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.unit_w_cloak:
+        rank: 563
+        name: Raid weight for cloak
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: raid.unit_w_cloak
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 300
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.unit_w_damage:
+        rank: 564
+        name: Raid weight for damage
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: raid.unit_w_damage
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 300
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.unit_w_cost:
+        rank: 565
+        name: Raid weight for cost
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: raid.unit_w_cost
+        bounds: min=0,max=1000,safety_floor=0,unit=permille
+        prior: 100
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.unit_score_floor:
+        rank: 566
+        name: Minimum role score
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: raid.unit_score_floor
+        bounds: min=0,max=900,safety_floor=0,unit=permille
+        prior: 100
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    ts.min_units:
+        rank: 567
+        name: Minimum group size for a repeat raid
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: ts.min_units
+        bounds: min=3,max=8,safety_floor=3,unit=units
+        prior: 3
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.outpost_min_cells:
+        rank: 568
+        name: Outpost distance from public starts
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: raid.outpost_min_cells
+        bounds: min=1,max=100,safety_floor=1,unit=cells
+        prior: 20
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.target_threat_bar:
+        rank: 569
+        name: Maximum threat on a raid leg or site
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: raid.target_threat_bar
+        bounds: min=0,max=4000,safety_floor=0,unit=credits
+        prior: 1000
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    raid.growth_pct_per_min:
+        rank: 578
+        name: Raid group growth per normal minute
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: raid.growth_pct_per_min
+        bounds: min=0,max=50,safety_floor=0,unit=pct
+        prior: 10
+        feature_schema: S.sneak_raids_more_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sneak_raids_more_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    har.fight_ratio_pct:
+        rank: 570
+        name: Fight while strong
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.HitAndRun.cs:SquadManagerBotModuleCA
+        knob: har.fight_ratio_pct
+        bounds: min=20,max=150,safety_floor=20,unit=pct
+        prior: 60
+        feature_schema: S.hit_and_run_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_strike_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: hit_and_run_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    har.return_ratio_pct:
+        rank: 571
+        name: Reenter below fight threshold
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.HitAndRun.cs:SquadManagerBotModuleCA
+        knob: har.return_ratio_pct
+        bounds: min=10,max=100,safety_floor=10,unit=pct
+        prior: 40
+        feature_schema: S.hit_and_run_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_strike_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: hit_and_run_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    har.lead_ticks:
+        rank: 572
+        name: Escape lead time
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.HitAndRun.cs:SquadManagerBotModuleCA
+        knob: har.lead_ticks
+        bounds: min=25,max=300,safety_floor=25,unit=ticks
+        prior: 75
+        feature_schema: S.hit_and_run_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_strike_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: hit_and_run_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    har.contact_horizon_ticks:
+        rank: 573
+        name: Seen defender contact horizon
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.HitAndRun.cs:SquadManagerBotModuleCA
+        knob: har.contact_horizon_ticks
+        bounds: min=100,max=900,safety_floor=100,unit=ticks
+        prior: 300
+        feature_schema: S.hit_and_run_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_strike_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: hit_and_run_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    har.wait_ticks:
+        rank: 574
+        name: Wait before a repeat strike
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.HitAndRun.cs:SquadManagerBotModuleCA
+        knob: har.wait_ticks
+        bounds: min=150,max=3000,safety_floor=150,unit=ticks
+        prior: 500
+        feature_schema: S.hit_and_run_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_strike_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: hit_and_run_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    har.repair_health_pct:
+        rank: 575
+        name: Repair at wait anchor
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.HitAndRun.cs:SquadManagerBotModuleCA
+        knob: har.repair_health_pct
+        bounds: min=10,max=80,safety_floor=10,unit=pct
+        prior: 40
+        feature_schema: S.hit_and_run_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_strike_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: hit_and_run_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    har.map_age_ticks:
+        rank: 576
+        name: Oldest sight stamp for return
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.HitAndRun.cs:SquadManagerBotModuleCA
+        knob: har.map_age_ticks
+        bounds: min=50,max=1500,safety_floor=50,unit=ticks
+        prior: 250
+        feature_schema: S.hit_and_run_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_strike_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: hit_and_run_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    har.max_strikes:
+        rank: 577
+        name: Maximum strikes per group
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.HitAndRun.cs:SquadManagerBotModuleCA
+        knob: har.max_strikes
+        bounds: min=1,max=10,safety_floor=1,unit=strikes
+        prior: 4
+        feature_schema: S.hit_and_run_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_strike_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: hit_and_run_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed strike credit and training approval.
+    busy.min_share_permille:
+        rank: 580
+        name: Minimum share of remembered army
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ArmyBusySnapshot.cs:ArmyBusySnapshot
+        knob: busy.min_share_permille
+        bounds: min=300,max=900,safety_floor=300,unit=permille
+        prior: 500
+        feature_schema: S.army_busy_fact_01,E.seen_army_value,M.outcome,personality
+        credit_metric: army_busy_shadow
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: army_busy_fact_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    busy.min_value:
+        rank: 581
+        name: Minimum observed group value
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ArmyBusySnapshot.cs:ArmyBusySnapshot
+        knob: busy.min_value
+        bounds: min=500,max=6000,safety_floor=500,unit=credits
+        prior: 1500
+        feature_schema: S.army_busy_fact_01,E.seen_army_value,M.outcome,personality
+        credit_metric: army_busy_shadow
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: army_busy_fact_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    busy.max_age_ticks:
+        rank: 582
+        name: Maximum age of observed group
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ArmyBusySnapshot.cs:ArmyBusySnapshot
+        knob: busy.max_age_ticks
+        bounds: min=150,max=900,safety_floor=150,unit=ticks
+        prior: 300
+        feature_schema: S.army_busy_fact_01,E.seen_army_value,M.outcome,personality
+        credit_metric: army_busy_shadow
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: army_busy_fact_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    busy.contact_share_pct:
+        rank: 583
+        name: Friendly value required for contact
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ArmyBusySnapshot.cs:ArmyBusySnapshot
+        knob: busy.contact_share_pct
+        bounds: min=10,max=100,safety_floor=10,unit=pct
+        prior: 30
+        feature_schema: S.army_busy_fact_01,E.seen_army_value,M.outcome,personality
+        credit_metric: army_busy_shadow
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: army_busy_fact_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    busy.hold_ticks:
+        rank: 587
+        name: Time within the same contact radius
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ArmyBusySnapshot.cs:ArmyBusySnapshot
+        knob: busy.hold_ticks
+        bounds: min=150,max=1500,safety_floor=150,unit=ticks
+        prior: 300
+        feature_schema: S.army_busy_fact_01,E.seen_army_value,M.outcome,personality
+        credit_metric: army_busy_shadow
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: army_busy_fact_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    busy.contact_cells:
+        rank: 588
+        name: Contact and stationary radius
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ArmyBusySnapshot.cs:ArmyBusySnapshot
+        knob: busy.contact_cells
+        bounds: min=6,max=30,safety_floor=6,unit=cells
+        prior: 12
+        feature_schema: S.army_busy_fact_01,E.seen_army_value,M.outcome,personality
+        credit_metric: army_busy_shadow
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: army_busy_fact_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    ref2.hold_max_ticks:
+        rank: 596
+        name: Longest time one refinery hold blocks other new building starts (REF2-FIRST-HOLD-02)
+        owner: OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.Ref2Hold02.cs:BaseBuilderBotModuleCA
+        knob: ref2.hold_max_ticks
+        bounds: min=250,max=6000,safety_floor=250,unit=ticks
+        prior: 1500
+        feature_schema: S.income,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: ref2_hold_02
+        state: frozen_until_training_gate
+        activation_note: Frozen until the training gate; no credit signal is built yet.
+    wave.start_bar_permille:
+        rank: 494
+        name: Start bar of an attack wave in a 1v1, in permille of the difficulty line's unit and value bars (ATTACK-BAR-LEARNED-01, ablation row wave_bar_learned)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.WaveStartBar.cs:SquadManagerBotModuleCA; BotModuleLogic/WaveStartBar.cs:WaveStartBar
+        knob: wave.start_bar_permille
+        bounds: min=500,max=1250,safety_floor=500,unit=permille
+        prior: 750
+        feature_schema: S.attack_bar_rows,S.launch_units,S.launch_value,E.seen_army_value,M.outcome,personality
+        credit_metric: wave_survival_sign
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: wave_bar_learned
+        state: frozen_until_training_gate
+        activation_note: The credit is built (SquadManagerBotModuleCA.WaveCredit.cs, event floor 3; a wiped wave raises, a wave at 80 percent or more alive lowers). The training gate sets the state to wired.
+    yard.cancel_wait_ticks:
+        rank: 516
+        name: Ticks a running factory item may still need before a bot with no yard and no MCV cancels it for the MCV; smaller means it cancels sooner (YARD-RECOVERY-01)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.YardRecovery01.cs:UnitBuilderBotModuleCA; OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/YardRecoveryCA.cs:YardRecoveryCA
+        knob: YardCancelWaitTicks
+        bounds: min=0,max=1500,safety_floor=0,unit=ticks
+        prior: 250
+        feature_schema: S.income,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: yard_cancel_head_01
+        state: frozen_until_training_gate
+        activation_note: The row yard_cancel_head records each cancel with its refund, the ticks left and the wait. Signal to build - ticks from the yard loss to the next standing yard.
+    push.reinforce_min_units:
+        rank: 518
+        name: Smallest group of idle units (pool plus the guard's spare units) that follows a running push below the bar for starting a wave (PUSH-REINFORCE-01, ablation row push_reinforce_01)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.PushReinforce.cs:SquadManagerBotModuleCA; PushReinforceCA.cs:PushReinforceCA
+        knob: TeamLeadJoinMinUnits
+        bounds: min=2,max=12,safety_floor=2,unit=units
+        prior: 3
+        feature_schema: S.army_value,S.own_army_value,E.seen_army_value,M.pressure_outcome,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: push_reinforce_01
+        state: frozen_until_training_gate
+        activation_note: The prior is the join floor of a team order (TeamLeadJoinMinUnits). The row push_reinforce records every verdict; signal to build - value lost by a sent group before it reached the blob, against the damage the order did after the send.
+    field.crawl_value_weight_pct:
+        rank: 520
+        name: Weight of the resource value in the worth of a field for the crawl, in percent; 0 means the crawl counts cells only, 100 means the value of one unit, the income per harvester load (FIELD-ORDER-VALUE-01 S2a)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.FieldWorth.cs:ExpansionPlannerBotModule; OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/FieldScoreCA.cs:FieldScoreCA
+        knob: FieldOrderCrawlWeightPercent
+        bounds: min=0,max=200,safety_floor=0,unit=percent
+        prior: 100
+        feature_schema: S.income,M.field_value,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: field_order_crawl_01
+        state: frozen_until_training_gate
+        activation_note: Signal to build - income per tick 3,000 ticks after a crawl goal was reached, against the worth it was picked with. The existing field score rows show the worth in their value field.
+    guard.draft_margin_pct:
+        rank: 522
+        name: Margin over the value a defence channel carries up to which the home guard is filled from the idle pool (TEAM-REPUSH-01, ablation row guard_draft_sized_01)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.GuardDraft.cs:SquadManagerBotModuleCA; BotModuleLogic/GuardDraftCA.cs:GuardDraftCA
+        knob: GuardDraftMarginPercent
+        bounds: min=100,max=400,safety_floor=100,unit=percent
+        prior: 150
+        feature_schema: S.army_value,S.own_army_value,E.seen_army_value,M.pressure_outcome,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: guard_draft_sized_01
+        state: frozen_until_training_gate
+        activation_note: The prior is the arbiter defend margin (ArbiterDefendMarginPercent 150). The row guard_draft records every sized pass; signal to build - value of own buildings lost at a guarded point while units were left free, against the value those free units did in a team order.
+    finish.lead_ratio_pct:
+        rank: 519
+        name: Own team army as a percentage of the seen enemy army plus defence from which the leader drops the waits between waves (FINISH-LEAD-01, ablation row finish_lead_01)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.FinishLead.cs:SquadManagerBotModuleCA; BotModuleLogic/FinishLeadCA.cs:FinishLeadCA
+        knob: FinishLeadRatioPercent
+        bounds: min=150,max=800,safety_floor=150,unit=percent
+        prior: 300
+        feature_schema: S.army_value,S.own_army_value,E.seen_army_value,M.pressure_outcome,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: finish_lead_01
+        state: frozen_until_training_gate
+        activation_note: The prior is three times the seen enemy army plus defence. The row finish_lead records every dropped wait (order, wait, own, enemy, defence, pct); signal to build - value lost by a wave that pushed with a dropped wait, against the ticks from that push to the end of the game

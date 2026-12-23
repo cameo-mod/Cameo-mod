@@ -49,7 +49,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>The team key of a player: itself and its allied combatants. Reads the player list only.</summary>
 		public static string TeamKey(World world, OpenRA.Player player)
 		{
-			return TeamKey(world.Players.Where(p => p == player || (!p.NonCombatant && player.IsAlliedWith(p))).Select(p => p.InternalName));
+			return TeamKey(world.Players.Where(p => p == player || (!p.NonCombatant && OpenRA.Mods.CA.Traits.BotTeam.SameTeam(player, p))).Select(p => p.InternalName));
 		}
 
 		public static TeamBrain For(World world, OpenRA.Player player)

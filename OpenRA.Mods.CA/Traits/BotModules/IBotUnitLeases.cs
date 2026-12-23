@@ -193,6 +193,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		// UBA-SPEC-01 L3-P: the registry switch PartingOrderHelper (default off; the registry overrides it).
 		bool PartingOrderHelperOn => false;
+		bool TransportPartingLeaseOn => false;
 
 		// Old providers cannot prove the identity of a mission.
 		bool ScopedParting(Actor actor, string owner) => false;

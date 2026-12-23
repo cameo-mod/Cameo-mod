@@ -9,10 +9,19 @@
  */
 #endregion
 
+using System.Collections.Generic;
 using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
+	/// <summary>Read-only access to the team's positive ore records in stable observation order.</summary>
+	public interface IKnownHarvesterOre
+	{
+		bool HasKnownOre { get; }
+		bool HasOreAt(CPos cell);
+		IEnumerable<KeyValuePair<CPos, string>> PositiveCells();
+	}
+
 	/// <summary>
 	/// BOT-WORLD-MODEL-01 step 5 slice 1 (layer L1, neutral): the enemy memory one shared-vision team keeps, written once per team and read by every member.
 	/// Fog honest: a record comes only from the step 4 team visible set or from a member's FrozenActorLayer (with today's Hidden/Shrouded skip), and the same
@@ -54,6 +63,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>Slice 8a: the remembered ore of one cell (type, amount, ticks since the team last saw it). True = the view serves, and type null with amount 0 means no ore is known on the cell. False = the row is off or ablated, there is no board, or the map has no resource layer: the reader keeps the live layer.</summary>
 		bool TryResourceAt(CPos cell, out string type, out int amount, out int ageTicks);
+
+		/// <summary>Null only when the team ore service declines. An empty table is a valid answer.</summary>
+		IKnownHarvesterOre HarvesterOre();
 
 		/// <summary>
 		/// Slice 8b (row fog_resource_sites over fog_resource_view): the ore of one cell AS THE TEAM CAN KNOW IT NOW: the live type and density when a living member of the shared-vision team sees the cell this tick

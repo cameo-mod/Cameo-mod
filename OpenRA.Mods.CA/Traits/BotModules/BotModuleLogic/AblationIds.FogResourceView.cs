@@ -16,5 +16,6 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		// fog_resource_view off = the expansion planner and the harvester read the live resource layer (a cell nobody has seen counts); on = they read the team's remembered ore view (TeamResourceBoard).
 		public const string FogResourceView = "fog_resource_view";
+		public const string HarvesterKnownOre01 = "harvester_known_ore_01";
 	}
 }

@@ -183,7 +183,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (infantryRushStarts != null)
 				return infantryRushStarts;
 
-			var homes = World.Players.Where(p => p == Player || Player.IsAlliedWith(p)).Select(p => p.HomeLocation).ToList();
+			var homes = World.Players.Where(p => p == Player || BotTeam.SameTeam(Player, p)).Select(p => p.HomeLocation).ToList();
 			infantryRushStarts = World.Map.ActorDefinitions
 				.Where(d => d.Value.Value == "mpspawn")
 				.Select(d => new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value)

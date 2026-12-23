@@ -218,7 +218,7 @@ namespace OpenRA.Mods.CA.Traits
 			var candidateValue = candidate != null ? UnitValue(candidate) : 0;
 			// PRESSURE-01 (row pr_raid_package): the real package value, not candidate x minRaid.
 			if (PressureRaidPackageOn)
-				return RaidPackageAdmits(bot, raid, raiders, counted ? total : total + candidateValue, candidateValue);
+				return RaidPackageAdmits(bot, raid, raiders, MoreRaidsOn ? WholeRaidArmy(candidate, out _) : counted ? total : total + candidateValue, candidateValue);
 
 			return ArmyPlanCA.HarassAllowsByValue(raid, raiders, counted ? total : total + candidateValue, candidateValue, Info.HarassCapPercent, HarassMinOn ? Info.HarassMinUnits : 0);
 		}
@@ -594,8 +594,12 @@ namespace OpenRA.Mods.CA.Traits
 				// Below them it holds where it is, keeps its order membership, and returns to the pool when the order closes (part 2). An all-in order is exempt, as in the join gate.
 				if (ArmyRemnantWaveMinOn && !engaged.AllIn && !ArmyWaveMinGroup(s.Units.Count, SquadValueOf(s)))
 				{
-					DiagnosticSquadEvent(s, "army_remnant", reason: "hold units=" + s.Units.Count + " value=" + SquadValueOf(s) + " seq=" + engaged.Seq);
-					return true;
+					// PUSH-REINFORCE-01: a group sent after the push is judged with the order's living blob, which counts it; every other squad by its own strength, as before.
+					if (!PushReinforceCarries(s, engaged, now))
+					{
+						DiagnosticSquadEvent(s, "army_remnant", reason: "hold units=" + s.Units.Count + " value=" + SquadValueOf(s) + " seq=" + engaged.Seq);
+						return true;
+					}
 				}
 				if (ArmyFollowOrder(s, engaged) || TeamLeadGoOn(s, s.Units[0].Actor))
 				{
@@ -627,6 +631,10 @@ namespace OpenRA.Mods.CA.Traits
 		void ArmyReinforce(IBot bot, TeamLeadOrder order, int now)
 		{
 			if (now < initialAttackDelay)
+				return;
+
+			// PUSH-REINFORCE-01 (row push_reinforce_01): a running push takes the idle pool and the guard's spare units below the starting bar while its blob lives and the way is safe.
+			if (PushReinforceSend(bot, order, now))
 				return;
 
 			// LATEPUSH-01 P2 (rows lp_handover, lp_reinforce): a handed-over group re-joins at once; with lp_reinforce on the order is reinforced once per seat, as one group. Both false with their rows off.

@@ -59,6 +59,12 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Tells the AI what building types are considered power plants.")]
 		public readonly FrozenSet<string> PowerTypes = FrozenSet<string>.Empty;
 
+		[Desc("Rank ordinary READY buildings by added area toward unserved fields. Limit stalled S5 relief.")]
+		public readonly bool BuildForward = false;
+
+		[Desc("Prefer a legal crawl cell not recently lost.")]
+		public readonly bool LostCellLink = false;
+
 		[Desc("POWER-OVERBUILD-01: prevents every base-builder path from ordering power beyond the projected supply target. Gated by SwitchCondition; row power_target_guard.")]
 		public readonly bool PowerTargetGuard = false;
 
@@ -572,6 +578,10 @@ namespace OpenRA.Mods.CA.Traits
 			"radar / 2nd production hold ends for good (the old order runs). The outer Ref2FirstBoundTicks bound stays. Rides the Ref2First switch.")]
 		public readonly int Ref2StallTicks = 750;
 
+		[Desc("REF2-FIRST-HOLD-02 (REF2-LATE-01): while the bot has exactly one refinery, a claimable field and a bank below the refinery price, no other new building start is offered",
+			"(never held: refinery, power, defence, the first barracks or vehicle factory; TECH keeps its radar and RUSH its 2nd production exemption). A hold older than the learned ref2.hold_max_ticks lets one start through. Row ref2_hold_02.")]
+		public readonly bool Ref2Hold02 = false;
+
 		[Desc("REF-TIER-01 (USER BINDING 11-26, Opus): the refinery target is a FLOOR for refinery demand, not a hold: RefTierEarlyTarget early, plus RefTierRadarStep once an own radar provider stands, plus",
 			"RefTierTechStep once an own tech-centre building (TechChainTypes) stands (2 / 4 / 6), scaled by the personality prior (RefTierExpansionPct for expansion, RefTierRushPreRadarPct for rush while no radar",
 			"stands; row ref_tier_personality), rounded and clamped 1..8. While fewer own refineries stand or are in production the planner lifts every zone cap by one and the refinery interval wait is outranked",
@@ -695,6 +705,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("MCV-START-01 (playtest 12-09 NW, F5; USER rule: the MCV prerequisite takes the next Building-queue slot on the tick its delay ends): the due MCV prerequisite is the first S2 candidate, ahead of the refinery demand that used to take the slot (its delays, cost, power and limits are still checked by the planner). Row mcv_start_01 off = the old S2 order. Gated by SwitchCondition.")]
 		public readonly bool McvStart = false;
 
+		[Desc("MCV-NEEDS-EARLY-01 (USER game 12-23, Orchestrator; row mcv_needs_early_01): with the opening done and no refinery due, the building the wanted MCV still misses is tried ahead of the tech first copies and their power plants. Its start delay, cost, power, limits and place are still checked; a refusal holds nothing. Off = after the tech turn, as before. Gated by SwitchCondition.")]
+		public readonly bool McvNeedsEarly = false;
+
 		[Desc("QUEUE-BUSY-02: PRIOR of the learned need weight of a power plant in the rescue ranking, per mille (knob queue_busy.need_power, bounds 0-3000).")]
 		public readonly int QueueBusyNeedPower = 1000;
 
@@ -732,10 +745,20 @@ namespace OpenRA.Mods.CA.Traits
 			"the armed defences. Off = the split defence queue walks S4, S9 and S10 as before.")]
 		public readonly bool DefenceQueueFirstCopies = false;
 
+		[Desc("ROLL-BUILDABLE-01 (row roll_buildable_01): the first-copy roll (S5) and the fraction roll (S10) weigh and draw only the listed BuildingFractions types this ",
+			"queue can build now, not every type of every faction. The rest was always refused after its draw, so every buildable type keeps its odds; only the number of ",
+			"random draws falls. Caps, counts and cash are tested after the draw as before. Off = every listed type is weighed and drawn.")]
+		public readonly bool RollBuildable = false;
+
 		[Desc("AA-FIRST-01 (USER game 2; row aa_first_01): once enemy aircraft have been seen, S9 offers a buildable anti-air defence ahead of the front objective and the ",
 			"shuffled extras while the bot owns fewer than the learned number (bb.aa_first_need). The role comes from the weapons, never from a type list. Caps, votes and ",
 			"feasibility are unchanged. Off = S9 as before.")]
 		public readonly bool AaFirst = false;
+
+		[Desc("AA-SEEN-AIR-01 (SMART-B4, USER game 2; row aa_seen_air_01): the number of anti-air defences AA-FIRST-01 offers first grows with the enemy air value the bot ",
+			"remembers: own anti-air value wanted = the learned share (aa.seen_air_gain_pct) of that value, counted in the cheapest buildable anti-air defence, at most 12. ",
+			"Past the doctrine hold only twice the AA-FIRST-01 number goes. Needs AaFirst. Caps, votes and feasibility are unchanged. Off = the fixed AA-FIRST-01 need.")]
+		public readonly bool AaSeenAir = false;
 
 		[Desc("REF-LOSS-CANCEL-01 (USER 12-14; row ref_loss_cancel_01): with no refinery standing and none queued or ready, a living yard and a placeable refinery, the ",
 			"building queue cancels the building in production (one provable entry; never a refinery, defence or yard) so the refinery goes next, and that refinery skips ",
@@ -778,6 +801,16 @@ namespace OpenRA.Mods.CA.Traits
 			"stage S6 is walked directly behind the production cycle S8, so a feasible production building wins the sweep; with none the walk reaches S6 in the same sweep. ",
 			"Power, the expansion refinery, the opening and the first copies keep their place. Order only: no hold, no reserve. Needs EconState. Off = the stage order as before.")]
 		public readonly bool PassiveRank = false;
+
+		[Desc("DEPOT-BEHIND-FRONT-01 (USER 12-22; row depot_behind_front_01): the one service depot stands just behind the front defences instead of at the very front: ",
+			"among the legal sites of the crawl search, those entirely behind the forward-most own ground defence (with none: the front-defence cell) and off the planned ",
+			"crawl footprint come first, nearest to a spot DepotSetbackCells behind that line. With no such site: the legal site closest to the line. A site with a ",
+			"free approach always beats one without. A site choice only.")]
+		public readonly bool DepotBehindFront = false;
+
+		[Desc("DEPOT-BEHIND-FRONT-01: PRIOR of the learned distance in cells behind the front line at which the service depot is wanted ",
+			"(knob bb.depot_setback_cells, bounds 1-12).")]
+		public readonly int DepotSetbackCells = 3;
 
 		[Desc("CLEAR-PLAN-CELLS-01 1b part 2a (USER 12-18; row clear_plan_move_off_01): a planned crawl footprint whose only refusal is OWN mobile units keeps its cell; the units are moved off and the plan does not move on. Off = the planner re-plans as it was.")]
 		public readonly bool ClearPlanMoveOff = false;
@@ -884,10 +917,29 @@ namespace OpenRA.Mods.CA.Traits
 			"the refinery completes (ExpansionSafetyScanCells is the site radius). Gated by SwitchCondition. Off = the old path unchanged.")]
 		public readonly bool ExpYardP1RefineryEnabled = false;
 
+		[Desc("EXP-REF-EARLY-SEARCH-01 (row exp_ref_early_search_01): the farther-site search of an expansion yard's own refinery starts while that refinery is in production, in the same bounded steps,",
+			"and the ready refinery tests the found cells again before it is ordered. A yard that waits behind another building reports queue_busy:<item>. Gated by SwitchCondition. Off = the search starts at ready.")]
+		public readonly bool ExpRefEarlySearch = false;
+
 		[Desc("REFINERY-FIRST-01 (row refinery_first_01): a refinery for a reached, safe field without one is the next building start of the lane. Only a power plant may go first, when the refinery",
 			"would stay below the power floor. A refused one keeps items that cost more than the bank off its lane, a started one has the first call on cash until it is paid; both end after a",
 			"fixed time and nothing in production is cancelled. Needs BbPipeline01 and the planner's RefDemand. Gated by SwitchCondition. Off = the old order.")]
 		public readonly bool RefineryFirst = false;
+
+		[Desc("REF-FIRST-SERVICE-01: an unserved reachable field takes the next refinery before a second refinery at a served field. Optional building starts have a learned allowance while below target.")]
+		public readonly bool RefFirstService01 = false;
+
+		[Desc("REFINERY-FIRST-01, second part (row ref_flush_empty_01): the crawl target's flush scan runs on the law field nearest the target's centre (not on the list entry with the " +
+			"target's own index), and a verdict None of a field with no candidate at all is no proof: it reads Pending. Needs RefineryFirst. Gated by SwitchCondition. Off = build 3.")]
+		public readonly bool RefFlushEmpty01 = false;
+
+		[Desc("REFINERY-FIRST-01, second part (row ref_one_order_01): a ready refinery has one placement order at a time; the order mark stays while the ordered cell is still legal, " +
+			"for at most the crawl hold's order limit. Needs RefineryFirst. Gated by SwitchCondition. Off = build 3 (the mark lapses after 24 ticks).")]
+		public readonly bool RefOneOrder01 = false;
+
+		[Desc("REF-SITE-PROTECT-01 (row ref_site_protect_01): at every field in demand that still waits for its refinery, no other building takes the best legal refinery site " +
+			"(with one cell around it). A ready building with no other legal cell is let through. Needs RefineryFirst and PlaceAnywhere. Gated by SwitchCondition. Off = build 3.")]
+		public readonly bool RefSiteProtect01 = false;
 
 		[Desc("EXP-FOLLOWUP-01 (d) (M7 site ladder, row exp_site_ladder; EXP_FOLLOWUP_01_RULING items 2-4): the expansion yard's site ladder after its refinery",
 			"(P2 sized defences, P3 one production building of each type, P4 depot and radar). d1 adds the switch only: nothing reads it yet. The ladder state and",
@@ -1257,6 +1309,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool BuildingIdleSweepArmed => Info.BuildingIdleSweepActive && switchesActive;
 		public bool ExpansionSafetyArmed => Info.ExpansionRefinerySafety && switchesActive;
 		public bool ExpYardP1RefineryArmed => Info.ExpYardP1RefineryEnabled && switchesActive; // EXP-FOLLOWUP-01 (c)
+		public bool ExpRefEarlySearchArmed => Info.ExpRefEarlySearch && switchesActive; // EXP-REF-EARLY-SEARCH-01
 		public bool ExpSiteLadderArmed => Info.ExpSiteLadderEnabled && switchesActive; // EXP-FOLLOWUP-01 (d1): no reader yet (d2/d3)
 
 		// Reuse the same home/remote boundary as expansion-refinery safety.
@@ -1808,9 +1861,12 @@ namespace OpenRA.Mods.CA.Traits
 		public bool EconGrowthKeepOpenArmed => Info.EconGrowthKeepOpen && switchesActive;
 		public bool BqOrderArmed => Info.BqOrder && switchesActive;
 		public bool PassiveRankArmed => Info.PassiveRank && switchesActive;
+		public bool DepotBehindFrontArmed => Info.DepotBehindFront && switchesActive;
 		public bool ClearPlanMoveOffArmed => Info.ClearPlanMoveOff && switchesActive;
 		public bool DefenceQueueFirstCopiesArmed => Info.DefenceQueueFirstCopies && switchesActive;
+		public bool RollBuildableArmed => Info.RollBuildable && switchesActive;
 		public bool AaFirstArmed => Info.AaFirst && switchesActive;
+		public bool AaSeenAirArmed => Info.AaSeenAir && AaFirstArmed;
 		public bool RefLossCancelArmed => Info.RefLossCancel && switchesActive;
 
 		/// <summary>PROD-FIX-01: the one economy state machine of this bot, shared by its queue managers (BaseBuilderQueueManagerCA.EconState01.cs). Not saved.</summary>
@@ -1820,6 +1876,7 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly BqOrderMachine BqOrderMachine = new();
 		public bool PaygoDefenceQueueArmed => Info.PaygoDefenceQueue && switchesActive;
 		public bool McvStartArmed => Info.McvStart && switchesActive;
+		public bool McvNeedsEarlyArmed => Info.McvNeedsEarly && switchesActive;
 		public bool RefinerySafetyAllClaimsArmed => Info.RefinerySafetyAllClaims && switchesActive;
 		public bool RefineryEconomyGateArmed => Info.RefineryEconomyGate && switchesActive;
 
@@ -2356,7 +2413,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>REFSCAN F2: the reservation mask at the queue's emission point (non-episode placements).</summary>
 		public bool PlacementMasked(string item, CPos topLeft) =>
-			refinerySearch != null && world.Map.Rules.Actors.TryGetValue(item, out var ai) && refinerySearch.Masked(ai, topLeft);
+			refinerySearch != null && world.Map.Rules.Actors.TryGetValue(item, out var ai)
+				&& (refinerySearch.Masked(ai, topLeft) || RefSiteProtected(ai, topLeft));
 
 		// Defence only. No synthetic refinery episode, and no dependency on an active refinery search.
 		internal bool PlacementMasked(string item, CPos topLeft, BuildingInfo footprint,
@@ -3271,19 +3329,22 @@ namespace OpenRA.Mods.CA.Traits
 			if (refPlacementMarks.Count > 0)
 			{
 				refMarkScratch.Clear();
-				foreach (var kv in refPlacementMarks)
-					if (now - kv.Value > BotQueuePendingTerminal.MaxInFlightTicks)
-						refMarkScratch.Add(kv.Key);
+				// REFINERY-FIRST-01 (row ref_one_order_01): never the item being marked now (its cell was just written), and never a mark whose order still holds. Row off = the 24 ticks.
+				BaseBuilderBotModuleCA.RefOrderStale(refPlacementMarks, item, now, RefOneOrderHolds, refMarkScratch);
 
 				foreach (var stale in refMarkScratch)
+				{
 					refPlacementMarks.Remove(stale);
+					refOrderCells.Remove(stale);
+				}
 			}
 
 			refPlacementMarks[item] = now;
 		}
 
 		public bool RefPlacementMarkLive(ProductionItem item) =>
-			item != null && refPlacementMarks.TryGetValue(item, out var tick) && world.WorldTick - tick <= BotQueuePendingTerminal.MaxInFlightTicks;
+			item != null && refPlacementMarks.TryGetValue(item, out var tick)
+				&& (world.WorldTick - tick <= BotQueuePendingTerminal.MaxInFlightTicks || RefOneOrderHolds(item, tick));
 
 		/// <summary>
 		/// A refinery start counted as in flight at once by the all-producers sweep (the item is not in its queue yet: the StartProduction order executes on the next world tick).
@@ -3550,6 +3611,7 @@ namespace OpenRA.Mods.CA.Traits
 		public void RecordOpeningStructureQueued(ProductionQueue queue, ActorInfo actorInfo)
 		{
 			NoteOpeningBanStart(actorInfo.Name);
+			NoteRef2Hold02Start();
 
 			if (!UsesBarracksFirstOpening || openingRefineryCostCommitted)
 				return;

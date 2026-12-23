@@ -373,7 +373,8 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			placeAnywhereLastTick = world.WorldTick;
-			var step = PlaceAnywhereCA.Scan(placeAnywhereRects, placeAnywhereCursor, budget, placeAnywhereSeen,
+			var step = LostCellLinkCA.Scan(placeAnywhereRects, placeAnywhereCursor, budget, placeAnywhereSeen,
+				!refineryReleased && !defenseMaskActive && PreferUnlost(actorInfo) ? LostHere : null,
 				cell => EngineLegal(cell, actorInfo, bi, producer)
 					&& !baseBuilder.PlacementMasked(item.Item, cell)
 					&& !BaseBuilderBotModuleCA.CrawlFootprintBlocked(objectivePlan, bi, cell)

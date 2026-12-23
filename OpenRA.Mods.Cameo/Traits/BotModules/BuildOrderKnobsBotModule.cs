@@ -62,6 +62,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Use the committed learned multipliers and opening posteriors (LearnedFile). False (default) = presets and jitter only.")]
 		public readonly bool UseLearnedBuildOrder = false;
 
+		[Desc("Apply accepted learned build-role weights to building fractions. Requires the legacy learned-build reader to be off.")]
+		public readonly bool UseRoleWeights = false;
+
 		[Desc("Mod-relative path of the file written by tools/ai/tune_build_order.py --write.",
 			"A bare path resolves inside the cameo package; an explicit 'package|path' is honoured.")]
 		public readonly string LearnedFile = "ai/learned/build_order_knobs.yaml";
@@ -203,7 +206,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public override object Create(ActorInitializer init) { return new BuildOrderKnobsBotModule(init.Self, this); }
 	}
 
-	public class BuildOrderKnobsBotModule : ConditionalTrait<BuildOrderKnobsBotModuleInfo>, IBotTick, IBotBuildOrderKnobs
+	public class BuildOrderKnobsBotModule : ConditionalTrait<BuildOrderKnobsBotModuleInfo>, IBotTick, IBotBuildOrderKnobs, IBotBuildRoleWeights
 	{
 		static readonly string[] Knobs = BuildOrderKnob.All;
 
@@ -218,6 +221,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		IBotUnitRoles roles;
 		IReadOnlyDictionary<string, HashSet<string>> tags;
 		BuildOrderLearned learned = new();
+		LearnAllBotModule roleWeightReader;
+		BuildRoleWeights roleWeights;
 		readonly Dictionary<string, string> categories = new(StringComparer.Ordinal);
 
 		// Drawn once per match from the host's random: one jitter draw per knob, in Knobs order.
@@ -260,6 +265,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var index = Array.IndexOf(Knobs, knob);
 			return index < 0 ? BuildOrderKnob.Neutral : now[index];
+		}
+
+		int IBotBuildRoleWeights.RoleWeightMilli(string category)
+		{
+			if (IsTraitDisabled || !resolved || roleWeights == null)
+				return BuildOrderKnob.Neutral;
+
+			var key = BuildRoleWeights.KnobFor(category);
+			if (key == null)
+				return BuildOrderKnob.Neutral;
+
+			if (!roleWeightReader.TryGetBuildRoleContext(out var context))
+			{
+				roleWeights.Clear();
+				return BuildOrderKnob.Neutral;
+			}
+
+			return roleWeights.Resolve(roleWeightReader, context, key);
 		}
 
 		string IBotBuildOrderKnobs.OpeningWanted => IsTraitDisabled || !resolved ? null : opening?.Wanted;
@@ -330,6 +353,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (Info.UseLearnedBuildOrder)
 				LoadLearned();
+			else if (Info.UseRoleWeights)
+			{
+				roleWeightReader = playerActor.TraitOrDefault<LearnAllBotModule>();
+				if (roleWeightReader != null)
+					roleWeights = new BuildRoleWeights();
+			}
 
 			resolved = true;
 		}

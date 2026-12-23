@@ -414,7 +414,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					continue;
 
 				var isOwn = a.Owner == player;
-				if (!isOwn && !player.IsAlliedWith(a.Owner))
+				if (!isOwn && !BotTeam.SameTeam(player, a.Owner))
+					continue;
+
+				// MAIN-BUILDING-REFINERY-01: a main building serves no field, neither our own nor an ally's.
+				if (!CountsAsFieldRefinery(a.Info))
 					continue;
 
 				cells.Add(a.Location);

@@ -22,6 +22,35 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	{
 		public readonly record struct Pt(int X, int Y);
 
+		// At normal speed one minute is 1500 world ticks. Only the requested value grows.
+		public static (int Minutes, int Wanted, int Capped, int Minimum) RaidGrowth(int tick, int budget, int minimum, int percent, long headroom)
+		{
+			var minutes = Math.Max(0, tick) / 1500;
+			var factor = 100L + Math.Clamp(percent, 0, 50) * (long)minutes;
+			var wanted = (int)Math.Min(int.MaxValue, Math.Max(0, budget) * factor / 100);
+			var units = Math.Clamp(minimum, 3, 8);
+			return (minutes, wanted, (int)Math.Clamp(headroom, 0L, (long)wanted), units);
+		}
+
+		public static int Scale(int raw, int peak) => peak <= 0 ? 0 : (int)(1000L * raw / peak);
+
+		public static int RaidGrant(int budget, int minimum, int cost) =>
+			(int)Math.Min(int.MaxValue, (long)Math.Max(minimum, Demand(0, budget, cost, 0)) * cost);
+
+		public static int NextWait(int wait, int previous, int factor, bool loss, bool hit)
+		{
+			if (hit)
+				return wait;
+
+			var current = Math.Max(wait, previous);
+			return loss ? Math.Min(9000, current * factor / 100) : current;
+		}
+
+		public static bool RaidReady(int count, long value, int minimum, int budget, int cost, int grant) =>
+			count >= minimum && (value >= budget || value + cost > grant);
+
+		public static bool LegSafe(int peak, int site, int threshold) => Math.Max(peak, site) <= threshold;
+
 		/// <summary>Idle = not started, Forming = the package is being asked for and gathered at home, Travel = along the ring, Hunt = at the target zone, Done = spent for this game.</summary>
 		public enum Stage { Idle, Forming, Travel, Hunt, Done }
 

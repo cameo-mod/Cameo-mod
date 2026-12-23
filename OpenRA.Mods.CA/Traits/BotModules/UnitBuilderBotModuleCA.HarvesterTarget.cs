@@ -91,12 +91,15 @@ namespace OpenRA.Mods.CA.Traits
 							inQueue[i.Item] = inQueue.GetValueOrDefault(i.Item) + 1;
 
 			harvestersQueued = 0;
+			harvesterQueuedValue = 0;
 			foreach (var type in new HashSet<string>(inQueue.Keys.Concat(harvesterQueuedByType.Keys), StringComparer.Ordinal))
 			{
 				var effective = HarvesterTarget.EffectiveQueued(inQueue.GetValueOrDefault(type), harvesterQueuedByType.GetValueOrDefault(type),
 					now - harvesterStartTick.GetValueOrDefault(type, int.MinValue / 2), Info.HarvesterOrderLatencyTicks);
 				harvesterQueuedByType[type] = effective;
 				harvestersQueued += effective;
+				if (effective > 0)
+					harvesterQueuedValue += (long)effective * harvesterModule.HarvesterValueOf(type);
 			}
 
 			// the target is the yaml per-refinery number (code default 2; the generic bot sets 4 with cap 5, the USER's value rule of 12-06/12-07), not the harvester module's own HarvestersPerRefinery (3 on generic)
@@ -112,7 +115,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// HARV-VALUE-02 (row harv_income_edge_01, owned by the harvester module): the plain refineries' target gets the income edge (capped by their cap
 			// share); a spawning refinery keeps its quota (its edge is the miner path in the refinery stage). Off = the target above, as before.
-			if (harvesterModule.IncomeEdgeOn)
+			if (harvesterModule.IncomeEdgeOn && !(harvesterModule.ValueTargetOn && refineries > spawning)) // HARV-VALUE-TARGET-01 has the edge in its demanded value
 			{
 				harvesterTarget = harvesterModule.IncomeEdgeTarget(refineries - spawning, spawning, Info.HarvesterTargetPerRefinery, Info.HarvesterCapSlackPerRefinery);
 				harvesterCap = Math.Max(harvesterCap, harvesterTarget);
@@ -127,6 +130,12 @@ namespace OpenRA.Mods.CA.Traits
 				harvesterCap = Math.Min(harvesterCap, harvesterTarget);
 			}
 
+			// HARV-VALUE-TARGET-01 (row harv_value_target_01, owned by the harvester module): with a plain refinery standing the demanded value decides at every site below,
+			// not the counts above. Below the norm no plain quota makes a harvester wait. Off, or a spawner economy = the counts.
+			harvesterByValue = harvesterModule.TryValueDemand(out harvesterValue);
+			if (harvesterByValue)
+				harvesterPlainQuota = int.MaxValue;
+
 			return true;
 		}
 
@@ -135,6 +144,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (harvesterModule != null && harvesterCountTick >= 0 && harvesterModule.Info.HarvesterTypes.Contains(name))
 			{
 				harvestersQueued++;
+				harvesterQueuedValue += harvesterModule.HarvesterValueOf(name);
 				harvesterQueuedByType[name] = harvesterQueuedByType.GetValueOrDefault(name) + 1;
 				harvesterStartTick[name] = world.WorldTick;
 			}
@@ -147,6 +157,9 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			var over = HarvesterPlan.OverCap(harvestersLive, harvestersQueued, harvesterCap);
+			if (harvesterByValue)
+				over = HarvesterValueMet();
+
 			HarvesterObserved(HarvesterPlan.SiteCap, harvesterCap, HarvesterPlan.CapVerdict(over));
 			return over;
 		}
@@ -175,6 +188,12 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			harvesterServeTick = now;
+			ServeHarvesterTarget(bot, false);
+		}
+
+		// early (HARV-EARLY-SLOT-01): the same decision for a top-up slot instead of a free one.
+		void ServeHarvesterTarget(IBot bot, bool early)
+		{
 			if (!RefreshHarvesterCounts())
 				return;
 
@@ -182,9 +201,20 @@ namespace OpenRA.Mods.CA.Traits
 			// Recover the last harvester even below the reserve. Further replacements still obey the configured cash floor.
 			var due = HarvesterPlan.TargetDue(harvestersLive, harvestersQueued, harvesterTarget, CashLedger.Bank(playerResources),
 				HarvPaygoOn ? 0 : Info.HarvesterTargetMinCash, recoverLastHarvester: true);
+			due = HarvesterValueDemandCA.FirstStart(harvesterByValue, due, harvesterValue.Live, harvesterQueuedValue, harvesterValue.Norm);
 			HarvesterObserved(HarvesterPlan.SiteTarget, harvesterTarget, HarvesterPlan.TargetVerdict(due));
 			if (!due)
+				HarvValueRow(harvesterValue.Held ? "rebuy_hold" : HarvesterValueMet() ? "met" : "above_norm_by_request", null);
+
+			if (!due)
 				return;
+
+			// YARD-RECOVERY-01: with the yard gone the MCV is paid first; the last harvester is still replaced.
+			if (harvestersLive > 0 && YardCashHold())
+			{
+				HarvValueRow("yard_cash_hold", null);
+				return;
+			}
 
 			var types = harvesterModule.Info.HarvesterTypes;
 			ProductionQueue best = null;
@@ -197,7 +227,10 @@ namespace OpenRA.Mods.CA.Traits
 					foreach (var queued in queue.AllQueued())
 						queuedRest += Math.Max(0, queued.RemainingCost);
 
-				if (pair.Actor.Owner != player || !queue.Enabled || PaygoFreeSlots(queue) <= 0) // CR-009: a slot an earlier start of this visit took is not free (= the live slots with both rows off)
+				if (pair.Actor.Owner != player || (early && !HarvTopUpFree(queue)))
+					continue;
+
+				if (!early && (!queue.Enabled || PaygoFreeSlots(queue) <= 0)) // CR-009: a slot an earlier start of this visit took is not free (= the live slots with both rows off)
 					continue;
 
 				var item = queue.BuildableItems().Where(b => types.Contains(b.Name))
@@ -208,6 +241,9 @@ namespace OpenRA.Mods.CA.Traits
 					bestItem = item;
 				}
 			}
+
+			if (best == null && !early)
+				HarvValueRow("no_free_queue", null);
 
 			if (best == null)
 				return;
@@ -222,8 +258,12 @@ namespace OpenRA.Mods.CA.Traits
 				harvestersLive, harvestersQueued, harvesterTarget);
 			bot.QueueOrder(Order.StartProduction(best.Actor, bestItem.Name, 1));
 			NotifyStarted(bestItem.Name, best.Info.Type); // counts it in harvestersQueued (HarvesterStarted)
+			HarvValueRow("started", bestItem.Name);
 			if (HarvPaygoOn || McvPaygoOn)
 				PaygoNoteStart(best); // the MCV of this visit takes another slot, and so does the pass's batch (SeedBatchWithPaygoStarts)
+
+			if (early)
+				HarvEarlyRow(best, bestItem.Name, "target");
 		}
 	}
 }

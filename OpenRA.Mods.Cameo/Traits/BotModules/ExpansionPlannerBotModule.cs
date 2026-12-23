@@ -298,6 +298,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Read through the learned-knob seam (global x own faction x enemy faction x observed style); without a provider the prior stands. Only read with CrawlPlacementAnchors on.")]
 		public readonly int CrawlStartHops = 2;
 
+		[Desc("MCV-FAR-FIELD-01 (row mcv_far_field_01; USER 12-23): a field the crawl may start toward now (its own start gate: crawl.start_hops, crawl cap, not parked, not taken) is the crawl's. An MCV is offered every other field first,",
+			"best score first over a safe route, and a near field only when no other field is left, on the last try of an ask, or when the main yard is lost. A field the crawl does not take is open to an MCV whatever McvMinHops says.",
+			"A running trip is never changed. Needs crawl_placement_anchors. Off = every field at McvMinHops or more is an MCV field.")]
+		public readonly bool McvFarField = false;
+
+		[Desc("MCV-FAR-FIELD-01: the prior of the learned knob crawl.start_hops (bounds 1..4) while the row is on, so the crawl may start toward the fields the MCV leaves to it. Off or ablated = CrawlStartHops.")]
+		public readonly int McvFarFieldStartHops = 3;
+
 		[Desc("CRAWL-LEARN-01 L1 COMMIT (ablation row crawl_goal_commit; PLAN_03): the crawl goal is ONE committed field, separate from the link. It is committed at the pick (not when a link is wanted), kept until it is reached, unreachable (parked, taken by an MCV or ally claim, beyond the crawl cap) or lost, or until another crawlable field beats it by the learned margin (CrawlCommitMarginPct),",
 			"and it is admitted by the crawl cap and the park/reservation checks, not by the start hop window. A stall the bot caused itself (no link wanted at the last plan) never expires the goal. Needs crawl_target_sticky and crawl_field_lookahead. Off = the goal follows the lookahead head and the hop window decides the start (the pre-row behaviour).")]
 		public readonly bool CrawlGoalCommit = false;
@@ -525,6 +533,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("SLAVE-MINER-FIELD-01: ticks between looks at the deployed mobile refineries, and before a miner without a field looks again.")]
 		public readonly int SlaveMinerCheckTicks = 101;
 
+		[Desc("SLAVE-MINER-SPREAD-01 (row slave_miner_spread_01): a field takes one mobile refinery for every SlaveMinerCellsPerMiner resource cells (at least one) instead of one in all,",
+			"and two mobile refineries never head for overlapping deploy cells. Needs SlaveMinerField. Off = a field is served by the first refinery within ClaimRadiusCells.")]
+		public readonly bool SlaveMinerSpread = false;
+
+		[Desc("SLAVE-MINER-SPREAD-01: resource cells of a field for each mobile refinery it takes. Learned as slave_miner.cells_per_miner, kept in 10..200.")]
+		public readonly int SlaveMinerCellsPerMiner = 40;
+
 		[Desc("MCV-DEPLOY-FAIL-01: failed handouts since an MCV last became a yard before the planner sends it to the base once.")]
 		public readonly int McvMaxFailedDeploys = 6;
 
@@ -704,6 +719,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"queue item and no placement changes in d1. Needs ExpRefTxn. Off = no ladder state and no rows.")]
 		public readonly bool ExpSiteLadder = false;
 
+		[Desc("MAIN-BUILDING-REFINERY-01, row main_building_drop_off_01: a main building (BaseBuilding trait), our own or an ally's, that also has the Refinery trait stays a drop-off point,",
+			"but never counts as the refinery of a field: not in the coverage model, the field gate, the zone counts, the spacing, the site ladder or the team-served test of a crawl goal. By trait, no type list.",
+			"Harvester counts are unchanged. Off = it serves every field in range like a refinery.")]
+		public readonly bool MainBuildingDropOffOnly = false;
+
 		[Desc("Relocate a persistently outmatched expansion yard to verified friendly ground through native redeploy. Requires ExpSiteLadder and McvSingleIssuer.")]
 		public readonly bool ExpEvac = false;
 
@@ -766,6 +786,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		[Desc("FIELD-ORDER-VALUE-01: prior of the learned remembered enemy value (credits) at a field at which it counts half (field.danger_half_value).")]
 		public readonly int FieldOrderDangerHalfValue = 2000;
+
+		[Desc("FIELD-ORDER-VALUE-01 stage S2a: the crawl scores a field by its resource cells times the value of the resource on them (authored map, ResourceValues),",
+			"so a rich field outranks a poor one of the same size in the crawl goal, the three-field window and the MCV site. Default off; ablation row field_order_crawl_01.")]
+		public readonly bool FieldOrderCrawlValue = false;
+
+		[Desc("FIELD-ORDER-VALUE-01 stage S2a: prior of the learned weight of the resource value in the crawl's field worth (field.crawl_value_weight_pct; 0 = cells only, 100 = the value of one unit, the income per harvester load).")]
+		public readonly int FieldOrderCrawlWeightPercent = 100;
 
 		[Desc("REF-DEMAND-01: radius (cells) of one resource zone: the greedy cover takes every uncovered point within it of the seed.")]
 		public readonly int RefineryZoneRadius = 10;
@@ -850,6 +877,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"changed since the last full build (actor add/remove edges, dock enabled states, RefDemand state, a cached actor gone). Decisions are unchanged;",
 			"false restores the per-visit rebuild. Off in code, armed in ai.yaml (row p1_coverage_cache).")]
 		public readonly bool CoverageInputEpoch = false;
+
+		[Desc("REF2-LATE-01 fix C (row coverage_far_fields_01): when an own building or refinery re-opens the coverage check, a field with no own refinery inside the serve radius",
+			"is unserved at once instead of waiting behind the path searches of the fields before it. Same answers and same searches, only earlier. Off = every field waits for its turn.")]
+		public readonly bool CoverageFarFields = false;
 
 		[Desc("P1 coverage cache (DEV builds only): on a skipped visit, gather the inputs the old way and log COVERAGE-CACHE MISMATCH when they differ from the last full build.")]
 		public readonly bool VerifyCoverageCache = false;
@@ -2086,6 +2117,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public FieldScore? Target { get; private set; }
 
 		public IReadOnlyList<FieldScore> LastScores { get; private set; } = Array.Empty<FieldScore>();
+
+		// Keep the planner's field, fog, parking and claim filters but not the short-link itinerary.
+		IEnumerable<CPos> IBotExpansionTargetProvider.ForwardFields =>
+			LastScores.Where(f => f.Hops > 0 && !CrawlRefineryWaitParked(f.Index) && !ResourceFieldServed(f.Index)).Select(f => f.Center);
 
 		// False until the first replan of this planner instance has scored the fields (after a load the lease book is back before that: see LeaseSiteStepFor).
 		bool scoresBuilt;
@@ -3424,6 +3459,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					ExpandFixFieldLog(field, "F1 ally_access_opens", $"now an MCV target (hops {field.Hops} -> {hops})");
 			}
 #endif
+
+			// MCV-FAR-FIELD-01: a free field the hop floor or the yard band above refused is an MCV field after all when the crawl does not take it, so no field is left without an owner.
+			if (!result && McvFarFieldOn && !parked && !reserved && !allyExcluded && !ActiveCrawlDestination(field.Center, activeCrawl))
+				return McvFarField.Opens(field.Hops, McvFieldNextToAllyYard(field.Center, x), McvFieldSideOf(field));
+
 			return result;
 		}
 
@@ -3433,6 +3473,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			CPos[] reservationCenters = null;
 			FieldScore? activeCrawl = null;
+
+			// MCV-FAR-FIELD-01: the near fields count only when no other field is free, so no MCV is bought for a field the base crawls to while a far one is open.
+			var farFirst = McvFarFieldFirst();
+			List<FieldScore> near = null;
+			var far = false;
 			foreach (var field in LastScores)
 			{
 				if (reservationCenters == null)
@@ -3442,8 +3487,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				if (LongMcvFieldEligible(field, reservationCenters, activeCrawl))
+				{
+					if (farFirst && McvFieldSideOf(field) != McvFieldSide.Far)
+					{
+						(near ??= new List<FieldScore>()).Add(field);
+						continue;
+					}
+
+					far = true;
 					yield return field;
+				}
 			}
+
+			if (!far && near != null)
+				foreach (var field in near)
+					yield return field;
 		}
 
 		bool IBotMcvExpansionOpportunityProvider.HasLongMcvOpportunity()
@@ -3710,9 +3768,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// REF-DEMAND-01: <paramref name="demand"/> (null = the old rule) is the zone demand verdict per anchor — it replaces both the
 		/// ReachCells test (in reach = in demand) and the served test (served = the zone's cap is full or an ally serves it).
 		/// </summary>
+		public static List<int> ClaimOrder(
+			IReadOnlyList<CPos> anchorCells, IReadOnlyList<int> anchorField, IReadOnlyList<IReadOnlyCollection<CPos>> fieldCells,
+			IReadOnlyList<CPos> refineries, IReadOnlyList<CPos> buildingTiles,
+			int serveRadiusCells, int reachCells,
+			Func<int, bool> blocked, Func<int, bool> committed, CPos? near,
+			out int unservedAnchorsInReach, out int unservedFieldsInReach, out int[] anchorTier,
+			out int claimableAnchorsInReach, out int unservedAnchorsBeyondReach,
+			Func<int, int, long?> routeRank = null, Func<int, bool> coverageUnknown = null,
+			Func<int, RefineryDemand.Verdict> demand = null, Func<int, bool> noFlushSite = null) =>
+			ClaimOrderCore(null, 0, anchorCells, anchorField, fieldCells, refineries, buildingTiles,
+				serveRadiusCells, reachCells, blocked, committed, near,
+				out unservedAnchorsInReach, out unservedFieldsInReach, out anchorTier,
+				out claimableAnchorsInReach, out unservedAnchorsBeyondReach,
+				routeRank, coverageUnknown, demand, noFlushSite);
+
 		// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
-		public static List<int> ClaimOrder(
+		static List<int> ClaimOrderCore(ClaimDistanceMemo distanceMemo, int geometryVersion,
 			IReadOnlyList<CPos> anchorCells, IReadOnlyList<int> anchorField, IReadOnlyList<IReadOnlyCollection<CPos>> fieldCells,
 			IReadOnlyList<CPos> refineries, IReadOnlyList<CPos> buildingTiles,
 			int serveRadiusCells, int reachCells,
@@ -3754,31 +3827,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// the law's refinery sits flush to the field, not to the spreader, so a spreader a few cells beyond the
 			// frontier is still claimable while its field's edge is in reach (a spreader with no recorded field cells
 			// — an orphan — keeps its own cell as the measure).
-			var anchorDist = new int[n];
-			for (var a = 0; a < n; a++)
-			{
-				var d = int.MaxValue;
-				foreach (var b in buildingTiles)
-					d = Math.Min(d, (b - anchorCells[a]).Length);
-				anchorDist[a] = d;
-			}
-
-			var fieldReach = new int[fieldCount];
-			Array.Fill(fieldReach, int.MaxValue);
-			for (var f = 0; f < fieldCount; f++)
-			{
-				var cells = CellsOf(f);
-				if (cells == null || cells.Count == 0)
-					continue;
-
-				foreach (var b in buildingTiles)
-				{
-					var d = int.MaxValue;
-					foreach (var c in cells)
-						d = Math.Min(d, (b - c).Length);
-					fieldReach[f] = Math.Min(fieldReach[f], d);
-				}
-			}
+			var (anchorDist, fieldReach) = distanceMemo == null
+				? ClaimDistanceMemo.Measure(anchorCells, fieldCells, fieldCount, buildingTiles)
+				: distanceMemo.Get(geometryVersion, anchorCells, fieldCells, fieldCount, buildingTiles);
 
 			Func<int, int> rank = near.HasValue
 				? a => (anchorCells[a] - near.Value).Length
@@ -4470,9 +4521,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var abortedField = -1;
 			CPos abortedCentre = default;
 			var abortNearOnly = safe != null && McvAbortFieldAsk(safe, mcv, tick, out abortedField, out abortedCentre);
+
+			// MCV-FAR-FIELD-01: the near fields (the crawl's side) come last; nearTier turns to them in the loop below. The gate in Eligible is the hop floor then, McvSite only drops a field already in reach.
+			var farFirst = McvFarFieldFirst();
+			var nearTier = false;
+			var minHops = McvFarFieldOn ? 1 : Info.McvMinHops;
 			bool Eligible(FieldScore f)
 			{
 				if (!LongMcvFieldEligible(f, mcv.ActorID))
+					return false;
+
+				if (farFirst && (McvFieldSideOf(f) != McvFieldSide.Far) != nearTier)
 					return false;
 
 				// MCV-SAFE-01 (CG only): never a field inside a remembered enemy defence/production/artillery zone, nor one already refused for this MCV.
@@ -4570,7 +4629,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			FieldScore? ownSidePick = null;
 			if (TeamClaimHalfOn && safe != null)
 			{
-				ownSidePick = McvSite(LastScores, mcv.Location, Info.McvMinHops, Info.McvTauCells, Eligible, weight);
+				ownSidePick = McvSite(LastScores, mcv.Location, minHops, Info.McvTauCells, Eligible, weight);
 				if (ownSidePick is null)
 					enemyHalfAllowed = true;
 			}
@@ -4581,13 +4640,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// At most one park per request: a parked field falls out and the next best is offered (CG: a field with no safe route is refused for this MCV and the next is tried).
 			for (var attempt = 0; attempt < (safe != null ? 3 : 2); attempt++)
 			{
-				var pick = attempt == 0 && ownSidePick is FieldScore cached ? cached : McvSite(LastScores, mcv.Location, Info.McvMinHops, Info.McvTauCells, Eligible, weight);
+				var pick = attempt == 0 && ownSidePick is FieldScore cached ? cached : McvSite(LastScores, mcv.Location, minHops, Info.McvTauCells, Eligible, weight);
 
 				// TEAMCLAIM-HALF-01 S1: every own-side pick was rejected inside this loop (no route, park, claim refused), so the enemy half is offered once before the fallback.
 				if (pick is null && safe != null && TeamClaimHalfOn && !enemyHalfAllowed)
 				{
 					enemyHalfAllowed = true;
-					pick = McvSite(LastScores, mcv.Location, Info.McvMinHops, Info.McvTauCells, Eligible, weight);
+					pick = McvSite(LastScores, mcv.Location, minHops, Info.McvTauCells, Eligible, weight);
+				}
+
+				// MCV-FAR-FIELD-01: no far field left, or the last try of this ask: the near fields are offered before the fallback, the own half first again.
+				if (McvFarField.OfferNear(farFirst, nearTier, pick is not null, attempt, safe != null ? 3 : 2))
+				{
+					nearTier = true;
+					enemyHalfAllowed = false;
+					var nearPick = McvSite(LastScores, mcv.Location, minHops, Info.McvTauCells, Eligible, weight);
+					if (nearPick is null && safe != null && TeamClaimHalfOn)
+					{
+						enemyHalfAllowed = true;
+						nearPick = McvSite(LastScores, mcv.Location, minHops, Info.McvTauCells, Eligible, weight);
+					}
+
+					if (nearPick is null)
+						nearTier = false;
+					else
+						pick = nearPick;
 				}
 
 				if (pick is not FieldScore s)
@@ -4657,6 +4734,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 					Log.Write("debug", $"AI ({player.ClientIndex}): EX-3 MCV {mcv.Info.Name} at {mcv.Location} sent to field {s.Index} at {s.Center}: value {s.Value}, hops {s.Hops}, safety {s.Safety:F2}, hand-out {mcvHandout.Count}{(safe != null ? McvSafeZoneNote(safe, mcv, s) : string.Empty)} at tick {tick}");
+
+				McvFarPickLog(mcv, s, farFirst, nearTier, safe, weight, tick);
 #endif
 				if (McvDeployFailParkOn && safe != null)
 					NoteMcvHandout(mcv, McvHandoutKind.Field, s.Index, s.Center, tick);
@@ -4991,7 +5070,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// The Refinery trait, from rules (the by-name lists are filled by the role rollout, §2.8).
 				if (a.Info.HasTraitInfo<RefineryInfo>())
 				{
-					refineryCells.Add(a.Location);
+					// MAIN-BUILDING-REFINERY-01: a main building is a drop-off point, never the refinery of a field.
+					var servesField = CountsAsFieldRefinery(a.Info);
+					NoteFieldRefinery(servesField);
+					if (servesField)
+						refineryCells.Add(a.Location);
+
 					if (expansionRefineries != null && baseBuilders.Any(b => b.IsTraitEnabled() && b.IsRemoteExpansionCell(a.Location)))
 					{
 						var docks = a.TraitsImplementing<DockHost>().Where(d => d.IsEnabledAndInWorld)
@@ -5002,7 +5086,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							foreach (var dock in docks)
 								expansionRefineries.Add(new ExpansionRefineryDefence.Refinery(a.ActorID, a.Location, dock, true));
 					}
-					if (Info.FieldCoverage)
+					if (servesField && Info.FieldCoverage)
 					{
 						refineryTiles.Add(a.Info.TraitInfos<BuildingInfo>().FirstOrDefault()?.Tiles(a.Location).ToList());
 						refineryDocks.Add(RefineryDockGeometry(a));
@@ -5279,6 +5363,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				// crawl_presence (F6b): the enemy economy the bot has OBSERVED on the field joins the remembered region threat (the strongest reading); row off or nothing observed: the threat as it was.
 				threat = CrawlFieldThreat(i, center, threat, guardValue);
+				value = FieldWorth(i, initialCenters[i], value); // FIELD-ORDER-VALUE-01 S2a: cells x resource value (the cell count with the row off)
 				var cost = refinery.Cost + hops * link.Cost;
 				var score = Score(value, threat, guardValue, cost, incomePerTick, hops, link.BuildTicks, refinery.BuildTicks,
 					Info.TauTicks, out var payback);
@@ -6955,21 +7040,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				coverageFirstBudgetDeferred = -1;
 				coverageBudget = new RefineryProbeBudget(Info.CoverageSiteLimit, Info.CoverageProbeLimit, Info.CoverageProbesPerTick);
 
+				// REF2-LATE-01 fix C (row coverage_far_fields_01): the fields far from every own refinery get the sweep's answer now. Cursor, budget and pending count stay as set above;
+				// CoverageTick evaluates in this same visit and counts again. With no refinery that sweep answers every field at once, so there is nothing to do.
+				if (Info.CoverageFarFields && refineryCells.Count > 0)
+					RefineryCoverageOracle.AnswerFarAnchors(anchorCoverageVerdict, anchors, refineryCells, serve);
+
 				CovDevReopened();
 				CovDevStart(CovSlotReopen);
 				if (changed != null && routeWitnesses.Count > 0)
 				{
+					var removed = new HashSet<CPos>(changed.Where(c => !blockers.Contains(c)));
 					foreach (var kv in routeWitnesses.ToList())
 					{
 						// A stored path survives only when it avoids every changed cell. An
 						// unreachable verdict stores no cells at all, so it can never observe a
 						// REMOVED blocker — it must re-probe on any blocker change.
 						if (!routeWitnessPaths.TryGetValue(kv.Key, out var path)
-							|| (path.Count == 0 && changed.Count > 0)
-							|| path.Any(changed.Contains))
+							|| !RefineryCoverageOracle.WitnessSurvives(kv.Value, path, kv.Key.Dock, kv.Key.Patch, Info.CoverageRouteLimitCells * RefineryCoverageOracle.MilliPerCell, changed, removed, world.WorldTick))
 							routeWitnesses.Remove(kv.Key);
 						else
-							routeWitnesses[kv.Key] = new RefineryRouteWitness(kv.Value.Reachable, kv.Value.RouteMilli, kv.Value.TravelMilli, coverageVersion);
+							routeWitnesses[kv.Key] = new RefineryRouteWitness(kv.Value.Reachable, kv.Value.RouteMilli, kv.Value.TravelMilli, coverageVersion, kv.Value.CutOffUntil);
 					}
 
 					foreach (var kv in routeWitnessPaths.ToList())
@@ -6980,7 +7070,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					// Witnesses exist but nothing changed for them — adopt them under the new version.
 					foreach (var kv in routeWitnesses.ToList())
-						routeWitnesses[kv.Key] = new RefineryRouteWitness(kv.Value.Reachable, kv.Value.RouteMilli, kv.Value.TravelMilli, coverageVersion);
+						routeWitnesses[kv.Key] = new RefineryRouteWitness(kv.Value.Reachable, kv.Value.RouteMilli, kv.Value.TravelMilli, coverageVersion, kv.Value.CutOffUntil);
 				}
 
 				// A dock that no longer exists can never be probed again — drop its stale keys so the
@@ -7123,10 +7213,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!coverageBudget.TryConsumeProbe())
 				return null;
 
-			var path = RefineryRouteProbe.ProbeLeg(world, spec.Locomotor, outbound ? dock : patch, outbound ? patch : dock);
+			var path = RefineryRouteProbe.ProbeLeg(world, spec.Locomotor, outbound ? dock : patch, outbound ? patch : dock, Info.CoverageRouteLimitCells, out var cutOff);
+			var speedModifier = new int[1];
 			var travel = RefineryCoverageOracle.RouteTravelMilli(path,
-				c => Util.ApplyPercentageModifiers(spec.Mobile.Speed, new[] { spec.Locomotor.MovementSpeedForCell(c) }));
-			w = new RefineryRouteWitness(path.Count > 0, RefineryCoverageOracle.RouteLengthMilli(path), travel, coverageVersion);
+				c =>
+				{
+					speedModifier[0] = spec.Locomotor.MovementSpeedForCell(c);
+					return Util.ApplyPercentageModifiers(spec.Mobile.Speed, speedModifier);
+				});
+			w = new RefineryRouteWitness(path.Count > 0, RefineryCoverageOracle.RouteLengthMilli(path), travel, coverageVersion,
+				cutOff ? RefineryCoverageOracle.CutOffUntil(world.WorldTick, dock, patch, outbound) : 0);
 			routeWitnesses[key] = w;
 			routeWitnessPaths[key] = path;
 			return w;
@@ -7172,7 +7268,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var tp in world.ActorsWithTrait<Refinery>())
 			{
 				var a = tp.Actor;
-				if (a.Owner != player || a.IsDead || !a.IsInWorld)
+				if (a.Owner != player || a.IsDead || !a.IsInWorld || !CountsAsFieldRefinery(a.Info))
 					continue;
 
 				refineryCells.Add(a.Location);
@@ -7267,7 +7363,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var specs = HarvesterSpecs();
 			var serve = Info.AnchorServeRadiusCells > 0 ? Info.AnchorServeRadiusCells : Info.ClaimRadiusCells;
-			var r2 = (long)serve * serve;
 			var legLimit = Info.CoverageRouteLimitCells * RefineryCoverageOracle.MilliPerCell;
 			var hadFirstBudgetDeferred = coverageFirstBudgetDeferred;
 			coverageBudget.NewTick();
@@ -7292,8 +7387,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var patches = PatchCells(a);
 				for (var r = 0; r < lastRefineryCells.Count && r < lastRefineryDocks.Count; r++)
 				{
-					var d = (anchors[a] - lastRefineryCells[r]).LengthSquared;
-					if (d > r2)
+					if (!RefineryCoverageOracle.WithinServeRadius(anchors[a], lastRefineryCells[r], serve))
 						continue;
 
 					// Whole-refresh ceiling (R1): the site cap charges a pair once per refresh —
@@ -7553,7 +7647,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 			expPhases.Next("anchor_order");
 #endif
-			var order = ClaimOrder(anchors, anchorFieldIds, fieldCellsById, refineryCells, buildingTiles,
+			var order = ClaimOrderCore(claimDistanceMemo, coverageVersion, anchors, anchorFieldIds, fieldCellsById, refineryCells, buildingTiles,
 				serve, Info.ReachCells,
 				i => AnchorBlockedForClaims(i, tick),
 				i => AnchorCommittedForClaims(i, tick),

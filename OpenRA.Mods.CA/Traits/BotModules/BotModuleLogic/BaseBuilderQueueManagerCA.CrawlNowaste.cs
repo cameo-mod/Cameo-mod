@@ -317,6 +317,10 @@ namespace OpenRA.Mods.CA.Traits
 			public string Source;
 			public CPos? FailedAim;
 			public WVec[] Docks;
+
+			// DEPOT-BEHIND-FRONT-01: set with the domain, for the service depot only.
+			public DepotSetbackCA.Line? Setback;
+			public IReadOnlySet<CPos> SetbackPlan;
 		}
 
 		readonly ConditionalWeakTable<ProductionItem, CrawlPass> crawlPasses = new();
@@ -332,17 +336,17 @@ namespace OpenRA.Mods.CA.Traits
 
 		// True means another bounded visit is needed. A spent cursor never resets on goal changes.
 		bool RankReady(ProductionQueue queue, ProductionItem item, ActorInfo actor, bool refinery, bool baseCrawl,
-			ref CPos? winner, ref int variant, ref string source, out bool ranked)
+			ref CPos? winner, ref int variant, ref string source, out bool ranked, bool holdRank = false)
 		{
 #if CAMEO_DEV_LOGGING
 			using var jitFirstStep = BeginJitFirstStep();
 #endif
 			ranked = false;
-			if (!RanksCrawl(item.Item) || actor.TraitInfoOrDefault<BuildingInfo>() is not BuildingInfo bi)
+			if ((!holdRank && !RanksCrawl(item.Item)) || actor.TraitInfoOrDefault<BuildingInfo>() is not BuildingInfo bi)
 				return false;
 
 			var link = baseCrawl || baseBuilder.RefineryLawProvider()?.WantedLinkBuilding == item.Item;
-			var pass = crawlPasses.GetValue(item, static _ => new CrawlPass());
+			var pass = holdRank ? new CrawlPass() : crawlPasses.GetValue(item, static _ => new CrawlPass());
 			if (pass.Done)
 				return false;
 
@@ -353,7 +357,8 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 			var frame = CurrentCrawl();
 			var depot = baseBuilder.IsRepairDepot(actor);
-			var spread = frame != null && CrawlSpreadApplies(actor, refinery, depot);
+			// Expired spread returns before testing any cells. Give the hold one normal forward grant instead.
+			var spread = !holdRank && frame != null && CrawlSpreadApplies(actor, refinery, depot);
 			if (frame == null && !refinery && !depot && !pass.WaitForGain && (!winner.HasValue || !LostHere(winner.Value)) &&
 				pass.Preferred == null && pass.Domain == null)
 				return false;
@@ -404,7 +409,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (pass.Domain == null)
 			{
-				pass.Limit = RefineryLearn.Resolve(CrawlKnobs(), "bb.crawl_rank_visits", 4, 1, 64);
+				pass.Limit = holdRank ? 1 : RefineryLearn.Resolve(CrawlKnobs(), "bb.crawl_rank_visits", 4, 1, 64);
 				var area = actor.TraitInfoOrDefault<RequiresBuildableAreaInfo>();
 				var rects = new List<PlaceAnywhereCA.Rect>();
 				if (area == null || player.PlayerActor.Trait<DeveloperMode>().BuildAnywhere)
@@ -425,6 +430,14 @@ namespace OpenRA.Mods.CA.Traits
 
 				frame?.Lead(rects, bi.Dimensions);
 
+				pass.Setback = depot ? DepotSetbackLine(frame) : null;
+				pass.SetbackPlan = null;
+				if (pass.Setback is DepotSetbackCA.Line front)
+				{
+					pass.SetbackPlan = baseBuilder.RefineryLawProvider()?.CrawlPlannedFootprintCells;
+					rects.Insert(0, DepotSetbackCA.Probe(front, bi.Dimensions));
+				}
+
 				pass.Domain = rects.ToArray();
 				if (refinery)
 					pass.Docks = actor.TraitInfos<DockHostInfo>().Select(d => d.DockOffset).DefaultIfEmpty(WVec.Zero).ToArray();
@@ -432,7 +445,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			bool Legal(CPos cell, ActorInfo info, BuildingInfo shape) =>
 				EngineLegal(cell, info, shape, queue.Actor)
-				&& !baseBuilder.PlacementMasked(info.Name, cell);
+				&& !baseBuilder.PlacementMasked(info.Name, cell)
+				&& (!holdRank || SpaceGapOk(info, shape, cell));
 
 			var vehicle = depot ? RepairVehicle() : null;
 			long Merit(CPos cell, BuildingInfo shape, int rank)
@@ -446,8 +460,18 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 				var distance = depot && frame?.Lane is CPos lane ? (cell - lane).LengthSquared : 0;
-				return CrawlPlacementOrder.Preference(rank, index, distance, LostHere(cell),
-					depot && !Approach(vehicle, cell, shape.Dimensions));
+				var noAccess = depot && !Approach(vehicle, cell, shape.Dimensions);
+				if (pass.Setback is DepotSetbackCA.Line line)
+				{
+					var planned = BaseBuilderBotModuleCA.CrawlFootprintBlocked(pass.SetbackPlan, shape, cell);
+					var beyond = planned ? DepotSetbackCA.MaxBeyond : DepotSetbackCA.CellsBeyond(line, cell, shape.Footprint);
+					return DepotSetbackCA.Merit(!planned && DepotSetbackCA.Behind(line, cell, shape.Footprint), rank, beyond,
+						DepotSetbackCA.DistanceSq(line, cell, shape.Dimensions), LostHere(cell), noAccess);
+				}
+
+				var lost = LostHere(cell);
+				var original = CrawlPlacementOrder.Preference(rank, index, distance, lost, noAccess);
+				return lost && PreferUnlost(actor) ? LostCellLinkCA.Merit(original, lost) : original;
 			}
 
 			int Score(CPos cell)
@@ -503,7 +527,7 @@ namespace OpenRA.Mods.CA.Traits
 				/ System.Diagnostics.Stopwatch.Frequency);
 #endif
 			pass.Visits++;
-			var deadline = CrawlPlacementOrder.Deadline(ReadyWatchdogOn, world.WorldTick,
+			var deadline = holdRank || CrawlPlacementOrder.Deadline(ReadyWatchdogOn, world.WorldTick,
 				baseBuilder.CrawlReadyAt(item), baseBuilder.Info.ReadyWatchdogTicks);
 			if (CrawlPlacementOrder.ContinueRanking(deadline, step.Found != null, step.Complete,
 				pass.Visits, pass.Limit, refinery, pass.Best))
@@ -558,7 +582,7 @@ namespace OpenRA.Mods.CA.Traits
 				ranked = true;
 			}
 
-			if (!refinery && CrawlPlacementOrder.WaitForGain(pass.WaitForGain, ReadyWatchdogOn, deadline, best))
+			if (!refinery && pass.Setback == null && CrawlPlacementOrder.WaitForGain(pass.WaitForGain, ReadyWatchdogOn, deadline, best))
 			{
 				// Revisit a newly published field with a fresh window, on the same paid clock.
 				pass.Done = false;

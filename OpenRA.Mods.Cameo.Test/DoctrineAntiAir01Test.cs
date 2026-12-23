@@ -38,7 +38,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheHoldReadsTheNeedOfAaFirst()
 		{
 			var join = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.DoctrineAntiAir01.cs"));
-			Assert.That(join, Does.Contain("=> antiAir = AaFirstNames(buildableNames);"));
+			Assert.That(join, Does.Contain("=> antiAir = AaFirstNames(buildableNames, true);"));
 		}
 	}
 }

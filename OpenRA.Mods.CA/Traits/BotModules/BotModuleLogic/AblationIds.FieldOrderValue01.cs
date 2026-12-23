@@ -16,5 +16,8 @@ namespace OpenRA.Mods.CA.Traits
 		// The refinery claim order ranks unserved fields by expected income and counts the zones of one resource patch as one field (Info FieldOrderValue).
 		// Off = nearest first and one field per zone, unchanged.
 		public const string FieldOrderValue01 = "field_order_value_01";
+
+		// Stage S2a: the crawl ranks a field by its resource cells times the value of the resource on them (Info FieldOrderCrawlValue). Off = cells only, unchanged.
+		public const string FieldOrderCrawl01 = "field_order_crawl_01";
 	}
 }

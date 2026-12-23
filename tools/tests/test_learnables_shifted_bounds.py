@@ -45,6 +45,9 @@ def expected(row, registry, blocks):
     shift = field(row, "shift", "")
     if not shift:
         return endpoints(low, high, prior, 0)
+    # A whole-number shift is fixed in code (RefineryLearn.ResolveShifted), so it needs no builder configuration.
+    if shift.isdigit():
+        return endpoints(low, high, prior, int(shift))
     if row.key != GRACE or shift != "prior of " + WINDOW:
         raise ValueError(f"unrecognised shift on {row.key}")
     window = registry[WINDOW]
@@ -118,6 +121,13 @@ class ShiftedBoundTests(unittest.TestCase):
 
     def test_unshifted_half_up_control(self):
         self.assertEqual(endpoints(1, 6, 3, 0), (499, 1834))
+
+    def test_a_fixed_shift_lets_a_prior_of_zero_move(self):
+        row = self.rows["target.power_weight_permille"]
+        self.assertEqual(field(row, "shift"), "1000")
+        self.assertEqual(native(row), (0, 4000, 0))
+        self.assertEqual(expected(row, self.rows, self.blocks), (1000, 5000))
+        self.assertEqual(endpoints(0, 4000, 0, 1000), (1000, 5000))
 
 
 if __name__ == "__main__":

@@ -107,7 +107,7 @@ namespace OpenRA.Mods.Cameo.Test
 				"row off = the guard is skipped and every joinable unit merges as before");
 
 			// The guard sits after the empty-pool test and before any unit is moved or ordered.
-			var guard = merge.IndexOf("ArmyGroupedJoinOn", StringComparison.Ordinal);
+			var guard = merge.IndexOf("if (ArmyGroupedJoinOn", StringComparison.Ordinal);
 			Assert.That(guard, Is.GreaterThan(merge.IndexOf("joinable.Count == 0", StringComparison.Ordinal)));
 			Assert.That(guard, Is.LessThan(merge.IndexOf("squad.Units.Add(u);", StringComparison.Ordinal)));
 			Assert.That(guard, Is.LessThan(merge.IndexOf("SquadOrderDoor.Issue(bot, ", StringComparison.Ordinal)));

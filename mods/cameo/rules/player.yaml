@@ -130,6 +130,7 @@ Player:
 		CheckboxDisplayOrder: 20
 	DamageNotifier:
 		ValidTargets: Structure
+		InvalidTargets: wall
 		Notification: BaseAttack
 		TextNotification: Structure under attack.
 		FlashTextNotification: true

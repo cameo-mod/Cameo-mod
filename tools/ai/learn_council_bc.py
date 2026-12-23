@@ -794,6 +794,34 @@ def evaluate(state, knob, table_name, ctx, cstate=None, kappa_used=None, lambda_
             "c": evaluate_c(state, knob, table_name, ctx, kappa, c_params)}
 
 
+def shadow_blend(legacy, weights, authority, predict_b, predict_c):
+    """Calculate an offline B/C comparison against the supplied champion value.
+
+    The zero-authority path never calls the predictors. Positive authority is
+    for synthetic or calibration scoring only. The caller supplies lazy readers
+    for the same knob, context and snapshot; None denotes an abstention.
+    """
+    if not _is_int(authority) or not 1 <= authority <= PERMILLE:
+        return legacy
+    if (not isinstance(weights, (tuple, list)) or len(weights) != 3
+            or any(not _is_int(w) or not 0 <= w <= PERMILLE for w in weights)
+            or sum(weights) != PERMILLE):
+        return legacy
+
+    a, b, c = weights
+    total = a * legacy
+    for weight, predict in ((b, predict_b), (c, predict_c)):
+        if not weight:
+            continue
+        value = predict() if predict is not None else None
+        if not _is_int(value) or not fla.STORE_MIN <= value <= fla.STORE_MAX:
+            return legacy
+        total += weight * value
+
+    mixed = kit.round_half_away(total, PERMILLE)
+    return legacy + kit.round_half_away((mixed - legacy) * authority, PERMILLE)
+
+
 def diagnostics(state, knob, contexts=(), cstate=None, kappa_used=None, lambda_micro=B_LAMBDA_MICRO, n_int=B_N_INT,
                 min_games=B_MIN_GAMES, c_params=C_PARAMS):
     """DEV rows per table of the knob (and per given context): B's games, rows, columns, cap and seat skips; C's slots, rows, appended,

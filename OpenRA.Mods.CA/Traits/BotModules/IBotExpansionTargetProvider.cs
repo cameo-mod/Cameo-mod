@@ -313,6 +313,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>EXP-REF-TXN-01: the cells of this yard's field when a farther same-field site may be searched now (the flush sites failed); null = not now.</summary>
 		IReadOnlyCollection<CPos> RefineryHandoffFartherCells(uint producerId, bool nearTried) => null;
 
+		/// <summary>EXP-REF-EARLY-SEARCH-01: the same cells for a search while the refinery is still in production. Asking takes nothing from the pace of <see cref="RefineryHandoffFartherCells"/>; null = nothing to search.</summary>
+		IReadOnlyCollection<CPos> RefineryHandoffEarlyCells(uint producerId) => null;
+
 		/// <summary>EXP-REF-TXN-01: the radius around the yard the farther search scans.</summary>
 		int RefineryHandoffFartherRadius => 0;
 
@@ -342,6 +345,12 @@ namespace OpenRA.Mods.CA.Traits
 			anchor = default;
 			return 0;
 		}
+
+		RefineryAnchorClaim? FirstServiceClaim(Func<RefineryAnchorClaim, bool> reserved) => null;
+		bool FirstServiceCurrent(RefineryAnchorClaim claim) => false;
+		int FirstServiceFieldId(RefineryAnchorClaim claim) => -1;
+		bool FirstServiceSameField(RefineryAnchorClaim a, RefineryAnchorClaim b) => a.Anchor == b.Anchor;
+		void FirstServiceDefer(RefineryAnchorClaim claim, FirstServiceReleaseReason reason) { }
 
 		/// <summary>FE-1: anchors within building reach that no own refinery serves yet.</summary>
 		int UnservedAnchorsInReach => 0;
@@ -495,8 +504,13 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>G-REF-2: the placer's NOW test failed on this statically legal cell; the owner re-tests it statically (traffic never flips the verdict).</summary>
 		void RefineryFlushNowFailed(int claimFieldId, CPos cell) { }
 
+		/// <summary>REF-SITE-PROTECT-01: adds to `into` what must stay free at each field in demand that still waits for its refinery (its best legal site, or its gap rings). Default: nothing.</summary>
+		void RefSiteProtect(RefSiteProtectCA into) { }
+
 		// Eligible, unserved field centers in the planner's existing rolling window.
 		IReadOnlyList<(int Field, CPos Center)> CrawlNextFields => Array.Empty<(int, CPos)>();
+
+		IEnumerable<CPos> ForwardFields => CrawlNextFields.Select(f => f.Center);
 
 		/// <summary>
 		/// REF-1 B1: the crawl aim refined to the target field's resource cell nearest our frontier — every building

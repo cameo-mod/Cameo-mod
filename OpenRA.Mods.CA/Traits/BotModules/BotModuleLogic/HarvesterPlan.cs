@@ -34,6 +34,9 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		/// <summary>The harvesters already in a production queue, including starts the queue has not shown yet.</summary>
 		bool TryGetQueued(out int queued);
+
+		/// <summary>HARV-VALUE-TARGET-01: the same queued harvesters at their build price, in credits.</summary>
+		bool TryGetQueuedValue(out long queuedValue);
 	}
 
 	/// <summary>

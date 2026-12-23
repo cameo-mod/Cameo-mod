@@ -124,6 +124,10 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly List<CPos> observedCells = [];
 		readonly List<OrderedMiner> ordered = [];
 		readonly List<ParkedSite> parked = [];
+		readonly WallAwareTargetTypes ignoredEnemyTargetTypes;
+		readonly WallAwareTargetTypes awayFromAlliedTargetTypes;
+		readonly WallAwareTargetTypes awayFromEnemyTargetTypes;
+		readonly WallAwareTargetTypes useEnemyLocationTargetTypes;
 
 		AblationLatch ablateFogMinelayer;
 		AblationLatch ablateMinelayerSingleOwner;
@@ -158,6 +162,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			random = BotRandom.Create(world, player, 0x11); // deterministic per-module stream (lobby seed + client index + module salt); the engine module never runs for the same player
 			conflictPositionQueue = new CPos?[MaxPositionCacheLength];
 			favoritePositions = new CPos?[MaxPositionCacheLength];
+			ignoredEnemyTargetTypes = new WallAwareTargetTypes(info.IgnoredEnemyTargetTypes);
+			awayFromAlliedTargetTypes = new WallAwareTargetTypes(info.AwayFromAlliedTargetTypes);
+			awayFromEnemyTargetTypes = new WallAwareTargetTypes(info.AwayFromEnemyTargetTypes);
+			useEnemyLocationTargetTypes = new WallAwareTargetTypes(info.UseEnemyLocationTargetTypes);
 		}
 
 		protected override void Created(Actor self)
@@ -430,7 +438,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				return false;
 
 			var targetTypes = actor.GetEnabledTargetTypes();
-			return ObservedMine.PreferredVisibleEnemy(true, true, actor.IsDead, actor.Info.HasTraitInfo<HuskInfo>(), targetTypes.IsEmpty, targetTypes.Overlaps(Info.IgnoredEnemyTargetTypes));
+			return ObservedMine.PreferredVisibleEnemy(true, true, actor.IsDead, actor.Info.HasTraitInfo<HuskInfo>(), targetTypes.IsEmpty, ignoredEnemyTargetTypes.Overlaps(targetTypes));
 		}
 
 		// Allies as in the engine; enemy actors only when we see them, plus the enemy records the frozen layer remembers.
@@ -443,14 +451,14 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (relationship == PlayerRelationship.Ally)
 				{
 					var allyTypes = actor.GetEnabledTargetTypes();
-					if (!allyTypes.IsEmpty && allyTypes.Overlaps(Info.AwayFromAlliedTargetTypes))
+					if (!allyTypes.IsEmpty && awayFromAlliedTargetTypes.Overlaps(allyTypes))
 						return (true, hasEnemyActor);
 				}
 				else if (relationship == PlayerRelationship.Enemy && actor.CanBeViewedByPlayer(player))
 				{
 					hasEnemyActor = true;
 					var enemyTypes = actor.GetEnabledTargetTypes();
-					if (!enemyTypes.IsEmpty && enemyTypes.Overlaps(Info.AwayFromEnemyTargetTypes))
+					if (!enemyTypes.IsEmpty && awayFromEnemyTargetTypes.Overlaps(enemyTypes))
 						return (true, hasEnemyActor);
 				}
 			}
@@ -465,7 +473,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 					hasEnemyActor = true;
 					var rememberedTypes = fa.TargetTypes;
-					if (!rememberedTypes.IsEmpty && rememberedTypes.Overlaps(Info.AwayFromEnemyTargetTypes))
+					if (!rememberedTypes.IsEmpty && awayFromEnemyTargetTypes.Overlaps(rememberedTypes))
 						return (true, hasEnemyActor);
 				}
 			}
@@ -497,7 +505,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 
 			var targetTypes = self.GetEnabledTargetTypes();
-			var victimWantsEnemyLocation = !targetTypes.IsEmpty && targetTypes.Overlaps(Info.UseEnemyLocationTargetTypes);
+			var victimWantsEnemyLocation = !targetTypes.IsEmpty && useEnemyLocationTargetTypes.Overlaps(targetTypes);
 			var pos = ObservedMine.UsesAttackerCell(attackerInSight, victimWantsEnemyLocation) ? attacker.Location : self.Location;
 
 			EnqueueConflictPosition(pos);

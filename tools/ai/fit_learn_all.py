@@ -1093,7 +1093,28 @@ def main(argv=None, *, test_unregistered_knobs=()):
     ap.add_argument("--receipt", help="the game receipt of ONE valid game (learn_all_receipt.json); with it a game without any exposure record is closed as zero-signal")
     ap.add_argument("--snapshot", default=None, help="the WORKING snapshot of this DEV run (required); the accepted file is never a target, promote_learn_all.py is its only writer")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--council", action="store_true", help="DEV: record a council shadow after the A snapshot write")
+    ap.add_argument("--read-proof", help="DEV with --council: this game's end-phase read proof JSONL")
+    ap.add_argument("--batch", help="DEV with --council: id of the parallel batch that shared one played snapshot")
+    ap.add_argument("--batch-pos", help="DEV with --batch: planned one-based position and size, i/n")
+    ap.add_argument("--batch-origin", help="disk SHA-256 of the snapshot all games in this batch played")
     args = ap.parse_args(argv)
+    if args.read_proof is not None and not args.council:
+        ap.error("--read-proof needs --council")
+    batch = None
+    batch_args = (args.batch, args.batch_pos, args.batch_origin)
+    if any(arg is not None for arg in batch_args):
+        if not args.council or any(arg is None for arg in batch_args):
+            ap.error("--batch, --batch-pos and --batch-origin must be supplied together with --council")
+        where = re.fullmatch(r"([1-9][0-9]*)/([1-9][0-9]*)", args.batch_pos)
+        if not GAME_ID.fullmatch(args.batch) or where is None:
+            ap.error("invalid council batch id or --batch-pos (expected i/n)")
+        position, size = map(int, where.groups())
+        if position > size:
+            ap.error("--batch-pos must be within its batch size")
+        if not re.fullmatch(r"[0-9a-fA-F]{64}", args.batch_origin):
+            ap.error("--batch-origin must be the played snapshot's SHA-256")
+        batch = args.batch, position, size, args.batch_origin.lower()
 
     if args.snapshot is None:
         ap.error("--snapshot is required: a DEV step writes a working snapshot, never the accepted one (promote_learn_all.py)")
@@ -1149,6 +1170,19 @@ def main(argv=None, *, test_unregistered_knobs=()):
         log("REFUSED exit=%d %s" % (code, message))
         return code
 
+    hook = None
+    shadow_records = records
+    if args.council:
+        try:
+            import learn_council_hook
+            hook = learn_council_hook.CouncilHook(path, log, read_proof=args.read_proof, dry_run=args.dry_run, batch=batch)
+        except Exception as exc:
+            line = "COUNCIL_ERROR %s %s" % (type(exc).__name__, " ".join(str(exc).split())[:400])
+            print(line, file=sys.stderr)
+            if not args.dry_run:
+                with contextlib.suppress(Exception):
+                    log(line)
+
     # One writer at a time: everything from the read of the snapshot to its replacement is under the lock.
     try:
         lock = acquire_lock(path + ".lock", LOCK_WAIT_SECONDS)
@@ -1158,8 +1192,14 @@ def main(argv=None, *, test_unregistered_knobs=()):
         return refuse(6, "refused: the lock file of %s could not be opened (%s); the accepted snapshot was left untouched" % (path, exc))
     try:
         # A missing snapshot is the one first-use case. An EXISTING one must be a fully valid snapshot: never reset, never silently repaired.
+        origin_text = None
         if os.path.exists(path):
-            old_text = open(path, "r", encoding="utf-8").read()
+            if hook is not None and batch is not None and batch[2] > 1:
+                with open(path, "r", encoding="utf-8", newline="") as snapshot:
+                    origin_text = snapshot.read()
+                old_text = origin_text.replace("\r\n", "\n").replace("\r", "\n")
+            else:
+                old_text = open(path, "r", encoding="utf-8").read()
             try:
                 table = parse_text_strict(old_text)
             except SnapshotError as exc:
@@ -1187,9 +1227,13 @@ def main(argv=None, *, test_unregistered_knobs=()):
         seed_superseded(table, seed_from)
         before = stored_values(table)
         steps = apply_records(table, game, records)
+        if hook is not None:
+            hook.capture(table)
         missing = missing_signals(records)
         if steps == 0 and already:
             print("game %s: already closed; snapshot unchanged" % game)
+            if hook is not None:
+                hook.replay()
             return 0
         # steps == 0 here = a valid game without any finite signal: it is closed (game count +1) with every estimate and the observation keys untouched.
         if steps == 0:
@@ -1203,6 +1247,8 @@ def main(argv=None, *, test_unregistered_knobs=()):
         new_text = write_text(table)
         if args.dry_run:
             sys.stdout.write(new_text)
+            if hook is not None:
+                hook.finish(old_text, game, seq, records, seed_from, shadow_records, origin_text=origin_text)
             return 0
         try:
             if write_text(parse_text_strict(new_text)) != new_text:
@@ -1223,6 +1269,8 @@ def main(argv=None, *, test_unregistered_knobs=()):
             with contextlib.suppress(OSError):
                 os.remove(tmp)
             return refuse(6, "refused: the snapshot could not be written (%s); the accepted snapshot was left untouched" % exc)
+        if hook is not None:
+            hook.finish(old_text, game, seq, records, seed_from, shadow_records, origin_text=origin_text)
         # Diagnostic counts only (never read back): observations = (personality, knob) steps, moved = stored values that changed, missing = entries without a finite signal.
         if not records:
             # A valid game (it has a receipt) in which no bot wrote an exposure line: closed, counted, nothing else.

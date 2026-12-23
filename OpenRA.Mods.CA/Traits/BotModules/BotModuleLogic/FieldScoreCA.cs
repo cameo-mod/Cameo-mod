@@ -47,6 +47,30 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>The mean value of one unit of a field that may hold several resource types: credits of the full field / units of the full field.</summary>
 		public static int MeanValue(long credits, long units) => units <= 0 || credits <= 0 ? 0 : (int)Math.Min(int.MaxValue, credits / units);
 
+		/// <summary>Stage S2a, the crawl: the learned weight of the resource value in a field's worth (percent; 0 = cells only, 100 = the value of one unit, which is the income per harvester load, 200 = that value counts double).</summary>
+		public const string CrawlWeightKnob = "field.crawl_value_weight_pct";
+		public const int MinCrawlWeight = 0;
+		public const int MaxCrawlWeight = 200;
+		public const int MaxWorthPermille = 10000;
+
+		/// <summary>The mean value of one unit against the cheapest resource of the map, in per mille (1000 = the cheapest; never below it, capped at <see cref="MaxWorthPermille"/>).</summary>
+		public static int WorthPermille(int meanValue, int baseValue) =>
+			baseValue <= 0 || meanValue <= baseValue ? 1000 : (int)Math.Min(MaxWorthPermille, (long)meanValue * 1000 / baseValue);
+
+		/// <summary>
+		/// A field's worth for the crawl: its resource cells scaled by the value of what lies on them. The base is the cheapest entry of ResourceValues, so the
+		/// numbers rise on a one-resource map too when that resource is not the cheapest; the ORDER there is unchanged (the score is linear in the value).
+		/// Weight 0 gives the cell count for every field.
+		/// </summary>
+		public static int Worth(int cells, int worthPermille, int weightPercent)
+		{
+			if (cells <= 0)
+				return cells;
+
+			var extra = (long)(Math.Clamp(worthPermille, 1000, MaxWorthPermille) - 1000) * Math.Clamp(weightPercent, MinCrawlWeight, MaxCrawlWeight) / 100;
+			return (int)Math.Min(int.MaxValue, cells * (1000 + extra) / 1000);
+		}
+
 		/// <summary>
 		/// One field per group: of the entries that share a group (>= 0), only the first keeps its place; the others move behind every first, in their
 		/// order. Entries of no group (-1) are their own field. Stable; the input is not modified.

@@ -69,7 +69,7 @@ namespace OpenRA.Mods.Cameo.Test
 				"return RefineryHeld(RefineryGate.NotBuildable);",
 				"baseBuilder.HasMaxRefineriesFor(refinery)",
 				"return RefineryHeld(RefineryGate.MaxRefineries);",
-				"RefineryEconomyGateOn && RefineryEconomyHolds(queue, buildableThings)",
+				"RefineryEconomyGateOn && RefineryEconomyHolds(queue, buildableThings, firstService)",
 				"return RefineryHeld(RefineryGate.Economy);",
 				"var pick = BaseBuilderQueueEvalCA.PickOrPower(refinery, power, HasSufficientPowerForActor);",
 			};

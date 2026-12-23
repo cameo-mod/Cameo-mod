@@ -20,11 +20,14 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		const int WaveWindow = 600;
 		const int WaveCap = WaveBarValueAware.MaxFloor;
+
+		// ATTACK-BAR-LEARNED-01: the largest wave a start-bar episode follows. The floor's episodes stay at WaveCap.
+		const int WaveMembers = 48;
 		readonly record struct WaveFacts(int Count, long Value, int Doubles);
 		readonly record struct WaveMember(uint Id, int Generation);
-		readonly WaveMember[] waveRead = new WaveMember[WaveCap];
-		readonly WaveMember[] waveGate = new WaveMember[WaveCap];
-		readonly Dictionary<uint, int> waveLiving = new(WaveCap);
+		readonly WaveMember[] waveRead = new WaveMember[WaveMembers];
+		readonly WaveMember[] waveGate = new WaveMember[WaveMembers];
+		readonly Dictionary<uint, int> waveLiving = new(WaveMembers);
 		readonly LearnEpisodes<WaveFacts> waveProof = new();
 		LearnEpisodes<WaveFacts>.Channel waveChannel;
 		int waveLiveBinding, waveFrozenBinding, waveGateCount, waveGateSeq, waveSeq;
@@ -35,9 +38,9 @@ namespace OpenRA.Mods.CA.Traits
 		internal static bool FloorDecides(int floor, int tier, int natural, int join, int arrived) =>
 			floor > join && floor < tier && natural < floor && arrived == floor && floor <= WaveCap;
 
-		internal static int WaveSurvivalSign(bool contact, int count, int alive, long sent, long visibleCredit)
+		internal static int WaveSurvivalSign(bool contact, int count, int alive, long sent, long visibleCredit, int cap = WaveCap)
 		{
-			if (!contact || count <= 0 || count > WaveCap || alive < 0 || alive > count || sent <= 0)
+			if (!contact || count <= 0 || count > cap || alive < 0 || alive > count || sent <= 0)
 				return 0;
 
 			if (alive == 0)
@@ -50,6 +53,12 @@ namespace OpenRA.Mods.CA.Traits
 		void WaveGate(TeamLeadOrder order, List<PushSyncSeat> seats, int arrived, int threshold)
 		{
 			waveGateCount = 0;
+			if (WaveBarLearnedOn)
+			{
+				WaveStartGate(order, seats, arrived);
+				return;
+			}
+
 			if (order.AllIn || !Info.SquadLeaseMembership || !TeamLeadPushBarOn ||
 				!waveBarGeneration.IsFrozen(order.Seq) || waveFrozenBinding <= 0)
 				return;
@@ -58,6 +67,27 @@ namespace OpenRA.Mods.CA.Traits
 			waveChannel.Observe(true);
 			if (seats.Count != 1 || seats[0].Manager != this || seats[0].Committed != arrived ||
 				seats[0].Absent != 0 || threshold != waveFrozenBinding || arrived != waveFrozenBinding || WaveMinTierBars().Units <= arrived)
+			{
+				waveChannel.Reject();
+				return;
+			}
+
+			waveGateSeq = order.Seq;
+			waveGateCount = arrived;
+			Array.Copy(waveRead, waveGate, arrived);
+		}
+
+		// ATTACK-BAR-LEARNED-01: the gate of a 1v1. One game has one channel: here the start bar, elsewhere the unit floor, so a wave result moves one value only.
+		// A launch the bar did not decide is no evidence and is not counted; one it decided but that cannot be measured is rejected (censored).
+		void WaveStartGate(TeamLeadOrder order, List<PushSyncSeat> seats, int arrived)
+		{
+			if (order.AllIn || !Info.SquadLeaseMembership || !TeamLeadPushBarOn || waveStartSeq != order.Seq)
+				return;
+
+			waveChannel ??= waveProof.Register(WaveStartBar.Knob, 3);
+			waveChannel.Observe(true);
+			if (seats.Count != 1 || seats[0].Manager != this || seats[0].Committed != arrived || seats[0].Absent != 0 ||
+				arrived <= 0 || arrived > waveRead.Length || !WaveStartBar.NearBar(seats[0].ArrivedValue, WaveMinTierBars().Value))
 			{
 				waveChannel.Reject();
 				return;
@@ -147,9 +177,9 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var raises = waveChannel.Knob.RaiseCount;
-			WaveFinish(ok ? WaveSurvivalSign(waveContact, facts.Count, waveLiving.Count, facts.Value, waveVisibleCredit) : 0);
+			WaveFinish(ok ? WaveSurvivalSign(waveContact, facts.Count, waveLiving.Count, facts.Value, waveVisibleCredit, waveRead.Length) : 0);
 			if (waveChannel.Knob.RaiseCount > raises && CameoTelemetry.Enabled(World))
-				Log.Write("debug", $"M9-03 seat={Player.InternalName} tick={World.WorldTick} knob={WaveBarValueAware.FloorKnob} reason=wiped visible_credit_permille={1000L * waveVisibleCredit / facts.Value}");
+				Log.Write("debug", $"M9-03 seat={Player.InternalName} tick={World.WorldTick} knob={waveChannel.Knob.Name} reason=wiped visible_credit_permille={1000L * waveVisibleCredit / facts.Value}");
 		}
 
 		bool WaveEnemy(Actor actor) => actor != null && !actor.Disposed && actor.CanBeViewedByPlayer(Player) &&
@@ -157,12 +187,14 @@ namespace OpenRA.Mods.CA.Traits
 
 		void INotifyDamage.Damaged(Actor self, AttackInfo e)
 		{
+			FightDamaged(self, e);
 			if (waveGroup != null && self.Owner == Player && waveLiving.ContainsKey(self.ActorID) && e?.Damage is { Value: > 0 } && WaveEnemy(e.Attacker))
 				waveContact = true;
 		}
 
 		void INotifyKilled.Killed(Actor self, AttackInfo e)
 		{
+			FightKilled(self, e);
 			if (waveGroup == null || !waveLiving.TryGetValue(self.ActorID, out var gen))
 				return;
 
@@ -174,6 +206,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		void INotifyAppliedDamage.AppliedDamage(Actor self, Actor damaged, AttackInfo e)
 		{
+			tankSneakPlay?.ObserveRaidHit(self, damaged, e);
+			FightApplied(self, damaged, e);
 			if (waveGroup == null || !waveLiving.ContainsKey(self.ActorID) || e?.Damage is not { Value: > 0 } || !WaveEnemy(damaged))
 				return;
 

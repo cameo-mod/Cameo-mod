@@ -63,6 +63,14 @@ namespace OpenRA.Mods.CA.Traits
 		int raidLogCounter;
 		int raidLogNextPass;
 
+		// SIG-RAID-01: the same samples, tallied for the game-end learn signals of the nine raid keys. Made at the first sample, so a game without a raid sample hands over nothing.
+		readonly LearnSignalSet raidLearn = new();
+		RaidHarvTally raidTally;
+		RaidHarvTally RaidTally => raidTally ??= new RaidHarvTally(raidLearn, () => RaidHarvOn);
+
+		/// <summary>SIG-RAID-01: the raid knobs of this seat for the exposure record (called from CollectLearnSignals, once per game).</summary>
+		void RaidLearnCollect(in LearnGameEnd end, ICollection<LearnSignal> into) => raidLearn.Collect(end, into);
+
 		string RaidLogSeat => string.IsNullOrWhiteSpace(Player.InternalName) ? "seat" + Array.IndexOf(World.Players, Player) : Player.InternalName;
 
 		/// <summary>The DEV sink when raid rows may be written (an enabled sink, a regular live game, a valid game id); null otherwise. Decided once.</summary>
@@ -140,13 +148,14 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>The pick: the roster row (first raid of the seat), the target owner and style snapshot, the armed enemies seen inside the defence radius, a re-strike mark for the open incident watches on this target.</summary>
 		void RaidLogStart(RaidRun run, RaidRoutePlan plan, RaidCandidate cand, Actor target, int now)
 		{
-			if (RaidLogSinkOrNull() == null || target?.Owner == null)
+			// RAID-REMEMBERED-01: a remembered goal has no actor yet; its owner is the one on the frozen copy this player holds.
+			var owner = target != null ? target.Owner : run.Remembered ? Player.FrozenActorLayer?.FromID(cand.TargetId)?.Owner : null;
+			if (RaidLogSinkOrNull() == null || owner == null)
 				return;
 
 			RaidLogSeatRow(now);
 
 			// A raid against an owner outside the roster would refuse the whole game in the extractor: it is not logged.
-			var owner = target.Owner;
 			if (!raidLogRoster.Contains(owner.InternalName))
 				return;
 
@@ -183,6 +192,7 @@ namespace OpenRA.Mods.CA.Traits
 			var visibleNow = actor != null;
 			var drift = visibleNow ? RaidCheb(actor.Location, run.LastOrderCell) : 0;
 			RaidLogEmit(log, RaidKey.MoveRefresh, now, RaidHarvLogRows.MoveRefresh(drift, log.LastRefreshVisible, visibleNow, run.Phase.ToString(), now - run.PhaseTick));
+			RaidTally.MoveRefresh(drift, log.LastRefreshVisible, visibleNow, now - run.PhaseTick);
 			log.LastRefreshTick = now;
 			log.LastRefreshVisible = visibleNow;
 		}
@@ -203,7 +213,10 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				var left = log.Legs.Sample(run.Waypoints, run.WaypointIndex, leadCell);
 				if (left != null)
+				{
 					RaidLogEmit(log, RaidKey.WaypointSpacing, now, RaidHarvLogRows.WaypointSpacing(left.Value));
+					RaidTally.WaypointLeg(left.Value);
+				}
 			}
 			else
 				log.Legs.Drop();
@@ -229,7 +242,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (log == null)
 				return;
 
-			if (next == RaidPhase.LostRecon && run.Phase != RaidPhase.LostRecon)
+			// RAID-REMEMBERED-01: a remembered goal that was never seen was not lost: it opens no recon episode and gives no lost_recon sample.
+			if (next == RaidPhase.LostRecon && run.Phase != RaidPhase.LostRecon && !run.Remembered)
 			{
 				log.EpisodeStartTick = now;
 				log.EpisodeLostCell = run.LastSeenCell;
@@ -246,10 +260,13 @@ namespace OpenRA.Mods.CA.Traits
 
 				// RaidTick has already moved LastSeenCell to the cell the target was reacquired at; the episode kept the cell it was lost at.
 				RaidLogEmit(log, RaidKey.ReconRadius, now, RaidHarvLogRows.RadiusReacquired(RaidCheb(run.LastSeenCell, log.EpisodeLostCell), RaidValue(RaidKey.ReconRadius)));
+				RaidTally.LostReacquired(now - log.EpisodeStartTick, RaidValue(RaidKey.LostRecon));
+				RaidTally.RadiusReacquired(RaidCheb(run.LastSeenCell, log.EpisodeLostCell), RaidValue(RaidKey.ReconRadius));
 			}
 			else if (ev == RaidEvent.ReconBudgetUsed && !run.KillObserved)
 			{
 				RaidLogEmit(log, RaidKey.LostRecon, now, RaidHarvLogRows.LostExhausted(RaidValue(RaidKey.LostRecon)));
+				RaidTally.LostExhausted(RaidValue(RaidKey.LostRecon));
 				raidLogRecon.Add(new RaidLogReconWatch
 				{
 					Snap = log,
@@ -280,6 +297,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// The check runs every 5 ticks: a loss and its trigger inside one check is a span of one check.
 			RaidLogEmit(log, RaidKey.IncidentWindow, now, RaidHarvLogRows.IncidentWindow(Math.Max(5, log.FirstLossTick >= 0 ? now - log.FirstLossTick : 0), RaidValue(RaidKey.IncidentWindow)));
+			RaidTally.IncidentWindow(Math.Max(5, log.FirstLossTick >= 0 ? now - log.FirstLossTick : 0), RaidValue(RaidKey.IncidentWindow));
 			log.FirstLossTick = -1;
 
 			if (!log.OutsideDefenderTookPart && RaidLogOutsideDefenderTookPart(log, run, at))
@@ -307,6 +325,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var loss = run.StartValue > 0 ? (int)Math.Min(1000L, 1000L * lost / run.StartValue) : 0;
 			RaidLogEmit(log, RaidKey.ReqMargin, now, RaidHarvLogRows.ReqMargin(run.KillObserved, loss));
+			RaidTally.ReqMargin(run.KillObserved, loss);
 			if (lost <= 0)
 				return;
 
@@ -314,6 +333,7 @@ namespace OpenRA.Mods.CA.Traits
 				log.OutsideDefenderTookPart = true;
 
 			RaidLogEmit(log, RaidKey.DefenceRadius, now, RaidHarvLogRows.DefenceRadius(log.OutsideDefenderTookPart));
+			RaidTally.DefenceRadius(log.OutsideDefenderTookPart);
 		}
 
 		/// <summary>Armed enemies this player can view near the squad whose first sighting was outside the defence radius of the target: not seen inside it at the pick, and now farther than the radius from the target's last seen cell.</summary>
@@ -347,6 +367,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (far || now - w.StartTick >= RaidLogReconWatchTicks)
 				{
 					RaidLogEmit(w.Snap, RaidKey.ReconRadius, now, RaidHarvLogRows.RadiusExhausted(far, w.Current));
+					RaidTally.RadiusExhausted(far, w.Current);
 					raidLogRecon.RemoveAt(i);
 				}
 			}
@@ -364,7 +385,10 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				if (outcome.Value.LostHalfWithin600 || outcome.Value.RestrikeClean)
+				{
 					RaidLogEmit(w.Snap, RaidKey.IncidentLoss, now, RaidHarvLogRows.IncidentLoss(outcome.Value));
+					RaidTally.IncidentLoss(outcome.Value);
+				}
 
 				raidLogLoss.RemoveAt(i);
 			}
@@ -377,7 +401,10 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				if (outcome.Value.ReincidentWithin1500 || outcome.Value.PassedCleanBeforeDecay)
+				{
 					RaidLogEmit(w.Snap, RaidKey.IncidentDecay, now, RaidHarvLogRows.IncidentDecay(outcome.Value));
+					RaidTally.IncidentDecay(outcome.Value);
+				}
 
 				raidLogDecay.RemoveAt(i);
 			}

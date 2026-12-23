@@ -31,6 +31,7 @@ namespace OpenRA.Mods.CA.Traits
 		void ChoicePart(BbChoicePart part)
 		{
 #if CAMEO_DEV_LOGGING
+			baseBuilder.BbSpikeActive?.PlanMark(0); // DEFENCE-CHOICE-SPLIT-01: every part starts outside the planner's stages
 			baseBuilder.BbSpikeActive?.LeaveStep(part switch
 			{
 				BbChoicePart.List => BbStep.ChoiceList,

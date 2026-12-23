@@ -1192,6 +1192,9 @@ namespace OpenRA.Mods.CA.Traits
 					active = true;
 			}
 
+			// EXP-REF-EARLY-SEARCH-01: one early farther-site step, when no ready refinery took one in this sweep.
+			ExpRefEarlyStep();
+
 			baseBuilder.BbPerfMark(BaseBuilderBotModuleCA.BbPerfMgrQueues);
 
 			// A producer that left FindQueues (disabled or destroyed) must not keep a stale starvation run.
@@ -1261,6 +1264,9 @@ namespace OpenRA.Mods.CA.Traits
 				return true;
 
 			var currentBuilding = queue.AllQueued().FirstOrDefault();
+
+			// EXP-REF-EARLY-SEARCH-01: notes the refinery in production for the early step after the sweep, or names the building the yard waits behind.
+			ExpRefEarlySearch(queue, currentBuilding);
 
 			// REF-LOSS-CANCEL-01 (row ref_loss_cancel_01): with the last refinery lost, the building in production is cancelled so the refinery goes next.
 			if (RefLossCancel(bot, queue, currentBuilding))
@@ -1988,8 +1994,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool FinishReadyPlacement(IBot bot, ProductionQueue queue, ProductionItem currentBuilding, ActorInfo actorInfo,
 			PlugInfo plugInfo, BuildingType type, CPos? location, int actorVariant, string orderString,
-			bool refineryDefers, bool advisedDefense, uint plugHostId, bool plugAcceptedAtOrder, bool preferredIncomplete = false)
+			bool refineryDefers, bool advisedDefense, uint plugHostId, bool plugAcceptedAtOrder, bool preferredIncomplete = false, bool rankedHold = false)
 		{
+			baseBuilder.RefSiteAsk(currentBuilding); // REF-SITE-PROTECT-01: the checks of this visit are this item's (only a waiver reads it)
+
 			// Lane C resumes without advisor credit. The item type controls the veto.
 			var releasedObjective = ResumingReleasedObjective(currentBuilding);
 			if (releasedObjective)
@@ -2013,7 +2021,7 @@ namespace OpenRA.Mods.CA.Traits
 			var objectiveProvider = objectiveLaw as IBotFrontDefenseObjectiveProvider;
 			var objectivePlacement = !releasedObjective && objectiveProvider?.TryGetClaimedFrontDefense(queue.Actor, currentBuilding.Item, out _) == true;
 			var objectivePlan = objectivePlacement ? objectiveLaw.CrawlPlannedFootprintCells : null;
-			var crawlSource = refineryDefers ? (crawlYardChoice ? "expansion_yard" : "native_refinery") :
+			var crawlSource = rankedHold ? "crawl_rank" : refineryDefers ? (crawlYardChoice ? "expansion_yard" : "native_refinery") :
 				lastFrontBackPick != null ? "front_back" : type == BuildingType.Defense ? "defence" :
 				type == BuildingType.BaseCrawl ? "base_crawl" : "native";
 			if (PlaceAnywhereOn && !refineryDefers && plugInfo == null && !objectivePlacement && !releasedObjective && !crawlHoldPlacing)
@@ -2089,6 +2097,15 @@ namespace OpenRA.Mods.CA.Traits
 				else
 				{
 					PlaceAnywhereLog("no_legal_cell", currentBuilding.Item, null, false);
+
+					// REF-SITE-PROTECT-01 (row ref_site_protect_01), the exit: this item's whole-area pass ran to its end with no legal cell while fields are protected.
+					// This one item gets one waiver: it stays READY with its pending state, its next pass runs unprotected and decides. Nothing fails here.
+					if (baseBuilder.RefSiteProtectWaive(currentBuilding))
+					{
+						KeepPendingAnywhere(queue, currentBuilding, type);
+						PlaceAnywhereLog("site_protect_waived", currentBuilding.Item, null, false);
+						return false;
+					}
 				}
 			}
 
@@ -2255,6 +2272,10 @@ namespace OpenRA.Mods.CA.Traits
 					CrawlVariant(actorInfo, actorVariant).TraitInfoOrDefault<BuildingInfo>(), location.Value))
 					return false;
 
+				// REF-SITE-PROTECT-01: the final veto on the footprint actually placed (a building variant or a preferred defence has another shape than the queue item).
+				if (plugInfo == null && baseBuilder.RefSiteFinalVeto(currentBuilding, CrawlVariant(actorInfo, actorVariant), location.Value))
+					return false;
+
 				if (placeAnywhereLastResort)
 					LogCrawlLastResort(currentBuilding.Item, location.Value, releasedObjective);
 
@@ -2275,11 +2296,15 @@ namespace OpenRA.Mods.CA.Traits
 					baseBuilder.CrawlLog.Placed(queue.Actor.ActorID, currentBuilding.Item, actorInfo.TraitInfoOrDefault<PlaceBuildingVariantsInfo>()?.Actors ?? [],
 						location.Value, world.WorldTick);
 
+				// REF-SITE-PROTECT-01: an order sent takes its ground at once, so a second order of this tick cannot take the other last site.
+				baseBuilder.NoteRefSiteOrder(currentBuilding, CrawlVariant(actorInfo, actorVariant), location.Value);
+
 				// REPLAY-HEALTH-LOGGER (F2): the place order is in flight — the intent
 				// emits as PlacementOrdered now; Placed resolves only on actor-lifecycle
 				// proof (the building on the ordered cell / the plug slot occupied), so
 				// the request carries its site and plug type. A builder unit's
 				// BuildOnSite can still land after the item leaves the queue.
+				baseBuilder.NoteRefOrderCell(currentBuilding, location.Value, queue.Actor);
 				baseBuilder.NoteRefineryPlacementOrder(currentBuilding);
 				NotePendingTerminal(queue, currentBuilding, currentBuilding.Item, BotQueueTransitionKind.Placed,
 					BotQueueTransitionReason.None, BotQueueCancellationClass.None,
@@ -2387,6 +2412,7 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			baseBuilder.NotePlacementPlanDev(item.Item, cell, nameof(BuildingType.Refinery), true, false, true); // CRAWL FULL COMMIT S1 (row placement_plan), log only
 #endif
+			baseBuilder.NoteRefOrderCell(item, cell, queue.Actor);
 			baseBuilder.NoteRefineryPlacementOrder(item);
 			NotePendingTerminal(queue, item, item.Item, BotQueueTransitionKind.Placed,
 				BotQueueTransitionReason.None, BotQueueCancellationClass.None, cell, crawl: crawl);
@@ -2651,15 +2677,9 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// Build-order knobs (12.25): the milli multiplier of a building's fraction by its rules-derived category (1000 = none).
-		int FractionMilli(string actorName)
-		{
-			var knobs = baseBuilder.BuildOrderKnobs;
-			if (knobs == null)
-				return BuildOrderKnob.Neutral;
+		int FractionMilli(string actorName) => BotBuildOrderKnobs.FractionMilli(baseBuilder.BuildOrderKnobs, actorName);
 
-			var knob = BuildOrderCategory.KnobFor(knobs.CategoryOf(actorName));
-			return knob == null ? BuildOrderKnob.Neutral : knobs.KnobMilli(knob);
-		}
+		int OrderMilli(string actorName) => BotBuildOrderKnobs.OrderMilli(baseBuilder.BuildOrderKnobs, actorName);
 
 		// Build-order knobs (12.25): the opening's next wanted building, preferred over the fraction table. It runs AFTER the
 		// low-power and refinery priority overrides, so an opening never blocks a power or refinery emergency, and it respects
@@ -3645,7 +3665,7 @@ namespace OpenRA.Mods.CA.Traits
 			return m.SpawnerMinerWanted(pick.Name, baseBuilder.PlannedRefineryCount(), queued) ? pick : null;
 		}
 
-		ActorInfo ChooseWantedRefinery(ProductionQueue queue, IEnumerable<ActorInfo> buildableThings, ActorInfo power)
+		ActorInfo ChooseWantedRefinery(ProductionQueue queue, IEnumerable<ActorInfo> buildableThings, ActorInfo power, bool firstService = false)
 		{
 			// CONSOLIDATE-03 P3: the chain below is the one refinery-want verdict (RefineryWant / RefineryGate); every exit records the gate that held through RefineryHeld.
 			var adequacy = baseBuilder.AdequateReason();
@@ -3668,6 +3688,10 @@ namespace OpenRA.Mods.CA.Traits
 			var minerPick = adequacy == RefineryAdequacy.Met && !handoffWanted ? SpawnerMinerPick(buildableThings) : null;
 			if (minerPick != null)
 				adequacy = RefineryAdequacy.Inadequate;
+
+			if (firstService && adequacy == RefineryAdequacy.Met)
+				adequacy = !baseBuilder.HasCompletedPowerPlant() ? RefineryAdequacy.NoPowerPlant
+					: AIUtils.CountActorByCommonName(baseBuilder.ConstructionYardBuildings) == 0 ? RefineryAdequacy.NoYard : RefineryAdequacy.Inadequate;
 
 			if (adequacy != RefineryAdequacy.Inadequate && !(handoffWanted && adequacy == RefineryAdequacy.Met))
 				return RefineryHeld(RefineryWant.ToGate(adequacy));
@@ -3723,7 +3747,7 @@ namespace OpenRA.Mods.CA.Traits
 				return RefineryHeld(RefineryGate.MaxRefineries);
 
 			// REF-FIELD-02 (row rf_economy_gate): ref1, the first vehicle factory, then ref2; the interval; the bounded first-copy yield.
-			if (RefineryEconomyGateOn && RefineryEconomyHolds(queue, buildableThings))
+			if (RefineryEconomyGateOn && RefineryEconomyHolds(queue, buildableThings, firstService))
 			{
 				// EXP-REF-TXN-01: the interval gate does not hold an expansion yard's own first refinery (its clocks still run as before).
 				if (!handoffWanted)
@@ -3749,7 +3773,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// REF-FIELD-02: true = the refinery pick waits this pass. The rise clock and the yield clock live on the module (shared by its queues).
-		bool RefineryEconomyHolds(ProductionQueue queue, IEnumerable<ActorInfo> buildableThings)
+		bool RefineryEconomyHolds(ProductionQueue queue, IEnumerable<ActorInfo> buildableThings, bool firstService = false)
 		{
 			var now = world.WorldTick;
 			var count = baseBuilder.RefineryCountWithQueued();
@@ -3798,7 +3822,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			// REFINERY-FIRST-01 (row refinery_first_01): a refinery for a reached, unserved field waits neither for the interval nor for the first copies.
-			if (RefineryFirstCA.OutranksEconomy(RefineryFirstDueNow, verdict))
+			if (RefineryFirstCA.OutranksEconomy(RefineryFirstDueNow || firstService, verdict))
 				return false;
 
 			// REF2-FIRST-01 (row ref2_floor): a due ref2 outranks the interval wait only (the first-war-factory wait stays: ref1, war factory, ref2).
@@ -4654,6 +4678,11 @@ namespace OpenRA.Mods.CA.Traits
 			public List<CPos> Cells;
 			public int Cursor;
 			public int Tick;
+
+			// EXP-REF-EARLY-SEARCH-01: what the pass was built for; cells before the cursor were refused before ready; an early pass has a legal cell in the batch at the cursor, or ended without one.
+			public ExpRefEarlySearchCA.Domain Domain;
+			public bool Skipped;
+			public bool Settled;
 		}
 
 		// One pass per (yard, refinery type): a pass of another type or of another yard never shares a cursor.
@@ -4664,7 +4693,7 @@ namespace OpenRA.Mods.CA.Traits
 		internal static CPos? CellOf(Actor actor) => actor?.OccupiesSpace != null ? actor.Location : null;
 
 		CPos? HandoffFartherPlacement(string actorType, bool distanceToBaseIsImportant, Actor producer, uint yardId, CPos yardCell,
-			IReadOnlyCollection<CPos> fieldCells, int radius, out bool wrapped)
+			IReadOnlyCollection<CPos> fieldCells, int radius, out bool wrapped, bool early = false)
 		{
 			wrapped = false;
 			if (radius <= 0 || !world.Map.Rules.Actors.TryGetValue(actorType, out var actorInfo))
@@ -4675,6 +4704,11 @@ namespace OpenRA.Mods.CA.Traits
 				return null;
 
 			var key = (yardId, actorType);
+			fartherStepTick = world.WorldTick;
+			fartherItem = early ? fartherHead : placementItem ?? fartherHead;
+			if (ExpRefEarlySearchOn && fartherScans.TryGetValue(key, out var left) && left.Domain != new ExpRefEarlySearchCA.Domain(fartherItem, yardCell, fieldCells, radius))
+				fartherScans.Remove(key);
+
 			if (!fartherScans.TryGetValue(key, out var scan))
 			{
 				// Full: only the pass that was touched longest ago goes (a yard that died mid-pass); the passes of live yards keep their cursors.
@@ -4691,6 +4725,9 @@ namespace OpenRA.Mods.CA.Traits
 				FartherPrepare(scan, yardCell);
 				return null;
 			}
+
+			if (early && scan.Settled)
+				return null;
 
 			var law = baseBuilder.RefineryLawProvider();
 			var spacing = law != null && law.RefinerySpacingActive;
@@ -4737,6 +4774,13 @@ namespace OpenRA.Mods.CA.Traits
 
 				if (bestRank == 0)
 					break;
+			}
+
+			// EXP-REF-EARLY-SEARCH-01: an early step only moves the pass; a ready refinery that reaches the end of a list with skipped cells starts it again.
+			if (early || (scan.Skipped && !bestServing.HasValue && end >= scan.Cells.Count))
+			{
+				(scan.Cursor, scan.Skipped, scan.Settled) = ExpRefEarlySearchCA.Next(early, bestServing.HasValue, scan.Cursor, end, scan.Cells.Count);
+				return null;
 			}
 
 			if (bestServing.HasValue)
@@ -4786,6 +4830,7 @@ namespace OpenRA.Mods.CA.Traits
 				Near = near,
 				Scored = new List<(long Field, int Yard, CPos Cell)>(),
 				Tick = world.WorldTick,
+				Domain = new ExpRefEarlySearchCA.Domain(fartherItem, yard, fieldCells, radius),
 			};
 		}
 
@@ -5398,6 +5443,12 @@ namespace OpenRA.Mods.CA.Traits
 			return BuildAdvisorLegalCells(actorInfo, bi, distanceToBaseIsImportant, producer, baseCenter, gap);
 		}
 
+		// ALLOC-BOT-REUSE-01 site 1: working memory of one annulus scan, kept between scans. Every scan clears it first, so no answer lives longer than
+		// before. It holds at most one entry per cell of the annulus and its margin. It never leaves BuildAdvisorLegalCells; the returned list is new.
+		readonly Dictionary<CPos, bool> advisorProviders = [];
+		readonly Dictionary<CPos, bool> advisorGapBlocks = [];
+		readonly List<CVec> advisorRing = [];
+
 		List<CPos> BuildAdvisorLegalCells(ActorInfo actorInfo, BuildingInfo bi, bool distanceToBaseIsImportant, Actor producer, CPos baseCenter, int gap)
 		{
 			var legal = new List<CPos>();
@@ -5415,7 +5466,8 @@ namespace OpenRA.Mods.CA.Traits
 				&& !player.PlayerActor.Trait<DeveloperMode>().BuildAnywhere;
 			var footprint = bi.Tiles(CPos.Zero).Select(tile => tile - CPos.Zero).ToArray();
 			var allyBuild = radius?.AllyBuildRadiusEnabled == true;
-			Dictionary<CPos, bool> providers = null;
+			var providers = advisorProviders;
+			providers.Clear();
 			BuildingInfluence influence = null;
 
 			bool AnyProvider(IEnumerable<Actor> actors)
@@ -5436,7 +5488,6 @@ namespace OpenRA.Mods.CA.Traits
 
 			bool ProviderAt(CPos cell)
 			{
-				providers ??= [];
 				if (!providers.TryGetValue(cell, out var available))
 				{
 					influence ??= world.WorldActor.Trait<BuildingInfluence>();
@@ -5463,7 +5514,8 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			// One footprint ring and one blocker lookup per distinct cell for the whole annulus.
-			var ring = new List<CVec>();
+			var ring = advisorRing;
+			ring.Clear();
 			if (PlaceGapOn && !bi.AllowInvalidPlacement && !GapExempt(actorInfo))
 				PlaceGapCA.RingFree(bi.Tiles(CPos.Zero), PlaceGapCA.MinGapCells, cell =>
 				{
@@ -5471,13 +5523,13 @@ namespace OpenRA.Mods.CA.Traits
 					return false;
 				});
 
-			Dictionary<CPos, bool> gapBlocks = null;
+			var gapBlocks = advisorGapBlocks;
+			gapBlocks.Clear();
 			bool RingClear(CPos cell)
 			{
 				foreach (var offset in ring)
 				{
 					var at = new CPos(cell.X + offset.X, cell.Y + offset.Y);
-					gapBlocks ??= [];
 					if (!gapBlocks.TryGetValue(at, out var blocked))
 					{
 						blocked = GapBlockedAt(at);

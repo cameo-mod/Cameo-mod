@@ -63,12 +63,15 @@ namespace OpenRA.Mods.Cameo.Test
 		public void PartOrderQueuesTheOrderBeforeTheRenewal()
 		{
 			var source = RepoFile(Module);
-			var helper = source.IndexOf("void PartOrder(IBot bot, IBotUnitLeases leases, Actor a, Order order, BotLeasePurpose purpose)", StringComparison.Ordinal);
+			Assert.That(source, Does.Contain("BotMissionLease.OrderThenPart(bot.QueueOrder, leases, a, LeaseOwner, order, purpose, Info.PartingLeaseTicks);"));
+
+			var helperSource = RepoFile("OpenRA.Mods.CA/Traits/BotModules/BotMissionLease.cs");
+			var helper = helperSource.IndexOf("public static void OrderThenPart(", StringComparison.Ordinal);
 			Assert.That(helper, Is.GreaterThan(0));
-			var queue = source.IndexOf("bot.QueueOrder(order);", helper, StringComparison.Ordinal);
-			var renew = source.IndexOf("TryClaim(leases, a, LeaseOwner, purpose, Info.PartingLeaseTicks)", helper, StringComparison.Ordinal);
+			var queue = helperSource.IndexOf("queue(order);", helper, StringComparison.Ordinal);
+			var renew = helperSource.IndexOf("BotUnitLeases.TryClaim(leases, actor, owner, purpose, ticks)", helper, StringComparison.Ordinal);
 			Assert.That(queue, Is.GreaterThan(helper));
-			Assert.That(renew, Is.GreaterThan(queue), "the order is queued while the lease is still ours, then the lease is renewed to the parting length");
+			Assert.That(renew, Is.GreaterThan(queue), "the shared helper queues first, then renews the lease");
 		}
 
 		[Test]

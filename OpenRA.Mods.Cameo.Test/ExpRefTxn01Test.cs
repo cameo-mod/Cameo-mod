@@ -156,7 +156,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ExpansionRefineryTxn.Missed(9000, 1000, inTime.Get(1).PlacedTick, 750), Is.False);
 
 			var txn = Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpRefTxn.cs");
-			Assert.That(txn, Does.Contain("if (refineryTxn.Count > 0 && a.Info.HasTraitInfo<RefineryInfo>() && ExpRefTxnOn)"), "the receipt is the own refinery actor");
+			Assert.That(txn, Does.Contain("if (refineryTxn.Count > 0 && CountsAsFieldRefinery(a.Info) && ExpRefTxnOn)"), "the receipt is the own refinery actor, never a main building");
 			Assert.That(txn, Does.Contain("var placed = refineryTxn.NoteReceipt(a.Location, world.WorldTick);"));
 			Assert.That(txn, Does.Not.Contain("lastRefineryCells"), "no radius settlement: a refinery near the site proves nothing");
 			Assert.That(Source("Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs"), Does.Contain(

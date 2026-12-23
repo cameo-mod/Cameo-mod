@@ -32,6 +32,7 @@ namespace OpenRA.Mods.CA.Traits
 			public string Name;
 			public int Since;
 			public bool Issued;
+			public RefineryAnchorClaim? FirstService;
 		}
 
 		readonly List<Entry> pending = [];
@@ -39,6 +40,7 @@ namespace OpenRA.Mods.CA.Traits
 		HashSet<object> current = new(ReferenceEqualityComparer.Instance);
 		readonly Dictionary<string, int> counts = [];
 		readonly Dictionary<string, int> outstanding = [];
+		readonly Dictionary<object, RefineryAnchorClaim> firstService = new(ReferenceEqualityComparer.Instance);
 
 		public static bool IsDepot(bool template, bool repairsUnits, bool groundClient, bool producer, bool armed) =>
 			!producer && !armed && (template || (repairsUnits && groundClient));
@@ -47,9 +49,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		public static string Pool(string name, bool depot) => depot ? "@repair-depot" : name;
 
-		public void Reserve(object order, object queue, string name, int tick)
+		public void Reserve(object order, object queue, string name, int tick, RefineryAnchorClaim? claim = null)
 		{
-			pending.Add(new Entry { Order = order, Queue = queue, Name = name, Since = tick });
+			pending.Add(new Entry { Order = order, Queue = queue, Name = name, Since = tick, FirstService = claim });
 			outstanding[name] = outstanding.GetValueOrDefault(name) + 1;
 		}
 
@@ -109,14 +111,56 @@ namespace OpenRA.Mods.CA.Traits
 				var e = pending[i];
 				if (e.Issued && ReferenceEquals(queue, e.Queue) && name == e.Name)
 				{
+					if (e.FirstService is { } claim)
+						firstService.Add(item, claim);
+
 					Remove(i);
 					return;
 				}
 			}
 		}
 
+		public RefineryAnchorClaim? FirstServiceFor(object item) => firstService.TryGetValue(item, out var claim) ? claim : null;
+
+		public bool FirstServiceHeld(IBotExpansionTargetProvider law, RefineryAnchorClaim wanted)
+		{
+			foreach (var entry in pending)
+				if (entry.FirstService is { } held && law.FirstServiceSameField(held, wanted))
+					return true;
+
+			foreach (var claim in firstService.Values)
+				if (law.FirstServiceSameField(claim, wanted))
+					return true;
+
+			return false;
+		}
+
+		public bool HasQueuedFirstService(Func<RefineryAnchorClaim, bool> eligible)
+		{
+			foreach (var claim in firstService.Values)
+				if (eligible(claim))
+					return true;
+
+			return false;
+		}
+
+		public void BindFirstService(object item, RefineryAnchorClaim claim) => firstService[item] = claim;
+
+		public void ForgetFirstService(object item) => firstService.Remove(item);
+
+		readonly List<object> lostFirstService = [];
+
 		public void Finish(int tick, int grace, Func<object, bool> alive)
 		{
+			lostFirstService.Clear();
+			foreach (var item in firstService.Keys)
+				if (!current.Contains(item))
+					lostFirstService.Add(item);
+
+			foreach (var lost in lostFirstService)
+				firstService.Remove(lost);
+
+			lostFirstService.Clear();
 			for (var i = pending.Count - 1; i >= 0; i--)
 				if (!alive(pending[i].Queue) || (long)tick - pending[i].Since > grace)
 					Remove(i);
@@ -257,12 +301,12 @@ namespace OpenRA.Mods.CA.Traits
 
 		internal void UntrackedStart(Order order) => startLedger.Resolve(order, true, world.WorldTick);
 
-		internal IBotOrderDisposition TrackStart(ProductionQueue queue, ActorInfo info, Order order, IBotOrderDisposition storage)
+		internal IBotOrderDisposition TrackStart(ProductionQueue queue, ActorInfo info, Order order, IBotOrderDisposition storage, RefineryAnchorClaim? firstService = null)
 		{
-			if (StartLimit(info) == int.MaxValue && !TechBuildings.Providers.Contains(info.Name))
+			if (!firstService.HasValue && StartLimit(info) == int.MaxValue && !TechBuildings.Providers.Contains(info.Name))
 				return storage;
 
-			startLedger.Reserve(order, queue, StartKey(info), world.WorldTick);
+			startLedger.Reserve(order, queue, StartKey(info), world.WorldTick, firstService);
 			return new StartObserver(this, storage);
 		}
 	}

@@ -100,7 +100,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var src = RepoFile("OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.InfantryRush.cs");
 			Assert.That(src, Does.Contain("d.Value.Value == \"mpspawn\""));
-			Assert.That(src, Does.Contain("p == Player || Player.IsAlliedWith(p)"), "only own and allied homes are removed; a non-allied home is never read");
+			Assert.That(src, Does.Contain("p == Player || BotTeam.SameTeam(Player, p)"), "only own and allied homes are removed; a non-allied home is never read");
 			Assert.That(src, Does.Contain("Player.Shroud.IsExplored(c)"));
 			Assert.That(src, Does.Match(@"if \(infantryRushStarts != null\)\s+return infantryRushStarts;"), "the public starts are read once");
 			Assert.That(src.Split('\n').Count(l => l.Contains("ActorDefinitions")), Is.EqualTo(1), "one scan of the map actors");

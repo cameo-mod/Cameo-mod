@@ -1735,6 +1735,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (attackerValue >= 0)
 				candidates.RemoveAll(fa => !PassesRiskGate(map.CellContaining(fa.CenterPosition), attackerValue));
 
+			candidates = PowerTargetsOnly(candidates, owner, fa => fa.Info, fa => fa.Owner);
+
 			FrozenActor closest = null;
 			var closestDistance = long.MaxValue;
 			foreach (var fa in candidates)
@@ -1883,6 +1885,9 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				// REPAIR-USE-01: heavily damaged squad members are sent to repair, one squad per tick.
 				RepairSquadPass();
+
+				// DEPLOY-AHEAD-01 (row deploy_ahead_01): before the squads give their orders, so a unit that sets up now is left out of them.
+				DeployAheadPass(bot);
 				BotTickBody(bot);
 			}
 			finally
@@ -1896,6 +1901,7 @@ namespace OpenRA.Mods.CA.Traits
 			// FOCUS-FIRE P0 (A): the tp_visit rows (observation only; nothing happens without the decision sink).
 			TpVisitFlush();
 			FireResponseTick(bot);
+			TerrainStepOffTick(bot);
 
 			// HARASS-LANES S1 (row raid_lanes_pick; switch ON only): the static raid lane sets are built at the first bot ticks, spread before tick 8
 			// (PERF RULE: no spike after tick 10), before any squad of this tick asks for a lane. Returns at once once built.
@@ -2029,6 +2035,8 @@ namespace OpenRA.Mods.CA.Traits
 					visible = visibleBuildings;
 			}
 
+			visible = PowerTargetsOnly(visible, owner, a => a.Info, a => a.Owner);
+
 			// Fogged scans never fall back to actors the bot cannot see; remembered
 			// enemy buildings are offered separately as FrozenActor targets.
 			var picked = FoggedScans
@@ -2060,6 +2068,7 @@ namespace OpenRA.Mods.CA.Traits
 					visible = visibleBuildings;
 			}
 
+			visible = PowerTargetsOnly(visible, owner, a => a.Info, a => a.Owner);
 			var picked = FoggedScans
 				? AggTeamPickVisible(visible, sourceActor, owner)
 				: AggTeamPickVisible(visible, sourceActor, owner) ?? units.Where(IsPreferredEnemyBuilding).ClosestToIgnoringPath(sourceActor.CenterPosition) ?? units.ClosestToIgnoringPath(sourceActor.CenterPosition);
@@ -2087,6 +2096,7 @@ namespace OpenRA.Mods.CA.Traits
 			units = PreferSquadTargets(units, owner, TagsOf);
 			units.RemoveAll(u => !PassesRiskGate(u.Location, attackerValue));
 			var visible = units.Where(IsNotHiddenUnit).ToList();
+			visible = PowerTargetsOnly(visible, owner, a => a.Info, a => a.Owner);
 			var targetPosition = World.Map.CenterOfCell(location);
 			var picked = FoggedScans
 				? visible.ClosestToIgnoringPath(targetPosition)
@@ -2331,10 +2341,20 @@ namespace OpenRA.Mods.CA.Traits
 			if ((!prepositionOn && !requestsOn && !teamAnswersOn && !assistAnswersOn) || !BotPeriod.CarryDue(ref nextPrepositionTick, World.WorldTick, Info.ProtectInterval))
 				return;
 
-			var threat = prepositionOn
-				? SelectPrepositionThreat(threatPredictionProviders.SelectMany(p => p.PredictedThreats),
-					Info.PrepositionMaxEtaTicks, Info.PrepositionMinThreatValue)
-				: null;
+			var scopedGuard = GuardReleaseScopeOn ? GetSquadOfType(SquadCAType.Protection) : null;
+			var scopeActive = GuardReleaseScopeApplies(scopedGuard);
+			BotPredictedThreat? threat = null;
+			if (prepositionOn)
+			{
+				var predictions = threatPredictionProviders.SelectMany(p => p.PredictedThreats);
+				if (scopeActive && !CoreUnderAttackNow)
+				{
+					bool? mayRetask = null;
+					predictions = predictions.Where(t => GuardScopedPrepositionThreat(t, scopedGuard, ref mayRetask));
+				}
+
+				threat = SelectPrepositionThreat(predictions, Info.PrepositionMaxEtaTicks, Info.PrepositionMinThreatValue);
+			}
 
 			// DESIGN 19.12: with a staging provider the live-reaction assignment decides which idle units answer an attack that
 			// aims inside the base, so DF-2's prediction there is an input of that plan (it feeds the provider) and not a second
@@ -2343,9 +2363,9 @@ namespace OpenRA.Mods.CA.Traits
 			if (threat != null && staging != null && staging.Covers(threat.Value.Target))
 				threat = null;
 
-			// An escort request is a standing defence job on the same army_value
-			// scale - but a real incoming attack always outranks a guard job.
-			var request = threat == null ? SelectProtectionRequest() : null;
+			// An eligible prediction outranks a standing request. A scoped guard in
+			// contact or on a live escort keeps its task unless the core is under attack.
+			var request = threat == null ? SelectGuardScopedRequest(scopedGuard) : null;
 
 			// TC-2b: an ally's broadcast defend request is a third channel, below own
 			// threat and own escort. Synthesised as a BotProtectionRequest so rally,
@@ -2541,6 +2561,9 @@ namespace OpenRA.Mods.CA.Traits
 						Player.InternalName, M13ManagerIdentity, key, budget.StartedTick, budget.ExpiresTick, toDraft);
 				}
 			}
+			// TEAM-REPUSH-01 (row guard_draft_sized_01): the draft stops when the guard covers what the channel asks for, times the learned margin (GuardDraft.cs).
+			// Off = every draftable unit of the pool on every pass, as before.
+			toDraft = GuardDraftSized(channel, threat, request, protectSq, draftable, toDraft, emergency);
 			protectSq ??= RegisterNewSquad(bot, SquadCAType.Protection);
 			for (var i = 0; i < toDraft; i++)
 			{
@@ -2551,8 +2574,20 @@ namespace OpenRA.Mods.CA.Traits
 				DutyMapClaim(ArmyDuty.OwnBaseDefend, DutyHold.NoSeq, false, u);
 			}
 
+			// DEV only: one row per pass that took units, with the channel, its publisher and the value it carried (the claim rows say "protect_request" on every channel).
+			LedgerDraft(channel.ToString(), threat, request, allyDefendAnswer == null ? null : CoalitionFold.ParticipantKey(allyDefendAnswer),
+				allyAssistAssignment == null ? null : allyAssistAssignment.RequesterId ?? "#" + allyAssistAssignment.RequesterClientIndex, protectSq.Units.Count, draftable.Take(toDraft));
+
 			if (!protectSq.IsValid)
 				return;
+
+			if (GuardReleaseScopeOn)
+			{
+				if (channel is PrepositionChannelCA.Threat or PrepositionChannelCA.Request)
+					NoteGuardReleasePreposition(protectSq, threat, request);
+				else if (HasGuardReleaseScope(protectSq))
+					ClearGuardReleaseScope();
+			}
 
 			protectionRally = rally;
 
@@ -2786,6 +2821,9 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var squad = Squads.FirstOrDefault(s => s.Type == SquadCAType.Harass && s.Units.Any(u => u.Actor.Info.Name == unit.Actor.Info.Name))
 				?? RegisterNewSquad(bot, SquadCAType.Harass);
+			if (HitAndRun02On)
+				squad = HitRaidFill(Squads.Where(s => s.Type == SquadCAType.Harass && s.Units.Any(u => u.Actor.Info.Name == unit.Actor.Info.Name)), squad);
+
 			squad.Units.Add(unit);
 			LedgerClaim(ArmyDuty.Raid, nameof(AddToHarassSquad), "harass_squad", new[] { unit });
 			DutyMapClaim(ArmyDuty.Raid, DutyHold.NoSeq, false, unit);
@@ -2885,6 +2923,7 @@ namespace OpenRA.Mods.CA.Traits
 			protectSq.Units.Clear();
 			protectSq.ProtectAnchor = null;
 			protectSq.ProtectAnchorIsField = false;
+			ClearGuardReleaseScope();
 			protectionRally = null;
 			protectionHoldUntilTick = -1;
 			protectionQuietSinceTick = -1;
@@ -3493,6 +3532,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			CleanSquads();
 			ReconcileSquadLeases();
+			LedgerCensus(); // DEV only: joins and leaves per squad type that no ledger hook saw, deaths included (DutyLedger.cs)
 
 			activeUnits.RemoveAll(unitCannotBeOrdered);
 			unitsHangingAroundTheBase.RemoveAll(u => unitCannotBeOrdered(u.Actor));
@@ -3597,6 +3637,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			// V07 tl_defend_team: every teammate answers the team alarm of an attacked ally (free of work with the switch off).
 			TeamDefendTick(bot);
+
+			// SMART-B1-DEFENCE-WON-01: the leader watches the alarm in hand (free of work with the switch off).
+			DefenceWonWatch();
 
 			var urgentDispatched = Info.AttackLivenessEnabled && TryM13UrgentAttack(bot);
 			if (!urgentDispatched && --minAttackForceDelayTicks <= 0)
@@ -3925,6 +3968,9 @@ namespace OpenRA.Mods.CA.Traits
 			var openSquads = guerrillas.Where(s => s.Units.Count < Info.MaxGuerrillaSize);
 			// HARASS-CAP-01 (tl_harass_min): fill the biggest open squad first so a raid reaches its minimum sooner (off = the smallest first, as before).
 			var open = HarassMinOn ? openSquads.MaxByOrDefault(s => s.Units.Count) : openSquads.MinByOrDefault(s => s.Units.Count);
+			if (HitAndRun02On)
+				open = HitRaidFill(openSquads, open);
+
 			if (open != null)
 				return open;
 
@@ -4914,6 +4960,7 @@ namespace OpenRA.Mods.CA.Traits
 			// CONSOLIDATE-02 Q3 (sq_defend_arbiter): the draft is sized by the arbiter (P0/P1) instead of the whole pool (X7).
 			var victim = protectOwnVictim;
 			protectOwnVictim = null;
+			NoteGuardReleaseHit(protectSq, victim, replace: true);
 			if (ProtectLeashOn)
 				protectSq.ProtectAnchor = ProtectAnchorCell(victim, attacker);
 
@@ -5015,6 +5062,7 @@ namespace OpenRA.Mods.CA.Traits
 		void IBotRespondToAttack.RespondToAttack(IBot bot, Actor self, AttackInfo e)
 		{
 			RespondToAssetAttack(self, e);
+			NoteTerrainHurt(self, e);
 
 			// REPAIR-USE-01: a hit releases every unit the repair queue holds, harvesters too and with squad fire off as well.
 			// A repair is a negative damage event and is not a hit; nor is terrain, own or allied damage. A unit whose health falls still leaves (RepairDispatch.Judge).

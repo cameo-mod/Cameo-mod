@@ -202,7 +202,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			const string Logic = "mods/CA/Traits/BotModules/BotModuleLogic/";
 			var rank = Source(Logic + "BaseBuilderQueueManagerCA.CrawlNowaste.cs");
-			Assert.That(rank, Does.Contain("var spread = frame != null && CrawlSpreadApplies(actor, refinery, depot);"));
+			Assert.That(rank, Does.Contain("var spread = !holdRank && frame != null && CrawlSpreadApplies(actor, refinery, depot);"));
 			Assert.That(rank, Does.Contain("if (!depot && !spread && !LostHere(winner.Value) && frame != null &&"), "no early win of the first cell with any gain");
 			Assert.That(rank, Does.Contain("if (spread)\n\t\t\t{\n\t\t\t\tvar more = CrawlSpreadStep("));
 

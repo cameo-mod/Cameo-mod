@@ -39,6 +39,8 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			public SquadCA Squad;
 			public TeamLeadGatherStateCA Gather;
+			public GroundUnitsAttackMoveStateCA March;
+			public UnseenPlan Unseen;
 			public Dictionary<uint, (DutyHold Hold, object Squad)> GatherDuties;
 			public Actor Victim;
 			public Actor Attacker;
@@ -175,7 +177,10 @@ namespace OpenRA.Mods.CA.Traits
 			var remembered = visibleShotMemory?.Read(Player, hit.Attacker, World.WorldTick);
 			var squad = SquadFireRulesCA.FirstValidOwner(Squads, s => s.IsValid, s => s.Units.Any(u => u.Actor == unit));
 			var key = (object)squad ?? unit;
-			if (fireResponses.ContainsKey(key) || (squad != null && !FireMayInterrupt(squad)))
+			// SMART-B2: a marching squad answers an unseen shooter too; a seen one is its own state's work.
+			var unseen = attacker == null && SquadFireUnseenOn;
+			var march = unseen ? squad?.FuzzyStateMachine?.CurrentState as GroundUnitsAttackMoveStateCA : null;
+			if (fireResponses.ContainsKey(key) || (squad != null && march == null && !FireMayInterrupt(squad)))
 				return false;
 
 			var pool = squad == null;
@@ -209,9 +214,19 @@ namespace OpenRA.Mods.CA.Traits
 				value += UnitValue(member.Actor);
 
 			var engage = SquadFireRulesCA.Engage(attacker != null, threatKnown, value, defence, choice);
+			var plan = unseen ? PlanUnseen(unit, hit, remembered?.Cell, squad, members, value, choice, march != null) : default;
+			var unseenHit = new UnseenHit(attacker == null ? hit.Attacker : null, remembered?.Tick ?? -1, plan);
+			if (march != null && plan.Step is UnseenStep.MarchOn or UnseenStep.Home)
+			{
+				march.EndRejoin(squad, RejoinExit.StateLeft);
+				UnseenMarch(squad, unit, new SquadFireHit(hitTick, null, hit.Damage.Value), plan, defence, unseenHit);
+				return false;
+			}
+
+			engage |= plan.Step == UnseenStep.Attack;
 			var response = new FireResponse
 			{
-				Squad = squad, Gather = squad?.FuzzyStateMachine?.CurrentState as TeamLeadGatherStateCA,
+				Squad = squad, Gather = squad?.FuzzyStateMachine?.CurrentState as TeamLeadGatherStateCA, March = march, Unseen = plan,
 				Victim = unit, Attacker = attacker, HitTick = hitTick, Start = now,
 				Expiry = now + FireKnob(FireCooldownKey, Info.SquadFireCooldownTicks, 25, 1500),
 				Members = members, Engage = engage,
@@ -223,7 +238,7 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var member in members)
 			{
 				var id = member.Actor.ActorID;
-				if (response.Gather != null && dutyMap.TryGetValue(id, out var previous) && !DutyStale(member.Actor, previous))
+				if ((response.Gather != null || march != null) && dutyMap.TryGetValue(id, out var previous) && !DutyStale(member.Actor, previous))
 					(response.GatherDuties ??= new()).Add(id, previous);
 
 				fireUnits.Add(member.Actor, response);
@@ -232,7 +247,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// Pool units remain discoverable for defence, whose higher duty can take them.
 			SquadFireLog(new SquadFireHit(hitTick, attacker, hit.Damage.Value), unit, squad, attacker != null,
-				engage ? "engage" : "retreat", attacker == null ? 0 : SquadFireObservedRangeCells(attacker), defence);
+				engage ? "engage" : "retreat", attacker == null ? 0 : SquadFireObservedRangeCells(attacker), defence, unseenHit);
 			RunFireResponse(bot, response, leases);
 			return true;
 		}
@@ -275,7 +290,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var visible = FireVisible(response.Attacker);
 			var target = visible ? response.Attacker : null;
-			var range = visible && !response.Engage ? SquadFireObservedRangeCells(target) : 0;
+			var range = visible && !response.Engage ? SquadFireObservedRangeCells(target) : response.Unseen.Step == UnseenStep.Avoid ? response.Unseen.Reach : 0;
 			var count = Math.Min(FireResponseOrdersPerVisit, response.Members.Length);
 			for (var i = 0; i < count; i++)
 			{
@@ -296,11 +311,23 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 				}
 
+				// The step is done: the response ends on its next visit, and the next hit gets a new decision.
+				if (!first && SquadFireUnseenCA.Done(response.Unseen.Step, actor.Location, response.Unseen.Place, response.Unseen.Reach, response.March != null))
+				{
+					if (Info.SquadFireRejoin && response.March != null)
+						BeginRejoin(response, actor.Location);
+
+					response.Expiry = World.WorldTick;
+					return;
+				}
+
 				if (response.Engage)
 				{
 					var attack = CanFireAt(actor, target) ? target : OtherFireTarget(actor);
 					if (attack != null)
 						FireOrder(bot, response, actor, "Attack", Target.FromActor(attack));
+					else if (response.Unseen is { Step: UnseenStep.Attack, Place: CPos shot } && UnseenReaches(actor, shot))
+						FireOrder(bot, response, actor, "AttackMove", Target.FromCell(World, shot));
 					else
 						ReturnFireMember(response, member);
 
@@ -318,7 +345,7 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 				var observed = target?.Location ?? (World.WorldTick - response.ObservedShotTick <= VisibleShotMemory.MaxAgeTicks ? response.ObservedShot : null);
-				var cell = SquadFireRetreat(actor, observed, range, response.RetreatStep);
+				var cell = SquadFireRetreat(actor, observed, range, response.RetreatStep, response.Unseen.Step == UnseenStep.Join ? response.Unseen.Place : null);
 				if (cell.HasValue)
 					FireOrder(bot, response, actor, "Move", Target.FromCell(World, cell.Value));
 				else
@@ -341,10 +368,14 @@ namespace OpenRA.Mods.CA.Traits
 		void EndFireResponse(object key, FireResponse response)
 		{
 			fireResponses.Remove(key);
+			SquadFireUnseenEnd(response);
 			var gatherMembers = response.Gather == null ? null : response.Squad.Units.Select(member => member.Actor).ToHashSet();
 			foreach (var member in response.Members)
 				if (fireUnits.TryGetValue(member.Actor, out var owner) && owner == response)
 					ReleaseFireMember(response, member.Actor, gatherMembers);
+
+			// The march gives its orders again.
+			response.March?.ForgetMarchOrders();
 		}
 
 		bool DetachFireMember(Actor unit)
@@ -369,6 +400,15 @@ namespace OpenRA.Mods.CA.Traits
 			dutyMap.Remove(id);
 			var squad = response.Squad;
 			var gather = response.Gather;
+			if (response.March != null)
+			{
+				// The unit marches on with its squad and the duty it had.
+				if (response.GatherDuties != null && response.GatherDuties.TryGetValue(id, out var marched) && !DutyStale(unit, marched))
+					dutyMap[id] = marched;
+
+				return true;
+			}
+
 			if (gather == null || !gather.CanResumeAfterFire || !TeamLeadOn
 				|| !ReferenceEquals(squad?.FuzzyStateMachine?.CurrentState, gather)
 				|| unitCannotBeOrdered(unit) || BotUnitLeases.IsClaimedByOther(BotUnitLeases.Of(Player), unit, LeaseOwner)
@@ -393,14 +433,14 @@ namespace OpenRA.Mods.CA.Traits
 			return (length + 1023) / 1024;
 		}
 
-		CPos? SquadFireRetreat(Actor victim, CPos? observedSource, int range, int learnedStep)
+		CPos? SquadFireRetreat(Actor victim, CPos? observedSource, int range, int learnedStep, CPos? friend = null)
 		{
+			var home = friend ?? Player.HomeLocation;
 			var mobile = victim.TraitOrDefault<Mobile>();
 			if (mobile == null)
-				return victim.TraitsImplementing<IMove>().Any() && World.Map.Contains(Player.HomeLocation) ? Player.HomeLocation : null;
+				return victim.TraitsImplementing<IMove>().Any() && World.Map.Contains(home) ? home : null;
 
 			var from = victim.Location;
-			var home = Player.HomeLocation;
 			var distance = observedSource == null ? learnedStep : Math.Max(learnedStep, range + 1);
 			var choices = new List<SquadFireRulesCA.Candidate>(24);
 			for (var radius = distance; radius >= 1; radius = radius > learnedStep ? learnedStep : radius / 2)
@@ -434,7 +474,7 @@ namespace OpenRA.Mods.CA.Traits
 				&& mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, from, home) ? home : null;
 		}
 
-		void SquadFireLog(SquadFireHit hit, Actor victim, SquadCA squad, bool visible, string decision, int range, int threat)
+		void SquadFireLog(SquadFireHit hit, Actor victim, SquadCA squad, bool visible, string decision, int range, int threat, UnseenHit unseen)
 		{
 #if CAMEO_DEV_LOGGING
 			if (!DecisionLogOn)
@@ -447,6 +487,11 @@ namespace OpenRA.Mods.CA.Traits
 				.Str("provenance", visible ? "visible_at_decision" : "unknown")
 				.Str("decision", decision).Int("observed_range_cells", visible ? range : -1)
 				.Int("observed_threat", threat).Int("damage", hit.Damage);
+			if (unseen.Shooter != null)
+				row.Str("unseen", unseen.Shooter.IsDead ? "dead" : !unseen.Shooter.IsInWorld ? "gone" : unseen.SeenTick >= 0 ? "reveal_ended" : "hidden")
+					.Int("seen_tick", unseen.SeenTick).Str("step", unseen.Plan.Step.ToString()).Int("loss_percent", unseen.Plan.Loss)
+					.Int("stepped_out", unseen.Plan.Step is UnseenStep.Avoid or UnseenStep.Join ? 1 : 0)
+					.Int("place_x", unseen.Plan.Place?.X ?? -1).Int("place_y", unseen.Plan.Place?.Y ?? -1);
 			if (visible)
 				row.Long("attacker_id", hit.Attacker.ActorID).Str("attacker_type", hit.Attacker.Info.Name)
 					.Int("attacker_x", hit.Attacker.Location.X).Int("attacker_y", hit.Attacker.Location.Y);

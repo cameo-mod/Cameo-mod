@@ -131,7 +131,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return null;
 
 			var now = world.WorldTick;
-			return new McvSafeContext(policy, now, McvZones(policy, now), initialCells.Count > 0 ? initialCells.Values.Max() : 0);
+			return new McvSafeContext(policy, now, McvZones(policy, now), FieldWorthMax());
 		}
 
 		int McvWeaponRangeCells(ActorInfo info)
@@ -193,7 +193,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				mcvStarts ??= world.Map.ActorDefinitions.Where(d => d.Value.Value == "mpspawn")
 					.Select(d => new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value).ToList();
-				var homes = world.Players.Where(p => p == player || player.IsAlliedWith(p)).Select(p => p.HomeLocation);
+				var homes = world.Players.Where(p => p == player || BotTeam.SameTeam(player, p)).Select(p => p.HomeLocation);
 				foreach (var start in ArmyStagingEval.EnemySpawnCandidates(mcvStarts, homes, policy.McvSafeParam(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvSpawnMatchCells))))
 				{
 					if (!world.Map.Contains(start) || player.Shroud.IsExplored(start))
@@ -228,7 +228,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				mcvStarts ??= world.Map.ActorDefinitions.Where(d => d.Value.Value == "mpspawn")
 					.Select(d => new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value).ToList();
-				var homes = world.Players.Where(p => p == player || player.IsAlliedWith(p)).Select(p => p.HomeLocation);
+				var homes = world.Players.Where(p => p == player || BotTeam.SameTeam(player, p)).Select(p => p.HomeLocation);
 				var matchCells = ctx.P(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvSpawnMatchCells));
 				var candidates = ArmyStagingEval.EnemySpawnCandidates(mcvStarts, homes, matchCells);
 

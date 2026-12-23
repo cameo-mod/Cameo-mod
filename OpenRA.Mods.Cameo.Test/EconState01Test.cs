@@ -242,7 +242,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(pipeline, Does.Contain("EconGrowthOpen = EconGrowthOpen(),"));
 			Assert.That(pipeline, Does.Contain("rescued = rescue != null && rescue.Value.Stage != BaseBuildStage.S2ExpansionRefinery && rescue.Value.Stage != BaseBuildStage.S5CoreOnce;"),
 				"neither the MCV prerequisite want nor a first copy spends the token");
-			var admitted = pipeline.IndexOf("if (!AdmitPlanned(bot, queue, item))", StringComparison.Ordinal);
+			var admitted = pipeline.IndexOf("if (!AdmitPlanned(bot, queue, item, pickStage, snapshot.DefenceThreatSeen, pickCandidate != null && pickCandidate != pickName))", StringComparison.Ordinal);
 			var spent = pipeline.IndexOf("EconGrowthStarted(item, pickStage, rescued);", StringComparison.Ordinal);
 			Assert.That(spent, Is.GreaterThan(admitted), "the token is spent only after the order went out (the planner's tests stay side-effect free)");
 

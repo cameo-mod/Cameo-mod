@@ -107,9 +107,36 @@ namespace OpenRA.Mods.CA.Traits
 		void NotifyQueued(string actorName);
 	}
 
+	// Optional extension of the selected build-order provider. Classic and older providers need no implementation.
+	public interface IBotBuildRoleWeights
+	{
+		int RoleWeightMilli(string category);
+	}
+
 	/// <summary>Consumer helpers: the first enabled provider answers.</summary>
 	public static class BotBuildOrderKnobs
 	{
+		// The share cap: a learned role weight raises it and never lowers it, so it closes no choice that is open without it (queues always busy).
+		internal static int FractionMilli(IBotBuildOrderKnobs knobs, string actorName) => RoleScaledMilli(knobs, actorName, BuildOrderKnob.Neutral);
+
+		// The first-copy order: the whole role weight.
+		internal static int OrderMilli(IBotBuildOrderKnobs knobs, string actorName) => RoleScaledMilli(knobs, actorName, 0);
+
+		static int RoleScaledMilli(IBotBuildOrderKnobs knobs, string actorName, int roleFloor)
+		{
+			if (knobs == null)
+				return BuildOrderKnob.Neutral;
+
+			var category = knobs.CategoryOf(actorName);
+			var knob = BuildOrderCategory.KnobFor(category);
+			if (knob == null)
+				return BuildOrderKnob.Neutral;
+
+			var milli = knobs.KnobMilli(knob);
+			var roleWeight = (knobs as IBotBuildRoleWeights)?.RoleWeightMilli(category) ?? BuildOrderKnob.Neutral;
+			return Scale(milli, System.Math.Max(roleWeight, roleFloor));
+		}
+
 		public static IBotBuildOrderKnobs FirstEnabled(this IBotBuildOrderKnobs[] providers)
 		{
 			if (providers != null)

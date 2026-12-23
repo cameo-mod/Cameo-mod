@@ -17,6 +17,9 @@
 // 4. A deployed miner with no resource cell in reach packs up when such a field exists.
 // Resources are read through FallbackResourceLayer (the team's ore belief while row fog_resource_sites is armed), threat through the team's memory.
 // It orders one thing itself: DeployTransform on an own deployed miner (step 4). Off = everything as before.
+// SLAVE-MINER-SPREAD-01 (row slave_miner_spread_01; USER: more miners next to the resources, nearest field first): a field takes one miner for every
+// SlaveMinerCellsPerMiner resource cells. It is full, not "served", when that many refineries stand at it or miners head for it. A held goal keeps the
+// number it was chosen with, so a field that shrinks or regrows does not move a driving miner to and fro. Off = one refinery fills a field, as above.
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
@@ -107,30 +110,109 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					.ThenBy(s => s.Cell.Y).ThenBy(s => s.Cell.X).ToList();
 			}
 
+			/// <summary>SLAVE-MINER-SPREAD-01: the refineries a field of this many resource cells takes.</summary>
+			public static int Capacity(int cells, int cellsPerMiner) => Math.Max(1, (cells + Math.Max(1, cellsPerMiner) - 1) / Math.Max(1, cellsPerMiner));
+
+			/// <summary>SLAVE-MINER-SPREAD-01: true while the footprint at cell shares no cell with the taken ones.</summary>
+			public static bool Clear(IReadOnlyList<CVec> footprint, CPos cell, IReadOnlySet<CPos> taken)
+			{
+				for (var i = 0; i < footprint.Count; i++)
+					if (taken.Contains(cell + footprint[i]))
+						return false;
+
+				return true;
+			}
+
 			/// <summary>The field to take: the lowest tier that has a reachable field; in it the shortest travel among the first `probes` reachable fields in straight-line order.
 			/// travel answers null for a field the miner cannot use; after `calls` calls the search ends. -1 = none.</summary>
 			public static int Nearest(IReadOnlyList<(int Tier, int StraightSquared)> fields, Func<int, int?> travel, int probes, int calls)
 			{
-				var best = -1;
-				var bestTravel = int.MaxValue;
-				var reached = 0;
-				foreach (var i in Enumerable.Range(0, fields.Count).OrderBy(k => fields[k].Tier).ThenBy(k => fields[k].StraightSquared).ThenBy(k => k))
+				var scan = new FieldScan(fields, probes, calls);
+				while (scan.Step(travel))
 				{
-					if (calls-- <= 0 || (best >= 0 && (fields[i].Tier > fields[best].Tier || reached >= probes)))
-						break;
-
-					if (travel(i) is not int t)
-						continue;
-
-					reached++;
-					if (t < bestTravel)
-					{
-						best = i;
-						bestTravel = t;
-					}
 				}
 
-				return best;
+				return scan.Best;
+			}
+
+			/// <summary>SLAVE-MINER-SEARCH-LIMIT-01: the choice of Nearest, one candidate field at a time.</summary>
+			public sealed class FieldScan
+			{
+				readonly IReadOnlyList<(int Tier, int StraightSquared)> fields;
+				readonly int[] order;
+				readonly int probes;
+				int calls;
+				int next;
+				int reached;
+				int bestTravel = int.MaxValue;
+
+				public FieldScan(IReadOnlyList<(int Tier, int StraightSquared)> fields, int probes, int calls)
+				{
+					this.fields = fields;
+					this.probes = probes;
+					this.calls = calls;
+					order = Enumerable.Range(0, fields.Count).OrderBy(k => fields[k].Tier).ThenBy(k => fields[k].StraightSquared).ThenBy(k => k).ToArray();
+				}
+
+				public int Best { get; private set; } = -1;
+
+				public bool Done => next >= order.Length || calls <= 0 || (Best >= 0 && (fields[order[next]].Tier > fields[Best].Tier || reached >= probes));
+
+				/// <summary>Asks travel for at most one field. False = the search has ended and Best holds its answer.</summary>
+				public bool Step(Func<int, int?> travel)
+				{
+					if (Done)
+						return false;
+
+					var i = order[next++];
+					calls--;
+					if (travel(i) is int t)
+					{
+						reached++;
+						if (t < bestTravel)
+						{
+							Best = i;
+							bestTravel = t;
+						}
+					}
+
+					return !Done;
+				}
+			}
+
+			/// <summary>SLAVE-MINER-SEARCH-LIMIT-01: one miner waiting for its search.</summary>
+			public readonly record struct Waiting(uint Id, bool Deployed, string Reason, int Since);
+
+			/// <summary>SLAVE-MINER-SEARCH-LIMIT-01: first come, first served. A miner that asks again keeps its place.</summary>
+			public sealed class MinerQueue
+			{
+				readonly List<Waiting> waiting = new();
+
+				public int Count => waiting.Count;
+
+				public bool Add(uint id, bool deployed, string reason, int tick)
+				{
+					foreach (var w in waiting)
+						if (w.Id == id)
+							return false;
+
+					waiting.Add(new Waiting(id, deployed, reason, tick));
+					return true;
+				}
+
+				public bool TryPeek(out Waiting first)
+				{
+					first = waiting.Count > 0 ? waiting[0] : default;
+					return waiting.Count > 0;
+				}
+
+				public void Pop()
+				{
+					if (waiting.Count > 0)
+						waiting.RemoveAt(0);
+				}
+
+				public void Clear() => waiting.Clear();
 			}
 		}
 
@@ -144,17 +226,51 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public CPos Centre;
 			public CPos Cell;
 			public int Asks;
+			public int Capacity;
+			public CVec[] Footprint;
 		}
 
 		readonly Dictionary<uint, MinerGoal> minerGoals = new();
 		readonly Dictionary<uint, int> minerRetryAt = new();
 		readonly Dictionary<int, int> minerBlockedUntil = new();
 		readonly HashSet<uint> minerSeenDeployed = new();
+
+		// SLAVE-MINER-SEARCH-LIMIT-01: one candidate field of one miner per player per module visit, the longest waiting miner first.
+		readonly SlaveMinerSite.MinerQueue minerQueue = new();
+		readonly RaidRoute.SearchBudget minerSearchBudget = new();
+		readonly HashSet<uint> minerFieldReady = new();
+		MinerSearch minerSearch;
+
+		/// <summary>The search of the queue's first miner, held between ticks.</summary>
+		sealed class MinerSearch
+		{
+			public uint Id;
+			public bool Deployed;
+			public string Reason;
+			public int Since;
+			public int Started;
+			public ActorInfo Into;
+			public BuildingInfo Building;
+			public CVec Offset;
+			public CVec[] Footprint;
+			public List<(int Field, CPos Centre, int Tier, int StraightSquared, int Capacity)> Fields;
+			public readonly Dictionary<int, (CPos Cell, int Travel)> Cells = new();
+			public SlaveMinerSite.FieldScan Scan;
+			public int Looked;
+		}
+
 		IBotPlacementVeto[] minerVetoes;
 		int minerNextCheckTick;
 		AblationLatch ablateSlaveMiner; // ABLATE-01 hook slave_miner_field_01 (DEV provider only; release = on): off = the MCV rules drive the miner, as before
+		AblationLatch ablateSlaveMinerSpread; // ABLATE-01 hook slave_miner_spread_01: off = one refinery fills a field
 
 		bool SlaveMinerOn => Info.SlaveMinerField && !ablateSlaveMiner.Off(player, AblationIds.SlaveMinerField01);
+
+		bool SlaveMinerSpreadOn => Info.SlaveMinerSpread && !ablateSlaveMinerSpread.Off(player, AblationIds.SlaveMinerSpread01);
+
+		int SlaveMinerCapacity(int cells) => SlaveMinerSpreadOn
+			? SlaveMinerSite.Capacity(cells, RefineryLearn.Resolve(RefineryKnobs, "slave_miner.cells_per_miner", Info.SlaveMinerCellsPerMiner, 10, 200))
+			: 1;
 
 		int SlaveMinerReach => RefineryLearn.Resolve(RefineryKnobs, "slave_miner.reach_cells", Info.SlaveMinerReachCells, 3, 12);
 
@@ -199,27 +315,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
-			var travel = -1;
 			if (goal == null)
 			{
-				if ((minerRetryAt.TryGetValue(id, out var retry) && tick < retry) || (goal = ChooseMinerField(mcv, mobile, into, building, offset, footprint, safe, out travel)) == null)
-				{
-					if (!minerRetryAt.TryGetValue(id, out var next) || tick >= next)
-					{
-						minerRetryAt[id] = tick + Math.Max(1, Info.SlaveMinerCheckTicks);
-						RecordMinerGoal(mcv, -1, mcv.Location, -1, "none", tick);
-					}
+				// SLAVE-MINER-SEARCH-LIMIT-01: the ask never searches. The miner joins the queue (or keeps its place in it); the module visit searches for the
+				// miner that waits longest, and a later ask finds the goal.
+				if (!(minerRetryAt.TryGetValue(id, out var retry) && tick < retry))
+					minerQueue.Add(id, false, reason, tick);
 
-					// With no field and an armed enemy in view, leave for the base instead of standing beside it.
-					if (safe != null && baseCenter.HasValue && McvNearestVisibleThreatCells(mcv, safe.P(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvAbortThreatCells))) >= 0)
-						return BotMcvPlan.Retreat(baseCenter.Value);
+				// With no field and an armed enemy in view, leave for the base at once instead of standing beside it; the search goes on.
+				if (safe != null && baseCenter.HasValue && McvNearestVisibleThreatCells(mcv, safe.P(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvAbortThreatCells))) >= 0)
+					return BotMcvPlan.Retreat(baseCenter.Value);
 
-					return BotMcvPlan.Deferred();
-				}
-
-				minerGoals[id] = goal;
-				minerRetryAt.Remove(id);
-				RecordMinerGoal(mcv, goal.Field, goal.Cell, travel, reason, tick);
+				return BotMcvPlan.Deferred();
 			}
 
 			var via = ImmutableArray<CPos>.Empty;
@@ -246,13 +353,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>Why the held goal ends, or null to keep it. An idle miner that was asked more often than McvMaxSiteHandouts without deploying gives the field up.</summary>
 		string MinerGoalEnds(Actor mcv, MinerGoal goal, McvSafeContext safe)
 		{
-			if (MinerFieldBlocked(goal.Field) || (safe != null && McvSafePolicyCA.InZone(goal.Centre, safe.Zones, safe.Now)))
+			// SLAVE-MINER-SPREAD-01: miners share a field, so another one's failed try (minerBlockedUntil) must not end this goal; only a park does.
+			// A miner that blocks a field drops its own goal in the same step.
+			if ((SlaveMinerSpreadOn ? MinerFieldParked(goal.Field) : MinerFieldBlocked(goal.Field)) || (safe != null && McvSafePolicyCA.InZone(goal.Centre, safe.Zones, safe.Now)))
 				return "unsafe";
 
 			if (MinerOre(goal.Centre, Info.SlaveMinerSiteRadiusCells).Count == 0)
 				return "empty";
 
-			if (MinerFieldServed(goal.Centre, mcv.ActorID))
+			if (MinerFieldServed(goal.Centre, goal.Capacity, mcv.ActorID))
 				return "served";
 
 			if (mcv.IsIdle && ++goal.Asks > Info.McvMaxSiteHandouts)
@@ -264,32 +373,36 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return null;
 		}
 
-		bool MinerFieldBlocked(int field)
-		{
-			var tick = world.WorldTick;
-			return (parkedUntil.TryGetValue(field, out var parked) && tick < parked) || (minerBlockedUntil.TryGetValue(field, out var blocked) && tick < blocked);
-		}
+		bool MinerFieldParked(int field) => parkedUntil.TryGetValue(field, out var parked) && world.WorldTick < parked;
 
-		/// <summary>A refinery of this player or an ally within ClaimRadiusCells (a deployed miner is one), or another own miner already on the way there.</summary>
-		bool MinerFieldServed(CPos centre, uint except)
+		bool MinerFieldBlocked(int field) => MinerFieldParked(field) || (minerBlockedUntil.TryGetValue(field, out var blocked) && world.WorldTick < blocked);
+
+		/// <summary>True when `capacity` refineries are at the field: those of this player or an ally within ClaimRadiusCells (a deployed miner is one) and
+		/// the other own miners already on the way there. SLAVE-MINER-SPREAD-01 also counts a refinery within the deploy search square, where the next miner stands.</summary>
+		bool MinerFieldServed(CPos centre, int capacity, uint except)
 		{
 			var limit = Info.ClaimRadiusCells * Info.ClaimRadiusCells;
+			var square = SlaveMinerSpreadOn ? Info.SlaveMinerSiteRadiusCells : -1;
+			var count = 0;
 			foreach (var a in world.ActorsHavingTrait<Refinery>())
-				if (a.ActorID != except && !a.IsDead && a.IsInWorld && player.IsAlliedWith(a.Owner) && (a.Location - centre).LengthSquared <= limit)
+				if (a.ActorID != except && !a.IsDead && a.IsInWorld && player.IsAlliedWith(a.Owner) && CountsAsFieldRefinery(a.Info)
+					&& ((a.Location - centre).LengthSquared <= limit || Math.Max(Math.Abs(a.Location.X - centre.X), Math.Abs(a.Location.Y - centre.Y)) <= square)
+					&& ++count >= capacity)
 					return true;
 
 			foreach (var other in minerGoals)
-				if (other.Key != except && (other.Value.Centre - centre).LengthSquared <= limit && world.GetActorById(other.Key) is { IsDead: false, IsInWorld: true })
+				if (other.Key != except && (other.Value.Centre - centre).LengthSquared <= limit && world.GetActorById(other.Key) is { IsDead: false, IsInWorld: true }
+					&& ++count >= capacity)
 					return true;
 
 			return false;
 		}
 
-		/// <summary>The fields a miner may take now: resources left, not blocked, outside every enemy zone, no remembered threat, served by nobody.
+		/// <summary>The fields a miner may take now: resources left, not blocked, outside every enemy zone, no remembered threat, not full.
 		/// Tier 0 = own half of the map, 1 = enemy half.</summary>
-		List<(int Field, CPos Centre, int Tier, int StraightSquared)> MinerFields(CPos from, uint except, McvSafeContext safe)
+		List<(int Field, CPos Centre, int Tier, int StraightSquared, int Capacity)> MinerFields(CPos from, uint except, McvSafeContext safe)
 		{
-			var fields = new List<(int, CPos, int, int)>();
+			var fields = new List<(int, CPos, int, int, int)>();
 			for (var i = 0; i < resourceMap.GetIndicesLength(); i++)
 			{
 				var field = resourceMap.GetIndice(i);
@@ -302,48 +415,152 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				if (cells <= 0 || MinerFieldBlocked(i) || (safe != null && McvSafePolicyCA.InZone(centre, safe.Zones, safe.Now))
-					|| threatProviders.MergedThreatAt(centre) > 0 || MinerFieldServed(centre, except))
+					|| threatProviders.MergedThreatAt(centre) > 0)
 					continue;
 
-				fields.Add((i, centre, safe != null && McvSafeCellInEnemyHalf(safe, centre, -1) ? 1 : 0, (centre - from).LengthSquared));
+				var capacity = SlaveMinerCapacity(cells);
+				if (MinerFieldServed(centre, capacity, except))
+					continue;
+
+				fields.Add((i, centre, safe != null && McvSafeCellInEnemyHalf(safe, centre, -1) ? 1 : 0, (centre - from).LengthSquared, capacity));
 			}
 
 			return fields;
 		}
 
-		/// <summary>The one field choice of a mobile refinery (FIELD-ORDER-VALUE-01 may replace the order used here): the nearest usable field by path length.</summary>
-		MinerGoal ChooseMinerField(Actor mcv, Mobile mobile, ActorInfo into, BuildingInfo building, CVec offset, CVec[] footprint, McvSafeContext safe, out int travel)
+		/// <summary>SLAVE-MINER-SEARCH-LIMIT-01: one candidate field, for the miner that has waited longest. One deploy-cell ranking and at most one path
+		/// search per player and module visit, however many miners there are. A finished search writes the goal (mobile) or marks the miner ready to pack
+		/// (deployed); a search that found nothing keeps its miner out of the queue for SlaveMinerCheckTicks.</summary>
+		void SlaveMinerSearchStep(int tick)
 		{
-			travel = -1;
-			var fields = MinerFields(mcv.Location, mcv.ActorID, safe);
-			var cells = new Dictionary<int, (CPos Cell, int Travel)>();
-			var pick = SlaveMinerSite.Nearest(fields.Select(f => (f.Tier, f.StraightSquared)).ToList(), i =>
+			// A miner that is gone, or has nothing to search with, drops out without costing the others a tick.
+			Actor miner;
+			while (true)
 			{
-				if (MinerDeployCell(into, building, offset, footprint, fields[i].Centre, mcv.Location, mobile.Locomotor, mcv) is not CPos cell)
-				{
-					minerBlockedUntil[fields[i].Field] = world.WorldTick + Info.ParkTicks;
-					return null;
-				}
+				if (!minerQueue.TryPeek(out var first))
+					return;
 
-				var length = (cell - mcv.Location).Length;
-				if (cell != mobile.ToCell && mobile.PathFinder is PathFinder paths)
-				{
-					var path = paths.FindPathToTargetCell(mcv, new[] { mobile.ToCell }, cell, BlockedByActor.Immovable, laneBias: false);
-					if (path == null || path.Count == 0)
-						return null;
+				miner = world.GetActorById(first.Id);
+				if (miner is { IsDead: false, IsInWorld: true } && miner.Owner == player
+					&& (minerSearch != null || (minerSearch = MinerSearchBegins(miner, first, tick)) != null))
+					break;
 
-					length = path.Count;
-				}
+				minerQueue.Pop();
+				minerSearch = null;
+			}
 
-				cells[i] = (cell, length);
-				return length;
-			}, SlaveMinerPathProbes, SlaveMinerFieldCalls);
+			if (!minerSearchBudget.Take(tick, 1))
+				return;
 
+			var search = minerSearch;
+			if (search.Scan.Step(i => MinerCandidate(miner, search, i)))
+				return;
+
+			minerQueue.Pop();
+			minerSearch = null;
+			var pick = search.Scan.Best;
+			RecordMinerSearch(search, pick >= 0, tick);
 			if (pick < 0)
+			{
+				minerRetryAt[search.Id] = tick + Math.Max(1, Info.SlaveMinerCheckTicks);
+				if (!search.Deployed)
+					RecordMinerGoal(miner, -1, miner.Location, -1, -1, "none", tick);
+
+				return;
+			}
+
+			if (search.Deployed)
+			{
+				// Look at once: the look packs this miner up if it still has nothing in reach.
+				minerFieldReady.Add(search.Id);
+				minerNextCheckTick = tick;
+				return;
+			}
+
+			var fields = search.Fields;
+			var goal = new MinerGoal
+			{
+				Field = fields[pick].Field,
+				Centre = fields[pick].Centre,
+				Cell = search.Cells[pick].Cell,
+				Asks = 0, // The next ask is the first that hands the goal out.
+				Capacity = fields[pick].Capacity,
+				Footprint = search.Footprint,
+			};
+			minerGoals[search.Id] = goal;
+			minerRetryAt.Remove(search.Id);
+			RecordMinerGoal(miner, goal.Field, goal.Cell, search.Cells[pick].Travel, goal.Capacity, search.Reason, tick);
+		}
+
+		/// <summary>The state of a new search, or null when this miner needs none. The fields are listed once, here.</summary>
+		MinerSearch MinerSearchBegins(Actor miner, SlaveMinerSite.Waiting waiting, int tick)
+		{
+			var search = new MinerSearch
+			{
+				Id = waiting.Id,
+				Deployed = waiting.Deployed,
+				Reason = waiting.Reason,
+				Since = waiting.Since,
+				Started = tick,
+			};
+
+			if (waiting.Deployed)
+			{
+				if (MinerPackedForm(miner.Info)?.TraitInfos<TransformsInfo>().FirstOrDefault() is not { } transforms)
+					return null;
+
+				search.Into = world.Map.Rules.Actors[transforms.IntoActor];
+				search.Building = search.Into.TraitInfos<BuildingInfo>().FirstOrDefault();
+				search.Offset = transforms.Offset;
+			}
+			else
+			{
+				if (minerGoals.ContainsKey(waiting.Id) || miner.TraitOrDefault<Mobile>() == null || DeployProfile(miner) is not { } profile)
+					return null;
+
+				(search.Into, search.Building, search.Offset) = profile;
+			}
+
+			if (search.Building == null)
 				return null;
 
-			travel = cells[pick].Travel;
-			return new MinerGoal { Field = fields[pick].Field, Centre = fields[pick].Centre, Cell = cells[pick].Cell, Asks = 1 };
+			search.Footprint = MinerFootprint(search.Building, search.Offset);
+			search.Fields = MinerFields(miner.Location, miner.ActorID, McvSafeBegin());
+
+			// Deployed: the first field with a cell is enough. Mobile (FIELD-ORDER-VALUE-01 may replace the order used here): the nearest by path length.
+			search.Scan = new SlaveMinerSite.FieldScan(search.Fields.Select(f => (f.Tier, f.StraightSquared)).ToList(),
+				search.Deployed ? 1 : SlaveMinerPathProbes, SlaveMinerFieldCalls);
+			return search;
+		}
+
+		/// <summary>One candidate field: null when it has no deploy cell (or, mobile, no path), else its travel.</summary>
+		int? MinerCandidate(Actor miner, MinerSearch search, int i)
+		{
+			search.Looked++;
+			var mobile = search.Deployed ? null : miner.Trait<Mobile>();
+			var found = MinerDeployCell(search.Into, search.Building, search.Offset, search.Footprint, search.Fields[i].Centre, miner.Location,
+				mobile?.Locomotor, search.Deployed ? null : miner);
+			if (search.Deployed)
+				return found == null ? null : 0;
+
+			if (found is not CPos cell)
+			{
+				minerBlockedUntil[search.Fields[i].Field] = world.WorldTick + Info.ParkTicks;
+				return null;
+			}
+
+			var length = (cell - miner.Location).Length;
+			if (cell != mobile.ToCell && mobile.PathFinder is PathFinder paths)
+			{
+				var path = paths.FindPathToTargetCell(miner, new[] { mobile.ToCell }, cell, BlockedByActor.Immovable, laneBias: false);
+				if (path == null || path.Count == 0)
+					return null;
+
+				length = path.Count;
+			}
+
+			search.Cells[i] = (cell, length);
+			return length;
 		}
 
 		List<CPos> MinerOre(CPos centre, int radius)
@@ -388,9 +605,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var radius = Info.SlaveMinerSiteRadiusCells;
 			var reach = SlaveMinerReach;
 			var ore = MinerOre(centre, radius + reach + 2);
+			var taken = new HashSet<CPos>();
+			if (SlaveMinerSpreadOn)
+				foreach (var other in minerGoals)
+					if (other.Key != ignore?.ActorID && world.GetActorById(other.Key) is { IsDead: false, IsInWorld: true })
+						foreach (var tile in other.Value.Footprint)
+							taken.Add(other.Value.Cell + tile);
+
 			foreach (var site in SlaveMinerSite.Rank(centre, radius, reach, ore, footprint, from))
 			{
-				if (!MinerCellLegal(site.Cell, into, building, offset, ignore))
+				if (!SlaveMinerSite.Clear(footprint, site.Cell, taken) || !MinerCellLegal(site.Cell, into, building, offset, ignore))
 					continue;
 
 				if (locomotor == null || pathFinder == null || pathFinder.PathMightExistForLocomotorBlockedByImmovable(locomotor, from, site.Cell))
@@ -415,13 +639,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void SlaveMinerTick(IBot bot)
 		{
 			var tick = world.WorldTick;
-			if (tick < minerNextCheckTick || !SlaveMinerOn || threatProviders == null)
+			if (!SlaveMinerOn || threatProviders == null)
+			{
+				minerQueue.Clear();
+				minerSearch = null;
+				return;
+			}
+
+			SlaveMinerSearchStep(tick);
+			if (tick < minerNextCheckTick)
 				return;
 
 			minerNextCheckTick = tick + Math.Max(1, Info.SlaveMinerCheckTicks);
 			foreach (var id in minerGoals.Keys.ToList())
 				if (world.GetActorById(id) is not { IsDead: false, IsInWorld: true })
 					minerGoals.Remove(id);
+
+			minerFieldReady.RemoveWhere(id => world.GetActorById(id) is not { IsDead: false, IsInWorld: true });
 
 			var packed = false;
 			foreach (var miner in world.ActorsHavingTrait<Refinery>().Where(a => a.Owner == player && !a.IsDead && a.IsInWorld).ToList())
@@ -436,6 +670,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (minerSeenDeployed.Add(miner.ActorID))
 					RecordMinerDeploy(miner, ore.Count == 0 ? -1 : ore.Min(o => SlaveMinerSite.Gap(footprint, miner.Location, o)), inReach, tick);
 
+				if (inReach > 0)
+					minerFieldReady.Remove(miner.ActorID);
+
 				if (inReach > 0 || packed || !MinerFieldWaits(miner, vehicle))
 					continue;
 
@@ -445,28 +682,37 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
+		/// <summary>True once, after a search found a field with a deploy cell for this deployed miner. Otherwise the miner joins the queue.</summary>
 		bool MinerFieldWaits(Actor miner, ActorInfo vehicle)
 		{
-			var transforms = vehicle.TraitInfos<TransformsInfo>().First();
-			var into = world.Map.Rules.Actors[transforms.IntoActor];
-			if (into.TraitInfos<BuildingInfo>().FirstOrDefault() is not { } building)
-				return false;
+			if (minerFieldReady.Remove(miner.ActorID))
+				return true;
 
-			var footprint = MinerFootprint(building, transforms.Offset);
-			var calls = SlaveMinerFieldCalls;
-			foreach (var field in MinerFields(miner.Location, miner.ActorID, McvSafeBegin()).OrderBy(f => f.Tier).ThenBy(f => f.StraightSquared))
-			{
-				if (calls-- <= 0)
-					break;
-
-				if (MinerDeployCell(into, building, transforms.Offset, footprint, field.Centre, miner.Location, null, null) != null)
-					return true;
-			}
+			if (vehicle != null && !(minerRetryAt.TryGetValue(miner.ActorID, out var retry) && world.WorldTick < retry))
+				minerQueue.Add(miner.ActorID, true, "empty", world.WorldTick);
 
 			return false;
 		}
 
-		void RecordMinerGoal(Actor mcv, int field, CPos cell, int travel, string reason, int tick)
+		/// <summary>SLAVE-MINER-SEARCH-LIMIT-01 DEV row, one per finished search: candidates looked at, ticks used, ticks waited, miners still waiting.</summary>
+		void RecordMinerSearch(MinerSearch search, bool found, int tick)
+		{
+			if (decisionHub?.Decisions.Enabled != true)
+				return;
+
+			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", tick, ModuleId)
+				.Int("seat", Seat)
+				.Str("decision", "miner_search")
+				.Str("reason", search.Deployed ? "deployed" : "mobile")
+				.Long("mcv_id", search.Id)
+				.Int("looked", search.Looked)
+				.Int("ticks", tick - search.Started + 1)
+				.Int("waited", search.Started - search.Since)
+				.Int("waiting", minerQueue.Count)
+				.Int("found", found ? 1 : 0));
+		}
+
+		void RecordMinerGoal(Actor mcv, int field, CPos cell, int travel, int capacity, string reason, int tick)
 		{
 			if (decisionHub?.Decisions.Enabled != true)
 				return;
@@ -478,6 +724,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Long("mcv_id", mcv.ActorID)
 				.Int("field", field)
 				.Int("travel", travel)
+				.Int("capacity", capacity)
 				.Int("cx", cell.X)
 				.Int("cy", cell.Y));
 		}

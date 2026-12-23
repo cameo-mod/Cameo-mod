@@ -83,6 +83,9 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			if (waveGroup != null)
 				WaveCheck();
+
+			if (fightGroup != null)
+				FightCheck();
 #endif
 			if (bot == null || !Info.TeamPushSync || IsTraitDisabled || World.IsLoadingGameSave)
 				return;
@@ -270,7 +273,7 @@ namespace OpenRA.Mods.CA.Traits
 						continue;
 
 #if CAMEO_DEV_LOGGING
-					if (seat.Arrived < WaveCap)
+					if (seat.Arrived < waveRead.Length)
 						waveRead[seat.Arrived] = new WaveMember(u.Actor.ActorID, u.Actor.Generation);
 #endif
 					seat.Arrived++;
@@ -294,7 +297,7 @@ namespace OpenRA.Mods.CA.Traits
 			var seats = new List<PushSyncSeat>();
 			foreach (var p in World.Players)
 			{
-				if (p != Player && !(p.IsBot && Player.IsAlliedWith(p)))
+				if (p != Player && !(p.IsBot && BotTeam.SameTeam(Player, p)))
 					continue;
 
 				foreach (var m in p.PlayerActor.TraitsImplementing<SquadManagerBotModuleCA>())
@@ -329,13 +332,20 @@ namespace OpenRA.Mods.CA.Traits
 					waited++;
 			}
 
+			// FINISH-LEAD-01: far ahead and the only bot seat of the team, the push does not wait for the seat's own late units, when what stands at the rally NOW is a full wave.
+			if (waited > 0 && seats.Count <= 1)
+				waited = FinishLeadCA.SyncWaited(ArmyWaveMinGroup(units, value) && FinishLeadDrops(order, now, FinishLeadCA.SyncSolo, "sync_solo"), seats.Count, waited);
+
 			// The plain WAVE-MIN bars for what stands at the rally. An all-in order, or one with the push bar off, goes at any size, but never empty.
 			var (minUnits, minValue) = WaveMinActive ? WaveMinBars() : (0, 0);
 			var strong = units > 0 && (order.AllIn || !TeamLeadPushBarOn || TeamLeadCA.PushBarPassed(units, value, Info.TeamLeadJoinMinUnits, minUnits, minValue));
 			var verdict = TeamPushSyncCA.Decide(now, order.SyncDeadline, waited, strong);
 #if CAMEO_DEV_LOGGING
 			if (verdict == TeamPushSyncCA.Verdict.Go)
+			{
 				WaveGate(order, seats, units, minUnits);
+				FightGate(order, seats, units, value);
+			}
 #endif
 			if (verdict == TeamPushSyncCA.Verdict.Go)
 				return false;
@@ -361,6 +371,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Right after a push decision: the shared start tick. PushTick stays the decision tick.</summary>
 		void TeamPushSyncSchedule(TeamLeadOrder order, int now)
 		{
+			AttackBarRow(order, now);
 			if (!TeamPushSyncArmed)
 				return;
 
@@ -593,6 +604,7 @@ namespace OpenRA.Mods.CA.Traits
 			SquadOrderDoor.Issue(bot, new Order("AttackMove", null, Target.FromCell(World, World.Map.CellContaining(to)), false, groupedActors: free.Select(u => u.Actor).ToArray()));
 #if CAMEO_DEV_LOGGING
 			WaveDepart(order, going, atStart);
+			FightDepart(order, going, atStart);
 			if (atStart)
 				JoinRecorder?.FollowLast(order.Seq, order.SyncEpochTick);
 #endif

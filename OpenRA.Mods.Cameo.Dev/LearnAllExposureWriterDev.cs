@@ -98,6 +98,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			done = true;
 			var lines = new List<string>();
 			var dropped = 0;
+			var terminal = world.WorldActor.TraitOrDefault<AiMatchLogWriterDev>()?.Terminal;
 			foreach (var i in botSeats)
 			{
 				var p = world.Players[i];
@@ -123,11 +124,15 @@ namespace OpenRA.Mods.Cameo.Traits
 				dropped += bad;
 				var line = LearnAllExposure.Record(uid, seq, LearnAllExposure.SeatId(i), module.SeatContext(), signals, MapFeaturesOf(p));
 				if (line != null)
+				{
+					terminal?.Emitted(i);
 					lines.Add(line);
+				}
 				else if (raw.Count > 0)
 					dropped++;
 			}
 
+			terminal?.Exposures(seq, lines, dropped);
 			if (lines.Count == 0)
 			{
 				Log.Write("debug", "LearnAll exposure: no record (no armed knob signals), dropped=" + dropped);
@@ -136,19 +141,22 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			try
 			{
-				var writer = new AiQueuedJsonlWriter("learn_all_exposure_" + uid + ".jsonl", "learn_all_exposure");
+				var writer = new AiQueuedJsonlWriter("learn_all_exposure_" + uid + ".jsonl", "learn_all_exposure", receipt: terminal?.ExposureReceipt);
 				foreach (var line in lines)
 					writer.TryWrite(line);
 
 				writer.Flush(world.WorldTick);
 				writer.Close(world.WorldTick);
 				AiLogWriteQueue.FlushSharedForGameEnd(); // bounded drain, as the sibling DEV writers do
+				if (writer.Failed)
+					terminal?.Fault();
 				Log.Write("debug", "LearnAll exposure: " + lines.Count + " seats written, dropped=" + dropped + ", failed=" + writer.Failed);
 			}
 
 			// Fail closed: an I/O fault (file exists, disk) loses the record and never the game. The fitter simply gets no input for this game.
 			catch (Exception e) when (e is IOException or UnauthorizedAccessException)
 			{
+				terminal?.Fault();
 				Log.Write("debug", "LearnAll exposure unavailable: " + e.GetType().Name);
 			}
 		}

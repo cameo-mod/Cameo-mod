@@ -38,6 +38,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public HashSet<Actor> RearmingUnits = new HashSet<Actor>();
 
 		public SquadCAType Type;
+		internal HitRaidMemory02 HitAndRun02Memory;
 
 		/// <summary>PRESSURE-C4 P4: the TargetTier the squad last picked its target by (-1 = none). LOG DATA ONLY (read by the DEV order_src row; the int is stored in every build, only the DEV row writer reads it): no decision reads it.</summary>
 		public int TargetSourceTier = -1;

@@ -184,7 +184,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var source = e.Attacker;
 				if (source == null || !source.IsInWorld || !source.CanBeViewedByPlayer(self))
 					f.UnclassifiedTaken += e.Damage.Value;
-				else if (source.Owner == self || self.IsAlliedWith(source.Owner))
+				else if (source.Owner == self || BotTeam.SameTeam(self, source.Owner))
 					f.FriendlyTaken += e.Damage.Value;
 				if (f.FirstHit < 0)
 					f.FirstHit = world.WorldTick;
@@ -228,7 +228,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var pad = air?.ReservedActor;
 			if (pad == null || !pad.IsInWorld || pad.IsDead || !air.AtLandAltitude ||
-				(pad.Owner != plane.Owner && !plane.Owner.IsAlliedWith(pad.Owner)))
+				(pad.Owner != plane.Owner && !BotTeam.SameTeam(plane.Owner, pad.Owner)))
 				return false;
 
 			var activity = plane.CurrentActivity;

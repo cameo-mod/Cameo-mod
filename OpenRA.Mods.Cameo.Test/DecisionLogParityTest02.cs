@@ -125,9 +125,12 @@ namespace OpenRA.Mods.Cameo.Test
 			["OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.cs"] = 1,
 			["OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.Cooloff.cs"] = 1,
 			["OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.LatePush.cs"] = 7,
+			["OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.GatherHoldSnapshot01.cs"] = 2, // Two pure reads: orderability and lease ownership.
 			["OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TeamLead.cs"] = 1,
 			["OpenRA.Mods.Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs"] = 1,
 			["OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs"] = 1,
+			// REF-FIRST-SERVICE-01: FlushClaimExcluded only picks the reason of the DEV zone row; it reads the finished flush verdict.
+			["OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.RefFirstService01.cs"] = 1,
 			// G-REF-2 F2 (the follow's claim detail; the whole file is DEV only): FollowClaimDetail (declaration + one call), AnchorBlockedForClaims x2 and
 			// CrawlRefineryFollow.ClaimDetailOf. All are reads. The planner's per-tick caches they touch (FieldGateBlocks, DemandVerdict) were already
 			// filled by UpdateAnchorClaim earlier in the same Replan, so a DEV read refreshes nothing the release path would not have.

@@ -24,7 +24,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void RefineryFirstReplan(List<int> order, List<CPos> buildingTiles, int tick)
 		{
 			var builder = baseBuilders.FirstOrDefault(t => t.IsTraitEnabled());
-			if (RefDemandZones && builder != null && builder.RefineryFirstArmed)
+			if (RefDemandZones && builder != null && builder.RefineryFirstArmed && !MainBuildingOpening)
 			{
 				var tested = 0;
 				foreach (var i in order)
@@ -40,6 +40,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						refineryFirstAnchors.Add(anchors[i]);
 				}
 			}
+
+			if (builder?.RefFirstServiceArmed == true && !MainBuildingOpening)
+				ReplanFirstService(order, builder, tick);
 
 			RefineryFirstReachedRows();
 		}

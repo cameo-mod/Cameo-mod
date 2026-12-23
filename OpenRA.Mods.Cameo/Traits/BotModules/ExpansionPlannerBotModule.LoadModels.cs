@@ -50,6 +50,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void WarmModelsAtLoad()
 		{
+			// A disabled planner (a bot without genericbot, such as the classic reference bot) never ran TraitEnabled, so the field named self is still null here.
+			// Return before any use of it: the models are then built at their first use, as with the row off (EnsureFieldModel, EnsureAnchorModel).
+			if (IsTraitDisabled)
+				return;
+
 			// A human seat or a bot the planner is not enabled for never builds the models, and the replan that would use them never runs.
 			if (!Info.PerfLoadModels || !player.IsBot || !Info.FieldCoverage || !Info.DriveRefineries || fields != null)
 				return;
