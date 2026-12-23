@@ -556,6 +556,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
+		// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
 		internal static bool FrontierTouchesRefineryZone(IReadOnlyList<CPos> frontier, IReadOnlyCollection<CPos> zone, int reach)
 		{
 			foreach (var cell in zone)

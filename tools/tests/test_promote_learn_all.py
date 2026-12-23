@@ -27,7 +27,8 @@ class Promotion(unittest.TestCase):
                "enemies": [{"faction": "nod", "weight": 1}], "knobs": [{"knob": knob, "signal": 1.0}]}
         exp = os.path.join(self.work, "exp_%s.jsonl" % game)
         open(exp, "w", encoding="utf-8").write(json.dumps(rec) + "\n")
-        self.assertEqual(f.main(["--exposures", exp, "--snapshot", snapshot, "--receipt", receipt_for([exp])]), 0)
+        self.assertEqual(f.main(["--exposures", exp, "--snapshot", snapshot, "--receipt", receipt_for([exp])],
+                                test_unregistered_knobs=("wave_role.frontline",)), 0)
 
     def promote(self, candidate, *extra):
         return p.main(promotion_args(candidate, self.accepted) + list(extra))

@@ -17,6 +17,10 @@ FROZEN = "tactics.cycling.withdraw_hp_permille"
 LEGACY = "CrawlLossMemory"
 CANONICAL = "bb.crawl_loss_memory"
 ACTIVE = "army.engage_line_permille"
+PLANNED = "harass_target"
+PLANNED_ALIAS = "defence.ratio"
+SUPERSEDED = "tl.engage_line_permille"
+UNREGISTERED = "zz.not_in_registry"
 
 
 def parent_text():
@@ -82,6 +86,67 @@ class RegistryFreezeTests(unittest.TestCase):
             filtered, seeds = fitter.training_inputs(rows)
         self.assertEqual(filtered[0]["knobs"], [])
         self.assertNotIn(CANONICAL, seeds)
+
+    def test_planned_and_superseded_rows_are_held_and_the_successor_still_seeds(self):
+        rows = records()
+        rows[0]["knobs"] = [{"knob": key, "signal": 0.5} for key in (PLANNED, PLANNED_ALIAS, SUPERSEDED, ACTIVE)]
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            filtered, seeds = fitter.training_inputs(rows)
+        self.assertEqual([item["knob"] for item in filtered[0]["knobs"]], [ACTIVE])
+        for key in (PLANNED, PLANNED_ALIAS, SUPERSEDED):
+            self.assertIn(key, err.getvalue())
+        self.assertEqual(seeds[ACTIVE], (SUPERSEDED,))
+
+    def test_every_registry_state_is_wired_or_held(self):
+        roots = fitter.miniyaml.load_text(fitter.REGISTRY.read_text(encoding="utf-8-sig"), str(fitter.REGISTRY))
+        rows = next(node for node in roots if node.key == "learnables").children
+        states = {node.value for row in rows for node in row.children if node.key == "state"}
+        loose = sorted(state for state in states if not state.startswith(("wired",) + fitter.HELD_STATES))
+        self.assertEqual(loose, [], "a new state word must be wired or added to HELD_STATES")
+
+    def test_one_game_with_all_four_states_steps_the_wired_key_and_names_every_held_signal_with_its_count(self):
+        rows = records()[:1]
+        rows[0]["knobs"] = [{"knob": key, "signal": 0.5} for key in (FROZEN, PLANNED, SUPERSEDED, ACTIVE)]
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            filtered, _ = fitter.training_inputs(rows)
+        self.assertEqual([item["knob"] for item in filtered[0]["knobs"]], [ACTIVE], "the game still counts: the wired signal stays")
+        self.assertIn("held signals not stepped: 3 (", err.getvalue())
+        for key, word in ((FROZEN, "frozen"), (PLANNED, "planned"), (SUPERSEDED, "superseded")):
+            self.assertIn("%s=1 (%s" % (key, word), err.getvalue())
+
+    def test_an_unregistered_signal_refuses_the_game_by_name_and_leaves_the_snapshot_unchanged(self):
+        rows = records()
+        rows[0]["knobs"].append({"knob": UNREGISTERED, "signal": 0.5})
+        with self.assertRaisesRegex(fitter.SnapshotError, "unregistered training signal.*" + UNREGISTERED):
+            fitter.training_inputs(rows)
+        with tempfile.TemporaryDirectory() as work:
+            snapshot = Path(work) / "learn_all.yaml"
+            exposure = Path(work) / "exposure.jsonl"
+            snapshot.write_text(parent_text(), encoding="utf-8")
+            exposure.write_bytes(inputs.lines(rows))
+            before = snapshot.read_bytes()
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                code = fitter.main(["--snapshot", str(snapshot), "--exposures", str(exposure), "--receipt", receipt_for([str(exposure)])])
+            self.assertEqual(code, 6)
+            self.assertIn(UNREGISTERED, err.getvalue())
+            self.assertEqual(snapshot.read_bytes(), before)
+
+    def test_a_null_signal_or_a_registered_family_member_is_not_unregistered(self):
+        rows = records()[:1]
+        rows[0]["knobs"] = [{"knob": UNREGISTERED, "signal": None}, {"knob": "unit_effect.test_unit", "signal": 0.5}]
+        with contextlib.redirect_stderr(io.StringIO()):
+            filtered, _ = fitter.training_inputs(rows)
+        self.assertEqual([item["knob"] for item in filtered[0]["knobs"]], [UNREGISTERED, "unit_effect.test_unit"])
+
+    def test_the_fixture_override_admits_only_unknown_keys_and_never_a_held_one(self):
+        rows = records()[:1]
+        rows[0]["knobs"] = [{"knob": key, "signal": 0.5} for key in (UNREGISTERED, PLANNED, ACTIVE)]
+        with contextlib.redirect_stderr(io.StringIO()):
+            filtered, _ = fitter.training_inputs(rows, test_unregistered_knobs=(UNREGISTERED, PLANNED))
+        self.assertEqual([item["knob"] for item in filtered[0]["knobs"]], [UNREGISTERED, ACTIVE])
 
     def test_missing_registry_fails_closed(self):
         with (tempfile.TemporaryDirectory() as work, patch.object(fitter, "REGISTRY", Path(work) / "missing.yaml"),

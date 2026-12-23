@@ -387,6 +387,8 @@ namespace OpenRA.Mods.CA.Traits
 			readonly int height;
 			readonly int[] dist;
 
+			// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
+			[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
 			public NearDistance(IReadOnlyList<CPos> tiles, int reach)
 			{
 				if (tiles.Count == 0 || reach < 0)

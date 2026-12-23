@@ -47,7 +47,8 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				pending = PendingProducers();
 				// At the unit cap more production is no want (PROD-CAP's own guard, ProdCap01 capBlocks: the lift must not override it).
-				surplus = pending == 0 && !(econUnitBuilder != null && econUnitBuilder.IdleAtLimit) && EconGrowthOpen() && buildable.Any(a => a.HasTraitInfo<ProductionInfo>());
+				surplus = pending == 0 && !(econUnitBuilder != null && econUnitBuilder.IdleAtLimit) && EconGrowthOpen() && buildable.Any(a => a.HasTraitInfo<ProductionInfo>())
+					&& !baseBuilder.EconMachine.GrowthKept; // FACTORY-GROWTH-01 (K2): one link hold per Surplus; a Surplus kept open does not start the window again
 			}
 
 			var wanted = BqOrderCA.ProductionWanted(opening, barracks, barracksBuildable, surplus, pending);
@@ -74,9 +75,9 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 		}
 
-		/// <summary>The S2b wants of this sweep: the planner's order, the crawl link left out while the hold is on.</summary>
+		/// <summary>The S2b wants of this sweep: the planner's order, the crawl link left out while the hold is on (or a tier doctrine is short of cash, DOCTRINE-FINISH-01).</summary>
 		IReadOnlyList<string> BqOrderWants(IReadOnlyList<string> wants, IBotExpansionTargetProvider law) =>
-			bqOrderHold ? BqOrderCA.WithoutLink(wants, law.WantedLinkBuilding, law.WantedMcvPrerequisite, law.WantedFrontDefence) : wants;
+			bqOrderHold || baseBuilder.TierFinishHolds() ? BqOrderCA.WithoutLink(wants, law.WantedLinkBuilding, law.WantedMcvPrerequisite, law.WantedFrontDefence) : wants;
 
 #if CAMEO_DEV_LOGGING
 		// DEV only: one row on every change of the hold (start, spent, end) with the want that caused it and the learned window.

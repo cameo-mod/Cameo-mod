@@ -190,6 +190,7 @@ namespace OpenRA.Mods.Cameo.Test
 			["Cameo/Traits/BotModules/DeployBotModule.cs"] = "world.ActorsHavingTrait<GrantConditionOnDeploy>()",
 			["Cameo/Traits/BotModules/EngineerBotModule.cs"] = "world.ActorsHavingTrait<Captures>()",
 			["Cameo/Traits/BotModules/ExpansionPlannerBotModule.McvSafe.cs"] = "void McvSafeIssue(Actor mcv", // the planner: its MCV orders are off while the switch is on (commit 3a, McvSingleIssuerPlannerTest)
+			["Cameo/Traits/BotModules/ExpansionPlannerBotModule.SlaveMinerField01.cs"] = "miner.Info.TraitInfos<BuildingInfo>().FirstOrDefault() is not { } here)\n\t\t\t\t\tcontinue;", // own deployed ore refineries, buildings only (SLAVE-MINER-FIELD-01)
 			["Cameo/Traits/BotModules/GarrisonContestBotModule.cs"] = "world.ActorsHavingTrait<Garrisoner>()",
 			["Cameo/Traits/BotModules/GarrisonDefenseBotModule.cs"] = "CanFightFromGarrison(a)",
 			["Cameo/Traits/BotModules/PlugSpawnerBotModuleCA.cs"] = "world.ActorsHavingTrait<Pluggable>()",

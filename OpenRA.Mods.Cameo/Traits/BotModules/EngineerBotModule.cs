@@ -129,6 +129,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"Gated by ablation row er_route_approach_free. false = the search charges the approach.")]
 		public readonly bool RouteApproachFree = false;
 
+		[Desc("ENG-CAPTURE-PERF-01: the danger value of a cell and the guard count of a target are read from one list of armed, judged actors built once per world tick,",
+			"instead of one world scan per cell and per target. Same values. Gated by ablation row er_danger_index. false = the scans as before.")]
+		public readonly bool DangerIndex = false;
+
+		[Desc("ENG-CAPTURE-PERF-01: most first-time danger values all safe-route searches of one world tick may pay; a search that would pass it is deferred",
+			"(unsafe for this visit, tried again on the next, no overrun memory). 0 = no bound. Needs SafeRouteBudget.")]
+		public readonly int SafeRouteVisitBudget = 0;
+
 		[Desc("Stealth means unguarded (v2): a target that is not escort-eligible (an enemy-base building) is skipped when",
 			"more than this many armed enemy actors stand within EnemyAvoidanceRadius of it. -1 = off, the default.")]
 		public readonly int StealthMaxDefenders = -1;
@@ -363,7 +371,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly HashSet<OpenRA.Player> sneakBases = new();
 		readonly Dictionary<uint, RouteRetryMemo> sneakRouteRetry = new();
 
-		static bool IsSneakBase(ActorInfo info) => info.HasTraitInfo<BaseBuildingInfo>() || info.HasTraitInfo<RefineryInfo>();
+		internal static bool IsSneakBase(ActorInfo info) => info.HasTraitInfo<BaseBuildingInfo>() || info.HasTraitInfo<RefineryInfo>();
 
 		bool IBotCapturerTargetAllowance.CapturerScoutOpportunity => SneakOpportunity;
 
@@ -1229,15 +1237,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				capturerAllowanceTick = world.WorldTick;
 				var count = 0;
 				var trackBases = SneakOn && !sneakClosed;
-				foreach (var a in world.Actors)
+
+				// PERF-UB-SHARED-LISTS-01: one list of these actors for all bots, by their rules only, in the order of World.Actors.
+				// Sight, life, owner and relationship stay this bot's own live tests.
+				var sites = SharedCaptureSites.Of(world);
+#if CAMEO_DEV_LOGGING
+				SharedCaptureSites.Parity(world, sites);
+#endif
+				foreach (var site in sites)
 				{
-					if (!a.Info.HasTraitInfo<CaptureManagerInfo>() && !(trackBases && IsSneakBase(a.Info)))
+					if (!site.HasCaptureManager && !(trackBases && site.SneakBase))
 						continue;
 
+					var a = site.Actor;
 					if (!a.CanBeViewedByPlayer(player) || a.IsDead || !a.IsInWorld || a.Owner == player)
 						continue;
 
-					if (trackBases && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy && IsSneakBase(a.Info))
+					if (trackBases && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy && site.SneakBase)
 						sneakBases.Add(a.Owner);
 
 					if (a.TraitOrDefault<CaptureManager>() == null)
@@ -1383,7 +1399,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 #if CAMEO_DEV_LOGGING
-			engPhaseStart = System.Diagnostics.Stopwatch.GetTimestamp();
+			engPhaseStart = OpenRA.Mods.CA.DevCheckClock.Now();
 			engPhases.Begin(engPhaseStart, "missions");
 #endif
 			if (sneakMover != null)
@@ -1426,6 +1442,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 #if CAMEO_DEV_LOGGING
 			engPhases.Next("drop");
+			engDropScanTicks = 0;
+			engDropTries = 0;
 #endif
 			// ENGDROP: before the ordinary capture planning, so a drop takes its crew first (A commits before B).
 			if (dropStarted && UsesDropScheduler)
@@ -1796,10 +1814,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return captor.CanTarget(targetCapture);
 		}
 
+		// ENG-CAPTURE-PERF-01: the same count from the per-tick list; row off = the world scan per target.
 		int GuardingEnemies(Actor capturer, Actor target) =>
-			world.FindActorsInCircle(target.CenterPosition, Info.EnemyAvoidanceRadius)
-				.Count(u => u.Info.HasTraitInfo<AttackBaseInfo>() && Judge(u, out var judged)
-					&& player.RelationshipWith(judged) == PlayerRelationship.Enemy && capturer.IsTargetableBy(u));
+			DangerIndexOn
+				? DangerIndexNow().CountIn(target.CenterPosition, Info.EnemyAvoidanceRadius.Length, (player, capturer), GuardCounts)
+				: world.FindActorsInCircle(target.CenterPosition, Info.EnemyAvoidanceRadius)
+					.Count(u => u.Info.HasTraitInfo<AttackBaseInfo>() && Judge(u, out var judged)
+						&& player.RelationshipWith(judged) == PlayerRelationship.Enemy && capturer.IsTargetableBy(u));
 
 		readonly List<(Actor Target, double Score, int Ordinal)> safetyRanks = new();
 
@@ -2220,6 +2241,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						}
 
 						RecordCapture(world.WorldTick, "tech_contest", "skipped", reachable ? "no_send" : "unreachable", site);
+#if CAMEO_DEV_LOGGING
+						if (!reachable) RecordCapture(world.WorldTick, "tech_contest", "route_cause", routeCauseDev, site);
+#endif
 						continue;
 					}
 
@@ -2530,6 +2554,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return false;
 
 			var leases = BotUnitLeases.Of(player);
+#if CAMEO_DEV_LOGGING
+			var dropScanStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 			var capturers = world.ActorsHavingTrait<Captures>()
 				.Where(a => a.Owner == player && capturingTypes.Contains(a.Info.Name.ToLowerInvariant())
 					&& a.TraitOrDefault<CaptureManager>() != null && Available(a, leases, false))
@@ -2541,6 +2568,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var pool = DropTargets(capturers)
 				.Where(t => opportunity || !StealthTargetGuarded(capturers[0], t))
 				.ToList();
+#if CAMEO_DEV_LOGGING
+			// ENG-CAPTURE-PERF-01: the module's own share of a drop visit (crew, targets, guard test); the rest of sub_drop_us is the tries, that is the transport provider.
+			engDropScanTicks += System.Diagnostics.Stopwatch.GetTimestamp() - dropScanStart;
+#endif
 			if (pool.Count == 0)
 				return false;
 
@@ -2563,6 +2594,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var crew = capturers.OrderBy(c => (c.CenterPosition - first.CenterPosition).LengthSquared).ThenBy(c => c.ActorID).ToList();
 #if CAMEO_DEV_LOGGING
+				engDropTries++;
 				if (opportunity)
 					opportunityTries++;
 				else
@@ -3048,6 +3080,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				routeMsDev = 0;
 			}
 #endif
+#if CAMEO_DEV_LOGGING
+			routeCauseDev = Info.MaxExposedRouteCells < 0 ? "path_check_only" : "";
+#endif
 			waypoints = null;
 			fullRoute = null;
 			if (Info.MaxExposedRouteCells < 0)
@@ -3063,6 +3098,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				UnsafeRoutes++;
 #if CAMEO_DEV_LOGGING
 				captureLedger.Refuse(EngRefusal.Exposed, 0, target.ActorID);
+				routeCauseDev = "exposure";
 				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 					Log.Write("debug", $"AI ({player.ClientIndex}): ENG route to {target.Info.Name} {target.ActorID} too exposed: {exposed} cells under fire > {ExposedLimitNow()} (tick {world.WorldTick}; unsafe {UnsafeRoutes})");
 #endif
@@ -3107,7 +3143,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// DESIGN §19.5: the engineer owner is omniscient as a whole, so this scan sees through fog. Only ARMED enemies
 		// count (the parent counted every actor that could target an engineer's type, harvesters and MCVs included).
 		// Cached per tick: one evaluation routes several engineers over the same cells.
-		int Danger(Actor capturer, CPos loc)
+		void ExpireDangerCache()
 		{
 			// ENG-ROUTE-01: with the budget on a cell's value is reused for DangerCacheTicks ticks (1 = the old per-tick cache; the tick delta is >= 1 whenever the tick changed).
 			if (world.WorldTick - dangerCacheTick >= (RouteBudgetOn ? Math.Max(1, Info.DangerCacheTicks) : 1))
@@ -3115,16 +3151,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				dangerCache.Clear();
 				dangerCacheTick = world.WorldTick;
 			}
+		}
+
+		int Danger(Actor capturer, CPos loc)
+		{
+			ExpireDangerCache();
 
 			if (dangerCache.TryGetValue(loc, out var d))
 				return d;
 
+			NoteDangerMiss();
 			var center = world.Map.CenterOfCell(loc);
 			var sum = 0L;
-			foreach (var u in world.FindActorsInCircle(center, Info.EnemyAvoidanceRadius))
-				if (u.Info.HasTraitInfo<AttackBaseInfo>() && Judge(u, out var judged)
-						&& capturer.Owner.RelationshipWith(judged) == PlayerRelationship.Enemy && capturer.IsTargetableBy(u))
-					sum += Math.Max(0, Info.EnemyAvoidanceRadius.Length - (center - u.CenterPosition).Length);
+
+			// ENG-CAPTURE-PERF-01: the same sum from the per-tick list; row off = the world scan per cell.
+			if (DangerIndexOn)
+			{
+				sum = DangerIndexNow().Sum(center, Info.EnemyAvoidanceRadius.Length, capturer, DangerCounts);
+#if CAMEO_DEV_LOGGING
+				DangerParity(capturer, center, sum);
+#endif
+			}
+			else
+				foreach (var u in world.FindActorsInCircle(center, Info.EnemyAvoidanceRadius))
+					if (u.Info.HasTraitInfo<AttackBaseInfo>() && Judge(u, out var judged)
+							&& capturer.Owner.RelationshipWith(judged) == PlayerRelationship.Enemy && capturer.IsTargetableBy(u))
+						sum += Math.Max(0, Info.EnemyAvoidanceRadius.Length - (center - u.CenterPosition).Length);
 
 			// Bounded so a long route through a crowded base cannot overflow the path cost.
 			return dangerCache[loc] = (int)Math.Min(sum, 1 << 20);
@@ -3158,6 +3210,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 #if CAMEO_DEV_LOGGING
 				captureLedger.Refuse(EngRefusal.NoPath, EngineerCaptureLedger.CallerIndex(caller), target.ActorID);
+				routeCauseDev = "no_path";
 #endif
 				return null;
 			}
@@ -3179,6 +3232,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					RouteRefused = true;
 #if CAMEO_DEV_LOGGING
 					captureLedger.Refuse(EngRefusal.CallCap, EngineerCaptureLedger.CallerIndex(caller), target.ActorID);
+					routeCauseDev = "call_cap";
 					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 						Log.Write("debug", $"AI ({player.ClientIndex}): ENG saferoute caller={caller} deferred (call cap {routeCallCap}) tick {world.WorldTick}");
 #endif
@@ -3197,6 +3251,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					RouteRefused = true;
 #if CAMEO_DEV_LOGGING
 					captureLedger.Refuse(EngRefusal.OverrunMemo, EngineerCaptureLedger.CallerIndex(caller), target.ActorID);
+					routeCauseDev = "memo";
 #endif
 					return null;
 				}
@@ -3224,6 +3279,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var seen = budget ? new HashSet<CPos>() : null;
 			var evaluations = 0;
 			var limit = sneakRear.HasValue ? Math.Max(1, Info.SafeRouteExpansionBudget) : budget ? Info.SafeRouteExpansionBudget : 0;
+
+			// ENG-CAPTURE-PERF-01: the bound on one visit. Only a cell whose danger is not yet known can stop the search, so a search over known cells always finishes.
+			var visitLimit = !sneakRear.HasValue && budget ? Info.SafeRouteVisitBudget : 0;
 
 			// ENGINEER-CAPTURE-01 F-2: approach cells (within ApproachCells of the target) charge no danger, the rule ExposedCells applies, and still count toward SafeRouteExpansionBudget.
 			var approachFree = RouteApproachFreeOn;
@@ -3262,8 +3320,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						if (approachFree && InApproach(loc, approachTarget, approachCells))
 							return 0;
 
+						if (visitLimit > 0)
+						{
+							ExpireDangerCache();
+							if (VisitBudgetSpent(visitLimit, DangerMissesNow(), dangerCache.ContainsKey(loc)))
+								throw new RouteVisitBudgetExceeded();
+						}
+
 						return Danger(capturer, loc);
 					});
+			}
+			catch (RouteVisitBudgetExceeded)
+			{
+				// Deferred like a search past the call cap: unsafe for this visit, no overrun memory, the next visit tries again.
+				RouteCallsDeferred++;
+				RouteRefused = true;
+#if CAMEO_DEV_LOGGING
+				captureLedger.Refuse(EngRefusal.CallCap, EngineerCaptureLedger.CallerIndex(caller), target.ActorID);
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): ENG saferoute caller={caller} deferred (visit budget {visitLimit}) tick {world.WorldTick}");
+#endif
+				return null;
 			}
 			catch (RouteBudgetExceeded)
 			{
@@ -3273,6 +3350,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				RouteRefused = true;
 #if CAMEO_DEV_LOGGING
 				captureLedger.Refuse(EngRefusal.RouteOverrun, EngineerCaptureLedger.CallerIndex(caller), target.ActorID);
+				routeCauseDev = "overrun";
 				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 					Log.Write("debug", $"AI ({player.ClientIndex}): ENG saferoute caller={caller} OVERRUN {capturer.Info.Name}->{target.Info.Name} evaluations>{limit} ring={ring.Count} {watch.ElapsedMilliseconds} ms tick {world.WorldTick} (overruns {RouteBudgetOverruns}, deferred {RouteCallsDeferred})");
 #endif
@@ -3289,6 +3367,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 #if CAMEO_DEV_LOGGING
 				captureLedger.Refuse(EngRefusal.NoPath, EngineerCaptureLedger.CallerIndex(caller), target.ActorID);
+				routeCauseDev = "no_path";
 #endif
 				return null;
 			}

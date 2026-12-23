@@ -62,6 +62,14 @@ namespace OpenRA.Mods.CA.Traits
 					yield break;
 				}
 			}
+
+			// REFINERY-FIRST-01 (row refinery_first_01, USER 12-22): a reached, safe field without a refinery: its refinery is the next start, ahead of the MCV prerequisite and every later stage.
+			// S1 (power) stays ahead, and A5 puts the plant in its place when the refinery would stay below the power floor. The law, max, safety and the first war factory still hold it.
+			var refineryFirst = RefineryFirstDueNow;
+			var dueRefinery = refineryFirst ? ChooseWantedRefinery(queue, buildable, power) : null;
+			if (dueRefinery != null)
+				yield return dueRefinery.Name;
+
 			// MCV-START-01: the due MCV prerequisite first (its own delay, cost, power and limits are still checked by the planner). Off = the S2b want after the refinery demand.
 			if (McvStartOn && law != null)
 			{
@@ -70,7 +78,12 @@ namespace OpenRA.Mods.CA.Traits
 					yield return due.Name;
 			}
 
-			if (baseBuilder.YardWantsFirstRefinery())
+			if (refineryFirst)
+			{
+				if (dueRefinery == null)
+					S2RefineryHeldObserved(buildable); // ref_s2_hold_log, DEV only: offered above, not twice
+			}
+			else if (baseBuilder.YardWantsFirstRefinery())
 			{
 				// POWER-FIRST-REFINERY-01: the opening's first barracks comes before the first refinery; S3 offers both in that order on this same sweep.
 				var barracksFirst = OpeningHoldsFirstRefinery(queue, buildable, snapshot);
@@ -121,6 +134,10 @@ namespace OpenRA.Mods.CA.Traits
 		ActorInfo PipelinePlannerWant(string want, List<ActorInfo> buildable, ActorInfo power)
 		{
 			if (want == null || NoSpaceBanned(want) || PlannerTypeInFlight(want))
+				return null;
+
+			// REFINERY-FIRST-01: the planner's want is older than this visit; a prerequisite that stands by now is not bought again.
+			if (RefineryFirstStalePrerequisite(want))
 				return null;
 
 			var pick = GetProducibleBuilding(new HashSet<string> { want }, buildable, a => 0);

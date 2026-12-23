@@ -1949,8 +1949,8 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
-        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
+        state: frozen_until_training_gate
+        activation_note: M9.03 direction and event floor are proposals. The DEV build emits this key through IBotLearnSignals, so the fitter holds it. Unfreeze only with proof of sign, attribution, event floor and censor rule.
     sq.duty_claim_ttl_ticks:
         rank: 103
         name: "Ticks after which a squad-manager duty claim with no team order and no known squad no longer holds its unit (ARMY-ONE-ISSUER-01 B1, ablation row sq_rank_enforce; pending/ARMY_ONE_ISSUER_01_DESIGN_02.md section 1.5). Credit: a refusal that ends in a TTL release shrinks it; a TTL release followed by the old holder re-claiming the unit within 250 ticks grows it."
@@ -1968,7 +1968,7 @@ learnables:
         state: frozen_until_training_gate
     scout.region_cooloff_ticks:
         rank: 121
-        name: "Ticks a scout target region that was not served when its scout was retargeted is skipped by the scout's target pick (OBSERVATION-GAP P0, DELTA_02 K3 / DELTA_03 N2-N3, ablation row scout_region_cooloff). Served = a remembered enemy building in the region seen live or first seen after the assignment. Signals (DEV rows scout_cooloff_signal): down = a cooled region later served by a building first seen inside its cool-off; up = re-assigned within 750 ticks after the cool-off ended and again not served. One step per game per scope; stays at the prior until a signal provider lands"
+        name: "Ticks a scout target region that was not served when its scout was retargeted is skipped by the scout's target pick (OBSERVATION-GAP P0, DELTA_02 K3 / DELTA_03 N2-N3, ablation row scout_region_cooloff). Served = a remembered enemy building in the region seen live or first seen after the assignment. Signals (DEV rows scout_cooloff_signal): down = a cooled region later served by a building first seen inside its cool-off; up = re-assigned within 750 ticks after the cool-off ended and again not served. One step per game per scope. FROZEN: the DEV build collects the signal, no game steps it"
         owner: OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.Cooloff.cs:ScoutBotModule; ScoutRegionCooloff.cs:ScoutRegionCooloff
         knob: RegionCooloffTicks
         bounds: min=750,max=9000,safety_floor=750,unit=ticks
@@ -1980,8 +1980,8 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
-        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
+        state: frozen_until_training_gate
+        activation_note: M9.03 direction and event floor are proposals. The DEV build emits this key through IBotLearnSignals, so the fitter holds it. Unfreeze only with proof of sign, attribution, event floor and censor rule.
     transport.landing_craft_pool:
         rank: 151
         name: "Landing-craft pool cap (physical + queued + requested craft) of a bot that plans transports on the shared world topology, with no live Frans strategic map (BOT-WORLD-MODEL-01 step 3 S3a, design 04 section 4.4 ruling Q3, ablation row transport_topology). Start value 1; 3 = the code default MaximumLandingCraftPool; 0 = no landing craft. A bot with a live Frans map does not read it and keeps its mounted pool. FROZEN: read-only at the start value until the training gate; S3a records only the transport outcome rows, and S3b adds the producer of the credit rows. Never reset"
@@ -2027,8 +2027,8 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
-        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
+        state: frozen_until_training_gate
+        activation_note: M9.03 direction and event floor are proposals. The DEV build emits this key through IBotLearnSignals, so the fitter holds it. Unfreeze only with proof of sign, attribution, event floor and censor rule.
     power.target_margin:
         rank: 123
         name: Learned multiplier for the base-builder additive power reserve prior
@@ -2044,8 +2044,8 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
-        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
+        state: frozen_until_training_gate
+        activation_note: M9.03 direction and event floor are proposals. The DEV build emits this key through IBotLearnSignals, so the fitter holds it. Unfreeze only with proof of sign, attribution, event floor and censor rule.
     tp.sec_horizon_ticks:
         rank: 270
         name: TARGET-PRIO secondary horizon in ticks, the longest wait (move-in, reload, flight) a free shooter's secondary volley may take (FOCUS-FIRE P0 part B, ablation row tp_secondary)
@@ -2818,6 +2818,21 @@ learnables:
         switch: unscheduled
         state: frozen_until_training_gate
         activation_note: The T8 resolver adds the configured window prior before scaling and subtracts it afterward, so the zero grace prior can move. A full sampling window is still required. Frozen pending signal and accepted read proof.
+    bb.econ_growth_keep_permille:
+        rank: 492
+        name: "Share in permille of the price of the production or tech building just started that must stay free (bank less unpaid queued cost, less the start) for Surplus to stay open after a growth start (FACTORY-GROWTH-01, ablation row factory_growth_01; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.FactoryGrowth01.cs:BaseBuilderQueueManagerCA; EconStateCA.cs:EconStateCA
+        knob: EconGrowthKeepPermille
+        bounds: min=250,max=8000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.bank,S.unpaid_queued,S.unit_queues_busy,S.production_buildings,E.outcome,personality
+        credit_metric: idle_cash_and_unit_output_per_production_building_residual
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unscheduled
+        state: frozen_until_training_gate
     bb.bq_order_window_ticks:
         rank: 345
         name: "Ticks after which a production want that cannot start (no space, every type at its limit) no longer holds the crawl link back in the Building queue; the hold also ends the moment a production building is in flight (BQ-ORDER-01, ablation row bq_order_01; rank issued by the Orchestrator 12-18; design prior, not measured)"
@@ -3435,6 +3450,54 @@ learnables:
         switch: unscheduled
         state: frozen_until_training_gate
         activation_note: The reader uses this exact registry key. Frozen pending direction and accepted read proof.
+    bb.crawl_progress_weight:
+        rank: 496
+        name: "Weight of one cell of progress toward the open crawl goal in the site score of a crawl building (CRAWL-SPREAD-DIR-01, ablation row crawl_spread_dir_01; rank issued by the Orchestrator 12-22; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlSpreadDir.cs:BaseBuilderQueueManagerCA; CrawlSpreadCA.cs:CrawlSpreadCA
+        knob: bb.crawl_progress_weight
+        bounds: min=500,max=2000,safety_floor=500,unit=permille
+        prior: 1000
+        feature_schema: S.crawl_edge_distance,S.building_gap,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: crawl_spread_dir_01
+        state: frozen_until_training_gate
+        activation_note: The decision log names gain, gap, goal and the best rejected site of each placement (topic crawl_spread_dir_01). No signal producer yet; frozen pending direction and accepted read proof.
+    bb.crawl_gap_weight:
+        rank: 497
+        name: "Weight of one free cell to the nearest own building in the site score of a crawl building; the bounds keep it below the progress weight (CRAWL-SPREAD-DIR-01, ablation row crawl_spread_dir_01; rank issued by the Orchestrator 12-22; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlSpreadDir.cs:BaseBuilderQueueManagerCA; CrawlSpreadCA.cs:CrawlSpreadCA
+        knob: bb.crawl_gap_weight
+        bounds: min=0,max=400,safety_floor=0,unit=permille
+        prior: 250
+        feature_schema: S.crawl_edge_distance,S.building_gap,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: crawl_spread_dir_01
+        state: frozen_until_training_gate
+        activation_note: The decision log names gain, gap, goal and the best rejected site of each placement (topic crawl_spread_dir_01). No signal producer yet; frozen pending direction and accepted read proof.
+    bb.crawl_goal_reach_cells:
+        rank: 498
+        name: "Distance in cells from the base edge at which a crawl goal counts as reached and the next goal takes over (CRAWL-SPREAD-DIR-01, ablation row crawl_spread_dir_01; rank issued by the Orchestrator 12-22; design prior, not measured)"
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.CrawlSpreadDir.cs:BaseBuilderQueueManagerCA; CrawlSpreadCA.cs:CrawlSpreadCA
+        knob: bb.crawl_goal_reach_cells
+        bounds: min=1,max=6,safety_floor=1,unit=cells
+        prior: 2
+        feature_schema: S.crawl_edge_distance,S.building_gap,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: crawl_spread_dir_01
+        state: frozen_until_training_gate
+        activation_note: The decision log names gain, gap, goal and the best rejected site of each placement (topic crawl_spread_dir_01). No signal producer yet; frozen pending direction and accepted read proof.
     bb.place_anywhere_cells_per_tick:
         rank: 457
         name: "Native READY placement cursor work per Lane C grant (PERF-N4). Design prior 32; hard cap 64"
@@ -3632,3 +3695,81 @@ learnables:
         sample_floor: 1 game
         switch: exp_evac_01
         state: frozen_until_training_gate
+    bb.aa_first_need:
+        rank: 493
+        name: Anti-air defences offered ahead of the other extra defences after an enemy air sighting
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.AaFirst01.cs:BaseBuilderQueueManagerCA
+        knob: bb.aa_first_need
+        bounds: min=1,max=6,safety_floor=1,unit=units
+        prior: 2
+        feature_schema: S.static_defence_value,E.observed_local_threat,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: aa_first_01
+        state: frozen_until_training_gate
+    slave_miner.reach_cells:
+        rank: 511
+        name: Cells from a deployed mobile refinery within which resources count as in reach
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.SlaveMinerField01.cs:ExpansionPlannerBotModule
+        knob: slave_miner.reach_cells
+        bounds: min=3,max=12,safety_floor=3,unit=cells
+        prior: 8
+        feature_schema: S.exp_site_state,E.observed_local_threat,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: slave_miner_field_01
+        state: frozen_until_training_gate
+    field.dist_base_cells:
+        rank: 512
+        name: Distance base of the field score in cells; a larger base makes the way to a field count less against its value (FIELD-ORDER-VALUE-01, ablation row field_order_value_01)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.FieldOrder.cs:ExpansionPlannerBotModule; OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/FieldScoreCA.cs:FieldScoreCA
+        knob: FieldOrderDistBaseCells
+        bounds: min=2,max=40,safety_floor=2,unit=cells
+        prior: 10
+        feature_schema: S.income,S.refinery_count,M.field_value,M.field_distance,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: field_order_value_01
+        state: frozen_until_training_gate
+        activation_note: The row field_order records each choice with its score parts and the runner-up; no credit is fed to the fitter yet. Signal to build - income per refinery in the 3,000 ticks after it stands.
+    field.stock_half_value:
+        rank: 513
+        name: Full stock of a resource patch (credits) at which its field score counts half; smaller means small rich fields are taken sooner (FIELD-ORDER-VALUE-01)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.FieldOrder.cs:ExpansionPlannerBotModule; OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/FieldScoreCA.cs:FieldScoreCA
+        knob: FieldOrderStockHalfValue
+        bounds: min=2000,max=200000,safety_floor=2000,unit=credits
+        prior: 20000
+        feature_schema: S.income,S.refinery_count,M.field_value,M.field_stock,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: field_order_value_01
+        state: frozen_until_training_gate
+        activation_note: Same signal as field.dist_base_cells. The stock is the full authored patch; the live, seen stock joins in stage S2.
+    field.danger_half_value:
+        rank: 514
+        name: Remembered enemy value (credits) at a field at which its field score counts half; smaller means the bot avoids a watched field sooner (FIELD-ORDER-VALUE-01)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.FieldOrder.cs:ExpansionPlannerBotModule; OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/FieldScoreCA.cs:FieldScoreCA
+        knob: FieldOrderDangerHalfValue
+        bounds: min=200,max=20000,safety_floor=200,unit=credits
+        prior: 2000
+        feature_schema: S.income,E.observed_local_threat,M.field_value,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: field_order_value_01
+        state: frozen_until_training_gate
+        activation_note: Signal to build - refineries lost within 3,000 ticks of standing, against the threat read at the choice. The unit is credits of remembered enemy value (army and defences of the region).

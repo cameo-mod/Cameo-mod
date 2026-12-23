@@ -55,11 +55,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// G_REF_2_PARK_ORPHAN_RCA_01 F2: does the claim hold the field? null = an anchor of the field is in the kept claim order and not blocked; else served / blocked / no_demand
-		// (CrawlRefineryFollow.ClaimDetailOf). The planner field index is the claim's resource field id (ResourceFieldIdForAnchor). The served test is AnchorServedOrPending's
+		// (CrawlRefineryFollow.ClaimDetailOf). REFINERY-FIRST-01 (B4): the slot's index is the resource map's square; the claim numbers connected resource patches (ResourceFieldIdForAnchor), so the
+		// slot's centre finds its zone and the zone its patch. Compared raw, a field with demand 1 read as no_demand (USER game g2, field 7). The served test is AnchorServedOrPending's
 		// first clause. Reads the per-tick caches the claim probes share (DemandVerdict, FieldGateBlocks); the static world changes only at frame end, so a read here equals the
 		// claim's own read this tick.
 		string FollowClaimDetail(int field, int tick)
 		{
+			if (RefDemandZones && crawlRefineryFollow.TryGetValue(field, out var followed))
+				field = ResourceFieldIdForAnchor(NearestZone(followed.Center));
+
 			var inOrder = false;
 			foreach (var i in keptClaimOrder)
 			{

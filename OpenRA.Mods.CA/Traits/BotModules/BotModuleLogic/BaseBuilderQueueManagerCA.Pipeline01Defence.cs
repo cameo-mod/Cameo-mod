@@ -139,6 +139,18 @@ namespace OpenRA.Mods.CA.Traits
 				world.WorldTick, baseBuilder.Info.EarlyDefWaiverTicks);
 		}
 
+		/// <summary>DOCTRINE-FINISH-01: fills in the buildable anti-air types while the bot has seen enemy aircraft and owns too few. AA-FIRST-01 implements it; without that
+		/// row's code the call compiles to nothing and the hold keeps all of S9 closed.</summary>
+		partial void AntiAirStillNeeded(HashSet<string> buildableNames, ref string[] antiAir);
+
+		string[] HeldAntiAir(List<ActorInfo> buildable)
+		{
+			var names = buildable.Select(a => a.Name).ToHashSet(StringComparer.Ordinal);
+			string[] antiAir = [];
+			AntiAirStillNeeded(names, ref antiAir);
+			return TierFinishHold.Passing(names, antiAir);
+		}
+
 		// S9 (R6): the armed defences of BuildingFractions that this queue can build, ordinal-sorted then shuffled with the synced bot random (lazily, one draw per entry
 		// reached); the stage caps (need gate, defence cap, RATIO-2X with FLOAT, air intel) are StageAdmits, so a refused defence costs no feasibility test. Defence
 		// queue only, and nothing at all while the cap is reached.
@@ -147,20 +159,35 @@ namespace OpenRA.Mods.CA.Traits
 			if (!ExtraDefenceOn || baseBuilder.Info.BuildingFractions == null || !baseBuilder.Info.DefenseQueues.Contains(Category) || PipelineDefenceCapHolds())
 				yield break;
 
+			// DOCTRINE-FINISH-01: a tier doctrine that cannot be paid goes first. The early defences (S4) and the planner's front defence (S2) stay open,
+			// and so does the anti-air that is still missing after an air sighting (HeldAntiAir).
+			if (baseBuilder.TierFinishHolds())
+			{
+				foreach (var name in HeldAntiAir(buildable))
+					yield return name;
+
+				yield break;
+			}
+
 			var names = new HashSet<string>(buildable.Select(a => a.Name), StringComparer.Ordinal);
 			var law = baseBuilder.RefineryLawProvider();
 			var objective = law?.WantedFrontDefence;
 			var offeredObjective = objective != null && names.Contains(objective)
 				&& law is IBotFrontDefenseObjectiveProvider cover && cover.TryGetFrontDefenseRequest(objective, out _)
 				&& !NoSpaceBanned(objective) && !PlannerTypeInFlight(objective);
-			if (offeredObjective)
+			// AA-FIRST-01 (row aa_first_01): empty unless armed, enemy aircraft were seen and the own anti-air count is below the learned need.
+			var antiAir = AaFirstNames(names);
+			foreach (var name in antiAir)
+				yield return name;
+
+			if (offeredObjective && Array.IndexOf(antiAir, objective) < 0)
 				yield return objective;
 
 			var defences = baseBuilder.Info.BuildingFractions
 				.Where(kv => names.Contains(kv.Key) && world.Map.Rules.Actors.TryGetValue(kv.Key, out var info) && IsArmedDefenceInfo(info))
 				.OrderBy(kv => kv.Key, StringComparer.Ordinal);
 			foreach (var kv in defences.Shuffle(BotRng.For(player, nameof(BaseBuilderQueueManagerCA))))
-				if (!offeredObjective || kv.Key != objective)
+				if ((!offeredObjective || kv.Key != objective) && Array.IndexOf(antiAir, kv.Key) < 0)
 					yield return kv.Key;
 		}
 
@@ -182,6 +209,7 @@ namespace OpenRA.Mods.CA.Traits
 					// type with a stage of its own (yard, refinery) is skipped, at no test cost.
 					// BUILD-ALL-B (bb_build_all_listed): a listed refinery is a first copy like any other entry (S5 offers count 0 only), so a base whose last
 					// refinery died gets one back; S2 and S7 keep the second and later copies.
+					baseBuilder.BuildableFilterRow(queue, buildableNames.Contains(candidate.Name), candidate.Name); // DEV only
 					return buildableNames.Contains(candidate.Name)
 						&& !baseBuilder.Info.ConstructionYardTypes.Contains(candidate.Name)
 						&& (baseBuilder.BuildAllListedArmed

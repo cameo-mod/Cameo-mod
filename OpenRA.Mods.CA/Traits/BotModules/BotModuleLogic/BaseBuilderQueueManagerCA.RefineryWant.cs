@@ -52,6 +52,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			refineryWantStream = h;
 			refineryWantCount++;
+			RefineryVerdictRow(gate, picked);
 
 			var now = world.WorldTick;
 			if (now - refineryWantLogged < 750 || refineryWantCount == refineryWantAtLog)

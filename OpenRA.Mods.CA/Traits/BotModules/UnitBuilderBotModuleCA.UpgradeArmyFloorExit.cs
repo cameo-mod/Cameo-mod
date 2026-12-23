@@ -107,6 +107,9 @@ namespace OpenRA.Mods.CA.Traits
 			return unlocks;
 		}
 
+		/// <summary>DOCTRINE-FINISH-01: the same answer for the base builder.</summary>
+		internal bool TierUnlocks(string name) => UpgradeUnlocks(name);
+
 		/// <summary>The army-floor verdict of a paid item, after the exit: an unlock or an expired hold passes the floor (the later legs still apply).</summary>
 		string UpgradeArmyFloorExit(string verdict, string name, int cost)
 		{

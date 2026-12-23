@@ -50,7 +50,7 @@ namespace OpenRA.Mods.CA.Traits
 			bbPerfVisits = 0;
 			bbPerfGc0 = System.GC.CollectionCount(0);
 			bbPerfGc2 = System.GC.CollectionCount(2);
-			bbPerfStart = System.Diagnostics.Stopwatch.GetTimestamp();
+			bbPerfStart = DevCheckClock.Now();
 			if (bbSpikeProbe != null)
 				bbSpikeProbe.Begin(switchesActive && CrawlLog.Active && !bbSpikeAblation.Off(player, AblationIds.BbSpikeProbe));
 #endif
@@ -60,7 +60,7 @@ namespace OpenRA.Mods.CA.Traits
 		internal void BbPerfMark(int mark)
 		{
 #if CAMEO_DEV_LOGGING
-			bbPerfMarks[mark] = System.Diagnostics.Stopwatch.GetTimestamp();
+			bbPerfMarks[mark] = DevCheckClock.Now();
 #endif
 		}
 
@@ -87,7 +87,7 @@ namespace OpenRA.Mods.CA.Traits
 		void BbPerfEnd()
 		{
 #if CAMEO_DEV_LOGGING
-			var end = System.Diagnostics.Stopwatch.GetTimestamp();
+			var end = DevCheckClock.Now();
 			if (bbSpikeProbe is { Active: true })
 			{
 				var gc0 = System.GC.CollectionCount(0) - bbPerfGc0;

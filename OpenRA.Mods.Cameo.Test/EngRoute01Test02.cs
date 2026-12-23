@@ -69,7 +69,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var e = Engineer();
 			var body = SafeRouteBody(e);
 			Assert.That(body, Does.Contain("RouteRefused = false;"));
-			Assert.That(body.Split("RouteRefused = true;").Length - 1, Is.EqualTo(3), "call cap, overrun memory, overrun");
+			Assert.That(body.Split("RouteRefused = true;").Length - 1, Is.EqualTo(4), "call cap, overrun memory, visit bound, overrun");
 			Assert.That(body, Does.Contain("seen.Add(loc)"), "the budget counts distinct cells");
 			Assert.That(e, Does.Contain("if (fresh == null && RouteRefused)"));
 			Assert.That(e.IndexOf("if (fresh == null && RouteRefused)", StringComparison.Ordinal), Is.LessThan(e.IndexOf("Pullbacks++;", StringComparison.Ordinal)), "the refusal returns before the pullback");

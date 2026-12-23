@@ -83,6 +83,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("UPG-ADDONS: the BuildingAddons queue (the army_* level 2-3 upgrades) is served by the upgrade service when it is listed in UpgradeServiceQueues. False = it is skipped (row upg_building_addons).")]
 		public readonly bool UpgradeBuildingAddons = false;
 
+		[Desc("ADDON-PLACE-01: an item queued behind a finished head item of its queue does not count as a paid start in flight (row addon_place_01). False = every unpaid queued item counts.")]
+		public readonly bool UpgradeSlotSkipsBlocked = false;
+
 		[Desc("UPGRADE-COVERAGE: the once-done registry's gameplay effect (row upg_once_registry): a completed type (or a member of a completed symmetric exclusive set) is not offered again, an ordered item stays reserved",
 			"until its order settles, and the oldest-available candidate goes first. The DEV rows ub_upgrade_available / ub_upgrade_done do not depend on it. Ships OFF until it has a PASS.")]
 		public readonly bool UpgradeOnceRegistry = false;
@@ -521,7 +524,7 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("MCV-PROMO-GATE-01: the prior of the learned knob ub.mcv_gate_max_hold (ticks an expansion MCV may be held before one starts).")]
 		public readonly int McvGateMaxHoldTicks = 4500;
 
-		[Desc("HARV-01: harvesters per refinery in both directions (HarvesterTarget). Below the target (HarvesterTargetPerRefinery, 2 by the binding rule,",
+		[Desc("HARV-01: harvesters per refinery in both directions (HarvesterTarget). Below the target (HarvesterTargetPerRefinery, code default 2,",
 			"per refinery) with the bank at HarvesterTargetMinCash, a harvester starts first, before the pause votes, cash floor and army mix. At the cap (target +",
 			"HarvesterCapSlackPerRefinery per refinery) no harvester type is built on any path. Gated by SwitchCondition; row hv_harvester_target.")]
 		public readonly bool HvHarvesterTarget = false;
@@ -539,8 +542,13 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("HARV-01: harvesters allowed per refinery above the target before the cap holds.")]
 		public readonly int HarvesterCapSlackPerRefinery = 1;
 
-		[Desc("HARV-01: the harvester target per refinery (never below 2). The binding rule is 2 per refinery and a cap of 3; the harvester module's own HarvestersPerRefinery (3 on generic) does not move it.")]
+		[Desc("HARV-01: the harvester target per refinery (never below 2). The code default is 2 with a cap of 3; the generic bot sets 4 with a cap of 5 in ai.yaml (USER value rule of 12-06/12-07). The harvester module's own HarvestersPerRefinery (3 on generic) does not move it.")]
 		public readonly int HarvesterTargetPerRefinery = 2;
+
+		[Desc("HARV-FIRST-MONEY-01: at or above 2 harvesters per standing refinery a harvester below the target starts first only while money is short: " +
+			"the bank does not cover the unpaid rest of everything in the own queues plus that harvester. Otherwise the free slot goes to the army mix. " +
+			"Needs HvHarvesterTarget. false = a harvester below the target always starts first, as before.")]
+		public readonly bool HarvesterFirstOnlyWhileMoneyShort = true;
 
 		[Desc("HARV-01: ticks a start may stay out of the queue before a refresh treats it as refused. Until then the cached count stands, so a late order cannot exceed the cap.")]
 		public readonly int HarvesterOrderLatencyTicks = 30;
@@ -1276,17 +1284,50 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// S1b: capturers sitting in our own production queues — one in production at a time.
+		// PERF-UB-SHARED-LISTS-01: counted once per tick, from the shared queue list. Nothing queues or removes an item inside a bot visit: the bot's orders act
+		// in a later tick, and what this visit has already emitted is in PendingCapturers, which every caller adds itself.
+		int queuedCapturersTick = -1, queuedCapturersCached;
+
 		int QueuedCapturers()
 		{
+			if (queuedCapturersTick != world.WorldTick)
+			{
+				queuedCapturersTick = world.WorldTick;
+				queuedCapturersCached = CountCapturers(AIUtils.FindEnabledQueues(player));
+			}
+
+#if CAMEO_DEV_LOGGING
+			QueuedCapturersParity();
+#endif
+			return queuedCapturersCached;
+		}
+
+		int CountCapturers(IEnumerable<ProductionQueue> queues)
+		{
 			var count = 0;
-			foreach (var group in OpenRA.Mods.Common.AIUtils.FindQueuesByCategory(player))
-				foreach (var q in group)
-					foreach (var item in q.AllQueued())
-						if (world.Map.Rules.Actors.TryGetValue(item.Item, out var queued) && IsCapturer(queued))
-							count++;
+			foreach (var q in queues)
+				foreach (var item in q.AllQueued())
+					if (world.Map.Rules.Actors.TryGetValue(item.Item, out var queued) && IsCapturer(queued))
+						count++;
 
 			return count;
 		}
+
+#if CAMEO_DEV_LOGGING
+		int queuedCapturersUses;
+
+		// DEV proof: on every 8th use the kept count must equal the old walk of the whole world. The first check writes one row, a difference always does.
+		void QueuedCapturersParity()
+		{
+			if (queuedCapturersUses++ % 8 != 0)
+				return;
+
+			using var check = DevCheckClock.Check();
+			var fresh = CountCapturers(OpenRA.Mods.Common.AIUtils.FindQueuesByCategory(player).SelectMany(group => group));
+			if (fresh != queuedCapturersCached || queuedCapturersUses == 1)
+				Log.Write("debug", $"UB-SHARED-LISTS-01 {(fresh == queuedCapturersCached ? "ok" : "MISMATCH")} list=queued_capturers player={player.InternalName} kept={queuedCapturersCached} fresh={fresh} tick={world.WorldTick}");
+		}
+#endif
 
 		// S1b: the difficulty-line pacing interval (BotLimits value; 0 = off) and the ticks since
 		// the last detected capturer completion (-1 until the first one finishes).
@@ -1610,7 +1651,7 @@ namespace OpenRA.Mods.CA.Traits
 		void UbSubStart(int slot)
 		{
 #if CAMEO_DEV_LOGGING
-			ubSubStart[slot] = System.Diagnostics.Stopwatch.GetTimestamp();
+			ubSubStart[slot] = DevCheckClock.Now();
 #endif
 		}
 
@@ -1618,7 +1659,7 @@ namespace OpenRA.Mods.CA.Traits
 		void UbSubStop(int slot)
 		{
 #if CAMEO_DEV_LOGGING
-			ubSubAcc[slot] += System.Diagnostics.Stopwatch.GetTimestamp() - ubSubStart[slot];
+			ubSubAcc[slot] += DevCheckClock.Now() - ubSubStart[slot];
 #endif
 		}
 
@@ -1927,6 +1968,13 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			openingDefenseCalls = default;
+
+			// REFINERY-FIRST-01: a started refinery for a reached field has the first call on cash until it is paid (bounded; not under attack).
+			if (baseBuilder != null && baseBuilder.RefineryFirstCashHold)
+			{
+				NoteProductionGate("held_refinery_first");
+				return;
+			}
 
 			if (buildCalls.Call(clock.VisitTick, clock.Elapsed, FeedbackTime + Info.UnitBuilderInterval))
 			{
@@ -2289,6 +2337,11 @@ namespace OpenRA.Mods.CA.Traits
 							occupied.BusyPass = servicePass;
 #endif
 						queuedIn[queued.Item] = UpgradeQueueKey(queue);
+
+						// ADDON-PLACE-01: it waits behind a finished item and draws no cash, so it holds no paid start.
+						if (UpgradeSlotBlocked(queue, queued))
+							continue;
+
 						TechUpgradeQueued(queued.Item, queued.RemainingCost); // TECH-UPGRADE-01 DEV: the item holding the one paid start
 						if (queued.RemainingCost > 0)
 							paidQueued++;
@@ -2299,6 +2352,10 @@ namespace OpenRA.Mods.CA.Traits
 			UpgradeScanOnce();
 			UpgradeSettle(queuedIn);
 			UbSubStop(2);
+
+			// REFINERY-FIRST-01: an unpaid refinery for a reached field counts as the one paid start.
+			if (baseBuilder != null && baseBuilder.RefineryFirstCashHold)
+				paidQueued++;
 
 			// UPGRADE-GATE-01 (row upg_gate): the facts of this visit, read once (UnitBuilderBotModuleCA.UpgradeGate.cs). It reads only
 			// queuedIn, paidQueued, its own outstanding list and cash, none of which the scan or the settle above changes.
@@ -4663,16 +4720,37 @@ namespace OpenRA.Mods.CA.Traits
 
 			nextCompositionSelectTick = GetNextCompositionSelectTick();
 
-			var playerQueues = OpenRA.Mods.Common.AIUtils.FindQueuesByCategory(player);
+			// PERF-UB-SHARED-LISTS-02: only the types of the player's enabled queues are asked for, read from the shared queue list.
+			var playerQueueTypes = AIUtils.FindEnabledQueues(player).Select(q => q.Info.Type).ToHashSet();
+#if CAMEO_DEV_LOGGING
+			CompositionQueueTypesParity(playerQueueTypes);
+#endif
 			var candidates = possibleActiveCompositions
 				.Where(c => IsCompositionTimeValid(c)
 					&& IsCompositionIntervalValid(c)
 					&& AreCompositionPrerequisitesMet(c)
-					&& CanProduceAnyUnitInCompositionForEachQueueCategory(c, playerQueues))
+					&& CanProduceAnyUnitInCompositionForEachQueueCategory(c, playerQueueTypes))
 				.ToArray();
 
 			return candidates.Length != 0 ? candidates.Random(BotRng.For(player, nameof(UnitBuilderBotModuleCA))) : null;
 		}
+
+#if CAMEO_DEV_LOGGING
+		int compositionQueueTypesUses;
+
+		// DEV proof: on every 8th use the types must equal those of the old walk of the whole world. The first check writes one row, a difference always does.
+		void CompositionQueueTypesParity(HashSet<string> kept)
+		{
+			if (compositionQueueTypesUses++ % 8 != 0)
+				return;
+
+			using var check = DevCheckClock.Check();
+			var fresh = OpenRA.Mods.Common.AIUtils.FindQueuesByCategory(player).Select(group => group.Key).ToHashSet();
+			var same = kept.SetEquals(fresh);
+			if (!same || compositionQueueTypesUses == 1)
+				Log.Write("debug", $"UB-SHARED-LISTS-02 {(same ? "ok" : "MISMATCH")} list=composition_types player={player.InternalName} kept={kept.Count} fresh={fresh.Count} tick={world.WorldTick}");
+		}
+#endif
 
 		bool IsCompositionIntervalValid(UnitComposition composition)
 		{
@@ -4716,7 +4794,7 @@ namespace OpenRA.Mods.CA.Traits
 			return false;
 		}
 
-		bool CanProduceAnyUnitInCompositionForEachQueueCategory(UnitComposition composition, ILookup<string, ProductionQueue> playerQueues)
+		bool CanProduceAnyUnitInCompositionForEachQueueCategory(UnitComposition composition, HashSet<string> playerQueueTypes)
 		{
 			var byQueue = composition.UnitPrerequisitesByQueue;
 			if (byQueue == null || byQueue.Count == 0)
@@ -4724,7 +4802,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			foreach (var queueCategory in byQueue.Keys)
 			{
-				if (!playerQueues.Contains(queueCategory))
+				if (!playerQueueTypes.Contains(queueCategory))
 					continue;
 
 				if (!CanProduceAnyUnitInCompositionForQueueCategory(composition, queueCategory))
@@ -4852,13 +4930,23 @@ namespace OpenRA.Mods.CA.Traits
 		// (the air-to-air pool is shared with allies, upstream counts their queues too).
 		List<string> QueuedAircraft(bool ownOnly)
 		{
+			// PERF-UB-SHARED-LISTS-02: the queues come from the shared queue list, grouped by type as before, so the names keep their order. What is in a queue is read live.
+			var result = QueuedAircraftIn(ownOnly, static p => AIUtils.FindEnabledQueues(p).ToLookup(q => q.Info.Type));
+#if CAMEO_DEV_LOGGING
+			QueuedAircraftParity(ownOnly, result);
+#endif
+			return result;
+		}
+
+		List<string> QueuedAircraftIn(bool ownOnly, Func<Player, ILookup<string, ProductionQueue>> queuesByType)
+		{
 			var result = new List<string>();
 			foreach (var p in world.Players)
 			{
 				if (p != player && (ownOnly || !p.IsAlliedWith(player)))
 					continue;
 
-				foreach (var group in OpenRA.Mods.Common.AIUtils.FindQueuesByCategory(p))
+				foreach (var group in queuesByType(p))
 					foreach (var q in group)
 						foreach (var item in q.AllQueued())
 							if (world.Map.Rules.Actors.TryGetValue(item.Item, out var ai) && ai.HasTraitInfo<AircraftInfo>())
@@ -4867,6 +4955,23 @@ namespace OpenRA.Mods.CA.Traits
 
 			return result;
 		}
+
+#if CAMEO_DEV_LOGGING
+		int queuedAircraftUses;
+
+		// DEV proof: on every 8th use the names must equal those of the old walks of the whole world, in the same order. The first check writes one row, a difference always does.
+		void QueuedAircraftParity(bool ownOnly, List<string> kept)
+		{
+			if (queuedAircraftUses++ % 8 != 0)
+				return;
+
+			using var check = DevCheckClock.Check();
+			var fresh = QueuedAircraftIn(ownOnly, OpenRA.Mods.Common.AIUtils.FindQueuesByCategory);
+			var same = kept.SequenceEqual(fresh);
+			if (!same || queuedAircraftUses == 1)
+				Log.Write("debug", $"UB-SHARED-LISTS-02 {(same ? "ok" : "MISMATCH")} list=queued_aircraft player={player.InternalName} own_only={ownOnly} kept={kept.Count} fresh={fresh.Count} tick={world.WorldTick}");
+		}
+#endif
 
 		// Orchestrator 12-13 (per-candidate scans): CanBuildMoreOfAircraft runs once per candidate, so the allied aircraft, the queued names
 		// per owner scope and the enemy air-threat count are each read once per world tick (TickCacheCA). A bot order shows in no queue

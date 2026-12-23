@@ -935,38 +935,76 @@ SEED_FROM = {
 
 
 REGISTRY = Path(__file__).with_name("learnables.yaml")
+# M9.01 P1 (route row 8, "every learnable wired or frozen"): a row that is not wired is held. A planned row has no consumer yet and a superseded row
+# only seeds its successor (SEED_FROM reads the stored values, so the seed still happens); neither may take a step.
+HELD_STATES = ("frozen", "planned", "superseded")
 
 
-def training_inputs(records):
-    """Filter frozen registry keys before replay admission, seeding or stepping."""
+def training_inputs(records, *, test_unregistered_knobs=()):
+    """Hold frozen, planned and superseded signals one by one and refuse a game that carries an unregistered signal (M9.01 admission).
+
+    Orchestrator ruling 2026-12-22, one rule: a held signal is never stepped, is named with its count, and the game still counts (a step after
+    every game); a finite signal for a key the registry does not know is a registry fault, so the whole game is refused and the key is named.
+    A key is known by its row key, by the row's knob alias, or by a family row whose key or alias ends in ".<type>" (longest prefix wins).
+    test_unregistered_knobs is for test fixtures only: no command-line path sets it, and it never admits a key the registry holds.
+    """
     try:
         roots = miniyaml.load_text(REGISTRY.read_text(encoding="utf-8-sig"), str(REGISTRY))
         sections = [node for node in roots if node.key == "learnables"]
         if len(sections) != 1 or not sections[0].children:
             raise ValueError("expected one nonempty learnables section")
-        names, frozen = set(), set()
+        names, aliases, families, frozen = {}, {}, {}, set()
         for row in sections[0].children:
             states = [node.value for node in row.children if node.key == "state"]
             if row.key in names or len(states) != 1 or not states[0]:
                 raise ValueError("missing or ambiguous state for " + row.key)
-            names.add(row.key)
-            if states[0].startswith("frozen"):
+            state = states[0]
+            names[row.key] = state
+            alias = row.get("knob")
+            if alias:
+                aliases.setdefault(alias, state)
+            for key in (row.key, alias):
+                if key and key.endswith(".<type>"):
+                    prefix = key[:-6]
+                    if families.setdefault(prefix, state) != state:
+                        raise ValueError("ambiguous state for family " + prefix)
+            if state.startswith(HELD_STATES):
                 frozen.add(row.key)
-                alias = row.get("knob")
                 if alias:
                     frozen.add(alias)
                 frozen.update(SEED_FROM.get(row.key, ()))
     except (OSError, ValueError) as exc:
         raise SnapshotError("learnability registry unreadable: " + str(exc)) from exc
 
-    families = tuple(key[:-6] for key in frozen if key.endswith(".<type>"))
+    prefixes = sorted(families, key=len, reverse=True)
+
+    def state_for(key):
+        """The registry state of a signal key, or "" when the registry does not know it."""
+        if key in names:
+            return names[key]
+        if key in aliases:
+            return aliases[key]
+        return next((families[prefix] for prefix in prefixes if key.startswith(prefix) and len(key) > len(prefix)), "")
 
     def blocked(key):
-        return key in frozen or any(key.startswith(prefix) and len(key) > len(prefix) for prefix in families)
+        return key in frozen or state_for(key).startswith(HELD_STATES)
 
-    held = sorted({item["knob"] for record in records for item in record.get("knobs", []) if blocked(item["knob"])})
+    unknown = sorted({item["knob"] for record in records for item in record.get("knobs", [])
+                      if _finite(item.get("signal")) and not blocked(item["knob"]) and not state_for(item["knob"])
+                      and item["knob"] not in test_unregistered_knobs})
+    if unknown:
+        raise SnapshotError("unregistered training signal, the game is refused until tools/ai/learnables.yaml has a row for: " + ", ".join(unknown))
+
+    counts = {}
+    for record in records:
+        for item in record.get("knobs", []):
+            if blocked(item["knob"]):
+                counts[item["knob"]] = counts.get(item["knob"], 0) + 1
+    held = sorted(counts)
     if held:
         print("frozen registry knobs kept unchanged: " + ", ".join(held), file=sys.stderr)
+        detail = ", ".join("%s=%d (%s)" % (key, counts[key], state_for(key) or "seed source of a held row") for key in held)
+        print("held signals not stepped: %d (%s)" % (sum(counts.values()), detail), file=sys.stderr)
         records = [dict(record, knobs=[item for item in record.get("knobs", []) if not blocked(item["knob"])])
                    for record in records]
     return records, {key: sources for key, sources in SEED_FROM.items() if not blocked(key)}
@@ -1049,7 +1087,7 @@ def release_lock(handle):
         handle.close()
 
 
-def main(argv=None):
+def main(argv=None, *, test_unregistered_knobs=()):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--exposures", nargs="*", default=[], help="exposure JSONL of ONE game (the post-game step passes that game's files); required unless --receipt is given")
     ap.add_argument("--receipt", help="the game receipt of ONE valid game (learn_all_receipt.json); with it a game without any exposure record is closed as zero-signal")
@@ -1130,7 +1168,7 @@ def main(argv=None):
             old_text, table = None, Table()
 
         try:
-            records, seed_from = training_inputs(records)
+            records, seed_from = training_inputs(records, test_unregistered_knobs=test_unregistered_knobs)
         except SnapshotError as exc:
             return refuse(6, "refused: %s; snapshot unchanged" % exc)
 

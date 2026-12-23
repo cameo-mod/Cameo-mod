@@ -85,7 +85,10 @@ namespace OpenRA.Mods.Cameo.Traits
 						.Str("crawl_reason", proof.Reason).Str("crawl_source", proof.Source)
 						.Int("crawl_issued", proof.Issued)
 						.Int("ready_tick", proof.ReadyTick).Int("placed_tick", transition.Tick)
-						.Str("placement_phase", proof.Phase ?? proof.Source);
+						.Str("placement_phase", proof.GapPhase ?? proof.Phase ?? proof.Source);
+					if (proof.Gap != int.MaxValue)
+						line.Int("resource_gap", proof.Gap);
+
 					if (proof.Goal is CPos goal)
 						line.Int("crawl_goal_x", goal.X).Int("crawl_goal_y", goal.Y);
 

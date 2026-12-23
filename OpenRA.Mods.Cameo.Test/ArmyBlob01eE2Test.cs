@@ -228,7 +228,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(row, Does.Contain("\n        knob: WaveBarMinUnitsFloor\n"));
 			Assert.That(row, Does.Contain("\n        bounds: min=" + WaveBarValueAware.MinFloor + ",max=" + WaveBarValueAware.MaxFloor + ",safety_floor=3,unit=units\n"));
 			Assert.That(row, Does.Contain("\n        prior: " + WaveBarValueAware.PriorFloor + "\n"));
-			Assert.That(row, Does.Contain("\n        state: wired_inert_without_provider\n"), "Fable N4: no fight-outcome credit per launch yet");
+			Assert.That(row, Does.Contain("\n        state: frozen_until_training_gate\n"), "the DEV wave credit emits the key, so the fitter must hold it");
 			Assert.That(Regex.Matches(registry, @"\n        rank: 102\n").Count, Is.EqualTo(1));
 		}
 	}

@@ -57,13 +57,14 @@ namespace OpenRA.Mods.CA.Traits
 		bool RefLossRefineryFirst(ProductionQueue queue, ActorInfo info) =>
 			baseBuilder.Info.RefineryTypes.Contains(info.Name) && RefineryLost(queue) && baseBuilder.PowerAllowsPick(queue, info, null);
 
-		/// <summary>POWER-FIRST-REFINERY-01: with the power floor on, the first (or the lost) refinery reaches A5 even when it is short of power.</summary>
-		bool FirstRefineryGoesToA5 => PipelineOn && baseBuilder.HardFloorActive && baseBuilder.RefineryCountWithQueued() <= 0;
+		/// <summary>POWER-FIRST-REFINERY-01: with the power floor on, the first (or the lost) refinery reaches A5 even when it is short of power. REFINERY-FIRST-01: a due one too.</summary>
+		bool FirstRefineryGoesToA5 => (baseBuilder.HardFloorActive && RefineryFirstDueNow)
+			|| PipelineOn && baseBuilder.HardFloorActive && baseBuilder.RefineryCountWithQueued() <= 0;
 
 		/// <summary>The barracks-first policy of the old ladder (BarracksBeforeRefineryFactions), which the pipeline did not read.</summary>
 		bool FirstBarracksLeads => RefLossCancelCA.FirstBarracksLeads(BaseBuilderQueueEvalCA.OpeningBarracksPolicy(botLimits != null,
 			botLimits != null && botLimits.Info.PrioritizeBarracksBeforeRefinery,
-			baseBuilder.Info.BarracksBeforeRefineryFactions.Contains(player.Faction.InternalName),
+			baseBuilder.BarracksFirstFaction,
 			baseBuilder.OpeningBarracksPriorityCompleted), baseBuilder.RefineryEverOwned);
 
 		bool OpeningHoldsFirstRefinery(ProductionQueue queue, List<ActorInfo> buildable, BaseBuildSnapshot snapshot) =>

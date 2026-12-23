@@ -152,6 +152,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					.Concat(typeof(BuildingInfo).GetMethods(Declared).Where(m => m.Name == nameof(BuildingInfo.IsCloseEnoughToBase))));
 				Name("scan", () => typeof(OpenRA.Mods.CA.Traits.PlaceAnywhereCA).GetMethods(Declared)
 					.Where(m => m.Name == nameof(OpenRA.Mods.CA.Traits.PlaceAnywhereCA.Scan)));
+				Name("refinery-gap", () => typeof(OpenRA.Mods.CA.Traits.RefineryGapSearch).GetMethods(Declared)
+					.Where(m => m.Name == nameof(OpenRA.Mods.CA.Traits.RefineryGapSearch.Step)));
 				Name("squad", () => Ticks(roots, typeof(OpenRA.Mods.CA.Traits.SquadManagerBotModuleCA)));
 				Name("econ", () => Ticks(roots, typeof(OpenRA.Mods.CA.Traits.BaseBuilderBotModuleCA)));
 				Name("sweep-water", () => typeof(OpenRA.Mods.CA.AIUtils).GetMethods(Declared)
@@ -175,6 +177,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Name("scout", () => Ticks(roots, typeof(ScoutBotModule)));
 				Name("tactical", () => Ticks(roots, typeof(TacticalMapBotModule)));
 				Name("unit-repair", () => Ticks(roots, typeof(UnitRepairBotModule)));
+				// PERF-LOOP-JIT-01: every method marked AggressiveOptimization in these types. .NET compiles such a method fully the first time and never again,
+				// so it must be compiled here: without the warm-up its whole compile would fall into play. One of them is called through an interface, which Follow cannot see.
+				Name("loops", () => new[]
+					{
+						typeof(ExpansionPlannerBotModule), typeof(TeamResourceBoard), typeof(ExpansionTelemetry),
+						typeof(OpenRA.Mods.CA.Traits.BaseBuilderQueueEvalCA), typeof(OpenRA.Mods.CA.Traits.RefineryFlushSites)
+					}
+					.SelectMany(t => t.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic).Append(t))
+					.SelectMany(t => t.GetMethods(Declared).Concat<MethodBase>(t.GetConstructors(Declared)))
+					.Where(m => (m.MethodImplementationFlags & MethodImplAttributes.AggressiveOptimization) != 0));
 				Drain();
 #if CAMEO_DEV_LOGGING
 				namedPrepared = prepared.Count;

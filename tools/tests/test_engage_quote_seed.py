@@ -172,7 +172,8 @@ class Pipeline(unittest.TestCase):
                   "enemies": [{"faction": "nod", "weight": 1}], "knobs": [{"knob": "wave_role.frontline", "signal": 1.0}]}
         path = os.path.join(self.dir.name, "exp.jsonl")
         open(path, "w", encoding="utf-8").write(json.dumps(record) + "\n")
-        self.assertEqual(f.main(["--exposures", path, "--snapshot", self.snap, "--receipt", receipt_for([path])]), 0)
+        self.assertEqual(f.main(["--exposures", path, "--snapshot", self.snap, "--receipt", receipt_for([path])],
+                                test_unregistered_knobs=("wave_role.frontline",)), 0)
         t = f.parse_text(open(self.snap, encoding="utf-8").read())
         old, new = t.personalities["any"][OLD], t.personalities["any"][NEW]
         self.assertEqual((new.global_, new.own, new.enemy, new.style), (1180, {"gdi": 1240}, {"nod": 990}, {"boom": 1050}))

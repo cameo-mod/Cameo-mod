@@ -72,7 +72,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				foreach (var item in queue.AllQueued())
 				{
-					if (!world.Map.Rules.Actors.TryGetValue(item.Item, out var info) || !IsCrawlLink(info) || (deficit && !HasPositiveDefaultPower(info)))
+					if (!world.Map.Rules.Actors.TryGetValue(item.Item, out var info) || !IsCrawlLink(info) || TierProducerRear(info) || (deficit && !HasPositiveDefaultPower(info)))
 						continue;
 
 					if (queued.Info != null && (queuedDone || !item.Done))

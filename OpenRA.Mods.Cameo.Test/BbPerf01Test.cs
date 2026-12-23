@@ -38,7 +38,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var firstEndif = perf.IndexOf("#endif", dev, StringComparison.Ordinal);
 			Assert.That(dev, Is.GreaterThan(0));
 			Assert.That(perf.IndexOf("readonly long[] bbPerfMarks", StringComparison.Ordinal), Is.InRange(dev, firstEndif));
-			Assert.That(perf.IndexOf("Stopwatch.GetTimestamp", StringComparison.Ordinal), Is.GreaterThan(firstEndif), "the clock is read only inside the DEV blocks of the helpers");
+			Assert.That(perf.IndexOf("DevCheckClock.Now", StringComparison.Ordinal), Is.GreaterThan(firstEndif), "the clock is read only inside the DEV blocks of the helpers");
 			Assert.That(Regex.Matches(perf, "#if CAMEO_DEV_LOGGING").Count, Is.EqualTo(Regex.Matches(perf, "#endif").Count), "every DEV block is closed");
 		}
 

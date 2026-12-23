@@ -1249,10 +1249,10 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				this.probe = probe;
 				this.phase = phase;
-				start = probe == null ? 0 : System.Diagnostics.Stopwatch.GetTimestamp();
+				start = probe == null ? 0 : DevCheckClock.Now();
 			}
 
-			public void Dispose() => probe?.AddPumpTicks(phase, System.Diagnostics.Stopwatch.GetTimestamp() - start);
+			public void Dispose() => probe?.AddPumpTicks(phase, DevCheckClock.Now() - start);
 		}
 #endif
 

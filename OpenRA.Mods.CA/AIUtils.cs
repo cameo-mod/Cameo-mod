@@ -104,12 +104,61 @@ namespace OpenRA.Mods.CA
 		/// <summary>The shared per-tick array of every player's queues (the T7 census reads it: no second whole-world scan). Callers filter by owner and must not modify it.</summary>
 		public static TraitPair<ProductionQueue>[] SharedQueues(World world) => QueueSnapshots.Get(world, world.WorldTick);
 
+		// PERF-UB-SHARED-LISTS-01: the same array, chained by owner and by owner and type once per tick for all bots (SharedQueueIndex).
+		static readonly ConditionalWeakTable<World, SharedQueueIndex<Player, TraitPair<ProductionQueue>>> QueueIndexes = new();
+
+		static SharedQueueIndex<Player, TraitPair<ProductionQueue>> QueueIndexOf(World world) =>
+			QueueIndexes.GetValue(world, static _ => new SharedQueueIndex<Player, TraitPair<ProductionQueue>>(static q => q.Actor.Owner, static q => q.Trait.Info.Type));
+
+		// The chain only narrows the walk: the owner and Enabled are read live per queue, when the caller reaches it.
 		public static IEnumerable<ProductionQueue> FindQueues(Player player, string category)
 		{
-			foreach (var a in SharedQueues(player.World))
-				if (a.Actor.Owner == player && a.Trait.Info.Type == category && a.Trait.Enabled)
+			var world = player.World;
+#if CAMEO_DEV_LOGGING
+			QueueIndexParity(player, category);
+#endif
+			foreach (var a in QueueIndexOf(world).OfType(SharedQueues(world), WorldActorStamp.Of(world), player, category))
+				if (a.Actor.Owner == player && a.Trait.Enabled)
 					yield return a.Trait;
 		}
+
+		/// <summary>The player's enabled queues of every type, in the order of the shared array.</summary>
+		public static IEnumerable<ProductionQueue> FindEnabledQueues(Player player)
+		{
+			var world = player.World;
+			foreach (var a in QueueIndexOf(world).OfOwner(SharedQueues(world), WorldActorStamp.Of(world), player))
+				if (a.Actor.Owner == player && a.Trait.Enabled)
+					yield return a.Trait;
+		}
+
+#if CAMEO_DEV_LOGGING
+		static int queueIndexUses;
+
+		// DEV proof: on every 8th use the chain must give the queues of the full walk it replaces, in the same order. The first check writes one row, a difference always does.
+		static void QueueIndexParity(Player player, string category)
+		{
+			if (queueIndexUses++ % 8 != 0)
+				return;
+
+			// The shared list is built before the clock stops: building it is work the release build does too.
+			var world = player.World;
+			var chain = QueueIndexOf(world).OfType(SharedQueues(world), WorldActorStamp.Of(world), player, category);
+			using var check = DevCheckClock.Check();
+			var kept = new List<ProductionQueue>();
+			foreach (var a in chain)
+				if (a.Actor.Owner == player && a.Trait.Enabled)
+					kept.Add(a.Trait);
+
+			var full = new List<ProductionQueue>();
+			foreach (var a in SharedQueues(world))
+				if (a.Actor.Owner == player && a.Trait.Info.Type == category && a.Trait.Enabled)
+					full.Add(a.Trait);
+
+			var same = kept.SequenceEqual(full);
+			if (!same || queueIndexUses == 1)
+				Log.Write("debug", $"UB-SHARED-LISTS-01 {(same ? "ok" : "MISMATCH")} list=queues player={player.InternalName} type={category} kept={kept.Count} fresh={full.Count} tick={world.WorldTick}");
+		}
+#endif
 
 		// Includes disabled queues because they can still contain previously queued work.
 		public static IEnumerable<ProductionQueue> FindAllQueuesIncludingDisabled(Player player)

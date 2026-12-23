@@ -64,6 +64,14 @@ namespace OpenRA.Mods.CA.Traits
 		public const string StarveExitKnob = "bb.econ_starve_exit_income";
 		public const string GrowthMaxClosedKnob = "bb.econ_growth_max_closed";
 
+		// FACTORY-GROWTH-01 (row factory_growth_01): the share of the started building's price, in permille, that must stay free for Surplus to stay open after a growth start.
+		public const string GrowthKeepKnob = "bb.econ_growth_keep_permille";
+		public const int MinGrowthKeep = 250;
+		public const int MaxGrowthKeep = 8000;
+
+		/// <summary>Ticks an ordered start may take to show in its queue: a start kept open counts against the free money for this long as well.</summary>
+		public const int GrowthKeepOrderTicks = 50;
+
 		// PROD-OPENER-01 (row econ_headroom_01): the production headroom entry into Surplus. Enter 0 = off.
 		public const string HeadroomEnterKnob = "bb.prod_headroom_enter_permille";
 		public const string HeadroomExitKnob = "bb.prod_headroom_exit_permille";
@@ -220,6 +228,22 @@ namespace OpenRA.Mods.CA.Traits
 		public static Result Spent(Result current, int now) =>
 			current.State == EconState.Surplus ? new Result(EconState.Balanced, now, "growth_started", now) : current;
 
+		/// <summary>FACTORY-GROWTH-01: the money that is really free after a start: the bank less what the queues still owe, less the start itself (never negative inputs).</summary>
+		public static long GrowthFree(long bank, long unpaid, int startedCost) => bank - Math.Max(0, unpaid) - Math.Max(0, startedCost);
+
+		/// <summary>
+		/// FACTORY-GROWTH-01: a growth start leaves Surplus open while the free money is at least <paramref name="keepPermille"/> of the price of the building just
+		/// started (the amount is derived from that price, no fixed credits). A free or unpriced building never keeps it open.
+		/// </summary>
+		public static bool GrowthStaysOpen(long bank, long unpaid, int startedCost, int keepPermille) =>
+			startedCost > 0 && GrowthFree(bank, unpaid, startedCost) >= (long)startedCost * Math.Clamp(keepPermille, MinGrowthKeep, MaxGrowthKeep) / 1000;
+
+		/// <summary>
+		/// FACTORY-GROWTH-01 (BUILD3_INTERACTION_01 K2): a growth start was kept open in the Surplus period that runs now (<paramref name="keptSince"/> = the
+		/// SinceTick of the period of the last kept start). False again as soon as the state leaves Surplus: the next Surplus has a new SinceTick.
+		/// </summary>
+		public static bool GrowthKeptIn(Result current, int keptSince) => current.State == EconState.Surplus && keptSince == current.SinceTick;
+
 		/// <summary>One unit queue as the sample sees it: its type, whether it holds an item, and whether it has anything buildable now.</summary>
 		public readonly record struct QueueRead(string Type, bool Busy, bool Buildable);
 
@@ -244,6 +268,18 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<string, (bool Busy, bool Buildable)> typeRead = new(StringComparer.Ordinal);
 
 		public EconStateCA.Result Current { get; private set; } = new(EconState.Balanced, -1, null);
+
+		int growthKeptSince = int.MinValue;
+
+		/// <summary>FACTORY-GROWTH-01 (K2): a growth start was kept open in the Surplus period that runs now.</summary>
+		public bool GrowthKept => EconStateCA.GrowthKeptIn(Current, growthKeptSince);
+
+		/// <summary>FACTORY-GROWTH-01 (K2): notes a kept start for the running Surplus period. No state change.</summary>
+		public void KeepGrowth()
+		{
+			if (Current.State == EconState.Surplus)
+				growthKeptSince = Current.SinceTick;
+		}
 
 		/// <summary>The world tick of the last sample (int.MinValue before the first).</summary>
 		public int LastSampleTick => head < 0 ? int.MinValue : ticks[head];

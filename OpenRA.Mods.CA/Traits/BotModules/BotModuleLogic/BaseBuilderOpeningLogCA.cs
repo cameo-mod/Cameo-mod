@@ -113,7 +113,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var limitsPresent = botLimits != null;
 			var prioritize = limitsPresent && botLimits.Info.PrioritizeBarracksBeforeRefinery;
-			var factionListed = baseBuilder.Info.BarracksBeforeRefineryFactions.Contains(player.Faction.InternalName);
+			var factionListed = baseBuilder.BarracksFirstFaction;
 			var completed = baseBuilder.OpeningBarracksPriorityCompleted;
 			var policyActive = BaseBuilderQueueEvalCA.OpeningBarracksPolicy(limitsPresent, prioritize, factionListed, completed);
 			var builtOrQueued = baseBuilder.HasBuiltOrQueuedBarracks();

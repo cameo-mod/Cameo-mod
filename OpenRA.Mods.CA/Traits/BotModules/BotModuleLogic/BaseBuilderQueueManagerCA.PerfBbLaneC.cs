@@ -130,7 +130,9 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			using var bbVisit = BbStepScope.Visit(baseBuilder.BbSpikeActive, queue);
 #endif
-			if (!AnywhereStillOwned(queue, entry) || entry.ReleasedFront != ReleasedFront(entry.Type, entry.ItemName))
+			// CRAWL-HOLD-01: an item with an order in flight leaves the pending lane; the normal visit reads the same order record.
+			if (!AnywhereStillOwned(queue, entry) || entry.ReleasedFront != ReleasedFront(entry.Type, entry.ItemName)
+				|| CrawlHoldOrderInFlight(queue, entry.Item))
 			{
 				pendingAnywhere.Remove(queue);
 				return false;
@@ -156,6 +158,10 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var info = world.Map.Rules.Actors[entry.ItemName];
+
+			// CRAWL-HOLD-01: a resumed step also serves the nearest-cell pass once the wait has ended.
+			if (TryCrawlHoldNearest(bot, queue, entry.Item, info, "PlaceBuilding", out active))
+				return true;
 
 			// K2c: the cancel gate reads only this visit's real pass result.
 			PlaceAnywhereReset();

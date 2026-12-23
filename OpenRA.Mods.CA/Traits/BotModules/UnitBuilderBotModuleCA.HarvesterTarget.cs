@@ -44,6 +44,7 @@ namespace OpenRA.Mods.CA.Traits
 		int harvesterCountTick = -1;
 		int harvesterModuleLookTick = -1;
 		int harvestersLive, harvestersQueued, harvesterTarget, harvesterCap;
+		int harvesterPlainQuota; // HARV-FIRST-MONEY-01: 2 per plain refinery plus the full quota of each spawner refinery
 #if CAMEO_DEV_LOGGING
 		int harvesterRefineries;
 #endif
@@ -98,18 +99,21 @@ namespace OpenRA.Mods.CA.Traits
 				harvestersQueued += effective;
 			}
 
-			// the target is the yaml per-refinery number (2 by the binding rule), not the harvester module's own HarvestersPerRefinery (3 on generic): target 2 / cap 3 per refinery
+			// the target is the yaml per-refinery number (code default 2; the generic bot sets 4 with cap 5, the USER's value rule of 12-06/12-07), not the harvester module's own HarvestersPerRefinery (3 on generic)
 #if CAMEO_DEV_LOGGING
 			harvesterRefineries = refineries;
 #endif
 			harvesterTarget = HarvesterTarget.Target(refineries, Info.HarvesterTargetPerRefinery);
 			harvesterCap = HarvesterTarget.Cap(refineries, Info.HarvesterTargetPerRefinery, Info.HarvesterCapSlackPerRefinery);
 
+			// HARV-FIRST-MONEY-01: a standing spawner refinery counts as its full quota in harvestersLive (YURI-HARV-COUNT-01), so it counts the same here
+			var spawning = harvesterModule.HarvCountByTraitOn ? Math.Min(refineries, harvesterModule.OwnSpawnerRefineries()) : 0;
+			harvesterPlainQuota = HarvesterPlan.FirstQuota(refineries - spawning, spawning, Info.HarvesterTargetPerRefinery);
+
 			// HARV-VALUE-02 (row harv_income_edge_01, owned by the harvester module): the plain refineries' target gets the income edge (capped by their cap
 			// share); a spawning refinery keeps its quota (its edge is the miner path in the refinery stage). Off = the target above, as before.
 			if (harvesterModule.IncomeEdgeOn)
 			{
-				var spawning = harvesterModule.HarvCountByTraitOn ? Math.Min(refineries, harvesterModule.OwnSpawnerRefineries()) : 0;
 				harvesterTarget = harvesterModule.IncomeEdgeTarget(refineries - spawning, spawning, Info.HarvesterTargetPerRefinery, Info.HarvesterCapSlackPerRefinery);
 				harvesterCap = Math.Max(harvesterCap, harvesterTarget);
 			}
@@ -185,9 +189,14 @@ namespace OpenRA.Mods.CA.Traits
 			var types = harvesterModule.Info.HarvesterTypes;
 			ProductionQueue best = null;
 			ActorInfo bestItem = null;
+			long queuedRest = 0; // HARV-FIRST-MONEY-01: what the items in the own queues still cost (the engine pays progressively)
 			foreach (var pair in AIUtils.SharedQueues(world))
 			{
 				var queue = pair.Trait;
+				if (pair.Actor.Owner == player)
+					foreach (var queued in queue.AllQueued())
+						queuedRest += Math.Max(0, queued.RemainingCost);
+
 				if (pair.Actor.Owner != player || !queue.Enabled || PaygoFreeSlots(queue) <= 0) // CR-009: a slot an earlier start of this visit took is not free (= the live slots with both rows off)
 					continue;
 
@@ -201,6 +210,12 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			if (best == null)
+				return;
+
+			// HARV-FIRST-MONEY-01: at or above the plain quota the harvester starts first only while money is short; otherwise this slot is left to the army mix
+			// (the harvester stays buildable through the mix up to the cap). Asked only when a start is due and a slot is free.
+			if (Info.HarvesterFirstOnlyWhileMoneyShort && HarvesterPlan.FirstWaits(harvestersLive, harvestersQueued, harvesterPlainQuota,
+				CashLedger.Bank(playerResources), queuedRest, Cost(best, bestItem)))
 				return;
 
 			AIUtils.BotDebug("AI: {0} decided to build {1}: harvesters {2}+{3} below target {4} (hv_harvester_target).", player, bestItem.Name,

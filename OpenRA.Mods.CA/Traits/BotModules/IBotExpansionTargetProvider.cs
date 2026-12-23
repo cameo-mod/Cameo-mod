@@ -336,6 +336,13 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>FE-1: the number of anchors; the physical ceiling of the refinery count.</summary>
 		int RefineryAnchorCount => 0;
 
+		/// <summary>REFINERY-FIRST-01: the resource fields our buildings have reached that hold no friendly refinery, have none on the way there and are safe; <paramref name="anchor"/> = the first in claim order.</summary>
+		int RefineryFirstFields(out CPos anchor)
+		{
+			anchor = default;
+			return 0;
+		}
+
 		/// <summary>FE-1: anchors within building reach that no own refinery serves yet.</summary>
 		int UnservedAnchorsInReach => 0;
 

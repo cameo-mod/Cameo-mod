@@ -13110,25 +13110,25 @@ ra1_soviets_gatlingtank_teslaragatlingtankcannonarcfragment1aa:
 ra1_soviets_madtank_madtankdetonate:
 	Inherits@wh: ^Warhead_Nuclear_Super
 	Inherits@fx: ^Effect_Nuclear_Super
-	ValidTargets: Building
+	ValidTargets: Structure, Building, Defense, wall
 	Warhead@Damage: AreaDamagePercentage
 		Spread: 10000
 		Damage: 20
 		Delay: 1
 		AffectsParent: true
-		ValidTargets: MADTank, Building
+		ValidTargets: MADTank, Structure, Building, Defense, wall
 	Warhead@Nuclear_Super:
 		Spread: 15000
 		Damage: 150000
 		Delay: 2
 		AffectsParent: true
-		ValidTargets: MADTank, Building
+		ValidTargets: MADTank, Structure, Building, Defense, wall
 	Warhead@Nuclear_Super_Percentage: AreaDamagePercentage
 		Spread: 20000
 		Damage: 10
 		Delay: 3
 		AffectsParent: true
-		ValidTargets: MADTank, Building
+		ValidTargets: MADTank, Structure, Building, Defense, wall
 	Warhead@Smudge1: LeaveSmudge
 		SmudgeType: Crater
 		Size: 5

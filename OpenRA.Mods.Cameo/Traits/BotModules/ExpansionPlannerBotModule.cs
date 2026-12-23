@@ -259,6 +259,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Recover a failed tagged MCV plan through the existing single issuer and a bounded local deployment fallback.")]
 		public readonly bool McvGrace01 = false;
 
+		[Desc("MCV-ROUTE-COMMIT-01 (row mcv_route_commit_01; SECOND_YARD_TRACE E7DD0EDA): the idle clock of an MCV hand-out starts when the manager has ordered it, not when the planner",
+			"was asked. A hand-out that was only asked for (the probe of an en-route abort sends a Stop, no order) is no failed deploy until the manager has had three scans to order it.",
+			"Needs McvDeployFailPark and the registry switch McvSingleIssuer. Off = the clock runs from the first ask, as before.")]
+		public readonly bool McvRouteCommit = false;
+
 		[Desc("TEAMCLAIM-HALF-01 switch (ablation row teamclaim_enemy_half): the enemy half is a lower tier, not a ban. An MCV site in the enemy half is",
 			"refused while the own side has a candidate (RequestMcv and the team-claim path), and offered only when that search finds none. A DEV log line per team-claim refusal. Off = the pre-change ban in RequestMcv and no team-path refusal.")]
 		public readonly bool TeamClaimEnemyHalf = false;
@@ -497,6 +502,29 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("MCV-DEPLOY-FAIL-01: ticks a field whose handed-out deploy failed is left out of the candidates.")]
 		public readonly int DeployFailParkTicks = 600;
 
+		[Desc("MCV-ABORT-FIELD-01 (row mcv_abort_field_01): a real en-route abort parks its field only for McvAbortReturnTicks, the park is lifted at the first ask with no armed enemy",
+			"in view near the MCV, and until then the MCV is offered only the aborted field or one no farther than it from the MCV or the base. Needs MCV-SAFE (the guard pass).",
+			"Off = the field is parked for ParkTicks and the next field may be anywhere.")]
+		public readonly bool McvAbortField = false;
+
+		[Desc("MCV-ABORT-FIELD-01: ticks an en-route abort is remembered (the park of its field and the near-only offer). After it everything is as before.")]
+		public readonly int McvAbortReturnTicks = 600;
+
+		[Desc("SLAVE-MINER-FIELD-01 (row slave_miner_field_01): a mobile refinery the MCV manager drives (no construction MCV) goes to the nearest safe field with resources that no own or allied refinery serves,",
+			"deploys on the legal cell nearest to the resources, holds that goal until the field is unsafe, empty or served, and packs up again when no resource cell is in reach.",
+			"Off = the MCV field and construction-yard deploy rules drive it.")]
+		public readonly bool SlaveMinerField = false;
+
+		[Desc("SLAVE-MINER-FIELD-01: a deployed mobile refinery has resources while a resource cell lies within this many cells of its footprint; a deploy cell needs one that near.",
+			"Learned as slave_miner.reach_cells, kept in 3..12.")]
+		public readonly int SlaveMinerReachCells = 8;
+
+		[Desc("SLAVE-MINER-FIELD-01: cells around a field centre searched for the deploy cell and for remaining resources.")]
+		public readonly int SlaveMinerSiteRadiusCells = 12;
+
+		[Desc("SLAVE-MINER-FIELD-01: ticks between looks at the deployed mobile refineries, and before a miner without a field looks again.")]
+		public readonly int SlaveMinerCheckTicks = 101;
+
 		[Desc("MCV-DEPLOY-FAIL-01: failed handouts since an MCV last became a yard before the planner sends it to the base once.")]
 		public readonly int McvMaxFailedDeploys = 6;
 
@@ -724,6 +752,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		[Desc("REF-LEARN-01: learned refinery zone cap, spacing and tier targets; use priors without a learned provider. Default off; ablation row ref_learn.")]
 		public readonly bool RefLearn = false;
+
+		[Desc("FIELD-ORDER-VALUE-01: the refinery claim order ranks the fields without a refinery by expected income (value per unit from ResourceValues, full stock,",
+			"distance, remembered danger) once a refinery stands, and the zones of one resource patch count as one field for \"has a refinery\".",
+			"Needs RefDemand. Default off; ablation row field_order_value_01.")]
+		public readonly bool FieldOrderValue = false;
+
+		[Desc("FIELD-ORDER-VALUE-01: prior of the learned distance base in cells (field.dist_base_cells): a larger base makes distance count less.")]
+		public readonly int FieldOrderDistBaseCells = 10;
+
+		[Desc("FIELD-ORDER-VALUE-01: prior of the learned stock at which a field counts half (field.stock_half_value, in credits of the full field).")]
+		public readonly int FieldOrderStockHalfValue = 20000;
+
+		[Desc("FIELD-ORDER-VALUE-01: prior of the learned remembered enemy value (credits) at a field at which it counts half (field.danger_half_value).")]
+		public readonly int FieldOrderDangerHalfValue = 2000;
 
 		[Desc("REF-DEMAND-01: radius (cells) of one resource zone: the greedy cover takes every uncovered point within it of the seed.")]
 		public readonly int RefineryZoneRadius = 10;
@@ -2171,6 +2213,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			ZonePendingRecord(anchor);
 			AnchorPendingObserved(anchor, until);
 			RefineryPlacedObserved(anchor, site);
+			RefineryFirstPlacedRow(anchor, site); // REFINERY-FIRST-01, DEV only
 			RememberFrontRefinery(anchor, site, until);
 
 			// ECON-A-FIX (R6): a commit is ground truth — the demand's hold (if any) promoted to the
@@ -2869,6 +2912,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				i => AnchorCommittedForClaims(i, tick),
 				near, out _, out _, out var tiers, out _, out _,
 				RouteRank, CoverageUnknown, DemandOverride); // G-REF-2: no flush filter here, the outpost's future yard opens the field
+			FieldOrderApply(order, tiers, tiles, near, lastRefineryCells.Count > 0, tick); // FIELD-ORDER-VALUE-01
 			if (order.Count == 0)
 				return null;
 
@@ -3666,6 +3710,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// REF-DEMAND-01: <paramref name="demand"/> (null = the old rule) is the zone demand verdict per anchor — it replaces both the
 		/// ReachCells test (in reach = in demand) and the served test (served = the zone's cap is full or an ally serves it).
 		/// </summary>
+		// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
 		public static List<int> ClaimOrder(
 			IReadOnlyList<CPos> anchorCells, IReadOnlyList<int> anchorField, IReadOnlyList<IReadOnlyCollection<CPos>> fieldCells,
 			IReadOnlyList<CPos> refineries, IReadOnlyList<CPos> buildingTiles,
@@ -4144,10 +4190,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 #if CAMEO_DEV_LOGGING
 			expPhases.Next("mcv_fields");
+			PollMcvWaitsDev();
 #endif
 			wantedMcvPrerequisite = null;
 			if (unitBuilders == null || resources == null)
+			{
+#if CAMEO_DEV_LOGGING
+				NoteMcvReasonDev("no_builder_or_resources", world.WorldTick);
+#endif
 				return;
+			}
 
 			// A construction MCV is requested only for a currently free long field: sites the crawl can
 			// already reach, the active crawl destination, stale/parked fields and existing MCV claims do not count.
@@ -4243,21 +4295,39 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (queued > 0)
 				{
 					RevalidatePendingExpansionSites();
+#if CAMEO_DEV_LOGGING
+					NoteMcvReasonDev("queued", world.WorldTick);
+#endif
 					return;
 				}
 				else if (!TryReserveExpansionRequest(bot, active, ref targetCount))
+				{
+#if CAMEO_DEV_LOGGING
+					NoteMcvReasonDev("reserve_refused", world.WorldTick);
+#endif
 					return;
+				}
 			}
 
 #if CAMEO_DEV_LOGGING
 			expPhases.Next("mcv_due");
 #endif
 			if (!McvDue(ExpansionClaimOn || farFieldFree, active + queued, targetCount))
+			{
+#if CAMEO_DEV_LOGGING
+				NoteMcvReasonDev(!ExpansionClaimOn && !farFieldFree ? "not_due:no_far_field" : "not_due:pipeline_full", world.WorldTick);
+#endif
 				return;
+			}
 
 			var unitBuilder = unitBuilders.FirstEnabledTraitOrDefault();
 			if (unitBuilder == null)
+			{
+#if CAMEO_DEV_LOGGING
+				NoteMcvReasonDev("no_unit_builder", world.WorldTick);
+#endif
 				return;
+			}
 
 #if CAMEO_DEV_LOGGING
 			expPhases.Next("mcv_producible");
@@ -4287,12 +4357,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 MCV due but not producible — wants prerequisite building {wantedMcvPrerequisite} at tick {world.WorldTick}");
 #endif
 				}
+#if CAMEO_DEV_LOGGING
+				NoteMcvReasonDev("not_producible:" + (wantedMcvPrerequisite ?? "none"), world.WorldTick);
+#endif
 				return;
 			}
 
 			var mcvType = producible.Random(BotRng.For(player, nameof(ExpansionPlannerBotModule)));
 			if (unitBuilder.RequestedProductionCount(bot, mcvType) > 0)
+			{
+#if CAMEO_DEV_LOGGING
+				NoteMcvReasonDev("already_requested", world.WorldTick);
+#endif
 				return;
+			}
 
 			CPos selectedSite = default;
 			ExpansionClaim selectedClaim = default;
@@ -4300,9 +4378,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// EXPAND-FIX-01: TrySelectExpansionRequest ranks on the snapshot and admits only a site that passes the fresh local check (TeamSiteFresh); with none left nothing is requested and no claim is written, directly before RequestUnitProduction below.
 			if (ExpansionClaimOn && (!TrySelectExpansionRequest(out selectedSite, out selectedClaim)
 				|| !TryAllocateExpansionRequestId(out requestId)))
+			{
+#if CAMEO_DEV_LOGGING
+				NoteMcvReasonDev("no_site_or_id", world.WorldTick);
+#endif
 				return;
+			}
 
+#if CAMEO_DEV_LOGGING
+			BeginMcvWaitDev(mcvType, world.WorldTick);
+#endif
 			unitBuilder.RequestUnitProduction(bot, mcvType);
+#if CAMEO_DEV_LOGGING
+			NoteMcvReasonDev("requested", world.WorldTick);
+#endif
 			// The exact selected claim is committed only when the request lands; no second search after observer callbacks.
 			if (requestId != 0 && ExpansionRequestPolicy.ShouldCommit(unitBuilder.RequestedProductionCount(bot, mcvType)))
 				CommitExpansionRequest(mcvType, selectedSite, selectedClaim, requestId);
@@ -4376,6 +4465,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var safe = McvSafeBegin();
 			var rejected = new HashSet<int>();
 			var enemyHalfAllowed = false;
+
+			// MCV-ABORT-FIELD-01: while this MCV's last en-route abort is remembered, the ask is held to the aborted field and the fields no farther than it.
+			var abortedField = -1;
+			CPos abortedCentre = default;
+			var abortNearOnly = safe != null && McvAbortFieldAsk(safe, mcv, tick, out abortedField, out abortedCentre);
 			bool Eligible(FieldScore f)
 			{
 				if (!LongMcvFieldEligible(f, mcv.ActorID))
@@ -4387,6 +4481,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				// DIAG-FIX-01 (CG only), TEAMCLAIM-HALF-01: the enemy half is a lower tier, never a ban. It is refused while the own side has a field, and offered once the probe below finds none.
 				if (!enemyHalfAllowed && safe != null && McvSafeSiteInEnemyHalf(safe, f))
+					return false;
+
+				if (abortNearOnly && f.Index != abortedField && !McvAbortField.Near(mcv.Location, baseCenter, abortedCentre, f.Center))
 					return false;
 
 				if (parkedUntil.TryGetValue(f.Index, out var until) && tick < until)
@@ -4751,6 +4848,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// M2-d 3b: the never-wander ladder's rung-4 spiral (at most McvLadderCellBudget cells a tick, never inside the ask) and its DEV rows (nothing while the switch is off).
 			McvLadderTick();
 			SlowCallMark(SlowMarkMcvSafe);
+
+			// SLAVE-MINER-FIELD-01: a deployed mobile refinery with no resource in reach packs up (nothing while the switch is off).
+			SlaveMinerTick(bot);
 
 			income.Enqueue((world.WorldTick, CashLedger.Earned(resources)));
 			while (income.Count > 1 && world.WorldTick - income.Peek().Tick > Info.IncomeWindowTicks)
@@ -6705,6 +6805,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				i => AnchorCommittedForClaims(i, tick),
 				near, out _, out _, out var tiers, out _, out _,
 				RouteRank, CoverageUnknown, DemandOverride, FlushNoSite());
+			FieldOrderApply(order, tiers, lastBuildingTiles, near, lastRefineryCells.Count > 0, tick); // FIELD-ORDER-VALUE-01
 			var oi = 0;
 			while (oi < order.Count)
 			{
@@ -7411,6 +7512,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			unservedFieldsInReach = 0;
 			unclaimedAnchorsInReach = 0;
 			keptClaimOrder.Clear();
+			refineryFirstAnchors.Clear();
 			claimableAnchorsInReach = 0;
 			unservedBeyondReach = 0;
 			if (anchors.Count == 0)
@@ -7458,12 +7560,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				null, out unservedInReach, out unservedFieldsInReach, out _,
 				out claimableAnchorsInReach, out unservedBeyondReach,
 				RouteRank, CoverageUnknown, DemandOverride, FlushNoSite());
+			FieldOrderApply(order, null, buildingTiles, null, refineryCells.Count > 0, tick, true); // FIELD-ORDER-VALUE-01: before the order is kept and published
 #if CAMEO_DEV_LOGGING
 			expPhases.Next("anchor_publish");
 #endif
 			unclaimedAnchorsInReach = order.Count;
 			RefDemandObserved(tick);
 			keptClaimOrder.AddRange(order);
+			RefineryFirstReplan(order, buildingTiles, tick); // REFINERY-FIRST-01: reads the order, changes nothing in it
 
 			// A refinery is wanted only while more anchors are claimable than refineries already in flight — never by
 			// comparing totals (a duplicate stacked at home must not spend a forward anchor's quota).
@@ -7565,6 +7669,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			&& a.HasTraitInfo<GivesBuildableAreaInfo>() && !a.HasTraitInfo<RefineryInfo>()
 			&& !BotFragileRule.IsFragile(a);
 
+		// DOCTRINE-FINISH-01: nor is the only producer of a tier doctrine that is still open.
+		bool TierProducerRear(ActorInfo a)
+		{
+			foreach (var b in baseBuilders)
+				if (!b.IsTraitDisabled && b.IsTierProducerRear(a.Name))
+					return true;
+
+			return false;
+		}
+
 		public static bool IsPowerPlant(ActorInfo a) => a.TraitInfos<PowerInfo>().Any(p => p.Amount > 0);
 
 		public static (ActorInfo Info, int Cost, int BuildTicks) PickCrawlLink(
@@ -7614,7 +7728,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							link = Entry();
 
 						// REF-1 B1: the law's crawl link is the cheapest GBA structure, power plants first.
-						if (IsCrawlLink(item))
+						if (IsCrawlLink(item) && !TierProducerRear(item))
 						{
 							if (cost > 0 && crawlLinkSeen.Add(item))
 								crawlLinkLegal.Add(Entry());

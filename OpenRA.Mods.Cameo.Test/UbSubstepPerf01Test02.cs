@@ -34,12 +34,13 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var u = Source("mods/CA/Traits/BotModules/UnitBuilderBotModuleCA.cs");
 			Assert.That(u, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\treadonly long[] ubSubStart = new long[5];\n\t\treadonly long[] ubSubAcc = new long[5];\n#endif"), "the arrays exist only in DEV: a release instance allocates nothing");
-			Assert.That(u, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tvoid UbSubStart(int slot)\n\t\t{\n#if CAMEO_DEV_LOGGING\n\t\t\tubSubStart[slot] = System.Diagnostics.Stopwatch.GetTimestamp();\n#endif\n\t\t}"));
-			Assert.That(u, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tvoid UbSubStop(int slot)\n\t\t{\n#if CAMEO_DEV_LOGGING\n\t\t\tubSubAcc[slot] += System.Diagnostics.Stopwatch.GetTimestamp() - ubSubStart[slot];\n#endif\n\t\t}"));
+			Assert.That(u, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tvoid UbSubStart(int slot)\n\t\t{\n#if CAMEO_DEV_LOGGING\n\t\t\tubSubStart[slot] = DevCheckClock.Now();\n#endif\n\t\t}"));
+			Assert.That(u, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tvoid UbSubStop(int slot)\n\t\t{\n#if CAMEO_DEV_LOGGING\n\t\t\tubSubAcc[slot] += DevCheckClock.Now() - ubSubStart[slot];\n#endif\n\t\t}"));
 			Assert.That(u, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tvoid UbVisitBegin()\n\t\t{\n#if CAMEO_DEV_LOGGING"));
 			Assert.That(u, Does.Contain("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tvoid UbVisitEnd()\n\t\t{\n#if CAMEO_DEV_LOGGING\n\t\t\tif (!InfantryRejectLogOn)\n\t\t\t\treturn;\n#endif\n\n#if CAMEO_DEV_LOGGING\n\t\t\tUbSubStop(4);"));
-			// 2c adds the DEV-only parity_us timer inside the [Conditional] CensusParityLog helper: 3 sub-step reads (two GetTimestamp, one Frequency) + 3 parity reads (two GetTimestamp, one Frequency).
-			Assert.That(CountOf(u, "System.Diagnostics.Stopwatch"), Is.EqualTo(6), "the sub-step helpers and the 2c parity helper hold every clock read");
+			// 2c adds the DEV-only parity_us timer inside the [Conditional] CensusParityLog helper: one sub-step read (Frequency) + 3 parity reads (two GetTimestamp, one Frequency).
+			// PERF-UB-SHARED-LISTS-02: the two sub-step clock reads go through DevCheckClock, which stands still while a DEV parity check runs (6 -> 4).
+			Assert.That(CountOf(u, "System.Diagnostics.Stopwatch"), Is.EqualTo(4), "the sub-step helpers and the 2c parity helper hold every clock read");
 			var parityAt = u.IndexOf("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tvoid CensusParityLog()\n", StringComparison.Ordinal);
 			Assert.That(parityAt, Is.GreaterThan(0), "the 2c parity timer lives in a [Conditional] helper");
 			var parityEnd = u.IndexOf("void IBotTick.BotTick(IBot bot)", parityAt, StringComparison.Ordinal);

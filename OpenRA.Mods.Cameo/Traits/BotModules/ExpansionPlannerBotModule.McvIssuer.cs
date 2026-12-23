@@ -48,6 +48,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		BotMcvPlan IBotMcvExpansionSiteProvider.McvExpansionPlan(Actor mcv)
 		{
+			// SLAVE-MINER-FIELD-01: without the single issuer a mobile refinery still gets its own field and deploy cell (with it, McvArmedAnswer asks after the lease).
+			if (!IsTraitDisabled && !McvSingleIssuerArmed && SlaveMinerOwns(mcv))
+				return SlaveMinerAnswer(mcv);
+
 			// Off (or the planner disabled): exactly the interface's default adapter.
 			if (IsTraitDisabled || !McvSingleIssuerArmed)
 			{
@@ -68,6 +72,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			if (mcv == null)
 				return default;
+
+			// SLAVE-MINER-FIELD-01: a mobile refinery has its own field and deploy cell, never the MCV's far fields or the ladder.
+			if (SlaveMinerOwns(mcv))
+				return SlaveMinerAnswer(mcv);
 
 			return WantsMcvGrace(mcv) ? McvGraceAnswer(mcv) : McvNormalAnswer(mcv);
 		}
@@ -110,6 +118,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var id = mcv.ActorID;
 
+			McvRouteCommitReceipt(id, plan, outcome); // MCV-ROUTE-COMMIT-01: the idle clock of the hand-out starts at the order
 			if (CaptureMcvGraceReceipt(id, plan, outcome, rejection))
 				return;
 

@@ -106,6 +106,9 @@ namespace OpenRA.Mods.CA.Traits
 		// True = open (the row off, today).
 		public bool EconGrowthOpen = true;
 
+		// PASSIVE-RANK-01 (row passive_rank_01): true = the economy state is Surplus and the row is on, so S6 is walked directly behind S8 this sweep. False = the order as before.
+		public bool PassiveBehind;
+
 		// CONSOLIDATE-03 P2 (b) cl_one_reserve: the personality lean applied to the S8-S10 reserve (1.0 = the unscaled tier line, row off).
 		public double ReserveLean = 1.0;
 
@@ -212,6 +215,10 @@ namespace OpenRA.Mods.CA.Traits
 		// CONSOLIDATE-03 P1 (b), bb_decide_row, DEV only: the refusal list the 3-arg Plan fills (BuildingPickArbiter). Null = not collected; only the DEV-only collector in the
 		// queue manager ever sets it, so a release walk records nothing.
 		public List<BuildingRefusal> Refusals;
+#if CAMEO_DEV_LOGGING
+		// ROUTE-REASON-01 (b), DEV only: the building a refused claim was tested on, when the walk tested a swapped-in one (offered name -> tested name).
+		public Dictionary<string, string> ClaimSwapIns;
+#endif
 	}
 
 	/// <summary>
@@ -319,6 +326,10 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 					OfferRejected(snapshot, first, ok ? "claim_refused" : "infeasible");
 					BuildingPickArbiter.Refuse(refusals, snapshot, first, ok ? BuildingReason.ClaimRefused : BuildingReason.Infeasible);
+#if CAMEO_DEV_LOGGING
+					if (ok && start != null && start != first.Name && snapshot.Refusals != null)
+						(snapshot.ClaimSwapIns ??= new Dictionary<string, string>(StringComparer.Ordinal))[first.Name] = start;
+#endif
 					(failed ??= new HashSet<string>(StringComparer.Ordinal)).Add(offer.Name);
 				}
 			}
@@ -330,7 +341,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// c6: the cash tiers. Below the tier line the walk stops after S7 (S9 only with a threat seen), S8 needs the bank at the line, and SUSTAINED cash moves
 			// S8 above S7 and holds S9 and S10 back while the cycle still offers a type (BaseBuildTiersCA).
-			foreach (var stage in BaseBuildTiersCA.Order(snapshot.SustainedActive, snapshot.TierLine, snapshot.ProdCapShort))
+			foreach (var stage in BaseBuildTiersCA.Order(snapshot.SustainedActive, snapshot.TierLine, snapshot.ProdCapShort, snapshot.PassiveBehind))
 			{
 				if (refusals != null)
 					BuildingPickArbiter.NoteClosed(refusals, stage, snapshot, cycleOffered);
@@ -382,6 +393,10 @@ namespace OpenRA.Mods.CA.Traits
 
 					OfferRejected(snapshot, candidate, cashHold ? "s8_cash_hold" : feasible ? "claim_refused" : "infeasible");
 					BuildingPickArbiter.Refuse(refusals, snapshot, candidate, cashHold ? BuildingReason.S8CashOnly : feasible ? BuildingReason.ClaimRefused : BuildingReason.Infeasible);
+#if CAMEO_DEV_LOGGING
+					if (feasible && admitted != candidate.Name && snapshot.Refusals != null)
+						(snapshot.ClaimSwapIns ??= new Dictionary<string, string>(StringComparer.Ordinal))[candidate.Name] = admitted;
+#endif
 
 					(failed ??= new HashSet<string>(StringComparer.Ordinal)).Add(candidate.Name);
 					if (tests >= MaxFeasibilityTests)

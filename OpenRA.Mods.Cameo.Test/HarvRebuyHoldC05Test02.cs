@@ -174,7 +174,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var pin = RepoFile("tools/tests/test_increment_restraint_budget.py");
 
-			Assert.That(pin, Does.Contain("{\"restraint\": 102, \"capability\": 105, \"neutral\": 67}"), "Build 2 pre-ARM class pin");
+			Assert.That(pin, Does.Contain("{\"restraint\": 109, \"capability\": 110, \"neutral\": 69}"), "Build 3 class pin");
 		}
 	}
 }

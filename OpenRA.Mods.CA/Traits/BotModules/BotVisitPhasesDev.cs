@@ -33,7 +33,7 @@ namespace OpenRA.Mods.CA.Traits
 		public void Next(string name)
 		{
 			if (count > 0 && count < phases.Length)
-				phases[count++] = (name, Stopwatch.GetTimestamp(), pickClock?[0] ?? 0);
+				phases[count++] = (name, DevCheckClock.Now(), pickClock?[0] ?? 0);
 		}
 
 		public static long Us(long ticks) => (long)(ticks * 1000000.0 / Stopwatch.Frequency);
@@ -67,13 +67,13 @@ namespace OpenRA.Mods.CA.Traits
 			public UnitVisitTiming(UnitBuilderBotModuleCA owner)
 			{
 				this.owner = owner;
-				start = Stopwatch.GetTimestamp();
+				start = DevCheckClock.Now();
 				owner.ubPhases.Begin(start, "setup", owner.ubSubAcc);
 			}
 
 			public void Dispose()
 			{
-				var end = Stopwatch.GetTimestamp();
+				var end = DevCheckClock.Now();
 				var total = BotVisitPhasesDev.Us(end - start);
 				if (total < 5000 || owner.world.WorldTick <= 10 || owner.ubPhaseLines >= 400 || !CameoTelemetry.Enabled(owner.world))
 					return;

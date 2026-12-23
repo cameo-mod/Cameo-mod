@@ -16,7 +16,11 @@ skip: [SquadManagerBotModuleCA@classic]
 # DriveMcvRequests) need no entry.
 needs:
   exp_evac_01: [exp_site_ladder, mcv_single_issuer]
+  mcv_route_commit_01: [mcv_single_issuer]  # Reads the manager's Ordered receipt, which only the single issuer sends. Also needs McvDeployFailPark (armed in ai.yaml, no group).
+  field_order_value_01: []  # Needs RefDemand (armed in ai.yaml, no group): the score and the patch rule are read only with resource zones.
   squad_fire_01: []  # Independent same-owner fire response gate.
+  refinery_first_01: []  # No group to name: needs BbPipeline01 (base builder) and RefDemand (expansion planner), both armed in ai.yaml without a group. Without them it is inert.
+  addon_place_01: []  # Independent: places or cancels a finished add-on; the paid-slot rule only stops counting items that cannot draw cash.
   team_push_sync_01: [sq_rank_enforce]  # The start skips units on a better-ranked duty (duty map); without the rank rule it would order them. Inert without the team lead.
   tp_pursuit_risk_02: [tp_lethal_first_02, cycling_counter]
   econ_lowcash_first_refinery_01: []  # Independent generic building-queue policy; the Info flag stays default-off elsewhere.
@@ -140,15 +144,26 @@ effect_classes:
   econ_state_01: restraint             # PROD-FIX-01: outside the Surplus economy state S8, S10 and the rescue's non-power picks are held (M13: a hold part = restraint); no reserve, no full-cost test
   econ_lowcash_first_refinery_01: restraint  # Holds only generic Building queue spends until the live first-refinery price is covered; the first refinery itself is pay-as-you-go exempt.
   team_push_sync_01: restraint  # TEAM-PUSH-SYNC-01: a due team push waits for the slowest seat up to the learned limit and leaves far units for the next batch (M13: a hold part = restraint)
+  crawl_spread_dir_01: restraint     # CRAWL-SPREAD-DIR-01: a READY crawl building is ranked over several visits, at the longest until the READY watchdog, instead of taking the first cell with any gain (M13: a hold part = restraint)
   clear_plan_move_off_01: restraint  # CLEAR-PLAN-CELLS-01 1b part 2a (USER 12-18; Orchestrator 12-19): a planned footprint held only by own mobile units keeps its cell and the search does not move on; the units are moved off within a bounded wait (M13: a hold part = restraint)
   bq_order_01: restraint               # BQ-ORDER-01: a wanted production building (first barracks, or Surplus with none in flight) holds the crawl link back in the Building queue until it is in flight or the learned window ends (M13: withholds a link = restraint)
+  passive_rank_01: restraint           # PASSIVE-RANK-01: in Surplus the passive-income stage is walked behind the production cycle, so a passive-income start waits for a feasible production building (M13: delays a start = restraint)
+  crawl_hold_01: restraint             # CRAWL-HOLD-01: a rotating blocked crawl search holds its READY building until the watchdog, and a placement order in flight blocks a second one (M13: a hold part = restraint)
   econ_headroom_01: capability          # PROD-OPENER-01: income plus the spendable bank share against what the busy unit queues spend opens Surplus, so new production starts in Balanced too (M13: adds production = capability)
+  factory_growth_01: capability         # FACTORY-GROWTH-01: a growth start keeps Surplus open while the free money covers the learned share of the started building's price; adds production starts, holds nothing (M13: capability)
   upg_army_floor_exit_01: capability  # PROD-FIX-02 D: the upgrade army floor gets a learned time exit (one paid start, then the timer restarts) and never holds an unlocking item; releases a hold, adds none
   upg_pause_parity_01: capability     # PROD-FIX-02 C: a pause vote holds a paid served item only when it produces a mobile unit (capability, not queue label); BuildingAddons plugs advance like Upgrades; holds nothing new
   defence_queue_first_copies_01: capability  # PROD-FIX-02 B: the split defence queue also walks S5 for its listed non-armed first copies (superweapon hosts, generators); adds starts, holds nothing
   exp_yard_p1_refinery: capability     # EXP-FOLLOWUP-01 (c): the expansion yard's own refinery starts at once, ahead of every bot-side gate; the only hold is a truly unsafe site, nothing is cancelled
   exp_site_ladder: neutral             # EXP-FOLLOWUP-01 (d1): per-yard site counts, a derived rung and DEV rows only; no order, queue item or placement changes (d2/d3 add the behaviour and re-class it with a reviewed note)
   exp_evac_01: capability  # Enables a native relocation order for a lost expansion yard.
+  mcv_route_commit_01: capability  # MCV-ROUTE-COMMIT-01: the idle clock of an MCV hand-out starts at the manager's order; removes a false failed-deploy verdict and its field park, holds nothing
+  field_order_value_01: neutral  # FIELD-ORDER-VALUE-01: the refinery claim order ranks unserved fields by expected income and treats the zones of one resource patch as one field; moves the order, adds and withholds no start
+  aa_first_01: capability  # AA-FIRST-01: S9 offers anti-air ahead of the other extras after an air sighting, until the learned need is met (adds a preference, holds nothing)
+  addon_place_01: capability  # ADDON-PLACE-01: a finished add-on is placed on an accepting own host (or cancelled with a refund), and an add-on waiting behind it holds no paid upgrade start; adds orders, frees the queue
+  refinery_first_01: restraint         # REFINERY-FIRST-01: a refinery for a reached, unserved field starts first; until it is paid (at most 1000 ticks, not under attack) new units and buildings wait, and a refused one keeps items dearer than the bank off its lane (at most 3000 ticks). M13: withholds starts = restraint
+  tier_finish_hold_01: restraint       # DOCTRINE-FINISH-01: extra defences (S9) and optional crawl links wait while a tier doctrine in production cannot be paid; ends when it is done, lost, covered, or after twice its build time (M13: withholds starts = restraint)
+  tier_producer_rear_01: neutral       # DOCTRINE-FINISH-01: the only producer of an open tier doctrine is placed at the rear and is no crawl link; moves a site, adds and withholds no start
   pd_director: capability              # PRESSURE-02 D0b: one early-pressure budget from the shared military allocation; inert until a play registers
   fog_engcrate: capability  # Seen or remembered engineer and crate objectives
   fog_remember: capability  # Frozen engineer target records
@@ -363,6 +378,9 @@ effect_classes:
   mcv_single_issuer: restraint       # M2-d (M2D_MCV_SINGLE_ISSUER_COMMIT_PLAN_01 section 4): the order gate refuses an MCV order from any issuer but McvExpansionManagerBotModule (before the lease verdict, emergency included) and repair/beacon/scout skip MCVs; the planner's never-wander ladder (rungs 2-4) only answers the manager's ask. Refuses orders modules used to give (sq_one_issuer / uba_harv_crate_exclude precedent)
 
   mcv_grace_01: restraint  # MCV-GRACE-01: limits failed-field retries and local recovery movement.
+  mcv_abort_field_01: restraint  # MCV-ABORT-FIELD-01: for McvAbortReturnTicks after an en-route abort the MCV is offered only the aborted field or a nearer one; the field's park is cut from ParkTicks to that time
+  slave_miner_field_01: capability  # SLAVE-MINER-FIELD-01: a mobile refinery gets its own field choice, a deploy cell next to the resources and packs up when nothing is in reach
+  opening_all_factions_01: restraint  # OPENING-ALL-FACTIONS-01: barracks-first for every faction, and a hold: no 3rd barracks before the first refinery, the refinery no later than the 4th non-power start (defences pass under threat).
 
   mcv_paygo_no_cash: capability  # MCV-PAYGO-CASH-01 (USER 12-12 pay-as-you-go; PROD-R06-01): an expansion MCV needs the live opportunity only, not the expansion cash. The delay, the opportunity and the single-MCV checks stay.
 
@@ -454,7 +472,7 @@ groups:
       TimedAbilityArmed: true
   DA_mic_self_ability:               # DEPLOY-ABILITY-01: the gate's self-ability pass takes the timed order from DeployBotModule and the timed-ability units
     BotUnitLeaseRegistry:
-      SelfAbilityOrders: GrantTimedConditionOnDeploy
+      SelfAbilityOrders: GrantTimedConditionOnDeploy, GrantConditionOnDeploy
   DA_irontrooper_timed:              # RA2-IRON-TROOPER-01: DeployBotModule's timed group for the Iron Trooper burst acts
     DeployBotModule:
       TimedAbilityArmed: true
@@ -945,6 +963,23 @@ groups:
   exp_evac_01:
     ExpansionPlannerBotModule:
       ExpEvac: true
+  aa_first_01:                       # AA-FIRST-01 (USER game 2, GAME2_AA_MONEY_TRACE_SONNET_01). Needs Pipeline01 and ExtraDefence (armed in ai.yaml, no group). Off = S9 as before.
+    BaseBuilderBotModuleCA:
+      AaFirst: true
+  refinery_first_01:                 # REFINERY-FIRST-01 (USER 12-22). Off = the refinery of a reached field competes with every other building start, as in build 2.
+    BaseBuilderBotModuleCA:
+      RefineryFirst: true
+  addon_place_01:                    # ADDON-PLACE-01 (Orchestrator 12-22, USER games g2-g4). Off = no add-on is placed where the building manager does not serve the add-on queue, as in build 2.
+    PlugSpawnerBotModuleCA:
+      AddonPlace: true
+    UnitBuilderBotModuleCA:
+      UpgradeSlotSkipsBlocked: true
+  mcv_route_commit_01:               # MCV-ROUTE-COMMIT-01 (Orchestrator 12-22). Off = the idle clock runs from the first ask and an aborted trip's next field is parked after one guard pass.
+    ExpansionPlannerBotModule:
+      McvRouteCommit: true
+  field_order_value_01:              # FIELD-ORDER-VALUE-01 (Orchestrator 12-22, USER: double refinery on ore, blue late or never). Off = nearest field first and one field per zone, as in build 2.
+    ExpansionPlannerBotModule:
+      FieldOrderValue: true
   outmatch_01:                       # OUTMATCH-01 stage 1 (FIX_PLAN_20261209B F2). Needs UnitRoll (armed in ai.yaml; it has no registry group, so there is no needs entry). Off = the counter strength and the S9/S10 reserve as before.
     UnitBuilderBotModuleCA:
       Outmatch: true
@@ -1169,6 +1204,15 @@ groups:
   mcv_grace_01:                     # MCV-GRACE-01: needs mcv_single_issuer, already armed for generic bots. Default off.
     ExpansionPlannerBotModule:
       McvGrace01: true
+  mcv_abort_field_01:               # MCV-ABORT-FIELD-01 (Orchestrator 12-22). Needs MCV-SAFE (CG_agg_team policy; no registry dependency: without it nothing is recorded). Off = ParkTicks and any field.
+    ExpansionPlannerBotModule:
+      McvAbortField: true
+  slave_miner_field_01:              # SLAVE-MINER-FIELD-01 (Orchestrator 12-22). Off = the MCV field rules and the construction-yard deploy search drive the miner.
+    ExpansionPlannerBotModule:
+      SlaveMinerField: true
+  opening_all_factions_01:           # OPENING-ALL-FACTIONS-01 (USER 11-22; Orchestrator 12-22). Off = the BarracksBeforeRefineryFactions list and no opening ban.
+    BaseBuilderBotModuleCA@generic:
+      OpeningAllFactions: true
   paygo_defence_queue:               # M8-CASHGATE-01 (census M8_CASHGATE_CENSUS_FABLE_01 4dcfe7e9, G1 + G4). Armed in mods/cameo/ai/ai.yaml. Off = S9/S10 close below the tier line and a ratio-held defence needs a floating bank.
     BaseBuilderBotModuleCA:
       PaygoDefenceQueue: true
@@ -1221,17 +1265,41 @@ groups:
     BaseBuilderBotModuleCA:
       EconHeadroom: true
 
+  factory_growth_01:                 # FACTORY-GROWTH-01 (USER game 3dc39282; Orchestrator 12-22). Needs EconState and Pipeline01 (both armed in ai.yaml, no group); without them the row is inert. Off = one growth start per Surplus (PROD-FIX-01)
+    BaseBuilderBotModuleCA:
+      EconGrowthKeepOpen: true
+
   bq_order_01:                       # BQ-ORDER-01 (USER 12-18; Orchestrator). Needs Pipeline01 (armed in ai.yaml, no group); Surplus lift needs EconState and applies with prod_cap_01 off too (it sets the PROD-CAP order itself; never at the unit cap). Off = the planner order as it was (crawl link in S2b ahead of the opening and S8).
     BaseBuilderBotModuleCA:
       BqOrder: true
+
+  passive_rank_01:                   # PASSIVE-RANK-01 (USER game 3dc39282; Orchestrator 12-22). Needs EconState and Pipeline01 (both armed in ai.yaml, no group); without them the row is inert. Off = the stage order as before
+    BaseBuilderBotModuleCA:
+      PassiveRank: true
+
+  crawl_hold_01:                     # CRAWL-HOLD-01 (Orchestrator 12-22). Needs PlaceAnywhereFullDomain and the READY watchdog (armed in ai.yaml, no group); without them the row is inert. Off = a rotating search goes to the base chooser at once and orders may overlap, as before.
+    BaseBuilderBotModuleCA:
+      CrawlHoldNearest: true
 
   clear_plan_move_off_01:            # CLEAR-PLAN-CELLS-01 1b part 2a (USER 12-18; Orchestrator 12-19). Needs the crawl search (armed in ai.yaml, no group); off = the search re-plans past a unit-held cell as before.
     BaseBuilderBotModuleCA:
       ClearPlanMoveOff: true
 
+  crawl_spread_dir_01:               # CRAWL-SPREAD-DIR-01 (USER 12-22; Orchestrator 12-22). Needs PlaceAnywhereFullDomain and the READY watchdog (armed in ai.yaml, no group); without them the row is inert. Off = the first cell with any gain wins, as before.
+    BaseBuilderBotModuleCA:
+      CrawlSpreadDir: true
+
   defence_queue_first_copies_01:     # PROD-FIX-02 B (PT1213_PROD_AUDIT_01 section 4, design note 625d139c). Needs Pipeline01 and the queue split (armed in ai.yaml, no group); without them the row is inert. Off = the split defence queue walks S4, S9 and S10 as before.
     BaseBuilderBotModuleCA:
       DefenceQueueFirstCopies: true
+
+  tier_finish_hold_01:               # DOCTRINE-FINISH-01 (Orchestrator 12-22). Needs Pipeline01 (armed in ai.yaml, no group). Off = extra defences and crawl links compete with the doctrine.
+    BaseBuilderBotModuleCA:
+      TierFinishHold: true
+
+  tier_producer_rear_01:             # DOCTRINE-FINISH-01 (Orchestrator 12-22). Off = the only producer of a tier doctrine is placed like any building and may be a crawl link.
+    BaseBuilderBotModuleCA:
+      TierProducerRear: true
 
   upg_army_floor_exit_01:            # PROD-FIX-02 D (research 13 A7, Orchestrator 12-14). Needs UpgradeGate (armed in ai.yaml, no group). Off = the army floor holds paid upgrades with no exit, as before.
     UnitBuilderBotModuleCA:

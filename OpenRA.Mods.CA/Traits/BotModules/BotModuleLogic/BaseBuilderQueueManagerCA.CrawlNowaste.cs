@@ -18,7 +18,8 @@ using OpenRA.Traits;
 namespace OpenRA.Mods.CA.Traits
 {
 	public readonly record struct CrawlPlacementProof(int Tier, bool Advance, bool Known, int Delta, CPos? Goal,
-		string Reason, string Source, int Issued, int ReadyTick = -1, string Phase = null);
+		string Reason, string Source, int Issued, int ReadyTick = -1, string Phase = null,
+		int Gap = int.MaxValue, string GapPhase = null);
 
 	public static class CrawlPlacementOrder
 	{
@@ -140,6 +141,8 @@ namespace OpenRA.Mods.CA.Traits
 						edges.RemoveAt(i);
 					}
 			}
+
+			public int Distance(int goal) => distances[goal];
 
 			// Try each goal before spending the grant walking a single provider rectangle.
 			// Every origin, including duplicates, goes through the normal charged cursor.
@@ -350,6 +353,7 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 			var frame = CurrentCrawl();
 			var depot = baseBuilder.IsRepairDepot(actor);
+			var spread = frame != null && CrawlSpreadApplies(actor, refinery, depot);
 			if (frame == null && !refinery && !depot && !pass.WaitForGain && (!winner.HasValue || !LostHere(winner.Value)) &&
 				pass.Preferred == null && pass.Domain == null)
 				return false;
@@ -359,7 +363,7 @@ namespace OpenRA.Mods.CA.Traits
 				pass.Preferred = winner;
 				pass.Variant = variant;
 				pass.Source = source;
-				if (!depot && !LostHere(winner.Value) && frame != null &&
+				if (!depot && !spread && !LostHere(winner.Value) && frame != null &&
 					CrawlVariant(actor, variant).TraitInfoOrDefault<BuildingInfo>() is { } preferred &&
 					frame.Evaluate(preferred, winner.Value, out _, out _, link) == 0)
 				{
@@ -388,6 +392,16 @@ namespace OpenRA.Mods.CA.Traits
 			placeAnywhereStepPhase = "crawl_rank";
 			placeAnywhereStepRebuiltDomain = pass.Domain == null;
 #endif
+			// CRAWL-SPREAD-DIR-01: the best forward and widest cell near the open goal, not the first cell with any gain.
+			if (spread)
+			{
+				var more = CrawlSpreadStep(queue, item, actor, bi, frame, pass, baseCrawl, link, budget, ref winner, ref variant, ref source, out ranked);
+#if CAMEO_DEV_LOGGING
+				PlaceAnywhereStepLog(item.Item, (System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000.0 / System.Diagnostics.Stopwatch.Frequency);
+#endif
+				return more;
+			}
+
 			if (pass.Domain == null)
 			{
 				pass.Limit = RefineryLearn.Resolve(CrawlKnobs(), "bb.crawl_rank_visits", 4, 1, 64);
@@ -624,7 +638,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		bool ServedOnRelease(ProductionItem item, CPos cell) =>
-			crawlPasses.TryGetValue(item, out var pass) && pass.Serving && pass.Site == cell;
+			(crawlPasses.TryGetValue(item, out var pass) && pass.Serving && pass.Site == cell) || RefineryGapServes(item, cell);
 
 		bool crawlYardChoice;
 		CPos? failedCrawlAim;
@@ -689,7 +703,9 @@ namespace OpenRA.Mods.CA.Traits
 				rank == 2 ? "no_gain" : rank == 1 ? "alternate" : "current";
 			if (refinery && !serves)
 				reason = "nonserving_" + reason;
-			return new CrawlPlacementProof(tier, rank < 2, known, delta, goal, reason, source, world.WorldTick);
+			return new CrawlPlacementProof(tier, rank < 2, known, delta, goal, reason, source, world.WorldTick,
+				Gap: refinery ? baseBuilder.RefineryLawProvider()?.RefineryResourceGap(actor.Name, cell) ?? int.MaxValue : int.MaxValue,
+				GapPhase: source == "released_pa" ? refineryGapPhase : null);
 #else
 			return default;
 #endif

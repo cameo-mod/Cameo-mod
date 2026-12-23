@@ -68,8 +68,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(u, Does.Contain("refresh_us={Us(3):0}{UbPickCounts()}\");"), "appended to the existing ub_perf row");
 			Assert.That(u, Does.Contain("\t\t\t\t\tUbSubStop(0);\n\t\t\t\t\tUbRollDone(roll, unit != null);\n"), "one count per pick call, after the pick clock");
 			Assert.That(u, Does.Contain("\t\t\tUbRollPool(pool.Count + rollExcluded.Count, pool.Count);\n"));
-			// 2c adds the DEV-only parity_us timer (two GetTimestamp reads and one Frequency read) inside the [Conditional] CensusParityLog helper: 3 sub-step reads + 3 parity reads.
-			Assert.That(CountOf(u, "System.Diagnostics.Stopwatch"), Is.EqualTo(6), "no new clock read in the unit builder outside the sub-step helpers and the 2c parity helper");
+			// 2c adds the DEV-only parity_us timer (two GetTimestamp reads and one Frequency read) inside the [Conditional] CensusParityLog helper: one sub-step read (Frequency) + 3 parity reads.
+			// PERF-UB-SHARED-LISTS-02: the two sub-step clock reads go through DevCheckClock (6 -> 4).
+			Assert.That(CountOf(u, "System.Diagnostics.Stopwatch"), Is.EqualTo(4), "no new clock read in the unit builder outside the sub-step helpers and the 2c parity helper");
 			var parityAt = u.IndexOf("[System.Diagnostics.Conditional(\"CAMEO_DEV_LOGGING\")]\n\t\tvoid CensusParityLog()\n", StringComparison.Ordinal);
 			Assert.That(parityAt, Is.GreaterThan(0), "the 2c parity timer lives in a [Conditional] helper");
 			var parityEnd = u.IndexOf("void IBotTick.BotTick(IBot bot)", parityAt, StringComparison.Ordinal);

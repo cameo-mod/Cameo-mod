@@ -198,7 +198,8 @@ class FitterParseRule(unittest.TestCase):
                "enemies": [{"faction": "nod", "weight": 1}], "knobs": [{"knob": KNOB, "signal": 1.0}]}
         exp = os.path.join(self.dir.name, "exp_%s.jsonl" % game)
         self.write(exp, json.dumps(rec) + "\n")
-        return f.main(["--exposures", exp, "--snapshot", snapshot, "--receipt", receipt_for([exp])])
+        return f.main(["--exposures", exp, "--snapshot", snapshot, "--receipt", receipt_for([exp])],
+                      test_unregistered_knobs=(KNOB,))
 
     def test_pr3_a_fitter_step_on_a_v3_snapshot_keeps_every_opaque_entry_and_the_version(self):
         self.write(self.snap, V3)
@@ -285,7 +286,8 @@ class PromoterParseRule(unittest.TestCase):
                "enemies": [{"faction": "nod", "weight": 1}], "knobs": [{"knob": KNOB, "signal": 1.0}]}
         exp = os.path.join(self.work, "exp_g2.jsonl")
         self.write(exp, json.dumps(rec) + "\n")
-        self.assertEqual(f.main(["--exposures", exp, "--snapshot", cand, "--receipt", receipt_for([exp])]), 0)
+        self.assertEqual(f.main(["--exposures", exp, "--snapshot", cand, "--receipt", receipt_for([exp])],
+                                test_unregistered_knobs=(KNOB,)), 0)
         self.assertEqual(p.main(promotion_args(cand, self.accepted)), 0, "the fitted v3 candidate keeps every opaque key")
         self.assertEqual(self.read(self.accepted), self.read(cand))
         self.assertEqual(self.read(os.path.join(self.work, "learn_all.accepted.before.7.yaml")), V3.encode("utf-8"))

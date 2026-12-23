@@ -44,6 +44,42 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		const int PerfLineCap = 400;
 		int perfLines;
 
+		// PERF-T251-PHASEJIT-01 (DEV only, record only): what .NET compiled on this thread in each phase, so a first-call cost can be told from planner work.
+		// jit_<phase>_us = compile time, new_<phase> = methods compiled. A phase without either is left out.
+		readonly long[] slowJitUs = new long[10];
+		readonly long[] slowJitMethods = new long[10];
+		long slowJitUsStart;
+		long slowJitMethodsStart;
+		long slowJitUsEnd;
+		long slowJitMethodsEnd;
+
+		static long JitUsNow() => System.Runtime.JitInfo.GetCompilationTime(currentThread: true).Ticks / 10;
+
+		static long JitMethodsNow() => System.Runtime.JitInfo.GetCompiledMethodCount(currentThread: true);
+
+		void AppendPhaseJit(System.Text.StringBuilder parts)
+		{
+			var us = slowJitUsStart;
+			var methods = slowJitMethodsStart;
+			for (var i = 0; i < slowMarks.Length; i++)
+			{
+				if (slowMarks[i] == 0)
+					continue;
+
+				AppendJit(parts, SlowMarkNames[i], slowJitUs[i] - us, slowJitMethods[i] - methods);
+				us = slowJitUs[i];
+				methods = slowJitMethods[i];
+			}
+
+			AppendJit(parts, "rest", slowJitUsEnd - us, slowJitMethodsEnd - methods);
+		}
+
+		static void AppendJit(System.Text.StringBuilder parts, string phase, long us, long methods)
+		{
+			if (us > 0 || methods > 0)
+				parts.Append(" jit_").Append(phase).Append("_us=").Append(us).Append(" new_").Append(phase).Append('=').Append(methods);
+		}
+
 		void WritePerfLine(double total, long end)
 		{
 			perfLines++;
@@ -61,6 +97,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			parts.Append(" rest_us=").Append((long)((end - last) * 1000000.0 / System.Diagnostics.Stopwatch.Frequency));
 			parts.Append(" seat=").Append(player.InternalName);
 			expPhases.Append(parts, end);
+			AppendPhaseJit(parts);
 			parts.Append(CovDevFields());
 			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 				Log.Write("debug", $"EXP-PERF-01 player={player.ClientIndex} tick={world.WorldTick} total_us={(long)(total * 1000)} replan={slowReplan}{parts}");
@@ -73,7 +110,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 			System.Array.Clear(slowMarks, 0, slowMarks.Length);
 			slowReplan = false;
-			slowStart = System.Diagnostics.Stopwatch.GetTimestamp();
+			slowJitUsStart = JitUsNow();
+			slowJitMethodsStart = JitMethodsNow();
+			slowStart = OpenRA.Mods.CA.DevCheckClock.Now();
 			expPhases.Begin(slowStart, "prior");
 			CovDevResetCall();
 #endif
@@ -83,7 +122,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void SlowCallMark(int mark)
 		{
 #if CAMEO_DEV_LOGGING
-			slowMarks[mark] = System.Diagnostics.Stopwatch.GetTimestamp();
+			slowMarks[mark] = OpenRA.Mods.CA.DevCheckClock.Now();
+			slowJitUs[mark] = JitUsNow();
+			slowJitMethods[mark] = JitMethodsNow();
 			if (mark == SlowMarkAnchorClaim)
 				expPhases.Next("crawl");
 			else if (mark == SlowMarkCrawlWant)
@@ -106,7 +147,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 
 #if CAMEO_DEV_LOGGING
-			var end = System.Diagnostics.Stopwatch.GetTimestamp();
+			var end = OpenRA.Mods.CA.DevCheckClock.Now();
+			slowJitUsEnd = JitUsNow();
+			slowJitMethodsEnd = JitMethodsNow();
 			double Ms(long from, long to) => (to - from) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
 			var total = Ms(slowStart, end);
 			if (total >= PerfCallMs && total < SlowCallMs && world.WorldTick > 10 && perfLines < PerfLineCap)
@@ -129,6 +172,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			parts.Append(" rest=").Append(Ms(last, end).ToString("F1", System.Globalization.CultureInfo.InvariantCulture));
 			parts.Append(" seat=").Append(player.InternalName);
 			expPhases.Append(parts, end);
+			AppendPhaseJit(parts);
 			var actors = 0;
 			foreach (var a in world.Actors)
 				if (a.Owner == player)

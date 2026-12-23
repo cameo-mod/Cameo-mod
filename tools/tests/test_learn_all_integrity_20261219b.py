@@ -48,7 +48,7 @@ class Base(unittest.TestCase):
     def run_main(self, argv):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
-            code = f.main(argv)
+            code = f.main(argv, test_unregistered_knobs=("wave_role.frontline",))
         return code, out.getvalue() + err.getvalue()
 
 

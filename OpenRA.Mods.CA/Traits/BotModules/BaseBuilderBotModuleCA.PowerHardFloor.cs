@@ -201,7 +201,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		internal ActorInfo HardFloorPlantForLoad(ProductionQueue queue, ActorInfo load) =>
 			TryHardFloorBlockedLoad(load, out var supply, out var demand) && !CrawlReliefSpent(load)
-				? SelectHardFloorPlant(queue, supply, demand) : null;
+				? SelectHardFloorPlant(queue, supply, demand) ?? RefineryFirstPlant(queue, load) : null; // REFINERY-FIRST-01: a due refinery gets a plant the bank cannot pay at once
 
 		ActorInfo SelectHardFloorPlant(ProductionQueue queue, long supply, long demand)
 		{

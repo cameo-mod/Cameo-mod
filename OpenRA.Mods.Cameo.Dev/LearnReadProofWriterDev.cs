@@ -154,6 +154,10 @@ namespace OpenRA.Mods.Cameo.Traits
 				writer.TryWrite(SeatRow(world, phase, seat, module, knobs.Count, nonPrior));
 				foreach (var row in rows)
 					writer.TryWrite(row);
+
+				// M904-SUMMARY-ROW-01: the unit roll fractions, which have no note per type.
+				if (phase == "end" && module.FractionReads.Passes > 0)
+					writer.TryWrite(FamilyRow(world, phase, seat, module.FractionReads));
 			}
 		}
 
@@ -173,6 +177,24 @@ namespace OpenRA.Mods.Cameo.Traits
 				AiMatchLogWriter.AppendNumber(b, "read_overflow", module.ReadNoteOverflow);
 			}
 
+			b.Append('}');
+			return b.ToString();
+		}
+
+		// One knob family. A type without a row of its own was read with the neutral value; own_rows_dropped > 0 = some held or changed types have no row.
+		string FamilyRow(World world, string phase, string seat, LearnReadFamily family)
+		{
+			var b = Start(world, "family", phase, seat);
+			AiMatchLogWriter.AppendString(b, "key", LearnReadFamily.FractionPrefix + "*");
+			AiMatchLogWriter.AppendNumber(b, "types", family.Types);
+			AiMatchLogWriter.AppendNumber(b, "passes", family.Passes);
+			AiMatchLogWriter.AppendNumber(b, "reads", family.Reads);
+			AiMatchLogWriter.AppendNumber(b, "in_table_types", family.InTableTypes);
+			AiMatchLogWriter.AppendNumber(b, "differing_types", family.DifferingTypes);
+			AiMatchLogWriter.AppendNumber(b, "own_rows", family.OwnRows);
+			AiMatchLogWriter.AppendNumber(b, "own_rows_dropped", family.OwnRowsDropped);
+			AiMatchLogWriter.AppendNumber(b, "first_tick", family.FirstTick);
+			AiMatchLogWriter.AppendNumber(b, "last_tick", family.LastTick);
 			b.Append('}');
 			return b.ToString();
 		}

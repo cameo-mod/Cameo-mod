@@ -80,6 +80,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Factions that may prioritize their first barracks before their first refinery when enabled by BotLimits.")]
 		public readonly FrozenSet<string> BarracksBeforeRefineryFactions = FrozenSet<string>.Empty;
 
+		[Desc("OPENING-ALL-FACTIONS-01: the barracks-first opening asks no faction list, and at most 2 barracks start before the first refinery, which is no later than the 4th non-power start (a defence passes that turn under a base threat).")]
+		public readonly bool OpeningAllFactions = false;
+
 		[Desc("Tells the AI what building types are considered anti-air defenses.")]
 		public readonly FrozenSet<string> AntiAirTypes = FrozenSet<string>.Empty;
 
@@ -674,6 +677,15 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("CRAWL-POWER-01: legacy episode cap. Under the hard floor a link request alone never authorizes surplus power.")]
 		public readonly bool CrawlPowerExempt = false;
 
+		[Desc("CRAWL-HOLD-01 (row crawl_hold_01): a temporarily blocked crawl search keeps the READY building until ReadyWatchdogTicks, a front order restarts that clock once, no second order is sent for the same item while one can still land, and when the wait ends a crawl-ranked non-fragile building or war factory takes the legal cell nearest the crawl aim before the base fallback. Gated by SwitchCondition; inert without the READY watchdog.")]
+		public readonly bool CrawlHoldNearest = false;
+
+		[Desc("CRAWL-SPREAD-DIR-01 (USER 12-22; row crawl_spread_dir_01): a READY crawl building (not fragile, no refinery, defence, plug or service depot) takes the best site of a ",
+			"bounded scan nearest the open crawl goal: progress in cells plus free cells to the own buildings, both weighted (knobs bb.crawl_progress_weight, bb.crawl_gap_weight). ",
+			"A goal within bb.crawl_goal_reach_cells of the base edge is done and the next field, then the observed enemy side, takes over. With no forward cell: the widest site at ",
+			"the base edge toward the goal. Ranks legal sites only; the wait ends with the READY watchdog. Off = the first cell with any gain, as before.")]
+		public readonly bool CrawlSpreadDir = false;
+
 		[Desc("QUEUE-BUSY-01 (playtest 12-09, USER: the building queue should never stay empty): with the pipeline armed, an empty Building queue whose planner found nothing takes a rescue pick on the same sweep (the MCV prerequisite want first, then the cheapest legal, affordable, unbanned first copy). A placement latch or a hold of another item no longer stops the pick; BuildingDelays and BuildingLimits still exclude their item. Each empty sweep is classified in the decision log (topic queue_empty). Gated by SwitchCondition; row queue_busy_01.")]
 		public readonly bool QueueBusy = false;
 
@@ -720,6 +732,11 @@ namespace OpenRA.Mods.CA.Traits
 			"the armed defences. Off = the split defence queue walks S4, S9 and S10 as before.")]
 		public readonly bool DefenceQueueFirstCopies = false;
 
+		[Desc("AA-FIRST-01 (USER game 2; row aa_first_01): once enemy aircraft have been seen, S9 offers a buildable anti-air defence ahead of the front objective and the ",
+			"shuffled extras while the bot owns fewer than the learned number (bb.aa_first_need). The role comes from the weapons, never from a type list. Caps, votes and ",
+			"feasibility are unchanged. Off = S9 as before.")]
+		public readonly bool AaFirst = false;
+
 		[Desc("REF-LOSS-CANCEL-01 (USER 12-14; row ref_loss_cancel_01): with no refinery standing and none queued or ready, a living yard and a placeable refinery, the ",
 			"building queue cancels the building in production (one provable entry; never a refinery, defence or yard) so the refinery goes next, and that refinery skips ",
 			"the A5 power swap and S1. The only NO-CANCEL-01 exception. Needs BbPipeline01. Off = today.")]
@@ -730,6 +747,15 @@ namespace OpenRA.Mods.CA.Traits
 			"queue is busy and supply is at least the learned multiple of the capacity, ONE growth start (a production or tech building) is admitted (then Balanced, the dwell applies). No reserve; the bank is a signal. Needs EconState. Off = PROD-FIX-01 as is.")]
 		public readonly bool EconHeadroom = false;
 
+		[Desc("FACTORY-GROWTH-01 (USER game 3dc39282; row factory_growth_01): a growth start (S8, S10, a non-power rescue pick) does not end Surplus while the free money ",
+			"(bank less the unpaid cost of everything queued, less the start itself) is at least EconGrowthKeepPermille of the price of the building just started. ",
+			"The state machine's exits (queue_idle, bank_draining, income_low, headroom_lost) still end it. No reserve. Needs EconState. Off = one growth start per Surplus.")]
+		public readonly bool EconGrowthKeepOpen = false;
+
+		[Desc("FACTORY-GROWTH-01: PRIOR of the learned share in permille of the started building's price that must stay free for Surplus to stay open ",
+			"(knob bb.econ_growth_keep_permille, bounds 250-8000; 1000 = the bot could pay the same building once more).")]
+		public readonly int EconGrowthKeepPermille = 1000;
+
 		[Desc("PROD-OPENER-01: PRIOR of the supply-to-capacity ratio in permille that opens the headroom (knob bb.prod_headroom_enter_permille, bounds 1000-4000).")]
 		public readonly int EconHeadroomEnterPermille = 1250;
 
@@ -739,6 +765,19 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("BQ-ORDER-01 (USER 12-18; row bq_order_01): while a production building is wanted (the opening's first barracks is missing, or the economy state is Surplus and none is in flight) the crawl link ",
 			"waits behind it in the Building queue; the link type and place stay the crawl planner's, power keeps its own target. The hold decays after the learned window. Needs Pipeline01. Off = the planner order as it was.")]
 		public readonly bool BqOrder = false;
+
+		[Desc("DOCTRINE-FINISH-01 (Orchestrator 12-22; row tier_finish_hold_01): while a tier-unlocking doctrine in production cannot be paid, only the extra defences (S9) and the optional ",
+			"crawl link wait. Ends when the doctrine is done or lost, when the bank covers its rest, or after twice its build time. Off = they compete with it.")]
+		public readonly bool TierFinishHold = false;
+
+		[Desc("DOCTRINE-FINISH-01 (row tier_producer_rear_01): the only producer of a tier-unlocking doctrine that is still open is placed at the rear like a fragile building and is no crawl link. ",
+			"From the rules (Production queue and prerequisites), no type list. Off = it is placed like any building.")]
+		public readonly bool TierProducerRear = false;
+
+		[Desc("PASSIVE-RANK-01 (USER game 3dc39282; row passive_rank_01): in the Surplus economy state (every served unit queue busy and the bank rising) the passive-income ",
+			"stage S6 is walked directly behind the production cycle S8, so a feasible production building wins the sweep; with none the walk reaches S6 in the same sweep. ",
+			"Power, the expansion refinery, the opening and the first copies keep their place. Order only: no hold, no reserve. Needs EconState. Off = the stage order as before.")]
+		public readonly bool PassiveRank = false;
 
 		[Desc("CLEAR-PLAN-CELLS-01 1b part 2a (USER 12-18; row clear_plan_move_off_01): a planned crawl footprint whose only refusal is OWN mobile units keeps its cell; the units are moved off and the plan does not move on. Off = the planner re-plans as it was.")]
 		public readonly bool ClearPlanMoveOff = false;
@@ -844,6 +883,11 @@ namespace OpenRA.Mods.CA.Traits
 			"The only hold is a TRULY unsafe site: observed enemy strength near the site beats its defending strength by the engage margin and arrives before",
 			"the refinery completes (ExpansionSafetyScanCells is the site radius). Gated by SwitchCondition. Off = the old path unchanged.")]
 		public readonly bool ExpYardP1RefineryEnabled = false;
+
+		[Desc("REFINERY-FIRST-01 (row refinery_first_01): a refinery for a reached, safe field without one is the next building start of the lane. Only a power plant may go first, when the refinery",
+			"would stay below the power floor. A refused one keeps items that cost more than the bank off its lane, a started one has the first call on cash until it is paid; both end after a",
+			"fixed time and nothing in production is cancelled. Needs BbPipeline01 and the planner's RefDemand. Gated by SwitchCondition. Off = the old order.")]
+		public readonly bool RefineryFirst = false;
 
 		[Desc("EXP-FOLLOWUP-01 (d) (M7 site ladder, row exp_site_ladder; EXP_FOLLOWUP_01_RULING items 2-4): the expansion yard's site ladder after its refinery",
 			"(P2 sized defences, P3 one production building of each type, P4 depot and radar). d1 adds the switch only: nothing reads it yet. The ladder state and",
@@ -1761,9 +1805,12 @@ namespace OpenRA.Mods.CA.Traits
 		public bool ProdCapArmed => Info.ProdCap && switchesActive;
 		public bool EconStateArmed => Info.EconState && switchesActive;
 		public bool EconHeadroomArmed => Info.EconHeadroom && switchesActive;
+		public bool EconGrowthKeepOpenArmed => Info.EconGrowthKeepOpen && switchesActive;
 		public bool BqOrderArmed => Info.BqOrder && switchesActive;
+		public bool PassiveRankArmed => Info.PassiveRank && switchesActive;
 		public bool ClearPlanMoveOffArmed => Info.ClearPlanMoveOff && switchesActive;
 		public bool DefenceQueueFirstCopiesArmed => Info.DefenceQueueFirstCopies && switchesActive;
+		public bool AaFirstArmed => Info.AaFirst && switchesActive;
 		public bool RefLossCancelArmed => Info.RefLossCancel && switchesActive;
 
 		/// <summary>PROD-FIX-01: the one economy state machine of this bot, shared by its queue managers (BaseBuilderQueueManagerCA.EconState01.cs). Not saved.</summary>
@@ -2202,8 +2249,8 @@ namespace OpenRA.Mods.CA.Traits
 			return !targetTypes.IsEmpty && !targetTypes.Overlaps(Info.IgnoredUnitTargetTypes);
 		}
 
-		/// <summary>FRAGILE-TEMPLATE-01: the one fragile test the bot asks (BotFragile marker OR the transitional hand list).</summary>
-		public bool IsFragileType(string actorName) => fragileNames.Contains(actorName);
+		/// <summary>FRAGILE-TEMPLATE-01: the one fragile test the bot asks (BotFragile marker OR the transitional hand list), and DOCTRINE-FINISH-01's only tier producer.</summary>
+		public bool IsFragileType(string actorName) => fragileNames.Contains(actorName) || IsTierProducerRear(actorName);
 
 		/// <summary>FRAGILE-TEMPLATE-01: the fragile name set (marker OR hand list) for the front/back planner.</summary>
 		public IReadOnlySet<string> FragileNames => fragileNames;
@@ -2212,6 +2259,7 @@ namespace OpenRA.Mods.CA.Traits
 		sealed class CrawlReadyStamp
 		{
 			public int Tick;
+			public bool Restarted;
 		}
 
 		readonly System.Runtime.CompilerServices.ConditionalWeakTable<ProductionItem, CrawlReadyStamp> crawlReady = new();
@@ -2267,6 +2315,7 @@ namespace OpenRA.Mods.CA.Traits
 			var rulesActors = self.World.Map.Rules.Actors;
 			var markedFragile = rulesActors.Where(a => BotFragileRule.IsFragile(a.Value)).Select(a => a.Key).ToFrozenSet();
 			fragileNames = markedFragile;
+			TierDoctrineCreated(self);
 			TechManagers = self.Owner.PlayerActor.TraitsImplementing<SquadManagerBotModuleCA>().ToArray();
 #if CAMEO_DEV_LOGGING
 			if (player.IsBot && CameoTelemetry.Enabled(world))
@@ -2559,6 +2608,7 @@ namespace OpenRA.Mods.CA.Traits
 		void BotTickVisit(IBot bot)
 		{
 			lastBotTick = world.WorldTick;
+			_ = TierFinishHolds(); // DOCTRINE-FINISH-01: read on every visit, so a short moment without cash is seen
 			// Orders are not supply until ProductionQueue accepts them. This visit latch only prevents
 			// another producer in this pass from issuing a duplicate against the unchanged snapshot.
 			powerTargetPlantIssuedThisBotTick = false;
@@ -3493,12 +3543,14 @@ namespace OpenRA.Mods.CA.Traits
 			UsesBarracksFirstOpening && openingRefineryCostCommitted && !HasMinimalRefineryCount() && HasQueuedRefinery();
 
 		bool UsesBarracksFirstOpening => botLimits != null && botLimits.Info.PrioritizeBarracksBeforeRefinery
-			&& Info.BarracksBeforeRefineryFactions.Contains(player.Faction.InternalName);
+			&& BarracksFirstFaction;
 
 		bool HasQueuedRefinery() => CountQueuedBuildings(Info.RefineryTypes) > 0;
 
 		public void RecordOpeningStructureQueued(ProductionQueue queue, ActorInfo actorInfo)
 		{
+			NoteOpeningBanStart(actorInfo.Name);
+
 			if (!UsesBarracksFirstOpening || openingRefineryCostCommitted)
 				return;
 

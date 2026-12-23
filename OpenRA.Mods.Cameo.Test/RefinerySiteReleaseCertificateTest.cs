@@ -108,7 +108,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(queue, Does.Contain("return PlaceReleasedRefinery(bot, queue, currentBuilding);"));
 			Assert.That(anywhere, Does.Contain("EmitEpisodePlacement(bot, queue, item, site, null, null, RefineryPlacedVia.None"));
 			Assert.That(anywhere, Does.Contain("bool Legal(CPos cell) => EngineLegal(cell, actorInfo, bi, producer) && !baseBuilder.PlacementMasked(item.Item, cell);"));
-			Assert.That(anywhere, Does.Contain("PlaceAnywhereReset();\n\t\t\tdefenseMaskActive = false;"), "a released refinery is no defence, so it has no planned cells to avoid");
+			Assert.That(anywhere, Does.Contain("PlaceAnywhereReset();\n\t\t\tNoteRefineryGapPhase(null);\n\t\t\tdefenseMaskActive = false;"), "a released refinery is no defence, so it has no planned cells to avoid");
 			Assert.That(anywhere, Does.Contain("var step = PlaceAnywhereSearch(item, actorInfo, queue.Actor, refineryReleased: true);"), "a released refinery passes no objective plan, so the crawl test never blocks it");
 			Assert.That(anywhere, Does.Contain("KeepPendingAnywhere(queue, item, BuildingType.Refinery, refineryReleased: true);"));
 			var lane = Read(Logic + "BaseBuilderQueueManagerCA.PerfBbLaneC.cs");

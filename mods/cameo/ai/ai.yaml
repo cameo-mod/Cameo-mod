@@ -709,6 +709,9 @@ Player:
 			# the six personalities only: @classic, the A/B reference, keeps its list as written (§2.8a)
 			guerrilla: SquadManagerBotModuleCA@rush.GuerrillaTypes, SquadManagerBotModuleCA@turtle.GuerrillaTypes, SquadManagerBotModuleCA@tech.GuerrillaTypes, SquadManagerBotModuleCA@expansion.GuerrillaTypes, SquadManagerBotModuleCA@steamroller.GuerrillaTypes, SquadManagerBotModuleCA@guerrilla.GuerrillaTypes
 
+			# OPENING-ALL-FACTIONS-01: a production building its pack declares (BotRoles) joins the generic builder lists; @classic keeps its lists as written.
+			barracks: BaseBuilderBotModuleCA@generic.BarracksTypes, BaseBuilderBotModuleCA@generic.ProductionTypes
+			warfactory: BaseBuilderBotModuleCA@generic.VehiclesFactoryTypes, BaseBuilderBotModuleCA@generic.ProductionTypes
 		# A role is applied after its additions are reviewed and a match with an affected faction (AI_ARCHITECTURE.md 2.8).
 		# refinery + conyard go together: a bot with neither listed keeps unit production paused forever.
 		# artillery + firesupport stay REPORT-ONLY here: applying them needs the @instance-scoped
@@ -716,7 +719,7 @@ Player:
 		# that application is the CA-3 owner's next step (NOVA), behind its own A/B.
 		# fighter/gunship/bomber fill the CA-5 doctrine lists (FighterTypes etc.): inert until a
 		# personality sets AirDoctrineEnabled, so @classic's AirUnitsTypes stays byte-identical.
-		Apply: harvester, refinery, conyard, guerrilla, fighter, gunship, bomber
+		Apply: harvester, refinery, conyard, guerrilla, fighter, gunship, bomber, barracks, warfactory
 	# AI_ARCHITECTURE.md 12.4/12.5 (CA-3, merged per DESIGN §19.3): the runtime unit/target
 	# role map — declared BotRoles + BotRoleSets derivations + the statistical classifier for
 	# whatever those leave unroled. Served via IBotUnitRoles; consumers (RoleMix production
@@ -4510,6 +4513,9 @@ Player:
 	# corrected from each plug's own Plug.Type (castle = keep, fortress = stronghold).
 	PlugSpawnerBotModuleCA:
 		RequiresCondition: genericbot
+		# ADDON-PLACE-01 (Orchestrator 12-22; row addon_place_01): QUEUE-SPLIT-01 took BuildingAddons out of the building manager's queues and nothing placed a finished add-on.
+		# This module now places it on an accepting own host (random slot, synced), or cancels it when none accepts it. The queue stays out of BuildingQueues / DefenseQueues.
+		AddonPlace: true
 		Plugs:
 			cabal_missilesilo: cabal_core
 			naxis_machinegunbunkeraddon: naxis_naxibunker
@@ -4547,8 +4553,13 @@ Player:
 		# DEPLOY-ABILITY-01 (Orchestrator ruling): the timed deploy passes the gate for a squad-held unit (self-target,
 		# no Move, no lease). It also covers the 10 other GrantTimedConditionOnDeploy units that inherit
 		# ^BotAutoDeployTimedAbility (6, StarCraft) or ^BotAutoDeployOnLowHealth (4, RA2/Japan infantry): intended under the
-		# USER's arm-all rule; tonight's DEV playtest is the DEV game. No other order is armed here.
-		SelfAbilityOrders: GrantTimedConditionOnDeploy
+		# USER's arm-all rule; tonight's DEV playtest is the DEV game.
+		# INFANTRY-DEPLOY-01 step 1 _02 (USER 2026-12-22): the deploy toggle is armed beside the timed order, so squad-held GI, Guardian GI,
+		# Enforcer, Javelin and the other SiegeMode units can deploy again. ModularBot.IsUndeployed gives the deploy direction only, and only
+		# to a unit whose toggle is sent on Attack (not Periodically or BecomingIdle), whose deploy trait UndeployOnMove, and that is undeployed.
+		# So the 9 Zerg burrow units, the GDI Defense Rig and the Hammerhead artillery stay out (14 units pass). An ordered undeploy is still
+		# refused at the gate. No other order is armed here.
+		SelfAbilityOrders: GrantTimedConditionOnDeploy, GrantConditionOnDeploy
 		# CONSOLIDATE-FINISH L1: the first strict lane. The order gate refuses any order HarvesterBotModuleCA issues for a unit that holds no live lease (every one of its
 		# order sites claims the Harvest lease first). The value is the module TYPE name; an instance name such as HarvesterBotModuleCA@generic matches no issuer.
 		# Needs HarvesterSingleOwner: true on the same bot (pinned by HarvesterLaneTest).
@@ -4785,8 +4796,15 @@ Player:
 		# MCV-DEPLOY-FAIL-01 (ablation row mcv_deploy_fail_park): park the field of a silently failed MCV deploy and run the per-MCV breaker.
 		# This block is genericbot-gated, so it reaches every non-classic bot (the six personalities and the tier bots); classic has no planner.
 		McvDeployFailPark: true
+		# MCV-ROUTE-COMMIT-01 (row mcv_route_commit_01): the idle clock of an MCV hand-out starts at the manager's order, not at the ask, so the probe of an en-route abort
+		# no longer parks the new field 52 ticks later. Genericbot only; classic has no planner.
+		McvRouteCommit: true
 		# TEAMCLAIM-HALF-01 (ablation row teamclaim_enemy_half): the enemy half is a lower tier, not a ban (RequestMcv and the team-claim path). Off = the pre-change ban.
 		TeamClaimEnemyHalf: true
+		# MCV-ABORT-FIELD-01 (row mcv_abort_field_01): an en-route abort parks its field for McvAbortReturnTicks (600), not 3000, and the MCV is offered only that field or a nearer one meanwhile.
+		McvAbortField: true
+		# SLAVE-MINER-FIELD-01 (row slave_miner_field_01): a slave miner goes to the nearest safe unserved field, deploys next to its resources, holds that goal and moves on when nothing is in reach. Genericbot only.
+		SlaveMinerField: true
 		# EXPAND-FIX-01 (playtest 2026-12-04: MCVs next to own/ally MCVs, into ground a crawl already covers). F1 McvAllyAccess (ablation row mcv_ally_access): the MCV gate measures from the own and the visible allied yards (with crawl_ally_anchor).
 		McvAllyAccess: true
 		# F2 McvAllyExclusion (ablation row mcv_ally_exclusion): no MCV field within max(ClaimRadiusCells, the short crawl range) of an MCV site, within that range of an allied yard, or within ClaimRadiusCells of an allied refinery.
@@ -4917,6 +4935,10 @@ Player:
 		# refinery serving a zone takes it off the demand. Target on Imminent Destruction: 5 +/- 1 refineries per bot (REF_ZONES_IMMINENT e6220637).
 		RefDemand: true
 		RefDemandCrawlReach: true
+		# FIELD-ORDER-VALUE-01 (USER 12-22, row field_order_value_01): once a refinery stands, the next unserved field is the one with the best expected income
+		# (value per unit from ResourceValues x full stock / distance, lowered by remembered danger), and the zones of one resource patch are one field for
+		# "has a refinery": no second refinery on a patch while an unserved field is in reach. Generic planner block; RefDemand gates it.
+		FieldOrderValue: true
 		# ECO-TIMING-FLOOR (row eco_timing_floor, HANS_PROFILE_DESIGN_01 row 1, Opus V08G): >= 2 own refineries by tick 3700 and aim for 6 by 5000 at Hard (150 ticks per rank, 500-tick lead) when zones are in reach.
 		EcoTimingFloor: true
 		EcoFloorLateRefineryTarget: 6
@@ -4977,7 +4999,7 @@ Player:
 		McvTypes: td_gdi_mobileconstructionvehicle, td_nod_mobileconstructionvehicle, ra1_allies_mobileconstructionvehicle, ra1_soviets_mobileconstructionvehicle, japan_japanesemobileconstructionvehicle, ra2_allies_mobileconstructionvehicle, ra2_soviets_mobileconstructionvehicle, yuri_mobileconstructionvehicle, yuri_slaveminer, ra1_soviets_stalinfist, japan_corewarfactory, japan_corerefinery, japan_corepowerplant, japan_corebarracks, japan_coreradar, japan_coreairfield, japan_coreservicedepot, japan_coretechcenter, asianalliance_mobileconstructionvehicle, ixian_mobileconstructionvehicle, ordos_mobileconstructionvehicle, steelconsortium_consortiummobileconstructionvehicle, latinsyndicate_syndicatemobileconstructionvehicle, naxis_naximobileconstructionvehicle, schwarzermond_naxismobileconstructionvehicle, futuretech_mobileconstructionvehicle, terran_mobilecommandcenter, protoss_mobilenexus, zerg_hatcherydrone, wc2_humans_mobileconstructionvehiclehuman, wc2_orcs_mobileconstructionvehicleorc, ts_gdi_mobileconstructionvehicle, ts_nod_mobileconstructionvehicle, forgotten_mobileconstructionvehicle, cabal_mobileconstructionvehicle, tkm_mobileconstructionvehicletkm, atreides_mobileconstructionvehicle, corrino_mobileconstructionvehicle, harkonnen_mobileconstructionvehicle, eden_convec_structure_factory, plymouth_convec_structure_factory
 		ConstructionMcvTypes: td_gdi_mobileconstructionvehicle, td_nod_mobileconstructionvehicle, ra1_allies_mobileconstructionvehicle, ra1_soviets_mobileconstructionvehicle, japan_japanesemobileconstructionvehicle, ra2_allies_mobileconstructionvehicle, ra2_soviets_mobileconstructionvehicle, yuri_mobileconstructionvehicle, asianalliance_mobileconstructionvehicle, ixian_mobileconstructionvehicle, ordos_mobileconstructionvehicle, steelconsortium_consortiummobileconstructionvehicle, latinsyndicate_syndicatemobileconstructionvehicle, naxis_naximobileconstructionvehicle, schwarzermond_naxismobileconstructionvehicle, futuretech_mobileconstructionvehicle, terran_mobilecommandcenter, protoss_mobilenexus, zerg_hatcherydrone, wc2_humans_mobileconstructionvehiclehuman, wc2_orcs_mobileconstructionvehicleorc, ts_gdi_mobileconstructionvehicle, ts_nod_mobileconstructionvehicle, forgotten_mobileconstructionvehicle, cabal_mobileconstructionvehicle, tkm_mobileconstructionvehicletkm, atreides_mobileconstructionvehicle, corrino_mobileconstructionvehicle, harkonnen_mobileconstructionvehicle, eden_convec_structure_factory, plymouth_convec_structure_factory
 		ConstructionYardTypes: td_gdi_defenserig
-		McvFactoryTypes: td_gdi_weaponsfactory, td_nod_airstrip, ra1_soviets_warfactory, ra1_soviets_largefactory, ra1_allies_warfactory, japan_japanesewarfactory, ra2_allies_warfactory, ra2_soviets_warfactory, yuri_warfactory, asianalliance_warfactory, ts_gdi_warfactory, forgotten_warfactory, ts_nod_warfactory, cabal_mechfactory, zerg_hatchery, protoss_nexus, terran_commandcenter, terran_weaponsfactory, protoss_roboticsfacility, glcommand, chcommand, usacommand, ixian_advancedheavyfactory, ordos_heavyfactory, ixian_starport, ordos_starport, sc_zerg_larva, wc2_humans_townhall, wc2_orcs_greathall, wc2_humans_gnomishinventor, wc2_orcs_golbinalchemist, steelconsortium_consortiumwarfactory, latinsyndicate_syndicatefactory, naxis_warfactory, schwarzermond_warfactory, futuretech_warpgate, tkm_constructionyard, atreides_heavyfactory, atreides_starport, corrino_heavyfactory, corrino_starport, harkonnen_heavyfactory, harkonnen_starport, eden_factory_vehicle, plymouth_factory_vehicle
+		McvFactoryTypes: td_gdi_weaponsfactory, td_nod_airstrip, ra1_soviets_warfactory, ra1_soviets_largefactory, ra1_allies_warfactory, japan_japanesewarfactory, ra2_allies_warfactory, ra2_soviets_warfactory, yuri_warfactory, asianalliance_warfactory, ts_gdi_warfactory, forgotten_warfactory, ts_nod_warfactory, cabal_mechfactory, zerg_hatchery, protoss_nexus, terran_commandcenter, terran_weaponsfactory, protoss_roboticsfacility, glcommand, chcommand, usacommand, ixian_advancedheavyfactory, ordos_heavyfactory, ixian_starport, ordos_starport, sc_zerg_larva, wc2_humans_townhall, wc2_orcs_greathall, wc2_humans_gnomishinventor, wc2_orcs_golbinalchemist, steelconsortium_consortiumwarfactory, latinsyndicate_syndicatefactory, naxis_warfactory, schwarzermond_warfactory, futuretech_warpgate, tkm_warfactory, atreides_heavyfactory, atreides_starport, corrino_heavyfactory, corrino_starport, harkonnen_heavyfactory, harkonnen_starport, eden_factory_vehicle, plymouth_factory_vehicle
 		MinimumConstructionYardCount: 1
 		AdditionalConstructionYardCount: 1
 		BuildAdditionalMCVCashAmount: 4000
@@ -5022,6 +5044,8 @@ Player:
 		# reuses it (the ranking used to spend the 3-search cap, so the gate was always deferred and no engineer was assigned); the final approach (ApproachCells of the target) charges no danger in the search.
 		RouteReuse: true
 		RouteApproachFree: true
+		# ENG-CAPTURE-PERF-01 (row er_danger_index): cell danger and guard counts are read from one per-tick list of armed actors instead of a world scan per cell and target. Same values.
+		DangerIndex: true
 		# ENGINEER-CAPTURE-02 (USER ruling 12-06; row er_route_learned_cap): the searches per tick are the learned knob engineer.route_calls (prior 3) inside 1..SafeRouteCallsHardCap. The hard cap is the perf guard:
 		# a tick costs at most 4 x SafeRouteExpansionBudget (2000) cell evaluations. No accepted snapshot / no provider = the fixed 3, exactly as before.
 		LearnedRouteCalls: true
@@ -7189,6 +7213,10 @@ Player:
 		PlaceAnywhereFullDomain: true
 		# A crawl timeout alone cannot waive the armed power target.
 		CrawlPowerExempt: true
+		# CRAWL-HOLD-01 (row crawl_hold_01): a blocked crawl search keeps the READY building until the READY watchdog, one order per item at a time, and the wait ends at the legal cell nearest the crawl aim before the base fallback.
+		CrawlHoldNearest: true
+		# CRAWL-SPREAD-DIR-01 (USER 12-22; row crawl_spread_dir_01): a READY crawl building takes the best forward and widest cell near the open goal; a goal the base edge has reached hands over to the next field, then to the observed enemy side; never the rear while a front cell is legal.
+		CrawlSpreadDir: true
 		# PERF-BB-01 Lane A (row perf_bb_sweep_memo): the gap buffer and the advisor's legal cells are built once per sweep and reused; same cells and picks, less time per READY visit.
 		PerfSweepMemo: true
 		# PERF-BB-01 Lane C (row perf_bb_one_scan_per_tick): one PlaceAnywhere step per manager per tick; a deferred item resumes on its next visit; the placements are unchanged.
@@ -7205,11 +7233,21 @@ Player:
 		EconLowCashFirstRefinery: true
 		# PROD-OPENER-01 (USER 12-18, Orchestrator design GO; row econ_headroom_01): production headroom = income plus the spendable bank share (prod_cap horizon) against what the busy unit queues spend, with a production building in flight counted once. While every served unit queue is busy and the supply is at least the learned multiple (bb.prod_headroom_*), ONE growth start (a production or tech building) is admitted in Balanced too (then the dwell). No reserve; the bank is a signal. EconState decides, ProdCap only orders the walk.
 		EconHeadroom: true
+		# FACTORY-GROWTH-01 (USER game 3dc39282, Orchestrator 12-22; row factory_growth_01): a growth start keeps Surplus open while bank minus unpaid queued cost minus the start is at least the learned share (bb.econ_growth_keep_permille, prior 1000) of the started building's price. The state machine's exits (queue_idle, bank_draining) stay. No reserve. @generic only.
+		EconGrowthKeepOpen: true
 		# BQ-ORDER-01 (USER 12-18, Orchestrator; row bq_order_01): a wanted production building (the opening's first barracks, or Surplus with none in flight) keeps the crawl link out of the Building queue until it is in flight or the learned window (bb.bq_order_window_ticks, prior 1200) ends; link type and place stay the crawl planner's. @generic only.
 		BqOrder: true
+		# PASSIVE-RANK-01 (USER game 3dc39282, Orchestrator 12-22; row passive_rank_01): in Surplus the passive-income stage S6 is walked directly behind the production cycle S8 (a feasible factory wins the sweep; with none S6 is reached in the same sweep). Order only, no hold. @generic only.
+		PassiveRank: true
 		# PROD-FIX-02 B (PT1213_PROD_AUDIT_01, row defence_queue_first_copies_01): a split defence queue also walks S5 for its listed first copies that are no armed
 		# defence (superweapon hosts, gap and stealth generators), kind from traits only; S4 and S9 keep the armed defences. @generic only.
 		DefenceQueueFirstCopies: true
+		# AA-FIRST-01 (USER game 2, row aa_first_01): once enemy aircraft were seen, S9 offers anti-air first until the learned need (bb.aa_first_need, prior 2) is met. @generic only.
+		AaFirst: true
+		# DOCTRINE-FINISH-01 (Orchestrator 12-22; rows tier_finish_hold_01, tier_producer_rear_01): extra defences and optional crawl links wait while a tier doctrine cannot be paid,
+		# and the only producer of an open tier doctrine is placed at the rear. @generic only.
+		TierFinishHold: true
+		TierProducerRear: true
 		# REF-LOSS-CANCEL-01 (USER 12-14, row ref_loss_cancel_01): no refinery standing or in flight, a yard alive and a placeable refinery = the building in production
 		# is cancelled (never a refinery, defence or yard) and the refinery goes next, past A5 and S1. The only NO-CANCEL-01 exception. @generic only.
 		RefLossCancel: true
@@ -7268,6 +7306,8 @@ Player:
 		StageAdmissionB5: true
 		# REF2-FIRST-01 (rows ref2_before_radar, ref2_before_prod2, ref2_floor, ref2_stall_release, USER BINDING 11-26): at least 2 refineries early; ref2 before the radar (TECH exempt) and before the 2nd production building of a role (RUSH exempt); the hold ends after Ref2StallTicks (750) startable without a refinery starting.
 		Ref2First: true
+		# OPENING-ALL-FACTIONS-01 (row opening_all_factions_01, USER BINDING 11-22: power, barracks, refinery for every faction): no faction list; at most 2 barracks before the first refinery, which is no later than the 4th non-power start; a defence passes that turn while the base is threatened, and the wait ends after 750 ticks.
+		OpeningAllFactions: true
 		# REF-TIER-01 (rows ref_tier_floor, ref_tier_personality, USER BINDING 11-26): refinery target floor 2 early / 4 after a radar provider / 6 after a tech centre, scaled by personality (expansion x1.25, rush x0.75 before the radar); a demand floor, not a hold.
 		RefTierFloor: true
 		# MODE-BIAS-01 (rows mb_essentials, mb_techchain, mb_antirush, mb_opening, user ruling 11-25): the extra building lists also weight the BuildingFractions roll while their trigger holds (never a gate).
@@ -7297,6 +7337,9 @@ Player:
 		# EXP-FOLLOWUP-01 (c) (row exp_yard_p1_refinery, EXP_FOLLOWUP_01_RULING A1 + A2): the expansion yard's own refinery is started at once, ahead of every bot-side gate
 		# (cash, economy interval, power-first, shared-queue yield, the old unsafe-field hold); the only hold is a truly unsafe site. genericbot only.
 		ExpYardP1RefineryEnabled: true
+		# REFINERY-FIRST-01 (USER 12-22; row refinery_first_01): a reached, safe field without a refinery gets it as the next building start of the lane; only a power plant it needs may go first.
+		# Until it is paid it has the first call on cash (bounded, not under attack); nothing in production is cancelled. The first refinery and the opening order are unchanged. genericbot only.
+		RefineryFirst: true
 		# EXP-FOLLOWUP-01 (d1) (row exp_site_ladder): the base-builder half of the M7 site ladder switch; nothing reads it before d2.
 		ExpSiteLadderEnabled: true
 		# G-REF-1 (CONSOLIDATE_FINISH_ROW_G_BRIEF_01_G_REF_1; Orchestrator: off in code, armed in yaml): the refinery law compares the live unclaimed anchors with the UNBOUND refineries in the queues, and the planner's own in-flight number reads the same count. Off = today's law; genericbot only.
@@ -7829,6 +7872,8 @@ Player:
 		UpgradeServiceQueues: Promotions, Upgrades, Research, Addons, BuildingAddons
 		# UPG-ADDONS-DEFAULT (V08F-FIX-01): the code default is false; @generic sets it true so the army_* lvl2-3 upgrades stay served. Classic does not list BuildingAddons, so it is unchanged.
 		UpgradeBuildingAddons: true
+		# ADDON-PLACE-01 (row addon_place_01): an add-on queued behind a finished, unplaced one draws no cash and no longer holds the one paid upgrade start.
+		UpgradeSlotSkipsBlocked: true
 		# CONSOLIDATE-03 P6 (b), row pst_settle_authoritative (Opus ruling P6b): off = the bot's own scan; on = the own TechTree. @generic false until the V08 DEV evidence rules.
 		PstSettleAuthoritative: false
 		# upg_once_registry (Opus 11-25, V08F: ARM): Sol traced the playtest's repeated upgrade starts (x12-16) to the missing pending

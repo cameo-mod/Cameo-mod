@@ -37,9 +37,12 @@ namespace OpenRA.Mods.CA.Traits
 		{
 #if CAMEO_DEV_LOGGING
 			using var bbStep = BbStepScope.Step(baseBuilder.BbSpikeActive, BbStep.Choice);
+			ChoicePart(BbChoicePart.Observers);
 			foreach (var observer in PickObservers)
 				observer.BuildingVisit(player, world.WorldTick, queue);
 #endif
+			ChoicePart(BbChoicePart.Rest);
+			RefineryFirstVisit(); // REFINERY-FIRST-01
 			// A6 replaces the building cash floor and its starvation clock, and S1-S7 ride at reserve 0 by construction: no clock run and no
 			// exemption marker is kept on this path (RatioGate reads antiRushPickName, so it is cleared here as ChooseBuildingToBuild does).
 			cashClock.Reset(queue.Actor.ActorID);
@@ -51,6 +54,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (ProdBusyCA.QueuedThisSweepBlocks(AllProducersOn, itemQueuedThisTick))
 				return false;
 
+			ChoicePart(BbChoicePart.List);
 			var buildable = queue.BuildableItems().ToList();
 			buildable.RemoveAll(actor => !baseBuilder.StartAllowed(actor));
 			if (baseBuilder.NoFoundationArmed)
@@ -62,21 +66,27 @@ namespace OpenRA.Mods.CA.Traits
 			if (baseBuilder.HardFloorWantsPlant)
 				power = hardFloorPlant;
 
+			ChoicePart(BbChoicePart.Snapshot);
 			var snapshot = PipelineSnapshot(queue, buildable, power, law);
 
 			snapshot.HardFloorPowerFirst = hardFloorPlant != null;
 
+			ChoicePart(BbChoicePart.Plan);
 			pipelineFeasibility ??= new PipelineFeasibility(this);
 			pipelineFeasibility.Begin(queue, buildable, power, law, snapshot);
+			ChoicePart(BbChoicePart.Observers);
 			OfferedCollect(snapshot); // bb_skip, DEV only
 			RefusalsCollect(snapshot); // bb_decide_row, DEV only
+			ChoicePart(BbChoicePart.Plan);
 			crawlProbeRefused = null; // CRAWL-FIX-E X6: a probe refusal belongs to this sweep only
 			PrepareTechTurn(snapshot, buildable);
 			var pick = BaseBuildPlanCA.Plan(snapshot, pipelineFeasibility, BotRng.For(player, nameof(BaseBuilderQueueManagerCA)));
 			FinishTechTurn(snapshot);
+			ChoicePart(BbChoicePart.Observers);
 			SkipsObserved(buildable, snapshot, pick); // bb_skip, DEV only
 			S8FallthroughObserved(snapshot, pick); // bb_s8_rejected_fallthrough, DEV only
 			DecideObserved(snapshot, pick); // bb_decide_row, DEV only
+			ChoicePart(BbChoicePart.Rest);
 			S8HoldUpdate(snapshot, pick); // bb_s8_cash_hold
 			var pickName = pick.Name;
 			var pickStage = pick.Stage;
@@ -96,12 +106,14 @@ namespace OpenRA.Mods.CA.Traits
 					return false;
 				}
 
+				ChoicePart(BbChoicePart.Rescue);
 				var rescue = QueueBusyRescue(queue, buildable, power, snapshot, law);
 				rescued = rescue != null && rescue.Value.Stage != BaseBuildStage.S2ExpansionRefinery && rescue.Value.Stage != BaseBuildStage.S5CoreOnce; // PROD-FIX-01: the MCV prerequisite want (S2) and a first copy (S5) are not growth
 
 				// CRAWL-FIX-E X6 K1 (row crawl_exhausted_keep_cash): the probe refused the crawl link and the rescue found nothing feasible: the link is admitted as master admits it when it is
 				// affordable with a legal base cell. Without a refusal on this sweep this returns null at once.
 				rescue ??= CrawlProbeNoAlternative(queue, buildable, power, snapshot, law);
+				ChoicePart(BbChoicePart.Observers);
 				if (rescue == null)
 				{
 					CrawlProbeSettle(law, null); // X6: the lane idles for a USER reason, the want stays (no park)
@@ -117,11 +129,13 @@ namespace OpenRA.Mods.CA.Traits
 				(pickName, pickStage, pickCandidate) = rescue.Value;
 			}
 
+			ChoicePart(BbChoicePart.Observers);
 #if CAMEO_DEV_LOGGING
 			TechDecision(queue, snapshot, pickStage, pickName, pickCandidate);
 #endif
 			CrawlLinkWaitObserved(queue, buildable, law, pickName, pickStage, snapshot.Bank);
 			var item = world.Map.Rules.Actors[pickName];
+			ChoicePart(BbChoicePart.Rest);
 			if (!baseBuilder.StartAllowed(item))
 				return false;
 			// Also cover any alternate or rescue pick before it can emit a same-type start.
@@ -134,18 +148,22 @@ namespace OpenRA.Mods.CA.Traits
 
 			var powerAdmitted = FirstRefineryCashPriority(queue, item, snapshot.Bank, power)
 				|| baseBuilder.PowerAllowsPick(queue, item, load);
+			ChoicePart(BbChoicePart.Observers);
 #if CAMEO_DEV_LOGGING
 			if (CameoTelemetry.Enabled(world))
 				baseBuilder.LogPowerPick(queue, item, pickStage, pickCandidate, load, powerAdmitted);
 #endif
+			ChoicePart(BbChoicePart.Rest);
 			if (!powerAdmitted)
 				return false;
 
 			CrawlProbeSettle(law, item.Name); // X6: another item took the lane = the exhausted target parks; the K1 link = no park
+			ChoicePart(BbChoicePart.Observers);
 #if CAMEO_DEV_LOGGING
 			AIUtils.BotDebug("{0} decided to build {1}: pipeline {2} (candidate {3}, {4} tests)", queue.Actor.Owner, item.Name, pick.Stage, pick.Candidate, pick.Tests);
 #endif
 			PickObserved(item.Name, pickStage, pickCandidate, snapshot.Bank);
+			ChoicePart(BbChoicePart.Rest);
 			if (!AdmitPlanned(bot, queue, item))
 				return false;
 
@@ -270,6 +288,7 @@ namespace OpenRA.Mods.CA.Traits
 				S8HoldName = s8HoldName,
 				S8HoldStart = s8HoldStart,
 				EconGrowthOpen = EconGrowthOpen(), // PROD-FIX-01 (row econ_state_01): S8/S10 only in Surplus; true with the row off
+				PassiveBehind = PassiveRankWaits(), // PASSIVE-RANK-01 (row passive_rank_01): S6 behind S8 in Surplus; false with the row off (read after the line above sampled the state)
 				RefineryLostFirst = RefineryLost(queue), // REF-LOSS-CANCEL-01: S1 offers no power plant while the last refinery is lost; false with the row off
 			};
 			if (baseBuilder.CashReserveRemovalOn)
@@ -426,10 +445,17 @@ namespace OpenRA.Mods.CA.Traits
 				baseBuilder.RefOwnerShadowDev("build_all_b_bypass", info, -1, true, nameof(PipelineBasicFeasible));
 #endif
 
+			NoteFailedTest(name, "no_space");
 			if (NavalNeedsWater(info) || NoSpaceBanned(name))
 				return false;
 
+			// REFINERY-FIRST-01: what a due refinery waits for (the lane, the cash) does not go to another item. A refinery and a power plant always pass.
+			NoteFailedTest(name, "refinery_first");
+			if (RefineryFirstRefuses(info))
+				return false;
+
 			// REF2-FIRST-01 (rows ref2_before_radar, ref2_before_prod2): a NEW radar or 2nd production start is not offered while ref2 is due. Every stage passes here, nothing in flight is cancelled.
+			NoteFailedTest(name, "ref2");
 			if (Ref2Holds(info, buildableNames.Contains))
 			{
 #if CAMEO_DEV_LOGGING
@@ -439,6 +465,7 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 			}
 
+			NoteFailedTest(name, "delay");
 			return !BuildingStillDelayed(name);
 		}
 
@@ -510,7 +537,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			// EXP-FOLLOWUP-01 (c), DEV row exp_ref_pick_dropped{cause} (regression): a refused S2/S7 refinery candidate (BaseBuilderQueueManagerCA.ExpYardP1.cs). Compiled out of a release.
 			if (!feasible)
+			{
 				ExpRefPickDroppedObserved(queue, buildableNames, s, c, cashCost);
+				RefineryFirstNoteRefused(c.Name); // REFINERY-FIRST-01: the lane guard of this visit
+			}
 
 			return feasible;
 		}
@@ -530,6 +560,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			admitted = null;
 			cashCost = 0;
+			NoteFailedTest(c.Name, "a1_a4_basic"); // DEV only: the last mark before a refusal names the test on the bb_skip row
 			if (!world.Map.Rules.Actors.TryGetValue(c.Name, out var info) || !PipelineBasicFeasible(buildableNames, s, info))
 				return false;
 
@@ -544,28 +575,34 @@ namespace OpenRA.Mods.CA.Traits
 				&& relief.TraitInfos<PowerInfo>().Where(i => i.EnabledByDefault).Sum(p => p.Amount) > 0
 				&& !RefLossRefineryFirst(queue, info))
 			{
+				NoteFailedTest(c.Name, "a5_relief_basic");
 				if (!PipelineBasicFeasible(buildableNames, s, relief))
 					return false;
 
 				start = relief;
 			}
 
+			NoteFailedTest(c.Name, "a5_power");
 			if (!firstRefineryCashPriority && !baseBuilder.PowerAllowsPick(queue, start, start == info ? null : info))
 				return false;
 
 			var startCost = baseBuilder.ProductionCost(queue, start);
+			NoteFailedTest(c.Name, "a6_first_refinery");
 			if (!baseBuilder.FirstRefinerySpendAllowed(queue, start.Name, s.Bank, startCost))
 			{
 				cashCost = startCost;
 				return false;
 			}
 
+			NoteFailedTest(c.Name, "a6_ledger");
 			if (!firstRefineryCashPriority && baseBuilder.CashReserveRemovalOn && !CashLedger.AdmitWithoutSaving(queue, start, s.Bank, startCost))
 			{
 				FrontObjectiveCashLog(queue, c.Name, s.Bank, startCost, "ledger");
 				cashCost = startCost;
 				return false;
 			}
+
+			NoteFailedTest(c.Name, "a6_stage");
 
 			// CONSOLIDATE-03 P2 (a): A6 is the cash ledger's building admission (the same test, CashLedger.AdmitBuilding).
 			var a6Reserve = OutmatchCA.StageReserve(c.Stage, CashLedger.BuildingReserve(c.Stage, s.ProductionCashReserve, s.ReserveLean), s.OutmatchReserve);
@@ -588,6 +625,8 @@ namespace OpenRA.Mods.CA.Traits
 					return false;
 				}
 			}
+
+			NoteFailedTest(c.Name, "a7_demand");
 
 			// ECON-A-FIX (R5) exclusivity, a pure query: never duplicate a demand-bound name on this producer.
 			if (baseBuilder.ExpansionPrebuildEnabled && baseBuilder.DemandForQueuedItem(start.Name, queue.Actor) != null)
@@ -661,7 +700,7 @@ namespace OpenRA.Mods.CA.Traits
 
 				foreach (var o in PickObservers)
 					o.BuildingSkipped(player, world.WorldTick, kv.Key, Category, offered ? rejection.Stage.ToString() : stage, offered ? "offered_rejected" : "not_offered",
-						offered ? rejection.Reason : walkReason);
+						offered ? FailedTestDetail(kv.Key, rejection.Reason) : walkReason);
 			}
 		}
 
@@ -714,7 +753,12 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var decider = pick.IsNone ? BuildingRule.None : BuildingPickArbiter.RuleOf(pick.Stage, s, pick.Candidate);
-			var refusals = BuildingPickArbiter.Summary(s.Refusals, 24);
+			// ROUTE-REASON-01 (b): a refused claim names the building tested in place of the offer, e.g. handofnod>nuke:ClaimRefused.
+			var named = s.Refusals;
+			if (s.ClaimSwapIns != null)
+				named = s.Refusals.Select(r => r.Reason == BuildingReason.ClaimRefused && r.Name != null && s.ClaimSwapIns.TryGetValue(r.Name, out var swap)
+					? (r with { Name = r.Name + ">" + swap }) : r).ToList();
+			var refusals = BuildingPickArbiter.Summary(named, 24);
 			var signature = $"{(pick.IsNone ? "-" : pick.Candidate)}|{decider}|{refusals}";
 			var now = world.WorldTick;
 			if (now - decideLogged < (signature == decideSignature ? 750 : 25))
@@ -728,10 +772,20 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 		}
 
+		// bb_skip: the feasibility test each candidate of this walk last stopped at. The marks are written in a DEV build only (the calls are compiled out).
+		readonly Dictionary<string, string> failedTests = new(StringComparer.Ordinal);
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void NoteFailedTest(string name, string test) => failedTests[name] = test;
+
+		string FailedTestDetail(string name, string reason) =>
+			reason == "infeasible" && failedTests.TryGetValue(name, out var test) ? reason + ":" + test : reason;
+
 		// bb_skip, DEV only: arms the per-walk offered-set collector when a recorder is present.
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void OfferedCollect(BaseBuildSnapshot s)
 		{
+			failedTests.Clear();
 			if (PickObservers.Length > 0)
 				s.Offered = new Dictionary<string, (BaseBuildStage Stage, string Reason)>(StringComparer.Ordinal);
 		}
@@ -858,6 +912,7 @@ namespace OpenRA.Mods.CA.Traits
 			pauseBuilding ??= player.PlayerActor.TraitsImplementing<IBotRequestPauseBuildingProduction>().ToArray();
 			var cost = baseBuilder.ProductionCost(queue, item);
 			var ratioDefence = PipelineRatioRecords(item);
+			RefineryFirstNoteStart(queue, item); // REFINERY-FIRST-01: before the start counts as in flight
 
 			baseBuilder.RecordOpeningStructureQueued(queue, item);
 			baseBuilder.BuildOrderKnobs?.NotifyQueued(item.Name);

@@ -338,6 +338,8 @@ namespace OpenRA.Mods.CA.Traits
 		/// base tiles we know are where the engine usually accepts. It is NOT a completeness claim: a non-Building provider, an unseen allied one or BuildAnywhere can make a cell elsewhere legal, which is why the stream walks the
 		/// rest of the cells after this set instead of dropping them (<see cref="PartitionNearFirst"/>). <paramref name="into"/> = a buffer to clear and refill instead of a new set.
 		/// </summary>
+		// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
 		public static HashSet<CPos> NearBaseCells(IEnumerable<CPos> baseTiles, int radius, HashSet<CPos> into = null)
 		{
 			var near = into ?? new HashSet<CPos>();
@@ -387,6 +389,8 @@ namespace OpenRA.Mods.CA.Traits
 		/// already sorted list), so the search keeps its fast path and stays complete: exhaustion means both runs were walked. <paramref name="partition"/> is the size of the first run; a null set = one run (0).
 		/// <paramref name="into"/> = a buffer (not <paramref name="sortedCells"/>) to clear and refill instead of a new list.
 		/// </summary>
+		// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
 		public static List<CPos> PartitionNearFirst(IReadOnlyList<CPos> sortedCells, HashSet<CPos> near, out int partition, List<CPos> into = null)
 		{
 			var result = into ?? new List<CPos>(sortedCells.Count);

@@ -70,7 +70,7 @@ namespace OpenRA.Mods.CA.Traits
 			SplitBegin();
 		}
 
-		internal void AfterManager() => managerEnd = Stopwatch.GetTimestamp();
+		internal void AfterManager() => managerEnd = DevCheckClock.Now();
 		internal void LawAttempt() => lawAttempts++;
 		internal void OwnerServed() => ownerServed++;
 		internal void ProvenNone() => provenNone++;

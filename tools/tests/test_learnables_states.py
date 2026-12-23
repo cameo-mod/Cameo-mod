@@ -30,13 +30,9 @@ NO_PROVIDER_ROWS = frozenset({
     "crawl.start_hops",
     "engineer.route_calls",
     "harv.value_per_refinery",
-    "power.target_factor",
-    "power.target_margin",
     "prod_cap.surplus_permille",
-    "scout.region_cooloff_ticks",
     "tech_contest.escort_speed_floor",
     "tp.alloc_margin",
-    "wave.min_units_floor",
 })
 
 

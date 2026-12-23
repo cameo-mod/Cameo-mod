@@ -46,6 +46,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public BotCooldown AbortCooldown;
 			public CPos? TripStart;
 			public int SampleTick = int.MinValue / 2;
+
+			// MCV-ABORT-FIELD-01: the last real en-route abort of this MCV (AbortField -1 = none remembered).
+			public int AbortField = -1;
+			public int AbortTick;
+			public int AbortParkUntil;
+			public int AbortThreatCells;
+			public int AbortMarginCells;
+			public HashSet<int> AbortShortUsed;
 		}
 
 		IBot mcvSafeBot;
@@ -68,6 +76,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public int Field;
 			public CPos Center;
 			public int IssueTick;
+
+			// MCV-ROUTE-COMMIT-01: the manager has ordered this hand-out (its Ordered receipt came in).
+			public bool Ordered;
 		}
 
 		public enum McvHandoutKind { None, Field, Base }
@@ -448,8 +459,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					continue;
 				}
 
+				var parkedBefore = track.Field >= 0 && parkedUntil.TryGetValue(track.Field, out var parkEnd) ? parkEnd : 0;
 				if (track.Field >= 0)
 					parkedUntil[track.Field] = now + Info.ParkTicks;
+
+				// MCV-ABORT-FIELD-01: row on, the first abort of this field by this MCV gets the short park and is remembered; a park that ended later before stays.
+				McvAbortFieldNote(track, now, threatCells, abortMargin, parkedBefore);
 
 				LeaseObserved((int)McvLeaseEnd.Abort, mcv.ActorID, track.Field, default);
 				ReleaseMcvLease(mcv.ActorID);
@@ -521,7 +536,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void McvDeployFailed(Actor mcv, int now)
 		{
 			if (!mcvPending.TryGetValue(mcv.ActorID, out var pending)
-				|| !McvDeployFailure.IsFailure(pending.IssueTick, now, mcv.IsIdle, !mcv.IsDead && mcv.IsInWorld))
+				|| !McvHandoutFailed(pending, mcv, now))
 				return;
 
 			mcvPending.Remove(mcv.ActorID);

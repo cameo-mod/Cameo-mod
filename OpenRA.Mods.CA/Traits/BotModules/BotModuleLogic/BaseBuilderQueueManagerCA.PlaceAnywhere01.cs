@@ -192,6 +192,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			PlaceAnywhereReset();
+			NoteRefineryGapPhase(null);
 			defenseMaskActive = false;
 			if (paStepTick == world.WorldTick || DeferPlaceAnywhereStep(queue))
 			{
@@ -209,7 +210,8 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 			}
 
-			if (candidate is CPos ranked)
+			// REFINERY-GAP-01: a ranked site that serves no field waits for the gap search below.
+			if (candidate is CPos ranked && (ServedOnRelease(item, ranked) || !RefineryGapOn(item)))
 			{
 				DropPendingAnywhere(queue);
 				EmitEpisodePlacement(bot, queue, item, ranked, null, null, RefineryPlacedVia.None, refreshBuildings: false);
@@ -225,6 +227,23 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			var paWatch = System.Diagnostics.Stopwatch.StartNew();
 #endif
+			if (RefineryGapOn(item))
+			{
+				var near = RefineryGapStep(queue, item, actorInfo);
+#if CAMEO_DEV_LOGGING
+				PlaceAnywhereStepLog(item.Item, paWatch.Elapsed.TotalMilliseconds);
+#endif
+				if (near is CPos nearest)
+				{
+					DropPendingAnywhere(queue);
+					EmitEpisodePlacement(bot, queue, item, nearest, null, null, RefineryPlacedVia.None, refreshBuildings: false);
+					return true;
+				}
+
+				KeepPendingAnywhere(queue, item, BuildingType.Refinery, refineryReleased: true);
+				return false;
+			}
+
 			var step = PlaceAnywhereSearch(item, actorInfo, queue.Actor, refineryReleased: true);
 #if CAMEO_DEV_LOGGING
 			PlaceAnywhereStepLog(item.Item, paWatch.Elapsed.TotalMilliseconds);

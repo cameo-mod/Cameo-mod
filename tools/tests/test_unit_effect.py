@@ -15,6 +15,8 @@ _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
 from fitter_receipt import receipt_for  # noqa: E402
 import unit_effect_exposure as ue  # noqa: E402
 
+WAVE_FIXTURES = ("wave_role.frontline", "wave_role.support")  # fixture keys without a registry row (M9.01 admission)
+
 SIM = pathlib.Path(__file__).resolve().parents[1] / "ai" / "unit_effect_sim.py"
 
 
@@ -98,12 +100,12 @@ def test_one_fit_run_per_game_takes_every_knob_of_the_game_through_merge(tmp_pat
     assert ue.main(["--unit-roll", str(roll), "--game-id", "g1", "--seq", "1", "--out", str(merged), "--merge", str(base)]) == 0
     recs = [json.loads(x) for x in merged.read_text(encoding="utf-8").splitlines()]
     assert len(recs) == 1 and [k["knob"] for k in recs[0]["knobs"]] == ["wave_role.frontline", "unit_effect.e1", "unit_effect.v2"]
-    assert la.main(["--exposures", str(merged), "--snapshot", str(snap), "--receipt", receipt_for([str(merged)])]) == 0
+    assert la.main(["--exposures", str(merged), "--snapshot", str(snap), "--receipt", receipt_for([str(merged)])], test_unregistered_knobs=WAVE_FIXTURES) == 0
     table = la.parse_text(snap.read_text(encoding="utf-8"))
     assert table.find("tech", "wave_role.frontline") is not None and table.find("tech", "unit_effect.v2") is not None, "both knobs of the game in ONE fit run"
     late = tmp_path / "late.jsonl"
     late.write_text(json.dumps(dict(_wave("seat_2"), knobs=[{"knob": "wave_role.support", "signal": 0.5}])) + "\n", encoding="utf-8")
-    assert la.main(["--exposures", str(late), "--snapshot", str(snap), "--receipt", receipt_for([str(late)])]) == 7, "a later run that adds a knob to a closed game is refused"
+    assert la.main(["--exposures", str(late), "--snapshot", str(snap), "--receipt", receipt_for([str(late)])], test_unregistered_knobs=WAVE_FIXTURES) == 7, "a later run that adds a knob to a closed game is refused"
 
 
 def test_merge_refuses_a_key_mismatch(tmp_path):

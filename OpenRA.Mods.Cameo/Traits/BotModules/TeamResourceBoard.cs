@@ -242,6 +242,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// Summarises the remembered cells among <paramref name="cellsOfInterest"/> (cells with no record, an amount of 0, or a type <paramref name="typeFilter"/> refuses do not count; null filter = every type). The centre is the
 		/// engine's rule: the counted cell nearest to the mean cell (first in enumeration order on a tie), so it is always a cell that holds resource. The sequence is enumerated twice (it must be repeatable and deterministic).
 		/// </summary>
+		// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
 		internal Summary Summarize(IEnumerable<CPos> cellsOfInterest, int now, Func<string, bool> typeFilter = null)
 		{
 			var count = 0;

@@ -30,7 +30,13 @@ namespace OpenRA.Mods.CA.Traits
 		SearchAnywhere,
 		SearchProbe,
 		Rank,
-		Check
+		Check,
+		// PERF-CHOICE-SPLIT-01: parts of the planner's queue choice (TickQueuePlanned); choice_us stays their sum with Choice.
+		ChoiceList,
+		ChoiceSnapshot,
+		ChoicePlan,
+		ChoiceRescue,
+		ChoiceObservers
 	}
 
 	internal readonly ref struct BbStepScope
@@ -74,7 +80,7 @@ namespace OpenRA.Mods.CA.Traits
 	internal sealed partial class BbSpikeVisitProbe
 	{
 		const int SplitQueueSlots = 16;
-		const int StepCount = 7;
+		const int StepCount = 12;
 
 		readonly QueueTime[] queueTimes = new QueueTime[SplitQueueSlots];
 		readonly long[] stepTicks = new long[SplitQueueSlots * StepCount];
@@ -104,7 +110,7 @@ namespace OpenRA.Mods.CA.Traits
 			visitAllocStart = GC.GetAllocatedBytesForCurrentThread();
 		}
 
-		internal void EconMark(int mark) => econMarks[mark] = Stopwatch.GetTimestamp();
+		internal void EconMark(int mark) => econMarks[mark] = DevCheckClock.Now();
 
 		internal bool OpenVisit(uint producer, string category)
 		{
@@ -126,8 +132,9 @@ namespace OpenRA.Mods.CA.Traits
 			queue.Category = category;
 			queue.PauseTicks = GC.GetTotalPauseDuration().Ticks;
 			queue.AllocBytes = GC.GetAllocatedBytesForCurrentThread();
-			queue.Start = stepStart = Stopwatch.GetTimestamp();
+			queue.Start = stepStart = DevCheckClock.Now();
 			currentStep = BbStep.Other;
+			sitePart = BbSitePart.None;
 			return true;
 		}
 
@@ -136,7 +143,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (openQueue < 0)
 				return;
 
-			var now = Stopwatch.GetTimestamp();
+			var now = DevCheckClock.Now();
 			Accumulate(now);
 			ref var queue = ref queueTimes[openQueue];
 			queue.Elapsed = now - queue.Start;
@@ -151,7 +158,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (openQueue < 0)
 				return false;
 
-			Accumulate(Stopwatch.GetTimestamp());
+			Accumulate(DevCheckClock.Now());
 			currentStep = step;
 			if (step == BbStep.Check)
 				queueTimes[openQueue].Checks++;
@@ -164,7 +171,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (openQueue < 0)
 				return;
 
-			Accumulate(Stopwatch.GetTimestamp());
+			Accumulate(DevCheckClock.Now());
 			currentStep = previous;
 		}
 
@@ -207,9 +214,15 @@ namespace OpenRA.Mods.CA.Traits
 			for (var i = 0; i < queueCount; i++)
 			{
 				var queue = queueTimes[i];
+				var site = SiteOf(i);
 				var steps = i * StepCount;
 				var total = Microseconds(queue.Elapsed);
-				var choice = Microseconds(stepTicks[steps + (int)BbStep.Choice]);
+				var listTicks = stepTicks[steps + (int)BbStep.ChoiceList];
+				var snapshotTicks = stepTicks[steps + (int)BbStep.ChoiceSnapshot];
+				var planTicks = stepTicks[steps + (int)BbStep.ChoicePlan];
+				var rescueTicks = stepTicks[steps + (int)BbStep.ChoiceRescue];
+				var observerTicks = stepTicks[steps + (int)BbStep.ChoiceObservers];
+				var choice = Microseconds(stepTicks[steps + (int)BbStep.Choice] + listTicks + snapshotTicks + planTicks + rescueTicks + observerTicks);
 				var nativeTicks = stepTicks[steps + (int)BbStep.SearchNative];
 				var anywhereTicks = stepTicks[steps + (int)BbStep.SearchAnywhere];
 				var probeTicks = stepTicks[steps + (int)BbStep.SearchProbe];
@@ -225,7 +238,9 @@ namespace OpenRA.Mods.CA.Traits
 				// other_us is the remainder, so the five parts add up to total_us without truncation loss.
 				BbSpikePublishPump.Offer(new SplitQueue(game, seat, owner, tick, queue.Producer, queue.Category, inSweep ? 1 : 0, total,
 					choice, search, rank, check, total - choice - search - rank - check, queue.Checks, queue.PauseTicks / 10, queue.AllocBytes,
-					Microseconds(nativeTicks), Microseconds(anywhereTicks), Microseconds(probeTicks)));
+					Microseconds(nativeTicks), Microseconds(anywhereTicks), Microseconds(probeTicks), Microseconds(listTicks),
+					Microseconds(snapshotTicks), Microseconds(planTicks), Microseconds(rescueTicks), Microseconds(observerTicks),
+					Microseconds(site.ScanTicks), Microseconds(site.RankTicks), site.Scans, site.Cells, site.Legal));
 			}
 
 			var sweep = swept ? Microseconds(sweepEnd - sweepStart) : 0;
@@ -243,6 +258,11 @@ namespace OpenRA.Mods.CA.Traits
 			public long PauseTicks;
 			public long AllocBytes;
 			public int Checks;
+			public long SiteScanTicks;
+			public long SiteRankTicks;
+			public int SiteScans;
+			public int SiteCells;
+			public int SiteLegal;
 		}
 
 		internal readonly record struct SplitVisit(Guid Game, int Seat, uint Owner, int Tick, long GcPauseUs, long AllocBytes,
@@ -251,7 +271,8 @@ namespace OpenRA.Mods.CA.Traits
 			long ClaimsUs, long FallbackUs, long SamplesUs);
 		internal readonly record struct SplitQueue(Guid Game, int Seat, uint Owner, int Tick, uint Producer, string Category, int Sweep, long TotalUs,
 			long ChoiceUs, long SearchUs, long RankUs, long CheckUs, long OtherUs, int Checks, long GcPauseUs, long AllocBytes,
-			long NativeUs, long AnywhereUs, long ProbeUs);
+			long NativeUs, long AnywhereUs, long ProbeUs, long ListUs, long SnapshotUs, long PlanUs, long RescueUs, long ObserversUs,
+			long SiteScanUs, long SiteRankUs, int SiteScans, int SiteCells, int SiteLegal);
 	}
 
 	public static partial class BbSpikePublishPump
@@ -303,8 +324,11 @@ namespace OpenRA.Mods.CA.Traits
 			Log.Write("debug", $"BB-SPIKE-SPLIT game={row.Game:N} seat={row.Seat} owner={row.Owner} tick={row.Tick} part=queue " +
 				$"producer={row.Producer} category={row.Category} sweep={row.Sweep} total_us={row.TotalUs} choice_us={row.ChoiceUs} search_us={row.SearchUs} " +
 				$"search_native_us={row.NativeUs} search_anywhere_us={row.AnywhereUs} search_probe_us={row.ProbeUs} " +
+				$"site_scan_us={row.SiteScanUs} site_rank_us={row.SiteRankUs} site_scans={row.SiteScans} site_cells={row.SiteCells} site_legal={row.SiteLegal} " +
 				$"rank_us={row.RankUs} check_us={row.CheckUs} other_us={row.OtherUs} checks={row.Checks} " +
-				$"gc_pause_us={row.GcPauseUs} alloc_bytes={row.AllocBytes}");
+				$"gc_pause_us={row.GcPauseUs} alloc_bytes={row.AllocBytes} choice_list_us={row.ListUs} choice_snapshot_us={row.SnapshotUs} " +
+				$"choice_plan_us={row.PlanUs} choice_rescue_us={row.RescueUs} choice_observers_us={row.ObserversUs} " +
+				$"choice_rest_us={row.ChoiceUs - row.ListUs - row.SnapshotUs - row.PlanUs - row.RescueUs - row.ObserversUs}");
 	}
 }
 #endif

@@ -368,7 +368,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// exp_ref_pick_dropped{cause} (regression row): the staged planner's feasibility refused an S2/S7 refinery candidate. The cause is classified without
-		// re-running the gates that write their own rows (no-space ban, BuildingDelays, power): those three share one cause.
+		// re-running the gates that write their own rows: no_space, delay and power are read from the last test the feasibility walk noted (REFINERY-FIRST-01).
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void ExpRefPickDroppedObserved(ProductionQueue queue, HashSet<string> buildableNames, BaseBuildSnapshot s, BaseBuildCandidate c, int cashCost)
 		{
@@ -393,7 +393,7 @@ namespace OpenRA.Mods.CA.Traits
 			else if (baseBuilder.ExpansionPrebuildEnabled && baseBuilder.DemandForQueuedItem(c.Name, queue.Actor) != null)
 				cause = "demand_bound";
 			else
-				cause = "space_delay_or_power";
+				cause = RefineryFirstCA.DropCause(failedTests.GetValueOrDefault(c.Name));
 
 			var law = baseBuilder.RefineryLawProvider();
 			var line = expRefDroppedLog.Note(world.WorldTick, "base_builder", Array.IndexOf(world.Players, player), c.Stage + ":" + cause);

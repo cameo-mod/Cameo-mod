@@ -20,7 +20,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 {
 	public partial class LearnAllBotModule : IBotLearnShiftedReadNotes
 	{
-		/// <summary>Bound on distinct knobs noted per seat (the registry holds about 190 rows); further keys only count as overflow.</summary>
+		/// <summary>Bound on distinct knobs noted per seat (the registry holds about 190 rows); further keys only count as overflow. LearnReadFamily counts the unit roll fractions.</summary>
 		internal const int ReadNoteKeyCap = 512;
 
 		/// <summary>One knob this seat read through the learned seam. Allocated once per key; later reads overwrite fields and allocate nothing.</summary>
@@ -48,13 +48,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly Dictionary<string, LearnReadNote> readNotes = new(StringComparer.Ordinal);
 		int readNoteOverflow;
 
+		// M904-SUMMARY-ROW-01: one knob per listed unit type, read in every pass; one summary row instead of one note per type.
+		readonly LearnReadFamily fractionReads = new(LearnReadFamily.FractionPrefix);
+
 		internal IReadOnlyDictionary<string, LearnReadNote> ReadNotes => readNotes;
 		internal int ReadNoteOverflow => readNoteOverflow;
+		internal LearnReadFamily FractionReads => fractionReads;
 
 		// Called from TryResolvePermille after the enabled and ablation gate, so a note means the bot really read the learned seam.
 		partial void NoteKnobRead(string knob, bool inTable, int permille)
 		{
 			var tick = world.WorldTick;
+			if (fractionReads.Absorbs(knob, inTable, permille, tick))
+				return;
+
 			if (!readNotes.TryGetValue(knob, out var note))
 			{
 				if (readNotes.Count >= ReadNoteKeyCap)

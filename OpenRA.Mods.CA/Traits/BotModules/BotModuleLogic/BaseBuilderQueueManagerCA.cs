@@ -1663,6 +1663,10 @@ namespace OpenRA.Mods.CA.Traits
 				if (baseBuilder.RefPlacementMarkLive(currentBuilding) || baseBuilder.RefinerySearchOwns(currentBuilding))
 					return false;
 
+				// CRAWL-HOLD-01: no second order for this item while the last one can still land.
+				if (CrawlHoldOrderInFlight(queue, currentBuilding))
+					return false;
+
 				// Check if Building is a plug for other Building
 				var actorInfo = world.Map.Rules.Actors[currentBuilding.Item];
 				var plugInfo = actorInfo.TraitInfoOrDefault<PlugInfo>();
@@ -1708,6 +1712,10 @@ namespace OpenRA.Mods.CA.Traits
 				}
 				else
 				{
+					// CRAWL-HOLD-01: the wait has ended, so the nearest legal cell to the crawl aim comes before today's choosers.
+					if (heldDemand == null && TryCrawlHoldNearest(bot, queue, currentBuilding, actorInfo, orderString, out var placedNearest))
+						return placedNearest;
+
 					var law = baseBuilder.RefineryLawProvider();
 
 					if (heldDemand != null)
@@ -1728,6 +1736,10 @@ namespace OpenRA.Mods.CA.Traits
 						// gate organic crawl never apply to it (no random draw is consumed on this path).
 						// G-REF-2 FX3: the carried link (placement only) keeps the law placement while the replan admits no new one; null when off.
 						var lawLink = law != null && (currentBuilding.Item == law.WantedLinkBuilding || currentBuilding.Item == law.CarriedLinkBuilding);
+
+						// DOCTRINE-FINISH-01: a link that became the only producer of a tier doctrine goes to the rear (no other fragile type is ever a link).
+						if (lawLink && baseBuilder.IsFragileType(currentBuilding.Item))
+							lawLink = false;
 
 						// CRAWL-SAFETY (S3): the planner's front defence is a Defense placement aimed at
 						// the frontier cell — the chance roll and advisor that gate organic defences do
@@ -1934,12 +1946,23 @@ namespace OpenRA.Mods.CA.Traits
 							var rotate = RanksCrawl(currentBuilding.Item) && CurrentCrawl() is { } nextFrame &&
 								(nextFrame.Goals.Count > 1 || nextFrame.Aim != law?.CrawlTargetEdge) &&
 								crawlTemporarilyBlocked;
-							if (!rotate && !(ReadyWatchdogOn && BaseFix02CA.HoldExpired(true, world.WorldTick, world.WorldTick - ReadyHeldTicks(queue, currentBuilding.Item), baseBuilder.Info.ReadyWatchdogTicks)))
+							// CRAWL-HOLD-01: with the row on a rotating search holds too, until the watchdog ends the wait.
+							if (CrawlHoldOn)
+								CrawlHoldOf(currentBuilding).Rotate = rotate;
+
+							var rotateHolds = CrawlHoldCA.RotateHolds(rotate, CrawlHoldOn, ReadyWatchdogOn);
+							if (rotateHolds && !(ReadyWatchdogOn && BaseFix02CA.HoldExpired(true, world.WorldTick, world.WorldTick - ReadyHeldTicks(queue, currentBuilding.Item), baseBuilder.Info.ReadyWatchdogTicks)))
 							{
+								if (CrawlHoldOn)
+									CrawlHoldLog(rotate ? "hold_rotate" : "hold_yield", currentBuilding, null, false);
+
 								EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, type,
 									BotQueueTransitionKind.Held, BotQueueTransitionReason.CrawlHold);
 								return false;
 							}
+
+							if (CrawlHoldOn)
+								CrawlHoldLog(rotateHolds ? "yield_base_watchdog" : "yield_base_rotate", currentBuilding, null, true);
 
 							if (!rotate)
 								AIUtils.BotDebug($"{player} places {currentBuilding.Item} at a base cell: crawl search yield watchdog at tick {world.WorldTick}");
@@ -1993,7 +2016,7 @@ namespace OpenRA.Mods.CA.Traits
 			var crawlSource = refineryDefers ? (crawlYardChoice ? "expansion_yard" : "native_refinery") :
 				lastFrontBackPick != null ? "front_back" : type == BuildingType.Defense ? "defence" :
 				type == BuildingType.BaseCrawl ? "base_crawl" : "native";
-			if (PlaceAnywhereOn && !refineryDefers && plugInfo == null && !objectivePlacement && !releasedObjective)
+			if (PlaceAnywhereOn && !refineryDefers && plugInfo == null && !objectivePlacement && !releasedObjective && !crawlHoldPlacing)
 			{
 				if (RankReady(queue, currentBuilding, actorInfo, IsRefineryItem(currentBuilding.Item),
 					type == BuildingType.BaseCrawl, ref location, ref actorVariant, ref crawlSource, out var ranked))
@@ -2276,6 +2299,9 @@ namespace OpenRA.Mods.CA.Traits
 					SuppressVisualFeedback = true
 				});
 
+				// CRAWL-HOLD-01: the order is in flight; a front order restarts the READY watchdog once.
+				CrawlHoldNoteOrder(currentBuilding, actorInfo, actorVariant, location.Value, orderString, type);
+
 				if (orderString == "PlaceBuilding" && actorInfo.HasTraitInfo<AttackBaseInfo>()
 					&& baseBuilder.ActiveLocalAdvisor() is IBotSiteDefenseAdvisor observer)
 					observer.OrderedDefense(currentBuilding.Item, location.Value, advisedDefense && !placeAnywhereRan);
@@ -2293,14 +2319,14 @@ namespace OpenRA.Mods.CA.Traits
 		void NudgeExpansionAfterPlacement(IBot bot, string item)
 		{
 			if (baseBuilder.Info.ProductionTypes.Contains(item)
-				|| baseBuilder.IsFragileType(item) || baseBuilder.Info.RefineryTypes.Contains(item))
+				|| baseBuilder.FragileNames.Contains(item) || baseBuilder.Info.RefineryTypes.Contains(item))
 			{
 				var numRef = baseBuilder.RefineryBuildings.Actors.Count(a => !a.IsDead) + (baseBuilder.Info.RefineryTypes.Contains(item) ? 1 : 0);
 
 				var numProd = baseBuilder.ProductionBuildings.Actors.Count(a => !a.IsDead) + (baseBuilder.Info.ProductionTypes.Contains(item) ? 1 : 0);
 
-				var numTech = playerBuildings.Count(a => baseBuilder.IsFragileType(a.Info.Name))
-					+ (baseBuilder.IsFragileType(item) ? 1 : 0);
+				var numTech = playerBuildings.Count(a => baseBuilder.FragileNames.Contains(a.Info.Name))
+					+ (baseBuilder.FragileNames.Contains(item) ? 1 : 0);
 
 				var tolerateOnCash = CashLedger.Bank(playerResources) / Math.Max(baseBuilder.Info.PerExpansionTolerateOnCash, 1);
 
@@ -3630,6 +3656,7 @@ namespace OpenRA.Mods.CA.Traits
 			// Every other gate stands, and the gate that holds is reported to the planner for the deadline row.
 			var txnLaw = baseBuilder.RefineryLawProvider();
 			var txnYard = queue?.Actor;
+			RefineryVerdictFor(txnYard);
 			var txnYardId = txnLaw != null && txnYard != null ? txnLaw.RefineryHandoffYard(txnYard.ActorID, out _) : 0;
 			var handoffWanted = txnLaw != null && txnYard != null && txnLaw.RefineryHandoffWanted(txnYardId)
 				&& !queue.AllQueued().Any(i => baseBuilder.Info.RefineryTypes.Contains(i.Item)) // one refinery per yard: none while its own is in production or waiting to be placed
@@ -3707,6 +3734,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (handoffWanted)
 				txnLaw.RefineryHandoffBlocked(txnYardId, pick == refinery ? "picked_in_queue" : pick != null ? "power_first" : "no_pick");
 			lastRefineryGate = RefineryGate.None;
+			RefineryVerdictPick(pick != null && pick != refinery);
 			RefineryWantObserved(RefineryGate.None, pick != null);
 			if (pick != null)
 			{
@@ -3769,6 +3797,10 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
+			// REFINERY-FIRST-01 (row refinery_first_01): a refinery for a reached, unserved field waits neither for the interval nor for the first copies.
+			if (RefineryFirstCA.OutranksEconomy(RefineryFirstDueNow, verdict))
+				return false;
+
 			// REF2-FIRST-01 (row ref2_floor): a due ref2 outranks the interval wait only (the first-war-factory wait stays: ref1, war factory, ref2).
 			if (verdict == RefineryFieldGateCA.EconomyVerdict.WaitInterval && Ref2OutranksInterval(buildableThings, count))
 				return false;
@@ -3828,7 +3860,7 @@ namespace OpenRA.Mods.CA.Traits
 				a => a.TraitInfos<PowerInfo>().Where(i => i.EnabledByDefault).Sum(p => p.Amount));
 			var openingBarracksPolicyActive = BaseBuilderQueueEvalCA.OpeningBarracksPolicy(botLimits != null,
 				botLimits != null && botLimits.Info.PrioritizeBarracksBeforeRefinery,
-				baseBuilder.Info.BarracksBeforeRefineryFactions.Contains(player.Faction.InternalName),
+				baseBuilder.BarracksFirstFaction,
 				baseBuilder.OpeningBarracksPriorityCompleted);
 
 			// Wait for the queued opening structure to be placed before allowing another construction queue to proceed.
@@ -5369,6 +5401,10 @@ namespace OpenRA.Mods.CA.Traits
 		List<CPos> BuildAdvisorLegalCells(ActorInfo actorInfo, BuildingInfo bi, bool distanceToBaseIsImportant, Actor producer, CPos baseCenter, int gap)
 		{
 			var legal = new List<CPos>();
+#if CAMEO_DEV_LOGGING
+			using var bbSite = BbSiteScope.Open(baseBuilder.BbSpikeActive, BbSitePart.Scan);
+			var siteCells = 0;
+#endif
 			var ownBuildingBuffer = gap > 0 ? OwnBuildingBufferCells(gap) : null;
 			var area = actorInfo.TraitInfoOrDefault<RequiresBuildableAreaInfo>();
 			var radius = world.WorldActor.TraitOrDefault<MapBuildRadius>();
@@ -5462,6 +5498,10 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var cell in world.Map.FindTilesInAnnulus(baseCenter, baseBuilder.Info.MinBaseRadius,
 				Math.Max(baseBuilder.Info.MaxBaseRadius, baseBuilder.Info.MaximumDefenseRadius)))
 			{
+#if CAMEO_DEV_LOGGING
+				siteCells++;
+#endif
+
 				// Same short-circuit order as the engine-backed advisor gate. This memo is for one synchronous scan.
 				if (!BaseBuilderQueueEvalCA.AdvisorCanPlace(cell, footprint, bi.AllowInvalidPlacement, buildable) || !CloseEnough(cell)
 					|| BaseBuilderQueueEvalCA.AdvisorBuffered(cell, footprint, bi.AllowInvalidPlacement, ownBuildingBuffer)
@@ -5471,6 +5511,9 @@ namespace OpenRA.Mods.CA.Traits
 				legal.Add(cell);
 			}
 
+#if CAMEO_DEV_LOGGING
+			baseBuilder.BbSpikeActive?.SiteCells(siteCells, legal.Count);
+#endif
 			return legal;
 		}
 
@@ -5713,6 +5756,9 @@ namespace OpenRA.Mods.CA.Traits
 					var cls = frontBack.Classify(actorInfo);
 					if (cls == FrontBackClass.Radar || cls == FrontBackClass.Production || cls == FrontBackClass.Valuable)
 					{
+#if CAMEO_DEV_LOGGING
+						using var bbSite = BbSiteScope.Open(baseBuilder.BbSpikeActive, BbSitePart.Rank);
+#endif
 						var pick = frontBack.ChooseCell(cls, actorInfo, baseCenter, AdvisorLegalCells(actorInfo, distanceToBaseIsImportant, producer));
 						lastFrontBackPick = pick;
 						// PLACE-ANYWHERE-01: the advisor ranks, it never vetoes. A Hold with the row on flags the hold (for the log) and falls to the classic search below.
@@ -5758,6 +5804,9 @@ namespace OpenRA.Mods.CA.Traits
 						var demandFrontBack = FrontBackAdvisor();
 						if (demandFrontBack != null)
 						{
+#if CAMEO_DEV_LOGGING
+							using var bbSite = BbSiteScope.Open(baseBuilder.BbSpikeActive, BbSitePart.Rank);
+#endif
 							var pick = demandFrontBack.ChooseCell(FrontBackClass.Defence, actorInfo, outpost,
 								AdvisorLegalCells(actorInfo, distanceToBaseIsImportant, producer, outpost));
 							lastFrontBackPick = pick;

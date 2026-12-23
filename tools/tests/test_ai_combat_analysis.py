@@ -32,6 +32,9 @@ LANDED_CONSUMERS = {
     (ROOT / "OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs").resolve(),
     (ROOT / "OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs").resolve(),
     (ROOT / "OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01Defence.cs").resolve(),
+    # REFINERY-FIRST-AT-REACHED-FIELD-01: the cash hold for the first refinery ends
+    # while a threat is active. Reads HasActiveThreat only, once per tick at most.
+    (ROOT / "OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.RefineryFirst01.cs").resolve(),
 }
 
 

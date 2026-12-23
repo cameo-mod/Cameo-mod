@@ -65,8 +65,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheSelfAbilityPassIsTheOnlyUnleasedOrderArmed()
 		{
 			var block = RegistryBlock();
-			Assert.That(block, Does.Contain("\t\tSelfAbilityOrders: GrantTimedConditionOnDeploy\n"),
-				"the deploy ability passes the gate for a squad-held unit; no other unleased order is armed here");
+			Assert.That(block, Does.Contain("\t\tSelfAbilityOrders: GrantTimedConditionOnDeploy, GrantConditionOnDeploy\n"),
+				"the deploy ability passes the gate for a squad-held unit (timed order and deploy toggle, INFANTRY-DEPLOY-01 step 1, USER 2026-12-22); no other unleased order is armed here");
 		}
 	}
 }

@@ -789,6 +789,10 @@ ordos_cobratank:
 	Inherits@EMP: ^FrontalEMP
 	Inherits@VehicleShieldsUpgradeOrdos: ^VehicleShieldsUpgradeOrdos
 	Inherits@ContrabandUpgradeOrdos: ^ContrabandUpgradeOrdos
+	Inherits@bot: ^SiegeModeVehicle
+	-Carryable:
+	AutoCarryable:
+		RequiresCondition: !deployed
 	Tooltip:
 		Name: actor_ordos_cobratank.name
 	Valued:
@@ -811,7 +815,6 @@ ordos_cobratank:
 	Mobile:
 		Speed: 45
 		TurnSpeed: 9
-		RequireForceMoveCondition: deployed
 	Turreted:
 		TurnSpeed: 9
 		Turret: deployed
@@ -904,6 +907,9 @@ ordos_pythontank:
 	Inherits@VehicleShieldsUpgradeOrdos: ^VehicleShieldsUpgradeOrdos
 	Inherits@ContrabandUpgradeOrdos: ^ContrabandUpgradeOrdos
 	Inherits@bot: ^SiegeModeVehicle
+	-Carryable:
+	AutoCarryable:
+		RequiresCondition: !deployed
 	Tooltip:
 		Name: actor_ordos_pythontank.name
 	Valued:

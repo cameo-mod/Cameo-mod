@@ -245,7 +245,8 @@ class SnapshotSafety(unittest.TestCase):
         return path
 
     def run_fit(self, path):
-        return f.main(["--exposures", path, "--snapshot", self.snap, "--receipt", receipt_for([path])])
+        return f.main(["--exposures", path, "--snapshot", self.snap, "--receipt", receipt_for([path])],
+                      test_unregistered_knobs=("wave_role.frontline", "a", "b"))
 
     def write(self, text):
         open(self.snap, "w", encoding="utf-8", newline="\n").write(text)
@@ -369,7 +370,8 @@ class Pipeline(unittest.TestCase):
         return path
 
     def run_fit(self, *paths):
-        return f.main(["--exposures", *paths, "--snapshot", self.snap, "--receipt", receipt_for(list(paths))])
+        return f.main(["--exposures", *paths, "--snapshot", self.snap, "--receipt", receipt_for(list(paths))],
+                      test_unregistered_knobs=("wave_role.frontline",))
 
     def read(self):
         return open(self.snap, encoding="utf-8").read()
@@ -452,7 +454,8 @@ class Pipeline(unittest.TestCase):
 
     def test_dry_run_writes_nothing(self):
         before = self.read()
-        self.assertEqual(f.main(["--exposures", self.exposure("g1", 1), "--snapshot", self.snap, "--dry-run"]), 0)
+        self.assertEqual(f.main(["--exposures", self.exposure("g1", 1), "--snapshot", self.snap, "--dry-run"],
+                                test_unregistered_knobs=("wave_role.frontline",)), 0)
         self.assertEqual(self.read(), before)
 
 

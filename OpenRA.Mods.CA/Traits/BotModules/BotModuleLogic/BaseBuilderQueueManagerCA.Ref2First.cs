@@ -192,6 +192,10 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>True = this NEW start is not offered now: a radar provider (row ref2_before_radar) or a 2nd or later production building (row ref2_before_prod2) while ref2 is due.</summary>
 		bool Ref2Holds(ActorInfo info, Func<string, bool> buildable)
 		{
+			// OPENING-ALL-FACTIONS-01: the opening ban is a new-start hold too; the three admission paths ask it here.
+			if (OpeningBanHolds(info))
+				return true;
+
 			if (!Ref2AnyArmed)
 				return false;
 

@@ -22,6 +22,8 @@ using OpenRA.Traits;
 
 using PartBook = OpenRA.Mods.Cameo.Traits.BotModules.PartingBook<OpenRA.Actor>;
 using PartEnd = OpenRA.Mods.Cameo.Traits.BotModules.PartingTerminal;
+using IssueOrderToBotInfo = OpenRA.Mods.AS.Traits.IssueOrderToBotInfo;
+using OrderTriggers = OpenRA.Mods.AS.Traits.OrderTriggers;
 
 namespace OpenRA.Mods.Cameo.Traits
 {
@@ -1015,15 +1017,22 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 
 		// WIRE-FIX-01 A1 (Sonnet e229aa26 C4): GrantConditionOnDeploy is a toggle, so the pass is given in the deploy direction only: every enabled deploy trait of the unit is undeployed.
+		// INFANTRY-DEPLOY-01 step 1 _02 (Orchestrator ruling, USER 2026-12-22): a unit whose toggle is sent periodically or when idle stays out, and so does a unit whose deploy trait does not undeploy on move.
 		static bool IsUndeployed(Actor unit)
 		{
+			foreach (var order in unit.Info.TraitInfos<IssueOrderToBotInfo>())
+			{
+				if (order.OrderName == BotModules.BotSelfAbility.DeployOrder && (order.OrderTrigger & (OrderTriggers.Periodically | OrderTriggers.BecomingIdle)) != 0)
+					return false;
+			}
+
 			var any = false;
 			foreach (var deploy in unit.TraitsImplementing<GrantConditionOnDeploy>())
 			{
 				if (deploy.IsTraitDisabled)
 					continue;
 
-				if (deploy.DeployState != DeployState.Undeployed)
+				if (deploy.DeployState != DeployState.Undeployed || !deploy.Info.UndeployOnMove)
 					return false;
 
 				any = true;
@@ -1218,7 +1227,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 #if CAMEO_DEV_LOGGING
 			var tickGcStart = GcStamp.Now();
-			var tickStart = Stopwatch.GetTimestamp();
+			var tickStart = OpenRA.Mods.CA.DevCheckClock.Now();
 			if (SquadShadowQueueCount.FirstReadyTick == null &&
 				!string.Equals(player.BotType, "classic", StringComparison.OrdinalIgnoreCase))
 				SquadShadowQueueCount.NoteReady(
@@ -1267,9 +1276,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				ReportModuleTiming(false);
 			}
 
-			var drainStart = Stopwatch.GetTimestamp();
+			var drainStart = OpenRA.Mods.CA.DevCheckClock.Now();
 			DrainOrders();
-			var tickEnd = Stopwatch.GetTimestamp();
+			var tickEnd = OpenRA.Mods.CA.DevCheckClock.Now();
 			ReportTickSpike(tickEnd - tickStart, tickEnd - drainStart, tickGcStart);
 #else
 			DrainOrders();
@@ -1509,9 +1518,9 @@ namespace OpenRA.Mods.Cameo.Traits
 						var gcStart = GcStamp.Now();
 						var allocThreadStart = GC.GetAllocatedBytesForCurrentThread();
 						var allocProcStart = GC.GetTotalAllocatedBytes(false);
-						var started = Stopwatch.GetTimestamp();
+						var started = OpenRA.Mods.CA.DevCheckClock.Now();
 						t.BotTick(this);
-						var took = Stopwatch.GetTimestamp() - started;
+						var took = OpenRA.Mods.CA.DevCheckClock.Now() - started;
 						var allocThread = GC.GetAllocatedBytesForCurrentThread() - allocThreadStart;
 						var allocProc = GC.GetTotalAllocatedBytes(false) - allocProcStart;
 						RecordModuleCall(t, took, gcStart, allocThread, allocProc);

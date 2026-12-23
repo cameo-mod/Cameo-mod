@@ -122,6 +122,9 @@ namespace OpenRA.Mods.CA.Traits
 			if (stage != BaseBuildStage.S8ProductionCycle && stage != BaseBuildStage.S10Fractions && !rescued)
 				return;
 
+			if (FactoryGrowthKeeps(started)) // FACTORY-GROWTH-01: free money still covers more growth, so Surplus stays open (its own exits apply)
+				return;
+
 			var machine = baseBuilder.EconMachine;
 			var before = machine.Current;
 			if (machine.Spend(world.WorldTick))
