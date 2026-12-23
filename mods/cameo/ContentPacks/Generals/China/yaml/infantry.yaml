@@ -426,6 +426,7 @@ china_blacklotus:
 		Weapon: china_lotuscontrol
 		Name: control
 		PauseOnCondition: (!hack-complete) || (!lotus-ordered && !abilitybot)
+		Voice: HackBuilding
 	Armament@CHARGE:
 		LocalOffset: 256,43,341
 		Name: secondary
@@ -2664,6 +2665,8 @@ china_colonelburton:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	Armament@c4:
+		Voice: PlantCharge
 	GarrisonPassenger:
 		HealVoice: GetHealed
 		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
@@ -2672,12 +2675,16 @@ china_colonelburton:
 			1: ~leangselected
 	GeneralsEventVoices:
 		FearVoice: Fear
+	GeneralsKnifeAttack:
+		Voice: Melee
 	GeneralsKnifeAttackPower:
 		Prerequisites:
 			1: ~leangselected
 	GeneralsRemoteChargePower:
 		Prerequisites:
 			1: ~leangselected
+	GeneralsRemoteCharges:
+		Voice: PlantCharge
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -2779,6 +2786,8 @@ china_leangblacklotus:
 		SoundFiles: ihaclo2a.aud, ihaclo2b.aud, ihaclo2c.aud
 		Volume: 0.5
 		RequiresCondition: lotus-typing || lotus-cash-hacking
+	Armament@CONTROL:
+		Voice: HackBuilding
 	GarrisonPassenger:
 		HealVoice: GetHealed
 		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
@@ -3008,6 +3017,12 @@ china_hacker:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	AmbientSound@cashping:
+		SoundFiles: ihaccasa.wav, ihaccasb.wav
+		Delay: 60
+		Interval: 60
+		Volume: 0.08
+		RequiresCondition: (deployed || indoors)
 	Armament@HackButton:
 		Name: hackbtn
 		Weapon: CHHackerDisableButton
@@ -3056,6 +3071,7 @@ china_hacker:
 		EnterVolume: 0.7
 		ExitVolume: 0.8
 	GeneralsVehicleHack:
+		Voice: HackVehicle
 		Weapon: CHInfaHackerVehicleDisable
 		RequiresCondition: infa-vehiclehack && undeployed
 	GeneralsVehicleHackPower:
@@ -3141,6 +3157,8 @@ china_leanghacker:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	GeneralsVehicleHack:
+		Voice: HackVehicle
 	WithDeathAnimation@effect:
 		DeathTypes:
 			ElectricityDeath: 7

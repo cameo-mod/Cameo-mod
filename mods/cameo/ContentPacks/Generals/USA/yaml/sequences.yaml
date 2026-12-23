@@ -1732,10 +1732,6 @@ usa_supportstealthfighter:
 	icon:
 		Filename: generals_cameo_sastealth.png
 
-usa_upsusahalodrop:
-	icon:
-		Filename: usahalodropicon.shp
-
 usa_unstableeffects:
 	idle:
 		Filename: invisibleitem.shp
@@ -8045,13 +8041,6 @@ usa_warfactory:
 		Offset: 5.8213, -14.8327
 		Scale: 1.2254
 		Length: 1
-
-usa_cannon2:
-	icon:
-		Filename: usacannon2icon_icon.png
-		Length: 1
-		Start: 0
-		Facings: 1
 
 usa_fuelbomb_icon:
 	icon:

@@ -53,7 +53,7 @@ a77base_patriotdefensesystem:
 	Power:
 		Amount: -30
 	Voiced:
-		VoiceSet: CHGatlingCannonVoice
+		VoiceSet: Generals_CHGatlingCannonVoice
 	RenderSprites:
 		PlayerPalette: generals
 		Image: usa_patriotdefensesystem
@@ -204,7 +204,7 @@ usa_firebase:
 	DetectCloaked:
 		Range: 6c0
 	Voiced:
-		VoiceSet: USAFirebaseVoice
+		VoiceSet: Generals_USAFirebaseVoice
 	Armament:
 		Weapon: usa_firebaseobus
 		LocalOffset: 333,0,288
@@ -780,6 +780,8 @@ usa_firebase_e1:  # stock FireBaseArmor
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+	Voiced:
+		VoiceSet: Generals_USAFirebaseVoice
 	WithCargoSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -806,6 +808,8 @@ usa_firebase_e3:  # stock FireBaseArmor
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+	Voiced:
+		VoiceSet: Generals_USAFirebaseVoice
 	WithCargoSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav

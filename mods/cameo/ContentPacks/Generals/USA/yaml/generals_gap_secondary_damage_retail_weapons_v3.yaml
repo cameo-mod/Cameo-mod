@@ -250,3 +250,11 @@ china_migweapon2:	# retail Nuke_MiGMissileWeapon primary 100 at radius 5, second
 			GenQuadCannonArmor_Medium: 30
 			GenStructureArmorTough_Wood: 100
 			GenStructureArmor_Wood: 100
+	Report: generals_vmigweaa.wav, generals_vmigweab.wav
+
+^GeneralsTrue_gla_v2explode:
+	Warhead@MissileHE_Heavy: AreaDamage
+		Damage: 60000
+
+gla_v2explode:
+	Inherits@truevalues: ^GeneralsTrue_gla_v2explode

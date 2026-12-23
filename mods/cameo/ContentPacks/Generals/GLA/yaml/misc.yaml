@@ -316,6 +316,8 @@ gla_sneakattacktunnel:
 		Dimensions: 4, 3
 		Footprint: xx== xx== ====
 		LocalCenterOffset: -1024, -512, 0
+	Voiced:
+		VoiceSet: Generals_GLTunnelNetworkVoice
 
 gla_sneakattacktunnelstart:
 	Inherits: gla_sneakattacktunnel
@@ -333,3 +335,5 @@ gla_sneakattacktunnelstart:
 		Dimensions: 4, 3
 		Footprint: xx== xx== ====
 		LocalCenterOffset: -1024, -512, 0
+	Voiced:
+		VoiceSet: Generals_GLTunnelNetworkVoice

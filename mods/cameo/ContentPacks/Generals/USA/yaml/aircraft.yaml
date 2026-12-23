@@ -2851,12 +2851,18 @@ usa_comanche:  # stock ComancheArmor
 		StartSounds: ihijweaa.aud
 		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
 		Delay: 12
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured)
 		DownSounds: gpowerdn.wav
 		UpSounds: gpowerup.wav
 		DownVolume: 1
 		UpVolume: 0.9
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
 	VehicleStolenNotice:
 	WithAmmoPipsDecoration:
 		Position: BottomLeft
@@ -2952,6 +2958,9 @@ usa_aurora:
 		StartSounds: ihijweaa.aud
 		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
 		Delay: 12
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -2972,6 +2981,9 @@ usa_aurora:
 		Voice: Eject
 	GeneralsEventVoices:
 		LowFuelVoice: LowFuel
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
 	VehicleStolenNotice:
 
 usa_auroraalpha:
@@ -2994,6 +3006,9 @@ usa_auroraalpha:
 		StartSounds: ihijweaa.aud
 		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
 		Delay: 12
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3014,6 +3029,9 @@ usa_auroraalpha:
 		Voice: Eject
 	GeneralsEventVoices:
 		LowFuelVoice: LowFuel
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
 	VehicleStolenNotice:
 	Voiced:
 		VoiceSet: GenUSAAuroraVoice
@@ -3082,6 +3100,9 @@ usa_raptor:
 		StartSounds: ihijweaa.aud
 		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
 		Delay: 12
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3102,6 +3123,9 @@ usa_raptor:
 		Voice: Eject
 	GeneralsEventVoices:
 		LowFuelVoice: LowFuel
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
 	Guard:
 		Voice: Guard
 	VehicleStolenNotice:
@@ -3129,6 +3153,9 @@ usa_stealthfighter:
 		StartSounds: ihijweaa.aud
 		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
 		Delay: 12
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3149,6 +3176,9 @@ usa_stealthfighter:
 		Voice: Eject
 	GeneralsEventVoices:
 		LowFuelVoice: LowFuel
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
 	Guard:
 		Voice: Guard
 	VehicleStolenNotice:
@@ -3178,6 +3208,9 @@ usa_supportstealthfighter:
 		StartSounds: ihijweaa.aud
 		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
 		Delay: 12
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3198,6 +3231,9 @@ usa_supportstealthfighter:
 		Voice: Eject
 	GeneralsEventVoices:
 		LowFuelVoice: LowFuel
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
 	Guard:
 		Voice: Guard
 	VehicleStolenNotice:

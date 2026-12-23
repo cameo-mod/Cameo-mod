@@ -186,7 +186,7 @@ gla_fakeglabarracks:	# retail FakeGLABarracks: cost 125, 5 s, health 125; real a
 
 gla_becomerealglabarracks:	# retail Upgrade_BecomeRealGLABarracks: cost 375, 10 s
 	Tooltip:
-		Name: Become Real GLA Barracks
+		Name: Real Barracks
 	Buildable:
 		Queue: GLAFakeBarracks
 		BuildPaletteOrder: 10

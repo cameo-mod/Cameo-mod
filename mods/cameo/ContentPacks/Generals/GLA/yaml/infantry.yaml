@@ -2633,6 +2633,11 @@ gla_rpgtrooper:
 gla_angrymobgunman_slave:
 	-FirepowerMultiplier@GlobalBuffs:
 	-FirepowerMultiplier@td_gdi_minigunner:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -2665,6 +2670,11 @@ gla_angrymobgunman_slave:
 gla_angrymobmolotov_slave:
 	-FirepowerMultiplier@GlobalBuffs:
 	-FirepowerMultiplier@td_gdi_minigunner:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -2705,6 +2715,11 @@ gla_angrymobmolotov_slave:
 gla_angrymobveteran_slave:
 	-FirepowerMultiplier@GlobalBuffs:
 	-FirepowerMultiplier@td_gdi_minigunner:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -3298,6 +3313,7 @@ gla_worker:
 
 gla_angrymob:
 	-FireWarheadsOnDeath@demolition:
+	-FireWarheadsOnDeath@detonate:
 
 gla_angrymobgunman_slave:
 	-WithDeathAnimation:

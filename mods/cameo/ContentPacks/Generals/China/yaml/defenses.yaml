@@ -62,7 +62,7 @@ china_gattlingcannon:
 	Power:
 		Amount: -10
 	Voiced:
-		VoiceSet: CHGatlingCannonVoice
+		VoiceSet: Generals_CHGatlingCannonVoice
 	RenderSprites:
 		PlayerPalette: generals
 
@@ -121,7 +121,7 @@ china_bunker:
 	DetectCloaked:
 		Range: 6c0
 	Voiced:
-		VoiceSet: CHBunkerVoice
+		VoiceSet: Generals_CHBunkerVoice
 	RenderSprites:
 		PlayerPalette: generals
 		Image: china_bunker
@@ -920,6 +920,8 @@ china_bunker_e1:  # stock StructureArmor
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHBunkerVoice
 
 china_bunker_e2:  # stock StructureArmor
 	Armor@gen:
@@ -955,6 +957,8 @@ china_bunker_e2:  # stock StructureArmor
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHBunkerVoice
 
 china_bunker_e3:  # stock StructureArmor
 	Armor@gen:
@@ -990,6 +994,8 @@ china_bunker_e3:  # stock StructureArmor
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHBunkerVoice
 
 china_fortifiedbunker:  # stock StructureArmor
 	Armor@gen:
@@ -1025,6 +1031,8 @@ china_fortifiedbunker:  # stock StructureArmor
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHBunkerVoice
 
 china_fortifiedbunker_e2:  # stock StructureArmor
 	Armor@gen:
@@ -1062,6 +1070,8 @@ china_fortifiedbunker_e2:  # stock StructureArmor
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHBunkerVoice
 
 china_gattlingcannon:  # stock BaseDefenseArmor
 	Armor@gen:
@@ -1101,6 +1111,8 @@ china_leangbunker:  # stock StructureArmor
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHBunkerVoice
 
 china_leanggattlingcannon:  # stock BaseDefenseArmor
 	Armor@gen:
@@ -1126,6 +1138,8 @@ china_tunnelnetwork:  # stock StructureArmor
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_GLTunnelNetworkVoice
 
 china_gattlingcannon:  # ChinaGattlingCannon FactionBuilding.ini 30670
 	GrantConditionOnPowerState@LOWPOWER:
@@ -1213,6 +1227,8 @@ china_leanggattlingcannon:  # ChinaGattlingCannon FactionBuilding.ini 30670
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHGatlingCannonVoice
 
 china_bunker:
 	WithCargoSounds:

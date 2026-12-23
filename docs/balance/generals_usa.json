@@ -8203,6 +8203,33 @@
     ]
    },
    "usa_chinook": {
+    "armaments": [
+     {
+      "armament_name": "pointdefense",
+      "damage_warheads": [
+       {
+        "damage": "1",
+        "falloff": null,
+        "spread": "5",
+        "tag": "1Dam",
+        "type": "SpreadDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/weapons/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": false,
+      "pricing_reason": "support_armament",
+      "range": "5000",
+      "reloaddelay": "25",
+      "requires": "usa_airforcegeneral",
+      "slot": "Armament@pointdefense",
+      "support_armament": true,
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "PDLaser",
+      "weapon_class_source": "none"
+     }
+    ],
     "armor": {
      "src": "mods/cameo/ContentPacks/Generals/USA/yaml/vehicles.yaml#Armor.Type",
      "v": "Heavy"
@@ -8243,6 +8270,7 @@
     "queue": [
      "Chinook.USA"
     ],
+    "resolved_firepower_modifiers": [],
     "shield_condition": {
      "src": "inherited",
      "v": "!disabled && (ixian_upgrade_advancedixiantechnology || shieldgen || shielded)"

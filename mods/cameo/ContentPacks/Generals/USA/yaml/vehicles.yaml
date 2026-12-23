@@ -520,7 +520,7 @@ usa_sentrydrone:
 	Inherits@EXT: ^ExternalConditions
 	-Health:
 	Voiced:
-		VoiceSet: USASentryDroneVoiceNoCreate
+		VoiceSet: Generals_USASentryDroneVoiceNoCreate
 	Cloak:
 		InitialDelay: 90
 		CloakDelay: 90
@@ -2474,13 +2474,24 @@ usa_chinook:
 	Voiced@airf:
 		VoiceSet: USAAirFChinookVoice
 		RequiresCondition: usa_airforcegeneral
+	Armament@pointdefense:
+		RequiresCondition: usa_airforcegeneral
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
 		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
 		Delay: 12
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsSuppliesDepletedVoice:
 		Voice: SuppliesDepleted
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
+	Inherits@airfpld: ^PointLaserDefenseSystem
+	PointDefense:
+		RequiresCondition: !disabled && usa_airforcegeneral
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav

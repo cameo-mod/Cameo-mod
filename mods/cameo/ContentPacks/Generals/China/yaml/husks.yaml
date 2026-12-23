@@ -140,6 +140,11 @@ china_helix_husk:
 		Image: china_helix
 	AmbientSound@deathloop:
 		SoundFiles: vhello5a.wav, vhello5b.wav, vhello5c.wav
+	FallsToEarth:
+		Explosion: GeneralsHeliCrash
+	GeneralsConditionSound@spin:
+		Sounds: vcomdi2a.wav
+		PlayAtSpawn: true
 
 china_badger_husk:
 	Inherits: ^PlaneHusk
@@ -421,6 +426,12 @@ china_leangmig:
 		Image: china_mig
 	Rearmable:
 		RearmActors: dummy_dock, td_gdi_helipad, td_nod_helipad, ra1_allies_helipad, ra1_soviets_airfield, ra1_soviets_largesovietairfield, japan_japaneseairfield, ixian_launchpad, ra2_allies_airforcecommandhq, ra2_soviets_airfield, asianalliance_airforcecommand, steelconsortium_consortiumairpad, latinsyndicate_airstation, naxis_airfield, tkm_airpad, ts_gdi_helipad, forgotten_helipad, ts_nod_helipad, cabal_helipad, usa_airfield, china_airfield, china_leangairfield
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	AmbientSound@afterburner:
 		SoundFiles: vjetafta.wav
 		Interval: 100000
@@ -437,6 +448,12 @@ china_leangoverlordtank:
 		Image: china_overlordtank
 	Targetable@DRIVERKILL:
 		RequiresCondition: !driver-dead && !untargetable
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GrantConditionOnPrerequisite@usa_upgrade_compositearmor:
 		Condition: usa_upgrade_compositearmor
 		Prerequisites: usa_upgrade_compositearmor
@@ -503,6 +520,8 @@ china_leangsentrydrone:
 	RenderSprites:
 		PlayerPalette: generals
 		Image: usa_sentrydrone
+	Voiced:
+		VoiceSet: Generals_USASentryDroneVoiceNoCreate
 
 china_leangtunnelnetwork:
 	Inherits: gla_tunnelnetwork
@@ -521,6 +540,8 @@ china_leangtunnelnetwork:
 		RecreationInterval: 1600
 		RequiresCondition: minefield
 		Locations: 0, -1, 1, -1, -1, 0, 2, 0, -1, 1, 2, 1, 0, 2, 1, 2
+	Voiced:
+		VoiceSet: Generals_GLTunnelNetworkVoice
 
 china_promotion_leangcashbounty1:
 	Inherits: gla_promotion_cashbounty1

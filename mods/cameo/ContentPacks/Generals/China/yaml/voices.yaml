@@ -130,6 +130,55 @@ CHDragonTankVoice:
 	Voices:
 		FirestormOrder: vdraa2a, vdraa2b, vdraa2c, vdraa2d
 
+GenCHHackerVoiceDeathNoAttack:
+	Voices:
+		HackVehicle: ihasa2a, ihasa2b, ihasa2c
+		Attack:
+		Select: ihacsea, ihacseb, ihacsec, ihacsed, ihacsee
+		Move: ihacmoa, ihacmob, ihacmoc, ihacmod, ihacmoe
+		Action: ihacmoa, ihacmob, ihacmoc, ihacmod, ihacmoe
+		Steal: ihaca2a, ihaca2b, ihaca2c
+		Deploy: ihacmha, ihacmhb, ihacmhc
+		DisableComplete: ihaccoa, ihaccob, ihaccoc, ihaccod
+		Feedback: ihacfea, ihacfeb, ihacfec, ihacfed
+		Die: ireddia, ireddib, ireddic, ireddid, ireddie, ireddif, ireddig, ireddih, ireddii, ireddij, ireddik, ireddil
+		Burned: idicfira, idicfirb, idicfirc, idicfird, idicfire, idicfirf, idicfirg, idicfirh
+		Zapped: ihacdia, ihacdib, ihacdic, ihacdid, ihacdie
+		Poisoned: idictoxa, idictoxb, idictoxc, idictoxd, idictoxe, idictoxf, idictoxg, idictoxh
+		Build: ihacsef
+		CaptureComplete: ihaccoa
+		Garrison: ihacmoa, ihacmob, ihacmoc, ihacmod, ihacmoe
+		HackInternet: ihaca2a, ihaca2b, ihaca2c
+		Fear: ihacfea, ihacfeb, ihacfec, ihacfed
+		TaskComplete: ihaccoa
+		GetHealed: ihacmoa, ihacmob, ihacmoc, ihacmod, ihacmoe
+		Hack: ihacata, ihacatb, ihacatc, ihacatd, ihacate, ihacatf
+		HackMode: ihacmha, ihacmhb, ihacmhc
+
+GenCHLotusVoiceNoAttack:
+	Voices:
+		HackBuilding: iblahaa, iblahab, iblahac, iblahad, iblahae, iblahaf
+		Capture: iblamba, iblambb, iblambc
+		Select: iblasea, iblaseb, iblasec, iblased, iblasee
+		Move: iblamoa, iblamob, iblamoc, iblamod, iblamoe, iblamof
+		Action: iblamoa, iblamob, iblamoc, iblamod, iblamoe, iblamof
+		Attack:
+		Feedback: iblafea, iblafeb, iblafec, iblafed
+		Die: ibladia, ibladib, ibladic, ibladid, ibladie
+		Burned: idicfira, idicfirb, idicfirc, idicfird, idicfire, idicfirf, idicfirg, idicfirh
+		Zapped: ibladia, ibladib, ibladic, ibladid, ibladie
+		Poisoned: idictoxa, idictoxb, idictoxc, idictoxd, idictoxe, idictoxf, idictoxg, idictoxh
+		Build: iblasef
+		CaptureComplete: iblacoa
+		StealCashMode: iblamma, iblammb, iblammc
+		StealCashOrder: iblah3a, iblah3d
+		StealCashComplete: iblah3e
+		Garrison: iblamoa, iblamob, iblamoc, iblamod, iblamoe, iblamof
+		Fear: iblafea, iblafeb, iblafec, iblafed
+		GetHealed: iblamoa, iblamob, iblamoc, iblamod, iblamoe, iblamof
+		DisableVehicleComplete: iblac2a
+		HackVehicle: iblah2a, iblah2b, iblah2c, iblah2d, iblah2e
+
 GenRaptorSlaveVoice:
 	Inherits: VehicleVoice
 	Voices:

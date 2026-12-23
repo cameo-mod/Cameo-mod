@@ -651,3 +651,20 @@
 ^ProducesDrones:
 	GainsExperience:
 		LevelUpNotification: GenUnitPromoted
+
+^Generals_DemolitionUpgrade:
+	FireWarheadsOnDeath@demolition:
+		Weapon: GLDemolitionDestroyed
+		EmptyWeapon: GLDemolitionDestroyed
+		RequiresCondition: gladeathbomb && !demo-detonate && !chronobeamed
+	FireWarheadsOnDeath@detonate:
+		Weapon: gla_terrorist_explosive
+		EmptyWeapon: gla_terrorist_explosive
+		RequiresCondition: gladeathbomb && demo-detonate && !chronobeamed
+	ToggleConditionOnOrder@detonate:
+		OrderName: GeneralsDetonate
+		Condition: demo-detonate
+		RequiresCondition: gladeathbomb
+	KillsSelf@detonate:
+		RequiresCondition: demo-detonate
+		DamageTypes: SuicideDeath

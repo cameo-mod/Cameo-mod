@@ -1,8 +1,4 @@
 # master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's sequences/misc.yaml. Do not edit; rebuilt on every port.
-generals_techcenter_upgraded:
-	icon:
-		Filename: usastrategyicon.shp
-
 # Generals variant of the shared sprite image.
 generals_seq_explosion:
 	Inherits: explosion
@@ -10,31 +6,9 @@ generals_seq_explosion:
 		Filename: h2o_exp2.shp
 
 # Generals variant of the shared sprite image.
-generals_seq_beacon:
-	Inherits: beacon
-	raatomicon:
-		Filename: raatomicon.shp
-		Length: *
-		Offset: 0,-42
-
-generals_tscrate:
-	idle:
-		Filename: tscrate.shp
-		ZOffset: -511
-
 zeldarupeeitem:
 	idle:
 		Filename: zeldarupeeitem.shp
-		ZOffset: -511
-
-generals_zeldarupeeitem2:
-	idle:
-		Filename: zeldarupeeitem2.shp
-		ZOffset: -511
-
-generals_zeldarupeeitem3:
-	idle:
-		Filename: zeldarupeeitem3.shp
 		ZOffset: -511
 
 # Generals variant of the shared sprite image.
@@ -45,14 +19,6 @@ generals_seq_icon:
 		Filename: usascoutdroneicon.shp
 
 # Generals variant of the shared sprite image.
-generals_seq_parach:
-	Inherits: parach
-	disolve:
-		Filename: invisibleitem.shp
-
-generals_techbuilding_upgraded:
-	Inherits: generals_techcenter_upgraded
-
 generals_upemergencyrepair1_icon:
 	Defaults:
 		Filename: upemergencyrepair1icon.shp
@@ -90,13 +56,6 @@ gla_scorpionrocket:
 		Start: 0
 		UseClassicFacings: False
 
-gla_scudsfx:
-	idle:
-		Filename: v2.shp
-		Length: *
-		Offset: 0, -78
-		ZOffset: 1023
-
 gla_upsneakattack_icon:
 	icon:
 		Filename: glsneakattackicon.shp
@@ -126,98 +85,9 @@ usa_leaflet:
 		Filename: usaleaflet.shp
 	idle:
 
-usa_cannon2:
-	Defaults:
-		Filename: usacannon2.shp
-		Offset: 0,-12
-	idle:
-	damaged-idle:
-	active:
-		Filename: invisibleitem.shp
-	smoke:
-		Filename: invisibleitem.shp
-	damaged-active:
-		Filename: invisibleitem.shp
-	dead:
-	make:
-		Filename: chbuildingmakebig.shp
-		Length: *
-	bib:
-		Filename: bib2.tem
-		TilesetFilenames:
-			DESERT: bib2.des
-			WINTER: bib2.win
-			SNOW: bib2.sno
-			TEMPERAT: bib2.tem
-			JUNGLE: bib2.jun
-			BARREN: bib2.bar
-			RA_SNOW: bib2.sno
-			RA_TEMPERAT: bib2.tem
-			RA2_TEMPERAT: bib2.tem
-			RA_DESERT: bib2.des
-			RA_INTERIOR: bib2.tem
-			ARRAKIS: bib2.des
-			ARRAKIS2: bib2.des
-			CARIBIC: bib2.jun
-			WC2SUNSET: bib2.tem
-			WC2SUMMER: bib2.tem
-			OUTPOST2: bib2.tem
-			VOLCANIC: bib2.vol
-			INTERIOR: bib2.tem
-		Length: *
-		Offset: 0,0
-	icon:
-		Filename: usacannon2icon.shp
-		Offset: 0,0
-
-generals_gendriverdead:
-	Defaults:
-		Filename: gendriverdead.shp
-	idle:
-
-usa_particlesfx:
-	Defaults:
-		Filename: usaparticlesfx.shp
-	idle:
-		Length: *
-		Offset: 0, -78
-		ZOffset: 1023
-		Tick: 120
-
-usa_particlesfx2:
-	idle:
-		Filename: usaparticlesfx.shp
-		Start: 6
-		Length: 3
-		Offset: 0, -78
-		ZOffset: 1023
-		Tick: 120
-
-usa_particlesfx3:
-	Defaults:
-		Filename: usaparticlesfx3.shp
-	idle:
-		Length: *
-		Offset: 0, -78
-		ZOffset: 1023
-		Tick: 120
-
-usa_particlesfx4:
-	idle:
-		Filename: usaparticlesfx3.shp
-		Start: 6
-		Length: 3
-		Offset: 0, -78
-		ZOffset: 1023
-		Tick: 120
-
 generals_upusaparadrop1_icon:
 	icon:
 		Filename: usaparadrop1.shp
-
-generals_upsusapopuppatriotsp:
-	icon:
-		Filename: usapopuppatriot_icon.shp
 
 usa_decontamination:
 	Defaults:
@@ -291,6 +161,15 @@ generals_seq_explosion:
 	schnukeexplosion:
 		Filename: generals_nukecannon_blast.png
 		Tick: 100
+	generals_fuelair_ignition:
+		Filename: generals_fuelair_ignition.png
+		Tick: 80
+	generals_nuke_latecloud:
+		Filename: generals_nuke_latecloud.png
+		Tick: 200
+	generals_emp_flare:
+		Filename: generals_emp_flare.png
+		Tick: 112
 
 generals_seq_icon:
 	Defaults:
@@ -565,13 +444,6 @@ gentankdrop2icon:
 gentankdrop3icon:
 	icon:
 		Filename: gentankdrop3icon_icon.png
-		Length: 1
-		Start: 0
-		Facings: 1
-
-sschinookdrop:
-	icon:
-		Filename: sschinookdrop_icon.png
 		Length: 1
 		Start: 0
 		Facings: 1

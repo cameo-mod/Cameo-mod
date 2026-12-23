@@ -56,7 +56,7 @@ usa_emp_patriotmissag:
 	Warhead@3Eff: CreateEffect
 		Explosions: pulse_explosion_small
 		ExplosionPalette: tseffect
-		ImpactSounds: ptesto00.aud
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 		ImpactActors: false
 
 usa_emp_patriotmissaa:
@@ -79,7 +79,7 @@ usa_emp_patriotmissaa:
 	Warhead@3Eff: CreateEffect
 		Explosions: pulse_explosion_small
 		ExplosionPalette: tseffect
-		ImpactSounds: ptesto00.aud
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 		ImpactActors: false
 
 usa_burtonmg_ai:
@@ -240,7 +240,7 @@ usa_gunshipmg:
 	FirstBurstTargetOffset: -2984,0,0
 	FollowingBurstTargetOffset: 746,0,0
 	Range: 6656
-	Report: vsenweaa.wav, vsenweab.wav, vsenweac.wav, vsenwead.wav
+	Report: vspewe1a.wav, vspewe1b.wav, vspewe1c.wav
 	Warhead@1Dam: SpreadDamage
 		Spread: 0c512
 		Damage: 2500
@@ -258,7 +258,7 @@ usa_gunshiparty:
 	BurstDelays: 10
 	FirstBurstTargetOffset: -2984,0,0
 	FollowingBurstTargetOffset: 746,0,0
-	Report: turret1.aud
+	Report: bstrweaa.wav, bstrweab.wav
 	TargetActorCenter: true
 	Projectile: Bullet
 		Speed: 1024
@@ -284,7 +284,7 @@ usa_missilestealth:
 	ReloadDelay: 5
 	Range: 6656
 	MinRange: 1536
-	Report: vmigweaa.wav, vmigweab.wav
+	Report: generals_vmigweaa.wav, generals_vmigweab.wav
 	Projectile: Missile
 		Speed: 256
 		Inaccuracy: 128
@@ -301,6 +301,7 @@ usa_missilestealth:
 
 usa_bunkerbuster:
 	Inherits: usa_missilestealth
+	Report: generals_vmigweaa.wav, generals_vmigweab.wav
 	Warhead@3Bust: GeneralsBunkerBust
 		ValidTargets: Structure, Defense
 		InfantryTargetTypes: Infantry
@@ -394,17 +395,26 @@ usa_fuelbomb:
 			Heavy: 150
 		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
 		ValidTargets: Ground, Water, Air
+		Delay: 25
 	Warhead@2Smu: LeaveSmudge
 		SmudgeType: Crater
 		InvalidTargets: Vehicle, Structure, wall, Husk
+		Delay: 25
 	Warhead@3Eff: CreateEffect
 		Explosions: ex_big_flash
 		ImpactSounds: gexpdaia.wav
 		ValidTargets: Ground, Ship
+		Delay: 25
 	Warhead@2ClustF: FireShrapnel
 		InvalidTargets: FireImmune
 		Weapon: usa_thermobariccluster
 		Amount: 12
+		Delay: 25
+	Warhead@ignition: CreateEffect
+		Image: generals_seq_explosion
+		Explosions: generals_fuelair_ignition
+		ValidTargets: Ground, Ship
+		ImpactActors: false
 	Warhead@retailgas: CreateEffect
 		ImpactSounds: sdaigasa.wav
 		ValidTargets: Ground, Ship, Water
@@ -418,10 +428,16 @@ usa_motherbomb:
 		Spread: 1c512
 		Damage: 95000
 		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+		Delay: 25
 	Warhead@2ClustF: FireShrapnel
 		InvalidTargets: FireImmune
 		Weapon: usa_thermobariccluster2
 		Amount: 24
+		Delay: 25
+	Warhead@2Smu:
+		Delay: 25
+	Warhead@3Eff:
+		Delay: 25
 
 usa_thermobariccluster:
 	Inherits: CHFlameRadiation
@@ -464,7 +480,7 @@ usa_a10miss:
 	FollowingBurstTargetOffset: 746,0,0
 	Range: 8192
 	MinRange: 1792
-	Report: vmigweaa.wav, vmigweab.wav
+	Report: generals_vmigweaa.wav, generals_vmigweab.wav
 	Projectile: Bullet
 		Speed: 853
 		Image: MISSILE
@@ -966,6 +982,8 @@ usa_rangerflashbang:
 
 usa_avengerpdlaser:
 	Report: vavelo2a.wav, vavelo2b.wav
+	Warhead@1Dam:
+		ValidTargets: Ground, Water
 # D37-AUDIO-OVERRIDES end
 
 # D46-CRUISE-MISSILE begin (tools/add-cruise-missile-building.py)
@@ -4387,6 +4405,7 @@ usa_avengerbluelaser:
 	Projectile: LaserZap
 		ZOffset: 0
 		SecondaryBeamZOffset: 0
+	Report: vavewe2a.wav, vavewe2b.wav
 
 # Generals missiles interceptable by point defence, as stock SMALL_MISSILE / BALLISTIC_MISSILE (tools/fix-missile-interceptable.py, 2026-11-26).
 
@@ -4401,6 +4420,7 @@ usa_comancherockets:
 usa_hellfiremissile:
 	Projectile: Missile
 		PointDefenseTypes: Missile
+	Report: imisweaa.wav, imisweab.wav, imisweac.wav
 
 usa_humveemissile:
 	Projectile: Missile
@@ -4417,6 +4437,10 @@ usa_missiledefenderag:
 usa_missiledefendergarrisoned:
 	Projectile: Missile
 		PointDefenseTypes: Missile
+	Warhead@3Eff: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 usa_missiledefenderstructure:
 	Projectile: Missile
@@ -4746,6 +4770,10 @@ usa_missiledefenderaa_gen:	# stock MissileDefenderMissileWeapon
 			Flak: 10
 			None: 10
 			Wood: 50
+	Warhead@3Eff: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 usa_missiledefenderag:	# stock MissileDefenderMissileWeapon
 	-Warhead@Percentage:
@@ -6376,6 +6404,8 @@ generals_gen_smallradiationfieldweapon:  # stock SmallRadiationFieldWeapon (Weap
 usa_bigflamer_genwh:
 	Inherits: BigFlamer
 	Warhead@Glow: GeneralsGlowImpact
+	Warhead@Flame_Medium:
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 
 generals_buildingexplode_gendeath0:
 	Warhead@Glow: GeneralsGlowImpact
@@ -8030,6 +8060,10 @@ usa_humveemissile:  # stock HumveeGun COMANCHE_VULCAN
 			GenTruckArmor_Heavy: 38
 			GenTruckArmor_Light: 25
 			GenTruckArmor_Medium: 30
+	Warhead@3Eff: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 usa_lasercrusadercannon:  # stock CrusaderTankGun ARMOR_PIERCING
 	Warhead@1Dam:
@@ -8175,6 +8209,10 @@ usa_missiledefenderag:  # stock MissileDefenderMissileWeapon INFANTRY_MISSILE
 			GenTruckArmor_Heavy: 38
 			GenTruckArmor_Light: 25
 			GenTruckArmor_Medium: 30
+	Warhead@3Eff: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 usa_missiledefenderstructure:  # stock MissileDefenderLaserGuidedMissileWeapon ARMOR_PIERCING
 	Warhead@1Dam:
@@ -8211,6 +8249,10 @@ usa_missiledefenderstructure:  # stock MissileDefenderLaserGuidedMissileWeapon A
 			GenTruckArmor_Heavy: 75
 			GenTruckArmor_Light: 50
 			GenTruckArmor_Medium: 60
+	Warhead@3Eff: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 usa_missilestealth:  # stock StealthJetMissileWeapon STEALTHJET_MISSILES
 	Warhead@1Dam:
@@ -8355,6 +8397,8 @@ usa_patriotmissaa:  # stock PatriotMissileWeaponAir EXPLOSION
 			GenTruckArmor_Heavy: 200
 			GenTruckArmor_Light: 91
 			GenTruckArmor_Medium: 125
+	Warhead@4EffAir: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 usa_patriotmissag:  # stock PatriotMissileWeapon EXPLOSION
 	Warhead@1Dam:
@@ -8391,6 +8435,10 @@ usa_patriotmissag:  # stock PatriotMissileWeapon EXPLOSION
 			GenTruckArmor_Heavy: 75
 			GenTruckArmor_Light: 50
 			GenTruckArmor_Medium: 60
+	Warhead@3Eff: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 usa_rangerflashbang:  # stock RangerAdvancedCombatRifle SMALL_ARMS
 	Warhead@1Dam:
@@ -8575,6 +8623,7 @@ usa_raptormissileag_raptorjetmissileweapon:  # stock RaptorJetMissileWeapon JET_
 			GenTruckArmor_Heavy: 100
 			GenTruckArmor_Light: 100
 			GenTruckArmor_Medium: 100
+	Report: generals_vmigweaa.wav, generals_vmigweab.wav
 
 usa_strategycenterobus:  # stock StrategyCenterGun EXPLOSION
 	Warhead@1Dam:
@@ -8684,6 +8733,8 @@ usa_emp_patriotmissaa:  # stock PatriotMissileWeaponAir EXPLOSION
 			GenTruckArmor_Light: 91
 			GenTruckArmor_Medium: 125
 	Report: btunweaa.wav, btunweab.wav, btunweac.wav, btunwead.wav
+	Warhead@4EffAir: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 usa_emp_patriotmissag:  # stock PatriotMissileWeapon EXPLOSION
 	Warhead@1Dam:
@@ -8721,6 +8772,8 @@ usa_emp_patriotmissag:  # stock PatriotMissileWeapon EXPLOSION
 			GenTruckArmor_Light: 50
 			GenTruckArmor_Medium: 60
 	Report: btunweaa.wav, btunweab.wav, btunweac.wav, btunwead.wav
+	Warhead@4EffAir: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 usa_microwaveclear:
 	ReloadDelay: 3
@@ -9028,6 +9081,13 @@ GLTractorToxinCloudPurple:
 			GenTruckArmor_Light: 92
 			GenTruckArmor_Medium: 114
 
+GeneralsHeliCrash:
+	Inherits: HeliCrash
+	Warhead@crashsound: CreateEffect
+		ImpactSounds: vcomcraa.wav
+	Warhead@cardiesound: CreateEffect
+		ImpactSounds: vgendiea.aud, vgendieb.aud, vgendiec.aud, vgendied.aud, vgendief.aud, vgendieg.aud, vgendieh.aud, vgendiei.aud, vgendiej.aud, vgendiek.aud, vgendiel.aud
+
 GeneralsHelixBombBlackNapalm:
 	Inherits: china_ra2kirovbomb_genwh
 	Warhead@GroundFire: SpawnActor
@@ -9161,18 +9221,34 @@ USALazrPatriotAssistAG:
 USAPatriotAssistAA:
 	Inherits: usa_patriotmissaa
 	Range: 15360
+	Warhead@3Eff: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 USAPatriotAssistAG:
 	Inherits: usa_patriotmissag
 	Range: 15360
+	Warhead@3Eff: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 USA_EMP_PatriotAssistAA:
 	Inherits: usa_emp_patriotmissaa
 	Range: 15360
+	Warhead@3Eff: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 USA_EMP_PatriotAssistAG:
 	Inherits: usa_emp_patriotmissag
 	Range: 15360
+	Warhead@3Eff: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 gla_scud_power2:
 	Projectile: Bullet

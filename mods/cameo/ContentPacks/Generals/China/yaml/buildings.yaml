@@ -69,7 +69,7 @@ china_commandcenter:
 	LaysMinefield@minefield:
 		Locations: 0,-1, 1,-1, 2,-1, -1,0, -1,1, -1,2, 0,3, 1,3, 2,3, 3,2, 3,1, 3,0
 	Voiced:
-		VoiceSet: PRCCommandCenterVoice
+		VoiceSet: Generals_PRCCommandCenterVoice
 	Turreted:
 	SupportPowerChargeBar:
 	GrantConditionOnPrerequisite@selected:
@@ -134,7 +134,7 @@ china_nuclearreactor:
 	LaysMinefield@minefield:
 		Locations: 0,-1, 1,-1, -1,0, -1,1, 2,0, 2,1, 0,2, 1,2
 	Voiced:
-		VoiceSet: CHNuclearReactorVoice
+		VoiceSet: Generals_CHNuclearReactorVoice
 	ProductionCostMultiplier@haspower:
 		Multiplier: 30
 		Prerequisites: !anypower
@@ -244,7 +244,7 @@ china_barracks:
 		Amount: -20
 	ProvidesPrerequisite@buildingname:
 	Voiced:
-		VoiceSet: PRCBarracksVoice
+		VoiceSet: Generals_PRCBarracksVoice
 	RenderSprites:
 		PlayerPalette: generals
 	Cargo:
@@ -305,7 +305,7 @@ china_supplycenter:
 	Targetable@Steal:
 		TargetTypes: ThiefInfiltrate, SpyInfiltrate
 	Voiced:
-		VoiceSet: PRCSupplyVoice
+		VoiceSet: Generals_PRCSupplyVoice
 	WithResourceStoragePipsDecoration:
 		Position: BottomLeft
 		RequiresSelection: true
@@ -383,7 +383,7 @@ china_weaponsfactory:
 	Power:
 		Amount: -40
 	Voiced:
-		VoiceSet: PRCWarFactoryVoice
+		VoiceSet: Generals_PRCWarFactoryVoice
 	WithIdleOverlay@BOXES:
 		RequiresCondition: !build-incomplete
 		Sequence: idle-anim1
@@ -432,7 +432,7 @@ china_propagandacenter:
 	Power:
 		Amount: -40
 	Voiced:
-		VoiceSet: CHPropagandaCenterVoice
+		VoiceSet: Generals_CHPropagandaCenterVoice
 	ProximityExternalCondition@PropagandaEffect:
 		Range: 6000
 		ValidRelationships: Ally
@@ -482,7 +482,7 @@ china_speakertower:
 		Color: 55BBFF
 		RequiresCondition: !disabled
 	Voiced:
-		VoiceSet: CHSpeakerTowerVoice
+		VoiceSet: Generals_CHSpeakerTowerVoice
 	RenderSprites:
 		PlayerPalette: generals
 
@@ -546,7 +546,7 @@ china_internetcenter:
 			1: Satellite Hack 1
 		Descriptions:
 			1: Reveals command centers.
-		LaunchSound: bintsela.wav
+		LaunchSound: generals_bintsela.wav
 		Prerequisites:
 			1: china_upgrade_satellitehack1
 		PauseOnCondition: lowpower || spyjammed
@@ -564,13 +564,13 @@ china_internetcenter:
 		RevealDelay: 0
 		#LaunchSpeechNotification: SatelliteLaunched
 		PauseOnCondition: lowpower || spyjammed
-		LaunchSound: bintsela.wav
-		IncomingSound: bintsela.wav
+		LaunchSound: generals_bintsela.wav
+		IncomingSound: generals_bintsela.wav
 		Prerequisites:
 			1: china_upgrade_satellitehack2
 		SupportPowerPaletteOrder: 90
 	Voiced:
-		VoiceSet: CHInternetCenterVoice
+		VoiceSet: Generals_CHInternetCenterVoice
 	CashTrickler@1:
 		Amount: 30
 		Interval: 75
@@ -849,7 +849,7 @@ china_nuclearsilo:
 		Amount: -200
 	ProvidesPrerequisite@buildingname:
 	Voiced:
-		VoiceSet: CHMissileSiloVoice
+		VoiceSet: Generals_CHMissileSiloVoice
 	ProductionCostMultiplier@china_nukegeneral:
 		Multiplier: 90
 		Prerequisites: china_nukegeneral
@@ -928,7 +928,7 @@ china_airfield:
 		Amount: -20
 	ProvidesPrerequisite@buildingname:
 	Voiced:
-		VoiceSet: PRCAirfieldVoice
+		VoiceSet: Generals_PRCAirfieldVoice
 	RenderSprites:
 		PlayerPalette: generals
 
@@ -3131,6 +3131,8 @@ china_internetcenter_ai:  # stock StructureArmorInternetCenter
 		Descriptions:
 			1: Intermittently reveals the territory of all opponents. Requires power.
 		PauseOnCondition: lowpower || spyjammed
+		IncomingSound: generals_bintsela.wav
+		LaunchSound: generals_bintsela.wav
 	GrantCondition@gensabotage:
 		RequiresCondition: sabotaged
 		Condition: disabled
@@ -3151,6 +3153,7 @@ china_internetcenter_ai:  # stock StructureArmorInternetCenter
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	RevealActorsPower@SATHACK:
 		PauseOnCondition: lowpower || spyjammed
+		LaunchSound: generals_bintsela.wav
 	Targetable@gensabotage:
 		TargetTypes: SpyInfiltrate
 		RequiresCondition: !untargetable
@@ -3160,6 +3163,8 @@ china_internetcenter_ai:  # stock StructureArmorInternetCenter
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHInternetCenterVoice
 
 china_leangairfield:  # stock StructureArmor
 	Armor@gen:
@@ -3311,6 +3316,8 @@ china_leangspeakertower:  # ChinaSpeakerTower FactionBuilding.ini 13770
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHSpeakerTowerVoice
 
 china_airfield:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	ParkingProductionQueue:
@@ -3650,6 +3657,8 @@ china_commandcenterleang:  # production slows on brown-out (ThingTemplate.cpp 15
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_PRCCommandCenterVoice
 
 china_leangairfield:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	ParkingProductionQueue:
@@ -3709,6 +3718,8 @@ china_leangairfield:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_PRCAirfieldVoice
 
 china_leangbarracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	ProductionQueue:
@@ -3770,6 +3781,8 @@ china_leangbarracks:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_PRCBarracksVoice
 
 china_leangsupplycenter:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	ProductionQueue@collector:
@@ -3832,6 +3845,8 @@ china_leangweaponsfactory:  # production slows on brown-out (ThingTemplate.cpp 1
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_PRCWarFactoryVoice
 
 china_supplycenter:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	ProductionQueue@collector:
@@ -3911,6 +3926,8 @@ china_advancednuclearplant:
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHNuclearReactorVoice
 
 china_coldfusionreactor:
 	InfiltrateForPowerOutage:
@@ -3958,6 +3975,8 @@ china_coldfusionreactor:
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_USAColdFusionReactorVoice
 
 china_leangnuclearsilo:
 	InfiltrateForSupportPowerReset:
@@ -4016,6 +4035,8 @@ china_leangnuclearsilo:
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHMissileSiloVoice
 
 china_leangsupplycenter:
 	InfiltrateForCash:
@@ -4055,6 +4076,8 @@ china_leangsupplycenter:
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_PRCSupplyVoice
 
 china_nuclearreactor:
 	InfiltrateForPowerOutage:
@@ -4189,6 +4212,8 @@ china_particlecannon:
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_USAParticleCannonVoice
 
 china_scudstorm:
 	InfiltrateForSupportPowerReset:
@@ -4278,6 +4303,8 @@ china_scudstorm:
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_GLSCUDStormVoice
 
 china_supplycenter:
 	BotRoles:

@@ -150,8 +150,16 @@ namespace OpenRA.Mods.Generals.Traits
 			self.ShowTargetLines();
 		}
 
-		string IOrderVoice.VoicePhraseForOrder(Actor self, Order order) =>
-			order.OrderString == AttackOrder && CanTarget(self, order.Target) ? Info.Voice : null;
+		string IOrderVoice.VoicePhraseForOrder(Actor self, Order order)
+		{
+			if (order.OrderString != AttackOrder || !CanTarget(self, order.Target))
+				return null;
+
+			// An armament that declares its own line says it for the targets it can hit (retail's Black Lotus building hack).
+			var target = order.Target;
+			var own = terminal.FirstOrDefault(a => !a.IsTraitDisabled && a.Info.Voice != null && a.Weapon.IsValidAgainst(target, self.World, self));
+			return own != null ? own.Info.Voice : Info.Voice;
+		}
 
 		void INotifyBurstComplete.FiredBurst(Actor self, in Target target, Armament armament)
 		{

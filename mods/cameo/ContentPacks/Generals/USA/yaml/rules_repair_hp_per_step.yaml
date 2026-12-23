@@ -21,6 +21,9 @@ china_assaulttroopcrawler:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vtrostaa.aud, vtrostab.aud, vtrostac.aud, vtrostad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Action
@@ -37,6 +40,9 @@ china_assaulttroopcrawler:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -67,6 +73,9 @@ china_attackoutpost:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vradstaa.aud, vradstab.aud, vradstac.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -80,6 +89,9 @@ china_attackoutpost:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -165,6 +177,9 @@ china_battlemastertank:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vbatstaa.aud, vbatstab.aud, vbatstac.aud, vbatstad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -181,6 +196,9 @@ china_battlemastertank:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -286,6 +304,9 @@ china_dragontank:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vdrastaa.aud, vdrastab.aud, vdrastac.aud, vdrastad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -299,6 +320,9 @@ china_dragontank:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -324,6 +348,9 @@ china_ecmtank:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vmicstaa.aud, vmicstab.aud, vmicstac.aud, vmicstad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -340,6 +367,9 @@ china_ecmtank:
 		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -373,6 +403,9 @@ china_emperoroverlord:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vovestaa.aud, vovestab.aud, vovestac.aud, vovestad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -397,6 +430,9 @@ china_emperoroverlord:
 		Volume: 0.4
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -427,6 +463,9 @@ china_gattlingtank:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vgatstaa.aud, vgatstab.aud, vgatstac.aud, vgatstad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -449,6 +488,9 @@ china_gattlingtank:
 		RevokeAll: true
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -480,6 +522,9 @@ china_infernocannon:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vinfstaa.aud, vinfstab.aud, vinfstac.aud, vinfstad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -496,6 +541,9 @@ china_infernocannon:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -573,6 +621,9 @@ china_leangdragontank:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vdrastaa.aud, vdrastab.aud, vdrastac.aud, vdrastad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -586,6 +637,9 @@ china_leangdragontank:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -611,6 +665,9 @@ china_leanggattlingtank:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vgatstaa.aud, vgatstab.aud, vgatstac.aud, vgatstad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -627,6 +684,9 @@ china_leanggattlingtank:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -654,6 +714,9 @@ china_leangsupplytruck:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vcarstaa.aud, vcarstab.aud, vcarstac.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Action
@@ -672,6 +735,9 @@ china_leangsupplytruck:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -699,6 +765,9 @@ china_listeningoutpost:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vradstaa.aud, vradstab.aud, vradstac.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -712,6 +781,9 @@ china_listeningoutpost:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -958,6 +1030,9 @@ china_nuclearbattlemaster:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vbatstaa.aud, vbatstab.aud, vbatstac.aud, vbatstad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -974,6 +1049,9 @@ china_nuclearbattlemaster:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -1001,6 +1079,9 @@ china_nuclearoverlord:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vovestaa.aud, vovestab.aud, vovestac.aud, vovestad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -1025,6 +1106,9 @@ china_nuclearoverlord:
 		Volume: 0.4
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -1059,6 +1143,9 @@ china_nukecannon:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vnukstaa.aud, vnukstab.aud, vnukstac.aud, vnukstad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDeployTimer:
 		DeployTicks: 83
 		UndeployTicks: 83
@@ -1095,6 +1182,9 @@ china_nukecannon:
 		RequiresCondition: china_upgrade_neutronshells
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -1135,6 +1225,9 @@ china_overlordtank:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vovestaa.aud, vovestab.aud, vovestac.aud, vovestad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -1167,6 +1260,9 @@ china_overlordtank:
 		RequiresCondition: addongattling
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -1308,6 +1404,9 @@ china_supplytruck:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vcarstaa.aud, vcarstab.aud, vcarstac.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Action
@@ -1326,6 +1425,9 @@ china_supplytruck:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -1414,6 +1516,9 @@ china_troopcrawler:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vtrostaa.aud, vtrostab.aud, vtrostac.aud, vtrostad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Action
@@ -1430,6 +1535,9 @@ china_troopcrawler:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -1460,6 +1568,9 @@ gla_battlebus:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vbusstaa.aud, vbusstab.aud, vbusstac.aud, vbusstad.aud, vbusstae.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -1473,6 +1584,9 @@ gla_battlebus:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -1503,6 +1617,9 @@ gla_battlebus_e1:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vbusstaa.aud, vbusstab.aud, vbusstac.aud, vbusstad.aud, vbusstae.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -1516,6 +1633,9 @@ gla_battlebus_e1:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -1546,6 +1666,9 @@ gla_battlebus_e2:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vbusstaa.aud, vbusstab.aud, vbusstac.aud, vbusstad.aud, vbusstae.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -1559,6 +1682,9 @@ gla_battlebus_e2:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -1589,6 +1715,9 @@ gla_battlebus_toxin:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vbusstaa.aud, vbusstab.aud, vbusstac.aud, vbusstad.aud, vbusstae.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -1602,6 +1731,9 @@ gla_battlebus_toxin:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -1647,6 +1779,9 @@ gla_bombtruck:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vbomstaa.aud, vbomstab.aud, vbomstac.aud, vbomstad.aud, vbomstae.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -1663,6 +1798,9 @@ gla_bombtruck:
 		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -1701,6 +1839,9 @@ gla_combatcycle:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vsnostaa.aud, vsnostab.aud, vsnostac.aud, vsnostad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -1714,6 +1855,9 @@ gla_combatcycle:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -1762,6 +1906,9 @@ gla_combatcycle_e3:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vsnostaa.aud, vsnostab.aud, vsnostac.aud, vsnostad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -1775,6 +1922,9 @@ gla_combatcycle_e3:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -1822,6 +1972,9 @@ gla_combatcycle_terror:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vsnostaa.aud, vsnostab.aud, vsnostac.aud, vsnostad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -1835,6 +1988,9 @@ gla_combatcycle_terror:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -1882,6 +2038,9 @@ gla_combatcycle_toxin:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vsnostaa.aud, vsnostab.aud, vsnostac.aud, vsnostad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -1895,6 +2054,9 @@ gla_combatcycle_toxin:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -1932,6 +2094,9 @@ gla_demolitionmaraudertank:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vmarstaa.aud, vmarstab.aud, vmarstac.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -1949,6 +2114,9 @@ gla_demolitionmaraudertank:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -1976,6 +2144,9 @@ gla_maraudertank:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vmarstaa.aud, vmarstab.aud, vmarstac.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -1993,6 +2164,9 @@ gla_maraudertank:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -2094,6 +2268,9 @@ gla_quadcannon:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vquastaa.aud, vquastab.aud, vquastac.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -2111,6 +2288,9 @@ gla_quadcannon:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -2136,6 +2316,9 @@ gla_radarvan:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vradstaa.aud, vradstab.aud, vradstac.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Action
@@ -2152,6 +2335,9 @@ gla_radarvan:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -2177,6 +2363,9 @@ gla_rocketbuggy:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vrocstaa.aud, vrocstab.aud, vrocstac.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -2193,6 +2382,9 @@ gla_rocketbuggy:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -2218,6 +2410,9 @@ gla_scorpiontank:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vscostaa.aud, vscostab.aud, vscostac.aud, vscostad.aud, vscostae.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -2231,6 +2426,9 @@ gla_scorpiontank:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -2256,6 +2454,9 @@ gla_scudlauncher:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vscustaa.aud, vscustab.aud, vscustac.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -2272,6 +2473,9 @@ gla_scudlauncher:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -2297,6 +2501,9 @@ gla_scudlauncher_exp:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vscustaa.aud, vscustab.aud, vscustac.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -2313,6 +2520,9 @@ gla_scudlauncher_exp:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -2338,6 +2548,9 @@ gla_scudlauncher_tox:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vscustaa.aud, vscustab.aud, vscustac.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -2354,6 +2567,9 @@ gla_scudlauncher_tox:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -2479,6 +2695,9 @@ gla_toxintractor:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vtoxstaa.aud, vtoxstab.aud, vtoxstac.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -2495,6 +2714,9 @@ gla_toxintractor:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -2536,6 +2758,9 @@ usa_ambulance:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vhumstaa.aud, vhumstab.aud, vhumstac.aud, vhumstad.aud, vhumstae.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -2552,6 +2777,9 @@ usa_ambulance:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -2628,6 +2856,9 @@ usa_avenger:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vhumstaa.aud, vhumstab.aud, vhumstac.aud, vhumstad.aud, vhumstae.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -2656,6 +2887,9 @@ usa_avenger:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -2681,6 +2915,9 @@ usa_crusadertank:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vcrustaa.aud, vcrustab.aud, vcrustac.aud, vcrustad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -2710,6 +2947,9 @@ usa_crusadertank:
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
 		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
@@ -2734,6 +2974,9 @@ usa_humvee:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vhumstaa.aud, vhumstab.aud, vhumstac.aud, vhumstad.aud, vhumstae.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -2765,6 +3008,9 @@ usa_humvee:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -2797,6 +3043,9 @@ usa_humvee_bot1:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vhumstaa.aud, vhumstab.aud, vhumstac.aud, vhumstad.aud, vhumstae.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -2828,6 +3077,9 @@ usa_humvee_bot1:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -2860,6 +3112,9 @@ usa_humvee_bot2:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vhumstaa.aud, vhumstab.aud, vhumstac.aud, vhumstad.aud, vhumstae.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -2891,6 +3146,9 @@ usa_humvee_bot2:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -2923,6 +3181,9 @@ usa_lasercrusader:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vcrustaa.aud, vcrustab.aud, vcrustac.aud, vcrustad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -2952,6 +3213,9 @@ usa_lasercrusader:
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
 		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
@@ -2976,6 +3240,9 @@ usa_microwavetank:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vmicstaa.aud, vmicstab.aud, vmicstac.aud, vmicstad.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
@@ -3001,6 +3268,9 @@ usa_microwavetank:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -3134,6 +3404,9 @@ usa_paladintank:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vpalstaa.aud, vpalstab.aud, vpalstac.aud, vpalstad.aud, vpalstae.aud, vpalstaf.aud, vpalstag.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -3165,6 +3438,9 @@ usa_paladintank:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
@@ -3226,6 +3502,9 @@ usa_tomahawk:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vtomstaa.aud, vtomstab.aud, vtomstac.aud
 		MinTicksBetween: 50
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsCrushVoice:
 		CrushVoice: Crush
 		MoveVoice: Move
@@ -3257,6 +3536,9 @@ usa_tomahawk:
 		ExitVolume: 0.8
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd

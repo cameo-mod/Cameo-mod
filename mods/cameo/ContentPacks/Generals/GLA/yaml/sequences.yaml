@@ -1761,54 +1761,6 @@ gla_boobytrap_icon:
 # PRC (China)
 #
 
-gla_junkfortification: ###TO DO
-	idle-overlay:
-		Offset: 0,-7.5
-		Scale: 1.5625
-		Filename: glscrappillbox.shp
-		ZOffset: -10
-	idle:
-		Offset: 0,-7.5
-		Scale: 1.5625
-		Filename: glscrappillbox.shp
-		Start: 1
-	damaged-idle:
-		Offset: 0,-7.5
-		Scale: 1.5625
-		Filename: glscrappillbox.shp
-		Start: 2
-	icon:
-		Filename: glscrappillbox_icon.shp
-
-gla_machinegunnest: ###TO DO
-	idle:
-		Offset: 0.64,-30.08
-		Scale: 1.5625
-		Filename: glmgnest.shp
-		Start: 1
-	damaged-idle:
-		Offset: 0.64,-33.2
-		Scale: 1.5625
-		Filename: glmgnest.shp
-		Start: 2
-	idle-overlay:
-		Offset: 0,-7.5
-		Scale: 1.5625
-		Filename: glmgnest.shp
-		ZOffset: -10
-	turret:
-		Offset: 0,-3.875
-		Scale: 1.5625
-		Filename: glmgnest_turret.shp
-		Facings: -32
-		ZOffset: -5
-	icon:
-		Filename: glmgnest_icon.shp
-
-gla_upgrade_ksvkantimaterielrifle:
-	icon:
-		Filename: generals_cameo_sssniperattack.png
-
 gla_sniperquadcannon:
 	idle:
 		Filename: glsniperquadcannon.shp
@@ -1865,32 +1817,6 @@ gla_demolitionmaraudertank:
 	icon:
 		Filename: glmauraicon.shp
 
-gla_humvee:
-	Defaults:
-		Filename: glahumvee.shp
-	idle:
-		Filename: usajeep.shp
-		Facings: 32
-		UseClassicFacings: True
-	turret:
-		Filename: td_gdi_promotion_assaultapc_jeep.shp
-		Start: 32
-		Facings: 32
-		UseClassicFacings: True
-	drone1:
-		Filename: usadrone.shp
-		Facings: 32
-		UseClassicFacings: True
-	drone2:
-		Filename: usahellfire.shp
-		Facings: 32
-		UseClassicFacings: True
-	muzzle:
-		Filename: minigun.shp
-		Length: 6
-		Facings: 8
-	icon:
-		Filename: usahumveeicon.shp
 ####################################
 #       BUILDINGS GLA
 ####################################

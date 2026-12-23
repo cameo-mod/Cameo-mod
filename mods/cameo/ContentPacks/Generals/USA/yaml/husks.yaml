@@ -68,19 +68,47 @@ usa_chinook_husk:
 	Aircraft:
 		TurnSpeed: 4
 		Speed: 140
+		CruiseAltitude: 0
+		TakeOffOnCreation: false
 	WithIdleOverlay@PRIMARY:
 		Offset: 0, 0, 0
 		Sequence: rotor
+		RequiresCondition: wreck-shown
 	WithIdleOverlay@SECONDARY:
 		Offset: 0, 0, 0
 		Sequence: rotor2
+		RequiresCondition: wreck-shown
 	WithFacingSpriteBody:
 		Sequence: idle-body
+		RequiresCondition: wreck-shown
 	RenderSprites:
 		PlayerPalette: generals
 		Image: usa_chinook
 	AmbientSound@deathloop:
 		SoundFiles: vcomlo4a.wav, vcomlo4b.wav
+	FireWarheadsOnDeath@fall:
+		Weapon: GeneralsHeliCrash
+		EmptyWeapon: GeneralsHeliCrash
+	GeneralsConditionSound@spin:
+		Sounds: vcomdi2a.wav
+		PlayAtSpawn: true
+	GrantConditionAfterDelay@falling:
+		Condition: wreck-falling
+		Delay: 1
+		ShowSelectionBar: false
+	GrantConditionAfterDelay@shown:
+		Condition: wreck-shown
+		Delay: 0
+		ShowSelectionBar: false
+	Hovers@fall:
+		InitialHeight: 1024
+		MinHoveringAltitude: 0
+		BobDistance: -1
+		RiseTicks: 1
+		FallTicks: 11
+		RequiresCondition: !wreck-falling
+	KillsSelf@fall:
+		Delay: 13
 
 usa_spectregunship_husk:
 	Inherits: ^PlaneHusk
@@ -231,6 +259,11 @@ usa_comanche_husk:
 		Image: usa_comanche
 	AmbientSound@deathloop:
 		SoundFiles: vcomlo4a.wav, vcomlo4b.wav
+	FallsToEarth:
+		Explosion: GeneralsHeliCrash
+	GeneralsConditionSound@spin:
+		Sounds: vcomdi2a.wav
+		PlayAtSpawn: true
 
 usa_supportstealthfighter_husk:
 	Inherits: ^PlaneHusk
@@ -483,3 +516,6 @@ usa_tomahawk_husk:  # stock AmericaVehicleTomahawkHulk, 288 ticks
 		PlayerPalette: generals
 		Image: usa_tomahawk_husk
 	-WithColoredOverlay@IDISABLE:
+
+usa_chinook_husk:
+	-FallsToEarth:

@@ -450,6 +450,7 @@ china_leanghelix:
 		Queue: Aircraft, RAAircraft
 		BuildPaletteOrder: 30
 		Prerequisites: china_leangairfield, ~leangselected
+		Description: Heavy lift transport\nupgrades with base defense structures and Napalm Bomb (Nuke Bomb for the Nuke General)\n\nStrong vs. tanks, light vehicles\nWeak vs. missile armed infantry, anti-air defenses
 	RenderSprites:
 		PlayerPalette: generals
 		Image: china_helix
@@ -1340,6 +1341,9 @@ china_helix:
 		StartSounds: ihijweaa.aud
 		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
 		Delay: 12
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1357,6 +1361,9 @@ china_helix:
 	GrantConditionOnBotOwner@abilitybot:
 		Condition: abilitybot
 		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
 	GrantConditionOnPrerequisite@china_upgrade_blacknapalm:
 		Condition: flameupgrade
 		Prerequisites: china_upgrade_blacknapalm
@@ -1397,12 +1404,18 @@ china_leanghelix:
 		StartSounds: ihijweaa.aud
 		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
 		Delay: 12
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured)
 		DownSounds: gpowerdn.wav
 		UpSounds: gpowerup.wav
 		DownVolume: 1
 		UpVolume: 0.9
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
 	GrantConditionOnPrerequisite@china_upgrade_blacknapalm:
 		Condition: flameupgrade
 		Prerequisites: china_upgrade_blacknapalm
@@ -1526,12 +1539,18 @@ china_mig:
 		StartSounds: ihijweaa.aud
 		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
 		Delay: 12
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured)
 		DownSounds: gpowerdn.wav
 		UpSounds: gpowerup.wav
 		DownVolume: 1
 		UpVolume: 0.9
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
 	Guard:
 		Voice: Guard
 	VehicleStolenNotice:

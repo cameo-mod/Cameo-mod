@@ -268,6 +268,7 @@ usa_colonelburton:
 		Weapon: usa_burtonattach
 		RequiresCondition: deployed
 		Cursor: c4
+		Voice: PlantCharge
 	AttackFrontal:
 		Voice: Attack
 		FacingTolerance: 0
@@ -342,6 +343,7 @@ usa_colonelburton_bot:
 		-RequiresCondition:
 	Armament@c4:
 		-RequiresCondition:
+		Voice: PlantCharge
 	-GrantConditionOnDeploy:
 	-WithDecoration@far:
 	-WithDecoration@close:
@@ -2386,6 +2388,7 @@ usa_colonelburton:
 	GeneralsKnifeAttack:
 		Weapon: usa_burtonknife
 		Sounds: iheuknia.wav, iheuknib.wav
+		Voice: Melee
 	GeneralsKnifeAttackPower:
 		IconImage: generals_seq_icon
 		OrderName: knifeattack
@@ -2420,6 +2423,7 @@ usa_colonelburton:
 		Weapon: C4
 		PlantSound: icolseta.wav
 		DetonateSound: icolexpa.wav
+		Voice: PlantCharge
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -2471,6 +2475,10 @@ usa_colonelburton_bot:
 		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
 	GeneralsEventVoices:
 		FearVoice: Fear
+	GeneralsKnifeAttack:
+		Voice: Melee
+	GeneralsRemoteCharges:
+		Voice: PlantCharge
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav

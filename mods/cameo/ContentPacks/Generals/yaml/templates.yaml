@@ -298,9 +298,9 @@
 			3: usaparadrop3
 		ChargeInterval: 7200
 		Names:
-			1: USA Paratroopers
-			2: USA Paratroopers
-			3: USA Paratroopers
+			1: Paradrop
+			2: Paradrop 2
+			3: Paradrop 3
 		Descriptions:
 			1: Cargo planes drop a squad of infantry\nanywhere on the map.
 			2: Cargo planes drop a squad of infantry\nanywhere on the map.
@@ -904,7 +904,7 @@
 		Names:
 			1: Cash Hack
 		Descriptions:
-			1: Steal $1000 credits from a selected enemy refinery.
+			1: Steal $1000 from an enemy supply center.
 		OnFireSound: scashhac.aud
 		Notification: CreditsStolen
 		SelectTargetSpeechNotification: SelectTarget
@@ -924,7 +924,7 @@
 		Names:
 			1: Cash Hack 2
 		Descriptions:
-			1: Steal $2000 credits from a selected enemy refinery.
+			1: Steal $2000 from an enemy supply center.
 		OnFireSound: scashhac.aud
 		Notification: CreditsStolen
 		SelectTargetSpeechNotification: SelectTarget
@@ -944,7 +944,7 @@
 		Names:
 			1: Cash Hack 3
 		Descriptions:
-			1: Steal $4000 credits from a selected enemy refinery.
+			1: Steal $4000 from an enemy supply center.
 		OnFireSound: scashhac.aud
 		Notification: CreditsStolen
 		SelectTargetSpeechNotification: SelectTarget
@@ -2066,7 +2066,7 @@
 	RevealOnDeath:
 	ProductionCostMultiplier@AsianDiplomacy:
 		Multiplier: 90
-		Prerequisites: asian_upgrade_diplomacy
+		Prerequisites: asianalliance_upgrade_asiandiplomacy
 	SpawnActorOnDeath@QueenBroodling1:
 		Actor: SCBROODLING
 		Probability: 100

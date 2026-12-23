@@ -66,7 +66,7 @@ usa_commandcenter:
 		ExitCell: 0,2
 		Facing: 135
 	Voiced:
-		VoiceSet: USACommandCenterVoice
+		VoiceSet: Generals_USACommandCenterVoice
 	GrantConditionOnPrerequisite@selected:
 		Condition: genselected
 		Prerequisites: usaselected
@@ -124,7 +124,7 @@ usa_coldfusionreactor:
 	AcceptsDeliveredExperience:
 		ValidTypes: building
 	Voiced:
-		VoiceSet: USAColdFusionReactorVoice
+		VoiceSet: Generals_USAColdFusionReactorVoice
 	ProductionCostMultiplier@anypower:
 		Multiplier: 50
 		Prerequisites: !anypower
@@ -239,7 +239,7 @@ usa_barracks:
 		Amount: -20
 	ProvidesPrerequisite@buildingname:
 	Voiced:
-		VoiceSet: USABarracksVoice
+		VoiceSet: Generals_USABarracksVoice
 	RenderSprites:
 		PlayerPalette: generals
 	Cargo:
@@ -386,7 +386,7 @@ usa_warfactory:
 	Power:
 		Amount: -40
 	Voiced:
-		VoiceSet: USAWarFactoryVoice
+		VoiceSet: Generals_USAWarFactoryVoice
 	Reservable:
 	RepairsUnits:
 		HpPerStep: 2800
@@ -432,7 +432,7 @@ usa_strategycenter:
 	Power:
 		Amount: -50
 	Voiced:
-		VoiceSet: USAStrategyCenterVoice
+		VoiceSet: Generals_USAStrategyCenterVoice
 	GrantConditionOnPrerequisite@usa_airforcegeneral:
 		Condition: usa_airforcegeneral
 		Prerequisites: usa_airforcegeneral
@@ -521,7 +521,7 @@ usa_airfield:
 		Amount: -20
 	ProvidesPrerequisite@buildingname:
 	Voiced:
-		VoiceSet: USAAirfieldVoice
+		VoiceSet: Generals_USAAirfieldVoice
 	RenderSprites:
 		PlayerPalette: generals
 		Image: usa_airfield
@@ -580,7 +580,7 @@ usa_supplydropzone:
 		Modifier: 110
 		RequiresCondition: usa_upgrade_supplylines
 	Voiced:
-		VoiceSet: USASupplyDropVoice
+		VoiceSet: Generals_USASupplyDropVoice
 	WithIdleOverlay@SMOKE:
 		RequiresCondition: !build-incomplete
 		Sequence: idle-anim2
@@ -654,7 +654,7 @@ usa_particlecannon:
 		Amount: -200
 	ProvidesPrerequisite@buildingname:
 	Voiced:
-		VoiceSet: USAParticleCannonVoice
+		VoiceSet: Generals_USAParticleCannonVoice
 	ProductionCostMultiplier@usa_superweaponsgeneral:
 		Multiplier: 50
 		Prerequisites: usa_superweaponsgeneral

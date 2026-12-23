@@ -435,7 +435,7 @@ china_promotion_gattlingtanktraining:
 		BuildPaletteOrder: 29
 		Queue: Promotions
 		Description: actor_china_promotion_gattlingtanktraining.description
-		Prerequisites: ~china_tankgeneral, !china_promotion_gattlingtanktraining, rank1
+		Prerequisites: ~disabled
 	RenderSprites:
 		PlayerPalette: generals
 		Image: china_gattlingtank
@@ -451,7 +451,7 @@ china_promotion_overlordtraining:
 		BuildPaletteOrder: 33
 		Queue: Promotions
 		Description: actor_china_promotion_overlordtraining.description
-		Prerequisites: ~china_tankgeneral, !china_promotion_overlordtraining, rank1
+		Prerequisites: ~disabled
 		Icon: generals_cameo_snoverlord
 	RenderSprites:
 		PlayerPalette: generals

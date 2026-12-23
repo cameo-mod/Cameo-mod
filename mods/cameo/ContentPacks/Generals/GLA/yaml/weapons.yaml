@@ -636,6 +636,8 @@ gla_radarvanhuskcluster:
 
 gla_v2explode:
 	Inherits: ^GeneralsCopy_V2ExplodeIrak  # A143 row 26: was V2ExplodeIrak
+	Warhead@MissileHE_Heavy:
+		Damage: 60000
 
 # ---- merged from shockwave.yaml by tools/merge-dormant-monoliths.py ----
 
@@ -2289,6 +2291,7 @@ gla_technicalmg_gen:	# stock TechnicalMachineGunWeapon
 			Flak: 100
 			None: 100
 			Wood: 10
+	Report: generals_vtecweaa.wav, generals_vtecweab.wav, generals_vtecweac.wav, generals_vtecwead.wav
 	ValidTargets: Ground, Water
 	Warhead@Effect:
 		ValidTargets: Ground, Ship
@@ -2912,6 +2915,7 @@ gla_v2explode_gendeath0:
 	-Warhead@MissileHE_Heavy:
 	-Warhead@GroundFire:
 	-Warhead@1Radiation:
+	-Warhead@Flame_Heavy:
 
 gla_buildingexplode_gendeath_stingersitedeathconcussion:  # stock StingerSiteDeathConcussion (Weapon.ini 4165)
 	Inherits: BuildingExplode
@@ -3144,18 +3148,24 @@ gla_toxinbomb_genwh:
 	Warhead@Glow: GeneralsGlowImpact
 	Warhead@Effect: CreateEffect
 		ImpactSounds: santexpl.wav
+	Warhead@Flame_Heavy:
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 
 gla_toxinbombblue_genwh:
 	Inherits: GLToxinBombBlue
 	Warhead@Glow: GeneralsGlowImpact
 	Warhead@Effect: CreateEffect
 		ImpactSounds: santexpl.wav
+	Warhead@Flame_Heavy:
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 
 gla_toxinbombpurple_genwh:
 	Inherits: GLToxinBombPurple
 	Warhead@Glow: GeneralsGlowImpact
 	Warhead@Effect: CreateEffect
 		ImpactSounds: santexpl.wav
+	Warhead@Flame_Heavy:
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 
 gla_twinmaraudershell:
 	Warhead@Glow: GeneralsGlowImpact
@@ -3977,6 +3987,10 @@ gla_trooperrpgmissile_genarm:  # stock TunnelDefenderRocketWeapon INFANTRY_MISSI
 			GenTruckArmor_Heavy: 38
 			GenTruckArmor_Light: 25
 			GenTruckArmor_Medium: 30
+	Warhead@3Eff: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 gla_trooperrpgmissilegtoxin:  # stock TunnelDefenderRocketWeapon INFANTRY_MISSILE
 	Warhead@1Dam:
@@ -4013,6 +4027,10 @@ gla_trooperrpgmissilegtoxin:  # stock TunnelDefenderRocketWeapon INFANTRY_MISSIL
 			GenTruckArmor_Heavy: 38
 			GenTruckArmor_Light: 25
 			GenTruckArmor_Medium: 30
+	Warhead@3Eff:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 gla_trooperrpgmissiletoxin_genarm:  # stock GC_Chem_TunnelDefenderRocketWeaponBeta INFANTRY_MISSILE
 	Inherits: gla_trooper_rpg_missile_toxin
@@ -4050,6 +4068,10 @@ gla_trooperrpgmissiletoxin_genarm:  # stock GC_Chem_TunnelDefenderRocketWeaponBe
 			GenTruckArmor_Heavy: 38
 			GenTruckArmor_Light: 25
 			GenTruckArmor_Medium: 30
+	Warhead@3Eff:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir:
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 gla_tunnelweap_genarm:  # stock TunnelNetworkGun SMALL_ARMS
 	Inherits: gla_tunnel_weapon
@@ -4791,10 +4813,10 @@ gla_scud_power2:
 		Weapon: GLToxinExplodeClust2
 	Warhead@3Eff: CreateEffect
 		Explosions: ex_big_flash_blue
-		ImpactSounds: xplobig6.aud, kaboom22.aud
+		ImpactSounds: gexpscu1.wav
 	Warhead@4EffWater: CreateEffect
 		Explosions: ex_big_flash_blue
-		ImpactSounds: xplobig6.aud, kaboom22.aud
+		ImpactSounds: gexpscu1.wav
 	Warhead@1Dam: SpreadDamage
 		Spread: 1c768
 		Damage: 24000
@@ -5006,10 +5028,10 @@ gla_scud_power3:
 		Weapon: GLToxinExplodeClust3
 	Warhead@3Eff: CreateEffect
 		Explosions: ex_big_flash_purple
-		ImpactSounds: xplobig6.aud, kaboom22.aud
+		ImpactSounds: gexpscu1.wav
 	Warhead@4EffWater: CreateEffect
 		Explosions: ex_big_flash_purple
-		ImpactSounds: xplobig6.aud, kaboom22.aud
+		ImpactSounds: gexpscu1.wav
 	Warhead@1Dam: SpreadDamage
 		Spread: 1c768
 		Damage: 24000
@@ -5287,14 +5309,14 @@ gla_stingersite_missile:
 	Inherits: ^MissileWeapon
 	ReloadDelay: 50
 	Range: 7680
-	Report: missile6.aud
+	Report: bstiweaa.aud, bstiweab.aud, bstiweac.aud
 	Projectile: Missile
 		PointDefenseTypes: Missile
 
 gla_stingersite_missile_toxin:
 	ReloadDelay: 50
 	Range: 7680
-	Report: missile6.aud
+	Report: bstiweaa.aud, bstiweab.aud, bstiweac.aud
 	ValidTargets: Ground, Air
 	Projectile: Missile
 		Arm: 0

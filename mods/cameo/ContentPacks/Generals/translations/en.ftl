@@ -1,8 +1,5 @@
 # Generals pack names and descriptions (written by tools/pr-conform-fluent.py from the pack's yaml; the last definition in load order is the text kept).
 
-actor_a72base_sniperquadcannon =
-   .name = Sniper Quad Cannon
-
 actor_a77base_patriotdefensesystem =
    .name = Patriot Defense System
    .description = All-purpose defensive structure.
@@ -10,9 +7,6 @@ actor_a77base_patriotdefensesystem =
       Passes one target to another with other nearby Patriot Defense Systems
       { "  " }Strong vs Aircraft, Tanks
       { "  " }Weak vs Infantry
-
-actor_china_advancedecm =
-   .name = Advanced ECM
 
 actor_china_advancednuclearplant =
    .name = Advanced Nuclear Plant
@@ -146,9 +140,6 @@ actor_china_fortifiedbunker =
 
 actor_china_fortifiedbunker_e2 =
    .name = Fortified Bunker (4x Minigunner, 4x Tank Hunter)
-
-actor_china_fortifiedgattlingcannon =
-   .name = Fortified Gattling Cannon
 
 actor_china_gattlingcannon =
    .name = Gattling Cannon
@@ -293,10 +284,6 @@ actor_china_leanghacker =
       Strong vs. buildings
       Weak vs. infantry, vehicles
 
-actor_china_leangminigunner =
-   .description = Strong vs. infantry, air
-      Weak vs. tanks
-
 actor_china_leangspeakertower =
    .description = Heals your forces and increases firing speed
 
@@ -332,17 +319,6 @@ actor_china_listeningoutpost =
 actor_china_listeningoutpost_husk =
    .name = Listening Outpost (Destroyed)
 
-actor_china_listeningpost =
-   .name = Listening Outpost
-   .description = Long range movement and stealth detection post.
-      Can be garrisoned.
-
-actor_china_listeningpost_che2 =
-   .name = Listening Post (2x Red Guard)
-
-actor_china_listeningpost_che3 =
-   .name = Listening Post (2x Tank Hunter)
-
 actor_china_mig =
    .name = MiG
    .description = Creates a fire-storm in large groups
@@ -356,15 +332,6 @@ actor_china_minigunner =
    .name = Minigunner
    .description = Strong vs. infantry, air
       Weak vs. tanks
-
-actor_china_minigunner_slave =
-   .name = Minigunner
-
-actor_china_minigunnersquad =
-   .name = Minigunner Squad
-   .description = Squad of Minigunners and Officer.
-      { "  " }Strong vs Infantry, Aircraft, Buildings
-      { "  " }Weak vs Vehicles, Tanks
 
 actor_china_mobileconstructionvehicle =
    .name = Mobile Construction Vehicle (China)
@@ -393,11 +360,6 @@ actor_china_nuclearreactor =
 
       Power Supplied: 10
 
-actor_china_nuclearresearchplant =
-   .name = Nuclear Research Plant
-   .description = Researches important nuclear based tech upgrades
-      Limit: 1
-
 actor_china_nuclearsilo =
    .name = Nuclear Silo
    .description = Provides Nuclear Strike support power.
@@ -416,9 +378,6 @@ actor_china_nukegeneral =
    .description = - Faster tanks with uranium shells
       - More effective nuclear weapons and upgrades
       - More expensive infantry and aircraft
-
-actor_china_officer =
-   .name = Officer
 
 actor_china_overlordbunker_plug =
    .name = Battle Bunker
@@ -481,9 +440,6 @@ actor_china_promotion_artillerybarrage3 =
 actor_china_promotion_artillerytraining =
    .name = Artillery Training
    .description = Nuke Cannons and Inferno Cannons are built as veterans
-
-actor_china_promotion_battlemasterelitetraining =
-   .name = Battlemaster Elite Training
 
 actor_china_promotion_battlemastertraining =
    .name = Battlemaster Training
@@ -601,14 +557,6 @@ actor_china_promotion_infantryparadrop3 =
 
       Deploy from: Command Center
 
-actor_china_promotion_napalmstrike =
-   .name = Napalm Strike
-   .description = Calls squadron of Iron Dragons to bombard an area with napalm rockets
-
-actor_china_promotion_neutronclustermines =
-   .name = Neutron Cluster Mines
-   .description = Upgrades Cluster Mines to Neutron Mines
-
 actor_china_promotion_nukecannon =
    .name = Nuke Cannon
    .description = Nuke Cannons lob small tactical nukes great distances
@@ -664,10 +612,6 @@ actor_china_propagandacenter =
 
       Power Required: 2
 
-actor_china_radar_radar =
-   .name = Radar
-   .description = Provides Radar
-
 actor_china_redbanner_comingsoon =
    .name = Hu "Red Banner" (Coming Soon)
    .description = Branch commando. Commissar: supplies the horde bonus by presence, and converts enemy infantry. COMING SOON, not yet implemented.
@@ -678,168 +622,6 @@ actor_china_redguard =
 
       Strong vs. infantry
       Weak vs. vehicles
-
-actor_china_redguardsquad =
-   .name = Red Guard Squad
-   .description = Squad of Red Guards and Officer.
-      { "  " }Strong vs Infantry, Vehicles, Buildings
-      { "  " }Weak vs Air, Tanks
-
-actor_china_shockwaveairfield =
-   .description = Builds Chinese aircraft
-
-      Power Required: 1
-
-actor_china_shockwaveblacklotus =
-   .description = Captures enemy buildings, steals cash from enemy supply centers and disables enemy vehicles. Camouflaged unless using an ability
-
-      Strong vs. buildings, vehicles
-      Weak vs. scout units
-
-actor_china_shockwaveblacklotus_nuke =
-   .name = Nuclear Lotus
-   .description = Captures enemy buildings, steals cash from enemy supply centers and disables enemy vehicles. Camouflaged unless using an ability
-      Elite hacker.
-      Can take control of buildings
-      Can disable vehicles
-      Can Plant nuclear explosives on vehicles and buildings
-
-actor_china_shockwavebunker =
-   .name = Shockwave Bunker (Red Guard)
-
-actor_china_shockwavebunker_e1 =
-   .name = Shockwave Bunker (5x Red Guard)
-
-actor_china_shockwavebunker_e2 =
-   .name = Shockwave Bunker (3x Red Guard, 2x Tank Hunter)
-
-actor_china_shockwavebunker_e3 =
-   .name = Shockwave Bunker (5x Tank Hunter)
-
-actor_china_shockwavefortifiedbunker =
-   .name = Shockwave Fortified Bunker (Minigunner)
-
-actor_china_shockwavefortifiedbunker_e2 =
-   .name = Shockwave Fortified Bunker (3x Minigunner, 4x Tank Hunter)
-
-actor_china_shockwavegattlingcannon =
-   .description = Powerful anti-air base defense
-
-      Power Required: 3
-
-actor_china_shockwavehacker =
-   .description = Can disable enemy buildings with a computer virus or can hack into the internet to steal money
-
-      Strong vs. buildings
-      Weak vs. infantry, vehicles
-
-actor_china_shockwavehacker_nuke =
-   .name = Nuclear Hacker
-   .description = Can disable enemy buildings with a computer virus or can hack into the internet to steal money
-      Computer specialist.
-      Can deploy to provide money
-      Can Plant nuclear explosives on vehicles and buildings
-
-actor_china_shockwaveinfernocannon =
-   .description = Creates a fire-storm in large groups
-
-      Strong vs. base defenses, infantry
-      Weak vs. tanks, aircraft
-
-actor_china_shockwaveinternetcenter =
-   .description = Helps hackers bring in money. Can be upgraded to spy on opponents
-
-actor_china_shockwaveinternetcenter_ai =
-   .name = Shockwave Internet Center (8x Hacker)
-
-actor_china_shockwaveleanggattlingcannon =
-   .description = Powerful anti-air base defense
-
-      Power Required: 3
-
-actor_china_shockwavenuclearreactor =
-   .description = Chinese power plant. Can be overloaded to provide +50% power
-
-      Power Supplied: 10
-
-actor_china_shockwavenukegattlingcannon =
-   .name = Gattling Cannon
-   .description = Powerful anti-air base defense
-
-      Power Required: 3
-
-actor_china_shockwavepropagandacenter =
-   .description = Builds important Chinese technologies
-
-      Power Required: 2
-
-actor_china_shockwaveredguard =
-   .description = Gains Horde bonus when in groups of 5 or more
-
-      Strong vs. infantry
-      Weak vs. vehicles
-
-actor_china_shockwaveredguard_nuke =
-   .name = Nuclear Red Guard
-   .description = Gains Horde bonus when in groups of 5 or more
-      General-purpose infantry armed with a rifle.
-      Can throw Grenades that spreads radiation
-      Strong vs Infantry
-      Weak vs Vehicles
-
-actor_china_shockwaveredguard_slave =
-   .name = Red Guard
-
-actor_china_shockwavereinforcedbunker =
-   .name = Shockwave Reinforced Bunker (Minigunner)
-
-actor_china_shockwavereinforcedbunker_e1 =
-   .name = Shockwave Reinforced Bunker (5x Red Guard)
-
-actor_china_shockwavereinforcedbunker_e2 =
-   .name = Shockwave Reinforced Bunker (5x Minigunner)
-
-actor_china_shockwavereinforcedbunker_e3 =
-   .name = Shockwave Reinforced Bunker (5x Tank Hunter)
-
-actor_china_shockwavespeakertower =
-   .description = Heals your forces and increases firing speed
-
-      Power Required: 1
-
-actor_china_shockwavesupplycenter =
-   .description = Drop-off point for China supply gatherers
-
-      Power Required: 1
-
-actor_china_shockwavesupplycenter_leang =
-   .description = Drop-off point for supply gatherers
-      Power Required: 1
-
-actor_china_shockwavetankhunter =
-   .description = Special TNT attack
-      Gains Horde bonus when in groups of 5 or more
-      Anti-tank/Anti-aircraft infantry.
-      Can Plant explosives on vehicles and buildings
-      Strong vs Tanks, Aircraft
-      Weak vs Infantry
-
-actor_china_shockwavetankhunter_nuke =
-   .name = Nuclear Tank Hunter
-   .description = Special TNT attack
-      Gains Horde bonus when in groups of 5 or more
-      Anti-tank/Anti-aircraft infantry.
-      Can Plant explosives on vehicles and buildings
-      Strong vs Tanks, Aircraft
-      Weak vs Infantry
-
-actor_china_shockwavetankhunter_slave =
-   .name = Tank Hunter
-
-actor_china_shockwaveweaponsfactory =
-   .name = War Factory
-   .description = Builds Chinese vehicles
-      Power Required: 1
 
 actor_china_speakertower =
    .name = Speaker Tower
@@ -859,22 +641,6 @@ actor_china_supplytruck =
 
 actor_china_supplytruck_husk =
    .name = Supply Truck (Destroyed)
-
-actor_china_supportcrawler =
-   .name = Support Crawler
-   .description = Heavy infantry transport with AG/AA Missile Launcher
-      Can Repair Vehicles and Transport 4 people
-      Amphibious
-      Detector
-
-actor_china_supportcrawler_e1 =
-   .name = Support Crawler (4x Red Guard)
-
-actor_china_supportcrawler_e2 =
-   .name = Support Crawler (4x Minigunner)
-
-actor_china_supportcrawler_e3 =
-   .name = Support Crawler (4x Tank Hunter)
 
 actor_china_tacticalnukemig =
    .name = Tactical Nuke MiG
@@ -897,12 +663,6 @@ actor_china_tankhunter =
       Strong vs Tanks, Aircraft
       Weak vs Infantry
 
-actor_china_tankhuntersquad =
-   .name = Tank Hunter Squad
-   .description = Squad of Tank Hunters and Officer.
-      { "  " }Strong vs Vehicles, Tanks, Aircraft
-      { "  " }Weak vs Infantry, Turrets
-
 actor_china_troopcrawler =
    .name = Troop Crawler
    .description = Transport. Comes with 8 Red Guard. Detects stealth units
@@ -913,23 +673,9 @@ actor_china_troopcrawler =
 actor_china_troopcrawler_husk =
    .name = Troop Crawler (Destroyed)
 
-actor_china_upgrade_advancedautoloader =
-   .name = Advanced Autoloader
-   .description = Unlocks 3-fire bursts for Battlemasters
-
-actor_china_upgrade_antitankshells =
-   .name = Anti-Tank Shells
-   .description = Equips Inferno Cannons with Ramjet assisted Shells
-      Allows Inferno Cannons to fire Anti-Tank shells.
-      Shells don't splash but deal higher damage upon impact against any type of armor
-
 actor_china_upgrade_autoloader =
    .name = Auto Loader
    .description = Increases firing rate of Battlemasters.
-
-actor_china_upgrade_battlemastermassproduction =
-   .name = Battlemaster Mass Production
-   .description = Decreases price and build time of Battlemaster Tank
 
 actor_china_upgrade_blacknapalm =
    .name = Black Napalm
@@ -951,10 +697,6 @@ actor_china_upgrade_fusionreactors =
    .name = Fusion Reactors
    .description = 25% Movement speed for Gattling Tanks, Nuclear Battlemasters and Nuclear Overlords
 
-actor_china_upgrade_helicopterarmor =
-   .name = Helicopter Armor
-   .description = Increases Armor of Helicopters
-
 actor_china_upgrade_isotopestability =
    .name = Isotope Stability
    .description = Prevents most collateral radiation from harming friendly units when vehicles are destroyed
@@ -963,10 +705,6 @@ actor_china_upgrade_landmines =
    .name = Land Mines
    .description = Creates mines around the building
 
-actor_china_upgrade_migafterburner =
-   .name = MiG Afterburner
-   .description = MiG fighters gain more fuel efficient engines gaining up to 25% movement speed
-
 actor_china_upgrade_migarmor =
    .name = MiG Armor
    .description = Increases durability of MiGs.
@@ -974,11 +712,6 @@ actor_china_upgrade_migarmor =
 actor_china_upgrade_nationalism =
    .name = Nationalism
    .description = +25% to Horde bonus for Red Guard, Tank Hunter and Battlemaster
-
-actor_china_upgrade_neutronbomb =
-   .name = Neutron Bomb
-   .description = Upgrades EMP to Neutron Bombs.
-      Kills infantry and vehicle passengers.
 
 actor_china_upgrade_neutronmines =
    .name = Neutron Mines
@@ -1001,15 +734,6 @@ actor_china_upgrade_radiationsuits =
    .name = Radiation Suits
    .description = Protects infantry from radiation, toxins and flames
 
-actor_china_upgrade_radiationwarheads =
-   .name = Radiation Warheads
-   .description = All Infantry gets radiation tipped weapons
-
-actor_china_upgrade_reactivearmor =
-   .name = Reactive Armor
-   .description = Installs Explosive reactive armor panels on tanks increasing their armors by 25%
-      Installed on Battlemaster, Warmaster, Reaper and Emperor Overlord
-
 actor_china_upgrade_satellitehack1 =
    .name = Satellite Hack I
    .description = Enable the Satellite Hack ability to reveal the command centers of opponents
@@ -1017,18 +741,6 @@ actor_china_upgrade_satellitehack1 =
 actor_china_upgrade_satellitehack2 =
    .name = Satellite Hack II
    .description = Enable the Satellite Hack ability to intermittently reveal territory of all opponents
-
-actor_china_upgrade_shockwaveautoloader =
-   .name = Autoloader
-   .description = Unlocks 2-fire bursts for Battlemasters
-
-actor_china_upgrade_shockwaveisotopestability =
-   .name = Isotope Stability
-   .description = Tanks gain fail-safe reactors which prevents nuclear engines from exploding violently
-
-actor_china_upgrade_shockwavenucleartanks =
-   .name = Nuclear Tanks
-   .description = Increases Battlemaster and Overlord movement speed.
 
 actor_china_upgrade_subliminalmessaging =
    .name = Subliminal Messaging
@@ -1059,11 +771,6 @@ actor_gla_angrymob =
    .description = Large armed crowd, armed with pistols and Molotovs.
       { "  " }Strong vs Buildings, Infantry
       { "  " }Weak vs Vehicles, Aircraft
-
-actor_gla_atomicbomb_plug =
-   .name = Atomic Bomb
-   .description = Toxin Explosive upgrade.
-      { "  " }Strong vs Infantry
 
 actor_gla_barracks =
    .name = GLA Barracks
@@ -1180,11 +887,6 @@ actor_gla_demolitionmaraudertank =
       { "  " }Strong vs Vehicles
       { "  " }Weak vs Infantry
 
-actor_gla_demolitionscudstorm =
-   .name = Demolition Scud Storm
-   .description = Provides Scud Storm support power.
-      Requires power to operate.
-
 actor_gla_demotrap =
    .name = Demo Trap
    .description = Stealthy explosive device
@@ -1212,10 +914,6 @@ actor_gla_gen_okafor_comingsoon =
 actor_gla_gen_rios_comingsoon =
    .name = Diego "Inferno" (Coming Soon)
    .description = South American Insurgent Artillery. COMING SOON, not yet implemented.
-
-actor_gla_grenadierterrorist =
-   .name = Grenadier Terrorist
-   .description = Suicide bomber infantry.
 
 actor_gla_hijacker =
    .name = Hijacker
@@ -1348,25 +1046,6 @@ actor_gla_promotion_rebelambush2 =
 
       Deploy from: Command Center
 
-actor_gla_promotion_reconvehicletraining =
-   .name = Recon Vehicle Training
-   .description = Trains technicals and Rocket Buggies as Veterans.
-
-actor_gla_promotion_scrapboxdrop =
-   .name = Scrap Box Drop
-   .description = Allows calling a Paradrop.
-      Drops 4 scrap crates
-
-actor_gla_promotion_scrapboxdrop2 =
-   .name = Scrap Box Drop 2
-   .description = Allows calling a Paradrop.
-      Drops 8 scrap crates
-
-actor_gla_promotion_scrapboxdrop3 =
-   .name = Scrap Box Drop 3
-   .description = Allows calling a Paradrop.
-      Drops 12 scrap crates
-
 actor_gla_promotion_scudlauncher =
    .name = Scud Launcher
    .description = Fires a long-range rocket that can be equipped with explosives or deadly anthrax
@@ -1390,14 +1069,6 @@ actor_gla_quadcannon =
 
 actor_gla_quadcannon_husk =
    .name = Quad Cannon (Destroyed)
-
-actor_gla_quadcannontank =
-   .name = Quad Cannon Tank
-
-actor_gla_radartruck =
-   .name = Radar Truck
-   .description = Detects cloaked units and provides radar.
-      Jams enemy radars when close
 
 actor_gla_radarvan =
    .name = Radar Van
@@ -1468,115 +1139,6 @@ actor_gla_scudstorm =
 
       Countdown Timer: 5:00
 
-actor_gla_shockwavebattlebus =
-   .name = Battle Bus
-   .description = Can load it up with 8 infantry
-
-      Strong vs. infantry, buildings
-
-actor_gla_shockwavebattlebus_e1 =
-   .name = Shockwave Battle Bus (3x Rebel, 3x RPG Trooper)
-
-actor_gla_shockwavebattlebus_e3 =
-   .name = Shockwave Battle Bus (6x RPG Trooper)
-
-actor_gla_shockwaveblackmarket =
-   .description = Holds important GLA technologies. Provides free supplies to the GLA player
-      Unlock upgrades for GLA weaponry.
-      Provides a cash supply.
-
-actor_gla_shockwavebombtruck =
-   .name = Bomb Truck
-   .description = Can disguise to look like any vehicle, friend or foe
-
-      Strong vs. infantry, buildings
-      Weak vs. Scouts
-
-actor_gla_shockwavecamorebel =
-   .description = Strong vs. infantry
-      Weak vs. tanks, light vehicles
-
-actor_gla_shockwavecamorpgtrooper =
-   .description = Anti-tank/anti-aircraft infantry.
-      Strong vs Tanks, Aircraft
-      Weak vs Infantry
-
-actor_gla_shockwavedemorebel =
-   .description = Strong vs. infantry
-      Weak vs. tanks, light vehicles
-
-actor_gla_shockwavedemotrap =
-   .description = Stealthy explosive device
-
-actor_gla_shockwavefanatic =
-   .description = Strong vs. infantry
-      Weak vs. tanks, light vehicles
-
-actor_gla_shockwavehijacker =
-   .description = Can capture any enemy vehicle. Camouflaged
-
-      Strong vs. tanks, vehicles
-      Weak vs. infantry, scouts
-
-actor_gla_shockwavejarmenkell =
-   .description = Is camouflaged. Can hide inside civilian buildings to snipe at enemy soldiers. Can kill the crew of enemy vehicles making them vulnerable to capture
-
-      Strong vs. infantry, vehicles
-      Weak vs. Scouts
-
-actor_gla_shockwavepalace =
-   .description = Holds important GLA technologies. Can be garrisoned by GLA troops
-
-actor_gla_shockwaverebel =
-   .description = Strong vs. infantry
-      Weak vs. tanks, light vehicles
-
-actor_gla_shockwaverocketbuggy =
-   .description = Strong vs. buildings
-      Weak vs. tanks, aircraft
-
-actor_gla_shockwaverpgtrooper =
-   .description = Anti-tank/anti-aircraft infantry.
-      Strong vs Tanks, Aircraft
-      Weak vs Infantry
-
-actor_gla_shockwaverpgtrooper_salvage =
-   .description = Anti-tank/anti-aircraft infantry.
-      Strong vs Tanks, Aircraft
-      Weak vs Infantry
-
-actor_gla_shockwaverpgtrooper_toxin =
-   .name = Toxin RPG Trooper
-   .description = Anti-tank/anti-aircraft infantry.
-      Strong vs Tanks, Aircraft
-      Weak vs Infantry
-
-actor_gla_shockwavestingersite =
-   .description = Anti-air and anti-tank base defense
-
-actor_gla_shockwavesupplystash =
-   .description = Collects supplies
-
-actor_gla_shockwaveterrorist =
-   .description = Suicide soldier
-
-      Strong vs. tanks, buildings
-      Weak vs. infantry, light vehicles
-
-actor_gla_shockwaveterrorist_toxin =
-   .name = Toxin Terrorist
-   .description = Suicide soldier explodes in a cloud of toxin
-      Strong vs. tanks, buildings
-      Weak vs. infantry, light vehicles
-
-actor_gla_shockwaveweaponsdealer =
-   .name = Arms Dealer
-   .description = Builds vehicles
-
-actor_gla_shockwaveworker =
-   .description = Builds all GLA structures. Repairs buildings and collects supplies
-   .name_toxin = Toxin Worker
-
 actor_gla_stealthgeneral =
    .name = Kassad
    .description = - All defenses come with camo nets
@@ -1611,9 +1173,6 @@ actor_gla_terrorist =
 actor_gla_tinker_comingsoon =
    .name = Barakat "Tinker" (Coming Soon)
    .description = Branch commando. Rigs any friendly vehicle into a bomb, and does not blow himself up. COMING SOON, not yet implemented.
-
-actor_gla_toxinangrymob =
-   .name = Toxin Angry Mob
 
 actor_gla_toxinexplosive_plug =
    .name = Toxin Explosive
@@ -1701,12 +1260,6 @@ actor_gla_upgrade_junkrepair =
    .name = Junk Repair
    .description = All vehicles auto-repair
 
-actor_gla_upgrade_ksvkantimaterielrifle =
-   .name = KSVK Anti-Materiel Rifle
-   .description = +10% Range
-      Allows Jarmen Kell to snipe down Helicopters
-      Allows Jarmen Kell to disable enemy structures
-
 actor_gla_upgrade_radarvanscan =
    .name = Radar Van Scan
    .description = Reveal target area. Spot hidden enemies
@@ -1716,10 +1269,6 @@ actor_gla_upgrade_radarvanscan =
 actor_gla_upgrade_scorpionrocket =
    .name = Scorpion Rocket
    .description = Scorpion gains a rocket attack
-
-actor_gla_upgrade_scrapcrate =
-   .name = Scrap Crate
-   .description = You can Buy upgrades for your GLA Vehicles.
 
 actor_gla_upgrade_stealthcamonetting =
    .name = Camo Netting
@@ -1740,13 +1289,6 @@ actor_gla_weaponsdealer =
 actor_gla_worker =
    .name = Worker
    .description = Collects supplies
-
-actor_shockwave_conyard =
-   .name = Command Center
-
-actor_shockwave_mcv =
-   .name = Mobile Construction Vehicle
-   .description = Deploys into a Command Center. Provides radar.
 
 actor_upemergencyrepair1 =
    .name = Emergency Repair 1
@@ -1794,9 +1336,6 @@ actor_usa_airfield =
 
       Power Required: 1
 
-actor_usa_airfieldorfactory =
-   .name = Air Field or Factory
-
 actor_usa_airforcegeneral =
    .name = Malcolm "Ace" Granger
    .description = - Cheaper, more effective aircraft
@@ -1810,13 +1349,6 @@ actor_usa_ambulance =
 
 actor_usa_ambulance_husk =
    .name = Ambulance (Destroyed)
-
-actor_usa_armorburton =
-   .name = Armor Burton
-   .description = Elite commando equipped with Sniper Rifle.
-      Can switch between close and long range modes
-      { "  " }Strong vs Infantry, Buildings, Vehicles
-      { "  " }Weak vs Air
 
 actor_usa_aurora =
    .name = Aurora Bomber
@@ -1912,9 +1444,6 @@ actor_usa_cargoplane_leaflet =
 actor_usa_cargoplane_minebomb =
    .name = H-6 Bomber
 
-actor_usa_cargoplane_neutron =
-   .name = H-6 Bomber
-
 actor_usa_carrier =
    .name = Aircraft Carrier
    .description = Select aircraft carrier(s) in order to conveniently launch attacks
@@ -1991,15 +1520,6 @@ actor_usa_doctrine_searchanddestroybattleplan =
 
       Upgrading this will disable other Battle Plans
 
-actor_usa_empmissiledefender =
-   .name = EMP Missile Defender
-   .description = Use special laser-guided attack to rapid-fire missiles
-      Anti-tank/anti-aircraft infantry.
-      Has to lock on to mobile targets before attacking.
-      Shots will disable vehicles hit
-      Strong vs Tanks, Aircraft
-      Weak vs Infantry
-
 actor_usa_emppatriot =
    .name = EMP Patriot
 
@@ -2014,10 +1534,6 @@ actor_usa_firebase_e1 =
 actor_usa_firebase_e3 =
    .name = Firebase (3x Ranger, 1x Missile Defender)
    .description = Ground defense. Garrisonable by four infantry
-
-actor_usa_gazeraircraftdetectionturret =
-   .name = Gazer Aircraft Detection Turret
-   .description = Wide Range Detector
 
 actor_usa_gen_cross_comingsoon =
    .name = Jonathan "Vector" Cross (Coming Soon)
@@ -2042,10 +1558,6 @@ actor_usa_gen_schwarzkopf_comingsoon =
 actor_usa_gen_thorne_comingsoon =
    .name = Caleb "Phantom" Thorne (Coming Soon)
    .description = Covert Operations & Infiltration. COMING SOON, not yet implemented.
-
-actor_usa_guardiandefenseturret =
-   .name = Guardian Defense Turret
-   .description = Anti-Tank Personal Defense Turret equipped with Dual Cannon
 
 actor_usa_halo_comingsoon =
    .name = Reyes "Halo" (Coming Soon)
@@ -2099,60 +1611,17 @@ actor_usa_kingraptor =
 actor_usa_kingraptor_husk =
    .name = King Raptor
 
-actor_usa_laserburton =
-   .name = Laser Burton
-
-actor_usa_lasercomanche =
-   .name = Laser Comanche
-
-actor_usa_lasercontrolrods_plug =
-   .name = Control Rods
-   .description = Increases power output.
-
 actor_usa_lasercrusader =
    .name = Laser Crusader
    .description = General-purpose USA tank.
       Requires power to operate.
       { "  " }Strong vs Vehicles and Infantry
 
-actor_usa_laserdesignatorbase =
-   .name = Laser Designator Base
-
-actor_usa_laserdesignatorbase_e1 =
-   .name = Laser Designator Base (5x Ranger)
-
-actor_usa_laserdesignatorbase_e3 =
-   .name = Laser Designator Base (5x Missile Defender)
-
 actor_usa_lasergeneral =
    .name = Malcolm "Pinpoint" Townes
    .description = - Access to advanced laser weaponry
       - Less access to conventional heavy firepower
       - Defenses more reliant on power
-
-actor_usa_lasermissiledefender =
-   .name = Laser Missile Defender
-   .description = Use special laser-guided attack to rapid-fire missiles
-      Anti-tank/anti-aircraft infantry.
-      Has to lock on to mobile targets before attacking.
-      Has Quick Fire once locked on
-      Strong vs Tanks, Aircraft
-      Weak vs Infantry
-
-actor_usa_laserpaladin =
-   .name = Laser Paladin
-
-actor_usa_laserranger =
-   .name = Laser Ranger
-
-actor_usa_laserstealthfighter =
-   .name = Laser Stealth Fighter
-   .description = Cloaked Ground Attack Aircraft armed with rapid fire Autocannons.
-      { "  " }Strong vs Buildings, Vehicles
-      { "  " }Weak vs Aircraft
-
-actor_usa_laserstealthfighter_husk =
-   .name = Laser Stealth Fighter
 
 actor_usa_lazrpatriotdefensesystem =
    .name = Patriot Battery
@@ -2208,11 +1677,6 @@ actor_usa_pathfinder =
       Strong vs. infantry
       Weak vs. light vehicles, scouts
 
-actor_usa_patriotmissilesystem =
-   .name = Patriot Missile System
-   .description = Ground and air defense. Can relay position of enemy to nearby Patriots
-      Power Required: 3
-
 actor_usa_pilot =
    .name = Pilot
    .description = Can deliver experience to US vehicles and aircraft.
@@ -2247,31 +1711,11 @@ actor_usa_promotion_a10strike3 =
 
       Deploy from: Command Center
 
-actor_usa_promotion_b52cruisemissilestrike =
-   .name = B-52 Cruise Missile Strike
-   .description = Bomber drops 6 bombs on selected target
-
-actor_usa_promotion_carpetbombing =
-   .name = Carpet Bombing
-   .description = Unlocks Carpet Bombing
-
-actor_usa_promotion_carrierairstrike =
-   .name = Carrier Airstrike
-   .description = Sends group of F16's to attack target
-
 actor_usa_promotion_fuelairbomb =
    .name = Fuel Air Bomb
    .description = Fuel Air Bombs destroy buildings and enemy troop concentrations
 
       Deploy from: Command Center
-
-actor_usa_promotion_hypersoniccruisemissile =
-   .name = Hyper Sonic Cruise Missile
-   .description = Launch Hyper Sonic Missile onto Target location
-
-actor_usa_promotion_laserhowitzer =
-   .name = Howitzer
-   .description = Allows production of the Laser Paladin
 
 actor_usa_promotion_leafletdrop =
    .name = Leaflet Drop
@@ -2315,58 +1759,11 @@ actor_usa_promotion_paradrop2 =
 
       Deploy from: Command Center
 
-actor_usa_promotion_paradrop3 =
-   .name = Para Drop 3
-
 actor_usa_promotion_pathfinder =
    .name = Pathfinder
    .description = Pathfinders are elite camouflaged snipers
 
       Build at: Barracks
-
-actor_usa_promotion_pilottraining =
-   .name = Pilot Training
-   .description = All Airplanes are trained Veteran
-
-actor_usa_promotion_rodsfromgods1 =
-   .name = Rods from Gods 1
-   .description = Allows launching of tungsten rods from a space platform.
-      These Inflict massive damage to anything they hit.
-
-      Rank 1: 1x Tungsten Rod
-      Rank 2: 2x Tungsten Rods
-      Rank 3: 3x Tungsten Rods
-
-actor_usa_promotion_rodsfromgods2 =
-   .name = Rods from Gods 2
-
-actor_usa_promotion_rodsfromgods3 =
-   .name = Rods from Gods 3
-
-actor_usa_promotion_shockwaveparadrop1 =
-   .name = Para Drop 1
-   .description = Drops Squad of soldiers out of sky
-
-      Rank 1: 3 Rangers and 2 Missile Defenders
-      Rank 2: 6 Rangers and 4 Missile Defenders
-      Rank 3: 9 Rangers and 6 Missile Defenders
-
-actor_usa_promotion_shockwaveparadrop2 =
-   .name = Para Drop 2
-
-actor_usa_promotion_shockwavespectregunship =
-   .name = Spectre Gunship
-   .description = Allows calling a Spectre Gunship.
-      Pummels enemy forces with multiple weapons.
-      Rank 1: 4 strikes
-      Rank 2: 6 strikes
-      Rank 3: 8 strikes
-
-actor_usa_promotion_shockwavespectregunship2 =
-   .name = Spectre Gunship 2
-
-actor_usa_promotion_shockwavespectregunship3 =
-   .name = Spectre Gunship 3
 
 actor_usa_promotion_spectregunship =
    .name = Spectre Gunship
@@ -2416,20 +1813,6 @@ actor_usa_promotion_stealthfighter =
 
       Build at: Air Field
 
-actor_usa_promotion_ucavairstrike1 =
-   .name = UCAV Air Strike 1
-   .description = UCAV's swoops in to drop several precision bombs.
-
-      Rank 1: 1 Bomber
-      Rank 2: 2 Bombers
-      Rank 3: 3 Bombers
-
-actor_usa_promotion_ucavairstrike2 =
-   .name = UCAV Air Strike 2
-
-actor_usa_promotion_ucavairstrike3 =
-   .name = UCAV Air Strike 3
-
 actor_usa_rainmaker_comingsoon =
    .name = Kerr "Rainmaker" (Coming Soon)
    .description = Branch commando. Joint fires observer: artillery fires beyond its own line of sight, at extended range. COMING SOON, not yet implemented.
@@ -2462,137 +1845,6 @@ actor_usa_sentrydrone =
 
 actor_usa_sentrydrone_husk =
    .name = Sentry Drone (Destroyed)
-
-actor_usa_shockwaveairfield =
-   .description = Builds USA aircraft
-
-      Power Required: 1
-
-actor_usa_shockwaveauroraalpha =
-   .name = Aurora Alpha
-
-actor_usa_shockwavecoldfusionreactor =
-   .description = Provides power for USA bases
-
-      Power Supplied: 5
-
-actor_usa_shockwavecoldfusionreactor_laser =
-   .description = Provides power for USA bases
-      Power Supplied: 5
-
-actor_usa_shockwavecolonelburton =
-   .description = Camouflaged. Reveals himself when he shoots or plants a bomb
-
-      Build Limit: 1
-      Strong vs. Infantry
-      Weak vs. Scouts
-
-actor_usa_shockwavecolonelburton_bot =
-   .description = Camouflaged. Reveals himself when he shoots or plants a bomb
-
-      Build Limit: 1
-      Strong vs. Infantry
-      Weak vs. Scouts
-
-actor_usa_shockwavefirebase =
-   .description = Ground defense. Garrisonable by four infantry
-
-actor_usa_shockwavefirebase_e1 =
-   .name = Shockwave Firebase (4x Ranger)
-
-actor_usa_shockwavefirebase_e3 =
-   .name = Shockwave Firebase (3x Ranger, 1x Missile Defender)
-
-actor_usa_shockwavekingraptor =
-   .name = King Raptor
-   .description = Can engage ground or air targets. Equipped with a Point Defense Laser
-      Larger Payload. Detects Stealth
-      Strong vs. aircraft, tanks, light vehicles
-      Weak vs. missile-armed infantry, anti-air defenses
-
-actor_usa_shockwavekingraptor_husk =
-   .name = King Raptor
-
-actor_usa_shockwavemissiledefender =
-   .description = Use special laser-guided attack to rapid-fire missiles
-      Anti-tank/anti-aircraft infantry.
-      Has to lock on to mobile targets before attacking.
-      Strong vs Tanks, Aircraft
-      Weak vs Infantry
-
-actor_usa_shockwavepaladintank =
-   .description = Uses a laser to destroy missiles and enemy infantry
-
-      Strong vs. tanks, buildings, and rockets
-      Weak vs. aircraft
-
-actor_usa_shockwaveparticlecannon =
-   .description = Fires a particle beam anywhere on the map
-
-      Power Required: 10
-
-actor_usa_shockwaveparticlecannon_laser =
-   .name = Laser Uplink Cannon
-   .description = Provides Laser Uplink Cannon support power.
-      It's very effective against Buildings
-      Requires power to operate.
-
-actor_usa_shockwaveparticlecannon_super =
-   .name = Advanced Particle Cannon
-   .description = Fires a particle beam anywhere on the map
-      Provides Particle Cannon support power.
-      Deals more damage than regular Particle Cannon.
-      Requires power to operate.
-
-actor_usa_shockwavepathfinder =
-   .description = Camouflaged while not moving or shooting. Spots hidden enemies
-
-      Strong vs. infantry
-      Weak vs. light vehicles, scouts
-
-actor_usa_shockwaveranger =
-   .description = Strong vs. infantry
-      Weak vs. light vehicles
-
-actor_usa_shockwaveraptor =
-   .description = Can engage ground or air targets
-      Strong vs. aircraft, tanks, light vehicles
-      Weak vs. missile-armed infantry, anti-air defenses
-
-actor_usa_shockwaveraptor_husk =
-   .name = Raptor
-
-actor_usa_shockwavestrategycenter =
-   .description = All USA forces can use a single battle plan
-
-      Bombardment
-      Search and Destroy
-      Hold the Line
-
-      Power Required: 2
-
-actor_usa_shockwavesupplycenter =
-   .description = Drop-off point for USA Chinook supply gatherers
-
-      Power Required: 1
-
-actor_usa_shockwavesupplycenter_armor =
-   .description = Drop-off point for USA Chinook supply gatherers
-
-      Power Required: 1
-
-actor_usa_shockwavesupplydropzone =
-   .description = Calls in a paradrop of supplies every 2 minutes
-      Provides a cash supply.
-
-actor_usa_shockwavetomahawk =
-   .description = Strong vs. base defenses
-      Weak vs. tanks, aircraft, light vehicles
-
-actor_usa_shockwavewarfactory =
-   .description = Builds all USA ground vehicles
-
-      Power Required: 1
 
 actor_usa_spectregunship =
    .name = Spectre Gunship
@@ -2664,27 +1916,9 @@ actor_usa_upgrade_advancedtraining =
    .name = Advanced Training
    .description = Units gain veterancy at twice the usual speed
 
-actor_usa_upgrade_ambulancerepaircrew =
-   .name = Ambulance Repair Crew
-   .description = Allows Ambulances to repair vehicles
-
-actor_usa_upgrade_armorburtonsspecialequipment =
-   .description = Burton gets HE Ammunition for Sniper Rifle
-      Burton's rifle will be able to hit multiple targets
-
-actor_usa_upgrade_battledronelaserpointdefense =
-   .name = Battle Drone Laser Point Defense
-   .description = Equips All Battle Drones with Defence Lasers
-      Allows Battle Drones to intercept small rockets and missiles
-
 actor_usa_upgrade_bunkerbusters =
    .name = Bunker Busters
    .description = Stealth Fighter missiles damage garrisoned troops
-
-actor_usa_upgrade_burtonsspecialequipment =
-   .name = Burton's Special Equipment
-   .description = Equips Burton with an OICW Rifle
-      Allows Burton to fire grenades
 
 actor_usa_upgrade_capturebuilding =
    .name = Capture Building
@@ -2693,10 +1927,6 @@ actor_usa_upgrade_capturebuilding =
 actor_usa_upgrade_chemicalsuit =
    .name = Chemical Suits
    .description = Infantry will become more resistant to toxin and radiation damage
-
-actor_usa_upgrade_combatvest =
-   .name = Combat Vest
-   .description = All infantry units gain protective combat vest.
 
 actor_usa_upgrade_compositearmor =
    .name = Composite Armor
@@ -2714,23 +1944,9 @@ actor_usa_upgrade_flashbanggrenades =
    .name = Flash-Bang Grenade
    .description = Use Flash-Bang grenades
 
-actor_usa_upgrade_focusingcrystal =
-   .name = Focusing Crystal
-   .description = Installs Focusing Crystals on Heavy lasers
-      Gives Heavy Lasers 15% Damage, Rate of Fire and Range
-
-actor_usa_upgrade_humveelaser =
-   .name = Humvee Laser
-   .description = Arms Humvees with Laser. Can fire at both ground and air
-
 actor_usa_upgrade_laserguidedmissiles =
    .name = Laser Missiles
    .description = Raptor and Stealth Fighter missiles do +25% more damage
-
-actor_usa_upgrade_laserpointdefense =
-   .name = Laser Point Defense
-   .description = Equips All Aircrafts with Defence Lasers
-      Allows Aircrafts to intercept small rockets and missiles
 
 actor_usa_upgrade_motherofallbombs =
    .name = Mother of All Bombs
@@ -2744,19 +1960,9 @@ actor_usa_upgrade_sentrydronegun =
    .name = Sentry Drone Gun
    .description = Sentry Drones gain a machine gun
 
-actor_usa_upgrade_shockwaverocketpods =
-   .description = Upgrades the Comanche and Little Birds with rocket pods strong against clustered targets.
-
-actor_usa_upgrade_shockwavetowmissile =
-   .description = Equips Bradley IFV with TOW missiles.
-
 actor_usa_upgrade_stealthcomanche =
    .name = Stealth Comanche
    .description = Cloaks Comanches.
-
-actor_usa_upgrade_strykerrepaircrew =
-   .name = Stryker Repair Crew
-   .description = Allows Strykers to repair vehicles
 
 actor_usa_upgrade_supplylines =
    .name = Supply lines
@@ -2765,15 +1971,6 @@ actor_usa_upgrade_supplylines =
 actor_usa_upgrade_towmissile =
    .name = TOW Missile
    .description = Arm Humvees with a missile. Can fire at ground or air targets
-
-actor_usa_upgrade_waypointtargetting =
-   .name = Waypoint Targetting
-   .description = Install assisted targeting systems on Tomahawk
-      Allows to relay targets to other nearby Tomahawks
-
-actor_usa_vaporiservulcanturret =
-   .name = Vaporiser Vulcan Turret
-   .description = Anti-Infantry Personal Defense Turret equipped with Dual Minigun
 
 actor_usa_warfactory =
    .name = War Factory
@@ -2794,31 +1991,6 @@ faction_china_atom =
 faction_china_inf =
    .description = China Infantry General
       General "Anvil" Shin Fai prefers to enlist highly trained soldiers to defeat his enemies
-      Support powers: Nuclear Missile, General's Powers
-
-faction_china_shockwave =
-   .description = China
-      China uses fire and overwhelming numbers to defeat its enemies
-      Support powers: Nuclear Missile, General's Powers
-
-faction_china_shockwave_atom =
-   .description = China Nuke General
-      General Tsing Shi Tao prefers to utilize nuclear radiation to defeat his enemies
-      Support powers: Nuclear Missile, General's Powers
-
-faction_china_shockwave_inf =
-   .description = China Infantry General
-      General "Anvil" Shin Fai prefers to enlist highly trained soldiers to defeat his enemies
-      Support powers: Nuclear Missile, General's Powers
-
-faction_china_shockwave_special =
-   .description = China Special Weapons General
-      General "Tigress" Leiong Leang demands to use of advaned technology and heavy support weapons to defeat her enemies
-      Support powers: Earthquake, General's Powers
-
-faction_china_shockwave_tnk =
-   .description = China Tank General
-      General Ta Hun Kwai prefers to construct well built Tanks to defeat his enemies
       Support powers: Nuclear Missile, General's Powers
 
 faction_china_special =
@@ -2846,38 +2018,6 @@ faction_gla_demo =
       General Rodall "Demo" Juhziz prefers to wire up powerful explosives to defeat his enemies
       Support powers: Scud Storm, General's Powers
 
-faction_gla_extras_technical =
-   .description = GLA Technical General
-      General "Naga" demands the use of a lot of technicals, and modified civilian vehicles
-      Support powers: Scud Storm, General's Powers
-
-faction_gla_shockwave =
-   .description = GLA
-      Features:
-      { " " }-Buildings and defenses do not require power to operate
-      - Destroyed buildings can rebuild
-      Support powers: Scud Storm, General's Powers
-
-faction_gla_shockwave_camo =
-   .description = GLA Stealth General
-      Prince Kassad prefers to use camouflage and covert ops to defeat his enemies
-      Support powers: Scud Storm, General's Powers
-
-faction_gla_shockwave_demo =
-   .description = GLA Demolition General
-      General Rodall "Demo" Juhziz prefers to wire up powerful explosives to defeat his enemies
-      Support powers: Scud Storm, General's Powers
-
-faction_gla_shockwave_scrap =
-   .description = GLA Salvage General
-      General Mohmar "Deathstrike" demands the use of salvaged weapon systems left on battlefield to defeat his enemies
-      Support powers: Scud Storm, General's Powers
-
-faction_gla_shockwave_toxin =
-   .description = GLA Toxin General
-      Dr. Thrax prefers to mix deadly toxins to defeat his enemies
-      Support powers: Scud Storm, General's Powers
-
 faction_gla_toxin =
    .description = GLA Toxin General
       Dr. Thrax prefers to mix deadly toxins to defeat his enemies
@@ -2899,22 +2039,6 @@ faction_randomcncgusa =
    .description = Random Faction
       A random USA faction from C&C Generals will be chosen when the game starts.
 
-faction_randomgsw =
-   .description = Random Faction
-      A random faction from Shockwave will be chosen when the game starts.
-
-faction_randomshwschina =
-   .description = Random Faction
-      A random China faction from Shockwave will be chosen when the game starts.
-
-faction_randomshwsgla =
-   .description = Random Faction
-      A random GLA faction from Shockwave will be chosen when the game starts.
-
-faction_randomshwsusa =
-   .description = Random Faction
-      A random USA faction from Shockwave will be chosen when the game starts.
-
 faction_usa =
    .description = USA
       The USA utilizes high tech weaponry and skill to defeat its enemies
@@ -2928,31 +2052,6 @@ faction_usa_air =
 faction_usa_laser =
    .description = USA Laser General
       "Pinpoint" Townes prefers to utilize cutting edge laser technology to defeat his enemies
-      Support powers: Particle Cannon, General's Powers
-
-faction_usa_shockwave =
-   .description = USA
-      USA Utilizes High Tech Weaponry and skill to defeat its enemies
-      Support powers: Particle Cannon, General's Powers
-
-faction_usa_shockwave_air =
-   .description = USA Airforce General
-      General Malcolm Ace Granger prefers to utilize the maximum airpower available to defeat his enemies
-      Support powers: Particle Cannon, General's Powers
-
-faction_usa_shockwave_armor =
-   .description = USA Armor General
-      General George D. Ironside prefers to utilize the heavy armor units and advanced defensive weapons to defeat his enemies.
-      Support powers: Nuclear Bomb, General's Powers
-
-faction_usa_shockwave_laser =
-   .description = USA Laser General
-      General "Pinpoint" Townes prefers to utilize cutting edge laser technology to defeat his enemies
-      Support powers: Particle Cannon, General's Powers
-
-faction_usa_shockwave_super =
-   .description = USA Superweapons General
-      General Alexis Alexander prefers to build heavy Base Defenses and build superweapons to defeat her enemies
       Support powers: Particle Cannon, General's Powers
 
 faction_usa_super =

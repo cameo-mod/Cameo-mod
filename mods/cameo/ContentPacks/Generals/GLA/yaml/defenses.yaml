@@ -63,7 +63,7 @@ gla_stingersite:
 		Footprint: xx xx
 		Dimensions: 2,2
 	Voiced:
-		VoiceSet: GLStingerSiteVoice
+		VoiceSet: Generals_GLStingerSiteVoice
 	SpawnActorOnDeath@hole:
 		Actor: gla_stingersite_hole
 	RenderSprites:
@@ -139,7 +139,7 @@ gla_tunnelnetwork:
 		IsPlayerPalette: true
 	Exit:
 	Voiced:
-		VoiceSet: GLTunnelNetworkVoice
+		VoiceSet: Generals_GLTunnelNetworkVoice
 	SpawnActorOnDeath@hole:
 		Actor: gla_tunnelnetwork_hole
 	RenderSprites:
@@ -470,6 +470,8 @@ gla_toxinnetwork:
 	Turreted:
 		Offset: 112, 116, 0
 		InitialFacing: 349
+	Voiced:
+		VoiceSet: Generals_GLTunnelNetworkVoice
 
 gla_tunnelnetwork:
 	FireWarheadsOnDeath@demolition:

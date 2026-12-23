@@ -772,7 +772,7 @@ usa_patriotmissaa:
 			Heavy: 50
 	Warhead@3Eff: CreateEffect
 		Explosions: med_explosion_air
-		ImpactSounds: kaboom25.aud
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 usa_burtonmg:
 	Inherits: ^LightMG
@@ -877,7 +877,7 @@ usa_avengerlaser:
 	Inherits: generals_apcgun_aa
 	ReloadDelay: 9
 	Range: 7680
-	Report: vpalwe2d.aud
+	Report: vavewe2a.wav, vavewe2b.wav
 	Projectile: LaserZap
 		Width: 60
 		HitAnim: laserfire
@@ -951,7 +951,7 @@ usa_raptormissileag:
 	ReloadDelay: 4
 	Range: 8192
 	MinRange: 2560
-	Report: vmigweaa.wav, vmigweab.wav
+	Report: generals_vmigweaa.wav, generals_vmigweab.wav
 	Projectile: Missile
 		Speed: 256
 		Inaccuracy: 128
@@ -970,7 +970,7 @@ usa_raptormissile_aa:
 	ReloadDelay: 4
 	Range: 8192
 	MinRange: 2560
-	Report: vmigweaa.wav, vmigweab.wav
+	Report: generals_vmigweaa.wav, generals_vmigweab.wav
 	Projectile: Missile
 		Speed: 384
 		CruiseAltitude: 2c0

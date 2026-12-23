@@ -131,7 +131,7 @@ gla_commandcenter:
 		ExitCell: 0,2
 		Facing: 135
 	Voiced:
-		VoiceSet: GLACommandCenterVoice
+		VoiceSet: Generals_GLACommandCenterVoice
 	GrantConditionOnPrerequisite@selected:
 		Condition: genselected
 		Prerequisites: glaselected
@@ -303,7 +303,7 @@ gla_supplystash:
 	GivesBuildableArea:
 		AreaTypes: building, cityi
 	Voiced:
-		VoiceSet: GLASupplyVoice
+		VoiceSet: Generals_GLASupplyVoice
 	SpawnActorOnDeath@hole:
 		Actor: gla_supplystash_hole
 	WithIdleOverlay@SMOKE:
@@ -394,7 +394,7 @@ gla_weaponsdealer:
 	Power:
 		Amount: 0
 	Voiced:
-		VoiceSet: GLAArmsDealerVoice
+		VoiceSet: Generals_GLAArmsDealerVoice
 	SpawnActorOnDeath@hole:
 		Actor: gla_weaponsdealer_hole
 	WithIdleOverlay@SMOKE:
@@ -474,7 +474,7 @@ gla_palace:
 	DetectCloaked:
 		Range: 2c0
 	Voiced:
-		VoiceSet: GLPalaceVoice
+		VoiceSet: Generals_GLPalaceVoice
 	Power:
 		Amount: 0
 	SpawnActorOnDeath@hole:
@@ -582,7 +582,7 @@ gla_scudstorm:
 	RenderRangeCircle:
 	SupportPowerChargeBar:
 	Voiced:
-		VoiceSet: GLSCUDStormVoice
+		VoiceSet: Generals_GLSCUDStormVoice
 	SpawnActorOnDeath@hole:
 		Actor: gla_scudstorm_hole
 	FireWarheadsOnDeath:
@@ -670,7 +670,7 @@ gla_blackmarket:
 	ProductionBar@Research:
 		ProductionType: Research
 	Voiced:
-		VoiceSet: GLBlackMarketVoice
+		VoiceSet: Generals_GLBlackMarketVoice
 	SpawnActorOnDeath@hole:
 		Actor: gla_blackmarket_hole
 	WithIdleOverlay@SMOKE:
@@ -2011,11 +2011,6 @@ gla_scudstorm:  # GLAScudStorm FactionBuilding.ini 10950, not POWERED
 gla_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	ProductionQueue:
 		LowPowerModifier: 160
-	FireWarheadsOnDeath@detonate:
-		Weapon: gla_terrorist_explosive
-		EmptyWeapon: gla_terrorist_explosive
-		DamageSource: Killer
-		RequiresCondition: gladeathbomb && demo-detonate && !chronobeamed
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -2038,16 +2033,11 @@ gla_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 		Types: SpyInfiltrate
 		Condition: sabotaged
 		Duration: 750
-	GrantConditionOnPrerequisite@demolition:
-		Condition: gladeathbomb
-		Prerequisites: gla_upgrade_demolition
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 0
 		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXSmall
-	KillsSelf@detonate:
-		RequiresCondition: demo-detonate
 	ProvidesPrerequisite@generals_menu_gla:
 		Prerequisite: generals_menu_gla
 	Targetable@gensabotage:
@@ -2056,10 +2046,6 @@ gla_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	TimedConditionBar@gensabotage:
 		Condition: sabotaged
 		Color: 0088FF
-	ToggleConditionOnOrder@detonate:
-		OrderName: GeneralsDetonate
-		Condition: demo-detonate
-		RequiresCondition: gladeathbomb
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud

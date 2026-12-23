@@ -218,7 +218,7 @@ GLARadarVanVoice:
 # tools/fix-attack-voice-slots.py, 2026-12-05 (A126). Retail source: ZeroHour Voice.ini HumveeVoiceAttackTOW (vhuma2a to vhuma2e here; vhula2a to vhula2c are Zero Hour clips not in the pack's bits); the object's VoiceAttackAir.
 USAHumveeVoice:
 	Voices:
-		AttackAir: vhuma2a, vhuma2b, vhuma2c, vhuma2d, vhuma2e
+		AttackAir: vhuma2a, vhuma2b, vhuma2c, vhuma2d, vhuma2e, vhula2a, vhula2b, vhula2c
 
 # tools/fix-avenger-paint-voice.py, 2026-12-06 (A14 left-out). Retail AmericaVehicle.ini 2467 to 2468: VoiceAttack = AvengerVoicePaint (vavepaa to e), VoiceAttackAir = AvengerVoiceAttack (vaveata to e).
 # Attack plays on a ground order (the designator), AttackAir on an air order (the laser armaments carry Voice: AttackAir in rules_avenger_voice.yaml).
@@ -618,6 +618,7 @@ CHLotusVoice:
 		DisableVehicleComplete: iblac2a
 		Fear: iblafea, iblafeb, iblafec, iblafed
 		GetHealed: iblamoa, iblamob, iblamoc, iblamod, iblamoe, iblamof
+		HackBuilding: iblahaa, iblahab, iblahac, iblahad, iblahae, iblahaf
 		HackVehicle: iblah2a, iblah2b, iblah2c, iblah2d, iblah2e
 		StealCashComplete: iblah3e
 		StealCashMode: iblamma, iblammb, iblammc
@@ -673,6 +674,7 @@ USABurtonVoice:
 		Poisoned: idiutoxa, idiutoxb, idiutoxc, idiutoxd, idiutoxe, idiutoxf, idiutoxg, idiutoxh
 		Fear: icolfea, icolfeb, icolfec, icolfed, icolfee
 		GetHealed: icolclb, icolmoa, icolmob, icolmoc, icolmod, icolmoe
+		PlantCharge: icola3a, icola3b, icola3c, icola3d, icola3e, icola3f
 
 USAPathfinderVoice:
 	Voices:
@@ -727,6 +729,7 @@ GenCHHackerVoiceDeath:
 		GetHealed: ihacmoa, ihacmob, ihacmoc, ihacmod, ihacmoe
 		Hack: ihacata, ihacatb, ihacatc, ihacatd, ihacate, ihacatf
 		HackMode: ihacmha, ihacmhb, ihacmhc
+		HackVehicle: ihasa2a, ihasa2b, ihasa2c
 		TaskComplete: ihaccoa
 
 GenTankHunterVoiceDeath:
@@ -789,6 +792,10 @@ GenUSARangerVoiceDeath:
 		GetHealed: iranmoa, iranmob, iranmoc, iranmod, iranmoe
 		Subdue: iransba, iransbb, iransbc, iransbd
 
+AngryMobVoice:
+	Voices:
+		Poisoned: idigtoxa, idigtoxb, idigtoxc, idigtoxd, idigtoxe, idigtoxf, idigtoxg, idigtoxh
+
 BattlemasterTankVoice:
 	Voices:
 		Crush: vbatcra, vbatcrb, vbatcrc
@@ -806,30 +813,6 @@ GenBuildingDamageVoice:
 		Select:
 		Action:
 
-GenCHHackerVoiceDeathNoAttack:
-	Voices:
-		Attack:
-		Select: ihacsea, ihacseb, ihacsec, ihacsed, ihacsee
-		Move: ihacmoa, ihacmob, ihacmoc, ihacmod, ihacmoe
-		Action: ihacmoa, ihacmob, ihacmoc, ihacmod, ihacmoe
-		Steal: ihaca2a, ihaca2b, ihaca2c
-		Deploy: ihacmha, ihacmhb, ihacmhc
-		DisableComplete: ihaccoa, ihaccob, ihaccoc, ihaccod
-		Feedback: ihacfea, ihacfeb, ihacfec, ihacfed
-		Die: ireddia, ireddib, ireddic, ireddid, ireddie, ireddif, ireddig, ireddih, ireddii, ireddij, ireddik, ireddil
-		Burned: idicfira, idicfirb, idicfirc, idicfird, idicfire, idicfirf, idicfirg, idicfirh
-		Zapped: ihacdia, ihacdib, ihacdic, ihacdid, ihacdie
-		Poisoned: idictoxa, idictoxb, idictoxc, idictoxd, idictoxe, idictoxf, idictoxg, idictoxh
-		Build: ihacsef
-		CaptureComplete: ihaccoa
-		Garrison: ihacmoa, ihacmob, ihacmoc, ihacmod, ihacmoe
-		HackInternet: ihaca2a, ihaca2b, ihaca2c
-		Fear: ihacfea, ihacfeb, ihacfec, ihacfed
-		TaskComplete: ihaccoa
-		GetHealed: ihacmoa, ihacmob, ihacmoc, ihacmod, ihacmoe
-		Hack: ihacata, ihacatb, ihacatc, ihacatd, ihacate, ihacatf
-		HackMode: ihacmha, ihacmhb, ihacmhc
-
 GenCHHelixVoice:
 	Voices:
 		Attack: vhelata, vhelatb, vhelatc, vhelate, vhelatf, vhelatg
@@ -838,29 +821,6 @@ GenCHHelixVoice:
 		Action: vhelmoa, vhelmob, vhelmoc, vhelmod, vhelmoe
 		Build: vhelath
 		Unload: vheluna, vhelunb, vhelunc
-
-GenCHLotusVoiceNoAttack:
-	Voices:
-		Capture: iblamba, iblambb, iblambc
-		Select: iblasea, iblaseb, iblasec, iblased, iblasee
-		Move: iblamoa, iblamob, iblamoc, iblamod, iblamoe, iblamof
-		Action: iblamoa, iblamob, iblamoc, iblamod, iblamoe, iblamof
-		Attack:
-		Feedback: iblafea, iblafeb, iblafec, iblafed
-		Die: ibladia, ibladib, ibladic, ibladid, ibladie
-		Burned: idicfira, idicfirb, idicfirc, idicfird, idicfire, idicfirf, idicfirg, idicfirh
-		Zapped: ibladia, ibladib, ibladic, ibladid, ibladie
-		Poisoned: idictoxa, idictoxb, idictoxc, idictoxd, idictoxe, idictoxf, idictoxg, idictoxh
-		Build: iblasef
-		CaptureComplete: iblacoa
-		StealCashMode: iblamma, iblammb, iblammc
-		StealCashOrder: iblah3a, iblah3d
-		StealCashComplete: iblah3e
-		Garrison: iblamoa, iblamob, iblamoc, iblamod, iblamoe, iblamof
-		Fear: iblafea, iblafeb, iblafec, iblafed
-		GetHealed: iblamoa, iblamob, iblamoc, iblamod, iblamoe, iblamof
-		DisableVehicleComplete: iblac2a
-		HackVehicle: iblah2a, iblah2b, iblah2c, iblah2d, iblah2e
 
 GenCHMiGVoice:
 	Voices:
@@ -988,6 +948,229 @@ GenUSAStealthFighterVoice:
 		GenAttackSilent:
 		Die: vstefaa, vstefab, vstefac
 		Eject: ipileja
+
+Generals_CHBunkerVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bbunsela
+		Action:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_CHGatlingCannonVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bgatsela
+		Action:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_CHInternetCenterVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bintsela
+		Action:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_CHMissileSiloVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bnumsela
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_CHNuclearReactorVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bnursela
+		Action:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_CHPropagandaCenterVoice:
+	Voices:
+		Select: generals_bprosela
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_CHSpeakerTowerVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bspesela, generals_bspeselb, generals_bspeselc
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_GLAArmsDealerVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bwagsela
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_GLACommandCenterVoice:
+	Voices:
+		Select: generals_bcmgsela
+		Action:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_GLASupplyVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bsugsela
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_GLBlackMarketVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bblasela
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_GLPalaceVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bpalsela
+		Action:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_GLSCUDStormVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bscusela
+		Action:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_GLStingerSiteVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bstisela
+		Action:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_GLTunnelNetworkVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_btunsela
+		Action:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_PRCAirfieldVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_baicsela
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_PRCBarracksVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bbacsela
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+		Action:
+
+Generals_PRCCommandCenterVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bcmcsela
+		Action:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_PRCSupplyVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bsucsela
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_PRCWarFactoryVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bwacsela
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_USAAirfieldVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_baiasela
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_USABarracksVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bbaasela
+		Action:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_USAColdFusionReactorVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bcolsela
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_USACommandCenterVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bcmasela
+		Action:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_USAFirebaseVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bfirsela
+		Action:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_USAParticleCannonVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bparsela
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_USASentryDroneVoiceNoCreate:
+	DefaultVariant: .wav
+	Voices:
+		Attack: generals_vsenmova, generals_vsenmovb, generals_vsenmovc
+		Select: generals_vsensela, generals_vsenselb, generals_vsenselc, generals_vsenseld
+		Move: generals_vsenmova, generals_vsenmovb, generals_vsenmovc
+		Action: generals_vsenmova, generals_vsenmovb, generals_vsenmovc
+		Build:
+		Enter:
+
+Generals_USAStrategyCenterVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bstrsela
+		Action:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+Generals_USASupplyDropVoice:
+	Voices:
+		Select: generals_bsupsela
+
+Generals_USAWarFactoryVoice:
+	DefaultVariant: .wav
+	Voices:
+		Select: generals_bwaasela
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
 TomahawkLauncherVoice:
 	Voices:

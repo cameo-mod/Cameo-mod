@@ -172,16 +172,15 @@ china_helixnuke:
 		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
 	Warhead@3Eff: CreateEffect
 		Explosions: nuke_small
-		ImpactSounds: kaboom22.aud
 		ImpactActors: false
 	Warhead@4EffWater: CreateEffect
 		Explosions: nuke_small
-		ImpactSounds: kaboom22.aud
 	Warhead@3Radiation: CreateTintedCells
 		Spread: 1c512
 		Falloff: 100, 66, 33
 		Level: 400
 		LayerName: genradiation
+	-Report:
 
 #####################################################
 # Battlemaster Weapons
@@ -426,7 +425,7 @@ china_migweapon:
 		InvalidTargets: FireImmune
 		Weapon: china_infernocannonc
 		Amount: 1
-	Report: vmigweaa.wav, vmigweab.wav
+	Report: generals_vmigweaa.wav, generals_vmigweab.wav
 
 
 china_migweaponblue:
@@ -447,7 +446,7 @@ china_migweaponblue:
 	Warhead@Shrapnel: FireShrapnel
 		InvalidTargets: FireImmune
 		Weapon: china_infernocannoncblue
-	Report: vmigweaa.wav, vmigweab.wav
+	Report: generals_vmigweaa.wav, generals_vmigweab.wav
 
 
 china_migweapon2:
@@ -644,6 +643,8 @@ china_infernocannonc:
 	Warhead@1Dam: TargetDamage
 	Projectile: InstantHit
 		Inaccuracy: 512
+	Warhead@Flame_Light:
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 
 china_infernocannonblue:
 	Inherits: china_infernocannon
@@ -672,6 +673,8 @@ china_infernocannoncblue:
 	Warhead@3Eff: CreateEffect
 		Image: generals_seq_explosion
 		Explosions: citywatersplash
+	Warhead@Flame_Light:
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 
 china_guardriflegarrison:
 	Inherits: ^GeneralsCopy_CHGuardRifle  # A143 row 26: was CHGuardRifle
@@ -1266,6 +1269,11 @@ china_emp_bomb:
 		Duration: 250
 		Range: 6144
 		ValidTargets: Ground, Air, Water
+	Warhead@flare: CreateEffect
+		Image: generals_seq_explosion
+		Explosions: generals_emp_flare
+		Delay: 54
+		ImpactActors: false
 
 china_minebomb:
 	ReloadDelay: 100
@@ -1314,6 +1322,7 @@ china_retaildeath_fx_chinavehiclenukecannondeathexplosion:
 china_mignuke:
 	Projectile: Missile
 		PointDefenseTypes: Missile
+	Report: generals_vmigweaa.wav, generals_vmigweab.wav
 
 china_tankhuntermissile:
 	Projectile: Missile
@@ -2194,6 +2203,12 @@ china_dragonflamerblue_gen:
 
 china_helixnuke:
 	Warhead@Glow: GeneralsGlowImpact
+	Warhead@Effect:
+		ImpactSounds: gexpnuka.wav
+	Warhead@EffectAir:
+		ImpactSounds: gexpnuka.wav
+	Warhead@EffectWater:
+		ImpactSounds: gexpnuka.wav
 
 china_infernocannon:
 	Warhead@Glow: GeneralsGlowImpact
@@ -2217,6 +2232,13 @@ china_flametankexplode_gendeath0:
 china_ra2kirovbomb_genwh:
 	Inherits: ^GeneralsCopy_RA2KirovBomb  # A143 row 26: was RA2KirovBomb
 	Warhead@Glow: GeneralsGlowImpact
+	Warhead@Effect:
+		ImpactSounds: gfiresta.wav
+	Warhead@EffectAir:
+		ImpactSounds: gfiresta.wav
+	Warhead@EffectWater:
+		ImpactSounds: gfiresta.wav
+	-Report:
 
 china_battlemastercannon:  # stock BattleMasterTankGun ARMOR_PIERCING
 	Warhead@1Dam:
@@ -3121,6 +3143,11 @@ china_bigatomicweapon:
 			GenQuadCannonArmor_Medium: 100
 			GenStructureArmorTough_Wood: 80
 			GenStructureArmor_Wood: 100
+	Warhead@latecloud: CreateEffect
+		Image: generals_seq_explosion
+		Explosions: generals_nuke_latecloud
+		Delay: 50
+		ImpactActors: false
 
 china_retaildeath_fx_supplytruckexplosiononefinal:
 	Range: 1c0

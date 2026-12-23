@@ -6543,7 +6543,7 @@
      "src": "inherited",
      "v": "1"
     },
-    "buildable": true,
+    "buildable": false,
     "design": {
      "class_anchor": null,
      "special": null,
@@ -6553,9 +6553,7 @@
     },
     "name": "actor_china_promotion_gattlingtanktraining.name",
     "prerequisites": [
-     "~china_tankgeneral",
-     "!china_promotion_gattlingtanktraining",
-     "rank1"
+     "~disabled"
     ],
     "queue": [
      "Promotions"
@@ -6809,7 +6807,7 @@
      "src": "inherited",
      "v": "1"
     },
-    "buildable": true,
+    "buildable": false,
     "design": {
      "class_anchor": null,
      "special": null,
@@ -6819,9 +6817,7 @@
     },
     "name": "actor_china_promotion_overlordtraining.name",
     "prerequisites": [
-     "~china_tankgeneral",
-     "!china_promotion_overlordtraining",
-     "rank1"
+     "~disabled"
     ],
     "queue": [
      "Promotions"
