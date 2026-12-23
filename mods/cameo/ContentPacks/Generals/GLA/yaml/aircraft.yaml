@@ -1,5 +1,5 @@
 gla_cargoplane_paradrop:
-	Inherits: ^GeneralsCopy_ra1_badger  # A143 row 26: was ra1_badger
+	Inherits: ^GeneralsCopy_ra1_badger  # was ra1_badger
 	-Health:
 	GeneralsHealth:
 		HP: 150000
@@ -87,9 +87,9 @@ gla_jetcargoplane:
 	GrantConditionOnDamageState@SmokeTrail:
 		Condition: enable-smoke
 
-# A143 row 26: ^GeneralsCopy_ra1_badger, the merged node of ra1_badger (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_ra1_badger, the merged node of ra1_badger (another theme's actor), so the pack does not inherit from that theme
 
-# Aircraft effects as retail (tools/fix-aircraft-effects.py, A53, 2026-11-22): afterburner flare at take-off, damage fire, black engine trails.
+# Aircraft effects as retail: afterburner flare at take-off, damage fire, black engine trails.
 gla_cargoplane_paradrop:
 	GrantConditionOnDamageState@JETFIRE:
 		Condition: jetfire
@@ -137,7 +137,7 @@ gla_cargoplane_paradrop:
 		EndColor: 000000
 		EndColorAlpha: 0
 
-# Kept support powers fly their stock planes (tools/fix-stock-planes.py, 2026-11-24, K: "Looks right, switch"); stock lines in the tool's docstring.
+# Kept support powers fly their stock planes
 gla_jetcargoplane:
 	RenderSprites:
 		Image: gla_jetcargoplane
@@ -229,13 +229,15 @@ gla_jetcargoplane:
 
 gla_cargoplane_paradrop:
 	FireWarheadsOnDeath:
-		EmptyWeapon: generals_heliexplode_genwh
-		Weapon: generals_heliexplode_genwh
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
 	FireWarheadsOnDeath@2:
-		Weapon: generals_unitexplode_genwh
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AmbientSound@planeengine:
 		SoundFiles: v130lo2a.wav, v130lo2b.wav
-		Volume: 0.8
+		Volume: 1
 	ParaDrop:
 		ChuteSound: gparacha.wav
 
@@ -247,13 +249,15 @@ gla_jetcargoplane:
 	Armament@Purple:
 		Weapon: gla_toxinbombpurple_genwh
 	FireWarheadsOnDeath:
-		EmptyWeapon: generals_heliexplode_genwh
-		Weapon: generals_heliexplode_genwh
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
 	FireWarheadsOnDeath@2:
-		Weapon: generals_unitexplode_genwh
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AmbientSound@planeengine:
 		SoundFiles: v130lo2a.wav, v130lo2b.wav
-		Volume: 0.8
+		Volume: 1
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud

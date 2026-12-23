@@ -11,17 +11,17 @@ china_battleship:
 	Selectable:
 		Bounds: 1830, 1220
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
 
-# ---- merged from shockwave.yaml by tools/merge-dormant-monoliths.py ----
+# merged from shockwave.yaml ----
 
 china_battleship:
 	AmbientSound@retailloop:
 		SoundFiles: vbshlo2a.wav, vbshlo2b.wav, vbshlo2c.wav
-		Volume: 0.6
+		Volume: 0.51
 
 china_battleship:
 	Selectable:
@@ -77,6 +77,34 @@ china_battleship:  # stock InvulnerableArmor
 china_battleship:
 	Voiced:
 		VoiceSet: USABattleshipVoice
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -91,4 +119,10 @@ china_battleship:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	GeneralsTurretMoveLoop@turretloop:
+		Volume: 0.26
+	Turreted@PRIMARY:
+		PauseOnCondition: disabled
+	Turreted@SECONDARY:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:

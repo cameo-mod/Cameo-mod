@@ -1,4 +1,4 @@
-# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's sequences/misc.yaml. Do not edit; rebuilt on every port.
+# master-port overlay: text copied from the base mod's sequences/misc.yaml. Do not edit; rebuilt on every port.
 # Generals variant of the shared sprite image.
 generals_seq_explosion:
 	Inherits: explosion

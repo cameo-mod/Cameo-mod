@@ -139,7 +139,6 @@
       "pricing": true,
       "range": "3925",
       "reloaddelay": "5",
-      "requires": "!bombaddon",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
        "^HeavyMG"
@@ -391,7 +390,7 @@
       "design_weapon_class": 1.25,
       "pricing": true,
       "range": "2500",
-      "reloaddelay": "50",
+      "reloaddelay": "300",
       "requires": "bombaddon && !china_nukegeneral && !flameupgrade",
       "slot": "Armament@BOMB",
       "versus_templates": [
@@ -418,7 +417,7 @@
       "design_weapon_class": 1.25,
       "pricing": true,
       "range": "2500",
-      "reloaddelay": "50",
+      "reloaddelay": "300",
       "requires": "bombaddon && china_nukegeneral",
       "slot": "Armament@NUKE",
       "versus_templates": [
@@ -445,7 +444,7 @@
       "design_weapon_class": 1.25,
       "pricing": true,
       "range": "2500",
-      "reloaddelay": "50",
+      "reloaddelay": "300",
       "requires": "bombaddon && !china_nukegeneral && flameupgrade",
       "slot": "Armament@BOMBBlack",
       "versus_templates": [
@@ -868,7 +867,6 @@
       "pricing": true,
       "range": "3925",
       "reloaddelay": "5",
-      "requires": "!bombaddon",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
        "^HeavyMG"
@@ -1120,7 +1118,7 @@
       "design_weapon_class": 1.25,
       "pricing": true,
       "range": "2500",
-      "reloaddelay": "50",
+      "reloaddelay": "300",
       "requires": "bombaddon && !china_nukegeneral && !flameupgrade",
       "slot": "Armament@BOMB",
       "versus_templates": [
@@ -1147,7 +1145,7 @@
       "design_weapon_class": 1.25,
       "pricing": true,
       "range": "2500",
-      "reloaddelay": "50",
+      "reloaddelay": "300",
       "requires": "bombaddon && china_nukegeneral",
       "slot": "Armament@NUKE",
       "versus_templates": [
@@ -1174,7 +1172,7 @@
       "design_weapon_class": 1.25,
       "pricing": true,
       "range": "2500",
-      "reloaddelay": "50",
+      "reloaddelay": "300",
       "requires": "bombaddon && !china_nukegeneral && flameupgrade",
       "slot": "Armament@BOMBBlack",
       "versus_templates": [
@@ -8518,7 +8516,11 @@
     "buildable": false,
     "cargo_capacity": {
      "src": "inherited",
-     "v": "1"
+     "v": "2"
+    },
+    "cargo_pause": {
+     "src": "inherited",
+     "v": "cycle-toppled"
     },
     "cargo_types": {
      "src": "inherited",
@@ -8776,7 +8778,7 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "2000",
+        "damage": "0",
         "falloff": "100, 90, 78, 60, 0",
         "spread": "200",
         "tag": "Flame_Light",
@@ -8827,7 +8829,7 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "2000",
+        "damage": "0",
         "falloff": "100, 90, 78, 60, 0",
         "spread": "200",
         "tag": "Flame_Light",
@@ -8927,7 +8929,7 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "2000",
+        "damage": "0",
         "falloff": "100, 90, 78, 60, 0",
         "spread": "200",
         "tag": "Flame_Light",
@@ -9858,7 +9860,7 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "2000",
+        "damage": "0",
         "falloff": "100, 90, 78, 60, 0",
         "spread": "200",
         "tag": "Flame_Light",
@@ -9909,7 +9911,7 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "2000",
+        "damage": "0",
         "falloff": "100, 90, 78, 60, 0",
         "spread": "200",
         "tag": "Flame_Light",
@@ -10009,7 +10011,7 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "2000",
+        "damage": "0",
         "falloff": "100, 90, 78, 60, 0",
         "spread": "200",
         "tag": "Flame_Light",

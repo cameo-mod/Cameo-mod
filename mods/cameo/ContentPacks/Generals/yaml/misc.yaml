@@ -203,7 +203,7 @@ World:
 		SupportActors: china_ranger, china_ranger, china_leangtankhunter, china_leanggattlingtank, china_leangdragontank, china_paladintank, china_paladintank, china_avenger
 
 Player:
-	# A154 step 2 (tools/set-generals-bot-step2.py, 2026-12-10): the original's rank-1 promotion point.
+	# the original's rank-1 promotion point.
 	GeneralsRankOnePoint:
 		Factions: usa, usaair, usalsr, usasuper, china, chinainf, chinatnk, chinaatom, gla, glatoxin, glademo, glacamo
 		Options: default
@@ -217,7 +217,7 @@ Player:
 		Prerequisite: rank5
 		RequiresCondition: generalsrank5
 		Factions: usa, usaair, usalsr, usasuper, china, chinainf, chinatnk, chinaatom, gla, glatoxin, glademo, glacamo
-	# A154 rank variants v2 (tools/a154-bots/set-generals-rank-variants-v2-2026-12-11.py, 2026-12-11): stock Science.ini rank per general (carpet bombing rank5 for the Tank General only, rank3 for the other China generals; GPS Scrambler rank5 except the Stealth General rank3).
+	# rank variants v2: stock Science.ini rank per general (carpet bombing rank5 for the Tank General only, rank3 for the other China generals; GPS Scrambler rank5 except the Stealth General rank3).
 	ProvidesPrerequisite@carpetbomb5:
 		Prerequisite: rank_carpetbomb
 		RequiresCondition: generalsrank5

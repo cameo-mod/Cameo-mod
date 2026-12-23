@@ -79,7 +79,7 @@ gla_crate:
 	WithCrateBody:
 		XmasImages: gla_crate
 
-# Stock crate ground ring (tools/fix-crate-decal.py, A72, 2026-11-24): CreateCrateDie.cpp 244 TERRAIN_DECAL_CRATE, texture EXJunkCrate (W3DModelDraw.cpp 286), size 2.5 x radius 12 (CreateCrateDie.cpp 245-246, Crate.ini 214).
+# Stock crate ground ring: CreateCrateDie.cpp 244 TERRAIN_DECAL_CRATE, texture EXJunkCrate (W3DModelDraw.cpp 286), size 2.5 x radius 12 (CreateCrateDie.cpp 245-246, Crate.ini 214).
 gla_scrapcrate:
 	WithIdleOverlay@crateDecal:
 		Image: gla_cratedecal
@@ -248,8 +248,8 @@ gla_scudlauncher_missile:
 
 gla_scudlauncher_missile:
 	FireWarheadsOnDeath:
-		EmptyWeapon: generals_heliexplode_genwh
-		Weapon: generals_heliexplode_genwh
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
 	GrantConditionOnPrerequisite@aprockets:
 		Condition: rocketupgrade
 		Prerequisites: gla_upgrade_armorpiercingrockets
@@ -263,8 +263,8 @@ gla_scudlauncher_missile:
 
 gla_scudlauncher_missiletox:
 	FireWarheadsOnDeath:
-		EmptyWeapon: generals_heliexplode_genwh
-		Weapon: generals_heliexplode_genwh
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
 	GrantConditionOnPrerequisite@anthraxbeta:
 		Condition: antraxbetaupgrade
 		Prerequisites: gla_upgrade_anthraxbeta
@@ -318,6 +318,30 @@ gla_sneakattacktunnel:
 		LocalCenterOffset: -1024, -512, 0
 	Voiced:
 		VoiceSet: Generals_GLTunnelNetworkVoice
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: (!lowpower) && !disabled
+	Turreted:
+		PauseOnCondition: disabled
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+	FireWarheadsOnDeath@demolition:
+		Weapon: GLBlast1222_Destroyed
+		EmptyWeapon: GLBlast1222_Destroyed
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
+	AmbientSound@underconstruction:
+		Volume: 0.82
+	GeneralsLoopEnds@underconstruction:
+		Volume: 0.82
+	ActorLostNotification:
+		Notification: GenZHSilent
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
 
 gla_sneakattacktunnelstart:
 	Inherits: gla_sneakattacktunnel
@@ -337,3 +361,27 @@ gla_sneakattacktunnelstart:
 		LocalCenterOffset: -1024, -512, 0
 	Voiced:
 		VoiceSet: Generals_GLTunnelNetworkVoice
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: (!lowpower) && !disabled
+	Turreted:
+		PauseOnCondition: disabled
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+	FireWarheadsOnDeath@demolition:
+		Weapon: GLBlast1222_Destroyed
+		EmptyWeapon: GLBlast1222_Destroyed
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
+	AmbientSound@underconstruction:
+		Volume: 0.82
+	GeneralsLoopEnds@underconstruction:
+		Volume: 0.82
+	ActorLostNotification:
+		Notification: GenZHSilent
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm

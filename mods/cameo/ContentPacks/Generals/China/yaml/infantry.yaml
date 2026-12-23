@@ -64,7 +64,7 @@ china_redguard:
 			1600: rank-veteran
 		LevelUpNotification: LevelUpRA2
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 	RevealsShroud:
@@ -121,14 +121,14 @@ china_minigunner:
 	RenderSprites:
 		PlayerPalette: generals
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 	RevealsShroud:
 		Range: 4096
 
 china_tankhunter:
-	Inherits: ^GeneralsCopy_E3  # A143 row 26: was E3
+	Inherits: ^GeneralsCopy_E3  # was E3
 	Inherits@barracksheal: ^GeneralsBarracksHealing
 	Inherits@faerie: ^GeneralsFaerieFire
 	Inherits@horde: ^HordeBonus
@@ -215,7 +215,7 @@ china_tankhunter:
 	-DamageMultiplier@td_gdi_upgrade_cuttingedgeequipment:
 	-GrantConditionOnPrerequisite@td_gdi_upgrade_cuttingedgeequipment:
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 	RevealsShroud:
@@ -366,7 +366,7 @@ china_hacker:
 	RenderSprites:
 		PlayerPalette: generals
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
@@ -515,7 +515,7 @@ china_blacklotus:
 	RenderSprites:
 		PlayerPalette: generals
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 	RevealsShroud:
@@ -698,7 +698,7 @@ china_cinder_comingsoon:
 	RenderSprites:
 		Image: china_blacklotus
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
@@ -721,7 +721,7 @@ china_ironjaw_comingsoon:
 	RenderSprites:
 		Image: china_blacklotus
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
@@ -744,7 +744,7 @@ china_redbanner_comingsoon:
 	RenderSprites:
 		Image: china_blacklotus
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
@@ -768,7 +768,7 @@ china_tankhunter:
 	GainsExperience:
 		LevelUpNotification: GenUnitPromoted
 
-# Retail stealth on and off sounds in the engine's Cloak trait (tools/wire-retail-cloak-sounds.py, A14, D100).
+# Retail stealth on and off sounds in the engine's Cloak trait.
 china_blacklotus:
 	Cloak@TDcloak:
 		CloakSound: gstealon.wav
@@ -867,7 +867,7 @@ china_tankhunter:
 	TakeCover:
 		RequiresCondition: false
 
-# Retail wounded stance is the REALLYDAMAGED art, so infantry show it at 35 percent (tools/fix-generals-health.py, D131, 2026-11-19).
+# Retail wounded stance is the REALLYDAMAGED art, so infantry show it at 35 percent.
 china_blacklotus:
 	GeneralsHealth:
 		DamagedPercent: 35
@@ -956,7 +956,7 @@ china_tankhunter:
 	Armament@GARRISONED:
 		Weapon: china_tankhuntermissile  # was china_tankhuntermissileg
 
-# Stock InfantryDustTrails (tools/fix-infantry-dust.py, A70, 2026-11-24): ParticleSysBone None InfantryDustTrails while MOVING (ChinaInfantry.ini 480 and the other infantry), ParticleSystem.ini 5159-5205.
+# Stock InfantryDustTrails: ParticleSysBone None InfantryDustTrails while MOVING (ChinaInfantry.ini 480 and the other infantry), ParticleSystem.ini 5159-5205.
 china_blacklotus:
 	LeavesTrails@DUST:
 		Image: generals_infdust
@@ -1065,7 +1065,7 @@ china_tankhunter:
 		SpawnAtLastPosition: False
 		Type: CenterPosition
 
-# Stock has no AutoHealBehavior on these objects (tools/fix-selfheal-retail.py, 2026-11-26): the CA self-heal is removed; children inherit the removal.
+# Stock has no AutoHealBehavior on these objects: the CA self-heal is removed; children inherit the removal.
 china_tankhunter:
 	-ChangesHealth@SelfHealing:
 
@@ -1118,7 +1118,7 @@ china_minigunner:
 		Modifier: 34
 		RequiresCondition: contfire >= 2
 
-# tools/fix-officer-retail-report-r24.py, 2026-12-05. china_officer's two armaments fire the weapon above.
+# china_officer's two armaments fire the weapon above.
 china_blacklotus:
 	AnnounceOnSeen:
 		Notification: GenEnemyBlackLotusDetected
@@ -2019,6 +2019,8 @@ china_cinder_comingsoon:
 		Position: BottomLeft
 		Margin: 4,4
 		Scale: 0.271
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -2087,6 +2089,8 @@ china_ironjaw_comingsoon:
 		Position: BottomLeft
 		Margin: 4,4
 		Scale: 0.271
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -2215,6 +2219,8 @@ china_redbanner_comingsoon:
 		Position: BottomLeft
 		Margin: 4,4
 		Scale: 0.271
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -2274,8 +2280,8 @@ china_tankhunter:
 
 china_jarmenkell:
 	FireWarheadsOnDeath@demolition:
-		EmptyWeapon: gla_demolitionexplode_genwh
-		Weapon: gla_demolitionexplode_genwh
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
 
 china_blacklotus:  # stock HumanArmor
 	Armor@gen:
@@ -2569,6 +2575,8 @@ china_blacklotus:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AmbientSound@lotusprep:
 		SoundFiles: ihaclo2a.aud, ihaclo2b.aud, ihaclo2c.aud
 		Volume: 0.5
@@ -2665,6 +2673,8 @@ china_colonelburton:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	Armament@c4:
 		Voice: PlantCharge
 	GarrisonPassenger:
@@ -2731,10 +2741,15 @@ china_jarmenkell:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	Armament@GARRISONED2:
 		Voice: SnipePilot
 	Armament@VEHICLE:
 		Voice: SnipePilot
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GarrisonPassenger:
 		HealVoice: GetHealed
 		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
@@ -2782,6 +2797,8 @@ china_leangblacklotus:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AmbientSound@lotusprep:
 		SoundFiles: ihaclo2a.aud, ihaclo2b.aud, ihaclo2c.aud
 		Volume: 0.5
@@ -2853,6 +2870,8 @@ china_minigunner:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	FirepowerMultiplier@china_upgrade_chainguns:
 		RequiresCondition: gunsupgrade
 		Modifier: 125
@@ -2903,6 +2922,8 @@ china_pathfinder:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GarrisonPassenger:
 		HealVoice: GetHealed
 		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
@@ -2954,6 +2975,8 @@ china_ranger:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	Armament@GRENADE:
 		RequiresCondition: usa_upgrade_flashbanggrenades && ranger-flashbang
 	Armament@PRIMARY:
@@ -3017,6 +3040,8 @@ china_hacker:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AmbientSound@cashping:
 		SoundFiles: ihaccasa.wav, ihaccasb.wav
 		Delay: 60
@@ -3141,6 +3166,8 @@ china_leanghacker:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	FireArmamentAtPositionPower@hackbuilding:
 		IconImage: generals_seq_icon
 		Icons:
@@ -3198,6 +3225,8 @@ china_redguard:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GeneralsEventVoices:
 		FearVoice: Fear
 	GeneralsTunnelSounds:
@@ -3231,6 +3260,8 @@ china_leangtankhunter:
 	Voiced:
 		VoiceSet: GenTankHunterVoiceDeath
 		RequiresCondition: !deployed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AttackFrontal:
 		Voice: GenAttackSilent
 	GarrisonPassenger:
@@ -3275,6 +3306,8 @@ china_tankhunter:
 	Voiced:
 		VoiceSet: GenTankHunterVoiceDeath
 		RequiresCondition: !deployed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AttackFrontal:
 		Voice: GenAttackSilent
 	GeneralsAttackAirVoice:

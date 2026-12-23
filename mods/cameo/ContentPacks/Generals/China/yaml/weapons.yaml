@@ -164,7 +164,7 @@ china_helixmg:
 			Concrete: 50
 
 china_helixnuke:
-	Inherits: ^GeneralsCopy_RA2KirovBomb  # A143 row 26: was RA2KirovBomb
+	Inherits: ^GeneralsCopy_RA2KirovBomb  # was RA2KirovBomb
 	Warhead@1Dam: SpreadDamage
 		Spread: 1c0
 		Versus:
@@ -291,7 +291,7 @@ china_battlemastercannonnuclear:
 		LayerName: genradiation
 
 china_dragonflamer:
-	Inherits: ^GeneralsCopy_Flamer  # A143 row 26: was Flamer
+	Inherits: ^GeneralsCopy_Flamer  # was Flamer
 	Burst: 8
 	ReloadDelay: 45
 	BurstDelays: 4
@@ -327,7 +327,7 @@ china_dragonflamer:
 
 
 china_dragonflamerblue:
-	Inherits: ^GeneralsCopy_Flamer  # A143 row 26: was Flamer
+	Inherits: ^GeneralsCopy_Flamer  # was Flamer
 	Burst: 8
 	ReloadDelay: 20
 	BurstDelays: 4
@@ -581,7 +581,7 @@ china_superlotuscharge:
 	InvalidTargets: Mine
 
 china_lotuscontrol:
-	Inherits: ^GeneralsCopy_RA2MindControl  # A143 row 26: was RA2MindControl
+	Inherits: ^GeneralsCopy_RA2MindControl  # was RA2MindControl
 	ReloadDelay: 120
 	Report: ucapture.aud
 	ValidTargets: MindControlStructure
@@ -636,7 +636,7 @@ china_infernocannon:
 		Amount: 1
 
 china_infernocannonc:
-	Inherits: ^GeneralsCopy_Flamer  # A143 row 26: was Flamer
+	Inherits: ^GeneralsCopy_Flamer  # was Flamer
 	Inherits@Rad: CHFlameRadiation
 	Burst: 1
 	Range: 1536
@@ -663,7 +663,7 @@ china_infernocannonblue:
 		Amount: 2
 
 china_infernocannoncblue:
-	Inherits: ^GeneralsCopy_Flamer  # A143 row 26: was Flamer
+	Inherits: ^GeneralsCopy_Flamer  # was Flamer
 	Inherits@Rad: china_flameradiationb
 	Burst: 1
 	Range: 1536
@@ -677,7 +677,7 @@ china_infernocannoncblue:
 		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 
 china_guardriflegarrison:
-	Inherits: ^GeneralsCopy_CHGuardRifle  # A143 row 26: was CHGuardRifle
+	Inherits: ^GeneralsCopy_CHGuardRifle  # was CHGuardRifle
 
 
 	# ZH parity: no air targeting
@@ -958,7 +958,7 @@ china_badger:
 
 
 china_guardrifle:
-	Inherits: ^GeneralsCopy_CHGuardRifle  # A143 row 26: was CHGuardRifle
+	Inherits: ^GeneralsCopy_CHGuardRifle  # was CHGuardRifle
 	# ZH parity fork: redguard rifle cannot target air
 	Warhead@Bullet_Medium_Flat:
 		ValidTargets: Ground, Water
@@ -967,7 +967,7 @@ china_guardrifle:
 	Warhead@Concrete:
 		ValidTargets: Ground, Water
 
-# D33-ARMOR-OVERRIDES begin: retail Versus percentages for weapons defined upstream (tools/fix-armor-overrides.py)
+# ARMOR-OVERRIDES begin: retail Versus percentages for weapons defined upstream
 china_battlemastercannon:
 	Warhead@1Dam: SpreadDamage
 		Versus:
@@ -983,15 +983,15 @@ china_gattlingturret:
 		Versus:
 			Medium: 10
 			Heavy: 10
-# D33-ARMOR-OVERRIDES end
+# ARMOR-OVERRIDES end
 
-# D37-AUDIO-OVERRIDES begin: retail fire sounds for weapons defined upstream (tools/wire-weapon-fire-sounds.py)
+# AUDIO-OVERRIDES begin: retail fire sounds for weapons defined upstream
 generals_genawp:
 	Report: ijarwe1a.wav
-# D37-AUDIO-OVERRIDES end
+# AUDIO-OVERRIDES end
 
 
-# A143 row 26: copy of RA2KirovBomb (another theme's weapon), so the pack does not name it
+# copy of RA2KirovBomb (another theme's weapon), so the pack does not name it
 generals_ra2kirovbomb:
 	ValidTargets: Ground, Water
 	ReloadDelay: 50
@@ -1130,7 +1130,7 @@ generals_ra2kirovbomb:
 		IsPlayerPalette: true
 		Shadow: True
 
-# A143 row 26: ^GeneralsCopy_tpl_Effect_Clsn_VeryLarge_RA2, the merged node of ^Effect_Clsn_VeryLarge_RA2 (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_Effect_Clsn_VeryLarge_RA2, the merged node of ^Effect_Clsn_VeryLarge_RA2 (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_tpl_Effect_Clsn_VeryLarge_RA2:
 	Inherits: ^Effect_MissileAP_Heavy
 	Warhead@Effect: CreateEffect
@@ -1145,7 +1145,7 @@ generals_ra2kirovbomb:
 		ValidTargets: Water, Underwater
 		InvalidTargets: Ship, Structure, Bridge
 
-# A143 row 26: ^GeneralsCopy_RA2KirovBomb, the merged node of RA2KirovBomb (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_RA2KirovBomb, the merged node of RA2KirovBomb (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_RA2KirovBomb:
 	Inherits@wh: ^Warhead_Demolition_Heavy
 	Inherits@fx: ^GeneralsCopy_tpl_Effect_Clsn_VeryLarge_RA2
@@ -1165,7 +1165,7 @@ generals_ra2kirovbomb:
 		Damage: 80000
 		Spread: 800
 
-# A143 row 26: ^GeneralsCopy_Flamer, the merged node of Flamer (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_Flamer, the merged node of Flamer (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_Flamer:
 	Inherits@wh: ^Warhead_Flame_Light
 	Inherits@proj: ^Projectile_Flame_Light
@@ -1184,7 +1184,7 @@ generals_ra2kirovbomb:
 	Warhead@Flame_Light:
 		Damage: 2000
 
-# A143 row 26: ^GeneralsCopy_RA2MindControl, the merged node of RA2MindControl (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_RA2MindControl, the merged node of RA2MindControl (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_RA2MindControl:
 	ReloadDelay: 75
 	Report: iyurat1a.wav
@@ -1196,7 +1196,7 @@ generals_ra2kirovbomb:
 	Warhead@1Dam: TargetDamage
 		Damage: 0
 
-# Retail impact sounds for Generals weapons that played another game's clip (tools/wire-retail-impact-sounds.py, A14, D78).
+# Retail impact sounds for Generals weapons that played another game's clip.
 # Every warhead with ImpactSounds gets the retail clips; the template warheads are exclusive by target type (ground, water, air).
 china_battlemastercannon:
 	Warhead@3Eff:
@@ -1242,7 +1242,7 @@ china_superlotusdisable:
 china_superlotuscharge:
 	Range: 12288
 
-# tools/fix-officer-retail-report-r24.py, 2026-12-05. The China officer plays retail's RedGuardWeapon clips (ChinaOfficerMachineGun FireSound); the clip list only, nothing else of the weapon changes.
+# The China officer plays retail's RedGuardWeapon clips (ChinaOfficerMachineGun FireSound); the clip list only, nothing else of the weapon changes.
 china_emp_bomb:
 	ReloadDelay: 800
 	Range: 1024
@@ -1557,7 +1557,7 @@ china_nukecannon:	# stock NukeCannonGun
 	Warhead@1Dam:
 		Damage: 48000
 
-china_tankhunterbomb_gen:	# stock TNTDetonationWeapon (damage and Versus only, tools/a93_explicit_pairs.py)
+china_tankhunterbomb_gen:	# stock TNTDetonationWeapon (damage and Versus only)
 	Inherits: china_tankhunterbomb
 	-Warhead@Demolition_Heavy_Flat:
 	-Warhead@Concrete:
@@ -1606,11 +1606,11 @@ china_guardrifle:	# stock RedguardMachineGun
 			None: 100
 			Wood: 50
 
-china_tankhunterattach1:	# carrier pointed at the Generals copy (tools/a93_explicit_pairs.py)
+china_tankhunterattach1:	# carrier pointed at the Generals copy
 	Warhead@1:
 		Weapon: china_tankhunterbomb_gen
 
-china_tankhunterattach2:	# carrier pointed at the Generals copy (tools/a93_explicit_pairs.py)
+china_tankhunterattach2:	# carrier pointed at the Generals copy
 	Warhead@1:
 		Weapon: china_tankhunterbomb_gen
 
@@ -2203,6 +2203,7 @@ china_dragonflamerblue_gen:
 
 china_helixnuke:
 	Warhead@Glow: GeneralsGlowImpact
+	ReloadDelay: 300
 	Warhead@Effect:
 		ImpactSounds: gexpnuka.wav
 	Warhead@EffectAir:
@@ -2230,14 +2231,20 @@ china_flametankexplode_gendeath0:
 	Warhead@Glow: GeneralsGlowImpact
 
 china_ra2kirovbomb_genwh:
-	Inherits: ^GeneralsCopy_RA2KirovBomb  # A143 row 26: was RA2KirovBomb
+	Inherits: ^GeneralsCopy_RA2KirovBomb  # was RA2KirovBomb
 	Warhead@Glow: GeneralsGlowImpact
+	ReloadDelay: 300
 	Warhead@Effect:
 		ImpactSounds: gfiresta.wav
 	Warhead@EffectAir:
 		ImpactSounds: gfiresta.wav
 	Warhead@EffectWater:
 		ImpactSounds: gfiresta.wav
+	Warhead@Firestorm: GeneralsHistoricBonus
+		Weapon: CHFirestorm
+		Key: RA2KirovBomb_GenWH
+		Count: 1
+		ValidTargets: Ground, Water, Air
 	-Report:
 
 china_battlemastercannon:  # stock BattleMasterTankGun ARMOR_PIERCING

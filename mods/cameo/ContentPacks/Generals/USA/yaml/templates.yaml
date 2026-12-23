@@ -17,7 +17,7 @@
 	ActorStatValues:
 		Upgrades: ra2_soviets_upgrade_kirovarmorplatings
 
-# A143 row 26: ^GeneralsCopy_tpl_RA2SovietsRadShells, the merged node of ^RA2SovietsRadShells (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_RA2SovietsRadShells, the merged node of ^RA2SovietsRadShells (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_tpl_RA2SovietsRadShells:
 	GrantConditionOnPrerequisite@ra2_soviets_doctrine_nuclearmunitions:
@@ -29,7 +29,7 @@
 	ActorStatValues:
 		Upgrades: ra2_soviets_doctrine_nuclearmunitions
 
-# A143 row 26: ^GeneralsCopy_tpl_RA2SovietsFireShells, the merged node of ^RA2SovietsFireShells (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_RA2SovietsFireShells, the merged node of ^RA2SovietsFireShells (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_tpl_RA2SovietsFireShells:
 	GrantConditionOnPrerequisite@ra2_soviets_doctrine_firemunitions:
@@ -38,7 +38,7 @@
 	ActorStatValues:
 		Upgrades: ra2_soviets_doctrine_firemunitions
 
-# A143 row 26: ^GeneralsCopy_tpl_RA2SovietsTeslaShells, the merged node of ^RA2SovietsTeslaShells (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_RA2SovietsTeslaShells, the merged node of ^RA2SovietsTeslaShells (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_tpl_RA2SovietsTeslaShells:
 	GrantConditionOnPrerequisite@ra2_soviets_doctrine_teslamunitions:
@@ -47,7 +47,7 @@
 	ActorStatValues:
 		Upgrades: ra2_soviets_doctrine_teslamunitions
 
-# A143 row 26: ^GeneralsCopy_tpl_RA2SovietsArmorPlatings, the merged node of ^RA2SovietsArmorPlatings (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_RA2SovietsArmorPlatings, the merged node of ^RA2SovietsArmorPlatings (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_tpl_RA2SovietsArmorPlatings:
 	SpeedMultiplier@ra2_soviets_doctrine_heavyarmorplatings:
@@ -62,7 +62,7 @@
 	ActorStatValues:
 		Upgrades: ra2_soviets_doctrine_heavyarmorplatings
 
-# A143 row 26: ^GeneralsCopy_tpl_RA2SovietsReactiveArmor, the merged node of ^RA2SovietsReactiveArmor (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_RA2SovietsReactiveArmor, the merged node of ^RA2SovietsReactiveArmor (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_tpl_RA2SovietsReactiveArmor:
 	Armor@HAZMAT:
@@ -91,7 +91,7 @@
 	ActorStatValues:
 		Upgrades: ra2_soviets_doctrine_reactivearmor
 
-# A143 row 26: ^GeneralsCopy_tpl_RA2SovietsTeslaDischargeArmor, the merged node of ^RA2SovietsTeslaDischargeArmor (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_RA2SovietsTeslaDischargeArmor, the merged node of ^RA2SovietsTeslaDischargeArmor (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_tpl_RA2SovietsTeslaDischargeArmor:
 	Inherits@EnemyInProximity: ^EnemyInProximity
@@ -138,7 +138,7 @@
 	ActorStatValues:
 		Upgrades: ra2_soviets_doctrine_tesladischargearmor
 
-# A143 row 26: ^GeneralsCopy_ra2v3rocket, the merged node of ra2v3rocket (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_ra2v3rocket, the merged node of ra2v3rocket (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_ra2v3rocket:
 	Inherits: ^ShootableMissile
@@ -288,7 +288,7 @@
 		RequiresCondition: moving
 		Interval: 15
 
-# D67-BARRACKS-HEAL begin (tools/add-barracks-healing.py)
+# BARRACKS-HEAL begin
 
 ^GeneralsBarracksHealing:
 	Passenger:
@@ -302,7 +302,7 @@
 		Delay: 3
 		StartIfBelow: 100
 		RequiresCondition: barracksheal
-# D67-BARRACKS-HEAL end
+# BARRACKS-HEAL end
 
 ^GeneralsChinaSupportPowers:
 	AirstrikePower@EMP:
@@ -469,7 +469,7 @@
 		Descriptions:
 			1: Reveal target area. Spot hidden units\n\nCountdown Timer: 1:00
 
-# Retail special power sounds (tools/wire-retail-power-sounds.py, A14, D82): InitiateSound is LaunchSound, InitiateAtLocationSound is IncomingSound.
+# Retail special power sounds: InitiateSound is LaunchSound, InitiateAtLocationSound is IncomingSound.
 ^EmergencyRepairPower:
 	GrantExternalConditionPower@EmergencyRepair1:
 		IncomingSound: srepaira.aud
@@ -488,7 +488,7 @@
 		StartIfBelow: 100
 		RequiresCondition: ambulanceheal
 
-# Stock GLA Cash Bounty (tools/fix-cash-bounty.py, 2026-11-26): FactionBuilding.ini 2016-2027, Player.cpp 2432-2450.
+# Stock GLA Cash Bounty: FactionBuilding.ini 2016-2027, Player.cpp 2432-2450.
 ^GeneralsGLASupportPowers:
 	-GrantExternalConditionPower@Bounty3:
 	DetonateWeaponPower@GLSneakAttack:
@@ -519,7 +519,7 @@
 		CircleSequence: circles
 		StartFullyCharged: true
 
-# USA Paradrop levels 1-2 and stock plane counts (tools/fix-paradrop-levels.py, 2026-11-27). Stock: ObjectCreationList.ini 4847-4939 (1 / 1 / 2 cargo planes).
+# USA Paradrop levels 1-2 and stock plane counts. Stock: ObjectCreationList.ini 4847-4939 (1 / 1 / 2 cargo planes).
 ^GeneralsUSASupportPowers:
 	ParatroopersPower@usaparadrop3:
 		UnitTypes:
@@ -533,12 +533,12 @@
 			2: 1
 			3: 2
 
-# Stock capture time (tools/fix-capture-delay.py, 2026-11-27): UnpackTime 3000 + PreparationTime 20000 ms = 690 ticks (AmericaInfantry.ini 1035-1036, ChinaInfantry.ini 406-407, GLAInfantry.ini 322-323).
+# Stock capture time: UnpackTime 3000 + PreparationTime 20000 ms = 690 ticks (AmericaInfantry.ini 1035-1036, ChinaInfantry.ini 406-407, GLAInfantry.ini 322-323).
 ^BuildingCaptureUpgrade:
 	Captures:
 		CaptureDelay: 690
 
-# ^GeneralsVehicle AttackSlow / Pursuit to 100 (tools/fix-generals-attackslow.py, A97r 2026-11-29, lead ruling A60: no stock source,
+# ^GeneralsVehicle AttackSlow / Pursuit to 100 ( 2026-11-29, lead ruling: no stock source
 # GameData.ini WeaponBonus 23 lines, none while attacking). Template in GLA/yaml/templates.yaml 26-49. Delete this file and its line to revert.
 ^GeneralsVehicle:
 	SpeedMultiplier@Pursuit:
@@ -562,7 +562,7 @@
 		Modifier: 0
 		RequiresCondition: planparalyzed
 
-# Generals lingering fields (tools/fix-generals-field-actors.py, 2026-12-01): one actor per stock field object, stock life and interval.
+# Generals lingering fields: one actor per stock field object, stock life and interval.
 ^GenField:
 	Interactable:
 	Immobile:
@@ -582,7 +582,7 @@
 		TargetTypes: GenHazard
 		RequiresCondition: hazard-cleanable
 
-# Generals supply piles live in their own sequences image (tools/fix-supply-crates-image.py, 2026-12-03): the upstream `resources:` node has a duplicate
+# Generals supply piles live in their own sequences image: the upstream `resources:` node has a duplicate
 # ra2gold18 key and the engine rejects any second source that adds to it. --revert deletes this file.
 ^BaseWorld:
 	ResourceRenderer:

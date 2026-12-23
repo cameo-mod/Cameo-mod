@@ -71,6 +71,7 @@ china_commandcenter:
 	Voiced:
 		VoiceSet: Generals_PRCCommandCenterVoice
 	Turreted:
+		PauseOnCondition: disabled
 	SupportPowerChargeBar:
 	GrantConditionOnPrerequisite@selected:
 		Condition: genselected
@@ -218,11 +219,11 @@ china_barracks:
 	Production@NORMAL:
 		Produces: Infantry
 		RequiresCondition: !classicproductionqueues
-		PauseOnCondition: sabotaged
+		PauseOnCondition: (sabotaged) || disabled
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAInfantry
 		RequiresCondition: classicproductionqueues
-		PauseOnCondition: sabotaged
+		PauseOnCondition: (sabotaged) || disabled
 	ProductionQueue:
 		Type: Infantry
 		DisplayOrder: 2
@@ -281,7 +282,7 @@ china_supplycenter:
 	GeneralsRefinery:
 		TickRate: 15
 		PlayerExperienceModifier: 20
-		UseStorage: false # A154 money C (tools/set-generals-money-c.py, 2026-12-10): was the default (true)
+		UseStorage: false # money C: was the default (true)
 		ValuePerUnitHundredths: 5000
 	DockHost:
 		DockOffset: 0,512,0
@@ -359,7 +360,7 @@ china_weaponsfactory:
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAVehicle
 		RequiresCondition: classicproductionqueues
-		PauseOnCondition: sabotaged
+		PauseOnCondition: (sabotaged) || disabled
 	ProductionQueue:
 		Type: Vehicle
 		DisplayOrder: 3
@@ -392,7 +393,7 @@ china_weaponsfactory:
 		HpPerStep: 2800
 		Interval: 15
 		PlayerExperience: 25
-		StartRepairingNotification: Repairing
+		StartRepairingNotification: GenZHSilent
 	RenderSprites:
 		PlayerPalette: generals
 
@@ -427,6 +428,7 @@ china_propagandacenter:
 	ProvidesPrerequisite@buildingname:
 	Production@Research:
 		Produces: Research
+		PauseOnCondition: disabled
 	ProductionBar@Research:
 		ProductionType: Research
 	Power:
@@ -523,6 +525,7 @@ china_internetcenter:
 	ProvidesPrerequisite@buildingname:
 	Production@Research:
 		Produces: Research
+		PauseOnCondition: disabled
 	ProductionBar@Research:
 		ProductionType: Research
 	Power:
@@ -574,49 +577,49 @@ china_internetcenter:
 	CashTrickler@1:
 		Amount: 30
 		Interval: 75
-		UseResourceStorage: true
+		UseResourceStorage: false
 		RequiresCondition: cond_loaded == 1
 		PauseOnCondition: sabotaged
 	CashTrickler@2:
 		Amount: 60
 		Interval: 75
-		UseResourceStorage: true
+		UseResourceStorage: false
 		RequiresCondition: cond_loaded == 2
 		PauseOnCondition: sabotaged
 	CashTrickler@3:
 		Amount: 90
 		Interval: 75
-		UseResourceStorage: true
+		UseResourceStorage: false
 		RequiresCondition: cond_loaded == 3
 		PauseOnCondition: sabotaged
 	CashTrickler@4:
 		Amount: 120
 		Interval: 75
-		UseResourceStorage: true
+		UseResourceStorage: false
 		RequiresCondition: cond_loaded == 4
 		PauseOnCondition: sabotaged
 	CashTrickler@5:
 		Amount: 150
 		Interval: 75
-		UseResourceStorage: true
+		UseResourceStorage: false
 		RequiresCondition: cond_loaded == 5
 		PauseOnCondition: sabotaged
 	CashTrickler@6:
 		Amount: 180
 		Interval: 75
-		UseResourceStorage: true
+		UseResourceStorage: false
 		RequiresCondition: cond_loaded == 6
 		PauseOnCondition: sabotaged
 	CashTrickler@7:
 		Amount: 210
 		Interval: 75
-		UseResourceStorage: true
+		UseResourceStorage: false
 		RequiresCondition: cond_loaded == 7
 		PauseOnCondition: sabotaged
 	CashTrickler@8:
 		Amount: 240
 		Interval: 75
-		UseResourceStorage: true
+		UseResourceStorage: false
 		RequiresCondition: cond_loaded == 8
 		PauseOnCondition: sabotaged
 	CashTricklerMultiplier@RANK-1:
@@ -801,9 +804,10 @@ china_nuclearsilo:
 	RenderDetectionCircle:
 	DetectCloaked:
 		Range: 5c0
-		RequiresCondition: !lowpower
+		RequiresCondition: (!lowpower) && !disabled
 	Production@Research:
 		Produces: Research
+		PauseOnCondition: disabled
 	ProductionBar@Research:
 		ProductionType: Research
 	NukePower@unlimited:
@@ -902,11 +906,11 @@ china_airfield:
 	Production@NORMAL:
 		Produces: Aircraft
 		RequiresCondition: !classicproductionqueues
-		PauseOnCondition: sabotaged
+		PauseOnCondition: (sabotaged) || disabled
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAAircraft
 		RequiresCondition: classicproductionqueues
-		PauseOnCondition: sabotaged
+		PauseOnCondition: (sabotaged) || disabled
 	ProductionQueue:
 		Type: Aircraft
 		DisplayOrder: 4
@@ -1031,11 +1035,11 @@ china_leangbarracks:
 	Production@NORMAL:
 		Produces: Infantry
 		RequiresCondition: !classicproductionqueues
-		PauseOnCondition: sabotaged
+		PauseOnCondition: (sabotaged) || disabled
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAInfantry
 		RequiresCondition: classicproductionqueues
-		PauseOnCondition: sabotaged
+		PauseOnCondition: (sabotaged) || disabled
 	ProductionQueue:
 		Type: Infantry
 	ProductionBar@INFANTRYGDI:
@@ -1089,10 +1093,10 @@ china_leangweaponsfactory:
 		Queue: Building, RABuilding
 	Production@NORMAL:
 		Produces: Vehicle
-		PauseOnCondition: sabotaged
+		PauseOnCondition: (sabotaged) || disabled
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAVehicle
-		PauseOnCondition: sabotaged
+		PauseOnCondition: (sabotaged) || disabled
 	ProductionQueue:
 		Type: Vehicle
 	ProductionBar@VEHICLESCAVENGER:
@@ -1111,10 +1115,10 @@ china_leangairfield:
 		Prerequisites: china_leangsupplycenter, ~leangselected
 	Production@NORMAL:
 		Produces: Aircraft
-		PauseOnCondition: sabotaged
+		PauseOnCondition: (sabotaged) || disabled
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAAircraft
-		PauseOnCondition: sabotaged
+		PauseOnCondition: (sabotaged) || disabled
 	ProductionQueue:
 		Type: Aircraft
 	ProductionBar@AIRCRAFTSOVIET:
@@ -1142,6 +1146,7 @@ china_scudstorm:
 	Inherits: gla_scudstorm
 	Production@Research:
 		Produces: Research
+		PauseOnCondition: disabled
 	ProductionBar@Research:
 		ProductionType: Research
 	Buildable:
@@ -1162,6 +1167,7 @@ china_leangnuclearsilo:
 	Inherits: china_nuclearsilo
 	Production@Research:
 		Produces: Research
+		PauseOnCondition: disabled
 	ProductionBar@Research:
 		ProductionType: Research
 	Buildable:
@@ -1176,6 +1182,7 @@ china_particlecannon:
 	Inherits: usa_particlecannon
 	Production@Research:
 		Produces: Research
+		PauseOnCondition: disabled
 	ProductionBar@Research:
 		ProductionType: Research
 	Buildable:
@@ -1408,163 +1415,163 @@ china_weaponsfactory:
 		Chance: 100
 		ValidDamageStates: Critical
 
-# Retail construction loop (tools/wire-retail-construction-loops.py, A14, D82): the engine's AmbientSound loops when no Interval is set.
+# Retail construction loop: the engine's AmbientSound loops when no Interval is set.
 # One node per structure actor under its own key, active while the building is under construction.
 china_advancednuclearplant:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_airfield:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_barracks:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_coldfusionreactor:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_commandcenter:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_commandcenterleang:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_internetcenter:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_internetcenter_ai:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_leangairfield:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_leangbarracks:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_leangnuclearsilo:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_leangspeakertower:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_leangsupplycenter:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_leangweaponsfactory:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_nuclearreactor:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_nuclearsilo:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_particlecannon:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_propagandacenter:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_scudstorm:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_speakertower:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_supplycenter:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
 china_weaponsfactory:
 	AmbientSound@underconstruction:
 		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 		Delay: 24
 
-# Retail structure destruction sounds (tools/wire-retail-structure-death-sounds.py, A14, D82).
+# Retail structure destruction sounds.
 china_advancednuclearplant:
 	FireWarheadsOnDeath@retailsound:
 		Weapon: generals_retaildeath_fx_buildingdie
@@ -1697,7 +1704,7 @@ china_weaponsfactory:
 		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
 		Type: CenterPosition
 
-# Retail cash sound for a sale (tools/wire-retail-sell-sounds.py, A14, D120): MiscAudio MoneyDepositSound = MoneyDeposited.
+# Retail cash sound for a sale: MiscAudio MoneyDepositSound = MoneyDeposited.
 china_advancednuclearplant:
 	Sellable:
 		SellSounds: ucredupa.wav
@@ -1786,7 +1793,7 @@ china_weaponsfactory:
 	Sellable:
 		SellSounds: ucredupa.wav
 
-# Death palette = the palette the body draws with (tools/wire-structure-dead.py, A30 batch 1, 2026-11-17). The Generals sheets are
+# Death palette = the palette the body draws with. The Generals sheets are
 # indexed against it; the inherited WithDeathAnimation played `dead` with ra2player.
 china_advancednuclearplant:
 	WithDeathAnimation:
@@ -1872,8 +1879,8 @@ china_weaponsfactory:
 	WithDeathAnimation:
 		DeathSequencePalette: generals
 
-# A32 factory split: the building's upper layer drawn over units in the doorway, and legacy overlays switched off
-# (tools/wire-structure-door.py, 2026-11-17).
+# factory split: the building's upper layer drawn over units in the doorway, and legacy overlays switched off
+#
 china_barracks:
 	WithIdleOverlay@top:
 		Sequence: idle-top
@@ -1884,7 +1891,7 @@ china_weaponsfactory:
 		Sequence: idle-top
 		RequiresCondition: !build-incomplete
 
-# D134: the airfield's upper layer over the jets (tools/fix-airfield-scale.py, 2026-11-19).
+# the airfield's upper layer over the jets.
 china_airfield:
 	WithIdleOverlay@top:
 		Sequence: idle-top
@@ -1897,7 +1904,7 @@ china_commandcenter:
 	ProvidesRadar:
 		RequiresCondition: !jammed && china-radar
 
-# Generals build times at the stock BuildTime (tools/fix-build-times.py, 2026-11-23): BuildDuration = stock seconds x 30 / (BuildDurationModifier / 100); clock A97r 2026-11-29. The tool plans without this file and rewrites it whole.
+# Generals build times at the stock BuildTime: BuildDuration = stock seconds x 30 / (BuildDurationModifier / 100); clock 2026-11-29. The tool plans without this file and rewrites it whole.
 china_advancednuclearplant:
 	Buildable:
 		BuildDuration: 1200
@@ -1978,14 +1985,14 @@ china_weaponsfactory:
 	Buildable:
 		BuildDuration: 1800
 
-# tools/install-working-anim-sets.py, 2026-12-05. the overlay trait lines of install-set-A/TRAITS.md; the sequence nodes are in sequences_working_anim_a.yaml.
+# the overlay trait lines of install-set-A/TRAITS.md; the sequence nodes are in sequences_working_anim_a.yaml.
 china_weaponsfactory:
 	WithProductionOverlay:
 		Sequence: production-overlay
 	WithProductionOverlay@basket:
 		Sequence: production-basket-overlay
 
-# tools/install-working-anim-sets.py, 2026-12-05. the overlay trait lines of install-set-A2/TRAITS.md; the sequence nodes are in sequences_working_anim_a2.yaml.
+# the overlay trait lines of install-set-A2/TRAITS.md; the sequence nodes are in sequences_working_anim_a2.yaml.
 china_weaponsfactory:
 	WithIdleOverlay@cable:
 		Sequence: idle-cable-overlay
@@ -2309,6 +2316,7 @@ china_supplycenter:
 		CancelledAudio: Cancelled
 	Production@collector:
 		Produces: SupplyTruck.China
+		PauseOnCondition: disabled
 	Exit@collector:
 		SpawnOffset: 51,72,0
 		ExitCell: 3,2
@@ -2335,7 +2343,7 @@ china_weaponsfactory:
 china_weaponsfactory:
 	Production@NORMAL:
 		RequiresCondition: false
-		PauseOnCondition: sabotaged
+		PauseOnCondition: (sabotaged) || disabled
 	ProductionDoorCycle@NORMAL:
 		Produces: Vehicle
 		RequiresCondition: !classicproductionqueues
@@ -2349,7 +2357,7 @@ china_weaponsfactory:
 china_airfield:
 	WithAirfieldDoorOverlay:
 
-# Generals factory doors at the stock times (tools/fix-door-timings.py, 2026-11-24): stock ProductionUpdate door times at 30 ticks a second (tools/stock_clock.py).
+# Generals factory doors at the stock times: stock ProductionUpdate door times at 30 ticks a second.
 china_leangweaponsfactory:  # ChinaWarFactory (FactionBuilding.ini 27789): DoorOpeningTime 4000, DoorWaitOpenTime 2000, DoorCloseTime 5000
 	ProductionDoorCycle@NORMAL:
 		OpenTicks: 120
@@ -2521,8 +2529,11 @@ china_supplycenter:   # stock 52 x 47: 18 cells inside the stock box turned onto
 	DockHost:
 		Type: Unload
 		MaxQueueLength: 5
-		DockOffset: 2048,1126,0
+		DockOffset: 2560, 1536, 0
 		DockAngle: 160
+		DragLength: 8
+		DragOffset: 2079, 1539, 0
+		IsDragRequired: true
 	-DockHost@right:
 	-DockHost@top:
 	-DockHost@left:
@@ -2880,75 +2891,75 @@ china_weaponsfactory:
 
 china_advancednuclearplant:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_airfield:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_barracks:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_coldfusionreactor:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_commandcenter:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_commandcenterleang:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_internetcenter:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_internetcenter_ai:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_leangairfield:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_leangbarracks:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_leangnuclearsilo:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_leangspeakertower:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_leangsupplycenter:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_leangweaponsfactory:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_nuclearreactor:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_nuclearsilo:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_particlecannon:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_propagandacenter:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_scudstorm:
 	Armament@Power2:
@@ -2959,19 +2970,19 @@ china_scudstorm:
 		EmptyWeapon: gla_bombtrucktoxexplosive_genwh
 		Weapon: gla_bombtrucktoxexplosive_genwh
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_speakertower:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_supplycenter:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_weaponsfactory:
 	PeriodicExplosion@boobytrap:
-		Weapon: gla_barrelexplode_genwh
+		Weapon: GLBlast1222_BoobyTrap
 
 china_advancednuclearplant:  # stock StructureArmor
 	Armor@gen:
@@ -3000,6 +3011,10 @@ china_commandcenterleang:  # stock StructureArmorTough
 china_internetcenter:  # stock StructureArmorInternetCenter
 	Armor@gen:
 		Type: GenStructureArmorInternetCenter_Heavy
+	ActorLostNotification:
+		Notification: GenZHSilent
+	ChangesHealth@ELITE:
+		RequiresCondition: (city-elite && damaged) && !disabled
 	FireProjectilesOnDeath@debrisA:
 		Weapons: GenDebris_Large_A
 		Pieces: 24, 24
@@ -3025,7 +3040,7 @@ china_internetcenter:  # stock StructureArmorInternetCenter
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotaa.aud
@@ -3058,6 +3073,8 @@ china_internetcenter:  # stock StructureArmorInternetCenter
 		PlayerExperience: 0
 		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	Targetable@gensabotage:
 		TargetTypes: SpyInfiltrate
 		RequiresCondition: !untargetable
@@ -3071,22 +3088,34 @@ china_internetcenter:  # stock StructureArmorInternetCenter
 china_internetcenter_ai:  # stock StructureArmorInternetCenter
 	Armor@gen:
 		Type: GenStructureArmorInternetCenter_Heavy
+	ActorLostNotification:
+		Notification: GenZHSilent
 	CashTrickler@1:
+		UseResourceStorage: false
 		PauseOnCondition: sabotaged
 	CashTrickler@2:
+		UseResourceStorage: false
 		PauseOnCondition: sabotaged
 	CashTrickler@3:
+		UseResourceStorage: false
 		PauseOnCondition: sabotaged
 	CashTrickler@4:
+		UseResourceStorage: false
 		PauseOnCondition: sabotaged
 	CashTrickler@5:
+		UseResourceStorage: false
 		PauseOnCondition: sabotaged
 	CashTrickler@6:
+		UseResourceStorage: false
 		PauseOnCondition: sabotaged
 	CashTrickler@7:
+		UseResourceStorage: false
 		PauseOnCondition: sabotaged
 	CashTrickler@8:
+		UseResourceStorage: false
 		PauseOnCondition: sabotaged
+	ChangesHealth@ELITE:
+		RequiresCondition: (city-elite && damaged) && !disabled
 	FireProjectilesOnDeath@debrisA:
 		Weapons: GenDebris_Large_A
 		Pieces: 24, 24
@@ -3112,7 +3141,7 @@ china_internetcenter_ai:  # stock StructureArmorInternetCenter
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotaa.aud
@@ -3151,6 +3180,10 @@ china_internetcenter_ai:  # stock StructureArmorInternetCenter
 		PlayerExperience: 0
 		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	Production@Research:
+		PauseOnCondition: disabled
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	RevealActorsPower@SATHACK:
 		PauseOnCondition: lowpower || spyjammed
 		LaunchSound: generals_bintsela.wav
@@ -3205,6 +3238,8 @@ china_particlecannon:  # stock StructureArmorTough
 china_propagandacenter:  # stock StructureArmor
 	Armor@gen:
 		Type: GenStructureArmor_Wood
+	ActorLostNotification:
+		Notification: GenZHSilent
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3214,9 +3249,11 @@ china_propagandacenter:  # stock StructureArmor
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3245,6 +3282,8 @@ china_speakertower:  # ChinaSpeakerTower FactionBuilding.ini 13770
 		RequiresCondition: ((empdisable || superfreeze || chronobeamed || diskdrain || being-captured) && !invulnerability) || build-incomplete || lowpower
 	ProximityExternalCondition@PropagandaEffect:
 		RequiresCondition: !disabled
+	ActorLostNotification:
+		Notification: GenZHSilent
 	FireProjectilesOnDeath@debrisA:
 		Weapons: GenDebris_Airfield_A
 		Pieces: 24, 24
@@ -3266,7 +3305,7 @@ china_speakertower:  # ChinaSpeakerTower FactionBuilding.ini 13770
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GrantConditionOnPrerequisite@minefield:
 		Condition: minefield
@@ -3277,6 +3316,8 @@ china_speakertower:  # ChinaSpeakerTower FactionBuilding.ini 13770
 		RecreationInterval: 1600
 		RequiresCondition: minefield
 		Locations: 0, -1, 0, 1, -1, 0, 1, 0
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3289,6 +3330,8 @@ china_leangspeakertower:  # ChinaSpeakerTower FactionBuilding.ini 13770
 		RequiresCondition: ((empdisable || superfreeze || chronobeamed || diskdrain || being-captured) && !invulnerability) || build-incomplete || lowpower
 	ProximityExternalCondition@PropagandaEffect:
 		RequiresCondition: !disabled
+	ActorLostNotification:
+		Notification: GenZHSilent
 	FireProjectilesOnDeath@debrisA:
 		Weapons: GenDebris_Airfield_A
 		Pieces: 24, 24
@@ -3310,9 +3353,11 @@ china_leangspeakertower:  # ChinaSpeakerTower FactionBuilding.ini 13770
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	Inherits@damagefx: ^GeneralsDamageFXTiny
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3322,6 +3367,8 @@ china_leangspeakertower:  # ChinaSpeakerTower FactionBuilding.ini 13770
 china_airfield:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	ParkingProductionQueue:
 		LowPowerModifier: 160
+	ActorLostNotification:
+		Notification: GenZHSilent
 	FireProjectilesOnDeath@debrisA:
 		Weapons: GenDebris_Airfield_A
 		Pieces: 24, 24
@@ -3343,7 +3390,7 @@ china_airfield:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotaa.aud
@@ -3364,6 +3411,8 @@ china_airfield:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 		PlayerExperience: 0
 		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	Selectable:
 		Bounds: 10240, 6144
 	Targetable@gensabotage:
@@ -3379,6 +3428,8 @@ china_airfield:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 china_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	ProductionQueue:
 		LowPowerModifier: 160
+	ActorLostNotification:
+		Notification: GenZHSilent
 	FireProjectilesOnDeath@debrisA:
 		Weapons: GenDebris_Large_A
 		Pieces: 24, 24
@@ -3400,7 +3451,7 @@ china_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotaa.aud
@@ -3420,6 +3471,8 @@ china_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	Inherits@damagefx: ^GeneralsDamageFXSmall
 	ProvidesPrerequisite@generals_menu_china:
 		Prerequisite: generals_menu_china
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	Targetable@gensabotage:
 		TargetTypes: SpyInfiltrate
 		RequiresCondition: !untargetable
@@ -3439,7 +3492,7 @@ china_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 		Condition: radar-lowpower
 		ValidPowerStates: Low, Critical
 	ProvidesRadar:
-		RequiresCondition: !jammed && china-radar && !radar-lowpower
+		RequiresCondition: (!jammed && china-radar && !radar-lowpower) && !disabled
 	ProductionQueue@Building:
 		LowPowerModifier: 160
 		LimitedAudio: GenZHSilent
@@ -3450,6 +3503,8 @@ china_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 		LimitedAudio: GenZHSilent
 		QueuedAudio: GenZHSilent
 		ReadyAudio: GenZHSilent
+	ActorLostNotification:
+		Notification: GenZHSilent
 	AirstrikePower@EMP:
 		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
@@ -3491,7 +3546,7 @@ china_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotag.aud
@@ -3511,30 +3566,39 @@ china_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	ParatroopersPower@gentankdrop1:
 		SelectTargetSpeechNotification: GenZHSilent
+		ReinforcementsArrivedSpeechNotification: GenZHSilent
 	ParatroopersPower@gentankdrop2:
 		SelectTargetSpeechNotification: GenZHSilent
+		ReinforcementsArrivedSpeechNotification: GenZHSilent
 	ParatroopersPower@gentankdrop3:
 		SelectTargetSpeechNotification: GenZHSilent
+		ReinforcementsArrivedSpeechNotification: GenZHSilent
 	ParatroopersPower@minigunnerdrop:
 		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
 		Icons:
 			1: generals_cameo_sacparatroopers3
+		ReinforcementsArrivedSpeechNotification: GenZHSilent
 	ParatroopersPower@minigunnerdrop1:
 		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
 		Icons:
 			1: generals_cameo_sacparatroopers
+		ReinforcementsArrivedSpeechNotification: GenZHSilent
 	ParatroopersPower@minigunnerdrop2:
 		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
 		Icons:
 			1: generals_cameo_sacparatroopers2
+		ReinforcementsArrivedSpeechNotification: GenZHSilent
 	ParatroopersPower@tankdrop:
 		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
 		Icons:
 			1: generals_cameo_sstankdrop
+		ReinforcementsArrivedSpeechNotification: GenZHSilent
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	Targetable@gensabotage:
 		TargetTypes: SpyInfiltrate
 		RequiresCondition: !untargetable
@@ -3547,7 +3611,7 @@ china_commandcenterleang:  # production slows on brown-out (ThingTemplate.cpp 15
 		Condition: radar-lowpower
 		ValidPowerStates: Low, Critical
 	ProvidesRadar:
-		RequiresCondition: !jammed && china-radar && !radar-lowpower
+		RequiresCondition: (!jammed && china-radar && !radar-lowpower) && !disabled
 	ProductionQueue@Building:
 		LowPowerModifier: 160
 		LimitedAudio: GenZHSilent
@@ -3558,6 +3622,8 @@ china_commandcenterleang:  # production slows on brown-out (ThingTemplate.cpp 15
 		LimitedAudio: GenZHSilent
 		QueuedAudio: GenZHSilent
 		ReadyAudio: GenZHSilent
+	ActorLostNotification:
+		Notification: GenZHSilent
 	AirstrikePower@EMP:
 		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
@@ -3605,7 +3671,7 @@ china_commandcenterleang:  # production slows on brown-out (ThingTemplate.cpp 15
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotag.aud
@@ -3625,35 +3691,46 @@ china_commandcenterleang:  # production slows on brown-out (ThingTemplate.cpp 15
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	ParatroopersPower@gentankdrop1:
 		SelectTargetSpeechNotification: GenZHSilent
+		ReinforcementsArrivedSpeechNotification: GenZHSilent
 	ParatroopersPower@gentankdrop2:
 		SelectTargetSpeechNotification: GenZHSilent
+		ReinforcementsArrivedSpeechNotification: GenZHSilent
 	ParatroopersPower@gentankdrop3:
 		SelectTargetSpeechNotification: GenZHSilent
+		ReinforcementsArrivedSpeechNotification: GenZHSilent
 	ParatroopersPower@minigunnerdrop:
 		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
 		Icons:
 			1: generals_cameo_sacparatroopers3
+		ReinforcementsArrivedSpeechNotification: GenZHSilent
 	ParatroopersPower@minigunnerdrop1:
 		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
 		Icons:
 			1: generals_cameo_sacparatroopers
+		ReinforcementsArrivedSpeechNotification: GenZHSilent
 	ParatroopersPower@minigunnerdrop2:
 		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
 		Icons:
 			1: generals_cameo_sacparatroopers2
+		ReinforcementsArrivedSpeechNotification: GenZHSilent
 	ParatroopersPower@tankdrop:
 		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
 		Icons:
 			1: generals_cameo_sstankdrop
+		ReinforcementsArrivedSpeechNotification: GenZHSilent
 	ProvidesPrerequisite@boss_sells_commandcenter:
 		Prerequisite: boss_sells_commandcenter
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	Targetable@gensabotage:
 		TargetTypes: SpyInfiltrate
 		RequiresCondition: !untargetable
+	Turreted:
+		PauseOnCondition: disabled
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3666,6 +3743,8 @@ china_leangairfield:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 		LimitedAudio: GenZHSilent
 		QueuedAudio: GenZHSilent
 		ReadyAudio: GenZHSilent
+	ActorLostNotification:
+		Notification: GenZHSilent
 	Building:
 		Dimensions: 11, 7
 		Footprint: ___xxx____= __xxxxxx__= xxxxxxxxxx= xxxxxxxxxx= __xxxxxx__= ____xxx___= ===========
@@ -3691,7 +3770,7 @@ china_leangairfield:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotaa.aud
@@ -3709,6 +3788,8 @@ china_leangairfield:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 		PlayerExperience: 0
 		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	Targetable@gensabotage:
 		TargetTypes: SpyInfiltrate
 		RequiresCondition: !untargetable
@@ -3727,6 +3808,8 @@ china_leangbarracks:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 		LimitedAudio: GenZHSilent
 		QueuedAudio: GenZHSilent
 		ReadyAudio: GenZHSilent
+	ActorLostNotification:
+		Notification: GenZHSilent
 	Building:
 		Dimensions: 5, 4
 		Footprint: xxx== xxx== xxx== =====
@@ -3752,7 +3835,7 @@ china_leangbarracks:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotaa.aud
@@ -3772,6 +3855,8 @@ china_leangbarracks:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 	Inherits@damagefx: ^GeneralsDamageFXSmall
 	ProvidesPrerequisite@boss_sells_barracks:
 		Prerequisite: boss_sells_barracks
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	Targetable@gensabotage:
 		TargetTypes: SpyInfiltrate
 		RequiresCondition: !untargetable
@@ -3797,6 +3882,8 @@ china_leangweaponsfactory:  # production slows on brown-out (ThingTemplate.cpp 1
 		LimitedAudio: GenZHSilent
 		QueuedAudio: GenZHSilent
 		ReadyAudio: GenZHSilent
+	ActorLostNotification:
+		Notification: GenZHSilent
 	FireProjectilesOnDeath@debrisA:
 		Weapons: GenDebris_Large_A
 		Pieces: 24, 24
@@ -3818,7 +3905,7 @@ china_leangweaponsfactory:  # production slows on brown-out (ThingTemplate.cpp 1
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotaa.aud
@@ -3836,6 +3923,10 @@ china_leangweaponsfactory:  # production slows on brown-out (ThingTemplate.cpp 1
 		PlayerExperience: 0
 		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	RepairsUnits:
+		StartRepairingNotification: GenZHSilent
 	Targetable@gensabotage:
 		TargetTypes: SpyInfiltrate
 		RequiresCondition: !untargetable
@@ -3855,6 +3946,8 @@ china_supplycenter:  # production slows on brown-out (ThingTemplate.cpp 1563-157
 china_weaponsfactory:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	ProductionQueue:
 		LowPowerModifier: 160
+	ActorLostNotification:
+		Notification: GenZHSilent
 	FireProjectilesOnDeath@debrisA:
 		Weapons: GenDebris_Large_A
 		Pieces: 24, 24
@@ -3876,7 +3969,7 @@ china_weaponsfactory:  # production slows on brown-out (ThingTemplate.cpp 1563-1
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotaa.aud
@@ -3894,6 +3987,8 @@ china_weaponsfactory:  # production slows on brown-out (ThingTemplate.cpp 1563-1
 		PlayerExperience: 0
 		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	Targetable@gensabotage:
 		TargetTypes: SpyInfiltrate
 		RequiresCondition: !untargetable
@@ -3907,6 +4002,10 @@ china_weaponsfactory:  # production slows on brown-out (ThingTemplate.cpp 1563-1
 china_advancednuclearplant:
 	InfiltrateForPowerOutage:
 		InfiltratedNotification: BaseAttack
+	ActorLostNotification:
+		Notification: GenZHSilent
+	ChangesHealth@ELITE:
+		RequiresCondition: (city-elite && damaged) && !disabled
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3916,13 +4015,15 @@ china_advancednuclearplant:
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotaa.aud
 		Sound: isabotab.aud
 		Volume: 1.1
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3932,6 +4033,10 @@ china_advancednuclearplant:
 china_coldfusionreactor:
 	InfiltrateForPowerOutage:
 		InfiltratedNotification: BaseAttack
+	ActorLostNotification:
+		Notification: GenZHSilent
+	ChangesHealth@ELITE:
+		RequiresCondition: (city-elite && damaged) && !disabled
 	FireProjectilesOnDeath@debrisA:
 		Weapons: GenDebris_Small_A
 		Pieces: 24, 24
@@ -3953,7 +4058,7 @@ china_coldfusionreactor:
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotaa.aud
@@ -3970,8 +4075,12 @@ china_coldfusionreactor:
 		RecreationInterval: 1600
 		RequiresCondition: minefield
 		Locations: 0, -1, 1, -1, -1, 0, 2, 0, -1, 1, 2, 1, -1, 2, 2, 2, 0, 3, 1, 3
+	Production:
+		PauseOnCondition: disabled
 	ProvidesPrerequisite@boss_sells_powerplant:
 		Prerequisite: boss_sells_powerplant
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3981,6 +4090,8 @@ china_coldfusionreactor:
 china_leangnuclearsilo:
 	InfiltrateForSupportPowerReset:
 		InfiltratedNotification: BaseAttack
+	ActorLostNotification:
+		Notification: GenZHSilent
 	AmbientSound@doorclank:
 		SoundFiles: bneutrea.wav
 		Delay: 32
@@ -3988,12 +4099,14 @@ china_leangnuclearsilo:
 		RequiresCondition: silo-door-open
 	AmbientSound@doorhiss:
 		SoundFiles: bneutlo2a.aud, bneutlo2b.aud, bneutlo2c.aud
-		Volume: 0.55
+		Volume: 0.44
 		RequiresCondition: silo-door-open
 	Building:
 		Dimensions: 7, 5
 		Footprint: _xxx__= xxxxxx= xxxxxx= __xxx_= =======
 		LocalCenterOffset: -512, -512, 0
+	DetectCloaked:
+		RequiresCondition: (!lowpower) && !disabled
 	FireProjectilesOnDeath@debrisA:
 		Weapons: GenDebris_Large_A
 		Pieces: 24, 24
@@ -4015,7 +4128,7 @@ china_leangnuclearsilo:
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotag.aud
@@ -4032,6 +4145,8 @@ china_leangnuclearsilo:
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	ProvidesPrerequisite@boss_sells_silo:
 		Prerequisite: boss_sells_silo
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -4041,6 +4156,8 @@ china_leangnuclearsilo:
 china_leangsupplycenter:
 	InfiltrateForCash:
 		InfiltratedNotification: CreditsStolen
+	ActorLostNotification:
+		Notification: GenZHSilent
 	Building:
 		Dimensions: 7, 5
 		Footprint: _xxx__= xxxxxx= xxxxx== __xx=== =======
@@ -4066,13 +4183,17 @@ china_leangsupplycenter:
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		Sound: ucreddna.aud
-		Volume: 0.3
+		Volume: 0.16
 		Ui: True
 	Inherits@damagefx: ^GeneralsDamageFXSmall
+	Production@collector:
+		PauseOnCondition: disabled
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -4082,6 +4203,10 @@ china_leangsupplycenter:
 china_nuclearreactor:
 	InfiltrateForPowerOutage:
 		InfiltratedNotification: BaseAttack
+	ActorLostNotification:
+		Notification: GenZHSilent
+	ChangesHealth@ELITE:
+		RequiresCondition: (city-elite && damaged) && !disabled
 	FireProjectilesOnDeath@debrisA:
 		Weapons: GenDebris_Small_A
 		Pieces: 24, 24
@@ -4103,7 +4228,7 @@ china_nuclearreactor:
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotaa.aud
@@ -4114,6 +4239,8 @@ china_nuclearreactor:
 		CanDeployOnRamps: true
 		Voice: Select
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -4121,6 +4248,8 @@ china_nuclearreactor:
 china_nuclearsilo:
 	InfiltrateForSupportPowerReset:
 		InfiltratedNotification: BaseAttack
+	ActorLostNotification:
+		Notification: GenZHSilent
 	AmbientSound@doorclank:
 		SoundFiles: bneutrea.wav
 		Delay: 32
@@ -4128,7 +4257,7 @@ china_nuclearsilo:
 		RequiresCondition: silo-door-open
 	AmbientSound@doorhiss:
 		SoundFiles: bneutlo2a.aud, bneutlo2b.aud, bneutlo2c.aud
-		Volume: 0.55
+		Volume: 0.44
 		RequiresCondition: silo-door-open
 	FireProjectilesOnDeath@debrisA:
 		Weapons: GenDebris_Large_A
@@ -4151,7 +4280,7 @@ china_nuclearsilo:
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotag.aud
@@ -4172,6 +4301,8 @@ china_nuclearsilo:
 	ProvidesPrerequisite@boss_sells_silo:
 		Prerequisite: boss_sells_silo
 		RequiresCondition: boss-picked
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -4179,6 +4310,10 @@ china_nuclearsilo:
 china_particlecannon:
 	InfiltrateForSupportPowerReset:
 		InfiltratedNotification: BaseAttack
+	ActorLostNotification:
+		Notification: GenZHSilent
+	DetectCloaked:
+		RequiresCondition: (!lowpower) && !disabled
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured && !powerdown)
 		DownSounds: gpowerdn.wav
@@ -4188,7 +4323,7 @@ china_particlecannon:
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotag.aud
@@ -4209,6 +4344,8 @@ china_particlecannon:
 		Locations: 0, -1, 1, -1, 2, -1, 3, -1, 4, -1, -1, 0, 5, 0, -1, 1, 5, 1, -1, 2, 5, 2, 0, 3, 1, 3, 2, 3, 3, 3, 4, 3
 	ProvidesPrerequisite@boss_sells_particlecannon:
 		Prerequisite: boss_sells_particlecannon
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -4222,6 +4359,8 @@ china_scudstorm:
 china_supplycenter:
 	InfiltrateForCash:
 		InfiltratedNotification: CreditsStolen
+	ActorLostNotification:
+		Notification: GenZHSilent
 	FireProjectilesOnDeath@debrisA:
 		Weapons: GenDebris_Small_A
 		Pieces: 24, 24
@@ -4243,13 +4382,15 @@ china_supplycenter:
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		Sound: ucreddna.aud
-		Volume: 0.3
+		Volume: 0.16
 		Ui: True
 	Inherits@damagefx: ^GeneralsDamageFXSmall
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
 	Targetable@lotuscash:
 		TargetTypes: LotusCashHack
 		RequiresCondition: !build-incomplete && !untargetable
@@ -4266,6 +4407,10 @@ china_scudstorm:
 		EmptyWeapon: RetailDeath_WeaponFX_BombTruckHighExplosiveBioBombDetonation
 		Type: CenterPosition
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenZHSilent
+	AttackTurreted:
+		PauseOnCondition: disabled
 	Building:
 		Dimensions: 11, 7
 		Footprint: ____xx____= __xxxxxx__= _xxxxxxxx_= _xxxxxxxx_= __xxxxxx__= ____xx____= ===========
@@ -4279,7 +4424,7 @@ china_scudstorm:
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
-		Volume: 0.5
+		Volume: 0.82
 		RequiresCondition: build-incomplete
 	GeneralsSabotageSound:
 		AttackSound: isabotag.aud
@@ -4300,6 +4445,10 @@ china_scudstorm:
 		Locations: 4, -1, 5, -1, 2, 0, 3, 0, 6, 0, 7, 0, 1, 1, 8, 1, 0, 2, 9, 2, 0, 3, 9, 3, 1, 4, 8, 4, 2, 5, 3, 5, 6, 5, 7, 5, 4, 6, 5, 6
 	ProvidesPrerequisite@boss_sells_scudstorm:
 		Prerequisite: boss_sells_scudstorm
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Turreted:
+		PauseOnCondition: disabled
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud

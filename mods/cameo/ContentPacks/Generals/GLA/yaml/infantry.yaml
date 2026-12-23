@@ -153,7 +153,7 @@ gla_angrymobgunman_slave:
 	RenderSprites:
 		PlayerPalette: generals
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
@@ -185,7 +185,7 @@ gla_angrymobveteran_slave:
 	FirepowerMultiplier:
 		Modifier: 125
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
@@ -294,7 +294,7 @@ gla_rebel:
 	WithInfantryBody:
 		IdleSequences: idle1, idle2, idle3, idle4   # wire-infantry-variants
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
@@ -342,7 +342,7 @@ gla_toxinrebel:
 	Voiced:
 		VoiceSet: ToxinRebelVoice
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
@@ -431,12 +431,12 @@ gla_jarmenkell:
 			800: rank-veteran
 		LevelUpNotification: LevelUpRA2
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
 gla_rpgtrooper:
-	Inherits: ^GeneralsCopy_E3  # A143 row 26: was E3
+	Inherits: ^GeneralsCopy_E3  # was E3
 	Inherits@barracksheal: ^GeneralsBarracksHealing
 	Inherits@faerie: ^GeneralsFaerieFire
 	Inherits@announce: ^AnnounceOnBuild
@@ -503,7 +503,7 @@ gla_rpgtrooper:
 	-DamageMultiplier@td_gdi_upgrade_cuttingedgeequipment:
 	-GrantConditionOnPrerequisite@td_gdi_upgrade_cuttingedgeequipment:
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
@@ -563,7 +563,7 @@ gla_terrorist:
 	RenderSprites:
 		PlayerPalette: generals
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
@@ -627,7 +627,7 @@ gla_saboteur:
 	RenderSprites:
 		PlayerPalette: generals
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
@@ -698,7 +698,7 @@ gla_hijacker:
 	RenderSprites:
 		PlayerPalette: generals
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 	RevealsShroud:
@@ -712,7 +712,7 @@ gla_worker:
 	Inherits@EXPERIENCE: ^GainsExperience
 	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
 	Inherits@announce: ^AnnounceOnBuild
-	Inherits@anim: ^GeneralsCopy_tpl_RA2Infantry  # A143 row 26: was ^RA2Infantry
+	Inherits@anim: ^GeneralsCopy_tpl_RA2Infantry  # was ^RA2Infantry
 	Inherits@harv: ^Harvester
 	Inherits@demo: ^Generals_DemolitionUpgrade
 	Valued:
@@ -819,7 +819,7 @@ gla_miasma_comingsoon:
 	RenderSprites:
 		Image: gla_jarmenkell
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
@@ -842,7 +842,7 @@ gla_mirage_comingsoon:
 	RenderSprites:
 		Image: gla_jarmenkell
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
@@ -865,7 +865,7 @@ gla_tinker_comingsoon:
 	RenderSprites:
 		Image: gla_jarmenkell
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
@@ -885,7 +885,7 @@ gla_worker:
 	GainsExperience:
 		LevelUpNotification: GenUnitPromoted
 
-# Retail stealth on and off sounds in the engine's Cloak trait (tools/wire-retail-cloak-sounds.py, A14, D100).
+# Retail stealth on and off sounds in the engine's Cloak trait.
 gla_jarmenkell:
 	Cloak@TDcloak:
 		CloakSound: gstealon.wav
@@ -939,7 +939,7 @@ gla_toxinrebel:
 		CloakSound: gstealon.wav
 		UncloakSound: gstealof.wav
 
-# Generals infantry never go prone, as in retail (tools/fix-generals-no-prone.py, D132, 2026-11-17): TakeCover disabled by a
+# Generals infantry never go prone, as in retail: TakeCover disabled by a
 # condition nothing grants (generals-never-prone).
 gla_hijacker:
 	TakeCover:
@@ -981,7 +981,7 @@ gla_toxinrebel:
 	TakeCover:
 		RequiresCondition: false
 
-# Retail wounded stance is the REALLYDAMAGED art, so infantry show it at 35 percent (tools/fix-generals-health.py, D131, 2026-11-19).
+# Retail wounded stance is the REALLYDAMAGED art, so infantry show it at 35 percent.
 gla_angrymobgunman_slave:
 	GeneralsHealth:
 		DamagedPercent: 35
@@ -1074,7 +1074,7 @@ gla_toxinrebel:
 	Armament@GARRISONED:
 		Weapon: gla_rebel_toxin  # was GLRebelToxinGarrison
 
-# Stock InfantryDustTrails (tools/fix-infantry-dust.py, A70, 2026-11-24): ParticleSysBone None InfantryDustTrails while MOVING (ChinaInfantry.ini 480 and the other infantry), ParticleSystem.ini 5159-5205.
+# Stock InfantryDustTrails: ParticleSysBone None InfantryDustTrails while MOVING (ChinaInfantry.ini 480 and the other infantry), ParticleSystem.ini 5159-5205.
 gla_hijacker:
 	LeavesTrails@DUST:
 		Image: generals_infdust
@@ -1147,7 +1147,7 @@ gla_worker:
 		SpawnAtLastPosition: False
 		Type: CenterPosition
 
-# Stock has no AutoHealBehavior on these objects (tools/fix-selfheal-retail.py, 2026-11-26): the CA self-heal is removed; children inherit the removal.
+# Stock has no AutoHealBehavior on these objects: the CA self-heal is removed; children inherit the removal.
 gla_angrymobgunman_slave:
 	-ChangesHealth@SelfHealing:
 
@@ -1160,7 +1160,7 @@ gla_angrymobveteran_slave:
 gla_rpgtrooper:
 	-ChangesHealth@SelfHealing:
 
-# GLA Terrorists as stock (tools/fix-terrorist-suicide.py, 2026-11-26): GLAInfantry.ini 1326-1440, Weapon.ini 2267-2278.
+# GLA Terrorists as stock: GLAInfantry.ini 1326-1440, Weapon.ini 2267-2278.
 gla_terrorist:
 	AttackFrontal:
 		FacingTolerance: 128
@@ -2385,6 +2385,9 @@ gla_stingersite_soldier:
 			Tesla: 7
 		DeathSequencePalette: player
 		DeathPaletteIsPlayerPalette: False
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 
 gla_terrorist:
 	WithDecoration@PROPAGANDAHEAL:
@@ -2436,33 +2439,38 @@ gla_worker:
 
 gla_angrymobgunman_slave:
 	FireWarheadsOnDeath@demolition:
-		EmptyWeapon: gla_demolitionexplode_genwh
-		Weapon: gla_demolitionexplode_genwh
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
 
 gla_angrymobmolotov_slave:
 	FireWarheadsOnDeath@demolition:
-		EmptyWeapon: gla_demolitionexplode_genwh
-		Weapon: gla_demolitionexplode_genwh
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
 
 gla_angrymobveteran_slave:
 	FireWarheadsOnDeath@demolition:
-		EmptyWeapon: gla_demolitionexplode_genwh
-		Weapon: gla_demolitionexplode_genwh
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
 
 gla_hijacker:
 	FireWarheadsOnDeath@demolition:
-		EmptyWeapon: gla_demolitionexplode_genwh
-		Weapon: gla_demolitionexplode_genwh
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
 
 gla_jarmenkell:
 	FireWarheadsOnDeath@demolition:
-		EmptyWeapon: gla_demolitionexplode_genwh
-		Weapon: gla_demolitionexplode_genwh
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
 
 gla_miasma_comingsoon:
 	FireWarheadsOnDeath@demolition:
-		EmptyWeapon: gla_demolitionexplode_genwh
-		Weapon: gla_demolitionexplode_genwh
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -2492,8 +2500,13 @@ gla_miasma_comingsoon:
 
 gla_mirage_comingsoon:
 	FireWarheadsOnDeath@demolition:
-		EmptyWeapon: gla_demolitionexplode_genwh
-		Weapon: gla_demolitionexplode_genwh
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -2523,31 +2536,36 @@ gla_mirage_comingsoon:
 
 gla_rebel:
 	FireWarheadsOnDeath@demolition:
-		EmptyWeapon: gla_demolitionexplode_genwh
-		Weapon: gla_demolitionexplode_genwh
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
 
 gla_rpgtrooper:
 	FireWarheadsOnDeath@demolition:
-		EmptyWeapon: gla_demolitionexplode_genwh
-		Weapon: gla_demolitionexplode_genwh
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
 
 gla_saboteur:
 	FireWarheadsOnDeath@demolition:
-		EmptyWeapon: gla_demolitionexplode_genwh
-		Weapon: gla_demolitionexplode_genwh
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
 
 gla_terrorist:
 	FireWarheadsOnDeath:
-		EmptyWeapon: gla_terroristexplosive_genwh
-		Weapon: gla_terroristexplosive_genwh
+		EmptyWeapon: GLBlast1222_Terrorist
+		Weapon: GLBlast1222_Terrorist
 	FireWarheadsOnDeath@2:
-		EmptyWeapon: gla_terroristexplosive2_genwh
-		Weapon: gla_terroristexplosive2_genwh
+		EmptyWeapon: GLBlast1222_DemoTerrorist
+		Weapon: GLBlast1222_DemoTerrorist
 
 gla_tinker_comingsoon:
 	FireWarheadsOnDeath@demolition:
-		EmptyWeapon: gla_demolitionexplode_genwh
-		Weapon: gla_demolitionexplode_genwh
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -2577,13 +2595,13 @@ gla_tinker_comingsoon:
 
 gla_toxinrebel:
 	FireWarheadsOnDeath@demolition:
-		EmptyWeapon: gla_demolitionexplode_genwh
-		Weapon: gla_demolitionexplode_genwh
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
 
 gla_worker:
 	FireWarheadsOnDeath@demolition:
-		EmptyWeapon: gla_demolitionexplode_genwh
-		Weapon: gla_demolitionexplode_genwh
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
 
 gla_hijacker:  # stock HumanArmor
 	Armor@gen:
@@ -2638,6 +2656,9 @@ gla_angrymobgunman_slave:
 		EmptyWeapon: RetailDeath_FX_GIDieCrushed
 		Type: CenterPosition
 		DeathTypes: CrushKill
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -2675,6 +2696,9 @@ gla_angrymobmolotov_slave:
 		EmptyWeapon: RetailDeath_FX_GIDieCrushed
 		Type: CenterPosition
 		DeathTypes: CrushKill
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -2720,6 +2744,9 @@ gla_angrymobveteran_slave:
 		EmptyWeapon: RetailDeath_FX_GIDieCrushed
 		Type: CenterPosition
 		DeathTypes: CrushKill
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -2840,6 +2867,11 @@ gla_rpgtrooper:
 		EmptyWeapon: RetailDeath_FX_GIDieCrushed
 		Type: CenterPosition
 		DeathTypes: CrushKill
+	ActorLostNotification:
+		Notification: GenUnitLost
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	FirepowerMultiplier@gla_upgrade_anthraxgamma:
 		Modifier: 125
 		RequiresCondition: gla_upgrade_anthraxgamma
@@ -2946,6 +2978,11 @@ gla_hijacker:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsEventVoices:
 		FearVoice: Fear
 	GeneralsHijackRide:
@@ -2991,6 +3028,11 @@ gla_jarmenkell:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsDetonateChargesPower:
 		IconImage: generals_seq_icon
 		OrderName: detonatecharges
@@ -3082,6 +3124,11 @@ gla_rebel:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsEventVoices:
 		FearVoice: Fear
 		TaskCompleteVoice: TaskComplete
@@ -3138,6 +3185,11 @@ gla_saboteur:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsEventVoices:
 		FearVoice: Fear
 	GeneralsTunnelSounds:
@@ -3174,6 +3226,8 @@ gla_terrorist:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	FireWarheadsOnDeath@antraxgamma1:
 		Weapon: GLAnthraxPurple
 		EmptyWeapon: GLAnthraxPurple
@@ -3232,6 +3286,11 @@ gla_toxinrebel:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsEventVoices:
 		FearVoice: Fear
 	GeneralsTunnelSounds:
@@ -3266,6 +3325,11 @@ gla_worker:
 		Voice: Burned
 		DeathTypes: FireDeath, PsychicDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsConditionSound@mineclear:
 		RequiresCondition: clearmines
 		Sounds: gminecla.aud, gmineclb.aud

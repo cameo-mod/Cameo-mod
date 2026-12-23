@@ -62,7 +62,7 @@
 			600: rank-veteran
 			800: rank-veteran
 
-# A143 row 26: ^GeneralsCopy_tpl_E3, the merged node of ^E3 (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_E3, the merged node of ^E3 (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_tpl_E3:
 	Inherits: ^generals_effects_soldier
@@ -108,7 +108,7 @@
 		Image: e3
 		PlayerPalette: raplayer
 
-# A143 row 26: ^GeneralsCopy_tpl_LongRangeSensors, the merged node of ^LongRangeSensors (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_LongRangeSensors, the merged node of ^LongRangeSensors (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_tpl_LongRangeSensors:
 	RevealsShroudMultiplier@td_gdi_upgrade_longrangesensors:
@@ -132,7 +132,7 @@
 	ActorStatValues:
 		Upgrades: td_gdi_upgrade_longrangesensors
 
-# A143 row 26: ^GeneralsCopy_tpl_AdvancedMissileTargeting, the merged node of ^AdvancedMissileTargeting (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_AdvancedMissileTargeting, the merged node of ^AdvancedMissileTargeting (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_tpl_AdvancedMissileTargeting:
 	RangeMultiplier@td_gdi_upgrade_advancedmissiletargeting:
@@ -147,7 +147,7 @@
 	ActorStatValues:
 		Upgrades: td_gdi_upgrade_advancedmissiletargeting
 
-# A143 row 26: ^GeneralsCopy_tpl_CuttingEdgeEquipment, the merged node of ^CuttingEdgeEquipment (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_CuttingEdgeEquipment, the merged node of ^CuttingEdgeEquipment (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_tpl_CuttingEdgeEquipment:
 	FirepowerMultiplier@td_gdi_upgrade_cuttingedgeequipment:
@@ -168,7 +168,7 @@
 	ActorStatValues:
 		Upgrades: td_gdi_upgrade_cuttingedgeequipment
 
-# A143 row 26: ^GeneralsCopy_tpl_GDIRankDecoration, the merged node of ^GDIRankDecoration (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_GDIRankDecoration, the merged node of ^GDIRankDecoration (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_tpl_GDIRankDecoration:
 	WithDecoration@RANK-1:
@@ -188,7 +188,7 @@
 		Sequence: rank-elite
 		Palette: greyscale
 
-# A143 row 26: ^GeneralsCopy_td_gdi_rocketsoldier, the merged node of td_gdi_rocketsoldier (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_td_gdi_rocketsoldier, the merged node of td_gdi_rocketsoldier (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_td_gdi_rocketsoldier:
 	Inherits: ^GeneralsCopy_tpl_E3
@@ -230,7 +230,7 @@
 	ActorStatValues:
 		Upgrades: td_gdi_upgrade_longrangesensors, td_gdi_upgrade_advancedmissiletargeting, td_gdi_upgrade_cuttingedgeequipment
 
-# A143 row 26: ^GeneralsCopy_E3, the merged node of E3 (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_E3, the merged node of E3 (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_E3:
 	Inherits: ^GeneralsCopy_td_gdi_rocketsoldier
@@ -256,7 +256,7 @@
 	Selectable:
 		Class: td_gdi_minigunner
 
-# A143 row 26: ^GeneralsCopy_tpl_RA2InfantryDeathAnimations, the merged node of ^RA2InfantryDeathAnimations (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_RA2InfantryDeathAnimations, the merged node of ^RA2InfantryDeathAnimations (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_tpl_RA2InfantryDeathAnimations:
 	WithDeathAnimation:
@@ -285,7 +285,7 @@
 		EmptyWeapon: generals_ra2corpsespawner
 		RequiresCondition: !chronobeamed
 
-# A143 row 26: ^GeneralsCopy_tpl_RA2Parachutes, the merged node of ^RA2Parachutes (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_RA2Parachutes, the merged node of ^RA2Parachutes (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_tpl_RA2Parachutes:
 	WithParachute:
@@ -300,7 +300,7 @@
 		Palette: ra2infantry
 		IsPlayerPalette: true
 
-# A143 row 26: ^GeneralsCopy_tpl_RA2Infantry, the merged node of ^RA2Infantry (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_RA2Infantry, the merged node of ^RA2Infantry (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_tpl_RA2Infantry:
 	Inherits@shadow: ^GeneralsCopy_tpl_RA2InfantryDeathAnimations
@@ -372,7 +372,7 @@
 		RequiresCondition: PursuitMove
 		Modifier: 90
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
@@ -417,7 +417,7 @@
 # Field-for-field copy proven equivalent by resolved-output diff on 2026-08-26.
 
 ^AngryMobRifleBase:
-	Inherits: ^GeneralsCopy_tpl_E1  # A143 row 26: was ^E1
+	Inherits: ^GeneralsCopy_tpl_E1  # was ^E1
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	-Health:
 	Mobile:
@@ -594,7 +594,7 @@
 	FaerieFireMark:
 	FaerieFireRateBonus:
 
-# A143 row 26: ^GeneralsCopy_tpl_E1, the merged node of ^E1 (another theme's actor), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_E1, the merged node of ^E1 (another theme's actor), so the pack does not inherit from that theme
 
 ^GeneralsCopy_tpl_E1:
 	Inherits: ^generals_effects_soldier
@@ -633,7 +633,7 @@
 		Image: e1
 		PlayerPalette: raplayer
 
-# Retail special power sounds (tools/wire-retail-power-sounds.py, A14, D82): InitiateSound is LaunchSound, InitiateAtLocationSound is IncomingSound.
+# Retail special power sounds: InitiateSound is LaunchSound, InitiateAtLocationSound is IncomingSound.
 ^GeneralsGLASupportPowers:
 	DetonateWeaponPower@GLAmbush3:
 		IncomingSound: sambusha.aud
@@ -643,7 +643,7 @@
 	GrantExternalConditionPower@GPSScrambler:
 		IncomingSound: sscrambl.wav
 
-# Retail unit promotion sound (tools/wire-retail-promotion-sounds.py, A14, D91): GenUnitPromoted replaces the RA2 clip LevelUpRA2.
+# Retail unit promotion sound: GenUnitPromoted replaces the RA2 clip LevelUpRA2.
 ^DefaultAngryMob:
 	GainsExperience:
 		LevelUpNotification: GenUnitPromoted

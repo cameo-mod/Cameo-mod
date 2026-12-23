@@ -250,7 +250,7 @@ china_helix:
 		Weapon: china_helixmg
 		LocalOffset: 1300, 0, 72
 		MuzzleSequence: muzzle
-		RequiresCondition: !bombaddon
+		PauseOnCondition: bombaddon && (napalm-ordered || (abilitybot && !helixbombreloading))
 	AttackAircraft:
 		FacingTolerance: 20
 		PersistentTargeting: false
@@ -290,6 +290,7 @@ china_helix:
 	Production:
 		Produces: Helix.CHINA
 		RequiresCondition: !gattlingaddon && !bunkeraddon && !bombaddon && !speakeraddon
+		PauseOnCondition: disabled
 	ProductionQueue:
 		Type: Helix.CHINA
 		Group: Unit
@@ -371,6 +372,7 @@ china_helix:
 		MuzzleSequence: muzzle
 		RequiresCondition: bombaddon && china_nukegeneral
 		PauseOnCondition: (!napalm-ordered && !abilitybot)
+		ReloadingCondition: helixbombreloading
 	ReloadDelayMultiplier@BOMB:
 		Modifier: 200
 		RequiresCondition: bombaddon
@@ -388,7 +390,7 @@ china_helix:
 		Color: 55BBFF
 		RequiresCondition: speakeraddon && !disabled
 	DetectCloaked:
-		RequiresCondition: !disabled && gattlingaddon
+		RequiresCondition: (!disabled && gattlingaddon) && !disabled
 	GrantConditionOnPrerequisite@china_nukegeneral:
 		Condition: china_nukegeneral
 		Prerequisites: china_nukegeneral
@@ -425,7 +427,7 @@ china_helix:
 china_kingraptor:
 	Inherits: usa_kingraptor
 	Valued:
-		Cost: 950   # A154 cost g (tools/set-generals-cost-a154g.py, 2026-12-11): keeps china_kingraptor at today's cost (usa_kingraptor now costs 1100)
+		Cost: 950   # keeps china_kingraptor at today's cost (usa_kingraptor now costs 1100)
 	Buildable:
 		Queue: Aircraft, RAAircraft
 		BuildPaletteOrder: 50
@@ -518,7 +520,7 @@ china_chaff:
 		Delay: 300
 
 china_jetmignapalmstriker:
-	Inherits: ^GeneralsCopy_ra1_badger  # A143 row 26: was ra1_badger
+	Inherits: ^GeneralsCopy_ra1_badger  # was ra1_badger
 	-Health:
 	GeneralsHealth:
 		HP: 150000
@@ -543,12 +545,12 @@ china_jetmignapalmstriker:
 #           CHINA SPECIAL
 #########################################
 
-# Retail flight and ship loops (tools/wire-retail-ambient-loops.py, A14, D80): the engine's AmbientSound loops when no Interval is set.
+# Retail flight and ship loops: the engine's AmbientSound loops when no Interval is set.
 # One node per actor under its own key so it does not collide with the AmbientSound nodes the Generals templates already carry.
 china_aurora:
 	AmbientSound@retailloop:
 		SoundFiles: vaurlo2a.wav, vaurlo2b.wav, vaurlo2c.wav
-		Volume: 0.7
+		Volume: 1
 		RequiresCondition: airborne
 
 china_helix:
@@ -560,7 +562,7 @@ china_helix:
 china_kingraptor:
 	AmbientSound@retailloop:
 		SoundFiles: vraplo2a.wav, vraplo2b.wav, vraplo2c.wav
-		Volume: 0.6
+		Volume: 0.51
 		RequiresCondition: airborne
 
 china_leanghelix:
@@ -572,7 +574,7 @@ china_leanghelix:
 china_mig:
 	AmbientSound@retailloop:
 		SoundFiles: vmiglo2a.wav, vmiglo2b.wav, vmiglo2c.wav
-		Volume: 0.55
+		Volume: 0.44
 		RequiresCondition: airborne
 
 china_helix:
@@ -602,7 +604,7 @@ china_leanghelix:
 		EmptyWeapon: generals_retaildeath_fx_helicopterstartdeath
 		Type: CenterPosition
 
-# Aircraft effects as retail (tools/fix-aircraft-effects.py, A53, 2026-11-22): afterburner flare at take-off, damage fire, black engine trails.
+# Aircraft effects as retail: afterburner flare at take-off, damage fire, black engine trails.
 china_mig:
 	WithIdleOverlay@AFTERBURNER1:
 		Image: generals_jetflare
@@ -615,7 +617,7 @@ china_mig:
 		Offset: -472,-27,51
 		RequiresCondition: jetafterburner
 
-# Helix exhaust as stock (tools/fix-helix-exhaust.py, A67, 2026-11-23): ChinaAir.ini MOVING ParticleSysBone SMOKE01 and SMOKE02 HelixExhaust (ParticleSystem.ini 49681); bones from jet-bone-offsets.json china_helix.
+# Helix exhaust as stock: ChinaAir.ini MOVING ParticleSysBone SMOKE01 and SMOKE02 HelixExhaust (ParticleSystem.ini 49681); bones from jet-bone-offsets.json china_helix.
 china_helix:
 	LeavesTrails@EXHAUST1:
 		Offsets: -335,161,426
@@ -636,7 +638,7 @@ china_helix:
 		Type: CenterPosition
 		RequiresCondition: cruising
 
-# Kept support powers fly their stock planes (tools/fix-stock-planes.py, 2026-11-24, K: "Looks right, switch"); stock lines in the tool's docstring.
+# Kept support powers fly their stock planes
 china_jetmignapalmstriker:
 	RenderSprites:
 		Image: china_jetmignapalmstriker
@@ -658,27 +660,27 @@ china_leanghelix:
 	Aircraft:
 		CruiseAltitude: 2560
 
-# Pack balance multipliers set to stock (tools/fix-balance-multipliers-a60.py, 2026-11-26; rows in roster/data/k-balance-multipliers-short-2026-11-24.txt).
+# Pack balance multipliers set to stock.
 china_helix:
 	-ReloadDelayMultiplier@GATTLING:
 	-ReloadDelayMultiplier@BOMB:
 
-# China MiG afterburner flares for its sheet at k (tools/fix-mig-flare-k.py, 2026-11-28; A63 measure on the batch 1b sheet)
+# China MiG afterburner flares for its sheet at k
 china_mig:
 	WithIdleOverlay@AFTERBURNER1:
 		Offset: -529,29,57
 	WithIdleOverlay@AFTERBURNER2:
 		Offset: -529,-30,57
 
-# China carpet bomb flies the stock Chinese bomber (tools/fix-china-carpet-bomber.py, 2026-11-28). Zero Hour SpecialPowerObjects.ini:
+# China carpet bomb flies the stock Chinese bomber. Zero Hour SpecialPowerObjects.ini
 #   231 Object ChinaJetCarpetBomber; 236 Model NVCBomber; 245 DAMAGED Model NVCBomber_D; ArmorSet AirplaneArmor; 335 MaxHealth 1000.0;
 #   353 Locomotor = SET_NORMAL B52Locomotor (Locomotor.ini 2290-2292, Speed 125); ParticleSysBone Engine01-04 JetBlackTrailThin, WingTip01/02
 #   JetContrailThin; DAMAGED Smoke01 and Smoke03 JetFireLarge and JetSmokeLarge (NVCBomber has SMOKE01 and SMOKE02 only, so stock draws
 #   Smoke01 alone).
 # HP and Speed are usa_jetb52's converted values: AmericaJetB52 (AmericaAir.ini 966) has the same MaxHealth 1000.0 and B52Locomotor.
-# Effect offsets: NVCBomber bones (stock W3D hierarchy, tools/jet-bone-offsets.py bones()) relative to the render pivot, at the sheet's
-# 1.846 px a model unit = 39.38 wu (roster/data/sweep-2026-11-28/a22-nvcbomber-bones.json); they replace the cargo plane's inherited ones.
-# Bomb armaments, ammo and the husk stay inherited from usa_cargoplane_carpet (weapons: A93; husk: A85 batch 5).
+# Effect offsets: NVCBomber bones (stock W3D hierarchy) relative to the render pivot, at the sheet's
+# 1.846 px a model unit = 39.38 wu; they replace the cargo plane's inherited ones.
+# Bomb armaments, ammo and the husk stay inherited from usa_cargoplane_carpet.
 # PlayerPalette: generals (2026-12-03, QA of the first carpet film): usa_cargoplane draws through PlayerPalette raplayer, but every Generals sheet is indexed in the shared
 # Generals palette (china_mig and usa_raptor say PlayerPalette: generals); through raplayer the bomber was drawn as green and blue noise.
 china_jetcarpetbomber:
@@ -722,9 +724,16 @@ china_jetcarpetbomber:
 		Offset: 486,-661,69
 	Contrail@ENG4:
 		Offset: 100,-1307,69
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AmbientSound@planeengine:
 		SoundFiles: v130lo2a.wav, v130lo2b.wav
-		Volume: 0.8
+		Volume: 1
+	FireWarheadsOnDeath:
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
 	ParaDrop:
 		ChuteSound: gparacha.wav
 	SpawnActorOnDeath:
@@ -1245,16 +1254,19 @@ china_helix:
 	Armament@BOMB:
 		Weapon: china_ra2kirovbomb_genwh
 		PauseOnCondition: (!napalm-ordered && !abilitybot)
+		ReloadingCondition: helixbombreloading
 
 china_jetmignapalmstriker:
 	FireWarheadsOnDeath:
-		EmptyWeapon: generals_heliexplode_genwh
-		Weapon: generals_heliexplode_genwh
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
 	FireWarheadsOnDeath@2:
-		Weapon: generals_unitexplode_genwh
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AmbientSound@planeengine:
 		SoundFiles: vb52lo2a.wav, vb52lo2b.wav, vb52lo2c.wav
-		Volume: 0.7
+		Volume: 1
 	ParaDrop:
 		ChuteSound: gparacha.wav
 
@@ -1265,10 +1277,10 @@ china_leanghelix:
 
 china_tacticalnukemig:
 	FireWarheadsOnDeath:
-		EmptyWeapon: generals_heliexplode_genwh
-		Weapon: generals_heliexplode_genwh
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
 	FireWarheadsOnDeath@2:
-		Weapon: generals_unitexplode_genwh
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
 
 china_helix:  # stock ChinookArmor
 	Armor@gen:
@@ -1289,10 +1301,26 @@ china_mig:  # stock AirplaneArmor
 china_mig:
 
 china_tacticalnukemig:
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AmbientSound@afterburner:
 		SoundFiles: vjetafta.wav
 		Interval: 100000
 		RequiresCondition: jetafterburner
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1306,6 +1334,8 @@ china_tacticalnukemig:
 		UpVolume: 0.9
 	Guard:
 		Voice: Guard
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
 	VehicleStolenNotice:
 
 china_helix:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
@@ -1319,13 +1349,30 @@ china_leanghelix:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 china_helix:
 	Cargo:
 		UnloadVoice: Unload
+	ActorLostNotification:
+		Notification: GenUnitLost
 	Armament@BOMBBlack:
+		ReloadingCondition: helixbombreloading
 		Name: napalm
 		Weapon: GeneralsHelixBombBlackNapalm
 		LocalOffset: 85, -213, -85, 85, 213, -85
 		MuzzleSequence: muzzle
 		RequiresCondition: bombaddon && !china_nukegeneral && flameupgrade
 		PauseOnCondition: (!napalm-ordered && !abilitybot)
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
 	FirepowerMultiplier@china_upgrade_chainguns:
 		RequiresCondition: gunsupgrade
 		Modifier: 125
@@ -1370,6 +1417,8 @@ china_helix:
 	GrantConditionOnPrerequisite@china_upgrade_chainguns:
 		Condition: gunsupgrade
 		Prerequisites: china_upgrade_chainguns
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
 	ReloadDelayMultiplier@spinup1:
 		RequiresCondition: spinup == 1
 		Modifier: 50
@@ -1390,6 +1439,8 @@ china_kingraptor:
 china_leanghelix:
 	Cargo:
 		UnloadVoice: Unload
+	ActorLostNotification:
+		Notification: GenUnitLost
 	Armament@BOMBBlack:
 		Name: napalm
 		Weapon: GeneralsHelixBombBlackNapalm
@@ -1399,6 +1450,22 @@ china_leanghelix:
 		PauseOnCondition: (!napalm-ordered && !abilitybot)
 	Armament@PRIMARY:
 		LocalOffset: 1300, 0, 72
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	DetectCloaked:
+		RequiresCondition: (!disabled && gattlingaddon) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1419,6 +1486,10 @@ china_leanghelix:
 	GrantConditionOnPrerequisite@china_upgrade_blacknapalm:
 		Condition: flameupgrade
 		Prerequisites: china_upgrade_blacknapalm
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
+	Production:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 	Voiced:
 		VoiceSet: GenCHHelixVoice
@@ -1429,10 +1500,26 @@ china_leanghelix:
 china_aurora:
 	Aircraft:
 		LandingSounds: gjetskia.aud, gjetskib.aud
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AmbientSound@afterburner:
 		SoundFiles: vjetafta.wav
 		Interval: 100000
 		RequiresCondition: jetafterburner
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
 	DeathSounds@jetfalling:
 		Voice: Die
 		RequiresCondition: airborne && !chronobeamed
@@ -1466,6 +1553,8 @@ china_aurora:
 		Voice: Eject
 	GeneralsEventVoices:
 		LowFuelVoice: LowFuel
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
 	VehicleStolenNotice:
 	Voiced:
 		VoiceSet: GenUSAAuroraVoice
@@ -1473,10 +1562,26 @@ china_aurora:
 china_kingraptor:
 	Aircraft:
 		LandingSounds: gjetskia.aud, gjetskib.aud
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AmbientSound@afterburner:
 		SoundFiles: vjetafta.wav
 		Interval: 100000
 		RequiresCondition: jetafterburner
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
 	DeathSounds@jetfalling:
 		Voice: Die
 		RequiresCondition: airborne && !chronobeamed
@@ -1512,6 +1617,8 @@ china_kingraptor:
 		LowFuelVoice: LowFuel
 	Guard:
 		Voice: Guard
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
 	VehicleStolenNotice:
 	Voiced:
 		VoiceSet: GenKingRaptorVoice
@@ -1519,10 +1626,26 @@ china_kingraptor:
 china_mig:
 	Aircraft:
 		LandingSounds: gjetskia.aud, gjetskib.aud
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AmbientSound@afterburner:
 		SoundFiles: vjetafta.wav
 		Interval: 100000
 		RequiresCondition: jetafterburner
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
 	DeathSounds@jetfalling:
 		Voice: Die
 		RequiresCondition: airborne && !chronobeamed
@@ -1553,4 +1676,6 @@ china_mig:
 		ValidDamageStates: Critical
 	Guard:
 		Voice: Guard
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
 	VehicleStolenNotice:

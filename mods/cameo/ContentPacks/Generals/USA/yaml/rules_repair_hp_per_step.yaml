@@ -1,9 +1,35 @@
-# tools/fix-repair-hp-per-step.py, 2026-12-06 (candidate, decision D27). Retail repairs every vehicle completely in 150 frames (RepairDockUpdate TimeForFullHeal 5000 ms, health per frame =
+# (candidate). Retail repairs every vehicle completely in 150 frames (RepairDockUpdate TimeForFullHeal 5000 ms, health per frame =
 # missing health / 150). The pack repairs HpPerStep every Interval + 1 ticks, so the time followed the vehicle's HP. HpPerStep below is HP / 9 rounded up: 9 steps x 16 ticks = 144 ticks from empty (retail 150).
 # A part-damaged vehicle heals faster than retail's 150 (retail's rate follows the missing health; a fixed step cannot). Only HpPerStep is written.
 china_assaulttroopcrawler:
 	Repairable:
 		HpPerStep: 3200
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -56,6 +82,32 @@ china_assaulttroopcrawler:
 china_attackoutpost:
 	Repairable:
 		HpPerStep: 3889
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -98,6 +150,8 @@ china_attackoutpost:
 		ValidMovementTypes: Horizontal, Vertical
 	Targetable@DRIVERKILL:
 		RequiresCondition: !driver-dead && !untargetable
+	Turreted:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -105,6 +159,34 @@ china_attackoutpost:
 china_avenger:
 	Repairable:
 		HpPerStep: 6667
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@drone1:
+		RequiresCondition: (drone1) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -154,12 +236,42 @@ china_avenger:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Production:
+		PauseOnCondition: disabled
+	Turreted:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 	Voiced:
 		VoiceSet: GenChinaAvengerVoice
 china_battlemastertank:
 	Repairable:
 		HpPerStep: 5334
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -207,6 +319,48 @@ china_battlemastertank:
 china_combatcycle:
 	Repairable:
 		HpPerStep: 1334
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AttackGarrisoned:
+		PauseOnCondition: (chronobeamed) || disabled
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@demolitionnb:
+		Weapon: GLBlast1222_PlusFire
+		EmptyWeapon: GLBlast1222_PlusFire
+		RequiresCondition: gladeathbomb && !demo-detonate && !bomb && !chronobeamed
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_DemoBike
+		EmptyWeapon: GLBlast1222_DemoBike
+		RequiresCondition: gladeathbomb && demo-detonate && bomb && !chronobeamed
+	FireWarheadsOnDeath@detonatenb:
+		Weapon: GLBlast1222_DetonatePack
+		EmptyWeapon: GLBlast1222_DetonatePack
+		RequiresCondition: gladeathbomb && demo-detonate && !bomb && !chronobeamed
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -231,10 +385,14 @@ china_combatcycle:
 		RequiresCondition: !driver-dead && !untargetable
 	Targetable@KELLBIKE:
 		TargetTypes: CombatBike
+	Turreted:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 china_dragontank:
 	Repairable:
 		HpPerStep: 3734
+	ActorLostNotification:
+		Notification: GenUnitLost
 	Armament@FirestormButton:
 		Name: firestormbtn
 		Weapon: china_dragonfirestorm
@@ -249,6 +407,30 @@ china_dragontank:
 		MuzzleSequence: muzzle
 		Recoil: 85
 		RecoilRecovery: 17
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	FireArmamentAtPositionPower@firestorm:
 		IconImage: generals_seq_icon
 		Armament: firestormbtn
@@ -331,6 +513,32 @@ china_dragontank:
 china_ecmtank:
 	Repairable:
 		HpPerStep: 4000
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -386,6 +594,34 @@ china_ecmtank:
 china_emperoroverlord:
 	Repairable:
 		HpPerStep: 14667
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: (!disabled && addongattling) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -427,7 +663,7 @@ china_emperoroverlord:
 		DecaySounds: vovelo3a.aud
 		LoopDelay: 13
 		StopDelay: 10
-		Volume: 0.4
+		Volume: 0.26
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
 		ValidDamageStates: Critical
@@ -443,6 +679,32 @@ china_emperoroverlord:
 china_gattlingtank:
 	Repairable:
 		HpPerStep: 4000
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	FirepowerMultiplier@china_upgrade_chainguns:
 		RequiresCondition: gunsupgrade
 		Modifier: 125
@@ -505,6 +767,32 @@ china_gattlingtank:
 china_infernocannon:
 	Repairable:
 		HpPerStep: 1600
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -552,6 +840,8 @@ china_infernocannon:
 china_leangdragontank:
 	Repairable:
 		HpPerStep: 3734
+	ActorLostNotification:
+		Notification: GenUnitLost
 	Armament@FirestormButton:
 		Name: firestormbtn
 		Weapon: china_dragonfirestorm
@@ -566,6 +856,30 @@ china_leangdragontank:
 		MuzzleSequence: muzzle
 		Recoil: 85
 		RecoilRecovery: 17
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	FireArmamentAtPositionPower@firestorm:
 		IconImage: generals_seq_icon
 		Armament: firestormbtn
@@ -644,10 +958,38 @@ china_leangdragontank:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Turreted:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 china_leanggattlingtank:
 	Repairable:
 		HpPerStep: 4000
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -693,10 +1035,36 @@ china_leanggattlingtank:
 		ValidMovementTypes: Horizontal, Vertical
 	Mobile:
 		Voice: GenMobileSilent
+	Turreted:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 china_leangsupplytruck:
 	Repairable:
 		HpPerStep: 4000
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -748,6 +1116,32 @@ china_leangsupplytruck:
 china_listeningoutpost:
 	Repairable:
 		HpPerStep: 3200
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -797,6 +1191,30 @@ china_listeningoutpost:
 china_mobileconstructionvehicle:
 	Repairable:
 		HpPerStep: 2778
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	ExternalCondition@PRODUCED:
 		Condition: produced
 	GeneralsCaptureSound:
@@ -849,6 +1267,30 @@ china_mobileconstructionvehicle:
 china_mobileconstructionvehicle_bot:
 	Repairable:
 		HpPerStep: 2778
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	ExternalCondition@PRODUCED:
 		Condition: produced
 	GeneralsCaptureSound:
@@ -905,6 +1347,30 @@ china_mobileconstructionvehicle_bot:
 china_mobileconstructionvehicleboss:
 	Repairable:
 		HpPerStep: 2778
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	ExternalCondition@PRODUCED:
 		Condition: produced
 	GeneralsCaptureSound:
@@ -957,6 +1423,30 @@ china_mobileconstructionvehicleboss:
 china_mobileconstructionvehicleboss_bot:
 	Repairable:
 		HpPerStep: 2778
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	ExternalCondition@PRODUCED:
 		Condition: produced
 	GeneralsCaptureSound:
@@ -1013,6 +1503,32 @@ china_mobileconstructionvehicleboss_bot:
 china_nuclearbattlemaster:
 	Repairable:
 		HpPerStep: 5334
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1062,6 +1578,36 @@ china_nuclearbattlemaster:
 china_nuclearoverlord:
 	Repairable:
 		HpPerStep: 14667
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth:
+		RequiresCondition: !disabled
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: (!disabled && addongattling) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1103,7 +1649,7 @@ china_nuclearoverlord:
 		DecaySounds: vovelo3a.aud
 		LoopDelay: 13
 		StopDelay: 10
-		Volume: 0.4
+		Volume: 0.26
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
 		ValidDamageStates: Critical
@@ -1121,11 +1667,37 @@ china_nuclearoverlord:
 china_nukecannon:
 	Repairable:
 		HpPerStep: 3200
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AttackDeployStyleTurreted:
 		PauseOnCondition: disabled
 		Voice: Attack
 	AutoTarget:
 		InitialStance: ReturnFire
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1198,12 +1770,38 @@ china_nukecannon:
 china_overlordtank:
 	Repairable:
 		HpPerStep: 14667
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AttackOpenTopped@bunker:
 		RequiresCondition: addonbunker
 		Armaments: garrisoned
 		PortOffsets: 36, 598, 530, 36, -598, 530, 36, 187, 530, 36, -187, 530, -300, 0, 530
 		Voice: Attack
 		PauseOnCondition: chronobeamed
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	FirepowerMultiplier@china_upgrade_chainguns:
 		RequiresCondition: gunsupgrade
 		Modifier: 125
@@ -1249,7 +1847,7 @@ china_overlordtank:
 		DecaySounds: vovelo3a.aud
 		LoopDelay: 13
 		StopDelay: 10
-		Volume: 0.4
+		Volume: 0.26
 	GrantConditionOnAttack@spinup:
 		Condition: spinup
 		RequiredShotsPerInstance: 2, 4
@@ -1286,6 +1884,38 @@ china_overlordtank:
 china_paladintank:
 	Repairable:
 		HpPerStep: 6667
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AttackTurreted:
+		PauseOnCondition: disabled
+	ChangesHealth:
+		RequiresCondition: !disabled
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@drone1:
+		RequiresCondition: (drone1) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1340,10 +1970,45 @@ china_paladintank:
 		ValidMovementTypes: Horizontal, Vertical
 	Mobile:
 		Voice: GenMobileSilent
+	Production:
+		PauseOnCondition: disabled
+	Turreted:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 china_rocketbuggy:
 	Repairable:
 		HpPerStep: 1600
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1387,6 +2052,30 @@ china_rocketbuggy:
 china_supplytruck:
 	Repairable:
 		HpPerStep: 4000
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1438,8 +2127,36 @@ china_supplytruck:
 china_tomahawk:
 	Repairable:
 		HpPerStep: 2400
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AttackTurreted:
 		Voice: GenAttackSilent
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@drone1:
+		RequiresCondition: (drone1) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsAttackAirVoice:
 		BombardVoice: Bombard
 		AttackVoice: Attack
@@ -1495,10 +2212,40 @@ china_tomahawk:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Production:
+		PauseOnCondition: disabled
+	Turreted:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 china_troopcrawler:
 	Repairable:
 		HpPerStep: 3200
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1551,6 +2298,37 @@ china_troopcrawler:
 gla_battlebus:
 	Repairable:
 		HpPerStep: 5334
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1600,6 +2378,37 @@ gla_battlebus:
 gla_battlebus_e1:
 	Repairable:
 		HpPerStep: 5334
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1642,6 +2451,8 @@ gla_battlebus_e1:
 		ValidMovementTypes: Horizontal, Vertical
 	Targetable@DRIVERKILL:
 		RequiresCondition: !driver-dead && !untargetable
+	Turreted:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -1649,6 +2460,37 @@ gla_battlebus_e1:
 gla_battlebus_e2:
 	Repairable:
 		HpPerStep: 5334
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1691,6 +2533,8 @@ gla_battlebus_e2:
 		ValidMovementTypes: Horizontal, Vertical
 	Targetable@DRIVERKILL:
 		RequiresCondition: !driver-dead && !untargetable
+	Turreted:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -1698,6 +2542,37 @@ gla_battlebus_e2:
 gla_battlebus_toxin:
 	Repairable:
 		HpPerStep: 5334
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1740,6 +2615,8 @@ gla_battlebus_toxin:
 		ValidMovementTypes: Horizontal, Vertical
 	Targetable@DRIVERKILL:
 		RequiresCondition: !driver-dead && !untargetable
+	Turreted:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -1747,6 +2624,32 @@ gla_battlebus_toxin:
 gla_bombtruck:
 	Repairable:
 		HpPerStep: 2934
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	FireWarheadsOnDeath@toxpool:
 		Weapon: GLAnthraxLarge
 		EmptyWeapon: GLAnthraxLarge
@@ -1812,6 +2715,46 @@ gla_bombtruck:
 gla_combatcycle:
 	Repairable:
 		HpPerStep: 1334
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@demolitionnb:
+		Weapon: GLBlast1222_PlusFire
+		EmptyWeapon: GLBlast1222_PlusFire
+		RequiresCondition: gladeathbomb && !demo-detonate && !bomb && !chronobeamed
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_DemoBike
+		EmptyWeapon: GLBlast1222_DemoBike
+		RequiresCondition: gladeathbomb && demo-detonate && bomb && !chronobeamed
+	FireWarheadsOnDeath@detonatenb:
+		Weapon: GLBlast1222_DetonatePack
+		EmptyWeapon: GLBlast1222_DetonatePack
+		RequiresCondition: gladeathbomb && demo-detonate && !bomb && !chronobeamed
 	FireWarheadsOnDeath@toxpool:
 		Weapon: GLAnthraxBlue
 		EmptyWeapon: GLAnthraxBlue
@@ -1848,6 +2791,9 @@ gla_combatcycle:
 		UpSounds: gpowerup.wav
 		DownVolume: 1
 		UpVolume: 0.9
+	GeneralsRiderChange:
+		Riders: gla_worker, gla_rebel, gla_toxinrebel, gla_rpgtrooper, gla_jarmenkell, gla_terrorist, gla_hijacker, gla_saboteur
+		ToppledCondition: cycle-toppled
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -1879,6 +2825,48 @@ gla_combatcycle:
 gla_combatcycle_e3:
 	Repairable:
 		HpPerStep: 1334
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AttackGarrisoned:
+		PauseOnCondition: (chronobeamed) || disabled
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@demolitionnb:
+		Weapon: GLBlast1222_PlusFire
+		EmptyWeapon: GLBlast1222_PlusFire
+		RequiresCondition: gladeathbomb && !demo-detonate && !bomb && !chronobeamed
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_DemoBike
+		EmptyWeapon: GLBlast1222_DemoBike
+		RequiresCondition: gladeathbomb && demo-detonate && bomb && !chronobeamed
+	FireWarheadsOnDeath@detonatenb:
+		Weapon: GLBlast1222_DetonatePack
+		EmptyWeapon: GLBlast1222_DetonatePack
+		RequiresCondition: gladeathbomb && demo-detonate && !bomb && !chronobeamed
 	FireWarheadsOnDeath@toxpool:
 		Weapon: GLAnthraxBlue
 		EmptyWeapon: GLAnthraxBlue
@@ -1939,12 +2927,56 @@ gla_combatcycle_e3:
 		RequiresCondition: !driver-dead && !untargetable
 	Targetable@KELLBIKE:
 		TargetTypes: CombatBike
+	Turreted:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vcycswia.wav
 gla_combatcycle_terror:
 	Repairable:
 		HpPerStep: 1334
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AttackGarrisoned:
+		PauseOnCondition: (chronobeamed) || disabled
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@demolitionnb:
+		Weapon: GLBlast1222_PlusFire
+		EmptyWeapon: GLBlast1222_PlusFire
+		RequiresCondition: gladeathbomb && !demo-detonate && !bomb && !chronobeamed
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_DemoBike
+		EmptyWeapon: GLBlast1222_DemoBike
+		RequiresCondition: gladeathbomb && demo-detonate && bomb && !chronobeamed
+	FireWarheadsOnDeath@detonatenb:
+		Weapon: GLBlast1222_DetonatePack
+		EmptyWeapon: GLBlast1222_DetonatePack
+		RequiresCondition: gladeathbomb && demo-detonate && !bomb && !chronobeamed
 	FireWarheadsOnDeath@toxpool:
 		Weapon: GLAnthraxBlue
 		EmptyWeapon: GLAnthraxBlue
@@ -2005,12 +3037,56 @@ gla_combatcycle_terror:
 		RequiresCondition: !driver-dead && !untargetable
 	Targetable@KELLBIKE:
 		TargetTypes: CombatBike
+	Turreted:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vcycswia.wav
 gla_combatcycle_toxin:
 	Repairable:
 		HpPerStep: 1334
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AttackGarrisoned:
+		PauseOnCondition: (chronobeamed) || disabled
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@demolitionnb:
+		Weapon: GLBlast1222_PlusFire
+		EmptyWeapon: GLBlast1222_PlusFire
+		RequiresCondition: gladeathbomb && !demo-detonate && !bomb && !chronobeamed
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_DemoBike
+		EmptyWeapon: GLBlast1222_DemoBike
+		RequiresCondition: gladeathbomb && demo-detonate && bomb && !chronobeamed
+	FireWarheadsOnDeath@detonatenb:
+		Weapon: GLBlast1222_DetonatePack
+		EmptyWeapon: GLBlast1222_DetonatePack
+		RequiresCondition: gladeathbomb && demo-detonate && !bomb && !chronobeamed
 	FireWarheadsOnDeath@toxpool:
 		Weapon: GLAnthraxBlue
 		EmptyWeapon: GLAnthraxBlue
@@ -2071,12 +3147,47 @@ gla_combatcycle_toxin:
 		RequiresCondition: !driver-dead && !untargetable
 	Targetable@KELLBIKE:
 		TargetTypes: CombatBike
+	Turreted:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vcycswia.wav
 gla_demolitionmaraudertank:
 	Repairable:
 		HpPerStep: 6667
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AttackTurreted:
+		PauseOnCondition: disabled
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2127,6 +3238,37 @@ gla_demolitionmaraudertank:
 gla_maraudertank:
 	Repairable:
 		HpPerStep: 6667
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2175,6 +3317,30 @@ gla_maraudertank:
 gla_mobileconstructionvehicle:
 	Repairable:
 		HpPerStep: 2778
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	ExternalCondition@PRODUCED:
 		Condition: produced
 	GeneralsCaptureSound:
@@ -2212,6 +3378,30 @@ gla_mobileconstructionvehicle:
 gla_mobileconstructionvehicle_bot:
 	Repairable:
 		HpPerStep: 2778
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	ExternalCondition@PRODUCED:
 		Condition: produced
 	GeneralsCaptureSound:
@@ -2251,6 +3441,37 @@ gla_mobileconstructionvehicle_bot:
 gla_quadcannon:
 	Repairable:
 		HpPerStep: 4000
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2299,6 +3520,35 @@ gla_quadcannon:
 gla_radarvan:
 	Repairable:
 		HpPerStep: 2667
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2346,6 +3596,37 @@ gla_radarvan:
 gla_rocketbuggy:
 	Repairable:
 		HpPerStep: 1600
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2393,6 +3674,37 @@ gla_rocketbuggy:
 gla_scorpiontank:
 	Repairable:
 		HpPerStep: 4934
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2437,6 +3749,37 @@ gla_scorpiontank:
 gla_scudlauncher:
 	Repairable:
 		HpPerStep: 2400
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2484,6 +3827,37 @@ gla_scudlauncher:
 gla_scudlauncher_exp:
 	Repairable:
 		HpPerStep: 2400
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2531,6 +3905,37 @@ gla_scudlauncher_exp:
 gla_scudlauncher_tox:
 	Repairable:
 		HpPerStep: 2400
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2578,6 +3983,37 @@ gla_scudlauncher_tox:
 gla_technical:
 	Repairable:
 		HpPerStep: 2000
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2604,6 +4040,8 @@ gla_technical:
 gla_toxintractor:
 	Repairable:
 		HpPerStep: 3200
+	ActorLostNotification:
+		Notification: GenUnitLost
 	Armament@ContaminateButton:
 		Name: contaminatebtn
 		Weapon: gla_tractorcontaminate
@@ -2616,6 +4054,32 @@ gla_toxintractor:
 		Name: contaminatebtngamma
 		Weapon: gla_tractorcontaminategamma
 		LocalOffset: 981, 0, 126
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	FireArmamentAtPositionPower@contaminate:
 		IconImage: generals_seq_icon
 		Armament: contaminatebtn
@@ -2678,6 +4142,9 @@ gla_toxintractor:
 		EmptyWeapon: GLAnthraxPurple
 		DamageSource: Killer
 		RequiresCondition: gla_upgrade_anthraxgamma && !chronobeamed
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2728,6 +4195,8 @@ gla_toxintractor:
 usa_ambulance:
 	Repairable:
 		HpPerStep: 3200
+	ActorLostNotification:
+		Notification: GenUnitLost
 	Armament@cleanup:
 		Weapon: USAAmbulanceClean
 		TargetRelationships: Ally, Neutral, Enemy
@@ -2735,12 +4204,34 @@ usa_ambulance:
 	AutoTargetPriority@Hazard:
 		ValidTargets: GenHazard
 		Priority: 100
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
 	ChangesHealth@drone1:
 		Step: 200
 		Delay: 100
 		HealIfBelow: 100
 		DamageCooldown: 125
-		RequiresCondition: drone1
+		RequiresCondition: (drone1) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2817,6 +4308,7 @@ usa_ambulance:
 	Production:
 		Produces: Drones.USA
 		RequiresCondition: !drone1 && !drone2 && !drone3
+		PauseOnCondition: disabled
 	ProductionQueue:
 		Type: Drones.USA
 		Group: Unit
@@ -2839,6 +4331,34 @@ usa_ambulance:
 usa_avenger:
 	Repairable:
 		HpPerStep: 4000
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@drone1:
+		RequiresCondition: (drone1) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2894,10 +4414,40 @@ usa_avenger:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Production:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 usa_crusadertank:
 	Repairable:
 		HpPerStep: 6400
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@drone1:
+		RequiresCondition: (drone1) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2953,10 +4503,40 @@ usa_crusadertank:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Production:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 usa_humvee:
 	Repairable:
 		HpPerStep: 3200
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@drone1:
+		RequiresCondition: (drone1) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -3015,6 +4595,8 @@ usa_humvee:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Production:
+		PauseOnCondition: disabled
 	SpawnActorPower@spy:
 		SelectTargetSpeechNotification: GenZHSilent
 	Targetable@DRIVERKILL:
@@ -3026,6 +4608,36 @@ usa_humvee:
 usa_humvee_bot1:
 	Repairable:
 		HpPerStep: 3200
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AttackTurreted:
+		PauseOnCondition: disabled
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@drone1:
+		RequiresCondition: (drone1) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -3084,10 +4696,14 @@ usa_humvee_bot1:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Production:
+		PauseOnCondition: disabled
 	SpawnActorPower@spy:
 		SelectTargetSpeechNotification: GenZHSilent
 	Targetable@DRIVERKILL:
 		RequiresCondition: !driver-dead && !untargetable
+	Turreted:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -3095,6 +4711,36 @@ usa_humvee_bot1:
 usa_humvee_bot2:
 	Repairable:
 		HpPerStep: 3200
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AttackTurreted:
+		PauseOnCondition: disabled
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@drone1:
+		RequiresCondition: (drone1) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -3153,10 +4799,14 @@ usa_humvee_bot2:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Production:
+		PauseOnCondition: disabled
 	SpawnActorPower@spy:
 		SelectTargetSpeechNotification: GenZHSilent
 	Targetable@DRIVERKILL:
 		RequiresCondition: !driver-dead && !untargetable
+	Turreted:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -3164,6 +4814,34 @@ usa_humvee_bot2:
 usa_lasercrusader:
 	Repairable:
 		HpPerStep: 6400
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@drone1:
+		RequiresCondition: (drone1) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -3219,10 +4897,40 @@ usa_lasercrusader:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Production:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 usa_microwavetank:
 	Repairable:
 		HpPerStep: 6400
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@drone1:
+		RequiresCondition: (drone1) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -3275,10 +4983,36 @@ usa_microwavetank:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Production:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 usa_mobileconstructionvehicle:
 	Repairable:
 		HpPerStep: 2778
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	ExternalCondition@PRODUCED:
 		Condition: produced
 	GeneralsCaptureSound:
@@ -3331,6 +5065,30 @@ usa_mobileconstructionvehicle:
 usa_mobileconstructionvehicle_bot:
 	Repairable:
 		HpPerStep: 2778
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	ExternalCondition@PRODUCED:
 		Condition: produced
 	GeneralsCaptureSound:
@@ -3387,6 +5145,34 @@ usa_mobileconstructionvehicle_bot:
 usa_paladintank:
 	Repairable:
 		HpPerStep: 6667
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@drone1:
+		RequiresCondition: (drone1) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -3445,13 +5231,41 @@ usa_paladintank:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Production:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 usa_sentrydrone:
 	Repairable:
 		HpPerStep: 4000
+	ActorLostNotification:
+		Notification: GenUnitLost
 	AttackDeployStyleTurreted:
 		PauseOnCondition: disabled
 		Voice: Attack
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -3482,6 +5296,34 @@ usa_sentrydrone:
 usa_tomahawk:
 	Repairable:
 		HpPerStep: 2400
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@drone1:
+		RequiresCondition: (drone1) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsAttackAirVoice:
 		BombardVoice: Bombard
 		AttackVoice: Attack
@@ -3543,6 +5385,8 @@ usa_tomahawk:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	Production:
+		PauseOnCondition: disabled
 	VehicleStolenNotice:
 
 china_battlemastertank:
@@ -3591,6 +5435,7 @@ gla_bombtruck:
 
 gla_combatcycle:
 	-ChangesHealth@DRIVER_DEAD:
+	-WithCargoPipsDecoration:
 
 gla_maraudertank:
 	-ChangesHealth@DRIVER_DEAD:

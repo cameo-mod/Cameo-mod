@@ -95,11 +95,14 @@ namespace OpenRA.Mods.Generals.Traits
 		{
 			// read after every trait of the actor exists, so no file order matters
 			bombs = self.TraitsImplementing<Armament>().Where(a => Info.ArmamentNames.Contains(a.Info.Name)).ToArray();
-			attack = self.Trait<AttackBase>();
+			// A Helix also carries the attack its riders shoot with, so there is no one attack trait to ask for: the bombs are the helicopter's.
+			attack = Own(self.TraitsImplementing<AttackBase>().ToArray(), a => a is AttackAircraft);
 			base.Created(self);
 		}
 
 		/// <summary>The armament in use: the first enabled one, or -1 when none is.</summary>
+		public static T Own<T>(T[] attacks, Func<T, bool> flies) where T : class => attacks.FirstOrDefault(flies) ?? attacks[0];
+
 		public static int LoadedIndex(IReadOnlyList<bool> disabled)
 		{
 			for (var i = 0; i < disabled.Count; i++)

@@ -1,9 +1,9 @@
-# Override of one key in audio/generals.yaml (upstream's file), written by tools/wire-generals-voices.py
+# Override of one key in audio/generals.yaml (upstream's file)
 RedGuardVoice:
 	Voices:
 		Feedback: iredfea, iredfeb, iredfec, iredfed, iredfee
 
-# Retail voice categories Cameo lacked, one key per set (tools/wire-retail-voice-gaps.py, A14).
+# Retail voice categories Cameo lacked, one key per set.
 # Loaded after the upstream audio/generals.yaml; a set of the same name replaces only the keys it states.
 AssaultTroopCrawlerVoice:
 	Voices:
@@ -106,7 +106,7 @@ USAParticleCannonVoice:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-# Retail VoiceEnter clips (tools/wire-enter-voices.py, A14, 2026-11-24): one key added to the named set.
+# Retail VoiceEnter clips: one key added to the named set.
 AssaultTroopCrawlerVoice:
 	Voices:
 		Enter: vtromoa, vtromob, vtromoc, vtromod, vtromoe
@@ -119,7 +119,7 @@ OverlordTankVoice:
 	Voices:
 		Enter: vovemoa, vovemob, vovemoc, vovemod, vovemoe, vovemof, vovemog
 
-# tools/fix-attack-voice-slots.py, 2026-12-05 (A126). Retail source: ZeroHour Voice.ini GattlingTankVoiceRapid (vgatraa, vgatrab, vgatrac); the object's VoiceRapidFire.
+# Retail source: ZeroHour Voice.ini GattlingTankVoiceRapid (vgatraa, vgatrab, vgatrac); the object's VoiceRapidFire.
 CHGatlingTankVoice:
 	Voices:
 		RapidFire: vgatraa, vgatrab, vgatrac

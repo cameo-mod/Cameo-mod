@@ -414,6 +414,59 @@ china_leangcombatcycleterror:
 		RequiresCondition: !driver-dead && !untargetable
 	Targetable@KELLBIKE:
 		TargetTypes: CombatBike
+	AttackGarrisoned:
+		PauseOnCondition: (chronobeamed) || disabled
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	Turreted:
+		PauseOnCondition: disabled
+	FireWarheadsOnDeath@bomb:
+		Weapon: GLBlast1222_BikeBomb
+		EmptyWeapon: GLBlast1222_BikeBomb
+		RequiresCondition: bomb && !disabled && !gladeathbomb
+		DeathTypes: SuicideDeath, ExplosionDeath, FireDeath, Incendiary, LaserKill, CrushKill
+	FireWarheadsOnDeath@demolition:
+		Weapon: GLBlast1222_DemoBike
+		EmptyWeapon: GLBlast1222_DemoBike
+		RequiresCondition: gladeathbomb && !demo-detonate && bomb && !chronobeamed
+	FireWarheadsOnDeath@demolitionnb:
+		Weapon: GLBlast1222_PlusFire
+		EmptyWeapon: GLBlast1222_PlusFire
+		RequiresCondition: gladeathbomb && !demo-detonate && !bomb && !chronobeamed
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_DemoBike
+		EmptyWeapon: GLBlast1222_DemoBike
+		RequiresCondition: gladeathbomb && demo-detonate && bomb && !chronobeamed
+	FireWarheadsOnDeath@detonatenb:
+		Weapon: GLBlast1222_DetonatePack
+		EmptyWeapon: GLBlast1222_DetonatePack
+		RequiresCondition: gladeathbomb && demo-detonate && !bomb && !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
 
 china_leangmig:
 	Inherits: china_mig
@@ -436,6 +489,26 @@ china_leangmig:
 		SoundFiles: vjetafta.wav
 		Interval: 100000
 		RequiresCondition: jetafterburner
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
+	AmbientSound@retailloop:
+		Volume: 0.44
+	ActorLostNotification:
+		Notification: GenUnitLost
 
 china_leangoverlordtank:
 	Inherits: china_overlordtank
@@ -460,6 +533,42 @@ china_leangoverlordtank:
 	DamageMultiplier@usa_upgrade_compositearmor:
 		Modifier: 80
 		RequiresCondition: usa_upgrade_compositearmor
+	ChangesHealth:
+		RequiresCondition: !disabled
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: (!disabled && addongattling) && !disabled
+	Production:
+		PauseOnCondition: disabled
+	Turreted:
+		PauseOnCondition: disabled
+	GeneralsTurretMoveLoop@turretloop:
+		Volume: 0.26
+	ActorLostNotification:
+		Notification: GenUnitLost
 
 china_leangpatriot:
 	Inherits: usa_patriotdefensesystem
@@ -478,6 +587,22 @@ china_leangpatriot:
 		RecreationInterval: 1600
 		RequiresCondition: minefield
 		Locations: 0, -1, -1, 0, 1, 0, 0, 1
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	Turreted:
+		PauseOnCondition: disabled
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+	AmbientSound@underconstruction:
+		Volume: 0.82
+	GeneralsLoopEnds@underconstruction:
+		Volume: 0.82
+	ActorLostNotification:
+		Notification: GenZHSilent
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
 
 china_leangranger:
 	Inherits: usa_ranger
@@ -488,6 +613,8 @@ china_leangranger:
 	RenderSprites:
 		PlayerPalette: generals
 		Image: usa_ranger
+	ActorLostNotification:
+		Notification: GenUnitLost
 
 china_leangraptor:
 	Inherits: usa_raptor
@@ -510,6 +637,26 @@ china_leangraptor:
 		SoundFiles: vjetafta.wav
 		Interval: 100000
 		RequiresCondition: jetafterburner
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
+	AmbientSound@retailloop:
+		Volume: 0.51
+	ActorLostNotification:
+		Notification: GenUnitLost
 
 china_leangsentrydrone:
 	Inherits: usa_sentrydrone
@@ -522,6 +669,36 @@ china_leangsentrydrone:
 		Image: usa_sentrydrone
 	Voiced:
 		VoiceSet: Generals_USASentryDroneVoiceNoCreate
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: !disabled
+	Turreted:
+		PauseOnCondition: disabled
+	ActorLostNotification:
+		Notification: GenUnitLost
 
 china_leangtunnelnetwork:
 	Inherits: gla_tunnelnetwork
@@ -542,6 +719,30 @@ china_leangtunnelnetwork:
 		Locations: 0, -1, 1, -1, -1, 0, 2, 0, -1, 1, 2, 1, 0, 2, 1, 2
 	Voiced:
 		VoiceSet: Generals_GLTunnelNetworkVoice
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: (!lowpower) && !disabled
+	Turreted:
+		PauseOnCondition: disabled
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+	FireWarheadsOnDeath@demolition:
+		Weapon: GLBlast1222_Destroyed
+		EmptyWeapon: GLBlast1222_Destroyed
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
+	AmbientSound@underconstruction:
+		Volume: 0.82
+	GeneralsLoopEnds@underconstruction:
+		Volume: 0.82
+	ActorLostNotification:
+		Notification: GenZHSilent
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
 
 china_promotion_leangcashbounty1:
 	Inherits: gla_promotion_cashbounty1

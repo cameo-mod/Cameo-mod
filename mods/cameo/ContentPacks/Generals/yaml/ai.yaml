@@ -1,14 +1,14 @@
-# A154 bots (tools/set-generals-bot-lists.py, 2026-12-10): general pick, add-on queues, superweapon use.
-# A154 step 2 (tools/set-generals-bot-step2.py, 2026-12-10): skill sets, the rank-1 point, the budget ignore list.
-# A154 step 3 (tools/set-generals-bot-step3.py, 2026-12-10): the original's team mixes (fault 3c).
-# A154 step 4 (tools/set-generals-bot-step4.py, 2026-12-10): upgrades bought as the original's scripts buy them.
-# A154 step 5 (tools/set-generals-bot-step5.py, 2026-12-10): supply buildings placed as the original's scripts expand.
-# A154 step 6 (tools/set-generals-bot-step6.py, 2026-12-10): stock Hard teams left out (hackers, alert response) and a second builder.
+# bots: general pick, add-on queues, superweapon use.
+# skill sets, the rank-1 point, the budget ignore list.
+# the original's team mixes (fault 3c).
+# upgrades bought as the original's scripts buy them.
+# supply buildings placed as the original's scripts expand.
+# stock Hard teams left out (hackers, alert response) and a second builder.
 Player:
-	# A154 step 5: Generals bots get their own base builder; one supply building early, the rest from
-	# GeneralsSkillSetBotModule TryExpand (tools/set-generals-bot-step5.py).
+	# Generals bots get their own base builder; one supply building early, the rest from
+	# GeneralsSkillSetBotModule TryExpand.
 	BaseBuilderBotModuleCA@generals:
-		RequiresCondition: genericbot && generalsbot && !a154-superw && !a154-airf && !a154-nuke && !a154-inf && !a154-tank && !easybot && !mediumbot # A154 step 9: was genericbot && generalsbot
+		RequiresCondition: genericbot && generalsbot && !a154-superw && !a154-airf && !a154-nuke && !a154-inf && !a154-tank && !easybot && !mediumbot # was genericbot && generalsbot
 		CrawlPowerExempt: true
 		ReadyWatchdogAll: true
 		InititalMinimumRefineryCount: 1
@@ -38,7 +38,7 @@ Player:
 		RefineryTypes: td_gdi_tiberiumrefinery, td_nod_tiberiumrefinery, ra1_allies_alliedorerefinery, ra1_soviets_orerefinery, japan_japaneseorerefinery, ra2_soviets_orerefinery, ra2_allies_alliedorerefinery, yuri_slaveminer_deployed, ts_gdi_tiberiumrefinery, ts_nod_tiberiumrefinery, forgotten_refinery, cabal_refinery, terran_refinery, protoss_assimilator, zerg_extractor, gla_supplystash, china_supplycenter, usa_supplycenter, refinery, ixian_refineryixian, ordos_refineryordos, wc2_humans_elvenlumbermill, wc2_orcs_trolllumbermill, wc2_humans_townhall, wc2_orcs_greathall, asianalliance_asianorerefinery, steelconsortium_consortiumrefinery, latinsyndicate_recyclingrefinery, naxis_orerefinery, schwarzermond_orerefinery, futuretech_refinery, tkm_orerefinery, china_leangsupplycenter
 		PowerTypes: nuke, nuk2, ra1_powerplant, ra1_advancedpowerplant, japan_waveforcereactor, ra2_soviets_teslareactor, ra2_allies_alliedpowerplant, ra2_soviets_nuclearreactor, yuri_bioreactor, terran_supplydepot, protoss_pylon, scbotoverlord, ts_gdi_powerplant, forgotten_crystalpowerextractor, cabal_powerplant, ts_nod_powerplant, ts_nod_advancedpowerplant, china_nuclearreactor, china_advancednuclearplant, usa_coldfusionreactor, wind_trap, ixian_windtrap, ordos_windtrap, d2k_mini_windtrap, wc2_humans_farm, wc2_orcs_pigfarm, asianalliance_asianpetrolplant, asianalliance_tankreactor, steelconsortium_consortiumpowerplant, latinsyndicate_powerstation, naxis_naxpetrolplant, schwarzermond_hydrogenplant, futuretech_thermalpowerplant, zerg_overlord, tkm_powerplant, china_coldfusionreactor
 		BarracksTypes: td_gdi_barracks, td_nod_handofnod, ra1_allies_alliedbarracks, ra1_soviets_barracks, ra2_allies_alliedbarracks, ra2_soviets_barracks, yuri_barracks, terran_barracks, protoss_gateway, zerg_hatchery, zerg_lair, zerg_hive, ts_gdi_barracks, forgotten_barracks, ts_nod_handof, cabal_cyborgfactory, gla_barracks, china_barracks, usa_barracks, d2k_barracks, ixian_barracks, ordos_barracks, wc2_humans_barracks, wc2_orcs_barracks, asianalliance_asianbarracks, steelconsortium_steelbarracks, latinsyndicate_combatbarracks, naxis_barracks, schwarzermond_barracks, futuretech_troopgate, tkm_barracks, china_leangbarracks
-		BarracksBeforeRefineryFactions: td_gdi, td_nod, ra1_allies, ra1_soviets, ts_gdi, ts_nod, forgotten, cabal, ra2_allies, ra2_soviets, yuri, asianalliance, steelconsortium, latinsyndicate, naxis, schwarzermond, futuretech, ixian, ordos, tkm, usa, usasuper, usalsr, usaair, china, chinainf, chinatnk, chinaatom, gla, glatoxin, glademo, glacamo # A154 step 9: the shared list plus the Generals factions (stock: barracks IF TRUE, at once)
+		BarracksBeforeRefineryFactions: td_gdi, td_nod, ra1_allies, ra1_soviets, ts_gdi, ts_nod, forgotten, cabal, ra2_allies, ra2_soviets, yuri, asianalliance, steelconsortium, latinsyndicate, naxis, schwarzermond, futuretech, ixian, ordos, tkm, usa, usasuper, usalsr, usaair, china, chinainf, chinatnk, chinaatom, gla, glatoxin, glademo, glacamo # the shared list plus the Generals factions (stock: barracks IF TRUE, at once)
 		VehiclesFactoryTypes: td_gdi_weaponsfactory, td_nod_airstrip, ra1_allies_alliedwarfactory, ra1_soviets_warfactory, ra1_soviets_largefactory, ra2_allies_alliedwarfactory, ra2_soviets_warfactory, yuri_warfactory, terran_weaponsfactory, protoss_roboticsfacility, zerg_hatchery, zerg_lair, zerg_hive, ts_gdi_warfactory, forgotten_warfactory, ts_nod_warfactory, cabal_mechfactory, gla_weaponsdealer, china_weaponsfactory, usa_warfactory, ixian_advancedheavyfactory, ixian_starport, ordos_heavyfactory, ordos_starport, ordos_lightfactory, wc2_humans_gnomishinventor, wc2_orcs_golbinalchemist, asianalliance_asianwarfactory, steelconsortium_consortiumwarfactory, latinsyndicate_syndicatefactory, naxis_warfactory, schwarzermond_warfactory, futuretech_warpgate, ts_nod_warfactory, cabal_mechfactory, forgotten_warfactory, tkm_warfactory
 		ProductionTypes: td_gdi_barracks, td_nod_handofnod, ra1_allies_alliedbarracks, ra1_soviets_barracks, ra2_allies_alliedbarracks, ra2_soviets_barracks, yuri_barracks, terran_barracks, protoss_gateway, zerg_spawningpool, ts_gdi_barracks, forgotten_barracks, ts_nod_handof, cabal_cyborgfactory, gla_barracks, china_barracks, usa_barracks, d2k_barracks, ixian_barracks, wc2_humans_barracks, wc2_orcs_barracks, asianalliance_asianbarracks, steelconsortium_steelbarracks, latinsyndicate_combatbarracks, naxis_barracks, schwarzermond_barracks, futuretech_troopgate, td_gdi_weaponsfactory, td_nod_airstrip, ra1_allies_alliedwarfactory, ra1_soviets_warfactory, ra1_soviets_largefactory, ra2_allies_alliedwarfactory, ra2_soviets_warfactory, yuri_warfactory, terran_weaponsfactory, protoss_roboticsfacility, zerg_hatchery, zerg_lair, zerg_hive, ts_gdi_warfactory, forgotten_warfactory, ts_nod_warfactory, cabal_mechfactory, gla_weaponsdealer, china_weaponsfactory, usa_warfactory, ixian_advancedheavyfactory, ixian_starport, wc2_humans_gnomishinventor, wc2_orcs_golbinalchemist, asianalliance_asianwarfactory, steelconsortium_consortiumwarfactory, latinsyndicate_syndicatefactory, naxis_warfactory, schwarzermond_warfactory, futuretech_warpgate, td_gdi_helipad, ts_nod_helipad, ts_nod_helipad, forgotten_helipad, ts_gdi_helipad, td_nod_helipad, ra1_allies_helipad, ra1_soviets_airfield, ra1_soviets_largesovietairfield, japan_japaneseairfield, ra2_allies_airforcecommandhq, ra2_soviets_airfield, ixian_hightechfactory, asianalliance_airforcecommand, latinsyndicate_airstation, naxis_airfield, schwarzermond_airfield, futuretech_launchpad, ordos_heavyfactory, ordos_starport, ordos_lightfactory, ordos_barracks, ordos_barracks, tkm_barracks, tkm_warfactory, tkm_airpad, china_leangbarracks, china_leangweaponsfactory
 		NavalProductionTypes: cncsyrd, cncspen, ra1_soviets_subpen, ra1_allies_alliednavalyard, japan_japanesenavalyard, yrygyard, ra2gayard, ra2nayard, cgyard.asian, cgyard.latin, naval.nax
@@ -263,7 +263,7 @@ Player:
 			schwarzermond_meteortractionray: 9000
 			nax2_chrono: 9000
 			terran_missilesilo: 9000
-			# A154 step 8 (tools/set-generals-bot-step8.py, 2026-12-10): stock Hard build order ticks / BotLimits@hard modifier 100
+			# stock Hard build order ticks / BotLimits@hard modifier 100
 			china_airfield: 3000   # escalation 10: China Air Field - H (Nuke general L8, Infantry general L9): supply center + _ESCALATION >= 10 + 2500 (money test not modelled; China general L2 has no escalation test, the shared module takes the L8/L9 one)
 			china_internetcenter: 10500   # escalation 35: China Internet Center - H: after the Propaganda Center (30 + build)
 			china_internetcenter_ai: 10500   # escalation 35: China Internet Center - H: after the Propaganda Center (30 + build)
@@ -533,36 +533,36 @@ Player:
 			wc2_orc_foundry: 1
 			wc2_orc_oil_refinery: 1
 			wc2_orc_oil_platform: 1
-			china_airfield: 1   # A154 step 8e (tools/set-generals-bot-step8e.py, 2026-12-10): was 10; stock China, Infantry and Tank 1 slot (AIData.ini 542, 1234, 1384), 'China Air Field - H'
-			china_barracks: 1   # A154 step 8e (tools/set-generals-bot-step8e.py, 2026-12-10): was 10; stock China 1 slot (542); the Infantry general (4) gets its own copy through step 9
-			china_internetcenter: 1   # A154 step 8e (tools/set-generals-bot-step8e.py, 2026-12-10): was 2; stock 1 slot, 'China Internet Center - H'
-			china_internetcenter_ai: 1   # A154 step 8e (tools/set-generals-bot-step8e.py, 2026-12-10): was 2; stock 1 slot, 'China Internet Center - H'
-			china_leangairfield: 1   # A154 step 8e (tools/set-generals-bot-step8e.py, 2026-12-10): was 10; stock China, Infantry and Tank 1 slot (AIData.ini 542, 1234, 1384), 'China Air Field - H'
-			china_leangbarracks: 1   # A154 step 8e (tools/set-generals-bot-step8e.py, 2026-12-10): was 10; stock China 1 slot (542); the Infantry general (4) gets its own copy through step 9
+			china_airfield: 1   # was 10; stock China, Infantry and Tank 1 slot (AIData.ini 542, 1234, 1384), 'China Air Field - H'
+			china_barracks: 1   # was 10; stock China 1 slot (542); the Infantry general (4) gets its own copy through step 9
+			china_internetcenter: 1   # was 2; stock 1 slot, 'China Internet Center - H'
+			china_internetcenter_ai: 1   # was 2; stock 1 slot, 'China Internet Center - H'
+			china_leangairfield: 1   # was 10; stock China, Infantry and Tank 1 slot (AIData.ini 542, 1234, 1384), 'China Air Field - H'
+			china_leangbarracks: 1   # was 10; stock China 1 slot (542); the Infantry general (4) gets its own copy through step 9
 			china_leangnuclearsilo: 1
-			china_leangspeakertower: 4   # A154 step 8b (tools/set-generals-bot-step8b.py, 2026-12-10): was 1; China Build Speaker Tower 1-4 (stock 4)
+			china_leangspeakertower: 4   # was 1; China Build Speaker Tower 1-4 (stock 4)
 			china_leangsupplycenter: 3
-			china_leangweaponsfactory: 2   # A154 step 8e (tools/set-generals-bot-step8e.py, 2026-12-10): was 10; stock China 2 slots (542), Nuke 2 (1528); the Infantry (1) and Tank (4) generals get their own copies through step 9
+			china_leangweaponsfactory: 2   # was 10; stock China 2 slots (542), Nuke 2 (1528); the Infantry (1) and Tank (4) generals get their own copies through step 9
 			china_nuclearsilo: 1
 			china_particlecannon: 1
-			china_propagandacenter: 1   # A154 step 8e (tools/set-generals-bot-step8e.py, 2026-12-10): was 2; stock 1 slot, 'China Prop Center - H'
+			china_propagandacenter: 1   # was 2; stock 1 slot, 'China Prop Center - H'
 			china_scudstorm: 1
-			china_speakertower: 4   # A154 step 8b (tools/set-generals-bot-step8b.py, 2026-12-10): was 1; China Build Speaker Tower 1-4 (stock 4)
+			china_speakertower: 4   # was 1; China Build Speaker Tower 1-4 (stock 4)
 			china_supplycenter: 3
-			china_weaponsfactory: 2   # A154 step 8e (tools/set-generals-bot-step8e.py, 2026-12-10): was 10; stock China 2 slots (542), Nuke 2 (1528); the Infantry (1) and Tank (4) generals get their own copies through step 9
-			gla_barracks: 1   # A154 step 8e (tools/set-generals-bot-step8e.py, 2026-12-10): was 10; stock 1 slot, 'GLA Barracks - H'
-			gla_blackmarket: 4   # A154 step 8b (tools/set-generals-bot-step8b.py, 2026-12-10): was 2; GLA Black Market - H, 2, 3, 4 (stock 4)
-			gla_palace: 1   # A154 step 8e (tools/set-generals-bot-step8e.py, 2026-12-10): was 2; stock 1 slot, 'GLA Palace - H'
+			china_weaponsfactory: 2   # was 10; stock China 2 slots (542), Nuke 2 (1528); the Infantry (1) and Tank (4) generals get their own copies through step 9
+			gla_barracks: 1   # was 10; stock 1 slot, 'GLA Barracks - H'
+			gla_blackmarket: 4   # was 2; GLA Black Market - H, 2, 3, 4 (stock 4)
+			gla_palace: 1   # was 2; stock 1 slot, 'GLA Palace - H'
 			gla_scudstorm: 1
 			gla_supplystash: 3
-			gla_weaponsdealer: 3   # A154 step 8e (tools/set-generals-bot-step8e.py, 2026-12-10): was 10; stock GLA 3 slots (AIData.ini 675), 'GLA Arms Dealer' 1 to 3
-			usa_airfield: 1   # A154 step 8e (tools/set-generals-bot-step8e.py, 2026-12-10): was 10; stock America 1 and Laser 1 slots (AIData.ini 405, 1105), 'USA Air Field - H' oneshot
-			usa_barracks: 1   # A154 step 8e (tools/set-generals-bot-step8e.py, 2026-12-10): was 10; stock America 1 and Laser 1 slots, 'USA Barracks - H'
+			gla_weaponsdealer: 3   # was 10; stock GLA 3 slots (AIData.ini 675), 'GLA Arms Dealer' 1 to 3
+			usa_airfield: 1   # was 10; stock America 1 and Laser 1 slots (AIData.ini 405, 1105), 'USA Air Field - H' oneshot
+			usa_barracks: 1   # was 10; stock America 1 and Laser 1 slots, 'USA Barracks - H'
 			usa_particlecannon: 1
-			usa_strategycenter: 1   # A154 step 8e (tools/set-generals-bot-step8e.py, 2026-12-10): was 2; stock America 1 and Laser 1 slots, 'USA Strategy Center - H'
+			usa_strategycenter: 1   # was 2; stock America 1 and Laser 1 slots, 'USA Strategy Center - H'
 			usa_supplycenter: 3
-			usa_supplydropzone: 4   # A154 step 8b (tools/set-generals-bot-step8b.py, 2026-12-10): was 1; USA Supply Drop - H, 2, 3, 4 (stock 4)
-			usa_warfactory: 2   # A154 step 8e (tools/set-generals-bot-step8e.py, 2026-12-10): was 10; stock America 2 and Laser 2 slots, 'USA War Factory' and 'USA War Factory 2'
+			usa_supplydropzone: 4   # was 1; USA Supply Drop - H, 2, 3, 4 (stock 4)
+			usa_warfactory: 2   # was 10; stock America 2 and Laser 2 slots, 'USA War Factory' and 'USA War Factory 2'
 			asianalliance_airforcecommand: 10
 		BuildingFractions:
 			forgotten_tiberiumspike: 10
@@ -984,17 +984,17 @@ Player:
 			china_leangbunker: 10
 			china_leanggattlingcannon: 10
 			china_leangnuclearsilo: 1
-			china_leangspeakertower: 10   # A154 step 8b (tools/set-generals-bot-step8b.py, 2026-12-10): was 1; China Build Speaker Tower 1-4 (stock 4)
+			china_leangspeakertower: 10   # was 1; China Build Speaker Tower 1-4 (stock 4)
 			china_leangweaponsfactory: 15
 			china_nuclearsilo: 1
 			china_particlecannon: 1
 			china_propagandacenter: 5
 			china_scudstorm: 1
-			china_speakertower: 10   # A154 step 8b (tools/set-generals-bot-step8b.py, 2026-12-10): was 1; China Build Speaker Tower 1-4 (stock 4)
+			china_speakertower: 10   # was 1; China Build Speaker Tower 1-4 (stock 4)
 			china_tunnelnetwork: 10
 			china_weaponsfactory: 15
 			gla_barracks: 15
-			gla_blackmarket: 10   # A154 step 8b (tools/set-generals-bot-step8b.py, 2026-12-10): was 5; GLA Black Market - H, 2, 3, 4 (stock 4)
+			gla_blackmarket: 10   # was 5; GLA Black Market - H, 2, 3, 4 (stock 4)
 			gla_commandcenter: 5
 			gla_demotrap: 10
 			gla_palace: 5
@@ -1010,14 +1010,14 @@ Player:
 			usa_firebase: 10
 			usa_firebase_e1: 10
 			usa_firebase_e3: 10
-			usa_lazrpatriotdefensesystem: 10   # A154 lazr i (tools/set-generals-lazr-a154i.py, 2026-12-11): the Laser bot builds its own Patriot where usa_patriotdefensesystem is listed
+			usa_lazrpatriotdefensesystem: 10   # lazr i: the Laser bot builds its own Patriot where usa_patriotdefensesystem is listed
 			usa_particlecannon: 1
 			usa_patriotdefensesystem: 10
 			usa_strategycenter: 5
-			usa_supplydropzone: 10   # A154 step 8b (tools/set-generals-bot-step8b.py, 2026-12-10): was 1; USA Supply Drop - H, 2, 3, 4 (stock 4)
+			usa_supplydropzone: 10   # was 1; USA Supply Drop - H, 2, 3, 4 (stock 4)
 			usa_warfactory: 15
 			asianalliance_airforcecommand: 15
-	# A154 step 9 (tools/set-generals-bot-step9.py, 2026-12-10): barracks first for the Generals factions; Superweapon and Air Force general building-delay copies.
+	# barracks first for the Generals factions; Superweapon and Air Force general building-delay copies.
 	BaseBuilderBotModuleCA@generalssuperw:
 		RequiresCondition: genericbot && generalsbot && a154-superw && !easybot && !mediumbot
 		CrawlPowerExempt: true
@@ -1158,7 +1158,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock list 6 (Superweapon general): USA Strategy Center - H: war factory only; the Particle Cannon rows stay at escalation 75 (lead 18:54; stock has Strategy Center + 5000 money); left out here: usa_strategycenter
+		BuildingDelays: # stock list 6 (Superweapon general): USA Strategy Center - H: war factory only; the Particle Cannon rows stay at escalation 75 (lead 18:54; stock has Strategy Center + 5000 money); left out here: usa_strategycenter
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -1290,7 +1290,7 @@ Player:
 			usa_airfield: 3000
 			usa_particlecannon: 22500
 			usa_supplydropzone: 10500
-		BuildingLimits: # A154 step 9: superw general, stock count from AIData.ini (lead 18:53)
+		BuildingLimits: # superw general, stock count from AIData.ini
 			td_gdi_tiberiumrefinery: 10
 			td_nod_tiberiumrefinery: 10
 			td_gdi_barracks: 10
@@ -1573,7 +1573,7 @@ Player:
 			usa_supplydropzone: 4
 			usa_warfactory: 1   # was 2
 			asianalliance_airforcecommand: 10
-		BuildingFractions: # A154 step 9: superw general, stock count from AIData.ini (lead 18:53)
+		BuildingFractions: # superw general, stock count from AIData.ini
 			forgotten_tiberiumspike: 10
 			td_gdi_constructionyard: 5
 			td_nod_constructionyard: 5
@@ -2165,7 +2165,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock list 4 (Air Force general) USA Air Field - H: supply center only, no _ESCALATION >= 10 and no 2500 money; left out here: usa_airfield
+		BuildingDelays: # stock list 4 (Air Force general) USA Air Field - H: supply center only, no _ESCALATION >= 10 and no 2500 money; left out here: usa_airfield
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -2297,7 +2297,7 @@ Player:
 			usa_particlecannon: 22500
 			usa_strategycenter: 9000
 			usa_supplydropzone: 10500
-		BuildingLimits: # A154 step 9: airf general, stock count from AIData.ini (lead 18:53)
+		BuildingLimits: # airf general, stock count from AIData.ini
 			td_gdi_tiberiumrefinery: 10
 			td_nod_tiberiumrefinery: 10
 			td_gdi_barracks: 10
@@ -3172,7 +3172,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock list 8 (Nuke general): China Nuke Silo 2 - H builds the second silo (AIData.ini 1557, 1564); delays as the shared module; left out here:
+		BuildingDelays: # stock list 8 (Nuke general): China Nuke Silo 2 - H builds the second silo (AIData.ini 1557, 1564); delays as the shared module; left out here
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -3305,7 +3305,7 @@ Player:
 			usa_particlecannon: 22500
 			usa_strategycenter: 9000
 			usa_supplydropzone: 10500
-		BuildingLimits: # A154 step 9: nuke general, stock count from AIData.ini (lead 18:53)
+		BuildingLimits: # nuke general, stock count from AIData.ini
 			td_gdi_tiberiumrefinery: 10
 			td_nod_tiberiumrefinery: 10
 			td_gdi_barracks: 10
@@ -3588,7 +3588,7 @@ Player:
 			usa_supplydropzone: 4
 			usa_warfactory: 2
 			asianalliance_airforcecommand: 10
-		BuildingFractions: # A154 step 9: nuke general, stock count from AIData.ini (lead 18:53)
+		BuildingFractions: # nuke general, stock count from AIData.ini
 			forgotten_tiberiumspike: 10
 			td_gdi_constructionyard: 5
 			td_nod_constructionyard: 5
@@ -4180,7 +4180,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock list 9 (Infantry general), AIData.ini ChinaInfantryGeneral 1234: ChinaBarracks 4, ChinaWarFactory 1; delays as the shared module; left out here:
+		BuildingDelays: # stock list 9 (Infantry general), AIData.ini ChinaInfantryGeneral 1234: ChinaBarracks 4, ChinaWarFactory 1; delays as the shared module; left out here
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -4313,7 +4313,7 @@ Player:
 			usa_particlecannon: 22500
 			usa_strategycenter: 9000
 			usa_supplydropzone: 10500
-		BuildingLimits: # A154 step 9: inf general, stock count from AIData.ini (lead 18:53)
+		BuildingLimits: # inf general, stock count from AIData.ini
 			td_gdi_tiberiumrefinery: 10
 			td_nod_tiberiumrefinery: 10
 			td_gdi_barracks: 10
@@ -5188,7 +5188,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock list 7 (Tank general), AIData.ini ChinaTankGeneral 1384: ChinaWarFactory 4; delays as the shared module; left out here:
+		BuildingDelays: # stock list 7 (Tank general), AIData.ini ChinaTankGeneral 1384: ChinaWarFactory 4; delays as the shared module; left out here
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -5321,7 +5321,7 @@ Player:
 			usa_particlecannon: 22500
 			usa_strategycenter: 9000
 			usa_supplydropzone: 10500
-		BuildingLimits: # A154 step 9: tank general, stock count from AIData.ini (lead 18:53)
+		BuildingLimits: # tank general, stock count from AIData.ini
 			td_gdi_tiberiumrefinery: 10
 			td_nod_tiberiumrefinery: 10
 			td_gdi_barracks: 10
@@ -6196,7 +6196,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock medium (Normal/Easy) scripts, delay modifier 100; left out here: none
+		BuildingDelays: # stock medium (Normal/Easy) scripts, delay modifier 100; left out here: none
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -7058,7 +7058,7 @@ Player:
 			usa_firebase: 10
 			usa_firebase_e1: 10
 			usa_firebase_e3: 10
-			usa_lazrpatriotdefensesystem: 10   # A154 lazr i (tools/set-generals-lazr-a154i.py, 2026-12-11): the Laser bot builds its own Patriot where usa_patriotdefensesystem is listed
+			usa_lazrpatriotdefensesystem: 10   # lazr i: the Laser bot builds its own Patriot where usa_patriotdefensesystem is listed
 			usa_particlecannon: 1
 			usa_patriotdefensesystem: 10
 			usa_strategycenter: 5
@@ -7205,7 +7205,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock easy (Normal/Easy) scripts, delay modifier 100; left out here: none
+		BuildingDelays: # stock easy (Normal/Easy) scripts, delay modifier 100; left out here: none
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -8067,7 +8067,7 @@ Player:
 			usa_firebase: 10
 			usa_firebase_e1: 10
 			usa_firebase_e3: 10
-			usa_lazrpatriotdefensesystem: 10   # A154 lazr i (tools/set-generals-lazr-a154i.py, 2026-12-11): the Laser bot builds its own Patriot where usa_patriotdefensesystem is listed
+			usa_lazrpatriotdefensesystem: 10   # lazr i: the Laser bot builds its own Patriot where usa_patriotdefensesystem is listed
 			usa_particlecannon: 1
 			usa_patriotdefensesystem: 10
 			usa_strategycenter: 5
@@ -8214,7 +8214,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock medium (Normal/Easy) scripts, delay modifier 100; left out here: none
+		BuildingDelays: # stock medium (Normal/Easy) scripts, delay modifier 100; left out here: none
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -8347,7 +8347,7 @@ Player:
 			usa_particlecannon: 30000   # escalation 100 (stock medium); Hard was 22500
 			usa_strategycenter: 9000   # escalation 30 (stock medium); Hard was 9000
 			usa_supplydropzone: 10500   # escalation 35 (stock medium); Hard was 10500
-		BuildingLimits: # A154 step 9: superw general, stock count from AIData.ini (lead 18:53)
+		BuildingLimits: # superw general, stock count from AIData.ini
 			td_gdi_tiberiumrefinery: 10
 			td_nod_tiberiumrefinery: 10
 			td_gdi_barracks: 10
@@ -8630,7 +8630,7 @@ Player:
 			usa_supplydropzone: 4
 			usa_warfactory: 1   # was 2
 			asianalliance_airforcecommand: 10
-		BuildingFractions: # A154 step 9: superw general, stock count from AIData.ini (lead 18:53)
+		BuildingFractions: # superw general, stock count from AIData.ini
 			forgotten_tiberiumspike: 10
 			td_gdi_constructionyard: 5
 			td_nod_constructionyard: 5
@@ -9222,7 +9222,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock easy (Normal/Easy) scripts, delay modifier 100; left out here: none
+		BuildingDelays: # stock easy (Normal/Easy) scripts, delay modifier 100; left out here: none
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -9355,7 +9355,7 @@ Player:
 			usa_particlecannon: 54000   # escalation 180 (stock easy); Hard was 22500
 			usa_strategycenter: 12000   # escalation 40 (stock easy); Hard was 9000
 			usa_supplydropzone: 13500   # escalation 45 (stock easy); Hard was 10500
-		BuildingLimits: # A154 step 9: superw general, stock count from AIData.ini (lead 18:53)
+		BuildingLimits: # superw general, stock count from AIData.ini
 			td_gdi_tiberiumrefinery: 10
 			td_nod_tiberiumrefinery: 10
 			td_gdi_barracks: 10
@@ -9638,7 +9638,7 @@ Player:
 			usa_supplydropzone: 4
 			usa_warfactory: 1   # was 2
 			asianalliance_airforcecommand: 10
-		BuildingFractions: # A154 step 9: superw general, stock count from AIData.ini (lead 18:53)
+		BuildingFractions: # superw general, stock count from AIData.ini
 			forgotten_tiberiumspike: 10
 			td_gdi_constructionyard: 5
 			td_nod_constructionyard: 5
@@ -10230,7 +10230,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock medium (Normal/Easy) scripts, delay modifier 100; left out here: none
+		BuildingDelays: # stock medium (Normal/Easy) scripts, delay modifier 100; left out here: none
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -10363,7 +10363,7 @@ Player:
 			usa_particlecannon: 30000   # escalation 100 (stock medium); Hard was 22500
 			usa_strategycenter: 9000   # escalation 30 (stock medium); Hard was 9000
 			usa_supplydropzone: 10500   # escalation 35 (stock medium); Hard was 10500
-		BuildingLimits: # A154 step 9: airf general, stock count from AIData.ini (lead 18:53)
+		BuildingLimits: # airf general, stock count from AIData.ini
 			td_gdi_tiberiumrefinery: 10
 			td_nod_tiberiumrefinery: 10
 			td_gdi_barracks: 10
@@ -11238,7 +11238,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock easy (Normal/Easy) scripts, delay modifier 100; left out here: usa_airfield
+		BuildingDelays: # stock easy (Normal/Easy) scripts, delay modifier 100; left out here: usa_airfield
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -11370,7 +11370,7 @@ Player:
 			usa_particlecannon: 54000   # escalation 180 (stock easy); Hard was 22500
 			usa_strategycenter: 12000   # escalation 40 (stock easy); Hard was 9000
 			usa_supplydropzone: 13500   # escalation 45 (stock easy); Hard was 10500
-		BuildingLimits: # A154 step 9: airf general, stock count from AIData.ini (lead 18:53)
+		BuildingLimits: # airf general, stock count from AIData.ini
 			td_gdi_tiberiumrefinery: 10
 			td_nod_tiberiumrefinery: 10
 			td_gdi_barracks: 10
@@ -12245,7 +12245,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock medium (Normal/Easy) scripts, delay modifier 100; left out here: none
+		BuildingDelays: # stock medium (Normal/Easy) scripts, delay modifier 100; left out here: none
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -12378,7 +12378,7 @@ Player:
 			usa_particlecannon: 30000   # escalation 100 (stock medium); Hard was 22500
 			usa_strategycenter: 9000   # escalation 30 (stock medium); Hard was 9000
 			usa_supplydropzone: 10500   # escalation 35 (stock medium); Hard was 10500
-		BuildingLimits: # A154 step 9: nuke general, stock count from AIData.ini (lead 18:53)
+		BuildingLimits: # nuke general, stock count from AIData.ini
 			td_gdi_tiberiumrefinery: 10
 			td_nod_tiberiumrefinery: 10
 			td_gdi_barracks: 10
@@ -12661,7 +12661,7 @@ Player:
 			usa_supplydropzone: 4
 			usa_warfactory: 2
 			asianalliance_airforcecommand: 10
-		BuildingFractions: # A154 step 9: nuke general, stock count from AIData.ini (lead 18:53)
+		BuildingFractions: # nuke general, stock count from AIData.ini
 			forgotten_tiberiumspike: 10
 			td_gdi_constructionyard: 5
 			td_nod_constructionyard: 5
@@ -13253,7 +13253,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock easy (Normal/Easy) scripts, delay modifier 100; left out here: none
+		BuildingDelays: # stock easy (Normal/Easy) scripts, delay modifier 100; left out here: none
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -13386,7 +13386,7 @@ Player:
 			usa_particlecannon: 54000   # escalation 180 (stock easy); Hard was 22500
 			usa_strategycenter: 12000   # escalation 40 (stock easy); Hard was 9000
 			usa_supplydropzone: 13500   # escalation 45 (stock easy); Hard was 10500
-		BuildingLimits: # A154 step 9: nuke general, stock count from AIData.ini (lead 18:53)
+		BuildingLimits: # nuke general, stock count from AIData.ini
 			td_gdi_tiberiumrefinery: 10
 			td_nod_tiberiumrefinery: 10
 			td_gdi_barracks: 10
@@ -13669,7 +13669,7 @@ Player:
 			usa_supplydropzone: 4
 			usa_warfactory: 2
 			asianalliance_airforcecommand: 10
-		BuildingFractions: # A154 step 9: nuke general, stock count from AIData.ini (lead 18:53)
+		BuildingFractions: # nuke general, stock count from AIData.ini
 			forgotten_tiberiumspike: 10
 			td_gdi_constructionyard: 5
 			td_nod_constructionyard: 5
@@ -14261,7 +14261,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock medium (Normal/Easy) scripts, delay modifier 100; left out here: none
+		BuildingDelays: # stock medium (Normal/Easy) scripts, delay modifier 100; left out here: none
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -14394,7 +14394,7 @@ Player:
 			usa_particlecannon: 30000   # escalation 100 (stock medium); Hard was 22500
 			usa_strategycenter: 9000   # escalation 30 (stock medium); Hard was 9000
 			usa_supplydropzone: 10500   # escalation 35 (stock medium); Hard was 10500
-		BuildingLimits: # A154 step 9: inf general, stock count from AIData.ini (lead 18:53)
+		BuildingLimits: # inf general, stock count from AIData.ini
 			td_gdi_tiberiumrefinery: 10
 			td_nod_tiberiumrefinery: 10
 			td_gdi_barracks: 10
@@ -15269,7 +15269,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock easy (Normal/Easy) scripts, delay modifier 100; left out here: none
+		BuildingDelays: # stock easy (Normal/Easy) scripts, delay modifier 100; left out here: none
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -15402,7 +15402,7 @@ Player:
 			usa_particlecannon: 54000   # escalation 180 (stock easy); Hard was 22500
 			usa_strategycenter: 12000   # escalation 40 (stock easy); Hard was 9000
 			usa_supplydropzone: 13500   # escalation 45 (stock easy); Hard was 10500
-		BuildingLimits: # A154 step 9: inf general, stock count from AIData.ini (lead 18:53)
+		BuildingLimits: # inf general, stock count from AIData.ini
 			td_gdi_tiberiumrefinery: 10
 			td_nod_tiberiumrefinery: 10
 			td_gdi_barracks: 10
@@ -16277,7 +16277,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock medium (Normal/Easy) scripts, delay modifier 100; left out here: none
+		BuildingDelays: # stock medium (Normal/Easy) scripts, delay modifier 100; left out here: none
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -16410,7 +16410,7 @@ Player:
 			usa_particlecannon: 30000   # escalation 100 (stock medium); Hard was 22500
 			usa_strategycenter: 9000   # escalation 30 (stock medium); Hard was 9000
 			usa_supplydropzone: 10500   # escalation 35 (stock medium); Hard was 10500
-		BuildingLimits: # A154 step 9: tank general, stock count from AIData.ini (lead 18:53)
+		BuildingLimits: # tank general, stock count from AIData.ini
 			td_gdi_tiberiumrefinery: 10
 			td_nod_tiberiumrefinery: 10
 			td_gdi_barracks: 10
@@ -17285,7 +17285,7 @@ Player:
 			wc2_humans_gryphonaviary: 1500
 			wc2_orcs_dragonroost: 1500
 			asianalliance_airforcecommand: 1500
-		BuildingDelays: # A154 step 9: stock easy (Normal/Easy) scripts, delay modifier 100; left out here: none
+		BuildingDelays: # stock easy (Normal/Easy) scripts, delay modifier 100; left out here: none
 			td_gdi_repairfacility: 4500
 			td_nod_repairfacility: 4500
 			ts_nod_servicedepot: 4500
@@ -17418,7 +17418,7 @@ Player:
 			usa_particlecannon: 54000   # escalation 180 (stock easy); Hard was 22500
 			usa_strategycenter: 12000   # escalation 40 (stock easy); Hard was 9000
 			usa_supplydropzone: 13500   # escalation 45 (stock easy); Hard was 10500
-		BuildingLimits: # A154 step 9: tank general, stock count from AIData.ini (lead 18:53)
+		BuildingLimits: # tank general, stock count from AIData.ini
 			td_gdi_tiberiumrefinery: 10
 			td_nod_tiberiumrefinery: 10
 			td_gdi_barracks: 10
@@ -18153,7 +18153,7 @@ Player:
 			usa_supplydropzone: 10
 			usa_warfactory: 15
 			asianalliance_airforcecommand: 15
-	# A154 step 3: Generals bots get their own unit builder (fault 3c; tools/set-generals-bot-step3.py).
+	# Generals bots get their own unit builder (fault 3c).
 	GrantConditionOnPrerequisite@generalsbot_usa:
 		Condition: generalsbot
 		Prerequisites: usa_side
@@ -18166,10 +18166,10 @@ Player:
 	GrantConditionOnPrerequisite@glabot:
 		Condition: glabot
 		Prerequisites: gla_side
-	GrantConditionOnPrerequisite@chinabot: # A154 econ e2 (tools/set-generals-econ-a154f.py, 2026-12-11)
+	GrantConditionOnPrerequisite@chinabot: # econ e2
 		Condition: chinabot
 		Prerequisites: china_side
-	# A154 step 9 (tools/set-generals-bot-step9.py, 2026-12-10): barracks first for the Generals factions; Superweapon and Air Force general building-delay copies.
+	# barracks first for the Generals factions; Superweapon and Air Force general building-delay copies.
 	GrantConditionOnPrerequisite@a154superw:
 		Condition: a154-superw
 		Prerequisites: usa_superweaponsgeneral
@@ -18185,7 +18185,7 @@ Player:
 	GrantConditionOnPrerequisite@a154tank:
 		Condition: a154-tank
 		Prerequisites: china_tankgeneral
-	# A154 step 8c (tools/set-generals-bot-step8c.py, 2026-12-10): Generals bots read their own BotLimits; the shared BotLimits rows stay for every other bot
+	# Generals bots read their own BotLimits; the shared BotLimits rows stay for every other bot
 	BotLimits@hard:
 		RequiresCondition: (hardbot && !classicbot) && !generalsbot
 	BotLimits@medium:
@@ -18197,7 +18197,7 @@ Player:
 		ConstructionYardLimit: 3
 		RefineryLimit: 5
 		HarvesterLimit: 15
-		BuildingDelayModifier: 100   # A154 step 8c (tools/set-generals-bot-step8c.py, 2026-12-10): was 150, the stock ticks hold
+		BuildingDelayModifier: 100   # was 150, the stock ticks hold
 		BuildingIntervalModifier: 150
 		UnitDelayModifier: 150
 		UnitIntervalModifier: 150
@@ -18241,7 +18241,7 @@ Player:
 		ConstructionYardLimit: 2
 		RefineryLimit: 4
 		HarvesterLimit: 12
-		BuildingDelayModifier: 100   # A154 step 8c (tools/set-generals-bot-step8c.py, 2026-12-10): was 175, the stock ticks hold
+		BuildingDelayModifier: 100   # was 175, the stock ticks hold
 		BuildingIntervalModifier: 175
 		UnitDelayModifier: 175
 		UnitIntervalModifier: 175
@@ -18285,7 +18285,7 @@ Player:
 		ConstructionYardLimit: 2
 		RefineryLimit: 3
 		HarvesterLimit: 9
-		BuildingDelayModifier: 100   # A154 step 8c (tools/set-generals-bot-step8c.py, 2026-12-10): was 200, the stock ticks hold
+		BuildingDelayModifier: 100   # was 200, the stock ticks hold
 		BuildingIntervalModifier: 200
 		UnitDelayModifier: 200
 		UnitIntervalModifier: 200
@@ -18336,7 +18336,7 @@ Player:
 	GrantConditionOnPrerequisite@a154lim5tank:
 		Condition: a154lim5
 		Prerequisites: china_tankgeneral
-# A154 step 8f (tools/set-generals-bot-step8f.py, 2026-12-10): the stock Hard unit mix as UnitsToBuild shares, one GeneralsUnitShares table per general (GeneralsUnitBuilderBotModule reads the one enabled copy; needs step 8d).
+# the stock Hard unit mix as UnitsToBuild shares, one GeneralsUnitShares table per general (GeneralsUnitBuilderBotModule reads the one enabled copy; needs step 8d).
 	GrantConditionOnPrerequisite@a154uchinainfantrygeneral:
 		Condition: a154u-china_infantrygeneral
 		Prerequisites: china_infantrygeneral
@@ -18762,7 +18762,7 @@ Player:
 		UseCompositions: true
 		ProductionMinCashRequirement: 1000
 		MaximiseProductionCashRequirement: 5000
-		# A154 step 8d (tools/set-generals-bot-step8d.py, 2026-12-10): stock Wealthy 7000 / Poor 2000 and TeamsWealthyRate 2.0 / TeamsPoorRate 0.6 (AIData.ini 9-14); the key was UnitBuilderBotModuleCA@generals
+		# stock Wealthy 7000 / Poor 2000 and TeamsWealthyRate 2.0 / TeamsPoorRate 0.6 (AIData.ini 9-14); the key was UnitBuilderBotModuleCA@generals
 		WealthyCash: 7000
 		WealthyRatePercent: 200
 		PoorCash: 2000
@@ -19079,22 +19079,22 @@ Player:
 			china_helixnukebomb_plug: 1
 			china_leangcombatcycleterror: 1
 	HarvesterBotModuleCA@generals:
-		RequiresCondition: genericbot && generalsbot && !glabot && !chinabot # A154 econ e2 (tools/set-generals-econ-a154f.py, 2026-12-11): was genericbot && generalsbot && !glabot
+		RequiresCondition: genericbot && generalsbot && !glabot && !chinabot # econ e2: was genericbot && generalsbot && !glabot
 		HarvesterRefineryValueCap: true
 		HarvesterSingleOwner: true
 		HarvestersPerRefinery: 3
 		MaxHarvesters: 24
-		AdditionalHarvesters: 0 # A154 money B (tools/set-generals-money-b.py, 2026-12-10): was 1
+		AdditionalHarvesters: 0 # money B: was 1
 		ScanForIdleHarvestersInterval: 1000
 		HarvesterTypes: td_gdi_tiberiumharvester, td_nod_tiberiumharvester, td_nod_stealthharvester, ra1_soviets_oretruck, ra1_allies_oretruck, japan_japaneseoretruck, ra2_allies_chronominer, ra2_soviets_warminer, ixian_spiceharvester, ordos_spiceharvester, asianalliance_droneminer, latinsyndicate_collectiontruck, steelconsortium_consortiumminer, naxis_slave, schwarzermond_noidharvester, futuretech_prospector, terran_scv, protoss_probe, zerg_drone, wc2_orcs_peon, wc2_humans_peasant, ts_gdi_tiberiumharvester, ts_nod_tiberiumharvester, forgotten_tiberiumharvester, cabal_tiberiumharvester, usa_chinook, china_supplytruck, china_leangsupplytruck
 		RefineryTypes: td_gdi_tiberiumrefinery, td_nod_tiberiumrefinery, ra1_allies_alliedorerefinery, ra1_soviets_orerefinery, japan_japaneseorerefinery, ra2_soviets_orerefinery, ra2_allies_alliedorerefinery, yuri_slaveminer_deployed, asianalliance_asianorerefinery, steelconsortium_consortiumrefinery, latinsyndicate_recyclingrefinery, naxis_orerefinery, futuretech_refinery, terran_refinery, protoss_assimilator, zerg_extractor, ts_gdi_tiberiumrefinery, ts_nod_tiberiumrefinery, forgotten_refinery, cabal_refinery, gla_supplystash, china_supplycenter, usa_supplycenter, refinery, ixian_refineryixian, wc2_humans_elvenlumbermill, wc2_orcs_trolllumbermill, tkm_orerefinery, china_leangsupplycenter
 	HarvesterBotModuleCA@generalschina:
-		RequiresCondition: genericbot && generalsbot && chinabot # A154 econ e2 (tools/set-generals-econ-a154f.py, 2026-12-11): China only
+		RequiresCondition: genericbot && generalsbot && chinabot # econ e2: China only
 		HarvesterRefineryValueCap: true
 		HarvesterSingleOwner: true
-		HarvestersPerRefinery: 5 # A154 econ e2 (tools/set-generals-econ-a154f.py, 2026-12-11): was 3 for China
+		HarvestersPerRefinery: 5 # econ e2: was 3 for China
 		MaxHarvesters: 24
-		AdditionalHarvesters: 0 # A154 money B (tools/set-generals-money-b.py, 2026-12-10): was 1
+		AdditionalHarvesters: 0 # money B: was 1
 		ScanForIdleHarvestersInterval: 1000
 		HarvesterTypes: td_gdi_tiberiumharvester, td_nod_tiberiumharvester, td_nod_stealthharvester, ra1_soviets_oretruck, ra1_allies_oretruck, japan_japaneseoretruck, ra2_allies_chronominer, ra2_soviets_warminer, ixian_spiceharvester, ordos_spiceharvester, asianalliance_droneminer, latinsyndicate_collectiontruck, steelconsortium_consortiumminer, naxis_slave, schwarzermond_noidharvester, futuretech_prospector, terran_scv, protoss_probe, zerg_drone, wc2_orcs_peon, wc2_humans_peasant, ts_gdi_tiberiumharvester, ts_nod_tiberiumharvester, forgotten_tiberiumharvester, cabal_tiberiumharvester, usa_chinook, china_supplytruck, china_leangsupplytruck
 		RefineryTypes: td_gdi_tiberiumrefinery, td_nod_tiberiumrefinery, ra1_allies_alliedorerefinery, ra1_soviets_orerefinery, japan_japaneseorerefinery, ra2_soviets_orerefinery, ra2_allies_alliedorerefinery, yuri_slaveminer_deployed, asianalliance_asianorerefinery, steelconsortium_consortiumrefinery, latinsyndicate_recyclingrefinery, naxis_orerefinery, futuretech_refinery, terran_refinery, protoss_assimilator, zerg_extractor, ts_gdi_tiberiumrefinery, ts_nod_tiberiumrefinery, forgotten_refinery, cabal_refinery, gla_supplystash, china_supplycenter, usa_supplycenter, refinery, ixian_refineryixian, wc2_humans_elvenlumbermill, wc2_orcs_trolllumbermill, tkm_orerefinery, china_leangsupplycenter
@@ -19108,7 +19108,7 @@ Player:
 		HarvesterTypes: td_gdi_tiberiumharvester, td_nod_tiberiumharvester, td_nod_stealthharvester, ra1_soviets_oretruck, ra1_allies_oretruck, japan_japaneseoretruck, ra2_allies_chronominer, ra2_soviets_warminer, ixian_spiceharvester, ordos_spiceharvester, asianalliance_droneminer, latinsyndicate_collectiontruck, steelconsortium_consortiumminer, naxis_slave, schwarzermond_noidharvester, futuretech_prospector, terran_scv, protoss_probe, zerg_drone, wc2_orcs_peon, wc2_humans_peasant, ts_gdi_tiberiumharvester, ts_nod_tiberiumharvester, forgotten_tiberiumharvester, cabal_tiberiumharvester, usa_chinook, china_supplytruck, china_leangsupplytruck, gla_worker
 		RefineryTypes: td_gdi_tiberiumrefinery, td_nod_tiberiumrefinery, ra1_allies_alliedorerefinery, ra1_soviets_orerefinery, japan_japaneseorerefinery, ra2_soviets_orerefinery, ra2_allies_alliedorerefinery, yuri_slaveminer_deployed, asianalliance_asianorerefinery, steelconsortium_consortiumrefinery, latinsyndicate_recyclingrefinery, naxis_orerefinery, futuretech_refinery, terran_refinery, protoss_assimilator, zerg_extractor, ts_gdi_tiberiumrefinery, ts_nod_tiberiumrefinery, forgotten_refinery, cabal_refinery, gla_supplystash, china_supplycenter, usa_supplycenter, refinery, ixian_refineryixian, wc2_humans_elvenlumbermill, wc2_orcs_trolllumbermill, tkm_orerefinery, china_leangsupplycenter
 		HarvestersPerRefinery: 6
-	# A154 step 2: buy promotions in the order of the original's AIData.ini skill sets (tools/set-generals-bot-step2.py).
+	# buy promotions in the order of the original's AIData.ini skill sets.
 	GeneralsSkillSetBotModule:
 		RequiresCondition: (genericbot) && generalsbot
 		Factions: usa, usaair, usalsr, usasuper, china, chinainf, chinatnk, chinaatom, gla, glatoxin, glademo, glacamo
@@ -19288,7 +19288,7 @@ Player:
 			gla_toxingeneral.k1: gla_toxintractor 2 if enemyinfantry 23 >= 1
 			gla_toxingeneral.k2: gla_rebel+gla_toxinrebel 2 if enemyinfantry 23 >= 1
 			china_tankgeneral.k2: china_redguard 4 if enemyinfantry 23 >= 1
-	# A154 fault 3d: these Generals actors are not army; the budget counted ~104 Land Mines as China units.
+	# fault 3d: these Generals actors are not army; the budget counted ~104 Land Mines as China units.
 	BotGlobalUnitBudget:
 		RequiresCondition: !generalsbot
 	BotGlobalUnitBudget@generals:
@@ -19802,7 +19802,7 @@ Player:
 		RequiresCondition: (genericbot && personality-steamroller) && !generalsbot
 	SquadManagerBotModuleCA@guerrilla:
 		RequiresCondition: (genericbot && personality-guerrilla) && !generalsbot
-	# A154 step 7 (tools/set-generals-bot-step7.py, 2026-12-10): Generals-only squad manager copies for attack timing; shared modules get '&& !generalsbot'.
+	# Generals-only squad manager copies for attack timing; shared modules get '&& !generalsbot'.
 	SquadManagerBotModuleCA@generalsrush:
 		RequiresCondition: genericbot && generalsbot && personality-rush
 		MinimumAttackForceDelay: 400
@@ -20199,4 +20199,4 @@ Player:
 		RequiresCondition: (genericbot) && !generalsbot
 
 World:
-	# A154 step 3: the original's Hard attack waves plus counter teams, per general (SkirmishScripts.scb).
+	# the original's Hard attack waves plus counter teams, per general (SkirmishScripts.scb).

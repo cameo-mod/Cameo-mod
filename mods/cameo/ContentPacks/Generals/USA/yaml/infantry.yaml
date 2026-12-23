@@ -63,7 +63,7 @@ usa_ranger:
 		Range: 7552
 
 usa_missiledefender:
-	Inherits: ^GeneralsCopy_E3  # A143 row 26: was E3
+	Inherits: ^GeneralsCopy_E3  # was E3
 	Inherits@barracksheal: ^GeneralsBarracksHealing
 	Inherits@USAInfantry: ^GeneralsUSAInfantry
 	Inherits@announce: ^AnnounceOnBuild
@@ -858,7 +858,7 @@ usa_ranger:
 	GainsExperience:
 		LevelUpNotification: GenUnitPromoted
 
-# Retail stealth on and off sounds in the engine's Cloak trait (tools/wire-retail-cloak-sounds.py, A14, D100).
+# Retail stealth on and off sounds in the engine's Cloak trait.
 usa_colonelburton:
 	Cloak@TDcloak:
 		CloakSound: gstealon.wav
@@ -906,7 +906,7 @@ usa_biohazardtech:
 	Buildable:
 		Prerequisites: usa_barracks, ~usa_side, ~disabled
 
-# Generals infantry never go prone, as in retail (tools/fix-generals-no-prone.py, D132, 2026-11-17): TakeCover disabled by a
+# Generals infantry never go prone, as in retail: TakeCover disabled by a
 # condition nothing grants (generals-never-prone).
 usa_colonelburton:
 	TakeCover:
@@ -1173,11 +1173,11 @@ usa_ranger:
 		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
 		HealVoice: GetHealed
 
-# Stock has no AutoHealBehavior on these objects (tools/fix-selfheal-retail.py, 2026-11-26): the CA self-heal is removed; children inherit the removal.
+# Stock has no AutoHealBehavior on these objects: the CA self-heal is removed; children inherit the removal.
 usa_missiledefender:
 	-ChangesHealth@SelfHealing:
 
-# A79: art drawn through the palette it was made in (tools/fix-generals-death-palette.py)
+# art drawn through the palette it was made in
 usa_colonelburton:
 
 usa_colonelburton_bot:
@@ -1390,7 +1390,7 @@ usa_missiledefender:
 	Armament@AA:
 		Weapon: usa_missiledefenderaa_gen
 
-# Retail Garrison voice for Generals infantry entering CIVILIAN (AS Garrisonable) buildings (tools/fix-garrisoner-voice.py, 2026-11-29). AS Garrisoner's own
+# Retail Garrison voice for Generals infantry entering CIVILIAN (AS Garrisonable) buildings. AS Garrisoner's own
 # Voice defaults to Action (Garrisoner.cs 46); the team's GarrisonPassenger covers Cargo buildings only.
 usa_biohazardtech:   # VoiceSet USARangerVoice has a Garrison key
 	Garrisoner:
@@ -1777,6 +1777,8 @@ usa_halo_comingsoon:
 		Position: BottomLeft
 		Margin: 4,4
 		Scale: 0.271
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -1819,6 +1821,8 @@ usa_lodestar_comingsoon:
 		Position: BottomLeft
 		Margin: 4,4
 		Scale: 0.271
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -1933,6 +1937,8 @@ usa_rainmaker_comingsoon:
 		Position: BottomLeft
 		Margin: 4,4
 		Scale: 0.271
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -2019,7 +2025,7 @@ usa_ranger:  # stock HumanArmor
 usa_missiledefender:
 	-FirepowerMultiplier@GlobalBuffs:
 
-# Stock PoisonedBehavior on the Generals actors whose stock object has it (tools/fix-generals-poisoned.py, 2026-12-01).
+# Stock PoisonedBehavior on the Generals actors whose stock object has it.
 usa_colonelburton:  # stock AmericaInfantryColonelBurton PoisonedBehavior (AmericaInfantry.ini 504): 100 ms, 3000 ms
 	GeneralsPoisoned:
 		PoisonDamageTypes: GenPoison
@@ -2124,6 +2130,8 @@ usa_pilot:
 		EmptyWeapon: RetailDeath_FX_GIDieCrushed
 		Type: CenterPosition
 		DeathTypes: CrushKill
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GeneralsConditionSound@ejectsnd:
 		Sounds: gejecta.wav
 		PlayAtSpawn: true
@@ -2166,6 +2174,8 @@ usa_pilot_lvl2:
 		EmptyWeapon: RetailDeath_FX_GIDieCrushed
 		Type: CenterPosition
 		DeathTypes: CrushKill
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GarrisonPassenger:
 		HealVoice: GetHealed
 		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
@@ -2211,6 +2221,8 @@ usa_pilot_lvl3:
 		EmptyWeapon: RetailDeath_FX_GIDieCrushed
 		Type: CenterPosition
 		DeathTypes: CrushKill
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GarrisonPassenger:
 		HealVoice: GetHealed
 		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
@@ -2256,6 +2268,8 @@ usa_pilot_lvl4:
 		EmptyWeapon: RetailDeath_FX_GIDieCrushed
 		Type: CenterPosition
 		DeathTypes: CrushKill
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GarrisonPassenger:
 		HealVoice: GetHealed
 		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
@@ -2313,6 +2327,8 @@ usa_colonelburton_bot:
 usa_missiledefender:
 	Armament@AA:
 		Voice: AttackAir
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GeneralsEventVoices:
 		FearVoice: Fear
 	GeneralsTunnelSounds:
@@ -2369,6 +2385,8 @@ usa_colonelburton:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GeneralsDetonateChargesPower:
 		IconImage: generals_seq_icon
 		OrderName: detonatecharges
@@ -2470,6 +2488,8 @@ usa_colonelburton_bot:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GarrisonPassenger:
 		HealVoice: GetHealed
 		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
@@ -2525,6 +2545,8 @@ usa_pathfinder:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GeneralsEventVoices:
 		FearVoice: Fear
 	GeneralsTunnelSounds:
@@ -2573,6 +2595,8 @@ usa_ranger:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
 	ExternalCondition@RAPPEL:
 		Condition: rappelling
 	ExternalCondition@RAPPELLAND:
@@ -2633,6 +2657,8 @@ usa_ranger:
 usa_biohazardtech:
 	Voiced:
 		VoiceSet: GenUSARangerVoiceDeathNoSelect
+	ActorLostNotification:
+		Notification: GenUnitLost
 	GeneralsAttackFrontal:
 		FacingTolerance: 0
 		PauseOnCondition: disabled

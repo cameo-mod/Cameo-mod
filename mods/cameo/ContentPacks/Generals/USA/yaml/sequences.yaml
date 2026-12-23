@@ -37,10 +37,10 @@ usa_commandcenter:
 		Offset: 3.2,-15.7
 		Scale: 1.25
 	make:
-		# scaled by tools/scale-construction-scaffolding.py
+		# scaled
 		Scale: 3.0815
 		Offset: 0,-17.8317
-		# FlipX for -135 building group by tools/scale-construction-scaffolding.py
+		# FlipX for -135 building group
 		FlipX: true
 		Filename: chbuildingmakebig.shp
 		Length: *
@@ -112,7 +112,7 @@ usa_coldfusionreactor:
 		Scale: 1.25
 		Offset: -0.8,-23.3
 	make:
-		# scaled by tools/scale-construction-scaffolding.py
+		# scaled
 		Scale: 1.6786
 		Offset: 0,-15.6621
 		Filename: chbuildingmake2x2.shp
@@ -247,7 +247,7 @@ usa_barracks:
 		Facings: 1
 		Stride: 1
 	make:
-		# scaled by tools/scale-construction-scaffolding.py
+		# scaled
 		Scale: 2.3112
 		Offset: 0,-13.6158
 		Filename: chbuildingmakebig.shp
@@ -325,10 +325,10 @@ usa_warfactory:
 		Facings: 1
 		Stride: 1
 	make:
-		# scaled by tools/scale-construction-scaffolding.py
+		# scaled
 		Scale: 3.0924
 		Offset: 0,-18.8239
-		# FlipX for -135 building group by tools/scale-construction-scaffolding.py
+		# FlipX for -135 building group
 		FlipX: true
 		Filename: chbuildingmakebig.shp
 		Length: *
@@ -398,7 +398,7 @@ usa_strategycenter:
 		Scale: 1.25
 		Start: 1
 	make:
-		# scaled by tools/scale-construction-scaffolding.py
+		# scaled
 		Scale: 1.9688
 		Offset: 1.01253,-11.8121
 		Filename: chbuildingmakebig.shp
@@ -496,7 +496,7 @@ usa_particlecannon:
 		Facings: 1
 		Stride: 1
 	make:
-		# scaled by tools/scale-construction-scaffolding.py
+		# scaled
 		Scale: 3.0924
 		Offset: 0,-17.5359
 		Filename: chbuildingmakebig.shp
@@ -590,7 +590,7 @@ usa_airfield:
 		Scale: 1.25
 		Filename: invisibleitem.shp
 	make:
-		# scaled by tools/scale-construction-scaffolding.py
+		# scaled
 		Scale: 3.0924
 		Offset: 0,-16.2399
 		Filename: chbuildingmakebig.shp
@@ -609,7 +609,7 @@ usa_supplydropzone:
 		Offset: 0,-5.7
 		Scale: 1.25
 	make:
-		# scaled by tools/scale-construction-scaffolding.py
+		# scaled
 		Scale: 2.6507
 		Offset: 0,-14.9442
 		Filename: glbuildingmake2x2.shp
@@ -677,7 +677,7 @@ usa_supplycenter:
 		Scale: 1.25
 		Start: 1
 	make:
-		# scaled by tools/scale-construction-scaffolding.py
+		# scaled
 		Scale: 2.3112
 		Offset: 0,-13.6158
 		Filename: chbuildingmakebig.shp
@@ -712,7 +712,7 @@ usa_patriotdefensesystem:
 		Facings: 1
 		Stride: 1
 	make:
-		# scaled by tools/scale-construction-scaffolding.py
+		# scaled
 		Scale: 2.114
 		Offset: 0,-10.5364
 		Filename: chbuildingmake1x1.shp
@@ -733,7 +733,7 @@ usa_patriotdefensesystem:
 		Filename: usapatrioticon.shp
 
 usa_ranger:
-	Inherits: ^GeneralsCopy_ra2_allies_gi  # A143 row 26: was ra2_allies_gi
+	Inherits: ^GeneralsCopy_ra2_allies_gi  # was ra2_allies_gi
 	muzzle:
 		Filename: minigun.shp
 		Length: 6
@@ -929,7 +929,7 @@ usa_pathfinder:
 		Filename: usapathicon.shp
 
 usa_pilot:
-	Inherits: ^GeneralsCopy_ra1_general  # A143 row 26: was ra1_general
+	Inherits: ^GeneralsCopy_ra1_general  # was ra1_general
 	Defaults:
 		Filename: gnrl.shp
 	icon:
@@ -1415,7 +1415,7 @@ usa_firebase:
 		Facings: 1
 		Stride: 1
 	make:
-		# scaled by tools/scale-construction-scaffolding.py
+		# scaled
 		Scale: 2.6228
 		Offset: 0,-14.8476
 		Filename: chbuildingmake2x2.shp
@@ -1632,7 +1632,7 @@ usa_supergeneral_icon:
 	idle:
 
 
-# ---- merged from shockwave.yaml by tools/merge-dormant-monoliths.py ----
+# merged from shockwave.yaml ----
 
 ####################################
 #       INFANTRY USA
@@ -1762,7 +1762,7 @@ usa_unstableeffects:
 		Length: *
 		Tick: 80
 
-# A143 row 26: ^GeneralsCopy_tpl_RA2BasicInfantry, the merged node of ^RA2BasicInfantry (another theme's sequence), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_RA2BasicInfantry, the merged node of ^RA2BasicInfantry (another theme's sequence), so the pack does not inherit from that theme
 ^GeneralsCopy_tpl_RA2BasicInfantry:
 	Inherits: ^GeneralsCopy_tpl_RA2InfantryDeaths
 	Defaults:
@@ -1801,7 +1801,7 @@ usa_unstableeffects:
 		Filename: invisibleitem.shp
 	paradrop:
 
-# A143 row 26: ^GeneralsCopy_tpl_RA2ProneInfantry, the merged node of ^RA2ProneInfantry (another theme's sequence), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_RA2ProneInfantry, the merged node of ^RA2ProneInfantry (another theme's sequence), so the pack does not inherit from that theme
 ^GeneralsCopy_tpl_RA2ProneInfantry:
 	Defaults:
 		Filename: ra2gi.shp
@@ -1822,13 +1822,13 @@ usa_unstableeffects:
 		Facings: 8
 		Tick: 100
 
-# A143 row 26: ^GeneralsCopy_tpl_RA2Infantry, the merged node of ^RA2Infantry (another theme's sequence), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_RA2Infantry, the merged node of ^RA2Infantry (another theme's sequence), so the pack does not inherit from that theme
 ^GeneralsCopy_tpl_RA2Infantry:
 	Inherits: ^InfantryOverlays
 	Inherits@1: ^GeneralsCopy_tpl_RA2BasicInfantry
 	Inherits@2: ^GeneralsCopy_tpl_RA2ProneInfantry
 
-# A143 row 26: ^GeneralsCopy_tpl_RA2ArmedInfantry, the merged node of ^RA2ArmedInfantry (another theme's sequence), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_RA2ArmedInfantry, the merged node of ^RA2ArmedInfantry (another theme's sequence), so the pack does not inherit from that theme
 ^GeneralsCopy_tpl_RA2ArmedInfantry:
 	Inherits: ^GeneralsCopy_tpl_RA2Infantry
 	shoot:
@@ -1848,7 +1848,7 @@ usa_unstableeffects:
 	cheer:
 		Start: 293
 
-# A143 row 26: ^GeneralsCopy_tpl_RA2MachineGunMuzzle, the merged node of ^RA2MachineGunMuzzle (another theme's sequence), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_RA2MachineGunMuzzle, the merged node of ^RA2MachineGunMuzzle (another theme's sequence), so the pack does not inherit from that theme
 ^GeneralsCopy_tpl_RA2MachineGunMuzzle:
 	muzzle:
 		Combine:
@@ -1880,7 +1880,7 @@ usa_unstableeffects:
 		Length: 6
 		Offset: 0, 0
 
-# A143 row 26: ^GeneralsCopy_ra2_allies_gi, the merged node of ra2_allies_gi (another theme's sequence), so the pack does not inherit from that theme
+# ^GeneralsCopy_ra2_allies_gi, the merged node of ra2_allies_gi (another theme's sequence), so the pack does not inherit from that theme
 ^GeneralsCopy_ra2_allies_gi:
 	Inherits: ^GeneralsCopy_tpl_RA2ArmedInfantry
 	Inherits@2: ^GeneralsCopy_tpl_RA2MachineGunMuzzle
@@ -1908,7 +1908,7 @@ usa_unstableeffects:
 	icon:
 		Filename: ra2_allies_gi_icon.shp
 
-# A143 row 26: ^GeneralsCopy_ra1_general, the merged node of ra1_general (another theme's sequence), so the pack does not inherit from that theme
+# ^GeneralsCopy_ra1_general, the merged node of ra1_general (another theme's sequence), so the pack does not inherit from that theme
 ^GeneralsCopy_ra1_general:
 	Defaults:
 		Scale: 0.96
@@ -1976,7 +1976,7 @@ usa_unstableeffects:
 		Tick: 1600
 		ZOffset: -511
 
-# GENERATED by tools/install-generals-sprites.py. Do not hand-edit.
+# GENERATED Do not hand-edit.
 # Rendered sprite sheets from the Generals art pipeline. This file is loaded
 # AFTER sequences.yaml so these nodes override cleanly; appending them to
 # sequences.yaml itself would MERGE with the existing node instead, which
@@ -3160,7 +3160,7 @@ usa_firebase:
 		Filename: usa_firebase_damaged_turret.png
 		Facings: 32
 		UseClassicFacings: True
-		Offset: 0,-30
+		Offset: 0, -21
 		Scale: 1
 		Length: 1
 		Start: 0
@@ -4729,7 +4729,7 @@ usa_raptor:
 
 usa_sentrydrone:
 	damaged-idle:
-		# scale-parity by tools/scale-parity-sweep.py
+		# scale-parity
 		Filename: usa_sentrydrone_damaged_idle.png
 		Facings: 32
 		UseClassicFacings: True
@@ -4740,7 +4740,7 @@ usa_sentrydrone:
 		ShadowStart: -1
 		Stride: 1
 	damaged-turret:
-		# scale-parity by tools/scale-parity-sweep.py
+		# scale-parity
 		Filename: usa_sentrydrone_damaged_turret.png
 		Facings: 32
 		UseClassicFacings: True
@@ -4751,7 +4751,7 @@ usa_sentrydrone:
 		ShadowStart: -1
 		Stride: 1
 	idle:
-		# scale-parity by tools/scale-parity-sweep.py
+		# scale-parity
 		Filename: usa_sentrydrone.png
 		Facings: 32
 		UseClassicFacings: True
@@ -4762,7 +4762,7 @@ usa_sentrydrone:
 		ShadowStart: -1
 		Stride: 1
 	turret:
-		# scale-parity by tools/scale-parity-sweep.py
+		# scale-parity
 		Filename: usa_sentrydrone_turret.png
 		Facings: 32
 		UseClassicFacings: True
@@ -5044,7 +5044,7 @@ usa_commandcenter:
 		Scale: 0.9988
 		Length: 1
 		ZOffset: -1024
-	critical-idle:  # retail REALLYDAMAGED model (D131)
+	critical-idle:  # retail REALLYDAMAGED model
 		Filename: usa_commandcenter_dead.png
 		Offset: 7.9900,-48.7301
 		Scale: 0.9988
@@ -5194,7 +5194,7 @@ usa_chinook:
 		Scale: 1
 		Offset: 0.0000,-13.0000
 
-# Chinook rotors at retail size on the retail hubs: rendered with the body's camera (tools/fix-chinook-rotor-scale.py, 2026-11-17).
+# Chinook rotors at retail size on the retail hubs: rendered with the body's camera.
 usa_chinook:
 	rotor:
 		Offset: 0.0625,-10.7383
@@ -5213,7 +5213,7 @@ usa_chinook:
 	damaged-slow-rotor2:
 		Offset: 0.0625,-10.7383
 
-# Corpse hold: each die clip's last frame stays 10 s, the last 2 s fading, as upstream's RA2 corpse (tools/fix-infantry-corpse-hold.py, A34, 2026-11-17).
+# Corpse hold: each die clip's last frame stays 10 s, the last 2 s fading, as upstream's RA2 corpse.
 usa_biohazardtech:
 	damaged-die:
 		Length: 22
@@ -5593,7 +5593,7 @@ usa_airfield:
 		Length: 1
 		ZOffset: 1024
 
-# Retail door models as build-door and damaged-build-door (tools/wire-structure-door.py, A32, 2026-11-17).
+# Retail door models as build-door and damaged-build-door.
 usa_barracks:
 	idle-top:
 		Filename: usa_barracks_idle_top.png
@@ -5626,9 +5626,9 @@ usa_warfactory:
 		Length: 1
 		ZOffset: 1024
 
-# A damaged rotor sequence an image does not declare is inherited from its parent helicopter image at the parent's art; explicit copies of the image's own rotor sequence (tools/fix-helicopter-rotors.py, 2026-11-19).
+# A damaged rotor sequence an image does not declare is inherited from its parent helicopter image at the parent's art; explicit copies of the image's own rotor sequence.
 
-# Retail hangar door models as door<n> and damaged-door<n> (tools/fix-airfield-doors.py, A40, 2026-11-19). Frame 0 shut, last frame open.
+# Retail hangar door models as door<n> and damaged-door<n>. Frame 0 shut, last frame open.
 usa_airfield:
 	door1:
 		Filename: usa_airfield_door1.png
@@ -5679,7 +5679,7 @@ usa_airfield:
 		Offset: -10,-68
 		Scale: 1
 
-# Rotors at retail size on the retail hubs, rendered with the body's camera, alpha under 48 cleared (tools/fix-helicopter-rotors.py, A39, 2026-11-19).
+# Rotors at retail size on the retail hubs, rendered with the body's camera, alpha under 48 cleared.
 usa_comanche:
 	rotor:
 		Offset: 0.1477,-8.5186
@@ -5998,7 +5998,7 @@ generals_gensupplypiles:
 			ARRAKIS: gesupply_6_dust.png
 			ARRAKIS2: gesupply_6_dust.png
 
-# Aircraft effect sprites from the retail particle textures (tools/fix-jet-effects.py, A53, 2026-11-22). The Scale of each sequence is the retail quad size (1.85 screen px a world unit on the 64 px sheet).
+# Aircraft effect sprites from the retail particle textures. The Scale of each sequence is the retail quad size (1.85 screen px a world unit on the 64 px sheet).
 generals_jetflare:
 	idle:
 		Filename: jetflare.png
@@ -6019,7 +6019,7 @@ generals_jetfire:
 		Scale: 0.72
 		BlendMode: Additive
 
-# Rotors at retail size on the retail hubs, rendered with the body's camera, alpha under 48 cleared (tools/fix-helicopter-rotors.py, A39, 2026-11-19).
+# Rotors at retail size on the retail hubs, rendered with the body's camera, alpha under 48 cleared.
 usa_chinook:
 	rotor:
 		Offset: -0.1478,-22.2699
@@ -6102,7 +6102,7 @@ usa_chinook:
 		Scale: 1
 		ShadowStart: -1
 
-# Rotors at retail size on the retail hubs, rendered with the body's camera, alpha under 48 cleared (tools/fix-helicopter-rotors.py, A39, 2026-11-19).
+# Rotors at retail size on the retail hubs, rendered with the body's camera, alpha under 48 cleared.
 usa_comanche:
 	rotor:
 		Offset: 0.1684,-10.3456
@@ -6327,7 +6327,7 @@ usa_ambulance:
 		ShadowStart: -1
 		Stride: 1
 
-# A75: USA Airfield hangar fronts above aircraft (tools/install-hangar-front.py)
+# USA Airfield hangar fronts above aircraft
 usa_airfield:
 	idle-hangar-front:
 		Filename: usa_airfield_hangar_front.png
@@ -6344,7 +6344,7 @@ usa_airfield:
 		Length: 1
 		ZOffset: 1024
 
-# Stock InfantryDustTrails puff (tools/make-infdust-sprite.py, A70, 2026-11-24; ParticleSystem.ini 5159). One play is the stock 15-frame life.
+# Stock InfantryDustTrails puff (ParticleSystem.ini 5159). One play is the stock 15-frame life.
 generals_infdust:
 	idle:
 		Filename: infdust.png
@@ -6352,7 +6352,7 @@ generals_infdust:
 		Tick: 40
 		BlendMode: Alpha
 
-# A79: stock fire (FlamingInfantry) and toxin (ToxicInfantry) deaths (tools/install-generals-special-deaths.py)
+# stock fire (FlamingInfantry) and toxin (ToxicInfantry) deaths
 usa_biohazardtech:
 	die4:
 		Filename: generals_toxicdeath.png
@@ -6564,7 +6564,7 @@ usa_biohazardtech:
 		Stride: 4
 		Tick: 130
 
-# A79: usa_airfield destroyed frame = stock rubble model ABArFrcCmd_E; damaged-idle registered to the idle pivot (tools/install-airfield-dead.py)
+# usa_airfield destroyed frame = stock rubble model ABArFrcCmd_E; damaged-idle registered to the idle pivot
 usa_airfield:
 	damaged-idle:
 		Offset: -10.11,-11.89
@@ -6578,7 +6578,7 @@ usa_airfield:
 		Stride: 1
 		ShadowStart: -1
 
-# usa_airfield in layers (tools/install-hangar-layers.py, 2026-11-26).
+# usa_airfield in layers.
 usa_airfield:
 	idle:
 		Filename: usa_airfield_idle_hangarlayer_back.png
@@ -6733,7 +6733,7 @@ usa_airfield:
 		Start: 0
 		ZOffset: -1024
 
-# A83: stock RUBBLE model as the destroyed frame (tools/install-rubble-dead.py)
+# stock RUBBLE model as the destroyed frame
 # usa_barracks: stock ABBarracks_E
 usa_barracks:
 	dead:
@@ -6833,7 +6833,7 @@ usa_warfactory:
 		Facings: 1
 		Stride: 1
 
-# A84: buildings at the fork scale with the stock construction make (tools/install-a84-buildings.py)
+# buildings at the fork scale with the stock construction make
 usa_strategycenter:
 	idle:
 		Filename: usa_strategycenter_a84_idle.png
@@ -7163,7 +7163,7 @@ usa_supplycenter:
 		Tick: 100
 		FlipX: false
 
-# A85 fork-wide re-render, sequences_yaw_yaw_batch1b.yaml: Offsets and UseClassicFacings of the re-rendered sheets (tools/install-yaw-batch.py)
+# fork-wide re-render, sequences_yaw_yaw_batch1b.yaml: Offsets and UseClassicFacings of the re-rendered sheets
 
 usa_aurora:
 	damaged-idle:
@@ -7294,7 +7294,7 @@ usa_supportstealthfighter:
 	generals_cameo_sastealth:
 		Filename: generals_cameo_sastealth.png
 
-# A85 fork-wide re-render, sequences_yaw_yaw_batch2b.yaml: Offsets and UseClassicFacings of the re-rendered sheets (tools/install-yaw-batch.py)
+# fork-wide re-render, sequences_yaw_yaw_batch2b.yaml: Offsets and UseClassicFacings of the re-rendered sheets
 
 usa_avenger:
 	damaged-idle:
@@ -7340,8 +7340,8 @@ usa_tomahawk:
 	idle:
 		UseClassicFacings: False
 
-# Stock hull sheets for Generals husks (tools/install-hull-husks.py, 2026-11-30). One image per stock hull model, every mesh drawn as stock draws it,
-# 32 linear screen-true facings at k 1.846 px a model unit, shared Generals palette. Husk actors are tools/fix-generals-husks.py.
+# Stock hull sheets for Generals husks. One image per stock hull model, every mesh drawn as stock draws it
+# 32 linear screen-true facings at k 1.846 px a model unit, shared Generals palette. Husk actors are
 
 
 usa_avenger_husk:   # stock DeadAvengerHulk (AVAVNGER_D1); vehicles: china_avenger, usa_avenger
@@ -7408,7 +7408,7 @@ usa_sentrydrone_husk:   # stock AmericaVehicleSentryDroneHulk (AVSENTRY_D1); veh
 		Offset: 0,-11
 		Scale: 1
 
-# Stock Enthusiastic / Subliminal icons (Animation2D.ini; tools/fix-generals-propaganda-tint.py). 16 frames ping-pong at 100 ms.
+# Stock Enthusiastic / Subliminal icons (Animation2D.ini). 16 frames ping-pong at 100 ms.
 generals_propaganda:
 	enthusiastic:
 		Filename: generals_enthusiastic.png
@@ -7419,7 +7419,7 @@ generals_propaganda:
 		Length: 16
 		Tick: 100
 
-# Stock healing icons (Animation2D.ini DefaultHeal / VehicleHeal; tools/fix-generals-propaganda-heal-icon.py).
+# Stock healing icons (Animation2D.ini DefaultHeal / VehicleHeal).
 generals_heal:
 	heal:
 		Filename: generals_heal.png
@@ -7430,7 +7430,7 @@ generals_heal:
 		Length: 18
 		Tick: 60
 
-# One-mask helicopter shadow silhouettes (tools/make-heli-shadow-sheets.py, tools/install-heli-shadows.py, 2026-12-01).
+# One-mask helicopter shadow silhouettes.
 
 
 usa_comanche:
@@ -7466,7 +7466,7 @@ usa_airfield:
 		Scale: 0.7019
 		Length: 1
 
-# critical-idle of group D1: the retail REALLYDAMAGED day model, drawn at DamageState.Critical (D131; tools/install-critical-idle.py, 2026-12-05).
+# critical-idle of group D1: the retail REALLYDAMAGED day model, drawn at DamageState.Critical.
 usa_supplydropzone:
 	damaged-idle:  # retail damaged model ABSupDrop_D
 		Filename: usa_supplydropzone_damaged_idle_reg.png
@@ -7474,7 +7474,7 @@ usa_supplydropzone:
 		Scale: 0.8838
 		Length: 1
 
-# damaged- twins of the structure overlays that had none (tools/fix-overlay-damaged-nodes.py, 2026-12-05): copies of the plain node's resolved fields.
+# damaged- twins of the structure overlays that had none: copies of the plain node's resolved fields.
 usa_coldfusionreactor:
 	damaged-idle-rods-laser:
 		Filename: usa_coldfusionreactor_idle_rods.png
@@ -7509,11 +7509,11 @@ usa_particlecannon:
 		Scale: 1.25
 		Filename: usacannon_super.shp
 
-# A85 fork-wide re-render, sequences_yaw_yaw_batch4b.yaml: Offsets and UseClassicFacings of the re-rendered sheets (tools/install-yaw-batch.py)
+# fork-wide re-render, sequences_yaw_yaw_batch4b.yaml: Offsets and UseClassicFacings of the re-rendered sheets
 
-# MANAGED FILE. Generated by tools/install-generals-icons.py.
+# Generated
 # Hand edits are lost on the next run. Change the tool, or the
-# curated table in roster/icon-map-overrides.json.
+# curated table in
 
 generals_genbuildcapture_icon:
 	icon:
@@ -8058,7 +8058,7 @@ usa_motherbomb_icon:
 		Start: 0
 		Facings: 1
 
-# working animations, group A (tools/stage-working-anim-install-set.py, 2026-12-05); one node per clip, text as FINISH wrote it
+# working animations, group A; one node per clip, text as FINISH wrote it
 usa_strategycenter:
 	plan-gun-overlay:
 		Filename: usa_strategycenter_plan_gun_overlay.png
@@ -8098,7 +8098,7 @@ usa_supplycenter:
 		Scale: 1.2976
 		Tick: 678
 
-# working animations, group B (tools/stage-working-anim-install-set.py, 2026-12-05); one node per clip, text as FINISH wrote it
+# working animations, group B; one node per clip, text as FINISH wrote it
 usa_barracks:
 	idle:
 		Filename: usa_barracks_idle.png
@@ -8141,7 +8141,7 @@ usa_coldfusionreactor:
 		Scale: 0.8688
 		Length: 1
 
-# working animations, group A2 (tools/stage-working-anim-install-set.py, 2026-12-05); one node per clip, text as FINISH wrote it
+# working animations, group A2; one node per clip, text as FINISH wrote it
 usa_strategycenter:
 	idle-fans-overlay:
 		Filename: usa_strategycenter_idle_fans_overlay.png
@@ -8186,7 +8186,7 @@ usa_supplycenter:
 		Scale: 1.1454
 		Length: 1
 
-# strategy center plan overlays, step 1 (tools/stage-strategy-plan-step1.py, 2026-12-05)
+# strategy center plan overlays, step 1
 usa_strategycenter:
 	plan-gate-held-overlay:
 		Filename: usa_strategycenter_plan_gate_overlay.png

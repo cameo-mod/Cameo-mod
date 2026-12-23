@@ -1,4 +1,4 @@
-# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
+# master-port overlay: text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
 ^Generals_APBulletUpgrade:
 	GrantConditionOnPrerequisite@gla_upgrade_armorpiercingbullets:
 		Condition: bulletsupgrade
@@ -7,7 +7,7 @@
 		RequiresCondition: bulletsupgrade
 		Modifier: 125
 
-# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
+# master-port overlay: text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
 
 ^Generals_DemolitionUpgrade:
 	GrantConditionOnPrerequisite@demolition:
@@ -18,7 +18,7 @@
 		EmptyWeapon: GLDemolitionExplode
 		RequiresCondition: gladeathbomb && !chronobeamed
 
-# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
+# master-port overlay: text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
 
 ^Generals_USACompositeArmorUpgrade:
 	GrantConditionOnPrerequisite@usa_upgrade_compositearmor:
@@ -28,7 +28,7 @@
 		RequiresCondition: usa_upgrade_compositearmor
 		Modifier: 80
 
-# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
+# master-port overlay: text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
 
 ^Generals_CountermeasuresUpgrade:
 	GrantConditionOnPrerequisite@usa_upgrade_countermeasures:
@@ -41,7 +41,7 @@
 		RequiresCondition: usa_upgrade_countermeasures
 		Modifier: 75
 
-# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
+# master-port overlay: text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
 
 ^Generals_GLAFortifiable:
 	Inherits@gensound: ^GeneralsDamageBuilding
@@ -55,7 +55,7 @@
 		RequiresCondition: !chronobeamed
 		SpawnAfterDefeat: false
 
-# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
+# master-port overlay: text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
 
 ^Generals_BuildingCamoLevel1:
 	GrantConditionOnPrerequisite@gla_upgrade_camonetting:
@@ -71,14 +71,14 @@
 		CloakedPalette: cloak
 		CloakStyle: Palette
 
-# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
+# master-port overlay: text copied from the base mod's rules/shared.yaml. Do not edit; rebuilt on every port.
 
 ^Generals_BuildingCamoLevel2:
 	Inherits: ^Generals_BuildingCamoLevel1
 	GrantConditionOnPrerequisite@gla_upgrade_camonetting:
 		Prerequisites: gla_upgrade_stealthcamonetting
 
-# master-port overlay (tools/pr-master-overlay-yaml.py), class F: master's ^UnstableEffect spawns an actor that only master's unloaded rules/shockwave.yaml defines;
+# master-port overlay, class F: master's ^UnstableEffect spawns an actor that only master's unloaded rules/shockwave.yaml defines
 # the base mod's template spawns the pack's own usa_unstableeffects, which is what this key restores.
 
 ^FireImmune:

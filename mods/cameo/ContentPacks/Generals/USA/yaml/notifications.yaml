@@ -2,10 +2,11 @@ Speech:
 	DisablePrefixes: BattlePlanBombardment, BattlePlanSearchAndDestroy, BattlePlanHoldTheLine
 	Notifications:
 		ScudStormReady: scudrea1
+			Priority: true
 		BattlePlanBombardment: bbombard
 		BattlePlanSearchAndDestroy: bsearcha
 		BattlePlanHoldTheLine: bholdthe
-		# A14-UPGRADE-NOTIFS begin (tools/wire-upgrade-research-sound.py)
+		# UPGRADE-NOTIFS begin
 		GenUpgradeNationalism: iredu2
 		GenUpgradeAmericaRangerFlashBangGrenade: iranu1
 		GenUpgradeAmericaTOWMissile: vhumu1
@@ -45,16 +46,24 @@ Speech:
 		GenUpgradeChinaEMPMines: gminepla
 		GenUpgradeChinaSatelliteHackOne: sciainte
 		GenUpgradeChinaSatelliteHackTwo: sciainte
-		# A14-UPGRADE-NOTIFS end
-		# D75-EVA-NOTIFS begin (tools/wire-generals-eva.py)
+		# UPGRADE-NOTIFS end
+		# EVA-NOTIFS begin
 		GenSWDetectedNuke: gdetnuke
+			Priority: true
 		GenSWDetectedParticleCannon: gdetpart
+			Priority: true
 		GenSWDetectedScudStorm: gdetscud
+			Priority: true
 		GenSWIncomingParticleCannon: glanpart
+			Priority: true
 		GenSWIncomingScudStorm: glanscud
+			Priority: true
 		GenSWIncomingGPSScrambler: gscramb
+			Priority: true
 		GenSWIncomingSneakAttack: gsneak
+			Priority: true
 		GenScudStormLaunched: gscudlau
+			Priority: true
 		GenBuildingBeingCaptured: gbeingcap
 		GenEnemyBurtonDetected: genburt
 		GenEnemyBlackLotusDetected: genlotus
@@ -62,9 +71,9 @@ Speech:
 		GenOwnBurtonDetected: gownburt
 		GenOwnBlackLotusDetected: gownlotus
 		GenOwnJarmenKellDetected: gownkell
-	# D75-EVA-NOTIFS end
+	# EVA-NOTIFS end
 
-# D75-EVA-SOUNDS begin (tools/wire-generals-eva.py): the Generals voice variants get a Sounds prefix, switched off for every Sounds id except the two wired
+# EVA-SOUNDS begin: the Generals voice variants get a Sounds prefix, switched off for every Sounds id except the two wired
 Sounds:
 	Prefixes:
 		gla: gla_
@@ -81,9 +90,9 @@ Sounds:
 		usaair: usa_
 		leang: ch_
 	DisablePrefixes: Appear, Beepy2, Beepy3, Beepy6, CashTickDown, CashTickUp, ChatLine, ClickDisabledSound, ClickSound, Cloak, Clock, Construction, Country1, Country4, DisablePower, EnablePower, HeavyDoor, Keystroke, LevelUp, LevelUpAW, LevelUpRA1, LevelUpRA2, NewTarget, RadarDown, RadarUp, Sell, SignalFlare, SignalFlareEast, SignalFlareNorth, SignalFlareSouth, SignalFlareWest, Target1, Target2, Target3, Text, AlertBuzzer, AlertBleep, BaseSetup
-# D75-EVA-SOUNDS end
+# EVA-SOUNDS end
 
-# Retail unit promotion sound (tools/wire-retail-promotion-sounds.py, A14, D91): AudioEvent UnitPromoted = gunitpra.
+# Retail unit promotion sound: AudioEvent UnitPromoted = gunitpra.
 # The Generals variants prefix the clip (usa_, ch_, gla_), so the clip exists under those three names.
 Sounds:
 	Notifications:
@@ -93,16 +102,21 @@ Sounds:
 		GenRadarUp: gradarup
 			VolumeModifier: 0.45
 
-# Stock NoCanDoSound (SoundEffects.ini 663-668, uralsetn; tools/install-missing-sounds-a109.py --parts nocando, 2026-12-01). One clip for usa, china
+# Stock NoCanDoSound (SoundEffects.ini 663-668, uralsetn). One clip for usa, china
 # and gla (the Speech prefixes usa_, ch_, gla_). Played by CannotPlaceAudio: NoCanDo on the Generals placement queues (fix-generals-blocked-audio.py).
 Speech:
 	Notifications:
 		NoCanDo: nocando
 		GenOurBuildingCaptured: bldcap1, gbldcapb, gbldcapc
 		GenSWAllyLaunchedNuke: gallynuk
+			Priority: true
 		GenSWAllyLaunchedParticleCannon: gallypar
+			Priority: true
 		GenSWAllyLaunchedScudStorm: gallyscd
+			Priority: true
 		GenSWSilent:
+		GenUnitLost: unitlst1
+			Cooldown: 15000
 		GenUpgradeHelixBunker: vhelu2a
 		GenUpgradeHelixGattlingCannon: vhelu2c
 		GenUpgradeHelixNapalmBomb: vhelu2d

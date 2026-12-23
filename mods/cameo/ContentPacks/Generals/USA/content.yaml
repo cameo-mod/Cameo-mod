@@ -32,8 +32,8 @@ Notifications:
 Voices:
 	ContentPacks|Generals/USA/yaml/voices.yaml
 
-# D71-EVA-MOUNT begin (tools/wire-generals-eva.py)
+# EVA-MOUNT begin
 FileSystem: ContentInstallerFileSystem
 	SystemPackages:
 		~cameo|bits/generals/eva: generals_eva
-# D71-EVA-MOUNT end
+# EVA-MOUNT end

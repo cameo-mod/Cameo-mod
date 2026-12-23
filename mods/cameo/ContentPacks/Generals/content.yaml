@@ -22,13 +22,13 @@
 # Rules: list at index 307; naming it here as well would load it twice.
 # `split_faction.py` adds each faction's own `Include:` immediately after this one.
 
-# G10 hold A (tools/move-to-generals-module.py): the Generals pack loads its own module; --revert removes these lines.
+# the Generals pack loads its own module; --revert removes these lines.
 Assemblies: OpenRA.Mods.Cameo.Unified.dll, OpenRA.Mods.AS.dll, OpenRA.Mods.CA.dll, OpenRA.Mods.Cameo.dll, OpenRA.Mods.Cnc.dll, OpenRA.Mods.D2k.dll, OpenRA.Mods.Common.dll, OpenRA.Mods.Fransbot.dll, OpenRA.Mods.Generals.dll
 RendererConstants:
 	SequenceIndexedSheetSize: 4096
 	SequenceBgraSheetSize: 4096
 
-# G10 hold B (tools/move-to-generals-module-b.py): shared-file Generals content, moved here; --revert restores the backup.
+# shared-file Generals content, moved here; --revert restores the backup.
 Rules:
 	ContentPacks|Generals/yaml/templates.yaml
 	ContentPacks|Generals/yaml/buildings.yaml

@@ -1,4 +1,4 @@
-# Retail fire sounds the ECM Tank, Battlemaster, Paladin cannon and Toxin Tractor did not play (tools/fix-weapon-sound-gaps.py, 2026-12-05).
+# Retail fire sounds the ECM Tank, Battlemaster, Paladin cannon and Toxin Tractor did not play.
 # Registered last in the Weapons list of the last pack, so a faction weapons file cannot override a Report line.
 
 china_ecmdisable:

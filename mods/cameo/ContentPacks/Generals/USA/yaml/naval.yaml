@@ -28,10 +28,12 @@ usa_battleship:
 		Turret: primary
 		Offset: -950,0,390
 		TurnSpeed: 3
+		PauseOnCondition: disabled
 	Turreted@SECONDARY:
 		Turret: secondary
 		Offset: 800,0,390
 		TurnSpeed: 3
+		PauseOnCondition: disabled
 	Armament@PRIMARY:
 		Turret: primary
 		Weapon: usa_battleshipcannon
@@ -54,6 +56,7 @@ usa_battleship:
 	DetectCloaked:
 		Range: 5c0
 		DetectionTypes: Underwater
+		RequiresCondition: !disabled
 	RenderDetectionCircle:
 	Selectable:
 		Bounds: 1830, 1220
@@ -73,7 +76,7 @@ usa_battleship:
 	RenderSprites:
 		PlayerPalette: generals
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 
@@ -139,6 +142,7 @@ usa_carrier:
 	DetectCloaked:
 		Range: 8c0
 		DetectionTypes: Underwater
+		RequiresCondition: !disabled
 	RenderDetectionCircle:
 	Selectable:
 		DecorationBounds: 1877, 1877
@@ -171,7 +175,7 @@ usa_carrier:
 usa_battleship:
 	AmbientSound@retailloop:
 		SoundFiles: vbshlo2a.wav, vbshlo2b.wav, vbshlo2c.wav
-		Volume: 0.6
+		Volume: 0.51
 
 usa_battleship:
 	GainsExperience:
@@ -196,8 +200,10 @@ usa_carrier:
 		PlayerPalette: generals
 	Turreted@PRIMARY:
 		Offset: -9200,0,390
+		PauseOnCondition: disabled
 	Turreted@SECONDARY:
 		Offset: 7750,0,390
+		PauseOnCondition: disabled
 
 usa_battleship:
 	Armor@gen:
@@ -293,10 +299,36 @@ usa_carrier:  # stock StructureArmor
 	Armor@gen:
 		Type: GenStructureArmor_Heavy
 
-# tools/fix-voice-battleship-barracks.py, 2026-12-06. Both Battleships take the retail Battleship voice set (voices_battleship_barracks.yaml).
+# Both Battleships take the retail Battleship voice set (voices_battleship_barracks.yaml).
 usa_battleship:
 	Voiced:
 		VoiceSet: USABattleshipVoice
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -318,15 +350,15 @@ usa_battleship:
 		DecaySounds: vovelo3a.aud
 		LoopDelay: 13
 		StopDelay: 10
-		Volume: 0.4
+		Volume: 0.26
 	VehicleStolenNotice:
 
-# usa_carrier uses the Generals carrier voice set (retail select clips); tools/fix-carrier-select-voice.py, 2026-12-05.
+# usa_carrier uses the Generals carrier voice set (retail select clips); 2026-12-05.
 usa_carrier:
 	Voiced:
 		VoiceSet: GeneralsCarrierVoice
 
-# usa_carrier makes the two building damage sounds, as retail's structure does (tools/fix-carrier-damage-sound.py, 2026-12-05).
+# usa_carrier makes the two building damage sounds, as retail's structure does.
 usa_carrier:
 	AnnounceOnDamageState@damagedretail:
 		Voice: Damaged
@@ -336,6 +368,32 @@ usa_carrier:
 		Voice: Critical
 		Chance: 100
 		ValidDamageStates: Critical
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud

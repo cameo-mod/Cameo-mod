@@ -91,6 +91,7 @@ usa_battledronemg:
 	Inherits: usa_humveemg
 	ReloadDelay: 3
 	Report: vcomwe2a.wav, vcomwe2b.wav, vcomwe2c.wav, vcomwe2d.wav
+	SoundVolume: 0.66
 
 usa_hellfiremissile:
 	Inherits: ^AntiGroundMissile
@@ -772,7 +773,7 @@ usa_tankdestroyer:
 			Heavy: 100
 
 usa_stryker:
-	Inherits: ^GeneralsCopy_Flamer  # A143 row 26: was Flamer
+	Inherits: ^GeneralsCopy_Flamer  # was Flamer
 	ReloadDelay: 70
 	Burst: 15
 	BurstDelays: 2
@@ -917,7 +918,7 @@ usa_strategycenterobus:
 	Report: bstrweaa.wav, bstrweab.wav
 
 
-# D33-ARMOR-OVERRIDES begin: retail Versus percentages for weapons defined upstream (tools/fix-armor-overrides.py)
+# ARMOR-OVERRIDES begin: retail Versus percentages for weapons defined upstream
 usa_burtonmg:
 	Warhead@1Dam: SpreadDamage
 		Versus:
@@ -971,9 +972,9 @@ usa_tomahawk:
 			None: 100
 			Concrete: 100
 			Light: 100
-# D33-ARMOR-OVERRIDES end
+# ARMOR-OVERRIDES end
 
-# D37-AUDIO-OVERRIDES begin: retail fire sounds for weapons defined upstream (tools/wire-weapon-fire-sounds.py)
+# AUDIO-OVERRIDES begin: retail fire sounds for weapons defined upstream
 usa_burtonknife:
 	Report: iheuknia.wav, iheuknib.wav
 
@@ -984,11 +985,11 @@ usa_avengerpdlaser:
 	Report: vavelo2a.wav, vavelo2b.wav
 	Warhead@1Dam:
 		ValidTargets: Ground, Water
-# D37-AUDIO-OVERRIDES end
+# AUDIO-OVERRIDES end
 
-# D46-CRUISE-MISSILE begin (tools/add-cruise-missile-building.py)
-# D46-CRUISE-MISSILE end
-usa_lazrpatriotmissag:	# A154 lazr i (tools/set-generals-lazr-a154i.py, 2026-12-11): retail Lazr_PatriotMissileWeapon (Weapon.ini 6388): damage 40 x120, radius 3, ClipSize 3, a laser beam (the usa_lasercrusadercannon way); range, reload and versus as usa_patriotmissag
+# CRUISE-MISSILE begin
+# CRUISE-MISSILE end
+usa_lazrpatriotmissag:	# lazr i: retail Lazr_PatriotMissileWeapon (Weapon.ini 6388): damage 40 x120, radius 3, ClipSize 3, a laser beam (the usa_lasercrusadercannon way); range, reload and versus as usa_patriotmissag
 	Inherits: usa_patriotmissag
 	Burst: 3
 	-Projectile:
@@ -1002,7 +1003,7 @@ usa_lazrpatriotmissag:	# A154 lazr i (tools/set-generals-lazr-a154i.py, 2026-12-
 		Spread: 450
 	Report: bpatweaa.wav, bpatweab.wav, bpatweac.wav
 
-usa_lazrpatriotmissaa:	# A154 lazr i (tools/set-generals-lazr-a154i.py, 2026-12-11): retail Lazr_PatriotMissileWeaponAir (Weapon.ini 6414): damage 35 x120, radius 3, ClipSize 4, a laser beam; range, reload and versus as usa_patriotmissaa
+usa_lazrpatriotmissaa:	# lazr i: retail Lazr_PatriotMissileWeaponAir (Weapon.ini 6414): damage 35 x120, radius 3, ClipSize 4, a laser beam; range, reload and versus as usa_patriotmissaa
 	Inherits: usa_patriotmissaa
 	Burst: 4
 	-Projectile:
@@ -1017,7 +1018,7 @@ usa_lazrpatriotmissaa:	# A154 lazr i (tools/set-generals-lazr-a154i.py, 2026-12-
 	Report: bpatweaa.wav, bpatweab.wav, bpatweac.wav
 
 
-# A143 row 26: copy of RA2CarrierTarget (another theme's weapon), so the pack does not name it
+# copy of RA2CarrierTarget (another theme's weapon), so the pack does not name it
 generals_ra2carriertarget:
 	ReloadDelay: 50
 	Range: 17500
@@ -1025,7 +1026,7 @@ generals_ra2carriertarget:
 	Projectile: InstantHit
 	Warhead@1Dam: TargetDamage
 
-# A143 row 26: ^GeneralsCopy_TSMammothTusk, the merged node of TSMammothTusk (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_TSMammothTusk, the merged node of TSMammothTusk (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_TSMammothTusk:
 	Inherits@wh: ^Warhead_MissileAP_Heavy
 	Inherits@proj: ^Projectile_Missile_Heavy
@@ -1049,7 +1050,7 @@ generals_ra2carriertarget:
 		ValidTargets: Ground, Water, Air
 
 
-# A143 row 26: copy of ParaBomb (another theme's weapon), so the pack does not name it
+# copy of ParaBomb (another theme's weapon), so the pack does not name it
 generals_parabomb:
 	ValidTargets: Ground, Water
 	ReloadDelay: 8
@@ -1179,7 +1180,7 @@ generals_parabomb:
 		Acceleration: 0, 0, 0
 		Shadow: False
 
-# A143 row 26: copy of TeslaArmorDischargeDummy (another theme's weapon), so the pack does not name it
+# copy of TeslaArmorDischargeDummy (another theme's weapon), so the pack does not name it
 generals_teslaarmordischargedummy:
 	ValidTargets: Ground, Water, Air
 	ReloadDelay: 1
@@ -1433,7 +1434,7 @@ generals_teslaarmordischargedummy:
 		AimTargetStances: Enemy, Neutral
 		ValidTargets: Ground, Water, Air
 
-# A143 row 26: copy of RA2SCUD (another theme's weapon), so the pack does not name it
+# copy of RA2SCUD (another theme's weapon), so the pack does not name it
 generals_ra2scud:
 	ValidTargets: Ground, Water
 	ReloadDelay: 125
@@ -1775,7 +1776,7 @@ generals_ra2scud:
 		PhysicalStateName: Temperature
 		PhysicalStateScale: 100
 
-# A143 row 26: copy of RA2SCUD_rad (another theme's weapon), so the pack does not name it
+# copy of RA2SCUD_rad (another theme's weapon), so the pack does not name it
 generals_ra2scud_rad:
 	ValidTargets: Ground, Water
 	ReloadDelay: 125
@@ -2335,7 +2336,7 @@ generals_ra2scud_rad:
 		PhysicalStates:
 			Corrosion: 100
 
-# A143 row 26: copy of RA2SCUD_fire (another theme's weapon), so the pack does not name it
+# copy of RA2SCUD_fire (another theme's weapon), so the pack does not name it
 generals_ra2scud_fire:
 	ValidTargets: Ground, Water
 	ReloadDelay: 125
@@ -2682,7 +2683,7 @@ generals_ra2scud_fire:
 		AimChance: 0
 		AimTargetStances: Enemy, Neutral
 
-# A143 row 26: copy of RA2SCUD_tesla (another theme's weapon), so the pack does not name it
+# copy of RA2SCUD_tesla (another theme's weapon), so the pack does not name it
 generals_ra2scud_tesla:
 	ValidTargets: Ground, Water
 	ReloadDelay: 125
@@ -3029,7 +3030,7 @@ generals_ra2scud_tesla:
 		AimChance: 100
 		AimTargetStances: Enemy, Neutral
 
-# A143 row 26: copy of TeslaFragmentLarge (another theme's weapon), so the pack does not name it
+# copy of TeslaFragmentLarge (another theme's weapon), so the pack does not name it
 generals_teslafragmentlarge:
 	ValidTargets: Ground, Water
 	ReloadDelay: 25
@@ -3182,7 +3183,7 @@ generals_teslafragmentlarge:
 		AllowDirectHit: true
 		AimTargetStances: Enemy, Neutral
 
-# A143 row 26: copy of TeslaArmorDischargeArc (another theme's weapon), so the pack does not name it
+# copy of TeslaArmorDischargeArc (another theme's weapon), so the pack does not name it
 generals_teslaarmordischargearc:
 	ValidTargets: Ground, Water, Air
 	ReloadDelay: 1
@@ -3448,7 +3449,7 @@ generals_teslaarmordischargearc:
 		Damage: 6
 		DamageTypes: Prone100Percent, TriggerProne, ElectricityDeath, Tesla
 
-# A143 row 26: copy of TeslaFragment2 (another theme's weapon), so the pack does not name it
+# copy of TeslaFragment2 (another theme's weapon), so the pack does not name it
 generals_teslafragment2:
 	ValidTargets: Infantry, Vehicle, Ship, Structure, wall
 	ReloadDelay: 25
@@ -3601,7 +3602,7 @@ generals_teslafragment2:
 		AllowDirectHit: true
 		AimTargetStances: Enemy, Neutral
 
-# A143 row 26: copy of TeslaArmorDischargeFragment1 (another theme's weapon), so the pack does not name it
+# copy of TeslaArmorDischargeFragment1 (another theme's weapon), so the pack does not name it
 generals_teslaarmordischargefragment1:
 	ValidTargets: Ground, Water, Air
 	ReloadDelay: 1
@@ -3867,7 +3868,7 @@ generals_teslaarmordischargefragment1:
 		Damage: 3
 		DamageTypes: Prone100Percent, TriggerProne, ElectricityDeath, Tesla
 
-# A143 row 26: copy of TeslaFragment (another theme's weapon), so the pack does not name it
+# copy of TeslaFragment (another theme's weapon), so the pack does not name it
 generals_teslafragment:
 	ValidTargets: Infantry, Vehicle, Ship, Structure, wall
 	ReloadDelay: 25
@@ -4014,7 +4015,7 @@ generals_teslafragment:
 		ValidTargets: Shielded
 	Report: tesla1.aud
 
-# A143 row 26: copy of TeslaArmorDischargeFragment2 (another theme's weapon), so the pack does not name it
+# copy of TeslaArmorDischargeFragment2 (another theme's weapon), so the pack does not name it
 generals_teslaarmordischargefragment2:
 	ValidTargets: Ground, Water, Air
 	ReloadDelay: 1
@@ -4273,7 +4274,7 @@ generals_teslaarmordischargefragment2:
 		Damage: 4
 		DamageTypes: Prone100Percent, TriggerProne, ElectricityDeath, Tesla
 
-# Retail impact sounds for Generals weapons that played another game's clip (tools/wire-retail-impact-sounds.py, A14, D78).
+# Retail impact sounds for Generals weapons that played another game's clip.
 # Every warhead with ImpactSounds gets the retail clips; the template warheads are exclusive by target type (ground, water, air).
 usa_comanchemissile:
 	Warhead@3Eff:
@@ -4329,7 +4330,7 @@ usa_tomahawk:
 	Warhead@4EffWater:
 		ImpactSounds: gexpscu1.wav
 
-# tools/wire-laserdesignator-report.py (2026-12-03): the stock FireBaseHowitzerGun fire sound (ZeroHour Weapon.ini 5956 FireSound = StrategyCenter_ArtilleryRound; SoundEffects.ini 1485-1491 Sounds = bstrweaa bstrweab)
+# the stock FireBaseHowitzerGun fire sound (ZeroHour Weapon.ini 5956 FireSound = StrategyCenter_ArtilleryRound; SoundEffects.ini 1485-1491 Sounds = bstrweaa bstrweab)
 generals_retaildeath_fx_buildingdie:
 	Range: 1c0
 	Warhead@snd: CreateEffect
@@ -4350,7 +4351,7 @@ generals_retaildeath_fx_structuresmalldeath:
 	Warhead@snd: CreateEffect
 		ImpactSounds: gbuidiea.wav, gbuidieb.wav, gbuidiec.wav, gbuidied.wav, gbuidiee.wav, gbuidief.wav, gbuidieg.wav
 
-# Retail vehicle, aircraft and boat destruction sounds as sound-only weapons (tools/wire-retail-unit-death-sounds.py, A14, D97): fired by
+# Retail vehicle, aircraft and boat destruction sounds as sound-only weapons: fired by
 # FireWarheadsOnDeath@retailsound on each unit actor (unit_death_retail.yaml).
 
 generals_retaildeath_fx_helicopterstartdeath:
@@ -4390,7 +4391,7 @@ usa_retaildeath_fx_comanchestartdeath:
 	Warhead@snd2: CreateEffect
 		ImpactSounds: vcomfaa.aud, vcomfab.aud, vcomfac.aud, vcomfad.aud, vcomfae.aud
 
-# USA Ambulance vehicle heal as stock AmericaVehicleMedic AutoHealBehavior ModuleTag_23 (AmericaVehicle.ini 738-745; tools/fix-ambulance-cargo.py, 2026-11-26).
+# USA Ambulance vehicle heal as stock AmericaVehicleMedic AutoHealBehavior ModuleTag_23 (AmericaVehicle.ini 738-745).
 usa_ambulanceheal:
 	Warhead@2Vehicle: SpreadDamage
 		Spread: 2c0
@@ -4400,14 +4401,14 @@ usa_ambulanceheal:
 		ValidTargets: Repair
 		InvalidTargets: Aircraft
 
-# Avenger ground beam starts under the turret top (tools/fix-emitter-offsets.py, 2026-11-26).
+# Avenger ground beam starts under the turret top.
 usa_avengerbluelaser:
 	Projectile: LaserZap
 		ZOffset: 0
 		SecondaryBeamZOffset: 0
 	Report: vavewe2a.wav, vavewe2b.wav
 
-# Generals missiles interceptable by point defence, as stock SMALL_MISSILE / BALLISTIC_MISSILE (tools/fix-missile-interceptable.py, 2026-11-26).
+# Generals missiles interceptable by point defence, as stock SMALL_MISSILE / BALLISTIC_MISSILE.
 
 usa_comanchemissile:
 	Projectile: Missile
@@ -4478,7 +4479,7 @@ usa_emp_patriotmissag:
 	Projectile: Missile
 		PointDefenseTypes: Missile
 
-# Stock Emergency Repair: one flat heal pulse (tools/fix-emergency-repair.py, 2026-11-27). FactionBuilding.ini 1256-1259, System.ini 423-535 (HealingAmount 100/200/300, Radius 100).
+# Stock Emergency Repair: one flat heal pulse. FactionBuilding.ini 1256-1259, System.ini 423-535 (HealingAmount 100/200/300, Radius 100).
 generals_genemergencyrepair1:
 	Range: 1c0
 	Warhead@1Heal: SpreadDamage
@@ -4515,7 +4516,7 @@ generals_genemergencyrepair3:
 		ImpactSounds: srepaira.aud
 		ValidTargets: Ground, Water, Air
 
-# Generals weapons kill with their stock Weapon.ini DeathType (tools/fix-weapon-death-types.py, 2026-11-26).
+# Generals weapons kill with their stock Weapon.ini DeathType.
 generals_genawp:
 	Warhead@Sniper_Light: AreaDamage
 		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
@@ -4604,7 +4605,7 @@ usa_paladinlaser:
 	Warhead@1Dam: SpreadDamage
 		DamageTypes: Prone50Percent, TriggerProne, BulletDeath, LaserKill
 
-# A93 / G11 weapons sweep step 1 (tools/fix-generals-weapons-a93.py, 2026-11-28; --apply rewrites this file in full, --revert deletes it).
+# weapons sweep step 1.
 # Holds the overrides for the weapons of ALL THREE factions (USA, China, GLA): it sits in the USA pack only because USA loads last (mod.yaml 580-582).
 # Stock Weapon.ini at the project's scale: damage x120 with one damage warhead per hit, Versus from Armor.ini, range x34.13, timing at 30 ticks a second.
 
@@ -4642,7 +4643,7 @@ usa_avengerlaser:	# stock AvengerPointDefenseLaserOne (module)
 			None: 50
 			Wood: 0
 
-usa_burtonknife:	# stock ColonelBurtonKnifeWeapon (damage and Versus only, tools/a93_explicit_pairs.py)
+usa_burtonknife:	# stock ColonelBurtonKnifeWeapon (damage and Versus only)
 	Warhead@1Dam:
 		Damage: 1200000
 		Versus:
@@ -4940,7 +4941,7 @@ usa_stryker:	# stock BioHazardTechCleanHazardWeapon (HAZARD_CLEANUP, Weapon.ini 
 	Warhead@3Clear:
 		Damage: 0
 
-# A93 / G11 step 2 armour compensation (tools/fix-generals-health-armor-a93.py, 2026-11-28): Gen = v_stock x 100 / v_old on the kept
+# armour compensation: Gen = v_stock x 100 / v_old on the kept
 # damage warhead, so old x Gen = stock for Generals actors; other factions' weapons have no Gen entry. All three factions' weapons.
 
 
@@ -5748,7 +5749,7 @@ generals_unitexplodesmall_gendeath0:
 	Inherits: UnitExplodeSmall
 	-Warhead@Demolition_Light:
 
-# Microwave Tank weapon choice as stock (tools/fix-microwave-clear-targets.py, 2026-12-01): Clear only on civilian garrisons (Garrisoned),
+# Microwave Tank weapon choice as stock: Clear only on civilian garrisons (Garrisoned)
 # Disable never on them; the Generals garrisons (GarrisonedNBC) are ImmuneToClearBuildingAttacks in stock and take Disable.
 # --revert deletes this file and its content.yaml line.
 usa_microwaveclear:
@@ -6399,7 +6400,7 @@ generals_gen_smallradiationfieldweapon:  # stock SmallRadiationFieldWeapon (Weap
 			None: 100
 			Wood: 0
 
-# G10 hold B (tools/move-to-generals-module-b.py): Generals weapons use the module's guarded warhead copies; --revert deletes this file.
+# Generals weapons use the module's guarded warhead copies; --revert deletes this file.
 
 usa_bigflamer_genwh:
 	Inherits: BigFlamer
@@ -6428,27 +6429,27 @@ generals_heliexplode_gendeath0:
 	Warhead@Glow: GeneralsGlowImpact
 
 usa_ra2flaktrackgun_genwh:
-	Inherits: ^GeneralsCopy_RA2FlakTrackGun  # A143 row 26: was RA2FlakTrackGun
+	Inherits: ^GeneralsCopy_RA2FlakTrackGun  # was RA2FlakTrackGun
 	Warhead@Glow: GeneralsGlowImpact
 
 usa_ra2miragegun_genwh:
-	Inherits: ^GeneralsCopy_RA2MirageGun  # A143 row 26: was RA2MirageGun
+	Inherits: ^GeneralsCopy_RA2MirageGun  # was RA2MirageGun
 	Warhead@Glow: GeneralsGlowImpact
 
 usa_ra2radbeamweapon_genwh:
-	Inherits: ^GeneralsCopy_RA2RadBeamWeapon  # A143 row 26: was RA2RadBeamWeapon
+	Inherits: ^GeneralsCopy_RA2RadBeamWeapon  # was RA2RadBeamWeapon
 	Warhead@Glow: GeneralsGlowImpact
 
 usa_ra2scud_fire_genwh:
-	Inherits: ^GeneralsCopy_RA2SCUD_fire  # A143 row 26: was RA2SCUD_fire
+	Inherits: ^GeneralsCopy_RA2SCUD_fire  # was RA2SCUD_fire
 	Warhead@Glow: GeneralsGlowImpact
 
 usa_ra2scud_rad_genwh:
-	Inherits: ^GeneralsCopy_RA2SCUD_rad  # A143 row 26: was RA2SCUD_rad
+	Inherits: ^GeneralsCopy_RA2SCUD_rad  # was RA2SCUD_rad
 	Warhead@Glow: GeneralsGlowImpact
 
 usa_ra2scud_tesla_genwh:
-	Inherits: ^GeneralsCopy_RA2SCUD_tesla  # A143 row 26: was RA2SCUD_tesla
+	Inherits: ^GeneralsCopy_RA2SCUD_tesla  # was RA2SCUD_tesla
 	Warhead@Glow: GeneralsGlowImpact
 
 usa_avengerlaser:
@@ -6481,7 +6482,7 @@ usa_stryker:
 	Warhead@Glow: GeneralsGlowImpact
 	Report: vtoxlo2a.wav, vtoxlo2b.wav, vtoxlo2c.wav, vtoxlo2d.wav
 
-# A143 row 26: ^GeneralsCopy_tpl_Effect_Flak_Puff_RA2, the merged node of ^Effect_Flak_Puff_RA2 (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_Effect_Flak_Puff_RA2, the merged node of ^Effect_Flak_Puff_RA2 (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_tpl_Effect_Flak_Puff_RA2:
 	Inherits: ^Effect_Flak_Medium
 	Warhead@Effect: CreateEffect
@@ -6499,7 +6500,7 @@ usa_stryker:
 		ExplosionPalette: ra2effect
 		ValidTargets: Air
 
-# A143 row 26: ^GeneralsCopy_tpl_Effect_Watersplash_Small_RA2, the merged node of ^Effect_Watersplash_Small_RA2 (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_Effect_Watersplash_Small_RA2, the merged node of ^Effect_Watersplash_Small_RA2 (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_tpl_Effect_Watersplash_Small_RA2:
 	Inherits: ^Effect_Demolition_Light
 	-Warhead@Effect:
@@ -6510,7 +6511,7 @@ usa_stryker:
 		ValidTargets: Water, Underwater
 		InvalidTargets: Ship, Structure, Bridge
 
-# A143 row 26: ^GeneralsCopy_RA2FlakTrackGun, the merged node of RA2FlakTrackGun (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_RA2FlakTrackGun, the merged node of RA2FlakTrackGun (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_RA2FlakTrackGun:
 	Inherits@xRA2FLAKAG0: ^Warhead_Flak_Medium
 	Inherits@xRA2FLAKAG1: ^Projectile_Flak_Medium
@@ -6669,7 +6670,7 @@ usa_stryker:
 	Warhead@ShieldHitEffect:
 		ImpactSounds: shielded_bullet_hit1.wav, shielded_bullet_hit2.wav, shielded_bullet_hit3.wav, shielded_bullet_hit4.wav
 
-# A143 row 26: ^GeneralsCopy_tpl_Effect_Iron_Fx_RA2, the merged node of ^Effect_Iron_Fx_RA2 (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_Effect_Iron_Fx_RA2, the merged node of ^Effect_Iron_Fx_RA2 (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_tpl_Effect_Iron_Fx_RA2:
 	Inherits: ^Effect_CannonAP_Light
 	Warhead@Effect: CreateEffect
@@ -6683,7 +6684,7 @@ usa_stryker:
 		ValidTargets: Water, Underwater
 		InvalidTargets: Ship, Structure, Bridge
 
-# A143 row 26: ^GeneralsCopy_RA2MirageGun, the merged node of RA2MirageGun (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_RA2MirageGun, the merged node of RA2MirageGun (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_RA2MirageGun:
 	Inherits: ^RailgunWeapon
 	Inherits@wh: ^Warhead_CannonAP_Light
@@ -6830,7 +6831,7 @@ usa_stryker:
 		GlowFadeFrames: 30
 		GlowFadeInFrames: 12
 
-# A143 row 26: ^GeneralsCopy_RA2RadBeamWeapon, the merged node of RA2RadBeamWeapon (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_RA2RadBeamWeapon, the merged node of RA2RadBeamWeapon (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_RA2RadBeamWeapon:
 	Inherits@wh: ^Warhead_Chemical_Medium
 	Inherits@proj: ^Projectile_Chem_Medium
@@ -6846,7 +6847,7 @@ usa_stryker:
 		DamageTypes: Prone100Percent, TriggerProne, RadiationDeath
 	-Warhead@Effect:
 
-# A143 row 26: ^GeneralsCopy_tpl_Effect_Clsn_Large_RA2, the merged node of ^Effect_Clsn_Large_RA2 (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_Effect_Clsn_Large_RA2, the merged node of ^Effect_Clsn_Large_RA2 (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_tpl_Effect_Clsn_Large_RA2:
 	Inherits: ^Effect_MissileAP_Heavy
 	Warhead@Effect: CreateEffect
@@ -6861,7 +6862,7 @@ usa_stryker:
 		ValidTargets: Water, Underwater
 		InvalidTargets: Ship, Structure, Bridge
 
-# A143 row 26: ^GeneralsCopy_RA2SCUD_fire, the merged node of RA2SCUD_fire (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_RA2SCUD_fire, the merged node of RA2SCUD_fire (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_RA2SCUD_fire:
 	Inherits@xRA2SCUD0: ^Warhead_MissileAP_Heavy
 	Inherits@xRA2SCUD1: ^Projectile_Missile_Heavy
@@ -7083,7 +7084,7 @@ usa_stryker:
 		AimChance: 0
 		AimTargetStances: Enemy, Neutral
 
-# A143 row 26: ^GeneralsCopy_RA2SCUD_rad, the merged node of RA2SCUD_rad (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_RA2SCUD_rad, the merged node of RA2SCUD_rad (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_RA2SCUD_rad:
 	Inherits@roleflat: ^Warhead_MissileChem_Heavy
 	Inherits@fx_cover: ^Effect_Flame_Heavy
@@ -7442,7 +7443,7 @@ usa_stryker:
 		PhysicalStates:
 			Corrosion: 100
 
-# A143 row 26: ^GeneralsCopy_RA2SCUD_tesla, the merged node of RA2SCUD_tesla (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_RA2SCUD_tesla, the merged node of RA2SCUD_tesla (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_RA2SCUD_tesla:
 	Inherits@xRA2SCUD0: ^Warhead_MissileAP_Heavy
 	Inherits@xRA2SCUD1: ^Projectile_Missile_Heavy
@@ -7664,7 +7665,7 @@ usa_stryker:
 		AimChance: 100
 		AimTargetStances: Enemy, Neutral
 
-# Generals armour layer (tools/fix-generals-armour-sets.py, 2026-12-01): Gen rows = stock multiplier / old Versus, so old x Gen = stock.
+# Generals armour layer: Gen rows = stock multiplier / old Versus, so old x Gen = stock.
 
 
 generals_genawp:  # stock USAPathfinderSniperRifle SNIPER
@@ -7700,6 +7701,30 @@ generals_genawp:  # stock USAPathfinderSniperRifle SNIPER
 			GenTruckArmor_Heavy: 0
 			GenTruckArmor_Light: 0
 			GenTruckArmor_Medium: 0
+	ValidTargets: Infantry, Monster, Garrisoned, SniperPassThrough
+	Warhead@PassThrough: OpenToppedDamage
+		Amount: 1
+		Damage: 12000
+		ValidTargets: SniperPassThrough
+		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
+		Versus:
+			Bomber: 22
+			Concrete: 34
+			Fighter: 28
+			Flak: 200
+			Heavy: 58
+			Helicopter: 16
+			Heroic: 82
+			Light: 70
+			Medium: 64
+			None: 200
+			Plate: 88
+			Scout: 76
+			Shield: 110
+			Spaceship: 10
+			Steel: 40
+			Superheavy: 52
+			Wood: 0
 
 usa_burtonknife:  # stock ColonelBurtonKnifeWeapon MELEE
 	Warhead@1Dam:
@@ -8513,6 +8538,7 @@ usa_rangermg:  # stock RangerAdvancedCombatRifle SMALL_ARMS
 			GenTruckArmor_Heavy: 200
 			GenTruckArmor_Light: 100
 			GenTruckArmor_Medium: 200
+	SoundVolume: 0.51
 	ValidTargets: Ground, Water
 
 usa_rangermggarrison:  # stock RangerAdvancedCombatRifle SMALL_ARMS
@@ -8550,6 +8576,7 @@ usa_rangermggarrison:  # stock RangerAdvancedCombatRifle SMALL_ARMS
 			GenTruckArmor_Heavy: 200
 			GenTruckArmor_Light: 100
 			GenTruckArmor_Medium: 200
+	SoundVolume: 0.51
 	ValidTargets: Ground, Water
 
 usa_raptormissileag:  # stock AirF_RaptorJetMissileWeapon JET_MISSILES
@@ -8782,7 +8809,7 @@ usa_microwaveclear:
 		Amount: 1
 		DamageTypes: DefaultDeath
 
-# Generated by tools/fix-generals-nuke-stock.py (2026-12-04, powers proof diagnosis). Stock Nuclear Missile blast (SuperWeaponGeneral.ini Blast6) at the project scale:
+# Generated (2026-12-04, powers proof diagnosis). Stock Nuclear Missile blast (SuperWeaponGeneral.ini Blast6) at the project scale
 # 420,000 inside 2,048 wu falling linearly to 0 at 7,168 wu with a floor of 36,000, nothing beyond. Delete this file and its line in content.yaml to revert (--revert).
 
 
@@ -8808,7 +8835,7 @@ usa_particlecannondamage_gen:
 		Falloff: 100, 100, 0
 		DamageCalculationType: CenterPosition
 
-# tools/wire-death-type-sounds.py, 2026-12-10 (A14 group 3): Zero Hour death-type sounds from Object/*.ini, FXList.ini, SoundEffects.ini.
+# Zero Hour death-type sounds from Object/*.ini, FXList.ini, SoundEffects.ini.
 # Sound-only weapons fired by FireWarheadsOnDeath@crushsound on a CrushKill death.
 RetailDeath_FX_GIDieCrushed:
 	Range: 1c0
@@ -8820,7 +8847,7 @@ RetailDeath_FX_CarCrush:
 	Warhead@snd: CreateEffect
 		ImpactSounds: gcarcrua.aud
 
-# tools/wire-death-explosions.py, 2026-12-10 (third-hold list item b): Zero Hour death explosion sounds from Object/*.ini, FXList.ini, SoundEffects.ini.
+# (third-hold list item b): Zero Hour death explosion sounds from Object/*.ini, FXList.ini, SoundEffects.ini.
 # Sound-only weapons fired by FireWarheadsOnDeath@exsnd_* on any death, and silent copies of the shared explosion weapons (Inherits the original, -ImpactSounds on its warheads that have any).
 usa_retaildeath_fx_generictankdeatheffect:
 	Range: 1c0
@@ -8973,6 +9000,910 @@ GLBarrelExplode_GenDeath_DemoTrapDetonationWeapon_Delayed:
 	Warhead@GenDeathDam:
 		Delay: 25
 
+GLBlast1222_BikeBomb:
+	Inherits: gla_terroristexplosive2_genwh
+	Warhead@1Dam:
+		Damage: 84000
+		Range: 0, 683, 683
+		Falloff: 100, 100, 0
+		ValidRelationships: Ally, Neutral, Enemy
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@2Sec: SpreadDamage
+		Damage: 12000
+		Range: 0, 683, 683, 1707, 1707
+		Falloff: 0, 0, 100, 100, 0
+		ValidRelationships: Ally, Neutral, Enemy
+		InvalidTargets: Terrorist
+		DamageTypes: TriggerProne, Prone100Percent, ExplosionDeath
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@Demolition_Heavy:
+		Damage: 0
+		ValidRelationships: None
+	Warhead@Concussion_Medium:
+		Damage: 0
+		ValidRelationships: None
+
+GLBlast1222_BoobyTrap:
+	Inherits: gla_barrelexplode_genwh
+	Warhead@1Dam:
+		Damage: 24000
+		Range: 0, 1195, 1195
+		Falloff: 100, 100, 0
+		ValidRelationships: Ally, Neutral, Enemy
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@2Sec: SpreadDamage
+		Damage: 6000
+		Range: 0, 1195, 1195, 1536, 1536
+		Falloff: 0, 0, 100, 100, 0
+		ValidRelationships: Ally, Neutral, Enemy
+		InvalidTargets: Terrorist
+		DamageTypes: TriggerProne, Prone100Percent, ExplosionDeath
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@Demolition_Heavy_Flat:
+		Damage: 0
+		ValidRelationships: None
+
+GLBlast1222_DemoBike:
+	Inherits: gla_terrorist_explosive
+	Warhead@1Dam:
+		Damage: 96000
+		Range: 0, 614, 614
+		Falloff: 100, 100, 0
+		ValidRelationships: Neutral, Enemy
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@2Sec: SpreadDamage
+		Damage: 60000
+		Range: 0, 614, 614, 1707, 1707
+		Falloff: 0, 0, 100, 100, 0
+		ValidRelationships: Neutral, Enemy
+		InvalidTargets: Terrorist
+		DamageTypes: TriggerProne, Prone100Percent, ExplosionDeath
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@Demolition_Heavy:
+		Damage: 0
+		ValidRelationships: None
+	Warhead@Concussion_Medium:
+		Damage: 0
+		ValidRelationships: None
+
+GLBlast1222_DemoTerrorist:
+	Inherits: gla_terroristexplosive2_genwh
+	Warhead@1Dam:
+		Damage: 84000
+		Range: 0, 614, 614
+		Falloff: 100, 100, 0
+		ValidRelationships: Neutral, Enemy
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@2Sec: SpreadDamage
+		Damage: 36000
+		Range: 0, 614, 614, 1707, 1707
+		Falloff: 0, 0, 100, 100, 0
+		ValidRelationships: Neutral, Enemy
+		InvalidTargets: Terrorist
+		DamageTypes: TriggerProne, Prone100Percent, ExplosionDeath
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@Demolition_Heavy:
+		Damage: 0
+		ValidRelationships: None
+	Warhead@Concussion_Medium:
+		Damage: 0
+		ValidRelationships: None
+
+GLBlast1222_Destroyed:
+	Inherits: gla_demolitionexplode_genwh
+	Warhead@1Dam:
+		Damage: 6000
+		Range: 0, 2048, 2048
+		Falloff: 100, 100, 0
+		ValidRelationships: Neutral, Enemy
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@2Sec: SpreadDamage
+		Damage: 1200
+		Range: 0, 2048, 2048, 2389, 2389
+		Falloff: 0, 0, 100, 100, 0
+		ValidRelationships: Neutral, Enemy
+		DamageTypes: TriggerProne, Prone75Percent, ExplosionDeath
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@Demolition_Heavy:
+		Damage: 0
+		ValidRelationships: None
+	Warhead@Concussion_Medium:
+		Damage: 0
+		ValidRelationships: None
+
+GLBlast1222_Detonate:
+	Inherits: gla_terrorist_explosive
+	Warhead@1Dam:
+		Damage: 60000
+		Range: 0, 614, 614
+		Falloff: 100, 100, 0
+		ValidRelationships: Neutral, Enemy
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@2Sec: SpreadDamage
+		Damage: 36000
+		Range: 0, 614, 614, 1707, 1707
+		Falloff: 0, 0, 100, 100, 0
+		ValidRelationships: Neutral, Enemy
+		InvalidTargets: Terrorist
+		DamageTypes: TriggerProne, Prone100Percent, ExplosionDeath
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@Demolition_Heavy:
+		Damage: 0
+		ValidRelationships: None
+	Warhead@Concussion_Medium:
+		Damage: 0
+		ValidRelationships: None
+
+GLBlast1222_DetonatePack:
+	Inherits: gla_terrorist_explosive
+	Warhead@1Dam:
+		Damage: 84000
+		Range: 0, 614, 614
+		Falloff: 100, 100, 0
+		ValidRelationships: Neutral, Enemy
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@2Sec: SpreadDamage
+		Damage: 36000
+		Range: 0, 614, 614, 1707, 1707
+		Falloff: 0, 0, 100, 100, 0
+		ValidRelationships: Neutral, Enemy
+		InvalidTargets: Terrorist
+		DamageTypes: TriggerProne, Prone100Percent, ExplosionDeath
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@Demolition_Heavy:
+		Damage: 0
+		ValidRelationships: None
+	Warhead@Concussion_Medium:
+		Damage: 0
+		ValidRelationships: None
+
+GLBlast1222_NoHarm_BuildingExplode:
+	Inherits: BuildingExplode
+	Warhead@Demolition_Light:
+		Damage: 0
+		ValidRelationships: None
+
+GLBlast1222_NoHarm_BuildingExplode_GenWH:
+	Inherits: gla_buildingexplode_genwh
+	Warhead@Demolition_Light:
+		Damage: 0
+		ValidRelationships: None
+
+GLBlast1222_NoHarm_HeliExplode_GenWH:
+	Inherits: generals_heliexplode_genwh
+	Warhead@Demolition_Light:
+		Damage: 0
+		ValidRelationships: None
+
+GLBlast1222_NoHarm_UnitExplodeSmall_GenWH:
+	Inherits: generals_unitexplodesmall_genwh
+	Warhead@Demolition_Light:
+		Damage: 0
+		ValidRelationships: None
+
+GLBlast1222_NoHarm_UnitExplodeSmall_GenWH_RDNoSnd:
+	Inherits: UnitExplodeSmall_GenWH_RDNoSnd
+	Warhead@Demolition_Light:
+		Damage: 0
+		ValidRelationships: None
+
+GLBlast1222_NoHarm_UnitExplode_GenWH:
+	Inherits: generals_unitexplode_genwh
+	Warhead@Demolition_Light:
+		Damage: 0
+		ValidRelationships: None
+
+GLBlast1222_PlusFire:
+	Inherits: gla_demolitionexplode_genwh
+	Warhead@1Dam:
+		Damage: 60000
+		Range: 0, 614, 614
+		Falloff: 100, 100, 0
+		ValidRelationships: Neutral, Enemy
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@2Sec: SpreadDamage
+		Damage: 36000
+		Range: 0, 614, 614, 1707, 1707
+		Falloff: 0, 0, 100, 100, 0
+		ValidRelationships: Neutral, Enemy
+		DamageTypes: TriggerProne, Prone75Percent, ExplosionDeath
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@Demolition_Heavy:
+		Damage: 0
+		ValidRelationships: None
+	Warhead@Concussion_Medium:
+		Damage: 0
+		ValidRelationships: None
+
+GLBlast1222_Terrorist:
+	Inherits: gla_terroristexplosive_genwh
+	Warhead@1Dam:
+		Damage: 60000
+		Range: 0, 614, 614
+		Falloff: 100, 100, 0
+		ValidRelationships: Ally, Neutral, Enemy
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@2Sec: SpreadDamage
+		Damage: 36000
+		Range: 0, 614, 614, 1707, 1707
+		Falloff: 0, 0, 100, 100, 0
+		ValidRelationships: Ally, Neutral, Enemy
+		InvalidTargets: Terrorist
+		DamageTypes: TriggerProne, Prone100Percent, ExplosionDeath
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Medium: 100
+			Heavy: 100
+			Concrete: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+	Warhead@Demolition_Heavy:
+		Damage: 0
+		ValidRelationships: None
+	Warhead@Concussion_Medium:
+		Damage: 0
+		ValidRelationships: None
+
 GLTractorToxinCloud:
 	Inherits: AnthraxCloud
 	Warhead@Toxic_Light: GeneralsAreaDamage
@@ -9081,6 +10012,10 @@ GLTractorToxinCloudPurple:
 			GenTruckArmor_Light: 92
 			GenTruckArmor_Medium: 114
 
+GeneralsDemoTrapTrigger:
+	Inherits: SuicideBomberTargeting
+	Range: 1365
+
 GeneralsHeliCrash:
 	Inherits: HeliCrash
 	Warhead@crashsound: CreateEffect
@@ -9096,6 +10031,12 @@ GeneralsHelixBombBlackNapalm:
 		ForceGround: true
 		OwnerType: InternalName
 		InternalOwner: Neutral
+	ReloadDelay: 300
+	Warhead@Firestorm: GeneralsHistoricBonus
+		Weapon: CHFirestormBlack
+		Key: GeneralsHelixBombBlackNapalm
+		Count: 1
+		ValidTargets: Ground, Water, Air
 
 GeneralsScudImpactSound:
 	Warhead@Effect: CreateEffect
@@ -9158,6 +10099,7 @@ USAComancheCannon:
 	Inherits: usa_comanchemg
 	MinRange: 0
 	InvalidTargets: Vehicle, Structure
+	SoundVolume: 0.66
 
 USAComanchePods:
 	Inherits: usa_comanchemissile
@@ -9283,3 +10225,59 @@ gla_rebel_toxin:
 		DamageTypes: Prone100Percent, TriggerProne, RadiationDeath, GenPoison
 	Warhead@Clear:
 		DamageTypes: Prone100Percent, TriggerProne, RadiationDeath, GenPoison
+
+# Avenger air laser begin: retail AvengerAirLaserOne/Two
+usa_avengerlaser:
+	Range: 10239
+	ReloadDelay: 6
+	Warhead@1Dam:
+		ValidTargets: Air
+		Damage: 1200
+		Versus:
+			None: 100
+			Wood: 50
+			Light: 50
+			Medium: 10
+			Heavy: 10
+			Concrete: 25
+			CyborgLight: 92
+			AntiAirVehicle: 77
+			ShipLight: 58
+			ShipMedium: 42
+			AntiAirShip: 49
+			SubmarineLight: 48
+			GenAirplaneArmor_Light: 240
+			GenAntiAirVehicle_Light: 100
+			GenAntiAirVehicle_Medium: 500
+			GenAvengerArmor_Heavy: 500
+			GenBaseDefenseArmor_Heavy: 500
+			GenBattleBusTruckArmor_Heavy: 250
+			GenChinookArmor_Heavy: 500
+			GenChinookArmor_Light: 100
+			GenComancheArmor_Light: 240
+			GenDragonTankArmor_Medium: 250
+			GenFireBaseArmor_Heavy: 500
+			GenInvulnerableArmor_Heavy: 10
+			GenStingerSiteArmor_Heavy: 500
+			GenStructureArmorInternetCenter_Heavy: 500
+			GenStructureArmorTough_Concrete: 200
+			GenStructureArmor_Concrete: 200
+			GenStructureArmor_Heavy: 500
+			GenTankArmor_Heavy: 250
+			GenTankArmor_Light: 50
+			GenTankArmor_Medium: 250
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 500
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 500
+			GenHazMatHumanArmor_Flak: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenQuadCannonArmor_Medium: 500
+			GenStructureArmorTough_Wood: 100
+			GenStructureArmor_Wood: 100
+			Flak: 100
+# Avenger air laser end

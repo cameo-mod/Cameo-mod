@@ -422,9 +422,9 @@ china_promotion_infantryparadrop3:
 	ProvidesPrerequisite:
 		Prerequisite: china_promotion_infantryparadrop3
 
-# D38-CHINA-LADDERS end
+# CHINA-LADDERS end
 
-# D59-CHINA-TRAINING begin (tools/add-china-training-sciences.py)
+# CHINA-TRAINING begin
 
 china_promotion_gattlingtanktraining:
 	Inherits: ^UpgradeTemplate
@@ -458,7 +458,7 @@ china_promotion_overlordtraining:
 		Image: china_overlordtank
 	ProvidesPrerequisite:
 		Prerequisite: china_promotion_overlordtraining
-# D59-CHINA-TRAINING end
+# CHINA-TRAINING end
 
 china_promotion_tankdrop2:
 	Inherits: china_promotion_tankdrop1

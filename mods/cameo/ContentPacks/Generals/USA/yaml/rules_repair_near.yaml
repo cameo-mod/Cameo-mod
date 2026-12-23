@@ -1,4 +1,4 @@
-# tools/fix-repair-near.py, 2026-12-06 (a copy of fix-repair-actors.py). A Generals vehicle that has only Repairable is sent onto the centre of a building whose footprint blocks every ground unit, so it stops outside and never repairs.
+# (a copy of fix-repair-actors.py). A Generals vehicle that has only Repairable is sent onto the centre of a building whose footprint blocks every ground unit, so it stops outside and never repairs.
 # RepairableNear sends it within CloseEnough of the nearest footprint cell instead (1c512 = 1536 wu, a tank next to the footprint, also at a corner). RepairActors are the same seven names as fix-repair-actors.py (the first three retail, the last four an extension).
 # The vehicle's Repairable (and its HpPerStep) is not touched; the order for this trait is RepairNear.
 china_assaulttroopcrawler:

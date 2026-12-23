@@ -17,7 +17,7 @@ china_upgrade_capturebuilding:
 		Prerequisite: china_upgrade_capturebuilding
 	ProvidesPrerequisite@template:
 		Prerequisite: usa_upgrade_capturebuilding
-# D38-CAPTURE-UPGRADES end
+# CAPTURE-UPGRADES end
 
 china_mobileconstructionvehicle:
 	Inherits: ^generals_effects_vehicle
@@ -128,6 +128,7 @@ china_battlemastertank:
 	Turreted:
 		TurnSpeed: 5
 		Offset: -130,0,0
+		PauseOnCondition: disabled
 	Armament@Normal:
 		Weapon: china_battlemastercannon
 		Recoil: 128
@@ -267,6 +268,7 @@ china_infernocannon:
 		Offset: -512,0,0
 		RealignDelay: -1
 		TurnSpeed: 12
+		PauseOnCondition: disabled
 	WithSpriteTurret:
 	AttackTurreted:
 		PauseOnCondition: disabled
@@ -326,6 +328,7 @@ china_overlordtank:
 		Delay: 1
 		DamageCooldown: 1
 		HealIfBelow: 100
+		RequiresCondition: !disabled
 	Armor:
 		Type: Heavy
 	RevealsShroud:
@@ -333,6 +336,7 @@ china_overlordtank:
 	Turreted:
 		TurnSpeed: 3
 		Offset: -168,0,0
+		PauseOnCondition: disabled
 	Armament@Normal:
 		Weapon: china_overlordcannon
 		LocalOffset: 1570,312,530, 1570,-312,530
@@ -369,6 +373,7 @@ china_overlordtank:
 	Production:
 		Produces: Overlord.CHINA
 		RequiresCondition: !addonpropaganda && !addonbunker && !addongattling
+		PauseOnCondition: disabled
 	ProductionQueue:
 		Type: Overlord.CHINA
 		Group: Unit
@@ -424,7 +429,7 @@ china_overlordtank:
 		RequiresCondition: addonpropaganda
 		Sequence: turretpro
 	DetectCloaked:
-		RequiresCondition: !disabled && addongattling
+		RequiresCondition: (!disabled && addongattling) && !disabled
 	ProducibleWithLevel:
 		Prerequisites: china_tankgeneral
 		InitialLevels: 1
@@ -448,6 +453,7 @@ china_emperoroverlord:
 	Inherits: china_overlordtank
 	Turreted:
 		Offset: -168,0,0
+		PauseOnCondition: disabled
 	Armament@Normal:
 		LocalOffset: 1149,218,371, 1149,-218,371
 	Armament@Atomic:
@@ -478,9 +484,11 @@ china_emperoroverlord:
 		Delay: 1
 		DamageCooldown: 1
 		HealIfBelow: 100
+		RequiresCondition: !disabled
 	Production:
 		Produces: EOverlord.CHINA
 		RequiresCondition: !addongattling
+		PauseOnCondition: disabled
 	ProductionQueue:
 		Type: EOverlord.CHINA
 	# -RequiresCondition dropped: the inherited @PropagandaEffect never sets one,
@@ -586,6 +594,7 @@ china_dragontank:
 	Turreted:
 		TurnSpeed: 9
 		Offset: 74,0,0
+		PauseOnCondition: disabled
 	Armament@Normal:
 		Weapon: china_dragonflamer
 		Recoil: 85
@@ -715,6 +724,7 @@ china_gattlingtank:
 	Turreted:
 		TurnSpeed: 8
 		Offset: -214,0,0
+		PauseOnCondition: disabled
 	Armament@1:
 		Weapon: china_gattlingtank
 		Recoil: 85
@@ -855,6 +865,7 @@ china_listeningoutpost:
 		AllowMovement: true
 	Turreted:
 		TurnSpeed: 10
+		PauseOnCondition: disabled
 	WithIdleOverlay@SPINNER:
 		Sequence: spinner
 		Offset: -256,0,256
@@ -964,6 +975,7 @@ china_ecmtank:
 		PauseOnCondition: (!ecm-ordered && !abilitybot)
 	Turreted:
 		Offset: -180,0,0
+		PauseOnCondition: disabled
 	AttackTurreted:
 		Armaments: primary, secondary
 	GrantConditionOnAttack@lockon:
@@ -978,7 +990,7 @@ china_ecmtank:
 		Condition: attacking
 		ArmamentNames: primary, secondary
 		RevokeDelay: 60
-	# dropped by tools/fix-ecm-spinner-doubling.py
+	# dropped
 	# the rendered turret carries the dish; this overlay drew a second one
 	# WithIdleOverlay@SPINNER:
 	# Sequence: spinner
@@ -1028,6 +1040,7 @@ china_troopcrawler:
 		Range: 6c0
 	Turreted:
 		TurnSpeed: 10
+		PauseOnCondition: disabled
 	Cargo:
 		Types: Infantry, Hacker, Fremen
 		MaxWeight: 8
@@ -1093,6 +1106,7 @@ china_assaulttroopcrawler:
 		AllowMovement: true
 	Turreted:
 		TurnSpeed: 10
+		PauseOnCondition: disabled
 	Voiced:
 		VoiceSet: AssaultTroopCrawlerVoice
 	AutoDeployer:
@@ -1115,7 +1129,7 @@ china_nukecannon:
 	Inherits@announce: ^AnnounceGlobal
 	Inherits@vo: ^AttackTurretedVoice
 	Valued:
-		Cost: 1600   # A154 cost g (tools/set-generals-cost-a154g.py, 2026-12-11): retail ChinaVehicleNukeLauncher BuildCost 1600 (ChinaVehicle.ini 1411); was 2500
+		Cost: 1600   # retail ChinaVehicleNukeLauncher BuildCost 1600 (ChinaVehicle.ini 1411); was 2500
 	Tooltip:
 		Name: actor_china_nukecannon.name
 	Buildable:
@@ -1139,6 +1153,7 @@ china_nukecannon:
 	Turreted:
 		Offset: -98,0,0
 		TurnSpeed: 8 #3
+		PauseOnCondition: disabled
 	Armament@PRIMARY:
 		MuzzleSequence: muzzle
 		Weapon: china_nukecannon
@@ -1500,6 +1515,7 @@ china_rocketbuggy:
 	Inherits: gla_rocketbuggy
 	Turreted:
 		Offset: -275,0,0
+		PauseOnCondition: disabled
 	Armament@Toxin:
 		LocalOffset: 1095,-168,273, 1095,168,273
 	Armament@Demo:
@@ -1576,6 +1592,7 @@ china_nuclearbattlemaster:
 	Turreted:
 		TurnSpeed: 20
 		Offset: -130,0,0
+		PauseOnCondition: disabled
 	Armament@Normal:
 		Weapon: china_battlemastercannonnuclear
 		Recoil: 128
@@ -1621,6 +1638,7 @@ china_nuclearoverlord:
 		IconPalette: ra2
 	Turreted:
 		Offset: -168,0,0
+		PauseOnCondition: disabled
 	Armament@Normal:
 		Weapon: china_overlordcannonnuclear
 		LocalOffset: 1329,258,439, 1329,-258,439
@@ -1645,6 +1663,7 @@ china_nuclearoverlord:
 	Production:
 		Produces: NukeOverlord.CHINA
 		RequiresCondition: !addonpropaganda && !addonbunker && !addongattling
+		PauseOnCondition: disabled
 	ProductionQueue:
 		Type: NukeOverlord.CHINA
 	WithSpriteTurret:
@@ -1692,7 +1711,7 @@ china_troopcrawler:
 	GainsExperience:
 		LevelUpNotification: GenUnitPromoted
 
-# Retail unit destruction sounds (tools/wire-retail-unit-death-sounds.py, A14, D97).
+# Retail unit destruction sounds.
 china_assaulttroopcrawler:
 	FireWarheadsOnDeath@retailsound:
 		Weapon: china_retaildeath_fx_supplytruckexplosiononefinal
@@ -1825,11 +1844,11 @@ china_troopcrawler:
 		EmptyWeapon: china_retaildeath_fx_supplytruckexplosiononefinal
 		Type: CenterPosition
 
-# Default-mode labels removed (tools/fix-mode-labels.py, A45, 2026-11-20).
+# Default-mode labels removed.
 china_nukecannon:
 	-WithTextDecoration@NUCLEAR:
 
-# SpawnFit: the drawn body's centroid lands on the exit's spawn point (tools/fix-spawn-fit.py, A48, 2026-11-20); data roster/data/vehicle-spawn-sizes-2026-11-20.json.
+# SpawnFit: the drawn body's centroid lands on the exit's spawn point
 china_assaulttroopcrawler:
 	SpawnFit:
 		Length: 1370
@@ -1914,7 +1933,7 @@ china_troopcrawler:
 		CentroidForward: 0
 		CentroidSide: 0
 
-# GLA salvage upgrades as retail, first batch (tools/fix-gla-salvage.py, A50, 2026-11-20): armor only from the Battle Bus, Quad Cannon reload 50 and 25 percent, damage 80 percent.
+# GLA salvage upgrades as retail, first batch: armor only from the Battle Bus, Quad Cannon reload 50 and 25 percent, damage 80 percent.
 china_battlemastertank:
 	SalvageDropOnKilled:
 		Actor: gla_scrapcrate
@@ -1993,12 +2012,12 @@ china_mobileconstructionvehicle:
 china_mobileconstructionvehicleboss:
 	-ChangesHealth@SelfHealing:
 
-# A75: actors rewired to a stock model with a turret the pack never drew (tools/install-rewire-unified.py).
+# actors rewired to a stock model with a turret the pack never drew.
 china_mobileconstructionvehicle:
 	RenderSprites:
 		PlayerPalette: generals
 
-# Locomotor outliers to the mod scale (tools/fix-locomotor-parity.py, 2026-11-26): speed x2.3712 a stock dist/s, turn x0.2219 a stock deg/s.
+# Locomotor outliers to the mod scale: speed x2.3712 a stock dist/s, turn x0.2219 a stock deg/s.
 # china_avenger: Speed 90 -> 71 (stock 30: Boss_TankAvenger BossGeneral.ini 19254 AvengerLocomotor Locomotor.ini 1885)
 china_avenger:
 	Mobile:
@@ -2046,7 +2065,7 @@ china_mobileconstructionvehicleboss_bot:
 	RenderSprites:
 		PlayerPalette: generals
 
-# A79: pack .shp art (temperat) on the pack player palette until stock renders replace it (tools/fix-pack-art-palette.py)
+# pack.shp art (temperat) on the pack player palette until stock renders replace it
 china_attackoutpost:
 	WithIdleOverlay@SPINNER:
 		Palette: player
@@ -2069,7 +2088,7 @@ china_rocketbuggy:
 		IsPlayerPalette: true
 		RequiresCondition: ammoupgrade && !ammoupgrade
 
-# The enter order plays the retail VoiceEnter line (tools/wire-enter-voices.py, A14, 2026-11-24; Passenger.Voice).
+# The enter order plays the retail VoiceEnter line (Passenger.Voice).
 china_assaulttroopcrawler:
 	Passenger:
 		Voice: Enter
@@ -2094,7 +2113,7 @@ china_overlordtank:
 	Passenger:
 		Voice: Enter
 
-# tools/fix-attack-voice-slots.py, 2026-12-05 (A126). Retail source: FiringTracker.cpp 253-262: VoiceRapidFire plays when continuous fire goes MEAN to FAST; Weapon.ini GattlingTankGun ContinuousFireTwo = 6 shots at the same target, ContinuousFireCoast = 1000 ms (30 ticks).
+# Retail source: FiringTracker.cpp 253-262: VoiceRapidFire plays when continuous fire goes MEAN to FAST; Weapon.ini GattlingTankGun ContinuousFireTwo = 6 shots at the same target, ContinuousFireCoast = 1000 ms (30 ticks).
 # VoiceAnnouncement plays the phrase when its condition turns on; ValidRelationships None with PlayToOwner True leaves only the owner hearing it (retail: Type = ui voice player).
 china_gattlingtank:
 	GrantConditionOnAttack@RapidFireVoice:
@@ -3701,11 +3720,14 @@ china_troopcrawler:
 
 china_combatcycle:
 	FireWarheadsOnDeath@bomb:
-		EmptyWeapon: gla_terroristexplosive2_genwh
-		Weapon: gla_terroristexplosive2_genwh
+		EmptyWeapon: GLBlast1222_BikeBomb
+		Weapon: GLBlast1222_BikeBomb
+		DeathTypes: SuicideDeath, ExplosionDeath, FireDeath, Incendiary, LaserKill, CrushKill
+		RequiresCondition: bomb && !disabled && !gladeathbomb
 	FireWarheadsOnDeath@demolition:
-		EmptyWeapon: gla_demolitionexplode_genwh
-		Weapon: gla_demolitionexplode_genwh
+		EmptyWeapon: GLBlast1222_DemoBike
+		Weapon: GLBlast1222_DemoBike
+		RequiresCondition: gladeathbomb && !demo-detonate && bomb && !chronobeamed
 
 china_mobileconstructionvehicle:
 	FireWarheadsOnDeath:
@@ -3729,8 +3751,8 @@ china_mobileconstructionvehicleboss_bot:
 
 china_rocketbuggy:
 	FireWarheadsOnDeath@demolition:
-		EmptyWeapon: gla_demolitionexplode_genwh
-		Weapon: gla_demolitionexplode_genwh
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
 
 china_assaulttroopcrawler:  # stock TankArmor
 	Armor@gen:
@@ -4047,8 +4069,8 @@ china_infernocannon:
 
 china_mobileconstructionvehicle:
 	FireWarheadsOnDeath:
-		Weapon: UnitExplodeSmall_GenWH_RDNoSnd
-		EmptyWeapon: UnitExplodeSmall_GenWH_RDNoSnd
+		Weapon: GLBlast1222_NoHarm_UnitExplodeSmall_GenWH_RDNoSnd
+		EmptyWeapon: GLBlast1222_NoHarm_UnitExplodeSmall_GenWH_RDNoSnd
 	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
 		Weapon: RetailDeath_FX_CrusaderCatchFire
 		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
@@ -4062,8 +4084,8 @@ china_mobileconstructionvehicle:
 
 china_mobileconstructionvehicle_bot:
 	FireWarheadsOnDeath:
-		Weapon: UnitExplodeSmall_GenWH_RDNoSnd
-		EmptyWeapon: UnitExplodeSmall_GenWH_RDNoSnd
+		Weapon: GLBlast1222_NoHarm_UnitExplodeSmall_GenWH_RDNoSnd
+		EmptyWeapon: GLBlast1222_NoHarm_UnitExplodeSmall_GenWH_RDNoSnd
 	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
 		Weapon: RetailDeath_FX_CrusaderCatchFire
 		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
@@ -4077,8 +4099,8 @@ china_mobileconstructionvehicle_bot:
 
 china_mobileconstructionvehicleboss:
 	FireWarheadsOnDeath:
-		Weapon: UnitExplodeSmall_GenWH_RDNoSnd
-		EmptyWeapon: UnitExplodeSmall_GenWH_RDNoSnd
+		Weapon: GLBlast1222_NoHarm_UnitExplodeSmall_GenWH_RDNoSnd
+		EmptyWeapon: GLBlast1222_NoHarm_UnitExplodeSmall_GenWH_RDNoSnd
 	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
 		Weapon: RetailDeath_FX_CrusaderCatchFire
 		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
@@ -4092,8 +4114,8 @@ china_mobileconstructionvehicleboss:
 
 china_mobileconstructionvehicleboss_bot:
 	FireWarheadsOnDeath:
-		Weapon: UnitExplodeSmall_GenWH_RDNoSnd
-		EmptyWeapon: UnitExplodeSmall_GenWH_RDNoSnd
+		Weapon: GLBlast1222_NoHarm_UnitExplodeSmall_GenWH_RDNoSnd
+		EmptyWeapon: GLBlast1222_NoHarm_UnitExplodeSmall_GenWH_RDNoSnd
 	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
 		Weapon: RetailDeath_FX_CrusaderCatchFire
 		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire

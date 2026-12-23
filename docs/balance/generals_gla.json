@@ -56,22 +56,22 @@
      {
       "damage_warheads": [
        {
-        "damage": "20000",
+        "damage": "0",
         "falloff": "100, 45, 18, 6, 0",
         "spread": "466",
         "tag": "Demolition_Heavy",
         "type": "AreaDamage"
        },
        {
-        "damage": "20000",
+        "damage": "0",
         "falloff": "100, 90, 78, 60, 0",
         "spread": "400",
         "tag": "Flame_Heavy",
         "type": "AreaDamage"
        },
        {
-        "damage": "50000",
-        "falloff": null,
+        "damage": "24000",
+        "falloff": "100, 100, 0",
         "spread": "1c512",
         "tag": "1Dam",
         "type": "SpreadDamage"
@@ -97,22 +97,22 @@
      {
       "damage_warheads": [
        {
-        "damage": "20000",
+        "damage": "0",
         "falloff": "100, 90, 78, 60, 0",
         "spread": "400",
         "tag": "Flame_Heavy",
         "type": "AreaDamage"
        },
        {
-        "damage": "20000",
+        "damage": "0",
         "falloff": "100, 45, 18, 6, 0",
         "spread": "466",
         "tag": "Demolition_Heavy",
         "type": "AreaDamage"
        },
        {
-        "damage": "50000",
-        "falloff": null,
+        "damage": "24000",
+        "falloff": "100, 100, 0",
         "spread": "1c512",
         "tag": "1Dam",
         "type": "SpreadDamage"
@@ -137,22 +137,22 @@
      {
       "damage_warheads": [
        {
-        "damage": "20000",
+        "damage": "0",
         "falloff": "100, 90, 78, 60, 0",
         "spread": "400",
         "tag": "Flame_Heavy",
         "type": "AreaDamage"
        },
        {
-        "damage": "20000",
+        "damage": "0",
         "falloff": "100, 45, 18, 6, 0",
         "spread": "466",
         "tag": "Demolition_Heavy",
         "type": "AreaDamage"
        },
        {
-        "damage": "50000",
-        "falloff": null,
+        "damage": "24000",
+        "falloff": "100, 100, 0",
         "spread": "1c512",
         "tag": "1Dam",
         "type": "SpreadDamage"
@@ -1257,15 +1257,17 @@
     "armaments": [
      {
       "damage_warheads": [],
-      "defined_in": "mods/cameo/weapons/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Generals/USA/yaml/weapons.yaml",
       "design_weapon_class": null,
       "extraction_note": "no_damage_warheads",
       "pricing": false,
-      "range": "1536",
+      "range": "1365",
       "slot": "Armament@PRIMARY",
-      "versus_templates": [],
+      "versus_templates": [
+       "SuicideBomberTargeting"
+      ],
       "warheads": [],
-      "weapon": "SuicideBomberTargeting",
+      "weapon": "GeneralsDemoTrapTrigger",
       "weapon_class_source": "none"
      }
     ],
@@ -5547,7 +5549,11 @@
     "buildable": true,
     "cargo_capacity": {
      "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#Cargo.MaxWeight",
-     "v": "1"
+     "v": "2"
+    },
+    "cargo_pause": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#Cargo.PauseOnCondition",
+     "v": "cycle-toppled"
     },
     "cargo_types": {
      "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#Cargo.Types",
@@ -5655,7 +5661,11 @@
     "buildable": true,
     "cargo_capacity": {
      "src": "inherited",
-     "v": "1"
+     "v": "2"
+    },
+    "cargo_pause": {
+     "src": "inherited",
+     "v": "cycle-toppled"
     },
     "cargo_types": {
      "src": "inherited",
@@ -5764,7 +5774,11 @@
     "buildable": true,
     "cargo_capacity": {
      "src": "inherited",
-     "v": "1"
+     "v": "2"
+    },
+    "cargo_pause": {
+     "src": "inherited",
+     "v": "cycle-toppled"
     },
     "cargo_types": {
      "src": "inherited",
@@ -5872,7 +5886,11 @@
     "buildable": true,
     "cargo_capacity": {
      "src": "inherited",
-     "v": "1"
+     "v": "2"
+    },
+    "cargo_pause": {
+     "src": "inherited",
+     "v": "cycle-toppled"
     },
     "cargo_types": {
      "src": "inherited",

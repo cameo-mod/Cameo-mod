@@ -1,4 +1,4 @@
-# Chrome collection for the Generals detonate button (2026-12-17; tools/make-detonate-icon-chrome.py). GeneralsDetonateButtonLogic asks for generals-detonate / suicide; with this
+# Chrome collection for the Generals detonate button. GeneralsDetonateButtonLogic asks for generals-detonate / suicide; with this
 # image the Suicide text button becomes retail's SUSuicideAttk (60 x 48, red dynamite and a clock). The widget layout is chrome_generals_detonate.yaml (a ChromeLayout, not a collection).
 generals-detonate:
 	Image: generals_detonate_icon.png

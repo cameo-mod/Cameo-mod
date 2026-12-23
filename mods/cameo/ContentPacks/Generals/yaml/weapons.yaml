@@ -1,4 +1,4 @@
-# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's ContentPacks/RedAlert/Allies/yaml/weapons.yaml. Do not edit; rebuilt on every port.
+# master-port overlay: text copied from the base mod's ContentPacks/RedAlert/Allies/yaml/weapons.yaml. Do not edit; rebuilt on every port.
 generals_90mm:
 	Inherits@wh: ^Warhead_CannonHE_Medium
 	Inherits@proj: ^Projectile_Shell_Medium
@@ -13,9 +13,9 @@ generals_90mm:
 	Warhead@Effect: CreateEffect
 		Explosions: small_poof
 
-# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's ContentPacks/TiberianDawn/GDI/yaml/weapons.yaml. Do not edit; rebuilt on every port.
+# master-port overlay: text copied from the base mod's ContentPacks/TiberianDawn/GDI/yaml/weapons.yaml. Do not edit; rebuilt on every port.
 generals_apcgun_aa:
-	Inherits: ^GeneralsCopy_APCGun  # A143 row 26: was APCGun
+	Inherits: ^GeneralsCopy_APCGun  # was APCGun
 	Range: 8502
 	ValidTargets: Air
 	Warhead@Bullet_Medium: AreaDamage
@@ -29,7 +29,7 @@ generals_apcgun_aa:
 		Damage: 4000
 		PercentageScale: 9975
 
-# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's ContentPacks/TiberianDawn/Nod/yaml/weapons.yaml. Do not edit; rebuilt on every port.
+# master-port overlay: text copied from the base mod's ContentPacks/TiberianDawn/Nod/yaml/weapons.yaml. Do not edit; rebuilt on every port.
 generals_bikerockets:
 	Inherits@collapsewh: ^Warhead_MissileAP_Medium
 	-TargetActorCenter:
@@ -81,7 +81,7 @@ generals_bikerockets:
 		Damage: 8000
 		PercentageScale: 0
 
-# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's ContentPacks/RedAlert/Soviets/yaml/weapons.yaml. Do not edit; rebuilt on every port.
+# master-port overlay: text copied from the base mod's ContentPacks/RedAlert/Soviets/yaml/weapons.yaml. Do not edit; rebuilt on every port.
 generals_firerockets:
 	Inherits@wh: ^Warhead_MissileFire_Light
 	Inherits@proj: ^Projectile_Missile_Heavy
@@ -97,7 +97,7 @@ generals_firerockets:
 		ValidTargets: Ground, Water, Air
 		Damage: 32000
 
-# master-port overlay (tools/pr-master-overlay-yaml.py): text copied from the base mod's ContentPacks/TiberianDawn/GDI/yaml/weapons.yaml. Do not edit; rebuilt on every port.
+# master-port overlay: text copied from the base mod's ContentPacks/TiberianDawn/GDI/yaml/weapons.yaml. Do not edit; rebuilt on every port.
 generals_gdipredatorbluelaser:
 	ReloadDelay: 11
 	Range: 5880
@@ -120,7 +120,7 @@ generals_gdipredatorbluelaser:
 		ValidTargets: Ground, Water, Structure, wall
 	Warhead@Validation: TargetDamage
 
-# A143 row 26: ^GeneralsCopy_APCGun, the merged node of APCGun (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_APCGun, the merged node of APCGun (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_APCGun:
 	Inherits@finalmain: ^Warhead_Flak_Medium_Flat
 	ValidTargets: Ground, Water
@@ -136,7 +136,7 @@ generals_gdipredatorbluelaser:
 		PercentageScale: 9975
 
 
-# A143 row 26: copy of IvanBomb (another theme's weapon), so the pack does not name it
+# copy of IvanBomb (another theme's weapon), so the pack does not name it
 generals_ivanbomb:
 	ValidTargets: Ground, Water
 	ReloadDelay: 25
@@ -386,8 +386,8 @@ gla_rebelattach:
 		TriggerTime: 240
 
 gla_kellsniper:
-	Inherits: ^GeneralsCopy_CHGuardRifle  # A143 row 26: was CHGuardRifle
-	ValidTargets: Infantry, LoadedVehicle
+	Inherits: ^GeneralsCopy_CHGuardRifle  # was CHGuardRifle
+	ValidTargets: Infantry, LoadedVehicle, SniperPassThrough
 	Report: ijarwe1a.wav
 	Range: 12288
 	Projectile: InstantHit
@@ -432,7 +432,7 @@ gla_kellattach:
 	Inherits: GenericC4
 
 generals_genawp:
-	Inherits: ^GeneralsCopy_RA2AWP  # A143 row 26: was RA2AWP
+	Inherits: ^GeneralsCopy_RA2AWP  # was RA2AWP
 	ReloadDelay: 100
 	Range: 10240
 
@@ -442,7 +442,7 @@ generals_genawp:
 		ValidTargets: Ground, Ship
 
 usa_genawpg:
-	Inherits: ^GeneralsCopy_RA2AWP  # A143 row 26: was RA2AWP
+	Inherits: ^GeneralsCopy_RA2AWP  # was RA2AWP
 	ReloadDelay: 80
 	Range: 12288
 
@@ -521,7 +521,7 @@ gla_rocketbuggyextra3:
 #####################################################
 
 gla_technicalmg:
-	Inherits: ^GeneralsCopy_MachineGun  # A143 row 26: was MachineGun
+	Inherits: ^GeneralsCopy_MachineGun  # was MachineGun
 	Burst: 5
 	Range: 3072
 	Report: vtecweaa.wav, vtecweab.wav, vtecweac.wav, vtecwead.wav
@@ -536,7 +536,7 @@ gla_technicalmg:
 		DamageTypes: Prone50Percent, TriggerProne, BulletDeath, MakeScrapbox
 
 gla_technicalshell:
-	Inherits: ^GeneralsCopy_25mm  # A143 row 26: was 25mm
+	Inherits: ^GeneralsCopy_25mm  # was 25mm
 	ReloadDelay: 20
 	Report: vscoweaa.wav, vscoweab.wav, vscoweac.wav, vscowead.wav
 	Warhead@1Dam: SpreadDamage
@@ -811,7 +811,7 @@ usa_burtonattach:
 		TriggerTime: 100
 
 china_tankhunterattach1:
-	Inherits: ^GeneralsCopy_IvanAttach  # A143 row 26: was IvanAttach
+	Inherits: ^GeneralsCopy_IvanAttach  # was IvanAttach
 	ValidTargets: demolishable
 	InvalidTargets: ivanattached
 	Range: 2048
@@ -821,7 +821,7 @@ china_tankhunterattach1:
 		ValidTargets: demolishable
 
 china_tankhunterattach2:
-	Inherits: ^GeneralsCopy_IvanAttach  # A143 row 26: was IvanAttach
+	Inherits: ^GeneralsCopy_IvanAttach  # was IvanAttach
 	ValidTargets: Vehicle
 	Range: 2048
 	InvalidTargets: ivanattached
@@ -831,7 +831,7 @@ china_tankhunterattach2:
 		ValidTargets: Vehicle
 
 china_tankhunterbomb:
-	Inherits: ^GeneralsCopy_TanyaBomb  # A143 row 26: was TanyaBomb
+	Inherits: ^GeneralsCopy_TanyaBomb  # was TanyaBomb
 	Warhead@1Dam: SpreadDamage
 		Damage: 50000
 
@@ -1067,7 +1067,7 @@ gla_ambush3toxin:
 		Actors: gla_toxinrebel, gla_toxinrebel, gla_toxinrebel, gla_toxinrebel, gla_toxinrebel, gla_toxinrebel, gla_toxinrebel, gla_toxinrebel, gla_toxinrebel, gla_toxinrebel, gla_toxinrebel, gla_toxinrebel, gla_toxinrebel, gla_toxinrebel, gla_toxinrebel
 
 usa_battleshipcannon:
-	Inherits: ^GeneralsCopy_8Inch  # A143 row 26: was 8Inch
+	Inherits: ^GeneralsCopy_8Inch  # was 8Inch
 	ReloadDelay: 250
 	Burst: 5
 	Range: 40960
@@ -1395,7 +1395,7 @@ gla_triplemaraudershelltoxingamma:
 			SubmarineLight: 8
 			SubmarineHeavy: 7
 
-# A143 row 26: ^GeneralsCopy_RA2AWP, the merged node of RA2AWP (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_RA2AWP, the merged node of RA2AWP (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_RA2AWP:
 	Inherits@wh: ^Warhead_Sniper_Light
 	Inherits@proj: ^Projectile_Sniper_Light
@@ -1415,7 +1415,7 @@ gla_triplemaraudershelltoxingamma:
 		Spread: 1
 		Falloff: 100, 0
 
-# A143 row 26: ^GeneralsCopy_MachineGun, the merged node of MachineGun (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_MachineGun, the merged node of MachineGun (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_MachineGun:
 	Inherits@wh: ^Warhead_Bullet_Light
 	Inherits@proj: ^Projectile_Bullet_Light
@@ -1429,7 +1429,7 @@ gla_triplemaraudershelltoxingamma:
 	Warhead@Bullet_Light:
 		Damage: 4000
 
-# A143 row 26: ^GeneralsCopy_25mm, the merged node of 25mm (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_25mm, the merged node of 25mm (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_25mm:
 	Inherits: ^Warhead_CannonHE_Medium
 	Inherits@2: ^Projectile_Shell_Medium
@@ -1683,7 +1683,7 @@ gla_triplemaraudershelltoxingamma:
 	Warhead@Smudge:
 		Chance: 15
 
-# A143 row 26: ^GeneralsCopy_IvanAttach, the merged node of IvanAttach (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_IvanAttach, the merged node of IvanAttach (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_IvanAttach:
 	Projectile: InstantHit
 	TargetActorCenter: true
@@ -1699,7 +1699,7 @@ gla_triplemaraudershelltoxingamma:
 		Range: 1
 	Warhead@2: TargetDamage
 
-# A143 row 26: ^GeneralsCopy_TanyaBomb, the merged node of TanyaBomb (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_TanyaBomb, the merged node of TanyaBomb (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_TanyaBomb:
 	Inherits@wh3: ^Warhead_Concussion_Medium
 	Inherits@proj: ^Projectile_Grenade_Light
@@ -2143,7 +2143,7 @@ gla_triplemaraudershelltoxingamma:
 			SubmarineLight: 17
 			SubmarineHeavy: 16
 
-# A143 row 26: ^GeneralsCopy_8Inch, the merged node of 8Inch (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_8Inch, the merged node of 8Inch (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_8Inch:
 	Inherits@wh: ^Warhead_Demolition_Heavy
 	Inherits@proj: ^Projectile_Grenade_Light
@@ -2248,7 +2248,7 @@ gla_triplemaraudershelltoxingamma:
 			SubmarineLight: 17
 			SubmarineHeavy: 16
 
-# A143 row 26: ^GeneralsCopy_tpl_Projectile_Grenade_Light_D2K_Debris, the merged node of ^Projectile_Grenade_Light_D2K_Debris (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_Projectile_Grenade_Light_D2K_Debris, the merged node of ^Projectile_Grenade_Light_D2K_Debris (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_tpl_Projectile_Grenade_Light_D2K_Debris:
 	Inherits: ^Projectile_Grenade_Light
 	Projectile: Bullet
@@ -2261,7 +2261,7 @@ gla_triplemaraudershelltoxingamma:
 		BounceCount: 3
 		BounceRangeModifier: 20
 
-# A143 row 26: ^GeneralsCopy_tpl_Effect_Demolition_Light_D2K, the merged node of ^Effect_Demolition_Light_D2K (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_tpl_Effect_Demolition_Light_D2K, the merged node of ^Effect_Demolition_Light_D2K (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_tpl_Effect_Demolition_Light_D2K:
 	Inherits: ^Effect_Demolition_Light
 	Warhead@Smudge: LeaveSmudge
@@ -2275,7 +2275,7 @@ gla_triplemaraudershelltoxingamma:
 	Warhead@Concrete: DamagesConcrete
 		Damage: 300
 
-# A143 row 26: ^GeneralsCopy_Debris2, the merged node of Debris2 (another theme's weapon), so the pack does not inherit from that theme
+# ^GeneralsCopy_Debris2, the merged node of Debris2 (another theme's weapon), so the pack does not inherit from that theme
 ^GeneralsCopy_Debris2:
 	Inherits@finalmain: ^Warhead_Demolition_Light_Flat
 	Inherits@w81: ^Warhead_Flame_Light
@@ -2304,7 +2304,7 @@ gla_triplemaraudershelltoxingamma:
 		PhysicalStateName: Temperature
 		PhysicalStateScale: 50
 
-# restore step 9 `weapons` (tools/pr-restore.py): the base's value on the pack's own block, loaded after master's weapons and the pack's own.
+# restore step 9 `weapons`: the base's value on the pack's own block, loaded after master's weapons and the pack's own.
 
 gla_barrelexplode_genwh:
 	Warhead@1Dam:
@@ -2325,7 +2325,7 @@ usa_avengerbluelaser:
 		Range: 172
 		ValidTargets: Ground, Water, Structure, wall
 
-# restore step 11 `scud` (tools/pr-restore.py): the base's value on the pack's own block, loaded after master's weapons and the pack's own.
+# restore step 11 `scud`: the base's value on the pack's own block, loaded after master's weapons and the pack's own.
 
 gla_v2explode:
 	Warhead@Flame_Heavy: AreaDamage
@@ -2401,7 +2401,7 @@ gla_trooperrpgmissiletoxin_genarm:
 	Projectile: Missile
 		RangeLimitPercent: 150
 
-# restore step 13 `corrosion` (tools/pr-restore.py): the base's value on the pack's own block, loaded after master's weapons and the pack's own.
+# restore step 13 `corrosion`: the base's value on the pack's own block, loaded after master's weapons and the pack's own.
 
 usa_ra2scud_rad_genwh:
 	Warhead@LightChemicalWeaponPercentage:

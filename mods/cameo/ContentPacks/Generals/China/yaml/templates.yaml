@@ -1,7 +1,7 @@
 ^HordeBonus:
 	ReloadDelayMultiplier@HordeEffect:
 		RequiresCondition: hordeeffect >= 5
-		Modifier: 67 # A154 parity (tools/set-generals-parity-a154.py, 2026-12-10): was 75; retail HORDE ROF 1.5 = delay x0.6667
+		Modifier: 67 # was 75; retail HORDE ROF 1.5 = delay x0.6667
 	ExternalCondition@HordeEffect:
 		Condition: hordeeffect
 		TotalCap: 5
@@ -17,7 +17,7 @@
 		Prerequisites: china_upgrade_nationalism
 	ReloadDelayMultiplier@HordeEffectUpgraded:
 		RequiresCondition: hordeeffect >= 5 && hordeupgrade
-		Modifier: 86 # A154 parity (tools/set-generals-parity-a154.py, 2026-12-10): was 75; retail NATIONALISM adds 0.25 (1.75 / 1.5 = delay x0.857)
+		Modifier: 86 # was 75; retail NATIONALISM adds 0.25 (1.75 / 1.5 = delay x0.857)
 	GrantConditionOnPrerequisite@fanaticismupgrade:
 		Condition: fanaticismupgrade
 		Prerequisites: china_upgrade_fanaticism
@@ -74,7 +74,7 @@
 	GrantCondition@HAZMAT:
 		RequiresCondition: (biolab && ontiberium) || usa_upgrade_chemicalsuit
 	WithParachute:
-		# parachute palette by tools/fix-parachute-palette.py
+		# parachute palette
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
 	ExternalCondition@planparalyzed:

@@ -1,4 +1,4 @@
-# tools/fix-generals-texts-1221.py: descriptions that promised what the game does not do, or said nothing (December 21st).
+# descriptions that promised what the game does not do, or said nothing (December 21st).
 china_fortifiedbunker_e2:
 	Buildable:
 		Description: Holds Chinese soldiers who fire from inside. Detects stealth units

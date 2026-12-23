@@ -93,7 +93,7 @@ gla_scudlauncher_husk:
 		PlayerPalette: generals
 		Image: gla_scudlauncher
 
-# A79: pack .shp art (temperat) on the pack player palette until stock renders replace it (tools/fix-pack-art-palette.py)
+# pack.shp art (temperat) on the pack player palette until stock renders replace it
 gla_maraudertank_husk:
 	WithIdleOverlay@Burns:
 		Palette: player
