@@ -72,6 +72,9 @@ namespace OpenRA.Mods.Cameo.Warheads
 		// it, so the base's band branch must never compute with it.
 		protected override bool SupportsPercentageBands => false;
 
+		public override int RawDamage(ActorInfo victim) => ApplyPercentageDenominator(
+			Util.ApplyPercentageModifiers(victim.TraitInfoOrDefault<HealthInfo>()?.HP ?? 0, [Damage]), PercentageDenominator);
+
 		protected override void InflictPrimaryDamage(Actor victim, Actor firedBy, HitShape shape, WarheadArgs args)
 		{
 			var healthInfo = victim.Info.TraitInfo<HealthInfo>();

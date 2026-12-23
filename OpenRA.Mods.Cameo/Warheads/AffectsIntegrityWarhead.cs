@@ -69,6 +69,9 @@ namespace OpenRA.Mods.Cameo.Warheads
 			}
 		}
 
+		public override WeaponTargetScore TargetingVersus(Actor victim, HitShape shape) =>
+			UnifiedBalance.TargetingScore(victim, this, Versus, out var score) ? score : base.TargetingVersus(victim, shape);
+
 		protected override int DamageVersus(Actor victim, HitShape shape, WarheadArgs args)
 		{
 			return UnifiedBalance.Versus(victim, Versus, args, out var versus) ? versus : base.DamageVersus(victim, shape, args);

@@ -79,8 +79,9 @@ Repair and self-heal steps follow the new health (F1, F2 and F4 of `tools/audit/
 
 ## Known limits
 
-Range and speed hardly count in the price. Upgrade prices are unchanged. Units choose targets by the old armor tables, bots
-judge weapons by them, and tooltips show the old armor names. Warp and passenger damage skip the tables. Generals has no
+Range and speed hardly count in the price. Upgrade prices are unchanged. Units choose targets by the tables, with the shooter's
+own factor left out. The bots and the tooltips still read the old armor rows, and tooltips show the old armor names;
+`UnifiedBalance.TryWorth` says what a weapon does to a type of unit, for code that wants to ask. Warp and passenger damage skip the tables. Generals has no
 rows here.
 
 `Trace: true` on the world trait writes every different hit, with its percentage and result, to `unifiedbalance.log`.

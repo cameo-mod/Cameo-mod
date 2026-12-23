@@ -17,8 +17,14 @@ using OpenRA.Traits;
 namespace OpenRA.Mods.Cameo.Warheads
 {
 	[Desc("Apply damage based on the target's health. With the UnifiedBalanceTables world trait the damage follows the unified balance tables.")]
-	public class HealthPercentageDamageWarhead : OpenRA.Mods.Common.Warheads.HealthPercentageDamageWarhead
+	public class HealthPercentageDamageWarhead : OpenRA.Mods.Common.Warheads.HealthPercentageDamageWarhead, IUnifiedWarhead
 	{
+		public int RawDamage(ActorInfo victim) => Util.ApplyPercentageModifiers(victim.TraitInfoOrDefault<HealthInfo>()?.HP ?? 0, [Damage]);
+		public int SecondDamage(ActorInfo victim) => 0;
+
+		public override WeaponTargetScore TargetingVersus(Actor victim, HitShape shape) =>
+			UnifiedBalance.TargetingScore(victim, this, Versus, out var score) ? score : base.TargetingVersus(victim, shape);
+
 		protected override int DamageVersus(Actor victim, HitShape shape, WarheadArgs args)
 		{
 			return UnifiedBalance.Versus(victim, Versus, args, out var versus) ? versus : base.DamageVersus(victim, shape, args);

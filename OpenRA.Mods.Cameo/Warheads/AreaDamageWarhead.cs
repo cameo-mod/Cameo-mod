@@ -54,7 +54,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 		SharedVersus,
 	}
 
-	public class AreaDamageWarhead : DamageWarhead, IRulesetLoaded<WeaponInfo>
+	public class AreaDamageWarhead : DamageWarhead, IRulesetLoaded<WeaponInfo>, IUnifiedWarhead
 	{
 		[Desc("How a victim's MULTIPLE enabled CLASS armors combine into one Versus value.",
 			"⚠ This governs the CLASS armors only. A PLATING is a separate layer and always",
@@ -461,8 +461,18 @@ namespace OpenRA.Mods.Cameo.Warheads
 		};
 
 		// Match the effective Heaviness table, class-armor combination and plating layer.
+		public virtual int RawDamage(ActorInfo victim) => Damage;
+
+		/// <summary>The folded-in percentage half on a type of actor, before its armor lookup.</summary>
+		public int SecondDamage(ActorInfo victim)
+		{
+			var units = PercentageScale > 0 ? PercentageUnits() : 0;
+			return units <= 0 ? 0 : ApplyPercentageDenominator(
+				Util.ApplyPercentageModifiers(victim.TraitInfoOrDefault<HealthInfo>()?.HP ?? 0, [units]), PercentageDenominator);
+		}
+
 		public override WeaponTargetScore TargetingVersus(Actor victim, HitShape shape) =>
-			new(VersusFrom(effectiveVersus, victim, shape), 1);
+			UnifiedBalance.TargetingScore(victim, this, effectiveVersus, out var score) ? score : new(VersusFrom(effectiveVersus, victim, shape), 1);
 
 		protected override int DamageVersus(Actor victim, HitShape shape, WarheadArgs args)
 		{
@@ -729,6 +739,10 @@ namespace OpenRA.Mods.Cameo.Warheads
 			}
 		}
 
+		int PercentageUnits() => sharedMode
+			? SharedFoldedPercentageUnits(Damage, PercentageScale, Heaviness)
+			: FoldedPercentageUnits(Damage, PercentageScale);
+
 		void InflictPercentage(Actor victim, Actor firedBy, HitShape shape, WarheadArgs args)
 		{
 			var healthInfo = victim.Info.TraitInfoOrDefault<HealthInfo>();
@@ -745,9 +759,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 			// (SharedFoldedPercentageUnits), never a legacy rounding then a multiply.
 			// h = 0 yields 0.8x the Medium units (§12.0j growth curve, 2026-09-26); it is no
 			// longer zero there.
-			var basisPoints = sharedMode
-				? SharedFoldedPercentageUnits(Damage, PercentageScale, Heaviness)
-				: FoldedPercentageUnits(Damage, PercentageScale);
+			var basisPoints = PercentageUnits();
 			if (basisPoints <= 0)
 				return;
 
