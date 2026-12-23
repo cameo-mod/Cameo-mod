@@ -24,9 +24,10 @@ namespace OpenRA.Mods.Generals.Warheads
 	// be averaged with the old row. These copies keep the Gen rows in their own table, GenVersus, which the base never sees (its armour selection
 	// keeps only types its Versus lists, AreaDamageWarhead.cs 256): the base computes the class row exactly as today, and the Gen row MULTIPLIES
 	// it, like a plating. Other games' weapons have no Gen row and skip the second armour, so they hit our units as today.
+	// A hit the unified balance tables cover takes its strength from the tables, so there only the Gen rows of 0 (immunities) still act.
 	static class GenArmour
 	{
-		public static int Apply(int classRow, Actor victim, HitShape shape, IReadOnlyDictionary<string, int> genVersus)
+		public static int Apply(int classRow, Actor victim, HitShape shape, WarheadArgs args, IReadOnlyDictionary<string, int> genVersus)
 		{
 			if (genVersus.Count == 0)
 				return classRow;
@@ -35,6 +36,9 @@ namespace OpenRA.Mods.Generals.Warheads
 				.Where(a => !a.IsTraitDisabled && a.Info.Type != null && genVersus.ContainsKey(a.Info.Type) &&
 					(shape.Info.ArmorTypes.IsEmpty || shape.Info.ArmorTypes.Contains(a.Info.Type)))
 				.Select(a => genVersus[a.Info.Type]);
+			if (UnifiedBalance.Versus(victim, genVersus, args, out _))
+				return gen.Contains(0) ? 0 : classRow;
+
 			return Util.ApplyPercentageModifiers(classRow, gen);
 		}
 	}
@@ -47,7 +51,7 @@ namespace OpenRA.Mods.Generals.Warheads
 
 		protected override int DamageVersus(Actor victim, HitShape shape, WarheadArgs args)
 		{
-			return GenArmour.Apply(base.DamageVersus(victim, shape, args), victim, shape, GenVersus);
+			return GenArmour.Apply(base.DamageVersus(victim, shape, args), victim, shape, args, GenVersus);
 		}
 	}
 
@@ -59,7 +63,7 @@ namespace OpenRA.Mods.Generals.Warheads
 
 		protected override int DamageVersus(Actor victim, HitShape shape, WarheadArgs args)
 		{
-			return GenArmour.Apply(base.DamageVersus(victim, shape, args), victim, shape, GenVersus);
+			return GenArmour.Apply(base.DamageVersus(victim, shape, args), victim, shape, args, GenVersus);
 		}
 	}
 }

@@ -39,13 +39,6 @@
         "spread": "1c512",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
@@ -319,13 +312,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -352,13 +338,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -475,8 +454,8 @@
      "v": "Infantry, Hacker, Fremen, Vehicle"
     },
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/aircraft.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "1000"
     },
     "design": {
      "class_anchor": null,
@@ -630,13 +609,6 @@
         "spread": "2c512",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -711,13 +683,6 @@
         "spread": "750",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
@@ -800,8 +765,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/aircraft.yaml#Valued.Cost",
-     "v": "950"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "1420"
     },
     "design": {
      "class_anchor": null,
@@ -1047,13 +1012,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -1080,13 +1038,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -1203,7 +1154,7 @@
      "v": "Infantry, Hacker, Fremen, Vehicle"
     },
     "cost": {
-     "src": "inherited",
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
      "v": "1500"
     },
     "design": {
@@ -1265,13 +1216,6 @@
         "type": "SpreadDamage"
        },
        {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
         "damage": "4800",
         "falloff": "0, 0, 100, 100, 0",
         "spread": null,
@@ -1302,13 +1246,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        },
        {
         "damage": "6000",
@@ -1344,8 +1281,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/aircraft.yaml#Valued.Cost",
-     "v": "1200"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "1170"
     },
     "design": {
      "class_anchor": null,
@@ -1404,13 +1341,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        },
        {
         "damage": "4800",
@@ -1473,8 +1403,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/aircraft.yaml#Valued.Cost",
-     "v": "1000"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "670"
     },
     "design": {
      "class_anchor": null,
@@ -1535,8 +1465,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#Valued.Cost",
-     "v": "900"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "1350"
     },
     "design": {
      "class_anchor": null,
@@ -1586,8 +1516,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#Valued.Cost",
-     "v": "1000"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "1500"
     },
     "design": {
      "class_anchor": null,
@@ -1646,8 +1576,8 @@
      "v": "Infantry, Hacker, Fremen"
     },
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#Valued.Cost",
-     "v": "500"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "750"
     },
     "design": {
      "class_anchor": null,
@@ -1697,7 +1627,7 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
      "v": "800"
     },
     "design": {
@@ -1967,7 +1897,7 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
      "v": "1000"
     },
     "design": {
@@ -2026,7 +1956,7 @@
      "v": "Infantry, Hacker, Fremen"
     },
     "cost": {
-     "src": "inherited",
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
      "v": "500"
     },
     "design": {
@@ -2228,7 +2158,7 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
      "v": "2000"
     },
     "design": {
@@ -2736,8 +2666,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "1000"
     },
     "design": {
      "class_anchor": null,
@@ -2787,8 +2717,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#Valued.Cost",
-     "v": "2000"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "2670"
     },
     "design": {
      "class_anchor": null,
@@ -3246,8 +3176,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#Valued.Cost",
-     "v": "1200"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "800"
     },
     "design": {
      "class_anchor": null,
@@ -3482,7 +3412,7 @@
     },
     "buildable": false,
     "cost": {
-     "src": "inherited",
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
      "v": "800"
     },
     "design": {
@@ -4475,13 +4405,6 @@
      {
       "damage_warheads": [
        {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "21600",
         "falloff": null,
         "spread": null,
@@ -4513,18 +4436,11 @@
      },
      {
       "armament_name": "secondary",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       }
-      ],
+      "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
-      "pricing": true,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
       "range": "7679",
       "reloaddelay": "750",
       "slot": "Armament@VEHICLE",
@@ -4558,13 +4474,6 @@
       "armament_name": "garrisoned",
       "damage_warheads": [
        {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "21600",
         "falloff": null,
         "spread": null,
@@ -4596,17 +4505,10 @@
      },
      {
       "armament_name": "garrisoned",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       }
-      ],
+      "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
+      "extraction_note": "no_damage_warheads",
       "pricing": false,
       "range": "7679",
       "reloaddelay": "750",
@@ -5044,13 +4946,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -5076,13 +4971,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -5146,7 +5034,7 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
      "v": "300"
     },
     "design": {
@@ -5165,18 +5053,7 @@
      "Infantry",
      "RAInfantry"
     ],
-    "resolved_firepower_modifiers": [
-     {
-      "modifier": 50,
-      "src": "inherited",
-      "trait": "FirepowerMultiplier@GlobalBuffs",
-      "types": []
-     }
-    ],
-    "self_heal_step": {
-     "src": "inherited",
-     "v": "9"
-    },
+    "resolved_firepower_modifiers": [],
     "shield_condition": {
      "src": "inherited",
      "v": "!disabled && (yuri_upgrade_infantrystealthsuits || shieldgen || shielded)"
@@ -5285,8 +5162,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/infantry.yaml#Valued.Cost",
-     "v": "350"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "230"
     },
     "design": {
      "class_anchor": null,
@@ -5329,18 +5206,11 @@
    "china_pathfinder": {
     "armaments": [
      {
-      "damage_warheads": [
-       {
-        "damage": "22",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light_Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
+      "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
-      "pricing": true,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
       "range": "10240",
       "reloaddelay": "60",
       "slot": "Armament@PRIMARY",
@@ -5355,17 +5225,10 @@
      },
      {
       "armament_name": "garrisoned",
-      "damage_warheads": [
-       {
-        "damage": "22",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light_Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
+      "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
+      "extraction_note": "no_damage_warheads",
       "pricing": false,
       "range": "10240",
       "reloaddelay": "60",
@@ -5390,7 +5253,7 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
      "v": "600"
     },
     "design": {
@@ -5439,13 +5302,6 @@
       "burstdelays": "3",
       "damage_warheads": [
        {
-        "damage": "2000",
-        "falloff": "100, 0",
-        "spread": "67",
-        "tag": "Bullet_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "600",
         "falloff": null,
         "spread": null,
@@ -5475,13 +5331,6 @@
       "burstdelays": "3",
       "damage_warheads": [
        {
-        "damage": "2000",
-        "falloff": "100, 0",
-        "spread": "67",
-        "tag": "Bullet_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "600",
         "falloff": null,
         "spread": null,
@@ -5508,13 +5357,6 @@
       "burst": "3",
       "burstdelays": "3",
       "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": "100, 45, 18, 6, 0",
-        "spread": "233",
-        "tag": "Demolition_Light",
-        "type": "AreaDamage"
-       },
        {
         "damage": "600",
         "falloff": null,
@@ -5553,7 +5395,7 @@
     },
     "buildable": false,
     "cost": {
-     "src": "inherited",
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
      "v": "225"
     },
     "design": {
@@ -5862,8 +5704,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/infantry.yaml#Valued.Cost",
-     "v": "300"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "200"
     },
     "design": {
      "class_anchor": null,
@@ -5914,13 +5756,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -5946,13 +5781,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -6016,8 +5844,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/infantry.yaml#Valued.Cost",
-     "v": "300"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "360"
     },
     "design": {
      "class_anchor": null,
@@ -6035,18 +5863,7 @@
      "Infantry",
      "RAInfantry"
     ],
-    "resolved_firepower_modifiers": [
-     {
-      "modifier": 50,
-      "src": "inherited",
-      "trait": "FirepowerMultiplier@GlobalBuffs",
-      "types": []
-     }
-    ],
-    "self_heal_step": {
-     "src": "inherited",
-     "v": "9"
-    },
+    "resolved_firepower_modifiers": [],
     "shield_condition": {
      "src": "inherited",
      "v": "!disabled && (yuri_upgrade_infantrystealthsuits || shieldgen || shielded)"
@@ -8178,13 +7995,6 @@
       "burstdelays": "0",
       "damage_warheads": [
        {
-        "damage": "4000",
-        "falloff": "100, 58, 32, 16, 6, 0",
-        "spread": "110",
-        "tag": "Flak_Medium_Flat",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1200",
         "falloff": null,
         "spread": null,
@@ -8413,8 +8223,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Valued.Cost",
-     "v": "800"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "670"
     },
     "design": {
      "class_anchor": null,
@@ -8439,8 +8249,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
-     "v": "5334"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "5556"
     },
     "resolved_firepower_modifiers": [],
     "shield_flat": {
@@ -8474,13 +8284,6 @@
       "burst": "3",
       "burstdelays": "3",
       "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": "100, 0",
-        "spread": "67",
-        "tag": "Bullet_Light",
-        "type": "AreaDamage"
-       },
        {
         "damage": "600",
         "falloff": null,
@@ -8527,7 +8330,7 @@
      "v": "Infantry, Hacker, Fremen"
     },
     "cost": {
-     "src": "inherited",
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
      "v": "400"
     },
     "design": {
@@ -8585,13 +8388,6 @@
       "burst": "30",
       "burstdelays": "1",
       "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
        {
         "damage": "1200",
         "falloff": "100, 100, 0",
@@ -8678,13 +8474,6 @@
       "burstdelays": "5",
       "damage_warheads": [
        {
-        "damage": "2000",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1200",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -8727,13 +8516,6 @@
       "burst": "10",
       "burstdelays": "5",
       "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
        {
         "damage": "1200",
         "falloff": "100, 100, 0",
@@ -8778,13 +8560,6 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "0",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1500",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -8804,6 +8579,13 @@
         "spread": null,
         "tag": "2Sec",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "0",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "200",
+        "tag": "Flame_Light",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -8829,13 +8611,6 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "0",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1500",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -8855,6 +8630,13 @@
         "spread": null,
         "tag": "2Sec",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "0",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "200",
+        "tag": "Flame_Light",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -8878,13 +8660,6 @@
       "burst": "10",
       "burstdelays": "5",
       "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
        {
         "damage": "1200",
         "falloff": "100, 100, 0",
@@ -8929,13 +8704,6 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "0",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1500",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -8955,6 +8723,13 @@
         "spread": null,
         "tag": "2Sec",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "0",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "200",
+        "tag": "Flame_Light",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -8985,8 +8760,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Valued.Cost",
-     "v": "800"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "1200"
     },
     "design": {
      "class_anchor": null,
@@ -9008,8 +8783,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
-     "v": "3734"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "3445"
     },
     "resolved_firepower_modifiers": [],
     "shield_flat": {
@@ -9268,8 +9043,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2000"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "1350"
     },
     "design": {
      "class_anchor": null,
@@ -9292,13 +9067,13 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
-     "v": "14667"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "15000"
     },
     "resolved_firepower_modifiers": [],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#ChangesHealth.Step",
-     "v": "60"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#ChangesHealth.Step",
+     "v": "61"
     },
     "shield_flat": {
      "src": "inherited",
@@ -9384,8 +9159,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Valued.Cost",
-     "v": "800"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "530"
     },
     "design": {
      "class_anchor": null,
@@ -9408,8 +9183,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
-     "v": "4000"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "6111"
     },
     "resolved_firepower_modifiers": [],
     "shield_flat": {
@@ -9527,13 +9302,6 @@
      {
       "damage_warheads": [
        {
-        "damage": "32000",
-        "falloff": "100, 72, 50, 32, 18, 8, 0",
-        "spread": "350",
-        "tag": "Concussion_Medium_Flat",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "3600",
         "falloff": null,
         "spread": "0c341",
@@ -9561,13 +9329,6 @@
      },
      {
       "damage_warheads": [
-       {
-        "damage": "32000",
-        "falloff": "100, 72, 50, 32, 18, 8, 0",
-        "spread": "350",
-        "tag": "Concussion_Medium_Flat",
-        "type": "AreaDamage"
-       },
        {
         "damage": "3600",
         "falloff": null,
@@ -9606,8 +9367,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Valued.Cost",
-     "v": "900"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "600"
     },
     "design": {
      "class_anchor": null,
@@ -9632,8 +9393,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
-     "v": "1600"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "4556"
     },
     "resolved_firepower_modifiers": [],
     "shield_flat": {
@@ -9667,13 +9428,6 @@
       "burst": "30",
       "burstdelays": "1",
       "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
        {
         "damage": "1200",
         "falloff": "100, 100, 0",
@@ -9760,13 +9514,6 @@
       "burstdelays": "5",
       "damage_warheads": [
        {
-        "damage": "2000",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1200",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -9809,13 +9556,6 @@
       "burst": "10",
       "burstdelays": "5",
       "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
        {
         "damage": "1200",
         "falloff": "100, 100, 0",
@@ -9860,13 +9600,6 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "0",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1500",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -9886,6 +9619,13 @@
         "spread": null,
         "tag": "2Sec",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "0",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "200",
+        "tag": "Flame_Light",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -9911,13 +9651,6 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "0",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1500",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -9937,6 +9670,13 @@
         "spread": null,
         "tag": "2Sec",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "0",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "200",
+        "tag": "Flame_Light",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -9960,13 +9700,6 @@
       "burst": "10",
       "burstdelays": "5",
       "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
        {
         "damage": "1200",
         "falloff": "100, 100, 0",
@@ -10011,13 +9744,6 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "0",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1500",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -10037,6 +9763,13 @@
         "spread": null,
         "tag": "2Sec",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "0",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "200",
+        "tag": "Flame_Light",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -10241,7 +9974,7 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
      "v": "600"
     },
     "design": {
@@ -10406,10 +10139,6 @@
      "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
      "v": "2778"
     },
-    "self_heal_step": {
-     "src": "inherited",
-     "v": "120"
-    },
     "shield_flat": {
      "src": "inherited",
      "v": "0"
@@ -10479,10 +10208,6 @@
      "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
      "v": "2778"
     },
-    "self_heal_step": {
-     "src": "inherited",
-     "v": "120"
-    },
     "shield_flat": {
      "src": "inherited",
      "v": "0"
@@ -10545,10 +10270,6 @@
     "repairable_hp_per_step": {
      "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
      "v": "2778"
-    },
-    "self_heal_step": {
-     "src": "inherited",
-     "v": "120"
     },
     "shield_flat": {
      "src": "inherited",
@@ -10617,10 +10338,6 @@
     "repairable_hp_per_step": {
      "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
      "v": "2778"
-    },
-    "self_heal_step": {
-     "src": "inherited",
-     "v": "120"
     },
     "shield_flat": {
      "src": "inherited",
@@ -10735,8 +10452,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "800"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "670"
     },
     "design": {
      "class_anchor": null,
@@ -10759,8 +10476,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
-     "v": "5334"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "5556"
     },
     "resolved_firepower_modifiers": [],
     "shield_flat": {
@@ -10929,8 +10646,8 @@
      "v": "Infantry, Hacker, Fremen"
     },
     "cost": {
-     "src": "inherited",
-     "v": "2000"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "1350"
     },
     "design": {
      "class_anchor": null,
@@ -10953,13 +10670,13 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
-     "v": "14667"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "15000"
     },
     "resolved_firepower_modifiers": [],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "55"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#ChangesHealth.Step",
+     "v": "56"
     },
     "shield_flat": {
      "src": "inherited",
@@ -10990,13 +10707,6 @@
     "armaments": [
      {
       "damage_warheads": [
-       {
-        "damage": "32000",
-        "falloff": "100, 72, 50, 32, 18, 8, 0",
-        "spread": "350",
-        "tag": "Concussion_Medium_Flat",
-        "type": "AreaDamage"
-       },
        {
         "damage": "48000",
         "falloff": "100, 100, 0",
@@ -11034,24 +10744,10 @@
      {
       "damage_warheads": [
        {
-        "damage": "32000",
-        "falloff": "100, 72, 50, 32, 18, 8, 0",
-        "spread": "350",
-        "tag": "Concussion_Medium_Flat",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "10000000",
         "falloff": "100, 100, 0",
         "spread": "1024",
         "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "2400",
-        "falloff": "0, 0, 100, 100, 0",
-        "spread": null,
-        "tag": "2Sec",
         "type": "SpreadDamage"
        }
       ],
@@ -11084,8 +10780,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1600"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "2400"
     },
     "design": {
      "class_anchor": null,
@@ -11110,8 +10806,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
-     "v": "3200"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "2889"
     },
     "resolved_firepower_modifiers": [],
     "shield_flat": {
@@ -11357,8 +11053,8 @@
      "v": "Infantry, Hacker, Fremen"
     },
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2000"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "1350"
     },
     "design": {
      "class_anchor": null,
@@ -11384,13 +11080,13 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
-     "v": "14667"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "15111"
     },
     "resolved_firepower_modifiers": [],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#ChangesHealth.Step",
-     "v": "55"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#ChangesHealth.Step",
+     "v": "57"
     },
     "shield_flat": {
      "src": "inherited",
@@ -11528,7 +11224,7 @@
     },
     "resolved_firepower_modifiers": [],
     "self_heal_step": {
-     "src": "inherited",
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#ChangesHealth.Step",
      "v": "40"
     },
     "shield_flat": {
@@ -11570,13 +11266,6 @@
         "type": "SpreadDamage"
        },
        {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
         "damage": "600",
         "falloff": "0, 0, 100, 100, 0",
         "spread": null,
@@ -11612,13 +11301,6 @@
         "type": "SpreadDamage"
        },
        {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
         "damage": "600",
         "falloff": "0, 0, 100, 100, 0",
         "spread": null,
@@ -11651,13 +11333,6 @@
         "spread": "750",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
@@ -11685,13 +11360,6 @@
         "spread": "750",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
@@ -11719,13 +11387,6 @@
         "spread": "750",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        },
        {
         "damage": "600",
@@ -11761,7 +11422,7 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
      "v": "900"
     },
     "design": {
@@ -11825,8 +11486,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Valued.Cost",
-     "v": "600"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "400"
     },
     "design": {
      "class_anchor": null,
@@ -11890,13 +11551,6 @@
         "spread": "0c640",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        },
        {
         "damage": "6000",
