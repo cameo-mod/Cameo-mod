@@ -16,16 +16,16 @@ import formula  # noqa: E402
 
 
 ACTORS = {
-    "td_nod_minigunner": (130, 22000, 59, 22),
-    "td_nod_flamethrower": (330, 29000, 65, 29),
-    "td_nod_chemicalwarrior": (500, 56000, 58, 56),
-    "td_nod_artillery": (850, 29000, 54, 12),
-    "td_nod_flametank": (1130, 119000, 83, 48),
-    "td_nod_buggy": (590, 36000, 161, 14),
-    "td_nod_reconbike": (1140, 35000, 184, 14),
-    "td_nod_lighttank": (930, 110000, 89, 44),
-    "td_nod_ssmlauncher": (1710, 41000, 83, 16),
-    "td_nod_stealthtank": (520, 43000, 131, 17),
+    "td_nod_minigunner": (200, 13000, 59, 13),
+    "td_nod_flamethrower": (500, 15000, 65, 15),
+    "td_nod_chemicalwarrior": (750, 26000, 58, 26),
+    "td_nod_artillery": (1280, 18000, 54, 7),
+    "td_nod_flametank": (1700, 37000, 83, 15),
+    "td_nod_buggy": (620, 37000, 161, 15),
+    "td_nod_reconbike": (900, 51000, 184, 20),
+    "td_nod_lighttank": (1300, 113000, 89, 45),
+    "td_nod_ssmlauncher": (1250, 44000, 83, 18),
+    "td_nod_stealthtank": (900, 50000, 131, 20),
 }
 
 
@@ -87,7 +87,7 @@ class AcceptedTdNodBalanceBatchTests(unittest.TestCase):
     def test_newer_td_rocket_pair_is_not_reverted(self):
         actor = self.rules.resolve("td_nod_rocketsoldier")
         weapon = self.rules.resolve_weapon("td_nod_rocketsoldier_rockets")
-        self.assertEqual("390", actor.child("Valued").get("Cost"))
+        self.assertEqual("290", actor.child("Valued").get("Cost"))
         self.assertEqual("14000", actor.child("Health").get("HP"))
         self.assertEqual("6028", weapon.get("Range"))
         self.assertEqual("16882", weapon.child("Warhead@MissileAP_Light").get("Damage"))

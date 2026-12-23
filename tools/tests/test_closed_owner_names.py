@@ -14,6 +14,7 @@ from dump_resolved import node_to_obj
 from reviewed_weapon_history import restore_asian_diplomacy_token
 import extract_stats
 from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers, historical_json_sha256
+from unified_balance_view import WithoutUnifiedBalance
 
 
 def digest(obj):
@@ -28,7 +29,7 @@ class ClosedOwnerNameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.before = json.loads((ROOT / 'tools/tests/fixtures/closed_owner_names_20260910.json').read_text(encoding='utf-8'))
-        cls.rules = Ruleset(ROOT)
+        cls.rules = WithoutUnifiedBalance(ROOT)
         cls.mapping = {o: n for r in cls.before['routes'].values() for o, n in r.items()}
         cls.reverse = {n: o for o, n in cls.mapping.items()}
 

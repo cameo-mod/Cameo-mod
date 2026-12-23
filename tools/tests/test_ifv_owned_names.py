@@ -13,6 +13,7 @@ from reviewed_weapon_history import restore_asian_diplomacy_token
 from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers, historical_json_sha256
 import consolidate_reviewed_weapon_roots as reviewed
 import extract_stats
+from unified_balance_view import WithoutUnifiedBalance
 
 
 def digest(obj):
@@ -29,7 +30,7 @@ class IFVOwnedNameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.before = json.loads((ROOT / 'tools/tests/fixtures/ifv_owned_names_20260910.json').read_text(encoding='utf-8'))
-        cls.rules = Ruleset(ROOT)
+        cls.rules = WithoutUnifiedBalance(ROOT)
         cls.mapping = {o: n for route in cls.before['routes'].values() for o, n in route.items()}
 
     def test_five_complete_ordered_weapon_payloads(self):

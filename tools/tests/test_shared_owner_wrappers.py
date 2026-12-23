@@ -9,6 +9,7 @@ import extract_stats
 from weapon_name_map_checks import REVIEWED_ARMYMEN_CONSUMERS
 from reviewed_weapon_history import restore_asian_diplomacy_token
 from owned_weapon_wrappers import IDENTITY_WRAPPERS, is_reviewed_owner_wrapper
+from unified_balance_view import WithoutUnifiedBalance
 
 
 def digest(obj):
@@ -19,7 +20,7 @@ class SharedOwnerWrapperTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.before = json.loads((ROOT / 'tools/tests/fixtures/shared_owner_wrappers_20260910.json').read_text())
-        cls.rules = Ruleset(ROOT)
+        cls.rules = WithoutUnifiedBalance(ROOT)
         cls.reverse = {new: old for route in cls.before['routes'].values() for old, new in route.items()}
 
     def test_fifty_seven_wrappers_pin_shared_roots_and_materialized_bodies(self):

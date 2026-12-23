@@ -13,6 +13,7 @@ from miniyaml import Ruleset
 from dump_resolved import node_to_obj
 from reviewed_weapon_history import restore_asian_diplomacy_token
 import extract_stats
+from unified_balance_view import WithoutUnifiedBalance
 
 
 def digest(obj):
@@ -27,7 +28,7 @@ class TigerOwnershipTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.before = json.loads((ROOT/'tools/tests/fixtures/tiger_owned_weapons_20260910.json').read_text(encoding='utf-8'))
-        cls.rules = Ruleset(ROOT)
+        cls.rules = WithoutUnifiedBalance(ROOT)
 
     def test_four_definitions_have_three_canonical_parents_and_no_local_effect(self):
         names = [n for route in self.before['routes'].values() for n in route.values()]

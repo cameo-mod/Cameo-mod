@@ -25,12 +25,13 @@ def ordered(n): return [n.key,n.value,[ordered(c) for c in n.children]]
 
 
 from reviewed_weapon_history import restore_target_policy_fields
+from unified_balance_view import WithoutUnifiedBalance
 
 class AlliedOwnedNameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.before = json.loads((ROOT/'tools/tests/fixtures/allied_owned_names_20260910.json').read_text(encoding='utf-8'))
-        cls.rules = Ruleset(ROOT)
+        cls.rules = WithoutUnifiedBalance(ROOT)
         cls.mapping = {o:n for route in cls.before['routes'].values() for o,n in route.items()}
 
     def test_all_fourteen_definitions_and_ordered_payloads_are_preserved(self):

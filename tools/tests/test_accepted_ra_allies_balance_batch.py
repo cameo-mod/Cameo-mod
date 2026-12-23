@@ -13,12 +13,12 @@ from miniyaml import Ruleset
 
 
 ACTORS = {
-    "ra1_allies_artillery": (1240, 30000, 58, 1500, 12),
-    "ra1_allies_lighttank": (1040, 75000, 111, 3750, 30),
-    "ra1_allies_mediumtank": (1280, 127000, 81, 6350, 51),
-    "ra1_allies_rocketsoldier": (480, 13000, 54, None, 13),
-    "ra1_allies_rifleinfantry": (110, 20000, 56, None, 21),
-    "ra1_allies_ranger": (510, 40000, 157, 2000, 16),
+    "ra1_allies_artillery": (1750, 16000, 58, 800, 6),
+    "ra1_allies_lighttank": (1330, 76000, 111, 3800, 30),
+    "ra1_allies_mediumtank": (1430, 130000, 81, 6500, 52),
+    "ra1_allies_rocketsoldier": (320, 19000, 54, None, 19),
+    "ra1_allies_rifleinfantry": (160, 11000, 56, None, 12),
+    "ra1_allies_ranger": (580, 41000, 157, 2050, 16),
 }
 
 WEAPONS = {

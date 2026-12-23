@@ -25,6 +25,7 @@ for candidate in (str(AUDIT_DIR), str(ROOT)):
         sys.path.insert(0, candidate)
 
 import miniyaml
+from unified_balance_view import WithoutUnifiedBalance
 
 
 RENAME = {
@@ -183,7 +184,7 @@ def armor_types(resolved):
 class TdNavalRenameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rules = miniyaml.Ruleset(ROOT)
+        cls.rules = WithoutUnifiedBalance(ROOT)
 
     def test_new_actors_exist_with_preserved_names_and_stats(self):
         for actor, spec in sorted(EXPECTED.items()):

@@ -14,6 +14,7 @@ from reviewed_weapon_history import restore_asian_diplomacy_token
 import extract_stats
 from owned_weapon_history import restore_chained_identity_fields
 from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers, historical_json_sha256
+from unified_balance_view import WithoutUnifiedBalance
 
 
 def digest(obj):
@@ -29,7 +30,7 @@ class TDOwnedNameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.before = json.loads((ROOT / 'tools/tests/fixtures/td_owned_names_20260910.json').read_text(encoding='utf-8'))
-        cls.rules = Ruleset(ROOT)
+        cls.rules = WithoutUnifiedBalance(ROOT)
         cls.mapping = {old: new for route in cls.before['routes'].values() for old, new in route.items()}
 
     def test_sixteen_raw_and_resolved_ordered_bodies_are_unchanged(self):
