@@ -11,6 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT/'tools/audit'), str(ROOT/'tools/balance')]
 from miniyaml import Ruleset
 from dump_resolved import node_to_obj
+from reviewed_weapon_history import restore_asian_diplomacy_token
 import extract_stats
 from owned_weapon_history import restore_chained_identity_fields
 
@@ -64,7 +65,7 @@ class AlliedOwnedNameTests(unittest.TestCase):
         arms = smoke = 0
         for actor,route in self.before['routes'].items():
             reverse = {n:o for o,n in route.items()}
-            obj = node_to_obj(self.rules.resolve(actor))
+            obj = restore_asian_diplomacy_token(self, node_to_obj(self.rules.resolve(actor)))
             for key,trait in obj.items():
                 if key.split('@')[0]=='Armament' and trait.get('Weapon') in reverse:
                     trait['Weapon'] = reverse[trait['Weapon']]

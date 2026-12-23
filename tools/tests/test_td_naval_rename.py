@@ -261,6 +261,10 @@ class TdNavalRenameTests(unittest.TestCase):
             return m.group(2) in (f"{new}_{m.group(1).lower()}", f"{faction}_{m.group(1).lower()}")
         if re.match(r'^/ProducibleWithLevel@[^/]+/Prerequisites: baseline "ships\.upgraded" != live "ships_upgraded"$', diff):
             return True
+        if diff == ('/ProductionCostMultiplier@AsianDiplomacy/Prerequisites: baseline "asian_upgrade_diplomacy"'
+                    ' != live "asianalliance_upgrade_asiandiplomacy"'):
+            # The discount waited for a name nothing provides.
+            return True
         m = re.match(r'^/RepairableNear/RepairActors: baseline "([^"]+)" != live "([^"]+)"$', diff)
         if m:
             return m.group(2) == m.group(1).replace("ra1_allies_alliednavalyard", "ra1_allies_navalyard")

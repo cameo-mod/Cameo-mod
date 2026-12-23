@@ -10,6 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'tools/audit'), str(ROOT / 'tools/balance')]
 from miniyaml import Ruleset
 from dump_resolved import node_to_obj
+from reviewed_weapon_history import restore_asian_diplomacy_token
 import extract_stats
 from owned_weapon_history import restore_chained_identity_fields
 from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers, historical_json_sha256
@@ -47,7 +48,7 @@ class TDOwnedNameTests(unittest.TestCase):
         self.assertEqual(len(self.before['routes']), 8)
         count = 0
         for actor, slots in self.before['weapon_slots'].items():
-            obj = node_to_obj(self.rules.resolve(actor))
+            obj = restore_asian_diplomacy_token(self, node_to_obj(self.rules.resolve(actor)))
             for slot, old in slots.items():
                 self.assertEqual(slot.split('@')[0], 'Armament')
                 self.assertEqual(obj[slot]['Weapon'], self.mapping[old], (actor, slot))

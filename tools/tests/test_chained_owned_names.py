@@ -2,6 +2,7 @@
 import json
 import unittest
 from test_closed_remaining_names import ROOT, Ruleset, digest, node_to_obj, ordered, restore
+from reviewed_weapon_history import restore_asian_diplomacy_token
 from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers, assert_owned_dependency_consumers
 
 
@@ -25,7 +26,7 @@ class ChainedOwnedNamesTests(unittest.TestCase):
 
     def test_complete_actors_and_all_consumer_routes_are_exact(self):
         for actor, expected in self.before['all_actor_hashes'].items():
-            self.assertEqual(digest(restore(node_to_obj(self.rules.resolve(actor)), self.reverse)), expected, actor)
+            self.assertEqual(digest(restore(restore_asian_diplomacy_token(self, node_to_obj(self.rules.resolve(actor))), self.reverse)), expected, actor)
         assert_owned_weapon_consumers(self, self.rules, self.before['routes'])
         assert_owned_dependency_consumers(self, self.rules, self.before['routes'])
 

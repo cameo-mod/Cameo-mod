@@ -62,10 +62,23 @@ def restore_owned_checkpoint_node(test, cohort, kind, node):
     return _rebuild_node(record['checkpoint'], node.file)
 
 
+def restore_asian_diplomacy_token(test, obj):
+    """Assert the repaired Asian Diplomacy prerequisite, then expose the one the checkpoints froze.
+
+    ^BasicUnit gives every trainable actor this discount: it waited for
+    `asian_upgrade_diplomacy`, a name nothing provides."""
+    trait = obj.get('ProductionCostMultiplier@AsianDiplomacy')
+    if trait is None:
+        return obj
+    test.assertEqual(trait['Prerequisites'], 'asianalliance_upgrade_asiandiplomacy')
+    return {**obj, 'ProductionCostMultiplier@AsianDiplomacy':
+            {**trait, 'Prerequisites': 'asian_upgrade_diplomacy'}}
+
+
 def restore_owned_checkpoint_actor(test, rules, cohort, actor):
     """Reverse only the recorded post-owner actor changes in a validated copy."""
     from dump_resolved import node_to_obj
-    obj = node_to_obj(rules.resolve(actor))
+    obj = restore_asian_diplomacy_token(test, node_to_obj(rules.resolve(actor)))
     record = owned_checkpoint_history()[cohort]['resolved_actors'][actor]
     digest = hashlib.sha256(json.dumps(obj, sort_keys=True,
                             separators=(',', ':')).encode()).hexdigest()

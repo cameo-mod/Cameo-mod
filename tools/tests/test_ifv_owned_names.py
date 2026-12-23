@@ -9,6 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'tools/audit'), str(ROOT / 'tools/balance')]
 from miniyaml import Ruleset
 from dump_resolved import node_to_obj
+from reviewed_weapon_history import restore_asian_diplomacy_token
 from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers, historical_json_sha256
 import consolidate_reviewed_weapon_roots as reviewed
 import extract_stats
@@ -51,7 +52,7 @@ class IFVOwnedNameTests(unittest.TestCase):
         count = 0
         for actor, route in self.before['routes'].items():
             reverse = {n: o for o, n in route.items()}
-            obj = node_to_obj(self.rules.resolve(actor))
+            obj = restore_asian_diplomacy_token(self, node_to_obj(self.rules.resolve(actor)))
             for key, trait in obj.items():
                 if key.split('@')[0] == 'Armament' and trait.get('Weapon') in reverse:
                     trait['Weapon'] = reverse[trait['Weapon']]
@@ -81,7 +82,7 @@ class IFVOwnedNameTests(unittest.TestCase):
         for actor in actual:
             node = self.rules.resolve(actor)
             self.assertEqual(node.child('Armament@hmg').get('Weapon'), 'RA2CRM60H')
-            self.assertEqual(digest(node_to_obj(node)), self.before['ifv_actor_hashes'][actor], actor)
+            self.assertEqual(digest(restore_asian_diplomacy_token(self, node_to_obj(node))), self.before['ifv_actor_hashes'][actor], actor)
 
     def test_no_other_concrete_consumers_or_old_active_references(self):
         assert_owned_weapon_consumers(self, self.rules, self.before['routes'])

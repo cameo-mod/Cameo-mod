@@ -7,6 +7,7 @@ from test_closed_remaining_names import ROOT, Ruleset, node_to_obj, ordered, res
 sys.path.insert(0, str(ROOT / 'tools/balance'))
 import extract_stats
 from weapon_name_map_checks import REVIEWED_ARMYMEN_CONSUMERS
+from reviewed_weapon_history import restore_asian_diplomacy_token
 from owned_weapon_wrappers import IDENTITY_WRAPPERS, is_reviewed_owner_wrapper
 
 
@@ -71,10 +72,10 @@ class SharedOwnerWrapperTests(unittest.TestCase):
             weapons = {c.get('Weapon') for c in node.children}
             self.assertTrue(set(route.values()) <= weapons, actor)
             self.assertFalse(set(route) & weapons, actor)
-            self.assertEqual(digest(restore(node_to_obj(node), self.reverse)), self.before['all_actor_hashes'][actor], actor)
+            self.assertEqual(digest(restore(restore_asian_diplomacy_token(self, node_to_obj(node)), self.reverse)), self.before['all_actor_hashes'][actor], actor)
 
     def test_legacy_map_alias_is_exactly_unchanged(self):
-        self.assertEqual(digest(node_to_obj(self.rules.resolve('E3'))),
+        self.assertEqual(digest(restore_asian_diplomacy_token(self, node_to_obj(self.rules.resolve('E3')))),
                          '2cdff8a0db848f0242eaf51c34b456399f3d54d0d728bb338c75f7a9346d0993')
         weapons = {c.get('Weapon') for c in self.rules.resolve('E3').children_named('Armament')}
         self.assertEqual(weapons, {'Rockets', 'RocketsAMT'})

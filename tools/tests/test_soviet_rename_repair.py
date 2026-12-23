@@ -325,6 +325,10 @@ class SovietRenameRepairTests(unittest.TestCase):
             if (path == ("Buildable", "Description")
                     and _DOCTRINE_DESCRIPTION_KEYS.get(new) == (b, a)):
                 continue
+            if (path, b, a) == (("ProductionCostMultiplier@AsianDiplomacy", "Prerequisites"),
+                                "asian_upgrade_diplomacy", "asianalliance_upgrade_asiandiplomacy"):
+                # The discount waited for a name nothing provides.
+                continue
             # Post-baseline waves authorized on these actors; each rule is
             # scoped so only its documented shape is normalized.
             if b == "<missing>" and _WAVE_EXACT_ADDITIONS.get(path, object()) == a:
