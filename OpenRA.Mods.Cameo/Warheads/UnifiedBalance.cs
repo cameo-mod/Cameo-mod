@@ -10,18 +10,33 @@
 #endregion
 
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 using System.Text;
 using OpenRA.GameRules;
 using OpenRA.Mods.Cameo.Traits;
 using OpenRA.Mods.Common.Traits;
+using OpenRA.Mods.Common.Warheads;
+using OpenRA.Primitives;
+using OpenRA.Traits;
 
 namespace OpenRA.Mods.Cameo.Warheads
 {
+	/// <summary>A warhead whose covered hits the tables work out: what such a hit starts from, on a type of actor.</summary>
+	public interface IUnifiedWarhead
+	{
+		/// <summary>The warhead's own damage, or its share of the type's health.</summary>
+		int RawDamage(ActorInfo victim);
+
+		/// <summary>What it deals a second time in the same hit, 0 for most.</summary>
+		int SecondDamage(ActorInfo victim);
+	}
+
 	/// <summary>
 	/// The unified balance damage rules. They act only in a world whose world actor has the UnifiedBalanceTables trait.
 	/// Damage = the warhead's damage (with firepower, falloff and the shield row or plating) x weapon factor x shooter factor
@@ -38,6 +53,8 @@ namespace OpenRA.Mods.Cameo.Warheads
 		static readonly ConditionalWeakTable<Actor, Armor[]> VictimArmors = [];
 		static readonly ConditionalWeakTable<WeaponInfo, string> Names = [];
 		static readonly WeakReference<World> LastWorld = new(null);
+		static readonly ConditionalWeakTable<Ruleset, RuleBook> Books = [];
+		const long Whole = 1000000;
 		static UnifiedBalanceTables lastTables;
 
 		static UnifiedBalanceTables TablesOf(Actor victim)
@@ -128,17 +145,191 @@ namespace OpenRA.Mods.Cameo.Warheads
 				return true;
 			}
 
-			var platings = tables.Info.Data.Platings;
+			versus = PlatingOf(tables.Info.Data, armors, versusRows);
+			return true;
+		}
+
+		/// <summary>The lowest row of the platings that are on, 100 when there is none or it is above 100.</summary>
+		static int PlatingOf(UnifiedBalanceTable data, Armor[] armors, IReadOnlyDictionary<string, int> versusRows)
+		{
+			var versus = 100;
 			foreach (var a in armors)
-				if (!a.IsTraitDisabled && a.Info.Type != null && platings.Contains(a.Info.Type) && versusRows.TryGetValue(a.Info.Type, out var v))
+				if (!a.IsTraitDisabled && a.Info.Type != null && data.Platings.Contains(a.Info.Type) && versusRows.TryGetValue(a.Info.Type, out var v))
 					versus = Math.Min(versus, v);
+
+			return versus;
+		}
+
+		/// <summary>What one impact of a weapon does to a fresh unit of a type, for bots and other readers: the damage of every
+		/// warhead that may hit the type, after both factors, the layers and the armor number, as a direct hit without falloff,
+		/// firepower, shield or plating. Without a shooter the weapon's rows for the attacker classes count alike and the
+		/// shooter's factor counts as 1. Reads actor types only, so any thread may ask, and each answer is kept. False: these
+		/// rules have no tables, or the tables do not cover the three.</summary>
+		public static bool TryWorth(Ruleset rules, ActorInfo shooter, WeaponInfo weapon, ActorInfo victim, out int damage)
+		{
+			damage = 0;
+			var data = rules.Actors.TryGetValue("world", out var world) ? world.TraitInfoOrDefault<UnifiedBalanceTablesInfo>()?.Data : null;
+			if (data == null || !data.Units.TryGetValue(victim.Name, out var target))
+				return false;
+
+			var book = Books.GetValue(rules, r => new RuleBook(r));
+			if (!book.Names.TryGetValue(weapon, out var name) || !data.Weapons.TryGetValue(name, out var rows))
+				return false;
+
+			UnifiedBalanceTable.UnitRow firedBy = null;
+			if (shooter != null && (!data.Units.TryGetValue(shooter.Name, out firedBy) || rows[firedBy.Attacker] == null))
+				return false;
+
+			if (book.Worth.TryGetValue((shooter, weapon, victim), out damage))
+				return true;
+
+			var types = default(BitSet<TargetableType>);
+			foreach (var targetable in victim.TraitInfos<TargetableInfo>())
+				if (targetable.EnabledByDefault)
+					types = types.Union(targetable.TargetTypes);
+
+			if (!weapon.ValidTargets.Overlaps(types) || weapon.InvalidTargets.Overlaps(types))
+			{
+				book.Worth[(shooter, weapon, victim)] = 0;
+				return true;
+			}
+
+			// warheads with one delay are one impact and share the fixed reduction
+			var impacts = weapon.Warheads.OfType<DamageWarhead>()
+				.Where(w => w.Damage > 0 && w is IUnifiedWarhead && w.ValidRelationships.HasRelationship(PlayerRelationship.Enemy)
+					&& w.ValidTargets.Overlaps(types) && !w.InvalidTargets.Overlaps(types))
+				.GroupBy(w => w.Delay, w => (IUnifiedWarhead)w)
+				.ToArray();
+
+			var mine = firedBy != null ? [rows[firedBy.Attacker]] : rows.Where(r => r != null).ToArray();
+			var shooterFactor = firedBy?.Factor ?? Whole;
+			long sum = 0;
+			foreach (var row in mine)
+			{
+				var percent = data.LayerPercent(row, target);
+				foreach (var impact in impacts)
+				{
+					var left = 10 * target.Armor;
+					foreach (var hit in impact)
+					{
+						sum += Apply(row, shooterFactor, target, hit.RawDamage(victim), percent, ref left);
+						sum += Apply(row, shooterFactor, target, hit.SecondDamage(victim), percent, ref left);
+					}
+				}
+			}
+
+			book.Worth[(shooter, weapon, victim)] = damage = (int)(sum / mine.Length);
+			return true;
+		}
+
+		/// <summary>For automatic target choice: what a covered hit of this warhead does to the victim now, in percent of the
+		/// warhead's damage. The engine asks without a shooter, so the shooter's factor counts as 1 and the weapon's rows for
+		/// the attacker classes count alike. False: the tables do not cover the pair, and the warhead's own rows decide.</summary>
+		public static bool TargetingScore(Actor victim, DamageWarhead warhead, IReadOnlyDictionary<string, int> versusRows, out WeaponTargetScore score)
+		{
+			score = default;
+			if (victim?.World.WorldActor == null)
+				return false;
+
+			var tables = TablesOf(victim);
+			if (tables == null)
+				return false;
+
+			var data = tables.Info.Data;
+			var target = data.UnitOf(victim.Info);
+			if (target == null)
+				return false;
+
+			var book = Books.GetValue(victim.World.Map.Rules, r => new RuleBook(r));
+			if (!book.Warheads.TryGetValue(warhead, out var use) || !data.Weapons.TryGetValue(use.Weapon, out var rows))
+				return false;
+
+			var armors = ArmorsOf(victim);
+			var shield = ShieldUp(armors);
+			var old = shield ? versusRows.GetValueOrDefault("Shield", 100) : PlatingOf(data, armors, versusRows);
+			if (warhead is not IUnifiedWarhead hit)
+			{
+				// integrity damage reads nothing but the shield row or a plating
+				score = new WeaponTargetScore(old, 1);
+				return true;
+			}
+
+			var raw = hit.RawDamage(victim.Info);
+			long count = 0, factors = 0, sum = 0;
+			foreach (var row in rows)
+			{
+				if (row == null)
+					continue;
+
+				count++;
+				factors += row.Factor;
+				if (shield)
+					continue;
+
+				// the warheads before this one in the impact take their part of the fixed reduction first, as in a hit
+				var percent = data.PercentOf(row, target);
+				var left = 10 * target.Armor;
+				foreach (var earlier in use.Before)
+				{
+					Apply(row, Whole, target, (long)earlier.RawDamage(victim.Info) * old / 100, percent, ref left);
+					Apply(row, Whole, target, (long)earlier.SecondDamage(victim.Info) * old / 100, percent, ref left);
+				}
+
+				sum += Apply(row, Whole, target, (long)raw * old / 100, percent, ref left);
+			}
+
+			if (shield)
+				score = new WeaponTargetScore((BigInteger)old * factors, (BigInteger)count * Whole);
+			else if (raw <= 0)
+				score = new WeaponTargetScore(0, 1);
+			else
+				score = new WeaponTargetScore((BigInteger)sum * 100, (BigInteger)raw * count);
 
 			return true;
 		}
 
+		/// <summary>One application of damage with one weapon row, after what came before it took of the fixed reduction.</summary>
+		static int Apply(UnifiedBalanceTable.WeaponRow row, long shooterFactor, UnifiedBalanceTable.UnitRow target, long damage, long percent, ref int left)
+		{
+			if (damage <= 0)
+				return 0;
+
+			var d = (Int128)damage * row.Factor * shooterFactor / Whole;
+			var result = Layered(d, percent, target.Armor, row.OverTime, left, out var next);
+			left = next;
+			return result;
+		}
+
+		/// <summary>What one ruleset's weapons are to the tables, worked out once.</summary>
+		sealed class RuleBook
+		{
+			public readonly Dictionary<WeaponInfo, string> Names = [];
+			public readonly ConcurrentDictionary<(ActorInfo Shooter, WeaponInfo Weapon, ActorInfo Victim), int> Worth = new();
+
+			/// <summary>Each damaging warhead's weapon, and the warheads before it that land with it on the same targets.</summary>
+			public readonly Dictionary<DamageWarhead, (string Weapon, IUnifiedWarhead[] Before)> Warheads = [];
+
+			public RuleBook(Ruleset rules)
+			{
+				foreach (var kv in rules.Weapons)
+				{
+					Names[kv.Value] = kv.Key;
+					var damaging = kv.Value.Warheads.OfType<DamageWarhead>().Where(w => w.Damage > 0).ToArray();
+					for (var i = 0; i < damaging.Length; i++)
+					{
+						var warhead = damaging[i];
+						var before = damaging.Take(i).Where(o => o.Delay == warhead.Delay && o.ValidTargets.Overlaps(warhead.ValidTargets)
+							&& o.ValidRelationships.HasRelationship(PlayerRelationship.Enemy) == warhead.ValidRelationships.HasRelationship(PlayerRelationship.Enemy));
+						Warheads[warhead] = (kv.Key, before.OfType<IUnifiedWarhead>().ToArray());
+					}
+				}
+			}
+		}
+
 		/// <summary>Damage after the layers and the armor number. `damage` holds everything but those (falloff, firepower,
-		/// shield row or plating). Returns it unchanged when the tables do not cover the hit.</summary>
-		public static int Final(Actor victim, Actor firedBy, WarheadArgs args, int damage)
+		/// shield row or plating). Returns it unchanged when the tables do not cover the hit. `warhead` is the one that deals it,
+		/// `percentageHalf` says whether it is the second application of a warhead that hits twice.</summary>
+		public static int Final(Actor victim, Actor firedBy, WarheadArgs args, int damage, object warhead, bool percentageHalf = false)
 		{
 			if (damage <= 0 || !Find(victim, firedBy, args, out var tables, out var unit, out var shooter, out var weapon))
 				return damage;
@@ -157,9 +348,10 @@ namespace OpenRA.Mods.Cameo.Warheads
 				return burnt;
 			}
 
-			// One impact on one victim takes the fixed part once, however many warheads it has.
+			// One impact on one victim takes the fixed part once, however many warheads it has. A second shot takes it again, also
+			// when it lands on the same spot in the same tick.
 			var key = (victim.ActorID, firedBy.ActorID, args.Weapon, args.ImpactPosition);
-			var left = tables.FixedLeft(victim.World.WorldTick, key, 10 * unit.Armor);
+			var left = tables.FixedLeft(victim.World.WorldTick, key, warhead, percentageHalf, 10 * unit.Armor);
 			var result = Layered(d, v, unit.Armor, false, left, out var next);
 			tables.SetFixedLeft(key, next);
 			if (tables.Info.Trace)
@@ -263,14 +455,18 @@ namespace OpenRA.Mods.Cameo.Warheads
 		public long PercentOf(WeaponRow weapon, UnitRow unit)
 		{
 			var pair = ((long)weapon.Id << 32) | (uint)unit.Id;
-			if (percents.TryGetValue(pair, out var v))
-				return v;
+			if (!percents.TryGetValue(pair, out var v))
+				percents[pair] = v = LayerPercent(weapon, unit);
 
+			return v;
+		}
+
+		/// <summary>The same, worked out each time: reads only what Parse made, so any thread may ask.</summary>
+		public long LayerPercent(WeaponRow weapon, UnitRow unit)
+		{
 			var t1 = Value(typeValues, weapon.Delivery, unit.Types[0]);
 			var t2 = unit.Types.Length > 1 ? Value(typeValues, weapon.Delivery, unit.Types[1]) : t1;
-			v = UnifiedBalance.Percent(Value(weightValues, weapon.Damage, unit.Weight), t1, t2, Value(classValues, weapon.Attacker, unit.Class));
-			percents[pair] = v;
-			return v;
+			return UnifiedBalance.Percent(Value(weightValues, weapon.Damage, unit.Weight), t1, t2, Value(classValues, weapon.Attacker, unit.Class));
 		}
 
 		static int Value(int[,] values, int row, int column)

@@ -45,7 +45,7 @@ namespace OpenRA.Mods.Cameo.Traits
 	{
 		public readonly UnifiedBalanceTablesInfo Info;
 
-		readonly Dictionary<(uint, uint, WeaponInfo, WPos), int> fixedLeft = [];
+		readonly Dictionary<(uint, uint, WeaponInfo, WPos), (int Left, object First, bool FirstHalf)> fixedLeft = [];
 		readonly HashSet<string> traced = [];
 		int tick = -1;
 
@@ -59,7 +59,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			Log.Write("unifiedbalance", $"on: {info.Data.Units.Count} units, {info.Data.Weapons.Count} weapons, table {info.Data.Checksum}");
 		}
 
-		public int FixedLeft(int worldTick, (uint, uint, WeaponInfo, WPos) impact, int whole)
+		/// <summary>A warhead hits a victim once per impact. When the warhead that opened an impact comes again for the same key,
+		/// it belongs to another shot, and that shot has its whole fixed reduction to lose.</summary>
+		public int FixedLeft(int worldTick, (uint, uint, WeaponInfo, WPos) impact, object warhead, bool half, int whole)
 		{
 			if (worldTick != tick)
 			{
@@ -67,12 +69,17 @@ namespace OpenRA.Mods.Cameo.Traits
 				fixedLeft.Clear();
 			}
 
-			return fixedLeft.TryGetValue(impact, out var left) ? left : whole;
+			if (fixedLeft.TryGetValue(impact, out var open) && (!ReferenceEquals(open.First, warhead) || open.FirstHalf != half))
+				return open.Left;
+
+			fixedLeft[impact] = (whole, warhead, half);
+			return whole;
 		}
 
 		public void SetFixedLeft((uint, uint, WeaponInfo, WPos) impact, int left)
 		{
-			fixedLeft[impact] = left;
+			var open = fixedLeft[impact];
+			fixedLeft[impact] = (left, open.First, open.FirstHalf);
 		}
 
 		public void TraceMissing(Actor firedBy, string weapon, Actor victim)

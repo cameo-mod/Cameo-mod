@@ -72,6 +72,9 @@ namespace OpenRA.Mods.Cameo.Warheads
 		// it, so the base's band branch must never compute with it.
 		protected override bool SupportsPercentageBands => false;
 
+		public override int RawDamage(ActorInfo victim) => ApplyPercentageDenominator(
+			Util.ApplyPercentageModifiers(victim.TraitInfoOrDefault<HealthInfo>()?.HP ?? 0, [Damage]), PercentageDenominator);
+
 		protected override void InflictPrimaryDamage(Actor victim, Actor firedBy, HitShape shape, WarheadArgs args)
 		{
 			var healthInfo = victim.Info.TraitInfo<HealthInfo>();
@@ -81,7 +84,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 			// finer unit only needs the remaining factor. Applied LAST, on the largest
 			// intermediate, so the extra division costs the least precision.
 			damage = ApplyPercentageDenominator(damage, PercentageDenominator);
-			damage = UnifiedBalance.Final(victim, firedBy, args, damage);
+			damage = UnifiedBalance.Final(victim, firedBy, args, damage, this);
 			victim.InflictDamage(firedBy, new Damage(damage, DamageTypes, GetProjectileType(args)));
 			ApplyPhysicalState(victim, firedBy, damage);
 			ApplyIntegrityScale(victim, firedBy, damage);
