@@ -65,7 +65,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var queue = RepoFile("OpenRA.Mods.CA/Traits/BotModules/RepairDispatchCA.cs");
 			var claim = queue.IndexOf("leases.TryClaim(unit, LeaseOwner, BotLeasePurpose.Repair, LeaseHeartbeatTicks);", StringComparison.Ordinal);
 			var refused = queue.IndexOf("Record(world, unit.Owner, \"repair_queue_refused\", \"lease\", unit, depot);\n\t\t\t\treturn false;", StringComparison.Ordinal);
-			var join = queue.IndexOf("Enter(s, e, unit, depot, near, ledger, squad != null);", StringComparison.Ordinal);
+			var join = queue.IndexOf("Enter(s, e, unit, depot, near, ledger);", StringComparison.Ordinal);
 			Assert.That(claim, Is.GreaterThan(0));
 			Assert.That(refused, Is.GreaterThan(claim), "a refused claim ends here");
 			Assert.That(join, Is.GreaterThan(refused), "claim, then the queue");

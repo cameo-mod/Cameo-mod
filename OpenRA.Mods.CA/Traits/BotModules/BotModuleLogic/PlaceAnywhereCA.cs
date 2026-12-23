@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
@@ -127,6 +128,97 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			return new Step(null, tested, r == rects.Count, new Cursor(r, c));
+		}
+
+		/// <summary>What a last-resort pass is bound to. The revision is 0 without a crawl plan; the objective is null unless a front objective claims the building.</summary>
+		public readonly record struct PassKey(ProductionItem Item, BuildingInfo Footprint, FrontDefenseObjective? Objective, int PlanRevision);
+
+		/// <summary>
+		/// CRAWL-LASTRESORT-01: the memory of one item's last-resort pass. The pass takes the first legal cell that the crawl plan does not want and
+		/// remembers the first legal one that it does want. Only when it has ended without another cell is that one used (USER: no defence on a
+		/// planned cell, but a finished building is always placed when a legal cell exists). The area is not scanned again for it.
+		/// </summary>
+		public sealed class LastResort
+		{
+			/// <summary>So many passes prefer cells off the plan. If none of them gave a cell that was still good, the next pass takes any legal cell.</summary>
+			public const int RankedPasses = 2;
+
+			CPos? kept;
+			bool ended;
+			PassKey? bound;
+
+			/// <summary>The number of the pass that runs now or gave the last cell, from 1.</summary>
+			public int Pass { get; private set; } = 1;
+
+			/// <summary>This visit's answer to the caller: the claimed search has used up its passes and changed again, so the objective is to be released.</summary>
+			public bool ClaimSpent { get; private set; }
+
+			public void Reset()
+			{
+				kept = null;
+				ended = false;
+				bound = null;
+				ClaimSpent = false;
+				Pass = 1;
+			}
+
+			/// <summary>
+			/// One visit with at most <paramref name="budget"/> legality checks, all of them in Tested. A pass belongs to one <paramref name="key"/>: a visit
+			/// with another one throws it away, and it counts as one of the preferring passes. A remembered cell is checked again on the visit after the
+			/// pass has ended; until then the step is not Complete. For a claimed front objective no planned cell is used or remembered.
+			/// </summary>
+			public Step Scan(IReadOnlyList<Rect> rects, Cursor start, int budget, Func<CPos, bool> legal, Func<CPos, bool> planned, in PassKey key)
+			{
+				var claimed = key.Objective != null;
+				ClaimSpent = false;
+				if (bound is PassKey old && old != key)
+				{
+					// The last pass leaves out no legal cell, so a moving plan cannot hold it up. A claimed one has left out the planned cells: what it
+					// has seen proves nothing for another key. The search then starts again without the claim.
+					var last = Pass > RankedPasses;
+					ClaimSpent = last && claimed && old.Objective != null;
+					if (!last || old.Objective != null || old.Item != key.Item || old.Footprint != key.Footprint)
+						start = default;
+
+					if (!last)
+						Pass++;
+
+					kept = null;
+					ended = false;
+				}
+
+				bound = key;
+				if (ClaimSpent)
+					return new Step(null, 0, false, default);
+
+				if (ended && kept is CPos remembered)
+				{
+					kept = null;
+					ended = false;
+					if (legal(remembered))
+						return new Step(remembered, 1, false, default);
+
+					Pass++;
+					return new Step(null, 1, false, default);
+				}
+
+				var step = PlaceAnywhereCA.Scan(rects, start, budget, null, cell =>
+				{
+					if (!legal(cell))
+						return false;
+
+					if (!planned(cell) || (!claimed && Pass > RankedPasses))
+						return true;
+
+					if (!claimed)
+						kept ??= cell;
+
+					return false;
+				});
+
+				ended = step.Complete && kept != null;
+				return ended ? step with { Complete = false } : step;
+			}
 		}
 	}
 }

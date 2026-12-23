@@ -61,6 +61,50 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void ASlowFinalLegCanRenewTwiceAndStillArrive()
+		{
+			const int ArriveSquared = 4;
+			Assert.That(TankSneak.DecideFinalLeg(400, ArriveSquared, false, 400, 400, 0), Is.EqualTo(TankSneak.FinalLegAction.Wait));
+			Assert.That(TankSneak.DecideFinalLeg(225, ArriveSquared, true, 400, 196, 0), Is.EqualTo(TankSneak.FinalLegAction.Renew));
+			Assert.That(TankSneak.DecideFinalLeg(49, ArriveSquared, true, 196, 36, 1), Is.EqualTo(TankSneak.FinalLegAction.Renew));
+			Assert.That(TankSneak.DecideFinalLeg(4, ArriveSquared, true, 36, 4, 2), Is.EqualTo(TankSneak.FinalLegAction.Arrived));
+		}
+
+		[Test]
+		public void TheFinalLegArrivesWhenATeammateReachesTheGoalAheadOfAStuckLeader()
+		{
+			const int ArriveSquared = 4;
+			const long StuckLeaderDistance = 36;
+			const long TeammateAtGoalDistance = 0;
+			var groupDistance = Math.Min(StuckLeaderDistance, TeammateAtGoalDistance);
+			Assert.That(TankSneak.DecideFinalLeg(groupDistance, ArriveSquared, true, groupDistance, groupDistance, 2),
+				Is.EqualTo(TankSneak.FinalLegAction.Arrived));
+
+			var manager = RepoFile("OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.TankSneak.cs");
+			Assert.That(manager, Does.Contain("var groupDistance = FinalGroupDistanceSquared();\n\t\t\t\tswitch (TankSneak.DecideFinalLeg(groupDistance,"));
+		}
+
+		[TestCase(100, 100, 0)]
+		[TestCase(100, 121, 0)]
+		[TestCase(100, 64, 2)]
+		public void CirclingOrSpendingBothRenewalsReleasesTheGroup(long before, long after, int renewals)
+		{
+			Assert.That(TankSneak.DecideFinalLeg(144, 4, true, before, after, renewals), Is.EqualTo(TankSneak.FinalLegAction.Release));
+		}
+
+		[Test]
+		public void SendingAWedgedTankBackToThePoolDoesNotCountAsAnAbortLoss()
+		{
+			const long LaunchValue = 2200;
+			const long ReleasedValue = 1200;
+			const long SurvivingValue = 1000;
+			var start = TankSneak.StrengthAfterRelease(LaunchValue, ReleasedValue);
+			Assert.That(start - SurvivingValue, Is.Zero);
+			Assert.That(TankSneak.AbortDue(SurvivingValue, start, 50, 0, 150), Is.False);
+			Assert.That(TankSneak.AbortDue(400, start, 50, 0, 150), Is.True, "a later death still counts");
+		}
+
+		[Test]
 		public void TheRingRunsClockwiseAtTheInsetAndAnArcGoesBothWays()
 		{
 			var ring = TankSneak.Ring(0, 0, 40, 40, 4, 12);

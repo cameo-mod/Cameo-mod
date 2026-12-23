@@ -38,7 +38,8 @@ namespace OpenRA.Mods.CA.Traits
 	/// <summary>TARGET-PRIO S1: one squad's plan state. Own state only; the targets are actors the seat sees now.</summary>
 	internal sealed class TargetPrioSquadState
 	{
-		public readonly TargetPrioAllocator Alloc = new();
+		TargetPrioAllocator allocator;
+		public TargetPrioAllocator Alloc => allocator ??= new TargetPrioAllocator();
 		internal CyclingVisit Cycling;
 		internal bool GuardPursuit;
 		internal HashSet<Actor> UnsafeRelease;

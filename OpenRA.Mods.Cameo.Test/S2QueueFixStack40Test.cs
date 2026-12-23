@@ -27,6 +27,86 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public class S2QueueFixTest
 	{
+#if CAMEO_DEV_LOGGING
+		[Test]
+		public void ReadyLabelRequiresUniqueNewActorAtAnUnexpiredOrderedSite()
+		{
+			var p = new BotQueuePendingTerminal();
+			var first = new CPos(3, 4);
+			var second = new CPos(5, 6);
+			p.AddPlacementBaseline(first, 10, new uint[] { 10 });
+			p.AddPlacementBaseline(second, 12, Array.Empty<uint>());
+			Assert.That(p.UniqueNewPlacement(15, cell => cell == first ? new uint[] { 10 } : new uint[] { 20 }), Is.EqualTo(20u));
+			Assert.That(p.UniqueNewPlacement(15, cell => cell == first ? new uint[] { 10, 21 } : new uint[] { 20 }), Is.Zero);
+			Assert.That(p.PlacementAmbiguous, Is.True);
+			Assert.That(p.UniqueNewPlacement(40, cell => new uint[] { 20 }), Is.Zero, "expired intents cannot prove placement");
+		}
+
+		[Test]
+		public void ReadyLabelMissingOrOverflowedBaselineFailsClosed()
+		{
+			var p = new BotQueuePendingTerminal();
+			Assert.That(p.UniqueNewPlacement(1, _ => new uint[] { 1 }), Is.Zero);
+			for (var i = 0; i <= BotQueuePendingTerminal.MaxPlacementBaselines; i++)
+				p.AddPlacementBaseline(new CPos(i, 0), 1, Array.Empty<uint>());
+			Assert.That(p.PlacementBaselineOverflow, Is.True);
+			Assert.That(p.UniqueNewPlacement(1, _ => new uint[] { 1 }), Is.Zero);
+			var crowded = new BotQueuePendingTerminal();
+			crowded.AddPlacementBaseline(new CPos(1, 1), 1,
+				Enumerable.Range(1, BotQueuePendingTerminal.MaxBaselineActorIds + 1).Select(i => (uint)i));
+			Assert.That(crowded.PlacementBaselineOverflow, Is.True);
+		}
+#endif
+
+		[Test]
+		public void ReadyLabelPlacedProofWinsBeforeStaleDisabledClassification()
+		{
+			var pending = new BotQueuePendingTerminal { Item = new object(), ItemName = "defence", Kind = BotQueueTransitionKind.Placed, IssuedTick = 10 };
+			Assert.That(pending.ResolveOnRemoval(20, queueSeen: false, placementProven: true), Is.EqualTo(BotQueuePendingResolution.EmitRequested));
+			// The live stale observer must check this proof before sampling its producer predicate.
+			var source = ManagerSource();
+			var proof = source.IndexOf("if (pending == null || pending.Stale(tick) || !PlacementProof(pending))", StringComparison.Ordinal);
+			var sweep = source.IndexOf("var resolve = watch.StaleSweep(", StringComparison.Ordinal);
+			Assert.That(proof, Is.GreaterThanOrEqualTo(0));
+			Assert.That(sweep, Is.GreaterThan(proof));
+		}
+
+		[Test]
+		public void ReadyLabelRejectedThenGoneWithoutActorIsNotPlaced()
+		{
+			var pending = new BotQueuePendingTerminal { Item = new object(), ItemName = "refinery", Kind = BotQueueTransitionKind.Placed, IssuedTick = 10 };
+			Assert.That(pending.ResolveOnRemoval(40, queueSeen: false, placementProven: false), Is.EqualTo(BotQueuePendingResolution.EmitRemoved));
+		}
+
+		[Test]
+		public void ReadyLabelDisabledProducerIsDiagnosticNotAClearReceipt()
+		{
+			var source = ManagerSource();
+			Assert.That(source, Does.Contain("LogReadyLabelPredicate(queue, oldItem, episode, producerDisabled);\n\t\t\tproducerDisabled = false;"));
+			Assert.That(source, Does.Contain(".Bool(\"producer_set_disabled\", disabled)"));
+			Assert.That(BaseBuilderQueueEvalCA.RemovalCauseClass(false, true, true, false, false, producerSetDisabled: false),
+				Is.EqualTo(BotQueueCancellationClass.None));
+		}
+
+		[Test]
+		public void ReadyLabelUsesFootprintBoxAndEmptyFootprintFallback()
+		{
+			var source = ManagerSource();
+			var start = source.IndexOf("IEnumerable<uint> PlacementActorsAt(", StringComparison.Ordinal);
+			var end = source.IndexOf("bool PlacedNameMatches(", start, StringComparison.Ordinal);
+			Assert.That(start, Is.GreaterThanOrEqualTo(0));
+			Assert.That(end, Is.GreaterThan(start));
+			var lookup = source[start..end];
+			Assert.That(lookup, Does.Contain("bi.Dimensions.X"));
+			Assert.That(lookup, Does.Contain("bi.Dimensions.Y"));
+			Assert.That(lookup, Does.Contain("world.ActorMap.GetActorsAt(cell)"));
+			Assert.That(lookup, Does.Contain("influence.GetBuildingsAt(cell)"));
+			Assert.That(lookup, Does.Contain("actor.Location == site"));
+			Assert.That(lookup, Does.Contain("bi.Footprint.Values.All(v => v == FootprintCellType.Empty)"));
+			Assert.That(lookup, Does.Contain("if (emptyTypes.Count > 0)"));
+			Assert.That(lookup.Split("world.ActorsHavingTrait<Building>()").Length - 1, Is.EqualTo(1));
+		}
+
 		// ---- F1: plug install proof truth table ---------------------------------------------------------------
 
 		// slotDefinesType, requirementKeyed, acceptsNow, acceptedAtOrder -> proven
@@ -679,7 +759,8 @@ namespace OpenRA.Mods.Cameo.Test
 			// DEF lane removes one comment token and adds OrderedDefense notify plus PlaceBuildingVariantsInfo lookup: 28 - 1 + 2 = 29.
 			// PERF-ANNULUS-01: the advisor legal-cell list asks AdvisorCanPlace (Map.Contains and IsCellBuildable per footprint cell, the body of CanPlaceBuilding) instead of
 			// calling CanPlaceBuilding (29 -> 28). The same legality test: no order, RNG draw or production call changes.
-			Assert.That(Count(src, "PlaceBuilding"), Is.EqualTo(28));
+			// READY-LABEL-01 adds the DEV-only PlaceBuildingVariantsInfo lookup of PlacementActorsAt: one more token, no order.
+			Assert.That(Count(src, "PlaceBuilding"), Is.EqualTo(29));
 		}
 
 		[Test]

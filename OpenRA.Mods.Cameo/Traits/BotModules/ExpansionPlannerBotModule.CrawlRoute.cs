@@ -61,13 +61,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly List<CVec> crawlPlannedFootprintOffsets = new();
 		BuildingInfo crawlPlannedFootprintBuilding;
 		int crawlPlannedFootprintStart = -1;
+		int crawlPlanRevision;
 
 		IReadOnlySet<CPos> IBotExpansionTargetProvider.CrawlPlannedFootprintCells =>
 			LawActive && CrawlRouteOn && crawlRouteLastAim.HasValue && crawlTargetEdge == crawlRouteLastAim
 				&& Target?.Index == crawlRouteGoal && crawlPlannedFootprintCells.Count != 0 ? crawlPlannedFootprintCells : null;
 
+		int IBotExpansionTargetProvider.CrawlPlanRevision =>
+			((IBotExpansionTargetProvider)this).CrawlPlannedFootprintCells != null ? crawlPlanRevision : 0;
+
 		void ResetCrawlPlannedFootprints()
 		{
+			if (crawlPlannedFootprintCells.Count != 0)
+				crawlPlanRevision++;
+
 			crawlPlannedFootprintCells.Clear();
 			crawlPlannedFootprintStart = -1;
 		}
@@ -96,6 +103,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			for (var i = start; i < end; i++)
 				foreach (var offset in crawlPlannedFootprintOffsets)
 					crawlPlannedFootprintCells.Add(path[i] + offset);
+
+			crawlPlanRevision++;
 		}
 
 		// The terrain half of the engine's placement rule (the same test as the base builder's StaticallyPlaceable): every footprint tile inside the map, not on a ramp, a terrain type the building accepts, with the secondary-type

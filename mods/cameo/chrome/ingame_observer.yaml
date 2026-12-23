@@ -2,6 +2,8 @@ Container@OBSERVER_WIDGETS:
 	Logic: LoadIngameChatLogic
 	Children:
 		Container@CHAT_ROOT:
+		Container@REPAIR_QUEUE_ROOT:
+			Logic: RepairQueuePanelLogic
 		Container@MUTE_INDICATOR:
 			Logic: MuteIndicatorLogic
 			X: WINDOW_WIDTH - WIDTH - 260

@@ -48,11 +48,20 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly BotModules.MasterAiBotModuleInfo signatureInfo = new();
 		bool gameEnded;
 
+		internal readonly record struct SignatureValues(string FactionName, int ArmyValue, int InfantryValue,
+			int VehicleValue, int AirValue, int NavalValue, int DefenceValue, int BuildingCount,
+			int HarvesterCount, int KnownRegions, int LastSeenTick)
+		{
+			internal static SignatureValues Of(BotModules.EnemyProfile p) => p == null ? default :
+				new(p.FactionName, p.ArmyValue, p.InfantryValue, p.VehicleValue, p.AirValue, p.NavalValue,
+					p.DefenceValue, p.BuildingCount, p.HarvesterCount, p.KnownRegions, p.LastSeenTick);
+		}
+
 		internal sealed class SignatureSample
 		{
 			public int Tick;
-			public BotModules.EnemyProfile Seen;
-			public BotModules.EnemyProfile Truth;
+			public SignatureValues Seen;
+			public SignatureValues Truth;
 		}
 
 		internal static bool SignatureSampleDue(int tick, int lastTick, bool changed, int floorTicks) =>
@@ -123,6 +132,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (eligibleAtWorldLoad && IsLogOwner())
 				SampleSignatures(world);
 			CaptureAndAppend(world);
+			// Retries read the serialized pendingText only.
+			signatures.Clear();
+			signatureMemory.Clear();
 			for (var i = 0; i < 7 && !written && pendingText != null; i++)
 				TryAppend(world.WorldTick);
 
@@ -628,7 +640,7 @@ namespace OpenRA.Mods.Cameo.Traits
 						continue;
 					var truth = ProfileOf(owned.Select(a => BotModules.BotFogMemory.Classify(a.Info,
 						a.ActorID, a.Location, a.GetEnabledTargetTypes(), world.WorldTick, signatureInfo)));
-					history.Add(new SignatureSample { Tick = world.WorldTick, Seen = seen, Truth = truth });
+					history.Add(new SignatureSample { Tick = world.WorldTick, Seen = SignatureValues.Of(seen), Truth = SignatureValues.Of(truth) });
 					if (info.SignatureHistoryCapPerPair > 0 && history.Count > info.SignatureHistoryCapPerPair)
 						history.RemoveRange(0, history.Count - info.SignatureHistoryCapPerPair);
 				}
@@ -636,6 +648,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 
 		internal static bool SignatureChanged(BotModules.EnemyProfile a, BotModules.EnemyProfile b) =>
+			SignatureChanged(SignatureValues.Of(a), b);
+
+		static bool SignatureChanged(SignatureValues a, BotModules.EnemyProfile b) =>
 			a.FactionName != b.FactionName || a.ArmyValue != b.ArmyValue || a.InfantryValue != b.InfantryValue ||
 			a.VehicleValue != b.VehicleValue || a.AirValue != b.AirValue || a.NavalValue != b.NavalValue ||
 			a.DefenceValue != b.DefenceValue || a.BuildingCount != b.BuildingCount ||
@@ -679,20 +694,25 @@ namespace OpenRA.Mods.Cameo.Traits
 					{
 						if (!first) builder.Append(',');
 						first = false;
-						AppendOpponentSignature(builder, SeatKey(world, enemy), sample.Seen,
+						AppendSignatureValues(builder, SeatKey(world, enemy), sample.Seen,
 							enemy.Faction.InternalName, Outcome(enemy.WinState), sample.Truth, sample.Tick);
 					}
 			builder.Append(']');
 		}
 
 		internal static void AppendOpponentSignature(StringBuilder builder, string seat,
-			BotModules.EnemyProfile profile, string trueFaction, string outcome, BotModules.EnemyProfile truth = null, int tick = 0)
+			BotModules.EnemyProfile profile, string trueFaction, string outcome, BotModules.EnemyProfile truth = null, int tick = 0) =>
+			AppendSignatureValues(builder, seat, SignatureValues.Of(profile), trueFaction, outcome,
+				SignatureValues.Of(truth), tick, profile != null);
+
+		static void AppendSignatureValues(StringBuilder builder, string seat, SignatureValues profile,
+			string trueFaction, string outcome, SignatureValues truth, int tick, bool hasProfile = true)
 		{
 			AppendObjectStart(builder);
 			AppendString(builder, "seat", seat, true);
 			AppendNumber(builder, "tick", tick);
 			builder.Append(",\"seen\":");
-			if (profile == null) builder.Append("null");
+			if (!hasProfile) builder.Append("null");
 			else
 			{
 				builder.Append('{');
@@ -712,7 +732,6 @@ namespace OpenRA.Mods.Cameo.Traits
 			AppendObjectPropertyStart(builder, "truth");
 			AppendString(builder, "faction", trueFaction, true);
 			AppendString(builder, "outcome", outcome);
-			truth ??= new BotModules.EnemyProfile();
 			AppendNumber(builder, "army_value", truth.ArmyValue);
 			AppendNumber(builder, "infantry_value", truth.InfantryValue);
 			AppendNumber(builder, "vehicle_value", truth.VehicleValue);

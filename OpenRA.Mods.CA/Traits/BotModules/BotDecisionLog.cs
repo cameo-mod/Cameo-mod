@@ -159,6 +159,15 @@ namespace OpenRA.Mods.CA.Traits
 			return builder.ToString() + ",\"seq\":" + seq.ToString(CultureInfo.InvariantCulture) + "}";
 		}
 
+#if CAMEO_DEV_LOGGING
+		// Copy chunks directly. Cached rows must remain reusable for the final snapshot.
+		public void AppendTo(StringBuilder destination, long seq)
+		{
+			destination.Append(builder).Append(",\"seq\":");
+			destination.Append(CultureInfo.InvariantCulture, $"{seq}").Append('}');
+		}
+#endif
+
 		void Key(string key)
 		{
 			ArgumentException.ThrowIfNullOrEmpty(key);

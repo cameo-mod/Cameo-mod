@@ -1,0 +1,75 @@
+{
+  "source_commit": "ec2631b9ba75d8ed4cb8cceb9a583bb493e8fb46",
+  "routes": {
+    "ra1_allies_machinegunner": {
+      "RAVulcan": "ra1_allies_machinegunner_machinegun",
+      "RAVulcanCryo": "ra1_allies_machinegunner_machinegun_cryo"
+    },
+    "ra1_allies_gunturret": {
+      "RATurretGun": "ra1_allies_alliedgunturret_cannon"
+    },
+    "ra1_soviets_yakscoutplane": {
+      "YakNapalm": "ra1_soviets_yakscoutplane_napalm_bomb"
+    },
+    "ra1_soviets_teslayak": {
+      "YakTeslaBomb": "ra1_soviets_teslayak_tesla_bomb"
+    }
+  },
+  "weapon_hashes": {
+    "RAVulcan": "ee08c7435a47d4d8e8d6c510a30b728ea7948da1aa7d6ffd5472998a935c7268",
+    "RAVulcanCryo": "0214272d9208701245276feaed7bba982ca89465e71d8c9683130ca9eaace01a",
+    "RATurretGun": "657e12e99d66b39c37ba0b38c835c8accf79401ab34b1050e9240eaf848afea0",
+    "YakNapalm": "b1d9715fb7463decedbaccda55c1f4a407d89c4d0d5c0aedad69357c51d20347",
+    "YakTeslaBomb": "1c90ba6120e2ac17bb4cec097bcebafe0faad0589926546ba9a0241a400a0473"
+  },
+  "ordered_hashes": {
+    "RAVulcan": "4a476e9fb7b53473c1a557e48b19f4c3042f8a7a95291953abda67262b0a5519",
+    "RAVulcanCryo": "bfb88075ad76e785585d3eaf08de8761c6db64ace3f9aa2172d7199ffb207324",
+    "RATurretGun": "45cf30df834c146316166c48b11c062c021b135eabf6d1e02c148979a533d1ef",
+    "YakNapalm": "6beb2b96193c8cc2e7bee6a1e1d9405d32b42d5ba66925f5db0315aa3172e0d9",
+    "YakTeslaBomb": "0473ed8e9f23cbe617e853ec90fb45b7b5584f0dbd2914ebb24501db73fea713"
+  },
+  "class_contracts": {
+    "RAVulcan": {
+      "design_weapon_class": 1.0,
+      "weapon_class_source": "template"
+    },
+    "RAVulcanCryo": {
+      "design_weapon_class": 1,
+      "weapon_class_source": "template"
+    },
+    "RATurretGun": {
+      "design_weapon_class": 1.25,
+      "weapon_class_source": "template"
+    },
+    "YakNapalm": {
+      "design_weapon_class": 1.25,
+      "weapon_class_source": "template"
+    },
+    "YakTeslaBomb": {
+      "design_weapon_class": null,
+      "weapon_class_source": "none"
+    }
+  },
+  "actor_hashes": {
+    "ra1_allies_machinegunner": "9613e82a1ccc8b4a63bd719716183aa457a38d7621111be754368fcce7581720",
+    "ra1_allies_gunturret": "9838cf8bc39ba2570fdec7e72c8136ccb62d12953db86029b630a6b308d228da",
+    "ra1_soviets_yakscoutplane": "4299a0ad6b59da4128581bd6b584f6bffa11bf85daabe431bc30b7e726edbf5f",
+    "ra1_soviets_teslayak": "38865bf53bd8f16b166fcb4951817af241273f2e78bf2d0369bda5c009fe91c6"
+  },
+  "renamed_inheritance_links": [],
+  "ifv_actor_hashes": {
+    "ra2_allies_ifv": "ccab551613802860b79e85cd22ce249e034594cecf1fa958df9e67fff0854d7e",
+    "ra2_allies_ifv_mg": "6233321dc78df72e949450f70dbb816923b574b493886a3f6836559caf083df9",
+    "ra2_allies_ifv_missile": "7739b81fa6074af843497f75ed4768c353a5d76ab10c74254fd5a264b7826e2b",
+    "ra2_allies_ifv_hmg": "76db8c672097749c9f4d3bbc488494c5df436cea274e905c9d9e18fd0b0b816e",
+    "ra2_allies_ifv_repair": "52e444cad486c4dfaa895a89bf27076ad29e6b69c2efc739357599a0b2da8a1d",
+    "ra2_allies_ifv_chrono": "209f6f3d3b53919b686ad7b79fcd06f93e3fa8bb6636c0e6bd3fcae7367ba7ec",
+    "futuretech_salamanderifv": "e0324fd9b66982ae8f1b1105f55ad4feffc9bd980c4daa935bb19783ee02d4d7"
+  },
+  "ifv_abstract_hash": "1c872499a0bc9ac3581b5101e146ee2f4153671591bd8963a968f6d06625fabd",
+  "historical_json_hashes": {
+    "docs/audit/latest/multi_main_bulk1_comparison.json": "3a5aa0c45ac298ac4dbb3b56a37ce006c4d33d01ce4e1aa30e940600f367f93b",
+    "docs/audit/latest/rule_driven_energy_ordnance_manifest.json": "5479461ebbe6439d0a507c00252f633319ff8d350ddecc48ea03b8bf6a28e70b"
+  }
+}

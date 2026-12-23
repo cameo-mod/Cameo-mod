@@ -17,7 +17,7 @@ import extract_stats
 from owned_weapon_history import restore_chained_identity_fields
 from reviewed_weapon_history import OwnedCheckpointView, restore_owned_checkpoint_actor
 
-FIXTURE = ROOT / 'tools/tests/fixtures/yak_owned_weapon_baseline_20260910.json'
+FIXTURE = ROOT / 'tools/tests/fixtures/yak_owned_weapon_baseline_20260910_build2_l3.json'
 
 
 def digest(payload):

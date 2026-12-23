@@ -158,7 +158,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		internal bool IsRepairDepot(ActorInfo info) => repairDepots.Contains(info.Name);
 
-		static FrozenSet<string> RepairDepotsAtLoad(Ruleset rules) =>
+		// Rule data only, so it is the same on every client (RepairPadService uses it too).
+		internal static FrozenSet<string> RepairDepotsAtLoad(Ruleset rules) =>
 			RepairDepotsByRules.GetValue(rules, static r =>
 			{
 				var ground = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

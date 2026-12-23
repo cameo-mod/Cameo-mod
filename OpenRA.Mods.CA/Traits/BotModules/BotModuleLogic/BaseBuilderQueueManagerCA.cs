@@ -448,6 +448,35 @@ namespace OpenRA.Mods.CA.Traits
 						foreach (var it in kv.Key.AllQueued())
 							queueProbeScratch.Add(it);
 
+#if CAMEO_DEV_LOGGING
+					// Prove a matching ordered-site actor on the first gone observation,
+					// before the stale grace can outlive that actor. This affects the
+					// observer only, never the queue or placement decision.
+					List<ProductionItem> provenPlacements = null;
+					foreach (var old in watch.Items)
+					{
+						var item = (ProductionItem)old;
+						if (queueProbeScratch.Contains(item))
+							continue;
+
+						var pending = FindPending(watch, item);
+						if (pending == null || pending.Stale(tick) || !PlacementProof(pending))
+							continue;
+
+						ResolveRemovedItem(kv.Key, watch, item, queueSeen: false);
+						(provenPlacements ??= []).Add(item);
+					}
+
+					if (provenPlacements != null)
+						foreach (var item in provenPlacements)
+						{
+							watch.Items.Remove(item);
+							watch.GoneSince.Remove(item);
+							watch.EvictedAtFirstGone.Remove(item);
+							watch.QueueDisabledAtFirstGone.Remove(item);
+						}
+#endif
+
 					var resolve = watch.StaleSweep(o => queueProbeScratch.Contains((ProductionItem)o),
 						eliminated, staleLive, staleOwned, tick,
 						o => ConsumeUnbuildableEviction(kv.Key, (ProductionItem)o, queueEpisodes.EpisodeOf(o)),
@@ -525,12 +554,18 @@ namespace OpenRA.Mods.CA.Traits
 			var evicted = watch.EvictedAtFirstGone.Remove(oldItem) || ConsumeUnbuildableEviction(queue, oldItem, episode);
 			// S2-RECEIPT-02: the ClearQueue flag is bound at first-gone on the stale path; a live first detection reads it now.
 			var producerDisabled = watch.QueueDisabledAtFirstGone.Remove(oldItem) || (queueSeen && ProducerSetDisabled(queue));
+#if CAMEO_DEV_LOGGING
+			// A later disabled predicate is diagnostic only: it is not a ClearQueue receipt.
+			LogReadyLabelPredicate(queue, oldItem, episode, producerDisabled);
+			producerDisabled = false;
+#endif
 
 			if (pending != null)
 			{
+				var placementProven = PlacementProof(pending);
 				pending.UnbuildableEvicted = evicted;
 				pending.ProducerDisabled = producerDisabled;
-				var resolution = pending.ResolveOnRemoval(world.WorldTick, queueSeen, PlacementProof(pending));
+				var resolution = pending.ResolveOnRemoval(world.WorldTick, queueSeen, placementProven);
 				if (resolution == BotQueuePendingResolution.KeepAwaitingProof)
 				{
 					// The item is gone but the actor may still land — the request and its
@@ -552,6 +587,18 @@ namespace OpenRA.Mods.CA.Traits
 					ResolveRemovalCause(queue, oldItem.Item, evicted, live, queueSeen, producerDisabled), episode);
 			}
 		}
+
+#if CAMEO_DEV_LOGGING
+		void LogReadyLabelPredicate(ProductionQueue queue, ProductionItem item, uint episode, bool disabled)
+		{
+			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+			if (sink?.Enabled == true)
+				sink.Commit(BotDecisionLine.Begin("decision", world.WorldTick, "base_builder")
+					.Int("seat", Array.IndexOf(world.Players, player)).Str("topic", "ready_label")
+					.Str("item", item.Item).Long("producer", queue.Actor.ActorID).Long("episode", episode)
+					.Bool("producer_set_disabled", disabled));
+		}
+#endif
 
 		// RC01-OUTER01 (E1): bind, then consume, the engine's eviction receipt for this exact item
 		// and episode. True only for a receipt the engine recorded for this ProductionItem; a
@@ -581,6 +628,11 @@ namespace OpenRA.Mods.CA.Traits
 				queue.RetireUnbuildableEviction(provenItem, world.WorldTick);
 
 			// E2: the receipt result was bound at first detection; the emit path never asks the engine.
+#if CAMEO_DEV_LOGGING
+			if (!proven && pending.Kind == BotQueueTransitionKind.Placed && pending.PlugType == null
+				&& (!pending.HasUsablePlacementBaseline(world.WorldTick) || pending.PlacementAmbiguous))
+				pending.ProducerDisabled = false;
+#endif
 			var cls = proven ? BotQueueCancellationClass.None
 				: ResolveRemovalCause(queue, itemName, pending.UnbuildableEvicted, live, queueSeen, pending.ProducerDisabled);
 			EmitQueueTransition(queue, queue.Actor, itemRef, itemName, QueueCategoryOf(itemName),
@@ -648,6 +700,13 @@ namespace OpenRA.Mods.CA.Traits
 						t.AcceptsPlug(p.PlugType)));
 			}
 
+#if CAMEO_DEV_LOGGING
+			// Only a unique actor absent from an unexpired order-time site snapshot
+			// can prove this episode. Missing or ambiguous snapshots fail closed.
+			var actorId = p.UniqueNewPlacement(world.WorldTick, s => PlacementActorsAt(p.ItemName, s));
+			p.ProvenActorId = actorId;
+			return actorId != 0;
+#else
 			// Occupied-cell proof first: the actor lands inside the same frame-end task
 			// the item leaves in, so the building influencing the ordered cell proves
 			// the placement. PLACEMENT-PROOF-LOCATION-FIX (01a131ba): buildings whose
@@ -667,7 +726,65 @@ namespace OpenRA.Mods.CA.Traits
 
 			p.ProvenActorId = proof.ActorID;
 			return true;
+#endif
 		}
+
+#if CAMEO_DEV_LOGGING
+		IEnumerable<uint> PlacementActorsAt(string itemName, CPos site)
+		{
+			if (!world.Map.Rules.Actors.TryGetValue(itemName, out var itemInfo))
+				yield break;
+
+			var names = new HashSet<string> { itemName };
+			var variants = itemInfo.TraitInfoOrDefault<PlaceBuildingVariantsInfo>();
+			if (variants != null && !variants.Actors.IsDefault)
+				foreach (var variant in variants.Actors)
+					names.Add(variant);
+
+			var emptyTypes = new HashSet<string>();
+			var width = 0;
+			var height = 0;
+			var influence = world.WorldActor.TraitOrDefault<BuildingInfluence>();
+			foreach (var name in names)
+			{
+				if (!world.Map.Rules.Actors.TryGetValue(name, out var info))
+					yield break;
+				var bi = info.TraitInfoOrDefault<BuildingInfo>();
+				if (bi == null || bi.Footprint == null || bi.Dimensions.X <= 0 || bi.Dimensions.Y <= 0)
+					yield break;
+				width = Math.Max(width, bi.Dimensions.X);
+				height = Math.Max(height, bi.Dimensions.Y);
+				if (bi.Footprint.Values.All(v => v == FootprintCellType.Empty))
+					emptyTypes.Add(name);
+				// '=' tiles are in BuildingInfluence but not necessarily ActorMap.
+				else if (influence == null && bi.Footprint.Values.Any(v => v == FootprintCellType.OccupiedPassable))
+					yield break;
+			}
+
+			var seen = new HashSet<uint>();
+			for (var y = 0; y < height; y++)
+				for (var x = 0; x < width; x++)
+				{
+					var cell = site + new CVec(x, y);
+					if (!world.Map.Contains(cell))
+						continue;
+					var actors = world.ActorMap.GetActorsAt(cell);
+					if (influence != null)
+						actors = actors.Concat(influence.GetBuildingsAt(cell));
+					foreach (var actor in actors)
+						if (!actor.IsDead && !actor.Disposed && actor.Owner == player && actor.Location == site
+							&& actor.Info.HasTraitInfo<BuildingInfo>() && names.Contains(actor.Info.Name) && seen.Add(actor.ActorID))
+							yield return actor.ActorID;
+				}
+
+			// An entirely empty footprint has neither occupied nor influence cells.
+			if (emptyTypes.Count > 0)
+				foreach (var actor in world.ActorsHavingTrait<Building>())
+					if (!actor.IsDead && !actor.Disposed && actor.Owner == player && actor.Location == site
+						&& emptyTypes.Contains(actor.Info.Name) && seen.Add(actor.ActorID))
+						yield return actor.ActorID;
+		}
+#endif
 
 		bool PlacedNameMatches(string itemName, Actor placed)
 		{
@@ -712,14 +829,31 @@ namespace OpenRA.Mods.CA.Traits
 			}
 #endif
 
-			watch.Pending.RemoveAll(p => ReferenceEquals(p.Item, itemRef) || (p.Item == null && p.ItemName == itemName));
-			watch.Pending.Add(new BotQueuePendingTerminal
+			var next = new BotQueuePendingTerminal
 			{
 				Item = itemRef, ItemName = itemName, Kind = kind, Reason = reason, Class = cls,
 				IssuedTick = world.WorldTick, Site = site, Crawl = crawl, PlugType = plugType,
 				PlugHostId = plugHostId, PlugAcceptedAtOrder = plugAcceptedAtOrder,
 				WasInfinite = (itemRef as ProductionItem)?.Infinite ?? false
-			});
+			};
+#if CAMEO_DEV_LOGGING
+			if (kind == BotQueueTransitionKind.Placed && site.HasValue && plugType == null && itemRef != null)
+			{
+				var prior = watch.Pending.FirstOrDefault(p => ReferenceEquals(p.Item, itemRef) && p.Kind == BotQueueTransitionKind.Placed);
+				if (prior != null)
+				{
+					next.PlacementBaselineOverflow = prior.PlacementBaselineOverflow;
+					next.PlacementBaselines.AddRange(prior.PlacementBaselines);
+				}
+
+				if (watch.Pending.Count >= BotQueuePendingTerminal.MaxQueuePendingBaselines && prior == null)
+					next.PlacementBaselineOverflow = true;
+				else
+					next.AddPlacementBaseline(site.Value, world.WorldTick, PlacementActorsAt(itemName, site.Value));
+			}
+#endif
+			watch.Pending.RemoveAll(p => ReferenceEquals(p.Item, itemRef) || (p.Item == null && p.ItemName == itemName));
+			watch.Pending.Add(next);
 
 			EmitQueueTransition(queue, queue.Actor, itemRef, itemName, QueueCategoryOf(itemName),
 				kind == BotQueueTransitionKind.Placed ? BotQueueTransitionKind.PlacementOrdered : BotQueueTransitionKind.CancelOrdered,
@@ -2090,18 +2224,16 @@ namespace OpenRA.Mods.CA.Traits
 			}
 			else
 			{
-				// Re-read even a whole-area winner before any placement receipt or lane credit.
-				if ((objectivePlacement || !placeAnywhereFinalWinner) && defenseMaskActive
+				// Re-read even a whole-area winner before any placement receipt or lane credit. Only the last resort may be on a planned crawl cell.
+				if ((objectivePlacement || !placeAnywhereLastResort) && defenseMaskActive
 					&& DefenseWinnerMasked(actorInfo, actorVariant, location.Value))
 					return false;
 				if (objectivePlan != null && BaseBuilderBotModuleCA.CrawlFootprintBlocked(objectivePlan,
 					CrawlVariant(actorInfo, actorVariant).TraitInfoOrDefault<BuildingInfo>(), location.Value))
 					return false;
 
-				if (releasedObjective && placeAnywhereFinalWinner
-					&& BaseBuilderBotModuleCA.CrawlFootprintBlocked(objectiveLaw?.CrawlPlannedFootprintCells,
-						CrawlVariant(actorInfo, actorVariant).TraitInfoOrDefault<BuildingInfo>(), location.Value))
-					LogObjectiveCrawlWaste(currentBuilding.Item, location.Value);
+				if (placeAnywhereLastResort)
+					LogCrawlLastResort(currentBuilding.Item, location.Value, releasedObjective);
 
 				var crawl = plugInfo == null ? MeasureCrawl(actorInfo, actorVariant, location.Value, crawlSource,
 					IsRefineryItem(currentBuilding.Item), refineryDefers && refineryClaimed, type == BuildingType.BaseCrawl) : default;

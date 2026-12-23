@@ -60,6 +60,22 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return enemySeenValue > 0 && enemySeenValue * 100 > Math.Max(1, ownLeft) * Math.Max(1, enemySeenPct);
 		}
 
+		public static long StrengthAfterRelease(long ownStart, long releasedValue) => Math.Max(0, ownStart - releasedValue);
+
+		public enum FinalLegAction { Wait, Arrived, Renew, Release }
+
+		public static FinalLegAction DecideFinalLeg(long arrivalDistanceSquared, int arriveSquared, bool expired,
+			long previousGroupDistanceSquared, long groupDistanceSquared, int renewals)
+		{
+			if (arrivalDistanceSquared <= arriveSquared)
+				return FinalLegAction.Arrived;
+
+			if (!expired)
+				return FinalLegAction.Wait;
+
+			return renewals < 2 && groupDistanceSquared < previousGroupDistanceSquared ? FinalLegAction.Renew : FinalLegAction.Release;
+		}
+
 		/// <summary>
 		/// The anchors of a closed ring at <paramref name="inset"/> cells from the map edge, one every <paramref name="step"/> cells, clockwise from the
 		/// top-left corner of the inset rectangle (map bounds are public map data). Fewer than 4 anchors are never returned for a usable map.

@@ -2308,6 +2308,65 @@ namespace OpenRA.Mods.CA.Traits
 		/// placement can still arm its proof window instead of expiring Removed.</summary>
 		public const int MaxInFlightTicks = 24;
 
+#if CAMEO_DEV_LOGGING
+		// Per-episode order-time snapshots. Overflow is fail-closed, never a partial proof.
+		public const int MaxPlacementBaselines = 8;
+		public const int MaxQueuePendingBaselines = 256;
+		public const int MaxBaselineActorIds = 32;
+		public readonly List<(CPos Site, int Tick, HashSet<uint> Existing)> PlacementBaselines = [];
+		public bool PlacementBaselineOverflow;
+		public bool PlacementAmbiguous;
+		public bool HasUsablePlacementBaseline(int now) => !PlacementBaselineOverflow
+			&& PlacementBaselines.Any(b => now - b.Tick <= MaxInFlightTicks);
+
+		public void AddPlacementBaseline(CPos site, int tick, IEnumerable<uint> existing)
+		{
+			if (PlacementBaselineOverflow || PlacementBaselines.Count >= MaxPlacementBaselines)
+			{
+				PlacementBaselineOverflow = true;
+				PlacementBaselines.Clear();
+				return;
+			}
+
+			var ids = existing.Distinct().Take(MaxBaselineActorIds + 1).ToArray();
+			if (ids.Length > MaxBaselineActorIds)
+			{
+				PlacementBaselineOverflow = true;
+				PlacementBaselines.Clear();
+				return;
+			}
+
+			PlacementBaselines.Add((site, tick, new HashSet<uint>(ids)));
+		}
+
+		public uint UniqueNewPlacement(int now, Func<CPos, IEnumerable<uint>> actorsAt)
+		{
+			PlacementAmbiguous = false;
+			if (!HasUsablePlacementBaseline(now))
+				return 0;
+
+			var candidates = new HashSet<uint>();
+			foreach (var baseline in PlacementBaselines)
+			{
+				if (now - baseline.Tick > MaxInFlightTicks)
+					continue;
+
+				foreach (var id in actorsAt(baseline.Site))
+					if (id != 0 && !baseline.Existing.Contains(id))
+					{
+						candidates.Add(id);
+						if (candidates.Count > 1)
+						{
+							PlacementAmbiguous = true;
+							return 0;
+						}
+					}
+			}
+
+			return candidates.Count == 1 ? candidates.First() : 0;
+		}
+#endif
+
 		public object Item;
 		public string ItemName;
 		public BotQueueTransitionKind Kind;

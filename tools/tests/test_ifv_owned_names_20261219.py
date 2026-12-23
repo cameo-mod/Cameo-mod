@@ -27,7 +27,7 @@ def ordered(node):
 class IFVOwnedNameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.before = json.loads((ROOT / 'tools/tests/fixtures/ifv_owned_names_20260910.json').read_text(encoding='utf-8'))
+        cls.before = json.loads((ROOT / 'tools/tests/fixtures/ifv_owned_names_20260910_build2_l3.json').read_text(encoding='utf-8'))
         cls.rules = Ruleset(ROOT)
         cls.mapping = {o: n for route in cls.before['routes'].values() for o, n in route.items()}
 

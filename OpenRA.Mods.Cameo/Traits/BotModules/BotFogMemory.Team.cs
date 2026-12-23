@@ -269,7 +269,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var apparent = styleObserver.ApparentInfo(actor, enemy);
 				if (apparent != null)
-					record.StyleAppearance = StyleAppearance(apparent, actor.ActorID, actor.Location, tick);
+					record.StyleTemplate = AppearanceOf(apparent);
 			}
 
 			return record;
@@ -282,7 +282,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var record = ClassifyObserved(fa.Info, fa.ID, viewer.World.Map.CellContaining(fa.CenterPosition), fa.TargetTypes, tick);
 			record.Cloaked = fa.Info.HasTraitInfo<CloakInfo>();
 			if (styleObserver?.CollectAppearance == true && !fa.Hidden && !fa.Shrouded && styleObserver.ApparentInfo(fa, enemy) is ActorInfo apparent)
-				record.StyleAppearance = StyleAppearance(apparent, fa.ID, record.Location, tick);
+				record.StyleTemplate = AppearanceOf(apparent);
 
 			record.FirstSeenTick = tick;
 			return record;

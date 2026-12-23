@@ -255,6 +255,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Borrowed view of the current planned crawl footprints. Null means no active plan. Read during the current decision only.</summary>
 		IReadOnlySet<CPos> CrawlPlannedFootprintCells => null;
 
+		/// <summary>Goes up whenever the planned cells change, also when they later change back; 0 while there is no active plan. A search over several visits tells by it that the plan moved.</summary>
+		int CrawlPlanRevision => 0;
+
 		/// <summary>EX-2: the target field is in reach and unclaimed, so a refinery should go there next.</summary>
 		bool WantsRefineryAtExpansionTarget { get; }
 

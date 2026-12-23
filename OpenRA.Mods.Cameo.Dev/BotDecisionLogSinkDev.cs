@@ -122,7 +122,8 @@ namespace OpenRA.Mods.Cameo.Dev
 				batch.Pending++;
 			}
 #endif
-			pending.Append(line.Build(++lineSeq)).Append('\n');
+			line.AppendTo(pending, ++lineSeq);
+			pending.Append('\n');
 			if (!inTick)
 				serializeTicks += System.Diagnostics.Stopwatch.GetTimestamp() - started;
 			pendingLines++;
@@ -331,14 +332,17 @@ namespace OpenRA.Mods.Cameo.Dev
 			if (pendingLines == 0 && refusedBatches == 0)
 				return;
 
-			var text = new StringBuilder();
+			var text = pending;
 			if (refusedBatches > 0)
-				text.Append(BotDecisionLine.Begin("gap", tick, "decision_log")
+			{
+				text = new StringBuilder();
+				BotDecisionLine.Begin("gap", tick, "decision_log")
 					.Int("refused_batches", refusedBatches)
 					.Int("refused_lines", refusedLines)
 					.Int("refused_gap_records", refusedGapRecords)
-					.Build(nextGapSeq)).Append('\n');
-			text.Append(pending);
+					.AppendTo(text, nextGapSeq);
+				text.Append('\n').Append(pending);
+			}
 
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
 			var result = appender.TryAppend(text.ToString(), tick, out _, finalRecord);

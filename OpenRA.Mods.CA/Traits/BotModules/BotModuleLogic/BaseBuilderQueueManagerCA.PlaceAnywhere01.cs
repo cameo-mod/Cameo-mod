@@ -42,6 +42,8 @@ namespace OpenRA.Mods.CA.Traits
 		bool placeAnywhereFound;
 		int placeAnywhereTestedTotal;
 		bool placeAnywhereFinalWinner;
+		bool placeAnywhereLastResort; // CRAWL-LASTRESORT-01: the winner is on a planned crawl cell, because there is no other legal one
+		int placeAnywherePass;
 		bool placeAnywhereKnobsResolved;
 		IBotLearnedKnobs placeAnywhereKnobs;
 #if CAMEO_DEV_LOGGING
@@ -57,6 +59,7 @@ namespace OpenRA.Mods.CA.Traits
 			public PlaceAnywhereCA.Rect[] Domain;
 			public PlaceAnywhereCA.Cursor Cursor;
 			public int Tested;
+			public readonly PlaceAnywhereCA.LastResort LastResort = new();
 			public bool ObjectiveReleased;
 			public bool ObjectiveHoldLogged;
 			public int ObjectiveRetryAt;
@@ -171,6 +174,7 @@ namespace OpenRA.Mods.CA.Traits
 			placeAnywhereFound = false;
 			placeAnywhereTestedTotal = 0;
 			placeAnywhereFinalWinner = false;
+			placeAnywhereLastResort = false;
 			placeGapReason = null;
 		}
 
@@ -441,6 +445,7 @@ namespace OpenRA.Mods.CA.Traits
 			pass.Domain = rects.ToArray();
 			pass.Cursor = default;
 			pass.Tested = 0;
+			pass.LastResort.Reset();
 			placeAnywhereRects = null;
 			placeGapPhase = 0;
 			crawlPassRejected = false;
@@ -471,27 +476,39 @@ namespace OpenRA.Mods.CA.Traits
 			pass.Domain = rects.ToArray();
 			pass.Cursor = default;
 			pass.Tested = 0;
+			pass.LastResort.Reset();
 		}
 
 		(CPos? Cell, bool Complete) ScanUnrestricted(ProductionItem item, ActorInfo actorInfo, BuildingInfo bi, Actor producer, UnrestrictedPass pass, int budget,
 			IReadOnlySet<CPos> objectivePlan, IBotFrontDefenseObjectiveProvider objectiveProvider)
 		{
-			var step = PlaceAnywhereCA.Scan(pass.Domain, pass.Cursor, budget, null,
-				cell => EngineLegal(cell, actorInfo, bi, producer)
-					&& !baseBuilder.PlacementMasked(item.Item, cell)
-					&& !BaseBuilderBotModuleCA.CrawlFootprintBlocked(objectivePlan, bi, cell));
+			// CRAWL-LASTRESORT-01: for every defence the planned crawl cells come last here. For a claimed front objective they are not used at all.
+			var law = objectiveProvider as IBotExpansionTargetProvider
+				?? (defenseMaskActive ? defenseProvider : pass.ObjectiveReleased ? baseBuilder.RefineryLawProvider() : null);
+			var plan = objectivePlan ?? law?.CrawlPlannedFootprintCells;
+			bool Legal(CPos cell) => EngineLegal(cell, actorInfo, bi, producer) && !baseBuilder.PlacementMasked(item.Item, cell);
+			bool Planned(CPos cell) => BaseBuilderBotModuleCA.CrawlFootprintBlocked(plan, bi, cell);
+			FrontDefenseObjective? claim = null;
+			if (objectiveProvider?.TryGetClaimedFrontDefense(producer, item.Item, out var claimed) == true)
+				claim = claimed;
+
+			var key = new PlaceAnywhereCA.PassKey(item, bi, claim, law?.CrawlPlanRevision ?? 0);
+			var step = pass.LastResort.Scan(pass.Domain, pass.Cursor, budget, Legal, Planned, key);
 #if CAMEO_DEV_LOGGING
 			placeAnywhereStepPhase = "unrestricted";
 			placeAnywhereStepTested = step.Tested;
 #endif
 			pass.Tested += step.Tested;
 			placeAnywhereTestedTotal = pass.Tested;
-			if (ReleaseObjectiveAfterPass(step, objectivePlan != null)
+			if ((pass.LastResort.ClaimSpent || ReleaseObjectiveAfterPass(step, objectivePlan != null))
 				&& objectiveProvider?.ReleaseFrontDefensePlacement(producer, item) == true)
 			{
 				// Reuse the same domain from its start. The next grant runs the ordinary final pass.
 				pass.Cursor = default;
 				pass.ObjectiveReleased = true;
+				if (pass.LastResort.ClaimSpent)
+					LogUnrestricted(item.Item, "objective_search_spent");
+
 				return (null, false);
 			}
 
@@ -519,6 +536,8 @@ namespace OpenRA.Mods.CA.Traits
 			placeAnywhereFound = step.Found != null;
 			placeAnywhereComplete = step.Complete || placeAnywhereFound;
 			placeAnywhereFinalWinner = placeAnywhereFound;
+			placeAnywhereLastResort = objectivePlan == null && step.Found is CPos winner && Planned(winner);
+			placeAnywherePass = pass.LastResort.Pass;
 			pass.Cursor = step.Complete ? default : step.Next;
 			if (step.Complete)
 				pass.Domain = null;
@@ -540,13 +559,14 @@ namespace OpenRA.Mods.CA.Traits
 			objectiveMask && step.Complete && step.Found == null;
 
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
-		void LogObjectiveCrawlWaste(string item, CPos cell)
+		void LogCrawlLastResort(string item, CPos cell, bool objective)
 		{
 #if CAMEO_DEV_LOGGING
 			if (world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions is { Enabled: true } sink)
 				sink.Commit(BotDecisionLine.Begin("decision", world.WorldTick, "base_builder")
 					.Int("seat", Array.IndexOf(world.Players, player)).Str("topic", "crawl_waste")
-					.Str("item", item).Int("x", cell.X).Int("y", cell.Y).Str("reason", "objective_no_unplanned_legal_cell"));
+					.Str("item", item).Int("x", cell.X).Int("y", cell.Y).Int("pass", placeAnywherePass)
+					.Str("reason", objective ? "objective_no_unplanned_legal_cell" : "defence_no_unplanned_legal_cell"));
 #endif
 		}
 
@@ -567,6 +587,8 @@ namespace OpenRA.Mods.CA.Traits
 			line.Str("item", item).Int("tested", placeAnywhereTestedTotal).Bool("complete", placeAnywhereComplete).Bool("found", placeAnywhereFound).Int("fail_count", failCount);
 			if (cell != null)
 				line.Int("cell_x", cell.Value.X).Int("cell_y", cell.Value.Y);
+			if (placeAnywhereFinalWinner)
+				line.Int("pass", placeAnywherePass);
 
 			sink.Commit(line);
 		}

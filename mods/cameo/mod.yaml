@@ -460,6 +460,7 @@ ChromeLayout:
 	common|chrome/ingame-menu.yaml
 	cameo|chrome/ingame_observer.yaml
 	cameo|chrome/ingame_player.yaml
+	cameo|chrome/ingame_repair_queue.yaml
 	cameo|chrome/ingame_transients.yaml
 	cameo|chrome/commander_tree_window.yaml
 	cameo|chrome/statistics_window.yaml

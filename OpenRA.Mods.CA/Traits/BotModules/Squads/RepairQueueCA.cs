@@ -15,7 +15,8 @@ using System.Linq;
 namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 {
 	// REPAIR-USE-01 (patch A, successor _03): the engine-free queue ledger for footprint (Repairable) depots.
-	// The engine has no repair queue (Resupply.cs:83-85, 150-152, 177-178, 279-300), so the bot owns it.
+	// The engine has no repair queue (Resupply.cs:83-85, 150-152, 177-178, 279-300). RepairPadService owns the pad ledgers, for every
+	// player (REPAIR-QUEUE-HUMAN-01); a bot owns only its direct ledgers.
 	// Rules (Orchestrator ruling, nearest-arrival order):
 	// - one unit at a time holds the pad (Active); every other unit waits on a wait slot;
 	// - when the pad frees, the waiter with the earliest estimated arrival is promoted (re-evaluated at each promotion);
@@ -25,6 +26,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	// - the pad clock starts at promotion and restarts on pad arrival and on every health rise (NoteProgress);
 	//   a holder whose clock runs past the learned pad limit is jammed and rejoins; it cannot re-enqueue at this depot
 	//   until the learned cooldown ends;
+	// - a holder that lost the pad may also stay queued and is passed over until a set tick (Suspend);
 	// - no cap on the number of units; the caller issues orders within its own per-tick budget.
 	// _03 (Terra A_02 review, FIX): the jam cooldown survives pruning. A ledger is dropped only when it is empty AND holds
 	//   no unexpired cooldown; expired cooldowns are cleared, so nothing grows without limit.
@@ -38,6 +40,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public uint UnitId;
 		public int EnqueuedTick;
 		public int DamageRank;
+		public int Sequence;           // the order of joining
 		public int Slot = -1;          // wait slot index; -1 = no slot (direct ledger, or the unit holds the pad)
 		public int ServiceTick = -1;   // tick the pad order was issued by the caller; -1 = not issued yet
 		public int PromotedTick = -1;  // tick the unit took the pad; -1 = not on the pad
@@ -59,6 +62,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		readonly List<RepairQueueEntry> entries = new();
 		readonly Dictionary<uint, RepairQueueEntry> index = new();
 		readonly Dictionary<uint, int> cooldownUntil = new();
+		readonly SortedSet<int> freeSlots = new(); // slots given back; every slot from nextSlot on is unused
+		int nextSlot;
+		int nextSequence;
 		RepairQueueEntry active;
 
 		public RepairDepotLedger(uint depotId, bool direct)
@@ -78,13 +84,58 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public int CooldownCount => cooldownUntil.Count;
 		public bool HasCooldowns => cooldownUntil.Count > 0;
 
+		public RepairQueueEntry EntryOf(uint unitId) => index.GetValueOrDefault(unitId);
+
+		// The sum over all cooldowns, kept up to date without walking them (RepairPadChecksum).
+		public int CooldownChecksum { get; private set; }
+
+		void SetCooldown(uint unitId, int until)
+		{
+			ClearCooldown(unitId);
+			cooldownUntil[unitId] = until;
+			CooldownChecksum = unchecked(CooldownChecksum + RepairPadChecksum.Of([(int)unitId, until]));
+		}
+
+		void ClearCooldown(uint unitId)
+		{
+			if (cooldownUntil.Remove(unitId, out var until))
+				CooldownChecksum = unchecked(CooldownChecksum - RepairPadChecksum.Of([(int)unitId, until]));
+		}
+
 		// A unit may enqueue when it is not already queued and its re-queue cooldown (after a jam) has ended.
 		public bool CanEnqueue(uint unitId, int tick)
 		{
-			if (index.ContainsKey(unitId))
+			return !index.ContainsKey(unitId) && !IsSuspended(unitId, tick);
+		}
+
+		// The unit lost the pad and its waiting time (jam cooldown or stall) has not ended.
+		public bool IsSuspended(uint unitId, int tick) => cooldownUntil.TryGetValue(unitId, out var until) && tick < until;
+
+		// REPAIR-QUEUE-HUMAN-01: takes the pad from its holder, or passes over a waiter, until untilTick. The unit stays in the queue
+		// and counts as joined at untilTick.
+		public void Suspend(uint unitId, int untilTick)
+		{
+			if (!index.TryGetValue(unitId, out var e))
+				return;
+
+			SetCooldown(unitId, untilTick);
+			e.EnqueuedTick = untilTick;
+			if (e != active)
+				return;
+
+			active = null;
+			Release(e);
+			e.Slot = FreeSlot();
+		}
+
+		// Takes one unit out, holder or waiter, without judging anybody else. False = it was not queued.
+		public bool Remove(uint unitId)
+		{
+			if (!index.TryGetValue(unitId, out var e))
 				return false;
 
-			return !cooldownUntil.TryGetValue(unitId, out var until) || tick >= until;
+			Drop(entries.IndexOf(e));
+			return true;
 		}
 
 		// Adds a unit at the back. Footprint ledgers give it the lowest free wait slot.
@@ -93,7 +144,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (!CanEnqueue(unitId, tick))
 				return false;
 
-			var entry = new RepairQueueEntry { UnitId = unitId, EnqueuedTick = tick, DamageRank = damageRank };
+			var entry = new RepairQueueEntry { UnitId = unitId, EnqueuedTick = tick, DamageRank = damageRank, Sequence = nextSequence++ };
 			if (!Direct)
 				entry.Slot = FreeSlot();
 
@@ -106,22 +157,30 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public void ExpireCooldowns(int tick)
 		{
 			foreach (var key in cooldownUntil.Where(p => p.Value <= tick).Select(p => p.Key).ToList())
-				cooldownUntil.Remove(key);
+				ClearCooldown(key);
 		}
 
+		// The lowest free wait slot.
 		int FreeSlot()
 		{
-			var used = new HashSet<int>();
-			foreach (var e in entries)
-				if (e.Slot >= 0)
-					used.Add(e.Slot);
+			if (freeSlots.Count == 0)
+				return nextSlot++;
 
-			var slot = 0;
-			while (used.Contains(slot))
-				slot++;
-
+			var slot = freeSlots.Min;
+			freeSlots.Remove(slot);
 			return slot;
 		}
+
+		void ReturnSlot(RepairQueueEntry e)
+		{
+			if (e.Slot >= 0)
+				freeSlots.Add(e.Slot);
+
+			e.Slot = -1;
+		}
+
+		// The holder has made no progress for longer than the pad limit.
+		public bool IsJammed(int tick, int padLimitTicks) => active != null && tick - PadClock(active) > padLimitTicks;
 
 		// The pad holder reached the pad. Its clock restarts here, so the travel time is not charged against the pad limit.
 		public bool MarkOnPad(uint unitId, int tick)
@@ -156,9 +215,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					Drop(i, result.Gone);
 				else if (state == RepairUnitState.Cancelled)
 					Drop(i, result.Released);
-				else if (e == active && tick - PadClock(e) > padLimitTicks)
+				else if (e == active && IsJammed(tick, padLimitTicks))
 				{
-					cooldownUntil[e.UnitId] = tick + cooldownTicks;
+					SetCooldown(e.UnitId, tick + cooldownTicks);
 					Drop(i, result.Rejoin);
 				}
 			}
@@ -177,8 +236,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			RepairQueueEntry best = null;
 			foreach (var e in entries)
-				if (best == null || Better(e, best, tick, maxWaitTicks, etaOf))
+				if (!IsSuspended(e.UnitId, tick) && (best == null || Better(e, best, tick, maxWaitTicks, etaOf)))
 					best = e;
+
+			if (best == null)
+				return null;
 
 			Take(best, tick, maxWaitTicks);
 			return active;
@@ -195,7 +257,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			RepairQueueEntry candidate = null;
 			foreach (var e in entries)
-				if (e != active && (candidate == null || Better(e, candidate, tick, maxWaitTicks, etaOf)))
+				if (e != active && !IsSuspended(e.UnitId, tick) && (candidate == null || Better(e, candidate, tick, maxWaitTicks, etaOf)))
 					candidate = e;
 
 			if (candidate == null)
@@ -210,6 +272,43 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			Release(displaced);
 			displaced.Slot = FreeSlot();
 			return true;
+		}
+
+		// Everybody in the order in which they would get the pad now: the holder, the waiters by the rule above, then the suspended ones.
+		// For the display; changes nothing.
+		public List<RepairQueueEntry> InOrder(int tick, int maxWaitTicks, Func<RepairQueueEntry, int> etaOf)
+		{
+			var order = new List<RepairQueueEntry>(entries);
+			order.Sort((a, b) => Compare(a, b, tick, maxWaitTicks, etaOf));
+			return order;
+		}
+
+		// The place of one unit in that order, without sorting. 0: not in the queue.
+		public int PlaceOf(uint unitId, int tick, int maxWaitTicks, Func<RepairQueueEntry, int> etaOf)
+		{
+			if (!index.TryGetValue(unitId, out var entry))
+				return 0;
+
+			var place = 1;
+			foreach (var other in entries)
+				if (other != entry && Compare(other, entry, tick, maxWaitTicks, etaOf) < 0)
+					place++;
+
+			return place;
+		}
+
+		int Compare(RepairQueueEntry a, RepairQueueEntry b, int tick, int maxWaitTicks, Func<RepairQueueEntry, int> etaOf)
+		{
+			int Group(RepairQueueEntry e) => e == active ? 0 : IsSuspended(e.UnitId, tick) ? 2 : 1;
+
+			var group = Group(a).CompareTo(Group(b));
+			if (group != 0)
+				return group;
+
+			if (Better(a, b, tick, maxWaitTicks, etaOf))
+				return -1;
+
+			return Better(b, a, tick, maxWaitTicks, etaOf) ? 1 : a.Sequence.CompareTo(b.Sequence);
 		}
 
 		static bool Better(RepairQueueEntry a, RepairQueueEntry b, int tick, int maxWaitTicks, Func<RepairQueueEntry, int> etaOf)
@@ -238,7 +337,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		void Take(RepairQueueEntry e, int tick, int maxWaitTicks)
 		{
 			active = e;
-			e.Slot = -1; // the pad is not a wait slot; the slot is free again
+			ReturnSlot(e); // the pad is not a wait slot; the slot is free again
 			e.PromotedTick = tick;
 			e.ProgressTick = tick;
 			e.OnPad = false;
@@ -260,19 +359,27 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			entries.Clear();
 			index.Clear();
 			cooldownUntil.Clear();
+			CooldownChecksum = 0;
+			freeSlots.Clear();
+			nextSlot = 0;
 			active = null;
 			return ids;
 		}
 
 		void Drop(int i, List<uint> into)
 		{
+			into.Add(entries[i].UnitId);
+			Drop(i);
+		}
+
+		void Drop(int i)
+		{
 			var e = entries[i];
 			entries.RemoveAt(i);
 			index.Remove(e.UnitId);
+			ReturnSlot(e);
 			if (e == active)
 				active = null;
-
-			into.Add(e.UnitId);
 		}
 	}
 

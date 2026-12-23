@@ -1969,12 +1969,26 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var spawnPoint = WPos.Zero;
 			if (Info.UseCoalitionPlan)
 			{
-				var ownMobileArmy = ownLiveActors.Where(IsCombatUnit).ToArray();
-				if (ownMobileArmy.Length > 0)
-					armyCentroid = new WPos(
-						(int)(ownMobileArmy.Sum(a => (long)a.CenterPosition.X) / ownMobileArmy.Length),
-						(int)(ownMobileArmy.Sum(a => (long)a.CenterPosition.Y) / ownMobileArmy.Length),
-						(int)(ownMobileArmy.Sum(a => (long)a.CenterPosition.Z) / ownMobileArmy.Length));
+				long sx = 0, sy = 0, sz = 0;
+				var mobileCount = 0;
+				foreach (var mobile in ownLiveActors)
+				{
+					if (!IsCombatUnit(mobile))
+						continue;
+
+					var center = mobile.CenterPosition;
+					checked
+					{
+						sx += center.X;
+						sy += center.Y;
+						sz += center.Z;
+					}
+
+					mobileCount++;
+				}
+
+				if (mobileCount > 0)
+					armyCentroid = new WPos((int)(sx / mobileCount), (int)(sy / mobileCount), (int)(sz / mobileCount));
 
 				expansionAssist = player.PlayerActor.TraitsImplementing<IBotExpansionAssistProvider>()
 					.FirstEnabledTraitOrDefault()?.ExpansionAssistTarget ?? WPos.Zero;

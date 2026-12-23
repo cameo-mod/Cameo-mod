@@ -15,7 +15,7 @@ LIVE_WEAPON = 'ra1_soviets_katyusha_v1rocketsthermobaric'
 class LookupOwnedNamesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.before = json.loads((ROOT / 'tools/tests/fixtures/test_lookup_owned_names_20260910.json').read_text())
+        cls.before = json.loads((ROOT / 'tools/tests/fixtures/test_lookup_owned_names_20260910_build2_l3.json').read_text())
         cls.rules = Ruleset(ROOT)
         cls.mapping = {old: new for route in cls.before['routes'].values() for old, new in route.items()}
         cls.reverse = {new: old for old, new in cls.mapping.items()}

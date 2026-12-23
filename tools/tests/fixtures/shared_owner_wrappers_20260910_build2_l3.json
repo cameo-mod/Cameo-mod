@@ -1,0 +1,882 @@
+{
+  "source_commit": "6278225df00c0aa0356961036c44670847321027",
+  "routes": {
+    "td_gdi_grenadier": {
+      "Grenade": "td_gdi_grenadier_grenade"
+    },
+    "td_gdi_rocketsoldier": {
+      "Rockets": "td_gdi_rocketsoldier_rockets",
+      "RocketsAMT": "td_gdi_rocketsoldier_rocketsamt"
+    },
+    "td_gdi_apc": {
+      "APCGun": "td_gdi_apc_apcgun"
+    },
+    "td_gdi_battletank": {
+      "120mm": "td_gdi_battletank_120mm"
+    },
+    "td_gdi_mlrs": {
+      "227mm": "td_gdi_mlrs_227mm"
+    },
+    "td_gdi_assaultapc": {
+      "MachineGunHumvee2": "td_gdi_assaultapc_machinegunhumvee2",
+      "MachineGunHumvee2_AA": "td_gdi_assaultapc_machinegunhumvee2_AA",
+      "MachineGunHumvee2AP": "td_gdi_assaultapc_machinegunhumvee2ap",
+      "MachineGunHumvee2AP_AA": "td_gdi_assaultapc_machinegunhumvee2ap_AA"
+    },
+    "td_gdi_humveemkii": {
+      "MachineGunHumvee2": "td_gdi_humveemkii_machinegunhumvee2",
+      "MachineGunHumvee2AP": "td_gdi_humveemkii_machinegunhumvee2ap",
+      "MachineGunHumvee2_AA": "td_gdi_humveemkii_machinegunhumvee2_AA",
+      "MachineGunHumvee2AP_AA": "td_gdi_humveemkii_machinegunhumvee2ap_AA"
+    },
+    "td_gdi_missileboat": {
+      "DepthCharge": "td_gdi_missileboat_depthcharge"
+    },
+    "td_nod_samsite": {
+      "Dragon": "td_nod_samsite_dragon"
+    },
+    "td_nod_rocketsoldier": {
+      "Rockets": "td_nod_rocketsoldier_rockets"
+    },
+    "td_nod_flamethrower": {
+      "Flamethrower": "td_nod_flamethrower_flamethrower"
+    },
+    "td_nod_chemicalwarrior": {
+      "Chemspray": "td_nod_chemicalwarrior_chemspray"
+    },
+    "td_nod_commando": {
+      "td_gdi_commando_sniper": "td_nod_commando_td_gdi_commando_sniper"
+    },
+    "td_nod_artillery": {
+      "ArtilleryShell": "td_nod_artillery_artilleryshell"
+    },
+    "td_nod_flametank": {
+      "BigFlamer": "td_nod_flametank_bigflamer"
+    },
+    "td_nod_buggy": {
+      "MachineGun": "td_nod_buggy_machinegun"
+    },
+    "td_nod_ssmlauncher": {
+      "HonestJohn": "td_nod_ssmlauncher_honestjohn"
+    },
+    "td_nod_ballisticmissilesubmarine": {
+      "HonestJohn": "td_nod_ballisticmissilesubmarine_honestjohn"
+    },
+    "ra1_allies_rocketsoldier": {
+      "RocketsRA": "ra1_allies_alliedrocketsoldier_rocketsra"
+    },
+    "ra1_allies_cargoplanebomber": {
+      "ParaBomb": "ra1_allies_cargoplanebomber_parabomb"
+    },
+    "ra1_allies_gunboat": {
+      "DepthCharge": "ra1_allies_gunboat_depthcharge",
+      "DepthChargeCryo": "ra1_allies_gunboat_depthchargecryo"
+    },
+    "ra1_allies_destroyer": {
+      "DepthCharge": "ra1_allies_destroyer_depthcharge",
+      "DepthChargeCryo": "ra1_allies_destroyer_depthchargecryo"
+    },
+    "ra1_allies_cruiser": {
+      "8Inch": "ra1_allies_cruiser_8inch"
+    },
+    "ra1_soviets_missilesubmarine": {
+      "227mm": "ra1_soviets_missilesubmarine_227mm"
+    },
+    "ra1_soviets_hindattackhelicopter": {
+      "HindMissiles": "ra1_soviets_hindattackhelicopter_hindmissiles",
+      "ChainGun": "ra1_soviets_hindattackhelicopter_chaingun",
+      "IncendiaryChainGun": "ra1_soviets_hindattackhelicopter_incendiarychaingun"
+    },
+    "ra1_soviets_kamovattackhelicopter": {
+      "HindMissiles": "ra1_soviets_kamovattackhelicopter_hindmissiles",
+      "ChainGun": "ra1_soviets_kamovattackhelicopter_chaingun",
+      "IncendiaryChainGun": "ra1_soviets_kamovattackhelicopter_incendiarychaingun"
+    },
+    "ra1_soviets_supersonicnuclearbomber": {
+      "ParaBombNuke": "ra1_soviets_supersonicnuclearbomber_parabombnuke"
+    },
+    "ra1_soviets_teslacoil": {
+      "TeslaZap": "ra1_soviets_teslacoil_teslazap"
+    },
+    "ra1_soviets_rocketsoldier": {
+      "RocketsRA": "ra1_soviets_rocketsoldier_rocketsra"
+    },
+    "ra1_soviets_dragunovantimaterialsniper": {
+      "DragunovSniper": "ra1_soviets_dragunovantimaterialsniper_dragunovsniper"
+    },
+    "ra1_soviets_shocktrooper": {
+      "PortaTesla": "ra1_soviets_shocktrooper_portatesla"
+    },
+    "ra1_soviets_v2rocketlauncher": {
+      "SCUD": "ra1_soviets_v2rocketlauncher_scud"
+    },
+    "ra1_soviets_heavytank": {
+      "105mm": "ra1_soviets_heavytank_105mm"
+    },
+    "ra1_soviets_gorynychtank": {
+      "BigFlamer": "ra1_soviets_gorynychtank_bigflamer"
+    },
+    "ra1_soviets_mammothtank": {
+      "ra120mm": "ra1_soviets_mammothtank_ra120mm",
+      "ra120mmThermobaric": "ra1_soviets_mammothtank_ra120mmthermobaric",
+      "MammothTusk": "ra1_soviets_mammothtank_mammothtusk",
+      "MammothTuskTesla": "ra1_soviets_mammothtank_mammothtusktesla",
+      "MammothTuskThermobaric": "ra1_soviets_mammothtank_mammothtuskthermobaric"
+    },
+    "ra1_soviets_teslatank": {
+      "TTankZap": "ra1_soviets_teslatank_ttankzap"
+    },
+    "ra1_allies_sniper": {
+      "LightSniper": "ra1_allies_alliedsniper_lightsniper"
+    },
+    "ra1_allies_lighttank": {
+      "25mm": "ra1_allies_alliedlighttank_25mm"
+    },
+    "ra1_allies_artillery": {
+      "155mm": "ra1_allies_alliedartillery_155mm",
+      "155mmCryo": "ra1_allies_alliedartillery_155mmcryo"
+    }
+  },
+  "all_weapon_hashes": {
+    "Grenade": "d186450aad99e4fe8fc5e34fe3a8c118bb662a59359c24a4e8331da0639bd3c6",
+    "Rockets": "add92f7f9f2bc72d6f9239e278e6e424f991e472dfbd57df71469e7c646d44a1",
+    "RocketsAMT": "aef13f183852347c1e66c0fee2135417ba095c0607c85ae9af577fa1551ee81e",
+    "APCGun": "18c7073fc369b21ad70916bd3caeeebb401b6f5d8e7b9c5f3e3176ac6edaf85b",
+    "120mm": "1a3db1047943b05d56c290ebafbedb10311315670f273242e6192f92b81f459c",
+    "227mm": "e79009705787f53f544ca75ef304dfb85fee9cce1d7e54cb56ba99ab48a85291",
+    "MachineGunHumvee2": "6265c637fd6d28ab2edaa52848c3f8aca4fba35c639d3be0519d863c6cb4e2eb",
+    "MachineGunHumvee2_AA": "e2d973c82570a6ec36ef402cba88ef21be4f9e305913f575720638e518cd2e5a",
+    "MachineGunHumvee2AP": "60f5d7e1c87f8b1cfdba1612aed5f91839023dffecc9bf5706c3089fcec69bab",
+    "MachineGunHumvee2AP_AA": "82822edc83d40a77bd5263e9c437ec60826400eb678832afef3d431b46be6f22",
+    "DepthCharge": "ad0743198f63b7a6934a890d5d61bc8678ee127b87454b6f68003a400b83cebc",
+    "Dragon": "3f7f581f80dbb9a64c7ec7431b7e6b0d3c31ffcc6b4b8dea2c4c65c659ca3621",
+    "Flamethrower": "cda2b6f1ce4ca91d4cb342bee667cdddf33d98ff4856927b6ccfb09d7cae94eb",
+    "Chemspray": "bab8c123b96e8bba194a748f10404dc7a723e73b9667dbba6aaeb65b4e27488a",
+    "td_gdi_commando_sniper": "e79ff1b26c3972981da90dedcfd341c8ae10d62d3b12949977bea76038aa4970",
+    "ArtilleryShell": "66827d10b4ac84b4bc30c14461c4746ca23dfbbf8d69f44c936324673fcdd669",
+    "BigFlamer": "0cc0312f2a2c50c36c864833c2065f6caf22b426180635ad1b99246eea79b487",
+    "MachineGun": "c52cf00fe31b3e67e87200948f238f5a2bc82b6a33dee6d8e1fa245aa5f543da",
+    "HonestJohn": "666fb81ac3a7efb13b3e11084e4eb48b9232b0a75a8edac20f2b6e8a33e2d1be",
+    "RocketsRA": "e4103eccb62c0af5827bbe569dc1615060f49846ad03321474394374ff901598",
+    "ParaBomb": "7d330eaa6eebd00d158d52dc2dfd06064b9f4633385c3d18dbcbfe27332e531f",
+    "DepthChargeCryo": "2fb54d77f8ecce1fe39899dcaf62ba7a8902e602eabd487a5312b84d9cc54697",
+    "8Inch": "9a7eb690936f0abdf7ca3d43848c4d1a4a6aa9f43dbe9a4407547d041ca767a4",
+    "HindMissiles": "caeb5ae500b6e49e732045e5d3cf75bc491fe8aae8c0ef947129a526c49d9c61",
+    "ChainGun": "54c5726e4dd569bde38acaded3bccf115da2d11482102ec964358b30510eacc4",
+    "IncendiaryChainGun": "c894338d23071cabd8fff6cdfc7d10293dba71386e13c9a27d88ac029b338cba",
+    "ParaBombNuke": "7b954230b028f5958c90c7afc27e8b6594321bd8937885983e4ce6beed4013cd",
+    "TeslaZap": "9d6501f910d07f1eb6b7d775adb82e045c22bc9b6f7ceda31496d6007aa29b3c",
+    "DragunovSniper": "2b8287556152643f3746b0ab4eaaf0d5a994f4e4bb9aa155527157a07c934bc9",
+    "PortaTesla": "c584d785f12bc3ff9b92469266f28d429a5ece86df5d7fcb6fa02a9963b181b6",
+    "SCUD": "75b687164c325130540889d60ec2df69b673c3302f3ed837a04f008c70f57fb1",
+    "105mm": "a450f4adec081e25f2071ddc2daab1dd4c0d7e8f223663d1d2dadaf0cfa7ca19",
+    "ra120mm": "bc2a1cb41734e27907b64fa29ec0ac7878557e76837bf8a9678420a11cca50b1",
+    "ra120mmThermobaric": "6a0132dd7ae5b81ece37317601958a8165a859d724d8f55d774c1241ff1773b2",
+    "MammothTusk": "a467dabcf6758429a45e34f7cdd355e07ab0b89c36633d409cf9d0d512723b5a",
+    "MammothTuskTesla": "595fcb7d503bb8f4896d08c6c2d17bcc782119019386c6af393249d6702eae3a",
+    "MammothTuskThermobaric": "cc109ad54abef2faf598d331cbba27a5970e68826c54e8e6b9e9e136e3524018",
+    "TTankZap": "90f625b11fa2a0964cfced1c5882bb08074d97949b3a8425c62666e9fd19885c",
+    "LightSniper": "cc790e498835574a1f176a8f8a2ae7fc2ce7f28bb1e099ecb3993816eb03af94",
+    "25mm": "7ec3d52b4a3fb9cecfa39c81d7942936f2b5f6e542ac28a475e05c87b0a382f3",
+    "155mm": "c4eb4a08269dcaf128986dc70762cc47fa733fa65672dcd12763a0c89a24a298",
+    "155mmCryo": "df81500bdde7f7a3c694a867bdc8c1d1daf4b9cebe454dde3438d7cd687f9f29"
+  },
+  "resolved_ordered_hashes": {
+    "Grenade": "6592a360d1b3fc80fa72cd790116d9090bfa14c7e54efb256179c5f18f73e91c",
+    "Rockets": "d03be10ebd5119c878fc242d2dce6b78535e18cc29248e515d8fd31b9301c4e2",
+    "RocketsAMT": "e655714bd8452c7a1c369178c5379a125339486882b428599dc417ea7a32b0ef",
+    "APCGun": "b2422705d2fa8f7748685f79ebe3d88af871d194d1b8df58cb29b8991448d640",
+    "120mm": "f3fbcafc30ae87fc707dadabe59508f3ed43883dc08e2c715be00b9ed87531d7",
+    "227mm": "c39150b5a50e9bb71422c9044eed34b9f1c260625be973a2c2ea1e7a04ec2444",
+    "MachineGunHumvee2": "498fb84fc245524e9cf8da494d8864fb61eccb382c14eb727460ed8d6c3edc72",
+    "MachineGunHumvee2_AA": "4e9a5e969c393eac2894bf458bfb59eb92b98f409b453dbd4933230a02b0f9c5",
+    "MachineGunHumvee2AP": "8b44569b65c5e81bdb5c3743f6ee1a1514410c3e9be291f2e0d4ab94e4b83e62",
+    "MachineGunHumvee2AP_AA": "d82226866099034db11fd2dccac11298f66a0db91fcd8b93df7cb4fbcb14440e",
+    "DepthCharge": "89f96bdbf1a00d61d78af8626bfccfd6b7fc30b739b7dbbba09cf9b29ded87e9",
+    "Dragon": "980c3c210ba43a803cef4cfa74f8f9e1696894b259988cc1cf7580bc73053b3d",
+    "Flamethrower": "e74f51e0bf173ce8430348ee4fd8bd75e3c5d828c6ca55c4f8425de08e63704c",
+    "Chemspray": "7e93dbc49625609eaf047ab7dff729478ed8a09cff15d83715f3b0ae5c6372b7",
+    "td_gdi_commando_sniper": "fe742ba296ee60f0000db423b753bae3c9efcf4da00ef11541c4d8952c5a2bbd",
+    "ArtilleryShell": "09fafb0099f3019bf82ed97ce69c216ecdf3aeae42fa9429b8786d77754bf2cd",
+    "BigFlamer": "9604a1f9fc159ffe271d62768352549a3bab911d70eb8a2068e5baf500bf5238",
+    "MachineGun": "46bacae1ce11e15d10824ba6e86fa6cccb2b141154c57e097558a10109a53817",
+    "HonestJohn": "fb1d7bfce1a7773b03dc438adbe83a9347ec4eec9b149f286135f83d874e6fdf",
+    "RocketsRA": "4ccd98e576b4df4eaa354670df4cc1bc4e26289d115346e6af7cabf0cc9047bb",
+    "ParaBomb": "509b41ac680c73dbf1b6d6bf4bb52a12366f9ee6810f15c0a9336e8a84fd7da7",
+    "DepthChargeCryo": "bce42a4b2773dbc65f5d60142611a3a5265dfa930763d7467e62ab9e7f262ba0",
+    "8Inch": "f026ab697d5ce7057b73a3a3f9cbfa309da6a3ca22e66e992ec267cbdfb6a77f",
+    "HindMissiles": "22984717d1f24402b8dc28c36cf5b3bd479ed9f7ea176907b6c762c0dc05804e",
+    "ChainGun": "95386f0972f49215dd27db9873d1ccca00101ca49ef81d7be1fb20755e3f30bc",
+    "IncendiaryChainGun": "2bf39e07e759b5efec02d5ae8380e042ae18734c4b2ace5f33aa7a782c220f71",
+    "ParaBombNuke": "ff4bd111965768bf1fba3a42b2485c8b2b7dd9642906f0c7f4c526ad447d9a56",
+    "TeslaZap": "098b79d3bb2ef0910bbc778e2f1f8363810f4b0d60ea78fc9fbc1187132c8914",
+    "DragunovSniper": "578f92104faf9ed98afd2865e5c2efd4e9678d4399448f588843a63d4d05f9f8",
+    "PortaTesla": "40710df5501655c45c75b9aa39ebccba210336d007e9ed98162705ca132e50bc",
+    "SCUD": "94f5b8c02beb1d6244c7abba6dd32b99971b6f90947b46102ca3af3e986fc8e3",
+    "105mm": "969d1ce80acf36f39b3fd1f6e60139a3c759df0b86b32866b6e1822de27001f3",
+    "ra120mm": "fa6271f6d5e71ed1550e79b0db67cc8957d68ab26ec818c9ed01e668d2dc62e5",
+    "ra120mmThermobaric": "3278f46020ad9c4f965e0ef5659ab2dac832bae9166a159aee1226f21bc65fce",
+    "MammothTusk": "7617e9923fe7909482d16513e98fc4a8734f1161a28142ed5ccc85b48a4061cc",
+    "MammothTuskTesla": "b95542048c8735963cbe35ae1fc37c851c1b156643bb071e8ce0a2432b53f5dc",
+    "MammothTuskThermobaric": "4c40d8c588d3ede9b4577e248e88baafbc22d79b86c1ba226a231606f2838315",
+    "TTankZap": "dbe4daebd9b5321cb88da4e2e8b52be9de88a4293ff956f0785c738ece388b4d",
+    "LightSniper": "b0d2d9448e95b664d56c0c04abe9d0f4bf36cc67a8eec267ef508ea4de10d997",
+    "25mm": "bc0d5eb5731d16ef065a6ba88e967e21fda40408057d1b411a95ac7b96399508",
+    "155mm": "32467d3693fa6b9c177d617ae019756b285d5349ccd56e260bbfc03e28770ad5",
+    "155mmCryo": "1b7506209990bc0ef05e7a418558cc7132682f74cf280bb555e6a37f0c3e3c46"
+  },
+  "all_actor_hashes": {
+    "td_gdi_grenadier": "d3479f4661eff3cd5fd2f476990bed2c491ad6c508d0e5cca08feece9f16b9c2",
+    "td_gdi_rocketsoldier": "99a348e103a1ed3f970ccbf11028f961cc8fe0b6db9c6703b376d54fa850c120",
+    "td_gdi_apc": "be3f22c0a84849f35bde05b8e1c13849c7917053fc06ffa7af6cca72ca0ac422",
+    "td_gdi_battletank": "e134404042e7ee159fca1f01fb106216e3b15d58a7b9773d263f450ced1fc40d",
+    "td_gdi_mlrs": "fb2d5bbc740267c67a507768df2b27aa875c37933b6faf6715c504366fc043e8",
+    "td_gdi_assaultapc": "55d362c6ea38681ca5296ba588550d137b9b1796f4c5e62da44c3693aac0852d",
+    "td_gdi_humveemkii": "f450dde8538b0a5f20e3da42f71b8ca4cc6e48a6ef2ce87394fc7d2a2938c6b4",
+    "td_gdi_missileboat": "e7c94b85805e8afc2f972fb501afc45e79a59bbd1acb7b20d38c1b685f80deba",
+    "td_nod_samsite": "d0b9c9eb016f882fd8cfaa19ca95392f6e8cd793be6299d0feab63dd1c8baa8b",
+    "td_nod_rocketsoldier": "b73df9ade55ad09add518d583a58ec5f34385acdb4bf9319c00778e60171e98d",
+    "td_nod_flamethrower": "587e38e7a45be356d8bb262d1d73462d40b0a20326fe0089dda06af807daa4dc",
+    "td_nod_chemicalwarrior": "369a9e5a5bf55d1fb44b24133efc160b68ef571b52450830403eaaaf6b724aaf",
+    "td_nod_commando": "f0265613dd54166071eb2f6bafbc9d6a31bb9fcb458f9a5d67291671b0b00727",
+    "td_nod_artillery": "39f07d15c01d20c4f0547b837437a4f9f75feadefbc8d9641a4b9a57f9101348",
+    "td_nod_flametank": "cba854c1768046881fd31cc5d4e969bd429c698d107fa043b9882b0c30d7ad7d",
+    "td_nod_buggy": "45f49ca0a38f034f7b701af8f0d6af5e608e98e27553a76ef4473a29bacbe391",
+    "td_nod_ssmlauncher": "0d279c51f5d2072412d0e1ef7d900926c452d75aa00ba0e84da52e0446b86e5b",
+    "td_nod_ballisticmissilesubmarine": "d7932935a96d32173f0ca03c1608ea9e46a7ee090ba55dbf92975bfdc2608bc8",
+    "ra1_allies_rocketsoldier": "c10e96f3fed7c8cd3cba112310714bfbeda319c9b14a4ac6fbdeb3f01ecaefd5",
+    "ra1_allies_cargoplanebomber": "59529e75530a77a375f11bc37c9e96287c6d952ae049c1c5d6a2b2405d108d90",
+    "ra1_allies_gunboat": "e9e5ce329dd1a6652ebd186f20c2787b06c06125f11171de3d457d401d3f3def",
+    "ra1_allies_destroyer": "52e46e68a40709ae3e9397526a2d82baf7b461394c4e748331ceb3a41765568b",
+    "ra1_allies_cruiser": "dcd090b23f54e320bf76f7af6c82ac8751cc1dfde652d074a03e82f404f801b7",
+    "ra1_soviets_missilesubmarine": "c7f479f4263dfaa38791592a6dd4c4fee4a738af6b50b76166a2c24022485e77",
+    "ra1_soviets_hindattackhelicopter": "54c23a154da69642b609c74ace5ad64eb53b004db3d5413cd2fbacd4fd9af91b",
+    "ra1_soviets_kamovattackhelicopter": "cbf179786b0d8e60c7490e09d7f8f58b6a41450b25a0d42bcd09b6d33ec4af0c",
+    "ra1_soviets_supersonicnuclearbomber": "686a21ffe0127aa5073b442778dff4ef560300ab9ff3d1d6e0af4115ddd9a259",
+    "ra1_soviets_teslacoil": "506f1dfcd4c28fa16ad70e53286ec257193a30a560800ec378348aaf8a553d62",
+    "ra1_soviets_rocketsoldier": "80c5ac2324208d5411055d5c52f1f834f1a30c8c1fe170d4dee9d6fbc3ac4ff9",
+    "ra1_soviets_dragunovantimaterialsniper": "604fa679ebf34c4de66fa8edabb3124a4c82daa336d3b7f69b66144f76f0ee52",
+    "ra1_soviets_shocktrooper": "243f7eb2385171d64f5da41b85abb5d4bd509cca7355fbe6f4cdb815d95cfe5f",
+    "ra1_soviets_v2rocketlauncher": "3bcd54cf76dece0a2dc8e46f113750f66217460d073583bcf452d54687cc2664",
+    "ra1_soviets_heavytank": "238fef479547a0602abf1a0b273f807021b31a0bb89e4dbd9214f36d3e541f78",
+    "ra1_soviets_gorynychtank": "4863b66d901566e0445979347399d9235b66a99884237846bb0e7e9669700054",
+    "ra1_soviets_mammothtank": "777ed14e70342015cbcbe1d1dda49b854417b153dc2371388d672f35ece2da20",
+    "ra1_soviets_teslatank": "a0fecb1db34b98110c533555d14492e90797aee4954b24315d3510dc067baf6a",
+    "ra1_allies_sniper": "071fb53e045e8fab1899c7999f9b36464f8925f2cfbc37ea5577b74468a346fa",
+    "ra1_allies_lighttank": "795a5614decf96f5af067abfba302158f4772389fe7d40532e89954212edf81f",
+    "ra1_allies_artillery": "72788a5b536e9a1514f12e99b0b33a94a2cb9dd76adc9fb3a26fe09767e7e719"
+  },
+  "class_contracts": {
+    "Grenade": [
+      0.75,
+      "template"
+    ],
+    "Rockets": [
+      0.75,
+      "template"
+    ],
+    "RocketsAMT": [
+      0.75,
+      "template"
+    ],
+    "APCGun": [
+      null,
+      "none"
+    ],
+    "120mm": [
+      1.0,
+      "template"
+    ],
+    "227mm": [
+      1.0,
+      "template"
+    ],
+    "MachineGunHumvee2": [
+      0.75,
+      "template"
+    ],
+    "MachineGunHumvee2_AA": [
+      0.75,
+      "template"
+    ],
+    "MachineGunHumvee2AP": [
+      1.0,
+      "template"
+    ],
+    "MachineGunHumvee2AP_AA": [
+      1.0,
+      "template"
+    ],
+    "DepthCharge": [
+      0.75,
+      "template"
+    ],
+    "Dragon": [
+      1.25,
+      "template"
+    ],
+    "Flamethrower": [
+      0.75,
+      "template"
+    ],
+    "Chemspray": [
+      0.75,
+      "template"
+    ],
+    "td_gdi_commando_sniper": [
+      0.75,
+      "template"
+    ],
+    "ArtilleryShell": [
+      0.875,
+      "template"
+    ],
+    "BigFlamer": [
+      1.0,
+      "template"
+    ],
+    "MachineGun": [
+      0.75,
+      "template"
+    ],
+    "HonestJohn": [
+      1.25,
+      "template"
+    ],
+    "RocketsRA": [
+      1.0,
+      "template"
+    ],
+    "ParaBomb": [
+      1.25,
+      "template"
+    ],
+    "DepthChargeCryo": [
+      0.75,
+      "template"
+    ],
+    "8Inch": [
+      1.25,
+      "template"
+    ],
+    "HindMissiles": [
+      1.0,
+      "template"
+    ],
+    "ChainGun": [
+      1.0,
+      "template"
+    ],
+    "IncendiaryChainGun": [
+      1.0,
+      "template"
+    ],
+    "ParaBombNuke": [
+      1.5,
+      "template"
+    ],
+    "TeslaZap": [
+      1.25,
+      "template"
+    ],
+    "DragunovSniper": [
+      1.25,
+      "template"
+    ],
+    "PortaTesla": [
+      1.25,
+      "template"
+    ],
+    "SCUD": [
+      1.25,
+      "template"
+    ],
+    "105mm": [
+      1.0,
+      "template"
+    ],
+    "ra120mm": [
+      1.25,
+      "template"
+    ],
+    "ra120mmThermobaric": [
+      1.25,
+      "template"
+    ],
+    "MammothTusk": [
+      1.25,
+      "template"
+    ],
+    "MammothTuskTesla": [
+      1.25,
+      "template"
+    ],
+    "MammothTuskThermobaric": [
+      1.25,
+      "template"
+    ],
+    "TTankZap": [
+      1.25,
+      "template"
+    ],
+    "LightSniper": [
+      0.75,
+      "template"
+    ],
+    "25mm": [
+      1.0,
+      "template"
+    ],
+    "155mm": [
+      1.25,
+      "template"
+    ],
+    "155mmCryo": [
+      1.25,
+      "template"
+    ]
+  },
+  "colorpicker_before_hash": "59fce58dc4b2a109f00adb41adae4ca0e3a24c09677fe81c1cd84bfac65c2d65",
+  "materialized_wrappers": {
+    "td_gdi_grenadier_grenade": {
+      "resolved": "55092b248794ff049c708e901a4495d906b4e3dca4d217dfc37aee7062ce44a8",
+      "ordered": "9c212ee555b1781c8ea53a003d58299954c14c8c07c2bad29ec14e1c85f801d9",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "td_gdi_rocketsoldier_rockets": {
+      "resolved": "a5b0535ce2a559b7e9ec08d9f27f5ebae86ddb54742b4066a149ab1e4fe86d36",
+      "ordered": "52fbd029bbeaed4e1469840beffe37b3d913d8806bea28ecf6e4b72dfad91d52",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "td_gdi_rocketsoldier_rocketsamt": {
+      "resolved": "44b0ea0479f47fc5522d1736ce54d778a7b0628746a6359dbd4b0018f425607a",
+      "ordered": "1efcd7c0d259a75a1bb51c991ba05a2ca1e08fd40a8211f662c9695b21cb941f",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "td_gdi_battletank_120mm": {
+      "resolved": "7d4f62d8a38833bb0adcd8a649593fe0417bd3d7ee9397e624ea574a4079c92d",
+      "ordered": "b0062f18eebe4a647845d579d37f7d29ad9010574bbf26f07dca7131545da024",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "td_gdi_mlrs_227mm": {
+      "resolved": "664cced5a5eb238173c155fd60e7bf974aa2e22a53d7733d20f26c1d81294244",
+      "ordered": "f0b69a3bfb1de9fb4f553947e2249eac17b42976742ae1944f936e87be9fadad",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "td_gdi_assaultapc_machinegunhumvee2": {
+      "resolved": "6265c637fd6d28ab2edaa52848c3f8aca4fba35c639d3be0519d863c6cb4e2eb",
+      "ordered": "dbb5b2c322494a64c50cfe283f719ebe60375d6f2cf89e0f4de81cc15dbea61b",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "td_gdi_assaultapc_machinegunhumvee2_AA": {
+      "resolved": "e2d973c82570a6ec36ef402cba88ef21be4f9e305913f575720638e518cd2e5a",
+      "ordered": "04375a990e51d4a04e9782d4ab7d07e00298a7fe60cb3b1e44f700fc1f531d1c",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "td_gdi_assaultapc_machinegunhumvee2ap": {
+      "resolved": "60f5d7e1c87f8b1cfdba1612aed5f91839023dffecc9bf5706c3089fcec69bab",
+      "ordered": "616d5714a9cdff1fdc168cf50bf35b0c7efb64a38d0c54e6067347cf3cba6faf",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "td_gdi_assaultapc_machinegunhumvee2ap_AA": {
+      "resolved": "82822edc83d40a77bd5263e9c437ec60826400eb678832afef3d431b46be6f22",
+      "ordered": "d82226866099034db11fd2dccac11298f66a0db91fcd8b93df7cb4fbcb14440e",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "td_gdi_humveemkii_machinegunhumvee2": {
+      "resolved": "e50a492b7b5f169c3cb6c8114c2856a441d1655bbab7d63bab34674ff156f2ee",
+      "ordered": "b7576f6625fb28246a7e14925387dfa0689740551f642b9a036f27f44c5029ea",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "td_gdi_humveemkii_machinegunhumvee2ap": {
+      "resolved": "cd08c03e5cc27e6881cb15752a6143fdaa4978fb22fb6876c9f2e4bb5308ed09",
+      "ordered": "e4ceeb8de2a52ef87097dff568ebc09cf1090796e9cd38f94d8d270bfdb0f9d6",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "td_gdi_humveemkii_machinegunhumvee2_AA": {
+      "resolved": "db6e625a61cfec43ec4cee565296f9edffdc346a8baf08be61eb54b7e7727ab8",
+      "ordered": "882a672c6f53beaf3ed9eee7c1bdbe7824639d4cfc31503d3c38b2e3f3170ab1",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "td_gdi_humveemkii_machinegunhumvee2ap_AA": {
+      "resolved": "58829ba734554351c3555516081b3888a3611b999174734f5383027085b954f0",
+      "ordered": "c00b251754c7650681da4228ec22c746955266021e758719ee384889725fefee",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "td_gdi_missileboat_depthcharge": {
+      "resolved": "ad0743198f63b7a6934a890d5d61bc8678ee127b87454b6f68003a400b83cebc",
+      "ordered": "89f96bdbf1a00d61d78af8626bfccfd6b7fc30b739b7dbbba09cf9b29ded87e9",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "td_nod_samsite_dragon": {
+      "resolved": "9e794f734adf7140c91cbed12a6219b3362ebab5e22e244ed2de6ba1b34f3c25",
+      "ordered": "6954fb4517a40a6529dc4260a3fec4ab6877e85dde267a67e8ec251a5deeb3e7",
+      "class": [
+        1.25,
+        "template"
+      ]
+    },
+    "td_nod_rocketsoldier_rockets": {
+      "resolved": "dc83866a624eb3a026b6c23b9c0cbfc77057c3571efd2faed06b277f8bf609c0",
+      "ordered": "13d91b0ac628accd4850372428b91e7f1096583cde930626941c14fc01ce3ef9",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "td_nod_flamethrower_flamethrower": {
+      "resolved": "ab5ed2dab3604be82d92a27d88c98b560cff665670a51c39fd8d6ce12105d0c3",
+      "ordered": "c01123bd4b0476a3183a11245ecd7bdb7a0527608bba56b3e56266f06dee8fc3",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "td_nod_chemicalwarrior_chemspray": {
+      "resolved": "614ac202e9534bce5a3ed99aa3503d67c17f09f12726eb855aeca1fc309867a8",
+      "ordered": "8163a73fbe52bd7360f36186e84c12c8a242587b373c8a1581920d01a5469b38",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "td_nod_commando_td_gdi_commando_sniper": {
+      "resolved": "e79ff1b26c3972981da90dedcfd341c8ae10d62d3b12949977bea76038aa4970",
+      "ordered": "fe742ba296ee60f0000db423b753bae3c9efcf4da00ef11541c4d8952c5a2bbd",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "td_nod_artillery_artilleryshell": {
+      "resolved": "90b4168486a7ed7690e10c967b2c2dcdc3bc85da1156e821a43bc53bd09a87be",
+      "ordered": "69c54aab99c5b47c6c3587757cf09823255635deb87855ad1d262cfa48feb23c",
+      "class": [
+        0.875,
+        "template"
+      ]
+    },
+    "td_nod_flametank_bigflamer": {
+      "resolved": "3ada1c0646cc9c2e4e0644352b0dc1d27cf74da7781c8df61784d35c5c506fce",
+      "ordered": "dc1982af5372d76b10b2254f5fa8c6b47889388ac64e9e8f5c9b27ca76c0469c",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "td_nod_buggy_machinegun": {
+      "resolved": "e5118273ae45d0279a30f246247fd56fbd9b1932a6694097947e9fe781e111ff",
+      "ordered": "25c6a4b858f8b010d33c93b32690cc69727e1c0686d48b01e52a171019b385c1",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "td_nod_ssmlauncher_honestjohn": {
+      "resolved": "d8096681849b2328a9f1b5a8bb4c819bc58696b3ecae459aa52038286a3d0b6f",
+      "ordered": "589159f6b80dec6059cdedf33bedb163ae10bc5383362cad73ad0510c727ac11",
+      "class": [
+        1.25,
+        "template"
+      ]
+    },
+    "td_nod_ballisticmissilesubmarine_honestjohn": {
+      "resolved": "b0098d9b669199d8908700cca9199281b0032c6dea8b1f161e69dc93b6e14554",
+      "ordered": "1876d572ea646911b9a46d34952f041b963b28a9b3efd5a6ff30e99a4ad46d38",
+      "class": [
+        1.25,
+        "template"
+      ]
+    },
+    "ra1_allies_alliedrocketsoldier_rocketsra": {
+      "resolved": "eaa48f9f2cdd22063f18df4fa411e130c5f5049d2508040f68e492d179937edf",
+      "ordered": "948889728d5caee220407414b94d831c346dad83b791c5a67b422fca0bec73c5",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "ra1_allies_cargoplanebomber_parabomb": {
+      "resolved": "7d330eaa6eebd00d158d52dc2dfd06064b9f4633385c3d18dbcbfe27332e531f",
+      "ordered": "509b41ac680c73dbf1b6d6bf4bb52a12366f9ee6810f15c0a9336e8a84fd7da7",
+      "class": [
+        1.25,
+        "template"
+      ]
+    },
+    "ra1_allies_gunboat_depthcharge": {
+      "resolved": "ad0743198f63b7a6934a890d5d61bc8678ee127b87454b6f68003a400b83cebc",
+      "ordered": "89f96bdbf1a00d61d78af8626bfccfd6b7fc30b739b7dbbba09cf9b29ded87e9",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "ra1_allies_gunboat_depthchargecryo": {
+      "resolved": "2fb54d77f8ecce1fe39899dcaf62ba7a8902e602eabd487a5312b84d9cc54697",
+      "ordered": "bce42a4b2773dbc65f5d60142611a3a5265dfa930763d7467e62ab9e7f262ba0",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "ra1_allies_destroyer_depthcharge": {
+      "resolved": "ad0743198f63b7a6934a890d5d61bc8678ee127b87454b6f68003a400b83cebc",
+      "ordered": "89f96bdbf1a00d61d78af8626bfccfd6b7fc30b739b7dbbba09cf9b29ded87e9",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "ra1_allies_destroyer_depthchargecryo": {
+      "resolved": "2fb54d77f8ecce1fe39899dcaf62ba7a8902e602eabd487a5312b84d9cc54697",
+      "ordered": "bce42a4b2773dbc65f5d60142611a3a5265dfa930763d7467e62ab9e7f262ba0",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "ra1_allies_cruiser_8inch": {
+      "resolved": "9a7eb690936f0abdf7ca3d43848c4d1a4a6aa9f43dbe9a4407547d041ca767a4",
+      "ordered": "f026ab697d5ce7057b73a3a3f9cbfa309da6a3ca22e66e992ec267cbdfb6a77f",
+      "class": [
+        1.25,
+        "template"
+      ]
+    },
+    "ra1_soviets_missilesubmarine_227mm": {
+      "resolved": "ce4c16cdf4aa08bba07236cc8b630e4f94dc2c7fd3ce13ebf802586fbab6702c",
+      "ordered": "4780a42f260e51cd0737d845aec471f4cb3b9cb0d169a89f9e8aa51e9e9fac0a",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "ra1_soviets_hindattackhelicopter_hindmissiles": {
+      "resolved": "6a26dfda487ea6c703c5e1f9aa908a1bc9e5917ec4da4c1a30f1592c3aa7553a",
+      "ordered": "64bc16253d77aee46ada750be728af74630e870ecf068fe06b6230a0db081ad8",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "ra1_soviets_hindattackhelicopter_chaingun": {
+      "resolved": "687b62aa9fbcfa30e70f347b0da5ef6f559d876ae55d31b09f39be3b5a2c65a0",
+      "ordered": "21a03350944bad768b085f724ba9a47731984397f89772aca9262e47449b8c86",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "ra1_soviets_hindattackhelicopter_incendiarychaingun": {
+      "resolved": "2c12e61a01f0c913116431e4cf67144302068f033f162dbec649da5427c6f52d",
+      "ordered": "8f61f29d519d0b84178b659ce2529ff9cd8451f14f9c9a4139f5735713b8b2cd",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "ra1_soviets_kamovattackhelicopter_hindmissiles": {
+      "resolved": "7fdc0314290d506a316c42ae8ed8287d85a0e689396bac8b07ad651827ca4314",
+      "ordered": "6fd2c78da18a5c7b9ef4294c7a64cad42435adf0194c288911a8252bbbd95b19",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "ra1_soviets_kamovattackhelicopter_chaingun": {
+      "resolved": "ddaec5e8e258c3d51917b441cb268370e9c7a42b103d368e7dbfa530b130bf25",
+      "ordered": "f67265413093d603b4d46dd105625d2774d89ae03012a0242bfda4419d49f5c6",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "ra1_soviets_kamovattackhelicopter_incendiarychaingun": {
+      "resolved": "e38c6c3c0db107e5443178ab8046764c7335b97ca4f3aeac367c41fb1e391efc",
+      "ordered": "878051873a07eb64fe31c78b3b845a9172f4c9a6cd001fbe6de55ac254ee9e19",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "ra1_soviets_supersonicnuclearbomber_parabombnuke": {
+      "resolved": "7afa830f2d0283523df45b64d370d25f50d5813fb9f75c87f630ba30de5b4b43",
+      "ordered": "26982ada20b604b2937f0df93c751f54dbcb6c5e913dffc3864c0e95cc3b7032",
+      "class": [
+        1.5,
+        "template"
+      ]
+    },
+    "ra1_soviets_teslacoil_teslazap": {
+      "resolved": "9d6501f910d07f1eb6b7d775adb82e045c22bc9b6f7ceda31496d6007aa29b3c",
+      "ordered": "098b79d3bb2ef0910bbc778e2f1f8363810f4b0d60ea78fc9fbc1187132c8914",
+      "class": [
+        1.25,
+        "template"
+      ]
+    },
+    "ra1_soviets_rocketsoldier_rocketsra": {
+      "resolved": "f27c90755edba5a7dac3e2d004759357e908ebffe8e499b091dc372f9648420c",
+      "ordered": "414c31b0cbb8747eec0824d3815cd4aa166c5723eb26af153708bab7c3038772",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "ra1_soviets_dragunovantimaterialsniper_dragunovsniper": {
+      "resolved": "1a8d8354030ac0d1d1c1f64eb1c9da4f489de96e526d4d1fbd94b7ca633bc707",
+      "ordered": "2437df30bd8dfc2c946af92d61218e44a9fe6e8b04a7beb3ea1f02c858d69450",
+      "class": [
+        1.25,
+        "template"
+      ]
+    },
+    "ra1_soviets_shocktrooper_portatesla": {
+      "resolved": "5abd1ab57a40d1ba9f54593c0ce4aed2b3faa2ed741be363d135131a06b6206d",
+      "ordered": "7b8cfdba093a2ed42b78584d4dcb31fca33983af65f587918b6362c48b405491",
+      "class": [
+        1.25,
+        "template"
+      ]
+    },
+    "ra1_soviets_v2rocketlauncher_scud": {
+      "resolved": "1f153ebe7ec56533eacc464297eee241287eddb210f46dcbedec91bf0b2ae1b5",
+      "ordered": "da7bf581282a786e47b6e1464ed3bc3667ba48c33991af05a303ff9332cb5ce8",
+      "class": [
+        1.25,
+        "template"
+      ]
+    },
+    "ra1_soviets_heavytank_105mm": {
+      "resolved": "066d87dd5d41e7db0d5070cd2112b7c0764b3eecb9a2ba8162004aecdb443a60",
+      "ordered": "f593d78ea8cd0ce49114ccc081fb99cf6e8e8d139a43d28943745d81b0433242",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "ra1_soviets_mammothtank_ra120mmthermobaric": {
+      "resolved": "6a0132dd7ae5b81ece37317601958a8165a859d724d8f55d774c1241ff1773b2",
+      "ordered": "3278f46020ad9c4f965e0ef5659ab2dac832bae9166a159aee1226f21bc65fce",
+      "class": [
+        1.25,
+        "template"
+      ]
+    },
+    "ra1_soviets_mammothtank_mammothtusk": {
+      "resolved": "a467dabcf6758429a45e34f7cdd355e07ab0b89c36633d409cf9d0d512723b5a",
+      "ordered": "7617e9923fe7909482d16513e98fc4a8734f1161a28142ed5ccc85b48a4061cc",
+      "class": [
+        1.25,
+        "template"
+      ]
+    },
+    "ra1_soviets_mammothtank_mammothtusktesla": {
+      "resolved": "5b40e93438004a82675ee6758162c3897196bd98dd4015bf78cc5ed0bfd08f97",
+      "ordered": "cb3845b41d2b6e9b3669c6931addfe1aff8aed1ff22128d86bf4ad2558f1ca23",
+      "class": [
+        1.25,
+        "template"
+      ]
+    },
+    "ra1_soviets_teslatank_ttankzap": {
+      "resolved": "9106eb5fbb88e0648727b698c4577a5a7f740a99bd672432b9b543de4c2f34ff",
+      "ordered": "93054c8da378a6169f7350ccaef772c15a3a9b6dba64f96c730f89ae737f9e20",
+      "class": [
+        1.25,
+        "template"
+      ]
+    },
+    "ra1_allies_alliedsniper_lightsniper": {
+      "resolved": "cc790e498835574a1f176a8f8a2ae7fc2ce7f28bb1e099ecb3993816eb03af94",
+      "ordered": "b0d2d9448e95b664d56c0c04abe9d0f4bf36cc67a8eec267ef508ea4de10d997",
+      "class": [
+        0.75,
+        "template"
+      ]
+    },
+    "ra1_allies_alliedlighttank_25mm": {
+      "resolved": "c4942db73fa39795b285e955d79362c4d5a550f873fd69be02a1434c9e710251",
+      "ordered": "ac8e7ebbddf7973bc83976dff12443c813fa8f46b268108f8bf387a40c764335",
+      "class": [
+        1.0,
+        "template"
+      ]
+    },
+    "ra1_allies_alliedartillery_155mm": {
+      "resolved": "d0640a2738a25401b1122a14c8c2d4912977c1fac1337edf97bbf274afe1f06c",
+      "ordered": "27587b326a44648e162aa85666badba4b33ce1cae855221989fc0aaf23f977a2",
+      "class": [
+        1.25,
+        "template"
+      ]
+    },
+    "ra1_allies_alliedartillery_155mmcryo": {
+      "resolved": "d72f445a15cb021b26bcdea37c8b0e888a9c6d793186059f142d25eb94f91795",
+      "ordered": "28028817415ed3fbb3510d5b5013b222b496dadd61e0f4b9266a111a8c1538d7",
+      "class": [
+        1.25,
+        "template"
+      ]
+    },
+    "td_gdi_apc_apcgun": {
+      "resolved": "d80f7df6e6c834ca2fed99c3e261dc7a9cee51318aa33adc2c0c125b61eb9be8",
+      "ordered": "f1a16070ad475af4ddad1b88401b80413604dc9f17d588d7208a1896b92ed9bf",
+      "class": [
+        null,
+        "none"
+      ]
+    },
+    "ra1_soviets_gorynychtank_bigflamer": {
+      "resolved": "734b34a178e9c82c711293fa8975c19dff42d9f88af39cbc3d8c2c269d024ec6",
+      "ordered": "37630a582babf2d4da60c37b816b6375e4b3390354f5e6fd2e5ec3eca2280024",
+      "class": [
+        1.0,
+        "template"
+      ]
+    }
+  }
+}

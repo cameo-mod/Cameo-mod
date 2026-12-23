@@ -1,0 +1,904 @@
+{
+  "source_commit": "6278225df00c0aa0356961036c44670847321027",
+  "routes": {
+    "ra1_soviets_btr80": {
+      "BTRTeslaMachineGunArcFragment1": "ra1_soviets_btr80_btrteslamachinegunarcfragment1",
+      "BTRTeslaMachineGunArcFragment1AA": "ra1_soviets_btr80_btrteslamachinegunarcfragment1aa"
+    },
+    "td_nod_chemicalssmlauncher": {
+      "BigTiberiumExplosion": "td_nod_chemicalssmlauncher_bigtiberiumexplosion"
+    },
+    "td_nod_blackhandflamer": {
+      "BlackHandFlamerExplode": "td_nod_blackhandflamer_blackhandflamerexplode"
+    },
+    "td_gdi_boxer": {
+      "BoxerCannonAG": "td_gdi_boxer_boxercannonag"
+    },
+    "td_nod_chemicalrocketsoldier": {
+      "ChemRockets": "td_nod_chemicalrocketsoldier_chemrockets",
+      "ChemRocketsExplosion": "td_nod_chemicalrocketsoldier_chemrocketsexplosion"
+    },
+    "td_nod_chemicalattackbike": {
+      "ChemicalBikeRockets": "td_nod_chemicalattackbike_chemicalbikerockets",
+      "ChemicalBikeRocketsExplosion": "td_nod_chemicalattackbike_chemicalbikerocketsexplosion"
+    },
+    "td_nod_chemicalstealthtank": {
+      "ChemicalStealthTankExplosion": "td_nod_chemicalstealthtank_chemicalstealthtankexplosion",
+      "ChemicalStealthTankMissiles": "td_nod_chemicalstealthtank_chemicalstealthtankmissiles"
+    },
+    "ra1_soviets_molotovconscript": {
+      "ConscriptMolotov": "ra1_soviets_molotovconscript_conscriptmolotov",
+      "ConscriptMolotovExplode": "ra1_soviets_molotovconscript_conscriptmolotovexplode"
+    },
+    "ra1_soviets_firerocketsoldier": {
+      "FireRockets": "ra1_soviets_firerocketsoldier_firerockets",
+      "FireRocketsExplode": "ra1_soviets_firerocketsoldier_firerocketsexplode",
+      "FireRocketsThermobaric": "ra1_soviets_firerocketsoldier_firerocketsthermobaric",
+      "FireRocketsThermobaricExplode": "ra1_soviets_firerocketsoldier_firerocketsthermobaricexplode"
+    },
+    "ra1_soviets_flamethrower": {
+      "FireballGun": "ra1_soviets_flamethrower_fireballgun",
+      "FireballGunExplode": "ra1_soviets_flamethrower_fireballgunexplode",
+      "FireballGunThermobaric": "ra1_soviets_flamethrower_fireballgunthermobaric",
+      "FireballGunThermobaricExplode": "ra1_soviets_flamethrower_fireballgunthermobaricexplode"
+    },
+    "td_nod_flametankmkii": {
+      "FlametankExplode2": "td_nod_flametankmkii_flametankexplode2"
+    },
+    "td_nod_flamethrower": {
+      "FlamethrowerExplode": "td_nod_flamethrower_flamethrowerexplode"
+    },
+    "td_gdi_grenadier": {
+      "GrenadeExplode": "td_gdi_grenadier_grenadeexplode"
+    },
+    "td_gdi_empgrenadier": {
+      "GrenadeExplode_EMP": "td_gdi_empgrenadier_grenadeexplode_emp",
+      "Grenade_EMP": "td_gdi_empgrenadier_grenade_emp"
+    },
+    "ra1_soviets_grenadier": {
+      "GrenadeRAExplode": "ra1_soviets_grenadier_grenaderaexplode",
+      "GrenadeThermobaric": "ra1_soviets_grenadier_grenadethermobaric",
+      "GrenadeThermobaricExplode": "ra1_soviets_grenadier_grenadethermobaricexplode"
+    },
+    "td_gdi_guardtower": {
+      "HighV": "td_gdi_guardtower_highv"
+    },
+    "ra1_soviets_gatlingtank": {
+      "IncendiaryRAGatlingTankCannon": "ra1_soviets_gatlingtank_incendiaryragatlingtankcannon",
+      "TeslaRAGatlingTankCannon": "ra1_soviets_gatlingtank_teslaragatlingtankcannon",
+      "TeslaRAGatlingTankCannonArc": "ra1_soviets_gatlingtank_teslaragatlingtankcannonarc",
+      "TeslaRAGatlingTankCannonArcFragment1": "ra1_soviets_gatlingtank_teslaragatlingtankcannonarcfragment1",
+      "TeslaRAGatlingTankCannonArcFragment1AA": "ra1_soviets_gatlingtank_teslaragatlingtankcannonarcfragment1aa",
+      "TeslaRAGatlingTankCannonArc_AA": "ra1_soviets_gatlingtank_teslaragatlingtankcannonarc_AA",
+      "TeslaRAGatlingTankCannon_AA": "ra1_soviets_gatlingtank_teslaragatlingtankcannon_AA"
+    },
+    "ra1_soviets_kamovattackhelicopter": {
+      "KamovTesla": "ra1_soviets_kamovattackhelicopter_kamovtesla",
+      "KamovTeslaArc": "ra1_soviets_kamovattackhelicopter_kamovteslaarc",
+      "KamovTeslaArcFragment1": "ra1_soviets_kamovattackhelicopter_kamovteslaarcfragment1",
+      "KamovTeslaArcFragment2": "ra1_soviets_kamovattackhelicopter_kamovteslaarcfragment2"
+    },
+    "ra1_soviets_madtank": {
+      "MADTankDetonate": "ra1_soviets_madtank_madtankdetonate"
+    },
+    "ra1_soviets_migattackbomber": {
+      "Maverick": "ra1_soviets_migattackbomber_maverick",
+      "TeslaMaverick": "ra1_soviets_migattackbomber_teslamaverick",
+      "TeslaMaverickFragment1": "ra1_soviets_migattackbomber_teslamaverickfragment1",
+      "TeslaMaverickFragment2": "ra1_soviets_migattackbomber_teslamaverickfragment2"
+    },
+    "td_nod_laserturret": {
+      "NodTurretLaserInferno": "td_nod_laserturret_nodturretlaserinferno"
+    },
+    "ra1_soviets_shocktrooper": {
+      "PortaTeslaArc_EMP": "ra1_soviets_shocktrooper_portateslaarc_emp",
+      "PortaTeslaFragment": "ra1_soviets_shocktrooper_portateslafragment",
+      "PortaTesla_EMP": "ra1_soviets_shocktrooper_portatesla_emp"
+    },
+    "td_gdi_humveemkii": {
+      "RocketsHumvee2": "td_gdi_humveemkii_rocketshumvee2",
+      "RocketsHumvee2AMT": "td_gdi_humveemkii_rocketshumvee2amt"
+    },
+    "ra1_soviets_nuclearv2launcher": {
+      "SCUDNUKE": "ra1_soviets_nuclearv2launcher_scudnuke"
+    },
+    "ra1_soviets_mortarsoldier": {
+      "SiegeMortar": "ra1_soviets_mortarsoldier_siegemortar_ExplicitDamage3of4",
+      "SiegeMortarExplode": "ra1_soviets_mortarsoldier_siegemortarexplode",
+      "SiegeMortarThermobaric": "ra1_soviets_mortarsoldier_siegemortarthermobaric_ExplicitDamage3of4",
+      "SiegeMortarThermobaricExplode": "ra1_soviets_mortarsoldier_siegemortarthermobaricexplode"
+    },
+    "td_nod_chemicalwarrior": {
+      "SmallTiberiumExplosion": "td_nod_chemicalwarrior_smalltiberiumexplosion"
+    },
+    "td_nod_stealthtank": {
+      "StealthTankMissilesShrapnel": "td_nod_stealthtank_stealthtankmissilesshrapnel"
+    },
+    "ra1_soviets_heavyteslatank": {
+      "TTankZap2ArcTeslaFragment1_EMP": "ra1_soviets_heavyteslatank_ttankzap2arcteslafragment1_emp",
+      "TTankZap2ArcTeslaFragment2_EMP": "ra1_soviets_heavyteslatank_ttankzap2arcteslafragment2_emp",
+      "TTankZap2Arc_EMP": "ra1_soviets_heavyteslatank_ttankzap2arc_emp",
+      "TTankZap2_EMP": "ra1_soviets_heavyteslatank_ttankzap2_emp"
+    },
+    "ra1_soviets_teslatank": {
+      "TTankZapArcTeslaFragment1_EMP": "ra1_soviets_teslatank_ttankzaparcteslafragment1_emp",
+      "TTankZapArcTeslaFragment2_EMP": "ra1_soviets_teslatank_ttankzaparcteslafragment2_emp",
+      "TTankZapArc_EMP": "ra1_soviets_teslatank_ttankzaparc_emp",
+      "TTankZap_EMP": "ra1_soviets_teslatank_ttankzap_emp"
+    },
+    "ra1_soviets_teslacoil": {
+      "TeslaZapArcTeslaFragment1_EMP": "ra1_soviets_teslacoil_teslazaparcteslafragment1_emp",
+      "TeslaZapArcTeslaFragment2_EMP": "ra1_soviets_teslacoil_teslazaparcteslafragment2_emp",
+      "TeslaZapArc_EMP": "ra1_soviets_teslacoil_teslazaparc_emp",
+      "TeslaZap_EMP": "ra1_soviets_teslacoil_teslazap_emp"
+    },
+    "td_nod_gunturret": {
+      "TurretGun": "td_nod_gunturret_turretgun"
+    },
+    "td_nod_venom": {
+      "VenomLaserInferno": "td_nod_venom_venomlaserinferno"
+    },
+    "ra1_soviets_volkov": {
+      "VolkovMagneticWeapon": "ra1_soviets_volkov_volkovmagneticweapon",
+      "VolkovMagneticWeaponIncendiaryTeslaFragment1": "ra1_soviets_volkov_volkovmagneticweaponincendiaryteslafragment1",
+      "VolkovMagneticWeaponIncendiaryTeslaFragment2": "ra1_soviets_volkov_volkovmagneticweaponincendiaryteslafragment2",
+      "VolkovMagneticWeaponTesla": "ra1_soviets_volkov_volkovmagneticweapontesla",
+      "VolkovMagneticWeaponTeslaFragment1": "ra1_soviets_volkov_volkovmagneticweaponteslafragment1",
+      "VolkovMagneticWeaponTeslaFragment2": "ra1_soviets_volkov_volkovmagneticweaponteslafragment2"
+    },
+    "ra1_soviets_teslayak": {
+      "YakTeslaArcFragment1": "ra1_soviets_teslayak_yakteslaarcfragment1",
+      "YakTeslaArcFragment2": "ra1_soviets_teslayak_yakteslaarcfragment2",
+      "YakTeslaGun": "ra1_soviets_teslayak_yakteslagun",
+      "YakTeslaGunArc": "ra1_soviets_teslayak_yakteslagunarc"
+    },
+    "ra1_soviets_zapper": {
+      "ZapperPortaTesla": "ra1_soviets_zapper_zapperportatesla",
+      "ZapperPortaTeslaArc": "ra1_soviets_zapper_zapperportateslaarc",
+      "ZapperPortaTeslaFragment": "ra1_soviets_zapper_zapperportateslafragment"
+    },
+    "ra1_soviets_siegemammothtank": {
+      "ra120mm2": "ra1_soviets_siegemammothtank_ra120mm2",
+      "ra120mm2TargetingComputer": "ra1_soviets_siegemammothtank_ra120mm2targetingcomputer",
+      "ra120mm2Thermobaric": "ra1_soviets_siegemammothtank_ra120mm2thermobaric",
+      "ra120mm2ThermobaricTargetingComputer": "ra1_soviets_siegemammothtank_ra120mm2thermobarictargetingcomputer"
+    }
+  },
+  "all_weapon_hashes": {
+    "BTRTeslaMachineGunArcFragment1": "879ecf0f3f31c479427edb0677e5db84066375a29b3583bae75006db26311e05",
+    "BTRTeslaMachineGunArcFragment1AA": "05fa6a176a4d25ba71d524c3c25c4696811917b80b18da1254608e76238b2792",
+    "BigTiberiumExplosion": "71f8a6a391221badd3cc2e6fcc4a3c40d773edbaec18e81c76a19ea09796e3c1",
+    "BlackHandFlamerExplode": "7825bca3f6171de8578d0c5117985dceda5f56f0fed118228229e86fa0d21993",
+    "BoxerCannonAG": "2833197f477a03408cee8c99f616664c699e225d1a9490c572ebdc72da5cc20a",
+    "ChemRockets": "1e112e9b55ede9c77333ab350a156e70b3c2cf40aae797aeb6866f4258418898",
+    "ChemRocketsExplosion": "c739187dd538e74e3184eb13d08bff05326ea961fc45c90ff4246d64c63ce83c",
+    "ChemicalBikeRockets": "134f1aca6e2a9ae4a1b8b22fc5b622245b8edcdaec253e5fb1948f82c1b85793",
+    "ChemicalBikeRocketsExplosion": "c4833993e8cab1fa3eb9b8bf818f76ce61273c4046777fe16462cbe6dd088c9a",
+    "ChemicalStealthTankExplosion": "06b6ee395f87158e202be69e0f231aa0d7d4f180d593afe82adc5224415d173f",
+    "ChemicalStealthTankMissiles": "f51398f88737fb1604ee35bcf96d56f84339678b1744eed0babe4d8d64e3dbaf",
+    "ConscriptMolotov": "49ef31f6b321de554902be1392dec2336b27ac77b8a70a716428154dcf92f150",
+    "ConscriptMolotovExplode": "03590f841977b3daefb5c1f140726c951c8957d354923bd78f486c5e2d91bd03",
+    "FireRockets": "bccce4a22c08c53d4794bf61fbfbeb46e4ca283ad1d59473c1efc97494c41b01",
+    "FireRocketsExplode": "a6338f7b56e9fb06053cc1a10b69a2c6f2d358556ec0c6d3a8013d2a47b44ff8",
+    "FireRocketsThermobaric": "e0d23531fcfa4f9ab69ce19e4b59144c08b0c375ed2221a22082061fc7cf0460",
+    "FireRocketsThermobaricExplode": "163b13a8a69a9d997db35ab80a1399ee4c1843d11db28f1bbb619ab013e4e982",
+    "FireballGun": "450d0752cebdc4a09086ebe88b6ae46c48f97d15e20801689f135d738ea2febf",
+    "FireballGunExplode": "1c9d6fecd8c63f8ee888d7cef3f6f10196871632b194eb48e199f176549b9fd0",
+    "FireballGunThermobaric": "d8bac0cd024fb2fa623838178ff1aa1b465ebec5cd4e2e22efaae77ccebbb0cf",
+    "FireballGunThermobaricExplode": "8659ae93f31ffe8c7b562e8f8093b5bdd69f714ee0cb4af70ee2a86189155942",
+    "FlametankExplode2": "ca378ec695a0fa1fd96cfc7beddfdd486479bff82f4418718b945fb717adc191",
+    "FlamethrowerExplode": "14250e78d1a025fa5131ada1a2193db50c8e5c878593e06ca51e775aec0fcb6b",
+    "GrenadeExplode": "f381d7ec3117c1f20f8bb038525f3580bf54aeaa90a2709513482b461d91dcc4",
+    "GrenadeExplode_EMP": "bc3bd5665346558271ca7f9efdd909d4f1faaed89edd869523551f29eca045c6",
+    "GrenadeRAExplode": "405017724bba8dbf8fa57107a21022a2a8369a197a87cdbf9489a04ac0e60943",
+    "GrenadeThermobaric": "88ebc3cfc93a5796287a44b4b8c8c402cbf508400acad93251f21f1c25a177e9",
+    "GrenadeThermobaricExplode": "61e4b8cf4d08440216c5383a6111de8d06146b8330aa65b6e8891de8189121eb",
+    "Grenade_EMP": "81c5e159b2e07e97a99f06b115812231201a208eb2754caa105b2d23d9788b1a",
+    "HighV": "3e05ab1dfedf157dd6aca9b3de80a6755c584d3a8729cb7c0abd98aaa2bc821d",
+    "IncendiaryRAGatlingTankCannon": "b56adce8e112dee08742ebf8e0ee1f0bff3aac0c0b02245153111cd2da4870f8",
+    "KamovTesla": "29f48a3ec5eba15a6d899f5903ab0975bc2eab89edc42ed61f4c0b3d50ea05b8",
+    "KamovTeslaArc": "89732ede5f690aefbf3cb89b05e6b49bb6ca1e04cdf07dde8a370995017f9b79",
+    "KamovTeslaArcFragment1": "330c5ce79b4e5aacaf0f9ee0422ad730a2fed64f5b00bea7e19f1b1fd5ebe0df",
+    "KamovTeslaArcFragment2": "c06bb9a20cfd479cad981a98337b3166a64dee6dc8d0a044dc8d807ad6009abb",
+    "MADTankDetonate": "45b079a5525d1ede6af4bdbb67bade7c1f52817541c88405d42fe4eaa9f3466e",
+    "Maverick": "6a5499c5a6793157ab520665964411a8a23276ddb873ee4aa77d23e58e278e7c",
+    "NodTurretLaserInferno": "3fc450300db8edab7c9dd6bdf3a89f2715e8bb91413bda381f677772416d40e5",
+    "PortaTeslaArc_EMP": "290f3adc158a7c77e6de6590987f9443ea996301d269a9cb13f7b79850b9701e",
+    "PortaTeslaFragment": "27c30fc112a5e2efd0fe287151947227a63ec2e4cb725fdc5411506c02be5803",
+    "PortaTesla_EMP": "a9033da45e39060dda0f2e83faf252f90a6e4e78a343a12a885ac57c160f91a9",
+    "RocketsHumvee2": "01514bd885bca7fe87f4456ebd1cf84774d585a1bb29c6b55ba152f8b946e808",
+    "RocketsHumvee2AMT": "f476b6856cb78b25fb9194ae4a2669c4e45377c2b8c5bf7a6f8d142a1756074b",
+    "SCUDNUKE": "34a5330a2bfdd91902f01b71c0321f8a44f33e1eca06beae2733a0e1c72e5a23",
+    "SiegeMortar": "22b21606c23d0868af43210902acc3b8d177f45ae1f1c11fc416506cb8d783be",
+    "SiegeMortarExplode": "5b1a331c5986105cfa2ffcf338f134e423b132842f5fd44319888ff494407d7a",
+    "SiegeMortarThermobaric": "3ca70eae58e63d51280de3704b88cd59c70f42cbaf867675dbe74b7f48573188",
+    "SiegeMortarThermobaricExplode": "40badb3746d450c09b2b06a4f519e206b6703ff16a0ece374231a642dddd213b",
+    "SmallTiberiumExplosion": "9b33b7379838df00723243b1bc9d470ce03141d55e9bdf3e1e1d1d812984f7bf",
+    "StealthTankMissilesShrapnel": "c6f26c3a50bcd95ae4d8e28716cce49b2d6da6dba3c6355ba288ef9eb2c2ef45",
+    "TTankZap2": "b4a72b0fb1538af9af32ac86613ea675310ed0d8aa4c0058a37c2326bd46c687",
+    "TTankZap2ArcTeslaFragment1_EMP": "da14007cd5fc0b334ce2d4f3e1669260359963a77eb9d69522f33c1db8a164bf",
+    "TTankZap2ArcTeslaFragment2_EMP": "1ea7af926ef04eb6982555dcc00344117eccea86c1e4c14068cacfab95bbbca9",
+    "TTankZap2Arc_EMP": "c49b831359eb2963976b195647e4f2e699f5bb8b4386f5703099821a99dbe7c1",
+    "TTankZap2_EMP": "b4a72b0fb1538af9af32ac86613ea675310ed0d8aa4c0058a37c2326bd46c687",
+    "TTankZapArcTeslaFragment1_EMP": "0e29a1ff4c038efaaffebc13ae1a4877dd8bfc41e6517f10dd68de9056e3f37a",
+    "TTankZapArcTeslaFragment2_EMP": "4bae0cc6f4ee9fb6c90f2fc4e84e7f7de8c63747a622dc2b51c3af91f01d3734",
+    "TTankZapArc_EMP": "42d2fe8e31ee87263f3c99d9e5412507803dd336791cd68bf1f40f0e981c1714",
+    "TTankZap_EMP": "ec668f6227fba925d8bde556a8c6abccb00fe4fd7c04f7f7239a423f7a970df4",
+    "TeslaMaverick": "037ad16ad4fbc0b2f77d26a4bba68bd12c05baf4dfd391a5538b3af6b47196b1",
+    "TeslaMaverickFragment1": "a70369dbfc0ea9ff0479a81cf9f4eb7e7a001b1b911b54877e8d7532a19f0822",
+    "TeslaMaverickFragment2": "ecaa7723f5199accb160de601fd489f716655a59e2eb280133722f24308dfba1",
+    "TeslaRAGatlingTankCannon": "4c008a833742fd8375b79362ba391c01c26a0e881856d64d14397e50211ae812",
+    "TeslaRAGatlingTankCannonArc": "6afc718ae1bb76b44ac473f777f20fed002faa94f2988b5e28c8639f0414f026",
+    "TeslaRAGatlingTankCannonArcFragment1": "80b05a1d89f46a7c48807857cb97f2c43e45f1a7f0b48ffb3ef6426f09b87285",
+    "TeslaRAGatlingTankCannonArcFragment1AA": "3315d49b2bd077a82b14015a272082b6c07671bd27230ed2e793c72bbe50f62a",
+    "TeslaRAGatlingTankCannonArc_AA": "106fda293032a7236138471a62bcf7e3a4c45c545acd55b8ebba3c64610d4f0f",
+    "TeslaRAGatlingTankCannon_AA": "4c626d4e1b6574f0504afad03f88c81dc1d318057c974ae82a049cb47b626403",
+    "TeslaZapArcTeslaFragment1_EMP": "44378dbc9f3e10b6761f8bb48bed2ed249f8118b965b56acfb0e8610b928fc6e",
+    "TeslaZapArcTeslaFragment2_EMP": "b326f5a4aa129feba17e97ba6e7575f92bd5efffea16b5cc96bcf7c55af85435",
+    "TeslaZapArc_EMP": "f3ab66050e8da85283d5597f7e3a71fc93de5871cba52a3911534e0d067f43b0",
+    "TeslaZap_EMP": "60544d467139a1a179fc007653e6028cecec27326b07ddfbcec23532bc0a07e6",
+    "TurretGun": "7e9b25e5ffae6d34a30ebcbdc26d351a5dfc57245946bf28771bad9f4428094b",
+    "VenomLaserInferno": "7360480eeed3df35e7f0cc79a620bcdf7471ffb6826ce518a17600248536fa77",
+    "VolkovMagneticWeapon": "0dca0e44cd22167d8cb7b00e822b0105e341d90ef1bb56becc4ebfc8a0f74a61",
+    "VolkovMagneticWeaponIncendiaryTeslaFragment1": "ca50a052c0e8580636aa767aba409c4b5a66acd0fab769c297c25b9d1e07145b",
+    "VolkovMagneticWeaponIncendiaryTeslaFragment2": "36f6e67e82783042cfb0bfb766eaeaf3a64fdce8b1b70b2c5e5f442572505f84",
+    "VolkovMagneticWeaponTesla": "61efec381083e6f4b6500ccd8fd1f0a58abb8acc7b7668f020713f4b87c7108a",
+    "VolkovMagneticWeaponTeslaFragment1": "bf11979bff99e261bf4a23c0ed51d735d05ff69b7fea64d24f07d6154ce7d7f8",
+    "VolkovMagneticWeaponTeslaFragment2": "3f2efad18d6dc93ff8d46ffa08ba990e52f83fe20d30b20f7ce5d099f8d507bd",
+    "YakTeslaArcFragment1": "bfd2dc6a0dc8e6886278963313faa8c37af5aa74938fcef7aea7e603251720ee",
+    "YakTeslaArcFragment2": "e473bc6d10bd8c57b6c824fb315be058552d017f7b0b9e8087726381c32518ce",
+    "YakTeslaGun": "ee27737e3e8dff29028437e147a3480356cd2d73ea37a9541fa8c1b814e18843",
+    "YakTeslaGunArc": "51a8284bb6de98b531acd0e096bae830e38d6203235f681ac806a1c566ec679e",
+    "ZapperPortaTesla": "15e0d03db153f437241b1da45d47583cd3f69825d101320ed0357fe4788fb49b",
+    "ZapperPortaTeslaArc": "d51ba56af039327a68572df86992166544a4693869e3e27aba3ac3b3192ed0b5",
+    "ZapperPortaTeslaFragment": "148b62ae36958ba008c00817d3d44c6329db18a0a5335c08295c4f50c42751e9",
+    "ra120mm2": "4cdb5c520479f2bc6728caee1e813fae9685a60742d8763a1bccbb26bfc5afd3",
+    "ra120mm2TargetingComputer": "5a7f99fbcf2dcee4b648bc6311e7c920ceb5ad474479726e5f979a0c80a21bd1",
+    "ra120mm2Thermobaric": "d06afd9b5513951f0e434f192a557d320f69027457955c07d66d42561282294e",
+    "ra120mm2ThermobaricTargetingComputer": "189c715b2a672cbfe8829b64ca88c0be8e5167820a470721ccd1b0da3c068a8e"
+  },
+  "all_actor_hashes": {
+    "ra1_soviets_btr80": "847e9898baaba252d1469d5d41003635b764d661b60a358fb6e298d21ee99af7",
+    "td_nod_chemicalssmlauncher": "8966d31cc2e7d34358659d0129758c79877897d9cb9f1552c9bb35bd46d75f0b",
+    "td_nod_blackhandflamer": "8542d95f17b0e123aef55176bcd8f7a8caad48b8a31cbda84214f9be1b2473b6",
+    "td_gdi_boxer": "6ec52d471ad487537f2c7777017a40df306280da11e705e80f4c774c26030a03",
+    "td_nod_chemicalrocketsoldier": "52dad51986ba7ec555b25684936256093a17c987fe5b76fb1c03668ccec6f22f",
+    "td_nod_chemicalattackbike": "af1c08ad2fbe3c84f6e3bb035ad73c22d5bcc0d8111f20572c9d6d70f162cb85",
+    "td_nod_chemicalstealthtank": "3a5b6e46e815247f5808282a2fbf972ed6a4ea0df42c640b5254e367bd79ec74",
+    "ra1_soviets_molotovconscript": "9995dc18fc1b7899de810328905324b96a89815e5c15a51efdcbc7f6809285d5",
+    "ra1_soviets_firerocketsoldier": "5e26992991b7e4c4a2574a3575889cca9f3705ef20968b8c3b73233368181e4c",
+    "ra1_soviets_flamethrower": "7dc777469058b142d72dd1b218d22a463faddfe998f73b0ace4763ebbeecd0fa",
+    "td_nod_flametankmkii": "dd90ba6303f7a3a64320d52678630076aadac6e79b7bcbbbdc5044a997f1c8f4",
+    "td_nod_flamethrower": "2b5b8e9e403df2a74ea79c8154942e5750c0d743accf00305b2fcc79c6c0f0fb",
+    "td_gdi_grenadier": "ca45a264be7a660bc64884c4e6b18ba7424ea27a8cb00b17be82c263ce79f572",
+    "td_gdi_empgrenadier": "0902de8eb4c297e5be381bb900b60371b288edba3aeaade6a150272fc7414c1c",
+    "ra1_soviets_grenadier": "4a53a3064b60bd525809db3889540105f4c2d86e6179e6a4cef1d0d15e6149a6",
+    "td_gdi_guardtower": "52a9d3cfd2c6ba65e30ae0413586f93e089c5467eb71f3f04cad169d9c6a2e06",
+    "ra1_soviets_gatlingtank": "5803eb1290a4b3ea0f6ec79170d8adf875e44d8d4824d392167992e2e64d5fd8",
+    "ra1_soviets_kamovattackhelicopter": "0f1517a338d5ce73f5beaf77cb56424c157f328435d86d2d0cd30d7416bb3a19",
+    "ra1_soviets_madtank": "09a5ee4d551f4bb254d7963df2adfc5d19bf97f886f31b2ab066a300136f38cf",
+    "ra1_soviets_migattackbomber": "6379c2fc9e4cf13d183021cf4b6bd1d4ddba0de7320e9914349264c78f2d8a6e",
+    "td_nod_laserturret": "d2a5e04abfff754e183b07b53defbbbab0ee317f0449bcc9d1bb10ed9cb484d1",
+    "ra1_soviets_shocktrooper": "afb7eccb4337cdd32abdebf6649d15c0cbca4bd595c2ed5bf375daf0f82878bd",
+    "td_gdi_humveemkii": "de71a632847d79f84759e90b646edf040dbeb097d14e36687566a9403e662e92",
+    "ra1_soviets_nuclearv2launcher": "12e21bda43864e8132b33a6632df76e91773eca0fe400bd0a513f92a403473fb",
+    "ra1_soviets_mortarsoldier": "cd3885f7db05809d417d989cf9aaed0d9a38ef6956399873f5cd23aa53c951f4",
+    "td_nod_chemicalwarrior": "3612fecd8d0efe7bd19b32660e55a6c64cf9da50d64e1f758563e6c4973bf3f4",
+    "td_nod_stealthtank": "661693a380048154e25866353b4036051f355d050c1b7c37b368a32df3337ffb",
+    "ra1_soviets_heavyteslatank": "135922436e58dc0b8cb30cd24a226220328786ec8545df0bcd3af3bfbd1fc7f0",
+    "ra1_soviets_teslatank": "a15bdf5716864aeb813b5b4471d17a43780b2ef6a97f9b0ff81ad1362aa16127",
+    "ra1_soviets_teslacoil": "e7b9074977e4e190ab623445558c15fb433b33a771b0af90a52e694c98f7da7b",
+    "td_nod_gunturret": "e9015aaf958ee347c7bee3ee44181f65026135fcc9f7266217a3d4402368b5c9",
+    "td_nod_venom": "5e3b5d17d46609e7aa69478b13e1cbded611515660940f67d63ff18e06859103",
+    "ra1_soviets_volkov": "ffd29e45d3d194b66be9406c3d31ee36aca6c471208fe1eed300bdd62271b1b7",
+    "ra1_soviets_teslayak": "25c8bfc4ff035e62f550c62fb40bb6f7f2c8330bdf866047d1384bf0fa8ed8a3",
+    "ra1_soviets_zapper": "86ee57dfa5c2caf60e86f7d7a1ac8d08f1cbc65c5115df99b4645c82af144b7a",
+    "ra1_soviets_siegemammothtank": "e33e9e64b6c8a58bdb548797113d0b26d49d606752f4101a7032bbc1e422a05e"
+  },
+  "raw_ordered_hashes": {
+    "BTRTeslaMachineGunArcFragment1": "a73d8eba8fecc436cc2c0d2ecd72bfbf6f2d34ef6267520de2623ecca01b08d9",
+    "BTRTeslaMachineGunArcFragment1AA": "df31e9fbe87eec6b1ed605ba89190ae5a0ecaca22bd4a9e4181811877f7b01c1",
+    "BigTiberiumExplosion": "20de4e60cb2bc78733ef178237c500879dd78a50fe7d3052d58f040b366c10ef",
+    "BlackHandFlamerExplode": "b204b67ad910560766139134e233dc500aab7966d480a00f7ef77d577bcc5f14",
+    "BoxerCannonAG": "9338479e748865abf04fee070e1d13b05a23189441d63da826cb505b96067e7f",
+    "ChemRockets": "ebcab65e7beec4024347511318af43543f8c9de7f7724a99091eef4f5c4745e0",
+    "ChemRocketsExplosion": "8c3dbb9fea9fe4b3af96d32386212b274ae426ec8ac27a252364fb89e37a82b6",
+    "ChemicalBikeRockets": "138182b03b92692f7c850eb972061215f3890ec1d8a8611d48b0f88475f5cfe2",
+    "ChemicalBikeRocketsExplosion": "bf1187fa3dcf87753f7a57e4360bf997bac55147b7ef13f3d2403e60b67849e2",
+    "ChemicalStealthTankExplosion": "71272f5cc9cd565f2d48323cdbefadd534726c5c86fb867922ee98c4ee4e8f4d",
+    "ChemicalStealthTankMissiles": "b457f173317a8d6c966fb104d82b70a4530ec65bc4ca9f7599aa0f9524707266",
+    "ConscriptMolotov": "4d09defdf7a33403c98d6d6fe8fcaf730e1ae2c63b163fa31ccd6f5bba24e3d9",
+    "ConscriptMolotovExplode": "dc43d5f994f5297487118328733d6da434dface4dd36402c62c6aff5737fd3fa",
+    "FireRockets": "d66149f284995bc7f2035baeceb07116ac55bad327442bb9da0ae3fe5958bd8b",
+    "FireRocketsExplode": "785807de85c9d7eb48be25dc70abb0c3e7d848295f7efe71fce6d0721948e2b1",
+    "FireRocketsThermobaric": "f0f6598d926760c6e75dff69f47884d22fbe2653f9595a3b398c6aa780ff3211",
+    "FireRocketsThermobaricExplode": "a701d79e9146de4bb2b2f52d2028107d81af9c26ca25cdfb4e14393bb12952ed",
+    "FireballGun": "ad69d703e700cd35bd043634e8bcbad99db2d86bcf3fb37b3a9c30480821660b",
+    "FireballGunExplode": "68679a8139e208204c0e5495e6bf768d1e5c64d335d02e3db6212af7931af1ad",
+    "FireballGunThermobaric": "2b94e98a369249578a3f0b4111e6f45ad00d9b9d35e54c6b5ab061f686137479",
+    "FireballGunThermobaricExplode": "0d6691464b662e5582a237070d20b1ad99bd30c39909c708b1bae30fe200d337",
+    "FlametankExplode2": "bddffd71e6ec4d7d1ccdb2512953fbeaf5f90c7477419dec42be86707cd11879",
+    "FlamethrowerExplode": "835169bbfc8ba801eecba59e83fdb8e9702338fcffb563790ca5d702bd10fe72",
+    "GrenadeExplode": "8f616186b65c0c97afd82278e0293503fd3c975576c49e41283f4d1bd06d6ee4",
+    "GrenadeExplode_EMP": "0d0321c6ef366286b5bacd2ed82cdf984762f7636d2a84ebc8a7f1459be083d6",
+    "GrenadeRAExplode": "dd907e69037fdda743c1eda48ad2b1d7805e0aecbf1469135047e52351d28336",
+    "GrenadeThermobaric": "7866f6dae7d6b2f3e7bef4c182a9e920ef8b9b2f611602ae73c2347458275eb0",
+    "GrenadeThermobaricExplode": "501ceadabd1b9ec7b1dfc5c5dea998614dfa76175c362a9a98ad27d4eb2a77e0",
+    "Grenade_EMP": "8e4d36fbf35bcbac8adc07e133b5edb2bf4b24763573c710175514aeb90482f8",
+    "HighV": "9c517cc81ff8df8afe09170808342b4efe1c9078e3fc0cd4064e4282a6ca069a",
+    "IncendiaryRAGatlingTankCannon": "3b533055ffa67e4114b2c70c40abff7296ea53bab7f640f05c925bec2f250aa2",
+    "KamovTesla": "e71bec6182580a1a4ea2444b97c1edd6449cd1daa3d20516c5878d13f6ab683e",
+    "KamovTeslaArc": "eed63ef33101913d81e13e8e133c5ee0b9b8410e7d7a200de690ebc5a664058a",
+    "KamovTeslaArcFragment1": "c02aa463885f43f7ab3a825dc0a7dea4d80f7d27aeda35395648a5f636426823",
+    "KamovTeslaArcFragment2": "9147b40de988c18b6fa46e2ed027a773d020bc9d976c5eea3900ad89fad18461",
+    "MADTankDetonate": "8915d280d1276b65045288d7918020e389da10871d4121e449fb27dc3e8f9214",
+    "Maverick": "0bda4c50ce31e1d082e2a2de106e88f90c38782a73fcdd90a042deab2e3ab1f3",
+    "NodTurretLaserInferno": "b02604f0f41571cc63bdb6fa66952d2c1e8e48a7935355786b1f7503f2168505",
+    "PortaTeslaArc_EMP": "474176c4ebe6565c9e8d56db19b7b5e33b393ab668b0efbd7581f8ac39de6685",
+    "PortaTeslaFragment": "1a9c02048fbab23fdf65e99a16a439f0404a0faf1904fdb4497a82fcf50cdab3",
+    "PortaTesla_EMP": "bff330e1f8fa0315f778b268e06fff5a2cdb86ed66e2f03efb956dfbe991b0a7",
+    "RocketsHumvee2": "08c559da130c2a1e8be1a906585a398b0fc45a3ec4d5fa806207bb606a5280c6",
+    "RocketsHumvee2AMT": "ceef7536428cbe2eca7671f71d5ed938ab67427573277e5b53dce9f5560af353",
+    "SCUDNUKE": "0d03d0c1902f2d568215ace53deda364e67d468712cbe35fdcbf42f56fb2f700",
+    "SiegeMortar": "439864d2c4c83786a9c63ebccc239e9bbe32eb083924a751c0b4d2c1f5bf18e6",
+    "SiegeMortarExplode": "4c915521b9756543dccc44c9ebea755b0c306c222f0bd478c7fb52cb1728ed9b",
+    "SiegeMortarThermobaric": "19ea97d54f9055b0168c13df1bab4409ba2cbfe420d33ca71cdeb067e09baa83",
+    "SiegeMortarThermobaricExplode": "651dfeb3b5790f2aa61883cc0181dae1b7018c284a321c39a31fe444062b9158",
+    "SmallTiberiumExplosion": "92e86f742d019840d5f20c103ac97794ea0fa42fbb9d3a47642397d35c3e5e6f",
+    "StealthTankMissilesShrapnel": "2880ba6d3d600110b4dd2e1a7cc740fcbc2a1014e01271cb549067e2cf3bc3d8",
+    "TTankZap2": "8d915ab5864697f187991d22ea65dd6b54430a1ea67e849e64af92c8e462b0b9",
+    "TTankZap2ArcTeslaFragment1_EMP": "935455c5f8f8c8c5cf9a0dcc73f3185c2a5709daa39fdd83749b868413d5ee1e",
+    "TTankZap2ArcTeslaFragment2_EMP": "17d264c85ef02d00fec902c5888634380f2ebdf14a88c65b23c235e611cc0406",
+    "TTankZap2Arc_EMP": "d3d02c15ea10e03ab624dd3f3535c4fafe68786f31a7c500d55553e5252f3df8",
+    "TTankZap2_EMP": "8d915ab5864697f187991d22ea65dd6b54430a1ea67e849e64af92c8e462b0b9",
+    "TTankZapArcTeslaFragment1_EMP": "2cc86276307d1eaf2b798bbe2f361f2be7c81ddc05198276f593025ec6c98e03",
+    "TTankZapArcTeslaFragment2_EMP": "f1455e71b979da9700b52a0a2dcef54ac5812930ffe31de270815563421c584a",
+    "TTankZapArc_EMP": "871efe3049a403d4112f6c5b07c79353c12e9145d706c968a93d9947cd47341a",
+    "TTankZap_EMP": "98f1dc5046dfcd672d99a8e8bf7575a80a010a00289f8c88cd70f365fbbd7a7d",
+    "TeslaMaverick": "492d686dbe14f313612598a21af38fd995416b9c2ffc8d83a73843f2fa5a3ab7",
+    "TeslaMaverickFragment1": "4e028d3c6b1bdb99a398603e6689ab32efc0de9e64844be2235d2c6becac4ee3",
+    "TeslaMaverickFragment2": "16e7583b3c632dcecb7aa0e05c130d96ca9f84148a34e7c606732758a67f1560",
+    "TeslaRAGatlingTankCannon": "12937d54eafe5ffe4774be6ab04ed2c9dfb0dae962bce94c1c253f5d7bb95377",
+    "TeslaRAGatlingTankCannonArc": "33b38a9b314c16a23ff55100aa25b3622bf75c32956113f0eaac6fc2ded716f7",
+    "TeslaRAGatlingTankCannonArcFragment1": "440f70ee68a00617b66af0759dac3d930d8b905dab65b1e73593cd9481a57378",
+    "TeslaRAGatlingTankCannonArcFragment1AA": "f3fadcec97c36c5251394b0ac28e8ef482896b631d1848f472973f6986cd9317",
+    "TeslaRAGatlingTankCannonArc_AA": "4f0b5ef7b41c6f6746e98070e3b22e3d1cde018514a5c15bfb7b956ba34189de",
+    "TeslaRAGatlingTankCannon_AA": "baebfe8dde64e2905c6508d2d1b69b45b2a15f28ae37ac21274a8da93d23afe4",
+    "TeslaZapArcTeslaFragment1_EMP": "d7430c6cb81ebb67d9f0cef172d4ad7d7c728288b87b8be3a541fa1e410589ee",
+    "TeslaZapArcTeslaFragment2_EMP": "9e483a76688b4bc4db13fa6d0bd2c0eb887d786690b0d1a32a5e4bc627357fe5",
+    "TeslaZapArc_EMP": "0d65fe4231b761fc6a2b3958bf6392c65377d5c72c522e630567047d5d69357c",
+    "TeslaZap_EMP": "1725af49ac14dd13e66a703fa1c9983eac98648a5b017c5cb9e6708d864bbdf9",
+    "TurretGun": "6f905d2f6deacb8c216f579e4da00076d5214adeaa381efb3260a3824e53ba25",
+    "VenomLaserInferno": "44a4e1cc52613ca5bfc5f7cfeaa26b5de6b4b609d6093356918a3f5710c3ff13",
+    "VolkovMagneticWeapon": "991d1fdf9e9c6ce83d5453b9aa48673f62382c6d22c3cb8fd79356e0818915a6",
+    "VolkovMagneticWeaponIncendiaryTeslaFragment1": "cf56da8c9224f8a13dba72bf29b606763dad7d0797674fceac74fe08ef1ad6be",
+    "VolkovMagneticWeaponIncendiaryTeslaFragment2": "e0bcc2be7c6ef55960c219044cb312159880625288e06a75aacabf9ef9bac898",
+    "VolkovMagneticWeaponTesla": "95d0c6098d045db0b0dc28757f2e08ed50489f3fa286e3f2ee8f3889d6316232",
+    "VolkovMagneticWeaponTeslaFragment1": "23706235b7c565d7e742fabf72087ee9036899305f6cb963c566f79df8917f2f",
+    "VolkovMagneticWeaponTeslaFragment2": "8a1aceb284be6486b70bcec6f1c9207733dd9870285785ce60ab1c26b827de37",
+    "YakTeslaArcFragment1": "809ef1af2218f6e7bc008adabe4ed1591bcf9bf9509d2abba193591e6e63c950",
+    "YakTeslaArcFragment2": "147f113d4a83443cc169d12353e75e0c4e412f478314012d234d7c7c467c7a5e",
+    "YakTeslaGun": "81d0f3a51011f734b3a21ec17c1f23aa1e8907a2ff983e260d836f10ed2e7b57",
+    "YakTeslaGunArc": "6f52f0f95b735e19bbdb86e1e9a894f59dd894dc81caee8e62bb40bde3adfe73",
+    "ZapperPortaTesla": "d7d16c6d0e5848c459298c2aefc996def9a7d6d4ccf4a987b308caf54e41c6ec",
+    "ZapperPortaTeslaArc": "99c399bb59f2b64df17b96c5b3543897b4521ebc7bd2832122e8556bdaa27870",
+    "ZapperPortaTeslaFragment": "fd4dc8a4d1572061defcc278229df466ba1637821bc429cc305ee35ae0e42b9e",
+    "ra120mm2": "881ef22e166ce3e6b333af90db0c7a815043b6c879219ba20e34a6fde8a65fe7",
+    "ra120mm2TargetingComputer": "227609edd3d760347565ccb1e70325e98932c04763f2056110be56c9a04772dc",
+    "ra120mm2Thermobaric": "51ca007aea8ffe6564e00d269b5f8a567401ae178934bc9e6998c66ed8eaa4d3",
+    "ra120mm2ThermobaricTargetingComputer": "3c02b580e33f2e0c83afaa0ef6ea088976c99b33ead536885d4cf899e171f81f"
+  },
+  "resolved_ordered_hashes": {
+    "BTRTeslaMachineGunArcFragment1": "4b22c6d51ccbb4564ba0aa2781cff9eee4c8569af05b621eba4965547ab304f4",
+    "BTRTeslaMachineGunArcFragment1AA": "dc57ca3cbdb0483c0774d9ef4724f0481551e26bbef4545d5303fc62455c6002",
+    "BigTiberiumExplosion": "f5b5fbfa893782f88dfff43ccaa34fd39d252c6fff69d898441fcb1705bfec9c",
+    "BlackHandFlamerExplode": "6966b95e5c1df5ac9374aa53eca13c6a498a7bbd442ba965bd58316b76479b99",
+    "BoxerCannonAG": "0f62ea7abd010863c2fe077a48605118662abad746d48eb4073413cb7c661028",
+    "ChemRockets": "116e1b8d94c5031a442a79f510841c34b7dcaf6ff258efcf6314b59c49ea1808",
+    "ChemRocketsExplosion": "04c98302014ef4aae1673fbd7eee0d74073fc57ef45775522bf3baf1c5e0b89f",
+    "ChemicalBikeRockets": "287a7da51f28c3633874629b80461b2e1d0393f1f6752a10a99ec5e0c2ce7979",
+    "ChemicalBikeRocketsExplosion": "90e973c04fa41e89018001adf861091278a797432dbd7f2acb5348c227cc9e41",
+    "ChemicalStealthTankExplosion": "58c8667495131f5ed667bea0c712afb22a1ba2f6230ca05504c7c5819fa5d3df",
+    "ChemicalStealthTankMissiles": "d9e03417be3fc5590cc1b397b21eaddd69631cf10b3f9f3dfafc4a8fdfacf96a",
+    "ConscriptMolotov": "385c5af00368681f754c5213adfbde35a9863c0bee99fb2554962528e8226824",
+    "ConscriptMolotovExplode": "981e77b30c61c1591712d5bb688cf16548922563c3627b32e0a586692555c118",
+    "FireRockets": "d5a21f9decb78c3487fd1a066002bf12bea93917901e6b22cf72ee638fcf00ee",
+    "FireRocketsExplode": "7befeb1d494feaf55d46889b6def67cff3cdca6c882be763045619f2001ece06",
+    "FireRocketsThermobaric": "7a21d93c5ae981c870a726060aaa301eabf85a54b191109260ddbe4ed1ff867b",
+    "FireRocketsThermobaricExplode": "833dadbbaff086709745a0267640d240df5c7d220f4db4ed12063e1a25544042",
+    "FireballGun": "4d3ccc0dbbc3c7d5be0813df5d0b4708238b77749b8aa489d284bf965dc3044c",
+    "FireballGunExplode": "e6e0a7993c64ac99133deb6844aec0e08093536293a65d810f43fb0a503faf16",
+    "FireballGunThermobaric": "556944575c82bd905182c08471b1200f3a4f9adaee644940181330f067d25aee",
+    "FireballGunThermobaricExplode": "e6e81aa6c0e1bf1cda533798382eb05d6d0e8e3f72c82a5f15f7ee3c859d0479",
+    "FlametankExplode2": "e6f7abb28ff4bb92ee0b937e4b4aa03e6d6c3a3318ef86dc7ce48b7cc94ffe7d",
+    "FlamethrowerExplode": "1fceba761fb8dc6b5808cbb50a3db02fe1075ce01ea37575a5e8d9e17c8760fb",
+    "GrenadeExplode": "f875d3ad79ecee6a4c2c32181da5157039bee9d6c1cc22be28bac4fb9f3f3ea7",
+    "GrenadeExplode_EMP": "f29a14205a0a5eff756f8b3cab64422fc42b5138a0265675277a8de8ef0dcfa0",
+    "GrenadeRAExplode": "bdf3a6ba9d351b0b224847cef5951a2fc739313e06dfe410a91f0dea9e9b7e63",
+    "GrenadeThermobaric": "91be0a4ef93f79a92e4f2f451dd1e9a15b3ba9f20e5163cbb088786153ff1c6f",
+    "GrenadeThermobaricExplode": "a257e6f0553c42ff113c78f56c58ce51ba954a80e7229388f5a60f792e7e8679",
+    "Grenade_EMP": "2304af5a08e6d7ba18bc12a717246d05c57551aba4b5c0f63b0324d1802849d0",
+    "HighV": "eec682dcd167e7f055f66a0abbbd0a3a4e9e97a4d08c9c78221ca2297633887f",
+    "IncendiaryRAGatlingTankCannon": "4b4ce3d6a12a9dbf12ba2c6a20b1c6b78c0f16bfc8f490e3816248640e61c7b9",
+    "KamovTesla": "2c3b30bd7c6adf37d9ce9fab3e2ce6f8d7e66349cb3389901e243f3335e4890b",
+    "KamovTeslaArc": "6d9fb3f0765f4fe01dbf01c2b4d4d28e24c8582670e848c188161b6329b5a095",
+    "KamovTeslaArcFragment1": "995ce78ea1a28c5c22771ec77040d58b533d53774ab8a19c14cdf0360decdf52",
+    "KamovTeslaArcFragment2": "f20db3706bf9fcf6a444969ae7fc6f2d59523f812ee7a23e5c56448bfe8cc609",
+    "MADTankDetonate": "6552f0d700e1cc7f8841927747f86ed33b08ed59a7a4ce30112366010276b7ba",
+    "Maverick": "a1e1a139b4d3bc71849537eaf01686911878ebc5f2e13678c3588fdf5ee42667",
+    "NodTurretLaserInferno": "ce8a360aa16dd11b19393c350e0046cfbdcf80a7df3603c45db6421c6bf4187c",
+    "PortaTeslaArc_EMP": "048940e11ba82d2dd60ff0c0e99c8e675f743a7653c73876b9710abf98e68856",
+    "PortaTeslaFragment": "377da415eb8f2be6e22ee52a534256ef0dba626a9c5ca74e7ec34ef581dd4008",
+    "PortaTesla_EMP": "6d3cb84e1f61ca2cce95a172dcc6f68ca3e47f8b8e56418a74344c6908949a0d",
+    "RocketsHumvee2": "6b9d4456f608c2ac6f621c421b9e4686c5c14624419e9d4d14c375e25c972799",
+    "RocketsHumvee2AMT": "0182cdd76ff4b54738c524ced7d8f1ae2681c094e4601d55dc214f7a9daa0246",
+    "SCUDNUKE": "cb406730c9249324249b91e4b84020fb274a015582f04d3a987ef9f0f669cd84",
+    "SiegeMortar": "3014dc0dc83ad3aa4c69106ab419d1d2534335137be334b9d980ee677a53c568",
+    "SiegeMortarExplode": "f26ebd0057104234f18b28901eb062dc9d1467b8d6fdf76e4af5a216347107b5",
+    "SiegeMortarThermobaric": "761f054c02213f3fd66ec9e50b7712ffdc6bec1098cfbb45eee2a85d2020f92b",
+    "SiegeMortarThermobaricExplode": "7b53546aaae5b3193ed766ed274be2c7a9e23f9ed0828427341b77f9e5529279",
+    "SmallTiberiumExplosion": "09e8c53b146ec957fc8aedccfbbc18814a7bb608ec61af11f990b73e03abb9c8",
+    "StealthTankMissilesShrapnel": "a123333b749beae55bbc4f4937a4a699865cedf65d8de6892cdcdd9d353d6a15",
+    "TTankZap2": "d8a57bb0d478449d02346c14cfff2fdbdb0a4fe3292a736e57ec74f20d9bf6d6",
+    "TTankZap2ArcTeslaFragment1_EMP": "756e6de8741132fc50d0ae8367a15d2526985ad6d64f707bc7aac1e61e3de5b2",
+    "TTankZap2ArcTeslaFragment2_EMP": "a7034be35f035521c8e74f911f5bca437da7902dda5b5ab6ad35eed0e01827da",
+    "TTankZap2Arc_EMP": "ccbcea7be494e4fef957fdaed36aa5b15c9c63f074b15e68833869c31ccf2813",
+    "TTankZap2_EMP": "d8a57bb0d478449d02346c14cfff2fdbdb0a4fe3292a736e57ec74f20d9bf6d6",
+    "TTankZapArcTeslaFragment1_EMP": "7a3bce4f93a2a6e3c853199b556626e3851c3260acac76481389d36a70151580",
+    "TTankZapArcTeslaFragment2_EMP": "bee8fa0a640fd18ebd38818da7bc3e0dfa355157367bf67d5fe018f41d5afcd6",
+    "TTankZapArc_EMP": "e21fc8944d02edd6f9dd414d33f002ea6a2b380fd70f143c2706c701556bc739",
+    "TTankZap_EMP": "8a7b97037f5de2e4034811cd37f3f46adb4c57ff6cf9a5dfbc84df124858af51",
+    "TeslaMaverick": "f168732394d5dd4afab0ce5a80f2daadf3a779c88c14ac59bed7284c24fa997c",
+    "TeslaMaverickFragment1": "b270220cac3d0eb7f56372ea5cb3294160b4b867cbf3fc93f55cadc843145341",
+    "TeslaMaverickFragment2": "d871b24f9480458b15ee1e5454ee625eb59c63f428605128006fa639b8e3cdca",
+    "TeslaRAGatlingTankCannon": "b72aca41fe8dcd0092b905de82d234ad2cf5a0a4ff883360da48530b87805b4d",
+    "TeslaRAGatlingTankCannonArc": "6005821f038ebb585f45da1ceaf30dc8ff65350a0f7257ba6fbdd13f7845966c",
+    "TeslaRAGatlingTankCannonArcFragment1": "d3227faf1dc58ebd3b35cf279a9d4853025b9c6128fde1d623613efef6737d9d",
+    "TeslaRAGatlingTankCannonArcFragment1AA": "615121ba975b33d715784b1a7bc1b9950f1d65542c357556535878409b9c7ae0",
+    "TeslaRAGatlingTankCannonArc_AA": "9eb450034ec7e8b315d9a442afc2edffaf6040f25bc3c105a351de657da944f8",
+    "TeslaRAGatlingTankCannon_AA": "c50d4959644b61a960bd65a686110cde4e0703c500322bcba5c57fef972f0c73",
+    "TeslaZapArcTeslaFragment1_EMP": "ab13e8f77755ea485ad7aaa4cd0b5a044985dd0a6b1bc96741003397eaa216c2",
+    "TeslaZapArcTeslaFragment2_EMP": "36c608ff0260b9c48b66ee1660887c23e9bda37d97704c30dd562e0d5b986015",
+    "TeslaZapArc_EMP": "8b9685de5bbc13161e983e1111a7c177be1c68977a74bf206ffebffd357d639f",
+    "TeslaZap_EMP": "353b7a0045094bcc124f99ec6b11c402ad212e2ef95ce0d57d7c7fc01126d794",
+    "TurretGun": "7ef891dfbf93945fe89cc617b3d68242e232685d6f54793a74b7f4283e75c333",
+    "VenomLaserInferno": "6ab17f212560ea81468c1683dbfc1a62cf42f10d4eb7037372ae8fe4d8c70e07",
+    "VolkovMagneticWeapon": "0daf7b5d33e607f3550195c61256d858fd1feb6d93b9228696fbf6474bcfcba2",
+    "VolkovMagneticWeaponIncendiaryTeslaFragment1": "1079e4837f4251cbc38f412e5b6ac3c5b83e672a3c101bcaa7aeb46ae2ae5f89",
+    "VolkovMagneticWeaponIncendiaryTeslaFragment2": "7e1ae711cf5f4a1252bc9ca911a8f3264ff216d40d5e4db0d0a152fa36a42e00",
+    "VolkovMagneticWeaponTesla": "37a3b9c8848c269c809beef1e5744a6ae35b4c16c3e860cffc476c5d56369ef4",
+    "VolkovMagneticWeaponTeslaFragment1": "8a8fa35d29160a4a4ff9f4080457ecc9c5ea863528a72ac680f5da3aa36ccdfb",
+    "VolkovMagneticWeaponTeslaFragment2": "db9d338a9c53b7efcf1c4353b29eeb9173336fed9c0d63f485b68a516beb4cdb",
+    "YakTeslaArcFragment1": "50647911b259218de75ad3466f73b2ccac3d97d9bf9228b4c5a416c23ff4ba94",
+    "YakTeslaArcFragment2": "26577f9c7504d20c1b069264a4dee2c394c33bdba8e284d3a09e60780b0121ac",
+    "YakTeslaGun": "75896f777b6c5f2240317ee0308a4ff7fd81ce639e9daf39ec87896f673b60de",
+    "YakTeslaGunArc": "6539e3e32d5fe709e55e3f9e66b61daeff33818bfac3c275e2d5d7ac78c23899",
+    "ZapperPortaTesla": "6d9406c44a81c537f87bcb6032301437fed81026202f353fe1c98c6750eafaf9",
+    "ZapperPortaTeslaArc": "055dca4cae985cd9f6c811e6fd8e055147cf0bf4956a2395b8d7b3a4c2b9d30b",
+    "ZapperPortaTeslaFragment": "4a6b594cd3d9143eafdc3b04b3a54bf3a827becd2be3610aa570d9a9a92a53c6",
+    "ra120mm2": "f9e615a1827621a11a3c3ea4531fc62699f46d4a36f62c160009ee44764f2b85",
+    "ra120mm2TargetingComputer": "d86696eae17b065d9fb7d86f730d921bb573164eceba453f486690b03b8bdab7",
+    "ra120mm2Thermobaric": "b26e2b1301baac5437f100031a76453e4d3860e552709b22464486cecacae8f3",
+    "ra120mm2ThermobaricTargetingComputer": "b3bda5b9f4123bda3caf75611167a31ba1b28a585978edc9702737673f024a51"
+  },
+  "dependencies": {
+    "BTRTeslaMachineGunArcFragment1": {
+      "ra1_soviets_btr80_machinegun_tesla_arc": [
+        "ra1_soviets_btr80"
+      ]
+    },
+    "BTRTeslaMachineGunArcFragment1AA": {
+      "ra1_soviets_btr80_machinegun_tesla_arc_AA": [
+        "ra1_soviets_btr80"
+      ]
+    },
+    "BigTiberiumExplosion": {},
+    "BlackHandFlamerExplode": {},
+    "BoxerCannonAG": {
+      "td_gdi_boxer_boxercannon_AA": [
+        "td_gdi_boxer"
+      ]
+    },
+    "ChemRockets": {
+      "ChemRocketsExplosion": [
+        "td_nod_chemicalrocketsoldier"
+      ]
+    },
+    "ChemRocketsExplosion": {},
+    "ChemicalBikeRockets": {
+      "ChemicalBikeRocketsExplosion": [
+        "td_nod_chemicalattackbike"
+      ]
+    },
+    "ChemicalBikeRocketsExplosion": {},
+    "ChemicalStealthTankExplosion": {},
+    "ChemicalStealthTankMissiles": {
+      "ChemicalStealthTankExplosion": [
+        "td_nod_chemicalstealthtank"
+      ]
+    },
+    "ConscriptMolotov": {
+      "ConscriptMolotovExplode": [
+        "ra1_soviets_molotovconscript"
+      ]
+    },
+    "ConscriptMolotovExplode": {},
+    "FireRockets": {
+      "FireRocketsExplode": [
+        "ra1_soviets_firerocketsoldier"
+      ]
+    },
+    "FireRocketsExplode": {},
+    "FireRocketsThermobaric": {
+      "FireRocketsThermobaricExplode": [
+        "ra1_soviets_firerocketsoldier"
+      ]
+    },
+    "FireRocketsThermobaricExplode": {},
+    "FireballGun": {
+      "FireballGunExplode": [
+        "ra1_soviets_flamethrower"
+      ]
+    },
+    "FireballGunExplode": {},
+    "FireballGunThermobaric": {
+      "FireballGunThermobaricExplode": [
+        "ra1_soviets_flamethrower"
+      ]
+    },
+    "FireballGunThermobaricExplode": {},
+    "FlametankExplode2": {},
+    "FlamethrowerExplode": {},
+    "GrenadeExplode": {},
+    "GrenadeExplode_EMP": {},
+    "GrenadeRAExplode": {},
+    "GrenadeThermobaric": {
+      "GrenadeThermobaricExplode": [
+        "ra1_soviets_grenadier"
+      ]
+    },
+    "GrenadeThermobaricExplode": {},
+    "Grenade_EMP": {
+      "GrenadeExplode_EMP": [
+        "td_gdi_empgrenadier"
+      ]
+    },
+    "HighV": {
+      "td_gdi_guardtower_highv": [
+        "td_gdi_guardtower"
+      ]
+    },
+    "IncendiaryRAGatlingTankCannon": {
+      "ra1_soviets_gatlingtank_incendiaryragatlingtankcannon_AA": [
+        "ra1_soviets_gatlingtank"
+      ]
+    },
+    "KamovTesla": {
+      "KamovTeslaArc": [
+        "ra1_soviets_kamovattackhelicopter"
+      ]
+    },
+    "KamovTeslaArc": {
+      "KamovTeslaArcFragment1": [
+        "ra1_soviets_kamovattackhelicopter"
+      ]
+    },
+    "KamovTeslaArcFragment1": {
+      "KamovTeslaArc": [
+        "ra1_soviets_kamovattackhelicopter"
+      ],
+      "KamovTeslaArcFragment2": [
+        "ra1_soviets_kamovattackhelicopter"
+      ],
+      "ra1_soviets_kamovattackhelicopter_kamovmissilestesla": [
+        "ra1_soviets_kamovattackhelicopter"
+      ]
+    },
+    "KamovTeslaArcFragment2": {
+      "KamovTeslaArcFragment1": [
+        "ra1_soviets_kamovattackhelicopter"
+      ]
+    },
+    "MADTankDetonate": {},
+    "Maverick": {
+      "TeslaMaverick": [
+        "ra1_soviets_migattackbomber"
+      ],
+      "ra1_soviets_migattackbomber_thermobaricmaverick": [
+        "ra1_soviets_migattackbomber"
+      ]
+    },
+    "NodTurretLaserInferno": {
+      "td_nod_laserturret_laser_burning": [
+        "td_nod_laserturret"
+      ]
+    },
+    "PortaTeslaArc_EMP": {
+      "PortaTeslaFragment": [
+        "ra1_soviets_shocktrooper"
+      ]
+    },
+    "PortaTeslaFragment": {
+      "PortaTeslaArc_EMP": [
+        "ra1_soviets_shocktrooper"
+      ]
+    },
+    "PortaTesla_EMP": {
+      "PortaTeslaArc_EMP": [
+        "ra1_soviets_shocktrooper"
+      ]
+    },
+    "RocketsHumvee2": {
+      "RocketsHumvee2AMT": [
+        "td_gdi_humveemkii"
+      ],
+      "td_gdi_humveemkii_rocketshumvee2_AA": [
+        "td_gdi_humveemkii"
+      ]
+    },
+    "RocketsHumvee2AMT": {
+      "td_gdi_humveemkii_rocketshumvee2amt_AA": [
+        "td_gdi_humveemkii"
+      ]
+    },
+    "SCUDNUKE": {
+      "ra1_soviets_nuclearv2launcher_scudnukethermobaric": [
+        "ra1_soviets_nuclearv2launcher"
+      ]
+    },
+    "SiegeMortar": {
+      "SiegeMortarExplode": [
+        "ra1_soviets_mortarsoldier"
+      ]
+    },
+    "SiegeMortarExplode": {},
+    "SiegeMortarThermobaric": {
+      "SiegeMortarThermobaricExplode": [
+        "ra1_soviets_mortarsoldier"
+      ]
+    },
+    "SiegeMortarThermobaricExplode": {},
+    "SmallTiberiumExplosion": {},
+    "StealthTankMissilesShrapnel": {
+      "td_nod_stealthtank_stealthtankmissilesblackmarket": [
+        "td_nod_stealthtank"
+      ]
+    },
+    "TTankZap2": {
+      "TTankZap2_EMP": [
+        "ra1_soviets_heavyteslatank"
+      ]
+    },
+    "TTankZap2ArcTeslaFragment1_EMP": {
+      "TTankZap2ArcTeslaFragment2_EMP": [
+        "ra1_soviets_heavyteslatank"
+      ],
+      "TTankZap2Arc_EMP": [
+        "ra1_soviets_heavyteslatank"
+      ]
+    },
+    "TTankZap2ArcTeslaFragment2_EMP": {
+      "TTankZap2ArcTeslaFragment1_EMP": [
+        "ra1_soviets_heavyteslatank"
+      ]
+    },
+    "TTankZap2Arc_EMP": {
+      "TTankZap2ArcTeslaFragment1_EMP": [
+        "ra1_soviets_heavyteslatank"
+      ]
+    },
+    "TTankZap2_EMP": {
+      "TTankZap2Arc_EMP": [
+        "ra1_soviets_heavyteslatank"
+      ]
+    },
+    "TTankZapArcTeslaFragment1_EMP": {
+      "TTankZapArcTeslaFragment2_EMP": [
+        "ra1_soviets_teslatank"
+      ],
+      "TTankZapArc_EMP": [
+        "ra1_soviets_teslatank"
+      ]
+    },
+    "TTankZapArcTeslaFragment2_EMP": {
+      "TTankZapArcTeslaFragment1_EMP": [
+        "ra1_soviets_teslatank"
+      ]
+    },
+    "TTankZapArc_EMP": {
+      "TTankZapArcTeslaFragment1_EMP": [
+        "ra1_soviets_teslatank"
+      ]
+    },
+    "TTankZap_EMP": {
+      "TTankZapArc_EMP": [
+        "ra1_soviets_teslatank"
+      ]
+    },
+    "TeslaMaverick": {
+      "TeslaMaverickFragment1": [
+        "ra1_soviets_migattackbomber"
+      ]
+    },
+    "TeslaMaverickFragment1": {
+      "TeslaMaverick": [
+        "ra1_soviets_migattackbomber"
+      ],
+      "TeslaMaverickFragment2": [
+        "ra1_soviets_migattackbomber"
+      ]
+    },
+    "TeslaMaverickFragment2": {
+      "TeslaMaverickFragment1": [
+        "ra1_soviets_migattackbomber"
+      ]
+    },
+    "TeslaRAGatlingTankCannon": {
+      "TeslaRAGatlingTankCannonArc": [
+        "ra1_soviets_gatlingtank"
+      ],
+      "TeslaRAGatlingTankCannon_AA": [
+        "ra1_soviets_gatlingtank"
+      ]
+    },
+    "TeslaRAGatlingTankCannonArc": {
+      "TeslaRAGatlingTankCannonArcFragment1": [
+        "ra1_soviets_gatlingtank"
+      ]
+    },
+    "TeslaRAGatlingTankCannonArcFragment1": {
+      "TeslaRAGatlingTankCannonArc": [
+        "ra1_soviets_gatlingtank"
+      ]
+    },
+    "TeslaRAGatlingTankCannonArcFragment1AA": {
+      "TeslaRAGatlingTankCannonArc_AA": [
+        "ra1_soviets_gatlingtank"
+      ]
+    },
+    "TeslaRAGatlingTankCannonArc_AA": {
+      "TeslaRAGatlingTankCannonArcFragment1AA": [
+        "ra1_soviets_gatlingtank"
+      ]
+    },
+    "TeslaRAGatlingTankCannon_AA": {
+      "TeslaRAGatlingTankCannonArc_AA": [
+        "ra1_soviets_gatlingtank"
+      ]
+    },
+    "TeslaZapArcTeslaFragment1_EMP": {
+      "TeslaZapArcTeslaFragment2_EMP": [
+        "ra1_soviets_teslacoil"
+      ],
+      "TeslaZapArc_EMP": [
+        "ra1_soviets_teslacoil"
+      ]
+    },
+    "TeslaZapArcTeslaFragment2_EMP": {
+      "TeslaZapArcTeslaFragment1_EMP": [
+        "ra1_soviets_teslacoil"
+      ]
+    },
+    "TeslaZapArc_EMP": {
+      "TeslaZapArcTeslaFragment1_EMP": [
+        "ra1_soviets_teslacoil"
+      ]
+    },
+    "TeslaZap_EMP": {
+      "TeslaZapArc_EMP": [
+        "ra1_soviets_teslacoil"
+      ]
+    },
+    "TurretGun": {
+      "td_nod_gunturret_turretgunblackmarket": [
+        "td_nod_gunturret"
+      ]
+    },
+    "VenomLaserInferno": {
+      "td_nod_venom_laser_burning": [
+        "td_nod_venom"
+      ]
+    },
+    "VolkovMagneticWeapon": {
+      "VolkovMagneticWeaponTesla": [
+        "ra1_soviets_volkov"
+      ],
+      "ra1_soviets_volkov_volkovmagneticweaponincendiary": [
+        "ra1_soviets_volkov"
+      ],
+      "ra1_soviets_volkov_volkovmagneticweaponincendiarynuclearshells": [
+        "ra1_soviets_volkov"
+      ],
+      "ra1_soviets_volkov_volkovmagneticweaponincendiarytesla": [
+        "ra1_soviets_volkov"
+      ],
+      "ra1_soviets_volkov_volkovmagneticweaponnuclearshells": [
+        "ra1_soviets_volkov"
+      ]
+    },
+    "VolkovMagneticWeaponIncendiaryTeslaFragment1": {
+      "VolkovMagneticWeaponIncendiaryTeslaFragment2": [
+        "ra1_soviets_volkov"
+      ],
+      "ra1_soviets_volkov_volkovmagneticweaponincendiarytesla": [
+        "ra1_soviets_volkov"
+      ]
+    },
+    "VolkovMagneticWeaponIncendiaryTeslaFragment2": {
+      "VolkovMagneticWeaponIncendiaryTeslaFragment1": [
+        "ra1_soviets_volkov"
+      ]
+    },
+    "VolkovMagneticWeaponTesla": {
+      "VolkovMagneticWeaponIncendiaryTeslaFragment1": [
+        "ra1_soviets_volkov"
+      ],
+      "VolkovMagneticWeaponTeslaFragment1": [
+        "ra1_soviets_volkov"
+      ]
+    },
+    "VolkovMagneticWeaponTeslaFragment1": {
+      "VolkovMagneticWeaponTesla": [
+        "ra1_soviets_volkov"
+      ],
+      "VolkovMagneticWeaponTeslaFragment2": [
+        "ra1_soviets_volkov"
+      ]
+    },
+    "VolkovMagneticWeaponTeslaFragment2": {
+      "VolkovMagneticWeaponTeslaFragment1": [
+        "ra1_soviets_volkov"
+      ]
+    },
+    "YakTeslaArcFragment1": {
+      "YakTeslaArcFragment2": [
+        "ra1_soviets_teslayak"
+      ],
+      "YakTeslaGunArc": [
+        "ra1_soviets_teslayak"
+      ]
+    },
+    "YakTeslaArcFragment2": {
+      "YakTeslaArcFragment1": [
+        "ra1_soviets_teslayak"
+      ]
+    },
+    "YakTeslaGun": {
+      "YakTeslaGunArc": [
+        "ra1_soviets_teslayak"
+      ]
+    },
+    "YakTeslaGunArc": {
+      "YakTeslaArcFragment1": [
+        "ra1_soviets_teslayak"
+      ]
+    },
+    "ZapperPortaTesla": {
+      "ZapperPortaTeslaArc": [
+        "ra1_soviets_zapper"
+      ]
+    },
+    "ZapperPortaTeslaArc": {
+      "ZapperPortaTeslaFragment": [
+        "ra1_soviets_zapper"
+      ]
+    },
+    "ZapperPortaTeslaFragment": {
+      "ZapperPortaTeslaArc": [
+        "ra1_soviets_zapper"
+      ]
+    },
+    "ra120mm2": {
+      "ra120mm2TargetingComputer": [
+        "ra1_soviets_siegemammothtank"
+      ]
+    },
+    "ra120mm2TargetingComputer": {},
+    "ra120mm2Thermobaric": {
+      "ra120mm2ThermobaricTargetingComputer": [
+        "ra1_soviets_siegemammothtank"
+      ]
+    },
+    "ra120mm2ThermobaricTargetingComputer": {}
+  }
+}

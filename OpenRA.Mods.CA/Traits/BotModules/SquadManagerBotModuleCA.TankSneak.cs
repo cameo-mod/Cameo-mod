@@ -217,6 +217,8 @@ namespace OpenRA.Mods.CA.Traits
 			readonly SquadManagerBotModuleCA m;
 			readonly PressurePayoff payoff = new();
 			readonly List<uint> ids = new();
+			readonly Dictionary<uint, (CPos Cell, bool Moved)> travelCells = new();
+			readonly List<uint> stalledTravelMembers = new();
 			TankSneak.Stage stage = TankSneak.Stage.Idle;
 			List<CPos> route = new();
 			CPos destination;
@@ -225,6 +227,12 @@ namespace OpenRA.Mods.CA.Traits
 			int readyTick = -1;
 			int legIndex;
 			int legTick;
+			uint legLeader;
+			int stationaryTimeouts;
+			bool travelReplanned;
+			long travelDeadline;
+			long finalWindowDistance;
+			int finalRenewals;
 			int huntStart;
 			int hops;
 			int nextOrderTick;
@@ -391,12 +399,14 @@ namespace OpenRA.Mods.CA.Traits
 				payoff.CreditsSpent = (int)Math.Min(int.MaxValue, startValue);
 				route = new SneakPath(m, null).BuildRoute(leader, destination);
 				legIndex = 0;
-				legTick = now;
+				// Allow two windows per original leg, including the final approach, and
+				// two spare windows for the single recovery. A replan cannot extend this.
+				travelDeadline = now + 2L * Math.Max(1, m.Info.TankSneakLegTimeoutTicks) * (route.Count + 2L);
 				stage = TankSneak.Stage.Travel;
 				if (m.DecisionLogOn)
 					m.TankSneakRow("travel", ids.Count, startValue, destination, null);
 
-				ctx.Move(Id, ids, route.Count > 0 ? route[0] : destination, route.Count == 0);
+				QueueTravelLeg(now, ctx, leader);
 			}
 
 			bool PickDestination(Actor leader, IPressureContext ctx, out CPos dest)
@@ -470,30 +480,226 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 			}
 
+			CPos TravelTarget => legIndex < route.Count ? route[legIndex] : destination;
+
+			void QueueTravelLeg(int now, IPressureContext ctx, Actor leader)
+			{
+				legTick = now;
+				legLeader = leader.ActorID;
+				var attackMove = legIndex >= route.Count;
+				if (attackMove)
+					finalWindowDistance = FinalGroupDistanceSquared();
+				else
+					ObserveTravelMovement(reset: true);
+
+				var queued = ctx.Move(Id, ids, TravelTarget, attackMove);
+				TravelLegRow(queued > 0 ? "leg_queued" : "leg_queue_empty", leader, TravelTarget, queued);
+			}
+
+			bool ObserveTravelMovement(bool reset = false)
+			{
+				var groupMoved = false;
+				foreach (var member in Held())
+				{
+					var cell = member.Location;
+					var moved = !reset && travelCells.TryGetValue(member.ActorID, out var previous) &&
+						(previous.Moved || previous.Cell != cell);
+					travelCells[member.ActorID] = (cell, moved);
+					groupMoved |= moved;
+				}
+
+				return groupMoved;
+			}
+
+			bool ReleaseStalledTravelMembers(IPressureContext ctx, Actor leader, int arriveSquared)
+			{
+				// Called only when a still-held member moved this window. A member
+				// already at the leg destination can wait there for the others.
+				stalledTravelMembers.Clear();
+				var leaderReleased = false;
+				long releasedValue = 0;
+				foreach (var member in Held())
+				{
+					if (!travelCells.TryGetValue(member.ActorID, out var sample) || sample.Moved ||
+						(member.Location - TravelTarget).LengthSquared <= arriveSquared)
+						continue;
+
+					stalledTravelMembers.Add(member.ActorID);
+					releasedValue += m.UnitValue(member);
+					leaderReleased |= member == leader;
+					TravelLegRow("leg_member_released", member, TravelTarget);
+				}
+
+				if (stalledTravelMembers.Count > 0)
+				{
+					ctx.Release(Id, stalledTravelMembers);
+					startValue = TankSneak.StrengthAfterRelease(startValue, releasedValue);
+					foreach (var id in stalledTravelMembers)
+					{
+						ids.Remove(id);
+						travelCells.Remove(id);
+					}
+				}
+
+				return leaderReleased;
+			}
+
 			void Travel(int now, IPressureContext ctx)
 			{
 				if (Guard(now, ctx))
 					return;
 
 				var leader = Leader();
-				var target = legIndex < route.Count ? route[legIndex] : destination;
+				if (now >= travelDeadline)
+				{
+					TravelLegRow("travel_deadline", leader, TravelTarget);
+					End(now, ctx, "travel_deadline");
+					return;
+				}
+
 				var arrive = Math.Max(2, m.Info.TankSneakArriveCells);
-				if ((leader.Location - target).LengthSquared > arrive * arrive && now - legTick <= m.Info.TankSneakLegTimeoutTicks)
+				var arriveSquared = arrive * arrive;
+				if (legIndex >= route.Count)
+				{
+					TravelFinalLeg(now, ctx, leader, arriveSquared);
+					return;
+				}
+
+				var groupMoved = ObserveTravelMovement();
+				if (groupMoved)
+					stationaryTimeouts = 0;
+
+				if (legLeader != leader.ActorID)
+				{
+					// A replacement leader's position is not movement by the old one.
+					TravelLegRow("leg_leader_changed", leader, TravelTarget);
+					stationaryTimeouts = 0;
+					QueueTravelLeg(now, ctx, leader);
+					return;
+				}
+
+				if ((leader.Location - TravelTarget).LengthSquared <= arriveSquared)
+				{
+					TravelLegRow("leg_arrived", leader, TravelTarget);
+					legIndex++;
+					QueueTravelLeg(now, ctx, leader);
+					return;
+				}
+
+				if (now - legTick <= m.Info.TankSneakLegTimeoutTicks)
 					return;
 
-				legIndex++;
-				legTick = now;
-				if (legIndex > route.Count)
+				TravelLegRow(groupMoved ? "leg_timeout_moved" : "leg_timeout_still", leader, TravelTarget, checkTerrain: true);
+				if (groupMoved && ReleaseStalledTravelMembers(ctx, leader, arriveSquared))
 				{
-					stage = TankSneak.Stage.Hunt;
-					huntStart = now;
-					if (m.DecisionLogOn)
-						m.TankSneakRow("hunt", ids.Count, startValue, default, null);
+					// The old leader's timeout does not decide the remaining group's
+					// result. Give its new leader a window for the same leg.
+					var replacement = Leader();
+					if (replacement != null)
+						QueueTravelLeg(now, ctx, replacement);
+					else
+						End(now, ctx, "all_lost");
 
 					return;
 				}
 
-				ctx.Move(Id, ids, legIndex < route.Count ? route[legIndex] : destination, legIndex >= route.Count);
+				if (!groupMoved)
+				{
+					if (travelReplanned)
+					{
+						End(now, ctx, "stuck_after_replan");
+						return;
+					}
+
+					if (++stationaryTimeouts >= 2)
+					{
+						travelReplanned = true;
+						TravelLegRow("leg_replan", leader, TravelTarget);
+						route = new SneakPath(m, null).BuildRoute(leader, destination);
+						legIndex = 0;
+						// The shared builder can begin with the current edge anchor. That anchor
+						// must not clear the retry before a new leg has actually been attempted.
+						while (legIndex < route.Count && (leader.Location - route[legIndex]).LengthSquared <= arriveSquared)
+							legIndex++;
+
+						QueueTravelLeg(now, ctx, leader);
+						return;
+					}
+				}
+
+				// Keep the existing timeout skip for intermediate legs.
+				legIndex++;
+				QueueTravelLeg(now, ctx, leader);
+			}
+
+			long FinalGroupDistanceSquared()
+			{
+				// The closest held unit is the front of the group. Losing a member
+				// cannot improve this distance without movement by a survivor.
+				var distance = long.MaxValue;
+				foreach (var member in Held())
+					distance = Math.Min(distance, (member.Location - destination).LengthSquared);
+
+				return distance;
+			}
+
+			void TravelFinalLeg(int now, IPressureContext ctx, Actor leader, int arriveSquared)
+			{
+				var expired = now - legTick > m.Info.TankSneakLegTimeoutTicks;
+				var groupDistance = FinalGroupDistanceSquared();
+				switch (TankSneak.DecideFinalLeg(groupDistance, arriveSquared,
+					expired, finalWindowDistance, groupDistance, finalRenewals))
+				{
+					case TankSneak.FinalLegAction.Arrived:
+						TravelLegRow("leg_arrived", leader, destination);
+						stage = TankSneak.Stage.Hunt;
+						huntStart = now;
+						if (m.DecisionLogOn)
+							m.TankSneakRow("hunt", ids.Count, startValue, default, null);
+
+						break;
+
+					case TankSneak.FinalLegAction.Renew:
+						finalRenewals++;
+						TravelLegRow("final_leg_renewed", leader, destination, checkTerrain: true, groupDistanceSquared: groupDistance);
+						QueueTravelLeg(now, ctx, leader);
+						break;
+
+					case TankSneak.FinalLegAction.Release:
+						TravelLegRow(groupDistance < finalWindowDistance ? "final_leg_renewals_used" : "final_leg_no_progress",
+							leader, destination, checkTerrain: true, groupDistanceSquared: groupDistance);
+						End(now, ctx, "final_leg_timeout");
+						break;
+				}
+			}
+
+			[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+			void TravelLegRow(string reason, Actor leader, CPos target, int queued = -1, bool checkTerrain = false, long groupDistanceSquared = -1)
+			{
+#if CAMEO_DEV_LOGGING
+				var row = m.PressureLine("ts", reason, null, true);
+				if (row == null)
+					return;
+
+				var terrain = "not_checked";
+				if (checkTerrain)
+				{
+					var mobile = leader.TraitOrDefault<Mobile>();
+					terrain = mobile == null ? "unknown" :
+						mobile.PathFinder.PathExistsForLocomotor(mobile.Locomotor, leader.Location, target) ? "connected" : "disconnected";
+				}
+
+				// Correlate with optional issuer_join_v1 by seat, enqueue tick, member, order
+				// and destination. Queued and terrain-connected do not prove delivery.
+				if (groupDistanceSquared >= 0)
+					row.Long("window_distance_sq", finalWindowDistance).Long("group_distance_sq", groupDistanceSquared)
+						.Int("renewals", finalRenewals);
+
+				m.CommitPressure(row.Long("actor_id", leader.ActorID).Int("queue_tick", legTick)
+					.Int("x", leader.Location.X).Int("y", leader.Location.Y).Int("dest_x", target.X).Int("dest_y", target.Y)
+					.Int("leg", legIndex).Str("order", legIndex < route.Count ? "Move" : "AttackMove")
+					.Int("queued_members", queued).Str("terrain", terrain));
+#endif
 			}
 
 			void Hunt(int now, IPressureContext ctx)
@@ -569,6 +775,8 @@ namespace OpenRA.Mods.CA.Traits
 					ctx.Release(Id, ids);
 
 				ids.Clear();
+				travelCells.Clear();
+				stalledTravelMembers.Clear();
 				stage = TankSneak.Stage.Done;
 			}
 		}

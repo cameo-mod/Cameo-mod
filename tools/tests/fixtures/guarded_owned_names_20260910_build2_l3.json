@@ -1,0 +1,63 @@
+{
+  "source_commit": "17022b1d5b73841df40daa5f6a2ef8c0d5170ce8",
+  "routes": {
+    "ra1_allies_longbow": {
+      "Hellfire": "ra1_allies_longbow_missile",
+      "HellfireCryo": "ra1_allies_longbow_missile_cryo"
+    },
+    "ra1_allies_sheridanassaulttank": {
+      "SheridanVulcan": "ra1_allies_sheridanassaulttank_chaingun",
+      "SheridanVulcanCryo": "ra1_allies_sheridanassaulttank_chaingun_cryo"
+    },
+    "ra1_soviets_grenadier": {
+      "GrenadeRA": "ra1_soviets_grenadier_grenade"
+    }
+  },
+  "weapon_hashes": {
+    "Hellfire": "dc3ba6ff01369472b48d7349cfbe7a922ca9c6fee364a2d1ca0969be950c33fe",
+    "HellfireCryo": "16111cd526b39e7a3af97b69a9ace1be65f04a38aacce0c438300d49dc9cadee",
+    "SheridanVulcan": "f7096d21e9714ead5dd2508e981aa4052de082280be59ea6709f6c91c0ea5382",
+    "SheridanVulcanCryo": "ec8d11eff74a8a92de9bb110392f6c3887ca89c1fa1799e075de182b732d17d2",
+    "GrenadeRA": "3ce12d6c073882c5343813de343e4ec7b8745bcae9ad1d9618fa99a739ddefed"
+  },
+  "ordered_hashes": {
+    "Hellfire": "fbf2a3ec6ac59e91c45acf57b9a456867767103255bab0167f0fa549e10dfd6e",
+    "HellfireCryo": "39e117621f7287934e8c5d43951b0e1ff6880f9fb29a4faee1cbf1c1ffe0d0e5",
+    "SheridanVulcan": "781237121558335e66876cd5d3b9fc81ef78255aabed52379666f46c5f2826b4",
+    "SheridanVulcanCryo": "1f419a98cc78faca3d200986afde683b7337776167a26159690fd7a13418b46e",
+    "GrenadeRA": "02c548e5c88e6100ef79a5b3b73a29549e9f1ee8182834f0b9033d2a202de399"
+  },
+  "class_contracts": {
+    "Hellfire": {
+      "design_weapon_class": null,
+      "weapon_class_source": "none"
+    },
+    "HellfireCryo": {
+      "design_weapon_class": 1.25,
+      "weapon_class_source": "template"
+    },
+    "SheridanVulcan": {
+      "design_weapon_class": 1.0,
+      "weapon_class_source": "template"
+    },
+    "SheridanVulcanCryo": {
+      "design_weapon_class": 1,
+      "weapon_class_source": "template"
+    },
+    "GrenadeRA": {
+      "design_weapon_class": 0.75,
+      "weapon_class_source": "template"
+    }
+  },
+  "actor_hashes": {
+    "ra1_allies_longbow": "d577d9600eb7732166e88bab8f555daa40e91d3caecf04d674058cfbe1709993",
+    "ra1_allies_sheridanassaulttank": "6ebb5ebc16640114a188c8d156a6469b94a5b65d2a9c67d036ca2eb8158fc7b1",
+    "ra1_soviets_grenadier": "c3164e765436207a9905a2637e2e05b706cdbc567e8daddbdbb4e3b00b468706"
+  },
+  "historical_json_hashes": {
+    "docs/audit/latest/rule_driven_final_tranches_manifest.json": "9d586ea3348852238007c0a13d6351f94c7368170221e2e7ae74655f65b3da1c",
+    "docs/audit/latest/multi_main_bulk1_comparison.json": "3a5aa0c45ac298ac4dbb3b56a37ce006c4d33d01ce4e1aa30e940600f367f93b",
+    "docs/audit/latest/closure_isolation_comparison.json": "ae9962c026d5bf5c53feab50e12e888823c8349994bbdc6ef95fe595afc96660"
+  },
+  "unrelated_order_name": "Hellfire Dreadnought Deep Strike"
+}

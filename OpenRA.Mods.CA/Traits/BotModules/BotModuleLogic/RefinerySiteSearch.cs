@@ -561,7 +561,7 @@ namespace OpenRA.Mods.CA.Traits
 				// Sec 4.2 step 3: still queued (Done) after t_order + L_o*, so the order was rejected at application.
 				e.Rejections++;
 				e.Best.Remove(e.Outstanding);
-				Dev(e, now, "reject", $"cell={e.Outstanding.Cell}");
+				Dev(e, now, "reject", $"cell={e.Outstanding.Cell} reason=order_unresolved_after_latency");
 				e.Outstanding = null;
 				watchStale = true;
 			}
@@ -1205,6 +1205,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		void End(Episode e, RefineryEpisodeEnd end)
 		{
+#if CAMEO_DEV_LOGGING
 			var now = world.WorldTick;
 			var facts = new RefineryEpisodeFacts
 			{
@@ -1220,10 +1221,13 @@ namespace OpenRA.Mods.CA.Traits
 			};
 
 			var cls = RefinerySiteSearchLogic.Classify(facts);
-			Dev(e, now, "end", $"end={end} cls={cls} tR={e.ReadyTick?.ToString() ?? "-"} tRp={e.ReadyPrime?.ToString() ?? "-"} "
-				+ $"order={(e.Outstanding != null ? e.OrderTick.ToString() : "-")} placed={(end == RefineryEpisodeEnd.Placed ? now.ToString() : "-")} "
+			// A disappearing item does not itself prove placement or cancellation.
+			var inferredEnd = end == RefineryEpisodeEnd.Placed || end == RefineryEpisodeEnd.Cancelled;
+			Dev(e, now, "end", $"end={(inferredEnd ? "Unknown" : end.ToString())} cls={(inferredEnd ? "UNKNOWN" : cls)} tR={e.ReadyTick?.ToString() ?? "-"} tRp={e.ReadyPrime?.ToString() ?? "-"} "
+				+ $"order={(e.Outstanding != null ? e.OrderTick.ToString() : "-")} placed=- "
 				+ $"vlast={e.VLast?.ToString() ?? "-"} vfind={e.Outstanding?.FoundTick.ToString() ?? "-"} first={e.FirstFind?.ToString() ?? "-"} "
 				+ $"hold={(e.DemandHold ? 1 : 0)} rej={e.Rejections} units={e.Units} draws={e.Draws}");
+#endif
 
 			mask.Release(e.Key);
 			RefinerySiteSearchLogic.UpdateAnchor(anchorHeldBy, e.Key, ref e.HeldAnchor, null);

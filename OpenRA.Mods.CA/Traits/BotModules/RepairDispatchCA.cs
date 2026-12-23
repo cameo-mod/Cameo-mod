@@ -23,16 +23,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	// squad pass, a retreat and a fire response. TryDispatch is all or nothing: false = nothing changed, so the caller's normal
 	// order stands. The squad share (repair.squad_away_percent) is checked there, once, for every squad route.
 	//
-	// Order (USER): the queue goes by estimated arrival, distance over current speed. Every queued unit is looked at in turn, which
-	// refreshes its estimate; a join, a hit or a unit leaving starts a new round at once. There is no cap on the number of units.
+	// The queue for the pad is not here: RepairPadService keeps one queue per depot for all players (REPAIR-QUEUE-HUMAN-01). A unit that
+	// joins gets one Repair order; the service then says when it waits, where, and when it enters. This class only reads that and
+	// decides whether the unit stays. It gives a queued unit no Move. What it keeps itself are the depots without a pad queue:
+	// RepairableNear buildings, aircraft, hospitals, and depots whose owner uses none.
 	//
 	// Per tick: engine work is paid from three fixed budgets. WorkPerTick: one unit joined, routed again, released or ordered.
 	// LooksPerTick: one queued unit looked at. CellChecksPerTick: one map cell tested. What a budget does not reach stays queued
 	// for the next tick; running out never means "no depot". One ledger is decided per tick; that step only reads values already
 	// stored in memory. A lost depot hands its list over as one batch (RepairBacklog).
-	//
-	// Waiting: a waiter gets its own free cell near the depot that the engine says it can reach (RepairWaitSpot, PickSpot). With no
-	// such cell an idle unit stays where it is; a unit that was still under way goes home and waits there.
 	//
 	// Under fire: a hit ends the stay in the queue. The unit moves on to the depot area or home and is never stopped (MoveAway).
 	// The lease is held until that order is queued, so SQUAD-FIRE takes over after it and has the last word.
@@ -49,8 +48,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public const int RoundEveryTicks = 10;
 		public const int MaxSquadSendsPerPass = 4;
 		public const int LeaseHeartbeatTicks = 300;
-		public const int MoveGraceTicks = 50;
-		public const int NoCellRetryTicks = 250;
+		public const int TicketWaitTicks = 125;
+		public const int NumbersEveryTicks = 250;
 
 		// Learned knobs (tools/ai/learnables.yaml, ranks 468-474), read through RefineryLearn.Resolve.
 		public const string MaxWaitKey = "repair.max_wait_ticks";
@@ -81,20 +80,20 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			public SquadCA Squad;          // the squad it is away from (kept when it is routed again); null = the idle pool
 			public uint Depot;             // 0 = none (a unit on its way to a mobile repairer that was hit)
 			public bool Near;              // RepairableNear building
-			public bool Direct;            // no pad: RepairableNear or aircraft
+			public bool Pad;               // queued at the depot's RepairPadService; false = in the own direct ledger
 			public RepairRelease Exit;     // None = stays
 			public bool WasHit;
-			public int Eta;
 			public int LastHp;
-			public int Since;              // joined this depot
-			public int ProgressTick;       // last health rise, or last tick the pad holder came closer
-			public int BestDistance;       // pad holder only
+			public int ProgressTick;       // joined, or last health rise
 			public bool Ordered;           // the repair order was queued
-			public bool UnderWay;          // still carries an older order (squad, lost depot, lost pad), so it may not just be left alone
-			public CPos? Cell;             // reserved wait cell
-			public int MoveTick;
-			public int SpotNumber;         // where the search for a wait cell goes on
-			public int NextTry;
+			public int OrderTick;
+
+			// Only with Pad: what this bot has seen of the unit's visit.
+			public bool Joined;
+			public bool Holding;
+			public int Losses;
+			public bool Lost;              // its depot is lost or never took it, so it is routed again
+			public bool Retried;           // it was routed again once because no visit began
 		}
 
 		sealed class PlayerState
@@ -109,13 +108,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			public readonly RepairBacklog Offers = new();
 			public readonly HashSet<uint> Offered = new();
 			public readonly Dictionary<uint, int> BlockedUntil = new();
-			public readonly Dictionary<CPos, uint> ReservedBy = new();
 			public readonly RepairTickBudget Work = new(WorkPerTick);
 			public readonly RepairTickBudget Looks = new(LooksPerTick);
 			public readonly RepairTickBudget CellChecks = new(CellChecksPerTick);
 			public Knobs Knobs;
 			public bool Registered;
 			public int NextRound;
+			public int NextNumbers;
 		}
 
 		static readonly ConditionalWeakTable<Player, PlayerState> States = new();
@@ -257,9 +256,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (leases == null || depot == null)
 				return false;
 
-			var direct = IsDirect(unit, near);
-			var ledger = s.Registry.Ledger(depot.ActorID, direct);
-			if (!ledger.CanEnqueue(unit.ActorID, tick))
+			// null = the depot's own queue.
+			var ledger = LedgerFor(s, unit, depot, near);
+			if (ledger == null ? !PadsOf(world).CanJoin(unit, depot) : !ledger.CanEnqueue(unit.ActorID, tick))
 				return false;
 
 			var claimed = squad != null && leases.LeaseOf(unit) is { Owner: nameof(SquadManagerBotModuleCA), Purpose: BotLeasePurpose.Squad } held
@@ -272,37 +271,37 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			}
 
 			var e = new Entry { Id = unit.ActorID, Squad = squad };
-			Enter(s, e, unit, depot, near, ledger, squad != null);
+			Enter(s, e, unit, depot, near, ledger);
 			s.Units.Add(e.Id, e);
 			s.Fresh.Enqueue(e);
-			Record(world, unit.Owner, "repair_queue_enqueue", direct ? "direct" : "depot", unit, depot);
+			Record(world, unit.Owner, "repair_queue_enqueue", e.Pad ? "depot" : "direct", unit, depot);
 			return true;
 		}
 
-		// The caller has checked CanEnqueue and holds the lease.
-		static void Enter(PlayerState s, Entry e, Actor unit, Actor depot, bool near, RepairDepotLedger ledger, bool underWay)
+		static RepairPadService PadsOf(World world) => world.WorldActor.TraitOrDefault<RepairPadService>();
+
+		// The bot's own ledger for a unit that does not queue for the pad; null = it queues at the depot, with everybody else.
+		static RepairDepotLedger LedgerFor(PlayerState s, Actor unit, Actor depot, bool near) =>
+			IsDirect(unit, near) || PadsOf(unit.World)?.UsesQueue(depot) != true ? s.Registry.Ledger(depot.ActorID, true) : null;
+
+		// The caller has checked that the unit may join, and holds the lease.
+		static void Enter(PlayerState s, Entry e, Actor unit, Actor depot, bool near, RepairDepotLedger ledger)
 		{
 			var tick = unit.World.WorldTick;
 			var health = unit.Trait<IHealth>();
-			ledger.Enqueue(e.Id, tick, (int)health.DamageState);
+			ledger?.Enqueue(e.Id, tick, (int)health.DamageState);
 			e.Depot = depot.ActorID;
 			e.Near = near;
-			e.Direct = ledger.Direct;
+			e.Pad = ledger == null;
 			e.Exit = RepairRelease.None;
 			e.LastHp = health.HP;
-			e.Since = tick;
 			e.ProgressTick = tick;
-			e.Eta = Eta(unit, depot);
-			BackToWaiting(e, underWay);
-			s.NextRound = tick;
-		}
-
-		static void BackToWaiting(Entry e, bool underWay)
-		{
 			e.Ordered = false;
-			e.UnderWay = underWay;
-			e.SpotNumber = 0;
-			e.NextTry = 0;
+			e.Joined = false;
+			e.Holding = false;
+			e.Lost = false;
+			e.Losses = e.Pad ? PadsOf(unit.World).VisitOf(unit)?.Losses ?? 0 : 0;
+			s.NextRound = tick;
 		}
 
 		// ---- the service pass (every tick, from UnitRepairBotModule.BotTick)
@@ -326,19 +325,19 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			{
 				s.NextRound = tick + RoundEveryTicks;
 				s.Knobs = ReadKnobs(owner);
+				SendPadNumbers(bot, owner, s, tick);
+				foreach (var id in s.BlockedUntil.Where(p => p.Value <= tick).Select(p => p.Key).ToList())
+					s.BlockedUntil.Remove(id);
+
 				foreach (var ledger in s.Registry.All())
 					s.Round.Enqueue(ledger);
 			}
 
 			if (s.Round.Count > 0)
 			{
-				DecideLedger(bot, world, owner, leases, s, s.Round.Dequeue());
+				DecideLedger(world, owner, s, s.Round.Dequeue());
 				if (s.Round.Count == 0)
-				{
 					s.Registry.Prune(tick);
-					foreach (var id in s.BlockedUntil.Where(p => p.Value <= tick).Select(p => p.Key).ToList())
-						s.BlockedUntil.Remove(id);
-				}
 			}
 
 			// 3. Look at the queued units in turn, new ones first.
@@ -360,57 +359,33 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			Join(s, null, unit);
 		}
 
-		// Who leaves, and who holds the pad. Reads the stored verdict and estimate of each unit; the only actors read are the depot
-		// and the pad holder.
-		static void DecideLedger(IBot bot, World world, Player owner, IBotUnitLeases leases, PlayerState s, RepairDepotLedger ledger)
+		// The numbers of this bot's depots. They are learned on the host only, so every client gets them by order.
+		static void SendPadNumbers(IBot bot, Player owner, PlayerState s, int tick)
 		{
-			var tick = world.WorldTick;
-			var depot = world.GetActorById(ledger.DepotId);
-			if (!DepotUsable(owner, depot))
+			var wanted = new RepairPadNumbers(s.Knobs.MaxWait, s.Knobs.Margin, s.Knobs.PadLimit, s.Knobs.Cooldown).Clamped();
+			if (tick < s.NextNumbers || owner.PlayerActor.TraitOrDefault<RepairPadOwnerNumbers>() is not { } numbers || numbers.Current == wanted)
+				return;
+
+			s.NextNumbers = tick + NumbersEveryTicks;
+			bot.QueueOrder(new Order(RepairPadNumbers.OrderName, owner.PlayerActor, false) { TargetString = wanted.Encode() });
+		}
+
+		// Who leaves a direct ledger. Reads the stored verdict of each unit; the only actor read is the depot.
+		static void DecideLedger(World world, Player owner, PlayerState s, RepairDepotLedger ledger)
+		{
+			if (!DepotUsable(owner, world.GetActorById(ledger.DepotId)))
 			{
 				s.Leaving.AddBatch(ledger.Drain());
 				return;
 			}
 
-			if (ledger.Active != null && s.Units.TryGetValue(ledger.Active.UnitId, out var holder) && holder.Exit == RepairRelease.None)
-				holder.Exit = Judge(world, owner, leases, s, holder, ledger, depot);
-
-			var gone = ledger.Step(tick, s.Knobs.PadLimit, s.Knobs.Cooldown,
+			var gone = ledger.Step(world.WorldTick, s.Knobs.PadLimit, s.Knobs.Cooldown,
 				q => RepairExitRule.StateOf(s.Units.TryGetValue(q.UnitId, out var e) ? e.Exit : RepairRelease.Gone));
 
-			foreach (var id in gone.Rejoin)
-				if (s.Units.TryGetValue(id, out var jammed))
-					jammed.Exit = RepairRelease.Rejoin;
-
-			foreach (var list in new[] { gone.Repaired, gone.Gone, gone.Released, gone.Rejoin })
+			foreach (var list in new[] { gone.Repaired, gone.Gone, gone.Released })
 				foreach (var id in list)
 					if (!s.Units.TryGetValue(id, out var e) || !e.WasHit)
 						s.Leaving.Add(id);
-
-			if (ledger.Direct)
-				return;
-
-			var before = ledger.Active;
-			int EtaOf(RepairQueueEntry q) => s.Units.TryGetValue(q.UnitId, out var e) ? e.Eta : RepairEta.Never;
-			if (before == null)
-				ledger.Promote(tick, s.Knobs.MaxWait, EtaOf);
-			else if (ledger.Rebalance(tick, s.Knobs.MaxWait, s.Knobs.Margin, EtaOf) && s.Units.TryGetValue(before.UnitId, out var displaced))
-			{
-				BackToWaiting(displaced, true);
-				Record(world, owner, "repair_queue_swap", "eta_margin", world.GetActorById(displaced.Id), depot);
-			}
-
-			if (ledger.Active == null || ledger.Active == before || !s.Units.TryGetValue(ledger.Active.UnitId, out var next))
-				return;
-
-			FreeCell(s, next);
-			next.Ordered = false;
-			next.BestDistance = int.MaxValue;
-			next.ProgressTick = tick;
-			var unit = world.GetActorById(next.Id);
-			Record(world, owner, "repair_queue_promote", ledger.Active.PromotedOverdue ? "overdue" : "eta", unit, depot);
-			if (unit != null)
-				OrderRepair(bot, world, owner, s, next, unit, depot);
 		}
 
 		static void LookAt(IBot bot, World world, Player owner, IBotUnitLeases leases, PlayerState s, Entry e)
@@ -420,29 +395,103 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				return;
 
 			s.Turn.Enqueue(e);
-			var ledger = s.Registry.Ledger(e.Depot, e.Direct);
 			var depot = world.GetActorById(e.Depot);
+			if (e.Pad)
+			{
+				LookAtPad(bot, world, owner, leases, s, e, depot);
+				return;
+			}
 
 			// Already leaving, or its depot is lost: the ledger pass and the backlog have it.
-			if (e.Exit != RepairRelease.None || !ledger.Contains(e.Id) || !DepotUsable(owner, depot))
+			if (e.Exit != RepairRelease.None || !s.Registry.Ledger(e.Depot, true).Contains(e.Id) || !DepotUsable(owner, depot))
 				return;
 
-			e.Exit = Judge(world, owner, leases, s, e, ledger, depot);
+			e.Exit = Judge(world, owner, leases, s, e);
 			if (e.Exit != RepairRelease.None)
 			{
 				s.NextRound = world.WorldTick;
 				return;
 			}
 
-			var unit = world.GetActorById(e.Id);
-			if (e.Direct || ledger.Active?.UnitId == e.Id)
-				OrderRepair(bot, world, owner, s, e, unit, depot);
-			else
-				OrderWait(bot, world, owner, s, e, unit, depot);
+			OrderRepair(bot, world, owner, s, e, world.GetActorById(e.Id), depot);
 		}
 
-		// Does the unit stay? Renews its lease and its estimate.
-		static RepairRelease Judge(World world, Player owner, IBotUnitLeases leases, PlayerState s, Entry e, RepairDepotLedger ledger, Actor depot)
+		// A unit in a depot's own queue. The visit is read, never changed; a unit that has to leave gets its order from Settle.
+		static void LookAtPad(IBot bot, World world, Player owner, IBotUnitLeases leases, PlayerState s, Entry e, Actor depot)
+		{
+			// Already leaving: the backlog has it.
+			if (e.Exit != RepairRelease.None || e.Lost)
+				return;
+
+			var tick = world.WorldTick;
+			var pads = PadsOf(world);
+			if (!DepotUsable(owner, depot) || !pads.UsesQueue(depot))
+			{
+				e.Lost = true;
+				s.Leaving.AddOnce(e.Id);
+				return;
+			}
+
+			e.Exit = Judge(world, owner, leases, s, e);
+			var unit = world.GetActorById(e.Id);
+			if (e.Exit == RepairRelease.None)
+			{
+				if (!e.Ordered)
+				{
+					OrderRepair(bot, world, owner, s, e, unit, depot);
+					return;
+				}
+
+				var visit = pads.VisitOf(unit);
+				if (visit != null && visit.Host == depot)
+					FollowVisit(world, owner, s, e, visit);
+				else if (e.Joined)
+					e.Exit = RepairRelease.Gone;
+				else if (tick - e.OrderTick > TicketWaitTicks)
+				{
+					// The order did not reach the queue: try once more, then give up.
+					if (e.Retried)
+						e.Exit = RepairRelease.Stale;
+					else
+					{
+						e.Retried = true;
+						e.Lost = true;
+						s.Leaving.AddOnce(e.Id);
+						return;
+					}
+				}
+			}
+
+			// A unit that was hit is on the hit list already.
+			if (e.Exit != RepairRelease.None && !e.WasHit)
+				s.Leaving.AddOnce(e.Id);
+		}
+
+		static void FollowVisit(World world, Player owner, PlayerState s, Entry e, RepairPadVisit visit)
+		{
+			e.Joined = true;
+			if (visit.Losses > e.Losses)
+			{
+				e.Losses = visit.Losses;
+				e.Exit = visit.LastLoss == RepairPadLoss.Stalled ? RepairRelease.Stalled : RepairRelease.Rejoin;
+				if (e.Exit == RepairRelease.Stalled)
+					s.BlockedUntil[e.Id] = world.WorldTick + RepairStall.StallTicks;
+
+				return;
+			}
+
+			if (visit.Holder == e.Holding)
+				return;
+
+			e.Holding = visit.Holder;
+			if (e.Holding)
+				Record(world, owner, "repair_queue_promote", visit.Overdue ? "overdue" : "eta", visit.Unit, visit.Host);
+			else
+				Record(world, owner, "repair_queue_swap", "eta_margin", visit.Unit, visit.Host);
+		}
+
+		// Does the unit stay? Renews its lease.
+		static RepairRelease Judge(World world, Player owner, IBotUnitLeases leases, PlayerState s, Entry e)
 		{
 			var tick = world.WorldTick;
 			var unit = world.GetActorById(e.Id);
@@ -468,33 +517,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			{
 				e.LastHp = health.HP;
 				e.ProgressTick = tick;
-				ledger.NoteProgress(e.Id, tick);
 			}
 
-			if (e.Direct && tick - e.ProgressTick > s.Knobs.PadLimit)
+			// The depot's own queue watches the pad time itself.
+			if (!e.Pad && tick - e.ProgressTick > s.Knobs.PadLimit)
 				return RepairRelease.Stale;
-
-			if (ledger.Active is { OnPad: false } active && active.UnitId == e.Id)
-			{
-				var offset = unit.CenterPosition - depot.CenterPosition;
-				if (RepairPad.OnPad(offset.HorizontalLengthSquared))
-					ledger.MarkOnPad(e.Id, tick);
-				else if (offset.HorizontalLength < e.BestDistance)
-				{
-					e.BestDistance = offset.HorizontalLength;
-					e.ProgressTick = tick;
-				}
-				else if (RepairStall.Stalled(e.ProgressTick, tick))
-				{
-					s.BlockedUntil[e.Id] = tick + RepairStall.StallTicks;
-					return RepairRelease.Stalled;
-				}
-			}
 
 			if (!leases.TryClaim(unit, LeaseOwner, BotLeasePurpose.Repair, LeaseHeartbeatTicks))
 				return RepairRelease.Stale;
 
-			e.Eta = Eta(unit, depot);
 			return RepairRelease.None;
 		}
 
@@ -508,85 +539,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var name = RepairOrderRule.NameFor(e.Near);
 			bot.QueueOrder(new Order(name, unit, Target.FromActor(depot), false));
 			e.Ordered = true;
-			e.UnderWay = true;
-			Record(world, owner, "repair_order", e.Near ? "repair_near" : e.Direct ? "repair_direct" : "depot", unit, depot);
-		}
-
-		static void OrderWait(IBot bot, World world, Player owner, PlayerState s, Entry e, Actor unit, Actor depot)
-		{
-			var tick = world.WorldTick;
-			if (e.Cell is CPos held)
-			{
-				if (unit.Location == held || !unit.IsIdle || tick - e.MoveTick <= MoveGraceTicks)
-					return;
-
-				// Its move ended short of the cell, so something is in the way: go on with the next place.
-				FreeCell(s, e);
-			}
-
-			if (tick < e.NextTry || !s.Work.Has(tick))
-				return;
-
-			var spot = PickSpot(world, s, RectOf(depot), HomeOf(owner), unit, ref e.SpotNumber);
-			if (spot is CPos cell)
-			{
-				s.Work.Take(tick);
-				s.ReservedBy[cell] = e.Id;
-				e.Cell = cell;
-				e.MoveTick = tick;
-				e.UnderWay = false;
-				bot.QueueOrder(new Order("Move", unit, Target.FromCell(world, cell), false));
-				return;
-			}
-
-			// The cell budget ran out: the search goes on from the same place at the unit's next turn.
-			if (e.SpotNumber < RepairWaitSpot.Count)
-				return;
-
-			e.SpotNumber = 0;
-			e.NextTry = tick + NoCellRetryTicks;
-			if (!e.UnderWay)
-				return;
-
-			e.UnderWay = false;
-			if (HomeFor(world, owner, s, unit) is CPos home)
-			{
-				s.Work.Take(tick);
-				bot.QueueOrder(new Order("Move", unit, Target.FromCell(world, home), false));
-				Record(world, owner, "repair_wait", "home_no_cell", unit, depot);
-			}
-		}
-
-		// The next free place from `number` on that this unit can stand on, enter and reach. null with number == Count: there is none.
-		// null with a lower number: the tick's cell budget is spent. Reserved places are skipped without a map check.
-		static CPos? PickSpot(World world, PlayerState s, RepairRect around, CPos home, Actor unit, ref int number)
-		{
-			var mobile = unit.TraitOrDefault<Mobile>();
-			if (mobile == null)
-			{
-				number = RepairWaitSpot.Count;
-				return null;
-			}
-
-			for (; number < RepairWaitSpot.Count; number++)
-			{
-				var (x, y) = RepairWaitSpot.CellAt(around, home.X, home.Y, number);
-				var cell = new CPos(x, y);
-				if (s.ReservedBy.ContainsKey(cell) || !world.Map.Contains(cell))
-					continue;
-
-				if (!s.CellChecks.Take(world.WorldTick))
-					return null;
-
-				if (mobile.CanStayInCell(cell) && mobile.CanEnterCell(cell, unit)
-					&& mobile.PathFinder.PathMightExistForLocomotorBlockedByImmovable(mobile.Locomotor, unit.Location, cell))
-				{
-					number++;
-					return cell;
-				}
-			}
-
-			return null;
+			e.OrderTick = world.WorldTick;
+			Record(world, owner, "repair_order", e.Near ? "repair_near" : e.Pad ? "depot" : "repair_direct", unit, depot);
 		}
 
 		// ---- ways out
@@ -598,16 +552,20 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (!s.Units.TryGetValue(id, out var e))
 				return;
 
-			if (e.Depot != 0)
+			if (e.Pad)
 			{
-				var ledger = s.Registry.Ledger(e.Depot, e.Direct);
+				if (e.Exit == RepairRelease.None && !e.Lost)
+					return;
+			}
+			else if (e.Depot != 0)
+			{
+				var ledger = s.Registry.Ledger(e.Depot, true);
 				if (e.Exit == RepairRelease.None && ledger.Contains(id))
 					return;
 
 				RepairLedgerExit.Take(ledger, id, world.WorldTick);
 			}
 
-			FreeCell(s, e);
 			var unit = world.GetActorById(id);
 			var depot = e.Depot == 0 ? null : world.GetActorById(e.Depot);
 			if (unit == null || unit.IsDead || BotUnitLeases.IsClaimedByOther(leases, unit, LeaseOwner))
@@ -623,7 +581,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			{
 				if (RouteAgain(s, leases, e, unit))
 				{
-					Record(world, owner, "repair_queue_reroute", "depot_gone", unit, world.GetActorById(e.Depot));
+					Record(world, owner, "repair_queue_reroute", DepotUsable(owner, depot) ? "no_visit" : "depot_gone", unit, world.GetActorById(e.Depot));
 					return;
 				}
 
@@ -650,11 +608,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (depot == null)
 				return false;
 
-			var ledger = s.Registry.Ledger(depot.ActorID, IsDirect(unit, near));
-			if (!ledger.CanEnqueue(e.Id, unit.World.WorldTick) || !leases.TryClaim(unit, LeaseOwner, BotLeasePurpose.Repair, LeaseHeartbeatTicks))
+			var ledger = LedgerFor(s, unit, depot, near);
+			if (ledger == null ? !PadsOf(unit.World).CanJoin(unit, depot) : !ledger.CanEnqueue(e.Id, unit.World.WorldTick))
 				return false;
 
-			Enter(s, e, unit, depot, near, ledger, true);
+			if (!leases.TryClaim(unit, LeaseOwner, BotLeasePurpose.Repair, LeaseHeartbeatTicks))
+				return false;
+
+			Enter(s, e, unit, depot, near, ledger);
 			return true;
 		}
 
@@ -663,7 +624,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		{
 			if (depot != null)
 			{
-				var rect = RectOf(depot);
+				var rect = RepairPadService.RectOf(depot);
 				var number = 0;
 				if (RepairExitRule.TowardDepot(DepotUsable(owner, depot), rect.Gap(unit.Location.X, unit.Location.Y))
 					&& PickSpot(world, s, rect, HomeOf(owner), unit, ref number) is CPos cell)
@@ -696,12 +657,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return owner.HomeLocation;
 		}
 
-		static void FreeCell(PlayerState s, Entry e)
+		// The place search of the depot queue, paid by this bot. It passes over the cells that waiting units hold.
+		static CPos? PickSpot(World world, PlayerState s, RepairRect around, CPos home, Actor unit, ref int number)
 		{
-			if (e.Cell is CPos cell)
-				s.ReservedBy.Remove(cell);
-
-			e.Cell = null;
+			var pads = PadsOf(world);
+			return RepairPadService.PickSpot(world, around, home, unit, cell => pads?.IsReserved(cell) == true, s.CellChecks, ref number);
 		}
 
 		// ---- facts
@@ -745,20 +705,6 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					return w;
 
 			return null;
-		}
-
-		static RepairRect RectOf(Actor depot)
-		{
-			var size = depot.Info.TraitInfoOrDefault<BuildingInfo>()?.Dimensions ?? new CVec(1, 1);
-			var at = depot.Location;
-			return new RepairRect(at.X, at.Y, at.X + size.X - 1, at.Y + size.Y - 1);
-		}
-
-		static int Eta(Actor unit, Actor depot)
-		{
-			var mobile = unit.TraitOrDefault<Mobile>();
-			var speed = mobile != null ? mobile.MovementSpeedForCell(unit.Location) : unit.Info.TraitInfoOrDefault<AircraftInfo>()?.Speed ?? 0;
-			return RepairEta.Ticks((unit.CenterPosition - depot.CenterPosition).HorizontalLength, speed);
 		}
 
 		static IBotLearnedKnobs ProviderOf(Player owner) => owner.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();

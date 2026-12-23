@@ -15,6 +15,10 @@ EditorPlayer:
 
 Player:
 	Inherits: ^BasePlayer
+	# REPAIR-QUEUE-HUMAN-01: the queue numbers of the player's own depots. A bot sends its learned ones; everybody else has the defaults.
+	RepairPadOwnerNumbers:
+	# Its units that wait for a repair pad answer an attacker, as idle units do.
+	RepairPadReturnFire:
 	CameoCareerRecorder:
 	# BDL-COMPLETE-01: base-builder queue transitions to the bot decision log; inert unless the log runs.
 	BuildQueueDecisionObserver:
