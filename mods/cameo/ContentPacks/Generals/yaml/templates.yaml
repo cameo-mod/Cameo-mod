@@ -215,6 +215,7 @@
 		SupportPowerPaletteOrder: 10
 		EffectSequence: idle
 	SpawnActorPower@spydrone:
+		IconImage: generals_seq_icon
 		PauseOnCondition: lowpower
 		Icons:
 			1: usa_scoutdrone

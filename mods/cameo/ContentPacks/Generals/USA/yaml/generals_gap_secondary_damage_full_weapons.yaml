@@ -149,6 +149,12 @@ china_migweapon:	# stock NapalmMissileWeapon primary 75 at radius 5, secondary 4
 			GenQuadCannonArmor_Medium: 30
 			GenStructureArmorTough_Wood: 100
 			GenStructureArmor_Wood: 100
+	Warhead@Historic: GeneralsHistoricBonus
+		Weapon: CHFirestorm
+		Key: CHMIGWeapon
+		Count: 8
+		Radius: 3413
+		ValidTargets: Ground, Water, Air
 china_migweaponblue:	# stock BlackNapalmMissileWeapon primary 75 at radius 5, secondary 50 at radius 30
 	Warhead@1Dam:
 		Damage: 9000
@@ -200,6 +206,12 @@ china_migweaponblue:	# stock BlackNapalmMissileWeapon primary 75 at radius 5, se
 			GenQuadCannonArmor_Medium: 100
 			GenStructureArmorTough_Wood: 80
 			GenStructureArmor_Wood: 100
+	Warhead@Historic: GeneralsHistoricBonus
+		Weapon: CHFirestormBlack
+		Key: CHMIGWeaponBlue
+		Count: 8
+		Radius: 3413
+		ValidTargets: Ground, Water, Air
 china_nukecannon:	# stock NukeCannonGun primary 400 at radius 50, secondary 20 at radius 60
 	Warhead@1Dam:
 		Damage: 48000
@@ -464,6 +476,10 @@ gla_rocketbuggymissilesupgraded:	# stock BuggyRocketWeaponUpgraded primary 20 at
 			GenTruckArmor_Heavy: 100
 			GenTruckArmor_Light: 100
 			GenTruckArmor_Medium: 100
+	Warhead@3Eff: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 gla_scorpionshelltoxinbeta:	# stock ScorpionMissileWeapon primary 100 at radius 5, secondary 80 at radius 25
 	Warhead@1Dam:
 		Damage: 12000
@@ -961,6 +977,8 @@ china_nukecannonneutron:	# inherits CHNukeCannon: keeps its own previous numbers
 		Range: 0, 1024, 2048, 3072, 4096, 5120, 6144, 7168, 8192, 9216, 10240, 11264
 		Falloff: 1024, 512, 256, 128, 64, 32, 16, 8, 4, 2, 1, 0
 	-Warhead@2Sec:
+	Warhead@Effect: CreateEffect
+		ImpactSounds: gexpneua.wav, gexpneub.wav, gexpneuc.wav, gexpneud.wav
 gla_hiprocketsx2:	# inherits USAComancheRockets: keeps its own previous numbers
 	Warhead@1Dam:
 		Damage: 6000

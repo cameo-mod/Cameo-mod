@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -16,7 +21,7 @@ using OpenRA.Mods.Generals.Warheads;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	[Desc("A Generals Airfield's runways and parking places (D130, A23). Retail AmericaAirfield and ChinaAirfield: two runways (RunwayStart/End bones), four places",
+	[Desc("A Generals Airfield's runways and parking places. Retail AmericaAirfield and ChinaAirfield: two runways (RunwayStart/End bones), four places",
 		"(Runway{1,2}Parking{1,2}) each with a taxi point in front of it (Runway{1,2}Prep{1,2}). Offsets are from the actor centre on the ground, 1024 a cell.",
 		"A jet with RunwayJet lands on its place's runway, taxis to the place, rearms and takes off again. One jet on a runway at a time.")]
 	public class GeneralsRunwayInfo : TraitInfo
@@ -48,35 +53,35 @@ namespace OpenRA.Mods.Generals.Traits
 			"it parks on the place, in front of the bay.")]
 		public readonly bool ParkInHangars = false;
 
-		[Desc("A48 (retail exitObjectViaDoor, ParkingPlaceBehavior.cpp 730 to 745): a jet MADE at the airfield appears at the place's Hangars point and drives out through the door, whether or not",
+		[Desc("Retail exitObjectViaDoor ( ParkingPlaceBehavior.cpp 730 to 745): a jet MADE at the airfield appears at the place's Hangars point and drives out through the door, whether or not",
 			"ParkInHangars is set (AmericaAirfield makes its jets inside the hangar and parks a landed jet on the place). Needs Hangars.")]
 		public readonly bool MadeInHangar = false;
 
 		[Desc("With ParkInHangars: the parking point inside the hangar of each place, in the same order as Places (retail Runway{n}Park{m}Han bones).")]
 		public readonly WVec[] Hangars = Array.Empty<WVec>();
 
-		[Desc("A62 (A69, 2026-11-23): per place, one waypoint at the centre of the hangar's door mouth that a jet leaving its hangar (made there or parked there) drives through on its way from the Hangars point to",
+		[Desc("Per place, one waypoint at the centre of the hangar's door mouth that a jet leaving its hangar (made there or parked there) drives through on its way from the Hangars point to",
 			"the place. A zero vector (or a place past the end of the list) means none: the jet drives straight to the place as before.")]
 		public readonly WVec[] DoorWaypoints = Array.Empty<WVec>();
 
 		[Desc("With ParkInHangars: the heading of a jet parked in each hangar (retail hangar bone orientation); empty: nose toward the place's Prep point.")]
 		public readonly WAngle[] HangarFacings = Array.Empty<WAngle>();
 
-		[Desc("A108 (2026-12-01): per place, the point on the hangar's axis where a jet leaving its hangar has its tail clear of the door mouth (RunwayJet.InHangarCondition).",
+		[Desc("Per place, the point on the hangar's axis where a jet leaving its hangar has its tail clear of the door mouth (RunwayJet.InHangarCondition).",
 			"A place past the end of the list or a zero vector: the place's DoorWaypoints point, else its Places point.")]
 		public readonly WVec[] HangarExits = Array.Empty<WVec>();
 
-		[Desc("A108: half the width of a hangar bay, across the line from the Hangars point to the exit point (RunwayJet.InHangarCondition).")]
+		[Desc("Half the width of a hangar bay, across the line from the Hangars point to the exit point (RunwayJet.InHangarCondition).")]
 		public readonly int HangarHalfWidth = 384;
 
-		[Desc("A108: how far behind the Hangars point a hangar bay reaches (RunwayJet.InHangarCondition).")]
+		[Desc("How far behind the Hangars point a hangar bay reaches (RunwayJet.InHangarCondition).")]
 		public readonly int HangarBackLength = 512;
 
 		[Desc("Distance behind the runway start where the jet lines up before the glide.")]
 		public readonly int ApproachLength = 4096;
 
 		[Desc("Distance behind the runway start of the outer point of the approach pattern: the jet flies there first, from any direction, then along the",
-			"runway's line to the final point (ApproachLength), so it never cuts in from the side (K, November 17th).")]
+			"runway's line to the final point (ApproachLength), so it never cuts in from the side.")]
 		public readonly int OuterApproachLength = 14336;
 
 		[Desc("Ground speed while taxiing (retail BasicJetTaxiLocomotor Speed 50 dist/s times the project's 2.5 vehicle speed scale).")]
@@ -88,7 +93,7 @@ namespace OpenRA.Mods.Generals.Traits
 		[Desc("The jet turns on the spot before a taxi leg more than this far off its nose.")]
 		public readonly WAngle TurnInPlaceAbove = new(85);
 
-		[Desc("Distance beyond the runway end, on the runway's line, where the wheels touch down (the glide ends there; K, November 19th: a little late on the old numbers).")]
+		[Desc("Distance beyond the runway end, on the runway's line, where the wheels touch down (the glide ends there).")]
 		public readonly int TouchdownOvershoot = 512;
 
 		[Desc("Speed at touchdown (retail jet MinSpeed 60 times 2.5).")]
@@ -133,7 +138,7 @@ namespace OpenRA.Mods.Generals.Traits
 
 		/// <summary>True while a living jet holds the place, on the ground or out flying; its hangar door is held open. Retail (EA ParkingPlaceBehavior.cpp 372 and 431: reserveSpace sets setHoldDoorOpen true,
 		/// releaseSpace false; JetAIUpdate.cpp 922 and 1146 release the space at take-off only when KeepsParkingSpaceWhenAirborne is No, and its default is true, line 1654): the door stays open as long as the
-		/// jet lives and is based here, and shuts when the jet is destroyed (purgeDead) or goes to another airfield (RunwayLand releases the places elsewhere). K, November 20th.</summary>
+		/// jet lives and is based here, and shuts when the jet is destroyed (purgeDead) or goes to another airfield (RunwayLand releases the places elsewhere).</summary>
 		public bool PlaceInUse(int place) => place >= 0 && place < places.Length && !Gone(places[place]);
 
 		/// <summary>How far open the hangar door of a place is, 0 shut to 1024 open.</summary>
@@ -152,9 +157,9 @@ namespace OpenRA.Mods.Generals.Traits
 		int madePlace = -1;
 		int madeHoldTicks;
 
-		/// <summary>A86 (2026-11-27): the place the next jet made here comes out of. Retail ProductionUpdate opens the door first (DoorOpeningTime) and only then sends the
+		/// <summary>The place the next jet made here comes out of. Retail ProductionUpdate opens the door first (DoorOpeningTime) and only then sends the
 		/// unit out through it (exitObjectViaDoor), and ParkingPlaceBehavior::reserveSpace takes the first empty space (findEmptyPPI) and holds its door open
-		/// (setHoldDoorOpen, ParkingPlaceBehavior.cpp 369). Ours made the jet first and opened the door after, so the jet waited behind a shut door. -1 when every place is held.</summary>
+		/// (setHoldDoorOpen, ParkingPlaceBehavior.cpp 369). The door therefore opens before the jet is made. -1 when every place is held.</summary>
 		public int MadePlace()
 		{
 			if (madePlace >= 0 && !PlaceInUse(madePlace))
@@ -187,7 +192,7 @@ namespace OpenRA.Mods.Generals.Traits
 
 		public bool DoorFullyOpen(int place) => DoorOpenness(place) >= 1024;
 
-		/// <summary>A108 (2026-12-01): the place whose hangar bay contains a ground point (relative to the airfield centre), -1 for none. A bay runs from
+		/// <summary>The place whose hangar bay contains a ground point (relative to the airfield centre), -1 for none. A bay runs from
 		/// HangarBackLength behind the place's Hangars point to its exit point (HangarExits, else DoorWaypoints, else Places), HangarHalfWidth either side of that
 		/// line. Integer maths (sim).</summary>
 		public int HangarBay(WVec rel)
@@ -213,7 +218,7 @@ namespace OpenRA.Mods.Generals.Traits
 			return -1;
 		}
 
-		/// <summary>A108: true when a ground point is within range of the Hangars point of the given place.</summary>
+		/// <summary>True when a ground point is within range of the Hangars point of the given place.</summary>
 		public bool AtHangarPoint(int place, WVec rel, int range) =>
 			place >= 0 && place < Info.Hangars.Length && (Info.Hangars[place] - rel).HorizontalLengthSquared <= (long)range * range;
 

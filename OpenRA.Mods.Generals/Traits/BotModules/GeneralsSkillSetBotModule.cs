@@ -1,18 +1,27 @@
-// A154 (2026-12-10): Generals bots buy promotions the way the original's AI buys sciences.
+#region Copyright & License Information
+/*
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
+ */
+#endregion
+
+// Generals bots buy promotions the way the original's AI buys sciences.
 // Source: Zero Hour AIData.ini SideInfo SkillSet1/SkillSet2 and AIPlayer.cpp (doUpgradesAndSkills, lines 2952-2998):
 // a skirmish AI picks one of its side's skill sets at random, then on every pass walks that set in order and
 // buys each entry it is able to buy, skipping the ones it cannot buy yet.
 // Our generals are picked in game (branchpick, then commander), so the side is read from the commander's
 // prerequisite (usa_lasergeneral and so on). The lobby faction holds its Normal token from the first tick, so a bot buys
-// as the Normal general until it names another one, then switches to that general's skill set (match 2, 2026-12-10:
-// all three bots read their Normal token at tick 50, and the first build of this module never picked a commander).
+// as the Normal general until it names another one, then switches to that general's skill set.
 // In the original every player is a general from the start, so this module also makes the pick: as soon as one of
 // GeneralPicks is buildable it queues a random one. Picks cost 0 and take 0 ticks, so this does not wait on the unit
-// builder's cash floor or on the unit budget pause (run 1, 2026-12-10: USA never reached the 1000 floor, China was
-// paused, neither picked a commander).
+// builder's cash floor or on the unit budget pause.
 // Our rank ladder is longer than the original's (11 levels against 5), so once the chosen set has nothing left
 // to buy, the remaining points go to a random buildable promotion from ItemPrefixes.
-// Step 5 (A154 (2), 2026-12-10): supply buildings the way the original's scripts expand. SkirmishScripts.scb
+// Supply buildings the way the original's scripts expand. SkirmishScripts.scb
 // "<Side> Base Expansion Check" (enabled, evaluated every 7 s, a oneshot re-enabled by Timer-B) fires when the enemy has
 // 2 or more "Supply Lines - Buildings" and we have 1 or fewer, or cash <= 7000, ours <= 3 and _ESCALATION >= 25, or
 // cash <= 12000, ours <= 5 and _ESCALATION >= 60. It calls "Base Expand Start - H": if the supply source from
@@ -21,12 +30,12 @@
 // when none qualifies), it gives the player cash (PLAYER_GIVE_MONEY 4000, GLA 3500), builds the side's defense and
 // supply building by that source and sets Timer-B (and Timer-C with the Expanding flag for China and GLA).
 // Our sources are resource fields; their value is density times PlayerResources ResourceValues.
-// Step 6 (A154, lead 13:03/13:04/13:08/13:10, 2026-12-10): the stock Hard teams our bots left out (ROSTER-TABLE.md) and a second
-// builder (CC-REBUILD-FINDING.md). Keep rows rebuild units the way the original's teams are rebuilt: "China H Hackers" (one
+// The stock Hard teams and a second
+// builder. Keep rows rebuild units the way the original's teams are rebuilt: "China H Hackers" (one
 // ChinaInfantryHacker a team, teamMaxInstances 12, once a Propaganda Center is built) and the "Alert Invasion Infantry" teams
 // (PLAYER_HAS_COMPARISON_UNIT_TYPE_IN_TRIGGER_AREA: enemy "Infantry" >= 1 in [Skirmish]MyInnerPerimeter). The inner perimeter is a
 // polygon drawn per map and start; the new term 'enemyinfantry R' counts enemy infantry within R cells of the base center, R the
-// median of the stock maps' perimeters (241 on 64 maps, 23.1 cells; stock-inner-perimeter.txt). An Upgrades row whose item is a unit
+// median of the stock maps' perimeters (241 on 64 maps, 23.1 cells). An Upgrades row whose item is a unit
 // (Mobile) is no longer marked done when the player holds that item's prerequisite: an MCV provides its own name as a prerequisite,
 // and the second-builder rows (the original's "<Side> Dozer - Build Condition") buy an MCV while the first one still stands.
 
@@ -68,7 +77,7 @@ namespace OpenRA.Mods.Generals.Traits
 		[Desc("Buy the remaining buildable promotions at random once the chosen set has nothing left to buy.")]
 		public readonly bool SpendLeftoverPoints = true;
 
-		[Desc("Upgrades bought the way the original's skirmish scripts buy them (A154 step 4). Key is <prerequisite>.<number>:",
+		[Desc("Upgrades bought the way the original's skirmish scripts buy them. Key is <prerequisite>.<number>:",
 			"the row applies once the player has that prerequisite (a side or a commander). Value is '<item> if <clause>',",
 			"clauses joined by ' | ' (any one true), terms in a clause joined by ' & ' (all true). Terms: 'count a+b >= n'",
 			"(own living actors of those types, summed), 'cash >= n' (cash plus stored resources), 'has a+b' (the player has",
@@ -128,25 +137,31 @@ namespace OpenRA.Mods.Generals.Traits
 		[Desc("First clause: enemy supply lines at least this and own at most ExpandOwnFirst.")]
 		public readonly int ExpandEnemyLines = 2;
 
+		[Desc("First expansion clause: the most supply lines of its own the bot may have.")]
 		public readonly int ExpandOwnFirst = 1;
 
 		[Desc("Other clauses, one per index: cash at most ExpandCashCeilings, own lines at most ExpandOwnCaps, escalation at least ExpandEscalationFloors.")]
 		public readonly int[] ExpandCashCeilings = { 7000, 12000 };
 
+		[Desc("Later expansion clauses, one per index: the most supply lines of its own the bot may have.")]
 		public readonly int[] ExpandOwnCaps = { 3, 5 };
 
+		[Desc("Later expansion clauses, one per index: the least escalation points needed.")]
 		public readonly int[] ExpandEscalationFloors = { 25, 60 };
 
 		[Desc("Ticks per escalation point (Time Escalation - H: +1 every 10 s).")]
 		public readonly int EscalationInterval = 300;
 
+		[Desc("Escalation points added once when an enemy tech center is seen.")]
 		public readonly int TechCenterEscalation = 30;
 
+		[Desc("Escalation points added once when an enemy superweapon is seen.")]
 		public readonly int SuperweaponEscalation = 50;
 
 		[Desc("Minimum value of a supply source, halved while none qualifies, down to MinSuppliesFloor.")]
 		public readonly int MinSupplies = 25000;
 
+		[Desc("Lowest value the minimum for a supply source is halved down to.")]
 		public readonly int MinSuppliesFloor = 100;
 
 		[Desc("A source with one of our supply buildings within this many cells of any of its cells is taken (SUPPLY_CENTER_CLOSE_DIST).")]

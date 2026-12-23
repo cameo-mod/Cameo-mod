@@ -83,6 +83,12 @@ gla_scorpionrocket:
 		Filename: scorpionrocket.shp
 	idle:
 		Facings: 32
+		Filename: generals_scorpionrocket.png
+		Length: 1
+		Offset: 0, 0
+		Scale: 1
+		Start: 0
+		UseClassicFacings: False
 
 gla_scudsfx:
 	idle:
@@ -217,8 +223,11 @@ usa_decontamination:
 	Defaults:
 		Filename: usadecontamination.shp
 	idle:
-		Facings: 32
+		Facings: 1
 		ZOffset: 1023
+		Filename: invisibleitem.shp
+		Length: 1
+		Start: 0
 
 generals_seq_explosion:
 	Defaults:
@@ -257,15 +266,11 @@ generals_seq_explosion:
 	unstableeffect:
 		Filename: invisibleitem.shp
 		Tick: 80
-	usadecontaminationsplash:
-		Filename: usadecontaminationsplash.shp
 	rodsfromgod:
 		Filename: usarodsfromgod.shp
 		Start: 1
 		Length: 8
 		Tick: 100
-	schnukeexplosion:
-		Filename: chnukeexplosion.png
 	susaseismiceffects:
 		Filename: seismiceffect.png
 		Tick: 100
@@ -278,11 +283,17 @@ generals_seq_explosion:
 	chgrindercannonimpact:
 		Filename: chgrindercannonimpact.png
 		Tick: 110
+	usadecontaminationsplash:
+		Filename: invisibleitem.shp
+		Facings: 1
+		Length: 1
+		Start: 0
+	schnukeexplosion:
+		Filename: generals_nukecannon_blast.png
+		Tick: 100
 
 generals_seq_icon:
 	Defaults:
-	usaintelligence:
-		Filename: usaintelligence.shp
 	usapopuppatriotsp_icon:
 		Filename: usapopuppatriotsp_icon.shp
 	usarodfromgod:
@@ -311,6 +322,95 @@ generals_seq_icon:
 		Filename: chneutronclusterminesicon.shp
 	sglscrapboxdropicon:
 		Filename: sglscrapboxdropicon.shp
+	usaintelligence:
+		Filename: generals_cameo_sscia.png
+	chneutronbombicon:
+		Filename: chneutronbombicon.shp
+	chnapalmstrikeicon:
+		Filename: chnapalmstrikeicon.shp
+	chneutronclusterminesicon:
+		Filename: chneutronclusterminesicon.shp
+	china_dragontank:
+		Filename: chdragonicon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	china_hacker:
+		Filename: chhackericon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	gla_toxintractor:
+		Filename: gltractoricon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	usa_comanche:
+		Filename: usacomancheicon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	usaremotecharge:
+		Filename: usaremotecharge_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	usadetonatecharges:
+		Filename: usadetonatecharges_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	usaknifeattack:
+		Filename: usaknifeattack_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	chinavehiclehack:
+		Filename: chinavehiclehack_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	usaairfcarpet:
+		Filename: usaairfcarpeticon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	generals_cameo_sacdaisycutter:
+		Filename: generals_cameo_sacdaisycutter.png
+	generals_cameo_sacparatroopers:
+		Filename: generals_cameo_sacparatroopers.png
+	generals_cameo_sacparatroopers2:
+		Filename: generals_cameo_sacparatroopers2.png
+	generals_cameo_sacparatroopers3:
+		Filename: generals_cameo_sacparatroopers3.png
+	generals_cameo_saleaflet:
+		Filename: generals_cameo_saleaflet.png
+	generals_cameo_sascout:
+		Filename: generals_cameo_sascout.png
+	generals_cameo_snfrenzy01:
+		Filename: generals_cameo_snfrenzy01.png
+	generals_cameo_snfrenzy02:
+		Filename: generals_cameo_snfrenzy02.png
+	generals_cameo_snfrenzy03:
+		Filename: generals_cameo_snfrenzy03.png
+	generals_cameo_ssbuildinghack:
+		Filename: generals_cameo_ssbuildinghack.png
+	generals_cameo_sscashhack:
+		Filename: generals_cameo_sscashhack.png
+	generals_cameo_sscontaminate:
+		Filename: generals_cameo_sscontaminate.png
+	generals_cameo_ssemp:
+		Filename: generals_cameo_ssemp.png
+	generals_cameo_ssfirestorm:
+		Filename: generals_cameo_ssfirestorm.png
+	generals_cameo_ssparticlefire:
+		Filename: generals_cameo_ssparticlefire.png
+	generals_cameo_ssrocketattack:
+		Filename: generals_cameo_ssrocketattack.png
+	generals_cameo_ssspysat:
+		Filename: generals_cameo_ssspysat.png
+	generals_cameo_sstankdrop:
+		Filename: generals_cameo_sstankdrop.png
 
 generals_dfx_boom_medium:
 	idle:
@@ -447,6 +547,27 @@ generals_dfx_wave_tiny:
 		Length: *
 		ZOffset: 1023
 		Scale: 1.5
+
+gentankdrop1icon:
+	icon:
+		Filename: gentankdrop1icon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+
+gentankdrop2icon:
+	icon:
+		Filename: gentankdrop2icon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+
+gentankdrop3icon:
+	icon:
+		Filename: gentankdrop3icon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
 
 sschinookdrop:
 	icon:

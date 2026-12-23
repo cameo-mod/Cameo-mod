@@ -1,4 +1,15 @@
-// A154 (2026-12-10): a Generals player starts with the 1 promotion point the original gives at rank 1
+#region Copyright & License Information
+/*
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
+ */
+#endregion
+
+// A Generals player starts with the 1 promotion point the original gives at rank 1
 // (Zero Hour Rank.ini: Rank Private, SkillPointsNeeded 0, SciencePurchasePointsGranted 1).
 // The shared lobby option "default" gives 0 at rank 1 (rules/promotions.yaml PointsPerRank default: 0, 1, 1, ...).
 // This trait leaves that option and the shared PlayerPromotions trait alone: for the listed factions it adds the

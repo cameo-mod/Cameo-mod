@@ -1,9 +1,16 @@
 #region Copyright & License Information
 /*
- * Generals content pack module (Generals Update project). Copy of an upstream Cameo warhead with the Invalid-target guard
- * (G10 hold B, lead 2026-12-01 08:23, ruling (1)(b)): the Generals weapons use this copy; upstream's file goes back to the base text.
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
+
+// A copy of an upstream Cameo warhead with a guard against an invalid target.
+// The Generals weapons use this copy.
 
 using OpenRA.GameRules;
 using OpenRA.Mods.Common.Traits;
@@ -37,7 +44,7 @@ namespace OpenRA.Mods.Generals.Warheads
 		{
 			// A projectile can outlive its target, and Target.CenterPosition THROWS for an
 			// Invalid target (Target.cs:169). Same class as the ChangeOwnerToNeutralWarhead
-			// crash found in Round 33. OpenRA.Mods.Common guards every equivalent warhead
+			// crash. OpenRA.Mods.Common guards every equivalent warhead
 			// this way; see CreateEffectWarhead.cs:115.
 			if (target.Type == TargetType.Invalid)
 				return;

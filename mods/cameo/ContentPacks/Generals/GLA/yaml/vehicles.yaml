@@ -8,7 +8,7 @@ gla_upgrade_capturebuilding:
 		Queue: Infantry, RAInfantry
 		BuildDuration: 1500
 		Description: actor_gla_upgrade_capturebuilding.description
-		Prerequisites: gla_barracks, ~!gla_upgrade_capturebuilding
+		Prerequisites: gla_barracks, ~!gla_upgrade_capturebuilding, ~generals_menu_gla
 	Valued:
 		Cost: 1000
 	RenderSprites:
@@ -95,7 +95,7 @@ gla_upgrade_boobytraps:
 		BuildPaletteOrder: 200
 		Queue: Infantry, RAInfantry
 		Description: actor_gla_upgrade_boobytraps.description
-		Prerequisites: ~!gla_upgrade_boobytraps, ~!gla_toxingeneral, ~gla_commandcenter
+		Prerequisites: ~!gla_upgrade_boobytraps, ~!gla_toxingeneral, ~gla_commandcenter, ~!gla_stealthgeneral
 	Valued:
 		Cost: 1000
 	RenderSprites:
@@ -245,7 +245,7 @@ gla_combatcycle_terror:
 	Valued:
 		Cost: 500
 	Buildable:
-		Prerequisites: gla_weaponsdealer, ~gla_demolitiongeneral
+		Prerequisites: gla_weaponsdealer, ~gla_terrorbikeprereq
 	Cargo:
 		InitialUnits: gla_terrorist
 	RenderSprites:
@@ -309,22 +309,22 @@ gla_rocketbuggy:
 		Range: 5c0
 	Armament@Toxin:
 		Weapon: gla_rocketbuggymissilestoxin
-		LocalOffset: 775,-159,258, 775,159,258
+		LocalOffset: 1050, -159, 258, 1050, 159, 258
 		MuzzleSequence: muzzle
 		RequiresCondition: gla_toxingeneral
 	Armament@Demo:
 		Weapon: gla_rocketbuggymissilesexplosive
-		LocalOffset: 775,-159,258, 775,159,258
+		LocalOffset: 1050, -159, 258, 1050, 159, 258
 		MuzzleSequence: muzzle
 		RequiresCondition: gla_demolitiongeneral
 	Armament@Normal:
 		Weapon: gla_rocketbuggymissiles
-		LocalOffset: 775,-159,258, 775,159,258
+		LocalOffset: 1050, -159, 258, 1050, 159, 258
 		MuzzleSequence: muzzle
 		RequiresCondition: !gla_toxingeneral && !gla_demolitiongeneral
 	Armament@Extra:
 		Weapon: gla_rocketbuggymissiles
-		LocalOffset: 775,159,258, 775,-159,258
+		LocalOffset: 1050, 159, 258, 1050, -159, 258
 		MuzzleSequence: muzzle
 		RequiresCondition: ammoupgrade || scrap_create_bonus >= 1
 		FireDelay: 2
@@ -338,19 +338,19 @@ gla_rocketbuggy:
 		TargetFrozenActors: True
 		#ForceFireIgnoresActors: True
 	Turreted:
-		Offset: 0,0,0
+		Offset: -275, 0, 0
 	WithSpriteTurret@1:
 		Sequence: turret
 		RequiresCondition: !ammoupgrade
 	WithSpriteTurret@2:
 		Sequence: turret2
-		RequiresCondition: (ammoupgrade && scrap_create_bonus == 0) || (!ammoupgrade && scrap_create_bonus == 1)
+		RequiresCondition: ammoupgrade
 	WithSpriteTurret@3:
 		Sequence: turret3
-		RequiresCondition: (ammoupgrade && scrap_create_bonus == 1) || (!ammoupgrade && scrap_create_bonus == 2)
+		RequiresCondition: ammoupgrade && !ammoupgrade
 	WithSpriteTurret@4:
 		Sequence: turret4
-		RequiresCondition: ammoupgrade && scrap_create_bonus == 2
+		RequiresCondition: ammoupgrade && !ammoupgrade
 	WithMuzzleOverlay:
 	AutoTarget:
 		InitialStanceAI: Defend
@@ -566,7 +566,7 @@ gla_scorpiontank:
 	Buildable:
 		BuildDuration: 350
 		BuildPaletteOrder: 30
-		Prerequisites: gla_weaponsdealer, ~glscorpionprereq
+		Prerequisites: gla_weaponsdealer, ~glscorpionprereq, ~!gla_stealthgeneral
 		Queue: Vehicle, RAVehicle
 		Description: actor_gla_scorpiontank.description
 	Mobile:
@@ -689,7 +689,7 @@ gla_maraudertank:
 	Buildable:
 		BuildDuration: 500
 		BuildPaletteOrder: 30
-		Prerequisites: gla_weaponsdealer, gla_promotion_maraudertank, ~glmarauderprereq
+		Prerequisites: gla_weaponsdealer, gla_promotion_maraudertank, ~glmarauderprereq, ~!gla_stealthgeneral
 		Queue: Vehicle, RAVehicle
 		Description: actor_gla_maraudertank.description
 	Mobile:
@@ -710,21 +710,21 @@ gla_maraudertank:
 		Weapon: gla_maraudershell
 		Recoil: 85
 		RecoilRecovery: 17
-		LocalOffset: 1244,0,135
+		LocalOffset: 924, 0, 312
 		MuzzleSequence: muzzle
 		RequiresCondition: !shellsupgrade && scrap_create_bonus <= 1
 	Armament@Toxin:
 		Weapon: gla_maraudershelltoxin
 		Recoil: 85
 		RecoilRecovery: 17
-		LocalOffset: 1244,0,135
+		LocalOffset: 924, 0, 312
 		MuzzleSequence: muzzle
 		RequiresCondition: shellsupgrade && !antraxbetaupgrade && scrap_create_bonus <= 1
 	Armament@ToxinBeta:
 		Weapon: gla_scorpionshelltoxinbeta
 		Recoil: 85
 		RecoilRecovery: 17
-		LocalOffset: 1244,0,135
+		LocalOffset: 924, 0, 312
 		MuzzleSequence: muzzle
 		RequiresCondition: shellsupgrade && antraxbetaupgrade && scrap_create_bonus <= 1
 	Armament@NormalElite:
@@ -899,7 +899,7 @@ gla_toxintractor:
 		Weapon: GLAnthraxBlue
 		EmptyWeapon: GLAnthraxBlue
 		DamageSource: Killer
-		RequiresCondition: antraxbetaupgrade && !chronobeamed
+		RequiresCondition: antraxbetaupgrade && !gla_upgrade_anthraxgamma && !chronobeamed
 	Targetable@Immune:
 		TargetTypes: ToxinImmune
 	ProducibleWithLevel:
@@ -1071,7 +1071,7 @@ gla_radarvan:
 		Names:
 			1: Radar Van Scan
 		Descriptions:
-			1: Reveals an area of the map\nand cloaked enemy units.
+			1: Reveals an area of the map and cloaked enemy units.
 		SelectTargetSpeechNotification: GenZHSilent
 		InsufficientPowerSpeechNotification: InsufficientPower
 		EndChargeSpeechNotification: SpyPlaneReady
@@ -1083,6 +1083,8 @@ gla_radarvan:
 		IncomingSound: vradscan.wav
 		SupportPowerPaletteOrder: 10
 		EffectSequence: idle
+		Prerequisites:
+			1:
 	GrantConditionOnPrerequisite@scan:
 		Condition: radarvanscan
 		Prerequisites: gla_upgrade_radarvanscan
@@ -1192,7 +1194,7 @@ gla_scudlauncher:
 		BuildDuration: 750
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 80
-		Prerequisites: gla_promotion_scudlauncher, gla_palace, ~!gla_demolitiongeneral, ~!gla_toxingeneral, ~normalscudlauncher
+		Prerequisites: gla_promotion_scudlauncher, gla_palace, ~!gla_demolitiongeneral, ~!gla_toxingeneral, ~normalscudlauncher, ~!gla_stealthgeneral
 		Description: actor_gla_scudlauncher.description
 	Valued:
 		Cost: 1200
@@ -1286,7 +1288,7 @@ gla_scudlauncher_exp:
 	Inherits: gla_scudlauncher
 	Buildable:
 		BuildDuration: 750
-		Prerequisites: gla_promotion_scudlauncher, gla_palace, ~gla_demolitiongeneral, ~!gla_toxingeneral, ~normalscudlauncher
+		Prerequisites: gla_promotion_scudlauncher, gla_palace, ~gla_demolitiongeneral, ~!gla_toxingeneral, ~normalscudlauncher, ~!gla_stealthgeneral
 	MissileSpawnerMaster@1:
 		-RequiresCondition:
 	-MissileSpawnerMaster@2:
@@ -1314,7 +1316,7 @@ gla_scudlauncher_tox:
 	Inherits: gla_scudlauncher
 	Buildable:
 		BuildDuration: 750
-		Prerequisites: gla_promotion_scudlauncher, gla_palace, ~!gla_demolitiongeneral, ~gla_toxingeneral, ~normalscudlauncher
+		Prerequisites: gla_promotion_scudlauncher, gla_palace, ~!gla_demolitiongeneral, ~gla_toxingeneral, ~normalscudlauncher, ~!gla_stealthgeneral
 	MissileSpawnerMaster@2:
 		-RequiresCondition:
 	-MissileSpawnerMaster@1:
@@ -1469,6 +1471,8 @@ gla_toxinexplosive_plug:
 		BuildPaletteOrder: 10
 		Queue: Bombtruck.GLA
 		Description: actor_gla_toxinexplosive_plug.description
+		Icon: generals_cameo_ssbiobombtruck
+		Prerequisites: ~!gla_demolitiongeneral
 	Valued:
 		Cost: 300
 	RenderSprites:
@@ -1486,6 +1490,7 @@ gla_demolitionexplosive_plug:
 		Queue: Bombtruck.GLA
 		Description: actor_gla_demolitionexplosive_plug.description
 		Prerequisites: !gla_toxingeneral
+		Icon: generals_cameo_ssexplosivebombtruck
 	Valued:
 		Cost: 300
 	RenderSprites:
@@ -1534,10 +1539,12 @@ gla_demolitionmaraudertank:
 		Turret: primary
 	Armament@Normal:
 		Turret: primary
+		LocalOffset: 1244, 0, 135
 	Armament@Toxin:
 		Turret: primary
 	Armament@ToxinBeta:
 		Turret: primary
+		LocalOffset: 1244, 0, 135
 	Armament@NormalElite:
 		Turret: primary
 	Armament@ToxinElite:
@@ -2065,7 +2072,7 @@ gla_rocketbuggy:
 		RequiresCondition: !gla_toxingeneral && !gla_demolitiongeneral && !ammoupgrade
 	Armament@NormalUp:
 		Weapon: gla_rocketbuggymissilesupgraded
-		LocalOffset: 775,-159,258, 775,159,258
+		LocalOffset: 1050, -159, 258, 1050, 159, 258
 		MuzzleSequence: muzzle
 		RequiresCondition: !gla_toxingeneral && !gla_demolitiongeneral && ammoupgrade
 	Armament@Extra:
@@ -2224,7 +2231,7 @@ gla_maraudertank:
 		RecoilRecovery: 17
 		MuzzleSequence: muzzle
 		Turret: scrap1
-		LocalOffset: 1333,0,135
+		LocalOffset: 996, 0, 264
 		RequiresCondition: !shellsupgrade && scrap_create_bonus == 1
 	Armament@Normal:
 		RequiresCondition: !shellsupgrade && scrap_create_bonus == 0
@@ -2234,7 +2241,7 @@ gla_maraudertank:
 		RecoilRecovery: 17
 		MuzzleSequence: muzzle
 		Turret: scrap1
-		LocalOffset: 1333,0,135
+		LocalOffset: 996, 0, 264
 		RequiresCondition: shellsupgrade && !antraxbetaupgrade && scrap_create_bonus == 1
 	Armament@Toxin:
 		RequiresCondition: shellsupgrade && !antraxbetaupgrade && scrap_create_bonus == 0
@@ -2244,19 +2251,19 @@ gla_maraudertank:
 		RecoilRecovery: 17
 		MuzzleSequence: muzzle
 		Turret: scrap1
-		LocalOffset: 1333,0,135
+		LocalOffset: 996, 0, 264
 		RequiresCondition: shellsupgrade && antraxbetaupgrade && scrap_create_bonus == 1
 	Armament@ToxinBeta:
 		RequiresCondition: shellsupgrade && antraxbetaupgrade && scrap_create_bonus == 0
 	Armament@NormalElite:
 		Turret: scrap2
-		LocalOffset: 1692,269,509, 1692,-269,509
+		LocalOffset: 1128, 269, 276, 1128, -269, 276
 	Armament@ToxinElite:
 		Turret: scrap2
-		LocalOffset: 1692,269,509, 1692,-269,509
+		LocalOffset: 1128, 269, 276, 1128, -269, 276
 	Armament@ToxinBetaElite:
 		Turret: scrap2
-		LocalOffset: 1692,269,509, 1692,-269,509
+		LocalOffset: 1128, 269, 276, 1128, -269, 276
 
 # tools/fix-demolition-turret.py, 2026-12-06. The Demolition Marauder's salvage armaments and sprites were bound to its primary turret, which is off above level 0: its turret never turned.
 gla_demolitionmaraudertank:
@@ -2646,6 +2653,7 @@ gla_demolitionmaraudertank:
 		Weapon: gla_maraudershell_maraudertankgunupgradeone
 	Armament@Toxin:
 		Weapon: gla_maraudershelltoxin_gen_redmaraudertankgun
+		LocalOffset: 1244, 0, 135
 	Armament@ToxinBetaElite:
 		Weapon: gla_twinmaraudershelltoxinbeta_redmaraudertankgunupgradetwo
 	Armament@ToxinElite:

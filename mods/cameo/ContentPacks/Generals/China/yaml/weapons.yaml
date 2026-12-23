@@ -139,6 +139,7 @@ china_overlordcannonnuclear:
 china_guardrifleoverlord:
 	Inherits: china_guardriflegarrison
 	Burst: 2
+	ValidTargets: Ground, Water
 
 china_tankhunteroverlord:
 	Inherits: china_tankhuntermissile
@@ -520,7 +521,7 @@ china_gattlingtankaa:
 china_hackercharge:
 	ReloadDelay: 60
 	Burst: 10
-	BurstDelays: 5
+	BurstDelays: 34
 	Range: 6144
 	TargetActorCenter: true
 	ValidTargets: Defense
@@ -1258,7 +1259,7 @@ china_emp_bomb:
 	Warhead@3Eff: CreateEffect
 		Explosions: pulse_explosion
 		ExplosionPalette: tseffect
-		ImpactSounds: ptesto00.aud
+		ImpactSounds: sempexpl.wav
 		ImpactActors: false
 	Warhead@2Con: GrantExternalCondition
 		Condition: empdisable
@@ -1276,6 +1277,9 @@ china_minebomb:
 		Dimensions: 5,5
 		Footprint: __X__ _XXX_ XXXXX _XXX_ __X__
 		ValidTargets: Ground, Air, Water
+	Warhead@retailsnd: CreateEffect
+		ImpactSounds: scluster.wav
+		ValidTargets: Ground, Water, Air
 
 china_retaildeath_fx_nukegla:
 	Range: 1c0
@@ -2642,6 +2646,12 @@ china_infernocannon:  # stock InfernoCannonGun EXPLOSION
 			GenTruckArmor_Heavy: 100
 			GenTruckArmor_Light: 100
 			GenTruckArmor_Medium: 100
+	Warhead@Historic: GeneralsHistoricBonus
+		Weapon: CHFirestorm
+		Key: CHInfernoCannon
+		Count: 3
+		Radius: 1024
+		ValidTargets: Ground, Water, Air
 
 china_infernocannonblue:  # stock InfernoCannonGunUpgraded EXPLOSION
 	Warhead@1Dam:
@@ -2678,6 +2688,12 @@ china_infernocannonblue:  # stock InfernoCannonGunUpgraded EXPLOSION
 			GenTruckArmor_Heavy: 100
 			GenTruckArmor_Light: 100
 			GenTruckArmor_Medium: 100
+	Warhead@Historic: GeneralsHistoricBonus
+		Weapon: CHFirestormBlack
+		Key: CHInfernoCannonBlue
+		Count: 3
+		Radius: 1024
+		ValidTargets: Ground, Water, Air
 
 china_migweapon:  # stock NapalmMissileWeapon JET_MISSILES
 	Warhead@1Dam:
@@ -3004,6 +3020,7 @@ china_guardrifle:  # stock RedguardMachineGun SMALL_ARMS
 			GenTruckArmor_Light: 46
 			GenTruckArmor_Medium: 60
 		PercentageScale: 0  # the folded percentage half: stock has no percentage damage
+	ValidTargets: Ground, Water
 
 china_bigatomicweapon:
 	-Warhead@Nuclear_Super:
@@ -3114,6 +3131,88 @@ china_atomictankexplode_rdnosnd:
 	Inherits: china_atomictankexplode
 	Warhead@2Eff:
 		-ImpactSounds:
+
+CHFirestorm:
+	ValidTargets: Ground, Water
+	Range: 3072
+	Projectile: InstantHit
+	Warhead@1Dam: SpreadDamage
+		Range: 0, 3072
+		Falloff: 100, 100
+		Damage: 12000
+		ValidTargets: Ground, Water
+		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
+		Versus:
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenInvulnerableArmor_Heavy: 1
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+	Warhead@Flames: FireFragment
+		Weapon: CHFirestormFlames
+		Offsets: 0, 0, 0, 2048, 0, 0, 1448, 1448, 0, 0, 2048, 0, -1448, 1448, 0, -2048, 0, 0, -1448, -1448, 0, 0, -2048, 0, 1448, -1448, 0
+
+CHFirestormBlack:
+	ValidTargets: Ground, Water
+	Range: 3072
+	Projectile: InstantHit
+	Warhead@1Dam: SpreadDamage
+		Range: 0, 3072
+		Falloff: 100, 100
+		Damage: 18000
+		ValidTargets: Ground, Water
+		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
+		Versus:
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenInvulnerableArmor_Heavy: 1
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+	Warhead@Flames: FireFragment
+		Weapon: CHFirestormBlackFlames
+		Offsets: 0, 0, 0, 2048, 0, 0, 1448, 1448, 0, 0, 2048, 0, -1448, 1448, 0, -2048, 0, 0, -1448, -1448, 0, 0, -2048, 0, 1448, -1448, 0
+
+CHFirestormBlackFlames:
+	ValidTargets: Ground, Water
+	Range: 1024
+	Projectile: InstantHit
+	Warhead@Fire: SpawnActor
+		Actors: groundfire
+	Warhead@Smoke: SpawnSmokeParticle
+		Image: burn_l
+		Sequences: idle
+		Palette: ra_temperat
+		Duration: 30
+		Speed: 8, 24
+		Weapon: CHFlameBlue
+
+CHFirestormFlames:
+	ValidTargets: Ground, Water
+	Range: 1024
+	Projectile: InstantHit
+	Warhead@Fire: SpawnActor
+		Actors: groundfire
+	Warhead@Smoke: SpawnSmokeParticle
+		Image: burn_l
+		Sequences: idle
+		Palette: ra_temperat
+		Duration: 30
+		Speed: 8, 24
+		Weapon: CHFlame
+
+CHHackerDisableButton:
+	Inherits: china_hackerdisable
+	ValidTargets: Structure, Defense
+	ReloadDelay: 10
+	-Report:
+	Warhead@2Con: GrantExternalCondition
+		Range: 128
+		Duration: 60
+		ValidRelationships: Enemy
 
 GenDebris_Airfield_A:
 	ValidTargets: Ground, Water

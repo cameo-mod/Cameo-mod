@@ -59,9 +59,6 @@ china_gattlingcannon:
 	ReloadAmmoPool:
 		Delay: 50
 		Count: 1
-	ReloadDelayMultiplier@GattlingSpeed:
-		RequiresCondition: !ammo
-		Modifier: 75
 	Power:
 		Amount: -10
 	Voiced:
@@ -139,7 +136,7 @@ china_bunker_e1:
 	Tooltip:
 		Name: actor_china_bunker_e1.name
 	Buildable:
-		Prerequisites: china_barracks, ~disabled, ~botplayer, ~!china_infantrygeneral
+		Prerequisites: china_barracks, ~botplayer, ~!china_infantrygeneral
 	Valued:
 		Cost: 800
 	Cargo:
@@ -152,7 +149,7 @@ china_bunker_e2:
 	Tooltip:
 		Name: actor_china_bunker_e2.name
 	Buildable:
-		Prerequisites: china_barracks, ~disabled, ~botplayer, ~!china_infantrygeneral
+		Prerequisites: china_barracks, ~botplayer, ~!china_infantrygeneral
 	Valued:
 		Cost: 800
 	Cargo:
@@ -165,7 +162,7 @@ china_bunker_e3:
 	Tooltip:
 		Name: actor_china_bunker_e3.name
 	Buildable:
-		Prerequisites: china_barracks, ~disabled, ~botplayer, ~!china_infantrygeneral
+		Prerequisites: china_barracks, ~botplayer, ~!china_infantrygeneral
 	Valued:
 		Cost: 800
 	Cargo:
@@ -193,6 +190,7 @@ china_fortifiedbunker:
 		InitialUnits: china_minigunner
 	LaysMinefield@minefield:
 		-RequiresCondition:
+		RequiresCondition: minefield
 	Selectable:
 		Class: china_fortifiedbunker
 	#FreeActor@1:
@@ -211,7 +209,7 @@ china_fortifiedbunker_e2:
 	Tooltip:
 		Name: actor_china_fortifiedbunker_e2.name
 	Buildable:
-		Prerequisites: china_barracks, ~disabled, ~china_infantrygeneral, ~botplayer
+		Prerequisites: china_barracks, ~china_infantrygeneral, ~botplayer
 	Valued:
 		Cost: 700
 	Cargo:
@@ -592,6 +590,7 @@ china_fortifiedbunker:
 china_fortifiedbunker_e2:
 	Buildable:
 		BuildDuration: 375
+		Description: Holds Chinese soldiers who fire from inside. Detects stealth units
 
 china_gattlingcannon:
 	Buildable:
@@ -1058,6 +1057,8 @@ china_fortifiedbunker_e2:  # stock StructureArmor
 		Volume: 0.5
 		RequiresCondition: build-incomplete
 	Inherits@damagefx: ^GeneralsDamageFXSmall
+	LaysMinefield@minefield:
+		RequiresCondition: minefield
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -1146,6 +1147,9 @@ china_gattlingcannon:  # ChinaGattlingCannon FactionBuilding.ini 30670
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	FirepowerMultiplier@china_upgrade_chainguns:
+		RequiresCondition: gunsupgrade
+		Modifier: 125
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1157,7 +1161,19 @@ china_gattlingcannon:  # ChinaGattlingCannon FactionBuilding.ini 30670
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GrantConditionOnAttack@spinup:
+		Condition: spinup
+		RequiredShotsPerInstance: 2, 4
+		MaximumInstances: 2
+		RevokeDelay: 68
+		RevokeAll: true
 	Inherits@damagefx: ^GeneralsDamageFXTiny
+	ReloadDelayMultiplier@spinup1:
+		RequiresCondition: spinup == 1
+		Modifier: 50
+	ReloadDelayMultiplier@spinup2:
+		RequiresCondition: spinup >= 2
+		Modifier: 34
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -1229,3 +1245,6 @@ china_bunker:
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+
+china_gattlingcannon:
+	-ReloadDelayMultiplier@GattlingSpeed2:

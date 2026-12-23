@@ -1,0 +1,22 @@
+# tools/fix-generals-texts-1221.py: descriptions that promised what the game does not do, or said nothing (December 21st).
+china_fortifiedbunker_e2:
+	Buildable:
+		Description: Holds Chinese soldiers who fire from inside. Detects stealth units
+china_mobileconstructionvehicle_bot:
+	Buildable:
+		Description: Deploys into a Command Center. Its radar needs the Radar upgrade.
+china_mobileconstructionvehicleboss_bot:
+	Buildable:
+		Description: Deploys into a Command Center. Its radar needs the Radar upgrade.
+china_internetcenter:
+	GpsPower@SATHACK2:
+		Descriptions:
+			1: Intermittently reveals the territory of all opponents. Requires power.
+china_internetcenter_ai:
+	GpsPower@SATHACK2:
+		Descriptions:
+			1: Intermittently reveals the territory of all opponents. Requires power.
+gla_commandcenter:
+	GrantExternalConditionPower@GPSScrambler:
+		Descriptions:
+			1: Cloaks units within its area of effect

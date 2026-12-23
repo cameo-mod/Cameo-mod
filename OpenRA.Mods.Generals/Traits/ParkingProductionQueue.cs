@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -97,7 +102,7 @@ namespace OpenRA.Mods.Generals.Traits
 			}
 		}
 
-		// A86 (2026-11-27, stock ProductionUpdate: the door opens over DoorOpeningTime BEFORE the unit leaves through it, exitObjectViaDoor; ParkingPlaceBehavior
+		// Stock ProductionUpdate: the door opens over DoorOpeningTime BEFORE the unit leaves through it, exitObjectViaDoor; ParkingPlaceBehavior
 		// takes the first empty space and holds its door open, ParkingPlaceBehavior.cpp 369): while a fixed-wing jet is in its last DoorOpenTicks of build time,
 		// the door of the place it will come out of opens, so the jet is made into an open bay.
 		protected override void TickInner(Actor self, bool allProductionPaused)

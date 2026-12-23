@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -12,10 +17,10 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	// A154 / A14 group 6, Crush voice (2026-12-10; lead 14:12 item b, 14:23). Zero Hour plays VoiceCrush instead of the move line when a
+	// Zero Hour plays VoiceCrush instead of the move line when a
 	// force-move is aimed at a target the unit can crush (CommandXlat.cpp 440-443). Mobile answers every Move, Scatter and Stop order first, because MobileInfo has no
 	// Requires and so is built before a trait added by yaml (ActorInfo.TraitsInConstructOrder), and VoiceExts.PlayVoiceForOrder takes the first IOrderVoice whose phrase plays
-	// a clip. No engine or Cameo file changes: tools/wire-crush-voice.py gives the actor's Mobile a Voice whose key in its voice set has no clips (the voice sets already
+	// a clip. The rules give the actor's Mobile a Voice whose key in its voice set has no clips (the voice sets already
 	// have empty keys, for example Action in audio/generals.yaml), so Mobile's phrase plays nothing and the next IOrderVoice, this one, is asked. It answers what Mobile
 	// answered, with MoveVoice (the Voice Mobile had), except a Move whose target cell holds an actor this unit crushes, which gets CrushVoice.
 	[Desc("Plays the Zero Hour Crush voice line for a force-move onto a crushable actor, and MoveVoice (the Mobile voice it replaces) for every other Move, Scatter and Stop order.")]
@@ -26,7 +31,7 @@ namespace OpenRA.Mods.Generals.Traits
 		public readonly string CrushVoice = null;
 
 		[VoiceReference]
-		[Desc("The phrase Mobile answered Move, Scatter and Stop orders with before tools/wire-crush-voice.py silenced it.")]
+		[Desc("The phrase Mobile answered Move, Scatter and Stop orders with before the rules gave it a silent key.")]
 		public readonly string MoveVoice = null;
 
 		[VoiceReference]

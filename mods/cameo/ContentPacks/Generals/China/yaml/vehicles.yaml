@@ -8,7 +8,7 @@ china_upgrade_capturebuilding:
 		Queue: Infantry, RAInfantry
 		BuildDuration: 1500
 		Description: actor_china_upgrade_capturebuilding.description
-		Prerequisites: china_barracks, ~!china_upgrade_capturebuilding
+		Prerequisites: china_barracks, ~!china_upgrade_capturebuilding, ~generals_menu_china
 	Valued:
 		Cost: 1000
 	RenderSprites:
@@ -86,6 +86,7 @@ china_mobileconstructionvehicle_bot:
 		BuildPaletteOrder: 200
 		BuildLimit: 1
 		Prerequisites: china_propagandacenter, ~chselected, ~botplayer, generals_allows_mcv
+		Description: Deploys into a Command Center. Its radar needs the Radar upgrade.
 	RenderSprites:
 		Image: china_mcv
 	Voiced:
@@ -166,11 +167,11 @@ china_battlemastertank:
 		RequiresCondition: china_upgrade_autoloader
 		Modifier: 75
 	ProducibleWithLevel:
-		Prerequisites: china_tankgeneral
+		Prerequisites: china_tankgeneral, !china_promotion_battlemastertraining
 		InitialLevels: 1
 	ProducibleWithLevel@2:
 		Prerequisites: china_promotion_battlemastertraining
-		InitialLevels: 4
+		InitialLevels: 2
 	ProductionCostMultiplier@china_tankgeneral:
 		Multiplier: 90
 		Prerequisites: china_tankgeneral
@@ -301,7 +302,7 @@ china_overlordtank:
 	Buildable:
 		BuildDuration: 1000
 		BuildPaletteOrder: 60
-		Prerequisites: china_propagandacenter, ~genoverlordprereq, ~!china_nukegeneral
+		Prerequisites: china_propagandacenter, ~genoverlordprereq, ~!china_nukegeneral, ~!china_infantrygeneral, ~!china_tankgeneral
 		Queue: Vehicle, RAVehicle
 		Description: actor_china_overlordtank.description
 	Mobile:
@@ -347,6 +348,7 @@ china_overlordtank:
 		MuzzleSequence: muzzle
 		RequiresCondition: urshellupgrade
 	AttackTurreted:
+		Armaments: primary, secondary, gattling
 	WithMuzzleOverlay:
 	SelectionDecorations:
 	Selectable:
@@ -385,7 +387,7 @@ china_overlordtank:
 		Condition: addonpropaganda
 		Actors: china_overlordpropagandatower_plug
 	Armament@GATTLING:
-		Name: secondary
+		Name: gattling
 		Weapon: china_gattlingturret
 		LocalOffset: 36,187,530, 36,-187,530
 		LocalYaw: -100, 100
@@ -393,55 +395,13 @@ china_overlordtank:
 		MuzzleSequence: muzzle2
 		RequiresCondition: addongattling
 	Armament@GATTLINGAA:
-		Name: secondary
+		Name: gattling
 		Weapon: china_gattlingturret_aa
 		LocalOffset: 36,187,530, 36,-187,530
 		LocalYaw: -100, 100
 		Recoil: 10
 		MuzzleSequence: muzzle2
 		RequiresCondition: addongattling
-	Armament@BUNKER:
-		Name: secondary
-		Weapon: china_guardrifleoverlord
-		LocalOffset: 36,598,530, 36,-598,530
-		MuzzleSequence: muzzle2
-		RequiresCondition: addonbunker
-	Armament@BUNKER2:
-		Name: secondary
-		Weapon: china_guardrifleoverlord
-		LocalOffset: 36,598,530, 36,-598,530
-		MuzzleSequence: muzzle2
-		RequiresCondition: addonbunker && loaded >= 1
-	Armament@BUNKER3:
-		Name: secondary
-		Weapon: china_guardrifleoverlord
-		LocalOffset: 36,598,530, 36,-598,530
-		MuzzleSequence: muzzle2
-		RequiresCondition: addonbunker && loaded >= 2
-	Armament@BUNKER4:
-		Name: secondary
-		Weapon: china_guardrifleoverlord
-		LocalOffset: 36,598,530, 36,-598,530
-		MuzzleSequence: muzzle2
-		RequiresCondition: addonbunker && loaded >= 3
-	Armament@BUNKERMISS:
-		Name: secondary
-		Weapon: china_tankhunteroverlord
-		LocalOffset: 36,187,530, 36,-187,530
-		MuzzleSequence: muzzle
-		RequiresCondition: addonbunker
-	Armament@BUNKERMISS2:
-		Name: secondary
-		Weapon: china_tankhunteroverlord
-		LocalOffset: 36,187,530, 36,-187,530
-		MuzzleSequence: muzzle
-		RequiresCondition: addonbunker && loaded >= 4
-	Armament@BUNKERMISS3:
-		Name: secondary
-		Weapon: china_tankhunteroverlord
-		LocalOffset: 36,187,530, 36,-187,530
-		MuzzleSequence: muzzle
-		RequiresCondition: addonbunker && loaded >= 5
 	ProximityExternalCondition@PropagandaEffect:
 		Range: 6000
 		ValidRelationships: Ally
@@ -482,6 +442,7 @@ china_overlordtank:
 	WithCargoPipsDecoration:
 		Position: BottomLeft
 		RequiresSelection: true
+		RequiresCondition: addonbunker
 
 china_emperoroverlord:
 	Inherits: china_overlordtank
@@ -532,13 +493,6 @@ china_emperoroverlord:
 	-WithSpriteTurret@PROPAGANDA:
 	-GrantConditionOnProduction@bunker:
 	-GrantConditionOnProduction@propaganda:
-	-Armament@BUNKER:
-	-Armament@BUNKER2:
-	-Armament@BUNKER3:
-	-Armament@BUNKER4:
-	-Armament@BUNKERMISS:
-	-Armament@BUNKERMISS2:
-	-Armament@BUNKERMISS3:
 	-Tooltip@2:
 	ProducibleWithLevel:
 		Prerequisites: china_tankgeneral
@@ -547,6 +501,7 @@ china_emperoroverlord:
 		RequiresCondition: !addonpropaganda && !addonbunker
 	RenderSprites:
 		PlayerPalette: generals
+	-AttackOpenTopped@bunker:
 
 china_overlordgattlingturret_plug:
 	Tooltip:
@@ -570,7 +525,7 @@ china_overlordbunker_plug:
 		BuildPaletteOrder: 10
 		Queue: Overlord.CHINA, NukeOverlord.CHINA
 		Description: actor_china_overlordbunker_plug.description
-		Prerequisites: ~!china_tankgeneral
+		Prerequisites: ~!china_tankgeneral, ~!china_infantrygeneral
 	Valued:
 		Cost: 400
 	RenderSprites:
@@ -586,7 +541,7 @@ china_overlordpropagandatower_plug:
 		BuildPaletteOrder: 10
 		Queue: Overlord.CHINA, NukeOverlord.CHINA
 		Description: actor_china_overlordpropagandatower_plug.description
-		Prerequisites: ~!china_tankgeneral
+		Prerequisites: ~!china_tankgeneral, ~!china_infantrygeneral
 	Valued:
 		Cost: 500
 	RenderSprites:
@@ -787,9 +742,6 @@ china_gattlingtank:
 	ReloadAmmoPool:
 		Delay: 50
 		Count: 1
-	ReloadDelayMultiplier@GattlingSpeed:
-		RequiresCondition: !ammo
-		Modifier: 75
 	ProducibleWithLevel:
 		Prerequisites: china_tankgeneral
 		InitialLevels: 1
@@ -1175,6 +1127,7 @@ china_nukecannon:
 		Locomotor: generals_tracked
 		TurnSpeed: 8
 		Speed: 55
+		ImmovableCondition: driver-dead || cannon-deployed
 	GeneralsHealth:
 		HP: 25000
 	Repairable:
@@ -1189,13 +1142,13 @@ china_nukecannon:
 	Armament@PRIMARY:
 		MuzzleSequence: muzzle
 		Weapon: china_nukecannon
-		LocalOffset: 651,0,492
+		LocalOffset: 814, 0, 1034
 		RequiresCondition: !neutronmode
 		PauseOnCondition: !ammo
 	Armament@NEUTRON:
 		MuzzleSequence: muzzle
 		Weapon: china_nukecannonneutron
-		LocalOffset: 651,0,492
+		LocalOffset: 814, 0, 1034
 		RequiresCondition: neutronmode
 		PauseOnCondition: !ammo
 	WithTextDecoration@NEUTRON:
@@ -1206,11 +1159,6 @@ china_nukecannon:
 		Text: NUCLEAR
 		UsePlayerColor: True
 		RequiresCondition: !neutronmode
-	GrantConditionOnDeploy:
-		DeployedCondition: neutronmode
-		RequiresCondition: china_upgrade_neutronshells
-		PauseOnCondition: disabled
-	AttackTurreted:
 	SelectionDecorations:
 	Selectable:
 		Bounds: 1971, 1408
@@ -1220,7 +1168,7 @@ china_nukecannon:
 		ValidTypes: vehicle
 	WithFacingSpriteBody@Skin1:
 		Sequence: idle2
-		RequiresCondition: !immobile
+		RequiresCondition: !cannon-deployed
 		Name: body1
 	Voiced:
 		VoiceSet: CHNukeCannonVoice
@@ -1230,18 +1178,12 @@ china_nukecannon:
 	ReloadAmmoPool:
 		Delay: 200
 		Count: 1
-	GrantConditionOnAttack@DEPLOY:
-		Condition: immobile
-		RevokeDelay: 100
-	SpeedMultiplier@DEPLOY:
-		Modifier: 0
-		RequiresCondition: immobile
 	WithFacingSpriteBody@Skin2:
 		Sequence: deploy
-		RequiresCondition: immobile
+		RequiresCondition: cannon-deployed
 		Name: body2
 	WithSpriteTurret@Skin2:
-		RequiresCondition: immobile
+		RequiresCondition: cannon-deployed
 		Sequence: turret
 	ProducibleWithLevel:
 		Prerequisites: china_promotion_artillerytraining
@@ -1270,7 +1212,7 @@ china_helixgattlingturret_plug:
 		BuildPaletteOrder: 10
 		Queue: Helix.CHINA, TransportHelix.CHINA
 		Description: actor_china_helixgattlingturret_plug.description
-		Icon: gatlingicon
+		Icon: generals_cameo_snhelixup01
 	Valued:
 		Cost: 1200
 	RenderSprites:
@@ -1287,7 +1229,7 @@ china_helixbunker_plug:
 		BuildPaletteOrder: 10
 		Queue: Helix.CHINA
 		Description: actor_china_helixbunker_plug.description
-		Icon: bunkericon
+		Icon: generals_cameo_snhelixup03
 	Valued:
 		Cost: 400
 	RenderSprites:
@@ -1304,7 +1246,7 @@ china_helixnapalmbomb_plug:
 		BuildPaletteOrder: 10
 		Queue: Helix.CHINA, AssaultHelix.CHINA
 		Description: actor_china_helixnapalmbomb_plug.description
-		Icon: napalmicon
+		Icon: generals_cameo_snhelixup04
 	Valued:
 		Cost: 800
 	RenderSprites:
@@ -1321,7 +1263,7 @@ china_helixpropagandaspeaker_plug:
 		BuildPaletteOrder: 10
 		Queue: Helix.CHINA, TransportHelix.CHINA, AssaultHelix.CHINA
 		Description: actor_china_helixpropagandaspeaker_plug.description
-		Icon: speakericon
+		Icon: generals_cameo_snhelixup02
 	Valued:
 		Cost: 500
 	RenderSprites:
@@ -1338,6 +1280,7 @@ china_mine:
 		Image: china_mine
 	FireWarheadsOnDeath:
 		Weapon: china_mineexplosive
+		RequiresCondition: !trap-neutralized
 	Mine:
 		AvoidFriendly: true
 		BlockFriendly: false
@@ -1358,10 +1301,10 @@ china_mine_minefield:
 		Condition: neutronmines
 		Prerequisites: china_upgrade_neutronmines
 	FireWarheadsOnDeath:
-		RequiresCondition: !neutronmines
+		RequiresCondition: !neutronmines && !trap-neutralized
 	FireWarheadsOnDeath@2:
 		Weapon: china_neutronmineexplosive
-		RequiresCondition: neutronmines
+		RequiresCondition: neutronmines && !trap-neutralized
 	WithColoredOverlay@FORCESHIELD: #TODO
 		RequiresCondition: neutronmines
 
@@ -1432,6 +1375,7 @@ china_mobileconstructionvehicleboss_bot:
 		BuildPaletteOrder: 200
 		BuildLimit: 1
 		Prerequisites: china_propagandacenter, ~botplayer, generals_allows_mcv
+		Description: Deploys into a Command Center. Its radar needs the Radar upgrade.
 	RenderSprites:
 		Image: china_mcv
 	Voiced:
@@ -1611,6 +1555,7 @@ china_neutronmine:
 	-FireWarheadsOnDeath:
 	FireWarheadsOnDeath@2:
 		-RequiresCondition: neutronmines
+		RequiresCondition: !trap-neutralized
 	WithColoredOverlay@FORCESHIELD: #TODO
 		-RequiresCondition: neutronmines
 
@@ -2116,11 +2061,13 @@ china_rocketbuggy:
 	WithSpriteTurret@2:
 		Palette: player
 		IsPlayerPalette: true
+		RequiresCondition: ammoupgrade
 
 china_rocketbuggy:
 	WithSpriteTurret@4:
 		Palette: player
 		IsPlayerPalette: true
+		RequiresCondition: ammoupgrade && !ammoupgrade
 
 # The enter order plays the retail VoiceEnter line (tools/wire-enter-voices.py, A14, 2026-11-24; Passenger.Voice).
 china_assaulttroopcrawler:
@@ -2307,6 +2254,7 @@ china_helixgattlingturret_plug:
 		Name: actor_china_helixgattlingturret_plug.name
 	Buildable:
 		Description: actor_china_helixgattlingturret_plug.description
+		Prerequisites: ~!china_infantrygeneral
 		ReadyAudio: GenUpgradeHelixGattlingCannon
 
 china_helixnapalmbomb_plug:
@@ -2320,6 +2268,7 @@ china_helixpropagandaspeaker_plug:
 		Name: actor_china_helixpropagandaspeaker_plug.name
 	Buildable:
 		Description: actor_china_helixpropagandaspeaker_plug.description
+		Prerequisites: ~!china_infantrygeneral
 		ReadyAudio: GenUpgradeHelixSpeakerTower
 
 china_infernocannon:
@@ -2349,6 +2298,7 @@ china_overlordgattlingturret_plug:
 		Name: actor_china_overlordgattlingturret_plug.name
 	Buildable:
 		Description: actor_china_overlordgattlingturret_plug.description
+		Prerequisites: ~!china_infantrygeneral
 
 china_overlordpropagandatower_plug:
 	Buildable:
@@ -2376,7 +2326,7 @@ china_nukecannon:
 
 china_gattlingtank:
 	Buildable:
-		Prerequisites: ~gengattlingtankprereq
+		Prerequisites: ~gengattlingtankprereq, ~!china_infantrygeneral
 
 china_leanggattlingtank:
 	Buildable:
@@ -4056,6 +4006,8 @@ china_nuclearoverlord:
 china_overlordtank:
 	Cargo:
 		UnloadVoice: Unload
+		EjectOnDeathDamage: 50
+		RequiresCondition: addonbunker
 
 china_supplytruck:
 	DockClientManager:

@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -11,7 +16,7 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	[Desc("A14 item 4 (lane, 2026-12-10). Zero Hour plays a sound at a building when a saboteur hits it (CrateCollide.cpp 195-236, doSabotageFeedbackFX):",
+	[Desc("Zero Hour plays a sound at a building when a saboteur hits it (CrateCollide.cpp 195-236, doSabotageFeedbackFX):",
 		"MiscAudio.ini SabotageResetTimeBuilding (command center, superweapon), SabotageShutDownBuilding (internet center, military factory, power plant) and MoneyWithdraw",
 		"(supply center, drop zone). Ours: the saboteur infiltrates through the building's own InfiltrateFor* trait, which has no sound field. This trait implements INotifyInfiltrated:",
 		"when the infiltration's types meet Types, it plays AttackSound and, when that clip has finished, Sound (retail AudioEventRTS.cpp 388 and 471-475: the Attack portion, then the Sounds portion).",

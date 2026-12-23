@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -15,7 +20,7 @@ using OpenRA.Mods.Generals.Warheads;
 
 namespace OpenRA.Mods.Generals.Test
 {
-	/// <summary>D131: retail damage thresholds. GameData.ini UnitDamagedThreshold 0.7 and UnitReallyDamagedThreshold 0.35; ActiveBody.cpp calcDamageState
+	/// <summary>Retail damage thresholds. GameData.ini UnitDamagedThreshold 0.7 and UnitReallyDamagedThreshold 0.35; ActiveBody.cpp calcDamageState
 	/// treats a ratio above a threshold as the better state, so exactly 70 percent is already damaged and exactly 35 percent already really damaged.</summary>
 	[TestFixture]
 	public sealed class GeneralsHealthTest

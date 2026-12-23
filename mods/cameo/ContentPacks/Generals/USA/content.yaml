@@ -13,6 +13,7 @@ Rules:
 	ContentPacks|Generals/USA/yaml/generals_gap_gla_fake_buildings.yaml
 	ContentPacks|Generals/USA/yaml/rules_repair_near.yaml
 	ContentPacks|Generals/USA/yaml/rules_repair_hp_per_step.yaml
+	ContentPacks|Generals/USA/yaml/rules_texts_1221.yaml
 
 Weapons:
 	ContentPacks|Generals/USA/yaml/weapons.yaml

@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Generals content pack module (Generals Update project).
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -14,7 +19,7 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.UtilityCommands
 {
-	// G10 hold A proof (2026-11-30): the engine's own view of the Generals rules. For every Generals actor (usa_, china_, gla_) the loaded
+	// The engine's own view of the Generals rules. For every Generals actor (usa_, china_, gla_) the loaded
 	// trait infos sorted by class and instance, each with its class, the assembly the class came from and its saved field values; then every
 	// weapon with its warhead classes and their assemblies. Run before and after a code move; the values must not change, only the assembly
 	// of a moved class may.
@@ -22,7 +27,7 @@ namespace OpenRA.Mods.Generals.UtilityCommands
 	{
 		string IUtilityCommand.Name => "--generals-rules-dump";
 
-		// One line per value, every collection written out (2026-11-30: FieldSaver printed "(Collection)" for the collection types it has no case for).
+		// One line per value, every collection written out: FieldSaver prints "(Collection)" for the collection types it has no case for.
 		// Lists keep their order; sets and dictionaries are sorted so two runs give the same text; an object FieldSaver cannot format is written field by field.
 		public static string Format(object v, int depth)
 		{
@@ -81,7 +86,7 @@ namespace OpenRA.Mods.Generals.UtilityCommands
 		{
 			var modData = Game.ModData = utility.ModData;
 			var rules = modData.DefaultRules;
-			// an absolute path, its folder made first (2026-11-30: the first run got a path relative to engine/bin and had no folder to write to)
+			// an absolute path, its folder made first: a relative one would be taken from engine/bin
 			var outPath = Path.GetFullPath(args[1]);
 			Directory.CreateDirectory(Path.GetDirectoryName(outPath));
 			using var w = new StreamWriter(outPath);
@@ -111,7 +116,7 @@ namespace OpenRA.Mods.Generals.UtilityCommands
 				}
 			}
 
-			// 2026-12-01 (G10 hold B: the weapons yaml moves into the pack): every weapon with its own fields and each warhead's class, assembly and
+			// Every weapon with its own fields and each warhead's class, assembly and
 			// fields, so a move that changes a value shows in the diff.
 			w.WriteLine("Weapons:");
 			foreach (var kv in rules.Weapons.OrderBy(k => k.Key, StringComparer.Ordinal))

@@ -293,7 +293,7 @@ KingRaptorVoice:
 
 ListeningOutpostVoice:
 	Voices:
-		Attack: vlisata, vlisatb, vlisatc, vlisatd, vlisate
+		Attack:
 
 MarauderTankVoice:
 	Voices:
@@ -414,6 +414,7 @@ KingRaptorVoice:
 MissileDefenderVoice:
 	Voices:
 		AttackAir: imisata, imisatb, imisatc, imisatd, imisate, imisatf, imisatg, imisath
+		AttackLaser: imisa2a, imisa2b, imisa2c, imisa2d
 		Fear: imisfea, imisfeb, imisfec
 		GetHealed: imismoa, imismob, imismoc, imismod, imismoe, imismof
 
@@ -617,6 +618,7 @@ CHLotusVoice:
 		DisableVehicleComplete: iblac2a
 		Fear: iblafea, iblafeb, iblafec, iblafed
 		GetHealed: iblamoa, iblamob, iblamoc, iblamod, iblamoe, iblamof
+		HackVehicle: iblah2a, iblah2b, iblah2c, iblah2d, iblah2e
 		StealCashComplete: iblah3e
 		StealCashMode: iblamma, iblammb, iblammc
 		StealCashOrder: iblah3a, iblah3d
@@ -647,6 +649,7 @@ RebelVoice:
 	Voices:
 		Burned: idigfira, idigfirb, idigfirc, idigfird, idigfire, idigfirf, idigfirg, idigfirh
 		Poisoned: idigtoxa, idigtoxb, idigtoxc, idigtoxd, idigtoxe, idigtoxf, idigtoxg, idigtoxh
+		AttackTrap: ireba2a, ireba2b, ireba2c
 		Fear: irebfea, irebfeb, irebfec, irebfed, irebfee, irebfef
 		GetHealed: irebmoa, irebmob, irebmoc, irebmod, irebmoe, irebmof
 
@@ -722,6 +725,8 @@ GenCHHackerVoiceDeath:
 		HackInternet: ihaca2a, ihaca2b, ihaca2c
 		Fear: ihacfea, ihacfeb, ihacfec, ihacfed
 		GetHealed: ihacmoa, ihacmob, ihacmoc, ihacmod, ihacmoe
+		Hack: ihacata, ihacatb, ihacatc, ihacatd, ihacate, ihacatf
+		HackMode: ihacmha, ihacmhb, ihacmhc
 		TaskComplete: ihaccoa
 
 GenTankHunterVoiceDeath:
@@ -822,6 +827,8 @@ GenCHHackerVoiceDeathNoAttack:
 		Fear: ihacfea, ihacfeb, ihacfec, ihacfed
 		TaskComplete: ihaccoa
 		GetHealed: ihacmoa, ihacmob, ihacmoc, ihacmod, ihacmoe
+		Hack: ihacata, ihacatb, ihacatc, ihacatd, ihacate, ihacatf
+		HackMode: ihacmha, ihacmhb, ihacmhc
 
 GenCHHelixVoice:
 	Voices:
@@ -853,6 +860,7 @@ GenCHLotusVoiceNoAttack:
 		Fear: iblafea, iblafeb, iblafec, iblafed
 		GetHealed: iblamoa, iblamob, iblamoc, iblamod, iblamoe, iblamof
 		DisableVehicleComplete: iblac2a
+		HackVehicle: iblah2a, iblah2b, iblah2c, iblah2d, iblah2e
 
 GenCHMiGVoice:
 	Voices:
@@ -916,6 +924,11 @@ GenQuadCannonVoice:
 		Crush: vquacrb, vquacrc, vquacrd
 		GenMobileSilent:
 		Salvage: vquasaa, vquasab, vquasac
+
+GenTankHunterVoiceTNT:
+	Inherits: GenTankHunterVoiceDeath
+	Voices:
+		Attack: itana2a, itana2b, itana2c, itana2d
 
 GenUSAAuroraVoice:
 	Voices:

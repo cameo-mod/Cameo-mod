@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -12,19 +17,21 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	// 2026-12-11 (lead 06:05; spec an internal note section 1).
 	// Zero Hour plays the per-object TurretMoveLoop sound while a turret turns (TurretAI.cpp 321, 729-732). Only OverlordTankTurretMoveLoop and NukeCannonTurretMoveLoop
 	// have clips: an Attack part, a loop (loop all random) and a Decay part (SoundEffects.ini, Zero Hour 4084 and 4256). AmbientSound needs a condition and no stock trait grants
 	// one while a turret turns, so this trait watches the Turreted trait's yaw tick to tick, plays the attack, starts the loop, and plays the decay when the turret has been still
-	// for StopDelay ticks. No engine or Cameo file changes.
+	// for StopDelay ticks.
 	[Desc("Plays an attack clip when the named turret starts turning, loops a clip while it turns, and plays a decay clip when it has stopped.")]
 	public class GeneralsTurretMoveLoopInfo : ConditionalTraitInfo, Requires<TurretedInfo>
 	{
 		[Desc("Name of the Turreted trait to watch.")]
 		public readonly string Turret = "primary";
 
+		[Desc("Clips played as the turret starts to turn, one chosen at random.")]
 		public readonly ImmutableArray<string> AttackSounds = ImmutableArray<string>.Empty;
+		[Desc("Clips looped while the turret turns, one chosen at random.")]
 		public readonly ImmutableArray<string> LoopSounds = ImmutableArray<string>.Empty;
+		[Desc("Clips played when the turret stops turning, one chosen at random.")]
 		public readonly ImmutableArray<string> DecaySounds = ImmutableArray<string>.Empty;
 
 		[Desc("Ticks after the turn starts before the loop begins (the attack clip's length).")]
@@ -33,6 +40,7 @@ namespace OpenRA.Mods.Generals.Traits
 		[Desc("Ticks without a yaw change before the turn counts as stopped.")]
 		public readonly int StopDelay = 10;
 
+		[Desc("Volume of the clips, 1 being the clip's own.")]
 		public readonly float Volume = 1f;
 
 		[Desc("Do the sounds play under shroud or fog.")]

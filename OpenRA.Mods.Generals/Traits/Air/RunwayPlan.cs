@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -34,9 +39,9 @@ namespace OpenRA.Mods.Generals.Traits
 	}
 
 	/// <summary>
-	/// The paths of a Generals jet on its airfield (D130, A23), built as one step a tick so the activities only play them back and the unit tests can check them:
+	/// The paths of a Generals jet on its airfield, built as one step a tick so the activities only play them back and the unit tests can check them:
 	/// the approach point, the glide down to the runway start, the roll to the runway end, the taxi along points with turns on the spot, and the take-off roll.
-	/// Retail (JetAIUpdate, BasicJetTaxiLocomotor, the Airfield's Runway/Prep/Parking bones) is described in the D130 spec of the project's TEAM-PLAN.md.
+	/// Retail (JetAIUpdate, BasicJetTaxiLocomotor, the Airfield's Runway/Prep/Parking bones) gives the order of the points and the speeds.
 	/// </summary>
 	public static class RunwayPlan
 	{
@@ -52,7 +57,7 @@ namespace OpenRA.Mods.Generals.Traits
 		}
 
 		/// <summary>
-		/// The approach pattern (K, November 17th: "the aircraft are allowed to land on the wrong approach angle"): whatever direction the jet comes from, it
+		/// The approach pattern: whatever direction the jet comes from, it
 		/// first flies to an outer point far out on the runway's own line (outerLength behind the start, opposite the take-off heading), then along that
 		/// line to the final point (finalLength behind the start), and only then glides in on the runway heading. Returns [outer, final].
 		/// </summary>
@@ -61,7 +66,7 @@ namespace OpenRA.Mods.Generals.Traits
 			// EA source, Generals JetAIUpdate.cpp lines 619 to 622: a landing jet's path is runwayApproach -> runwayEnd -> runwayStart, and
 			// ParkingPlaceBehavior.cpp lines 348 to 353: runwayApproach = runwayEnd + (runwayEnd - runwayStart) * APPROACH_DIST (0.75), at the end's
 			// height plus ApproachHeight. So the jet comes in from beyond the runway's OPEN END, touches down at the end and rolls back toward the start
-			// (K, November 17th: "They come in from the opposite trajectory"). The hook point is the larger of 0.75 runway lengths and finalLength beyond the
+			// The hook point is the larger of 0.75 runway lengths and finalLength beyond the
 			// end (our runways are short against our cruise height); the outer point lies further out on the same line so the jet is lined up before it.
 			var runway = (end - start).HorizontalLength;
 			var hook = Math.Max(finalLength, runway * 3 / 4);
@@ -95,7 +100,7 @@ namespace OpenRA.Mods.Generals.Traits
 		}
 
 		/// <summary>
-		/// A48 (K: "one plane lands properly and sits properly, another lands improperly"): the engine's Fly to the final point loops and ends wherever it ends, so the
+		/// The engine's Fly to the final point loops and ends wherever it ends, so the
 		/// glide used to start up to a cell off the runway line with the nose up to 50 degrees off it, and the picture snapped round. This plans the last stretch by
 		/// pure pursuit instead: one step a tick at `speed` at `altitude`, steering at a point lookahead ahead on the line through `final` heading `landing`, turning
 		/// at most turnSpeed a tick, until the jet has reached the final point (its distance along the line is 0). From any start it arrives nearly on the line,

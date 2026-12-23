@@ -67,24 +67,6 @@ usa_commandcenter:
 		Facing: 135
 	Voiced:
 		VoiceSet: USACommandCenterVoice
-	GrantConditionOnProduction@1b:
-		Condition: usabombardamentx
-		Actors: usa_doctrine_bombardmentbattleplan
-	GrantConditionOnProduction@2s:
-		Condition: usasearchndestroyx
-		Actors: usa_doctrine_searchanddestroybattleplan
-	GrantConditionOnProduction@3h:
-		Condition: usaholdthelinex
-		Actors: usa_doctrine_holdthelinebattleplan
-	ProvidesPrerequisite@1b:
-		Prerequisite: usa_doctrine_bombardmentbattleplan
-		RequiresCondition: usabombardamentx
-	ProvidesPrerequisite@2s:
-		Prerequisite: usa_doctrine_searchanddestroybattleplan
-		RequiresCondition: usasearchndestroyx
-	ProvidesPrerequisite@3h:
-		Prerequisite: usa_doctrine_holdthelinebattleplan
-		RequiresCondition: usaholdthelinex
 	GrantConditionOnPrerequisite@selected:
 		Condition: genselected
 		Prerequisites: usaselected
@@ -231,9 +213,11 @@ usa_barracks:
 	Production@NORMAL:
 		Produces: Infantry
 		RequiresCondition: !classicproductionqueues
+		PauseOnCondition: sabotaged
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAInfantry
 		RequiresCondition: classicproductionqueues
+		PauseOnCondition: sabotaged
 	ProductionQueue:
 		Type: Infantry
 		DisplayOrder: 2
@@ -378,6 +362,7 @@ usa_warfactory:
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAVehicle
 		RequiresCondition: classicproductionqueues
+		PauseOnCondition: sabotaged
 	ProductionQueue:
 		Type: Vehicle
 		DisplayOrder: 3
@@ -458,14 +443,14 @@ usa_strategycenter:
 		Image: usa_strategycenter
 	Armament:
 		Weapon: usa_strategycenterobus
-		RequiresCondition: usabombardmentc
+		RequiresCondition: battleplan-bombard
 	AttackTurreted:
-		RequiresCondition: usabombardmentc
+		RequiresCondition: battleplan-bombard
 	Turreted:
-		RequiresCondition: usabombardmentc
+		RequiresCondition: battleplan-bombard
 		TurnSpeed: 6
 	WithSpriteTurret:
-		RequiresCondition: usabombardmentc
+		RequiresCondition: battleplan-bombard
 	GrantConditionOnPrerequisite@usabombardmentc:
 		Condition: usabombardmentc
 		Prerequisites: usabombardmentc
@@ -506,9 +491,11 @@ usa_airfield:
 	Production@NORMAL:
 		Produces: Aircraft
 		RequiresCondition: !classicproductionqueues
+		PauseOnCondition: sabotaged
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAAircraft
 		RequiresCondition: classicproductionqueues
+		PauseOnCondition: sabotaged
 	ProductionQueue:
 		Type: Aircraft
 		DisplayOrder: 4
@@ -634,11 +621,12 @@ usa_particlecannon:
 		Range: 5c0
 		RequiresCondition: !lowpower
 	SpawnActorPower@particlecannon:
+		IconImage: generals_seq_icon
 		AllowMultiple: True
 		OrderName: ParticleCannon
 		PauseOnCondition: lowpower
 		Icons:
-			1: ioncannon
+			1: generals_cameo_ssparticlefire
 		Names:
 			1: Particle Cannon
 		Descriptions:
@@ -1120,6 +1108,7 @@ usa_warfactory:
 usa_warfactory:
 	Production@NORMAL:
 		RequiresCondition: false
+		PauseOnCondition: sabotaged
 	ProductionDoorCycle@NORMAL:
 		Produces: Vehicle
 		RequiresCondition: !classicproductionqueues
@@ -1670,7 +1659,28 @@ usa_airfield:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotaa.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	GrantCondition@gensabotage:
+		RequiresCondition: sabotaged
+		Condition: disabled
+	GrantConditionOnInfiltration@gensabotage:
+		Types: SpyInfiltrate
+		Condition: sabotaged
+		Duration: 750
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 0
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
+	TimedConditionBar@gensabotage:
+		Condition: sabotaged
+		Color: 0088FF
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
@@ -1689,7 +1699,28 @@ usa_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotaa.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	GrantCondition@gensabotage:
+		RequiresCondition: sabotaged
+		Condition: disabled
+	GrantConditionOnInfiltration@gensabotage:
+		Types: SpyInfiltrate
+		Condition: sabotaged
+		Duration: 750
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 0
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
+	TimedConditionBar@gensabotage:
+		Condition: sabotaged
+		Color: 0088FF
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
@@ -1721,9 +1752,15 @@ usa_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-1579
 	AirstrikePower@a103:
 		SelectTargetSpeechNotification: GenZHSilent
 	AirstrikePower@fuelbomb:
+		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
+		Icons:
+			1: generals_cameo_sacdaisycutter
 	AirstrikePower@leaflet:
+		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
+		Icons:
+			1: generals_cameo_saleaflet
 	AirstrikePower@motherbomb:
 		SelectTargetSpeechNotification: GenZHSilent
 	ClassicAirstrikePower@Spectre:
@@ -1749,6 +1786,14 @@ usa_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-1579
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotag.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 100
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	ParatroopersPower@usaparadrop3:
 		SelectTargetSpeechNotification: GenZHSilent
@@ -1756,9 +1801,24 @@ usa_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-1579
 		OrderName: SpydronePower
 		Sounds: vdr2crea.wav, vdr2creb.wav
 	SpawnActorPower@spydrone:
+		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
+		Icons:
+			1: generals_cameo_sascout
 	SpawnActorPower@spysat:
+		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
+		Prerequisites:
+			1:
+		Names:
+			1: Spy Satellite
+		Descriptions:
+			1: Reveals an area of the map and hidden units.
+		Icons:
+			1: generals_cameo_ssspysat
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
@@ -1781,7 +1841,28 @@ usa_warfactory:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotaa.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	GrantCondition@gensabotage:
+		RequiresCondition: sabotaged
+		Condition: disabled
+	GrantConditionOnInfiltration@gensabotage:
+		Types: SpyInfiltrate
+		Condition: sabotaged
+		Duration: 750
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 0
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
+	TimedConditionBar@gensabotage:
+		Condition: sabotaged
+		Color: 0088FF
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
@@ -1883,6 +1964,44 @@ usa_particlecannon:
 usa_strategycenter:
 	InfiltrateForSupportPowerReset:
 		InfiltratedNotification: BaseAttack
+	AirstrikePower@airfcarpet:
+		IconImage: generals_seq_icon
+		OrderName: USAAirFCarpetBomb
+		Icons:
+			1: usaairfcarpet
+		ChargeInterval: 6000
+		PauseOnCondition: disabled
+		Names:
+			1: Carpet Bomb
+		Descriptions:
+			1: A bomber drops a line of bombs on the target.
+		SelectTargetSpeechNotification: SelectTarget
+		CameraActor: camera
+		CameraRemoveDelay: 150
+		UnitTypes:
+			1: usa_b3carpetbomber
+		QuantizedFacings: 8
+		DisplayBeacon: true
+		BeaconPosters:
+			1: airstrike
+		SquadSizes:
+			1: 1
+		SquadOffset: 1792, 1792, 0
+		ArrowSequence: arrow
+		ClockSequence: clock
+		CircleSequence: circles
+		UseDirectionalTarget: false
+		DirectionArrowAnimation: airstrikedirection
+		SupportPowerPaletteOrder: 40
+		Prerequisites:
+			1: usa_promotion_airfcarpetbombing
+		StartFullyCharged: true
+	GeneralsBattlePlan:
+		Plans:
+			usa_doctrine_bombardmentbattleplan: battleplan-bombard
+			usa_doctrine_holdthelinebattleplan: battleplan-holdline
+			usa_doctrine_searchanddestroybattleplan: battleplan-search
+		ParalyzeImmune: usa_mobileconstructionvehicle, china_mobileconstructionvehicle, usa_sentrydrone, usa_scoutdrone, usa_battledrone, usa_hellfiredrone
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1898,7 +2017,33 @@ usa_strategycenter:
 		AttackSound: isabotag.aud
 		Sound: isabotab.aud
 		Volume: 1.1
+	GeneralsSpyVisionPower@cia:
+		IconImage: generals_seq_icon
+		OrderName: susaintelligence
+		Icons:
+			1: usaintelligence
+		Prerequisites:
+			1: ~usa_strategycenter
+		IconPalette: ra2
+		Names:
+			1: CIA Intelligence
+		Descriptions:
+			1: Shows you everything every enemy unit and building can see, for 30 seconds.
+		ChargeInterval: 7500
+		Duration: 750
+		PauseOnCondition: disabled
+		SupportPowerPaletteOrder: 15
+		LaunchSound: sciainte.wav
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	ProvidesPrerequisite@battleplan-bombard:
+		Prerequisite: usabombardmentc
+		RequiresCondition: battleplan-bombard
+	ProvidesPrerequisite@battleplan-holdline:
+		Prerequisite: usaholdthelinec
+		RequiresCondition: battleplan-holdline
+	ProvidesPrerequisite@battleplan-search:
+		Prerequisite: usasearchndestroyc
+		RequiresCondition: battleplan-search
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
@@ -1932,3 +2077,7 @@ usa_supplycenter:
 usa_supplycenter:
 	BotRoles:
 		Roles: refinery
+
+usa_commandcenter:
+	SpawnActorPower@spydrone:
+		-IncomingSound:

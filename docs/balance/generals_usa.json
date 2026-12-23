@@ -2087,13 +2087,6 @@
         "spread": "100",
         "tag": "Percentage",
         "type": "AreaDamagePercentage"
-       },
-       {
-        "damage": "20000",
-        "falloff": null,
-        "spread": "0c512",
-        "tag": "2Dam",
-        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/USA/yaml/weapons.yaml",
@@ -2246,13 +2239,6 @@
         "spread": "100",
         "tag": "Percentage",
         "type": "AreaDamagePercentage"
-       },
-       {
-        "damage": "20000",
-        "falloff": null,
-        "spread": "0c512",
-        "tag": "2Dam",
-        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/USA/yaml/weapons.yaml",
@@ -2615,7 +2601,7 @@
       "pricing": true,
       "range": "13c341",
       "reloaddelay": "210",
-      "requires": "usabombardmentc",
+      "requires": "battleplan-bombard",
       "slot": "Armament",
       "versus_templates": [
        "usa_firebaseobus"
@@ -3013,6 +2999,72 @@
       ],
       "warheads": [],
       "weapon": "usa_emp_patriotmissaa",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "assist",
+      "burst": "4",
+      "burstdelays": "8",
+      "damage_warheads": [
+       {
+        "damage": "3000",
+        "falloff": null,
+        "spread": "64",
+        "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "1",
+        "falloff": null,
+        "spread": "100",
+        "tag": "Percentage",
+        "type": "AreaDamagePercentage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/Generals/USA/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "15360",
+      "reloaddelay": "60",
+      "slot": "Armament@assista",
+      "versus_templates": [
+       "usa_emp_patriotmissaa"
+      ],
+      "warheads": [],
+      "weapon": "USA_EMP_PatriotAssistAA",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "assist",
+      "burst": "4",
+      "burstdelays": "8",
+      "damage_warheads": [
+       {
+        "damage": "3600",
+        "falloff": null,
+        "spread": "750",
+        "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "1",
+        "falloff": null,
+        "spread": "100",
+        "tag": "Percentage",
+        "type": "AreaDamagePercentage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/Generals/USA/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "15360",
+      "reloaddelay": "60",
+      "slot": "Armament@assistg",
+      "versus_templates": [
+       "usa_emp_patriotmissag"
+      ],
+      "warheads": [],
+      "weapon": "USA_EMP_PatriotAssistAG",
       "weapon_class_source": "none"
      }
     ],
@@ -4176,6 +4228,72 @@
       "warheads": [],
       "weapon": "usa_lazrpatriotmissaa",
       "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "assist",
+      "burst": "4",
+      "burstdelays": "8",
+      "damage_warheads": [
+       {
+        "damage": "4200",
+        "falloff": null,
+        "spread": "450",
+        "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "1",
+        "falloff": null,
+        "spread": "100",
+        "tag": "Percentage",
+        "type": "AreaDamagePercentage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/Generals/USA/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "15360",
+      "reloaddelay": "60",
+      "slot": "Armament@assista",
+      "versus_templates": [
+       "usa_lazrpatriotmissaa"
+      ],
+      "warheads": [],
+      "weapon": "USALazrPatriotAssistAA",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "assist",
+      "burst": "3",
+      "burstdelays": "8",
+      "damage_warheads": [
+       {
+        "damage": "4800",
+        "falloff": null,
+        "spread": "450",
+        "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "1",
+        "falloff": null,
+        "spread": "100",
+        "tag": "Percentage",
+        "type": "AreaDamagePercentage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/Generals/USA/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "15360",
+      "reloaddelay": "60",
+      "slot": "Armament@assistg",
+      "versus_templates": [
+       "usa_lazrpatriotmissag"
+      ],
+      "warheads": [],
+      "weapon": "USALazrPatriotAssistAG",
+      "weapon_class_source": "none"
      }
     ],
     "armor": {
@@ -4293,6 +4411,72 @@
       ],
       "warheads": [],
       "weapon": "usa_patriotmissaa",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "assist",
+      "burst": "4",
+      "burstdelays": "8",
+      "damage_warheads": [
+       {
+        "damage": "3000",
+        "falloff": null,
+        "spread": "750",
+        "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "1",
+        "falloff": null,
+        "spread": "100",
+        "tag": "Percentage",
+        "type": "AreaDamagePercentage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/Generals/USA/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "15360",
+      "reloaddelay": "60",
+      "slot": "Armament@assista",
+      "versus_templates": [
+       "usa_patriotmissaa"
+      ],
+      "warheads": [],
+      "weapon": "USAPatriotAssistAA",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "assist",
+      "burst": "4",
+      "burstdelays": "8",
+      "damage_warheads": [
+       {
+        "damage": "3600",
+        "falloff": null,
+        "spread": "750",
+        "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "1",
+        "falloff": null,
+        "spread": "100",
+        "tag": "Percentage",
+        "type": "AreaDamagePercentage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/Generals/USA/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "15360",
+      "reloaddelay": "60",
+      "slot": "Armament@assistg",
+      "versus_templates": [
+       "usa_patriotmissag"
+      ],
+      "warheads": [],
+      "weapon": "USAPatriotAssistAG",
       "weapon_class_source": "none"
      }
     ],
@@ -5704,6 +5888,469 @@
     }
    }
   },
+  "misc": {
+   "boss_china_upgrade_nationalism": {
+    "build_limit": {
+     "src": "inherited",
+     "v": "1"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "inherited",
+     "v": "2000"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Upgrade",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "actor_china_upgrade_nationalism.name",
+    "prerequisites": [
+     "~!china_upgrade_nationalism",
+     "~!china_infantrygeneral",
+     "~boss_sells_silo"
+    ],
+    "queue": [
+     "Research"
+    ]
+   },
+   "boss_china_upgrade_neutronmines": {
+    "build_limit": {
+     "src": "inherited",
+     "v": "1"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "inherited",
+     "v": "500"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Upgrade",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "actor_china_upgrade_neutronmines.name",
+    "prerequisites": [
+     "china_upgrade_landmines",
+     "~!china_upgrade_neutronmines",
+     "~boss_sells_commandcenter"
+    ],
+    "queue": [
+     "Research"
+    ]
+   },
+   "boss_china_upgrade_nucleartanks": {
+    "build_limit": {
+     "src": "inherited",
+     "v": "1"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "inherited",
+     "v": "2000"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Upgrade",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "actor_china_upgrade_nucleartanks.name",
+    "prerequisites": [
+     "~!china_upgrade_nucleartanks",
+     "~!china_infantrygeneral",
+     "~boss_sells_silo"
+    ],
+    "queue": [
+     "Research"
+    ]
+   },
+   "boss_china_upgrade_uraniumshells": {
+    "build_limit": {
+     "src": "inherited",
+     "v": "1"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "inherited",
+     "v": "2500"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Upgrade",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "actor_china_upgrade_uraniumshells.name",
+    "prerequisites": [
+     "~!china_upgrade_uraniumshells",
+     "~!china_infantrygeneral",
+     "~boss_sells_silo"
+    ],
+    "queue": [
+     "Research"
+    ]
+   },
+   "boss_gla_upgrade_armorpiercingrockets": {
+    "build_limit": {
+     "src": "inherited",
+     "v": "1"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "inherited",
+     "v": "2000"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Upgrade",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "actor_gla_upgrade_armorpiercingrockets.name",
+    "prerequisites": [
+     "~!gla_upgrade_armorpiercingrockets",
+     "~boss_sells_scudstorm"
+    ],
+    "queue": [
+     "Research"
+    ]
+   },
+   "boss_gla_upgrade_armthemob": {
+    "build_limit": {
+     "src": "inherited",
+     "v": "1"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "inherited",
+     "v": "1000"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Upgrade",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "actor_gla_upgrade_armthemob.name",
+    "prerequisites": [
+     "~!gla_upgrade_armthemob",
+     "~boss_sells_scudstorm"
+    ],
+    "queue": [
+     "Research"
+    ]
+   },
+   "boss_gla_upgrade_buggyammo": {
+    "build_limit": {
+     "src": "inherited",
+     "v": "1"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "inherited",
+     "v": "1200"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Upgrade",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "actor_gla_upgrade_buggyammo.name",
+    "prerequisites": [
+     "~!gla_upgrade_buggyammo",
+     "~boss_sells_scudstorm"
+    ],
+    "queue": [
+     "Research"
+    ]
+   },
+   "boss_usa_controlrods_plug": {
+    "buildable": true,
+    "cost": {
+     "src": "inherited",
+     "v": "500"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Misc",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "actor_usa_controlrods_plug.name",
+    "prerequisites": [
+     "anypower",
+     "~!usa_superweaponsgeneral",
+     "~boss_sells_powerplant"
+    ],
+    "queue": [
+     "PowerPlant.USA"
+    ]
+   },
+   "boss_usa_upgrade_advancedtraining": {
+    "build_limit": {
+     "src": "inherited",
+     "v": "1"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "inherited",
+     "v": "1500"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Upgrade",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "actor_usa_upgrade_advancedtraining.name",
+    "prerequisites": [
+     "~!usa_upgrade_advancedtraining",
+     "~boss_sells_particlecannon"
+    ],
+    "queue": [
+     "Research"
+    ]
+   },
+   "boss_usa_upgrade_chemicalsuit": {
+    "build_limit": {
+     "src": "inherited",
+     "v": "1"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "inherited",
+     "v": "1000"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Upgrade",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "actor_usa_upgrade_chemicalsuit.name",
+    "prerequisites": [
+     "~!usa_upgrade_chemicalsuit",
+     "~boss_sells_barracks"
+    ],
+    "queue": [
+     "Research"
+    ]
+   },
+   "boss_usa_upgrade_compositearmor": {
+    "build_limit": {
+     "src": "inherited",
+     "v": "1"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "inherited",
+     "v": "2000"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Upgrade",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "actor_usa_upgrade_compositearmor.name",
+    "prerequisites": [
+     "~!usa_upgrade_compositearmor",
+     "~!usa_superweaponsgeneral",
+     "~!usa_airforcegeneral",
+     "~boss_sells_particlecannon"
+    ],
+    "queue": [
+     "Research"
+    ]
+   },
+   "boss_usa_upgrade_flashbanggrenades": {
+    "build_limit": {
+     "src": "inherited",
+     "v": "1"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "inherited",
+     "v": "800"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Upgrade",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "actor_usa_upgrade_flashbanggrenades.name",
+    "prerequisites": [
+     "~!usa_upgrade_flashbanggrenades",
+     "~boss_sells_barracks"
+    ],
+    "queue": [
+     "Research"
+    ]
+   },
+   "boss_usa_upgrade_sentrydronegun": {
+    "build_limit": {
+     "src": "inherited",
+     "v": "1"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "inherited",
+     "v": "1000"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Upgrade",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "actor_usa_upgrade_sentrydronegun.name",
+    "prerequisites": [
+     "~!usa_upgrade_sentrydronegun",
+     "~boss_sells_particlecannon"
+    ],
+    "queue": [
+     "Research"
+    ]
+   },
+   "usa_b3carpetbomber": {
+    "armaments": [
+     {
+      "damage_warheads": [
+       {
+        "damage": "17500",
+        "falloff": null,
+        "spread": "768",
+        "tag": "1Dam",
+        "type": "SpreadDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/Generals/USA/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "4096",
+      "reloaddelay": "3",
+      "requires": "!china_nukegeneral",
+      "slot": "Armament",
+      "versus_templates": [
+       "CHFlameRadiation"
+      ],
+      "warheads": [],
+      "weapon": "usa_gecarpetbomb",
+      "weapon_class_source": "none"
+     },
+     {
+      "damage_warheads": [
+       {
+        "damage": "18000",
+        "falloff": null,
+        "spread": "1c0",
+        "tag": "1Dam",
+        "type": "SpreadDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/Generals/USA/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "4096",
+      "reloaddelay": "3",
+      "requires": "china_nukegeneral",
+      "slot": "Armament@nuclear",
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "usa_gecarpetnuke",
+      "weapon_class_source": "none"
+     }
+    ],
+    "armor": {
+     "src": "inherited",
+     "v": "Bomber"
+    },
+    "buildable": false,
+    "cargo_capacity": {
+     "src": "inherited",
+     "v": "10"
+    },
+    "cost": {
+     "src": "inherited",
+     "v": "4000"
+    },
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Misc",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "B-3 Bomber",
+    "resolved_firepower_modifiers": [],
+    "shield_flat": {
+     "src": "inherited",
+     "v": "0"
+    },
+    "shield_init_flat": {
+     "src": "inherited",
+     "v": "0"
+    },
+    "shield_pct": {
+     "src": "inherited",
+     "v": "100"
+    },
+    "sight": {
+     "src": "inherited",
+     "v": "5c0"
+    },
+    "speed_air": {
+     "src": "inherited",
+     "v": "175"
+    },
+    "turn_speed_air": {
+     "src": "inherited",
+     "v": "20"
+    }
+   },
+   "usa_promotion_airfcarpetbombing": {
+    "build_limit": {
+     "src": "inherited",
+     "v": "1"
+    },
+    "buildable": true,
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "Upgrade",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "Carpet Bomb",
+    "prerequisites": [
+     "!usa_promotion_airfcarpetbombing",
+     "rank1",
+     "~usa_airforcegeneral",
+     "~usa_side"
+    ],
+    "queue": [
+     "Promotions"
+    ]
+   }
+  },
   "naval": {
    "usa_battleship": {
     "armaments": [
@@ -5928,10 +6575,11 @@
     },
     "name": "actor_upemergencyrepair1.name",
     "prerequisites": [
-     "~!generals_upemergencyrepair1",
+     "!generals_upemergencyrepair1",
      "canselectrepair",
      "rank3",
-     "rank1"
+     "rank1",
+     "~generals_menu"
     ],
     "queue": [
      "Promotions"
@@ -5952,10 +6600,11 @@
     },
     "name": "actor_upemergencyrepair2.name",
     "prerequisites": [
-     "~generals_upemergencyrepair1",
-     "~!generals_upemergencyrepair2",
+     "generals_upemergencyrepair1",
+     "!generals_upemergencyrepair2",
      "rank3",
-     "rank1"
+     "rank1",
+     "~generals_menu"
     ],
     "queue": [
      "Promotions"
@@ -5976,10 +6625,11 @@
     },
     "name": "actor_upemergencyrepair3.name",
     "prerequisites": [
-     "~generals_upemergencyrepair2",
-     "~!generals_upemergencyrepair3",
+     "generals_upemergencyrepair2",
+     "!generals_upemergencyrepair3",
      "rank3",
-     "rank1"
+     "rank1",
+     "~generals_menu"
     ],
     "queue": [
      "Promotions"
@@ -6000,7 +6650,7 @@
     },
     "name": "actor_usa_promotion_a10strike1.name",
     "prerequisites": [
-     "~!usa_promotion_a10strike1",
+     "!usa_promotion_a10strike1",
      "rank3",
      "rank1",
      "~usa_side"
@@ -6024,10 +6674,11 @@
     },
     "name": "actor_usa_promotion_a10strike2.name",
     "prerequisites": [
-     "~usa_promotion_a10strike1",
-     "~!usa_promotion_a10strike2",
+     "usa_promotion_a10strike1",
+     "!usa_promotion_a10strike2",
      "rank3",
-     "rank1"
+     "rank1",
+     "~usa_side"
     ],
     "queue": [
      "Promotions"
@@ -6048,10 +6699,11 @@
     },
     "name": "actor_usa_promotion_a10strike3.name",
     "prerequisites": [
-     "~usa_promotion_a10strike2",
-     "~!usa_promotion_a10strike3",
+     "usa_promotion_a10strike2",
+     "!usa_promotion_a10strike3",
      "rank3",
-     "rank1"
+     "rank1",
+     "~usa_side"
     ],
     "queue": [
      "Promotions"
@@ -6146,8 +6798,8 @@
     },
     "name": "actor_usa_promotion_paradrop.name",
     "prerequisites": [
-     "~usa_promotion_paradrop2",
-     "~!usa_promotion_paradrop",
+     "usa_promotion_paradrop2",
+     "!usa_promotion_paradrop",
      "rank3",
      "rank1",
      "~usa_side"
@@ -6171,7 +6823,7 @@
     },
     "name": "actor_usa_promotion_paradrop1.name",
     "prerequisites": [
-     "~!usa_promotion_paradrop1",
+     "!usa_promotion_paradrop1",
      "rank3",
      "rank1",
      "~usa_side"
@@ -6195,8 +6847,8 @@
     },
     "name": "actor_usa_promotion_paradrop2.name",
     "prerequisites": [
-     "~usa_promotion_paradrop1",
-     "~!usa_promotion_paradrop2",
+     "usa_promotion_paradrop1",
+     "!usa_promotion_paradrop2",
      "rank3",
      "rank1",
      "~usa_side"
@@ -6248,7 +6900,8 @@
      "rank5",
      "rank1",
      "~usa_side",
-     "~!usa_airforcegeneral"
+     "~!usa_airforcegeneral",
+     "~!usa_superweaponsgeneral"
     ],
     "queue": [
      "Promotions"
@@ -6269,8 +6922,8 @@
     },
     "name": "actor_usa_promotion_spectregunship1.name",
     "prerequisites": [
-     "~!usa_promotion_spectregunship1",
-     "~usa_airforcegeneral",
+     "!usa_promotion_spectregunship1",
+     "~usa_spectrelevelsprereq",
      "rank3",
      "rank1"
     ],
@@ -6293,9 +6946,9 @@
     },
     "name": "actor_usa_promotion_spectregunship2.name",
     "prerequisites": [
-     "~!usa_promotion_spectregunship2",
-     "~usa_promotion_spectregunship1",
-     "~usa_airforcegeneral",
+     "!usa_promotion_spectregunship2",
+     "usa_promotion_spectregunship1",
+     "~usa_spectrelevelsprereq",
      "rank3",
      "rank1"
     ],
@@ -6318,9 +6971,9 @@
     },
     "name": "actor_usa_promotion_spectregunship3.name",
     "prerequisites": [
-     "~!usa_promotion_spectregunship3",
-     "~usa_promotion_spectregunship2",
-     "~usa_airforcegeneral",
+     "!usa_promotion_spectregunship3",
+     "usa_promotion_spectregunship2",
+     "~usa_spectrelevelsprereq",
      "rank5",
      "rank1"
     ],
@@ -6561,7 +7214,7 @@
    "usa_doctrine_bombardmentbattleplan": {
     "build_duration": {
      "src": "mods/cameo/ContentPacks/Generals/USA/yaml/upgrades.yaml#Buildable.BuildDuration",
-     "v": "250"
+     "v": "1"
     },
     "build_limit": {
      "src": "inherited",
@@ -6577,9 +7230,7 @@
     },
     "name": "actor_usa_doctrine_bombardmentbattleplan.name",
     "prerequisites": [
-     "~!usabombardmentc",
-     "~!usasearchndestroyc",
-     "~!usaholdthelinec",
+     "!usabombardmentc",
      "~usa_strategycenter"
     ],
     "queue": [
@@ -6589,7 +7240,7 @@
    "usa_doctrine_holdthelinebattleplan": {
     "build_duration": {
      "src": "mods/cameo/ContentPacks/Generals/USA/yaml/upgrades.yaml#Buildable.BuildDuration",
-     "v": "250"
+     "v": "1"
     },
     "build_limit": {
      "src": "inherited",
@@ -6605,9 +7256,7 @@
     },
     "name": "actor_usa_doctrine_holdthelinebattleplan.name",
     "prerequisites": [
-     "~!usabombardmentc",
-     "~!usasearchndestroyc",
-     "~!usaholdthelinec",
+     "!usaholdthelinec",
      "~usa_strategycenter"
     ],
     "queue": [
@@ -6617,7 +7266,7 @@
    "usa_doctrine_searchanddestroybattleplan": {
     "build_duration": {
      "src": "mods/cameo/ContentPacks/Generals/USA/yaml/upgrades.yaml#Buildable.BuildDuration",
-     "v": "250"
+     "v": "1"
     },
     "build_limit": {
      "src": "inherited",
@@ -6633,9 +7282,7 @@
     },
     "name": "actor_usa_doctrine_searchanddestroybattleplan.name",
     "prerequisites": [
-     "~!usabombardmentc",
-     "~!usasearchndestroyc",
-     "~!usaholdthelinec",
+     "!usasearchndestroyc",
      "~usa_strategycenter"
     ],
     "queue": [
@@ -6989,7 +7636,9 @@
     "name": "actor_usa_upgrade_compositearmor.name",
     "prerequisites": [
      "~!usa_upgrade_compositearmor",
-     "~usa_commandcenter"
+     "~usa_commandcenter",
+     "~!usa_superweaponsgeneral",
+     "~!usa_airforcegeneral"
     ],
     "queue": [
      "Research"

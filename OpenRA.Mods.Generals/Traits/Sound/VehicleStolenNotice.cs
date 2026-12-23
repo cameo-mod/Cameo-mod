@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -12,7 +17,7 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	[Desc("A154 (lane, 2026-12-10). Zero Hour plays EVA VehicleStolen to the victim only, when a hijacker takes the vehicle",
+	[Desc("Zero Hour plays EVA VehicleStolen to the victim only, when a hijacker takes the vehicle",
 		"(ConvertToHijackedVehicleCrateCollide.cpp 160 to 165, Eva.ini 2835). Plays Notification to the old owner, in the old owner's voice, when the",
 		"capture's types meet Types (the hijack), so a driver kill followed by a capture of the empty vehicle (another capture type) says nothing. Silent",
 		"when the old owner's Speech prefix is one of SilentPrefixes: Zero Hour's GLA line (Speech.ini 152, eglvehst.wav) is in no archive.")]

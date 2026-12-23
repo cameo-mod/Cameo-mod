@@ -802,10 +802,13 @@ usa_colonelburton:
 	icon:
 		Filename: usaburtonicon.shp
 	icon_close:
-		Filename: usaburtonmodes.shp
+		Filename: generals_mark_timed.png
+		Start: 0
 	icon_far:
-		Filename: usaburtonmodes.shp
-		Start: 1
+		Filename: invisibleitem.shp
+		Start: 0
+		Facings: 1
+		Length: 1
 	-prone-run:
 	-prone-shoot:
 	-prone-stand:
@@ -1276,27 +1279,35 @@ usa_particlecannon_beam:
 		Start: 15
 		Length: 5
 	idle-laser:
-		Filename: usaparticlesfx5.shp
-		Start: 6
-		Length: 9
+		Filename: invisibleitem.shp
+		Start: 0
+		Length: 1
+		Facings: 1
 	make-laser:
-		Filename: usaparticlesfx5.shp
-		Length: 6
+		Filename: invisibleitem.shp
+		Length: 1
+		Facings: 1
+		Start: 0
 	die-laser:
-		Filename: usaparticlesfx5.shp
-		Start: 15
-		Length: 5
+		Filename: invisibleitem.shp
+		Start: 0
+		Length: 1
+		Facings: 1
 	idle-laser-up:
-		Filename: usaparticlesfx5up.shp
-		Start: 6
-		Length: 9
+		Filename: invisibleitem.shp
+		Start: 0
+		Length: 1
+		Facings: 1
 	make-laser-up:
-		Filename: usaparticlesfx5up.shp
-		Length: 6
+		Filename: invisibleitem.shp
+		Length: 1
+		Facings: 1
+		Start: 0
 	die-laser-up:
-		Filename: usaparticlesfx5up.shp
-		Start: 15
-		Length: 5
+		Filename: invisibleitem.shp
+		Start: 0
+		Length: 1
+		Facings: 1
 
 usa_raptor:
 	Defaults:
@@ -1699,7 +1710,7 @@ usa_biohazardtech:
 		Facings: 8
 		Scale: 0.8
 	icon:
-		Filename: usanbcicon.shp
+		Filename: generals_cameo_sachemsuit.png
 
 	stand2:
 		Filename: usa_biohazardtech.png
@@ -1719,7 +1730,7 @@ usa_supportstealthfighter:
 		Filename: usasupportstealthfighter.shp
 		Facings: -32
 	icon:
-		Filename: usasupportstealthfighter_icon.shp
+		Filename: generals_cameo_sastealth.png
 
 usa_upsusahalodrop:
 	icon:
@@ -1727,9 +1738,11 @@ usa_upsusahalodrop:
 
 usa_unstableeffects:
 	idle:
-		Filename: unstableeffects.png
-		Length: 6
+		Filename: invisibleitem.shp
+		Length: 1
 		Tick: 110
+		Facings: 1
+		Start: 0
 
 ^GeneralsCopy_tpl_RA2InfantryDeaths:
 	die4:
@@ -7282,6 +7295,8 @@ usa_supportstealthfighter:
 		UseClassicFacings: False
 	idle:
 		UseClassicFacings: False
+	generals_cameo_sastealth:
+		Filename: generals_cameo_sastealth.png
 
 # A85 fork-wide re-render, sequences_yaw_yaw_batch2b.yaml: Offsets and UseClassicFacings of the re-rendered sheets (tools/install-yaw-batch.py)
 
@@ -8044,6 +8059,8 @@ usa_fuelbomb_icon:
 		Length: 1
 		Start: 0
 		Facings: 1
+	generals_picks_sacdaisycutter:
+		Filename: generals_picks_sacdaisycutter.png
 
 usa_motherbomb_icon:
 	icon:
@@ -8201,6 +8218,28 @@ usa_strategycenter:
 		Scale: 0.6946
 		Length: 1
 
+china_jetcarpetbomber_husk:
+	idle:
+		Filename: china_jetcarpetbomber_damaged_idle.png
+		Facings: 32
+		UseClassicFacings: False
+		Offset: 0, -16
+		Scale: 1
+		Length: 1
+		Start: 0
+		Stride: 1
+		ShadowStart: -1
+
+usa_jetb3_husk:
+	idle:
+		Filename: usa_jetb3_damaged_idle.png
+		Facings: 32
+		UseClassicFacings: False
+		Offset: 0.0000, -8.0000
+		Scale: 1
+		Length: 1
+		Start: 0
+
 usa_lazrpatriotdefensesystem:
 	idle:
 		Filename: usa_lazrpatriotdefensesystem_a84_idle.png
@@ -8279,3 +8318,10 @@ usa_lazrpatriotdefensesystem:
 		Scale: 1.25
 		Length: 6
 		Facings: 8
+
+usaairfcarpeticon:
+	icon:
+		Filename: usaairfcarpeticon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1

@@ -58,7 +58,7 @@ gla_upgrade_camonetting:
 		BuildPaletteOrder: 200
 		Queue: Research
 		Description: actor_gla_upgrade_camonetting.description
-		Prerequisites: ~!gla_upgrade_camonetting, ~upcamonettingprereq
+		Prerequisites: ~!gla_upgrade_camonetting, ~upcamonettingprereq, ~!gla_toxingeneral, ~!gla_demolitiongeneral
 	Valued:
 		Cost: 500
 	RenderSprites:
@@ -164,7 +164,7 @@ gla_upgrade_toxinshells:
 		BuildPaletteOrder: 200
 		Queue: Research
 		Description: actor_gla_upgrade_toxinshells.description
-		Prerequisites: ~!gla_upgrade_toxinshells, ~!gla_stealthgeneral, ~gla_commandcenter
+		Prerequisites: ~!gla_upgrade_toxinshells, ~!gla_stealthgeneral, ~gla_commandcenter, ~!gla_demolitiongeneral
 	Valued:
 		Cost: 1000
 	RenderSprites:
@@ -181,7 +181,7 @@ gla_upgrade_anthraxbeta:
 		BuildPaletteOrder: 200
 		Queue: Research
 		Description: actor_gla_upgrade_anthraxbeta.description
-		Prerequisites: ~!gla_upgrade_anthraxbeta, ~gla_commandcenter
+		Prerequisites: ~!gla_upgrade_anthraxbeta, ~gla_commandcenter, ~!gla_demolitiongeneral
 	Valued:
 		Cost: 2500
 	RenderSprites:
@@ -274,26 +274,6 @@ gla_upgrade_radarvanscan:
 		Image: icon
 	ProvidesPrerequisite:
 		Prerequisite: gla_upgrade_radarvanscan
-
-gla_upgrade_ksvkantimaterielrifle:
-	Inherits: ^UpgradeTemplate
-	Tooltip:
-		Name: actor_gla_upgrade_ksvkantimaterielrifle.name
-	Buildable:
-		ReadyAudio: UpgradeComplete
-		BuildPaletteOrder: 200
-		Queue: Research
-		Description: actor_gla_upgrade_ksvkantimaterielrifle.description
-		Prerequisites: ~!gla_upgrade_ksvkantimaterielrifle, ~gla_commandcenter
-		IconPalette: ra2
-		BuildDuration: 1500
-		BuildDurationModifier: 100
-	Valued:
-		Cost: 1500
-	RenderSprites:
-		Image: gla_upgrade_ksvkantimaterielrifle
-	ProvidesPrerequisite:
-		Prerequisite: gla_upgrade_ksvkantimaterielrifle
 
 gla_normalgeneral:
 	Inherits: ^UpgradeTemplate
@@ -744,3 +724,4 @@ gla_upgrade_camonetting:
 gla_upgrade_anthraxgamma:
 	Buildable:
 		ReadyAudio: GenUpgradeGLAAnthraxGamma
+		Icon: generals_picks_suanthraxgamma

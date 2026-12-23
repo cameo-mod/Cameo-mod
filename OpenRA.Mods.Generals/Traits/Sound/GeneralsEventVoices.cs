@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -13,9 +18,9 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	// A154 / A14 group 6 (2026-12-10; lead 14:12 item c, 14:23 and 14:27). Zero Hour voice slots that no engine or Cameo trait plays, kept in one
-	// Generals-only trait so no shared file changes. Each option is independent and does nothing while its voice field is null. Every voice named here must exist in the
-	// actor's voice set: a missing phrase throws in Sound.PlayPredefined (Sound.cs 529-531), so tools/wire-event-voices.py writes the set key and the node together.
+	// Zero Hour voice slots that no engine or Cameo trait plays, kept in one
+	// trait. Each option is independent and does nothing while its voice field is null. Every voice named here must exist in the
+	// actor's voice set: a missing phrase throws in Sound.PlayPredefined (Sound.cs 529-531), so the set key and the trait go together in the rules.
 	//   Eject         EjectPilotDie.cpp 91: the pilot ejects as the aircraft or vehicle dies. EjectOnDeath (engine) gives no event, so Killed queues a frame-end task inside a
 	//                 frame-end task (after every task the Killed notifications queued, EjectOnDeath's included) and looks for a PilotActor of the owner in the dead actor's cell that
 	//                 was not there at Killed. The voice plays at that position, to the owner, with the pilot as the voiced actor (the dead actor may be disposed by then).
@@ -79,7 +84,7 @@ namespace OpenRA.Mods.Generals.Traits
 			taskWeapons = new HashSet<string>(info.TaskCompleteWeapons.Select(x => x.ToLowerInvariant()));
 		}
 
-		// One debug line per phrase, before the owner test, so a hidden silent run can prove the trigger (Log.Write debug, roster film logs).
+		// One debug line per phrase, before the owner test, so a test game shows the trigger in debug.log.
 		static void Say(World w, string actor, string option, string phrase)
 		{
 			Log.Write("debug", "GeneralsEventVoices: " + actor + " " + option + " " + phrase + " tick " + w.WorldTick);

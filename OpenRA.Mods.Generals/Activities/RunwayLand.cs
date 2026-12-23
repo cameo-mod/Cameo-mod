@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -64,7 +69,7 @@ namespace OpenRA.Mods.Generals.Activities
 	}
 
 	/// <summary>
-	/// D130 (A23): a Generals jet comes home along its runway, the EA way (JetAIUpdate.cpp 619 to 622: runwayApproach, runwayEnd, runwayStart). It flies to the outer
+	/// A Generals jet comes home along its runway, the EA way (JetAIUpdate.cpp 619 to 622: runwayApproach, runwayEnd, runwayStart). It flies to the outer
 	/// point and the hook point beyond the runway's open end on its centre line, waits there while another jet holds the runway, rides the fixed descending rail to
 	/// touch down on the runway's end, rolls toward the start, taxis by the place's Prep point to its parking place, turns to the place's facing, rearms with the
 	/// engine's Resupply, then RunwayTakeOff taxis it back out and takes off. Queued by RunwayJet in place of the engine's ReturnToBase.</summary>
@@ -72,7 +77,7 @@ namespace OpenRA.Mods.Generals.Activities
 	{
 		enum Phase { Reserve, WaitRunway, Play, Rearm, Out, Parked, Done }
 
-		/// <summary>The approach pattern (K, November 17th: "the aircraft are allowed to land on the wrong approach angle"): fly to the outer point on the
+		/// <summary>The approach pattern, so the jet never lands across the runway: fly to the outer point on the
 		/// runway's own line from wherever the jet is, then along the line to the final point; the glide then follows the runway heading.</summary>
 		void QueuePattern(Actor self)
 		{
@@ -158,10 +163,10 @@ namespace OpenRA.Mods.Generals.Activities
 
 					var start = info.RunwayStarts[runwayIndex];
 					var end = info.RunwayEnds[runwayIndex];
-					// the wheels meet the ground a little way out beyond the runway's end bone on its line (K, November 19th: "touch down more to the bottom right")
+					// the wheels meet the ground a little way out beyond the runway's end bone on its line
 					var along = end - start;
 					var touch = along.HorizontalLength == 0 ? end : end + along * info.TouchdownOvershoot / along.HorizontalLength;
-					// A48: the engine's Fly to the final point ended up to a cell off the runway line with the nose 50 degrees off it, so the last stretch is planned
+					// The engine's Fly to the final point ended up to a cell off the runway line with the nose 50 degrees off it, so the last stretch is planned
 					// here: steer onto the line at the final point, then glide
 					var pattern = RunwayPlan.ApproachPattern(start, end, info.ApproachLength, info.OuterApproachLength);
 					var alt = AltitudeNow(self);
@@ -244,7 +249,7 @@ namespace OpenRA.Mods.Generals.Activities
 		}
 	}
 
-	/// <summary>D130 (A23): from its parking place a jet taxis by the Prep point to the runway start, lines up, waits TakeoffPause, rolls down the runway
+	/// <summary>From its parking place a jet taxis by the Prep point to the runway start, lines up, waits TakeoffPause, rolls down the runway
 	/// speeding up, lifts off at LiftPermille of the runway and climbs out along the runway line to cruise altitude.</summary>
 	public class RunwayTakeOff : RunwayActivity
 	{
@@ -291,8 +296,8 @@ namespace OpenRA.Mods.Generals.Activities
 				var runwayFacing = (end - start).Yaw;
 				if (inHangar)
 				{
-					// A62: through the door-mouth waypoint of the place when the airfield gives one, then to the place
-					// A74 (K, 2026-11-24: "they turn, come out crooked, and then turn again before taxiing"): with a door waypoint the jet drives straight out along the bay
+					// Through the door-mouth waypoint of the place when the airfield gives one, then to the place
+					// With a door waypoint the jet drives straight out along the bay
 					// to the waypoint past the arch and then taxis on to the Prep point in one turn; the parking place is skipped (it lies off the bay line)
 					var hasDoor = place < info.DoorWaypoints.Length && info.DoorWaypoints[place] != WVec.Zero;
 					var viaDoor = hasDoor ? new[] { info.DoorWaypoints[place] } : new[] { info.Places[place] };
@@ -321,7 +326,7 @@ namespace OpenRA.Mods.Generals.Activities
 			if (started && inHangar && Next == doorRelease)
 				Runway.HoldDoor(place, false);
 
-			// A53, retail JetAIUpdate.cpp 1380 and 902: the afterburner (model condition JETAFTERBURNER, the lens flare at the engines) is on from the pause before the take-off roll
+			// Retail JetAIUpdate.cpp 1380 and 902: the afterburner (model condition JETAFTERBURNER, the lens flare at the engines) is on from the pause before the take-off roll
 			// until the take-off state ends, which is the roll and the climb-out
 			if (started && rollStart >= 0 && Next >= rollStart && afterburnerToken == Actor.InvalidConditionToken)
 			{

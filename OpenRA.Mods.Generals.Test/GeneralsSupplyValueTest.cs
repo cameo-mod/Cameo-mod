@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -11,7 +16,7 @@ using OpenRA.Mods.Generals.Traits;
 namespace OpenRA.Mods.Generals.Test
 {
 	/// <summary>
-	/// Lead's income ruling (December 17th 2026): a Generals supply truck, Chinook and worker trip pays its retail value (EA GameData ValuePerSupplyBox 75; ChinaVehicleSupplyTruck MaxBoxes 4 = 300;
+	/// Retail income: a Generals supply truck, Chinook and worker trip pays its retail value (EA GameData ValuePerSupplyBox 75; ChinaVehicleSupplyTruck MaxBoxes 4 = 300;
 	/// AmericaVehicleChinook MaxBoxes 8 = 600; GLAInfantryWorker MaxBoxes 1 = 75) whatever resource the map carries, and the Supply Lines (+60 on a full Chinook load, AmericaAir.ini UpgradedSupplyBoost)
 	/// and Worker Shoes (+8 on a worker load, GLAInfantry.ini) upgrades pay at their retail sizes.
 	/// The trips are run the way Harvester.cs delivers: one call per bale (BaleUnloadAmount units), each through the dock's value arithmetic with the carried fraction.

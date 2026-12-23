@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -18,7 +23,7 @@ using OpenRA.Mods.Generals.Warheads;
 namespace OpenRA.Mods.Generals.Traits
 {
 	/// <summary>
-	/// D131 (lead): Health whose damage states follow retail Generals. Retail ActiveBody.cpp calcDamageState: ratio above UnitDamagedThreshold is PRISTINE, above
+	/// Health whose damage states follow retail Generals. Retail ActiveBody.cpp calcDamageState: ratio above UnitDamagedThreshold is PRISTINE, above
 	/// UnitReallyDamagedThreshold is DAMAGED, above zero is REALLYDAMAGED; Data\INI\GameData.ini sets 0.7 and 0.35 (Generals INI.big and Zero Hour INIZH.big).
 	/// The engine's Health hardcodes 75, 50 and 25 percent and its DamageState is not virtual, so this class re-implements the damage path of IHealth on top of
 	/// Health (the engine's other code still finds a Health). Mapping: damaged art and sounds (engine Heavy) at or below DamagedPercent, critical (engine

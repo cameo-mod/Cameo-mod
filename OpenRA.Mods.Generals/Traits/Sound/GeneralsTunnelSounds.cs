@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -12,7 +17,7 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	// A154 (2026-12-10; lead's order "tunnel enter and exit sounds", Friday 18:00 rule). Zero Hour's tunnel plays
+	// Zero Hour's tunnel plays
 	// SoundEnter = GarrisonEnter at the tunnel a unit goes into and SoundExit = GarrisonExit at the tunnel it comes out of (FactionBuilding.ini
 	// 15054-15055; SoundEffects.ini 595-613). Ours moves the unit with EnterTeleportNetwork, which calls SetPosition straight to the exit cell and
 	// sends no notification (OpenRA.Mods.AS EnterTeleportNetwork.cs 36-114). This trait reads that jump on the unit itself: Mobile notifies
@@ -23,9 +28,13 @@ namespace OpenRA.Mods.Generals.Traits
 	[Desc("Plays the Zero Hour tunnel enter and exit sounds when the unit is moved through a TeleportNetwork.")]
 	public class GeneralsTunnelSoundsInfo : TraitInfo
 	{
+		[Desc("Clips played at the tunnel a unit goes into, one chosen at random.")]
 		public readonly ImmutableArray<string> EnterSounds = ImmutableArray<string>.Empty;
+		[Desc("Clips played at the tunnel a unit comes out of, one chosen at random.")]
 		public readonly ImmutableArray<string> ExitSounds = ImmutableArray<string>.Empty;
+		[Desc("Volume of EnterSounds, 1 being the clip's own.")]
 		public readonly float EnterVolume = 0.7f;
+		[Desc("Volume of ExitSounds, 1 being the clip's own.")]
 		public readonly float ExitVolume = 0.8f;
 
 		[Desc("A position change longer than this is a teleport.")]

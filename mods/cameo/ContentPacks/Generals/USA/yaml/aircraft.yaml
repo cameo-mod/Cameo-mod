@@ -204,7 +204,7 @@ usa_jetb3:
 		PauseOnCondition: cloak-force-disabled || base-reveal
 		IsPlayerPalette: true
 	SpawnActorOnDeath:
-		Actor: usa_stealthfighter_husk
+		Actor: usa_jetb3_husk
 	WithAmmoPipsDecoration:
 		Position: BottomLeft
 		RequiresSelection: True
@@ -1016,9 +1016,6 @@ usa_unstableeffects:
 	RevealsShroud:
 		Range: 5c0
 		Type: CenterPosition
-	AmbientSound:
-		SoundFiles: plasmastreamloop1.wav, plasmastreamloop2.wav, plasmastreamloop3.wav, plasmastreamloop4.wav, plasmastreamloop5.wav, plasmastreamloop6.wav, plasmastreamloop7.wav, plasmastreamloop8.wav, plasmastreamloop9.wav, plasmastreamloop10.wav, plasmastreamloop11.wav
-		Interval: 2
 	PeriodicExplosion:
 		Weapon: usa_shockwaveunstableeffectexplosion
 	Armament:
@@ -1042,6 +1039,7 @@ usa_supportstealthfighter:
 		Prerequisites: usa_airfield, usa_promotion_stealthfighter, ~usa_superweaponsgeneral
 		Description: actor_usa_supportstealthfighter.description
 		IconPalette: ra2
+		Icon: generals_cameo_sastealth
 	Valued:
 		Cost: 1600   # A154 cost g (tools/set-generals-cost-a154g.py, 2026-12-11): retail SupW_AmericaJetStealthFighter BuildCost 1600 (SuperWeaponGeneral.ini 1663); was 1400
 	Tooltip:
@@ -2587,6 +2585,11 @@ usa_a10bomber:
 		Weapon: generals_heliexplode_genwh
 	FireWarheadsOnDeath@2:
 		Weapon: generals_unitexplode_genwh
+	AmbientSound@planeengine:
+		SoundFiles: va10lo2a.wav, va10lo2b.wav, va10lo2c.wav
+		Volume: 0.7
+	ParaDrop:
+		ChuteSound: gparacha.wav
 
 usa_b52bomber_b52:
 	FireWarheadsOnDeath:
@@ -2594,6 +2597,11 @@ usa_b52bomber_b52:
 		Weapon: generals_heliexplode_genwh
 	FireWarheadsOnDeath@2:
 		Weapon: generals_unitexplode_genwh
+	AmbientSound@planeengine:
+		SoundFiles: vb52lo2a.wav, vb52lo2b.wav, vb52lo2c.wav
+		Volume: 0.7
+	ParaDrop:
+		ChuteSound: gparacha.wav
 
 usa_battledrone:
 	FireWarheadsOnDeath:
@@ -2620,6 +2628,11 @@ usa_cargoplane:
 		Weapon: generals_heliexplode_genwh
 	FireWarheadsOnDeath@2:
 		Weapon: generals_unitexplode_genwh
+	AmbientSound@planeengine:
+		SoundFiles: v130lo2a.wav, v130lo2b.wav
+		Volume: 0.8
+	ParaDrop:
+		ChuteSound: gparacha.wav
 
 usa_cargoplane_carpet:
 	FireWarheadsOnDeath:
@@ -2627,6 +2640,11 @@ usa_cargoplane_carpet:
 		Weapon: generals_heliexplode_genwh
 	FireWarheadsOnDeath@2:
 		Weapon: generals_unitexplode_genwh
+	AmbientSound@planeengine:
+		SoundFiles: v130lo2a.wav, v130lo2b.wav
+		Volume: 0.8
+	ParaDrop:
+		ChuteSound: gparacha.wav
 
 usa_cargoplane_emp:
 	FireWarheadsOnDeath:
@@ -2634,6 +2652,11 @@ usa_cargoplane_emp:
 		Weapon: generals_heliexplode_genwh
 	FireWarheadsOnDeath@2:
 		Weapon: generals_unitexplode_genwh
+	AmbientSound@planeengine:
+		SoundFiles: v130lo2a.wav, v130lo2b.wav
+		Volume: 0.8
+	ParaDrop:
+		ChuteSound: gparacha.wav
 
 usa_cargoplane_fuelbomb:
 	FireWarheadsOnDeath:
@@ -2641,6 +2664,11 @@ usa_cargoplane_fuelbomb:
 		Weapon: generals_heliexplode_genwh
 	FireWarheadsOnDeath@2:
 		Weapon: generals_unitexplode_genwh
+	AmbientSound@planeengine:
+		SoundFiles: v130lo2a.wav, v130lo2b.wav
+		Volume: 0.8
+	ParaDrop:
+		ChuteSound: gparacha.wav
 
 usa_cargoplane_leaflet:
 	FireWarheadsOnDeath:
@@ -2648,6 +2676,11 @@ usa_cargoplane_leaflet:
 		Weapon: generals_heliexplode_genwh
 	FireWarheadsOnDeath@2:
 		Weapon: generals_unitexplode_genwh
+	AmbientSound@planeengine:
+		SoundFiles: v130lo2a.wav, v130lo2b.wav
+		Volume: 0.8
+	ParaDrop:
+		ChuteSound: gparacha.wav
 
 usa_cargoplane_minebomb:
 	FireWarheadsOnDeath:
@@ -2655,6 +2688,11 @@ usa_cargoplane_minebomb:
 		Weapon: generals_heliexplode_genwh
 	FireWarheadsOnDeath@2:
 		Weapon: generals_unitexplode_genwh
+	AmbientSound@planeengine:
+		SoundFiles: v130lo2a.wav, v130lo2b.wav
+		Volume: 0.8
+	ParaDrop:
+		ChuteSound: gparacha.wav
 
 usa_hellfiredrone:
 	FireWarheadsOnDeath:
@@ -2681,6 +2719,11 @@ usa_jetb3:
 		Weapon: generals_heliexplode_genwh
 	FireWarheadsOnDeath@2:
 		Weapon: generals_unitexplode_genwh
+	AmbientSound@planeengine:
+		SoundFiles: vb3blo2a.wav, vb3blo2b.wav, vb3blo2c.wav
+		Volume: 0.7
+	ParaDrop:
+		ChuteSound: gparacha.wav
 
 usa_jetb52:
 	FireWarheadsOnDeath:
@@ -2688,6 +2731,11 @@ usa_jetb52:
 		Weapon: generals_heliexplode_genwh
 	FireWarheadsOnDeath@2:
 		Weapon: generals_unitexplode_genwh
+	AmbientSound@planeengine:
+		SoundFiles: vb52lo2a.wav, vb52lo2b.wav, vb52lo2c.wav
+		Volume: 0.7
+	ParaDrop:
+		ChuteSound: gparacha.wav
 
 usa_raptor_slave:
 	FireWarheadsOnDeath:
@@ -2779,11 +2827,12 @@ usa_comanche:  # stock ComancheArmor
 	Armor@gen:
 		Type: GenComancheArmor_Light
 	FireArmamentAtPositionPower@pods:
+		IconImage: generals_seq_icon
 		Armament: pods
 		OrderName: comanchepods
-		AllowMultiple: True
+		AllowMultiple: False
 		Icons:
-			1: usa_comanche
+			1: generals_cameo_ssrocketattack
 		Names:
 			1: Fire Rocket Pods
 		Descriptions:
@@ -2795,6 +2844,8 @@ usa_comanche:  # stock ComancheArmor
 		ModeVoice: PodsMode
 		OrderVoice: PodsOrder
 		FiringCondition: pods-firing
+		Prerequisites:
+			1:
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2884,6 +2935,10 @@ usa_raptor:
 usa_aurora:
 	Aircraft:
 		LandingSounds: gjetskia.aud, gjetskib.aud
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
 	DeathSounds@jetfalling:
 		Voice: Die
 		RequiresCondition: airborne && !chronobeamed
@@ -2922,6 +2977,10 @@ usa_aurora:
 usa_auroraalpha:
 	Aircraft:
 		LandingSounds: gjetskia.aud, gjetskib.aud
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
 	DeathSounds@jetfalling:
 		Voice: Die
 		RequiresCondition: airborne && !chronobeamed
@@ -2962,6 +3021,10 @@ usa_auroraalpha:
 usa_kingraptor:
 	Aircraft:
 		LandingSounds: gjetskia.aud, gjetskib.aud
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
 	DeathSounds@jetfalling:
 		Voice: Die
 		RequiresCondition: airborne && !chronobeamed
@@ -3002,6 +3065,10 @@ usa_kingraptor:
 usa_raptor:
 	Aircraft:
 		LandingSounds: gjetskia.aud, gjetskib.aud
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
 	DeathSounds@jetfalling:
 		Voice: Die
 		RequiresCondition: airborne && !chronobeamed
@@ -3042,6 +3109,10 @@ usa_raptor:
 usa_stealthfighter:
 	Aircraft:
 		LandingSounds: gjetskia.aud, gjetskib.aud
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
 	DeathSounds@jetfalling:
 		Voice: Die
 		RequiresCondition: airborne && !chronobeamed
@@ -3085,6 +3156,10 @@ usa_stealthfighter:
 usa_supportstealthfighter:
 	Aircraft:
 		LandingSounds: gjetskia.aud, gjetskib.aud
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
 	AttackAircraft:
 		Voice: GenAttackSilent
 	DeathSounds@jetfalling:

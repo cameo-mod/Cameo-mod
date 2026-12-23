@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -10,13 +15,13 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	// A154 / A14 item 2 (2026-12-10; lead 18:22). Zero Hour plays VoiceAttackAir instead of VoiceAttack when an attack order's target is airborne
+	// Zero Hour plays VoiceAttackAir instead of VoiceAttack when an attack order's target is airborne
 	// (CommandXlat.cpp 525-529 for MSG_DO_ATTACK_OBJECT and MSG_DO_FORCE_ATTACK_OBJECT, 598-602 for a weapon at a location: info->m_air). AttackBase answers Attack and ForceAttack
 	// with one Voice (AttackBase.cs 226-229) and VoiceExts.PlayVoiceForOrder takes the first IOrderVoice whose phrase plays a clip. Attack traits have no Requires on a trait added by
-	// yaml, so they are built first (ActorInfo.TraitsInConstructOrder) and are asked first. No engine or Cameo file changes: tools/wire-attackair-voice.py gives each Attack trait of the actor
-	// a Voice whose key in its voice set has no clips (a voice key with no clips plays nothing and returns false, as Action does in audio/generals.yaml, and GenMobileSilent in
-	// tools/wire-crush-voice.py), so the next IOrderVoice, this one, is asked. It answers what the Attack traits answered: AttackVoice (the Voice they had), except an Attack or
-	// ForceAttack aimed at an airborne actor, which gets AttackAirVoice. Armament Voice fields are not read: the tool leaves an actor out when one of its armaments has a Voice.
+	// yaml, so they are built first (ActorInfo.TraitsInConstructOrder) and are asked first. The rules give each Attack trait of the actor
+	// a Voice whose key in its voice set has no clips (a voice key with no clips plays nothing and returns false, as Action does in audio/generals.yaml),
+	// so the next IOrderVoice, this one, is asked. It answers what the Attack traits answered: AttackVoice (the Voice they had), except an Attack or
+	// ForceAttack aimed at an airborne actor, which gets AttackAirVoice. Armament Voice fields are not read, so the rules leave out an actor whose armament has one.
 	[Desc("Plays the Zero Hour AttackAir voice line for an Attack or ForceAttack order aimed at an airborne actor, and AttackVoice (the voice the silenced Attack traits had) for every other target.")]
 	public class GeneralsAttackAirVoiceInfo : TraitInfo
 	{
@@ -29,7 +34,7 @@ namespace OpenRA.Mods.Generals.Traits
 		public readonly string BombardVoice = null;
 
 		[VoiceReference]
-		[Desc("The phrase the Attack traits answered Attack and ForceAttack orders with before tools/wire-attackair-voice.py silenced them.")]
+		[Desc("The phrase the Attack traits answered Attack and ForceAttack orders with before the rules gave them a silent key.")]
 		public readonly string AttackVoice = null;
 
 		public override object Create(ActorInitializer init) { return new GeneralsAttackAirVoice(this); }

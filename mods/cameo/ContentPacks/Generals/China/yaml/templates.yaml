@@ -77,6 +77,14 @@
 		# parachute palette by tools/fix-parachute-palette.py
 		Palette: raplayer_generals_drop
 		IsPlayerPalette: true
+	ExternalCondition@planparalyzed:
+		Condition: planparalyzed
+	RangeMultiplier@planparalyzed:
+		Modifier: 0
+		RequiresCondition: planparalyzed
+	SpeedMultiplier@planparalyzed:
+		Modifier: 0
+		RequiresCondition: planparalyzed
 
 ^MigSpeedUpgrade:
 

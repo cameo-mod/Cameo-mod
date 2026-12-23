@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -9,7 +14,7 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	// A154 (2026-12-10; lead's go after the EVA table). Zero Hour MissileLauncherBuildingUpdate (the Nuclear Missile silo):
+	// Zero Hour MissileLauncherBuildingUpdate (the Nuclear Missile silo):
 	// the door is fully open from the moment the special power is ready (MissileLauncherBuildingUpdate.cpp 259-262) until it fires (213-214), and
 	// DoorOpenIdleAudio (FactionBuilding.ini 13699, BuildingNeutronMissileHiss: attack bneutlo1a, loop bneutlo2a/b/c, SoundEffects.ini 2271-2280)
 	// plays for exactly that time. The engine tells the actor both moments through INotifySupportPower; an AmbientSound gated on Condition carries

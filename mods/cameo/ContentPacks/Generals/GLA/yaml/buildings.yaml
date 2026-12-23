@@ -203,9 +203,11 @@ gla_barracks:
 	Production@NORMAL:
 		Produces: Infantry
 		RequiresCondition: !classicproductionqueues
+		PauseOnCondition: sabotaged
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAInfantry
 		RequiresCondition: classicproductionqueues
+		PauseOnCondition: sabotaged
 	ProductionQueue:
 		Type: Infantry
 		DisplayOrder: 2
@@ -369,6 +371,7 @@ gla_weaponsdealer:
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAVehicle
 		RequiresCondition: classicproductionqueues
+		PauseOnCondition: sabotaged
 	ProductionQueue:
 		Type: Vehicle
 		DisplayOrder: 3
@@ -1100,6 +1103,8 @@ gla_commandcenter:
 		Notification: GenZHSilent
 	GrantExternalConditionPower@GPSScrambler:
 		IncomingSpeechNotification: GenSWIncomingGPSScrambler
+		Descriptions:
+			1: Cloaks units within its area of effect
 		SelectTargetSpeechNotification: GenZHSilent
 
 gla_commandcenter_hole:
@@ -1305,6 +1310,7 @@ gla_weaponsdealer:
 gla_weaponsdealer:
 	Production@NORMAL:
 		RequiresCondition: false
+		PauseOnCondition: sabotaged
 	ProductionDoorCycle@NORMAL:
 		Produces: Vehicle
 		RequiresCondition: !classicproductionqueues
@@ -2005,6 +2011,11 @@ gla_scudstorm:  # GLAScudStorm FactionBuilding.ini 10950, not POWERED
 gla_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	ProductionQueue:
 		LowPowerModifier: 160
+	FireWarheadsOnDeath@detonate:
+		Weapon: gla_terrorist_explosive
+		EmptyWeapon: gla_terrorist_explosive
+		DamageSource: Killer
+		RequiresCondition: gladeathbomb && demo-detonate && !chronobeamed
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -2016,7 +2027,39 @@ gla_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotaa.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	GrantCondition@gensabotage:
+		RequiresCondition: sabotaged
+		Condition: disabled
+	GrantConditionOnInfiltration@gensabotage:
+		Types: SpyInfiltrate
+		Condition: sabotaged
+		Duration: 750
+	GrantConditionOnPrerequisite@demolition:
+		Condition: gladeathbomb
+		Prerequisites: gla_upgrade_demolition
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 0
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXSmall
+	KillsSelf@detonate:
+		RequiresCondition: demo-detonate
+	ProvidesPrerequisite@generals_menu_gla:
+		Prerequisite: generals_menu_gla
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
+	TimedConditionBar@gensabotage:
+		Condition: sabotaged
+		Color: 0088FF
+	ToggleConditionOnOrder@detonate:
+		OrderName: GeneralsDetonate
+		Condition: demo-detonate
+		RequiresCondition: gladeathbomb
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
@@ -2054,7 +2097,18 @@ gla_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-1579
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotag.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 100
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
@@ -2073,7 +2127,28 @@ gla_weaponsdealer:  # production slows on brown-out (ThingTemplate.cpp 1563-1579
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotaa.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	GrantCondition@gensabotage:
+		RequiresCondition: sabotaged
+		Condition: disabled
+	GrantConditionOnInfiltration@gensabotage:
+		Types: SpyInfiltrate
+		Condition: sabotaged
+		Duration: 750
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 0
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
+	TimedConditionBar@gensabotage:
+		Condition: sabotaged
+		Color: 0088FF
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud

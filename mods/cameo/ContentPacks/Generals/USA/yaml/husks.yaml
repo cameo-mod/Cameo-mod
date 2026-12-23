@@ -69,10 +69,10 @@ usa_chinook_husk:
 		TurnSpeed: 4
 		Speed: 140
 	WithIdleOverlay@PRIMARY:
-		Offset: -597,0,320
+		Offset: 0, 0, 0
 		Sequence: rotor
 	WithIdleOverlay@SECONDARY:
-		Offset: 597,0,320
+		Offset: 0, 0, 0
 		Sequence: rotor2
 	WithFacingSpriteBody:
 		Sequence: idle-body
@@ -216,7 +216,7 @@ usa_comanche_husk:
 		TurnSpeed: 7
 		Speed: 180
 	WithIdleOverlay:
-		Offset: 0,0,85
+		Offset: 0, 0, 0
 		Sequence: rotor
 	LeavesTrails:
 		Offsets: -427,0,0

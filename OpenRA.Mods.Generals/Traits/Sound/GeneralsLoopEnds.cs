@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -10,7 +15,7 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	// A154 (2026-12-10; lead's order "loop attack and decay"). A Zero Hour AudioEvent loop has an Attack part played
+	// A Zero Hour AudioEvent loop has an Attack part played
 	// once when the loop starts and a Decay part played once when it stops (SoundEffects.ini: UnderConstructionLoop 6723, gconlo1a / gconlo3a;
 	// ParticleUplinkCannon_PowerupSoundLoop 3487, sparlo1a; ParticleUplinkCannon_GroundAnnihilationSoundLoop 3525, sparlo4a / sparlo4e).
 	// AmbientSound has only the loop (AmbientSound.cs 22-36), so this trait plays the two ends on the same condition, and the AmbientSound's
@@ -18,8 +23,11 @@ namespace OpenRA.Mods.Generals.Traits
 	[Desc("Plays an attack clip when the trait is enabled and a decay clip when it is disabled or the actor leaves the world while enabled.")]
 	public class GeneralsLoopEndsInfo : ConditionalTraitInfo
 	{
+		[Desc("Clips played once when the loop starts, one chosen at random.")]
 		public readonly ImmutableArray<string> AttackSounds = ImmutableArray<string>.Empty;
+		[Desc("Clips played once when the loop stops, one chosen at random.")]
 		public readonly ImmutableArray<string> DecaySounds = ImmutableArray<string>.Empty;
+		[Desc("Volume of the clips, 1 being the clip's own.")]
 		public readonly float Volume = 1f;
 
 		[Desc("Do the sounds play under shroud or fog.")]

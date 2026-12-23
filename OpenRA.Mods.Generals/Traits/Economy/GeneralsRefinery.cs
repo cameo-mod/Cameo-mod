@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -14,7 +19,7 @@ using OpenRA.Traits;
 namespace OpenRA.Mods.Generals.Traits
 {
 	/// <summary>
-	/// Income at retail value (lead's ruling, December 17th 2026; EA SupplyCenterDockUpdate.cpp 100 to 107, GameData ValuePerSupplyBox 75): the arithmetic of what a delivered load pays.
+	/// Income at retail value (EA SupplyCenterDockUpdate.cpp 100 to 107, GameData ValuePerSupplyBox 75): the arithmetic of what a delivered load pays.
 	/// A Generals supply dock pays a fixed credit value for every carried unit whatever resource the map holds, times the product of the dock's IResourceValueModifier percentages.
 	/// A fraction of a credit is carried to the next delivery, so a trip of several bales adds up to the exact retail value (a 2 unit worker load of 37.5 a unit is 75).
 	/// </summary>

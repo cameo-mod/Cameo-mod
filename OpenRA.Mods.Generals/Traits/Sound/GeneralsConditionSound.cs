@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -11,10 +16,9 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	// Third-hold list, C group (2026-12-10; lead 23:16 "one Generals-only C# trait that plays a sound once when a condition becomes active").
 	// Zero Hour plays a few sounds at the moment something starts: the worker's mine-cleared sound (Weapon.ini 4632 WorkerMineDisarmingWeapon FireSound MineClearedByWorker),
 	// the splatter of a vehicle whose pilot is killed (SoundEffects.ini SplatterVehiclePilotsBrain), the lock-on tick. The engine has no trait that plays a sound when a
-	// condition is gained: ConditionalTrait calls TraitEnabled on that edge, and this trait plays there. No engine or Cameo file changes, no other trait is touched.
+	// condition is gained: ConditionalTrait calls TraitEnabled on that edge, and this trait plays there.
 	[Desc("Plays a sound once each time RequiresCondition becomes true: one of Sounds at the actor, or the Voice phrase of the actor's voice set when the set has it.")]
 	public class GeneralsConditionSoundInfo : ConditionalTraitInfo
 	{

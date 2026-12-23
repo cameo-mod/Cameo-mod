@@ -17,9 +17,12 @@ gla_tractortoxin:
 
 gla_tractorcontaminate:
 	Report: vtoxcona.wav, vtoxconb.wav, vtoxconc.wav
+	Range: 1536
 
 gla_tractorcontaminatebeta:
 	Report: vtoxcona.wav, vtoxconb.wav, vtoxconc.wav
+	Range: 1536
 
 gla_tractorcontaminategamma:
 	Report: vtoxcona.wav, vtoxconb.wav, vtoxconc.wav
+	Range: 1536

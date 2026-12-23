@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -9,7 +14,7 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	[Desc("A154 (lane, 2026-12-10). Zero Hour: when a dozer or worker finishes a structure, the builder says its BuildComplete line",
+	[Desc("Zero Hour: when a dozer or worker finishes a structure, the builder says its BuildComplete line",
 		"(Voice.ini 1023 DozerUSAVoiceBuildComplete, 2345 DozerChinaVoiceBuildComplete, 3229 WorkerVoiceBuildComplete), heard by the owner only.",
 		"Set RequiresCondition to the condition the make animation grants while the structure builds (build-incomplete). One of Sounds plays to the owner",
 		"the first time that condition ends, only when it was granted at the structure's creation (a placed structure, not one placed by the map), and not",

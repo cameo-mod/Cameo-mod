@@ -265,6 +265,18 @@ usa_patriotdefensesystem:	# A154 parity c (tools/set-generals-parity-a154c.py, 2
 		MuzzleSequence: muzzle
 	Armament@NORMAL:
 		MuzzleSequence: muzzle
+	Armament@assista:
+		Name: assist
+		Weapon: USAPatriotAssistAA
+		LocalOffset: 9, -68, 437, 9, 64, 437, 9, -68, 347, 9, 63, 347
+		LocalYaw: 0, 0, 0, 0
+		MuzzleSequence: muzzle
+	Armament@assistg:
+		Name: assist
+		Weapon: USAPatriotAssistAG
+		LocalOffset: 9, -68, 437, 9, 64, 437, 9, -68, 347, 9, 63, 347
+		LocalYaw: 0, 0, 0, 0
+		MuzzleSequence: muzzle
 	Armor@gen:
 		Type: GenBaseDefenseArmor_Heavy
 	CaptureManager:
@@ -279,6 +291,7 @@ usa_patriotdefensesystem:	# A154 parity c (tools/set-generals-parity-a154c.py, 2
 		Weapon: generals_retaildeath_fx_structuretinydeath
 		EmptyWeapon: generals_retaildeath_fx_structuretinydeath
 		Type: CenterPosition
+	GeneralsAssistedTargeting:
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -356,6 +369,18 @@ usa_lazrpatriotdefensesystem:	# A154 lazr i (tools/set-generals-lazr-a154i.py, 2
 		Voice: Damaged
 		Chance: 100
 		ValidDamageStates: Heavy
+	Armament@assista:
+		Name: assist
+		Weapon: USALazrPatriotAssistAA
+		LocalOffset: 469, 0, 451
+		LocalYaw: 0
+		MuzzleSequence: muzzle
+	Armament@assistg:
+		Name: assist
+		Weapon: USALazrPatriotAssistAG
+		LocalOffset: 469, 0, 451
+		LocalYaw: 0
+		MuzzleSequence: muzzle
 	Armor@gen:
 		Type: GenBaseDefenseArmor_Heavy
 	CaptureManager:
@@ -370,6 +395,7 @@ usa_lazrpatriotdefensesystem:	# A154 lazr i (tools/set-generals-lazr-a154i.py, 2
 		Weapon: generals_retaildeath_fx_structuretinydeath
 		EmptyWeapon: generals_retaildeath_fx_structuretinydeath
 		Type: CenterPosition
+	GeneralsAssistedTargeting:
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -728,6 +754,9 @@ usa_firebase:  # stock FireBaseArmor
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+	WithCargoSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 
 usa_firebase_e1:  # stock FireBaseArmor
 	Armor@gen:
@@ -751,6 +780,9 @@ usa_firebase_e1:  # stock FireBaseArmor
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+	WithCargoSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 
 usa_firebase_e3:  # stock FireBaseArmor
 	Armor@gen:
@@ -774,6 +806,9 @@ usa_firebase_e3:  # stock FireBaseArmor
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+	WithCargoSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 
 a77base_patriotdefensesystem:  # AmericaPatriotBattery FactionBuilding.ini 28472
 	GrantConditionOnPowerState@LOWPOWER:
@@ -822,6 +857,19 @@ a77base_patriotdefensesystem:   # also: usa_emppatriot
 usa_emppatriot:
 	Voiced:
 		VoiceSet: USAPatriotVoice
+	Armament@assista:
+		Name: assist
+		Weapon: USA_EMP_PatriotAssistAA
+		LocalOffset: 9, -68, 437, 9, 64, 437, 9, -68, 347, 9, 63, 347
+		LocalYaw: 0, 0, 0, 0
+		MuzzleSequence: muzzle
+	Armament@assistg:
+		Name: assist
+		Weapon: USA_EMP_PatriotAssistAG
+		LocalOffset: 9, -68, 437, 9, 64, 437, 9, -68, 347, 9, 63, 347
+		LocalYaw: 0, 0, 0, 0
+		MuzzleSequence: muzzle
+	GeneralsAssistedTargeting:
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav

@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -131,7 +136,9 @@ namespace OpenRA.Mods.Generals.Traits
 
 		[Desc("Ticks to unpack, to prepare and to pack (retail UnpackTime 6730, PreparationTime 6000, PackTime 5800 ms at 30 ticks a second).")]
 		public readonly int UnpackTicks = 202;
+		[Desc("Ticks of preparing after unpacking, before the cash is taken.")]
 		public readonly int PrepareTicks = 180;
+		[Desc("Ticks of packing up after the cash is taken.")]
 		public readonly int PackTicks = 174;
 
 		[Desc("Experience points the Lotus gains when the hack lands (retail AwardXPForTriggering 20, doubled in this pack's scale).")]
@@ -144,6 +151,7 @@ namespace OpenRA.Mods.Generals.Traits
 		public readonly PlayerRelationship ValidRelationships = PlayerRelationship.Enemy;
 
 		[Desc("Condition the Lotus has from the moment it starts hacking until it has packed (a hook for the hacking art).")]
+		[GrantedConditionReference]
 		public readonly string HackingCondition = "lotus-cash-hacking";
 
 		[Desc("Voice phrases of the Lotus's voice set: when the button is picked, when the hack starts and when the cash lands.")]
@@ -151,9 +159,11 @@ namespace OpenRA.Mods.Generals.Traits
 		public readonly string ModeVoice = null;
 
 		[VoiceReference]
+		[Desc("Voice phrase played when the hack starts.")]
 		public readonly string OrderVoice = null;
 
 		[VoiceReference]
+		[Desc("Voice phrase played when the cash is taken.")]
 		public readonly string CompleteVoice = null;
 
 		[Desc("Sound played at the target when the cash is taken.")]

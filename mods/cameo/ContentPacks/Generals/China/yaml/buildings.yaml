@@ -143,21 +143,16 @@ china_nuclearreactor:
 		RequiresCondition: !build-incomplete
 		Sequence: idle-anim2
 		Palette: placelinesegment
-	GrantTimedConditionOnDeploy:
-		CooldownTicks: 500
-		DeployedTicks: 1000
-		StartsFullyCharged: true
-		DeployedCondition: overcharge
-		Voice: Select
-		PauseOnCondition: critical
 	PowerMultiplier@overcharge:
 		Modifier: 200
 		RequiresCondition: overcharge
 	ChangesHealth@overcharge:
-		Step: -1000
-		Delay: 50
+		Step: 0
+		Delay: 25
 		HealIfBelow: 150
 		RequiresCondition: overcharge
+		PercentageStep: -3
+		StartIfBelow: 101
 	GrantConditionOnDamageState@nocharge:
 		Condition: critical
 		ValidDamageStates: Critical
@@ -169,7 +164,7 @@ china_advancednuclearplant:
 	Buildable:
 		Queue: Building, RABuilding
 		Prerequisites: china_commandcenter, ~china_nukegeneral
-		Icon: iconadv
+		Icon: generals_cameo_snadvreactor
 	Tooltip:
 		Name: actor_china_advancednuclearplant.name
 	Valued:
@@ -223,9 +218,11 @@ china_barracks:
 	Production@NORMAL:
 		Produces: Infantry
 		RequiresCondition: !classicproductionqueues
+		PauseOnCondition: sabotaged
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAInfantry
 		RequiresCondition: classicproductionqueues
+		PauseOnCondition: sabotaged
 	ProductionQueue:
 		Type: Infantry
 		DisplayOrder: 2
@@ -362,6 +359,7 @@ china_weaponsfactory:
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAVehicle
 		RequiresCondition: classicproductionqueues
+		PauseOnCondition: sabotaged
 	ProductionQueue:
 		Type: Vehicle
 		DisplayOrder: 3
@@ -551,7 +549,7 @@ china_internetcenter:
 		LaunchSound: bintsela.wav
 		Prerequisites:
 			1: china_upgrade_satellitehack1
-		PauseOnCondition: lowpower
+		PauseOnCondition: lowpower || spyjammed
 	GpsPower@SATHACK2:
 		DoorSequence: idle
 		DoorImage: china_internetcenter
@@ -562,10 +560,10 @@ china_internetcenter:
 		Names:
 			1: Satellite Hack 2
 		Descriptions:
-			1: Reveals map terrain and provides tactical\ninformation. Requires power.
+			1: Intermittently reveals the territory of all opponents. Requires power.
 		RevealDelay: 0
 		#LaunchSpeechNotification: SatelliteLaunched
-		PauseOnCondition: lowpower
+		PauseOnCondition: lowpower || spyjammed
 		LaunchSound: bintsela.wav
 		IncomingSound: bintsela.wav
 		Prerequisites:
@@ -578,41 +576,49 @@ china_internetcenter:
 		Interval: 75
 		UseResourceStorage: true
 		RequiresCondition: cond_loaded == 1
+		PauseOnCondition: sabotaged
 	CashTrickler@2:
 		Amount: 60
 		Interval: 75
 		UseResourceStorage: true
 		RequiresCondition: cond_loaded == 2
+		PauseOnCondition: sabotaged
 	CashTrickler@3:
 		Amount: 90
 		Interval: 75
 		UseResourceStorage: true
 		RequiresCondition: cond_loaded == 3
+		PauseOnCondition: sabotaged
 	CashTrickler@4:
 		Amount: 120
 		Interval: 75
 		UseResourceStorage: true
 		RequiresCondition: cond_loaded == 4
+		PauseOnCondition: sabotaged
 	CashTrickler@5:
 		Amount: 150
 		Interval: 75
 		UseResourceStorage: true
 		RequiresCondition: cond_loaded == 5
+		PauseOnCondition: sabotaged
 	CashTrickler@6:
 		Amount: 180
 		Interval: 75
 		UseResourceStorage: true
 		RequiresCondition: cond_loaded == 6
+		PauseOnCondition: sabotaged
 	CashTrickler@7:
 		Amount: 210
 		Interval: 75
 		UseResourceStorage: true
 		RequiresCondition: cond_loaded == 7
+		PauseOnCondition: sabotaged
 	CashTrickler@8:
 		Amount: 240
 		Interval: 75
 		UseResourceStorage: true
 		RequiresCondition: cond_loaded == 8
+		PauseOnCondition: sabotaged
 	CashTricklerMultiplier@RANK-1:
 		Modifier: 125
 		RequiresCondition: city-veteran == 1 && !lowpower && !city-elite
@@ -896,9 +902,11 @@ china_airfield:
 	Production@NORMAL:
 		Produces: Aircraft
 		RequiresCondition: !classicproductionqueues
+		PauseOnCondition: sabotaged
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAAircraft
 		RequiresCondition: classicproductionqueues
+		PauseOnCondition: sabotaged
 	ProductionQueue:
 		Type: Aircraft
 		DisplayOrder: 4
@@ -1023,9 +1031,11 @@ china_leangbarracks:
 	Production@NORMAL:
 		Produces: Infantry
 		RequiresCondition: !classicproductionqueues
+		PauseOnCondition: sabotaged
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAInfantry
 		RequiresCondition: classicproductionqueues
+		PauseOnCondition: sabotaged
 	ProductionQueue:
 		Type: Infantry
 	ProductionBar@INFANTRYGDI:
@@ -1079,8 +1089,10 @@ china_leangweaponsfactory:
 		Queue: Building, RABuilding
 	Production@NORMAL:
 		Produces: Vehicle
+		PauseOnCondition: sabotaged
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAVehicle
+		PauseOnCondition: sabotaged
 	ProductionQueue:
 		Type: Vehicle
 	ProductionBar@VEHICLESCAVENGER:
@@ -1099,8 +1111,10 @@ china_leangairfield:
 		Prerequisites: china_leangsupplycenter, ~leangselected
 	Production@NORMAL:
 		Produces: Aircraft
+		PauseOnCondition: sabotaged
 	Production@CLASSICPRODUCTIONQUEUES:
 		Produces: RAAircraft
+		PauseOnCondition: sabotaged
 	ProductionQueue:
 		Type: Aircraft
 	ProductionBar@AIRCRAFTSOVIET:
@@ -2154,9 +2168,12 @@ china_particlecannon:
 		LoseNotification: GenOurBuildingCaptured
 		Notification: GenZHSilent
 	SpawnActorPower@particlecannon:
+		IconImage: generals_seq_icon
 		DetectedSpeechNotification: GenSWSilent
 		IncomingSpeechNotification: GenSWIncomingParticleCannon
 		BeginChargeSpeechNotification: GenSWSilent
+		Icons:
+			1: generals_cameo_ssparticlefire
 		SelectTargetSpeechNotification: GenZHSilent
 
 china_propagandacenter:
@@ -2244,6 +2261,7 @@ china_nuclearsilo:
 			1: Nuclear Missile
 		Descriptions:
 			1: Strong vs. Everything\n\nCountdown Timer: 6:00
+		IncomingSound: gairraid.wav
 
 china_propagandacenter:
 	Buildable:
@@ -2317,6 +2335,7 @@ china_weaponsfactory:
 china_weaponsfactory:
 	Production@NORMAL:
 		RequiresCondition: false
+		PauseOnCondition: sabotaged
 	ProductionDoorCycle@NORMAL:
 		Produces: Vehicle
 		RequiresCondition: !classicproductionqueues
@@ -2999,12 +3018,52 @@ china_internetcenter:  # stock StructureArmorInternetCenter
 		UpSounds: gpowerup.wav
 		DownVolume: 1
 		UpVolume: 0.9
+	GeneralsInternetCenterSabotage:
+		Types: SpyInfiltrate
+		Condition: spyjammed
+		Duration: 375
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotaa.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	GeneralsSpyVision@satellitehack1:
+		RequiresCondition: satellitehack1
+		PauseOnCondition: disabled || spyjammed
+		BaseProvidersOnly: true
+	GeneralsSpyVision@satellitehack2:
+		RequiresCondition: satellitehack2
+		PauseOnCondition: disabled || spyjammed
+		Duration: 600
+		Interval: 7200
+	GrantCondition@gensabotage:
+		RequiresCondition: sabotaged
+		Condition: disabled
+	GrantConditionOnInfiltration@gensabotage:
+		Types: SpyInfiltrate
+		Condition: sabotaged
+		Duration: 375
+	GrantConditionOnPrerequisite@satellitehack1:
+		Condition: satellitehack1
+		Prerequisites: china_upgrade_satellitehack1
+	GrantConditionOnPrerequisite@satellitehack2:
+		Condition: satellitehack2
+		Prerequisites: china_upgrade_satellitehack2
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 0
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
+	TimedConditionBar@gensabotage:
+		Condition: sabotaged
+		Color: 0088FF
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3012,6 +3071,22 @@ china_internetcenter:  # stock StructureArmorInternetCenter
 china_internetcenter_ai:  # stock StructureArmorInternetCenter
 	Armor@gen:
 		Type: GenStructureArmorInternetCenter_Heavy
+	CashTrickler@1:
+		PauseOnCondition: sabotaged
+	CashTrickler@2:
+		PauseOnCondition: sabotaged
+	CashTrickler@3:
+		PauseOnCondition: sabotaged
+	CashTrickler@4:
+		PauseOnCondition: sabotaged
+	CashTrickler@5:
+		PauseOnCondition: sabotaged
+	CashTrickler@6:
+		PauseOnCondition: sabotaged
+	CashTrickler@7:
+		PauseOnCondition: sabotaged
+	CashTrickler@8:
+		PauseOnCondition: sabotaged
 	FireProjectilesOnDeath@debrisA:
 		Weapons: GenDebris_Large_A
 		Pieces: 24, 24
@@ -3030,12 +3105,58 @@ china_internetcenter_ai:  # stock StructureArmorInternetCenter
 		UpSounds: gpowerup.wav
 		DownVolume: 1
 		UpVolume: 0.9
+	GeneralsInternetCenterSabotage:
+		Types: SpyInfiltrate
+		Condition: spyjammed
+		Duration: 375
 	GeneralsLoopEnds@underconstruction:
 		AttackSounds: gconlo1a.wav
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotaa.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	GeneralsSpyVision@satellitehack1:
+		RequiresCondition: satellitehack1
+		PauseOnCondition: disabled || spyjammed
+		BaseProvidersOnly: true
+	GeneralsSpyVision@satellitehack2:
+		RequiresCondition: satellitehack2
+		PauseOnCondition: disabled || spyjammed
+		Duration: 600
+		Interval: 7200
+	GpsPower@SATHACK2:
+		Descriptions:
+			1: Intermittently reveals the territory of all opponents. Requires power.
+		PauseOnCondition: lowpower || spyjammed
+	GrantCondition@gensabotage:
+		RequiresCondition: sabotaged
+		Condition: disabled
+	GrantConditionOnInfiltration@gensabotage:
+		Types: SpyInfiltrate
+		Condition: sabotaged
+		Duration: 375
+	GrantConditionOnPrerequisite@satellitehack1:
+		Condition: satellitehack1
+		Prerequisites: china_upgrade_satellitehack1
+	GrantConditionOnPrerequisite@satellitehack2:
+		Condition: satellitehack2
+		Prerequisites: china_upgrade_satellitehack2
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 0
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	RevealActorsPower@SATHACK:
+		PauseOnCondition: lowpower || spyjammed
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
+	TimedConditionBar@gensabotage:
+		Condition: sabotaged
+		Color: 0088FF
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3142,7 +3263,15 @@ china_speakertower:  # ChinaSpeakerTower FactionBuilding.ini 13770
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GrantConditionOnPrerequisite@minefield:
+		Condition: minefield
+		Prerequisites: china_upgrade_landmines
 	Inherits@damagefx: ^GeneralsDamageFXTiny
+	LaysMinefield@minefield:
+		Mines: china_mine_minefield
+		RecreationInterval: 1600
+		RequiresCondition: minefield
+		Locations: 0, -1, 0, 1, -1, 0, 1, 0
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3209,12 +3338,33 @@ china_airfield:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotaa.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	GrantCondition@gensabotage:
+		RequiresCondition: sabotaged
+		Condition: disabled
+	GrantConditionOnInfiltration@gensabotage:
+		Types: SpyInfiltrate
+		Condition: sabotaged
+		Duration: 750
 	HitShape:
 		Type: Polygon
 			Points: 4675, 125, 201, 3029, -4702, -126, -228, -3031
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 0
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	Selectable:
 		Bounds: 10240, 6144
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
+	TimedConditionBar@gensabotage:
+		Condition: sabotaged
+		Color: 0088FF
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3245,7 +3395,30 @@ china_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotaa.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	GrantCondition@gensabotage:
+		RequiresCondition: sabotaged
+		Condition: disabled
+	GrantConditionOnInfiltration@gensabotage:
+		Types: SpyInfiltrate
+		Condition: sabotaged
+		Duration: 750
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 0
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXSmall
+	ProvidesPrerequisite@generals_menu_china:
+		Prerequisite: generals_menu_china
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
+	TimedConditionBar@gensabotage:
+		Condition: sabotaged
+		Color: 0088FF
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3271,7 +3444,10 @@ china_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 		QueuedAudio: GenZHSilent
 		ReadyAudio: GenZHSilent
 	AirstrikePower@EMP:
+		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
+		Icons:
+			1: generals_cameo_ssemp
 	AirstrikePower@carpet:
 		SelectTargetSpeechNotification: GenZHSilent
 	AirstrikePower@cluster:
@@ -3310,8 +3486,21 @@ china_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotag.aud
+		Sound: isabotab.aud
+		Volume: 1.1
 	GrantExternalConditionPower@Frenzy:
+		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
+		Icons:
+			1: generals_cameo_snfrenzy01
+			2: generals_cameo_snfrenzy02
+			3: generals_cameo_snfrenzy03
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 100
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	ParatroopersPower@gentankdrop1:
 		SelectTargetSpeechNotification: GenZHSilent
@@ -3320,13 +3509,28 @@ china_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 	ParatroopersPower@gentankdrop3:
 		SelectTargetSpeechNotification: GenZHSilent
 	ParatroopersPower@minigunnerdrop:
+		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
+		Icons:
+			1: generals_cameo_sacparatroopers3
 	ParatroopersPower@minigunnerdrop1:
+		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
+		Icons:
+			1: generals_cameo_sacparatroopers
 	ParatroopersPower@minigunnerdrop2:
+		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
+		Icons:
+			1: generals_cameo_sacparatroopers2
 	ParatroopersPower@tankdrop:
+		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
+		Icons:
+			1: generals_cameo_sstankdrop
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3348,7 +3552,10 @@ china_commandcenterleang:  # production slows on brown-out (ThingTemplate.cpp 15
 		QueuedAudio: GenZHSilent
 		ReadyAudio: GenZHSilent
 	AirstrikePower@EMP:
+		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
+		Icons:
+			1: generals_cameo_ssemp
 	AirstrikePower@carpet:
 		SelectTargetSpeechNotification: GenZHSilent
 	AirstrikePower@cluster:
@@ -3393,8 +3600,21 @@ china_commandcenterleang:  # production slows on brown-out (ThingTemplate.cpp 15
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotag.aud
+		Sound: isabotab.aud
+		Volume: 1.1
 	GrantExternalConditionPower@Frenzy:
+		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
+		Icons:
+			1: generals_cameo_snfrenzy01
+			2: generals_cameo_snfrenzy02
+			3: generals_cameo_snfrenzy03
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 100
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	ParatroopersPower@gentankdrop1:
 		SelectTargetSpeechNotification: GenZHSilent
@@ -3403,13 +3623,30 @@ china_commandcenterleang:  # production slows on brown-out (ThingTemplate.cpp 15
 	ParatroopersPower@gentankdrop3:
 		SelectTargetSpeechNotification: GenZHSilent
 	ParatroopersPower@minigunnerdrop:
+		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
+		Icons:
+			1: generals_cameo_sacparatroopers3
 	ParatroopersPower@minigunnerdrop1:
+		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
+		Icons:
+			1: generals_cameo_sacparatroopers
 	ParatroopersPower@minigunnerdrop2:
+		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
+		Icons:
+			1: generals_cameo_sacparatroopers2
 	ParatroopersPower@tankdrop:
+		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
+		Icons:
+			1: generals_cameo_sstankdrop
+	ProvidesPrerequisite@boss_sells_commandcenter:
+		Prerequisite: boss_sells_commandcenter
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3447,7 +3684,28 @@ china_leangairfield:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotaa.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	GrantCondition@gensabotage:
+		RequiresCondition: sabotaged
+		Condition: disabled
+	GrantConditionOnInfiltration@gensabotage:
+		Types: SpyInfiltrate
+		Condition: sabotaged
+		Duration: 750
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 0
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
+	TimedConditionBar@gensabotage:
+		Condition: sabotaged
+		Color: 0088FF
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3485,7 +3743,30 @@ china_leangbarracks:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotaa.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	GrantCondition@gensabotage:
+		RequiresCondition: sabotaged
+		Condition: disabled
+	GrantConditionOnInfiltration@gensabotage:
+		Types: SpyInfiltrate
+		Condition: sabotaged
+		Duration: 750
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 0
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXSmall
+	ProvidesPrerequisite@boss_sells_barracks:
+		Prerequisite: boss_sells_barracks
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
+	TimedConditionBar@gensabotage:
+		Condition: sabotaged
+		Color: 0088FF
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3526,7 +3807,28 @@ china_leangweaponsfactory:  # production slows on brown-out (ThingTemplate.cpp 1
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotaa.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	GrantCondition@gensabotage:
+		RequiresCondition: sabotaged
+		Condition: disabled
+	GrantConditionOnInfiltration@gensabotage:
+		Types: SpyInfiltrate
+		Condition: sabotaged
+		Duration: 750
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 0
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
+	TimedConditionBar@gensabotage:
+		Condition: sabotaged
+		Color: 0088FF
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3561,7 +3863,28 @@ china_weaponsfactory:  # production slows on brown-out (ThingTemplate.cpp 1563-1
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GeneralsSabotageSound:
+		AttackSound: isabotaa.aud
+		Sound: isabotab.aud
+		Volume: 1.1
+	GrantCondition@gensabotage:
+		RequiresCondition: sabotaged
+		Condition: disabled
+	GrantConditionOnInfiltration@gensabotage:
+		Types: SpyInfiltrate
+		Condition: sabotaged
+		Duration: 750
+	InfiltrateForSupportPowerReset:
+		Types: SpyInfiltrate
+		PlayerExperience: 0
+		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	Targetable@gensabotage:
+		TargetTypes: SpyInfiltrate
+		RequiresCondition: !untargetable
+	TimedConditionBar@gensabotage:
+		Condition: sabotaged
+		Color: 0088FF
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3619,7 +3942,19 @@ china_coldfusionreactor:
 		AttackSound: isabotaa.aud
 		Sound: isabotab.aud
 		Volume: 1.1
+	GrantConditionOnPrerequisite@minefield:
+		Condition: minefield
+		Prerequisites: china_upgrade_landmines
+	GrantConditionOnProduction@powerupgrade:
+		Actors: usa_controlrods_plug, boss_usa_controlrods_plug
 	Inherits@damagefx: ^GeneralsDamageFXSmall
+	LaysMinefield@minefield:
+		Mines: china_mine_minefield
+		RecreationInterval: 1600
+		RequiresCondition: minefield
+		Locations: 0, -1, 1, -1, -1, 0, 2, 0, -1, 1, 2, 1, -1, 2, 2, 2, 0, 3, 1, 3
+	ProvidesPrerequisite@boss_sells_powerplant:
+		Prerequisite: boss_sells_powerplant
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3627,6 +3962,11 @@ china_coldfusionreactor:
 china_leangnuclearsilo:
 	InfiltrateForSupportPowerReset:
 		InfiltratedNotification: BaseAttack
+	AmbientSound@doorclank:
+		SoundFiles: bneutrea.wav
+		Delay: 32
+		Interval: 100000
+		RequiresCondition: silo-door-open
 	AmbientSound@doorhiss:
 		SoundFiles: bneutlo2a.aud, bneutlo2b.aud, bneutlo2c.aud
 		Volume: 0.55
@@ -3671,6 +4011,8 @@ china_leangnuclearsilo:
 		StartSound: bneutlo1a.aud
 		StartVolume: 0.55
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	ProvidesPrerequisite@boss_sells_silo:
+		Prerequisite: boss_sells_silo
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3744,6 +4086,10 @@ china_nuclearreactor:
 		AttackSound: isabotaa.aud
 		Sound: isabotab.aud
 		Volume: 1.1
+	GrantConditionOnDeploy@overcharge:
+		DeployedCondition: overcharge
+		CanDeployOnRamps: true
+		Voice: Select
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
@@ -3752,6 +4098,11 @@ china_nuclearreactor:
 china_nuclearsilo:
 	InfiltrateForSupportPowerReset:
 		InfiltratedNotification: BaseAttack
+	AmbientSound@doorclank:
+		SoundFiles: bneutrea.wav
+		Delay: 32
+		Interval: 100000
+		RequiresCondition: silo-door-open
 	AmbientSound@doorhiss:
 		SoundFiles: bneutlo2a.aud, bneutlo2b.aud, bneutlo2c.aud
 		Volume: 0.55
@@ -3787,11 +4138,17 @@ china_nuclearsilo:
 		DetectedNotification: GenSWDetectedNuke
 		OwnLaunchNotification: NuclearWeaponLaunched
 		AllyLaunchNotification: GenSWAllyLaunchedNuke
+	GrantConditionOnPrerequisite@bosspick:
+		Condition: boss-picked
+		Prerequisites: china_branchpick_boss
 	GrantConditionWhileSupportPowerReady@doorhiss:
 		Condition: silo-door-open
 		StartSound: bneutlo1a.aud
 		StartVolume: 0.55
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	ProvidesPrerequisite@boss_sells_silo:
+		Prerequisite: boss_sells_silo
+		RequiresCondition: boss-picked
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3818,7 +4175,17 @@ china_particlecannon:
 		DetectedNotification: GenSWDetectedParticleCannon
 		OwnLaunchNotification: IonCannonCharging
 		AllyLaunchNotification: GenSWAllyLaunchedParticleCannon
+	GrantConditionOnPrerequisite@minefield:
+		Condition: minefield
+		Prerequisites: china_upgrade_landmines
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	LaysMinefield@minefield:
+		Mines: china_mine_minefield
+		RecreationInterval: 1600
+		RequiresCondition: minefield
+		Locations: 0, -1, 1, -1, 2, -1, 3, -1, 4, -1, -1, 0, 5, 0, -1, 1, 5, 1, -1, 2, 5, 2, 0, 3, 1, 3, 2, 3, 3, 3, 4, 3
+	ProvidesPrerequisite@boss_sells_particlecannon:
+		Prerequisite: boss_sells_particlecannon
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
@@ -3897,7 +4264,17 @@ china_scudstorm:
 		DetectedNotification: GenSWDetectedScudStorm
 		OwnLaunchNotification: GenScudStormLaunched
 		AllyLaunchNotification: GenSWAllyLaunchedScudStorm
+	GrantConditionOnPrerequisite@minefield:
+		Condition: minefield
+		Prerequisites: china_upgrade_landmines
 	Inherits@damagefx: ^GeneralsDamageFXMedium
+	LaysMinefield@minefield:
+		Mines: china_mine_minefield
+		RecreationInterval: 1600
+		RequiresCondition: minefield
+		Locations: 4, -1, 5, -1, 2, 0, 3, 0, 6, 0, 7, 0, 1, 1, 8, 1, 0, 2, 9, 2, 0, 3, 9, 3, 1, 4, 8, 4, 2, 5, 3, 5, 6, 5, 7, 5, 4, 6, 5, 6
+	ProvidesPrerequisite@boss_sells_scudstorm:
+		Prerequisite: boss_sells_scudstorm
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud

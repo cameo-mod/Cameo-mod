@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -23,7 +28,7 @@ namespace OpenRA.Mods.Generals.Traits
 {
 	public enum DoorCycleState { Closed, Opening, Open, Closing }
 
-	[Desc("Production behind a door, in the retail Generals order (A32, D122; retail ProductionUpdate DoorOpeningTime, DoorWaitOpenTime, DoorCloseTime):",
+	[Desc("Production behind a door, in the retail Generals order (retail ProductionUpdate DoorOpeningTime, DoorWaitOpenTime, DoorCloseTime):",
 		"a finished unit waits while the door opens, is created when the door is open, the door stays open WaitOpenTicks and then closes, and the next",
 		"unit starts out only after the door has closed. The queue keeps a finished item and retries every tick while Produce refuses (ProductionQueue.BuildUnit).")]
 	public class ProductionDoorCycleInfo : ProductionInfo
@@ -137,6 +142,7 @@ namespace OpenRA.Mods.Generals.Traits
 	public class WithProductionDoorCycleOverlayInfo : ConditionalTraitInfo, Requires<RenderSpritesInfo>, Requires<BodyOrientationInfo>, Requires<BuildingInfo>
 	{
 		[SequenceReference]
+		[Desc("Sequence of the door overlay.")]
 		public readonly string Sequence = "build-door";
 
 		[Desc("Added to the door's Z order (the default draws it at the top edge of the building, as WithProductionDoorOverlay does).")]

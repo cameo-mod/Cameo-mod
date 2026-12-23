@@ -23,6 +23,7 @@ namespace OpenRA.Mods.Generals.Traits
 	{
 		[FieldLoader.Require]
 		[GrantedConditionReference]
+		[Desc("Condition the actor has while it carries out the attack.")]
 		public readonly string ActiveCondition = null;
 
 		[FieldLoader.Require]
@@ -39,22 +40,30 @@ namespace OpenRA.Mods.Generals.Traits
 		public readonly string Type = null;
 
 		[VoiceReference]
+		[Desc("Voice phrase played when the order is given.")]
 		public readonly string Voice = "Action";
 
 		[CursorReference]
+		[Desc("Cursor of the deploy click that picks this attack.")]
 		public readonly string DeployCursor = "deploy";
 
 		[CursorReference]
+		[Desc("Cursor of the deploy click while the attack is not available.")]
 		public readonly string DeployBlockedCursor = "deploy-blocked";
 
 		[CursorReference]
+		[Desc("Cursor over a target the attack accepts.")]
 		public readonly string TargetCursor = "ability";
 
 		[CursorReference]
+		[Desc("Cursor over anything the attack does not accept.")]
 		public readonly string TargetBlockedCursor = "move-blocked";
 
+		[Desc("Color of the range circle shown while the target is picked.")]
 		public readonly Color CircleColor = Color.FromArgb(128, Color.LawnGreen);
+		[Desc("Color of the order's target line.")]
 		public readonly Color TargetLineColor = Color.Magenta;
+		[Desc("Whether a target in unexplored ground may be picked.")]
 		public readonly bool CanTargetShroud = true;
 
 		public override object Create(ActorInitializer init) => new GeneralsTargetedAttackAbility(init.Self, this);

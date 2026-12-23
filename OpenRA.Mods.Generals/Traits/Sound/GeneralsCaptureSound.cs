@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -11,11 +16,11 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	// 2026-12-11 (lead 04:52): the HijackDriver sound. Zero Hour plays AudioEvent HijackDriver at the vehicle when a Hijacker takes it (Voice.ini 3391-3400:
+	// The HijackDriver sound. Zero Hour plays AudioEvent HijackDriver at the vehicle when a Hijacker takes it (Voice.ini 3391-3400:
 	// Attack = ihijweaa, Sounds = ihijhia ihijhib ihijhic, Type world shrouded everyone; ConvertToHijackedVehicleCrateCollide.cpp 187). The engine's one capture sound trait, CaptureNotification,
 	// is a Speech notification to the two owners, not a sound at the vehicle, and the captor is disposed as the capture completes (CaptureActor.cs 120-134), so the sound has to sit on
 	// the captured actor: CaptureActor calls INotifyCapture.OnCapture on it. This trait plays StartSounds at once and Sounds Delay ticks later (the retail Attack clip, then the event's own list),
-	// only when the capture is of a type in CaptureTypes, and not while the actor is hidden by fog (retail "shrouded"). No engine or Cameo file changes; no other trait is touched.
+	// only when the capture is of a type in CaptureTypes, and not while the actor is hidden by fog (retail "shrouded").
 	[Desc("Plays a sound at the actor when it is captured by a capture of one of CaptureTypes: StartSounds at once, then one of Sounds after Delay ticks.")]
 	public class GeneralsCaptureSoundInfo : ConditionalTraitInfo
 	{
@@ -77,9 +82,10 @@ namespace OpenRA.Mods.Generals.Traits
 			return pending > 0 ? pending - 1 : pending;
 		}
 
+		// Only a viewer who can see the capture gets here, so the clip is rolled with the local generator: a draw from the synced one would desync the game.
 		void Play(Actor self, string[] sounds)
 		{
-			var clip = ChooseClip(sounds, sounds.Length > 0 ? self.World.SharedRandom.Next(sounds.Length) : 0);
+			var clip = ChooseClip(sounds, sounds.Length > 0 ? Game.CosmeticRandom.Next(sounds.Length) : 0);
 			if (clip != null)
 				Game.Sound.Play(SoundType.World, clip, self.CenterPosition, Info.Volume);
 		}

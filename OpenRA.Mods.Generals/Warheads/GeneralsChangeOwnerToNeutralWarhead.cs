@@ -1,15 +1,21 @@
 #region Copyright & License Information
 /*
- * Generals content pack module (Generals Update project). Copy of an upstream Cameo warhead with the Invalid-target guard
- * (G10 hold B, lead 2026-12-01 08:23, ruling (1)(b)): the Generals weapons use this copy; upstream's file goes back to the base text.
- *
- * Kell snipe change (2026-12-19, lead ruling 10:5x, option 1). Two options, both off by default so every other weapon behaves as before:
- *   UnloadPassengers: eject transport passengers before neutralizing the vehicle, so cargo ownership and disabled movement do not keep them inside.
- *     Retail evacuates them (TransportContain.cpp 645-657).
- *   KillPassengersOf: when the target has one of these target types, its passengers are taken out of the cargo and killed before the owner
- *     change (retail ActiveBody.cpp 389-440: a sniped combat bike's rider dies and the bike is left empty).
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
+
+// A copy of an upstream Cameo warhead with a guard against an invalid target.
+// The Generals weapons use this copy.
+// Two options, both off by default so every other weapon behaves as before:
+// UnloadPassengers: eject transport passengers before neutralizing the vehicle, so cargo ownership and disabled movement do not keep them inside.
+// Retail evacuates them (TransportContain.cpp 645-657).
+// KillPassengersOf: when the target has one of these target types, its passengers are taken out of the cargo and killed before the owner
+// change (retail ActiveBody.cpp 389-440: a sniped combat bike's rider dies and the bike is left empty).
 
 using System.Linq;
 using OpenRA.GameRules;
@@ -26,6 +32,7 @@ namespace OpenRA.Mods.Generals.Warheads
 		[Desc("Faction to change to.")]
 		public readonly string Owner = "Neutral";
 
+		[Desc("Radius around the impact that is searched when the impact has no actor target.")]
 		public readonly WDist Range = WDist.FromCells(1);
 
 		[Desc("Evacuate transport passengers under their original owner before neutralizing the vehicle.")]

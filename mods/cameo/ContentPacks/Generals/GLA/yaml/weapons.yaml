@@ -2218,6 +2218,7 @@ gla_rebelak47:	# stock GLARebelMachineGun
 
 gla_rebelak47garrison:	# stock (child of a changed weapon: removal only)
 	-Warhead@Bullet_Light:
+	ValidTargets: Ground, Water
 
 gla_rocketbuggymissilesexplosive_gen:	# stock BuggyRocketREDWeapon
 	Inherits: gla_rocketbuggymissilesexplosive
@@ -2288,6 +2289,9 @@ gla_technicalmg_gen:	# stock TechnicalMachineGunWeapon
 			Flak: 100
 			None: 100
 			Wood: 10
+	ValidTargets: Ground, Water
+	Warhead@Effect:
+		ValidTargets: Ground, Ship
 
 gla_technicalmissile_gen:	# stock TechnicalRPGWeapon
 	Inherits: gla_technicalmissile
@@ -2307,6 +2311,7 @@ gla_technicalmissile_gen:	# stock TechnicalRPGWeapon
 			Flak: 100
 			None: 100
 			Wood: 100
+		ValidTargets: Ground
 
 gla_technicalshell_gen:	# stock TechnicalCannonWeapon
 	Inherits: gla_technicalshell
@@ -3121,6 +3126,7 @@ gla_technicalhuskcluster_gendeath0:
 
 gla_technicalmissile_gen:
 	Warhead@Glow: GeneralsGlowImpact
+	ValidTargets: Ground
 
 gla_technicalshell_gen:
 	Warhead@Glow: GeneralsGlowImpact
@@ -3136,14 +3142,20 @@ gla_terroristexplosive2_genwh:
 gla_toxinbomb_genwh:
 	Inherits: GLToxinBomb
 	Warhead@Glow: GeneralsGlowImpact
+	Warhead@Effect: CreateEffect
+		ImpactSounds: santexpl.wav
 
 gla_toxinbombblue_genwh:
 	Inherits: GLToxinBombBlue
 	Warhead@Glow: GeneralsGlowImpact
+	Warhead@Effect: CreateEffect
+		ImpactSounds: santexpl.wav
 
 gla_toxinbombpurple_genwh:
 	Inherits: GLToxinBombPurple
 	Warhead@Glow: GeneralsGlowImpact
+	Warhead@Effect: CreateEffect
+		ImpactSounds: santexpl.wav
 
 gla_twinmaraudershell:
 	Warhead@Glow: GeneralsGlowImpact
@@ -3600,6 +3612,7 @@ gla_rebelak47:  # stock GLARebelMachineGun SMALL_ARMS
 			GenTruckArmor_Heavy: 200
 			GenTruckArmor_Light: 100
 			GenTruckArmor_Medium: 200
+	ValidTargets: Ground, Water
 
 gla_rebeltoxin_genarm:  # stock GLARebelMachineGun SMALL_ARMS
 	Inherits: gla_rebel_toxin
@@ -3707,6 +3720,10 @@ gla_rocketbuggymissiles:  # stock BuggyRocketWeapon EXPLOSION
 			GenTruckArmor_Heavy: 100
 			GenTruckArmor_Light: 100
 			GenTruckArmor_Medium: 100
+	Warhead@3Eff: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
+	Warhead@4EffAir: CreateEffect
+		ImpactSounds: gexpifva.wav, gexpifvb.wav, gexpifvc.wav
 
 gla_rocketbuggymissilestoxin:  # stock BuggyRocketWeaponUpgraded EXPLOSION
 	Warhead@1Dam:
@@ -4071,6 +4088,9 @@ gla_tunnelweap_genarm:  # stock TunnelNetworkGun SMALL_ARMS
 			GenTruckArmor_Light: 100
 			GenTruckArmor_Medium: 143
 	Report: vhumweaa.wav, vhumweab.wav, vhumweac.wav, vhumwead.wav
+	ValidTargets: Ground, Water
+	Warhead@Effect:
+		ValidTargets: Ground, Ship
 
 gla_twinmaraudershell:  # stock MarauderTankGunUpgradeTwo ARMOR_PIERCING
 	Warhead@1Dam:
@@ -4294,6 +4314,8 @@ gla_angrymobmolotov:
 		Versus:
 			None: 100
 			Heavy: 100
+	Warhead@Effect: CreateEffect
+		ImpactSounds: gexpmola.wav, gexpmolb.wav, gexpmolc.wav, gexpmold.wav, gexpmole.wav, gexpmolf.wav
 
 gla_angrymobak47:
 	Burst: 2
@@ -4305,6 +4327,7 @@ gla_angrymobak47:
 		Versus:
 			None: 100
 			Heavy: 100
+	ValidTargets: Ground, Water
 
 gla_angrymobpistol:
 	Burst: 8
@@ -6071,3 +6094,6 @@ GLSneakAttackTunnelDummy:
 	ReloadDelay: 30
 	Warhead@1Dam:
 		Damage: 1
+	ValidTargets: Ground, Water
+	Warhead@Effect:
+		ValidTargets: Ground, Ship

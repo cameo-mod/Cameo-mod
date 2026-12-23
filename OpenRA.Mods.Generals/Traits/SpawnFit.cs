@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -16,10 +21,10 @@ using OpenRA.Mods.Generals.Warheads;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	[Desc("A48 (K, A46/A47): a vehicle made at a factory is placed at the exit's spawn point by its own drawn body, not by its actor origin: the drawn body's centroid lands on the",
+	[Desc("A vehicle made at a factory is placed at the exit's spawn point by its own drawn body, not by its actor origin: the drawn body's centroid lands on the",
 		"spawn point (the engine has one SpawnOffset per Exit and puts the actor origin there), and a body longer than ReferenceLength sits deeper by half the difference so its nose",
 		"stays where a reference vehicle's nose is. Only a unit created by a factory exit is moved (it carries the exit's creation delay and rally point inits).",
-		"Length and the centroid come from tools/measure-spawn-cover.py (drawn pixels at the unit's own scale, world units, 1024 a cell).")]
+		"Length and the centroid are measured from the art (drawn pixels at the unit's own scale, world units, 1024 a cell).")]
 	public class SpawnFitInfo : TraitInfo
 	{
 		[Desc("Length of the drawn body along the unit's nose, in world units.")]

@@ -369,11 +369,11 @@ china_troopcrawler_husk:  # stock ChinaVehicleTroopCrawlerDeadHull, 288 ticks
 
 china_helixnukebomb_plug:
 	Tooltip:
-		Name: Nuclear Bomb
+		Name: Nuke Bomb
 	Buildable:
 		BuildPaletteOrder: 10
 		Queue: Helix.CHINA, AssaultHelix.CHINA
-		Description: Allows dropping nuclear bombs.
+		Description: Enables this Helix to drop nuke bombs.
 		Prerequisites: ~china_nukegeneral
 		Icon: nukebombicon
 		ReadyAudio: GenUpgradeHelixNukeBomb
@@ -421,6 +421,10 @@ china_leangmig:
 		Image: china_mig
 	Rearmable:
 		RearmActors: dummy_dock, td_gdi_helipad, td_nod_helipad, ra1_allies_helipad, ra1_soviets_airfield, ra1_soviets_largesovietairfield, japan_japaneseairfield, ixian_launchpad, ra2_allies_airforcecommandhq, ra2_soviets_airfield, asianalliance_airforcecommand, steelconsortium_consortiumairpad, latinsyndicate_airstation, naxis_airfield, tkm_airpad, ts_gdi_helipad, forgotten_helipad, ts_nod_helipad, cabal_helipad, usa_airfield, china_airfield, china_leangairfield
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
 
 china_leangoverlordtank:
 	Inherits: china_overlordtank
@@ -433,6 +437,12 @@ china_leangoverlordtank:
 		Image: china_overlordtank
 	Targetable@DRIVERKILL:
 		RequiresCondition: !driver-dead && !untargetable
+	GrantConditionOnPrerequisite@usa_upgrade_compositearmor:
+		Condition: usa_upgrade_compositearmor
+		Prerequisites: usa_upgrade_compositearmor
+	DamageMultiplier@usa_upgrade_compositearmor:
+		Modifier: 80
+		RequiresCondition: usa_upgrade_compositearmor
 
 china_leangpatriot:
 	Inherits: usa_patriotdefensesystem
@@ -443,6 +453,14 @@ china_leangpatriot:
 	RenderSprites:
 		PlayerPalette: generals
 		Image: usa_patriotdefensesystem
+	GrantConditionOnPrerequisite@minefield:
+		Condition: minefield
+		Prerequisites: china_upgrade_landmines
+	LaysMinefield@minefield:
+		Mines: china_mine_minefield
+		RecreationInterval: 1600
+		RequiresCondition: minefield
+		Locations: 0, -1, -1, 0, 1, 0, 0, 1
 
 china_leangranger:
 	Inherits: usa_ranger
@@ -471,6 +489,10 @@ china_leangraptor:
 		Voice: Eject
 	GeneralsEjectPilot@vet3:
 		Voice: Eject
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
 
 china_leangsentrydrone:
 	Inherits: usa_sentrydrone
@@ -491,6 +513,14 @@ china_leangtunnelnetwork:
 	RenderSprites:
 		PlayerPalette: generals
 		Image: gla_tunnelnetwork
+	GrantConditionOnPrerequisite@minefield:
+		Condition: minefield
+		Prerequisites: china_upgrade_landmines
+	LaysMinefield@minefield:
+		Mines: china_mine_minefield
+		RecreationInterval: 1600
+		RequiresCondition: minefield
+		Locations: 0, -1, 1, -1, -1, 0, 2, 0, -1, 1, 2, 1, 0, 2, 1, 2
 
 china_promotion_leangcashbounty1:
 	Inherits: gla_promotion_cashbounty1
@@ -498,7 +528,10 @@ china_promotion_leangcashbounty1:
 		ForceIconLocation: true
 		BuildPaletteOrder: 20
 		Queue: Promotions
-		Prerequisites: ~!gla_promotion_cashbounty1, rank3, rank1, ~china_commandcenterleang
+		Prerequisites: !gla_promotion_cashbounty1, rank3, rank1, ~china_commandcenterleang
+	ProvidesPrerequisite@own:
+	PromotionPalette:
+		Column: 2
 
 china_promotion_leangcashbounty2:
 	Inherits: gla_promotion_cashbounty2
@@ -506,7 +539,10 @@ china_promotion_leangcashbounty2:
 		ForceIconLocation: true
 		BuildPaletteOrder: 23
 		Queue: Promotions
-		Prerequisites: ~gla_promotion_cashbounty1, ~!gla_promotion_cashbounty2, rank3, rank1, ~china_commandcenterleang
+		Prerequisites: gla_promotion_cashbounty1, !gla_promotion_cashbounty2, rank3, rank1, ~china_commandcenterleang
+	ProvidesPrerequisite@own:
+	PromotionPalette:
+		Column: 2
 
 china_promotion_leangcashbounty3:
 	Inherits: gla_promotion_cashbounty
@@ -514,12 +550,18 @@ china_promotion_leangcashbounty3:
 		ForceIconLocation: true
 		BuildPaletteOrder: 26
 		Queue: Promotions
-		Prerequisites: ~gla_promotion_cashbounty2, ~!gla_promotion_cashbounty, rank3, rank1, ~china_commandcenterleang
+		Prerequisites: gla_promotion_cashbounty2, !gla_promotion_cashbounty, rank3, rank1, ~china_commandcenterleang
+	ProvidesPrerequisite@own:
+	Tooltip:
+		Name: Cash Bounty 3
+	PromotionPalette:
+		Column: 2
 
 china_promotion_leangsneakattack:
 	Inherits: china_promotion_sneakattack
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 39
+		BuildPaletteOrder: 43
 		Queue: Promotions
 		Prerequisites: !gla_promotion_sneakattack, rank5, rank1, ~china_commandcenterleang
+	ProvidesPrerequisite@own:

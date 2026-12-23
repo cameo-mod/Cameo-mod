@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -12,7 +17,7 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	// A154 (2026-12-10; lead's order "power up/down, stock decides which buildings"). Zero Hour plays
+	// Zero Hour plays
 	// BuildingDisabled (gpowerdn) when a structure or vehicle goes from not disabled to disabled by low power, EMP, subdual or a
 	// hack, and BuildingEnabled (gpowerup) when the last of those ends, timed ones included (Object.cpp 2085-2115, 2252-2273,
 	// 2341-2355; MiscAudio.ini 20-23; SoundEffects.ini 4020-4037, "world shrouded everyone"). Low power takes down only
@@ -33,9 +38,13 @@ namespace OpenRA.Mods.Generals.Traits
 			"on an actor that is not KINDOF_POWERED in Zero Hour. Unset: Condition is used at every power level.")]
 		public readonly BooleanExpression BrownOutCondition = null;
 
+		[Desc("Clips played when the actor becomes disabled, one chosen at random.")]
 		public readonly ImmutableArray<string> DownSounds = ImmutableArray<string>.Empty;
+		[Desc("Clips played when the actor stops being disabled, one chosen at random.")]
 		public readonly ImmutableArray<string> UpSounds = ImmutableArray<string>.Empty;
+		[Desc("Volume of DownSounds, 1 being the clip's own.")]
 		public readonly float DownVolume = 1f;
+		[Desc("Volume of UpSounds, 1 being the clip's own.")]
 		public readonly float UpVolume = 0.9f;
 
 		public override object Create(ActorInitializer init) { return new GeneralsDisabledSound(this); }

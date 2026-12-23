@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Generals content pack module (Generals Update project).
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -11,7 +16,7 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	[Desc("Stock Generals PoisonedBehavior (GameLogic/Object/Behavior/PoisonedBehavior.cpp; poison sweep, lead 2026-12-01). A hit carrying one of",
+	[Desc("Stock Generals PoisonedBehavior (GameLogic/Object/Behavior/PoisonedBehavior.cpp). A hit carrying one of",
 		"PoisonDamageTypes poisons the actor: the damage that hit actually dealt (after armour, cpp 165) is taken again every Interval ticks until",
 		"Duration ticks after the LAST poison hit (cpp 167). A new poison hit replaces the amount and restarts the duration, but does not push back a",
 		"running tick (cpp 170-173). The first repeat lands Interval ticks after the hit. Repeats are unresistable (cpp 125): they carry RepeatDamageTypes",

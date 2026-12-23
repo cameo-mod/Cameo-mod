@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -10,7 +15,7 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	// A154 (2026-12-10; lead's go). Zero Hour SpecialPowerSpyDrone: InitiateAtLocationSound = SpyDroneCreate (SpecialPower.ini 329),
+	// Zero Hour SpecialPowerSpyDrone: InitiateAtLocationSound = SpyDroneCreate (SpecialPower.ini 329),
 	// SoundEffects.ini 855-865: Sounds vdr2crea vdr2creb, Control random, Volume 75, Type world player (at the target spot, heard by the owner).
 	// The engine's SupportPower plays one LaunchSound or IncomingSound, not at the target, and INotifySupportPower.Activated does not carry the target.
 	// Support power orders go to the player actor, so SupportPowerOrderMemory (on the Player) keeps the last one, and SoundAtSupportPowerTarget (on the
@@ -43,9 +48,11 @@ namespace OpenRA.Mods.Generals.Traits
 	public class SoundAtSupportPowerTargetInfo : TraitInfo
 	{
 		[FieldLoader.Require]
+		[Desc("OrderName of the support power whose target the sound plays at.")]
 		public readonly string OrderName = null;
 
 		[FieldLoader.Require]
+		[Desc("Clips played at the target, one chosen at random.")]
 		public readonly string[] Sounds = Array.Empty<string>();
 
 		public override object Create(ActorInitializer init) { return new SoundAtSupportPowerTarget(this); }

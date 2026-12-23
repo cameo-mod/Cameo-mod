@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -15,7 +20,7 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	[Desc("One-mask helicopter shadow (2026-12-01; scope roster/data/a108/one-mask-shadow-scope.md). Stock Generals draws a helicopter's shadow as one",
+	[Desc("One-mask helicopter shadow. Stock Generals draws a helicopter's shadow as one",
 		"stencil volume (body, rotor disc and blades at ONE darkness, W3DVolumetricShadow.cpp); WithShadow draws one copy per sprite layer, which stack.",
 		"This trait draws a single baked silhouette sequence (body + disc + blades, rendered from the stock model per facing) at the ground point below the",
 		"actor, tinted to ShadowColor, as a decoration (tint overlays and the target flash leave it alone). A cloaked actor's shadow follows its Cloak:",
@@ -30,8 +35,10 @@ namespace OpenRA.Mods.Generals.Traits
 		public readonly string Sequence = "shadow";
 
 		[PaletteReference(nameof(IsPlayerPalette))]
+		[Desc("Palette the shadow sprite is drawn with.")]
 		public readonly string Palette = "generals";
 
+		[Desc("Whether the palette name takes the owner's name as a suffix.")]
 		public readonly bool IsPlayerPalette = true;
 
 		[Desc("Shadow colour and darkness (WithShadow's default).")]

@@ -75,7 +75,7 @@ usa_upgrade_compositearmor:
 		BuildPaletteOrder: 200
 		Queue: Research
 		Description: actor_usa_upgrade_compositearmor.description
-		Prerequisites: ~!usa_upgrade_compositearmor, ~usa_commandcenter
+		Prerequisites: ~!usa_upgrade_compositearmor, ~usa_commandcenter, ~!usa_superweaponsgeneral, ~!usa_airforcegeneral
 	Valued:
 		Cost: 2000
 	RenderSprites:
@@ -129,13 +129,11 @@ usa_doctrine_bombardmentbattleplan:
 		BuildPaletteOrder: 10
 		Queue: Research
 		Description: actor_usa_doctrine_bombardmentbattleplan.description
-		Prerequisites: ~!usabombardmentc, ~!usasearchndestroyc, ~!usaholdthelinec, ~usa_strategycenter
-		BuildDuration: 250
+		Prerequisites: !usabombardmentc, ~usa_strategycenter
+		BuildDuration: 1
 		BuildDurationModifier: 100
 	RenderSprites:
 		Image: usa_bombardement
-	ProvidesPrerequisite:
-		Prerequisite: usabombardmentc
 
 usa_doctrine_searchanddestroybattleplan:
 	Inherits: ^UpgradeTemplate
@@ -145,15 +143,13 @@ usa_doctrine_searchanddestroybattleplan:
 		ReadyAudio: BattlePlanSearchAndDestroy
 		ReadyTextNotification: Search and Destroy battle plan active.
 		BuildPaletteOrder: 10
-		BuildDuration: 250
+		BuildDuration: 1
 		BuildDurationModifier: 100
 		Queue: Research
 		Description: actor_usa_doctrine_searchanddestroybattleplan.description
-		Prerequisites: ~!usabombardmentc, ~!usasearchndestroyc, ~!usaholdthelinec, ~usa_strategycenter
+		Prerequisites: !usasearchndestroyc, ~usa_strategycenter
 	RenderSprites:
 		Image: usa_searchanddestroy
-	ProvidesPrerequisite:
-		Prerequisite: usasearchndestroyc
 
 usa_doctrine_holdthelinebattleplan:
 	Inherits: ^UpgradeTemplate
@@ -164,14 +160,12 @@ usa_doctrine_holdthelinebattleplan:
 		ReadyTextNotification: Hold the Line battle plan active.
 		BuildPaletteOrder: 10
 		Queue: Research
-		BuildDuration: 250
+		BuildDuration: 1
 		BuildDurationModifier: 100
 		Description: actor_usa_doctrine_holdthelinebattleplan.description
-		Prerequisites: ~!usabombardmentc, ~!usasearchndestroyc, ~!usaholdthelinec, ~usa_strategycenter
+		Prerequisites: !usaholdthelinec, ~usa_strategycenter
 	RenderSprites:
 		Image: usa_doctrine_holdthelinebattleplan
-	ProvidesPrerequisite:
-		Prerequisite: usaholdthelinec
 
 usa_upgrade_bunkerbusters:
 	Inherits: ^UpgradeTemplate
@@ -702,3 +696,12 @@ usa_upgrade_bunkerbusters:
 usa_upgrade_chemicalsuit:
 	Buildable:
 		ReadyAudio: GenUpgradeAmericaChemicalSuits
+
+usa_doctrine_bombardmentbattleplan:
+	-ProvidesPrerequisite:
+
+usa_doctrine_holdthelinebattleplan:
+	-ProvidesPrerequisite:
+
+usa_doctrine_searchanddestroybattleplan:
+	-ProvidesPrerequisite:

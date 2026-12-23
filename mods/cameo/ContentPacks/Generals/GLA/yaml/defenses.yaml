@@ -155,6 +155,7 @@ gla_toxinnetwork:
 	Buildable:
 		BuildPaletteOrder: 60
 		Prerequisites: gla_barracks, ~glaselected, ~gla_toxingeneral   # A154 parity c (tools/set-generals-parity-a154c.py, 2026-12-11): was ~disabled #gla_barracks, ~techlevel.low, ~glaselected, ~gla_toxingeneral
+		Icon: generals_cameo_sutoxictunnel
 	Armament@PRIMARY:
 		Weapon: gla_tunneltoxinweapon
 		LocalOffset: 446, 0, 694
@@ -227,7 +228,7 @@ gla_demotrap:
 		Weapon: GLAnthraxBlue
 		EmptyWeapon: GLAnthraxBlue
 		DamageSource: Killer
-		RequiresCondition: gla_toxingeneral && !chronobeamed
+		RequiresCondition: gla_toxingeneral && !chronobeamed && !gla_upgrade_anthraxgamma
 	RequiresBuildableArea:
 		AreaTypes: building
 		Adjacent: 9
@@ -505,6 +506,9 @@ gla_tunnelnetwork:  # stock StructureArmor
 		Type: GenStructureArmor_Heavy
 	Armament@PRIMARY:
 		Weapon: gla_tunnelweap_genarm
+	FirepowerMultiplier@gla_upgrade_anthraxgamma:
+		Modifier: 125
+		RequiresCondition: gla_upgrade_anthraxgamma
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -516,6 +520,9 @@ gla_tunnelnetwork:  # stock StructureArmor
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GrantConditionOnPrerequisite@anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
 	Inherits@damagefx: ^GeneralsDamageFXSmall
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
@@ -532,6 +539,11 @@ gla_demotrap:
 		RequiresCondition: !chronobeamed
 	CaptureNotification:
 		Notification: GenZHSilent
+	FireWarheadsOnDeath@antraxgamma1:
+		Weapon: GLAnthraxPurple
+		EmptyWeapon: GLAnthraxPurple
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && !chronobeamed && gla_upgrade_anthraxgamma
 	FireWarheadsOnDeath@exsnd_DemoTrapExplosion:
 		Weapon: RetailDeath_DemoTrapExplosion_Delayed
 		EmptyWeapon: RetailDeath_DemoTrapExplosion_Delayed
@@ -548,6 +560,9 @@ gla_demotrap:
 		DecaySounds: gconlo3a.wav
 		Volume: 0.5
 		RequiresCondition: build-incomplete
+	GrantConditionOnPrerequisite@anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
 	Inherits@damagefx: ^GeneralsDamageFXTiny
 	ToggleConditionOnOrder@detonate:
 		OrderName: GeneralsDetonate
@@ -556,3 +571,10 @@ gla_demotrap:
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+
+gla_demotrap:
+	-GrantConditionOnDamageState@ONFIRE:
+	-GrantConditionOnDamageState@UNCLOAK:
+	-GrantTimedCondition@CriticalFire:
+	-SmokeParticleEmitter@CriticalFire:
+	-WithIdleOverlay@CriticalFire:

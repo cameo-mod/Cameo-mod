@@ -2202,7 +2202,9 @@
      "gla_barracks",
      "gla_palace",
      "gla_promotion_hijacker",
-     "~glaselected"
+     "~glaselected",
+     "~!gla_toxingeneral",
+     "~!gla_demolitiongeneral"
     ],
     "queue": [
      "Infantry",
@@ -3987,8 +3989,8 @@
     },
     "name": "actor_gla_promotion_cashbounty.name",
     "prerequisites": [
-     "~gla_promotion_cashbounty2",
-     "~!gla_promotion_cashbounty",
+     "gla_promotion_cashbounty2",
+     "!gla_promotion_cashbounty",
      "rank3",
      "rank1",
      "~gla_side"
@@ -4012,7 +4014,7 @@
     },
     "name": "actor_gla_promotion_cashbounty1.name",
     "prerequisites": [
-     "~!gla_promotion_cashbounty1",
+     "!gla_promotion_cashbounty1",
      "rank3",
      "rank1",
      "~gla_side"
@@ -4036,8 +4038,8 @@
     },
     "name": "actor_gla_promotion_cashbounty2.name",
     "prerequisites": [
-     "~gla_promotion_cashbounty1",
-     "~!gla_promotion_cashbounty2",
+     "gla_promotion_cashbounty1",
+     "!gla_promotion_cashbounty2",
      "rank3",
      "rank1",
      "~gla_side"
@@ -4090,7 +4092,9 @@
      "!gla_promotion_hijacker",
      "rank3",
      "rank1",
-     "~glaselected"
+     "~glaselected",
+     "~!gla_toxingeneral",
+     "~!gla_demolitiongeneral"
     ],
     "queue": [
      "Promotions"
@@ -4113,7 +4117,8 @@
     "prerequisites": [
      "!gla_promotion_maraudertank",
      "~glmarauderprereq",
-     "rank1"
+     "rank1",
+     "~!gla_stealthgeneral"
     ],
     "queue": [
      "Promotions"
@@ -4134,8 +4139,8 @@
     },
     "name": "actor_gla_promotion_rebelambush.name",
     "prerequisites": [
-     "~gla_promotion_rebelambush2",
-     "~!gla_promotion_rebelambush",
+     "gla_promotion_rebelambush2",
+     "!gla_promotion_rebelambush",
      "rank3",
      "rank1",
      "~gla_side"
@@ -4159,7 +4164,7 @@
     },
     "name": "actor_gla_promotion_rebelambush1.name",
     "prerequisites": [
-     "~!gla_promotion_rebelambush1",
+     "!gla_promotion_rebelambush1",
      "rank3",
      "rank1",
      "~gla_side"
@@ -4183,8 +4188,8 @@
     },
     "name": "actor_gla_promotion_rebelambush2.name",
     "prerequisites": [
-     "~gla_promotion_rebelambush1",
-     "~!gla_promotion_rebelambush2",
+     "gla_promotion_rebelambush1",
+     "!gla_promotion_rebelambush2",
      "rank3",
      "rank1",
      "~gla_side"
@@ -4210,7 +4215,8 @@
     "prerequisites": [
      "!gla_promotion_scudlauncher",
      "rank1",
-     "~normalscudlauncher"
+     "~normalscudlauncher",
+     "~!gla_stealthgeneral"
     ],
     "queue": [
      "Promotions"
@@ -4714,7 +4720,8 @@
     "name": "actor_gla_upgrade_anthraxbeta.name",
     "prerequisites": [
      "~!gla_upgrade_anthraxbeta",
-     "~gla_commandcenter"
+     "~gla_commandcenter",
+     "~!gla_demolitiongeneral"
     ],
     "queue": [
      "Research"
@@ -4871,7 +4878,9 @@
     "name": "actor_gla_upgrade_camonetting.name",
     "prerequisites": [
      "~!gla_upgrade_camonetting",
-     "~upcamonettingprereq"
+     "~upcamonettingprereq",
+     "~!gla_toxingeneral",
+     "~!gla_demolitiongeneral"
     ],
     "queue": [
      "Research"
@@ -4984,36 +4993,6 @@
      "Research"
     ]
    },
-   "gla_upgrade_ksvkantimaterielrifle": {
-    "build_duration": {
-     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/upgrades.yaml#Buildable.BuildDuration",
-     "v": "1500"
-    },
-    "build_limit": {
-     "src": "inherited",
-     "v": "1"
-    },
-    "buildable": true,
-    "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/upgrades.yaml#Valued.Cost",
-     "v": "1500"
-    },
-    "design": {
-     "class_anchor": null,
-     "special": null,
-     "subtype": "Upgrade",
-     "tech_tier": null,
-     "unit_class": null
-    },
-    "name": "actor_gla_upgrade_ksvkantimaterielrifle.name",
-    "prerequisites": [
-     "~!gla_upgrade_ksvkantimaterielrifle",
-     "~gla_commandcenter"
-    ],
-    "queue": [
-     "Research"
-    ]
-   },
    "gla_upgrade_radarvanscan": {
     "build_limit": {
      "src": "inherited",
@@ -5114,7 +5093,8 @@
     "prerequisites": [
      "~!gla_upgrade_toxinshells",
      "~!gla_stealthgeneral",
-     "~gla_commandcenter"
+     "~gla_commandcenter",
+     "~!gla_demolitiongeneral"
     ],
     "queue": [
      "Research"
@@ -5808,7 +5788,7 @@
     "name": "actor_gla_combatcycle_terror.name",
     "prerequisites": [
      "gla_weaponsdealer",
-     "~gla_demolitiongeneral"
+     "~gla_terrorbikeprereq"
     ],
     "queue": [
      "Vehicle",
@@ -6855,7 +6835,8 @@
     "prerequisites": [
      "gla_weaponsdealer",
      "gla_promotion_maraudertank",
-     "~glmarauderprereq"
+     "~glmarauderprereq",
+     "~!gla_stealthgeneral"
     ],
     "queue": [
      "Vehicle",
@@ -8001,7 +7982,8 @@
     "name": "actor_gla_scorpiontank.name",
     "prerequisites": [
      "gla_weaponsdealer",
-     "~glscorpionprereq"
+     "~glscorpionprereq",
+     "~!gla_stealthgeneral"
     ],
     "queue": [
      "Vehicle",
@@ -8085,7 +8067,8 @@
      "gla_palace",
      "~!gla_demolitiongeneral",
      "~!gla_toxingeneral",
-     "~normalscudlauncher"
+     "~normalscudlauncher",
+     "~!gla_stealthgeneral"
     ],
     "queue": [
      "Vehicle",
@@ -8169,7 +8152,8 @@
      "gla_palace",
      "~gla_demolitiongeneral",
      "~!gla_toxingeneral",
-     "~normalscudlauncher"
+     "~normalscudlauncher",
+     "~!gla_stealthgeneral"
     ],
     "queue": [
      "Vehicle",
@@ -8258,7 +8242,8 @@
      "gla_palace",
      "~!gla_demolitiongeneral",
      "~gla_toxingeneral",
-     "~normalscudlauncher"
+     "~normalscudlauncher",
+     "~!gla_stealthgeneral"
     ],
     "queue": [
      "Vehicle",
@@ -8465,6 +8450,9 @@
      "unit_class": null
     },
     "name": "actor_gla_toxinexplosive_plug.name",
+    "prerequisites": [
+     "~!gla_demolitiongeneral"
+    ],
     "queue": [
      "Bombtruck.GLA"
     ]
@@ -8573,6 +8561,7 @@
       "design_weapon_class": null,
       "extraction_note": "no_damage_warheads",
       "pricing": false,
+      "range": "1536",
       "reloaddelay": "40",
       "slot": "Armament@ContaminateButton",
       "versus_templates": [
@@ -8589,6 +8578,7 @@
       "design_weapon_class": null,
       "extraction_note": "no_damage_warheads",
       "pricing": false,
+      "range": "1536",
       "reloaddelay": "40",
       "slot": "Armament@ContaminateButtonBeta",
       "versus_templates": [
@@ -8605,6 +8595,7 @@
       "design_weapon_class": null,
       "extraction_note": "no_damage_warheads",
       "pricing": false,
+      "range": "1536",
       "reloaddelay": "40",
       "slot": "Armament@ContaminateButtonGamma",
       "versus_templates": [
@@ -8699,7 +8690,8 @@
     "prerequisites": [
      "~!gla_upgrade_boobytraps",
      "~!gla_toxingeneral",
-     "~gla_commandcenter"
+     "~gla_commandcenter",
+     "~!gla_stealthgeneral"
     ],
     "queue": [
      "Infantry",
@@ -8730,7 +8722,8 @@
     "name": "actor_gla_upgrade_capturebuilding.name",
     "prerequisites": [
      "gla_barracks",
-     "~!gla_upgrade_capturebuilding"
+     "~!gla_upgrade_capturebuilding",
+     "~generals_menu_gla"
     ],
     "queue": [
      "Infantry",

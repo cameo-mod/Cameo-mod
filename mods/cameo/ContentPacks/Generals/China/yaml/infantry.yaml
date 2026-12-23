@@ -15,7 +15,7 @@ china_redguard:
 		BuildPaletteOrder: 20
 		Queue: Infantry, RAInfantry
 		Description: actor_china_redguard.description
-		Prerequisites: barracks, ~chselected
+		Prerequisites: barracks, ~chselected, ~!china_infantrygeneral
 	Valued:
 		Cost: 300
 	Tooltip:
@@ -63,24 +63,6 @@ china_redguard:
 			800: rank-veteran
 			1600: rank-veteran
 		LevelUpNotification: LevelUpRA2
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	WithParachute:
 		# parachute palette by tools/fix-parachute-palette.py
 		Palette: raplayer_generals_drop
@@ -114,9 +96,10 @@ china_minigunner:
 		MuzzleSequence: muzzle
 	WithMuzzleOverlay:
 	ProducibleWithLevel:
-		InitialLevels: 4
+		InitialLevels: 2
+		Prerequisites: china_promotion_redguardtraining
 	ProducibleWithLevel@2:
-		Prerequisites: china_infantrygeneral
+		Prerequisites: china_infantrygeneral, !china_promotion_redguardtraining
 		InitialLevels: 1
 	GeneralsHealth:
 		HP: 10000
@@ -137,24 +120,6 @@ china_minigunner:
 		LevelUpNotification: LevelUpRA2
 	RenderSprites:
 		PlayerPalette: generals
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	WithParachute:
 		# parachute palette by tools/fix-parachute-palette.py
 		Palette: raplayer_generals_drop
@@ -173,12 +138,6 @@ china_tankhunter:
 	-Health:
 	GeneralsHealth:
 		HP: 9000
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
-		DeathSequencePalette: generals
 	Valued:
 		Cost: 300
 	Tooltip:
@@ -406,24 +365,6 @@ china_hacker:
 		LevelUpNotification: LevelUpRA2
 	RenderSprites:
 		PlayerPalette: generals
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	WithParachute:
 		# parachute palette by tools/fix-parachute-palette.py
 		Palette: raplayer_generals_drop
@@ -572,24 +513,6 @@ china_blacklotus:
 		LevelUpNotification: LevelUpRA2
 	RenderSprites:
 		PlayerPalette: generals
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	WithParachute:
 		# parachute palette by tools/fix-parachute-palette.py
 		Palette: raplayer_generals_drop
@@ -602,15 +525,6 @@ china_ranger:
 	WithInfantryBody@PARACHUTE:		# wire-parachute-body
 		StandSequences: parachute
 		RequiresCondition: parachute
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			BruteMutate: 8
-			ElectricityDeath: 6
-			FireDeath: 5
-			Incendiary: 5
-			QuestionMutate: 1
-			RadiationDeath: 4
-			Tesla: 6
 	Buildable:
 		BuildPaletteOrder: 20
 		Queue: Infantry, RAInfantry
@@ -631,12 +545,6 @@ china_leangtankhunter:
 	Inherits: china_tankhunter
 	Inherits@AP: ^APRocketUpgrade
 	Inherits@2: ^GeneralsUSAInfantry
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
-		DeathSequencePalette: generals
 	Buildable:
 		BuildDuration: 150
 		BuildPaletteOrder: 20
@@ -679,24 +587,6 @@ china_pathfinder:
 	RenderSprites:
 		PlayerPalette: generals
 		Image: usa_pathfinder
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 
 	Armament@GARRISONED:
 		MuzzleSequence: garrison-muzzle
@@ -720,24 +610,6 @@ china_leanghacker:
 		PlayerPalette: generals
 		Image: china_hacker
 
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	GainsExperience:
 		Conditions:
 			200: rank-veteran
@@ -759,24 +631,6 @@ china_jarmenkell:
 	RenderSprites:
 		PlayerPalette: generals
 		Image: gla_jarmenkell
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	GainsExperience:
 		Conditions:
 			200: rank-veteran
@@ -796,24 +650,6 @@ china_leangblacklotus:
 	RenderSprites:
 		PlayerPalette: generals
 		Image: china_blacklotus
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	RevealsShroud:
 		Range: 10240
 	GainsExperience:
@@ -838,24 +674,6 @@ china_colonelburton:
 	RenderSprites:
 		PlayerPalette: generals
 		Image: usa_colonelburton
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	GainsExperience:
 		Conditions:
 			400: rank-veteran
@@ -867,11 +685,6 @@ china_cinder_comingsoon:
 	WithInfantryBody@PARACHUTE:		# wire-parachute-body
 		StandSequences: parachute
 		RequiresCondition: parachute
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	Buildable:
 		Queue: Infantry
 		BuildPaletteOrder: 900
@@ -895,11 +708,6 @@ china_ironjaw_comingsoon:
 	WithInfantryBody@PARACHUTE:		# wire-parachute-body
 		StandSequences: parachute
 		RequiresCondition: parachute
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	Buildable:
 		Queue: Infantry
 		BuildPaletteOrder: 900
@@ -923,11 +731,6 @@ china_redbanner_comingsoon:
 	WithInfantryBody@PARACHUTE:		# wire-parachute-body
 		StandSequences: parachute
 		RequiresCondition: parachute
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	Buildable:
 		Queue: Infantry
 		BuildPaletteOrder: 900
@@ -1266,52 +1069,28 @@ china_tankhunter:
 	-ChangesHealth@SelfHealing:
 
 china_blacklotus:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 china_cinder_comingsoon:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 china_colonelburton:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 china_hacker:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 china_ironjaw_comingsoon:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 china_jarmenkell:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 china_leangblacklotus:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 china_leanghacker:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 china_minigunner:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 china_pathfinder:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 china_redbanner_comingsoon:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 china_redguard:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 china_blacklotus:
 	RangeMultiplier@superlotus:
@@ -1325,16 +1104,17 @@ china_minigunner:
 	-ReloadDelayMultiplier@GattlingSpeed:
 	GrantConditionOnAttack@contfire:
 		Condition: contfire
-		RequiredShotsPerInstance: 6, 6
+		RequiredShotsPerInstance: 7, 6
 		MaximumInstances: 2
-		RevokeDelay: 30
-		RevokeOnNewTarget: true
+		RevokeDelay: 45
+		RevokeOnNewTarget: false
 		RevokeAll: true
+		ArmamentNames: primary, garrisoned
 	ReloadDelayMultiplier@contfire1:
 		Modifier: 50
 		RequiresCondition: contfire == 1
 	ReloadDelayMultiplier@contfire2:
-		Modifier: 33
+		Modifier: 34
 		RequiresCondition: contfire >= 2
 
 # tools/fix-officer-retail-report-r24.py, 2026-12-05. china_officer's two armaments fire the weapon above.
@@ -1662,10 +1442,6 @@ china_blacklotus:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 china_cinder_comingsoon:
 	SpawnActorOnDeath@burning:
@@ -1673,9 +1449,6 @@ china_cinder_comingsoon:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-Incendiary:
 
 china_colonelburton:
 	SpawnActorOnDeath@burning:
@@ -1683,10 +1456,6 @@ china_colonelburton:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 china_hacker:
 	SpawnActorOnDeath@burning:
@@ -1694,10 +1463,6 @@ china_hacker:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 china_ironjaw_comingsoon:
 	SpawnActorOnDeath@burning:
@@ -1705,9 +1470,6 @@ china_ironjaw_comingsoon:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-Incendiary:
 
 china_jarmenkell:
 	SpawnActorOnDeath@burning:
@@ -1715,10 +1477,6 @@ china_jarmenkell:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 china_leangblacklotus:
 	SpawnActorOnDeath@burning:
@@ -1726,10 +1484,6 @@ china_leangblacklotus:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 china_leanghacker:
 	SpawnActorOnDeath@burning:
@@ -1737,10 +1491,6 @@ china_leanghacker:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 china_leangtankhunter:
 	SpawnActorOnDeath@burning:
@@ -1748,9 +1498,6 @@ china_leangtankhunter:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-Incendiary:
 
 china_minigunner:
 	SpawnActorOnDeath@burning:
@@ -1758,10 +1505,6 @@ china_minigunner:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 china_pathfinder:
 	SpawnActorOnDeath@burning:
@@ -1769,10 +1512,6 @@ china_pathfinder:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 china_ranger:
 	SpawnActorOnDeath@burning:
@@ -1780,10 +1519,6 @@ china_ranger:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 china_redbanner_comingsoon:
 	SpawnActorOnDeath@burning:
@@ -1791,9 +1526,6 @@ china_redbanner_comingsoon:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-Incendiary:
 
 china_redguard:
 	SpawnActorOnDeath@burning:
@@ -1801,10 +1533,6 @@ china_redguard:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 china_tankhunter:
 	SpawnActorOnDeath@burning:
@@ -1812,10 +1540,6 @@ china_tankhunter:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 china_blacklotus:
 	Crushable:
@@ -2299,8 +2023,33 @@ china_cinder_comingsoon:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	LotusCashHackPower@lotuscash:
+		IconImage: generals_seq_icon
+		Icons:
+			1: generals_cameo_sscashhack
 	Voiced:
 		VoiceSet: CHLotusVoice
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 china_colonelburton:
 	WithDecoration@PROPAGANDAHEAL:
@@ -2342,8 +2091,33 @@ china_ironjaw_comingsoon:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	LotusCashHackPower@lotuscash:
+		IconImage: generals_seq_icon
+		Icons:
+			1: generals_cameo_sscashhack
 	Voiced:
 		VoiceSet: CHLotusVoice
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 china_jarmenkell:
 	WithDecoration@PROPAGANDAHEAL:
@@ -2445,8 +2219,33 @@ china_redbanner_comingsoon:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	LotusCashHackPower@lotuscash:
+		IconImage: generals_seq_icon
+		Icons:
+			1: generals_cameo_sscashhack
 	Voiced:
 		VoiceSet: CHLotusVoice
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 china_redguard:
 	WithDecoration@PROPAGANDAHEAL:
@@ -2769,6 +2568,16 @@ china_blacklotus:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	AmbientSound@lotusprep:
+		SoundFiles: ihaclo2a.aud, ihaclo2b.aud, ihaclo2c.aud
+		Volume: 0.5
+		RequiresCondition: lotus-typing || lotus-cash-hacking
+	GeneralsConditionSound@lotuspack:
+		RequiresCondition: !lotus-typing && !lotus-cash-hacking
+		Sounds: iblasetb.aud
+	GeneralsConditionSound@lotusunpack:
+		RequiresCondition: lotus-typing || lotus-cash-hacking
+		Sounds: iblaseta.wav
 	GeneralsEventVoices:
 		FearVoice: Fear
 		TaskCompleteVoice: DisableVehicleComplete
@@ -2779,19 +2588,24 @@ china_blacklotus:
 		ChargeArmamentNames: secondary
 		TargetRelationships: Enemy, Neutral
 		Type: lotus
-		Voice: Attack
+		Voice: HackVehicle
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	GrantConditionOnAttack@lotustyping:
+		Condition: lotus-typing
+		ArmamentNames: secondary
+		RevokeDelay: 65
 	GrantConditionOnBotOwner@abilitybot:
 		Condition: abilitybot
 		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
 	LotusCashHackPower@lotuscash:
+		IconImage: generals_seq_icon
 		OrderName: lotuscashhack
 		Icons:
-			1: cashhack
+			1: generals_cameo_sscashhack
 		Names:
 			1: Steal Cash
 		Descriptions:
@@ -2808,8 +2622,32 @@ china_blacklotus:
 		CompleteVoice: StealCashComplete
 		VictimNotification: CreditsStolen
 		HackingCondition: lotus-cash-hacking
+	ProducibleWithLevel@infantrygeneral:
+		Prerequisites: china_infantrygeneral
+		InitialLevels: 1
 	ProvidesPrerequisite@lotuscash:
 		Prerequisite: china_lotuscashhack
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 china_colonelburton:
 	DeathSounds@NORMAL:
@@ -2829,13 +2667,47 @@ china_colonelburton:
 	GarrisonPassenger:
 		HealVoice: GetHealed
 		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+	GeneralsDetonateChargesPower:
+		Prerequisites:
+			1: ~leangselected
 	GeneralsEventVoices:
 		FearVoice: Fear
+	GeneralsKnifeAttackPower:
+		Prerequisites:
+			1: ~leangselected
+	GeneralsRemoteChargePower:
+		Prerequisites:
+			1: ~leangselected
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-cncplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: cncplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 china_jarmenkell:
 	DeathSounds@NORMAL:
@@ -2866,6 +2738,27 @@ china_jarmenkell:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 china_leangblacklotus:
 	DeathSounds@NORMAL:
@@ -2882,9 +2775,19 @@ china_leangblacklotus:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	AmbientSound@lotusprep:
+		SoundFiles: ihaclo2a.aud, ihaclo2b.aud, ihaclo2c.aud
+		Volume: 0.5
+		RequiresCondition: lotus-typing || lotus-cash-hacking
 	GarrisonPassenger:
 		HealVoice: GetHealed
 		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+	GeneralsConditionSound@lotuspack:
+		RequiresCondition: !lotus-typing && !lotus-cash-hacking
+		Sounds: iblasetb.aud
+	GeneralsConditionSound@lotusunpack:
+		RequiresCondition: lotus-typing || lotus-cash-hacking
+		Sounds: iblaseta.wav
 	GeneralsEventVoices:
 		FearVoice: Fear
 		TaskCompleteVoice: DisableVehicleComplete
@@ -2894,8 +2797,37 @@ china_leangblacklotus:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	GrantConditionOnAttack@lotustyping:
+		Condition: lotus-typing
+		ArmamentNames: secondary
+		RevokeDelay: 65
+	LotusCashHackPower@lotuscash:
+		IconImage: generals_seq_icon
+		Icons:
+			1: generals_cameo_sscashhack
 	Voiced:
 		VoiceSet: CHLotusVoice
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 china_minigunner:
 	DeathSounds@NORMAL:
@@ -2912,6 +2844,9 @@ china_minigunner:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	FirepowerMultiplier@china_upgrade_chainguns:
+		RequiresCondition: gunsupgrade
+		Modifier: 125
 	GarrisonPassenger:
 		HealVoice: GetHealed
 		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
@@ -2922,6 +2857,27 @@ china_minigunner:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 china_pathfinder:
 	DeathSounds@NORMAL:
@@ -2948,6 +2904,31 @@ china_pathfinder:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-cncplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: cncplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 china_ranger:
 	DeathSounds@NORMAL:
@@ -2985,6 +2966,30 @@ china_ranger:
 		CanDeployOnRamps: true
 		Voice: ModeFlashBang
 		UndeployVoice: ModeGun
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 6
+			Tesla: 6
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-ra2effect:
+		DeathTypes:
+			RA2VirusDeath: 7
+			BruteMutate: 8
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 2
+			ExplosionDeath: 2
+			TiberiumDeath: 4
+			QuestionMutate: 1
+			RadiationDeath: 4
 
 china_hacker:
 	Voiced:
@@ -3005,14 +3010,21 @@ china_hacker:
 		RequiresCondition: !chronobeamed
 	Armament@HackButton:
 		Name: hackbtn
-		Weapon: china_hackerdisable
+		Weapon: CHHackerDisableButton
 		LocalOffset: 256, 43, 341
+	Cloak@infantrygeneral:
+		RequiresCondition: hackerstealth
+		InitialDelay: 75
+		CloakDelay: 75
+		PauseOnCondition: deployed || disabled || base-reveal || cloak-force-disabled
+		IsPlayerPalette: true
 	FireArmamentAtPositionPower@hackbuilding:
+		IconImage: generals_seq_icon
 		Armament: hackbtn
 		OrderName: hackbuilding
-		AllowMultiple: True
+		AllowMultiple: False
 		Icons:
-			1: china_hacker
+			1: generals_cameo_ssbuildinghack
 		Names:
 			1: Disable Building
 		Descriptions:
@@ -3022,6 +3034,18 @@ china_hacker:
 		Cursor: ability
 		RequiresCondition: undeployed
 		FiringCondition: hackbuilding-firing
+		TargetsActors: true
+		Repeats: true
+		RepeatStartSound: ucapture.aud
+		Prerequisites:
+			1:
+		UnpackTicks: 219
+		PrepareTicks: 90
+		WorkingCondition: hacking
+		UnpackSound: ihacseta.aud
+		PackSound: iblasetb.aud
+		OrderVoice: Hack
+		ModeVoice: HackMode
 	GeneralsEventVoices:
 		FearVoice: Fear
 		TaskCompleteVoice: TaskComplete
@@ -3031,9 +3055,58 @@ china_hacker:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	GeneralsVehicleHack:
+		Weapon: CHInfaHackerVehicleDisable
+		RequiresCondition: infa-vehiclehack && undeployed
+	GeneralsVehicleHackPower:
+		IconImage: generals_seq_icon
+		OrderName: hackvehicle
+		Icons:
+			1: chinavehiclehack
+		Names:
+			1: Disable Vehicle
+		Descriptions:
+			1: Hack an enemy or neutral vehicle to disable it for 15 seconds.
+		ChargeInterval: 1
+		StartFullyCharged: True
+		Cursor: ability
+		BlockedCursor: generic-blocked
+		RequiresCondition: infa-vehiclehack && undeployed
+		Prerequisites:
+			1: ~china_side
 	GrantConditionOnBotOwner@abilitybot:
 		Condition: abilitybot
 		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
+	GrantConditionOnPrerequisite@infantrygeneralstealth:
+		Condition: hackerstealth
+		Prerequisites: china_infantrygeneral
+	GrantConditionOnPrerequisite@vehiclehack:
+		Condition: infa-vehiclehack
+		Prerequisites: china_infantrygeneral
+	ProducibleWithLevel@infantrygeneral:
+		Prerequisites: china_infantrygeneral
+		InitialLevels: 1
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 china_leanghacker:
 	Voiced:
@@ -3052,6 +3125,10 @@ china_leanghacker:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	FireArmamentAtPositionPower@hackbuilding:
+		IconImage: generals_seq_icon
+		Icons:
+			1: generals_cameo_ssbuildinghack
 	GarrisonPassenger:
 		HealVoice: GetHealed
 		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
@@ -3064,6 +3141,27 @@ china_leanghacker:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 china_redguard:
 	Voiced:
@@ -3089,10 +3187,32 @@ china_redguard:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 china_leangtankhunter:
 	Voiced:
 		VoiceSet: GenTankHunterVoiceDeath
+		RequiresCondition: !deployed
 	AttackFrontal:
 		Voice: GenAttackSilent
 	GarrisonPassenger:
@@ -3108,10 +3228,35 @@ china_leangtankhunter:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	Voiced@tnt:
+		VoiceSet: GenTankHunterVoiceTNT
+		RequiresCondition: deployed
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 china_tankhunter:
 	Voiced:
 		VoiceSet: GenTankHunterVoiceDeath
+		RequiresCondition: !deployed
 	AttackFrontal:
 		Voice: GenAttackSilent
 	GeneralsAttackAirVoice:
@@ -3124,3 +3269,42 @@ china_tankhunter:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	Voiced@tnt:
+		VoiceSet: GenTankHunterVoiceTNT
+		RequiresCondition: deployed
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+
+china_blacklotus:
+	-WithDeathAnimation:
+
+china_hacker:
+	-WithDeathAnimation:
+
+china_minigunner:
+	-ReloadDelayMultiplier@GattlingSpeed2:
+
+china_redguard:
+	-WithDeathAnimation:
+
+china_tankhunter:
+	-WithDeathAnimation:

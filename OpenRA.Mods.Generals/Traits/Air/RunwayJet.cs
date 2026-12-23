@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -18,13 +23,13 @@ using OpenRA.Mods.Generals.Warheads;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	[Desc("A Generals fixed-wing jet uses its airfield's runway (D130, A23). Whenever the engine sends it home (ReturnToBase: out of ammunition or idle), and an",
+	[Desc("A Generals fixed-wing jet uses its airfield's runway. Whenever the engine sends it home (ReturnToBase: out of ammunition or idle), and an",
 		"airfield of its owner with GeneralsRunway is in its Rearmable.RearmActors and has a parking place for it, the jet lands along the runway, taxis to the",
 		"place, rearms and takes off again (RunwayLand, RunwayTakeOff) instead of landing vertically on the building. Otherwise the engine's ReturnToBase runs.")]
 	public class RunwayJetInfo : TraitInfo, Requires<AircraftInfo>
 	{
 		[Desc("An airborne jet with nothing to do for this many ticks goes home to its airfield (retail JetAIUpdate ReturnToBaseIdleTime 10000 ms at 30 ticks",
-			"a second, A23 row 6). 0 or less: never.")]
+			"a second). 0 or less: never.")]
 		public readonly int IdleReturnTicks = 300;
 
 		[Desc("Log the jet's tick, position relative to its nearest airfield, altitude, parking place and activity chain every this many ticks (debug.log, RunwayTrace). 0: off.")]
@@ -33,10 +38,10 @@ namespace OpenRA.Mods.Generals.Traits
 		[Desc("A jet made at the airfield taxis to the runway and takes off by itself (retail), instead of waiting on its parking place.")]
 		public readonly bool TakeOffWhenMade = false;
 
-		[Desc("A53 (retail JETAFTERBURNER): condition granted from the start of the take-off roll to the end of the climb-out; the afterburner flare overlays require it. Empty: none.")]
+		[Desc("Retail JETAFTERBURNER: condition granted from the start of the take-off roll to the end of the climb-out; the afterburner flare overlays require it. Empty: none.")]
 		public readonly string AfterburnerCondition = "jetafterburner";
 
-		[Desc("A108 (2026-12-01): condition granted while the jet is on the ground inside a hangar bay of an airfield (GeneralsRunway.HangarBay): the hangar hides the jet,",
+		[Desc("Condition granted while the jet is on the ground inside a hangar bay of an airfield (GeneralsRunway.HangarBay): the hangar hides the jet,",
 			"so its shadow is switched off by this condition. Empty: none.")]
 		public readonly string InHangarCondition = null;
 
@@ -56,7 +61,7 @@ namespace OpenRA.Mods.Generals.Traits
 			UpdateInHangar(self);
 		}
 
-		// A108: the jet's shadow is off while it is on the ground inside a hangar bay and the hangar hides it: with ParkInHangars (China) any jet in a bay; without it
+		// The jet's shadow is off while it is on the ground inside a hangar bay and the hangar hides it: with ParkInHangars (China) any jet in a bay; without it
 		// (USA, where jets park out front with the tail under the arch, retail RunwaynParkingm) only a jet that started at the bay's Hangars point (made there, or
 		// placed there) until it leaves the bay, so a landed jet parked out front keeps its shadow.
 		void UpdateInHangar(Actor self)
@@ -143,7 +148,7 @@ namespace OpenRA.Mods.Generals.Traits
 						{
 							Log.Write("debug", "RunwayJet: " + self.Info.Name + " " + self.ActorID + " made at " + f.Info.Name + " place " + at);
 
-							// retail: a new jet taxis out and takes off (K, November 19th: "a plane spawn and take off")
+							// retail: a new jet taxis out and takes off
 							if (info.TakeOffWhenMade)
 							{
 								self.CancelActivity();
@@ -237,8 +242,8 @@ namespace OpenRA.Mods.Generals.Traits
 
 		// The engine's take-off (Fly, FlyAttack and others queue a TakeOff child for a jet standing on the ground) cannot be cancelled once it runs (TakeOff.Tick ignores
 		// IsCanceling), so a parked jet that is given an order is put on the runway BEFORE the order's activity runs: the runway take-off is made current, and it does not let
-		// an order cancel it (RunwayTakeOff is not interruptible), so the order the engine queues for it runs behind it, in the air. K, November 19th: "some of the jets are
-		// taking off from their parking spots".
+		// an order cancel it (RunwayTakeOff is not interruptible), so the order the engine queues for it runs behind it, in the air. A parked jet therefore never takes
+		// off from its parking place.
 		static readonly string[] FlyOrders = { "Attack", "ForceAttack", "Move", "AttackMove", "AssaultMove", "ReturnToBase" };
 
 		void IResolveOrder.ResolveOrder(Actor self, Order order)

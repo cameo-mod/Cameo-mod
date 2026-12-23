@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -16,7 +21,7 @@ using OpenRA.Mods.Generals.Warheads;
 
 namespace OpenRA.Mods.Generals.Test
 {
-	/// <summary>D130 (A23): the runway paths of a Generals jet. Numbers are the USA Airfield's runway 1 ('s bone projection, an internal note)
+	/// <summary>The runway paths of a Generals jet. Numbers are the USA Airfield's runway 1 (projected from the retail model's bones)
 	/// and the spec's conversions: taxi 125, touchdown 150, turn 17 a tick, TakeoffPause 15 ticks.</summary>
 	[TestFixture]
 	public sealed class RunwayPlanTest
@@ -115,7 +120,7 @@ namespace OpenRA.Mods.Generals.Test
 			Assert.That(roll[^1].Offset, Is.EqualTo(End));
 		}
 
-		// K, November 17th: "the aircraft are allowed to land on the wrong approach angle". From each of eight directions the jet's path is arrival ->
+		// From each of eight directions the jet's path is arrival ->
 		// outer point -> hook point -> runway end (touchdown); the last two legs must lie on the runway's own line and point along the runway heading.
 		[TestCase(0)]
 		[TestCase(128)]
@@ -152,7 +157,7 @@ namespace OpenRA.Mods.Generals.Test
 			Assert.That((arrival - outer).HorizontalLength, Is.GreaterThan(0));
 		}
 
-		// A48 (K: one jet lands properly, another does not): whatever the arrival, the last stretch ends on the runway line with the nose along it.
+		// Whatever the arrival, the last stretch ends on the runway line with the nose along it.
 		[TestCase(0, 56)]
 		[TestCase(128, 56)]
 		[TestCase(256, 56)]
@@ -178,7 +183,7 @@ namespace OpenRA.Mods.Generals.Test
 				Assert.That(Math.Min((steps[i].Facing - steps[i - 1].Facing).Angle, (steps[i - 1].Facing - steps[i].Facing).Angle), Is.LessThanOrEqualTo(turnSpeed), "turns at most the turn speed");
 		}
 
-		// K, November 17th: from the hook point the jet follows a fixed descending path, on rails, straight down the runway line to touchdown.
+		// From the hook point the jet follows a fixed descending path, on rails, straight down the runway line to touchdown.
 		[Test]
 		public void TheRailFromTheHookStaysOnTheCentreLineAndOnlyDescends()
 		{

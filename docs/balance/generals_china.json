@@ -149,6 +149,7 @@
       "weapon_class_source": "none"
      },
      {
+      "armament_name": "gattling",
       "damage_warheads": [
        {
         "damage": "720",
@@ -173,6 +174,7 @@
       "weapon_class_source": "none"
      },
      {
+      "armament_name": "gattling",
       "damage_warheads": [
        {
         "damage": "600",
@@ -390,7 +392,7 @@
       "pricing": true,
       "range": "2500",
       "reloaddelay": "50",
-      "requires": "bombaddon && !china_nukegeneral",
+      "requires": "bombaddon && !china_nukegeneral && !flameupgrade",
       "slot": "Armament@BOMB",
       "versus_templates": [
        "^GeneralsCopy_RA2KirovBomb"
@@ -426,6 +428,33 @@
        "^Warhead_Demolition_Heavy"
       ],
       "weapon": "china_helixnuke",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "napalm",
+      "damage_warheads": [
+       {
+        "damage": "80000",
+        "falloff": "100, 45, 18, 6, 0",
+        "spread": "800",
+        "tag": "Demolition_Heavy",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/Generals/USA/yaml/weapons.yaml",
+      "design_weapon_class": 1.25,
+      "pricing": true,
+      "range": "2500",
+      "reloaddelay": "50",
+      "requires": "bombaddon && !china_nukegeneral && flameupgrade",
+      "slot": "Armament@BOMBBlack",
+      "versus_templates": [
+       "china_ra2kirovbomb_genwh"
+      ],
+      "warheads": [
+       "^Warhead_Demolition_Heavy"
+      ],
+      "weapon": "GeneralsHelixBombBlackNapalm",
       "weapon_class_source": "template"
      }
     ],
@@ -849,6 +878,7 @@
       "weapon_class_source": "none"
      },
      {
+      "armament_name": "gattling",
       "damage_warheads": [
        {
         "damage": "720",
@@ -873,6 +903,7 @@
       "weapon_class_source": "none"
      },
      {
+      "armament_name": "gattling",
       "damage_warheads": [
        {
         "damage": "600",
@@ -1090,7 +1121,7 @@
       "pricing": true,
       "range": "2500",
       "reloaddelay": "50",
-      "requires": "bombaddon && !china_nukegeneral",
+      "requires": "bombaddon && !china_nukegeneral && !flameupgrade",
       "slot": "Armament@BOMB",
       "versus_templates": [
        "^GeneralsCopy_RA2KirovBomb"
@@ -1126,6 +1157,33 @@
        "^Warhead_Demolition_Heavy"
       ],
       "weapon": "china_helixnuke",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "napalm",
+      "damage_warheads": [
+       {
+        "damage": "80000",
+        "falloff": "100, 45, 18, 6, 0",
+        "spread": "800",
+        "tag": "Demolition_Heavy",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/Generals/USA/yaml/weapons.yaml",
+      "design_weapon_class": 1.25,
+      "pricing": true,
+      "range": "2500",
+      "reloaddelay": "50",
+      "requires": "bombaddon && !china_nukegeneral && flameupgrade",
+      "slot": "Armament@BOMBBlack",
+      "versus_templates": [
+       "china_ra2kirovbomb_genwh"
+      ],
+      "warheads": [
+       "^Warhead_Demolition_Heavy"
+      ],
+      "weapon": "GeneralsHelixBombBlackNapalm",
       "weapon_class_source": "template"
      }
     ],
@@ -2841,7 +2899,7 @@
      "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#Buildable.BuildDuration",
      "v": "375"
     },
-    "buildable": false,
+    "buildable": true,
     "cargo_capacity": {
      "src": "inherited",
      "v": "5"
@@ -2868,7 +2926,6 @@
     "name": "actor_china_bunker_e1.name",
     "prerequisites": [
      "china_barracks",
-     "~disabled",
      "~botplayer",
      "~!china_infantrygeneral"
     ],
@@ -2902,7 +2959,7 @@
      "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#Buildable.BuildDuration",
      "v": "375"
     },
-    "buildable": false,
+    "buildable": true,
     "cargo_capacity": {
      "src": "inherited",
      "v": "5"
@@ -2929,7 +2986,6 @@
     "name": "actor_china_bunker_e2.name",
     "prerequisites": [
      "china_barracks",
-     "~disabled",
      "~botplayer",
      "~!china_infantrygeneral"
     ],
@@ -2963,7 +3019,7 @@
      "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#Buildable.BuildDuration",
      "v": "375"
     },
-    "buildable": false,
+    "buildable": true,
     "cargo_capacity": {
      "src": "inherited",
      "v": "5"
@@ -2990,7 +3046,6 @@
     "name": "actor_china_bunker_e3.name",
     "prerequisites": [
      "china_barracks",
-     "~disabled",
      "~botplayer",
      "~!china_infantrygeneral"
     ],
@@ -3080,10 +3135,10 @@
      "v": "Heavy"
     },
     "build_duration": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#Buildable.BuildDuration",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_texts_1221.yaml#Buildable.BuildDuration",
      "v": "375"
     },
-    "buildable": false,
+    "buildable": true,
     "cargo_capacity": {
      "src": "inherited",
      "v": "8"
@@ -3110,7 +3165,6 @@
     "name": "actor_china_fortifiedbunker_e2.name",
     "prerequisites": [
      "china_barracks",
-     "~disabled",
      "~china_infantrygeneral",
      "~botplayer"
     ],
@@ -3548,7 +3602,7 @@
      {
       "armament_name": "secondary",
       "burst": "10",
-      "burstdelays": "5",
+      "burstdelays": "34",
       "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
       "design_weapon_class": null,
@@ -3568,7 +3622,7 @@
      {
       "armament_name": "secondary",
       "burst": "10",
-      "burstdelays": "5",
+      "burstdelays": "34",
       "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
       "design_weapon_class": null,
@@ -3767,7 +3821,7 @@
      {
       "armament_name": "secondary",
       "burst": "10",
-      "burstdelays": "5",
+      "burstdelays": "34",
       "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
       "design_weapon_class": null,
@@ -3787,7 +3841,7 @@
      {
       "armament_name": "secondary",
       "burst": "10",
-      "burstdelays": "5",
+      "burstdelays": "34",
       "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
       "design_weapon_class": null,
@@ -4086,7 +4140,7 @@
      {
       "armament_name": "secondary",
       "burst": "10",
-      "burstdelays": "5",
+      "burstdelays": "34",
       "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
       "design_weapon_class": null,
@@ -4138,11 +4192,13 @@
       "design_weapon_class": null,
       "pricing": true,
       "range": "6144",
-      "reloaddelay": "200",
+      "reloaddelay": "10",
       "slot": "Armament@HackButton",
-      "versus_templates": [],
+      "versus_templates": [
+       "china_hackerdisable"
+      ],
       "warheads": [],
-      "weapon": "china_hackerdisable",
+      "weapon": "CHHackerDisableButton",
       "weapon_class_source": "none"
      }
     ],
@@ -4274,7 +4330,7 @@
      {
       "armament_name": "secondary",
       "burst": "10",
-      "burstdelays": "5",
+      "burstdelays": "34",
       "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
       "design_weapon_class": null,
@@ -4294,7 +4350,7 @@
      {
       "armament_name": "secondary",
       "burst": "10",
-      "burstdelays": "5",
+      "burstdelays": "34",
       "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
       "design_weapon_class": null,
@@ -4698,7 +4754,7 @@
      {
       "armament_name": "secondary",
       "burst": "10",
-      "burstdelays": "5",
+      "burstdelays": "34",
       "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
       "design_weapon_class": null,
@@ -4718,7 +4774,7 @@
      {
       "armament_name": "secondary",
       "burst": "10",
-      "burstdelays": "5",
+      "burstdelays": "34",
       "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
       "design_weapon_class": null,
@@ -4867,7 +4923,7 @@
      {
       "armament_name": "secondary",
       "burst": "10",
-      "burstdelays": "5",
+      "burstdelays": "34",
       "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
       "design_weapon_class": null,
@@ -4919,11 +4975,13 @@
       "design_weapon_class": null,
       "pricing": true,
       "range": "6144",
-      "reloaddelay": "200",
+      "reloaddelay": "10",
       "slot": "Armament@HackButton",
-      "versus_templates": [],
+      "versus_templates": [
+       "china_hackerdisable"
+      ],
       "warheads": [],
-      "weapon": "china_hackerdisable",
+      "weapon": "CHHackerDisableButton",
       "weapon_class_source": "none"
      }
     ],
@@ -5614,7 +5672,7 @@
      {
       "armament_name": "secondary",
       "burst": "10",
-      "burstdelays": "5",
+      "burstdelays": "34",
       "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
       "design_weapon_class": null,
@@ -5634,7 +5692,7 @@
      {
       "armament_name": "secondary",
       "burst": "10",
-      "burstdelays": "5",
+      "burstdelays": "34",
       "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
       "design_weapon_class": null,
@@ -5819,7 +5877,8 @@
     "name": "actor_china_redguard.name",
     "prerequisites": [
      "barracks",
-     "~chselected"
+     "~chselected",
+     "~!china_infantrygeneral"
     ],
     "queue": [
      "Infantry",
@@ -6147,7 +6206,7 @@
     },
     "name": "actor_china_promotion_artillerybarrage1.name",
     "prerequisites": [
-     "~!china_promotion_artillerybarrage1",
+     "!china_promotion_artillerybarrage1",
      "rank3",
      "rank1",
      "~china_side"
@@ -6171,8 +6230,8 @@
     },
     "name": "actor_china_promotion_artillerybarrage2.name",
     "prerequisites": [
-     "~china_promotion_artillerybarrage1",
-     "~!china_promotion_artillerybarrage2",
+     "china_promotion_artillerybarrage1",
+     "!china_promotion_artillerybarrage2",
      "rank3",
      "rank1",
      "~china_side"
@@ -6196,8 +6255,8 @@
     },
     "name": "actor_china_promotion_artillerybarrage3.name",
     "prerequisites": [
-     "~china_promotion_artillerybarrage2",
-     "~!china_promotion_artillerybarrage3",
+     "china_promotion_artillerybarrage2",
+     "!china_promotion_artillerybarrage3",
      "rank3",
      "rank1",
      "~china_side"
@@ -6296,7 +6355,8 @@
      "~!china_tankgeneral",
      "rank3",
      "rank1",
-     "~china_side"
+     "~china_side",
+     "~!china_infantrygeneral"
     ],
     "queue": [
      "Promotions"
@@ -6317,12 +6377,13 @@
     },
     "name": "actor_china_promotion_cashhack2.name",
     "prerequisites": [
-     "~china_promotion_cashhack",
-     "~!china_promotion_cashhack2",
+     "china_promotion_cashhack",
+     "!china_promotion_cashhack2",
      "~!china_tankgeneral",
      "rank3",
      "rank1",
-     "~china_side"
+     "~china_side",
+     "~!china_infantrygeneral"
     ],
     "queue": [
      "Promotions"
@@ -6343,12 +6404,13 @@
     },
     "name": "actor_china_promotion_cashhack3.name",
     "prerequisites": [
-     "~china_promotion_cashhack2",
-     "~!china_promotion_cashhack3",
+     "china_promotion_cashhack2",
+     "!china_promotion_cashhack3",
      "~!china_tankgeneral",
      "rank3",
      "rank1",
-     "~china_side"
+     "~china_side",
+     "~!china_infantrygeneral"
     ],
     "queue": [
      "Promotions"
@@ -6417,7 +6479,7 @@
     },
     "name": "actor_china_promotion_frenzy.name",
     "prerequisites": [
-     "~!china_promotion_frenzy",
+     "!china_promotion_frenzy",
      "canselectfrenzy",
      "rank1",
      "~china_side"
@@ -6441,8 +6503,8 @@
     },
     "name": "actor_china_promotion_frenzy2.name",
     "prerequisites": [
-     "~china_promotion_frenzy",
-     "~!china_promotion_frenzy2",
+     "china_promotion_frenzy",
+     "!china_promotion_frenzy2",
      "rank3",
      "rank1",
      "~china_side"
@@ -6466,8 +6528,8 @@
     },
     "name": "actor_china_promotion_frenzy3.name",
     "prerequisites": [
-     "~china_promotion_frenzy2",
-     "~!china_promotion_frenzy3",
+     "china_promotion_frenzy2",
+     "!china_promotion_frenzy3",
      "rank3",
      "rank1",
      "~china_side"
@@ -6538,8 +6600,8 @@
     },
     "name": "actor_china_promotion_infantryparadrop2.name",
     "prerequisites": [
-     "~china_promotion_infantryparadrop",
-     "~!china_promotion_infantryparadrop2",
+     "china_promotion_infantryparadrop",
+     "!china_promotion_infantryparadrop2",
      "~china_infantrygeneral",
      "rank3",
      "rank1"
@@ -6563,8 +6625,8 @@
     },
     "name": "actor_china_promotion_infantryparadrop3.name",
     "prerequisites": [
-     "~china_promotion_infantryparadrop2",
-     "~!china_promotion_infantryparadrop3",
+     "china_promotion_infantryparadrop2",
+     "!china_promotion_infantryparadrop3",
      "~china_infantrygeneral",
      "rank3",
      "rank1"
@@ -6588,7 +6650,7 @@
     },
     "name": "actor_china_promotion_artillerybarrage1.name",
     "prerequisites": [
-     "~!china_promotion_artillerybarrage1",
+     "!china_promotion_artillerybarrage1",
      "rank3",
      "rank1",
      "~china_commandcenterleang"
@@ -6612,8 +6674,8 @@
     },
     "name": "actor_china_promotion_artillerybarrage2.name",
     "prerequisites": [
-     "~china_promotion_artillerybarrage1",
-     "~!china_promotion_artillerybarrage2",
+     "china_promotion_artillerybarrage1",
+     "!china_promotion_artillerybarrage2",
      "rank3",
      "rank1",
      "~china_commandcenterleang"
@@ -6635,10 +6697,10 @@
      "tech_tier": null,
      "unit_class": null
     },
-    "name": "actor_china_promotion_artillerybarrage3.name",
+    "name": "Artillery Barrage 3",
     "prerequisites": [
-     "~china_promotion_artillerybarrage2",
-     "~!china_promotion_artillerybarrage3",
+     "china_promotion_artillerybarrage2",
+     "!china_promotion_artillerybarrage3",
      "rank3",
      "rank1",
      "~china_commandcenterleang"
@@ -6922,7 +6984,7 @@
     },
     "name": "actor_china_promotion_tankdrop1.name",
     "prerequisites": [
-     "~!china_promotion_tankdrop1",
+     "!china_promotion_tankdrop1",
      "~generals_tank_paradrop",
      "rank3",
      "rank1"
@@ -6946,8 +7008,8 @@
     },
     "name": "actor_china_promotion_tankdrop2.name",
     "prerequisites": [
-     "~!china_promotion_tankdrop2",
-     "~china_promotion_tankdrop1",
+     "!china_promotion_tankdrop2",
+     "china_promotion_tankdrop1",
      "rank3",
      "rank1",
      "~generals_tank_paradrop"
@@ -6971,8 +7033,8 @@
     },
     "name": "actor_china_promotion_tankdrop3.name",
     "prerequisites": [
-     "~!china_promotion_tankdrop3",
-     "~china_promotion_tankdrop2",
+     "!china_promotion_tankdrop3",
+     "china_promotion_tankdrop2",
      "rank3",
      "rank1",
      "~generals_tank_paradrop"
@@ -7514,7 +7576,8 @@
     "prerequisites": [
      "china_infantrygeneral",
      "china_propagandacenter",
-     "~!china_upgrade_fanaticism"
+     "~!china_upgrade_fanaticism",
+     "~generals_menu_china"
     ],
     "queue": [
      "Research"
@@ -7644,7 +7707,8 @@
     "name": "actor_china_upgrade_nationalism.name",
     "prerequisites": [
      "~!china_upgrade_nationalism",
-     "~gennationalismprereq"
+     "~gennationalismprereq",
+     "~!china_infantrygeneral"
     ],
     "queue": [
      "Research"
@@ -7724,7 +7788,8 @@
     "name": "actor_china_upgrade_nucleartanks.name",
     "prerequisites": [
      "~!china_upgrade_nucleartanks",
-     "~genatomictanksprereq"
+     "~genatomictanksprereq",
+     "~!china_infantrygeneral"
     ],
     "queue": [
      "Research"
@@ -7782,32 +7847,6 @@
      "Research"
     ]
    },
-   "china_upgrade_radiationwarheads": {
-    "build_limit": {
-     "src": "inherited",
-     "v": "1"
-    },
-    "buildable": true,
-    "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/upgrades.yaml#Valued.Cost",
-     "v": "1000"
-    },
-    "design": {
-     "class_anchor": null,
-     "special": null,
-     "subtype": "Upgrade",
-     "tech_tier": null,
-     "unit_class": null
-    },
-    "name": "actor_china_upgrade_radiationwarheads.name",
-    "prerequisites": [
-     "~!china_upgrade_radiationwarheads",
-     "~china_commandcenter"
-    ],
-    "queue": [
-     "Research"
-    ]
-   },
    "china_upgrade_satellitehack1": {
     "build_limit": {
      "src": "inherited",
@@ -7828,7 +7867,7 @@
     "name": "actor_china_upgrade_satellitehack1.name",
     "prerequisites": [
      "~!china_upgrade_satellitehack1",
-     "~china_commandcenter"
+     "~china_side"
     ],
     "queue": [
      "Research"
@@ -7933,7 +7972,8 @@
     "name": "actor_china_upgrade_uraniumshells.name",
     "prerequisites": [
      "~!china_upgrade_uraniumshells",
-     "~gennationalismprereq"
+     "~gennationalismprereq",
+     "~!china_infantrygeneral"
     ],
     "queue": [
      "Research"
@@ -7959,7 +7999,8 @@
     "name": "actor_china_upgrade_weaponsgradeuraniumshells.name",
     "prerequisites": [
      "~!china_upgrade_weaponsgradeuraniumshells",
-     "~china_commandcenter"
+     "~china_commandcenter",
+     "~china_nukegeneral"
     ],
     "queue": [
      "Research"
@@ -9169,7 +9210,7 @@
       "weapon_class_source": "none"
      },
      {
-      "armament_name": "secondary",
+      "armament_name": "gattling",
       "damage_warheads": [
        {
         "damage": "1200",
@@ -9194,7 +9235,7 @@
       "weapon_class_source": "none"
      },
      {
-      "armament_name": "secondary",
+      "armament_name": "gattling",
       "damage_warheads": [
        {
         "damage": "600",
@@ -9361,7 +9402,8 @@
     },
     "name": "actor_china_gattlingtank.name",
     "prerequisites": [
-     "~gengattlingtankprereq"
+     "~gengattlingtankprereq",
+     "~!china_infantrygeneral"
     ],
     "queue": [
      "Vehicle",
@@ -9429,6 +9471,9 @@
      "unit_class": null
     },
     "name": "actor_china_helixgattlingturret_plug.name",
+    "prerequisites": [
+     "~!china_infantrygeneral"
+    ],
     "queue": [
      "Helix.CHINA",
      "TransportHelix.CHINA"
@@ -9470,6 +9515,9 @@
      "unit_class": null
     },
     "name": "actor_china_helixpropagandaspeaker_plug.name",
+    "prerequisites": [
+     "~!china_infantrygeneral"
+    ],
     "queue": [
      "Helix.CHINA",
      "TransportHelix.CHINA",
@@ -10399,7 +10447,7 @@
      "v": "1500"
     },
     "build_limit": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Buildable.BuildLimit",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_texts_1221.yaml#Buildable.BuildLimit",
      "v": "1"
     },
     "buildable": true,
@@ -10539,7 +10587,7 @@
      "v": "1500"
     },
     "build_limit": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Buildable.BuildLimit",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_texts_1221.yaml#Buildable.BuildLimit",
      "v": "1"
     },
     "buildable": true,
@@ -10811,7 +10859,7 @@
       "weapon_class_source": "none"
      },
      {
-      "armament_name": "secondary",
+      "armament_name": "gattling",
       "damage_warheads": [
        {
         "damage": "1200",
@@ -10836,7 +10884,7 @@
       "weapon_class_source": "none"
      },
      {
-      "armament_name": "secondary",
+      "armament_name": "gattling",
       "damage_warheads": [
        {
         "damage": "600",
@@ -10859,217 +10907,6 @@
       "warheads": [],
       "weapon": "china_gattlingturret_aa",
       "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "secondary",
-      "burst": "2",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
-      "design_weapon_class": 1.0,
-      "pricing": true,
-      "range": "5547",
-      "reloaddelay": "55",
-      "requires": "addonbunker",
-      "slot": "Armament@BUNKER",
-      "versus_templates": [
-       "china_guardriflegarrison"
-      ],
-      "warheads": [
-       "^Warhead_Bullet_Medium"
-      ],
-      "weapon": "china_guardrifleoverlord",
-      "weapon_class_source": "template"
-     },
-     {
-      "armament_name": "secondary",
-      "burst": "2",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
-      "design_weapon_class": 1.0,
-      "pricing": true,
-      "range": "5547",
-      "reloaddelay": "55",
-      "requires": "addonbunker && loaded >= 1",
-      "slot": "Armament@BUNKER2",
-      "versus_templates": [
-       "china_guardriflegarrison"
-      ],
-      "warheads": [
-       "^Warhead_Bullet_Medium"
-      ],
-      "weapon": "china_guardrifleoverlord",
-      "weapon_class_source": "template"
-     },
-     {
-      "armament_name": "secondary",
-      "burst": "2",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
-      "design_weapon_class": 1.0,
-      "pricing": true,
-      "range": "5547",
-      "reloaddelay": "55",
-      "requires": "addonbunker && loaded >= 2",
-      "slot": "Armament@BUNKER3",
-      "versus_templates": [
-       "china_guardriflegarrison"
-      ],
-      "warheads": [
-       "^Warhead_Bullet_Medium"
-      ],
-      "weapon": "china_guardrifleoverlord",
-      "weapon_class_source": "template"
-     },
-     {
-      "armament_name": "secondary",
-      "burst": "2",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
-      "design_weapon_class": 1.0,
-      "pricing": true,
-      "range": "5547",
-      "reloaddelay": "55",
-      "requires": "addonbunker && loaded >= 3",
-      "slot": "Armament@BUNKER4",
-      "versus_templates": [
-       "china_guardriflegarrison"
-      ],
-      "warheads": [
-       "^Warhead_Bullet_Medium"
-      ],
-      "weapon": "china_guardrifleoverlord",
-      "weapon_class_source": "template"
-     },
-     {
-      "armament_name": "secondary",
-      "burst": "2",
-      "damage_warheads": [
-       {
-        "damage": "4800",
-        "falloff": null,
-        "spread": "500",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "6150",
-      "reloaddelay": "30",
-      "requires": "addonbunker",
-      "slot": "Armament@BUNKERMISS",
-      "versus_templates": [
-       "china_tankhuntermissile"
-      ],
-      "warheads": [],
-      "weapon": "china_tankhunteroverlord",
-      "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "secondary",
-      "burst": "2",
-      "damage_warheads": [
-       {
-        "damage": "4800",
-        "falloff": null,
-        "spread": "500",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "6150",
-      "reloaddelay": "30",
-      "requires": "addonbunker && loaded >= 4",
-      "slot": "Armament@BUNKERMISS2",
-      "versus_templates": [
-       "china_tankhuntermissile"
-      ],
-      "warheads": [],
-      "weapon": "china_tankhunteroverlord",
-      "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "secondary",
-      "burst": "2",
-      "damage_warheads": [
-       {
-        "damage": "4800",
-        "falloff": null,
-        "spread": "500",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "6150",
-      "reloaddelay": "30",
-      "requires": "addonbunker && loaded >= 5",
-      "slot": "Armament@BUNKERMISS3",
-      "versus_templates": [
-       "china_tankhuntermissile"
-      ],
-      "warheads": [],
-      "weapon": "china_tankhunteroverlord",
-      "weapon_class_source": "none"
      }
     ],
     "armor": {
@@ -11084,6 +10921,10 @@
     "cargo_capacity": {
      "src": "inherited",
      "v": "5"
+    },
+    "cargo_requires": {
+     "src": "inherited",
+     "v": "addonbunker"
     },
     "cargo_types": {
      "src": "inherited",
@@ -11326,7 +11167,8 @@
     },
     "name": "actor_china_overlordbunker_plug.name",
     "prerequisites": [
-     "~!china_tankgeneral"
+     "~!china_tankgeneral",
+     "~!china_infantrygeneral"
     ],
     "queue": [
      "Overlord.CHINA",
@@ -11351,6 +11193,9 @@
      "unit_class": null
     },
     "name": "actor_china_overlordgattlingturret_plug.name",
+    "prerequisites": [
+     "~!china_infantrygeneral"
+    ],
     "queue": [
      "Overlord.CHINA",
      "EOverlord.CHINA",
@@ -11372,7 +11217,8 @@
     },
     "name": "actor_china_overlordpropagandatower_plug.name",
     "prerequisites": [
-     "~!china_tankgeneral"
+     "~!china_tankgeneral",
+     "~!china_infantrygeneral"
     ],
     "queue": [
      "Overlord.CHINA",
@@ -11448,7 +11294,7 @@
       "weapon_class_source": "none"
      },
      {
-      "armament_name": "secondary",
+      "armament_name": "gattling",
       "damage_warheads": [
        {
         "damage": "1200",
@@ -11473,7 +11319,7 @@
       "weapon_class_source": "none"
      },
      {
-      "armament_name": "secondary",
+      "armament_name": "gattling",
       "damage_warheads": [
        {
         "damage": "600",
@@ -11496,217 +11342,6 @@
       "warheads": [],
       "weapon": "china_gattlingturret_aa",
       "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "secondary",
-      "burst": "2",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
-      "design_weapon_class": 1.0,
-      "pricing": true,
-      "range": "5547",
-      "reloaddelay": "55",
-      "requires": "addonbunker",
-      "slot": "Armament@BUNKER",
-      "versus_templates": [
-       "china_guardriflegarrison"
-      ],
-      "warheads": [
-       "^Warhead_Bullet_Medium"
-      ],
-      "weapon": "china_guardrifleoverlord",
-      "weapon_class_source": "template"
-     },
-     {
-      "armament_name": "secondary",
-      "burst": "2",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
-      "design_weapon_class": 1.0,
-      "pricing": true,
-      "range": "5547",
-      "reloaddelay": "55",
-      "requires": "addonbunker && loaded >= 1",
-      "slot": "Armament@BUNKER2",
-      "versus_templates": [
-       "china_guardriflegarrison"
-      ],
-      "warheads": [
-       "^Warhead_Bullet_Medium"
-      ],
-      "weapon": "china_guardrifleoverlord",
-      "weapon_class_source": "template"
-     },
-     {
-      "armament_name": "secondary",
-      "burst": "2",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
-      "design_weapon_class": 1.0,
-      "pricing": true,
-      "range": "5547",
-      "reloaddelay": "55",
-      "requires": "addonbunker && loaded >= 2",
-      "slot": "Armament@BUNKER3",
-      "versus_templates": [
-       "china_guardriflegarrison"
-      ],
-      "warheads": [
-       "^Warhead_Bullet_Medium"
-      ],
-      "weapon": "china_guardrifleoverlord",
-      "weapon_class_source": "template"
-     },
-     {
-      "armament_name": "secondary",
-      "burst": "2",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
-      "design_weapon_class": 1.0,
-      "pricing": true,
-      "range": "5547",
-      "reloaddelay": "55",
-      "requires": "addonbunker && loaded >= 3",
-      "slot": "Armament@BUNKER4",
-      "versus_templates": [
-       "china_guardriflegarrison"
-      ],
-      "warheads": [
-       "^Warhead_Bullet_Medium"
-      ],
-      "weapon": "china_guardrifleoverlord",
-      "weapon_class_source": "template"
-     },
-     {
-      "armament_name": "secondary",
-      "burst": "2",
-      "damage_warheads": [
-       {
-        "damage": "4800",
-        "falloff": null,
-        "spread": "500",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "6150",
-      "reloaddelay": "30",
-      "requires": "addonbunker",
-      "slot": "Armament@BUNKERMISS",
-      "versus_templates": [
-       "china_tankhuntermissile"
-      ],
-      "warheads": [],
-      "weapon": "china_tankhunteroverlord",
-      "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "secondary",
-      "burst": "2",
-      "damage_warheads": [
-       {
-        "damage": "4800",
-        "falloff": null,
-        "spread": "500",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "6150",
-      "reloaddelay": "30",
-      "requires": "addonbunker && loaded >= 4",
-      "slot": "Armament@BUNKERMISS2",
-      "versus_templates": [
-       "china_tankhuntermissile"
-      ],
-      "warheads": [],
-      "weapon": "china_tankhunteroverlord",
-      "weapon_class_source": "none"
-     },
-     {
-      "armament_name": "secondary",
-      "burst": "2",
-      "damage_warheads": [
-       {
-        "damage": "4800",
-        "falloff": null,
-        "spread": "500",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "6150",
-      "reloaddelay": "30",
-      "requires": "addonbunker && loaded >= 5",
-      "slot": "Armament@BUNKERMISS3",
-      "versus_templates": [
-       "china_tankhuntermissile"
-      ],
-      "warheads": [],
-      "weapon": "china_tankhunteroverlord",
-      "weapon_class_source": "none"
      }
     ],
     "armor": {
@@ -11721,6 +11356,10 @@
     "cargo_capacity": {
      "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Cargo.MaxWeight",
      "v": "5"
+    },
+    "cargo_requires": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Cargo.RequiresCondition",
+     "v": "addonbunker"
     },
     "cargo_types": {
      "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Cargo.Types",
@@ -11745,7 +11384,9 @@
     "prerequisites": [
      "china_propagandacenter",
      "~genoverlordprereq",
-     "~!china_nukegeneral"
+     "~!china_nukegeneral",
+     "~!china_infantrygeneral",
+     "~!china_tankgeneral"
     ],
     "queue": [
      "Vehicle",
@@ -12448,7 +12089,8 @@
     "name": "actor_china_upgrade_capturebuilding.name",
     "prerequisites": [
      "china_barracks",
-     "~!china_upgrade_capturebuilding"
+     "~!china_upgrade_capturebuilding",
+     "~generals_menu_china"
     ],
     "queue": [
      "Infantry",

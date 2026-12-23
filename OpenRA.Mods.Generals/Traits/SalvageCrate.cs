@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -18,7 +23,7 @@ using OpenRA.Mods.Generals.Warheads;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	[Desc("A50 (K: the scrap and salvage system as retail). Marks a vehicle as a GLA salvager (retail KINDOF SALVAGER; Weapon is WEAPON_SALVAGER, Armor is ARMOR_SALVAGER).",
+	[Desc("Marks a vehicle as a GLA salvager (retail KINDOF SALVAGER; Weapon is WEAPON_SALVAGER, Armor is ARMOR_SALVAGER).",
 		"Only a salvager can pick up a salvage crate, and a salvager that kills an enemy vehicle makes it drop one (SalvageDropOnKilled).")]
 	public class SalvagerInfo : TraitInfo
 	{
@@ -38,7 +43,7 @@ namespace OpenRA.Mods.Generals.Traits
 		public Salvager(SalvagerInfo info) { Info = info; }
 	}
 
-	[Desc("A50: retail CrateData SalvageCrateData (EA Crate.ini 119 to 125: KilledByType SALVAGER, KillerScience SCIENCE_GLA, CreationChance 1.0): when this vehicle is destroyed by a unit with the",
+	[Desc("Retail CrateData SalvageCrateData (EA Crate.ini 119 to 125: KilledByType SALVAGER, KillerScience SCIENCE_GLA, CreationChance 1.0): when this vehicle is destroyed by a unit with the",
 		"Salvager trait, it leaves a salvage crate where it died.")]
 	public class SalvageDropOnKilledInfo : TraitInfo
 	{
@@ -74,7 +79,7 @@ namespace OpenRA.Mods.Generals.Traits
 		}
 	}
 
-	[Desc("A50: the retail outcome of a salvage crate (EA SalvageCrateCollide.cpp 75 to 115, Crate.ini 197 to 207), in this order: an armor upgrade if the collector is an armor salvager below level two;",
+	[Desc("The retail outcome of a salvage crate (EA SalvageCrateCollide.cpp 75 to 115, Crate.ini 197 to 207), in this order: an armor upgrade if the collector is an armor salvager below level two;",
 		"else a weapon upgrade if it is a weapon salvager below level two (WeaponChance 100 percent); else a veterancy level with LevelChance percent; else MinMoney to MaxMoney cash.",
 		"Only a unit with the Salvager trait can collect it.")]
 	public class SalvageCrateActionInfo : CrateActionInfo

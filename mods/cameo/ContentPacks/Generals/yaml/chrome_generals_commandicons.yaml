@@ -1,0 +1,9 @@
+# Generals command-button pictures (tools/install-combatdrop-icon.py, 2026-12-11). A chrome Image widget draws one with
+#   Image@ICON:
+#   	ImageCollection: generals-command-icons
+#   	ImageName: combatdrop
+# The sheet is a file of bits/generals (mounted at the mod root), 61 by 49 pixels, retail SSChinookDrop; each further button picture is one more file and one more region.
+generals-command-icons:
+	Image: sschinookdrop_icon.png
+	Regions:
+		combatdrop: 0, 0, 61, 49

@@ -248,24 +248,19 @@ china_helix:
 		Type: GroundPosition
 	Armament@PRIMARY:
 		Weapon: china_helixmg
-		LocalOffset: 85,-213,-85, 85,213,-85
+		LocalOffset: 1300, 0, 72
 		MuzzleSequence: muzzle
-		PauseOnCondition: !ammo
 		RequiresCondition: !bombaddon
 	AttackAircraft:
 		FacingTolerance: 20
 		PersistentTargeting: false
 		AttackType: Hover
 		Voice: Attack
-		Armaments: primary, secondary, napalm, napalmnuke
+		Armaments: primary, secondary, napalm, napalmnuke, gattling
 	Aircraft:
 		TurnSpeed: 4
 		Speed: 112
 	AutoTarget:
-	AmmoPool:
-		Ammo: 80
-		ReloadDelay: 8
-		AmmoCondition: ammo
 	Cargo:
 		Types: Infantry, Hacker, Fremen, Vehicle
 		MaxWeight: 5
@@ -292,9 +287,6 @@ china_helix:
 		DecorationBounds: 1621, 1365
 	Voiced:
 		VoiceSet: GenCHHelixVoice
-	ReloadAmmoPool:
-		Delay: 39
-		Count: 4
 	Production:
 		Produces: Helix.CHINA
 		RequiresCondition: !gattlingaddon && !bunkeraddon && !bombaddon && !speakeraddon
@@ -313,14 +305,13 @@ china_helix:
 		Weapon: china_gattlingturret
 		LocalOffset: 85,-213,-85, 85,213,-85
 		MuzzleSequence: muzzle
-		PauseOnCondition: !ammo
 		RequiresCondition: gattlingaddon
 	Armament@GATTLINGAA:
 		Weapon: china_gattlingturret_aa
 		LocalOffset: 85,-213,-85, 85,213,-85
 		MuzzleSequence: muzzle
-		PauseOnCondition: !ammo
 		RequiresCondition: gattlingaddon
+		Name: gattling
 	ReloadDelayMultiplier@GATTLING:
 		Modifier: 45
 		RequiresCondition: gattlingaddon
@@ -372,7 +363,7 @@ china_helix:
 		Weapon: generals_ra2kirovbomb
 		LocalOffset: 85,-213,-85, 85,213,-85
 		MuzzleSequence: muzzle
-		RequiresCondition: bombaddon && !china_nukegeneral
+		RequiresCondition: bombaddon && !china_nukegeneral && !flameupgrade
 	Armament@NUKE:
 		Name: napalmnuke
 		Weapon: china_helixnuke
@@ -730,6 +721,13 @@ china_jetcarpetbomber:
 		Offset: 486,-661,69
 	Contrail@ENG4:
 		Offset: 100,-1307,69
+	AmbientSound@planeengine:
+		SoundFiles: v130lo2a.wav, v130lo2b.wav
+		Volume: 0.8
+	ParaDrop:
+		ChuteSound: gparacha.wav
+	SpawnActorOnDeath:
+		Actor: china_jetcarpetbomber_husk
 
 china_aurora:
 	Contrail@1:
@@ -933,6 +931,7 @@ china_mig:
 china_helix:
 	Armament@GATTLING:
 		Weapon: china_gattlingturret_helixminigunweapon
+		Name: gattling
 
 china_kingraptor:
 	Armament@AG:
@@ -1252,10 +1251,16 @@ china_jetmignapalmstriker:
 		Weapon: generals_heliexplode_genwh
 	FireWarheadsOnDeath@2:
 		Weapon: generals_unitexplode_genwh
+	AmbientSound@planeengine:
+		SoundFiles: vb52lo2a.wav, vb52lo2b.wav, vb52lo2c.wav
+		Volume: 0.7
+	ParaDrop:
+		ChuteSound: gparacha.wav
 
 china_leanghelix:
 	Armament@BOMB:
 		Weapon: china_ra2kirovbomb_genwh
+		RequiresCondition: bombaddon && !china_nukegeneral && !flameupgrade
 
 china_tacticalnukemig:
 	FireWarheadsOnDeath:
@@ -1283,6 +1288,10 @@ china_mig:  # stock AirplaneArmor
 china_mig:
 
 china_tacticalnukemig:
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1309,6 +1318,23 @@ china_leanghelix:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 china_helix:
 	Cargo:
 		UnloadVoice: Unload
+	Armament@BOMBBlack:
+		Name: napalm
+		Weapon: GeneralsHelixBombBlackNapalm
+		LocalOffset: 85, -213, -85, 85, 213, -85
+		MuzzleSequence: muzzle
+		RequiresCondition: bombaddon && !china_nukegeneral && flameupgrade
+		PauseOnCondition: (!napalm-ordered && !abilitybot)
+	FirepowerMultiplier@china_upgrade_chainguns:
+		RequiresCondition: gunsupgrade
+		Modifier: 125
+		Types: gattling
+	GeneralsBombAbility:
+		ArmamentNames: napalm, napalmnuke
+		RequiresCondition: bombaddon
+		ActiveCondition: napalm-ordered
+		Type: napalm
+		Voice: Attack
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1320,21 +1346,31 @@ china_helix:
 		UpSounds: gpowerup.wav
 		DownVolume: 1
 		UpVolume: 0.9
+	GrantConditionOnAttack@spinup:
+		Condition: spinup
+		RequiredShotsPerInstance: 2, 4
+		MaximumInstances: 2
+		RevokeDelay: 68
+		RevokeAll: true
+		ArmamentNames: gattling
+		RequiresCondition: gattlingaddon
 	GrantConditionOnBotOwner@abilitybot:
 		Condition: abilitybot
 		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
-	TargetedAttackAbility@napalm:
-		ArmamentName: napalm
-		ActiveCondition: napalm-ordered
-		Type: napalm
-		Voice: Attack
-		RequiresCondition: bombaddon && !china_nukegeneral
-	TargetedAttackAbility@napalmnuke:
-		ArmamentName: napalmnuke
-		ActiveCondition: napalm-ordered
-		Type: napalm
-		Voice: Attack
-		RequiresCondition: bombaddon && china_nukegeneral
+	GrantConditionOnPrerequisite@china_upgrade_blacknapalm:
+		Condition: flameupgrade
+		Prerequisites: china_upgrade_blacknapalm
+	GrantConditionOnPrerequisite@china_upgrade_chainguns:
+		Condition: gunsupgrade
+		Prerequisites: china_upgrade_chainguns
+	ReloadDelayMultiplier@spinup1:
+		RequiresCondition: spinup == 1
+		Modifier: 50
+		Types: gattling
+	ReloadDelayMultiplier@spinup2:
+		RequiresCondition: spinup >= 2
+		Modifier: 34
+		Types: gattling
 	VehicleStolenNotice:
 	WithCargoSounds:
 		EnterSounds: vhumenta.wav, vhumentb.wav, vhumentc.wav
@@ -1347,6 +1383,15 @@ china_kingraptor:
 china_leanghelix:
 	Cargo:
 		UnloadVoice: Unload
+	Armament@BOMBBlack:
+		Name: napalm
+		Weapon: GeneralsHelixBombBlackNapalm
+		LocalOffset: 85, -213, -85, 85, 213, -85
+		MuzzleSequence: muzzle
+		RequiresCondition: bombaddon && !china_nukegeneral && flameupgrade
+		PauseOnCondition: (!napalm-ordered && !abilitybot)
+	Armament@PRIMARY:
+		LocalOffset: 1300, 0, 72
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1358,6 +1403,9 @@ china_leanghelix:
 		UpSounds: gpowerup.wav
 		DownVolume: 1
 		UpVolume: 0.9
+	GrantConditionOnPrerequisite@china_upgrade_blacknapalm:
+		Condition: flameupgrade
+		Prerequisites: china_upgrade_blacknapalm
 	VehicleStolenNotice:
 	Voiced:
 		VoiceSet: GenCHHelixVoice
@@ -1368,6 +1416,10 @@ china_leanghelix:
 china_aurora:
 	Aircraft:
 		LandingSounds: gjetskia.aud, gjetskib.aud
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
 	DeathSounds@jetfalling:
 		Voice: Die
 		RequiresCondition: airborne && !chronobeamed
@@ -1408,6 +1460,10 @@ china_aurora:
 china_kingraptor:
 	Aircraft:
 		LandingSounds: gjetskia.aud, gjetskib.aud
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
 	DeathSounds@jetfalling:
 		Voice: Die
 		RequiresCondition: airborne && !chronobeamed
@@ -1450,6 +1506,10 @@ china_kingraptor:
 china_mig:
 	Aircraft:
 		LandingSounds: gjetskia.aud, gjetskib.aud
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
 	DeathSounds@jetfalling:
 		Voice: Die
 		RequiresCondition: airborne && !chronobeamed

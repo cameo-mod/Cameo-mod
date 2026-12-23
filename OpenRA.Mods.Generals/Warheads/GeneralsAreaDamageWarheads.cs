@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Generals content pack module (Generals Update project).
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -14,7 +19,7 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Warheads
 {
-	// Armour sweep (2026-12-01; lead G11 (3), option (c)): each Generals actor keeps its old Armor and gains a second one, Gen<StockSet>_<Old>.
+	// Each Generals actor keeps its old Armor and gains a second one, Gen<StockSet>_<Old>.
 	// Upstream's AreaDamage family AVERAGES class armours (AreaDamageWarhead.cs MultiArmorCombination, 277-281), so a Gen row in its Versus would
 	// be averaged with the old row. These copies keep the Gen rows in their own table, GenVersus, which the base never sees (its armour selection
 	// keeps only types its Versus lists, AreaDamageWarhead.cs 256): the base computes the class row exactly as today, and the Gen row MULTIPLIES
@@ -34,7 +39,7 @@ namespace OpenRA.Mods.Generals.Warheads
 		}
 	}
 
-	[Desc("AreaDamage with a Generals armour layer: GenVersus rows multiply the upstream class result (lead G11 (3) (c)).")]
+	[Desc("AreaDamage with a Generals armour layer: GenVersus rows multiply the upstream class result.")]
 	public class GeneralsAreaDamageWarhead : AreaDamageWarhead
 	{
 		[Desc("Versus per Generals armour type (Gen<StockSet>_<Old>), multiplied on top of the class armour result.")]
@@ -46,7 +51,7 @@ namespace OpenRA.Mods.Generals.Warheads
 		}
 	}
 
-	[Desc("AreaDamagePercentage with a Generals armour layer: GenVersus rows multiply the upstream class result (lead G11 (3) (c)).")]
+	[Desc("AreaDamagePercentage with a Generals armour layer: GenVersus rows multiply the upstream class result.")]
 	public class GeneralsAreaDamagePercentageWarhead : AreaDamagePercentageWarhead
 	{
 		[Desc("Versus per Generals armour type (Gen<StockSet>_<Old>), multiplied on top of the class armour result.")]

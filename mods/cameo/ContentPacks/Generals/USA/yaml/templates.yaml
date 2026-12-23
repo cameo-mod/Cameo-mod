@@ -350,8 +350,9 @@
 		Prerequisites:
 			1: china_promotion_tankdrop1, !china_promotion_tankdrop2, !china_promotion_tankdrop3
 		OrderName: GenTankDrop1
+		IconImage: gentankdrop1icon
 		Icons:
-			1: usaparadrop1
+			1: icon
 		ChargeInterval: 7200
 		Names:
 			1: Tank Drop
@@ -382,8 +383,9 @@
 		Prerequisites:
 			1: china_promotion_tankdrop1, china_promotion_tankdrop2, !china_promotion_tankdrop3
 		OrderName: GenTankDrop2
+		IconImage: gentankdrop2icon
 		Icons:
-			1: usaparadrop1
+			1: icon
 		ChargeInterval: 7200
 		Names:
 			1: Tank Drop
@@ -414,8 +416,9 @@
 		Prerequisites:
 			1: china_promotion_tankdrop1, china_promotion_tankdrop2, china_promotion_tankdrop3
 		OrderName: GenTankDrop3
+		IconImage: gentankdrop3icon
 		Icons:
-			1: usaparadrop1
+			1: icon
 		ChargeInterval: 7200
 		Names:
 			1: Tank Drop
@@ -550,6 +553,14 @@
 		Modifier: 100
 	DamageMultiplier@PursuitMove:
 		Modifier: 100
+	ExternalCondition@planparalyzed:
+		Condition: planparalyzed
+	RangeMultiplier@planparalyzed:
+		Modifier: 0
+		RequiresCondition: planparalyzed
+	SpeedMultiplier@planparalyzed:
+		Modifier: 0
+		RequiresCondition: planparalyzed
 
 # Generals lingering fields (tools/fix-generals-field-actors.py, 2026-12-01): one actor per stock field object, stock life and interval.
 ^GenField:

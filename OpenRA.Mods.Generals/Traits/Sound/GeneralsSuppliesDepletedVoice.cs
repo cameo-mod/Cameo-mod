@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -10,11 +15,11 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	// 2026-12-11 (lead 05:07): the supplies-depleted voice. Zero Hour's supply units (the Chinook, the Supply Truck, the Worker) say it when the source they were
+	// The supplies-depleted voice. Zero Hour's supply units (the Chinook, the Supply Truck, the Worker) say it when the source they were
 	// emptying has run out and no other source is near (SupplyTruckAIUpdate.cpp 165-185, WorkerAIUpdate.cpp 1085-1100; the SuppliesDepletedVoice field of 19 Object lines, events
 	// ChinookVoiceSuppliesDepleted, SupplyTruckVoiceSuppliesDepleted, WorkerVoiceSuppliesDepleted in Voice.ini). The engine's Harvester has HarvestVoice for the harvest order only. The harvest
 	// activity (FindAndDeliverResources) already knows the moment: its LastSearchFailed turns true when no harvestable cell is in range. This trait watches the actor's current activity
-	// for that edge, after the unit has harvested at least once since the last time, and plays the voice phrase. No engine or Cameo file changes; no other trait is touched. The pack has no
+	// for that edge, after the unit has harvested at least once since the last time, and plays the voice phrase. The pack has no
 	// "next source is farther than a quarter of the scan distance" test, so the voice plays when the search finds nothing (the retail no-warehouse case).
 	[Desc("Plays Voice (a phrase of the actor's voice set) once when a harvester that has harvested finds no more resources in range.")]
 	public class GeneralsSuppliesDepletedVoiceInfo : ConditionalTraitInfo

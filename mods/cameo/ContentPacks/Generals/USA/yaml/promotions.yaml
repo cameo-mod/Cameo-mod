@@ -20,7 +20,7 @@ usa_promotion_paladintank:
 		Name: actor_usa_promotion_paladintank.name
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 46
+		BuildPaletteOrder: 41
 		Queue: Promotions
 		Description: actor_usa_promotion_paladintank.description
 		Prerequisites: !usa_promotion_paladintank, ~!usa_lasergeneral, ~!usa_airforcegeneral, ~!usa_superweaponsgeneral, rank1, ~usa_side
@@ -36,7 +36,7 @@ usa_promotion_stealthfighter:
 		Name: actor_usa_promotion_stealthfighter.name
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 57
+		BuildPaletteOrder: 46
 		Queue: Promotions
 		Description: actor_usa_promotion_stealthfighter.description
 		Prerequisites: !usa_promotion_stealthfighter, rank1, ~!usa_airforcegeneral, ~usa_side
@@ -52,7 +52,7 @@ usa_promotion_spydrone:
 		Name: actor_usa_promotion_spydrone.name
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 56
+		BuildPaletteOrder: 44
 		Queue: Promotions
 		Description: actor_usa_promotion_spydrone.description
 		Prerequisites: !usa_promotion_spydrone, rank1, ~usa_side
@@ -70,7 +70,7 @@ usa_promotion_paradrop1:
 		BuildPaletteOrder: 11
 		Queue: Promotions
 		Description: actor_usa_promotion_paradrop1.description
-		Prerequisites: ~!usa_promotion_paradrop1, rank3, rank1, ~usa_side
+		Prerequisites: !usa_promotion_paradrop1, rank3, rank1, ~usa_side
 	RenderSprites:
 		Image: generals_upusaparadrop1_icon
 	ProvidesPrerequisite:
@@ -85,7 +85,7 @@ usa_promotion_paradrop2:
 		BuildPaletteOrder: 14
 		Queue: Promotions
 		Description: actor_usa_promotion_paradrop2.description
-		Prerequisites: ~usa_promotion_paradrop1, ~!usa_promotion_paradrop2, rank3, rank1, ~usa_side
+		Prerequisites: usa_promotion_paradrop1, !usa_promotion_paradrop2, rank3, rank1, ~usa_side
 	RenderSprites:
 		Image: generals_upusaparadrop2_icon
 	ProvidesPrerequisite:
@@ -100,7 +100,7 @@ usa_promotion_paradrop:
 		BuildPaletteOrder: 17
 		Queue: Promotions
 		Description: actor_usa_promotion_paradrop.description
-		Prerequisites: ~usa_promotion_paradrop2, ~!usa_promotion_paradrop, rank3, rank1, ~usa_side
+		Prerequisites: usa_promotion_paradrop2, !usa_promotion_paradrop, rank3, rank1, ~usa_side
 	RenderSprites:
 		Image: generals_upusaparadrop3_icon
 	ProvidesPrerequisite:
@@ -115,7 +115,7 @@ usa_promotion_a10strike1:
 		BuildPaletteOrder: 1
 		Queue: Promotions
 		Description: actor_usa_promotion_a10strike1.description
-		Prerequisites: ~!usa_promotion_a10strike1, rank3, rank1, ~usa_side
+		Prerequisites: !usa_promotion_a10strike1, rank3, rank1, ~usa_side
 	RenderSprites:
 		Image: usa_a101
 	ProvidesPrerequisite:
@@ -130,7 +130,7 @@ usa_promotion_a10strike2:
 		BuildPaletteOrder: 4
 		Queue: Promotions
 		Description: actor_usa_promotion_a10strike2.description
-		Prerequisites: ~usa_promotion_a10strike1, ~!usa_promotion_a10strike2, rank3, rank1
+		Prerequisites: usa_promotion_a10strike1, !usa_promotion_a10strike2, rank3, rank1, ~usa_side
 	RenderSprites:
 		Image: usa_a102
 	ProvidesPrerequisite:
@@ -145,7 +145,7 @@ usa_promotion_a10strike3:
 		BuildPaletteOrder: 7
 		Queue: Promotions
 		Description: actor_usa_promotion_a10strike3.description
-		Prerequisites: ~usa_promotion_a10strike2, ~!usa_promotion_a10strike3, rank3, rank1
+		Prerequisites: usa_promotion_a10strike2, !usa_promotion_a10strike3, rank3, rank1, ~usa_side
 	RenderSprites:
 		Image: usa_a103
 	ProvidesPrerequisite:
@@ -157,10 +157,10 @@ usa_promotion_spectregunship:
 		Name: actor_usa_promotion_spectregunship.name
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 55
+		BuildPaletteOrder: 57
 		Queue: Promotions
 		Description: actor_usa_promotion_spectregunship.description
-		Prerequisites: !usa_promotion_spectregunship, rank5, rank1, ~usa_side, ~!usa_airforcegeneral
+		Prerequisites: !usa_promotion_spectregunship, rank5, rank1, ~usa_side, ~!usa_airforcegeneral, ~!usa_superweaponsgeneral
 	RenderSprites:
 		Image: usa_spectregunship
 	ProvidesPrerequisite:
@@ -172,7 +172,7 @@ usa_promotion_leafletdrop:
 		Name: actor_usa_promotion_leafletdrop.name
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 44
+		BuildPaletteOrder: 56
 		Queue: Promotions
 		Description: actor_usa_promotion_leafletdrop.description
 		Prerequisites: !usa_promotion_leafletdrop, rank5, rank1, ~usa_side
@@ -187,7 +187,7 @@ usa_promotion_fuelairbomb:
 		Name: actor_usa_promotion_fuelairbomb.name
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 41
+		BuildPaletteOrder: 55
 		Queue: Promotions
 		Description: actor_usa_promotion_fuelairbomb.description
 		Prerequisites: !usa_promotion_fuelairbomb, rank5, rank1, ~usa_side
@@ -205,7 +205,7 @@ usa_promotion_spectregunship1:
 		BuildPaletteOrder: 20
 		Queue: Promotions
 		Description: actor_usa_promotion_spectregunship1.description
-		Prerequisites: ~!usa_promotion_spectregunship1, ~usa_airforcegeneral, rank3, rank1
+		Prerequisites: !usa_promotion_spectregunship1, ~usa_spectrelevelsprereq, rank3, rank1
 	RenderSprites:
 		Image: usa_spectre1_icon
 	ProvidesPrerequisite:
@@ -220,7 +220,7 @@ usa_promotion_spectregunship2:
 		BuildPaletteOrder: 23
 		Queue: Promotions
 		Description: actor_usa_promotion_spectregunship2.description
-		Prerequisites: ~!usa_promotion_spectregunship2, ~usa_promotion_spectregunship1, ~usa_airforcegeneral, rank3, rank1
+		Prerequisites: !usa_promotion_spectregunship2, usa_promotion_spectregunship1, ~usa_spectrelevelsprereq, rank3, rank1
 	RenderSprites:
 		Image: usa_spectre2_icon
 	ProvidesPrerequisite:
@@ -235,7 +235,7 @@ usa_promotion_spectregunship3:
 		BuildPaletteOrder: 26
 		Queue: Promotions
 		Description: actor_usa_promotion_spectregunship3.description
-		Prerequisites: ~!usa_promotion_spectregunship3, ~usa_promotion_spectregunship2, ~usa_airforcegeneral, rank5, rank1
+		Prerequisites: !usa_promotion_spectregunship3, usa_promotion_spectregunship2, ~usa_spectrelevelsprereq, rank5, rank1
 	RenderSprites:
 		Image: usa_spectre3_icon
 	ProvidesPrerequisite:
@@ -252,26 +252,37 @@ generals_upemergencyrepair1:
 generals_upemergencyrepair2:
 	Buildable:
 		Description: actor_upemergencyrepair2.description
+	PromotionPalette:
+		Column: 0
 
 generals_upemergencyrepair3:
 	Buildable:
 		Description: actor_upemergencyrepair3.description
+	PromotionPalette:
+		Column: 0
 
 usa_promotion_a10strike1:
 	Buildable:
 		Description: actor_usa_promotion_a10strike1.description
+	PromotionPalette:
+		Column: 2
 
 usa_promotion_a10strike2:
 	Buildable:
 		Description: actor_usa_promotion_a10strike2.description
+	PromotionPalette:
+		Column: 2
 
 usa_promotion_a10strike3:
 	Buildable:
 		Description: actor_usa_promotion_a10strike3.description
+	PromotionPalette:
+		Column: 2
 
 usa_promotion_fuelairbomb:
 	Buildable:
 		Description: actor_usa_promotion_fuelairbomb.description
+		Icon: generals_picks_sacdaisycutter
 
 usa_promotion_leafletdrop:
 	Buildable:
@@ -284,14 +295,20 @@ usa_promotion_paladintank:
 usa_promotion_paradrop:
 	Buildable:
 		Description: actor_usa_promotion_paradrop.description
+	PromotionPalette:
+		Column: 1
 
 usa_promotion_paradrop1:
 	Buildable:
 		Description: actor_usa_promotion_paradrop1.description
+	PromotionPalette:
+		Column: 1
 
 usa_promotion_paradrop2:
 	Buildable:
 		Description: actor_usa_promotion_paradrop2.description
+	PromotionPalette:
+		Column: 1
 
 usa_promotion_pathfinder:
 	Buildable:
@@ -304,14 +321,20 @@ usa_promotion_spectregunship:
 usa_promotion_spectregunship1:
 	Buildable:
 		Description: actor_usa_promotion_spectregunship1.description
+	PromotionPalette:
+		Column: 3
 
 usa_promotion_spectregunship2:
 	Buildable:
 		Description: actor_usa_promotion_spectregunship2.description
+	PromotionPalette:
+		Column: 3
 
 usa_promotion_spectregunship3:
 	Buildable:
 		Description: actor_usa_promotion_spectregunship3.description
+	PromotionPalette:
+		Column: 3
 
 usa_promotion_spydrone:
 	Buildable:
@@ -325,4 +348,6 @@ usa_promotion_stealthfighter:
 # Delete this file and its line in content.yaml to revert.
 generals_upemergencyrepair1:
 	Buildable:
-		Prerequisites: ~!generals_upemergencyrepair1, canselectrepair, rank3, rank1
+		Prerequisites: !generals_upemergencyrepair1, canselectrepair, rank3, rank1, ~generals_menu
+	PromotionPalette:
+		Column: 0

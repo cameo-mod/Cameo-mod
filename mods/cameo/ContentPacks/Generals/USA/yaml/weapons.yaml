@@ -301,11 +301,11 @@ usa_missilestealth:
 
 usa_bunkerbuster:
 	Inherits: usa_missilestealth
-	Warhead@2Dam: SpreadDamage
-		Spread: 0c512
-		Damage: 20000
-		ValidTargets: Garrisoned, GarrisonedNBC, LoadedTankBunker, LoadedVehicle
+	Warhead@3Bust: GeneralsBunkerBust
+		ValidTargets: Structure, Defense
+		InfantryTargetTypes: Infantry
 		DamageTypes: Prone100Percent, TriggerProne, ExplosionDeath
+		ExemptActors: china_internetcenter, china_internetcenter_ai
 #####################################################
 # Bomber Weapons
 #####################################################
@@ -399,12 +399,18 @@ usa_fuelbomb:
 		InvalidTargets: Vehicle, Structure, wall, Husk
 	Warhead@3Eff: CreateEffect
 		Explosions: ex_big_flash
-		ImpactSounds: kaboom15.aud
+		ImpactSounds: gexpdaia.wav
 		ValidTargets: Ground, Ship
 	Warhead@2ClustF: FireShrapnel
 		InvalidTargets: FireImmune
 		Weapon: usa_thermobariccluster
 		Amount: 12
+	Warhead@retailgas: CreateEffect
+		ImpactSounds: sdaigasa.wav
+		ValidTargets: Ground, Ship, Water
+	Warhead@retailignite: CreateEffect
+		ImpactSounds: sdaiigna.wav
+		ValidTargets: Ground, Ship, Water
 
 usa_motherbomb:
 	Inherits: usa_fuelbomb
@@ -436,7 +442,7 @@ usa_thermobariccluster2:
 usa_leaflet:
 	ReloadDelay: 3
 	Range: 1024
-	Report: chute1.aud
+	Report: sleafdro.wav
 	Projectile: GravityBomb
 		Image: usa_leaflet
 		Velocity: 0, 0, -88
@@ -475,6 +481,7 @@ usa_a10miss:
 	Warhead@3Eff: CreateEffect
 		Explosions: poof
 		ImpactSounds: xplosml2.aud
+	StartBurstReport: va10diva.wav, va10divb.wav
 
 usa_a10mg:
 	Inherits: ^HeavyMG
@@ -8420,6 +8427,8 @@ usa_rangerflashbang:  # stock RangerAdvancedCombatRifle SMALL_ARMS
 			GenTruckArmor_Heavy: 50
 			GenTruckArmor_Light: 50
 			GenTruckArmor_Medium: 50
+	Warhead@Effect: CreateEffect
+		ImpactSounds: gexpflaa.wav, gexpflab.wav, gexpflac.wav
 
 usa_rangermg:  # stock RangerAdvancedCombatRifle SMALL_ARMS
 	Warhead@1Dam:
@@ -8456,6 +8465,7 @@ usa_rangermg:  # stock RangerAdvancedCombatRifle SMALL_ARMS
 			GenTruckArmor_Heavy: 200
 			GenTruckArmor_Light: 100
 			GenTruckArmor_Medium: 200
+	ValidTargets: Ground, Water
 
 usa_rangermggarrison:  # stock RangerAdvancedCombatRifle SMALL_ARMS
 	Warhead@1Dam:
@@ -8492,6 +8502,7 @@ usa_rangermggarrison:  # stock RangerAdvancedCombatRifle SMALL_ARMS
 			GenTruckArmor_Heavy: 200
 			GenTruckArmor_Light: 100
 			GenTruckArmor_Medium: 200
+	ValidTargets: Ground, Water
 
 usa_raptormissileag:  # stock AirF_RaptorJetMissileWeapon JET_MISSILES
 	Warhead@1Dam:
@@ -8846,12 +8857,35 @@ V2Explode_GenDeath0_RDNoSnd:
 	Warhead@3Eff:
 		-ImpactSounds:
 
+CHInfaHackerVehicleDisable:
+	Inherits: china_lotusdisable
+	Range: 5120
+	Warhead@2Con: GrantExternalCondition
+		Duration: 375
+
 GLASCUDPOWER_Demo:
 	Inherits: gla_scudpower_gen
 	-Warhead@Cluster:
 	Warhead@Stock_Primary:
 		Damage: 54000
 		Range: 0, 2560, 2561
+
+GLASCUDTOXIN_Anthrax:
+	Inherits: gla_scudtoxin
+	Warhead@Cluster: FireFragment
+		Weapon: GLToxinExplodeClust2
+
+GLASCUDTOXIN_Gamma:
+	Inherits: gla_scudtoxin
+	Warhead@Cluster: FireFragment
+		Weapon: GLToxinExplodeClust3
+
+GLASCUD_Gen_AP:
+	Inherits: gla_scud_gen
+	Warhead@1Dam: SpreadDamage
+		Damage: 45000
+	Warhead@2Sec: SpreadDamage
+		Damage: 7500
 
 GLBarrelExplode_GenDeath_DemoTrapDetonationWeapon_Delayed:
 	Inherits: gla_barrelexplode_gendeath_demotrapdetonationweapon_rdnosnd
@@ -8994,6 +9028,21 @@ GLTractorToxinCloudPurple:
 			GenTruckArmor_Light: 92
 			GenTruckArmor_Medium: 114
 
+GeneralsHelixBombBlackNapalm:
+	Inherits: china_ra2kirovbomb_genwh
+	Warhead@GroundFire: SpawnActor
+		Actors: groundfire
+		Range: 1
+		ForceGround: true
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+GeneralsScudImpactSound:
+	Warhead@Effect: CreateEffect
+		ValidTargets: Ground, Water, Air, Ship
+		ImpactActors: false
+		ImpactSounds: gexpscu1.wav
+
 RetailDeath_DemoTrapExplosion:
 	Range: 1c0
 	Warhead@snd: CreateEffect
@@ -9043,10 +9092,12 @@ USAComancheATMissile:
 		Damage: 6000
 		Falloff: 100, 100, 60, 60, 0
 		Range: 0, 271, 272, 1355, 1356
+	InvalidTargets: Infantry
 
 USAComancheCannon:
 	Inherits: usa_comanchemg
 	MinRange: 0
+	InvalidTargets: Vehicle, Structure
 
 USAComanchePods:
 	Inherits: usa_comanchemissile
@@ -9098,6 +9149,30 @@ USAComanchePods:
 			GenTruckArmor_Heavy: 75
 			GenTruckArmor_Light: 50
 			GenTruckArmor_Medium: 60
+
+USALazrPatriotAssistAA:
+	Inherits: usa_lazrpatriotmissaa
+	Range: 15360
+
+USALazrPatriotAssistAG:
+	Inherits: usa_lazrpatriotmissag
+	Range: 15360
+
+USAPatriotAssistAA:
+	Inherits: usa_patriotmissaa
+	Range: 15360
+
+USAPatriotAssistAG:
+	Inherits: usa_patriotmissag
+	Range: 15360
+
+USA_EMP_PatriotAssistAA:
+	Inherits: usa_emp_patriotmissaa
+	Range: 15360
+
+USA_EMP_PatriotAssistAG:
+	Inherits: usa_emp_patriotmissag
+	Range: 15360
 
 gla_scud_power2:
 	Projectile: Bullet

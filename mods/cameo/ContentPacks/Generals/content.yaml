@@ -47,11 +47,14 @@ FileSystem: ContentInstallerFileSystem
 FluentMessages:
 	ContentPacks|Generals/translations/en.ftl
 	ContentPacks|Generals/yaml/generals_detonate_en.ftl
+	ContentPacks|Generals/yaml/generals_warhead_en.ftl
 
 # Generals detonate button (from live's content.yaml; the World trait GeneralsDetonateUi loads this widget)
 ChromeLayout:
 	ContentPacks|Generals/yaml/chrome_generals_detonate.yaml
+	ContentPacks|Generals/yaml/chrome_generals_warhead.yaml
 Hotkeys:
 	ContentPacks|Generals/yaml/hotkeys_generals.yaml
 Chrome:
 	ContentPacks|Generals/yaml/chrome_generals_detonate_images.yaml
+	ContentPacks|Generals/yaml/chrome_generals_commandicons.yaml

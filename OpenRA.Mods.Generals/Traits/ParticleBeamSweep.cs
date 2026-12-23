@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Generals content pack module (Generals Update project).
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -12,12 +17,12 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	[Desc("The Particle Uplink Cannon beam's own sweep (2026-12-04). Stock ParticleUplinkCannonUpdate.cpp 454-480 (automatic mode): the beam position runs an S curve from",
+	[Desc("The Particle Uplink Cannon beam's own sweep. Stock ParticleUplinkCannonUpdate.cpp 454-480 (automatic mode): the beam position runs an S curve from",
 		"-0.5 x SwathOfDeathDistance to +0.5 x SwathOfDeathDistance along the line from the firing building to the target (x, linear in time) with y = sin(2 PI f - PI) x SwathOfDeathAmplitude,",
 		"over the whole firing time. FactionBuilding.ini: SwathOfDeathDistance 200, SwathOfDeathAmplitude 50, TotalFiringTime 10000 ms. At the project scale (34.13 world units a stock unit)",
 		"that is Distance 6826 and Amplitude 1707 over 300 ticks. The curve is centred on the cell the beam was spawned on. The first tick of the actor fixes the centre and the direction (from the owner's",
 		"nearest HostTypes building to the beam; +x when there is none). Once the actor has a Fly activity (the player ordered it to move: stock's manual targeting mode) the sweep stops and the player drives it.",
-		"Conditional (2026-12-04): an actor can carry several instances (ParticleBeamSweep@a, ParticleBeamSweep@b), each with its own RequiresCondition, Distance and Duration, so a beam variant with a longer life gets its own sweep length.")]
+		"An actor can carry several instances (ParticleBeamSweep@a, ParticleBeamSweep@b), each with its own RequiresCondition, Distance and Duration, so a beam variant with a longer life gets its own sweep length.")]
 	public class ParticleBeamSweepInfo : ConditionalTraitInfo
 	{
 		[Desc("Length of the sweep along the building-to-target line, in world units (stock 200 x 34.13).")]
@@ -37,9 +42,11 @@ namespace OpenRA.Mods.Generals.Traits
 
 	public class ParticleBeamSweep : ConditionalTrait<ParticleBeamSweepInfo>, ITick
 	{
+		const int DirectionScale = 65536;
+
 		WPos centre;
-		double dirX = 1;
-		double dirY;
+		int dirX = DirectionScale;
+		int dirY;
 		int ticks = -1;
 		bool manual;
 
@@ -48,7 +55,7 @@ namespace OpenRA.Mods.Generals.Traits
 		{
 		}
 
-		// 2026-12-04 (lead, after the first scratch round trip): the beam is put at the START of the path when the trait is enabled, which is when the actor is created and before it is in the world,
+		// The beam is put at the START of the path when the trait is enabled, which is when the actor is created and before it is in the world,
 		// so the first drawn frame and the first PeriodicExplosion pulse are at the start. Doing it on the first Tick left pulse 1 at the aim point and made the beam jump 3.4 cells one tick later.
 		protected override void TraitEnabled(Actor self)
 		{
@@ -66,28 +73,52 @@ namespace OpenRA.Mods.Generals.Traits
 				.OrderBy(a => (a.CenterPosition - centre).HorizontalLengthSquared)
 				.FirstOrDefault();
 			if (host != null)
-			{
-				double vx = centre.X - host.CenterPosition.X, vy = centre.Y - host.CenterPosition.Y;
-				var len = Math.Sqrt(vx * vx + vy * vy);
-				if (len > 0)
-				{
-					dirX = vx / len;
-					dirY = vy / len;
-				}
-			}
+				(dirX, dirY) = Direction(centre.X - host.CenterPosition.X, centre.Y - host.CenterPosition.Y);
 
 			ticks = 0;
 			Place(self);
 		}
 
+		// The beam damages where it stands, so its path is computed in integers: floating point can round differently on another operating system.
+		static long RoundDivide(long value, long by)
+		{
+			return value >= 0 ? (value + by / 2) / by : -((-value + by / 2) / by);
+		}
+
+		/// <summary>The unit vector along (vx, vy) times 65536; +x when both are zero.</summary>
+		public static (int X, int Y) Direction(int vx, int vy)
+		{
+			var lengthSquared = (long)vx * vx + (long)vy * vy;
+			if (lengthSquared == 0)
+				return (DirectionScale, 0);
+
+			// the length in 1/256 world units
+			var length = Exts.ISqrt(lengthSquared * 65536);
+			return ((int)RoundDivide((long)vx * DirectionScale * 256, length), (int)RoundDivide((long)vy * DirectionScale * 256, length));
+		}
+
+		/// <summary>Where the beam is after this many ticks, from the centre of the sweep.</summary>
+		public static (int X, int Y) SweepOffset(int ticks, int duration, int distance, int amplitude, int dirX, int dirY)
+		{
+			var whole = Math.Max(1, duration);
+
+			// sin(2 PI f - PI) on the engine's circle of 1024 steps, between two entries of its table, times 1024 * whole
+			var step = (long)ticks * 1024;
+			var index = (int)(step / whole);
+			var rest = step % whole;
+			var sine = new WAngle(index - 512).Sin() * (whole - rest) + new WAngle(index - 511).Sin() * rest;
+
+			// along and across the line in 1/256 world units
+			var along = (long)distance * 256 * ticks / whole - (long)distance * 128;
+			var across = (long)amplitude * 256 * sine / (1024L * whole);
+			const long Scale = 256L * DirectionScale;
+			return ((int)RoundDivide(along * dirX - across * dirY, Scale), (int)RoundDivide(along * dirY + across * dirX, Scale));
+		}
+
 		void Place(Actor self)
 		{
-			var f = (double)ticks / Info.Duration;
-			var along = f * Info.Distance - Info.Distance * 0.5;
-			var across = Math.Sin(f * 2 * Math.PI - Math.PI) * Info.Amplitude;
-			var x = centre.X + (int)Math.Round(along * dirX - across * dirY);
-			var y = centre.Y + (int)Math.Round(along * dirY + across * dirX);
-			var pos = new WPos(x, y, self.CenterPosition.Z);
+			var offset = SweepOffset(ticks, Info.Duration, Info.Distance, Info.Amplitude, dirX, dirY);
+			var pos = new WPos(centre.X + offset.X, centre.Y + offset.Y, self.CenterPosition.Z);
 			if (self.World.Map.Contains(self.World.Map.CellContaining(pos)))
 				self.Trait<IPositionable>().SetCenterPosition(self, pos);
 		}

@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -10,12 +15,12 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	// A154 / A14, the Salvage order and its voice (2026-12-17; lead item 3). Retail: right-clicking a salvage crate with a SALVAGER in the selection
+	// The Salvage order and its voice. Retail: right-clicking a salvage crate with a SALVAGER in the selection
 	// issues MSG_DO_SALVAGE (CommandXlat.cpp 136-165 canSelectionSalvage, 1816-1829) and plays the unit's VoiceSalvage (365, 400-402); the order itself "is intentionally set up to
 	// mimic the moveto" (GameLogicDispatch.cpp 774-786). Here a crate is collected by a Move onto its cell and the unit answers with its Move voice, because Mobile only targets terrain
 	// and answers Move first. This trait adds a "Salvage" order that a crate actor accepts (only for a unit that carries Salvager, and not under force-attack, as retail), resolves
 	// it as the same move Mobile makes for a Move order, and answers it with the Salvage voice phrase. Mobile answers no phrase for an order string it does not know, so this trait
-	// is asked and wins. Nothing outside the Generals module changes; the crate's own SalvageCrateAction still runs when the unit enters the cell.
+	// is asked and wins. The crate's own SalvageCrateAction still runs when the unit enters the cell.
 	[Desc("Adds the retail Salvage order: a right-click on a salvage crate moves the unit onto it and plays the Salvage voice phrase. Needs Salvager and Mobile on the same actor.")]
 	public class GeneralsSalvageOrderInfo : ConditionalTraitInfo, Requires<SalvagerInfo>, Requires<MobileInfo>
 	{

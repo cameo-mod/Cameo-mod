@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -12,7 +17,7 @@ using OpenRA.Traits;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	// A154 (2026-12-10; lead 12:34:58, option a, keyed on a mode condition). Zero Hour picks the attack voice by
+	// Zero Hour picks the attack voice by
 	// the weapon the attack will use (CommandXlat.cpp 541-562): a DAMAGE_SURRENDER weapon (only RangerFlashBangGrenadeWeapon, Weapon.ini
 	// 2542) gives VoiceClearBuilding at a structure and VoiceSubdue at anything else (AmericaInfantry.ini 903-904). The ZH Ranger chooses
 	// that weapon with a mode switch (CommandSet.ini 153-160). AttackBase answers Attack and ForceAttack with one Voice, and VoiceExts
@@ -27,6 +32,7 @@ namespace OpenRA.Mods.Generals.Traits
 		public readonly HashSet<string> SurrenderWeapons = new();
 
 		[VoiceReference]
+		[Desc("Voice phrase for an attack order that clears a garrisoned building.")]
 		public readonly string ClearBuildingVoice = null;
 
 		[VoiceReference]

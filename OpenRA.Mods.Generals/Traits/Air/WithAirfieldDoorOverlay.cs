@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -25,6 +30,7 @@ namespace OpenRA.Mods.Generals.Traits
 	public class WithAirfieldDoorOverlayInfo : ConditionalTraitInfo, Requires<RenderSpritesInfo>, Requires<BodyOrientationInfo>, Requires<BuildingInfo>
 	{
 		[SequenceReference(null, true)]
+		[Desc("Start of the door sequence names; the parking place number (1 to 4) follows it.")]
 		public readonly string SequencePrefix = "door";
 
 		[Desc("Added to the doors' Z order.")]

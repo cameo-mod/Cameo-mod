@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Cameo mod
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -15,8 +20,8 @@ using OpenRA.Widgets;
 
 namespace OpenRA.Mods.Generals.Traits
 {
-	// A154 (2026-12-10; lead 13:04:15 "wire only what stock plays on that path", 13:06:44 "skip the first edge at
-	// game start as stock does"). Zero Hour plays RadarOff (gradardn) when the player loses radar and RadarOn (gradarup) when it comes back,
+	// Zero Hour skips the first radar edge at
+	// game start. It plays RadarOff (gradardn) when the player loses radar and RadarOn (gradarup) when it comes back,
 	// on a brown-out and when a radar building is gained or lost, never on frame 0 (Player.cpp 3150-3236; MiscAudio.ini 8-9; SoundEffects.ini
 	// 3974-3986, Volume 45, ui player). Ours plays the Sounds notification named by the radar widget's SoundUp and SoundDown on each edge the UI
 	// sees, including the first one at game start, with no player and no variant, so every faction hears the same RA clips
@@ -35,9 +40,11 @@ namespace OpenRA.Mods.Generals.Traits
 		public readonly string RadarWidget = "RADAR_MINIMAP";
 
 		[NotificationReference("Sounds")]
+		[Desc("Sounds notification played when the local player gains radar.")]
 		public readonly string SoundUp = null;
 
 		[NotificationReference("Sounds")]
+		[Desc("Sounds notification played when the local player loses radar.")]
 		public readonly string SoundDown = null;
 
 		public override object Create(ActorInitializer init) { return new GeneralsRadarSounds(this); }

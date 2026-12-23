@@ -42,6 +42,7 @@ gla_scudlauncher_missiletox:
 	SpawnedExplodes:
 		Weapon: gla_scudtoxin
 		EmptyWeapon: gla_scudtoxin
+		RequiresCondition: !antraxbetaupgrade && !gla_upgrade_anthraxgamma
 
 gla_crate:
 	Inherits: ^Crate
@@ -243,16 +244,44 @@ gla_scudlauncher_missile:
 	SpawnedExplodes:
 		EmptyWeapon: gla_scud_gen
 		Weapon: gla_scud_gen
+		RequiresCondition: !rocketupgrade
 
 gla_scudlauncher_missile:
 	FireWarheadsOnDeath:
 		EmptyWeapon: generals_heliexplode_genwh
 		Weapon: generals_heliexplode_genwh
+	GrantConditionOnPrerequisite@aprockets:
+		Condition: rocketupgrade
+		Prerequisites: gla_upgrade_armorpiercingrockets
+	SpawnedExplodes@ap:
+		Weapon: GLASCUD_Gen_AP
+		EmptyWeapon: GLASCUD_Gen_AP
+		RequiresCondition: rocketupgrade
+	SpawnedExplodes@scudsound:
+		Weapon: GeneralsScudImpactSound
+		EmptyWeapon: GeneralsScudImpactSound
 
 gla_scudlauncher_missiletox:
 	FireWarheadsOnDeath:
 		EmptyWeapon: generals_heliexplode_genwh
 		Weapon: generals_heliexplode_genwh
+	GrantConditionOnPrerequisite@anthraxbeta:
+		Condition: antraxbetaupgrade
+		Prerequisites: gla_upgrade_anthraxbeta
+	GrantConditionOnPrerequisite@anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
+	SpawnedExplodes@anthrax:
+		Weapon: GLASCUDTOXIN_Anthrax
+		EmptyWeapon: GLASCUDTOXIN_Anthrax
+		RequiresCondition: antraxbetaupgrade && !gla_upgrade_anthraxgamma
+	SpawnedExplodes@gamma:
+		Weapon: GLASCUDTOXIN_Gamma
+		EmptyWeapon: GLASCUDTOXIN_Gamma
+		RequiresCondition: gla_upgrade_anthraxgamma
+	SpawnedExplodes@scudsound:
+		Weapon: GeneralsScudImpactSound
+		EmptyWeapon: GeneralsScudImpactSound
 
 gla_sneakattackdigger:
 	BodyOrientation:

@@ -123,16 +123,67 @@ World:
 Player:
 	ProvidesPrerequisite@canselectrepair:
 		Factions: usaair, glacamo, chinatnk, chinaatom, usa, china, gla
+	GeneralsCashBounty:
+		Levels:
+			gla_promotion_cashbounty1: 5
+			gla_promotion_cashbounty2: 10
+			gla_promotion_cashbounty: 20
+	GrantConditionOnPrerequisite@frenzyrank3:
+		Condition: frenzyrank3
+		Prerequisites: rank3
 	GrantConditionOnPrerequisite@generals_tank_paradrop:
 		Condition: generals-tank-paradrop
 		Prerequisites: china_tankgeneral
+	GrantConditionOnPrerequisite@roster-chinaupgradenationalism-chinainfantrygeneral:
+		Condition: roster-chinaupgradenationalism-chinainfantrygeneral
+		Prerequisites: china_infantrygeneral
+	GrantConditionOnPrerequisite@roster-glaterrorbikeprereq-glademolitiongeneral:
+		Condition: roster-glaterrorbikeprereq-glademolitiongeneral
+		Prerequisites: gla_demolitiongeneral
+	GrantConditionOnPrerequisite@roster-glaterrorbikeprereq-glastealthgeneral:
+		Condition: roster-glaterrorbikeprereq-glastealthgeneral
+		Prerequisites: gla_stealthgeneral
+	GrantConditionOnPrerequisite@roster-usaspectrelevelsprereq-usaairforcegeneral:
+		Condition: roster-usaspectrelevelsprereq-usaairforcegeneral
+		Prerequisites: usa_airforcegeneral
+	GrantConditionOnPrerequisite@roster-usaspectrelevelsprereq-usasuperweaponsgeneral:
+		Condition: roster-usaspectrelevelsprereq-usasuperweaponsgeneral
+		Prerequisites: usa_superweaponsgeneral
 	PlayerPromotions:
 		Conditions:
 			12000: generalsrank3
 			40000: generalsrank5
+	ProvidesPrerequisite@frenzyrank3:
+		Prerequisite: canselectfrenzy
+		RequiresCondition: frenzyrank3
+		Factions: china, chinatnk, chinaatom
+	ProvidesPrerequisite@generals_menu:
+		Prerequisite: generals_menu
+		Factions: usa, usasuper, usalsr, usaair, china, chinainf, chinatnk, chinaatom, gla, glatoxin, glademo, glacamo, leang
+	ProvidesPrerequisite@generals_menu_china:
+		Prerequisite: generals_menu_china
+		Factions: china, chinainf, chinatnk, chinaatom, leang
+	ProvidesPrerequisite@generals_menu_gla:
+		Prerequisite: generals_menu_gla
+		Factions: gla, glatoxin, glademo, glacamo
 	ProvidesPrerequisite@generals_tank_paradrop_held:
 		Prerequisite: generals_tank_paradrop
 		RequiresCondition: generals-tank-paradrop
+	ProvidesPrerequisite@roster-chinaupgradenationalism-chinainfantrygeneral:
+		Prerequisite: china_upgrade_nationalism
+		RequiresCondition: roster-chinaupgradenationalism-chinainfantrygeneral
+	ProvidesPrerequisite@roster-glaterrorbikeprereq-glademolitiongeneral:
+		Prerequisite: gla_terrorbikeprereq
+		RequiresCondition: roster-glaterrorbikeprereq-glademolitiongeneral
+	ProvidesPrerequisite@roster-glaterrorbikeprereq-glastealthgeneral:
+		Prerequisite: gla_terrorbikeprereq
+		RequiresCondition: roster-glaterrorbikeprereq-glastealthgeneral
+	ProvidesPrerequisite@roster-usaspectrelevelsprereq-usaairforcegeneral:
+		Prerequisite: usa_spectrelevelsprereq
+		RequiresCondition: roster-usaspectrelevelsprereq-usaairforcegeneral
+	ProvidesPrerequisite@roster-usaspectrelevelsprereq-usasuperweaponsgeneral:
+		Prerequisite: usa_spectrelevelsprereq
+		RequiresCondition: roster-usaspectrelevelsprereq-usasuperweaponsgeneral
 	SupportPowerOrderMemory:
 
 # Generals crushing as stock CrusherLevel / CrushableLevel (tools/fix-crusher-levels.py, 2026-11-26). Generals-side nodes only.
@@ -176,10 +227,15 @@ World:
 			Rails: 90
 		CrushDamageTypes: CrushKill
 	GeneralsDetonateUi:
+	GeneralsDetonateUi@warhead:
+		Widget: GENERALS_WARHEAD_ROOT
+	GeneralsHijackRiders:
+	GeneralsHistoricHits:
 	GeneralsRadarSounds:
 		Factions: gla, glacamo, glatoxin, glademo, china, chinainf, chinatnk, chinaatom, usa, usalsr, usasuper, usaair, leang
 		SoundUp: GenRadarUp
 		SoundDown: GenRadarDown
+	GeneralsRemoteChargeMarkers:
 	UnitCompositionsBotModule:
 		Composition@a154_usa_normal_wave1:
 			UnitQueues: Infantry, RAInfantry, RAVehicle, Vehicle
@@ -810,7 +866,6 @@ World:
 				china_minigunner: 13
 				china_assaulttroopcrawler: 9
 				china_nukecannon: 3
-				china_gattlingtank: 2
 				china_mig: 2
 				china_attackoutpost: 1
 				china_dragontank: 1
@@ -1171,7 +1226,6 @@ World:
 				gla_quadcannon: 9
 				gla_rpgtrooper: 9
 				gla_rocketbuggy: 6
-				gla_scorpiontank: 6
 				gla_combatcycle: 3
 				gla_terrorist: 3
 				gla_rebel: 2
@@ -1189,7 +1243,6 @@ World:
 				gla_rpgtrooper: 14
 				gla_quadcannon: 13
 				gla_rocketbuggy: 6
-				gla_scorpiontank: 6
 				gla_rebel: 4
 				gla_toxinrebel: 4
 				gla_terrorist: 3
@@ -1209,7 +1262,6 @@ World:
 				gla_terrorist: 11
 				gla_combatcycle: 6
 				gla_rocketbuggy: 6
-				gla_scorpiontank: 6
 				gla_technical: 3
 				gla_rebel: 2
 				gla_toxinrebel: 2
@@ -1230,7 +1282,6 @@ World:
 				gla_terrorist: 7
 				gla_combatcycle: 6
 				gla_rocketbuggy: 6
-				gla_scorpiontank: 6
 				gla_bombtruck: 2
 				gla_combatcycle_e3: 2
 				gla_rebel: 2
@@ -1248,7 +1299,6 @@ World:
 				gla_quadcannon: 19
 				gla_rocketbuggy: 15
 				gla_rpgtrooper: 13
-				gla_scorpiontank: 6
 				gla_terrorist: 5
 				gla_bombtruck: 3
 				gla_rebel: 3
@@ -1358,6 +1408,13 @@ gen_field_chem_poisonfieldgammalarge:  # stock Chem_PoisonFieldGammaLarge (Chemi
 		Delay: 1349
 	PeriodicExplosion:
 		Weapon: generals_gen_chem_largepoisonfieldweapongamma
+	AmbientSound@poolloop:
+		SoundFiles: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gantlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 14400
 
@@ -1367,6 +1424,13 @@ gen_field_chem_poisonfieldgammamedium:  # stock Chem_PoisonFieldGammaMedium (Che
 		Delay: 899
 	PeriodicExplosion:
 		Weapon: generals_gen_chem_mediumpoisonfieldweapongamma
+	AmbientSound@poolloop:
+		SoundFiles: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gantlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 14400
 
@@ -1376,6 +1440,13 @@ gen_field_chem_poisonfieldgammasmall:  # stock Chem_PoisonFieldGammaSmall (Chemi
 		Delay: 299
 	PeriodicExplosion:
 		Weapon: generals_gen_chem_smallpoisonfieldweapongamma
+	AmbientSound@poolloop:
+		SoundFiles: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gantlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 14400
 
@@ -1385,6 +1456,13 @@ gen_field_gc_chem_poisonfieldgammalarge:  # stock GC_Chem_PoisonFieldGammaLarge 
 		Delay: 1349
 	PeriodicExplosion:
 		Weapon: generals_gen_chem_largepoisonfieldweapongamma
+	AmbientSound@poolloop:
+		SoundFiles: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gantlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 14400
 
@@ -1394,6 +1472,13 @@ gen_field_gc_chem_poisonfieldgammamedium:  # stock GC_Chem_PoisonFieldGammaMediu
 		Delay: 899
 	PeriodicExplosion:
 		Weapon: generals_gen_chem_mediumpoisonfieldweapongamma
+	AmbientSound@poolloop:
+		SoundFiles: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gantlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 14400
 
@@ -1403,6 +1488,13 @@ gen_field_gc_chem_poisonfieldgammasmall:  # stock GC_Chem_PoisonFieldGammaSmall 
 		Delay: 299
 	PeriodicExplosion:
 		Weapon: generals_gen_chem_smallpoisonfieldweapongamma
+	AmbientSound@poolloop:
+		SoundFiles: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gantlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 14400
 
@@ -1412,6 +1504,13 @@ gen_field_nukeradiationfieldweapon:  # stock NukeRadiationFieldWeapon (System.in
 		Delay: 899
 	PeriodicExplosion:
 		Weapon: generals_gen_nukeradiationfieldweapon
+	AmbientSound@poolloop:
+		SoundFiles: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gantlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 18000
 
@@ -1421,6 +1520,13 @@ gen_field_nuke_radiationfieldsmall:  # stock Nuke_RadiationFieldSmall (NukeGener
 		Delay: 74
 	PeriodicExplosion:
 		Weapon: generals_gen_nuke_smallradiationfieldweapon
+	AmbientSound@poolloop:
+		SoundFiles: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gantlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 12000
 
@@ -1430,6 +1536,13 @@ gen_field_poisonfieldanthraxbomb:  # stock PoisonFieldAnthraxBomb (System.ini 20
 		Delay: 1799
 	PeriodicExplosion:
 		Weapon: generals_gen_anthraxbombpoisonfieldweapon
+	AmbientSound@poolloop:
+		SoundFiles: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gantlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 14400
 
@@ -1439,6 +1552,13 @@ gen_field_poisonfieldanthraxgammabomb:  # stock PoisonFieldAnthraxGammaBomb (Sys
 		Delay: 1799
 	PeriodicExplosion:
 		Weapon: generals_gen_anthraxgammabombpoisonfieldweapon
+	AmbientSound@poolloop:
+		SoundFiles: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gantlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 14400
 
@@ -1448,6 +1568,13 @@ gen_field_poisonfieldlarge:  # stock PoisonFieldLarge (System.ini 1770), life 45
 		Delay: 1349
 	PeriodicExplosion:
 		Weapon: generals_gen_largepoisonfieldweapon
+	AmbientSound@poolloop:
+		SoundFiles: gtoxlo2a.wav, gtoxlo2b.wav, gtoxlo2c.wav, gtoxlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gtoxlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 12000
 
@@ -1457,6 +1584,13 @@ gen_field_poisonfieldmedium:  # stock PoisonFieldMedium (System.ini 1823), life 
 		Delay: 899
 	PeriodicExplosion:
 		Weapon: generals_gen_mediumpoisonfieldweapon
+	AmbientSound@poolloop:
+		SoundFiles: gtoxlo2a.wav, gtoxlo2b.wav, gtoxlo2c.wav, gtoxlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gtoxlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 12000
 
@@ -1466,6 +1600,13 @@ gen_field_poisonfieldsmall:  # stock PoisonFieldSmall (System.ini 1879), life 10
 		Delay: 299
 	PeriodicExplosion:
 		Weapon: generals_gen_smallpoisonfieldweapon
+	AmbientSound@poolloop:
+		SoundFiles: gtoxlo2a.wav, gtoxlo2b.wav, gtoxlo2c.wav, gtoxlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gtoxlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 12000
 
@@ -1475,6 +1616,13 @@ gen_field_poisonfieldupgradedlarge:  # stock PoisonFieldUpgradedLarge (System.in
 		Delay: 1349
 	PeriodicExplosion:
 		Weapon: generals_gen_largepoisonfieldweaponupgraded
+	AmbientSound@poolloop:
+		SoundFiles: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gantlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 14400
 
@@ -1484,6 +1632,13 @@ gen_field_poisonfieldupgradedmedium:  # stock PoisonFieldUpgradedMedium (System.
 		Delay: 899
 	PeriodicExplosion:
 		Weapon: generals_gen_mediumpoisonfieldweaponupgraded
+	AmbientSound@poolloop:
+		SoundFiles: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gantlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 14400
 
@@ -1493,6 +1648,13 @@ gen_field_poisonfieldupgradedsmall:  # stock PoisonFieldUpgradedSmall (System.in
 		Delay: 299
 	PeriodicExplosion:
 		Weapon: generals_gen_smallpoisonfieldweaponupgraded
+	AmbientSound@poolloop:
+		SoundFiles: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gantlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 14400
 
@@ -1502,6 +1664,13 @@ gen_field_radiationfieldlarge:  # stock RadiationFieldLarge (System.ini 2201), l
 		Delay: 899
 	PeriodicExplosion:
 		Weapon: generals_gen_largeradiationfieldweapon
+	AmbientSound@poolloop:
+		SoundFiles: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gantlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 18000
 
@@ -1511,6 +1680,13 @@ gen_field_radiationfieldmedium:  # stock RadiationFieldMedium (System.ini 2255),
 		Delay: 899
 	PeriodicExplosion:
 		Weapon: generals_gen_mediumradiationfieldweapon
+	AmbientSound@poolloop:
+		SoundFiles: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gantlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 14400
 
@@ -1520,6 +1696,13 @@ gen_field_radiationfieldsmall:  # stock RadiationFieldSmall (System.ini 2309), l
 		Delay: 74
 	PeriodicExplosion:
 		Weapon: generals_gen_smallradiationfieldweapon
+	AmbientSound@poolloop:
+		SoundFiles: gantlo2a.wav, gantlo2b.wav, gantlo2c.wav, gantlo2d.wav
+		Volume: 0.65
+	AmbientSound@poolstart:
+		SoundFiles: gantlo1a.wav
+		Interval: 100000
+		Volume: 0.65
 	Health:
 		HP: 14400
 
@@ -1536,3 +1719,130 @@ usa_missile:
 	SpawnedExplodes@tesla:
 		EmptyWeapon: usa_ra2scud_tesla_genwh
 		Weapon: usa_ra2scud_tesla_genwh
+
+boss_china_upgrade_nationalism:
+	Inherits: china_upgrade_nationalism
+	Buildable:
+		Prerequisites: ~!china_upgrade_nationalism, ~!china_infantrygeneral, ~boss_sells_silo
+
+boss_china_upgrade_neutronmines:
+	Inherits: china_upgrade_neutronmines
+	Buildable:
+		Prerequisites: china_upgrade_landmines, ~!china_upgrade_neutronmines, ~boss_sells_commandcenter
+
+boss_china_upgrade_nucleartanks:
+	Inherits: china_upgrade_nucleartanks
+	Buildable:
+		Prerequisites: ~!china_upgrade_nucleartanks, ~!china_infantrygeneral, ~boss_sells_silo
+
+boss_china_upgrade_uraniumshells:
+	Inherits: china_upgrade_uraniumshells
+	Buildable:
+		Prerequisites: ~!china_upgrade_uraniumshells, ~!china_infantrygeneral, ~boss_sells_silo
+
+boss_gla_upgrade_armorpiercingrockets:
+	Inherits: gla_upgrade_armorpiercingrockets
+	Buildable:
+		Prerequisites: ~!gla_upgrade_armorpiercingrockets, ~boss_sells_scudstorm
+
+boss_gla_upgrade_armthemob:
+	Inherits: gla_upgrade_armthemob
+	Buildable:
+		Prerequisites: ~!gla_upgrade_armthemob, ~boss_sells_scudstorm
+
+boss_gla_upgrade_buggyammo:
+	Inherits: gla_upgrade_buggyammo
+	Buildable:
+		Prerequisites: ~!gla_upgrade_buggyammo, ~boss_sells_scudstorm
+
+boss_usa_controlrods_plug:
+	Inherits: usa_controlrods_plug
+	Buildable:
+		Prerequisites: anypower, ~!usa_superweaponsgeneral, ~boss_sells_powerplant
+	ProvidesPrerequisite:
+		Prerequisite: usa_controlrods_plug
+
+boss_usa_upgrade_advancedtraining:
+	Inherits: usa_upgrade_advancedtraining
+	Buildable:
+		Prerequisites: ~!usa_upgrade_advancedtraining, ~boss_sells_particlecannon
+
+boss_usa_upgrade_chemicalsuit:
+	Inherits: usa_upgrade_chemicalsuit
+	Buildable:
+		Prerequisites: ~!usa_upgrade_chemicalsuit, ~boss_sells_barracks
+
+boss_usa_upgrade_compositearmor:
+	Inherits: usa_upgrade_compositearmor
+	Buildable:
+		Prerequisites: ~!usa_upgrade_compositearmor, ~!usa_superweaponsgeneral, ~!usa_airforcegeneral, ~boss_sells_particlecannon
+
+boss_usa_upgrade_flashbanggrenades:
+	Inherits: usa_upgrade_flashbanggrenades
+	Buildable:
+		Prerequisites: ~!usa_upgrade_flashbanggrenades, ~boss_sells_barracks
+
+boss_usa_upgrade_sentrydronegun:
+	Inherits: usa_upgrade_sentrydronegun
+	Buildable:
+		Prerequisites: ~!usa_upgrade_sentrydronegun, ~boss_sells_particlecannon
+
+china_jetcarpetbomber_husk:
+	Inherits: usa_cargoplane_husk
+	RenderSprites:
+		Image: china_jetcarpetbomber_husk
+		PlayerPalette: generals
+
+usa_b3carpetbomber:
+	Inherits: usa_cargoplane_carpet
+	Tooltip:
+		Name: B-3 Bomber
+	RenderSprites:
+		Image: usa_jetb3
+		PlayerPalette: generals
+	AmbientSound@planeengine:
+		SoundFiles: vb52lo2a.wav, vb52lo2b.wav, vb52lo2c.wav
+		Volume: 0.7
+	SoundOnDamageTransition@dies:
+		DestroyedSounds: v130dama.wav, v130damb.wav, v130damc.wav
+	ExternalCondition@lint_disabled:
+		Condition: disabled
+	ExternalCondition@lint_lockedon:
+		Condition: lockedon
+	ExternalCondition@lint_tint:
+		Condition: generals-stock-no-propaganda-tint
+	ExternalCondition@lint_proximity:
+		Condition: EnemyProximityEnabled
+	ExternalCondition@lint_hazmat:
+		Condition: hazmatsuits
+	ExternalCondition@lint_damaged:
+		Condition: damaged
+	ExternalCondition@lint_ammo:
+		Condition: ammo
+	RevealsShroud@lockon:
+		Type: CenterPosition
+
+usa_jetb3_husk:
+	Inherits: usa_stealthfighter_husk
+	RenderSprites:
+		Image: usa_jetb3_husk
+		PlayerPalette: generals
+	Contrail@1:
+		Offset: -731, 1895, 150
+	Contrail@2:
+		Offset: -728, -1879, 150
+
+usa_promotion_airfcarpetbombing:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: Carpet Bomb
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 21
+		Queue: Promotions
+		Description: Enables carpet bombing runs from the Strategy Center.
+		Prerequisites: !usa_promotion_airfcarpetbombing, rank1, ~usa_airforcegeneral, ~usa_side
+	RenderSprites:
+		Image: usaairfcarpeticon
+	ProvidesPrerequisite:
+		Prerequisite: usa_promotion_airfcarpetbombing

@@ -65,9 +65,7 @@ gla_stingersite_soldier:
 			RadiationDeath: 6
 			ContaminatorMutate: 1
 			QuestionMutate: 1
-			ElectricityDeath: 7
 			Incendiary: 5
-			Tesla: 7
 
 gla_angrymob:
 	Inherits@barracksheal: ^GeneralsBarracksHealing
@@ -139,12 +137,6 @@ gla_angrymob:
 gla_angrymobgunman_slave:
 	Inherits: ^DefaultAngryMob
 	Inherits@faerie: ^GeneralsFaerieFire
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
-		DeathSequencePalette: generals
 	AttackFrontal:
 		FacingTolerance: 0
 	GrantConditionOnPrerequisite@gla_upgrade_armthemob:
@@ -170,12 +162,6 @@ gla_angrymobveteran_slave:
 	Inherits@faerie: ^GeneralsFaerieFire
 	WithInfantryBody:
 		IdleSequences: idle1, idle2, idle3, idle4   # wire-infantry-variants
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
-		DeathSequencePalette: generals
 	AttackFrontal:
 		FacingTolerance: 0
 	GrantConditionOnPrerequisite@gla_upgrade_armthemob:
@@ -208,12 +194,7 @@ gla_angrymobmolotov_slave:
 	Inherits@faerie: ^GeneralsFaerieFire
 	WithDeathAnimation:		# fix-deathtype-coverage
 		DeathTypes:
-			ElectricityDeath: 6
 			Incendiary: 5
-			Tesla: 6
-			BruteMutate: 8
-			TiberiumDeath: 4
-			RadiationDeath: 4
 	Armament:
 		Weapon: gla_angrymobmolotov
 		LocalOffset: 0,0,555
@@ -312,24 +293,6 @@ gla_rebel:
 		LevelUpNotification: LevelUpRA2
 	WithInfantryBody:
 		IdleSequences: idle1, idle2, idle3, idle4   # wire-infantry-variants
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	WithParachute:
 		# parachute palette by tools/fix-parachute-palette.py
 		Palette: raplayer_generals_drop
@@ -378,24 +341,6 @@ gla_toxinrebel:
 		TargetTypes: ToxinImmune
 	Voiced:
 		VoiceSet: ToxinRebelVoice
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	WithParachute:
 		# parachute palette by tools/fix-parachute-palette.py
 		Palette: raplayer_generals_drop
@@ -485,24 +430,6 @@ gla_jarmenkell:
 			400: rank-veteran
 			800: rank-veteran
 		LevelUpNotification: LevelUpRA2
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	WithParachute:
 		# parachute palette by tools/fix-parachute-palette.py
 		Palette: raplayer_generals_drop
@@ -519,12 +446,6 @@ gla_rpgtrooper:
 	-Health:
 	GeneralsHealth:
 		HP: 9000
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
-		DeathSequencePalette: generals
 	Valued:
 		Cost: 300
 	Tooltip:
@@ -630,7 +551,7 @@ gla_terrorist:
 		Weapon: GLAnthraxBlue
 		EmptyWeapon: GLAnthraxBlue
 		DamageSource: Killer
-		RequiresCondition: gla_toxingeneral && !disabled
+		RequiresCondition: gla_toxingeneral && !disabled && !gla_upgrade_anthraxgamma
 	FireWarheadsOnDeath:
 		Weapon: gla_terrorist_explosive
 		EmptyWeapon: gla_terrorist_explosive
@@ -641,24 +562,6 @@ gla_terrorist:
 		RequiresCondition: gla_demolitiongeneral && !disabled
 	RenderSprites:
 		PlayerPalette: generals
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 8
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	WithParachute:
 		# parachute palette by tools/fix-parachute-palette.py
 		Palette: raplayer_generals_drop
@@ -723,24 +626,6 @@ gla_saboteur:
 		VoiceSet: GLSaboteurVoice
 	RenderSprites:
 		PlayerPalette: generals
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 6
-			Incendiary: 5
-			Tesla: 6
 	WithParachute:
 		# parachute palette by tools/fix-parachute-palette.py
 		Palette: raplayer_generals_drop
@@ -774,7 +659,7 @@ gla_hijacker:
 	Captures@CAPTURES:
 		CaptureTypes: vehicle
 		PlayerExperience: 50
-		ConsumedByCapture: true
+		ConsumedByCapture: false
 		Voice: Attack
 	Inherits@EXT: ^ExternalConditions
 	-Health:
@@ -812,24 +697,6 @@ gla_hijacker:
 		VoiceSet: GLHijackerVoice
 	RenderSprites:
 		PlayerPalette: generals
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	WithParachute:
 		# parachute palette by tools/fix-parachute-palette.py
 		Palette: raplayer_generals_drop
@@ -864,20 +731,6 @@ gla_worker:
 		HP: 10000
 	Inherits@EXT: ^ExternalConditions
 	-Health:
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			BruteMutate: 8
-			ElectricityDeath: 6
-			FireDeath: 5
-			Incendiary: 5
-			QuestionMutate: 1
-			RadiationDeath: 4
-			Tesla: 6
-			TiberiumDeath: 4
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		# ^RA2Infantry supplies ra2infantry; the worker's dies draw rendered
-		# yrslav PNGs authored for the embedded generals palette.
-		DeathSequencePalette: generals
 	AcceptsDeliveredExperience:
 		ValidTypes: infantry
 	Voiced:
@@ -947,17 +800,13 @@ gla_worker:
 		Capacity: 2
 	RevealsShroud:
 		Range: 3413
+	-FireWarheadsOnDeath@Corpse:
 
 gla_miasma_comingsoon:
 	Inherits: gla_jarmenkell
 	WithInfantryBody@PARACHUTE:		# wire-parachute-body
 		StandSequences: parachute
 		RequiresCondition: parachute
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	Buildable:
 		Queue: Infantry
 		BuildPaletteOrder: 900
@@ -981,11 +830,6 @@ gla_mirage_comingsoon:
 	WithInfantryBody@PARACHUTE:		# wire-parachute-body
 		StandSequences: parachute
 		RequiresCondition: parachute
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	Buildable:
 		Queue: Infantry
 		BuildPaletteOrder: 900
@@ -1009,11 +853,6 @@ gla_tinker_comingsoon:
 	WithInfantryBody@PARACHUTE:		# wire-parachute-body
 		StandSequences: parachute
 		RequiresCondition: parachute
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	Buildable:
 		Queue: Infantry
 		BuildPaletteOrder: 900
@@ -1352,40 +1191,22 @@ gla_worker:
 # gla_shockwaveworker: Speed 75 -> 59 (stock 25: GLAInfantryWorker GLAInfantry.ini 3769 FastHumanLocomotor Locomotor.ini 60)
 
 gla_hijacker:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 gla_jarmenkell:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 gla_miasma_comingsoon:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 gla_mirage_comingsoon:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 gla_rebel:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 gla_saboteur:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 gla_terrorist:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 gla_tinker_comingsoon:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 gla_toxinrebel:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 gla_terrorist:
 	GarrisonPassenger:
@@ -1801,12 +1622,13 @@ gla_worker:
 
 gla_hijacker:
 	Buildable:
-		Prerequisites: gla_barracks, gla_palace, gla_promotion_hijacker, ~glaselected
+		Prerequisites: gla_barracks, gla_palace, gla_promotion_hijacker, ~glaselected, ~!gla_toxingeneral, ~!gla_demolitiongeneral
 
 gla_worker:
 	Buildable:
 		Queue: Worker.GLA
 		Prerequisites: ~glaselected
+		Icon: generals_cameo_suworker
 
 gla_angrymobveteran_slave:
 	WithInfantryBody:
@@ -1903,10 +1725,6 @@ gla_angrymobgunman_slave:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 gla_angrymobmolotov_slave:
 	SpawnActorOnDeath@burning:
@@ -1918,6 +1736,8 @@ gla_angrymobmolotov_slave:
 		DeathTypes:
 			-FireDeath:
 			-Incendiary:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: raplayer
 
 gla_angrymobveteran_slave:
 	SpawnActorOnDeath@burning:
@@ -1925,10 +1745,6 @@ gla_angrymobveteran_slave:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 gla_hijacker:
 	SpawnActorOnDeath@burning:
@@ -1936,10 +1752,6 @@ gla_hijacker:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 gla_jarmenkell:
 	SpawnActorOnDeath@burning:
@@ -1947,10 +1759,6 @@ gla_jarmenkell:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 gla_miasma_comingsoon:
 	SpawnActorOnDeath@burning:
@@ -1958,9 +1766,6 @@ gla_miasma_comingsoon:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-Incendiary:
 
 gla_mirage_comingsoon:
 	SpawnActorOnDeath@burning:
@@ -1968,9 +1773,6 @@ gla_mirage_comingsoon:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-Incendiary:
 
 gla_rebel:
 	SpawnActorOnDeath@burning:
@@ -1978,10 +1780,6 @@ gla_rebel:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 gla_rpgtrooper:
 	SpawnActorOnDeath@burning:
@@ -1989,10 +1787,6 @@ gla_rpgtrooper:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 gla_saboteur:
 	SpawnActorOnDeath@burning:
@@ -2000,10 +1794,6 @@ gla_saboteur:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 gla_stingersite_soldier:
 	SpawnActorOnDeath@burning:
@@ -2022,9 +1812,6 @@ gla_tinker_comingsoon:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-Incendiary:
 
 gla_toxinrebel:
 	SpawnActorOnDeath@burning:
@@ -2032,10 +1819,6 @@ gla_toxinrebel:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 gla_worker:
 	-SpawnActorOnDeath@Flameguy:
@@ -2044,10 +1827,6 @@ gla_worker:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 gla_jarmenkell:
 	Crushable:
@@ -2600,6 +2379,12 @@ gla_stingersite_soldier:
 		EnterVolume: 0.7
 		ExitVolume: 0.8
 	Inherits@demo: ^Generals_DemolitionUpgrade
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
 
 gla_terrorist:
 	WithDecoration@PROPAGANDAHEAL:
@@ -2683,6 +2468,27 @@ gla_miasma_comingsoon:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 gla_mirage_comingsoon:
 	FireWarheadsOnDeath@demolition:
@@ -2693,6 +2499,27 @@ gla_mirage_comingsoon:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 gla_rebel:
 	FireWarheadsOnDeath@demolition:
@@ -2726,6 +2553,27 @@ gla_tinker_comingsoon:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 gla_toxinrebel:
 	FireWarheadsOnDeath@demolition:
@@ -2792,6 +2640,27 @@ gla_angrymobgunman_slave:
 		ExitVolume: 0.8
 	MobSpawnerSlave:
 		MasterDeadCondition: demo-detonate
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 gla_angrymobmolotov_slave:
 	-FirepowerMultiplier@GlobalBuffs:
@@ -2803,6 +2672,35 @@ gla_angrymobmolotov_slave:
 		ExitVolume: 0.8
 	MobSpawnerSlave:
 		MasterDeadCondition: demo-detonate
+	WithDeathAnimation@effect:
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+		DeathTypes:
+	WithDeathAnimation@generals-electricity:
+		DeathTypes:
+			ElectricityDeath: 6
+			Tesla: 6
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-ra2effect:
+		DeathTypes:
+			BruteMutate: 8
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 4
+			RadiationDeath: 4
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-ra2infantry:
+		DeathTypes:
+			DefaultDeath: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+		DeathSequencePalette: ra2infantry
+		DeathPaletteIsPlayerPalette: True
 
 gla_angrymobveteran_slave:
 	-FirepowerMultiplier@GlobalBuffs:
@@ -2814,6 +2712,27 @@ gla_angrymobveteran_slave:
 		ExitVolume: 0.8
 	MobSpawnerSlave:
 		MasterDeadCondition: demo-detonate
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 gla_angrymob:  # stock GLAInfantryAngryMobPistol01 PoisonedBehavior (GLAInfantry.ini 1961): 100 ms, 3000 ms
 	GeneralsPoisoned:
@@ -2906,6 +2825,9 @@ gla_rpgtrooper:
 		EmptyWeapon: RetailDeath_FX_GIDieCrushed
 		Type: CenterPosition
 		DeathTypes: CrushKill
+	FirepowerMultiplier@gla_upgrade_anthraxgamma:
+		Modifier: 125
+		RequiresCondition: gla_upgrade_anthraxgamma
 	GeneralsEventVoices:
 		FearVoice: Fear
 	GeneralsTunnelSounds:
@@ -2913,6 +2835,30 @@ gla_rpgtrooper:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	GrantConditionOnPrerequisite@anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 gla_saboteur:
 	FireWarheadsOnDeath@crushsound:
@@ -2987,11 +2933,33 @@ gla_hijacker:
 		RequiresCondition: !chronobeamed
 	GeneralsEventVoices:
 		FearVoice: Fear
+	GeneralsHijackRide:
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 gla_jarmenkell:
 	DeathSounds@NORMAL:
@@ -3008,8 +2976,44 @@ gla_jarmenkell:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	GeneralsDetonateChargesPower:
+		IconImage: generals_seq_icon
+		OrderName: detonatecharges
+		Icons:
+			1: usadetonatecharges
+		Names:
+			1: Detonate Charges
+		Descriptions:
+			1: Sets off the remote charges of the selected units.
+		ChargeInterval: 1
+		StartFullyCharged: True
+		PauseOnCondition: !charges-out
+		Prerequisites:
+			1: ~gla_side
+		RequiresCondition: demo-charges
 	GeneralsEventVoices:
 		FearVoice: Fear
+	GeneralsRemoteChargePower:
+		IconImage: generals_seq_icon
+		OrderName: remotecharge
+		Icons:
+			1: usaremotecharge
+		Names:
+			1: Remote Demo Charge
+		Descriptions:
+			1: Stick a charge on an enemy or neutral building or vehicle. Detonate sets off all your charges.
+		ChargeInterval: 1
+		StartFullyCharged: True
+		Cursor: c4
+		BlockedCursor: generic-blocked
+		Prerequisites:
+			1: ~gla_side
+		RequiresCondition: demo-charges
+	GeneralsRemoteCharges:
+		Weapon: C4
+		PlantSound: icolseta.wav
+		DetonateSound: icolexpa.wav
+		RequiresCondition: demo-charges
 	GeneralsTargetedAttackAbility@SNIPE:
 		ArmamentNames: secondary
 		ActiveCondition: kell-snipe-ordered
@@ -3023,6 +3027,30 @@ gla_jarmenkell:
 	GrantConditionOnBotOwner@kellbot:
 		Condition: kell-bot
 		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
+	GrantConditionOnPrerequisite@remotecharges:
+		Condition: demo-charges
+		Prerequisites: gla_demolitiongeneral
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 gla_rebel:
 	DeathSounds@NORMAL:
@@ -3048,7 +3076,7 @@ gla_rebel:
 		ActiveCondition: boobytrap-ordered
 		TargetRelationships: Ally, Neutral
 		Type: boobytrap
-		Voice: Attack
+		Voice: AttackTrap
 		RequiresCondition: gla_upgrade_boobytraps
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
@@ -3058,6 +3086,27 @@ gla_rebel:
 	GrantConditionOnBotOwner@abilitybot:
 		Condition: abilitybot
 		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 gla_saboteur:
 	DeathSounds@NORMAL:
@@ -3081,6 +3130,23 @@ gla_saboteur:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+			ElectricityDeath: 6
+			Tesla: 6
+		DeathSequencePalette: generals
 
 gla_terrorist:
 	DeathSounds@NORMAL:
@@ -3093,6 +3159,11 @@ gla_terrorist:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	FireWarheadsOnDeath@antraxgamma1:
+		Weapon: GLAnthraxPurple
+		EmptyWeapon: GLAnthraxPurple
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && !disabled && gla_upgrade_anthraxgamma
 	GeneralsEventVoices:
 		FearVoice: Fear
 	GeneralsTunnelSounds:
@@ -3100,6 +3171,36 @@ gla_terrorist:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	GrantConditionOnPrerequisite@anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-ra2effect:
+		DeathTypes:
+			BruteMutate: 8
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			FireDeath: 5
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+			Incendiary: 5
 
 gla_toxinrebel:
 	DeathSounds@NORMAL:
@@ -3123,6 +3224,27 @@ gla_toxinrebel:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 gla_worker:
 	DeathSounds@BURNED:
@@ -3145,3 +3267,65 @@ gla_worker:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 6
+			Tesla: 6
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-ra2effect:
+		DeathTypes:
+			BruteMutate: 8
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		DeathSequencePalette: generals
+		CrushedSequence: die-crushed
+		DeathTypes:
+			DefaultDeath: 1
+			BulletDeath: 1
+			SmallExplosionDeath: 2
+			ExplosionDeath: 2
+			RippedApartDeath: 2
+			QuestionMutate: 1
+			RadiationDeath: 4
+			TiberiumDeath: 4
+	WithFacingDeathAnimation@effect:
+		DeathTypes:
+			PsychicDeath: 5
+		DeathSequencePalette: generals
+		DeathPaletteIsPlayerPalette: True
+
+gla_angrymob:
+	-FireWarheadsOnDeath@demolition:
+
+gla_angrymobgunman_slave:
+	-WithDeathAnimation:
+
+gla_angrymobveteran_slave:
+	-WithDeathAnimation:
+
+gla_hijacker:
+	-WithDeathAnimation:
+
+gla_jarmenkell:
+	-WithDeathAnimation:
+
+gla_rebel:
+	-WithDeathAnimation:
+
+gla_rpgtrooper:
+	-WithDeathAnimation:
+
+gla_saboteur:
+	-WithDeathAnimation:
+
+gla_terrorist:
+	-WithDeathAnimation:
+
+gla_toxinrebel:
+	-GeneralsTargetedAttackAbility@boobytrap:
+	-GrantConditionOnBotOwner@abilitybot:
+
+gla_worker:
+	-WithDeathAnimation:

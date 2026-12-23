@@ -1097,10 +1097,13 @@ china_tankhunter:
 	redstar:
 		Filename: chhorde.shp
 	ammo_he:
-		Filename: chsiegesoldier_ammo.shp
-		Start: 1
+		Filename: invisibleitem.shp
+		Start: 0
+		Facings: 1
+		Length: 1
 	ammo_c4:
-		Filename: ammo_c4_icon.shp
+		Filename: generals_mark_tnt.png
+		Start: 0
 	die-crushed:
 		Filename: invisibleitem.shp
 		Tick: 1600
@@ -1637,15 +1640,20 @@ china_radarupgrade_icon:
 	Defaults:
 		Filename: radarupgradeicon.shp
 	icon:
+		Filename: generals_cameo_saradarupgrade.png
+	generals_cameo_saradarupgrade:
+		Filename: generals_cameo_saradarupgrade.png
 
 china_siegesoldier_nuke:
 	Inherits: china_siegesoldier
 
 china_chaff:
 	idle:
-		Filename: chchaff.png
-		Length: *
+		Filename: invisibleitem.shp
+		Length: 1
 		Tick: 200
+		Facings: 1
+		Start: 0
 
 china_nuclearbattlemaster:
 	Inherits: china_battlemastertank
@@ -1654,7 +1662,7 @@ china_nuclearbattlemaster:
 		Facings: -32
 		UseClassicFacings: True
 	icon:
-		Filename: chnuclearbattlemastericon.shp
+		Filename: generals_cameo_snbattlemaster.png
 
 china_nuclearoverlord:
 	idle:
@@ -1678,22 +1686,29 @@ china_nuclearoverlord:
 		Length: 6
 		Facings: 8
 	icon:
-		Filename: chnuclearoverlord_icon.shp
+		Filename: generals_cameo_snoverlord.png
 
 china_badger:
 	idle:
-		Filename: chirondragon.shp
-		Facings: -16
+		Filename: china_jetmignapalmstriker_damaged_idle.png
+		Facings: 32
+		Length: 1
+		Offset: 0.0000, -6.0000
+		Scale: 1
+		Start: 0
+		UseClassicFacings: False
 
 china_radiationsuits:
 	Defaults:
 		Filename: chradiationsuits.shp
 	icon:
+		Filename: generals_cameo_sachemsuit.png
 
 china_radiationwarheads:
 	Defaults:
 		Filename: chradiationwarheads.shp
 	icon:
+		Filename: generals_cameo_snnukemisl.png
 
 china_weapongradeuraniumshells:
 	Defaults:
@@ -3651,7 +3666,7 @@ china_nukecannon:
 		Filename: china_nukecannon_damaged_turret.png
 		Facings: 32
 		UseClassicFacings: True
-		Offset: 0.0000,0.0000
+		Offset: 0.0000, -35.7200
 		Scale: 1
 		Length: 1
 		Start: 0
@@ -3671,7 +3686,7 @@ china_nukecannon:
 		Filename: china_nukecannon_turret.png
 		Facings: 32
 		UseClassicFacings: True
-		Offset: 0.0000,0.0000
+		Offset: 0.0000, -30.6700
 		Scale: 1
 		Length: 1
 		Start: 0
@@ -5473,6 +5488,11 @@ china_leangtankhunter:
 		ZOffset: -512
 		ShadowStart: -1
 		Start: 0
+	ammo_he:
+		Filename: invisibleitem.shp
+		Facings: 1
+		Length: 1
+		Start: 0
 
 china_minigunner:
 	die5:
@@ -6466,6 +6486,8 @@ china_carpetbomb_icon:
 		Length: 1
 		Start: 0
 		Facings: 1
+	generals_picks_sncbomber:
+		Filename: generals_picks_sncbomber.png
 
 china_chaingun_icon:
 	icon:
@@ -7127,6 +7149,24 @@ china_nukecannon:
 		UseClassicFacings: False
 	idle:
 		UseClassicFacings: False
+	damaged-unpack:
+		Filename: china_nukecannon_damaged_unpack.png
+		Facings: 32
+		UseClassicFacings: True
+		Offset: 0.0000, -11.0000
+		Scale: 1
+		Length: 20
+		Stride: 20
+		Tick: 166
+	unpack:
+		Filename: china_nukecannon_unpack.png
+		Facings: 32
+		UseClassicFacings: True
+		Offset: 0.0000, -12.0000
+		Scale: 1
+		Length: 20
+		Stride: 20
+		Tick: 166
 
 china_overlordtank:
 	damaged-idle:
@@ -7137,6 +7177,8 @@ china_overlordtank:
 		Offset: 0.0000,-12.0000
 		Scale: 1
 		UseClassicFacings: False
+	generals_cameo_snoverlord:
+		Filename: generals_cameo_snoverlord.png
 
 china_supplytruck:
 	damaged-idle:
@@ -7242,6 +7284,14 @@ china_helix:
 		Stride: 4
 		Tick: 20
 		ShadowStart: -1
+	generals_cameo_snhelixup01:
+		Filename: generals_cameo_snhelixup01.png
+	generals_cameo_snhelixup02:
+		Filename: generals_cameo_snhelixup02.png
+	generals_cameo_snhelixup03:
+		Filename: generals_cameo_snhelixup03.png
+	generals_cameo_snhelixup04:
+		Filename: generals_cameo_snhelixup04.png
 	nukebombicon:
 		Filename: helixnukebombicon_icon.png
 		Length: 1
@@ -7783,9 +7833,9 @@ china_nukereactor:
 		Length: *
 		Offset: 0, -16
 	icon:
-		Filename: chadvpowericon.shp
+		Filename: generals_cameo_snadvreactor.png
 	iconadv:
-		Filename: chadvpowericon.shp
+		Filename: generals_cameo_snadvreactor.png
 	idle-anim2:
 		Scale: 1.7872
 		Filename: eden_smelter_common_glstructuresmoke.shp
@@ -7854,3 +7904,5 @@ china_nukereactor:
 		ShadowStart: -1
 		Tick: 100
 		FlipX: false
+	generals_cameo_snadvreactor:
+		Filename: generals_cameo_snadvreactor.png

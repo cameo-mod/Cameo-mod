@@ -432,7 +432,7 @@ usa_paladintank:
 		Weapon: usa_paladincannon
 		Recoil: 128
 		RecoilRecovery: 26
-		LocalOffset: 1437,0,128
+		LocalOffset: 1144, 0, 352
 		MuzzleSequence: muzzle
 	Armament@Laser:
 		Weapon: usa_paladinlaser
@@ -508,7 +508,6 @@ usa_sentrydrone:
 		LocalOffset: 768,0,90
 		MuzzleSequence: muzzle
 		RequiresCondition: usa_upgrade_sentrydronegun
-	AttackTurreted:
 	WithMuzzleOverlay:
 	WithSpriteTurret@1:
 		Sequence: turretnone
@@ -1425,6 +1424,7 @@ usa_tomahawk:
 usa_sentrydrone:
 	Mobile:
 		Speed: 142
+		ImmovableCondition: driver-dead || drone-deployed
 
 # usa_comanche: CruiseAltitude 3000 -> 2560 (stock PreferredHeight 100)
 

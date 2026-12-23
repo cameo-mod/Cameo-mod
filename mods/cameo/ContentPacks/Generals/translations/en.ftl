@@ -25,8 +25,10 @@ actor_china_airfield =
 
 actor_china_assaulttroopcrawler =
    .name = Assault Troop Crawler (8x Minigunner)
-   .description = Heavy infantry transport.
-      { " " }Passengers can fire from within
+   .description = Transport. Comes with 8 Minigunners. Detects stealth units
+
+      Strong vs. infantry, buildings
+      Weak vs. tanks, aircraft
 
 actor_china_attackoutpost =
    .name = Attack Outpost (3x Tank Hunter)
@@ -140,9 +142,7 @@ actor_china_emperoroverlord =
 
 actor_china_fortifiedbunker =
    .name = Fortified Bunker (Minigunner)
-   .description = All-purpose defensive structure.
-      { "  " }Strong vs Aircraft, Tanks
-      { "  " }Weak vs Infantry
+   .description = Holds Chinese soldiers who fire from inside. Detects stealth units
 
 actor_china_fortifiedbunker_e2 =
    .name = Fortified Bunker (4x Minigunner, 4x Tank Hunter)
@@ -368,11 +368,11 @@ actor_china_minigunnersquad =
 
 actor_china_mobileconstructionvehicle =
    .name = Mobile Construction Vehicle (China)
-   .description = Deploys into a Command Center. Provides radar.
+   .description = Deploys into a Command Center. Its radar needs the Radar upgrade.
 
 actor_china_mobileconstructionvehicleboss =
    .name = Mobile Construction Vehicle (Boss)
-   .description = Deploys into a Command Center. Provides radar.
+   .description = Deploys into a Command Center. Its radar needs the Radar upgrade.
 
 actor_china_normal =
    .name = Generalist China
@@ -487,7 +487,7 @@ actor_china_promotion_battlemasterelitetraining =
 
 actor_china_promotion_battlemastertraining =
    .name = Battlemaster Training
-   .description = All Battlemasters will be built as elite
+   .description = All Battlemasters will be built already promoted
 
 actor_china_promotion_carpetbombing =
    .name = Carpet Bombing
@@ -569,7 +569,7 @@ actor_china_promotion_frenzy3 =
 
 actor_china_promotion_gattlingtanktraining =
    .name = Gattling Tank Training
-   .description = Trains Gattling Tanks as Rank 4.
+   .description = All Gattling Tanks will be built already promoted
 
 actor_china_promotion_infantryparadrop =
    .name = Infantry Paradrop 1
@@ -618,7 +618,7 @@ actor_china_promotion_nukecannon =
 
 actor_china_promotion_overlordtraining =
    .name = Overlord Training
-   .description = Trains Overlords as Rank 4.
+   .description = All Overlords will be built already promoted
 
 actor_china_promotion_redguardtraining =
    .name = Red Guard Training
@@ -949,7 +949,7 @@ actor_china_upgrade_fanaticism =
 
 actor_china_upgrade_fusionreactors =
    .name = Fusion Reactors
-   .description = 25% Movement speed for Gattling Tanks, R.A.D. Tanks, Battlemasters, Devastators, Overlords and Siege Cannons.
+   .description = 25% Movement speed for Gattling Tanks, Nuclear Battlemasters and Nuclear Overlords
 
 actor_china_upgrade_helicopterarmor =
    .name = Helicopter Armor
@@ -1044,7 +1044,7 @@ actor_china_upgrade_uraniumshells =
 
 actor_china_upgrade_weaponsgradeuraniumshells =
    .name = Weapons Grade Uranium Shells
-   .description = 25% Bonus damage for Battlemasters, Devastators, Overlords and Siege Cannons
+   .description = 25% Bonus damage for Nuclear Battlemasters and Nuclear Overlords
 
 actor_china_weaponsfactory =
    .name = War Factory
@@ -1172,7 +1172,6 @@ actor_gla_demolitionexplosive_plug =
 actor_gla_demolitiongeneral =
    .name = Rodall "Demo" Juhziz
    .description = - Cheaper and more effective suicide bombers
-      - No access to toxin weapons
       - More expensive heavy armor
 
 actor_gla_demolitionmaraudertank =
@@ -1740,7 +1739,7 @@ actor_gla_weaponsdealer =
 
 actor_gla_worker =
    .name = Worker
-   .description = Builds all GLA structures. Repairs buildings and collects supplies
+   .description = Collects supplies
 
 actor_shockwave_conyard =
    .name = Command Center
@@ -2641,8 +2640,7 @@ actor_usa_supplycenter =
 
 actor_usa_supplydropzone =
    .name = Supply Drop Zone
-   .description = Calls in a paradrop of supplies every 2 minutes
-      Provides a cash supply.
+   .description = Provides a steady supply of cash.
 
 actor_usa_supportstealthfighter =
    .name = Support Stealth Fighter

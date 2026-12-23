@@ -232,11 +232,12 @@ china_dragontank:
 		Recoil: 85
 		RecoilRecovery: 17
 	FireArmamentAtPositionPower@firestorm:
+		IconImage: generals_seq_icon
 		Armament: firestormbtn
 		OrderName: dragonfirestorm
-		AllowMultiple: True
+		AllowMultiple: False
 		Icons:
-			1: china_dragontank
+			1: generals_cameo_ssfirestorm
 		Names:
 			1: Fire Wall
 		Descriptions:
@@ -247,12 +248,15 @@ china_dragontank:
 		RequiresCondition: !flameupgrade
 		OrderVoice: FirestormOrder
 		FiringCondition: firestorm-firing
+		Prerequisites:
+			1:
 	FireArmamentAtPositionPower@firestormblue:
+		IconImage: generals_seq_icon
 		Armament: firestormbtnblue
 		OrderName: dragonfirestormblue
-		AllowMultiple: True
+		AllowMultiple: False
 		Icons:
-			1: china_dragontank
+			1: generals_cameo_ssfirestorm
 		Names:
 			1: Fire Wall
 		Descriptions:
@@ -263,6 +267,8 @@ china_dragontank:
 		RequiresCondition: flameupgrade
 		OrderVoice: FirestormOrder
 		FiringCondition: firestormblue-firing
+		Prerequisites:
+			1:
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -338,6 +344,9 @@ china_ecmtank:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	ProducibleWithLevel@tankgeneral:
+		Prerequisites: china_tankgeneral
+		InitialLevels: 1
 	TargetedAttackAbility@ecm:
 		ArmamentName: primary
 		ActiveCondition: ecm-ordered
@@ -398,6 +407,9 @@ china_emperoroverlord:
 china_gattlingtank:
 	Repairable:
 		HpPerStep: 4000
+	FirepowerMultiplier@china_upgrade_chainguns:
+		RequiresCondition: gunsupgrade
+		Modifier: 125
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -429,12 +441,24 @@ china_gattlingtank:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	GrantConditionOnAttack@spinup:
+		Condition: spinup
+		RequiredShotsPerInstance: 3, 4
+		MaximumInstances: 2
+		RevokeDelay: 42
+		RevokeAll: true
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	ReloadDelayMultiplier@spinup1:
+		RequiresCondition: spinup == 1
+		Modifier: 50
+	ReloadDelayMultiplier@spinup2:
+		RequiresCondition: spinup >= 2
+		Modifier: 34
 	VehicleStolenNotice:
 china_infernocannon:
 	Repairable:
@@ -495,11 +519,12 @@ china_leangdragontank:
 		Recoil: 85
 		RecoilRecovery: 17
 	FireArmamentAtPositionPower@firestorm:
+		IconImage: generals_seq_icon
 		Armament: firestormbtn
 		OrderName: dragonfirestorm
-		AllowMultiple: True
+		AllowMultiple: False
 		Icons:
-			1: china_dragontank
+			1: generals_cameo_ssfirestorm
 		Names:
 			1: Fire Wall
 		Descriptions:
@@ -510,12 +535,15 @@ china_leangdragontank:
 		RequiresCondition: !flameupgrade
 		OrderVoice: FirestormOrder
 		FiringCondition: firestorm-firing
+		Prerequisites:
+			1:
 	FireArmamentAtPositionPower@firestormblue:
+		IconImage: generals_seq_icon
 		Armament: firestormbtnblue
 		OrderName: dragonfirestormblue
-		AllowMultiple: True
+		AllowMultiple: False
 		Icons:
-			1: china_dragontank
+			1: generals_cameo_ssfirestorm
 		Names:
 			1: Fire Wall
 		Descriptions:
@@ -526,6 +554,8 @@ china_leangdragontank:
 		RequiresCondition: flameupgrade
 		OrderVoice: FirestormOrder
 		FiringCondition: firestormblue-firing
+		Prerequisites:
+			1:
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1007,6 +1037,9 @@ china_nuclearoverlord:
 china_nukecannon:
 	Repairable:
 		HpPerStep: 3200
+	AttackDeployStyleTurreted:
+		PauseOnCondition: disabled
+		Voice: Attack
 	AutoTarget:
 		InitialStance: ReturnFire
 	GeneralsCaptureSound:
@@ -1026,12 +1059,24 @@ china_nukecannon:
 		RequiresCondition: movestartsnd && movestartcrit
 		Sounds: vnukstaa.aud, vnukstab.aud, vnukstac.aud, vnukstad.aud
 		MinTicksBetween: 50
+	GeneralsDeployTimer:
+		DeployTicks: 83
+		UndeployTicks: 83
+		Sequence: unpack
+		PauseOnCondition: disabled
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
 		UpSounds: gpowerup.wav
 		DownVolume: 1
 		UpVolume: 0.9
+	GeneralsHoldingDeploy@style:
+		DeployedCondition: cannon-deployed
+		UndeployOnMove: true
+		CanDeployOnRamps: true
+		PauseOnCondition: disabled
+		DeploySounds: vnukde1a.wav
+		UndeploySounds: vnukde2a.wav
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -1045,16 +1090,34 @@ china_nukecannon:
 		LoopDelay: 14
 		StopDelay: 10
 		Volume: 0.45
+	GeneralsWarheadChoice:
+		Condition: neutronmode
+		RequiresCondition: china_upgrade_neutronshells
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	GrantConditionOnPrerequisite@PLAINBODY:
+		Condition: cannon-plain-body
+		Prerequisites: generals-never-provided
 	VehicleStolenNotice:
+	WithFacingSpriteBody:
+		RequiresCondition: cannon-plain-body
 china_overlordtank:
 	Repairable:
 		HpPerStep: 14667
+	AttackOpenTopped@bunker:
+		RequiresCondition: addonbunker
+		Armaments: garrisoned
+		PortOffsets: 36, 598, 530, 36, -598, 530, 36, 187, 530, 36, -187, 530, -300, 0, 530
+		Voice: Attack
+		PauseOnCondition: chronobeamed
+	FirepowerMultiplier@china_upgrade_chainguns:
+		RequiresCondition: gunsupgrade
+		Modifier: 125
+		Types: gattling
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1094,12 +1157,33 @@ china_overlordtank:
 		LoopDelay: 13
 		StopDelay: 10
 		Volume: 0.4
+	GrantConditionOnAttack@spinup:
+		Condition: spinup
+		RequiredShotsPerInstance: 2, 4
+		MaximumInstances: 2
+		RevokeDelay: 68
+		RevokeAll: true
+		ArmamentNames: gattling
+		RequiresCondition: addongattling
 	GrantConditionOnDamageState@movestartcrit:
 		Condition: movestartcrit
 		ValidDamageStates: Critical
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	GrantConditionOnPrerequisite@china_upgrade_chainguns:
+		Condition: gunsupgrade
+		Prerequisites: china_upgrade_chainguns
+	MassEnterableCargo:
+		RequiresCondition: addonbunker
+	ReloadDelayMultiplier@spinup1:
+		RequiresCondition: spinup == 1
+		Modifier: 50
+		Types: gattling
+	ReloadDelayMultiplier@spinup2:
+		RequiresCondition: spinup >= 2
+		Modifier: 34
+		Types: gattling
 	Targetable@DRIVERKILL:
 		RequiresCondition: !driver-dead && !untargetable
 	VehicleStolenNotice:
@@ -1202,6 +1286,8 @@ china_rocketbuggy:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
 	VehicleStolenNotice:
+	WithSpriteTurret@3:
+		RequiresCondition: ammoupgrade && !ammoupgrade
 china_supplytruck:
 	Repairable:
 		HpPerStep: 4000
@@ -1529,6 +1615,21 @@ gla_battlebus_toxin:
 gla_bombtruck:
 	Repairable:
 		HpPerStep: 2934
+	FireWarheadsOnDeath@toxpool:
+		Weapon: GLAnthraxLarge
+		EmptyWeapon: GLAnthraxLarge
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && !antraxbetaupgrade && !gla_upgrade_anthraxgamma && !chronobeamed
+	FireWarheadsOnDeath@toxpoolbeta:
+		Weapon: GLAnthraxBlueLarge
+		EmptyWeapon: GLAnthraxBlueLarge
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && antraxbetaupgrade && !gla_upgrade_anthraxgamma && !chronobeamed
+	FireWarheadsOnDeath@toxpoolgamma:
+		Weapon: GLAnthraxPurpleLarge
+		EmptyWeapon: GLAnthraxPurpleLarge
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && gla_upgrade_anthraxgamma && !chronobeamed
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1566,10 +1667,23 @@ gla_bombtruck:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	GrantConditionOnPrerequisite@anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
 	VehicleStolenNotice:
 gla_combatcycle:
 	Repairable:
 		HpPerStep: 1334
+	FireWarheadsOnDeath@toxpool:
+		Weapon: GLAnthraxBlue
+		EmptyWeapon: GLAnthraxBlue
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && bomb && !gla_upgrade_anthraxgamma && !chronobeamed
+	FireWarheadsOnDeath@toxpoolgamma:
+		Weapon: GLAnthraxPurple
+		EmptyWeapon: GLAnthraxPurple
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && bomb && gla_upgrade_anthraxgamma && !chronobeamed
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1604,6 +1718,12 @@ gla_combatcycle:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	GrantConditionOnPrerequisite@anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
+	GrantConditionOnPrerequisite@gla_toxingeneral:
+		Condition: gla_toxingeneral
+		Prerequisites: gla_toxingeneral
 	Targetable@DRIVERKILL:
 		RequiresCondition: !driver-dead && !untargetable
 	Targetable@KELLBIKE:
@@ -1615,6 +1735,16 @@ gla_combatcycle:
 gla_combatcycle_e3:
 	Repairable:
 		HpPerStep: 1334
+	FireWarheadsOnDeath@toxpool:
+		Weapon: GLAnthraxBlue
+		EmptyWeapon: GLAnthraxBlue
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && bomb && !gla_upgrade_anthraxgamma && !chronobeamed
+	FireWarheadsOnDeath@toxpoolgamma:
+		Weapon: GLAnthraxPurple
+		EmptyWeapon: GLAnthraxPurple
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && bomb && gla_upgrade_anthraxgamma && !chronobeamed
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1649,6 +1779,12 @@ gla_combatcycle_e3:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	GrantConditionOnPrerequisite@anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
+	GrantConditionOnPrerequisite@gla_toxingeneral:
+		Condition: gla_toxingeneral
+		Prerequisites: gla_toxingeneral
 	Targetable@DRIVERKILL:
 		RequiresCondition: !driver-dead && !untargetable
 	Targetable@KELLBIKE:
@@ -1659,6 +1795,16 @@ gla_combatcycle_e3:
 gla_combatcycle_terror:
 	Repairable:
 		HpPerStep: 1334
+	FireWarheadsOnDeath@toxpool:
+		Weapon: GLAnthraxBlue
+		EmptyWeapon: GLAnthraxBlue
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && bomb && !gla_upgrade_anthraxgamma && !chronobeamed
+	FireWarheadsOnDeath@toxpoolgamma:
+		Weapon: GLAnthraxPurple
+		EmptyWeapon: GLAnthraxPurple
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && bomb && gla_upgrade_anthraxgamma && !chronobeamed
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1693,6 +1839,12 @@ gla_combatcycle_terror:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	GrantConditionOnPrerequisite@anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
+	GrantConditionOnPrerequisite@gla_toxingeneral:
+		Condition: gla_toxingeneral
+		Prerequisites: gla_toxingeneral
 	Targetable@DRIVERKILL:
 		RequiresCondition: !driver-dead && !untargetable
 	Targetable@KELLBIKE:
@@ -1703,6 +1855,16 @@ gla_combatcycle_terror:
 gla_combatcycle_toxin:
 	Repairable:
 		HpPerStep: 1334
+	FireWarheadsOnDeath@toxpool:
+		Weapon: GLAnthraxBlue
+		EmptyWeapon: GLAnthraxBlue
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && bomb && !gla_upgrade_anthraxgamma && !chronobeamed
+	FireWarheadsOnDeath@toxpoolgamma:
+		Weapon: GLAnthraxPurple
+		EmptyWeapon: GLAnthraxPurple
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && bomb && gla_upgrade_anthraxgamma && !chronobeamed
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -1737,6 +1899,12 @@ gla_combatcycle_toxin:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	GrantConditionOnPrerequisite@anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
+	GrantConditionOnPrerequisite@gla_toxingeneral:
+		Condition: gla_toxingeneral
+		Prerequisites: gla_toxingeneral
 	Targetable@DRIVERKILL:
 		RequiresCondition: !driver-dead && !untargetable
 	Targetable@KELLBIKE:
@@ -2233,11 +2401,12 @@ gla_toxintractor:
 		Weapon: gla_tractorcontaminategamma
 		LocalOffset: 981, 0, 126
 	FireArmamentAtPositionPower@contaminate:
+		IconImage: generals_seq_icon
 		Armament: contaminatebtn
 		OrderName: toxincontaminate
-		AllowMultiple: True
+		AllowMultiple: False
 		Icons:
-			1: gla_toxintractor
+			1: generals_cameo_sscontaminate
 		Names:
 			1: Contaminate
 		Descriptions:
@@ -2248,12 +2417,15 @@ gla_toxintractor:
 		RequiresCondition: !antraxbetaupgrade && !gla_upgrade_anthraxgamma
 		OrderVoice: ContaminateOrder
 		FiringCondition: contaminate-firing
+		Prerequisites:
+			1:
 	FireArmamentAtPositionPower@contaminatebeta:
+		IconImage: generals_seq_icon
 		Armament: contaminatebtnbeta
 		OrderName: toxincontaminatebeta
-		AllowMultiple: True
+		AllowMultiple: False
 		Icons:
-			1: gla_toxintractor
+			1: generals_cameo_sscontaminate
 		Names:
 			1: Contaminate
 		Descriptions:
@@ -2264,12 +2436,15 @@ gla_toxintractor:
 		RequiresCondition: antraxbetaupgrade && !gla_upgrade_anthraxgamma
 		OrderVoice: ContaminateOrder
 		FiringCondition: contaminatebeta-firing
+		Prerequisites:
+			1:
 	FireArmamentAtPositionPower@contaminategamma:
+		IconImage: generals_seq_icon
 		Armament: contaminatebtngamma
 		OrderName: toxincontaminategamma
-		AllowMultiple: True
+		AllowMultiple: False
 		Icons:
-			1: gla_toxintractor
+			1: generals_cameo_sscontaminate
 		Names:
 			1: Contaminate
 		Descriptions:
@@ -2280,6 +2455,13 @@ gla_toxintractor:
 		RequiresCondition: gla_upgrade_anthraxgamma
 		OrderVoice: ContaminateOrder
 		FiringCondition: contaminategamma-firing
+		Prerequisites:
+			1:
+	FireWarheadsOnDeath@antraxgamma1:
+		Weapon: GLAnthraxPurple
+		EmptyWeapon: GLAnthraxPurple
+		DamageSource: Killer
+		RequiresCondition: gla_upgrade_anthraxgamma && !chronobeamed
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2317,6 +2499,9 @@ gla_toxintractor:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	GrantConditionOnPrerequisite@anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
 	VehicleStolenNotice:
 usa_ambulance:
 	Repairable:
@@ -2328,6 +2513,12 @@ usa_ambulance:
 	AutoTargetPriority@Hazard:
 		ValidTargets: GenHazard
 		Priority: 100
+	ChangesHealth@drone1:
+		Step: 200
+		Delay: 100
+		HealIfBelow: 100
+		DamageCooldown: 125
+		RequiresCondition: drone1
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2365,6 +2556,48 @@ usa_ambulance:
 	GrantConditionOnMovement@movestartsnd:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
+	GrantConditionOnProduction@hellfiredrone:
+		Condition: drone2
+		Actors: usa_hellfiredrone_plug
+	GrantConditionOnProduction@repairdrone:
+		Condition: drone1
+		Actors: usa_battledrone_plug
+	GrantConditionOnProduction@spydrone:
+		Condition: drone3
+		Actors: usa_spydrone_plug
+	MobSpawnerMaster@drone1:
+		Actors: usa_battledrone
+		RespawnTicks: 500
+		ExitByBudding: false
+		AggregateHealth: false
+		RequiresCondition: drone1 && !driver-dead
+		PauseOnCondition: disabled
+	MobSpawnerMaster@drone2:
+		Actors: usa_hellfiredrone
+		RespawnTicks: 500
+		ExitByBudding: false
+		AggregateHealth: false
+		RequiresCondition: drone2 && !driver-dead
+		PauseOnCondition: disabled
+	MobSpawnerMaster@drone3:
+		Actors: usa_scoutdrone
+		RespawnTicks: 500
+		ExitByBudding: false
+		AggregateHealth: false
+		RequiresCondition: drone3 && !driver-dead
+		PauseOnCondition: disabled
+	Production:
+		Produces: Drones.USA
+		RequiresCondition: !drone1 && !drone2 && !drone3
+	ProductionQueue:
+		Type: Drones.USA
+		Group: Unit
+		QueueLimit: 1
+		ItemLimit: 1
+		DisplayOrder: 0
+		LowPowerModifier: 160
+	ProvidesPrerequisite@techtreehack:
+		Prerequisite: hasaddonable
 	ProximityExternalCondition@hazardcleanable:
 		Condition: hazard-cleanable
 		ValidRelationships: Ally, Neutral, Enemy
@@ -2940,17 +3173,30 @@ usa_paladintank:
 usa_sentrydrone:
 	Repairable:
 		HpPerStep: 4000
+	AttackDeployStyleTurreted:
+		PauseOnCondition: disabled
+		Voice: Attack
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
 		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
 		Delay: 12
+	GeneralsDeployTimer:
+		DeployTicks: 25
+		UndeployTicks: 25
+		PauseOnCondition: disabled
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !being-captured && !driver-dead)
 		DownSounds: gpowerdn.wav
 		UpSounds: gpowerup.wav
 		DownVolume: 1
 		UpVolume: 0.9
+	GeneralsHoldingDeploy@style:
+		DeployedCondition: drone-deployed
+		UndeployOnMove: true
+		CanDeployOnRamps: true
+		RequiresCondition: usa_upgrade_sentrydronegun
+		PauseOnCondition: disabled
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -3016,3 +3262,122 @@ usa_tomahawk:
 		Condition: movestartsnd
 		ValidMovementTypes: Horizontal, Vertical
 	VehicleStolenNotice:
+
+china_battlemastertank:
+	-ChangesHealth@DRIVER_DEAD:
+
+china_dragontank:
+	-ChangesHealth@DRIVER_DEAD:
+
+china_ecmtank:
+	-ChangesHealth@DRIVER_DEAD:
+
+china_gattlingtank:
+	-ChangesHealth@DRIVER_DEAD:
+	-ReloadDelayMultiplier@GattlingSpeed2:
+
+china_infernocannon:
+	-ChangesHealth@DRIVER_DEAD:
+
+china_listeningoutpost:
+	-ChangesHealth@DRIVER_DEAD:
+
+china_mobileconstructionvehicle:
+	-ChangesHealth@DRIVER_DEAD:
+
+china_mobileconstructionvehicleboss:
+	-ChangesHealth@DRIVER_DEAD:
+
+china_nukecannon:
+	-AttackTurreted:
+	-ChangesHealth@DRIVER_DEAD:
+
+china_overlordtank:
+	-ChangesHealth@DRIVER_DEAD:
+
+china_supplytruck:
+	-ChangesHealth@DRIVER_DEAD:
+
+china_troopcrawler:
+	-ChangesHealth@DRIVER_DEAD:
+
+gla_battlebus:
+	-ChangesHealth@DRIVER_DEAD:
+
+gla_bombtruck:
+	-ChangesHealth@DRIVER_DEAD:
+
+gla_combatcycle:
+	-ChangesHealth@DRIVER_DEAD:
+
+gla_maraudertank:
+	-ChangesHealth@DRIVER_DEAD:
+
+gla_mobileconstructionvehicle:
+	-ChangesHealth@DRIVER_DEAD:
+
+gla_quadcannon:
+	-ChangesHealth@DRIVER_DEAD:
+
+gla_radarvan:
+	-ChangesHealth@DRIVER_DEAD:
+
+gla_rocketbuggy:
+	-ChangesHealth@DRIVER_DEAD:
+
+gla_scorpiontank:
+	-ChangesHealth@DRIVER_DEAD:
+
+gla_scudlauncher:
+	-ChangesHealth@DRIVER_DEAD:
+
+gla_technical:
+	-ChangesHealth@DRIVER_DEAD:
+
+gla_toxintractor:
+	-ChangesHealth@DRIVER_DEAD:
+
+usa_ambulance:
+	-ChangesHealth@DRIVER_DEAD:
+
+usa_avenger:
+	-ChangesHealth@DRIVER_DEAD:
+	-SpawnActorOnDeath@pilotrank1:
+	-SpawnActorOnDeath@pilotrank2:
+	-SpawnActorOnDeath@pilotrank3:
+
+usa_crusadertank:
+	-ChangesHealth@DRIVER_DEAD:
+	-SpawnActorOnDeath@pilotrank1:
+	-SpawnActorOnDeath@pilotrank2:
+	-SpawnActorOnDeath@pilotrank3:
+
+usa_humvee:
+	-ChangesHealth@DRIVER_DEAD:
+	-SpawnActorOnDeath@pilotrank1:
+	-SpawnActorOnDeath@pilotrank2:
+	-SpawnActorOnDeath@pilotrank3:
+
+usa_microwavetank:
+	-ChangesHealth@DRIVER_DEAD:
+	-SpawnActorOnDeath@pilotrank1:
+	-SpawnActorOnDeath@pilotrank2:
+	-SpawnActorOnDeath@pilotrank3:
+
+usa_mobileconstructionvehicle:
+	-ChangesHealth@DRIVER_DEAD:
+
+usa_paladintank:
+	-ChangesHealth@DRIVER_DEAD:
+	-SpawnActorOnDeath@pilotrank1:
+	-SpawnActorOnDeath@pilotrank2:
+	-SpawnActorOnDeath@pilotrank3:
+
+usa_sentrydrone:
+	-AttackTurreted:
+
+usa_tomahawk:
+	-ChangesHealth@DRIVER_DEAD:
+	-SpawnActorOnDeath@pilotrank1:
+	-SpawnActorOnDeath@pilotrank2:
+	-SpawnActorOnDeath@pilotrank3:

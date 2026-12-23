@@ -1349,10 +1349,16 @@ gla_scorpiontank:
 	icon:
 		Filename: glscorpionicon.shp
 	turret2:
-		Filename: scorpionrocket.shp
+		Filename: gla_scorpiontank_rocketpod.png
 		Facings: 32
 		ZOffset: 256
-		Scale: 0.50
+		Scale: 1
+		Length: 1
+		Offset: 0.0000, -16.3500
+		ShadowStart: -1
+		Start: 0
+		Stride: 1
+		UseClassicFacings: False
 
 gla_rocketbuggy:
 	Defaults:
@@ -1367,19 +1373,19 @@ gla_rocketbuggy:
 		UseClassicFacings: True
 		Scale: 0.85
 	turret2:
-		Filename: glbggytursw1.shp
-		Facings: -32
-		UseClassicFacings: True
+		Filename: gla_rocketbuggy_turret_upgraded.png
+		Facings: 32
+		UseClassicFacings: False
 		Scale: 0.85
 	turret3:
-		Filename: glbggytur2.shp
+		Filename: gla_rocketbuggy_turret_upgraded.png
 		Facings: 32
-		UseClassicFacings: True
+		UseClassicFacings: False
 		Scale: 0.85
 	turret4:
-		Filename: glbggytursw2.shp
-		Facings: -32
-		UseClassicFacings: True
+		Filename: gla_rocketbuggy_turret_upgraded.png
+		Facings: 32
+		UseClassicFacings: False
 		Scale: 0.85
 	muzzle:
 		Filename: gunfire2.shp
@@ -1801,7 +1807,7 @@ gla_machinegunnest: ###TO DO
 
 gla_upgrade_ksvkantimaterielrifle:
 	icon:
-		Filename: glksvkrifleicon.shp
+		Filename: generals_cameo_sssniperattack.png
 
 gla_sniperquadcannon:
 	idle:
@@ -1849,9 +1855,10 @@ gla_demolitionmaraudertank:
 		Facings: 32
 		UseClassicFacings: True
 	turretr:
-		Filename: glgadfly.shp
-		Start: 32
-		Facings: -32
+		Filename: invisibleitem.shp
+		Start: 0
+		Facings: 1
+		Length: 1
 	muzzle:
 		Filename: gunfire2.shp
 		Length: *
@@ -4121,11 +4128,26 @@ gla_rocketbuggy:
 		ShadowStart: -1
 		Stride: 1
 	turret2:
-		Scale: 0.7452
+		Scale: 1
+		Length: 1
+		Offset: 0.0000, -16.3700
+		ShadowStart: -1
+		Start: 0
+		Stride: 1
 	turret3:
-		Scale: 0.7452
+		Scale: 1
+		Length: 1
+		Offset: 0.0000, -16.3700
+		ShadowStart: -1
+		Start: 0
+		Stride: 1
 	turret4:
-		Scale: 0.7452
+		Scale: 1
+		Length: 1
+		Offset: 0.0000, -16.3700
+		ShadowStart: -1
+		Start: 0
+		Stride: 1
 
 gla_rpgtrooper:
 	cheer:
@@ -5824,7 +5846,6 @@ generals_seq_yrslav:
 	icon:
 		Filename: glworkershoesicon_icon.png
 		Facings: 1
-		Offset: 0,-7
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
@@ -7172,6 +7193,8 @@ generals_seq_yrslav:
 		ZOffset: -512
 		ShadowStart: -1
 		Start: 0
+	generals_cameo_suworker:
+		Filename: generals_cameo_suworker.png
 
 # A79: stock states staged against the installed unified image (tools/install-staged-states.py)
 gla_scudlauncher:
@@ -7869,6 +7892,8 @@ gla_antraxgamma_icon:
 		Length: 1
 		Start: 0
 		Facings: 1
+	generals_picks_suanthraxgamma:
+		Filename: generals_picks_suanthraxgamma.png
 
 gla_prockets_icon:
 	icon:
@@ -8404,6 +8429,10 @@ gla_bombtruck:
 		UseClassicFacings: False
 	idle:
 		UseClassicFacings: False
+	generals_cameo_ssbiobombtruck:
+		Filename: generals_cameo_ssbiobombtruck.png
+	generals_cameo_ssexplosivebombtruck:
+		Filename: generals_cameo_ssexplosivebombtruck.png
 
 gla_combatcycle:
 	damaged-idle:
@@ -8660,3 +8689,5 @@ gla_toxinnetwork:
 		Offset: 0, -1.6
 		Scale: 1.25
 		Length: *
+	generals_cameo_sutoxictunnel:
+		Filename: generals_cameo_sutoxictunnel.png

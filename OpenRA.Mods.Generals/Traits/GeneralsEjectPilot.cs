@@ -1,6 +1,11 @@
 #region Copyright & License Information
 /*
- * Generals content pack module (Generals Update project).
+ * Copyright (c) The OpenRA Developers and Contributors
+ * This file is part of OpenRA, which is free software. It is made
+ * available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more
+ * information, see COPYING.
  */
 #endregion
 
@@ -82,7 +87,7 @@ namespace OpenRA.Mods.Generals.Traits
 			if (!self.World.Map.Rules.Actors.TryGetValue(pilotName, out var pilotInfo))
 				return;
 
-			// the dying actor still stands in its own cell inside Killed(), and CanEnterCell with a null entering actor returns false for any cell that is not free before it reads ignoreActor (Locomotor.CanMoveFreelyInto), so a ground death was always refused (the rps hold's pilot proof, December 20th 01:06): BlockedByActor.None keeps the terrain test and drops the actor test
+			// the dying actor still stands in its own cell inside Killed(), and CanEnterCell with a null entering actor returns false for any cell that is not free before it reads ignoreActor (Locomotor.CanMoveFreelyInto), so a ground death would always be refused: BlockedByActor.None keeps the terrain test and drops the actor test
 			if (!Info.AllowUnsuitableCell && !pilotInfo.TraitInfo<IPositionableInfo>().CanEnterCell(self.World, null, self.Location, SubCell.FullCell, self, BlockedByActor.None))
 				return;
 

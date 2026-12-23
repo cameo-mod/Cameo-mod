@@ -233,6 +233,11 @@ gla_cargoplane_paradrop:
 		Weapon: generals_heliexplode_genwh
 	FireWarheadsOnDeath@2:
 		Weapon: generals_unitexplode_genwh
+	AmbientSound@planeengine:
+		SoundFiles: v130lo2a.wav, v130lo2b.wav
+		Volume: 0.8
+	ParaDrop:
+		ChuteSound: gparacha.wav
 
 gla_jetcargoplane:
 	Armament@Blue:
@@ -246,6 +251,9 @@ gla_jetcargoplane:
 		Weapon: generals_heliexplode_genwh
 	FireWarheadsOnDeath@2:
 		Weapon: generals_unitexplode_genwh
+	AmbientSound@planeengine:
+		SoundFiles: v130lo2a.wav, v130lo2b.wav
+		Volume: 0.8
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud

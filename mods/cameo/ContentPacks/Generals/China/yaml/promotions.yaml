@@ -4,7 +4,7 @@ china_promotion_redguardtraining:
 		Name: actor_china_promotion_redguardtraining.name
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 45
+		BuildPaletteOrder: 34
 		Queue: Promotions
 		Description: actor_china_promotion_redguardtraining.description
 		Prerequisites: !china_promotion_redguardtraining, rank1, ~genredguardtrainingprereq
@@ -19,7 +19,7 @@ china_promotion_artillerytraining:
 		Name: actor_china_promotion_artillerytraining.name
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 27
+		BuildPaletteOrder: 2
 		Queue: Promotions
 		Description: actor_china_promotion_artillerytraining.description
 		Prerequisites: !china_promotion_artillerytraining, ~!china_tankgeneral, ~!china_infantrygeneral, rank1, ~china_side
@@ -34,7 +34,7 @@ china_promotion_battlemastertraining:
 		Name: actor_china_promotion_battlemastertraining.name
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 29
+		BuildPaletteOrder: 27
 		Queue: Promotions
 		Description: actor_china_promotion_battlemastertraining.description
 		Prerequisites: ~china_tankgeneral, !china_promotion_battlemastertraining, rank1
@@ -50,7 +50,7 @@ china_promotion_nukecannon:
 		Name: actor_china_promotion_nukecannon.name
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 40
+		BuildPaletteOrder: 31
 		Queue: Promotions
 		Description: actor_china_promotion_nukecannon.description
 		Prerequisites: !china_promotion_nukecannon, ~!china_tankgeneral, ~!china_infantrygeneral, rank1, ~china_side
@@ -69,7 +69,7 @@ china_promotion_cashhack:
 		BuildPaletteOrder: 1
 		Queue: Promotions
 		Description: actor_china_promotion_cashhack.description
-		Prerequisites: !china_promotion_cashhack, ~!china_tankgeneral, rank3, rank1, ~china_side
+		Prerequisites: !china_promotion_cashhack, ~!china_tankgeneral, rank3, rank1, ~china_side, ~!china_infantrygeneral
 	RenderSprites:
 		Image: china_promotion_cashhack
 	ProvidesPrerequisite:
@@ -115,7 +115,7 @@ china_promotion_artillerybarrage1:
 		BuildPaletteOrder: 0
 		Queue: Promotions
 		Description: actor_china_promotion_artillerybarrage1.description
-		Prerequisites: ~!china_promotion_artillerybarrage1, rank3, rank1, ~china_side
+		Prerequisites: !china_promotion_artillerybarrage1, rank3, rank1, ~china_side
 	RenderSprites:
 		Image: china_upartybarrage1_icon
 	ProvidesPrerequisite:
@@ -130,7 +130,7 @@ china_promotion_artillerybarrage2:
 		BuildPaletteOrder: 3
 		Queue: Promotions
 		Description: actor_china_promotion_artillerybarrage2.description
-		Prerequisites: ~china_promotion_artillerybarrage1, ~!china_promotion_artillerybarrage2, rank3, rank1, ~china_side
+		Prerequisites: china_promotion_artillerybarrage1, !china_promotion_artillerybarrage2, rank3, rank1, ~china_side
 	RenderSprites:
 		Image: china_upartybarrage2_icon
 	ProvidesPrerequisite:
@@ -145,7 +145,7 @@ china_promotion_artillerybarrage3:
 		BuildPaletteOrder: 6
 		Queue: Promotions
 		Description: actor_china_promotion_artillerybarrage3.description
-		Prerequisites: ~china_promotion_artillerybarrage2, ~!china_promotion_artillerybarrage3, rank3, rank1, ~china_side
+		Prerequisites: china_promotion_artillerybarrage2, !china_promotion_artillerybarrage3, rank3, rank1, ~china_side
 	RenderSprites:
 		Image: china_upartybarrage3_icon
 	ProvidesPrerequisite:
@@ -160,7 +160,7 @@ china_promotion_frenzy:
 		BuildPaletteOrder: 9
 		Queue: Promotions
 		Description: actor_china_promotion_frenzy.description
-		Prerequisites: ~!china_promotion_frenzy, canselectfrenzy, rank1, ~china_side
+		Prerequisites: !china_promotion_frenzy, canselectfrenzy, rank1, ~china_side
 	RenderSprites:
 		Image: china_upfrenzy1_icon
 	ProvidesPrerequisite:
@@ -175,7 +175,7 @@ china_promotion_frenzy2:
 		BuildPaletteOrder: 12
 		Queue: Promotions
 		Description: actor_china_promotion_frenzy2.description
-		Prerequisites: ~china_promotion_frenzy, ~!china_promotion_frenzy2, rank3, rank1, ~china_side
+		Prerequisites: china_promotion_frenzy, !china_promotion_frenzy2, rank3, rank1, ~china_side
 	RenderSprites:
 		Image: china_upfrenzy2_icon
 	ProvidesPrerequisite:
@@ -190,7 +190,7 @@ china_promotion_frenzy3:
 		BuildPaletteOrder: 15
 		Queue: Promotions
 		Description: actor_china_promotion_frenzy3.description
-		Prerequisites: ~china_promotion_frenzy2, ~!china_promotion_frenzy3, rank3, rank1, ~china_side
+		Prerequisites: china_promotion_frenzy2, !china_promotion_frenzy3, rank3, rank1, ~china_side
 	RenderSprites:
 		Image: china_upfrenzy3_icon
 	ProvidesPrerequisite:
@@ -202,7 +202,7 @@ china_promotion_carpetbombing:
 		Name: actor_china_promotion_carpetbombing.name
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 31
+		BuildPaletteOrder: 41
 		Queue: Promotions
 		Description: actor_china_promotion_carpetbombing.description
 		Prerequisites: !china_promotion_carpetbombing, rank_carpetbomb, rank1, ~china_side
@@ -217,7 +217,7 @@ china_promotion_empstrike:
 		Name: actor_china_promotion_empstrike.name
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 33
+		BuildPaletteOrder: 45
 		Queue: Promotions
 		Description: actor_china_promotion_empstrike.description
 		Prerequisites: !china_promotion_empstrike, rank5, rank1, ~china_side
@@ -232,7 +232,7 @@ china_promotion_clustermines:
 		Name: actor_china_promotion_clustermines.name
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 2
+		BuildPaletteOrder: 40
 		Queue: Promotions
 		Description: actor_china_promotion_clustermines.description
 		Prerequisites: !china_promotion_clustermines, rank3, rank1, ~china_side
@@ -259,7 +259,10 @@ china_promotion_leangartillerybarrage1:
 		ForceIconLocation: true
 		BuildPaletteOrder: 11
 		Queue: Promotions
-		Prerequisites: ~!china_promotion_artillerybarrage1, rank3, rank1, ~china_commandcenterleang
+		Prerequisites: !china_promotion_artillerybarrage1, rank3, rank1, ~china_commandcenterleang
+	PromotionPalette:
+		Column: 1
+	ProvidesPrerequisite@own:
 
 china_promotion_leangartillerybarrage2:
 	Inherits: china_promotion_artillerybarrage2
@@ -267,43 +270,54 @@ china_promotion_leangartillerybarrage2:
 		ForceIconLocation: true
 		BuildPaletteOrder: 14
 		Queue: Promotions
-		Prerequisites: ~china_promotion_artillerybarrage1, ~!china_promotion_artillerybarrage2, rank3, rank1, ~china_commandcenterleang
+		Prerequisites: china_promotion_artillerybarrage1, !china_promotion_artillerybarrage2, rank3, rank1, ~china_commandcenterleang
+	PromotionPalette:
+		Column: 1
+	ProvidesPrerequisite@own:
 
 china_promotion_leangartillerybarrage3:
 	Inherits: china_promotion_artillerybarrage3
 	Buildable:
 		ForceIconLocation: true
 		BuildPaletteOrder: 17
-		Prerequisites: ~china_promotion_artillerybarrage2, ~!china_promotion_artillerybarrage3, rank3, rank1, ~china_commandcenterleang
+		Prerequisites: china_promotion_artillerybarrage2, !china_promotion_artillerybarrage3, rank3, rank1, ~china_commandcenterleang
 		Queue: Promotions
+	PromotionPalette:
+		Column: 1
+	ProvidesPrerequisite@own:
+	Tooltip:
+		Name: Artillery Barrage 3
 
 china_promotion_pathfinder:
 	Inherits: usa_promotion_pathfinder
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 43
+		BuildPaletteOrder: 38
 		Queue: Promotions
 		Prerequisites: !usa_promotion_pathfinder, rank1, ~china_commandcenterleang
 	RenderSprites:
 		PlayerPalette: generals
+	ProvidesPrerequisite@own:
 
 china_promotion_paladintank:
 	Inherits: usa_promotion_paladintank
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 42
+		BuildPaletteOrder: 37
 		Prerequisites: !usa_promotion_paladintank, ~!usa_lasergeneral, ~!usa_airforcegeneral, ~!usa_superweaponsgeneral, rank1, ~china_commandcenterleang
 		Queue: Promotions
 	RenderSprites:
 		PlayerPalette: generals
+	ProvidesPrerequisite@own:
 
 china_promotion_leangempstrike:
 	Inherits: china_promotion_empstrike
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 38
+		BuildPaletteOrder: 42
 		Prerequisites: !china_promotion_empstrike, rank5, rank1, ~china_commandcenterleang
 		Queue: Promotions
+	ProvidesPrerequisite@own:
 
 china_promotion_spectregunship:
 	Inherits: usa_promotion_spectregunship
@@ -312,22 +326,25 @@ china_promotion_spectregunship:
 		BuildPaletteOrder: 47
 		Prerequisites: !usa_promotion_spectregunship, rank5, rank1, ~china_commandcenterleang
 		Queue: Promotions
+	ProvidesPrerequisite@own:
 
 china_promotion_leangclustermines:
 	Inherits: china_promotion_clustermines
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 37
+		BuildPaletteOrder: 36
 		Queue: Promotions
 		Prerequisites: !china_promotion_clustermines, rank1, ~china_commandcenterleang
+	ProvidesPrerequisite@own:
 
 china_promotion_leangcarpetbombing:
 	Inherits: china_promotion_carpetbombing
 	Buildable:
 		ForceIconLocation: true
 		Prerequisites: !china_promotion_carpetbombing, rank3, rank1, ~china_commandcenterleang
-		BuildPaletteOrder: 36
+		BuildPaletteOrder: 39
 		Queue: Promotions
+	ProvidesPrerequisite@own:
 
 china_promotion_tankdrop1:
 	Inherits: ^UpgradeTemplate
@@ -338,7 +355,7 @@ china_promotion_tankdrop1:
 		BuildPaletteOrder: 18
 		Queue: Promotions
 		Description: actor_china_promotion_tankdrop1.description
-		Prerequisites: ~!china_promotion_tankdrop1, ~generals_tank_paradrop, rank3, rank1
+		Prerequisites: !china_promotion_tankdrop1, ~generals_tank_paradrop, rank3, rank1
 	RenderSprites:
 		PlayerPalette: generals
 		Image: china_tankdrop1_icon
@@ -354,7 +371,7 @@ china_promotion_cashhack2:
 		BuildPaletteOrder: 4
 		Queue: Promotions
 		Description: actor_china_promotion_cashhack2.description
-		Prerequisites: ~china_promotion_cashhack, ~!china_promotion_cashhack2, ~!china_tankgeneral, rank3, rank1, ~china_side
+		Prerequisites: china_promotion_cashhack, !china_promotion_cashhack2, ~!china_tankgeneral, rank3, rank1, ~china_side, ~!china_infantrygeneral
 	RenderSprites:
 		Image: china_upchinacashhack2_icon
 	ProvidesPrerequisite:
@@ -369,7 +386,7 @@ china_promotion_cashhack3:
 		BuildPaletteOrder: 7
 		Queue: Promotions
 		Description: actor_china_promotion_cashhack3.description
-		Prerequisites: ~china_promotion_cashhack2, ~!china_promotion_cashhack3, ~!china_tankgeneral, rank3, rank1, ~china_side
+		Prerequisites: china_promotion_cashhack2, !china_promotion_cashhack3, ~!china_tankgeneral, rank3, rank1, ~china_side, ~!china_infantrygeneral
 	RenderSprites:
 		Image: china_upchinacashhack3_icon
 	ProvidesPrerequisite:
@@ -384,7 +401,7 @@ china_promotion_infantryparadrop2:
 		BuildPaletteOrder: 13
 		Queue: Promotions
 		Description: actor_china_promotion_infantryparadrop2.description
-		Prerequisites: ~china_promotion_infantryparadrop, ~!china_promotion_infantryparadrop2, ~china_infantrygeneral, rank3, rank1
+		Prerequisites: china_promotion_infantryparadrop, !china_promotion_infantryparadrop2, ~china_infantrygeneral, rank3, rank1
 	RenderSprites:
 		Image: generals_upusaparadrop2_icon
 	ProvidesPrerequisite:
@@ -399,7 +416,7 @@ china_promotion_infantryparadrop3:
 		BuildPaletteOrder: 16
 		Queue: Promotions
 		Description: actor_china_promotion_infantryparadrop3.description
-		Prerequisites: ~china_promotion_infantryparadrop2, ~!china_promotion_infantryparadrop3, ~china_infantrygeneral, rank3, rank1
+		Prerequisites: china_promotion_infantryparadrop2, !china_promotion_infantryparadrop3, ~china_infantrygeneral, rank3, rank1
 	RenderSprites:
 		Image: generals_upusaparadrop3_icon
 	ProvidesPrerequisite:
@@ -415,7 +432,7 @@ china_promotion_gattlingtanktraining:
 		Name: actor_china_promotion_gattlingtanktraining.name
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 34
+		BuildPaletteOrder: 29
 		Queue: Promotions
 		Description: actor_china_promotion_gattlingtanktraining.description
 		Prerequisites: ~china_tankgeneral, !china_promotion_gattlingtanktraining, rank1
@@ -431,10 +448,11 @@ china_promotion_overlordtraining:
 		Name: actor_china_promotion_overlordtraining.name
 	Buildable:
 		ForceIconLocation: true
-		BuildPaletteOrder: 41
+		BuildPaletteOrder: 33
 		Queue: Promotions
 		Description: actor_china_promotion_overlordtraining.description
 		Prerequisites: ~china_tankgeneral, !china_promotion_overlordtraining, rank1
+		Icon: generals_cameo_snoverlord
 	RenderSprites:
 		PlayerPalette: generals
 		Image: china_overlordtank
@@ -449,7 +467,7 @@ china_promotion_tankdrop2:
 	Buildable:
 		ForceIconLocation: true
 		BuildPaletteOrder: 21
-		Prerequisites: ~!china_promotion_tankdrop2, ~china_promotion_tankdrop1, rank3, rank1, ~generals_tank_paradrop
+		Prerequisites: !china_promotion_tankdrop2, china_promotion_tankdrop1, rank3, rank1, ~generals_tank_paradrop
 	ProvidesPrerequisite:
 		Prerequisite: china_promotion_tankdrop2
 	RenderSprites:
@@ -463,7 +481,7 @@ china_promotion_tankdrop3:
 	Buildable:
 		ForceIconLocation: true
 		BuildPaletteOrder: 24
-		Prerequisites: ~!china_promotion_tankdrop3, ~china_promotion_tankdrop2, rank3, rank1, ~generals_tank_paradrop
+		Prerequisites: !china_promotion_tankdrop3, china_promotion_tankdrop2, rank3, rank1, ~generals_tank_paradrop
 	ProvidesPrerequisite:
 		Prerequisite: china_promotion_tankdrop3
 	RenderSprites:
@@ -473,14 +491,20 @@ china_promotion_tankdrop3:
 china_promotion_artillerybarrage1:
 	Buildable:
 		Description: actor_china_promotion_artillerybarrage1.description
+	PromotionPalette:
+		Column: 1
 
 china_promotion_artillerybarrage2:
 	Buildable:
 		Description: actor_china_promotion_artillerybarrage2.description
+	PromotionPalette:
+		Column: 1
 
 china_promotion_artillerybarrage3:
 	Buildable:
 		Description: actor_china_promotion_artillerybarrage3.description
+	PromotionPalette:
+		Column: 1
 
 china_promotion_artillerytraining:
 	Buildable:
@@ -493,20 +517,27 @@ china_promotion_battlemastertraining:
 china_promotion_carpetbombing:
 	Buildable:
 		Description: actor_china_promotion_carpetbombing.description
+		Icon: generals_picks_sncbomber
 
 china_promotion_cashhack:
 	Tooltip:
 		Name: actor_china_promotion_cashhack.name
 	Buildable:
 		Description: actor_china_promotion_cashhack.description
+	PromotionPalette:
+		Column: 3
 
 china_promotion_cashhack2:
 	Buildable:
 		Description: actor_china_promotion_cashhack2.description
+	PromotionPalette:
+		Column: 3
 
 china_promotion_cashhack3:
 	Buildable:
 		Description: actor_china_promotion_cashhack3.description
+	PromotionPalette:
+		Column: 3
 
 china_promotion_clustermines:
 	Buildable:
@@ -523,28 +554,40 @@ china_promotion_frenzy:
 		Name: actor_china_promotion_frenzy.name
 	Buildable:
 		Description: actor_china_promotion_frenzy.description
+	PromotionPalette:
+		Column: 2
 
 china_promotion_frenzy2:
 	Buildable:
 		Description: actor_china_promotion_frenzy2.description
+	PromotionPalette:
+		Column: 2
 
 china_promotion_frenzy3:
 	Buildable:
 		Description: actor_china_promotion_frenzy3.description
+	PromotionPalette:
+		Column: 2
 
 china_promotion_infantryparadrop:
 	Tooltip:
 		Name: actor_china_promotion_infantryparadrop.name
 	Buildable:
 		Description: actor_china_promotion_infantryparadrop.description
+	PromotionPalette:
+		Column: 4
 
 china_promotion_infantryparadrop2:
 	Buildable:
 		Description: actor_china_promotion_infantryparadrop2.description
+	PromotionPalette:
+		Column: 4
 
 china_promotion_infantryparadrop3:
 	Buildable:
 		Description: actor_china_promotion_infantryparadrop3.description
+	PromotionPalette:
+		Column: 4
 
 china_promotion_nukecannon:
 	Buildable:
@@ -557,14 +600,20 @@ china_promotion_redguardtraining:
 china_promotion_tankdrop1:
 	Buildable:
 		Description: actor_china_promotion_tankdrop1.description
+	PromotionPalette:
+		Column: 3
 
 china_promotion_tankdrop2:
 	Buildable:
 		Description: actor_china_promotion_tankdrop2.description
+	PromotionPalette:
+		Column: 3
 
 china_promotion_tankdrop3:
 	Buildable:
 		Description: actor_china_promotion_tankdrop3.description
+	PromotionPalette:
+		Column: 3
 
 china_promotion_nukecannon:  # stock SCIENCE_NukeLauncher (Infa_SCIENCE_CHINA_CommandSetRank1 slot 3)
 	Buildable:

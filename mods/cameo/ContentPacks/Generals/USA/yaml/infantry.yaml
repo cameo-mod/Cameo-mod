@@ -53,24 +53,6 @@ usa_ranger:
 		VoiceSet: USARangerVoice
 	RenderSprites:
 		PlayerPalette: generals
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 2
-			ExplosionDeath: 2
-			TiberiumDeath: 4
-			RA2VirusDeath: 7
-			BruteMutate: 8
-			ElectricityDeath: 6
-			FireDeath: 5
-			Incendiary: 5
-			QuestionMutate: 1
-			RadiationDeath: 4
-			Tesla: 6
-		DeathSequencePalette: generals
 	GainsExperience:
 		Conditions:
 			200: rank-veteran
@@ -90,12 +72,6 @@ usa_missiledefender:
 	-Health:
 	GeneralsHealth:
 		HP: 9000
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
-		DeathSequencePalette: generals
 	Valued:
 		Cost: 300
 	Tooltip:
@@ -236,24 +212,6 @@ usa_pathfinder:
 			250: rank-veteran
 			500: rank-veteran
 		LevelUpNotification: LevelUpRA2
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 
 usa_colonelburton:
 	Armament@GARRISONED:
@@ -366,24 +324,6 @@ usa_colonelburton:
 		RequiresSelection: true
 	RenderSprites:
 		PlayerPalette: generals
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 
 usa_colonelburton_bot:
 	Inherits: usa_colonelburton
@@ -408,24 +348,6 @@ usa_colonelburton_bot:
 	RenderSprites:
 		PlayerPalette: generals
 		Image: usa_colonelburton
-	WithDeathAnimation:
-		CrushedSequence: die-crushed   # wire-infantry-variants
-		DeathTypes:
-			DefaultDeath: 1
-			BruteMutate: 1
-			BulletDeath: 1
-			RippedApartDeath: 2
-			SmallExplosionDeath: 3
-			ExplosionDeath: 4
-			FireDeath: 5
-			PsychicDeath: 5
-			TiberiumDeath: 6
-			RadiationDeath: 6
-			ContaminatorMutate: 1
-			QuestionMutate: 1
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 
 usa_pilot:
 	Inherits: ^generals_effects_civinfantry
@@ -439,11 +361,6 @@ usa_pilot:
 		RequiresCondition: parachute
 	WithInfantryBody:		# wire-infantry-idle
 		IdleSequences: idle1, idle2   # wire-infantry-variants
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 6
-			Incendiary: 5
-			Tesla: 6
 	Valued:
 		Cost: 100
 	Tooltip:
@@ -495,11 +412,6 @@ usa_pilot_lvl2:
 		RequiresCondition: parachute
 	WithInfantryBody:		# wire-infantry-idle
 		IdleSequences: idle1, idle2   # wire-infantry-variants
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 6
-			Incendiary: 5
-			Tesla: 6
 	ProducibleWithLevel:
 		InitialLevels: 2
 	RenderSprites:
@@ -512,11 +424,6 @@ usa_pilot_lvl3:
 		RequiresCondition: parachute
 	WithInfantryBody:		# wire-infantry-idle
 		IdleSequences: idle1, idle2   # wire-infantry-variants
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 6
-			Incendiary: 5
-			Tesla: 6
 	ProducibleWithLevel:
 		InitialLevels: 3
 	RenderSprites:
@@ -529,11 +436,6 @@ usa_pilot_lvl4:
 		RequiresCondition: parachute
 	WithInfantryBody:		# wire-infantry-idle
 		IdleSequences: idle1, idle2   # wire-infantry-variants
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 6
-			Incendiary: 5
-			Tesla: 6
 	ProducibleWithLevel:
 		InitialLevels: 4
 	RenderSprites:
@@ -546,15 +448,6 @@ usa_biohazardtech:
 	WithInfantryBody@PARACHUTE:		# wire-parachute-body
 		StandSequences: parachute
 		RequiresCondition: parachute
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			BruteMutate: 8
-			ElectricityDeath: 6
-			FireDeath: 5
-			Incendiary: 5
-			QuestionMutate: 1
-			RadiationDeath: 4
-			Tesla: 6
 	Buildable:
 		BuildDuration: 250
 		Description: actor_usa_biohazardtech.description
@@ -604,11 +497,6 @@ usa_lodestar_comingsoon:
 	WithInfantryBody@PARACHUTE:		# wire-parachute-body
 		StandSequences: parachute
 		RequiresCondition: parachute
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	Buildable:
 		Queue: Infantry
 		BuildPaletteOrder: 900
@@ -628,11 +516,6 @@ usa_halo_comingsoon:
 	WithInfantryBody@PARACHUTE:		# wire-parachute-body
 		StandSequences: parachute
 		RequiresCondition: parachute
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	Buildable:
 		Queue: Infantry
 		BuildPaletteOrder: 900
@@ -652,11 +535,6 @@ usa_rainmaker_comingsoon:
 	WithInfantryBody@PARACHUTE:		# wire-parachute-body
 		StandSequences: parachute
 		RequiresCondition: parachute
-	WithDeathAnimation:		# fix-deathtype-coverage
-		DeathTypes:
-			ElectricityDeath: 7
-			Incendiary: 5
-			Tesla: 7
 	Buildable:
 		Queue: Infantry
 		BuildPaletteOrder: 900
@@ -1020,6 +898,7 @@ usa_pathfinder:
 	Cloak:
 		CloakSound: gstealon.wav
 		UncloakSound: gstealof.wav
+		UncloakOn: Move
 
 usa_biohazardtech:
 	Buildable:
@@ -1298,44 +1177,24 @@ usa_missiledefender:
 
 # A79: art drawn through the palette it was made in (tools/fix-generals-death-palette.py)
 usa_colonelburton:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 usa_colonelburton_bot:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 usa_halo_comingsoon:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 usa_lodestar_comingsoon:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 usa_pathfinder:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 usa_pilot:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 usa_pilot_lvl2:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 usa_pilot_lvl3:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 usa_pilot_lvl4:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 usa_rainmaker_comingsoon:
-	WithDeathAnimation:
-		DeathSequencePalette: generals
 
 generals_flaminginfantry:
 	Interactable:
@@ -1372,23 +1231,23 @@ generals_flaminginfantry:
 	WithInfantryBody:
 		MoveSequence: run
 		StandSequences: run
-	WithDeathAnimation:
+	WithInfantryBody@fire:
+		Name: fire
+		MoveSequence: run-fire
+		StandSequences: run-fire
+	HiddenUnderFog:
+	WithFacingDeathAnimation:
 		DeathSequence: die
 		UseDeathTypeSuffix: false
 		FallbackSequence: die
 		CrushedSequence: die
 		DeathSequencePalette: generals
-	WithInfantryBody@fire:
-		Name: fire
-		MoveSequence: run-fire
-		StandSequences: run-fire
-	WithDeathAnimation@fire:
+	WithFacingDeathAnimation@fire:
 		DeathSequence: die-fire
 		UseDeathTypeSuffix: false
 		FallbackSequence: die-fire
 		CrushedSequence: die-fire
 		DeathSequencePalette: generals
-	HiddenUnderFog:
 
 usa_biohazardtech:
 	SpawnActorOnDeath@burning:
@@ -1396,10 +1255,6 @@ usa_biohazardtech:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 usa_colonelburton:
 	SpawnActorOnDeath@burning:
@@ -1407,10 +1262,6 @@ usa_colonelburton:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 usa_colonelburton_bot:
 	SpawnActorOnDeath@burning:
@@ -1418,10 +1269,6 @@ usa_colonelburton_bot:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 usa_halo_comingsoon:
 	SpawnActorOnDeath@burning:
@@ -1429,9 +1276,6 @@ usa_halo_comingsoon:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-Incendiary:
 
 usa_lodestar_comingsoon:
 	SpawnActorOnDeath@burning:
@@ -1439,9 +1283,6 @@ usa_lodestar_comingsoon:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-Incendiary:
 
 usa_missiledefender:
 	SpawnActorOnDeath@burning:
@@ -1449,10 +1290,6 @@ usa_missiledefender:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 usa_pathfinder:
 	SpawnActorOnDeath@burning:
@@ -1460,10 +1297,6 @@ usa_pathfinder:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 usa_pilot:
 	SpawnActorOnDeath@burning:
@@ -1471,10 +1304,6 @@ usa_pilot:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 usa_pilot_lvl2:
 	SpawnActorOnDeath@burning:
@@ -1482,9 +1311,6 @@ usa_pilot_lvl2:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-Incendiary:
 
 usa_pilot_lvl3:
 	SpawnActorOnDeath@burning:
@@ -1492,9 +1318,6 @@ usa_pilot_lvl3:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-Incendiary:
 
 usa_pilot_lvl4:
 	SpawnActorOnDeath@burning:
@@ -1502,9 +1325,6 @@ usa_pilot_lvl4:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-Incendiary:
 
 usa_rainmaker_comingsoon:
 	SpawnActorOnDeath@burning:
@@ -1512,9 +1332,6 @@ usa_rainmaker_comingsoon:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-Incendiary:
 
 usa_ranger:
 	SpawnActorOnDeath@burning:
@@ -1522,10 +1339,6 @@ usa_ranger:
 		DeathType: FireDeath
 		OwnerType: InternalName
 		InternalOwner: Neutral
-	WithDeathAnimation:
-		DeathTypes:
-			-FireDeath:
-			-Incendiary:
 
 usa_colonelburton:
 	Crushable:
@@ -1967,6 +1780,31 @@ usa_halo_comingsoon:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-cncplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: cncplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 usa_lodestar_comingsoon:
 	WithDecoration@PROPAGANDAHEAL:
@@ -1984,6 +1822,31 @@ usa_lodestar_comingsoon:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-cncplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: cncplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 usa_missiledefender:
 	WithDecoration@PROPAGANDAHEAL:
@@ -2073,6 +1936,31 @@ usa_rainmaker_comingsoon:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-cncplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: cncplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 usa_ranger:
 	WithDecoration@PROPAGANDAHEAL:
@@ -2244,6 +2132,31 @@ usa_pilot:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-raplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: raplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 usa_pilot_lvl2:
 	FireWarheadsOnDeath@crushsound:
@@ -2264,6 +2177,31 @@ usa_pilot_lvl2:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-raplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: raplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 usa_pilot_lvl3:
 	FireWarheadsOnDeath@crushsound:
@@ -2284,6 +2222,31 @@ usa_pilot_lvl3:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-raplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: raplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 usa_pilot_lvl4:
 	FireWarheadsOnDeath@crushsound:
@@ -2304,6 +2267,31 @@ usa_pilot_lvl4:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-raplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: raplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 usa_ranger:
 	FireWarheadsOnDeath@crushsound:
@@ -2337,7 +2325,28 @@ usa_missiledefender:
 		ArmamentName: laser
 		ActiveCondition: laser-ordered
 		Type: laser
-		Voice: Attack
+		Voice: AttackLaser
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 usa_ranger:
 	Captures@CAPTURES:
@@ -2358,13 +2367,89 @@ usa_colonelburton:
 		Voice: Zapped
 		DeathTypes: ElectricityDeath
 		RequiresCondition: !chronobeamed
+	GeneralsDetonateChargesPower:
+		IconImage: generals_seq_icon
+		OrderName: detonatecharges
+		Icons:
+			1: usadetonatecharges
+		Names:
+			1: Detonate Charges
+		Descriptions:
+			1: Sets off the remote charges of the selected units.
+		ChargeInterval: 1
+		StartFullyCharged: True
+		PauseOnCondition: !charges-out
+		Prerequisites:
+			1: ~usa_side
 	GeneralsEventVoices:
 		FearVoice: Fear
+	GeneralsKnifeAttack:
+		Weapon: usa_burtonknife
+		Sounds: iheuknia.wav, iheuknib.wav
+	GeneralsKnifeAttackPower:
+		IconImage: generals_seq_icon
+		OrderName: knifeattack
+		Icons:
+			1: usaknifeattack
+		Names:
+			1: Knife Attack
+		Descriptions:
+			1: Silently kill an enemy or neutral soldier.
+		ChargeInterval: 1
+		StartFullyCharged: True
+		Cursor: attack
+		BlockedCursor: generic-blocked
+		Prerequisites:
+			1: ~usa_side
+	GeneralsRemoteChargePower:
+		IconImage: generals_seq_icon
+		OrderName: remotecharge
+		Icons:
+			1: usaremotecharge
+		Names:
+			1: Remote Demo Charge
+		Descriptions:
+			1: Stick a charge on an enemy or neutral building or vehicle. Detonate sets off all your charges.
+		ChargeInterval: 1
+		StartFullyCharged: True
+		Cursor: c4
+		BlockedCursor: generic-blocked
+		Prerequisites:
+			1: ~usa_side
+	GeneralsRemoteCharges:
+		Weapon: C4
+		PlantSound: icolseta.wav
+		DetonateSound: icolexpa.wav
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-cncplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: cncplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 usa_colonelburton_bot:
 	DeathSounds@NORMAL:
@@ -2391,6 +2476,31 @@ usa_colonelburton_bot:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-cncplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: cncplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 usa_pathfinder:
 	DeathSounds@NORMAL:
@@ -2414,6 +2524,31 @@ usa_pathfinder:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-cncplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: cncplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
 
 usa_ranger:
 	DeathSounds@NORMAL:
@@ -2456,6 +2591,30 @@ usa_ranger:
 		CanDeployOnRamps: true
 		Voice: ModeFlashBang
 		UndeployVoice: ModeGun
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 6
+			Tesla: 6
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-ra2effect:
+		DeathTypes:
+			RA2VirusDeath: 7
+			BruteMutate: 8
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 2
+			ExplosionDeath: 2
+			TiberiumDeath: 4
+			QuestionMutate: 1
+			RadiationDeath: 4
 	WithInfantryBody@RAPPEL:
 		StandSequences: rappel
 		RequiresCondition: rappelling
@@ -2479,6 +2638,46 @@ usa_biohazardtech:
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
 		EnterVolume: 0.7
 		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 6
+			Tesla: 6
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-ra2effect:
+		DeathTypes:
+			RA2VirusDeath: 7
+			BruteMutate: 8
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 2
+			ExplosionDeath: 2
+			TiberiumDeath: 4
+			QuestionMutate: 1
+			RadiationDeath: 4
 
 usa_biohazardtech:
 	-GrantConditionOnDeploy@FLASHBANG:
+
+usa_colonelburton:
+	-WithDeathAnimation:
+
+usa_missiledefender:
+	-WithDeathAnimation:
+
+usa_pathfinder:
+	-WithDeathAnimation:
+
+usa_pilot:
+	-WithDeathAnimation:
+
+usa_ranger:
+	-AttackFrontal:
+	-WithDeathAnimation:
