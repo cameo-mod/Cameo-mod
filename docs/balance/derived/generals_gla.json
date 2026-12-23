@@ -4,6 +4,11 @@
  "schema": 2,
  "sections": {
   "aircraft": {
+   "gla_cargoplane_paradrop": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 150000.0
+   },
    "gla_jetcargoplane": {
     "armaments": [
      {
@@ -90,21 +95,78 @@
       "slot": "Armament@Purple",
       "weapon": "gla_toxinbombpurple_genwh"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0
    }
   },
   "buildings": {
    "gla_barracks": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 3500.0,
     "tier_multiplier": 1.0
    },
+   "gla_barracks_hole": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 45000.0
+   },
    "gla_blackmarket": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
+   "gla_blackmarket_hole": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 45000.0
+   },
+   "gla_commandcenter": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 600000.0
+   },
+   "gla_commandcenter_hole": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 45000.0
+   },
+   "gla_hole2x2": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 45000.0
+   },
+   "gla_hole2x2defense": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 45000.0
+   },
+   "gla_hole3x3": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 45000.0
+   },
+   "gla_hole4x3": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 45000.0
+   },
    "gla_palace": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 360000.0,
     "tier_chain_cost": 7000.0,
     "tier_multiplier": 1.0
+   },
+   "gla_palace_hole": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 45000.0
    },
    "gla_scudstorm": {
     "armaments": [
@@ -201,24 +263,64 @@
       "weapon": "GLASCUDPOWER_Demo"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 480000.0,
     "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
+   "gla_scudstorm_hole": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 45000.0
+   },
+   "gla_stingersite_hole": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 45000.0
+   },
    "gla_supplystash": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 240000.0,
     "tier_chain_cost": 3500.0,
     "tier_multiplier": 1.0
    },
+   "gla_supplystash_hole": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 45000.0
+   },
+   "gla_tunnelnetwork_hole": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 45000.0
+   },
    "gla_weaponsdealer": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 240000.0,
     "tier_chain_cost": 5000.0,
     "tier_multiplier": 1.0
+   },
+   "gla_weaponsdealer_hole": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 45000.0
    }
   },
   "defenses": {
    "gla_demotrap": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 12000.0,
     "tier_chain_cost": 7500.0,
     "tier_multiplier": 1.0
    },
    "gla_stingersite": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 4000.0,
     "tier_multiplier": 1.0
    },
@@ -248,6 +350,9 @@
       "weapon": "gla_tunneltoxinweapon"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 4000.0,
     "tier_multiplier": 1.0
    },
@@ -259,7 +364,7 @@
       "eff_reload": 8.0,
       "effective_damage": 1800.0,
       "effective_dps": 157.29,
-      "effective_per_shot": 1258.29,
+      "effective_per_shot": 1258.28,
       "factor_deadzone": 1.0,
       "factor_range": 1.0109,
       "factor_targets": 0.95,
@@ -277,6 +382,9 @@
       "weapon": "gla_tunnelweap_genarm"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 4000.0,
     "tier_multiplier": 1.0
    }
@@ -294,7 +402,7 @@
       "eff_reload": 54.0,
       "effective_damage": 7078.0,
       "effective_dps": 616.84,
-      "effective_per_shot": 8327.4,
+      "effective_per_shot": 8327.39,
       "factor_deadzone": 1.0,
       "factor_range": 0.9106,
       "factor_targets": 0.95,
@@ -319,7 +427,7 @@
       "eff_reload": 54.0,
       "effective_damage": 7078.0,
       "effective_dps": 616.84,
-      "effective_per_shot": 8327.4,
+      "effective_per_shot": 8327.39,
       "factor_deadzone": 1.0,
       "factor_range": 0.9106,
       "factor_targets": 0.95,
@@ -344,7 +452,7 @@
       "eff_reload": 54.0,
       "effective_damage": 7078.0,
       "effective_dps": 616.84,
-      "effective_per_shot": 8327.4,
+      "effective_per_shot": 8327.39,
       "factor_deadzone": 1.0,
       "factor_range": 0.9106,
       "factor_targets": 0.95,
@@ -409,7 +517,10 @@
       "slot": "Armament@AK47",
       "weapon": "gla_angrymobak47"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": true,
+    "shield_pool": 5000.0
    },
    "gla_angrymobmolotov_slave": {
     "armaments": [
@@ -419,7 +530,7 @@
       "eff_reload": 54.0,
       "effective_damage": 7078.0,
       "effective_dps": 616.84,
-      "effective_per_shot": 8327.4,
+      "effective_per_shot": 8327.39,
       "factor_deadzone": 1.0,
       "factor_range": 0.9106,
       "factor_targets": 0.95,
@@ -444,7 +555,7 @@
       "eff_reload": 54.0,
       "effective_damage": 7078.0,
       "effective_dps": 616.84,
-      "effective_per_shot": 8327.4,
+      "effective_per_shot": 8327.39,
       "factor_deadzone": 1.0,
       "factor_range": 0.9106,
       "factor_targets": 0.95,
@@ -469,7 +580,7 @@
       "eff_reload": 54.0,
       "effective_damage": 7078.0,
       "effective_dps": 616.84,
-      "effective_per_shot": 8327.4,
+      "effective_per_shot": 8327.39,
       "factor_deadzone": 1.0,
       "factor_range": 0.9106,
       "factor_targets": 0.95,
@@ -500,9 +611,9 @@
       "factor_targets": 0.95,
       "footprint": 0.3763,
       "k": 0.4792,
-      "k_context": 0.4433,
+      "k_context": 0.4432,
       "k_flat": 0.4792,
-      "k_flat_context": 0.4433,
+      "k_flat_context": 0.4432,
       "overkill": 0.9994,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
@@ -511,7 +622,10 @@
       "slot": "Armament",
       "weapon": "gla_angrymobmolotov"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": true,
+    "shield_pool": 5000.0
    },
    "gla_angrymobveteran_slave": {
     "armaments": [
@@ -521,7 +635,7 @@
       "eff_reload": 54.0,
       "effective_damage": 7078.0,
       "effective_dps": 616.84,
-      "effective_per_shot": 8327.4,
+      "effective_per_shot": 8327.39,
       "factor_deadzone": 1.0,
       "factor_range": 0.9106,
       "factor_targets": 0.95,
@@ -546,7 +660,7 @@
       "eff_reload": 54.0,
       "effective_damage": 7078.0,
       "effective_dps": 616.84,
-      "effective_per_shot": 8327.4,
+      "effective_per_shot": 8327.39,
       "factor_deadzone": 1.0,
       "factor_range": 0.9106,
       "factor_targets": 0.95,
@@ -571,7 +685,7 @@
       "eff_reload": 54.0,
       "effective_damage": 7078.0,
       "effective_dps": 616.84,
-      "effective_per_shot": 8327.4,
+      "effective_per_shot": 8327.39,
       "factor_deadzone": 1.0,
       "factor_range": 0.9106,
       "factor_targets": 0.95,
@@ -636,9 +750,15 @@
       "slot": "Armament@AK47",
       "weapon": "gla_angrymobak47"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": true,
+    "shield_pool": 7500.0
    },
    "gla_hijacker": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 12000.0,
     "tier_chain_cost": 10000.0,
     "tier_multiplier": 0.9429
    },
@@ -675,14 +795,14 @@
       "eff_reload": 750.0,
       "effective_damage": 4000.0,
       "effective_dps": 7.6,
-      "effective_per_shot": 5699.37,
+      "effective_per_shot": 5699.36,
       "factor_deadzone": 1.0,
       "factor_range": 1.0854,
       "factor_targets": 1.0,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.5,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.4248,
       "k_flat": 1.3124,
       "k_flat_context": 1.4245,
@@ -725,14 +845,14 @@
       "eff_reload": 750.0,
       "effective_damage": 4000.0,
       "effective_dps": 7.6,
-      "effective_per_shot": 5699.37,
+      "effective_per_shot": 5699.36,
       "factor_deadzone": 1.0,
       "factor_range": 1.0854,
       "factor_targets": 1.0,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.5,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.4248,
       "k_flat": 1.3124,
       "k_flat_context": 1.4245,
@@ -745,6 +865,9 @@
       "weapon": "GLKellSniperVehicleDeploy"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 24000.0,
     "tier_chain_cost": 10000.0,
     "tier_multiplier": 0.9429
    },
@@ -781,14 +904,14 @@
       "eff_reload": 750.0,
       "effective_damage": 4000.0,
       "effective_dps": 7.6,
-      "effective_per_shot": 5699.37,
+      "effective_per_shot": 5699.36,
       "factor_deadzone": 1.0,
       "factor_range": 1.0854,
       "factor_targets": 1.0,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.5,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.4248,
       "k_flat": 1.3124,
       "k_flat_context": 1.4245,
@@ -831,14 +954,14 @@
       "eff_reload": 750.0,
       "effective_damage": 4000.0,
       "effective_dps": 7.6,
-      "effective_per_shot": 5699.37,
+      "effective_per_shot": 5699.36,
       "factor_deadzone": 1.0,
       "factor_range": 1.0854,
       "factor_targets": 1.0,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.5,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.4248,
       "k_flat": 1.3124,
       "k_flat_context": 1.4245,
@@ -851,6 +974,9 @@
       "weapon": "GLKellSniperVehicleDeploy"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 24000.0,
     "tier_chain_cost": 0.0,
     "tier_multiplier": 1.0
    },
@@ -887,14 +1013,14 @@
       "eff_reload": 750.0,
       "effective_damage": 4000.0,
       "effective_dps": 7.6,
-      "effective_per_shot": 5699.37,
+      "effective_per_shot": 5699.36,
       "factor_deadzone": 1.0,
       "factor_range": 1.0854,
       "factor_targets": 1.0,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.5,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.4248,
       "k_flat": 1.3124,
       "k_flat_context": 1.4245,
@@ -937,14 +1063,14 @@
       "eff_reload": 750.0,
       "effective_damage": 4000.0,
       "effective_dps": 7.6,
-      "effective_per_shot": 5699.37,
+      "effective_per_shot": 5699.36,
       "factor_deadzone": 1.0,
       "factor_range": 1.0854,
       "factor_targets": 1.0,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.5,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.4248,
       "k_flat": 1.3124,
       "k_flat_context": 1.4245,
@@ -957,6 +1083,9 @@
       "weapon": "GLKellSniperVehicleDeploy"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 24000.0,
     "tier_chain_cost": 0.0,
     "tier_multiplier": 1.0
    },
@@ -1009,6 +1138,9 @@
       "weapon": "gla_rebelak47"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 14400.0,
     "tier_chain_cost": 4000.0,
     "tier_multiplier": 1.0
    },
@@ -1107,10 +1239,16 @@
       "weapon": "gla_trooperrpgmissilegtoxin"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": true,
+    "shield_pool": 12000.0,
     "tier_chain_cost": 4000.0,
     "tier_multiplier": 1.0
    },
    "gla_saboteur": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 14400.0,
     "tier_chain_cost": 7000.0,
     "tier_multiplier": 1.0
    },
@@ -1164,9 +1302,15 @@
       "slot": "Armament@Toxin",
       "weapon": "gla_stingersite_missile_toxin"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 6000.0
    },
    "gla_terrorist": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 14400.0,
     "tier_chain_cost": 4000.0,
     "tier_multiplier": 1.0
    },
@@ -1203,14 +1347,14 @@
       "eff_reload": 750.0,
       "effective_damage": 4000.0,
       "effective_dps": 7.6,
-      "effective_per_shot": 5699.37,
+      "effective_per_shot": 5699.36,
       "factor_deadzone": 1.0,
       "factor_range": 1.0854,
       "factor_targets": 1.0,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.5,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.4248,
       "k_flat": 1.3124,
       "k_flat_context": 1.4245,
@@ -1253,14 +1397,14 @@
       "eff_reload": 750.0,
       "effective_damage": 4000.0,
       "effective_dps": 7.6,
-      "effective_per_shot": 5699.37,
+      "effective_per_shot": 5699.36,
       "factor_deadzone": 1.0,
       "factor_range": 1.0854,
       "factor_targets": 1.0,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.5,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.4248,
       "k_flat": 1.3124,
       "k_flat_context": 1.4245,
@@ -1273,6 +1417,9 @@
       "weapon": "GLKellSniperVehicleDeploy"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 24000.0,
     "tier_chain_cost": 0.0,
     "tier_multiplier": 1.0
    },
@@ -1284,7 +1431,7 @@
       "eff_reload": 27.0,
       "effective_damage": 1705.41,
       "effective_dps": 127.07,
-      "effective_per_shot": 1143.64,
+      "effective_per_shot": 1143.63,
       "factor_deadzone": 1.0,
       "factor_range": 0.8991,
       "factor_targets": 1.0,
@@ -1307,7 +1454,7 @@
       "eff_reload": 27.0,
       "effective_damage": 1705.41,
       "effective_dps": 127.07,
-      "effective_per_shot": 1143.64,
+      "effective_per_shot": 1143.63,
       "factor_deadzone": 1.0,
       "factor_range": 0.8991,
       "factor_targets": 1.0,
@@ -1325,10 +1472,16 @@
       "weapon": "gla_rebeltoxin_genarm"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 14400.0,
     "tier_chain_cost": 4000.0,
     "tier_multiplier": 1.0
    },
    "gla_worker": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": true,
+    "shield_pool": 12000.0,
     "tier_chain_cost": 0.0,
     "tier_multiplier": 1.0
    }
@@ -1359,7 +1512,10 @@
       "slot": "Armament@PRIMARY",
       "weapon": "GLSneakAttackTunnelDummy"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0
    },
    "gla_sneakattacktunnelstart": {
     "armaments": [
@@ -1386,7 +1542,10 @@
       "slot": "Armament@PRIMARY",
       "weapon": "GLSneakAttackTunnelDummy"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0
    }
   },
   "promotions": {
@@ -1571,22 +1730,37 @@
   },
   "vehicles": {
    "gla_battlebus": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 48000.0,
     "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
    "gla_battlebus_e1": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 48000.0,
     "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
    "gla_battlebus_e2": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 48000.0,
     "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
    "gla_battlebus_toxin": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 48000.0,
     "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
    "gla_bombtruck": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 26400.0,
     "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
@@ -1616,6 +1790,9 @@
       "weapon": "gla_rebelak47"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 12000.0,
     "tier_chain_cost": 7000.0,
     "tier_multiplier": 1.0
    },
@@ -1645,6 +1822,9 @@
       "weapon": "gla_rebelak47"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 12000.0,
     "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
@@ -1674,6 +1854,9 @@
       "weapon": "gla_rebelak47"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 12000.0,
     "tier_chain_cost": 7000.0,
     "tier_multiplier": 1.0
    },
@@ -1703,6 +1886,9 @@
       "weapon": "gla_rebelak47"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 12000.0,
     "tier_chain_cost": 7000.0,
     "tier_multiplier": 1.0
    },
@@ -1718,7 +1904,7 @@
       "eff_reload": 60.0,
       "effective_damage": 8719.18,
       "effective_dps": 156.5,
-      "effective_per_shot": 9389.87,
+      "effective_per_shot": 9389.86,
       "factor_deadzone": 1.0,
       "factor_range": 1.0034,
       "factor_targets": 0.95,
@@ -1741,7 +1927,7 @@
       "eff_reload": 60.0,
       "effective_damage": 8719.18,
       "effective_dps": 156.5,
-      "effective_per_shot": 9389.87,
+      "effective_per_shot": 9389.86,
       "factor_deadzone": 1.0,
       "factor_range": 1.0034,
       "factor_targets": 0.95,
@@ -1765,7 +1951,7 @@
       "eff_reload": 30.0,
       "effective_damage": 25938.9,
       "effective_dps": 651.78,
-      "effective_per_shot": 19553.41,
+      "effective_per_shot": 19553.38,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 0.95,
@@ -1777,8 +1963,8 @@
       "k_flat": 0.6065,
       "k_flat_context": 0.561,
       "overkill": 0.9461,
-      "pct_absolute": 760.85,
-      "pct_absolute_context": 703.74,
+      "pct_absolute": 760.84,
+      "pct_absolute_context": 703.73,
       "reliability": 0.5634,
       "sigma": 366.95,
       "slot": "Armament@ToxinBeta",
@@ -1790,7 +1976,7 @@
       "eff_reload": 25.0,
       "effective_damage": 8719.18,
       "effective_dps": 751.19,
-      "effective_per_shot": 9389.87,
+      "effective_per_shot": 9389.86,
       "factor_deadzone": 1.0,
       "factor_range": 1.0034,
       "factor_targets": 0.95,
@@ -1813,7 +1999,7 @@
       "eff_reload": 25.0,
       "effective_damage": 8719.18,
       "effective_dps": 751.19,
-      "effective_per_shot": 9389.87,
+      "effective_per_shot": 9389.86,
       "factor_deadzone": 1.0,
       "factor_range": 1.0034,
       "factor_targets": 0.95,
@@ -1836,7 +2022,7 @@
       "eff_reload": 25.0,
       "effective_damage": 8719.18,
       "effective_dps": 751.19,
-      "effective_per_shot": 9389.87,
+      "effective_per_shot": 9389.86,
       "factor_deadzone": 1.0,
       "factor_range": 1.0034,
       "factor_targets": 0.95,
@@ -1859,7 +2045,7 @@
       "eff_reload": 45.0,
       "effective_damage": 8719.18,
       "effective_dps": 208.66,
-      "effective_per_shot": 9389.87,
+      "effective_per_shot": 9389.86,
       "factor_deadzone": 1.0,
       "factor_range": 1.0034,
       "factor_targets": 0.95,
@@ -1882,7 +2068,7 @@
       "eff_reload": 45.0,
       "effective_damage": 8719.18,
       "effective_dps": 208.66,
-      "effective_per_shot": 9389.87,
+      "effective_per_shot": 9389.86,
       "factor_deadzone": 1.0,
       "factor_range": 1.0034,
       "factor_targets": 0.95,
@@ -1906,7 +2092,7 @@
       "eff_reload": 30.0,
       "effective_damage": 25938.9,
       "effective_dps": 651.78,
-      "effective_per_shot": 19553.41,
+      "effective_per_shot": 19553.38,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 0.95,
@@ -1918,14 +2104,17 @@
       "k_flat": 0.6065,
       "k_flat_context": 0.561,
       "overkill": 0.9461,
-      "pct_absolute": 760.85,
-      "pct_absolute_context": 703.74,
+      "pct_absolute": 760.84,
+      "pct_absolute_context": 703.73,
       "reliability": 0.5634,
       "sigma": 366.95,
       "slot": "Armament@ToxinBetaScrap1",
       "weapon": "gla_scorpionshelltoxinbeta"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 60000.0,
     "tier_chain_cost": 7000.0,
     "tier_multiplier": 1.0
    },
@@ -1937,7 +2126,7 @@
       "eff_reload": 60.0,
       "effective_damage": 8719.18,
       "effective_dps": 156.5,
-      "effective_per_shot": 9389.87,
+      "effective_per_shot": 9389.86,
       "factor_deadzone": 1.0,
       "factor_range": 1.0034,
       "factor_targets": 0.95,
@@ -1960,7 +2149,7 @@
       "eff_reload": 60.0,
       "effective_damage": 8719.18,
       "effective_dps": 156.5,
-      "effective_per_shot": 9389.87,
+      "effective_per_shot": 9389.86,
       "factor_deadzone": 1.0,
       "factor_range": 1.0034,
       "factor_targets": 0.95,
@@ -1984,7 +2173,7 @@
       "eff_reload": 30.0,
       "effective_damage": 25938.9,
       "effective_dps": 651.78,
-      "effective_per_shot": 19553.41,
+      "effective_per_shot": 19553.38,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 0.95,
@@ -1996,8 +2185,8 @@
       "k_flat": 0.6065,
       "k_flat_context": 0.561,
       "overkill": 0.9461,
-      "pct_absolute": 760.85,
-      "pct_absolute_context": 703.74,
+      "pct_absolute": 760.84,
+      "pct_absolute_context": 703.73,
       "reliability": 0.5634,
       "sigma": 366.95,
       "slot": "Armament@ToxinBeta",
@@ -2009,7 +2198,7 @@
       "eff_reload": 25.0,
       "effective_damage": 8719.18,
       "effective_dps": 751.19,
-      "effective_per_shot": 9389.87,
+      "effective_per_shot": 9389.86,
       "factor_deadzone": 1.0,
       "factor_range": 1.0034,
       "factor_targets": 0.95,
@@ -2032,7 +2221,7 @@
       "eff_reload": 25.0,
       "effective_damage": 8719.18,
       "effective_dps": 751.19,
-      "effective_per_shot": 9389.87,
+      "effective_per_shot": 9389.86,
       "factor_deadzone": 1.0,
       "factor_range": 1.0034,
       "factor_targets": 0.95,
@@ -2055,7 +2244,7 @@
       "eff_reload": 25.0,
       "effective_damage": 8719.18,
       "effective_dps": 751.19,
-      "effective_per_shot": 9389.87,
+      "effective_per_shot": 9389.86,
       "factor_deadzone": 1.0,
       "factor_range": 1.0034,
       "factor_targets": 0.95,
@@ -2078,7 +2267,7 @@
       "eff_reload": 45.0,
       "effective_damage": 8719.18,
       "effective_dps": 208.66,
-      "effective_per_shot": 9389.87,
+      "effective_per_shot": 9389.86,
       "factor_deadzone": 1.0,
       "factor_range": 1.0034,
       "factor_targets": 0.95,
@@ -2101,7 +2290,7 @@
       "eff_reload": 45.0,
       "effective_damage": 8719.18,
       "effective_dps": 208.66,
-      "effective_per_shot": 9389.87,
+      "effective_per_shot": 9389.86,
       "factor_deadzone": 1.0,
       "factor_range": 1.0034,
       "factor_targets": 0.95,
@@ -2125,7 +2314,7 @@
       "eff_reload": 30.0,
       "effective_damage": 25938.9,
       "effective_dps": 651.78,
-      "effective_per_shot": 19553.41,
+      "effective_per_shot": 19553.38,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 0.95,
@@ -2137,22 +2326,31 @@
       "k_flat": 0.6065,
       "k_flat_context": 0.561,
       "overkill": 0.9461,
-      "pct_absolute": 760.85,
-      "pct_absolute_context": 703.74,
+      "pct_absolute": 760.84,
+      "pct_absolute_context": 703.73,
       "reliability": 0.5634,
       "sigma": 366.95,
       "slot": "Armament@ToxinBetaScrap1",
       "weapon": "gla_scorpionshelltoxinbeta"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 60000.0,
     "tier_chain_cost": 7000.0,
     "tier_multiplier": 1.0
    },
    "gla_mobileconstructionvehicle": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 25000.0,
     "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
    "gla_mobileconstructionvehicle_bot": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 25000.0,
     "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
@@ -2163,8 +2361,8 @@
       "damage_total": 5200.0,
       "eff_reload": 3.0,
       "effective_damage": 5200.0,
-      "effective_dps": 1691.72,
-      "effective_per_shot": 5075.16,
+      "effective_dps": 1691.71,
+      "effective_per_shot": 5075.14,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 0.95,
@@ -2188,8 +2386,8 @@
       "damage_total": 4600.0,
       "eff_reload": 3.0,
       "effective_damage": 4600.0,
-      "effective_dps": 1193.71,
-      "effective_per_shot": 3581.13,
+      "effective_dps": 1193.7,
+      "effective_per_shot": 3581.11,
       "factor_deadzone": 1.0,
       "factor_range": 1.2718,
       "factor_targets": 0.55,
@@ -2213,8 +2411,8 @@
       "damage_total": 4960.0,
       "eff_reload": 2.0,
       "effective_damage": 4960.0,
-      "effective_dps": 2459.47,
-      "effective_per_shot": 4918.93,
+      "effective_dps": 2459.46,
+      "effective_per_shot": 4918.91,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 0.95,
@@ -2223,7 +2421,7 @@
       "footprint": 0.0,
       "k": 1.0722,
       "k_context": 0.9917,
-      "k_flat": 1.072,
+      "k_flat": 1.0719,
       "k_flat_context": 0.9915,
       "overkill": 0.9897,
       "pct_absolute": 0.0,
@@ -2239,7 +2437,7 @@
       "eff_reload": 2.0,
       "effective_damage": 4600.0,
       "effective_dps": 1790.56,
-      "effective_per_shot": 3581.13,
+      "effective_per_shot": 3581.11,
       "factor_deadzone": 1.0,
       "factor_range": 1.2718,
       "factor_targets": 0.55,
@@ -2259,10 +2457,16 @@
       "weapon": "gla_quadcannonair_aa_quadcannongunupgradeoneair"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 36000.0,
     "tier_chain_cost": 7000.0,
     "tier_multiplier": 1.0
    },
    "gla_radarvan": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 24000.0,
     "tier_chain_cost": 7000.0,
     "tier_multiplier": 1.0
    },
@@ -2389,6 +2593,9 @@
       "weapon": "gla_rocketbuggymissilesupgraded"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 14400.0,
     "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
@@ -2401,7 +2608,7 @@
       "eff_reload": 30.0,
       "effective_damage": 10172.16,
       "effective_dps": 352.91,
-      "effective_per_shot": 10587.23,
+      "effective_per_shot": 10587.22,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 0.95,
@@ -2413,8 +2620,8 @@
       "k_flat": 0.742,
       "k_flat_context": 0.6863,
       "overkill": 0.9707,
-      "pct_absolute": 760.85,
-      "pct_absolute_context": 703.74,
+      "pct_absolute": 760.84,
+      "pct_absolute_context": 703.73,
       "reliability": 0.5861,
       "sigma": 366.95,
       "slot": "Armament@Normal",
@@ -2427,7 +2634,7 @@
       "eff_reload": 30.0,
       "effective_damage": 10172.16,
       "effective_dps": 352.91,
-      "effective_per_shot": 10587.23,
+      "effective_per_shot": 10587.22,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 0.95,
@@ -2439,8 +2646,8 @@
       "k_flat": 0.742,
       "k_flat_context": 0.6863,
       "overkill": 0.9707,
-      "pct_absolute": 760.85,
-      "pct_absolute_context": 703.74,
+      "pct_absolute": 760.84,
+      "pct_absolute_context": 703.73,
       "reliability": 0.5861,
       "sigma": 366.95,
       "slot": "Armament@Toxin",
@@ -2453,7 +2660,7 @@
       "eff_reload": 30.0,
       "effective_damage": 25938.9,
       "effective_dps": 651.78,
-      "effective_per_shot": 19553.41,
+      "effective_per_shot": 19553.38,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 0.95,
@@ -2465,8 +2672,8 @@
       "k_flat": 0.6065,
       "k_flat_context": 0.561,
       "overkill": 0.9461,
-      "pct_absolute": 760.85,
-      "pct_absolute_context": 703.74,
+      "pct_absolute": 760.84,
+      "pct_absolute_context": 703.73,
       "reliability": 0.5634,
       "sigma": 366.95,
       "slot": "Armament@ToxinBeta",
@@ -2478,7 +2685,7 @@
       "eff_reload": 450.0,
       "effective_damage": 12967.12,
       "effective_dps": 18.51,
-      "effective_per_shot": 8328.69,
+      "effective_per_shot": 8328.68,
       "factor_deadzone": 0.96,
       "factor_range": 0.9736,
       "factor_targets": 0.95,
@@ -2502,7 +2709,7 @@
       "eff_reload": 450.0,
       "effective_damage": 12967.12,
       "effective_dps": 18.64,
-      "effective_per_shot": 8387.43,
+      "effective_per_shot": 8387.42,
       "factor_deadzone": 0.96,
       "factor_range": 0.9736,
       "factor_targets": 0.95,
@@ -2525,7 +2732,7 @@
       "eff_reload": 456.0,
       "effective_damage": 12967.12,
       "effective_dps": 36.53,
-      "effective_per_shot": 8328.69,
+      "effective_per_shot": 8328.68,
       "factor_deadzone": 0.96,
       "factor_range": 0.9736,
       "factor_targets": 0.95,
@@ -2549,7 +2756,7 @@
       "eff_reload": 456.0,
       "effective_damage": 12967.12,
       "effective_dps": 36.79,
-      "effective_per_shot": 8387.43,
+      "effective_per_shot": 8387.42,
       "factor_deadzone": 0.96,
       "factor_range": 0.9736,
       "factor_targets": 0.95,
@@ -2573,7 +2780,7 @@
       "eff_reload": 30.0,
       "effective_damage": 10214.24,
       "effective_dps": 353.89,
-      "effective_per_shot": 10616.69,
+      "effective_per_shot": 10616.67,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 0.95,
@@ -2585,26 +2792,38 @@
       "k_flat": 0.7144,
       "k_flat_context": 0.6608,
       "overkill": 0.968,
-      "pct_absolute": 760.85,
-      "pct_absolute_context": 703.74,
+      "pct_absolute": 760.84,
+      "pct_absolute_context": 703.73,
       "reliability": 0.5654,
       "sigma": 366.95,
       "slot": "Armament@NormalSalvage",
       "weapon": "gla_scorpionshellsalvage"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 44400.0,
     "tier_chain_cost": 7000.0,
     "tier_multiplier": 1.0
    },
    "gla_scudlauncher": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 21600.0,
     "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
    "gla_scudlauncher_exp": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 21600.0,
     "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
    "gla_scudlauncher_tox": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 21600.0,
     "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
@@ -2680,6 +2899,9 @@
       "weapon": "gla_technicalmissile_gen"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 18000.0,
     "tier_chain_cost": 7000.0,
     "tier_multiplier": 1.0
    },
@@ -2741,7 +2963,7 @@
       "eff_reload": 80.0,
       "effective_damage": 19228.48,
       "effective_dps": 183.75,
-      "effective_per_shot": 14699.95,
+      "effective_per_shot": 14699.94,
       "factor_deadzone": 1.0,
       "factor_range": 0.8842,
       "factor_targets": 1.0,
@@ -2759,6 +2981,9 @@
       "weapon": "gla_tractortoxingamma"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 28800.0,
     "tier_chain_cost": 7000.0,
     "tier_multiplier": 1.0
    },

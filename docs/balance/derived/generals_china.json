@@ -35,14 +35,14 @@
       "dps_floor": 12.02,
       "eff_reload": 5.0,
       "effective_damage": 198786.36,
-      "effective_dps": 33422.88,
-      "effective_per_shot": 167114.38,
+      "effective_dps": 33422.9,
+      "effective_per_shot": 167114.51,
       "factor_deadzone": 1.0,
       "factor_range": 1.1972,
       "factor_targets": 0.95,
       "footprint": 13.6659,
       "k": 3.0611,
-      "k_context": 3.4815,
+      "k_context": 3.4816,
       "k_flat": 3.06,
       "k_flat_context": 3.4803,
       "overkill": 0.6806,
@@ -54,6 +54,9 @@
       "weapon": "usa_missileaurora"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 9600.0,
     "tier_chain_cost": 8800.0,
     "tier_multiplier": 1.0
    },
@@ -71,9 +74,9 @@
       "factor_targets": 1.0,
       "footprint": 0.6423,
       "k": 0.5887,
-      "k_context": 0.5217,
+      "k_context": 0.5216,
       "k_flat": 0.5887,
-      "k_flat_context": 0.5217,
+      "k_flat_context": 0.5216,
       "overkill": 0.9997,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
@@ -134,14 +137,14 @@
       "eff_reload": 60.0,
       "effective_damage": 4000.0,
       "effective_dps": 165.0,
-      "effective_per_shot": 4949.89,
+      "effective_per_shot": 4949.88,
       "factor_deadzone": 1.0,
       "factor_range": 0.9923,
       "factor_targets": 0.95,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.3,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.2375,
       "k_flat": 1.3124,
       "k_flat_context": 1.2371,
@@ -159,14 +162,14 @@
       "eff_reload": 60.0,
       "effective_damage": 4000.0,
       "effective_dps": 165.0,
-      "effective_per_shot": 4949.89,
+      "effective_per_shot": 4949.88,
       "factor_deadzone": 1.0,
       "factor_range": 0.9923,
       "factor_targets": 0.95,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.3,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.2375,
       "k_flat": 1.3124,
       "k_flat_context": 1.2371,
@@ -184,14 +187,14 @@
       "eff_reload": 60.0,
       "effective_damage": 4000.0,
       "effective_dps": 165.0,
-      "effective_per_shot": 4949.89,
+      "effective_per_shot": 4949.88,
       "factor_deadzone": 1.0,
       "factor_range": 0.9923,
       "factor_targets": 0.95,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.3,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.2375,
       "k_flat": 1.3124,
       "k_flat_context": 1.2371,
@@ -209,14 +212,14 @@
       "eff_reload": 60.0,
       "effective_damage": 4000.0,
       "effective_dps": 165.0,
-      "effective_per_shot": 4949.89,
+      "effective_per_shot": 4949.88,
       "factor_deadzone": 1.0,
       "factor_range": 0.9923,
       "factor_targets": 0.95,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.3,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.2375,
       "k_flat": 1.3124,
       "k_flat_context": 1.2371,
@@ -235,7 +238,7 @@
       "eff_reload": 35.0,
       "effective_damage": 5625.71,
       "effective_dps": 164.41,
-      "effective_per_shot": 2877.21,
+      "effective_per_shot": 2877.2,
       "factor_deadzone": 1.0,
       "factor_range": 1.0186,
       "factor_targets": 1.0,
@@ -259,7 +262,7 @@
       "eff_reload": 35.0,
       "effective_damage": 5625.71,
       "effective_dps": 164.41,
-      "effective_per_shot": 2877.21,
+      "effective_per_shot": 2877.2,
       "factor_deadzone": 1.0,
       "factor_range": 1.0186,
       "factor_targets": 1.0,
@@ -282,7 +285,7 @@
       "eff_reload": 300.0,
       "effective_damage": 168715.22,
       "effective_dps": 595.72,
-      "effective_per_shot": 178716.62,
+      "effective_per_shot": 178716.03,
       "factor_deadzone": 1.0,
       "factor_range": 0.8592,
       "factor_targets": 0.95,
@@ -309,7 +312,7 @@
       "eff_reload": 300.0,
       "effective_damage": 168715.22,
       "effective_dps": 595.72,
-      "effective_per_shot": 178716.62,
+      "effective_per_shot": 178716.03,
       "factor_deadzone": 1.0,
       "factor_range": 0.8592,
       "factor_targets": 0.95,
@@ -336,7 +339,7 @@
       "eff_reload": 300.0,
       "effective_damage": 168715.22,
       "effective_dps": 595.72,
-      "effective_per_shot": 178716.62,
+      "effective_per_shot": 178716.03,
       "factor_deadzone": 1.0,
       "factor_range": 0.8592,
       "factor_targets": 0.95,
@@ -358,6 +361,9 @@
       "weapon": "GeneralsHelixBombBlackNapalm"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 36000.0,
     "tier_chain_cost": 8800.0,
     "tier_multiplier": 1.0
    },
@@ -396,7 +402,7 @@
       "eff_reload": 3.0,
       "effective_damage": 45331.86,
       "effective_dps": 12658.34,
-      "effective_per_shot": 37975.03,
+      "effective_per_shot": 37975.01,
       "factor_deadzone": 1.0,
       "factor_range": 0.9289,
       "factor_targets": 1.0,
@@ -417,7 +423,10 @@
       "slot": "Armament@nuclear",
       "weapon": "usa_gecarpetnuke"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0
    },
    "china_jetmignapalmstriker": {
     "armaments": [
@@ -428,7 +437,7 @@
       "eff_reload": 800.0,
       "effective_damage": 88631.08,
       "effective_dps": 49.71,
-      "effective_per_shot": 39765.19,
+      "effective_per_shot": 39765.17,
       "factor_deadzone": 1.0,
       "factor_range": 0.8842,
       "factor_targets": 0.95,
@@ -450,7 +459,10 @@
       "slot": "Armament",
       "weapon": "china_badger"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 24000.0
    },
    "china_kingraptor": {
     "armaments": [
@@ -485,14 +497,14 @@
       "eff_reload": 4.0,
       "effective_damage": 12150.08,
       "effective_dps": 1255.2,
-      "effective_per_shot": 5020.79,
+      "effective_per_shot": 5020.78,
       "factor_deadzone": 0.9023,
       "factor_range": 1.1078,
       "factor_targets": 0.55,
       "footprint": 3.2582,
       "k": 0.8302,
       "k_context": 0.4564,
-      "k_flat": 0.8244,
+      "k_flat": 0.8243,
       "k_flat_context": 0.4532,
       "overkill": 0.9955,
       "pct_absolute": 64.42,
@@ -526,6 +538,9 @@
       "weapon": "PDLaser"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 19200.0,
     "tier_chain_cost": 8800.0,
     "tier_multiplier": 1.0
    },
@@ -543,9 +558,9 @@
       "factor_targets": 1.0,
       "footprint": 0.6423,
       "k": 0.5887,
-      "k_context": 0.5217,
+      "k_context": 0.5216,
       "k_flat": 0.5887,
-      "k_flat_context": 0.5217,
+      "k_flat_context": 0.5216,
       "overkill": 0.9997,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
@@ -606,14 +621,14 @@
       "eff_reload": 60.0,
       "effective_damage": 4000.0,
       "effective_dps": 165.0,
-      "effective_per_shot": 4949.89,
+      "effective_per_shot": 4949.88,
       "factor_deadzone": 1.0,
       "factor_range": 0.9923,
       "factor_targets": 0.95,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.3,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.2375,
       "k_flat": 1.3124,
       "k_flat_context": 1.2371,
@@ -631,14 +646,14 @@
       "eff_reload": 60.0,
       "effective_damage": 4000.0,
       "effective_dps": 165.0,
-      "effective_per_shot": 4949.89,
+      "effective_per_shot": 4949.88,
       "factor_deadzone": 1.0,
       "factor_range": 0.9923,
       "factor_targets": 0.95,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.3,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.2375,
       "k_flat": 1.3124,
       "k_flat_context": 1.2371,
@@ -656,14 +671,14 @@
       "eff_reload": 60.0,
       "effective_damage": 4000.0,
       "effective_dps": 165.0,
-      "effective_per_shot": 4949.89,
+      "effective_per_shot": 4949.88,
       "factor_deadzone": 1.0,
       "factor_range": 0.9923,
       "factor_targets": 0.95,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.3,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.2375,
       "k_flat": 1.3124,
       "k_flat_context": 1.2371,
@@ -681,14 +696,14 @@
       "eff_reload": 60.0,
       "effective_damage": 4000.0,
       "effective_dps": 165.0,
-      "effective_per_shot": 4949.89,
+      "effective_per_shot": 4949.88,
       "factor_deadzone": 1.0,
       "factor_range": 0.9923,
       "factor_targets": 0.95,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.3,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.2375,
       "k_flat": 1.3124,
       "k_flat_context": 1.2371,
@@ -707,7 +722,7 @@
       "eff_reload": 35.0,
       "effective_damage": 5625.71,
       "effective_dps": 164.41,
-      "effective_per_shot": 2877.21,
+      "effective_per_shot": 2877.2,
       "factor_deadzone": 1.0,
       "factor_range": 1.0186,
       "factor_targets": 1.0,
@@ -731,7 +746,7 @@
       "eff_reload": 35.0,
       "effective_damage": 5625.71,
       "effective_dps": 164.41,
-      "effective_per_shot": 2877.21,
+      "effective_per_shot": 2877.2,
       "factor_deadzone": 1.0,
       "factor_range": 1.0186,
       "factor_targets": 1.0,
@@ -754,7 +769,7 @@
       "eff_reload": 300.0,
       "effective_damage": 168715.22,
       "effective_dps": 595.72,
-      "effective_per_shot": 178716.62,
+      "effective_per_shot": 178716.03,
       "factor_deadzone": 1.0,
       "factor_range": 0.8592,
       "factor_targets": 0.95,
@@ -781,7 +796,7 @@
       "eff_reload": 300.0,
       "effective_damage": 168715.22,
       "effective_dps": 595.72,
-      "effective_per_shot": 178716.62,
+      "effective_per_shot": 178716.03,
       "factor_deadzone": 1.0,
       "factor_range": 0.8592,
       "factor_targets": 0.95,
@@ -808,7 +823,7 @@
       "eff_reload": 300.0,
       "effective_damage": 168715.22,
       "effective_dps": 595.72,
-      "effective_per_shot": 178716.62,
+      "effective_per_shot": 178716.03,
       "factor_deadzone": 1.0,
       "factor_range": 0.8592,
       "factor_targets": 0.95,
@@ -830,6 +845,9 @@
       "weapon": "GeneralsHelixBombBlackNapalm"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 36000.0,
     "tier_chain_cost": 6800.0,
     "tier_multiplier": 1.0
    },
@@ -892,6 +910,9 @@
       "weapon": "china_migweaponblue"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 19200.0,
     "tier_chain_cost": 8800.0,
     "tier_multiplier": 1.0
    },
@@ -928,7 +949,7 @@
       "eff_reload": 30.0,
       "effective_damage": 17844.14,
       "effective_dps": 461.9,
-      "effective_per_shot": 13856.85,
+      "effective_per_shot": 13856.86,
       "factor_deadzone": 1.0,
       "factor_range": 1.1972,
       "factor_targets": 1.0,
@@ -946,72 +967,133 @@
       "weapon": "china_mignuke"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 16000.0,
     "tier_chain_cost": 8800.0,
     "tier_multiplier": 1.0
    }
   },
   "buildings": {
    "china_advancednuclearplant": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 180000.0,
     "tier_chain_cost": 3500.0,
     "tier_multiplier": 1.0
    },
    "china_airfield": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 180000.0,
     "tier_chain_cost": 7800.0,
     "tier_multiplier": 1.0
    },
    "china_barracks": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 4300.0,
     "tier_multiplier": 1.0
    },
    "china_coldfusionreactor": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 96000.0,
     "tier_chain_cost": 3500.0,
     "tier_multiplier": 1.0
    },
+   "china_commandcenter": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 600000.0
+   },
+   "china_commandcenterleang": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 600000.0
+   },
    "china_internetcenter": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 300000.0,
     "tier_chain_cost": 7800.0,
     "tier_multiplier": 1.0
    },
    "china_internetcenter_ai": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 300000.0,
     "tier_chain_cost": 7800.0,
     "tier_multiplier": 1.0
    },
    "china_leangairfield": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 180000.0,
     "tier_chain_cost": 5800.0,
     "tier_multiplier": 1.0
    },
    "china_leangbarracks": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 4300.0,
     "tier_multiplier": 1.0
    },
    "china_leangnuclearsilo": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 480000.0,
     "tier_chain_cost": 12300.0,
     "tier_multiplier": 0.7466
    },
    "china_leangspeakertower": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 36000.0,
     "tier_chain_cost": 6800.0,
     "tier_multiplier": 1.0
    },
    "china_leangsupplycenter": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 240000.0,
     "tier_chain_cost": 4300.0,
     "tier_multiplier": 1.0
    },
    "china_leangweaponsfactory": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 240000.0,
     "tier_chain_cost": 5800.0,
     "tier_multiplier": 1.0
    },
    "china_nuclearreactor": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 180000.0,
     "tier_chain_cost": 3500.0,
     "tier_multiplier": 1.0
    },
    "china_nuclearsilo": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 480000.0,
     "tier_chain_cost": 6800.0,
     "tier_multiplier": 1.0
    },
    "china_particlecannon": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 480000.0,
     "tier_chain_cost": 12300.0,
     "tier_multiplier": 0.7466
    },
    "china_propagandacenter": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 7800.0,
     "tier_multiplier": 1.0
    },
@@ -1110,44 +1192,74 @@
       "weapon": "GLASCUDPOWER_Demo"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 480000.0,
     "tier_chain_cost": 12300.0,
     "tier_multiplier": 0.7466
    },
    "china_speakertower": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 36000.0,
     "tier_chain_cost": 6800.0,
     "tier_multiplier": 1.0
    },
    "china_supplycenter": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 240000.0,
     "tier_chain_cost": 4300.0,
     "tier_multiplier": 1.0
    },
    "china_weaponsfactory": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 240000.0,
     "tier_chain_cost": 5800.0,
     "tier_multiplier": 1.0
    }
   },
   "defenses": {
    "china_bunker": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 4800.0,
     "tier_multiplier": 1.0
    },
    "china_bunker_e1": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 4800.0,
     "tier_multiplier": 1.0
    },
    "china_bunker_e2": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 4800.0,
     "tier_multiplier": 1.0
    },
    "china_bunker_e3": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 4800.0,
     "tier_multiplier": 1.0
    },
    "china_fortifiedbunker": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 4800.0,
     "tier_multiplier": 1.0
    },
    "china_fortifiedbunker_e2": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 4800.0,
     "tier_multiplier": 1.0
    },
@@ -1159,7 +1271,7 @@
       "eff_reload": 8.0,
       "effective_damage": 2038.6,
       "effective_dps": 178.37,
-      "effective_per_shot": 1426.96,
+      "effective_per_shot": 1426.95,
       "factor_deadzone": 1.0,
       "factor_range": 1.0854,
       "factor_targets": 1.0,
@@ -1200,10 +1312,16 @@
       "weapon": "china_gattlingturret_aa"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 4800.0,
     "tier_multiplier": 1.0
    },
    "china_leangbunker": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 4800.0,
     "tier_multiplier": 1.0
    },
@@ -1215,7 +1333,7 @@
       "eff_reload": 8.0,
       "effective_damage": 2038.6,
       "effective_dps": 178.37,
-      "effective_per_shot": 1426.96,
+      "effective_per_shot": 1426.95,
       "factor_deadzone": 1.0,
       "factor_range": 1.0854,
       "factor_targets": 1.0,
@@ -1256,6 +1374,9 @@
       "weapon": "china_gattlingturret_aa"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 4800.0,
     "tier_multiplier": 1.0
    },
@@ -1267,7 +1388,7 @@
       "eff_reload": 8.0,
       "effective_damage": 1800.0,
       "effective_dps": 157.29,
-      "effective_per_shot": 1258.29,
+      "effective_per_shot": 1258.28,
       "factor_deadzone": 1.0,
       "factor_range": 1.0109,
       "factor_targets": 0.95,
@@ -1284,15 +1405,24 @@
       "slot": "Armament@PRIMARY",
       "weapon": "gla_tunnelweap_genarm"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0
    }
   },
   "infantry": {
    "china_blacklotus": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 24000.0,
     "tier_chain_cost": 7300.0,
     "tier_multiplier": 1.0
    },
    "china_cinder_comingsoon": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 24000.0,
     "tier_chain_cost": 0.0,
     "tier_multiplier": 1.0
    },
@@ -1304,7 +1434,7 @@
       "eff_reload": 21.0,
       "effective_damage": 3229.47,
       "effective_dps": 287.37,
-      "effective_per_shot": 2011.61,
+      "effective_per_shot": 2011.6,
       "factor_deadzone": 1.0,
       "factor_range": 0.9363,
       "factor_targets": 1.0,
@@ -1327,7 +1457,7 @@
       "eff_reload": 21.0,
       "effective_damage": 3229.47,
       "effective_dps": 287.37,
-      "effective_per_shot": 2011.61,
+      "effective_per_shot": 2011.6,
       "factor_deadzone": 1.0,
       "factor_range": 0.9363,
       "factor_targets": 1.0,
@@ -1349,8 +1479,8 @@
       "damage_total": 1200000.0,
       "eff_reload": 25.0,
       "effective_damage": 1200000.0,
-      "effective_dps": 36282.91,
-      "effective_per_shot": 907072.68,
+      "effective_dps": 36282.88,
+      "effective_per_shot": 907072.05,
       "factor_deadzone": 1.0,
       "factor_range": 0.8394,
       "factor_targets": 1.0,
@@ -1368,14 +1498,23 @@
       "weapon": "usa_burtonknife"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 24000.0,
     "tier_chain_cost": 17300.0,
     "tier_multiplier": 0.514
    },
    "china_hacker": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 12000.0,
     "tier_chain_cost": 7300.0,
     "tier_multiplier": 1.0
    },
    "china_ironjaw_comingsoon": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 24000.0,
     "tier_chain_cost": 0.0,
     "tier_multiplier": 1.0
    },
@@ -1412,14 +1551,14 @@
       "eff_reload": 750.0,
       "effective_damage": 4000.0,
       "effective_dps": 7.6,
-      "effective_per_shot": 5699.37,
+      "effective_per_shot": 5699.36,
       "factor_deadzone": 1.0,
       "factor_range": 1.0854,
       "factor_targets": 1.0,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.5,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.4248,
       "k_flat": 1.3124,
       "k_flat_context": 1.4245,
@@ -1462,14 +1601,14 @@
       "eff_reload": 750.0,
       "effective_damage": 4000.0,
       "effective_dps": 7.6,
-      "effective_per_shot": 5699.37,
+      "effective_per_shot": 5699.36,
       "factor_deadzone": 1.0,
       "factor_range": 1.0854,
       "factor_targets": 1.0,
       "folded_rounding": 1.38,
       "folded_rounding_context": 1.5,
       "footprint": 0.0,
-      "k": 1.3128,
+      "k": 1.3127,
       "k_context": 1.4248,
       "k_flat": 1.3124,
       "k_flat_context": 1.4245,
@@ -1482,14 +1621,23 @@
       "weapon": "GLKellSniperVehicleDeploy"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 24000.0,
     "tier_chain_cost": 17300.0,
     "tier_multiplier": 0.514
    },
    "china_leangblacklotus": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 24000.0,
     "tier_chain_cost": 17300.0,
     "tier_multiplier": 0.514
    },
    "china_leanghacker": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 12000.0,
     "tier_chain_cost": 4800.0,
     "tier_multiplier": 1.0
    },
@@ -1502,7 +1650,7 @@
       "eff_reload": 30.0,
       "effective_damage": 5625.71,
       "effective_dps": 96.09,
-      "effective_per_shot": 2882.77,
+      "effective_per_shot": 2882.76,
       "factor_deadzone": 1.0,
       "factor_range": 1.0109,
       "factor_targets": 1.0,
@@ -1526,7 +1674,7 @@
       "eff_reload": 30.0,
       "effective_damage": 5625.71,
       "effective_dps": 96.09,
-      "effective_per_shot": 2882.77,
+      "effective_per_shot": 2882.76,
       "factor_deadzone": 1.0,
       "factor_range": 1.0109,
       "factor_targets": 1.0,
@@ -1544,6 +1692,9 @@
       "weapon": "china_tankhuntermissile"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": true,
+    "shield_pool": 12000.0,
     "tier_chain_cost": 4800.0,
     "tier_multiplier": 1.0
    },
@@ -1619,6 +1770,9 @@
       "weapon": "china_minigunnergatlingaa"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 14400.0,
     "tier_chain_cost": 4800.0,
     "tier_multiplier": 1.0
    },
@@ -1657,6 +1811,9 @@
       "weapon": "generals_genawp"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 14400.0,
     "tier_chain_cost": 4800.0,
     "tier_multiplier": 1.0
    },
@@ -1731,13 +1888,22 @@
       "slot": "Armament@GRENADE",
       "weapon": "usa_rangerflashbang"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 21600.0
    },
    "china_redbanner_comingsoon": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 24000.0,
     "tier_chain_cost": 0.0,
     "tier_multiplier": 1.0
    },
    "china_redguard": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 14400.0,
     "tier_chain_cost": 4800.0,
     "tier_multiplier": 1.0
    },
@@ -1750,7 +1916,7 @@
       "eff_reload": 30.0,
       "effective_damage": 5625.71,
       "effective_dps": 96.09,
-      "effective_per_shot": 2882.77,
+      "effective_per_shot": 2882.76,
       "factor_deadzone": 1.0,
       "factor_range": 1.0109,
       "factor_targets": 1.0,
@@ -1774,7 +1940,7 @@
       "eff_reload": 30.0,
       "effective_damage": 5625.71,
       "effective_dps": 96.09,
-      "effective_per_shot": 2882.77,
+      "effective_per_shot": 2882.76,
       "factor_deadzone": 1.0,
       "factor_range": 1.0109,
       "factor_targets": 1.0,
@@ -1792,6 +1958,9 @@
       "weapon": "china_tankhuntermissile"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": true,
+    "shield_pool": 12000.0,
     "tier_chain_cost": 4800.0,
     "tier_multiplier": 1.0
    }
@@ -1805,7 +1974,7 @@
       "eff_reload": 270.0,
       "effective_damage": 32857.55,
       "effective_dps": 449.12,
-      "effective_per_shot": 24252.6,
+      "effective_per_shot": 24252.51,
       "factor_deadzone": 0.9844,
       "factor_range": 1.5,
       "factor_targets": 0.95,
@@ -1830,7 +1999,7 @@
       "eff_reload": 270.0,
       "effective_damage": 32857.55,
       "effective_dps": 449.12,
-      "effective_per_shot": 24252.6,
+      "effective_per_shot": 24252.51,
       "factor_deadzone": 0.9844,
       "factor_range": 1.5,
       "factor_targets": 0.95,
@@ -1850,6 +2019,9 @@
       "weapon": "usa_battleshipcannon"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 17300.0,
     "tier_multiplier": 0.514
    }
@@ -2124,10 +2296,16 @@
   },
   "vehicles": {
    "china_assaulttroopcrawler": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 28800.0,
     "tier_chain_cost": 7800.0,
     "tier_multiplier": 1.0
    },
    "china_attackoutpost": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 35000.0,
     "tier_chain_cost": 10300.0,
     "tier_multiplier": 0.9116
    },
@@ -2161,8 +2339,8 @@
       "damage_total": 5200.0,
       "eff_reload": 6.0,
       "effective_damage": 5355.96,
-      "effective_dps": 1199.0,
-      "effective_per_shot": 3596.99,
+      "effective_dps": 1198.99,
+      "effective_per_shot": 3596.97,
       "factor_deadzone": 1.0,
       "factor_range": 1.1972,
       "factor_targets": 0.55,
@@ -2182,6 +2360,9 @@
       "weapon": "usa_avengerlaser"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 60000.0,
     "tier_chain_cost": 7800.0,
     "tier_multiplier": 1.0
    },
@@ -2193,7 +2374,7 @@
       "eff_reload": 60.0,
       "effective_damage": 6122.54,
       "effective_dps": 70.06,
-      "effective_per_shot": 4203.85,
+      "effective_per_shot": 4203.84,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 1.0,
@@ -2216,7 +2397,7 @@
       "eff_reload": 60.0,
       "effective_damage": 6122.54,
       "effective_dps": 70.06,
-      "effective_per_shot": 4203.85,
+      "effective_per_shot": 4203.84,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 1.0,
@@ -2280,6 +2461,9 @@
       "weapon": "china_battlemastercannonnuclear_tank_battlemastertankgun"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 48000.0,
     "tier_chain_cost": 7800.0,
     "tier_multiplier": 1.0
    },
@@ -2308,7 +2492,10 @@
       "slot": "Armament",
       "weapon": "gla_rebelak47"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 12000.0
    },
    "china_dragontank": {
     "armaments": [
@@ -2317,8 +2504,8 @@
       "damage_total": 3820.0,
       "eff_reload": 30.0,
       "effective_damage": 2672.53,
-      "effective_dps": 2024.25,
-      "effective_per_shot": 2024.25,
+      "effective_dps": 2024.24,
+      "effective_per_shot": 2024.24,
       "factor_deadzone": 1.0,
       "factor_range": 0.8618,
       "factor_targets": 0.95,
@@ -2364,7 +2551,7 @@
       "eff_reload": 55.0,
       "effective_damage": 2368.05,
       "effective_dps": 336.67,
-      "effective_per_shot": 1851.69,
+      "effective_per_shot": 1851.68,
       "factor_deadzone": 1.0,
       "factor_range": 0.9289,
       "factor_targets": 0.95,
@@ -2387,7 +2574,7 @@
       "eff_reload": 55.0,
       "effective_damage": 2368.05,
       "effective_dps": 336.67,
-      "effective_per_shot": 1851.69,
+      "effective_per_shot": 1851.68,
       "factor_deadzone": 1.0,
       "factor_range": 0.9289,
       "factor_targets": 0.95,
@@ -2456,7 +2643,7 @@
       "eff_reload": 55.0,
       "effective_damage": 2368.05,
       "effective_dps": 336.67,
-      "effective_per_shot": 1851.69,
+      "effective_per_shot": 1851.68,
       "factor_deadzone": 1.0,
       "factor_range": 0.9289,
       "factor_targets": 0.95,
@@ -2497,10 +2684,19 @@
       "weapon": "china_dragonfirestormb"
      }
     ],
+    "physical_state_multiplier": 1.1942,
+    "physical_state_weapon": "china_dragonflamer",
+    "physical_state_weight": 0.7769,
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 33600.0,
     "tier_chain_cost": 0.0,
     "tier_multiplier": 1.0
    },
    "china_ecmtank": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 36000.0,
     "tier_chain_cost": 10300.0,
     "tier_multiplier": 0.9116
    },
@@ -2511,8 +2707,8 @@
       "damage_total": 12000.0,
       "eff_reload": 69.0,
       "effective_damage": 9667.54,
-      "effective_dps": 209.8,
-      "effective_per_shot": 7237.93,
+      "effective_dps": 209.79,
+      "effective_per_shot": 7237.92,
       "factor_deadzone": 1.0,
       "factor_range": 1.0109,
       "factor_targets": 1.0,
@@ -2534,8 +2730,8 @@
       "damage_total": 12000.0,
       "eff_reload": 69.0,
       "effective_damage": 9667.54,
-      "effective_dps": 209.8,
-      "effective_per_shot": 7237.93,
+      "effective_dps": 209.79,
+      "effective_per_shot": 7237.92,
       "factor_deadzone": 1.0,
       "factor_range": 1.0109,
       "factor_targets": 1.0,
@@ -2558,7 +2754,7 @@
       "eff_reload": 8.0,
       "effective_damage": 2038.6,
       "effective_dps": 178.37,
-      "effective_per_shot": 1426.96,
+      "effective_per_shot": 1426.95,
       "factor_deadzone": 1.0,
       "factor_range": 1.0854,
       "factor_targets": 1.0,
@@ -2599,6 +2795,9 @@
       "weapon": "china_gattlingturret_aa"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 132000.0,
     "tier_chain_cost": 6800.0,
     "tier_multiplier": 1.0
    },
@@ -2651,6 +2850,9 @@
       "weapon": "china_gattlingtankaa"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 36000.0,
     "tier_chain_cost": 0.0,
     "tier_multiplier": 1.0
    },
@@ -2678,7 +2880,7 @@
       "eff_reload": 120.0,
       "effective_damage": 44275.8,
       "effective_dps": 444.05,
-      "effective_per_shot": 53286.32,
+      "effective_per_shot": 53286.19,
       "factor_deadzone": 0.9844,
       "factor_range": 1.1972,
       "factor_targets": 0.95,
@@ -2707,7 +2909,7 @@
       "eff_reload": 120.0,
       "effective_damage": 44837.25,
       "effective_dps": 450.94,
-      "effective_per_shot": 54112.91,
+      "effective_per_shot": 54112.78,
       "factor_deadzone": 0.9844,
       "factor_range": 1.1972,
       "factor_targets": 0.95,
@@ -2731,6 +2933,9 @@
       "weapon": "china_infernocannonblue"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 14400.0,
     "tier_chain_cost": 10300.0,
     "tier_multiplier": 0.9116
    },
@@ -2741,8 +2946,8 @@
       "damage_total": 3820.0,
       "eff_reload": 30.0,
       "effective_damage": 2672.53,
-      "effective_dps": 2024.25,
-      "effective_per_shot": 2024.25,
+      "effective_dps": 2024.24,
+      "effective_per_shot": 2024.24,
       "factor_deadzone": 1.0,
       "factor_range": 0.8618,
       "factor_targets": 0.95,
@@ -2788,7 +2993,7 @@
       "eff_reload": 55.0,
       "effective_damage": 2368.05,
       "effective_dps": 336.67,
-      "effective_per_shot": 1851.69,
+      "effective_per_shot": 1851.68,
       "factor_deadzone": 1.0,
       "factor_range": 0.9289,
       "factor_targets": 0.95,
@@ -2811,7 +3016,7 @@
       "eff_reload": 55.0,
       "effective_damage": 2368.05,
       "effective_dps": 336.67,
-      "effective_per_shot": 1851.69,
+      "effective_per_shot": 1851.68,
       "factor_deadzone": 1.0,
       "factor_range": 0.9289,
       "factor_targets": 0.95,
@@ -2880,7 +3085,7 @@
       "eff_reload": 55.0,
       "effective_damage": 2368.05,
       "effective_dps": 336.67,
-      "effective_per_shot": 1851.69,
+      "effective_per_shot": 1851.68,
       "factor_deadzone": 1.0,
       "factor_range": 0.9289,
       "factor_targets": 0.95,
@@ -2921,6 +3126,12 @@
       "weapon": "china_dragonfirestormb"
      }
     ],
+    "physical_state_multiplier": 1.1942,
+    "physical_state_weapon": "china_dragonflamer",
+    "physical_state_weight": 0.7769,
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 33600.0,
     "tier_chain_cost": 0.0,
     "tier_multiplier": 1.0
    },
@@ -2973,30 +3184,51 @@
       "weapon": "china_gattlingtankaa"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 36000.0,
     "tier_chain_cost": 0.0,
     "tier_multiplier": 1.0
    },
    "china_leangsupplytruck": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": true,
+    "shield_pool": 36000.0,
     "tier_chain_cost": 5800.0,
     "tier_multiplier": 1.0
    },
    "china_listeningoutpost": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 28800.0,
     "tier_chain_cost": 7800.0,
     "tier_multiplier": 1.0
    },
    "china_mobileconstructionvehicle": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 25000.0,
     "tier_chain_cost": 6800.0,
     "tier_multiplier": 1.0
    },
    "china_mobileconstructionvehicle_bot": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 25000.0,
     "tier_chain_cost": 6800.0,
     "tier_multiplier": 1.0
    },
    "china_mobileconstructionvehicleboss": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 25000.0,
     "tier_chain_cost": 6800.0,
     "tier_multiplier": 1.0
    },
    "china_mobileconstructionvehicleboss_bot": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 25000.0,
     "tier_chain_cost": 6800.0,
     "tier_multiplier": 1.0
    },
@@ -3008,7 +3240,7 @@
       "eff_reload": 60.0,
       "effective_damage": 6122.54,
       "effective_dps": 70.06,
-      "effective_per_shot": 4203.85,
+      "effective_per_shot": 4203.84,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 1.0,
@@ -3072,6 +3304,9 @@
       "weapon": "china_battlemastercannonnuclear_tank_battlemastertankgun"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 48000.0,
     "tier_chain_cost": 7800.0,
     "tier_multiplier": 1.0
    },
@@ -3082,8 +3317,8 @@
       "damage_total": 12000.0,
       "eff_reload": 69.0,
       "effective_damage": 9667.54,
-      "effective_dps": 209.8,
-      "effective_per_shot": 7237.93,
+      "effective_dps": 209.79,
+      "effective_per_shot": 7237.92,
       "factor_deadzone": 1.0,
       "factor_range": 1.0109,
       "factor_targets": 1.0,
@@ -3105,8 +3340,8 @@
       "damage_total": 12000.0,
       "eff_reload": 69.0,
       "effective_damage": 9667.54,
-      "effective_dps": 209.8,
-      "effective_per_shot": 7237.93,
+      "effective_dps": 209.79,
+      "effective_per_shot": 7237.92,
       "factor_deadzone": 1.0,
       "factor_range": 1.0109,
       "factor_targets": 1.0,
@@ -3129,7 +3364,7 @@
       "eff_reload": 8.0,
       "effective_damage": 2038.6,
       "effective_dps": 178.37,
-      "effective_per_shot": 1426.96,
+      "effective_per_shot": 1426.95,
       "factor_deadzone": 1.0,
       "factor_range": 1.0854,
       "factor_targets": 1.0,
@@ -3170,6 +3405,9 @@
       "weapon": "china_gattlingturret_aa"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 132000.0,
     "tier_chain_cost": 6800.0,
     "tier_multiplier": 1.0
    },
@@ -3181,7 +3419,7 @@
       "eff_reload": 300.0,
       "effective_damage": 177581.95,
       "effective_dps": 366.84,
-      "effective_per_shot": 110050.86,
+      "effective_per_shot": 110050.8,
       "factor_deadzone": 0.5297,
       "factor_range": 1.2718,
       "factor_targets": 0.95,
@@ -3206,7 +3444,7 @@
       "eff_reload": 300.0,
       "effective_damage": 52568805.47,
       "effective_dps": 69993.73,
-      "effective_per_shot": 20998120.08,
+      "effective_per_shot": 20998120.03,
       "factor_deadzone": 0.5297,
       "factor_range": 1.2718,
       "factor_targets": 1.0,
@@ -3226,6 +3464,9 @@
       "weapon": "china_nukecannonneutron"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 28800.0,
     "tier_chain_cost": 6800.0,
     "tier_multiplier": 1.0
    },
@@ -3248,8 +3489,8 @@
       "damage_total": 12000.0,
       "eff_reload": 69.0,
       "effective_damage": 9667.54,
-      "effective_dps": 209.8,
-      "effective_per_shot": 7237.93,
+      "effective_dps": 209.79,
+      "effective_per_shot": 7237.92,
       "factor_deadzone": 1.0,
       "factor_range": 1.0109,
       "factor_targets": 1.0,
@@ -3271,8 +3512,8 @@
       "damage_total": 12000.0,
       "eff_reload": 69.0,
       "effective_damage": 9667.54,
-      "effective_dps": 209.8,
-      "effective_per_shot": 7237.93,
+      "effective_dps": 209.79,
+      "effective_per_shot": 7237.92,
       "factor_deadzone": 1.0,
       "factor_range": 1.0109,
       "factor_targets": 1.0,
@@ -3295,7 +3536,7 @@
       "eff_reload": 8.0,
       "effective_damage": 2038.6,
       "effective_dps": 178.37,
-      "effective_per_shot": 1426.96,
+      "effective_per_shot": 1426.95,
       "factor_deadzone": 1.0,
       "factor_range": 1.0854,
       "factor_targets": 1.0,
@@ -3336,6 +3577,9 @@
       "weapon": "china_gattlingturret_aa"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 132000.0,
     "tier_chain_cost": 6800.0,
     "tier_multiplier": 1.0
    },
@@ -3370,7 +3614,7 @@
       "eff_reload": 60.0,
       "effective_damage": 6122.54,
       "effective_dps": 70.06,
-      "effective_per_shot": 4203.85,
+      "effective_per_shot": 4203.84,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 1.0,
@@ -3411,6 +3655,9 @@
       "weapon": "usa_paladinlaser"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 60000.0,
     "tier_chain_cost": 7800.0,
     "tier_multiplier": 1.0
    },
@@ -3537,10 +3784,16 @@
       "weapon": "gla_rocketbuggymissilesupgraded"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 14400.0,
     "tier_chain_cost": 7800.0,
     "tier_multiplier": 1.0
    },
    "china_supplytruck": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": true,
+    "shield_pool": 36000.0,
     "tier_chain_cost": 5800.0,
     "tier_multiplier": 1.0
    },
@@ -3571,10 +3824,16 @@
       "weapon": "usa_tomahawk"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 21600.0,
     "tier_chain_cost": 7800.0,
     "tier_multiplier": 1.0
    },
    "china_troopcrawler": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 28800.0,
     "tier_chain_cost": 7800.0,
     "tier_multiplier": 1.0
    },

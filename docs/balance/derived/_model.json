@@ -134,8 +134,8 @@
   },
   "reference_hp": 200000,
   "reference_hp_measured": 63600,
-  "shield_hp_factor": 0.5405,
-  "shield_versus_mean": 185.03
+  "shield_hp_factor": 0.5404,
+  "shield_versus_mean": 185.04
  },
  "weapon_efficiency": {
   "DEADZONE_WEIGHT": 1.0,

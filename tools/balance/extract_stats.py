@@ -32,6 +32,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools/audit"))
 sys.path.insert(0, str(ROOT / "tools/balance"))
 from cameo_model import Model  # noqa: E402
+from health_trait import health_trait  # noqa: E402
 import effective_damage as effmod  # noqa: E402
 import formula  # noqa: E402
 import percentage_damage as pd  # noqa: E402
@@ -1029,7 +1030,7 @@ def extract_actor(rs, key: str, section: str,
         u["name"] = tooltip.get("Name")
     for out_key, trait, field in (
             ("cost", "Valued", "Cost"),
-            ("hp", "Health", "HP"),
+            ("hp", health_trait(resolved), "HP"),
             ("armor", "Armor", "Type"),
             ("speed", "Mobile", "Speed"),
             ("speed_air", "Aircraft", "Speed"),

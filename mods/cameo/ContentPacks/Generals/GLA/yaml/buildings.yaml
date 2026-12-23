@@ -2230,6 +2230,9 @@ gla_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-1579
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+	WithIdleOverlay@fortified:
+		Sequence: fortified-add
+		RequiresCondition: fortupgrade && !build-incomplete
 
 gla_weaponsdealer:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	ProductionQueue:

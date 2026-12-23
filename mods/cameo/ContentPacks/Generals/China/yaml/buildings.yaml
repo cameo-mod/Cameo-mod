@@ -3545,6 +3545,12 @@ china_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 		AttackSound: isabotag.aud
 		Sound: isabotab.aud
 		Volume: 1.1
+	GrantConditionOnDamageState@radarmastcritical:
+		Condition: radarmast-critical
+		ValidDamageStates: Critical
+	GrantConditionOnDamageState@radarmastdamaged:
+		Condition: radarmast-damaged
+		ValidDamageStates: Heavy, Critical
 	GrantExternalConditionPower@Frenzy:
 		IconImage: generals_seq_icon
 		SelectTargetSpeechNotification: GenZHSilent
@@ -3598,6 +3604,16 @@ china_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	WithRestartableIdleOverlay@radar:
+		Sequence: radar
+		StartSequence: radar-rise
+		RequiresCondition: china-radar && !build-incomplete && !radarmast-damaged
+	WithRestartableIdleOverlay@radarcritical:
+		Sequence: critical-radar
+		RequiresCondition: china-radar && !build-incomplete && radarmast-critical
+	WithRestartableIdleOverlay@radardamaged:
+		Sequence: damaged-radar
+		RequiresCondition: china-radar && !build-incomplete && radarmast-damaged && !radarmast-critical
 
 china_commandcenterleang:  # production slows on brown-out (ThingTemplate.cpp 1563-1579), radar off on brown-out (Player.cpp 3268)
 	GrantConditionOnPowerState@RADARLOWPOWER:

@@ -3153,6 +3153,12 @@ china_bigatomicweapon:
 			GenStructureArmor_Wood: 100
 	Warhead@Effect2:
 		-ImpactSounds:
+	Warhead@Tesla_Super:
+		Damage: 0
+		ValidRelationships: None
+	Warhead@Tesla_Super_ExtraDamage:
+		Damage: 0
+		ValidRelationships: None
 	Warhead@latecloud: CreateEffect
 		Image: generals_seq_explosion
 		Explosions: generals_nuke_latecloud
