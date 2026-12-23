@@ -282,6 +282,9 @@ yuri_virus:
 	GrantConditionOnPrerequisite@viruscloud:
 		Condition: yuri_upgrade_meltingvirus
 		Prerequisites: yuri_upgrade_meltingvirus
+	GrantConditionOnPrerequisite@yuri_upgrade_corrosiveammo:
+		Condition: yuri_upgrade_corrosiveammo
+		Prerequisites: yuri_upgrade_corrosiveammo
 	ActorStatValues:
 		Upgrades: yuri_doctrine_psioniclegion, yuri_doctrine_psionicfanatics, yuri_doctrine_psionicelite, yuri_upgrade_bioengineering, yuri_upgrade_geneticmodificationboost, yuri_upgrade_psychicvision, yuri_upgrade_meltingvirus, yuri_upgrade_corrosiveammo
 
@@ -704,6 +707,9 @@ yuri_biotrooper:
 	-DamagedByTerrain:
 	-DamagedByTintedCells@rad:
 	-DamagedByTintedCells@genrad:
+	GrantConditionOnPrerequisite@yuri_upgrade_corrosiveammo:
+		Condition: yuri_upgrade_corrosiveammo
+		Prerequisites: yuri_upgrade_corrosiveammo
 	ActorStatValues:
 		Upgrades: yuri_doctrine_psioniclegion, yuri_doctrine_psionicfanatics, yuri_doctrine_psionicelite, yuri_upgrade_bioengineering, yuri_upgrade_geneticmodificationboost, yuri_upgrade_psychicvision, yuri_upgrade_corrosiveammo
 	GrantExternalConditionToTransport:

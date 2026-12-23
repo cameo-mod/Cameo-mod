@@ -509,8 +509,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "2000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1670"
     },
     "design": {
      "class_anchor": null,
@@ -564,8 +564,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "1500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1250"
     },
     "design": {
      "class_anchor": null,
@@ -664,8 +664,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "1000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "830"
     },
     "design": {
      "class_anchor": null,
@@ -924,8 +924,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "3000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "4500"
     },
     "design": {
      "class_anchor": null,
@@ -1048,8 +1048,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/buildings.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1270"
     },
     "design": {
      "class_anchor": null,
@@ -1205,8 +1205,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "330"
     },
     "design": {
      "class_anchor": null,
@@ -1396,8 +1396,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/infantry.yaml#Valued.Cost",
-     "v": "400"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "270"
     },
     "design": {
      "class_anchor": null,
@@ -1407,8 +1407,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/infantry.yaml#Health.HP",
-     "v": "15000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "21000"
     },
     "name": "actor_atreides_fremen.name",
     "prerequisites": [
@@ -1507,8 +1507,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/infantry.yaml#Valued.Cost",
-     "v": "150"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "220"
     },
     "design": {
      "class_anchor": null,
@@ -1518,8 +1518,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/infantry.yaml#Health.HP",
-     "v": "32000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "20000"
     },
     "name": "actor_atreides_lightinfantry.name",
     "prerequisites": [
@@ -1538,8 +1538,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "32"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "20"
     },
     "shield_condition": {
      "src": "inherited",
@@ -1674,8 +1674,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/infantry.yaml#Valued.Cost",
-     "v": "200"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "300"
     },
     "design": {
      "class_anchor": null,
@@ -1685,8 +1685,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/infantry.yaml#Health.HP",
-     "v": "40000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "24000"
     },
     "name": "actor_atreides_rockettrooper.name",
     "prerequisites": [
@@ -1711,8 +1711,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "6"
     },
     "shield_condition": {
      "src": "inherited",
@@ -2124,8 +2124,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "600"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "900"
     },
     "design": {
      "class_anchor": null,
@@ -2135,8 +2135,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "inherited",
-     "v": "100000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "59000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2160,8 +2160,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "6"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2258,8 +2258,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Valued.Cost",
-     "v": "900"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1290"
     },
     "design": {
      "class_anchor": null,
@@ -2269,8 +2269,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Health.HP",
-     "v": "40000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "43000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2297,8 +2297,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "11"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2365,8 +2365,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Valued.Cost",
-     "v": "750"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "760"
     },
     "design": {
      "class_anchor": null,
@@ -2376,8 +2376,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Health.HP",
-     "v": "50000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "55000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2402,8 +2402,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "11"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2542,8 +2542,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Valued.Cost",
-     "v": "750"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "670"
     },
     "design": {
      "class_anchor": null,
@@ -2553,8 +2553,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Health.HP",
-     "v": "50000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "55000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2581,8 +2581,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "11"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2756,8 +2756,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Valued.Cost",
-     "v": "300"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "220"
     },
     "design": {
      "class_anchor": null,
@@ -2767,8 +2767,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Health.HP",
-     "v": "30000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "31000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2891,8 +2891,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Valued.Cost",
-     "v": "600"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "900"
     },
     "design": {
      "class_anchor": null,
@@ -2902,8 +2902,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Health.HP",
-     "v": "40000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "27000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2927,8 +2927,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "7"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3071,8 +3071,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Valued.Cost",
-     "v": "500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "750"
     },
     "design": {
      "class_anchor": null,
@@ -3172,8 +3172,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Valued.Cost",
-     "v": "300"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "220"
     },
     "design": {
      "class_anchor": null,
@@ -3183,8 +3183,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Atreides/yaml/vehicles.yaml#Health.HP",
-     "v": "30000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "31000"
     },
     "integrity_pct": {
      "src": "inherited",

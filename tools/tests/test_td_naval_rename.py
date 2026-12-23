@@ -25,6 +25,7 @@ for candidate in (str(AUDIT_DIR), str(ROOT)):
         sys.path.insert(0, candidate)
 
 import miniyaml
+from unified_balance_view import WithoutUnifiedBalance
 
 
 RENAME = {
@@ -183,7 +184,7 @@ def armor_types(resolved):
 class TdNavalRenameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rules = miniyaml.Ruleset(ROOT)
+        cls.rules = WithoutUnifiedBalance(ROOT)
 
     def test_new_actors_exist_with_preserved_names_and_stats(self):
         for actor, spec in sorted(EXPECTED.items()):
@@ -260,6 +261,10 @@ class TdNavalRenameTests(unittest.TestCase):
             faction = "_".join(new.split("_")[:2])
             return m.group(2) in (f"{new}_{m.group(1).lower()}", f"{faction}_{m.group(1).lower()}")
         if re.match(r'^/ProducibleWithLevel@[^/]+/Prerequisites: baseline "ships\.upgraded" != live "ships_upgraded"$', diff):
+            return True
+        if diff == ('/ProductionCostMultiplier@AsianDiplomacy/Prerequisites: baseline "asian_upgrade_diplomacy"'
+                    ' != live "asianalliance_upgrade_asiandiplomacy"'):
+            # The discount waited for a name nothing provides.
             return True
         m = re.match(r'^/RepairableNear/RepairActors: baseline "([^"]+)" != live "([^"]+)"$', diff)
         if m:

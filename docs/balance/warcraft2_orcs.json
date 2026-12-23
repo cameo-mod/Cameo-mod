@@ -270,8 +270,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "1000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "830"
     },
     "design": {
      "class_anchor": null,
@@ -403,8 +403,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "1500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1880"
     },
     "design": {
      "class_anchor": null,
@@ -483,8 +483,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "2000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1360"
     },
     "design": {
      "class_anchor": null,
@@ -538,8 +538,8 @@
     },
     "buildable": false,
     "cost": {
-     "src": "inherited",
-     "v": "5000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "7500"
     },
     "design": {
      "class_anchor": null,
@@ -682,8 +682,8 @@
      "v": "Worker"
     },
     "cost": {
-     "src": "inherited",
-     "v": "10000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "6670"
     },
     "design": {
      "class_anchor": null,
@@ -750,8 +750,8 @@
      "v": "Worker"
     },
     "cost": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/buildings.yaml#Valued.Cost",
-     "v": "15000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "10000"
     },
     "design": {
      "class_anchor": null,
@@ -803,8 +803,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/buildings.yaml#Valued.Cost",
-     "v": "1000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "830"
     },
     "design": {
      "class_anchor": null,
@@ -880,8 +880,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "10000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "6670"
     },
     "design": {
      "class_anchor": null,
@@ -936,8 +936,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "3000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2000"
     },
     "design": {
      "class_anchor": null,
@@ -1071,8 +1071,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/defenses.yaml#Valued.Cost",
-     "v": "1600"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2120"
     },
     "design": {
      "category": "Defenses",
@@ -1217,8 +1217,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/defenses.yaml#Valued.Cost",
-     "v": "1600"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1070"
     },
     "design": {
      "category": "Defenses",
@@ -1229,8 +1229,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "inherited",
-     "v": "100000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "106000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1254,8 +1254,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "11"
     },
     "shield_flat": {
      "src": "inherited",
@@ -1820,8 +1820,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Valued.Cost",
-     "v": "600"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "900"
     },
     "design": {
      "category": "Infantry",
@@ -1837,8 +1837,8 @@
      "v": 1.3
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Health.HP",
-     "v": "65000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "57000"
     },
     "name": "Grunt",
     "prerequisites": [
@@ -1858,8 +1858,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "65"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "57"
     },
     "shield_flat": {
      "src": "inherited",
@@ -1923,8 +1923,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Valued.Cost",
-     "v": "2000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2170"
     },
     "design": {
      "class_anchor": null,
@@ -1934,8 +1934,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Health.HP",
-     "v": "150000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "148000"
     },
     "name": "Grom Hellscream",
     "prerequisites": [
@@ -1955,8 +1955,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "50"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "49"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2020,8 +2020,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Valued.Cost",
-     "v": "3500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "3570"
     },
     "design": {
      "class_anchor": null,
@@ -2207,8 +2207,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Valued.Cost",
-     "v": "1000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1050"
     },
     "design": {
      "category": "Infantry",
@@ -2219,8 +2219,8 @@
      "unit_class": 0.5
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Health.HP",
-     "v": "125000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "93000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2243,8 +2243,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "125"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "93"
     },
     "shield_condition": {
      "src": "inherited",
@@ -2577,8 +2577,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Valued.Cost",
-     "v": "500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "700"
     },
     "design": {
      "category": "Infantry",
@@ -2589,8 +2589,8 @@
      "unit_class": 0.5
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Health.HP",
-     "v": "30000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "27000"
     },
     "name": "Troll Axethrower",
     "prerequisites": [
@@ -2610,8 +2610,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "30"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "27"
     },
     "shield_condition": {
      "src": "inherited",
@@ -2770,8 +2770,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "740"
     },
     "design": {
      "category": "Infantry",
@@ -2782,8 +2782,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "inherited",
-     "v": "30000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "26000"
     },
     "name": "Troll Berserker",
     "prerequisites": [
@@ -2804,8 +2804,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "30"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "26"
     },
     "shield_condition": {
      "src": "inherited",
@@ -3006,8 +3006,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Valued.Cost",
-     "v": "1000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1050"
     },
     "design": {
      "category": "Infantry",
@@ -3018,8 +3018,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Health.HP",
-     "v": "40000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "36000"
     },
     "name": "Troll Headhunter",
     "prerequisites": [
@@ -3038,8 +3038,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "40"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "36"
     },
     "shield_condition": {
      "src": "inherited",
@@ -3103,8 +3103,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Valued.Cost",
-     "v": "1100"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1550"
     },
     "design": {
      "category": "Infantry",
@@ -3234,8 +3234,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Valued.Cost",
-     "v": "2500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1670"
     },
     "design": {
      "class_anchor": null,
@@ -3245,8 +3245,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Health.HP",
-     "v": "50000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "138000"
     },
     "name": "Zul-jin",
     "prerequisites": [
@@ -3267,8 +3267,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "25"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "69"
     },
     "shield_condition": {
      "src": "inherited",
@@ -3359,8 +3359,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Valued.Cost",
-     "v": "4500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "3000"
     },
     "design": {
      "class_anchor": null,
@@ -3370,8 +3370,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Health.HP",
-     "v": "75000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "316000"
     },
     "name": "Immortal Zul-jin",
     "prerequisites": [
@@ -3390,8 +3390,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "35"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "147"
     },
     "shield_condition": {
      "src": "inherited",
@@ -4142,8 +4142,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/vehicles.yaml#Valued.Cost",
-     "v": "800"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1200"
     },
     "design": {
      "category": "Vehicles",
@@ -4154,8 +4154,8 @@
      "unit_class": 0.5
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/vehicles.yaml#Health.HP",
-     "v": "40000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "17000"
     },
     "name": "Catapult",
     "prerequisites": [
@@ -4176,8 +4176,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "16"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "7"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4594,8 +4594,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "330"
     },
     "design": {
      "category": "Vehicles",
@@ -4809,8 +4809,8 @@
      "v": "AttackFrontalCharged"
     },
     "cost": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1800"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2230"
     },
     "design": {
      "category": "Vehicles",
@@ -4821,8 +4821,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/vehicles.yaml#Health.HP",
-     "v": "70000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "78000"
     },
     "name": "Siege Engine",
     "prerequisites": [
@@ -4843,8 +4843,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "28"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "31"
     },
     "shield_flat": {
      "src": "inherited",
