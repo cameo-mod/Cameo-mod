@@ -615,6 +615,9 @@ china_leangranger:
 		Image: usa_ranger
 	ActorLostNotification:
 		Notification: GenUnitLost
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 219, -69, 281
 
 china_leangraptor:
 	Inherits: usa_raptor

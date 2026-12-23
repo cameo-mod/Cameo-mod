@@ -529,8 +529,8 @@
      {
       "damage_warheads": [
        {
-        "damage": "17500",
-        "falloff": null,
+        "damage": "36000",
+        "falloff": "100, 100, 0",
         "spread": "768",
         "tag": "1Dam",
         "type": "SpreadDamage"
@@ -8185,7 +8185,7 @@
         "type": "AreaDamage"
        },
        {
-        "damage": "12000",
+        "damage": "1200",
         "falloff": null,
         "spread": null,
         "tag": "1Dam",
@@ -8195,8 +8195,8 @@
       "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "3413",
-      "reloaddelay": "15",
+      "range": "10239",
+      "reloaddelay": "6",
       "slot": "Armament@Normal",
       "versus_templates": [
        "generals_apcgun_aa"
@@ -11041,8 +11041,8 @@
         "type": "AreaDamage"
        },
        {
-        "damage": "1024",
-        "falloff": "1024, 512, 256, 128, 64, 32, 16, 8, 4, 2, 1, 0",
+        "damage": "10000000",
+        "falloff": "100, 100, 0",
         "spread": "1024",
         "tag": "1Dam",
         "type": "SpreadDamage"
@@ -11052,13 +11052,6 @@
         "falloff": "0, 0, 100, 100, 0",
         "spread": null,
         "tag": "2Sec",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "15000",
-        "falloff": null,
-        "spread": "3c0",
-        "tag": "3Clear",
         "type": "SpreadDamage"
        }
       ],

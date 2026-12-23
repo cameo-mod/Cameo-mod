@@ -68,9 +68,6 @@ gla_fakeglacommandcenter:	# retail FakeGLACommandCenter: cost 500, 30 s, health 
 		Voice: Damaged
 		Chance: 100
 		ValidDamageStates: Heavy
-	CaptureNotification:
-		Notification: GenZHSilent
-		LoseNotification: GenOurBuildingCaptured
 	FireWarheadsOnDeath:
 		Weapon: GLBlast1222_NoHarm_BuildingExplode
 		EmptyWeapon: GLBlast1222_NoHarm_BuildingExplode
@@ -78,6 +75,12 @@ gla_fakeglacommandcenter:	# retail FakeGLACommandCenter: cost 500, 30 s, health 
 		Weapon: generals_retaildeath_fx_structuremediumdeath
 		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -180,9 +183,6 @@ gla_fakeglabarracks:	# retail FakeGLABarracks: cost 125, 5 s, health 125; real a
 		Voice: Damaged
 		Chance: 100
 		ValidDamageStates: Heavy
-	CaptureNotification:
-		Notification: GenZHSilent
-		LoseNotification: GenOurBuildingCaptured
 	FireWarheadsOnDeath:
 		Weapon: GLBlast1222_NoHarm_BuildingExplode
 		EmptyWeapon: GLBlast1222_NoHarm_BuildingExplode
@@ -190,6 +190,12 @@ gla_fakeglabarracks:	# retail FakeGLABarracks: cost 125, 5 s, health 125; real a
 		Weapon: generals_retaildeath_fx_structuresmalldeath
 		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -292,9 +298,6 @@ gla_fakeglasupplystash:	# retail FakeGLASupplyStash: cost 375, 5 s, health 250; 
 		Voice: Damaged
 		Chance: 100
 		ValidDamageStates: Heavy
-	CaptureNotification:
-		Notification: GenZHSilent
-		LoseNotification: GenOurBuildingCaptured
 	FireWarheadsOnDeath:
 		Weapon: GLBlast1222_NoHarm_BuildingExplode
 		EmptyWeapon: GLBlast1222_NoHarm_BuildingExplode
@@ -302,6 +305,12 @@ gla_fakeglasupplystash:	# retail FakeGLASupplyStash: cost 375, 5 s, health 250; 
 		Weapon: generals_retaildeath_fx_structuresmalldeath
 		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -404,9 +413,6 @@ gla_fakeglaarmsdealer:	# retail FakeGLAArmsDealer: cost 625, 10 s, health 500; r
 		Voice: Damaged
 		Chance: 100
 		ValidDamageStates: Heavy
-	CaptureNotification:
-		Notification: GenZHSilent
-		LoseNotification: GenOurBuildingCaptured
 	FireWarheadsOnDeath:
 		Weapon: GLBlast1222_NoHarm_BuildingExplode
 		EmptyWeapon: GLBlast1222_NoHarm_BuildingExplode
@@ -414,6 +420,12 @@ gla_fakeglaarmsdealer:	# retail FakeGLAArmsDealer: cost 625, 10 s, health 500; r
 		Weapon: generals_retaildeath_fx_structuremediumdeath
 		EmptyWeapon: generals_retaildeath_fx_structuremediumdeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -516,9 +528,6 @@ gla_fakeglablackmarket:	# retail FakeGLABlackMarket: cost 625, 20 s, health 125;
 		Voice: Damaged
 		Chance: 100
 		ValidDamageStates: Heavy
-	CaptureNotification:
-		Notification: GenZHSilent
-		LoseNotification: GenOurBuildingCaptured
 	FireWarheadsOnDeath:
 		Weapon: GLBlast1222_NoHarm_BuildingExplode
 		EmptyWeapon: GLBlast1222_NoHarm_BuildingExplode
@@ -526,6 +535,12 @@ gla_fakeglablackmarket:	# retail FakeGLABlackMarket: cost 625, 20 s, health 125;
 		Weapon: generals_retaildeath_fx_structuresmalldeath
 		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -559,3 +574,18 @@ gla_becomerealglablackmarket:	# retail Upgrade_BecomeRealGLABlackMarket: cost 18
 	Interactable:
 	KillsSelf:
 		RemoveInstead: true
+
+gla_fakeglaarmsdealer:
+	-CaptureNotification:
+
+gla_fakeglabarracks:
+	-CaptureNotification:
+
+gla_fakeglablackmarket:
+	-CaptureNotification:
+
+gla_fakeglacommandcenter:
+	-CaptureNotification:
+
+gla_fakeglasupplystash:
+	-CaptureNotification:

@@ -268,16 +268,16 @@ china_nukecannonneutron:
 		Damage: 1024
 		ValidTargets: Infantry, NeutronImmune
 	Warhead@3Clear: SpreadDamage
-		Spread: 3c0
-		Damage: 15000
+		Spread: 2389
+		Damage: 10000000
 		ValidTargets: Garrisoned, GarrisonedNBC, LoadedVehicle
-		ValidRelationships: Enemy
+		ValidRelationships: Ally, Neutral, Enemy
 		DamageTypes: Prone100Percent, TriggerProne, FireDeath, Incendiary
 	Warhead@4Driver: ChangeOwnerToNeutral
-		Range: 3072
+		Range: 2389
 		ValidTargets: DriverKill
-		ValidRelationships: Enemy
-		InvalidTargets: LoadedVehicle, NeutronImmune
+		ValidRelationships: Ally, Neutral, Enemy
+		InvalidTargets: LoadedVehicle, NeutronImmune, Air, Aircraft
 		Delay: 8
 
 
@@ -403,7 +403,7 @@ china_migweapon:
 	Projectile: Bullet
 		Speed: 300
 		TrailImage: fb2
-		Image: DRAGON
+		Image: generals_raptormissile
 		Inaccuracy: 1024
 	Warhead@1Dam: SpreadDamage
 		Damage: 2400
@@ -434,7 +434,7 @@ china_migweaponblue:
 	Projectile: Bullet
 		Speed: 300
 		TrailImage: citywatherthrower
-		Image: DRAGON
+		Image: generals_raptormissile
 		Inaccuracy: 1024
 	Warhead@1Dam: SpreadDamage
 		Damage: 2600
@@ -1246,7 +1246,6 @@ china_superlotuscharge:
 china_emp_bomb:
 	ReloadDelay: 800
 	Range: 1024
-	Report: chute1.aud
 	Projectile: GravityBomb
 		Image: PARABOMB
 		OpenSequence: open
@@ -1278,7 +1277,6 @@ china_emp_bomb:
 china_minebomb:
 	ReloadDelay: 100
 	Range: 1024
-	Report: chute1.aud
 	Projectile: InstantExplode
 	Warhead@1: FireCluster
 		Weapon: china_minespawner
@@ -1323,6 +1321,7 @@ china_mignuke:
 	Projectile: Missile
 		PointDefenseTypes: Missile
 	Report: generals_vmigweaa.wav, generals_vmigweab.wav
+	StartBurstReport: vrocweaa.wav, vrocweab.wav, vrocweac.wav, vrocwead.wav, vrocweae.wav, vrocweaf.wav
 
 china_tankhuntermissile:
 	Projectile: Missile
@@ -1405,8 +1404,9 @@ china_nukecannonneutron:
 		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
 	Warhead@1Dam: SpreadDamage
 		DamageTypes: Prone100Percent, TriggerProne, BulletDeath
-	Warhead@3Clear: SpreadDamage
+	Warhead@3Clear: OpenToppedDamage
 		DamageTypes: Prone100Percent, TriggerProne, BulletDeath
+		InvalidTargets: Air, Aircraft
 
 china_battlemastercannon:	# stock BattleMasterTankGun
 	Range: 5120
@@ -2226,6 +2226,7 @@ china_nukecannon:
 china_nukecannonneutron:
 	Warhead@Glow: GeneralsGlowImpact
 	Warhead@4Driver: GeneralsChangeOwnerToNeutral
+		AffectOwn: true
 
 china_flametankexplode_gendeath0:
 	Warhead@Glow: GeneralsGlowImpact
@@ -3150,6 +3151,8 @@ china_bigatomicweapon:
 			GenQuadCannonArmor_Medium: 100
 			GenStructureArmorTough_Wood: 80
 			GenStructureArmor_Wood: 100
+	Warhead@Effect2:
+		-ImpactSounds:
 	Warhead@latecloud: CreateEffect
 		Image: generals_seq_explosion
 		Explosions: generals_nuke_latecloud

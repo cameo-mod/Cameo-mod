@@ -353,23 +353,14 @@ gla_tunnelnetwork:   # also: china_tunnelnetwork, gla_toxinnetwork
 gla_stingersite:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_toxinnetwork:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_tunnelnetwork:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_demotrap:
 	Buildable:
@@ -467,6 +458,12 @@ gla_toxinnetwork:
 	FirepowerMultiplier@gla_upgrade_anthraxgamma:
 		RequiresCondition: gla_upgrade_anthraxgamma
 		Modifier: 125
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -514,6 +511,12 @@ gla_stingersite:  # stock StingerSiteArmor
 	FireWarheadsOnDeath@detonate:
 		Weapon: GLBlast1222_DetonatePack
 		EmptyWeapon: GLBlast1222_DetonatePack
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -539,6 +542,7 @@ gla_tunnelnetwork:  # stock StructureArmor
 		Type: GenStructureArmor_Heavy
 	Armament@PRIMARY:
 		Weapon: gla_tunnelweap_genarm
+		MuzzleSequence: muzzle
 	ActorLostNotification:
 		Notification: GenZHSilent
 	ChangesHealth@ELITE:
@@ -549,6 +553,12 @@ gla_tunnelnetwork:  # stock StructureArmor
 	FirepowerMultiplier@gla_upgrade_anthraxgamma:
 		Modifier: 125
 		RequiresCondition: gla_upgrade_anthraxgamma
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -571,6 +581,7 @@ gla_tunnelnetwork:  # stock StructureArmor
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+	WithMuzzleOverlay:
 
 gla_demotrap:
 	FireWarheadsOnDeath:
@@ -583,9 +594,6 @@ gla_demotrap:
 		RequiresCondition: !chronobeamed
 	ActorLostNotification:
 		Notification: GenZHSilent
-	CaptureNotification:
-		Notification: GenZHSilent
-		LoseNotification: GenOurBuildingCaptured
 	ChangesHealth@ELITE:
 		RequiresCondition: (rank-elite && damaged) && !disabled
 	FireWarheadsOnDeath@antraxgamma1:
@@ -598,6 +606,12 @@ gla_demotrap:
 		EmptyWeapon: RetailDeath_DemoTrapExplosion_Delayed
 		Type: CenterPosition
 		RequiresCondition: !chronobeamed
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete)
 		DownSounds: gpowerdn.wav
@@ -626,8 +640,19 @@ gla_demotrap:
 		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
 
 gla_demotrap:
+	-CaptureNotification:
 	-GrantConditionOnDamageState@ONFIRE:
 	-GrantConditionOnDamageState@UNCLOAK:
 	-GrantTimedCondition@CriticalFire:
 	-SmokeParticleEmitter@CriticalFire:
 	-WithIdleOverlay@CriticalFire:
+
+gla_stingersite:
+	-CaptureNotification:
+
+gla_toxinnetwork:
+	Armament@PRIMARY:
+		-MuzzleSequence:
+
+gla_tunnelnetwork:
+	-CaptureNotification:

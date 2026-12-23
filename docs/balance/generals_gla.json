@@ -3734,18 +3734,18 @@
      {
       "damage_warheads": [
        {
-        "damage": "-2500",
+        "damage": "-1",
         "falloff": null,
         "spread": "213",
         "tag": "1Dam",
-        "type": "SpreadDamage"
+        "type": "HealthPercentageDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "1536",
-      "reloaddelay": "20",
+      "reloaddelay": "15",
       "slot": "Armament@PRIMARY",
       "versus_templates": [],
       "warheads": [],
@@ -6854,7 +6854,8 @@
      "gla_weaponsdealer",
      "gla_promotion_maraudertank",
      "~glmarauderprereq",
-     "~!gla_stealthgeneral"
+     "~!gla_stealthgeneral",
+     "~!gla_demolitiongeneral"
     ],
     "queue": [
      "Vehicle",

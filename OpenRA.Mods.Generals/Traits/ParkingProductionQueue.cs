@@ -173,20 +173,33 @@ namespace OpenRA.Mods.Generals.Traits
 			if (Enabled && order.OrderString == "StartProduction" && IsFixedWing(self.World.Map.Rules.Actors[order.TargetString]))
 			{
 				var (used, capacity) = Parking();
-				if (used >= capacity)
+				var places = PlacesFor((int)order.ExtraData, used, capacity);
+				if (places < order.ExtraData)
 				{
-					Log.Write("debug", "ParkingProductionQueue: refused " + order.TargetString + ", parking places " + used + " of " + capacity);
+					// Retail asks for a place with every aircraft ordered (ProductionUpdate.cpp 248-249), so the ones that find none are refused;
+					// a shift-click asks for several in one order.
+					Log.Write("debug", "ParkingProductionQueue: refused " + order.TargetString + ", parking places " + used + " of " + capacity
+						+ " (" + (order.ExtraData - places) + " of " + order.ExtraData + " asked)");
 					if (!string.IsNullOrEmpty(Info.FullTextNotification))
 						TextNotificationsManager.AddTransientLine(self.Owner, Info.FullTextNotification);
 
 					if (!string.IsNullOrEmpty(Info.FullAudio))
 						Game.Sound.PlayNotification(self.World.Map.Rules, self.Owner, "Speech", Info.FullAudio, self.Owner.Faction.InternalName);
 
+					if (places > 0)
+						base.ResolveOrder(self, Order.StartProduction(self, order.TargetString, places, order.Queued));
+
 					return;
 				}
 			}
 
 			base.ResolveOrder(self, order);
+		}
+
+		/// <summary>How many of the aircraft asked for find a parking place.</summary>
+		public static int PlacesFor(int asked, int used, int capacity)
+		{
+			return System.Math.Max(0, System.Math.Min(asked, capacity - used));
 		}
 	}
 }

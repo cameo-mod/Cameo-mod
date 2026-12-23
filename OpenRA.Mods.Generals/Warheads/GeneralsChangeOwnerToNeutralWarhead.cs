@@ -41,6 +41,9 @@ namespace OpenRA.Mods.Generals.Warheads
 		[Desc("Targets with one of these target types lose their passengers: each is taken out of the cargo and killed before the owner change.")]
 		public readonly BitSet<TargetableType> KillPassengersOf;
 
+		[Desc("Also change actors of the firer's own player, as retail's neutron shell does.")]
+		public readonly bool AffectOwn = false;
+
 		public override void DoImpact(in Target target, WarheadArgs args)
 		{
 			// A projectile can outlive its target: the actor dies, or is otherwise
@@ -60,8 +63,8 @@ namespace OpenRA.Mods.Generals.Warheads
 
 			foreach (var a in actors)
 			{
-				// Don't do anything on friendly fire
-				if (a.Owner == firedBy.Owner)
+				// Nothing on the firer's own actors, unless the weapon spares nobody
+				if (Spares(a.Owner == firedBy.Owner, AffectOwn))
 					continue;
 
 				if (!target.IsValidFor(firedBy))
@@ -98,6 +101,12 @@ namespace OpenRA.Mods.Generals.Warheads
 				}
 			}
 		}
+		/// <summary>Whether an actor is left alone because it is the firer's own.</summary>
+		public static bool Spares(bool ownActor, bool affectOwn)
+		{
+			return ownActor && !affectOwn;
+		}
+
 		static void EvacuatePassengers(Actor carrier)
 		{
 			var cargo = carrier.TraitOrDefault<Cargo>();

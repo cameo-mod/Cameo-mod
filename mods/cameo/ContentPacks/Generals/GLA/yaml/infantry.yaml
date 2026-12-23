@@ -168,13 +168,15 @@ gla_angrymobveteran_slave:
 		Condition: ak47upgrade
 		Prerequisites: gla_upgrade_armthemob
 	Armament:
-		LocalOffset: 128,0,256
+		LocalOffset: 255, -112, 295
 		Weapon: gla_angrymobpistol
 		PauseOnCondition: ak47upgrade
+		MuzzleSequence: field-muzzle
 	Armament@AK47:
-		LocalOffset: 128,0,256
+		LocalOffset: 255, -112, 295
 		Weapon: gla_angrymobak47
 		PauseOnCondition: !ak47upgrade
+		MuzzleSequence: field-muzzle
 	RenderSprites:
 		PlayerPalette: generals
 		Image: gla_rebel
@@ -234,8 +236,9 @@ gla_rebel:
 		HP: 8000
 	AutoTarget:
 	Armament@PRIMARY:
-		LocalOffset: 256,43,341
+		LocalOffset: 255, -112, 295
 		Weapon: gla_rebelak47
+		MuzzleSequence: field-muzzle
 	Armament@SECONDARY:
 		Weapon: gla_rebelattach
 		Cursor: c4
@@ -378,9 +381,13 @@ gla_jarmenkell:
 	AutoTarget:
 	Armament@PRIMARY:
 		Weapon: gla_kellsniper
+		LocalOffset: 306, -22, 329
+		MuzzleSequence: field-muzzle
 	Armament@VEHICLE:
 		Weapon: GLKellSniperVehicleDeploy
 		Name: secondary
+		LocalOffset: 306, -22, 329
+		MuzzleSequence: field-muzzle
 		PauseOnCondition: !kell-snipe-ordered && !kell-bot
 		Voice: SnipePilot
 	Armament@demolition:
@@ -2468,6 +2475,12 @@ gla_miasma_comingsoon:
 		Weapon: GLBlast1222_Destroyed
 	ActorLostNotification:
 		Notification: GenUnitLost
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 306, -22, 329
+	Armament@VEHICLE:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 306, -22, 329
 	FireWarheadsOnDeath@detonate:
 		Weapon: GLBlast1222_Detonate
 		EmptyWeapon: GLBlast1222_Detonate
@@ -2497,6 +2510,7 @@ gla_miasma_comingsoon:
 			RadiationDeath: 6
 			ContaminatorMutate: 1
 			QuestionMutate: 1
+	WithMuzzleOverlay:
 
 gla_mirage_comingsoon:
 	FireWarheadsOnDeath@demolition:
@@ -2504,6 +2518,12 @@ gla_mirage_comingsoon:
 		Weapon: GLBlast1222_Destroyed
 	ActorLostNotification:
 		Notification: GenUnitLost
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 306, -22, 329
+	Armament@VEHICLE:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 306, -22, 329
 	FireWarheadsOnDeath@detonate:
 		Weapon: GLBlast1222_Detonate
 		EmptyWeapon: GLBlast1222_Detonate
@@ -2533,6 +2553,7 @@ gla_mirage_comingsoon:
 			RadiationDeath: 6
 			ContaminatorMutate: 1
 			QuestionMutate: 1
+	WithMuzzleOverlay:
 
 gla_rebel:
 	FireWarheadsOnDeath@demolition:
@@ -2563,6 +2584,12 @@ gla_tinker_comingsoon:
 		Weapon: GLBlast1222_Destroyed
 	ActorLostNotification:
 		Notification: GenUnitLost
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 306, -22, 329
+	Armament@VEHICLE:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 306, -22, 329
 	FireWarheadsOnDeath@detonate:
 		Weapon: GLBlast1222_Detonate
 		EmptyWeapon: GLBlast1222_Detonate
@@ -2592,6 +2619,7 @@ gla_tinker_comingsoon:
 			RadiationDeath: 6
 			ContaminatorMutate: 1
 			QuestionMutate: 1
+	WithMuzzleOverlay:
 
 gla_toxinrebel:
 	FireWarheadsOnDeath@demolition:
@@ -2739,6 +2767,9 @@ gla_angrymobmolotov_slave:
 gla_angrymobveteran_slave:
 	-FirepowerMultiplier@GlobalBuffs:
 	-FirepowerMultiplier@td_gdi_minigunner:
+	Armament@Upgrade:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 255, -112, 295
 	FireWarheadsOnDeath@crushsound:
 		Weapon: RetailDeath_FX_GIDieCrushed
 		EmptyWeapon: RetailDeath_FX_GIDieCrushed
@@ -2775,6 +2806,7 @@ gla_angrymobveteran_slave:
 			RadiationDeath: 6
 			ContaminatorMutate: 1
 			QuestionMutate: 1
+	WithMuzzleOverlay:
 
 gla_angrymob:  # stock GLAInfantryAngryMobPistol01 PoisonedBehavior (GLAInfantry.ini 1961): 100 ms, 3000 ms
 	GeneralsPoisoned:
@@ -3108,6 +3140,7 @@ gla_jarmenkell:
 			RadiationDeath: 6
 			ContaminatorMutate: 1
 			QuestionMutate: 1
+	WithMuzzleOverlay:
 
 gla_rebel:
 	DeathSounds@NORMAL:
@@ -3339,6 +3372,8 @@ gla_worker:
 		UpgradedCondition: newshoesupgrade
 	GeneralsEventVoices:
 		FearVoice: Fear
+	GeneralsIdleBuilder:
+		RequiresCondition: !disabled
 	GeneralsSuppliesDepletedVoice:
 		Voice: SuppliesDepleted
 	GeneralsTunnelSounds:
@@ -3392,6 +3427,7 @@ gla_jarmenkell:
 	-WithDeathAnimation:
 
 gla_rebel:
+	-GrantConditionOnDamageState@UNCLOAK:
 	-WithDeathAnimation:
 
 gla_rpgtrooper:

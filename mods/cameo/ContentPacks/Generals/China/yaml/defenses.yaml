@@ -108,7 +108,6 @@ china_bunker:
 	Cargo:
 		Types: Infantry, Hacker, Fremen
 		MaxWeight: 5
-		InitialUnits: china_redguard
 	WithSpriteBody:
 	AttackGarrisoned:
 		Armaments: garrisoned
@@ -189,7 +188,6 @@ china_fortifiedbunker:
 	Cargo:
 		Types: Infantry, Hacker, Fremen
 		MaxWeight: 8
-		InitialUnits: china_minigunner
 	LaysMinefield@minefield:
 		-RequiresCondition:
 		RequiresCondition: minefield
@@ -621,72 +619,42 @@ china_gattlingcannon:   # also: china_leanggattlingcannon
 china_bunker:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_bunker_e1:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_bunker_e2:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_bunker_e3:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_fortifiedbunker:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_fortifiedbunker_e2:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_gattlingcannon:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_leangbunker:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_leanggattlingcannon:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_tunnelnetwork:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_bunker:
 	Buildable:
@@ -914,6 +882,12 @@ china_bunker_e1:  # stock StructureArmor
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -963,6 +937,12 @@ china_bunker_e2:  # stock StructureArmor
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1012,6 +992,12 @@ china_bunker_e3:  # stock StructureArmor
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1061,6 +1047,12 @@ china_fortifiedbunker:  # stock StructureArmor
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1110,6 +1102,12 @@ china_fortifiedbunker_e2:  # stock StructureArmor
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1165,6 +1163,12 @@ china_leangbunker:  # stock StructureArmor
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1207,6 +1211,12 @@ china_tunnelnetwork:  # stock StructureArmor
 	FireWarheadsOnDeath@detonate:
 		Weapon: GLBlast1222_Detonate
 		EmptyWeapon: GLBlast1222_Detonate
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1258,6 +1268,12 @@ china_gattlingcannon:  # ChinaGattlingCannon FactionBuilding.ini 30670
 	FirepowerMultiplier@china_upgrade_chainguns:
 		RequiresCondition: gunsupgrade
 		Modifier: 125
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1314,6 +1330,12 @@ china_leanggattlingcannon:  # ChinaGattlingCannon FactionBuilding.ini 30670
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1358,6 +1380,12 @@ china_bunker:
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1378,5 +1406,9 @@ china_bunker:
 		RequiresCondition: build-incomplete
 		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
 
+china_bunker:
+	-CaptureNotification:
+
 china_gattlingcannon:
+	-CaptureNotification:
 	-ReloadDelayMultiplier@GattlingSpeed2:

@@ -149,6 +149,7 @@ china_migweapon:	# stock NapalmMissileWeapon primary 75 at radius 5, secondary 4
 			GenQuadCannonArmor_Medium: 30
 			GenStructureArmorTough_Wood: 100
 			GenStructureArmor_Wood: 100
+	StartBurstReport: vrocweaa.wav, vrocweab.wav, vrocweac.wav, vrocwead.wav, vrocweae.wav, vrocweaf.wav
 	Warhead@Historic: GeneralsHistoricBonus
 		Weapon: CHFirestorm
 		Key: CHMIGWeapon
@@ -976,9 +977,12 @@ china_migweapon2:	# inherits CHMIGWeapon: keeps its own previous numbers
 	-Warhead@2Sec:
 china_nukecannonneutron:	# inherits CHNukeCannon: keeps its own previous numbers
 	Warhead@1Dam:
-		Damage: 1024
-		Range: 0, 1024, 2048, 3072, 4096, 5120, 6144, 7168, 8192, 9216, 10240, 11264
-		Falloff: 1024, 512, 256, 128, 64, 32, 16, 8, 4, 2, 1, 0
+		Damage: 10000000
+		Range: 0, 2389, 2389
+		Falloff: 100, 100, 0
+		DamageCalculationType: CenterPosition
+		InvalidTargets: Air, Aircraft
+		ValidRelationships: Ally, Neutral, Enemy
 	-Warhead@2Sec:
 	Warhead@Effect: CreateEffect
 		ImpactSounds: gexpneua.wav, gexpneub.wav, gexpneuc.wav, gexpneud.wav

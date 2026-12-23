@@ -107,6 +107,8 @@ Sounds:
 Speech:
 	Notifications:
 		NoCanDo: nocando
+		GenBossBuildingSabotaged: iranbaa, iranbab, iranbac, iranbad
+		GenBossBuildingStolen: iranbsa, iranbsb, iranbsc
 		GenOurBuildingCaptured: bldcap1, gbldcapb, gbldcapc
 		GenSWAllyLaunchedNuke: gallynuk
 			Priority: true

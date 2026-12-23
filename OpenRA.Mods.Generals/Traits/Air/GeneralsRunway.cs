@@ -275,7 +275,7 @@ namespace OpenRA.Mods.Generals.Traits
 		/// <summary>The jet's own place, or else the first free one (reserved for it); -1 when every place is held.</summary>
 		public int ReservePlace(Actor jet)
 		{
-			var own = Array.IndexOf(places, jet);
+			var own = PlaceOf(places, jet);
 			if (own >= 0)
 				return own;
 
@@ -291,7 +291,13 @@ namespace OpenRA.Mods.Generals.Traits
 			return -1;
 		}
 
-		public bool HasPlaceFor(Actor jet) => places.Contains(jet) || places.Any(Gone);
+		public bool HasPlaceFor(Actor jet) => HasPlace(places, jet, Gone);
+
+		// An empty place is null and Actor.Equals throws when handed null (newer C# binds an array's Contains to a span method that
+		// calls it with each element), so the jet is compared by reference.
+		public static int PlaceOf<T>(T[] places, T jet) where T : class => Array.FindIndex(places, p => p == jet);
+
+		public static bool HasPlace<T>(T[] places, T jet, Func<T, bool> empty) where T : class => PlaceOf(places, jet) >= 0 || places.Any(empty);
 
 		public void ReleasePlace(Actor jet)
 		{

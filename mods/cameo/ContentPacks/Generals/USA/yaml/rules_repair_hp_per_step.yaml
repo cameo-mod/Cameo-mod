@@ -675,7 +675,11 @@ china_emperoroverlord:
 		ValidMovementTypes: Horizontal, Vertical
 	Mobile:
 		Voice: GenMobileSilent
+	ProximityExternalCondition@PropagandaEffect:
+		RequiresCondition: !disabled
 	VehicleStolenNotice:
+	WithRangeCircle@propaganda:
+		RequiresCondition: !disabled
 china_gattlingtank:
 	Repairable:
 		HpPerStep: 4000
@@ -1246,6 +1250,9 @@ china_mobileconstructionvehicle:
 		UpSounds: gpowerup.wav
 		DownVolume: 1
 		UpVolume: 0.9
+	GeneralsIdleBuilder:
+		RequiresCondition: !disabled
+		DisarmTicks: 6
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -5044,6 +5051,9 @@ usa_mobileconstructionvehicle:
 		UpSounds: gpowerup.wav
 		DownVolume: 1
 		UpVolume: 0.9
+	GeneralsIdleBuilder:
+		RequiresCondition: !disabled
+		DisarmTicks: 6
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav

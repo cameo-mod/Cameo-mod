@@ -199,7 +199,7 @@ china_tacticalnukemig:
 		Prerequisites: china_upgrade_tacticalnukemig
 	RenderSprites:
 		PlayerPalette: generals
-		Image: china_mig
+		Image: china_tacticalnukemig
 	GainsExperience:
 		LevelUpNotification: LevelUpRA2
 	WithAmmoPipsDecoration:
@@ -729,6 +729,10 @@ china_jetcarpetbomber:
 	AmbientSound@planeengine:
 		SoundFiles: v130lo2a.wav, v130lo2b.wav
 		Volume: 1
+	AmmoPool:
+		Ammo: 10
+	Armament:
+		Weapon: usa_gecarpetbomb
 	FireWarheadsOnDeath:
 		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
 		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH

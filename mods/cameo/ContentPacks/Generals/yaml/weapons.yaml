@@ -605,7 +605,6 @@ china_barragespawner:
 	Projectile: InstantExplode
 	Warhead@Dam: TargetDamage
 	Warhead@Effect: CreateEffect
-		ImpactSounds: sartweaa.wav
 	Warhead@1: FireShrapnel
 		InvalidTargets: FireImmune
 		Weapon: china_barragecloud
@@ -651,9 +650,49 @@ china_artillerybarrage1:
 		ContrailLength: 30
 	Warhead@1Dam: SpreadDamage
 		Spread: 0c768
-		Damage: 10000
+		Damage: 12600
 		Versus:
-			Wood: 50
+			Wood: 100
+			GenAirplaneArmor_Light: 100
+			GenAntiAirVehicle_Medium: 100
+			GenAvengerArmor_Heavy: 100
+			GenBaseDefenseArmor_Heavy: 100
+			GenBattleBusTruckArmor_Heavy: 100
+			GenChinookArmor_Heavy: 50
+			GenChinookArmor_Light: 50
+			GenComancheArmor_Light: 130
+			GenDragonTankArmor_Medium: 100
+			GenFireBaseArmor_Heavy: 100
+			GenHazMatHumanArmor_None: 100
+			GenHumanArmor_Flak: 100
+			GenHumanArmor_None: 100
+			GenHumveeArmor_Light: 100
+			GenInfGen_HumanArmor_None: 100
+			GenInvulnerableArmor_Heavy: 1
+			GenQuadCannonArmor_Medium: 100
+			GenStingerSiteArmor_Heavy: 100
+			GenStructureArmorInternetCenter_Heavy: 70
+			GenStructureArmorTough_Concrete: 80
+			GenStructureArmorTough_Wood: 80
+			GenStructureArmor_Concrete: 100
+			GenStructureArmor_Heavy: 100
+			GenStructureArmor_Wood: 100
+			GenTankArmor_Heavy: 100
+			GenTankArmor_Light: 100
+			GenTankArmor_Medium: 100
+			GenToxinTruckArmor_Light: 100
+			GenTruckArmor_Heavy: 100
+			GenTruckArmor_Light: 100
+			GenTruckArmor_Medium: 100
+		Falloff: 100, 100, 0
+		Range: 0, 1707, 1707
+		ValidRelationships: Ally, Neutral, Enemy
+	Warhead@Effect:
+		ImpactSounds: gexpcara.wav, gexpcarb.wav, gexpcarc.wav, gexpcard.wav
+	Warhead@EffectWater:
+		ImpactSounds: gexpcara.wav, gexpcarb.wav, gexpcarc.wav, gexpcard.wav
+	Warhead@Concussion_Medium_Flat:
+		Damage: 0
 
 #####################################################
 # Ranger Weapons
@@ -887,8 +926,8 @@ usa_avengerlaser:
 		Versus:
 			None: 100
 			Wood: 100
-			Light: 100
-			Heavy: 100
+			Light: 50
+			Heavy: 10
 
 usa_avengerbluelaser:
 	Inherits: generals_gdipredatorbluelaser
@@ -996,7 +1035,7 @@ usa_missileaurora:
 		TrailImage: smokey
 		TrailInterval: 1
 		Blockable: false
-		Image: DRAGON
+		Image: generals_aurorabomb
 		Shadow: True
 	Warhead@1Dam: SpreadDamage
 		Spread: 1c512
@@ -1201,7 +1240,7 @@ usa_tomahawk:
 		Blockable: false
 		Shadow: true
 		HorizontalRateOfTurn: 15
-		Image: V2
+		Image: generals_tomahawkmissile
 		TrailImage: laserfire
 		ContrailLength: 0
 		Speed: 180

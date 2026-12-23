@@ -3228,13 +3228,13 @@ china_minigunner:
 		Tick: 100
 	damaged-prone-shoot:
 		Filename: china_minigunner_shoot.png
-		Length: 4
+		Length: 6
 		Facings: 8
 		Offset: 0,-3
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 6
 		Tick: 130
 	damaged-prone-stand:
 		Filename: china_minigunner.png
@@ -3275,23 +3275,23 @@ china_minigunner:
 		Stride: 6
 	damaged-shoot:
 		Filename: china_minigunner_shoot.png
-		Length: 4
+		Length: 6
 		Facings: 8
 		Offset: 0,-3
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 6
 		Tick: 130
 	damaged-shoot-injured:
 		Filename: china_minigunner_shoot_injured.png
-		Length: 4
+		Length: 18
 		Facings: 8
 		Offset: 0,-3
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 18
 	damaged-stand:
 		Filename: china_minigunner.png
 		Facings: 8
@@ -3436,13 +3436,13 @@ china_minigunner:
 		Tick: 100
 	prone-shoot:
 		Filename: china_minigunner_shoot.png
-		Length: 4
+		Length: 6
 		Facings: 8
 		Offset: 0,-3
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 6
 		Tick: 130
 	prone-stand:
 		Filename: china_minigunner.png
@@ -3483,23 +3483,23 @@ china_minigunner:
 		Stride: 6
 	shoot:
 		Filename: china_minigunner_shoot.png
-		Length: 4
+		Length: 6
 		Facings: 8
 		Offset: 0,-3
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 6
 		Tick: 130
 	shoot-injured:
 		Filename: china_minigunner_shoot_injured.png
-		Length: 4
+		Length: 18
 		Facings: 8
 		Offset: 0,-3
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 18
 	stand:
 		Filename: china_minigunner.png
 		Facings: 8
@@ -3910,23 +3910,23 @@ china_redguard:
 		Stride: 6
 	damaged-shoot:
 		Filename: china_redguard_shoot.png
-		Length: 4
+		Length: 11
 		Facings: 8
 		Offset: 0,-3
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 11
 		Tick: 130
 	damaged-shoot-injured:
 		Filename: china_redguard_shoot_injured.png
-		Length: 4
+		Length: 33
 		Facings: 8
 		Offset: 0,-3
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 33
 	damaged-stand:
 		Filename: china_redguard.png
 		Facings: 8
@@ -4102,23 +4102,23 @@ china_redguard:
 		Stride: 6
 	shoot:
 		Filename: china_redguard_shoot.png
-		Length: 4
+		Length: 11
 		Facings: 8
 		Offset: 0,-3
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 11
 		Tick: 130
 	shoot-injured:
 		Filename: china_redguard_shoot_injured.png
-		Length: 4
+		Length: 33
 		Facings: 8
 		Offset: 0,-3
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 33
 	stand:
 		Filename: china_redguard.png
 		Facings: 8
@@ -7275,6 +7275,7 @@ china_minigunner:
 		Offset: 0.0000,-2.0000
 	damaged-prone-shoot:
 		Offset: 0.0000,-2.0000
+		Frames: 0, 1, 2, 3, 3, 3, 4, 5, 6, 7, 7, 7, 8, 9, 10, 11, 11, 11, 12, 13, 14, 15, 15, 15, 16, 17, 18, 19, 19, 19, 20, 21, 22, 23, 23, 23, 24, 25, 26, 27, 27, 27, 28, 29, 30, 31, 31, 31
 	damaged-prone-stand:
 		Offset: 0.0000,-2.0000
 	damaged-prone-stand2:
@@ -7285,8 +7286,10 @@ china_minigunner:
 		Offset: 0.0000,-2.0000
 	damaged-shoot:
 		Offset: 0.0000,-2.0000
+		Frames: 0, 1, 2, 3, 3, 3, 4, 5, 6, 7, 7, 7, 8, 9, 10, 11, 11, 11, 12, 13, 14, 15, 15, 15, 16, 17, 18, 19, 19, 19, 20, 21, 22, 23, 23, 23, 24, 25, 26, 27, 27, 27, 28, 29, 30, 31, 31, 31
 	damaged-shoot-injured:
 		Offset: 0.0000,-2.0000
+		Frames: 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16, 17, 18, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 21, 22, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 24, 25, 26, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 28, 29, 30, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
 	damaged-stand:
 		Offset: 0.0000,-2.0000
 	damaged-stand-injured:
@@ -7319,6 +7322,7 @@ china_minigunner:
 		Offset: 0.0000,-2.0000
 	prone-shoot:
 		Offset: 0.0000,-2.0000
+		Frames: 0, 1, 2, 3, 3, 3, 4, 5, 6, 7, 7, 7, 8, 9, 10, 11, 11, 11, 12, 13, 14, 15, 15, 15, 16, 17, 18, 19, 19, 19, 20, 21, 22, 23, 23, 23, 24, 25, 26, 27, 27, 27, 28, 29, 30, 31, 31, 31
 	prone-stand:
 		Offset: 0.0000,-2.0000
 	prone-stand2:
@@ -7329,8 +7333,10 @@ china_minigunner:
 		Offset: 0.0000,-2.0000
 	shoot:
 		Offset: 0.0000,-2.0000
+		Frames: 0, 1, 2, 3, 3, 3, 4, 5, 6, 7, 7, 7, 8, 9, 10, 11, 11, 11, 12, 13, 14, 15, 15, 15, 16, 17, 18, 19, 19, 19, 20, 21, 22, 23, 23, 23, 24, 25, 26, 27, 27, 27, 28, 29, 30, 31, 31, 31
 	shoot-injured:
 		Offset: 0.0000,-2.0000
+		Frames: 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16, 17, 18, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 21, 22, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 24, 25, 26, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 28, 29, 30, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
 	stand:
 		Offset: 0.0000,-2.0000
 	stand-injured:
@@ -7339,6 +7345,12 @@ china_minigunner:
 		Offset: 0.0000,-2.0000
 	standup:
 		Offset: 0.0000,-2.0000
+	field-muzzle:
+		Filename: minigun.shp
+		Length: 1
+		Stride: 6
+		Facings: 8
+		Scale: 0.55
 
 china_redguard:
 	cheer:
@@ -7369,8 +7381,10 @@ china_redguard:
 		Offset: 0.0000,-2.0000
 	damaged-shoot:
 		Offset: 0.0000,-2.0000
+		Frames: 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 16, 17, 18, 19, 19, 19, 19, 19, 19, 19, 19, 20, 21, 22, 23, 23, 23, 23, 23, 23, 23, 23, 24, 25, 26, 27, 27, 27, 27, 27, 27, 27, 27, 28, 29, 30, 31, 31, 31, 31, 31, 31, 31, 31
 	damaged-shoot-injured:
 		Offset: 0.0000,-2.0000
+		Frames: 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16, 17, 18, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 21, 22, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 24, 25, 26, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 28, 29, 30, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
 	damaged-stand:
 		Offset: 0.0000,-2.0000
 	damaged-stand-injured:
@@ -7401,14 +7415,22 @@ china_redguard:
 		Offset: 0.0000,-2.0000
 	shoot:
 		Offset: 0.0000,-2.0000
+		Frames: 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 16, 17, 18, 19, 19, 19, 19, 19, 19, 19, 19, 20, 21, 22, 23, 23, 23, 23, 23, 23, 23, 23, 24, 25, 26, 27, 27, 27, 27, 27, 27, 27, 27, 28, 29, 30, 31, 31, 31, 31, 31, 31, 31, 31
 	shoot-injured:
 		Offset: 0.0000,-2.0000
+		Frames: 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16, 17, 18, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 21, 22, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 24, 25, 26, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 28, 29, 30, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
 	stand:
 		Offset: 0.0000,-2.0000
 	stand-injured:
 		Offset: 0.0000,-2.0000
 	stand2:
 		Offset: 0.0000,-2.0000
+	field-muzzle:
+		Filename: minigun.shp
+		Length: 1
+		Stride: 6
+		Facings: 8
+		Scale: 0.55
 
 china_debris:
 	p01:
@@ -7844,3 +7866,10 @@ china_nukereactor:
 		FlipX: false
 	generals_cameo_snadvreactor:
 		Filename: generals_cameo_snadvreactor.png
+
+china_tacticalnukemig:
+	Inherits: china_mig
+	idle:
+		Filename: china_tacticalnukemig.png
+	damaged-idle:
+		Filename: china_tacticalnukemig_damaged_idle.png

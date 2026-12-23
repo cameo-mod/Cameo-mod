@@ -37,8 +37,8 @@
       "burstdelays": "5",
       "damage_warheads": [
        {
-        "damage": "16000",
-        "falloff": null,
+        "damage": "24000",
+        "falloff": "100, 100, 0",
         "spread": "0c768",
         "tag": "1Dam",
         "type": "SpreadDamage"
@@ -547,8 +547,8 @@
      {
       "damage_warheads": [
        {
-        "damage": "17500",
-        "falloff": null,
+        "damage": "36000",
+        "falloff": "100, 100, 0",
         "spread": "768",
         "tag": "1Dam",
         "type": "SpreadDamage"
@@ -562,10 +562,10 @@
       "requires": "!china_nukegeneral",
       "slot": "Armament",
       "versus_templates": [
-       "CHFlameRadiation"
+       "usa_gecarpetbomb"
       ],
       "warheads": [],
-      "weapon": "usa_gecarpetbomb",
+      "weapon": "GeneralsCarpetBombUSA1223",
       "weapon_class_source": "none"
      },
      {
@@ -714,10 +714,17 @@
      {
       "damage_warheads": [
        {
-        "damage": "70000",
-        "falloff": null,
+        "damage": "240000",
+        "falloff": "100, 100, 0",
         "spread": "1c512",
         "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "600",
+        "falloff": "100, 100, 0",
+        "spread": null,
+        "tag": "retailflame",
         "type": "SpreadDamage"
        }
       ],
@@ -736,10 +743,17 @@
      {
       "damage_warheads": [
        {
-        "damage": "95000",
-        "falloff": null,
+        "damage": "240000",
+        "falloff": "100, 100, 0",
         "spread": "1c512",
         "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "600",
+        "falloff": "100, 100, 0",
+        "spread": null,
+        "tag": "retailflame",
         "type": "SpreadDamage"
        }
       ],
@@ -1217,10 +1231,17 @@
      {
       "damage_warheads": [
        {
-        "damage": "95000",
-        "falloff": null,
+        "damage": "240000",
+        "falloff": "100, 100, 0",
         "spread": "1c512",
         "tag": "1Dam",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "600",
+        "falloff": "100, 100, 0",
+        "spread": null,
+        "tag": "retailflame",
         "type": "SpreadDamage"
        }
       ],
@@ -1290,8 +1311,8 @@
      {
       "damage_warheads": [
        {
-        "damage": "17500",
-        "falloff": null,
+        "damage": "36000",
+        "falloff": "100, 100, 0",
         "spread": "768",
         "tag": "1Dam",
         "type": "SpreadDamage"
@@ -1304,10 +1325,10 @@
       "reloaddelay": "3",
       "slot": "Armament",
       "versus_templates": [
-       "CHFlameRadiation"
+       "usa_gecarpetbomb"
       ],
       "warheads": [],
-      "weapon": "usa_gecarpetbomb",
+      "weapon": "GeneralsCarpetBombUSA1223",
       "weapon_class_source": "none"
      }
     ],
@@ -1830,17 +1851,17 @@
         "type": "SpreadDamage"
        }
       ],
-      "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Generals/USA/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
       "range": "7679",
       "reloaddelay": "8",
       "slot": "Armament@Gattling",
       "versus_templates": [
-       "^LightMG"
+       "china_gattlingturret"
       ],
       "warheads": [],
-      "weapon": "china_gattlingturret",
+      "weapon": "GeneralsSpectreGattling",
       "weapon_class_source": "none"
      },
      {
@@ -6235,8 +6256,8 @@
      {
       "damage_warheads": [
        {
-        "damage": "17500",
-        "falloff": null,
+        "damage": "36000",
+        "falloff": "100, 100, 0",
         "spread": "768",
         "tag": "1Dam",
         "type": "SpreadDamage"
@@ -6250,10 +6271,10 @@
       "requires": "!china_nukegeneral",
       "slot": "Armament",
       "versus_templates": [
-       "CHFlameRadiation"
+       "usa_gecarpetbomb"
       ],
       "warheads": [],
-      "weapon": "usa_gecarpetbomb",
+      "weapon": "GeneralsCarpetBombUSA1223",
       "weapon_class_source": "none"
      },
      {
@@ -8069,7 +8090,7 @@
         "type": "AreaDamage"
        },
        {
-        "damage": "12000",
+        "damage": "1200",
         "falloff": null,
         "spread": null,
         "tag": "1Dam",
@@ -8079,8 +8100,8 @@
       "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "3413",
-      "reloaddelay": "15",
+      "range": "10239",
+      "reloaddelay": "6",
       "slot": "Armament@Normal",
       "versus_templates": [
        "generals_apcgun_aa"

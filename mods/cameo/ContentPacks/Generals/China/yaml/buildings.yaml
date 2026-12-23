@@ -2053,79 +2053,46 @@ china_airfield:
 china_advancednuclearplant:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_airfield:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_barracks:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_coldfusionreactor:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_commandcenter:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_commandcenterleang:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_internetcenter:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_internetcenter_ai:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_leangairfield:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_leangbarracks:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_leangnuclearsilo:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 	NukePower@unlimited:
 		DetectedSpeechNotification: GenSWSilent
 		LaunchSpeechNotification: GenSWSilent
@@ -2134,46 +2101,28 @@ china_leangnuclearsilo:
 china_leangspeakertower:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_leangsupplycenter:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_leangweaponsfactory:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_nuclearreactor:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_nuclearsilo:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 	NukePower@unlimited:
 		DetectedSpeechNotification: GenSWSilent
 
 china_particlecannon:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 	SpawnActorPower@particlecannon:
 		IconImage: generals_seq_icon
 		DetectedSpeechNotification: GenSWSilent
@@ -2186,9 +2135,6 @@ china_particlecannon:
 china_propagandacenter:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_scudstorm:
 	AttackOrderPower@PowerMulti:
@@ -2197,30 +2143,18 @@ china_scudstorm:
 		LaunchSpeechNotification: GenSWSilent
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_speakertower:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_supplycenter:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_weaponsfactory:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 china_airfield:
 	Buildable:
@@ -3027,6 +2961,15 @@ china_internetcenter:  # stock StructureArmorInternetCenter
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3071,7 +3014,6 @@ china_internetcenter:  # stock StructureArmorInternetCenter
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 0
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	RepairableBuilding:
 		RepairingNotification: GenZHSilent
@@ -3128,6 +3070,15 @@ china_internetcenter_ai:  # stock StructureArmorInternetCenter
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3178,7 +3129,6 @@ china_internetcenter_ai:  # stock StructureArmorInternetCenter
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 0
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	Production@Research:
 		PauseOnCondition: disabled
@@ -3240,6 +3190,12 @@ china_propagandacenter:  # stock StructureArmor
 		Type: GenStructureArmor_Wood
 	ActorLostNotification:
 		Notification: GenZHSilent
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3296,6 +3252,12 @@ china_speakertower:  # ChinaSpeakerTower FactionBuilding.ini 13770
 		Weapons: GenDebris_Airfield_C
 		Pieces: 5, 5
 		Range: 534, 1664
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3344,6 +3306,12 @@ china_leangspeakertower:  # ChinaSpeakerTower FactionBuilding.ini 13770
 		Weapons: GenDebris_Airfield_C
 		Pieces: 5, 5
 		Range: 534, 1664
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3381,6 +3349,15 @@ china_airfield:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 		Weapons: GenDebris_Airfield_C
 		Pieces: 5, 5
 		Range: 534, 1664
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3409,7 +3386,6 @@ china_airfield:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 0
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	RepairableBuilding:
 		RepairingNotification: GenZHSilent
@@ -3442,6 +3418,15 @@ china_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3467,7 +3452,6 @@ china_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 0
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXSmall
 	ProvidesPrerequisite@generals_menu_china:
 		Prerequisite: generals_menu_china
@@ -3537,6 +3521,15 @@ china_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3559,10 +3552,10 @@ china_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 			1: generals_cameo_snfrenzy01
 			2: generals_cameo_snfrenzy02
 			3: generals_cameo_snfrenzy03
+		LaunchSound: sartweaa.wav
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 100
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	ParatroopersPower@gentankdrop1:
 		SelectTargetSpeechNotification: GenZHSilent
@@ -3662,6 +3655,15 @@ china_commandcenterleang:  # production slows on brown-out (ThingTemplate.cpp 15
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3684,10 +3686,10 @@ china_commandcenterleang:  # production slows on brown-out (ThingTemplate.cpp 15
 			1: generals_cameo_snfrenzy01
 			2: generals_cameo_snfrenzy02
 			3: generals_cameo_snfrenzy03
+		LaunchSound: sartweaa.wav
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 100
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	ParatroopersPower@gentankdrop1:
 		SelectTargetSpeechNotification: GenZHSilent
@@ -3761,6 +3763,15 @@ china_leangairfield:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 		Weapons: GenDebris_Airfield_C
 		Pieces: 5, 5
 		Range: 534, 1664
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3786,7 +3797,6 @@ china_leangairfield:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 0
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	RepairableBuilding:
 		RepairingNotification: GenZHSilent
@@ -3826,6 +3836,15 @@ china_leangbarracks:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3851,7 +3870,6 @@ china_leangbarracks:  # production slows on brown-out (ThingTemplate.cpp 1563-15
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 0
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXSmall
 	ProvidesPrerequisite@boss_sells_barracks:
 		Prerequisite: boss_sells_barracks
@@ -3896,6 +3914,15 @@ china_leangweaponsfactory:  # production slows on brown-out (ThingTemplate.cpp 1
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3921,7 +3948,6 @@ china_leangweaponsfactory:  # production slows on brown-out (ThingTemplate.cpp 1
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 0
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	RepairableBuilding:
 		RepairingNotification: GenZHSilent
@@ -3960,6 +3986,15 @@ china_weaponsfactory:  # production slows on brown-out (ThingTemplate.cpp 1563-1
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -3985,7 +4020,6 @@ china_weaponsfactory:  # production slows on brown-out (ThingTemplate.cpp 1563-1
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 0
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	RepairableBuilding:
 		RepairingNotification: GenZHSilent
@@ -4001,11 +4035,19 @@ china_weaponsfactory:  # production slows on brown-out (ThingTemplate.cpp 1563-1
 
 china_advancednuclearplant:
 	InfiltrateForPowerOutage:
-		InfiltratedNotification: BaseAttack
 	ActorLostNotification:
 		Notification: GenZHSilent
 	ChangesHealth@ELITE:
 		RequiresCondition: (city-elite && damaged) && !disabled
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -4032,7 +4074,6 @@ china_advancednuclearplant:
 
 china_coldfusionreactor:
 	InfiltrateForPowerOutage:
-		InfiltratedNotification: BaseAttack
 	ActorLostNotification:
 		Notification: GenZHSilent
 	ChangesHealth@ELITE:
@@ -4049,6 +4090,15 @@ china_coldfusionreactor:
 		Weapons: GenDebris_Small_C
 		Pieces: 5, 5
 		Range: 392, 1221
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -4089,7 +4139,6 @@ china_coldfusionreactor:
 
 china_leangnuclearsilo:
 	InfiltrateForSupportPowerReset:
-		InfiltratedNotification: BaseAttack
 	ActorLostNotification:
 		Notification: GenZHSilent
 	AmbientSound@doorclank:
@@ -4119,6 +4168,15 @@ china_leangnuclearsilo:
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured && !powerdown)
 		DownSounds: gpowerdn.wav
@@ -4155,7 +4213,6 @@ china_leangnuclearsilo:
 
 china_leangsupplycenter:
 	InfiltrateForCash:
-		InfiltratedNotification: CreditsStolen
 	ActorLostNotification:
 		Notification: GenZHSilent
 	Building:
@@ -4174,6 +4231,14 @@ china_leangsupplycenter:
 		Weapons: GenDebris_Small_C
 		Pieces: 5, 5
 		Range: 392, 1221
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: CreditsStolen
+		InfiltrationTypes: SpyInfiltrate, ThiefInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -4202,7 +4267,6 @@ china_leangsupplycenter:
 
 china_nuclearreactor:
 	InfiltrateForPowerOutage:
-		InfiltratedNotification: BaseAttack
 	ActorLostNotification:
 		Notification: GenZHSilent
 	ChangesHealth@ELITE:
@@ -4219,6 +4283,15 @@ china_nuclearreactor:
 		Weapons: GenDebris_Small_C
 		Pieces: 5, 5
 		Range: 392, 1221
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -4247,7 +4320,6 @@ china_nuclearreactor:
 
 china_nuclearsilo:
 	InfiltrateForSupportPowerReset:
-		InfiltratedNotification: BaseAttack
 	ActorLostNotification:
 		Notification: GenZHSilent
 	AmbientSound@doorclank:
@@ -4271,6 +4343,15 @@ china_nuclearsilo:
 		Weapons: GenDebris_Large_C
 		Pieces: 5, 5
 		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured && !powerdown)
 		DownSounds: gpowerdn.wav
@@ -4309,11 +4390,19 @@ china_nuclearsilo:
 
 china_particlecannon:
 	InfiltrateForSupportPowerReset:
-		InfiltratedNotification: BaseAttack
 	ActorLostNotification:
 		Notification: GenZHSilent
 	DetectCloaked:
 		RequiresCondition: (!lowpower) && !disabled
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured && !powerdown)
 		DownSounds: gpowerdn.wav
@@ -4354,11 +4443,9 @@ china_particlecannon:
 
 china_scudstorm:
 	InfiltrateForSupportPowerReset:
-		InfiltratedNotification: BaseAttack
 
 china_supplycenter:
 	InfiltrateForCash:
-		InfiltratedNotification: CreditsStolen
 	ActorLostNotification:
 		Notification: GenZHSilent
 	FireProjectilesOnDeath@debrisA:
@@ -4373,6 +4460,14 @@ china_supplycenter:
 		Weapons: GenDebris_Small_C
 		Pieces: 5, 5
 		Range: 392, 1221
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: CreditsStolen
+		InfiltrationTypes: SpyInfiltrate, ThiefInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -4415,6 +4510,15 @@ china_scudstorm:
 		Dimensions: 11, 7
 		Footprint: ____xx____= __xxxxxx__= _xxxxxxxx_= _xxxxxxxx_= __xxxxxx__= ____xx____= ===========
 		LocalCenterOffset: -512, -512, 0
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured && !powerdown)
 		DownSounds: gpowerdn.wav
@@ -4458,3 +4562,37 @@ china_scudstorm:
 china_supplycenter:
 	BotRoles:
 		Roles: refinery
+
+china_airfield:
+	-CaptureNotification:
+
+china_barracks:
+	-CaptureNotification:
+
+china_commandcenter:
+	-CaptureNotification:
+	GrantExternalConditionPower@Frenzy:
+		-IncomingSound:
+
+china_internetcenter:
+	-CaptureNotification:
+
+china_nuclearreactor:
+	-CaptureNotification:
+
+china_nuclearsilo:
+	-CaptureNotification:
+	InfiltrateForSupportPowerReset:
+		-InfiltratedNotification:
+
+china_propagandacenter:
+	-CaptureNotification:
+
+china_speakertower:
+	-CaptureNotification:
+
+china_supplycenter:
+	-CaptureNotification:
+
+china_weaponsfactory:
+	-CaptureNotification:

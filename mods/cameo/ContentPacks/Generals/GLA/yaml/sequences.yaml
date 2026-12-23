@@ -8185,11 +8185,60 @@ gla_weaponsdealer:
 		Length: 1
 		Start: 0
 		Facings: 1
+	critical-fortified-idle:
+		Filename: gla_weaponsdealer_fortified_critical_idle.png
+		Offset: -1.6354, -5.8019
+		Scale: 0.9903
+		Length: 1
 	critical-idle:
 		Filename: gla_weaponsdealer_critical_idle.png
 		Offset: 0.3546, -3.8119
 		Scale: 0.9903
 		Length: 1
+	damaged-fortified-build-door:
+		Filename: gla_weaponsdealer_fortified_damaged_build_door.png
+		Offset: 0.3494, -31.1389
+		Scale: 0.9925
+		Length: 10
+		Start: 0
+	damaged-fortified-idle:
+		Filename: gla_weaponsdealer_fortified_damaged_idle.png
+		Offset: 3.0100, -10.4900
+		Scale: 1
+		Start: 0
+		Length: 1
+		ShadowStart: -1
+		Facings: 1
+		Stride: 1
+	damaged-fortified-idle-top:
+		Filename: gla_weaponsdealer_fortified_damaged_idle_top.png
+		Offset: -1.9900, -33.4900
+		Scale: 1
+		Start: 0
+		Length: 1
+		ZOffset: 1024
+	fortified-build-door:
+		Filename: gla_weaponsdealer_fortified_build_door.png
+		Offset: -0.0450, -31.4988
+		Scale: 0.9903
+		Length: 10
+		Start: 0
+	fortified-idle:
+		Filename: gla_weaponsdealer_fortified_idle.png
+		Offset: 0.0000, -25.5400
+		Scale: 1
+		Length: 1
+		Start: 0
+		ShadowStart: -1
+		Facings: 1
+		Stride: 1
+	fortified-idle-top:
+		Filename: gla_weaponsdealer_fortified_idle_top.png
+		Offset: 0.0000, -25.5400
+		Scale: 1
+		Start: 0
+		Length: 1
+		ZOffset: 1024
 
 gla_hole:
 	icon:
@@ -8221,11 +8270,50 @@ gla_barracks:
 		Offset: 2.7177,-8.1532
 		Scale: 1.1039
 		Tick: 98
+	critical-fortified-idle:
+		Filename: gla_barracks_fortified_critical_idle.png
+		Offset: 2.1071, -2.5558
+		Scale: 1.1006
+		Length: 1
 	critical-idle:
 		Filename: gla_barracks_critical_idle.png
 		Offset: 1.1171, -3.5458
 		Scale: 1.1006
 		Length: 1
+	damaged-fortified-idle:
+		Filename: gla_barracks_fortified_damaged_idle.png
+		Offset: 3.7077, -7.1632
+		Scale: 1.1039
+		Start: 0
+		Length: 16
+		ShadowStart: -1
+		Facings: 1
+		Stride: 1
+		Tick: 98
+	damaged-fortified-idle-top:
+		Filename: gla_barracks_fortified_damaged_idle_top.png
+		Offset: 1.8959, -19.8461
+		Scale: 1.1039
+		Start: 0
+		Length: 1
+		ZOffset: 1024
+	fortified-idle:
+		Filename: gla_barracks_fortified_idle.png
+		Offset: 0.9059, -20.8361
+		Scale: 1.1039
+		Length: 16
+		Start: 0
+		ShadowStart: -1
+		Facings: 1
+		Stride: 1
+		Tick: 250
+	fortified-idle-top:
+		Filename: gla_barracks_fortified_idle_top.png
+		Offset: 0.9059, -20.8361
+		Scale: 1.1039
+		Start: 0
+		Length: 1
+		ZOffset: 1024
 
 gla_blackmarket:
 	idle:
@@ -8242,11 +8330,36 @@ gla_blackmarket:
 		Offset: -3.0,-18.0
 		Scale: 1
 		Tick: 225
+	critical-fortified-idle:
+		Filename: gla_blackmarket_fortified_critical_idle.png
+		Offset: -1.6357, -16.0485
+		Scale: 0.9972
+		Length: 1
 	critical-idle:
 		Filename: gla_blackmarket_critical_idle.png
 		Offset: -0.6457, -16.0485
 		Scale: 0.9972
 		Length: 1
+	damaged-fortified-idle:
+		Filename: gla_blackmarket_fortified_damaged_idle.png
+		Offset: -3.9900, -15.0200
+		Scale: 1
+		Start: 0
+		Length: 16
+		ShadowStart: -1
+		Facings: 1
+		Stride: 1
+		Tick: 225
+	fortified-idle:
+		Filename: gla_blackmarket_fortified_idle.png
+		Offset: -3.9900, -19.0000
+		Scale: 1
+		Length: 16
+		Start: 0
+		ShadowStart: -1
+		Facings: 1
+		Stride: 1
+		Tick: 225
 
 gla_palace:
 	idle:
@@ -8263,11 +8376,36 @@ gla_palace:
 		Offset: -1.0,-14.0
 		Scale: 1
 		Tick: 248
+	critical-fortified-idle:
+		Filename: gla_palace_fortified_critical_idle.png
+		Offset: -1.1972, -11.0969
+		Scale: 0.9939
+		Length: 1
 	critical-idle:
 		Filename: gla_palace_critical_idle.png
 		Offset: 2.2828, -11.0969
 		Scale: 0.9939
 		Length: 1
+	damaged-fortified-idle:
+		Filename: gla_palace_fortified_damaged_idle.png
+		Offset: -4.4800, -14.0000
+		Scale: 1
+		Start: 0
+		Length: 16
+		ShadowStart: -1
+		Facings: 1
+		Stride: 1
+		Tick: 248
+	fortified-idle:
+		Filename: gla_palace_fortified_idle.png
+		Offset: 0.0000, -17.0000
+		Scale: 1
+		Length: 16
+		Start: 0
+		ShadowStart: -1
+		Facings: 1
+		Stride: 1
+		Tick: 248
 
 gla_supplystash:
 	idle:
@@ -8284,11 +8422,36 @@ gla_supplystash:
 		Offset: -9.12, -9.07
 		Scale: 1
 		Tick: 222
+	critical-fortified-idle:
+		Filename: gla_supplystash_fortified_critical_idle.png
+		Offset: -3.2212, -6.6347
+		Scale: 0.9251
+		Length: 1
 	critical-idle:
 		Filename: gla_supplystash_critical_idle.png
 		Offset: -6.1912, -5.1547
 		Scale: 0.9251
 		Length: 1
+	damaged-fortified-idle:
+		Filename: gla_supplystash_fortified_damaged_idle.png
+		Offset: -7.1200, -10.5700
+		Scale: 1
+		Start: 0
+		Length: 16
+		ShadowStart: -1
+		Facings: 1
+		Stride: 1
+		Tick: 222
+	fortified-idle:
+		Filename: gla_supplystash_fortified_idle.png
+		Offset: -3.2600, -14.4600
+		Scale: 1
+		Length: 16
+		Start: 0
+		ShadowStart: -1
+		Facings: 1
+		Stride: 1
+		Tick: 222
 
 # The Demolition Marauder's own hull sheets carry three gun barrels that turn with the hull; these sheets are the same pictures with the barrels cut out (pixels only removed, none changed). Source sha1 and new-sheet sha1: gla_demolitionmaraudertank.png 7fafa5ba -> gla_demolitionmaraudertank_nobarrel.png 3d73e2f5; gla_demolitionmaraudertank_damaged_idle.png 98ae1561 -> gla_demolitionmaraudertank_damaged_idle_nobarrel.png 8b258820.
 gla_demolitionmaraudertank:
@@ -8317,6 +8480,12 @@ gla_jarmenkell:
 		Filename: gla_jarmenkell_idle4.png
 	damaged-stand:
 		Filename: gla_jarmenkell_stand2.png
+	field-muzzle:
+		Filename: minigun.shp
+		Length: 1
+		Stride: 6
+		Facings: 8
+		Scale: 0.55
 
 gla_rebel:
 	damaged-idle1:
@@ -8325,6 +8494,12 @@ gla_rebel:
 		Filename: gla_rebel_idle4.png
 	damaged-stand:
 		Filename: gla_rebel_stand2.png
+	field-muzzle:
+		Filename: minigun.shp
+		Length: 1
+		Stride: 6
+		Facings: 8
+		Scale: 0.55
 
 gla_terrorist:
 	damaged-stand:

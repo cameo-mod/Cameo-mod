@@ -693,7 +693,7 @@ gla_maraudertank:
 	Buildable:
 		BuildDuration: 500
 		BuildPaletteOrder: 30
-		Prerequisites: gla_weaponsdealer, gla_promotion_maraudertank, ~glmarauderprereq, ~!gla_stealthgeneral
+		Prerequisites: gla_weaponsdealer, gla_promotion_maraudertank, ~glmarauderprereq, ~!gla_stealthgeneral, ~!gla_demolitiongeneral
 		Queue: Vehicle, RAVehicle
 		Description: actor_gla_maraudertank.description
 	Mobile:

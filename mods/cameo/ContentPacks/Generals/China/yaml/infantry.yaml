@@ -27,8 +27,9 @@ china_redguard:
 	AutoTarget:
 		ScanRadius: 4
 	Armament@PRIMARY:
-		LocalOffset: 256,43,341
+		LocalOffset: 126, -143, 318
 		Weapon: china_guardrifle # ZH parity: no air targeting (strip-infantry-air.py)
+		MuzzleSequence: field-muzzle
 	Armament@GARRISONED:
 		Name: garrisoned
 		Weapon: china_guardriflegarrison
@@ -86,10 +87,13 @@ china_minigunner:
 	Tooltip:
 		Name: actor_china_minigunner.name
 	Armament@PRIMARY:
-		LocalOffset: 256,43,341
+		LocalOffset: 158, -144, 326
 		Weapon: china_minigunnergatling
+		MuzzleSequence: field-muzzle
 	Armament@PRIMARYAA:
 		Weapon: china_minigunnergatlingaa
+		LocalOffset: 158, -144, 326
+		MuzzleSequence: field-muzzle
 	Armament@GARRISONED:
 		Name: garrisoned
 		Weapon: china_minigunnergatling
@@ -2675,6 +2679,9 @@ china_colonelburton:
 		RequiresCondition: !chronobeamed
 	ActorLostNotification:
 		Notification: GenUnitLost
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 192, 71, 423
 	Armament@c4:
 		Voice: PlantCharge
 	GarrisonPassenger:
@@ -2725,6 +2732,7 @@ china_colonelburton:
 			RadiationDeath: 6
 			ContaminatorMutate: 1
 			QuestionMutate: 1
+	WithMuzzleOverlay:
 
 china_jarmenkell:
 	DeathSounds@NORMAL:
@@ -2745,8 +2753,13 @@ china_jarmenkell:
 		Notification: GenUnitLost
 	Armament@GARRISONED2:
 		Voice: SnipePilot
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 306, -22, 329
 	Armament@VEHICLE:
 		Voice: SnipePilot
+		MuzzleSequence: field-muzzle
+		LocalOffset: 306, -22, 329
 	FireWarheadsOnDeath@detonate:
 		Weapon: GLBlast1222_Detonate
 		EmptyWeapon: GLBlast1222_Detonate
@@ -2781,6 +2794,7 @@ china_jarmenkell:
 			RadiationDeath: 6
 			ContaminatorMutate: 1
 			QuestionMutate: 1
+	WithMuzzleOverlay:
 
 china_leangblacklotus:
 	DeathSounds@NORMAL:
@@ -2924,6 +2938,9 @@ china_pathfinder:
 		RequiresCondition: !chronobeamed
 	ActorLostNotification:
 		Notification: GenUnitLost
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 158, -31, 345
 	GarrisonPassenger:
 		HealVoice: GetHealed
 		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
@@ -2959,6 +2976,7 @@ china_pathfinder:
 			RadiationDeath: 6
 			ContaminatorMutate: 1
 			QuestionMutate: 1
+	WithMuzzleOverlay:
 
 china_ranger:
 	DeathSounds@NORMAL:
@@ -2981,6 +2999,8 @@ china_ranger:
 		RequiresCondition: usa_upgrade_flashbanggrenades && ranger-flashbang
 	Armament@PRIMARY:
 		RequiresCondition: !ranger-flashbang
+		MuzzleSequence: field-muzzle
+		LocalOffset: 219, -69, 281
 	GarrisonPassenger:
 		HealVoice: GetHealed
 		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
@@ -3255,6 +3275,7 @@ china_redguard:
 			RadiationDeath: 6
 			ContaminatorMutate: 1
 			QuestionMutate: 1
+	WithMuzzleOverlay:
 
 china_leangtankhunter:
 	Voiced:

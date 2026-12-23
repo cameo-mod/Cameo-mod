@@ -588,7 +588,7 @@ usa_supplydropzone:
 	WithIdleOverlay@SMOKE:
 		RequiresCondition: !build-incomplete
 		Sequence: idle-anim2
-		Palette: placelinesegment
+		Palette: effect
 	RenderSprites:
 		PlayerPalette: generals
 
@@ -725,37 +725,22 @@ usa_airfield:
 usa_airfield:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 usa_barracks:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 usa_coldfusionreactor:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 usa_commandcenter:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 usa_particlecannon:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 	SpawnActorPower@particlecannon:
 		DetectedSpeechNotification: GenSWSilent
 		IncomingSpeechNotification: GenSWIncomingParticleCannon
@@ -763,30 +748,18 @@ usa_particlecannon:
 usa_strategycenter:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 usa_supplycenter:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 usa_supplydropzone:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 usa_warfactory:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 usa_airfield:
 	Buildable:
@@ -1641,6 +1614,12 @@ usa_supplydropzone:  # stock StructureArmor
 		StartIfBelow: 100
 		DamageCooldown: 90
 		RequiresCondition: !disabled && !build-incomplete
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured && !powerdown)
 		DownSounds: gpowerdn.wav
@@ -1675,6 +1654,15 @@ usa_airfield:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 		StartIfBelow: 100
 		DamageCooldown: 90
 		RequiresCondition: !disabled && !build-incomplete
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1700,7 +1688,6 @@ usa_airfield:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 0
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	RepairableBuilding:
 		RepairingNotification: GenZHSilent
@@ -1726,6 +1713,15 @@ usa_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 		StartIfBelow: 100
 		DamageCooldown: 90
 		RequiresCondition: !disabled && !build-incomplete
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1751,7 +1747,6 @@ usa_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 0
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	RepairableBuilding:
 		RepairingNotification: GenZHSilent
@@ -1824,6 +1819,15 @@ usa_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-1579
 	ClassicAirstrikePower@SpectreL3:
 		SelectTargetSpeechNotification: GenZHSilent
 		IncomingSpeechNotification: GenZHSilent
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1842,7 +1846,6 @@ usa_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-1579
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 100
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	ParatroopersPower@usaparadrop3:
 		SelectTargetSpeechNotification: GenZHSilent
@@ -1891,6 +1894,15 @@ usa_warfactory:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 		StartIfBelow: 100
 		DamageCooldown: 90
 		RequiresCondition: !disabled && !build-incomplete
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1916,7 +1928,6 @@ usa_warfactory:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 0
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	RepairableBuilding:
 		RepairingNotification: GenZHSilent
@@ -1976,7 +1987,6 @@ usa_supplycenter:
 
 usa_coldfusionreactor:
 	InfiltrateForPowerOutage:
-		InfiltratedNotification: BaseAttack
 	ActorLostNotification:
 		Notification: GenZHSilent
 	ChangesHealth@ELITE:
@@ -1988,6 +1998,15 @@ usa_coldfusionreactor:
 		StartIfBelow: 100
 		DamageCooldown: 90
 		RequiresCondition: !disabled && !build-incomplete
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -2012,7 +2031,6 @@ usa_coldfusionreactor:
 
 usa_particlecannon:
 	InfiltrateForSupportPowerReset:
-		InfiltratedNotification: BaseAttack
 	ActorLostNotification:
 		Notification: GenZHSilent
 	ChangesHealth@baserepair:
@@ -2022,6 +2040,15 @@ usa_particlecannon:
 		StartIfBelow: 100
 		DamageCooldown: 90
 		RequiresCondition: !disabled && !build-incomplete
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured && !powerdown)
 		DownSounds: gpowerdn.wav
@@ -2044,13 +2071,14 @@ usa_particlecannon:
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	RepairableBuilding:
 		RepairingNotification: GenZHSilent
+	SpawnSurvivors@rangers:
+		Actors: usa_ranger, usa_ranger, usa_ranger, usa_ranger, usa_ranger, usa_ranger
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
 
 usa_strategycenter:
 	InfiltrateForSupportPowerReset:
-		InfiltratedNotification: BaseAttack
 	ActorLostNotification:
 		Notification: GenZHSilent
 	AirstrikePower@airfcarpet:
@@ -2098,6 +2126,15 @@ usa_strategycenter:
 			usa_doctrine_holdthelinebattleplan: battleplan-holdline
 			usa_doctrine_searchanddestroybattleplan: battleplan-search
 		ParalyzeImmune: usa_mobileconstructionvehicle, china_mobileconstructionvehicle, usa_sentrydrone, usa_scoutdrone, usa_battledrone, usa_hellfiredrone
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -2148,7 +2185,6 @@ usa_strategycenter:
 
 usa_supplycenter:
 	InfiltrateForCash:
-		InfiltratedNotification: CreditsStolen
 	ActorLostNotification:
 		Notification: GenZHSilent
 	ChangesHealth@baserepair:
@@ -2158,6 +2194,14 @@ usa_supplycenter:
 		StartIfBelow: 100
 		DamageCooldown: 90
 		RequiresCondition: !disabled && !build-incomplete
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: CreditsStolen
+		InfiltrationTypes: SpyInfiltrate, ThiefInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -2187,6 +2231,35 @@ usa_supplycenter:
 	BotRoles:
 		Roles: refinery
 
+usa_airfield:
+	-CaptureNotification:
+
+usa_barracks:
+	-CaptureNotification:
+
+usa_coldfusionreactor:
+	-CaptureNotification:
+
 usa_commandcenter:
+	-CaptureNotification:
 	SpawnActorPower@spydrone:
 		-IncomingSound:
+
+usa_particlecannon:
+	-CaptureNotification:
+	InfiltrateForSupportPowerReset:
+		-InfiltratedNotification:
+
+usa_strategycenter:
+	-CaptureNotification:
+	InfiltrateForSupportPowerReset:
+		-InfiltratedNotification:
+
+usa_supplycenter:
+	-CaptureNotification:
+
+usa_supplydropzone:
+	-CaptureNotification:
+
+usa_warfactory:
+	-CaptureNotification:

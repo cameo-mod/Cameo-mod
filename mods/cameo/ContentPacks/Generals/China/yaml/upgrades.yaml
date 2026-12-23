@@ -684,7 +684,6 @@ china_upgrade_radar:
 		Cost: 500
 	RenderSprites:
 		Image: china_radarupgrade_icon
-		PlayerPalette: ra2
 	ProvidesPrerequisite:
 		Prerequisite: china_upgrade_radar
 

@@ -1023,12 +1023,12 @@ gla_weaponsdealer_hole:
 gla_barracks:
 	WithIdleOverlay@top:
 		Sequence: idle-top
-		RequiresCondition: !build-incomplete
+		RequiresCondition: (!build-incomplete) && !fortupgrade
 
 gla_weaponsdealer:
 	WithIdleOverlay@top:
 		Sequence: idle-top
-		RequiresCondition: !build-incomplete
+		RequiresCondition: (!build-incomplete) && !fortupgrade
 
 gla_weaponsdealer:
 	WithProductionOverlay:
@@ -1076,91 +1076,56 @@ gla_scudstorm:
 gla_barracks:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_barracks_hole:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_blackmarket:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_blackmarket_hole:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_commandcenter:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 	GrantExternalConditionPower@GPSScrambler:
 		IncomingSpeechNotification: GenSWIncomingGPSScrambler
 		Descriptions:
 			1: Cloaks units within its area of effect
+		OnFireSound: sscrambl.wav
 		SelectTargetSpeechNotification: GenZHSilent
 
 gla_commandcenter_hole:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_hole2x2:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_hole2x2defense:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_hole3x3:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_hole4x3:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_palace:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_palace_hole:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_scudstorm:
 	AttackOrderPower@PowerMulti:
@@ -1169,58 +1134,34 @@ gla_scudstorm:
 		LaunchSpeechNotification: GenSWSilent
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_scudstorm_hole:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_stingersite_hole:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_supplystash:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_supplystash_hole:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_tunnelnetwork_hole:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_weaponsdealer:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_weaponsdealer_hole:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 gla_barracks:
 	Buildable:
@@ -1326,6 +1267,7 @@ gla_weaponsdealer:
 	WithProductionDoorCycleOverlay:
 		Sequence: build-door
 		ZOffset: 1000
+		RequiresCondition: !fortupgrade
 
 # Generals factory doors at the stock times: stock ProductionUpdate door times at 30 ticks a second.
 gla_weaponsdealer:  # GLAArmsDealer (FactionBuilding.ini 25856): DoorOpeningTime 2000, DoorWaitOpenTime 3000, DoorCloseTime 2000
@@ -1590,6 +1532,12 @@ gla_barracks_hole:
 		Weapon: generals_retaildeath_fx_structuresmalldeath
 		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1626,6 +1574,12 @@ gla_blackmarket_hole:
 		Weapon: generals_retaildeath_fx_structuresmalldeath
 		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1662,6 +1616,12 @@ gla_commandcenter_hole:
 		Weapon: generals_retaildeath_fx_structuresmalldeath
 		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1694,6 +1654,12 @@ gla_hole2x2:
 		Weapon: generals_retaildeath_fx_structuresmalldeath
 		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1726,6 +1692,12 @@ gla_hole2x2defense:
 		Weapon: generals_retaildeath_fx_structuresmalldeath
 		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1758,6 +1730,12 @@ gla_hole3x3:
 		Weapon: generals_retaildeath_fx_structuresmalldeath
 		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1790,6 +1768,12 @@ gla_hole4x3:
 		Weapon: generals_retaildeath_fx_structuresmalldeath
 		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1826,6 +1810,12 @@ gla_palace_hole:
 		Weapon: generals_retaildeath_fx_structuresmalldeath
 		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1871,6 +1861,12 @@ gla_scudstorm_hole:
 		Weapon: generals_retaildeath_fx_structuresmalldeath
 		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1903,6 +1899,12 @@ gla_stingersite_hole:
 		Weapon: generals_retaildeath_fx_structuresmalldeath
 		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1939,6 +1941,12 @@ gla_supplystash_hole:
 		Weapon: generals_retaildeath_fx_structuresmalldeath
 		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1971,6 +1979,12 @@ gla_tunnelnetwork_hole:
 		Weapon: generals_retaildeath_fx_structuresmalldeath
 		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -2011,6 +2025,12 @@ gla_weaponsdealer_hole:
 		Weapon: generals_retaildeath_fx_structuresmalldeath
 		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
 		Type: CenterPosition
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -2034,6 +2054,12 @@ gla_blackmarket:  # stock StructureArmor
 		Notification: GenZHSilent
 	ChangesHealth@ELITE:
 		RequiresCondition: (city-elite && damaged) && !disabled
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured && !powerdown)
 		DownSounds: gpowerdn.wav
@@ -2051,6 +2077,12 @@ gla_blackmarket:  # stock StructureArmor
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+	WithSpriteBody:
+		RequiresCondition: !fortupgrade
+	WithSpriteBody@fortified:
+		Name: fortified
+		Sequence: fortified-idle
+		RequiresCondition: fortupgrade
 
 gla_commandcenter:  # stock StructureArmorTough
 	Armor@gen:
@@ -2080,6 +2112,15 @@ gla_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 		LowPowerModifier: 160
 	ActorLostNotification:
 		Notification: GenZHSilent
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -2105,7 +2146,6 @@ gla_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 0
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXSmall
 	ProvidesPrerequisite@generals_menu_gla:
 		Prerequisite: generals_menu_gla
@@ -2120,6 +2160,15 @@ gla_barracks:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+	WithIdleOverlay@fortified_idletop:
+		Sequence: fortified-idle-top
+		RequiresCondition: (!build-incomplete) && fortupgrade
+	WithSpriteBody:
+		RequiresCondition: !fortupgrade
+	WithSpriteBody@fortified:
+		Name: fortified
+		Sequence: fortified-idle
+		RequiresCondition: fortupgrade
 
 gla_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-1579), radar off on brown-out (Player.cpp 3268)
 	GrantConditionOnPowerState@RADARLOWPOWER:
@@ -2145,6 +2194,15 @@ gla_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-1579
 		SelectTargetSpeechNotification: GenZHSilent
 	DetonateWeaponPower@ToxinAmbush:
 		SelectTargetSpeechNotification: GenZHSilent
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -2163,7 +2221,6 @@ gla_commandcenter:  # production slows on brown-out (ThingTemplate.cpp 1563-1579
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 100
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	RepairableBuilding:
 		RepairingNotification: GenZHSilent
@@ -2179,6 +2236,15 @@ gla_weaponsdealer:  # production slows on brown-out (ThingTemplate.cpp 1563-1579
 		LowPowerModifier: 160
 	ActorLostNotification:
 		Notification: GenZHSilent
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -2204,7 +2270,6 @@ gla_weaponsdealer:  # production slows on brown-out (ThingTemplate.cpp 1563-1579
 	InfiltrateForSupportPowerReset:
 		Types: SpyInfiltrate
 		PlayerExperience: 0
-		InfiltratedNotification: BaseAttack
 	Inherits@damagefx: ^GeneralsDamageFXMedium
 	RepairableBuilding:
 		RepairingNotification: GenZHSilent
@@ -2217,6 +2282,19 @@ gla_weaponsdealer:  # production slows on brown-out (ThingTemplate.cpp 1563-1579
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+	WithIdleOverlay@fortified_idletop:
+		Sequence: fortified-idle-top
+		RequiresCondition: (!build-incomplete) && fortupgrade
+	WithProductionDoorCycleOverlay@fortified_builddoor:
+		ZOffset: 1000
+		Sequence: fortified-build-door
+		RequiresCondition: fortupgrade
+	WithSpriteBody:
+		RequiresCondition: !fortupgrade
+	WithSpriteBody@fortified:
+		Name: fortified
+		Sequence: fortified-idle
+		RequiresCondition: fortupgrade
 
 gla_palace:
 	WithCargoSounds:
@@ -2226,6 +2304,12 @@ gla_palace:
 		Notification: GenZHSilent
 	ChangesHealth@ELITE:
 		RequiresCondition: (rank-elite && damaged) && !disabled
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -2243,16 +2327,28 @@ gla_palace:
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+	WithSpriteBody:
+		RequiresCondition: !fortupgrade
+	WithSpriteBody@fortified:
+		Name: fortified
+		Sequence: fortified-idle
+		RequiresCondition: fortupgrade
 
 gla_scudstorm:
 	InfiltrateForSupportPowerReset:
-		InfiltratedNotification: BaseAttack
 
 gla_supplystash:
 	InfiltrateForCash:
-		InfiltratedNotification: CreditsStolen
 	ActorLostNotification:
 		Notification: GenZHSilent
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: CreditsStolen
+		InfiltrationTypes: SpyInfiltrate, ThiefInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -2277,6 +2373,12 @@ gla_supplystash:
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+	WithSpriteBody:
+		RequiresCondition: !fortupgrade
+	WithSpriteBody@fortified:
+		Name: fortified
+		Sequence: fortified-idle
+		RequiresCondition: fortupgrade
 
 gla_scudstorm:
 	FireWarheadsOnDeath:
@@ -2295,6 +2397,15 @@ gla_scudstorm:
 		LocalYaw: 0, 100
 		RequiresCondition: gla_demolitiongeneral
 		FireDelay: 90
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+		InfiltratedNotification: BaseAttack
+		BossInfiltratedNotification: GenBossBuildingSabotaged
+		InfiltrationTypes: SpyInfiltrate
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured && !powerdown)
 		DownSounds: gpowerdn.wav
@@ -2327,3 +2438,31 @@ gla_scudstorm:
 gla_supplystash:
 	BotRoles:
 		Roles: refinery
+
+gla_barracks:
+	-CaptureNotification:
+
+gla_blackmarket:
+	-CaptureNotification:
+
+gla_commandcenter:
+	-CaptureNotification:
+	GrantExternalConditionPower@GPSScrambler:
+		-IncomingSound:
+
+gla_hole4x3:
+	-CaptureNotification:
+
+gla_palace:
+	-CaptureNotification:
+
+gla_scudstorm:
+	-CaptureNotification:
+	InfiltrateForSupportPowerReset:
+		-InfiltratedNotification:
+
+gla_supplystash:
+	-CaptureNotification:
+
+gla_weaponsdealer:
+	-CaptureNotification:

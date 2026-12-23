@@ -16,7 +16,7 @@ usa_cargoplane_carpet:
 		PauseOnCondition: !ammo
 		FacingTolerance: 8
 	Armament:
-		Weapon: usa_gecarpetbomb
+		Weapon: GeneralsCarpetBombUSA1223
 		LocalOffset: 300,300,340, 300,-300,340, -300,900,340, -300,-400,340, 300,0,340, -300,0,340
 		RequiresCondition: !china_nukegeneral
 	Armament@nuclear:
@@ -24,7 +24,7 @@ usa_cargoplane_carpet:
 		LocalOffset: 300,300,340, 300,-300,340, -300,900,340, -300,-400,340, 300,0,340, -300,0,340
 		RequiresCondition: china_nukegeneral
 	AmmoPool:
-		Ammo: 12
+		Ammo: 15
 	GrantConditionOnPrerequisite@china_nukegeneral:
 		Condition: china_nukegeneral
 		Prerequisites: china_nukegeneral
@@ -45,7 +45,7 @@ usa_jetb52:
 		PauseOnCondition: !ammo
 		FacingTolerance: 8
 	Armament:
-		Weapon: usa_gecarpetbomb
+		Weapon: GeneralsCarpetBombUSA1223
 		LocalOffset: 300,300,340, 300,-300,340, -300,900,340, -300,-400,340, 300,0,340, -300,0,340
 	AmmoPool:
 		Ammo: 18
@@ -369,7 +369,7 @@ usa_spectregunship:
 		CruiseAltitude: 2060
 	AttackBomberCA:
 	Armament@Gattling:
-		Weapon: china_gattlingturret
+		Weapon: GeneralsSpectreGattling
 		LocalOffset: 0,-256,-128, 0,256,-128, 0,-256,128, 0,256,-128
 	Armament@Gattling2:
 		Weapon: usa_gunshipmg
@@ -2860,6 +2860,9 @@ usa_spectregunship:
 		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
 	ActorLostNotification:
 		Notification: GenUnitLost
+	AmbientSound@retailloop:
+		SoundFiles: vaurlo2a.wav, vaurlo2b.wav, vaurlo2c.wav
+		RequiresCondition: airborne
 	GeneralsCaptureSound:
 		CaptureTypes: vehicle
 		StartSounds: ihijweaa.aud
@@ -2967,6 +2970,21 @@ usa_comanche:  # stock ComancheArmor
 		UpSounds: gpowerup.wav
 		DownVolume: 1
 		UpVolume: 0.9
+	GeneralsEjectPilot@vet1:
+		PilotActor: usa_pilot
+		RequiresCondition: rank-veteran == 1
+		EjectOnGround: false
+		Voice: Eject
+	GeneralsEjectPilot@vet2:
+		PilotActor: usa_pilot_lvl2
+		RequiresCondition: rank-veteran == 2
+		EjectOnGround: false
+		Voice: Eject
+	GeneralsEjectPilot@vet3:
+		PilotActor: usa_pilot_lvl3
+		RequiresCondition: rank-veteran == 3
+		EjectOnGround: false
+		Voice: Eject
 	GrantConditionOnDamageState@retailclank:
 		Condition: generals-reallydamaged
 		ValidDamageStates: Critical

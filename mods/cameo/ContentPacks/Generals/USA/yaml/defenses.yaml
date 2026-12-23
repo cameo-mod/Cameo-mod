@@ -210,6 +210,7 @@ usa_firebase:
 	Armament:
 		Weapon: usa_firebaseobus
 		LocalOffset: 957, 0, 851
+		MuzzleSequence: muzzle-howitzer
 	WithSpriteTurret:
 	WithCargoPipsDecoration:
 		Position: BottomLeft
@@ -285,9 +286,6 @@ usa_patriotdefensesystem:	# the Generals-lobby Patriot Battery at retail numbers
 		Type: GenBaseDefenseArmor_Heavy
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 	ChangesHealth@ELITE:
 		RequiresCondition: (rank-elite && damaged) && !disabled
 	ChangesHealth@baserepair:
@@ -305,6 +303,12 @@ usa_patriotdefensesystem:	# the Generals-lobby Patriot Battery at retail numbers
 		EmptyWeapon: generals_retaildeath_fx_structuretinydeath
 		Type: CenterPosition
 	GeneralsAssistedTargeting:
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -406,9 +410,6 @@ usa_lazrpatriotdefensesystem:	# lazr i: the Laser General's own Patriot Battery 
 		Type: GenBaseDefenseArmor_Heavy
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 	ChangesHealth@ELITE:
 		RequiresCondition: (rank-elite && damaged) && !disabled
 	ChangesHealth@baserepair:
@@ -426,6 +427,12 @@ usa_lazrpatriotdefensesystem:	# lazr i: the Laser General's own Patriot Battery 
 		EmptyWeapon: generals_retaildeath_fx_structuretinydeath
 		Type: CenterPosition
 	GeneralsAssistedTargeting:
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -483,30 +490,18 @@ a77base_patriotdefensesystem:
 usa_emppatriot:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 usa_firebase:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 usa_firebase_e1:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 usa_firebase_e3:
 	CaptureManager:
 		BeingCapturedNotification: GenBuildingBeingCaptured
-	CaptureNotification:
-		LoseNotification: GenOurBuildingCaptured
-		Notification: GenZHSilent
 
 usa_firebase:
 	Buildable:
@@ -785,6 +780,12 @@ usa_firebase:  # stock FireBaseArmor
 		StartIfBelow: 100
 		DamageCooldown: 90
 		RequiresCondition: !disabled && !build-incomplete
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -810,6 +811,7 @@ usa_firebase:  # stock FireBaseArmor
 	WithCargoSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+	WithMuzzleOverlay:
 
 usa_firebase_e1:  # stock FireBaseArmor
 	Armor@gen:
@@ -831,6 +833,12 @@ usa_firebase_e1:  # stock FireBaseArmor
 		RequiresCondition: !disabled && !build-incomplete
 	DetectCloaked:
 		RequiresCondition: !disabled
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -881,6 +889,12 @@ usa_firebase_e3:  # stock FireBaseArmor
 		RequiresCondition: !disabled && !build-incomplete
 	DetectCloaked:
 		RequiresCondition: !disabled
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -985,6 +999,12 @@ usa_emppatriot:
 		DamageCooldown: 90
 		RequiresCondition: !disabled && !build-incomplete
 	GeneralsAssistedTargeting:
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
 	GeneralsDisabledSound:
 		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
 		DownSounds: gpowerdn.wav
@@ -1006,3 +1026,15 @@ usa_emppatriot:
 	VoiceOnBuildComplete:
 		RequiresCondition: build-incomplete
 		Sounds: vdoucoa.aud, vdoucob.aud, vdoucoc.aud
+
+usa_emppatriot:
+	-CaptureNotification:
+
+usa_firebase:
+	-CaptureNotification:
+
+usa_lazrpatriotdefensesystem:
+	-CaptureNotification:
+
+usa_patriotdefensesystem:
+	-CaptureNotification:

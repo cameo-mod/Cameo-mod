@@ -6,6 +6,7 @@ usa_missile:
 	BallisticMissile:
 		LaunchAngle: 120
 		Speed: 120
+		AirborneCondition: airborne
 		#LaunchSounds: vbooat1a.wav
 	LeavesTrails:
 		Image: smokey
@@ -125,6 +126,8 @@ Player:
 		Factions: usaair, glacamo, chinatnk, chinaatom, usa, china, gla
 	DamageNotifier:
 		InvalidTargets: GeneralsNoBaseAlarm
+	GeneralsAnnouncerIntervals:
+		Factions: usa, usasuper, usalsr, usaair, china, chinainf, chinatnk, chinaatom, gla, glatoxin, glademo, glacamo, leang
 	GeneralsCashBounty:
 		Levels:
 			gla_promotion_cashbounty1: 5
@@ -1828,6 +1831,10 @@ usa_b3carpetbomber:
 		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
 	FireWarheadsOnDeath@2:
 		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	Armament:
+		Weapon: GeneralsCarpetBombUSA1223
+	AmmoPool:
+		Ammo: 15
 
 usa_jetb3_husk:
 	Inherits: usa_stealthfighter_husk
@@ -1853,3 +1860,6 @@ usa_promotion_airfcarpetbombing:
 		Image: usaairfcarpeticon
 	ProvidesPrerequisite:
 		Prerequisite: usa_promotion_airfcarpetbombing
+
+usa_missile:
+	-BallisticMissileCA:

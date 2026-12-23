@@ -203,15 +203,15 @@ gla_angrymobmolotov:
 		ValidTargets: Ground, Water
 
 gla_workerhealbuilding:
-	ReloadDelay: 20
+	ReloadDelay: 15
 	Range: 1536
 	ValidTargets: Repairing, ivanattached
 	Projectile: Bullet
 		Image: 120MM
 		Speed: 999
-	Warhead@1Dam: SpreadDamage
+	Warhead@1Dam: HealthPercentageDamage
 		Spread: 213
-		Damage: -2500
+		Damage: -1
 		ValidRelationships: Ally
 		DebugOverlayColor: 00FF00
 	Warhead@2Defuse: DetachDelayedWeapon
@@ -3023,11 +3023,17 @@ gla_scudpower2_genwh:
 	Inherits: gla_scud_power2
 	Warhead@Glow: GeneralsGlowImpact
 	Report: vtomweaa.wav
+	StartBurstReport: bneutlau.wav
+	Warhead@Effect:
+		-ImpactSounds:
 
 gla_scudpower3_genwh:
 	Inherits: gla_scud_power3
 	Warhead@Glow: GeneralsGlowImpact
 	Report: vtomweaa.wav
+	StartBurstReport: bneutlau.wav
+	Warhead@Effect:
+		-ImpactSounds:
 
 gla_scudpower_gen:
 	Warhead@Glow: GeneralsGlowImpact
@@ -3158,6 +3164,7 @@ gla_terroristexplosive2_genwh:
 gla_toxinbomb_genwh:
 	Inherits: GLToxinBomb
 	Warhead@Glow: GeneralsGlowImpact
+	Report: vdaiweaa.wav
 	Warhead@1Dam:
 		Damage: 24000
 		Range: 0, 3413, 3413
@@ -3213,6 +3220,7 @@ gla_toxinbomb_genwh:
 gla_toxinbombblue_genwh:
 	Inherits: GLToxinBombBlue
 	Warhead@Glow: GeneralsGlowImpact
+	Report: vdaiweaa.wav
 	Warhead@1Dam:
 		Damage: 24000
 		Range: 0, 3413, 3413
@@ -3268,6 +3276,7 @@ gla_toxinbombblue_genwh:
 gla_toxinbombpurple_genwh:
 	Inherits: GLToxinBombPurple
 	Warhead@Glow: GeneralsGlowImpact
+	Report: vdaiweaa.wav
 	Warhead@1Dam:
 		Damage: 24000
 		Range: 0, 3413, 3413
@@ -4651,6 +4660,9 @@ gla_scudpower_gen:
 			GenStructureArmorTough_Wood: 80
 			GenStructureArmor_Wood: 100
 	Report: vtomweaa.wav
+	StartBurstReport: bneutlau.wav
+	Warhead@Effect:
+		-ImpactSounds:
 
 gla_scorpionmissiletoxin:
 	ReloadDelay: 450
@@ -6399,6 +6411,8 @@ GLSneakAttackTunnel:
 			GenTruckArmor_Heavy: 0
 			GenTruckArmor_Light: 0
 			GenTruckArmor_Medium: 0
+	Warhead@retailuse: CreateEffect
+		ImpactSounds: ssneakat.wav
 
 GLSneakAttackTunnelDummy:
 	Inherits: gla_tunnel_weapon

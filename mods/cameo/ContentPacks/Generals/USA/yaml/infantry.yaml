@@ -27,8 +27,9 @@ usa_ranger:
 	AutoTarget:
 		ScanRadius: 4
 	Armament@PRIMARY:
-		LocalOffset: 256,43,341
+		LocalOffset: 219, -69, 281
 		Weapon: usa_rangermg
+		MuzzleSequence: field-muzzle
 		RequiresCondition: !ranger-flashbang
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -179,8 +180,9 @@ usa_pathfinder:
 	AutoTarget:
 		ScanRadius: 4
 	Armament@PRIMARY:
-		LocalOffset: 256,43,341
+		LocalOffset: 158, -31, 345
 		Weapon: generals_genawp
+		MuzzleSequence: field-muzzle
 	Armament@GARRISONED:
 		Name: garrisoned
 		Weapon: usa_genawpg
@@ -257,9 +259,10 @@ usa_colonelburton:
 	AutoTarget:
 		ScanRadius: 8
 	Armament@PRIMARY:
-		LocalOffset: 256,43,341
+		LocalOffset: 192, 71, 423
 		Weapon: usa_burtonmg
 		RequiresCondition: !deployed
+		MuzzleSequence: field-muzzle
 	Armament@MELEE:
 		Weapon: usa_burtonknife
 		RequiresCondition: deployed
@@ -338,9 +341,10 @@ usa_colonelburton_bot:
 	Buildable:
 		Prerequisites: usa_strategycenter, ~botplayer
 	Armament@PRIMARY:
-		LocalOffset: 256,43,341
+		LocalOffset: 192, 71, 423
 		Weapon: usa_burtonmg_ai
 		-RequiresCondition:
+		MuzzleSequence: field-muzzle
 	Armament@c4:
 		-RequiresCondition:
 		Voice: PlantCharge
@@ -1779,6 +1783,9 @@ usa_halo_comingsoon:
 		Scale: 0.271
 	ActorLostNotification:
 		Notification: GenUnitLost
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 158, -31, 345
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -1809,6 +1816,7 @@ usa_halo_comingsoon:
 			RadiationDeath: 6
 			ContaminatorMutate: 1
 			QuestionMutate: 1
+	WithMuzzleOverlay:
 
 usa_lodestar_comingsoon:
 	WithDecoration@PROPAGANDAHEAL:
@@ -1823,6 +1831,9 @@ usa_lodestar_comingsoon:
 		Scale: 0.271
 	ActorLostNotification:
 		Notification: GenUnitLost
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 158, -31, 345
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -1853,6 +1864,7 @@ usa_lodestar_comingsoon:
 			RadiationDeath: 6
 			ContaminatorMutate: 1
 			QuestionMutate: 1
+	WithMuzzleOverlay:
 
 usa_missiledefender:
 	WithDecoration@PROPAGANDAHEAL:
@@ -1939,6 +1951,9 @@ usa_rainmaker_comingsoon:
 		Scale: 0.271
 	ActorLostNotification:
 		Notification: GenUnitLost
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 158, -31, 345
 	GeneralsTunnelSounds:
 		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
 		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
@@ -1969,6 +1984,7 @@ usa_rainmaker_comingsoon:
 			RadiationDeath: 6
 			ContaminatorMutate: 1
 			QuestionMutate: 1
+	WithMuzzleOverlay:
 
 usa_ranger:
 	WithDecoration@PROPAGANDAHEAL:
@@ -2472,6 +2488,7 @@ usa_colonelburton:
 			RadiationDeath: 6
 			ContaminatorMutate: 1
 			QuestionMutate: 1
+	WithMuzzleOverlay:
 
 usa_colonelburton_bot:
 	DeathSounds@NORMAL:
@@ -2529,6 +2546,7 @@ usa_colonelburton_bot:
 			RadiationDeath: 6
 			ContaminatorMutate: 1
 			QuestionMutate: 1
+	WithMuzzleOverlay:
 
 usa_pathfinder:
 	DeathSounds@NORMAL:
@@ -2579,6 +2597,7 @@ usa_pathfinder:
 			RadiationDeath: 6
 			ContaminatorMutate: 1
 			QuestionMutate: 1
+	WithMuzzleOverlay:
 
 usa_ranger:
 	DeathSounds@NORMAL:

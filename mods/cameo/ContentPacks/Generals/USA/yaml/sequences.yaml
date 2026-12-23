@@ -651,19 +651,19 @@ usa_supplydropzone:
 	icon:
 		Filename: usadropzoneicon.shp
 	idle-anim2:
-		Offset: 0,-6
-		Scale: 1.25
-		Filename: usadropzonesmoke.shp
-		Start: 49
-		Length: 42
-		Tick: 120
+		Offset: -4.25, -30.56
+		Scale: 1
+		Filename: generals_dropzone_smoke.png
+		Start: 0
+		Length: 45
+		Tick: 67
 	damaged-idle-anim2:
-		Offset: 0,-6
-		Scale: 1.25
-		Filename: usadropzonesmoke.shp
-		Start: 49
-		Length: 42
-		Tick: 120
+		Offset: -4.25, -30.56
+		Scale: 1
+		Filename: generals_dropzone_smoke.png
+		Start: 0
+		Length: 45
+		Tick: 67
 
 usa_supplycenter:
 	Defaults:
@@ -2815,23 +2815,25 @@ usa_colonelburton:
 		Stride: 6
 	damaged-shoot:
 		Filename: usa_colonelburton_shoot.png
-		Length: 4
+		Length: 6
 		Facings: 8
 		Offset: 0,-5
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 6
 		Tick: 130
+		Frames: 0, 1, 2, 3, 3, 3, 4, 5, 6, 7, 7, 7, 8, 9, 10, 11, 11, 11, 12, 13, 14, 15, 15, 15, 16, 17, 18, 19, 19, 19, 20, 21, 22, 23, 23, 23, 24, 25, 26, 27, 27, 27, 28, 29, 30, 31, 31, 31
 	damaged-shoot-injured:
 		Filename: usa_colonelburton_shoot_injured.png
-		Length: 4
+		Length: 18
 		Facings: 8
 		Offset: 0,-5
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 18
+		Frames: 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16, 17, 18, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 21, 22, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 24, 25, 26, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 28, 29, 30, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
 	damaged-sitdown:
 		Filename: usa_colonelburton_sitdown.png
 		Length: 4
@@ -2978,23 +2980,25 @@ usa_colonelburton:
 		Stride: 6
 	shoot:
 		Filename: usa_colonelburton_shoot.png
-		Length: 4
+		Length: 6
 		Facings: 8
 		Offset: 0,-5
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 6
 		Tick: 130
+		Frames: 0, 1, 2, 3, 3, 3, 4, 5, 6, 7, 7, 7, 8, 9, 10, 11, 11, 11, 12, 13, 14, 15, 15, 15, 16, 17, 18, 19, 19, 19, 20, 21, 22, 23, 23, 23, 24, 25, 26, 27, 27, 27, 28, 29, 30, 31, 31, 31
 	shoot-injured:
 		Filename: usa_colonelburton_shoot_injured.png
-		Length: 4
+		Length: 18
 		Facings: 8
 		Offset: 0,-5
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 18
+		Frames: 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16, 17, 18, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 21, 22, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 24, 25, 26, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 28, 29, 30, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
 	sitdown:
 		Filename: usa_colonelburton_sitdown.png
 		Length: 4
@@ -3874,14 +3878,15 @@ usa_pathfinder:
 		Tick: 100
 	damaged-prone-shoot:
 		Filename: usa_pathfinder_shoot.png
-		Length: 4
+		Length: 20
 		Facings: 8
 		Offset: 0,-6
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 20
 		Tick: 130
+		Frames: 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16, 17, 18, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 21, 22, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 24, 25, 26, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 28, 29, 30, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
 	damaged-prone-stand:
 		Filename: usa_pathfinder.png
 		Facings: 8
@@ -3912,14 +3917,15 @@ usa_pathfinder:
 		Tick: 100
 	damaged-shoot:
 		Filename: usa_pathfinder_shoot.png
-		Length: 4
+		Length: 20
 		Facings: 8
 		Offset: 0,-6
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 20
 		Tick: 130
+		Frames: 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16, 17, 18, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 21, 22, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 24, 25, 26, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 28, 29, 30, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
 	damaged-stand:
 		Filename: usa_pathfinder.png
 		Facings: 8
@@ -4057,14 +4063,15 @@ usa_pathfinder:
 		Tick: 100
 	prone-shoot:
 		Filename: usa_pathfinder_shoot.png
-		Length: 4
+		Length: 20
 		Facings: 8
 		Offset: 0,-6
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 20
 		Tick: 130
+		Frames: 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16, 17, 18, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 21, 22, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 24, 25, 26, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 28, 29, 30, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
 	prone-stand:
 		Filename: usa_pathfinder.png
 		Facings: 8
@@ -4095,14 +4102,15 @@ usa_pathfinder:
 		Tick: 100
 	shoot:
 		Filename: usa_pathfinder_shoot.png
-		Length: 4
+		Length: 20
 		Facings: 8
 		Offset: 0,-6
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 20
 		Tick: 130
+		Frames: 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16, 17, 18, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 21, 22, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 24, 25, 26, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 28, 29, 30, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
 	stand:
 		Filename: usa_pathfinder.png
 		Facings: 8
@@ -4506,23 +4514,23 @@ usa_ranger:
 		Stride: 6
 	damaged-shoot:
 		Filename: usa_ranger_shoot.png
-		Length: 4
+		Length: 8
 		Facings: 8
 		Offset: 0,-7
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 8
 		Tick: 130
 	damaged-shoot-injured:
 		Filename: usa_ranger_shoot_injured.png
-		Length: 4
+		Length: 24
 		Facings: 8
 		Offset: 0,-7
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 24
 	damaged-stand:
 		Filename: usa_ranger.png
 		Facings: 8
@@ -4660,23 +4668,23 @@ usa_ranger:
 		Stride: 6
 	shoot:
 		Filename: usa_ranger_shoot.png
-		Length: 4
+		Length: 8
 		Facings: 8
 		Offset: 0,-7
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 8
 		Tick: 130
 	shoot-injured:
 		Filename: usa_ranger_shoot_injured.png
-		Length: 4
+		Length: 24
 		Facings: 8
 		Offset: 0,-7
 		Scale: 1
 		Start: 0
 		ShadowStart: -1
-		Stride: 4
+		Stride: 24
 	stand:
 		Filename: usa_ranger.png
 		Facings: 8
@@ -4939,11 +4947,11 @@ usa_tomahawk:
 		ShadowStart: -1
 		Stride: 1
 	damaged-turret-reload:
-		Filename: usa_tomahawk_turret_reload.png
+		Filename: usa_tomahawk_damaged_turret_reload.png
 		Facings: 32
-		UseClassicFacings: True
-		Offset: 0,-11.2185
-		Scale: 0.9805
+		UseClassicFacings: False
+		Offset: 0.0000, -15.8000
+		Scale: 1
 		Length: 1
 		Start: 0
 		ShadowStart: -1
@@ -4971,9 +4979,9 @@ usa_tomahawk:
 	turret-reload:
 		Filename: usa_tomahawk_turret_reload.png
 		Facings: 32
-		UseClassicFacings: True
-		Offset: 0,-11.2185
-		Scale: 0.9805
+		UseClassicFacings: False
+		Offset: 0.0000, -15.8000
+		Scale: 1
 		Length: 1
 		Start: 0
 		ShadowStart: -1
@@ -7233,8 +7241,10 @@ usa_ranger:
 		Offset: 0.0000,-6.0000
 	damaged-shoot:
 		Offset: 0.0000,-6.0000
+		Frames: 0, 1, 2, 3, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 11, 11, 12, 13, 14, 15, 15, 15, 15, 15, 16, 17, 18, 19, 19, 19, 19, 19, 20, 21, 22, 23, 23, 23, 23, 23, 24, 25, 26, 27, 27, 27, 27, 27, 28, 29, 30, 31, 31, 31, 31, 31
 	damaged-shoot-injured:
 		Offset: 0.0000,-6.0000
+		Frames: 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16, 17, 18, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 21, 22, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 24, 25, 26, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 28, 29, 30, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
 	damaged-stand:
 		Offset: 0.0000,-6.0000
 	damaged-stand-injured:
@@ -7265,8 +7275,10 @@ usa_ranger:
 		Offset: 0.0000,-6.0000
 	shoot:
 		Offset: 0.0000,-6.0000
+		Frames: 0, 1, 2, 3, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 11, 11, 12, 13, 14, 15, 15, 15, 15, 15, 16, 17, 18, 19, 19, 19, 19, 19, 20, 21, 22, 23, 23, 23, 23, 23, 24, 25, 26, 27, 27, 27, 27, 27, 28, 29, 30, 31, 31, 31, 31, 31
 	shoot-injured:
 		Offset: 0.0000,-6.0000
+		Frames: 0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 12, 13, 14, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16, 17, 18, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 20, 21, 22, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 23, 24, 25, 26, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 27, 28, 29, 30, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31
 	stand:
 		Offset: 0.0000,-6.0000
 	stand-injured:
@@ -7822,6 +7834,12 @@ usa_colonelburton:
 		Length: 1
 		Start: 0
 		Facings: 1
+	field-muzzle:
+		Filename: minigun.shp
+		Length: 1
+		Stride: 6
+		Facings: 8
+		Scale: 0.55
 
 usa_comanche:
 	icon:
@@ -7855,6 +7873,9 @@ usa_firebase:
 		Offset: -0.9846, -9.8452
 		Scale: 0.9779
 		Length: 1
+	muzzle-howitzer:
+		Filename: gunfire2.shp
+		Length: 5
 
 usa_humvee:
 	icon:
@@ -7914,6 +7935,12 @@ usa_pathfinder:
 		Length: 1
 		Start: 0
 		Facings: 1
+	field-muzzle:
+		Filename: minigun.shp
+		Length: 1
+		Stride: 6
+		Facings: 8
+		Scale: 0.55
 
 usa_patriotdefensesystem:
 	icon:
@@ -7955,6 +7982,12 @@ usa_ranger:
 		ShadowStart: -1
 		Stride: 24
 		Tick: 242
+	field-muzzle:
+		Filename: minigun.shp
+		Length: 1
+		Stride: 6
+		Facings: 8
+		Scale: 0.55
 	rappel:
 		Filename: usa_ranger_rappel.png
 		Length: 12
@@ -8218,6 +8251,38 @@ china_jetcarpetbomber_husk:
 		Start: 0
 		Stride: 1
 		ShadowStart: -1
+
+generals_aurorabomb:
+	idle:
+		Filename: generals_aurorabomb.png
+		Facings: 32
+		UseClassicFacings: False
+		Length: 1
+		Start: 0
+
+generals_raptormissile:
+	idle:
+		Filename: generals_raptormissile.png
+		Facings: 32
+		UseClassicFacings: False
+		Length: 1
+		Start: 0
+
+generals_stealthmissile:
+	idle:
+		Filename: generals_stealthmissile.png
+		Facings: 32
+		UseClassicFacings: False
+		Length: 1
+		Start: 0
+
+generals_tomahawkmissile:
+	idle:
+		Filename: generals_tomahawkmissile.png
+		Facings: 32
+		UseClassicFacings: False
+		Length: 1
+		Start: 0
 
 usa_jetb3_husk:
 	idle:
