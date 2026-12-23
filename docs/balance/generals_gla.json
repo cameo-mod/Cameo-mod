@@ -25,6 +25,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/aircraft.yaml#GeneralsHealth.HP",
+     "v": "150000"
+    },
     "name": "actor_gla_cargoplane_paradrop.name",
     "shield_flat": {
      "src": "inherited",
@@ -191,6 +195,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/aircraft.yaml#GeneralsHealth.HP",
+     "v": "120000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -253,6 +261,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "120000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -300,6 +312,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "inherited",
+     "v": "45000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -342,6 +358,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "120000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -390,6 +410,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "inherited",
+     "v": "45000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -432,6 +456,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "600000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -479,6 +507,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "inherited",
+     "v": "45000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -517,6 +549,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "inherited",
+     "v": "45000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -557,6 +593,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "inherited",
+     "v": "45000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -596,6 +636,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "inherited",
+     "v": "45000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -634,6 +678,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "45000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -686,6 +734,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "360000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -732,6 +784,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "inherited",
+     "v": "45000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -922,6 +978,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "480000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -971,6 +1031,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "inherited",
+     "v": "45000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -1009,6 +1073,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "inherited",
+     "v": "45000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1052,6 +1120,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "240000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1100,6 +1172,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "inherited",
+     "v": "45000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -1138,6 +1214,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "inherited",
+     "v": "45000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1181,6 +1261,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "240000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1228,6 +1312,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "inherited",
+     "v": "45000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1290,6 +1378,10 @@
      "subtype": "Defense",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/defenses.yaml#GeneralsHealth.HP",
+     "v": "12000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1359,6 +1451,10 @@
      "subtype": "Defense",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/defenses.yaml#GeneralsHealth.HP",
+     "v": "120000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1442,6 +1538,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "128000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -1520,6 +1620,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "121000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -1582,6 +1686,10 @@
      "subtype": "Infantry",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "100"
     },
     "name": "actor_gla_angrymob.name",
     "prerequisites": [
@@ -1746,6 +1854,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "inherited",
+     "v": "5000"
+    },
     "name": "template_defaultangrymob.name",
     "resolved_firepower_modifiers": [
      {
@@ -1902,6 +2014,10 @@
      "subtype": "ScoutInfantry",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "inherited",
+     "v": "5000"
     },
     "name": "template_defaultangrymob.name",
     "resolved_firepower_modifiers": [
@@ -2090,6 +2206,10 @@
      "trait": "FirepowerMultiplier",
      "v": 1.25
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "7500"
+    },
     "name": "template_defaultangrymob.name",
     "resolved_firepower_modifiers": [
      {
@@ -2150,6 +2270,10 @@
      "subtype": "Infantry",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "12000"
     },
     "name": "actor_gla_hijacker.name",
     "prerequisites": [
@@ -2337,6 +2461,10 @@
      "trait": "FirepowerMultiplier@gla_upgrade_armorpiercingbullets",
      "v": 2.5
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "24000"
+    },
     "name": "actor_gla_jarmenkell.name",
     "prerequisites": [
      "barracks",
@@ -2516,6 +2644,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "inherited",
+     "v": "24000"
+    },
     "name": "actor_gla_miasma_comingsoon.name",
     "prerequisites": [
      "~gla_side",
@@ -2694,6 +2826,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "inherited",
+     "v": "24000"
+    },
     "name": "actor_gla_mirage_comingsoon.name",
     "prerequisites": [
      "~gla_side",
@@ -2836,6 +2972,10 @@
      "subtype": "Infantry",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "14000"
     },
     "name": "actor_gla_rebel.name",
     "prerequisites": [
@@ -2990,6 +3130,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "12000"
+    },
     "name": "actor_gla_rpgtrooper.name",
     "prerequisites": [
      "barracks",
@@ -3045,6 +3189,10 @@
      "subtype": "Infantry",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "14400"
     },
     "name": "actor_gla_saboteur.name",
     "prerequisites": [
@@ -3157,6 +3305,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "6000"
+    },
     "name": "actor_gla_stingersite_soldier.name",
     "resolved_firepower_modifiers": [],
     "shield_flat": {
@@ -3215,6 +3367,10 @@
      "subtype": "Infantry",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "14400"
     },
     "name": "actor_gla_terrorist.name",
     "prerequisites": [
@@ -3394,6 +3550,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "inherited",
+     "v": "24000"
+    },
     "name": "actor_gla_tinker_comingsoon.name",
     "prerequisites": [
      "~gla_side",
@@ -3513,6 +3673,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "13000"
+    },
     "name": "actor_gla_toxinrebel.name",
     "prerequisites": [
      "barracks",
@@ -3587,6 +3751,10 @@
      "subtype": "Infantry",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "12000"
     },
     "name": "actor_gla_worker.name",
     "prerequisites": [
@@ -3673,6 +3841,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "120000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -3741,6 +3913,10 @@
      "subtype": "Misc",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "120000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -4974,6 +5150,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "48000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -5045,6 +5225,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "48000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5119,6 +5303,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "48000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -5191,6 +5379,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "48000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5271,6 +5463,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "26400"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5378,6 +5574,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "25000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -5482,6 +5682,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "29000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5589,6 +5793,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "29000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -5693,6 +5901,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "33000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6040,6 +6252,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "136000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -6366,6 +6582,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "63000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -6433,6 +6653,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "25000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -6499,6 +6723,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "inherited",
+     "v": "25000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6664,6 +6892,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "36000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -6723,6 +6955,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "24000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6945,6 +7181,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "31000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7262,6 +7502,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "56000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -7343,6 +7587,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "21600"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7428,6 +7676,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "21600"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7518,6 +7770,10 @@
      "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#FirepowerMultiplier@scrapdmg2.Modifier",
      "trait": "FirepowerMultiplier@scrapdmg2",
      "v": 1.25
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/GLA/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "21600"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7678,6 +7934,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "19000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7911,6 +8171,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "71000"
     },
     "integrity_pct": {
      "src": "inherited",

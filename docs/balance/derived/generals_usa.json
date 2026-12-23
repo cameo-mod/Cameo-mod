@@ -52,7 +52,10 @@
       "slot": "Armament@BOMBS",
       "weapon": "usa_a10miss"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 150000.0
    },
    "usa_aurora": {
     "armaments": [
@@ -84,8 +87,8 @@
       "damage_total": 48000.0,
       "eff_reload": 5.0,
       "effective_damage": 198786.36,
-      "effective_dps": 33414.49,
-      "effective_per_shot": 167072.43,
+      "effective_dps": 33414.51,
+      "effective_per_shot": 167072.56,
       "factor_deadzone": 1.0,
       "factor_range": 1.1972,
       "factor_targets": 0.95,
@@ -103,6 +106,9 @@
       "weapon": "usa_missileaurora"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 9600.0,
     "tier_chain_cost": 12640.0,
     "tier_multiplier": 0.7243
    },
@@ -136,8 +142,8 @@
       "damage_total": 48000.0,
       "eff_reload": 5.0,
       "effective_damage": 198786.36,
-      "effective_dps": 33414.49,
-      "effective_per_shot": 167072.43,
+      "effective_dps": 33414.51,
+      "effective_per_shot": 167072.56,
       "factor_deadzone": 1.0,
       "factor_range": 1.1972,
       "factor_targets": 0.95,
@@ -159,8 +165,16 @@
       "weapon": "usa_missileaurora2"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 9600.0,
     "tier_chain_cost": 12640.0,
     "tier_multiplier": 0.7243
+   },
+   "usa_b52bomber_b52": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 150000.0
    },
    "usa_battledrone": {
     "armaments": [
@@ -210,7 +224,15 @@
       "slot": "Armament@PRIMARY",
       "weapon": "usa_battledronemg"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 9000.0
+   },
+   "usa_cargoplane": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 150000.0
    },
    "usa_cargoplane_carpet": {
     "armaments": [
@@ -246,8 +268,8 @@
       "damage_total": 18000.0,
       "eff_reload": 3.0,
       "effective_damage": 45331.86,
-      "effective_dps": 12657.68,
-      "effective_per_shot": 37973.03,
+      "effective_dps": 12657.67,
+      "effective_per_shot": 37973.01,
       "factor_deadzone": 1.0,
       "factor_range": 0.9289,
       "factor_targets": 1.0,
@@ -268,7 +290,10 @@
       "slot": "Armament@nuclear",
       "weapon": "usa_gecarpetnuke"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 150000.0
    },
    "usa_cargoplane_emp": {
     "armaments": [
@@ -299,7 +324,10 @@
       "slot": "Armament",
       "weapon": "china_emp_bomb"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 150000.0
    },
    "usa_cargoplane_fuelbomb": {
     "armaments": [
@@ -359,7 +387,10 @@
       "slot": "Armament@2",
       "weapon": "usa_motherbomb"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 150000.0
    },
    "usa_cargoplane_leaflet": {
     "armaments": [
@@ -371,7 +402,15 @@
       "slot": "Armament",
       "weapon": "usa_leaflet"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 150000.0
+   },
+   "usa_cargoplane_minebomb": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 150000.0
    },
    "usa_comanche": {
     "armaments": [
@@ -404,7 +443,7 @@
       "eff_reload": 1014.0,
       "effective_damage": 7913.79,
       "effective_dps": 150.55,
-      "effective_per_shot": 7632.65,
+      "effective_per_shot": 7632.66,
       "factor_deadzone": 1.0,
       "factor_range": 1.0481,
       "factor_targets": 0.95,
@@ -427,7 +466,7 @@
       "eff_reload": 495.0,
       "effective_damage": 14491.84,
       "effective_dps": 96.08,
-      "effective_per_shot": 11889.31,
+      "effective_per_shot": 11889.3,
       "factor_deadzone": 1.0,
       "factor_range": 1.0481,
       "factor_targets": 0.95,
@@ -449,6 +488,9 @@
       "weapon": "USAComancheATMissile"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 26400.0,
     "tier_chain_cost": 10140.0,
     "tier_multiplier": 0.928
    },
@@ -501,7 +543,10 @@
       "slot": "Armament@PRIMARY",
       "weapon": "usa_hellfiremissile"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 9000.0
    },
    "usa_jetb3": {
     "armaments": [
@@ -533,7 +578,10 @@
       "slot": "Armament",
       "weapon": "usa_motherbomb"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0
    },
    "usa_jetb52": {
     "armaments": [
@@ -564,7 +612,10 @@
       "slot": "Armament",
       "weapon": "GeneralsCarpetBombUSA1223"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0
    },
    "usa_kingraptor": {
     "armaments": [
@@ -598,7 +649,7 @@
       "eff_reload": 4.0,
       "effective_damage": 12150.08,
       "effective_dps": 1254.92,
-      "effective_per_shot": 5019.68,
+      "effective_per_shot": 5019.67,
       "factor_deadzone": 0.9023,
       "factor_range": 1.1078,
       "factor_targets": 0.55,
@@ -639,6 +690,9 @@
       "weapon": "PDLaser"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 12000.0,
     "tier_chain_cost": 10140.0,
     "tier_multiplier": 0.928
    },
@@ -674,7 +728,7 @@
       "eff_reload": 4.0,
       "effective_damage": 12150.08,
       "effective_dps": 1254.92,
-      "effective_per_shot": 5019.68,
+      "effective_per_shot": 5019.67,
       "factor_deadzone": 0.9023,
       "factor_range": 1.1078,
       "factor_targets": 0.55,
@@ -692,6 +746,9 @@
       "weapon": "usa_raptormissile_aa"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 19000.0,
     "tier_chain_cost": 10140.0,
     "tier_multiplier": 0.928
    },
@@ -727,7 +784,7 @@
       "eff_reload": 4.0,
       "effective_damage": 12150.08,
       "effective_dps": 1254.92,
-      "effective_per_shot": 5019.68,
+      "effective_per_shot": 5019.67,
       "factor_deadzone": 0.9023,
       "factor_range": 1.1078,
       "factor_targets": 0.55,
@@ -744,7 +801,10 @@
       "slot": "Armament@AA",
       "weapon": "usa_raptormissile_aa"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 16000.0
    },
    "usa_scoutdrone": {
     "armaments": [
@@ -771,7 +831,10 @@
       "slot": "Armament@pointdefense",
       "weapon": "PDLaser"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 9000.0
    },
    "usa_spectregunship": {
     "armaments": [
@@ -826,8 +889,8 @@
       "damage_total": 10500.0,
       "eff_reload": 70.0,
       "effective_damage": 28749.85,
-      "effective_dps": 766.44,
-      "effective_per_shot": 13412.63,
+      "effective_dps": 766.43,
+      "effective_per_shot": 13412.6,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 1.0,
@@ -867,7 +930,15 @@
       "slot": "Armament@PRIMARY",
       "weapon": "usa_gunshipmg"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 500000.0
+   },
+   "usa_spydrone": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 10000.0
    },
    "usa_stealthfighter": {
     "armaments": [
@@ -941,6 +1012,9 @@
       "weapon": "usa_bunkerbuster"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 14400.0,
     "tier_chain_cost": 10140.0,
     "tier_multiplier": 0.928
    },
@@ -1016,24 +1090,44 @@
       "weapon": "usa_bunkerbuster"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 14400.0,
     "tier_chain_cost": 10140.0,
     "tier_multiplier": 0.928
    }
   },
   "buildings": {
    "usa_airfield": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 180000.0,
     "tier_chain_cost": 8640.0,
     "tier_multiplier": 1.0
    },
    "usa_barracks": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 4030.0,
     "tier_multiplier": 1.0
    },
    "usa_coldfusionreactor": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 96000.0,
     "tier_chain_cost": 3500.0,
     "tier_multiplier": 1.0
    },
+   "usa_commandcenter": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 600000.0
+   },
    "usa_particlecannon": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 480000.0,
     "tier_chain_cost": 11140.0,
     "tier_multiplier": 0.8342
    },
@@ -1063,18 +1157,30 @@
       "weapon": "usa_strategycenterobus"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 180000.0,
     "tier_chain_cost": 8640.0,
     "tier_multiplier": 1.0
    },
    "usa_supplycenter": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 240000.0,
     "tier_chain_cost": 4030.0,
     "tier_multiplier": 1.0
    },
    "usa_supplydropzone": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 11140.0,
     "tier_multiplier": 0.8342
    },
    "usa_warfactory": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 240000.0,
     "tier_chain_cost": 5970.0,
     "tier_multiplier": 1.0
    }
@@ -1087,8 +1193,8 @@
       "damage_total": 3600.0,
       "eff_reload": 84.0,
       "effective_damage": 6532.39,
-      "effective_dps": 288.1,
-      "effective_per_shot": 6050.2,
+      "effective_dps": 288.11,
+      "effective_per_shot": 6050.21,
       "factor_deadzone": 1.0,
       "factor_range": 1.091,
       "factor_targets": 0.95,
@@ -1128,7 +1234,10 @@
       "slot": "Armament@AA",
       "weapon": "usa_patriotmissaa"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 58000.0
    },
    "usa_emppatriot": {
     "armaments": [
@@ -1138,7 +1247,7 @@
       "eff_reload": 84.0,
       "effective_damage": 5446.74,
       "effective_dps": 265.23,
-      "effective_per_shot": 5569.86,
+      "effective_per_shot": 5569.87,
       "factor_deadzone": 1.0,
       "factor_range": 1.091,
       "factor_targets": 0.95,
@@ -1241,13 +1350,16 @@
       "weapon": "USA_EMP_PatriotAssistAG"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 91000.0,
     "tier_chain_cost": 4930.0,
     "tier_multiplier": 1.0
    },
    "usa_firebase": {
     "armaments": [
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -1257,9 +1369,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -1270,7 +1382,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -1280,9 +1392,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -1293,7 +1405,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -1303,9 +1415,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -1316,7 +1428,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -1326,9 +1438,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -1458,13 +1570,16 @@
       "weapon": "usa_firebaseobus"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 127000.0,
     "tier_chain_cost": 4930.0,
     "tier_multiplier": 1.0
    },
    "usa_firebase_e1": {
     "armaments": [
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -1474,9 +1589,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -1487,7 +1602,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -1497,9 +1612,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -1510,7 +1625,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -1520,9 +1635,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -1533,7 +1648,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -1543,9 +1658,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -1675,13 +1790,16 @@
       "weapon": "usa_firebaseobus"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 169000.0,
     "tier_chain_cost": 4930.0,
     "tier_multiplier": 1.0
    },
    "usa_firebase_e3": {
     "armaments": [
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -1691,9 +1809,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -1704,7 +1822,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -1714,9 +1832,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -1727,7 +1845,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -1737,9 +1855,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -1750,7 +1868,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -1760,9 +1878,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -1892,6 +2010,9 @@
       "weapon": "usa_firebaseobus"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 211000.0,
     "tier_chain_cost": 4930.0,
     "tier_multiplier": 1.0
    },
@@ -1903,7 +2024,7 @@
       "eff_reload": 76.0,
       "effective_damage": 6207.55,
       "effective_dps": 247.02,
-      "effective_per_shot": 6257.82,
+      "effective_per_shot": 6257.83,
       "factor_deadzone": 1.0,
       "factor_range": 1.091,
       "factor_targets": 0.95,
@@ -1990,6 +2111,9 @@
       "weapon": "USALazrPatriotAssistAG"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 4030.0,
     "tier_multiplier": 1.0
    },
@@ -2000,8 +2124,8 @@
       "damage_total": 3600.0,
       "eff_reload": 84.0,
       "effective_damage": 6532.39,
-      "effective_dps": 288.1,
-      "effective_per_shot": 6050.2,
+      "effective_dps": 288.11,
+      "effective_per_shot": 6050.21,
       "factor_deadzone": 1.0,
       "factor_range": 1.091,
       "factor_targets": 0.95,
@@ -2047,7 +2171,7 @@
       "eff_reload": 84.0,
       "effective_damage": 5263.66,
       "effective_dps": 141.87,
-      "effective_per_shot": 2979.35,
+      "effective_per_shot": 2979.34,
       "factor_deadzone": 1.0,
       "factor_range": 1.4209,
       "factor_targets": 0.55,
@@ -2070,7 +2194,7 @@
       "eff_reload": 84.0,
       "effective_damage": 6532.39,
       "effective_dps": 322.72,
-      "effective_per_shot": 6777.17,
+      "effective_per_shot": 6777.18,
       "factor_deadzone": 1.0,
       "factor_range": 1.4209,
       "factor_targets": 0.95,
@@ -2088,11 +2212,19 @@
       "weapon": "USAPatriotAssistAG"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 100000.0,
     "tier_chain_cost": 4030.0,
     "tier_multiplier": 1.0
    }
   },
   "infantry": {
+   "usa_biohazardtech": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 12000.0
+   },
    "usa_colonelburton": {
     "armaments": [
      {
@@ -2106,9 +2238,9 @@
       "factor_range": 0.9363,
       "factor_targets": 1.0,
       "footprint": 0.2317,
-      "k": 0.4475,
+      "k": 0.4474,
       "k_context": 0.419,
-      "k_flat": 0.4475,
+      "k_flat": 0.4474,
       "k_flat_context": 0.419,
       "overkill": 0.9906,
       "pct_absolute": 0.0,
@@ -2129,9 +2261,9 @@
       "factor_range": 0.9363,
       "factor_targets": 1.0,
       "footprint": 0.2317,
-      "k": 0.4475,
+      "k": 0.4474,
       "k_context": 0.419,
-      "k_flat": 0.4475,
+      "k_flat": 0.4474,
       "k_flat_context": 0.419,
       "overkill": 0.9906,
       "pct_absolute": 0.0,
@@ -2146,8 +2278,8 @@
       "damage_total": 1200000.0,
       "eff_reload": 25.0,
       "effective_damage": 1200000.0,
-      "effective_dps": 36279.63,
-      "effective_per_shot": 906990.79,
+      "effective_dps": 36279.61,
+      "effective_per_shot": 906990.21,
       "factor_deadzone": 1.0,
       "factor_range": 0.8394,
       "factor_targets": 1.0,
@@ -2165,6 +2297,9 @@
       "weapon": "usa_burtonknife"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 24000.0,
     "tier_chain_cost": 11140.0,
     "tier_multiplier": 0.8342
    },
@@ -2181,9 +2316,9 @@
       "factor_range": 0.9363,
       "factor_targets": 0.95,
       "footprint": 0.2317,
-      "k": 0.4475,
+      "k": 0.4474,
       "k_context": 0.398,
-      "k_flat": 0.4475,
+      "k_flat": 0.4474,
       "k_flat_context": 0.398,
       "overkill": 0.9906,
       "pct_absolute": 0.0,
@@ -2204,9 +2339,9 @@
       "factor_range": 0.9363,
       "factor_targets": 0.95,
       "footprint": 0.2317,
-      "k": 0.4475,
+      "k": 0.4474,
       "k_context": 0.398,
-      "k_flat": 0.4475,
+      "k_flat": 0.4474,
       "k_flat_context": 0.398,
       "overkill": 0.9906,
       "pct_absolute": 0.0,
@@ -2221,8 +2356,8 @@
       "damage_total": 1200000.0,
       "eff_reload": 25.0,
       "effective_damage": 1200000.0,
-      "effective_dps": 36279.63,
-      "effective_per_shot": 906990.79,
+      "effective_dps": 36279.61,
+      "effective_per_shot": 906990.21,
       "factor_deadzone": 1.0,
       "factor_range": 0.8394,
       "factor_targets": 1.0,
@@ -2240,14 +2375,23 @@
       "weapon": "usa_burtonknife"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 24000.0,
     "tier_chain_cost": 11140.0,
     "tier_multiplier": 0.8342
    },
    "usa_halo_comingsoon": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 14400.0,
     "tier_chain_cost": 0.0,
     "tier_multiplier": 1.0
    },
    "usa_lodestar_comingsoon": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 14400.0,
     "tier_chain_cost": 0.0,
     "tier_multiplier": 1.0
    },
@@ -2259,7 +2403,7 @@
       "eff_reload": 30.0,
       "effective_damage": 8085.85,
       "effective_dps": 172.5,
-      "effective_per_shot": 5174.92,
+      "effective_per_shot": 5174.91,
       "factor_deadzone": 1.0,
       "factor_range": 1.0109,
       "factor_targets": 0.95,
@@ -2282,7 +2426,7 @@
       "eff_reload": 30.0,
       "effective_damage": 8085.85,
       "effective_dps": 172.5,
-      "effective_per_shot": 5174.92,
+      "effective_per_shot": 5174.91,
       "factor_deadzone": 1.0,
       "factor_range": 1.0109,
       "factor_targets": 0.95,
@@ -2346,21 +2490,50 @@
       "weapon": "usa_missiledefenderaa_gen"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": true,
+    "shield_pool": 6000.0,
     "tier_chain_cost": 4930.0,
     "tier_multiplier": 1.0
    },
    "usa_pathfinder": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 20000.0,
     "tier_chain_cost": 4930.0,
     "tier_multiplier": 1.0
    },
+   "usa_pilot": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 12000.0
+   },
+   "usa_pilot_lvl2": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 12000.0
+   },
+   "usa_pilot_lvl3": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 12000.0
+   },
+   "usa_pilot_lvl4": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 12000.0
+   },
    "usa_rainmaker_comingsoon": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 14400.0,
     "tier_chain_cost": 0.0,
     "tier_multiplier": 1.0
    },
    "usa_ranger": {
     "armaments": [
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -2370,9 +2543,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -2383,7 +2556,7 @@
       "weapon": "usa_rangermg"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -2393,9 +2566,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -2429,6 +2602,9 @@
       "weapon": "usa_rangerflashbang"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 26000.0,
     "tier_chain_cost": 4930.0,
     "tier_multiplier": 1.0
    }
@@ -2520,8 +2696,8 @@
       "damage_total": 18000.0,
       "eff_reload": 3.0,
       "effective_damage": 45331.86,
-      "effective_dps": 12657.68,
-      "effective_per_shot": 37973.03,
+      "effective_dps": 12657.67,
+      "effective_per_shot": 37973.01,
       "factor_deadzone": 1.0,
       "factor_range": 0.9289,
       "factor_targets": 1.0,
@@ -2542,7 +2718,10 @@
       "slot": "Armament@nuclear",
       "weapon": "usa_gecarpetnuke"
      }
-    ]
+    ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 150000.0
    },
    "usa_promotion_airfcarpetbombing": {
     "tier_chain_cost": 0.0,
@@ -2557,8 +2736,8 @@
       "damage_total": 80000.0,
       "eff_reload": 270.0,
       "effective_damage": 32857.55,
-      "effective_dps": 448.91,
-      "effective_per_shot": 24240.88,
+      "effective_dps": 448.9,
+      "effective_per_shot": 24240.8,
       "factor_deadzone": 0.9844,
       "factor_range": 1.5,
       "factor_targets": 0.95,
@@ -2582,8 +2761,8 @@
       "damage_total": 80000.0,
       "eff_reload": 270.0,
       "effective_damage": 32857.55,
-      "effective_dps": 448.91,
-      "effective_per_shot": 24240.88,
+      "effective_dps": 448.9,
+      "effective_per_shot": 24240.8,
       "factor_deadzone": 0.9844,
       "factor_range": 1.5,
       "factor_targets": 0.95,
@@ -2603,10 +2782,16 @@
       "weapon": "usa_battleshipcannon"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 120000.0,
     "tier_chain_cost": 11140.0,
     "tier_multiplier": 0.8342
    },
    "usa_carrier": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 360000.0,
     "tier_chain_cost": 11140.0,
     "tier_multiplier": 0.8342
    }
@@ -2846,6 +3031,9 @@
       "weapon": "USAAmbulanceClean"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 28800.0,
     "tier_chain_cost": 8640.0,
     "tier_multiplier": 1.0
    },
@@ -2898,6 +3086,9 @@
       "weapon": "usa_avengerlaser"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 36000.0,
     "tier_chain_cost": 8640.0,
     "tier_multiplier": 1.0
    },
@@ -2931,6 +3122,9 @@
       "weapon": "PDLaser"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": true,
+    "shield_pool": 36000.0,
     "tier_chain_cost": 5970.0,
     "tier_multiplier": 1.0
    },
@@ -2946,7 +3140,7 @@
       "eff_reload": 60.0,
       "effective_damage": 6122.54,
       "effective_dps": 70.05,
-      "effective_per_shot": 4202.82,
+      "effective_per_shot": 4202.81,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 1.0,
@@ -2964,6 +3158,9 @@
       "weapon": "usa_crusadercannon"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 60000.0,
     "tier_chain_cost": 8640.0,
     "tier_multiplier": 1.0
    },
@@ -2997,7 +3194,7 @@
       "weapon": "usa_humveemg"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -3007,9 +3204,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -3025,7 +3222,7 @@
       "eff_reload": 60.0,
       "effective_damage": 10320.0,
       "effective_dps": 1021.15,
-      "effective_per_shot": 12253.81,
+      "effective_per_shot": 12253.78,
       "factor_deadzone": 1.0,
       "factor_range": 1.0339,
       "factor_targets": 0.95,
@@ -3051,7 +3248,7 @@
       "eff_reload": 40.0,
       "effective_damage": 1867.44,
       "effective_dps": 136.67,
-      "effective_per_shot": 5466.97,
+      "effective_per_shot": 5466.96,
       "factor_deadzone": 1.0,
       "factor_range": 1.1302,
       "factor_targets": 0.95,
@@ -3061,8 +3258,8 @@
       "k_flat": 0.5647,
       "k_flat_context": 0.6062,
       "overkill": 0.9819,
-      "pct_absolute": 3680.31,
-      "pct_absolute_context": 3951.35,
+      "pct_absolute": 3680.3,
+      "pct_absolute_context": 3951.34,
       "reliability": 0.6565,
       "sigma": 267.82,
       "slot": "Armament@archer",
@@ -3098,7 +3295,7 @@
       "eff_reload": 24.0,
       "effective_damage": 8000.0,
       "effective_dps": 1839.74,
-      "effective_per_shot": 11038.45,
+      "effective_per_shot": 11038.43,
       "factor_deadzone": 1.0,
       "factor_range": 1.1067,
       "factor_targets": 0.95,
@@ -3122,8 +3319,8 @@
       "damage_total": 60000.0,
       "eff_reload": 80.0,
       "effective_damage": 63067.87,
-      "effective_dps": 895.74,
-      "effective_per_shot": 71659.45,
+      "effective_dps": 895.73,
+      "effective_per_shot": 71658.56,
       "factor_deadzone": 1.0,
       "factor_range": 1.0688,
       "factor_targets": 0.95,
@@ -3132,7 +3329,7 @@
       "k_context": 1.1943,
       "k_flat": 1.1762,
       "k_flat_context": 1.1943,
-      "overkill": 0.9446,
+      "overkill": 0.9447,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 1.0,
@@ -3147,7 +3344,7 @@
       "eff_reload": 18.0,
       "effective_damage": 5195.13,
       "effective_dps": 321.88,
-      "effective_per_shot": 5793.87,
+      "effective_per_shot": 5793.86,
       "factor_deadzone": 1.0,
       "factor_range": 0.9914,
       "factor_targets": 0.95,
@@ -3159,7 +3356,7 @@
       "k_flat": 0.7315,
       "k_flat_context": 0.689,
       "overkill": 0.9852,
-      "pct_absolute": 298.88,
+      "pct_absolute": 298.87,
       "pct_absolute_context": 281.5,
       "reliability": 0.6112,
       "sigma": 215.94,
@@ -3173,7 +3370,7 @@
       "eff_reload": 39.0,
       "effective_damage": 25000.0,
       "effective_dps": 713.86,
-      "effective_per_shot": 27840.53,
+      "effective_per_shot": 27840.47,
       "factor_deadzone": 1.0,
       "factor_range": 1.0134,
       "factor_targets": 0.95,
@@ -3185,8 +3382,8 @@
       "k_flat": 1.0505,
       "k_flat_context": 1.0114,
       "overkill": 0.988,
-      "pct_absolute": 2654.0,
-      "pct_absolute_context": 2555.1,
+      "pct_absolute": 2653.98,
+      "pct_absolute_context": 2555.09,
       "reliability": 1.0,
       "sigma": 0.0,
       "slot": "Armament@cannon",
@@ -3221,7 +3418,7 @@
       "eff_reload": 21.0,
       "effective_damage": 4434.09,
       "effective_dps": 155.69,
-      "effective_per_shot": 3269.44,
+      "effective_per_shot": 3269.43,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 1.0,
@@ -3244,7 +3441,7 @@
       "eff_reload": 55.0,
       "effective_damage": 1119.31,
       "effective_dps": 76.86,
-      "effective_per_shot": 704.59,
+      "effective_per_shot": 704.58,
       "factor_deadzone": 1.0,
       "factor_range": 1.0183,
       "factor_targets": 1.0,
@@ -3279,7 +3476,7 @@
       "k_flat_context": 0.9072,
       "overkill": 0.9946,
       "pct_absolute": 1691.57,
-      "pct_absolute_context": 1639.88,
+      "pct_absolute_context": 1639.87,
       "reliability": 1.0,
       "sigma": 0.0,
       "slot": "Armament@medlaser",
@@ -3339,7 +3536,7 @@
       "eff_reload": 60.0,
       "effective_damage": 22355.4,
       "effective_dps": 753.99,
-      "effective_per_shot": 22619.79,
+      "effective_per_shot": 22619.69,
       "factor_deadzone": 1.0,
       "factor_range": 0.8544,
       "factor_targets": 0.95,
@@ -3361,8 +3558,8 @@
       "damage_total": 30000.0,
       "eff_reload": 45.0,
       "effective_damage": 43549.29,
-      "effective_dps": 1093.45,
-      "effective_per_shot": 49205.12,
+      "effective_dps": 1093.44,
+      "effective_per_shot": 49204.9,
       "factor_deadzone": 1.0,
       "factor_range": 1.0314,
       "factor_targets": 0.95,
@@ -3384,8 +3581,8 @@
       "damage_total": 30000.0,
       "eff_reload": 45.0,
       "effective_damage": 43549.29,
-      "effective_dps": 1093.45,
-      "effective_per_shot": 49205.12,
+      "effective_dps": 1093.44,
+      "effective_per_shot": 49204.9,
       "factor_deadzone": 1.0,
       "factor_range": 1.0314,
       "factor_targets": 0.95,
@@ -3455,14 +3652,14 @@
       "eff_reload": 60.0,
       "effective_damage": 45000.0,
       "effective_dps": 559.5,
-      "effective_per_shot": 33570.03,
+      "effective_per_shot": 33569.95,
       "factor_deadzone": 1.0,
       "factor_range": 1.0183,
       "factor_targets": 1.0,
       "footprint": 0.0,
-      "k": 6.5931,
+      "k": 6.593,
       "k_context": 6.714,
-      "k_flat": 6.5931,
+      "k_flat": 6.593,
       "k_flat_context": 6.714,
       "model_limitations": [
        "unmodeled_projectile_geometry:AreaBeam"
@@ -3478,7 +3675,7 @@
       "weapon": "TSSonicZap"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -3488,9 +3685,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -3501,7 +3698,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -3511,9 +3708,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -3524,7 +3721,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -3534,9 +3731,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -3547,7 +3744,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -3557,9 +3754,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -3689,6 +3886,12 @@
       "weapon": "usa_humveemissile"
      }
     ],
+    "physical_state_multiplier": 1.3709,
+    "physical_state_weapon": "usa_bigflamer_genwh",
+    "physical_state_weight": 1.4838,
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 35000.0,
     "tier_chain_cost": 8640.0,
     "tier_multiplier": 1.0
    },
@@ -3718,7 +3921,7 @@
       "weapon": "usa_humveemg"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -3728,9 +3931,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -3746,7 +3949,7 @@
       "eff_reload": 60.0,
       "effective_damage": 10320.0,
       "effective_dps": 1021.15,
-      "effective_per_shot": 12253.81,
+      "effective_per_shot": 12253.78,
       "factor_deadzone": 1.0,
       "factor_range": 1.0339,
       "factor_targets": 0.95,
@@ -3772,7 +3975,7 @@
       "eff_reload": 40.0,
       "effective_damage": 1867.44,
       "effective_dps": 136.67,
-      "effective_per_shot": 5466.97,
+      "effective_per_shot": 5466.96,
       "factor_deadzone": 1.0,
       "factor_range": 1.1302,
       "factor_targets": 0.95,
@@ -3782,8 +3985,8 @@
       "k_flat": 0.5647,
       "k_flat_context": 0.6062,
       "overkill": 0.9819,
-      "pct_absolute": 3680.31,
-      "pct_absolute_context": 3951.35,
+      "pct_absolute": 3680.3,
+      "pct_absolute_context": 3951.34,
       "reliability": 0.6565,
       "sigma": 267.82,
       "slot": "Armament@archer",
@@ -3819,7 +4022,7 @@
       "eff_reload": 24.0,
       "effective_damage": 8000.0,
       "effective_dps": 1839.74,
-      "effective_per_shot": 11038.45,
+      "effective_per_shot": 11038.43,
       "factor_deadzone": 1.0,
       "factor_range": 1.1067,
       "factor_targets": 0.95,
@@ -3843,8 +4046,8 @@
       "damage_total": 60000.0,
       "eff_reload": 80.0,
       "effective_damage": 63067.87,
-      "effective_dps": 895.74,
-      "effective_per_shot": 71659.45,
+      "effective_dps": 895.73,
+      "effective_per_shot": 71658.56,
       "factor_deadzone": 1.0,
       "factor_range": 1.0688,
       "factor_targets": 0.95,
@@ -3853,7 +4056,7 @@
       "k_context": 1.1943,
       "k_flat": 1.1762,
       "k_flat_context": 1.1943,
-      "overkill": 0.9446,
+      "overkill": 0.9447,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 1.0,
@@ -3868,7 +4071,7 @@
       "eff_reload": 18.0,
       "effective_damage": 5195.13,
       "effective_dps": 321.88,
-      "effective_per_shot": 5793.87,
+      "effective_per_shot": 5793.86,
       "factor_deadzone": 1.0,
       "factor_range": 0.9914,
       "factor_targets": 0.95,
@@ -3880,7 +4083,7 @@
       "k_flat": 0.7315,
       "k_flat_context": 0.689,
       "overkill": 0.9852,
-      "pct_absolute": 298.88,
+      "pct_absolute": 298.87,
       "pct_absolute_context": 281.5,
       "reliability": 0.6112,
       "sigma": 215.94,
@@ -3894,7 +4097,7 @@
       "eff_reload": 39.0,
       "effective_damage": 25000.0,
       "effective_dps": 713.86,
-      "effective_per_shot": 27840.53,
+      "effective_per_shot": 27840.47,
       "factor_deadzone": 1.0,
       "factor_range": 1.0134,
       "factor_targets": 0.95,
@@ -3906,8 +4109,8 @@
       "k_flat": 1.0505,
       "k_flat_context": 1.0114,
       "overkill": 0.988,
-      "pct_absolute": 2654.0,
-      "pct_absolute_context": 2555.1,
+      "pct_absolute": 2653.98,
+      "pct_absolute_context": 2555.09,
       "reliability": 1.0,
       "sigma": 0.0,
       "slot": "Armament@cannon",
@@ -3942,7 +4145,7 @@
       "eff_reload": 21.0,
       "effective_damage": 4434.09,
       "effective_dps": 155.69,
-      "effective_per_shot": 3269.44,
+      "effective_per_shot": 3269.43,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 1.0,
@@ -3965,7 +4168,7 @@
       "eff_reload": 55.0,
       "effective_damage": 1119.31,
       "effective_dps": 76.86,
-      "effective_per_shot": 704.59,
+      "effective_per_shot": 704.58,
       "factor_deadzone": 1.0,
       "factor_range": 1.0183,
       "factor_targets": 1.0,
@@ -4000,7 +4203,7 @@
       "k_flat_context": 0.9072,
       "overkill": 0.9946,
       "pct_absolute": 1691.57,
-      "pct_absolute_context": 1639.88,
+      "pct_absolute_context": 1639.87,
       "reliability": 1.0,
       "sigma": 0.0,
       "slot": "Armament@medlaser",
@@ -4060,7 +4263,7 @@
       "eff_reload": 60.0,
       "effective_damage": 22355.4,
       "effective_dps": 753.99,
-      "effective_per_shot": 22619.79,
+      "effective_per_shot": 22619.69,
       "factor_deadzone": 1.0,
       "factor_range": 0.8544,
       "factor_targets": 0.95,
@@ -4082,8 +4285,8 @@
       "damage_total": 30000.0,
       "eff_reload": 45.0,
       "effective_damage": 43549.29,
-      "effective_dps": 1093.45,
-      "effective_per_shot": 49205.12,
+      "effective_dps": 1093.44,
+      "effective_per_shot": 49204.9,
       "factor_deadzone": 1.0,
       "factor_range": 1.0314,
       "factor_targets": 0.95,
@@ -4105,8 +4308,8 @@
       "damage_total": 30000.0,
       "eff_reload": 45.0,
       "effective_damage": 43549.29,
-      "effective_dps": 1093.45,
-      "effective_per_shot": 49205.12,
+      "effective_dps": 1093.44,
+      "effective_per_shot": 49204.9,
       "factor_deadzone": 1.0,
       "factor_range": 1.0314,
       "factor_targets": 0.95,
@@ -4176,14 +4379,14 @@
       "eff_reload": 60.0,
       "effective_damage": 45000.0,
       "effective_dps": 559.5,
-      "effective_per_shot": 33570.03,
+      "effective_per_shot": 33569.95,
       "factor_deadzone": 1.0,
       "factor_range": 1.0183,
       "factor_targets": 1.0,
       "footprint": 0.0,
-      "k": 6.5931,
+      "k": 6.593,
       "k_context": 6.714,
-      "k_flat": 6.5931,
+      "k_flat": 6.593,
       "k_flat_context": 6.714,
       "model_limitations": [
        "unmodeled_projectile_geometry:AreaBeam"
@@ -4199,7 +4402,7 @@
       "weapon": "TSSonicZap"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -4209,9 +4412,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -4222,7 +4425,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -4232,9 +4435,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -4245,7 +4448,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -4255,9 +4458,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -4268,7 +4471,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -4278,9 +4481,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -4410,6 +4613,12 @@
       "weapon": "usa_humveemissile"
      }
     ],
+    "physical_state_multiplier": 1.3709,
+    "physical_state_weapon": "usa_bigflamer_genwh",
+    "physical_state_weight": 1.4838,
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 28800.0,
     "tier_chain_cost": 8640.0,
     "tier_multiplier": 1.0
    },
@@ -4439,7 +4648,7 @@
       "weapon": "usa_humveemg"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -4449,9 +4658,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -4467,7 +4676,7 @@
       "eff_reload": 60.0,
       "effective_damage": 10320.0,
       "effective_dps": 1021.15,
-      "effective_per_shot": 12253.81,
+      "effective_per_shot": 12253.78,
       "factor_deadzone": 1.0,
       "factor_range": 1.0339,
       "factor_targets": 0.95,
@@ -4493,7 +4702,7 @@
       "eff_reload": 40.0,
       "effective_damage": 1867.44,
       "effective_dps": 136.67,
-      "effective_per_shot": 5466.97,
+      "effective_per_shot": 5466.96,
       "factor_deadzone": 1.0,
       "factor_range": 1.1302,
       "factor_targets": 0.95,
@@ -4503,8 +4712,8 @@
       "k_flat": 0.5647,
       "k_flat_context": 0.6062,
       "overkill": 0.9819,
-      "pct_absolute": 3680.31,
-      "pct_absolute_context": 3951.35,
+      "pct_absolute": 3680.3,
+      "pct_absolute_context": 3951.34,
       "reliability": 0.6565,
       "sigma": 267.82,
       "slot": "Armament@archer",
@@ -4540,7 +4749,7 @@
       "eff_reload": 24.0,
       "effective_damage": 8000.0,
       "effective_dps": 1839.74,
-      "effective_per_shot": 11038.45,
+      "effective_per_shot": 11038.43,
       "factor_deadzone": 1.0,
       "factor_range": 1.1067,
       "factor_targets": 0.95,
@@ -4564,8 +4773,8 @@
       "damage_total": 60000.0,
       "eff_reload": 80.0,
       "effective_damage": 63067.87,
-      "effective_dps": 895.74,
-      "effective_per_shot": 71659.45,
+      "effective_dps": 895.73,
+      "effective_per_shot": 71658.56,
       "factor_deadzone": 1.0,
       "factor_range": 1.0688,
       "factor_targets": 0.95,
@@ -4574,7 +4783,7 @@
       "k_context": 1.1943,
       "k_flat": 1.1762,
       "k_flat_context": 1.1943,
-      "overkill": 0.9446,
+      "overkill": 0.9447,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 1.0,
@@ -4589,7 +4798,7 @@
       "eff_reload": 18.0,
       "effective_damage": 5195.13,
       "effective_dps": 321.88,
-      "effective_per_shot": 5793.87,
+      "effective_per_shot": 5793.86,
       "factor_deadzone": 1.0,
       "factor_range": 0.9914,
       "factor_targets": 0.95,
@@ -4601,7 +4810,7 @@
       "k_flat": 0.7315,
       "k_flat_context": 0.689,
       "overkill": 0.9852,
-      "pct_absolute": 298.88,
+      "pct_absolute": 298.87,
       "pct_absolute_context": 281.5,
       "reliability": 0.6112,
       "sigma": 215.94,
@@ -4615,7 +4824,7 @@
       "eff_reload": 39.0,
       "effective_damage": 25000.0,
       "effective_dps": 713.86,
-      "effective_per_shot": 27840.53,
+      "effective_per_shot": 27840.47,
       "factor_deadzone": 1.0,
       "factor_range": 1.0134,
       "factor_targets": 0.95,
@@ -4627,8 +4836,8 @@
       "k_flat": 1.0505,
       "k_flat_context": 1.0114,
       "overkill": 0.988,
-      "pct_absolute": 2654.0,
-      "pct_absolute_context": 2555.1,
+      "pct_absolute": 2653.98,
+      "pct_absolute_context": 2555.09,
       "reliability": 1.0,
       "sigma": 0.0,
       "slot": "Armament@cannon",
@@ -4663,7 +4872,7 @@
       "eff_reload": 21.0,
       "effective_damage": 4434.09,
       "effective_dps": 155.69,
-      "effective_per_shot": 3269.44,
+      "effective_per_shot": 3269.43,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 1.0,
@@ -4686,7 +4895,7 @@
       "eff_reload": 55.0,
       "effective_damage": 1119.31,
       "effective_dps": 76.86,
-      "effective_per_shot": 704.59,
+      "effective_per_shot": 704.58,
       "factor_deadzone": 1.0,
       "factor_range": 1.0183,
       "factor_targets": 1.0,
@@ -4721,7 +4930,7 @@
       "k_flat_context": 0.9072,
       "overkill": 0.9946,
       "pct_absolute": 1691.57,
-      "pct_absolute_context": 1639.88,
+      "pct_absolute_context": 1639.87,
       "reliability": 1.0,
       "sigma": 0.0,
       "slot": "Armament@medlaser",
@@ -4781,7 +4990,7 @@
       "eff_reload": 60.0,
       "effective_damage": 22355.4,
       "effective_dps": 753.99,
-      "effective_per_shot": 22619.79,
+      "effective_per_shot": 22619.69,
       "factor_deadzone": 1.0,
       "factor_range": 0.8544,
       "factor_targets": 0.95,
@@ -4803,8 +5012,8 @@
       "damage_total": 30000.0,
       "eff_reload": 45.0,
       "effective_damage": 43549.29,
-      "effective_dps": 1093.45,
-      "effective_per_shot": 49205.12,
+      "effective_dps": 1093.44,
+      "effective_per_shot": 49204.9,
       "factor_deadzone": 1.0,
       "factor_range": 1.0314,
       "factor_targets": 0.95,
@@ -4826,8 +5035,8 @@
       "damage_total": 30000.0,
       "eff_reload": 45.0,
       "effective_damage": 43549.29,
-      "effective_dps": 1093.45,
-      "effective_per_shot": 49205.12,
+      "effective_dps": 1093.44,
+      "effective_per_shot": 49204.9,
       "factor_deadzone": 1.0,
       "factor_range": 1.0314,
       "factor_targets": 0.95,
@@ -4897,14 +5106,14 @@
       "eff_reload": 60.0,
       "effective_damage": 45000.0,
       "effective_dps": 559.5,
-      "effective_per_shot": 33570.03,
+      "effective_per_shot": 33569.95,
       "factor_deadzone": 1.0,
       "factor_range": 1.0183,
       "factor_targets": 1.0,
       "footprint": 0.0,
-      "k": 6.5931,
+      "k": 6.593,
       "k_context": 6.714,
-      "k_flat": 6.5931,
+      "k_flat": 6.593,
       "k_flat_context": 6.714,
       "model_limitations": [
        "unmodeled_projectile_geometry:AreaBeam"
@@ -4920,7 +5129,7 @@
       "weapon": "TSSonicZap"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -4930,9 +5139,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -4943,7 +5152,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -4953,9 +5162,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -4966,7 +5175,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -4976,9 +5185,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -4989,7 +5198,7 @@
       "weapon": "usa_rangermggarrison"
      },
      {
-      "avg_versus": 0.7215,
+      "avg_versus": 0.7214,
       "damage_total": 600.0,
       "eff_reload": 27.0,
       "effective_damage": 600.0,
@@ -4999,9 +5208,9 @@
       "factor_range": 0.8991,
       "factor_targets": 0.95,
       "footprint": 0.0,
-      "k": 0.7215,
+      "k": 0.7214,
       "k_context": 0.6162,
-      "k_flat": 0.7215,
+      "k_flat": 0.7214,
       "k_flat_context": 0.6162,
       "overkill": 0.9979,
       "pct_absolute": 0.0,
@@ -5131,6 +5340,12 @@
       "weapon": "usa_humveemissile"
      }
     ],
+    "physical_state_multiplier": 1.3709,
+    "physical_state_weapon": "usa_bigflamer_genwh",
+    "physical_state_weight": 1.4838,
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 28800.0,
     "tier_chain_cost": 8640.0,
     "tier_multiplier": 1.0
    },
@@ -5142,7 +5357,7 @@
       "eff_reload": 60.0,
       "effective_damage": 8356.16,
       "effective_dps": 85.84,
-      "effective_per_shot": 5150.48,
+      "effective_per_shot": 5150.47,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 1.0,
@@ -5160,6 +5375,9 @@
       "weapon": "usa_lasercrusadercannon"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 58000.0,
     "tier_chain_cost": 8640.0,
     "tier_multiplier": 1.0
    },
@@ -5189,14 +5407,23 @@
       "weapon": "usa_microwaveflame"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 28000.0,
     "tier_chain_cost": 11140.0,
     "tier_multiplier": 0.8342
    },
    "usa_mobileconstructionvehicle": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 25000.0,
     "tier_chain_cost": 11140.0,
     "tier_multiplier": 0.8342
    },
    "usa_mobileconstructionvehicle_bot": {
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 25000.0,
     "tier_chain_cost": 11140.0,
     "tier_multiplier": 0.8342
    },
@@ -5231,7 +5458,7 @@
       "eff_reload": 60.0,
       "effective_damage": 6122.54,
       "effective_dps": 70.05,
-      "effective_per_shot": 4202.82,
+      "effective_per_shot": 4202.81,
       "factor_deadzone": 1.0,
       "factor_range": 0.9736,
       "factor_targets": 1.0,
@@ -5272,6 +5499,9 @@
       "weapon": "usa_paladinlaser"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 59000.0,
     "tier_chain_cost": 8640.0,
     "tier_multiplier": 1.0
    },
@@ -5301,6 +5531,9 @@
       "weapon": "usa_sentrydronemg_gen"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 36000.0,
     "tier_chain_cost": 8640.0,
     "tier_multiplier": 1.0
    },
@@ -5334,6 +5567,9 @@
       "weapon": "usa_tomahawk"
      }
     ],
+    "shield_always_on": false,
+    "shield_gated_on_upgrade": false,
+    "shield_pool": 30000.0,
     "tier_chain_cost": 11140.0,
     "tier_multiplier": 0.8342
    },

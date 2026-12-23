@@ -6695,6 +6695,57 @@ china_commandcenter:
 		Length: 1
 		Start: 0
 		Facings: 1
+	critical-radar:
+		Filename: china_commandcenter_critical_radar.png
+		Offset: 63.5500, -93.5300
+		Facings: 1
+		Stride: 20
+		ShadowStart: -1
+		Start: 19
+		Length: 1
+	critical-radar-rise:
+		Filename: china_commandcenter_critical_radar.png
+		Offset: 63.5500, -93.5300
+		Facings: 1
+		Stride: 20
+		ShadowStart: -1
+		Start: 0
+		Length: 20
+		Tick: 250
+	damaged-radar:
+		Filename: china_commandcenter_damaged_radar.png
+		Offset: 63.5500, -93.5300
+		Facings: 1
+		Stride: 20
+		ShadowStart: -1
+		Start: 19
+		Length: 1
+	damaged-radar-rise:
+		Filename: china_commandcenter_damaged_radar.png
+		Offset: 63.5500, -93.5300
+		Facings: 1
+		Stride: 20
+		ShadowStart: -1
+		Start: 0
+		Length: 20
+		Tick: 250
+	radar:
+		Filename: china_commandcenter_radar.png
+		Offset: 63.5500, -93.5300
+		Facings: 1
+		Stride: 20
+		ShadowStart: -1
+		Start: 19
+		Length: 1
+	radar-rise:
+		Filename: china_commandcenter_radar.png
+		Offset: 63.5500, -93.5300
+		Facings: 1
+		Stride: 20
+		ShadowStart: -1
+		Start: 0
+		Length: 20
+		Tick: 250
 
 china_dragontank:
 	icon:

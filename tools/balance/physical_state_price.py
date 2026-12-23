@@ -55,6 +55,7 @@ import sys
 sys.path[:0] = [str(pathlib.Path(__file__).resolve().parents[1] / "audit")]
 
 from cameo_model import Model  # noqa: E402
+from health_trait import health_trait  # noqa: E402
 
 
 # The maintainer's bar: the meter is full while the target still has 25% of its life left.
@@ -549,7 +550,7 @@ def actor_multipliers(rs, rows=None) -> list[dict]:
         if node is None:
             continue
         keys = {c.key for c in node.children}
-        if "Health" not in keys or "Valued" not in keys:
+        if health_trait(node) not in keys or "Valued" not in keys:
             continue
         best = None
         for c in node.children:

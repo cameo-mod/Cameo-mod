@@ -19773,6 +19773,12 @@ Player:
 					Attractiveness: 1
 					TargetMetric: None
 					CheckRadius: 5c0
+	# Generals bots expand by the pack's own rule, as the original does; upstream's planner would order more refineries on top of it and hold back the war factory
+	ExpansionPlannerBotModule:
+		RequiresCondition: genericbot && !generalsbot
+	# Generals bots place without upstream's two-cell gap between buildings: with it the large war factories find no place near the base
+	SpacingAdvisorBotModule:
+		RequiresCondition: genericbot && !generalsbot
 	McvExpansionManagerBotModule:
 		RequiresCondition: (genericbot || classicbot) && !generalsbot
 	McvExpansionManagerBotModule@generals:

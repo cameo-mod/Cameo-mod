@@ -8009,6 +8009,33 @@ gla_commandcenter:
 		Length: 1
 		Start: 0
 		Facings: 1
+	critical-fortified-add:
+		Filename: gla_commandcenter_fortified_add_critical_idle.png
+		Offset: 8.6000, -29.4200
+		Scale: 1
+		Length: 1
+		Start: 0
+		Facings: 1
+		Stride: 1
+		ShadowStart: -1
+	damaged-fortified-add:
+		Filename: gla_commandcenter_fortified_add_damaged_idle.png
+		Offset: 8.6000, -29.4200
+		Scale: 1
+		Start: 0
+		Length: 1
+		Facings: 1
+		Stride: 1
+		ShadowStart: -1
+	fortified-add:
+		Filename: gla_commandcenter_fortified_add_idle.png
+		Offset: 8.6000, -28.9200
+		Scale: 1
+		Length: 1
+		Start: 0
+		Facings: 1
+		Stride: 1
+		ShadowStart: -1
 
 gla_demolitionmaraudertank:
 	icon:

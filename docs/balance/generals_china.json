@@ -75,6 +75,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "inherited",
+     "v": "9600"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -464,6 +468,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "47000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -572,6 +580,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/aircraft.yaml#GeneralsHealth.HP",
+     "v": "120000"
+    },
     "name": "actor_usa_cargoplane_carpet.name",
     "resolved_firepower_modifiers": [],
     "shield_flat": {
@@ -645,6 +657,10 @@
      "subtype": "Aircraft",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/aircraft.yaml#GeneralsHealth.HP",
+     "v": "24000"
     },
     "name": "actor_china_jetmignapalmstriker.name",
     "resolved_firepower_modifiers": [],
@@ -774,6 +790,10 @@
      "subtype": "Aircraft",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "10000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1164,6 +1184,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/aircraft.yaml#GeneralsHealth.HP",
+     "v": "36000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -1291,6 +1315,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "19000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -1413,6 +1441,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "21000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -1475,6 +1507,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "180000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -1525,6 +1561,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "180000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1586,6 +1626,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "120000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -1636,6 +1680,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "96000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1688,6 +1736,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "600000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -1737,6 +1789,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "600000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1795,6 +1851,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "300000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1855,6 +1915,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "300000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -1906,6 +1970,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "180000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1966,6 +2034,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "120000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -2017,6 +2089,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "480000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -2065,6 +2141,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "36000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2117,6 +2197,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "240000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -2168,6 +2252,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "240000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -2218,6 +2306,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "180000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2271,6 +2363,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "480000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -2322,6 +2418,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "480000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2376,6 +2476,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "120000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2574,6 +2678,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "480000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -2624,6 +2732,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "36000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2676,6 +2788,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "240000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -2726,6 +2842,10 @@
      "subtype": "Building",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#GeneralsHealth.HP",
+     "v": "240000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2788,6 +2908,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#GeneralsHealth.HP",
+     "v": "120000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -2846,6 +2970,10 @@
      "subtype": "Defense",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#GeneralsHealth.HP",
+     "v": "120000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2907,6 +3035,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#GeneralsHealth.HP",
+     "v": "120000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -2966,6 +3098,10 @@
      "subtype": "Defense",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#GeneralsHealth.HP",
+     "v": "120000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3027,6 +3163,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#GeneralsHealth.HP",
+     "v": "120000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -3085,6 +3225,10 @@
      "subtype": "Defense",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#GeneralsHealth.HP",
+     "v": "120000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3186,6 +3330,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "210000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -3245,6 +3393,10 @@
      "subtype": "Defense",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#GeneralsHealth.HP",
+     "v": "120000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3345,6 +3497,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#GeneralsHealth.HP",
+     "v": "120000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -3421,6 +3577,10 @@
      "subtype": "Defense",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#GeneralsHealth.HP",
+     "v": "120000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3641,6 +3801,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "24000"
+    },
     "name": "actor_china_blacklotus.name",
     "prerequisites": [
      "barracks",
@@ -3860,6 +4024,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "inherited",
+     "v": "24000"
+    },
     "name": "actor_china_cinder_comingsoon.name",
     "prerequisites": [
      "~china_side",
@@ -4010,6 +4178,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "24000"
+    },
     "name": "actor_usa_colonelburton.name",
     "prerequisites": [
      "china_particlecannon",
@@ -4149,6 +4321,10 @@
      "subtype": "Infantry",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "12000"
     },
     "name": "actor_china_hacker.name",
     "prerequisites": [
@@ -4369,6 +4545,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "inherited",
+     "v": "24000"
+    },
     "name": "actor_china_ironjaw_comingsoon.name",
     "prerequisites": [
      "~china_side",
@@ -4546,6 +4726,10 @@
      "subtype": "Infantry",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "24000"
     },
     "name": "actor_gla_jarmenkell.name",
     "prerequisites": [
@@ -4765,6 +4949,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "24000"
+    },
     "name": "actor_china_blacklotus.name",
     "prerequisites": [
      "china_leangnuclearsilo",
@@ -4905,6 +5093,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "12000"
+    },
     "name": "actor_china_hacker.name",
     "prerequisites": [
      "barracks",
@@ -5044,6 +5236,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "12000"
+    },
     "name": "actor_china_tankhunter.name",
     "prerequisites": [
      "barracks",
@@ -5172,6 +5368,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "35000"
+    },
     "name": "actor_china_minigunner.name",
     "prerequisites": [
      "barracks",
@@ -5262,6 +5462,10 @@
      "subtype": "Infantry",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "14400"
     },
     "name": "actor_usa_pathfinder.name",
     "prerequisites": [
@@ -5404,6 +5608,10 @@
      "subtype": "Infantry",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/infantry.yaml#GeneralsHealth.HP",
+     "v": "21600"
     },
     "name": "actor_usa_ranger.name",
     "prerequisites": [
@@ -5623,6 +5831,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "inherited",
+     "v": "24000"
+    },
     "name": "actor_china_redbanner_comingsoon.name",
     "prerequisites": [
      "~china_side",
@@ -5713,6 +5925,10 @@
      "subtype": "Infantry",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "18000"
     },
     "name": "actor_china_redguard.name",
     "prerequisites": [
@@ -5854,6 +6070,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "11000"
+    },
     "name": "actor_china_tankhunter.name",
     "prerequisites": [
      "barracks",
@@ -5964,6 +6184,10 @@
      "subtype": "Ship",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "inherited",
+     "v": "120000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7848,6 +8072,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "28800"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -7918,6 +8146,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "35000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8066,6 +8298,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "60000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8233,6 +8469,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "50000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -8339,6 +8579,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "12000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8770,6 +9014,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "31000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -8869,6 +9117,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "36000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -9053,6 +9305,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "135000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -9168,6 +9424,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "55000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -9376,6 +9636,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "41000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -9810,6 +10074,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "33600"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -9921,6 +10189,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "36000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -9983,6 +10255,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "36000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -10059,6 +10335,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "28800"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -10121,6 +10401,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "25000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -10189,6 +10473,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "inherited",
+     "v": "25000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -10253,6 +10541,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "25000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -10320,6 +10612,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "inherited",
+     "v": "25000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -10461,6 +10757,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "50000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -10656,6 +10956,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "135000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -10789,6 +11093,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "26000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -11063,6 +11371,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "136000"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -11203,6 +11515,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "60000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -11432,6 +11748,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "14400"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -11495,6 +11815,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "36000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -11595,6 +11919,10 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "21600"
+    },
     "integrity_pct": {
      "src": "inherited",
      "v": "100"
@@ -11666,6 +11994,10 @@
      "subtype": "Vehicle",
      "tech_tier": null,
      "unit_class": null
+    },
+    "hp": {
+     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
+     "v": "28800"
     },
     "integrity_pct": {
      "src": "inherited",
