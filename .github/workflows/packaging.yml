@@ -16,6 +16,29 @@ jobs:
       - name: Clone Repository
         uses: actions/checkout@v4
 
+      - name: Drop test and gate maps from the package checkout
+        shell: bash
+        run: |
+          # Test, gate and probe maps are not player content. They stay in the repo;
+          # only this job's checkout loses them before packaging.
+          rm -rf -- \
+            mods/cameo/maps/ai_d2k_production_gate_20260928 \
+            mods/cameo/maps/ai_duel_gate_20260928 \
+            mods/cameo/maps/ai_duel_nuclear_winter \
+            mods/cameo/maps/ai_fransbot_smoke_20260928 \
+            mods/cameo/maps/ai_fransbot_versus_20260928 \
+            mods/cameo/maps/ai_fransbot_versus_allies_20260928 \
+            mods/cameo/maps/ai_harvester_gate_20260927 \
+            mods/cameo/maps/ai_phase2_runtime_gate_20260913 \
+            mods/cameo/maps/ai_raid_gate_20260928 \
+            mods/cameo/maps/ai_squad_gate_20260927 \
+            mods/cameo/maps/balancetest_tdgdi_tdnod \
+            mods/cameo/maps/garrison_bisect_20261013 \
+            mods/cameo/maps/heaviness_probe_20260910 \
+            mods/cameo/maps/r8_runtime_gate_f60681e74 \
+            mods/cameo/maps/testmap \
+            mods/cameo/maps/testmap.oramap
+
       - name: Install .NET 6.0
         uses: actions/setup-dotnet@v4
         with:
@@ -45,10 +68,33 @@ jobs:
 
   macos:
     name: macOS Disk Image
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - name: Clone Repository
         uses: actions/checkout@v4
+
+      - name: Drop test and gate maps from the package checkout
+        shell: bash
+        run: |
+          # Test, gate and probe maps are not player content. They stay in the repo;
+          # only this job's checkout loses them before packaging.
+          rm -rf -- \
+            mods/cameo/maps/ai_d2k_production_gate_20260928 \
+            mods/cameo/maps/ai_duel_gate_20260928 \
+            mods/cameo/maps/ai_duel_nuclear_winter \
+            mods/cameo/maps/ai_fransbot_smoke_20260928 \
+            mods/cameo/maps/ai_fransbot_versus_20260928 \
+            mods/cameo/maps/ai_fransbot_versus_allies_20260928 \
+            mods/cameo/maps/ai_harvester_gate_20260927 \
+            mods/cameo/maps/ai_phase2_runtime_gate_20260913 \
+            mods/cameo/maps/ai_raid_gate_20260928 \
+            mods/cameo/maps/ai_squad_gate_20260927 \
+            mods/cameo/maps/balancetest_tdgdi_tdnod \
+            mods/cameo/maps/garrison_bisect_20261013 \
+            mods/cameo/maps/heaviness_probe_20260910 \
+            mods/cameo/maps/r8_runtime_gate_f60681e74 \
+            mods/cameo/maps/testmap \
+            mods/cameo/maps/testmap.oramap
 
       - name: Install .NET 6.0
         uses: actions/setup-dotnet@v4
@@ -87,6 +133,29 @@ jobs:
     steps:
       - name: Clone Repository
         uses: actions/checkout@v4
+
+      - name: Drop test and gate maps from the package checkout
+        shell: bash
+        run: |
+          # Test, gate and probe maps are not player content. They stay in the repo;
+          # only this job's checkout loses them before packaging.
+          rm -rf -- \
+            mods/cameo/maps/ai_d2k_production_gate_20260928 \
+            mods/cameo/maps/ai_duel_gate_20260928 \
+            mods/cameo/maps/ai_duel_nuclear_winter \
+            mods/cameo/maps/ai_fransbot_smoke_20260928 \
+            mods/cameo/maps/ai_fransbot_versus_20260928 \
+            mods/cameo/maps/ai_fransbot_versus_allies_20260928 \
+            mods/cameo/maps/ai_harvester_gate_20260927 \
+            mods/cameo/maps/ai_phase2_runtime_gate_20260913 \
+            mods/cameo/maps/ai_raid_gate_20260928 \
+            mods/cameo/maps/ai_squad_gate_20260927 \
+            mods/cameo/maps/balancetest_tdgdi_tdnod \
+            mods/cameo/maps/garrison_bisect_20261013 \
+            mods/cameo/maps/heaviness_probe_20260910 \
+            mods/cameo/maps/r8_runtime_gate_f60681e74 \
+            mods/cameo/maps/testmap \
+            mods/cameo/maps/testmap.oramap
 
       - name: Install .NET 6.0
         uses: actions/setup-dotnet@v4
