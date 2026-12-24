@@ -31,19 +31,6 @@ jobs:
           make check-scripts
           make TREAT_WARNINGS_AS_ERRORS=false test
 
-  linux-mono:
-    name: Linux (mono)
-    runs-on: ubuntu-22.04
-
-    steps:
-      - name: Clone Repository
-        uses: actions/checkout@v4
-
-      - name: Check Mods
-        run: |
-          # check-scripts does not depend on .net/mono, so is not needed here
-          make RUNTIME=mono TREAT_WARNINGS_AS_ERRORS=false test
-
   windows:
     name: Windows (.NET 6.0)
     runs-on: windows-2022
@@ -63,4 +50,7 @@ jobs:
           $ENV:Path = $ENV:Path + ";C:\Program Files (x86)\Lua\5.1\"
           $ENV:TREAT_WARNINGS_AS_ERRORS = "false"
           .\make.ps1 check-scripts
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\make.ps1 all
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\make.ps1 test
