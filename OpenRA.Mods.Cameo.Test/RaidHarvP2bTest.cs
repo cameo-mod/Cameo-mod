@@ -213,7 +213,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(leaderPass, Does.Not.Contain("RaidTargetResolve"));
 
 			var run = RepoFile(Bots + "SquadManagerBotModuleCA.RaidHarvRun.cs");
-			Assert.That(Flat(run), Does.Contain("if (run.Joint) RaidHeartbeat(run, now);"));
+			Assert.That(Flat(run), Does.Contain("if (run.Joint && squad.HitAndRun02Memory?.Withdrawing != true) RaidHeartbeat(run, now);"), "HIT-AND-RUN-02: a withdrawing squad sends no heartbeat");
 			var beat = Between(run, "void RaidHeartbeat(RaidRun run, int now)", "bool RaidOrderDue(");
 			Assert.That(beat, Does.Contain("st.Run.Phase == RaidPhase.Retreat"), "retreating squads contribute nothing");
 			Assert.That(beat, Does.Contain("RaidPublishRoute(team, run.TargetId, value, units, eta, now);"));

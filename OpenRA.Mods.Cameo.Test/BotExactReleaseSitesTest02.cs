@@ -28,7 +28,7 @@ namespace OpenRA.Mods.Cameo.Test
 		static readonly Regex LegacyRelease = new(@"\.Release\([^()]*(\([^()]*\))?[^()]*,\s*LeaseOwner\)", RegexOptions.Compiled);
 
 		// R2: the Cameo mission modules. EndHeld = the module claims with more than one purpose.
-		[TestCase("mods/Cameo/Traits/BotModules/EngineerBotModule.cs", "BotMissionLease.EndHeld(leases, ", ", LeaseOwner);", 8)] // the eighth: LaunchSneak (ENG-SNEAK-02)
+		[TestCase("mods/Cameo/Traits/BotModules/EngineerBotModule.cs", "BotMissionLease.EndHeld(leases, ", ", LeaseOwner);", 7)] // with LaunchSneak (ENG-SNEAK-02); the parting order ends its lease in BotMissionLease.OrderThenPart (pinned in EngineerPartingLeaseTest)
 		[TestCase("mods/Cameo/Traits/BotModules/CratePickupBotModule.cs", "BotMissionLease.EndExact(leases, ", ", LeaseOwner, BotLeasePurpose.Crate);", 6)]
 		[TestCase("mods/Cameo/Traits/BotModules/UnitRepairBotModule.cs", "BotMissionLease.EndExact(leases, ", ", LeaseOwner, BotLeasePurpose.Repair);", 2)]
 		[TestCase("mods/Cameo/Traits/BotModules/BridgeRepairBotModule.cs", "BotMissionLease.EndExact(leases, ", ", LeaseOwner, BotLeasePurpose.Repair);", 2)]
