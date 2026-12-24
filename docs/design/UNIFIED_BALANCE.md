@@ -53,12 +53,14 @@ A covered hit:
 2. Divided by (100 + armor number) / 100.
 3. Minus 10 x the armor number (10 for a Scout, so 100; 50 for a Superheavy, so 500), once per impact on one target however many warheads of the weapon land in that tick. A second
    shot pays it again, also when it hits the same spot in the same tick. A
-   warhead with a delay lands later and pays it again. Fire and chemical damage skip this step.
+   warhead with a delay lands later and pays it again. A warhead that spreads its damage over several ticks (`Ticks`) is one
+   impact: a target pays on the first ring that reaches it. Fire and chemical damage skip this step.
 4. At least 10% of step 1 gets through, and never less than 1.
 
-All of it is in whole numbers. The old armor rows are not read for a covered hit, with two exceptions:
+All of it is in whole numbers. The old armor rows are not read for a covered hit, with three exceptions:
 
 - While a shield is up, the hit takes the warhead's `Shield` row and the two factors: no layers, no armor number.
+- A `Versus` row of 0 for an armor the target wears stays immunity: no damage, and it is not chosen as a target.
 - A plating (`P` rows) keeps its `Versus` row when that is below 100. With several, the lowest counts.
 
 Integrity damage (`AffectsIntegrity`, EMP) reads only those two exceptions for a covered hit: no factors, layers or armor number.

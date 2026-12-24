@@ -467,8 +467,18 @@ namespace OpenRA.Mods.Cameo.Warheads
 		public int SecondDamage(ActorInfo victim)
 		{
 			var units = PercentageScale > 0 ? PercentageUnits() : 0;
-			return units <= 0 ? 0 : ApplyPercentageDenominator(
-				Util.ApplyPercentageModifiers(victim.TraitInfoOrDefault<HealthInfo>()?.HP ?? 0, [units]), PercentageDenominator);
+			return units <= 0 ? 0 : ShareOfHealth(victim.TraitInfoOrDefault<HealthInfo>()?.HP ?? 0, [units], PercentageDenominator);
+		}
+
+		/// <summary>Health x the percentages x 100 / the denominator. The same two truncations as before, but the product is
+		/// held in 64 bits: a large percentage of a large unit passes the int range before the denominator brings it back.</summary>
+		internal static int ShareOfHealth(int health, IEnumerable<int> percentages, int denominator)
+		{
+			var share = (decimal)health;
+			foreach (var p in percentages)
+				share *= p / 100m;
+
+			return (int)Math.Min((long)share * 100 / denominator, int.MaxValue);
 		}
 
 		public override WeaponTargetScore TargetingVersus(Actor victim, HitShape shape) =>
@@ -723,11 +733,16 @@ namespace OpenRA.Mods.Cameo.Warheads
 					impactOrientation = new WRot(WAngle.Zero, impactAngle, towardsTargetYaw);
 				}
 
-				var updatedWarheadArgs = new WarheadArgs(args)
-				{
-					DamageModifiers = localModifiers.ToArray(),
-					ImpactOrientation = impactOrientation,
-				};
+				// Did the ring before this one reach the victim? Then this impact has paid its fixed part.
+				var before = MaxRadius.Length > 0 && Ticks > 1
+					? effectiveMinRadius.Length + (effectiveMaxRadius.Length - effectiveMinRadius.Length) * tick / Ticks
+					: outer.Length;
+				if (isAlly)
+					before = before * FriendlyFireSpread / 100;
+
+				var updatedWarheadArgs = tick > 0 && falloffDistance <= before ? new LaterRingArgs(args) : new WarheadArgs(args);
+				updatedWarheadArgs.DamageModifiers = localModifiers.ToArray();
+				updatedWarheadArgs.ImpactOrientation = impactOrientation;
 
 				InflictPrimaryDamage(victim, firedBy, closestActiveShape, updatedWarheadArgs);
 
@@ -767,13 +782,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 				? PercentageDamageVersus(victim, shape, args)
 				: DamageVersus(victim, shape, args);
 
-			var damage = Util.ApplyPercentageModifiers(healthInfo.HP,
-				args.DamageModifiers.Append(basisPoints, versus));
-
-			// ApplyPercentageModifiers already divided by 100 for the basisPoints modifier, so
-			// only the remaining factor is left. Applied LAST, on the largest intermediate, so the
-			// extra division costs the least precision.
-			damage = ApplyPercentageDenominator(damage, PercentageDenominator);
+			var damage = ShareOfHealth(healthInfo.HP, args.DamageModifiers.Append(basisPoints, versus), PercentageDenominator);
 
 			if (damage <= 0)
 				return;
