@@ -4,7 +4,7 @@ import unittest
 from test_closed_remaining_names import ROOT, Ruleset, digest, node_to_obj, ordered, restore
 from reviewed_weapon_history import restore_asian_diplomacy_token
 from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers
-from owned_weapon_history import restore_reviewed_katyusha_name
+from owned_weapon_history import restore_reviewed_katyusha_name, restore_reviewed_wall_exclusion
 from unified_balance_view import WithoutUnifiedBalance
 
 
@@ -28,7 +28,7 @@ class ConverterOwnedNamesTests(unittest.TestCase):
 
     def test_complete_actors_and_all_consumer_routes_are_exact(self):
         for actor, expected in self.before['all_actor_hashes'].items():
-            obj = restore_reviewed_katyusha_name(self, actor, restore_asian_diplomacy_token(self, node_to_obj(self.rules.resolve(actor))))
+            obj = restore_reviewed_katyusha_name(self, actor, restore_asian_diplomacy_token(self, restore_reviewed_wall_exclusion(self, node_to_obj(self.rules.resolve(actor)))))
             self.assertEqual(digest(restore(obj, self.reverse)), expected, actor)
         assert_owned_weapon_consumers(self, self.rules, self.before['routes'])
 

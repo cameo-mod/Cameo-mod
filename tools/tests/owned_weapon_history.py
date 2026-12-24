@@ -55,3 +55,14 @@ def restore_reviewed_katyusha_name(test, actor, obj):
     restored = dict(obj)
     restored['Tooltip'] = dict(obj['Tooltip'], Name='V1 Rocket Truck')
     return restored
+
+
+def restore_reviewed_wall_exclusion(test, obj):
+    """Reverse only WALL-TYPE-01's reviewed line (^PrioritizeBuilding, InvalidTargets: wall) for fixtures frozen before it."""
+    key = 'AutoTargetPriority@BUILDING'
+    if key not in obj:
+        return obj
+    test.assertEqual(obj[key], {'InvalidTargets': 'wall', 'Priority': '20', 'ValidTargets': 'Building'})
+    restored = dict(obj)
+    restored[key] = {'Priority': '20', 'ValidTargets': 'Building'}
+    return restored

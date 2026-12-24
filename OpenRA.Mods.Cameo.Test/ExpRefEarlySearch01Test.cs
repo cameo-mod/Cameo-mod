@@ -147,7 +147,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(pass == new ExpRefEarlySearchCA.Domain(item, new CPos(5, 5), new List<CPos> { new(1, 1) }, 14), Is.False, "another field");
 			Assert.That(pass == new ExpRefEarlySearchCA.Domain(item, new CPos(5, 5), field, 15), Is.False, "another radius");
 
-			var queue = Source("CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
+			var queue = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
 			var drop = queue.IndexOf("left.Domain != new ExpRefEarlySearchCA.Domain(fartherItem, yardCell, fieldCells, radius))\n\t\t\t\tfartherScans.Remove(key);", StringComparison.Ordinal);
 			var lookup = queue.IndexOf("if (!fartherScans.TryGetValue(key, out var scan))", StringComparison.Ordinal);
 			Assert.That(drop, Is.GreaterThan(0));
@@ -158,7 +158,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheEarlyStepComesAfterEveryQueueOfTheSweep()
 		{
-			var queue = Source("CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
+			var queue = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
 			var visit = queue.IndexOf("if (VisitPlacementQueue(bot, queue))", StringComparison.Ordinal);
 			var step = queue.IndexOf("ExpRefEarlyStep();", StringComparison.Ordinal);
 			var mark = queue.IndexOf("baseBuilder.BbPerfMark(BaseBuilderBotModuleCA.BbPerfMgrQueues);", StringComparison.Ordinal);
@@ -179,12 +179,12 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheSearchIsWiredBeforeReadyAndTheBusyQueueIsNamed()
 		{
-			var queue = Source("CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
+			var queue = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
 			Assert.That(queue, Does.Contain("var currentBuilding = queue.AllQueued().FirstOrDefault();\n\n\t\t\t// EXP-REF-EARLY-SEARCH-01"));
 			Assert.That(queue, Does.Contain("ExpRefEarlySearch(queue, currentBuilding);"));
 			Assert.That(queue, Does.Contain("if (early && scan.Settled)\n\t\t\t\treturn null;"));
 
-			var row = Source("CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.ExpRefEarlySearch01.cs");
+			var row = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.ExpRefEarlySearch01.cs");
 			Assert.That(row, Does.Contain("law.RefineryHandoffBlocked(yardId, \"queue_busy:\" + head.Item);"));
 			Assert.That(row, Does.Contain("fartherStepTick == world.WorldTick"), "none on a tick with a ready step");
 			var calls = new List<string> { "QueueOrder", "RefinerySiteCommitted", "RefineryHandoffFartherCommitted", "no_site_in_yard_build_area", "RefineryHandoffFartherCells(" };

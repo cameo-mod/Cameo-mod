@@ -11,7 +11,7 @@ from miniyaml import Ruleset
 from dump_resolved import node_to_obj
 import extract_stats
 from weapon_name_map_checks import assert_no_old_weapon_names, historical_json_sha256, REVIEWED_ARMYMEN_CONSUMERS
-from owned_weapon_history import restore_chained_identity_fields
+from owned_weapon_history import restore_chained_identity_fields, restore_reviewed_wall_exclusion
 from reviewed_weapon_history import restore_asian_diplomacy_token
 from unified_balance_view import WithoutUnifiedBalance
 
@@ -51,7 +51,7 @@ class GuardedOwnedNameTests(unittest.TestCase):
         count = 0
         for actor, route in self.before['routes'].items():
             reverse = {n: o for o, n in route.items()}
-            obj = restore_asian_diplomacy_token(self, node_to_obj(self.rules.resolve(actor)))
+            obj = restore_asian_diplomacy_token(self, restore_reviewed_wall_exclusion(self, node_to_obj(self.rules.resolve(actor))))
             if actor == 'ra1_soviets_grenadier':
                 self.assertEqual(obj.pop('ReplacedInQueue'),
                                  {'Actors': 'ra1_soviets_ak47conscript'})

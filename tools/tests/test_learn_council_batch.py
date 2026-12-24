@@ -29,6 +29,7 @@ class CouncilBatchTest(unittest.TestCase):
         first_factions = ("alpha", "beta")
         second_factions = ("delta", "gamma")
         council.apply_game_council(state, table, "warm", KNOB, seats_from(table, first_factions), seq=1)
+        table.games["warm"] = table.last_seq = 1  # main() records the sequence per game; the strict parser wants it
         origin = fitter.write_text(table)
         raw_hash = hashlib.sha256(origin.replace("\n", "\r\n").encode("utf-8")).hexdigest()
         played = fitter.parse_text_strict(origin)

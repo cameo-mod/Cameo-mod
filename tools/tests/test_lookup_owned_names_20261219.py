@@ -3,7 +3,7 @@ import json
 import unittest
 from test_closed_remaining_names import ROOT, Ruleset, digest, node_to_obj, ordered, restore
 from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers
-from owned_weapon_history import restore_reviewed_katyusha_name
+from owned_weapon_history import restore_reviewed_katyusha_name, restore_reviewed_wall_exclusion
 from reviewed_weapon_history import restore_asian_diplomacy_token
 from unified_balance_view import WithoutUnifiedBalance
 
@@ -47,6 +47,7 @@ class LookupOwnedNamesTests(unittest.TestCase):
             obj = restore_reviewed_katyusha_name(self, current, restore_asian_diplomacy_token(self, node_to_obj(node)))
             if current == LIVE_ACTOR:
                 self.assertEqual(obj.pop('ReplacedInQueue'), {'Actors': 'ra1_soviets_grad'})
+            obj = restore_reviewed_wall_exclusion(self, obj)
             self.assertEqual(digest(restore(restore(obj, self.later_reverse), self.reverse)), expected, current)
 
         current_routes = dict(self.before['routes'])

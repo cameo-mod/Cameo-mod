@@ -152,7 +152,9 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			for (var t = obj.GetType(); t != null; t = t.BaseType)
 			{
-				var field = t.GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+				// World's settable members are auto-properties (LEAK_CUT_01), so fall back to the backing field.
+				var field = t.GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
+					?? t.GetField($"<{name}>k__BackingField", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
 				if (field != null)
 				{
 					field.SetValue(obj, value);

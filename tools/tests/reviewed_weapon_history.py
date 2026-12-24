@@ -78,7 +78,8 @@ def restore_asian_diplomacy_token(test, obj):
 def restore_owned_checkpoint_actor(test, rules, cohort, actor):
     """Reverse only the recorded post-owner actor changes in a validated copy."""
     from dump_resolved import node_to_obj
-    obj = restore_asian_diplomacy_token(test, node_to_obj(rules.resolve(actor)))
+    from owned_weapon_history import restore_reviewed_wall_exclusion
+    obj = restore_asian_diplomacy_token(test, restore_reviewed_wall_exclusion(test, node_to_obj(rules.resolve(actor))))
     record = owned_checkpoint_history()[cohort]['resolved_actors'][actor]
     digest = hashlib.sha256(json.dumps(obj, sort_keys=True,
                             separators=(',', ':')).encode()).hexdigest()
