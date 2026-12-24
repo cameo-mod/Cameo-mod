@@ -37,6 +37,13 @@ namespace OpenRA.Mods.Cameo.Warheads
 		int SecondDamage(ActorInfo victim);
 	}
 
+	/// <summary>A later ring of an impact on a victim an earlier ring reached: the fixed reduction was paid then.</summary>
+	public sealed class LaterRingArgs : WarheadArgs
+	{
+		public LaterRingArgs(WarheadArgs args)
+			: base(args) { }
+	}
+
 	/// <summary>
 	/// The unified balance damage rules. They act only in a world whose world actor has the UnifiedBalanceTables trait.
 	/// Damage = the warhead's damage (with firepower, falloff and the shield row or plating) x weapon factor x shooter factor
@@ -139,6 +146,12 @@ namespace OpenRA.Mods.Cameo.Warheads
 				return false;
 
 			var armors = ArmorsOf(victim);
+			if (Immune(armors, versusRows))
+			{
+				versus = 0;
+				return true;
+			}
+
 			if (ShieldUp(armors))
 			{
 				versus = versusRows.TryGetValue("Shield", out var shield) ? shield : 100;
@@ -147,6 +160,16 @@ namespace OpenRA.Mods.Cameo.Warheads
 
 			versus = PlatingOf(tables.Info.Data, armors, versusRows);
 			return true;
+		}
+
+		/// <summary>A row of 0 for an armor that is on is immunity, and stays one under the tables.</summary>
+		static bool Immune(Armor[] armors, IReadOnlyDictionary<string, int> versusRows)
+		{
+			foreach (var a in armors)
+				if (!a.IsTraitDisabled && a.Info.Type != null && versusRows.TryGetValue(a.Info.Type, out var v) && v == 0)
+					return true;
+
+			return false;
 		}
 
 		/// <summary>The lowest row of the platings that are on, 100 when there is none or it is above 100.</summary>
@@ -245,6 +268,12 @@ namespace OpenRA.Mods.Cameo.Warheads
 				return false;
 
 			var armors = ArmorsOf(victim);
+			if (Immune(armors, versusRows))
+			{
+				score = new WeaponTargetScore(0, 1);
+				return true;
+			}
+
 			var shield = ShieldUp(armors);
 			var old = shield ? versusRows.GetValueOrDefault("Shield", 100) : PlatingOf(data, armors, versusRows);
 			if (warhead is not IUnifiedWarhead hit)
@@ -347,6 +376,9 @@ namespace OpenRA.Mods.Cameo.Warheads
 					tables.TraceHit(firedBy, NameOf(victim, args.Weapon), victim, damage, v, 0, burnt);
 				return burnt;
 			}
+
+			if (args is LaterRingArgs)
+				return Layered(d, v, unit.Armor, false, 0, out _);
 
 			// One impact on one victim takes the fixed part once, however many warheads it has. A second shot takes it again, also
 			// when it lands on the same spot in the same tick.
