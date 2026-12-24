@@ -63,6 +63,7 @@ Player:
 			harkonnen_devastatorturret: 5
 			harkonnen_palace: 1
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			harkonnen_mobileconstructionvehicle: 5000
 		UnitIntervals:

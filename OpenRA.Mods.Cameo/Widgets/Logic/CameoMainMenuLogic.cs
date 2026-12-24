@@ -29,6 +29,10 @@ namespace OpenRA.Mods.Cameo.Widgets.Logic
 		[ObjectCreator.UseCtor]
 		public CameoMainMenuLogic(Widget widget, World world)
 		{
+#if CAMEO_DEV_LOGGING
+			if (CameoDevArgs.IsEnabled("Cameo.VerifyPlaytest") && Game.ModData.Manifest.Id == "cameo-dev")
+				Game.RunAfterDelay(500, () => VerifyPlaytest(widget));
+#endif
 			var statisticsButton = widget.GetOrNull<ButtonWidget>("STATISTICS_BUTTON");
 			if (statisticsButton != null)
 				statisticsButton.OnClick = () => Ui.OpenWindow("STATISTICS_PANEL", new WidgetArgs
@@ -60,6 +64,28 @@ namespace OpenRA.Mods.Cameo.Widgets.Logic
 				SetButtonTextColour(widget, text);
 			}
 		}
+
+#if CAMEO_DEV_LOGGING
+		static void VerifyPlaytest(Widget widget)
+		{
+			var menu = widget.Get("MAIN_MENU");
+			if (!menu.IsVisible())
+			{
+				Game.RunAfterDelay(250, () => VerifyPlaytest(widget));
+				return;
+			}
+
+			// SettingsLogic initializes every registered panel when Settings opens.
+			menu.Get<ButtonWidget>("SETTINGS_BUTTON").OnClick();
+			Game.RunAfterTick(() =>
+			{
+				var box = Ui.Root.Get<CheckboxWidget>("BOTDECISIONLOG_CHECKBOX");
+				if (box.IsChecked() && Game.ModData.GetSettings<CameoDebugSettings>().BotDecisionLog)
+					System.IO.File.WriteAllText(System.IO.Path.Combine(Platform.SupportDir, "playtest-menu.ok"), "MAIN_MENU BOTDECISIONLOG_CHECKBOX=ON");
+				Game.Exit();
+			});
+		}
+#endif
 
 		static void SetButtonTextColour(Widget widget, Color text)
 		{

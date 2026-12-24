@@ -86,7 +86,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			powerStreamLogged = now;
 			powerStreamAtLog = powerStreamCount;
-			Log.Write("debug", $"AI ({player.ClientIndex}): BB-POWER-STREAM queue {Category} tick {now} n {powerStreamCount} hash {powerStream:x16} site {site} excess {excess} required {required} amount {amount} short {verdict} inflight {baseBuilder.InFlightPower} em {baseBuilder.PwInflightEmergencyArmed} ad {baseBuilder.PwInflightAdmitArmed}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): BB-POWER-STREAM queue {Category} tick {now} n {powerStreamCount} hash {powerStream:x16} site {site} excess {excess} required {required} amount {amount} short {verdict} inflight {baseBuilder.InFlightPower} em {baseBuilder.PwInflightEmergencyArmed} ad {baseBuilder.PwInflightAdmitArmed}");
 #endif
 		}
 	}

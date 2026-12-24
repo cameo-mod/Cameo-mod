@@ -51,12 +51,44 @@ namespace OpenRA.Mods.CA.Traits
 			BaseBuildStage.S10Fractions,
 		];
 
+		// PASSIVE-RANK-01 (row passive_rank_01): the normal and the SUSTAINED order with S6 moved directly behind S8. Nothing else moves.
+		static readonly BaseBuildStage[] PassiveBehindOrder =
+		[
+			BaseBuildStage.S1Power,
+			BaseBuildStage.S2ExpansionRefinery,
+			BaseBuildStage.S3Opening,
+			BaseBuildStage.S4AntiRush,
+			BaseBuildStage.S5CoreOnce,
+			BaseBuildStage.S7RefineryPerField,
+			BaseBuildStage.S8ProductionCycle,
+			BaseBuildStage.S6PassiveIncome,
+			BaseBuildStage.S9ExtraDefence,
+			BaseBuildStage.S10Fractions,
+		];
+
+		static readonly BaseBuildStage[] SustainedPassiveBehindOrder =
+		[
+			BaseBuildStage.S1Power,
+			BaseBuildStage.S2ExpansionRefinery,
+			BaseBuildStage.S3Opening,
+			BaseBuildStage.S4AntiRush,
+			BaseBuildStage.S5CoreOnce,
+			BaseBuildStage.S8ProductionCycle,
+			BaseBuildStage.S6PassiveIncome,
+			BaseBuildStage.S7RefineryPerField,
+			BaseBuildStage.S9ExtraDefence,
+			BaseBuildStage.S10Fractions,
+		];
+
 		/// <summary>
 		/// The stages in walk order: the normal order, or the SUSTAINED order while sustained cash production is active (it needs a tier line).
 		/// PROD-CAP-01: while production capacity is short (<paramref name="prodCapShort"/>) the PROD-CAP order wins over both.
+		/// PASSIVE-RANK-01: with <paramref name="passiveBehind"/> S6 is walked directly behind S8 in the normal and the SUSTAINED order (the PROD-CAP order has it there already).
 		/// </summary>
-		public static IReadOnlyList<BaseBuildStage> Order(bool sustainedActive, int tierLine, bool prodCapShort = false) =>
-			prodCapShort ? ProdCapOrder : sustainedActive && tierLine > 0 ? SustainedOrder : BaseBuildPlanCA.Stages;
+		public static IReadOnlyList<BaseBuildStage> Order(bool sustainedActive, int tierLine, bool prodCapShort = false, bool passiveBehind = false) =>
+			prodCapShort ? ProdCapOrder
+			: sustainedActive && tierLine > 0 ? (passiveBehind ? SustainedPassiveBehindOrder : SustainedOrder)
+			: passiveBehind ? PassiveBehindOrder : BaseBuildPlanCA.Stages;
 
 		/// <summary>
 		/// S8-STARVE-01 (row bb_s8_rejected_fallthrough): whether an S8 offer holds S9 and S10 back. Off = any enumerated offer does (the old rule). On = never, a bare

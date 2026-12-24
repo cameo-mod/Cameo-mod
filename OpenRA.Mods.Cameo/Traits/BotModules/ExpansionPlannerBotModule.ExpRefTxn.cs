@@ -69,7 +69,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				SiteLadderNotePacked(a);
 
 			// The receipt (S5 fix round): an own refinery created exactly at a site this planner's yard ordered. Only this makes a record "placed".
-			if (refineryTxn.Count > 0 && a.Info.HasTraitInfo<RefineryInfo>() && ExpRefTxnOn)
+			// MAIN-BUILDING-REFINERY-01: a deployed main building with the Refinery trait is never the delivered refinery, also not on an ordered cell; it opens its yard record below.
+			if (refineryTxn.Count > 0 && CountsAsFieldRefinery(a.Info) && ExpRefTxnOn)
 			{
 				var placed = refineryTxn.NoteReceipt(a.Location, world.WorldTick);
 				if (placed != null)

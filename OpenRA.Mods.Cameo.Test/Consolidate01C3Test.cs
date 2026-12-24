@@ -205,8 +205,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(plan, Does.Contain("static IEnumerable<BaseBuildCandidate> RollCandidates(BaseBuildSnapshot s, MersenneTwister rng, BaseBuildStage stage)"));
 			Assert.That(plan, Does.Not.Contain("FractionCandidates"));
 
-			var shuffles = plan.Split(new[] { "s.Fractions.OrderBy" }, StringSplitOptions.None).Length - 1;
-			Assert.That(shuffles, Is.EqualTo(1), "one shuffle of s.Fractions in BaseBuildPlanCA, inside RollCandidates");
+			var shuffles = plan.Split(new[] { "fractions.OrderBy" }, StringSplitOptions.None).Length - 1;
+			Assert.That(shuffles, Is.EqualTo(1), "one shuffle of the listed fractions in BaseBuildPlanCA, inside RollCandidates");
 			Assert.That(plan.Split(new[] { ".Shuffle(rng)" }, StringSplitOptions.None).Length - 1, Is.EqualTo(1));
 		}
 

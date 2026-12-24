@@ -39,6 +39,8 @@ jobs:
           tag: ${{ github.ref }}
           overwrite: true
           file_glob: true
+          prerelease: ${{ startsWith(github.ref, 'refs/tags/beta-') }}
+          make_latest: ${{ !startsWith(github.ref, 'refs/tags/beta-') }}
           file: build/linux/*
 
   macos:
@@ -75,6 +77,8 @@ jobs:
           tag: ${{ github.ref }}
           overwrite: true
           file_glob: true
+          prerelease: ${{ startsWith(github.ref, 'refs/tags/beta-') }}
+          make_latest: ${{ !startsWith(github.ref, 'refs/tags/beta-') }}
           file: build/macos/*
 
   windows:
@@ -101,7 +105,13 @@ jobs:
           mkdir -p build/windows
           ./packaging/windows/buildpackage.sh "${GIT_TAG}" "${PWD}/build/windows"
           shopt -s nullglob
-          zips=(build/windows/*-winportable.zip)
+          # Beta zips get their own name, so launchers without a Beta switch skip them.
+          if [[ "${GIT_TAG}" == beta-* ]]; then
+            for zip in build/windows/*-winportable.zip; do
+              mv "${zip}" "${zip%.zip}-beta.zip"
+            done
+          fi
+          zips=(build/windows/*-winportable*.zip)
           if [ "${#zips[@]}" -eq 0 ]; then
             echo "::error::No Windows winportable zip was produced."
             exit 1
@@ -122,4 +132,6 @@ jobs:
           tag: ${{ github.ref }}
           overwrite: true
           file_glob: true
+          prerelease: ${{ startsWith(github.ref, 'refs/tags/beta-') }}
+          make_latest: ${{ !startsWith(github.ref, 'refs/tags/beta-') }}
           file: build/windows/*

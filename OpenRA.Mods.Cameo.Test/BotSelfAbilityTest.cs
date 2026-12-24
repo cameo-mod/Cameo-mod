@@ -160,8 +160,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(stamps.Count, Is.Zero, "and no stamp is written");
 			Assert.That(Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs"), Does.Contain("public readonly HashSet<string> SelfAbilityOrders = [];"), "the default is the empty list");
 			Assert.That(Source("mods/Cameo/Traits/BotModules/BotUnitLeaseRegistry.cs"), Does.Contain("public readonly int SelfAbilityMinGapTicks = 250;"));
-			Assert.That(Source("packaging/ai.yaml"), Does.Contain("SelfAbilityOrders: GrantTimedConditionOnDeploy"), "DEPLOY-ABILITY-01 successor: the timed order is armed (Orchestrator ruling)");
-			Assert.That(Source("packaging/ai.yaml"), Does.Not.Contain("SelfAbilityOrders: GrantConditionOnDeploy"), "the deploy toggle stays unarmed");
+			Assert.That(Source("packaging/ai.yaml"), Does.Contain("SelfAbilityOrders: GrantTimedConditionOnDeploy, GrantConditionOnDeploy\n"), "DEPLOY-ABILITY-01 successor + INFANTRY-DEPLOY-01 step 1 (USER 2026-12-22): the timed order and the deploy toggle are both armed");
+			Assert.That(Source("packaging/ai.yaml"), Does.Not.Contain("SelfAbilityOrders: GrantConditionOnDeploy\n"), "the deploy toggle is never armed alone; it rides beside the timed order");
 		}
 
 		[Test]
@@ -229,6 +229,8 @@ namespace OpenRA.Mods.Cameo.Test
 			// The evaluation is still free of writes (a deferred order leaves no trace): no stamp and no count there.
 			Assert.That(evaluate, Does.Not.Contain("NoteSelfAbility"));
 			Assert.That(evaluate, Does.Contain("deploy.DeployState != DeployState.Undeployed"));
+			Assert.That(evaluate, Does.Contain("if (deploy.DeployState != DeployState.Undeployed || !deploy.Info.UndeployOnMove)"), "the toggle passes only for an undeployed unit that undeploys on move (INFANTRY-DEPLOY-01 step 1, _02)");
+			Assert.That(evaluate, Does.Contain("(order.OrderTrigger & (OrderTriggers.Periodically | OrderTriggers.BecomingIdle)) != 0"), "a unit whose toggle is sent periodically or when idle stays out (Orchestrator ruling)");
 
 			var record = Section(bot, "void GateRecord(GatePlan plan)", "void RecordLeaseConflict(");
 			Assert.That(record, Does.Contain("if (plan.SelfAbilityPassed != null && plan.Gated != null)\n\t\t\t\tregistry.NoteSelfAbilityPass(plan.SelfAbilityPassed);"));

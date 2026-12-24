@@ -68,7 +68,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (a.Owner == Player)
 				return true;
 
-			return a.Owner.IsBot && Player.IsAlliedWith(a.Owner) && !a.Info.HasTraitInfo<BuildingInfo>();
+			return a.Owner.IsBot && BotTeam.SameTeam(Player, a.Owner) && !a.Info.HasTraitInfo<BuildingInfo>();
 		}
 
 		/// <summary>A1: the friends a squad fights with: within AggressionCoalitionCells of the squad, and (idle check) within
@@ -99,7 +99,7 @@ namespace OpenRA.Mods.CA.Traits
 			var found = new HashSet<Actor>();
 			foreach (var p in World.Players)
 			{
-				if (p != Player && !(p.IsBot && Player.IsAlliedWith(p)))
+				if (p != Player && !(p.IsBot && BotTeam.SameTeam(Player, p)))
 					continue;
 
 				foreach (var manager in p.PlayerActor.TraitsImplementing<SquadManagerBotModuleCA>())

@@ -11,7 +11,7 @@ import fit_learn_all as f  # noqa: E402
 import promote_learn_all as p  # noqa: E402
 import sys as _sys
 _sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
-from fitter_receipt import receipt_for  # noqa: E402
+from fitter_receipt import promotion_args, receipt_for  # noqa: E402
 
 
 class Promotion(unittest.TestCase):
@@ -27,10 +27,11 @@ class Promotion(unittest.TestCase):
                "enemies": [{"faction": "nod", "weight": 1}], "knobs": [{"knob": knob, "signal": 1.0}]}
         exp = os.path.join(self.work, "exp_%s.jsonl" % game)
         open(exp, "w", encoding="utf-8").write(json.dumps(rec) + "\n")
-        self.assertEqual(f.main(["--exposures", exp, "--snapshot", snapshot, "--receipt", receipt_for([exp])]), 0)
+        self.assertEqual(f.main(["--exposures", exp, "--snapshot", snapshot, "--receipt", receipt_for([exp])],
+                                test_unregistered_knobs=("wave_role.frontline",)), 0)
 
     def promote(self, candidate, *extra):
-        return p.main(["--candidate", candidate, "--accepted", self.accepted] + list(extra))
+        return p.main(promotion_args(candidate, self.accepted) + list(extra))
 
     def read(self, path):
         return open(path, "rb").read()
@@ -85,6 +86,20 @@ class Promotion(unittest.TestCase):
         os.remove(self.accepted)
         self.assertEqual(self.promote(cand, "--dry-run"), 0)
         self.assertFalse(os.path.exists(self.accepted))
+
+    def test_candidate_or_parent_drift_refuses_promotion(self):
+        cand = os.path.join(self.work, "learn_all.yaml")
+        self.fit("g1", 1, cand)
+        args = promotion_args(cand, self.accepted)
+        self.fit("g2", 2, cand)
+        self.assertEqual(p.main(args), 6, "candidate differs from approval")
+        self.assertFalse(os.path.exists(self.accepted))
+
+        args = promotion_args(cand, self.accepted)
+        with open(self.accepted, "wb") as target:
+            target.write(b"changed after approval")
+        self.assertEqual(p.main(args), 6, "parent differs from approval")
+        self.assertEqual(self.read(self.accepted), b"changed after approval")
 
 
 if __name__ == "__main__":

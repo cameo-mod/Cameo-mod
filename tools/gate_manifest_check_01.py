@@ -310,7 +310,11 @@ def patch_id(repo, commit):
 def reverse_patch_id(repo, commit):
     """patch-id of the reversed full diff of commit (the change undone), or None when that diff is empty."""
     parent = first_parent(repo, commit)
-    common = ["--no-ext-diff", "--no-textconv", "--no-color"]
+    # Git -R swaps the source/destination prefixes as well as the content.
+    # Swap the requested prefixes first so the reversed patch still uses the
+    # canonical a/... b/... headers used by a forward revert's patch-id.
+    common = ["--no-ext-diff", "--no-textconv", "--no-color",
+              "--src-prefix=b/", "--dst-prefix=a/"]
     if parent is None:
         args = ["diff-tree", "-R", "-p", "--root", "--no-commit-id", *common, commit]
     else:

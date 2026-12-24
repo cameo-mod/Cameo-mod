@@ -78,6 +78,7 @@ Player:
 			ra2_soviets_teslacoil: 10
 			ra2_soviets_flakcannon: 10
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			ra2_soviets_mobileconstructionvehicle: 5000
 		UnitIntervals:

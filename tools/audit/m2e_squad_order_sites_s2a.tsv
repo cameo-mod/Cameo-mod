@@ -1,0 +1,25 @@
+# M2-e S2a class column (GroundStatesCA sites 1-21 of the S0b table, rows in table order). Source: codemonkey/m2e-s2d-door-01 @ 76408da8 (S1b),
+# GroundStatesCA.cs as of the S2a commit's parent. Classes per M2E_STRICT_ARMING_AUDIT_DESIGN_02 section 2: E, M, P, S, X, N; first rule that matches decides.
+# Sites 22-42 are S2b and are not in this table. RecoveryFollowers (line 604) and RecoveryStop (line 618) read in full for S2a.
+# site	order	subject	enclosing	class	why	S2a change
+GroundStatesCA.cs:389	funnel (QueueDeduped)	movers	RegroupForward	M	movers = owner.Units.Select in the same method (386)	none; the funnel already goes through the door
+GroundStatesCA.cs:439	Move	u.Actor	Activate	M	foreach over owner.Units in the same method (438)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:522	Move	u.Actor	Tick	M	foreach over owner.Units in the same method (515)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:813	Move	u.Actor	Tick	M	foreach over owner.Units in the same method (812)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:903	AttackMove	leader.Actor	Tick	S	leader is a field, assigned from GetPathfindLeader (900)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:905	Stop	groupedActors stopUnits	Tick	P	stopUnits holds units removed from owner.Units and ReturnToIdlePool'd in this call (850-882); remedy OrderThenRelease is S4	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:909	AttackMove	groupedActors followers	Tick	M	followers = RecoveryFollowers(owner, leader.Actor): owner.Units filtered by guide and CanRecover, a snapshot taken in this call with no mutation before 909 (design section 2: "a filtered subset in the same call")	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:920	Stop (prebuilt from RecoveryStop)	leader.Actor	Tick	S	RecoveryStop(guide) builds the order on the leader field (916-919)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:934	Scatter	groupedActors others	Tick	M	others = RecoveryFollowers(owner, leader.Actor), the same filtered snapshot as 909 (932)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:936	AttackMove	leader.Actor	Tick	S	leader field	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:947	Stop (prebuilt from RecoveryStop)	leader.Actor	Tick	S	RecoveryStop(leader.Actor) on the leader field (946)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1124	Stop	leader.Actor	Tick	S	leader field	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1142	AttackMove	leader.Actor	Tick	S	leader field	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1148	Stop	leader.Actor	Tick	S	leader field	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1152	AttackMove	leader.Actor	Tick	S	leader field	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1184	AttackMove	groupedActors hurryChanged	Tick	M	hurryChanged from unitsHurryUp (1173), built from owner.Units.Where in the same Tick (1163)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1188	AttackMove	groupedActors unitsHurryUp	Tick	M	owner.Units.Where in the same Tick (1163)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1437	AttackMove	groupedActors pushChanged	IssueFormationOrders	M	pushChanged from orderChanges (1407), built in this call from the owner.Units loop (1221)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1439	Stop	groupedActors stopChanged	IssueFormationOrders	M	as 1437 (stopChanged from orderChanges)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1441	AttackMove	groupedActors antiAirChanged	IssueFormationOrders	M	as 1437 (antiAirChanged from orderChanges)	QueueOrder -> SquadOrderDoor.Issue
+GroundStatesCA.cs:1443	AttackMove	groupedActors scoutChanged	IssueFormationOrders	M	as 1437 (scoutChanged from orderChanges)	QueueOrder -> SquadOrderDoor.Issue

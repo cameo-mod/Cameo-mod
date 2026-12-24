@@ -53,6 +53,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Bonus interest added to regions containing a resource cluster.")]
 		public readonly int ResourceSiteBonus = 3000;
 
+		[Desc("Maximum scout interest for an old team-remembered ore field; 0 disables.")]
+		public readonly int OreAgeInterestWeight = 1000;
+
+		[Desc("Enable the scout ore-age interest capability.")]
+		public readonly bool ScoutOreAgeEnabled = false;
+
 		[Desc("Bonus interest per unit of remembered enemy value in a region.")]
 		public readonly int RememberedValueWeight = 1;
 
@@ -187,6 +193,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int lastRegionsGeneration = -1;
 
 		ResourceMapBotModule resourceMap;
+		IBotTeamMemory teamMemory; // slice 8c (row fog_resource_view): the remembered ore of a site; null or a declining seam = the live count
 		IBotMainTargetProvider mainTargetProvider;
 		IBotRequestUnitProduction[] unitBuilders;
 		IBotPersonalityLeadProvider[] leadProviders;
@@ -201,6 +208,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			world = self.World;
 			player = self.Owner;
+#if CAMEO_DEV_LOGGING
+			if (info.RegionCooloffEnabled)
+				cooloffCredit = new ScoutCooloffCredit();
+#endif
 			unitCannotBeOrdered = a => a == null || a.IsDead || !a.IsInWorld || a.Owner != player;
 		}
 
@@ -216,6 +227,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		protected override void TraitEnabled(Actor self)
 		{
 			resourceMap = self.TraitsImplementing<ResourceMapBotModule>().FirstOrDefault(t => t.IsTraitEnabled());
+			teamMemory = self.Owner.PlayerActor.TraitsImplementing<IBotTeamMemory>().FirstOrDefault();
 			mainTargetProvider = self.TraitsImplementing<IBotMainTargetProvider>().FirstOrDefault();
 			unitBuilders = self.TraitsImplementing<IBotRequestUnitProduction>().ToArray();
 			leadProviders = self.Owner.PlayerActor.TraitsImplementing<IBotPersonalityLeadProvider>().ToArray();
@@ -300,6 +312,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// OBSERVATION-GAP P0 (row scout_region_cooloff; DELTA_02 K3, DELTA_03 N2/N3, R_OBS_GAP_01 C2): at the retarget (never earlier) the target is judged served
 			// or not; a served region cools for RetargetTicks, an unserved one for the learned cool-off.
 			var cooloffOn = RegionCooloffOn;
+#if CAMEO_DEV_LOGGING
+			cooloffCredit?.ObserveGate(cooloffOn);
+#endif
 			foreach (var scout in scouts.ToArray())
 			{
 				var actor = scout.Actor;
@@ -328,6 +343,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					NoteFrontierAssignment(regions, actor, region, tick);
 
 				taken.Add(region);
+#if CAMEO_DEV_LOGGING
+				if (cooloffOn && cooloffCredit != null)
+				{
+					regionCooloff.TryGet(region, out var priorWindow);
+					cooloffCredit.Assign(region, tick, (long)tick + System.Math.Max(0, Info.RetargetTicks) + System.Math.Max(1, Info.ScanInterval), priorWindow);
+				}
+#endif
 				scoutTargets[actor] = (region, tick);
 				bot.QueueOrder(new Order("Move", actor, Target.FromCell(world, regions.CenterOf(region)), false));
 			}
@@ -437,13 +459,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			foreach (var name in Info.ScoutUnitTypes.OrderBy(n => n, StringComparer.Ordinal))
 			{
-				var builder = unitBuilders.FirstOrDefault(b => b.RequestedProductionCount(bot, name) == 0);
-				if (builder == null)
-					continue;
-
 				// Unloaded ContentPacks leave their actor names out of Rules.Actors;
 				// indexing a missing key throws, so TryGetValue is load-bearing.
 				if (!world.Map.Rules.Actors.TryGetValue(name, out var actorInfo))
+					continue;
+
+				// R16-12: an enabled builder proven to serve the item (a disabled module never serves its requests).
+				var builder = unitBuilders.FirstOrDefault(b => UnitBuilderPick.Serves(b, actorInfo) && b.RequestedProductionCount(bot, name) == 0);
+				if (builder == null)
 					continue;
 
 				var buildable = actorInfo?.TraitInfoOrDefault<BuildableInfo>();
@@ -484,24 +507,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// CRAWL-SAFETY: provider-published cells (an unexplored crawl aim) ride on top of either
 			// interest source — the boost only moves scouts; it grants no vision.
 			var interestRegions = ProviderInterestRegions(regions);
+			var oreAgeInterest = OreAgeInterest(regions);
 
 			var influence = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Influence;
 			if (LayersMatch(regions, influence))
 			{
 				if (ScoutFrontierOn)
 					return PickFrontier(regions, scout, from, tick, taken, cover ?? taken,
-						i => influence.Staleness[i], i => influence.Interest[i] + ProviderInterest(interestRegions, i), i => influence.ThreatGround[i]);
+						i => influence.Staleness[i], i => influence.Interest[i] + ProviderInterest(interestRegions, i) + OreAgeBonus(oreAgeInterest, i), i => influence.ThreatGround[i]);
 
 				return PickScoutRegion(regions, from, taken,
-					i => influence.Staleness[i], i => influence.Interest[i] + ProviderInterest(interestRegions, i), i => influence.ThreatGround[i]);
+					i => influence.Staleness[i], i => influence.Interest[i] + ProviderInterest(interestRegions, i) + OreAgeBonus(oreAgeInterest, i), i => influence.ThreatGround[i]);
 			}
 
 			if (ScoutFrontierOn)
 				return PickFrontier(regions, scout, from, tick, taken, cover ?? taken,
-					i => Staleness(regions, i, tick), i => Interest(regions, i) + ProviderInterest(interestRegions, i), DangerAt);
+					i => Staleness(regions, i, tick), i => Interest(regions, i) + ProviderInterest(interestRegions, i) + OreAgeBonus(oreAgeInterest, i), DangerAt);
 
 			return PickScoutRegion(regions, from, taken,
-				i => Staleness(regions, i, tick), i => Interest(regions, i) + ProviderInterest(interestRegions, i), DangerAt);
+				i => Staleness(regions, i, tick), i => Interest(regions, i) + ProviderInterest(interestRegions, i) + OreAgeBonus(oreAgeInterest, i), DangerAt);
 		}
 
 		// ---- RM-01 SCOUT-FRONTIER-01 (design d33605f3) ----
@@ -588,7 +612,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var region = frontier.Pick(frontierField, from, hasHeading, hasHeading ? state.Heading : CVec.Zero, taken, frontierMemory, tick, tunables);
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): scout_frontier scout={scout.ActorID} region={region} gain={frontier.LastGain} heading_permille={frontier.LastHeading} revisit_halved={frontier.LastHalved} candidates={frontier.LastScanned} memory={frontierMemory.Count} tick={tick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): scout_frontier scout={scout.ActorID} region={region} gain={frontier.LastGain} heading_permille={frontier.LastHeading} revisit_halved={frontier.LastHalved} candidates={frontier.LastScanned} memory={frontierMemory.Count} tick={tick}");
 #endif
 			frontierField.StaleFn = frontierField.InterestFn = frontierField.DangerFn = null;
 			frontierField.Regions = null;
@@ -687,11 +712,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var tick = world.WorldTick;
 			var interestRegions = ProviderInterestRegions(regions);
+			var oreAgeInterest = OreAgeInterest(regions);
 			var influence = player.PlayerActor.TraitOrDefault<MasterAiBotModule>()?.Situation?.Influence;
 			if (LayersMatch(regions, influence))
-				return PickScoutCell(regions, from, maxChecks, acceptable, i => influence.Staleness[i], i => influence.Interest[i] + ProviderInterest(interestRegions, i), i => influence.ThreatGround[i], out cell, out checks, out exhausted);
+				return PickScoutCell(regions, from, maxChecks, acceptable, i => influence.Staleness[i], i => influence.Interest[i] + ProviderInterest(interestRegions, i) + OreAgeBonus(oreAgeInterest, i), i => influence.ThreatGround[i], out cell, out checks, out exhausted);
 
-			return PickScoutCell(regions, from, maxChecks, acceptable, i => Staleness(regions, i, tick), i => Interest(regions, i) + ProviderInterest(interestRegions, i), DangerAt, out cell, out checks, out exhausted);
+			return PickScoutCell(regions, from, maxChecks, acceptable, i => Staleness(regions, i, tick), i => Interest(regions, i) + ProviderInterest(interestRegions, i) + OreAgeBonus(oreAgeInterest, i), DangerAt, out cell, out checks, out exhausted);
 		}
 
 		/// <summary>The stale regions in score order, each centre offered to <paramref name="acceptable"/> until one is taken or maxChecks centres were offered. Fully seen regions are never offered.
@@ -796,6 +822,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			frontierState.Clear();
 			frontierMemory.Clear();
 			regionCooloff.Clear();
+#if CAMEO_DEV_LOGGING
+			cooloffCredit?.ResetPending();
+#endif
 		}
 
 		int Staleness(RegionMemory regions, int index, int tick)
@@ -835,8 +864,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 				var old = OldEnemySpawnRegions(regions, own);
 				if (!old.SetEquals(enemySpawnRegions))
-					Log.Write("debug", $"SPAWN-REGIONS MISMATCH player={player.PlayerName} table=[{string.Join(",", enemySpawnRegions.OrderBy(i => i))}] walk=[{string.Join(",", old.OrderBy(i => i))}]");
-				else
+				{
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"SPAWN-REGIONS MISMATCH player={player.PlayerName} table=[{string.Join(",", enemySpawnRegions.OrderBy(i => i))}] walk=[{string.Join(",", old.OrderBy(i => i))}]");
+				}
+				else if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 					Log.Write("debug", $"SPAWN-REGIONS parity player={player.PlayerName} regions={old.Count} cells={shared.Cells.Count}");
 #endif
 				return enemySpawnRegions;
@@ -885,13 +917,69 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return interest;
 		}
 
+		const string OreAgeKnob = "scout.ore_age_interest_weight";
+		int oreAgeKnobTick = int.MinValue;
+		int oreAgeWeight;
+		AblationLatch ablateScoutOreAge;
+		readonly Dictionary<int, int> oreAgeBonuses = new();
+		RegionMemory oreAgeRegions;
+		int oreAgeMemoTick = int.MinValue;
+
+		// The team view includes known empty cells; age is as of the last region refresh. No live amount is read.
+		Dictionary<int, int> OreAgeInterest(RegionMemory regions)
+		{
+			if (!Info.ScoutOreAgeEnabled || ablateScoutOreAge.Off(player, AblationIds.ScoutOreAge) || resourceMap == null || teamMemory == null)
+				return null;
+
+			var tick = world.WorldTick;
+			if (oreAgeMemoTick == tick && ReferenceEquals(oreAgeRegions, regions))
+				return oreAgeBonuses;
+
+			oreAgeMemoTick = tick;
+			oreAgeRegions = regions;
+			oreAgeBonuses.Clear();
+			if (oreAgeKnobTick == int.MinValue || tick < oreAgeKnobTick || tick - oreAgeKnobTick >= 250)
+			{
+				oreAgeKnobTick = tick;
+				oreAgeWeight = RefineryLearn.Resolve(ScoutKnobs, OreAgeKnob, Math.Clamp(Info.OreAgeInterestWeight, 0, 3000), 0, 3000);
+			}
+
+			if (oreAgeWeight == 0)
+				return null;
+
+			var result = oreAgeBonuses;
+			for (var i = 0; i < resourceMap.GetIndicesLength(); i++)
+			{
+				if (!teamMemory.TryResourceIndiceView(resourceMap, i, out var view))
+					continue; // The seam does not distinguish an absent indice from a global decline.
+				if (view.EverCells <= 0 || view.OldestEverAgeTicks <= 0)
+					continue;
+
+				var region = regions.IndexOf(resourceMap.GetIndice(i).IndiceCenter);
+				if (region < 0)
+					continue;
+
+				var bonus = OreAgeScore(oreAgeWeight, view.OldestEverAgeTicks);
+				if (!result.TryGetValue(region, out var previous) || bonus > previous)
+					result[region] = bonus;
+			}
+
+			return result;
+		}
+
+		internal static int OreAgeScore(int weight, int age) =>
+			(int)((long)Math.Clamp(weight, 0, 3000) * Math.Clamp(age, 0, 2500) / 2500);
+
+		static int OreAgeBonus(Dictionary<int, int> bonuses, int index) => bonuses != null && bonuses.TryGetValue(index, out var value) ? value : 0;
+
 		bool IsResourceSite(RegionMemory regions, int index)
 		{
 			var count = resourceMap.GetIndicesLength();
 			for (var i = 0; i < count; i++)
 			{
 				var indice = resourceMap.GetIndice(i);
-				if (indice.ResourceCellsCount > 0 && regions.IndexOf(indice.IndiceCenter) == index)
+				var cells = teamMemory != null && teamMemory.TryResourceIndiceView(resourceMap, i, out var believed) ? believed.Cells : indice.ResourceCellsCount;
+				if (cells > 0 && regions.IndexOf(indice.IndiceCenter) == index)
 					return true;
 			}
 

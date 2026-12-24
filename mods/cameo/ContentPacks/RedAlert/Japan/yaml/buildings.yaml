@@ -61,6 +61,8 @@ japan_japanesebarracks:
 	Inherits@sell: ^JapanSpawnActorsOnSell
 	Inherits@ra1_soviets_barracks: ^IsBarrack
 	Inherits@NanoTechRepairs: ^NanoTechRepairs
+	BotRoles:
+		Roles: barracks
 	Buildable:
 		Prerequisites: ~japan_japaneseconstructionyard, japan_waveforcereactor
 		Description: Trains infantry units.
@@ -110,6 +112,8 @@ japan_japanesewarfactory:
 	Inherits@sell: ^JapanSpawnActorsOnSell
 	Inherits@td_gdi_weaponsfactory: ^IsWeaponFactory
 	Inherits@NanoTechRepairs: ^NanoTechRepairs
+	BotRoles:
+		Roles: warfactory
 	Buildable:
 		Queue: Building, RABuilding
 		Prerequisites: ~japan_japaneseconstructionyard, japan_japaneseorerefinery

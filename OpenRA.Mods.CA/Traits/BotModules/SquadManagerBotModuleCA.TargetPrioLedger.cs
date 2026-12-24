@@ -202,6 +202,16 @@ namespace OpenRA.Mods.CA.Traits
 			var weaponBurst = Math.Max(1, arm.Weapon.Burst);
 			var delay = TargetPrioLedger.DelayAfterShot(arm.Burst, weaponBurst, TpFullReload(shooter, s, arm), TpBurstDelay(arm));
 			var fire = TargetPrioLedger.FireTick(now, delay, arm.FireDelay, sampleTick);
+#if CAMEO_DEV_LOGGING
+			if (s.Origin.Rank != 0)
+			{
+				if (s.Origin.Target == target.ActorID && fire >= s.Origin.Tick && sampleTick >= s.Origin.Tick && fire - s.Origin.Tick <= s.Origin.Horizon)
+					PursuitRow(shooter, s.Origin, "ledger_estimate", fire);
+				else
+					PursuitRow(shooter, s.Origin, "ambiguous", -1);
+				s.Origin = default;
+			}
+#endif
 			var dist = (target.CenterPosition - shooter.CenterPosition).HorizontalLength;
 			tpLedger.RecordShot(shooter.ActorID, target.ActorID, (long)Math.Floor(shot * percent / 100), fire, FlightTicks(arm.Weapon.Projectile, dist), now);
 		}

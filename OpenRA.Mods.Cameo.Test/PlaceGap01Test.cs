@@ -121,13 +121,20 @@ namespace OpenRA.Mods.Cameo.Test
 		public void EverySearchAdmitsACellOnlyThroughTheGapTest()
 		{
 			var q = Source(Logic + "BaseBuilderQueueManagerCA.cs");
-			Assert.That(Regex.Matches(q, @"Any\(ownBuildingBuffer\.Contains\)\) && SpaceGapOk\(actorInfo, bi, cell\)").Count, Is.EqualTo(6),
-				"the preferred search (Legal), the ranked list, the crawl advance search, the plain loop, the defence advisor and the legal-cell list");
-			Assert.That(Regex.Matches(q, @"Any\(ownBuildingBuffer\.Contains\)").Count, Is.EqualTo(6), "no admission test is left without the gap");
+			Assert.That(Regex.Matches(q, @"Any\(ownBuildingBuffer\.Contains\)\) && SpaceGapOk\(actorInfo, bi, cell\)").Count, Is.EqualTo(5),
+				"the preferred search (Legal), ranked list, crawl advance search, plain loop and defence advisor use the native gap predicate");
+			Assert.That(q, Does.Contain("|| !RingClear(cell))"), "the advisor legal-cell list still rejects a blocked spacing ring");
+			Assert.That(q, Does.Contain("if (PlaceGapOn && !bi.AllowInvalidPlacement && !GapExempt(actorInfo))\n\t\t\t\tPlaceGapCA.RingFree("),
+				"the cached ring uses the same feature gate and placement exemptions");
+			// PERF-ANNULUS-01: the advisor legal-cell list makes the same buffer test through AdvisorBuffered, on the same footprint offsets and still right before the ring test (6 -> 5 + 1).
+			Assert.That(Regex.Matches(q, @"Any\(ownBuildingBuffer\.Contains\)").Count, Is.EqualTo(5), "no admission test is left without the gap");
+			Assert.That(q, Does.Contain("|| BaseBuilderQueueEvalCA.AdvisorBuffered(cell, footprint, bi.AllowInvalidPlacement, ownBuildingBuffer)\n\t\t\t\t\t|| !RingClear(cell))\n\t\t\t\t\tcontinue;"),
+				"the advisor legal-cell list tests the buffer, then the spacing ring");
+			Assert.That(Regex.Matches(q, @"AdvisorBuffered\(").Count, Is.EqualTo(1));
 
 			var a = Source(Logic + "BaseBuilderQueueManagerCA.PlaceAnywhere01.cs");
-			Assert.That(a, Does.Contain("&& !baseBuilder.PlacementMasked(item, cell)\n\t\t\t\t\t&& PlaceAnywhereGapOk(actorInfo, bi, cell));"),
-				"PLACE-ANYWHERE keeps the engine legality and adds the gap (and, for a fragile item, the rear), nothing else");
+			Assert.That(a, Does.Contain("&& !baseBuilder.PlacementMasked(item.Item, cell)\n\t\t\t\t\t&& !BaseBuilderBotModuleCA.CrawlFootprintBlocked(objectivePlan, bi, cell)\n\t\t\t\t\t&& PlaceAnywhereGapOk(actorInfo, bi, cell));"),
+				"PLACE-ANYWHERE keeps the placement mask and gap while excluding the active crawl footprint");
 		}
 
 		[Test]
@@ -148,7 +155,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(g, Does.Contain("PlaceGapCA.IsRear(cell, placeGapBase, placeGapAnchor) && (placeGapPhase == 1 || SpaceGapOk(actorInfo, bi, cell))"));
 
 			var a = Source(Logic + "BaseBuilderQueueManagerCA.PlaceAnywhere01.cs");
-			Assert.That(a, Does.Contain("placeGapFragile = PlaceGapOn && baseBuilder.IsFragileType(item);"), "the existing fragile classification, no type list");
+			Assert.That(a, Does.Contain("placeGapFragile = (PlaceGapOn || refineryReleased) && baseBuilder.IsFragileType(item.Item);"), "the existing fragile classification, no type list");
 			Assert.That(a, Does.Contain("if (step.Complete && step.Found == null && placeGapFragile && placeGapPhase == 0)"), "phase 1 only after a full gap-legal rear pass found nothing");
 			Assert.That(a, Does.Contain("placeGapPhase = 1;"));
 		}
@@ -167,9 +174,10 @@ namespace OpenRA.Mods.Cameo.Test
 		public void ANoSpaceVerdictFallsIntoTheExistingFailurePath()
 		{
 			var q = Source(Logic + "BaseBuilderQueueManagerCA.cs");
-			Assert.That(q, Does.Contain("if (preferredIncomplete && location == null && !PlaceGapVerdictIsFinal)\n\t\t\t\treturn false;"));
-			Assert.That(q, Does.Contain("PlaceAnywhereLog(PlaceGapNoCellReason(), currentBuilding.Item, null, false);"));
-			Assert.That(Source(Logic + "BaseBuilderQueueManagerCA.PlaceGap01.cs"), Does.Contain("PlaceGapOn && placeGapFragile ? \"fragile_no_rear\" : \"no_legal_cell\""));
+			// REFINERY-EXIT logging put the refinery's exit row inside the braces; the exit is still `return false` (an incomplete preferred pass waits).
+			Assert.That(q, Does.Contain("if (preferredIncomplete && location == null && !PlaceGapVerdictIsFinal)\n\t\t\t{\n\t\t\t\tif (IsRefineryItem(currentBuilding.Item))\n\t\t\t\t\tRefineryExitLog(\"preferred_incomplete\", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), \"\");\n\t\t\t\treturn false;\n\t\t\t}"));
+			Assert.That(q, Does.Contain("PlaceAnywhereLog(\"no_legal_cell\", currentBuilding.Item, null, false);"));
+			Assert.That(Source(Logic + "BaseBuilderQueueManagerCA.PlaceAnywhere01.cs"), Does.Contain("BeginUnrestricted(item, actorInfo, placeGapFragile ? \"rear\" : \"spacing\")"));
 			Assert.That(q, Does.Not.Contain("NoGapSpaceFor"), "no per-footprint no-space memo (Fable F1/F2)");
 			Assert.That(q, Does.Not.Contain("NoteNoGapSpace"));
 			Assert.That(Source(Logic + "BaseBuilderQueueManagerCA.PlaceGap01.cs"), Does.Contain("PlaceGapOn && placeAnywhereRan && placeAnywhereComplete && !placeAnywhereFound"));

@@ -41,6 +41,7 @@ Player:
 			cabal_obeliskofdarkness: 3
 			cabal_heavycabalobelisk: 10
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			cabal_mobileconstructionvehicle: 5000
 		UnitIntervals:

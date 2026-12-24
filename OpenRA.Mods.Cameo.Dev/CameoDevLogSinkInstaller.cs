@@ -204,7 +204,13 @@ namespace OpenRA.Mods.Cameo.Dev
 	[Desc("Installs the development logging sink on the world actor.")]
 	public sealed class CameoDevLogSinkInstallerInfo : TraitInfo, Requires<CameoLogHubInfo>
 	{
-		public override object Create(ActorInitializer init) => new CameoDevLogSinkInstaller();
+		public readonly bool IssuerJoin = false;
+
+		public override object Create(ActorInitializer init)
+		{
+			BotDecisionLogSinkDev.Capture(init.Self.World);
+			return new CameoDevLogSinkInstaller { JoinEnabled = IssuerJoin };
+		}
 	}
 
 	public sealed class CameoDevLogSinkInstaller : INotifyCreated, IWorldLoaded, ITick, IGameOver, INotifyActorDisposing
@@ -212,33 +218,62 @@ namespace OpenRA.Mods.Cameo.Dev
 		/// <summary>DEV-ASM-01 (check C2): the one debug.log line that proves this assembly was loaded through the cameo-dev manifest. tools/boot_gate.ps1 -Mod cameo-dev reads it.</summary>
 		public const string DevAssemblyLoadedMarker = "[CAMEO-DEV] Dev assembly loaded";
 
+		internal bool JoinEnabled { get; init; }
 		CameoDevLogSink sink;
 		CameoLogHub hub;
 		BotDecisionLogSinkDev decisions;
+		internal ModuleScorecardReceiptWriterDev Scorecard { get; private set; }
 
 		void INotifyCreated.Created(Actor self)
 		{
-			sink = new CameoDevLogSink(self);
 			hub = self.Trait<CameoLogHub>();
+			if (!CameoTelemetry.Enabled(self.World))
+				return;
+
+			sink = new CameoDevLogSink(self);
 			hub.Install(sink);
 		}
 
 		void IWorldLoaded.WorldLoaded(World world, WorldRenderer renderer)
 		{
 			Log.Write("debug", DevAssemblyLoadedMarker + " (world " + world.Type + ")");
+			if (sink == null)
+			{
+				hub.ReleaseDecisionSources();
+				return;
+			}
+
 			sink.StartFlight(world);
 
-			// BOT-DECISION-LOG-01 WP1: optional, host-only, OFF unless Cameo.BotDecisionLog=True is passed.
+			// BOT-DECISION-LOG-01 WP1: host-only, controlled by the saved Advanced checkbox.
 			decisions = BotDecisionLogSinkDev.TryStart(world);
 			if (decisions != null)
+			{
 				hub.InstallDecisions(decisions);
+				if (JoinEnabled)
+				{
+					hub.StartJoin(world);
+					foreach (var p in world.Players)
+					{
+						if (p.PlayerActor == null)
+							continue;
+
+						foreach (var log in p.PlayerActor.TraitsImplementing<OpenRA.Mods.Cameo.Traits.BotModules.EngagementLogBotModule>())
+							log.JoinHub = hub;
+						foreach (var garrison in p.PlayerActor.TraitsImplementing<OpenRA.Mods.Cameo.Traits.BotModules.GarrisonContestBotModule>())
+							garrison.JoinHub = hub;
+					}
+				}
+				BbSpikePublishPump.Register();
+				Scorecard = ModuleScorecardReceiptWriterDev.TryStart(world, decisions);
+			}
 			else
 				hub.ReleaseDecisionSources();
 		}
 
 		void ITick.Tick(Actor self)
 		{
-			sink.DrainFlight(self.World.WorldTick);
+			sink?.DrainFlight(self.World.WorldTick);
 			decisions?.Tick(self.World);
 		}
 		void IGameOver.GameOver(World world)
@@ -248,9 +283,22 @@ namespace OpenRA.Mods.Cameo.Dev
 			if (decisions != null)
 				BotDecisionFinalRows.Write(world, decisions, world.WorldTick);
 
+			hub?.EndJoin();
+			Scorecard?.Finish(world.WorldTick);
 			decisions?.Finish(world.WorldTick);
-			sink.EndFlight(world.WorldTick, "game_over");
+			sink?.EndFlight(world.WorldTick, "game_over");
 		}
-		void INotifyActorDisposing.Disposing(Actor self) => sink.EndFlight(self.World.WorldTick, "disposed");
+		void INotifyActorDisposing.Disposing(Actor self)
+		{
+			var tick = self.World.WorldTick;
+			hub?.EndJoin();
+			if (decisions != null)
+				BbSpikePublishPump.Unregister();
+
+			if (Scorecard?.Finish(tick) == true)
+				decisions?.Finish(tick);
+
+			sink?.EndFlight(tick, "disposed");
+		}
 	}
 }

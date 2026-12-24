@@ -4948,6 +4948,7 @@ glworker:
 		InitialStance: AttackAnything
 	AutoTargetPriority@DEFAULT:
 		ValidTargets: Structure
+		InvalidTargets: wall
 	AttackFrontal:
 		Voice: Repair
 		FacingTolerance: 0

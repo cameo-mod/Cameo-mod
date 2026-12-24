@@ -142,8 +142,10 @@ corrino_repairpad:
 	Inherits@D2KSprite: ^D2KPaletteRender
 	-WithDeathAnimation:
 	Inherits@shape: ^2x2Shape
+	Inherits@repair: ^RepairsUnits
+	Inherits@repairfacility: ^RepairFacility
 	Buildable:
-		Prerequisites: ~corrino_heavyfactory
+		Prerequisites: ~corrino_constructionyard, corrino_heavyfactory
 		Description: Repairs vehicles.
 		IconPalette: d2kunit
 	Tooltip:
@@ -154,9 +156,6 @@ corrino_repairpad:
 		LocalCenterOffset: 0,-512,0
 	RenderSprites:
 		Image: harkonnen_repair_pad
-	RepairsUnits:
-		FinishRepairingNotification: Repaired
-		StartRepairingNotification: Repairing
 	RallyPoint:
 
 corrino_outpost:

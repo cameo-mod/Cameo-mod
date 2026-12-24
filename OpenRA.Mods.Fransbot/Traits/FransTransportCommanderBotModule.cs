@@ -768,10 +768,13 @@ namespace OpenRA.Mods.Common.Traits
 
 			// deterministic phase spreading; cadence remains the configured >=25 WT.
 			missionTicks = (int)((self.ActorID + 23u) % (uint)Info.MissionUpdateInterval) + 1;
-			FransBotLog.BotDebug(world,
-				"{0}: FransTransportCommander SINGLE-OWNER TRANSPORT CORE active: native EnterTransport/SpecOps HoldFire/forced Unload behavior is unchanged. Negative route proofs are shared across equivalent transports where geometry permits: LST by passenger/target + landmasses + naval region, and Jeep/APC by passenger/target + transport/source/target ground landmass. Native LST route search is hard-bounded to {2} pickup x {3} drop candidates. Loaded RETREAT cooldown {1} WT remains. Capture/SpecOps TRAN demand uses physical+pending cap {4} (reusable {5}); ground capture production is capped at {6} physical+pending craft per type; the shared LST pool is capped at {7} physical+queued+requested craft. Physical transport ownership remains single-owner; a committed MCV sea expansion has HARD priority over empty pre-load capture or reusable SpecOps LST ownership, while loaded/insertion-completed transports are never preempted.",
-				player, Info.AbortedLoadedMissionRetryCooldown, Info.LandingCraftMaximumPickupCandidates, Info.LandingCraftMaximumDropCandidates,
-				Info.MaximumAirTransports, Info.MaximumReusableSpecOpsAirTransports, Info.MaximumGroundTransportsPerType, LandingCraftPoolCap());
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: FransTransportCommander SINGLE-OWNER TRANSPORT CORE active: native EnterTransport/SpecOps HoldFire/forced Unload behavior is unchanged. Negative route proofs are shared across equivalent transports where geometry permits: LST by passenger/target + landmasses + naval region, and Jeep/APC by passenger/target + transport/source/target ground landmass. Native LST route search is hard-bounded to {2} pickup x {3} drop candidates. Loaded RETREAT cooldown {1} WT remains. Capture/SpecOps TRAN demand uses physical+pending cap {4} (reusable {5}); ground capture production is capped at {6} physical+pending craft per type; the shared LST pool is capped at {7} physical+queued+requested craft. Physical transport ownership remains single-owner; a committed MCV sea expansion has HARD priority over empty pre-load capture or reusable SpecOps LST ownership, while loaded/insertion-completed transports are never preempted.",
+					player, Info.AbortedLoadedMissionRetryCooldown, Info.LandingCraftMaximumPickupCandidates, Info.LandingCraftMaximumDropCandidates,
+					Info.MaximumAirTransports, Info.MaximumReusableSpecOpsAirTransports, Info.MaximumGroundTransportsPerType, LandingCraftPoolCap());
 		}
 
 		protected override void TraitDisabled(Actor self)
@@ -1016,7 +1019,10 @@ namespace OpenRA.Mods.Common.Traits
 
 			var mission = new TransportMission(passenger, target, landPathAvailable, world.WorldTick, reusableRoundTrip: true);
 			missions[passenger] = mission;
-			FransBotLog.BotDebug(world, "{0}: reusable SpecOps transport accepted {1} for insertion toward {2}.", player, passenger, target);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: reusable SpecOps transport accepted {1} for insertion toward {2}.", player, passenger, target);
 			if (!TryAssignExistingTransport(bot, mission))
 				RequestBestTransport(bot, mission, landPathAvailable);
 			return true;
@@ -1041,8 +1047,11 @@ namespace OpenRA.Mods.Common.Traits
 					ApplyCaptureEscortHoldFire(mission);
 			}
 
-			FransBotLog.BotDebug(world, "{0}: reusable SpecOps insertion completed for {1}; {2} stays reserved near the drop area for extraction.",
-				player, passenger, mission.Transport);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: reusable SpecOps insertion completed for {1}; {2} stays reserved near the drop area for extraction.",
+					player, passenger, mission.Transport);
 			return true;
 		}
 
@@ -1068,17 +1077,23 @@ namespace OpenRA.Mods.Common.Traits
 			ResetTransportMoveState(mission);
 			if (!IsLandingCraftLegStillSafe(mission, mission.ExtractionTransportCell, out var landingCraftFailure))
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: reusable SpecOps LST extraction pickup rejects {1} for {2}: {3}.",
-					player, mission.Transport, mission.Passenger, landingCraftFailure);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: reusable SpecOps LST extraction pickup rejects {1} for {2}: {3}.",
+						player, mission.Transport, mission.Passenger, landingCraftFailure);
 				((IFransCaptureTransportService)this).CancelCaptureTransport(bot, mission.Passenger);
 				return false;
 			}
 			// §19.6: deferred to this module's own tick — these orders would carry the caller's
 			// issuer (SpecOps/seam) and bounce off the order gate.
 			mission.InitialOrdersPending = true;
-			FransBotLog.BotDebug(world, "{0}: reusable SpecOps extraction begins for {1} with {2}; rendezvous {3}/{4} then return toward {5}.",
-				player, passenger, mission.Transport, passengerCell, transportCell, mission.PickupTransportCell);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: reusable SpecOps extraction begins for {1} with {2}; rendezvous {3}/{4} then return toward {5}.",
+					player, passenger, mission.Transport, passengerCell, transportCell, mission.PickupTransportCell);
 			return true;
 		}
 
@@ -1095,8 +1110,11 @@ namespace OpenRA.Mods.Common.Traits
 			var mission = new TransportMission(passenger, target, landPathAvailable, world.WorldTick, reusableRoundTrip: false);
 			missions[passenger] = mission;
 
-			FransBotLog.BotDebug(world, "{0}: Frans transport accepted capture passenger {1} for target {2}.",
-				player, passenger, target);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: Frans transport accepted capture passenger {1} for target {2}.",
+					player, passenger, target);
 
 			if (!TryAssignExistingTransport(bot, mission))
 				RequestBestTransport(bot, mission, landPathAvailable);
@@ -1242,9 +1260,12 @@ namespace OpenRA.Mods.Common.Traits
 			foreach (var leg in mission.RunLegs)
 				missions[leg.Passenger] = mission;
 
-			FransBotLog.BotDebug(world,
-				"{0}: Frans transport accepted capture RUN {1} ({2} engineers) led by {3} for first stop {4}.",
-				player, mission.RunMissionId, legs.Count, mission.Passenger, mission.Target);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Frans transport accepted capture RUN {1} ({2} engineers) led by {3} for first stop {4}.",
+					player, mission.RunMissionId, legs.Count, mission.Passenger, mission.Target);
 
 			BotMissionLog.Write(new BotMissionRecord
 			{
@@ -1424,9 +1445,12 @@ namespace OpenRA.Mods.Common.Traits
 			var transport = mission.Transport;
 			if (transport != null && (transport.Disposed || !transport.IsInWorld || transport.IsDead))
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: capture transport cancellation found vanished/destroyed transport {1} for {2}; mission is released without reading traits from the destroyed actor.",
-					player, transport, passenger);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: capture transport cancellation found vanished/destroyed transport {1} for {2}; mission is released without reading traits from the destroyed actor.",
+						player, transport, passenger);
 				if (!passenger.Disposed && passenger.IsInWorld && !passenger.IsDead)
 					QueueStopOrder(bot, passenger);
 
@@ -1627,9 +1651,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (!TryReserveTransport(transport, reservationOwner))
 				return false;
 
-			FransBotLog.BotDebug(world,
-				"{0}: MCV STRATEGIC LST PRIORITY preempts empty pre-load transport LST {1} from passenger {2}. The passenger mission remains alive in WAITING and may use another transport after the MCV expansion claim.",
-				player, transport, mission.Passenger);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: MCV STRATEGIC LST PRIORITY preempts empty pre-load transport LST {1} from passenger {2}. The passenger mission remains alive in WAITING and may use another transport after the MCV expansion claim.",
+					player, transport, mission.Passenger);
 			return true;
 		}
 
@@ -1708,9 +1735,12 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			state.CooldownUntil = world.WorldTick + Info.WaitingForTransportFailureCooldown;
-			FransBotLog.BotDebug(world,
-				"{0}: capture transport suppresses repeated impossible route {1} -> {2} for {3} WT after {4} WAITING failures; engineer is released for normal reconsideration.",
-				player, mission.Passenger, mission.Target, Info.WaitingForTransportFailureCooldown, state.ConsecutiveFailures);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: capture transport suppresses repeated impossible route {1} -> {2} for {3} WT after {4} WAITING failures; engineer is released for normal reconsideration.",
+					player, mission.Passenger, mission.Target, Info.WaitingForTransportFailureCooldown, state.ConsecutiveFailures);
 		}
 
 		void RegisterAbortedLoadedMissionCooldown(TransportMission mission)
@@ -1727,9 +1757,12 @@ namespace OpenRA.Mods.Common.Traits
 
 			state.ConsecutiveFailures = 0;
 			state.CooldownUntil = Math.Max(state.CooldownUntil, world.WorldTick + Info.AbortedLoadedMissionRetryCooldown);
-			FransBotLog.BotDebug(world,
-				"{0}: capture transport cools RETREAT-aborted pair {1} -> {2} through WT {3} ({4} WT); the engineer may pursue other targets but this newly proven dangerous corridor cannot be re-entered immediately.",
-				player, mission.Passenger, mission.Target, state.CooldownUntil, Info.AbortedLoadedMissionRetryCooldown);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: capture transport cools RETREAT-aborted pair {1} -> {2} through WT {3} ({4} WT); the engineer may pursue other targets but this newly proven dangerous corridor cannot be re-entered immediately.",
+					player, mission.Passenger, mission.Target, state.CooldownUntil, Info.AbortedLoadedMissionRetryCooldown);
 		}
 
 		void ClearWaitingTransportFailure(Actor passenger, Actor target)
@@ -1921,14 +1954,20 @@ namespace OpenRA.Mods.Common.Traits
 
 				if (mission.IsRunMission)
 				{
-					FransBotLog.BotDebug(world, "{0}: capture RUN {1} released; no leg target remains capturable.",
-						player, mission.RunMissionId);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world, "{0}: capture RUN {1} released; no leg target remains capturable.",
+							player, mission.RunMissionId);
 					EndRunMission(bot, mission, BotMissionAttemptState.Released, "target_gone");
 					return;
 				}
 
-				FransBotLog.BotDebug(world, "{0}: capture transport released {1}; target {2} is no longer capturable.",
-					player, passenger, mission.Target);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: capture transport released {1}; target {2} is no longer capturable.",
+						player, passenger, mission.Target);
 				ReleaseTransport(mission);
 				missions.Remove(passenger);
 				return;
@@ -1944,9 +1983,12 @@ namespace OpenRA.Mods.Common.Traits
 					return;
 				}
 
-				FransBotLog.BotDebug(world,
-					"{0}: capture transport mission for {1} timed out in state {2} after {3} WT without progress.",
-					player, passenger, mission.State, world.WorldTick - timeoutStartedTick);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: capture transport mission for {1} timed out in state {2} after {3} WT without progress.",
+						player, passenger, mission.State, world.WorldTick - timeoutStartedTick);
 
 				if (mission.State == MissionState.Waiting)
 					RegisterWaitingTransportFailure(mission);
@@ -2082,11 +2124,14 @@ namespace OpenRA.Mods.Common.Traits
 					planningPass.SelectedPickup = plan.PickupTransportCell;
 					planningPass.SelectedDrop = plan.DropTransportCell;
 
-					FransBotLog.BotDebug(world, mission.ReusableRoundTrip
-						? "{0}: reusable SpecOps transport assigned {1} to {2}; pickup {3}/{4}, insertion {5}, target {6}."
-						: "{0}: capture transport assigned {1} to {2}; pickup {3}/{4}, drop {5}, target {6}.",
-						player, transport, mission.Passenger, plan.PickupPassengerCell,
-						plan.PickupTransportCell, plan.DropTransportCell, mission.Target);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world, mission.ReusableRoundTrip
+							? "{0}: reusable SpecOps transport assigned {1} to {2}; pickup {3}/{4}, insertion {5}, target {6}."
+							: "{0}: capture transport assigned {1} to {2}; pickup {3}/{4}, drop {5}, target {6}.",
+							player, transport, mission.Passenger, plan.PickupPassengerCell,
+							plan.PickupTransportCell, plan.DropTransportCell, mission.Target);
 
 					// §19.6: requests can arrive on ANOTHER module's tick — orders issued here carry
 					// the caller's issuer and bounce off the order gate (holder is this module). The
@@ -2118,19 +2163,20 @@ namespace OpenRA.Mods.Common.Traits
 				var selectedType = selected?.Info.Name ?? "none";
 				var selectedPickup = planningPass.Success ? planningPass.SelectedPickup.ToString() : "none";
 				var selectedDrop = planningPass.Success ? planningPass.SelectedDrop.ToString() : "none";
-				OpenRA.Log.Write("debug",
-					$"[TRANSPORT PLAN PERF][WT {world.WorldTick}] passenger={passenger.ActorID}/{passenger.Info.Name}/{passenger.Location} " +
-					$"target={target.ActorID}/{target.Info.Name}/{target.Location} reusable={mission.ReusableRoundTrip} " +
-					$"orderedCandidateTransportTypes=[{string.Join(",", planningPass.OrderedCandidateTypes)}] " +
-					$"physicalCandidateCountByType=[{planningPass.FormatPhysicalCandidates()}] " +
-					$"retainedPickupCount={planningPass.RetainedPickupCount} retainedDropCount={planningPass.RetainedDropCount} " +
-					$"targetApproachCount={planningPass.TargetApproachCount} exitSourceCount={planningPass.ExitSourceCount} " +
-					$"logicalPassengerTargetProofRequests={planningPass.LogicalRequests} " +
-					$"physicalPassengerTargetPathSearches={planningPass.PhysicalPathSearches} " +
-					$"passengerTargetProofMemoHits={planningPass.MemoHits} passengerTargetProofMemoEntries={planningPass.MemoEntries} " +
-					$"nativePathCostCallbackCalls={planningPass.NativePathCostCallbackCalls} logicalFirstSuccessPosition={planningPass.LogicalFirstSuccessPosition} " +
-					$"selectedTransport={selectedActor}/{selectedType} selectedPickup={selectedPickup} selectedDrop={selectedDrop} " +
-					$"result={(planningPass.Success ? "success" : "failure")} elapsedMs={elapsedMs:0.00}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					OpenRA.Log.Write("debug",
+						$"[TRANSPORT PLAN PERF][WT {world.WorldTick}] passenger={passenger.ActorID}/{passenger.Info.Name}/{passenger.Location} " +
+						$"target={target.ActorID}/{target.Info.Name}/{target.Location} reusable={mission.ReusableRoundTrip} " +
+						$"orderedCandidateTransportTypes=[{string.Join(",", planningPass.OrderedCandidateTypes)}] " +
+						$"physicalCandidateCountByType=[{planningPass.FormatPhysicalCandidates()}] " +
+						$"retainedPickupCount={planningPass.RetainedPickupCount} retainedDropCount={planningPass.RetainedDropCount} " +
+						$"targetApproachCount={planningPass.TargetApproachCount} exitSourceCount={planningPass.ExitSourceCount} " +
+						$"logicalPassengerTargetProofRequests={planningPass.LogicalRequests} " +
+						$"physicalPassengerTargetPathSearches={planningPass.PhysicalPathSearches} " +
+						$"passengerTargetProofMemoHits={planningPass.MemoHits} passengerTargetProofMemoEntries={planningPass.MemoEntries} " +
+						$"nativePathCostCallbackCalls={planningPass.NativePathCostCallbackCalls} logicalFirstSuccessPosition={planningPass.LogicalFirstSuccessPosition} " +
+						$"selectedTransport={selectedActor}/{selectedType} selectedPickup={selectedPickup} selectedDrop={selectedDrop} " +
+						$"result={(planningPass.Success ? "success" : "failure")} elapsedMs={elapsedMs:0.00}");
 #endif
 			}
 			catch
@@ -2157,9 +2203,12 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			if (mission.FailedTransportTypes.Add(type))
-				FransBotLog.BotDebug(world,
-					"{0}: reusable SpecOps route {1} -> {2} rejects transport type {3} for this mission after {4} distinct physical craft failed the bounded route proof. No more identical {3} production will be requested for this passenger/target attempt.",
-					player, mission.Passenger, mission.Target, type, failedActors.Count);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: reusable SpecOps route {1} -> {2} rejects transport type {3} for this mission after {4} distinct physical craft failed the bounded route proof. No more identical {3} production will be requested for this passenger/target attempt.",
+						player, mission.Passenger, mission.Target, type, failedActors.Count);
 		}
 
 		int CountLiveOwnedTransportType(string type) =>
@@ -2332,9 +2381,12 @@ namespace OpenRA.Mods.Common.Traits
 				{
 					if (!ManageAirMove(bot, mission, mission.PickupTransportCell, "pickup", loaded: false))
 					{
-						FransBotLog.BotDebug(world,
-							"{0}: capture TRAN {1} cannot keep a non-critical bounded corridor to pickup {2}; releasing it and trying another transport.",
-							player, transport, mission.PickupTransportCell);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: capture TRAN {1} cannot keep a non-critical bounded corridor to pickup {2}; releasing it and trying another transport.",
+								player, transport, mission.PickupTransportCell);
 						FailAssignedTransport(mission);
 						return;
 					}
@@ -2357,14 +2409,20 @@ namespace OpenRA.Mods.Common.Traits
 			if (Info.LandingCraftTypes.Contains(transport.Info.Name) && IsPendingExpansionLandingCraft(transport))
 			{
 				if (ResetMissionForStrategicLSTPreemption(bot, mission, transport))
-					FransBotLog.BotDebug(world,
-						"{0}: final MCV strategic LST priority check releases empty pre-load transport LST {1} from passenger {2} immediately before EnterTransport. The passenger mission remains active in WAITING.",
-						player, transport, passenger);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: final MCV strategic LST priority check releases empty pre-load transport LST {1} from passenger {2} immediately before EnterTransport. The passenger mission remains active in WAITING.",
+							player, transport, passenger);
 				return;
 			}
 
 			if (mission.NextBoardingRetryTick == 0)
-				FransBotLog.BotDebug(world, "{0}: {1} is boarding capture transport {2}; native EnterTransport now owns the passenger until load or a clean failed retry.", player, passenger, transport);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: {1} is boarding capture transport {2}; native EnterTransport now owns the passenger until load or a clean failed retry.", player, passenger, transport);
 			mission.BoardingOrderIssued = true;
 			mission.NextBoardingRetryTick = world.WorldTick + Info.BoardingRetryInterval;
 			bot.QueueOrder(new Order("EnterTransport", passenger, Target.FromActor(transport), false));
@@ -2387,8 +2445,11 @@ namespace OpenRA.Mods.Common.Traits
 			if (mission.RunLegs.All(leg => IsLegPassengerLoaded(mission, leg.Passenger)))
 			{
 				mission.BoardingOrderIssued = false;
-				FransBotLog.BotDebug(world, "{0}: capture RUN {1} EMBARKED {2} engineer(s) in {3} {4}; moving to the drop.",
-					player, mission.RunMissionId, mission.RunLegs.Count, mission.Transport.Info.Name, mission.Transport.ActorID);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: capture RUN {1} EMBARKED {2} engineer(s) in {3} {4}; moving to the drop.",
+						player, mission.RunMissionId, mission.RunLegs.Count, mission.Transport.Info.Name, mission.Transport.ActorID);
 				BotMissionLog.Write(new BotMissionRecord
 				{
 					Player = player, MissionId = mission.RunMissionId, Attempt = 1,
@@ -2415,9 +2476,12 @@ namespace OpenRA.Mods.Common.Traits
 				{
 					if (!ManageAirMove(bot, mission, mission.PickupTransportCell, "run pickup", loaded: false))
 					{
-						FransBotLog.BotDebug(world,
-							"{0}: capture RUN {1} TRAN {2} cannot keep a non-critical bounded corridor to pickup {3}; releasing it and trying another transport.",
-							player, mission.RunMissionId, transport, mission.PickupTransportCell);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: capture RUN {1} TRAN {2} cannot keep a non-critical bounded corridor to pickup {3}; releasing it and trying another transport.",
+								player, mission.RunMissionId, transport, mission.PickupTransportCell);
 						FailAssignedTransport(mission);
 						return;
 					}
@@ -2455,9 +2519,12 @@ namespace OpenRA.Mods.Common.Traits
 
 				if (!cargo.Info.Types.Contains(passengerTrait.Info.CargoType) || !cargo.HasSpace(passengerTrait.Info.Weight))
 				{
-					FransBotLog.BotDebug(world,
-						"{0}: capture RUN {1} releases leg {2}; transport {3} has no room for it — the engineer walks to {4}.",
-						player, mission.RunMissionId, passenger, transport, leg.Target);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: capture RUN {1} releases leg {2}; transport {3} has no room for it — the engineer walks to {4}.",
+							player, mission.RunMissionId, passenger, transport, leg.Target);
 					ReleaseRunLeg(mission, passenger);
 					continue;
 				}
@@ -2482,9 +2549,12 @@ namespace OpenRA.Mods.Common.Traits
 				{
 					if (!leg.Passenger.Disposed && leg.Passenger.IsInWorld && !leg.Passenger.IsDead)
 						QueueStopOrder(bot, leg.Passenger);
-					FransBotLog.BotDebug(world,
-						"{0}: capture RUN {1} departs without {2}; boarding stalled and the craft already carries engineers — this leg walks to {3}.",
-						player, mission.RunMissionId, leg.Passenger, leg.Target);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: capture RUN {1} departs without {2}; boarding stalled and the craft already carries engineers — this leg walks to {3}.",
+							player, mission.RunMissionId, leg.Passenger, leg.Target);
 					ReleaseRunLeg(mission, leg.Passenger);
 				}
 			}
@@ -2514,8 +2584,11 @@ namespace OpenRA.Mods.Common.Traits
 				BeginRetreat(bot, mission, landingCraftFailure);
 				return;
 			}
-			FransBotLog.BotDebug(world, "{0}: {1} loaded into {2}; MOVE begins toward {3}.",
-				player, mission.Passenger, mission.Transport, mission.DropTransportCell);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: {1} loaded into {2}; MOVE begins toward {3}.",
+					player, mission.Passenger, mission.Transport, mission.DropTransportCell);
 
 			if (IsAirTransport(mission.Transport) && Info.EnableAirTransportRiskRouting)
 			{
@@ -2558,9 +2631,12 @@ namespace OpenRA.Mods.Common.Traits
 					continue;
 
 				if (mission.DropTransportCell != drop)
-					FransBotLog.BotDebug(world,
-						"{0}: moving SpecOps target {1} refreshed ground-transport drop at boarding: {2} -> {3}. Transport now commits to this intercept; after unload the specialist resumes native pursuit/capture.",
-						player, mission.Target, mission.DropTransportCell, drop);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: moving SpecOps target {1} refreshed ground-transport drop at boarding: {2} -> {3}. Transport now commits to this intercept; after unload the specialist resumes native pursuit/capture.",
+							player, mission.Target, mission.DropTransportCell, drop);
 				mission.DropTransportCell = drop;
 				return;
 			}
@@ -2574,8 +2650,11 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			if (mission.IsRunMission)
 			{
-				FransBotLog.BotDebug(world, "{0}: capture RUN {1} LOST its transport ({2}); every engineer is released and handed back at once.",
-					player, mission.RunMissionId, reason);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: capture RUN {1} LOST its transport ({2}); every engineer is released and handed back at once.",
+						player, mission.RunMissionId, reason);
 				EndRunMission(bot, mission, TransportLossRules.EndState, reason);
 				return;
 			}
@@ -2597,9 +2676,12 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				if (mission.Passenger.IsInWorld)
 				{
-					FransBotLog.BotDebug(world,
-						"{0}: capture passenger {1} left transport {2} before DROP; mission is released for SpecOps reconsideration.",
-						player, mission.Passenger, mission.Transport);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: capture passenger {1} left transport {2} before DROP; mission is released for SpecOps reconsideration.",
+							player, mission.Passenger, mission.Transport);
 					ReleaseTransport(mission);
 					missions.Remove(mission.Passenger);
 				}
@@ -2687,8 +2769,11 @@ namespace OpenRA.Mods.Common.Traits
 			mission.StartedTick = world.WorldTick;
 			mission.State = MissionState.Drop;
 			mission.NextUnloadRetryTick = world.WorldTick + Info.UnloadRetryInterval;
-			FransBotLog.BotDebug(world, "{0}: capture transport {1} begins DROP; issuing one native Unload for {2}.",
-				player, mission.Transport, mission.Passenger);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: capture transport {1} begins DROP; issuing one native Unload for {2}.",
+					player, mission.Transport, mission.Passenger);
 			bot.QueueOrder(new Order("Unload", mission.Transport, false));
 		}
 
@@ -2745,9 +2830,12 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			if (mission.CancelAfterDrop)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: {1} safely unloaded from {2} after transport RETREAT; capture mission {3} is cancelled and may be reconsidered later.",
-					player, mission.Passenger, mission.Transport, mission.Target);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: {1} safely unloaded from {2} after transport RETREAT; capture mission {3} is cancelled and may be reconsidered later.",
+						player, mission.Passenger, mission.Transport, mission.Target);
 				RegisterAbortedLoadedMissionCooldown(mission);
 				ReleaseTransport(mission);
 				missions.Remove(mission.Passenger);
@@ -2756,15 +2844,21 @@ namespace OpenRA.Mods.Common.Traits
 
 			if (mission.ReusableRoundTrip)
 			{
-				FransBotLog.BotDebug(world, "{0}: reusable SpecOps {1} unloaded from {2}; insertion handoff begins while the exact transport remains reserved for extraction.",
-					player, mission.Passenger, mission.Transport);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: reusable SpecOps {1} unloaded from {2}; insertion handoff begins while the exact transport remains reserved for extraction.",
+						player, mission.Passenger, mission.Transport);
 				mission.StartedTick = world.WorldTick;
 				mission.State = MissionState.Handoff;
 				return;
 			}
 
-			FransBotLog.BotDebug(world, "{0}: {1} unloaded from {2}; handing the same actor back to FransSpecOps Commander for target {3}.",
-				player, mission.Passenger, mission.Transport, mission.Target);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: {1} unloaded from {2}; handing the same actor back to FransSpecOps Commander for target {3}.",
+					player, mission.Passenger, mission.Transport, mission.Target);
 
 			var keepGroundEscort = mission.Transport != null && !mission.Transport.Disposed &&
 				Info.GroundTransportTypes.Contains(mission.Transport.Info.Name);
@@ -2832,9 +2926,12 @@ namespace OpenRA.Mods.Common.Traits
 			// delivered, everyone goes back to the engineer owner and walks.
 			if (mission.CancelAfterDrop)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: capture RUN {1} safely unloaded all passengers from {2} after transport RETREAT; the run is cancelled and every engineer is released.",
-					player, mission.RunMissionId, mission.Transport);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: capture RUN {1} safely unloaded all passengers from {2} after transport RETREAT; the run is cancelled and every engineer is released.",
+						player, mission.RunMissionId, mission.Transport);
 				RegisterAbortedLoadedMissionCooldown(mission);
 				EndRunMission(bot, mission, BotMissionAttemptState.Released, "dropped");
 				return;
@@ -2845,9 +2942,12 @@ namespace OpenRA.Mods.Common.Traits
 					mission.RunTargetByPassenger.TryGetValue(leg.Passenger, out var legTarget))
 					mission.RunDeliveredTargets[leg.Passenger] = legTarget;
 
-			FransBotLog.BotDebug(world,
-				"{0}: capture RUN {1} unloaded {2}/{3} passengers from {4}; each delivered engineer is handed back for its own target.",
-				player, mission.RunMissionId, mission.RunDeliveredTargets.Count, mission.RunLegs.Count, mission.Transport);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: capture RUN {1} unloaded {2}/{3} passengers from {4}; each delivered engineer is handed back for its own target.",
+					player, mission.RunMissionId, mission.RunDeliveredTargets.Count, mission.RunLegs.Count, mission.Transport);
 
 			var keepGroundEscort = mission.Transport != null && !mission.Transport.Disposed &&
 				Info.GroundTransportTypes.Contains(mission.Transport.Info.Name);
@@ -2881,8 +2981,11 @@ namespace OpenRA.Mods.Common.Traits
 			if (Info.ReusableStandbyTimeout > 0 && mission.StandbyStartedTick > 0 &&
 				world.WorldTick - mission.StandbyStartedTick >= Info.ReusableStandbyTimeout)
 			{
-				FransBotLog.BotDebug(world, "{0}: reusable SpecOps transport {1} timed out waiting for extraction of {2}; releasing transport reservation while specialist remains free in the field.",
-					player, mission.Transport, mission.Passenger);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: reusable SpecOps transport {1} timed out waiting for extraction of {2}; releasing transport reservation while specialist remains free in the field.",
+						player, mission.Transport, mission.Passenger);
 				ReleaseTransport(mission);
 				missions.Remove(mission.Passenger);
 			}
@@ -3015,9 +3118,12 @@ namespace OpenRA.Mods.Common.Traits
 			}
 			if (!IsLandingCraftLegStillSafe(mission, mission.ExtractionTransportCell, out var landingCraftFailure))
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: reusable SpecOps LST extraction pickup releases {1} for {2}: {3}.",
-					player, mission.Transport, mission.Passenger, landingCraftFailure);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: reusable SpecOps LST extraction pickup releases {1} for {2}: {3}.",
+						player, mission.Transport, mission.Passenger, landingCraftFailure);
 				((IFransCaptureTransportService)this).CancelCaptureTransport(bot, mission.Passenger);
 				return;
 			}
@@ -3107,7 +3213,10 @@ namespace OpenRA.Mods.Common.Traits
 			var passengerTrait = passenger.TraitOrDefault<Passenger>();
 			if (passenger.IsInWorld && passengerTrait?.Transport == null)
 			{
-				FransBotLog.BotDebug(world, "{0}: reusable SpecOps extraction completed: {1} returned with {2} and is available for another mission.", player, passenger, transport);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: reusable SpecOps extraction completed: {1} returned with {2} and is available for another mission.", player, passenger, transport);
 				ReleaseTransport(mission);
 				missions.Remove(passenger);
 				return;
@@ -3260,9 +3369,12 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			mission.EscortThreat = threat;
-			FransBotLog.BotDebug(world,
-				"{0}: capture APC {1} remains silent until {2} targets engineer {3}; now engaging only that threat while capture target {4} remains protected from APC fire.",
-				player, transport, threat, passenger, mission.Target);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: capture APC {1} remains silent until {2} targets engineer {3}; now engaging only that threat while capture target {4} remains protected from APC fire.",
+					player, transport, threat, passenger, mission.Target);
 			bot.QueueOrder(new Order("Attack", transport, Target.FromActor(threat), false));
 		}
 
@@ -3279,8 +3391,11 @@ namespace OpenRA.Mods.Common.Traits
 			mission.State = MissionState.Return;
 			mission.StartedTick = world.WorldTick;
 			ResetTransportMoveState(mission);
-			FransBotLog.BotDebug(world, "{0}: capture APC {1} is returning home to {2} because {3}.",
-				player, transport, mission.PickupTransportCell, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: capture APC {1} is returning home to {2} because {3}.",
+					player, transport, mission.PickupTransportCell, reason);
 			QueueTransportMove(bot, transport, mission.PickupTransportCell);
 		}
 
@@ -3434,9 +3549,12 @@ namespace OpenRA.Mods.Common.Traits
 					if (mission.LastProductionLossBlockRevision != lossBlockRevision)
 					{
 						mission.LastProductionLossBlockRevision = lossBlockRevision;
-						FransBotLog.BotDebug(world,
-							"{0}: capture/SpecOps transport does not request a fresh {1} for {2} -> {3}; every fair-known common shoreline corridor currently intersects an active LST-loss SECURE exclusion. Air/ground alternatives may still be considered, and LST demand retries automatically when the incident revision changes.",
-							player, type, mission.Passenger, mission.Target);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: capture/SpecOps transport does not request a fresh {1} for {2} -> {3}; every fair-known common shoreline corridor currently intersects an active LST-loss SECURE exclusion. Air/ground alternatives may still be considered, and LST demand retries automatically when the incident revision changes.",
+								player, type, mission.Passenger, mission.Target);
 					}
 					continue;
 				}
@@ -3447,11 +3565,14 @@ namespace OpenRA.Mods.Common.Traits
 					if (structuralLandingFailure)
 						mission.FailedTransportTypes.Add(type);
 					if (mission.RequestedTransportType != type)
-						FransBotLog.BotDebug(world,
-							structuralLandingFailure
-								? "{0}: capture/SpecOps rejects fresh {1} production for {2} -> {3}; no common fair-known naval region connects the passenger and target shore networks. This mission will not manufacture replacement LSTs."
-								: "{0}: capture/SpecOps suppresses fresh {1} production for {2} -> {3}; every common naval region is still covered by the shared negative LST route proof. Existing craft may be retried only after the bounded proof cooldown/topology change.",
-							player, type, mission.Passenger, mission.Target);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								structuralLandingFailure
+									? "{0}: capture/SpecOps rejects fresh {1} production for {2} -> {3}; no common fair-known naval region connects the passenger and target shore networks. This mission will not manufacture replacement LSTs."
+									: "{0}: capture/SpecOps suppresses fresh {1} production for {2} -> {3}; every common naval region is still covered by the shared negative LST route proof. Existing craft may be retried only after the bounded proof cooldown/topology change.",
+								player, type, mission.Passenger, mission.Target);
 					mission.RequestedTransportType = type;
 					mission.NextProductionRequestTick = world.WorldTick + Info.ProductionRequestCooldown;
 					continue;
@@ -3463,9 +3584,12 @@ namespace OpenRA.Mods.Common.Traits
 					if (IsGroundTransportProductionSuppressed(type, mission.Passenger, mission.Target))
 					{
 						if (mission.RequestedTransportType != type)
-							FransBotLog.BotDebug(world,
-								"{0}: capture/SpecOps ground transport does not request another {1} for {2} -> {3}; an equivalent same-landmass {1} already proved this endpoint route impossible and the shared negative proof is still valid. Another transport type may be tried without flooding the Vehicle queue.",
-								player, type, mission.Passenger, mission.Target);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: capture/SpecOps ground transport does not request another {1} for {2} -> {3}; an equivalent same-landmass {1} already proved this endpoint route impossible and the shared negative proof is still valid. Another transport type may be tried without flooding the Vehicle queue.",
+									player, type, mission.Passenger, mission.Target);
 						mission.RequestedTransportType = type;
 						mission.NextProductionRequestTick = world.WorldTick + Info.ProductionRequestCooldown;
 						continue;
@@ -3476,9 +3600,12 @@ namespace OpenRA.Mods.Common.Traits
 					if (totalGround >= Info.MaximumGroundTransportsPerType)
 					{
 						if (mission.RequestedTransportType != type)
-							FransBotLog.BotDebug(world,
-								"{0}: capture/SpecOps ground transport demand holds at physical+pending {1} pool {2}/{3} for {4} -> {5}; no additional identical vehicle is produced. Existing craft must become available or another transport type must serve the mission.",
-								player, type, totalGround, Info.MaximumGroundTransportsPerType, mission.Passenger, mission.Target);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: capture/SpecOps ground transport demand holds at physical+pending {1} pool {2}/{3} for {4} -> {5}; no additional identical vehicle is produced. Existing craft must become available or another transport type must serve the mission.",
+									player, type, totalGround, Info.MaximumGroundTransportsPerType, mission.Passenger, mission.Target);
 						mission.RequestedTransportType = type;
 						mission.NextProductionRequestTick = world.WorldTick + Info.ProductionRequestCooldown;
 						continue;
@@ -3495,10 +3622,13 @@ namespace OpenRA.Mods.Common.Traits
 					if (totalAirTransports >= cap)
 					{
 						if (mission.RequestedTransportType != type)
-							FransBotLog.BotDebug(world, mission.ReusableRoundTrip
-								? "{0}: reusable SpecOps transport demand holds at shared physical+pending {1} pool {2}/{3} for {4} -> {5}; existing craft must succeed, fail the route proof, or free up. No additional identical transport is produced."
-								: "{0}: capture transport demand holds at shared physical+pending {1} pool {2}/{3} for {4} -> {5}; capture waits for an existing craft instead of producing another TRAN.",
-								player, type, totalAirTransports, cap, mission.Passenger, mission.Target);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world, mission.ReusableRoundTrip
+									? "{0}: reusable SpecOps transport demand holds at shared physical+pending {1} pool {2}/{3} for {4} -> {5}; existing craft must succeed, fail the route proof, or free up. No additional identical transport is produced."
+									: "{0}: capture transport demand holds at shared physical+pending {1} pool {2}/{3} for {4} -> {5}; capture waits for an existing craft instead of producing another TRAN.",
+									player, type, totalAirTransports, cap, mission.Passenger, mission.Target);
 						mission.RequestedTransportType = type;
 						mission.NextProductionRequestTick = world.WorldTick + Info.ProductionRequestCooldown;
 						return;
@@ -3513,9 +3643,12 @@ namespace OpenRA.Mods.Common.Traits
 					if (totalLandingCraft >= nonStrategicCap)
 					{
 						if (mission.RequestedTransportType != type)
-							FransBotLog.BotDebug(world,
-								"{0}: capture/SpecOps LST production holds at non-strategic pool {1}/{2} (global hard cap {3}) for {4} -> {5}. The final pool slot is reserved for PIONEER regional sea-expansion supply; existing craft remain reusable by capture when strategically free.",
-								player, totalLandingCraft, nonStrategicCap, LandingCraftPoolCap(), mission.Passenger, mission.Target);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: capture/SpecOps LST production holds at non-strategic pool {1}/{2} (global hard cap {3}) for {4} -> {5}. The final pool slot is reserved for PIONEER regional sea-expansion supply; existing craft remain reusable by capture when strategically free.",
+									player, totalLandingCraft, nonStrategicCap, LandingCraftPoolCap(), mission.Passenger, mission.Target);
 						mission.RequestedTransportType = type;
 						mission.NextProductionRequestTick = world.WorldTick + Info.ProductionRequestCooldown;
 						return;
@@ -3535,9 +3668,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (Info.LandingCraftTypes.Contains(type) &&
 					amphibiousExpansionService?.HasStrategicLandingCraftProductionDemand == true)
 				{
-					FransBotLog.BotDebug(world,
-						"{0}: capture/SpecOps transport yields ALL new LST assignment/production to the strategic MCV sea expansion. Passenger {1} waits for another transport type or until the MCV claim closes.",
-						player, mission.Passenger);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: capture/SpecOps transport yields ALL new LST assignment/production to the strategic MCV sea expansion. Passenger {1} waits for another transport type or until the MCV claim closes.",
+							player, mission.Passenger);
 					continue;
 				}
 
@@ -3546,10 +3682,13 @@ namespace OpenRA.Mods.Common.Traits
 				mission.RequestedTransportType = type;
 				mission.NextProductionRequestTick = world.WorldTick + Info.ProductionRequestCooldown;
 
-				FransBotLog.BotDebug(world, mission.ReusableRoundTrip
-					? "{0}: reusable SpecOps transport requested {1} for specialist {2} targeting {3}."
-					: "{0}: capture transport requested {1} for engineer {2} targeting {3}.",
-					player, type, mission.Passenger, mission.Target);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, mission.ReusableRoundTrip
+						? "{0}: reusable SpecOps transport requested {1} for specialist {2} targeting {3}."
+						: "{0}: capture transport requested {1} for engineer {2} targeting {3}.",
+						player, type, mission.Passenger, mission.Target);
 				return;
 			}
 		}
@@ -3792,9 +3931,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (groundTopologyImpossible)
 				{
 					sharedGroundTransportTopologyFailures.Add(sharedGroundKey);
-					FransBotLog.BotDebug(world,
-						"{0}: capture ground-transport topology-negative cache latches {1} -> {2} with {3}: transport/source/target ground landmasses {4}/{5}/{6} cannot form one ground corridor. This topology key will not be reconsidered until TerrainKnowledgeVersion changes.",
-						player, mission.Passenger, mission.Target, transport.Info.Name, sharedGroundKey.TransportLandmassId, sharedGroundKey.SourceLandmassId, sharedGroundKey.TargetLandmassId);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: capture ground-transport topology-negative cache latches {1} -> {2} with {3}: transport/source/target ground landmasses {4}/{5}/{6} cannot form one ground corridor. This topology key will not be reconsidered until TerrainKnowledgeVersion changes.",
+							player, mission.Passenger, mission.Target, transport.Info.Name, sharedGroundKey.TransportLandmassId, sharedGroundKey.SourceLandmassId, sharedGroundKey.TargetLandmassId);
 					return false;
 				}
 
@@ -3828,9 +3970,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (topologyImpossible)
 				{
 					sharedLandingCraftTopologyFailures.Add(sharedKey);
-					FransBotLog.BotDebug(world,
-						"{0}: capture LST topology-negative cache latches {1} -> {2} with {3}: source/target shore access cannot share naval region {4}. This exact topology key will not be reconsidered until TerrainKnowledgeVersion changes.",
-						player, mission.Passenger, mission.Target, transport.Info.Name, sharedKey.NavalRegionId);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: capture LST topology-negative cache latches {1} -> {2} with {3}: source/target shore access cannot share naval region {4}. This exact topology key will not be reconsidered until TerrainKnowledgeVersion changes.",
+							player, mission.Passenger, mission.Target, transport.Info.Name, sharedKey.NavalRegionId);
 					return false;
 				}
 				if (sharedLandingCraftFailureUntil.TryGetValue(sharedKey, out var until) && world.WorldTick < until)
@@ -3889,23 +4034,43 @@ namespace OpenRA.Mods.Common.Traits
 					proofFailures++;
 					mission.FailedLandingCraftPlanProofsByType[type] = proofFailures;
 					if (proofFailures >= Info.LandingCraftFailureProofLimit && mission.FailedTransportTypes.Add(type))
-						FransBotLog.BotDebug(world,
-							"{0}: capture/SpecOps route {1} -> {2} rejects landing-craft type {3} for this mission after {4} bounded LST route proofs failed. The mission may try another transport type, but it will not manufacture more {3} for the same failed corridor.",
-							player, mission.Passenger, mission.Target, type, proofFailures);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: capture/SpecOps route {1} -> {2} rejects landing-craft type {3} for this mission after {4} bounded LST route proofs failed. The mission may try another transport type, but it will not manufacture more {3} for the same failed corridor.",
+								player, mission.Passenger, mission.Target, type, proofFailures);
 				}
 
 				if (hasSharedGroundKey)
-					FransBotLog.BotDebug(world,
-						"{0}: capture ground-transport cached failed route proof for {1} -> {2} with {3} through WT {4}; equivalent {5} craft on ground landmass {6} share this negative proof while endpoint geometry is unchanged.",
-						player, mission.Passenger, mission.Target, transport, world.WorldTick + Info.TransportPlanFailureRetryCooldown, transport.Info.Name, sharedGroundKey.TransportLandmassId);
+#if CAMEO_DEV_LOGGING
+					{
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: capture ground-transport cached failed route proof for {1} -> {2} with {3} through WT {4}; equivalent {5} craft on ground landmass {6} share this negative proof while endpoint geometry is unchanged.",
+								player, mission.Passenger, mission.Target, transport, world.WorldTick + Info.TransportPlanFailureRetryCooldown, transport.Info.Name, sharedGroundKey.TransportLandmassId);
+#if CAMEO_DEV_LOGGING
+					}
+#endif
 				else if (hasSharedKey)
-					FransBotLog.BotDebug(world,
-						"{0}: capture LST cached failed route proof for {1} -> {2} with {3} through WT {4}; equivalent LSTs in the same fair-known source/target landmass + naval region share this negative proof until terrain/topology changes or the bounded cooldown expires.",
-						player, mission.Passenger, mission.Target, transport, world.WorldTick + Info.TransportPlanFailureRetryCooldown);
+#if CAMEO_DEV_LOGGING
+					{
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: capture LST cached failed route proof for {1} -> {2} with {3} through WT {4}; equivalent LSTs in the same fair-known source/target landmass + naval region share this negative proof until terrain/topology changes or the bounded cooldown expires.",
+								player, mission.Passenger, mission.Target, transport, world.WorldTick + Info.TransportPlanFailureRetryCooldown);
+#if CAMEO_DEV_LOGGING
+					}
+#endif
 				else
-					FransBotLog.BotDebug(world,
-						"{0}: capture transport cached failed route proof for {1} -> {2} with {3} through WT {4}; this physical actor is not re-tested until the bounded cooldown expires or mission endpoint geometry changes.",
-						player, mission.Passenger, mission.Target, transport, world.WorldTick + Info.TransportPlanFailureRetryCooldown);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: capture transport cached failed route proof for {1} -> {2} with {3} through WT {4}; this physical actor is not re-tested until the bounded cooldown expires or mission endpoint geometry changes.",
+							player, mission.Passenger, mission.Target, transport, world.WorldTick + Info.TransportPlanFailureRetryCooldown);
 			}
 			return success;
 		}
@@ -4473,9 +4638,12 @@ namespace OpenRA.Mods.Common.Traits
 			IssueAirMoveLeg(bot, mission);
 
 			if (waypoints.Count > 1)
-				FransBotLog.BotDebug(world,
-					"{0}: capture TRAN {1} selects one bounded RiskModel detour for {2} toward {3}; native aircraft movement owns the actual flight path.",
-					player, transport, phase, destination);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: capture TRAN {1} selects one bounded RiskModel detour for {2} toward {3}; native aircraft movement owns the actual flight path.",
+						player, transport, phase, destination);
 
 			return true;
 		}
@@ -4513,9 +4681,12 @@ namespace OpenRA.Mods.Common.Traits
 						mission.LastTransportProgressCell = transport.Location;
 						mission.LastTransportProgressTick = world.WorldTick;
 						IssueAirMoveLeg(bot, mission);
-						FransBotLog.BotDebug(world,
-							"{0}: capture TRAN {1} found newly CRITICAL shared risk on its remaining {2} corridor; one bounded strategic replan replaces the current flight order.",
-							player, transport, phase);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: capture TRAN {1} found newly CRITICAL shared risk on its remaining {2} corridor; one bounded strategic replan replaces the current flight order.",
+								player, transport, phase);
 					}
 				}
 			}
@@ -4528,9 +4699,12 @@ namespace OpenRA.Mods.Common.Traits
 				IssueAirMoveLeg(bot, mission);
 				mission.LastTransportProgressCell = transport.Location;
 				mission.LastTransportProgressTick = world.WorldTick;
-				FransBotLog.BotDebug(world,
-					"{0}: capture TRAN {1} stalled for {2} WT during {3}; reissuing only the current native movement leg without a new route search.",
-					player, transport, Info.TransportStallReplanTicks, phase);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: capture TRAN {1} stalled for {2} WT during {3}; reissuing only the current native movement leg without a new route search.",
+						player, transport, Info.TransportStallReplanTicks, phase);
 			}
 
 			return true;
@@ -4723,9 +4897,12 @@ namespace OpenRA.Mods.Common.Traits
 			var cargo = transport.TraitOrDefault<Cargo>();
 			if (cargo != null && cargo.CanUnload())
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: capture transport {1} MOVE -> RETREAT for loaded {2}: {3}; current cell {4} permits native unload, so synchronized Stop -> idle -> DROP preparation begins immediately.",
-					player, transport, mission.Passenger, reason, transport.Location);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: capture transport {1} MOVE -> RETREAT for loaded {2}: {3}; current cell {4} permits native unload, so synchronized Stop -> idle -> DROP preparation begins immediately.",
+						player, transport, mission.Passenger, reason, transport.Location);
 				BeginDrop(bot, mission);
 				return;
 			}
@@ -4735,16 +4912,22 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				mission.DropTransportCell = safeDrop;
 				mission.RetreatDropCell = safeDrop;
-				FransBotLog.BotDebug(world,
-					"{0}: capture transport {1} MOVE -> RETREAT for loaded {2}: {3}; one plain native escape move is issued toward unload cell {4}. RiskModel selects the destination but never vetoes the escape route.",
-					player, transport, mission.Passenger, reason, safeDrop);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: capture transport {1} MOVE -> RETREAT for loaded {2}: {3}; one plain native escape move is issued toward unload cell {4}. RiskModel selects the destination but never vetoes the escape route.",
+						player, transport, mission.Passenger, reason, safeDrop);
 				QueuePlainRetreatMove(bot, transport, safeDrop);
 				return;
 			}
 
-			FransBotLog.BotDebug(world,
-				"{0}: capture transport {1} enters RETREAT for loaded {2}: {3}; no legal unload cell is currently available, so it holds and retries only after the bounded RETREAT interval.",
-				player, transport, mission.Passenger, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: capture transport {1} enters RETREAT for loaded {2}: {3}; no legal unload cell is currently available, so it holds and retries only after the bounded RETREAT interval.",
+					player, transport, mission.Passenger, reason);
 			QueueStopOrder(bot, transport);
 		}
 
@@ -4785,9 +4968,12 @@ namespace OpenRA.Mods.Common.Traits
 				QueuePlainRetreatMove(bot, transport, safeDrop);
 				mission.LastTransportProgressCell = transport.Location;
 				mission.LastTransportProgressTick = world.WorldTick;
-				FransBotLog.BotDebug(world,
-					"{0}: capture transport {1} RETREAT stalled; one fresh plain escape move is issued toward unload cell {2}. No full-map route search is performed.",
-					player, transport, safeDrop);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: capture transport {1} RETREAT stalled; one fresh plain escape move is issued toward unload cell {2}. No full-map route search is performed.",
+						player, transport, safeDrop);
 			}
 		}
 
@@ -4810,9 +4996,12 @@ namespace OpenRA.Mods.Common.Traits
 
 			if (cargo.CanUnload())
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: capture transport RETREAT watchdog begins synchronized Stop -> idle -> native unload preparation at {1} for {2}.",
-					player, transport.Location, mission.Passenger);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: capture transport RETREAT watchdog begins synchronized Stop -> idle -> native unload preparation at {1} for {2}.",
+						player, transport.Location, mission.Passenger);
 				BeginDrop(bot, mission);
 				return;
 			}
@@ -4827,9 +5016,12 @@ namespace OpenRA.Mods.Common.Traits
 				QueuePlainRetreatMove(bot, transport, fallback);
 				mission.LastTransportProgressCell = transport.Location;
 				mission.LastTransportProgressTick = world.WorldTick;
-				FransBotLog.BotDebug(world,
-					"{0}: capture transport RETREAT watchdog chooses nearest reachable legal unload fallback {1} for {2}; escape routing remains plain/native.",
-					player, fallback, mission.Passenger);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: capture transport RETREAT watchdog chooses nearest reachable legal unload fallback {1} for {2}; escape routing remains plain/native.",
+						player, fallback, mission.Passenger);
 			}
 			else
 				QueueStopOrder(bot, transport);
@@ -5118,7 +5310,10 @@ namespace OpenRA.Mods.Common.Traits
 				return false;
 
 			mission.AbortRequested = true;
-			FransBotLog.BotDebug(world, "{0}: capture RUN {1} abort requested by its owner: {2}.", player, mission.RunMissionId, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: capture RUN {1} abort requested by its owner: {2}.", player, mission.RunMissionId, reason);
 			if (step == TransportAbortStep.Retreat)
 				BeginRetreat(bot, mission, "owner abort: " + reason);
 			else

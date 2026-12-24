@@ -10,9 +10,11 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.CA.Traits.BotModules;
 using OpenRA.Mods.Cameo.Dev;
 using OpenRA.Mods.Cameo.Traits.BotModules;
 
@@ -48,6 +50,50 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(LearnAllExposure.Record("g1", 1, "seat_0", Ctx, []), Is.Null, "no armed knob = no record");
 			Assert.That(LearnAllExposure.Record("g1", 1, "seat_0", new LearnSeatContext("gdi", [], "", null, "a__b"), s), Is.Null, "a personality with '__' would make the fitter refuse the whole game");
 			Assert.That(LearnAllExposure.Record("g 1", 1, "seat_0", Ctx, s), Is.Null, "a game id the fitter refuses");
+		}
+
+		[Test]
+		public void TheContractHashMovesWithAnyFieldChangeOrVersion()
+		{
+			var fields = new List<string>(ContextFeatureVector.SchemaFields(ContextFeatureKind.Map));
+			var baseline = LearnAllExposure.ContractHash(ContextFeatureVector.Version, fields);
+			Assert.That(LearnAllExposure.FeatureContractHash, Is.EqualTo(baseline));
+
+			var added = new List<string>(fields) { "extra_field" };
+			var removed = new List<string>(fields);
+			removed.RemoveAt(0);
+			var reordered = new List<string>(fields);
+			(reordered[0], reordered[1]) = (reordered[1], reordered[0]);
+			Assert.That(LearnAllExposure.ContractHash(ContextFeatureVector.Version, added), Is.Not.EqualTo(baseline), "an added field");
+			Assert.That(LearnAllExposure.ContractHash(ContextFeatureVector.Version, removed), Is.Not.EqualTo(baseline), "a removed field");
+			Assert.That(LearnAllExposure.ContractHash(ContextFeatureVector.Version, reordered), Is.Not.EqualTo(baseline), "a reordered field");
+			Assert.That(LearnAllExposure.ContractHash(ContextFeatureVector.Version + 1, fields), Is.Not.EqualTo(baseline), "a new version");
+		}
+
+		[Test]
+		public void TheMapRecordCarriesEveryFieldInContractOrderWithNoMapIdentity()
+		{
+			var signals = LearnAllExposure.Sanitize([new LearnSignal("wave_role.frontline", 0.4)], out _);
+			var line = LearnAllExposure.Record("g1", 1, "seat_0", Ctx, signals, new ContextFeatureVector(ContextFeatureKind.Map));
+			var names = ContextFeatureVector.SchemaFields(ContextFeatureKind.Map);
+			Assert.That(line, Does.Contain("\"map_features\":[{\"value\":-1,\"present\":false}"), "a field the vector does not hold is written as missing");
+			Assert.That(line.Split("{\"value\":").Length - 1, Is.EqualTo(names.Count), "one entry per contract field");
+			Assert.That(line, Does.EndWith("\"feature_contract\":{\"version\":1,\"sha256\":\"" + LearnAllExposure.FeatureContractHash + "\"}}"));
+			foreach (var name in names)
+				Assert.That(name, Does.Not.Contain("uid").And.Not.Contain("name").And.Not.Contain("title").And.Not.EqualTo("id"), "a map field carries no map identity");
+		}
+
+		[Test]
+		public void EventsAreWrittenOnlyForCountedKnobsAndNeverNegativeAndNoMapKeepsTheOldShape()
+		{
+			var s = LearnAllExposure.Sanitize([new LearnSignal("a.b", 0.5, (2, 1)), new LearnSignal("c.d", null), new LearnSignal("e.f", 0.0, (-3, 4))], out var dropped);
+			Assert.That(dropped, Is.EqualTo(0));
+			Assert.That(s[2].Events.Value.Up, Is.EqualTo(0), "a negative count is clamped to zero");
+			var line = LearnAllExposure.Record("g1", 1, "seat_0", Ctx, s);
+			Assert.That(line, Does.Contain("{\"knob\":\"a.b\",\"signal\":0.5,\"events\":{\"up\":2,\"down\":1}}"));
+			Assert.That(line, Does.Contain("{\"knob\":\"c.d\",\"signal\":null}"), "an uncounted knob has no events key");
+			Assert.That(line, Does.Contain("{\"knob\":\"e.f\",\"signal\":0,\"events\":{\"up\":0,\"down\":4}}"));
+			Assert.That(line, Does.Not.Contain("map_features"), "no map vector = the pre-MAPFEAT record shape");
 		}
 
 		[Test]

@@ -57,13 +57,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return delta > Math.Abs(before) / 10;
 		}
 
-		/// <summary>The verdict for one enemy at this pass. A written verdict (Regular or Change) stores the numbers as the enemy's last row.</summary>
-		public Verdict Decide(ref Last last, int tick, long located, long unlocated, long unseen)
+		// All readers draw change rows from this bot's one window. Count retries only once.
+		internal bool Admit(int tick, bool regular, ref bool held)
 		{
-			var verdict = Verdict.None;
-			if (!last.Written || tick - last.Tick >= RegularTicks)
-				verdict = Verdict.Regular;
-			else if (Moved(last.Located, located) || Moved(last.Unlocated, unlocated) || Moved(last.Unseen, unseen))
+			if (!regular)
 			{
 				if (!windowOpen || tick - windowStart >= ChangeWindowTicks)
 				{
@@ -72,16 +69,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					changeRows = 0;
 				}
 
-				if (changeRows < ChangeRowsPerWindow)
+				if (changeRows >= ChangeRowsPerWindow)
 				{
-					changeRows++;
+					if (!held)
+						RowsCapped++;
+					held = true;
+					return false;
+				}
+
+				changeRows++;
+			}
+
+			held = false;
+			return true;
+		}
+
+		/// <summary>The verdict for one enemy at this pass. A written verdict (Regular or Change) stores the numbers as the enemy's last row.</summary>
+		public Verdict Decide(ref Last last, int tick, long located, long unlocated, long unseen)
+		{
+			var verdict = Verdict.None;
+			if (!last.Written || tick - last.Tick >= RegularTicks)
+				verdict = Verdict.Regular;
+			else if (Moved(last.Located, located) || Moved(last.Unlocated, unlocated) || Moved(last.Unseen, unseen))
+			{
+				if (Admit(tick, false, ref last.Held))
 					verdict = Verdict.Change;
-				}
-				else if (!last.Held)
-				{
-					last.Held = true;
-					RowsCapped++;
-				}
 			}
 
 			if (verdict != Verdict.None)

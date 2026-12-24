@@ -24,6 +24,19 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		int RememberedEnemyThreatAt(CPos cell);
 
+		/// <summary>Map-valued contribution for a visible target; zero when unavailable or not seen.</summary>
+		int VisibleTargetMapValue(Actor target) => 0;
+
+		/// <summary>
+		/// Optional positive-evidence observation. False means unavailable, never observed clear.
+		/// Implementers must not treat a zero scalar threat or a last enemy sighting as a clear stamp.
+		/// </summary>
+		bool TryGetRegionObservation(CPos cell, out BotRegionObservation observation)
+		{
+			observation = BotRegionObservation.Unavailable;
+			return false;
+		}
+
 		/// <summary>
 		/// E4 addendum 03: the army-only form of the same read (the region's remembered army value, defences left out), for the fight quote's mobile
 		/// term; the defences are counted on their own. The default 0 is "unknown, never penalised": a provider that cannot split its threat into army and
@@ -49,6 +62,36 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public static class BotRegionThreatMerge
 	{
+		/// <summary>
+		/// Diagnostic selection only: first enabled provider which explicitly reports a status.
+		/// This does not merge conflicting sources or prove a sector safe; gameplay consumers need
+		/// a separately reviewed authoritative merge policy.
+		/// </summary>
+		public static bool TryFirstReportedObservation(this IEnumerable<IBotRegionThreatProvider> providers,
+			CPos cell, out BotRegionObservation observation)
+		{
+			if (providers != null)
+				foreach (var provider in providers)
+					if (provider != null && provider.IsTraitEnabled() && provider.TryGetRegionObservation(cell, out observation))
+						return true;
+
+			observation = BotRegionObservation.Unavailable;
+			return false;
+		}
+
+		/// <summary>Array form of the same enabled-provider maximum without an interface enumerator.</summary>
+		public static int MergedThreatAt(this IBotRegionThreatProvider[] providers, CPos cell)
+		{
+			var threat = 0;
+			if (providers == null)
+				return threat;
+
+			for (var i = 0; i < providers.Length; i++)
+				if (providers[i] != null && providers[i].IsTraitEnabled())
+					threat = Math.Max(threat, providers[i].RememberedEnemyThreatAt(cell));
+			return threat;
+		}
+
 		public static int MergedThreatAt(this IEnumerable<IBotRegionThreatProvider> providers, CPos cell)
 		{
 			var threat = 0;
@@ -58,6 +101,22 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var provider in providers)
 				if (provider != null && provider.IsTraitEnabled())
 					threat = Math.Max(threat, provider.RememberedEnemyThreatAt(cell));
+
+			return threat;
+		}
+
+		/// <summary>HARV-SAFE-01: the same merge (largest across ENABLED providers) of the aged reading <see cref="IBotRegionThreatProvider.RememberedEnemyThreatAt(CPos, int)"/>:
+		/// only memory whose newest sighting is at most <paramref name="maxAgeTicks"/> old. A provider without sighting ages answers its plain reading, so a
+		/// consumer must still give its decision a decay or an exit.</summary>
+		public static int MergedThreatAt(this IEnumerable<IBotRegionThreatProvider> providers, CPos cell, int maxAgeTicks)
+		{
+			var threat = 0;
+			if (providers == null)
+				return threat;
+
+			foreach (var provider in providers)
+				if (provider != null && provider.IsTraitEnabled())
+					threat = Math.Max(threat, provider.RememberedEnemyThreatAt(cell, maxAgeTicks));
 
 			return threat;
 		}

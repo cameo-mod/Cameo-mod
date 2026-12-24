@@ -11,6 +11,7 @@
 
 Player:
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitsToBuild:
 			upgrade_conyard: 1
 			upgrade_barracks: 1

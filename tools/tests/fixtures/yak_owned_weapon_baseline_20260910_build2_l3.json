@@ -1,0 +1,38 @@
+{
+  "source_commit": "905e9befc698f522f6268d6aa7e6a2c4ef9d1d58",
+  "weapon_hashes": {
+    "YakChainGun": "4477aad02e7f435a23e1a43ccbe2915b3c410c1be1e2af1addb936e643de7ec0",
+    "IncendiaryYakChainGun": "19d0acf45e541afec564637d99c545a41d24a0ece33a3d44bfbf859c8f784eed",
+    "ArmoredYakChainGun": "7683939005ad991ad1eb350e1eb650b2587de28489810972d8f88a2adf8ce6c2",
+    "IncendiaryArmoredYakChainGun": "fa7527b084aba2bb8738bd6bd5966759dd324f2705205cb46d58592527e131af"
+  },
+  "actor_hashes": {
+    "ra1_soviets_yakscoutplane": "bfb0161f6b8f10465725a30ed119cbe2216e668c411fbb0f22a7aab69dbf678e",
+    "ra1_soviets_teslayak": "33ebd4497234224d51abd1ef6fbc2f4336f25b4ec8cc8f938b64df2a69573ce2",
+    "ra1_soviets_nuclearyak": "c75f6af496421a1d82d22390f5e4e085666ae7343576dc7a4878c474deb0fe2c",
+    "ra1_soviets_su57attackbomber": "9125ce115ac1af5c47fd22b0ecfdac670c0c711fa04449fbb61c01d0580af211",
+    "ra1_soviets_armoredyak": "4cf2438684d8052ab093a74401e7091ceb603668b59bed3fe7d23a0146deb236"
+  },
+  "routes": {
+    "ra1_soviets_yakscoutplane": {
+      "YakChainGun": "ra1_soviets_yakscoutplane_chaingun",
+      "IncendiaryYakChainGun": "ra1_soviets_yakscoutplane_chaingun_incendiary"
+    },
+    "ra1_soviets_teslayak": {
+      "YakChainGun": "ra1_soviets_teslayak_chaingun",
+      "IncendiaryYakChainGun": "ra1_soviets_teslayak_chaingun_incendiary"
+    },
+    "ra1_soviets_nuclearyak": {
+      "YakChainGun": "ra1_soviets_nuclearyak_chaingun",
+      "IncendiaryYakChainGun": "ra1_soviets_nuclearyak_chaingun_incendiary"
+    },
+    "ra1_soviets_su57attackbomber": {
+      "YakChainGun": "ra1_soviets_su57attackbomber_chaingun",
+      "IncendiaryYakChainGun": "ra1_soviets_su57attackbomber_chaingun_incendiary"
+    },
+    "ra1_soviets_armoredyak": {
+      "ArmoredYakChainGun": "ra1_soviets_armoredyak_chaingun",
+      "IncendiaryArmoredYakChainGun": "ra1_soviets_armoredyak_chaingun_incendiary"
+    }
+  }
+}

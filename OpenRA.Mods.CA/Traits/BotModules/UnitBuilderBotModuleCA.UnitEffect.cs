@@ -255,6 +255,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void UnitEffectLog(long sumD, long sumX)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			var now = world.WorldTick;
 			if (now - unitEffectLogTick < UnitEffectLogInterval)
 				return;

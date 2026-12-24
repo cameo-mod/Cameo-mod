@@ -50,11 +50,15 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheFamilyKnobsUseTheTablesOwnKeys()
 		{
 			var u = Source(UnitBuilder);
-			Assert.That(u, Does.Contain("ResolveRollKnob(UnitRollTable.FractionKey(unit), Info.UnitsToBuild[unit], 0, UnitRollTable.MaxValue);"));
+			// ALLOC-BOT-REUSE-01 site 2: the fraction keys are built once and read at every pass.
+			Assert.That(u, Does.Contain("var key = UnitRollTable.FractionKey(unit.Key);\n\t\t\t\tknobs[i++] = (key, \"ub.roll.\" + key, unit.Value);"));
+			Assert.That(u, Does.Contain("rollFractionKnobs ??= FractionKnobs();\n\t\t\tforeach (var (key, knob, prior) in rollFractionKnobs)\n\t\t\t\tResolveRollKnob(key, knob, prior, 0, UnitRollTable.MaxValue);"));
+			Assert.That(Count(u, "UnitRollTable.FractionKey("), Is.EqualTo(1), "no second place builds the keys");
 			Assert.That(u, Does.Contain("ResolveRollKnob(\"bias.\" + bias.Key, bias.Value, 0, UnitRollTable.MaxValue);"));
 			Assert.That(u, Does.Contain("ResolveRollKnob(\"biaslate.\" + bias.Key, bias.Value, 0, UnitRollTable.MaxValue);"));
 			Assert.That(u, Does.Contain("ResolveRollKnob(UnitRollTable.StrengthKey(profile.Key), profile.Value, 0, UnitRollTable.MaxValue);"));
-			Assert.That(u, Does.Contain("rollKnobs.TryResolvePermille(\"ub.roll.\" + key, out var permille)"));
+			Assert.That(u, Does.Contain("=> ResolveRollKnob(key, \"ub.roll.\" + key, prior, min, max);"));
+			Assert.That(u, Does.Contain("rollKnobs.TryResolvePermille(knob, out var permille)"));
 		}
 
 		[Test]

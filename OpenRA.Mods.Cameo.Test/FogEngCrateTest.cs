@@ -133,7 +133,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheCandidateSitesUseReadForTheirOwnerAndState()
 		{
 			var engineer = RepoFile(EngineerPath);
-			Assert.That(engineer, Does.Contain("if (target == null || !Read(target, out _) || job.Job != EngineerJob.Capture)"), "recheck");
+			Assert.That(engineer, Does.Contain("if (target == null || job.Job != EngineerJob.Capture || (job.FromSneak && !target.CanBeViewedByPlayer(player)) || !Read(target, out _))"),
+				"recheck: the state still comes from Read; a sneak job also needs the target in view");
 			Assert.That(engineer, Does.Contain("if (!Read(job.Target, out var jobOwner) || jobOwner == null"), "transport target gone");
 			Assert.That(engineer, Does.Contain("bool EscortEligible(Actor target) => Read(target, out var owner) && EscortEligible(target, owner);"));
 			Assert.That(engineer, Does.Contain("bool EscortEligible(Actor target, OpenRA.Player owner) =>"));

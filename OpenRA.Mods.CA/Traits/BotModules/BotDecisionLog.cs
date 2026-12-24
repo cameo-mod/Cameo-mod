@@ -83,6 +83,15 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		readonly StringBuilder builder = new();
 		public int Tick { get; }
+#if CAMEO_DEV_LOGGING
+		public string SortieKind { get; private set; }
+
+		public BotDecisionLine Sortie(string topic)
+		{
+			SortieKind = topic;
+			return Str("topic", topic);
+		}
+#endif
 
 		BotDecisionLine(string kind, int tick, string module)
 		{
@@ -149,6 +158,15 @@ namespace OpenRA.Mods.CA.Traits
 			// BDL-HARDEN-02: non-mutating, so a line can be built again (the final snapshot re-commits cached rows). Same text as before.
 			return builder.ToString() + ",\"seq\":" + seq.ToString(CultureInfo.InvariantCulture) + "}";
 		}
+
+#if CAMEO_DEV_LOGGING
+		// Copy chunks directly. Cached rows must remain reusable for the final snapshot.
+		public void AppendTo(StringBuilder destination, long seq)
+		{
+			destination.Append(builder).Append(",\"seq\":");
+			destination.Append(CultureInfo.InvariantCulture, $"{seq}").Append('}');
+		}
+#endif
 
 		void Key(string key)
 		{

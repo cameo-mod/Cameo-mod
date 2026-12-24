@@ -34,6 +34,118 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly Dictionary<TKey, BotLease> leases = new();
 		long lastToken; // the last token handed out (BotLease.Token = Serial = Generation): one per new lease, kept through a same-owner same-purpose renewal
 
+		public const int PartingLimit = 3200;
+		public bool StrictParting { get; init; }
+		public Func<bool> PartingReady { get; init; }
+
+		public bool ScopedParting(string owner) => StrictParting && (PartingReady == null || PartingReady()) && owner is
+			"GarrisonContestBotModule" or "LoadCargoBotModuleAS" or "LoadGarrisonerBotModuleCA"
+			or "EngineerBotModule" or "GarrisonDefenseBotModule" or "FransTransportCommanderBotModule";
+
+#if CAMEO_DEV_LOGGING
+		public long LeaseClamped { get; private set; }
+		public long TicketlessEndRefused { get; private set; }
+		public long ReleaseNoopNolease { get; private set; }
+		public long ReleaseRefusedPinned { get; private set; }
+#endif
+
+		bool Bound(bool scoped, int now, ref int duration)
+		{
+			if (!scoped)
+				return true;
+
+			var clamp = duration <= 0 || duration > PartingLimit;
+			if (clamp)
+				duration = PartingLimit;
+
+			// Reserve MaxValue for the legacy perpetual sentinel.
+			if ((long)now + duration >= int.MaxValue)
+				return false;
+
+#if CAMEO_DEV_LOGGING
+			if (clamp)
+				LeaseClamped++;
+#endif
+			return true;
+		}
+
+		// Defensive first touch of a pre-migration lease. Never extend a previous deadline.
+		void LimitLegacy(TKey key, string owner, int now)
+		{
+			if (Marked(key, owner) && leases.TryGetValue(key, out var l) && l.Owner == owner
+				&& ((long)l.ExpiresTick - now > PartingLimit || l.ExpiresTick == int.MaxValue))
+			{
+				leases[key] = l with { ExpiresTick = (int)Math.Min(int.MaxValue - 1L, (long)now + PartingLimit) };
+#if CAMEO_DEV_LOGGING
+				LeaseClamped++;
+#endif
+			}
+		}
+
+		PartingBook<TKey> parts;
+
+		public PartingBook<TKey> Parting(int capacity)
+		{
+			if (!StrictParting || capacity <= 0)
+				throw new InvalidOperationException("Parting requires an enabled bounded queue.");
+
+			return parts ??= new PartingBook<TKey>(this, capacity);
+		}
+
+		public PartingReleaseResult ReleaseExpected(TKey key, string owner, long token, int revision, int now)
+		{
+			if (!StrictParting || (!Marked(key, owner) && !ScopedParting(owner)))
+				return PartingReleaseResult.Refused;
+
+			LimitLegacy(key, owner, now);
+			if (token <= 0 || revision < 0)
+			{
+#if CAMEO_DEV_LOGGING
+				TicketlessEndRefused++;
+#endif
+				return PartingReleaseResult.Refused;
+			}
+
+			// New purpose always issues a new token. Same-purpose BeginMission advances Revision.
+			if (!Marked(key, owner) || !leases.TryGetValue(key, out var lease) || !Live(key, lease, now) ||
+				lease.Owner != owner || lease.Token != token || lease.Revision != revision)
+			{
+#if CAMEO_DEV_LOGGING
+				ReleaseNoopNolease++;
+#endif
+				return PartingReleaseResult.NoLease;
+			}
+
+			if (parts?.Reserved(key, token, revision) == true)
+			{
+#if CAMEO_DEV_LOGGING
+				ReleaseRefusedPinned++;
+#endif
+				return PartingReleaseResult.Refused;
+			}
+
+			Drop(key);
+			Notify(key, lease, BotLeaseEndReason.Released, now);
+			return PartingReleaseResult.Released;
+		}
+
+		// A marker belongs to the issued token. Renewals retain it. New holders cannot inherit it.
+		Dictionary<TKey, long> marked;
+
+		public bool Marked(TKey key, string owner) =>
+			marked != null && marked.TryGetValue(key, out var token) &&
+			leases.TryGetValue(key, out var lease) && lease.Owner == owner && lease.Token == token;
+
+		void PutScoped(TKey key, BotLease lease, bool scoped)
+		{
+			Put(key, lease);
+			if (scoped)
+				(marked ??= new Dictionary<TKey, long>())[key] = lease.Token;
+			else
+				marked?.Remove(key);
+		}
+
+
 		/// <summary>UBA-CORE-01 switch (LeaseGenerationTokens): false = tokens are still issued and reported, but no token-required release, transfer or admission is ever refused for a stale one.</summary>
 		public bool EnforceGenerations { get; set; }
 
@@ -69,6 +181,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void Drop(TKey key)
 		{
+			marked?.Remove(key);
 			leases.Remove(key);
 			stamps.Remove(key);
 		}
@@ -142,8 +255,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// with <see cref="BotLeaseEndReason.Taken"/>, and the lease it replaced is reported in `yielded` (so the registry can tell the pool's owner). A lease of any other purpose still refuses
 		/// another owner. `yielded` is null on every other outcome.
 		/// </summary>
-		public bool TryClaim(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks, out long token, out BotLease? yielded)
+		public bool TryClaim(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks, out long token, out BotLease? yielded) =>
+			TryClaim(key, owner, purpose, now, durationTicks, out token, out yielded, out _);
+
+		public bool TryClaim(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks,
+			out long token, out BotLease? yielded, out BotLease issued)
 		{
+			issued = default;
 			yielded = null;
 			var known = leases.TryGetValue(key, out var l);
 			var held = known && Live(key, l, now);
@@ -155,7 +273,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			var renewal = held && !yields && l.Purpose == purpose;
-			if (!renewal && TokensExhausted)
+			var scoped = ScopedParting(owner) || (renewal && Marked(key, owner));
+			if ((!renewal && TokensExhausted) || !Bound(scoped, now, ref durationTicks))
 			{
 				token = 0;
 				return false;
@@ -164,7 +283,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			token = renewal ? l.Token : NextToken();
 			var expires = durationTicks > 0 ? now + durationTicks : int.MaxValue;
 			var endReason = known && !held ? (GoneKey(key) ? BotLeaseEndReason.Gone : BotLeaseEndReason.Expired) : BotLeaseEndReason.Released; // judged BEFORE the store re-stamps the key
-			Put(key, new BotLease(owner, purpose, renewal ? l.AcquiredTick : now, expires, token, renewal ? l.Revision : 0));
+			issued = new BotLease(owner, purpose, renewal ? l.AcquiredTick : now, expires, token, renewal ? l.Revision : 0);
+			PutScoped(key, issued, scoped);
 
 			// STORE FIRST, then notify (Sol #2): a handler that reenters the table sees the successor and its changes are not overwritten.
 			if (known && !held)
@@ -181,6 +301,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>LEGACY release: the owner's current lease, whatever its token, and without a known tick (-1 in the end event). It ignores tokens in every mode (R_LEASE_MERGE_01 #2): only the token-required overload below is guarded. There is deliberately NO three-argument overload, so a token can never bind to a tick by accident.</summary>
 		public void Release(TKey key, string owner)
 		{
+			if (Marked(key, owner))
+			{
+#if CAMEO_DEV_LOGGING
+				TicketlessEndRefused++;
+#endif
+				return;
+			}
+
 			if (leases.TryGetValue(key, out var l) && l.Owner == owner)
 			{
 				var reason = GoneKey(key) ? BotLeaseEndReason.Gone : BotLeaseEndReason.Released;
@@ -196,6 +324,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		public bool Release(TKey key, string owner, long token, int now)
 		{
+			if (Marked(key, owner))
+			{
+				ReleaseExpected(key, owner, 0, -1, now);
+				return false;
+			}
+
 			if (!leases.TryGetValue(key, out var l) || l.Owner != owner)
 				return false;
 
@@ -222,13 +356,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public bool TryPreempt(TKey key, string owner, BotLeasePurpose purpose, int now, int durationTicks, out string previous)
 		{
 			previous = null;
-			if (TokensExhausted)
+			var scoped = ScopedParting(owner);
+			if (TokensExhausted || !Bound(scoped, now, ref durationTicks))
 				return false;
 
 			var known = leases.TryGetValue(key, out var l);
 			previous = known && Live(key, l, now) ? l.Owner : null;
 			var reason = known ? EndReason(key, l, now, BotLeaseEndReason.Preempted) : default;
-			Put(key, new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, NextToken()));
+			PutScoped(key, new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, NextToken()), scoped);
 			if (known)
 				Notify(key, l, reason, now);
 
@@ -261,6 +396,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Code Monkey review 83c56eca, finding 4: a repeated key spends one token, so the gate counts DISTINCT keys (the set is built only when the plain count is short).
 			if (TokensRemaining < keys.Count && TokensRemaining < new HashSet<TKey>(keys).Count)
 				return false;
+			var scoped = ScopedParting(owner);
+			if (!Bound(scoped, now, ref durationTicks))
+				return false;
 
 			var before = lastToken; // S13 L2: a stored token above this was issued by THIS call
 			for (var i = 0; i < keys.Count; i++)
@@ -285,7 +423,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				previous[i] = known && Live(keys[i], l, now) ? l.Owner : null;
 				var reason = known ? EndReason(keys[i], l, now, BotLeaseEndReason.Preempted) : default;
-				Put(keys[i], new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, NextToken()));
+				PutScoped(keys[i], new BotLease(owner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, NextToken()), scoped);
 				if (known)
 					list.Add(new BotLeaseEnd<TKey>(keys[i], l.Owner, l.Generation, reason, now));
 			}
@@ -306,13 +444,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>LEGACY handoff: re-key the lease to a new owner whoever held it (or was free). Returns the NEW token (0 = exhausted, nothing changed).</summary>
 		public long Transfer(TKey key, string newOwner, BotLeasePurpose purpose, int now, int durationTicks)
 		{
-			if (TokensExhausted)
+			var scoped = ScopedParting(newOwner);
+			if (TokensExhausted || !Bound(scoped, now, ref durationTicks))
 				return 0;
 
 			var known = leases.TryGetValue(key, out var l);
 			var token = NextToken();
 			var reason = known ? EndReason(key, l, now, BotLeaseEndReason.Transferred) : default;
-			Put(key, new BotLease(newOwner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, token));
+			PutScoped(key, new BotLease(newOwner, purpose, now, durationTicks > 0 ? now + durationTicks : int.MaxValue, token), scoped);
 
 			// STORE FIRST, then notify (Sol #2): the ended event of the old lease can reenter the table without being overwritten.
 			if (known)
@@ -331,7 +470,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!leases.TryGetValue(key, out var l) || !Live(key, l, now) || l.Owner != expectedOwner)
 				return 0;
 
-			if (EnforceGenerations && l.Token != expectedToken)
+			if ((EnforceGenerations || Marked(key, expectedOwner)) && l.Token != expectedToken)
 				return 0;
 
 			return Transfer(key, newOwner, purpose, now, durationTicks);
@@ -361,10 +500,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		public bool TryRenewExpected(TKey key, string owner, long expectedToken, BotLeasePurpose purpose, int now, int durationTicks)
 		{
+			LimitLegacy(key, owner, now);
 			if (expectedToken == 0 || !leases.TryGetValue(key, out var l) || !Live(key, l, now) || l.Owner != owner || l.Purpose != purpose || l.Token != expectedToken)
 				return false;
 
-			Put(key, l with { ExpiresTick = durationTicks > 0 ? now + durationTicks : int.MaxValue });
+			var scoped = ScopedParting(owner) || Marked(key, owner);
+			if (!Bound(scoped, now, ref durationTicks))
+				return false;
+
+			PutScoped(key, l with { ExpiresTick = durationTicks > 0 ? now + durationTicks : int.MaxValue }, scoped);
 			return true;
 		}
 
@@ -376,11 +520,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public bool BeginMission(TKey key, string owner, long expectedToken, int now, int durationTicks, out int revision)
 		{
 			revision = 0;
+			LimitLegacy(key, owner, now);
 			if (expectedToken == 0 || !leases.TryGetValue(key, out var l) || !Live(key, l, now) || l.Owner != owner || l.Token != expectedToken || l.Revision == int.MaxValue)
 				return false;
 
+			var scoped = ScopedParting(owner) || Marked(key, owner);
+			if (!Bound(scoped, now, ref durationTicks))
+				return false;
+
 			revision = l.Revision + 1;
-			Put(key, l with { Revision = revision, ExpiresTick = durationTicks > 0 ? now + durationTicks : int.MaxValue });
+			PutScoped(key, l with { Revision = revision, ExpiresTick = durationTicks > 0 ? now + durationTicks : int.MaxValue }, scoped);
 			return true;
 		}
 
@@ -462,6 +611,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		public BotLeaseOutcome ReleaseExact(TKey key, string owner, long token, int now)
 		{
+			if (Marked(key, owner))
+			{
+				ReleaseExpected(key, owner, 0, -1, now);
+				return BotLeaseOutcome.Refused;
+			}
+
+			if (leases.TryGetValue(key, out var current) && Marked(key, current.Owner))
+				return BotLeaseOutcome.Refused;
+
 			if (GoneKey(key))
 			{
 				if (leases.TryGetValue(key, out var dead))
@@ -545,6 +703,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				// F2 (Fable): a lease without an expiry (duration 0) is a claim with no heartbeat failsafe: never brought back by a load.
 				if (lease.Token <= 0 || lease.Token > savedLastToken || !Active(lease, now) || lease.ExpiresTick == int.MaxValue || GoneKey(key) || leases.ContainsKey(key))
+					continue;
+
+				// Saves lack mission revision and parting provenance. Preserve the high-water mark only.
+				if (ScopedParting(lease.Owner))
 					continue;
 
 				Put(key, lease);
@@ -638,6 +800,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		[Desc("UBA-SPEC-01 L3-P (switch): the six parting sites (order, then release) go through BotMissionLease.OrderThenRelease. Off = the inline statements as before; the same orders and releases either way.")]
 		public readonly bool PartingOrderHelper = false;
+		[Desc("M2-c: transport Stop orders keep their existing owner's lease through the order drain, then let it expire after the short parting window. Off = the current order-then-release path.")]
+		public readonly bool TransportPartingLease = false;
+
+		[Desc("M2-c exact parting ends. Requires PartingOrderHelper and lifecycle. Keep disabled until the queue migration is complete.")]
+		public readonly bool StrictParting = false;
+
+		[Desc("Require a matching captured lease for transport and garrison entry orders at the order gate.")]
+		public readonly bool StrictTransportOrders = false;
 
 		[Desc("M2-e E2 (row idle_pool_lease): the squad manager's idle pool holds a lease (purpose Idle) for each pooled unit, so its own orders pass the strict order gate. The lease yields to every other module's claim.",
 			"Off = the pool is unleased as before.")]
@@ -725,7 +895,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			world = self.World;
 			player = self.Owner;
-			table = new BotLeaseTable<Actor>();
+			table = new BotLeaseTable<Actor>
+			{
+				StrictParting = info.StrictParting && info.PartingOrderHelper && info.LeaseLifecycle,
+				PartingReady = info.StrictParting ? PartingReady : null
+			};
 			prune = BotPeriod.F1(world.WorldTick, 0, Info.PruneIntervalTicks);
 		}
 
@@ -827,7 +1001,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 			// One line for the first miss and then every 64th: enough to find the call site, never a flood.
 			if ((ExactReleaseMisses & 63) == 1)
-				Log.Write("debug", $"AI ({player.ClientIndex}): lease exact release MISS #{ExactReleaseMisses}: {owner} released {actor?.Info.Name} {actor?.ActorID} for {asked} but holds it for {held} (tick {world.WorldTick})");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): lease exact release MISS #{ExactReleaseMisses}: {owner} released {actor?.Info.Name} {actor?.ActorID} for {asked} but holds it for {held} (tick {world.WorldTick})");
 #endif
 		}
 
@@ -874,13 +1049,23 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool IBotUnitLeases.TryClaim(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks) =>
 			((IBotUnitLeases)this).TryClaim(actor, owner, purpose, durationTicks, out _);
 
-		bool IBotUnitLeases.TryClaim(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks, out long token)
+		bool IBotUnitLeases.TryClaim(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks, out long token) =>
+			Claim(actor, owner, purpose, durationTicks, out token, out _);
+
+		public bool TryClaimParting(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks, out BotLease issued)
 		{
+			issued = default;
+			return table.ScopedParting(owner) && Claim(actor, owner, purpose, durationTicks, out _, out issued);
+		}
+
+		bool Claim(Actor actor, string owner, BotLeasePurpose purpose, int durationTicks, out long token, out BotLease issued)
+		{
+			issued = default;
 			token = 0;
 			if (actor == null || IsGone(actor))
 				return false;
 
-			if (table.TryClaim(actor, owner, purpose, world.WorldTick, durationTicks, out token, out var yielded))
+			if (table.TryClaim(actor, owner, purpose, world.WorldTick, durationTicks, out token, out var yielded, out issued))
 			{
 				Claims++;
 
@@ -897,15 +1082,42 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Denied++;
 #if CAMEO_DEV_LOGGING
 			var holder = table.LeaseOf(actor, world.WorldTick);
-			Log.Write("debug", $"AI ({player.ClientIndex}): LC1 lease denied: {owner} wanted {actor.Info.Name} {actor.ActorID} for {purpose}; {holder?.Owner} holds it for {holder?.Purpose} since tick {holder?.AcquiredTick} (tick {world.WorldTick})");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): LC1 lease denied: {owner} wanted {actor.Info.Name} {actor.ActorID} for {purpose}; {holder?.Owner} holds it for {holder?.Purpose} since tick {holder?.AcquiredTick} (tick {world.WorldTick})");
 #endif
 			return false;
 		}
+
+		internal PartingBook<Actor> PartingQueue(int capacity, string owner) =>
+			table.ScopedParting(owner) && table.EnforceGenerations && ((IBotUnitLeases)this).MissionCallers
+				? table.Parting(capacity) : null;
+
+		bool PartingReady() => !string.IsNullOrEmpty(player.BotType)
+			&& !string.Equals(player.BotType, "classic", StringComparison.OrdinalIgnoreCase) && LifecycleOn;
+
+		public bool ScopedParting(Actor actor, string owner) => actor != null && table.Marked(actor, owner);
+
+		public PartingReleaseResult ReleaseExpected(Actor actor, string owner, long token, int revision) =>
+			actor == null ? PartingReleaseResult.NoLease : table.ReleaseExpected(actor, owner, token, revision, world.WorldTick);
+
+#if CAMEO_DEV_LOGGING
+		// DEV receipt keys: lease_clamped, ticketless_end_refused, release_noop_nolease.
+		public long LeaseClamped => table.LeaseClamped;
+		public long TicketlessEndRefused => table.TicketlessEndRefused;
+		public long ReleaseNoopNolease => table.ReleaseNoopNolease;
+		public long ReleaseRefusedPinned => table.ReleaseRefusedPinned; // release_refused_pinned
+#endif
 
 		void IBotUnitLeases.Release(Actor actor, string owner)
 		{
 			if (actor == null)
 				return;
+
+			if (ScopedParting(actor, owner))
+			{
+				ReleaseExpected(actor, owner, 0, -1);
+				return;
+			}
 
 			// LEGACY, tokenless: counted so the migration (UBA-LEASE-MIGRATE) can see how many releases still carry no token.
 			LegacyReleases++;
@@ -1026,7 +1238,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				LeaseLostUnheard++;
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): LC1 lease preempted: {owner} took {actor.Info.Name} {actor.ActorID} from {previous} for {purpose} (tick {world.WorldTick})");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): LC1 lease preempted: {owner} took {actor.Info.Name} {actor.ActorID} from {previous} for {purpose} (tick {world.WorldTick})");
 #endif
 			// STAGGER_DESIGN_06 7.1: a gated bot's lease-lost notice is queued to its slot; every other bot, and a
 			// gated bot in its own Running phase, is notified now, exactly as before.
@@ -1060,7 +1273,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (actor == null || IsGone(actor))
 				return false;
 
-			table.Transfer(actor, newOwner, purpose, world.WorldTick, durationTicks);
+			var transferred = table.Transfer(actor, newOwner, purpose, world.WorldTick, durationTicks);
+			if (table.ScopedParting(newOwner))
+				return transferred != 0;
+
 			return true;
 		}
 
@@ -1068,7 +1284,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public bool IsMigratedLane(string issuer) => IsMigrated(Info.MigratedModules, issuer);
 
 		public bool PartingOrderHelperOn => Info.PartingOrderHelper;
+		public bool TransportPartingLeaseOn => Info.TransportPartingLease;
 		public bool IdlePoolLeaseOn => Info.IdlePoolLease;
+
+		AblationLatch ablateStrictTransport;
+		internal bool TransportAdmissionReady => Info.EnforceAtOrderGate && table.EnforceGenerations && StaleOrderGuardOn;
+		internal bool StrictTransportOrdersOn => Info.StrictTransportOrders && TransportAdmissionReady &&
+			!ablateStrictTransport.Off(player, AblationIds.StrictTransportOrders);
+
+#if CAMEO_DEV_LOGGING
+		internal bool SquadShadowReady => TransportAdmissionReady &&
+			!string.IsNullOrEmpty(player.BotType) && !string.Equals(player.BotType, "classic", StringComparison.OrdinalIgnoreCase) &&
+			Info.EmergencyModules.Contains(nameof(SquadManagerBotModuleCA)) && ((IBotUnitLeases)this).MissionCallers && LifecycleOn;
+#endif
 
 		/// <summary>M2-d (switch McvSingleIssuer): only the MCV expansion manager may order an MCV. One flag for the order gate and the planner.</summary>
 		public bool McvSingleIssuerOn => Info.McvSingleIssuer;
@@ -1209,7 +1437,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (summary != lastSummary)
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): LC1 leases: {table.Count} held, claims {Claims}, denied {Denied}, expired {Expired}, gone {Gone}, self-ability passes {SelfAbilityPasses}, capped {SelfAbilityCapped} at tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): LC1 leases: {table.Count} held, claims {Claims}, denied {Denied}, expired {Expired}, gone {Gone}, self-ability passes {SelfAbilityPasses}, capped {SelfAbilityCapped} at tick {world.WorldTick}");
 #endif
 			}
 

@@ -1601,9 +1601,12 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			lastMcvIdentityDebugState = signature;
-			FransBotLog.BotDebug(world,
-				"[MCV DEBUG] Tick={0} Player={1} PlayerActorID={2} ActorID={3} State={4}/{5} Pos={6}",
-				world.WorldTick, player, player.PlayerActor.ActorID, mcv.ActorID, stage, expansionTask.Mode, mcv.Location);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"[MCV DEBUG] Tick={0} Player={1} PlayerActorID={2} ActorID={3} State={4}/{5} Pos={6}",
+					world.WorldTick, player, player.PlayerActor.ActorID, mcv.ActorID, stage, expansionTask.Mode, mcv.Location);
 			LogMcvExpansionState(mcv, "Evaluate", "StateChanged");
 		}
 
@@ -1619,10 +1622,13 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			lastMcvExpansionDebugState = signature;
-			FransBotLog.BotDebug(world,
-				"[MCV EXPANSION] Tick={0} Player={1} PlayerActorID={2} ActorID={3} HasMission={4} Mission={5} State={6} Reservation={7} Objective={8} Target={9} Action={10} Reason={11}",
-				world.WorldTick, player, player.PlayerActor.ActorID, actorId == 0u ? "None" : actorId.ToString(),
-				expansionTask.Id > 0, mission, stage, reservation, objective, deploy, action, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"[MCV EXPANSION] Tick={0} Player={1} PlayerActorID={2} ActorID={3} HasMission={4} Mission={5} State={6} Reservation={7} Objective={8} Target={9} Action={10} Reason={11}",
+					world.WorldTick, player, player.PlayerActor.ActorID, actorId == 0u ? "None" : actorId.ToString(),
+					expansionTask.Id > 0, mission, stage, reservation, objective, deploy, action, reason);
 		}
 
 		void LogMcvWaitingState(Actor mcv, string reason)
@@ -1634,10 +1640,13 @@ namespace OpenRA.Mods.Common.Traits
 
 			lastMcvWaitingDebugState = signature;
 			LogMcvExpansionState(mcv, "Waiting", reason);
-			FransBotLog.BotDebug(world,
-				"[MCV WAITING] Tick={0} Player={1} PlayerActorID={2} ActorID={3} State={4}/{5} Reason={6}",
-				world.WorldTick, player, player.PlayerActor.ActorID, actorId == 0u ? "None" : actorId.ToString(),
-				stage, expansionTask.Mode, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"[MCV WAITING] Tick={0} Player={1} PlayerActorID={2} ActorID={3} State={4}/{5} Reason={6}",
+					world.WorldTick, player, player.PlayerActor.ActorID, actorId == 0u ? "None" : actorId.ToString(),
+					stage, expansionTask.Mode, reason);
 		}
 
 		void LogMcvTransportDemandState(int liveUsableLst, int queuedValidLst, int requestedLst,
@@ -1656,10 +1665,13 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			lastMcvTransportDemandDebugState = signature;
-			FransBotLog.BotDebug(world,
-				"[MCV TRANSPORT DEMAND] Tick={0} Player={1} task={2} mcv={3} objective={4} stage={5} liveUsableLst={6} queuedValidLst={7} requestedLst={8} productionRequest={9} sharedPool={10}/{11} navalRegion={12} reason={13} action={14}",
-				world.WorldTick, player, expansionTask.Id, mcvId, objective, stage, liveUsableLst,
-				queuedValidLst, requestedLst, productionRequest, sharedPool, sharedPoolCap, region, reason, action);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"[MCV TRANSPORT DEMAND] Tick={0} Player={1} task={2} mcv={3} objective={4} stage={5} liveUsableLst={6} queuedValidLst={7} requestedLst={8} productionRequest={9} sharedPool={10}/{11} navalRegion={12} reason={13} action={14}",
+					world.WorldTick, player, expansionTask.Id, mcvId, objective, stage, liveUsableLst,
+					queuedValidLst, requestedLst, productionRequest, sharedPool, sharedPoolCap, region, reason, action);
 		}
 
 		void LogCommittedSeaExecutionDiagnostic(string outcome, Actor craft, string reason)
@@ -1685,11 +1697,14 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			lastCommittedSeaExecutionDiagnosticSignature = signature;
-			FransBotLog.BotDebug(world,
-				"{0}: [E25 POST-COMMIT FERRY] task={1} mcv={2} objective={3} stage={4} waitedWT={5} " +
-				"pickupMcv={6} pickupCraft={7} landing={8} selectedLst={9} claimableNow={10} ownedByTask={11} outcome={12} reason={13}; eligibility={14}.",
-				player, expansionTask.Id, mcvId, objective, stage, waited, pickupMcv, pickupCraft, landing,
-				craftId == 0u ? "None" : craftId.ToString(), claimable, ownedByTask, outcome, reason ?? "None", eligibility);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: [E25 POST-COMMIT FERRY] task={1} mcv={2} objective={3} stage={4} waitedWT={5} " +
+					"pickupMcv={6} pickupCraft={7} landing={8} selectedLst={9} claimableNow={10} ownedByTask={11} outcome={12} reason={13}; eligibility={14}.",
+					player, expansionTask.Id, mcvId, objective, stage, waited, pickupMcv, pickupCraft, landing,
+					craftId == 0u ? "None" : craftId.ToString(), claimable, ownedByTask, outcome, reason ?? "None", eligibility);
 		}
 
 		void LogCommittedSeaCorridorRecovery(string outcome, CommittedSeaCorridorRecoveryState recovery,
@@ -1713,18 +1728,21 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			lastCommittedSeaCorridorRecoveryDiagnosticSignature = signature;
-			FransBotLog.BotDebug(world,
-				"{0}: [E25 FERRY CORRIDOR RECOVERY] task={1} generation={1}:{19} mcv={2} sourceMcv={20} sourceRebases={21} objective={3} outcome={4} " +
-				"original=pickupMcv={5},pickupCraft={6},landing={7},deploy={8} replacement={9} testedCorridors={10} " +
-				"passes={11}/{12} pickupCursor={13}/{14} lifetimeWT={15} deadlineRemainingWT={16} reason={17}; eligibility={18}.",
-				player, recovery.TaskId, recovery.McvActorId, recovery.Objective, outcome,
-				recovery.OriginalPickupMcvCell, recovery.OriginalPickupCraftCell,
-				recovery.OriginalLandingCraftCell, recovery.OriginalDeployCell, replacement,
-				recovery.TestedCorridors, recovery.PassesCompleted, recovery.MaximumPasses,
-				recovery.NextPickupBeachIndex, recovery.RankedAlternativePickupBeaches.Length,
-				lifetime, remaining == int.MaxValue ? "Unlimited" : remaining.ToString(),
-				reason ?? "None", eligibility ?? "NotEvaluated", recovery.StartedTick, recovery.McvCell,
-				recovery.SourceRebases);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: [E25 FERRY CORRIDOR RECOVERY] task={1} generation={1}:{19} mcv={2} sourceMcv={20} sourceRebases={21} objective={3} outcome={4} " +
+					"original=pickupMcv={5},pickupCraft={6},landing={7},deploy={8} replacement={9} testedCorridors={10} " +
+					"passes={11}/{12} pickupCursor={13}/{14} lifetimeWT={15} deadlineRemainingWT={16} reason={17}; eligibility={18}.",
+					player, recovery.TaskId, recovery.McvActorId, recovery.Objective, outcome,
+					recovery.OriginalPickupMcvCell, recovery.OriginalPickupCraftCell,
+					recovery.OriginalLandingCraftCell, recovery.OriginalDeployCell, replacement,
+					recovery.TestedCorridors, recovery.PassesCompleted, recovery.MaximumPasses,
+					recovery.NextPickupBeachIndex, recovery.RankedAlternativePickupBeaches.Length,
+					lifetime, remaining == int.MaxValue ? "Unlimited" : remaining.ToString(),
+					reason ?? "None", eligibility ?? "NotEvaluated", recovery.StartedTick, recovery.McvCell,
+					recovery.SourceRebases);
 		}
 
 		void LogMcvTarget(Actor mcv, CPos candidate, bool valid, string reason,
@@ -1739,11 +1757,14 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			mcvTargetDebugStates[key] = signature;
-			FransBotLog.BotDebug(world,
-				"[MCV TARGET] Tick={0} Player={1} PlayerActorID={2} ActorID={3} Node={4} Deploy={5} Score={6} PathLength={7} Valid={8} Reason={9}",
-				world.WorldTick, player, player.PlayerActor.ActorID, mcv.ActorID, candidate,
-				deployCell.HasValue ? deployCell.Value.ToString() : "None", score.HasValue ? score.Value.ToString() : "n/a",
-				pathLength.HasValue ? pathLength.Value.ToString() : "n/a", valid, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"[MCV TARGET] Tick={0} Player={1} PlayerActorID={2} ActorID={3} Node={4} Deploy={5} Score={6} PathLength={7} Valid={8} Reason={9}",
+					world.WorldTick, player, player.PlayerActor.ActorID, mcv.ActorID, candidate,
+					deployCell.HasValue ? deployCell.Value.ToString() : "None", score.HasValue ? score.Value.ToString() : "n/a",
+					pathLength.HasValue ? pathLength.Value.ToString() : "n/a", valid, reason);
 		}
 
 		void LogMcvMoveOrder(Actor mcv, CPos destination, int waypointCount, string reason)
@@ -1752,10 +1773,13 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			lastMcvWaitingDebugState = null;
-			FransBotLog.BotDebug(world,
-				"[MCV ORDER] Tick={0} Player={1} PlayerActorID={2} ActorID={3} Order=QueueMoveOrder Destination={4} Waypoints={5} State={6}/{7} Reason={8}",
-				world.WorldTick, player, player.PlayerActor.ActorID, mcv.ActorID, destination,
-				waypointCount, stage, expansionTask.Mode, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"[MCV ORDER] Tick={0} Player={1} PlayerActorID={2} ActorID={3} Order=QueueMoveOrder Destination={4} Waypoints={5} State={6}/{7} Reason={8}",
+					world.WorldTick, player, player.PlayerActor.ActorID, mcv.ActorID, destination,
+					waypointCount, stage, expansionTask.Mode, reason);
 		}
 
 		void LogMcvDeployment(Actor mcv, bool issued, string reason)
@@ -1768,10 +1792,13 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			lastMcvDeployDebugState = signature;
-			FransBotLog.BotDebug(world,
-				"[MCV DEPLOY] Tick={0} Player={1} PlayerActorID={2} ActorID={3} Pos={4} Idle={5} DeployTransformIssued={6} State={7}/{8} Reason={9}",
-				world.WorldTick, player, player.PlayerActor.ActorID, mcv.ActorID, mcv.Location, mcv.IsIdle,
-				issued, stage, expansionTask.Mode, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"[MCV DEPLOY] Tick={0} Player={1} PlayerActorID={2} ActorID={3} Pos={4} Idle={5} DeployTransformIssued={6} State={7}/{8} Reason={9}",
+					world.WorldTick, player, player.PlayerActor.ActorID, mcv.ActorID, mcv.Location, mcv.IsIdle,
+					issued, stage, expansionTask.Mode, reason);
 		}
 
 		bool BeginExpansionTask(ExpansionTaskMode mode, CPos? objective, CPos? deployCell,
@@ -1781,10 +1808,13 @@ namespace OpenRA.Mods.Common.Traits
 			// must pass through Abort/Release first, which releases PROC/LST/queue ownership too.
 			if (expansionTask.Id > 0)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: EXPANSION TASK COMMIT REFUSED for mode={1} objective={2}; task #{3}/{4} still owns objective {5}. Caller must Abort/Release first.",
-					player, mode, objective.HasValue ? objective.Value.ToString() : "none", expansionTask.Id, expansionTask.Mode,
-					expansionTask.ResourceCenter.HasValue ? expansionTask.ResourceCenter.Value.ToString() : "none");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: EXPANSION TASK COMMIT REFUSED for mode={1} objective={2}; task #{3}/{4} still owns objective {5}. Caller must Abort/Release first.",
+						player, mode, objective.HasValue ? objective.Value.ToString() : "none", expansionTask.Id, expansionTask.Mode,
+						expansionTask.ResourceCenter.HasValue ? expansionTask.ResourceCenter.Value.ToString() : "none");
 				return false;
 			}
 
@@ -1804,15 +1834,21 @@ namespace OpenRA.Mods.Common.Traits
 
 			ResetTaskExecutionProgress();
 			seaTransportWaitStartedTick = initialStage == ExpansionStage.WaitingForSeaTransport ? world.WorldTick : -1;
-			FransBotLog.BotDebug(world,
-				"{0}: EXPANSION TASK #{1} COMMIT mode={2} objective={3} deploy={4} stage={5}; {6}",
-				player, expansionTask.Id, mode, objective.HasValue ? objective.Value.ToString() : "none",
-				deployCell.HasValue ? deployCell.Value.ToString() : "none", initialStage, reason);
-			if ((mode == ExpansionTaskMode.LandOre || mode == ExpansionTaskMode.SeaOre) && objective.HasValue)
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
 				FransBotLog.BotDebug(world,
-					"[PIONEER CLAIM] Tick={0} Player={1} Task={2} MCV={3} Objective={4} Action=CommitKnownOre Reason={5}",
-					world.WorldTick, player, expansionTask.Id, activeMcv?.ActorID.ToString() ?? "none", objective.Value,
-					reason ?? "known ore passed current route and tactical-risk validation");
+					"{0}: EXPANSION TASK #{1} COMMIT mode={2} objective={3} deploy={4} stage={5}; {6}",
+					player, expansionTask.Id, mode, objective.HasValue ? objective.Value.ToString() : "none",
+					deployCell.HasValue ? deployCell.Value.ToString() : "none", initialStage, reason);
+			if ((mode == ExpansionTaskMode.LandOre || mode == ExpansionTaskMode.SeaOre) && objective.HasValue)
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"[PIONEER CLAIM] Tick={0} Player={1} Task={2} MCV={3} Objective={4} Action=CommitKnownOre Reason={5}",
+						world.WorldTick, player, expansionTask.Id, activeMcv?.ActorID.ToString() ?? "none", objective.Value,
+						reason ?? "known ore passed current route and tactical-risk validation");
 			return true;
 		}
 
@@ -1824,8 +1860,11 @@ namespace OpenRA.Mods.Common.Traits
 			var previous = expansionTask.Mode;
 			expansionTask.Mode = mode;
 			if (expansionTask.Id > 0)
-				FransBotLog.BotDebug(world,
-					"{0}: EXPANSION TASK #{1} mode {2} -> {3}: {4}.", player, expansionTask.Id, previous, mode, reason);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: EXPANSION TASK #{1} mode {2} -> {3}: {4}.", player, expansionTask.Id, previous, mode, reason);
 		}
 
 		void ReturnExpansionTaskToIdle(string reason)
@@ -1854,10 +1893,13 @@ namespace OpenRA.Mods.Common.Traits
 			seaProductionLossBlockedRevision = -1;
 
 			if (completedTaskId > 0)
-				FransBotLog.BotDebug(world,
-					"{0}: EXPANSION TASK #{1} RELEASE mode={2} objective={3}: {4}. Planner may immediately choose the next ore.",
-					player, completedTaskId, completedMode,
-					completedObjective.HasValue ? completedObjective.Value.ToString() : "none", reason);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: EXPANSION TASK #{1} RELEASE mode={2} objective={3}: {4}. Planner may immediately choose the next ore.",
+						player, completedTaskId, completedMode,
+						completedObjective.HasValue ? completedObjective.Value.ToString() : "none", reason);
 		}
 
 		void AbortExpansionTaskToIdle(IBot bot, string reason, CPos? failedSite = null)
@@ -1869,9 +1911,12 @@ namespace OpenRA.Mods.Common.Traits
 				// Deliberate exact-item handoff (review F2): the item transferred to the
 				// serviced held-cancel tracker, which re-asks the guard every interval
 				// regardless of this task's teardown — the abort does not park it.
-				FransBotLog.BotDebug(world,
-					"{0}: expansion-task abort continues while its Building-queue cancel is held ({1}); the exact queued item is now owned by the held-cancel retry tracker.",
-					player, reason);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: expansion-task abort continues while its Building-queue cancel is held ({1}); the exact queued item is now owned by the held-cancel retry tracker.",
+						player, reason);
 			}
 			AbortFirstExpansionRefineryAttempt(bot, reason, ownedSite);
 			ReturnExpansionTaskToIdle(reason);
@@ -1970,9 +2015,12 @@ namespace OpenRA.Mods.Common.Traits
 				surplusUnlockedPermanentConstructionYards = Info.PreSurplusPermanentConstructionYards;
 			pioneerClaimingComplete = false;
 
-			FransBotLog.BotDebug(world,
-				"{0}: FransMcvExpansion TOPOLOGY-PROVEN EARLY NAVY active: water percentage never creates naval demand. Explore Map resource topology may bootstrap one early Ship queue only when a known sea-accessible ore objective is on a different ground landmass from the main FACT. PIONEER successor, FACT->PROC proof, actionable regional LST supply, bounded CoastalStaging and SeaOre scan budgets remain active. Completed sea search cache {1} WT; RETREAT pathfinding remains batched to {2} candidate(s)/pass.",
-				player, Info.RoutineSeaOreSearchCacheDuration, Info.McvRetreatMaximumPathCandidatesPerAnchor);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: FransMcvExpansion TOPOLOGY-PROVEN EARLY NAVY active: water percentage never creates naval demand. Explore Map resource topology may bootstrap one early Ship queue only when a known sea-accessible ore objective is on a different ground landmass from the main FACT. PIONEER successor, FACT->PROC proof, actionable regional LST supply, bounded CoastalStaging and SeaOre scan budgets remain active. Completed sea search cache {1} WT; RETREAT pathfinding remains batched to {2} candidate(s)/pass.",
+					player, Info.RoutineSeaOreSearchCacheDuration, Info.McvRetreatMaximumPathCandidatesPerAnchor);
 
 			scanTicks = BotRng.For(player, nameof(FransMcvExpansionManagerBotModule)).Next(1, Info.ScanInterval + 1);
 			buildMcvTicks = BotRng.For(player, nameof(FransMcvExpansionManagerBotModule)).Next(1, Info.BuildMcvInterval + 1);
@@ -2300,14 +2348,20 @@ namespace OpenRA.Mods.Common.Traits
 			if (coastalStagingForSeaExpansion && activeConyard != null &&
 				(!activeConyard.IsInWorld || activeConyard.IsDead || activeConyard.Owner != player))
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: NAVAL SUPPORT coastal staging FACT was lost before naval access completed; releasing staging ownership and resuming the first-expansion PROC reservation.",
-					player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: NAVAL SUPPORT coastal staging FACT was lost before naval access completed; releasing staging ownership and resuming the first-expansion PROC reservation.",
+						player);
 				ResumeFirstExpansionRefineryAfterInfrastructure("the temporary coastal staging FACT was lost");
 				if (CancelOwnedRoutineExpansionStructureIfQueued(bot, "coastal staging FACT loss") == RoutineQueueCancelOutcome.Held)
-					FransBotLog.BotDebug(world,
-						"{0}: coastal staging FACT loss teardown continues while its Building-queue cancel is held; the exact queued item is now owned by the held-cancel retry tracker.",
-						player);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: coastal staging FACT loss teardown continues while its Building-queue cancel is held; the exact queued item is now owned by the held-cancel retry tracker.",
+							player);
 				activeConyard = null;
 				coastalStagingNavalNoProgressSinceTick = -1;
 				ReturnExpansionTaskToIdle("temporary coastal staging FACT was lost");
@@ -2324,15 +2378,21 @@ namespace OpenRA.Mods.Common.Traits
 				if (!completedHoldLost && lostField.HasValue)
 					MarkExpansionAreaFailed(lostField.Value, "routine expansion FACT destroyed before outpost completion");
 				if (CancelOwnedRoutineExpansionStructureIfQueued(bot, "routine expansion FACT loss") == RoutineQueueCancelOutcome.Held)
-					FransBotLog.BotDebug(world,
-						"{0}: routine FACT-loss teardown continues while its Building-queue cancel is held; the exact queued item is now owned by the held-cancel retry tracker.",
-						player);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: routine FACT-loss teardown continues while its Building-queue cancel is held; the exact queued item is now owned by the held-cancel retry tracker.",
+							player);
 				AbortFirstExpansionRefineryAttempt(bot, "routine expansion FACT loss", lostField);
-				FransBotLog.BotDebug(world,
-					completedHoldLost
-						? "{0}: held completed expansion FACT was destroyed near serviced ore {1}; the PROC remains economy ownership, no false failed-ore memory is created, and normal planning reopens."
-						: "{0}: routine expansion FACT was lost before the outpost completed near {1}; exact Building-queue ownership is released and the area enters normal retry protection.",
-					player, lostField.HasValue ? lostField.Value.ToString() : "unknown target");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						completedHoldLost
+							? "{0}: held completed expansion FACT was destroyed near serviced ore {1}; the PROC remains economy ownership, no false failed-ore memory is created, and normal planning reopens."
+							: "{0}: routine expansion FACT was lost before the outpost completed near {1}; exact Building-queue ownership is released and the area enters normal retry protection.",
+						player, lostField.HasValue ? lostField.Value.ToString() : "unknown target");
 				activeConyard = null;
 				ReturnExpansionTaskToIdle(completedHoldLost
 					? "held completed expansion FACT was lost after its ore node was already serviced"
@@ -2458,7 +2518,10 @@ namespace OpenRA.Mods.Common.Traits
 			if (!initialBootstrapDeployIssued)
 			{
 				initialBootstrapDeployIssued = true;
-				FransBotLog.BotDebug(world, "{0}: one-time InitialBootstrap deploys starting MCV {1} in place as the permanent main base.", player, initialMcv);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: one-time InitialBootstrap deploys starting MCV {1} in place as the permanent main base.", player, initialMcv);
 				LogMcvDeployment(initialMcv, true, "InitialBootstrapDeploy");
 				bot.QueueOrder(new Order("DeployTransform", initialMcv, true));
 			}
@@ -2514,9 +2577,12 @@ namespace OpenRA.Mods.Common.Traits
 				emergencyRecoveryNextCheckTick = world.WorldTick + Info.EmergencyMainBaseRecoveryRecheckInterval;
 				emergencyRecoveryDeployIssuedTick = -1;
 				ResetEmergencyRecoveryMoveDiagnostics(mobile);
-				FransBotLog.BotDebug(world,
-					"{0}: EmergencyMainBaseRecovery assigns MCV {1} to safe own-control cell {2}; unified route peak {3}/{4}. Expansion ownership is suspended until a replacement FACT exists.",
-					player, mcv, recoveryCell, routeRisk.PeakScore, routeRisk.CriticalThreshold);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: EmergencyMainBaseRecovery assigns MCV {1} to safe own-control cell {2}; unified route peak {3}/{4}. Expansion ownership is suspended until a replacement FACT exists.",
+						player, mcv, recoveryCell, routeRisk.PeakScore, routeRisk.CriticalThreshold);
 				QueueEmergencyRecoveryMove(mcv, mobile, recoveryCell);
 			}
 
@@ -2548,9 +2614,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (emergencyRecoveryDeployIssuedTick < 0)
 			{
 				emergencyRecoveryDeployIssuedTick = world.WorldTick;
-				FransBotLog.BotDebug(world,
-					"{0}: EmergencyMainBaseRecovery deploys MCV {1} at {2}; risk {3}/{4}. This is a recovery decision, not the one-time initial bootstrap.",
-					player, mcv, target, risk.Score, risk.CriticalThreshold);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: EmergencyMainBaseRecovery deploys MCV {1} at {2}; risk {3}/{4}. This is a recovery decision, not the one-time initial bootstrap.",
+						player, mcv, target, risk.Score, risk.CriticalThreshold);
 				LogMcvDeployment(mcv, true, "EmergencyRecoveryDeploy");
 				bot.QueueOrder(new Order("DeployTransform", mcv, true));
 				return false;
@@ -2558,9 +2627,12 @@ namespace OpenRA.Mods.Common.Traits
 
 			if (world.WorldTick - emergencyRecoveryDeployIssuedTick >= Info.EmergencyMainBaseRecoveryDeployTimeout)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: EmergencyMainBaseRecovery deploy watchdog expired at {1}; selecting another safe own-control cell instead of issuing repeated in-place deploy orders.",
-					player, target);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: EmergencyMainBaseRecovery deploy watchdog expired at {1}; selecting another safe own-control cell instead of issuing repeated in-place deploy orders.",
+						player, target);
 				emergencyRecoveryDeployCell = null;
 				emergencyRecoveryDeployIssuedTick = -1;
 				emergencyRecoveryNextCheckTick = world.WorldTick;
@@ -2605,9 +2677,12 @@ namespace OpenRA.Mods.Common.Traits
 				ExpansionStage.EmergencyMainBaseRecovery, world.WorldTick,
 				"all permanent construction yards are gone; recovery temporarily owns one MCV"))
 				return false;
-			FransBotLog.BotDebug(world,
-				"{0}: all Construction Yards are gone; EmergencyMainBaseRecovery takes explicit ownership of MCV {1}. No deploy-in-place fallback is permitted after the first base has existed.",
-				player, candidate);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: all Construction Yards are gone; EmergencyMainBaseRecovery takes explicit ownership of MCV {1}. No deploy-in-place fallback is permitted after the first base has existed.",
+					player, candidate);
 			return true;
 		}
 
@@ -2814,9 +2889,12 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			if (stage != ExpansionStage.EmergencyMainBaseRecovery)
 				return;
-			FransBotLog.BotDebug(world,
-				"{0}: EmergencyMainBaseRecovery complete: FACT {1} is established at {2}; normal expansion planning may resume with fresh ownership.",
-				player, recoveredConyard, recoveredConyard.Location);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: EmergencyMainBaseRecovery complete: FACT {1} is established at {2}; normal expansion planning may resume with fresh ownership.",
+					player, recoveredConyard, recoveredConyard.Location);
 			emergencyRecoveryMcv = null;
 			emergencyRecoveryDeployCell = null;
 			emergencyRecoveryDeployIssuedTick = -1;
@@ -2865,9 +2943,12 @@ namespace OpenRA.Mods.Common.Traits
 			surplusUnlockedPermanentConstructionYards = Math.Min(
 				Info.MaximumPermanentConstructionYards,
 				surplusUnlockedPermanentConstructionYards + 1);
-			FransBotLog.BotDebug(world,
-				"{0}: MCV pressure gate unlocks permanent Construction Yard target {1}/{2}: true Surplus and Ground combat value {3} satisfy expansion pressure; the next target still waits for this FACT count to be physically achieved.",
-				player, surplusUnlockedPermanentConstructionYards, Info.MaximumPermanentConstructionYards, groundCombatValue);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: MCV pressure gate unlocks permanent Construction Yard target {1}/{2}: true Surplus and Ground combat value {3} satisfy expansion pressure; the next target still waits for this FACT count to be physically achieved.",
+					player, surplusUnlockedPermanentConstructionYards, Info.MaximumPermanentConstructionYards, groundCombatValue);
 		}
 
 
@@ -2885,9 +2966,12 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			highestPhysicalConstructionYardCapacity = achieved;
-			FransBotLog.BotDebug(world,
-				"{0}: Construction Yard physical-capacity high-water is now {1}. Later losses below this achieved FACT+MCV capacity are replacement demand and bypass economic growth gates.",
-				player, highestPhysicalConstructionYardCapacity);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Construction Yard physical-capacity high-water is now {1}. Later losses below this achieved FACT+MCV capacity are replacement demand and bypass economic growth gates.",
+					player, highestPhysicalConstructionYardCapacity);
 		}
 
 		int LivePermanentEligibleConstructionYardCount()
@@ -2916,7 +3000,10 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			nextMcvPressureGateLogTick = world.WorldTick + 500;
-			FransBotLog.BotDebug(world, "{0}: MCV pressure gate holds expansion capacity: {1}.", player, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: MCV pressure gate holds expansion capacity: {1}.", player, reason);
 		}
 
 		int CurrentDesiredPermanentConstructionYards()
@@ -2980,9 +3067,12 @@ namespace OpenRA.Mods.Common.Traits
 			RefreshPendingMcvSlotReservation();
 			if (LiveMcvCount() > pioneerSuccessorPrequeueBaselineLiveMcvCount)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: PIONEER SUCCESSOR prequeue is fulfilled by a new physical MCV. The handoff gap is closed without changing the unlocked FACT+MCV slot ceiling.",
-					player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: PIONEER SUCCESSOR prequeue is fulfilled by a new physical MCV. The handoff gap is closed without changing the unlocked FACT+MCV slot ceiling.",
+						player);
 				pioneerSuccessorPrequeueActive = false;
 				pioneerSuccessorPrequeueRequestedTick = -1;
 				return;
@@ -2996,9 +3086,12 @@ namespace OpenRA.Mods.Common.Traits
 				Info.McvTypes.Any(t => unitBuilder.RequestedProductionCount(bot, t) > 0);
 			if (!stillRequested && QueuedMcvCount() == 0 && !pendingMcvSlotReservation)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: PIONEER SUCCESSOR prequeue reservation expired without a live/requested/queued MCV; the gate reopens for a later outpost.",
-					player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: PIONEER SUCCESSOR prequeue reservation expired without a live/requested/queued MCV; the gate reopens for a later outpost.",
+						player);
 				pioneerSuccessorPrequeueActive = false;
 				pioneerSuccessorPrequeueRequestedTick = -1;
 			}
@@ -3049,10 +3142,13 @@ namespace OpenRA.Mods.Common.Traits
 			pioneerSuccessorPrequeueActive = true;
 			pioneerSuccessorPrequeueBaselineLiveMcvCount = beforeLiveMcvs;
 			pioneerSuccessorPrequeueRequestedTick = world.WorldTick;
-			FransBotLog.BotDebug(world,
-				"{0}: PIONEER SUCCESSOR PREQUEUE accepted while outpost ore {1} still builds its PROC: permanent FACT capacity {2}/{3}, total unlocked slots {4}/{5}. The successor is a real produced MCV inside existing capacity, not an extra growth slot. Trigger: {6}.",
-				player, targetResourceCenter.Value, permanentEligibleFacts, permanentTarget, slots, ceiling,
-				reason ?? "permanent handoff is already predictable");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: PIONEER SUCCESSOR PREQUEUE accepted while outpost ore {1} still builds its PROC: permanent FACT capacity {2}/{3}, total unlocked slots {4}/{5}. The successor is a real produced MCV inside existing capacity, not an extra growth slot. Trigger: {6}.",
+					player, targetResourceCenter.Value, permanentEligibleFacts, permanentTarget, slots, ceiling,
+					reason ?? "permanent handoff is already predictable");
 			return true;
 		}
 
@@ -3068,9 +3164,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (pioneerClaimingComplete)
 			{
 				pioneerClaimingComplete = false;
-				FransBotLog.BotDebug(world,
-					"{0}: PIONEER CLAIM phase reopens only to restore previously achieved physical FACT/MCV capacity after a loss.",
-					player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: PIONEER CLAIM phase reopens only to restore previously achieved physical FACT/MCV capacity after a loss.",
+						player);
 			}
 			var roamingRoleReplacementDemandAtEntry = HasRoamingMcvRoleReplacementDemand();
 			if (roamingRoleReplacementDemandAtEntry && commandBidService != null && commandBidService.IsDefendPressureActive())
@@ -3165,13 +3264,16 @@ namespace OpenRA.Mods.Common.Traits
 			if (!replacementDeficit && !roamingRoleReplacementDemandAtEntry && expansionBusy && liveConyards < currentPermanentTarget)
 				return false;
 
-			FransBotLog.BotDebug(world,
-				replacementDeficit
-					? "{0}: requesting REPLACEMENT MCV to restore achieved physical FACT+MCV capacity {1}; current live/queued/reserved slots {2}, live physical {3}. Prosperous/Surplus/army growth gates are bypassed because this is restoration, not growth."
-					: roamingRoleReplacementDemandAtEntry
-						? "{0}: requesting ROAMING-ROLE replacement MCV after protected SECURE FACT handoff: economic slots remain {2}/{4}, permanent FACT target {6}, hard max {5}. This one-slot role exemption does NOT raise physical-capacity high-water and therefore cannot unlock early MCV #3."
-						: "{0}: requesting one MCV inside current Construction Yard slot budget {2}/{4} (hard max {5}); current permanent FACT target {6}.",
-				player, replacementTarget, slots, PhysicalConstructionYardSlotCount(), currentSlotCeiling, Info.MaximumConstructionYardSlots, currentPermanentTarget);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					replacementDeficit
+						? "{0}: requesting REPLACEMENT MCV to restore achieved physical FACT+MCV capacity {1}; current live/queued/reserved slots {2}, live physical {3}. Prosperous/Surplus/army growth gates are bypassed because this is restoration, not growth."
+						: roamingRoleReplacementDemandAtEntry
+							? "{0}: requesting ROAMING-ROLE replacement MCV after protected SECURE FACT handoff: economic slots remain {2}/{4}, permanent FACT target {6}, hard max {5}. This one-slot role exemption does NOT raise physical-capacity high-water and therefore cannot unlock early MCV #3."
+							: "{0}: requesting one MCV inside current Construction Yard slot budget {2}/{4} (hard max {5}); current permanent FACT target {6}.",
+					player, replacementTarget, slots, PhysicalConstructionYardSlotCount(), currentSlotCeiling, Info.MaximumConstructionYardSlots, currentPermanentTarget);
 			var beforeRequested = unitBuilder.RequestedProductionCount(bot, mcvType);
 			var beforeLiveMcvs = LiveMcvCount();
 			unitBuilder.RequestUnitProduction(bot, mcvType);
@@ -3280,9 +3382,12 @@ namespace OpenRA.Mods.Common.Traits
 			repackTransformIssuedTick = world.WorldTick;
 			repackTransformRetries = 0;
 			var repackSlotCount = CountConstructionYardSlots();
-			FransBotLog.BotDebug(world,
-				"{0}: newest non-main non-SECURE Construction Yard {1} repacks as the reserve MCV because {2}. Protected SECURE anchors are never consumed; strict slot budget remains {3}/{4}.",
-				player, candidate, reason, repackSlotCount, Info.MaximumConstructionYardSlots);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: newest non-main non-SECURE Construction Yard {1} repacks as the reserve MCV because {2}. Protected SECURE anchors are never consumed; strict slot budget remains {3}/{4}.",
+					player, candidate, reason, repackSlotCount, Info.MaximumConstructionYardSlots);
 			bot.QueueOrder(new Order("DeployTransform", candidate, true));
 			return true;
 		}
@@ -3323,15 +3428,16 @@ namespace OpenRA.Mods.Common.Traits
 					? $" landCandidateEvidence=[{perf.Land.FormatRoutineLandCandidateEvidence()}]"
 					: string.Empty;
 #if CAMEO_DEV_LOGGING
-				OpenRA.Log.Write("debug",
-					$"[MCV OBJECTIVE PERF][WT {world.WorldTick}] mcv={mcv.ActorID}/{mcv.Info.Name}/{mobile.ToCell} " +
-					$"task={expansionTask.Id}/{expansionTask.Mode} stage={stage} scans={(landScanRan ? "Sea+Land" : "Sea")} " +
-					$"mapCells={world.Map.AllCells.Count()} [{perf.Sea.Format()}] " +
-					$"[{perf.Land.Format()}] uniqueExactProofs={perf.UniqueExactProofs} " +
-					$"duplicateExactProofs={perf.DuplicateExactProofs} " +
-					$"crossSeaLandExactDuplicates={perf.CrossSeaLandExactDuplicates} " +
-					$"duplicateResolvedDeployCells={perf.DuplicateResolvedDeployCells} elapsedMs={elapsedMs:0.00}" +
-					routineLandCandidateEvidence);
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					OpenRA.Log.Write("debug",
+						$"[MCV OBJECTIVE PERF][WT {world.WorldTick}] mcv={mcv.ActorID}/{mcv.Info.Name}/{mobile.ToCell} " +
+						$"task={expansionTask.Id}/{expansionTask.Mode} stage={stage} scans={(landScanRan ? "Sea+Land" : "Sea")} " +
+						$"mapCells={world.Map.AllCells.Count()} [{perf.Sea.Format()}] " +
+						$"[{perf.Land.Format()}] uniqueExactProofs={perf.UniqueExactProofs} " +
+						$"duplicateExactProofs={perf.DuplicateExactProofs} " +
+						$"crossSeaLandExactDuplicates={perf.CrossSeaLandExactDuplicates} " +
+						$"duplicateResolvedDeployCells={perf.DuplicateResolvedDeployCells} elapsedMs={elapsedMs:0.00}" +
+						routineLandCandidateEvidence);
 #endif
 			}
 			catch
@@ -3359,28 +3465,29 @@ namespace OpenRA.Mods.Common.Traits
 			try
 			{
 #if CAMEO_DEV_LOGGING
-				OpenRA.Log.Write("debug",
-					$"[MCV RECOVERY PERF][WT {world.WorldTick}] mcv={mcv.ActorID}/{mcv.Info.Name}/{mobile.ToCell} " +
-					$"task={expansionTask.Id}/{expansionTask.Mode} stage={stage} trigger={perf.Trigger} " +
-					$"recheckGateBypassed={perf.RecheckGateBypassed} recheckDueIn={perf.RecheckDueIn} " +
-					$"anchorSource={perf.AnchorSource ?? "None"} anchorCenters={perf.AnchorCenters} " +
-					$"distinctAnchorCenters={perf.DistinctAnchorCenters} resourceNodes=0 candidateObjectives=0 " +
-					$"deployCellsEnumerated={perf.DeployCellsEnumerated} outsideMap={perf.DeployCellsOutsideMap} " +
-					$"mobilityRejected={perf.DeployCellsMobilityRejected} placementChecks={perf.BuildingPlacementChecks} " +
-					$"placementRejected={perf.DeployCellsPlacementRejected} " +
-					$"deployLegalityRejects={perf.DeployCellsOutsideMap + perf.DeployCellsMobilityRejected + perf.DeployCellsPlacementRejected} " +
-					$"deployRiskChecks={perf.DeployCellRiskChecks} " +
-					$"deployRiskRejected={perf.DeployCellsRiskRejected} deployCandidates={perf.DeployCandidatesGenerated} " +
-					$"duplicateDeployCandidates={perf.DuplicateDeployCandidates} rankedDeployCandidates={perf.RankedDeployCandidates} " +
-					$"logicalNativeProofs={perf.LogicalNativeProofRequests} physicalNativeSearches={perf.PhysicalNativePathSearches} " +
-					$"nativeTargetCells={perf.NativeTargetCells} pathCostCallbacks={perf.NativePathCostCallbackCalls} " +
-					$"riskPathCostCalls={perf.RiskPathCostCalls} preparedPathCost=False topologyRejects=0 " +
-					$"strategicMapRouteProofs=0 cacheHits=0 " +
-					$"nativePathFailures={perf.NativePathFailures} nativeMs={perf.NativePathSearchElapsedMs:0.00} " +
-					$"maxNativeMs={perf.MaxNativePathSearchElapsedMs:0.00} maxNativeCallbacks={perf.MaxNativePathSearchCallbackCalls} " +
-					$"routeRiskChecks={perf.RouteRiskChecks} routeRiskRejects={perf.RouteRiskRejects} shorelineCandidates=0 " +
-					$"selectedDeploy={(selectedDeployCell.HasValue ? selectedDeployCell.Value.ToString() : "none")} " +
-					$"result={result} elapsedMs={elapsedMs:0.00}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					OpenRA.Log.Write("debug",
+						$"[MCV RECOVERY PERF][WT {world.WorldTick}] mcv={mcv.ActorID}/{mcv.Info.Name}/{mobile.ToCell} " +
+						$"task={expansionTask.Id}/{expansionTask.Mode} stage={stage} trigger={perf.Trigger} " +
+						$"recheckGateBypassed={perf.RecheckGateBypassed} recheckDueIn={perf.RecheckDueIn} " +
+						$"anchorSource={perf.AnchorSource ?? "None"} anchorCenters={perf.AnchorCenters} " +
+						$"distinctAnchorCenters={perf.DistinctAnchorCenters} resourceNodes=0 candidateObjectives=0 " +
+						$"deployCellsEnumerated={perf.DeployCellsEnumerated} outsideMap={perf.DeployCellsOutsideMap} " +
+						$"mobilityRejected={perf.DeployCellsMobilityRejected} placementChecks={perf.BuildingPlacementChecks} " +
+						$"placementRejected={perf.DeployCellsPlacementRejected} " +
+						$"deployLegalityRejects={perf.DeployCellsOutsideMap + perf.DeployCellsMobilityRejected + perf.DeployCellsPlacementRejected} " +
+						$"deployRiskChecks={perf.DeployCellRiskChecks} " +
+						$"deployRiskRejected={perf.DeployCellsRiskRejected} deployCandidates={perf.DeployCandidatesGenerated} " +
+						$"duplicateDeployCandidates={perf.DuplicateDeployCandidates} rankedDeployCandidates={perf.RankedDeployCandidates} " +
+						$"logicalNativeProofs={perf.LogicalNativeProofRequests} physicalNativeSearches={perf.PhysicalNativePathSearches} " +
+						$"nativeTargetCells={perf.NativeTargetCells} pathCostCallbacks={perf.NativePathCostCallbackCalls} " +
+						$"riskPathCostCalls={perf.RiskPathCostCalls} preparedPathCost=False topologyRejects=0 " +
+						$"strategicMapRouteProofs=0 cacheHits=0 " +
+						$"nativePathFailures={perf.NativePathFailures} nativeMs={perf.NativePathSearchElapsedMs:0.00} " +
+						$"maxNativeMs={perf.MaxNativePathSearchElapsedMs:0.00} maxNativeCallbacks={perf.MaxNativePathSearchCallbackCalls} " +
+						$"routeRiskChecks={perf.RouteRiskChecks} routeRiskRejects={perf.RouteRiskRejects} shorelineCandidates=0 " +
+						$"selectedDeploy={(selectedDeployCell.HasValue ? selectedDeployCell.Value.ToString() : "none")} " +
+						$"result={result} elapsedMs={elapsedMs:0.00}");
 #endif
 			}
 			catch
@@ -3429,19 +3536,20 @@ namespace OpenRA.Mods.Common.Traits
 					: string.Join("/", activity.DebugLabelComponents());
 #if CAMEO_DEV_LOGGING
 				var queuedMoveActivities = activity?.ActivitiesImplementing<Move>().Count() ?? 0;
-				OpenRA.Log.Write("debug",
-					$"[MCV RECOVERY MOVE][WT {world.WorldTick}] mcv={mcv.ActorID}/{mcv.Info.Name}/{currentCell} " +
-					$"task={expansionTask.Id}/{expansionTask.Mode} stage={stage} state={state} " +
-					$"target={(target.HasValue ? target.Value.ToString() : "none")} " +
-					$"distanceSquared={(target.HasValue ? (target.Value - currentCell).LengthSquared : -1)} " +
-					$"idle={mcv.IsIdle} mobilePresent={mobile != null} " +
-					$"mobileDisabled={mobile?.IsTraitDisabled ?? false} mobilePaused={mobile?.IsTraitPaused ?? false} " +
-					$"activity={activityLabel} queuedMoveActivities={queuedMoveActivities} " +
-					$"lastProgressCell={emergencyRecoveryMoveLastProgressCell} " +
-					$"lastProgressTick={emergencyRecoveryMoveLastProgressTick} noProgressWT={noProgressTicks} " +
-					$"nextRecoveryCheck={emergencyRecoveryNextCheckTick} " +
-					$"recheckDueIn={Math.Max(0, emergencyRecoveryNextCheckTick - world.WorldTick)} " +
-					$"deployIssuedTick={emergencyRecoveryDeployIssuedTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					OpenRA.Log.Write("debug",
+						$"[MCV RECOVERY MOVE][WT {world.WorldTick}] mcv={mcv.ActorID}/{mcv.Info.Name}/{currentCell} " +
+						$"task={expansionTask.Id}/{expansionTask.Mode} stage={stage} state={state} " +
+						$"target={(target.HasValue ? target.Value.ToString() : "none")} " +
+						$"distanceSquared={(target.HasValue ? (target.Value - currentCell).LengthSquared : -1)} " +
+						$"idle={mcv.IsIdle} mobilePresent={mobile != null} " +
+						$"mobileDisabled={mobile?.IsTraitDisabled ?? false} mobilePaused={mobile?.IsTraitPaused ?? false} " +
+						$"activity={activityLabel} queuedMoveActivities={queuedMoveActivities} " +
+						$"lastProgressCell={emergencyRecoveryMoveLastProgressCell} " +
+						$"lastProgressTick={emergencyRecoveryMoveLastProgressTick} noProgressWT={noProgressTicks} " +
+						$"nextRecoveryCheck={emergencyRecoveryNextCheckTick} " +
+						$"recheckDueIn={Math.Max(0, emergencyRecoveryNextCheckTick - world.WorldTick)} " +
+						$"deployIssuedTick={emergencyRecoveryDeployIssuedTick}");
 #endif
 			}
 			catch
@@ -3499,9 +3607,12 @@ namespace OpenRA.Mods.Common.Traits
 					nextSeaPlanningTick = world.WorldTick + Info.SeaPlanningInterval;
 					if (TryBeginCoastalStaging(bot, activeMcv, mobile))
 					{
-						FransBotLog.BotDebug(world,
-							"{0}: TOPOLOGY-PROVEN EARLY NAVY coastal bootstrap pre-empts another routine ore hop: Explore Map proves a sea-required ore objective but no current FACT can place SPEN/SYRD; roaming MCV {1} creates shoreline build radius first.",
-							player, activeMcv);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: TOPOLOGY-PROVEN EARLY NAVY coastal bootstrap pre-empts another routine ore hop: Explore Map proves a sea-required ore objective but no current FACT can place SPEN/SYRD; roaming MCV {1} creates shoreline build radius first.",
+								player, activeMcv);
 						return;
 					}
 				}
@@ -3613,10 +3724,13 @@ namespace OpenRA.Mods.Common.Traits
 					nextSeaPlanningTick = world.WorldTick + Info.SeaPlanningInterval;
 					if (TryBeginSeaExpansion(bot, activeMcv, mobile, seaChoice.Value))
 					{
-						FransBotLog.BotDebug(world,
-							"{0}: ROUTINE EXPANSION PARITY selects sea ore {1} for MCV {2}: {3}. Ordinary Growing/expansion therefore uses an LST as the movement mechanism instead of treating the other landmass as a separate strategic mode.",
-							player, seaChoice.Value.ResourceCenter, activeMcv,
-							choice.HasValue ? "it outranks the best safe land objective in the shared ore ordering" : "no safe land objective exists");
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: ROUTINE EXPANSION PARITY selects sea ore {1} for MCV {2}: {3}. Ordinary Growing/expansion therefore uses an LST as the movement mechanism instead of treating the other landmass as a separate strategic mode.",
+								player, seaChoice.Value.ResourceCenter, activeMcv,
+								choice.HasValue ? "it outranks the best safe land objective in the shared ore ordering" : "no safe land objective exists");
 						return;
 					}
 				}
@@ -3632,9 +3746,12 @@ namespace OpenRA.Mods.Common.Traits
 				{
 					nextLandExpansionPlanningTick = world.WorldTick + Info.NoLandExpansionReplanInterval;
 					LogMcvWaitingState(activeMcv, "NoValidLandOrSeaExpansionTarget");
-					FransBotLog.BotDebug(world,
-						"{0}: routine expansion found no safe land objective and no executable sea objective for MCV {1}; next full replan is WT {2}.",
-						player, activeMcv, nextLandExpansionPlanningTick);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: routine expansion found no safe land objective and no executable sea objective for MCV {1}; next full replan is WT {2}.",
+							player, activeMcv, nextLandExpansionPlanningTick);
 					return;
 				}
 
@@ -3658,9 +3775,12 @@ namespace OpenRA.Mods.Common.Traits
 					: HasPioneerScoutClearance(targetResourceCenter.Value)
 						? "TACTICALLY SCOUT-CLEARED"
 						: "KNOWN-ORE CLAIM";
-				FransBotLog.BotDebug(world,
-					"{0}: NEAREST-FIRST PIONEER selects land ore {1} for MCV {2}, deploy {3}; permission {4}. RiskModel accepted the route as non-critical and within the bounded detour limit; farther objectives receive no strategic score bonus.",
-					player, targetResourceCenter.Value, activeMcv, targetDeployCell.Value, expansionPermission);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: NEAREST-FIRST PIONEER selects land ore {1} for MCV {2}, deploy {3}; permission {4}. RiskModel accepted the route as non-critical and within the bounded detour limit; farther objectives receive no strategic score bonus.",
+						player, targetResourceCenter.Value, activeMcv, targetDeployCell.Value, expansionPermission);
 				return;
 			}
 
@@ -3694,17 +3814,23 @@ namespace OpenRA.Mods.Common.Traits
 					{
 						movingMcvStallRetries++;
 						movingMcvLastProgressTick = world.WorldTick;
-						FransBotLog.BotDebug(world,
-							"{0}: MCV MOVE WATCHDOG: {1} made no cell progress at {2} for {3} WT while native Move remained active; bounded retry {4}/{5} toward {6}.",
-							player, activeMcv, mobile.ToCell, Info.MovingMcvStallTimeoutTicks, movingMcvStallRetries, Info.MovingMcvStallMaximumRetries, targetDeployCell.Value);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: MCV MOVE WATCHDOG: {1} made no cell progress at {2} for {3} WT while native Move remained active; bounded retry {4}/{5} toward {6}.",
+								player, activeMcv, mobile.ToCell, Info.MovingMcvStallTimeoutTicks, movingMcvStallRetries, Info.MovingMcvStallMaximumRetries, targetDeployCell.Value);
 						QueueRiskAwareMove(activeMcv, mobile, targetDeployCell.Value);
 						return;
 					}
 
 					var stalledField = targetResourceCenter.Value;
-					FransBotLog.BotDebug(world,
-						"{0}: MCV MOVE WATCHDOG releases stalled objective {1}: {2} remained at {3} through {4} bounded retries. The field receives normal retry cooldown and the roaming MCV replans instead of deadlocking.",
-						player, stalledField, activeMcv, mobile.ToCell, Info.MovingMcvStallMaximumRetries);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: MCV MOVE WATCHDOG releases stalled objective {1}: {2} remained at {3} through {4} bounded retries. The field receives normal retry cooldown and the roaming MCV replans instead of deadlocking.",
+							player, stalledField, activeMcv, mobile.ToCell, Info.MovingMcvStallMaximumRetries);
 					QueueStopOrder(bot, activeMcv);
 					failedFieldsUntil[stalledField] = world.WorldTick + Info.FailedFieldRetryDelay;
 					AbortExpansionTaskToIdle(bot, "land MCV no-progress watchdog rejected the current ore objective", stalledField);
@@ -3725,9 +3851,12 @@ namespace OpenRA.Mods.Common.Traits
 						MarkExpansionAreaRequiresSecure(dangerousObjective, "critical known destination danger discovered during pioneer travel");
 						RememberDangerousExpansionArea(dangerousObjective);
 					}
-					FransBotLog.BotDebug(world, "{0}: RiskModel aborts MCV destination {1}: risk {2} >= critical {3} (visible {4}, strategic {5}, static threats {6}).",
-						player, targetDeployCell.Value, targetRisk.Score, targetRisk.CriticalThreshold,
-						targetRisk.VisibleRiskScore, targetRisk.StrategicRiskScore, targetRisk.StaticThreatCount);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world, "{0}: RiskModel aborts MCV destination {1}: risk {2} >= critical {3} (visible {4}, strategic {5}, static threats {6}).",
+							player, targetDeployCell.Value, targetRisk.Score, targetRisk.CriticalThreshold,
+							targetRisk.VisibleRiskScore, targetRisk.StrategicRiskScore, targetRisk.StaticThreatCount);
 					QueueStopOrder(bot, activeMcv);
 					AbortExpansionTaskToIdle(bot, "critical destination validation rejected the current expansion objective", targetResourceCenter ?? targetDeployCell.Value);
 					nextLandExpansionPlanningTick = world.WorldTick;
@@ -3780,17 +3909,23 @@ namespace OpenRA.Mods.Common.Traits
 				{
 					movingMcvStallRetries++;
 					movingMcvLastProgressTick = world.WorldTick;
-					FransBotLog.BotDebug(world,
-						"{0}: MCV MOVE WATCHDOG: native Move ended before destination and {1} remained at {2}; bounded idle retry {3}/{4} toward {5}.",
-						player, activeMcv, mobile.ToCell, movingMcvStallRetries, Info.MovingMcvStallMaximumRetries, targetDeployCell.Value);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: MCV MOVE WATCHDOG: native Move ended before destination and {1} remained at {2}; bounded idle retry {3}/{4} toward {5}.",
+							player, activeMcv, mobile.ToCell, movingMcvStallRetries, Info.MovingMcvStallMaximumRetries, targetDeployCell.Value);
 					QueueRiskAwareMove(activeMcv, mobile, targetDeployCell.Value);
 					return;
 				}
 
 				var stalledField = targetResourceCenter.Value;
-				FransBotLog.BotDebug(world,
-					"{0}: MCV MOVE WATCHDOG releases idle stalled objective {1}: {2} remained at {3} through {4} bounded retries. Normal target selection resumes.",
-					player, stalledField, activeMcv, mobile.ToCell, Info.MovingMcvStallMaximumRetries);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: MCV MOVE WATCHDOG releases idle stalled objective {1}: {2} remained at {3} through {4} bounded retries. Normal target selection resumes.",
+						player, stalledField, activeMcv, mobile.ToCell, Info.MovingMcvStallMaximumRetries);
 				QueueStopOrder(bot, activeMcv);
 				failedFieldsUntil[stalledField] = world.WorldTick + Info.FailedFieldRetryDelay;
 				AbortExpansionTaskToIdle(bot, "moving MCV no-progress watchdog exhausted retries for the current ore", stalledField);
@@ -3814,9 +3949,12 @@ namespace OpenRA.Mods.Common.Traits
 				world.WorldTick >= nextNoOreStatusLogTick)
 			{
 				nextNoOreStatusLogTick = world.WorldTick + 250;
-				FransBotLog.BotDebug(world,
-					"{0}: first expansion MCV {1} reached deploy cell {2} before reserved PROC finished; deploys FACT immediately and lets the refinery finish behind established build radius.",
-					player, activeMcv, targetDeployCell.Value);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: first expansion MCV {1} reached deploy cell {2} before reserved PROC finished; deploys FACT immediately and lets the refinery finish behind established build radius.",
+						player, activeMcv, targetDeployCell.Value);
 			}
 
 			lastTransformCell = activeMcv.Location;
@@ -3824,11 +3962,14 @@ namespace OpenRA.Mods.Common.Traits
 			stage = ExpansionStage.WaitingForConyard;
 			conyardTransformIssuedTick = world.WorldTick;
 			conyardTransformRetries = 0;
-			FransBotLog.BotDebug(world,
-				coastalStagingForSeaExpansion
-					? "{0}: NAVAL SUPPORT MCV {1} reached coastal staging cell {3}; deploying temporary FACT now so naval production can start. Deploy-confirm watchdog armed for {4} WT."
-					: "{0}: expansion MCV {1} reached safe ore field {2}; deploying at {3}. Deploy-confirm watchdog armed for {4} WT.",
-				player, activeMcv, targetResourceCenter.Value, targetDeployCell.Value, Info.ExpansionDeployConfirmTimeoutTicks);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					coastalStagingForSeaExpansion
+						? "{0}: NAVAL SUPPORT MCV {1} reached coastal staging cell {3}; deploying temporary FACT now so naval production can start. Deploy-confirm watchdog armed for {4} WT."
+						: "{0}: expansion MCV {1} reached safe ore field {2}; deploying at {3}. Deploy-confirm watchdog armed for {4} WT.",
+					player, activeMcv, targetResourceCenter.Value, targetDeployCell.Value, Info.ExpansionDeployConfirmTimeoutTicks);
 			LogMcvDeployment(activeMcv, true, "InitialExpansionDeploy");
 			bot.QueueOrder(new Order("DeployTransform", activeMcv, true));
 		}
@@ -3935,17 +4076,23 @@ namespace OpenRA.Mods.Common.Traits
 			mcvRetreatNextCheckTick = world.WorldTick + Info.McvRetreatRecheckInterval;
 			mcvRetreatPathCandidateOffset = 0;
 
-			FransBotLog.BotDebug(world,
-				"{0}: MCV {1} MOVE/DEPLOY -> RETREAT at {2}: {3}. Expansion ownership is released; RETREAT only accepts a reachable arrival cell at least the minimum escape distance away with zero visible weapon threats, non-critical risk and a spatial safety improvement.",
-				player, mcv, mcv.Location, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: MCV {1} MOVE/DEPLOY -> RETREAT at {2}: {3}. Expansion ownership is released; RETREAT only accepts a reachable arrival cell at least the minimum escape distance away with zero visible weapon threats, non-critical risk and a spatial safety improvement.",
+					player, mcv, mcv.Location, reason);
 
 			if (!TryAssignMcvRetreatDestination(mcv, mobile, out var anchor, out var destination, out var anchorKind))
 			{
 				AdvanceMcvRetreatPathCandidateBatch();
 				mcvRetreatNextCheckTick = world.WorldTick + Info.McvRetreatStallTimeout;
-				FransBotLog.BotDebug(world,
-					"{0}: MCV {1} RETREAT has no reachable regroup/base/local-safe destination; it keeps exclusive ownership and retries after {2} WT.",
-					player, mcv, Info.McvRetreatStallTimeout);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: MCV {1} RETREAT has no reachable regroup/base/local-safe destination; it keeps exclusive ownership and retries after {2} WT.",
+						player, mcv, Info.McvRetreatStallTimeout);
 				return;
 			}
 
@@ -3953,9 +4100,12 @@ namespace OpenRA.Mods.Common.Traits
 			mcvRetreatDestination = destination;
 			mcvRetreatAnchorKind = anchorKind;
 			QueuePlainMcvRetreatMove(mcv, destination);
-			FransBotLog.BotDebug(world,
-				"{0}: MCV {1} RETREAT selects safest reachable {2} anchor {3}; one plain Move is issued toward validated safe arrival cell {4}. Candidate safety is ranked before path length.",
-				player, mcv, anchorKind, anchor, destination);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: MCV {1} RETREAT selects safest reachable {2} anchor {3}; one plain Move is issued toward validated safe arrival cell {4}. Candidate safety is ranked before path length.",
+					player, mcv, anchorKind, anchor, destination);
 		}
 
 		void ManageMcvRetreat(IBot bot)
@@ -3990,9 +4140,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (atArrival && actuallySafe)
 				{
 					AcknowledgeRetreatDamageIncident(mcv);
-					FransBotLog.BotDebug(world,
-						"{0}: MCV {1} RETREAT complete at {2}; it physically reached safe arrival cell {3} near {4} anchor {5}. Spatial risk is {6}/{7} with zero visible weapon threats. Only now is the triggering damage incident acknowledged.",
-						player, mcv, mcv.Location, mcvRetreatDestination.Value, mcvRetreatAnchorKind ?? "retreat", mcvRetreatAnchor ?? mcvRetreatDestination.Value, spatialRisk.Score, spatialRisk.CriticalThreshold);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: MCV {1} RETREAT complete at {2}; it physically reached safe arrival cell {3} near {4} anchor {5}. Spatial risk is {6}/{7} with zero visible weapon threats. Only now is the triggering damage incident acknowledged.",
+							player, mcv, mcv.Location, mcvRetreatDestination.Value, mcvRetreatAnchorKind ?? "retreat", mcvRetreatAnchor ?? mcvRetreatDestination.Value, spatialRisk.Score, spatialRisk.CriticalThreshold);
 					ResetMcvRetreat();
 					stage = ExpansionStage.Idle;
 					return;
@@ -4000,9 +4153,12 @@ namespace OpenRA.Mods.Common.Traits
 
 				if (atArrival && !actuallySafe)
 				{
-					FransBotLog.BotDebug(world,
-						"{0}: MCV {1} reaches RETREAT arrival cell {2} but remains unsafe (risk {3}/{4}, visible threats {5}); RETREAT stays active and immediately searches for a safer destination.",
-						player, mcv, mcv.Location, spatialRisk.Score, spatialRisk.CriticalThreshold, spatialRisk.VisibleThreatCount);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: MCV {1} reaches RETREAT arrival cell {2} but remains unsafe (risk {3}/{4}, visible threats {5}); RETREAT stays active and immediately searches for a safer destination.",
+							player, mcv, mcv.Location, spatialRisk.Score, spatialRisk.CriticalThreshold, spatialRisk.VisibleThreatCount);
 					mcvRetreatDestination = null;
 				}
 			}
@@ -4025,11 +4181,14 @@ namespace OpenRA.Mods.Common.Traits
 			mcvRetreatLastProgressCell = mcv.Location;
 			mcvRetreatLastProgressTick = world.WorldTick;
 			QueuePlainMcvRetreatMove(mcv, destination);
-			FransBotLog.BotDebug(world,
-				stalled
-					? "{0}: MCV {1} RETREAT stalled for {2} WT; one fresh plain Move is issued toward nearest {3} regroup anchor {4} via {5}."
-					: "{0}: MCV {1} RETREAT acquires nearest {3} regroup anchor {4} via {5}.",
-				player, mcv, Info.McvRetreatStallTimeout, anchorKind, anchor, destination);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					stalled
+						? "{0}: MCV {1} RETREAT stalled for {2} WT; one fresh plain Move is issued toward nearest {3} regroup anchor {4} via {5}."
+						: "{0}: MCV {1} RETREAT acquires nearest {3} regroup anchor {4} via {5}.",
+					player, mcv, Info.McvRetreatStallTimeout, anchorKind, anchor, destination);
 		}
 
 		bool TryAssignMcvRetreatDestination(Actor mcv, Mobile mobile, out CPos anchor, out CPos destination, out string anchorKind)
@@ -4216,9 +4375,12 @@ namespace OpenRA.Mods.Common.Traits
 				deployClearanceStartedTick = world.WorldTick;
 				nextDeployClearanceOrderTick = 0;
 				stage = ExpansionStage.ClearingLandDeployArea;
-				FransBotLog.BotDebug(world,
-					"{0}: expansion MCV {1} begins bounded deploy-area clearance at {2}: {3}. Friendly blocker orders are de-duplicated and the field cannot stall indefinitely.",
-					player, mcv, targetDeployCell.Value, reason);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: expansion MCV {1} begins bounded deploy-area clearance at {2}: {3}. Friendly blocker orders are de-duplicated and the field cannot stall indefinitely.",
+						player, mcv, targetDeployCell.Value, reason);
 			}
 
 			ManageLandDeployClearance(bot, mcv, mobile);
@@ -4245,9 +4407,12 @@ namespace OpenRA.Mods.Common.Traits
 			var canDeploy = CanDeployAt(mcv, deployCell);
 			if (canDeploy)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: deploy-area clearance confirmed for MCV {1} at {2}; friendly mobile blockers are physically clear. FACT deployment may proceed.",
-					player, mcv, deployCell);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: deploy-area clearance confirmed for MCV {1} at {2}; friendly mobile blockers are physically clear. FACT deployment may proceed.",
+						player, mcv, deployCell);
 				ResetDeployClearanceState(resetReplans: false);
 				stage = ExpansionStage.MovingToOre;
 				return;
@@ -4274,9 +4439,12 @@ namespace OpenRA.Mods.Common.Traits
 						out var revisedDeploy, out _) && revisedDeploy != deployCell)
 				{
 					targetDeployCell = revisedDeploy;
-					FransBotLog.BotDebug(world,
-						"{0}: deploy-area clearance timeout at {1}; same ore field {2} has alternate legal deploy {3}. MCV {4} repositions instead of repeating blocker orders ({5}/{6}).",
-						player, deployCell, targetResourceCenter.Value, revisedDeploy, mcv, deployClearanceReplans, Info.ExpansionDeployClearanceMaximumReplans);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: deploy-area clearance timeout at {1}; same ore field {2} has alternate legal deploy {3}. MCV {4} repositions instead of repeating blocker orders ({5}/{6}).",
+							player, deployCell, targetResourceCenter.Value, revisedDeploy, mcv, deployClearanceReplans, Info.ExpansionDeployClearanceMaximumReplans);
 					ResetDeployClearanceState(resetReplans: false);
 					stage = ExpansionStage.MovingToOre;
 					QueueRiskAwareMove(mcv, mobile, revisedDeploy);
@@ -4285,15 +4453,21 @@ namespace OpenRA.Mods.Common.Traits
 
 				deployClearanceStartedTick = world.WorldTick;
 				nextDeployClearanceOrderTick = 0;
-				FransBotLog.BotDebug(world,
-					"{0}: deploy-area clearance at {1} is still blocked after {2} WT and no alternate cell is currently legal; bounded retry {3}/{4} begins without repeating unbounded blocker orders.",
-					player, deployCell, Info.ExpansionDeployClearanceTimeoutTicks, deployClearanceReplans, Info.ExpansionDeployClearanceMaximumReplans);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: deploy-area clearance at {1} is still blocked after {2} WT and no alternate cell is currently legal; bounded retry {3}/{4} begins without repeating unbounded blocker orders.",
+						player, deployCell, Info.ExpansionDeployClearanceTimeoutTicks, deployClearanceReplans, Info.ExpansionDeployClearanceMaximumReplans);
 				return;
 			}
 
-			FransBotLog.BotDebug(world,
-				"{0}: deploy-area clearance exhausted at ore field {1}; MCV {2} refuses an infinite friendly-blocker loop and will choose another field.",
-				player, targetResourceCenter.Value, mcv);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: deploy-area clearance exhausted at ore field {1}; MCV {2} refuses an infinite friendly-blocker loop and will choose another field.",
+					player, targetResourceCenter.Value, mcv);
 			MarkCurrentFieldFailed();
 			ResetDeployClearanceState();
 			AbortExpansionTaskToIdle(bot, "deploy-clearance recovery abandoned the current expansion target");
@@ -4340,9 +4514,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (!Info.EnableTopologyProvenEarlyNavalBootstrap)
 			{
 				earlyNavalTopologyEvaluated = true;
-				FransBotLog.BotDebug(world,
-					"{0}: EARLY NAVY TOPOLOGY PROOF disabled by configuration; ore economy keeps priority until a real SeaOre/transport demand appears.",
-					player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: EARLY NAVY TOPOLOGY PROOF disabled by configuration; ore economy keeps priority until a real SeaOre/transport demand appears.",
+						player);
 				return;
 			}
 
@@ -4351,9 +4528,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (strategicMapService != null && !strategicMapService.ExploreMapEnabled)
 				{
 					earlyNavalTopologyEvaluated = true;
-					FransBotLog.BotDebug(world,
-						"{0}: EARLY NAVY TOPOLOGY PROOF has no Explore Map resource knowledge; proactive naval bootstrap stays off and only real SeaOre/transport demand may latch naval capability.",
-						player);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: EARLY NAVY TOPOLOGY PROOF has no Explore Map resource knowledge; proactive naval bootstrap stays off and only real SeaOre/transport demand may latch naval capability.",
+							player);
 				}
 				return;
 			}
@@ -4391,15 +4571,21 @@ namespace OpenRA.Mods.Common.Traits
 				earlyNavalTopologyRequired = true;
 				earlyNavalTopologyObjective = remote.Center;
 				earlyNavalTopologyTargetLandmass = remote.TargetLandmass;
-				FransBotLog.BotDebug(world,
-					"{0}: EARLY NAVY TOPOLOGY PROOF requires naval capability: Explore Map ore {1} is on ground landmass {2}, main FACT {3} is on landmass {4}, and the ore has nearby sea access. Water percentage is ignored.",
-					player, remote.Center, remote.TargetLandmass, source, sourceLandmass);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: EARLY NAVY TOPOLOGY PROOF requires naval capability: Explore Map ore {1} is on ground landmass {2}, main FACT {3} is on landmass {4}, and the ore has nearby sea access. Water percentage is ignored.",
+						player, remote.Center, remote.TargetLandmass, source, sourceLandmass);
 			}
 			else
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: EARLY NAVY TOPOLOGY PROOF finds no known sea-required ore objective among {1} Explore Map mine/gmine targets from main landmass {2}. Proactive SYRD/SPEN stays off; ore PROC growth keeps priority until real naval demand appears.",
-					player, exploredMapResourceObjectiveCells.Count, sourceLandmass);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: EARLY NAVY TOPOLOGY PROOF finds no known sea-required ore objective among {1} Explore Map mine/gmine targets from main landmass {2}. Proactive SYRD/SPEN stays off; ore PROC growth keeps priority until real naval demand appears.",
+						player, exploredMapResourceObjectiveCells.Count, sourceLandmass);
 			}
 		}
 
@@ -4420,9 +4606,12 @@ namespace OpenRA.Mods.Common.Traits
 				exploredMapResourceObjectiveCells.Add(actor.Location);
 
 			if (exploredMapResourceObjectiveCells.Count > 0)
-				FransBotLog.BotDebug(world,
-					"{0}: Explore Map static resource knowledge seeds {1} mine/gmine expansion objective(s); MCV planning may target their map-start coordinates even before a current ore patch is large enough for ResourceMap indexing.",
-					player, exploredMapResourceObjectiveCells.Count);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Explore Map static resource knowledge seeds {1} mine/gmine expansion objective(s); MCV planning may target their map-start coordinates even before a current ore patch is large enough for ResourceMap indexing.",
+						player, exploredMapResourceObjectiveCells.Count);
 		}
 
 		IEnumerable<CPos> EnumerateExpansionObjectiveCenters()
@@ -4544,9 +4733,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (local.HasValue)
 			{
 				if (logChoice)
-					FransBotLog.BotDebug(world,
-						"{0}: NEAREST-FIRST local ore for {1} is {2}, path length {3}, destination risk {4}; scout/SECURE permission is checked only after this nearest target is chosen.",
-						player, mcv, local.Value.ResourceCenter, local.Value.PathLength, local.Value.RiskScore);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: NEAREST-FIRST local ore for {1} is {2}, path length {3}, destination risk {4}; scout/SECURE permission is checked only after this nearest target is chosen.",
+							player, mcv, local.Value.ResourceCenter, local.Value.PathLength, local.Value.RiskScore);
 				return local;
 			}
 
@@ -4557,9 +4749,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (distant.HasValue)
 				{
 					if (logChoice)
-						FransBotLog.BotDebug(world,
-							"{0}: no viable local ore within {1} cells; NEAREST-FIRST fallback for {2} is {3}, path length {4}, destination risk {5}.",
-							player, Info.MaximumExpansionHopDistance, mcv, distant.Value.ResourceCenter, distant.Value.PathLength, distant.Value.RiskScore);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: no viable local ore within {1} cells; NEAREST-FIRST fallback for {2} is {3}, path length {4}, destination risk {5}.",
+								player, Info.MaximumExpansionHopDistance, mcv, distant.Value.ResourceCenter, distant.Value.PathLength, distant.Value.RiskScore);
 					return distant;
 				}
 			}
@@ -4567,9 +4762,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (logChoice && world.WorldTick >= nextNoOreStatusLogTick)
 			{
 				nextNoOreStatusLogTick = world.WorldTick + 500;
-				FransBotLog.BotDebug(world,
-					"{0}: expansion MCV {1} found no safe reachable uncovered ore field by land; amphibious planning may be required.",
-					player, mcv);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: expansion MCV {1} found no safe reachable uncovered ore field by land; amphibious planning may be required.",
+						player, mcv);
 			}
 
 			return null;
@@ -5026,9 +5224,12 @@ namespace OpenRA.Mods.Common.Traits
 				.ThenBy(c => c.Y)
 				.ToArray() ?? [];
 			cachedRoutinePickupHandoffTerrainVersion = terrainVersion;
-			FransBotLog.BotDebug(world,
-				"{0}: ROUTINE FERRY native-passable handoff cache rebuilt for terrain version {1}: {2} LST-side cell(s). Replans reuse StrategicMap topology without scanning terrain labels.",
-				player, terrainVersion, cachedRoutinePickupHandoffCells.Length);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: ROUTINE FERRY native-passable handoff cache rebuilt for terrain version {1}: {2} LST-side cell(s). Replans reuse StrategicMap topology without scanning terrain labels.",
+					player, terrainVersion, cachedRoutinePickupHandoffCells.Length);
 			return cachedRoutinePickupHandoffCells;
 		}
 
@@ -5364,9 +5565,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (!seaTopologyFailures.Add(key))
 				return;
 
-			FransBotLog.BotDebug(world,
-				"{0}: MCV REGIONAL SEA topology-negative cache latches ore {1} from pickup naval region {2} for TerrainKnowledgeVersion {3}: {4}. The same source sea will not recommit this impossible ferry until terrain knowledge changes.",
-				player, objective, pickupNavalRegion, terrainVersion, reason ?? "no same-region landing shoreline exists");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: MCV REGIONAL SEA topology-negative cache latches ore {1} from pickup naval region {2} for TerrainKnowledgeVersion {3}: {4}. The same source sea will not recommit this impossible ferry until terrain knowledge changes.",
+					player, objective, pickupNavalRegion, terrainVersion, reason ?? "no same-region landing shoreline exists");
 		}
 
 
@@ -5391,9 +5595,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (seaLandingProofFailuresUntil.TryGetValue(key, out var existing) && existing >= until)
 				return;
 			seaLandingProofFailuresUntil[key] = until;
-			FransBotLog.BotDebug(world,
-				"{0}: SEA LANDING short negative-cache records ore {1} from pickup naval region {2} until WT {3}. The fully ranked handoff/exit proof was exhausted, so subsequent planner passes skip it briefly instead of repeating the same A* burst.",
-				player, objective, pickupNavalRegion, until);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: SEA LANDING short negative-cache records ore {1} from pickup naval region {2} until WT {3}. The fully ranked handoff/exit proof was exhausted, so subsequent planner passes skip it briefly instead of repeating the same A* burst.",
+					player, objective, pickupNavalRegion, until);
 		}
 
 		bool IsFutureRefineryProofCooling(CPos objective)
@@ -5410,9 +5617,12 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			futureRefineryProofFailuresUntil[objective] = until;
-			FransBotLog.BotDebug(world,
-				"{0}: OUTPOST PROC PRE-PROOF rejects ore {1} for {2} WT: the future FACT deploy solution currently exposes no legal non-Critical refinery footprint within expansion radius. PIONEER does not commit and may reconsider after blockers/world state change.",
-				player, objective, Info.FutureRefineryProofRetryDelay);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: OUTPOST PROC PRE-PROOF rejects ore {1} for {2} WT: the future FACT deploy solution currently exposes no legal non-Critical refinery footprint within expansion radius. PIONEER does not commit and may reconsider after blockers/world state change.",
+					player, objective, Info.FutureRefineryProofRetryDelay);
 		}
 
 		bool TryProveFutureExpansionRefineryPlacement(Actor mcv, CPos deployCell, out string refineryType, out CPos refineryCell)
@@ -6050,9 +6260,12 @@ namespace OpenRA.Mods.Common.Traits
 							pickupRegion, "Blocked", seaSupplyProof, queueState);
 						ClearTarget();
 						nextSeaPlanningTick = world.WorldTick + Math.Min(Info.SeaPlanningInterval, 100);
-						FransBotLog.BotDebug(world,
-							"{0}: SEA SUPPLY PRE-COMMIT holds ore {1} outside ExpansionTask: {2}; {3}. PIONEER remains strategically uncommitted until the queued LST is visible.",
-							player, target.Value.ResourceCenter, seaSupplyProof, queueState);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: SEA SUPPLY PRE-COMMIT holds ore {1} outside ExpansionTask: {2}; {3}. PIONEER remains strategically uncommitted until the queued LST is visible.",
+								player, target.Value.ResourceCenter, seaSupplyProof, queueState);
 						return false;
 					}
 
@@ -6069,18 +6282,24 @@ namespace OpenRA.Mods.Common.Traits
 						EnsureLandingCraftProducer(bot, queuesByCategory, shipQueues, pickupRegion);
 						ClearTarget();
 						nextSeaPlanningTick = world.WorldTick + Info.SeaPlanningInterval;
-						FransBotLog.BotDebug(world,
-							"{0}: SEA SUPPLY PRE-COMMIT defers ore {1}: {2}. Current-base SPEN/SYRD support is being created in naval region {3}; no SeaOre task owns the MCV yet.",
-							player, target.Value.ResourceCenter, seaSupplyProof, pickupRegion);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: SEA SUPPLY PRE-COMMIT defers ore {1}: {2}. Current-base SPEN/SYRD support is being created in naval region {3}; no SeaOre task owns the MCV yet.",
+								player, target.Value.ResourceCenter, seaSupplyProof, pickupRegion);
 						return false;
 					}
 
 					if (TryBeginCoastalStaging(bot, mcv, mcvMobile,
 						requiredNavalRegion: pickupRegion, supportObjective: target.Value.ResourceCenter))
 					{
-						FransBotLog.BotDebug(world,
-							"{0}: SEA SUPPLY PRE-COMMIT routes PIONEER MCV {1} into bounded CoastalStaging support for candidate ore {2}/naval region {3}. The ore itself remains uncommitted until a physical or genuinely queued LST exists.",
-							player, mcv, target.Value.ResourceCenter, pickupRegion);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: SEA SUPPLY PRE-COMMIT routes PIONEER MCV {1} into bounded CoastalStaging support for candidate ore {2}/naval region {3}. The ore itself remains uncommitted until a physical or genuinely queued LST exists.",
+								player, mcv, target.Value.ResourceCenter, pickupRegion);
 						return true;
 					}
 				}
@@ -6088,9 +6307,12 @@ namespace OpenRA.Mods.Common.Traits
 				ClearPreCommitLandingCraftDemand();
 				MarkExpansionAreaCooldown(target.Value.ResourceCenter, Info.FailedFieldRetryDelay,
 					"Sea supply feasibility had no actionable LST reservation or complete infrastructure support path");
-				FransBotLog.BotDebug(world,
-					"{0}: SEA SUPPLY FEASIBILITY rejects ore area {1} BEFORE MCV COMMIT: {2}. Nearby MineCluster coordinates share the cooldown instead of immediately becoming a nominally new target.",
-					player, target.Value.ResourceCenter, seaSupplyProof);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: SEA SUPPLY FEASIBILITY rejects ore area {1} BEFORE MCV COMMIT: {2}. Nearby MineCluster coordinates share the cooldown instead of immediately becoming a nominally new target.",
+						player, target.Value.ResourceCenter, seaSupplyProof);
 				ClearTarget();
 				return false;
 			}
@@ -6127,9 +6349,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (TryYieldToEarlierAlliedMcvReservation(bot))
 					return true;
 				RequestLandingCraft(bot);
-				FransBotLog.BotDebug(world,
-					"{0}: routine expansion MCV {1} COMMITs other-landmass ore {2}, provisional landing {3}, deploy {4}; target stays fixed while it waits for a usable LST, matching the E6 transport mission contract.",
-					player, mcv, target.Value.ResourceCenter, target.Value.LandingCraftCell, target.Value.DeployCell);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: routine expansion MCV {1} COMMITs other-landmass ore {2}, provisional landing {3}, deploy {4}; target stays fixed while it waits for a usable LST, matching the E6 transport mission contract.",
+						player, mcv, target.Value.ResourceCenter, target.Value.LandingCraftCell, target.Value.DeployCell);
 				return true;
 			}
 
@@ -6307,9 +6532,12 @@ namespace OpenRA.Mods.Common.Traits
 					var oldObjective = targetResourceCenter.Value;
 					MarkExpansionAreaCooldown(oldObjective, Info.FailedFieldRetryDelay,
 						"absolute WaitingForSeaTransport timeout");
-					FransBotLog.BotDebug(world,
-						"{0}: MCV WaitingForSeaTransport ABSOLUTE watchdog releases committed ore area {1} after {2} WT. Wrong-region LSTs/queues cannot keep strategic expansion pinned indefinitely; nearby MineCluster coordinates share the retry cooldown.",
-						player, oldObjective, waited);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: MCV WaitingForSeaTransport ABSOLUTE watchdog releases committed ore area {1} after {2} WT. Wrong-region LSTs/queues cannot keep strategic expansion pinned indefinitely; nearby MineCluster coordinates share the retry cooldown.",
+							player, oldObjective, waited);
 					AbortExpansionTaskToIdle(bot, "absolute WaitingForSeaTransport timeout", oldObjective);
 					nextSeaPlanningTick = world.WorldTick + Info.SeaPlanningInterval;
 					return;
@@ -6322,9 +6550,12 @@ namespace OpenRA.Mods.Common.Traits
 					var oldObjective = targetResourceCenter.Value;
 					MarkExpansionAreaCooldown(oldObjective, Info.FailedFieldRetryDelay,
 						$"WaitingForSeaTransport feasibility watchdog: {infeasibleReason}");
-					FransBotLog.BotDebug(world,
-						"{0}: MCV WaitingForSeaTransport watchdog releases committed ore area {1} after {2} WT without a physical or genuinely queued SAME-REGION LST: {3}. Nearby MineClusters share the cooldown, preventing one-cell target bounce.",
-						player, oldObjective, Info.SeaTransportFeasibilityWatchdogTicks, infeasibleReason);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: MCV WaitingForSeaTransport watchdog releases committed ore area {1} after {2} WT without a physical or genuinely queued SAME-REGION LST: {3}. Nearby MineClusters share the cooldown, preventing one-cell target bounce.",
+							player, oldObjective, Info.SeaTransportFeasibilityWatchdogTicks, infeasibleReason);
 					AbortExpansionTaskToIdle(bot, $"WaitingForSeaTransport watchdog: {infeasibleReason}", oldObjective);
 					nextSeaPlanningTick = world.WorldTick + Info.SeaPlanningInterval;
 					return;
@@ -7119,10 +7350,13 @@ namespace OpenRA.Mods.Common.Traits
 			targetDeployCell = deployCell;
 			seaLandingCraftCell = landingCraftCell;
 			committedSeaGeometrySearch = null;
-			FransBotLog.BotDebug(world,
-				"{0}: SIMPLE FERRY caches one amphibious geometry plan for committed ore {1}: MCV pickup {2}, LST pickup {3}, landing {4}, deploy {5}. Free LST candidates now test naval connectivity only.",
-				player, objective, preferredRoutinePickupMcvCell.Value, preferredRoutinePickupCraftCell.Value,
-				landingCraftCell, deployCell);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: SIMPLE FERRY caches one amphibious geometry plan for committed ore {1}: MCV pickup {2}, LST pickup {3}, landing {4}, deploy {5}. Free LST candidates now test naval connectivity only.",
+					player, objective, preferredRoutinePickupMcvCell.Value, preferredRoutinePickupCraftCell.Value,
+					landingCraftCell, deployCell);
 			return true;
 		}
 
@@ -7272,9 +7506,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (!foundCoastalStagingCell)
 			{
 				if (firstRefineryNeedsQueueYield)
-					FransBotLog.BotDebug(world,
-						"{0}: NAVAL SUPPORT coastal staging found no safe reachable FACT cell this pass; the first-expansion PROC keeps its queue until a concrete support route is selected. Another bounded coast search may occur after {1} WT.",
-						player, Info.LandingCraftProducerPlacementScanInterval);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: NAVAL SUPPORT coastal staging found no safe reachable FACT cell this pass; the first-expansion PROC keeps its queue until a concrete support route is selected. Another bounded coast search may occur after {1} WT.",
+							player, Info.LandingCraftProducerPlacementScanInterval);
 				return false;
 			}
 
@@ -7316,13 +7553,16 @@ namespace OpenRA.Mods.Common.Traits
 			coastalStagingReturnToSea = false;
 			coastalStagingRepackOutcome = CoastalStagingRepackOutcome.None;
 			coastalStagingNavalNoProgressSinceTick = -1;
-			FransBotLog.BotDebug(world,
-				preserveRoutineObjective
-					? "{0}: coastal support sends MCV {1} to temporary FACT {2}; an already-committed sea objective lost actionable naval infrastructure and keeps its strategic ownership during recovery."
-					: supportObjective.HasValue
-						? "{0}: coastal support sends PIONEER MCV {1} to temporary FACT {2}; candidate sea ore is NOT committed. This support task must prove/build SPEN/SYRD and LST supply first."
-						: "{0}: proactive naval bootstrap sends PIONEER MCV {1} to temporary FACT {2}; this is infrastructure-only and bounded, not an ore expansion success.",
-				player, mcv, deployCell);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					preserveRoutineObjective
+						? "{0}: coastal support sends MCV {1} to temporary FACT {2}; an already-committed sea objective lost actionable naval infrastructure and keeps its strategic ownership during recovery."
+						: supportObjective.HasValue
+							? "{0}: coastal support sends PIONEER MCV {1} to temporary FACT {2}; candidate sea ore is NOT committed. This support task must prove/build SPEN/SYRD and LST supply first."
+							: "{0}: proactive naval bootstrap sends PIONEER MCV {1} to temporary FACT {2}; this is infrastructure-only and bounded, not an ore expansion success.",
+					player, mcv, deployCell);
 
 			// Coastal staging is not an ore claim. The destination is already restricted to
 			// known, reachable, non-critical terrain by TryFindCoastalStagingDeployCell.
@@ -7365,18 +7605,24 @@ namespace OpenRA.Mods.Common.Traits
 					if (releasedObjective.HasValue && activePioneerObjective.HasValue)
 						AbandonActivePioneerObjective(
 							"coastal support search exhausted bounded alternatives; same strategic area cools down", mcv);
-					FransBotLog.BotDebug(world,
-						"{0}: COASTAL SUPPORT SEARCH ABORTS after {1} bounded no-proof/rejected attempts. PIONEER MCV {2} returns to ordinary duty; candidate ore {3} no longer monopolizes the expansion role.",
-						player, failedAttempts, mcv,
-						releasedObjective.HasValue ? releasedObjective.Value.ToString() : "none");
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: COASTAL SUPPORT SEARCH ABORTS after {1} bounded no-proof/rejected attempts. PIONEER MCV {2} returns to ordinary duty; candidate ore {3} no longer monopolizes the expansion role.",
+							player, failedAttempts, mcv,
+							releasedObjective.HasValue ? releasedObjective.Value.ToString() : "none");
 					return false;
 				}
 
 				nextCoastalStagingSearchTick = world.WorldTick + Info.LandingCraftProducerPlacementScanInterval;
-				FransBotLog.BotDebug(world,
-					"{0}: coastal support retry found no alternative fully-proved FACT->SPEN/SYRD shoreline cell this pass ({1}/{2}). The bounded support episode retries after {3} WT instead of blocking PIONEER indefinitely.",
-					player, coastalStagingFailedAttempts, Info.CoastalStagingMaximumFailedAttempts,
-					Info.LandingCraftProducerPlacementScanInterval);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: coastal support retry found no alternative fully-proved FACT->SPEN/SYRD shoreline cell this pass ({1}/{2}). The bounded support episode retries after {3} WT instead of blocking PIONEER indefinitely.",
+						player, coastalStagingFailedAttempts, Info.CoastalStagingMaximumFailedAttempts,
+						Info.LandingCraftProducerPlacementScanInterval);
 				return false;
 			}
 
@@ -7389,9 +7635,12 @@ namespace OpenRA.Mods.Common.Traits
 			ResetTaskExecutionProgress();
 			nextRouteRecheckTick = world.WorldTick + Info.RouteRecheckInterval;
 			QueueRiskAwareMove(mcv, mobile, deployCell);
-			FransBotLog.BotDebug(world,
-				"{0}: NAVAL SUPPORT coastal retry keeps EXPANSION TASK #{1} and retargets repacked MCV {2} to alternative staging FACT cell {3}. Failed staging is not treated as naval success and first-PROC suspension remains in force.",
-				player, expansionTask.Id, mcv, deployCell);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: NAVAL SUPPORT coastal retry keeps EXPANSION TASK #{1} and retargets repacked MCV {2} to alternative staging FACT cell {3}. Failed staging is not treated as naval success and first-PROC suspension remains in force.",
+					player, expansionTask.Id, mcv, deployCell);
 			return true;
 		}
 
@@ -7580,7 +7829,10 @@ namespace OpenRA.Mods.Common.Traits
 			nextSeaRouteRiskRecheckTick = world.WorldTick + Info.SeaRouteRiskRecheckInterval;
 			QueueRiskAwareMove(mcv, mcvMobile, plan.PickupMcvCell);
 			QueueNavalTransportPlainMove(craft, craftMobile, plan.PickupCraftCell, routeAlreadyValidated: true);
-			FransBotLog.BotDebug(world, "{0}: SIMPLE FERRY starts cached plan for ore {1}. MCV pickup {2}, LST pickup {3}, landing {4}; plain native LST Move owns execution and full replanning is stall/invalidity-only. {5}.", player, plan.ResourceCenter, plan.PickupMcvCell, plan.PickupCraftCell, plan.LandingCraftCell, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: SIMPLE FERRY starts cached plan for ore {1}. MCV pickup {2}, LST pickup {3}, landing {4}; plain native LST Move owns execution and full replanning is stall/invalidity-only. {5}.", player, plan.ResourceCenter, plan.PickupMcvCell, plan.PickupCraftCell, plan.LandingCraftCell, reason);
 			return true;
 		}
 
@@ -7614,10 +7866,13 @@ namespace OpenRA.Mods.Common.Traits
 				var plannedPickup = seaPickupMcvCell.Value;
 				seaPickupMcvCell = mcvMobile.ToCell;
 				mcvAtPickup = true;
-				FransBotLog.BotDebug(world,
-					"{0}: [E25 PICKUP APPROACH] task={1} mcv={2} lst={3} outcome=AdjacentHandoff current={4} oldPickupMcv={5} newPickupMcv={4} pickupCraft={6} landing={7} ferryRetained=True corridorRetained=True; native EnterTransport accepts any adjacent land cell, so the exact cached land cell is not required.",
-					player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID, mcvMobile.ToCell,
-					plannedPickup, seaPickupCraftCell.Value, seaLandingCraftCell?.ToString() ?? "None");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: [E25 PICKUP APPROACH] task={1} mcv={2} lst={3} outcome=AdjacentHandoff current={4} oldPickupMcv={5} newPickupMcv={4} pickupCraft={6} landing={7} ferryRetained=True corridorRetained=True; native EnterTransport accepts any adjacent land cell, so the exact cached land cell is not required.",
+						player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID, mcvMobile.ToCell,
+						plannedPickup, seaPickupCraftCell.Value, seaLandingCraftCell?.ToString() ?? "None");
 			}
 
 			// plain native LST Move runs without Frans RiskModel A* while progress continues.
@@ -7645,24 +7900,30 @@ namespace OpenRA.Mods.Common.Traits
 						seaPickupMcvLastProgressCell = mcvMobile.ToCell;
 						seaPickupMcvLastProgressTick = world.WorldTick;
 						seaPickupMcvStallRetries = 0;
-						FransBotLog.BotDebug(world,
-							"{0}: [E25 PICKUP APPROACH] task={1} mcv={2} lst={3} outcome=PickupApproachReplanned current={4} oldPickupMcv={5} newPickupMcv={6} pickupCraft={7} landing={8} noCellProgressWT={9} oldFreshPath={10} oldPathCells={11} newPathCells={12} recovery={13}/{14} ferryRetained=True corridorRetained=True.",
-							player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID, mcvMobile.ToCell,
-							oldPickup, alternatePickup, seaPickupCraftCell.Value,
-							seaLandingCraftCell?.ToString() ?? "None", Info.SeaPlanningInterval,
-							originalPathStillValid, originalPathStillValid ? originalPathLength : 0,
-							alternatePath.Length, seaPickupApproachRecoveryAttempts,
-							Info.SeaPickupApproachMaximumRecoveryAttempts);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: [E25 PICKUP APPROACH] task={1} mcv={2} lst={3} outcome=PickupApproachReplanned current={4} oldPickupMcv={5} newPickupMcv={6} pickupCraft={7} landing={8} noCellProgressWT={9} oldFreshPath={10} oldPathCells={11} newPathCells={12} recovery={13}/{14} ferryRetained=True corridorRetained=True.",
+								player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID, mcvMobile.ToCell,
+								oldPickup, alternatePickup, seaPickupCraftCell.Value,
+								seaLandingCraftCell?.ToString() ?? "None", Info.SeaPlanningInterval,
+								originalPathStillValid, originalPathStillValid ? originalPathLength : 0,
+								alternatePath.Length, seaPickupApproachRecoveryAttempts,
+								Info.SeaPickupApproachMaximumRecoveryAttempts);
 						return;
 					}
 
-					FransBotLog.BotDebug(world,
-						"{0}: [E25 PICKUP APPROACH] task={1} mcv={2} lst={3} outcome=PickupApproachRecoveryExhausted current={4} pickupMcv={5} pickupCraft={6} landing={7} noCellProgressWT={8} retries={9} recovery={10}/{11} oldFreshPath={12} oldPathCells={13}; no currently clear task-scoped alternate beside the same ferry pickup exists. Action=release pre-load LST and reacquire transport for the SAME ExpansionTask/objective without poisoning the shoreline.",
-						player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID, mcvMobile.ToCell,
-						oldPickup, seaPickupCraftCell.Value, seaLandingCraftCell?.ToString() ?? "None",
-						Info.SeaPlanningInterval, seaPickupMcvStallRetries, seaPickupApproachRecoveryAttempts,
-						Info.SeaPickupApproachMaximumRecoveryAttempts, originalPathStillValid,
-						originalPathStillValid ? originalPathLength : 0);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: [E25 PICKUP APPROACH] task={1} mcv={2} lst={3} outcome=PickupApproachRecoveryExhausted current={4} pickupMcv={5} pickupCraft={6} landing={7} noCellProgressWT={8} retries={9} recovery={10}/{11} oldFreshPath={12} oldPathCells={13}; no currently clear task-scoped alternate beside the same ferry pickup exists. Action=release pre-load LST and reacquire transport for the SAME ExpansionTask/objective without poisoning the shoreline.",
+							player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID, mcvMobile.ToCell,
+							oldPickup, seaPickupCraftCell.Value, seaLandingCraftCell?.ToString() ?? "None",
+							Info.SeaPlanningInterval, seaPickupMcvStallRetries, seaPickupApproachRecoveryAttempts,
+							Info.SeaPickupApproachMaximumRecoveryAttempts, originalPathStillValid,
+							originalPathStillValid ? originalPathLength : 0);
 					QueueStopOrder(bot, activeMcv);
 					QueueStopOrder(bot, activeLandingCraft);
 					ResetSeaMission(clearTarget: false);
@@ -7676,11 +7937,14 @@ namespace OpenRA.Mods.Common.Traits
 				QueueRiskAwareMove(activeMcv, mcvMobile, seaPickupMcvCell.Value);
 				seaPickupMcvStallRetries++;
 				seaPickupMcvLastProgressTick = world.WorldTick;
-				FransBotLog.BotDebug(world,
-					"{0}: [E25 PICKUP APPROACH] task={1} mcv={2} lst={3} outcome=PickupPathRefreshed current={4} pickupMcv={5} pickupCraft={6} noCellProgressWT={7} retry={8}/{9}; same pickup retained for transient blockage.",
-					player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID, mcvMobile.ToCell,
-					seaPickupMcvCell.Value, seaPickupCraftCell.Value, Info.SeaPlanningInterval,
-					seaPickupMcvStallRetries, Info.MovingMcvStallMaximumRetries);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: [E25 PICKUP APPROACH] task={1} mcv={2} lst={3} outcome=PickupPathRefreshed current={4} pickupMcv={5} pickupCraft={6} noCellProgressWT={7} retry={8}/{9}; same pickup retained for transient blockage.",
+						player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID, mcvMobile.ToCell,
+						seaPickupMcvCell.Value, seaPickupCraftCell.Value, Info.SeaPlanningInterval,
+						seaPickupMcvStallRetries, Info.MovingMcvStallMaximumRetries);
 			}
 
 			if (!craftAtPickup && seaPickupCraftLastProgressTick >= 0 &&
@@ -7690,8 +7954,11 @@ namespace OpenRA.Mods.Common.Traits
 				{
 					if (!TryFindNavalTransportPath(activeLandingCraft, craftMobile, craftMobile.ToCell, seaPickupCraftCell.Value, out _, out _))
 					{
-						FransBotLog.BotDebug(world, "{0}: SIMPLE FERRY aborts cached pickup: LST {1} has no valid path to rendezvous {2} after {3} bounded stall retries.",
-							player, activeLandingCraft, seaPickupCraftCell.Value, seaPickupCraftStallRetries);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world, "{0}: SIMPLE FERRY aborts cached pickup: LST {1} has no valid path to rendezvous {2} after {3} bounded stall retries.",
+								player, activeLandingCraft, seaPickupCraftCell.Value, seaPickupCraftStallRetries);
 						MarkCurrentFieldFailed();
 						AbortSeaMissionBeforeLoad(bot);
 						return;
@@ -7704,8 +7971,11 @@ namespace OpenRA.Mods.Common.Traits
 					routeAlreadyValidated: true);
 				seaPickupCraftStallRetries++;
 				seaPickupCraftLastProgressTick = world.WorldTick;
-				FransBotLog.BotDebug(world, "{0}: SIMPLE FERRY LST {1} stalled {2} WT en route to pickup; reissuing only the cached movement leg ({3}/{4}), no ferry replan.",
-					player, activeLandingCraft, Info.SeaPlanningInterval, seaPickupCraftStallRetries, Info.MovingMcvStallMaximumRetries);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: SIMPLE FERRY LST {1} stalled {2} WT en route to pickup; reissuing only the cached movement leg ({3}/{4}), no ferry replan.",
+						player, activeLandingCraft, Info.SeaPlanningInterval, seaPickupCraftStallRetries, Info.MovingMcvStallMaximumRetries);
 			}
 
 			if (!mcvAtPickup || !craftAtPickup || !activeMcv.IsIdle || !activeLandingCraft.IsIdle)
@@ -7818,9 +8088,12 @@ namespace OpenRA.Mods.Common.Traits
 				seaBoardingLastProgressCell = activeMcv.Location;
 				seaBoardingLastProgressTick = world.WorldTick;
 			}
-			FransBotLog.BotDebug(world,
-				"{0}: expansion MCV {1} boards reserved LST {2} using native EnterTransport; no direct Cargo.Load/World.Remove mutation remains in FransMcvExpansion.",
-				player, activeMcv, activeLandingCraft);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: expansion MCV {1} boards reserved LST {2} using native EnterTransport; no direct Cargo.Load/World.Remove mutation remains in FransMcvExpansion.",
+					player, activeMcv, activeLandingCraft);
 			bot.QueueOrder(new Order("EnterTransport", activeMcv, Target.FromActor(activeLandingCraft), false));
 		}
 
@@ -7857,13 +8130,16 @@ namespace OpenRA.Mods.Common.Traits
 				seaBoardingLastProgressCell = null;
 				seaBoardingLastProgressTick = -1;
 				seaBoardingRecoveryAttempts = 0;
-				FransBotLog.BotDebug(world,
-					"{0}: [MCV FERRY PICKUP] task={1} mcv={2} lst={3} outcome=NativeBoardingSuccess pickup={4}/{5} recovery={6}/{7} cargo={8}; exact Passenger.Transport and Cargo.Passengers agree, and the SAME ExpansionTask/corridor sails to landing {9} under committed Balanced tolerance.",
-					player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
-					seaPickupMcvCell?.ToString() ?? "None",
-					seaPickupCraftCell?.ToString() ?? activeLandingCraft.Location.ToString(),
-					completedBoardingRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts,
-					cargo.PassengerCount, seaLandingCraftCell.Value);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: [MCV FERRY PICKUP] task={1} mcv={2} lst={3} outcome=NativeBoardingSuccess pickup={4}/{5} recovery={6}/{7} cargo={8}; exact Passenger.Transport and Cargo.Passengers agree, and the SAME ExpansionTask/corridor sails to landing {9} under committed Balanced tolerance.",
+						player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
+						seaPickupMcvCell?.ToString() ?? "None",
+						seaPickupCraftCell?.ToString() ?? activeLandingCraft.Location.ToString(),
+						completedBoardingRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts,
+						cargo.PassengerCount, seaLandingCraftCell.Value);
 				var craftMobile = activeLandingCraft.TraitOrDefault<Mobile>();
 				if (craftMobile == null)
 				{
@@ -7901,23 +8177,29 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				QueueStopOrder(bot, activeMcv);
 				seaBoardingRecoveryAttempts++;
-				FransBotLog.BotDebug(world,
-					"{0}: [MCV FERRY PICKUP] task={1} mcv={2} lst={3} outcome=BoardingNoProgress pickup={4}/{5} recovery={6}/{7} noProgressWT={8} reservedCargoCleared={9} ferryRetained={10} corridorRetained={10}; native EnterTransport remained active/retrying without physical cell or Cargo progress.",
-					player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
-					seaPickupMcvCell?.ToString() ?? mcvMobile.ToCell.ToString(),
-					seaPickupCraftCell?.ToString() ?? activeLandingCraft.Location.ToString(),
-					seaBoardingRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts,
-					Info.SeaBoardingNoProgressTimeout,
-					passenger.ReservedCargo == null,
-					seaBoardingRecoveryAttempts <= Info.SeaBoardingMaximumRecoveryAttempts);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: [MCV FERRY PICKUP] task={1} mcv={2} lst={3} outcome=BoardingNoProgress pickup={4}/{5} recovery={6}/{7} noProgressWT={8} reservedCargoCleared={9} ferryRetained={10} corridorRetained={10}; native EnterTransport remained active/retrying without physical cell or Cargo progress.",
+						player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
+						seaPickupMcvCell?.ToString() ?? mcvMobile.ToCell.ToString(),
+						seaPickupCraftCell?.ToString() ?? activeLandingCraft.Location.ToString(),
+						seaBoardingRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts,
+						Info.SeaBoardingNoProgressTimeout,
+						passenger.ReservedCargo == null,
+						seaBoardingRecoveryAttempts <= Info.SeaBoardingMaximumRecoveryAttempts);
 				if (seaBoardingRecoveryAttempts > Info.SeaBoardingMaximumRecoveryAttempts)
 				{
-					FransBotLog.BotDebug(world,
-						"{0}: [MCV FERRY PICKUP] task={1} mcv={2} lst={3} outcome=BoardingRecoveryExhausted pickup={4}/{5} recovery={6}/{6}; native EnterTransport made no physical progress, so pre-load ownership is released and the SAME ExpansionTask/objective returns to transport acquisition.",
-						player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
-						seaPickupMcvCell?.ToString() ?? "None",
-						seaPickupCraftCell?.ToString() ?? activeLandingCraft.Location.ToString(),
-						Info.SeaBoardingMaximumRecoveryAttempts);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: [MCV FERRY PICKUP] task={1} mcv={2} lst={3} outcome=BoardingRecoveryExhausted pickup={4}/{5} recovery={6}/{6}; native EnterTransport made no physical progress, so pre-load ownership is released and the SAME ExpansionTask/objective returns to transport acquisition.",
+							player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
+							seaPickupMcvCell?.ToString() ?? "None",
+							seaPickupCraftCell?.ToString() ?? activeLandingCraft.Location.ToString(),
+							Info.SeaBoardingMaximumRecoveryAttempts);
 					ResetSeaMission(clearTarget: false);
 					stage = ExpansionStage.WaitingForSeaTransport;
 					seaTransportWaitStartedTick = world.WorldTick;
@@ -7932,12 +8214,15 @@ namespace OpenRA.Mods.Common.Traits
 					seaBoardingLastProgressCell = activeMcv.Location;
 					seaBoardingLastProgressTick = world.WorldTick;
 					QueueRiskAwareMove(activeMcv, mcvMobile, alternatePickup);
-					FransBotLog.BotDebug(world,
-						"{0}: [MCV FERRY PICKUP] task={1} mcv={2} lst={3} outcome=AlternatePickupSelected oldPickup={4} newPickup={5} craftHandoff={6} noProgressWT={7} recovery={8}/{9} endpointBlockedBy=All ferryRetained=True corridorRetained=True; native EnterTransport will be retried after the currently-free endpoint is reached.",
-						player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
-						previousPickup?.ToString() ?? "None", alternatePickup,
-						activeLandingCraft.Location, Info.SeaBoardingNoProgressTimeout,
-						seaBoardingRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: [MCV FERRY PICKUP] task={1} mcv={2} lst={3} outcome=AlternatePickupSelected oldPickup={4} newPickup={5} craftHandoff={6} noProgressWT={7} recovery={8}/{9} endpointBlockedBy=All ferryRetained=True corridorRetained=True; native EnterTransport will be retried after the currently-free endpoint is reached.",
+							player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
+							previousPickup?.ToString() ?? "None", alternatePickup,
+							activeLandingCraft.Location, Info.SeaBoardingNoProgressTimeout,
+							seaBoardingRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts);
 					return;
 				}
 
@@ -8013,9 +8298,12 @@ namespace OpenRA.Mods.Common.Traits
 				{
 					seaTransportLossBlockedRevision = seaLastTransportLossExclusionRevision;
 					QueueStopOrder(bot, activeLandingCraft);
-					FransBotLog.BotDebug(world,
-						"{0}: SIMPLE FERRY holds loaded LST {1}: active LST-loss SECURE revision {2} blocks the remaining route to {3}. No further crossing order is issued until a loss incident is cleared/changed.",
-						player, activeLandingCraft, seaLastTransportLossExclusionRevision, seaLandingCraftCell.Value);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: SIMPLE FERRY holds loaded LST {1}: active LST-loss SECURE revision {2} blocks the remaining route to {3}. No further crossing order is issued until a loss incident is cleared/changed.",
+							player, activeLandingCraft, seaLastTransportLossExclusionRevision, seaLandingCraftCell.Value);
 				}
 				else
 					seaTransportLossBlockedRevision = -1;
@@ -8043,8 +8331,11 @@ namespace OpenRA.Mods.Common.Traits
 						{
 							QueueStopOrder(bot, activeLandingCraft);
 							seaTransportLastProgressTick = world.WorldTick;
-							FransBotLog.BotDebug(world, "{0}: SIMPLE FERRY pauses loaded LST {1}: new CRITICAL risk at current/landing endpoint under RiskRevision {2}, and no safe remaining path exists. No repeated route search occurs while the plan is held.",
-								player, activeLandingCraft, seaLastRiskRevision);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world, "{0}: SIMPLE FERRY pauses loaded LST {1}: new CRITICAL risk at current/landing endpoint under RiskRevision {2}, and no safe remaining path exists. No repeated route search occurs while the plan is held.",
+									player, activeLandingCraft, seaLastRiskRevision);
 							return;
 						}
 
@@ -8076,14 +8367,20 @@ namespace OpenRA.Mods.Common.Traits
 								QueueNavalTransportPlainMove(activeLandingCraft, craftMobile, seaLandingCraftCell.Value, routeAlreadyValidated: true);
 								seaTransportLastProgressTick = world.WorldTick;
 								seaTransportStallRetries = 0;
-								FransBotLog.BotDebug(world, "{0}: COMMITTED FERRY override keeps loaded LST {1} moving toward landing {2}: no Balanced non-critical proof was found, but both current and landing endpoints remain non-critical. Native Move is allowed to take the bounded risk instead of waiting indefinitely.",
-									player, activeLandingCraft, seaLandingCraftCell.Value);
+#if CAMEO_DEV_LOGGING
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+									FransBotLog.BotDebug(world, "{0}: COMMITTED FERRY override keeps loaded LST {1} moving toward landing {2}: no Balanced non-critical proof was found, but both current and landing endpoints remain non-critical. Native Move is allowed to take the bounded risk instead of waiting indefinitely.",
+										player, activeLandingCraft, seaLandingCraftCell.Value);
 								return;
 							}
 
 							seaTransportLastProgressTick = world.WorldTick;
-							FransBotLog.BotDebug(world, "{0}: SIMPLE FERRY loaded LST {1} remains held after {2} bounded stall retries because the current or landing endpoint is still CRITICAL under committed Balanced tolerance. Mission stays committed without repeated full replanning.",
-								player, activeLandingCraft, seaTransportStallRetries, seaLandingCraftCell.Value);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world, "{0}: SIMPLE FERRY loaded LST {1} remains held after {2} bounded stall retries because the current or landing endpoint is still CRITICAL under committed Balanced tolerance. Mission stays committed without repeated full replanning.",
+									player, activeLandingCraft, seaTransportStallRetries, seaLandingCraftCell.Value);
 							return;
 						}
 						seaTransportStallRetries = 0;
@@ -8094,8 +8391,11 @@ namespace OpenRA.Mods.Common.Traits
 						routeAlreadyValidated: true);
 					seaTransportStallRetries++;
 					seaTransportLastProgressTick = world.WorldTick;
-					FransBotLog.BotDebug(world, "{0}: SIMPLE FERRY loaded LST {1} made no cell progress for {2} WT; reissuing only the cached landing leg ({3}/{4}), no pickup/landing replan.",
-						player, activeLandingCraft, Info.SeaPlanningInterval, seaTransportStallRetries, Info.MovingMcvStallMaximumRetries);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world, "{0}: SIMPLE FERRY loaded LST {1} made no cell progress for {2} WT; reissuing only the cached landing leg ({3}/{4}), no pickup/landing replan.",
+							player, activeLandingCraft, Info.SeaPlanningInterval, seaTransportStallRetries, Info.MovingMcvStallMaximumRetries);
 				}
 				return;
 			}
@@ -8181,14 +8481,17 @@ namespace OpenRA.Mods.Common.Traits
 				seaUnloadRecoveryPhase = SeaUnloadRecoveryPhase.NativeUnload;
 				seaUnloadAttemptStartedTick = world.WorldTick;
 				nextSeaUnloadRetryTick = world.WorldTick + Info.SeaUnloadRetryInterval;
-				FransBotLog.BotDebug(world,
-					"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=NoCurrentEndpoint side={4} original={5} current={6} recovery={7}/{8} cargo={9}; no canonical same-landmass/same-region handoff has both endpoints currently free. The SAME ExpansionTask/corridor remains eligible during this bounded wait.",
-					player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
-					seaUnloadReturningToSource ? "SourceReturn" : "Destination",
-					seaUnloadOriginalLandingCraftCell?.ToString() ?? "None",
-					seaLandingCraftCell?.ToString() ?? craftMobile.ToCell.ToString(),
-					seaUnloadRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts,
-					cargo.PassengerCount);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=NoCurrentEndpoint side={4} original={5} current={6} recovery={7}/{8} cargo={9}; no canonical same-landmass/same-region handoff has both endpoints currently free. The SAME ExpansionTask/corridor remains eligible during this bounded wait.",
+						player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
+						seaUnloadReturningToSource ? "SourceReturn" : "Destination",
+						seaUnloadOriginalLandingCraftCell?.ToString() ?? "None",
+						seaLandingCraftCell?.ToString() ?? craftMobile.ToCell.ToString(),
+						seaUnloadRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts,
+						cargo.PassengerCount);
 				return;
 			}
 
@@ -8219,14 +8522,17 @@ namespace OpenRA.Mods.Common.Traits
 						seaUnloadRecoveryAttempts++;
 						QueueStopOrder(bot, activeLandingCraft);
 						seaUnloadRecoveryPhase = SeaUnloadRecoveryPhase.AwaitingStop;
-						FransBotLog.BotDebug(world,
-							"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=AlternateMoveInvalidated side={4} handoff={5}/{6} recovery={7}/{8} reason={9}; changed RiskModel/TransportLoss evidence stops the local move before another canonical endpoint is considered.",
-							player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
-							seaUnloadReturningToSource ? "SourceReturn" : "Destination",
-							seaUnloadExpectedExitCell?.ToString() ?? "None",
-							seaLandingCraftCell.Value, seaUnloadRecoveryAttempts,
-							Info.SeaBoardingMaximumRecoveryAttempts,
-							recoveryFailure ?? "ChangedRouteEvidence");
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=AlternateMoveInvalidated side={4} handoff={5}/{6} recovery={7}/{8} reason={9}; changed RiskModel/TransportLoss evidence stops the local move before another canonical endpoint is considered.",
+								player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
+								seaUnloadReturningToSource ? "SourceReturn" : "Destination",
+								seaUnloadExpectedExitCell?.ToString() ?? "None",
+								seaLandingCraftCell.Value, seaUnloadRecoveryAttempts,
+								Info.SeaBoardingMaximumRecoveryAttempts,
+								recoveryFailure ?? "ChangedRouteEvidence");
 						return;
 					}
 				}
@@ -8250,13 +8556,16 @@ namespace OpenRA.Mods.Common.Traits
 						IssueNativeMcvUnload(bot, "RecoveredHandoffArrival");
 					}
 					else
-						FransBotLog.BotDebug(world,
-							"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=ArrivalEndpointNowBlocked side={4} handoff={5} expectedExit={6} recovery={7}/{8}; topology remains valid and the bounded watchdog waits for transient occupancy to clear.",
-							player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
-							seaUnloadReturningToSource ? "SourceReturn" : "Destination",
-							seaLandingCraftCell.Value,
-							seaUnloadExpectedExitCell?.ToString() ?? "None",
-							seaUnloadRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=ArrivalEndpointNowBlocked side={4} handoff={5} expectedExit={6} recovery={7}/{8}; topology remains valid and the bounded watchdog waits for transient occupancy to clear.",
+								player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
+								seaUnloadReturningToSource ? "SourceReturn" : "Destination",
+								seaLandingCraftCell.Value,
+								seaUnloadExpectedExitCell?.ToString() ?? "None",
+								seaUnloadRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts);
 					return;
 				}
 
@@ -8269,13 +8578,16 @@ namespace OpenRA.Mods.Common.Traits
 					seaUnloadRecoveryAttempts++;
 					QueueStopOrder(bot, activeLandingCraft);
 					seaUnloadRecoveryPhase = SeaUnloadRecoveryPhase.AwaitingStop;
-					FransBotLog.BotDebug(world,
-						"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=AlternateMoveNoProgress side={4} handoff={5}/{6} noCellProgressWT={7} recovery={8}/{9} cargo={10}; native Stop precedes another bounded local handoff choice.",
-						player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
-						seaUnloadReturningToSource ? "SourceReturn" : "Destination",
-						seaUnloadExpectedExitCell?.ToString() ?? "None", seaLandingCraftCell.Value,
-						Info.SeaPlanningInterval, seaUnloadRecoveryAttempts,
-						Info.SeaBoardingMaximumRecoveryAttempts, cargo.PassengerCount);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=AlternateMoveNoProgress side={4} handoff={5}/{6} noCellProgressWT={7} recovery={8}/{9} cargo={10}; native Stop precedes another bounded local handoff choice.",
+							player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
+							seaUnloadReturningToSource ? "SourceReturn" : "Destination",
+							seaUnloadExpectedExitCell?.ToString() ?? "None", seaLandingCraftCell.Value,
+							Info.SeaPlanningInterval, seaUnloadRecoveryAttempts,
+							Info.SeaBoardingMaximumRecoveryAttempts, cargo.PassengerCount);
 				}
 				return;
 			}
@@ -8300,16 +8612,19 @@ namespace OpenRA.Mods.Common.Traits
 			seaUnloadRecoveryAttempts++;
 			QueueStopOrder(bot, activeLandingCraft);
 			seaUnloadRecoveryPhase = SeaUnloadRecoveryPhase.AwaitingStop;
-			FransBotLog.BotDebug(world,
-				"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=PhysicalNoProgress side={4} original={5} current={6} expectedExit={7} recovery={8}/{9} noProgressWT={10} cargo={11} passengerStillCargo={12} lstIdle={13}; active UnloadCargo is not progress, so native Stop opens bounded local recovery while retaining the SAME ExpansionTask/corridor.",
-				player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
-				seaUnloadReturningToSource ? "SourceReturn" : "Destination",
-				seaUnloadOriginalLandingCraftCell?.ToString() ?? "None",
-				seaLandingCraftCell?.ToString() ?? craftMobile.ToCell.ToString(),
-				seaUnloadExpectedExitCell?.ToString() ?? "None",
-				seaUnloadRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts,
-				Info.SeaBoardingNoProgressTimeout, cargo.PassengerCount, passengerInCargo,
-				activeLandingCraft.IsIdle);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=PhysicalNoProgress side={4} original={5} current={6} expectedExit={7} recovery={8}/{9} noProgressWT={10} cargo={11} passengerStillCargo={12} lstIdle={13}; active UnloadCargo is not progress, so native Stop opens bounded local recovery while retaining the SAME ExpansionTask/corridor.",
+					player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
+					seaUnloadReturningToSource ? "SourceReturn" : "Destination",
+					seaUnloadOriginalLandingCraftCell?.ToString() ?? "None",
+					seaLandingCraftCell?.ToString() ?? craftMobile.ToCell.ToString(),
+					seaUnloadExpectedExitCell?.ToString() ?? "None",
+					seaUnloadRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts,
+					Info.SeaBoardingNoProgressTimeout, cargo.PassengerCount, passengerInCargo,
+					activeLandingCraft.IsIdle);
 		}
 
 		void IssueNativeMcvUnload(IBot bot, string reason)
@@ -8327,15 +8642,18 @@ namespace OpenRA.Mods.Common.Traits
 			seaUnloadRecoveryPhase = SeaUnloadRecoveryPhase.NativeUnload;
 			seaUnloadAttemptStartedTick = world.WorldTick;
 			nextSeaUnloadRetryTick = world.WorldTick + Info.SeaUnloadRetryInterval;
-			FransBotLog.BotDebug(world,
-				"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=NativeUnloadIssued side={4} original={5} current={6} expectedExit={7} recovery={8}/{9} graceWT={10} cargo={11} reason={12}; SAME ExpansionTask/corridor retained.",
-				player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
-				seaUnloadReturningToSource ? "SourceReturn" : "Destination",
-				seaUnloadOriginalLandingCraftCell?.ToString() ?? "None",
-				seaLandingCraftCell?.ToString() ?? activeLandingCraft.Location.ToString(),
-				seaUnloadExpectedExitCell?.ToString() ?? "BlockedOrNativeChoice",
-				seaUnloadRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts,
-				Info.SeaBoardingNoProgressTimeout, cargo.PassengerCount, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=NativeUnloadIssued side={4} original={5} current={6} expectedExit={7} recovery={8}/{9} graceWT={10} cargo={11} reason={12}; SAME ExpansionTask/corridor retained.",
+					player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
+					seaUnloadReturningToSource ? "SourceReturn" : "Destination",
+					seaUnloadOriginalLandingCraftCell?.ToString() ?? "None",
+					seaLandingCraftCell?.ToString() ?? activeLandingCraft.Location.ToString(),
+					seaUnloadExpectedExitCell?.ToString() ?? "BlockedOrNativeChoice",
+					seaUnloadRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts,
+					Info.SeaBoardingNoProgressTimeout, cargo.PassengerCount, reason);
 			bot.QueueOrder(new Order("Unload", activeLandingCraft, false));
 		}
 
@@ -8448,14 +8766,17 @@ namespace OpenRA.Mods.Common.Traits
 			nextSeaRouteRiskRecheckTick = world.WorldTick + Info.SeaRouteRiskRecheckInterval;
 			QueueNavalTransportPlainMove(activeLandingCraft, craftMobile, handoff.NavalCell,
 				routeAlreadyValidated: true);
-			FransBotLog.BotDebug(world,
-				"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=AlternateHandoffSelected side={4} original={5} previous={6} alternate={7}/{8} recovery={9}/{10}; endpoint is currently free, StrategicMap-canonical, same landmass/naval region, and the Balanced TransportLoss-safe route is proven. Native Move then native Unload retain the SAME ExpansionTask/corridor.",
-				player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
-				seaUnloadReturningToSource ? "SourceReturn" : "Destination",
-				seaUnloadOriginalLandingCraftCell?.ToString() ?? "None",
-				previous?.ToString() ?? craftMobile.ToCell.ToString(),
-				handoff.GroundCell, handoff.NavalCell, seaUnloadRecoveryAttempts,
-				Info.SeaBoardingMaximumRecoveryAttempts);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=AlternateHandoffSelected side={4} original={5} previous={6} alternate={7}/{8} recovery={9}/{10}; endpoint is currently free, StrategicMap-canonical, same landmass/naval region, and the Balanced TransportLoss-safe route is proven. Native Move then native Unload retain the SAME ExpansionTask/corridor.",
+					player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
+					seaUnloadReturningToSource ? "SourceReturn" : "Destination",
+					seaUnloadOriginalLandingCraftCell?.ToString() ?? "None",
+					previous?.ToString() ?? craftMobile.ToCell.ToString(),
+					handoff.GroundCell, handoff.NavalCell, seaUnloadRecoveryAttempts,
+					Info.SeaBoardingMaximumRecoveryAttempts);
 		}
 
 		void HandleSeaUnloadRecoveryExhausted(IBot bot, Mobile mcvMobile, Mobile craftMobile)
@@ -8467,12 +8788,15 @@ namespace OpenRA.Mods.Common.Traits
 				seaUnloadReturningToSource = true;
 				seaUnloadRecoveryAttempts = 0;
 				seaUnloadMoveRejectedHandoffs.Clear();
-				FransBotLog.BotDebug(world,
-					"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=DestinationRecoveryExhausted original={4} current={5} action=ReturnLoadedToSource sourceHandoff={6}/{7}; loaded MCV is preserved, the SAME ExpansionTask/corridor remains owned during return, and no strategic objective or shoreline is blacklisted.",
-					player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
-					seaUnloadOriginalLandingCraftCell?.ToString() ?? "None",
-					seaLandingCraftCell?.ToString() ?? craftMobile.ToCell.ToString(),
-					sourceHandoff.GroundCell, sourceHandoff.NavalCell);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=DestinationRecoveryExhausted original={4} current={5} action=ReturnLoadedToSource sourceHandoff={6}/{7}; loaded MCV is preserved, the SAME ExpansionTask/corridor remains owned during return, and no strategic objective or shoreline is blacklisted.",
+						player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
+						seaUnloadOriginalLandingCraftCell?.ToString() ?? "None",
+						seaLandingCraftCell?.ToString() ?? craftMobile.ToCell.ToString(),
+						sourceHandoff.GroundCell, sourceHandoff.NavalCell);
 				StartSeaUnloadHandoffRecovery(bot, craftMobile, sourceHandoff);
 				return;
 			}
@@ -8489,15 +8813,18 @@ namespace OpenRA.Mods.Common.Traits
 			seaUnloadMoveRejectedHandoffs.Clear();
 			nextSeaCargoPreservedRecheckTick = world.WorldTick + Info.SeaPlanningInterval;
 			stage = ExpansionStage.SeaCargoPreserved;
-			FransBotLog.BotDebug(world,
-				"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=SeaCargoPreserved original={4} current={5} recovery={6}/{7} cargo={8} reason=NoExecutableDestinationOrSourceHandoff detail={9} ownership=RetainedLoadedCargo action=QuiescentWait nextRecheckWT={10}; native Cargo and the SAME ExpansionTask/corridor/LST reservation remain owned until a canonical handoff reopens or the existing loss lifecycle applies.",
-				player, expansionTask.Id, activeMcv?.ActorID ?? 0,
-				activeLandingCraft?.ActorID ?? 0,
-				seaUnloadOriginalLandingCraftCell?.ToString() ?? "None",
-				seaLandingCraftCell?.ToString() ?? activeLandingCraft?.Location.ToString() ?? "None",
-				seaUnloadRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts,
-				activeLandingCraft?.TraitOrDefault<Cargo>()?.PassengerCount ?? 0, reason,
-				nextSeaCargoPreservedRecheckTick);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=SeaCargoPreserved original={4} current={5} recovery={6}/{7} cargo={8} reason=NoExecutableDestinationOrSourceHandoff detail={9} ownership=RetainedLoadedCargo action=QuiescentWait nextRecheckWT={10}; native Cargo and the SAME ExpansionTask/corridor/LST reservation remain owned until a canonical handoff reopens or the existing loss lifecycle applies.",
+					player, expansionTask.Id, activeMcv?.ActorID ?? 0,
+					activeLandingCraft?.ActorID ?? 0,
+					seaUnloadOriginalLandingCraftCell?.ToString() ?? "None",
+					seaLandingCraftCell?.ToString() ?? activeLandingCraft?.Location.ToString() ?? "None",
+					seaUnloadRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts,
+					activeLandingCraft?.TraitOrDefault<Cargo>()?.PassengerCount ?? 0, reason,
+					nextSeaCargoPreservedRecheckTick);
 		}
 
 		void ManagePreservedSeaCargo(IBot bot)
@@ -8566,10 +8893,13 @@ namespace OpenRA.Mods.Common.Traits
 				seaUnloadReturningToSource = false;
 				seaUnloadRecoveryAttempts = 0;
 				stage = ExpansionStage.SeaUnloading;
-				FransBotLog.BotDebug(world,
-					"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=PreservedCargoReopened side=Destination handoff={4}/{5} ownership=RetainedLoadedCargo action=ResumeBoundedRecovery; the SAME ExpansionTask/corridor remains owned and native Move/Unload resumes.",
-					player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
-					destinationHandoff.GroundCell, destinationHandoff.NavalCell);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=PreservedCargoReopened side=Destination handoff={4}/{5} ownership=RetainedLoadedCargo action=ResumeBoundedRecovery; the SAME ExpansionTask/corridor remains owned and native Move/Unload resumes.",
+						player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
+						destinationHandoff.GroundCell, destinationHandoff.NavalCell);
 				StartSeaUnloadHandoffRecovery(bot, craftMobile, destinationHandoff);
 				return;
 			}
@@ -8580,22 +8910,28 @@ namespace OpenRA.Mods.Common.Traits
 				seaUnloadReturningToSource = true;
 				seaUnloadRecoveryAttempts = 0;
 				stage = ExpansionStage.SeaUnloading;
-				FransBotLog.BotDebug(world,
-					"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=PreservedCargoReopened side=SourceReturn handoff={4}/{5} ownership=RetainedLoadedCargo action=ResumeBoundedRecovery; destination remains unavailable, so the SAME loaded ferry returns by native Move/Unload.",
-					player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
-					sourceHandoff.GroundCell, sourceHandoff.NavalCell);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=PreservedCargoReopened side=SourceReturn handoff={4}/{5} ownership=RetainedLoadedCargo action=ResumeBoundedRecovery; destination remains unavailable, so the SAME loaded ferry returns by native Move/Unload.",
+						player, expansionTask.Id, activeMcv.ActorID, activeLandingCraft.ActorID,
+						sourceHandoff.GroundCell, sourceHandoff.NavalCell);
 				StartSeaUnloadHandoffRecovery(bot, craftMobile, sourceHandoff);
 			}
 		}
 
 		void CompleteReturnedMcvUnload(IBot bot)
 		{
-			FransBotLog.BotDebug(world,
-				"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=SourceReturnUnloadSuccess sourceHandoff={4}/{5}; exact MCV left native Cargo, LST ownership is released, and the ore objective returns to normal reconsideration without permanent blocker/shoreline failure memory.",
-				player, expansionTask.Id, activeMcv?.ActorID ?? 0,
-				activeLandingCraft?.ActorID ?? 0,
-				seaUnloadExpectedExitCell?.ToString() ?? activeMcv?.Location.ToString() ?? "None",
-				seaLandingCraftCell?.ToString() ?? activeLandingCraft?.Location.ToString() ?? "None");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=SourceReturnUnloadSuccess sourceHandoff={4}/{5}; exact MCV left native Cargo, LST ownership is released, and the ore objective returns to normal reconsideration without permanent blocker/shoreline failure memory.",
+					player, expansionTask.Id, activeMcv?.ActorID ?? 0,
+					activeLandingCraft?.ActorID ?? 0,
+					seaUnloadExpectedExitCell?.ToString() ?? activeMcv?.Location.ToString() ?? "None",
+					seaLandingCraftCell?.ToString() ?? activeLandingCraft?.Location.ToString() ?? "None");
 			AbortExpansionTaskToIdle(bot,
 				"destination unload recovery exhausted; loaded MCV returned and unloaded natively on the source landmass");
 		}
@@ -8635,12 +8971,15 @@ namespace OpenRA.Mods.Common.Traits
 
 			targetDeployCell = deployCell;
 			postSeaUnloadDeployCommitted = true;
-			FransBotLog.BotDebug(world,
-				"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=DestinationUnloadSuccess original={4} current={5} recovery={6}/{7}; exact actor is back in world, Passenger.Transport is null, Cargo no longer contains it, and normal LST release resumes.",
-				player, expansionTask.Id, mcv.ActorID, activeLandingCraft?.ActorID ?? 0,
-				seaUnloadOriginalLandingCraftCell?.ToString() ?? "None",
-				seaLandingCraftCell?.ToString() ?? "None",
-				seaUnloadRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: [MCV FERRY UNLOAD] task={1} mcv={2} lst={3} outcome=DestinationUnloadSuccess original={4} current={5} recovery={6}/{7}; exact actor is back in world, Passenger.Transport is null, Cargo no longer contains it, and normal LST release resumes.",
+					player, expansionTask.Id, mcv.ActorID, activeLandingCraft?.ActorID ?? 0,
+					seaUnloadOriginalLandingCraftCell?.ToString() ?? "None",
+					seaLandingCraftCell?.ToString() ?? "None",
+					seaUnloadRecoveryAttempts, Info.SeaBoardingMaximumRecoveryAttempts);
 
 			// The landing just proved a valid local MCV/LST shoreline rendezvous. Preserve
 			// that exact handoff through FACT->PROC->MCV so a follow-on ferry from this
@@ -8650,9 +8989,12 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				preferredRoutinePickupMcvCell = mobile.ToCell;
 				preferredRoutinePickupCraftCell = seaLandingCraftCell.Value;
-				FransBotLog.BotDebug(world,
-					"{0}: ROUTINE FERRY remembers proven destination shoreline access {1}/{2} for the roaming chain after unload.",
-					player, preferredRoutinePickupMcvCell.Value, preferredRoutinePickupCraftCell.Value);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: ROUTINE FERRY remembers proven destination shoreline access {1}/{2} for the roaming chain after unload.",
+						player, preferredRoutinePickupMcvCell.Value, preferredRoutinePickupCraftCell.Value);
 			}
 
 			ReleaseActiveLandingCraftReservation();
@@ -8683,8 +9025,11 @@ namespace OpenRA.Mods.Common.Traits
 			stage = ExpansionStage.MovingToOre;
 			nextRouteRecheckTick = world.WorldTick + Info.RouteRecheckInterval;
 
-			FransBotLog.BotDebug(world, "{0}: MCV {1} unloaded successfully on the new land mass; POST-LANDING DEPLOY COMMITMENT is active toward ore {2}. Remembered/preferred-only pressure cannot abort before FACT; new damage, direct visible weapon threat or Critical risk still can.",
-				player, mcv, targetResourceCenter.Value);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: MCV {1} unloaded successfully on the new land mass; POST-LANDING DEPLOY COMMITMENT is active toward ore {2}. Remembered/preferred-only pressure cannot abort before FACT; new damage, direct visible weapon threat or Critical risk still can.",
+					player, mcv, targetResourceCenter.Value);
 			QueueRiskAwareMove(mcv, mobile, deployCell);
 		}
 
@@ -8959,9 +9304,12 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			var moved = MoveFriendlyDeploymentBlockers(bot, mcv, deployCell);
 			if (moved > 0)
-				FransBotLog.BotDebug(world,
-					"{0}: deploy-confirm watchdog moved {1} ordinary friendly blocker(s) away from {2}; scoutless MCV deployment keeps blocker handling bounded.",
-					player, moved, deployCell);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: deploy-confirm watchdog moved {1} ordinary friendly blocker(s) away from {2}; scoutless MCV deployment keeps blocker handling bounded.",
+						player, moved, deployCell);
 			return moved > 0;
 		}
 
@@ -9077,8 +9425,11 @@ namespace OpenRA.Mods.Common.Traits
 			QueueMoveOrder(null, actor, destination);
 
 			if (!routeAlreadyValidated && !routeRisk.IsPreferred)
-				FransBotLog.BotDebug(world, "{0}: unified RiskModel accepts elevated but non-critical LST corridor for {1}: peak risk {2}/{3} near {4}; native Move owns execution.",
-					player, actor, routeRisk.PeakScore, routeRisk.CriticalThreshold, routeRisk.PeakCell);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: unified RiskModel accepts elevated but non-critical LST corridor for {1}: peak risk {2}/{3} near {4}; native Move owns execution.",
+						player, actor, routeRisk.PeakScore, routeRisk.CriticalThreshold, routeRisk.PeakCell);
 			return true;
 		}
 
@@ -9170,9 +9521,12 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 			navalCapabilityDemandLatched = true;
 			nextNavalCapabilityRetryTick = world.WorldTick;
-			FransBotLog.BotDebug(world,
-				"{0}: NAVAL CAPABILITY demand latched: {1}. This strategic prerequisite survives a later temporary land-route fallback and closes only when physical SPEN/SYRD exists.",
-				player, reason ?? "sea access proved useful");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: NAVAL CAPABILITY demand latched: {1}. This strategic prerequisite survives a later temporary land-route fallback and closes only when physical SPEN/SYRD exists.",
+					player, reason ?? "sea access proved useful");
 		}
 
 		void MaintainLatchedNavalCapability(IBot bot)
@@ -9189,9 +9543,12 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				navalCapabilityDemandLatched = false;
 				ReleaseBaseBuilderLock();
-				FransBotLog.BotDebug(world,
-					"{0}: NAVAL CAPABILITY latch satisfied by physical SPEN/SYRD; ordinary Ship composition owns combat-ship production and LST remains demand-only.",
-					player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: NAVAL CAPABILITY latch satisfied by physical SPEN/SYRD; ordinary Ship composition owns combat-ship production and LST remains demand-only.",
+						player);
 				return;
 			}
 
@@ -9213,9 +9570,12 @@ namespace OpenRA.Mods.Common.Traits
 						TryBeginCoastalStaging(bot, rebuildMcv, rebuildMobile))
 					{
 						activeMcv = rebuildMcv;
-						FransBotLog.BotDebug(world,
-							"{0}: NAVAL CAPABILITY rebuild after yard loss starts proactive coastal staging with MCV {1}; the latch remains active until a physical SPEN/SYRD is restored.",
-							player, rebuildMcv);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: NAVAL CAPABILITY rebuild after yard loss starts proactive coastal staging with MCV {1}; the latch remains active until a physical SPEN/SYRD is restored.",
+								player, rebuildMcv);
 						return;
 					}
 				}
@@ -9296,9 +9656,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (world.WorldTick >= nextSeaTransportRequestTick)
 				{
 					nextSeaTransportRequestTick = world.WorldTick + Info.SeaTransportRequestCooldown;
-					FransBotLog.BotDebug(world,
-						"{0}: PIONEER LST demand waits at shared physical+queued+requested pool cap {1}/{2}. Strategic expansion keeps priority for any reusable empty capture LST, but does not grow the global landing-craft fleet beyond the release cap.",
-						player, sharedLandingCraftPool, sharedLandingCraftCap);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: PIONEER LST demand waits at shared physical+queued+requested pool cap {1}/{2}. Strategic expansion keeps priority for any reusable empty capture LST, but does not grow the global landing-craft fleet beyond the release cap.",
+							player, sharedLandingCraftPool, sharedLandingCraftCap);
 				}
 				ReleaseBaseBuilderLock();
 				return;
@@ -9339,9 +9702,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (seaProductionLossBlockedRevision != generalService.TransportLossExclusionRevision)
 				{
 					seaProductionLossBlockedRevision = generalService.TransportLossExclusionRevision;
-					FransBotLog.BotDebug(world,
-						"{0}: MCV ferry suppresses fresh {1} production because the committed pickup -> landing corridor intersects an active LST-loss SECURE exclusion. Existing SECURE work must clear the incident before demand-production resumes.",
-						player, craftType);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: MCV ferry suppresses fresh {1} production because the committed pickup -> landing corridor intersects an active LST-loss SECURE exclusion. Existing SECURE work must clear the incident before demand-production resumes.",
+							player, craftType);
 				}
 				return;
 			}
@@ -9373,10 +9739,13 @@ namespace OpenRA.Mods.Common.Traits
 				LogMcvTransportDemandState(ownedCount, queuedCount, allRequestedCount,
 					sharedLandingCraftPool, sharedLandingCraftCap, requiredNavalRegion,
 					"DemandReasserted", $"ProductionRequested{producerBinding}QueueActor{selectedQueue.Actor.ActorID}");
-				FransBotLog.BotDebug(world,
-					"{0}: MCV REGIONAL LST SUPPLY queues demand-only {1} through queue actor {2} for pickup naval region {3}; producerBinding={4}, candidateProducerActors={5}. The shared global LST pool cap remains authoritative.",
-					player, craftType, selectedQueue.Actor, requiredNavalRegion, producerBinding,
-					producerCandidates.Length == 0 ? "none" : string.Join(",", producerCandidates.Select(a => a.ActorID)));
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: MCV REGIONAL LST SUPPLY queues demand-only {1} through queue actor {2} for pickup naval region {3}; producerBinding={4}, candidateProducerActors={5}. The shared global LST pool cap remains authoritative.",
+						player, craftType, selectedQueue.Actor, requiredNavalRegion, producerBinding,
+						producerCandidates.Length == 0 ? "none" : string.Join(",", producerCandidates.Select(a => a.ActorID)));
 				bot.QueueOrder(Order.StartProduction(selectedQueue.Actor, craftType, 1));
 				return;
 			}
@@ -9395,9 +9764,12 @@ namespace OpenRA.Mods.Common.Traits
 			LogMcvTransportDemandState(ownedCount, queuedCount, allRequestedCount,
 				sharedLandingCraftPool, sharedLandingCraftCap,
 				hasRequiredRegion ? requiredNavalRegion : null, "DemandReasserted", "GenericUnitBuilderRequest");
-			FransBotLog.BotDebug(world,
-				"{0}: retaining generic demand-only landing craft request {1} until a Ship producer can satisfy non-regional naval demand.",
-				player, craftType);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: retaining generic demand-only landing craft request {1} until a Ship producer can satisfy non-regional naval demand.",
+					player, craftType);
 			unitBuilder.RequestUnitProduction(bot, craftType);
 		}
 
@@ -9536,10 +9908,13 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			lastSeaSupplyDiagnosticSignature = signature;
-			FransBotLog.BotDebug(world,
-				"{0}: [E25-SUPPLY DIAGNOSTIC] outcome={7} for MCV {1}/ore {2}/required naval region {3}: ExpansionTask={4}/{5}/{6}; proof={8}; {9}; eligibility={10}; queues=[{11}]; queue action={12}; last StartProduction intent={13}.",
-				player, mcv.ActorID, objective, requiredNavalRegion, expansionTask.Id, expansionTask.Mode, stage,
-				outcome, supplyProof, pool.Details, planDetails, queueDetails, queueState, issuedOrder);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: [E25-SUPPLY DIAGNOSTIC] outcome={7} for MCV {1}/ore {2}/required naval region {3}: ExpansionTask={4}/{5}/{6}; proof={8}; {9}; eligibility={10}; queues=[{11}]; queue action={12}; last StartProduction intent={13}.",
+					player, mcv.ActorID, objective, requiredNavalRegion, expansionTask.Id, expansionTask.Mode, stage,
+					outcome, supplyProof, pool.Details, planDetails, queueDetails, queueState, issuedOrder);
 		}
 
 		bool TryQueueRegionalLandingCraftSupply(IBot bot, int requiredNavalRegion, out string state)
@@ -9589,10 +9964,13 @@ namespace OpenRA.Mods.Common.Traits
 				$"desiredRegion={requiredNavalRegion},actualProduction=NotObserved";
 			lastRegionalLandingCraftOrderDiagnostic =
 				$"issuedWT={world.WorldTick},{lastRegionalLandingCraftOrderSignature}";
-			FransBotLog.BotDebug(world,
-				"{0}: PIONEER SEA SUPPLY requests {1} through queue actor {2} for naval region {3}; producerBinding={4}, candidateProducerActors={5}. The ore remains uncommitted until physical or producer-bound regional supply is visible.",
-				player, craftType, queue.Actor, requiredNavalRegion, producerBinding,
-				producerCandidates.Length == 0 ? "none" : string.Join(",", producerCandidates.Select(a => a.ActorID)));
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: PIONEER SEA SUPPLY requests {1} through queue actor {2} for naval region {3}; producerBinding={4}, candidateProducerActors={5}. The ore remains uncommitted until physical or producer-bound regional supply is visible.",
+					player, craftType, queue.Actor, requiredNavalRegion, producerBinding,
+					producerCandidates.Length == 0 ? "none" : string.Join(",", producerCandidates.Select(a => a.ActorID)));
 			bot.QueueOrder(Order.StartProduction(queue.Actor, craftType, 1));
 			state = $"submitted {craftType} through queue actor {queue.Actor}; producerBinding={producerBinding},desiredRegion={requiredNavalRegion}";
 			return false;
@@ -9707,17 +10085,23 @@ namespace OpenRA.Mods.Common.Traits
 						ReleaseBaseBuilderLock();
 						// Issued vs already-absent settle is labelled honestly (review R1): an
 						// absent engine target left the queue by other means, nothing was cancelled.
-						FransBotLog.BotDebug(world,
-							noShoreCancelIssued
-								? "{0}: NAVAL SUPPORT completed naval producer {1} has no legal shoreline placement from the current buildable area; cancelling that exact queue item and counting this pass as no progress."
-								: "{0}: NAVAL SUPPORT completed naval producer {1} already left the queue or its cancel was already ordered this tick; watchdog reset counts this pass as no progress.",
-							player, current.Item);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								noShoreCancelIssued
+									? "{0}: NAVAL SUPPORT completed naval producer {1} has no legal shoreline placement from the current buildable area; cancelling that exact queue item and counting this pass as no progress."
+									: "{0}: NAVAL SUPPORT completed naval producer {1} already left the queue or its cancel was already ordered this tick; watchdog reset counts this pass as no progress.",
+								player, current.Item);
 					}
 					else
 					{
 						ReleaseBaseBuilderLock();
-						FransBotLog.BotDebug(world, "{0}: cancellation of naval producer {1} held by placement-cancel guard ({2}); watchdog state is preserved.",
-							player, current.Item, hold);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world, "{0}: cancellation of naval producer {1} held by placement-cancel guard ({2}); watchdog state is preserved.",
+								player, current.Item, hold);
 					}
 
 					return false;
@@ -9733,9 +10117,12 @@ namespace OpenRA.Mods.Common.Traits
 					landingCraftProducerPlacementRetries++;
 					if (landingCraftProducerPlacementRetries >= Info.LandingCraftProducerPlacementMaximumRetries)
 					{
-						FransBotLog.BotDebug(world,
-							"{0}: completed naval producer {1} on Building queue {2} failed physical placement confirmation {3} time(s); cancelling the stale READY item so naval support can replan instead of deadlocking the shared queue.",
-							player, current.Item, queue.Actor.ActorID, landingCraftProducerPlacementRetries);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: completed naval producer {1} on Building queue {2} failed physical placement confirmation {3} time(s); cancelling the stale READY item so naval support can replan instead of deadlocking the shared queue.",
+								player, current.Item, queue.Actor.ActorID, landingCraftProducerPlacementRetries);
 						var staleNavalCancelIssued = FransPlacementCancelGuard.TryIssue(bot, queue, current.Item, current,
 							FransPlacementCancelGuard.CancelPermitted(world, queue, current.Item,
 								Info.ProtectedCancelRoleTypes, null),
@@ -9746,16 +10133,22 @@ namespace OpenRA.Mods.Common.Traits
 							InvalidateLandingCraftProducerLocationCache();
 							ReleaseBaseBuilderLock();
 							if (!staleNavalCancelIssued)
-								FransBotLog.BotDebug(world,
-									"{0}: stale READY naval producer {1} already left the queue or its cancel was already ordered this tick; watchdog state settled without a duplicate cancellation record.",
-									player, current.Item);
+#if CAMEO_DEV_LOGGING
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+									FransBotLog.BotDebug(world,
+										"{0}: stale READY naval producer {1} already left the queue or its cancel was already ordered this tick; watchdog state settled without a duplicate cancellation record.",
+										player, current.Item);
 						}
 						else
 						{
 							ReleaseBaseBuilderLock();
-							FransBotLog.BotDebug(world,
-								"{0}: cancellation of stale READY naval producer {1} held by placement-cancel guard ({2}); placement-watchdog state is preserved.",
-								player, current.Item, hold);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: cancellation of stale READY naval producer {1} held by placement-cancel guard ({2}); placement-watchdog state is preserved.",
+									player, current.Item, hold);
 						}
 
 						return false;
@@ -9767,8 +10160,11 @@ namespace OpenRA.Mods.Common.Traits
 				landingCraftProducerPlacementItem = current.Item;
 				landingCraftProducerPlacementQueueActorId = queue.Actor.ActorID;
 				landingCraftProducerPlacementIssuedTick = world.WorldTick;
-				FransBotLog.BotDebug(world, "{0}: placing requested naval producer {1} at {2} for naval capability; placement watchdog retry {3}/{4}.",
-					player, current.Item, location.Value, landingCraftProducerPlacementRetries, Info.LandingCraftProducerPlacementMaximumRetries);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: placing requested naval producer {1} at {2} for naval capability; placement watchdog retry {3}/{4}.",
+						player, current.Item, location.Value, landingCraftProducerPlacementRetries, Info.LandingCraftProducerPlacementMaximumRetries);
 				bot.QueueOrder(new Order("PlaceBuilding", playerActor, Target.FromCell(world, location.Value), false)
 				{
 					TargetString = current.Item,
@@ -9803,8 +10199,11 @@ namespace OpenRA.Mods.Common.Traits
 
 			GrantBaseBuilderLock();
 			ResetLandingCraftProducerPlacementWatchdog();
-			FransBotLog.BotDebug(world, "{0}: naval capability demand requires faction naval structure {1}; producing it before any demand-only LST can be built.",
-				player, producerType);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: naval capability demand requires faction naval structure {1}; producing it before any demand-only LST can be built.",
+					player, producerType);
 			bot.QueueOrder(Order.StartProduction(freeQueue.Actor, producerType, 1));
 			return true;
 		}
@@ -9957,9 +10356,12 @@ namespace OpenRA.Mods.Common.Traits
 			var objective = failedObjective.HasValue ? failedObjective.Value.ToString() : "none";
 			if (failedObjective.HasValue)
 				MarkExpansionAreaFailed(failedObjective.Value, $"loaded MCV transport LST {craftId} was lost during the committed sea corridor");
-			FransBotLog.BotDebug(world,
-				"{0}: SEA TRANSPORT LOST after MCV loading: LST {1}, cargo MCV {2}, objective {3}. This objective is now SECURE REQUIRED + failure cooldown, so a replacement MCV will not repeat the same fatal ferry until Ground CLEAR reopens the area.",
-				player, craftId, mcvId, objective);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: SEA TRANSPORT LOST after MCV loading: LST {1}, cargo MCV {2}, objective {3}. This objective is now SECURE REQUIRED + failure cooldown, so a replacement MCV will not repeat the same fatal ferry until Ground CLEAR reopens the area.",
+					player, craftId, mcvId, objective);
 			activeMcv = null;
 			AbortExpansionTaskToIdle(bot, "loaded MCV transport was lost during the committed sea corridor", failedObjective);
 		}
@@ -10032,9 +10434,12 @@ namespace OpenRA.Mods.Common.Traits
 				var oldObjective = targetResourceCenter.Value;
 				var oldDeploy = targetDeployCell.Value;
 				QueueStopOrder(bot, activeMcv);
-				FransBotLog.BotDebug(world,
-					"{0}: ALLIED MCV RESERVATION YIELD: MCV {1} releases objective {2}/deploy {3}; allied PlayerActor {4} MCV {5} reserved conflicting objective {6}/deploy {7} earlier at WT {8} (ours WT {9}). Earlier reservation wins; same-WT ties use PlayerActor ID, so allied MCVs cannot deadlock on one FACT footprint.",
-					player, activeMcv, oldObjective, oldDeploy, allyPlayerActor.ActorID, allyMcvActorId, allyObjective, allyDeploy, allyReservationTick, targetReservationStartedTick);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: ALLIED MCV RESERVATION YIELD: MCV {1} releases objective {2}/deploy {3}; allied PlayerActor {4} MCV {5} reserved conflicting objective {6}/deploy {7} earlier at WT {8} (ours WT {9}). Earlier reservation wins; same-WT ties use PlayerActor ID, so allied MCVs cannot deadlock on one FACT footprint.",
+						player, activeMcv, oldObjective, oldDeploy, allyPlayerActor.ActorID, allyMcvActorId, allyObjective, allyDeploy, allyReservationTick, targetReservationStartedTick);
 
 				failedFieldsUntil[oldObjective] = world.WorldTick + Info.FailedFieldRetryDelay;
 				AbortExpansionTaskToIdle(bot, "earlier allied MCV owns the conflicting ore/deploy reservation", oldObjective);
@@ -10066,16 +10471,22 @@ namespace OpenRA.Mods.Common.Traits
 				targetDeployCell = alternate;
 				deployClearanceStartedTick = -1;
 				deployClearanceReplans = 0;
-				FransBotLog.BotDebug(world,
-					"{0}: MCV stale-deploy revalidation: validated FACT cell {1} became permanently occupied by known {2} {3}:{4}; replanning the same objective {5} to legal deploy {6} instead of routing forever into the building.",
-					player, oldDeploy, blocker.Owner == player ? "own" : "allied/visible", blocker.Info.Name, blocker.ActorID, targetResourceCenter.Value, alternate);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: MCV stale-deploy revalidation: validated FACT cell {1} became permanently occupied by known {2} {3}:{4}; replanning the same objective {5} to legal deploy {6} instead of routing forever into the building.",
+						player, oldDeploy, blocker.Owner == player ? "own" : "allied/visible", blocker.Info.Name, blocker.ActorID, targetResourceCenter.Value, alternate);
 				QueueRiskAwareMove(mcv, mobile, alternate);
 				return true;
 			}
 
-			FransBotLog.BotDebug(world,
-				"{0}: MCV stale-deploy revalidation rejects objective {1}: FACT cell {2} is permanently occupied by known {3}:{4} and no alternate legal deploy remains.",
-				player, targetResourceCenter.Value, oldDeploy, blocker.Info.Name, blocker.ActorID);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: MCV stale-deploy revalidation rejects objective {1}: FACT cell {2} is permanently occupied by known {3}:{4} and no alternate legal deploy remains.",
+					player, targetResourceCenter.Value, oldDeploy, blocker.Info.Name, blocker.ActorID);
 			QueueStopOrder(bot, mcv);
 			MarkCurrentFieldFailed();
 			AbortExpansionTaskToIdle(bot, "known permanent building blocker left no legal deploy cell for this ore");
@@ -10234,9 +10645,12 @@ namespace OpenRA.Mods.Common.Traits
 					reservedCancelHeld = true;
 					heldQueueCancels.Track(queue, refineryType, reserved,
 						"FirstExpansionMilestoneSettle", world.WorldTick);
-					FransBotLog.BotDebug(world,
-						"{0}: cancellation of reserved first-expansion refinery {1} held by placement-cancel guard ({2}); the exact surplus item moved to the held-cancel retry tracker while the milestone settles.",
-						player, refineryType, hold);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: cancellation of reserved first-expansion refinery {1} held by placement-cancel guard ({2}); the exact surplus item moved to the held-cancel retry tracker while the milestone settles.",
+							player, refineryType, hold);
 				}
 			}
 
@@ -10252,10 +10666,13 @@ namespace OpenRA.Mods.Common.Traits
 			ResetFirstExpansionRefineryPlacementAttempt();
 			ReleaseBaseBuilderLock();
 
-			FransBotLog.BotDebug(world,
-				"{0}: FIRST EXPANSION historical milestone is permanently satisfied: physical expansion FACT {1} at {2} has refinery {3} at {4}. The protected first-expansion PROC reserve can never reappear even if this FACT later repacks or the expansion task returns to Idle. Reserved queue copy {5}.",
-				player, milestoneFact.ActorID, milestoneFact.Location, milestoneRefinery.ActorID, milestoneRefinery.Location,
-				reservedCancelHeld ? "still queued under the held-cancel retry tracker" : reserved != null ? "cancelled" : "already absent");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: FIRST EXPANSION historical milestone is permanently satisfied: physical expansion FACT {1} at {2} has refinery {3} at {4}. The protected first-expansion PROC reserve can never reappear even if this FACT later repacks or the expansion task returns to Idle. Reserved queue copy {5}.",
+					player, milestoneFact.ActorID, milestoneFact.Location, milestoneRefinery.ActorID, milestoneRefinery.Location,
+					reservedCancelHeld ? "still queued under the held-cancel retry tracker" : reserved != null ? "cancelled" : "already absent");
 		}
 
 		void BeginFirstExpansionRefineryReservation(ProductionQueue queue, string refineryType)
@@ -10338,9 +10755,12 @@ namespace OpenRA.Mods.Common.Traits
 							Info.ProtectedCancelRoleTypes, null),
 						out var hold) && hold != FransPlacementCancelGuard.FransCancelHold.None)
 				{
-					FransBotLog.BotDebug(world,
-						"{0}: FIRST EXPANSION PROC SUSPEND for naval infrastructure held by placement-cancel guard ({1}); reservation and lock remain until the guard permits the eviction.",
-						player, hold);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: FIRST EXPANSION PROC SUSPEND for naval infrastructure held by placement-cancel guard ({1}); reservation and lock remain until the guard permits the eviction.",
+							player, hold);
 					return;
 				}
 			}
@@ -10359,9 +10779,12 @@ namespace OpenRA.Mods.Common.Traits
 			ResetFirstExpansionRefineryPlacementAttempt();
 			ReleaseBaseBuilderLock();
 
-			FransBotLog.BotDebug(world,
-				"{0}: FIRST EXPANSION PROC SUSPENDED FOR NAVAL INFRASTRUCTURE: {1}. Exact reserved PROC queue item {2}; shared Building queue is released until SPEN/SYRD support either becomes real or is abandoned.",
-				player, reason, cancelled ? "cancelled" : "was not present");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: FIRST EXPANSION PROC SUSPENDED FOR NAVAL INFRASTRUCTURE: {1}. Exact reserved PROC queue item {2}; shared Building queue is released until SPEN/SYRD support either becomes real or is abandoned.",
+					player, reason, cancelled ? "cancelled" : "was not present");
 		}
 
 		void AbortFirstExpansionRefineryAttempt(IBot bot, string reason, CPos? failedSite = null)
@@ -10417,9 +10840,12 @@ namespace OpenRA.Mods.Common.Traits
 					heldQueueCancels.Track(queue, refineryType, reserved,
 						$"FirstExpansionRefineryAbort/{reason}", world.WorldTick);
 					cancellationHeld = true;
-					FransBotLog.BotDebug(world,
-						"{0}: first-expansion PROC abort {1} held by placement-cancel guard ({2}); the exact reserved item moved to the held-cancel retry tracker while the abort completes.",
-						player, reason, hold);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: first-expansion PROC abort {1} held by placement-cancel guard ({2}); the exact reserved item moved to the held-cancel retry tracker while the abort completes.",
+							player, reason, hold);
 				}
 			}
 
@@ -10434,10 +10860,13 @@ namespace OpenRA.Mods.Common.Traits
 			firstExpansionRefineryNoObjectiveSinceTick = -1;
 			ReleaseBaseBuilderLock();
 
-			FransBotLog.BotDebug(world,
-				"{0}: first-expansion PROC attempt ABORTED with expansion lifetime after {1} at {2}; exact reserved Building-queue item {3}. Retry-hold remains until a new MCV expansion objective is committed.",
-				player, reason, failedSite.HasValue ? failedSite.Value.ToString() : "unknown site",
-				cancellationHeld ? "is held — now serviced by the retry tracker" : cancellationQueued ? "cancelled" : "was already absent");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: first-expansion PROC attempt ABORTED with expansion lifetime after {1} at {2}; exact reserved Building-queue item {3}. Retry-hold remains until a new MCV expansion objective is committed.",
+					player, reason, failedSite.HasValue ? failedSite.Value.ToString() : "unknown site",
+					cancellationHeld ? "is held — now serviced by the retry tracker" : cancellationQueued ? "cancelled" : "was already absent");
 		}
 
 		void ResumeFirstExpansionRefineryAfterInfrastructure(string reason)
@@ -10453,9 +10882,12 @@ namespace OpenRA.Mods.Common.Traits
 			firstExpansionRefineryExistingActors.Clear();
 			ResetFirstExpansionRefineryPlacementAttempt();
 			ReleaseBaseBuilderLock();
-			FransBotLog.BotDebug(world,
-				"{0}: FIRST EXPANSION PROC RESUMED AFTER NAVAL INFRASTRUCTURE: {1}. The next prebuild pass reacquires a fresh Building queue and the refinery is still satisfied only beside a real ore-expansion FACT.",
-				player, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: FIRST EXPANSION PROC RESUMED AFTER NAVAL INFRASTRUCTURE: {1}. The next prebuild pass reacquires a fresh Building queue and the refinery is still satisfied only beside a real ore-expansion FACT.",
+					player, reason);
 		}
 
 		Actor FindPhysicallyPlacedReservedFirstExpansionRefinery(string refineryType)
@@ -10485,9 +10917,12 @@ namespace OpenRA.Mods.Common.Traits
 			firstExpansionRefineryNoObjectiveSinceTick = -1;
 			ResetFirstExpansionRefineryPlacementAttempt();
 			GrantBaseBuilderLock();
-			FransBotLog.BotDebug(world,
-				"{0}: reserved first-expansion PROC actor {1} is physically established beside the first expansion FACT; exact reservation completed without accepting an older nearby refinery.",
-				player, placed);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: reserved first-expansion PROC actor {1} is physically established beside the first expansion FACT; exact reservation completed without accepting an older nearby refinery.",
+					player, placed);
 		}
 
 		bool ManageReservedFirstExpansionRefinery(IBot bot, string refineryType)
@@ -10513,10 +10948,13 @@ namespace OpenRA.Mods.Common.Traits
 					return false;
 
 				placementFailures++;
-				FransBotLog.BotDebug(world,
-					"{0}: protected first-expansion PROC placement at {1} was not physically confirmed within {2} WT; clearing the stale placement latch and retrying from current BuildingInfluence instead of leaving the READY queue item deadlocked.",
-					player, firstExpansionRefineryPlacementCell.HasValue ? firstExpansionRefineryPlacementCell.Value.ToString() : "unknown",
-					Info.FirstExpansionRefineryPlacementConfirmTimeoutTicks);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: protected first-expansion PROC placement at {1} was not physically confirmed within {2} WT; clearing the stale placement latch and retrying from current BuildingInfluence instead of leaving the READY queue item deadlocked.",
+						player, firstExpansionRefineryPlacementCell.HasValue ? firstExpansionRefineryPlacementCell.Value.ToString() : "unknown",
+						Info.FirstExpansionRefineryPlacementConfirmTimeoutTicks);
 				ResetFirstExpansionRefineryPlacementAttempt();
 				if (placementFailures >= Info.MaximumPlacementFailures)
 				{
@@ -10533,9 +10971,12 @@ namespace OpenRA.Mods.Common.Traits
 			var current = queue.AllQueued().FirstOrDefault();
 			if (current == null)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: reserved first-expansion PROC queue item disappeared before expansion placement; rebuilding the same one-shot refinery in the reserved Building queue.",
-					player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: reserved first-expansion PROC queue item disappeared before expansion placement; rebuilding the same one-shot refinery in the reserved Building queue.",
+						player);
 				bot.QueueOrder(Order.StartProduction(queue.Actor, refineryType, 1));
 				return false;
 			}
@@ -10560,9 +11001,12 @@ namespace OpenRA.Mods.Common.Traits
 			firstExpansionRefineryPlacementIssued = true;
 			firstExpansionRefineryPlacementIssuedTick = world.WorldTick;
 			firstExpansionRefineryPlacementCell = location.Value;
-			FransBotLog.BotDebug(world,
-				"{0}: placing the exact reserved first-expansion PROC at {1} beside first expansion FACT {2}; older nearby refineries are ignored for reservation completion.",
-				player, location.Value, activeConyard);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: placing the exact reserved first-expansion PROC at {1} beside first expansion FACT {2}; older nearby refineries are ignored for reservation completion.",
+					player, location.Value, activeConyard);
 			bot.QueueOrder(new Order("PlaceBuilding", playerActor, Target.FromCell(world, location.Value), false)
 			{
 				TargetString = refineryType,
@@ -10606,9 +11050,12 @@ namespace OpenRA.Mods.Common.Traits
 					return;
 
 				firstExpansionRefineryRetryHold = false;
-				FransBotLog.BotDebug(world,
-					"{0}: first-expansion PROC retry-hold released for committed MCV {1} objective {2}; Building-queue prebuild may resume for this new attempt.",
-					player, activeMcv, targetResourceCenter.Value);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: first-expansion PROC retry-hold released for committed MCV {1} objective {2}; Building-queue prebuild may resume for this new attempt.",
+						player, activeMcv, targetResourceCenter.Value);
 			}
 
 			// Once reservation starts, keep following that exact Building queue. reserves
@@ -10637,9 +11084,12 @@ namespace OpenRA.Mods.Common.Traits
 
 			if (current == null)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: reserves first expansion refinery {1} immediately after the opening MCV becomes physical; this is the first normal post-MCV Building item and may remain completed in the shared queue until the expansion FACT can place it.",
-					player, refineryType);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: reserves first expansion refinery {1} immediately after the opening MCV becomes physical; this is the first normal post-MCV Building item and may remain completed in the shared queue until the expansion FACT can place it.",
+						player, refineryType);
 				bot.QueueOrder(Order.StartProduction(queue.Actor, refineryType, 1));
 			}
 		}
@@ -10669,9 +11119,12 @@ namespace OpenRA.Mods.Common.Traits
 
 				if (!IsLiveOwnedMcv(activeMcv))
 				{
-					FransBotLog.BotDebug(world,
-						"{0}: expansion deploy-confirm watchdog found neither the original MCV nor a new FACT after {1} WT; clearing the stale expansion state so another MCV/field can continue the chain.",
-						player, Info.ExpansionDeployConfirmTimeoutTicks);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: expansion deploy-confirm watchdog found neither the original MCV nor a new FACT after {1} WT; clearing the stale expansion state so another MCV/field can continue the chain.",
+							player, Info.ExpansionDeployConfirmTimeoutTicks);
 					activeMcv = null;
 					LogMcvWaitingState(null, "DeployConfirmationLostOriginalMcv");
 					AbortExpansionTaskToIdle(bot, "deploy-confirm watchdog found neither the committed MCV nor a resulting FACT");
@@ -10698,10 +11151,13 @@ namespace OpenRA.Mods.Common.Traits
 						conyardTransformRetries++;
 						conyardTransformIssuedTick = world.WorldTick;
 						lastTransformCell = activeMcv.Location;
-						FransBotLog.BotDebug(world,
-							"{0}: expansion deploy-confirm watchdog found MCV {1} still mobile after {2} WT; retrying DeployTransform at {3} ({4}/{5}).",
-							player, activeMcv, Info.ExpansionDeployConfirmTimeoutTicks, activeMcv.Location,
-							conyardTransformRetries, Info.ExpansionDeployMaximumRetries);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: expansion deploy-confirm watchdog found MCV {1} still mobile after {2} WT; retrying DeployTransform at {3} ({4}/{5}).",
+								player, activeMcv, Info.ExpansionDeployConfirmTimeoutTicks, activeMcv.Location,
+								conyardTransformRetries, Info.ExpansionDeployMaximumRetries);
 						LogMcvDeployment(activeMcv, true, $"DeployConfirmRetry{conyardTransformRetries}");
 						bot.QueueOrder(new Order("DeployTransform", activeMcv, true));
 						return;
@@ -10711,18 +11167,24 @@ namespace OpenRA.Mods.Common.Traits
 					{
 						conyardTransformRetries++;
 						conyardTransformIssuedTick = world.WorldTick;
-						FransBotLog.BotDebug(world,
-							"{0}: expansion deploy-confirm watchdog found a newly blocked FACT footprint at {1}; clearing friendly blockers before retry cycle {2}/{3}.",
-							player, activeMcv.Location, conyardTransformRetries, Info.ExpansionDeployMaximumRetries);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: expansion deploy-confirm watchdog found a newly blocked FACT footprint at {1}; clearing friendly blockers before retry cycle {2}/{3}.",
+								player, activeMcv.Location, conyardTransformRetries, Info.ExpansionDeployMaximumRetries);
 						LogMcvDeployment(activeMcv, false, $"DeployRetryFootprintBlocked{conyardTransformRetries}");
 						return;
 					}
 				}
 
 				var failedCell = targetResourceCenter ?? lastTransformCell.Value;
-				FransBotLog.BotDebug(world,
-					"{0}: expansion deploy-confirm watchdog gives up on ore field {1}: MCV {2} remained undeployed after {3} retry attempt(s). Rejecting this field and immediately selecting another expansion.",
-					player, failedCell, activeMcv, conyardTransformRetries);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: expansion deploy-confirm watchdog gives up on ore field {1}: MCV {2} remained undeployed after {3} retry attempt(s). Rejecting this field and immediately selecting another expansion.",
+						player, failedCell, activeMcv, conyardTransformRetries);
 				LogMcvDeployment(activeMcv, false, "DeployConfirmRetriesExhausted");
 				MarkCurrentFieldFailed();
 				QueueStopOrder(bot, activeMcv);
@@ -10757,11 +11219,14 @@ namespace OpenRA.Mods.Common.Traits
 				GrantBaseBuilderLock();
 			}
 
-			FransBotLog.BotDebug(world,
-				coastalStagingForSeaExpansion
-					? "{0}: coastal staging FACT {1} established at {2}; it will hold this shoreline build radius until SPEN/SYRD and an LST exist, then repack and resume the blocked sea expansion."
-					: "{0}: expansion conyard {1} established at ore field {2}; waiting for its turn on the shared Building queue.",
-				player, activeConyard, targetResourceCenter);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					coastalStagingForSeaExpansion
+						? "{0}: coastal staging FACT {1} established at {2}; it will hold this shoreline build radius until SPEN/SYRD and an LST exist, then repack and resume the blocked sea expansion."
+						: "{0}: expansion conyard {1} established at ore field {2}; waiting for its turn on the shared Building queue.",
+					player, activeConyard, targetResourceCenter);
 		}
 
 		void ManageExpansionConyard(IBot bot)
@@ -10776,9 +11241,12 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				var incidentCenter = targetResourceCenter ?? activeConyard.Location;
 				RememberDangerousExpansionArea(incidentCenter);
-				FransBotLog.BotDebug(world,
-					"{0}: expansion FACT {1} enters the simple MCV RETREAT path after {2} at {3} (risk {4}/{5}, recent-damage risk {6}); repacking first, then the resulting MCV will plain-Move to the nearest Ground regroup point.",
-					player, activeConyard, conyardRisk.RecentlyDamaged ? "recent damage" : "critical risk", activeConyard.Location, conyardRisk.Score, conyardRisk.CriticalThreshold, conyardRisk.RecentDamageRiskScore);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: expansion FACT {1} enters the simple MCV RETREAT path after {2} at {3} (risk {4}/{5}, recent-damage risk {6}); repacking first, then the resulting MCV will plain-Move to the nearest Ground regroup point.",
+						player, activeConyard, conyardRisk.RecentlyDamaged ? "recent damage" : "critical risk", activeConyard.Location, conyardRisk.Score, conyardRisk.CriticalThreshold, conyardRisk.RecentDamageRiskScore);
 				AbortTemporaryExpansion(bot, retreatAfterRepack: true);
 				return;
 			}
@@ -10786,9 +11254,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (!conyardRisk.IsPreferred && world.WorldTick >= nextNoOreStatusLogTick)
 			{
 				nextNoOreStatusLogTick = world.WorldTick + 500;
-				FransBotLog.BotDebug(world,
-					"{0}: RiskModel keeps expansion FACT {1} despite elevated non-critical risk {2}/{3}; tolerance {4}, static threats {5}, recent-damage risk {6}.",
-					player, activeConyard, conyardRisk.Score, conyardRisk.CriticalThreshold, conyardTolerance, conyardRisk.StaticThreatCount, conyardRisk.RecentDamageRiskScore);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: RiskModel keeps expansion FACT {1} despite elevated non-critical risk {2}/{3}; tolerance {4}, static threats {5}, recent-damage risk {6}.",
+						player, activeConyard, conyardRisk.Score, conyardRisk.CriticalThreshold, conyardTolerance, conyardRisk.StaticThreatCount, conyardRisk.RecentDamageRiskScore);
 			}
 
 			if (coastalStagingForSeaExpansion)
@@ -10857,9 +11328,12 @@ namespace OpenRA.Mods.Common.Traits
 				nextCoastalStagingSearchTick = world.WorldTick;
 				coastalStagingNavalNoProgressSinceTick = -1;
 				ReleaseBaseBuilderLock();
-				FransBotLog.BotDebug(world,
-					"{0}: NAVAL SUPPORT coastal staging FACT {1} at {2} is rejected immediately: unified SPEN/SYRD resolver finds no legal naval-production footprint from the current buildable area. Repacking now instead of entering the producer/cancel watchdog loop.",
-					player, activeConyard, activeConyard.Location);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: NAVAL SUPPORT coastal staging FACT {1} at {2} is rejected immediately: unified SPEN/SYRD resolver finds no legal naval-production footprint from the current buildable area. Repacking now instead of entering the producer/cancel watchdog loop.",
+						player, activeConyard, activeConyard.Location);
 				bot.QueueOrder(new Order("DeployTransform", activeConyard, true));
 				return;
 			}
@@ -10896,9 +11370,12 @@ namespace OpenRA.Mods.Common.Traits
 						nextCoastalStagingSearchTick = world.WorldTick;
 						coastalStagingNavalNoProgressSinceTick = -1;
 						ReleaseBaseBuilderLock();
-						FransBotLog.BotDebug(world,
-							"{0}: NAVAL SUPPORT coastal staging watchdog: FACT {1} had no SPEN/SYRD queue/placement progress for {2} WT. Repacking this failed staging cell and retrying another coast without resuming the blocked first-expansion PROC.",
-							player, activeConyard, Info.CoastalStagingNavalProducerTimeoutTicks);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: NAVAL SUPPORT coastal staging watchdog: FACT {1} had no SPEN/SYRD queue/placement progress for {2} WT. Repacking this failed staging cell and retrying another coast without resuming the blocked first-expansion PROC.",
+								player, activeConyard, Info.CoastalStagingNavalProducerTimeoutTicks);
 						bot.QueueOrder(new Order("DeployTransform", activeConyard, true));
 					}
 				}
@@ -10921,9 +11398,12 @@ namespace OpenRA.Mods.Common.Traits
 				stage = ExpansionStage.WaitingForMcv;
 				repackTransformIssuedTick = world.WorldTick;
 				repackTransformRetries = 0;
-				FransBotLog.BotDebug(world,
-					"{0}: COASTAL SUPPORT COMPLETE: proactive staging has a physical SPEN/SYRD and no committed ore ferry. No LST is requested; FACT {1} repacks and normal ore selection resumes.",
-					player, activeConyard);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: COASTAL SUPPORT COMPLETE: proactive staging has a physical SPEN/SYRD and no committed ore ferry. No LST is requested; FACT {1} repacks and normal ore selection resumes.",
+						player, activeConyard);
 				bot.QueueOrder(new Order("DeployTransform", activeConyard, true));
 				return;
 			}
@@ -10944,9 +11424,12 @@ namespace OpenRA.Mods.Common.Traits
 				repackTransformIssuedTick = world.WorldTick;
 				repackTransformRetries = 0;
 				ReleaseBaseBuilderLock();
-				FransBotLog.BotDebug(world,
-					"{0}: COASTAL SUPPORT COMPLETE: same-region SPEN/SYRD is physical before SeaOre commit. FACT {1} repacks immediately to restore PIONEER; any same-region LST queue continues independently and the ore will be re-proved after transform.",
-					player, activeConyard);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: COASTAL SUPPORT COMPLETE: same-region SPEN/SYRD is physical before SeaOre commit. FACT {1} repacks immediately to restore PIONEER; any same-region LST queue continues independently and the ore will be re-proved after transform.",
+						player, activeConyard);
 				bot.QueueOrder(new Order("DeployTransform", activeConyard, true));
 				return;
 			}
@@ -10966,9 +11449,12 @@ namespace OpenRA.Mods.Common.Traits
 			repackTransformIssuedTick = world.WorldTick;
 			repackTransformRetries = 0;
 			ReleaseBaseBuilderLock();
-			FransBotLog.BotDebug(world,
-				"{0}: coastal recovery succeeded for an already-committed ore ferry: naval producer and demand-driven LST {1} exist. That exact LST is pinned across FACT->MCV transform; FACT {2} repacks now.",
-				player, craft, activeConyard);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: coastal recovery succeeded for an already-committed ore ferry: naval producer and demand-driven LST {1} exist. That exact LST is pinned across FACT->MCV transform; FACT {2} repacks now.",
+					player, craft, activeConyard);
 			bot.QueueOrder(new Order("DeployTransform", activeConyard, true));
 		}
 
@@ -11008,17 +11494,23 @@ namespace OpenRA.Mods.Common.Traits
 				.OrderBy(a => (a.Location - activeConyard.Location).LengthSquared)
 				.ThenBy(a => a.ActorID)
 				.FirstOrDefault();
-			FransBotLog.BotDebug(world,
-				"[PIONEER CLAIM] Tick={0} Player={1} Task={2} FACT={3} PROC={4} Objective={5} Action=ClaimConfirmed",
-				world.WorldTick, player, expansionTask.Id, activeConyard.ActorID,
-				claimedRefinery?.ActorID.ToString() ?? refineryType,
-				targetResourceCenter.HasValue ? targetResourceCenter.Value.ToString() : "none");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"[PIONEER CLAIM] Tick={0} Player={1} Task={2} FACT={3} PROC={4} Objective={5} Action=ClaimConfirmed",
+					world.WorldTick, player, expansionTask.Id, activeConyard.ActorID,
+					claimedRefinery?.ActorID.ToString() ?? refineryType,
+					targetResourceCenter.HasValue ? targetResourceCenter.Value.ToString() : "none");
 
 			if (expansionTask.Mode == ExpansionTaskMode.SeaOre)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: committed routine ferry objective {1} is COMPLETE: FACT + {2} are physical. Transport demand is finished; the same task remains owner only through FACT repack/handoff.",
-					player, targetResourceCenter, refineryType);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: committed routine ferry objective {1} is COMPLETE: FACT + {2} are physical. Transport demand is finished; the same task remains owner only through FACT repack/handoff.",
+						player, targetResourceCenter, refineryType);
 			}
 
 			// SECURE decoupling: General never sends this MCV here. If ordinary
@@ -11036,9 +11528,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (PhysicalConstructionYardSlotCount() <= CurrentConstructionYardSlotCeiling())
 				{
 					var established = activeConyard;
-					FransBotLog.BotDebug(world,
-						"{0}: AUTONOMOUS EXPANSION HANDOFF: routine ore objective {1} independently reached militarily secured MineCluster {2} at {3}. FACT {4} + {5} remain physical as one protected SECURE anchor. If this consumes the roaming role, may replace that role without changing economic capacity/high-water. General did not retarget this MCV.",
-						player, targetResourceCenter, secureTargetId, securePoint, established, refineryType);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: AUTONOMOUS EXPANSION HANDOFF: routine ore objective {1} independently reached militarily secured MineCluster {2} at {3}. FACT {4} + {5} remain physical as one protected SECURE anchor. If this consumes the roaming role, may replace that role without changing economic capacity/high-water. General did not retarget this MCV.",
+							player, targetResourceCenter, secureTargetId, securePoint, established, refineryType);
 					activeConyard = null;
 					activeMcv = null;
 					ReturnExpansionTaskToIdle("completed autonomous outpost handed its FACT to the already-secured foothold");
@@ -11046,9 +11541,12 @@ namespace OpenRA.Mods.Common.Traits
 					return;
 				}
 
-				FransBotLog.BotDebug(world,
-					"{0}: autonomous SECURE handoff at MineCluster {1} is deferred because physical FACT+MCV capacity {2} already exceeds current economic ceiling {3}; the existing roaming-role exemption is in use. FACT {4} repacks normally and keeps expansion mobile until genuine capacity growth absorbs that exemption.",
-					player, secureTargetId, PhysicalConstructionYardSlotCount(), CurrentConstructionYardSlotCeiling(), activeConyard);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: autonomous SECURE handoff at MineCluster {1} is deferred because physical FACT+MCV capacity {2} already exceeds current economic ceiling {3}; the existing roaming-role exemption is in use. FACT {4} repacks normally and keeps expansion mobile until genuine capacity growth absorbs that exemption.",
+						player, secureTargetId, PhysicalConstructionYardSlotCount(), CurrentConstructionYardSlotCeiling(), activeConyard);
 			}
 
 			// PERSISTENT PIONEER ROLE: an ordinary completed ore FACT must not strand the
@@ -11069,10 +11567,13 @@ namespace OpenRA.Mods.Common.Traits
 				activeConyard = null;
 				activeMcv = null;
 				ReturnExpansionTaskToIdle("no further acceptable PIONEER ore objective remains; completed FACT becomes a permanent settlement");
-				FransBotLog.BotDebug(world,
-					"[PIONEER SETTLE] Tick={0} Player={1} FACT={2} Objective={3} Reason=NoFurtherClaims Action=RemainPermanent",
-					world.WorldTick, player, settledFact.ActorID,
-					settledObjective.HasValue ? settledObjective.Value.ToString() : settledFact.Location.ToString());
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"[PIONEER SETTLE] Tick={0} Player={1} FACT={2} Objective={3} Reason=NoFurtherClaims Action=RemainPermanent",
+						world.WorldTick, player, settledFact.ActorID,
+						settledObjective.HasValue ? settledObjective.Value.ToString() : settledFact.Location.ToString());
 				return;
 			}
 
@@ -11086,11 +11587,14 @@ namespace OpenRA.Mods.Common.Traits
 				activeMcv = null;
 				ReturnExpansionTaskToIdle("completed ore FACT is absorbed into currently unlocked permanent capacity; restore one physical PIONEER MCV");
 				RequestExpansionMcv(bot);
-				FransBotLog.BotDebug(world,
-					pioneerSuccessorPrequeueActive
-						? "{0}: PERSISTENT PIONEER HANDOFF: completed ore {1} keeps FACT {2} because permanent capacity {3}/{4} can absorb it. Its real successor MCV was already prequeued while the PROC built, so handoff does not wait to begin replacement production."
-						: "{0}: PERSISTENT PIONEER HANDOFF: completed ore {1} keeps FACT {2} because permanent capacity {3}/{4} can absorb it. ExpansionManager immediately pushes a replacement PIONEER MCV inside the normal slot budget.",
-					player, completedObjective, established, permanentEligibleFacts, permanentTarget);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						pioneerSuccessorPrequeueActive
+							? "{0}: PERSISTENT PIONEER HANDOFF: completed ore {1} keeps FACT {2} because permanent capacity {3}/{4} can absorb it. Its real successor MCV was already prequeued while the PROC built, so handoff does not wait to begin replacement production."
+							: "{0}: PERSISTENT PIONEER HANDOFF: completed ore {1} keeps FACT {2} because permanent capacity {3}/{4} can absorb it. ExpansionManager immediately pushes a replacement PIONEER MCV inside the normal slot budget.",
+						player, completedObjective, established, permanentEligibleFacts, permanentTarget);
 				return;
 			}
 
@@ -11098,10 +11602,13 @@ namespace OpenRA.Mods.Common.Traits
 			stage = ExpansionStage.WaitingForMcv;
 			repackTransformIssuedTick = world.WorldTick;
 			repackTransformRetries = 0;
-			FransBotLog.BotDebug(world,
-				"[PIONEER CLAIM] Tick={0} Player={1} FACT={2} Action=RepackForNextClaim NextObjective={3}; completed ore {4} has physical {5}, but FACT capacity {6} exceeds permanent target {7}.",
-				world.WorldTick, player, activeConyard.ActorID, nextClaimObjective.Value,
-				targetResourceCenter, refineryType, permanentEligibleFacts, permanentTarget);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"[PIONEER CLAIM] Tick={0} Player={1} FACT={2} Action=RepackForNextClaim NextObjective={3}; completed ore {4} has physical {5}, but FACT capacity {6} exceeds permanent target {7}.",
+					world.WorldTick, player, activeConyard.ActorID, nextClaimObjective.Value,
+					targetResourceCenter, refineryType, permanentEligibleFacts, permanentTarget);
 			bot.QueueOrder(new Order("DeployTransform", activeConyard, true));
 		}
 
@@ -11143,12 +11650,15 @@ namespace OpenRA.Mods.Common.Traits
 				if (world.WorldTick >= nextNoOreStatusLogTick)
 				{
 					nextNoOreStatusLogTick = world.WorldTick + Info.NoLandExpansionReplanInterval;
-					FransBotLog.BotDebug(world,
-						"{0}: completed expansion FACT {1} remains deployed at {2}; nearest next ore {3}. {4} Recheck WT {5}.",
-						player, activeConyard, activeConyard.Location,
-						nextObjective.HasValue ? nextObjective.Value.ToString() : "none",
-						nextObjective.HasValue ? "Exact PIONEER RECON remains focused there before any farther objective may win." : "No viable uncovered ore exists.",
-						nextLandExpansionPlanningTick);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: completed expansion FACT {1} remains deployed at {2}; nearest next ore {3}. {4} Recheck WT {5}.",
+							player, activeConyard, activeConyard.Location,
+							nextObjective.HasValue ? nextObjective.Value.ToString() : "none",
+							nextObjective.HasValue ? "Exact PIONEER RECON remains focused there before any farther objective may win." : "No viable uncovered ore exists.",
+							nextLandExpansionPlanningTick);
 				}
 				return;
 			}
@@ -11157,9 +11667,12 @@ namespace OpenRA.Mods.Common.Traits
 			stage = ExpansionStage.WaitingForMcv;
 			repackTransformIssuedTick = world.WorldTick;
 			repackTransformRetries = 0;
-			FransBotLog.BotDebug(world,
-				"{0}: completed expansion FACT {1} now has a NEW executable ore objective at {2}; only now does it repack into the roaming MCV. Exact land/sea route selection follows after transform.",
-				player, activeConyard, nextObjective.Value);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: completed expansion FACT {1} now has a NEW executable ore objective at {2}; only now does it repack into the roaming MCV. Exact land/sea route selection follows after transform.",
+					player, activeConyard, nextObjective.Value);
 			bot.QueueOrder(new Order("DeployTransform", activeConyard, true));
 		}
 
@@ -11237,11 +11750,14 @@ namespace OpenRA.Mods.Common.Traits
 			lastBuildingQueueHandoffDiagnostic = signature;
 			var head = current == null ? "NONE" :
 				$"{current.Item}[Started={current.Started},Done={current.Done},Paused={current.Paused},RemainingCost={current.RemainingCost},RemainingTime={current.RemainingTime},RemainingTimeActual={current.RemainingTimeActual}]";
-			FransBotLog.BotDebug(world,
-				"[BUILDING QUEUE HANDOFF] Tick={0} Player={1} Module=MCVExpansion Stage={2} Event={3} Requested={4} QueueActor={5} NativeItems={6} Head={7} RoutineOwner={8}@{9} OwnershipStartTick={10} PlacementIssued={11} PlacementIssuedTick={12} Reason={13} Cash={14}",
-				world.WorldTick, player, stage, eventName, requestedType, queueActorId, nativeItems, head, ownerType, ownerActorId,
-				routineExpansionStructureOwnershipStartedTick, routineExpansionStructurePlacementIssued,
-				routineExpansionStructurePlacementIssuedTick, reason, playerResources?.GetCashAndResources() ?? 0);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"[BUILDING QUEUE HANDOFF] Tick={0} Player={1} Module=MCVExpansion Stage={2} Event={3} Requested={4} QueueActor={5} NativeItems={6} Head={7} RoutineOwner={8}@{9} OwnershipStartTick={10} PlacementIssued={11} PlacementIssuedTick={12} Reason={13} Cash={14}",
+					world.WorldTick, player, stage, eventName, requestedType, queueActorId, nativeItems, head, ownerType, ownerActorId,
+					routineExpansionStructureOwnershipStartedTick, routineExpansionStructurePlacementIssued,
+					routineExpansionStructurePlacementIssuedTick, reason, playerResources?.GetCashAndResources() ?? 0);
 		}
 
 		void BeginRoutineExpansionStructureOwnership(ProductionQueue queue, string buildingType)
@@ -11252,14 +11768,17 @@ namespace OpenRA.Mods.Common.Traits
 			// displacement is logged as an explicit transition for audit.
 			if (routineExpansionStructureQueueActor != null || routineExpansionStructureType != null)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: routine expansion ownership DISPLACED — existing record {1} on actor {2} (placementIssued={3}, age {4} WT) is replaced by {5} on actor {6}.",
-					player,
-					routineExpansionStructureType ?? "NONE",
-					routineExpansionStructureQueueActor?.ActorID.ToString() ?? "none",
-					routineExpansionStructurePlacementIssued,
-					routineExpansionStructureOwnershipStartedTick >= 0 ? world.WorldTick - routineExpansionStructureOwnershipStartedTick : -1,
-					buildingType, queue?.Actor.ActorID.ToString() ?? "none");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: routine expansion ownership DISPLACED — existing record {1} on actor {2} (placementIssued={3}, age {4} WT) is replaced by {5} on actor {6}.",
+						player,
+						routineExpansionStructureType ?? "NONE",
+						routineExpansionStructureQueueActor?.ActorID.ToString() ?? "none",
+						routineExpansionStructurePlacementIssued,
+						routineExpansionStructureOwnershipStartedTick >= 0 ? world.WorldTick - routineExpansionStructureOwnershipStartedTick : -1,
+						buildingType, queue?.Actor.ActorID.ToString() ?? "none");
 			}
 
 			routineExpansionStructureQueueActor = queue?.Actor;
@@ -11325,9 +11844,12 @@ namespace OpenRA.Mods.Common.Traits
 					heldQueueCancels.Track(queue, buildingType, ownedItem,
 						$"RoutineExpansion/{reason}", world.WorldTick);
 					LogBuildingQueueHandoffTransition("CancellationHeldTransferredToRetryTracker", queue, buildingType, $"{reason}/{hold}");
-					FransBotLog.BotDebug(world,
-						"{0}: routine expansion Building-queue handoff cancel of {1} on actor {2} held by placement-cancel guard ({3}); exact item transferred to the serviced held-cancel tracker ({4} live entries), routine ownership slot released after the handoff.",
-						player, buildingType, queueActor.ActorID, hold, heldQueueCancels.Entries.Count);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: routine expansion Building-queue handoff cancel of {1} on actor {2} held by placement-cancel guard ({3}); exact item transferred to the serviced held-cancel tracker ({4} live entries), routine ownership slot released after the handoff.",
+							player, buildingType, queueActor.ActorID, hold, heldQueueCancels.Entries.Count);
 					ClearRoutineExpansionStructureOwnership();
 					return RoutineQueueCancelOutcome.Held;
 				}
@@ -11340,9 +11862,12 @@ namespace OpenRA.Mods.Common.Traits
 					queue, buildingType, reason);
 			}
 
-			FransBotLog.BotDebug(world,
-				"{0}: routine expansion releases exact Building-queue ownership for {1} on actor {2} after {3}; owned item {4}. No unrelated queue item is touched.",
-				player, buildingType, queueActor.ActorID, reason, present ? "cancelled" : "already absent");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: routine expansion releases exact Building-queue ownership for {1} on actor {2} after {3}; owned item {4}. No unrelated queue item is touched.",
+					player, buildingType, queueActor.ActorID, reason, present ? "cancelled" : "already absent");
 			ClearRoutineExpansionStructureOwnership();
 			return RoutineQueueCancelOutcome.Settled;
 		}
@@ -11390,9 +11915,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (since >= 0 && world.WorldTick - since < RoutineExpansionStructureOwnershipTimeoutTicks)
 					return;
 
-				FransBotLog.BotDebug(world,
-					"{0}: routine expansion exact queue ownership for {1} on actor {2} saw no owned queue item/physical structure for {3} WT; releasing stale item ownership while the PROC-only CLAIM lock remains active for a clean retry.",
-					player, buildingType, queue.Actor.ActorID, RoutineExpansionStructureOwnershipTimeoutTicks);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: routine expansion exact queue ownership for {1} on actor {2} saw no owned queue item/physical structure for {3} WT; releasing stale item ownership while the PROC-only CLAIM lock remains active for a clean retry.",
+						player, buildingType, queue.Actor.ActorID, RoutineExpansionStructureOwnershipTimeoutTicks);
 				LogBuildingQueueHandoffTransition("RoutineOwnershipReleasedAbsent", queue, buildingType,
 					"OwnedNativeItemOrPhysicalStructureAbsentAtOwnershipTimeout");
 				ClearRoutineExpansionStructureOwnership();
@@ -11425,8 +11953,11 @@ namespace OpenRA.Mods.Common.Traits
 				BeginRoutineExpansionStructureOwnership(queue, buildingType);
 				LogBuildingQueueHandoffTransition("RoutineOwnershipRecorded", queue, buildingType,
 					"ExactQueueActorAndRequestedTypeRecordedBeforeStartProduction");
-				FransBotLog.BotDebug(world, "{0}: shared Building queue is free; expansion outpost is producing required structure {1} with exact queue ownership on actor {2}.",
-					player, buildingType, queue.Actor.ActorID);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: shared Building queue is free; expansion outpost is producing required structure {1} with exact queue ownership on actor {2}.",
+						player, buildingType, queue.Actor.ActorID);
 				LogBuildingQueueHandoffTransition("StartProductionIntentBuffered", queue, buildingType,
 					"PioneerRoutineExpansionStructure");
 				bot.QueueOrder(Order.StartProduction(queue.Actor, buildingType, 1));
@@ -11474,8 +12005,11 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			placementFailures = 0;
-			FransBotLog.BotDebug(world, "{0}: placing expansion structure {1} at {2} from the shared Building queue; exact queue ownership remains latched until physical placement/abort confirmation.",
-				player, buildingType, location.Value);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: placing expansion structure {1} at {2} from the shared Building queue; exact queue ownership remains latched until physical placement/abort confirmation.",
+					player, buildingType, location.Value);
 			routineExpansionStructurePlacementIssued = true;
 			routineExpansionStructurePlacementIssuedTick = world.WorldTick;
 			LogBuildingQueueHandoffTransition("PlacementIssued", queue, buildingType, $"Location={location.Value}");
@@ -11562,7 +12096,10 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			if (moved > 0)
-				FransBotLog.BotDebug(world, "{0}: moved {1} friendly mobile blocker(s) out of the expansion construction ring around {2}; retaining them on the beachhead perimeter and retrying placement.", player, moved, center);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: moved {1} friendly mobile blocker(s) out of the expansion construction ring around {2}; retaining them on the beachhead perimeter and retrying placement.", player, moved, center);
 
 			return moved > 0;
 		}
@@ -11593,9 +12130,12 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			var tempCancelOutcome = CancelOwnedRoutineExpansionStructureIfQueued(bot, refineryPlacementFailure ? "refinery placement failure" : "temporary expansion abort");
 			if (tempCancelOutcome == RoutineQueueCancelOutcome.Held)
-				FransBotLog.BotDebug(world,
-					"{0}: temporary-expansion abort continues while its Building-queue cancel is held; the exact queued item is now owned by the held-cancel retry tracker.",
-					player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: temporary-expansion abort continues while its Building-queue cancel is held; the exact queued item is now owned by the held-cancel retry tracker.",
+						player);
 			AbortFirstExpansionRefineryAttempt(bot,
 				refineryPlacementFailure ? "refinery placement failure" : retreatAfterRepack ? "FACT RETREAT/repack" : "temporary expansion abort",
 				targetResourceCenter);
@@ -11618,9 +12158,12 @@ namespace OpenRA.Mods.Common.Traits
 				stage = ExpansionStage.WaitingForMcv;
 				repackTransformIssuedTick = world.WorldTick;
 				repackTransformRetries = 0;
-				FransBotLog.BotDebug(world,
-					"{0}: expansion FACT {1} is abandoning the outpost; repack-confirm watchdog armed for {2} WT.",
-					player, activeConyard, Info.ExpansionRepackConfirmTimeoutTicks);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: expansion FACT {1} is abandoning the outpost; repack-confirm watchdog armed for {2} WT.",
+						player, activeConyard, Info.ExpansionRepackConfirmTimeoutTicks);
 				bot.QueueOrder(new Order("DeployTransform", activeConyard, true));
 				return;
 			}
@@ -11687,10 +12230,13 @@ namespace OpenRA.Mods.Common.Traits
 							if (releasedObjective.HasValue && activePioneerObjective.HasValue)
 								AbandonActivePioneerObjective(
 									"coastal support failed bounded proof; same strategic area cools down while PIONEER resumes ordinary duty", activeMcv);
-							FransBotLog.BotDebug(world,
-								"{0}: COASTAL SUPPORT ABORTS after {1} failed physical staging FACTs. PIONEER MCV {2} is released for ordinary expansion; candidate ore {3} shares strategic cooldown instead of keeping one MCV trapped in an infrastructure loop.",
-								player, failedAttempts, activeMcv,
-								releasedObjective.HasValue ? releasedObjective.Value.ToString() : "none");
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: COASTAL SUPPORT ABORTS after {1} failed physical staging FACTs. PIONEER MCV {2} is released for ordinary expansion; candidate ore {3} shares strategic cooldown instead of keeping one MCV trapped in an infrastructure loop.",
+									player, failedAttempts, activeMcv,
+									releasedObjective.HasValue ? releasedObjective.Value.ToString() : "none");
 							return;
 						}
 
@@ -11723,9 +12269,12 @@ namespace OpenRA.Mods.Common.Traits
 							stage = ExpansionStage.WaitingForSeaTransport;
 							seaTransportWaitStartedTick = world.WorldTick;
 							nextSeaPlanningTick = world.WorldTick;
-							FransBotLog.BotDebug(world,
-								"{0}: coastal support FACT repacked into {1}; restoring already-committed routine ferry objective {2}.",
-								player, activeMcv, deferredObjective.Value);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: coastal support FACT repacked into {1}; restoring already-committed routine ferry objective {2}.",
+									player, activeMcv, deferredObjective.Value);
 						}
 						else
 						{
@@ -11736,18 +12285,24 @@ namespace OpenRA.Mods.Common.Traits
 								"coastal support completed; retry the same nearest sea candidate now that naval infrastructure/LST supply exists");
 							nextLandExpansionPlanningTick = world.WorldTick;
 							nextSeaPlanningTick = world.WorldTick;
-							FransBotLog.BotDebug(world,
-								"{0}: COASTAL SUPPORT COMPLETE: FACT repacked into PIONEER MCV {1}; candidate ore {2} was never committed. Planner rechecks exact physical/queued LST supply now before any SeaOre ExpansionTask may start.",
-								player, activeMcv, candidateObjective);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: COASTAL SUPPORT COMPLETE: FACT repacked into PIONEER MCV {1}; candidate ore {2} was never committed. Planner rechecks exact physical/queued LST supply now before any SeaOre ExpansionTask may start.",
+									player, activeMcv, candidateObjective);
 						}
 					}
 					else
 					{
 						ReturnExpansionTaskToIdle("proactive coastal naval bootstrap completed without a deferred ore objective");
 						nextLandExpansionPlanningTick = world.WorldTick;
-						FransBotLog.BotDebug(world,
-							"{0}: coastal support FACT repacked into PIONEER MCV {1}; naval access now exists and ordinary expansion selection resumes.",
-							player, activeMcv);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: coastal support FACT repacked into PIONEER MCV {1}; naval access now exists and ordinary expansion selection resumes.",
+								player, activeMcv);
 					}
 
 					return;
@@ -11793,9 +12348,12 @@ namespace OpenRA.Mods.Common.Traits
 							if (!CommitLandOreTask(bot, activeMcv, mobile, localChoice.Value,
 								"refinery-placement recovery selected the next local executable ore"))
 								return;
-							FransBotLog.BotDebug(world,
-								"{0}: refinery-placement recovery after failed site {1} found scout-cleared local land ore {2}, deploy {3}; repacked MCV {4} stays on this reachable landmass.",
-								player, failedRefinerySite, targetResourceCenter.Value, targetDeployCell.Value, activeMcv);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: refinery-placement recovery after failed site {1} found scout-cleared local land ore {2}, deploy {3}; repacked MCV {4} stays on this reachable landmass.",
+									player, failedRefinerySite, targetResourceCenter.Value, targetDeployCell.Value, activeMcv);
 							return;
 						}
 
@@ -11818,16 +12376,22 @@ namespace OpenRA.Mods.Common.Traits
 
 						if (recoverySeaTarget.HasValue && TryBeginSeaExpansion(bot, activeMcv, mobile, recoverySeaTarget.Value))
 						{
-							FransBotLog.BotDebug(world,
-								"{0}: refinery-placement recovery found no bounded local site after {1}; repacked MCV {2} returns directly to sea/LST planning instead of a global land retry.",
-								player, failedRefinerySite, activeMcv);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: refinery-placement recovery found no bounded local site after {1}; repacked MCV {2} returns directly to sea/LST planning instead of a global land retry.",
+									player, failedRefinerySite, activeMcv);
 							return;
 						}
 
 						nextSeaPlanningTick = world.WorldTick + Info.SeaPlanningInterval;
-						FransBotLog.BotDebug(world,
-							"{0}: refinery-placement recovery found no bounded local or current sea target after {1}; MCV {2} waits until WT {3} before another full land plan; any never-observed chosen objective will go through RECON first.",
-							player, failedRefinerySite, activeMcv, nextLandExpansionPlanningTick);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: refinery-placement recovery found no bounded local or current sea target after {1}; MCV {2} waits until WT {3} before another full land plan; any never-observed chosen objective will go through RECON first.",
+								player, failedRefinerySite, activeMcv, nextLandExpansionPlanningTick);
 					}
 					stage = ExpansionStage.Idle;
 					return;
@@ -11835,16 +12399,22 @@ namespace OpenRA.Mods.Common.Traits
 
 				ReturnExpansionTaskToIdle("completed expansion FACT repacked; the physical PIONEER MCV role is restored");
 				nextLandExpansionPlanningTick = world.WorldTick;
-				FransBotLog.BotDebug(world,
-					"{0}: completed expansion FACT has repacked into physical PIONEER MCV {1}; it may remain mobile while RECON/SECURE prepares the next objective instead of being trapped as an idle outpost.",
-					player, activeMcv);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: completed expansion FACT has repacked into physical PIONEER MCV {1}; it may remain mobile while RECON/SECURE prepares the next objective instead of being trapped as an idle outpost.",
+						player, activeMcv);
 				return;
 			}
 
 			if (activeConyard == null || !activeConyard.IsInWorld || activeConyard.IsDead)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: expansion repack state lost its FACT without producing a nearby MCV; clearing the stale state instead of waiting forever.", player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: expansion repack state lost its FACT without producing a nearby MCV; clearing the stale state instead of waiting forever.", player);
 				mcvRetreatAfterRepackPending = false;
 				refineryPlacementRecoveryPending = false;
 				refineryPlacementFailedSite = null;
@@ -11867,9 +12437,12 @@ namespace OpenRA.Mods.Common.Traits
 				repackTransformRetries++;
 				repackTransformIssuedTick = world.WorldTick;
 				QueueStopOrder(bot, activeConyard);
-				FransBotLog.BotDebug(world,
-					"{0}: expansion FACT {1} is still deployed after repack request; repack-confirm watchdog retry {2}/{3}.",
-					player, activeConyard, repackTransformRetries, Info.ExpansionRepackMaximumRetries);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: expansion FACT {1} is still deployed after repack request; repack-confirm watchdog retry {2}/{3}.",
+						player, activeConyard, repackTransformRetries, Info.ExpansionRepackMaximumRetries);
 				bot.QueueOrder(new Order("DeployTransform", activeConyard, true));
 				return;
 			}
@@ -11877,9 +12450,12 @@ namespace OpenRA.Mods.Common.Traits
 			// Do not deadlock the entire expansion manager on a FACT that refuses to transform.
 			// Leaving it deployed is useful construction capacity; a reserve/new MCV can continue.
 			var stubborn = activeConyard;
-			FransBotLog.BotDebug(world,
-				"{0}: expansion repack-confirm watchdog exhausted {1} retries for FACT {2}; leaving it deployed as useful construction capacity and releasing the expansion chain for a reserve/new MCV.",
-				player, Info.ExpansionRepackMaximumRetries, stubborn);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: expansion repack-confirm watchdog exhausted {1} retries for FACT {2}; leaving it deployed as useful construction capacity and releasing the expansion chain for a reserve/new MCV.",
+					player, Info.ExpansionRepackMaximumRetries, stubborn);
 			mcvRetreatAfterRepackPending = false;
 			refineryPlacementRecoveryPending = false;
 			refineryPlacementFailedSite = null;
@@ -11946,8 +12522,11 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			var destinationRisk = GetMcvRisk(mcv, destination, CurrentMcvRiskTolerance);
-			FransBotLog.BotDebug(world, "{0}: unified RiskModel routes expansion MCV {1} toward {2}; destination risk {3} (preferred <= {4}, critical {5}).",
-				player, mcv, destination, destinationRisk.Score, destinationRisk.PreferredThreshold, destinationRisk.CriticalThreshold);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: unified RiskModel routes expansion MCV {1} toward {2}; destination risk {3} (preferred <= {4}, critical {5}).",
+					player, mcv, destination, destinationRisk.Score, destinationRisk.PreferredThreshold, destinationRisk.CriticalThreshold);
 			if (!TryFindRiskAwarePathToCell(mcv, mobile, destination, out var initialPath))
 			{
 				LogMcvWaitingState(mcv, "RiskAwareMoveOrderNoExecutablePath");
@@ -12011,9 +12590,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (scoutedExpansionAreas.Add(center) && hadReconHold)
 				{
 					var role = alternatePioneerObjective.HasValue && center == alternatePioneerObjective.Value ? "ALTERNATE" : "PRIMARY";
-					FransBotLog.BotDebug(world,
-						"{0}: DUAL PIONEER {1} RECON CLEAR at ore {2}: a scout legitimately revealed the exact objective. This fair scout memory remains usable after fog returns unless local failure/SECURE state later blocks it.",
-						player, role, center);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: DUAL PIONEER {1} RECON CLEAR at ore {2}: a scout legitimately revealed the exact objective. This fair scout memory remains usable after fog returns unless local failure/SECURE state later blocks it.",
+							player, role, center);
 				}
 
 				if (hadReconHold)
@@ -12106,10 +12688,13 @@ namespace OpenRA.Mods.Common.Traits
 
 			ClearSecureRequirementNear(center);
 			reconRequiredExpansionAreas.Add(center);
-			FransBotLog.BotDebug(world,
-				"{0}: DUAL PIONEER {1} ore {2} RECON REQUIRED: {3}; score {4} (structures {5}, mobile {6}, control {7}, intel age {8}). PRIMARY and ALTERNATE may scout in parallel, but only PRIMARY may publish expansion-unblock SECURE.",
-				player, role, center, reason ?? "territory uncertainty", exposure.Score, exposure.StructureScore,
-				exposure.MobileScore, exposure.ControlScore, exposure.IntelAgeTicks);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: DUAL PIONEER {1} ore {2} RECON REQUIRED: {3}; score {4} (structures {5}, mobile {6}, control {7}, intel age {8}). PRIMARY and ALTERNATE may scout in parallel, but only PRIMARY may publish expansion-unblock SECURE.",
+					player, role, center, reason ?? "territory uncertainty", exposure.Score, exposure.StructureScore,
+					exposure.MobileScore, exposure.ControlScore, exposure.IntelAgeTicks);
 		}
 
 		void ClearPioneerObjectiveProofEvidence(CPos center)
@@ -12135,14 +12720,20 @@ namespace OpenRA.Mods.Common.Traits
 				ClearReconRequirementNear(previous);
 				ClearSecureRequirementNear(previous);
 				ClearPioneerObjectiveProofEvidence(previous);
-				FransBotLog.BotDebug(world,
-					"{0}: DUAL PIONEER PRIMARY handoff {1} -> {2}; stale strategic state for the replaced PRIMARY is removed. {3}",
-					player, previous, center, reason ?? "nearest viable objective changed");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: DUAL PIONEER PRIMARY handoff {1} -> {2}; stale strategic state for the replaced PRIMARY is removed. {3}",
+						player, previous, center, reason ?? "nearest viable objective changed");
 			}
 			else
-				FransBotLog.BotDebug(world,
-					"{0}: DUAL PIONEER PRIMARY selects ore {1}. A second ALTERNATE ore may be scout-validated in parallel, while SECURE remains PRIMARY-only. {2}",
-					player, center, reason ?? "nearest viable objective");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: DUAL PIONEER PRIMARY selects ore {1}. A second ALTERNATE ore may be scout-validated in parallel, while SECURE remains PRIMARY-only. {2}",
+						player, center, reason ?? "nearest viable objective");
 
 			pioneerCompletedSeaProofs.Remove(center);
 			activePioneerObjective = center;
@@ -12169,9 +12760,12 @@ namespace OpenRA.Mods.Common.Traits
 			alternatePioneerObjectiveStartedTick = world.WorldTick;
 			ClearSecureRequirementNear(center);
 
-			FransBotLog.BotDebug(world,
-				"{0}: DUAL PIONEER ALTERNATE selects ore {1}; it may receive exact RECON now, but cannot create +5000 expansion SECURE pressure until promoted to PRIMARY. {2}",
-				player, center, reason ?? "nearest backup objective");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: DUAL PIONEER ALTERNATE selects ore {1}; it may receive exact RECON now, but cannot create +5000 expansion SECURE pressure until promoted to PRIMARY. {2}",
+					player, center, reason ?? "nearest backup objective");
 
 			if (!IsExpansionGroundSecured(center) && !HasPioneerScoutClearance(center))
 			{
@@ -12200,9 +12794,12 @@ namespace OpenRA.Mods.Common.Traits
 
 			alternatePioneerObjective = null;
 			alternatePioneerObjectiveStartedTick = -1;
-			FransBotLog.BotDebug(world,
-				"{0}: DUAL PIONEER drops ALTERNATE ore {1}: {2}.",
-				player, cleared, reason ?? "alternate no longer useful");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: DUAL PIONEER drops ALTERNATE ore {1}: {2}.",
+					player, cleared, reason ?? "alternate no longer useful");
 		}
 
 		void PromoteAlternatePioneerObjective(string reason, bool retainOldPrimaryAsAlternate)
@@ -12228,11 +12825,14 @@ namespace OpenRA.Mods.Common.Traits
 				alternatePioneerObjectiveStartedTick = previousPrimaryStartedTick >= 0 ? previousPrimaryStartedTick : world.WorldTick;
 			}
 
-			FransBotLog.BotDebug(world,
-				"{0}: DUAL PIONEER promotes ALTERNATE ore {1} to PRIMARY{2}: {3}.",
-				player, promoted,
-				alternatePioneerObjective.HasValue ? $"; previous PRIMARY {alternatePioneerObjective.Value} remains as the backup" : "",
-				reason ?? "alternate became the better executable choice");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: DUAL PIONEER promotes ALTERNATE ore {1} to PRIMARY{2}: {3}.",
+					player, promoted,
+					alternatePioneerObjective.HasValue ? $"; previous PRIMARY {alternatePioneerObjective.Value} remains as the backup" : "",
+					reason ?? "alternate became the better executable choice");
 		}
 
 		bool IsPioneerPathEvidenceCurrent(Actor source, Mobile mobile, CPos currentMcvCell,
@@ -12951,7 +13551,8 @@ namespace OpenRA.Mods.Common.Traits
 				var seaLanding = perf.SeaLandingPerf;
 				var targetCount = land?.LastNativeTargetCount ?? 0;
 				var targetHash = targetCount > 0 ? $"{land.LastNativeTargetHash:X8}" : "none";
-				OpenRA.Log.Write("debug",
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					OpenRA.Log.Write("debug",
 					$"[MCV PIONEER PROOF][WT {world.WorldTick}] caller={perf.Caller} " +
 					$"mcv={source.ActorID}/{source.Info.Name}/{mobile.ToCell} " +
 					$"primary={(activePioneerObjective.HasValue ? activePioneerObjective.Value.ToString() : "none")} " +
@@ -13702,9 +14303,12 @@ namespace OpenRA.Mods.Common.Traits
 			activePioneerObjectiveStartedTick = -1;
 			alternatePioneerObjective = null;
 			alternatePioneerObjectiveStartedTick = -1;
-			FransBotLog.BotDebug(world,
-				"{0}: DUAL PIONEER pre-commit pair releases ownership after PRIMARY {1}: {2}.",
-				player, completed.HasValue ? completed.Value.ToString() : "none", reason ?? "objective committed or completed");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: DUAL PIONEER pre-commit pair releases ownership after PRIMARY {1}: {2}.",
+					player, completed.HasValue ? completed.Value.ToString() : "none", reason ?? "objective committed or completed");
 		}
 
 		void AbandonActivePioneerObjective(string reason, Actor executionSource = null)
@@ -13741,9 +14345,12 @@ namespace OpenRA.Mods.Common.Traits
 					var rejectedUntil = world.WorldTick + Info.PioneerObjectiveAbandonCooldownTicks;
 					if (!failedExpansionAreasUntil.TryGetValue(rejected, out var rejectedExisting) || rejectedExisting < rejectedUntil)
 						failedExpansionAreasUntil[rejected] = rejectedUntil;
-					FransBotLog.BotDebug(world,
-						"{0}: DUAL PIONEER refuses to promote scout-cleared ALTERNATE ore {1}: exact bounded land/sea MCV execution proof failed. Backup cools down through WT {2} instead of becoming another immediate PRIMARY route-fail.",
-						player, rejected, rejectedUntil);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: DUAL PIONEER refuses to promote scout-cleared ALTERNATE ore {1}: exact bounded land/sea MCV execution proof failed. Backup cools down through WT {2} instead of becoming another immediate PRIMARY route-fail.",
+							player, rejected, rejectedUntil);
 					promoted = null;
 				}
 			}
@@ -13759,12 +14366,15 @@ namespace OpenRA.Mods.Common.Traits
 				alternatePioneerObjectiveStartedTick = world.WorldTick;
 			}
 
-			FransBotLog.BotDebug(world,
-				promoted.HasValue
-					? "{0}: DUAL PIONEER ABANDONS PRIMARY ore {1} through WT {2}: {3}. Prepared ALTERNATE {4} is promoted immediately; no stale SECURE bonus survives."
-					: "{0}: DUAL PIONEER ABANDONS PRIMARY ore {1} through WT {2}: {3}. No physically-approved prepared alternate remains; planner may select a fresh pair immediately.",
-				player, abandoned, until, reason ?? "objective no longer suitable for expansion",
-				promoted.HasValue ? promoted.Value.ToString() : "");
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					promoted.HasValue
+						? "{0}: DUAL PIONEER ABANDONS PRIMARY ore {1} through WT {2}: {3}. Prepared ALTERNATE {4} is promoted immediately; no stale SECURE bonus survives."
+						: "{0}: DUAL PIONEER ABANDONS PRIMARY ore {1} through WT {2}: {3}. No physically-approved prepared alternate remains; planner may select a fresh pair immediately.",
+					player, abandoned, until, reason ?? "objective no longer suitable for expansion",
+					promoted.HasValue ? promoted.Value.ToString() : "");
 		}
 
 		bool IsPioneerHostileCore(FransExpansionExposureAssessment exposure) =>
@@ -13828,18 +14438,24 @@ namespace OpenRA.Mods.Common.Traits
 
 			if (exposure.Level == FransExpansionExposureLevel.Contested)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: DUAL PIONEER PRIMARY ore {1} keeps SECURE REQUIRED after {2} domain CLEAR WT {3}: fresh fair-intel exposure is still contested, score {4} (structures {5}, mobile {6}, control {7}).",
-					player, center, commander, clearWorldTick, exposure.Score, exposure.StructureScore, exposure.MobileScore, exposure.ControlScore);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: DUAL PIONEER PRIMARY ore {1} keeps SECURE REQUIRED after {2} domain CLEAR WT {3}: fresh fair-intel exposure is still contested, score {4} (structures {5}, mobile {6}, control {7}).",
+						player, center, commander, clearWorldTick, exposure.Score, exposure.StructureScore, exposure.MobileScore, exposure.ControlScore);
 				return false;
 			}
 
 			ClearSecureRequirementNear(center);
 			ClearReconRequirementNear(center);
 			scoutedExpansionAreas.Add(center);
-			FransBotLog.BotDebug(world,
-				"{0}: DUAL PIONEER PRIMARY ore {1} accepts {2} domain CLEAR WT {3} after fresh fair-intel exposure recheck: area is no longer contested (score {4}). SECURE_REQUIRED closes without inventing a Ground Anchor; exact MCV feasibility must still pass normally.",
-				player, center, commander, clearWorldTick, exposure.Score);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: DUAL PIONEER PRIMARY ore {1} accepts {2} domain CLEAR WT {3} after fresh fair-intel exposure recheck: area is no longer contested (score {4}). SECURE_REQUIRED closes without inventing a Ground Anchor; exact MCV feasibility must still pass normally.",
+					player, center, commander, clearWorldTick, exposure.Score);
 			return true;
 		}
 
@@ -13916,9 +14532,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (!secureRequiredExpansionAreas.Add(center))
 				return;
 
-			FransBotLog.BotDebug(world,
-				"{0}: DUAL PIONEER PRIMARY ore {1} SECURE REQUIRED after {2}. This remains the ONLY expansion-unblock SECURE objective; ALTERNATE may scout but cannot publish a second +5000 invasion.",
-				player, center, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: DUAL PIONEER PRIMARY ore {1} SECURE REQUIRED after {2}. This remains the ONLY expansion-unblock SECURE objective; ALTERNATE may scout but cannot publish a second +5000 invasion.",
+					player, center, reason);
 		}
 
 		bool IsFieldTemporarilyFailed(CPos center)
@@ -13947,9 +14566,12 @@ namespace OpenRA.Mods.Common.Traits
 			var until = world.WorldTick + Info.ExpansionTargetFailureCooldownTicks;
 			if (!failedExpansionAreasUntil.TryGetValue(center, out var existing) || existing < until)
 				failedExpansionAreasUntil[center] = until;
-			FransBotLog.BotDebug(world,
-				"{0}: expansion objective area {1} enters {2}-cell failure cooldown until WT {3} after {4}; nearby MineClusters are temporarily excluded from MCV target selection.",
-				player, center, Info.ExpansionTargetFailureRadius, until, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: expansion objective area {1} enters {2}-cell failure cooldown until WT {3} after {4}; nearby MineClusters are temporarily excluded from MCV target selection.",
+					player, center, Info.ExpansionTargetFailureRadius, until, reason);
 		}
 
 		void MarkExpansionAreaCooldown(CPos center, int delay, string reason)
@@ -13960,9 +14582,12 @@ namespace OpenRA.Mods.Common.Traits
 			var until = world.WorldTick + delay;
 			if (!failedExpansionAreasUntil.TryGetValue(center, out var existing) || existing < until)
 				failedExpansionAreasUntil[center] = until;
-			FransBotLog.BotDebug(world,
-				"{0}: PIONEER objective area {1} enters strategic {2}-cell cooldown until WT {3} after {4}. Nearby MineCluster coordinates share the same retry memory, so one physical field cannot bypass the watchdog by shifting one cell.",
-				player, center, Info.ExpansionTargetFailureRadius, until, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: PIONEER objective area {1} enters strategic {2}-cell cooldown until WT {3} after {4}. Nearby MineCluster coordinates share the same retry memory, so one physical field cannot bypass the watchdog by shifting one cell.",
+					player, center, Info.ExpansionTargetFailureRadius, until, reason);
 		}
 
 		void MarkCurrentFieldFailed()
@@ -13981,9 +14606,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (!failedRefinerySitesUntil.TryGetValue(center, out var existing) || existing < until)
 				failedRefinerySitesUntil[center] = until;
 
-			FransBotLog.BotDebug(world,
-				"{0}: refinery placement exhausted {1} attempts at ore site {2}; blacklisting the surrounding {3}-cell area until WT {4} before repack/local recovery.",
-				player, Info.MaximumPlacementFailures, center, Info.FailedRefinerySiteRadius, until);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: refinery placement exhausted {1} attempts at ore site {2}; blacklisting the surrounding {3}-cell area until WT {4} before repack/local recovery.",
+					player, Info.MaximumPlacementFailures, center, Info.FailedRefinerySiteRadius, until);
 		}
 
 		void CleanupFailedFields()
@@ -14044,18 +14672,24 @@ namespace OpenRA.Mods.Common.Traits
 			var lostCell = activeMcvLastKnownCell;
 			var lostSeenTick = activeMcvLastSeenTick;
 
-			FransBotLog.BotDebug(world,
-				"{0}: ACTIVE MCV LOSS detected for {1} during {2}; stage {3}, last known cell {4} at WT {5}, target field {6}, deploy {7}. Clearing actor-owned expansion state before any reserve MCV may be adopted.",
-				player, lost, context, lostStage, lostCell, lostSeenTick, lostField, lostDeploy);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: ACTIVE MCV LOSS detected for {1} during {2}; stage {3}, last known cell {4} at WT {5}, target field {6}, deploy {7}. Clearing actor-owned expansion state before any reserve MCV may be adopted.",
+					player, lost, context, lostStage, lostCell, lostSeenTick, lostField, lostDeploy);
 			if (lostField.HasValue)
 				MarkExpansionAreaFailed(lostField.Value, $"active MCV loss during {context}");
 
 			// A replacement MCV must never inherit the dead actor's target, transform watchdog,
 			// retreat state, route timers, refinery-recovery state, LST ownership or queue ownership.
 			if (CancelOwnedRoutineExpansionStructureIfQueued(bot, $"active MCV loss during {context}") == RoutineQueueCancelOutcome.Held)
-				FransBotLog.BotDebug(world,
-					"{0}: active-MCV-loss teardown continues while its Building-queue cancel is held; the exact queued item is now owned by the held-cancel retry tracker.",
-					player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: active-MCV-loss teardown continues while its Building-queue cancel is held; the exact queued item is now owned by the held-cancel retry tracker.",
+						player);
 			AbortFirstExpansionRefineryAttempt(bot, $"active MCV loss during {context}", lostField ?? lostDeploy);
 			ResetMcvRetreat();
 			mcvRetreatAfterRepackPending = false;

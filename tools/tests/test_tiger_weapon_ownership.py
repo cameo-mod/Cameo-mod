@@ -27,7 +27,7 @@ def ordered(node):
 class TigerOwnershipTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.before = json.loads((ROOT/'tools/tests/fixtures/tiger_owned_weapons_20260910.json').read_text(encoding='utf-8'))
+        cls.before = json.loads((ROOT/'tools/tests/fixtures/tiger_owned_weapons_20260910_build2_l3.json').read_text(encoding='utf-8'))
         cls.rules = WithoutUnifiedBalance(ROOT)
 
     def test_four_definitions_have_three_canonical_parents_and_no_local_effect(self):

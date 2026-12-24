@@ -150,8 +150,9 @@ namespace OpenRA.Mods.CA.Traits
 				long cheapestCost = long.MaxValue;
 				foreach (var b in pq.BuildableItems())
 				{
-					var cost = b.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
-					if (cost <= budget && cost < cheapestCost)
+					var cost = baseBuilder.CashReserveRemovalOn ? baseBuilder.ProductionCost(pq, b) : b.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+					var affordable = baseBuilder.CashReserveRemovalOn ? CashLedger.AdmitWithoutSaving(pq, b, bank, cost) : cost <= budget;
+					if (affordable && cost < cheapestCost)
 					{
 						cheapest = b;
 						cheapestCost = cost;

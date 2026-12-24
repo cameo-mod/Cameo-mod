@@ -113,6 +113,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!CrawlTeamGoalClaimOn || candidates.Length == 0)
 				return candidates;
 
+			if (CrawlGoalBoardOn)
+				return WithoutAllyGoalsOnBoard(TeamClaims(), candidates);
+
 			var registry = ExpansionClaims;
 			if (registry.GoalClaims.Count == 0 && registry.ServedGoalClaims.Count == 0)
 				return candidates;
@@ -149,6 +152,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			if (!CrawlTeamGoalClaimOn)
 				return false;
+
+			if (CrawlGoalBoardOn)
+				return TeamGoalTakenOnBoard(TeamClaims(), goalIndex);
 
 			var registry = ExpansionClaims;
 			if (registry.GoalClaims.Count == 0 && registry.ServedGoalClaims.Count == 0)
@@ -359,6 +365,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					teamGoalOlderAllySites = null;
 				}
 
+				return;
+			}
+
+			if (CrawlGoalBoardOn)
+			{
+				SyncCrawlGoalOnBoard(TeamClaims());
 				return;
 			}
 

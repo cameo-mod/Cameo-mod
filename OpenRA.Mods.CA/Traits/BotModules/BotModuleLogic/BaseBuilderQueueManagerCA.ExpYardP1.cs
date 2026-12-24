@@ -113,11 +113,15 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				// No random draw: the most valuable producible refinery type (one per faction in practice).
 				refinery = GetProducibleBuilding(baseBuilder.Info.RefineryTypes, queue.BuildableItems(), ValuedCost);
-				engineAdmits = refinery != null && queue.CanQueue(refinery, out _, out _);
+				engineAdmits = refinery != null && queue.CanQueue(refinery, out _, out _)
+					&& (!baseBuilder.CashReserveRemovalOn || CashLedger.AdmitWithoutSaving(queue, refinery, CashLedger.Bank(playerResources), baseBuilder.ProductionCost(queue, refinery)));
 			}
 
 			var want = new ExpYardP1RefineryCA.Want(true, true, refineryQueued, prebuilt, guarded, refinery != null, engineAdmits);
 			if (!ExpYardP1RefineryCA.Wants(want))
+				return false;
+
+			if (!baseBuilder.HardFloorAllows(queue, refinery, allowRefineryRecovery: false))
 				return false;
 
 			var verdict = ExpYardP1Verdict(queue, refinery, yardId, yardCell, law);
@@ -133,6 +137,10 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 			}
 
+			var enforceFloor = baseBuilder.HardFloorActive;
+			if (enforceFloor && !AdmitPlanned(bot, queue, refinery))
+				return false;
+
 			cashClock.Reset(queue.Actor.ActorID);
 			p1StartTick[yardId] = now;
 			if (p1StartTick.Count > 64)
@@ -141,7 +149,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			law.RefineryHandoffBlocked(yardId, "picked_in_queue"); // the shared queue's pin: the item is placed for the yard it was started for
 			law.RefineryPickOffered();
-			AdmitPlanned(bot, queue, refinery);
+			if (!enforceFloor)
+				AdmitPlanned(bot, queue, refinery);
 			ExpRefQueuedObserved(queue, yardId, refinery, verdict);
 			return !ExpYardP1RefineryCA.OtherStartAllowed(step);
 		}
@@ -227,8 +236,16 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				var isOwn = a.Owner == player;
-				var isAlly = !isOwn && player.IsAlliedWith(a.Owner);
+				var isAlly = !isOwn && BotTeam.SameTeam(player, a.Owner);
 				var isEnemy = !isOwn && !isAlly && player.RelationshipWith(a.Owner) == PlayerRelationship.Enemy;
+				if (ClearPlanOn)
+				{
+					// CLEAR-PLAN 1b part 2a (N3): one occupant classifier; differs from the copy above only for non-combatant owners (listed in the commit message)
+					var relation = PlanCellOccupant.Of(player, a);
+					isOwn = relation == PlanCellOccupant.Relation.Own;
+					isAlly = relation == PlanCellOccupant.Relation.Ally;
+					isEnemy = relation == PlanCellOccupant.Relation.Enemy;
+				}
 				switch (ExpYardP1RefineryCA.SideOf(isOwn, isAlly, isEnemy, isEnemy && a.CanBeViewedByPlayer(player)))
 				{
 					case ExpYardP1RefineryCA.Side.Friendly:
@@ -351,7 +368,7 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// exp_ref_pick_dropped{cause} (regression row): the staged planner's feasibility refused an S2/S7 refinery candidate. The cause is classified without
-		// re-running the gates that write their own rows (no-space ban, BuildingDelays, power): those three share one cause.
+		// re-running the gates that write their own rows: no_space, delay and power are read from the last test the feasibility walk noted (REFINERY-FIRST-01).
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void ExpRefPickDroppedObserved(ProductionQueue queue, HashSet<string> buildableNames, BaseBuildSnapshot s, BaseBuildCandidate c, int cashCost)
 		{
@@ -376,7 +393,7 @@ namespace OpenRA.Mods.CA.Traits
 			else if (baseBuilder.ExpansionPrebuildEnabled && baseBuilder.DemandForQueuedItem(c.Name, queue.Actor) != null)
 				cause = "demand_bound";
 			else
-				cause = "space_delay_or_power";
+				cause = RefineryFirstCA.DropCause(failedTests.GetValueOrDefault(c.Name));
 
 			var law = baseBuilder.RefineryLawProvider();
 			var line = expRefDroppedLog.Note(world.WorldTick, "base_builder", Array.IndexOf(world.Players, player), c.Stage + ":" + cause);

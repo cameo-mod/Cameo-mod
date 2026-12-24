@@ -86,6 +86,7 @@ Player:
 			asianalliance_chaostower: 10
 			asianalliance_plasmacannon: 10
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			asianalliance_mobileconstructionvehicle: 5000
 		UnitIntervals:

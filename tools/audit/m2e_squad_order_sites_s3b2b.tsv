@@ -1,0 +1,6 @@
+# M2-e S3b-2b successor to tools/audit/m2e_squad_order_sites_s3b2.tsv (not an edit of it). Base: codemonkey/m2e-s3b2b-release-defenders-01 on fc87f227 (merge of integration/playtest-20261219-01 72c17ad8 with 31a7f533).
+# Line numbers are at fc87f227. The rows not listed here keep their S3b-2 class and reason.
+# site	op	subject	enclosing	class	why	S3b-2b change
+SquadManagerBotModuleCA.cs (ReleaseDefenders loop)	remove	protectSq.Units (guerrilla, harass, fire support)	ReleaseDefenders	M	a transfer to another squad: it was added to the new squad with no remove first, then cleared with the protectSq list	converted: one SquadLeaseDoor.Move per transfer, RemoveFromSquad(protectSq, u, keepLease: false) then the add inside the move (lease stands, no drop and re-claim)
+SquadManagerBotModuleCA.cs (ReleaseDefenders loop, pool branch)	remove	protectSq.Units (to the pool)	ReleaseDefenders	M	a unit that goes to the pool leaves protectSq with the drain keep	converted: RemoveFromSquad(protectSq, u, keepLease: true) after the pool add, before the ledger line
+SquadManagerBotModuleCA.cs (ReleaseDefenders, protectSq.Units.Clear)	clear	protectSq.Units (leftovers)	ReleaseDefenders	exempt	units the loop skipped (not orderable) are still cleared, unchanged	unchanged

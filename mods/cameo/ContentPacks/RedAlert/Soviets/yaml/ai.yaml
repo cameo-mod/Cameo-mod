@@ -102,6 +102,7 @@ Player:
 			ra1_soviets_teslacoil: 15
 			ra1_soviets_samsite: 10
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			ra1_soviets_mobileconstructionvehicle: 5000
 			ra1_soviets_nukedemotruck: 7500
@@ -127,7 +128,7 @@ Player:
 			ra1_soviets_gorynychtank: 1
 			ra1_soviets_stalinfist: 1
 			ra1_soviets_flaktruck: 3
-			ra1_soviets_v1rockettruck: 1
+			ra1_soviets_katyusha: 1
 			ra1_soviets_v2rocketlauncher: 1
 			ra1_soviets_migattackbomber: 1
 			ra1_soviets_yakscoutplane: 1
@@ -178,7 +179,7 @@ Player:
 			ra1_soviets_promotion_gatlingtank: 1
 			ra1_soviets_promotion_superspyplane: 1
 			ra1_soviets_promotion_mammothtanktargetingcomputer: 1
-			ra1_soviets_promotion_monstertank: 1
+			ra1_soviets_promotion_madtank: 1
 			ra1_soviets_promotion_parabombslevel2: 1
 			ra1_soviets_promotion_hurricanerocketpods: 1
 			ra1_soviets_promotion_parabombslevel3: 1

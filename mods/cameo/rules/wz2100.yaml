@@ -3577,6 +3577,7 @@ psc2100chopshop2:
 		InitialStance: AttackAnything
 	AutoTargetPriority@DEFAULT:
 		ValidTargets: Structure
+		InvalidTargets: wall
 ^2100Bombard:
 	Inherits: ^2100VEHICLEFRONTAL
 	Inherits@@EXPERIENCE: ^GainsExperienceVehicle
@@ -3597,6 +3598,7 @@ psc2100chopshop2:
 		InitialStance: AttackAnything
 	AutoTargetPriority@DEFAULT:
 		ValidTargets: Structure
+		InvalidTargets: wall
 ^2100Pepper:
 	Inherits: ^2100VEHICLEFRONTAL
 	Inherits@@EXPERIENCE: ^GainsExperienceVehicle
@@ -3617,6 +3619,7 @@ psc2100chopshop2:
 		InitialStance: AttackAnything
 	AutoTargetPriority@DEFAULT:
 		ValidTargets: Structure
+		InvalidTargets: wall
 ^2100Hotwizer:
 	Inherits: ^2100VEHICLEFRONTAL
 	Inherits@@EXPERIENCE: ^GainsExperienceVehicle
@@ -3637,6 +3640,7 @@ psc2100chopshop2:
 		InitialStance: AttackAnything
 	AutoTargetPriority@DEFAULT:
 		ValidTargets: Structure
+		InvalidTargets: wall
 ^2100Ripple:
 	Inherits: ^2100VEHICLEFRONTAL
 	Inherits@@EXPERIENCE: ^GainsExperienceVehicle
@@ -3657,6 +3661,7 @@ psc2100chopshop2:
 		InitialStance: AttackAnything
 	AutoTargetPriority@DEFAULT:
 		ValidTargets: Structure
+		InvalidTargets: wall
 ^2100IcendiaryMortar:
 	Inherits: ^2100VEHICLEFRONTAL
 	Inherits@@EXPERIENCE: ^GainsExperienceVehicle
@@ -3677,6 +3682,7 @@ psc2100chopshop2:
 		InitialStance: AttackAnything
 	AutoTargetPriority@DEFAULT:
 		ValidTargets: Structure
+		InvalidTargets: wall
 ^2100LightCannon:
 	Inherits: ^2100VEHICLE
 	Inherits@@EXPERIENCE: ^GainsExperienceVehicle
@@ -4184,6 +4190,7 @@ psc2100chopshop2:
 		InitialStance: AttackAnything
 	AutoTargetPriority@DEFAULT:
 		ValidTargets: Structure
+		InvalidTargets: wall
 	BaseProvider:
 		Range: 7c0
 		RequiresCondition: !littlebuilderenable
@@ -4900,6 +4907,7 @@ psc2100chopshop2:
 		InitialStance: AttackAnything
 	AutoTargetPriority@DEFAULT:
 		ValidTargets: Structure
+		InvalidTargets: wall
 	BaseProvider:
 		Range: 7c0
 		RequiresCondition: !littlebuilderenable
@@ -5465,6 +5473,7 @@ psc2100chopshop2:
 		InitialStance: AttackAnything
 	AutoTargetPriority@DEFAULT:
 		ValidTargets: Structure
+		InvalidTargets: wall
 	BaseProvider:
 		Range: 7c0
 		RequiresCondition: !littlebuilderenable
@@ -5915,6 +5924,7 @@ psc2100chopshop2:
 		InitialStance: AttackAnything
 	AutoTargetPriority@DEFAULT:
 		ValidTargets: Structure
+		InvalidTargets: wall
 	BaseProvider:
 		Range: 7c0
 		RequiresCondition: !littlebuilderenable
@@ -6784,6 +6794,7 @@ psc2100chopshop2:
 		InitialStance: AttackAnything
 	AutoTargetPriority@DEFAULT:
 		ValidTargets: Structure
+		InvalidTargets: wall
 	Harvester:
 		Resources: Tiberium, BlueTiberium, RedTiberium, GoldTiberium, Ore, Gems, SCMinerals
 		Capacity: 90000
@@ -6882,6 +6893,7 @@ psc2100chopshop2:
 		InitialStance: AttackAnything
 	AutoTargetPriority@DEFAULT:
 		ValidTargets: Structure
+		InvalidTargets: wall
 	Harvester:
 		Resources: Tiberium, BlueTiberium, RedTiberium, GoldTiberium, Ore, Gems, SCMinerals
 		Capacity: 99000

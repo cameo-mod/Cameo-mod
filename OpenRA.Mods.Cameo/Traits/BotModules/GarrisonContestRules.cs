@@ -35,7 +35,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// The lease check is the heartbeat renewal — a side effect that must only run for a live walker still
 		/// outside, so it arrives lazy.</summary>
 		public static bool WalkerDone(bool inside, bool dead, bool inWorld, bool ownedByUs, Func<bool> leaseLost) =>
-			inside || dead || !inWorld || !ownedByUs || leaseLost();
+			WalkerDone(inside, dead, inWorld, ownedByUs, false, leaseLost);
+
+		public static bool IdleGraceElapsed(long elapsedTicks, int graceTicks) => elapsedTicks >= graceTicks;
+
+		/// <summary>After the strict order FIFO grace, an idle walker outside its house leaves without renewing its lease.</summary>
+		public static bool WalkerDone(bool inside, bool dead, bool inWorld, bool ownedByUs, bool agedIdleOutside, Func<bool> leaseLost) =>
+			inside || dead || !inWorld || !ownedByUs || agedIdleOutside || leaseLost();
 
 		/// <summary>A neutral garrisonable may be contested when it is alive, neutral-owned, has room, is not already
 		/// claimed by us, is not inside its block window, is not claimed by an outranking ally, has been scouted

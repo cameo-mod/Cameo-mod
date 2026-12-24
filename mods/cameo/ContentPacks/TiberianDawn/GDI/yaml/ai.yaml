@@ -79,6 +79,7 @@ Player:
 			td_gdi_skyshield: 10
 			td_gdi_advancedguardtower: 20
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			td_gdi_mobileconstructionvehicle: 5000
 		UnitIntervals:

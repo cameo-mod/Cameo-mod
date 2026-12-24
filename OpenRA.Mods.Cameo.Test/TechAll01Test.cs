@@ -86,7 +86,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Directory.Exists(root), Is.True);
 			var files = Directory.GetFiles(root, "ai.yaml", SearchOption.AllDirectories);
 			Assert.That(files.Length, Is.GreaterThan(20));
-			var scalar = new Regex(@"^\t\t[A-Za-z][A-Za-z0-9_]*: *[^ #\r\n]", RegexOptions.Multiline);
+			// TEMPORARY until PROD-TRANSFER-ARM-MOVE-01 (Orchestrator ruling 12-19): PROD-TRANSFER-01 (f7d40fdab) arms `ProdTransfer: true` as a scalar in the pack ai.yaml files. Every pack writes the same value, so
+			// last-writer-wins cannot differ; this exact line is allowed and nothing else is. The follow-up row moves the arming into the generic blocks of mods/cameo/ai/ai.yaml and deletes this allowance.
+			var scalar = new Regex(@"^\t\t(?!ProdTransfer: true[ \t]*\r?$)[A-Za-z][A-Za-z0-9_]*: *[^ #\r\n]", RegexOptions.Multiline);
 			foreach (var file in files)
 				Assert.That(scalar.IsMatch(File.ReadAllText(file)), Is.False, file);
 		}

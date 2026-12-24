@@ -16,6 +16,7 @@ using System.Globalization;
 using System.Linq;
 using OpenRA.Mods.CA;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.CA.Traits.BotModules.Squads;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
@@ -88,6 +89,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			idleBaseUnits.AddRange(idleUnits);
 		}
 
+		// REPAIR-USE-01: the repair queue takes units only while this module is enabled, because this module services it.
+		protected override void TraitEnabled(Actor self) => RepairDispatch.Register(player);
+
 		protected override void TraitDisabled(Actor self)
 		{
 			var leases = BotUnitLeases.Of(self.Owner);
@@ -96,6 +100,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			heldUnits.Clear();
 			idleBaseUnits.Clear();
+			RepairDispatch.Unregister(self.Owner, leases);
 		}
 
 		public string ModuleId => "unit_repair";
@@ -128,6 +133,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void IBotTick.BotTick(IBot bot)
 		{
+			// REPAIR-USE-01: the queue is serviced every tick, ahead of the scan gate.
+			RepairDispatch.Service(bot, world, player);
+
 			if (!repairScanTicks.TryFire(BotVisitClock.Of(bot)))
 				return;
 			var leases = BotUnitLeases.Of(bot.Player);
@@ -135,6 +143,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Reconcile held units first: release the healed and the gone, renew the rest so the lease
 			// (not the unit's idle flag) is what keeps squads away while the trip is in progress.
 			var prune = new List<Actor>();
+			var busy = new List<Actor>();
 			foreach (var a in heldUnits)
 			{
 				// A held unit can be destroyed between scans; TraitOrDefault on it throws, so the
@@ -142,6 +151,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (a.IsDead || !a.IsInWorld || a.Owner != bot.Player)
 				{
 					prune.Add(a);
+					continue;
+				}
+
+				// REPAIR-USE-01: the queue has the unit now, or it was hit on its way and released. Its lease is not this list's any more.
+				if (RepairDispatch.IsBusy(a))
+				{
+					busy.Add(a);
 					continue;
 				}
 
@@ -156,6 +172,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				heldUnits.Remove(a);
 				BotMissionLease.EndExact(leases, a, LeaseOwner, BotLeasePurpose.Repair);
 			}
+
+			heldUnits.ExceptWith(busy);
 
 			var assignments = 0;
 			var repairCandidates = new HashSet<Actor>(idleBaseUnits.Select(u => u.Actor).Where(a => a != null));
@@ -172,6 +190,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					continue;
 
 				if (BotUnitLeases.IsClaimedByOther(leases, actor, LeaseOwner))
+					continue;
+
+				// REPAIR-USE-01: a queued waiter stands idle too. It must not be sent to a mobile repairer, and a unit that was just hit stays away for a while.
+				if (RepairDispatch.IsBusy(actor))
 					continue;
 
 				// M2-d (switch McvSingleIssuer): only the MCV expansion manager orders an MCV, so repair never picks one. Off = no check.
@@ -201,38 +223,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (mobileRepair == MobileRepairResult.ClaimRefused)
 					continue;
 
-				var repairableNear = actor.TraitOrDefault<RepairableNear>();
-				if (repairableNear != null)
-				{
-					var repairBuilding = repairableNear.FindRepairBuilding(actor);
-					if (repairBuilding != null)
-					{
-						if (ClaimBeforeOrderOn && !ClaimFirst(bot, leases, actor))
-							continue;
-
-						bot.QueueOrder(new Order("RepairNear", actor, Target.FromActor(repairBuilding), false));
-						RecordRepairOrder("repair_order", "repair_near", actor, repairBuilding);
-						assignments++;
-						Claim(bot, leases, actor);
-						continue;
-					}
-				}
-
-				var repairable = actor.TraitOrDefault<Repairable>();
-				if (repairable != null)
-				{
-					var repairBuilding = repairable.FindRepairBuilding(actor);
-					if (repairBuilding != null)
-					{
-						if (ClaimBeforeOrderOn && !ClaimFirst(bot, leases, actor))
-							continue;
-
-						bot.QueueOrder(new Order("Repair", actor, Target.FromActor(repairBuilding), false));
-						RecordRepairOrder("repair_order", "depot", actor, repairBuilding);
-						assignments++;
-						Claim(bot, leases, actor);
-					}
-				}
+				// REPAIR-USE-01: depot and repair-near units join the queue (RepairDispatch), which claims the lease and then orders the unit.
+				// An offer is not an assignment: the queue has no cap on units, and its own per-tick budget spreads the work.
+				if (leases != null && (actor.Info.HasTraitInfo<RepairableNearInfo>() || actor.Info.HasTraitInfo<RepairableInfo>()))
+					RepairDispatch.Offer(actor);
 			}
 		}
 
@@ -252,7 +246,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({bot.Player.ClientIndex}): UNIT-REPAIR refused the repair lease for {actor.Info.Name} {actor.ActorID}, no order (tick {actor.World.WorldTick})");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({bot.Player.ClientIndex}): UNIT-REPAIR refused the repair lease for {actor.Info.Name} {actor.ActorID}, no order (tick {actor.World.WorldTick})");
 #endif
 			return false;
 		}

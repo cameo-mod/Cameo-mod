@@ -143,7 +143,8 @@ namespace OpenRA.Mods.Cameo.Effects
 			{
 				state.AlliedLogged = true;
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"radar_ally: dot on {actor.Info.Name} visible to {renderPlayer.InternalName} via allied provider");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(actor.World))
+					Log.Write("debug", $"radar_ally: dot on {actor.Info.Name} visible to {renderPlayer.InternalName} via allied provider");
 #endif
 			}
 		}

@@ -11,6 +11,7 @@
 
 using System.Collections.Generic;
 using System.Linq;
+using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
@@ -26,15 +27,22 @@ namespace OpenRA.Mods.Cameo.Traits
 		public override object Create(ActorInitializer init) { return new UsePointsOnProduction(this); }
 	}
 
-	public class UsePointsOnProduction : INotifyProduction, INotifyCreated
+	public class UsePointsOnProduction : INotifyProduction, INotifyCreated, IBotProductionPoints
 	{
 		readonly UsePointsOnProductionInfo info;
+		readonly HashSet<string> spentBy;
 		PlayerPromotions playerPromotions;
 
 		public UsePointsOnProduction(UsePointsOnProductionInfo info)
 		{
 			this.info = info;
+			spentBy = info.Actors.Select(a => a.ToLowerInvariant()).ToHashSet();
 		}
+
+		// MCV-PROMO-GATE-01: the bot read seam (Mods.CA cannot see this trait). The same test as UnitProduced below.
+		int IBotProductionPoints.Points => playerPromotions?.Points ?? 0;
+
+		bool IBotProductionPoints.Spends(string actorName) => spentBy.Count == 0 || spentBy.Contains(actorName);
 
 		void INotifyCreated.Created(Actor self)
 		{

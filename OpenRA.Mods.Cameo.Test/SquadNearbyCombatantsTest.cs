@@ -41,7 +41,9 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var source = Source;
 			Assert.That(source, Does.Contain("var randomSquadUnit = squad.Units.Random(squad.Random);\n\t\t\tvar units = NearbyCombatantsCA.Scan(squad, randomSquadUnit.Actor.CenterPosition);"));
-			Assert.That(source, Does.Contain("var squadUnit = squad.Units[0].Actor;\n\t\t\tvar units = NearbyCombatantsCA.Scan(squad, squadUnit.CenterPosition);\n\t\t\tvar enemyAroundUnit = NearbyCombatantsCA.Combatants(squad, units);"));
+			// 12-19 integration: navy S6-3 (fog-honest naval retreat) classifies the combatants of ShouldFleeSimple per unit when FogNavyDefenceOn; the scan and its origin are unchanged.
+			Assert.That(source, Does.Contain("var squadUnit = squad.Units[0].Actor;\n\t\t\tvar units = NearbyCombatantsCA.Scan(squad, squadUnit.CenterPosition);"));
+			Assert.That(source, Does.Contain("combatants = NearbyCombatantsCA.Combatants(squad, units).Count;"), "row off: the classic classification of the same scan");
 			Assert.That(source, Does.Contain("return false;\n\n\t\t\tvar enemyAroundUnit = NearbyCombatantsCA.Combatants(squad, units);"), "the building veto stays before enemy classification");
 			Assert.That(source, Does.Contain("squad.World.FindActorsInCircle(center, radius).ToList()"));
 			Assert.That(source, Does.Not.Contain("OrderBy"), "the world candidate order must not be sorted");

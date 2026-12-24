@@ -1,4 +1,6 @@
 wc2_orcs_grunt:
+	ReplacedInQueue:
+		Actors: wc2_orcs_warcraft3grunt
 	Inherits@WC2INFANTRY: ^WC2Infantry
 	Inherits@Template: ^MeleeInfantryTemplate
 	Inherits@EXP: ^GainsExperienceTD
@@ -90,6 +92,8 @@ wc2_orcs_warcraft3grunt:
 # Axethrower also has built-in berserker stuff so that berserker's upgrades and spells will be applied to already-built axethrwoers, just as in WC2.
 
 wc2_orcs_trollaxethrower:
+	ReplacedInQueue:
+		Actors: wc2_orcs_trollberserker
 	Inherits@WC2INFANTRY: ^WC2Infantry
 	Inherits@Template: ^AntiTankAntiAirInfantryTemplate
 	Inherits@EXP: ^GainsExperienceTD
@@ -143,6 +147,8 @@ wc2_orcs_trollaxethrower:
 
 wc2_orcs_trollberserker:
 	Inherits@wc2_orcs_trollaxethrower: wc2_orcs_trollaxethrower
+	ReplacedInQueue:
+		Actors: wc2_orcs_trollheadhunter
 	Tooltip:
 		Name: Troll Berserker
 	Buildable:
@@ -513,6 +519,8 @@ wc2_orcs_deathknight:
 ####################################################################################################
 
 wc2_orcs_hellscream:
+	ReplacedInQueue:
+		Actors: wc2_orcs_hellscream_elite
 	Inherits@WC2INFANTRY: ^WC2Infantry
 	Inherits@Melee: ^MeleeInfantryTemplate
 	Inherits@EXP: ^GainsExperienceTD
@@ -588,6 +596,8 @@ wc2_orcs_hellscream_elite:
 		Upgrades: wc2_orcs_upgrade_axestrength, wc2_orcs_upgrade_axestrengthii, wc2_orcs_upgrade_armorstrength, wc2_orcs_upgrade_armorstrengthii
 
 wc2_orcs_zuljin:
+	ReplacedInQueue:
+		Actors: wc2_orcs_zuljin_elite
 	Inherits@WC2INFANTRY: ^WC2Infantry
 	Inherits@AntiAir: ^AntiTankAntiAirInfantryTemplate
 	Inherits@EXP: ^GainsExperienceTD

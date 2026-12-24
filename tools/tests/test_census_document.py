@@ -69,12 +69,11 @@ class SerializerTest(unittest.TestCase):
 
 class FreshnessTest(unittest.TestCase):
     def test_committed_file_matches_a_fresh_computation(self):
-        self.assertTrue(cd.CENSUS_YAML.exists(),
-                        f"missing {cd.CENSUS_YAML.relative_to(ROOT).as_posix()}: run extract_stats.py")
-        committed = cd.CENSUS_YAML.read_text(encoding="utf-8")
-        fresh = cd.to_text(cd.census_document())
-        self.assertEqual(committed, fresh,
-                         "the bot census is stale: re-run extract_stats.py and commit the file")
+        for path, fresh in cd.census_files().items():
+            with self.subTest(path=path.name):
+                self.assertTrue(path.exists(), f"missing {path.relative_to(ROOT).as_posix()}: run extract_stats.py")
+                self.assertEqual(path.read_text(encoding="utf-8"), fresh,
+                                 "the bot census is stale: re-run extract_stats.py and commit the file")
 
 
 if __name__ == "__main__":

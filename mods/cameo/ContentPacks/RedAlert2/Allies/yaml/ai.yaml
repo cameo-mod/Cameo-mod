@@ -104,6 +104,7 @@ Player:
 			ra2_allies_grandcannon: 5
 			ra2_allies_gapgenerator: 1
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			ra2_allies_mobileconstructionvehicle: 5000
 		UnitIntervals:

@@ -84,7 +84,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (upgradeGateKnobsTick == int.MinValue || now - upgradeGateKnobsTick >= UpgradeGateKnobsPeriod)
 			{
 				upgradeGateKnobsTick = now;
-				upgradeGateReserve = RefineryLearn.Resolve(upgradeGateKnobs, "ub.upg_cash_reserve", Info.UpgradeGateCashReserve, 0, UpgradeGateReserveMax);
+				upgradeGateReserve = CashReserveRemovalOn ? 0 : RefineryLearn.Resolve(upgradeGateKnobs, "ub.upg_cash_reserve", Info.UpgradeGateCashReserve, 0, UpgradeGateReserveMax);
 				upgradeGateArmyFloor = RefineryLearn.Resolve(upgradeGateKnobs, "ub.upg_army_floor", Info.UpgradeGateArmyFloor, 0, UpgradeGateArmyFloorMax);
 			}
 
@@ -94,22 +94,45 @@ namespace OpenRA.Mods.CA.Traits
 			upgradeGateArmyValue = upgradeGateArmyMeasured ? upgradeGateArmy.MobileValue : -1;
 
 			upgradeGateAffordable = UpgradeGateCA.Affordable(upgradeGateSpendable, upgradeGateCommitments, upgradeGateReserve);
+#if CAMEO_DEV_LOGGING
+			if (DecisionLogOn)
+				serviceCashBeforeBypass = upgradeGateAffordable;
+#endif
 
 			// M8-CASHGATE-01 row paygo_upgrade: the cash leg of the verdict always passes (no reserve, no full-cost test).
 			if (PaygoUpgradeOn)
 				upgradeGateAffordable = long.MaxValue;
+#if CAMEO_DEV_LOGGING
+			if (DecisionLogOn)
+				serviceBypass = upgradeGateAffordable == long.MaxValue && serviceCashBeforeBypass != long.MaxValue;
+#endif
 
 			upgradeGateHeldReason = null;
 			upgradeGateHeldItem = null;
 			upgradeGateHeldCost = 0;
 			upgradeGateBoughtThisVisit = false;
+
+			// PROD-FIX-02 D (row upg_army_floor_exit_01): the hold timer and the learned limit (UnitBuilderBotModuleCA.UpgradeArmyFloorExit.cs).
+			UpgradeArmyFloorExitBegin(upgradeGateKnobsTick == now);
 		}
 
 		/// <summary>True when the item may be offered to the chooser. A held paid item is remembered (first one per visit) for the decision log.</summary>
-		bool UpgradeGateAdmits(string name, int cost)
+		bool UpgradeGateAdmits(string name, int cost, bool tierUnlock)
 		{
 			var verdict = UpgradeGateCA.Verdict(cost, upgradeGatePaidInFlight, upgradeGateArmyApplies, upgradeGateArmyMeasured, upgradeGateArmyValue,
-				upgradeGateArmyFloor, upgradeGateAffordable);
+				upgradeGateArmyFloor, CashReserveRemovalOn ? long.MaxValue : upgradeGateAffordable);
+
+			// TECH-UPGRADE-01: the next tech level never waits for the army floor, with the row below on or off (on: that row lifts it and notes the waiver).
+			// Only the army floor is skipped: one at a time, the unmeasured army and the cash leg stay.
+			if (tierUnlock && verdict == UpgradeGateCA.ArmyFloor && !UpgradeArmyFloorExitOn)
+				verdict = UpgradeGateCA.Verdict(cost, upgradeGatePaidInFlight, false, false, 0, 0, CashReserveRemovalOn ? long.MaxValue : upgradeGateAffordable);
+
+			// PROD-FIX-02 D: an unlock, or a floor hold older than the learned limit, passes the army floor (row off = the verdict as is).
+			verdict = UpgradeArmyFloorExit(verdict, name, cost);
+#if CAMEO_DEV_LOGGING
+			if (DecisionLogOn)
+				serviceVerdict = verdict;
+#endif
 			if (verdict == UpgradeGateCA.Open)
 				return true;
 
@@ -135,6 +158,11 @@ namespace OpenRA.Mods.CA.Traits
 			upgradeGateOrderedTotal += cost;
 			upgradeGateBoughtThisVisit = true;
 			NoteUpgradeGate("buy", name, cost);
+
+			// PROD-FIX-02 D: the start restarts the floor hold timer; a start the exit let past the floor is also noted with its reason (waive_<reason>).
+			var waiver = UpgradeArmyFloorExitStarted(name);
+			if (waiver != null)
+				NoteUpgradeGate("waive_", name, cost, waiver);
 		}
 
 		/// <summary>End of the visit: a held paid item with no paid start in the same visit is logged as a hold (change-only).</summary>
@@ -142,6 +170,114 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (upgradeGateHeldReason != null && !upgradeGateBoughtThisVisit)
 				NoteUpgradeGate("hold_", upgradeGateHeldItem, upgradeGateHeldCost, upgradeGateHeldReason);
+
+			TechUpgradePaidSlot();
+		}
+
+		// TECH-UPGRADE-01, DEV only: decision rows with topic tech_upgrade, written on change only. Per queue: what was started, or what held it
+		// (a tier-unlocking item's refusal before any other). Per seat (queue "paid_slot"): which item holds the one paid start, and for how long the previous one did.
+#if CAMEO_DEV_LOGGING
+		readonly BotDecisionReasonTracker techUpgradeLog = new("tech_upgrade");
+		readonly Dictionary<string, (string Reason, string Item)> techUpgradeRows = new();
+		string techPaidQueued, techPaidItem, techHeldReason, techHeldItem;
+		bool techHeldTier, techStarted;
+		int techPaidSince;
+
+		string TechPaidHolder => techPaidQueued ?? (upgradeGateOutstanding.Count > 0 ? upgradeGateOutstanding[0].Name : null);
+
+		void TechUpgradeRow(string queueKey, string queueType, string reason, string item, string holder)
+		{
+			var row = (reason, item);
+			if (!DecisionLogOn || (techUpgradeRows.TryGetValue(queueKey, out var last) && last == row))
+				return;
+
+			techUpgradeRows[queueKey] = row;
+			decisionHub.Decisions.Commit(techUpgradeLog.Note(world.WorldTick, ModuleId, DecisionSeat, reason, forceEmit: true)
+				.Str("queue", queueType)
+				.Str("item", item)
+				.Str("holder", holder));
+		}
+#endif
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void TechUpgradeQueued(string item, int remainingCost)
+		{
+#if CAMEO_DEV_LOGGING
+			if (remainingCost > 0)
+				techPaidQueued ??= item;
+#endif
+		}
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void TechUpgradeQueueBegin()
+		{
+#if CAMEO_DEV_LOGGING
+			techHeldReason = techHeldItem = null;
+			techHeldTier = techStarted = false;
+#endif
+		}
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void TechUpgradeHeld(string reason, string item, bool tierUnlock)
+		{
+#if CAMEO_DEV_LOGGING
+			if (techHeldReason != null && (techHeldTier || !tierUnlock))
+				return;
+
+			techHeldReason = reason == UpgradeGateCA.OneAtATime ? "paid_start_in_progress" : reason;
+			techHeldItem = item;
+			techHeldTier = tierUnlock;
+#endif
+		}
+
+		// a queue with a bid has its start row from the start, or its hold row from the next visit; only a waiting tier item is written now
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void TechUpgradeBid()
+		{
+#if CAMEO_DEV_LOGGING
+			techStarted = true;
+#endif
+		}
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void TechUpgradeStarted(string queueKey, string queueType, string item, bool tierUnlock)
+		{
+#if CAMEO_DEV_LOGGING
+			techStarted = true;
+			TechUpgradeRow(queueKey, queueType, tierUnlock ? "tier_unlock" : "ordinary", item, null);
+#endif
+		}
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void TechUpgradeQueueEnd(string queueKey, string queueType)
+		{
+#if CAMEO_DEV_LOGGING
+			// a tier-unlocking item that waits is written even when the queue started something else
+			if (techHeldReason == null || (techStarted && !techHeldTier))
+				return;
+
+			TechUpgradeRow(queueKey, queueType, techHeldReason, techHeldItem, techHeldReason == "paid_start_in_progress" ? TechPaidHolder : null);
+#endif
+		}
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void TechUpgradePaidSlot()
+		{
+#if CAMEO_DEV_LOGGING
+			var item = TechPaidHolder;
+			techPaidQueued = null;
+			if (!DecisionLogOn || item == techPaidItem)
+				return;
+
+			var reason = item == null ? "paid_start_free" : "paid_start_in_progress";
+			decisionHub.Decisions.Commit(techUpgradeLog.Note(world.WorldTick, ModuleId, DecisionSeat, reason, forceEmit: true)
+				.Str("queue", "paid_slot")
+				.Str("item", item)
+				.Str("previous", techPaidItem)
+				.Int("previous_ticks", techPaidItem == null ? 0 : world.WorldTick - techPaidSince));
+			techPaidItem = item;
+			techPaidSince = world.WorldTick;
+#endif
 		}
 	}
 }

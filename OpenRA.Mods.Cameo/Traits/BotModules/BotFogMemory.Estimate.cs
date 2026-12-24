@@ -139,15 +139,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly Dictionary<uint, (OpenRA.Player Owner, int Tick, int Leaves, bool Counted)> killed = new();
 		bool removalHookInstalled;
 
-		// F4 (Fable, review 3eeb4a33): with no reader the estimate is a DEV measuring tool. A release build installs no hook and creates no core; E1 removes this gate with the first reader.
-#if CAMEO_DEV_LOGGING
-		const bool DevBuild = true;
-#else
-		const bool DevBuild = false;
-#endif
-
-		/// <summary>The estimate runs: the yaml switch is on and this is a DEV build.</summary>
-		internal bool EstimateOn => DevBuild && info.EnemyEstimate;
+		// E1-d (Orchestrator ruling, Fable F4): the estimate is a decision input (the fog-honest unseen army), so it runs in release too. Only its timers and rows are DEV (#if blocks).
+		/// <summary>The estimate runs: the yaml switch is on, in DEV and in release alike.</summary>
+		internal bool EstimateOn => info.EnemyEstimate;
 
 		/// <summary>The DEV/test view of one enemy's core; null while the estimate is off or the enemy has not been observed yet.</summary>
 		internal EnemyArmyEstimateCore EstimateCore(OpenRA.Player enemy) =>

@@ -33,6 +33,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Conditional("CAMEO_DEV_LOGGING")]
 		void LedgerClaim(ArmyDuty duty, string caller, string reason, IEnumerable<Actor> units)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				return;
+#endif
 			if (!Info.ArmyDutyTrace)
 				return;
 
@@ -75,6 +79,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Conditional("CAMEO_DEV_LOGGING")]
 		void LedgerRelease(string caller, string reason, IEnumerable<Actor> units)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				return;
+#endif
 			if (!Info.ArmyDutyTrace)
 				return;
 
@@ -106,6 +114,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Conditional("CAMEO_DEV_LOGGING")]
 		void LedgerToPool(string caller, string reason, IEnumerable<Actor> units)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				return;
+#endif
 			if (!Info.ArmyDutyTrace)
 				return;
 
@@ -135,6 +147,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Conditional("CAMEO_DEV_LOGGING")]
 		void LedgerLend(string caller, string reason, IEnumerable<Actor> units)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				return;
+#endif
 			if (!Info.ArmyDutyTrace)
 				return;
 
@@ -175,6 +191,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Conditional("CAMEO_DEV_LOGGING")]
 		void LedgerSplit(string caller, int seq, int toArm, IEnumerable<UnitWposWrapper> moved, IEnumerable<UnitWposWrapper> kept)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				return;
+#endif
 			if (!Info.ArmyDutyTrace)
 				return;
 
@@ -196,6 +216,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Conditional("CAMEO_DEV_LOGGING")]
 		void LedgerHeartbeat(string why, Actor unit)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				return;
+#endif
 			if (!Info.ArmyDutyTrace || unit == null)
 				return;
 
@@ -218,6 +242,109 @@ namespace OpenRA.Mods.CA.Traits
 				DutyWrite("door_counters", "-", "-", squadLeaseDoor.CountersDetail());
 		}
 
+		// TEAM-REPUSH-01 (Orchestrator 12-23, PROTECT-SOURCE-01: 538 of 838 home-guard claims of a 6v6 named no channel). The standing draft of PrepositionDefenceTick writes one row per pass that
+		// took units: which of the four channels asked, who published it, the value it carried. Write-only like every hook here; the claim rows of the same tick keep their reason.
+		[Conditional("CAMEO_DEV_LOGGING")]
+		void LedgerDraft(string channel, BotPredictedThreat? threat, BotProtectionRequest? request, string allyDefend, string allyAssist, int guardUnits, IEnumerable<UnitWposWrapper> drafted)
+		{
+#if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				return;
+#endif
+			if (!Info.ArmyDutyTrace)
+				return;
+
+			var ids = drafted.Where(u => u.Actor != null).Select(u => u.Actor.ActorID).ToList();
+			if (ids.Count == 0)
+				return;
+
+			var publisher = "unknown";
+			var carried = 0;
+			var eta = -1;
+			var cell = CPos.Zero;
+			if (threat.HasValue)
+			{
+				var t = threat.Value;
+				publisher = threatPredictionProviders?.FirstOrDefault(p => p.PredictedThreats?.Contains(t) == true)?.GetType().Name ?? "unknown";
+				carried = t.Value;
+				eta = t.EtaTicks;
+				cell = t.Target;
+			}
+			else if (request.HasValue)
+			{
+				var r = request.Value;
+				publisher = allyAssist != null ? "ally:" + allyAssist
+					: allyDefend != null ? "ally:" + allyDefend
+					: protectionRequestProviders?.FirstOrDefault(p => p.ProtectionRequests?.Contains(r) == true)?.GetType().Name ?? "unknown";
+				carried = r.Value;
+				cell = r.Location;
+			}
+
+			DutyWrite("draft", ArmyDuty.OwnBaseDefend.ToString(), nameof(PrepositionDefenceTick),
+				$"channel={channel};publisher={publisher.Replace(',', '_')};carried={carried};eta={eta};cell={cell.X}|{cell.Y};guard_units={guardUnits};drafted={ids.Count};units={ArmyDutyLedger.IdList(ids)}");
+		}
+
+		// Every 100 ticks: compare each squad's members with the last look and write one row per (from, to) pair: joins and leaves that no hook recorded become visible, deaths included
+		// ("-" = in no squad: the idle pool or a new unit). ledgered = how many of them the ledger has written since the last look. Counted per look, not per unit; nothing reads it.
+		Dictionary<uint, string> dutyCensusLast;
+		int dutyCensusNext;
+		int dutyCensusTick;
+
+		[Conditional("CAMEO_DEV_LOGGING")]
+		void LedgerCensus()
+		{
+#if CAMEO_DEV_LOGGING
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				return;
+#endif
+			if (!Info.ArmyDutyTrace || World.WorldTick < dutyCensusNext)
+				return;
+
+			dutyCensusNext = World.WorldTick + 100;
+			dutyLedger ??= new ArmyDutyLedger();
+			var now = new Dictionary<uint, string>();
+			foreach (var squad in Squads)
+				foreach (var u in squad.Units)
+					if (u.Actor != null)
+						now[u.Actor.ActorID] = squad.Type.ToString();
+
+			var moves = new SortedDictionary<string, List<uint>>(StringComparer.Ordinal);
+			var last = dutyCensusLast ?? new Dictionary<uint, string>();
+			foreach (var (id, to) in now)
+			{
+				var was = last.GetValueOrDefault(id, "-");
+				if (was != to)
+					DutyCensusAdd(moves, was, to, id);
+			}
+
+			foreach (var (id, was) in last)
+			{
+				if (now.ContainsKey(id))
+					continue;
+
+				var actor = World.GetActorById(id);
+				DutyCensusAdd(moves, was, actor is not { IsInWorld: true, IsDead: false } ? "dead" : actor.Owner != Player ? "lost" : "-", id);
+			}
+
+			foreach (var (key, ids) in moves)
+			{
+				var ledgered = ids.Count(id => dutyLedger.TryGet(id, out var entry) && entry.Since >= dutyCensusTick);
+				DutyWrite("census", "-", nameof(LedgerCensus), $"{key};n={ids.Count};ledgered={ledgered};units={ArmyDutyLedger.IdList(ids)}");
+			}
+
+			dutyCensusLast = now;
+			dutyCensusTick = World.WorldTick;
+		}
+
+		static void DutyCensusAdd(SortedDictionary<string, List<uint>> moves, string from, string to, uint id)
+		{
+			var key = "from=" + from + ";to=" + to;
+			if (!moves.TryGetValue(key, out var ids))
+				moves[key] = ids = new List<uint>();
+
+			ids.Add(id);
+		}
+
 		string DutyPoolHash() => ArmyDutyLedger.PoolHash(unitsHangingAroundTheBase.Where(u => u.Actor != null).Select(u => u.Actor.ActorID));
 
 		void DutyWrite(string ev, string duty, string caller, string detail)
@@ -227,7 +354,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var seat = Array.IndexOf(World.Players, Player);
-			hub.Sink.InfantryRejectRow(seat, "army_duty_trace.csv", $"{World.WorldTick},{seat},{ev},{duty},{caller},{detail}", World.WorldTick);
+			hub.Sink.InfantryRejectRow(seat, "army_duty_trace.csv", $"{World.WorldTick},{seat},{ev},{duty},{caller},{detail};game_uid={World.LobbyInfo?.GlobalSettings?.GameUid}", World.WorldTick);
 		}
 	}
 }

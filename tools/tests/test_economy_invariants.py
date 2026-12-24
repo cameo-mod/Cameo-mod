@@ -78,6 +78,28 @@ def cancellation_capture(active=True, live=True, classification="production"):
 
 
 class InvariantTests(unittest.TestCase):
+    def test_per_game_selection_and_ambiguous_evidence_fail_closed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            support = Path(temp)
+            logs = support / "Logs"
+            logs.mkdir()
+            flat = logs / "cameo-ai-economy-health.jsonl"
+            flat.write_text('{"game_uid":"legacy"}\n', encoding="utf-8")
+            selected, raw = verifier.resolve_economy_files(support, "legacy")
+            self.assertEqual(selected, flat)
+            per_game = logs / "economy" / "g"
+            per_game.mkdir(parents=True)
+            health = per_game / "cameo-ai-economy-health.jsonl"
+            health.write_text('{"game_uid":"g"}\n', encoding="utf-8")
+            selected, raw = verifier.resolve_economy_files(support, "g")
+            self.assertEqual(selected, health)
+            self.assertEqual(raw, per_game / "cameo-ai-economy-raw.jsonl")
+            duplicate = logs / "economy" / "duplicate"
+            duplicate.mkdir()
+            (duplicate / health.name).write_text('{"game_uid":"g"}\n', encoding="utf-8")
+            with self.assertRaises(verifier.EvidenceError):
+                verifier.resolve_economy_files(support, "g")
+
     def test_late_start_renumbered_capture_is_unknown(self):
         rows = [r for r in capture(6500) if r["tick"] >= 5000]
         for seq, row in enumerate(rows):

@@ -26,6 +26,11 @@ namespace OpenRA.Mods.CA.Traits
 		AblationLatch ablateSqLaunchArbiter;
 		AblationLatch ablateSqOrderEngaged;
 		AblationLatch ablateSqGroupedJoin;
+		AblationLatch ablateSqJoinWaveMin;
+		AblationLatch ablateSqRepoolClose;
+		AblationLatch ablateArmyRemnant;
+		AblationLatch ablateTlArrivedExact;
+		AblationLatch ablateTlTimeoutEngage;
 		int armyPlanNextTick;
 		ArmyPlan armyPlan = ArmyPlan.Empty;
 		readonly List<ArmyPlanSquad> armyPlanSquads = new();
@@ -69,7 +74,7 @@ namespace OpenRA.Mods.CA.Traits
 			for (var i = 0; i < Squads.Count; i++)
 			{
 				var s = Squads[i];
-				if (!s.IsValid)
+				if (!s.IsValid || FireSquadHeld(s))
 					continue;
 
 				armyPlanSquads.Add(new ArmyPlanSquad(i, ArmySquadKindOf(s.Type), ArmyHolderOf(s), s.Units.Count, SquadValueOf(s)));
@@ -154,7 +159,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			foreach (var s in Squads)
 			{
-				if (!s.IsValid || s.Type is not (SquadCAType.Artillery or SquadCAType.Support or SquadCAType.FireSupport))
+				if (!s.IsValid || FireSquadHeld(s) || s.Type is not (SquadCAType.Artillery or SquadCAType.Support or SquadCAType.FireSupport))
 					continue;
 
 				var want = s.Type == SquadCAType.FireSupport && artillery != null ? artillery : main;
@@ -213,7 +218,7 @@ namespace OpenRA.Mods.CA.Traits
 			var candidateValue = candidate != null ? UnitValue(candidate) : 0;
 			// PRESSURE-01 (row pr_raid_package): the real package value, not candidate x minRaid.
 			if (PressureRaidPackageOn)
-				return RaidPackageAdmits(bot, raid, raiders, counted ? total : total + candidateValue, candidateValue);
+				return RaidPackageAdmits(bot, raid, raiders, MoreRaidsOn ? WholeRaidArmy(candidate, out _) : counted ? total : total + candidateValue, candidateValue);
 
 			return ArmyPlanCA.HarassAllowsByValue(raid, raiders, counted ? total : total + candidateValue, candidateValue, Info.HarassCapPercent, HarassMinOn ? Info.HarassMinUnits : 0);
 		}
@@ -419,6 +424,21 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		internal bool ArmyGroupedJoinOn => ArmyLaunchArbiterOn && !ablateSqGroupedJoin.Off(Player, AblationIds.SqGroupedJoin);
 
+		/// <summary>TRICKLE-FIX-01 (row sq_join_wave_min): a follower's pre-push join wave also needs the whole team's idle pool to pass the tier WAVE-MIN bars.</summary>
+		internal bool ArmyJoinWaveMinOn => ArmyLaunchArbiterOn && Info.TeamJoinWaveMinEnabled && !ablateSqJoinWaveMin.Off(Player, AblationIds.SqJoinWaveMin);
+
+		/// <summary>TRICKLE-FIX-01 (row sq_repool_close): a pushed order closed Done hands its Rush squads' units back to the idle pool at once.</summary>
+		internal bool ArmyRepoolCloseOn => ArmyLaunchArbiterOn && Info.TeamRepoolOnCloseEnabled && !ablateSqRepoolClose.Off(Player, AblationIds.SqRepoolClose);
+
+		/// <summary>TRICKLE-FIX-01 part 3 (row army_remnant): a pushed order's remnant advances only when its own strength passes the WAVE-MIN bars.</summary>
+		internal bool ArmyRemnantWaveMinOn => ArmyOrderEngagedOn && Info.TeamRemnantWaveMinEnabled && !ablateArmyRemnant.Off(Player, AblationIds.ArmyRemnant);
+
+		/// <summary>TRICKLE-FIX-01 R16-01 (row tl_arrived_exact): a squad's arrived value is the value of the units standing at the rally, not pro rata by count.</summary>
+		internal bool TeamLeadArrivedExactOn => Info.TeamArrivedExact && !ablateTlArrivedExact.Off(Player, AblationIds.TlArrivedExact);
+
+		/// <summary>TRICKLE-FIX-01 R16-02 (row tl_timeout_engage): the bar-timeout push also waits for the engage line; a blob still below it regroups.</summary>
+		internal bool TeamTimeoutEngageOn => Info.TeamTimeoutEngage && !ablateTlTimeoutEngage.Off(Player, AblationIds.TlTimeoutEngage);
+
 		/// <summary>The live pushed persistent order this squad was pushed with, or null (none, or the order is done).</summary>
 		TeamLeadOrder ArmyEngagedOrderOf(SquadCA s)
 		{
@@ -444,12 +464,28 @@ namespace OpenRA.Mods.CA.Traits
 			if (id == 0)
 				return false;
 
-			var actor = World.GetActorById(id);
-			if (actor != null)
-				return actor.IsDead || !actor.IsInWorld || actor.Owner == null || !TeamLeadFocusEnemy(actor.Owner);
+			return TargetKnowledgeRules.OrderTargetGone(ArmyOrderTargetKnowledge(id));
+		}
 
-			var frozen = Player.FrozenActorLayer?.FromID(id);
-			return frozen == null || !frozen.IsValid;
+		/// <summary>
+		/// R16-04 (fog-honest): the three-state read of an order target. The live actor is dereferenced for IsDead / IsInWorld / Owner only while the bot can view it
+		/// now; out of sight the bot's own FrozenActorLayer answers, so a building destroyed, sold or captured in the fog does not retarget the order until the bot sees it.
+		/// </summary>
+		TargetKnowledge ArmyOrderTargetKnowledge(uint id)
+		{
+			var actor = World.GetActorById(id);
+			var seenNow = actor != null && actor.CanBeViewedByPlayer(Player);
+			var liveGone = seenNow && (actor.IsDead || !actor.IsInWorld || actor.Owner == null || !TeamLeadFocusEnemy(actor.Owner));
+
+			var frozen = FrozenKnowledge.None;
+			if (!seenNow)
+			{
+				var fa = Player.FrozenActorLayer?.FromID(id);
+				if (fa != null)
+					frozen = !fa.IsValid ? FrozenKnowledge.Invalid : TeamLeadFocusEnemy(fa.Owner) ? FrozenKnowledge.ValidEnemy : FrozenKnowledge.ValidNotEnemy;
+			}
+
+			return TargetKnowledgeRules.Classify(seenNow, liveGone, frozen);
 		}
 
 		/// <summary>A pushed squad takes the order's current target. False = the order target is gone, or it is the one this squad froze on (the stuck skip is active).</summary>
@@ -513,7 +549,31 @@ namespace OpenRA.Mods.CA.Traits
 
 			var min = AllInCA.JoinMinUnits(order.AllIn, teamLeadIsLeader && !order.GatherOnly && !order.Extending ? Info.TeamLeadLeaderMinUnits : Info.TeamLeadJoinMinUnits,
 				Info.TeamLeadAllInJoinMinUnits);
-			return unitsHangingAroundTheBase.Count(TeamLeadJoinable) >= min;
+			if (unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) < min)
+				return false;
+
+			// TRICKLE-FIX-01 (sq_join_wave_min): the seat's own join floor is not enough on its own. The team's idle pool must pass the tier WAVE-MIN bars, so a follower's
+			// group does not leave home before the blob is ready (the per-seat waves of PT-1214 launched at 3 to 6 units, far below the 12-unit tier bar).
+			return !ArmyJoinWaveMinOn || order.AllIn || ArmyTeamPoolWaveMin(order);
+		}
+
+		/// <summary>
+		/// TRICKLE-FIX-01: the team's idle pool (never below the seat's own pool) passes the tier WAVE-MIN bars. A solo bot, or WAVE-MIN off, is true (the old rule).
+		/// </summary>
+		bool ArmyTeamPoolWaveMin(TeamLeadOrder order)
+		{
+			if (!WaveMinActive || teamLeadTeam == null)
+				return true;
+
+			long value = 0;
+			foreach (var u in unitsHangingAroundTheBase)
+				value += UnitValue(u.Actor);
+
+			// TRICKLE-FIX-01 F1: the team's idle army is the pool plus what the order already holds (gathered or on the way), the same count TeamLeadPushHeld uses.
+			var pool = teamLeadTeam.Pool(World.WorldTick, Info.TeamLeadPoolMaxAgeTicks);
+			var (committedUnits, committedValue) = order.CommittedTotals();
+			var (joinUnits, joinValue) = TeamLeadCA.JoinPoolTotals(pool.Units, pool.Value, committedUnits, committedValue);
+			return ArmyWaveMinGroup(System.Math.Max(unitsHangingAroundTheBase.Count, joinUnits), System.Math.Max(value, joinValue));
 		}
 
 		/// <summary>
@@ -529,6 +589,18 @@ namespace OpenRA.Mods.CA.Traits
 					return true;
 
 				s.TeamGoOnTick = now;
+
+				// TRICKLE-FIX-01 part 3 (R15-02, row army_remnant): a remnant advances only when its own strength passes the WAVE-MIN bars, so one unit never recommits alone.
+				// Below them it holds where it is, keeps its order membership, and returns to the pool when the order closes (part 2). An all-in order is exempt, as in the join gate.
+				if (ArmyRemnantWaveMinOn && !engaged.AllIn && !ArmyWaveMinGroup(s.Units.Count, SquadValueOf(s)))
+				{
+					// PUSH-REINFORCE-01: a group sent after the push is judged with the order's living blob, which counts it; every other squad by its own strength, as before.
+					if (!PushReinforceCarries(s, engaged, now))
+					{
+						DiagnosticSquadEvent(s, "army_remnant", reason: "hold units=" + s.Units.Count + " value=" + SquadValueOf(s) + " seq=" + engaged.Seq);
+						return true;
+					}
+				}
 				if (ArmyFollowOrder(s, engaged) || TeamLeadGoOn(s, s.Units[0].Actor))
 				{
 					DiagnosticSquadEvent(s, "team_goon", reason: "seq=" + engaged.Seq + " tseq=" + engaged.TargetSeq);
@@ -559,6 +631,10 @@ namespace OpenRA.Mods.CA.Traits
 		void ArmyReinforce(IBot bot, TeamLeadOrder order, int now)
 		{
 			if (now < initialAttackDelay)
+				return;
+
+			// PUSH-REINFORCE-01 (row push_reinforce_01): a running push takes the idle pool and the guard's spare units below the starting bar while its blob lives and the way is safe.
+			if (PushReinforceSend(bot, order, now))
 				return;
 
 			// LATEPUSH-01 P2 (rows lp_handover, lp_reinforce): a handed-over group re-joins at once; with lp_reinforce on the order is reinforced once per seat, as one group. Both false with their rows off.
@@ -618,6 +694,24 @@ namespace OpenRA.Mods.CA.Traits
 			order.Close(reason);
 			DiagnosticTeamEvent("team_done", "seq=" + order.Seq + " why=" + reason + " pushed_for=" + (now - order.PushTick) + " engaged=" + (order.EngagedTick >= 0 ? 1 : 0)
 				+ " retargets=" + order.TargetSeq);
+			if (ArmyRepoolCloseOn && (reason == "done_spent" || reason == "done_max_age") && teamLeadTeam != null)
+				teamLeadTeam.RepoolSeq = order.Seq;
+		}
+
+		/// <summary>
+		/// TRICKLE-FIX-01 part 2 (row sq_repool_close): a QUIET Rush squad of the last closed Done order gives its units back to the idle pool, on its own seat's squad pass.
+		/// A squad still fighting is never dismissed (F3): it keeps its job until it goes quiet.
+		/// </summary>
+		bool ArmyRepoolIfClosed(SquadCA s)
+		{
+			if (!ArmyRepoolCloseOn || teamLeadTeam == null || s.TeamPushSeq <= 0 || s.TeamPushSeq != teamLeadTeam.RepoolSeq
+				|| s.Type != SquadCAType.Rush || !AggTeamIsQuietState(s.FuzzyStateMachine?.CurrentState))
+				return false;
+
+			s.TeamPushSeq = 0;
+			DiagnosticSquadEvent(s, "team_repool", reason: "seq=" + teamLeadTeam.RepoolSeq);
+			DismissSquad(s);
+			return true;
 		}
 
 		/// <summary>

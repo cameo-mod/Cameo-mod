@@ -60,6 +60,7 @@ Player:
 			steelconsortium_bfg10000: 1
 			steelconsortium_geothermalreactor: 10
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			steelconsortium_consortiummobileconstructionvehicle: 5000
 		UnitIntervals:

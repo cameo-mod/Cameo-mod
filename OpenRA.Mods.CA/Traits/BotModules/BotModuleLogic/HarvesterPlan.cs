@@ -34,6 +34,9 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		/// <summary>The harvesters already in a production queue, including starts the queue has not shown yet.</summary>
 		bool TryGetQueued(out int queued);
+
+		/// <summary>HARV-VALUE-TARGET-01: the same queued harvesters at their build price, in credits.</summary>
+		bool TryGetQueuedValue(out long queuedValue);
 	}
 
 	/// <summary>
@@ -63,6 +66,19 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>One more harvester would pass the cap (HarvesterTarget.OverCap).</summary>
 		public static bool OverCap(int live, int queued, int cap) => HarvesterTarget.OverCap(live, queued, cap);
+
+		/// <summary>
+		/// HARV-FIRST-MONEY-01 (USER game 3dc39282: the target was never met, so a harvester took every free vehicle slot while the bank rose to 28,000): at or above the
+		/// plain quota a harvester does not start first while money is not short, that is while the bank covers the unpaid rest of everything in the queues plus this
+		/// harvester. Below the plain quota a harvester always starts first, as before.
+		/// </summary>
+		public static bool FirstWaits(int live, int queued, int plainQuota, long bank, long unpaid, int cost) =>
+			live + queued >= plainQuota && bank >= System.Math.Max(0, unpaid) + System.Math.Max(0, cost);
+
+		/// <summary>The quota below which a harvester always starts first: 2 per plain refinery, plus the full per-refinery quota of each standing spawner refinery
+		/// (the live count gives a spawner refinery that same number, so the two must agree: Workhorse F1).</summary>
+		public static int FirstQuota(int plainRefineries, int spawnerRefineries, int perRefinery) =>
+			HarvesterTarget.Target(plainRefineries, 0) + HarvesterTarget.Target(spawnerRefineries, perRefinery);
 
 		public static HarvesterVerdict ModuleVerdict(bool tooLow) => tooLow ? HarvesterVerdict.ModuleRequest : HarvesterVerdict.Enough;
 

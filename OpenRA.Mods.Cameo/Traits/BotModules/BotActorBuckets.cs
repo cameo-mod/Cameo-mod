@@ -31,6 +31,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly List<List<Actor>> pool = new();
 		int poolUsed;
 
+		internal ArmyBusySnapshot Busy;
+
 		internal List<Actor> Live => live;
 		internal Dictionary<OpenRA.Player, List<Actor>> ByOwner => byOwner;
 
@@ -42,6 +44,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (!a.IsInWorld || a.IsDead)
 					continue;
 
+				Busy?.Friendly(a);
 				live.Add(a);
 				if (!byOwner.TryGetValue(a.Owner, out var list))
 				{

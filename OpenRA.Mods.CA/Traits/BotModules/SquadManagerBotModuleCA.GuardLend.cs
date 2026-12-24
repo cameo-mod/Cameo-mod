@@ -48,13 +48,23 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			var threatened = threatPredictionProviders != null && threatPredictionProviders.Any(p => p.PerceivedBaseThreat || p.PredictedThreats.Count > 0);
-			if (!GuardLend.Quiet(guard.IsTargetValid, TryGetProtectionRally(out _), SelectProtectionRequest() != null, threatened))
+			// ATTACK-POOL-01 (USER games of 2026-12-22: the guard was quiet in 2 of about 300 plan rows of a 1v1, so it never lent and the leader's pool read empty): a guard on a
+			// task keeps the first `keep` units, enough to cover the threat it faces, and only the rest can be lent. Row off, a home emergency or a held rally: every unit stays.
+			var keep = 0;
+			if (!GuardLend.Quiet(guard.IsTargetValid, TryGetProtectionRally(out _), SelectProtectionRequest() != null, threatened)
+				&& !ArmyGuardSizedKeep(guard, out keep))
 				return false;
 
 			var baseRadius = (long)Info.MaxBaseRadius * Info.MaxBaseRadius;
+			var index = 0;
 			foreach (var u in guard.Units)
+			{
+				if (index++ < keep)
+					continue;
+
 				if (TeamLeadJoinable(u) && (u.Actor.Location - initialBaseCenter).LengthSquared <= baseRadius)
 					armyGuardLend.Add(u);
+			}
 
 			var lend = GuardLend.Units(guard.Units.Count, armyGuardLend.Count, Info.ArmyGuardLendPercent, Info.TeamLeadJoinMinUnits);
 
@@ -80,10 +90,42 @@ namespace OpenRA.Mods.CA.Traits
 			return true;
 		}
 
+		// ATTACK-POOL-01: the unit values of the guard in squad order (reused, never allocated per pass).
+		readonly List<int> armyGuardValues = new();
+
+		// ATTACK-POOL-01: how many units a guard on a task keeps. False = it keeps all of them (row off, no urgency provider, a home emergency, a held rally, or the need is not covered).
+		// No scan: the threat is the provider's last snapshot (enemy value seen at home), the predicted attacks and the guard's own visible target.
+		bool ArmyGuardSizedKeep(SquadCA guard, out int keep)
+		{
+			keep = 0;
+			var urgency = StalemateUrgency;
+			if (!Info.ArmyGuardSizedHoldEnabled || urgency == null || !GuardLend.SizedHold(urgency.StalemateHomeEmergency, TryGetProtectionRally(out _)))
+				return false;
+
+			var threat = urgency.StalemateHomeThreatValue;
+			if (threatPredictionProviders != null)
+				foreach (var p in threatPredictionProviders)
+					foreach (var t in p.PredictedThreats)
+						threat += t.Value;
+
+			if (guard.IsTargetValid && guard.IsTargetVisible && guard.TargetActor != null)
+				threat += UnitValue(guard.TargetActor);
+
+			var need = GuardLend.HoldNeed(threat, urgency.StalemateHomeDefenceValue, Info.ArbiterDefendMarginPercent, SelectProtectionRequest()?.Value ?? 0);
+			armyGuardValues.Clear();
+			foreach (var u in guard.Units)
+				armyGuardValues.Add(UnitValue(u.Actor));
+
+			keep = GuardLend.KeepUnits(armyGuardValues, need);
+			return keep < armyGuardValues.Count;
+		}
+
 		// The member's idle army (TeamLeadBlob) counts what its quiet guard would lend, so the leader can publish the order the join below then fills. Once the guard has lent to
 		// the open order nothing more is counted (it lends once; the lent units are in the pool or the squad).
 		void ArmyGuardBlob(ref int units, ref long value)
 		{
+			GuardLendWhy(SelectProtectionRequest(), TeamLeadOpenOrder()); // TEAM-REPUSH-01, DEV only: the clause that keeps the guard's units out of the blob (reads only)
+
 			if (!ArmyGuardLendOn || ArmyGuardLentFor(TeamLeadOpenOrder()) || !ArmyGuardPick(out _))
 				return;
 
@@ -104,7 +146,7 @@ namespace OpenRA.Mods.CA.Traits
 			armyGuardLentSeq = order.Seq;
 			foreach (var u in armyGuardLend)
 			{
-				guard.Units.Remove(u);
+				RemoveFromSquad(guard, u, keepLease: true);
 				unitsHangingAroundTheBase.Add(u);
 				LedgerLend(nameof(ArmyGuardLendTo), "guard_lend_to_order", new[] { u.Actor });
 

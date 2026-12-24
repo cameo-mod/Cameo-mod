@@ -21,7 +21,7 @@ Player:
 			naxis_airfield: 1500
 		BuildingDelays:
 			naxis_radar: 3000
-			naxis_academy: 6000
+			naxis_academy: 5000
 			naxis_techcenter: 6000
 			naxis_naxirocketsilo: 9000
 		BuildingLimits:
@@ -51,6 +51,7 @@ Player:
 			naxis_naval: 5
 			naxis_naxirocketsilo: 1
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			naxis_naximobileconstructionvehicle: 5000
 		UnitIntervals:

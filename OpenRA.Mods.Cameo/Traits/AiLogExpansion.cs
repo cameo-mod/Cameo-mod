@@ -343,6 +343,8 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		AblationLatch ablateAnchorFromDemand;
 
+		// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
 		public ExpansionSnapshot Capture(OpenRA.Player player, IReadOnlyCollection<Actor> ownBuildings)
 		{
 			var world = player.World;

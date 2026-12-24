@@ -396,12 +396,18 @@ namespace OpenRA.Mods.Common.Traits
 			if (world.Type == WorldType.Editor)
 				return;
 
-			FransBotLog.BotDebug(world,
-				"{0}: FransRiskModel AIRCRAFT AA SCALING active: shared fair-information risk remains passive; valid hard-AA weapon threats are x{1}% and configured soft-AA [{2}] are x{3}% for FransRiskRole.Aircraft only. Other roles keep their existing severity.",
-				player, Info.AircraftHardAntiAirRiskPercent / 100, string.Join(",", Info.AircraftSoftAntiAirThreatTypes.OrderBy(x => x)), Info.AircraftSoftAntiAirRiskPercent / 100);
-			FransBotLog.BotDebug(world,
-				"{0}: FransRiskModel ENEMY TERRITORY + SHORE EXPOSURE active: MCV expansion uses fair remembered structures/mobile contacts/StrategicMap control as Safe-Uncertain-Contested likelihood; MCV path cells use only cheap sector pressure, and NavalCombat receives a soft known-beach exposure cost inside {1} cells from StrategicMap's precomputed O(1) shore-distance cache. No hidden actors or per-cell remembered-actor scans are used by pathfinding.",
-				player, Info.NavalCombatShoreExposureRadius);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: FransRiskModel AIRCRAFT AA SCALING active: shared fair-information risk remains passive; valid hard-AA weapon threats are x{1}% and configured soft-AA [{2}] are x{3}% for FransRiskRole.Aircraft only. Other roles keep their existing severity.",
+					player, Info.AircraftHardAntiAirRiskPercent / 100, string.Join(",", Info.AircraftSoftAntiAirThreatTypes.OrderBy(x => x)), Info.AircraftSoftAntiAirRiskPercent / 100);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: FransRiskModel ENEMY TERRITORY + SHORE EXPOSURE active: MCV expansion uses fair remembered structures/mobile contacts/StrategicMap control as Safe-Uncertain-Contested likelihood; MCV path cells use only cheap sector pressure, and NavalCombat receives a soft known-beach exposure cost inside {1} cells from StrategicMap's precomputed O(1) shore-distance cache. No hidden actors or per-cell remembered-actor scans are used by pathfinding.",
+					player, Info.NavalCombatShoreExposureRadius);
 		}
 
 		public int SnapshotWorldTick => Math.Max(combatIntel?.SnapshotWorldTick ?? -1, strategicMap?.SnapshotWorldTick ?? -1);

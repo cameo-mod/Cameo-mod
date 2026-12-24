@@ -1511,16 +1511,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return lower && higher;
 		}
 
-		bool IsPassable(CPos cell)
-		{
-			if (!world.Map.Contains(cell))
-				return false;
+		// ALLOC-GC-01 batch 5: the terrain test lives in TacticalTerrainView so the floods (TacticalFlood) and this method read one body.
+		TacticalTerrainView TerrainView() => new(world.Map, passability, locomotor);
 
-			if (passability != null)
-				return passability[cell];
-
-			return locomotor != null && locomotor.MovementCostForCell(cell) != short.MaxValue;
-		}
+		bool IsPassable(CPos cell) => TerrainView().Passable(cell);
 
 		uint DomainOf(CPos reference)
 		{
@@ -1618,76 +1612,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		bool HasRealAccessBeyond(CPos reference, ZoneChokepoint cp, HashSet<CPos> enemyBuildings)
 		{
-			var hasEnemyBuildings = enemyBuildings.Count > 0;
 			var beyondLimit = Math.Max(1, Info.MinimumChokepointBeyondCells);
-			var forward = cp.Cell - reference;
-			if (forward.LengthSquared == 0)
-				return true;
+			var cellCap = Math.Max(beyondLimit, Info.FloodFillCellCap);
 
 			// Block the local pinch line (perpendicular to the approach, extended until impassable) so the flood cannot
 			// wrap around the chokepoint back to the base side. Otherwise a coastal nook / dead end always looks "open".
-			var perp = Math.Abs(forward.X) < Math.Abs(forward.Y) ? new CVec(1, 0) : new CVec(0, 1);
-			const int MaxPinch = 16;
-			var barrier = new HashSet<CPos> { cp.Cell };
-			foreach (var sign in new[] { 1, -1 })
+			// ALLOC-GC-01 batch 5: the flood is TacticalFlood.AccessBeyond on borrowed sets.
+			var scratch = TacticalFloodScratch.Rent();
+			try
 			{
-				for (var k = 1; k <= MaxPinch; k++)
-				{
-					var c = cp.Cell + perp * (sign * k);
-					if (!world.Map.Contains(c) || !IsPassable(c))
-						break;
-
-					barrier.Add(c);
-				}
+				return TacticalFlood.AccessBeyond(scratch, TerrainView(), reference, cp.Cell, enemyBuildings, beyondLimit, cellCap);
 			}
-
-			var seeds = new List<CPos>();
-			if (forward.X != 0)
-				seeds.Add(cp.Cell + new CVec(Math.Sign(forward.X), 0));
-			if (forward.Y != 0)
-				seeds.Add(cp.Cell + new CVec(0, Math.Sign(forward.Y)));
-			if (forward.X != 0 && forward.Y != 0)
-				seeds.Add(cp.Cell + new CVec(Math.Sign(forward.X), Math.Sign(forward.Y)));
-
-			var queue = new Queue<CPos>();
-			var visited = new HashSet<CPos>(barrier);
-			foreach (var seed in seeds)
+			finally
 			{
-				if (!world.Map.Contains(seed) || !IsPassable(seed) || !visited.Add(seed))
-					continue;
-
-				queue.Enqueue(seed);
+				scratch.Return();
 			}
-
-			var farCount = 0;
-			var cellCap = Math.Max(beyondLimit, Info.FloodFillCellCap);
-			while (queue.Count > 0)
-			{
-				var cell = queue.Dequeue();
-				if (hasEnemyBuildings && enemyBuildings.Contains(cell))
-					return true;
-
-				farCount++;
-				if (!hasEnemyBuildings && farCount >= beyondLimit)
-					return true;
-
-				// Hard safety cap: with remembered enemy buildings present, there is otherwise no bound - a
-				// chokepoint whose reachable region doesn't happen to contain one would flood the entire
-				// region before giving up.
-				if (farCount >= cellCap)
-					return false;
-
-				foreach (var dir in CVec.Directions)
-				{
-					var next = cell + dir;
-					if (!world.Map.Contains(next) || !IsPassable(next) || !visited.Add(next))
-						continue;
-
-					queue.Enqueue(next);
-				}
-			}
-
-			return false;
 		}
 
 		/// <summary>Chokepoints reachable from the reference, as defensive placement threats (proactive, static).</summary>
@@ -2255,6 +2194,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly List<CPos> territoryWall = [];
 		readonly List<CPos> territoryFront = [];
 		readonly HashSet<CPos> horizon = [];
+
+		// The scratch a territory rebuild has borrowed, so the door measures inside it (GroundBeyondDoor) use the same one. Null outside a rebuild.
+		TacticalFloodScratch rebuildScratch;
 		int territoryNextRefreshTick;
 		// BWM step 8 slice 1: the claim is built only once a reader has asked for it (ArmTerritory). Until then the refresh
 		// costs nothing, and a bot that no reader asks about never runs the breadth-first claim.
@@ -2548,63 +2490,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var gate = new HashSet<CPos>();
 			var chokepointCorridors = ResolveChokepointCorridors(gate);
 
-			var mine = new HashSet<CPos>();
-			var theirs = new HashSet<CPos>();
-			var claimed = new HashSet<CPos>();
-			var queue = new Queue<(CPos Cell, bool Mine, int Dist)>();
-
-			foreach (var cell in ownCells)
-				if (world.Map.Contains(cell) && claimed.Add(cell))
-				{
-					mine.Add(cell);
-					queue.Enqueue((cell, true, 0));
-				}
-
-			foreach (var cell in enemyCells)
-				if (world.Map.Contains(cell) && claimed.Add(cell))
-				{
-					theirs.Add(cell);
-					queue.Enqueue((cell, false, 0));
-				}
-
 			// Without a remembered enemy there is no race to lose, so the claim has to be bounded by
 			// something else or it swallows the map.
 			var unopposedLimit = enemyCells.Count == 0 ? Math.Max(1, Info.TerritoryUnopposedRadius) : int.MaxValue;
 			var cap = Math.Max(1, Info.TerritoryCellCap);
 
-			// Where the walk ran out of budget rather than out of ground. This edge is an artefact of the
+			// ALLOC-GC-01 batch 5: the walk's sets and queue (up to TerritoryCellCap cells each: large-object-heap arrays) are borrowed from
+			// TacticalFloodScratch instead of allocated per rebuild; the walk itself is TacticalFlood.Claim, same cells in the same order.
+			// Where the walk ran out of budget rather than out of ground goes to `horizon`. This edge is an artefact of the
 			// bound, not a feature of the map, and reading it as one produced a "door" sixty cells wide
 			// with the rest of the map behind it - the outside of a circle is open in every direction.
-			horizon.Clear();
-
-			while (queue.Count > 0)
+			var scratch = TacticalFloodScratch.Rent();
+			rebuildScratch = scratch;
+			try
 			{
-				var (cell, isMine, dist) = queue.Dequeue();
-				if (dist >= unopposedLimit || claimed.Count >= cap)
-				{
-					if (isMine)
-						horizon.Add(cell);
-
-					continue;
-				}
-
-				foreach (var dir in CVec.Directions)
-				{
-					var next = cell + dir;
-					if (!world.Map.Contains(next) || !IsPassable(next) || gate.Contains(next) || !claimed.Add(next))
-						continue;
-
-					if (isMine)
-						mine.Add(next);
-					else
-						theirs.Add(next);
-
-					queue.Enqueue((next, isMine, dist + 1));
-				}
+				TacticalFlood.Claim(scratch, TerrainView(), ownCells, enemyCells, gate, unopposedLimit, cap, territory, horizon);
+				BuildDoors(scratch.Theirs, chokepointCorridors);
 			}
-
-			territory.UnionWith(mine);
-			BuildDoors(theirs, chokepointCorridors);
+			finally
+			{
+				rebuildScratch = null;
+				scratch.Return();
+			}
 		}
 
 		/// <summary>
@@ -2885,32 +2792,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		int GroundBeyondDoor(List<CPos> run, List<CPos> outside)
 		{
-			var cap = Math.Max(1, Info.DoorBeyondCellCap);
-			var visited = new HashSet<CPos>(run);
-			visited.UnionWith(territory);
+			// ALLOC-GC-01 batch 5: no copy of the whole territory per door; the flood borrows the rebuild's scratch (or its own when called alone).
+			var scratch = rebuildScratch;
+			var own = scratch == null;
+			if (own)
+				scratch = TacticalFloodScratch.Rent();
 
-			var queue = new Queue<CPos>();
-			foreach (var cell in outside)
-				if (visited.Add(cell))
-					queue.Enqueue(cell);
-
-			var count = 0;
-			while (queue.Count > 0 && count < cap)
+			try
 			{
-				var cell = queue.Dequeue();
-				count++;
-
-				foreach (var dir in CVec.Directions)
-				{
-					var next = cell + dir;
-					if (!world.Map.Contains(next) || !IsPassable(next) || !visited.Add(next))
-						continue;
-
-					queue.Enqueue(next);
-				}
+				return TacticalFlood.GroundBeyond(scratch, TerrainView(), run, outside, territory, Math.Max(1, Info.DoorBeyondCellCap));
 			}
-
-			return count;
+			finally
+			{
+				if (own)
+					scratch.Return();
+			}
 		}
 
 		/// <summary>

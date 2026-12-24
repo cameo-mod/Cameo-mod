@@ -907,6 +907,11 @@
 World:
 	Inherits: ^BaseWorld
 	Inherits@MapGenerators: ^MapGenerators
+	# REPAIR-QUEUE-HUMAN-01: one queue per vehicle repair depot, for players and bots alike. The classic bot is the baseline: its depots have none.
+	RepairPadService:
+		NativeOwnerBotTypes: classic
+	# The queue of the selected units and depots, for the player who may see it. Display only.
+	RepairQueueDisplay:
 	CameoLogHub:
 	# BDL-COMPLETE-01: the bot decision log, started only by the host's Settings > Advanced checkbox (off by default).
 	BotDecisionLogInstaller:

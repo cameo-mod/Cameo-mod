@@ -14,8 +14,8 @@ The two files marked "Generated" below come from scripts that are not part of th
 With the line: new prices, health, shields and damage tables. Without it: today's prices, health and damage. That file lists
 `cameo|rules/unified_balance.yaml`, and it has to load after every content pack and after the `Rules:` block. The engine reads
 `mod.yaml` from top to bottom, so a pack that is included further down needs this line moved behind it. The code asks for the world trait `UnifiedBalanceTables`, which only those rules add; without
-the trait every warhead does what it did before. The line does not switch `mods/cameo/ai/derived/target_model.yaml`, the bots'
-census, which is generated from the new numbers.
+the trait every warhead does what it did before. The bots' census follows the line too: `target_model.yaml` is generated without
+the balance, `target_model_unified_balance.yaml` with it, and the world trait names the second. Without the trait the bots read the first.
 
 ## Files
 
@@ -75,7 +75,9 @@ Repair and self-heal steps follow the new health (F1, F2 and F4 of `tools/audit/
 
 - New unit or weapon: it works without a row, on today's table. Give it a `U` and `W` row to bring it in.
 - Weapon split or merged: its `W` row belongs to the old weapon and has to be made again.
-- New numbers: run `python tools/balance/extract_stats.py` afterwards, because the bots' census and the ledgers follow health and price.
+- A weapon's raw damage changed: its `W` factor has to change the other way, or the hit is stronger or weaker than calculated.
+- A unit or weapon renamed: rename its rows in both files, or it falls back to today's table.
+- New numbers: run `python tools/balance/extract_stats.py` afterwards, because both census files and the ledgers follow health and price.
 
 ## Known limits
 

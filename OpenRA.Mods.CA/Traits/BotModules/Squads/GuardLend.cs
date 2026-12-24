@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 
 namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 {
@@ -41,6 +42,41 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var share = (int)((long)guardUnits * Math.Clamp(lendPercent, 0, MaxPercent) / 100);
 			var lend = Math.Min(share, joinable);
 			return lend >= Math.Max(1, floorUnits) ? lend : 0;
+		}
+
+		/// <summary>
+		/// ATTACK-POOL-01: a guard that is not quiet may still be sized, unless the home is in an emergency or the guard holds a rally for a predicted attack
+		/// (then it keeps every unit, as before).
+		/// </summary>
+		public static bool SizedHold(bool homeEmergency, bool rallyHeld) => !homeEmergency && !rallyHeld;
+
+		/// <summary>
+		/// ATTACK-POOL-01: the value the guard must keep at home: the threat (seen at home, predicted, the guard's own visible target) times the defence margin,
+		/// less the own static defence at home, plus the value a live protection request asks for. 0 = nothing must stay.
+		/// </summary>
+		public static long HoldNeed(long threatValue, long staticDefenceValue, int marginPercent, long requestValue)
+		{
+			var open = Math.Max(0, threatValue) * Math.Clamp(marginPercent, 100, 400) / 100 - Math.Max(0, staticDefenceValue);
+			return Math.Max(0, open) + Math.Max(0, requestValue);
+		}
+
+		/// <summary>
+		/// ATTACK-POOL-01: how many of the guard's units, in squad order, stay to cover <paramref name="need"/>. All of them when their value does not reach it.
+		/// </summary>
+		public static int KeepUnits(IReadOnlyList<int> unitValues, long need)
+		{
+			if (need <= 0)
+				return 0;
+
+			long kept = 0;
+			for (var i = 0; i < unitValues.Count; i++)
+			{
+				kept += Math.Max(0, unitValues[i]);
+				if (kept >= need)
+					return i + 1;
+			}
+
+			return unitValues.Count;
 		}
 	}
 }

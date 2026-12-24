@@ -1,8 +1,10 @@
 """Test helper (A04): a real fitter step needs the game receipt of ONE valid game. receipt_for() writes that receipt from the
 records' own game_id and seq, next to the first exposure file, and returns its path. Exposure-only runs are --dry-run only."""
+import hashlib
 import itertools
 import json
 import os
+from pathlib import Path
 
 _counter = itertools.count(1)
 
@@ -22,3 +24,15 @@ def receipt_for(paths):
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         json.dump({"receipt": "learn_all_game", "version": 1, "game_id": game, "seq": seq}, handle)
     return path
+
+
+def promotion_args(candidate, accepted):
+    def sha(path, missing):
+        try:
+            return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+        except FileNotFoundError:
+            return missing
+
+    return ["--candidate", candidate, "--accepted", accepted,
+            "--approved-candidate-sha256", sha(candidate, "0" * 64),
+            "--approved-parent-sha256", sha(accepted, "absent")]

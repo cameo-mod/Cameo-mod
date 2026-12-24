@@ -1078,7 +1078,7 @@ REFERENCE_OVERRIDES = {
     # Aedis 2026-09-11 00:07: same base Commando, different Cameo upgrades.
     **{(actor, source): 'RMBO' for actor in SHARED_COMMANDO_ACTORS for source in SHARED_COMMANDO_SOURCES},
     # Original-unit gaps: renamed Scout Tank and RA-prefixed camouflaged pillbox.
-    ('ra1_allies_alliedlighttank', 'Combined Arms'): '1TNK',
+    ('ra1_allies_lighttank', 'Combined Arms'): '1TNK',
     ('ra1_allies_camopillbox', 'DTA Enhanced'): 'RAHBOX',
     # 2026-09-14 original-coverage review. These are exact identity rows that the automatic
     # matcher cannot use because their source ownership is untagged/shared, or because a display
@@ -1128,7 +1128,7 @@ REFERENCE_OVERRIDES = {
     # CA ships TWO rows named "AA Gun" with identical stats. `AGUN` is the id OpenRA Red Alert
     # uses, so id agreement gives it to the Allied gun and frees `CRAM` for GDI's Skyshield.
     ("td_gdi_skyshield", "Combined Arms"): "CRAM",
-    ("ra1_allies_alliedaagun", "Combined Arms"): "AGUN",
+    ("ra1_allies_aagun", "Combined Arms"): "AGUN",
 
     # ── Maintainer review round FOUR, 2026-09-08. Every id below was verified present in the
     # routed pool before it was written here; `apply_overrides` now WARNS on one that is not,
@@ -1157,12 +1157,12 @@ REFERENCE_OVERRIDES = {
     ("td_nod_venom", "Combined Arms"): "VENM",
     # Red Alert, Allies:
     ("ra1_allies_rapierjumpjet", "Combined Arms"): "BEAG",    # Black Eagle — NOT the Blackhawk
-    ("ra1_allies_alliedapc", "Combined Arms"): "APC",         # the Allied APC, not GDI's APC2
-    ("ra1_allies_alliedapc", "DTA Enhanced"): "RAAPC",        # DTA prefixes RA-era actors with RA
-    ("ra1_allies_alliedapc", "OpenRA Red Alert"): "APC",
+    ("ra1_allies_apc", "Combined Arms"): "APC",         # the Allied APC, not GDI's APC2
+    ("ra1_allies_apc", "DTA Enhanced"): "RAAPC",        # DTA prefixes RA-era actors with RA
+    ("ra1_allies_apc", "OpenRA Red Alert"): "APC",
     ("ra1_allies_reconranger", "Combined Arms"): "PBUL",      # Pitbull — a jeep that shoots rockets
     ("ra1_allies_sheridanassaulttank", "Combined Arms"): "RTNK",   # Mirage Tank
-    # ⛔ NOT ("ra1_allies_alliedtigerheavytank", "Combined Arms"): "2TNK".
+    # ⛔ NOT ("ra1_allies_tigerheavytank", "Combined Arms"): "2TNK".
     # The maintainer asked which other 2TNK variants CA ships. The answer is NONE — there is
     # exactly one `2TNK`, and it is the Allied MEDIUM tank. Binding it to the Tiger took the
     # medium tank's own reference, which then took `1TNK` from the light tank, and BOTH fell out
@@ -1193,7 +1193,7 @@ REFERENCE_OVERRIDES = {
     ("td_nod_buggymkii", "DTA Enhanced"): "RAIDER",   # "Heavy Raider", Nod
     # MFLAK frees SHILKA for the Soviet gatling tank, so both get a real row and the
     # one-row-one-actor rule holds. The maintainer named this one; it is not a workaround.
-    ("ra1_allies_alliedheavyaatank", "DTA Enhanced"): "MFLAK",   # "Anti-Aircraft Truck", Allies
+    ("ra1_allies_heavyaatank", "DTA Enhanced"): "MFLAK",   # "Anti-Aircraft Truck", Allies
     # …and the freed row lands on the unit it was freed for. `SHILKA` "Quad Tank" is the same
     # quad-AA chassis as the Gattling Tank; Soviet-tagged, admissible, and verified unclaimed
     # 2026-09-22 (the earlier `alliedheavyaatank -> SHILKA` line above this block was dead —
@@ -1203,12 +1203,14 @@ REFERENCE_OVERRIDES = {
     # ── Round six, 2026-09-09. Aedis's DM 22:33 under Blackrobe's overnight authority: the
     # V1 Rocket Truck maps to Combined Arms' KATY and is renamed Katyusha for players. The
     # matcher can never find this pairing by itself — CA names the row "Katyusha", which shares
-    # no word with `v1rockettruck` — and the actor currently holds no name-backed reference at
+    # no word with `v1rockettruck` (renamed to ra1_soviets_katyusha by RENAME-KATYUSHA-01, USER 12-18; the
+    # new id shares the word 'katyusha' with the CA name, and the override stays the admission path)
+    # — and the actor currently holds no name-backed reference at
     # all (its greedy proposals were all struck). Verified before writing, per the override
     # contract: the row exists in the de-duplicated pool (Combined Arms, vehicle, hp 13000,
     # cost 750, factions include `soviet`), `faction_routes.allows("ra1_soviets", row)` admits
     # it, and NO actor held CA KATY in the regenerated assignment — so this displaces nobody.
-    ("ra1_soviets_v1rockettruck", "Combined Arms"): "KATY",
+    ("ra1_soviets_katyusha", "Combined Arms"): "KATY",
 }
 
 

@@ -31,6 +31,18 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public static class BaseBuilderQueueEvalCA
 	{
+		/// <summary>Before a first own-faction refinery is queued, a new building-queue spend keeps its live price covered.</summary>
+		public static bool FirstRefinerySpendAllowed(bool firstRefineryQueued, bool isRefinery,
+			int bank, int cost, int refineryCost) =>
+			firstRefineryQueued || isRefinery || (long)bank - Math.Max(0, cost) >= Math.Max(0, refineryCost);
+
+		/// <summary>The hard power floor cannot stop the unqueued first refinery below its actual price.</summary>
+		public static bool FirstRefineryPowerFloorExempt(bool firstRefineryQueued, bool isRefinery, int bank, int refineryCost) =>
+			!firstRefineryQueued && isRefinery && bank < refineryCost;
+
+		/// <summary>Prefer the first refinery when the bank is below its live price or a selected spend would cross it.</summary>
+		public static bool PreferFirstRefinery(int bank, int refineryCost, bool selectedIsRefinery, int selectedCost) =>
+			bank < refineryCost || (!selectedIsRefinery && (long)bank - Math.Max(0, selectedCost) < refineryCost);
 		/// <summary>
 		/// TQ2: a queued item waits when the tick already queued one, or when cash is short —
 		/// except refineries (economy first) and the planner's own wants (the crawl link and the
@@ -326,6 +338,8 @@ namespace OpenRA.Mods.CA.Traits
 		/// base tiles we know are where the engine usually accepts. It is NOT a completeness claim: a non-Building provider, an unseen allied one or BuildAnywhere can make a cell elsewhere legal, which is why the stream walks the
 		/// rest of the cells after this set instead of dropping them (<see cref="PartitionNearFirst"/>). <paramref name="into"/> = a buffer to clear and refill instead of a new set.
 		/// </summary>
+		// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
 		public static HashSet<CPos> NearBaseCells(IEnumerable<CPos> baseTiles, int radius, HashSet<CPos> into = null)
 		{
 			var near = into ?? new HashSet<CPos>();
@@ -375,6 +389,8 @@ namespace OpenRA.Mods.CA.Traits
 		/// already sorted list), so the search keeps its fast path and stays complete: exhaustion means both runs were walked. <paramref name="partition"/> is the size of the first run; a null set = one run (0).
 		/// <paramref name="into"/> = a buffer (not <paramref name="sortedCells"/>) to clear and refill instead of a new list.
 		/// </summary>
+		// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
 		public static List<CPos> PartitionNearFirst(IReadOnlyList<CPos> sortedCells, HashSet<CPos> near, out int partition, List<CPos> into = null)
 		{
 			var result = into ?? new List<CPos>(sortedCells.Count);
@@ -691,7 +707,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		public static CPos? AdvanceSearch(IReadOnlyList<CPos> cells, int partition, CPos aim, int frontierSq, bool sorted, int reachSq,
 			Func<CPos, bool> legal, Func<CPos, IEnumerable<CPos>> footprint, CrawlSearchStats stats, int budget = CrawlSearchBudget,
-			Func<CPos, bool> dynamicRefusal = null, CrawlSearchState state = null)
+			Func<CPos, bool> dynamicRefusal = null, CrawlSearchState state = null, Func<CPos, bool> holdForClearing = null)
 		{
 			state ??= new CrawlSearchState();
 			stats.Cause = "no_legal_cell";
@@ -757,7 +773,19 @@ namespace OpenRA.Mods.CA.Traits
 					}
 
 					if (dynamicRefusal != null && dynamicRefusal(cell))
+					{
+						// CLEAR-PLAN 1b part 2a: a unit-only refusal is held (the plan keeps the cell, the search does not move on); a refusal not held takes today's path
+						if (holdForClearing != null && holdForClearing(cell))
+						{
+							state.Pending.Add(index);
+							stats.Cause = "held_for_clearing";
+							stats.Outcome = CrawlOutcome.TemporarilyBlocked;
+							stats.NextIndex = stats.StartIndex;
+							return null;
+						}
+
 						state.AddBlocked(index);
+					}
 				}
 	#if CAMEO_DEV_LOGGING
 				stats.RevalidationUs += (System.Diagnostics.Stopwatch.GetTimestamp() - revalidationStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
@@ -801,7 +829,19 @@ namespace OpenRA.Mods.CA.Traits
 					if (!Test(cell))
 					{
 						if (advances && dynamicRefusal != null && dynamicRefusal(cell))
+						{
+							// CLEAR-PLAN 1b part 2a: the same hold on the walk; the cursor stays on this cell
+							if (holdForClearing != null && holdForClearing(cell))
+							{
+								state.Pending.Add(index);
+								stats.Cause = "held_for_clearing";
+								stats.Outcome = CrawlOutcome.TemporarilyBlocked;
+								stats.NextIndex = index;
+								return null;
+							}
+
 							state.AddBlocked(index);
+						}
 
 						continue;
 					}
@@ -1061,6 +1101,51 @@ namespace OpenRA.Mods.CA.Traits
 			Func<bool> withinRequirement, Func<bool> outsideBuffer) =>
 			canPlace() && closeEnough() && withinRequirement() && outsideBuffer();
 
+		// BuildingUtils.CanPlaceBuilding without the per-cell Tiles iterator and All closure.
+		internal static bool AdvisorCanPlace(CPos cell, CVec[] footprint, bool allowInvalid, Func<CPos, CPos, bool> buildable)
+		{
+			if (!allowInvalid)
+				foreach (var offset in footprint)
+					if (!buildable(cell + offset, cell))
+						return false;
+
+			return true;
+		}
+
+		internal static bool AdvisorBuffered(CPos cell, CVec[] footprint, bool allowInvalid, HashSet<CPos> buffer)
+		{
+			if (buffer != null && !allowInvalid)
+				foreach (var offset in footprint)
+					if (buffer.Contains(cell + offset))
+						return true;
+
+			return false;
+		}
+
+		/// <summary>The native BuildingInfo adjacency geometry, using a per-search provider lookup and relative footprint tiles.</summary>
+		public static bool AdvisorProviderWithin(CPos topLeft, CPos start, CPos end, CVec[] footprint,
+			int adjacent, bool isCircular, Func<CPos, bool> providerAt)
+		{
+			var adjacentSq = adjacent * adjacent;
+			for (var y = start.Y; y < end.Y; y++)
+				for (var x = start.X; x < end.X; x++)
+				{
+					if (!providerAt(new CPos(x, y)))
+						continue;
+
+					foreach (var offset in footprint)
+					{
+						var tile = topLeft + offset;
+						var dx = x - tile.X;
+						var dy = y - tile.Y;
+						if (isCircular ? dx * dx + dy * dy <= adjacentSq : Math.Abs(dx) <= adjacent && Math.Abs(dy) <= adjacent)
+							return true;
+					}
+				}
+
+			return false;
+		}
+
 		/// <summary>FP6: a ranking advisor's answer stands only while it names one of the offered cells.</summary>
 		public static CPos AdvisorPick(CPos? chosen, IReadOnlyList<CPos> candidates) =>
 			chosen.HasValue && candidates.Contains(chosen.Value) ? chosen.Value : candidates[0];
@@ -1155,17 +1240,27 @@ namespace OpenRA.Mods.CA.Traits
 			BuildingInfo bi, Actor producer, bool distanceToBaseIsImportant, IReadOnlyList<WVec> dockOffsets,
 			IReadOnlySet<string> valuable, CPos topLeft)
 		{
+			return CheckRefinerySite(world, player, resourceLayer, actorInfo, bi, producer, distanceToBaseIsImportant,
+				dockOffsets, valuable, topLeft) == SiteVerdict.Legal;
+		}
+
+		internal enum SiteVerdict { Legal, Footprint, Range, Dock, Reserved }
+
+		internal static SiteVerdict CheckRefinerySite(World world, Player player, IResourceLayer resourceLayer, ActorInfo actorInfo,
+			BuildingInfo bi, Actor producer, bool distanceToBaseIsImportant, IReadOnlyList<WVec> dockOffsets,
+			IReadOnlySet<string> valuable, CPos topLeft)
+		{
 			if (!world.CanPlaceBuilding(topLeft, actorInfo, bi, null))
-				return false;
+				return SiteVerdict.Footprint;
 
 			if (distanceToBaseIsImportant && !bi.IsCloseEnoughToBase(world, player, actorInfo, producer, topLeft))
-				return false;
+				return SiteVerdict.Range;
 
 			foreach (var off in dockOffsets)
 				if (CheckDockAccess(world, resourceLayer, actorInfo, bi, topLeft, off, valuable) == DockAccess.Clear)
-					return true;
+					return SiteVerdict.Legal;
 
-			return false;
+			return SiteVerdict.Dock;
 		}
 
 		/// <summary>
@@ -2012,6 +2107,13 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>DEFENCE-READY-01 slice 1: a READY defence waits for a forecast arrival, on the READY watchdog's clock.</summary>
 		DefenceReadyHold,
+
+		/// <summary>REF-LOSS-CANCEL-01: the building in production was cancelled because the last refinery is lost (the refinery goes next).</summary>
+		RefineryLost,
+		DefSiteExpiredCrawl,
+		DefLaneRetryNext,
+		DefRequestExpiredNoSite,
+		DefRequestReopened,
 	}
 
 	public enum BotQueueCancellationClass
@@ -2068,10 +2170,11 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>REF-LATENCY-01: the actor that proved a Placed (the placement receipt); 0 = none (a plug, or not a proven placement).</summary>
 		public readonly uint PlacedActorId;
+		public readonly CrawlPlacementProof Crawl;
 
 		public BotQueueTransition(int tick, string itemId, string queue, BuildingType category, uint producerActorId,
 			uint episodeId, BotQueueTransitionKind kind, BotQueueTransitionReason reason, bool playerActive, bool? producerLive,
-			BotQueueCancellationClass cancellationClass, CPos? site = null, uint placedActorId = 0)
+			BotQueueCancellationClass cancellationClass, CPos? site = null, uint placedActorId = 0, CrawlPlacementProof crawl = default)
 		{
 			Tick = tick;
 			ItemId = itemId;
@@ -2086,6 +2189,7 @@ namespace OpenRA.Mods.CA.Traits
 			CancellationClass = cancellationClass;
 			Site = site;
 			PlacedActorId = placedActorId;
+			Crawl = crawl;
 		}
 	}
 
@@ -2107,6 +2211,11 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		readonly Dictionary<object, uint> episodes = [];
 		readonly HashSet<object> readyAnnounced = [];
+#if CAMEO_DEV_LOGGING
+		readonly HashSet<object> refinerySweeps = [];
+
+		public bool FirstRefinerySweep(object item) => episodes.ContainsKey(item) && refinerySweeps.Add(item);
+#endif
 		readonly Dictionary<uint, (object ItemRef, string Item, BotQueueTransitionKind Kind, BotQueueTransitionReason Reason)> last = [];
 		uint nextEpisode = 1;
 
@@ -2124,6 +2233,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			episodes.Remove(item);
 			readyAnnounced.Remove(item);
+#if CAMEO_DEV_LOGGING
+			refinerySweeps.Remove(item);
+#endif
 		}
 
 		/// <summary>True the first time a Done head item is announced — once per item instance.</summary>
@@ -2200,6 +2312,65 @@ namespace OpenRA.Mods.CA.Traits
 		/// placement can still arm its proof window instead of expiring Removed.</summary>
 		public const int MaxInFlightTicks = 24;
 
+#if CAMEO_DEV_LOGGING
+		// Per-episode order-time snapshots. Overflow is fail-closed, never a partial proof.
+		public const int MaxPlacementBaselines = 8;
+		public const int MaxQueuePendingBaselines = 256;
+		public const int MaxBaselineActorIds = 32;
+		public readonly List<(CPos Site, int Tick, HashSet<uint> Existing)> PlacementBaselines = [];
+		public bool PlacementBaselineOverflow;
+		public bool PlacementAmbiguous;
+		public bool HasUsablePlacementBaseline(int now) => !PlacementBaselineOverflow
+			&& PlacementBaselines.Any(b => now - b.Tick <= MaxInFlightTicks);
+
+		public void AddPlacementBaseline(CPos site, int tick, IEnumerable<uint> existing)
+		{
+			if (PlacementBaselineOverflow || PlacementBaselines.Count >= MaxPlacementBaselines)
+			{
+				PlacementBaselineOverflow = true;
+				PlacementBaselines.Clear();
+				return;
+			}
+
+			var ids = existing.Distinct().Take(MaxBaselineActorIds + 1).ToArray();
+			if (ids.Length > MaxBaselineActorIds)
+			{
+				PlacementBaselineOverflow = true;
+				PlacementBaselines.Clear();
+				return;
+			}
+
+			PlacementBaselines.Add((site, tick, new HashSet<uint>(ids)));
+		}
+
+		public uint UniqueNewPlacement(int now, Func<CPos, IEnumerable<uint>> actorsAt)
+		{
+			PlacementAmbiguous = false;
+			if (!HasUsablePlacementBaseline(now))
+				return 0;
+
+			var candidates = new HashSet<uint>();
+			foreach (var baseline in PlacementBaselines)
+			{
+				if (now - baseline.Tick > MaxInFlightTicks)
+					continue;
+
+				foreach (var id in actorsAt(baseline.Site))
+					if (id != 0 && !baseline.Existing.Contains(id))
+					{
+						candidates.Add(id);
+						if (candidates.Count > 1)
+						{
+							PlacementAmbiguous = true;
+							return 0;
+						}
+					}
+			}
+
+			return candidates.Count == 1 ? candidates.First() : 0;
+		}
+#endif
+
 		public object Item;
 		public string ItemName;
 		public BotQueueTransitionKind Kind;
@@ -2213,6 +2384,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>REF-LATENCY-01: the actor the last successful placement proof found at <see cref="Site"/> (0 = none yet, or a plug).</summary>
 		public uint ProvenActorId;
+		public CrawlPlacementProof Crawl;
 
 		/// <summary>Non-null for PlacePlug requests: the plug type whose host slot flipping to
 		/// occupied (AcceptsPlug false) is the proof — plugs create no actor.</summary>

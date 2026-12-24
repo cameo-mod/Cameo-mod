@@ -615,6 +615,7 @@ namespace OpenRA.Mods.Cameo.Widgets.Logic
 				Game.LobbyInfoChanged -= UpdatePlayerList;
 				Game.LobbyInfoChanged -= UpdateDiscordStatus;
 				Game.LobbyInfoChanged -= UpdateSpawnOccupants;
+				Game.LobbyInfoChanged -= UpdateOptions;
 				Game.BeforeGameStart -= OnGameStart;
 				Game.ConnectionStateChanged -= ConnectionStateChanged;
 			}

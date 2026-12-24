@@ -33,10 +33,13 @@ namespace OpenRA.Mods.CA.Traits
 		RollAdmitInputs? rollAdmit;
 
 		/// <summary>True when the fill's admission list would start a settled (already ordered) pick of this full price right now: the admission, then the afford, reserve and depth-cash gates, as in the fill loop.</summary>
-		bool R4Forecast(int fullCost)
+		bool R4Forecast(OpenRA.Mods.Common.Traits.ProductionQueue queue, ActorInfo item, int fullCost)
 		{
 			if (rollAdmit is not { } s)
 				return true;
+
+			if (CashReserveRemovalOn)
+				return CashLedger.AdmitWithoutSaving(queue, item, s.Batch.BankLeft, fullCost);
 
 			var admission = UnitPickArbiter.Admit(true, false, s.Batch.BankLeft, fullCost, TechLeanOn, rollPoolMaxCost, s.Held, world.WorldTick, RollParameters.TechLeanStartTicks, RollParameters.TechLeanTopPct, (B6On ? 0 : RollParameters.TechLeanBankPct)); // B6 gate 16: the lean bank share is not read on the armed path
 			admission = UnitAdmission(admission); // unit_afford_weight: the price is no gate (the gate cost reads 0)
@@ -54,6 +57,11 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void AdmitOneLog(string queueType, List<ActorInfo> pool, List<int> removed)
 		{
+#if CAMEO_DEV_LOGGING
+			if (!InfantryRejectLogOn)
+				return;
+#endif
+
 			if (removed.Count == 0 || admitOneLogTick.TryGetValue(queueType, out var last) && world.WorldTick - last < 250)
 				return;
 

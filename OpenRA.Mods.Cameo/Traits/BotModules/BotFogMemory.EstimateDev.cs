@@ -78,6 +78,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool estimateCompareWritten;
 		int estimateCompareTick;
 		bool estimateCompareFlip;
+		bool parityHeld;
+
+		internal bool TryEstimateRow(int tick, bool regular, ref bool held, out int capped)
+		{
+			var admitted = estimateRows.Admit(tick, regular, ref held);
+			capped = estimateRows.RowsCapped;
+			return admitted;
+		}
 
 		void EstimateKnobNote(string key, int prior, int value) => estimateKnobLog[key] = (prior, value);
 
@@ -182,6 +190,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			var regular = EstimateCompareMath.Regular(estimateCompareWritten, estimateCompareTick, tick);
+			if (!estimateRows.Admit(tick, regular, ref parityHeld))
+				return;
+
 			estimateCompareWritten = true;
 			estimateCompareTick = tick;
 			estimateCompareFlip = flip;

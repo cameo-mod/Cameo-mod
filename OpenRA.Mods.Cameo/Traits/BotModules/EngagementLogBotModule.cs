@@ -37,6 +37,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"bit-identical.")]
 		public readonly bool UseEffectiveDamageModel = false;
 
+		[Desc("BWM step 5 slice 6 (row fog_engagement_attacker, capability): a hit on an own actor names its attacker (id, type, cell) only while the bot can see the attacker at that moment.",
+			"An unseen attacker is recorded as unknown (id 0, no type, no cell); the hit and its damage still count, so the engagement totals InMatchAdapt reads are unchanged.",
+			"False = the attacker is named whether or not it is visible (the old rule).")]
+		public readonly bool FogEngagementAttacker = false;
+
 		public override object Create(ActorInitializer init) { return new EngagementLogBotModule(init.Self, this); }
 	}
 
@@ -97,6 +102,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		IBotUnitRoles roles;
 		bool resolved;
 		bool loggable;
+		AblationLatch ablateFogAttacker; // ABLATE-01 hook fog_engagement_attacker
 		int nextSampleTick;
 		int nextBaseRefreshTick;
 		int nextEnemyBaseRefreshTick;
@@ -110,12 +116,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		public int ClosedEngagementCount { get; private set; }
 
+#if CAMEO_DEV_LOGGING
+		public CameoLogHub JoinHub { private get; set; }
+#endif
 		public EngagementLogBotModule(Actor self, EngagementLogBotModuleInfo info)
 			: base(info)
 		{
 			player = self.Owner;
 			world = self.World;
+			_ = ablateFogAttacker.Off(player, AblationIds.FogEngagementAttacker); // LATCH-LOAD-01: resolved at creation, never first from an event
 		}
+
+		bool FogAttackerOn => Info.FogEngagementAttacker && !ablateFogAttacker.Off(player, AblationIds.FogEngagementAttacker);
 
 		// Called by the DEV-only engagement writer before simulation ticks begin. Keeping the
 		// cache fill behind the installed sink prevents the first engagement close from doing
@@ -238,6 +250,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			var attacker = e.Attacker;
+
+			// fog_engagement_attacker: a human who is hit knows "I was hit"; he names the attacker only if he sees it. The test runs here, at event time
+			// (Capture is reached from SnapshotAttack / RespondToAttack inside Damaged, never from a deferred slot), and an unseen attacker is recorded as unknown.
+			// Only the hurt side: on the dealt side the attacker is an own actor. The damage is untouched, so RunningTotalMilli (InMatchAdapt) still counts the hit.
+			if (hurt && FogAttackerOn && !DefenceCentreCA.AttackerSeen(attacker, player))
+				attacker = null;
+
 			ev.AttackerId = attacker?.ActorID ?? 0;
 			ev.AttackerType = attacker?.Info.Name ?? "";
 			ev.AttackerAlive = attacker != null && !attacker.Disposed;
@@ -822,6 +841,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 				else if (u.F.Combat)
 				{
+#if CAMEO_DEV_LOGGING
+					if (s != null)
+						JoinHub?.Join?.Contact(player, s.Id, tick, u.Id, u.Actor?.Generation ?? -1);
+#endif
 					seen.OwnCommittedValue += u.F.Value;
 					seen.OwnCommittedUnits++;
 					if (u.Artillery)

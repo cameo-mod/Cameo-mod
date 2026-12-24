@@ -796,7 +796,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(u, Does.Contain("RollExclude(a.Name, rejectedBy);"), "the reject reason of each excluded type");
 			Assert.That(u, Does.Contain("RollEmptyLog(queue.Info.Type, rollExcluded.Count > 0 ? \"all_excluded\" : \"none_listed_buildable\");"));
 			// IDLE-QUEUE F0: the DEV-only [Conditional] pick-reason note (pool_empty:no_buildable or pool_empty:cappedout, Sol F3) rides in the same block, before the row
-			Assert.That(u, Does.Contain("cappedOut.Length > 0 && !queue.BuildableItems().Any(a => !CappedOut(a)))\n\t\t\t\t{\n\t\t\t\t\tF0CappedPick(queue); // IDLE-QUEUE F0 (DEV only, [Conditional]): pick reason pool_empty:no_buildable (empty list) or pool_empty:cappedout\n\t\t\t\t\tRollCappedLog(queue.Info.Type);\n\t\t\t\t\tcontinue;\n\t\t\t\t}"), "the cap skip keeps its continue");
+			Assert.That(u, Does.Contain("cappedOut.Length > 0 && !queue.BuildableItems().Any(a => !CappedOut(a)))\n\t\t\t\t{\n\t\t\t\t\tF0CappedPick(queue); // IDLE-QUEUE F0 (DEV only, [Conditional]): pick reason pool_empty:no_buildable (empty list) or pool_empty:cappedout\n\t\t\t\t\tRollCappedLog(queue.Info.Type);\n\t\t\t\t\tCatSkip(category, \"capped_out\"); // INF-STARVE-01, DEV only\n\t\t\t\t\tcontinue;\n\t\t\t\t}"), "the cap skip keeps its continue");
 		}
 
 		[Test]
@@ -834,7 +834,9 @@ namespace OpenRA.Mods.Cameo.Test
 			}
 
 			var outside = u;
-			foreach (var signature in new[] { "ActorInfo ChooseRollUnit(", "void RollPickLog(", "void RollStartLog(", "void RollEmptyLog(", "void RollCappedLog(", "int RollStrength(int profile)", "void RollExclude(", "void ResolveRollKnob(" })
+
+			// PROD-TRANSFER-01 F1 (Orchestrator ruling 12-19): RollHandOver is called only from ChooseRollUnit, so it runs on the roll path and never when the roll is off; it is a roll method in substance.
+			foreach (var signature in new[] { "ActorInfo ChooseRollUnit(", "Dictionary<string, int> RollHandOver(", "void RollPickLog(", "void RollStartLog(", "void RollEmptyLog(", "void RollCappedLog(", "int RollStrength(int profile)", "void RollExclude(", "void ResolveRollKnob(" })
 				outside = outside.Replace(Body(signature), "");
 
 			// TIER-MIX-01 (b73e77aa) reads the ramp tick through the table on the ONE line of the fill that decides the admission; P5 a2 adds the techlean.top|bank inputs and P5 (b) the techlean.start input to that line (R4, the

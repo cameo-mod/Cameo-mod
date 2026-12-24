@@ -38,6 +38,7 @@ Player:
 			forgotten_chemicalplant: 10
 			forgotten_church: 1
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			forgotten_mobileconstructionvehicle: 5000
 		UnitIntervals:

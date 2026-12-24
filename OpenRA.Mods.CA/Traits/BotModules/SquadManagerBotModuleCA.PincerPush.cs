@@ -44,16 +44,29 @@ namespace OpenRA.Mods.CA.Traits
 		bool TeamLeadPincerAtPush(TeamLeadOrder order, int now)
 		{
 			if (order.HasProngs || order.GatherOnly || order.Cancelled)
+			{
+				DiagnosticTeamEvent("pincer_skipped", "seq=" + order.Seq + " why=state path=push prongs=" + (order.HasProngs ? 1 : 0) + " gather=" + (order.GatherOnly ? 1 : 0) + " cancelled=" + (order.Cancelled ? 1 : 0));
+				return false;
+			}
+
+			// FINISH-LEAD-01: far ahead, the blob pushes as one; a pincer turn would cost a second gather.
+			if (FinishLeadDrops(order, now, FinishLeadCA.NoPincer, "no_pincer"))
 				return false;
 
 			var (units, value) = order.ArrivedTotals();
-			var (minUnits, minValue) = WaveMinActive ? WaveMinBars() : (0, 0);
+			var (minUnits, minValue) = WaveMinActive ? WavePincerBars() : (0, 0);
 			var armPercent = Info.TeamLeadPincerArmPercent;
 			if (!PincerWideCA.PincerBlob(units, value, Info.TeamLeadJoinMinUnits, WaveMinCA.Limits(minUnits, minValue), minUnits, minValue, armPercent))
+			{
+				DiagnosticTeamEvent("pincer_skipped", "seq=" + order.Seq + " why=blob path=push arrived=" + units + "/" + value + " bars=" + minUnits + "/" + minValue);
 				return false;
+			}
 
 			if (!TeamLeadCA.PincerTargetFar(order.Rally, order.Target, Info.TeamLeadPincerMinTargetCells))
+			{
+				DiagnosticTeamEvent("pincer_skipped", "seq=" + order.Seq + " why=near_target path=push");
 				return false;
+			}
 
 			// The squads that took part, as the arm plan reads them: the key is the actor id of the squad's first unit (a squad owns its units, so it is unique).
 			var squads = new List<ArmSquad>();

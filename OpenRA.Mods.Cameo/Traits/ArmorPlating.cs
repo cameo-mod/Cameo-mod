@@ -90,7 +90,7 @@ namespace OpenRA.Mods.Cameo.Traits
 	}
 
 	public class ArmorPlating : PausableConditionalTrait<ArmorPlatingInfo>, ITick, ISync,
-		ISelectionBar, IDamageModifier, INotifyDamage, ITransformActorInitModifier
+		ISelectionBar, IDamageModifier, IHitAbsorber, ITransformActorInitModifier
 	{
 		// Resolved in Created(), NOT in the constructor. Traits are constructed in declaration
 		// order, so TraitOrDefault<Health>() from a constructor returns null whenever Health
@@ -125,15 +125,6 @@ namespace OpenRA.Mods.Cameo.Traits
 		int ticksSinceDamage;
 		int fullToken = Actor.InvalidConditionToken;
 		int emptyToken = Actor.InvalidConditionToken;
-
-		// The pre-modifier damage, stashed by GetDamageModifier so Damaged() can charge the
-		// pool at FULL PRECISION. AS's Shielded instead recovers the value by dividing the
-		// 1%-scaled result by 0.01, which is integer-lossy: a 5032 hit becomes 50 and comes
-		// back as 5000, forgiving up to 99 damage per hit, and anything under 100 damage
-		// scales to 0 and costs the shield nothing at all. That matters most for exactly the
-		// small hits this stack now has to absorb — DoT ticks, physical-state chip damage and
-		// %-twin damage (W21 R9). Stashing the real number avoids the round trip entirely.
-		int pendingDamage;
 
 		// ⭐ CARRIED ACROSS A TRANSFORM AS A PERCENTAGE, exactly the way health is.
 		// `Transform.cs` does `newHP = health.HP * 100 / health.MaxHP` and passes a HealthInit,
@@ -273,20 +264,20 @@ namespace OpenRA.Mods.Cameo.Traits
 			UpdateConditions(self);
 		}
 
+		// Writes nothing: bot estimates and PhysicalState ask this too, the former on the host only.
 		int IDamageModifier.GetDamageModifier(Actor attacker, Damage damage)
 		{
-			if (!Absorbs(damage))
+			// Some callers ask with no damage at all (Demolishable, bridge huts).
+			if (damage == null || !Absorbs(damage))
 				return 100;
 
-			// 1, never 0: a hit scaled to nothing fires no damage event, so Damaged() would
-			// never run and the plating would absorb the shot for free. The 1% that leaks
-			// through is healed back below.
-			pendingDamage = damage.Value;
+			// 1, never 0: a hit scaled to nothing would never reach AbsorbHit, and the plating
+			// would take the shot for free. AbsorbHit scales the 1% back up.
 			return 1;
 		}
 
 		// ⚠ TWO INTERCEPTING LAYERS MUST NEVER SHARE A HIT. Both Shielded and this trait
-		// absorb by returning damage modifier 1 — i.e. "let 1% through, then heal it back".
+		// absorb by returning damage modifier 1 — i.e. "let 1% through, then recover the rest".
 		// The engine MULTIPLIES damage modifiers, so if both fire the hit is scaled to
 		// 1% x 1% = 0.01%, and each layer then recovers its "original" from that and
 		// charges its pool roughly 1% of the real damage. The unit becomes effectively
@@ -296,9 +287,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		// So the stack is enforced here: while the SHIELD still holds, the plating is not
 		// the outermost layer and stands completely down.
 		//
-		// ⚠ Known gap, matching how Shielded already behaves: when a shield BREAKS, its
-		// excess damage cascades straight to health rather than into the plating, because
-		// Shielded does that cascade itself and knows nothing about this layer.
+		// When a shield BREAKS, Shielded sends the overflow on with its record marked and with
+		// modifiers ignored. AbsorbHit takes it point for point, before health is reduced.
 		bool ShieldHolds => shield != null && !shield.IsTraitDisabled && shield.Strength > 0;
 
 		bool Absorbs(Damage damage)
@@ -307,50 +297,35 @@ namespace OpenRA.Mods.Cameo.Traits
 				&& !(!Info.BypassDamageTypes.IsEmpty && damage.DamageTypes.Overlaps(Info.BypassDamageTypes));
 		}
 
-		void INotifyDamage.Damaged(Actor self, AttackInfo e)
+		// Health calls this before it reduces HP. The shield is charged afterwards, so for the
+		// shield's own hit ShieldHolds is still true here, whatever the order of the traits.
+		Damage IHitAbsorber.AbsorbHit(Actor self, Actor attacker, Damage damage)
 		{
-			// ShieldHolds mirrors Absorbs: if the shield took this hit, GetDamageModifier
-			// never stashed anything and there is nothing here to charge.
-			if (!IsOwner || ShieldHolds || Strength == 0 || e.Damage.Value <= 0 || e.Attacker == self)
-				return;
+			// Only a real hit or a shield's overflow: Kill and other damage sent with modifiers
+			// ignored goes past the plating.
+			var unmodified = damage.Record?.Unmodified;
+			var shieldOverflow = damage.Record?.ShieldOverflow == true;
+			if (attacker == self || (unmodified == null && !shieldOverflow) || !Absorbs(damage))
+				return damage;
 
-			if (!Info.BypassDamageTypes.IsEmpty && e.Damage.DamageTypes.Overlaps(Info.BypassDamageTypes))
-				return;
-
-			ticksSinceDamage = 0;
-
-			// Recover what the actor WOULD have taken without this layer.
-			//
-			// The stashed pre-modifier value is exact, but it ignores every OTHER damage
-			// modifier on the actor (a promotion's DamageMultiplier, say) — using it blindly
-			// would make plating absorb the unreduced hit and deplete too fast. So: if the
-			// engine's result is exactly this trait's own 1% of the stash, nothing else
-			// modified the damage and the exact value is safe. Otherwise something else had a
-			// say, and undoing only our own 1% (x100) preserves it, at the cost of the integer
-			// residue Shielded always pays.
+			// The overflow is a full amount. A modified hit is down to this layer's 1%: the
+			// unmodified value is exact when nothing else changed it, otherwise undo only our own
+			// 1% (x100), which keeps what the other modifiers did.
 			//
 			// R1 abolishes DamageMultiplier, after which the exact branch is the only one that
 			// ever runs — but this must be correct BEFORE that pass lands, not after.
-			var mineOnly = pendingDamage / 100;
-			var incoming = pendingDamage > 0 && e.Damage.Value == mineOnly
-				? pendingDamage
-				: e.Damage.Value * 100;
-			pendingDamage = 0;
+			var incoming = damage.Value;
+			if (unmodified != null)
+				incoming = damage.Value == unmodified.Value / 100 ? unmodified.Value : damage.Value * 100;
+
+			ticksSinceDamage = 0;
 
 			var excess = incoming - Strength;
 			Strength = (Strength - incoming).Clamp(0, MaxStrength);
-
-			// Undo the 1% that reached health while the plating was standing.
-			if (health != null && e.Damage.Value > 0)
-				health.InflictDamage(self, self,
-					new Damage(-e.Damage.Value, e.Damage.DamageTypes, e.Damage.ProjectileType), true);
+			UpdateConditions(self);
 
 			// W21 R3: damage always cascades into the next layer in the same shot.
-			if (excess > 0 && health != null)
-				health.InflictDamage(self, e.Attacker,
-					new Damage(excess, e.Damage.DamageTypes, e.Damage.ProjectileType), true);
-
-			UpdateConditions(self);
+			return new Damage(excess > 0 ? excess : 0, damage.DamageTypes, damage.ProjectileType, damage.Record);
 		}
 
 		// ⛔ TOGGLING A SOURCE OFF AND ON MUST NOT REFILL THE BAR.

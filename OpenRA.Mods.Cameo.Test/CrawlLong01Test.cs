@@ -91,7 +91,11 @@ namespace OpenRA.Mods.Cameo.Test
 			var manager = Source(Dir + "BaseBuilderQueueManagerCA.cs");
 			Assert.That(manager, Does.Contain("var advanceOnly = crawlLaw != null && crawlLaw.CrawlAdvanceOnly;"));
 			Assert.That(manager, Does.Contain("advanceOnly && frontierTiles.Count > 0 ? 0 : baseBuilder.Info.MinBaseRadius, baseBuilder.Info.BaseCrawlRadius, bypassAdvisor: crawlLaw != null);"));
-			Assert.That(manager, Does.Contain("if (crawlLaw.WantedLinkBuilding == actorType)\n\t\t\t\t\t\t\t\tcrawlLaw.CrawlLinkNoAdvance();"), "only the wanted link parks the target");
+			Assert.That(manager, Does.Contain("if (crawlLaw.WantedLinkBuilding == actorType)\n"
+				+ "\t\t\t\t\t\t\t{\n\t\t\t\t\t\t\t\tif (RanksCrawl(actorType))\n"
+				+ "\t\t\t\t\t\t\t\t\tfailedCrawlAim = crawlAim.Value;\n"
+				+ "\t\t\t\t\t\t\t\telse\n\t\t\t\t\t\t\t\t\tcrawlLaw.CrawlLinkNoAdvance();"),
+				"only the wanted link can defer the park to a final placement verdict");
 			Assert.That(manager, Does.Contain("actorInfo.HasTraitInfo<GivesBuildableAreaInfo>()"), "a placement that gives no buildable area is no advance");
 
 			// the no-advance branch returns BEFORE the random-resource and toward-the-enemy fallbacks of the BaseCrawl case. V08F gate fix: the comment also opens the

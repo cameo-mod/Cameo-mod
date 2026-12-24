@@ -35,8 +35,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// G-REF-2 defect (2) DEV telemetry: this replan's time in Prepare (zones, candidate domain) and in Step (the static tests), in Stopwatch ticks.
 		long flushPrepareTicks;
 		long flushStepTicks;
+		int flushEmptyDev;
+		int flushEmptyLastDev;
+		(long Key, int Cells, int Near) flushEmptyFirstDev;
 #endif
 		readonly HashSet<int> flushTouchingParked = new();
+		bool flushEmptyArmed;
+		readonly Dictionary<int, CPos> flushTargetCentres = new();
 		bool flushChangedAll;
 		bool flushHooked;
 		IResourceLayer flushResourceEvents;
@@ -137,7 +142,37 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
-		long FlushFieldKey(int fieldIndex) => RefineryFlushSites.Key(0, fieldIndex);
+		// REFINERY-FIRST-01 (row ref_flush_empty_01), the cause of the empty scans: a crawl target's index counts the resource map's fields, but the scan is kept per law field
+		// (the map-true components, another list; LinkTargetEdge says so). Armed, the target's scan is the law field nearest its centre, the pick its edge uses. Off = build 3.
+		long FlushFieldKey(int targetIndex) => RefineryFlushSites.Key(0, FlushLawField(targetIndex));
+
+		int FlushLawField(int targetIndex)
+		{
+			if (!flushEmptyArmed || !flushTargetCentres.TryGetValue(targetIndex, out var centre))
+				return targetIndex;
+
+			var nearest = NearestLawField(fields, centre);
+			return nearest >= 0 ? nearest : targetIndex;
+		}
+
+		/// <summary>The index of the law field whose centre is nearest `centre` (the first of equals, as LinkTargetEdge picks); -1 without fields.</summary>
+		internal static int NearestLawField(IReadOnlyList<RefineryField> fields, CPos centre)
+		{
+			var best = -1;
+			var bestD = int.MaxValue;
+			if (fields != null)
+				for (var i = 0; i < fields.Count; i++)
+				{
+					var d = (fields[i].Center - centre).LengthSquared;
+					if (d < bestD)
+					{
+						bestD = d;
+						best = i;
+					}
+				}
+
+			return best;
+		}
 
 		// The claim ids are zone ids while REF-DEMAND zones are active, else the field ids themselves (one entry serves both readers then).
 		long FlushClaimKey(int claimFieldId) => RefineryFlushSites.Key(zonesActive ? 1 : 0, claimFieldId);
@@ -205,10 +240,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!RefineryFlushOn || !EnsureFlushType())
 				return;
 
+			// REFINERY-FIRST-01 (row ref_flush_empty_01): the target's scan uses its law field, and a None from an empty candidate list reads Pending for every reader.
+			flushEmptyArmed = baseBuilders?.FirstOrDefault(t => t.IsTraitEnabled())?.RefFlushEmptyArmed == true;
+			flushSites.EmptyIsPending = flushEmptyArmed;
+
 #if CAMEO_DEV_LOGGING
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
 			flushPrepareTicks = 0;
 			flushStepTicks = 0;
+			flushEmptyDev = 0;
 			var changed = flushChangedAll ? -1 : flushChangedCells.Count;
 #endif
 			flushSites.BeginReplan();
@@ -223,8 +263,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			flushPreparesLeft = RefineryFlushSites.PreparesPerReplan;
 
 			var budget = RefineryFlushSites.ChecksPerReplan;
-			if (Target is FieldScore target && target.Index >= 0 && target.Index < fields.Count)
-				budget -= FlushPrepareAndStep(FlushFieldKey(target.Index), fields[target.Index].Cells, buildingTiles, budget);
+
+			// REF-SITE-PROTECT-01 (row ref_site_protect_01): a field in demand that waits for its refinery gets its scan first, before the crawl target and the fields without demand.
+			if (RefSiteDemandFirst)
+				for (var a = 0; a < anchorFieldIds.Length; a++)
+					if (RefSiteWaits(a, world.WorldTick))
+						budget -= FlushPrepareAndStepClaim(anchorFieldIds[a], buildingTiles, budget);
+
+			// The target's scan runs on its law field (FlushLawField); the centre is remembered so the park loop and the readers of later ticks find the same entry.
+			if (Target is FieldScore target)
+			{
+				flushTargetCentres[target.Index] = target.Center;
+				var lawField = FlushLawField(target.Index);
+				if (lawField >= 0 && lawField < fields.Count)
+					budget -= FlushPrepareAndStep(FlushFieldKey(target.Index), fields[lawField].Cells, buildingTiles, budget);
+			}
 
 			foreach (var a in keptClaimOrder)
 				if (a < anchorFieldIds.Length)
@@ -259,12 +312,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var used = RefineryFlushSites.ChecksPerReplan - budget;
 			var prepareUs = flushPrepareTicks * 1000000 / System.Diagnostics.Stopwatch.Frequency;
 			var stepUs = flushStepTicks * 1000000 / System.Diagnostics.Stopwatch.Frequency;
-			if (used > 0 || changed != 0)
+			// Include unchanged and zero-probe passes. One row per enabled replan.
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 			{
 				var t = Target?.Index ?? -1;
 				var tv = t >= 0 ? flushSites.Verdict(FlushFieldKey(t), out _) : RefineryFlushVerdict.Pending;
 				var ts = t >= 0 ? flushSites.Stats(FlushFieldKey(t)) : default;
 				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 flush_pass {micros}us prepare_us {prepareUs} step_us {stepUs} tests {used} changed {(changed < 0 ? "all" : changed.ToString())} fields {flushSites.EntryCount} target {t} verdict {tv} candidates {ts.Candidates} tested {ts.Tested} replans_without_verdict {ts.ReplansWithoutVerdict} rescans {ts.Rescans} at tick {world.WorldTick}");
+
+				// REFINERY-FIRST-01 (row ref_flush_empty_01): at most one row per pass, and only when the number of fields near the frontier with no candidate at all changes.
+				if (flushEmptyDev != flushEmptyLastDev)
+				{
+					flushEmptyLastDev = flushEmptyDev;
+					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 empty_domain fields {flushEmptyDev} first_key {flushEmptyFirstDev.Key} field_cells {flushEmptyFirstDev.Cells} near_tiles {flushEmptyFirstDev.Near} adjacent {flushAdjacent} at tick {world.WorldTick}");
+				}
 			}
 #endif
 		}
@@ -309,6 +370,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			flushSites.Prepare(key, cells, cellsKey, flushNearScratch, frontierKey, flushAdjacent);
 #if CAMEO_DEV_LOGGING
 			flushPrepareTicks += System.Diagnostics.Stopwatch.GetTimestamp() - prepStart;
+
+			// REFINERY-FIRST-01 (row ref_flush_empty_01), DEV only: a field near the frontier with no candidate at all is counted; the pass writes one row when the count changes.
+			if (flushNearScratch.Count > 0 && flushSites.Stats(key).Candidates == 0 && flushEmptyDev++ == 0)
+				flushEmptyFirstDev = (key, cells.Count, flushNearScratch.Count);
 #endif
 			if (!flushSites.Zones(key, out var zone0, out var zone1))
 				return 0;
@@ -343,6 +408,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// reached (G_REF_2_PARK_ORPHAN_RCA_01 F1, the caller takes the shared reached step); ParkTouching = the no-advance park as before.
 		RefineryFlushPark FlushInReachDecision(FieldScore target, int frontierSq)
 		{
+			flushTargetCentres[target.Index] = target.Center;
 			var verdict = flushSites.Verdict(FlushFieldKey(target.Index), out var capped);
 			var decision = RefineryFlushSites.ParkDecision(verdict, capped, frontierSq);
 			if (decision == RefineryFlushPark.ParkTouching)
@@ -350,7 +416,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 #if CAMEO_DEV_LOGGING
 			var stats = flushSites.Stats(FlushFieldKey(target.Index));
-			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 in_reach field {target.Index} flush_verdict {verdict}{(capped ? " capped" : "")} candidates {stats.Candidates} tested {stats.Tested} frontier distSq {frontierSq} -> {decision} at tick {world.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} G-REF-2 in_reach field {target.Index} flush_verdict {verdict}{(capped ? " capped" : "")} candidates {stats.Candidates} tested {stats.Tested} frontier distSq {frontierSq} -> {decision} at tick {world.WorldTick}");
 #endif
 			return decision;
 		}

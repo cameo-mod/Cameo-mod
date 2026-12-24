@@ -971,9 +971,17 @@
    "atreides_repairpad": {
     "armor": {
      "src": "inherited",
-     "v": "Wood"
+     "v": "Concrete"
     },
-    "buildable": false,
+    "build_duration": {
+     "src": "inherited",
+     "v": "750"
+    },
+    "buildable": true,
+    "cost": {
+     "src": "inherited",
+     "v": "1000"
+    },
     "design": {
      "class_anchor": null,
      "special": null,
@@ -983,7 +991,7 @@
     },
     "hp": {
      "src": "inherited",
-     "v": "40000"
+     "v": "250000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -991,7 +999,12 @@
     },
     "name": "Atreides Repair Pad",
     "prerequisites": [
-     "~atreides_heavyfactory"
+     "~atreides_constructionyard",
+     "atreides_heavyfactory"
+    ],
+    "queue": [
+     "Building",
+     "RABuilding"
     ],
     "shield_flat": {
      "src": "inherited",
@@ -1007,7 +1020,7 @@
     },
     "sight": {
      "src": "inherited",
-     "v": "5c0"
+     "v": "5000"
     }
    },
    "atreides_rocketturret": {

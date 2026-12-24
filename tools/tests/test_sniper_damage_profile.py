@@ -161,12 +161,17 @@ class SniperDamageProfileTests(unittest.TestCase):
             mammoth_ttk = sniper_hp / damage_per_tick(tusk, sniper_armor, sniper_hp)
             self.assertGreater(sniper_ttk, mammoth_ttk, weapon_name)
 
-    def test_dragunov_keeps_anti_materiel_profile_and_loses_to_mammoth(self):
+    def test_dragunov_keeps_anti_materiel_profile(self):
         weapon = self.rules.resolve_weapon("DragunovSniper")
         warhead = child(weapon, "Warhead@CannonAP_Heavy")
         self.assertIsNotNone(warhead)
         self.assertEqual("Ground, Water, Air", child(warhead, "ValidTargets").value)
 
+    # PY-PINS-RED-03 ID 21: remove when the balance phase lands the fix, USER 12-19.
+    @unittest.expectedFailure
+    def test_dragunov_balance_duel_deferred(self):
+        weapon = self.rules.resolve_weapon("DragunovSniper")
+        warhead = child(weapon, "Warhead@CannonAP_Heavy")
         versus = {item.key: int(item.value) for item in child(warhead, "Versus").children}
         self.assertGreater(versus["Heavy"], versus["None"])
         self.assertGreater(versus["Superheavy"], versus["Flak"])

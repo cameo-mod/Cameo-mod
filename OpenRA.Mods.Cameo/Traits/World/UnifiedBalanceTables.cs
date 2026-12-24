@@ -11,6 +11,7 @@
 
 using System.Collections.Generic;
 using OpenRA.GameRules;
+using OpenRA.Mods.CA.Traits;
 using OpenRA.Mods.Cameo.Warheads;
 using OpenRA.Traits;
 
@@ -18,7 +19,7 @@ namespace OpenRA.Mods.Cameo.Traits
 {
 	[TraitLocation(SystemActors.World)]
 	[Desc("Turns the unified balance damage tables on. Without this trait damage is the old armor lookup.")]
-	public class UnifiedBalanceTablesInfo : TraitInfo, IRulesetLoaded
+	public class UnifiedBalanceTablesInfo : TraitInfo, IRulesetLoaded, IBotCensusSourceInfo
 	{
 		[FieldLoader.Require]
 		[Desc("The table file, in the mod's file system.")]
@@ -27,10 +28,15 @@ namespace OpenRA.Mods.Cameo.Traits
 		[Desc("Optional: the first 8 hex digits of the SHA1 of the table file, line endings ignored. The rules do not load when the file differs.")]
 		public readonly string Checksum = null;
 
+		[Desc("The bots' census that was generated with these numbers. Without this trait they read the one generated without them.")]
+		public readonly string BotCensus = "cameo|ai/derived/target_model_unified_balance.yaml";
+
 		[Desc("Write every different hit, and every hit the tables do not cover, to unifiedbalance.log.")]
 		public readonly bool Trace = false;
 
 		public UnifiedBalanceTable Data { get; private set; }
+
+		string IBotCensusSourceInfo.BotCensusPath => BotCensus;
 
 		public void RulesetLoaded(Ruleset rules, ActorInfo ai)
 		{

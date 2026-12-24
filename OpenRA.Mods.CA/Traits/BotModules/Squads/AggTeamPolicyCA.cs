@@ -201,7 +201,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		// ---- A8: target value scoring ----
 
 		/// <summary>One target candidate: its cost, the expected defence around it, its class weight, whether it is a CY/production/economy building, its distance and its seat's visible army.</summary>
-		public readonly record struct TargetCandidate(uint Id, int Value, int Defence, int ClassWeightPercent, bool KeyOrEconomy, long DistanceSquared, long SeatArmy);
+		public readonly record struct TargetCandidate(uint Id, int Value, int Defence, int ClassWeightPercent, bool KeyOrEconomy, long DistanceSquared, long SeatArmy)
+		{
+#if CAMEO_DEV_LOGGING
+			public int SeenDefence { get; init; }
+			public int SharedDefence { get; init; }
+			public int OwnDefence { get; init; }
+#endif
+		}
 
 		public static int DistanceCells(long distanceSquared) => (int)((long)Math.Sqrt(Math.Max(0, distanceSquared)) / CellUnits);
 

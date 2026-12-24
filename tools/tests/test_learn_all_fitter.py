@@ -61,8 +61,19 @@ class GoldenReplay(unittest.TestCase):
             self.assertEqual(f.write_text(t), g["expect_text"], g["name"])
 
     def test_damaged_text_is_empty(self):
-        for text in (None, "", "Other:\n\tVersion: 1\n", "BotLearnAll:\n\tVersion: 2\n\tKnob@any__k:\n\t\tGlobal: 1500\n", "BotLearnAll:\n\tKnob@any__k:\n\t\tGlobal: 1500\n"):
+        # Parse rule (LEARN_COUNCIL step 1): unreadable = empty text, a foreign root, a missing, non-integer or below-1 Version. Another (newer) version is NOT
+        # empty any more: see test_a_newer_version_is_read_for_its_known_keys and tools/tests/test_learn_all_parse_rule.py.
+        for text in (None, "", "Other:\n\tVersion: 1\n", "BotLearnAll:\n\tKnob@any__k:\n\t\tGlobal: 1500\n",
+                     "BotLearnAll:\n\tVersion: 0\n\tKnob@any__k:\n\t\tGlobal: 1500\n", "BotLearnAll:\n\tVersion: -1\n\tKnob@any__k:\n\t\tGlobal: 1500\n",
+                     "BotLearnAll:\n\tVersion: x\n\tKnob@any__k:\n\t\tGlobal: 1500\n"):
             self.assertEqual(f.parse_text(text).personalities, {}, text)
+
+    def test_a_newer_version_is_read_for_its_known_keys(self):
+        # Replaces the old "Version: 2 = empty table" case: versions are additive only, so a newer file is read for every known key and is never empty.
+        t = f.parse_text("BotLearnAll:\n\tVersion: 2\n\tKnob@any__k:\n\t\tGlobal: 1500\n")
+        self.assertEqual(t.personalities["any"]["k"].global_, 1500)
+        self.assertEqual(t.version, 2)
+        self.assertEqual(t.extra_count(), 0)
 
     def test_every_seat_counts_not_only_the_first(self):
         t = f.Table()
@@ -234,7 +245,8 @@ class SnapshotSafety(unittest.TestCase):
         return path
 
     def run_fit(self, path):
-        return f.main(["--exposures", path, "--snapshot", self.snap, "--receipt", receipt_for([path])])
+        return f.main(["--exposures", path, "--snapshot", self.snap, "--receipt", receipt_for([path])],
+                      test_unregistered_knobs=("wave_role.frontline", "a", "b"))
 
     def write(self, text):
         open(self.snap, "w", encoding="utf-8", newline="\n").write(text)
@@ -253,7 +265,10 @@ class SnapshotSafety(unittest.TestCase):
             "empty": "",
             "whitespace": "  \n",
             "wrong root": good.replace("BotLearnAll:", "SomethingElse:"),
-            "other version": good.replace("Version: 1", "Version: 2"),
+            # Parse rule (LEARN_COUNCIL step 1): a NEWER version is valid for its known keys (tools/tests/test_learn_all_parse_rule.py); below 1 is unreadable.
+            "version zero": good.replace("Version: 1", "Version: 0"),
+            "negative version": good.replace("Version: 1", "Version: -2"),
+            "two versions": good.replace("\tVersion: 1\n", "\tVersion: 1\n\tVersion: 2\n"),
             "no version": good.replace("\tVersion: 1\n", ""),
             "bad version": good.replace("Version: 1", "Version: x"),
             "truncated value": good.replace("Global: 1041", "Global:"),
@@ -355,7 +370,8 @@ class Pipeline(unittest.TestCase):
         return path
 
     def run_fit(self, *paths):
-        return f.main(["--exposures", *paths, "--snapshot", self.snap, "--receipt", receipt_for(list(paths))])
+        return f.main(["--exposures", *paths, "--snapshot", self.snap, "--receipt", receipt_for(list(paths))],
+                      test_unregistered_knobs=("wave_role.frontline",))
 
     def read(self):
         return open(self.snap, encoding="utf-8").read()
@@ -438,7 +454,8 @@ class Pipeline(unittest.TestCase):
 
     def test_dry_run_writes_nothing(self):
         before = self.read()
-        self.assertEqual(f.main(["--exposures", self.exposure("g1", 1), "--snapshot", self.snap, "--dry-run"]), 0)
+        self.assertEqual(f.main(["--exposures", self.exposure("g1", 1), "--snapshot", self.snap, "--dry-run"],
+                                test_unregistered_knobs=("wave_role.frontline",)), 0)
         self.assertEqual(self.read(), before)
 
 

@@ -336,7 +336,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(Source(UbFile), Does.Contain("\t\t\t\tfirstTick = false;\n\t\t\t}\n\n\t\t\t// IDLE-QUEUE F0 (DEV only, [Conditional])"), "every visit samples, a held one too");
 			Assert.That(Source(UbFile), Does.Contain("\t\t\tF0SampleQueues(false);\n"));
-			Assert.That(Source(LogFile), Does.Contain("\t\t\tF0DescribeState(sink, tick);\n\t\t}"), "the rows are written at the state dump");
+			// INF-STARVE-01 added its own DEV state rows (CatSkipDescribeState) after the F0 call; the F0 rows stay in the state dump, the dump's tail may follow.
+			Assert.That(Source(LogFile), Does.Match(@"\t\t\tF0DescribeState\(sink, tick\);\n(\n\t\t\t//[^\n]*\n\t\t\tCatSkipDescribeState\(sink, tick\);\n)?\t\t}"), "the rows are written at the state dump");
 		}
 
 		// ---- (iii) the match-log gauge and the mcv_paygo row ----

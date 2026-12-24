@@ -46,6 +46,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public BotCooldown AbortCooldown;
 			public CPos? TripStart;
 			public int SampleTick = int.MinValue / 2;
+
+			// MCV-ABORT-FIELD-01: the last real en-route abort of this MCV (AbortField -1 = none remembered).
+			public int AbortField = -1;
+			public int AbortTick;
+			public int AbortParkUntil;
+			public int AbortThreatCells;
+			public int AbortMarginCells;
+			public HashSet<int> AbortShortUsed;
 		}
 
 		IBot mcvSafeBot;
@@ -68,6 +76,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public int Field;
 			public CPos Center;
 			public int IssueTick;
+
+			// MCV-ROUTE-COMMIT-01: the manager has ordered this hand-out (its Ordered receipt came in).
+			public bool Ordered;
 		}
 
 		public enum McvHandoutKind { None, Field, Base }
@@ -120,7 +131,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return null;
 
 			var now = world.WorldTick;
-			return new McvSafeContext(policy, now, McvZones(policy, now), initialCells.Count > 0 ? initialCells.Values.Max() : 0);
+			return new McvSafeContext(policy, now, McvZones(policy, now), FieldWorthMax());
 		}
 
 		int McvWeaponRangeCells(ActorInfo info)
@@ -182,7 +193,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				mcvStarts ??= world.Map.ActorDefinitions.Where(d => d.Value.Value == "mpspawn")
 					.Select(d => new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value).ToList();
-				var homes = world.Players.Where(p => p == player || player.IsAlliedWith(p)).Select(p => p.HomeLocation);
+				var homes = world.Players.Where(p => p == player || BotTeam.SameTeam(player, p)).Select(p => p.HomeLocation);
 				foreach (var start in ArmyStagingEval.EnemySpawnCandidates(mcvStarts, homes, policy.McvSafeParam(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvSpawnMatchCells))))
 				{
 					if (!world.Map.Contains(start) || player.Shroud.IsExplored(start))
@@ -217,7 +228,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				mcvStarts ??= world.Map.ActorDefinitions.Where(d => d.Value.Value == "mpspawn")
 					.Select(d => new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value).ToList();
-				var homes = world.Players.Where(p => p == player || player.IsAlliedWith(p)).Select(p => p.HomeLocation);
+				var homes = world.Players.Where(p => p == player || BotTeam.SameTeam(player, p)).Select(p => p.HomeLocation);
 				var matchCells = ctx.P(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvSpawnMatchCells));
 				var candidates = ArmyStagingEval.EnemySpawnCandidates(mcvStarts, homes, matchCells);
 
@@ -238,7 +249,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (index >= 0 && mcvEnemyHalfLogged.Add(index))
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): MS-6 field {index} at {center} is nearer to a suspected enemy start than to any own base ({ctx.EnemyStarts.Count} starts, {ctx.OwnBases.Count} own bases), refused at tick {ctx.Now}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): MS-6 field {index} at {center} is nearer to a suspected enemy start than to any own base ({ctx.EnemyStarts.Count} starts, {ctx.OwnBases.Count} own bases), refused at tick {ctx.Now}");
 #endif
 			}
 
@@ -332,7 +344,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			RecordMcvRouteStart(mcv, fieldIndex, waypoints.Count, waypoints[^1], world.WorldTick);
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): MS-1 MCV {mcv.ActorID} routed around enemy zones with {waypoints.Count} waypoints, last {waypoints[^1]}, at tick {world.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): MS-1 MCV {mcv.ActorID} routed around enemy zones with {waypoints.Count} waypoints, last {waypoints[^1]}, at tick {world.WorldTick}");
 #endif
 		}
 
@@ -356,7 +369,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			McvSafeRoute(ctx, mcv, baseCenter.Value, false, out var route);
 			McvSafeIssue(mcv, -1, route);
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): MS-2 MCV {mcv.Info.Name} {mcv.ActorID} at {mcv.Location}: no safe far field, deploys at the base {baseCenter.Value} at tick {world.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): MS-2 MCV {mcv.Info.Name} {mcv.ActorID} at {mcv.Location}: no safe far field, deploys at the base {baseCenter.Value} at tick {world.WorldTick}");
 #endif
 			return baseCenter;
 		}
@@ -415,7 +429,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (mcv.IsIdle)
 				{
 					track.TripStart = null;
-					if (McvDeployFailParkOn)
+					if (McvDeployFailParkOn && mcvGrace?.ContainsKey(mcv.ActorID) != true)
 						McvDeployFailed(mcv, now);
 
 					continue;
@@ -439,14 +453,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				else if (!McvSafeAbortHome(bot, policy, zones, now, mcv))
 					bot.QueueOrder(new Order("Stop", mcv, false));
 
+				if (mcvGrace != null && mcvGrace.TryGetValue(mcv.ActorID, out var grace) && grace.Ordered)
+				{
+					mcvPending.Remove(mcv.ActorID);
+					continue;
+				}
+
+				var parkedBefore = track.Field >= 0 && parkedUntil.TryGetValue(track.Field, out var parkEnd) ? parkEnd : 0;
 				if (track.Field >= 0)
 					parkedUntil[track.Field] = now + Info.ParkTicks;
+
+				// MCV-ABORT-FIELD-01: row on, the first abort of this field by this MCV gets the short park and is remembered; a park that ended later before stays.
+				McvAbortFieldNote(track, now, threatCells, abortMargin, parkedBefore);
 
 				LeaseObserved((int)McvLeaseEnd.Abort, mcv.ActorID, track.Field, default);
 				ReleaseMcvLease(mcv.ActorID);
 				ReleaseTeamClaimOnAbort(mcv.ActorID);
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): MS-3 MCV {mcv.ActorID} at {mcv.Location} aborted its trip (zone/threat {threat}), field {track.Field} parked, at tick {now}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): MS-3 MCV {mcv.ActorID} at {mcv.Location} aborted its trip (zone/threat {threat}), field {track.Field} parked, at tick {now}");
 #endif
 			}
 
@@ -487,7 +512,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				bot.QueueOrder(new Order("Move", mcv, OpenRA.Traits.Target.FromCell(world, baseCenter.Value), false));
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): MS-5 MCV {mcv.ActorID} at {mcv.Location} aborted: moves to the base {baseCenter.Value} ({route?.Count ?? 0} waypoints) at tick {now}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): MS-5 MCV {mcv.ActorID} at {mcv.Location} aborted: moves to the base {baseCenter.Value} ({route?.Count ?? 0} waypoints) at tick {now}");
 #endif
 			return true;
 		}
@@ -510,7 +536,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void McvDeployFailed(Actor mcv, int now)
 		{
 			if (!mcvPending.TryGetValue(mcv.ActorID, out var pending)
-				|| !McvDeployFailure.IsFailure(pending.IssueTick, now, mcv.IsIdle, !mcv.IsDead && mcv.IsInWorld))
+				|| !McvHandoutFailed(pending, mcv, now))
 				return;
 
 			mcvPending.Remove(mcv.ActorID);
@@ -528,7 +554,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var into = transformInfo != null && world.Map.Rules.Actors.TryGetValue(transformInfo.IntoActor, out var intoInfo) ? intoInfo : null;
 			var buildingInfo = into?.TraitInfoOrDefault<BuildingInfo>();
 			var canPlace = into != null && buildingInfo != null && world.CanPlaceBuilding(mcv.Location + transformInfo.Offset, into, buildingInfo, mcv);
-			Log.Write("debug", $"AI ({player.ClientIndex}): mcv_deploy_fail mcv={mcv.ActorID} cell={mcv.Location} kind={pending.Kind} field={pending.Field} field_centre={pending.Center} move_result={mobile?.MoveResult} can_place={canPlace} order_source=unknown attempt=move+deploy_pair failures={state.Failures} tick={now}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): mcv_deploy_fail mcv={mcv.ActorID} cell={mcv.Location} kind={pending.Kind} field={pending.Field} field_centre={pending.Center} move_result={mobile?.MoveResult} can_place={canPlace} order_source=unknown attempt=move+deploy_pair failures={state.Failures} tick={now}");
 #endif
 		}
 
@@ -551,7 +578,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				parkedUntil[track.Field] = now + Info.ParkTicks;
 
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): MS-4 MCV lost near {track.LastCell} (field {track.Field}), loss zone and field park set, at tick {now}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): MS-4 MCV lost near {track.LastCell} (field {track.Field}), loss zone and field park set, at tick {now}");
 #endif
 		}
 	}

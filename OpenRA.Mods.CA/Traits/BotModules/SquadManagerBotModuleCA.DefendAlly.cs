@@ -128,7 +128,8 @@ namespace OpenRA.Mods.CA.Traits
 			defendAllyResponders.Clear();
 			var leases = BotUnitLeases.Of(Player);
 			foreach (var u in unitsHangingAroundTheBase)
-				if (!unitCannotBeOrdered(u.Actor) && IsDefenderDraftable(u, leases))
+				if (!unitCannotBeOrdered(u.Actor) && IsDefenderDraftable(u, leases)
+					&& DutyMayTake(DutyTakeSite.Pool, ArmyDuty.AllyDefend, false, DutyHold.NoSeq, u.Actor, nameof(DefendAllyTick)))
 					defendAllyResponders.Add(u.Actor.CenterPosition);
 
 			foreach (var s in Squads)
@@ -230,8 +231,12 @@ namespace OpenRA.Mods.CA.Traits
 
 				var toDraft = DefendDraftLimit(draftable.Count, false, Info, utilityAxesProviders);
 				if (toDraft > 0)
-				{
 					protectSq ??= RegisterNewSquad(bot, SquadCAType.Protection, attacker);
+
+				if (toDraft > 0 || HasGuardReleaseScope(protectSq))
+					NoteGuardReleaseHit(protectSq, friendly, replace: false);
+				if (toDraft > 0)
+				{
 					for (var i = 0; i < toDraft; i++)
 					{
 						protectSq.Units.Add(draftable[i]);
@@ -260,6 +265,13 @@ namespace OpenRA.Mods.CA.Traits
 				// CONSOLIDATE-02 Q3 (sq_defend_arbiter): a local hit (P4) takes pool units in the radius only, never a squad (X9: staging and gathering squads were hijacked).
 				if (DefendArbiterOn && !DefendArbiterCA.MayTake(DefendPriority.P4LocalHit, ArmyRole.Main, ArmyHolderOf(s)))
 					continue;
+
+				if (FireSquadHeld(s, ArmyDuty.AllyDefend))
+					continue;
+
+				foreach (var u in s.Units)
+					if (FireUnitsOwn(u.Actor))
+						DutyMapClaim(ArmyDuty.AllyDefend, DutyHold.NoSeq, false, u);
 
 				s.TargetActor = attacker;
 				s.FuzzyStateMachine.ChangeState(s, new GroundUnitsAttackMoveStateCA(), false);

@@ -13,6 +13,7 @@ using System;
 using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using OpenRA.Mods.Common.Traits.Radar;
 using OpenRA.Mods.Common.Traits.Render;
 
@@ -159,7 +160,8 @@ namespace OpenRA.Mods.Common.Traits
 	/// </summary>
 	public sealed class FransQueueDomains
 	{
-		static readonly Dictionary<Ruleset, FransQueueDomains> Cache = new();
+		// MEM-LEAK-02: keyed weakly, so a cached entry never keeps its Ruleset (and the per-ruleset tables it roots) alive.
+		static readonly ConditionalWeakTable<Ruleset, FransQueueDomains> Cache = new();
 
 		public readonly FrozenSet<string> Infantry;
 		public readonly FrozenSet<string> Vehicle;
@@ -210,7 +212,7 @@ namespace OpenRA.Mods.Common.Traits
 					vehicle.ToFrozenSet(StringComparer.OrdinalIgnoreCase),
 					air.ToFrozenSet(StringComparer.OrdinalIgnoreCase),
 					naval.ToFrozenSet(StringComparer.OrdinalIgnoreCase));
-				Cache[rules] = domains;
+				Cache.AddOrUpdate(rules, domains);
 				return domains;
 			}
 		}

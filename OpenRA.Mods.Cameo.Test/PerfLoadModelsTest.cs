@@ -63,7 +63,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(load, Does.Not.Contain("ActorsWithTrait").And.Not.Contain("world.Actors"), "the spreader read stays the one site in ExpansionPlannerBotModule.cs (fog audit count)");
 
 			var expand = Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.ExpandFix.cs");
-			Assert.That(expand, Does.Contain("SeedAssetIndex();\n\n\t\t\tWarmModelsAtLoad();"));
+			Assert.That(expand, Does.Contain("SeedAssetIndex();\n\n\t\t\tLoadDefenceCover();\n\t\t\tWarmModelsAtLoad();"));
 			Assert.That(Count(planner, "world.ActorsWithTrait<ISeedableResource>()"), Is.EqualTo(1));
 			Assert.That(Count(planner, "var spreaders = SpreaderCells();"), Is.EqualTo(1));
 

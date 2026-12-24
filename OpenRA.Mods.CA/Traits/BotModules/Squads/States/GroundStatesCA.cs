@@ -84,6 +84,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				if (harassHighValue && !tryHighValue)
 					owner.SquadManager.NoteRaidRefusal("high_value_roll_miss", -1, -1, -1);
 
+				owner.SquadManager.HarvRaidGateCount(tryHighValue ? HarvRaidGate.HvRollPass : HarvRaidGate.HvRollMiss, harassHighValue);
 				return owner.SquadManager.PickSquadTarget(owner, tryHighValue, riskCheck) || owner.SquadManager.InfantryRushTarget(owner);
 			}
 
@@ -177,6 +178,17 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			if (owner.SquadManager.unitCannotBeOrdered(leader))
 				leader = GetPathfindLeader(owner, owner.SquadManager.Info.SuggestedGroundLeaderLocomotor).Actor;
+
+			if (owner.Type == SquadCAType.Guerrilla && owner.SquadManager.HitAndRun02Squad(owner))
+			{
+				if (HitAndRunWithdrawState02.Handle(owner, owner.SquadManager.HitAndRun02Observe(owner, false, false))
+					|| owner.SquadManager.RaidLaunchGateHolds(owner, leader))
+					return;
+
+				owner.SquadManager.LaunchSourceRecord(owner, "L09", owner.Type.ToString(), owner.Units.Count);
+				owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsAttackMoveStateCA(), false);
+				return;
+			}
 
 			var enemyUnits = owner.World.FindActorsInCircle(owner.Target.CenterPosition, WDist.FromCells(owner.SquadManager.Info.IdleScanRadius))
 				.Where(owner.SquadManager.IsPreferredObservedEnemyUnit).ToList();
@@ -436,7 +448,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			staged = true;
 
 			foreach (var u in owner.Units)
-				owner.Bot.QueueOrder(new Order("Move", u.Actor, Target.FromCell(owner.World, stagingCell), false));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Move", u.Actor, Target.FromCell(owner.World, stagingCell), false));
 		}
 
 		public void Tick(SquadCA owner)
@@ -519,7 +531,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 				if (!owner.SquadManager.Info.UseSquadOrderDedup
 					|| owner.OrderChanged(u.Actor, SquadOrderKey.ForCell("Move", owner.World.Map.CellContaining(parentPos))))
-					owner.Bot.QueueOrder(new Order("Move", u.Actor, Target.FromPos(parentPos), false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Move", u.Actor, Target.FromPos(parentPos), false));
 			}
 		}
 
@@ -542,6 +554,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		UnitWposWrapper leader = new(null);
 
 		// 12.7 formation: rear-frontline stall tracking (fransbot chokepoint rule)
+		Actor formationRearActor;
 		WPos formationRearPos;
 		int formationRearStallTicks;
 		int formationRearHp = -1;
@@ -555,6 +568,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		readonly Dictionary<Actor, (FormationClass Class, CPos Target)> formationOrders = new();
 		bool leaderWaiting;
+		int escortHoldSince = -1; // RUSH-ESCORT-HOLD: tick the current escort hold began, -1 when none
 		Actor leaderOrderActor;
 		CPos? leaderOrderCell;
 
@@ -564,14 +578,97 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		int lastWaypointUpdateTick;
 		Target lastRoutingTarget;
 
-		public void Activate(SquadCA owner)
+		public void Activate(SquadCA owner) => ForgetMarchOrders();
+
+		FireRejoinClock rejoin;
+		bool rosterChecked;
+		CPos meeting;
+		Target originalDestination;
+		int originalPush, originalTarget;
+#if CAMEO_DEV_LOGGING
+		int originalHit;
+#endif
+		internal bool Rejoining => rejoin.Active;
+
+		internal void BeginRejoin(SquadCA owner, CPos at, int hit, int wait)
 		{
-			// A fresh march carries no formation memory: every member re-orders once on
-			// entry, then transitions only on real class/target changes.
+			if (Rejoining)
+				return;
+
+			originalPush = owner.TeamPushSeq;
+			originalTarget = owner.TeamTargetSeq;
+			originalDestination = owner.Target;
+#if CAMEO_DEV_LOGGING
+			originalHit = hit;
+#endif
+			rosterChecked = false;
+			meeting = at;
+			rejoin.Begin(owner.World.WorldTick, wait);
+		}
+
+		internal void EndRejoin(SquadCA owner, RejoinExit reason, int arrived = 0, int eligible = 0)
+		{
+			if (!rejoin.End(reason))
+				return;
+
+			originalDestination = default;
+			ForgetMarchOrders();
+#if CAMEO_DEV_LOGGING
+			owner.SquadManager.LogRejoin(originalHit, reason, arrived, eligible);
+#endif
+		}
+
+		// Stop, Scatter and stand-off moves replace the current activity. The old
+		// destination must be eligible again even when its cell has not changed.
+		internal void ForgetMarchOrders()
+		{
 			formationOrders.Clear();
+			formationRearActor = null;
 			leaderWaiting = false;
+			escortHoldSince = -1;
 			leaderOrderActor = null;
 			leaderOrderCell = null;
+		}
+
+		internal void EnsureMarchLeader(SquadCA owner)
+		{
+			// The pathfinder can return a fresh wrapper. Compare actors so that
+			// transfers are detected even when the previous guide is still alive.
+			if (!owner.SquadManager.unitCannotBeOrdered(leader.Actor))
+				foreach (var member in owner.Units)
+					if (member.Actor == leader.Actor)
+						return;
+
+			if (leader.Actor != null)
+			{
+				ForgetMarchOrders();
+				makeWay = kickStuck = 0;
+				shouldMakeWayPossibility = shouldKickStuckPossibility = 0;
+			}
+
+			leader = GetPathfindLeader(owner, owner.SquadManager.Info.SuggestedGroundLeaderLocomotor);
+		}
+
+		// Choose followers after removals and leader selection. A former
+		// follower may now be the guide and must keep its forward order.
+		internal static Actor[] RecoveryFollowers(SquadCA owner, Actor guide) =>
+			owner.Units.Where(u => u.Actor != guide && CanRecover(u.Actor)).Select(u => u.Actor).ToArray();
+
+		internal static bool CanRecover(Actor actor)
+		{
+			// AttackMove itself is Move. Only the active child can be firing;
+			// a queued attack behind a move must not prevent recovery.
+			var activity = actor.CurrentActivity;
+			if (activity is OpenRA.Mods.Common.Activities.AttackMoveActivity)
+				activity = activity.ChildActivity;
+
+			return activity?.ActivityType != OpenRA.Activities.ActivityType.Attack || !AttackStatus(actor, activity).IsFiring;
+		}
+
+		internal Order RecoveryStop(Actor guide)
+		{
+			ForgetMarchOrders();
+			return CanRecover(guide) ? new Order("Stop", guide, false) : null;
 		}
 
 		// "The fight is on" — ONE definition shared by contact-first all-in (this state) and the
@@ -628,11 +725,25 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		{
 			// Basic check
 			if (!owner.IsValid)
+			{
+				EndRejoin(owner, RejoinExit.Disbanded);
 				return;
+			}
 
-			// Initialize leader. Optimize pathfinding by using a leader with specific locomotor.
-			if (owner.SquadManager.unitCannotBeOrdered(leader.Actor))
-				leader = GetPathfindLeader(owner, owner.SquadManager.Info.SuggestedGroundLeaderLocomotor);
+			if (Rejoining)
+			{
+				if (owner.TeamPushSeq != originalPush || owner.TeamTargetSeq != originalTarget ||
+					!owner.IsTargetValid || !owner.Target.Equals(originalDestination))
+					EndRejoin(owner, RejoinExit.Replaced);
+				else if (owner.SquadManager.RejoinAlarm)
+				{
+					EndRejoin(owner, RejoinExit.Home);
+					owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsFleeStateCA(baseOnly: true), false);
+					return;
+				}
+			}
+
+			EnsureMarchLeader(owner);
 
 			// STALEMATE-01 finish mode: a hunt cell reached with nothing found - take the next target (visible, remembered, or the next cell).
 			if (owner.IsHunting && leader.Actor != null && Stalemate01CA.Arrived(
@@ -654,6 +765,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			if (!owner.IsTargetValid || !CheckReachability(leader.Actor, owner.World.Map.CellContaining(owner.Target.CenterPosition)))
 			{
+				EndRejoin(owner, RejoinExit.Unreachable);
 				// Harassers retarget high-value first when the target is gone (HV
 				// roll + risk gate + frozen fallback live inside FindNewTarget); a
 				// valid-but-unreachable target keeps the plain closest-enemy pick
@@ -760,10 +872,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 				if (siegeVerdict == SiegeVerdict.StandOff && leader.Actor != null && owner.World.Map.Contains(standOffCell))
 				{
+					EndRejoin(owner, RejoinExit.StandOff);
 					// Re-order only when the leader drifts off the hold line.
 					if ((owner.World.Map.CellContaining(leader.Actor.CenterPosition) - standOffCell).LengthSquared > 4)
+					{
+						ForgetMarchOrders();
 						foreach (var u in owner.Units)
-							owner.Bot.QueueOrder(new Order("Move", u.Actor, Target.FromCell(owner.World, standOffCell), false));
+							SquadOrderDoor.Issue(owner.Bot, new Order("Move", u.Actor, Target.FromCell(owner.World, standOffCell), false));
+					}
 					return;
 				}
 
@@ -797,13 +913,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var occupiedArea = (long)WDist.FromCells(owner.Units.Count).Length * 1024;
 
 			// Kick stuck units: Kick stuck units that is blocked
-			if (kickStuck > 0)
+			if (!Rejoining && kickStuck > 0)
 			{
 				var stopUnits = new List<Actor>();
-				var otherUnits = new List<Actor>();
 
 				// Check if it is the leader stuck
-				if (leader.Actor.CenterPosition == leader.WPos && !IsAttackingAndTryAttack(leader.Actor).IsFiring)
+				if (leader.Actor.CenterPosition == leader.WPos && CanRecover(leader.Actor))
 				{
 					stopUnits.Add(leader.Actor);
 
@@ -824,9 +939,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						if (u.Actor == leader.Actor)
 							continue;
 
-						// If unit that is not in valid distance from leader nor firing at enemy,
-						// we will check if it can reach the leader, or stuck due to unknow reason
+						// A stationary gunner may be holding range rather than stuck.
 						if ((u.Actor.CenterPosition - leader.Actor.CenterPosition).HorizontalLengthSquared >= 5 * occupiedArea
+							&& CanRecover(u.Actor)
 							&& (u.Actor.CenterPosition == u.WPos
 							|| !AIUtils.PathExist(u.Actor, leader.Actor.Location, leader.Actor)))
 						{
@@ -838,7 +953,6 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						else
 						{
 							u.WPos = u.Actor.CenterPosition;
-							otherUnits.Add(u.Actor);
 						}
 					}
 
@@ -853,9 +967,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				{
 					leader = GetPathfindLeader(owner, owner.SquadManager.Info.SuggestedGroundLeaderLocomotor);
 					leader.WPos = leader.Actor.CenterPosition;
-					owner.Bot.QueueOrder(new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
-					owner.Bot.QueueOrder(new Order("Stop", null, false, groupedActors: stopUnits.ToArray()));
-					owner.Bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(owner.World, leader.Actor.Location), false, groupedActors: otherUnits.ToArray()));
+					if (CanRecover(leader.Actor))
+						SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
+					if (stopUnits.Count > 0)
+						SquadOrderDoor.Issue(owner.Bot, new Order("Stop", null, false, groupedActors: stopUnits.ToArray()));
+
+					var followers = RecoveryFollowers(owner, leader.Actor);
+					if (followers.Length > 0)
+						SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", null, Target.FromCell(owner.World, leader.Actor.Location), false, groupedActors: followers));
 					kickStuck--;
 				}
 				else if (kickStuck == 1)
@@ -865,7 +984,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					leader = GetPathfindLeader(owner, owner.SquadManager.Info.SuggestedGroundLeaderLocomotor);
 
 					// The end of "kickStuck": stop the leader for position record next tick
-					owner.Bot.QueueOrder(new Order("Stop", leader.Actor, false));
+					if (RecoveryStop(leader.Actor) is { } stop)
+						SquadOrderDoor.Issue(owner.Bot, stop);
 					kickStuck = 0;
 				}
 
@@ -873,13 +993,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			}
 
 			// Make way for leader: Make sure the guide unit has not been blocked by the rest of the squad.
-			if (makeWay > 0)
+			if (!Rejoining && makeWay > 0)
 			{
 				if (makeWay > 1)
 				{
-					var others = owner.Units.Where(u => u.Actor != leader.Actor).Select(u => u.Actor);
-					owner.Bot.QueueOrder(new Order("Scatter", null, false, groupedActors: others.ToArray()));
-					owner.Bot.QueueOrder(new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
+					var others = RecoveryFollowers(owner, leader.Actor);
+					if (others.Length > 0)
+						SquadOrderDoor.Issue(owner.Bot, new Order("Scatter", null, false, groupedActors: others));
+					if (CanRecover(leader.Actor))
+						SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", leader.Actor, Target.FromPos(owner.Target.CenterPosition), false));
 					makeWay--;
 				}
 				else if (makeWay == 1)
@@ -889,7 +1011,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 					// The end of "makeWay": stop the leader for position record next tick
 					// set "makeWay" to -1 to inform that squad just make way for leader
-					owner.Bot.QueueOrder(new Order("Stop", leader.Actor, false));
+					if (RecoveryStop(leader.Actor) is { } stop)
+						SquadOrderDoor.Issue(owner.Bot, stop);
 					makeWay = -1;
 				}
 
@@ -899,7 +1022,89 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// "leaderStopCheck" to see if leader move.
 			// "leaderWaitCheck" to see if leader should wait squad members that left behind.
 			var leaderStopCheck = leader.Actor.CenterPosition == leader.WPos;
-			var leaderWaitCheck = owner.Units.Any(u => (u.Actor.CenterPosition - leader.Actor.CenterPosition).HorizontalLengthSquared > occupiedArea * 5);
+			// Collect both wait thresholds and the nearest escort in one pass.
+			var marchInfo = owner.SquadManager.Info;
+			var nearestSq = long.MaxValue;
+			var farthestSq = 0L;
+			var leaderPos = leader.Actor.CenterPosition;
+			var gather = Rejoining;
+			var eligible = 0;
+			var arrived = 0;
+			long readyValue = 0;
+			long arrivedValue = 0;
+			var centre = gather ? owner.World.Map.CenterOfCell(meeting) : default;
+			foreach (var member in owner.Units)
+			{
+				if (gather)
+				{
+					var a = member.Actor;
+					if (owner.SquadManager.unitCannotBeOrdered(a) || a.Owner != owner.Bot.Player)
+						continue;
+
+					eligible++;
+					var memberValue = owner.SquadManager.RejoinValue(a);
+					readyValue += memberValue;
+					if (owner.SquadManager.RejoinFireOwned(a))
+						continue;
+
+					if ((a.CenterPosition - centre).HorizontalLengthSquared <= occupiedArea * 3)
+					{
+						arrived++;
+						arrivedValue += memberValue;
+					}
+					else if (rosterChecked && owner.World.WorldTick < rejoin.Deadline && CanRecover(a) &&
+						(a.IsIdle || !formationOrders.TryGetValue(a, out var old) || old.Class != FormationClass.HurryUp || old.Target != meeting))
+					{
+						formationOrders[a] = (FormationClass.HurryUp, meeting);
+						SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", a, Target.FromCell(owner.World, meeting), false));
+					}
+				}
+
+				if (member.Actor == leader.Actor)
+					continue;
+
+				var distanceSq = (member.Actor.CenterPosition - leaderPos).HorizontalLengthSquared;
+				nearestSq = Math.Min(nearestSq, distanceSq);
+				farthestSq = Math.Max(farthestSq, distanceSq);
+				if (!gather && farthestSq > occupiedArea * 5)
+					break; // The existing straggler rule already requires waiting.
+			}
+
+			if (gather)
+			{
+				rosterChecked = true;
+				var reason = rejoin.Decide(owner.World.WorldTick, arrived, eligible,
+					eligible > 0 && owner.SquadManager.RejoinReady(eligible, readyValue));
+				if (reason == RejoinExit.Wait)
+					return;
+
+				EndRejoin(owner, reason, arrived, eligible);
+				if (reason != RejoinExit.Resume && !(reason == RejoinExit.Expired && arrived > 0 &&
+					owner.SquadManager.RejoinReady(arrived, arrivedValue)))
+				{
+					owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsFleeStateCA(), false);
+					return;
+				}
+			}
+
+			var leaderWaitCheck = farthestSq > occupiedArea * 5;
+
+			// RUSH-ESCORT-HOLD (row rush_escort_hold, Fable F1/F5): the escort hold is time-bounded.
+			// It holds only while the escort trails, for at most the learned max hold; the timer
+			// restarts when the need clears (decay), so a wait -> kick -> wait loop cannot form.
+			// The learned knobs are read once per tick here, not once per use.
+			var escortMaxHold = owner.SquadManager.RushEscortHoldMaxTicks;
+			var escortWaitingPermille = owner.SquadManager.RushEscortWaitingPermille;
+			var escortMovingPermille = owner.SquadManager.RushEscortMovingPermille;
+			var escortNeeded = !leaderWaitCheck && owner.SquadManager.RushEscortHoldOn && MarchEvalCA.NeedsEscort(owner.Type,
+				marchInfo.UseFormationHysteresis && marchInfo.FormationMovement, occupiedArea,
+				marchInfo.FormationMaxLeadCells, marchInfo.FormationHoldHysteresisCells, leaderWaiting, nearestSq,
+				escortWaitingPermille, escortMovingPermille)
+				&& !IsAttackingAndTryAttack(leader.Actor).IsFiring;
+			var escort = MarchEvalCA.EscortHoldNext(escortNeeded, escortHoldSince, owner.World.WorldTick, escortMaxHold);
+			escortHoldSince = escort.Since;
+			var isolatedLeader = escort.Holds;
+			leaderWaitCheck |= isolatedLeader;
 
 			// To find out the stuck problem of the squad and deal with it.
 			// 1. If leader cannot move and leader should wait, there may be squad members stuck.
@@ -1032,10 +1237,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				{
 					leaderWaiting = true;
 					leaderOrderCell = null;
-					owner.Bot.QueueOrder(new Order("Stop", leader.Actor, false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Stop", leader.Actor, false));
 				}
 				else if (leaderWaiting && !MarchEvalCA.LeaderWaitHolds(
-					owner.Units.Any(u => (u.Actor.CenterPosition - leader.Actor.CenterPosition).HorizontalLengthSquared > occupiedArea * 3),
+					isolatedLeader || farthestSq > occupiedArea * 3,
 					kickStuck > 0))
 				{
 					leaderWaiting = false;
@@ -1050,17 +1255,17 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					{
 						leaderOrderActor = leader.Actor;
 						leaderOrderCell = leaderCell;
-						owner.Bot.QueueOrder(new Order("AttackMove", leader.Actor, routeTarget, false));
+						SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", leader.Actor, routeTarget, false));
 					}
 				}
 			}
 			else if (leaderWaitCheck && kickStuck <= 0)
 			{
-				owner.Bot.QueueOrder(new Order("Stop", leader.Actor, false));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Stop", leader.Actor, false));
 			}
 			else
 			{
-				owner.Bot.QueueOrder(new Order("AttackMove", leader.Actor, routeTarget, false));
+				SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", leader.Actor, routeTarget, false));
 			}
 
 			// 12.7: assault squads keep formation steps - frontline leads, anti-air
@@ -1083,6 +1288,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				var hurryChanged = new List<Actor>();
 				foreach (var a in unitsHurryUp)
 				{
+					// DEPLOY-AHEAD-01: a unit that is set up gets no march order, and none is remembered for it.
+					if (owner.SquadManager.DeployAheadHolds(a))
+					{
+						formationOrders.Remove(a);
+						continue;
+					}
+
 					if (formationOrders.TryGetValue(a, out var prev)
 						&& prev.Class == FormationClass.HurryUp && prev.Target == hurryCell)
 						continue;
@@ -1092,11 +1304,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				}
 
 				if (hurryChanged.Count > 0)
-					owner.Bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(owner.World, hurryCell), false, groupedActors: hurryChanged.ToArray()));
+					SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", null, Target.FromCell(owner.World, hurryCell), false, groupedActors: hurryChanged.ToArray()));
 			}
 			else
 			{
-				owner.Bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(owner.World, leader.Actor.Location), false, groupedActors: unitsHurryUp));
+				SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", null, Target.FromCell(owner.World, leader.Actor.Location), false, groupedActors: unitsHurryUp));
 			}
 		}
 
@@ -1192,8 +1404,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			{
 				var sameRearPos = rear.Actor.CenterPosition == formationRearPos;
 				var rearHealth = sameRearPos ? rear.Actor.TraitOrDefault<IHealth>() : null;
-				var (stallTicks, prevHp, underFire) = MarchEvalCA.RearStallNext(sameRearPos,
+				var (stallTicks, prevHp, underFire) = MarchEvalCA.RearStallNext(rear.Actor == formationRearActor, sameRearPos,
 					formationRearStallTicks, rearHealth != null, rearHealth?.HP ?? 0, formationRearHp);
+				formationRearActor = rear.Actor;
 				formationRearStallTicks = stallTicks;
 				formationRearHp = prevHp;
 				stalledRearUnderFire = underFire;
@@ -1316,6 +1529,14 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var retreatRearChanged = new List<Actor>();
 			foreach (var change in orderChanges)
 			{
+				// DEPLOY-AHEAD-01: a unit that is set up keeps its place; a pull-back order still reaches it (and frees it).
+				if (change.Class != FormationClass.Retreat && change.Class != FormationClass.RetreatRear
+					&& owner.SquadManager.DeployAheadHolds(change.Actor))
+				{
+					formationOrders.Remove(change.Actor);
+					continue;
+				}
+
 				if (armed
 					&& formationOrders.TryGetValue(change.Actor, out var prev)
 					&& prev.Class == change.Class && prev.Target == change.Target)
@@ -1344,19 +1565,19 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			PruneStaleFormationOrders(owner);
 
 			if (pushChanged.Count > 0)
-				owner.Bot.QueueOrder(new Order("AttackMove", null, routeTarget, false, groupedActors: pushChanged.ToArray()));
+				SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", null, routeTarget, false, groupedActors: pushChanged.ToArray()));
 			if (stopChanged.Count > 0)
-				owner.Bot.QueueOrder(new Order("Stop", null, false, groupedActors: stopChanged.ToArray()));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Stop", null, false, groupedActors: stopChanged.ToArray()));
 			if (antiAirChanged.Count > 0)
-				owner.Bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(owner.World, centroidCell), false, groupedActors: antiAirChanged.ToArray()));
+				SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", null, Target.FromCell(owner.World, centroidCell), false, groupedActors: antiAirChanged.ToArray()));
 			if (scoutChanged.Count > 0)
-				owner.Bot.QueueOrder(new Order("AttackMove", null, routeTarget, false, groupedActors: scoutChanged.ToArray()));
+				SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", null, routeTarget, false, groupedActors: scoutChanged.ToArray()));
 			if (trailChanged.Count > 0)
-				owner.Bot.QueueOrder(new Order("AttackMove", null, Target.FromPos(trailPos), false, groupedActors: trailChanged.ToArray()));
+				SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", null, Target.FromPos(trailPos), false, groupedActors: trailChanged.ToArray()));
 			if (retreatChanged.Count > 0)
-				owner.Bot.QueueOrder(new Order("Move", null, Target.FromPos(trailPos), false, groupedActors: retreatChanged.ToArray()));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Move", null, Target.FromPos(trailPos), false, groupedActors: retreatChanged.ToArray()));
 			if (retreatRearChanged.Count > 0)
-				owner.Bot.QueueOrder(new Order("Move", null, Target.FromPos(rearPullPos), false, groupedActors: retreatRearChanged.ToArray()));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Move", null, Target.FromPos(rearPullPos), false, groupedActors: retreatRearChanged.ToArray()));
 
 			// MI pull-back (budgeted per order): members at/below
 			// SquadMicroRetreatPct fall back to the trail line — behind the
@@ -1378,7 +1599,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					if (!owner.SquadManager.TryConsumeMicroActions())
 						break;
 
-					owner.Bot.QueueOrder(new Order("Move", u.Actor, Target.FromPos(trailPos), false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Move", u.Actor, Target.FromPos(trailPos), false));
 				}
 
 				foreach (var u in trailing)
@@ -1390,11 +1611,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					if (!owner.SquadManager.TryConsumeMicroActions())
 						break;
 
-					owner.Bot.QueueOrder(new Order("Move", u.Actor, Target.FromPos(trailPos), false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Move", u.Actor, Target.FromPos(trailPos), false));
 				}
 
 				if (stalledRearUnderFire && rear != null && owner.SquadManager.TryConsumeMicroActions())
-					owner.Bot.QueueOrder(new Order("Move", rear.Actor,
+					SquadOrderDoor.Issue(owner.Bot, new Order("Move", rear.Actor,
 						Target.FromPos(SquadMicroEvalCA.PullBackPoint(rear.Actor.CenterPosition, routePos,
 							WDist.FromCells(owner.SquadManager.Info.FormationTrailCells))), false));
 			}
@@ -1402,7 +1623,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return true;
 		}
 
-		public void Deactivate(SquadCA owner) { }
+		public void Deactivate(SquadCA owner) => EndRejoin(owner, RejoinExit.StateLeft);
 	}
 
 	class GroundUnitsAttackState : GroundStateBaseCA, IState
@@ -1518,6 +1739,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				return;
 			}
 
+			var hitAndRun = owner.Type == SquadCAType.Harass && owner.SquadManager.HitAndRun02Squad(owner);
+			if (hitAndRun && HitAndRunWithdrawState02.Handle(owner, owner.SquadManager.HitAndRun02Observe(owner, false, false)))
+				return;
+
 			// MI order half (SquadMicroEnabled, Rush only — its own A/B cell):
 			// one focus target per squad tick, members that can reach it
 			// concentrate fire, damaged members pull back behind the squad,
@@ -1577,8 +1802,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 				if (!owner.SquadManager.Info.UseSquadOrderDedup
 					|| (owner.TargetActor != null && owner.OrderChanged(a.Actor, SquadOrderKey.ForActor("AttackMove", owner.TargetActor))))
-					owner.Bot.QueueOrder(new Order("AttackMove", a.Actor, Target.FromActor(owner.TargetActor), false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", a.Actor, Target.FromActor(owner.TargetActor), false));
 			}
+
+			if (hitAndRun)
+				return;
 
 			// BOTPASSIVE (switch ON only): the live breaker wave defers this predicted-loss disengagement (guard_bypass).
 			// IMPL02-AGG-CORE (switch ON only, A2/A4): AggressionHolds can only cancel a legacy flight, never start one.
@@ -1609,7 +1837,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				// Retreat behind the squad centre — regroup with the squad, not a rout home.
 				var waypoint = SquadMicroEvalCA.PullBackPoint(owner.CenterPosition, assignedTarget.CenterPosition,
 					WDist.FromCells(owner.SquadManager.Info.FormationTrailCells));
-				owner.Bot.QueueOrder(new Order("Move", unit, Target.FromPos(waypoint), false));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Move", unit, Target.FromPos(waypoint), false));
 				owner.SquadManager.TpMicroNote(owner, 0, true);
 				return true;
 			}
@@ -1635,7 +1863,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 					var waypoint = SquadMicroEvalCA.PullBackPoint(unit.CenterPosition, assignedTarget.CenterPosition,
 						new WDist((int)Math.Max(0, standoffDist.Length - dist)));
-					owner.Bot.QueueOrder(new Order("Move", unit, Target.FromPos(waypoint), false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Move", unit, Target.FromPos(waypoint), false));
 					owner.SquadManager.TpMicroNote(owner, 1, true);
 					return true;
 				}
@@ -1652,7 +1880,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					return false;
 				}
 
-				owner.Bot.QueueOrder(new Order("Attack", unit, Target.FromActor(focus), false));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Attack", unit, Target.FromActor(focus), false));
 				owner.SquadManager.TpMicroNote(owner, 2, true);
 				return true;
 			}
@@ -1742,7 +1970,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				(owner.World.Map.CellContaining(leader.Actor.CenterPosition) - hold).LengthSquared > 4)
 				foreach (var u in owner.Units)
 					if (u.Actor != null)
-						owner.Bot.QueueOrder(new Order("Move", u.Actor, Target.FromCell(owner.World, hold), false));
+						SquadOrderDoor.Issue(owner.Bot, new Order("Move", u.Actor, Target.FromCell(owner.World, hold), false));
 		}
 
 		// No dismissal: the squad keeps its units and its identity.
@@ -1812,6 +2040,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			// RAID-HARV-01: the pick put this squad on a harvester raid (its state changed); nothing more to launch from here.
 			if (owner.SquadManager.RaidHarvLaunched(owner))
+				return;
+
+			if (owner.SquadManager.HitAndRun02Squad(owner)
+				&& HitAndRunWithdrawState02.Handle(owner, owner.SquadManager.HitAndRun02Observe(owner, false, false)))
 				return;
 
 			owner.SquadManager.LaunchSourceRecord(owner, "L14", owner.Type.ToString(), owner.Units.Count);
@@ -1950,9 +2182,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				}
 			}
 
-			// Because ShouldFlee(owner) cannot retreat units while they cannot even fight
-			// a unit that they cannot target. Therefore, use `cannotRetaliate` here to solve this bug.
-			if (cannotRetaliate)
+			var hitAndRun = owner.SquadManager.HitAndRun02Squad(owner);
+			if (hitAndRun && HitAndRunWithdrawState02.Handle(owner, owner.SquadManager.HitAndRun02Observe(owner, cannotRetaliate, false)))
+				return;
+
+			// The legacy branch supplies its own safety decision only with the shared rule off.
+			if (!hitAndRun && cannotRetaliate)
 				owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsFleeStateCA(), true);
 
 			tryAttack++;
@@ -1960,7 +2195,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var unitlost = squadsize > owner.Units.Count;
 			squadsize = owner.Units.Count;
 
-			if (owner.TargetActor != null && (healthChange || unitlost) && !isFirstTick)
+			if (!hitAndRun && owner.TargetActor != null && (healthChange || unitlost) && !isFirstTick)
 			{
 				var friendlyUnits = owner.World.FindActorsInCircle(owner.TargetActor.CenterPosition, WDist.FromCells(owner.SquadManager.Info.AttackScanRadius)).Where(owner.SquadManager.IsValidAllyUnit);
 				if (friendlyUnits.Count() < squadsize + owner.SquadManager.Info.SquadSize)
@@ -2010,7 +2245,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			if (!ordered)
 			{
-				owner.Bot.QueueOrder(new Order("Move", null, Target.FromCell(owner.World, HomeLocation(owner)), false, groupedActors: owner.Units.Select(u => u.Actor).ToArray()));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Move", null, Target.FromCell(owner.World, HomeLocation(owner)), false, groupedActors: owner.Units.Select(u => u.Actor).ToArray()));
 				ordered = true;
 			}
 		}
@@ -2047,10 +2282,16 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			{
 				// Parent is still forming up — trail it.
 				owner.Target = Target.Invalid;
-				owner.Bot.QueueOrder(new Order("AttackMove", null, Target.FromPos(parent.CenterPosition), false,
-					groupedActors: owner.Units.Select(u => u.Actor).ToArray()));
+				var position = parent.CenterPosition;
+				var cell = owner.World.Map.CellContaining(position);
+				QueueDeduped(owner, "AttackMove", SquadOrderKey.ForCell("AttackMove", cell),
+					Target.FromPos(position), owner.Units.Select(u => u.Actor));
 				return;
 			}
+
+			// Combat orders bypass the trail key. A later escort must start fresh.
+			if (owner.OrderMemory.Count != 0)
+				owner.OrderMemory.Clear();
 
 			owner.Target = parent.Target;
 			var targetPos = owner.Target.CenterPosition;
@@ -2088,9 +2329,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// hang-back anchor, NOT toward the target — the assault squad does
 			// the closing so artillery keeps its range advantage.
 			if (range > WDist.Zero && owner.Target.IsInRange(u.Actor.CenterPosition, range))
-				owner.Bot.QueueOrder(new Order("Attack", u.Actor, owner.Target, false));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Attack", u.Actor, owner.Target, false));
 			else
-				owner.Bot.QueueOrder(new Order("AttackMove", u.Actor, Target.FromPos(anchor), false));
+				SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", u.Actor, Target.FromPos(anchor), false));
 		}
 
 		struct ArtyMemory
@@ -2099,7 +2340,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			public uint LastAttackId;
 		}
 
-		static readonly BitSet<TargetableType> WallTargetType = new("Wall");
+		static readonly BitSet<TargetableType> WallTargetType = new("wall");
 
 		readonly Dictionary<uint, ArtyMemory> memory = [];
 		readonly List<ArtyCandidate> candidates = [];
@@ -2177,7 +2418,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						if (!manager.TryConsumeMicroActions())
 							continue;
 
-						owner.Bot.QueueOrder(new Order("Attack", unit, Target.FromActor(target), false));
+						SquadOrderDoor.Issue(owner.Bot, new Order("Attack", unit, Target.FromActor(target), false));
 						mem.LastAttackId = target.ActorID;
 						memory[unit.ActorID] = mem;
 					}
@@ -2211,7 +2452,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					if (!manager.TryConsumeMicroActions())
 						continue;
 
-					owner.Bot.QueueOrder(new Order("Attack", unit, owner.Target, false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Attack", unit, owner.Target, false));
 					mem.LastAttackId = uint.MaxValue;
 					memory[unit.ActorID] = mem;
 					continue;
@@ -2223,7 +2464,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					if (!manager.TryConsumeMicroActions())
 						continue;
 
-					owner.Bot.QueueOrder(new Order("Move", unit, Target.FromPos(plan.Point), false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Move", unit, Target.FromPos(plan.Point), false));
 					mem.LastAttackId = 0;
 					memory[unit.ActorID] = mem;
 				}
@@ -2307,7 +2548,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 				if (owner.SquadManager.TryConsumeMicroActions())
 				{
-					owner.Bot.QueueOrder(new Order("Attack", unit, Target.FromActor(actor), false));
+					SquadOrderDoor.Issue(owner.Bot, new Order("Attack", unit, Target.FromActor(actor), false));
 					mem.LastAttackId = actor.ActorID;
 				}
 
@@ -2317,7 +2558,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var plan = ArtyMicroCA.PlanApproach(pos, targetPos, rangeLen, rangeMargin, assaultDefences, defenceMargin);
 			if (plan.Kind == ArtyApproachKind.Move && owner.SquadManager.TryConsumeMicroActions())
 			{
-				owner.Bot.QueueOrder(new Order("Move", unit, Target.FromPos(plan.Point), false));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Move", unit, Target.FromPos(plan.Point), false));
 				mem.LastAttackId = 0;
 			}
 
@@ -2393,7 +2634,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (point == null || !owner.SquadManager.TryConsumeMicroActions())
 				return false;
 
-			owner.Bot.QueueOrder(new Order("Move", unit, Target.FromPos(point.Value), false));
+			SquadOrderDoor.Issue(owner.Bot, new Order("Move", unit, Target.FromPos(point.Value), false));
 			mem.LastAttackId = 0;
 			return true;
 		}
@@ -2409,7 +2650,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				if (!owner.SquadManager.TryConsumeMicroActions())
 					return false;
 
-				owner.Bot.QueueOrder(new Order("Move", unit, Target.FromPos(point.Value), false));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Move", unit, Target.FromPos(point.Value), false));
 				mem.LastAttackId = 0;
 				return true;
 			}
@@ -2417,7 +2658,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return false;
 		}
 
-		public void Deactivate(SquadCA owner) { }
+		public void Deactivate(SquadCA owner) => owner.OrderMemory.Clear();
 	}
 
 	// §12.4a: fire-support squads screen the artillery (or assault) squad they are
@@ -2475,7 +2716,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				if ((u.Actor.CenterPosition - parentPos).LengthSquared <= followRangeSquared)
 					continue;
 
-				owner.Bot.QueueOrder(new Order("AttackMove", u.Actor, Target.FromPos(parentPos), false));
+				SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", u.Actor, Target.FromPos(parentPos), false));
 			}
 		}
 

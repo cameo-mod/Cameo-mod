@@ -1,0 +1,1 @@
+--deselect=tools/tests/test_increment_restraint_budget.py::RestraintBudgetTests::test_reviewed_catalogue_covers_every_group

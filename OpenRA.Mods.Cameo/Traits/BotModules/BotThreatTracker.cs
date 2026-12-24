@@ -23,7 +23,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	/// </summary>
 	public static class BotThreatTracker
 	{
-		public readonly record struct Unit(CPos Cell, int Value);
+		public readonly record struct Unit(CPos Cell, int Value)
+		{
+			internal uint OwnerId { get; init; }
+			internal uint UnitId { get; init; }
+			internal int BusyValue { get; init; }
+		}
 
 		public sealed record Group(double X, double Y, int Value, int Count)
 		{
@@ -36,13 +41,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public readonly record struct Prediction(CPos Target, int TargetValue, int EtaTicks);
 
 		/// <summary>Greedy clustering: a unit joins the first group whose centroid lies within `radiusCells`.</summary>
-		public static List<Group> Cluster(IEnumerable<Unit> units, int radiusCells, int tick)
+		public static List<Group> Cluster(IEnumerable<Unit> units, int radiusCells, int tick) =>
+			Cluster(units, radiusCells, tick, null);
+
+		internal static List<Group> Cluster(IEnumerable<Unit> units, int radiusCells, int tick, ArmyBusySnapshot busy)
 		{
 			var groups = new List<(double X, double Y, int Value, int Count)>();
 			var r2 = (double)radiusCells * radiusCells;
 			foreach (var u in units.OrderByDescending(u => u.Value))
 			{
 				var i = groups.FindIndex(g => Dist2(g.X, g.Y, u.Cell.X, u.Cell.Y) <= r2);
+				busy?.Member(i < 0 ? groups.Count : i, u);
 				if (i < 0)
 				{
 					groups.Add((u.Cell.X, u.Cell.Y, u.Value, 1));

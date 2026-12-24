@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Buffers;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -77,6 +78,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		// call per batch was slower than the producers. The caps are per worker cycle; the char cap is soft (checked after each take).
 		public const int DefaultMaxMerge = 512;
 		public const int MaxMergeChars = 1 << 20;
+		const int RetainGroupCapacity = DefaultMaxMerge;
+		const int MaxPooledTextChars = 16 * 1024;
+		static readonly UTF8Encoding SinkEncoding = new(false);
 		public const int MaxAttempts = 8;
 		public static readonly TimeSpan StallThreshold = TimeSpan.FromMilliseconds(50);
 		public static readonly TimeSpan GameEndFlushTimeout = TimeSpan.FromSeconds(5);
@@ -353,9 +357,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			// M0-c: one worker cycle = the batch that was waited for, plus the batches already queued behind it (up to maxMerge, or about
 			// MaxMergeChars chars). With maxMerge 1 a cycle is exactly one batch and one sink call, as before.
 			var cycle = new List<AiLogWriteRequest>(maxMerge);
+			var groups = new List<List<AiLogWriteRequest>>();
+			var byFile = new Dictionary<(string File, string Mutex), List<AiLogWriteRequest>>();
 			foreach (var first in queue.GetConsumingEnumerable())
 			{
-				cycle.Clear();
 				cycle.Add(first);
 				var chars = first.Text.Length;
 				while (cycle.Count < maxMerge && chars < MaxMergeChars && queue.TryTake(out var next))
@@ -364,13 +369,21 @@ namespace OpenRA.Mods.Cameo.Traits
 					chars += next.Text.Length;
 				}
 
-				WriteCycle(cycle);
+				try
+				{
+					WriteCycle(cycle, groups, byFile);
+				}
+				finally
+				{
+					cycle.Clear();
+				}
 			}
 		}
 
 		// Groups the cycle's batches by file (and mutex name), in first-seen order. Inside a group the batches stay in enqueue order, so the
 		// record order per file equals the enqueue order; there is no order between files and there never was.
-		void WriteCycle(List<AiLogWriteRequest> cycle)
+		void WriteCycle(List<AiLogWriteRequest> cycle, List<List<AiLogWriteRequest>> groups,
+			Dictionary<(string File, string Mutex), List<AiLogWriteRequest>> byFile)
 		{
 			if (cycle.Count == 1)
 			{
@@ -378,23 +391,41 @@ namespace OpenRA.Mods.Cameo.Traits
 				return;
 			}
 
-			var groups = new List<List<AiLogWriteRequest>>();
-			var byFile = new Dictionary<(string File, string Mutex), List<AiLogWriteRequest>>();
-			foreach (var request in cycle)
+			var groupCount = 0;
+			try
 			{
-				var key = (request.FilePath ?? string.Empty, request.MutexName ?? string.Empty);
-				if (!byFile.TryGetValue(key, out var group))
+				foreach (var request in cycle)
 				{
-					group = new List<AiLogWriteRequest>();
-					byFile[key] = group;
-					groups.Add(group);
+					var key = (request.FilePath ?? string.Empty, request.MutexName ?? string.Empty);
+					if (!byFile.TryGetValue(key, out var group))
+					{
+						if (groupCount == groups.Count)
+							groups.Add(new List<AiLogWriteRequest>());
+
+						group = groups[groupCount++];
+						byFile.Add(key, group);
+					}
+
+					group.Add(request);
 				}
 
-				group.Add(request);
+				for (var i = 0; i < groupCount; i++)
+					WriteGroup(groups[i]);
 			}
+			finally
+			{
+				byFile.Clear();
+				for (var i = 0; i < groupCount; i++)
+				{
+					var group = groups[i];
+					group.Clear();
+					if (group.Capacity > RetainGroupCapacity)
+						group.Capacity = 0;
+				}
 
-			foreach (var group in groups)
-				WriteGroup(group);
+				if (groups.Count > RetainGroupCapacity)
+					groups.RemoveRange(RetainGroupCapacity, groups.Count - RetainGroupCapacity);
+			}
 		}
 
 		// One sink call for the whole group. Every batch of the group is settled exactly as a single batch was: its receipt, the pending
@@ -412,11 +443,16 @@ namespace OpenRA.Mods.Cameo.Traits
 					finalRecord |= member.FinalRecord;
 				}
 
-				var text = new StringBuilder(total);
-				foreach (var member in group)
-					text.Append(member.Text);
+				var text = string.Create(total, group, static (destination, members) =>
+				{
+					foreach (var member in members)
+					{
+						member.Text.AsSpan().CopyTo(destination);
+						destination = destination[member.Text.Length..];
+					}
+				});
 
-				request = new AiLogWriteRequest(request.FilePath, request.MutexName, text.ToString(), request.Tick, request.Writer, finalRecord);
+				request = new AiLogWriteRequest(request.FilePath, request.MutexName, text, request.Tick, request.Writer, finalRecord);
 				Interlocked.Add(ref merged, group.Count - 1);
 			}
 
@@ -523,8 +559,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				using (var stream = new FileStream(r.FilePath, FileMode.Append, FileAccess.Write, FileShare.Read))
 				{
 					timing.OpenMs = Lap(lap);
-					var bytes = new UTF8Encoding(false).GetBytes(r.Text);
-					stream.Write(bytes, 0, bytes.Length);
+					WriteUtf8(stream, r.Text);
 					timing.WriteMs = Lap(lap);
 				}
 
@@ -546,6 +581,28 @@ namespace OpenRA.Mods.Cameo.Traits
 				mutex?.Dispose();
 				timing.TotalMs = total.Elapsed.TotalMilliseconds;
 				t = timing;
+			}
+		}
+
+		static void WriteUtf8(Stream stream, string text)
+		{
+			// The encoding buffer belongs solely to this synchronous sink invocation.
+			if (text.Length > MaxPooledTextChars)
+			{
+				var owned = SinkEncoding.GetBytes(text);
+				stream.Write(owned, 0, owned.Length);
+				return;
+			}
+
+			var buffer = ArrayPool<byte>.Shared.Rent(SinkEncoding.GetMaxByteCount(text.Length));
+			try
+			{
+				var count = SinkEncoding.GetBytes(text.AsSpan(), buffer.AsSpan());
+				stream.Write(buffer, 0, count);
+			}
+			finally
+			{
+				ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
 			}
 		}
 	}

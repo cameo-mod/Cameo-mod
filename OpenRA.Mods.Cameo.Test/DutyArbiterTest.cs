@@ -138,7 +138,7 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheAllInClaimsEverythingFromRankFourDownAndNeverFromRankOneToThree()
+		public void TheAllInLeavesActiveFireResponsesAndRankOneToThreeAlone()
 		{
 			foreach (var holder in new[] { ArmyDuty.GuardLend, ArmyDuty.TeamPush, ArmyDuty.PincerArm, ArmyDuty.AllIn, ArmyDuty.Stalemate, ArmyDuty.AttackLiveness, ArmyDuty.StandaloneAttack, ArmyDuty.Raid, ArmyDuty.Idle, ArmyDuty.None })
 				Assert.That(DutyArbiter.AllInMayTake(C(holder)), Is.True, holder.ToString());
@@ -146,6 +146,8 @@ namespace OpenRA.Mods.Cameo.Test
 			foreach (var holder in new[] { ArmyDuty.OwnBaseDefend, ArmyDuty.AllyDefend })
 				Assert.That(DutyArbiter.AllInMayTake(C(holder)), Is.False, holder.ToString());
 
+			Assert.That(DutyArbiter.AllInMayTake(C(ArmyDuty.FireResponse)), Is.False);
+			Assert.That(DutyArbiter.EffectiveRank(C(ArmyDuty.FireResponse)), Is.EqualTo(4));
 			Assert.That(DutyArbiter.AllInMayTake(C(ArmyDuty.OwnBaseDefend, 1, true)), Is.False, "an active core defence is R1");
 		}
 
@@ -183,14 +185,14 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheSeamIsEngineFreeAndNotWiredIntoAnyDecisionYet()
+		public void TheSeamIsEngineFreeAndOnlyTheFireResponseDecidesWithIt()
 		{
 			var seam = RepoFile(Bots + "BotModuleLogic/DutyArbiter.cs");
 			foreach (var banned in new[] { "Random", "World", "Actor ", "Player", "FindActors", "Squad" })
 				Assert.That(seam, Does.Not.Contain(banned), banned);
 
-			// no squad-manager file calls the gate yet: the rank rows wait for the baseline counters. The one use is the pure R1 definition, which the guard floor row computes its enforced flag from
-			// (Opus ruling on 1f77a1c1e); the rank gate, the all-in rule and the ETA / risk eligibility stay unwired.
+			// Two uses, no other: the pure R1 definition, which the guard floor row computes its enforced flag from (Opus ruling on 1f77a1c1e), and the rank a held unit keeps against a fire response
+			// (SQUAD-FIRE-01, behind its own row). The rank gate, the all-in rule and the ETA / risk eligibility stay unwired.
 			var root = new DirectoryInfo(AppContext.BaseDirectory);
 			while (root != null && !File.Exists(Path.Combine(root.FullName, "mod.config")))
 				root = root.Parent;
@@ -203,9 +205,15 @@ namespace OpenRA.Mods.Cameo.Test
 				var text = File.ReadAllText(file).Replace("\r\n", "\n");
 				var uses = text.Split(new[] { "DutyArbiter." }, StringSplitOptions.None).Length - 1;
 				var core = text.Split(new[] { "DutyArbiter.CoreUnderAttack(" }, StringSplitOptions.None).Length - 1;
-				Assert.That(uses, Is.EqualTo(core), "only the R1 definition may be used: " + file);
+				var rank = text.Split(new[] { "DutyArbiter.EffectiveRank(" }, StringSplitOptions.None).Length - 1;
+				Assert.That(uses, Is.EqualTo(core + rank), "only the R1 definition and the fire response's rank may be used: " + file);
+				Assert.That(rank, Is.EqualTo(Path.GetFileName(file) == "SquadManagerBotModuleCA.SquadFire.cs" ? 1 : 0), "the fire response is the only place that decides with the arbiter: " + file);
 				Assert.That(core, Is.EqualTo(Path.GetFileName(file) == "SquadManagerBotModuleCA.GuardFloor.cs" ? 1 : 0), file);
 			}
+
+			var fire = RepoFile(Bots + "SquadManagerBotModuleCA.SquadFire.cs").Replace("\r\n", "\n");
+			Assert.That(fire, Does.Contain("&& !fireUnits.ContainsKey(unit) && (!dutyMap.TryGetValue(unit.ActorID, out var hold) || DutyStale(unit, hold)\n"
+				+ "\t\t\t\t\t|| DutyArbiter.EffectiveRank(hold.Hold.Duty, hold.Hold.Core) >= ArmyDutyLedger.Rank(ArmyDuty.FireResponse));"), "it never takes a unit from a better-ranked duty");
 		}
 	}
 }

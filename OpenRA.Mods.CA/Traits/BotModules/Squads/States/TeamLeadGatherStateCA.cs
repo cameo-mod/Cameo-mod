@@ -23,9 +23,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	{
 		readonly TeamLeadOrder order;
 
+		// TEAM-PUSH-SYNC-01: which order the squad gathers for.
+		internal TeamLeadOrder TeamOrder => order;
+
 		// TEAM-GATHER-01 (tl_gather_hold): a fight before the push is on (the squad stopped to fight what stands inside its fight range), since when, and the
 		// tick until which contacts are ignored after a stand-off that was given up.
 		bool fighting;
+		internal bool CanFireRespond => !fighting;
 		int fightSince;
 		int calmUntil;
 
@@ -53,17 +57,30 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				{
 					foreach (var waypoint in route)
 					{
-						owner.Bot.QueueOrder(new Order("Move", u.Actor, Target.FromCell(owner.World, waypoint), queued));
+						SquadOrderDoor.Issue(owner.Bot, new Order("Move", u.Actor, Target.FromCell(owner.World, waypoint), queued));
 						queued = true;
 					}
 				}
 
-				owner.Bot.QueueOrder(new Order("Move", u.Actor, Target.FromCell(owner.World, cell), queued));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Move", u.Actor, Target.FromCell(owner.World, cell), queued));
 			}
 
 			// TEAM-GATHER-01 (tl_gather_hold): the squad counts in the order from the moment it joins, not one squad pass later.
 			if (manager.TeamLeadGatherHoldOn)
 				manager.TeamLeadReport(owner, order);
+		}
+
+		internal bool CanResumeAfterFire => !order.Cancelled;
+
+		internal void ResumeMemberAfterFire(SquadCA owner, Actor unit)
+		{
+			// The same gather state still owns the squad. Leave an already-pushed
+			// order to its start path instead of sending a new rally order.
+			if (!order.Pushed)
+			{
+				var cell = owner.World.Map.CellContaining(owner.SquadManager.TeamLeadRallyOf(owner, order));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Move", unit, Target.FromCell(owner.World, cell), false));
+			}
 		}
 
 		public void Tick(SquadCA owner)
@@ -77,6 +94,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				manager.TeamLeadAbandon(owner, !manager.TeamLeadOn ? "not_engaged" : "cancelled:" + (order.CancelReason ?? "unknown"));
 				return;
 			}
+
+			// TEAM-PUSH-SYNC-01 (team_push_sync_01): a pushed order starts on its shared start tick, not on this squad's own pass.
+			if (manager.TeamPushSyncKeeps(owner, order))
+				return;
 
 			// CONSOLIDATE-02 Q7 (sq_pincer_push): the leader made the order a pincer while this squad gathered at the plain rally. The squad gives the units the arm plan
 			// assigns to the other arm to a new squad of its seat, then walks to its own arm (a squad in a stand-off waits until it is over).
@@ -107,7 +128,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						fightSince = now;
 						manager.TeamLeadNoteContact(owner, order);
 						foreach (var u in owner.Units)
-							owner.Bot.QueueOrder(new Order("Stop", u.Actor, false));
+							SquadOrderDoor.Issue(owner.Bot, new Order("Stop", u.Actor, false));
 					}
 
 					manager.TeamLeadReport(owner, order);

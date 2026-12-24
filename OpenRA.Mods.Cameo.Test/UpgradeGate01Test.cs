@@ -83,6 +83,17 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(UpgradeGateCA.Verdict(500, 0, true, true, 0, 3000, 0), Is.EqualTo(UpgradeGateCA.ArmyFloor));
 		}
 
+		// TECH-UPGRADE-01: a tier unlock is judged again without the army leg; one at a time and cash still hold it
+		[Test]
+		public void ATierUnlockSkipsTheArmyFloorOnly()
+		{
+			Assert.That(UpgradeGateCA.Verdict(1500, 0, false, false, 0, 0, 2000), Is.EqualTo(UpgradeGateCA.Open));
+			Assert.That(UpgradeGateCA.Verdict(1500, 1, false, false, 0, 0, 2000), Is.EqualTo(UpgradeGateCA.OneAtATime));
+			Assert.That(UpgradeGateCA.Verdict(1500, 0, false, false, 0, 0, 1000), Is.EqualTo(UpgradeGateCA.CashFloor));
+			Assert.That(Glue(), Does.Contain("if (tierUnlock && verdict == UpgradeGateCA.ArmyFloor && !UpgradeArmyFloorExitOn)\n\t\t\t\tverdict = UpgradeGateCA.Verdict("
+				+ "cost, upgradeGatePaidInFlight, false, false, 0, 0, CashReserveRemovalOn ? long.MaxValue : upgradeGateAffordable);"));
+		}
+
 		[Test]
 		public void AnUnseenOrderIsReleasedOnlyAfterTheTimeout()
 		{
@@ -99,9 +110,9 @@ namespace OpenRA.Mods.Cameo.Test
 			var service = u.Substring(from, to - from);
 
 			var begin = service.IndexOf("UpgradeGateBegin(queuedIn, paidQueued);", StringComparison.Ordinal);
-			var admit = service.IndexOf("if (gateOn && !UpgradeGateAdmits(item.Name, itemCost))", StringComparison.Ordinal);
+			var admit = service.IndexOf("if (gateOn && !UpgradeGateAdmits(item.Name, itemCost, tierUnlock))", StringComparison.Ordinal);
 			var choose = service.IndexOf("UpgradeServiceCA.ChooseBelowLimit(candidates", StringComparison.Ordinal);
-			var started = service.IndexOf("UpgradeGateStarted(item2.Name, candidates[index].Cost);", StringComparison.Ordinal);
+			var started = service.IndexOf("UpgradeGateStarted(item2.Name, chosen.Cost);", StringComparison.Ordinal);
 			var end = service.IndexOf("UpgradeGateEnd();", StringComparison.Ordinal);
 			Assert.That(begin, Is.GreaterThan(0), "the facts are read once per visit");
 			Assert.That(admit, Is.GreaterThan(begin), "each candidate is judged after the facts are read");

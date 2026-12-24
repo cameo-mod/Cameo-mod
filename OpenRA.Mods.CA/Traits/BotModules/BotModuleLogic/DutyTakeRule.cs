@@ -10,6 +10,7 @@
 #endregion
 
 using System;
+using OpenRA.Mods.CA.Traits.BotModules;
 
 namespace OpenRA.Mods.CA.Traits
 {
@@ -18,7 +19,7 @@ namespace OpenRA.Mods.CA.Traits
 	/// Pool = the idle pool (unitsHangingAroundTheBase); OwnSquadPick = site 7 (ArbiterProtectOwn own_squad_pick, a squad unit for the own-base defence);
 	/// Breaker = site 4 (the stalemate breaker's pool entries that sit in a squad). Same-owner relabels (pincer split, guerrilla release-then-claim) are never judged.
 	/// </summary>
-	public enum DutyTakeSite : byte { Pool, OwnSquadPick, Breaker }
+	public enum DutyTakeSite : byte { Pool, OwnSquadPick, Breaker, Repair }
 
 	/// <summary>
 	/// B1: what the release-present duty map holds for one unit: the duty, the team order Seq it serves (TeamPush / PincerArm / AllIn, and the order a guard lend went to;
@@ -36,7 +37,8 @@ namespace OpenRA.Mods.CA.Traits
 	///     as today: its own stalemate verdict is the evidence the push is stuck (C1), so no second stall test;
 	/// (3) a guard-lent unit is claimed by anything but its own open order (lend hand-over) or a defender (a draft-back, rank 2-3, which outranks the lend). A lend whose order closed
 	///     goes back to the guard (N1): until the sweep has moved it, only a defender may take it.
-	/// An all-in claim is never refused (F3). A pool take of an idle or unheld unit is always allowed. Everything else is today's behaviour.
+	/// SQUAD-FIRE-01 adds a fourth, before all others: a unit in an active fire response (rank 4) is taken only by a defence of rank 1-3 or by the response itself.
+	/// Apart from that one an all-in claim is never refused (F3). A pool take of an idle or unheld unit is always allowed. Everything else is today's behaviour.
 	/// </summary>
 	public static class DutyTakeRule
 	{
@@ -54,7 +56,10 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		public static string Refuse(DutyTakeSite site, ArmyDuty claimant, bool claimantCore, int claimantSeq, DutyHold holder, bool holderStale)
 		{
-			// F3: an all-in is never refused here (its own ledger row sq_all_in_ledger comes later).
+			if (holder.Duty == ArmyDuty.FireResponse && !holderStale)
+				return SquadFireRulesCA.RankBlocks(claimant, claimantCore) ? "fire_response" : null;
+
+			// F3: apart from a fire response (above) an all-in is never refused here (its own ledger row sq_all_in_ledger comes later).
 			if (claimant == ArmyDuty.AllIn)
 				return null;
 
@@ -86,6 +91,11 @@ namespace OpenRA.Mods.CA.Traits
 				case DutyTakeSite.Breaker:
 					// (2) C1: the breaker takes from rank 5-7 holders, never from a defender.
 					return DutyArbiter.EffectiveRank(holder.Duty, holder.Core) <= ArmyDutyLedger.Rank(ArmyDuty.GuardLend) ? "defender" : null;
+
+				case DutyTakeSite.Repair:
+					// (4) REPAIR-USE-01: a repair take never takes a defender (own base, ally defence, the core defence). A guard lend and a fire responder are
+					// refused above: a responder goes to repair only when its own response gives it up. The claimant is ArmyDuty.Idle: repair has no rank of its own.
+					return DutyArbiter.EffectiveRank(holder.Duty, holder.Core) <= ArmyDutyLedger.Rank(ArmyDuty.OwnBaseDefend) ? "defender" : null;
 
 				default:
 					return null;

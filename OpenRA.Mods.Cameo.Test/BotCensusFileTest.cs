@@ -204,8 +204,13 @@ namespace OpenRA.Mods.Cameo.Test
 			for (var dir = start; dir != null; dir = dir.Parent)
 			{
 				var candidate = Path.Combine(dir.FullName, "mods", "cameo", "ai", "derived", "target_model.yaml");
-				if (File.Exists(candidate))
-					return candidate;
+				if (!File.Exists(candidate))
+					continue;
+
+				// While mod.yaml includes the unified balance, the census of these rules is the one generated with it.
+				var manifest = Path.Combine(dir.FullName, "mods", "cameo", "mod.yaml");
+				var unified = File.ReadLines(manifest).Any(l => l.StartsWith("Include: unified_balance_switch.yaml", StringComparison.Ordinal));
+				return unified ? Path.Combine(Path.GetDirectoryName(candidate), "target_model_unified_balance.yaml") : candidate;
 			}
 
 			Assert.Fail("mods/cameo/ai/derived/target_model.yaml not found above the test directory");

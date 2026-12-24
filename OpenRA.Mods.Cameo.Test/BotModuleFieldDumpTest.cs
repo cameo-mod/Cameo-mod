@@ -42,8 +42,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(BotModuleFieldDump.Format(rows), Is.EqualTo("{barracks: 10; refinery: 15}"));
 			Assert.That(BotModuleFieldDump.Format(rows.ToFrozenDictionary()), Is.EqualTo("{barracks: 10; refinery: 15}"));
 
-			var targets = new Dictionary<string, string[]> { ["guerrilla"] = ["Squad@rush.GuerrillaTypes", "Squad@tech.GuerrillaTypes"] };
-			Assert.That(BotModuleFieldDump.Format(targets), Is.EqualTo("{guerrilla: (Squad@rush.GuerrillaTypes, Squad@tech.GuerrillaTypes)}"));
+			var targets = new Dictionary<string, string[]> { ["guerrilla"] = ["Squad@rush.HarasserTypes", "Squad@tech.HarasserTypes"] };
+			Assert.That(BotModuleFieldDump.Format(targets), Is.EqualTo("{guerrilla: (Squad@rush.HarasserTypes, Squad@tech.HarasserTypes)}"));
 		}
 
 		[Test]

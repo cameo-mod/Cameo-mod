@@ -74,9 +74,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		int CrawlOccupantCause(Actor a)
 		{
-			var own = a.Owner == player;
-			var relation = own || a.Owner.NonCombatant ? PlayerRelationship.Neutral : player.RelationshipWith(a.Owner);
-			return CrawlRefusedCause.OfOccupant(own, relation == PlayerRelationship.Ally, relation == PlayerRelationship.Enemy);
+			// CLEAR-PLAN-CELLS-01 1a: the shared occupant classifier (PlanCellOccupant), the same relation the planned-cell rule reads.
+			var relation = PlanCellOccupant.Of(player, a);
+			return CrawlRefusedCause.OfOccupant(relation == PlanCellOccupant.Relation.Own, relation == PlanCellOccupant.Relation.Ally, relation == PlanCellOccupant.Relation.Enemy);
 		}
 
 		// X4: the extras of one exhausted verdict, computed once per verdict (not per candidate): the link's footprint size, and the cheapest OTHER crawl-link type of this queue category whose

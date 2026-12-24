@@ -414,7 +414,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					continue;
 
 				var isOwn = a.Owner == player;
-				if (!isOwn && !player.IsAlliedWith(a.Owner))
+				if (!isOwn && !BotTeam.SameTeam(player, a.Owner))
+					continue;
+
+				// MAIN-BUILDING-REFINERY-01: a main building serves no field, neither our own nor an ally's.
+				if (!CountsAsFieldRefinery(a.Info))
 					continue;
 
 				cells.Add(a.Location);
@@ -556,6 +560,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
+		// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
 		internal static bool FrontierTouchesRefineryZone(IReadOnlyList<CPos> frontier, IReadOnlyCollection<CPos> zone, int reach)
 		{
 			foreach (var cell in zone)

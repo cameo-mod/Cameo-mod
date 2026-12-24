@@ -130,7 +130,7 @@ namespace OpenRA.Mods.Cameo.Test
 				"if (owner.Type == SquadCAType.Guerrilla && manager.RaidLaunchGateHolds(owner, leader))\n\t\t\t\t\treturn;\n\n\t\t\t\tmanager.AggressionCommit(owner);"));
 
 			// Nowhere else: the Rush stage launch, the breaker deferral and the in-fight states are not gated.
-			Assert.That(Count(ground, "RaidLaunchGateHolds("), Is.EqualTo(3));
+			Assert.That(Count(ground, "RaidLaunchGateHolds("), Is.EqualTo(4));
 			Assert.That(Count(ground, "SquadCAType.Guerrilla && owner.SquadManager.RaidLaunchGateHolds("), Is.EqualTo(2));
 			Assert.That(Count(ground, "SquadCAType.Guerrilla && manager.RaidLaunchGateHolds("), Is.EqualTo(1));
 		}

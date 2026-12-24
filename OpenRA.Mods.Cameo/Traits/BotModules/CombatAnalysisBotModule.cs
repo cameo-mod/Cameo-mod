@@ -95,7 +95,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public override object Create(ActorInitializer init) { return new CombatAnalysisBotModule(init.Self, this); }
 	}
 
+#if CAMEO_DEV_LOGGING
+	public partial class CombatAnalysisBotModule : ConditionalTrait<CombatAnalysisBotModuleInfo>, IBotTick, IBotRespondToAttack, IBotThreatAnalysis, INotifyAppliedDamage, IBotEventReceiver
+#else
 	public class CombatAnalysisBotModule : ConditionalTrait<CombatAnalysisBotModuleInfo>, IBotTick, IBotRespondToAttack, IBotThreatAnalysis, INotifyAppliedDamage, IBotEventReceiver
+#endif
 	{
 		readonly Dictionary<string, float> weights = new()
 		{
@@ -462,6 +466,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// victim the same way nemesis throttles per attacker.
 		void INotifyAppliedDamage.AppliedDamage(Actor self, Actor damaged, AttackInfo e)
 		{
+#if CAMEO_DEV_LOGGING
+			SortieApplied(damaged, e);
+#endif
 			if (IsTraitDisabled)
 				return;
 			if (damaged == null || damaged.Disposed)
@@ -682,6 +689,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void IBotTick.BotTick(IBot bot)
 		{
+#if CAMEO_DEV_LOGGING
+			ObserveSorties();
+#endif
 			// M3-b S3d: drained first, before the trait gate and the decay: a disabled trait consumes the hits and applies none.
 			DrainDangerFeed();
 			if (IsTraitDisabled)

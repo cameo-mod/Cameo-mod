@@ -36,7 +36,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			switch (stage)
 			{
-				case BaseBuildStage.S2ExpansionRefinery: return PipelineExpansionStage(queue, buildable, power, law);
+				case BaseBuildStage.S2ExpansionRefinery: return PipelineExpansionStage(queue, buildable, power, law, snapshot);
 				case BaseBuildStage.S4AntiRush: return PipelineAntiRushStage(queue, buildable);
 				case BaseBuildStage.S5CoreOnce: return PipelineCoreOnceStage(queue, buildable, snapshot);
 				case BaseBuildStage.S6PassiveIncome: return PipelinePassiveIncomeStage(queue, buildable, power, law);
@@ -51,8 +51,25 @@ namespace OpenRA.Mods.CA.Traits
 		// its first refinery stands, after that the opening's war factory and S7 own its refineries), through the
 		// existing wanted-refinery helper (refinery law, safety over all claims, max, economy gate, bank-free). S2b: the planner's own wants after it
 		// (the due MCV's prerequisite, the crawl front defence, the crawl link; claims are taken at admission, A7). Types in flight are not asked again.
-		IEnumerable<string> PipelineExpansionStage(ProductionQueue queue, List<ActorInfo> buildable, ActorInfo power, IBotExpansionTargetProvider law)
+		IEnumerable<string> PipelineExpansionStage(ProductionQueue queue, List<ActorInfo> buildable, ActorInfo power, IBotExpansionTargetProvider law, BaseBuildSnapshot snapshot)
 		{
+			if (baseBuilder.EconLowCashFirstRefineryApplies(queue))
+			{
+				var firstRefinery = FirstBuildableRefineryForCash(queue, buildable);
+				if (firstRefinery != null && FirstRefineryCashPriority(queue, firstRefinery, snapshot.Bank, power))
+				{
+					RefFirstServiceS2Row(queue, "opening_first_refinery_cash");
+					yield return firstRefinery.Name;
+					yield break;
+				}
+			}
+
+			// REFINERY-FIRST-01 (row refinery_first_01, USER 12-22): a reached, safe field without a refinery: its refinery is the next start, ahead of the MCV prerequisite and every later stage.
+			// S1 (power) stays ahead, and A5 puts the plant in its place when the refinery would stay below the power floor. The law, max, safety and the first war factory still hold it.
+			var dueRefinery = RefineryAheadOfPrerequisite(queue, buildable, power, snapshot, out var refineryFirst);
+			if (dueRefinery != null)
+				yield return dueRefinery.Name;
+
 			// MCV-START-01: the due MCV prerequisite first (its own delay, cost, power and limits are still checked by the planner). Off = the S2b want after the refinery demand.
 			if (McvStartOn && law != null)
 			{
@@ -61,23 +78,37 @@ namespace OpenRA.Mods.CA.Traits
 					yield return due.Name;
 			}
 
-			if (baseBuilder.YardWantsFirstRefinery())
+			if (refineryFirst)
 			{
-				var refinery = ChooseWantedRefinery(queue, buildable, power);
+				if (dueRefinery == null)
+					S2RefineryHeldObserved(buildable); // ref_s2_hold_log, DEV only: offered above, not twice
+			}
+			else if (baseBuilder.YardWantsFirstRefinery())
+			{
+				// POWER-FIRST-REFINERY-01: the opening's first barracks comes before the first refinery; S3 offers both in that order on this same sweep.
+				var barracksFirst = OpeningHoldsFirstRefinery(queue, buildable, snapshot);
+				var refinery = barracksFirst ? null : ChooseWantedRefinery(queue, buildable, power);
+				RefFirstServiceS2Row(queue, barracksFirst ? "opening_barracks" : refinery == null ? lastRefineryGate.ToString()
+					: baseBuilder.Info.RefineryTypes.Contains(refinery.Name) ? "offered" : "power_first");
 				if (refinery != null)
 					yield return refinery.Name;
-				else
+				else if (!barracksFirst)
 					RefineryHeldObserved(RefineryHoldGate(buildable)); // BUILD-ALL-B, DEV only
 			}
 			else if (ZoneDemandAtS2(law))
 			{
 				// REF-S2-01 (row bb_refinery_s2): unmet refinery zone demand on the building queue, ahead of S3-S5; the helper keeps the law, safety, max and economy gate.
 				var refinery = ChooseWantedRefinery(queue, buildable, power);
+				RefFirstServiceS2Row(queue, refinery == null ? lastRefineryGate.ToString()
+					: baseBuilder.Info.RefineryTypes.Contains(refinery.Name) ? "offered" : "power_first");
 				if (refinery != null)
 					yield return refinery.Name;
 				else
 					S2RefineryHeldObserved(buildable); // ref_s2_hold_log, DEV only
 			}
+
+			else
+				RefFirstServiceS2Row(queue, "no_demand");
 
 			if (law == null)
 				yield break;
@@ -86,6 +117,8 @@ namespace OpenRA.Mods.CA.Traits
 			var wants = McvStartOn
 				? PlannerWantsCA.Order(null, law.WantedFrontDefence, law.WantedLinkBuilding)
 				: PlannerWantsCA.Order(law.WantedMcvPrerequisite, law.WantedFrontDefence, law.WantedLinkBuilding);
+			// BQ-ORDER-01: the crawl link waits behind a wanted production building (the MCV prerequisite and the front defence keep their place).
+			wants = BqOrderWants(wants, law);
 			foreach (var want in wants)
 			{
 				var pick = PipelinePlannerWant(want, buildable, power);
@@ -94,13 +127,31 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
+		internal static bool HasPlannerTypeInFlight(bool queued, int held) => queued || held > 0;
+
+		bool PlannerTypeInFlight(string item)
+		{
+			var law = baseBuilder.RefineryLawProvider();
+			var held = law is IBotFrontDefenseObjectiveProvider cover ? cover.HeldReleasedFrontDefenses(item) : 0;
+			var queued = baseBuilder.BuildingsBeingProduced != null && baseBuilder.BuildingsBeingProduced.ContainsKey(item);
+			return HasPlannerTypeInFlight(queued, held);
+		}
+
 		// The planner want as the old ladder's PlannerWantPick: skipped while the type is in production, else the producible building, power-resolved.
 		ActorInfo PipelinePlannerWant(string want, List<ActorInfo> buildable, ActorInfo power)
 		{
-			if (want == null || (baseBuilder.BuildingsBeingProduced?.ContainsKey(want) ?? false))
+			if (want == null || NoSpaceBanned(want) || PlannerTypeInFlight(want))
+				return null;
+
+			// REFINERY-FIRST-01: the planner's want is older than this visit; a prerequisite that stands by now is not bought again.
+			if (RefineryFirstStalePrerequisite(want))
 				return null;
 
 			var pick = GetProducibleBuilding(new HashSet<string> { want }, buildable, a => 0);
+			// Keep the concrete load through S2b so A5 sees its draw and can attribute the plant.
+			if (pick != null && baseBuilder.RefineryLawProvider()?.WaitingCrawlPower?.Load == pick)
+				return pick;
+
 			return pick == null ? null : BaseBuilderQueueEvalCA.PickOrPower(pick, power, HasSufficientPowerForActor);
 		}
 

@@ -96,7 +96,8 @@ namespace OpenRA.Mods.Cameo.Traits
 					resources.GiveCash(extra);
 			}
 
-			Log.Write("perf", string.Format(CultureInfo.InvariantCulture,
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(w))
+				Log.Write("perf", string.Format(CultureInfo.InvariantCulture,
 				"DevCashBonus seat={0} player={1} pct={2} start_cash={3} start_extra={4} tick={5}",
 				owner.InternalName, owner.PlayerName, percent, before, extra, w.WorldTick));
 #endif

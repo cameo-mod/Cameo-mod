@@ -81,6 +81,7 @@ Player:
 			td_nod_obeliskoflight: 10
 			td_nod_samsite: 10
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			td_nod_mobileconstructionvehicle: 5000
 		UnitIntervals:

@@ -361,6 +361,15 @@ class RecordSliceTests(unittest.TestCase):
                        ("Multi1", "td_nod", "classic", "49,55")]
             self.assertEqual(batch.economy_health_file_status(support, records, planned), ("OBSERVED_HEALTHY", None))
 
+            per_game = logs / "economy" / "g"
+            per_game.mkdir(parents=True)
+            per_game_health = per_game / path.name
+            path.replace(per_game_health)
+            self.assertEqual(batch.economy_health_file_status(support, records, planned), ("OBSERVED_HEALTHY", None))
+            self.assertEqual(batch.sentinel_economy_collect(support, records, planned)[0], "OBSERVED_HEALTHY")
+            per_game_health.replace(path)
+            per_game.rmdir()
+
             reversed_seats = [row for player in ("Multi1", "Multi0") for row in rows if row["player"] == player]
             path.write_text("".join(json.dumps(row) + "\n" for row in reversed_seats), encoding="utf-8")
             self.assertEqual(batch.economy_health_file_status(support, records, planned), ("OBSERVED_HEALTHY", None))

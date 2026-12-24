@@ -366,10 +366,13 @@ namespace OpenRA.Mods.Common.Traits
 				?? throw new InvalidOperationException("FransCommanderCore requires FransCommandBidBotModule.");
 			combatIntelService = self.Owner.PlayerActor.TraitsImplementing<IFransCombatIntelService>().FirstOrDefault()
 				?? throw new InvalidOperationException("FransCommanderCore requires FransCombatIntelBotModule for the shared Ground roster snapshot.");
-			FransBotLog.BotDebug(world,
-				"{0}: CommanderCore personality profile '{1}' active. RECON opportunity cost defaults to {2}% with actor overrides [{3}]; capability remains legality-only.",
-				player, Info.PersonalityProfile, Info.ReconDefaultOpportunityCostPercent,
-				string.Join(",", Info.ReconActorOpportunityCostPercent.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase).Select(p => $"{p.Key}={p.Value}%")));
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: CommanderCore personality profile '{1}' active. RECON opportunity cost defaults to {2}% with actor overrides [{3}]; capability remains legality-only.",
+					player, Info.PersonalityProfile, Info.ReconDefaultOpportunityCostPercent,
+					string.Join(",", Info.ReconActorOpportunityCostPercent.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase).Select(p => $"{p.Key}={p.Value}%")));
 		}
 
 		protected override void TraitEnabled(Actor self)
@@ -384,9 +387,12 @@ namespace OpenRA.Mods.Common.Traits
 			sharedAirKnownAntiAirGeometryRoutes.Clear();
 			sharedAirBidRouteRiskRevision = -1;
 			defaultAttackAnythingScanTicks = 1;
-			FransBotLog.BotDebug(world,
-				"{0}: CommanderCore default stance: movable own units with native AutoTarget use AttackAnything whenever they are outside a Frans MISSION; mission ownership is never preempted by this stance policy.",
-				player);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: CommanderCore default stance: movable own units with native AutoTarget use AttackAnything whenever they are outside a Frans MISSION; mission ownership is never preempted by this stance policy.",
+					player);
 		}
 
 		protected override void TraitDisabled(Actor self)
