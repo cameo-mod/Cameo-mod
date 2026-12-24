@@ -2542,7 +2542,7 @@ W	ra1_allies_sheridanassaulttank_cannon	Tank	670000	Armor piercing	Cannon	Tank
 W	ra1_allies_sheridanassaulttank_chaingun	Tank	576000	Small arms	Bullet	Tank
 W	ra1_allies_sheridanassaulttank_missile	Tank	662000	Armor piercing	Missile	Tank
 W	ra1_allies_tanya_pistol	Hero	487000	Precision	Bullet	Hero
-W	ra1_soviets_ak47conscript_rifle	Line infantry	87632	Small arms	Bullet	Line infantry
+W	ra1_soviets_ak47conscript_rifle	Line infantry	82970	Small arms	Bullet	Line infantry
 W	ra1_soviets_armoredyak_chaingun	Fighter	614000	Small arms	Bullet	Fighter
 W	ra1_soviets_btr80_machinegun	Light combat vehicle	580000	Small arms	Bullet	Light combat vehicle
 W	ra1_soviets_btr80_machinegun_aa	Light combat vehicle	536000	Small arms	Bullet	Light combat vehicle
@@ -2826,7 +2826,7 @@ W	ra2apcmachinegun	Light combat vehicle	512000	Small arms	Bullet	Light combat ve
 W	ra2apcmachinegun_aa	Light combat vehicle	476000	Small arms	Bullet	Light combat vehicle
 W	ra2apcrocket	Light combat vehicle	759000	Explosive	Missile	Light combat vehicle
 W	ra2apcrocket_aa	Light combat vehicle	623000	Fragmentation	Anti-air burst	Light combat vehicle
-W	ra2coilbolt2	Defence	712000	Tesla	Cannon	Defence
+W	ra2coilbolt2	Defence	719862	Tesla	Beam	Defence
 W	ra2diskdrain	Capital	687000	Tesla	Cannon	Capital
 W	ra2kirovbomb_nuclear	Capital	817000	Nuclear	Cannon	Capital
 W	ra2lasherlaser	Tank	633901	Laser	Cannon	Tank
@@ -2834,8 +2834,8 @@ W	ra2lashertoxicmortar	Tank	758000	Chemical	Spray	Tank
 W	ra2magnetaa	Artillery	595000	Laser	Beam	Artillery
 W	ra2medusaag	Warship	762000	Explosive	Missile	Warship
 W	ra2patriotthunderboltmissile	Defence	572000	Fragmentation	Anti-air burst	Defence
-W	ra2portatesla2	Heavy infantry	709000	Tesla	Cannon	Heavy infantry
-W	ra2tankbolt2	Artillery	709000	Tesla	Cannon	Artillery
+W	ra2portatesla2	Heavy infantry	718125	Tesla	Beam	Heavy infantry
+W	ra2tankbolt2	Artillery	715867	Tesla	Beam	Artillery
 W	ra2thunderboltmissile	Light combat vehicle	612015	Armor piercing	Missile	Light combat vehicle
 W	ra2thunderboltmissile_aa	Light combat vehicle	605000	Fragmentation	Anti-air burst	Light combat vehicle
 W	ra2virusgun2	Sniper	1216214	Chemical	Cannon	Sniper
@@ -2894,7 +2894,7 @@ W	tschemruinermissile	Light combat vehicle	669000	Chemical	Missile	Light combat 
 W	tschemvanmissile	Artillery	687000	Chemical	Missile	Artillery
 W	tschemvanmissile	Warship	691000	Chemical	Missile	Warship
 W	tschemsprayup	Melee	703000	Chemical	Spray	Melee
-W	tscommandorailgunrail	Hero	1043000	Railgun	Cannon	Hero
+W	tscommandorailgunrail	Hero	1068583	Railgun	Beam	Hero
 W	tscropbombchem	Strike aircraft	731000	Chemical	Spray	Strike aircraft
 W	tsfiendshardblueup	Heavy infantry	714000	Chemical	Spray	Heavy infantry
 W	tsfiendshardup	Heavy infantry	704000	Chemical	Spray	Heavy infantry
@@ -2904,12 +2904,12 @@ W	tsinfantrymortarchem	Artillery	672000	Chemical	Spray	Artillery
 W	tslaser90mm	Tank	1011000	Armor piercing	Cannon	Tank
 W	tslaserharpyaoeclaw	Strike aircraft	636000	Laser	Cannon	Strike aircraft
 W	tslaserharpymulticlaw	Strike aircraft	606000	Laser	Cannon	Strike aircraft
-W	tslaserobelisklaserfire	Defence	699000	Laser	Cannon	Defence
+W	tslaserobelisklaserfire	Defence	723078	Laser	Beam	Defence
 W	tslaserraidercannon	Light combat vehicle	647000	Laser	Cannon	Light combat vehicle
-W	tslaserturretlaser	Defence	648000	Laser	Cannon	Defence
+W	tslaserturretlaser	Defence	668521	Laser	Beam	Defence
 W	tslasergun	Line infantry	606000	Laser	Cannon	Line infantry
 W	tslocustbombchem	Strike aircraft	731000	Chemical	Spray	Strike aircraft
-W	tsmechrailgunrail	Capital	1036000	Railgun	Cannon	Capital
+W	tsmechrailgunrail	Capital	1068859	Railgun	Beam	Capital
 W	tsmechrailgunrailii	Capital	1046000	Railgun	Cannon	Capital
 W	tsnodtibredeye	Defence	572000	Fragmentation	Anti-air burst	Defence
 W	tsrpgtowerrail	Defence	750000	Explosive	Cannon	Defence
@@ -2922,7 +2922,7 @@ W	tsstanktibtusk	Tank	609000	Armor piercing	Missile	Tank
 W	tstibbazooka	Rocket infantry	635000	Chemical	Missile	Rocket infantry
 W	tsvulcangunsonic	Defence	834000	Small arms	Bullet	Defence
 W	tszonehellfiresonic	Strike aircraft	665000	Explosive	Cannon	Strike aircraft
-W	tszonerailgunrail	Heavy infantry	1042000	Railgun	Cannon	Heavy infantry
+W	tszonerailgunrail	Heavy infantry	1077042	Railgun	Beam	Heavy infantry
 W	tankbusterbeamcannoncharged	Heavy infantry	684430	Laser	Cannon	Heavy infantry
 W	type89plasmacannon	Tank	837000	Plasma	Cannon	Tank
 W	type97plasmacannon	Tank	704000	Tesla	Cannon	Tank
@@ -2947,9 +2947,9 @@ W	laserelitecadregun	Heavy infantry	708000	Laser	Cannon	Heavy infantry
 W	latinsyndicate_latinmilitia_molotov	Line infantry	615000	Fire	Spray	Line infantry
 W	light_inf_lmg_ordos_upgrade	Line infantry	612000	Laser	Cannon	Line infantry
 W	light_inf_lmg_upgrade	Line infantry	576000	Small arms	Bullet	Line infantry
-W	ra1_allies_alliedartillery_155mmcryo	Artillery	861000	Explosive	Cannon	Artillery
+W	ra1_allies_alliedartillery_155mmcryo	Artillery	863599	Explosive	Artillery	Artillery
 W	ra1_allies_alliedsniper_cryolightsniper	Sniper	767772	Small arms	Bullet	Sniper
-W	ra1_allies_bastionartillerybunker_155mmbastioncryo	Defence	739000	Explosive	Cannon	Defence
+W	ra1_allies_bastionartillerybunker_155mmbastioncryo	Defence	744818	Explosive	Artillery	Defence
 W	ra1_allies_chronotank_missile_cryo	Artillery	659000	Armor piercing	Missile	Artillery
 W	ra1_allies_destroyer_depthchargecryo	Warship	444000	Explosive	Cannon	Warship
 W	ra1_allies_destroyer_missile_cryo	Warship	718000	Explosive	Cannon	Warship
@@ -2975,13 +2975,13 @@ W	ra1_soviets_grad_rocket_heavy	Artillery	710000	Explosive	Missile	Artillery
 W	ra1_soviets_grenadier_grenadethermobaric	Line infantry	650000	Explosive	Cannon	Line infantry
 W	ra1_soviets_hammertank_cannon_thermobaric	Tank	815000	Explosive	Cannon	Tank
 W	ra1_soviets_heavytank_105mmthermobaric	Tank	657000	Fire	Spray	Tank
-W	ra1_soviets_heavyteslatank_ttankzap2arc_emp	Tank	851000	Tesla	Cannon	Tank
+W	ra1_soviets_heavyteslatank_ttankzap2arc_emp	Tank	861205	Tesla	Beam	Tank
 W	ra1_soviets_hindattackhelicopter_hindmissilesnuclear	Strike aircraft	538000	Nuclear	Cannon	Strike aircraft
 W	ra1_soviets_hindattackhelicopter_hindmissilesthermobaric	Strike aircraft	680000	Explosive	Cannon	Strike aircraft
 W	ra1_soviets_hindattackhelicopter_incendiarychaingun	Strike aircraft	609000	Fire	Spray	Strike aircraft
 W	ra1_soviets_kamovattackhelicopter_incendiarychaingun	Strike aircraft	609000	Fire	Spray	Strike aircraft
 W	ra1_soviets_kamovattackhelicopter_kamovmissilestesla	Strike aircraft	714000	Tesla	Missile	Strike aircraft
-W	ra1_soviets_kamovattackhelicopter_kamovteslaarc	Strike aircraft	667000	Tesla	Cannon	Strike aircraft
+W	ra1_soviets_kamovattackhelicopter_kamovteslaarc	Strike aircraft	673218	Tesla	Beam	Strike aircraft
 W	ra1_soviets_kotinnucleartank_kotincannonnuclearshell	Tank	793000	Explosive	Cannon	Tank
 W	ra1_soviets_mammothtank_mammothtusktesla	Tank	721000	Tesla	Missile	Tank
 W	ra1_soviets_mammothtank_mammothtuskthermobaric	Tank	745000	Explosive	Cannon	Tank
@@ -2991,17 +2991,17 @@ W	ra1_soviets_migattackbomber_thermobaricmaverick	Strike aircraft	697000	Explosi
 W	ra1_soviets_monstertank_120mm_cannon_inferno	Capital	864000	Fire	Spray	Capital
 W	ra1_soviets_monstertank_missile_thermobaric	Capital	762166	Explosive	Cannon	Capital
 W	ra1_soviets_mortarsoldier_siegemortarthermobaric_explicitdamage3of4	Artillery	799000	Explosive	Cannon	Artillery
-W	ra1_soviets_nuclearv2launcher_scudnukethermobaric	Artillery	816000	Nuclear	Cannon	Artillery
+W	ra1_soviets_nuclearv2launcher_scudnukethermobaric	Artillery	808078	Nuclear	Artillery	Artillery
 W	ra1_soviets_nuclearyak_chaingun_incendiary	Strike aircraft	609000	Fire	Spray	Strike aircraft
 W	ra1_soviets_rifleinfantry_carbine_incendiary	Line infantry	616000	Fire	Spray	Line infantry
-W	ra1_soviets_shocktrooper_portateslaarc_emp	Heavy infantry	709000	Tesla	Cannon	Heavy infantry
+W	ra1_soviets_shocktrooper_portateslaarc_emp	Heavy infantry	718157	Tesla	Beam	Heavy infantry
 W	ra1_soviets_siegemammothtank_mammothtusk2thermobaric	Tank	771000	Explosive	Cannon	Tank
 W	ra1_soviets_siegemammothtank_ra120mm2thermobaric	Tank	726000	Explosive	Cannon	Tank
 W	ra1_soviets_su57attackbomber_chaingun_incendiary	Strike aircraft	609000	Fire	Spray	Strike aircraft
 W	ra1_soviets_su57attackbomber_missile_thermobaric	Strike aircraft	822000	Explosive	Cannon	Strike aircraft
 W	ra1_soviets_submarine_torpedo_thermobaric	Submarine	956000	Explosive	Cannon	Submarine
-W	ra1_soviets_teslacoil_teslazaparc_emp	Defence	712000	Tesla	Cannon	Defence
-W	ra1_soviets_teslatank_ttankzaparc_emp	Artillery	709000	Tesla	Cannon	Artillery
+W	ra1_soviets_teslacoil_teslazaparc_emp	Defence	719862	Tesla	Beam	Defence
+W	ra1_soviets_teslatank_ttankzaparc_emp	Artillery	715858	Tesla	Beam	Artillery
 W	ra1_soviets_teslayak_chaingun_incendiary	Strike aircraft	609000	Fire	Spray	Strike aircraft
 W	ra1_soviets_teslayak_yakteslagunarc	Strike aircraft	685516	Tesla	Bomb	Strike aircraft
 W	ra1_soviets_katyusha_v1rocketsthermobaric	Artillery	777000	Explosive	Cannon	Artillery
@@ -3010,7 +3010,7 @@ W	ra1_soviets_v2rocketlauncher_scudthermobaric	Artillery	806000	Explosive	Artill
 W	ra1_soviets_volkov_volkovmagneticweaponincendiarynuclearshells	Hero	798000	Explosive	Cannon	Hero
 W	ra1_soviets_volkov_volkovmagneticweaponincendiarytesla	Hero	729000	Explosive	Cannon	Hero
 W	ra1_soviets_yakscoutplane_chaingun_incendiary	Strike aircraft	609000	Fire	Spray	Strike aircraft
-W	ra1_soviets_zapper_zapperportateslaarc	Heavy infantry	709000	Tesla	Cannon	Heavy infantry
+W	ra1_soviets_zapper_zapperportateslaarc	Heavy infantry	718125	Tesla	Beam	Heavy infantry
 W	ra2_allies_gi_para	Line infantry	615000	Small arms	Bullet	Line infantry
 W	schwarzermond_lunarsoldier_rifle_amplified	Heavy infantry	764000	Laser	Cannon	Heavy infantry
 W	td_gdi_advancedguardtower_towermissileamt	Defence	685000	Armor piercing	Missile	Defence
@@ -3062,9 +3062,9 @@ W	tkmcryorockets	Rocket infantry	626000	Armor piercing	Missile	Rocket infantry
 W	tkmfirerockets	Light combat vehicle	690774	Fire	Spray	Light combat vehicle
 W	tkmfirerockets	Rocket infantry	690774	Fire	Spray	Rocket infantry
 W	tkmjuggap	Heavy infantry	670000	Armor piercing	Cannon	Heavy infantry
-W	tkmkatyushalalauncherrocketscryo	Artillery	755000	Explosive	Cannon	Artillery
+W	tkmkatyushalalauncherrocketscryo	Artillery	761576	Explosive	Artillery	Artillery
 W	tkmkatyushalalauncherrocketsfire	Artillery	752000	Fire	Spray	Artillery
-W	tkmkatyushalalauncherrocketstwin	Artillery	755000	Explosive	Cannon	Artillery
+W	tkmkatyushalalauncherrocketstwin	Artillery	761576	Explosive	Artillery	Artillery
 W	tkmm16ap	Line infantry	614000	Small arms	Bullet	Line infantry
 W	tkmstrykerfirerockets	Artillery	711000	Fire	Spray	Artillery
 W	tkmtechnicalmgap	Light combat vehicle	673000	Armor piercing	Cannon	Light combat vehicle
@@ -3102,7 +3102,7 @@ W	asianflamefragment2	Strike aircraft	672000	Fire	Spray	Strike aircraft
 W	asianflamefragment2	Tank	672000	Fire	Spray	Tank
 W	asianflamertank_elite	Tank	672000	Fire	Spray	Tank
 W	asianflamerturret	Heavy infantry	672000	Fire	Spray	Heavy infantry
-W	asianhowitzercannon_elite	Artillery	772000	Explosive	Cannon	Artillery
+W	asianhowitzercannon_elite	Artillery	779004	Explosive	Artillery	Artillery
 W	asianlynxmg_elite	Tank	577000	Small arms	Bullet	Tank
 W	asianlynxtankcannon_elite	Tank	755000	Explosive	Cannon	Tank
 W	asianmaidenbow_elite	Rocket infantry	601000	Piercing arrow	Missile	Rocket infantry
@@ -3113,7 +3113,7 @@ W	asianoilbombfragments	Strike aircraft	672000	Fire	Spray	Strike aircraft
 W	asianpelicanmg_elite	Strike aircraft	576000	Small arms	Bullet	Strike aircraft
 W	asianpelicanmissile_elite	Strike aircraft	649000	Armor piercing	Missile	Strike aircraft
 W	asianphoenixrocket_elite	Strike aircraft	654000	Fire	Spray	Strike aircraft
-W	asianrailtank3	Artillery	720000	Railgun	Cannon	Artillery
+W	asianrailtank3	Artillery	750012	Railgun	Beam	Artillery
 W	asiansamuraisword3	Melee	662000	Blade and claw	Melee	Melee
 W	asiansingleplasma_elite	Heavy infantry	699000	Plasma	Cannon	Heavy infantry
 W	asiantankkillerrocketshrapnel	Rocket infantry	671000	Fire	Spray	Rocket infantry
@@ -3124,7 +3124,7 @@ W	athenalaser	Artillery	626000	Laser	Cannon	Artillery
 W	bigflamer	Light combat vehicle	713000	Fire	Spray	Light combat vehicle
 W	blackeaglemissiles_elite	Strike aircraft	603000	Armor piercing	Missile	Strike aircraft
 W	blackeaglethunderboltmissiles_elite	Strike aircraft	570000	Armor piercing	Missile	Strike aircraft
-W	blackholemaker_elite	Hero	712000	Laser	Cannon	Hero
+W	blackholemaker_elite	Hero	729360	Laser	Beam	Hero
 W	blackwidowpistols_elite	Melee	480000	Precision	Bullet	Melee
 W	borisakm_elite	Hero	617000	Small arms	Bullet	Hero
 W	c4	Hero	1085000	Explosive	Cannon	Hero
@@ -3132,8 +3132,8 @@ W	chflame	Artillery	710000	Fire	Spray	Artillery
 W	chflame	Rocket infantry	710000	Fire	Spray	Rocket infantry
 W	chflame	Strike aircraft	710000	Fire	Spray	Strike aircraft
 W	cannonattackrobotgun_elite	Heavy infantry	712000	Explosive	Cannon	Heavy infantry
-W	chronobeam_elite	Economy and support	981000	Explosive	Cannon	Economy and support
-W	curtainrifleape	Heavy infantry	934000	Explosive	Cannon	Heavy infantry
+W	chronobeam_elite	Economy and support	993801	Laser	Beam	Economy and support
+W	curtainrifleape	Heavy infantry	810203	Tesla	Beam	Heavy infantry
 W	d2k_towermissile	Rocket infantry	676000	Armor piercing	Missile	Rocket infantry
 W	drplasmatankweapon	Light combat vehicle	675000	Explosive	Cannon	Light combat vehicle
 W	dalekcannonscatter	Capital	728000	Railgun	Cannon	Capital
@@ -3229,11 +3229,11 @@ W	mutabounce2	Strike aircraft	678000	Chemical	Spray	Strike aircraft
 W	nanosmokeag	Artillery	563000	Chemical	Spray	Artillery
 W	narcogrenade_elite	Sniper	704000	Explosive	Artillery	Sniper
 W	nax120mmassault_elite	Artillery	770000	Explosive	Cannon	Artillery
-W	naxbrummbararty_elite	Artillery	732000	Explosive	Cannon	Artillery
+W	naxbrummbararty_elite	Artillery	731934	Explosive	Artillery	Artillery
 W	naxcorrosionbeast_elite	Artillery	586000	Armor piercing	Missile	Artillery
 W	naxcrystalleech_elite	Artillery	850000	Tesla	Cannon	Artillery
 W	naxgrillearty	Defence	720000	Explosive	Artillery	Defence
-W	naxgrillearty_elite	Artillery	732000	Explosive	Cannon	Artillery
+W	naxgrillearty_elite	Artillery	731934	Explosive	Artillery	Artillery
 W	naxhaenebuquadcannon_elite	Capital	422000	Fragmentation	Anti-air burst	Capital
 W	naxmauscannon_elite	Tank	709000	Explosive	Cannon	Tank
 W	naxquadcannon_aa_elite	Anti-air	587000	Fragmentation	Anti-air burst	Anti-air
@@ -3312,12 +3312,12 @@ W	ra2cloud	Capital	243000	Chemical	Spray	Capital
 W	ra2cloud	Heavy infantry	243000	Chemical	Spray	Heavy infantry
 W	ra2cloud	Sniper	243000	Chemical	Spray	Sniper
 W	ra2cloud	Tank	243000	Chemical	Spray	Tank
-W	ra2coilbolt3	Defence	712000	Tesla	Cannon	Defence
+W	ra2coilbolt3	Defence	719862	Tesla	Beam	Defence
 W	ra2comet_elite	Artillery	665300	Explosive	Beam	Artillery
-W	ra2disklaser_elite	Capital	708000	Laser	Cannon	Capital
+W	ra2disklaser_elite	Capital	722822	Laser	Beam	Capital
 W	ra2doublepistolsifv	Light combat vehicle	426246	Precision	Bullet	Light combat vehicle
 W	ra2doublepistols_elite	Hero	476000	Precision	Bullet	Hero
-W	ra2dronejump_elite	Light combat vehicle	1070000	Explosive	Cannon	Light combat vehicle
+W	ra2dronejump_elite	Light combat vehicle	714210	Small arms	Bullet	Light combat vehicle
 W	ra2flakaa_elite	Heavy infantry	612000	Fragmentation	Anti-air burst	Heavy infantry
 W	ra2flaktrackaagun_elite	Anti-air	585000	Fragmentation	Anti-air burst	Anti-air
 W	ra2flaktrackgun_elite	Anti-air	421000	Fragmentation	Anti-air burst	Anti-air
@@ -3327,7 +3327,7 @@ W	ra2girocketsg	Rocket infantry	625000	Armor piercing	Missile	Rocket infantry
 W	ra2girocketsg_elite	Rocket infantry	617120	Armor piercing	Missile	Rocket infantry
 W	ra2gren60mm_elite	Tank	670000	Armor piercing	Cannon	Tank
 W	ra2grenadepack_elite	Tank	650000	Explosive	Cannon	Tank
-W	ra2heavymiragegun_elite	Tank	686000	Armor piercing	Cannon	Tank
+W	ra2heavymiragegun_elite	Tank	701379	Armor piercing	Bullet	Tank
 W	ra2hovermissile_aa_elite	Light combat vehicle	560000	Fragmentation	Anti-air burst	Light combat vehicle
 W	ra2hovermissile_elite	Light combat vehicle	705000	Explosive	Missile	Light combat vehicle
 W	ra2kirovbomb_fire	Capital	756000	Explosive	Artillery	Capital
@@ -3339,7 +3339,7 @@ W	ra2lasherlaser_elite	Tank	772621	Laser	Cannon	Tank
 W	ra2lashertoxicmortar_elite	Tank	862000	Chemical	Spray	Tank
 W	ra2mp5_elite	Heavy infantry	493000	Precision	Bullet	Heavy infantry
 W	ra2magnetaa_elite	Artillery	595000	Laser	Beam	Artillery
-W	ra2magnet_elite	Artillery	559000	Laser	Cannon	Artillery
+W	ra2magnet_elite	Artillery	601641	Laser	Beam	Artillery
 W	ra2mammothtusk_aa_elite	Tank	666000	Fragmentation	Anti-air burst	Tank
 W	ra2miragegun	Light combat vehicle	689000	Armor piercing	Bullet	Light combat vehicle
 W	ra2miragegun_elite	Tank	686000	Armor piercing	Bullet	Tank
@@ -3358,13 +3358,13 @@ W	ra2narcopistols_elite	Sniper	422366	Precision	Bullet	Sniper
 W	ra2opcoilbolt1	Defence	853000	Tesla	Cannon	Defence
 W	ra2opcoilbolt2	Defence	853000	Tesla	Cannon	Defence
 W	ra2opcoilbolt3	Defence	853000	Tesla	Cannon	Defence
-W	ra2portatesla3	Heavy infantry	709000	Tesla	Cannon	Heavy infantry
+W	ra2portatesla3	Heavy infantry	718125	Tesla	Beam	Heavy infantry
 W	ra2psychicjab_elite	Rocket infantry	677000	Explosive	Cannon	Rocket infantry
 W	ra2radbeamweapon	Light combat vehicle	743000	Chemical	Beam	Light combat vehicle
 W	ra2radbeamweapon_elite	Heavy infantry	715000	Chemical	Spray	Heavy infantry
 W	ra2robotmmscatter_elite	Tank	697000	Railgun	Cannon	Tank
-W	ra2robotmm_elite	Tank	696000	Railgun	Cannon	Tank
-W	ra2tankbolt3	Artillery	709000	Tesla	Cannon	Artillery
+W	ra2robotmm_elite	Tank	717710	Railgun	Beam	Tank
+W	ra2tankbolt3	Artillery	715867	Tesla	Beam	Artillery
 W	ra2thunderboltmissile_aa_elite	Light combat vehicle	605000	Fragmentation	Anti-air burst	Light combat vehicle
 W	ra2thunderboltmissile_elite	Light combat vehicle	612015	Armor piercing	Missile	Light combat vehicle
 W	ra2torptube_elite	Submarine	531000	Armor piercing	Missile	Submarine
@@ -3392,7 +3392,7 @@ W	steelclonegunresonance_elite	Rocket infantry	576000	Small arms	Bullet	Rocket i
 W	steelclonegun_elite	Rocket infantry	576000	Small arms	Bullet	Rocket infantry
 W	steelcruiserartillery_elite	Capital	709000	Explosive	Cannon	Capital
 W	steelcruisercannons_elite	Capital	609000	Small arms	Bullet	Capital
-W	steeldaggercannon_elite	Artillery	715000	Explosive	Cannon	Artillery
+W	steeldaggercannon_elite	Artillery	715275	Explosive	Artillery	Artillery
 W	steelinfrailgun_emp_elite	Heavy infantry	683000	Explosive	Cannon	Heavy infantry
 W	steelinfrailgun_emp_elite	Tank	684000	Explosive	Cannon	Tank
 W	steelinfrailgun_elite	Heavy infantry	681000	Railgun	Cannon	Heavy infantry
@@ -3528,16 +3528,16 @@ W	ra1_soviets_kamovattackhelicopter_kamovteslaarcfragment1	Strike aircraft	80300
 W	ra1_soviets_kamovattackhelicopter_kamovteslaarcfragment2	Strike aircraft	788000	Tesla	Cannon	Strike aircraft
 W	ra1_soviets_migattackbomber_teslamaverickfragment1	Strike aircraft	667000	Tesla	Cannon	Strike aircraft
 W	ra1_soviets_migattackbomber_teslamaverickfragment2	Strike aircraft	667000	Tesla	Cannon	Strike aircraft
-W	ra1_soviets_shocktrooper_portatesla_emp	Heavy infantry	709000	Tesla	Cannon	Heavy infantry
+W	ra1_soviets_shocktrooper_portatesla_emp	Heavy infantry	718157	Tesla	Beam	Heavy infantry
 W	ra1_soviets_shocktrooper_portateslafragment	Heavy infantry	709000	Tesla	Cannon	Heavy infantry
 W	ra1_soviets_siegemammothtank_mammothtusk2targetingcomputer	Tank	658000	Armor piercing	Missile	Tank
 W	ra1_soviets_siegemammothtank_mammothtusk2thermobarictargetingcomputer	Tank	771000	Explosive	Cannon	Tank
 W	ra1_soviets_siegemammothtank_ra120mm2targetingcomputer	Tank	742000	Explosive	Cannon	Tank
 W	ra1_soviets_siegemammothtank_ra120mm2thermobarictargetingcomputer	Tank	726000	Explosive	Cannon	Tank
-W	ra1_soviets_teslacoil_teslazap_emp	Defence	712000	Tesla	Cannon	Defence
+W	ra1_soviets_teslacoil_teslazap_emp	Defence	719862	Tesla	Beam	Defence
 W	ra1_soviets_teslacoil_teslazaparcteslafragment1_emp	Defence	712000	Tesla	Cannon	Defence
 W	ra1_soviets_teslacoil_teslazaparcteslafragment2_emp	Defence	712000	Tesla	Cannon	Defence
-W	ra1_soviets_teslatank_ttankzap_emp	Artillery	709000	Tesla	Cannon	Artillery
+W	ra1_soviets_teslatank_ttankzap_emp	Artillery	715858	Tesla	Beam	Artillery
 W	ra1_soviets_teslatank_ttankzaparcteslafragment1_emp	Artillery	709000	Tesla	Cannon	Artillery
 W	ra1_soviets_teslatank_ttankzaparcteslafragment2_emp	Artillery	709000	Tesla	Cannon	Artillery
 W	ra1_soviets_teslayak_yakteslaarcfragment1	Strike aircraft	833000	Tesla	Cannon	Strike aircraft
@@ -4948,7 +4948,7 @@ W	china_dragonfirestorm2	Tank	600000	Explosive	Cannon	Tank
 W	china_dragonfirestormb	Tank	581000	Explosive	Cannon	Tank
 W	china_dragonfirestormb2	Tank	581000	Explosive	Cannon	Tank
 W	china_dragonflamer	Tank	586000	Fire	Spray	Tank
-W	china_dragonflamerblue_gen	Tank	666000	Explosive	Cannon	Tank
+W	china_dragonflamerblue_gen	Tank	640019	Fire	Spray	Tank
 W	china_gattlingtank	Anti-air	299000	Explosive	Cannon	Anti-air
 W	china_gattlingtankaa	Anti-air	932000	Small arms	Bullet	Anti-air
 W	china_gattlingturret	Defence	252000	Explosive	Cannon	Defence
@@ -4962,7 +4962,7 @@ W	china_guardrifleoverlord	Strike aircraft	596983	Small arms	Bullet	Strike aircr
 W	china_helixmg	Strike aircraft	561000	Small arms	Bullet	Strike aircraft
 W	china_helixnuke	Strike aircraft	772489	Explosive	Artillery	Strike aircraft
 W	china_infernocannon	Artillery	962000	Explosive	Artillery	Artillery
-W	china_infernocannonblue	Artillery	982000	Explosive	Cannon	Artillery
+W	china_infernocannonblue	Artillery	959041	Explosive	Artillery	Artillery
 W	china_infernocannonc	Artillery	672000	Fire	Spray	Artillery
 W	china_infernocannonc	Strike aircraft	672000	Fire	Spray	Strike aircraft
 W	china_infernocannoncblue	Artillery	672000	Fire	Spray	Artillery
@@ -5085,9 +5085,9 @@ W	gla_maraudershelltoxin_gen_maraudertankgunupgradeone	Tank	751000	Explosive	Can
 W	gla_maraudershelltoxin_gen_redmaraudertankgun	Tank	751000	Explosive	Cannon	Tank
 W	gla_maraudershelltoxin_gen_redmaraudertankgunupgradeone	Tank	751000	Explosive	Cannon	Tank
 W	gla_quadcannonair_aa	Anti-air	567000	Fragmentation	Anti-air burst	Anti-air
-W	gla_quadcannonair_aa_quadcannongunupgradeoneair	Anti-air	1145793	Explosive	Cannon	Anti-air
+W	gla_quadcannonair_aa_quadcannongunupgradeoneair	Anti-air	568038	Fragmentation	Anti-air burst	Anti-air
 W	gla_quadcannonground	Anti-air	518000	Fragmentation	Anti-air burst	Anti-air
-W	gla_quadcannongroundsalvage	Anti-air	486000	Explosive	Cannon	Anti-air
+W	gla_quadcannongroundsalvage	Anti-air	520547	Fragmentation	Anti-air burst	Anti-air
 W	gla_rebelak47	Light combat vehicle	544000	Small arms	Bullet	Light combat vehicle
 W	gla_rebelak47	Line infantry	543000	Small arms	Bullet	Line infantry
 W	gla_rebeltoxin_genarm	Melee	546000	Fire	Beam	Melee
@@ -5104,8 +5104,8 @@ W	gla_scorpionshellsalvage	Tank	748000	Explosive	Cannon	Tank
 W	gla_scorpionshelltoxin	Tank	748000	Explosive	Cannon	Tank
 W	gla_scorpionshelltoxinbeta	Tank	748000	Explosive	Cannon	Tank
 W	gla_scud_gen	Artillery	971207	Explosive	Cannon	Artillery
-W	gla_scudpower2_genwh	Defence	985000	Explosive	Cannon	Defence
-W	gla_scudpower3_genwh	Defence	985000	Explosive	Cannon	Defence
+W	gla_scudpower2_genwh	Defence	962902	Fire	Artillery	Defence
+W	gla_scudpower3_genwh	Defence	962902	Fire	Artillery	Defence
 W	gla_scudpower_gen	Defence	966000	Fire	Artillery	Defence
 W	gla_scudtoxin	Artillery	967345	Explosive	Cannon	Artillery
 W	gla_stingersite_missile	Defence	940000	Explosive	Cannon	Defence
@@ -5117,11 +5117,11 @@ W	gla_toxinbomb_genwh	Structure	971852	Explosive	Cannon	Defence
 W	gla_toxinbombblue_genwh	Structure	971852	Explosive	Cannon	Defence
 W	gla_toxinbombpurple_genwh	Structure	971852	Explosive	Cannon	Defence
 W	gla_tractortoxin	Tank	510000	Fire	Beam	Tank
-W	gla_tractortoxinbeta	Tank	582742	Explosive	Cannon	Tank
-W	gla_tractortoxingamma	Tank	603357	Explosive	Cannon	Tank
+W	gla_tractortoxinbeta	Tank	540440	Fire	Beam	Tank
+W	gla_tractortoxingamma	Tank	560296	Fire	Beam	Tank
 W	gla_trooperrpgmissile_genarm	Rocket infantry	761000	Armor piercing	Missile	Rocket infantry
-W	gla_trooperrpgmissilegtoxin	Rocket infantry	762000	Explosive	Cannon	Rocket infantry
-W	gla_trooperrpgmissiletoxin_genarm	Rocket infantry	762000	Explosive	Cannon	Rocket infantry
+W	gla_trooperrpgmissilegtoxin	Rocket infantry	731145	Armor piercing	Missile	Rocket infantry
+W	gla_trooperrpgmissiletoxin_genarm	Rocket infantry	731145	Armor piercing	Missile	Rocket infantry
 W	gla_tunneltoxinweapon	Defence	546000	Fire	Beam	Defence
 W	gla_tunnelweap_genarm	Defence	562000	Small arms	Bullet	Defence
 W	gla_twinmaraudershell	Tank	751000	Explosive	Cannon	Tank
@@ -5130,7 +5130,7 @@ W	gla_twinmaraudershelltoxin_redmaraudertankgunupgradetwo	Tank	751000	Explosive	
 W	gla_twinmaraudershelltoxinbeta	Tank	751000	Explosive	Cannon	Tank
 W	gla_twinmaraudershelltoxinbeta_redmaraudertankgunupgradetwo	Tank	751000	Explosive	Cannon	Tank
 W	glascud_gen_ap	Artillery	971207	Explosive	Cannon	Artillery
-W	glascudpower_demo	Defence	985000	Explosive	Cannon	Defence
+W	glascudpower_demo	Defence	962902	Fire	Artillery	Defence
 W	glascudtoxin_anthrax	Artillery	967345	Explosive	Cannon	Artillery
 W	glascudtoxin_gamma	Artillery	967345	Explosive	Cannon	Artillery
 W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Anti-air	972509	Explosive	Cannon	Anti-air
@@ -5215,7 +5215,7 @@ W	usa_battledronemg	Light combat vehicle	558000	Explosive	Cannon	Light combat ve
 W	usa_battledronemg	Tank	555000	Explosive	Cannon	Tank
 W	usa_battleshipcannon	Artillery	707000	Explosive	Artillery	Artillery
 W	usa_bigflamer_genwh	Light combat vehicle	735272	Fire	Spray	Light combat vehicle
-W	usa_bunkerbuster	Strike aircraft	908000	Explosive	Cannon	Strike aircraft
+W	usa_bunkerbuster	Strike aircraft	931736	Armor piercing	Missile	Strike aircraft
 W	usa_burtonknife	Hero	596214	Explosive	Cannon	Hero
 W	usa_burtonmg	Hero	554000	Explosive	Cannon	Hero
 W	usa_burtonmg_ai	Hero	551000	Explosive	Cannon	Hero
@@ -5227,9 +5227,9 @@ W	usa_emp_patriotmissag	Defence	1090000	Armor piercing	Missile	Defence
 W	usa_firebaseobus	Defence	965000	Explosive	Artillery	Defence
 W	usa_fuelbomb	Economy and support	970302	Explosive	Cannon	Economy and support
 W	usa_gecarpetbomb	Economy and support	970350	Explosive	Cannon	Economy and support
-W	usa_gecarpetnuke	Defence	826706	Explosive	Cannon	Defence
-W	usa_gecarpetnuke	Economy and support	825429	Explosive	Cannon	Economy and support
-W	usa_gunshiparty	Economy and support	669198	Explosive	Cannon	Economy and support
+W	usa_gecarpetnuke	Defence	975820	Explosive	Cannon	Defence
+W	usa_gecarpetnuke	Economy and support	975455	Explosive	Cannon	Economy and support
+W	usa_gunshiparty	Economy and support	975455	Explosive	Cannon	Economy and support
 W	usa_gunshipmg	Economy and support	542507	Explosive	Cannon	Economy and support
 W	usa_hellfiremissile	Anti-air	902000	Explosive	Cannon	Anti-air
 W	usa_hellfiremissile	Artillery	903000	Explosive	Cannon	Artillery
@@ -5315,3 +5315,4 @@ W	china_neutronmineexplosive	Economy and support	979623	Explosive	Cannon	Economy
 W	generalscarpetbombusa1223	Economy and support	975180	Explosive	Cannon	Economy and support
 U	china_clustermine_1223	Scout	Vehicle	Structure	10	Structure	1000000
 W	generalsclustermineblast1223	Structure	987206	Explosive	Cannon	Defence
+W	cyclonerocketslockon	Artillery	626000	Armor piercing	Missile	Artillery

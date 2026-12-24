@@ -8,6 +8,7 @@ from test_closed_remaining_names import ROOT, Ruleset, node_to_obj, ordered, res
 sys.path.insert(0, str(ROOT / 'tools/balance'))
 import extract_stats
 from weapon_name_map_checks import REVIEWED_ARMYMEN_CONSUMERS
+from owned_weapon_history import restore_reviewed_wall_exclusion
 from owned_weapon_wrappers import IDENTITY_WRAPPERS, is_reviewed_owner_wrapper
 from unified_balance_view import WithoutUnifiedBalance
 from reviewed_weapon_history import restore_asian_diplomacy_token
@@ -98,7 +99,7 @@ class SharedOwnerWrapperTests(unittest.TestCase):
                 weapons = {c.get('Weapon') for c in node.children}
                 self.assertTrue(set(route.values()) <= weapons, actor)
                 self.assertFalse(set(route) & weapons, actor)
-                payload = restore_asian_diplomacy_token(self, node_to_obj(node))
+                payload = restore_asian_diplomacy_token(self, restore_reviewed_wall_exclusion(self, node_to_obj(node)))
                 if actor in replacements:
                     # fd6ea6b7b: reverse the exact declared successor, never an arbitrary value.
                     self.assertEqual(payload.pop('ReplacedInQueue'), {'Actors': replacements[actor]})

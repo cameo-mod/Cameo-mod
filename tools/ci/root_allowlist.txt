@@ -36,6 +36,7 @@ docs
 fetch-engine.sh
 launch-dedicated.cmd
 launch-dedicated.sh
+launch-dev.cmd
 launch-game.cmd
 launch-game.sh
 make.cmd

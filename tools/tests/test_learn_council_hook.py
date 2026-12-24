@@ -5,6 +5,7 @@ The tests follow plan section 8. Test 5 (SKIP) and test 6's snapshot leg do not 
 write, so a crash there is a GAP (test_crash_after_snapshot_write_is_a_gap). Nothing runs before the Leader's slot word.
 """
 import contextlib
+import copy
 import io
 import json
 import os
@@ -662,15 +663,14 @@ class TestGapRestart(unittest.TestCase):
                 out[key] = {b: n for b, n in diff.items() if n}
                 continue
             if old is None:
-                out[key] = value
-                continue
+                old = (0, 0, {})  # one rule for both sides: a cell can hold only foreign bins (count 0, record_point=False)
             bins = {}
             for den, nums in value[2].items():
                 prev = old[2].get(den, (0,) * len(nums))
                 d = tuple(x - y for x, y in zip(nums, prev))
                 if any(d):
                     bins[den] = d
-            if value[0] - old[0]:
+            if value[0] - old[0] or value[1] - old[1] or bins:
                 out[key] = (value[0] - old[0], value[1] - old[1], bins)
         return out
 
@@ -686,7 +686,7 @@ class TestGapRestart(unittest.TestCase):
         self.assertEqual(lcr.state_to_text(lcr.state_from_text(lcr.state_to_text(council))), lcr.state_to_text(council), "K1 holds")
         before = self.cells(council)
         fresh = lcr.CouncilState()
-        table = fit.parse_text_strict(fit.write_text(fx.table))
+        table = copy.deepcopy(fx.table)  # the fixture records no Games sequence, so the strict parser would refuse its text
         fx.keep_seats = True
         start = fx.t
         fx.run(start + 60)

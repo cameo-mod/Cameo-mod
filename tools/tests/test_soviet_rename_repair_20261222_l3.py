@@ -11,6 +11,10 @@ TRANSITIONS = (
     ('ra1_soviets_sovietoretruck', 'ra1_soviets_oretruck', ('Repairable', 'RepairActors'), 'td_gdi_repairfacility, td_nod_repairfacility, ra1_allies_alliedservicedepot, ra1_soviets_sovietservicedepot, japan_japaneseservicedepot, ra2_soviets_servicedepot, ra2_allies_servicedepot, asianalliance_servicedepot, latinsyndicate_syndicateservicedepot, ixian_repairpad, ordos_repairpad, ra2_ctoutp, ts_gdi_servicedepot, ts_nod_servicedepot, forgotten_servicedepot, cabal_servicedepot, plymouth_garage, eden_garage', 'td_gdi_repairfacility, td_nod_repairfacility, ra1_allies_servicedepot, ra1_soviets_sovietservicedepot, japan_japaneseservicedepot, ra2_soviets_servicedepot, ra2_allies_servicedepot, asianalliance_servicedepot, latinsyndicate_syndicateservicedepot, ixian_repairpad, ordos_repairpad, atreides_repairpad, corrino_repairpad, harkonnen_repairpad, ra2_ctoutp, ts_gdi_servicedepot, ts_nod_servicedepot, forgotten_servicedepot, cabal_servicedepot, plymouth_garage, eden_garage'),
     ('ra1_soviets_sovietwarfactory', 'ra1_soviets_warfactory', ('RepairRally',), '<missing>', ''),
     ('ra1_soviets_sovietlargefactory', 'ra1_soviets_largefactory', ('RepairRally',), '<missing>', ''),
+    # WALL-TYPE-01 (reviewed, build 4): ^PrioritizeBuilding excludes walls; the three renamed units that inherit it.
+    ('ra1_soviets_sovietgrenadier', 'ra1_soviets_grenadier', ('AutoTargetPriority@BUILDING', 'InvalidTargets'), '<missing>', 'wall'),
+    ('ra1_soviets_sovietmortarsoldier', 'ra1_soviets_mortarsoldier', ('AutoTargetPriority@BUILDING', 'InvalidTargets'), '<missing>', 'wall'),
+    ('ra1_soviets_sovietflamethrower', 'ra1_soviets_flamethrower', ('AutoTargetPriority@BUILDING', 'InvalidTargets'), '<missing>', 'wall'),
 )
 
 
