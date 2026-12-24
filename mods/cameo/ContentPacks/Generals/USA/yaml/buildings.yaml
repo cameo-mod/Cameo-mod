@@ -1,4 +1,6 @@
 usa_commandcenter:
+	BotRoles:
+		Roles: conyard
 	GrantExternalConditionToOwner@BuildingsOwned:
 		Condition: BuildingsOwned
 	Inherits: ^generals_effects_basebuilding
@@ -176,6 +178,8 @@ usa_coldfusionreactor:
 		PlayerPalette: generals
 
 usa_barracks:
+	BotRoles:
+		Roles: barracks
 	Inherits: ^generals_effects_basebuilding
 	Inherits@instant-building: ^GeneralsInstantBuilding
 	-WithMakeAnimation:
@@ -248,6 +252,8 @@ usa_barracks:
 		MaxWeight: 10
 
 usa_supplycenter:
+	BotRoles:
+		Roles: refinery
 	Inherits: ^generals_effects_basebuilding
 	Inherits@instant-building: ^GeneralsInstantBuilding
 	-WithMakeAnimation:
@@ -319,6 +325,8 @@ usa_supplycenter:
 		FullSequence: pip-yellow
 
 usa_warfactory:
+	BotRoles:
+		Roles: warfactory
 	Inherits: ^generals_effects_basebuilding
 	Inherits@instant-building: ^GeneralsInstantBuilding
 	-WithMakeAnimation:

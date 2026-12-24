@@ -1,0 +1,88 @@
+#
+gla_weaponsdealer:
+	critical-idle-top:
+		Filename: generals_looks_blank_1223.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: 1024
+	critical-fortified-idle-top:
+		Filename: generals_looks_blank_1223.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: 1024
+gla_barracks:
+	critical-idle-top:
+		Filename: generals_looks_blank_1223.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: 1024
+	critical-fortified-idle-top:
+		Filename: generals_looks_blank_1223.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: 1024
+usa_airfield:
+	critical-idle-top:
+		Filename: generals_looks_blank_1223.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: 1024
+	critical-idle-hangarlayer-r1p1-left:
+		Filename: generals_looks_blank_1223.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: -1024
+	critical-idle-hangarlayer-r1p1-right:
+		Filename: generals_looks_blank_1223.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: -1024
+	critical-idle-hangarlayer-r2p1-left:
+		Filename: generals_looks_blank_1223.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: -1024
+	critical-idle-hangarlayer-r2p1-right:
+		Filename: generals_looks_blank_1223.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: -1024
+	critical-idle-hangarlayer-r1p2-left:
+		Filename: generals_looks_blank_1223.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: -1024
+	critical-idle-hangarlayer-r1p2-right:
+		Filename: generals_looks_blank_1223.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: -1024
+	critical-idle-hangarlayer-r2p2-left:
+		Filename: generals_looks_blank_1223.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: -1024
+	critical-idle-hangarlayer-r2p2-right:
+		Filename: generals_looks_blank_1223.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: -1024
+	critical-idle-hangarlayer-backhigh:
+		Filename: generals_looks_blank_1223.png
+		Start: 0
+		Length: 1
+		Scale: 1
+		ZOffset: -1024

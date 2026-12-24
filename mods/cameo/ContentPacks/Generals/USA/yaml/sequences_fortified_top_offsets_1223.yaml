@@ -1,0 +1,7 @@
+#
+gla_weaponsdealer:
+	damaged-fortified-idle-top:
+		Offset: 3.0100, -10.4900
+gla_barracks:
+	damaged-fortified-idle-top:
+		Offset: 3.7077, -7.1632

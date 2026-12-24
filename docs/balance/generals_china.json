@@ -540,8 +540,8 @@
      {
       "damage_warheads": [
        {
-        "damage": "18000",
-        "falloff": null,
+        "damage": "36000",
+        "falloff": "100, 100, 0",
         "spread": "1c0",
         "tag": "1Dam",
         "type": "SpreadDamage"

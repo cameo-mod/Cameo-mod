@@ -574,8 +574,8 @@
      {
       "damage_warheads": [
        {
-        "damage": "18000",
-        "falloff": null,
+        "damage": "36000",
+        "falloff": "100, 100, 0",
         "spread": "1c0",
         "tag": "1Dam",
         "type": "SpreadDamage"
@@ -1910,12 +1910,12 @@
       "weapon_class_source": "none"
      },
      {
-      "burst": "4",
+      "burst": "1",
       "burstdelays": "10",
       "damage_warheads": [
        {
-        "damage": "10500",
-        "falloff": null,
+        "damage": "9600",
+        "falloff": "100, 100, 0",
         "spread": "1c256",
         "tag": "1Dam",
         "type": "SpreadDamage"
@@ -1925,7 +1925,7 @@
       "design_weapon_class": null,
       "pricing": true,
       "range": "5120",
-      "reloaddelay": "40",
+      "reloaddelay": "9",
       "slot": "Armament@Cannon",
       "versus_templates": [
        "usa_crusadercannon"
@@ -6113,8 +6113,8 @@
      {
       "damage_warheads": [
        {
-        "damage": "18000",
-        "falloff": null,
+        "damage": "36000",
+        "falloff": "100, 100, 0",
         "spread": "1c0",
         "tag": "1Dam",
         "type": "SpreadDamage"

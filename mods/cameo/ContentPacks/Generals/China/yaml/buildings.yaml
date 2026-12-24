@@ -1,4 +1,6 @@
 china_commandcenter:
+	BotRoles:
+		Roles: conyard
 	GrantExternalConditionToOwner@BuildingsOwned:
 		Condition: BuildingsOwned
 	Inherits: ^generals_effects_basebuilding
@@ -179,6 +181,8 @@ china_advancednuclearplant:
 		Prerequisite: china_nuclearreactor
 
 china_barracks:
+	BotRoles:
+		Roles: barracks
 	Inherits: ^generals_effects_basebuilding
 	Inherits@instant-building: ^GeneralsInstantBuilding
 	-WithMakeAnimation:
@@ -253,6 +257,8 @@ china_barracks:
 		MaxWeight: 10
 
 china_supplycenter:
+	BotRoles:
+		Roles: refinery
 	Inherits: ^generals_effects_basebuilding
 	Inherits@instant-building: ^GeneralsInstantBuilding
 	-WithMakeAnimation:
@@ -316,6 +322,8 @@ china_supplycenter:
 		PlayerPalette: generals
 
 china_weaponsfactory:
+	BotRoles:
+		Roles: warfactory
 	Inherits: ^generals_effects_basebuilding
 	Inherits@instant-building: ^GeneralsInstantBuilding
 	-WithMakeAnimation:
@@ -937,6 +945,8 @@ china_airfield:
 		PlayerPalette: generals
 
 china_commandcenterleang:
+	BotRoles:
+		Roles: conyard
 	Inherits: china_commandcenter
 	Transforms:
 		IntoActor: china_mobileconstructionvehicleboss
@@ -1026,6 +1036,8 @@ china_commandcenterleang:
 	-GrantConditionOnPrerequisite@NUKE:
 
 china_leangbarracks:
+	BotRoles:
+		Roles: barracks
 	Inherits: china_barracks
 	Inherits@gar: ^ClearableGarrison
 	Buildable:
@@ -1070,6 +1082,8 @@ china_coldfusionreactor:
 		Range: 6827
 
 china_leangsupplycenter:
+	BotRoles:
+		Roles: refinery
 	Inherits: china_supplycenter
 	Buildable:
 		BuildPaletteOrder: 20
@@ -1084,6 +1098,8 @@ china_leangsupplycenter:
 		Cost: 1500
 
 china_leangweaponsfactory:
+	BotRoles:
+		Roles: warfactory
 	Inherits: china_weaponsfactory
 	ProvidesPrerequisite:
 		Prerequisite: china_leangweaponsfactory

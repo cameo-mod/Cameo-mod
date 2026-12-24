@@ -64,6 +64,8 @@ gla_hole2x2defense:
 		Image: gla_hole
 
 gla_commandcenter:
+	BotRoles:
+		Roles: conyard
 	GrantExternalConditionToOwner@BuildingsOwned:
 		Condition: BuildingsOwned
 	Inherits: ^generals_effects_basebuilding
@@ -164,6 +166,8 @@ gla_commandcenter_hole:
 		IntoActor: gla_commandcenter
 
 gla_barracks:
+	BotRoles:
+		Roles: barracks
 	Inherits: ^generals_effects_basebuilding
 	Inherits@instant-building: ^GeneralsInstantBuilding
 	-WithMakeAnimation:
@@ -248,6 +252,8 @@ gla_barracks_hole:
 		IntoActor: gla_barracks
 
 gla_supplystash:
+	BotRoles:
+		Roles: refinery
 	Inherits: ^generals_effects_basebuilding
 	Inherits@instant-building: ^GeneralsInstantBuilding
 	-WithMakeAnimation:
@@ -329,6 +335,8 @@ gla_supplystash_hole:
 		IntoActor: gla_supplystash
 
 gla_weaponsdealer:
+	BotRoles:
+		Roles: warfactory
 	Inherits: ^generals_effects_basebuilding
 	Inherits@instant-building: ^GeneralsInstantBuilding
 	-WithMakeAnimation:

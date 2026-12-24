@@ -9,6 +9,7 @@
  */
 #endregion
 
+using System;
 using System.Runtime.CompilerServices;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Primitives;
@@ -25,9 +26,10 @@ namespace OpenRA.Mods.Generals.Traits
 	/// <summary>
 	/// Health whose damage states follow retail Generals. Retail ActiveBody.cpp calcDamageState: ratio above UnitDamagedThreshold is PRISTINE, above
 	/// UnitReallyDamagedThreshold is DAMAGED, above zero is REALLYDAMAGED; Data\INI\GameData.ini sets 0.7 and 0.35 (Generals INI.big and Zero Hour INIZH.big).
-	/// The engine's Health hardcodes 75, 50 and 25 percent and its DamageState is not virtual, so this class re-implements the damage path of IHealth on top of
-	/// Health (the engine's other code still finds a Health). Mapping: damaged art and sounds (engine Heavy) at or below DamagedPercent, critical (engine
-	/// Critical) at or below ReallyDamagedPercent. Medium is never used.
+	/// The engine's Health hardcodes 75, 50 and 25 percent and its DamageState is not virtual. Its damage path is not copied: every hit, kill and
+	/// resurrection runs in the engine's own Health, so whatever the engine does there happens here too. Only the damage state that listeners are told
+	/// is replaced. Mapping: damaged art and sounds (engine Heavy) at or below DamagedPercent, critical (engine Critical) at or below
+	/// ReallyDamagedPercent. Medium is never used.
 	/// </summary>
 	public class GeneralsHealthInfo : HealthInfo
 	{
@@ -40,14 +42,28 @@ namespace OpenRA.Mods.Generals.Traits
 		public override object Create(ActorInitializer init) { return new GeneralsHealth(init, this); }
 	}
 
-	public class GeneralsHealth : Health, IHealth
+	public class GeneralsHealth : Health, IHealth, INotifyAddedToWorld
 	{
 		readonly GeneralsHealthInfo info;
+
+		// What Health sees in place of its listener lists. The two relays forward to the real listeners; the state list stays empty.
+		readonly INotifyDamage[] actorRelay;
+		readonly INotifyDamage[] playerRelay;
+		readonly INotifyDamageStateChanged[] noStateListeners = new INotifyDamageStateChanged[0];
+
+		INotifyDamage[] actorListeners;
+		INotifyDamage[] playerListeners;
+		INotifyDamageStateChanged[] stateListeners;
+
+		// The state the listeners were last told.
+		DamageState reported;
 
 		public GeneralsHealth(ActorInitializer init, GeneralsHealthInfo info)
 			: base(init, info)
 		{
 			this.info = info;
+			actorRelay = new INotifyDamage[] { new Relay(ActorDamaged) };
+			playerRelay = new INotifyDamage[] { new Relay(PlayerDamaged) };
 		}
 
 		/// <summary>The retail damage state of hp out of maxHp. Retail PRISTINE (above the damaged threshold) is Light here, and Undamaged only at full health,
@@ -73,11 +89,7 @@ namespace OpenRA.Mods.Generals.Traits
 
 		DamageState IHealth.DamageState => DamageState;
 
-		// The engine's Health keeps its notification lists private and its HP setter private. The accessors below read and write the base's own
-		// members, so the base still builds the lists in Created and follows owner changes; only the damage path here is replaced.
-		[UnsafeAccessor(UnsafeAccessorKind.Method, Name = "set_HP")]
-		static extern void SetHP(Health h, int value);
-
+		// Health keeps its listener lists private. It fills them in Created and fills the player list again when the owner changes.
 		[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "notifyDamageStateChanged")]
 		static extern ref INotifyDamageStateChanged[] NotifyDamageStateChanged(Health h);
 
@@ -87,155 +99,112 @@ namespace OpenRA.Mods.Generals.Traits
 		[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "notifyDamagePlayer")]
 		static extern ref INotifyDamage[] NotifyDamagePlayer(Health h);
 
-		[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "damageModifiers")]
-		static extern ref IDamageModifier[] DamageModifiers(Health h);
-
-		[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "damageModifiersPlayer")]
-		static extern ref IDamageModifier[] DamageModifiersPlayer(Health h);
-
-		[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "notifyKilled")]
-		static extern ref INotifyKilled[] NotifyKilled(Health h);
-
-		[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "notifyKilledPlayer")]
-		static extern ref INotifyKilled[] NotifyKilledPlayer(Health h);
-
-		[UnsafeAccessor(UnsafeAccessorKind.Field, Name = "physicalStateShields")]
-		static extern ref IPhysicalStateShield[] PhysicalStateShields(Health h);
-
-		public new void Resurrect(Actor self, Actor repairer)
+		/// <summary>Puts the relays in place of Health's lists. Compared by reference every time, because Health makes a new player list on an owner change.</summary>
+		void Wrap()
 		{
-			if (!IsDead)
-				return;
-
-			SetHP(this, MaxHP);
-
-			var ai = new AttackInfo
+			ref var states = ref NotifyDamageStateChanged(this);
+			if (states != noStateListeners)
 			{
-				Attacker = repairer,
-				Damage = new Damage(-MaxHP),
-				DamageState = DamageState,
-				PreviousDamageState = DamageState.Dead,
-			};
+				if (stateListeners == null)
+					reported = DamageState;
 
-			foreach (var nd in NotifyDamage(this))
-				nd.Damaged(self, ai);
-			foreach (var nd in NotifyDamagePlayer(this))
-				nd.Damaged(self, ai);
+				stateListeners = states;
+				states = noStateListeners;
+			}
 
-			foreach (var nd in NotifyDamageStateChanged(this))
-				nd.DamageStateChanged(self, ai);
-
-			if (info.NotifyAppliedDamage && repairer != null && repairer.IsInWorld && !repairer.IsDead)
+			ref var actor = ref NotifyDamage(this);
+			if (actor != actorRelay)
 			{
-				foreach (var nd in repairer.TraitsImplementing<INotifyAppliedDamage>())
-					nd.AppliedDamage(repairer, self, ai);
-				foreach (var nd in repairer.Owner.PlayerActor.TraitsImplementing<INotifyAppliedDamage>())
-					nd.AppliedDamage(repairer, self, ai);
+				actorListeners = actor;
+				actor = actorRelay;
+			}
+
+			ref var player = ref NotifyDamagePlayer(this);
+			if (player != playerRelay)
+			{
+				playerListeners = player;
+				player = playerRelay;
 			}
 		}
 
-		/// <summary>Set by ScriptedHealthLog (test maps only): every damage taken is written to debug.log with the incoming value, each modifier that is not 100 and the value after shields.</summary>
+		// Also wraps an actor whose first hit comes from code that calls Health itself.
+		void INotifyAddedToWorld.AddedToWorld(Actor self)
+		{
+			Wrap();
+		}
+
+		// Health has changed HP and built the notice with its own thresholds: the retail states go in before anyone reads it.
+		void ActorDamaged(Actor self, AttackInfo e)
+		{
+			e.PreviousDamageState = reported;
+			e.DamageState = reported = DamageState;
+
+			foreach (var nd in actorListeners)
+				nd.Damaged(self, e);
+
+			// a listener may have changed the owner; Health reads the player list after this returns
+			Wrap();
+		}
+
+		void PlayerDamaged(Actor self, AttackInfo e)
+		{
+			foreach (var nd in playerListeners)
+				nd.Damaged(self, e);
+
+			// Health's own test would use its thresholds, so the change of state is announced here, at the same place in the order of calls.
+			// A previous state of Dead is a resurrection, which is always announced.
+			if (e.PreviousDamageState == DamageState.Dead || DamageState != e.PreviousDamageState)
+				foreach (var nd in stateListeners)
+					nd.DamageStateChanged(self, e);
+		}
+
+		public new void Resurrect(Actor self, Actor repairer)
+		{
+			Wrap();
+			base.Resurrect(self, repairer);
+		}
+
+		/// <summary>Set by ScriptedHealthLog (test maps only): every damage taken is written to debug.log with the incoming value and the hit points before and after.</summary>
 		public static bool DebugDamage;
 
 		public new void InflictDamage(Actor self, Actor attacker, Damage damage, bool ignoreModifiers)
 		{
-			// Overkill! Don't count extra hits as more kills!
-			if (IsDead)
-				return;
-
-			var oldState = DamageState;
-			var projectileType = damage.ProjectileType;
-			var dbgIn = damage.Value;
-			var dbgMods = DebugDamage ? new System.Text.StringBuilder() : null;
-
-			// Apply any damage modifiers (the engine's own inlined loop)
-			if (!ignoreModifiers && damage.Value > 0)
-			{
-				var appliedDamage = (decimal)damage.Value;
-				foreach (var dm in DamageModifiers(this))
-				{
-					var modifier = dm.GetDamageModifier(attacker, damage);
-					if (modifier != 100)
-					{
-						appliedDamage *= modifier / 100m;
-						dbgMods?.Append(" " + dm.GetType().Name + "=" + modifier);
-					}
-				}
-
-				foreach (var dm in DamageModifiersPlayer(this))
-				{
-					var modifier = dm.GetDamageModifier(attacker, damage);
-					if (modifier != 100)
-					{
-						appliedDamage *= modifier / 100m;
-						dbgMods?.Append(" player:" + dm.GetType().Name + "=" + modifier);
-					}
-				}
-
-				damage = new Damage((int)appliedDamage, damage.DamageTypes, projectileType);
-			}
-
-			var shields = PhysicalStateShields(this);
-			if (damage.Value > 0 && shields != null && shields.Length > 0)
-			{
-				foreach (var shield in shields)
-				{
-					damage = shield.AbsorbDamage(self, attacker, damage);
-					if (damage.Value <= 0)
-					{
-						damage = new Damage(0, damage.DamageTypes, damage.ProjectileType);
-						break;
-					}
-				}
-			}
-
-			if (DebugDamage && dbgIn > 0)
-				Log.Write("debug", "DamageDebug: tick " + self.World.WorldTick + " " + self.Info.Name + " from " + (attacker != null ? attacker.Info.Name : "none") + " warhead damage " + dbgIn
-					+ " modifiers:" + (dbgMods.Length == 0 ? " none" : dbgMods.ToString()) + " after shields " + damage.Value + " types " + string.Join(",", damage.DamageTypes));
-
-			SetHP(this, (HP - damage.Value).Clamp(0, MaxHP));
-
-			var ai = new AttackInfo
-			{
-				Attacker = attacker,
-				Damage = damage,
-				ProjectileType = damage.ProjectileType,
-				DamageState = DamageState,
-				PreviousDamageState = oldState,
-			};
-
-			foreach (var nd in NotifyDamage(this))
-				nd.Damaged(self, ai);
-			foreach (var nd in NotifyDamagePlayer(this))
-				nd.Damaged(self, ai);
-
-			if (DamageState != oldState)
-				foreach (var nd in NotifyDamageStateChanged(this))
-					nd.DamageStateChanged(self, ai);
-
-			if (info.NotifyAppliedDamage && attacker != null && attacker.IsInWorld && !attacker.IsDead)
-			{
-				foreach (var nd in attacker.TraitsImplementing<INotifyAppliedDamage>())
-					nd.AppliedDamage(attacker, self, ai);
-				foreach (var nd in attacker.Owner.PlayerActor.TraitsImplementing<INotifyAppliedDamage>())
-					nd.AppliedDamage(attacker, self, ai);
-			}
-
-			if (HP == 0)
-			{
-				foreach (var nd in NotifyKilled(this))
-					nd.Killed(self, ai);
-				foreach (var nd in NotifyKilledPlayer(this))
-					nd.Killed(self, ai);
-
-				if (RemoveOnDeath)
-					self.Dispose();
-			}
+			Wrap();
+			var before = HP;
+			base.InflictDamage(self, attacker, damage, ignoreModifiers);
+			if (DebugDamage)
+				LogDamage(self, attacker, damage.Value, before, damage.DamageTypes);
 		}
 
 		public new void Kill(Actor self, Actor attacker, BitSet<DamageType> damageTypes)
 		{
-			InflictDamage(self, attacker, new Damage(MaxHP, damageTypes), true);
+			Wrap();
+			var before = HP;
+			base.Kill(self, attacker, damageTypes);
+			if (DebugDamage)
+				LogDamage(self, attacker, MaxHP, before, damageTypes);
+		}
+
+		void LogDamage(Actor self, Actor attacker, int value, int before, BitSet<DamageType> damageTypes)
+		{
+			if (value > 0 && before > 0)
+				Log.Write("debug", "DamageDebug: tick " + self.World.WorldTick + " " + self.Info.Name + " from " + (attacker != null ? attacker.Info.Name : "none")
+					+ " warhead damage " + value + " hp " + before + " -> " + HP + " types " + string.Join(",", damageTypes));
+		}
+
+		sealed class Relay : INotifyDamage
+		{
+			readonly Action<Actor, AttackInfo> forward;
+
+			public Relay(Action<Actor, AttackInfo> forward)
+			{
+				this.forward = forward;
+			}
+
+			void INotifyDamage.Damaged(Actor self, AttackInfo e)
+			{
+				forward(self, e);
+			}
 		}
 	}
 }
