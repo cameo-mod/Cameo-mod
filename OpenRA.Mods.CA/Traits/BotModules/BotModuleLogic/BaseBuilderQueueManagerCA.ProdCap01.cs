@@ -124,6 +124,10 @@ namespace OpenRA.Mods.CA.Traits
 			var capBlocks = capReached && wouldBeShort;
 			prodCapFactoryShort = wouldBeShort && !capReached; // RICH-BANK-01: the bank test alone, without the idle-queue veto
 			prodCapShortSweep = !capBlocks && ProdCapCA.Short(true, snapshot.Bank, shortReserve, prodCapBusy, ProdCapCA.CountedFeasibleIdle(capReached, prodCapCounted), spendable, surplus);
+#if CAMEO_DEV_LOGGING
+			baseBuilder.LearnProdCapLook(snapshot.Bank, shortReserve, spendable, surplus, horizon,
+				prodCapBusy > 0 && !capReached && prodCapCounted == 0, prodCapIdleQueues);
+#endif
 			prodCapRefusal = capBlocks ? "unit_cap" : prodCapShortSweep && prodCapAnyVetoed ? "idle_not_filled" : "";
 			ProdCapLog(snapshot.Bank, reserve, spendable, horizon, surplus);
 			return prodCapShortSweep;

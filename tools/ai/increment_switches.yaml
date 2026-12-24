@@ -141,6 +141,7 @@ needs:
   upgrade_has_users_01: [upgrade_role_value_01, ub_visit_census]
   producer_lost_first_01: [rich_bank_production_01]
   unit_keep_types_01: [ub_visit_census]  # Reads the owned count of the visit census; the upgrade part is empty without upgrade_role_value_01.
+  artillery_demand_01: [ub_visit_census]  # Reads the own army from the visit census only; without the census the row is inert.
   danger_feed_lanes: [danger_feed_01]    # M3-b S3c: the lanes reader takes its hits from the team danger feed the writer fills; without the writer the board is never armed and the reader keeps its old path (fail closed)
   danger_feed_army: [danger_feed_01]     # M3-b S3a: ArmyStaging drains the feed at BotTick; without the writer it keeps RespondToAttack (fail closed)
   danger_feed_scout: [danger_feed_01]    # M3-b S3b: Scout drains the feed before each read; without the writer it keeps its old path (fail closed)
@@ -171,6 +172,7 @@ effect_classes:
   counter_mix_01a: neutral  # Changes same-queue draw weights without removing any legal actor.
   counter_mix_01b: neutral  # Age-weighted observed composition changes roll weights only.
   unit_keep_types_01: neutral  # Changes same-queue draw weights only; the learned extra is at most half.
+  artillery_demand_01: neutral  # ARTILLERY-DEMAND-01: seen enemy defences raise the roll weight of siege units; same-queue draw weights only.
   power_target_01: capability  # POWER-TARGET-01 (SMART-B4): a ground attack squad picks the main enemy's seen power plants first while his seen powered defences outweigh them; narrows the pick only when a plant is a candidate
   push_reinforce_01: capability  # PUSH-REINFORCE-01: while a pushed order has a living blob, the idle pool and the guard's spare units join it below the starting bar when blob and group pass WAVE-MIN together and the way is safe; adds a send, withholds none
   guard_draft_sized_01: restraint  # TEAM-REPUSH-01: the standing home-guard draft (predicted attack, protection request, ally defend, ally assist) stops when the guard covers the carried value times the learned margin; the units left stay in the pool (a hold part = restraint)
@@ -1556,6 +1558,9 @@ groups:
   unit_keep_types_01:
     UnitBuilderBotModuleCA@generic:
       UnitKeepTypes: true
+  artillery_demand_01:             # ARTILLERY-DEMAND-01. Off = seen defences add no weight to siege units.
+    UnitBuilderBotModuleCA@generic:
+      ArtilleryDemand01: true
   cash_reserve_removal_01: # Default OFF. Named generic queue owners only; both ArmyFirst instances are generic-only.
     BaseBuilderBotModuleCA@generic:
       RemoveSavingCashHolds: true

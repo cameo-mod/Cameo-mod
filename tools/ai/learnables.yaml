@@ -947,8 +947,10 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
-        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
+        state: frozen_until_training_gate
+        artifact_ref: learn_all_v1
+        evidence: IBotLearnSignals on HarvesterBotModuleCA at OpenRA.Mods.CA/Traits/BotModules/HarvesterBotModuleCA.LearnNorm.cs; signs from the own refinery docks at marginal value-demand looks, rules in BotModuleLogic/LearnNormSignalCA.cs (DEV only)
+        activation_note: The producer writes its signal from the first DEV game; no fitter step before the USER yes for the first live learning step with its exact build plus the Leader word (Orchestrator ruling 2026-12-24).
     harv.income_edge_margin_permille:
         rank: 333
         name: Harvester income edge over the observed enemy, per mille (HARV-VALUE-02, ablation row harv_income_edge_01; USER 12-14 "slightly more income than the enemy"; floor 1000 = parity, prior 1200 issued by the Orchestrator 12-14; design prior, not measured)
@@ -1341,8 +1343,10 @@ learnables:
         fitter: tools/ai/fit_learn_all.py
         sample_floor: 1 game
         switch: unscheduled
-        state: wired_inert_without_provider
-        activation_note: M9.03 direction and event floor are proposals. No T8 outcome adapter emits this key. Hold pending proof of sign, attribution, event floor and censor rule.
+        state: frozen_until_training_gate
+        artifact_ref: learn_all_v1
+        evidence: IBotLearnSignals on BaseBuilderBotModuleCA at OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.LearnProdCap.cs; one marginal capacity decision is read again one horizon later, rules in BotModuleLogic/LearnNormSignalCA.cs (DEV only)
+        activation_note: The producer writes its signal from the first DEV game; no fitter step before the USER yes for the first live learning step with its exact build plus the Leader word (Orchestrator ruling 2026-12-24).
     gf.side_cells:
         rank: 84
         name: "Cells beside the crawl axis where the flank score falls to 0 (GARRISON-FLANK-01, ablation row gc_flank_01; provisional rank)"
@@ -2017,7 +2021,7 @@ learnables:
         name: Learned multiplier for the base-builder projected power supply-to-demand ratio
         owner: OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs:BaseBuilderBotModuleCA
         knob: power.target_factor
-        bounds: min=800,max=2400,safety_floor=800,unit=multiplier_permille
+        bounds: min=1000,max=2400,safety_floor=1000,unit=multiplier_permille
         # Neutral multiplier on the 1200 permille seed (armed floor 1200).
         prior: 1000
         feature_schema: S.power_demand,S.projected_supply,E.power_state,M.building_queue,map_features,phase
@@ -2034,7 +2038,7 @@ learnables:
         name: Learned multiplier for the base-builder additive power reserve prior
         owner: OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs:BaseBuilderBotModuleCA
         knob: power.target_margin
-        bounds: min=0,max=4000,safety_floor=0,unit=multiplier_permille
+        bounds: min=1000,max=4000,safety_floor=1000,unit=multiplier_permille
         # Neutral multiplier on the 200 power reserve seed (armed floor 200).
         prior: 1000
         feature_schema: S.power_demand,S.projected_supply,E.power_state,M.building_queue,map_features,phase
@@ -5185,3 +5189,35 @@ learnables:
         switch: finish_lead_01
         state: frozen_until_training_gate
         activation_note: The prior is three times the seen enemy army plus defence. The row finish_lead records every dropped wait (order, wait, own, enemy, defence, pct); signal to build - value lost by a wave that pushed with a dropped wait, against the ticks from that push to the end of the game
+    artillery.value_per_defence_permille:
+        rank: 633
+        name: Artillery value wanted per credit of remembered enemy defence the army does not out-range, per mille (ARTILLERY-DEMAND-01, ablation row artillery_demand_01)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.ArtilleryDemand01.cs:UnitBuilderBotModuleCA; BotModuleLogic/ArtilleryDemandCA.cs:ArtilleryDemandCA
+        knob: artillery.value_per_defence_permille
+        bounds: min=250,max=2000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: E.seen_defence_value,S.own_army_value,S.own_artillery_value
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: artillery_demand_01
+        state: frozen_until_training_gate
+        activation_note: The prior is one credit of artillery per credit of defence. Signal to build - defence value destroyed by artillery per artillery credit lost, against the seat's average trade.
+    artillery.demand_gain_pct:
+        rank: 634
+        name: Roll weight a fully unmet artillery demand adds to a siege unit, percent (ARTILLERY-DEMAND-01, ablation row artillery_demand_01)
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.ArtilleryDemand01.cs:UnitBuilderBotModuleCA; BotModuleLogic/ArtilleryDemandCA.cs:ArtilleryDemandCA
+        knob: artillery.demand_gain_pct
+        bounds: min=0,max=200,safety_floor=0,unit=percent
+        prior: 100
+        feature_schema: E.seen_defence_value,S.own_artillery_value
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: artillery_demand_01
+        state: frozen_until_training_gate
+        activation_note: Same signal as artillery.value_per_defence_permille. The prior is the ceiling of the role deficit term (up to 200 percent).

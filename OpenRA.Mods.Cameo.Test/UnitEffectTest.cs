@@ -18,9 +18,7 @@ using OpenRA.Mods.Cameo.Traits.BotModules;
 namespace OpenRA.Mods.Cameo.Test
 {
 	/// <summary>
-	/// UNIT-EFFECT-01 (row ub_unit_effect, default off; design p0/unit_effect/UNIT_EFFECT_01_DESIGN.md 4b66333a). The roll fraction of a scored own unit type is scaled by its learned centre
-	/// x its in-match effectiveness factor (damage value of its own hits per exposed own cost, decayed by q per 25 ticks). Unscored types (no damaging own armament, a heal/repair armament,
-	/// a cargo-fire carrier) keep their fraction exactly. The centre follows the designer 4-value rule.
+	/// UNIT-FOCUS-01 reuses UnitEffect's damage per exposed cost and learned centre on repeats only.
 	/// </summary>
 	[TestFixture]
 	public class UnitEffectTest
@@ -197,12 +195,37 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void RepeatTransfersRespectContactRoleEvidenceAndCounters()
+		{
+			var win = UnitEffect.RepeatTerm(200, 100, 200, 100, 4000, 2000, 1000, 2, false);
+			UnitEffect.Repeat Donor(long x, long grade = 1, bool protect = false) =>
+				UnitEffect.RepeatTerm(0, 100, 0, x, 4000, 500, 1000, grade, protect);
+
+			Assert.That(UnitEffect.RepeatTerm(0, 0, 0, 4000, 4000, 500, 1000, 1, false).Delta, Is.Zero);
+			Assert.That(Donor(3999).Delta, Is.Zero);
+			Assert.That(Donor(4000, protect: true).Delta, Is.Zero);
+			Assert.That(UnitEffect.RepeatTerm(200, 100, 200, 4000, 4000, 2000, 1000, 2, false).Delta, Is.Zero);
+
+			// Third candidate is a first copy with no term. The total and its weight stay fixed.
+			double[] Move(UnitEffect.Repeat other, double floor) =>
+				UnitEffect.Redistribute([100, 100, 800], [win, other, default], floor);
+
+			Assert.That(Move(Donor(4000), 1), Is.EqualTo(new double[] { 150, 50, 800 }));
+			Assert.That(Move(Donor(4000), 80), Is.EqualTo(new double[] { 120, 80, 800 }));
+			Assert.That(Move(Donor(4000, 3), 1), Is.EqualTo(new double[] { 100, 100, 800 }));
+			Assert.That(Move(default, 1), Is.EqualTo(new double[] { 100, 100, 800 }));
+		}
+
+		[Test]
 		public void TheOffPathLeavesTheRollFractionUntouched()
 		{
 			var u = RepoFile(Bots + "UnitBuilderBotModuleCA.cs");
-			// PROD-TRANSFER-01 (review F1) puts the replacement hand-over between the yaml fraction and the effect term; the hand-over is null with the map off, so the off path still reads the yaml fraction only.
-			Assert.That(u, Does.Contain("fractions[i] = RollParameters.Fraction(name);\n\t\t\t\tif (handed != null && handed.TryGetValue(name, out var handOverShare))\n\t\t\t\t\tfractions[i] = Math.Max(fractions[i], handOverShare);\n\t\t\t\tif (unitEffectOn)\n\t\t\t\t\tfractions[i] = UnitEffectFraction(name, fractions[i]);"),
-				"the effect term is one guarded line after the yaml fraction and the (map-gated) hand-over");
+			Assert.That(u, Does.Contain("fractions[i] = RollParameters.Fraction(name);\n\t\t\t\tif (handed != null && handed.TryGetValue(name, out var handOverShare))\n\t\t\t\t\tfractions[i] = Math.Max(fractions[i], handOverShare);"));
+			Assert.That(u, Does.Not.Contain("UnitEffectFraction("));
+			Assert.That(u, Does.Contain("if (unitEffectOn && roles != null && pool.Count > 1 && unitEffect.Count > 0)\n\t\t\t\tcoreLift = FocusRepeats("));
+			var focus = u.IndexOf("coreLift = FocusRepeats(", StringComparison.Ordinal);
+			Assert.That(focus, Is.GreaterThan(u.IndexOf("ApplyKeepTypes(queue,", StringComparison.Ordinal)));
+			Assert.That(focus, Is.LessThan(u.IndexOf("var decision = UnitPickArbiter.Decide(", StringComparison.Ordinal)));
 			Assert.That(u, Does.Contain("var unitEffectOn = UnitEffectOn;"), "read once per roll");
 
 			var p = RepoFile(Bots + "UnitBuilderBotModuleCA.UnitEffect.cs");
@@ -210,8 +233,12 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(p, Does.Contain("void INotifyAppliedDamage.AppliedDamage(Actor self, Actor damaged, AttackInfo e)\n\t\t{\n\t\t\tif (!Info.UnitEffectEnabled ||"),
 				"the damage notification returns first while the switch is off");
 			Assert.That(p, Does.Contain("void INotifyDamage.Damaged(Actor self, AttackInfo e)\n\t\t{\n\t\t\tif (!Info.UnitEffectEnabled ||"));
-			Assert.That(p, Does.Contain("if (fraction <= 0 || !UnitEffectScored(type))\n\t\t\t\treturn fraction;"), "an unscored type keeps its fraction byte for byte");
-			Assert.That(p, Does.Contain("m = Math.Max(UnitEffect.Neutral, m);"), "a type with no completed copy or no exposure is never lowered");
+			Assert.That(p, Does.Contain("if (!rollOrdered.Contains(name) || !unitEffect.ContainsKey(name) || !UnitEffectScored(name)"));
+			Assert.That(p, Does.Contain("!damaged.CanBeViewedByPlayer(player)\n\t\t\t\t|| damaged.Owner == null"));
+			var visible = p.IndexOf("!damaged.CanBeViewedByPlayer(player)", StringComparison.Ordinal);
+			Assert.That(visible, Is.LessThan(p.IndexOf("var health = damaged.TraitOrDefault<IHealth>();", StringComparison.Ordinal)));
+			Assert.That(visible, Is.LessThan(p.IndexOf("UnitEffectExpose(self);", StringComparison.Ordinal)));
+			Assert.That(p, Does.Contain("var value = UnitEffect.DamageValueMilli(removed, victimCost, health.MaxHP);"));
 			Assert.That(p, Does.Contain("e.TotalX += cost;\n\t\t\te.TotalN++;"), "every exposure (one instance, one window) counts once in N");
 			Assert.That(p, Does.Contain("{kv.Key}:{kv.Value.TotalD}:{kv.Value.TotalX}:{kv.Value.TotalN}"), "the DEV totals row carries N for the N >= 3 evidence floor");
 			Assert.That(p, Does.Contain("own={player.Faction?.InternalName ?? \"\"};personality={personality};"), "the DEV row keys own and personality as LearnAllBotModule reads them");

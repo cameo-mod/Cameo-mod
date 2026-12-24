@@ -59,6 +59,9 @@ namespace OpenRA.Mods.CA.Traits
 			return true;
 		}
 
+		// LEARN-SIGNAL-PRODUCERS-02: the DEV build reads the docks at this decision (HarvesterBotModuleCA.LearnNorm.cs); release has no body.
+		partial void LearnValueLook(ValueDemand demand, long queued);
+
 		// ProduceHarvesters with the row on: one more harvester may be requested. The hold is recorded like the value cap's.
 		bool ValueDemandAdmits(ValueDemand demand, int numHarvesters, int limit)
 		{
@@ -67,6 +70,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (counts.TryGetQueuedValue(out queued))
 					break;
 
+			LearnValueLook(demand, queued);
 			harvCapEvaluated = true;
 			harvCapLast = (int)Math.Min(int.MaxValue, demand.Demand);
 			harvCapValueLast = (int)Math.Min(int.MaxValue, demand.Live + queued);

@@ -8101,6 +8101,8 @@ Player:
 		CounterMix01B: true
 		# UNIT-FOCUS-KEEP-TYPES-01: types the bot already has or has paid upgrades for weigh up to 20 percent more (learned, at most 50); a better counter to a seen enemy never gets a smaller extra.
 		UnitKeepTypes: true
+		# ARTILLERY-DEMAND-01 (row artillery_demand_01): remembered enemy defences raise the roll weight of siege units.
+		ArtilleryDemand01: true
 		UnitRoll: true
 		# OUTMATCH-01 stage 1 (FIX_PLAN_20261209B F2, row outmatch_01): behind seen enemy army x expected x tier factor (Hard 1.25) = the roll leans on counters, S9/S10 buildings wait for cash.
 		Outmatch: true

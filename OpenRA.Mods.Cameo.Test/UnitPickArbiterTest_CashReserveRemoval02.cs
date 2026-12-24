@@ -306,7 +306,11 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(u, Does.Contain("biases[i] = UnitPickArbiter.ComposeBias(RollParameters.BiasPct(rollPersonality, role, world.WorldTick), deficitTerm, learnedTerm, waveMixTerm, compositionTerm, openingTerm);"));
 			var start = u.IndexOf("ActorInfo ChooseRollUnit(", StringComparison.Ordinal);
 			var body = u.Substring(start, u.IndexOf("int rollDeficitTick", start, StringComparison.Ordinal) - start);
-			Assert.That(body, Does.Not.Contain("UnitRoll.MulPct("), "the multiply steps are the arbiter's");
+
+			// ARTILLERY-DEMAND-01 scales the counter percent of a candidate, which is no term of the bias: one named product, every other multiply step stays the arbiter's.
+			const string ArtilleryDemand = "counterPcts[i] = UnitRoll.MulPct(counterPcts[i], ArtilleryDemandPct(pool[i], roles));";
+			Assert.That(body.Split(ArtilleryDemand).Length - 1, Is.EqualTo(1));
+			Assert.That(body.Replace(ArtilleryDemand, ""), Does.Not.Contain("UnitRoll.MulPct("), "the multiply steps are the arbiter's");
 			Assert.That(body, Does.Not.Contain("UnitRoll.Quantize("));
 			Assert.That(body, Does.Not.Contain("UnitRoll.Pick("));
 			Assert.That(body, Does.Not.Contain(".Next("), "ChooseRollUnit holds no random call of its own: the draw is the arbiter's one call");

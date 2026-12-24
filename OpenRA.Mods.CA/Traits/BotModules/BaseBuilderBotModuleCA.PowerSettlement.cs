@@ -27,6 +27,9 @@ namespace OpenRA.Mods.CA.Traits
 		int due;
 		public bool Active => plant != null;
 
+		// LEARN-SIGNAL-PRODUCERS-02: how episodes ended without a sign, split by cause.
+		internal int CensoredByReceipt, CensoredBySample, CensoredAtBegin, CensoredNoSign, CensoredBySuccessor;
+
 		public PowerSettlement()
 		{
 			factor = episodes.Register(PowerArbiter.FactorKnob, 4);
@@ -39,9 +42,17 @@ namespace OpenRA.Mods.CA.Traits
 			plant = null;
 		}
 
+		void Censor(int tick, ref int cause)
+		{
+			if (Active)
+				cause = LearnRule.Add(cause, 1);
+
+			Cancel(tick);
+		}
+
 		public void Begin(int tick, int horizon, int grace, string item, Facts f, bool clean)
 		{
-			Cancel(tick);
+			Censor(tick, ref CensoredBySuccessor);
 			factor.Observe(true);
 			margin.Observe(true);
 			var ratio = ((long)f.Demand * f.Factor + 999) / 1000;
@@ -51,6 +62,7 @@ namespace OpenRA.Mods.CA.Traits
 				// Neither key has exclusive responsibility.
 				factor.Reject();
 				margin.Reject();
+				CensoredAtBegin = LearnRule.Add(CensoredAtBegin, 1);
 				return;
 			}
 
@@ -60,6 +72,7 @@ namespace OpenRA.Mods.CA.Traits
 				f.Margin < PowerArbiter.HardFloorMargin || tick > int.MaxValue - horizon)
 			{
 				owner.Reject();
+				CensoredAtBegin = LearnRule.Add(CensoredAtBegin, 1);
 				return;
 			}
 
@@ -78,15 +91,15 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (!valid || producer != f.Producer || tick < start || id == 0 || tick >= due ||
 				kind is BotQueueTransitionKind.Cancelled or BotQueueTransitionKind.Removed or BotQueueTransitionKind.CancelOrdered)
-				Cancel(tick);
+				Censor(tick, ref CensoredByReceipt);
 			else if (kind == BotQueueTransitionKind.Queued && episode == 0)
 				episode = id;
 			else if (episode != id || kind == BotQueueTransitionKind.Queued || placed)
-				Cancel(tick);
+				Censor(tick, ref CensoredByReceipt);
 			else if (kind == BotQueueTransitionKind.Placed)
 			{
 				if (birth == 0)
-					Cancel(tick);
+					Censor(tick, ref CensoredByReceipt);
 				else
 					placed = true;
 			}
@@ -100,7 +113,7 @@ namespace OpenRA.Mods.CA.Traits
 			// A loss, competing supply or disappearing load spoils the counterfactual.
 			if (outage || demand < peakDemand || (supply != (long)f.Supply + f.Gain && (increased || supply != f.Supply)))
 			{
-				Cancel(tick);
+				Censor(tick, ref CensoredBySample);
 				return;
 			}
 
@@ -123,11 +136,20 @@ namespace OpenRA.Mods.CA.Traits
 					sign = -1;
 			}
 
+			if (sign == 0)
+				CensoredNoSign = LearnRule.Add(CensoredNoSign, 1);
+
 			episodes.Close(0, tick, sign);
 			plant = null;
 		}
 
-		public void Collect(in LearnGameEnd end, ICollection<LearnSignal> into, string seat) => episodes.Collect(end, into, seat);
+		public void Collect(in LearnGameEnd end, ICollection<LearnSignal> into, string seat)
+		{
+			episodes.Collect(end, into, seat);
+			if (seat != null)
+				Log.Write("debug", $"M9-03-CENSOR seat={seat} tick={end.Ticks} receipt={CensoredByReceipt} sample={CensoredBySample} " +
+					$"begin={CensoredAtBegin} no_sign={CensoredNoSign} successor={CensoredBySuccessor}");
+		}
 	}
 
 	public partial class BaseBuilderBotModuleCA : IBotLearnSignals
@@ -158,6 +180,7 @@ namespace OpenRA.Mods.CA.Traits
 		void IBotLearnSignals.CollectLearnSignals(in LearnGameEnd end, ICollection<LearnSignal> into)
 		{
 			learnPower?.Collect(end, into, CameoTelemetry.Enabled(world) ? player.InternalName : null);
+			learnProdCap?.Collect(end, into, CameoTelemetry.Enabled(world) ? player.InternalName : null);
 		}
 	}
 }

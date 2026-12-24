@@ -216,6 +216,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Weight each remembered combat unit by its own sighting age for the counter roll.")]
 		public readonly bool CounterMix01B = false;
 
+		[Desc("ARTILLERY-DEMAND-01 (row artillery_demand_01; needs UnitRoll): a siege unit weighs more in the unit roll while the remembered enemy defences",
+			"that the army does not out-range are worth more than the artillery the bot has. Nothing seen = as before.")]
+		public readonly bool ArtilleryDemand01 = false;
+
 		[Desc("Give the types the bot already has, or has paid upgrades for, a small learned extra roll weight. A better counter to a seen enemy never gets a smaller extra. Needs UnitRoll.")]
 		public readonly bool UnitKeepTypes = false;
 
@@ -324,8 +328,8 @@ namespace OpenRA.Mods.CA.Traits
 			"Off = the queue stands empty until the interval ends.")]
 		public readonly bool IntervalGiveWay = false;
 
-		[Desc("UNIT-EFFECT-01 (row ub_unit_effect; needs UnitRoll): the roll fraction of a scored unit type x its learned centre x its in-match effectiveness factor (damage value of its own hits",
-			"per exposed own cost, decayed). Unscored types (no damaging own armament, a heal/repair armament, a cargo-fire carrier) keep their fraction. False = the yaml fraction, as before.")]
+		[Desc("UNIT-FOCUS-01 (ub_unit_effect): move weight between repeats using visible damage per exposed cost and the existing learned centre.",
+			"First copies, scouts and unscored types keep their weights. Off until measured.")]
 		public readonly bool UnitEffectEnabled = false;
 
 		[Desc("UNIT-EFFECT-01: the evidence decay per 25 ticks, per mille (990 = half-life about 1724 ticks).")]
@@ -1979,6 +1983,8 @@ namespace OpenRA.Mods.CA.Traits
 				counters.ObserveFogOnly(Info.AdaptiveObservationInterval, compositionProvider);
 			else if (CounterWeight > 0)
 				counters.Observe(Info.AdaptiveObservationInterval, compositionProvider);
+
+			ArtilleryDemandRefresh();
 
 			// Decrement any active unit intervals, removing any that reach zero
 			// PROD-FIX-01 F-D: pb_interval_elapsed counts the game ticks since the last visit (round-robin visits are many ticks apart).
@@ -4461,7 +4467,7 @@ namespace OpenRA.Mods.CA.Traits
 			var owedHorizon = Info.UnitRoleOwed ? OwedHorizon() : 1;
 			var boosts = new double[pool.Count];
 
-			// UNIT-EFFECT-01 (row ub_unit_effect, default off): a scored type's fraction x its centre x its in-match factor; an unscored type's fraction stays exactly the yaml value.
+			// UNIT-FOCUS-01 uses the final pool. Never scale the first-copy fraction.
 			var unitEffectOn = UnitEffectOn;
 			for (var i = 0; i < pool.Count; i++)
 			{
@@ -4489,11 +4495,10 @@ namespace OpenRA.Mods.CA.Traits
 				fractions[i] = RollParameters.Fraction(name);
 				if (handed != null && handed.TryGetValue(name, out var handOverShare))
 					fractions[i] = Math.Max(fractions[i], handOverShare);
-				if (unitEffectOn)
-					fractions[i] = UnitEffectFraction(name, fractions[i]);
 
 				biases[i] = UnitPickArbiter.ComposeBias(RollParameters.BiasPct(rollPersonality, role, world.WorldTick), deficitTerm, learnedTerm, waveMixTerm, compositionTerm, openingTerm);
 				counterPcts[i] = scores == null ? 100 : UnitRoll.CounterPct(scores[i], best, strength[UnitRoll.Counter]);
+				counterPcts[i] = UnitRoll.MulPct(counterPcts[i], ArtilleryDemandPct(pool[i], roles));
 			}
 
 			// ub_affordable_pool (keep mask, V08H): the cash/afford gate the fill meets after the pick ("afford_cash"), term for term as the P5 fill loop writes it: UnitPickArbiter.Admit
@@ -4553,6 +4558,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (KeepTypesOn)
 				ApplyKeepTypes(queue, pool, roles, biases, counterPcts, counterMixRead);
+
+			if (unitEffectOn && roles != null && pool.Count > 1 && unitEffect.Count > 0)
+				coreLift = FocusRepeats(coreLift, pool, roles, deficits, missingRoles, counterPcts, counterMixRead);
 
 			// R2 weights (floor, then the core lift) and R3 the one draw: the arbiter owns the order and the integer draw; the draw is this module's own RNG stream, exactly one Next call
 			rollLiftQueue = queue;

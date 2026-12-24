@@ -20,11 +20,11 @@ using OpenRA.Traits;
 namespace OpenRA.Mods.CA.Traits
 {
 	// UNIT-EFFECT-01 (row ub_unit_effect, default off; design p0/unit_effect/UNIT_EFFECT_01_DESIGN.md 4b66333a). Per own SCORED unit type this match: D = credited damage value of its own hits on
-	// enemies, X = the cost of its instances exposed in combat (once per 250-tick window per instance), both decayed lazily by q per 25 ticks. The roll fraction of the type becomes
-	// fraction x C_t x F_t, with C_t the learned centre (IBotUnitEffectCentre, 1000 without one) and F_t = UnitEffect.FactorPermille. Unscored types (UnitEffectScope.Scored false) keep their fraction
-	// untouched and record nothing. Fog: only own hits and hits on own units are read (the player-actor damage notifications); nothing reads an enemy's internal state beyond the visible health bar.
+	// enemies in sight, X = own combat exposure once per 250-tick window per instance. UNIT-FOCUS-01 uses the existing decayed factor
+	// and learned centre only on repeats. The role check reads the same evidence, never unit counts or idle production.
+	// Fog: no target details or exposure credit from a blind hit. Damage taken by our own units is always observable.
 	// The state is transient (every match starts empty = F 1); save/load of it is an open item before the row is armed.
-	public partial class UnitBuilderBotModuleCA : INotifyAppliedDamage, INotifyDamage
+	public partial class UnitBuilderBotModuleCA : INotifyAppliedDamage, INotifyDamage, IBotDecisionFinalRows
 	{
 		const int UnitEffectExposureWindow = 250;
 		const int UnitEffectLastHpCap = 512;
@@ -136,7 +136,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (self == null || self.Disposed || self.Owner != player || !UnitEffectScored(self.Info.Name))
 				return;
 
-			if (damaged == null || damaged.Owner == null || damaged.Owner.NonCombatant || player.RelationshipWith(damaged.Owner) != PlayerRelationship.Enemy)
+			if (damaged == null || damaged.Disposed || !damaged.IsInWorld || !damaged.CanBeViewedByPlayer(player)
+				|| damaged.Owner == null || damaged.Owner.NonCombatant || player.RelationshipWith(damaged.Owner) != PlayerRelationship.Enemy)
 				return;
 
 			var health = damaged.TraitOrDefault<IHealth>();
@@ -187,6 +188,9 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				// a glass cannon that dies in its first window still counts its exposure (zero output counts as zero)
 				UnitEffectExpose(self);
+#if CAMEO_DEV_LOGGING
+				unitEffect[self.Info.Name].LostMilli += (long)UnitEffectCostOf(self.Info) * 1000;
+#endif
 				unitEffectExposed.Remove(self.ActorID);
 				return;
 			}
@@ -194,20 +198,56 @@ namespace OpenRA.Mods.CA.Traits
 			UnitEffectExpose(self);
 		}
 
-		/// <summary>The roll fraction of <paramref name="type"/> with the effect term: an unscored type keeps <paramref name="fraction"/> exactly; a scored type gets fraction x C_t x F_t
-		/// (per-mille, min 1 while positive), and a type with no completed copy or no exposure yet never goes below its fraction (its first build is not delayed).</summary>
-		int UnitEffectFraction(string type, int fraction)
+		// Derived once per factor refresh. No separate history or update path for roles.
+		readonly Dictionary<string, (long Damage, long Exposure)> focusRoles = new(StringComparer.Ordinal);
+
+		string FocusRole(string name) => unitRoles?.PrimaryRoleOf(name) ?? string.Empty;
+
+		Func<double[], double[]> FocusRepeats(Func<double[], double[]> prior, List<ActorInfo> pool, IBotUnitRoles roles,
+			Dictionary<string, int> deficits, HashSet<string> missing, int[] countersPct, CounterMixRead mix)
 		{
-			if (fraction <= 0 || !UnitEffectScored(type))
-				return fraction;
+			var terms = new UnitEffect.Repeat[pool.Count];
+			for (var i = 0; i < pool.Count; i++)
+			{
+				var name = pool[i].Name;
+				var role = FocusRole(name);
+				if (!rollOrdered.Contains(name) || !unitEffect.ContainsKey(name) || !UnitEffectScored(name)
+					|| string.IsNullOrEmpty(role)
+					|| role is BotUnitRole.Scout or BotUnitRole.Support
+					|| missing?.Contains(role) == true
+					|| deficits?.GetValueOrDefault(role) > 100 || OwedBoostPct(role, OwedHorizon()) > 0
+					|| (roles.ActorRoles.TryGetValue(name, out var tags) && tags.Contains(BotUnitRole.Scout)))
+					continue;
 
-			var factor = UnitEffectFactorOf(type);
-			var centre = UnitEffectCentreOf(type);
-			var m = (int)((long)centre * factor / 1000);
-			if (!rollOrdered.Contains(type) || !unitEffect.TryGetValue(type, out var e) || e.X <= 0)
-				m = Math.Max(UnitEffect.Neutral, m);
+				var factor = UnitEffectFactorOf(name);
+				var e = unitEffect[name];
+				var group = focusRoles.GetValueOrDefault(role);
+				var grade = mix.Fresh ? counterMixGrades[i] : countersPct[i];
+				var protect = countersPct[i] > 100 || (mix.Fresh && ((grade > 0 && grade == mix.BestScore)
+					|| (counters.CounterMixSeenAir && KeepAnswersAir(name, roles))));
+				terms[i] = UnitEffect.RepeatTerm(e.D, e.X, group.Damage, group.Exposure, (long)Info.UnitEffectPseudoCost * 1000,
+					factor, UnitEffectCentreOf(name), grade, protect);
+			}
 
-			return UnitEffect.Scale(fraction, m);
+			return weights =>
+			{
+				// The floored mean is at least the raw mean. Keep this conservative lower bound even after the lifts.
+				var floor = Math.Max(1, UnitRoll.Total(weights) / weights.Length * RollParameters.FloorPct / 100);
+				return UnitEffect.Redistribute(prior == null ? weights : prior(weights), terms, floor);
+			};
+		}
+
+		void IBotDecisionFinalRows.WriteFinalRows(IBotDecisionSink sink, int tick)
+		{
+#if CAMEO_DEV_LOGGING
+			if (unitEffect.Count == 0 || sink?.Enabled != true)
+				return;
+
+			foreach (var group in unitEffect.GroupBy(kv => FocusRole(kv.Key)).OrderBy(g => g.Key, StringComparer.Ordinal))
+				sink.Commit(BotDecisionLine.Begin("decision", tick, ModuleId).Int("seat", DecisionSeat).Str("topic", "unit_focus_final")
+					.Str("role", group.Key).Long("damage_milli", group.Sum(kv => kv.Value.TotalD))
+					.Long("exposed_milli", group.Sum(kv => kv.Value.TotalX)).Long("lost_milli", group.Sum(kv => kv.Value.LostMilli)));
+#endif
 		}
 
 		/// <summary>C_t, read once per type per tick (cleared with the factors; the main target can change between ticks).</summary>
@@ -233,11 +273,15 @@ namespace OpenRA.Mods.CA.Traits
 				unitEffectCentre.Clear();
 				long sumD = 0, sumX = 0;
 				unitEffectQPow ??= UnitEffect.QPowTable(Info.UnitEffectDecayPermille);
-				foreach (var e in unitEffect.Values)
+				focusRoles.Clear();
+				foreach (var (name, e) in unitEffect)
 				{
 					UnitEffect.Decay(e, now, unitEffectQPow);
 					sumD += e.D;
 					sumX += e.X;
+					var role = FocusRole(name);
+					var old = focusRoles.GetValueOrDefault(role);
+					focusRoles[role] = (old.Damage + e.D, old.Exposure + e.X);
 				}
 
 				foreach (var (t, e) in unitEffect)

@@ -46,6 +46,9 @@ namespace OpenRA.Mods.CA.Traits
 	{
 		public long D, X, TotalD, TotalX;
 		public int LastTick, TotalN;
+#if CAMEO_DEV_LOGGING
+		public long LostMilli;
+#endif
 	}
 
 	/// <summary>UNIT-EFFECT-01 maths: pure functions, no world access.</summary>
@@ -111,6 +114,59 @@ namespace OpenRA.Mods.CA.Traits
 			var f = 1.0 + gainPct / 100.0 * w * (z - 1.0);
 			f = Math.Clamp(f, minPct / 100.0, maxPct / 100.0);
 			return (int)Math.Round(f * 1000.0);
+		}
+
+		public readonly record struct Repeat(int Delta, long Grade);
+
+		public static Repeat RepeatTerm(long damage, long exposure, long roleDamage, long roleExposure, long pseudoCost,
+			int factor, int centre, long grade, bool protect)
+		{
+			if (exposure <= 0 || roleExposure <= 0)
+				return default;
+
+			var delta = (int)Math.Clamp((long)factor * centre / Neutral - Neutral, -Neutral, Neutral);
+			if (delta > 0 && damage > exposure && roleDamage > roleExposure)
+				return new Repeat(delta, grade);
+
+			if (delta < 0 && !protect && damage < exposure && roleDamage < roleExposure && roleExposure >= pseudoCost)
+				return new Repeat(delta, grade);
+
+			return default;
+		}
+
+		// In place on the arbiter's fresh array. Every recipient must counter at least as well as every donor.
+		public static double[] Redistribute(double[] weights, Repeat[] terms, double floor)
+		{
+			var lowest = long.MaxValue;
+			foreach (var term in terms)
+				if (term.Delta > 0)
+					lowest = Math.Min(lowest, term.Grade);
+
+			var changes = new double[weights.Length];
+			double room = 0, available = 0;
+			for (var i = 0; i < weights.Length; i++)
+			{
+				var change = weights[i] * terms[i].Delta / Neutral;
+				if (change > 0)
+				{
+					changes[i] = Math.Min(change, Math.Max(0, UnitRoll.WeightCap - weights[i]));
+					room += changes[i];
+				}
+				else if (change < 0 && terms[i].Grade <= lowest)
+				{
+					changes[i] = Math.Max(change, Math.Min(0, floor - weights[i]));
+					available -= changes[i];
+				}
+			}
+
+			var transfer = Math.Min(room, available);
+			if (transfer > 0)
+			{
+				for (var i = 0; i < weights.Length; i++)
+					weights[i] += changes[i] * (transfer / (changes[i] > 0 ? room : available));
+			}
+
+			return weights;
 		}
 
 		/// <summary>A positive roll fraction scaled by a per-mille multiplier, never below 1 (the build-everything floor still sees the type). Zero stays zero.</summary>

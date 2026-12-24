@@ -126,8 +126,13 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			var bank = CashLedger.BuildingBank(AllProducersOn, CashLedger.Bank(playerResources), orderedCostThisSweep);
+			var wantedLink = baseBuilder.RefineryLawProvider()?.WantedLinkBuilding;
 			foreach (var candidate in wants)
 			{
+				// LOST-PREEMPT-LINK-01: the claim of the current crawl link can refuse this start, and the building cancelled for it would be started again.
+				if (candidate == wantedLink)
+					continue;
+
 				var replacement = world.Map.Rules.Actors[candidate];
 				var cost = baseBuilder.ProductionCost(queue, replacement);
 				if (!CashLedger.AdmitWithoutSaving(queue, replacement, bank, cost) || !baseBuilder.StartAllowed(replacement)

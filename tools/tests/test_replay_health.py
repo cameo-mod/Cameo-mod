@@ -75,6 +75,33 @@ class HealthTests(unittest.TestCase):
                                 "27198fe4-be54-4d14-b304-d74d3923a674", "seat_3")
         self.assertEqual(report["status"], "OBSERVED_HEALTHY")
 
+    def test_schema3_arsenal_roles_is_optional_but_strict(self):
+        self.assertIn("arsenal_roles", health.MATCH_V3_FIELDS)
+        health.validate_arsenal_roles({
+            "tank": {"role": "frontline", "cost": 800, "armed": True},
+            "support": {"role": "", "cost": 0, "armed": False},
+        })
+        for value in (None, [], {"tank": {"role": "frontline", "cost": True, "armed": True}},
+                      {"tank": {"role": "frontline", "cost": 800, "armed": 1}},
+                      {"tank": {"role": "frontline", "cost": 800, "armed": True, "extra": 0}}):
+            with self.subTest(value=value):
+                with self.assertRaises(health.EvidenceError):
+                    health.validate_arsenal_roles(value)
+
+    def test_schema3_match_accepts_role_map_and_rejects_bad_shape(self):
+        support = Path(__file__).parent / "fixtures" / "replay_health_schema3_attempt3" / "Logs"
+        situations = [health.strict_json(line) for line in (support / "cameo-ai-situations.jsonl").read_text(encoding="utf-8").splitlines()]
+        placements = [health.strict_json(line) for line in (support / "cameo-ai-placements.jsonl").read_text(encoding="utf-8").splitlines()]
+        matches = [health.strict_json(line) for line in (support / "cameo-ai-matches.jsonl").read_text(encoding="utf-8").splitlines()]
+        uid = "27198fe4-be54-4d14-b304-d74d3923a674"
+        final = next(row for row in matches if row.get("schema") == 3 and row.get("player", {}).get("seat") == "seat_3")
+        final["arsenal_roles"] = {"tank": {"role": "frontline", "cost": 800, "armed": True}}
+        report = health.analyze(situations, placements, matches, uid, "seat_3")
+        self.assertEqual(report["status"], "OBSERVED_HEALTHY")
+        final["arsenal_roles"]["tank"]["cost"] = True
+        with self.assertRaisesRegex(health.EvidenceError, "cost"):
+            health.analyze(situations, placements, matches, uid, "seat_3")
+
     def test_duplicate_keys_and_nonfinite_constants_rejected(self):
         for raw in ('{"schema":1,"schema":2}', '{"own":{"x":1,"x":2}}', '{"tick":NaN}'):
             with self.assertRaises(health.EvidenceError):

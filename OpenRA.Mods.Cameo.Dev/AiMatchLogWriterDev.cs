@@ -16,6 +16,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using OpenRA.Graphics;
+using OpenRA.Mods.Cameo.Traits.BotModules;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
@@ -465,6 +466,25 @@ namespace OpenRA.Mods.Cameo.Traits
 			builder.Append(']');
 		}
 
+		internal static Func<string, (string Role, int Cost, bool Armed)> BuildArsenalRoleLookup(OpenRA.Ruleset rules, OpenRA.ActorInfo playerActorInfo)
+		{
+			var actorRoles = playerActorInfo?.TraitInfos<BotUnitRolesInfo>().FirstOrDefault()?.ActorRoles;
+			var values = new Dictionary<string, (string Role, int Cost, bool Armed)>(StringComparer.Ordinal);
+			foreach (var actor in rules.Actors.Values)
+			{
+				var role = actorRoles != null && actorRoles.TryGetValue(actor.Name, out var roles)
+					? BotUnitRoles.PrimaryRole(roles) : null;
+				values[actor.Name] = (role ?? "", actor.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0,
+					actor.HasTraitInfo<AttackBaseInfo>());
+			}
+
+			return type => values.TryGetValue(type, out var facts) ? facts : (Role: "", Cost: 0, Armed: false);
+		}
+
+		internal static void AppendArsenalRoles(StringBuilder builder, BotArsenalLedger ledger,
+			Func<string, (string Role, int Cost, bool Armed)> lookup) =>
+			ArsenalRolesRow.Append(builder, ledger, lookup);
+
 		internal const string StatsTimelineFields = "tick,earned,spent,army_value,assets_value,kills_cost,deaths_cost,banked,idle_queues";
 
 		// Discipline telemetry (AI_DEEP_RESEARCH.md §13 item 1): production queues that could build something but
@@ -537,6 +557,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				gameUid = fallbackGameUid;
 
 			var lines = new StringBuilder();
+			var firstPlayer = world.Players.FirstOrDefault(IsEligiblePlayer);
+			var roleLookup = BuildArsenalRoleLookup(world.Map.Rules, firstPlayer?.PlayerActor?.Info);
 			foreach (var player in world.Players.Where(IsEligiblePlayer))
 			{
 				var recorder = player.PlayerActor.TraitOrDefault<AiMatchLogRecorder>();
@@ -629,6 +651,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				lines.Append('}');
 
 				AppendArsenal(lines, player.PlayerActor.TraitOrDefault<BotArsenalLedger>());
+				AppendArsenalRoles(lines, player.PlayerActor.TraitOrDefault<BotArsenalLedger>(), roleLookup);
 				AppendOwnership(lines, player.PlayerActor.TraitsImplementing<BotModules.BotOwnershipWatchdog>().FirstOrDefault(w => w.Passes > 0));
 				if (OpenRA.Mods.CA.Traits.BotUnitLeases.Of(player) != null)
 					AppendOrderGate(lines, player.PlayerActor.TraitsImplementing<ModularBot>().FirstOrDefault(b => b.IsEnabled));

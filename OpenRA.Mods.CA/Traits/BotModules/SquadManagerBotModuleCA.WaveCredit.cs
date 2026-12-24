@@ -53,6 +53,9 @@ namespace OpenRA.Mods.CA.Traits
 		void WaveGate(TeamLeadOrder order, List<PushSyncSeat> seats, int arrived, int threshold)
 		{
 			waveGateCount = 0;
+			if (order.NetLift)
+				return; // LEARN-SIGNAL-PRODUCERS-02: the net test dropped the bars, so this launch is no sample of them.
+
 			if (WaveBarLearnedOn)
 			{
 				WaveStartGate(order, seats, arrived);

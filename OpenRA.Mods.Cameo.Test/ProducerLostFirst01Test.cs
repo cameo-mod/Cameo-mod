@@ -93,6 +93,20 @@ namespace OpenRA.Mods.Cameo.Test
 				.And.Contain("s.RichProducers = richBankWants;"));
 		}
 
+		[Test]
+		public void NothingIsCancelledForTheCurrentCrawlLink()
+		{
+			var path = Path.Combine(AppContext.BaseDirectory, "source/mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.ProducerLostFirst01.cs");
+			var source = File.ReadAllText(path).Replace("\r\n", "\n");
+			var loop = source.IndexOf("foreach (var candidate in wants)\n", StringComparison.Ordinal);
+			var skip = source.IndexOf("if (candidate == wantedLink)\n\t\t\t\t\tcontinue;\n", StringComparison.Ordinal);
+			var cancel = source.IndexOf("Order.CancelProduction(queue.Actor, name, 1)", StringComparison.Ordinal);
+			Assert.That(source, Does.Contain("var wantedLink = baseBuilder.RefineryLawProvider()?.WantedLinkBuilding;"));
+			Assert.That(loop, Is.GreaterThan(0));
+			Assert.That(skip, Is.GreaterThan(loop), "the skip is inside the candidate loop");
+			Assert.That(cancel, Is.GreaterThan(skip), "the skip comes before the cancel");
+		}
+
 		[TestCase(false, false, 850, 1, true)]
 		[TestCase(false, false, 849, 1, false)]
 		[TestCase(false, false, 900, 2, false)]

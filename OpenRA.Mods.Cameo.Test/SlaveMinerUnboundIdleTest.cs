@@ -179,6 +179,8 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			// Audit pin (2026-10-12): across every mod project (Cameo, CA, Unified, Fransbot) the only code that
 			// queues a MoveToDock is the slave's guarded delivery pair, which always carries its own FindAndDeliverResources.
+			// HARV-LEAVE-FALLING-BASE-01 adds one more, reviewed 2026-12-24: the withdrawal of a harvester that is no slave. Its order cancels the running harvest, and the dock trip is the
+			// last activity it queues, so the lone dock trip restarts the harvest (GuardOnlyRequeuesWhenNothingElseIsQueued).
 			var slave = Source("SlaveMinerSpawnerSlave.cs");
 			var pair = Section(slave, "if (SlaveIdleRescue.ShouldAppendDeliveryPair(", "return true;");
 			Assert.That(pair, Does.Contain("new MoveToDock("));
@@ -192,7 +194,11 @@ namespace OpenRA.Mods.Cameo.Test
 				.SelectMany(f => File.ReadLines(f).Where(l => l.Contains("new MoveToDock(") && !l.TrimStart().StartsWith("//", StringComparison.Ordinal))
 					.Select(_ => Path.GetFileName(f)))
 				.ToList();
-			Assert.That(sites, Is.EqualTo(new[] { "SlaveMinerSpawnerSlave.cs" }), "a new MoveToDock site needs the same guard-interaction review");
+			Assert.That(sites, Is.EquivalentTo(new[] { "HarvRegionOrders.Withdrawal.cs", "SlaveMinerSpawnerSlave.cs" }), "a new MoveToDock site needs the same guard-interaction review");
+
+			var withdrawal = File.ReadAllText(files.Single(f => Path.GetFileName(f) == "HarvRegionOrders.Withdrawal.cs")).Replace("\r\n", "\n");
+			Assert.That(withdrawal, Does.Contain("truck.QueueActivity(false, mobile.MoveTo("), "the withdrawal cancels the running harvest first");
+			Assert.That(withdrawal, Does.Contain("truck.QueueActivity(new MoveToDock(truck, host, dock, ignoreOccupancy: true));\n\t\t\t\t}));\n\t\t}\n"), "nothing is queued behind the dock trip");
 		}
 
 		[Test]

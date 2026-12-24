@@ -66,7 +66,7 @@ PLACEMENT_FIELDS = {
 MATCH_V3_FIELDS = {
     "schema", "record_id", "recorded_utc", "mod_version", "game_uid", "map_uid",
     "map_title", "duration_ticks", "timestep", "player", "stats", "seats", "allies",
-    "opponents", "opponent_signatures", "ownership", "arsenal", "order_gate",
+    "opponents", "opponent_signatures", "ownership", "arsenal", "arsenal_roles", "order_gate",
 }
 MATCH_PLAYER_V3_FIELDS = {
     "seat", "name", "bot_type", "faction", "team", "handicap", "spawn", "home",
@@ -168,6 +168,27 @@ def reject_unknown_fields(row, allowed, label):
     unknown = set(row) - allowed
     if unknown:
         raise EvidenceError(f"unsupported {label} field(s): {', '.join(sorted(unknown))}")
+
+
+def validate_arsenal_roles(value):
+    """Validate the optional schema-3 match-log role/cost facts without changing old rows."""
+    required = {"role", "cost", "armed"}
+    if not isinstance(value, dict):
+        raise EvidenceError("arsenal_roles must be an object")
+    for actor_type, facts in value.items():
+        if not isinstance(actor_type, str) or not actor_type:
+            raise EvidenceError("arsenal_roles actor type must be a nonempty string")
+        if not isinstance(facts, dict):
+            raise EvidenceError("arsenal_roles facts must be an object")
+        reject_unknown_fields(facts, required, "arsenal role")
+        if set(facts) != required:
+            raise EvidenceError("arsenal role requires role, cost, and armed")
+        if not isinstance(facts["role"], str):
+            raise EvidenceError("arsenal role name must be a string")
+        if type(facts["cost"]) is not int or facts["cost"] < 0:
+            raise EvidenceError("arsenal role cost must be a nonnegative integer")
+        if type(facts["armed"]) is not bool:
+            raise EvidenceError("arsenal role armed must be a boolean")
 
 
 def player_identity(player_dict):
@@ -335,6 +356,8 @@ def analyze(situations, placements, matches, game_uid, player, *, live=False,
         if schema == 3:
             reject_unknown_fields(final, MATCH_V3_FIELDS, "schema-3 match")
             reject_unknown_fields(final["player"], MATCH_PLAYER_V3_FIELDS, "schema-3 match player")
+            if "arsenal_roles" in final:
+                validate_arsenal_roles(final["arsenal_roles"])
             if "seat" in final["player"] and "name" in final["player"] and final["player"]["seat"] != final["player"]["name"]:
                 raise EvidenceError("conflicting terminal seat/name identity")
             stats_row = final.get("stats")
