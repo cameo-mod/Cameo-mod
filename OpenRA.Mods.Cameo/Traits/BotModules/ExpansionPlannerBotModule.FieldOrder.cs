@@ -197,7 +197,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Func<int, long> score = null;
 			var scored = anyRefinery && !near.HasValue;
 			if (scored)
-				score = a => FieldScoreOf(FieldOfAnchor(a), a >= 0 && a < anchors.Count ? FieldRankCells(a, tiles) : 0);
+			{
+				var ranks = order.Count > 1 ? claimDistanceMemo.MatchingRanks(anchors, tiles) : null;
+				score = a => FieldScoreOf(FieldOfAnchor(a), a >= 0 && a < anchors.Count ? (ranks?[a] ?? FieldRankCells(a, tiles)) : 0);
+			}
 
 			FieldScoreCA.Reorder(order, FieldPatchOpen, a => FieldGroupOf(FieldOfAnchor(a)), score, tiers);
 			if (!near.HasValue)

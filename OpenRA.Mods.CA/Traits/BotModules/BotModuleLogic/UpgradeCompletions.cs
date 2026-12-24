@@ -193,5 +193,8 @@ namespace OpenRA.Mods.CA.Traits
 		public int Since(string name) => availableSince.TryGetValue(name, out var tick) ? tick : int.MaxValue;
 
 		public int DoneCount => done.Count;
+
+		/// <summary>The types that completed themselves, in no fixed order.</summary>
+		public IEnumerable<string> DoneNames => done;
 	}
 }

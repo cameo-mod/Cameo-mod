@@ -54,13 +54,29 @@ namespace OpenRA.Mods.CA.Traits
 			return slowest;
 		}
 
+		// Alive and on the map. A destroyed actor has no traits left to read (TraitDictionary throws).
+		internal static bool BaitContactAlive(Actor actor) => actor is { IsInWorld: true, IsDead: false };
+
+		internal static bool BaitForgetGoneContact(BaitChase02 chase)
+		{
+			if (chase.Rejected == null || BaitContactAlive(chase.Rejected))
+				return false;
+
+			chase.Rejected = null;
+			return true;
+		}
+
 		internal Actor BaitRejectedContact(SquadCA squad)
 		{
 #if CAMEO_DEV_LOGGING
 			using var smartSpan = OpenRA.Mods.CA.Traits.SmartCost.Span("bait_reject");
 #endif
 			if (!BaitApplies(squad) || squad.BaitChase is not { Rejected: { } rejected } chase
-				|| !chase.Objective.Equals(squad.Target) || !rejected.CanBeViewedByPlayer(Player))
+				|| !chase.Objective.Equals(squad.Target))
+				return null;
+
+			// The stored contact can die or leave the world after it was rejected; the view test does not prove it is alive.
+			if (BaitForgetGoneContact(chase) || !rejected.CanBeViewedByPlayer(Player))
 				return null;
 
 			// A target in firing range must stay available, even if it is the rejected contact.
@@ -106,8 +122,11 @@ namespace OpenRA.Mods.CA.Traits
 
 		// Conservatively protect every visible enemy capable of firing from its present range.
 		// No use of the enemy's private activity or attack target is required.
-		static bool BaitInRange(Actor enemy, SquadCA squad)
+		internal static bool BaitInRange(Actor enemy, SquadCA squad)
 		{
+			if (!BaitContactAlive(enemy))
+				return false;
+
 			foreach (var arm in enemy.TraitsImplementing<AttackBase>())
 			{
 				if (arm.IsTraitDisabled || arm.IsTraitPaused)
@@ -139,7 +158,7 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			var target = squad.TargetActor;
-			if (target == null || !target.CanBeViewedByPlayer(Player))
+			if (!BaitContactAlive(target) || !target.CanBeViewedByPlayer(Player))
 			{
 				chase.ResetGap();
 				return false;

@@ -5089,6 +5089,9 @@ namespace OpenRA.Mods.CA.Traits
 		(CPos? Location, CPos Center, int Variant) findPos(string actorType, bool distanceToBaseIsImportant, Actor producer, CPos center, CPos target, int minRange, int maxRange, int distanceRequirement = 0, bool sortMax = false, bool defenseGap = false, CPos? anchorTieBreak = null, bool anchorOrder = false, bool bypassAdvisor = false,
 			IReadOnlyList<CPos> advanceFrontier = null, BaseBuilderQueueEvalCA.CrawlSearchStats advanceStats = null)
 		{
+#if CAMEO_DEV_LOGGING
+			using var bbPlace = BbPlaceScope.Open(baseBuilder.BbSpikeActive, BbPlacePart.FindPos);
+#endif
 			var actorInfo = world.Map.Rules.Actors[actorType];
 			var actorVariant = 0;
 			var buildingVariantInfo = actorInfo.TraitInfoOrDefault<PlaceBuildingVariantsInfo>();
@@ -5544,6 +5547,9 @@ namespace OpenRA.Mods.CA.Traits
 			CPos? baseCenterOverride = null, DefenseSiteKind? site = null, int cursor = 0,
 			IBotExpansionTargetProvider objectiveLaw = null, uint objectiveAsset = 0)
 		{
+#if CAMEO_DEV_LOGGING
+			using var bbPlace = BbPlaceScope.Open(baseBuilder.BbSpikeActive, BbPlacePart.DefenceAdvisor);
+#endif
 			var advisor = player.PlayerActor.TraitsImplementing<IBotDefensePlacementAdvisor>().FirstOrDefault(a => a.IsActive);
 			var bi = actorInfo.TraitInfoOrDefault<BuildingInfo>();
 			if (advisor == null || bi == null)
@@ -5616,7 +5622,7 @@ namespace OpenRA.Mods.CA.Traits
 		// BP-2 (§19.15): every cell in the base annulus that already passes the checks findPos applies —
 		// CanPlaceBuilding, IsCloseEnoughToBase, the spacing-advisor gap. The advisor picks among these;
 		// an empty list means "no legal cell anywhere", which the planner reads as its hold case.
-		List<CPos> AdvisorLegalCells(ActorInfo actorInfo, bool distanceToBaseIsImportant, Actor producer, CPos? baseCenterOverride = null)
+		List<CPos> AdvisorLegalCells(ActorInfo actorInfo, bool distanceToBaseIsImportant, Actor producer, CPos? baseCenterOverride = null, int? reachCells = null)
 		{
 			var bi = actorInfo.TraitInfoOrDefault<BuildingInfo>();
 			if (bi == null)
@@ -5626,7 +5632,10 @@ namespace OpenRA.Mods.CA.Traits
 			var spacingAdvisor = player.PlayerActor.TraitsImplementing<IBotPlacementAdvisor>().FirstOrDefault(a => a.IsActive);
 			var gap = BuildingGapRule.Resolve(spacingAdvisor, false);
 
-			var legal = AdvisorGeometry(actorInfo, bi, distanceToBaseIsImportant, producer, baseCenter, gap);
+			// PLACEMENT-SCAN-NARROW-01: a list with a reach limit is not the full list, so it never enters the sweep memo.
+			var legal = reachCells.HasValue
+				? BuildAdvisorLegalCells(actorInfo, bi, distanceToBaseIsImportant, producer, baseCenter, gap, reachCells)
+				: AdvisorGeometry(actorInfo, bi, distanceToBaseIsImportant, producer, baseCenter, gap);
 			if (defenseMaskActive)
 			{
 				// Compact the private copy in order. Never write transient exclusions into the memo.
@@ -5658,7 +5667,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
 		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
-		List<CPos> BuildAdvisorLegalCells(ActorInfo actorInfo, BuildingInfo bi, bool distanceToBaseIsImportant, Actor producer, CPos baseCenter, int gap)
+		List<CPos> BuildAdvisorLegalCells(ActorInfo actorInfo, BuildingInfo bi, bool distanceToBaseIsImportant, Actor producer, CPos baseCenter, int gap, int? reachCells = null)
 		{
 			var legal = new List<CPos>();
 #if CAMEO_DEV_LOGGING
@@ -5666,6 +5675,12 @@ namespace OpenRA.Mods.CA.Traits
 			var siteCells = 0;
 #endif
 			var ownBuildingBuffer = gap > 0 ? OwnBuildingBufferCells(gap) : null;
+#if CAMEO_DEV_LOGGING
+			// PLACEMENT-SCAN-TIMING-01: cells walked, and cells that reached the base contact and the gap test.
+			var scanWalked = 0;
+			var scanBaseAsked = 0;
+			var scanGapAsked = 0;
+#endif
 			var area = actorInfo.TraitInfoOrDefault<RequiresBuildableAreaInfo>();
 			var radius = world.WorldActor.TraitOrDefault<MapBuildRadius>();
 			// Keep the virtual check and the special base-provider check on the native route.
@@ -5710,6 +5725,9 @@ namespace OpenRA.Mods.CA.Traits
 			Func<CPos, bool> providerAt = ProviderAt;
 			bool CloseEnough(CPos cell)
 			{
+#if CAMEO_DEV_LOGGING
+				scanBaseAsked++;
+#endif
 				if (nativeAdjacency)
 					return bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell);
 
@@ -5736,6 +5754,9 @@ namespace OpenRA.Mods.CA.Traits
 			gapBlocks.Clear();
 			bool RingClear(CPos cell)
 			{
+#if CAMEO_DEV_LOGGING
+				scanGapAsked++;
+#endif
 				foreach (var offset in ring)
 				{
 					var at = new CPos(cell.X + offset.X, cell.Y + offset.Y);
@@ -5756,9 +5777,23 @@ namespace OpenRA.Mods.CA.Traits
 			Func<CPos, CPos, bool> buildable = (tile, origin) =>
 				world.Map.Contains(tile) && world.IsCellBuildable(tile, origin, actorInfo, bi, null);
 
+			// PLACEMENT-SCAN-NARROW-01: null = every cell of the annulus is tested, as before.
+			var narrow = PlacementScanNarrowOn ? NarrowScan(bi, area, memoAdjacency, allyBuild, producer, baseCenter, footprint, reachCells) : null;
 			foreach (var cell in world.Map.FindTilesInAnnulus(baseCenter, baseBuilder.Info.MinBaseRadius,
 				Math.Max(baseBuilder.Info.MaxBaseRadius, baseBuilder.Info.MaximumDefenseRadius)))
 			{
+#if CAMEO_DEV_LOGGING
+				scanWalked++;
+#endif
+				if (narrow != null)
+				{
+					if (narrow.Past(cell))
+						break;
+
+					if (!narrow.Tests(cell))
+						continue;
+				}
+
 #if CAMEO_DEV_LOGGING
 				siteCells++;
 #endif
@@ -5774,6 +5809,7 @@ namespace OpenRA.Mods.CA.Traits
 
 #if CAMEO_DEV_LOGGING
 			baseBuilder.BbSpikeActive?.SiteCells(siteCells, legal.Count);
+			baseBuilder.BbSpikeActive?.ScanCounts(scanWalked, scanBaseAsked, scanGapAsked);
 #endif
 			return legal;
 		}
@@ -5829,6 +5865,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		(bool Valid, WPos Attackers, WPos Anchor) TurretSupportFocus()
 		{
+#if CAMEO_DEV_LOGGING
+			using var bbPlace = BbPlaceScope.Open(baseBuilder.BbSpikeActive, BbPlacePart.SupportFocus);
+#endif
 			var now = world.WorldTick;
 			if (now - turretFocusTick < Math.Max(1, baseBuilder.Info.TurretSupportScanTicks))
 				return turretFocus;
@@ -5885,6 +5924,9 @@ namespace OpenRA.Mods.CA.Traits
 		// lobby build-next-to-an-ally option applies by itself: with it off only own cells are legal and the same rule picks the best of them.
 		(CPos? Cell, bool Hold) ChooseSupportTurretCell(ActorInfo actorInfo, Actor producer)
 		{
+#if CAMEO_DEV_LOGGING
+			using var bbPlace = BbPlaceScope.Open(baseBuilder.BbSpikeActive, BbPlacePart.Support);
+#endif
 			if (!TurretSupportOn || !actorInfo.HasTraitInfo<AttackBaseInfo>() || !IsGroundDefence(actorInfo))
 				return (null, false);
 
@@ -5901,7 +5943,10 @@ namespace OpenRA.Mods.CA.Traits
 				return (null, false);
 
 			// The engine's own admission gate (placement check, near-base rule with the lobby ally option, spacing gap) over the cells around the attackers; only those inside the weapon range stay.
-			var legal = AdvisorLegalCells(actorInfo, true, producer, world.Map.CellContaining(focus.Attackers))
+			// PLACEMENT-SCAN-NARROW-01: the filter below drops every cell beyond the range, so the scan stops there.
+			var legal = (PlacementScanNarrowOn
+				? AdvisorLegalCells(actorInfo, true, producer, world.Map.CellContaining(focus.Attackers), PlacementScanNarrow.ReachCells(range))
+				: AdvisorLegalCells(actorInfo, true, producer, world.Map.CellContaining(focus.Attackers)))
 				.Where(cell => (world.Map.CenterOfCell(cell) - focus.Attackers).HorizontalLengthSquared <= (long)range * range).ToList();
 			var positions = legal.Select(cell => { var c = world.Map.CenterOfCell(cell); return ((long)c.X, (long)c.Y); }).ToList();
 

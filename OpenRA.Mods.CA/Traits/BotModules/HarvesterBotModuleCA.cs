@@ -193,6 +193,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("HARV-SAFE-RETURN-01B: the generic bot closes unsafe resource regions and dispatches staggered recovery trips.")]
 		public readonly bool HarvSafeReturnB = false;
 
+		[Desc("Leave a recently breached own base when the remembered armed threat exceeds cover.")]
+		public readonly bool HarvLeaveFallingBase = false;
+
 		[Desc("Prior of harv.safe_return_wait_ticks: safe-route wait before a limited fallback trip.")]
 		public readonly int HarvSafeReturnWaitTicks = 750;
 
@@ -1546,6 +1549,9 @@ namespace OpenRA.Mods.CA.Traits
 		// when another module holds it. Off (the default) it always passes, so the orders are issued as before.
 		bool HarvestOrderMayIssue(Actor actor)
 		{
+			if (HarvWithdrawRouting(actor))
+				return false;
+
 			// Switch off (classic): no lease is read, as before.
 			if (!Info.HarvesterSingleOwner)
 				return true;

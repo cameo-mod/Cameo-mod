@@ -33,7 +33,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		public readonly int Tick;
 		public readonly string Writer;
 
-		// FinalRecord: the writer's GameOver/Disposing (or end-of-game) record. It is exempt from the text budget.
+		// FinalRecord: the writer's GameOver/Disposing (or end-of-game) record. It is not counted in the text budget of the other
+		// batches; final records have their own limit (MaxFinalPendingChars).
 		public readonly bool FinalRecord;
 		public readonly AiLogStreamReceipt Receipt;
 
@@ -73,6 +74,11 @@ namespace OpenRA.Mods.Cameo.Traits
 		public const int DefaultCapacity = 1 << 18;
 		public const int DefaultMaxPendingChars = 16 * 1024 * 1024;
 
+		// LOG_QUEUE_LARGE_TEXT_01: final records are counted apart, so a large game-end text never uses up the text budget of the other
+		// writers' rows. Their memory limit is 256 Mi UTF-16 chars (about 512 MB); the largest game read so far queued about 92 million
+		// chars in three texts (12 bots). The queue keeps the writer's own string, it makes no copy at enqueue.
+		public const long DefaultMaxFinalPendingChars = 256L * 1024 * 1024;
+
 		// M0-c: after the worker takes a batch it also takes the batches already queued behind it, up to this many, and writes the batches of
 		// one file in ONE sink call (one mutex, one open, one write, one close). 12 bots write many tiny batches to about twenty files; a sink
 		// call per batch was slower than the producers. The caps are per worker cycle; the char cap is soft (checked after each take).
@@ -94,7 +100,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly long maxPendingChars;
 		readonly int maxMerge;
 		long pending;
-		long pendingChars;
+		long pendingChars; // batches that are not final records
+		long pendingFinalChars; // final records
 		long dropped;
 		long failed;
 		long flushTimeouts;
@@ -128,6 +135,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			var worker = new Thread(Run) { IsBackground = true, Name = "CameoAiLogWriter" };
 			worker.Start();
 		}
+
+		// The limit for queued final-record text. Only tests set it.
+		internal long MaxFinalPendingChars { get; init; } = DefaultMaxFinalPendingChars;
 
 		// Process-wide queue shared by the six DEV writers (one FIFO, one worker). Created on first append only.
 		// The ProcessExit drain is registered here, once, together with the queue.
@@ -191,7 +201,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		}
 
 		// Never blocks. False means the batch was refused and counted as dropped, and a [LOG-IO-DROP] line names the
-		// writer, the size and the reason. Final records skip the text budget; the queue count bound still applies.
+		// writer, the size and the reason. Final records are checked against their own text limit, not the text budget;
+		// the queue count bound applies to both.
 		public bool TryEnqueue(AiLogWriteRequest request)
 		{
 			var counts = Channel(request.Writer);
@@ -201,29 +212,38 @@ namespace OpenRA.Mods.Cameo.Traits
 			// last submission returns. Reserve before publication to the worker.
 			if (request.Receipt != null && !request.Receipt.TryBegin(chars))
 				return Refuse(request, "receipt-sealed");
-			var charsNow = Interlocked.Add(ref pendingChars, chars);
-			if (charsNow > maxPendingChars && !request.FinalRecord)
+			var finalRecord = request.FinalRecord;
+			var charsNow = AddText(finalRecord, chars);
+			if (charsNow > (finalRecord ? MaxFinalPendingChars : maxPendingChars))
 			{
-				Interlocked.Add(ref pendingChars, -chars);
+				AddText(finalRecord, -chars);
 				request.Receipt?.Refused(chars);
-				return Refuse(request, "budget");
+				return Refuse(request, finalRecord ? "final-budget" : "budget");
 			}
 
+			var textNow = PendingTextChars;
 			var pendingNow = Interlocked.Increment(ref pending);
 			if (queue.TryAdd(request))
 			{
 				NotePeak(ref peakPending, pendingNow);
-				NotePeak(ref peakPendingChars, charsNow);
+				NotePeak(ref peakPendingChars, textNow);
 				Interlocked.Increment(ref counts.Accepted);
 				request.Receipt?.Accepted(chars);
 				return true;
 			}
 
 			Interlocked.Decrement(ref pending);
-			Interlocked.Add(ref pendingChars, -chars);
+			AddText(finalRecord, -chars);
 			request.Receipt?.Refused(chars);
 			return Refuse(request, queue.IsAddingCompleted ? "closed" : "full");
 		}
+
+		// Adds to the counter of this kind of batch and returns its new value.
+		long AddText(bool finalRecord, int chars) =>
+			finalRecord ? Interlocked.Add(ref pendingFinalChars, chars) : Interlocked.Add(ref pendingChars, chars);
+
+		// All queued text, final records included: the pending_chars field and the peak.
+		long PendingTextChars => Interlocked.Read(ref pendingChars) + Interlocked.Read(ref pendingFinalChars);
 
 		bool Refuse(AiLogWriteRequest request, string reason)
 		{
@@ -231,7 +251,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			Interlocked.Increment(ref Channel(request.Writer).Dropped);
 			// 2c: the tick and the queue depth at the refusal are appended at the END of the line.
 			log?.Invoke("[LOG-IO-DROP] writer=" + request.Writer + " chars=" + request.Text.Length + " reason=" + reason
-				+ " tick=" + request.Tick + " pending=" + Interlocked.Read(ref pending) + " pending_chars=" + Interlocked.Read(ref pendingChars)
+				+ " tick=" + request.Tick + " pending=" + Interlocked.Read(ref pending) + " pending_chars=" + PendingTextChars
 				+ " records=" + Records(request.Text));
 			return false;
 		}
@@ -478,7 +498,7 @@ namespace OpenRA.Mods.Cameo.Traits
 						Interlocked.Increment(ref counts.Failed);
 
 					member.Receipt?.Finished(member.Text.Length, written);
-					Interlocked.Add(ref pendingChars, -member.Text.Length);
+					AddText(member.FinalRecord, -member.Text.Length);
 					Interlocked.Decrement(ref pending);
 				}
 			}

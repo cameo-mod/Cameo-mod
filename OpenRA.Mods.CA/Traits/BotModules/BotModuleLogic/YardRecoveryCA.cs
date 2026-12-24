@@ -28,7 +28,18 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>Other starts wait while the MCV still needs more cash than the bank holds; it ends after <see cref="MaxHoldTicks"/>, and for good at twice that.</summary>
 		public static bool HoldCash(int need, int bank, int heldTicks, int deadTicks) =>
-			need > 0 && bank < need && heldTicks < MaxHoldTicks && deadTicks < 2 * MaxHoldTicks;
+			need > 0 && bank < need && heldTicks < MaxHoldTicks && LossOpen(deadTicks);
+
+		/// <summary>The outer deadline of one loss, for every wait after it: counted once from the loss, never restarted by a visit or by an MCV start.</summary>
+		public static bool LossOpen(int deadTicks) => deadTicks < 2 * MaxHoldTicks;
+
+		/// <summary>YARD-LOST-ONE-HARVESTER-01: no yard and no MCV, none of the queues holds one, no start of one is on its way, a queue offers one, and the deadline of the loss
+		/// is not over. A factory can offer an MCV it never starts (a blocked head, an empty bank), so the offer alone would never end the wait.</summary>
+		public static bool McvOpen(bool yard, int mcvs, bool queued, int ticksSinceStart, int latencyTicks, bool offered, int deadTicks) =>
+			!yard && mcvs <= 0 && !queued && ticksSinceStart >= latencyTicks && offered && LossOpen(deadTicks);
+
+		/// <summary>While that MCV is still to be started a harvester starts only as the one harvester of a player who has none, and only for a standing refinery.</summary>
+		public static bool HarvesterWaits(bool mcvOpen, int live, int queued, int refineries) => mcvOpen && (live > 0 || queued > 0 || refineries <= 0);
 
 		/// <summary>The running item is worth a cancel: it would block longer than the accepted wait, and bank plus refund cover the MCV.</summary>
 		public static bool CancelHead(int headTicks, int waitTicks, long bank, int headPaid, int price) =>

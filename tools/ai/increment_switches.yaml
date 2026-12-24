@@ -23,6 +23,7 @@ needs:
   raid_on_busy_01: [sneak_raids_more_01, army_busy_fact_01]
   eng_wait_busy_01: [army_busy_fact_01]
   harv_safe_return_01b: [harv_safe_return_01a]  # Uses the existing stamped danger windows and destination trace.
+  harv_leave_falling_base_01: [harv_safe_return_01b]
   harv_indice_value_01: []  # Reuses the learned one-refinery value; claim ownership comes from the engine row.
   rush_retreat_01: []  # No group to name: needs InfantryRush (armed in ai.yaml without a group). Without it it is inert.
   aa_seen_air_01: [aa_first_01]  # The seen-air need only raises the count AA-FIRST-01 offers; without that row nothing reads it.
@@ -139,6 +140,7 @@ needs:
   counter_mix_01b: [counter_mix_01a]
   upgrade_has_users_01: [upgrade_role_value_01, ub_visit_census]
   producer_lost_first_01: [rich_bank_production_01]
+  unit_keep_types_01: [ub_visit_census]  # Reads the owned count of the visit census; the upgrade part is empty without upgrade_role_value_01.
   danger_feed_lanes: [danger_feed_01]    # M3-b S3c: the lanes reader takes its hits from the team danger feed the writer fills; without the writer the board is never armed and the reader keeps its old path (fail closed)
   danger_feed_army: [danger_feed_01]     # M3-b S3a: ArmyStaging drains the feed at BotTick; without the writer it keeps RespondToAttack (fail closed)
   danger_feed_scout: [danger_feed_01]    # M3-b S3b: Scout drains the feed before each read; without the writer it keeps its old path (fail closed)
@@ -156,6 +158,7 @@ effect_classes:
   raid_on_busy_01: capability
   eng_wait_busy_01: capability
   harv_safe_return_01b: restraint  # Keeps normal resource approaches out of recently attacked fields.
+  harv_leave_falling_base_01: restraint  # Keeps harvesting and docking out of a recently breached base.
   harv_indice_value_01: restraint  # Bounds arrivals by the asking harvester's value-derived count and the ore cells.
   rush_retreat_01: restraint  # RUSH_RETREAT_01 (rank 602): a losing infantry rush gets no new attack order in contact and enters the Flee state (M13: withholds an order = restraint)
   mcv_topup_slot_01: capability  # YARD-RECOVERY-01: a construction MCV may also take the top-up slot of a serial queue; adds a start, holds nothing
@@ -167,6 +170,7 @@ effect_classes:
   squad_fire_rejoin_01: restraint  # Wait for the marching group after an unseen hit.
   counter_mix_01a: neutral  # Changes same-queue draw weights without removing any legal actor.
   counter_mix_01b: neutral  # Age-weighted observed composition changes roll weights only.
+  unit_keep_types_01: neutral  # Changes same-queue draw weights only; the learned extra is at most half.
   power_target_01: capability  # POWER-TARGET-01 (SMART-B4): a ground attack squad picks the main enemy's seen power plants first while his seen powered defences outweigh them; narrows the pick only when a plant is a candidate
   push_reinforce_01: capability  # PUSH-REINFORCE-01: while a pushed order has a living blob, the idle pool and the guard's spare units join it below the starting bar when blob and group pass WAVE-MIN together and the way is safe; adds a send, withholds none
   guard_draft_sized_01: restraint  # TEAM-REPUSH-01: the standing home-guard draft (predicted attack, protection request, ally defend, ally assist) stops when the guard covers the carried value times the learned margin; the units left stay in the pool (a hold part = restraint)
@@ -205,6 +209,7 @@ effect_classes:
   squad_lease_membership: neutral      # UBA-SQUAD-01 S3: squad membership drives the unit lease (one owner per army unit); no new order is issued
   sp_slice: neutral                    # ROW-G G-SP-1: the genericbot support-power scan runs in SupportPowerSliceBotModule (candidates per tick); same targets and orders; the AS blocks are its decision table.
   sp_quota: neutral                    # ROW-G G-SP-1 (PERF-PLAYTEST-01): the slice scan metered in work units; same targets and orders.
+  support_power_vision_memo_01: neutral  # SUPPORT-POWER-VISION-MEMO-01: the metered scan asks whether an actor is aimable and seen once per tick; same candidates, scores, work units, targets and orders.
   prod_transfer: capability  # PROD-TRANSFER-01 step 3: a planned unit type hands its share to its replacement when it is buildable; off in code, armed in the faction ai.yaml (ProdTransfer)
   contest_order: capability            # C1 slice 2 CONTEST ORDER: the contest ramp reads its learned rows; no order is issued until slice 3 (off in code)
   fight_quote_one: capability           # E4-b ONE FIGHT QUOTE: the team order's enemy at the target adds the learned unlocated share; nothing is refused
@@ -329,6 +334,8 @@ effect_classes:
   sq_rank_enforce: restraint           # ARMY-ONE-ISSUER-01 B1: refuses three takes (site 7 from an ally defender unless the core falls, the breaker from a defender, a guard-lent unit by anything but its order or a defender); holds those units where they are
   sq_one_issuer: restraint             # ARMY-ONE-ISSUER-01 B2: the order gate drops a listed issuer's (SendUnitToAttack) order for a unit a squad-manager duty holds; the unit stays with its duty
   ER_route_retry: restraint            # FIX-C7 (b): a refused capture site is not route-checked again until its learned wait ends; one retry per pass; nothing is ordered or refused
+  engineer_drop_scan_cost_01: restraint  # ENGINEER-DROP-SCAN-COST-01: a Trigger A drop scan that found no target to try is skipped for at most 250 ticks; a drop can start up to 10 s later, never earlier, nothing else changes
+  engineer_foot_capture_cost_01: restraint  # ENGINEER-FOOT-CAPTURE-COST-01: the general capture pass keeps its judged target list for at most 250 ticks; a new target is chosen up to 10 s later, never earlier; routes, guard and danger tests stay live
   wave_bar_value_aware: capability    # ARMY-BLOB-01 F1e E2: the WAVE-MIN unit bar drops to ceil(value bar / mean eligible combat unit value) when the combat units carry the value bar alone (learned floor, never above the tier bar), frozen per team order; value bar unchanged
   wave_bar_learned: capability        # ATTACK-BAR-LEARNED-01: in a 1v1 the tier's WAVE-MIN bars are scaled by the learned wave.start_bar_permille (prior 750, 500-1250; at least 5 units); team games keep the tier bars; the engage line still decides last
   attack_net_publish_01: restraint    # ATTACK-NET-PUBLISH-01: a team attack order is held while the estimated enemy army beats the blob (learned margin); a fresh sighting the blob beats drops the unit bar (M13: a hold part = restraint)
@@ -337,6 +344,7 @@ effect_classes:
   tl_contest_target: capability       # ARMY-BLOB-01 F1e E1: the leader's order-target pick takes a published contest target (crawl_contest) after the focus tier, re-checked on its own ready blob at the shared engage line; skipped when stale, superseded, below the line, all-in or under home defence
   tp_quota_fair: neutral               # TP-2 S2 (f): quota accounting (true-up, prep charge) and a FIFO carry of refused squads; changes which plan runs when, not what a plan does
   perf_bb_sweep_memo: neutral  # PERF-BB-01 Lane A: the base builder's gap buffer and advisor legal-cell list are built once per sweep and reused; identical cells and picks, no new order, nothing refused
+  placement_scan_narrow_01: neutral  # PLACEMENT-SCAN-NARROW-01: the scan for legal cells skips cells that would be refused or dropped anyway; identical cells and picks, no new order, nothing refused
   perf_bb_one_scan_per_tick: neutral  # PERF-BB-01 Lane C: at most one PlaceAnywhere step per manager per tick; identical placements and picks; a deferred item waits one visit; nothing refused, no failure spent
   crawl_placement_anchors: capability  # CRAWL-REACH-02 slice A: more fields may start a crawl (reach from every placement anchor); nothing is held back
   crawl_goal_commit: capability  # CRAWL-LEARN-01 L1: a far goal inside the crawl cap may start a crawl and a self-caused stall no longer parks it; the aim changes only past the learned margin
@@ -476,6 +484,7 @@ effect_classes:
   team_visible_fog_first: neutral  # TEAM-VISIBLE-PERF-01: the team pass asks each enemy's default visibility before the full CanBeViewedByPlayer call (pure reads, AND order changed only); identical list and masks, no new order, nothing refused
   team_visible_enemy_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the squad manager's enemy candidates come from the team's one scan instead of a walk of every actor; same actors, same order, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
   team_visible_situation_scan: neutral  # BOT-WORLD-MODEL-01 step 4 (S4b): BotSituation hands BotFogMemory.Observe the enemies the team scan lists for this bot instead of every actor of each enemy; same observed actors, same order, no decision changes
+  masterai_cost_01: neutral  # MASTERAI-COST-01: the fogged enemy profile skips the sort of the remembered table and uses a box and squared distances for pressure; same profile, no decision changes
   team_visible_minelayer_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the observed minelayer's enemy cell pick walks the team's one scan (narrowed by this bot's overlay) instead of every actor; same enemies, same predicate, actor-id order, own-visibility as of the pass, no decision changes beyond the random pick's list order
   team_visible_turret_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the turret support attack picture counts the enemy armed mobile units from the team's one scan (narrowed by this bot's overlay) instead of a walk of every mobile actor; same units, same counts and centroid, own-visibility as of the pass, no decision changes
   enemy_estimate: neutral  # BOT_ARMY_ESTIMATE_AND_CONTEST_RAMP_DESIGN_02 slice E0 (shadow): BotFogMemory feeds one estimate core per enemy beside Observe and the DEV enemy_estimate row; Remembered(), every table and every reader are unchanged, no decision changes
@@ -509,6 +518,8 @@ effect_classes:
   crawl_power_exempt: capability  # CRAWL-POWER-01: the planner's active crawl link may start above the power target, at most 5 per crawl episode and one queued at a time. Off = the power target vetoes every plant start.
   transport_topology: capability  # BOT-WORLD-MODEL-01 step 3 (S3a): the shared world transport topology lets a bot without the Frans strategic map plan ground and landing-craft capture runs (before: air only); it adds transport options and holds nothing back
   eng_transport_handoff: capability  # BOT-WORLD-MODEL-01 step 3 (design 05 section 4.6): a refused foot capture (route refused, or the target on another landmass) is offered to the transport provider as a single-stop run, at most one provider call per bot per tick; the tech-contest pass honours the route-retry wait
+  engineer_transport_cost_01: neutral  # ENGINEER-TRANSPORT-COST-01: one capture-run request of the transport commander builds its index, queue list, buildable names and live counts once; identical answers and orders, nothing refused
+  engineer_no_route_memory_01: neutral  # ENGINEER-NO-ROUTE-MEMORY-01: the safety ranking runs no route search for a capture site whose route-retry wait (ER_route_retry) still runs; the gate skips such a site anyway, so nothing more is ordered or refused
   danger_feed_01: neutral  # M3-b S2 (BWM step 6 design 02, K1): the writer records each delivered hit into the team ring inside Sync.RunUnsynced; no reader reads it while the reader switches are off, so no decision changes
   danger_feed_lanes: neutral  # M3-b S3c: the lanes reader takes each hit from the feed instead of RespondToAttack; same lane maths, drained before every read (K3); no order or hold changes
   danger_feed_army: neutral  # M3-b S3a: ArmyStaging takes each hit from the feed at BotTick instead of RespondToAttack; same gates and own-victim filter (K2); no order or hold changes
@@ -554,6 +565,9 @@ groups:
   harv_safe_return_01b:              # Keeps the generic resource activity out of flagged fields, with staggered recovery trips.
     HarvesterBotModuleCA@generic:
       HarvSafeReturnB: true
+  harv_leave_falling_base_01:
+    HarvesterBotModuleCA@generic:
+      HarvLeaveFallingBase: true
   harv_indice_value_01:              # HARV-INDICE-VALUE-01: min(ore cells, max(4, area refinery value divided by asking price)).
     HarvesterBotModuleCA@generic:
       HarvIndiceValue: true
@@ -918,6 +932,9 @@ groups:
   sp_quota:                          # ROW-G G-SP-1 (PERF-PLAYTEST-01). Off = the candidate-count scan.
     SupportPowerSliceBotModule:
       WorkQuota: true
+  support_power_vision_memo_01:      # SUPPORT-POWER-VISION-MEMO-01. Read only under sp_quota. Off = a visibility test for every legality check and every item scored.
+    SupportPowerSliceBotModule:
+      VisionMemo: true
   uba_harv_crate_exclude:            # UBA-HARV-01: a harvester is never a crate runner or escort. Off = the old eligibility (another owner's lease refuses; harvesters are picked as before).
     CratePickupBotModule:
       ExcludeHarvesters: true
@@ -1309,6 +1326,12 @@ groups:
   ER_route_retry:                    # FIX-C7 (b). No dependency. Off = a refused capture site is route-checked again at once, as before; on = it waits its learned backoff, one retry per pass.
     EngineerBotModule:
       RouteRetryEnabled: true
+  engineer_drop_scan_cost_01:        # ENGINEER-DROP-SCAN-COST-01 (builds 6+7). No prerequisite. Off = every Trigger A drop scan runs in full (same drops, up to 10 s earlier, slower).
+    EngineerBotModule:
+      DropScanCost: true
+  engineer_foot_capture_cost_01:     # ENGINEER-FOOT-CAPTURE-COST-01 (builds 6+7). No prerequisite. Off = the general capture pass judges every capture-capable actor at every visit (same picks, up to 10 s earlier, slower).
+    EngineerBotModule:
+      FootCandidateCost: true
   wave_bar_value_aware:              # ARMY-BLOB-01 F1e E2. Needs WAVE-MIN (armed in ai.yaml; without it the bar is off in code). Off = the tier unit bar for every roster.
     SquadManagerBotModuleCA:
       WaveBarValueAware: true
@@ -1348,6 +1371,9 @@ groups:
   team_visible_situation_scan:       # BOT-WORLD-MODEL-01 step 4 (S4b). Needs team_visible_set and fogged observation. Off = the snapshot gives Observe every actor of each enemy.
     MasterAiBotModule:
       UseTeamVisibleSituationScan: true
+  masterai_cost_01:       # MASTERAI-COST-01. No prerequisite. Off = the old sort and square-root scan (same numbers, slower).
+    MasterAiBotModule:
+      FastEnemyProfile: true
   team_visible_minelayer_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the observed minelayer walks every actor.
     ObservedMinelayerBotModule:
       UseTeamVisibleMinelayerScan: true
@@ -1420,6 +1446,12 @@ groups:
       TransportTopology01: true
     FransTransportCommanderBotModule:
       UseSharedTransportTopology: true
+  engineer_transport_cost_01:       # ENGINEER-TRANSPORT-COST-01 (run E or later). No prerequisite. Off = every step of a capture-run request builds its own index, queue list and counts (same answers, slower).
+    FransTransportCommanderBotModule:
+      CaptureRequestScope: true
+  engineer_no_route_memory_01:      # ENGINEER-NO-ROUTE-MEMORY-01 (builds 6+7). Needs ER_route_retry (without it no site waits and nothing is skipped). Off = the safety ranking searches a route to every near site at every visit (same gate, slower).
+    EngineerBotModule:
+      RankSkipsHeldSites: true
   air_plan_cooldown_01:
     AirPlanCooldown@generic:
       RememberFailures: true
@@ -1429,6 +1461,9 @@ groups:
   perf_bb_sweep_memo:                # PERF-BB-01 Lane A. No prerequisite. Off = every placement search rebuilds the gap buffer and the legal-cell list (same cells, slower).
     BaseBuilderBotModuleCA@generic:
       PerfSweepMemo: true
+  placement_scan_narrow_01:          # PLACEMENT-SCAN-NARROW-01 (build 8). No prerequisite. Off = every cell of the annulus is tested (same cells, slower).
+    BaseBuilderBotModuleCA@generic:
+      PlacementScanNarrow: true
   perf_bb_one_scan_per_tick:         # PERF-BB-01 Lane C. No prerequisite. Off = every failed placement search runs its PlaceAnywhere step in the same tick, as before.
     BaseBuilderBotModuleCA@generic:
       OneScanPerTick: true
@@ -1518,6 +1553,9 @@ groups:
   counter_mix_01b:
     UnitBuilderBotModuleCA@generic:
       CounterMix01B: true
+  unit_keep_types_01:
+    UnitBuilderBotModuleCA@generic:
+      UnitKeepTypes: true
   cash_reserve_removal_01: # Default OFF. Named generic queue owners only; both ArmyFirst instances are generic-only.
     BaseBuilderBotModuleCA@generic:
       RemoveSavingCashHolds: true

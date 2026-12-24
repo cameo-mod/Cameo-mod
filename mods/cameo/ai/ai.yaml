@@ -935,6 +935,8 @@ Player:
 		RequiresCondition: genericbot
 		SliceEnabled: true
 		WorkQuota: true
+		# SUPPORT-POWER-VISION-MEMO-01 (row support_power_vision_memo_01, neutral): one visibility test per actor per tick, same targets.
+		VisionMemo: true
 	SupportPowerBotASModule:
 		RequiresCondition: (genericbot || classicbot) && !sp-slice
 		Decisions:
@@ -3934,6 +3936,7 @@ Player:
 		HarvRebuyHold01: true
 		# M3a: use own sight and shared ore memory instead of hidden depletion or growth.
 		HarvesterKnownOre01: true
+		HarvLeaveFallingBase: true
 		# HARV-DOCK-QUEUE-01 (row harv_dock_queue_retreat; PT1219, CM_01 ruling 12-19): a truck only queued in a dock reservation retreats under fire; a truck at its
 		# dock keeps the exemption for at most the learned harv.dock_patience_ticks (rank 419, prior 300).
 		HarvDockQueueRetreat: true
@@ -4642,6 +4645,8 @@ Player:
 		RequiresCondition: genericbot
 	MasterAiBotModule:
 		UseTeamVisibleSituationScan: true
+		# MASTERAI-COST-01 (row masterai_cost_01, neutral): a cheaper fogged enemy profile, same numbers.
+		FastEnemyProfile: true
 		EnemyEstimate: true # BOT_ARMY_ESTIMATE E0 (shadow only: the DEV enemy_estimate rows, no reader)
 		# BOT-WORLD-MODEL-01 step 5 slice 1 (row bwm_team_memory, neutral; needs the step 4 team visible set above): one enemy memory per shared-vision team instead of one per bot. Off = every bot keeps its own table. Pinned in TeamMemoryWiringTest.
 		TeamMemory01: true
@@ -5136,6 +5141,12 @@ Player:
 		PriorityPassAllCandidates: true
 		# C7 slice (b) (FIX-C7): a refused capture site waits its learned backoff before the next route check (switch ER_route_retry; row engineer.route_retry_backoff). ARMED.
 		RouteRetryEnabled: true
+		# ENGINEER-DROP-SCAN-COST-01 (row engineer_drop_scan_cost_01): a Trigger A drop scan without a try is not repeated for up to DropScanSkipTicks (250 = 10 s) unless the free capturers or the transport supply change.
+		DropScanCost: true
+		# ENGINEER-FOOT-CAPTURE-COST-01 (row engineer_foot_capture_cost_01): the general capture pass reads its judged target list again for up to FootCandidateTicks (250 = 10 s); a new target or a change of owner is seen that much later at most.
+		FootCandidateCost: true
+		# ENGINEER-NO-ROUTE-MEMORY-01 (row engineer_no_route_memory_01): the safety ranking runs no route search for a site whose route-retry wait still runs; it is ranked as "no route", which is what its last gate said. The gate skips such a site anyway.
+		RankSkipsHeldSites: true
 		# ENG-HANDOFF (BOT-WORLD-MODEL-01 step 3, design 05 section 4.6): a capture whose foot route is refused, or whose target is on another landmass, is offered to the transport provider (one call per bot per tick; hand-off memo with the route-retry wait). ARMED, row eng_transport_handoff.
 		TransportHandoff: true
 		CheckCaptureTargetsForVisibility: false
@@ -7462,6 +7473,8 @@ Player:
 		CrawlSpreadDir: true
 		# PERF-BB-01 Lane A (row perf_bb_sweep_memo): the gap buffer and the advisor's legal cells are built once per sweep and reused; same cells and picks, less time per READY visit.
 		PerfSweepMemo: true
+		# PLACEMENT-SCAN-NARROW-01 (row placement_scan_narrow_01): the scan for legal cells skips cells that cannot touch the base; a support turret's first scan stops at its weapon range. Same cells and picks.
+		PlacementScanNarrow: true
 		# PERF-BB-01 Lane C (row perf_bb_one_scan_per_tick): one PlaceAnywhere step per manager per tick; a deferred item resumes on its next visit; the placements are unchanged.
 		OneScanPerTick: true
 		ReadySearchPace: true
@@ -8086,6 +8099,8 @@ Player:
 		# The composition, derived-weight, counter, wave-mix, role-deficit, share-test and idle-floor layers are not consulted while it is on. genericbot only (SwitchCondition above).
 		CounterMix01A: true
 		CounterMix01B: true
+		# UNIT-FOCUS-KEEP-TYPES-01: types the bot already has or has paid upgrades for weigh up to 20 percent more (learned, at most 50); a better counter to a seen enemy never gets a smaller extra.
+		UnitKeepTypes: true
 		UnitRoll: true
 		# OUTMATCH-01 stage 1 (FIX_PLAN_20261209B F2, row outmatch_01): behind seen enemy army x expected x tier factor (Hard 1.25) = the roll leans on counters, S9/S10 buildings wait for cash.
 		Outmatch: true

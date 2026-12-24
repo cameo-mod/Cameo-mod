@@ -42,6 +42,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			"A tick always does at least one unit of work, so a scan always ends.")]
 		public readonly int WorkPerTick = 2000;
 
+		[Desc("SUPPORT-POWER-VISION-MEMO-01 (row support_power_vision_memo_01, default off): the metered scan asks whether an actor can be aimed at and seen once per actor per tick.",
+			"Same candidates, scores, work units and targets; only repeated visibility tests are left out. Read only while WorkQuota is on.")]
+		public readonly bool VisionMemo = false;
+
 		[GrantedConditionReference]
 		[Desc("Granted on the player actor while the module is active.")]
 		public readonly string ActiveCondition = "sp-slice";

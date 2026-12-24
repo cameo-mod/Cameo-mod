@@ -29,6 +29,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		readonly RefineryFlushSites flushSites = new();
 		readonly List<CPos> flushChangedCells = new();
 		readonly List<CPos> flushNearScratch = new();
+		readonly RefineryFlushNear flushNear = new();
 		readonly HashSet<long> flushStepped = new();
 		int flushPreparesLeft;
 #if CAMEO_DEV_LOGGING
@@ -261,6 +262,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			flushChangedCells.Clear();
 			flushStepped.Clear();
 			flushPreparesLeft = RefineryFlushSites.PreparesPerReplan;
+			flushNear.UseTiles(buildingTiles);
 
 			var budget = RefineryFlushSites.ChecksPerReplan;
 
@@ -343,16 +345,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (cells == null || cells.Count == 0 || !flushStepped.Add(key))
 				return 0;
 
-			flushNearScratch.Clear();
-			RefineryFlushSites.NearTiles(cells, buildingTiles, flushNearMargin, flushNearScratch);
+			// PLANNER-FLUSH-COST-01: the near tiles and both keys are read again only when the field cells or the building tiles changed since the last replan.
+			var near = flushNear.Read(key, cells, flushNearMargin);
 
 			// A field far from every own buildable tile gets no entry: it reads Pending, today's behaviour (it is not in the claim reach either).
-			if (flushNearScratch.Count == 0 && flushSites.Verdict(key, out _) == RefineryFlushVerdict.Pending && !flushSites.NeedsTests(key))
+			if (near.Count == 0 && flushSites.Verdict(key, out _) == RefineryFlushVerdict.Pending && !flushSites.NeedsTests(key))
 				return 0;
 
 			// G-REF-2 defect (2): a rebuild (zones and candidates) runs at most PreparesPerReplan times per replan; a field past the budget keeps its last verdict and skips this replan.
-			var cellsKey = RefineryFlushSites.CellsKeyOf(cells);
-			var frontierKey = RefineryFlushSites.CellsKeyOf(flushNearScratch);
+			var cellsKey = near.CellsKey;
+			var frontierKey = near.FrontierKey;
 			if (flushSites.WouldRebuild(key, cellsKey, frontierKey))
 			{
 				if (flushPreparesLeft <= 0)
@@ -362,6 +364,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				flushPreparesLeft--;
+
+				// Only a rebuild reads the tiles themselves; without one Prepare returns on the equal keys.
+				flushNearScratch.Clear();
+				RefineryFlushSites.NearTiles(cells, buildingTiles, flushNearMargin, flushNearScratch);
 			}
 
 #if CAMEO_DEV_LOGGING
@@ -372,8 +378,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			flushPrepareTicks += System.Diagnostics.Stopwatch.GetTimestamp() - prepStart;
 
 			// REFINERY-FIRST-01 (row ref_flush_empty_01), DEV only: a field near the frontier with no candidate at all is counted; the pass writes one row when the count changes.
-			if (flushNearScratch.Count > 0 && flushSites.Stats(key).Candidates == 0 && flushEmptyDev++ == 0)
-				flushEmptyFirstDev = (key, cells.Count, flushNearScratch.Count);
+			if (near.Count > 0 && flushSites.Stats(key).Candidates == 0 && flushEmptyDev++ == 0)
+				flushEmptyFirstDev = (key, cells.Count, near.Count);
 #endif
 			if (!flushSites.Zones(key, out var zone0, out var zone1))
 				return 0;

@@ -97,6 +97,11 @@ namespace OpenRA.Mods.Common.Traits
 			"A bot with a live Frans strategic map always reads that map, whatever this value.")]
 		public readonly bool UseSharedTransportTopology = false;
 
+		[Desc("ENGINEER-TRANSPORT-COST-01 (row engineer_transport_cost_01): one capture-run request builds its transport index, its queue list, the buildable",
+			"names per queue category and the live transport counts once and reads them again in its later steps. Same answers and same orders, less time.",
+			"False = every step builds its own, as before.")]
+		public readonly bool CaptureRequestScope = false;
+
 		[ActorReference]
 		[Desc("Passenger actor types this module may transport for SpecOps capture/C4 missions.")]
 		public readonly FrozenSet<string> PassengerTypes = FrozenSet<string>.Empty;
@@ -1001,11 +1006,17 @@ namespace OpenRA.Mods.Common.Traits
 
 		readonly PotentialMiss[] capturePotentialMisses = new PotentialMiss[256];
 
+		// ENGINEER-TRANSPORT-COST-01: open only inside one synchronous request or probe (capture-run request, potential check, startable-craft probe);
+		// closed and empty otherwise.
+		readonly FransCaptureRequestScope captureScope = new();
+
 		// Generic owner scan only. A Frans sensor may intentionally retain a different set of actors.
 		bool NoCaptureSupply(ref ILookup<string, Actor> byType, ref ILookup<string, ProductionQueue> byCategory)
 		{
 			byType = world.Actors.Where(a => a.Owner == player && !a.Disposed && IsConfiguredTransportType(a.Info.Name))
 				.ToLookup(a => a.Info.Name, StringComparer.Ordinal);
+			if (captureScope.IsOpen)
+				captureScope.OwnedByType = byType;
 			if (byType.Count != 0)
 				return false;
 
@@ -1020,12 +1031,19 @@ namespace OpenRA.Mods.Common.Traits
 		bool HasPotentialTransport(Actor passenger, Actor target, bool landPathAvailable, bool reusableRoundTrip, out TransportMission existing,
 			bool captureCommit = false)
 		{
+			ILookup<string, Actor> byType = null;
+			return PotentialWithLookup(passenger, target, landPathAvailable, reusableRoundTrip, out existing, captureCommit, ref byType);
+		}
+
+		bool PotentialWithLookup(Actor passenger, Actor target, bool landPathAvailable, bool reusableRoundTrip, out TransportMission existing,
+			bool captureCommit, ref ILookup<string, Actor> byType)
+		{
+			using var captureScopeEnd = captureScope.Begin(Info.CaptureRequestScope); // ENGINEER-TRANSPORT-COST-01: no effect inside an open request
 			if (!CanAcceptTransportRequest(passenger, target, reusableRoundTrip, out existing))
 				return false;
 			if (existing != null)
 				return true;
 
-			ILookup<string, Actor> byType = null;
 			ILookup<string, ProductionQueue> byCategory = null;
 			var remember = captureCommit && combatIntelService == null && Info.TransportPlanFailureRetryCooldown > 0;
 			ref var miss = ref capturePotentialMisses[target.ActorID % (uint)capturePotentialMisses.Length];
@@ -1271,6 +1289,15 @@ namespace OpenRA.Mods.Common.Traits
 				? new CaptureCommitTime(player, world.WorldTick) : null;
 #endif
 			using var _ = BotIssuer.IssueAs(IssuerName);
+
+			// ENGINEER-TRANSPORT-COST-01 (row engineer_transport_cost_01): the steps of this one request share the transport index, the queue list,
+			// the buildable names and the live counts. Ended on every way out of the method.
+			using var captureScopeEnd = captureScope.Begin(Info.CaptureRequestScope);
+#if CAMEO_DEV_LOGGING
+			// ENGINEER-TRANSPORT-TIMING-01 (DEV only): one ENG-TRANSPORT-SCOPE-01 line when this request stayed open 2 ms or longer.
+			if (world != null && world.WorldTick > 10 && OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				captureScope.Label(player.InternalName, world.WorldTick);
+#endif
 			if (bot == null || passengers == null || targets == null ||
 				passengers.Count == 0 || passengers.Count != targets.Count)
 				return false;
@@ -2324,7 +2351,9 @@ namespace OpenRA.Mods.Common.Traits
 		}
 
 		int CountLiveOwnedTransportType(string type) =>
-			world.Actors.Count(a => IsLiveOwnedTransport(a) && a.Info.Name == type);
+			captureScope.IsOpen
+				? captureScope.LiveCount(world.Actors, IsLiveOwnedTransport, static a => a.Info.Name, type)
+				: world.Actors.Count(a => IsLiveOwnedTransport(a) && a.Info.Name == type);
 
 		bool QueueGroundRiskAwareMove(Actor actor, CPos destination, FransRiskRole role, FransRiskTolerance tolerance)
 		{
@@ -4027,7 +4056,9 @@ namespace OpenRA.Mods.Common.Traits
 			if (buildable == null)
 				return requested;
 
-			var queues = AIUtils.FindQueuesByCategory(player);
+			var queues = captureScope.IsOpen
+				? (captureScope.QueuesByCategory ??= AIUtils.FindQueuesByCategory(player))
+				: AIUtils.FindQueuesByCategory(player);
 			var queued = buildable.Queue
 				.Distinct()
 				.SelectMany(category => queues[category])
@@ -4062,6 +4093,9 @@ namespace OpenRA.Mods.Common.Traits
 				 !HandoffAvailable(target.Location, Info.LandingCraftDropSearchRadius, ref handoffMiss)))
 				return false;
 
+			if (captureScope.IsOpen)
+				return CaptureScopeCanBuild(buildable, type, ref byCategory);
+
 			// Cache only queue membership during this synchronous type walk. Re-evaluate the live item filter.
 			var queues = byCategory ??= AIUtils.FindQueuesByCategory(player);
 			return buildable.Queue
@@ -4069,6 +4103,17 @@ namespace OpenRA.Mods.Common.Traits
 				.SelectMany(category => queues[category])
 				.Any(q => q.Enabled && q.Actor.IsInWorld && !q.Actor.IsDead &&
 					q.BuildableItems().Any(item => item.Name == type));
+		}
+
+		// ENGINEER-TRANSPORT-COST-01: the queue list and the buildable item names per queue category are built once per capture-run request.
+		// Same test as the lines above: an enabled queue on a live actor whose buildable items contain the type.
+		bool CaptureScopeCanBuild(BuildableInfo buildable, string type, ref ILookup<string, ProductionQueue> byCategory)
+		{
+			var queues = captureScope.QueuesByCategory ??= byCategory ?? AIUtils.FindQueuesByCategory(player);
+			byCategory ??= queues;
+			return captureScope.AnyCategoryBuilds(buildable.Queue, type, category => queues[category],
+				static q => q.Enabled && q.Actor.IsInWorld && !q.Actor.IsDead,
+				static q => q.BuildableItems().Select(item => item.Name));
 		}
 
 		bool IsPendingExpansionLandingCraft(Actor transport)
@@ -4087,11 +4132,13 @@ namespace OpenRA.Mods.Common.Traits
 
 			// A single synchronous candidate walk never changes ownership or type. Keep every live test
 			// below, including reservations, expansion exclusions and the original ActorID order.
-			if (byType == null)
+			if (byType == null && (byType = captureScope.OwnedByType) == null)
 			{
 				var owned = combatIntelService?.OwnedActors ?? world.Actors.Where(a => a.Owner == player);
 				byType = owned.Where(a => !a.Disposed && IsConfiguredTransportType(a.Info.Name))
 					.ToLookup(a => a.Info.Name, StringComparer.Ordinal);
+				if (captureScope.IsOpen)
+					captureScope.OwnedByType = byType;
 			}
 
 			var leases = BotUnitLeases.Of(player);
@@ -5469,6 +5516,7 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			craft = null;
 			craftPlan = default;
+			using var captureScopeEnd = captureScope.Begin(Info.CaptureRequestScope); // ENGINEER-TRANSPORT-COST-01: no effect inside an open request
 			if (passengers == null || targets == null || passengers.Count == 0 || passengers.Count != targets.Count)
 				return false;
 
@@ -5480,7 +5528,10 @@ namespace OpenRA.Mods.Common.Traits
 			if (missions.Values.Distinct().Count() >= Info.MaximumActiveMissions)
 				return false;
 
-			if (!HasPotentialTransport(passengers[0], targets[0], landPathAvailable: true, reusableRoundTrip: false, out var existing) || existing != null)
+			// ENG_COST_REST_01: both walks see the same owned actors during this probe.
+			// Share the type index only. Each walk still asks about leases, reservations and cargo.
+			ILookup<string, Actor> byType = null;
+			if (!PotentialWithLookup(passengers[0], targets[0], landPathAvailable: true, reusableRoundTrip: false, out var existing, captureCommit: false, ref byType) || existing != null)
 				return false;
 
 			var legs = new List<(Actor Passenger, Actor Target)>();
@@ -5494,7 +5545,6 @@ namespace OpenRA.Mods.Common.Traits
 			};
 
 			var planningPass = new PassengerTargetProofPlanningPass(PreferredTransportTypesFor(probe));
-			ILookup<string, Actor> byType = null;
 			foreach (var type in planningPass.OrderedCandidateTypes)
 			{
 				if (!IsConfiguredTransportType(type))

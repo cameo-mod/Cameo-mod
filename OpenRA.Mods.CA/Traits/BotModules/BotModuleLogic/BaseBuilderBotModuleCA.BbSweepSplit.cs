@@ -171,6 +171,7 @@ namespace OpenRA.Mods.CA.Traits
 			queue.Start = stepStart = DevCheckClock.Now();
 			currentStep = BbStep.Other;
 			sitePart = BbSitePart.None;
+			PlaceOpen(stepStart);
 			return true;
 		}
 
@@ -185,6 +186,7 @@ namespace OpenRA.Mods.CA.Traits
 			queue.Elapsed = now - queue.Start;
 			queue.PauseTicks = GC.GetTotalPauseDuration().Ticks - queue.PauseTicks;
 			queue.AllocBytes = GC.GetAllocatedBytesForCurrentThread() - queue.AllocBytes;
+			PlaceClose(now);
 			openQueue = -1;
 		}
 
@@ -340,6 +342,7 @@ namespace OpenRA.Mods.CA.Traits
 					Microseconds(snapshotTicks), Microseconds(planTicks), Microseconds(rescueTicks), Microseconds(observerTicks),
 				Microseconds(site.ScanTicks), Microseconds(site.RankTicks), site.Scans, site.Cells, site.Legal, PlanOf(i),
 				Microseconds(queue.CollectTicks), Microseconds(queue.SortTicks), Microseconds(queue.FormatTicks), Microseconds(queue.WriteTicks), queue.Refusals));
+				BbSpikePublishPump.Offer(PlaceOf(i, tick, inSweep ? 1 : 0, total));
 			}
 
 			var sweep = swept ? Microseconds(sweepEnd - sweepStart) : 0;
@@ -397,7 +400,7 @@ namespace OpenRA.Mods.CA.Traits
 		static readonly Ring<BbSpikeVisitProbe.SplitQueue> SplitQueues = new(1024);
 		static int splitDrops;
 
-		static bool SplitsPending => !SplitVisits.Empty || !SplitQueues.Empty;
+		static bool SplitsPending => !SplitVisits.Empty || !SplitQueues.Empty || !PlaceRows.Empty;
 
 		internal static void Offer(BbSpikeVisitProbe.SplitVisit row)
 		{
@@ -425,7 +428,7 @@ namespace OpenRA.Mods.CA.Traits
 				count++;
 			}
 
-			return count;
+			return PublishPlaces(count);
 		}
 
 		static void Write(BbSpikeVisitProbe.SplitVisit row) =>

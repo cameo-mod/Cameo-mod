@@ -220,6 +220,8 @@ Player:
 		MaximumAirTransports: 1
 		# BOT-WORLD-MODEL-01 step 3 (S3a, row transport_topology): a bot without a live Frans map plans ground and landing-craft runs on the shared world topology (ai.yaml, World: BotTransportTopology). A bot with a live Frans map always reads that map.
 		UseSharedTransportTopology: true
+		# ENGINEER-TRANSPORT-COST-01 (row engineer_transport_cost_01): one capture-run request builds its transport index, queue list, buildable names and live counts once. Same answers and orders.
+		CaptureRequestScope: true
 	FransMinelayerBotModule:
 		RequiresCondition: enable-fransbot
 	FransSupportPowerBotModule:

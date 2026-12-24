@@ -26,7 +26,7 @@ namespace OpenRA.Mods.CA.Traits
 	}
 
 	// This player trait runs on all peers. Bot modules may only change it by issuing orders.
-	public sealed class HarvRegionOrders : IHarvestRegionPolicy, IResolveOrder, IWorldLoaded, ITick, ISync
+	public sealed partial class HarvRegionOrders : IHarvestRegionPolicy, IResolveOrder, IWorldLoaded, ITick, ISync
 	{
 		public const int MaxClosureTicks = 3000;
 		public const int MaxTripTicks = 2250;
@@ -60,6 +60,8 @@ namespace OpenRA.Mods.CA.Traits
 		public bool HasClosures => state.HasClosures;
 		public int RegionAt(CPos cell) => regions?.HarvestRegionAt(cell) ?? -1;
 		public int ClosureEnds(int region) => state.ClosureEnds(region);
+		public int StampEnds(int region) => state.StampEnds(region);
+		public int FallingEnds(int region) => state.FallingEnds(region);
 		public bool TryTrip(uint truck, out HarvRegionOrderState.Trip trip) => state.TryTrip(truck, out trip);
 		public int Trips => state.Trips;
 
@@ -76,7 +78,13 @@ namespace OpenRA.Mods.CA.Traits
 
 		void IResolveOrder.ResolveOrder(Actor self, Order order)
 		{
-			if (order.OrderString is not (SetClosure or GrantTrip) || regions == null || !self.Owner.IsBot
+			if (order.OrderString == Withdraw)
+			{
+				ResolveWithdrawal(self, order);
+				return;
+			}
+
+			if (order.OrderString is not (SetClosure or GrantTrip or SetFalling) || regions == null || !self.Owner.IsBot
 				|| self != self.Owner.PlayerActor || self.Owner.WinState != WinState.Undefined
 				|| !int.TryParse(order.TargetString, NumberStyles.None, CultureInfo.InvariantCulture, out var region)
 				|| region >= regions.HarvestRegionCount)
@@ -89,7 +97,13 @@ namespace OpenRA.Mods.CA.Traits
 
 			bool changed;
 			var opened = false;
-			if (order.OrderString == SetClosure)
+			if (order.OrderString == SetFalling)
+			{
+				var end = ClampEnd(order.ExtraData, now, MaxClosureTicks);
+				changed = state.SetClosure(region, end, falling: true);
+				opened = changed && end == 0;
+			}
+			else if (order.OrderString == SetClosure)
 			{
 				var end = ClampEnd(order.ExtraData, now, MaxClosureTicks);
 				changed = state.SetClosure(region, end);
@@ -135,32 +149,40 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			public readonly record struct Trip(int Region, int End);
 			readonly Dictionary<int, int> closed = new();
+			readonly Dictionary<int, int> falling = new();
 			readonly Dictionary<uint, Trip> trips = new();
 			readonly List<int> expired = new();
 			int nextClosureEnd = int.MaxValue;
-			public bool HasClosures => closed.Count > 0;
+			public bool HasClosures => closed.Count > 0 || falling.Count > 0;
 			public int Trips => trips.Count;
 
-			public int ClosureEnds(int region) => closed.GetValueOrDefault(region);
+			public int StampEnds(int region) => closed.GetValueOrDefault(region);
+			public int FallingEnds(int region) => falling.GetValueOrDefault(region);
+			public int ClosureEnds(int region) => Math.Max(StampEnds(region), FallingEnds(region));
+			public bool AllowsDock(int region, int now) => FallingEnds(region) <= now;
 			public bool TryTrip(uint truck, out Trip trip) => trips.TryGetValue(truck, out trip);
 
 			public bool Allows(uint truck, int region, int now)
 			{
+				if (!AllowsDock(region, now))
+					return false;
+
 				if (trips.TryGetValue(truck, out var permit) && permit.End > now && ClosureEnds(permit.Region) > now)
 					return region == permit.Region || ClosureEnds(region) <= now;
 
 				return ClosureEnds(region) <= now;
 			}
 
-			public bool SetClosure(int region, int end)
+			public bool SetClosure(int region, int end, bool falling = false)
 			{
+				var table = falling ? this.falling : closed;
 				if (end == 0)
-					return closed.Remove(region);
+					return table.Remove(region);
 
-				if (ClosureEnds(region) == end)
+				if (table.GetValueOrDefault(region) == end)
 					return false;
 
-				closed[region] = end;
+				table[region] = end;
 				nextClosureEnd = Math.Min(nextClosureEnd, end);
 				return true;
 			}
@@ -171,23 +193,29 @@ namespace OpenRA.Mods.CA.Traits
 			public bool EndTrip(uint truck, int region) =>
 				trips.TryGetValue(truck, out var trip) && trip.Region == region && trips.Remove(truck);
 
+			bool ExpireClosures(Dictionary<int, int> table, int now)
+			{
+				foreach (var (region, end) in table)
+					if (end <= now)
+						expired.Add(region);
+					else
+						nextClosureEnd = Math.Min(nextClosureEnd, end);
+
+				foreach (var region in expired)
+					table.Remove(region);
+				var changed = expired.Count > 0;
+				expired.Clear();
+				return changed;
+			}
+
 			public bool Expire(int now, out bool opened, Actor owner = null)
 			{
+				opened = false;
 				if (now >= nextClosureEnd)
 				{
 					nextClosureEnd = int.MaxValue;
-					foreach (var (region, end) in closed)
-						if (end <= now)
-							expired.Add(region);
-						else
-							nextClosureEnd = Math.Min(nextClosureEnd, end);
-
-					foreach (var region in expired)
-						closed.Remove(region);
+					opened = ExpireClosures(closed, now) | ExpireClosures(falling, now);
 				}
-
-				opened = expired.Count > 0;
-				expired.Clear();
 				var removeCount = 0;
 				uint firstTripToRemove = 0;
 				uint secondTripToRemove = 0;
@@ -229,6 +257,9 @@ namespace OpenRA.Mods.CA.Traits
 					hash ^= Mix(region, end, 1);
 				foreach (var (truck, trip) in trips)
 					hash ^= Mix(unchecked((int)truck), trip.Region, trip.End);
+
+				foreach (var (region, end) in falling)
+					hash ^= Mix(region, end, 2);
 
 				return hash;
 			}

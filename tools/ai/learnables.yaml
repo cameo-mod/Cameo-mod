@@ -2286,6 +2286,21 @@ learnables:
         sample_floor: 1 game
         switch: counter_mix_01a
         state: frozen_until_training_gate
+    ub.keep_types_pct:
+        rank: 632
+        name: Extra roll weight for unit types the bot already has or has upgrades for
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.KeepTypes01.cs:UnitBuilderBotModuleCA
+        knob: ub.keep_types_pct
+        bounds: min=100,max=150,safety_floor=100,unit=percent
+        prior: 120
+        feature_schema: U.keep_types
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: unit_keep_types_01
+        state: frozen_until_training_gate
     unit_effect.type:
         rank: 280
         name: "Unit effect centre per own unit type (knob unit_effect.<type>); prior 1000 permille, clamped 500..2000; DEV learn_all producer tools/ai/unit_effect_exposure.py, live directional, neutral without a provider"

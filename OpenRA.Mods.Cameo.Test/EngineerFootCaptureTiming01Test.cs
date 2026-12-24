@@ -1,0 +1,58 @@
+#region Copyright & License Information
+/**
+ * Copyright (c) The OpenRA Combined Arms Developers (see CREDITS).
+ * This file is part of OpenRA Combined Arms, which is free software.
+ * It is made available to you under the terms of the GNU General Public License
+ * as published by the Free Software Foundation, either version 3 of
+ * the License, or (at your option) any later version. For more information,
+ * see COPYING.
+ */
+#endregion
+
+using System;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+
+namespace OpenRA.Mods.Cameo.Test
+{
+	// ENGINEER-FOOT-CAPTURE-TIMING-01 (DEV only): the ENG-FOOT-JUDGED-01 line and its counter exist only in DEV builds and skip the first ten ticks.
+	[TestFixture]
+	public sealed class EngineerFootCaptureTiming01Test
+	{
+		const string Row = "mods/Cameo/Traits/BotModules/EngineerBotModule.FootCandidateCost01.cs";
+
+		static string[] Lines(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", file)).Replace("\r\n", "\n").Split('\n');
+
+		[Test]
+		public void JudgedLineAndCounterAreDevOnly()
+		{
+			var dev = false;
+			var hits = 0;
+			foreach (var line in Lines(Row))
+			{
+				var trimmed = line.Trim();
+				if (trimmed == "#if CAMEO_DEV_LOGGING")
+					dev = true;
+				else if (trimmed == "#else" || trimmed == "#endif")
+					dev = false;
+				else if (new[] { "ENG-FOOT-JUDGED-01", "footJudgedReuses", "footJudgedStart", "Stopwatch", "Log.Write" }.Any(w => line.Contains(w, StringComparison.Ordinal)))
+				{
+					hits++;
+					Assert.That(dev, Is.True, $"not DEV only: {trimmed}");
+				}
+			}
+
+			Assert.That(hits, Is.GreaterThan(3));
+		}
+
+		[Test]
+		public void LineSkipsTheFirstTenTicksAndNeedsTelemetry()
+		{
+			var lines = Lines(Row);
+			var at = Array.FindIndex(lines, l => l.Contains("ENG-FOOT-JUDGED-01 seat=", StringComparison.Ordinal));
+			Assert.That(at, Is.GreaterThan(0));
+			Assert.That(lines[at - 1].Trim(), Is.EqualTo("if (world.WorldTick > 10 && OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))"));
+		}
+	}
+}

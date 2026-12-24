@@ -2322,6 +2322,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// PERF-EXP-ENG-01: the cheap static test first (the actor type has a CaptureManager); the survivors below require one anyway, so the result is unchanged.
 			var options = world.Actors.Where(a => (!Info.PerfCapturePrefilter || a.Info.HasTraitInfo<CaptureManagerInfo>()) && Judge(a, out var judged) && judged == randPlayer);
 
+			// ENGINEER-FOOT-CAPTURE-COST-01 (row engineer_foot_capture_cost_01): the judged list of all capture-capable actors is kept for up to
+			// FootCandidateTicks and read per owner; the lazy query above is then never walked. Row off = the world is judged at every visit, as before.
+			if (FootCandidateCostOn)
+				options = FootJudgedOf(randPlayer);
+
 			var capturable = options
 				.Where(target =>
 				{
@@ -2583,6 +2588,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				claimsAhead = TeamBlackboard.ClaimsAheadOf(TeamBlackboard.CollectBroadcasts(player), player.InternalName);
 
 			return world.ActorsHavingTrait<CaptureManager>()
+				.Where(t => !DropScanCostOn || DropTypeListed(t))
 				.Where(t => Judge(t, out var judged)
 						&& Info.CapturableRelationships.HasRelationship(player.RelationshipWith(judged))
 						&& !EscortEligible(t, judged) && !TargetFull(t) && !Dormant(t)
@@ -2608,7 +2614,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			DropMark(DropPart.Scan);
 			var dropScanStart = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
-			var capturers = world.ActorsHavingTrait<Captures>()
+			// ENGINEER-DROP-SCAN-COST-01: Trigger A and the regular drop of one visit read the same crew and target list, as long as no try was made.
+			var dropScanCached = DropScanCostOn && dropScanCacheTick == world.WorldTick;
+			var capturers = dropScanCached ? dropScanCapturers : world.ActorsHavingTrait<Captures>()
 				.Where(a => a.Owner == player && capturingTypes.Contains(a.Info.Name.ToLowerInvariant())
 					&& a.TraitOrDefault<CaptureManager>() != null && Available(a, leases, false))
 				.OrderBy(a => a.ActorID)
@@ -2616,7 +2624,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (capturers.Count == 0)
 				return false;
 
-			var pool = DropTargets(capturers)
+			// ENGINEER-DROP-SCAN-COST-01 (row engineer_drop_scan_cost_01): after a Trigger A scan with no try, the next scans stop here, before the
+			// target list is built, until the window ends or a cheap sign changes: the free capturers or the transport supply. Never while a drop run
+			// is under way. A new or lost target and dormant, full and team-claim changes wait for the window.
+			var dropScanSign = default(EngineerDropScanMemo);
+			if (opportunity && DropScanCostOn)
+			{
+				dropScanSign = DropScanSign(capturers.Count, provider.TransportAvailabilityVersion);
+#if CAMEO_DEV_LOGGING
+				// ENGINEER-DROP-SCAN-TIMING-01 (DEV only): the same test, and one ENG-DROP-SCAN-SKIP-01 line when a skip ends.
+				if (DropScanHeldDev(dropScanMemo.Reopened(world.WorldTick, dropScanSign, DropRunActive())))
+					return false;
+#else
+				if (dropScanMemo.Holds(world.WorldTick, dropScanSign, DropRunActive()))
+					return false;
+#endif
+			}
+
+			var dropTargets = dropScanCached ? dropScanTargets : DropTargets(capturers);
+			if (DropScanCostOn)
+			{
+				dropScanCacheTick = world.WorldTick;
+				dropScanCapturers = capturers;
+				dropScanTargets = dropTargets;
+			}
+
+			var pool = dropTargets
 				.Where(t => opportunity || !StealthTargetGuarded(capturers[0], t))
 				.ToList();
 #if CAMEO_DEV_LOGGING
@@ -2626,7 +2659,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			DropMark(DropPart.Filter);
 #endif
 			if (pool.Count == 0)
+			{
+				// ENGINEER-DROP-SCAN-COST-01: nothing to capture is also a Trigger A scan without a try.
+				if (opportunity && DropScanCostOn)
+					dropScanMemo = dropScanSign;
+
 				return false;
+			}
+
+			var dropTriesMade = 0;
 
 			// Trigger A: a target whose area holds remembered defence, army or anti-air cannot qualify, so it must not use up one of the few tries.
 			var ranked = pool
@@ -2646,6 +2687,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var first in tries)
 			{
 				var crew = capturers.OrderBy(c => (c.CenterPosition - first.CenterPosition).LengthSquared).ThenBy(c => c.ActorID).ToList();
+
+				// ENGINEER-DROP-SCAN-COST-01: a try may move leases and missions, so nothing of this scan is kept.
+				dropTriesMade++;
+				dropScanCacheTick = -1;
+				dropScanMemo = default;
 #if CAMEO_DEV_LOGGING
 				DropMark(DropPart.Rest);
 				engDropTries++;
@@ -2674,6 +2720,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				DropMark(DropPart.Filter);
 #endif
 			}
+
+			// ENGINEER-DROP-SCAN-COST-01: a Trigger A scan that found nothing to try is remembered; see EngineerDropScanMemo.
+			if (opportunity && DropScanCostOn && dropTriesMade == 0)
+				dropScanMemo = dropScanSign;
 
 			return false;
 		}
@@ -3342,6 +3392,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			using var smartSpan = OpenRA.Mods.CA.Traits.SmartCost.Span("route_capture");
 #endif
 			RouteRefused = false;
+
+			// ENGINEER-NO-ROUTE-MEMORY-01 (row engineer_no_route_memory_01): the ranking gets "no route" without a search for a site whose route-retry wait still runs.
+			if (!sneakRear.HasValue && caller == "rank" && RankSearchHeld(target))
+				return null;
 
 			var tick = world.WorldTick;
 			var routes = SafeRouteCA.For(player);

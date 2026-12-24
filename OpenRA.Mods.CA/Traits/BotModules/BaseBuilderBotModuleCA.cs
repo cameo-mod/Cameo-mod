@@ -704,6 +704,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("PERF-BB-01 Lane A (row perf_bb_sweep_memo): the own-building gap buffer is built once per sweep and gap, and the placement advisor's legal-cell list once per tick and key, instead of on every placement search. Same cells, same picks, less time per READY visit. Gated by SwitchCondition. Off = every search rebuilds both.")]
 		public readonly bool PerfSweepMemo = false;
 
+		[Desc("PLACEMENT-SCAN-NARROW-01 (row placement_scan_narrow_01): the scan for legal building cells skips cells that cannot touch the base, and the support turret's first scan",
+			"stops at its weapon range. Same cells, same order, same picks, fewer tests. Gated by SwitchCondition. Off = every cell of the annulus is tested, as before.")]
+		public readonly bool PlacementScanNarrow = false;
+
 		[Desc("PERF-BB-01 Lane C (row perf_bb_one_scan_per_tick): at most one PlaceAnywhere step per manager per tick, and none in a tick with a classic placement search of the same queue; a deferred item resumes on its next visit. Off = every failed placement search runs its PlaceAnywhere step in the same tick, as before.")]
 		public readonly bool OneScanPerTick = false;
 
@@ -1872,6 +1876,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool PlaceAnywhereArmed => Info.PlaceAnywhere && switchesActive;
 		public bool PlaceGapArmed => Info.PlaceGap && switchesActive;
 		public bool PerfSweepMemoArmed => Info.PerfSweepMemo && switchesActive;
+		internal bool PlacementScanNarrowArmed => Info.PlacementScanNarrow && switchesActive;
 		public bool OneScanPerTickArmed => Info.OneScanPerTick && switchesActive;
 		internal bool PaceOn => Info.ReadySearchPace && OneScanPerTickArmed && ReadyWatchdogArmed;
 		public bool PlaceAnywhereFullDomainArmed => Info.PlaceAnywhereFullDomain && switchesActive;

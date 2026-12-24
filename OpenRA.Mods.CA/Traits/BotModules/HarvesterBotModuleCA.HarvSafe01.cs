@@ -196,6 +196,9 @@ namespace OpenRA.Mods.CA.Traits
 		// One retreat order for an own harvester, at most once per RetreatCooldownTicks for that harvester. True = ordered.
 		bool HarvSafeRetreat(IBot bot, Actor self, int now)
 		{
+			if (HarvWithdrawRouting(self))
+				return false;
+
 			if (!HarvSafeCA.RetreatDue(harvRetreatTick.TryGetValue(self.ActorID, out var last), last, now))
 				return false;
 

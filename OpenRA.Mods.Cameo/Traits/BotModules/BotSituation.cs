@@ -296,6 +296,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("BOT-WORLD-MODEL-01 step 4 (row team_visible_situation_scan): in fogged observation the snapshot hands BotFogMemory.Observe the enemies the team's one scan lists for this bot (the same actors BotFogMemory would accept, in the same order) instead of every actor of each enemy. Needs the team visible-enemy set (BotTeamObservation, armed); without it, or with fogged observation off, the old per-owner lists are used.")]
 		public readonly bool UseTeamVisibleSituationScan = false;
 
+		[Desc("MASTERAI-COST-01 (row masterai_cost_01): the fogged enemy profile reads the remembered table without sorting it by actor id (every figure is a sum, a count, ",
+			"a maximum or a minimum) and tests the pressure distance with PressureZone. Same profile, less work. Off = the old sort and square-root scan.")]
+		public readonly bool FastEnemyProfile = false;
+
 		[Desc("BOT-WORLD-MODEL-01 step 4 DEV check (compiled into DEV logging builds only): each rebuild compares the team list with the old list, per enemy, and logs a TEAM-VISIBLE MISMATCH line on a difference. Costs the old scan.")]
 		public readonly bool VerifyTeamVisibleSituationScan = false;
 
@@ -1683,11 +1687,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 			var ownArmy = ownCombat.Where(IsCombatUnit).Sum(Value);
 			emergencyOwnArmy = ownArmy;
+#if CAMEO_DEV_LOGGING
+			var ratioCost = OpenRA.Mods.CA.Traits.SmartCost.Span("combat_ratios");
+#endif
 			var combatRatios = CombatRatios(ownCombat, out var ownCombatProfiles, out var enemyArmyProfiles, out var enemyArmyCounts);
 
 			// CRAWL-FIX-E X1 (N1): the team pass (allied actors, one Predict) runs only while row crawl_parity_team is on for this bot; off = the legacy ratio, nothing extra is read.
 			var teamParity = CrawlParityTeam.OrLegacy(CrawlParityTeamWanted(), combatRatios.Army,
 				() => TeamCombatParity(ownCombat, actorsByOwner, ownCombatProfiles, enemyArmyProfiles, enemyArmyCounts));
+#if CAMEO_DEV_LOGGING
+			ratioCost.Dispose();
+#endif
 			var ownDefence = ownBuildings.Where(IsDefence).Sum(Value);
 			var ownHarvesters = ownActors.Count(a => a.Info.HasTraitInfo<HarvesterInfo>());
 			var ownRefineries = ownBuildings.Count(b => b.Info.HasTraitInfo<RefineryInfo>());
@@ -1761,7 +1771,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					var visibleHarvesters = fogMemory.Observe(enemy, observed, tick, frozenSnapshot);
 					if (fogMemory.EstimateOn)
 						fogMemory.AdvanceEstimate(enemy, tick, estimateOwn);
+#if CAMEO_DEV_LOGGING
+					var profileCost = OpenRA.Mods.CA.Traits.SmartCost.Span("enemy_profile");
+#endif
 					profile = BuildObservedProfile(enemy, fogMemory.Remembered(enemy), ownBuildings, tick);
+#if CAMEO_DEV_LOGGING
+					profileCost.Dispose();
+#endif
 					profile.HarvesterCount = visibleHarvesters;
 					// BWM step 5 slice 2: the team's one roll-up (a shallow copy: the bot stamps its failed sieges on copies of the regions it changes).
 					var teamRegions = fogMemory.TeamRegions(enemy, regions, tick);
@@ -2170,9 +2186,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// per snapshot, after ByEnemy is complete. Enemy inputs are the fog-gated region tables;
 			// own strength is real data. Zone resource cells come from the topology when the memory
 			// is zone-backed, else from the resource map's sites.
+#if CAMEO_DEV_LOGGING
+			var influenceCost = OpenRA.Mods.CA.Traits.SmartCost.Span("influence_layers");
+#endif
 			if (Info.UseInfluenceLayers)
 				influenceLayers.Refresh(regions, ownActors, zoneTopology,
 					player.PlayerActor.TraitsImplementing<ResourceMapBotModule>().FirstEnabledTraitOrDefault(), tick, this);
+#if CAMEO_DEV_LOGGING
+			influenceCost.Dispose();
+#endif
 
 			// UT-1 (AI_DEEP_RESEARCH.md §5.1): fold this snapshot into the bipolar posture
 			// axes. Every input is fog-honest — enemy figures are the remembered profile
@@ -2730,7 +2752,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				LastSeenTick = 0
 			};
 			var buildingLocations = new List<CPos>();
-			foreach (var actor in observed.OrderBy(a => a.ActorID))
+			var fast = Info.FastEnemyProfile;
+			var zone = fast ? new PressureZone(ownBuildings.Select(b => b.Location).ToArray(), Info.PressureRadius) : default;
+			var records = fast ? (IEnumerable<ObservedActor>)observed : observed.OrderBy(a => a.ActorID);
+			foreach (var actor in records)
 			{
 				if (actor.LastSeenTick > profile.LastSeenTick)
 					profile.LastSeenTick = actor.LastSeenTick;
@@ -2760,7 +2785,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 					if (actor.Cloaked)
 						profile.StealthShare += value;
-					if (ownBuildings.Any(b => (actor.Location - b.Location).Length <= Info.PressureRadius))
+					if (fast ? zone.Contains(actor.Location) : AnyOwnBuildingNear(ownBuildings, actor.Location))
 						profile.PressureValue += value;
 				}
 
@@ -2798,6 +2823,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 			return profile;
 		}
+
+		// The old distance test, in its own method so the loop above allocates no closure per record.
+		bool AnyOwnBuildingNear(Actor[] ownBuildings, CPos cell) =>
+			ownBuildings.Any(b => (cell - b.Location).Length <= Info.PressureRadius);
 
 #if CAMEO_DEV_LOGGING
 		int teamRegionLines;

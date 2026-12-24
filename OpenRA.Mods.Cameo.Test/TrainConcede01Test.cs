@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #if CAMEO_DEV_LOGGING
+using System.Collections.Generic;
 using NUnit.Framework;
 using OpenRA.Mods.Cameo.Traits;
+using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.Cameo.Test
 {
@@ -28,6 +30,21 @@ namespace OpenRA.Mods.Cameo.Test
 			var detail = TrainConcedeGate.Describe(2, 1, new TrainConcedeGate.Request(1700, 200));
 			Assert.That((detail.seat, detail.team, detail.tick, detail.since, detail.reason),
 				Is.EqualTo((2, 1, 1700, 200, "team_no_yard_mcv_production_refinery_weaker")));
+		}
+
+		[Test]
+		public void RecoveryTypesComeFromEveryMcvManager()
+		{
+			static McvExpansionManagerBotModuleInfo Info(string yaml) =>
+				FieldLoader.Load<McvExpansionManagerBotModuleInfo>(new MiniYaml("", MiniYaml.FromString(yaml, "test")));
+
+			var mod = Info("McvTypes: mcv\nConstructionYardTypes: fact\nMcvFactoryTypes: weap\n");
+			var pack = Info("McvTypes: usmcv\nConstructionMcvTypes: dozer\nConstructionYardTypes: uscmd\n");
+			var types = new HashSet<string>();
+			Assert.That(TrainConcedeGate.Recovery(new[] { mod, pack }, types), Is.True);
+			Assert.That(types, Is.EquivalentTo(new[] { "mcv", "fact", "weap", "usmcv", "dozer", "uscmd" }));
+			Assert.That(TrainConcedeGate.Recovery(new[] { Info("McvTypes: mcv\n") }, new HashSet<string>()), Is.False);
+			Assert.That(TrainConcedeGate.Recovery([], new HashSet<string>()), Is.False);
 		}
 
 		[TestCase(10, 10, false)]

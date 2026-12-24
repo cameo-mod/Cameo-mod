@@ -78,6 +78,8 @@ namespace OpenRA.Mods.CA.Traits
 			for (var i = 0; i < scans; i++)
 				HarvReturnRefreshStamp(bot, harvReturnStamps.Dequeue(), now);
 
+			searchedForResources |= HarvWithdrawTick(bot, now, searchedForResources);
+
 			if (harvReturnPending is { } pending)
 			{
 				var current = pending.Truck.CurrentActivity as FindAndDeliverResources;
@@ -175,7 +177,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 			}
 
-			var actual = harvReturnOrders.ClosureEnds(index);
+			var actual = harvReturnOrders.StampEnds(index);
 			var stillStamped = now < stamp.Until;
 			var sight = harvReturnSight.GetValueOrDefault(key);
 			if (!stillStamped && now >= sight.Next)
@@ -260,7 +262,7 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var (cell, type) in candidates)
 			{
 				var region = harvReturnOrders.RegionAt(cell);
-				if (region < 0 || !harv.Harvester.Info.Resources.Contains(type)
+				if (region < 0 || harvReturnOrders.FallingEnds(region) > now || !harv.Harvester.Info.Resources.Contains(type)
 					|| !claimLayer.CanClaimCell(actor, cell) || harvReturnFailed.GetValueOrDefault(new(source, locomotor, region)) > now
 					|| !pathfinder.PathMightExistForLocomotorBlockedByImmovable(locomotor, actor.Location, cell))
 					continue;

@@ -1568,6 +1568,7 @@ namespace OpenRA.Mods.Cameo.Traits
 					for (var i = 0; i < calls; i++)
 					{
 						using var smartVisit = t is SquadManagerBotModuleCA or UnitBuilderBotModuleCA or BotModules.EngineerBotModule or BotModules.MasterAiBotModule
+								or SupportPowerSliceBotModule
 							? SmartCost.Visit(player, issuer) : default;
 						var gcStart = GcStamp.Now();
 						var allocThreadStart = GC.GetAllocatedBytesForCurrentThread();

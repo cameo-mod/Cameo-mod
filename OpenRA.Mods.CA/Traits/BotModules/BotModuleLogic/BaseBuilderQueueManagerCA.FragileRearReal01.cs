@@ -134,6 +134,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		CPos? ChooseFragileRear(ActorInfo actor, Actor producer)
 		{
+#if CAMEO_DEV_LOGGING
+			using var bbPlace = BbPlaceScope.Open(baseBuilder.BbSpikeActive, BbPlacePart.FragileRear);
+#endif
 			var state = fragileRearStates.GetValue(fragileRearItem, _ => new FragileRearState(world.WorldTick));
 			var home = player.HomeLocation;
 			var legal = AdvisorLegalCells(actor, true, producer, home);

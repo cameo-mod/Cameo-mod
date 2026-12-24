@@ -216,6 +216,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Weight each remembered combat unit by its own sighting age for the counter roll.")]
 		public readonly bool CounterMix01B = false;
 
+		[Desc("Give the types the bot already has, or has paid upgrades for, a small learned extra roll weight. A better counter to a seen enemy never gets a smaller extra. Needs UnitRoll.")]
+		public readonly bool UnitKeepTypes = false;
+
 		[Desc("OUTMATCH-01 stage 1 (row outmatch_01; needs UnitRoll). The seat wants an army worth the enemy army it has SEEN x OutmatchExpectPermille x the tier's outmatch factor",
 			"(1000 + 50 (r + 1) per mille, Hard = 1.25), split over the living seats of its team. While it is short of that, the unit roll's counter strength grows (it builds what answers",
 			"the seen army) and the base builder keeps extra cash for units before S9/S10 buildings. Observation only: the input is this module's observed-enemy memory. Off = as before.")]
@@ -571,7 +574,8 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly bool McvTopUpSlot = false;
 
 		[Desc("YARD-RECOVERY-01 (row yard_first_01): with no construction yard and no MCV the rebuild runs before the harvester steps, and harvesters (while one lives), ",
-			"units and paid upgrades wait while the bank does not cover the MCV (at most 1500 ticks from the loss, again from its start, 3000 in all). Gated by SwitchCondition.")]
+			"units and paid upgrades wait while the bank does not cover the MCV (at most 1500 ticks from the loss, again from its start, 3000 in all). ",
+			"YARD-LOST-ONE-HARVESTER-01: until that MCV has started (3000 ticks from the loss at most), at most one harvester starts, and only with none alive and a refinery standing. Gated by SwitchCondition.")]
 		public readonly bool YardFirst = false;
 
 		[Desc("HARV-EARLY-SLOT-01 (row harv_topup_slot_01): a wanted harvester may take the top-up slot of a serial queue, before the expansion MCV and the unit roll, ",
@@ -4546,6 +4550,9 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var counterMixRead = counterMix ? ApplyCounterMix(queue, pool, roles, counterPcts, strength[UnitRoll.Counter]) : default;
+
+			if (KeepTypesOn)
+				ApplyKeepTypes(queue, pool, roles, biases, counterPcts, counterMixRead);
 
 			// R2 weights (floor, then the core lift) and R3 the one draw: the arbiter owns the order and the integer draw; the draw is this module's own RNG stream, exactly one Next call
 			rollLiftQueue = queue;

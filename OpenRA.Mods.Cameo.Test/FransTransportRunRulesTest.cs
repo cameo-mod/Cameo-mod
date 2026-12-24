@@ -241,6 +241,16 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void StartableCraftReusesOnlyItsOwnPotentialLookup()
+		{
+			var probe = Section(Frans(), "bool FindStartableCraft(", "List<CPos> PlanJourney(");
+			Assert.That(Count(probe, "byType ="), Is.EqualTo(1));
+			Assert.That(probe, Does.Contain("PotentialWithLookup(passengers[0], targets[0], landPathAvailable: true, reusableRoundTrip: false, out var existing, captureCommit: false, ref byType)"));
+			Assert.That(probe, Does.Contain("FindAvailableTransports(type, ref byType)"));
+			Assert.That(probe, Does.Contain("TryGetCachedOrPlanTransport(probe, transport, planningPass, out var plan) && ConstraintsAllow(probe, transport, plan)"));
+		}
+
+		[Test]
 		public void PotentialMissExpiresAndSupplyReopensImmediately()
 		{
 			var cell = new CPos(74, 85);

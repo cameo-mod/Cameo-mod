@@ -52,7 +52,10 @@ namespace OpenRA.Mods.CA.Traits
 			AccumulateSite(DevCheckClock.Now());
 			sitePart = part;
 			if (part == BbSitePart.Scan)
+			{
 				queueTimes[openQueue].SiteScans++;
+				PlaceScanStarted();
+			}
 
 			return true;
 		}
@@ -71,7 +74,10 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			ref var queue = ref queueTimes[openQueue];
 			if (sitePart == BbSitePart.Scan)
+			{
 				queue.SiteScanTicks += now - siteStart;
+				PlaceScanTime(now - siteStart, queue.SiteScans);
+			}
 			else if (sitePart == BbSitePart.Rank)
 				queue.SiteRankTicks += now - siteStart;
 

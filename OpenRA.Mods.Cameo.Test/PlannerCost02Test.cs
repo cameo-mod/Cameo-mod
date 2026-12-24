@@ -165,6 +165,29 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void FieldRanksRequireBothCoordinateListsAndANonemptyFootprint()
+		{
+			var memo = Activator.CreateInstance(MemoType);
+			var match = MemoType.GetMethod("MatchingRanks");
+			var anchors = new[] { new CPos(3, 3), new CPos(0, 0) };
+			var fields = Array.Empty<IReadOnlyCollection<CPos>>();
+			var tiles = new[] { new CPos(3, 4) };
+			object Ranks() => match.Invoke(memo, new object[] { anchors, tiles });
+			Assert.That(Ranks(), Is.Null);
+			var measured = Get(memo, 1, anchors, fields, tiles);
+			Assert.That(Ranks(), Is.SameAs(measured.Anchors));
+			Assert.That(measured.Anchors, Is.EqualTo(new[] { 1, 5 }));
+			Array.Reverse(anchors);
+			Assert.That(Ranks(), Is.Null);
+			Array.Reverse(anchors);
+			tiles[0] = new CPos(3, 3);
+			Assert.That(Ranks(), Is.Null);
+			tiles = Array.Empty<CPos>();
+			Get(memo, 1, anchors, fields, tiles);
+			Assert.That(Ranks(), Is.Null);
+		}
+
+		[Test]
 		public void TheClaimsForTheBaseBuilderUseTheMemoAndAPlannedYardDoesNot()
 		{
 			const string Memo = "var order = ClaimOrderCore(claimDistanceMemo, coverageVersion, anchors, anchorFieldIds, fieldCellsById, lastRefineryCells, lastBuildingTiles,";

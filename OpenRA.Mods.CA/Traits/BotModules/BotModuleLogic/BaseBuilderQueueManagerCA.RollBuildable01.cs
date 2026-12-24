@@ -35,6 +35,7 @@ namespace OpenRA.Mods.CA.Traits
 		void RollObserved(ProductionQueue queue, BaseBuildSnapshot s, BaseBuildPick pick)
 		{
 #if CAMEO_DEV_LOGGING
+			using var bbPlace = BbPlaceScope.Open(baseBuilder.BbSpikeActive, BbPlacePart.ObserverRoll);
 			if (s.CoreOnceWalked && baseBuilder.Info.BuildingFractions is { } listed)
 				foreach (var name in baseBuilder.TierRearProducerNames)
 					if (listed.TryGetValue(name, out var fraction) && BaseBuildPlanCA.LeftOutOfFirstCopies(s, name, fraction))

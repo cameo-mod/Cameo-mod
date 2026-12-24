@@ -45,7 +45,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			public int Considerations => decision.Considerations.Count;
 			public int Minimum => decision.MinimumAttractiveness;
-			public bool Legal(Actor candidate) => module.Legal(candidate, decision);
+			public bool Legal(Actor candidate) => module.Info.VisionMemo ? module.LegalOnce(candidate, decision) : module.Legal(candidate, decision);
 
 			public bool Affordable() =>
 				CashLedger.CanPayNow(CashLedger.Bank(module.playerResource), power.Info.Cost);
@@ -94,6 +94,9 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			public void QueryChunk(WPos pos, int index, bool frozen, int chunk, List<object> into)
 			{
+#if CAMEO_DEV_LOGGING
+				using var queryCost = OpenRA.Mods.CA.Traits.SmartCost.Span("sp_query");
+#endif
 				var m = module;
 				var world = m.world;
 				var radiusToUse = new WDist(decision.Considerations[index].CheckRadius.Length);
@@ -165,6 +168,11 @@ namespace OpenRA.Mods.Cameo.Traits
 				var a = (Actor)item;
 				if (resumed && (a.IsDead || !a.IsInWorld))
 					return 0;
+
+				// SUPPORT-POWER-VISION-MEMO-01: the engine's term without its visibility test (relation first, then types), then that test for a term
+				// that is not 0, asked once per actor per tick.
+				if (module.Info.VisionMemo && !decision.IgnoreVisibility)
+					return module.vision.Gate(a, consideration.GetAttractiveness(a, player.RelationshipWith(a.Owner), player, true));
 
 				return consideration.GetAttractiveness(a, player.RelationshipWith(a.Owner), player, decision.IgnoreVisibility);
 			}
@@ -245,10 +253,27 @@ namespace OpenRA.Mods.Cameo.Traits
 			}
 		}
 
+		// SUPPORT-POWER-VISION-MEMO-01: the visibility answers of the current tick (row support_power_vision_memo_01).
+		SupportPowerVisionMemo<Actor> vision;
+
+		// The terms of Legal, the cheap ones first, so an actor of the wrong side or type is never asked whether it is seen.
+		bool LegalOnce(Actor x, SupportPowerDecisionAS decision) =>
+			x.IsInWorld && !x.IsDead &&
+			decision.Against.HasRelationship(player.RelationshipWith(x.Owner)) &&
+			decision.Types.Overlaps(x.GetEnabledTargetTypes()) &&
+			(decision.IgnoreVisibility || vision.Viewable(x));
+
 		void QuotaTick(IBot bot, int now)
 		{
 			KnowBins();
 			work = Math.Max(1, Info.WorkPerTick);
+
+			// The answers hold for this tick only.
+			if (Info.VisionMemo)
+			{
+				vision ??= new SupportPowerVisionMemo<Actor>(a => a.IsTargetableBy(player.PlayerActor), a => a.CanBeViewedByPlayer(player));
+				vision.Clear();
+			}
 
 			// Each tick the next power goes first.
 			quotaOrder.Clear();
@@ -288,7 +313,13 @@ namespace OpenRA.Mods.Cameo.Traits
 				}
 
 				var run = scan.Run;
+#if CAMEO_DEV_LOGGING
+				var scanCost = OpenRA.Mods.CA.Traits.SmartCost.Span("sp_scan");
+#endif
 				run.Step(scan.World, ref work, now);
+#if CAMEO_DEV_LOGGING
+				scanCost.Dispose();
+#endif
 				if (!run.Done)
 					continue;
 

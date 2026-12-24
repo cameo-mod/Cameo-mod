@@ -300,6 +300,9 @@ namespace OpenRA.Mods.CA.Traits
 		// Step 0. Bank and in-flight counts are per producer (an earlier start of this sweep is already in them); the owned counts once per sweep.
 		BaseBuildSnapshot PipelineSnapshot(ProductionQueue queue, List<ActorInfo> buildable, ActorInfo power, IBotExpansionTargetProvider law)
 		{
+#if CAMEO_DEV_LOGGING
+			using var bbPlace = BbPlaceScope.Open(baseBuilder.BbSpikeActive, BbPlacePart.SnapshotValues);
+#endif
 			pipelineCurrentPower = power;
 			var b = baseBuilder.Info;
 			var now = world.WorldTick;
@@ -370,6 +373,9 @@ namespace OpenRA.Mods.CA.Traits
 				PassiveBehind = PassiveRankWaits(), // PASSIVE-RANK-01 (row passive_rank_01): S6 behind S8 in Surplus; false with the row off (read after the line above sampled the state)
 				RefineryLostFirst = RefineryLost(queue), // REF-LOSS-CANCEL-01: S1 offers no power plant while the last refinery is lost; false with the row off
 			};
+#if CAMEO_DEV_LOGGING
+			baseBuilder.BbSpikeActive?.PlaceMark(BbPlacePart.SnapshotRules);
+#endif
 			if (baseBuilder.CashReserveRemovalOn)
 			{
 				s.ProductionCashReserve = 0;
@@ -433,6 +439,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		void OpeningPowerMargin01Prepare(BaseBuildSnapshot snapshot)
 		{
+#if CAMEO_DEV_LOGGING
+			using var bbPlace = BbPlaceScope.Open(baseBuilder.BbSpikeActive, BbPlacePart.SnapshotPower);
+#endif
 			if (!baseBuilder.OpeningPowerMargin01Armed || snapshot.DefenceQueue || baseBuilder.OpeningPowerMargin01Finished)
 				return;
 
@@ -867,6 +876,9 @@ namespace OpenRA.Mods.CA.Traits
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
 		void SkipsObserved(List<ActorInfo> buildable, BaseBuildSnapshot s, BaseBuildPick pick)
 		{
+#if CAMEO_DEV_LOGGING
+			using var bbPlace = BbPlaceScope.Open(baseBuilder.BbSpikeActive, BbPlacePart.ObserverSkips);
+#endif
 			if (PickObservers.Length == 0 || s.Fractions == null)
 				return;
 
@@ -957,6 +969,7 @@ namespace OpenRA.Mods.CA.Traits
 		void DecideObserved(BaseBuildSnapshot s, BaseBuildPick pick)
 		{
 #if CAMEO_DEV_LOGGING
+			using var bbPlace = BbPlaceScope.Open(baseBuilder.BbSpikeActive, BbPlacePart.ObserverDecide);
 			if (s.Refusals == null || PickObservers.Length == 0)
 				return;
 

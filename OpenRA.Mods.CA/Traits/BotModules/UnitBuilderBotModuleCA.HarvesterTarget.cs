@@ -45,9 +45,7 @@ namespace OpenRA.Mods.CA.Traits
 		int harvesterModuleLookTick = -1;
 		int harvestersLive, harvestersQueued, harvesterTarget, harvesterCap;
 		int harvesterPlainQuota; // HARV-FIRST-MONEY-01: 2 per plain refinery plus the full quota of each spawner refinery
-#if CAMEO_DEV_LOGGING
 		int harvesterRefineries;
-#endif
 
 		// Per harvester type: the queued count we believe in (queue count plus starts the queue has not shown yet) and the tick of its last start. A refresh keeps the cached count while a start
 		// younger than HarvesterOrderLatencyTicks is not in the queue yet, so a late outgoing order cannot be forgotten and the cap holds (Sol FIX of HARV-01).
@@ -103,9 +101,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			// the target is the yaml per-refinery number (code default 2; the generic bot sets 4 with cap 5, the USER's value rule of 12-06/12-07), not the harvester module's own HarvestersPerRefinery (3 on generic)
-#if CAMEO_DEV_LOGGING
 			harvesterRefineries = refineries;
-#endif
 			harvesterTarget = HarvesterTarget.Target(refineries, Info.HarvesterTargetPerRefinery);
 			harvesterCap = HarvesterTarget.Cap(refineries, Info.HarvesterTargetPerRefinery, Info.HarvesterCapSlackPerRefinery);
 
@@ -156,6 +152,9 @@ namespace OpenRA.Mods.CA.Traits
 			if (!RefreshHarvesterCounts() || !harvesterModule.Info.HarvesterTypes.Contains(name))
 				return false;
 
+			// YARD-LOST-ONE-HARVESTER-01: before the MCV of a lost yard at most one harvester, on every start path that asks this guard. Asked first: it may count again.
+			var yardLost = YardLostHarvesterWaits();
+
 			var over = HarvesterPlan.OverCap(harvestersLive, harvestersQueued, harvesterCap);
 			if (harvesterByValue)
 				over = HarvesterValueMet();
@@ -163,6 +162,8 @@ namespace OpenRA.Mods.CA.Traits
 			// MCV-ONLY-FACTORY-01: the slot a held expansion MCV leaves is for armed vehicles, so no harvester above the learned value norm meanwhile (below the norm nothing changes).
 			if (harvesterByValue)
 				over |= McvOnlyFactoryCA.HarvesterWaits(McvOnlyFactoryHolding, harvesterValue.Live, harvesterQueuedValue, harvesterValue.Norm);
+
+			over |= yardLost;
 
 			HarvesterObserved(HarvesterPlan.SiteCap, harvesterCap, HarvesterPlan.CapVerdict(over));
 			return over;
@@ -224,6 +225,13 @@ namespace OpenRA.Mods.CA.Traits
 			if (harvestersLive > 0 && YardCashHold())
 			{
 				HarvValueRow("yard_cash_hold", null);
+				return;
+			}
+
+			// YARD-LOST-ONE-HARVESTER-01: also when the bank covers the MCV, and when no harvester lives, no second one starts before it.
+			if (YardLostHarvesterWaits())
+			{
+				HarvValueRow("yard_lost_one", null);
 				return;
 			}
 

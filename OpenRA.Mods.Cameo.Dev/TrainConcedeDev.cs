@@ -45,14 +45,9 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			foreach (var p in seats)
 			{
-				var info = p.PlayerActor.Info.TraitInfoOrDefault<McvExpansionManagerBotModuleInfo>();
-				if (info == null || info.McvTypes.Count == 0 || info.ConstructionYardTypes.Count == 0)
+				// A content pack can add its own MCV manager next to the mod one, so read every instance.
+				if (!TrainConcedeGate.Recovery(p.PlayerActor.Info.TraitInfos<McvExpansionManagerBotModuleInfo>(), result.recovery))
 					return null;
-
-				result.recovery.UnionWith(info.McvTypes);
-				result.recovery.UnionWith(info.ConstructionMcvTypes);
-				result.recovery.UnionWith(info.ConstructionYardTypes);
-				result.recovery.UnionWith(info.McvFactoryTypes);
 			}
 
 			foreach (var a in w.Actors)

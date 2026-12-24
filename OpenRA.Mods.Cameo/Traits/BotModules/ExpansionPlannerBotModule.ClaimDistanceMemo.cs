@@ -71,6 +71,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return distances;
 			}
 
+			// REF_PUMP_COST_01: only the anchor and building coordinates determine these distances.
+			// An empty footprint ranks as zero in FieldOrder, not the memo's missing-distance sentinel.
+			public IReadOnlyList<int> MatchingRanks(IReadOnlyList<CPos> anchorCells, IReadOnlyList<CPos> tiles) =>
+				anchors != null && tiles.Count > 0 && anchors.SequenceEqual(anchorCells) && footprint.SequenceEqual(tiles)
+					? distances.Anchors : null;
+
 			bool SameFields(IReadOnlyList<IReadOnlyCollection<CPos>> current)
 			{
 				if (fields.Length != current.Count)
