@@ -50,3 +50,5 @@ usa_colonelburton_bot,usa_colonelburton,1500 / 24000,1500 / 24000,1500 / 24000,1
 usa_humvee_bot1,usa_humvee,700 / 28800,700 / 28800,470 / 35000,700 / 28800,470 / 35000,fixed here,damage factor 1 becomes 1.2
 usa_humvee_bot2,usa_humvee,700 / 28800,700 / 28800,470 / 35000,700 / 28800,470 / 35000,fixed here,damage factor 1 becomes 1.2
 usa_mobileconstructionvehicle_bot,usa_mobileconstructionvehicle,3000 / 25000,3000 / 25000,3000 / 25000,3000 / 25000,3000 / 25000,original unchanged,
+usa_firebase_e1,usa_firebase,1300 / 120000,1000 / 120000,670 / 127000,870 / 169000,870 / 127000,takes the original's,"only bots build it, with soldiers inside: the price keeps today's proportion, health and damage factor are the original's"
+usa_firebase_e3,usa_firebase,1600 / 120000,1000 / 120000,670 / 127000,1070 / 169000,1070 / 127000,takes the original's,"only bots build it, with soldiers inside: the price keeps today's proportion, health and damage factor are the original's"

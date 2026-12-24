@@ -45,8 +45,8 @@ gla_toxinnetwork	Toxin Network	gla	defense (group formula)	800	120000						501	5
 gla_tunnelnetwork	Tunnel Network	gla	defense (group formula)	800	120000						536	540	121000	1.008	
 usa_emppatriot	EMP Patriot	usa	defense (group formula)	900	120000						1752	1350	91000	0.755	price moves at most 1.5 times; the rest went into health and damage
 usa_firebase	Firebase	usa	defense (group formula)	1000	120000						635	670	127000	1.059	
-usa_firebase_e1	Firebase (4x Ranger)	usa	defense (group formula)	1300	120000						635	870	169000	1.404	price moves at most 1.5 times; the rest went into health and damage
-usa_firebase_e3	Firebase (3x Ranger, 1x Missile Defender)	usa	defense (group formula)	1600	120000						635	1070	211000	1.756	price moves at most 1.5 times; the rest went into health and damage
+usa_firebase_e1	Firebase (4x Ranger)	usa	defense (group formula)	1300	120000						635	870	127000	1.059	health and damage of the Fire Base it is a copy of; the price keeps today's proportion for the soldiers inside
+usa_firebase_e3	Firebase (3x Ranger, 1x Missile Defender)	usa	defense (group formula)	1600	120000						635	1070	127000	1.059	health and damage of the Fire Base it is a copy of; the price keeps today's proportion for the soldiers inside
 usa_lazrpatriotdefensesystem	Patriot Battery	usa	defense (group formula)	1000	120000						1318	1320	120000	1.001	
 usa_patriotdefensesystem	Patriot Missile System	usa	defense (group formula)	1000	120000						1771	1500	100000	0.836	price moves at most 1.5 times; the rest went into health and damage
 usa_strategycenter	Strategy Center	usa	defense (group formula)	2500								2500	180000	1	not in the group fight: unarmed, or its weapons have no table entry, or it cannot reach its opponent

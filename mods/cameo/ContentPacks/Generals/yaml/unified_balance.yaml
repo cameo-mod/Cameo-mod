@@ -378,16 +378,16 @@ usa_firebase_e1:
 	Valued:
 		Cost: 870
 	GeneralsHealth:
-		HP: 169000
+		HP: 127000
 	ChangesHealth@baserepair:
-		Step: 169
+		Step: 127
 usa_firebase_e3:
 	Valued:
 		Cost: 1070
 	GeneralsHealth:
-		HP: 211000
+		HP: 127000
 	ChangesHealth@baserepair:
-		Step: 211
+		Step: 127
 usa_halo_comingsoon:
 	GeneralsHealth:
 		HP: 14400

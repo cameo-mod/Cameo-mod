@@ -3765,7 +3765,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
-     "v": "169000"
+     "v": "127000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -4089,7 +4089,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
-     "v": "211000"
+     "v": "127000"
     },
     "integrity_pct": {
      "src": "inherited",

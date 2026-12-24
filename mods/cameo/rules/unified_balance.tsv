@@ -4768,8 +4768,8 @@ U	usa_crusadertank	Heavy	Vehicle	Tank	40	Tank	1035000
 U	usa_crusadertank_husk	Heavy	Vehicle	Tank	40	Tank	1035000
 U	usa_emppatriot	Heavy	Building	Defence	40	Defence	755000
 U	usa_firebase	Heavy	Building	Defence	40	Defence	1059000
-U	usa_firebase_e1	Heavy	Building	Defence	40	Defence	1404000
-U	usa_firebase_e3	Heavy	Building	Defence	40	Defence	1756000
+U	usa_firebase_e1	Heavy	Building	Defence	40	Defence	1059000
+U	usa_firebase_e3	Heavy	Building	Defence	40	Defence	1059000
 U	usa_hellfiredrone	Scout	Aircraft	Economy and support	10	Economy and support	1000000
 U	usa_humvee	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1200000
 U	usa_humvee_husk	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1200000
@@ -4983,7 +4983,7 @@ W	china_overlordcannonnuclear	Tank	742000	Explosive	Cannon	Tank
 W	china_ra2kirovbomb_genwh	Strike aircraft	772489	Explosive	Artillery	Strike aircraft
 W	china_tankhunterbomb_gen	Rocket infantry	982000	Explosive	Cannon	Rocket infantry
 W	china_tankhuntermissile	Rocket infantry	581000	Armor piercing	Missile	Rocket infantry
-W	china_tankhunteroverlord	Strike aircraft	537559	Explosive	Cannon	Strike aircraft
+W	china_tankhunteroverlord	Strike aircraft	419808	Armor piercing	Missile	Rocket infantry
 W	generals_gen_mediumradiationfieldweapon	Artillery	989000	Explosive	Cannon	Artillery
 W	generals_gen_mediumradiationfieldweapon	Structure	968163	Explosive	Cannon	Defence
 W	generals_gen_smallradiationfieldweapon	Tank	982548	Explosive	Cannon	Tank
@@ -5246,8 +5246,8 @@ W	usa_missileaurora	Strike aircraft	1160000	Explosive	Cannon	Strike aircraft
 W	usa_missileaurora2	Strike aircraft	1160000	Explosive	Cannon	Strike aircraft
 W	usa_missiledefenderaa_gen	Rocket infantry	967000	Armor piercing	Missile	Rocket infantry
 W	usa_missiledefenderag	Rocket infantry	987000	Armor piercing	Missile	Rocket infantry
-W	usa_missiledefendergarrisoned	Defence	953000	Explosive	Cannon	Defence
-W	usa_missiledefendergarrisoned	Light combat vehicle	952000	Explosive	Cannon	Light combat vehicle
+W	usa_missiledefendergarrisoned	Defence	949397	Armor piercing	Missile	Rocket infantry
+W	usa_missiledefendergarrisoned	Light combat vehicle	837843	Armor piercing	Missile	Rocket infantry
 W	usa_missiledefenderstructure	Rocket infantry	611000	Armor piercing	Missile	Rocket infantry
 W	usa_missilestealth	Strike aircraft	933000	Armor piercing	Missile	Strike aircraft
 W	usa_motherbomb	Economy and support	970302	Explosive	Cannon	Economy and support
@@ -5262,8 +5262,8 @@ W	usa_ra2miragegun_genwh	Light combat vehicle	718239	Armor piercing	Cannon	Light
 W	usa_ra2radbeamweapon_genwh	Light combat vehicle	748667	Chemical	Spray	Light combat vehicle
 W	usa_rangerflashbang	Line infantry	890687	Explosive	Cannon	Line infantry
 W	usa_rangermg	Line infantry	543000	Small arms	Bullet	Line infantry
-W	usa_rangermggarrison	Defence	538000	Explosive	Cannon	Defence
-W	usa_rangermggarrison	Light combat vehicle	539000	Explosive	Cannon	Light combat vehicle
+W	usa_rangermggarrison	Defence	608632	Small arms	Bullet	Line infantry
+W	usa_rangermggarrison	Light combat vehicle	537118	Small arms	Bullet	Line infantry
 W	usa_raptormissile_aa	Capital	896000	Armor piercing	Missile	Capital
 W	usa_raptormissile_aa	Fighter	869000	Armor piercing	Missile	Fighter
 W	usa_raptormissileag	Capital	1009000	Armor piercing	Missile	Capital
