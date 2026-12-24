@@ -9,6 +9,8 @@ sys.path.insert(0, str(ROOT / 'tools/balance'))
 import extract_stats
 from weapon_name_map_checks import REVIEWED_ARMYMEN_CONSUMERS
 from owned_weapon_wrappers import IDENTITY_WRAPPERS, is_reviewed_owner_wrapper
+from unified_balance_view import WithoutUnifiedBalance
+from reviewed_weapon_history import restore_asian_diplomacy_token
 
 
 def digest(obj):
@@ -19,7 +21,7 @@ class SharedOwnerWrapperTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.before = json.loads((ROOT / 'tools/tests/fixtures/shared_owner_wrappers_20260910_build2_l3.json').read_text())
-        cls.rules = Ruleset(ROOT)
+        cls.rules = WithoutUnifiedBalance(ROOT)
         cls.reverse = {new: old for route in cls.before['routes'].values() for old, new in route.items()}
 
     def test_fifty_seven_wrappers_pin_shared_roots_and_materialized_bodies(self):
@@ -96,7 +98,7 @@ class SharedOwnerWrapperTests(unittest.TestCase):
                 weapons = {c.get('Weapon') for c in node.children}
                 self.assertTrue(set(route.values()) <= weapons, actor)
                 self.assertFalse(set(route) & weapons, actor)
-                payload = node_to_obj(node)
+                payload = restore_asian_diplomacy_token(self, node_to_obj(node))
                 if actor in replacements:
                     # fd6ea6b7b: reverse the exact declared successor, never an arbitrary value.
                     self.assertEqual(payload.pop('ReplacedInQueue'), {'Actors': replacements[actor]})
@@ -109,7 +111,7 @@ class SharedOwnerWrapperTests(unittest.TestCase):
                 self.assertEqual(digest(restore(payload, self.reverse)), self.before['all_actor_hashes'][actor], actor)
 
     def test_legacy_map_alias_is_exactly_unchanged(self):
-        self.assertEqual(digest(node_to_obj(self.rules.resolve('E3'))),
+        self.assertEqual(digest(restore_asian_diplomacy_token(self, node_to_obj(self.rules.resolve('E3')))),
                          '2cdff8a0db848f0242eaf51c34b456399f3d54d0d728bb338c75f7a9346d0993')
         weapons = {c.get('Weapon') for c in self.rules.resolve('E3').children_named('Armament')}
         self.assertEqual(weapons, {'Rockets', 'RocketsAMT'})

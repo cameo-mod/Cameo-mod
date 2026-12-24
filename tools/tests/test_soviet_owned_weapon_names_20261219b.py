@@ -13,6 +13,8 @@ from dump_resolved import node_to_obj
 from safe_rename import load_map
 from owned_weapon_history import restore_chained_identity_fields
 from reviewed_weapon_history import OwnedCheckpointView, restore_owned_checkpoint_actor
+from unified_balance_view import WithoutUnifiedBalance
+from reviewed_weapon_history import restore_asian_diplomacy_token
 
 MAP = ROOT / 'tools/rename/rename_map_ra1_soviets_owned_weapons_20260910.yaml'
 FIXTURE = ROOT / 'tools/tests/fixtures/soviet_owned_weapons_baseline_20260910.json'
@@ -25,7 +27,7 @@ class OwnedWeaponNames(unittest.TestCase):
         if assets:
             raise AssertionError('This migration must not rename assets')
         cls.before = json.loads(FIXTURE.read_text(encoding='utf-8'))
-        cls.rules = miniyaml.Ruleset(ROOT)
+        cls.rules = WithoutUnifiedBalance(ROOT)
 
     def test_inventory_is_exact_and_destinations_do_not_collide(self):
         self.assertEqual(len(self.names), 13)
@@ -64,7 +66,7 @@ class OwnedWeaponNames(unittest.TestCase):
                     # the stat-panel list. Validate each current value, then
                     # reverse only those exact changes before the unchanged
                     # checkpoint helper checks its complete historical hash.
-                    obj = node_to_obj(self.rules.resolve(actor))
+                    obj = restore_asian_diplomacy_token(self, node_to_obj(self.rules.resolve(actor)))
                     self.assertNotIn('FirepowerMultiplier@ThermobaricRockets', obj)
                     obj['FirepowerMultiplier@ThermobaricRockets'] = {
                         'RequiresCondition': 'ra1_soviets_upgrade_thermobaricrockets', 'Modifier': '110'}
