@@ -1,0 +1,52 @@
+copy,original,today,original_today,original_new,copy_in_802,copy_new,status,note
+china_avenger,usa_avenger,2000 / 60000,2000 / 36000,2000 / 36000,2000 / 60000,2000 / 60000,original unchanged,"differs today on purpose (2000 / 60000 against 2000 / 36000), keeps that proportion"
+china_battleship,usa_battleship,4000 / 120000,4000 / 120000,4000 / 120000,4000 / 120000,4000 / 120000,original unchanged,
+china_bunker_e1,china_bunker,800 / 120000,600 / 120000,600 / 120000,800 / 120000,800 / 120000,original unchanged,"differs today on purpose (800 / 120000 against 600 / 120000), keeps that proportion"
+china_bunker_e2,china_bunker,800 / 120000,600 / 120000,600 / 120000,800 / 120000,800 / 120000,original unchanged,"differs today on purpose (800 / 120000 against 600 / 120000), keeps that proportion"
+china_bunker_e3,china_bunker,800 / 120000,600 / 120000,600 / 120000,800 / 120000,800 / 120000,original unchanged,"differs today on purpose (800 / 120000 against 600 / 120000), keeps that proportion"
+china_coldfusionreactor,usa_coldfusionreactor,800 / 96000,800 / 96000,530 / 96000,800 / 96000,530 / 96000,fixed here,
+china_colonelburton,usa_colonelburton,1500 / 24000,1500 / 24000,1500 / 24000,1500 / 24000,1500 / 24000,original unchanged,
+china_combatcycle,gla_combatcycle,400 / 12000,400 / 12000,270 / 25000,400 / 12000,270 / 25000,fixed here,
+china_fortifiedbunker_e2,china_fortifiedbunker,700 / 120000,700 / 120000,700 / 120000,700 / 120000,700 / 120000,original unchanged,
+china_jarmenkell,gla_jarmenkell,1500 / 24000,1500 / 24000,1500 / 24000,1500 / 24000,1500 / 24000,original unchanged,
+china_leangairfield,china_airfield,1000 / 180000,1000 / 180000,1500 / 180000,1000 / 180000,1500 / 180000,fixed here,
+china_leangangrymob,gla_angrymob,2000 / 100,2000 / 100,2000 / 100,2000 / 100,2000 / 100,original unchanged,
+china_leangbarracks,china_barracks,500 / 120000,500 / 120000,750 / 120000,500 / 120000,750 / 120000,fixed here,
+china_leangblacklotus,china_blacklotus,1500 / 24000,1500 / 24000,1500 / 24000,1500 / 24000,1500 / 24000,original unchanged,
+china_leangbunker,china_bunker,600 / 120000,600 / 120000,600 / 120000,600 / 120000,600 / 120000,original unchanged,
+china_leangcombatcycleterror,gla_combatcycle_terror,500 / 12000,500 / 12000,330 / 29000,500 / 12000,330 / 29000,fixed here,damage factor 1 becomes 2.444
+china_leangdragontank,china_dragontank,800 / 33600,800 / 33600,1200 / 31000,800 / 33600,1200 / 31000,fixed here,damage factor 1 becomes 0.915
+china_leanggattlingcannon,china_gattlingcannon,1200 / 120000,1200 / 120000,800 / 210000,1200 / 120000,800 / 210000,fixed here,damage factor 1 becomes 1.751
+china_leanggattlingtank,china_gattlingtank,800 / 36000,800 / 36000,530 / 55000,800 / 36000,530 / 55000,fixed here,damage factor 1 becomes 1.518
+china_leanghacker,china_hacker,625 / 12000,625 / 12000,625 / 12000,625 / 12000,625 / 12000,original unchanged,
+china_leanghelix,china_helix,1500 / 36000,1500 / 36000,1000 / 47000,1500 / 36000,1000 / 47000,fixed here,damage factor 1 becomes 1.312
+china_leangmig,china_mig,1200 / 19200,1200 / 19200,1170 / 19000,1200 / 19200,1170 / 19000,fixed here,
+china_leangnuclearsilo,china_nuclearsilo,5000 / 480000,5000 / 480000,5000 / 480000,5000 / 480000,5000 / 480000,original unchanged,
+china_leangoverlordtank,china_overlordtank,2000 / 132000,2000 / 132000,1350 / 136000,2000 / 132000,1350 / 136000,fixed here,damage factor 1 becomes 1.028
+china_leangpatriot,usa_patriotdefensesystem,1000 / 120000,1000 / 120000,1500 / 100000,1000 / 120000,1500 / 100000,fixed here,damage factor 1 becomes 0.836
+china_leangranger,usa_ranger,225 / 21600,225 / 21600,150 / 26000,225 / 21600,150 / 26000,fixed here,damage factor 1 becomes 1.187
+china_leangraptor,usa_raptor,1400 / 19200,1400 / 19200,2100 / 19000,1400 / 19200,2100 / 19000,fixed here,damage factor 1 becomes 0.983
+china_leangsentrydrone,usa_sentrydrone,800 / 36000,800 / 36000,800 / 36000,800 / 36000,800 / 36000,original unchanged,
+china_leangspeakertower,china_speakertower,500 / 36000,500 / 36000,500 / 36000,500 / 36000,500 / 36000,original unchanged,
+china_leangsupplycenter,china_supplycenter,1500 / 240000,1500 / 240000,1000 / 240000,1500 / 240000,1000 / 240000,fixed here,
+china_leangsupplytruck,china_supplytruck,600 / 36000,600 / 36000,400 / 36000,600 / 36000,400 / 36000,fixed here,
+china_leangtankhunter,china_tankhunter,300 / 12000,300 / 12000,360 / 11000,300 / 12000,360 / 11000,fixed here,damage factor 1 becomes 0.948
+china_leangtunnelnetwork,gla_tunnelnetwork,800 / 120000,800 / 120000,540 / 121000,800 / 120000,540 / 121000,fixed here,damage factor 1 becomes 1.008
+china_leangweaponsfactory,china_weaponsfactory,2000 / 240000,2000 / 240000,2670 / 240000,2000 / 240000,2670 / 240000,fixed here,
+china_mobileconstructionvehicle_bot,china_mobileconstructionvehicle,3000 / 25000,3000 / 25000,3000 / 25000,3000 / 25000,3000 / 25000,original unchanged,
+china_mobileconstructionvehicleboss_bot,china_mobileconstructionvehicleboss,3000 / 25000,3000 / 25000,3000 / 25000,3000 / 25000,3000 / 25000,original unchanged,
+china_paladintank,usa_paladintank,1100 / 60000,1100 / 60000,1160 / 59000,1100 / 60000,1160 / 59000,fixed here,damage factor 1 becomes 0.987
+china_particlecannon,usa_particlecannon,5000 / 480000,5000 / 480000,5000 / 480000,5000 / 480000,5000 / 480000,original unchanged,
+china_pathfinder,usa_pathfinder,600 / 14400,600 / 14400,400 / 20000,600 / 14400,400 / 20000,fixed here,damage factor 1 becomes 1.384
+china_ranger,usa_ranger,225 / 21600,225 / 21600,150 / 26000,225 / 21600,150 / 26000,fixed here,
+china_rocketbuggy,gla_rocketbuggy,900 / 14400,900 / 14400,600 / 31000,900 / 14400,600 / 31000,fixed here,damage factor 1 becomes 2.17
+china_scudstorm,gla_scudstorm,5000 / 480000,5000 / 480000,5000 / 480000,5000 / 480000,5000 / 480000,original unchanged,
+china_tomahawk,usa_tomahawk,1200 / 21600,1200 / 21600,800 / 30000,1200 / 21600,800 / 30000,fixed here,damage factor 1 becomes 1.409
+china_tunnelnetwork,gla_tunnelnetwork,800 / 120000,800 / 120000,540 / 121000,800 / 120000,540 / 121000,fixed here,
+gla_mobileconstructionvehicle_bot,gla_mobileconstructionvehicle,3000 / 25000,3000 / 25000,3000 / 25000,3000 / 25000,3000 / 25000,original unchanged,
+gla_sneakattacktunnel,gla_tunnelnetwork,800 / 120000,800 / 120000,540 / 121000,800 / 120000,540 / 121000,fixed here,has weapons of its own
+gla_sneakattacktunnelstart,gla_sneakattacktunnel,800 / 120000,800 / 120000,800 / 120000,800 / 120000,800 / 120000,original unchanged,
+usa_colonelburton_bot,usa_colonelburton,1500 / 24000,1500 / 24000,1500 / 24000,1500 / 24000,1500 / 24000,original unchanged,has weapons of its own
+usa_humvee_bot1,usa_humvee,700 / 28800,700 / 28800,470 / 35000,700 / 28800,470 / 35000,fixed here,damage factor 1 becomes 1.2
+usa_humvee_bot2,usa_humvee,700 / 28800,700 / 28800,470 / 35000,700 / 28800,470 / 35000,fixed here,damage factor 1 becomes 1.2
+usa_mobileconstructionvehicle_bot,usa_mobileconstructionvehicle,3000 / 25000,3000 / 25000,3000 / 25000,3000 / 25000,3000 / 25000,original unchanged,

@@ -4614,24 +4614,13 @@ U	china_leangangrymob	Light	Infantry	Line infantry	20	Line infantry	1000000
 U	china_leangbarracks	Light	Building	Structure	20	Structure	1000000
 U	china_leangblacklotus	Light	Infantry	Hero	20	Hero	1000000
 U	china_leangbunker	Heavy	Building	Structure	40	Structure	1000000
-U	china_leangcombatcycleterror	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1000000
-U	china_leangdragontank	Medium	Vehicle	Tank	30	Tank	1000000
-U	china_leanggattlingcannon	Heavy	Building	Defence	40	Defence	1000000
-U	china_leanggattlingtank	Medium	Vehicle	Anti-air	30	Anti-air	1000000
 U	china_leanghacker	Light	Infantry	Economy and support	20	Economy and support	1000000
-U	china_leanghelix	Light	Aircraft	Strike aircraft	20	Strike aircraft	1000000
 U	china_leangmig	Light	Aircraft	Strike aircraft	20	Strike aircraft	1000000
 U	china_leangnuclearsilo	Heavy	Building	Structure	40	Structure	1000000
-U	china_leangoverlordtank	Heavy	Vehicle	Tank	40	Tank	1000000
-U	china_leangpatriot	Heavy	Building	Defence	40	Defence	1000000
-U	china_leangranger	Light	Infantry	Line infantry	20	Line infantry	1000000
-U	china_leangraptor	Light	Aircraft	Fighter	20	Fighter	1000000
 U	china_leangsentrydrone	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1000000
 U	china_leangspeakertower	Heavy	Building	Structure	40	Structure	1000000
 U	china_leangsupplycenter	Heavy	Building	Structure	40	Structure	1000000
 U	china_leangsupplytruck	Light	Vehicle	Economy and support	20	Economy and support	1000000
-U	china_leangtankhunter	Light	Infantry	Rocket infantry	20	Rocket infantry	1000000
-U	china_leangtunnelnetwork	Heavy	Building	Defence	40	Defence	1000000
 U	china_leangweaponsfactory	Light	Building	Structure	20	Structure	1000000
 U	china_listeningoutpost	Heavy	Vehicle	Light combat vehicle	40	Light combat vehicle	1000000
 U	china_listeningoutpost_husk	Heavy	Vehicle	Light combat vehicle	40	Light combat vehicle	1000000
@@ -4652,12 +4641,9 @@ U	china_nukecannon	Heavy	Vehicle	Artillery	40	Artillery	917000
 U	china_nukecannon_husk	Heavy	Vehicle	Artillery	40	Artillery	917000
 U	china_overlordtank	Heavy	Vehicle	Tank	40	Tank	1028000
 U	china_overlordtank_husk	Heavy	Vehicle	Tank	40	Tank	1023000
-U	china_paladintank	Heavy	Vehicle	Tank	40	Tank	1000000
 U	china_particlecannon	Heavy	Building	Structure	40	Structure	1000000
-U	china_pathfinder	Light	Infantry	Sniper	20	Sniper	1000000
 U	china_propagandacenter	Light	Building	Structure	20	Structure	1000000
 U	china_redguard	Light	Infantry	Line infantry	20	Line infantry	1254000
-U	china_rocketbuggy	Light	Vehicle	Artillery	20	Artillery	1000000
 U	china_scudstorm	Heavy	Building	Defence	40	Defence	1000000
 U	china_speakertower	Heavy	Building	Structure	40	Structure	1000000
 U	china_supplycenter	Heavy	Building	Structure	40	Structure	1000000
@@ -4665,7 +4651,6 @@ U	china_supplytruck	Light	Vehicle	Economy and support	20	Economy and support	100
 U	china_supplytruck_husk	Light	Vehicle	Economy and support	20	Economy and support	1000000
 U	china_tacticalnukemig	Light	Aircraft	Strike aircraft	20	Strike aircraft	1302000
 U	china_tankhunter	Light	Infantry	Rocket infantry	20	Rocket infantry	948000
-U	china_tomahawk	Heavy	Vehicle	Artillery	40	Artillery	1000000
 U	china_troopcrawler	Medium	Vehicle	Economy and support	30	Economy and support	1000000
 U	china_troopcrawler_husk	Medium	Vehicle	Light combat vehicle	30	Light combat vehicle	1000000
 U	china_weaponsfactory	Light	Building	Structure	20	Structure	1000000
@@ -4787,8 +4772,6 @@ U	usa_firebase_e1	Heavy	Building	Defence	40	Defence	1404000
 U	usa_firebase_e3	Heavy	Building	Defence	40	Defence	1756000
 U	usa_hellfiredrone	Scout	Aircraft	Economy and support	10	Economy and support	1000000
 U	usa_humvee	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1200000
-U	usa_humvee_bot1	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1000000
-U	usa_humvee_bot2	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1000000
 U	usa_humvee_husk	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1200000
 U	usa_jetb3	Scout	Aircraft	Economy and support	10	Economy and support	1000000
 U	usa_jetb3_husk	Scout	Aircraft	Economy and support	10	Economy and support	1000000
@@ -5297,3 +5280,38 @@ W	usalazrpatriotassistaa	Defence	1167000	Explosive	Cannon	Defence
 W	usalazrpatriotassistag	Defence	1061000	Explosive	Cannon	Defence
 W	usapatriotassistaa	Defence	1167000	Explosive	Cannon	Defence
 W	usapatriotassistag	Defence	1061000	Explosive	Cannon	Defence
+U	china_badger_husk	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	china_combatcycle	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	2054000
+U	china_jetmignapalmstriker	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	china_leangcombatcycleterror	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	2444000
+U	china_leangdragontank	Medium	Vehicle	Tank	30	Tank	915000
+U	china_leanggattlingcannon	Heavy	Building	Defence	40	Defence	1751000
+U	china_leanggattlingtank	Medium	Vehicle	Anti-air	30	Anti-air	1518000
+U	china_leanghelix	Light	Aircraft	Strike aircraft	20	Strike aircraft	1312000
+U	china_leangoverlordtank	Heavy	Vehicle	Tank	40	Tank	1028000
+U	china_leangpatriot	Heavy	Building	Defence	40	Defence	836000
+U	china_leangranger	Light	Infantry	Line infantry	20	Line infantry	1187000
+U	china_leangraptor	Light	Aircraft	Fighter	20	Fighter	983000
+U	china_leangtankhunter	Light	Infantry	Rocket infantry	20	Rocket infantry	948000
+U	china_leangtunnelnetwork	Heavy	Building	Defence	40	Defence	1008000
+U	china_neutronmine	Scout	Vehicle	Economy and support	10	Economy and support	1000000
+U	china_paladintank	Heavy	Vehicle	Tank	40	Tank	987000
+U	china_pathfinder	Light	Infantry	Sniper	20	Sniper	1384000
+U	china_ranger	Light	Infantry	Line infantry	20	Line infantry	1187000
+U	china_rocketbuggy	Light	Vehicle	Artillery	20	Artillery	2170000
+U	china_tomahawk	Heavy	Vehicle	Artillery	40	Artillery	1409000
+U	china_tunnelnetwork	Heavy	Building	Defence	40	Defence	1008000
+U	gla_cargoplane_paradrop	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_b52bomber_b52	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_biohazardtech	Light	Infantry	Line infantry	20	Line infantry	1187000
+U	usa_cargoplane_carpet	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_humvee_bot1	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1200000
+U	usa_humvee_bot2	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1200000
+U	usa_jetb52	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+W	chflame	Economy and support	735684	Fire	Spray	Economy and support
+W	china_badger	Economy and support	758039	Explosive	Bomb	Economy and support
+W	china_infernocannonc	Economy and support	692641	Fire	Spray	Economy and support
+W	china_neutronmineexplosive	Economy and support	979623	Explosive	Cannon	Economy and support
+W	generalscarpetbombusa1223	Economy and support	975180	Explosive	Cannon	Economy and support
+U	china_clustermine_1223	Scout	Vehicle	Structure	10	Structure	1000000
+W	generalsclustermineblast1223	Structure	987206	Explosive	Cannon	Defence

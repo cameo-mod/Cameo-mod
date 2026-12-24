@@ -20,12 +20,14 @@ china_battlemastertank:
 		HpPerStep: 5556
 china_coldfusionreactor:
 	Valued:
-		Cost: 800
+		Cost: 530
 china_combatcycle:
 	Valued:
-		Cost: 400
+		Cost: 270
 	GeneralsHealth:
-		HP: 12000
+		HP: 25000
+	Repairable:
+		HpPerStep: 2779
 china_dragontank:
 	Valued:
 		Cost: 1200
@@ -73,65 +75,69 @@ china_kingraptor:
 		HP: 10000
 china_leangairfield:
 	Valued:
-		Cost: 1000
+		Cost: 1500
 china_leangbarracks:
 	Valued:
-		Cost: 500
+		Cost: 750
 china_leangcombatcycleterror:
 	Valued:
-		Cost: 500
+		Cost: 330
 	GeneralsHealth:
-		HP: 12000
+		HP: 29000
 	Repairable:
-		HpPerStep: 1334
+		HpPerStep: 3224
 china_leanghelix:
-	Valued:
-		Cost: 1500
-china_leangmig:
-	Valued:
-		Cost: 1200
-	GeneralsHealth:
-		HP: 19200
-china_leangoverlordtank:
-	Valued:
-		Cost: 2000
-	GeneralsHealth:
-		HP: 132000
-	ChangesHealth:
-		Step: 55
-	Repairable:
-		HpPerStep: 14667
-china_leangpatriot:
 	Valued:
 		Cost: 1000
 	GeneralsHealth:
-		HP: 120000
+		HP: 47000
+china_leangmig:
+	Valued:
+		Cost: 1170
+	GeneralsHealth:
+		HP: 19000
+china_leangoverlordtank:
+	Valued:
+		Cost: 1350
+	GeneralsHealth:
+		HP: 136000
+	ChangesHealth:
+		Step: 57
+	Repairable:
+		HpPerStep: 15111
+china_leangpatriot:
+	Valued:
+		Cost: 1500
+	GeneralsHealth:
+		HP: 100000
 	ChangesHealth@baserepair:
-		Step: 120
+		Step: 100
 china_leangranger:
 	Valued:
-		Cost: 225
+		Cost: 150
 	GeneralsHealth:
-		HP: 21600
+		HP: 26000
 china_leangraptor:
 	Valued:
-		Cost: 1400
+		Cost: 2100
 	GeneralsHealth:
-		HP: 19200
+		HP: 19000
 china_leangsupplytruck:
 	Valued:
-		Cost: 600
+		Cost: 400
 china_leangtankhunter:
 	Valued:
-		Cost: 300
+		Cost: 360
+	GeneralsHealth:
+		HP: 11000
 china_leangtunnelnetwork:
 	Valued:
-		Cost: 800
+		Cost: 540
 	GeneralsHealth:
-		HP: 120000
+		HP: 121000
 china_leangweaponsfactory:
 	Valued:
-		Cost: 2000
+		Cost: 2670
 china_mig:
 	Valued:
 		Cost: 1170
@@ -176,10 +182,14 @@ china_overlordtank:
 		HpPerStep: 15111
 china_pathfinder:
 	Valued:
-		Cost: 600
+		Cost: 400
+	GeneralsHealth:
+		HP: 20000
 china_ranger:
 	Valued:
-		Cost: 225
+		Cost: 150
+	GeneralsHealth:
+		HP: 26000
 china_redguard:
 	Valued:
 		Cost: 200
@@ -187,7 +197,11 @@ china_redguard:
 		HP: 18000
 china_rocketbuggy:
 	Valued:
-		Cost: 900
+		Cost: 600
+	GeneralsHealth:
+		HP: 31000
+	Repairable:
+		HpPerStep: 3444
 china_supplycenter:
 	Valued:
 		Cost: 1000
@@ -206,7 +220,9 @@ china_tankhunter:
 		HP: 11000
 china_tunnelnetwork:
 	Valued:
-		Cost: 800
+		Cost: 540
+	GeneralsHealth:
+		HP: 121000
 china_weaponsfactory:
 	Valued:
 		Cost: 2670
@@ -279,9 +295,9 @@ gla_scorpiontank:
 		HpPerStep: 6223
 gla_sneakattacktunnel:
 	Valued:
-		Cost: 800
+		Cost: 540
 	GeneralsHealth:
-		HP: 120000
+		HP: 121000
 gla_sneakattacktunnelstart:
 	Valued:
 		Cost: 800
@@ -384,10 +400,18 @@ usa_humvee:
 		HpPerStep: 3889
 usa_humvee_bot1:
 	Valued:
-		Cost: 700
+		Cost: 470
+	GeneralsHealth:
+		HP: 35000
+	Repairable:
+		HpPerStep: 3889
 usa_humvee_bot2:
 	Valued:
-		Cost: 700
+		Cost: 470
+	GeneralsHealth:
+		HP: 35000
+	Repairable:
+		HpPerStep: 3889
 usa_kingraptor:
 	Valued:
 		Cost: 1650
@@ -467,4 +491,44 @@ usa_warfactory:
 		Cost: 2670
 china_paladintank:
 	ChangesHealth:
-		Step: 40
+		Step: 39
+	Valued:
+		Cost: 1160
+	GeneralsHealth:
+		HP: 59000
+	Repairable:
+		HpPerStep: 6556
+
+china_leangdragontank:
+	Valued:
+		Cost: 1200
+	GeneralsHealth:
+		HP: 31000
+	Repairable:
+		HpPerStep: 3445
+
+china_leanggattlingcannon:
+	Valued:
+		Cost: 800
+	GeneralsHealth:
+		HP: 210000
+
+china_leanggattlingtank:
+	Valued:
+		Cost: 530
+	GeneralsHealth:
+		HP: 55000
+	Repairable:
+		HpPerStep: 6111
+
+china_leangsupplycenter:
+	Valued:
+		Cost: 1000
+
+china_tomahawk:
+	Valued:
+		Cost: 800
+	GeneralsHealth:
+		HP: 30000
+	Repairable:
+		HpPerStep: 3333

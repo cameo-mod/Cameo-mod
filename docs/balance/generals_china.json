@@ -1175,7 +1175,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
-     "v": "1500"
+     "v": "1000"
     },
     "design": {
      "class_anchor": null,
@@ -1185,8 +1185,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/aircraft.yaml#GeneralsHealth.HP",
-     "v": "36000"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "47000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1672,7 +1672,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
-     "v": "800"
+     "v": "530"
     },
     "design": {
      "class_anchor": null,
@@ -1962,7 +1962,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
-     "v": "1000"
+     "v": "1500"
     },
     "design": {
      "class_anchor": null,
@@ -2025,7 +2025,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
-     "v": "500"
+     "v": "750"
     },
     "design": {
      "class_anchor": null,
@@ -2187,8 +2187,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/buildings.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "1000"
     },
     "design": {
      "class_anchor": null,
@@ -2243,7 +2243,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
-     "v": "2000"
+     "v": "2670"
     },
     "design": {
      "class_anchor": null,
@@ -3487,8 +3487,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#Valued.Cost",
-     "v": "1200"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "800"
     },
     "design": {
      "class_anchor": null,
@@ -3498,8 +3498,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#GeneralsHealth.HP",
-     "v": "120000"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "210000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3569,7 +3569,7 @@
     "buildable": false,
     "cost": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
-     "v": "800"
+     "v": "540"
     },
     "design": {
      "class_anchor": null,
@@ -3579,8 +3579,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/defenses.yaml#GeneralsHealth.HP",
-     "v": "120000"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "121000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5227,7 +5227,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
-     "v": "300"
+     "v": "360"
     },
     "design": {
      "class_anchor": null,
@@ -5237,8 +5237,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/infantry.yaml#GeneralsHealth.HP",
-     "v": "12000"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "11000"
     },
     "name": "actor_china_tankhunter.name",
     "prerequisites": [
@@ -5454,7 +5454,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
-     "v": "600"
+     "v": "400"
     },
     "design": {
      "class_anchor": null,
@@ -5464,8 +5464,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/infantry.yaml#GeneralsHealth.HP",
-     "v": "14400"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "20000"
     },
     "name": "actor_usa_pathfinder.name",
     "prerequisites": [
@@ -5600,7 +5600,7 @@
     "buildable": false,
     "cost": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
-     "v": "225"
+     "v": "150"
     },
     "design": {
      "class_anchor": null,
@@ -5610,8 +5610,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/infantry.yaml#GeneralsHealth.HP",
-     "v": "21600"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "26000"
     },
     "name": "actor_usa_ranger.name",
     "prerequisites": [
@@ -8571,7 +8571,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
-     "v": "400"
+     "v": "270"
     },
     "design": {
      "class_anchor": null,
@@ -8582,7 +8582,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
-     "v": "12000"
+     "v": "25000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8597,8 +8597,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
-     "v": "1334"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "2779"
     },
     "resolved_firepower_modifiers": [],
     "shield_flat": {
@@ -10064,8 +10064,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Valued.Cost",
-     "v": "800"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "1200"
     },
     "design": {
      "class_anchor": null,
@@ -10075,8 +10075,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
-     "v": "33600"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "31000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -10091,8 +10091,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
-     "v": "3734"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "3445"
     },
     "resolved_firepower_modifiers": [],
     "shield_flat": {
@@ -10179,8 +10179,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Valued.Cost",
-     "v": "800"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "530"
     },
     "design": {
      "class_anchor": null,
@@ -10190,8 +10190,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
-     "v": "36000"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "55000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -10206,8 +10206,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
-     "v": "4000"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "6111"
     },
     "resolved_firepower_modifiers": [],
     "shield_flat": {
@@ -10247,7 +10247,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
-     "v": "600"
+     "v": "400"
     },
     "design": {
      "class_anchor": null,
@@ -11506,8 +11506,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1100"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "1160"
     },
     "design": {
      "class_anchor": null,
@@ -11517,8 +11517,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
-     "v": "60000"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "59000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -11535,13 +11535,13 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
-     "v": "6667"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "6556"
     },
     "resolved_firepower_modifiers": [],
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#ChangesHealth.Step",
-     "v": "40"
+     "v": "39"
     },
     "shield_flat": {
      "src": "inherited",
@@ -11739,7 +11739,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
-     "v": "900"
+     "v": "600"
     },
     "design": {
      "class_anchor": null,
@@ -11749,8 +11749,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
-     "v": "14400"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "31000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -11766,8 +11766,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
-     "v": "1600"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "3444"
     },
     "resolved_firepower_modifiers": [],
     "shield_flat": {
@@ -11909,8 +11909,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1200"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
+     "v": "800"
     },
     "design": {
      "class_anchor": null,
@@ -11920,8 +11920,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/Generals/China/yaml/vehicles.yaml#GeneralsHealth.HP",
-     "v": "21600"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
+     "v": "30000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -11937,8 +11937,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
-     "v": "2400"
+     "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "3333"
     },
     "resolved_firepower_modifiers": [],
     "shield_flat": {

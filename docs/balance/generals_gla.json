@@ -3832,7 +3832,7 @@
     "buildable": false,
     "cost": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#Valued.Cost",
-     "v": "800"
+     "v": "540"
     },
     "design": {
      "class_anchor": null,
@@ -3843,7 +3843,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/Generals/yaml/unified_balance.yaml#GeneralsHealth.HP",
-     "v": "120000"
+     "v": "121000"
     },
     "integrity_pct": {
      "src": "inherited",
