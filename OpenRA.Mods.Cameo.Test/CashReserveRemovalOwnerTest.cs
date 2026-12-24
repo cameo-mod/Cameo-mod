@@ -26,7 +26,13 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		const BindingFlags Instance = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-		static FieldInfo Field<T>(string name) => typeof(T).GetField(name, Instance);
+		static FieldInfo Field<T>(string name)
+		{
+			// World's settable members are auto-properties (LEAK_CUT_01), so fall back to the backing field.
+			var field = typeof(T).GetField(name, Instance) ?? typeof(T).GetField($"<{name}>k__BackingField", Instance);
+			Assert.That(field, Is.Not.Null, $"{typeof(T).Name}.{name}");
+			return field;
+		}
 
 		static void Mount<T>(T target, string name, object value) => Field<T>(name).SetValue(target, value);
 
