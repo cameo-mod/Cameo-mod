@@ -47,15 +47,19 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		JointOff,
 		ValueBelowMin,
 		AllInRecall,
+		HitAndRunEnd,
+
+		/// <summary>Hit-and-run completed its withdrawal and will plan the next approach.</summary>
+		WithdrawalDone,
 	}
 
 	/// <summary>
-	/// The raid's small recon-safety state machine (design 01 D4, delta 02 section 3): four working phases and the terminal Released, driven by nine events. Not a port of Fransbot's 633-line class: the risk memory is the existing threat
+	/// The raid's small recon-safety state machine (design 01 D4, delta 02 section 3): four working phases and the terminal Released, driven by raid events. Not a port of Fransbot's 633-line class: the risk memory is the existing threat
 	/// providers and the scout memory, and a released raid goes back to the normal harass states.
 	/// </summary>
 	public static class RaidRecon
 	{
-		public static bool IsRelease(RaidEvent ev) => ev is RaidEvent.AssignmentLost or RaidEvent.JointOff or RaidEvent.ValueBelowMin or RaidEvent.AllInRecall;
+		public static bool IsRelease(RaidEvent ev) => ev is RaidEvent.AssignmentLost or RaidEvent.JointOff or RaidEvent.ValueBelowMin or RaidEvent.AllInRecall or RaidEvent.HitAndRunEnd;
 
 		/// <summary>The next phase. Released is terminal; a release event ends the raid from any phase; an event that does not apply to the phase changes nothing.</summary>
 		public static RaidPhase Next(RaidPhase phase, RaidEvent ev)
@@ -75,6 +79,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					return phase == RaidPhase.LostRecon ? RaidPhase.Released : phase;
 				case RaidEvent.Incident:
 					return phase is RaidPhase.Travel or RaidPhase.Strike or RaidPhase.LostRecon ? RaidPhase.Retreat : phase;
+				case RaidEvent.WithdrawalDone:
+					return phase is RaidPhase.Travel or RaidPhase.Strike or RaidPhase.LostRecon ? RaidPhase.Travel : phase;
 				case RaidEvent.RetreatDone:
 					return phase == RaidPhase.Retreat ? RaidPhase.Released : phase;
 				default:

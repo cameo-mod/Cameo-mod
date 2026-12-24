@@ -20,6 +20,8 @@ gla_upgrade_capturebuilding:
 # CAPTURE-UPGRADES end
 
 gla_mobileconstructionvehicle:
+	BotRoles:
+		Roles: mcv
 	Inherits: ^generals_effects_vehicle
 	Inherits@selection: ^SelectableSupportUnit
 	Inherits@mcv: ^MCV
@@ -76,6 +78,8 @@ gla_mobileconstructionvehicle:
 		Prerequisite: mmgla
 
 gla_mobileconstructionvehicle_bot:
+	BotRoles:
+		Roles: mcv
 	Inherits: gla_mobileconstructionvehicle
 	Buildable:
 		BuildPaletteOrder: 200

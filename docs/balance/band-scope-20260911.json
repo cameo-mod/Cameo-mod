@@ -1253,7 +1253,7 @@
       "inactive_variant_limitations": []
     },
     {
-      "actor": "ra1_soviets_v1rockettruck",
+      "actor": "ra1_soviets_katyusha",
       "class": "artillery",
       "source_ledger": "redalert_soviets.json",
       "class_source": "explicit",
@@ -5186,10 +5186,10 @@
         ]
       }
     ],
-    "ra1_soviets_v1rockettruck": [
+    "ra1_soviets_katyusha": [
       {
         "slot": "Armament",
-        "weapon": "ra1_soviets_v1rockettruck_v1rockets",
+        "weapon": "ra1_soviets_katyusha_v1rockets",
         "requires": "!ra1_soviets_upgrade_scorchedearth",
         "baseline_eligible": true,
         "domain_selected": true,
@@ -5200,7 +5200,7 @@
       },
       {
         "slot": "Armament@Upgrade",
-        "weapon": "ra1_soviets_v1rockettruck_v1rocketsthermobaric",
+        "weapon": "ra1_soviets_katyusha_v1rocketsthermobaric",
         "requires": "ra1_soviets_upgrade_scorchedearth",
         "baseline_eligible": false,
         "domain_selected": false,

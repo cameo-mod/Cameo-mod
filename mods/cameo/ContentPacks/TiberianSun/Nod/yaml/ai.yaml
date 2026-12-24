@@ -64,6 +64,7 @@ Player:
 			ts_nod_stealthgenerator: 1
 			ts_nod_navalyard: 1
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			ts_nod_mobileconstructionvehicle: 5000
 		UnitIntervals:

@@ -122,5 +122,30 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(AblationSpec.RegistryIds(), Does.Contain(AblationIds.BbNoCancel));
 			Assert.That(new BaseBuilderBotModuleCAInfo().BbNoCancel, Is.False);
 		}
+
+		// PROTOSS-STALL-FIX-01 review (F2): the refinery whole-area cancel lives in the partial file, so it is pinned there.
+		// Site 7 keeps the guard the manager gives it (the caller's MayCancel) and carries a trace line.
+		[Test]
+		public void TheRefineryWholeAreaCancelIsSiteSevenInThePartialBehindItsGuard()
+		{
+			var qm = Source(Dir + "BaseBuilderQueueManagerCA.cs");
+			var partial = Source(Dir + "BaseBuilderQueueManagerCA.RefineryReady.cs");
+
+			Assert.That(Count(partial, "Order.CancelProduction("), Is.EqualTo(1), "one order site in the refinery partial (site 7)");
+			Assert.That(partial, Does.Contain("baseBuilder.TraceNoCancel(NoCancelRowOn, \"CANCEL-UNPLACEABLE\", 7, currentBuilding.Item, queue.Actor);"));
+			Assert.That(qm, Does.Contain("if (NoCancelGatesCA.MayCancel(NoCancelRowOn, currentBuilding.Done, true))\n\t\t\t\t{\n\t\t\t\t\tRefineryExitLog(\"whole_area_cancel\""), "site 7 guard in the manager");
+			Assert.That(qm, Does.Contain("RefineryCancelRefund(bot, queue, currentBuilding);"));
+		}
+
+		// PROTOSS-STALL-FIX-01 review (F1): a refinery cancelled for no cell is banned like site 5, and the pick reads the ban.
+		[Test]
+		public void TheRefineryRebuyIsBannedAfterACancelAndThePickReadsTheBan()
+		{
+			var qm = Source(Dir + "BaseBuilderQueueManagerCA.cs");
+			var partial = Source(Dir + "BaseBuilderQueueManagerCA.RefineryReady.cs");
+
+			Assert.That(partial, Does.Contain("if (NoSpaceBanOn)\n\t\t\t\tnoSpaceBan[currentBuilding.Item] = (world.WorldTick + baseBuilder.Info.NoSpaceBanTicks,"), "the cancel sets the ban");
+			Assert.That(qm, Does.Contain("if (baseBuilder.Info.RefineryTypes.Contains(actor.Name) && NoSpaceBanned(actor.Name))"), "the pick reads the ban");
+		}
 	}
 }

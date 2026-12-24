@@ -26,7 +26,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// CA F2p2 (2bad89a77): AttackMove instead of Move, so the squad fights on the way home.
 			var orderName = squad.SquadManager.Info.UseUpstreamStateTweaks ? "AttackMove" : "Move";
 			foreach (var a in squad.Units)
-				squad.Bot.QueueOrder(new Order(orderName, a.Actor, Target.FromCell(squad.World, loc), false));
+				SquadOrderDoor.Issue(squad.Bot, new Order(orderName, a.Actor, Target.FromCell(squad.World, loc), false));
 		}
 
 		// DESIGN 19.12: a ground squad that falls back or goes idle returns to the staging point nearest to it (the front, with the
@@ -77,7 +77,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		{
 			var set = SquadOrderDedup.EmitSet(owner.OrderMemory, owner.SquadManager.Info.UseSquadOrderDedup, members, key, terminal);
 			if (set != null)
-				owner.Bot.QueueOrder(new Order(orderName, null, target, queued, groupedActors: set));
+				SquadOrderDoor.Issue(owner.Bot, new Order(orderName, null, target, queued, groupedActors: set));
 		}
 
 		protected static bool BusyAttack(Actor a)
@@ -100,6 +100,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			return false;
 		}
+
+		internal static Target PursuitRelease(bool refused, WPos current, Target stateTarget) =>
+			refused ? Target.FromPos(current) : stateTarget;
 
 		static readonly TargetPrioAssignReason[] TargetPrioPasses = [TargetPrioAssignReason.Finisher, TargetPrioAssignReason.KillSet, TargetPrioAssignReason.Partial, TargetPrioAssignReason.Secondary];
 
@@ -130,6 +133,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 					if (micro != null && micro(member, target))
 					{
+						manager.TpCancelMember(owner, member);
 						st.Ordered.Remove(member);
 						owner.OrderMemory.Remove(member);
 						handled.Add(member);
@@ -139,19 +143,37 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					st.Ordered.TryGetValue(member, out var previous);
 					if (previous == target && BusyAttack(member))
 					{
+#if CAMEO_DEV_LOGGING
+						st.Cycling?.Record(member, target, previous);
+#endif
 						handled.Add(member);
 						continue;
 					}
 
 					if (!manager.TryConsumeMicroActions())
+					{
+						manager.TpCancelMember(owner, member);
+#if CAMEO_DEV_LOGGING
+						if (st.Cycling != null && st.Cycling.MaskedTarget(member.ActorID, out _))
+							st.Cycling.Deferred++;
+#endif
 						continue;
+					}
 
-					owner.Bot.QueueOrder(new Order("Attack", member, Target.FromActor(target), false));
+					var attack = new Order("Attack", member, Target.FromActor(target), false);
+					manager.TpStage(st, member, attack);
+#if CAMEO_DEV_LOGGING
+					manager.PursuitIssue(st, member, target, reason);
+#endif
+					SquadOrderDoor.Issue(owner.Bot, attack);
 					owner.OrderMemory.Remove(member);
 					if (previous != target)
 						manager.TpLogAssign(member, target, reason);
 
 					st.Ordered[member] = target;
+#if CAMEO_DEV_LOGGING
+					st.Cycling?.Record(member, target, previous);
+#endif
 					manager.TpFirstAssign(st, target);
 					handled.Add(member);
 				}
@@ -160,22 +182,43 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			// A member this module put on a target that the new plan leaves free stops shooting it (no overkill) and gets the state's order back.
 			foreach (var member in st.Released)
 			{
-				owner.Bot.QueueOrder(new Order(releaseOrder, member, releaseTarget, false));
+				manager.TpCancelMember(owner, member);
+				var destination = st.GuardPursuit
+					? PursuitRelease(st.UnsafeRelease?.Contains(member) == true, member.CenterPosition, releaseTarget)
+					: releaseTarget;
+				if (st.Cycling != null && st.Cycling.Release(member.ActorID, out var withdrawn))
+				{
+					// Keep the state's AttackMove, but never send it back after the refused actor.
+					if (releaseTarget.Actor?.ActorID == withdrawn)
+						destination = Target.FromPos(member.CenterPosition);
+#if CAMEO_DEV_LOGGING
+					st.Cycling.Releases++;
+#endif
+				}
+
+				SquadOrderDoor.Issue(owner.Bot, new Order(releaseOrder, member, destination, false));
 				owner.OrderMemory.Remove(member);
 				handled.Add(member);
 			}
 
+#if CAMEO_DEV_LOGGING
+			manager.CyclingSummary(st.Cycling);
+#endif
 			return handled;
 		}
 
 		protected static (bool IsFiring, bool TryAttacking) IsAttackingAndTryAttack(Actor a)
 		{
-			if (a.IsIdle)
+			return AttackStatus(a, a.CurrentActivity);
+		}
+
+		protected static (bool IsFiring, bool TryAttacking) AttackStatus(Actor a, Activity activity)
+		{
+			if (activity == null)
 				return (false, false);
 
 			var isFiring = false;
 			var tryAttacking = false;
-			var activity = a.CurrentActivity;
 			var type = activity.ActivityType;
 
 			var arms = a.TraitsImplementing<Armament>();
@@ -265,22 +308,38 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			var squadUnit = squad.Units[0].Actor;
 			var units = NearbyCombatantsCA.Scan(squad, squadUnit.CenterPosition);
-			var enemyAroundUnit = NearbyCombatantsCA.Combatants(squad, units);
-			if (enemyAroundUnit.Count == 0)
-				return false;
+			var fogHonest = squad.SquadManager.FogNavyDefenceOn;
+			var observed = units.Count;
+			int combatants;
+			if (fogHonest)
+				(observed, combatants) = NearbyCombatantsCA.ObservedCounts(
+					units, squad,
+					static (unit, owner) => unit.Owner == owner.Bot.Player || unit.CanBeViewedByPlayer(owner.Bot.Player),
+					static (unit, owner) => owner.SquadManager.IsPreferredEnemyUnit(unit) && unit.Info.HasTraitInfo<AttackBaseInfo>());
+			else
+				combatants = NearbyCombatantsCA.Combatants(squad, units).Count;
 
-			var panic = (enemyAroundUnit.Count + squad.Units.Count - units.Count) * (int)DamageState.Critical;
+			if (combatants == 0)
+			{
+				if (fogHonest)
+					squad.SquadManager.LogFogNavyPanic(observed, combatants, 0, false);
+
+				return false;
+			}
+
+			var damage = 0;
 			foreach (var u in squad.Units)
 			{
 				var health = u.Actor.TraitOrDefault<IHealth>();
 				if (health != null)
-					panic += (int)health.DamageState;
+					damage += (int)health.DamageState;
 			}
 
-			if (panic > squad.Units.Count * (int)DamageState.Medium)
-				return true;
+			var flee = NavyPanicCA.ShouldFlee(combatants, squad.Units.Count, observed, damage);
+			if (fogHonest)
+				squad.SquadManager.LogFogNavyPanic(observed, combatants, damage, flee);
 
-			return false;
+			return flee;
 		}
 
 		// CA F2p2 (b831676de): behind UseUpstreamStateTweaks the whole activity chain is searched for Resupply/ReturnToBase
@@ -348,6 +407,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		protected static void Retreat(SquadCA squad, bool flee, bool rearm, bool repair)
 		{
+			if (flee)
+				squad.SquadManager.TpRecall(squad);
+
 			// HACK: "alreadyRepair" is to solve AI repair orders performance,
 			// which is only allow one goes to repairpad at the same time to avoid queueing too many orders.
 			// if repairpad logic is better we can just drop it.
@@ -355,6 +417,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			var rearmingUnits = new List<Actor>();
 			var fleeingUnits = new List<Actor>();
+
+			// REPAIR-USE-01: with the repair queue on, damaged members are offered to it after this loop (a handover edits squad.Units).
+			var queueRepair = repair && RepairDispatch.IsRegistered(squad.Bot.Player);
+			var repairUnits = new List<Actor>();
 
 			foreach (var u in squad.Units)
 			{
@@ -374,9 +440,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					}
 				}
 
+				if (queueRepair && !orderQueued)
+					repairUnits.Add(u.Actor);
+
 				// Try repair units.
 				// Don't use grounp order here becuase we have 2 kinds of repaid orders and we need to find repair building for both traits.
-				if (repair && !alreadyRepair)
+				if (repair && !queueRepair && !alreadyRepair)
 				{
 					Actor repairBuilding = null;
 					var orderId = "Repair";
@@ -401,7 +470,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 						{
 							if (!squad.SquadManager.Info.UseSquadOrderDedup
 								|| squad.OrderChanged(u.Actor, SquadOrderKey.ForActor(orderId, repairBuilding)))
-								squad.Bot.QueueOrder(new Order(orderId, u.Actor, Target.FromActor(repairBuilding), orderQueued));
+								SquadOrderDoor.Issue(squad.Bot, new Order(orderId, u.Actor, Target.FromActor(repairBuilding), orderQueued));
 
 							orderQueued = true;
 							alreadyRepair = true;
@@ -413,6 +482,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				if (flee && !orderQueued)
 					fleeingUnits.Add(u.Actor);
 			}
+
+			// REPAIR-USE-01: only a unit the queue really took leaves the retreat. Every other one keeps its normal order below.
+			foreach (var unit in repairUnits)
+				if (RepairDispatch.TryDispatch(squad, unit))
+					fleeingUnits.Remove(unit);
 
 			if (rearmingUnits.Count > 0)
 				QueueDeduped(squad, "ReturnToBase", SquadOrderKey.Plain("ReturnToBase"), Target.Invalid, rearmingUnits, terminal: true, queued: true);
@@ -500,6 +574,24 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		{
 			return FilterInCandidateOrder(nearby,
 				unit => squad.SquadManager.IsPreferredObservedEnemyUnit(unit) && unit.Info.HasTraitInfo<AttackBaseInfo>());
+		}
+
+		internal static (int Observed, int Combatants) ObservedCounts<T, TObserver>(
+			List<T> candidates, TObserver observer, Func<T, TObserver, bool> isObserved, Func<T, TObserver, bool> isCombatant)
+		{
+			var observed = 0;
+			var combatants = 0;
+			foreach (var candidate in candidates)
+			{
+				if (!isObserved(candidate, observer))
+					continue;
+
+				observed++;
+				if (isCombatant(candidate, observer))
+					combatants++;
+			}
+
+			return (observed, combatants);
 		}
 
 		internal static List<T> FilterInCandidateOrder<T>(IEnumerable<T> candidates, Func<T, bool> isCombatant)

@@ -83,8 +83,8 @@ namespace OpenRA.Mods.Generals.Traits
 			{
 				nextTick = now + info.Interval;
 				// Unresistable (cpp 125): through IHealth with ignoreModifiers, so no IDamageModifier (veterancy, hazmat, ...) scales a repeat.
-				// Actor.InflictDamage would pass ignoreModifiers false (Actor.cs 499) and GeneralsHealth would apply them (GeneralsHealth.cs 147-162);
-				// GeneralsHealth re-declares IHealth (GeneralsHealth.cs 38), so this call reaches its own InflictDamage.
+				// Actor.InflictDamage would pass ignoreModifiers false (Actor.cs 499) and Health would apply them;
+				// GeneralsHealth re-declares IHealth, so this call reaches its own InflictDamage.
 				health ??= self.TraitOrDefault<IHealth>();
 				health?.InflictDamage(self, self.World.WorldActor, new Damage(amount, info.RepeatDamageTypes), true);
 			}

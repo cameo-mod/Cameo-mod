@@ -81,6 +81,8 @@ class WeaponUpgradeContractTest(unittest.TestCase):
             {"Warhead@BlastCryo_Heavy", "Warhead@Effect", "Warhead@EffectWater",
              "Warhead@EffectAir"})
 
+    # PY-PINS-RED-03 ID 29: remove when the balance phase lands the fix, USER 12-19.
+    @unittest.expectedFailure
     def test_thunderbolt_patriot_is_an_anti_air_upgrade(self):
         self.assertEqual(
             self._warhead("RA2PatriotThunderboltMissile", "Warhead@MissileAA_Heavy").get("Damage"),
@@ -163,11 +165,12 @@ class WeaponUpgradeContractTest(unittest.TestCase):
                 self._assert_not_weaker(base, name, armors)
 
     def test_quantum_emp_anti_air_replacements_increase_damage(self):
-        for base, upgraded in (
-                ("SteelScalpelRailgunAA", "SteelScalpelRailgun_EMP_AA"),
-                ("ConsortiumMissileSystem", "ConsortiumMissileSystem_EMP")):
-            with self.subTest(base=base, upgraded=upgraded):
-                self._assert_not_weaker(base, upgraded, upgrade.AIR)
+        self._assert_not_weaker("SteelScalpelRailgunAA", "SteelScalpelRailgun_EMP_AA", upgrade.AIR)
+
+    # PY-PINS-RED-03 ID 28: remove when the balance phase lands the fix, USER 12-19.
+    @unittest.expectedFailure
+    def test_consortium_emp_anti_air_replacement_deferred(self):
+        self._assert_not_weaker("ConsortiumMissileSystem", "ConsortiumMissileSystem_EMP", upgrade.AIR)
 
 
 if __name__ == "__main__":

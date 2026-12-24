@@ -59,6 +59,7 @@ namespace OpenRA.Mods.CA.Traits
 			var risk = riskGated ? SquadValueOf(squad) : -1;
 			var structures = TargetPrefersStructures(squad);
 			var purpose = TargetPurposeOf(squad.Type);
+			HarvRaidGateCount(HarvRaidGate.HarassPick, purpose == TargetPurpose.Harass);
 			if (!tryHighValue)
 				allowed &= ~TargetTier.HighValue;
 

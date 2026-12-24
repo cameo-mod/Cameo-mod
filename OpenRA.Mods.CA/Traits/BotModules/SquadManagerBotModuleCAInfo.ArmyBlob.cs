@@ -67,6 +67,14 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("ARMY-BLOB-01 F1e E2: the prior of the learned floor of the value-aware unit bar (3-12; never above the seat's tier unit bar).")]
 		public readonly int WaveBarMinUnitsFloor = 6;
 
+		[Desc("ATTACK-BAR-LEARNED-01 (release switch; the DEV row is wave_bar_learned; needs WAVE-MIN). On: in a 1v1 (one enemy, no ally) the difficulty line's WAVE-MIN bars are the " +
+			"start value, and a learned factor (wave.start_bar_permille) scales the unit and the value bar together. The unit bar never drops below 5 (or the tier bar, if lower). " +
+			"The learned unit floor wave.min_units_floor does not act there. Team games keep the difficulty line. Off = the difficulty line everywhere.")]
+		public readonly bool WaveBarLearned = false;
+
+		[Desc("ATTACK-BAR-LEARNED-01: the prior of the learned factor, in permille of the difficulty line's bars (500-1250).")]
+		public readonly int WaveStartBarPermille = WaveStartBar.Prior;
+
 		[Desc("ARMY-BLOB-01 F1e E2: a unit counts in the eligible combat roster only with at least this share (percent) of its hit points.")]
 		public readonly int WaveBarHealthyPct = 50;
 

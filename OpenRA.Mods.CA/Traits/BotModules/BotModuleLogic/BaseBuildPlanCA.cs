@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Collections.Frozen;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.Common;
@@ -73,6 +74,11 @@ namespace OpenRA.Mods.CA.Traits
 		/// and the bank is at least <paramref name="minBankPercent"/> percent of its cost: an eligible factory the bank reaches soon. No side effect. Default false.
 		/// </summary>
 		bool CashOnlyBlocked(BaseBuildCandidate candidate, int minBankPercent) => false;
+
+#if CAMEO_DEV_LOGGING
+		/// <summary>DEV only: the walk reached this stage. For timing; no answer and no effect on the walk.</summary>
+		void StageEntered(BaseBuildStage stage) { }
+#endif
 	}
 
 	/// <summary>
@@ -82,6 +88,18 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public sealed class BaseBuildSnapshot
 	{
+		internal List<TechOffer> TechOffers;
+		internal int TechTests;
+		internal List<string> TechDefences;
+		internal string TechHold;
+		internal string McvNeed; // MCV-NEEDS-EARLY-01: the missing MCV prerequisite of this visit, tried ahead of the tech turn
+		internal string McvNeedAhead; // MCV-NEEDS-EARLY-01: the refinery of a reached, unserved field, or the power plant it needs, tried ahead of McvNeed
+		internal bool McvNeedAheadIsPlant;
+#if CAMEO_DEV_LOGGING
+		internal string TechChecking;
+		internal Dictionary<string, string> TechSkips;
+		internal void TechSkip(string name, string reason) => (TechSkips ??= new()).TryAdd(name, reason);
+#endif
 		public int WorldTick;
 		public bool DefenceQueue;
 
@@ -96,6 +114,9 @@ namespace OpenRA.Mods.CA.Traits
 		// True = open (the row off, today).
 		public bool EconGrowthOpen = true;
 
+		// PASSIVE-RANK-01 (row passive_rank_01): true = the economy state is Surplus and the row is on, so S6 is walked directly behind S8 this sweep. False = the order as before.
+		public bool PassiveBehind;
+
 		// CONSOLIDATE-03 P2 (b) cl_one_reserve: the personality lean applied to the S8-S10 reserve (1.0 = the unscaled tier line, row off).
 		public double ReserveLean = 1.0;
 
@@ -103,6 +124,7 @@ namespace OpenRA.Mods.CA.Traits
 		// RATIO-2X inputs (mobile army value and live + queued static defence value; HasArmyValues false = no provider or no usable measure).
 		public int TierLine;
 		public bool LowCashCut; // c6: R9 (pb_essentials_low_cash): below the tier line only S1-S7 run
+		public bool HardFloorPowerFirst;
 		public bool SustainedActive;
 		public bool DefenceThreatSeen;
 		public bool HasArmyValues;
@@ -139,6 +161,9 @@ namespace OpenRA.Mods.CA.Traits
 		public IEnumerable<KeyValuePair<string, int>> Fractions;
 		public int BuildingCount;
 		public Func<string, int> FractionMilli;
+
+		// The milli that orders the S5 first copies where it differs from the share cap (null = FractionMilli).
+		public Func<string, int> OrderMilli;
 		public Func<string, bool> IntervalActive;
 
 		// BUILD-ALL-B (row bb_build_all_listed): S5 offers only the listed BuildingFractions first copies (the roll); the depth fallback of unlisted
@@ -152,6 +177,23 @@ namespace OpenRA.Mods.CA.Traits
 		// QUEUE-SPLIT-01 (row bb_queue_split): this player has a defence queue of its own, so the walk keeps to its queue's stages (QueueStageSplit.Allowed).
 		// False = every stage, as before.
 		public bool QueueSplit;
+
+		// PROD-FIX-02 B (row defence_queue_first_copies_01): a split defence queue also walks S5 and offers its listed first copies for which
+		// DefenceQueueFirstCopyKind is true (traits: a building that is no armed defence, wall, fake, yard, refinery, power plant or silo). False/null = S5 offers
+		// nothing on the defence queue, as before.
+		public bool DefenceFirstCopies;
+		public Func<string, bool> DefenceQueueFirstCopyKind;
+
+		// ROLL-BUILDABLE-01 (row roll_buildable_01): the names this queue can build now, the set StageAdmits tests (PipelineFeasibility.Begin). Non-null = the S5 and S10 rolls
+		// weigh and draw only the listed types in it (RollKeeps). Null = every listed type is weighed and drawn, as before.
+		public HashSet<string> RollBuildable;
+
+		// DEV only: this walk reached S5 (written only by the compiled-out recorder; always false in a release build).
+		public bool CoreOnceWalked;
+
+		// REF-LOSS-CANCEL-01 (row ref_loss_cancel_01): the last refinery is lost (none standing or in flight, a yard lives, one can be placed), so S1 (power first)
+		// offers nothing and S2's refinery takes the start. False = S1 as before.
+		public bool RefineryLostFirst;
 
 		// bb_skip, DEV only: the types this walk actually offered (a candidate that reached the stage's admission or feasibility tests) and rejected, with the
 		// offering stage and the reject reason. Null = not collected; only the DEV-only recorder in the queue manager ever sets it.
@@ -191,6 +233,10 @@ namespace OpenRA.Mods.CA.Traits
 		// CONSOLIDATE-03 P1 (b), bb_decide_row, DEV only: the refusal list the 3-arg Plan fills (BuildingPickArbiter). Null = not collected; only the DEV-only collector in the
 		// queue manager ever sets it, so a release walk records nothing.
 		public List<BuildingRefusal> Refusals;
+#if CAMEO_DEV_LOGGING
+		// ROUTE-REASON-01 (b), DEV only: the building a refused claim was tested on, when the walk tested a swapped-in one (offered name -> tested name).
+		public Dictionary<string, string> ClaimSwapIns;
+#endif
 	}
 
 	/// <summary>
@@ -237,16 +283,113 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var tests = 0;
 			HashSet<string> failed = null;
+			snapshot.TechTests = 0;
+
+			// MCV-NEEDS-EARLY-01: what S2 offers first (the refinery of a reached, unserved field, or its power plant), then the MCV's missing prerequisite, go ahead of the tech turn.
+			// A refusal falls through on the same visit. A refused plant is not marked as failed: S1 is not under the first-service limit and may still start it.
+			for (var i = 0; snapshot.McvNeed != null && i < 2; i++)
+			{
+				var name = i == 0 ? snapshot.McvNeedAhead : snapshot.McvNeed;
+				if (name == null)
+					continue;
+
+				var need = new BaseBuildCandidate(name, BaseBuildStage.S2ExpansionRefinery);
+				if (!feasibility.StageAdmits(need))
+					continue;
+
+				tests++;
+				var needOk = feasibility.Feasible(need, out var needStart) && needStart != null;
+				if (needOk && feasibility.TryClaim(need, needStart))
+					return new BaseBuildPick(needStart, need.Stage, need.Name, tests);
+
+				OfferRejected(snapshot, need, needOk ? "claim_refused" : "infeasible");
+				BuildingPickArbiter.Refuse(refusals, snapshot, need, needOk ? BuildingReason.ClaimRefused : BuildingReason.Infeasible);
+				if (i != 0 || !snapshot.McvNeedAheadIsPlant)
+					(failed ??= new HashSet<string>(StringComparer.Ordinal)).Add(need.Name);
+			}
+
+			if (snapshot.TechOffers != null)
+			{
+				// A missing defence has priority only if the real S9 checks and claim succeed.
+				if (snapshot.DefenceQueue && snapshot.TechDefences != null)
+				{
+					foreach (var name in snapshot.TechDefences)
+					{
+						if (tests >= MaxFeasibilityTests - 2)
+							break;
+
+						var defence = new BaseBuildCandidate(name, BaseBuildStage.S9ExtraDefence);
+						if (!feasibility.StageAdmits(defence))
+							continue;
+
+						tests++;
+						if (feasibility.Feasible(defence, out var item) && item != null && feasibility.TryClaim(defence, item))
+						{
+							snapshot.TechHold = "defence_first";
+							return new BaseBuildPick(item, defence.Stage, name, tests);
+						}
+
+						(failed ??= new HashSet<string>(StringComparer.Ordinal)).Add(name);
+					}
+				}
+
+				// Charge at most two attempts, including stage refusals.
+				foreach (var offer in snapshot.TechOffers)
+				{
+					if (snapshot.TechTests >= 2)
+						break;
+
+					snapshot.TechTests++;
+					var first = new BaseBuildCandidate(offer.Name, BaseBuildStage.S5CoreOnce);
+					if (!feasibility.StageAdmits(first))
+					{
+#if CAMEO_DEV_LOGGING
+						snapshot.TechSkip(offer.Name, "stage_cap");
+#endif
+						OfferRejected(snapshot, first, "stage_not_admitted");
+						BuildingPickArbiter.Refuse(refusals, snapshot, first, BuildingReason.StageCap);
+						continue;
+					}
+
+					tests++;
+#if CAMEO_DEV_LOGGING
+					snapshot.TechChecking = offer.Name;
+#endif
+					var ok = feasibility.Feasible(first, out var start);
+#if CAMEO_DEV_LOGGING
+					snapshot.TechChecking = null;
+#endif
+					if (ok && start != null && feasibility.TryClaim(first, start))
+						return new BaseBuildPick(start, first.Stage, first.Name, tests);
+
+#if CAMEO_DEV_LOGGING
+					if (ok && start != null)
+						snapshot.TechSkip(offer.Name, "claim");
+#endif
+					OfferRejected(snapshot, first, ok ? "claim_refused" : "infeasible");
+					BuildingPickArbiter.Refuse(refusals, snapshot, first, ok ? BuildingReason.ClaimRefused : BuildingReason.Infeasible);
+#if CAMEO_DEV_LOGGING
+					if (ok && start != null && start != first.Name && snapshot.Refusals != null)
+						(snapshot.ClaimSwapIns ??= new Dictionary<string, string>(StringComparer.Ordinal))[first.Name] = start;
+#endif
+					(failed ??= new HashSet<string>(StringComparer.Ordinal)).Add(offer.Name);
+				}
+			}
+
+			if (tests >= MaxFeasibilityTests)
+				return new BaseBuildPick(null, BaseBuildStage.None, null, tests);
+
 			var cycleOffered = false;
 
 			// c6: the cash tiers. Below the tier line the walk stops after S7 (S9 only with a threat seen), S8 needs the bank at the line, and SUSTAINED cash moves
 			// S8 above S7 and holds S9 and S10 back while the cycle still offers a type (BaseBuildTiersCA).
-			foreach (var stage in BaseBuildTiersCA.Order(snapshot.SustainedActive, snapshot.TierLine, snapshot.ProdCapShort))
+			foreach (var stage in BaseBuildTiersCA.Order(snapshot.SustainedActive, snapshot.TierLine, snapshot.ProdCapShort, snapshot.PassiveBehind))
 			{
+				NoteStage(feasibility, stage);
 				if (refusals != null)
 					BuildingPickArbiter.NoteClosed(refusals, stage, snapshot, cycleOffered);
 
-				if (!QueueStageSplit.Allowed(stage, snapshot.QueueSplit, snapshot.DefenceQueue))
+				if (!QueueStageSplit.Allowed(stage, snapshot.QueueSplit, snapshot.DefenceQueue, snapshot.DefenceFirstCopies))
 					continue;
 
 				if (stage == BaseBuildStage.S10Fractions && S8CashHoldActive(snapshot))
@@ -257,6 +400,10 @@ namespace OpenRA.Mods.CA.Traits
 
 				if (!BaseBuildTiersCA.Open(stage, snapshot.TierLine, snapshot.Bank, snapshot.LowCashCut, snapshot.SustainedActive, snapshot.DefenceThreatSeen, BaseBuildTiersCA.CycleHolds(cycleOffered, snapshot.S8RejectedFallthrough), snapshot.ProdCapShort))
 					continue;
+
+				NoteCoreOnce(snapshot, stage);
+				if (refusals != null)
+					BuildingPickArbiter.NoteFiltered(refusals, stage, snapshot);
 
 				foreach (var candidate in StageCandidates(stage, snapshot, rng))
 				{
@@ -293,6 +440,10 @@ namespace OpenRA.Mods.CA.Traits
 
 					OfferRejected(snapshot, candidate, cashHold ? "s8_cash_hold" : feasible ? "claim_refused" : "infeasible");
 					BuildingPickArbiter.Refuse(refusals, snapshot, candidate, cashHold ? BuildingReason.S8CashOnly : feasible ? BuildingReason.ClaimRefused : BuildingReason.Infeasible);
+#if CAMEO_DEV_LOGGING
+					if (feasible && admitted != candidate.Name && snapshot.Refusals != null)
+						(snapshot.ClaimSwapIns ??= new Dictionary<string, string>(StringComparer.Ordinal))[candidate.Name] = admitted;
+#endif
 
 					(failed ??= new HashSet<string>(StringComparer.Ordinal)).Add(candidate.Name);
 					if (tests >= MaxFeasibilityTests)
@@ -314,6 +465,15 @@ namespace OpenRA.Mods.CA.Traits
 		public static bool S8CashHoldActive(BaseBuildSnapshot s) =>
 			s.S8CashHold && s.S8CashBlocked != null && !s.DefenceQueue
 			&& (s.S8HoldName != s.S8CashBlocked || s.S8HoldStart < 0 || s.WorldTick - s.S8HoldStart < s.S8HoldMaxTicks);
+
+		// DEFENCE-CHOICE-SPLIT-01, DEV only: tells the timing which stage the walk is in.
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		static void NoteStage(IBaseBuildFeasibility feasibility, BaseBuildStage stage)
+		{
+#if CAMEO_DEV_LOGGING
+			feasibility.StageEntered(stage);
+#endif
+		}
 
 		// S8-STARVE-01, DEV only: counts the S8 offers of a walk (the queue manager reports the fall-through when the pick comes from S9 or S10).
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
@@ -398,17 +558,19 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>The ONE combined weight of a type (milli, 1000 = neutral): the knob milli (personality x demand) times the mode bias milli. Used by the share cap
 		/// (<see cref="FractionStageAdmits"/>) and by the S5 first-copy order (<see cref="CombinedWeight"/>).</summary>
-		public static int CombinedMilli(BaseBuildSnapshot s, string name)
+		public static int CombinedMilli(BaseBuildSnapshot s, string name) => WithBias(s, name, s.FractionMilli?.Invoke(name) ?? BuildOrderKnob.Neutral);
+
+		static int WithBias(BaseBuildSnapshot s, string name, int milli)
 		{
-			var milli = s.FractionMilli?.Invoke(name) ?? BuildOrderKnob.Neutral;
 			if (s.BiasMilli != null)
 				milli = ModeBias.CombineMilli(milli, s.BiasMilli(name)); // MODE-BIAS-01: max(1, milli x bias / 1000)
 			return milli;
 		}
 
-		/// <summary>The S5 order weight of a listed type: base fraction x <see cref="CombinedMilli"/>, floored at 1 (every type keeps a chance) and capped.</summary>
+		/// <summary>The S5 order weight of a listed type: base fraction x <see cref="CombinedMilli"/> (with <see cref="BaseBuildSnapshot.OrderMilli"/> in place
+		/// of the share cap milli where given), floored at 1 (every type keeps a chance) and capped.</summary>
 		public static int CombinedWeight(BaseBuildSnapshot s, string name, int fractionPer100) =>
-			(int)Math.Clamp((long)Math.Max(1, fractionPer100) * CombinedMilli(s, name), 1, 1_000_000);
+			(int)Math.Clamp((long)Math.Max(1, fractionPer100) * (s.OrderMilli == null ? CombinedMilli(s, name) : WithBias(s, name, s.OrderMilli(name))), 1, 1_000_000);
 
 		static int Lookup(IReadOnlyDictionary<string, int> counts, string name) =>
 			counts != null && counts.TryGetValue(name, out var n) ? n : 0;
@@ -416,7 +578,13 @@ namespace OpenRA.Mods.CA.Traits
 		// S1 (power when short). "Would be short" is A5's swap on every candidate.
 		static IEnumerable<BaseBuildCandidate> PowerCandidates(BaseBuildSnapshot s)
 		{
-			if (PowerShort(s))
+			if (s.HardFloorPowerFirst)
+			{
+				yield return new BaseBuildCandidate(s.PowerType, BaseBuildStage.S1Power);
+				yield break;
+			}
+
+			if (PowerShort(s) && !s.RefineryLostFirst)
 				yield return new BaseBuildCandidate(s.PowerType, BaseBuildStage.S1Power);
 		}
 
@@ -450,6 +618,29 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
+		/// <summary>ROLL-BUILDABLE-01: whether the roll of <paramref name="stage"/> runs on this queue and leaves the types the queue cannot build out before the draw: S10 on every
+		/// queue, S5 on every queue that rolls it (a defence queue only with its first copies).</summary>
+		public static bool RollFilters(BaseBuildSnapshot s, BaseBuildStage stage) =>
+			s.RollBuildable != null && (stage == BaseBuildStage.S10Fractions
+				|| (stage == BaseBuildStage.S5CoreOnce && (!s.DefenceQueue || (s.DefenceFirstCopies && s.DefenceQueueFirstCopyKind != null))));
+
+		/// <summary>ROLL-BUILDABLE-01: the ONE filter of both rolls: only what is fixed for the whole walk (buildable here, and on S5 of a defence queue the first-copy kind).
+		/// Counts, caps and cash are tested after the draw.</summary>
+		public static bool RollKeeps(BaseBuildSnapshot s, BaseBuildStage stage, string name) =>
+			s.RollBuildable.Contains(name) && OfFirstCopyKind(s, stage, name);
+
+		static bool OfFirstCopyKind(BaseBuildSnapshot s, BaseBuildStage stage, string name) =>
+			stage != BaseBuildStage.S5CoreOnce || !s.DefenceQueue || s.DefenceQueueFirstCopyKind(name);
+
+		/// <summary>DEV rows: the S5 roll of this walk would have offered this listed type as a first copy and left it out only because the queue cannot build it.</summary>
+		public static bool LeftOutOfFirstCopies(BaseBuildSnapshot s, string name, int fractionPer100) =>
+			s.CoreOnceWalked && RollFilters(s, BaseBuildStage.S5CoreOnce) && fractionPer100 > 0 && !s.RollBuildable.Contains(name)
+				&& OfFirstCopyKind(s, BaseBuildStage.S5CoreOnce, name) && CountOf(s, name) == 0 && FractionStageAdmits(s, name, fractionPer100);
+
+		// DEV only (compiled out of a release build): the walk reached S5.
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		static void NoteCoreOnce(BaseBuildSnapshot s, BaseBuildStage stage) => s.CoreOnceWalked |= stage == BaseBuildStage.S5CoreOnce;
+
 		// The ONE BuildingFractions roll (S5 and S10): ordinal key order, shuffled with the synced random (lazily, one draw per entry reached), then
 		// the interval and the fraction share. S5 asks it for first copies only (count 0, weight > 0), S10 for every entry that passes. A type with count 0
 		// always passes the share. The world caps (air intel, defence need, refinery safety, RATIO-2X, army share) are StageAdmits.
@@ -458,14 +649,18 @@ namespace OpenRA.Mods.CA.Traits
 			if (s.Fractions == null)
 				yield break;
 
+			// ROLL-BUILDABLE-01: a listed type that StageAdmits refuses in every case is left out here. A weight never depends on the other entries, and both orders draw one
+			// entry at a time from what is left, so the kept types keep their order odds.
+			var fractions = RollFilters(s, stage) ? s.Fractions.Where(kv => RollKeeps(s, stage, kv.Key)) : s.Fractions;
+
 			// MODE-BIAS-01: with a profile active the order is the weighted one (ModeBias.WeightedOrder, lazy, one draw per entry reached); else the uniform shuffle.
 			// BUILD-ALL-B (FullStack finding, Opus ruling): the S5 first-copy order uses the same combined weight as the share cap (base x personality x demand x mode).
 			var per100 = stage == BaseBuildStage.S5CoreOnce && (s.BiasMilli != null || s.FractionMilli != null) ? FractionTable(s.Fractions) : null;
 			IEnumerable<KeyValuePair<string, int>> order = per100 != null
-				? ModeBias.WeightedOrder(s.Fractions, name => CombinedWeight(s, name, per100.TryGetValue(name, out var v) ? v : 0), rng)
+				? ModeBias.WeightedOrder(fractions, name => CombinedWeight(s, name, per100.TryGetValue(name, out var v) ? v : 0), rng)
 				: s.BiasMilli != null
-				? ModeBias.WeightedOrder(s.Fractions, s.BiasMilli, rng)
-				: s.Fractions.OrderBy(kv => kv.Key, StringComparer.Ordinal).Shuffle(rng);
+				? ModeBias.WeightedOrder(fractions, s.BiasMilli, rng)
+				: fractions.OrderBy(kv => kv.Key, StringComparer.Ordinal).Shuffle(rng);
 			foreach (var frac in order)
 			{
 				if (stage == BaseBuildStage.S5CoreOnce && (frac.Value <= 0 || CountOf(s, frac.Key) != 0))
@@ -476,8 +671,18 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
-		static Dictionary<string, int> FractionTable(IEnumerable<KeyValuePair<string, int>> fractions)
+		// Live BuildingFractions already has unique ordinal keys. Keep the enumerable fallback
+		// for callers that supply a different comparer or duplicate entries.
+		internal static IReadOnlyDictionary<string, int> OrdinalFrozenFractions(IEnumerable<KeyValuePair<string, int>> fractions) =>
+			fractions is FrozenDictionary<string, int> table
+				&& (ReferenceEquals(table.Comparer, StringComparer.Ordinal) || ReferenceEquals(table.Comparer, EqualityComparer<string>.Default))
+				? table : null;
+
+		static IReadOnlyDictionary<string, int> FractionTable(IEnumerable<KeyValuePair<string, int>> fractions)
 		{
+			if (OrdinalFrozenFractions(fractions) is { } frozen)
+				return frozen;
+
 			var table = new Dictionary<string, int>(StringComparer.Ordinal);
 			foreach (var kv in fractions)
 				table.TryAdd(kv.Key, kv.Value);
@@ -486,11 +691,21 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// S5 (every listed building once): the original roll on first copies with a positive weight, then the depth fallback (StageSource) for the
-		// types the roll cannot offer (not with CoreOnceListedOnly). Nothing on the defence queue (S4 and S9 own it).
+		// types the roll cannot offer (not with CoreOnceListedOnly). On the defence queue (S4 and S9 own the armed defences) nothing, or with PROD-FIX-02 B
+		// only the roll's listed first copies of the defence-queue first-copy kind, never the fallback.
 		static IEnumerable<BaseBuildCandidate> CoreOnceCandidates(BaseBuildSnapshot s, MersenneTwister rng)
 		{
 			if (s.DefenceQueue)
+			{
+				if (!s.DefenceFirstCopies || s.DefenceQueueFirstCopyKind == null)
+					yield break;
+
+				foreach (var c in RollCandidates(s, rng, BaseBuildStage.S5CoreOnce))
+					if (s.DefenceQueueFirstCopyKind(c.Name))
+						yield return c;
+
 				yield break;
+			}
 
 			foreach (var c in RollCandidates(s, rng, BaseBuildStage.S5CoreOnce))
 				yield return c;

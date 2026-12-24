@@ -289,7 +289,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (served.SequenceEqual(fresh))
 				return;
 
-			Log.Write("debug", $"PERF-F1 MISMATCH ({Player.ClientIndex}): {what} served {served.Count} actors, a fresh scan gives {fresh.Count} (tick {World.WorldTick})");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				Log.Write("debug", $"PERF-F1 MISMATCH ({Player.ClientIndex}): {what} served {served.Count} actors, a fresh scan gives {fresh.Count} (tick {World.WorldTick})");
 		}
 #endif
 	}

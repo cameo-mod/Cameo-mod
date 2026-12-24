@@ -260,7 +260,40 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	/// </summary>
 	internal sealed class ObservedActor
 	{
-		internal FogStyleActor? StyleAppearance;
+		// Share only the apparent rules type within this viewer's memory.
+		internal sealed class Appearance
+		{
+			internal readonly FogStyleActor Value;
+			internal readonly bool Stamped;
+
+			internal Appearance(FogStyleActor value, bool stamped = false)
+			{
+				Value = value;
+				Stamped = stamped;
+			}
+		}
+
+		internal Appearance StyleTemplate;
+		internal FogStyleActor? StyleAppearance
+		{
+			get
+			{
+				if (StyleTemplate == null)
+					return null;
+
+				var shown = StyleTemplate.Value;
+				if (!StyleTemplate.Stamped)
+				{
+					shown.ActorId = ActorID;
+					shown.Cell = Location;
+					shown.LastSeenTick = LastSeenTick;
+				}
+
+				return shown;
+			}
+
+			set => StyleTemplate = value.HasValue ? new Appearance(value.Value, true) : null;
+		}
 		// The type, for consumers that reason per unit type (adaptive counter-production).
 		public ActorInfo Info;
 		public uint ActorID;
@@ -324,7 +357,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		AblationLatch ablateFrozenSkip;
 		ObservedStyleBotModule styleObserver;
 		bool styleObserverResolved;
-		readonly Dictionary<ActorInfo, FogStyleActor> styleTypes = new();
+		readonly Dictionary<ActorInfo, ObservedActor.Appearance> styleTypes = new();
 
 		sealed class StaticClass
 		{
@@ -373,7 +406,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					var apparent = styleObserver.ApparentInfo(actor, enemy);
 					if (apparent != null)
 					{
-						record.StyleAppearance = StyleAppearance(apparent, actor.ActorID, actor.Location, tick);
+						record.StyleTemplate = AppearanceOf(apparent);
 					}
 				}
 				record.FirstSeenTick = CarriedFirstSeenTick(table, actor.ActorID, tick);
@@ -403,7 +436,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					var record = ClassifyObserved(fa.Info, fa.ID, viewer.World.Map.CellContaining(fa.CenterPosition), fa.TargetTypes, tick);
 					record.Cloaked = fa.Info.HasTraitInfo<CloakInfo>();
 					if (recordStyle && !fa.Hidden && !fa.Shrouded && styleObserver.ApparentInfo(fa, enemy) is ActorInfo apparent)
-						record.StyleAppearance = StyleAppearance(apparent, fa.ID, record.Location, tick);
+						record.StyleTemplate = AppearanceOf(apparent);
 					// R_OBS_GAP_01 N1: the loop skips ids already in the table, so a frozen record is always a first sight.
 					record.FirstSeenTick = tick;
 					if (estimate != null)
@@ -470,25 +503,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		internal static int CarriedFirstSeenTick(Dictionary<uint, ObservedActor> table, uint id, int tick) =>
 			table.TryGetValue(id, out var old) ? old.FirstSeenTick : tick;
 
-		FogStyleActor StyleAppearance(ActorInfo apparent, uint id, CPos cell, int tick)
+		ObservedActor.Appearance AppearanceOf(ActorInfo apparent)
 		{
-			if (!styleTypes.TryGetValue(apparent, out var template))
+			if (!styleTypes.TryGetValue(apparent, out var cached))
 			{
-				var types = default(BitSet<TargetableType>);
-				foreach (var targetable in apparent.TraitInfos<ITargetableInfo>())
-					types = types.Union(targetable.GetTargetTypes());
-
-				var shown = ClassifyObserved(apparent, 0, default, types, 0);
-
-				// B4-C2: the apparent type's own cloak, never the true actor's (the record's Cloaked above is the true type and is not read here).
-				shown.Cloaked = apparent.HasTraitInfo<CloakInfo>();
-				template = FogStyleAdapter.Project(shown);
-				styleTypes.Add(apparent, template);
+				cached = new ObservedActor.Appearance(StyleAppearance(apparent));
+				styleTypes.Add(apparent, cached);
 			}
 
-			template.ActorId = id;
-			template.Cell = cell;
-			template.LastSeenTick = tick;
+			return cached;
+		}
+
+		FogStyleActor StyleAppearance(ActorInfo apparent)
+		{
+			var types = default(BitSet<TargetableType>);
+			foreach (var targetable in apparent.TraitInfos<ITargetableInfo>())
+				types = types.Union(targetable.GetTargetTypes());
+
+			var shown = ClassifyObserved(apparent, 0, default, types, 0);
+
+			// B4-C2: the apparent type's own cloak, never the true actor's (the record's Cloaked above is the true type and is not read here).
+			shown.Cloaked = apparent.HasTraitInfo<CloakInfo>();
+			var template = FogStyleAdapter.Project(shown);
 			return template;
 		}
 

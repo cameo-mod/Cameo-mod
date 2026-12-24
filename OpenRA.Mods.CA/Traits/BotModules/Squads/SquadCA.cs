@@ -38,6 +38,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public HashSet<Actor> RearmingUnits = new HashSet<Actor>();
 
 		public SquadCAType Type;
+		internal HitRaidMemory02 HitAndRun02Memory;
 
 		/// <summary>PRESSURE-C4 P4: the TargetTier the squad last picked its target by (-1 = none). LOG DATA ONLY (read by the DEV order_src row; the int is stored in every build, only the DEV row writer reads it): no decision reads it.</summary>
 		public int TargetSourceTier = -1;
@@ -45,9 +46,32 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		internal IBot Bot;
 		internal World World;
 		internal SquadManagerBotModuleCA SquadManager;
+#if CAMEO_DEV_LOGGING
+		internal readonly AirSortieDecision AirDecision = new();
+		internal IAirSortieObserver[] AirObservers;
+#endif
 		internal MersenneTwister Random;
 
-		internal Target Target;
+		private Target target;
+		private TargetViewTrackRecord trackRecord = new();
+
+		internal Target Target
+		{
+			get => target;
+			set
+			{
+				target = value;
+				trackRecord.ClearedByOutsideWrite();
+			}
+		}
+
+		private struct TargetViewTrackRecord
+		{
+			public void ClearedByOutsideWrite() { }
+		}
+
+		private void SetTargetFromView(Target value) => target = value;
+
 		internal StateMachineCA FuzzyStateMachine;
 
 		// 6f: artillery squads attach to an assault squad and bombard what it can
@@ -189,12 +213,24 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 				// P4: the order-source scope (DEV only; a release build contains no call). Closed again before any return of this method.
 				BotOrderSource.Enter("squad", FuzzyStateMachine?.CurrentState, (int)Type, TargetSourceTier);
-				if (desire != null)
-					(desireController ??= new SquadDesireController<Actor>()).Tick(CreateDesireExecution(), desire);
-				else
-					FuzzyStateMachine.Update(this);
-
-				BotOrderSource.Exit();
+#if CAMEO_DEV_LOGGING
+				var recorder = SquadManager.JoinRecorder;
+				var saved = recorder?.Enter(this) ?? default;
+#endif
+				try
+				{
+					if (desire != null)
+						(desireController ??= new SquadDesireController<Actor>()).Tick(CreateDesireExecution(), desire);
+					else
+						FuzzyStateMachine.Update(this);
+				}
+				finally
+				{
+#if CAMEO_DEV_LOGGING
+					recorder?.Exit(saved);
+#endif
+					BotOrderSource.Exit();
+				}
 
 				if (SquadManager.Info.UseSquadOrderDedup)
 				{
@@ -226,6 +262,12 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		/// <summary>TEAM-GATHER-02 c5: the tick of this pushed squad last next-enemy pick from TeamLeadPrepare (throttle).</summary>
 		public int TeamGoOnTick;
+
+		/// <summary>PROTECT-LEASH-01 (row protect_leash): the protected point (the damaged own asset or its attacker) that raised this own-base Protection squad; the leash is measured from it. Null = no leash (ally and team defence, every other squad).</summary>
+		public CPos? ProtectAnchor;
+
+		/// <summary>PROTECT-LEASH-01 (Orchestrator: a threatened own field counts as core): true when the raise came from an own harvester, so the protected point is a field. The field then counts as a home point for the leash cap and the return walk. Set and cleared together with ProtectAnchor.</summary>
+		public bool ProtectAnchorIsField;
 
 		public bool IsValid => Units.Count > 0;
 

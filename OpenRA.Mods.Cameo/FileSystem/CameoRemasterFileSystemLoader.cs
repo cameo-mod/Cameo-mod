@@ -87,6 +87,9 @@ namespace OpenRA.Mods.Cameo.FileSystem
 
 		public void Mount(Manifest manifest, OpenRA.FileSystem.FileSystem fileSystem, ObjectCreator objectCreator)
 		{
+#if CAMEO_DEV_LOGGING
+			_ = LoadBaselineProcessConsent.Enabled;
+#endif
 			foreach (var kv in SystemPackages)
 				fileSystem.Mount(kv.Key, kv.Value);
 

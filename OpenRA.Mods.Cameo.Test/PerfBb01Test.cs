@@ -70,6 +70,23 @@ namespace OpenRA.Mods.Cameo.Test
 		static CPos? Pick(List<CPos> legal, CPos center) => legal.Count == 0 ? null : legal.OrderBy(c => (c - center).LengthSquared).First();
 
 		[Test]
+		public void AdvisorAdjacencyKeepsNativeFootprintShapeAndClippedBounds()
+		{
+			var origin = new CPos(10, 10);
+			var start = new CPos(9, 9);
+			var end = new CPos(14, 14);
+			var footprint = new[] { new CVec(0, 0), new CVec(2, 1) };
+			bool Admits(CPos provider, bool circular) => BaseBuilderQueueEvalCA.AdvisorProviderWithin(
+				origin, start, end, footprint, 1, circular, cell => cell == provider);
+
+			Assert.That(Admits(new CPos(9, 9), false), Is.True, "square adjacency includes the corner");
+			Assert.That(Admits(new CPos(9, 9), true), Is.False, "circular adjacency excludes the corner");
+			Assert.That(Admits(new CPos(13, 11), true), Is.True, "a non-origin footprint tile can reach the provider");
+			Assert.That(Admits(new CPos(14, 11), false), Is.False, "the native end bound is exclusive");
+			Assert.That(Admits(new CPos(8, 10), false), Is.False, "the native scan begins at the clipped start");
+		}
+
+		[Test]
 		public void TheMemoisedSweepReturnsTheSameBufferListAndChosenCellAsThePlainPath()
 		{
 			for (var seed = 1; seed <= 20; seed++)
@@ -197,7 +214,7 @@ namespace OpenRA.Mods.Cameo.Test
 				"the key carries every input of the build; row off = the plain build");
 			Assert.That(Regex.Matches(q, @"playerBuildings = world\.ActorsHavingTrait<Building>\(\)\.Where\(a => a\.Owner == player\)\.ToArray\(\);").Count, Is.EqualTo(2),
 				"the list is a new array at each refresh and is assigned nowhere else, so its reference is the sweep");
-			Assert.That(Regex.Matches(q, @"ownBuildingBuffer\.(?!Contains\))").Count, Is.EqualTo(0), "every caller only reads the shared set");
+			Assert.That(Regex.Matches(q, @"ownBuildingBuffer\.(?!Contains[()])").Count, Is.EqualTo(0), "every caller only reads the shared set");
 
 			var yaml = Source("packaging/ai.yaml");
 			Assert.That(Regex.Matches(yaml, "PerfSweepMemo:").Count, Is.EqualTo(1), "genericbot only");

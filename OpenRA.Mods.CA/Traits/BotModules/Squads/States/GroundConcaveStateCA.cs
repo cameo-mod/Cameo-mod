@@ -29,7 +29,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	//    IBotAssaultFormation provider (AssaultFormationBotModule): no enabled provider, no army shape.
 	//  * Objective: no armed enemy in contact, the squad target within AssaultEngageRadiusCells -
 	//    the fan's 3-8 prongs on a ~200 degree front around it, hold up to AssaultSyncHoldTicks,
-	//    then everyone pushes together (zero-delay commit). Gated by FormationMovement (no provider);
+	//    then synchronize arrival at firing range. Gated by FormationMovement (no provider);
 	//    its cooldown lives on the squad.
 	// Orders only; every order spends one micro action.
 	class GroundUnitsConcaveStateCA : GroundStateBaseCA, IState
@@ -38,7 +38,6 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		const int ReplanAnchorCells = 3;
 		const int FormedRadius = 1536;
 		const int MaxFormOrders = 3;
-		const int CommitRetryTicks = 60;
 
 		// Objective shape (the assault fan's constants): terrain-snap reach, the distance a prong
 		// still counts as inbound, the front the prongs spread over, and the same-ground cooldown
@@ -55,22 +54,36 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		sealed class Placed
 		{
 			public Actor Actor;
-			public int Range;
-			public int Speed;
 			public WPos Slot;
 			public int Orders;
 			public int LastHp;
 		}
 
+		// Once fighting starts the release survives a lost contact or a denied action.
+		internal sealed class CommitClock
+		{
+			bool released;
+
+			public void Observe(bool contact, bool damage) => released |= contact || damage;
+
+			public bool Due(int tick, int dueTick) => released || tick >= dueTick;
+		}
+
+		readonly CommitClock clock = new();
+
 		sealed class Pending
 		{
 			public Actor Actor;
 			public int DueTick;
+			public int LastHp;
 		}
 
 		List<Placed> placed;
 		readonly HashSet<uint> plannedIds = [];
 		readonly List<Pending> pending = [];
+		// The first units to move can take damage outside the engagement scan.
+		// Keep their HP samples until the last delayed cohort is released.
+		Pending[] commitMembers = [];
 		readonly DeployShape shape;
 		AssaultFormationSettings settings;
 		IBotAssaultFormation provider;
@@ -217,7 +230,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var tick = owner.World.WorldTick;
 			if (committed)
 			{
-				TickCommit(owner, tick);
+				TickCommit(owner, tick, true);
 				return;
 			}
 
@@ -313,7 +326,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 				// The objective prongs attack-move (the fan did): a prong that meets something shoots it.
 				p.Orders++;
-				owner.Bot.QueueOrder(new Order(shape == DeployShape.Objective ? "AttackMove" : "Move", p.Actor, Target.FromCell(owner.World, owner.World.Map.CellContaining(p.Slot)), false));
+				SquadOrderDoor.Issue(owner.Bot, new Order(shape == DeployShape.Objective ? "AttackMove" : "Move", p.Actor, Target.FromCell(owner.World, owner.World.Map.CellContaining(p.Slot)), false));
 			}
 		}
 
@@ -321,11 +334,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		{
 			var rules = owner.World.Map.Rules;
 			var inputs = new List<ConcaveMember>(members.Count);
-			var profiles = new List<BotUnitProfile>(members.Count);
 			foreach (var m in members)
 			{
 				var profile = BotUnitProfiles.Get(rules, m.Info);
-				profiles.Add(profile);
 				inputs.Add(new ConcaveMember(m.ActorID, m.CenterPosition, profile.MaxRange.Length, profile.Speed,
 					profile.TargetTypes.Overlaps(InfantryTargetTypes)));
 			}
@@ -391,8 +402,6 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				result.Add(new Placed
 				{
 					Actor = members[i],
-					Range = profiles[i].MaxRange.Length,
-					Speed = profiles[i].Speed,
 					Slot = slot,
 					LastHp = HpOf(members[i]),
 				});
@@ -496,42 +505,81 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (nearest != null)
 				owner.TargetActor = nearest;
 
-			var distances = placed.ConvertAll(p => ConcaveEvalCA.DistanceToRange(p.Actor.CenterPosition, anchor, frontDepth, p.Range));
-			var speeds = placed.ConvertAll(p => p.Speed);
+			// A blocked slot does not turn a fast unit into an independent advance party.
+			// Use the same range and speed calculation for every eligible member.
+			var distances = new long[members.Count];
+			var speeds = new int[members.Count];
+			for (var i = 0; i < members.Count; i++)
+			{
+				var m = members[i];
+				var profile = BotUnitProfiles.Get(owner.World.Map.Rules, m.Info);
+				distances[i] = ConcaveEvalCA.DistanceToRange(m.CenterPosition, anchor, frontDepth, profile.MaxRange.Length);
+				speeds[i] = profile.Speed;
+			}
 
-			// The objective shape pushes together (the fan did): no stagger.
-			var delays = ConcaveEvalCA.CommitDelays(distances, speeds, underFire || shape == DeployShape.Objective);
-			for (var i = 0; i < placed.Count; i++)
-				pending.Add(new Pending { Actor = placed[i].Actor, DueTick = tick + delays[i] });
+			var delays = ConcaveEvalCA.CommitDelays(distances, speeds, underFire, owner.SquadManager.ConcaveCommitRetryTicks);
+			for (var i = 0; i < members.Count; i++)
+				pending.Add(new Pending { Actor = members[i], DueTick = tick + delays[i], LastHp = HpOf(members[i]) });
 
-			// Weaponed members without a usable slot join at once.
-			var placedActors = placed.Select(p => p.Actor).ToHashSet();
-			foreach (var m in members)
-				if (!placedActors.Contains(m))
-					pending.Add(new Pending { Actor = m, DueTick = tick });
+			if (delays.Any(delay => delay > 0))
+				commitMembers = pending.ToArray();
 		}
 
-		void TickCommit(SquadCA owner, int tick)
+		void TickCommit(SquadCA owner, int tick, bool recheck = false)
 		{
+			// Charge the grouped AttackMove once. Denial defers the whole due
+			// cohort while dead and transferred members still get pruned.
+			// The plan is final. Reuse its ID set to discard units transferred to another squad.
+			plannedIds.Clear();
+			foreach (var unit in owner.Units)
+				if (unit.Actor != null)
+					plannedIds.Add(unit.Actor.ActorID);
+
+			// Entry already checked contact. On later visits a fast unit may have
+			// opened combat while the rest were still waiting for firing range.
+			if (recheck && pending.Any(p => !clock.Due(tick, p.DueTick)))
+			{
+				var damaged = false;
+				foreach (var p in commitMembers)
+				{
+					if (owner.SquadManager.unitCannotBeOrdered(p.Actor) || !plannedIds.Contains(p.Actor.ActorID))
+						continue;
+
+					var hp = HpOf(p.Actor);
+					damaged |= hp < p.LastHp;
+					p.LastHp = hp;
+				}
+
+				var scan = WDist.FromCells(owner.SquadManager.Info.AttackScanRadius);
+				clock.Observe(!damaged && GroundUnitsAttackMoveStateCA.NearestEngagedEnemy(owner, scan) != null, damaged);
+			}
+
+			bool? admitted = null;
+			List<Actor> due = null;
+			var retryTicks = owner.SquadManager.ConcaveCommitRetryTicks;
 			for (var i = pending.Count - 1; i >= 0; i--)
 			{
 				var p = pending[i];
-				if (owner.SquadManager.unitCannotBeOrdered(p.Actor) || tick > p.DueTick + CommitRetryTicks)
+				if (owner.SquadManager.unitCannotBeOrdered(p.Actor) || !plannedIds.Contains(p.Actor.ActorID)
+					|| tick > p.DueTick + retryTicks)
 				{
 					pending.RemoveAt(i);
 					continue;
 				}
 
-				if (tick < p.DueTick)
+				if (!clock.Due(tick, p.DueTick))
 					continue;
 
-				// Denied by the action budget: the member keeps its last order and retries next tick.
-				if (!owner.SquadManager.TryConsumeMicroActions())
+				admitted ??= owner.SquadManager.TryConsumeMicroActions();
+				if (!admitted.Value)
 					continue;
 
-				owner.Bot.QueueOrder(new Order("AttackMove", p.Actor, Target.FromPos(anchor), false));
+				(due ??= []).Add(p.Actor);
 				pending.RemoveAt(i);
 			}
+
+			if (due != null)
+				SquadOrderDoor.Issue(owner.Bot, new Order("AttackMove", null, Target.FromPos(anchor), false, groupedActors: due.ToArray()));
 
 			if (pending.Count == 0)
 				owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsAttackState(), false);

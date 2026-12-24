@@ -84,7 +84,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(order.ArrivedTotals().Units, Is.EqualTo(15), "never more than the squad units");
 
 			var wiring = RepoFile(Bots + "SquadManagerBotModuleCA.TeamLead.cs");
-			Assert.That(wiring, Does.Contain("squad.Units.Count, TeamLeadJoinMergeOn ? near : -1);"));
+			Assert.That(wiring, Does.Contain("squad.Units.Count, TeamLeadJoinMergeOn ? near : -1, arrivedExact);"));
 		}
 
 		[Test]
@@ -267,15 +267,15 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheBarAndThePoolCountOnlyJoinableUnitsAndUnitsMergeIntoTheGatheringSquad()
 		{
 			var wiring = RepoFile(Bots + "SquadManagerBotModuleCA.TeamLead.cs");
-			Assert.That(wiring, Does.Contain("if (!TeamLeadBarJoinableOn || TeamLeadJoinable(u))\n\t\t\t\t\tvalue += UnitValue(u.Actor);"));
-			Assert.That(wiring, Does.Contain("var units = TeamLeadBarJoinableOn ? unitsHangingAroundTheBase.Count(TeamLeadJoinable) : unitsHangingAroundTheBase.Count;"));
+			Assert.That(wiring, Does.Contain("if (!TeamLeadBarJoinableOn || TeamLeadJoinableRead(u))\n\t\t\t\t\tvalue += UnitValue(u.Actor);"));
+			Assert.That(wiring, Does.Contain("var units = TeamLeadBarJoinableOn ? unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) : unitsHangingAroundTheBase.Count;"));
 			Assert.That(wiring, Does.Contain("HasTraitInfo<AttackBaseInfo>() && u.Actor.Info.HasTraitInfo<MobileInfo>()"));
 			Assert.That(wiring, Does.Contain("!Info.ArtilleryTypes.Contains(u.Actor.Info.Name) && !Info.FireSupportTypes.Contains(u.Actor.Info.Name)"));
 
 			// Merge: a rally or held order takes the joinable units into the gathering squad; a new squad needs a real group; the join counts only for a formed squad.
 			Assert.That(wiring, Does.Contain("if (TeamLeadJoinMergeOn && (order.GatherOnly || order.Extending || order.AllIn))"));
 			Assert.That(wiring, Does.Contain("if (TeamLeadMergeIntoGatherSquad(bot, order))\n\t\t\t\t\treturn;"));
-			Assert.That(wiring, Does.Contain("if (unitsHangingAroundTheBase.Count(TeamLeadJoinable) < AllInCA.JoinMinUnits(order.AllIn, Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits))\n\t\t\t\t\treturn;"));
+			Assert.That(wiring, Does.Contain("if (unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) < AllInCA.JoinMinUnits(order.AllIn, Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits))\n\t\t\t\t\treturn;"));
 			Assert.That(wiring, Does.Contain("(!TeamLeadJoinMergeOn || Squads.Any(q => q.IsValid && q.Type == SquadCAType.Rush && q.FormedTick == now)))\n\t\t\t\tteamLeadJoinedSeq = order.Seq;"));
 
 			// The rally publish floor: BlobLaunch01CA.MinUnits bar and the value bar, joinable units only.

@@ -1,4 +1,6 @@
-ra1_soviets_v1rockettruck:
+ra1_soviets_katyusha:
+	ReplacedInQueue:
+		Actors: ra1_soviets_grad
 	Inherits: ^Tank
 	Inherits@Template: ^ArtilleryTemplate
 	Inherits@exp: ^GainsExperienceRA
@@ -33,12 +35,12 @@ ra1_soviets_v1rockettruck:
 		#Offset: -128,0,128
 		RealignDelay: 0
 	Armament:
-		Weapon: ra1_soviets_v1rockettruck_v1rockets
+		Weapon: ra1_soviets_katyusha_v1rockets
 		LocalOffset: -512,256,256, -512,128,256, -512,-128,256, -512,-256,256
 		MuzzleSequence: muzzle
 		RequiresCondition: !ra1_soviets_upgrade_scorchedearth
 	Armament@Upgrade:
-		Weapon: ra1_soviets_v1rockettruck_v1rocketsthermobaric
+		Weapon: ra1_soviets_katyusha_v1rocketsthermobaric
 		LocalOffset: -512,256,256, -512,128,256, -512,-128,256, -512,-256,256
 		MuzzleSequence: muzzle
 		RequiresCondition: ra1_soviets_upgrade_scorchedearth
@@ -64,10 +66,10 @@ ra1_soviets_v1rockettruck:
 		RequiresCondition: !ammo
 		Sequence: turret0
 	FireWarheadsOnDeath:
-		Weapon: ra1_soviets_v1rockettruck_v1rockets
+		Weapon: ra1_soviets_katyusha_v1rockets
 		RequiresCondition: !ra1_soviets_upgrade_scorchedearth
 	FireWarheadsOnDeath@Upgrade:
-		Weapon: ra1_soviets_v1rockettruck_v1rocketsthermobaric
+		Weapon: ra1_soviets_katyusha_v1rocketsthermobaric
 		RequiresCondition: ra1_soviets_upgrade_scorchedearth
 	ReloadAmmoPool:
 		Delay: 25
@@ -148,6 +150,8 @@ ra1_soviets_grad:
 		Upgrades: ra1_soviets_doctrine_inferno, ra1_soviets_doctrine_heavyarmor, ra1_soviets_upgrade_thermobaricrockets, ra1_soviets_upgrade_scorchedearth, ra1_soviets_upgrade_stalinium
 
 ra1_soviets_v2rocketlauncher:
+	ReplacedInQueue:
+		Actors: ra1_soviets_nuclearv2launcher
 	Inherits: ^Vehicle
 	Inherits@Template: ^ArtilleryTemplate
 	Inherits@exp: ^GainsExperienceRA
@@ -358,6 +362,8 @@ ra1_soviets_heavytank:
 		Upgrades: ra1_soviets_doctrine_heavyarmor, ra1_soviets_doctrine_nuclearwar, ra1_soviets_upgrade_autoloaders, ra1_soviets_upgrade_unstableisotopes, ra1_soviets_upgrade_nucleartankshells
 
 ra1_soviets_hammertank:
+	ReplacedInQueue:
+		Actors: ra1_soviets_heavyteslatank, ra1_soviets_kotinnucleartank
 	Inherits: ^Tank
 	Inherits@Template: ^MainBattleTankTemplate
 	Inherits@exp: ^GainsExperienceRA
@@ -663,6 +669,8 @@ ra1_soviets_kotinnucleartank:
 		Upgrades: ra1_soviets_doctrine_nuclearwar, ra1_soviets_upgrade_unstableisotopes, ra1_soviets_upgrade_nucleartankshells, ra1_soviets_upgrade_stalinium
 
 ra1_soviets_mammothtank:
+	ReplacedInQueue:
+		Actors: ra1_soviets_siegemammothtank
 	Inherits: ^Tank
 	Inherits@Template: ^HighTechTankTemplate
 	Inherits@exp: ^GainsExperienceRA
@@ -945,6 +953,8 @@ ra1_soviets_siegemammothtank:
 		Upgrades: ra1_soviets_promotion_mammothtanktargetingcomputer, ra1_soviets_upgrade_autoloaders, ra1_soviets_upgrade_thermobaricrockets, ra1_soviets_upgrade_nucleartankshells, ra1_soviets_upgrade_stalinium
 
 ra1_soviets_oretruck:
+	ReplacedInQueue:
+		Actors: ra1_soviets_heavyindustrialminer
 	Inherits: ^RAHARV
 	Inherits@HeavyArmorDoctrineRA1: ^HeavyArmorDoctrineRA1
 	Inherits@StaliniumTeamUpgradeRA1: ^StaliniumTeamUpgradeRA1
@@ -971,6 +981,7 @@ ra1_soviets_oretruck:
 		Cost: 1560
 ra1_soviets_heavyindustrialminer:
 	Inherits: ra1_soviets_oretruck
+	-ReplacedInQueue:
 	Tooltip:
 		Name: Soviet Heavy Industrial Miner
 	Buildable:
@@ -1028,6 +1039,8 @@ ra1_soviets_mobileconstructionvehicle:
 	Valued:
 		Cost: 4650
 ra1_soviets_teslatank:
+	ReplacedInQueue:
+		Actors: ra1_soviets_heatraytank
 	Inherits: ^Tank
 	Inherits@Template: ^FireSupportTemplate
 	Inherits@exp: ^GainsExperienceRA
@@ -1046,7 +1059,7 @@ ra1_soviets_teslatank:
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 170
-		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_radardome
+		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_radardome, ~!ra1_soviets_upgrade_heatraytank
 		Description: actor_ttnk.description
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
@@ -1108,7 +1121,7 @@ ra1_soviets_heatraytank:
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 170
-		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_upgrade_heatraytank
+		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_radardome, ~ra1_soviets_upgrade_heatraytank
 		Description: actor_ttnk.description
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
@@ -1417,20 +1430,20 @@ ra1_soviets_madtank:
 		BuildLimit: 1
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 190
-		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_techcenter
+		Prerequisites: ~ra1_soviets_warfactory, ra1_soviets_techcenter, ~ra1_soviets_promotion_madtank
 		Description: actor_qtnk.description
 	Valued:
 		Cost: 3000
 	Tooltip:
-		Name: MAD Tank
+		Name: M.A.D. Tank
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 300000
+		HP: 3000000
 	Repairable:
-		HpPerStep: 15000
+		HpPerStep: 150000
 	ChangesHealth@SelfHealing:
-		Step: 120
+		Step: 1200
 	Mobile:
 		RequiresCondition: !deployed
 		Speed: 60

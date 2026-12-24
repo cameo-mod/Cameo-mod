@@ -800,6 +800,8 @@ usa_microwavetank:
 			600: rank-veteran
 
 usa_mobileconstructionvehicle:
+	BotRoles:
+		Roles: mcv
 	Inherits: ^generals_effects_vehicle
 	Inherits@selection: ^SelectableSupportUnit
 	Inherits@mcv: ^MCV
@@ -861,6 +863,8 @@ usa_mobileconstructionvehicle:
 		Prerequisite: mmusa
 
 usa_mobileconstructionvehicle_bot:
+	BotRoles:
+		Roles: mcv
 	Inherits: usa_mobileconstructionvehicle
 	Buildable:
 		BuildPaletteOrder: 200
@@ -904,6 +908,8 @@ usa_advancedcontrolrods_plug:
 		RemoveInstead: true
 
 usa_chinook:
+	BotRoles:
+		Roles: harvester
 	Inherits: ^generals_effects_helicopter
 	Inherits@harv: ^Harvester
 	Inherits@selection: ^SelectableEconomicUnit

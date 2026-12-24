@@ -122,6 +122,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int lastDeclineLogTick = -250; // not int.MinValue: tick - int.MinValue overflows negative and the first line would never print
 		int lastVerifyLogTick = -250;
 		int verifyCompared, verifyMissingExplained, verifyMissing, verifyExtraLive, verifyExtraFrozen, verifyExtraCarried, verifyExtraUnexplained, verifyLines;
+		long proofWorkMax, proofUsMax, proofTopWorkMax, proofTopUsMax, proofLive, proofFrozen;
+		int proofChecked, proofNoSight, proofTopDeclined;
+		uint proofLastMiss;
 #endif
 
 		public TeamMemoryBoard()
@@ -309,6 +312,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					continue;
 
 				core.Put(frozenOwner, fa.ID, writerFog.RecordFrozen(fa, fa.Owner, tick), false);
+#if CAMEO_DEV_LOGGING
+				proofFrozen++;
+#endif
 				stored++;
 			}
 
@@ -323,11 +329,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (asker.FrozenWalkedTick == tick || asker.Player.WinState != WinState.Undefined || !living.Contains(asker))
 				return;
 
+#if CAMEO_DEV_LOGGING
+			var topStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 			asker.FrozenWalkedTick = tick;
 			frozenScratch.Clear();
 			long work = 0;
 			if (!GatherFrozen(asker, covered, ref work))
 			{
+#if CAMEO_DEV_LOGGING
+				proofTopDeclined++;
+				NoteTopCost(topStart, work);
+#endif
 				frozenScratch.Clear();
 				return;
 			}
@@ -337,8 +350,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				core.Touch();
 #if CAMEO_DEV_LOGGING
 			topUps++;
+			NoteTopCost(topStart, work);
 #endif
 		}
+
+#if CAMEO_DEV_LOGGING
+		void NoteTopCost(long start, long work)
+		{
+			proofTopWorkMax = Math.Max(proofTopWorkMax, work);
+			proofTopUsMax = Math.Max(proofTopUsMax, (System.Diagnostics.Stopwatch.GetTimestamp() - start) * 1000000 / System.Diagnostics.Stopwatch.Frequency);
+		}
+#endif
 
 		void Decline(int tick, long span, string why)
 		{
@@ -351,7 +373,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (tick - lastDeclineLogTick >= 250)
 			{
 				lastDeclineLogTick = tick;
-				Log.Write("debug", $"TEAM-MEMORY declined tick={tick} why={why} members={members.Count} budget={PassBudget} declined_total={declinedPasses}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(members.Count == 0 ? null : members[0].Player.World))
+					Log.Write("debug", $"TEAM-MEMORY declined tick={tick} why={why} members={members.Count} budget={PassBudget} declined_total={declinedPasses}");
 			}
 #endif
 		}
@@ -451,14 +474,41 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// Publication: from here the pass cannot be declined. Live records first (actor-id order, as the step 4 list is), then the frozen ones for ids the table does not hold yet.
 			core.Begin();
+#if CAMEO_DEV_LOGGING
+			// Rotate the sampled list index without a new actor scan or a random draw.
+			var sample = visible.Count == 0 ? -1 : (int)((uint)passes % (uint)visible.Count);
+#endif
 			foreach (var a in visible)
 			{
+#if CAMEO_DEV_LOGGING
+				var checkSight = sample-- == 0;
+#endif
 				if (!TeamVisibleSetRules.ServesEntry(a.IsInWorld, a.IsDead) || !nextCovered.TryGetValue(a.Owner, out var owner) || !a.Info.HasTraitInfo<IOccupySpaceInfo>())
 					continue;
 
 				var record = writer.Fog.RecordLive(a, a.Owner, tick);
 				record.FirstSeenTick = core.FirstSeenOf(owner, a.ActorID, tick);
 				core.Put(owner, a.ActorID, record, true);
+#if CAMEO_DEV_LOGGING
+				proofLive++;
+				if (checkSight && writer.Observation is BotTeamObservation snapshot)
+				{
+					proofChecked++;
+					var seen = false;
+					foreach (var member in living)
+						if (snapshot.PublishedSight(a.ActorID, member.Player))
+						{
+							seen = true;
+							break;
+						}
+
+					if (!seen)
+					{
+						proofNoSight++;
+						proofLastMiss = a.ActorID;
+					}
+				}
+#endif
 
 				// What the old Observe returned for one bot: the harvesters that bot itself views, here per member by the step 4 overlay.
 				if (record.Harvester)
@@ -473,15 +523,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			(coveredList, nextCoveredList) = (nextCoveredList, coveredList);
 			SimAgg.End(span, SimPass.BotModule, typeof(TeamMemoryBoard));
 #if CAMEO_DEV_LOGGING
+			proofWorkMax = Math.Max(proofWorkMax, work);
+			proofUsMax = Math.Max(proofUsMax, (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000000 / System.Diagnostics.Stopwatch.Frequency);
 			if (tick - lastTotalsLogTick >= 600)
 			{
 				lastTotalsLogTick = tick;
-				Log.Write("debug", $"TEAM-MEMORY totals tick={tick} passes={passes} frozen_walks={frozenWalks} top_ups={topUps} declined={declinedPasses} living={living.Count} region_rollups_built={RegionRollupsBuilt()} region_rollups_shared={RegionRollupsShared()}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"TEAM-MEMORY totals tick={tick} passes={passes} frozen_walks={frozenWalks} top_ups={topUps} declined={declinedPasses} living={living.Count} region_rollups_built={RegionRollupsBuilt()} region_rollups_shared={RegionRollupsShared()}"
+						+ $" writer={writer.Player.InternalName} budget={PassBudget} work_max={proofWorkMax} pass_us_max={proofUsMax} top_work_max={proofTopWorkMax} top_us_max={proofTopUsMax} top_declined={proofTopDeclined}"
+						+ $" live_writes={proofLive} frozen_writes={proofFrozen} sight_checked={proofChecked} no_sight={proofNoSight} last_miss={proofLastMiss}");
 			}
 
 			var ms = System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds;
 			if (ms >= 1.0)
-				Log.Write("debug", $"TEAM-MEMORY pass tick={tick} members={members.Count} living={living.Count} listed={visible.Count} frozen_work={work - visible.Count} ms={ms:F2} passes={passes} frozen_walks={frozenWalks} top_ups={topUps}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"TEAM-MEMORY pass tick={tick} members={members.Count} living={living.Count} listed={visible.Count} frozen_work={work - visible.Count} ms={ms:F2} passes={passes} frozen_walks={frozenWalks} top_ups={topUps}");
 #endif
 		}
 
@@ -491,6 +547,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Counting only: nothing here feeds a decision, and no order matters (the lines carry the ids).
 		void CompareWith(World world, OpenRA.Player enemy, Dictionary<uint, ObservedActor> own)
 		{
+			if (!OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				return;
+
 			if (!covered.TryGetValue(enemy, out var owner))
 				return;
 
@@ -552,7 +611,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (tick - lastVerifyLogTick >= 250)
 			{
 				lastVerifyLogTick = tick;
-				Log.Write("debug", $"TEAM-MEMORY verify tick={tick} generation={core.Generation} compared={verifyCompared} missing_explained_by_ally_view={verifyMissingExplained} missing={verifyMissing} extra_live={verifyExtraLive} extra_frozen={verifyExtraFrozen} extra_carried={verifyExtraCarried} extra_unexplained={verifyExtraUnexplained} lines_suppressed={Math.Max(0, verifyLines - 20)}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"TEAM-MEMORY verify tick={tick} generation={core.Generation} compared={verifyCompared} missing_explained_by_ally_view={verifyMissingExplained} missing={verifyMissing} extra_live={verifyExtraLive} extra_frozen={verifyExtraFrozen} extra_carried={verifyExtraCarried} extra_unexplained={verifyExtraUnexplained} lines_suppressed={Math.Max(0, verifyLines - 20)}");
 				verifyCompared = verifyMissingExplained = verifyMissing = verifyExtraLive = verifyExtraFrozen = verifyExtraCarried = verifyExtraUnexplained = verifyLines = 0;
 			}
 		}

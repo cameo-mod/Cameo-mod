@@ -63,6 +63,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		public IEnumerable<string> PendingNames => pending.Keys();
 
+		/// <summary>MCV-PROMO-GATE-01: an outstanding order that no queue has shown yet. A shown-and-gone order has finished or was cancelled (Settle judges which); either way it holds no future slot.</summary>
+		public bool IsUnseen(string name) => pending.TryGet(name, out var entry) && entry.Queue == null;
+
 		/// <summary>
 		/// Settle the ordered items. Authoritative state decides: an item is done when the player holds a prerequisite it REALLY grants (grantsOf = the prerequisites its traits provide, which need not be
 		/// its name), so an item that was ordered and finished between two visits is still found. An item that grants no prerequisite (condition-only) has no state to read: it is done by approximation,

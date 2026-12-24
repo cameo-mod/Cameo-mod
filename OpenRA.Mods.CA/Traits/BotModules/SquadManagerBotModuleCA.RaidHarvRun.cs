@@ -11,6 +11,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using OpenRA.Mods.CA.Traits.BotModules;
 using OpenRA.Mods.CA.Traits.BotModules.Squads;
 using OpenRA.Mods.Common.Pathfinder;
 using OpenRA.Mods.Common.Traits;
@@ -58,6 +59,12 @@ namespace OpenRA.Mods.CA.Traits
 		public int Incidents;
 		public int Reacquired;
 		public bool KillObserved;
+
+		/// <summary>RAID-REMEMBERED-01: the goal was picked from memory. While the target is unseen the raid ends only when its cell is seen empty or the travel time runs out.</summary>
+		public bool Remembered;
+
+		/// <summary>The route time planned at launch. A remembered goal is measured against this: a replan shortens EtaTicks and must not cut the travel short.</summary>
+		public int LaunchEtaTicks;
 #if CAMEO_DEV_LOGGING
 		/// <summary>DEV only: the raid's log snapshot (target owner and style taken at the pick, running observations). Never read by the raid itself.</summary>
 		public RaidLog Log;
@@ -136,6 +143,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (DecisionLogOn && RaidHarvOn && (TeamLeadRaiderRecallOn || TeamLeadAllInOrderOpen))
 				NoteRaidRefusal(TeamLeadRaiderRecallOn ? "raider_recall" : "all_in", -1, -1, -1);
 
+			HarvRaidGateEntry(squad, now);
 			if (!RaidHarvOn || now < raidNextEvalTick || !RaidSquadQuiet(squad) || TeamLeadRaiderRecallOn || TeamLeadAllInOrderOpen)
 				return false;
 
@@ -149,8 +157,9 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var cand = sharedTier ? RaidSharedEconomyTarget() : RaidPickCandidate(squad.Units[0].Actor.CenterPosition);
+			HarvRaidGateSeen(cand != null, sharedTier);
 			if (cand == null)
-				return false;
+				return !sharedTier && TryRaidRemembered(squad, raidPickEconomy, now);
 
 			raidNextEvalTick = now + RaidEvalTicks;
 			return RaidEvaluate(squad, cand.Value, now);
@@ -162,6 +171,12 @@ namespace OpenRA.Mods.CA.Traits
 			if (!RaidIsEconomyTarget(actor))
 				return false;
 
+			return RaidEvaluateGoal(picker, cand, actor, now);
+		}
+
+		/// <summary>The evaluation of one goal. <paramref name="actor"/> is the visible target, or null for a remembered goal (RAID-REMEMBERED-01).</summary>
+		bool RaidEvaluateGoal(SquadCA picker, RaidCandidate cand, Actor actor, int now)
+		{
 			var team = teamLeadTeam;
 			var allies = RaidHasActiveAllies();
 			var jointOn = team != null && TeamLeadJointHarassOn;
@@ -198,6 +213,7 @@ namespace OpenRA.Mods.CA.Traits
 				var idx = (start + k) % squads.Count;
 				var s = squads[idx];
 				var movers = RaidMovers(s);
+				HarvRaidGateCount(HarvRaidGate.NoMovers, movers.Count == 0);
 				if (movers.Count == 0)
 					continue;
 
@@ -225,6 +241,7 @@ namespace OpenRA.Mods.CA.Traits
 				results[idx] = plan;
 			}
 
+			HarvRaidGateCount(HarvRaidGate.Deferred, deferred > 0);
 			// PERF-06: a squad was turned away by the search budget. The decision is made only on the complete set: the plans so far are memoised, the next tick
 			// starts at the first turned-away squad and searches only the squads still missing, so the budget never changes which package launches.
 			if (deferred > 0)
@@ -249,6 +266,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (plans.Count == 0)
 			{
+				HarvRaidGateCount(HarvRaidGate.RouteHold, firstHold != null);
 				if (firstHold != null)
 				{
 					RaidAskScout(firstHold.ScoutAim, now);
@@ -259,6 +277,7 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 			}
 
+			HarvRaidGateCount(HarvRaidGate.RouteReady);
 			List<(SquadCA Squad, RaidRoutePlan Plan, int Value)> members = new();
 			RaidLaunch decision;
 			if (!allies)
@@ -319,10 +338,13 @@ namespace OpenRA.Mods.CA.Traits
 				if (decision == RaidLaunch.Propose)
 					NoteRaidRefusal("approval_wait", -1, -1, -1);
 
+				// The proposal carries the age of the evidence: now for a target in view, the sighting's own tick for a remembered one.
+				var seenTick = actor != null ? now : cand.SeenTick;
 				if (decision == RaidLaunch.Propose)
-					RaidProposeTarget(team, cand.TargetId, (int)Math.Min(req, int.MaxValue), cand.Cell, now, now);
+					RaidProposeTarget(team, cand.TargetId, (int)Math.Min(req, int.MaxValue), cand.Cell, seenTick, now);
 			}
 
+			HarvRaidGateDecision(decision);
 			RaidRow(picker, "raid_harv_pick", decision + " target=" + cand.TargetId + " req=" + req + " squads=" + members.Count + "/" + squads.Count + " allies=" + allies + " searches=" + (raidSearchBudget.Used(now) - searchesBefore) + " deferred=" + deferred);
 			if (decision is not (RaidLaunch.Solo or RaidLaunch.Join))
 				return false;
@@ -334,6 +356,12 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				RaidRow(picker, "raid_harv_route", "hold: package risk target=" + cand.TargetId);
 				return false;
+			}
+
+			if (decision == RaidLaunch.Solo && HitAndRun02Squad(picker))
+			{
+				HitRaidGrowPackage(plans, members, req, now);
+				packageValue = members.Sum(m => m.Value);
 			}
 
 			foreach (var m in members)
@@ -350,6 +378,8 @@ namespace OpenRA.Mods.CA.Traits
 				Intent = new RaidIntent(cand.TargetId, 1),
 				TargetId = cand.TargetId,
 				Joint = joint,
+				Remembered = target == null,
+				LaunchEtaTicks = plan.EtaTicks,
 				LastSeenCell = cand.Cell,
 				LastSeenTick = now,
 				LastActor = target,
@@ -368,14 +398,25 @@ namespace OpenRA.Mods.CA.Traits
 			};
 
 			run.Seq = run.Intent.Seq;
+
+			// The same sighting is not picked again before the back-off has passed (RaidRememberedTravel drops it for good when the goal is seen empty).
+			if (run.Remembered)
+				raidRememberedTried[cand.TargetId] = (cand.SeenTick, now + RaidValue(RaidKey.IncidentDecay));
 #if CAMEO_DEV_LOGGING
 			RaidLogStart(run, plan, cand, target, now);
 #endif
+			// A remembered goal has no actor yet (null gives the invalid target); the step sets it once the resolver sees it.
 			squad.TargetActor = target;
 			RaidIssueMoves(squad, plan.Waypoints, false);
+			if (HitAndRun02On && !IsInfantryRushSquad(squad))
+			{
+				squad.HitAndRun02Memory = null;
+				HitForgetHandedOver(squad);
+			}
+
 			squad.FuzzyStateMachine.ChangeState(squad, new RaidHarvState(run), false);
 			if (DecisionLogOn)
-				NoteRaidEvent("raid_launch", squad, "target=" + target.Info.Name + " package=" + packageValue + " eta=" + plan.EtaTicks);
+				NoteRaidEvent("raid_launch", squad, "target=" + (target?.Info.Name ?? "remembered id=" + cand.TargetId + " cell=" + cand.Cell) + " package=" + packageValue + " eta=" + plan.EtaTicks + " raid=" + cand.TargetId + "@" + now);
 			RaidRow(squad, "raid_harv_route", "go: waypoints=" + plan.Waypoints.Count + " eta=" + plan.EtaTicks + " package=" + packageValue + " joint=" + joint);
 		}
 
@@ -393,7 +434,7 @@ namespace OpenRA.Mods.CA.Traits
 			for (var i = 0; i < cells.Count; i++)
 			{
 				var name = attackLast && i == cells.Count - 1 ? "AttackMove" : "Move";
-				squad.Bot.QueueOrder(new Order(name, null, Target.FromCell(World, cells[i]), i > 0, groupedActors: actors));
+				SquadOrderDoor.Issue(squad.Bot, new Order(name, null, Target.FromCell(World, cells[i]), i > 0, groupedActors: actors));
 			}
 		}
 
@@ -443,12 +484,18 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 			}
 
-			if (run.Joint)
+			var hitAndRun = HitAndRun02On && !IsInfantryRushSquad(squad);
+			if (run.Joint && squad.HitAndRun02Memory?.Withdrawing != true)
 				RaidHeartbeat(run, now);
 
 			var movers = RaidMovers(squad);
 			if (movers.Count == 0)
+			{
+				if (hitAndRun)
+					RaidAdvance(squad, run, RaidEvent.ValueBelowMin, now);
+
 				return;
+			}
 
 			var lead = movers[0];
 			var leadCell = lead.Location;
@@ -469,10 +516,18 @@ namespace OpenRA.Mods.CA.Traits
 			RaidLogRefresh(run, actor, now);
 #endif
 
+			var loss = false;
 			// An incident: the squad lost the learned share of its value inside the learned window.
 			if (run.Phase != RaidPhase.Retreat && now >= run.NextCheckTick)
 			{
 				run.NextCheckTick = now + 5;
+				if (hitAndRun)
+				{
+					var handedOver = HitForgetHandedOver(squad);
+					run.WindowStartValue = Math.Max(0, run.WindowStartValue - handedOver);
+					run.StartValue = Math.Max(0, run.StartValue - handedOver);
+				}
+
 				var value = SquadValueOf(squad);
 #if CAMEO_DEV_LOGGING
 				RaidLogCheck(run, leadCell, value, now);
@@ -487,10 +542,23 @@ namespace OpenRA.Mods.CA.Traits
 				}
 				else if (RaidRecon.IncidentTriggered(run.WindowStartValue, value, RaidValue(RaidKey.IncidentLoss)))
 				{
-					RaidIncident(squad, run, leadCell, now, "loss");
-					return;
+					if (!hitAndRun)
+					{
+						RaidIncident(squad, run, leadCell, now, "loss");
+						return;
+					}
+
+					loss = true;
 				}
 			}
+
+			if (hitAndRun && run.Phase != RaidPhase.Retreat &&
+				RaidHitAndRun02(squad, run, movers, actor, loss, now))
+				return;
+
+			// RAID-REMEMBERED-01: a remembered goal ends only on what the seat sees, or on the travel time; standing near it proves nothing.
+			if (run.Remembered && RaidRememberedTravel(squad, run, actor, movers, leadCell, now))
+				return;
 
 			switch (run.Phase)
 			{
@@ -552,6 +620,66 @@ namespace OpenRA.Mods.CA.Traits
 			}
 		}
 
+		bool RaidHitAndRun02(SquadCA squad, RaidRun run, List<Actor> members, Actor target, bool loss, int now)
+		{
+			var memory = squad.HitAndRun02Memory ??= new HitRaidMemory02();
+			if (members.Count < 3)
+			{
+				RaidAdvance(squad, run, RaidEvent.ValueBelowMin, now);
+				return true;
+			}
+
+			var lead = members[0];
+			var arrived = memory.Withdrawing && memory.Arrived(lead.Location, now);
+			var expired = memory.Withdrawing && memory.Expired(now);
+			if (memory.Withdrawing && !arrived && !expired)
+				return true;
+
+			var terminal = expired || (arrived && (memory.Terminal || !memory.Objective.HasValue));
+			var answer = HitAndRun02Observe(squad, loss, arrived, run.LastSeenCell, members, target, terminal);
+			if (terminal || (arrived && answer == HitAndRun.Action.Home))
+			{
+				if (arrived && memory.CanRelease)
+					RaidAdvance(squad, run, RaidEvent.HitAndRunEnd, now);
+				else
+					RaidIncident(squad, run, lead.Location, now, "hit_and_run", false);
+
+				return true;
+			}
+
+			if (answer is HitAndRun.Action.Leave or HitAndRun.Action.Home)
+			{
+				// The place of a loss is remembered as before, so the next route goes around it.
+				if (loss && !memory.Withdrawing)
+					raidIncidents.Add(lead.Location, now);
+
+				if (!HitStartWithdrawal(squad, lead, memory, answer == HitAndRun.Action.Home, now))
+					RaidIncident(squad, run, lead.Location, now, loss ? "loss" : "hit_and_run", false);
+
+				return true;
+			}
+
+			if (answer == HitAndRun.Action.Return)
+			{
+				RaidResumeAfterWithdrawal(squad, run, memory, now);
+				return false;
+			}
+
+			return memory.Withdrawing;
+		}
+
+		// Travel, not Strike: the way back is planned again over checked cells instead of a straight attack-move from the anchor.
+		void RaidResumeAfterWithdrawal(SquadCA squad, RaidRun run, HitRaidMemory02 memory, int now)
+		{
+			memory.Returned();
+			RaidAdvance(squad, run, RaidEvent.WithdrawalDone, now);
+			run.PhaseTick = now;
+			run.LastOrderTick = -1;
+			run.NextPlanTick = 0;
+			run.WindowStartTick = now;
+			run.WindowStartValue = SquadValueOf(squad);
+		}
+
 		/// <summary>True while a squad of this seat is on a joint raid whose intent is still current: the seat's offer slot then belongs to its heartbeat (CM F2).</summary>
 		bool RaidSeatHasRunningJointRaid()
 		{
@@ -578,7 +706,8 @@ namespace OpenRA.Mods.CA.Traits
 			var eta = 0;
 			foreach (var s in Squads)
 			{
-				if (s.FuzzyStateMachine?.CurrentState is not RaidHarvState st || st.Run.TargetId != run.TargetId || st.Run.Phase == RaidPhase.Retreat)
+				if (s.FuzzyStateMachine?.CurrentState is not RaidHarvState st || st.Run.TargetId != run.TargetId || st.Run.Phase == RaidPhase.Retreat
+					|| s.HitAndRun02Memory?.Withdrawing == true)
 					continue;
 
 				value += SquadValueOf(s);
@@ -809,14 +938,14 @@ namespace OpenRA.Mods.CA.Traits
 			RaidLogRelease(run, lost, now);
 #endif
 			if (DecisionLogOn)
-				NoteRaidEvent("raid_release", squad, reason + " lost=" + lost + " kill=" + run.KillObserved);
+				NoteRaidEvent("raid_release", squad, reason + " lost=" + lost + " kill=" + run.KillObserved + " raid=" + run.TargetId + "@" + run.StartTick);
 			RaidRow(squad, "raid_harv_result", reason + " kill=" + run.KillObserved + " lost=" + lost + " incidents=" + run.Incidents + " reacquired=" + run.Reacquired + " ticks=" + (now - run.StartTick));
 
 			run.Intent.Release(
 				() =>
 				{
 					if (actors.Length > 0)
-						squad.Bot.QueueOrder(new Order("Stop", null, false, groupedActors: actors));
+						SquadOrderDoor.Issue(squad.Bot, new Order("Stop", null, false, groupedActors: actors));
 				},
 				() => RaidReturnToNormal(squad));
 
@@ -828,6 +957,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		void RaidReturnToNormal(SquadCA squad)
 		{
+			squad.HitAndRun02Memory = null;
 			squad.Target = Target.Invalid;
 			IState idle = squad.Type == SquadCAType.Harass ? new HarasserUnitsIdleStateCA() : new GroundUnitsIdleStateCA();
 			squad.FuzzyStateMachine.ChangeState(squad, idle, true);

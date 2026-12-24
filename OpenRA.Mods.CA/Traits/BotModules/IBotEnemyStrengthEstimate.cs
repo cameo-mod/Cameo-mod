@@ -53,6 +53,14 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>The assumed army production of the enemy per tick, times 1000 (design 2.4).</summary>
 		long ProductionRateMilli(OpenRA.Player enemy);
+
+#if CAMEO_DEV_LOGGING
+		bool TryEstimateRow(int tick, bool regular, ref bool held, out int capped)
+		{
+			capped = 0;
+			return false;
+		}
+#endif
 	}
 
 	/// <summary>

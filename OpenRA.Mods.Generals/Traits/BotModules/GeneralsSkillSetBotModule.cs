@@ -189,7 +189,98 @@ namespace OpenRA.Mods.Generals.Traits
 		public override object Create(ActorInitializer init) { return new GeneralsSkillSetBotModule(init.Self, this); }
 	}
 
-	public class GeneralsSkillSetBotModule : ConditionalTrait<GeneralsSkillSetBotModuleInfo>, IBotTick, IResolveOrder
+	/// <summary>What a bot has seen of its enemies, noted as the engine's own bots treat fog: an enemy counts while this bot can view it.
+	/// A building is remembered until its spot is viewed without it, a unit with the tick it was last viewed. Bots tick on the host alone,
+	/// so this memory is not synced.</summary>
+	public sealed class GeneralsSightings
+	{
+		public const int LookInterval = 50;
+		public const int UnitMemory = 3000;
+
+		public sealed class Sighting
+		{
+			public Player Owner;
+			public ActorInfo Info;
+			public Actor Actor;
+			public CPos Cell;
+			public int Tick;
+			public bool Building;
+		}
+
+		readonly World world;
+		readonly Player player;
+		readonly Dictionary<uint, Sighting> known = new();
+		readonly HashSet<ActorInfo> types = new();
+		int looked = -1;
+
+		public GeneralsSightings(World world, Player player)
+		{
+			this.world = world;
+			this.player = player;
+		}
+
+		public void Look()
+		{
+			var now = world.WorldTick;
+			if (looked >= 0 && now - looked < LookInterval)
+				return;
+
+			looked = now;
+			foreach (var a in world.Actors)
+			{
+				if (a.IsDead || !a.IsInWorld || a.Owner.NonCombatant || a.Owner.RelationshipWith(player) != PlayerRelationship.Enemy
+					|| !a.Info.HasTraitInfo<IHealthInfo>() || !a.CanBeViewedByPlayer(player))
+					continue;
+
+				known[a.ActorID] = new Sighting
+				{
+					Owner = a.Owner,
+					Info = a.Info,
+					Actor = a,
+					Cell = world.Map.CellContaining(a.CenterPosition),
+					Tick = now,
+					Building = a.Info.HasTraitInfo<BuildingInfo>()
+				};
+				types.Add(a.Info);
+			}
+
+			var gone = known.Where(kv => Forget(kv.Value.Building, kv.Value.Tick == now, player.Shroud.IsVisible(kv.Value.Cell), now - kv.Value.Tick))
+				.Select(kv => kv.Key).ToList();
+			foreach (var id in gone)
+				known.Remove(id);
+		}
+
+		/// <summary>The enemies remembered now: buildings not seen gone, units viewed lately.</summary>
+		public IEnumerable<Sighting> Known => known.Values;
+
+		/// <summary>The enemies viewed within the last age ticks (0: at the last look).</summary>
+		public IEnumerable<Sighting> Recent(int age)
+		{
+			return known.Values.Where(s => looked - s.Tick <= age);
+		}
+
+		/// <summary>Whether an enemy has been seen that provides the name, or that needs it to be built (a general's own units show the general).</summary>
+		public bool Knows(string name)
+		{
+			return types.Any(i => Reveals(i.Name, i.TraitInfos<ProvidesPrerequisiteInfo>().Select(p => p.Prerequisite),
+				i.TraitInfoOrDefault<BuildableInfo>()?.Prerequisites, name));
+		}
+
+		public static bool Reveals(string actor, IEnumerable<string> provides, IEnumerable<string> needs, string name)
+		{
+			return string.Equals(actor, name, System.StringComparison.OrdinalIgnoreCase)
+				|| provides.Any(p => string.Equals(p ?? actor, name, System.StringComparison.OrdinalIgnoreCase))
+				|| (needs != null && needs.Any(n => !n.StartsWith('!') && string.Equals(n.TrimStart('~'), name, System.StringComparison.OrdinalIgnoreCase)));
+		}
+
+		/// <summary>Whether a remembered enemy is dropped: a building once its spot is viewed without it, a unit once it has not been viewed for a while.</summary>
+		public static bool Forget(bool building, bool viewedNow, bool spotVisible, int age)
+		{
+			return !viewedNow && (building ? spotVisible : age > UnitMemory);
+		}
+	}
+
+	public class GeneralsSkillSetBotModule : ConditionalTrait<GeneralsSkillSetBotModuleInfo>, IBotTick, IResolveOrder, ISync
 	{
 		const string CashOrder = "GeneralsExpandCash";
 
@@ -217,6 +308,13 @@ namespace OpenRA.Mods.Generals.Traits
 		int escalationBonus;
 		bool techSeen;
 		bool superweaponSeen;
+		GeneralsSightings sightings;
+
+		[VerifySync]
+		int giftsGiven;
+
+		[VerifySync]
+		int giftMark;
 		readonly Dictionary<string, List<List<Term>>> firstSupplyIf;
 		Field defenseField;
 		CPos? defenseToward;
@@ -255,6 +353,7 @@ namespace OpenRA.Mods.Generals.Traits
 		{
 			world = self.World;
 			player = self.Owner;
+			sightings = new GeneralsSightings(world, player);
 			upgradeRows = info.Upgrades.OrderBy(kv => kv.Key, System.StringComparer.Ordinal).Select(kv => ParseRow(kv.Key, kv.Value)).ToList();
 			keepRows = info.Keep.OrderBy(kv => kv.Key, System.StringComparer.Ordinal).Select(kv => ParseKeep(kv.Key, kv.Value)).ToList();
 			firstSupplyIf = info.FirstSupplyIf.ToDictionary(kv => kv.Key, kv => ParseRow("FirstSupplyIf " + kv.Key + ".1", "supply if " + kv.Value).Clauses);
@@ -412,13 +511,32 @@ namespace OpenRA.Mods.Generals.Traits
 
 		void IResolveOrder.ResolveOrder(Actor self, Order order)
 		{
-			// The cash of PLAYER_GIVE_MONEY, as an order so every client gives it (bots tick on the host only).
-			if (order.OrderString != CashOrder || order.Player != self.Owner || !self.Owner.IsBot || IsTraitDisabled)
+			// The cash of PLAYER_GIVE_MONEY, as an order so every client gives it (bots tick on the host only). The amount is read from the rules
+			// here, not from the order, and paid once per expansion: the next gift needs a supply line building newer than those at the last one.
+			if (order.OrderString != CashOrder || order.Player != self.Owner || !self.Owner.IsBot || IsTraitDisabled || techTree == null)
 				return;
 
-			var amount = (int)order.ExtraData;
-			if (amount > 0)
-				playerResources?.GiveCash(amount);
+			var current = Info.Sides.FirstOrDefault(s => techTree.HasPrerequisites(new[] { s }));
+			var highest = (int)world.ActorsHavingTrait<Building>()
+				.Where(a => a.Owner == self.Owner && !a.IsDead && a.IsInWorld && Info.SupplyLineTypes.Contains(a.Info.Name))
+				.Select(a => a.ActorID).DefaultIfEmpty(0U).Max();
+			var amount = Gift(Info.ExpandCash, current, giftsGiven, giftMark, highest);
+			if (amount <= 0)
+				return;
+
+			giftsGiven++;
+			giftMark = highest;
+			playerResources?.GiveCash(amount);
+		}
+
+		/// <summary>The cash one expansion order pays: the side's ExpandCash, or nothing while no supply line building is newer than at the last gift.</summary>
+		public static int Gift(Dictionary<string, int> expandCash, string side, int given, int mark, int highest)
+		{
+			if (side == null || (given > 0 && highest <= mark))
+				return 0;
+
+			var cut = side.IndexOf('_');
+			return cut > 0 && expandCash.TryGetValue(side[..cut], out var amount) ? amount : 0;
 		}
 
 		bool Queued(IEnumerable<string> names)
@@ -514,8 +632,7 @@ namespace OpenRA.Mods.Generals.Traits
 			var bestD = int.MaxValue;
 			foreach (var p in enemies)
 			{
-				var cells = world.ActorsHavingTrait<Building>().Where(a => a.Owner == p && !a.IsDead && a.IsInWorld)
-					.Select(a => world.Map.CellContaining(a.CenterPosition)).ToList();
+				var cells = sightings.Known.Where(s => s.Owner == p && s.Building).Select(s => s.Cell).ToList();
 				if (cells.Count == 0)
 					continue;
 
@@ -579,9 +696,11 @@ namespace OpenRA.Mods.Generals.Traits
 		bool IsSafe(Field f, Player[] enemies)
 		{
 			var reach = Info.SafeCells + (int)System.Math.Ceiling(System.Math.Sqrt(f.Cells.Max(c => (c - f.Center).LengthSquared)));
-			return !world.FindActorsInCircle(world.Map.CenterOfCell(f.Center), WDist.FromCells(reach))
-				.Any(a => !a.IsDead && a.IsInWorld && enemies.Contains(a.Owner) && a.Info.HasTraitInfo<IHealthInfo>()
-					&& !a.Info.HasTraitInfo<HarvesterInfo>() && !a.Info.HasTraitInfo<HuskInfo>());
+			var center = world.Map.CenterOfCell(f.Center);
+			var far = WDist.FromCells(reach).LengthSquared;
+			return !sightings.Known.Any(s => (s.Building || world.WorldTick - s.Tick <= 750) && enemies.Contains(s.Owner)
+				&& !s.Info.HasTraitInfo<HarvesterInfo>() && !s.Info.HasTraitInfo<HuskInfo>()
+				&& (world.Map.CenterOfCell(s.Cell) - center).HorizontalLengthSquared <= far);
 		}
 
 		bool EvalClause(List<Term> clause, Dictionary<string, int> owned, int cash, List<string> values)
@@ -608,8 +727,10 @@ namespace OpenRA.Mods.Generals.Traits
 						values.Add($"has {string.Join("+", t.Names)} {ok}");
 						break;
 					case "enemyhas":
-						ok = world.Players.Any(p => !p.NonCombatant && p.RelationshipWith(player) == PlayerRelationship.Enemy
-							&& p.PlayerActor.TraitOrDefault<TechTree>() is TechTree tt && t.Names.Any(x => tt.HasPrerequisites(new[] { x })));
+						ok = t.Names.Any(x => x.EndsWith("_side", System.StringComparison.Ordinal)
+							? world.Players.Any(p => !p.NonCombatant && p.RelationshipWith(player) == PlayerRelationship.Enemy
+								&& p.PlayerActor.TraitOrDefault<TechTree>() is TechTree tt && tt.HasPrerequisites(new[] { x }))
+							: sightings.Knows(x));
 						values.Add($"enemyhas {string.Join("+", t.Names)} {ok}");
 						break;
 					case "enemyinfantry":
@@ -647,9 +768,10 @@ namespace OpenRA.Mods.Generals.Traits
 
 			var mine = world.ActorsHavingTrait<Building>().Where(a => a.Owner == player && !a.IsDead && a.IsInWorld).ToList();
 			var home = BaseCenter(mine);
-			n = home == null ? 0 : world.FindActorsInCircle(world.Map.CenterOfCell(home.Value), WDist.FromCells(cells))
-				.Count(a => !a.IsDead && a.IsInWorld && !a.Owner.NonCombatant && a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy
-					&& !a.Info.HasTraitInfo<HarvesterInfo>() && a.GetEnabledTargetTypes().Contains("Infantry"));
+			var middle = home == null ? WPos.Zero : world.Map.CenterOfCell(home.Value);
+			var within = WDist.FromCells(cells).LengthSquared;
+			n = home == null ? 0 : sightings.Recent(0).Count(s => !s.Actor.IsDead && s.Actor.IsInWorld && !s.Info.HasTraitInfo<HarvesterInfo>()
+				&& s.Actor.GetEnabledTargetTypes().Contains("Infantry") && (s.Actor.CenterPosition - middle).HorizontalLengthSquared <= within);
 			enemyInfantryNear[cells] = n;
 			return n;
 		}
@@ -831,7 +953,7 @@ namespace OpenRA.Mods.Generals.Traits
 
 			if (!techSeen || !superweaponSeen)
 			{
-				foreach (var a in world.ActorsHavingTrait<Building>().Where(a => !a.IsDead && enemies.Contains(a.Owner)))
+				foreach (var a in sightings.Known.Where(s => s.Building && enemies.Contains(s.Owner)).ToList())
 				{
 					if (!techSeen && Info.TechCenterTypes.Contains(a.Info.Name))
 					{
@@ -852,7 +974,7 @@ namespace OpenRA.Mods.Generals.Traits
 			var escalation = now / Info.EscalationInterval + escalationBonus;
 			var own = mine.Count(a => Info.SupplyLineTypes.Contains(a.Info.Name));
 			var enemyTypes = Info.EnemySupplyLineTypes.Count > 0 ? Info.EnemySupplyLineTypes : Info.SupplyLineTypes;
-			var enemyLines = enemies.Select(p => world.ActorsHavingTrait<Building>().Count(a => a.Owner == p && !a.IsDead && enemyTypes.Contains(a.Info.Name)))
+			var enemyLines = enemies.Select(p => sightings.Known.Count(s => s.Owner == p && s.Building && enemyTypes.Contains(s.Info.Name)))
 				.DefaultIfEmpty(0).Max();
 			var cash = playerResources.GetCashAndResources();
 
@@ -896,7 +1018,7 @@ namespace OpenRA.Mods.Generals.Traits
 			// Safe (or no source at all, which the original also calls safe): the cash, the defense and the supply building.
 			var gift = Info.ExpandCash.TryGetValue(prefix, out var g) ? g : 0;
 			if (gift > 0)
-				bot.QueueOrder(new Order(CashOrder, playerActor, false) { ExtraData = (uint)gift });
+				bot.QueueOrder(new Order(CashOrder, playerActor, false));
 
 			var home = BaseCenter(mine);
 			string supply = null;
@@ -940,6 +1062,7 @@ namespace OpenRA.Mods.Generals.Traits
 			if (IsTraitDisabled || !factionServed || techTree == null || promotions == null)
 				return;
 
+			sightings.Look();
 			PlaceDefense(bot);
 
 			if (++ticks % Info.Interval != 0)

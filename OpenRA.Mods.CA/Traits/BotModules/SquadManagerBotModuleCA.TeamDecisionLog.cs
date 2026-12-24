@@ -71,7 +71,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var joinable = 0;
 			foreach (var u in unitsHangingAroundTheBase)
-				if (TeamLeadJoinable(u))
+				if (TeamLeadJoinableRead(u))
 					joinable++;
 
 			var (minUnits, minValue) = WaveMinActive ? WaveMinBars() : (0, 0);
@@ -96,6 +96,8 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("order_age", order == null ? -1 : tick - order.IssueTick)
 				.Int("order_push_age", order == null || !order.Pushed ? -1 : tick - order.PushTick)
 				.Int("initial_delay_left", System.Math.Max(0, initialAttackDelay - tick)));
+
+			GatherHoldSnapshot(sink, tick, open ? order : null);
 		}
 	}
 }

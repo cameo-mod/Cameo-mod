@@ -354,6 +354,10 @@ namespace OpenRA.Mods.Cameo.Traits
 		{
 			gen2Matched++;
 			var pauses = info.PauseDurations;
+
+			// Read when the row is written, lag_ticks after the collection was first pending: a working set far below the private
+			// bytes means the process was partly paged out (PERF-N4, the t=7709 gen2 pause).
+			using var process = Process.GetCurrentProcess();
 			hub.Decisions.Commit(BotDecisionLine.Begin("gc2", tick, "frame_probe")
 				.Str("gc_kind", kind)
 				.Long("gc_idx", info.Index)
@@ -367,6 +371,8 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Long("high_load_mb", info.HighMemoryLoadThresholdBytes >> 20)
 				.Long("total_avail_mb", info.TotalAvailableMemoryBytes >> 20)
 				.Long("gc_heap_mb", info.HeapSizeBytes >> 20)
+				.Long("working_set_mb", process.WorkingSet64 >> 20)
+				.Long("private_mb", process.PrivateMemorySize64 >> 20)
 				.Int("lag_ticks", tick - gen2PendingSince)
 				.Long("run_ms", Game.RunTime));
 		}

@@ -169,6 +169,9 @@ namespace OpenRA.Mods.CA.Traits
 		int ReadyHeldTicks(ProductionQueue queue, string item)
 		{
 			var now = world.WorldTick;
+			if (queue.CurrentItem() is { Done: true } head && head.Item == item && RanksCrawl(item))
+				return now - baseBuilder.CrawlReadyAt(head);
+
 			var known = readyHoldSince.TryGetValue(queue.Actor.ActorID, out var e) && e.Item == item;
 			var (since, last) = BaseFix02CA.TouchHold(known, known ? e.Since : 0, known ? e.Last : 0, now, 300);
 			readyHoldSince[queue.Actor.ActorID] = (item, since, last);
@@ -177,8 +180,21 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool NoSpaceBanned(string name)
 		{
+			if (baseBuilder.ObjectiveDefenceTypeBanned(name))
+			{
+				TechReject(name, "nospace");
+				return true;
+			}
+
 			// LATCH-SCOPE-01: a scoped latch ban holds this item only, until its tick.
 			if (LatchScopeOn && latchScopeBan.TryGetValue(name, out var scoped) && BaseFix02CA.BanActive(true, world.WorldTick, scoped.Until, world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player), scoped.Providers))
+			{
+				TechReject(name, "nospace");
+				return true;
+			}
+
+			// REF-SITELESS-01: a released refinery type is not asked for again until its window ends.
+			if (SitelessReleaseBanned(name))
 			{
 				TechReject(name, "nospace");
 				return true;
@@ -432,6 +448,35 @@ namespace OpenRA.Mods.CA.Traits
 						foreach (var it in kv.Key.AllQueued())
 							queueProbeScratch.Add(it);
 
+#if CAMEO_DEV_LOGGING
+					// Prove a matching ordered-site actor on the first gone observation,
+					// before the stale grace can outlive that actor. This affects the
+					// observer only, never the queue or placement decision.
+					List<ProductionItem> provenPlacements = null;
+					foreach (var old in watch.Items)
+					{
+						var item = (ProductionItem)old;
+						if (queueProbeScratch.Contains(item))
+							continue;
+
+						var pending = FindPending(watch, item);
+						if (pending == null || pending.Stale(tick) || !PlacementProof(pending))
+							continue;
+
+						ResolveRemovedItem(kv.Key, watch, item, queueSeen: false);
+						(provenPlacements ??= []).Add(item);
+					}
+
+					if (provenPlacements != null)
+						foreach (var item in provenPlacements)
+						{
+							watch.Items.Remove(item);
+							watch.GoneSince.Remove(item);
+							watch.EvictedAtFirstGone.Remove(item);
+							watch.QueueDisabledAtFirstGone.Remove(item);
+						}
+#endif
+
 					var resolve = watch.StaleSweep(o => queueProbeScratch.Contains((ProductionItem)o),
 						eliminated, staleLive, staleOwned, tick,
 						o => ConsumeUnbuildableEviction(kv.Key, (ProductionItem)o, queueEpisodes.EpisodeOf(o)),
@@ -509,12 +554,18 @@ namespace OpenRA.Mods.CA.Traits
 			var evicted = watch.EvictedAtFirstGone.Remove(oldItem) || ConsumeUnbuildableEviction(queue, oldItem, episode);
 			// S2-RECEIPT-02: the ClearQueue flag is bound at first-gone on the stale path; a live first detection reads it now.
 			var producerDisabled = watch.QueueDisabledAtFirstGone.Remove(oldItem) || (queueSeen && ProducerSetDisabled(queue));
+#if CAMEO_DEV_LOGGING
+			// A later disabled predicate is diagnostic only: it is not a ClearQueue receipt.
+			LogReadyLabelPredicate(queue, oldItem, episode, producerDisabled);
+			producerDisabled = false;
+#endif
 
 			if (pending != null)
 			{
+				var placementProven = PlacementProof(pending);
 				pending.UnbuildableEvicted = evicted;
 				pending.ProducerDisabled = producerDisabled;
-				var resolution = pending.ResolveOnRemoval(world.WorldTick, queueSeen, PlacementProof(pending));
+				var resolution = pending.ResolveOnRemoval(world.WorldTick, queueSeen, placementProven);
 				if (resolution == BotQueuePendingResolution.KeepAwaitingProof)
 				{
 					// The item is gone but the actor may still land — the request and its
@@ -536,6 +587,18 @@ namespace OpenRA.Mods.CA.Traits
 					ResolveRemovalCause(queue, oldItem.Item, evicted, live, queueSeen, producerDisabled), episode);
 			}
 		}
+
+#if CAMEO_DEV_LOGGING
+		void LogReadyLabelPredicate(ProductionQueue queue, ProductionItem item, uint episode, bool disabled)
+		{
+			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+			if (sink?.Enabled == true)
+				sink.Commit(BotDecisionLine.Begin("decision", world.WorldTick, "base_builder")
+					.Int("seat", Array.IndexOf(world.Players, player)).Str("topic", "ready_label")
+					.Str("item", item.Item).Long("producer", queue.Actor.ActorID).Long("episode", episode)
+					.Bool("producer_set_disabled", disabled));
+		}
+#endif
 
 		// RC01-OUTER01 (E1): bind, then consume, the engine's eviction receipt for this exact item
 		// and episode. True only for a receipt the engine recorded for this ProductionItem; a
@@ -565,11 +628,16 @@ namespace OpenRA.Mods.CA.Traits
 				queue.RetireUnbuildableEviction(provenItem, world.WorldTick);
 
 			// E2: the receipt result was bound at first detection; the emit path never asks the engine.
+#if CAMEO_DEV_LOGGING
+			if (!proven && pending.Kind == BotQueueTransitionKind.Placed && pending.PlugType == null
+				&& (!pending.HasUsablePlacementBaseline(world.WorldTick) || pending.PlacementAmbiguous))
+				pending.ProducerDisabled = false;
+#endif
 			var cls = proven ? BotQueueCancellationClass.None
 				: ResolveRemovalCause(queue, itemName, pending.UnbuildableEvicted, live, queueSeen, pending.ProducerDisabled);
 			EmitQueueTransition(queue, queue.Actor, itemRef, itemName, QueueCategoryOf(itemName),
 				proven ? pending.Kind : BotQueueTransitionKind.Removed, pending.Reason, cls, episode,
-				pending.Kind == BotQueueTransitionKind.Placed ? pending.Site : null, proven ? pending.ProvenActorId : 0);
+				pending.Kind == BotQueueTransitionKind.Placed ? pending.Site : null, proven ? pending.ProvenActorId : 0, proven ? pending.Crawl : default);
 		}
 
 		// QUEUE-REMOVAL-DISCRIMINATOR (01a13686): event-local removal cause — resolved only
@@ -632,6 +700,13 @@ namespace OpenRA.Mods.CA.Traits
 						t.AcceptsPlug(p.PlugType)));
 			}
 
+#if CAMEO_DEV_LOGGING
+			// Only a unique actor absent from an unexpired order-time site snapshot
+			// can prove this episode. Missing or ambiguous snapshots fail closed.
+			var actorId = p.UniqueNewPlacement(world.WorldTick, s => PlacementActorsAt(p.ItemName, s));
+			p.ProvenActorId = actorId;
+			return actorId != 0;
+#else
 			// Occupied-cell proof first: the actor lands inside the same frame-end task
 			// the item leaves in, so the building influencing the ordered cell proves
 			// the placement. PLACEMENT-PROOF-LOCATION-FIX (01a131ba): buildings whose
@@ -651,7 +726,65 @@ namespace OpenRA.Mods.CA.Traits
 
 			p.ProvenActorId = proof.ActorID;
 			return true;
+#endif
 		}
+
+#if CAMEO_DEV_LOGGING
+		IEnumerable<uint> PlacementActorsAt(string itemName, CPos site)
+		{
+			if (!world.Map.Rules.Actors.TryGetValue(itemName, out var itemInfo))
+				yield break;
+
+			var names = new HashSet<string> { itemName };
+			var variants = itemInfo.TraitInfoOrDefault<PlaceBuildingVariantsInfo>();
+			if (variants != null && !variants.Actors.IsDefault)
+				foreach (var variant in variants.Actors)
+					names.Add(variant);
+
+			var emptyTypes = new HashSet<string>();
+			var width = 0;
+			var height = 0;
+			var influence = world.WorldActor.TraitOrDefault<BuildingInfluence>();
+			foreach (var name in names)
+			{
+				if (!world.Map.Rules.Actors.TryGetValue(name, out var info))
+					yield break;
+				var bi = info.TraitInfoOrDefault<BuildingInfo>();
+				if (bi == null || bi.Footprint == null || bi.Dimensions.X <= 0 || bi.Dimensions.Y <= 0)
+					yield break;
+				width = Math.Max(width, bi.Dimensions.X);
+				height = Math.Max(height, bi.Dimensions.Y);
+				if (bi.Footprint.Values.All(v => v == FootprintCellType.Empty))
+					emptyTypes.Add(name);
+				// '=' tiles are in BuildingInfluence but not necessarily ActorMap.
+				else if (influence == null && bi.Footprint.Values.Any(v => v == FootprintCellType.OccupiedPassable))
+					yield break;
+			}
+
+			var seen = new HashSet<uint>();
+			for (var y = 0; y < height; y++)
+				for (var x = 0; x < width; x++)
+				{
+					var cell = site + new CVec(x, y);
+					if (!world.Map.Contains(cell))
+						continue;
+					var actors = world.ActorMap.GetActorsAt(cell);
+					if (influence != null)
+						actors = actors.Concat(influence.GetBuildingsAt(cell));
+					foreach (var actor in actors)
+						if (!actor.IsDead && !actor.Disposed && actor.Owner == player && actor.Location == site
+							&& actor.Info.HasTraitInfo<BuildingInfo>() && names.Contains(actor.Info.Name) && seen.Add(actor.ActorID))
+							yield return actor.ActorID;
+				}
+
+			// An entirely empty footprint has neither occupied nor influence cells.
+			if (emptyTypes.Count > 0)
+				foreach (var actor in world.ActorsHavingTrait<Building>())
+					if (!actor.IsDead && !actor.Disposed && actor.Owner == player && actor.Location == site
+						&& emptyTypes.Contains(actor.Info.Name) && seen.Add(actor.ActorID))
+						yield return actor.ActorID;
+		}
+#endif
 
 		bool PlacedNameMatches(string itemName, Actor placed)
 		{
@@ -680,19 +813,47 @@ namespace OpenRA.Mods.CA.Traits
 		// decision wins: a later request for the same item supersedes the earlier pending.
 		void NotePendingTerminal(ProductionQueue queue, ProductionItem itemRef, string itemName,
 			BotQueueTransitionKind kind, BotQueueTransitionReason reason, BotQueueCancellationClass cls,
-			CPos? site = null, string plugType = null, uint plugHostId = 0, bool plugAcceptedAtOrder = false)
+			CPos? site = null, string plugType = null, uint plugHostId = 0, bool plugAcceptedAtOrder = false, CrawlPlacementProof crawl = default)
 		{
 			if (queueWatches == null || !queueWatches.TryGetValue(queue, out var watch))
 				return;
 
-			watch.Pending.RemoveAll(p => ReferenceEquals(p.Item, itemRef) || (p.Item == null && p.ItemName == itemName));
-			watch.Pending.Add(new BotQueuePendingTerminal
+#if CAMEO_DEV_LOGGING
+			if (crawl.Tier > 0 && itemRef is ProductionItem paid)
+			{
+				var phase = crawl.Source == "released_pa" || crawl.Source == "native_pa"
+					? placeAnywhereFinalWinner ? "unrestricted" :
+						crawlPasses.TryGetValue(paid, out var pass) && pass.RankedWinner ? "crawl_rank" : "preferred"
+					: crawl.Source;
+				crawl = crawl with { ReadyTick = baseBuilder.CrawlReadyAt(paid), Phase = phase };
+			}
+#endif
+
+			var next = new BotQueuePendingTerminal
 			{
 				Item = itemRef, ItemName = itemName, Kind = kind, Reason = reason, Class = cls,
-				IssuedTick = world.WorldTick, Site = site, PlugType = plugType,
+				IssuedTick = world.WorldTick, Site = site, Crawl = crawl, PlugType = plugType,
 				PlugHostId = plugHostId, PlugAcceptedAtOrder = plugAcceptedAtOrder,
 				WasInfinite = (itemRef as ProductionItem)?.Infinite ?? false
-			});
+			};
+#if CAMEO_DEV_LOGGING
+			if (kind == BotQueueTransitionKind.Placed && site.HasValue && plugType == null && itemRef != null)
+			{
+				var prior = watch.Pending.FirstOrDefault(p => ReferenceEquals(p.Item, itemRef) && p.Kind == BotQueueTransitionKind.Placed);
+				if (prior != null)
+				{
+					next.PlacementBaselineOverflow = prior.PlacementBaselineOverflow;
+					next.PlacementBaselines.AddRange(prior.PlacementBaselines);
+				}
+
+				if (watch.Pending.Count >= BotQueuePendingTerminal.MaxQueuePendingBaselines && prior == null)
+					next.PlacementBaselineOverflow = true;
+				else
+					next.AddPlacementBaseline(site.Value, world.WorldTick, PlacementActorsAt(itemName, site.Value));
+			}
+#endif
+			watch.Pending.RemoveAll(p => ReferenceEquals(p.Item, itemRef) || (p.Item == null && p.ItemName == itemName));
+			watch.Pending.Add(next);
 
 			EmitQueueTransition(queue, queue.Actor, itemRef, itemName, QueueCategoryOf(itemName),
 				kind == BotQueueTransitionKind.Placed ? BotQueueTransitionKind.PlacementOrdered : BotQueueTransitionKind.CancelOrdered,
@@ -751,7 +912,7 @@ namespace OpenRA.Mods.CA.Traits
 		void EmitQueueTransition(ProductionQueue queue, Actor producer, object itemRef, string item, BuildingType category,
 			BotQueueTransitionKind kind, BotQueueTransitionReason reason,
 			BotQueueCancellationClass cancellationClass = BotQueueCancellationClass.None,
-			uint episodeOverride = 0, CPos? site = null, uint placedActorId = 0)
+			uint episodeOverride = 0, CPos? site = null, uint placedActorId = 0, CrawlPlacementProof crawl = default)
 		{
 			if (!ObserveQueueTransitions())
 				return;
@@ -766,9 +927,15 @@ namespace OpenRA.Mods.CA.Traits
 				kind, reason,
 				player.WinState == WinState.Undefined,
 				producer == null ? (bool?)null : !producer.IsDead && !producer.Disposed,
-				cancellationClass, site, placedActorId);
+				cancellationClass, site, placedActorId, crawl);
 			foreach (var observer in queueObservers)
 				observer.OnQueueTransition(in transition);
+
+#if CAMEO_DEV_LOGGING
+			baseBuilder.PowerReceipt(in transition);
+			if (kind is BotQueueTransitionKind.Placed or BotQueueTransitionKind.Cancelled or BotQueueTransitionKind.Removed)
+				FrontObjectiveTerminalLog(producer, item, kind, reason, site, transition.EpisodeId);
+#endif
 		}
 
 		BuildingType QueueCategoryOf(string item)
@@ -836,6 +1003,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		public void Tick(IBot bot)
 		{
+			clearPlanBot = bot; // CLEAR-PLAN-CELLS-01: the Move order path needs the bot; ClearPlanHold refuses while this is null.
 			TechLogCompletions(); // TECH-LOG-01 (DEV only; no-op without the sink)
 
 			// REPLAY-HEALTH-LOGGER (F3): the probe reconciles queue state every tick so
@@ -985,6 +1153,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			// Only update once per second or so.
+			baseBuilder.BbPerfMark(BaseBuilderBotModuleCA.BbPerfMgrPre);
 			if (!BaseBuilderQueueEvalCA.QueueSweepDue(WaitCooldown, world.WorldTick))
 			{
 				ResumePlacementSearches(bot);
@@ -1014,12 +1183,19 @@ namespace OpenRA.Mods.CA.Traits
 			orderedCostThisSweep = 0;
 			var active = false;
 			sweptProducers.Clear();
+			baseBuilder.BbPerfMark(BaseBuilderBotModuleCA.BbPerfMgrHead);
 			foreach (var queue in AIUtils.FindQueues(player, Category))
 			{
 				sweptProducers.Add(queue.Actor.ActorID);
+				baseBuilder.BbPerfVisit();
 				if (VisitPlacementQueue(bot, queue))
 					active = true;
 			}
+
+			// EXP-REF-EARLY-SEARCH-01: one early farther-site step, when no ready refinery took one in this sweep.
+			ExpRefEarlyStep();
+
+			baseBuilder.BbPerfMark(BaseBuilderBotModuleCA.BbPerfMgrQueues);
 
 			// A producer that left FindQueues (disabled or destroyed) must not keep a stale starvation run.
 			cashClock.Retain(sweptProducers);
@@ -1056,6 +1232,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			BaseBuilderQueueEvalCA.StartQueueSweepCooldown(ref WaitCooldown, world.WorldTick, waitTicks);
 			WaitCooldownStarted = true;
+			baseBuilder.BbPerfMark(BaseBuilderBotModuleCA.BbPerfMgrTail);
 		}
 
 		bool TickQueue(IBot bot, ProductionQueue queue)
@@ -1088,6 +1265,13 @@ namespace OpenRA.Mods.CA.Traits
 
 			var currentBuilding = queue.AllQueued().FirstOrDefault();
 
+			// EXP-REF-EARLY-SEARCH-01: notes the refinery in production for the early step after the sweep, or names the building the yard waits behind.
+			ExpRefEarlySearch(queue, currentBuilding);
+
+			// REF-LOSS-CANCEL-01 (row ref_loss_cancel_01): with the last refinery lost, the building in production is cancelled so the refinery goes next.
+			if (RefLossCancel(bot, queue, currentBuilding))
+				return true;
+
 			// A busy producer (item queued/ready) or a placement-latched one takes no new item this sweep.
 			if (currentBuilding != null || QueueBusyCA.LatchStopsPick(QueueBusyOn, failCount, baseBuilder.Info.MaximumFailedPlacementAttempts))
 				cashClock.Reset(queue.Actor.ActorID);
@@ -1103,14 +1287,39 @@ namespace OpenRA.Mods.CA.Traits
 					return TickQueuePlanned(bot, queue);
 
 				var item = ChooseBuildingToBuild(queue);
+				if (item != null && !baseBuilder.StartAllowed(item))
+					item = null;
+
+				// ECON-LOWCASH-01: replace only a building-queue pick that would consume the live first-refinery price.
+				var firstRefineryReserve = baseBuilder.EconLowCashFirstRefineryApplies(queue) ? baseBuilder.FirstRefineryReserveCost() : null;
+				if (firstRefineryReserve.HasValue)
+				{
+					var bankBeforePick = CashLedger.BuildingBank(AllProducersOn, CashLedger.Bank(playerResources), orderedCostThisSweep);
+					var firstRefinery = FirstBuildableRefineryForCash(queue, queue.BuildableItems());
+					var reserveWouldBreak = BaseBuilderQueueEvalCA.PreferFirstRefinery(bankBeforePick, firstRefineryReserve.Value,
+						item != null && baseBuilder.Info.RefineryTypes.Contains(item.Name), item == null ? 0 : baseBuilder.ProductionCost(queue, item));
+					if (reserveWouldBreak && firstRefinery != null)
+					{
+						item = firstRefinery;
+						pendingDemandPick = default;
+						sustainedPickName = null;
+						openingPickName = null;
+						antiRushPickName = null;
+					}
+				}
 
 				// REF2-FIRST-01 (rows ref2_before_radar, ref2_before_prod2): a NEW radar or 2nd production start waits while ref2 is due (nothing in flight is cancelled).
 				if (item != null && Ref2Holds(item, ref2Name => queue.BuildableItems().Any(ref2Item => ref2Item.Name == ref2Name)))
 					item = null;
 
+				// A held READY head retries before any new start of its type, including legacy picks.
+				if (item != null && baseBuilder.ObjectiveDefenceTypeHeld(item.Name))
+					item = null;
+
 				if (item == null)
 				{
 					cashClock.Reset(queue.Actor.ActorID);
+					baseBuilder.HardFloorNoStart(queue);
 					return false;
 				}
 
@@ -1149,13 +1358,16 @@ namespace OpenRA.Mods.CA.Traits
 				// ineligible sweep ends the run.
 				pauseBuilding ??= player.PlayerActor.TraitsImplementing<IBotRequestPauseBuildingProduction>().ToArray();
 				mobileReserve ??= player.PlayerActor.TraitsImplementing<IBotMobileSpendReserve>().FirstEnabledTraitOrDefault();
-				var reserveFloor = mobileReserve?.MobileSpendFloor ?? 0;
+				var reserveFloor = baseBuilder.CashReserveRemovalOn ? 0 : mobileReserve?.MobileSpendFloor ?? 0;
 				var cashNow = CashLedger.BuildingBank(AllProducersOn, CashLedger.Bank(playerResources), orderedCostThisSweep);
 				var isRefinery = baseBuilder.Info.RefineryTypes.Contains(item.Name);
+				var hardFloorRecovery = ReferenceEquals(baseBuilder.HardFloorPlant(queue), item)
+					|| baseBuilder.HardFloorRefineryRecovery(queue, item);
 				var itemEssential = IsArmyFirstEssential(item);
+				itemEssential |= hardFloorRecovery;
 				var antiRushPick = antiRushPickName != null && item.Name == antiRushPickName; // EARLY-DEF-01
 				// C-07 / BASE-09: an army-first essential rides at its own cost, the building cash floor does not hold it.
-				var exempt = plannerWant || demandPick.Demand != null || (sustainedPickName != null && item.Name == sustainedPickName)
+				var exempt = hardFloorRecovery || plannerWant || demandPick.Demand != null || (sustainedPickName != null && item.Name == sustainedPickName)
 					|| (openingPickName != null && item.Name == openingPickName)
 					|| antiRushPick
 					|| (FloorExemptOn && itemEssential);
@@ -1167,23 +1379,32 @@ namespace OpenRA.Mods.CA.Traits
 					: isRefinery || exempt ? RecoverySpendPolicyCA.Admission.EssentialBuilding
 					: RecoverySpendPolicyCA.Admission.General;
 				var queuedBlocks = ProdBusyCA.QueuedThisSweepBlocks(AllProducersOn, itemQueuedThisTick);
-				var nonCashVeto = pauseBuilding.Any(p => p.PausesBuilding(item, itemEssential, buildingClass, cost))
-					|| BaseBuilderQueueEvalCA.MobileSpendBlocks(cashNow, cost, reserveFloor, itemEssential || antiRushPick);
-				cashClock.Observe(queue.Actor.ActorID, item.Name,
-					BaseBuilderQueueEvalCA.StarvationEligible(
-						BaseBuilderQueueEvalCA.FloorBlocks(cashNow, minCashRequirement, isRefinery, exempt, cost),
-						cashNow >= cost, queuedBlocks, nonCashVeto),
-					world.WorldTick);
-				var starved = cashClock.Starved(queue.Actor.ActorID, item.Name, world.WorldTick, baseBuilder.Info.BuildingCashStarvationTicks);
-				if (BaseBuilderQueueEvalCA.BlockedByCash(cashNow, minCashRequirement, isRefinery, exempt, cost, queuedBlocks, starved))
-					return false;
+				if (baseBuilder.CashReserveRemovalOn)
+				{
+					if (queuedBlocks || !CashLedger.AdmitWithoutSaving(queue, item, cashNow, cost))
+						return false;
+					cashClock.Reset(queue.Actor.ActorID);
+				}
+				else
+				{
+					var nonCashVeto = pauseBuilding.Any(p => p.PausesBuilding(item, itemEssential, buildingClass, cost))
+						|| BaseBuilderQueueEvalCA.MobileSpendBlocks(cashNow, cost, reserveFloor, itemEssential || antiRushPick);
+					cashClock.Observe(queue.Actor.ActorID, item.Name,
+						BaseBuilderQueueEvalCA.StarvationEligible(
+							BaseBuilderQueueEvalCA.FloorBlocks(cashNow, minCashRequirement, isRefinery, exempt, cost),
+							cashNow >= cost, queuedBlocks, nonCashVeto),
+						world.WorldTick);
+					var starved = cashClock.Starved(queue.Actor.ActorID, item.Name, world.WorldTick, baseBuilder.Info.BuildingCashStarvationTicks);
+					if (BaseBuilderQueueEvalCA.BlockedByCash(cashNow, minCashRequirement, isRefinery, exempt, cost, queuedBlocks, starved))
+						return false;
 
-				// Passed the cash gate: an admission (or a later non-cash veto below) ends the run either way.
-				cashClock.Reset(queue.Actor.ActorID);
+					// Passed the cash gate: an admission (or a later non-cash veto below) ends the run either way.
+					cashClock.Reset(queue.Actor.ActorID);
+				}
 
 				// ESSENTIALS-01: below the tier MaximiseProductionCash line only essentials start (side-effect free; the pick retries next sweep).
 				// The sustained pick is exempt from the share/floor votes but NOT from the low-cash hold: a bank that dipped under the tier line holds it.
-				if (EssentialsOn && EssentialsHolds(item, isRefinery, exempt && item.Name != sustainedPickName && item.Name != openingPickName, cashNow))
+				if (!baseBuilder.CashReserveRemovalOn && EssentialsOn && EssentialsHolds(item, isRefinery, exempt && item.Name != sustainedPickName && item.Name != openingPickName, cashNow))
 				{
 					pendingDemandPick = default;
 					return false;
@@ -1194,7 +1415,7 @@ namespace OpenRA.Mods.CA.Traits
 				// refineries, power and the first production building are essential and always pass.
 				if (pauseBuilding.Length > 0 || reserveFloor > 0)
 				{
-					var essential = IsArmyFirstEssential(item);
+					var essential = hardFloorRecovery || IsArmyFirstEssential(item);
 					if (pauseBuilding.Any(p => p.PausesBuilding(item, essential, buildingClass, cost)))
 						return false;
 
@@ -1225,6 +1446,12 @@ namespace OpenRA.Mods.CA.Traits
 					&& !baseBuilder.PowerPlantFitsTarget(item, immediateShortageRescue: baseBuilder.PowerAssessment.ImmediateShortage(0)) && !baseBuilder.CrawlPowerExemptAdmits(item))
 				{
 					pendingDemandPick = default;
+					return false;
+				}
+
+				if (!baseBuilder.HardFloorAllows(queue, item) && !baseBuilder.FirstRefineryPowerFloorExempt(queue, item, cashNow))
+				{
+					baseBuilder.HardFloorNoStart(queue);
 					return false;
 				}
 
@@ -1277,9 +1504,14 @@ namespace OpenRA.Mods.CA.Traits
 				var storageReservation = baseBuilder.StorageAdmissionObserving
 					? baseBuilder.StorageObservation.ObserveEmitting(world, playerResources, queue, item.Name, cost, baseBuilder.Info)
 					: null;
+				baseBuilder.HardFloorNoteOrder(queue, item);
 				var produceOrder = Order.StartProduction(queue.Actor, item.Name, 1);
-				if (storageReservation == null || !(bot is IBotOrderTracking tracking && tracking.QueueOrderTracked(produceOrder, storageReservation)))
+				var observer = baseBuilder.TrackStart(queue, item, produceOrder, storageReservation);
+				if (observer == null || !(bot is IBotOrderTracking tracking && tracking.QueueOrderTracked(produceOrder, observer)))
+				{
+					baseBuilder.UntrackedStart(produceOrder);
 					bot.QueueOrder(produceOrder);
+				}
 
 				if (storageReservation != null)
 					baseBuilder.StorageObservation.NoteEmitted(storageReservation, world.WorldTick);
@@ -1294,7 +1526,8 @@ namespace OpenRA.Mods.CA.Traits
 					baseBuilder.StaticRatio.Record(world.WorldTick, item.Name, ValuedCost(item));
 #if CAMEO_DEV_LOGGING
 					if (ratioVerdict == RatioVerdict.ExemptFirst || ratioVerdict == RatioVerdict.ExemptFloat)
-						Log.Write("debug", $"AI ({player.ClientIndex}): RATIO-EXEMPT kind {(ratioVerdict == RatioVerdict.ExemptFirst ? "first" : "float")} start {item.Name} tick {world.WorldTick}");
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+							Log.Write("debug", $"AI ({player.ClientIndex}): RATIO-EXEMPT kind {(ratioVerdict == RatioVerdict.ExemptFirst ? "first" : "float")} start {item.Name} tick {world.WorldTick}");
 #endif
 				}
 
@@ -1335,8 +1568,27 @@ namespace OpenRA.Mods.CA.Traits
 			}
 			else if (currentBuilding != null && currentBuilding.Done)
 			{
+				if (UsesReleasedRefineryPlacement(queue, currentBuilding))
+					return PlaceReleasedRefinery(bot, queue, currentBuilding);
+
 				// REPLAY-HEALTH-LOGGER (F3): Ready also comes from the probe — the exact tick
 				// the head item flips Done, not this cooldown-gated sweep.
+
+#if CAMEO_DEV_LOGGING
+				// The Ready probe runs before cooldown and latch gates. Record when
+				// the ordinary sweep actually reaches this head, before demand holds.
+				if (queueEpisodes != null && QueueCategoryOf(currentBuilding.Item) == BuildingType.Refinery
+					&& queueEpisodes.FirstRefinerySweep(currentBuilding))
+				{
+					var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+					if (sink?.Enabled == true)
+						sink.Commit(BotDecisionLine.Begin("decision", world.WorldTick, "base_builder")
+							.Int("seat", Array.IndexOf(world.Players, player)).Str("topic", "refinery_sweep")
+							.Str("reason", "first_ready_visit").Str("item", currentBuilding.Item)
+							.Str("queue", queue.Info.Group ?? Category)
+							.Long("producer", queue.Actor.ActorID).Long("episode", queueEpisodes.EpisodeOf(currentBuilding)));
+				}
+#endif
 
 				// ECON-A (§4 Ready-hold): a bound demand item sits at Queue[0] until its MCV deploys —
 				// returning false holds it without spending failure budget (the same mechanic the REF-1
@@ -1413,7 +1665,12 @@ namespace OpenRA.Mods.CA.Traits
 				// REFSCAN D-5 (sec 2, 3.5): an item a site-search episode owns is placed by the episode from the
 				// bot module tick (BaseBuilderBotModuleCA.BotTick), never here — no claim ladder, no park and no
 				// fallback poll on its behalf, and nothing on its path waits on the queue-sweep cooldown.
-				if (baseBuilder.RefinerySearchOwns(currentBuilding))
+				// A shared queue can revisit a completed item before the host executes its order.
+				if (baseBuilder.RefPlacementMarkLive(currentBuilding) || baseBuilder.RefinerySearchOwns(currentBuilding))
+					return false;
+
+				// CRAWL-HOLD-01: no second order for this item while the last one can still land.
+				if (CrawlHoldOrderInFlight(queue, currentBuilding))
 					return false;
 
 				// Check if Building is a plug for other Building
@@ -1427,8 +1684,13 @@ namespace OpenRA.Mods.CA.Traits
 				refineryExhausted = false;
 				refineryHoldReason = BotQueueTransitionReason.NoRefinerySite;
 				lastFrontBackPick = null;
+				crawlYardChoice = false;
 				frontBackHold = false;
+				failedCrawlAim = null;
 				PlaceAnywhereReset();
+				defenseMaskActive = false;
+				defenseProvider = null;
+				defenseCrawlRejected = false;
 				crawlSearchYield = false;
 				demandAdvisedDefense = false;
 				uint plugHostId = 0;
@@ -1456,6 +1718,10 @@ namespace OpenRA.Mods.CA.Traits
 				}
 				else
 				{
+					// CRAWL-HOLD-01: the wait has ended, so the nearest legal cell to the crawl aim comes before today's choosers.
+					if (heldDemand == null && TryCrawlHoldNearest(bot, queue, currentBuilding, actorInfo, orderString, out var placedNearest))
+						return placedNearest;
+
 					var law = baseBuilder.RefineryLawProvider();
 
 					if (heldDemand != null)
@@ -1477,10 +1743,16 @@ namespace OpenRA.Mods.CA.Traits
 						// G-REF-2 FX3: the carried link (placement only) keeps the law placement while the replan admits no new one; null when off.
 						var lawLink = law != null && (currentBuilding.Item == law.WantedLinkBuilding || currentBuilding.Item == law.CarriedLinkBuilding);
 
+						// DOCTRINE-FINISH-01: a link that became the only producer of a tier doctrine goes to the rear (no other fragile type is ever a link).
+						if (lawLink && baseBuilder.IsFragileType(currentBuilding.Item))
+							lawLink = false;
+
 						// CRAWL-SAFETY (S3): the planner's front defence is a Defense placement aimed at
 						// the frontier cell — the chance roll and advisor that gate organic defences do
 						// not apply to it (no random draw consumed, same as lawLink).
-						var lawFrontDefence = law != null && currentBuilding.Item == law.WantedFrontDefence;
+						var lawFrontDefence = law != null && (currentBuilding.Item == law.WantedFrontDefence
+							|| law is IBotFrontDefenseObjectiveProvider objectiveLaw
+								&& objectiveLaw.TryGetClaimedFrontDefense(queue.Actor, currentBuilding.Item, out _));
 						var isRefinery = false;
 						var isFragile = false;
 						var hasAttackBase = false;
@@ -1495,6 +1767,7 @@ namespace OpenRA.Mods.CA.Traits
 							else if (actorInfo.HasTraitInfo<AttackBaseInfo>())
 							{
 								hasAttackBase = true;
+								BeginDefenseMask(BuildingType.Defense, actorInfo, law);
 
 								// Cameo: an active advisor picks the cell itself, skipping the roll (no random draw is consumed);
 								// without one, or when it has no answer, the code below is unchanged.
@@ -1513,7 +1786,14 @@ namespace OpenRA.Mods.CA.Traits
 							// so it consumes no randoms on the law path.
 							else
 							{
-								organicCrawlRoll = !limitBuildRadius && valueInfo != null && valueInfo.Cost < baseBuilder.Info.BaseCrawlCostThreshold
+								// Already-paid production buildings can replace a dedicated link.
+								// The ladder above excludes fragile, refinery and defensive actors.
+								// Require an active forward search so a blocked footprint falls back safely.
+								var productionLink = law != null && law.CrawlAdvanceOnly && law.CrawlAdvanceSearch
+									&& law.WantedLinkBuilding != null && law.CrawlTargetEdge.HasValue
+									&& (law.CrawlLinkNeed || actorInfo.HasTraitInfo<ProductionInfo>()) && RefineryLawCrawlRoll.LegalLink(true, actorInfo)
+									&& baseBuilder.ExpansionTarget().HasValue;
+								organicCrawlRoll = productionLink || !limitBuildRadius && valueInfo != null && valueInfo.Cost < baseBuilder.Info.BaseCrawlCostThreshold
 									&& RefineryLawCrawlRoll.LegalLink(law != null, actorInfo)
 									&& BotRng.For(player, nameof(BaseBuilderQueueManagerCA)).Next(100) < baseBuilder.Info.BaseCrawlChance;
 							}
@@ -1538,7 +1818,12 @@ namespace OpenRA.Mods.CA.Traits
 					if (BaseBuilderQueueEvalCA.CrawlHold(type, law != null, law?.CrawlTargetEdge != null, baseBuilder.ExpansionTarget() != null))
 					{
 						// BASE-06: after the watchdog ticks the READY building is placed at a base cell instead of waiting for a crawl aim.
-						if (ReadyWatchdogOn && BaseFix02CA.HoldExpired(true, world.WorldTick, world.WorldTick - ReadyHeldTicks(queue, currentBuilding.Item), baseBuilder.Info.ReadyWatchdogTicks))
+						if (RanksCrawl(currentBuilding.Item) && CurrentCrawl() != null)
+						{
+							crawlPasses.GetValue(currentBuilding, static _ => new CrawlPass()).WaitForGain = true;
+							type = BuildingType.Building;
+						}
+						else if (ReadyWatchdogOn && BaseFix02CA.HoldExpired(true, world.WorldTick, world.WorldTick - ReadyHeldTicks(queue, currentBuilding.Item), baseBuilder.Info.ReadyWatchdogTicks))
 						{
 							AIUtils.BotDebug($"{player} places {currentBuilding.Item} at a base cell: crawl hold watchdog at tick {world.WorldTick}");
 							baseBuilder.CrawlLog.HoldReleased(queue.Actor.ActorID, currentBuilding.Item, world.WorldTick);
@@ -1553,8 +1838,40 @@ namespace OpenRA.Mods.CA.Traits
 						}
 					}
 
+					if (type == BuildingType.Defense && !defenseMaskActive)
+						BeginDefenseMask(type, actorInfo, law);
+
 					// TEAM-DEFEND-02 (tm_ally_turret_support): a turret placed while an own or allied base is attacked goes where it covers the attackers (solo and team alike).
-					var (supportCell, supportHold) = ChooseSupportTurretCell(actorInfo, queue.Actor);
+					// Both anchored kinds exhaust local and widened samples synchronously before
+					// support, AdvisorLegalCells, findPos or PlaceAnywhere may spend the item.
+					// Only a live crawl-only rejection may wait within the item deadline.
+					CPos? localCell = null;
+					if (heldDemand == null && type == BuildingType.Defense
+						&& law is IBotFrontDefenseObjectiveProvider frontObjective
+						&& frontObjective.TryGetClaimedFrontDefense(queue.Actor, currentBuilding.Item, out var objective)
+						&& FrontObjectiveProbeDue(objective, currentBuilding.Item))
+					{
+						localCell = AdvisedDefenseCell(actorInfo, distanceToBaseIsImportant, queue.Actor,
+							objective.Cell, objectiveLaw: law, objectiveAsset: objective.Asset);
+						FrontObjectiveQueueLog(objective, queue, currentBuilding.Item, localCell.HasValue ? "cover_site" : "cover_site_miss",
+							site: localCell, episode: queueEpisodes.EpisodeOf(currentBuilding));
+					}
+
+					if (localCell.HasValue)
+						advisedDefense = localCell;
+					else if (type == BuildingType.Defense && defenseMaskActive && !ResumingReleasedObjective(currentBuilding))
+					{
+						var anchor = heldDemand != null ? heldDemand.DeployedYardLoc : FrontDefenseAnchor(type, currentBuilding.Item);
+						if (anchor is CPos site && LocalDefenseWait(queue, currentBuilding, actorInfo, distanceToBaseIsImportant,
+							heldDemand != null ? DefenseSiteKind.DeployedYard : DefenseSiteKind.CrawlFront, site, out localCell))
+							return false;
+
+						if (localCell.HasValue)
+							advisedDefense = localCell;
+					}
+
+					var (supportCell, supportHold) = DefenseSiteDispatch.Support(localCell,
+						() => ChooseSupportTurretCell(actorInfo, queue.Actor));
 					if (supportHold && ReadyWatchdogOn && !BaseFix02CA.HoldExpired(true, world.WorldTick, world.WorldTick - ReadyHeldTicks(queue, currentBuilding.Item), baseBuilder.Info.ReadyWatchdogTicks))
 					{
 						EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, type,
@@ -1572,6 +1889,10 @@ namespace OpenRA.Mods.CA.Traits
 							BotQueueTransitionKind.Held, BotQueueTransitionReason.DefenceReadyHold);
 						return false;
 					}
+
+					var supportOverride = supportCell.HasValue && !localCell.HasValue;
+					if (supportOverride && advisedDefense.HasValue && defenseMaskActive)
+						advisedDefense = null;
 
 					if (supportCell != null)
 						location = supportCell;
@@ -1628,14 +1949,29 @@ namespace OpenRA.Mods.CA.Traits
 						// ends the wait: the building then goes to a base cell, and the target is NOT parked (nothing proved that no cell advances; the cursor keeps the progress for the next link).
 						if (crawlSearchYield)
 						{
-							if (!(ReadyWatchdogOn && BaseFix02CA.HoldExpired(true, world.WorldTick, world.WorldTick - ReadyHeldTicks(queue, currentBuilding.Item), baseBuilder.Info.ReadyWatchdogTicks)))
+							var rotate = RanksCrawl(currentBuilding.Item) && CurrentCrawl() is { } nextFrame &&
+								(nextFrame.Goals.Count > 1 || nextFrame.Aim != law?.CrawlTargetEdge) &&
+								crawlTemporarilyBlocked;
+							// CRAWL-HOLD-01: with the row on a rotating search holds too, until the watchdog ends the wait.
+							if (CrawlHoldOn)
+								CrawlHoldOf(currentBuilding).Rotate = rotate;
+
+							var rotateHolds = CrawlHoldCA.RotateHolds(rotate, CrawlHoldOn, ReadyWatchdogOn);
+							if (rotateHolds && !(ReadyWatchdogOn && BaseFix02CA.HoldExpired(true, world.WorldTick, world.WorldTick - ReadyHeldTicks(queue, currentBuilding.Item), baseBuilder.Info.ReadyWatchdogTicks)))
 							{
+								if (CrawlHoldOn)
+									CrawlHoldLog(rotate ? "hold_rotate" : "hold_yield", currentBuilding, null, false);
+
 								EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, type,
 									BotQueueTransitionKind.Held, BotQueueTransitionReason.CrawlHold);
 								return false;
 							}
 
-							AIUtils.BotDebug($"{player} places {currentBuilding.Item} at a base cell: crawl search yield watchdog at tick {world.WorldTick}");
+							if (CrawlHoldOn)
+								CrawlHoldLog(rotateHolds ? "yield_base_watchdog" : "yield_base_rotate", currentBuilding, null, true);
+
+							if (!rotate)
+								AIUtils.BotDebug($"{player} places {currentBuilding.Item} at a base cell: crawl search yield watchdog at tick {world.WorldTick}");
 							type = BuildingType.Building;
 							(location, placementCenter, actorVariant) = ChooseBuildLocation(currentBuilding.Item, distanceToBaseIsImportant, queue.Actor, type, heldDemand);
 							NoteClassicScan(queue);
@@ -1646,6 +1982,9 @@ namespace OpenRA.Mods.CA.Traits
 					}
 				}
 
+				if (failedCrawlAim is CPos failed)
+					AwaitCrawlVerdict(currentBuilding, failed);
+
 				return FinishReadyPlacement(bot, queue, currentBuilding, actorInfo, plugInfo, type, location,
 					actorVariant, orderString, refineryDefers, advisedDefense != null, plugHostId, plugAcceptedAtOrder);
 			}
@@ -1655,15 +1994,55 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool FinishReadyPlacement(IBot bot, ProductionQueue queue, ProductionItem currentBuilding, ActorInfo actorInfo,
 			PlugInfo plugInfo, BuildingType type, CPos? location, int actorVariant, string orderString,
-			bool refineryDefers, bool advisedDefense, uint plugHostId, bool plugAcceptedAtOrder, bool preferredIncomplete = false)
+			bool refineryDefers, bool advisedDefense, uint plugHostId, bool plugAcceptedAtOrder, bool preferredIncomplete = false, bool rankedHold = false)
 		{
-			// REFSCAN F2 (sec 3.4): every non-episode PlaceBuilding/PlacePlug passes the reservation mask at
-			// this single emission point, before NotifyPlacement. A blocked placement takes the null-location
-			// branch for its class (a refinery defers; anything else counts a failure). Empty mask = no-op.
-			if (location != null && baseBuilder.PlacementMasked(currentBuilding.Item, location.Value))
+			baseBuilder.RefSiteAsk(currentBuilding); // REF-SITE-PROTECT-01: the checks of this visit are this item's (only a waiver reads it)
+
+			// Lane C resumes without advisor credit. The item type controls the veto.
+			var releasedObjective = ResumingReleasedObjective(currentBuilding);
+			if (releasedObjective)
+				type = BuildingType.Defense;
+
+			if (type == BuildingType.Defense && !defenseMaskActive)
+				BeginDefenseMask(type, actorInfo);
+
+			if (location != null && (defenseMaskActive
+				? DefenseWinnerMasked(actorInfo, actorVariant, location.Value)
+				: baseBuilder.PlacementMasked(currentBuilding.Item, location.Value)))
 			{
-				AIUtils.BotDebug($"{player} {currentBuilding.Item} at {location.Value}: reserved by a refinery search at tick {world.WorldTick}");
+				if (defenseMaskActive)
+					AIUtils.BotDebug($"{player} {currentBuilding.Item} at {location.Value}: reserved placement at tick {world.WorldTick}");
+				else
+					AIUtils.BotDebug($"{player} {currentBuilding.Item} at {location.Value}: reserved by a refinery search at tick {world.WorldTick}");
 				location = null;
+			}
+
+			var objectiveLaw = type == BuildingType.Defense ? baseBuilder.RefineryLawProvider() : null;
+			var objectiveProvider = objectiveLaw as IBotFrontDefenseObjectiveProvider;
+			var objectivePlacement = !releasedObjective && objectiveProvider?.TryGetClaimedFrontDefense(queue.Actor, currentBuilding.Item, out _) == true;
+			var objectivePlan = objectivePlacement ? objectiveLaw.CrawlPlannedFootprintCells : null;
+			var crawlSource = rankedHold ? "crawl_rank" : refineryDefers ? (crawlYardChoice ? "expansion_yard" : "native_refinery") :
+				lastFrontBackPick != null ? "front_back" : type == BuildingType.Defense ? "defence" :
+				type == BuildingType.BaseCrawl ? "base_crawl" : "native";
+			if (PlaceAnywhereOn && !refineryDefers && plugInfo == null && !objectivePlacement && !releasedObjective && !crawlHoldPlacing)
+			{
+				if (RankReady(queue, currentBuilding, actorInfo, IsRefineryItem(currentBuilding.Item),
+					type == BuildingType.BaseCrawl, ref location, ref actorVariant, ref crawlSource, out var ranked))
+				{
+					KeepPendingAnywhere(queue, currentBuilding, type);
+					return false;
+				}
+
+				if (ranked)
+				{
+					advisedDefense = false;
+					demandAdvisedDefense = false;
+					lastFrontBackPick = null;
+					placeAnywhereRan = true;
+				}
+
+				if (location.HasValue)
+					DropPendingAnywhere(queue);
 			}
 
 			// PLACE-ANYWHERE-01 (playtest 12-09, USER: there is always a space somewhere): no cell from the preferred zone = a bounded search of every cell near our own
@@ -1675,13 +2054,23 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					KeepPendingAnywhere(queue, currentBuilding, type);
 					PlaceAnywhereLog("search_deferred", currentBuilding.Item, null, false);
+					if (IsRefineryItem(currentBuilding.Item))
+						RefineryExitLog("anywhere_deferred", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), "");
 					return false;
+				}
+
+				if (defenseMaskActive && !ReferenceEquals(crawlPassItem, currentBuilding))
+				{
+					crawlPassItem = currentBuilding;
+					placeAnywhereRects = null;
+					placeGapPhase = 0;
 				}
 
 #if CAMEO_DEV_LOGGING
 				var paWatch = System.Diagnostics.Stopwatch.StartNew();
 #endif
-				var anywhere = PlaceAnywhereSearch(currentBuilding.Item, actorInfo, queue.Actor);
+				var anywhere = PlaceAnywhereSearch(currentBuilding, actorInfo, queue.Actor,
+					objectivePlan: objectivePlan, objectiveProvider: objectivePlacement ? objectiveProvider : null);
 #if CAMEO_DEV_LOGGING
 				PlaceAnywhereStepLog(currentBuilding.Item, paWatch.Elapsed.TotalMilliseconds);
 #endif
@@ -1691,6 +2080,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (anywhere.Cell != null)
 				{
 					location = anywhere.Cell;
+					crawlSource = "native_pa";
 					actorVariant = 0;
 					PlaceAnywhereLog("placed_anywhere", currentBuilding.Item, location, true);
 					if (placeGapReason != null)
@@ -1700,17 +2090,51 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					KeepPendingAnywhere(queue, currentBuilding, type);
 					PlaceAnywhereLog("search_continues", currentBuilding.Item, null, false);
+					if (IsRefineryItem(currentBuilding.Item))
+						RefineryExitLog("anywhere_continues", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), "");
 					return false;
 				}
 				else
 				{
-					// PLACE-ANYWHERE-GAP-01: the reason names the rear-only case for the playtest read.
-					PlaceAnywhereLog(PlaceGapNoCellReason(), currentBuilding.Item, null, false);
+					PlaceAnywhereLog("no_legal_cell", currentBuilding.Item, null, false);
+
+					// REF-SITE-PROTECT-01 (row ref_site_protect_01), the exit: this item's whole-area pass ran to its end with no legal cell while fields are protected.
+					// This one item gets one waiver: it stays READY with its pending state, its next pass runs unprotected and decides. Nothing fails here.
+					if (baseBuilder.RefSiteProtectWaive(currentBuilding))
+					{
+						KeepPendingAnywhere(queue, currentBuilding, type);
+						PlaceAnywhereLog("site_protect_waived", currentBuilding.Item, null, false);
+						return false;
+					}
 				}
 			}
 
-			if (preferredIncomplete && location == null && !PlaceGapVerdictIsFinal)
+			if (location == null && defenseMaskActive && defenseCrawlRejected)
 				return false;
+
+			if (preferredIncomplete && location == null && !PlaceGapVerdictIsFinal)
+			{
+				if (IsRefineryItem(currentBuilding.Item))
+					RefineryExitLog("preferred_incomplete", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), "");
+				return false;
+			}
+
+			// PROTOSS-STALL-FIX-01: a handed-off READY refinery whose retries are spent, and whose whole-area pass ran to
+			// its end with no legal cell, is cancelled and refunded so the queue moves on. The proof is that pass, not a budget.
+			if (location == null && !refineryDefers && plugInfo == null && PlaceAnywhereOn && IsRefineryItem(currentBuilding.Item)
+				&& RefineryWholeAreaCancel(queue, currentBuilding))
+			{
+				if (NoCancelGatesCA.MayCancel(NoCancelRowOn, currentBuilding.Done, true))
+				{
+					RefineryExitLog("whole_area_cancel", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), "no_legal_cell");
+					RefineryCancelRefund(bot, queue, currentBuilding);
+					return false;
+				}
+
+				RefineryExitLog("whole_area_cancel_withheld", currentBuilding.Item, RefineryHandoffsOf(queue, currentBuilding), "no_legal_cell");
+				RefineryHold(queue, currentBuilding, type);
+				return false;
+			}
 
 			if (location == null)
 			{
@@ -1840,7 +2264,25 @@ namespace OpenRA.Mods.CA.Traits
 			}
 			else
 			{
+				// Re-read even a whole-area winner before any placement receipt or lane credit. Only the last resort may be on a planned crawl cell.
+				if ((objectivePlacement || !placeAnywhereLastResort) && defenseMaskActive
+					&& DefenseWinnerMasked(actorInfo, actorVariant, location.Value))
+					return false;
+				if (objectivePlan != null && BaseBuilderBotModuleCA.CrawlFootprintBlocked(objectivePlan,
+					CrawlVariant(actorInfo, actorVariant).TraitInfoOrDefault<BuildingInfo>(), location.Value))
+					return false;
+
+				// REF-SITE-PROTECT-01: the final veto on the footprint actually placed (a building variant or a preferred defence has another shape than the queue item).
+				if (plugInfo == null && baseBuilder.RefSiteFinalVeto(currentBuilding, CrawlVariant(actorInfo, actorVariant), location.Value))
+					return false;
+
+				if (placeAnywhereLastResort)
+					LogCrawlLastResort(currentBuilding.Item, location.Value, releasedObjective);
+
+				var crawl = plugInfo == null ? MeasureCrawl(actorInfo, actorVariant, location.Value, crawlSource,
+					IsRefineryItem(currentBuilding.Item), refineryDefers && refineryClaimed, type == BuildingType.BaseCrawl) : default;
 				failCount = 0;
+				SettleCrawl(currentBuilding, actorInfo, actorVariant, location.Value);
 				readyHoldSince.Remove(queue.Actor.ActorID);
 				NotifyPlacement(currentBuilding.Item, location.Value, queue.Actor.ActorID, orderString, type, advisedDefense || demandAdvisedDefense, lastFrontBackPick);
 #if CAMEO_DEV_LOGGING
@@ -1854,16 +2296,20 @@ namespace OpenRA.Mods.CA.Traits
 					baseBuilder.CrawlLog.Placed(queue.Actor.ActorID, currentBuilding.Item, actorInfo.TraitInfoOrDefault<PlaceBuildingVariantsInfo>()?.Actors ?? [],
 						location.Value, world.WorldTick);
 
+				// REF-SITE-PROTECT-01: an order sent takes its ground at once, so a second order of this tick cannot take the other last site.
+				baseBuilder.NoteRefSiteOrder(currentBuilding, CrawlVariant(actorInfo, actorVariant), location.Value);
+
 				// REPLAY-HEALTH-LOGGER (F2): the place order is in flight — the intent
 				// emits as PlacementOrdered now; Placed resolves only on actor-lifecycle
 				// proof (the building on the ordered cell / the plug slot occupied), so
 				// the request carries its site and plug type. A builder unit's
 				// BuildOnSite can still land after the item leaves the queue.
+				baseBuilder.NoteRefOrderCell(currentBuilding, location.Value, queue.Actor);
 				baseBuilder.NoteRefineryPlacementOrder(currentBuilding);
 				NotePendingTerminal(queue, currentBuilding, currentBuilding.Item, BotQueueTransitionKind.Placed,
 					BotQueueTransitionReason.None, BotQueueCancellationClass.None,
 					location.Value, orderString == "PlacePlug" ? plugInfo?.Type : null,
-					orderString == "PlacePlug" ? plugHostId : 0, orderString == "PlacePlug" && plugAcceptedAtOrder);
+					orderString == "PlacePlug" ? plugHostId : 0, orderString == "PlacePlug" && plugAcceptedAtOrder, crawl);
 
 				bot.QueueOrder(new Order(orderString, player.PlayerActor, Target.FromCell(world, location.Value), false)
 				{
@@ -1878,6 +2324,13 @@ namespace OpenRA.Mods.CA.Traits
 					SuppressVisualFeedback = true
 				});
 
+				// CRAWL-HOLD-01: the order is in flight; a front order restarts the READY watchdog once.
+				CrawlHoldNoteOrder(currentBuilding, actorInfo, actorVariant, location.Value, orderString, type);
+
+				if (orderString == "PlaceBuilding" && actorInfo.HasTraitInfo<AttackBaseInfo>()
+					&& baseBuilder.ActiveLocalAdvisor() is IBotSiteDefenseAdvisor observer)
+					observer.OrderedDefense(currentBuilding.Item, location.Value, advisedDefense && !placeAnywhereRan);
+
 				// After succesfuly placing a building, nudge BaseExpansionModules to expand.
 				NudgeExpansionAfterPlacement(bot, currentBuilding.Item);
 				return true;
@@ -1891,14 +2344,14 @@ namespace OpenRA.Mods.CA.Traits
 		void NudgeExpansionAfterPlacement(IBot bot, string item)
 		{
 			if (baseBuilder.Info.ProductionTypes.Contains(item)
-				|| baseBuilder.IsFragileType(item) || baseBuilder.Info.RefineryTypes.Contains(item))
+				|| baseBuilder.FragileNames.Contains(item) || baseBuilder.Info.RefineryTypes.Contains(item))
 			{
 				var numRef = baseBuilder.RefineryBuildings.Actors.Count(a => !a.IsDead) + (baseBuilder.Info.RefineryTypes.Contains(item) ? 1 : 0);
 
 				var numProd = baseBuilder.ProductionBuildings.Actors.Count(a => !a.IsDead) + (baseBuilder.Info.ProductionTypes.Contains(item) ? 1 : 0);
 
-				var numTech = playerBuildings.Count(a => baseBuilder.IsFragileType(a.Info.Name))
-					+ (baseBuilder.IsFragileType(item) ? 1 : 0);
+				var numTech = playerBuildings.Count(a => baseBuilder.FragileNames.Contains(a.Info.Name))
+					+ (baseBuilder.FragileNames.Contains(item) ? 1 : 0);
 
 				var tolerateOnCash = CashLedger.Bank(playerResources) / Math.Max(baseBuilder.Info.PerExpansionTolerateOnCash, 1);
 
@@ -1924,8 +2377,11 @@ namespace OpenRA.Mods.CA.Traits
 		/// queue sweep's refinery path. Called from the bot module tick, not behind the queue-sweep cooldown.
 		/// </summary>
 		internal void EmitEpisodePlacement(IBot bot, ProductionQueue queue, ProductionItem item, CPos cell,
-			RefineryAnchorClaim? claim, ExpansionDemand demand, RefineryPlacedVia placedVia)
+			RefineryAnchorClaim? claim, ExpansionDemand demand, RefineryPlacedVia placedVia, bool refreshBuildings = true)
 		{
+			var crawl = MeasureCrawl(world.Map.Rules.Actors[item.Item], 0, cell,
+				placedVia == RefineryPlacedVia.None ? "released_pa" : "refscan", true,
+				claim.HasValue || (placedVia != RefineryPlacedVia.None && RanksCrawl(item.Item)) || ServedOnRelease(item, cell));
 			var requestRef = demand?.Mcv ?? BaseBuilderQueueEvalCA.FirstRequestedRefinery(baseBuilder.RequestedRefineries);
 			if (requestRef != null && !baseBuilder.RequestedRefineries.ContainsKey(requestRef))
 				requestRef = null;
@@ -1956,9 +2412,10 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			baseBuilder.NotePlacementPlanDev(item.Item, cell, nameof(BuildingType.Refinery), true, false, true); // CRAWL FULL COMMIT S1 (row placement_plan), log only
 #endif
+			baseBuilder.NoteRefOrderCell(item, cell, queue.Actor);
 			baseBuilder.NoteRefineryPlacementOrder(item);
 			NotePendingTerminal(queue, item, item.Item, BotQueueTransitionKind.Placed,
-				BotQueueTransitionReason.None, BotQueueCancellationClass.None, cell);
+				BotQueueTransitionReason.None, BotQueueCancellationClass.None, cell, crawl: crawl);
 
 			bot.QueueOrder(new Order("PlaceBuilding", player.PlayerActor, Target.FromCell(world, cell), false)
 			{
@@ -1969,7 +2426,8 @@ namespace OpenRA.Mods.CA.Traits
 			});
 
 			// The nudge reads the building list the sweep refreshes; the episode runs outside the sweep.
-			playerBuildings = world.ActorsHavingTrait<Building>().Where(a => a.Owner == player).ToArray();
+			if (refreshBuildings)
+				playerBuildings = world.ActorsHavingTrait<Building>().Where(a => a.Owner == player).ToArray();
 			NudgeExpansionAfterPlacement(bot, item.Item);
 		}
 
@@ -1988,7 +2446,8 @@ namespace OpenRA.Mods.CA.Traits
 				gap = BaseBuilderQueueEvalCA.FootprintGap(bi.Tiles(cell).ToList(), zone0, zone1);
 			}
 
-			Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 refinery {actorType} at {cell} claims anchor {c.Anchor} field {c.FieldId} tier {c.Tier} gap {gap} branch refinery_episode via {placedVia} yard_id {queue.Actor.ActorID} at tick {world.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 refinery {actorType} at {cell} claims anchor {c.Anchor} field {c.FieldId} tier {c.Tier} gap {gap} branch refinery_episode via {placedVia} yard_id {queue.Actor.ActorID} at tick {world.WorldTick}");
 		}
 #endif
 
@@ -2048,6 +2507,7 @@ namespace OpenRA.Mods.CA.Traits
 		// crawl_advance_search (CR-013): crawlSearchYield = the crawl search spent its per-visit budget without a verdict: the building stays queued (no failure budget, no park) and the next visit resumes
 		// from the cursor. crawlStream holds the sorted, partitioned candidate stream and the cursor per generation (the key covers the inputs; a change starts at 0, never skips; an exhaustion from a resumed cursor is confirmed by one pass from 0 before any park). The READY
 		// watchdog's base-cell fallback goes through BuildingType.Building and touches neither the park nor this cache.
+		bool crawlTemporarilyBlocked;
 		bool crawlSearchYield;
 		readonly BaseBuilderQueueEvalCA.CrawlStreamCache crawlStream = new();
 
@@ -2090,6 +2550,10 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				// Are we able to build this?
 				if (!actors.Contains(actor.Name))
+					return false;
+
+				// PROTOSS-STALL-FIX-01 F1: a refinery cancelled for no legal cell stays out of the pick until its ban ends.
+				if (baseBuilder.Info.RefineryTypes.Contains(actor.Name) && NoSpaceBanned(actor.Name))
 					return false;
 
 				if (baseBuilder.PowerTargetArmed && baseBuilder.Info.PowerTypes.Contains(actor.Name)
@@ -2186,6 +2650,9 @@ namespace OpenRA.Mods.CA.Traits
 			return list;
 		}
 
+		internal bool HardFloorPlantRuleAllows(ActorInfo item) =>
+			!NoSpaceBanned(item.Name) && !BuildingDelayRunning(item.Name) && !NavalNeedsWater(item);
+
 		bool HasSufficientPowerForActor(ActorInfo actorInfo)
 		{
 			var candidatePower = actorInfo.TraitInfos<PowerInfo>().Where(i => i.EnabledByDefault).Sum(p => p.Amount);
@@ -2210,15 +2677,9 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// Build-order knobs (12.25): the milli multiplier of a building's fraction by its rules-derived category (1000 = none).
-		int FractionMilli(string actorName)
-		{
-			var knobs = baseBuilder.BuildOrderKnobs;
-			if (knobs == null)
-				return BuildOrderKnob.Neutral;
+		int FractionMilli(string actorName) => BotBuildOrderKnobs.FractionMilli(baseBuilder.BuildOrderKnobs, actorName);
 
-			var knob = BuildOrderCategory.KnobFor(knobs.CategoryOf(actorName));
-			return knob == null ? BuildOrderKnob.Neutral : knobs.KnobMilli(knob);
-		}
+		int OrderMilli(string actorName) => BotBuildOrderKnobs.OrderMilli(baseBuilder.BuildOrderKnobs, actorName);
 
 		// Build-order knobs (12.25): the opening's next wanted building, preferred over the fraction table. It runs AFTER the
 		// low-power and refinery priority overrides, so an opening never blocks a power or refinery emergency, and it respects
@@ -2542,7 +3003,9 @@ namespace OpenRA.Mods.CA.Traits
 			var essential = IsArmyFirstEssential(item);
 			var cost = baseBuilder.ProductionCost(queue, item);
 			var admitted = !pauseBuilding.Any(p => p.PausesBuilding(item, essential, admission, cost))
-				&& !BaseBuilderQueueEvalCA.MobileSpendBlocks(CashLedger.Bank(playerResources), cost, mobileReserve?.MobileSpendFloor ?? 0, essential);
+				&& (baseBuilder.CashReserveRemovalOn
+					? CashLedger.AdmitWithoutSaving(queue, item, CashLedger.Bank(playerResources), cost)
+					: !BaseBuilderQueueEvalCA.MobileSpendBlocks(CashLedger.Bank(playerResources), cost, mobileReserve?.MobileSpendFloor ?? 0, essential));
 			if (!admitted)
 				TechReject(item.Name, "vote");
 
@@ -2572,6 +3035,11 @@ namespace OpenRA.Mods.CA.Traits
 		public bool BuildingDelayRunning(string name) =>
 			baseBuilder.Info.BuildingDelays != null && baseBuilder.Info.BuildingDelays.TryGetValue(name, out var delay)
 			&& BaseBuilderQueueEvalCA.StillDelayed(KnobTicks(delay * buildingDelayModifier / 100, name), world.WorldTick);
+#if CAMEO_DEV_LOGGING
+		internal int BuildingDelayDeadlineForLog(string name) =>
+			baseBuilder.Info.BuildingDelays != null && baseBuilder.Info.BuildingDelays.TryGetValue(name, out var delay)
+				? KnobTicks(delay * buildingDelayModifier / 100, name) : -1;
+#endif
 
 		bool BuildingStillDelayed(string name)
 		{
@@ -2653,7 +3121,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool OpeningAdmits(ProductionQueue queue, ActorInfo item) =>
 			VotesAdmit(queue, item, RecoverySpendPolicyCA.Admission.General)
-			&& !(EssentialsOn && EssentialsHolds(item, false, false, CashLedger.BuildingBank(AllProducersOn, CashLedger.Bank(playerResources), orderedCostThisSweep)));
+			&& !(!baseBuilder.CashReserveRemovalOn && EssentialsOn && EssentialsHolds(item, false, false, CashLedger.BuildingBank(AllProducersOn, CashLedger.Bank(playerResources), orderedCostThisSweep)));
 
 		// The cheapest building of <types> the faction can build now: within its limits, its production-type limit and its delay; first copies only when asked.
 		ActorInfo OpeningCheapest(ProductionQueue queue, IEnumerable<ActorInfo> buildable, Func<ActorInfo, bool> inRole, bool firstCopyOnly)
@@ -2689,6 +3157,15 @@ namespace OpenRA.Mods.CA.Traits
 
 		// BASE-02: the user's standard order. Each role is mapped through the existing building lists (power, barracks, refinery, vehicle factory, the other production
 		// types as the airfield role, radar providers, the tech chain, cash tricklers); a role the faction lacks is skipped. Null = the normal ladder goes on.
+		ActorInfo FirstBuildableRefineryForCash(ProductionQueue queue, IEnumerable<ActorInfo> buildable)
+		{
+			if (!baseBuilder.EconLowCashFirstRefineryApplies(queue) || baseBuilder.RefineryCountWithQueued() > 0)
+				return null;
+
+			var refinery = OpeningCheapest(queue, buildable, a => baseBuilder.Info.RefineryTypes.Contains(a.Name), false);
+			return refinery != null && !baseBuilder.HasMaxRefineriesFor(refinery) ? refinery : null;
+		}
+
 		ActorInfo ChooseOpeningStandard(ProductionQueue queue, IEnumerable<ActorInfo> buildableThings, ActorInfo power)
 		{
 			openingPickName = null;
@@ -2987,7 +3464,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (EconTraceDue("lowpower"))
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): ECON-TRACE lowpower-override {power.Name} {EconTraceState()}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): ECON-TRACE lowpower-override {power.Name} {EconTraceState()}");
 #endif
 			}
 		}
@@ -2997,7 +3475,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (EconTraceDue("threshold-" + outcome))
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): ECON-TRACE threshold-override {outcome} {pick?.Name ?? "-"} {EconTraceState()}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): ECON-TRACE threshold-override {outcome} {pick?.Name ?? "-"} {EconTraceState()}");
 #endif
 			}
 		}
@@ -3008,7 +3487,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (EconTraceDue("overflow-" + outcome))
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): ECON-TRACE overflow {outcome} {pick?.Name ?? "-"} {EconTraceState()}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): ECON-TRACE overflow {outcome} {pick?.Name ?? "-"} {EconTraceState()}");
 #endif
 			}
 		}
@@ -3023,7 +3503,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (EconTraceDue("shadow-" + item.Name))
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): ECON-TRACE threshold-shadowed-by {item.Name} {EconTraceState()}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): ECON-TRACE threshold-shadowed-by {item.Name} {EconTraceState()}");
 #endif
 			}
 		}
@@ -3129,7 +3610,8 @@ namespace OpenRA.Mods.CA.Traits
 
 #if CAMEO_DEV_LOGGING
 			if (verdict != RatioVerdict.Admit && EconTraceDue("ratio-" + verdict + "-" + item.Name))
-				Log.Write("debug", $"AI ({player.ClientIndex}): RATIO-{verdict} item {item.Name} cost {cost} M {mobile} S {staticTotal} cash {CashLedger.Cash(playerResources)} resources {CashLedger.Stored(playerResources)} capacity {CashLedger.StoredCapacity(playerResources)} bankBar {botLimits?.Info.BankSaturationCash ?? 0} tick {now}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): RATIO-{verdict} item {item.Name} cost {cost} M {mobile} S {staticTotal} cash {CashLedger.Cash(playerResources)} resources {CashLedger.Stored(playerResources)} capacity {CashLedger.StoredCapacity(playerResources)} bankBar {botLimits?.Info.BankSaturationCash ?? 0} tick {now}");
 #endif
 			return verdict;
 		}
@@ -3147,7 +3629,43 @@ namespace OpenRA.Mods.CA.Traits
 			return false;
 		}
 
-		ActorInfo ChooseWantedRefinery(ProductionQueue queue, IEnumerable<ActorInfo> buildableThings, ActorInfo power)
+		HarvesterBotModuleCA edgeHarvesterModule;
+		int edgeHarvesterLookTick = -1;
+
+		// HARV-VALUE-02: the producible spawner refinery when the harvester module (the sizing owner) wants one more miner; else null. The module is
+		// looked up again at most every 25 ticks while none is enabled.
+		ActorInfo SpawnerMinerPick(IEnumerable<ActorInfo> buildableThings)
+		{
+			var now = world.WorldTick;
+			if (edgeHarvesterModule == null || !edgeHarvesterModule.IsTraitEnabled())
+			{
+				if (edgeHarvesterLookTick >= 0 && now - edgeHarvesterLookTick < 25)
+					return null;
+
+				edgeHarvesterLookTick = now;
+				edgeHarvesterModule = player.PlayerActor.TraitsImplementing<HarvesterBotModuleCA>().FirstEnabledTraitOrDefault();
+				if (edgeHarvesterModule == null)
+					return null;
+			}
+
+			var m = edgeHarvesterModule;
+			if (!m.IncomeEdgeOn || m.SpawnerRefineryTypes.Count == 0)
+				return null;
+
+			var pick = GetProducibleBuilding(m.SpawnerRefineryTypes, buildableThings);
+			if (pick == null)
+				return null;
+
+			var queued = 0;
+			if (baseBuilder.BuildingsBeingProduced != null)
+				foreach (var kv in baseBuilder.BuildingsBeingProduced)
+					if (m.SpawnerRefineryTypes.Contains(kv.Key))
+						queued += kv.Value;
+
+			return m.SpawnerMinerWanted(pick.Name, baseBuilder.PlannedRefineryCount(), queued) ? pick : null;
+		}
+
+		ActorInfo ChooseWantedRefinery(ProductionQueue queue, IEnumerable<ActorInfo> buildableThings, ActorInfo power, bool firstService = false)
 		{
 			// CONSOLIDATE-03 P3: the chain below is the one refinery-want verdict (RefineryWant / RefineryGate); every exit records the gate that held through RefineryHeld.
 			var adequacy = baseBuilder.AdequateReason();
@@ -3158,11 +3676,23 @@ namespace OpenRA.Mods.CA.Traits
 			// Every other gate stands, and the gate that holds is reported to the planner for the deadline row.
 			var txnLaw = baseBuilder.RefineryLawProvider();
 			var txnYard = queue?.Actor;
+			RefineryVerdictFor(txnYard);
 			var txnYardId = txnLaw != null && txnYard != null ? txnLaw.RefineryHandoffYard(txnYard.ActorID, out _) : 0;
 			var handoffWanted = txnLaw != null && txnYard != null && txnLaw.RefineryHandoffWanted(txnYardId)
 				&& !queue.AllQueued().Any(i => baseBuilder.Info.RefineryTypes.Contains(i.Item)) // one refinery per yard: none while its own is in production or waiting to be placed
 				&& !YardHasPrebuiltRefinery(txnYardId); // nor while an expansion demand already paid for this yard's refinery at another producer (S5 fix round)
 			refineryHeldYard = handoffWanted ? txnYardId : null; // RefineryHeld reports the gate to the planner for this yard
+
+			// HARV-VALUE-02 (row harv_income_edge_01; USER 12-18 miner rule): a met want does not hold a spawner economy whose miner edge wants one more
+			// miner; the spawner refinery (the deployed miner) is the item, and every gate below still stands. Off, or not a spawner economy = null.
+			var minerPick = adequacy == RefineryAdequacy.Met && !handoffWanted ? SpawnerMinerPick(buildableThings) : null;
+			if (minerPick != null)
+				adequacy = RefineryAdequacy.Inadequate;
+
+			if (firstService && adequacy == RefineryAdequacy.Met)
+				adequacy = !baseBuilder.HasCompletedPowerPlant() ? RefineryAdequacy.NoPowerPlant
+					: AIUtils.CountActorByCommonName(baseBuilder.ConstructionYardBuildings) == 0 ? RefineryAdequacy.NoYard : RefineryAdequacy.Inadequate;
+
 			if (adequacy != RefineryAdequacy.Inadequate && !(handoffWanted && adequacy == RefineryAdequacy.Met))
 				return RefineryHeld(RefineryWant.ToGate(adequacy));
 
@@ -3206,7 +3736,7 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
-			var refinery = GetProducibleBuilding(baseBuilder.Info.RefineryTypes, buildableThings);
+			var refinery = minerPick ?? GetProducibleBuilding(baseBuilder.Info.RefineryTypes, buildableThings);
 			if (refinery == null)
 				return RefineryHeld(RefineryGate.NotBuildable);
 
@@ -3217,7 +3747,7 @@ namespace OpenRA.Mods.CA.Traits
 				return RefineryHeld(RefineryGate.MaxRefineries);
 
 			// REF-FIELD-02 (row rf_economy_gate): ref1, the first vehicle factory, then ref2; the interval; the bounded first-copy yield.
-			if (RefineryEconomyGateOn && RefineryEconomyHolds(queue, buildableThings))
+			if (RefineryEconomyGateOn && RefineryEconomyHolds(queue, buildableThings, firstService))
 			{
 				// EXP-REF-TXN-01: the interval gate does not hold an expansion yard's own first refinery (its clocks still run as before).
 				if (!handoffWanted)
@@ -3228,6 +3758,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (handoffWanted)
 				txnLaw.RefineryHandoffBlocked(txnYardId, pick == refinery ? "picked_in_queue" : pick != null ? "power_first" : "no_pick");
 			lastRefineryGate = RefineryGate.None;
+			RefineryVerdictPick(pick != null && pick != refinery);
 			RefineryWantObserved(RefineryGate.None, pick != null);
 			if (pick != null)
 			{
@@ -3237,11 +3768,12 @@ namespace OpenRA.Mods.CA.Traits
 					baseBuilder.RefineryLawProvider()?.RefineryPickOffered(); // ref_park_evaluated_only: the refinery itself was offered (a low-power pick returns the power plant: not an offer)
 			}
 
-			return pick;
+			// POWER-FIRST-REFINERY-01: a first refinery short of power goes to A5 as itself, and A5 starts the plant it needs. A plant pick, or none, ends here.
+			return pick != refinery && FirstRefineryGoesToA5 ? refinery : pick;
 		}
 
 		// REF-FIELD-02: true = the refinery pick waits this pass. The rise clock and the yield clock live on the module (shared by its queues).
-		bool RefineryEconomyHolds(ProductionQueue queue, IEnumerable<ActorInfo> buildableThings)
+		bool RefineryEconomyHolds(ProductionQueue queue, IEnumerable<ActorInfo> buildableThings, bool firstService = false)
 		{
 			var now = world.WorldTick;
 			var count = baseBuilder.RefineryCountWithQueued();
@@ -3283,10 +3815,15 @@ namespace OpenRA.Mods.CA.Traits
 					AIUtils.BotDebug("{0} holds the refinery pick: {1} (refineries {2})", queue.Actor.Owner, verdict, count);
 #if CAMEO_DEV_LOGGING
 					// Opus 11-26 (V08G): BotDebug reaches the in-game notification only; this puts the refinery-pick hold into the debug log file (DEV build, once per verdict change).
-					Log.Write("debug", $"AI ({player.ClientIndex}): REF-HOLD refinery pick held {verdict} refineries {count} tick {now} queue {Category}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): REF-HOLD refinery pick held {verdict} refineries {count} tick {now} queue {Category}");
 #endif
 				}
 			}
+
+			// REFINERY-FIRST-01 (row refinery_first_01): a refinery for a reached, unserved field waits neither for the interval nor for the first copies.
+			if (RefineryFirstCA.OutranksEconomy(RefineryFirstDueNow || firstService, verdict))
+				return false;
 
 			// REF2-FIRST-01 (row ref2_floor): a due ref2 outranks the interval wait only (the first-war-factory wait stays: ref1, war factory, ref2).
 			if (verdict == RefineryFieldGateCA.EconomyVerdict.WaitInterval && Ref2OutranksInterval(buildableThings, count))
@@ -3331,7 +3868,7 @@ namespace OpenRA.Mods.CA.Traits
 			sustainedPickName = null;
 			openingPickName = null;
 			antiRushPickName = null;
-			var buildableThings = queue.BuildableItems();
+			var buildableThings = queue.BuildableItems().Where(baseBuilder.StartAllowed);
 			if (baseBuilder.NoFoundationArmed)
 				buildableThings = FoundationExclusion.Without(buildableThings.ToList(), baseBuilder.FoundationTypes); // BUILD-ALL-B: no concrete (UnlistedBuildingsOnce included)
 			if (TechLogOn) // TECH-LOG-01: only a tech-chain type this queue offers, and cannot build yet, has an unmet prerequisite
@@ -3347,7 +3884,7 @@ namespace OpenRA.Mods.CA.Traits
 				a => a.TraitInfos<PowerInfo>().Where(i => i.EnabledByDefault).Sum(p => p.Amount));
 			var openingBarracksPolicyActive = BaseBuilderQueueEvalCA.OpeningBarracksPolicy(botLimits != null,
 				botLimits != null && botLimits.Info.PrioritizeBarracksBeforeRefinery,
-				baseBuilder.Info.BarracksBeforeRefineryFactions.Contains(player.Faction.InternalName),
+				baseBuilder.BarracksFirstFaction,
 				baseBuilder.OpeningBarracksPriorityCompleted);
 
 			// Wait for the queued opening structure to be placed before allowing another construction queue to proceed.
@@ -3356,6 +3893,14 @@ namespace OpenRA.Mods.CA.Traits
 				if (OpeningLogOn)
 					SetOpeningStep("wait", baseBuilder.HasQueuedPowerPlant() ? "power_queued" : "barracks_queued", "", power, null, "not_checked");
 				return null;
+			}
+
+			if (baseBuilder.HardFloorWantsPlant)
+			{
+				if (baseBuilder.HardFloorPlant(queue) is { } hardFloorPlant)
+					return hardFloorPlant;
+
+				power = null;
 			}
 
 			// First priority is to get out of a low power situation
@@ -3824,6 +4369,12 @@ namespace OpenRA.Mods.CA.Traits
 		(CPos? Location, int Gap, int Variant) LawRefineryPlacement(string actorType, bool distanceToBaseIsImportant, Actor producer,
 			CPos anchor, IReadOnlyCollection<CPos> fieldCells, int claimRadius, int claimFieldId = -1)
 		{
+#if CAMEO_DEV_LOGGING
+			var bbSpike = baseBuilder.BbSpikeActive;
+			bbSpike?.LawAttempt();
+			var lawStart = bbSpike != null ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
+#endif
+			crawlClaimYield = false;
 			var actorInfo = world.Map.Rules.Actors[actorType];
 			var bi = actorInfo.TraitInfoOrDefault<BuildingInfo>();
 			if (bi == null)
@@ -3851,28 +4402,58 @@ namespace OpenRA.Mods.CA.Traits
 			var spacing = spacingLaw != null && spacingLaw.RefinerySpacingActive;
 			CPos? relaxed0 = null, relaxed1 = null;
 			var rejectedSpacing = 0;
+			var bounded = RanksCrawl(actorType);
+			var pass = bounded ? ClaimCursor(producer, actorType, anchor, claimRadius, claimFieldId) : null;
+			if (bounded && ClaimLeft() == 0)
+			{
+				crawlClaimYield = true;
+				return (null, -1, 0);
+			}
+
 
 			// G-REF-2 (G_REF_2_DESIGN_02; row RefineryFlushOwner on the planner): the flush owner answers for the claim's field, so the placer, the claim filter and the
 			// in-reach park read ONE rule. A proven None (not capped) = no flush site, without a scan. Placeable = its statically legal cells in the old order, each re-tested
 			// NOW with the real producer; a cell that fails now is handed back for a static re-test (traffic never flips the verdict). Pending, a capped None, or no cell
 			// passing now = the old scan below, exactly as before (switch off = always Pending).
-			if (claimFieldId >= 0 && zone0 != null && distanceToBaseIsImportant && spacingLaw != null)
+			if (pass?.Cells == null && claimFieldId >= 0 && zone0 != null && distanceToBaseIsImportant && spacingLaw != null)
 			{
 				flushScratch.Clear();
 				var flushVerdict = spacingLaw.RefineryFlushVerdictFor(claimFieldId, actorType, flushScratch, out var flushCapped);
 				if (flushVerdict == RefineryFlushVerdict.None && !flushCapped)
 				{
+#if CAMEO_DEV_LOGGING
+					bbSpike?.ProvenNone();
+#endif
 					AIUtils.BotDebug($"{player} law refinery {actorType}: no flush site at anchor {anchor} field {claimFieldId} (flush owner: None) at tick {world.WorldTick}");
 					return (null, -1, 0);
 				}
 
 				if (flushVerdict == RefineryFlushVerdict.Placeable)
 				{
-					foreach (var f in RefineryFlushSites.PickOrder(flushScratch, anchor, claimRadius))
+					var ordered = RefineryFlushSites.PickOrder(flushScratch, anchor, claimRadius);
+					IEnumerable<RefineryFlushCell> offers = ordered;
+					if (bounded)
+						offers = ordered.Take(ClaimLeft()).OrderBy(f => f.FallbackOnly)
+							.ThenBy(f => ServiceRank(actorInfo, bi, f.TopLeft)).ThenBy(f => f.Gap);
+
+					foreach (var f in offers)
 					{
+						if (bounded)
+						{
+							if (claimLeft == 0)
+								break;
+
+							claimLeft--;
+							if (spacing && spacingLaw.RefinerySiteSpacingTier(f.TopLeft) == RefineryDemand.SpacingFallbackOnly)
+								continue; // Only the complete strict scan can release relaxed spacing.
+						}
+
 						if (BaseBuilderQueueEvalCA.RefinerySiteLegal(world, player, resourceLayer, actorInfo, bi, producer, true, dockOffsets, valuable, f.TopLeft)
 							&& (!spacing || spacingLaw.RefinerySiteSpacingTier(f.TopLeft) != RefineryDemand.SpacingRefused))
 						{
+#if CAMEO_DEV_LOGGING
+							bbSpike?.OwnerServed();
+#endif
 							lastRefineryFlushBranch = "refinery_flush";
 							return (f.TopLeft, f.Gap, 0);
 						}
@@ -3891,9 +4472,52 @@ namespace OpenRA.Mods.CA.Traits
 			var rejectedDockResource = 0;
 			var rejectedDockExit = 0;
 			var rejectedGap = 0;
-			foreach (var cell in world.Map.FindTilesInAnnulus(anchor, 0, claimRadius)
-				.OrderBy(c => (c - anchor).LengthSquared).ThenBy(c => c.X).ThenBy(c => c.Y))
+#if CAMEO_DEV_LOGGING
+			var scanStart = bbSpike != null ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
+			long firstMove = 0;
+			try
 			{
+#endif
+			IEnumerable<CPos> ClaimSites()
+			{
+				if (pass == null)
+				{
+					foreach (var cell in world.Map.FindTilesInAnnulus(anchor, 0, claimRadius)
+						.OrderBy(c => (c - anchor).LengthSquared).ThenBy(c => c.X).ThenBy(c => c.Y))
+						yield return cell;
+					yield break;
+				}
+
+				pass.Cells ??= world.Map.FindTilesInAnnulus(anchor, 0, claimRadius).GetEnumerator();
+				if (pass.Relaxed is CPos prior && claimLeft > 0)
+				{
+					claimLeft--;
+					pass.Relaxed = null;
+					yield return prior;
+				}
+
+				while (claimLeft > 0)
+				{
+					claimLeft--;
+					if (!pass.Cells.MoveNext())
+					{
+						pass.Complete = true;
+						yield break;
+					}
+
+					yield return pass.Cells.Current;
+				}
+			}
+
+			var fullOrder = int.MaxValue;
+			var relaxedOrder = int.MaxValue;
+			CPos? full0 = null;
+			foreach (var cell in ClaimSites())
+			{
+#if CAMEO_DEV_LOGGING
+				if (bbSpike != null && scanned == 0)
+					firstMove = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 				scanned++;
 				if (!world.CanPlaceBuilding(cell, actorInfo, bi, null))
 				{
@@ -3941,6 +4565,36 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 				}
 
+				if (bounded)
+				{
+					var distance = zone0 == null ? 0 : BaseBuilderQueueEvalCA.FootprintGap(bi.Tiles(cell).ToList(), zone0, zone1);
+					if (distance < 0 || distance > 1)
+					{
+						rejectedGap++;
+						continue;
+					}
+
+					var fallback = spacingTier == RefineryDemand.SpacingFallbackOnly;
+					var order = CrawlPlacementOrder.SiteOrder(fallback, ServiceRank(actorInfo, bi, cell), distance);
+					if (fallback && order < relaxedOrder)
+					{
+						relaxedOrder = order;
+						pass.Relaxed = cell;
+						relaxed0 = distance == 0 ? cell : (CPos?)null;
+						relaxed1 = distance == 1 ? cell : (CPos?)null;
+					}
+					else if (!fallback && order < fullOrder)
+					{
+						fullOrder = order;
+						full0 = distance == 0 ? cell : (CPos?)null;
+						gap1 = distance == 1 ? cell : (CPos?)null;
+						if (order == 0)
+							break;
+					}
+
+					continue;
+				}
+
 				if (spacingTier == RefineryDemand.SpacingFallbackOnly)
 				{
 					var relaxedGap = zone0 == null ? 0 : BaseBuilderQueueEvalCA.FootprintGap(bi.Tiles(cell).ToList(), zone0, zone1);
@@ -3968,6 +4622,20 @@ namespace OpenRA.Mods.CA.Traits
 					rejectedGap++;
 			}
 
+			if (pass != null)
+			{
+				if (!pass.Complete && full0 == null && gap1 == null)
+				{
+					crawlClaimYield = true;
+					return (null, -1, 0);
+				}
+
+				pass.Cells.Dispose();
+				claimCursors.Remove(producer);
+				if (full0.HasValue)
+					return (full0.Value, zone0 == null ? -1 : 0, 0);
+			}
+
 			if (gap1.HasValue)
 				return (gap1.Value, 1, 0);
 
@@ -3980,6 +4648,14 @@ namespace OpenRA.Mods.CA.Traits
 
 			AIUtils.BotDebug($"{player} law refinery {actorType}: no site at anchor {anchor} — {scanned} scanned, {rejectedBuild} unbuildable, {rejectedFar} too-far, {rejectedDockResource} dock-on-resource, {rejectedDockExit} dock-no-exit, {rejectedGap} gap-illegal{(spacing ? ", " + rejectedSpacing + " spacing" : "")} at tick {world.WorldTick}");
 			return (null, -1, 0);
+#if CAMEO_DEV_LOGGING
+			}
+			finally
+			{
+				bbSpike?.FallbackComplete(lawStart, scanStart, firstMove, producer.ActorID, claimFieldId, actorType,
+					scanned, rejectedBuild, rejectedFar, rejectedDockResource, rejectedDockExit, rejectedGap, rejectedSpacing);
+			}
+#endif
 		}
 
 		// EXP-REF-TXN-01: the legal refinery cell around the yard that is nearest the yard's field (then nearest the yard, then X, Y). The same legality as the
@@ -4002,6 +4678,11 @@ namespace OpenRA.Mods.CA.Traits
 			public List<CPos> Cells;
 			public int Cursor;
 			public int Tick;
+
+			// EXP-REF-EARLY-SEARCH-01: what the pass was built for; cells before the cursor were refused before ready; an early pass has a legal cell in the batch at the cursor, or ended without one.
+			public ExpRefEarlySearchCA.Domain Domain;
+			public bool Skipped;
+			public bool Settled;
 		}
 
 		// One pass per (yard, refinery type): a pass of another type or of another yard never shares a cursor.
@@ -4012,7 +4693,7 @@ namespace OpenRA.Mods.CA.Traits
 		internal static CPos? CellOf(Actor actor) => actor?.OccupiesSpace != null ? actor.Location : null;
 
 		CPos? HandoffFartherPlacement(string actorType, bool distanceToBaseIsImportant, Actor producer, uint yardId, CPos yardCell,
-			IReadOnlyCollection<CPos> fieldCells, int radius, out bool wrapped)
+			IReadOnlyCollection<CPos> fieldCells, int radius, out bool wrapped, bool early = false)
 		{
 			wrapped = false;
 			if (radius <= 0 || !world.Map.Rules.Actors.TryGetValue(actorType, out var actorInfo))
@@ -4023,6 +4704,11 @@ namespace OpenRA.Mods.CA.Traits
 				return null;
 
 			var key = (yardId, actorType);
+			fartherStepTick = world.WorldTick;
+			fartherItem = early ? fartherHead : placementItem ?? fartherHead;
+			if (ExpRefEarlySearchOn && fartherScans.TryGetValue(key, out var left) && left.Domain != new ExpRefEarlySearchCA.Domain(fartherItem, yardCell, fieldCells, radius))
+				fartherScans.Remove(key);
+
 			if (!fartherScans.TryGetValue(key, out var scan))
 			{
 				// Full: only the pass that was touched longest ago goes (a yard that died mid-pass); the passes of live yards keep their cursors.
@@ -4040,11 +4726,19 @@ namespace OpenRA.Mods.CA.Traits
 				return null;
 			}
 
+			if (early && scan.Settled)
+				return null;
+
 			var law = baseBuilder.RefineryLawProvider();
 			var spacing = law != null && law.RefinerySpacingActive;
 			var dockOffsets = actorInfo.TraitInfos<DockHostInfo>().Select(d => d.DockOffset).DefaultIfEmpty(WVec.Zero).ToList();
 			var valuable = baseBuilder.ResourceMapModule?.Info.ValuableResourceTypes;
-			var end = Math.Min(scan.Cells.Count, scan.Cursor + FartherCellsPerCall);
+			var grant = RanksCrawl(actorType) ? Math.Min(FartherCellsPerCall, ClaimLeft()) : FartherCellsPerCall;
+			var end = Math.Min(scan.Cells.Count, scan.Cursor + grant);
+			if (RanksCrawl(actorType))
+				claimLeft -= end - scan.Cursor;
+			CPos? bestServing = null;
+			var bestRank = int.MaxValue;
 			for (var i = scan.Cursor; i < end; i++)
 			{
 				var cell = scan.Cells[i];
@@ -4067,9 +4761,32 @@ namespace OpenRA.Mods.CA.Traits
 					if (law != null && !law.RefineryHandoffSiteReachesField(yardId, dock))
 						continue;
 
-					fartherScans.Remove(key);
-					return cell;
+					var rank = CrawlPlacementOrder.SiteOrder(spacing && law.RefinerySiteSpacingTier(cell) == RefineryDemand.SpacingFallbackOnly,
+						ServiceRank(actorInfo, bi, cell), 0);
+					if (rank < bestRank)
+					{
+						bestServing = cell;
+						bestRank = rank;
+					}
+
+					break;
 				}
+
+				if (bestRank == 0)
+					break;
+			}
+
+			// EXP-REF-EARLY-SEARCH-01: an early step only moves the pass; a ready refinery that reaches the end of a list with skipped cells starts it again.
+			if (early || (scan.Skipped && !bestServing.HasValue && end >= scan.Cells.Count))
+			{
+				(scan.Cursor, scan.Skipped, scan.Settled) = ExpRefEarlySearchCA.Next(early, bestServing.HasValue, scan.Cursor, end, scan.Cells.Count);
+				return null;
+			}
+
+			if (bestServing.HasValue)
+			{
+				fartherScans.Remove(key);
+				return bestServing;
 			}
 
 			if (end >= scan.Cells.Count)
@@ -4113,6 +4830,7 @@ namespace OpenRA.Mods.CA.Traits
 				Near = near,
 				Scored = new List<(long Field, int Yard, CPos Cell)>(),
 				Tick = world.WorldTick,
+				Domain = new ExpRefEarlySearchCA.Domain(fartherItem, yard, fieldCells, radius),
 			};
 		}
 
@@ -4241,7 +4959,8 @@ namespace OpenRA.Mods.CA.Traits
 					() => world.CanPlaceBuilding(cell, actorInfo, bi, null),
 					() => !distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell),
 					() => distanceRequirement <= 0 || (cell - target).LengthSquared <= distanceRequirement * distanceRequirement,
-					() => (ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)) && SpaceGapOk(actorInfo, bi, cell));
+					() => (ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)) && SpaceGapOk(actorInfo, bi, cell))
+					&& !DefenseMasked(actorInfo.Name, bi, cell);
 
 				search.Variant = actorVariant;
 				search.Cursor = new PlacementSearchCursor(cells, ranks ? Math.Max(1, baseBuilder.Info.PlacementAdvisorCandidates) : 1);
@@ -4273,7 +4992,8 @@ namespace OpenRA.Mods.CA.Traits
 							() => world.CanPlaceBuilding(cell, actorInfo, bi, null),
 							() => !distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell),
 							() => distanceRequirement <= 0 || (cell - target).LengthSquared <= distanceRequirement * distanceRequirement,
-							() => (ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)) && SpaceGapOk(actorInfo, bi, cell)))
+							() => (ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)) && SpaceGapOk(actorInfo, bi, cell))
+						|| DefenseMasked(actorInfo.Name, bi, cell))
 						continue;
 
 					candidates.Add(cell);
@@ -4433,11 +5153,17 @@ namespace OpenRA.Mods.CA.Traits
 						() => BuildingStands(cell, bi),
 						() => (!distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell))
 							&& (distanceRequirement <= 0 || (cell - target).LengthSquared <= distanceRequirement * distanceRequirement)),
-					crawlStream.State);
+					crawlStream.State,
+					cell => ClearPlanHold(cell, bi.Tiles(cell)));
 
 				// a cell, or the proven exhaustion, drops the stream and its state; every other outcome keeps them and stores the cursor: nothing was proven, the caller does not park, UNLESS no cell was found for the
 				// park knob's ticks since the first full walk (Opus F1(b)): then the search ends in the proven verdict (cause *_timeout) and the planner parks the target, which recovers after the park.
 				crawlStream.Finish(advanceStats, world.WorldTick, baseBuilder.RefineryLawProvider()?.CrawlSearchBoundTicks ?? 0);
+
+				// CLEAR-PLAN 1b part 2a: a placed cell ends the placement attempt (the wait and the timed-out cells start afresh); a probe has no side effects, so it never resets
+				if (found.HasValue && !clearPlanProbing)
+					ClearPlanReset();
+
 				if (found.HasValue)
 					return (found.Value, center, actorVariant);
 
@@ -4451,7 +5177,8 @@ namespace OpenRA.Mods.CA.Traits
 							() => world.CanPlaceBuilding(cell, actorInfo, bi, null),
 							() => !distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell),
 							() => distanceRequirement <= 0 || (cell - target).LengthSquared <= distanceRequirement * distanceRequirement,
-							() => (ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)) && SpaceGapOk(actorInfo, bi, cell)))
+							() => (ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)) && SpaceGapOk(actorInfo, bi, cell))
+						|| DefenseMasked(actorInfo.Name, bi, cell))
 						continue;
 
 					return (cell, center, actorVariant);
@@ -4573,7 +5300,42 @@ namespace OpenRA.Mods.CA.Traits
 
 		// Cameo: ask the first ACTIVE defence-placement advisor (resolved on each use, so a late-enabled one is seen)
 		// for a cell. canPlace is the check findPos applies.
-		CPos? AdvisedDefenseCell(ActorInfo actorInfo, bool distanceToBaseIsImportant, Actor producer, CPos? baseCenterOverride = null)
+		bool LocalSitesActive() => baseBuilder.ActiveLocalAdvisor() != null;
+
+		// Per visit, never stored in the geometry memo. A turret whose organic
+		// direction roll failed is classified Building even when the advisor picked it.
+		bool defenseMaskActive;
+		bool defenseCrawlRejected;
+		IBotExpansionTargetProvider defenseProvider;
+
+		void BeginDefenseMask(BuildingType type, ActorInfo actor, IBotExpansionTargetProvider law = null)
+		{
+			defenseMaskActive = (type == BuildingType.Defense ||
+				(type == BuildingType.Building && actor.HasTraitInfo<AttackBaseInfo>())) && LocalSitesActive();
+			defenseProvider = defenseMaskActive ? law ?? baseBuilder.RefineryLawProvider() : null;
+			defenseCrawlRejected = false;
+		}
+
+		bool DefenseWinnerMasked(ActorInfo actor, int variant, CPos cell)
+		{
+			if (variant != 0)
+				actor = world.Map.Rules.Actors[actor.TraitInfo<PlaceBuildingVariantsInfo>().Actors[variant - 1]];
+			return DefenseMasked(actor.Name, actor.TraitInfoOrDefault<BuildingInfo>(), cell);
+		}
+
+		bool DefenseMasked(string item, BuildingInfo footprint, CPos cell)
+		{
+			if (!defenseMaskActive)
+				return false;
+
+			var masked = baseBuilder.PlacementMasked(item, cell, footprint, defenseProvider, out var crawlOnly);
+			defenseCrawlRejected |= crawlOnly;
+			return masked;
+		}
+
+		CPos? AdvisedDefenseCell(ActorInfo actorInfo, bool distanceToBaseIsImportant, Actor producer,
+			CPos? baseCenterOverride = null, DefenseSiteKind? site = null, int cursor = 0,
+			IBotExpansionTargetProvider objectiveLaw = null, uint objectiveAsset = 0)
 		{
 			var advisor = player.PlayerActor.TraitsImplementing<IBotDefensePlacementAdvisor>().FirstOrDefault(a => a.IsActive);
 			var bi = actorInfo.TraitInfoOrDefault<BuildingInfo>();
@@ -4584,12 +5346,64 @@ namespace OpenRA.Mods.CA.Traits
 
 			// The advisor's candidate cells get the same spacing rule as findPos defenses.
 			var gap = BuildingGapRule.Resolve(player.PlayerActor.TraitsImplementing<IBotPlacementAdvisor>().FirstOrDefault(a => a.IsActive), true);
-			var ownBuildingBuffer = gap > 0 ? OwnBuildingBufferCells(gap) : null;
+			// The objective probe uses the existing per-sweep buffer even when the general memo switch is off.
+			var ownBuildingBuffer = gap <= 0 ? null
+				: objectiveLaw != null && playerBuildings != null
+					? sweepMemo.Buffer(playerBuildings, gap, () => BuildOwnBuildingBufferCells(gap))
+					: OwnBuildingBufferCells(gap);
 
-			return advisor.ChooseDefenseCell(actorInfo, baseBuilder.Info.AntiAirTypes.Contains(actorInfo.Name), baseCenter,
-				cell => world.CanPlaceBuilding(cell, actorInfo, bi, null)
-					&& (!distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell))
-					&& ((ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)) && SpaceGapOk(actorInfo, bi, cell)));
+			bool EngineAllows(CPos cell)
+			{
+#if CAMEO_DEV_LOGGING
+				using var bbCheck = BbStepScope.Step(baseBuilder.BbSpikeActive, BbStep.Check);
+#endif
+				return world.CanPlaceBuilding(cell, actorInfo, bi, null)
+					&& (!distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell));
+			}
+
+			bool CanPlace(CPos cell) => EngineAllows(cell)
+					&& ((ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)) && SpaceGapOk(actorInfo, bi, cell));
+
+			bool Available(CPos cell)
+			{
+				if (!CanPlace(cell))
+					return false;
+				if (!site.HasValue)
+					return !DefenseMasked(actorInfo.Name, bi, cell);
+
+				var masked = baseBuilder.PlacementMasked(actorInfo.Name, cell, bi, defenseProvider, out var crawlOnly);
+				if (crawlOnly)
+				{
+					rejectedLocalSite ??= cell;
+					defenseCrawlRejected = true;
+				}
+
+				return !masked;
+			}
+
+			var aa = baseBuilder.Info.AntiAirTypes.Contains(actorInfo.Name);
+			if (objectiveLaw != null)
+			{
+				if (advisor is not IBotFrontDefenseObjectiveAdvisor objectiveAdvisor)
+					return null;
+
+				var influence = world.WorldActor.TraitOrDefault<BuildingInfluence>();
+				var asset = influence?.GetBuildingsAt(baseCenter).FirstOrDefault(a => a.ActorID == objectiveAsset);
+				var footprint = asset?.Info.TraitInfoOrDefault<BuildingInfo>()?.Tiles(asset.Location).ToHashSet();
+				bool ClearsFootprint(CPos cell) => bi.AllowInvalidPlacement || bi.Tiles(cell).All(tile =>
+					(footprint == null || !footprint.Contains(tile)) && (ownBuildingBuffer == null || !ownBuildingBuffer.Contains(tile)));
+
+				return objectiveAdvisor.ChooseCoveringDefense(actorInfo, baseCenter, ClearsFootprint, cell =>
+					CanPlace(cell) && !baseBuilder.PlacementMasked(actorInfo.Name, cell, bi, objectiveLaw, out _));
+			}
+
+			if (site.HasValue && advisor is IBotSiteDefenseAdvisor local && local.UseLocalSites)
+				return local.ChooseSiteDefense(actorInfo, aa, site.Value, baseCenter, Available, cursor);
+
+			if (baseCenterOverride.HasValue && advisor is IBotSiteDefenseAdvisor { UseLocalSites: true } released)
+				return released.ChooseReleasedDefense(actorInfo, aa, baseCenter, Available);
+
+			return advisor.ChooseDefenseCell(actorInfo, aa, baseCenter, Available);
 		}
 
 		// BP-2 (§19.15): every cell in the base annulus that already passes the checks findPos applies —
@@ -4598,15 +5412,30 @@ namespace OpenRA.Mods.CA.Traits
 		List<CPos> AdvisorLegalCells(ActorInfo actorInfo, bool distanceToBaseIsImportant, Actor producer, CPos? baseCenterOverride = null)
 		{
 			var bi = actorInfo.TraitInfoOrDefault<BuildingInfo>();
-			var legal = new List<CPos>();
 			if (bi == null)
-				return legal;
+				return new List<CPos>();
 
 			var baseCenter = baseCenterOverride ?? baseBuilder.GetBaseCenterForActor(actorInfo);
 			var spacingAdvisor = player.PlayerActor.TraitsImplementing<IBotPlacementAdvisor>().FirstOrDefault(a => a.IsActive);
 			var gap = BuildingGapRule.Resolve(spacingAdvisor, false);
 
-			// PERF-BB-01 Lane A: the same key in the same tick and sweep returns a copy of the list built before (the bypass path asks two or three times).
+			var legal = AdvisorGeometry(actorInfo, bi, distanceToBaseIsImportant, producer, baseCenter, gap);
+			if (defenseMaskActive)
+			{
+				// Compact the private copy in order. Never write transient exclusions into the memo.
+				var kept = 0;
+				for (var i = 0; i < legal.Count; i++)
+					if (!DefenseMasked(actorInfo.Name, bi, legal[i]))
+						legal[kept++] = legal[i];
+				legal.RemoveRange(kept, legal.Count - kept);
+			}
+
+			return legal;
+		}
+
+		List<CPos> AdvisorGeometry(ActorInfo actorInfo, BuildingInfo bi, bool distanceToBaseIsImportant, Actor producer, CPos baseCenter, int gap)
+		{
+			// Lane A returns a private copy even on a memo hit.
 			if (baseBuilder.PerfSweepMemoArmed && playerBuildings != null)
 				return sweepMemo.Legal(world.WorldTick, playerBuildings, actorInfo, distanceToBaseIsImportant, producer, baseCenter, gap,
 					() => BuildAdvisorLegalCells(actorInfo, bi, distanceToBaseIsImportant, producer, baseCenter, gap));
@@ -4614,28 +5443,132 @@ namespace OpenRA.Mods.CA.Traits
 			return BuildAdvisorLegalCells(actorInfo, bi, distanceToBaseIsImportant, producer, baseCenter, gap);
 		}
 
+		// ALLOC-BOT-REUSE-01 site 1: working memory of one annulus scan, kept between scans. Every scan clears it first, so no answer lives longer than
+		// before. It holds at most one entry per cell of the annulus and its margin. It never leaves BuildAdvisorLegalCells; the returned list is new.
+		readonly Dictionary<CPos, bool> advisorProviders = [];
+		readonly Dictionary<CPos, bool> advisorGapBlocks = [];
+		readonly List<CVec> advisorRing = [];
+
 		List<CPos> BuildAdvisorLegalCells(ActorInfo actorInfo, BuildingInfo bi, bool distanceToBaseIsImportant, Actor producer, CPos baseCenter, int gap)
 		{
 			var legal = new List<CPos>();
+#if CAMEO_DEV_LOGGING
+			using var bbSite = BbSiteScope.Open(baseBuilder.BbSpikeActive, BbSitePart.Scan);
+			var siteCells = 0;
+#endif
 			var ownBuildingBuffer = gap > 0 ? OwnBuildingBufferCells(gap) : null;
+			var area = actorInfo.TraitInfoOrDefault<RequiresBuildableAreaInfo>();
+			var radius = world.WorldActor.TraitOrDefault<MapBuildRadius>();
+			// Keep the virtual check and the special base-provider check on the native route.
+			var nativeAdjacency = distanceToBaseIsImportant
+				&& (bi.GetType() != typeof(BuildingInfo) || (bi.RequiresBaseProvider && radius?.BuildRadiusEnabled == true));
+			var memoAdjacency = distanceToBaseIsImportant && !nativeAdjacency && area != null
+				&& !player.PlayerActor.Trait<DeveloperMode>().BuildAnywhere;
+			var footprint = bi.Tiles(CPos.Zero).Select(tile => tile - CPos.Zero).ToArray();
+			var allyBuild = radius?.AllyBuildRadiusEnabled == true;
+			var providers = advisorProviders;
+			providers.Clear();
+			BuildingInfluence influence = null;
+
+			bool AnyProvider(IEnumerable<Actor> actors)
+			{
+				foreach (var actor in actors)
+				{
+					if (!actor.IsInWorld || (actor.Owner != player
+						&& (!allyBuild || actor.Owner.RelationshipWith(player) != PlayerRelationship.Ally)))
+						continue;
+
+					foreach (var grant in actor.TraitsImplementing<GivesBuildableArea>())
+						if ((!grant.Info.OnlyAllowPlacementFromSelf || actor == producer) && area.AreaTypes.Overlaps(grant.AreaTypes))
+							return true;
+				}
+
+				return false;
+			}
+
+			bool ProviderAt(CPos cell)
+			{
+				if (!providers.TryGetValue(cell, out var available))
+				{
+					influence ??= world.WorldActor.Trait<BuildingInfluence>();
+					available = AnyProvider(world.ActorMap.GetActorsAt(cell)) || AnyProvider(influence.GetBuildingsAt(cell));
+					providers.Add(cell, available);
+				}
+
+				return available;
+			}
+
+			Func<CPos, bool> providerAt = ProviderAt;
+			bool CloseEnough(CPos cell)
+			{
+				if (nativeAdjacency)
+					return bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell);
+
+				if (!memoAdjacency)
+					return true;
+
+				var margin = new CVec(area.Adjacent, area.Adjacent);
+				var start = world.Map.Clamp(cell - margin);
+				var end = world.Map.Clamp(cell + bi.Dimensions + margin);
+				return BaseBuilderQueueEvalCA.AdvisorProviderWithin(cell, start, end, footprint, area.Adjacent, area.IsCircular, providerAt);
+			}
+
+			// One footprint ring and one blocker lookup per distinct cell for the whole annulus.
+			var ring = advisorRing;
+			ring.Clear();
+			if (PlaceGapOn && !bi.AllowInvalidPlacement && !GapExempt(actorInfo))
+				PlaceGapCA.RingFree(bi.Tiles(CPos.Zero), PlaceGapCA.MinGapCells, cell =>
+				{
+					ring.Add(cell - CPos.Zero);
+					return false;
+				});
+
+			var gapBlocks = advisorGapBlocks;
+			gapBlocks.Clear();
+			bool RingClear(CPos cell)
+			{
+				foreach (var offset in ring)
+				{
+					var at = new CPos(cell.X + offset.X, cell.Y + offset.Y);
+					if (!gapBlocks.TryGetValue(at, out var blocked))
+					{
+						blocked = GapBlockedAt(at);
+						gapBlocks.Add(at, blocked);
+					}
+
+					if (blocked)
+						return false;
+				}
+
+				return true;
+			}
+
+			// Bind once per annulus. The offsets above retain BuildingInfo.Tiles order, including holes.
+			Func<CPos, CPos, bool> buildable = (tile, origin) =>
+				world.Map.Contains(tile) && world.IsCellBuildable(tile, origin, actorInfo, bi, null);
 
 			foreach (var cell in world.Map.FindTilesInAnnulus(baseCenter, baseBuilder.Info.MinBaseRadius,
 				Math.Max(baseBuilder.Info.MaxBaseRadius, baseBuilder.Info.MaximumDefenseRadius)))
 			{
-				// The same admission gate findPos applies, minus the requirement-distance clause —
-				// the advisor's own front/back distance semantics cover that axis.
-				if (!BaseBuilderQueueEvalCA.PlacementCellAdmitted(
-						() => world.CanPlaceBuilding(cell, actorInfo, bi, null),
-						() => !distanceToBaseIsImportant || bi.IsCloseEnoughToBase(world, player, actorInfo, producer, cell),
-						() => true,
-						() => (ownBuildingBuffer == null || bi.AllowInvalidPlacement || !bi.Tiles(cell).Any(ownBuildingBuffer.Contains)) && SpaceGapOk(actorInfo, bi, cell)))
+#if CAMEO_DEV_LOGGING
+				siteCells++;
+#endif
+
+				// Same short-circuit order as the engine-backed advisor gate. This memo is for one synchronous scan.
+				if (!BaseBuilderQueueEvalCA.AdvisorCanPlace(cell, footprint, bi.AllowInvalidPlacement, buildable) || !CloseEnough(cell)
+					|| BaseBuilderQueueEvalCA.AdvisorBuffered(cell, footprint, bi.AllowInvalidPlacement, ownBuildingBuffer)
+					|| !RingClear(cell))
 					continue;
 
 				legal.Add(cell);
 			}
 
+#if CAMEO_DEV_LOGGING
+			baseBuilder.BbSpikeActive?.SiteCells(siteCells, legal.Count);
+#endif
 			return legal;
 		}
+
 
 		// TEAM-DEFEND-02: the attack picture, refreshed every TurretSupportScanTicks while a turret waits: the own or allied building with the most seen enemy armed units near it (at least
 		// TurretSupportMinAttackers), the mean position of those units and the building's position. Observation only: enemies count when the bot (or an ally, shared shroud) sees them.
@@ -4673,7 +5606,8 @@ namespace OpenRA.Mods.CA.Traits
 						var served = team.Where(Counts).Select(a => a.ActorID).OrderBy(id => id).ToList();
 						var fresh = world.ActorsHavingTrait<Mobile>().Where(Counts).Select(a => a.ActorID).OrderBy(id => id).ToList();
 						if (!served.SequenceEqual(fresh))
-							Log.Write("debug", $"TEAM-VISIBLE MISMATCH (known class: overlay as of the pass) turret-scan seat={player.InternalName} tick={world.WorldTick}: team list {served.Count} units, the old walk {fresh.Count}");
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"TEAM-VISIBLE MISMATCH (known class: overlay as of the pass) turret-scan seat={player.InternalName} tick={world.WorldTick}: team list {served.Count} units, the old walk {fresh.Count}");
 					}
 #endif
 
@@ -4818,6 +5752,11 @@ namespace OpenRA.Mods.CA.Traits
 				return closestEnemy?.Location;
 			}
 
+			return ObservedCrawlLane(fromPos);
+		}
+
+		CPos? ObservedCrawlLane(WPos fromPos)
+		{
 			if (defenceSightingsTick != world.WorldTick)
 			{
 				defenceSightingsTick = world.WorldTick;
@@ -4849,6 +5788,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		(CPos? Location, CPos? BaseCenter, int Variant) ChooseBuildLocation(string actorType, bool distanceToBaseIsImportant, Actor producer, BuildingType type, ExpansionDemand demand = null)
 		{
+#if CAMEO_DEV_LOGGING
+			using var bbStep = BbStepScope.Step(baseBuilder.BbSpikeActive, BbStep.SearchNative);
+#endif
 			var actorInfo = world.Map.Rules.Actors[actorType];
 			var baseCenter = baseBuilder.GetBaseCenterForActor(actorInfo);
 
@@ -4866,6 +5808,9 @@ namespace OpenRA.Mods.CA.Traits
 					var cls = frontBack.Classify(actorInfo);
 					if (cls == FrontBackClass.Radar || cls == FrontBackClass.Production || cls == FrontBackClass.Valuable)
 					{
+#if CAMEO_DEV_LOGGING
+						using var bbSite = BbSiteScope.Open(baseBuilder.BbSpikeActive, BbSitePart.Rank);
+#endif
 						var pick = frontBack.ChooseCell(cls, actorInfo, baseCenter, AdvisorLegalCells(actorInfo, distanceToBaseIsImportant, producer));
 						lastFrontBackPick = pick;
 						// PLACE-ANYWHERE-01: the advisor ranks, it never vetoes. A Hold with the row on flags the hold (for the log) and falls to the classic search below.
@@ -4911,6 +5856,9 @@ namespace OpenRA.Mods.CA.Traits
 						var demandFrontBack = FrontBackAdvisor();
 						if (demandFrontBack != null)
 						{
+#if CAMEO_DEV_LOGGING
+							using var bbSite = BbSiteScope.Open(baseBuilder.BbSpikeActive, BbSitePart.Rank);
+#endif
 							var pick = demandFrontBack.ChooseCell(FrontBackClass.Defence, actorInfo, outpost,
 								AdvisorLegalCells(actorInfo, distanceToBaseIsImportant, producer, outpost));
 							lastFrontBackPick = pick;
@@ -4992,6 +5940,7 @@ namespace OpenRA.Mods.CA.Traits
 
 						var handoffField = law.RefineryHandoffField(handoffId);
 						var handoffBound = handoffField.HasValue;
+						crawlYardChoice = handoffBound;
 						if (handoffBound)
 							near ??= handoffCell;
 
@@ -5025,6 +5974,8 @@ namespace OpenRA.Mods.CA.Traits
 							lastRefineryFlushBranch = "refinery_scan";
 							var placed = LawRefineryPlacement(actorType, distanceToBaseIsImportant, producer,
 								c.Anchor, c.ResourceCells, law.ExpansionTargetClaimRadius, c.FieldId);
+							if (crawlClaimYield)
+								return (null, null, 0); // Keep the live claim. No failure, release or anchor park on a spent grant.
 
 							// REPAIR-B3: a legal selected site commits the claim AT THE SITE (the provider
 							// publishes pending coverage for the whole in-radius set); an offered claim
@@ -5036,7 +5987,8 @@ namespace OpenRA.Mods.CA.Traits
 								law.RefineryHandoffPlacementCommitted(handoffId);
 								law.RefineryHandoffOrdered(handoffId, placed.Location.Value);
 #if CAMEO_DEV_LOGGING
-								Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 refinery {actorType} at {placed.Location.Value} claims anchor {c.Anchor} field {c.FieldId} tier {c.Tier} gap {placed.Gap} branch {lastRefineryFlushBranch} yard_id {handoffId} at tick {world.WorldTick}");
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+									Log.Write("debug", $"AI ({player.ClientIndex}): REF-1 refinery {actorType} at {placed.Location.Value} claims anchor {c.Anchor} field {c.FieldId} tier {c.Tier} gap {placed.Gap} branch {lastRefineryFlushBranch} yard_id {handoffId} at tick {world.WorldTick}");
 #endif
 								refineryClaimed = true;
 								if (requestRef != null)
@@ -5066,7 +6018,8 @@ namespace OpenRA.Mods.CA.Traits
 								{
 									law.RefineryHandoffFartherCommitted(handoffId, farther.Value);
 #if CAMEO_DEV_LOGGING
-									Log.Write("debug", $"AI ({player.ClientIndex}): EXP-REF-TXN refinery {actorType} at farther same-field site {farther.Value} for yard {handoffId} at tick {world.WorldTick}");
+									if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+										Log.Write("debug", $"AI ({player.ClientIndex}): EXP-REF-TXN refinery {actorType} at farther same-field site {farther.Value} for yard {handoffId} at tick {world.WorldTick}");
 #endif
 									refineryClaimed = true;
 									if (requestRef != null)
@@ -5096,7 +6049,8 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							law.RefinerySiteCommitted(fallbackSite.Value);
 #if CAMEO_DEV_LOGGING
-							Log.Write("debug", $"AI ({player.ClientIndex}): REF-2 P1a refinery {actorType} at widened site {fallbackSite.Value} at tick {world.WorldTick}");
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"AI ({player.ClientIndex}): REF-2 P1a refinery {actorType} at widened site {fallbackSite.Value} at tick {world.WorldTick}");
 #endif
 							refineryClaimed = true;
 							if (requestRef != null)
@@ -5142,7 +6096,8 @@ namespace OpenRA.Mods.CA.Traits
 						if (claim.Location != null)
 						{
 #if CAMEO_DEV_LOGGING
-							Log.Write("debug", $"AI ({player.ClientIndex}): EX-2 refinery {actorType} at {claim.Location.Value} claims field {field} at tick {world.WorldTick}");
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"AI ({player.ClientIndex}): EX-2 refinery {actorType} at {claim.Location.Value} claims field {field} at tick {world.WorldTick}");
 #endif
 							refineryClaimed = true;
 							return claim;
@@ -5257,7 +6212,8 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							baseBuilder.CrawlLog.Picked(actorType, probed.Location.Value, crawlAim.Value, CrawlProbeFoundStats(probed.Variant), world.WorldTick);
 #if CAMEO_DEV_LOGGING
-							Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EX-1 BaseCrawl {actorType} at {probed.Location.Value} toward field {crawlAim.Value} at tick {world.WorldTick}: the probe's cell, re-tested");
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EX-1 BaseCrawl {actorType} at {probed.Location.Value} toward field {crawlAim.Value} at tick {world.WorldTick}: the probe's cell, re-tested");
 #endif
 							return probed;
 						}
@@ -5266,8 +6222,12 @@ namespace OpenRA.Mods.CA.Traits
 							? new BaseBuilderQueueEvalCA.CrawlSearchStats()
 							: null;
 #if CAMEO_DEV_LOGGING
+						var evidence = advanceSearch && baseBuilder.CrawlLog.Active ? crawlLaw as ICrawlSearchEvidence : null;
+						var allocatedBefore = evidence == null ? 0 : System.GC.GetAllocatedBytesForCurrentThread();
 						var searchStart = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
+						// CLEAR-PLAN-CELLS-01 (Leader ruling): the placement search always runs with the probe flag clear, so a probe that threw cannot leave the hold refusing on this path.
+						clearPlanProbing = false;
 						var toward = advanceSearch
 							? findPos(actorType, distanceToBaseIsImportant, producer, anchor, crawlAim.Value, 0, baseBuilder.Info.BaseCrawlRadius, bypassAdvisor: true,
 								advanceFrontier: frontierTiles, advanceStats: searchStats)
@@ -5278,14 +6238,18 @@ namespace OpenRA.Mods.CA.Traits
 						{
 #if CAMEO_DEV_LOGGING
 							searchStats.ElapsedUs = (System.Diagnostics.Stopwatch.GetTimestamp() - searchStart) * 1000000 / System.Diagnostics.Stopwatch.Frequency;
+							evidence?.ObservePlacementSearch(actorType, crawlAim.Value, searchStats,
+								System.GC.GetAllocatedBytesForCurrentThread() - allocatedBefore);
 #endif
 							// A spent budget is a yield, not a verdict: no park, no base-cell fallback; the building stays queued and the next visit resumes from the cursor.
 							if (searchStats.Yielded)
 							{
+								crawlTemporarilyBlocked = searchStats.Outcome == BaseBuilderQueueEvalCA.CrawlOutcome.TemporarilyBlocked;
 								crawlSearchYield = true;
 								baseBuilder.CrawlLog.SearchYield(actorType, crawlAim.Value, searchStats, crawlStream.State.Blocked.Count, crawlStream.State.Pending.Count, world.WorldTick);
 #if CAMEO_DEV_LOGGING
-								Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-SEARCH {searchStats.Outcome} {actorType} toward {crawlAim.Value} at tick {world.WorldTick}: no verdict, resumes at candidate {searchStats.NextIndex} (blocked {crawlStream.State.Blocked.Count}, pending {crawlStream.State.Pending.Count}), no park{CrawlSearchLine(searchStats)}");
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+									Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-SEARCH {searchStats.Outcome} {actorType} toward {crawlAim.Value} at tick {world.WorldTick}: no verdict, resumes at candidate {searchStats.NextIndex} (blocked {crawlStream.State.Blocked.Count}, pending {crawlStream.State.Pending.Count}), no park{CrawlSearchLine(searchStats)}");
 #endif
 								return (null, null, 0);
 							}
@@ -5295,7 +6259,12 @@ namespace OpenRA.Mods.CA.Traits
 							&& BaseBuilderQueueEvalCA.AdvancesFrontier(actorInfo.TraitInfo<BuildingInfo>().Tiles(toward.Location.Value), frontierTiles, crawlAim.Value)))
 						{
 							if (crawlLaw.WantedLinkBuilding == actorType)
-								crawlLaw.CrawlLinkNoAdvance();
+							{
+								if (RanksCrawl(actorType))
+									failedCrawlAim = crawlAim.Value;
+								else
+									crawlLaw.CrawlLinkNoAdvance();
+							}
 
 							// CRAWL-FIX-E X4: the DEV-only extras of the verdict (footprint size, a cheaper link type that would have been legal and forward), computed only while the log is active.
 							CrawlDecisionLog.ExhaustedExtras? exhaustedWhy = null;
@@ -5305,7 +6274,8 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 							baseBuilder.CrawlLog.NoForwardCell(actorType, crawlAim.Value, anchor, toward.Location, searchStats, world.WorldTick, exhaustedWhy, afterProbe);
 #if CAMEO_DEV_LOGGING
-							Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ADVANCE {actorType} has no forward cell toward {crawlAim.Value} (best {(toward.Location.HasValue ? toward.Location.Value.ToString() : "none")}, frontier {anchor}) at tick {world.WorldTick}: placed at a base cell{CrawlSearchLine(searchStats)}");
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ADVANCE {actorType} has no forward cell toward {crawlAim.Value} (best {(toward.Location.HasValue ? toward.Location.Value.ToString() : "none")}, frontier {anchor}) at tick {world.WorldTick}: placed at a base cell{CrawlSearchLine(searchStats)}");
 #endif
 							return findPos(actorType, distanceToBaseIsImportant, producer, baseCenter, baseCenter, baseBuilder.Info.MinBaseRadius,
 								distanceToBaseIsImportant ? baseBuilder.Info.MaxBaseRadius : world.Map.Grid.MaximumTileSearchRange);
@@ -5315,7 +6285,8 @@ namespace OpenRA.Mods.CA.Traits
 						{
 							baseBuilder.CrawlLog.Picked(actorType, toward.Location.Value, crawlAim.Value, searchStats, world.WorldTick);
 #if CAMEO_DEV_LOGGING
-							Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EX-1 BaseCrawl {actorType} at {toward.Location.Value} toward field {crawlAim.Value} at tick {world.WorldTick}{CrawlSearchLine(searchStats)}");
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+								Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EX-1 BaseCrawl {actorType} at {toward.Location.Value} toward field {crawlAim.Value} at tick {world.WorldTick}{CrawlSearchLine(searchStats)}");
 #endif
 							return toward;
 						}
@@ -5378,12 +6349,14 @@ namespace OpenRA.Mods.CA.Traits
 				var (item, cell, tick) = crawlPlacedPending[i];
 				if (playerBuildings.Any(b => !b.IsDead && b.Location == cell))
 				{
-					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ACCEPT {item} stands at {cell}, {world.WorldTick - tick} ticks after the order (engine accepted) at tick {world.WorldTick}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} CRAWL-ACCEPT {item} stands at {cell}, {world.WorldTick - tick} ticks after the order (engine accepted) at tick {world.WorldTick}");
 					crawlPlacedPending.RemoveAt(i);
 				}
 				else if (world.WorldTick - tick > CrawlAcceptTimeoutTicks)
 				{
-					Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-REFUSED {item} at {cell}: no building after {world.WorldTick - tick} ticks (engine refused, or the cell was lost) at tick {world.WorldTick}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"AI ({player.ClientIndex}): CRAWL-REFUSED {item} at {cell}: no building after {world.WorldTick - tick} ticks (engine refused, or the cell was lost) at tick {world.WorldTick}");
 					crawlPlacedPending.RemoveAt(i);
 				}
 			}

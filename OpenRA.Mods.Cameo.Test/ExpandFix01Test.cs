@@ -326,7 +326,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var life = classify.IndexOf("if (a.IsDead || !a.IsInWorld)", StringComparison.Ordinal);
 			var visible = classify.IndexOf("a.CanBeViewedByPlayer(player)", StringComparison.Ordinal);
 			var type = classify.IndexOf("a.Info.Name", StringComparison.Ordinal);
-			var refinery = classify.IndexOf("HasTraitInfo<RefineryInfo>", StringComparison.Ordinal);
+			var refinery = classify.IndexOf("CountsAsFieldRefinery(a.Info)", StringComparison.Ordinal);
 			Assert.That(owner, Is.GreaterThan(0));
 			Assert.That(life, Is.GreaterThan(owner));
 			Assert.That(visible, Is.GreaterThan(life));

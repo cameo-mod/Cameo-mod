@@ -23,6 +23,9 @@ namespace OpenRA.Mods.Cameo.Traits
 	public class ArmyFirstBotModuleInfo : ConditionalTraitInfo
 	{
 		public override object Create(ActorInitializer init) { return new ArmyFirstBotModule(this, init); }
+		[Desc("Retire the owner cash-saving vetoes. Preserve upfront payment and non-cash admission rules.")]
+		public readonly bool RemoveSavingCashHolds = false;
+
 
 		[Desc("Cash-poor vote: hold non-essential buildings while CashAndResources is below this. Once paused, stays paused until cash "
 			+ "recovers above ArmyReserveHighCash - hysteresis keeps building production from flickering every tick.")]
@@ -199,6 +202,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		OpenRA.Player player;
 		AblationLatch ablateArmyRatio; // ABLATE-01 hook pi_army_ratio (DEV provider only; release = on)
 		AblationLatch ablateRecovery; // ABLATE-01 hook pi_recovery: the production-reserve term of the General gate
+		AblationLatch ablateCashReserveRemoval;
+		bool CashReserveRemovalOn => info.RemoveSavingCashHolds && !ablateCashReserveRemoval.Off(player, AblationIds.CashReserveRemoval);
+
 		CashBook cashBook;
 		BotLimits botLimits;
 		IBotPersonalityLeadProvider[] leadProviders;
@@ -270,10 +276,10 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			var armyHolds = ArmyFirstEval.ArmyCountHolds(hasUnitProducer, CashLedger.Bank(playerResources), armyUnits,
 				info.MinArmyUnitsBeforeBuildings, info.ArmyFirstMinCash);
-			var holds = ArmyFirstEval.Holds(essential, paused, armyHolds)
+			var holds = ArmyFirstEval.Holds(essential, paused && !CashReserveRemovalOn, armyHolds)
 				|| !ablateArmyRatio.Off(player, AblationIds.ArmyRatio)
 					&& ArmyFirstEval.ShareHolds(essential, admission, share, cost, ShareTarget)
-				|| !ablateRecovery.Off(player, AblationIds.Recovery)
+				|| !CashReserveRemovalOn && !ablateRecovery.Off(player, AblationIds.Recovery)
 					&& ArmyFirstEval.ReserveHolds(essential, admission, CashLedger.Bank(playerResources), Committed(), cost,
 						ReserveLine());
 #if CAMEO_DEV_LOGGING
@@ -306,8 +312,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			shareHolds.TryGetValue(key, out var n);
 			shareHolds[key] = ++n;
 			if (n <= 8 || n % 25 == 0)
-				Log.Write("debug", $"AI ({player.ClientIndex}): SHARE-HOLD share_hold class={admission} item={building.Name} n={n} cost={cost}"
-					+ $" A={share.Army} B={share.Buildings} target={ShareTarget} bank={CashLedger.Bank(playerResources)} tick={tick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(decisionWorld))
+					Log.Write("debug", $"AI ({player.ClientIndex}): SHARE-HOLD share_hold class={admission} item={building.Name} n={n} cost={cost}"
+						+ $" A={share.Army} B={share.Buildings} target={ShareTarget} bank={CashLedger.Bank(playerResources)} tick={tick}");
 		}
 #endif
 
@@ -376,8 +383,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			af2Counts.TryGetValue(key, out var n);
 			af2Counts[key] = ++n;
 			if (n <= 8 || n % 25 == 0)
-				Log.Write("debug", $"AI ({player.ClientIndex}): AF2 {kind} item={building.Name} n={n} defences={scannedDefences}"
-					+ $"+{admittedDefenceTicks.Count} cap={defenceCap} personality={personality?.CurrentPersonality} tick={tick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(decisionWorld))
+					Log.Write("debug", $"AI ({player.ClientIndex}): AF2 {kind} item={building.Name} n={n} defences={scannedDefences}"
+						+ $"+{admittedDefenceTicks.Count} cap={defenceCap} personality={personality?.CurrentPersonality} tick={tick}");
 		}
 #endif
 

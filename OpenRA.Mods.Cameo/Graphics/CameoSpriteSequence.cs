@@ -132,6 +132,12 @@ namespace OpenRA.Mods.Cameo.Graphics
 		readonly bool remasterEnabled;
 		bool hasRemasteredSprite = true;
 
+#if CAMEO_DEV_LOGGING
+		// SPRITE-COUNT-01 (record only): the files this sequence reserved, and the sprites it holds after loading.
+		internal readonly List<string> ReservedFiles = new();
+		internal IEnumerable<Sprite> PackedSprites => (sprites ?? Enumerable.Empty<Sprite>()).Concat(shadowSprites ?? Enumerable.Empty<Sprite>());
+#endif
+
 		public CameoSpriteSequence(SpriteCache cache, ISpriteSequenceLoader loader, string image, string sequence, MiniYaml data, MiniYaml defaults, bool remasterEnabled)
 			: base(cache, loader, image, sequence, data, defaults)
 		{
@@ -241,6 +247,9 @@ namespace OpenRA.Mods.Cameo.Graphics
 							useHd ? maskAdjust : remapAdjust,
 							useHd && premultiplied,
 							useHd ? cache.SourceIdOf(remasteredMaskFilename) : remapCacheKey);
+#if CAMEO_DEV_LOGGING
+						ReservedFiles.Add(f.Filename);
+#endif
 
 						spritesToLoad.Add(new SpriteReservation
 						{
@@ -268,6 +277,9 @@ namespace OpenRA.Mods.Cameo.Graphics
 						useHd ? maskAdjust : remapAdjust,
 						useHd && premultiplied,
 						useHd ? cache.SourceIdOf(remasteredMaskFilename) : remapCacheKey);
+#if CAMEO_DEV_LOGGING
+					ReservedFiles.Add(f.Filename);
+#endif
 
 					spritesToLoad.Add(new SpriteReservation
 					{

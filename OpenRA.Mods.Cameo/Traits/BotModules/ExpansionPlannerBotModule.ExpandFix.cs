@@ -263,6 +263,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void INotifyActorDisposing.Disposing(Actor self)
 		{
+			UnloadDefenceCover();
 			UnhookCoverageEpoch();
 			UnhookRefineryTxn();
 			UnhookRefineryFlush();
@@ -283,7 +284,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (assetIndexHooked)
 				SeedAssetIndex();
 
+			LoadDefenceCover();
 			WarmModelsAtLoad();
+			PrewarmPlannerMethods();
 #if CAMEO_DEV_LOGGING
 			LoadCacheSpanDev.End(w, "expansion_warm_models", loadStart);
 #endif
@@ -385,7 +388,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var a = walk.OrderBy(c => c.X).ThenBy(c => c.Y).ToList();
 			var b = yardView.Cells.OrderBy(c => c.X).ThenBy(c => c.Y).ToList();
 			if (!a.SequenceEqual(b))
-				Log.Write("debug", $"AI ({player.ClientIndex}): yard_refresh_mismatch tick {world.WorldTick} walk [{string.Join(";", a)}] events [{string.Join(";", b)}]");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					Log.Write("debug", $"AI ({player.ClientIndex}): yard_refresh_mismatch tick {world.WorldTick} walk [{string.Join(";", a)}] events [{string.Join(";", b)}]");
 		}
 
 		// Ownership, life, visibility, and only then the type: an allied actor we cannot see is never classified. Own actors are always visible to us.
@@ -406,7 +412,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (constructionMcvTypes.Contains(name))
 				into.Mcvs.Add(a);
 
-			if (!own && a.Info.HasTraitInfo<RefineryInfo>())
+			// MAIN-BUILDING-REFINERY-01: an ally's main building is in AllyYards and serves no field.
+			if (!own && CountsAsFieldRefinery(a.Info))
 				into.AllyRefineries.Add(a);
 		}
 
@@ -789,7 +796,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			teamSiteRefusedUntil[site] = now + TeamSiteRetryTicks;
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX team-expansion site {site} refused on fresh local evidence at tick {now}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX team-expansion site {site} refused on fresh local evidence at tick {now}");
 #endif
 			return false;
 		}
@@ -798,6 +806,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// site, so a claim proven blocked stops holding one of the claim slots (Sonnet HOLD point 2). Unseeded = deferred: the claim stays, nothing is memoized.
 		bool TeamSiteFresh(CPos site)
 		{
+			if (EvacuatedCenter(site))
+				return false;
+
 			if (TeamSiteAdmissible(site))
 				return true;
 
@@ -878,7 +889,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!SiteFreshlyClear(site, mcv.ActorID, radius))
 			{
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX F3 hand-out of MCV {mcv.ActorID} to {site} refused: an ally holds, covers or stands within {radius} cells at tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX F3 hand-out of MCV {mcv.ActorID} to {site} refused: an ally holds, covers or stands within {radius} cells at tick {world.WorldTick}");
 #endif
 				return false;
 			}
@@ -901,7 +913,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			leaseClaimSites[mcv.ActorID] = site;
 			RecordLeasePublished(mcv, site, world.WorldTick);
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX F3 MCV {mcv.ActorID} claimed {site} in the team registry at tick {world.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX F3 MCV {mcv.ActorID} claimed {site} in the team registry at tick {world.WorldTick}");
 #endif
 			return true;
 		}
@@ -950,8 +963,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var allowed = ExpandFixPolicy.FallbackAllowed(ownYards > 0);
 #if CAMEO_DEV_LOGGING
 			if (allowed)
-				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX F4 MCV {mcv.ActorID} is the last-yard recovery (no own construction yard): the base fallback stays allowed at tick {world.WorldTick}");
-			else
+			{
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX F4 MCV {mcv.ActorID} is the last-yard recovery (no own construction yard): the base fallback stays allowed at tick {world.WorldTick}");
+			}
+			else if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX F4 MCV {mcv.ActorID} not sent to the base: {ownYards} own construction yard(s) stand, the MCV waits or takes the next field at tick {world.WorldTick}");
 #endif
 			RecordFallbackGuard(mcv, allowed, ownYards, world.WorldTick);
@@ -965,7 +981,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void ExpandFixFieldLog(FieldScore field, string reason, string detail)
 		{
 			if (expandFixLogged.Add((field.Index, reason)))
-				Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX {reason} field {field.Index} at {field.Center}: {detail} at tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): seat={player.InternalName} EXPAND-FIX {reason} field {field.Index} at {field.Center}: {detail} at tick {world.WorldTick}");
 		}
 #endif
 	}

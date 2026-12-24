@@ -95,7 +95,7 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Units that form a guerrilla squad.")]
 		public readonly HashSet<string> GuerrillaTypes = new();
 
-		[Desc("Percent chance (0-100) that a pass of new GuerrillaTypes units joins the guerrilla squad. " +
+		[Desc("Percent chance (0-100) that a pass of new guerrilla raiders (derived Skirmisher units, see IsGuerrillaRaider) joins the guerrilla squad. " +
 			"Cameo: the engine this came from compared the other way round (join chance = 100 - value); flipped 2026-09-27.")]
 		public readonly int JoinGuerrilla = 50;
 
@@ -805,6 +805,8 @@ namespace OpenRA.Mods.CA.Traits
 			"another module holds, and counts what the door missed (door_bypass). Off, or no lease registry, keeps the " +
 			"heartbeat-only claim and release unchanged.")]
 		public readonly bool SquadLeaseMembership = false;
+		// M2-e S3 (switch SquadDoorRefusedRemoves, restraint row squad_door_refused_removes): a refused lease claim takes the unit out of the squad list that took it, at the end of that write. Off = the heartbeat hands it off as before.
+		public readonly bool SquadDoorRefusedRemoves = false;
 
 		/// <summary>A9: the aggression threshold named by its yaml key (the keys of AggressionPolicyCA.Ranges).</summary>
 		internal int AggressionValue(string key) => key switch
@@ -924,7 +926,7 @@ namespace OpenRA.Mods.CA.Traits
 		public readonly Predicate<Actor> unitCannotBeOrdered;
 		// UBA-SQUAD-01 S2: the membership book of this manager, a shadow of the squad member lists (design 9a8956e1). Nothing reads it for a decision.
 		// The idle pool below is not in it: other modules write that list through the engine's IBotNotifyIdleBaseUnits (a plain List).
-		internal readonly SquadMembershipBook<Actor, object> Members = new();
+		internal readonly SquadMembershipBook<Actor, ISquadMemberContainer<Actor>> Members = new();
 		readonly List<UnitWposWrapper> unitsHangingAroundTheBase = new();
 
 		// Units that the bot already knows about. Any unit not on this list needs to be given a role.
@@ -1173,10 +1175,11 @@ namespace OpenRA.Mods.CA.Traits
 			// UBA-SQUAD-01 S3: off = the book has no listener, so not one call is added to a list write.
 			if (info.SquadLeaseMembership)
 			{
-				squadLeaseAdapter = new SquadLeaseAdapter<Actor, IBotUnitLeases>(claimedBySquads, SquadDoorRegistry, SquadDoorClaim, SquadDoorRelease, SquadDoorBegin);
+				squadLeaseAdapter = new SquadLeaseAdapter<Actor, IBotUnitLeases>(claimedBySquads, SquadDoorRegistry, SquadDoorClaim, SquadDoorRelease, SquadDoorBegin, SquadDoorRemovesRefused, SquadDrainKeeps);
 				squadLeaseDoor = squadLeaseAdapter.Door;
-				Members.Entered = squadLeaseAdapter.Entered;
+				Members.EnteredIn = squadLeaseAdapter.Entered;
 				Members.Left = squadLeaseAdapter.Left;
+				Members.RefusedRemoved = RemovedByRefusal;
 			}
 		}
 
@@ -1329,14 +1332,14 @@ namespace OpenRA.Mods.CA.Traits
 		// 6e risk routing: ask region-memory routers for waypoints that skirt
 		// remembered threat. Returns null (caller keeps direct routing) when
 		// disabled, no router answers, or the router has no useful detour.
-		internal List<CPos> RouteAroundThreat(Actor leader, CPos target, int maxWaypoints = 4)
+		internal List<CPos> RouteAroundThreat(Actor leader, CPos target, int maxWaypoints = 4, CPos? from = null)
 		{
 			if (!Info.UseRiskRouting || IsTraitDisabled || routeRouters == null)
 				return null;
 
 			foreach (var router in routeRouters)
 			{
-				var route = router.RouteAroundThreat(leader, target, maxWaypoints);
+				var route = router.RouteAroundThreat(leader, target, maxWaypoints, from);
 				if (route != null && route.Count > 0)
 					return route;
 			}
@@ -1425,14 +1428,12 @@ namespace OpenRA.Mods.CA.Traits
 			return SquadCAType.Air;
 		}
 
-		// CA-5 ordering rule (12.8): a WRITTEN GuerrillaTypes listing outranks a derived
-		// fighter/gunship/bomber role — but only when the doctrine is on. With the flag
-		// off the master order stands (the air branch runs before guerrilla), so
-		// @classic's overlap actors keep routing to Air squads exactly as written.
-		public static bool GuerrillaOutranksAir(
-			bool doctrineEnabled, string actorName, IReadOnlySet<string> guerrillaTypes)
+		// CA-5 ordering rule (12.8): a guerrilla raider (IsGuerrillaRaider: derived, never a flyer)
+		// outranks a derived fighter/gunship/bomber role - but only when the doctrine is on. With the
+		// flag off the master order stands (the air branch runs before guerrilla).
+		public static bool GuerrillaOutranksAir(bool doctrineEnabled, bool isRaider)
 		{
-			return doctrineEnabled && guerrillaTypes.Contains(actorName);
+			return doctrineEnabled && isRaider;
 		}
 
 		// A member of the written AirUnitsTypes list or - only when the doctrine split is
@@ -1559,12 +1560,12 @@ namespace OpenRA.Mods.CA.Traits
 		// siege asset); a shortfall is pushed to production like the AA coverage.
 		void RequestSiegeArtillery(IBot bot, SquadCA attackForce, List<UnitWposWrapper> freshArtillery)
 		{
-			var requester = unitRequesters.FirstOrDefault();
-			if (requester == null)
-				return;
-
 			var candidate = PickArtilleryUnit();
 			if (candidate == null)
+				return;
+
+			var requester = UnitBuilderPick.First(unitRequesters, candidate);
+			if (requester == null)
 				return;
 
 			var fieldedCount = freshArtillery.Count;
@@ -1601,12 +1602,12 @@ namespace OpenRA.Mods.CA.Traits
 		// produced AA joins the pool and rides the next assault or protection draft.
 		void RequestAntiAirCoverage(IBot bot, SquadCA attackForce)
 		{
-			var requester = unitRequesters.FirstOrDefault();
-			if (requester == null)
-				return;
-
 			var candidate = PickAntiAirUnit();
 			if (candidate == null)
+				return;
+
+			var requester = UnitBuilderPick.First(unitRequesters, candidate);
+			if (requester == null)
 				return;
 
 			var aaCount = 0;
@@ -1734,6 +1735,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (attackerValue >= 0)
 				candidates.RemoveAll(fa => !PassesRiskGate(map.CellContaining(fa.CenterPosition), attackerValue));
 
+			candidates = PowerTargetsOnly(candidates, owner, fa => fa.Info, fa => fa.Owner);
+
 			FrozenActor closest = null;
 			var closestDistance = long.MaxValue;
 			foreach (var fa in candidates)
@@ -1808,7 +1811,7 @@ namespace OpenRA.Mods.CA.Traits
 			actionBudget = self.Owner.PlayerActor.TraitsImplementing<IBotActionBudget>().FirstEnabledTraitOrDefault();
 
 			// INFANTRY-RUSH-01: the public starts are read at load, never at the first target pick (PERF RULE: no first-use spike after tick 10).
-			if (Info.InfantryRush)
+			if (Info.InfantryRush || Info.AirScoutOn)
 				InfantryRushStarts();
 
 			// TANK-SNEAK-01: the play registers with the pressure director (only with its own switch).
@@ -1880,6 +1883,11 @@ namespace OpenRA.Mods.CA.Traits
 			BeginEnemyScanPass();
 			try
 			{
+				// REPAIR-USE-01: heavily damaged squad members are sent to repair, one squad per tick.
+				RepairSquadPass();
+
+				// DEPLOY-AHEAD-01 (row deploy_ahead_01): before the squads give their orders, so a unit that sets up now is left out of them.
+				DeployAheadPass(bot);
 				BotTickBody(bot);
 			}
 			finally
@@ -1892,6 +1900,8 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			// FOCUS-FIRE P0 (A): the tp_visit rows (observation only; nothing happens without the decision sink).
 			TpVisitFlush();
+			FireResponseTick(bot);
+			TerrainStepOffTick(bot);
 
 			// HARASS-LANES S1 (row raid_lanes_pick; switch ON only): the static raid lane sets are built at the first bot ticks, spread before tick 8
 			// (PERF RULE: no spike after tick 10), before any squad of this tick asks for a lane. Returns at once once built.
@@ -1960,7 +1970,8 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var u in unitsHangingAroundTheBase)
 			{
 				var a = u.Actor;
-				if (unitCannotBeOrdered(a) || Info.ExcludeFromSquadsTypes.Contains(a.Info.Name)
+				if (unitCannotBeOrdered(a) || FireTakeBlocks(a, ArmyDuty.Idle, false)
+					|| Info.ExcludeFromSquadsTypes.Contains(a.Info.Name)
 					|| !a.Info.HasTraitInfo<AttackBaseInfo>() || a.Info.HasTraitInfo<BuildingInfo>()
 					|| a.Info.HasTraitInfo<HarvesterInfo>() || a.Info.HasTraitInfo<AircraftInfo>() || IsNavalUnit(a)
 					|| !PoolLeaseOk(leases, a))
@@ -1995,7 +2006,7 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			foreach (var kv in byCell)
-				bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(World, kv.Key), false, groupedActors: kv.Value.ToArray()));
+				SquadOrderDoor.Issue(bot, new Order("AttackMove", null, Target.FromCell(World, kv.Key), false, groupedActors: kv.Value.ToArray()));
 
 			if (stagingOrders.Count > 256)
 				foreach (var dead in stagingOrders.Keys.Where(a => a.IsDead || !a.IsInWorld).ToList())
@@ -2023,6 +2034,8 @@ namespace OpenRA.Mods.CA.Traits
 				if (visibleBuildings.Count > 0)
 					visible = visibleBuildings;
 			}
+
+			visible = PowerTargetsOnly(visible, owner, a => a.Info, a => a.Owner);
 
 			// Fogged scans never fall back to actors the bot cannot see; remembered
 			// enemy buildings are offered separately as FrozenActor targets.
@@ -2055,6 +2068,7 @@ namespace OpenRA.Mods.CA.Traits
 					visible = visibleBuildings;
 			}
 
+			visible = PowerTargetsOnly(visible, owner, a => a.Info, a => a.Owner);
 			var picked = FoggedScans
 				? AggTeamPickVisible(visible, sourceActor, owner)
 				: AggTeamPickVisible(visible, sourceActor, owner) ?? units.Where(IsPreferredEnemyBuilding).ClosestToIgnoringPath(sourceActor.CenterPosition) ?? units.ClosestToIgnoringPath(sourceActor.CenterPosition);
@@ -2082,6 +2096,7 @@ namespace OpenRA.Mods.CA.Traits
 			units = PreferSquadTargets(units, owner, TagsOf);
 			units.RemoveAll(u => !PassesRiskGate(u.Location, attackerValue));
 			var visible = units.Where(IsNotHiddenUnit).ToList();
+			visible = PowerTargetsOnly(visible, owner, a => a.Info, a => a.Owner);
 			var targetPosition = World.Map.CenterOfCell(location);
 			var picked = FoggedScans
 				? visible.ClosestToIgnoringPath(targetPosition)
@@ -2131,10 +2146,53 @@ namespace OpenRA.Mods.CA.Traits
 			return PassesRiskGate(target.Location, attackerValue);
 		}
 
+#if CAMEO_DEV_LOGGING
+		// Shadow samples only the existing endpoint gate; it has no route, loss or order provenance.
+		long attackOpeningsShadowNextTick;
+		long attackOpeningsClear, attackOpeningsThreat, attackOpeningsStale, attackOpeningsUnavailable;
+#endif
+
 		internal bool PassesRiskGate(CPos cell, int attackerValue)
 		{
+#if CAMEO_DEV_LOGGING
+			var sample = DecisionLogOn && World.WorldTick >= attackOpeningsShadowNextTick;
+			var shadowStart = sample ? System.Diagnostics.Stopwatch.GetTimestamp() : 0L;
+#endif
 			var threat = threatProviders.MergedThreatAt(cell);
 			var pass = PassesRiskGate(attackerValue, threat, Info.AttackRiskMargin);
+#if CAMEO_DEV_LOGGING
+			if (sample)
+			{
+				var elapsed = System.Diagnostics.Stopwatch.GetTimestamp() - shadowStart;
+				var context = BotOrderSource.TryKey(out var source, out var detail, out var code, out var tier)
+					? BotOrderSource.Describe(source, detail, code, null) : "unavailable";
+				threatProviders.TryFirstReportedObservation(cell, out var observation);
+
+				switch (observation.Status)
+				{
+					case BotRegionObservationStatus.ObservedClear: attackOpeningsClear++; break;
+					case BotRegionObservationStatus.RememberedThreat: attackOpeningsThreat++; break;
+					case BotRegionObservationStatus.UnexploredOrStale: attackOpeningsStale++; break;
+					default: attackOpeningsUnavailable++; break;
+				}
+
+				attackOpeningsShadowNextTick = (long)World.WorldTick + 75;
+				decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", World.WorldTick, ModuleId)
+					.Int("seat", DecisionSeat).Str("topic", "attack_openings_shadow")
+					.Int("cell_x", cell.X).Int("cell_y", cell.Y).Int("attacker_value", attackerValue)
+					.Int("endpoint_threat", threat).Int("legacy_margin_percent", Info.AttackRiskMargin)
+					.Bool("legacy_pass", pass).Str("route_exposure", "unavailable")
+					.Str("predicted_loss", "unavailable").Str("order_provenance", "unavailable")
+					.Str("source_context", context).Int("source_tier", tier)
+					.Str("observation_scope", "first_reporting_provider").Str("observation_status", observation.Status.ToString())
+					.Str("observation_source", observation.Source.ToString())
+					.Long("status_clear", attackOpeningsClear).Long("status_threat", attackOpeningsThreat)
+					.Long("status_stale", attackOpeningsStale).Long("status_unavailable", attackOpeningsUnavailable)
+					.Long("status_samples", attackOpeningsClear + attackOpeningsThreat + attackOpeningsStale + attackOpeningsUnavailable)
+					.Long("sample_elapsed_stopwatch_ticks", elapsed)
+					.Long("clock_frequency", System.Diagnostics.Stopwatch.Frequency));
+			}
+#endif
 			if (!pass)
 				AIUtils.BotDebug("AI ({0}): risk gate held a {1}-value squad off {2} (remembered threat {3}, margin {4}%)",
 					Player.ClientIndex, attackerValue, cell, threat, Info.AttackRiskMargin);
@@ -2283,10 +2341,20 @@ namespace OpenRA.Mods.CA.Traits
 			if ((!prepositionOn && !requestsOn && !teamAnswersOn && !assistAnswersOn) || !BotPeriod.CarryDue(ref nextPrepositionTick, World.WorldTick, Info.ProtectInterval))
 				return;
 
-			var threat = prepositionOn
-				? SelectPrepositionThreat(threatPredictionProviders.SelectMany(p => p.PredictedThreats),
-					Info.PrepositionMaxEtaTicks, Info.PrepositionMinThreatValue)
-				: null;
+			var scopedGuard = GuardReleaseScopeOn ? GetSquadOfType(SquadCAType.Protection) : null;
+			var scopeActive = GuardReleaseScopeApplies(scopedGuard);
+			BotPredictedThreat? threat = null;
+			if (prepositionOn)
+			{
+				var predictions = threatPredictionProviders.SelectMany(p => p.PredictedThreats);
+				if (scopeActive && !CoreUnderAttackNow)
+				{
+					bool? mayRetask = null;
+					predictions = predictions.Where(t => GuardScopedPrepositionThreat(t, scopedGuard, ref mayRetask));
+				}
+
+				threat = SelectPrepositionThreat(predictions, Info.PrepositionMaxEtaTicks, Info.PrepositionMinThreatValue);
+			}
 
 			// DESIGN 19.12: with a staging provider the live-reaction assignment decides which idle units answer an attack that
 			// aims inside the base, so DF-2's prediction there is an input of that plan (it feeds the provider) and not a second
@@ -2295,9 +2363,9 @@ namespace OpenRA.Mods.CA.Traits
 			if (threat != null && staging != null && staging.Covers(threat.Value.Target))
 				threat = null;
 
-			// An escort request is a standing defence job on the same army_value
-			// scale - but a real incoming attack always outranks a guard job.
-			var request = threat == null ? SelectProtectionRequest() : null;
+			// An eligible prediction outranks a standing request. A scoped guard in
+			// contact or on a live escort keeps its task unless the core is under attack.
+			var request = threat == null ? SelectGuardScopedRequest(scopedGuard) : null;
 
 			// TC-2b: an ally's broadcast defend request is a third channel, below own
 			// threat and own escort. Synthesised as a BotProtectionRequest so rally,
@@ -2493,6 +2561,9 @@ namespace OpenRA.Mods.CA.Traits
 						Player.InternalName, M13ManagerIdentity, key, budget.StartedTick, budget.ExpiresTick, toDraft);
 				}
 			}
+			// TEAM-REPUSH-01 (row guard_draft_sized_01): the draft stops when the guard covers what the channel asks for, times the learned margin (GuardDraft.cs).
+			// Off = every draftable unit of the pool on every pass, as before.
+			toDraft = GuardDraftSized(channel, threat, request, protectSq, draftable, toDraft, emergency);
 			protectSq ??= RegisterNewSquad(bot, SquadCAType.Protection);
 			for (var i = 0; i < toDraft; i++)
 			{
@@ -2503,8 +2574,20 @@ namespace OpenRA.Mods.CA.Traits
 				DutyMapClaim(ArmyDuty.OwnBaseDefend, DutyHold.NoSeq, false, u);
 			}
 
+			// DEV only: one row per pass that took units, with the channel, its publisher and the value it carried (the claim rows say "protect_request" on every channel).
+			LedgerDraft(channel.ToString(), threat, request, allyDefendAnswer == null ? null : CoalitionFold.ParticipantKey(allyDefendAnswer),
+				allyAssistAssignment == null ? null : allyAssistAssignment.RequesterId ?? "#" + allyAssistAssignment.RequesterClientIndex, protectSq.Units.Count, draftable.Take(toDraft));
+
 			if (!protectSq.IsValid)
 				return;
+
+			if (GuardReleaseScopeOn)
+			{
+				if (channel is PrepositionChannelCA.Threat or PrepositionChannelCA.Request)
+					NoteGuardReleasePreposition(protectSq, threat, request);
+				else if (HasGuardReleaseScope(protectSq))
+					ClearGuardReleaseScope();
+			}
 
 			protectionRally = rally;
 
@@ -2521,12 +2604,12 @@ namespace OpenRA.Mods.CA.Traits
 				// re-push only on a real rally move or for freshly joined members.
 				var emit = protectionRallyDedup.EmitSet(protectSq.Units.Select(u => u.Actor).ToArray(), rally, Info.ProtectionRallyHysteresisCells);
 				if (emit != null)
-					bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(World, rally), false,
+					SquadOrderDoor.Issue(bot, new Order("AttackMove", null, Target.FromCell(World, rally), false,
 						groupedActors: emit));
 			}
 			else
 			{
-				bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(World, rally), false,
+				SquadOrderDoor.Issue(bot, new Order("AttackMove", null, Target.FromCell(World, rally), false,
 					groupedActors: protectSq.Units.Select(u => u.Actor).ToArray()));
 			}
 
@@ -2738,6 +2821,9 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var squad = Squads.FirstOrDefault(s => s.Type == SquadCAType.Harass && s.Units.Any(u => u.Actor.Info.Name == unit.Actor.Info.Name))
 				?? RegisterNewSquad(bot, SquadCAType.Harass);
+			if (HitAndRun02On)
+				squad = HitRaidFill(Squads.Where(s => s.Type == SquadCAType.Harass && s.Units.Any(u => u.Actor.Info.Name == unit.Actor.Info.Name)), squad);
+
 			squad.Units.Add(unit);
 			LedgerClaim(ArmyDuty.Raid, nameof(AddToHarassSquad), "harass_squad", new[] { unit });
 			DutyMapClaim(ArmyDuty.Raid, DutyHold.NoSeq, false, unit);
@@ -2775,20 +2861,55 @@ namespace OpenRA.Mods.CA.Traits
 				var name = u.Actor.Info.Name;
 				LedgerRelease(nameof(ReleaseDefenders), "defence_over", new[] { u });
 				DutyMapRelease(u);
-				var guerrilla = Info.GuerrillaTypes.Contains(name) && Info.JoinGuerrilla > 0 && HarassCapAllows(u.Actor, bot) ? OpenGuerrillaSquad(bot) : null;
+				var guerrilla = IsRaiderPick(u.Actor.Info) && Info.JoinGuerrilla > 0 && HarassCapAllows(u.Actor, bot) ? OpenGuerrillaSquad(bot) : null;
+				// M2-e S3b-2b (C1, row squad_remove_drain): with the row on, a transfer to another squad is one door move (leave protectSq, enter the
+				// new squad), so the unit's lease stands and is not dropped and claimed again. Row off: the single add, as before (the unit stays in
+				// protectSq until the Clear: a Double, no door call). A unit that goes to the pool leaves with the drain keep (RemoveFromSquad, keepLease: true).
 				if (guerrilla != null)
 				{
-					guerrilla.Units.Add(u);
+					if (SquadRemoveDrainOn())
+					{
+						using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+						{
+							RemoveFromSquad(protectSq, u, keepLease: false);
+							guerrilla.Units.Add(u);
+						}
+					}
+					else
+						guerrilla.Units.Add(u);
 					LedgerClaim(ArmyDuty.Raid, nameof(ReleaseDefenders), "guerrilla_squad", new[] { u });
 					DutyMapClaim(ArmyDuty.Raid, DutyHold.NoSeq, false, u);
 				}
 				else if (Info.HarasserTypes.Contains(name) && HarassCapAllows(u.Actor, bot))
-					AddToHarassSquad(bot, u);
+				{
+					if (SquadRemoveDrainOn())
+					{
+						using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+						{
+							RemoveFromSquad(protectSq, u, keepLease: false);
+							AddToHarassSquad(bot, u);
+						}
+					}
+					else
+						AddToHarassSquad(bot, u);
+				}
 				else if (Info.FireSupportTypes.Contains(name) && OpenFireSupportSquad(bot) is { } releasedFs)
-					releasedFs.Units.Add(u);
+				{
+					if (SquadRemoveDrainOn())
+					{
+						using (SquadLeaseDoor<Actor>.Move(squadLeaseDoor))
+						{
+							RemoveFromSquad(protectSq, u, keepLease: false);
+							releasedFs.Units.Add(u);
+						}
+					}
+					else
+						releasedFs.Units.Add(u);
+				}
 				else
 				{
 					unitsHangingAroundTheBase.Add(u);
+					RemoveFromSquad(protectSq, u, keepLease: true);
 					LedgerToPool(nameof(ReleaseDefenders), "defender_to_pool", new[] { u });
 					DutyMapToPool(u);
 					if (farFromHome != null && (long)(u.Actor.CenterPosition - homePos).HorizontalLengthSquared > homeRadiusSquared)
@@ -2800,6 +2921,9 @@ namespace OpenRA.Mods.CA.Traits
 				AggTeamSendHome(bot, farFromHome, World.Map.CellContaining(homePos));
 
 			protectSq.Units.Clear();
+			protectSq.ProtectAnchor = null;
+			protectSq.ProtectAnchorIsField = false;
+			ClearGuardReleaseScope();
 			protectionRally = null;
 			protectionHoldUntilTick = -1;
 			protectionQuietSinceTick = -1;
@@ -2863,12 +2987,12 @@ namespace OpenRA.Mods.CA.Traits
 						// get their first order; members already marching are not re-pushed.
 						var emit = protectionRallyDedup.EmitSet(protectSq.Units.Select(u => u.Actor).ToArray(), rally, Info.ProtectionRallyHysteresisCells);
 						if (emit != null)
-							bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(World, rally), false,
+							SquadOrderDoor.Issue(bot, new Order("AttackMove", null, Target.FromCell(World, rally), false,
 								groupedActors: emit));
 					}
 					else
 					{
-						bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(World, rally), false,
+						SquadOrderDoor.Issue(bot, new Order("AttackMove", null, Target.FromCell(World, rally), false,
 							groupedActors: protectSq.Units.Select(u => u.Actor).ToArray()));
 					}
 
@@ -3048,6 +3172,7 @@ namespace OpenRA.Mods.CA.Traits
 		readonly SquadLeaseAdapter<Actor, IBotUnitLeases> squadLeaseAdapter;
 		internal readonly SquadLeaseDoor<Actor> squadLeaseDoor;
 		AblationLatch ablateSquadLeaseDoor;
+		AblationLatch ablateSquadDoorRefusedRemoves;
 
 		// The registry, or null when the door is closed: switch off, row ablated, or no registry (classic). Resolved per call, never cached (LC4).
 		IBotUnitLeases SquadDoorRegistry()
@@ -3066,6 +3191,19 @@ namespace OpenRA.Mods.CA.Traits
 
 		// UBA-LEASE-MIGRATE (row lease_mission_callers): a unit that moved to another squad inside one move keeps its lease and token; it is a new mission, so the revision goes up.
 		bool SquadDoorBegin(IBotUnitLeases leases, Actor actor) => BotMissionLease.Begin(leases, actor, LeaseOwner, BotLeasePurpose.Squad, LeaseHeartbeatTicks());
+
+		// M2-e S3 (restraint row squad_door_refused_removes): the door drops a refused unit from the list that took it, at the end of that write. Off = the heartbeat hands it off as before.
+		bool SquadDoorRemovesRefused() => Info.SquadDoorRefusedRemoves && !ablateSquadDoorRefusedRemoves.Off(Player, AblationIds.SquadDoorRefusedRemoves);
+
+		// M2-e S3 must-fix M1: the hand-off the heartbeat makes for a refused member, done for a unit the list dropped at the end of its write
+		// (the heartbeat never sees such a unit). Out of activeUnits so FindNewUnits re-adopts it once the other module releases it; the ledger
+		// line; the duty-map entry. Called only for a unit no squad list holds any more (SquadMemberList.FlushRemovals).
+		void RemovedByRefusal(Actor a)
+		{
+			activeUnits.Remove(a);
+			LedgerHeartbeat("squad_refused_removed", a);
+			DutyMapRelease(a);
+		}
 
 		void ReconcileSquadLeases()
 		{
@@ -3135,7 +3273,7 @@ namespace OpenRA.Mods.CA.Traits
 						// Another owner holds it — hand the unit off cleanly: out of the
 						// squad and out of activeUnits, so FindNewUnits re-adopts it once
 						// the other module releases.
-						squad.Units.Remove(u);
+						RemoveFromSquad(squad, u, keepLease: false);
 						activeUnits.Remove(a);
 						LedgerHeartbeat("squad_handed_off", a);
 						DutyMapRelease(a);
@@ -3272,13 +3410,21 @@ namespace OpenRA.Mods.CA.Traits
 
 		public void DismissSquad(SquadCA squad)
 		{
+			TpRecall(squad);
 			RetreatRallyDetach(squad);
 			DiagnosticSquadEvent(squad, "disband");
 			var leases = BotUnitLeases.Of(Player);
+			// S3b-2 (SQUAD-REMOVE-DRAIN, disband): with the row on, a unit still held by this squad keeps its lease through the drain window;
+			// DisbandRemove ends it only when the keep does not take.
+			var drainHeld = leases != null && squadLeaseDoor != null && SquadRemoveDrainOn();
 			if (leases != null)
 				foreach (var u in squad.Units)
+				{
+					if (drainHeld && u.Actor != null && claimedBySquads.Contains(u.Actor))
+						continue;
 					if (u.Actor != null && (claimedBySquads.Remove(u.Actor) | BotMissionLease.ReleasesUnlisted(leases))) // S1 (SQUAD-END-HELD): row on = every unit of the disbanded squad
 						BotMissionLease.EndOwned(leases, u.Actor, LeaseOwner, BotLeasePurpose.Squad);
+				}
 
 			ResolveMissionAttempt(squad, BotMissionAttemptState.Released, BotMissionReasons.Superseded);
 
@@ -3296,7 +3442,12 @@ namespace OpenRA.Mods.CA.Traits
 			LedgerToPool(nameof(DismissSquad), "squad_dismissed_" + squad.Type, squad.Units);
 			DutyMapToPool(squad.Units);
 
-			squad.Units.Clear();
+			// S3b-2 (review N1): the pool add above runs first, so a held unit's release, when the keep does not take, comes after it (in DisbandRemove).
+			if (drainHeld)
+				foreach (var u in squad.Units.ToArray())
+					DisbandRemove(squad, u);
+			else
+				squad.Units.Clear();
 		}
 
 		// Squads kick stuck/blocked units out of their Units list; without a route
@@ -3381,6 +3532,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			CleanSquads();
 			ReconcileSquadLeases();
+			LedgerCensus(); // DEV only: joins and leaves per squad type that no ledger hook saw, deaths included (DutyLedger.cs)
 
 			activeUnits.RemoveAll(unitCannotBeOrdered);
 			unitsHangingAroundTheBase.RemoveAll(u => unitCannotBeOrdered(u.Actor));
@@ -3409,6 +3561,10 @@ namespace OpenRA.Mods.CA.Traits
 						// The Units pruning above can empty a squad after CleanSquads ran —
 						// a corpse must not burn an attention slot on a no-op Update.
 						if (!s.IsValid)
+							continue;
+
+						// A fire response already ran through the per-visit queue without taking an attention slot.
+						if (FireSquadHeld(s))
 							continue;
 
 						// BOTPASSIVE: the breaker squad is held back from the ordinary state machine during its rally.
@@ -3481,6 +3637,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			// V07 tl_defend_team: every teammate answers the team alarm of an attacked ally (free of work with the switch off).
 			TeamDefendTick(bot);
+
+			// SMART-B1-DEFENCE-WON-01: the leader watches the alarm in hand (free of work with the switch off).
+			DefenceWonWatch();
 
 			var urgentDispatched = Info.AttackLivenessEnabled && TryM13UrgentAttack(bot);
 			if (!urgentDispatched && --minAttackForceDelayTicks <= 0)
@@ -3585,7 +3744,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		void MaintainM13Response(IBot bot)
 		{
-			if (m13ResponseSquad == null)
+			if (m13ResponseSquad == null || FireSquadHeld(m13ResponseSquad, ArmyDuty.AttackLiveness))
 				return;
 			var budget = M13StateOwner.m13State.Responses;
 			var requester = World.Players.FirstOrDefault(p => p.InternalName == m13ResponseRequest.Episode.ParticipantId);
@@ -3610,7 +3769,8 @@ namespace OpenRA.Mods.CA.Traits
 				claimedBySquads.Remove(u.Actor);
 				if (orderable && PoolLeaseOk(leases, u.Actor))
 				{
-					bot?.QueueOrder(new Order("Stop", u.Actor, false));
+					if (bot != null)
+						SquadOrderDoor.Issue(bot, new Order("Stop", u.Actor, false));
 					if (!unitsHangingAroundTheBase.Any(p => p.Actor == u.Actor))
 					{
 						unitsHangingAroundTheBase.Add(u);
@@ -3722,7 +3882,7 @@ namespace OpenRA.Mods.CA.Traits
 							Player.InternalName, wave.M13WaveId, roster.Count, AttackLiveness.DeadlineTick);
 					}
 
-					bot.QueueOrder(new Order("AttackMove", null, Target.FromCell(World, targetCell), false,
+					SquadOrderDoor.Issue(bot, new Order("AttackMove", null, Target.FromCell(World, targetCell), false,
 						groupedActors: roster.Select(u => u.Actor).ToArray()));
 					foreach (var n in notifyIdleBaseUnits)
 						n.UpdatedIdleBaseUnits(unitsHangingAroundTheBase);
@@ -3808,6 +3968,9 @@ namespace OpenRA.Mods.CA.Traits
 			var openSquads = guerrillas.Where(s => s.Units.Count < Info.MaxGuerrillaSize);
 			// HARASS-CAP-01 (tl_harass_min): fill the biggest open squad first so a raid reaches its minimum sooner (off = the smallest first, as before).
 			var open = HarassMinOn ? openSquads.MaxByOrDefault(s => s.Units.Count) : openSquads.MinByOrDefault(s => s.Units.Count);
+			if (HitAndRun02On)
+				open = HitRaidFill(openSquads, open);
+
 			if (open != null)
 				return open;
 
@@ -3872,6 +4035,81 @@ namespace OpenRA.Mods.CA.Traits
 		public static int EffectiveJoinGuerrilla(int basePct, double lean) =>
 			basePct <= 0 ? 0 : basePct + (int)Math.Round((1 - Math.Clamp(lean, 0.0, 1.0)) * (100 - basePct));
 
+		// E1-d (FOG-PREDICT, PT1218 finding 2; Fable F1, R1, R2): the foe side is priced at the enemy strength AT THE PLACE of the visible foes (BotFightQuote.EnemyAt
+		// through FightQuoteAt, at their centre: where the fight is). The scale is applied to the uncapped ratio (R1), so a large place strength still reads as a win.
+		// The place can only hold more than the seen, so the ratio can only fall: a restraint. The reader has its own ablation.
+		AblationLatch ablateEnemyEstimatePredict;
+
+		internal bool EnemyEstimatePredictOn => Info.EnemyEstimatePredict && !ablateEnemyEstimatePredict.Off(Player, AblationIds.EnemyEstimatePredict);
+
+		// The seen value (armed buildings in the static part, the rest in the mobile part) and the enemy strength at the centre of the seen foes.
+		// False when no foe that can fight is in view.
+		bool SeenAndPlace(SquadCA squad, IReadOnlyList<Actor> enemyList, out long seen, out long atPlace)
+		{
+			seen = 0;
+			atPlace = 0;
+			if (!squad.Units.Any())
+				return false;
+
+			long seenMobile = 0, seenStatic = 0, sumX = 0, sumY = 0, sumZ = 0;
+			var count = 0;
+			foreach (var e in enemyList)
+			{
+				if (!e.Info.HasTraitInfo<AttackBaseInfo>())
+					continue;
+
+				var value = e.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
+				if (SeenIsDefence(e))
+					seenStatic += value;
+				else
+					seenMobile += value;
+
+				var p = e.CenterPosition;
+				sumX += p.X;
+				sumY += p.Y;
+				sumZ += p.Z;
+				count++;
+			}
+
+			seen = seenMobile + seenStatic;
+			if (seen <= 0)
+				return false;
+
+			var centre = new WPos((int)(sumX / count), (int)(sumY / count), (int)(sumZ / count));
+			atPlace = FightQuoteAt(centre, seenMobile, seenStatic);
+			return true;
+		}
+
+		internal double FogAdjustedRatio(double uncapped, double capped, SquadCA squad, IReadOnlyList<Actor> enemyList)
+		{
+			if (!SeenAndPlace(squad, enemyList, out var seen, out var atPlace) || atPlace <= seen)
+				return capped;
+
+			return Math.Min(BotCombatPredictor.MaxRatio, BotFightQuote.ScaleAtPlace(uncapped, seen, atPlace));
+		}
+
+#if CAMEO_DEV_LOGGING
+		int enemyEstimateRowsSeen;
+		int enemyEstimateRowsWritten;
+
+		// E1-d (DEV only, never a decision input): one row in 64 predictor calls, at most 2000 a game. Written whether or not the reader is on.
+		// N2: seat, seen, place, own value, the reader's own microseconds.
+		void EnemyEstimatePredictRow(SquadCA squad, double uncapped, double capped, IReadOnlyList<Actor> enemyList)
+		{
+			if ((++enemyEstimateRowsSeen & 63) != 0 || enemyEstimateRowsWritten >= 2000)
+				return;
+
+			enemyEstimateRowsWritten++;
+			var started = System.Diagnostics.Stopwatch.GetTimestamp();
+			var scaled = FogAdjustedRatio(uncapped, capped, squad, enemyList);
+			var us = (System.Diagnostics.Stopwatch.GetTimestamp() - started) * 1000000L / System.Diagnostics.Stopwatch.Frequency;
+			SeenAndPlace(squad, enemyList, out var seen, out var atPlace);
+			var own = squad.Units.Sum(u => u.Actor.Info.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0);
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(World))
+				Log.Write("debug", $"ESTIMATE-PREDICT tick={World.WorldTick} seat={Array.IndexOf(World.Players, Player)} seen={seen} place={atPlace} own={own} foes={enemyList.Count} ratio_visible={capped:F4} ratio_place={scaled:F4} us={us} on={(EnemyEstimatePredictOn ? 1 : 0)}");
+		}
+#endif
+
 		// CP (AI_DEEP_RESEARCH.md §2.3): the square-law ratio of this squad against the enemies it can see that can fight.
 		internal double PredictedRatio(SquadCA squad, IEnumerable<Actor> enemies)
 		{
@@ -3890,7 +4128,12 @@ namespace OpenRA.Mods.CA.Traits
 					? g.Select(e => (BotUnitProfiles.Get(e, Player, true), 1))
 					: new[] { (BotUnitProfiles.Get(rules, g.Key, false), g.Count()) })
 				.ToList();
-			return BotCombatPredictor.Predict(own, foes, eff).Ratio;
+			var uncapped = BotCombatPredictor.UncappedRatio(own, foes, eff);
+			var ratio = Math.Min(BotCombatPredictor.MaxRatio, uncapped);
+#if CAMEO_DEV_LOGGING
+			EnemyEstimatePredictRow(squad, uncapped, ratio, enemyList);
+#endif
+			return EnemyEstimatePredictOn ? FogAdjustedRatio(uncapped, ratio, squad, enemyList) : ratio;
 		}
 
 		// This shared CA assembly cannot determine a lobby-public faction without
@@ -3918,8 +4161,15 @@ namespace OpenRA.Mods.CA.Traits
 			return provider == null ? Info.EngageMarginPct : provider.EngageMarginPct(Player.Faction.InternalName, EnemyFaction(enemies), Info.EngageMarginPct);
 		}
 
-		internal bool PredictsLoss(SquadCA squad, IEnumerable<Actor> enemies) =>
-			PredictedRatio(squad, enemies) * 100 < RetreatRatioPct(enemies);
+		internal bool PredictsLoss(SquadCA squad, IEnumerable<Actor> enemies)
+		{
+			var ratio = PredictedRatio(squad, enemies);
+			var threshold = RetreatRatioPct(enemies);
+#if CAMEO_DEV_LOGGING
+			JoinRecorder?.Loss(squad, ratio, threshold);
+#endif
+			return ratio * 100 < threshold;
+		}
 
 		internal bool PredictsWin(SquadCA squad, IEnumerable<Actor> enemies)
 		{
@@ -4062,7 +4312,7 @@ namespace OpenRA.Mods.CA.Traits
 			var newUnits = World.ActorsHavingTrait<IPositionable>()
 				.Where(a => a.Owner == Player &&
 					!Info.ExcludeFromSquadsTypes.Contains(a.Info.Name) &&
-					!activeUnits.Contains(a) && a.IsInWorld &&
+					!activeUnits.Contains(a) && a.IsInWorld && !FireUnitsOwn(a) &&
 					!BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner));
 
 			// JoinGuerrilla gates creation too: 0 means this personality never forms
@@ -4084,7 +4334,7 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var a in newUnits)
 			{
 				// RAID-LOG-01: a guerrilla-type unit that did not win the JoinGuerrilla roll (logging only; the roll is unchanged).
-				if (DecisionLogOn && !guerrillaRoll && joinGuerrilla > 0 && Info.GuerrillaTypes.Contains(a.Info.Name))
+				if (DecisionLogOn && !guerrillaRoll && joinGuerrilla > 0 && IsGuerrillaRaider(a.Info))
 					NoteRaidRefusal("guerrilla_roll_miss", -1, -1, -1);
 
 				// 12.4a naval guard FIRST: an armed `naval` locomotor ships off to a Naval
@@ -4121,16 +4371,6 @@ namespace OpenRA.Mods.CA.Traits
 					// Bomber teams are capped (a full team becomes its own strike team);
 					// role squads merge across actor types - the doctrine is the
 					// formation, not the chassis - but a same-name squad is preferred.
-					// Ordering rule: a WRITTEN GuerrillaTypes listing outranks a
-					// derived air role, but only when the doctrine is on - flag off
-					// keeps master's air-first order so @classic is unmoved.
-					if (GuerrillaOutranksAir(Info.AirDoctrineEnabled, a.Info.Name, Info.GuerrillaTypes)
-						&& guerrillaRoll && HarassCapAllows(a, bot) && OpenGuerrillaSquad(bot) is { } airGuerrilla)
-					{
-						airGuerrilla.Units.Add(new UnitWposWrapper(a));
-						AIUtils.BotDebug("AI ({0}): Added {1} to squad {2}", Player.ClientIndex, a, airGuerrilla.Type);
-					}
-					else
 					{
 						var squadType = AirSquadTypeFor(a.Info.Name);
 						var openSquads = Squads.Where(s => s.Type == squadType &&
@@ -4181,7 +4421,7 @@ namespace OpenRA.Mods.CA.Traits
 					rushSquad.Units.Add(new UnitWposWrapper(a));
 					AIUtils.BotDebug("AI ({0}): Added {1} to squad {2} (infantry rush)", Player.ClientIndex, a, rushSquad.Type);
 				}
-				else if (Info.GuerrillaTypes.Contains(a.Info.Name) && guerrillaRoll && HarassCapAllows(a, bot) && OpenGuerrillaSquad(bot) is { } guerrillaForce)
+				else if (IsRaiderPick(a.Info) && guerrillaRoll && HarassCapAllows(a, bot) && OpenGuerrillaSquad(bot) is { } guerrillaForce)
 				{
 					guerrillaForce.Units.Add(new UnitWposWrapper(a));
 					AIUtils.BotDebug("AI ({0}): Added {1} to squad {2}", Player.ClientIndex, a, guerrillaForce.Type);
@@ -4708,7 +4948,10 @@ namespace OpenRA.Mods.CA.Traits
 			// Fogged scans only chase an attacker the bot can actually see; an
 			// unseen attacker still updates the defence center above, and the
 			// protection squad's own radius scan picks up anything it can see.
-			var protectTarget = FoggedScans && !IsNotHiddenUnit(attacker) ? null : attacker;
+			// S6-4 (row fog_defence_centre): with the row on the protection squad chases the attacker only while it is visible (the same DefenceCentreCA test), whatever FoggedScans says.
+			var protectTarget = FogDefenceCentreOn
+				? (DefenceCentreCA.AttackerSeen(attacker, Player) ? attacker : null)
+				: FoggedScans && !IsNotHiddenUnit(attacker) ? null : attacker;
 
 			var protectSq = GetSquadOfType(SquadCAType.Protection);
 			if (protectSq == null)
@@ -4717,6 +4960,13 @@ namespace OpenRA.Mods.CA.Traits
 			// CONSOLIDATE-02 Q3 (sq_defend_arbiter): the draft is sized by the arbiter (P0/P1) instead of the whole pool (X7).
 			var victim = protectOwnVictim;
 			protectOwnVictim = null;
+			NoteGuardReleaseHit(protectSq, victim, replace: true);
+			if (ProtectLeashOn)
+				protectSq.ProtectAnchor = ProtectAnchorCell(victim, attacker);
+
+			// PROTECT-LEASH-01: a threatened own field (a harvester raise) counts as core, so the home cap does not pull the squad off the field it was raised for.
+			protectSq.ProtectAnchorIsField = ProtectLeashOn && ProtectAnchorIsFieldRaise(victim);
+
 			if (DefendArbiterOn)
 				ArbiterProtectOwn(attacker, protectTarget, victim, protectSq);
 			else if (!protectSq.IsValid)
@@ -4806,7 +5056,25 @@ namespace OpenRA.Mods.CA.Traits
 
 		void IBotPositionsUpdated.UpdatedDefenseCenter(CPos newLocation) { }
 
+		AblationLatch ablateFogDefenceCentre; // ABLATE-01 hook fog_defence_centre
+		bool FogDefenceCentreOn => Info.FogHonestDefenceCentre && !ablateFogDefenceCentre.Off(Player, AblationIds.FogDefenceCentre);
+
 		void IBotRespondToAttack.RespondToAttack(IBot bot, Actor self, AttackInfo e)
+		{
+			RespondToAssetAttack(self, e);
+			NoteTerrainHurt(self, e);
+
+			// REPAIR-USE-01: a hit releases every unit the repair queue holds, harvesters too and with squad fire off as well.
+			// A repair is a negative damage event and is not a hit; nor is terrain, own or allied damage. A unit whose health falls still leaves (RepairDispatch.Judge).
+			if (e.Damage is { Value: > 0 } && FireEnemyHit(e)
+				&& BotUnitLeases.Of(Player)?.LeaseOf(self) is { Purpose: BotLeasePurpose.Repair })
+				NoteFireRepairHit(self);
+
+			if (SquadFireOn && !FirePriorityAsset(self))
+				RecordFireHit(self, e);
+		}
+
+		void RespondToAssetAttack(Actor self, AttackInfo e)
 		{
 			if (Info.AttackLivenessEnabled && self.Owner == Player && self.OccupiesSpace != null && e.Attacker != null
 				&& Player.RelationshipWith(e.Attacker.Owner) == PlayerRelationship.Enemy && e.Damage.Value > 0
@@ -4817,10 +5085,12 @@ namespace OpenRA.Mods.CA.Traits
 
 			// Protected priority assets, MCVs, harvesters and buildings
 			// TODO: Use *CommonNames, instead of hard-coding trait(info)s.
-			if (self.Info.HasTraitInfo<HarvesterInfo>() || self.Info.HasTraitInfo<BuildingInfo>() || self.Info.HasTraitInfo<BaseBuildingInfo>())
+			if (FirePriorityAsset(self))
 			{
-				foreach (var n in notifyPositionsUpdated)
-					n.UpdatedDefenseCenter(e.Attacker.Location);
+				// S6-4 (row fog_defence_centre): the damaged actor's position unless the attacker is visible now; off = the attacker's position.
+				if (DefenceCentreCA.CentreFor(FogDefenceCentreOn, self, e.Attacker, Player) is { } centre)
+					foreach (var n in notifyPositionsUpdated)
+						n.UpdatedDefenseCenter(centre);
 
 				protectOwnVictim = self;
 				ProtectOwn(e.Attacker);

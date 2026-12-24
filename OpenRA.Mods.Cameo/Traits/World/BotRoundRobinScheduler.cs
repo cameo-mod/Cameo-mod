@@ -60,6 +60,9 @@ namespace OpenRA.Mods.Cameo.Traits
 	}
 
 	public sealed class BotRoundRobinScheduler : ITick, IGameSaveTraitData, INotifyGameLoaded, IGameOver
+#if CAMEO_DEV_LOGGING
+		, INotifyActorDisposing
+#endif
 	{
 		// 11.2: the scheduler's own data is versioned. A newer version refuses the load, naming the version.
 		public const int SchedulerDataVersion = 1;
@@ -68,6 +71,8 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly BotRoundRobinSchedulerInfo info;
 		bool resolvedFromSave;
 #if CAMEO_DEV_LOGGING
+		BotJitEventsDev jitEvents;
+		void INotifyActorDisposing.Disposing(Actor self) => jitEvents?.Finish();
 		bool loggedFirstRoster;
 		int loggedN = -1;
 #endif
@@ -89,8 +94,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				if (!loggedFirstRoster)
 				{
 					loggedFirstRoster = true;
-					Log.Write("perf", string.Format(CultureInfo.InvariantCulture, "BotRoundRobinRoster n={0} tick={1} slots={2}",
-						roster.Count, world.WorldTick, string.Join(",", roster.Select((s, i) => s.Name + ":" + i))));
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("perf", string.Format(CultureInfo.InvariantCulture, "BotRoundRobinRoster n={0} tick={1} slots={2}",
+							roster.Count, world.WorldTick, string.Join(",", roster.Select((s, i) => s.Name + ":" + i))));
 				}
 
 				LogSeatArms(roster);
@@ -188,7 +194,8 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			var first = loggedN < 0;
 			if (!first)
-				Log.Write("perf", string.Format(CultureInfo.InvariantCulture, "BotRoundRobinN n={0} prev={1} tick={2}", roster.Count, loggedN, world.WorldTick));
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("perf", string.Format(CultureInfo.InvariantCulture, "BotRoundRobinN n={0} prev={1} tick={2}", roster.Count, loggedN, world.WorldTick));
 
 			loggedN = roster.Count;
 			if (!first)
@@ -203,8 +210,9 @@ namespace OpenRA.Mods.Cameo.Traits
 					if (roster[i] == seat)
 						slot = i;
 
-				Log.Write("perf", FormatSeatArm(seat.Name, player.PlayerName, player.Faction?.InternalName, OptionOn, seat.Gated,
-					roster.Count, VisitResidue(Core.CycleStart, slot, roster.Count), rank, family, world.WorldTick));
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("perf", FormatSeatArm(seat.Name, player.PlayerName, player.Faction?.InternalName, OptionOn, seat.Gated,
+						roster.Count, VisitResidue(Core.CycleStart, slot, roster.Count), rank, family, world.WorldTick));
 			}
 		}
 #endif
@@ -231,9 +239,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			var seat = Core.Register(p.InternalName, spawnKey, Array.IndexOf(world.Players, p), arm, new SeatBinding(p, bot), world.WorldTick);
 #if CAMEO_DEV_LOGGING
 			// DEV: one line per bot seat at game start naming its round-robin arm (STAGGER_EVAL_PLAN_01 O-7).
-			Log.Write("perf", string.Format(CultureInfo.InvariantCulture,
-				"BotRoundRobinArm seat={0} player={1} arm={2} source={3} lobby_option={4} tick={5}",
-				seat.Name, p.PlayerName, arm ? "On" : "Off", source, OptionOn ? "On" : "Off", world.WorldTick));
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("perf", string.Format(CultureInfo.InvariantCulture,
+					"BotRoundRobinArm seat={0} player={1} arm={2} source={3} lobby_option={4} tick={5}",
+					seat.Name, p.PlayerName, arm ? "On" : "Off", source, OptionOn ? "On" : "Off", world.WorldTick));
 #endif
 			return seat;
 		}
@@ -243,6 +252,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (world.IsLoadingGameSave)
 				return;
 
+#if CAMEO_DEV_LOGGING
+			if (!world.IsGameOver && OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				(jitEvents ??= new BotJitEventsDev()).Mark(world.WorldTick);
+#endif
 			Core.Advance(world.WorldTick);
 		}
 
@@ -250,6 +263,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		void IGameOver.GameOver(World w)
 		{
 #if CAMEO_DEV_LOGGING
+			jitEvents?.Finish();
 			foreach (var seat in Core.Registered)
 			{
 				((SeatBinding)seat.Bot).Bot.FlushModuleTiming();

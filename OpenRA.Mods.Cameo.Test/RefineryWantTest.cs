@@ -65,11 +65,11 @@ namespace OpenRA.Mods.Cameo.Test
 				"return RefineryHeld(RefineryWant.ToGate(adequacy));",
 				"return RefineryHeld(RefineryGate.UnsafeAll);",
 				"return RefineryHeld(RefineryGate.UnsafeField);",
-				"var refinery = GetProducibleBuilding(baseBuilder.Info.RefineryTypes, buildableThings);",
+				"var refinery = minerPick ?? GetProducibleBuilding(baseBuilder.Info.RefineryTypes, buildableThings);", // HARV-VALUE-02: a spawner economy's miner pick leads, the producible refinery is the fallback
 				"return RefineryHeld(RefineryGate.NotBuildable);",
 				"baseBuilder.HasMaxRefineriesFor(refinery)",
 				"return RefineryHeld(RefineryGate.MaxRefineries);",
-				"RefineryEconomyGateOn && RefineryEconomyHolds(queue, buildableThings)",
+				"RefineryEconomyGateOn && RefineryEconomyHolds(queue, buildableThings, firstService)",
 				"return RefineryHeld(RefineryGate.Economy);",
 				"var pick = BaseBuilderQueueEvalCA.PickOrPower(refinery, power, HasSufficientPowerForActor);",
 			};

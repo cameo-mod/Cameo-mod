@@ -97,7 +97,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (world.WorldTick >= nextAffordLogTick)
 			{
 				nextAffordLogTick = world.WorldTick + 1500;
-				Log.Write("debug", $"AI ({player.ClientIndex}): UNIT-AFFORD-WEIGHT queue {queue.Info.Type} x{percent}% on {affordable}/{lifted.Length} candidates, bank {bank}, tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): UNIT-AFFORD-WEIGHT queue {queue.Info.Type} x{percent}% on {affordable}/{lifted.Length} candidates, bank {bank}, tick {world.WorldTick}");
 			}
 #endif
 
@@ -194,7 +195,14 @@ namespace OpenRA.Mods.CA.Traits
 
 			var hasLongMcvOpportunity = !hasYard
 				|| player.PlayerActor.TraitsImplementing<IBotMcvExpansionOpportunityProvider>().Any(p => p.HasLongMcvOpportunity());
-			return McvPaygoCA.McvAdmits(true, hasYard, inQueues, CashLedger.Bank(playerResources), McvExpansionCashNow(), hasLongMcvOpportunity, !McvNoCashOn);
+			var admits = McvPaygoCA.McvAdmits(true, hasYard, inQueues, CashLedger.Bank(playerResources), McvExpansionCashNow(), hasLongMcvOpportunity, !McvNoCashOn);
+
+			// MCV-PROMO-GATE-01 (row mcv_promo_gate_01): an expansion MCV (a yard stands) also needs the army floor and a spare factory, or the max hold; a rebuild never waits.
+			// The hold clock counts only consults where the other legs admit: a gap without an opportunity ends it (Sonnet F1, 5c2a3c23).
+			if (!admits)
+				mcvGateHeldSince = -1;
+
+			return admits && (!hasYard || !McvPromoGateOn || McvGateAdmits(name));
 		}
 
 		/// <summary>MCV-DELAY-01: the one yard test. True when no construction yard type is configured, or when a live one of the player's exists. Admission and the paygo MCV delay both read it.</summary>
@@ -220,6 +228,30 @@ namespace OpenRA.Mods.CA.Traits
 
 			return ShouldBuild(name, true);
 		}
+
+#if CAMEO_DEV_LOGGING
+		internal static int McvDelayRemainingForLog(int deadline, int tick) => deadline < 0 ? -1 : Math.Max(0, deadline - tick);
+
+		internal static BotDecisionLine McvDelayGateLine(int tick, int seat, string item, string queue, uint producer, bool yard, int unitDeadline, int buildingDeadline) =>
+			BotDecisionLine.Begin("decision", tick, "unit_builder")
+				.Int("seat", seat).Str("topic", "mcv_delay_gate_pass").Str("reason", "order_emitted").Str("stage", "order_emitted")
+				.Str("item", item).Str("queue", queue).Long("producer_actor_id", producer).Bool("yard", yard)
+				.Int("unit_deadline", unitDeadline).Int("unit_remaining", McvDelayRemainingForLog(unitDeadline, tick))
+				.Int("building_deadline", buildingDeadline).Int("building_remaining", McvDelayRemainingForLog(buildingDeadline, tick));
+
+		void McvDelayGateSnapshot(string name, ProductionQueue queue)
+		{
+			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+			if (sink == null || !sink.Enabled)
+				return;
+
+			var unitDeadline = Info.UnitDelays != null && Info.UnitDelays.TryGetValue(name, out var delay)
+				? delay * unitDelayModifier / 100 : -1;
+			var buildingDeadline = baseBuilder?.BuildingDelayDeadlineForLog(name) ?? -1;
+			sink.Commit(McvDelayGateLine(world.WorldTick, Array.IndexOf(world.Players, player), name,
+				queue.Info.Type, queue.Actor.ActorID, HasConstructionYard(), unitDeadline, buildingDeadline));
+		}
+#endif
 
 		/// <summary>MCV-DELAY-01: the unit delay of <paramref name="name"/> still runs. ShouldBuildRejectCore and a paygo MCV read this one test.</summary>
 		bool UnitDelayRunning(string name) =>
@@ -248,6 +280,10 @@ namespace OpenRA.Mods.CA.Traits
 					if (HarvesterTargetOn && HarvesterOverCap(intent.Name))
 						continue;
 
+					// YARD-RECOVERY-01: with the yard gone the MCV is paid first; the last harvester is still replaced
+					if (harvestersLive > 0 && YardCashHold())
+						break;
+
 					if (TryStartPaygoRequest(bot, intent))
 						AIUtils.BotDebug("AI: {0} decided to build {1}: harvester request, pay-as-you-go (harv_paygo).", player, intent.Name);
 				}
@@ -275,22 +311,24 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// The first enabled queue that can build the requested actor and still has a free slot this visit (cheapest first, then queue order); false when none.
-		bool TryStartPaygoRequest(IBot bot, BuildIntent intent)
+		// earlyHarvester (HARV-EARLY-SLOT-01): the caller may also use a top-up slot (HarvTopUpFree).
+		bool TryStartPaygoRequest(IBot bot, BuildIntent intent, bool earlyHarvester = false)
 		{
 			if (!world.Map.Rules.Actors.TryGetValue(intent.Name, out var info))
 				return false;
 
+			var mcv = IsPaygoMcvRequest(intent.Name); // YARD-RECOVERY-01: an MCV also takes a top-up slot (McvTopUpFree)
 			var queues = new List<ProductionQueue>();
 			var free = new List<int>();
 			var costs = new List<int>();
 			foreach (var pair in AIUtils.SharedQueues(world))
 			{
 				var queue = pair.Trait;
-				if (pair.Actor.Owner != player || !queue.Enabled || !queue.BuildableItems().Any(b => b.Name == intent.Name))
+				if (pair.Actor.Owner != player || !queue.Enabled || (PaygoFreeSlots(queue) <= 0 && !(mcv && McvTopUpFree(queue)) && !(earlyHarvester && HarvTopUpFree(queue))) || !queue.BuildableItems().Any(b => b.Name == intent.Name)) // PERF-ALLOC-FIX2: a full queue never wins (CheapestFree), so it is not priced
 					continue;
 
 				queues.Add(queue);
-				free.Add(PaygoFreeSlots(queue));
+				free.Add(Math.Max(1, PaygoFreeSlots(queue))); // the skip above passed only queues with a slot
 				costs.Add(Cost(queue, info));
 			}
 
@@ -302,11 +340,16 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			var cash = CashLedger.Bank(playerResources);
 			if (cash < costs[index])
-				Log.Write("debug", $"AI ({player.ClientIndex}): PAYGO admitted {intent.Name} in {best.Info.Type} at cash {cash} < price {costs[index]}, tick {world.WorldTick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): PAYGO admitted {intent.Name} in {best.Info.Type} at cash {cash} < price {costs[index]}, tick {world.WorldTick}");
 #endif
 
 			SetUnitInterval(intent.Name);
 			EmitIntentProduction(bot, best.Actor, intent);
+#if CAMEO_DEV_LOGGING
+			if (PaygoMcvTypes()?.Contains(intent.Name) == true)
+				McvDelayGateSnapshot(intent.Name, best);
+#endif
 			NotifyStarted(intent.Name, best.Info.Type);
 			PaygoNoteStart(best);
 			F0McvStarted(best, intent.Name); // IDLE-QUEUE F0 (DEV only, [Conditional]): mcv_paygo start (a harvester is ignored)

@@ -96,6 +96,39 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			return distanceSquaredToWaypoint < 16 || tick > lastWaypointUpdateTick + 625;
 		}
 
+		// The leader is excluded from frontline orders. A solo unit has no escort to wait for.
+		public static bool NeedsEscort(SquadCAType type, bool formationEnabled, long occupiedArea,
+			int leadCells, int bandCells, bool waiting, long nearestSq,
+			int waitingPermille = 2000, int movingPermille = 3000)
+		{
+			return type == SquadCAType.Rush && formationEnabled && nearestSq != long.MaxValue
+				&& nearestSq > EscortRadiusSquared(occupiedArea, leadCells, bandCells, waiting, waitingPermille, movingPermille);
+		}
+
+		// Never stop inside the fallback catch-up radius: without a frontline,
+		// units closer than that receive no order to approach the leader.
+		// The area factors are permille (2000 = 2 x occupied area); RUSH-ESCORT-HOLD makes them learned priors.
+		public static long EscortRadiusSquared(long occupiedArea, int leadCells, int bandCells, bool waiting,
+			int waitingPermille = 2000, int movingPermille = 3000)
+		{
+			var radius = 1024L * (leadCells + (waiting ? 0 : bandCells));
+			var permille = waiting ? waitingPermille : movingPermille;
+			// Keep a distinct latch radius even when the squad-size floor dominates.
+			return Math.Max(permille * occupiedArea / 1000, radius * radius);
+		}
+
+		// RUSH-ESCORT-HOLD time exit (Fable F5): the hold timer starts when an escort need begins and
+		// restarts once the need clears, so a hold expires once per need and cannot re-arm while the need stays.
+		// Returns the timer for the next tick and whether the leader still holds for the escort.
+		public static (int Since, bool Holds) EscortHoldNext(bool needed, int since, int now, int maxHold)
+		{
+			if (!needed)
+				return (-1, false);
+
+			var start = since < 0 ? now : since;
+			return (start, now - start <= maxHold);
+		}
+
 		/// <summary>The leader-wait latch's arm half (AR-S hysteresis): a member
 		/// trailing beyond the wait radius stops the leader, unless a kick episode is
 		/// driving it.</summary>
@@ -143,13 +176,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <summary>
 		/// The rear-stall tracker: same position ticks the stall up (and watches HP for
 		/// under-fire — a stalled rear losing HP is taking fire in the chokepoint);
-		/// movement resets it. prevHp -1 is the unprimed sentinel: the first observed
+		/// movement or a different rear unit resets it. prevHp -1 is the unprimed sentinel: the first observed
 		/// tick can never flag under-fire.
 		/// </summary>
 		public static (int StallTicks, int PrevHp, bool UnderFire) RearStallNext(
-			bool samePosition, int stallTicks, bool hasHealth, int hp, int prevHp)
+			bool sameActor, bool samePosition, int stallTicks, bool hasHealth, int hp, int prevHp)
 		{
-			if (!samePosition)
+			if (!sameActor || !samePosition)
 				return (0, -1, false);
 
 			var ticks = stallTicks + 1;

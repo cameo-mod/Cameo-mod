@@ -21,14 +21,13 @@ namespace OpenRA.Mods.Cameo.Dev
 	/// <summary>
 	/// BOT-DECISION-LOG-01 WP1 development sink. One JSONL file per game under the Logs folder, created
 	/// exclusively (never truncated), written through the existing async AiLogFileAppender queue.
-	/// Starts only on the host, in a live regular game, when the DEV host switch Cameo.BotDecisionLog=True is passed.
+	/// Starts only on the host, in a live regular game, when the Advanced checkbox is enabled.
 	/// Records: header (once), seat (per player), switch (per configuration switch), state (every 300 ticks),
 	/// decision, error (a source that threw; it is skipped from then on), gap (batches refused by the shared queue), end.
 	/// Lines are gathered per world tick and written as one batch. A source exception never reaches the simulation.
 	/// </summary>
 	public sealed class BotDecisionLogSinkDev : IBotDecisionSink
 	{
-		public const string SwitchArg = "Cameo.BotDecisionLog";
 		const string ModArg = "Cameo.ModSha";
 		const string EngineArg = "Cameo.EngineSha";
 		const string ReplayArg = "Cameo.ReplayName";
@@ -37,6 +36,16 @@ namespace OpenRA.Mods.Cameo.Dev
 		readonly List<IBotDecisionSource> sources = new();
 		readonly HashSet<IBotDecisionSource> faulted = new();
 		readonly StringBuilder pending = new();
+#if CAMEO_DEV_LOGGING
+		sealed class SortieBatch
+		{
+			public long Pending;
+			public long Accepted;
+			public long Refused;
+		}
+
+		readonly Dictionary<string, SortieBatch> sortieBatches = new();
+#endif
 		long lineSeq; // BDL-ALL-02: "seq" of every written line
 		// BDL-HARDEN-02: dump_id counter, one reusable dump buffer (dumps never nest), wall-clock ticks for the tick record.
 		long dumpSeq;
@@ -56,6 +65,11 @@ namespace OpenRA.Mods.Cameo.Dev
 		bool headerWritten;
 		bool finished;
 		int lastTick;
+		string scorecardStart;
+
+		internal bool ScorecardHeaderWritten { get; private set; }
+
+		internal void SetScorecardStart(string startedUtc) => scorecardStart = startedUtc;
 
 		BotDecisionLogSinkDev(AiLogFileAppender appender)
 		{
@@ -64,10 +78,13 @@ namespace OpenRA.Mods.Cameo.Dev
 
 		public bool Enabled => true;
 
+		public static void Capture(World world) =>
+			CameoTelemetry.Capture(world, static () => !(Game.ModData?.GetSettings<CameoDebugSettings>()?.BotDecisionLog != true));
+
 		/// <summary>Return a sink only when the DEV switch is on and this is a live host game; otherwise null (the release path).</summary>
 		public static BotDecisionLogSinkDev TryStart(World world)
 		{
-			if (!CameoDevArgs.IsEnabled(SwitchArg)
+			if (!CameoTelemetry.Enabled(world)
 				|| world.Type != WorldType.Regular || world.IsReplay || world.IsLoadingGameSave || !Game.IsHost)
 				return null;
 
@@ -97,7 +114,16 @@ namespace OpenRA.Mods.Cameo.Dev
 				return;
 
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
-			pending.Append(line.Build(++lineSeq)).Append('\n');
+#if CAMEO_DEV_LOGGING
+			if (line.SortieKind != null)
+			{
+				if (!sortieBatches.TryGetValue(line.SortieKind, out var batch))
+					sortieBatches.Add(line.SortieKind, batch = new SortieBatch());
+				batch.Pending++;
+			}
+#endif
+			line.AppendTo(pending, ++lineSeq);
+			pending.Append('\n');
 			if (!inTick)
 				serializeTicks += System.Diagnostics.Stopwatch.GetTimestamp() - started;
 			pendingLines++;
@@ -149,6 +175,17 @@ namespace OpenRA.Mods.Cameo.Dev
 
 			// M0-c: the end row carries the whole-game totals of this sink and the shared queue's counters (all writers), so a read of the end
 			// row alone shows whether the log lost anything. The old two fields are kept as they were.
+#if CAMEO_DEV_LOGGING
+			// A readable end record proves acceptance of its own batch. After drain,
+			// count physical rows by topic. Accepted minus written is worker loss.
+			foreach (var pair in sortieBatches)
+			{
+				var batch = pair.Value;
+				Commit(BotDecisionLine.Begin("end_count", tick, "air_sortie")
+					.Str("record_kind", pair.Key).Long("submitted", batch.Accepted + batch.Pending + batch.Refused)
+					.Long("accepted", batch.Accepted + batch.Pending).Long("refused_by_sink", batch.Refused));
+			}
+#endif
 			var hasQueueStats = AiLogWriteQueue.TryGetSharedStats(out var queueStats);
 			Commit(BotDecisionLine.Begin("end", tick, "decision_log")
 				.Int("refused_batches", refusedBatches)
@@ -173,7 +210,7 @@ namespace OpenRA.Mods.Cameo.Dev
 			var engine = CameoDevArgs.Value(EngineArg);
 			var replay = CameoDevArgs.Value(ReplayArg);
 
-			Commit(BotDecisionLine.Begin("header", tick)
+			var header = BotDecisionLine.Begin("header", tick)
 				.Str("game_uid", uid)
 				.Str("map_title", world.Map.Title)
 				.Str("map_uid", world.Map.Uid)
@@ -182,7 +219,11 @@ namespace OpenRA.Mods.Cameo.Dev
 				.Str("engine_sha", engine)
 				.Str("sha_source", mod == null || engine == null ? "missing_arg" : "arg")
 				.Str("replay_name", replay)
-				.Int("seat_count", world.Players.Length));
+				.Int("seat_count", world.Players.Length);
+			if (scorecardStart != null)
+				header.Str("started_utc", scorecardStart);
+			Commit(header);
+			ScorecardHeaderWritten = scorecardStart != null;
 
 			for (var i = 0; i < world.Players.Length; i++)
 			{
@@ -291,18 +332,31 @@ namespace OpenRA.Mods.Cameo.Dev
 			if (pendingLines == 0 && refusedBatches == 0)
 				return;
 
-			var text = new StringBuilder();
+			var text = pending;
 			if (refusedBatches > 0)
-				text.Append(BotDecisionLine.Begin("gap", tick, "decision_log")
+			{
+				text = new StringBuilder();
+				BotDecisionLine.Begin("gap", tick, "decision_log")
 					.Int("refused_batches", refusedBatches)
 					.Int("refused_lines", refusedLines)
 					.Int("refused_gap_records", refusedGapRecords)
-					.Build(nextGapSeq)).Append('\n');
-			text.Append(pending);
+					.AppendTo(text, nextGapSeq);
+				text.Append('\n').Append(pending);
+			}
 
 			var started = System.Diagnostics.Stopwatch.GetTimestamp();
 			var result = appender.TryAppend(text.ToString(), tick, out _, finalRecord);
 			lastFlushTicks = System.Diagnostics.Stopwatch.GetTimestamp() - started;
+#if CAMEO_DEV_LOGGING
+			foreach (var batch in sortieBatches.Values)
+			{
+				if (result == AiLogAppendResult.Appended)
+					batch.Accepted += batch.Pending;
+				else
+					batch.Refused += batch.Pending;
+				batch.Pending = 0;
+			}
+#endif
 			if (result == AiLogAppendResult.Appended)
 			{
 				refusedBatches = 0;

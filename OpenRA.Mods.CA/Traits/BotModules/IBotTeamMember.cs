@@ -266,7 +266,7 @@ namespace OpenRA.Mods.CA.Traits
 				return broadcasts;
 
 			var now = me.World.WorldTick;
-			foreach (var p in me.World.Players.Where(p => p != me && p.IsBot && me.IsAlliedWith(p)))
+			foreach (var p in me.World.Players.Where(p => p != me && p.IsBot && BotTeam.SameTeam(me, p)))
 			{
 				var member = p.PlayerActor?.TraitsImplementing<IBotTeamMember>().FirstEnabledTraitOrDefault();
 				if (member != null && IsLive(member.Broadcast, p, now))

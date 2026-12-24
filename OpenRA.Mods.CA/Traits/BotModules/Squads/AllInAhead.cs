@@ -64,6 +64,24 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 		public const string WhyPrefix = "ahead_";
 
+		/// <summary>SMART-B1-DEFENCE-WON-01: the all-in reason of a counter-attack after a won defence (not one of the triggers above; the de-escalation may end it too).</summary>
+		public const string WhyDefenceWon = WhyPrefix + "defence_won";
+
+		// The three learned values of the counter-attack: registry key, start value and safety clamps.
+		public const string DefenceWonKillKnob = "ahead.defence_won_kill_value";
+		public const string DefenceWonRatioKnob = "ahead.defence_won_ratio_pct";
+		public const string DefenceWonWindowKnob = "ahead.defence_won_window_ticks";
+		public const int DefenceWonKillPrior = 3000, DefenceWonKillMin = 500, DefenceWonKillMax = 20000;
+		public const int DefenceWonRatioPrior = 150, DefenceWonRatioMin = 100, DefenceWonRatioMax = 400;
+		public const int DefenceWonWindowPrior = 1500, DefenceWonWindowMin = 250, DefenceWonWindowMax = 4500;
+
+		/// <summary>
+		/// The defence is won: the alarm is over, no armed enemy is seen near the defended base, at least <paramref name="minKill"/> of enemy value was seen destroyed there inside the window,
+		/// and the own army is at least <paramref name="pct"/> percent of the attackers last seen leaving. Nothing seen destroyed is never a win.
+		/// </summary>
+		public static bool DefenceWon(bool alarm, bool armedEnemySeen, long destroyed, long minKill, long ownArmy, long leaving, int pct) =>
+			!alarm && !armedEnemySeen && pct > 0 && destroyed > 0 && destroyed >= minKill && ownArmy > 0 && ownArmy * 100 >= leaving * pct;
+
 		public static string Why(AheadTrigger trigger) => Names[(int)trigger];
 
 		/// <summary>The all-in reason of an order was set by one of the ahead triggers (the only ones the de-escalation may end).</summary>
@@ -108,6 +126,31 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// <summary>The exchange of the window goes against the team: it lost at least <paramref name="minLoss"/> and killed less than <paramref name="pct"/> percent of that.</summary>
 		public static bool TradeBehind(long windowKills, long windowLosses, long minLoss, int pct) =>
 			windowLosses > 0 && windowLosses >= minLoss && windowKills * 100 < windowLosses * Math.Max(1, pct);
+	}
+
+	/// <summary>SMART-B1-DEFENCE-WON-01: the enemy value seen destroyed near a defended base, each kill with its tick.</summary>
+	public sealed class DefenceWonLedger
+	{
+		readonly List<(int Tick, long Value)> kills = new();
+
+		public void Kill(int now, long value)
+		{
+			if (value > 0)
+				kills.Add((now, value));
+		}
+
+		/// <summary>The value destroyed in the last <paramref name="windowTicks"/>; older kills are dropped.</summary>
+		public long Destroyed(int now, int windowTicks)
+		{
+			kills.RemoveAll(k => now - k.Tick >= windowTicks);
+			var sum = 0L;
+			foreach (var kill in kills)
+				sum += kill.Value;
+
+			return sum;
+		}
+
+		public void Clear() => kills.Clear();
 	}
 
 	/// <summary>

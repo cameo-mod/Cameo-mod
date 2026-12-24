@@ -9,10 +9,10 @@ Source pool: selected factions tiberiandawn_gdi, tiberiandawn_nod, redalert_alli
 
 | axis | diagnostic candidate | ruled spec | evidence count | fit-eligible class percentile | contributing actors | basis |
 |---|--:|--:|--:|--:|---|---|
-| hp0 | 25000 | 60000 | 5 | 13.2353 | ra1_allies_alliedartillery, ra1_soviets_nuclearv2launcher, ra1_soviets_v1rockettruck, ra1_soviets_v2rocketlauncher, td_nod_artillery | reference-backed ledger medians, snapped to step 1000 |
-| speed0 | 80 | 75 | 5 | 76.4706 | ra1_allies_alliedartillery, ra1_soviets_nuclearv2launcher, ra1_soviets_v1rockettruck, ra1_soviets_v2rocketlauncher, td_nod_artillery | reference-backed ledger medians, snapped to step 1 |
-| range0_wdist | 12550 | 15000 | 5 | 65 | ra1_allies_alliedartillery, ra1_soviets_nuclearv2launcher, ra1_soviets_v1rockettruck, ra1_soviets_v2rocketlauncher, td_nod_artillery | reference-backed ledger medians, snapped to step 10 |
-| cost0 | 900 | 500 | 5 | 30.8824 | ra1_allies_alliedartillery, ra1_soviets_nuclearv2launcher, ra1_soviets_v1rockettruck, ra1_soviets_v2rocketlauncher, td_nod_artillery | reference-backed ledger medians, snapped to step 100 |
+| hp0 | 25000 | 60000 | 5 | 13.2353 | ra1_allies_alliedartillery, ra1_soviets_nuclearv2launcher, ra1_soviets_katyusha, ra1_soviets_v2rocketlauncher, td_nod_artillery | reference-backed ledger medians, snapped to step 1000 |
+| speed0 | 80 | 75 | 5 | 76.4706 | ra1_allies_alliedartillery, ra1_soviets_nuclearv2launcher, ra1_soviets_katyusha, ra1_soviets_v2rocketlauncher, td_nod_artillery | reference-backed ledger medians, snapped to step 1 |
+| range0_wdist | 12550 | 15000 | 5 | 65 | ra1_allies_alliedartillery, ra1_soviets_nuclearv2launcher, ra1_soviets_katyusha, ra1_soviets_v2rocketlauncher, td_nod_artillery | reference-backed ledger medians, snapped to step 10 |
+| cost0 | 900 | 500 | 5 | 30.8824 | ra1_allies_alliedartillery, ra1_soviets_nuclearv2launcher, ra1_soviets_katyusha, ra1_soviets_v2rocketlauncher, td_nod_artillery | reference-backed ledger medians, snapped to step 100 |
 
 Status: UNAPPROVED; NO MODEL — calibrated damage/reload not supplied
 
@@ -59,7 +59,7 @@ Every classified member with its LIVE resolved-YAML stats as it ships today, sor
 | harkonnen_buzzsaw | d2k_harkonnen | FORMULA | 70000 | 43 | 4352 | 800 | live resolved YAML |
 | naxis_grille | redalert2mod_naxis | FORMULA | 40000 | 80 | 12345 | 800 | live resolved YAML |
 | wc2_orcs_catapult | warcraft2_orcs | FORMULA | 40000 | 40 | 13400 | 800 | live resolved YAML |
-| ra1_soviets_v1rockettruck | redalert_soviets | REF | 25000 | 100 | 9595 | 850 | live resolved YAML |
+| ra1_soviets_katyusha | redalert_soviets | REF | 25000 | 100 | 9595 | 850 | live resolved YAML |
 | atreides_minotaurus | d2k_atreides | FORMULA | 40000 | 43 | 10000 | 900 | live resolved YAML |
 | harkonnen_inkvine | d2k_harkonnen | FORMULA | 45000 | 43 | 10000 | 900 | live resolved YAML |
 | ra2_soviets_v3rocketlauncher | redalert2_soviets | REF | 37500 | 75 | unavailable | 900 | live resolved YAML |
@@ -101,7 +101,7 @@ Read-only R4 sensitivity through reference_targets.target_for's with-Cameo resul
 | tkm_dronepodtruck | Rise of the East/DRON | 44127.6 (n=1) | 80.7456 (n=1) | 6340.47 (n=1) | 1062.88 (n=1) | 8.4245 (n=1) | unapproved |
 | ra1_allies_alliedartillery | Combined Arms/ARTY; DTA Enhanced/RAARTY; OpenRA Red Alert/ARTY | 29944.7 (n=3) | 57.6665 (n=3) | 11836.7 (n=3) | 981.84 (n=3) | 768.059 (n=3) | unapproved |
 | ra1_soviets_nuclearv2launcher | Combined Arms/NUKC | 88711.4 (n=1) | 63.3935 (n=1) | unavailable (n=0) | 3010.08 (n=1) | unavailable (n=0) | unapproved |
-| ra1_soviets_v1rockettruck | Combined Arms/KATY | 33382.6 (n=1) | 76.9314 (n=1) | 9283.1 (n=1) | 1035.2 (n=1) | 452.56 (n=1) | unapproved |
+| ra1_soviets_katyusha | Combined Arms/KATY | 33382.6 (n=1) | 76.9314 (n=1) | 9283.1 (n=1) | 1035.2 (n=1) | 452.56 (n=1) | unapproved |
 | ra1_soviets_v2rocketlauncher | Combined Arms/V2RL; DTA Enhanced/V2RL; OpenRA Red Alert/V2RL | 44849 (n=3) | 67.2095 (n=3) | 12621.1 (n=3) | 1504.21 (n=3) | 861.55 (n=3) | unapproved |
 | td_nod_artillery | Combined Arms/ARTY.nod; DTA Enhanced/ARTY; OpenRA Tiberian Dawn/ARTY | 28665.6 (n=3) | 54.2197 (n=3) | 11314.1 (n=3) | 818.935 (n=3) | 681.461 (n=3) | unapproved |
 | cabal_artilleryspider | CnC Reloaded/AHOWI | 44457.7 (n=1) | 66.0283 (n=1) | 12106 (n=1) | 1370.26 (n=1) | 1023.93 (n=1) | unapproved |
@@ -140,7 +140,7 @@ W24: 6 class members with stacked mains (raw, no exemptions).
 - `corrino_missiletank` / `mtank_pri`: 2 mains
 - `tkm_tornadoglauncher` / `tkmkatyushalalauncherrocketsfire`: 3 mains
 - `japan_ballista` / `BallistaMultiShot`: 2 mains
-- `ra1_soviets_v1rockettruck` / `ra1_soviets_v1rockettruck_v1rocketsthermobaric`: 2 mains
+- `ra1_soviets_katyusha` / `ra1_soviets_katyusha_v1rocketsthermobaric`: 2 mains
 - `ra1_soviets_v2rocketlauncher` / `ra1_soviets_v2rocketlauncher_scudthermobaric`: 5 mains
 
 A zero stacked-main count is not full weapon clearance. Pending class migrations are not silently applied; an empty class stays NO SOURCE. Limited actors need hero-lane evidence, not admission into ordinary distributions.

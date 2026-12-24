@@ -407,7 +407,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void OnlyTheAdmittedCycleCandidateMovesTheCycleAndTheOldLadderIsUntouched()
 		{
 			var p = Source(PipelineFile);
-			Assert.That(p, Does.Contain("if (!AdmitPlanned(bot, queue, item))\n\t\t\t\treturn false;\n\n\t\t\t// c6:"), "a vetoed start returns before the cycle moves");
+			Assert.That(p, Does.Contain("if (!AdmitPlanned(bot, queue, item, pickStage, snapshot.DefenceThreatSeen, pickCandidate != null && pickCandidate != pickName))\n\t\t\t\treturn false;\n\n\t\t\tif (load != null)\n\t\t\t\tlaw?.WaitingCrawlPower?.NotePlantOrdered(load, baseBuilder.PlayerPower.PowerProvided);\n\n\t\t\t// c6:"), "a vetoed start returns before the cycle moves");
 			Assert.That(p, Does.Contain("if (pickStage == BaseBuildStage.S8ProductionCycle)\n\t\t\t\tlastCycledProduction = pickCandidate;"));
 			Assert.That(Count(p, "lastCycledProduction ="), Is.EqualTo(1), "one write on the planned path, after the admission");
 
@@ -424,7 +424,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void ThePlannerWalksTheTierOrderAndTheStageSourceAndSnapshotCarryTheTierInputs()
 		{
 			var plan = Source(PlanFile);
-			Assert.That(plan, Does.Contain("foreach (var stage in BaseBuildTiersCA.Order(snapshot.SustainedActive, snapshot.TierLine, snapshot.ProdCapShort))"));
+			Assert.That(plan, Does.Contain("foreach (var stage in BaseBuildTiersCA.Order(snapshot.SustainedActive, snapshot.TierLine, snapshot.ProdCapShort, snapshot.PassiveBehind))"));
 			Assert.That(plan, Does.Contain("if (!BaseBuildTiersCA.Open(stage, snapshot.TierLine, snapshot.Bank, snapshot.LowCashCut, snapshot.SustainedActive, snapshot.DefenceThreatSeen, BaseBuildTiersCA.CycleHolds(cycleOffered, snapshot.S8RejectedFallthrough), snapshot.ProdCapShort))\n\t\t\t\t\tcontinue;"));
 			Assert.That(plan, Does.Contain("cycleOffered |= stage == BaseBuildStage.S8ProductionCycle && candidate.Name != null;"));
 			Assert.That(plan, Does.Contain("public bool LowCashCut;"));

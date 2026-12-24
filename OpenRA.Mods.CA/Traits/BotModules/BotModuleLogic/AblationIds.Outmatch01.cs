@@ -14,5 +14,6 @@ namespace OpenRA.Mods.CA.Traits
 	public static partial class AblationIds
 	{
 		public const string Outmatch01 = "outmatch_01";
+		public const string EnemyEstimateOutmatch = "enemy_estimate_outmatch";
 	}
 }

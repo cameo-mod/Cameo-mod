@@ -23,7 +23,7 @@ anchor: `SPEC(60000,75,15000,500,1,500)` (cost0 500, O0 1370.00, P0 3180.00, Q0 
 | `ordos_deviatorartillery` | 1250 | 228 | -82% ❗ |
 | `ra1_allies_alliedartillery` | 600 | 167 | -72% ❗ |
 | `ra1_soviets_nuclearv2launcher` | 2300 | 593 | -74% ❗ |
-| `ra1_soviets_v1rockettruck` | 850 | 254 | -70% ❗ |
+| `ra1_soviets_katyusha` | 850 | 254 | -70% ❗ |
 | `ra1_soviets_v2rocketlauncher` | 1600 | 310 | -81% ❗ |
 | `ra2_soviets_v3rocketlauncher` | 900.0 | (no combat stats) | |
 | `siege_tank` | 600 | 342 | -43% ❗ |

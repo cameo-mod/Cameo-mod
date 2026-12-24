@@ -36,7 +36,7 @@ LATER_HISTORICAL_NAMES = {new: old for old, new in LATER_OWNED_NAMES.items()}
 @lru_cache(maxsize=1)
 def owned_checkpoint_history():
     """Pinned, test-only bridges from owner-renaming checkpoints to current rules."""
-    path = pathlib.Path(__file__).parent / 'fixtures' / 'owned_checkpoint_history_20260914.json'
+    path = pathlib.Path(__file__).parent / 'fixtures' / 'owned_checkpoint_history_20260914_build2_l3.json'
     data = json.loads(path.read_text(encoding='utf-8'))
     if data.get('schema') != 1:
         raise AssertionError('unsupported owned-checkpoint history schema')

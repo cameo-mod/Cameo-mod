@@ -38,8 +38,8 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 	}
 
-	/// <summary>The target a raid pick resolved to: an observed economy actor this bot sees NOW (id, cell, value).</summary>
-	internal readonly record struct RaidCandidate(uint TargetId, CPos Cell, int Value);
+	/// <summary>The target a raid pick resolved to: an observed economy actor this bot sees NOW (id, cell, value), or a remembered one with the tick it was last seen.</summary>
+	internal readonly record struct RaidCandidate(uint TargetId, CPos Cell, int Value, int SeenTick = 0);
 
 	internal enum RaidSharedTargetStatus { Missing, Unseen, Gone, Visible }
 
@@ -180,11 +180,14 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			RaidCandidate? best = null;
 			long bestD = long.MaxValue;
-			foreach (var seen in RaidObservedEconomy())
+			var economy = RaidObservedEconomy();
+			raidPickEconomy = economy;
+			foreach (var seen in economy)
 			{
 				if (!seen.Harvester && !seen.Refinery)
 					continue;
 
+				HarvRaidGateRecord();
 				var actor = RaidTargetResolve(seen.ActorId);
 				if (actor == null || seen.Owner == null || actor.Owner != seen.Owner
 					|| !RaidHarvObservation.Matches(seen.Harvester, seen.Refinery,
@@ -205,9 +208,11 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>
 		/// The lane aim of a lost target: the nearest observed refinery (valid snapshot, never Hidden or Shrouded) to the most recent harvester sighting. Null without a sighting or a refinery: no lane, no recon aim, the raid holds.
 		/// </summary>
-		internal CPos? RaidLaneAim()
+		internal CPos? RaidLaneAim() => RaidLaneAim(RaidObservedEconomy());
+
+		/// <summary>The same aim from an economy list the caller has already walked.</summary>
+		static CPos? RaidLaneAim(List<BotObservedEnemy> economy)
 		{
-			var economy = RaidObservedEconomy();
 			BotObservedEnemy? last = null;
 			foreach (var seen in economy)
 				if (seen.Harvester && (!last.HasValue || seen.LastSeenTick > last.Value.LastSeenTick || (seen.LastSeenTick == last.Value.LastSeenTick && seen.ActorId < last.Value.ActorId)))
@@ -450,6 +455,6 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		IReadOnlyList<CPos> IBotScoutInterestProvider.ScoutInterestCells =>
-			raidScoutTick >= 0 && World.WorldTick - raidScoutTick <= RaidValue(RaidKey.LostRecon) ? raidScoutCells : Array.Empty<CPos>();
+			WithUnseenPlaces(raidScoutTick >= 0 && World.WorldTick - raidScoutTick <= RaidValue(RaidKey.LostRecon) ? raidScoutCells : Array.Empty<CPos>());
 	}
 }

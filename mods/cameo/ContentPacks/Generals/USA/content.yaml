@@ -14,6 +14,7 @@ Rules:
 	ContentPacks|Generals/USA/yaml/rules_repair_near.yaml
 	ContentPacks|Generals/USA/yaml/rules_repair_hp_per_step.yaml
 	ContentPacks|Generals/USA/yaml/rules_texts_1221.yaml
+	ContentPacks|Generals/USA/yaml/rules_cluster_mines_1223.yaml
 
 Weapons:
 	ContentPacks|Generals/USA/yaml/weapons.yaml
@@ -21,9 +22,16 @@ Weapons:
 	ContentPacks|Generals/USA/yaml/generals_gap_gla_fake_buildings_weapons.yaml
 	ContentPacks|Generals/USA/yaml/generals_gap_secondary_damage_full_weapons.yaml
 	ContentPacks|Generals/USA/yaml/generals_gap_secondary_damage_retail_weapons_v3.yaml
+	ContentPacks|Generals/USA/yaml/weapons_spectre_gun_1223.yaml
+	ContentPacks|Generals/USA/yaml/weapons_cluster_mines_1223.yaml
+	ContentPacks|Generals/USA/yaml/weapons_nuke_carpet_1223.yaml
 
 Sequences:
 	ContentPacks|Generals/USA/yaml/sequences.yaml
+	ContentPacks|Generals/USA/yaml/sequences_fortified_top_offsets_1223.yaml
+	ContentPacks|Generals/USA/yaml/sequences_bombtruck_look_1223.yaml
+	ContentPacks|Generals/USA/yaml/sequences_roof_layers_1223.yaml
+	ContentPacks|Generals/USA/yaml/sequences_wreck_layers_1223.yaml
 
 
 Notifications:

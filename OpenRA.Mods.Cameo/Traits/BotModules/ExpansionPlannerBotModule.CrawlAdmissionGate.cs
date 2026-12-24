@@ -98,6 +98,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			crawlClaimOwner = null;
 			crawlClaimItem = null;
 			crawlPaidAdmission = crawlAdmissionId;
+			// A committed link is no longer an unqueued consumer. Never count its drain twice.
+			crawlPowerWait = null;
 
 			// The watch for the early re-plan: this order, its producer and its queues (resolved once per order).
 			crawlOrderState = CrawlAdmissionRule.OrderIssued;
@@ -144,7 +146,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 #if CAMEO_DEV_LOGGING
 			if (fire)
-				Log.Write("debug", $"AI ({player.ClientIndex}): crawl link {crawlOrderItem} left production at tick {world.WorldTick}: early re-plan (one link per admission)");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): crawl link {crawlOrderItem} left production at tick {world.WorldTick}: early re-plan (one link per admission)");
 #endif
 			return fire;
 		}

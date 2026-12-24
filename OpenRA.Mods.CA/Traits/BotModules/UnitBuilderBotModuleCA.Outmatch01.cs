@@ -15,7 +15,7 @@ using OpenRA.Mods.Common.Traits;
 namespace OpenRA.Mods.CA.Traits
 {
 	// OUTMATCH-01 stage 1 (row outmatch_01, FIX_PLAN_20261209B F2 part 2). Owner: Fable. The pure rules are OutmatchCA.
-	// Enemy input = the counter memory of this module (the OBSERVED enemy army, fed only by IBotEnemyCompositionProvider's fog memory while the unit roll is on).
+	// OUTMATCH uses the published fog estimate when armed, otherwise the observed counter memory.
 	// Nothing is read from an enemy actor. One own-army scan per OutmatchScanTicks.
 	public partial class UnitBuilderBotModuleCA
 	{
@@ -27,7 +27,15 @@ namespace OpenRA.Mods.CA.Traits
 		int outmatchScanTick = int.MinValue;
 		long outmatchDeficit;
 		int outmatchBoost;
+		AblationLatch ablateEstimateOutmatch;
+		IBotEnemyStrengthEstimate[] outmatchEstimates;
+#if CAMEO_DEV_LOGGING
 		bool outmatchLogged;
+		bool compareHeld, decisionHeld;
+		int lastNewBoost, maxNewBoostStep;
+		bool compared, lastOld, lastNew, lastLive;
+		int compareStart, lastCompare, oldChanges, newChanges;
+#endif
 
 		bool OutmatchOn => switchesActive && Info.Outmatch && UnitRollOn && !ablateOutmatch.Off(player, AblationIds.Outmatch01);
 
@@ -53,6 +61,15 @@ namespace OpenRA.Mods.CA.Traits
 			return OutmatchCA.ExtraReserve(outmatchDeficit, outmatchBoost);
 		}
 
+		internal static (long Value, bool Live) SelectOutmatch(bool enabled, long smoothed, long? estimate)
+		{
+			// Limit only the estimate path. Target multiplies by at most 1.5 x 1600,
+			// and Boost multiplies that target by at most 1000 after its division.
+			return enabled && estimate.HasValue
+				? (Math.Clamp(estimate.Value, 0L, long.MaxValue / 2400), true)
+				: (smoothed, false);
+		}
+
 		void OutmatchRefresh()
 		{
 			var now = world.WorldTick;
@@ -63,6 +80,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!outmatchKnobsResolved)
 			{
 				outmatchKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();
+				outmatchEstimates = player.PlayerActor.TraitsImplementing<IBotEnemyStrengthEstimate>().ToArray();
 				outmatchKnobsResolved = true;
 			}
 
@@ -85,28 +103,116 @@ namespace OpenRA.Mods.CA.Traits
 			var boostK = RefineryLearn.Resolve(outmatchKnobs, OutmatchCA.BoostKKnob, Math.Clamp(Info.OutmatchBoostKPermille, OutmatchCA.MinBoostK, OutmatchCA.MaxBoostK),
 				OutmatchCA.MinBoostK, OutmatchCA.MaxBoostK);
 			var outmatch = OutmatchCA.Permille(botLimits != null ? botLimits.Info.ArmyShareTargetPermille : -1);
+			var smoothed = seen;
+			IBotEnemyStrengthEstimate provider = null;
+			foreach (var candidate in outmatchEstimates)
+				if (candidate.Armed && candidate.Current != null)
+				{
+					provider = candidate;
+					break;
+				}
+
+			var estimate = provider?.EnemyArmyTotal;
+			var input = SelectOutmatch(Info.EnemyEstimateOutmatch && !ablateEstimateOutmatch.Off(player, AblationIds.EnemyEstimateOutmatch), smoothed, estimate);
+			seen = input.Value;
 			var target = OutmatchCA.Target(seen, expect, outmatch, seats);
 			outmatchDeficit = OutmatchCA.Deficit(target, own);
 			outmatchBoost = OutmatchCA.Boost(outmatchDeficit, own, boostK);
-			OutmatchLog(seen, own, target, outmatch, seats);
+#if CAMEO_DEV_LOGGING
+			if (estimate.HasValue)
+				CompareOutmatch(now, provider, smoothed, estimate.Value, own, expect, outmatch, seats, boostK, input.Live);
+
+			OutmatchLog(seen, own, target, outmatch, seats, smoothed, estimate, input.Live, provider);
+#endif
+		}
+
+#if CAMEO_DEV_LOGGING
+		void CompareOutmatch(int now, IBotEnemyStrengthEstimate provider, long oldValue, long newValue, long own, int expect, int ratio, int seats, int boostK, bool live)
+		{
+			var oldDeficit = OutmatchCA.Deficit(OutmatchCA.Target(oldValue, expect, ratio, seats), own);
+			var newDeficit = OutmatchCA.Deficit(OutmatchCA.Target(SelectOutmatch(true, oldValue, newValue).Value, expect, ratio, seats), own);
+			var oldBoost = OutmatchCA.Boost(oldDeficit, own, boostK);
+			var newBoost = OutmatchCA.Boost(newDeficit, own, boostK);
+			if (compared)
+				maxNewBoostStep = Math.Max(maxNewBoostStep, Math.Abs(newBoost - lastNewBoost));
+			lastNewBoost = newBoost;
+
+			var before = oldDeficit > 0;
+			var after = newDeficit > 0;
+			var regular = !compared || now - lastCompare >= 750;
+			var changed = !compared || before != lastOld || after != lastNew || live != lastLive;
+			if (!compared)
+				compareStart = lastCompare = now;
+			else
+			{
+				if (before != lastOld)
+					oldChanges++;
+				if (after != lastNew)
+					newChanges++;
+			}
+
+			compared = true;
+			lastOld = before;
+			lastNew = after;
+			lastLive = live;
+			if (!regular && !changed && !compareHeld)
+				return;
+
+			if (regular)
+				lastCompare = now;
+
+			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+			if (sink == null || !sink.Enabled)
+				return;
+
+			if (!provider.TryEstimateRow(now, regular, ref compareHeld, out var capped))
+				return;
+
+			var ticks = Math.Max(1, now - compareStart);
+			sink.Commit(BotDecisionLine.Begin("decision", now, "unit_builder")
+				.Int("seat", Array.IndexOf(world.Players, player))
+				.Str("topic", "estimate_compare")
+				.Str("reader", "outmatch")
+				.Str("reason", regular ? "sample" : "change")
+				.Int("frame_tick", provider.Tick)
+				.Int("rows_capped", capped)
+				.Int("outmatch.old_boost", oldBoost)
+				.Int("outmatch.new_boost", newBoost)
+				.Int("outmatch.new_boost_step_max", maxNewBoostStep)
+				.Long("outmatch.old", oldValue)
+				.Long("outmatch.new", newValue)
+				.Int("outmatch.old_behind", before ? 1 : 0)
+				.Int("outmatch.new_behind", after ? 1 : 0)
+				.Int("outmatch.flip", before != after ? 1 : 0)
+				.Int("outmatch.live", live ? 1 : 0)
+				.Long("outmatch.old_flips_per_10k", oldChanges * 10000L / ticks)
+				.Long("outmatch.new_flips_per_10k", newChanges * 10000L / ticks));
 		}
 
 		// Decision log, change-only (behind / not behind): the USER can see when and why the bot leans to units and counters. Observation only.
-		void OutmatchLog(long seen, long own, long target, int outmatch, int seats)
+		void OutmatchLog(long seen, long own, long target, int outmatch, int seats, long smoothed, long? estimate, bool live, IBotEnemyStrengthEstimate provider)
 		{
 			var behind = outmatchDeficit > 0;
 			if (behind == outmatchLogged)
 				return;
 
-			outmatchLogged = behind;
 			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
 			if (sink == null || !sink.Enabled)
 				return;
 
+			var capped = 0;
+			if (provider != null && !provider.TryEstimateRow(world.WorldTick, false, ref decisionHeld, out capped))
+				return;
+
+			outmatchLogged = behind;
 			sink.Commit(BotDecisionLine.Begin("decision", world.WorldTick, "unit_builder")
 				.Int("seat", Array.IndexOf(world.Players, player))
 				.Str("topic", "outmatch")
+				.Int("rows_capped", capped)
 				.Str("reason", behind ? "behind_target" : "target_met")
+				.Long("enemy_estimate", estimate ?? -1)
+				.Long("enemy_smoothed", smoothed)
+				.Str("source", live ? "estimate" : "smoothed")
 				.Int("enemy_seen", (int)Math.Min(int.MaxValue, seen))
 				.Int("own_army", (int)Math.Min(int.MaxValue, own))
 				.Int("target", (int)Math.Min(int.MaxValue, target))
@@ -115,5 +221,6 @@ namespace OpenRA.Mods.CA.Traits
 				.Int("outmatch_permille", outmatch)
 				.Int("team_seats", seats));
 		}
+#endif
 	}
 }

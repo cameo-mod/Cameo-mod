@@ -42,11 +42,15 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		// alternates the engage path and the lure Move even with the rallyMode latch armed.
 		ProtectionEpisode episode;
 
+		// PROTECT-LEASH-01 (row protect_leash): the same confirm-streak hysteresis on "something is beyond the leash", so a target hovering at the boundary neither drops nor re-engages every tick.
+		ProtectionEpisode leashEpisode;
+
 		public void Activate(SquadCA owner)
 		{
 			tryAttackTick = owner.SquadManager.Info.ProtectionScanRadius;
 			rallyMode = 0;
 			episode = default;
+			leashEpisode = default;
 		}
 
 		public void Tick(SquadCA owner)
@@ -62,11 +66,26 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var closestEnemy = owner.SquadManager.FindClosestEnemy(leader, protectionScanRadius);
 
 			var holding = owner.SquadManager.TryGetProtectionRally(out var rally);
+			var scopedRelease = owner.SquadManager.GuardReleaseScopeApplies(owner);
+			var quiet = closestEnemy == null && (!owner.IsTargetValid || !owner.IsTargetVisible);
+			if (scopedRelease && owner.SquadManager.ShouldReleaseScopedDefenders(owner, holding, quiet))
+			{
+				owner.SquadManager.ReleaseDefenders(owner.Bot, owner);
+				return;
+			}
+
 			if (!holding || (leader.Location - rally).LengthSquared <= owner.SquadManager.Info.LureRallyRadiusCells * owner.SquadManager.Info.LureRallyRadiusCells)
 			{
 				rallyMode = 0;
 				episode = default;
 			}
+
+			// PROTECT-LEASH-01 (row protect_leash): an own-base squad never chases beyond its leash; a target that leaves it is dropped, and a squad that is already beyond it walks back.
+			if (owner.SquadManager.ProtectLeashApplies(owner) && LeashGuard(owner, leader, ref closestEnemy))
+				return;
+#if CAMEO_DEV_LOGGING
+			owner.SquadManager.JoinRecorder?.LeashFallback(owner);
+#endif
 
 			// "Quiet" also covers a target that is still valid but invisible (fled into fog): the squad cannot
 			// fight it and would otherwise loop Attack→Flee forever with the release timer reset every pass.
@@ -75,13 +94,16 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				// DF-2: a predicted attack is on its way — wait at the rally point instead of going home.
 				if (holding)
 				{
+#if CAMEO_DEV_LOGGING
+					owner.SquadManager.JoinRecorder?.Path(owner, "rally");
+#endif
 					if ((leader.Location - rally).LengthSquared > owner.SquadManager.Info.LureRallyRadiusCells * owner.SquadManager.Info.LureRallyRadiusCells)
 						QueueRallyOrder(owner, 1, rally);
 					return;
 				}
 
 				// DF release: a defence that stayed quiet long enough is over — everyone back to their job.
-				if (owner.SquadManager.ShouldReleaseDefenders(true))
+				if (!scopedRelease && owner.SquadManager.ShouldReleaseDefenders(true))
 				{
 					owner.SquadManager.ReleaseDefenders(owner.Bot, owner);
 					return;
@@ -97,13 +119,17 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				return;
 			}
 
-			owner.SquadManager.ShouldReleaseDefenders(false);
+			if (!scopedRelease)
+				owner.SquadManager.ShouldReleaseDefenders(false);
 
 			// TEAM-DEFEND-02 (row tm_defend_two_tier): the alarm's attacker is unseen, so T2 gave the squad a TERRAIN target (Target.Actor is null). Nothing below may read TargetActor then: the squad walks to the cell with an
 			// attack-move, and T2 clears the target (-> the quiet release above) once the leader stands there with no attacker in sight. Before the row existed no code gave this squad a terrain target, so no old path reaches this branch.
 			if (closestEnemy == null && owner.TargetActor == null && owner.Target.Type == TargetType.Terrain)
 			{
 				var cell = owner.World.Map.CellContaining(owner.Target.CenterPosition);
+#if CAMEO_DEV_LOGGING
+				owner.SquadManager.JoinRecorder?.Path(owner, "terrain");
+#endif
 				QueueDeduped(owner, "AttackMove", SquadOrderKey.ForCell("AttackMove", cell), Target.FromCell(owner.World, cell), owner.Units.Select(u => u.Actor));
 				return;
 			}
@@ -127,6 +153,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			if (luring)
 			{
+#if CAMEO_DEV_LOGGING
+				owner.SquadManager.JoinRecorder?.Path(owner, "lure");
+#endif
 				QueueRallyOrder(owner, 2, rally);
 				return;
 			}
@@ -226,6 +255,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			if (cannotRetaliate)
 			{
+#if CAMEO_DEV_LOGGING
+				owner.SquadManager.JoinRecorder?.Path(owner, "cannot_retaliate");
+#endif
 				owner.FuzzyStateMachine.ChangeState(owner, new UnitsForProtectionFleeState(), false);
 				return;
 			}
@@ -239,16 +271,80 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				var ground = attackingUnits.Where(a => !a.Info.HasTraitInfo<AircraftInfo>()).ToList();
 				if (ground.Count > 0)
 				{
+#if CAMEO_DEV_LOGGING
+					owner.SquadManager.JoinRecorder?.Path(owner, "focus");
+#endif
 					var planned = TargetPrioIssue(owner, leader.CenterPosition, protectionScanRadius, ground, TargetPrioPurposes.Of(owner.Type), null,
 						"AttackMove", Target.FromActor(owner.TargetActor));
 					attackingUnits.RemoveAll(planned.Contains);
 				}
 			}
 
+#if CAMEO_DEV_LOGGING
+			owner.SquadManager.JoinRecorder?.Path(owner, "resupply");
+#endif
 			QueueDeduped(owner, "ReturnToBase", SquadOrderKey.Plain("ReturnToBase"), Target.Invalid, resupplyingUnits, terminal: true);
+#if CAMEO_DEV_LOGGING
+			owner.SquadManager.JoinRecorder?.Path(owner, "follower");
+#endif
 			QueueDeduped(owner, "AttackMove", SquadOrderKey.ForCell("AttackMove", leader.Location), Target.FromCell(owner.World, leader.Location), followingUnits);
+#if CAMEO_DEV_LOGGING
+			owner.SquadManager.JoinRecorder?.Path(owner, "direct");
+#endif
 			if (!owner.SquadManager.Info.UseSquadOrderDedup || owner.TargetActor != null)
 				QueueDeduped(owner, "AttackMove", SquadOrderKey.ForActor("AttackMove", owner.TargetActor), Target.FromActor(owner.TargetActor), attackingUnits);
+		}
+
+		// PROTECT-LEASH-01: true when the squad is beyond its leash and a walk-back order was queued (the tick is handled). Otherwise it may drop a target that left the leash (the
+		// closest enemy and the squad's own target) and let the normal flow go on, which makes the squad quiet and lets the one release trigger dissolve it.
+		bool LeashGuard(SquadCA owner, Actor leader, ref Actor closestEnemy)
+		{
+			var sm = owner.SquadManager;
+			var leash = sm.ProtectLeashCellsNow();
+			var target = closestEnemy ?? (owner.IsTargetValid ? owner.TargetActor : null);
+			var leaderBeyond = sm.ProtectBeyond(owner, leader.Location, leash);
+			var hasTarget = target != null;
+			var targetBeyond = hasTarget && sm.ProtectBeyond(owner, target.Location, leash);
+
+			// Fable F1 (71f42373): a leader far from the protected point with a target inside the leash is on its way to the fight, not beyond the leash.
+			var beyond = ProtectLeashCA.LeashInput(leaderBeyond, hasTarget, targetBeyond);
+			leashEpisode = leashEpisode.Eval(beyond, sm.Info.ProtectionLureEnterConfirmTicks, sm.Info.ProtectionLureAbortConfirmTicks);
+#if CAMEO_DEV_LOGGING
+			sm.JoinRecorder?.Leash(owner, leashEpisode.Luring ? "luring" : beyond ? "pending" : "inside");
+#endif
+			if (!leashEpisode.Luring)
+				return false;
+
+			if (closestEnemy != null && sm.ProtectBeyond(owner, closestEnemy.Location, leash))
+#if CAMEO_DEV_LOGGING
+			{
+				sm.JoinRecorder?.Leash(owner, "dropped");
+#endif
+				closestEnemy = null;
+#if CAMEO_DEV_LOGGING
+			}
+#endif
+
+			if (owner.TargetActor != null && sm.ProtectBeyond(owner, owner.TargetActor.Location, leash))
+#if CAMEO_DEV_LOGGING
+			{
+				sm.JoinRecorder?.Leash(owner, "dropped");
+#endif
+				owner.TargetActor = null;
+#if CAMEO_DEV_LOGGING
+			}
+#endif
+
+			if (!ProtectLeashCA.LeashWalkBack(leaderBeyond, hasTarget, targetBeyond))
+				return false;
+
+			var cell = sm.ProtectReturnCell(owner, leader.Location);
+#if CAMEO_DEV_LOGGING
+			sm.JoinRecorder?.Leash(owner, "walk_back");
+#endif
+			QueueDeduped(owner, "Move", SquadOrderKey.ForCell("Move", cell), Target.FromCell(owner.World, cell), owner.Units.Select(u => u.Actor));
+			sm.ProtectDiag(owner, "return leash=" + leash + " to=" + cell.X + "," + cell.Y);
+			return true;
 		}
 
 		// AR-S: the latch wins over the freshly computed mode — a lure that goes quiet keeps
@@ -267,7 +363,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			var set = SquadOrderDedup.EmitSet(owner.OrderMemory, armed, owner.Units.Select(u => u.Actor),
 				SquadOrderKey.ForCell(orderName, rally), terminal: false);
 			if (set != null)
-				owner.Bot.QueueOrder(new Order(orderName, null, Target.FromCell(owner.World, rally), false,
+				SquadOrderDoor.Issue(owner.Bot, new Order(orderName, null, Target.FromCell(owner.World, rally), false,
 					groupedActors: set));
 		}
 

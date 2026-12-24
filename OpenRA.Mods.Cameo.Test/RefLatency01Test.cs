@@ -70,6 +70,16 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void ConcurrentProducerHoldsUseDistinctKeysAndEmitProducer()
+		{
+			var src = Source("mods/Cameo/Traits/BotModules/BuildQueueDecisionObserver.cs");
+			Assert.That(src, Does.Contain("var key = (transition.ProducerActorId, transition.Queue, transition.ItemId, transition.EpisodeId);"));
+			Assert.That(src, Does.Contain("heldByItem.TryGetValue(key"));
+			Assert.That(src, Does.Contain("heldByItem.Remove(key);"));
+			Assert.That(src, Does.Contain(".Long(\"producer\", transition.ProducerActorId)"));
+		}
+
+		[Test]
 		public void TheDecisionLogWritesTheCellAndTheProvingActor()
 		{
 			var src = Source("mods/Cameo/Traits/BotModules/BuildQueueDecisionObserver.cs");

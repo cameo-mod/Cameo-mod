@@ -120,6 +120,7 @@ namespace OpenRA.Mods.Generals.Traits
 		public const int FeedbackTime = 30; // ticks; = a bit over 1s. must be >= netlag.
 
 		readonly World world;
+		GeneralsSightings sightings;
 		readonly Player player;
 
 		UnitComposition activeComposition;
@@ -672,7 +673,10 @@ namespace OpenRA.Mods.Generals.Traits
 				{
 					currentCount = numAirToAirUnits;
 					var numFriendlyAirToAirUnits = player.World.Actors.Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Ally && Info.AirToAirUnits.Contains(a.Info.Name));
-					var numEnemyAirThreatUnits = player.World.Actors.Count(a => a.Owner.RelationshipWith(player) == PlayerRelationship.Enemy && Info.AirThreatUnits.Contains(a.Info.Name));
+					// only the air threats this bot has viewed in the last minute
+					sightings ??= new GeneralsSightings(world, player);
+					sightings.Look();
+					var numEnemyAirThreatUnits = sightings.Recent(1800).Count(s => Info.AirThreatUnits.Contains(s.Info.Name));
 					limit = Math.Max(numEnemyAirThreatUnits - numFriendlyAirToAirUnits + 1, limit);
 
 					if (Info.MaxAirSuperiority > 0)

@@ -59,6 +59,11 @@ namespace OpenRA.Mods.Cameo.Dev
 	/// </summary>
 	public readonly record struct SeatObservation(string Personality, string OwnFaction, IReadOnlyList<EnemyObservation> Enemies, string MainTarget, string MainTargetStyle, double? Signal);
 
+	/// <summary>
+	/// LEARN_COUNCIL addendum 01 D7: this trainer stays A-only (the four scopes G, F, E, S). The map scope R (its weights, its closed shadow loop, the v2
+	/// snapshot keys) and every learning-council estimator are stepped only by the offline fitter (tools/ai/learn_council_r.py, learn_council_resp.py), so
+	/// this class is NOT their mirror. LearnAllTrainerAOnlyTest pins that it holds no such member.
+	/// </summary>
 	public static class LearnAllTrainer
 	{
 		const double Scale = 1e9;
@@ -223,14 +228,19 @@ namespace OpenRA.Mods.Cameo.Dev
 		}
 	}
 
-	/// <summary>The deterministic text of a table (DEV/tests only; the release never writes a snapshot): sorted personalities, knobs and keys, tabs, "\n", invariant integers.</summary>
+	/// <summary>
+	/// The deterministic text of a table (DEV/tests only; the release never writes a snapshot): sorted personalities, knobs and keys, tabs, "\n", invariant integers.
+	/// LEARN_COUNCIL step 1 (Parse rule): the known entries first, then the opaque entries a newer version carried, verbatim in ordinal key order (a knob's after its
+	/// known children, the top-level ones after every knob), with Version = max(this build's version, the version the table was read from). Mirrors write_text in tools/ai/fit_learn_all.py.
+	/// </summary>
 	public static class LearnAllSnapshotWriter
 	{
 		public static string Write(LearnTable table, bool includeApplied = true)
 		{
 			var sb = new StringBuilder();
 			sb.Append(LearnAllSnapshot.Root).Append(":\n");
-			sb.Append("\tVersion: ").Append(LearnAllSnapshot.Version.ToString(CultureInfo.InvariantCulture)).Append('\n');
+			var version = Math.Max(LearnAllSnapshot.Version, table.FileVersion);
+			sb.Append("\tVersion: ").Append(version.ToString(CultureInfo.InvariantCulture)).Append('\n');
 			if (includeApplied && table.AppliedGames.Count > 0)
 			{
 				sb.Append("\tApplied:\n");
@@ -250,10 +260,22 @@ namespace OpenRA.Mods.Cameo.Dev
 						sb.Append("\t\tEnemy@").Append(kv.Key).Append(": ").Append(kv.Value.ToString(CultureInfo.InvariantCulture)).Append('\n');
 					foreach (var kv in axes.Style)
 						sb.Append("\t\tStyle@").Append(kv.Key).Append(": ").Append(kv.Value.ToString(CultureInfo.InvariantCulture)).Append('\n');
+					foreach (var kv in axes.Extra)
+						AppendOpaque(sb, "\t\t", kv.Value);
 				}
 			}
 
+			foreach (var kv in table.Extra)
+				AppendOpaque(sb, "\t", kv.Value);
+
 			return sb.ToString();
+		}
+
+		/// <summary>One opaque MiniYaml subtree, re-serialized by the engine (key, value, children one tab deeper) at the given indent.</summary>
+		static void AppendOpaque(StringBuilder sb, string indent, MiniYamlNode node)
+		{
+			foreach (var line in node.Value.ToLines(node.Key, node.Comment))
+				sb.Append(indent).Append(line).Append('\n');
 		}
 	}
 }

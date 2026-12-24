@@ -434,6 +434,7 @@ xmas_santas_house:
 	Inherits@IDISABLE: ^DisabledOverlay
 	Inherits@shape: ^4x2Shape
 	Inherits@SW: ^PrimarySuperweapon
+	-BotSuperweapon:
 	Valued:
 		Cost: 4000
 	Tooltip:

@@ -134,9 +134,15 @@ namespace OpenRA.Mods.Cameo.Test
 				all += File.ReadAllText(f).Replace("\r\n", "\n");
 
 			Assert.That(Regex.Matches(all, @"\(int Units, int Value\) WaveMinBars\(\)").Count, Is.EqualTo(1), "one definition");
-			Assert.That(Regex.Matches(all, @"WaveMinBars\(\)").Count, Is.EqualTo(18), "the definition and the 17 readers (launch, publish, issue, push bar, timeout, keep-going, pincer, rejoin, stalemate, late push, logs)");
+			Assert.That(Regex.Matches(all, @"WaveMinBars\(\)").Count, Is.EqualTo(21), "the definition and the 20 readers including SMART B2, SMART B5 and PUSH-REINFORCE");
 			Assert.That(Regex.Matches(all, @"WaveBarUnits\(").Count, Is.EqualTo(2), "the definition and its one caller, WaveMinBars: no reader builds its own bar");
-			Assert.That(Regex.Matches(all, @"WaveBarValueAware\.UnitBar\(").Count, Is.EqualTo(1), "one formula");
+
+			// M9.03 G3: a DEV build asks the same formula once more with a floor of 1, to see whether the floor decided the bar. It is compiled out of a release build and is
+			// never returned; the bar itself still has one call.
+			const string DevRead = "#if CAMEO_DEV_LOGGING\n\t\t\tvar natural = WaveBarValueAware.UnitBar(tierUnits, valueBar, units, value, 1);\n"
+				+ "\t\t\twaveLiveBinding = FloorDecides(waveBarFloor, tierUnits, natural, Info.TeamLeadJoinMinUnits, waveBarLiveUnits) ? waveBarFloor : 0;\n#endif\n";
+			Assert.That(Regex.Matches(all, Regex.Escape(DevRead)).Count, Is.EqualTo(1), "the one DEV read of the formula");
+			Assert.That(Regex.Matches(all.Replace(DevRead, string.Empty), @"WaveBarValueAware\.UnitBar\(").Count, Is.EqualTo(1), "one formula");
 		}
 
 		[Test]
@@ -222,7 +228,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(row, Does.Contain("\n        knob: WaveBarMinUnitsFloor\n"));
 			Assert.That(row, Does.Contain("\n        bounds: min=" + WaveBarValueAware.MinFloor + ",max=" + WaveBarValueAware.MaxFloor + ",safety_floor=3,unit=units\n"));
 			Assert.That(row, Does.Contain("\n        prior: " + WaveBarValueAware.PriorFloor + "\n"));
-			Assert.That(row, Does.Contain("\n        state: wired_inert_without_provider\n"), "Fable N4: no fight-outcome credit per launch yet");
+			Assert.That(row, Does.Contain("\n        state: frozen_until_training_gate\n"), "the DEV wave credit emits the key, so the fitter must hold it");
 			Assert.That(Regex.Matches(registry, @"\n        rank: 102\n").Count, Is.EqualTo(1));
 		}
 	}

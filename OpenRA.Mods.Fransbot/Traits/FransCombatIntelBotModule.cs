@@ -223,9 +223,12 @@ namespace OpenRA.Mods.Common.Traits
 			nextForceSummaryTick = world.WorldTick + Info.ForceSummaryInterval + (int)self.ActorID % Info.ScanInterval;
 			nextReconcileSummaryTick = world.WorldTick + Math.Max(250, Info.ScanInterval * 4);
 			pendingReconciledContacts = 0;
-			FransBotLog.BotDebug(world,
-				"{0}: FransCombatIntel PERSISTENT STRUCTURE MEMORY + LIVE-ID SNAPSHOT active: mobile contacts still decay, but observed enemy buildings remain at their last-seen cells with full remembered value until direct observation proves them gone/changed. Only ActorIDs are retained for live snapshots. Armed/defensive buildings use {1}% purchase cost, passive buildings use {2}%.",
-				player, Info.StaticGroundDefenseValuePercent, Info.PassiveBuildingValuePercent);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: FransCombatIntel PERSISTENT STRUCTURE MEMORY + LIVE-ID SNAPSHOT active: mobile contacts still decay, but observed enemy buildings remain at their last-seen cells with full remembered value until direct observation proves them gone/changed. Only ActorIDs are retained for live snapshots. Armed/defensive buildings use {1}% purchase cost, passive buildings use {2}%.",
+					player, Info.StaticGroundDefenseValuePercent, Info.PassiveBuildingValuePercent);
 		}
 
 		protected override void TraitDisabled(Actor self)
@@ -404,9 +407,12 @@ namespace OpenRA.Mods.Common.Traits
 			// Aggregate the diagnostics so fair-intel cleanup does not become new per-scan log spam.
 			if (pendingReconciledContacts > 0 && world.WorldTick >= nextReconcileSummaryTick)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: combat intel reconciled {1} stale mobile/structure contact(s) since the last summary because their last-seen cells were directly visible and the actors were no longer there/enemy-owned; remembered knowledge was removed immediately.",
-					player, pendingReconciledContacts);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: combat intel reconciled {1} stale mobile/structure contact(s) since the last summary because their last-seen cells were directly visible and the actors were no longer there/enemy-owned; remembered knowledge was removed immediately.",
+						player, pendingReconciledContacts);
 				pendingReconciledContacts = 0;
 				nextReconcileSummaryTick = world.WorldTick + Math.Max(250, Info.ScanInterval * 4);
 			}
@@ -414,9 +420,12 @@ namespace OpenRA.Mods.Common.Traits
 			if (world.WorldTick >= nextForceSummaryTick)
 			{
 				nextForceSummaryTick = world.WorldTick + Info.ForceSummaryInterval;
-				FransBotLog.BotDebug(world,
-					"{0}: combat intel sees {1} enemy combat threat(s) value {2}; remembers {3}; believed combat value {4}.",
-					player, VisibleEnemyCombatUnitCount, VisibleEnemyCombatValue, RememberedEnemyCombatUnitCount, EstimatedEnemyCombatValue);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: combat intel sees {1} enemy combat threat(s) value {2}; remembers {3}; believed combat value {4}.",
+						player, VisibleEnemyCombatUnitCount, VisibleEnemyCombatValue, RememberedEnemyCombatUnitCount, EstimatedEnemyCombatValue);
 			}
 		}
 

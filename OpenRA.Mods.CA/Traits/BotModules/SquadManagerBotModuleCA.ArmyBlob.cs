@@ -369,6 +369,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			var line = TeamLeadEngageLinePermille();
 			var enemy = line > 0 ? TeamLeadObservedEnemyAt(order.Target) : 0;
+#if CAMEO_DEV_LOGGING
+			// SIG-FIGHT-01 (DEV): what this test read, for the outcome credit of the line. Observation only.
+			FightAccept(order, blobValue, enemy, line);
+#endif
 			if (EngageQuote.Engage(blobValue, enemy, line))
 				return false;
 

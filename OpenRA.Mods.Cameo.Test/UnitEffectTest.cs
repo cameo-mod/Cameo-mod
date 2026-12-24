@@ -200,8 +200,9 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheOffPathLeavesTheRollFractionUntouched()
 		{
 			var u = RepoFile(Bots + "UnitBuilderBotModuleCA.cs");
-			Assert.That(u, Does.Contain("fractions[i] = RollParameters.Fraction(name);\n\t\t\t\tif (unitEffectOn)\n\t\t\t\t\tfractions[i] = UnitEffectFraction(name, fractions[i]);"),
-				"the effect term is one guarded line after the yaml fraction");
+			// PROD-TRANSFER-01 (review F1) puts the replacement hand-over between the yaml fraction and the effect term; the hand-over is null with the map off, so the off path still reads the yaml fraction only.
+			Assert.That(u, Does.Contain("fractions[i] = RollParameters.Fraction(name);\n\t\t\t\tif (handed != null && handed.TryGetValue(name, out var handOverShare))\n\t\t\t\t\tfractions[i] = Math.Max(fractions[i], handOverShare);\n\t\t\t\tif (unitEffectOn)\n\t\t\t\t\tfractions[i] = UnitEffectFraction(name, fractions[i]);"),
+				"the effect term is one guarded line after the yaml fraction and the (map-gated) hand-over");
 			Assert.That(u, Does.Contain("var unitEffectOn = UnitEffectOn;"), "read once per roll");
 
 			var p = RepoFile(Bots + "UnitBuilderBotModuleCA.UnitEffect.cs");

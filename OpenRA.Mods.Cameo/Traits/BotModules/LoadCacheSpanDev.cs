@@ -31,8 +31,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static void End(World world, string cache, long started)
 		{
 			var ms = (Stopwatch.GetTimestamp() - started) * 1000.0 / Stopwatch.Frequency;
-			Log.Write("perf", string.Format(CultureInfo.InvariantCulture,
-				"LOAD-CACHE cache={0} ms={1:F3} tick={2} load=1", cache, ms, world.WorldTick));
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("perf", string.Format(CultureInfo.InvariantCulture,
+					"LOAD-CACHE cache={0} ms={1:F3} tick={2} load=1", cache, ms, world.WorldTick));
 		}
 	}
 }

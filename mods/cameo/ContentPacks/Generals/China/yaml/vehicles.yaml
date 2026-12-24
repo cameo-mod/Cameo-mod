@@ -20,6 +20,8 @@ china_upgrade_capturebuilding:
 # CAPTURE-UPGRADES end
 
 china_mobileconstructionvehicle:
+	BotRoles:
+		Roles: mcv
 	Inherits: ^generals_effects_vehicle
 	Inherits@selection: ^SelectableSupportUnit
 	Inherits@mcv: ^MCV
@@ -81,6 +83,8 @@ china_mobileconstructionvehicle:
 		Prerequisite: mmchina
 
 china_mobileconstructionvehicle_bot:
+	BotRoles:
+		Roles: mcv
 	Inherits: china_mobileconstructionvehicle
 	Buildable:
 		BuildPaletteOrder: 200
@@ -772,6 +776,8 @@ china_gattlingtank:
 		PlayerPalette: generals
 
 china_supplytruck:
+	BotRoles:
+		Roles: harvester
 	Inherits: ^generals_effects_vehicle
 	Inherits@harv: ^Harvester
 	Inherits@selection: ^SelectableEconomicUnit
@@ -1324,6 +1330,8 @@ china_mine_minefield:
 		RequiresCondition: neutronmines
 
 china_mobileconstructionvehicleboss:
+	BotRoles:
+		Roles: mcv
 	Inherits: ^generals_effects_vehicle
 	Inherits@selection: ^SelectableSupportUnit
 	Inherits@mcv: ^MCV
@@ -1385,6 +1393,8 @@ china_mobileconstructionvehicleboss:
 		Prerequisite: mmleang
 
 china_mobileconstructionvehicleboss_bot:
+	BotRoles:
+		Roles: mcv
 	Inherits: china_mobileconstructionvehicleboss
 	Buildable:
 		BuildPaletteOrder: 200
@@ -1397,6 +1407,8 @@ china_mobileconstructionvehicleboss_bot:
 		VoiceSet: PRCMCCVoice
 
 china_leangsupplytruck:
+	BotRoles:
+		Roles: harvester
 	Inherits: china_supplytruck
 	Buildable:
 		BuildDuration: 500

@@ -712,6 +712,8 @@ gla_hijacker:
 		Range: 3413
 
 gla_worker:
+	BotRoles:
+		Roles: harvester
 	Inherits: ^generals_effects_soldier
 	Inherits@barracksheal: ^GeneralsBarracksHealing
 	Inherits@faerie: ^GeneralsFaerieFire

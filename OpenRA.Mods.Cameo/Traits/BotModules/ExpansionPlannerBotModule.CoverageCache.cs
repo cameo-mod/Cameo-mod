@@ -261,7 +261,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var tp in world.ActorsWithTrait<Refinery>())
 			{
 				var a = tp.Actor;
-				if (a.Owner != player || a.IsDead || !a.IsInWorld)
+				if (a.Owner != player || a.IsDead || !a.IsInWorld || !CountsAsFieldRefinery(a.Info))
 					continue;
 
 				g.RefineryCells.Add(a.Location);
@@ -388,7 +388,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (covDevSweepLines < CovDevSweepLineCap)
 			{
 				covDevSweepLines++;
-				Log.Write("debug", $"EXP-COV-SWEEP player={player.ClientIndex} tick={world.WorldTick} sweep_visits={covDevVisitsSinceReopen} reopens={covDevReopens} visits_since_last_sweep={covDevVisitsSinceSweep} anchors={anchors.Count} scanned={coverageSweepScanned}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"EXP-COV-SWEEP player={player.ClientIndex} tick={world.WorldTick} sweep_visits={covDevVisitsSinceReopen} reopens={covDevReopens} visits_since_last_sweep={covDevVisitsSinceSweep} anchors={anchors.Count} scanned={coverageSweepScanned}");
 			}
 
 			covDevReopens = 0;
@@ -419,7 +420,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			covDevMismatches++;
 			if (covDevMismatches <= CovDevMismatchCap || covDevMismatches % 100 == 0)
-				Log.Write("debug", $"COVERAGE-CACHE MISMATCH player={player.ClientIndex} tick={world.WorldTick} n={covDevMismatches} first={diff}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"COVERAGE-CACHE MISMATCH player={player.ClientIndex} tick={world.WorldTick} n={covDevMismatches} first={diff}");
 #endif
 		}
 		// end CovDevVerify

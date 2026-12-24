@@ -18,6 +18,51 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public class MarchEvalTest
 	{
+		[TestCase(20, false, 64)]
+		[TestCase(20, true, 40)]
+		[TestCase(40, false, 120)]
+		[TestCase(40, true, 80)]
+		[TestCase(10, true, 36)]
+		public void EscortRadiusRespectsCatchUpFloor(int count, bool waiting, int cellsSquared)
+		{
+			const long cellSquared = 1024L * 1024;
+			Assert.That(MarchEvalCA.EscortRadiusSquared(count * cellSquared, 6, 2, waiting),
+				Is.EqualTo(cellsSquared * cellSquared));
+		}
+
+		[Test]
+		public void IsolatedRushLeaderWaitsUntilEscortClosesOrKickOverrides()
+		{
+			const long cellSquared = 1024L * 1024;
+			bool NeedsEscort(int cells, bool waiting) => MarchEvalCA.NeedsEscort(
+				SquadCAType.Rush, true, 40 * cellSquared, 6, 2, waiting, cells * cells * cellSquared);
+
+			Assert.That(MarchEvalCA.LeaderWaitLatches(NeedsEscort(12, false), false), Is.True);
+			Assert.That(MarchEvalCA.LeaderWaitHolds(NeedsEscort(10, true), false), Is.True);
+			Assert.That(MarchEvalCA.LeaderWaitHolds(NeedsEscort(8, true), false), Is.False);
+			Assert.That(MarchEvalCA.LeaderWaitLatches(NeedsEscort(10, false), false), Is.False);
+			Assert.That(MarchEvalCA.LeaderWaitHolds(NeedsEscort(12, true), true), Is.False);
+		}
+
+		[TestCase(SquadCAType.Rush, true, long.MaxValue)]
+		[TestCase(SquadCAType.Rush, false, 144L * 1024 * 1024)]
+		[TestCase(SquadCAType.Guerrilla, true, 144L * 1024 * 1024)]
+		[TestCase(SquadCAType.Harass, true, 144L * 1024 * 1024)]
+		public void EscortCheckIgnoresSoloDisabledAndRaidingUnits(SquadCAType type, bool enabled, long nearestSq)
+		{
+			Assert.That(MarchEvalCA.NeedsEscort(type, enabled, 40L * 1024 * 1024, 6, 2, false, nearestSq), Is.False);
+		}
+
+		[Test]
+		public void NewRearAtSamePositionDoesNotInheritDamageOrStall()
+		{
+			var replacement = MarchEvalCA.RearStallNext(false, true, 30, true, 200, 800);
+			Assert.That(replacement, Is.EqualTo((0, -1, false)));
+			var baseline = MarchEvalCA.RearStallNext(true, true, replacement.StallTicks, true, 200, replacement.PrevHp);
+			Assert.That(baseline, Is.EqualTo((1, 200, false)));
+			Assert.That(MarchEvalCA.RearStallNext(true, true, baseline.StallTicks, true, 190, baseline.PrevHp).UnderFire, Is.True);
+		}
+
 		// Hotspot #2 (2026-10-04): GroundUnitsAttackMoveStateCA's decisions — the stuck
 		// detector truth table, the make-way-before-kick escalation, the leader-wait
 		// latch, route params (incl. the laziness contract on the random draw),
@@ -117,16 +162,16 @@ namespace OpenRA.Mods.Cameo.Test
 		public void RearStallTracksPositionAndHp()
 		{
 			// Movement resets and unprimes the HP watch.
-			Assert.That(MarchEvalCA.RearStallNext(false, 20, true, 500, 800), Is.EqualTo((0, -1, false)));
+			Assert.That(MarchEvalCA.RearStallNext(true, false, 20, true, 500, 800), Is.EqualTo((0, -1, false)));
 
 			// Same position ticks up; first primed tick can't flag under-fire (prevHp -1).
-			Assert.That(MarchEvalCA.RearStallNext(true, 0, true, 500, -1), Is.EqualTo((1, 500, false)));
+			Assert.That(MarchEvalCA.RearStallNext(true, true, 0, true, 500, -1), Is.EqualTo((1, 500, false)));
 
 			// HP drop while stalled → under fire (the pull-back trigger).
-			Assert.That(MarchEvalCA.RearStallNext(true, 30, true, 450, 500), Is.EqualTo((31, 450, true)));
+			Assert.That(MarchEvalCA.RearStallNext(true, true, 30, true, 450, 500), Is.EqualTo((31, 450, true)));
 
 			// No health → ticks but HP watch untouched.
-			Assert.That(MarchEvalCA.RearStallNext(true, 5, false, 0, -1), Is.EqualTo((6, -1, false)));
+			Assert.That(MarchEvalCA.RearStallNext(true, true, 5, false, 0, -1), Is.EqualTo((6, -1, false)));
 		}
 
 		[Test]

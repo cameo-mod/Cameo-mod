@@ -136,6 +136,7 @@ namespace OpenRA.Mods.CA.Traits
 				case HarassCapCA.RaidAction.Hold:
 					if (DecisionLogOn)
 						NoteRaidRefusal("small_hold", units, -1, -1);
+					HarvRaidGateCount(HarvRaidGate.SmallHeld);
 					return true;
 
 				default:

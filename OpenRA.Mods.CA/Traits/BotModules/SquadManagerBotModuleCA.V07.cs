@@ -30,7 +30,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!WaveMinActive)
 				return false;
 
-			var (minUnits, minValue) = WaveMinBars();
+			var (minUnits, minValue) = WavePincerBars();
 			var (value0, _) = order.Totals(0);
 			var (value1, _) = order.Totals(1);
 			var units0 = order.ProngUnits(0);
@@ -167,7 +167,7 @@ namespace OpenRA.Mods.CA.Traits
 			long value = 0;
 			foreach (var u in unitsHangingAroundTheBase)
 			{
-				if (!TeamLeadJoinable(u))
+				if (!TeamLeadJoinableRead(u))
 					continue;
 
 				units++;

@@ -66,6 +66,7 @@ Player:
 			atreides_rocketturret: 15
 			atreides_palace: 1
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			atreides_mobileconstructionvehicle: 5000
 		UnitIntervals:

@@ -35,6 +35,7 @@ namespace OpenRA.Mods.CA.Traits
 			public int StartedTick;
 			public int Visits;
 			public int Repicks;
+			public bool CrawlRejected;
 			public int Variant;
 			public BuildingType Type;
 			public CPos? DefenseCenter;
@@ -57,6 +58,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool VisitPlacementQueue(IBot bot, ProductionQueue queue)
 		{
+#if CAMEO_DEV_LOGGING
+			using var bbVisit = BbStepScope.Visit(baseBuilder.BbSpikeActive, queue);
+#endif
 			// PERF-BB-01 Lane C (K1): a queue with a pending PlaceAnywhere entry resumes it without a classic search.
 			if (TryVisitPendingAnywhere(bot, queue, out var pendingActive))
 				return pendingActive;
@@ -84,9 +88,11 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool PlacementStillOwned(ProductionQueue queue, PendingPlacement search) =>
 			baseBuilder.PerfBbLaneBArmed && !ablatePlacementVisits.Off(player, AblationIds.PerfBbLaneB)
+			&& (search.Type != BuildingType.Defense || !LocalSitesActive()
+				|| search.FrontDefenseAnchor == FrontDefenseAnchor(search.Type, search.Item.Item))
 			&& placementOwnAssets.Armed && queue.Actor != baseBuilder.RelocationHoldConyard
 			&& ReferenceEquals(queue.AllQueued().FirstOrDefault(), search.Item) && search.Item.Done
-			&& !baseBuilder.RefinerySearchOwns(search.Item)
+			&& !baseBuilder.RefPlacementMarkLive(search.Item) && !baseBuilder.RefinerySearchOwns(search.Item)
 			&& (!baseBuilder.ExpansionPrebuildEnabled || baseBuilder.DemandForQueuedItem(search.Item.Item, queue.Actor) == null)
 			&& (!baseBuilder.TryGetBuildingLimit(search.Item.Item, out var limit)
 				|| !BaseBuilderQueueEvalCA.LimitReached(AIUtils.CountBuildingByCommonName(new HashSet<string> { search.Item.Item }, player), limit));
@@ -118,10 +124,15 @@ namespace OpenRA.Mods.CA.Traits
 
 		bool ResumePlacement(IBot bot, ProductionQueue queue, PendingPlacement search)
 		{
+#if CAMEO_DEV_LOGGING
+			using var bbVisit = BbStepScope.Visit(baseBuilder.BbSpikeActive, queue);
+#endif
 			var version = placementOwnAssets.VersionOf(OwnAssetClass.Building);
 			CPos? cell;
 			var variant = search.Variant;
 			var info = world.Map.Rules.Actors[search.Item.Item];
+			BeginDefenseMask(search.Type, info);
+			defenseCrawlRejected = defenseMaskActive && search.CrawlRejected;
 			var diameter = 2L * search.Inputs.MaxRange + 1;
 			var visitCap = Math.Max(24, diameter * diameter / PlacementSearchCursor.TestsPerVisit + 2);
 			if (search.Visits >= visitCap || (ReadyWatchdogOn
@@ -134,6 +145,9 @@ namespace OpenRA.Mods.CA.Traits
 				lastFrontBackPick = search.FrontBackPick;
 				demandAdvisedDefense = false;
 				PlaceAnywhereReset();
+				if (IsRefineryItem(search.Item.Item))
+					return RefineryWatchdogHandoff(bot, queue, search, info);
+
 				return FinishReadyPlacement(bot, queue, search.Item, info, null, search.Type, null,
 					0, "PlaceBuilding", false, false, 0, false, preferredIncomplete: true);
 			}
@@ -225,6 +239,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			search.Visits++;
 			var complete = search.Cursor.Visit(search.Legal, search.Rank, out selected, out var repicks);
+			search.CrawlRejected = defenseCrawlRejected;
 			search.Repicks += repicks;
 			if (complete)
 				PlacementVisitLog(search.Item.Item, search.Visits, search.Repicks, false);

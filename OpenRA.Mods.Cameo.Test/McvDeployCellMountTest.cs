@@ -18,7 +18,10 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var original = Fixture("mcv_deploy_cell_legacy_block_02.yaml");
 			var expected = original.Replace("\tMcvExpansionManagerBotModule:\n",
-				"\tMcvExpansionManagerBotModule:\n\t\tSkipUnreachableDeployCellsCondition: genericbot\n");
+				"\tMcvExpansionManagerBotModule:\n\t\tSkipUnreachableDeployCellsCondition: genericbot\n")
+				// MCV-FACTORY-TKM-01: the TKM MCV is built at the war factory. The list named the yard, so a TKM bot with no yard never asked for an MCV.
+				.Replace("futuretech_warpgate, tkm_constructionyard, ", "futuretech_warpgate, tkm_warfactory, ");
+			Assert.That(expected, Does.Contain("futuretech_warpgate, tkm_warfactory, "));
 			Assert.That(Fixture("mcv_deploy_ai.yaml"), Does.Contain(expected));
 		}
 

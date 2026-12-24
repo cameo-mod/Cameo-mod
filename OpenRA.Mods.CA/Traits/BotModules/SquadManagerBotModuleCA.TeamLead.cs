@@ -124,16 +124,28 @@ namespace OpenRA.Mods.CA.Traits
 			s.FuzzyStateMachine?.CurrentState is TeamLeadGatherStateCA, World.WorldTick, s.FormedTick, Info.TeamLeadFreshSquadTicks);
 
 		// A pool unit that can join a ground wave: live, armed, ground (Mobile), neither artillery nor fire support (those never enter the Rush squad).
-		bool TeamLeadJoinable(UnitWposWrapper u) => !unitCannotBeOrdered(u.Actor) && u.Actor.Info.HasTraitInfo<AttackBaseInfo>() && u.Actor.Info.HasTraitInfo<MobileInfo>()
-			&& !Info.ArtilleryTypes.Contains(u.Actor.Info.Name) && !Info.FireSupportTypes.Contains(u.Actor.Info.Name)
-			&& PoolLeaseOkWhenOn(u.Actor);
+		bool TeamLeadJoinable(UnitWposWrapper u) => TeamLeadJoinableShape(u) && PoolLeaseOkWhenOn(u.Actor);
+
+		bool TeamLeadJoinableShape(UnitWposWrapper u) => !unitCannotBeOrdered(u.Actor) && u.Actor.Info.HasTraitInfo<AttackBaseInfo>() && u.Actor.Info.HasTraitInfo<MobileInfo>()
+			&& !Info.ArtilleryTypes.Contains(u.Actor.Info.Name) && !Info.FireSupportTypes.Contains(u.Actor.Info.Name);
+
+		// LEASE-CLAIM-SWEEP-01: the same answer as TeamLeadJoinable for a counting or logging read, with no Idle claim. The take sites keep TeamLeadJoinable.
+		bool TeamLeadJoinableRead(UnitWposWrapper u)
+		{
+			var leases = BotUnitLeases.Of(Player);
+			return !unitCannotBeOrdered(u.Actor)
+				&& !FireTakeBlocks(u.Actor, ArmyDuty.TeamPush, false) && u.Actor.Info.HasTraitInfo<AttackBaseInfo>() && u.Actor.Info.HasTraitInfo<MobileInfo>()
+				&& !Info.ArtilleryTypes.Contains(u.Actor.Info.Name) && !Info.FireSupportTypes.Contains(u.Actor.Info.Name)
+				&& TeamLeadJoinReadRule.PoolOk(IdlePoolOn(leases), BotUnitLeases.IsClaimedByOther(leases, u.Actor, LeaseOwner));
+		}
 
 		// This seat's Rush squad that gathers for the open order (the biggest one): new joinable units merge into it.
 		SquadCA TeamLeadGatheringSquad()
 		{
 			SquadCA best = null;
 			foreach (var s in Squads)
-				if (s.IsValid && s.Type == SquadCAType.Rush && s.FuzzyStateMachine?.CurrentState is TeamLeadGatherStateCA && (best == null || s.Units.Count > best.Units.Count))
+				if (s.IsValid && s.Type == SquadCAType.Rush && s.FuzzyStateMachine?.CurrentState is TeamLeadGatherStateCA && (best == null || s.Units.Count > best.Units.Count)
+					&& !TeamPushSyncIsAbsent(teamLeadTeam?.Order, s))
 					best = s;
 
 			return best;
@@ -143,13 +155,21 @@ namespace OpenRA.Mods.CA.Traits
 		bool TeamLeadMergeIntoGatherSquad(IBot bot, TeamLeadOrder order)
 		{
 			var squad = TeamLeadGatheringSquad();
-			if (squad == null)
+			if (squad == null || FireSquadHeld(squad))
 				return false;
 
 			// ARMY-ONE-ISSUER-01 B1 (sq_rank_enforce): a guard-lent unit joins only its own order (always true for the live order; a closed order's lend goes back to the guard).
 			var joinDuty = order.AllIn ? ArmyDuty.AllIn : ArmyDuty.TeamPush;
-			var joinable = unitsHangingAroundTheBase.Where(u => TeamLeadJoinable(u)
+#if CAMEO_DEV_LOGGING
+			var gatherDutyRefusalsBefore = DutyRefusals;
+#endif
+			var joinable = unitsHangingAroundTheBase.Where(u => TeamLeadJoinableRead(u)
 				&& DutyMayTake(DutyTakeSite.Pool, joinDuty, false, order.Seq, u.Actor, nameof(TeamLeadMergeIntoGatherSquad))).ToList();
+#if CAMEO_DEV_LOGGING
+			GatherHoldNoteJoin(order, squad, joinable, DutyRefusals - gatherDutyRefusalsBefore,
+				joinable.Count != 0 && ArmyGroupedJoinOn && !TeamLeadCA.BatchReady(joinable.Count,
+					AllInCA.JoinMinUnits(order.AllIn, Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits)));
+#endif
 			if (joinable.Count == 0)
 				return false;
 
@@ -158,22 +178,32 @@ namespace OpenRA.Mods.CA.Traits
 			if (ArmyGroupedJoinOn && !TeamLeadCA.BatchReady(joinable.Count, AllInCA.JoinMinUnits(order.AllIn, Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits)))
 				return false;
 
+			// LEASE-CLAIM-SWEEP-01: the claim comes with the take. Each unit is claimed as it is moved; a unit another module holds by now is skipped and
+			// never walked. Only the taken units are ledgered and counted. Nothing is claimed before the batch check above.
 			var cell = World.Map.CellContaining(TeamLeadRallyOf(squad, order));
+			var taken = new List<UnitWposWrapper>(joinable.Count);
 			foreach (var u in joinable)
 			{
+				if (!TeamLeadJoinable(u))
+					continue;
+
+				taken.Add(u);
 				squad.Units.Add(u);
 				unitsHangingAroundTheBase.Remove(u);
-				bot.QueueOrder(new Order("Move", u.Actor, Target.FromCell(World, cell), false));
+				SquadOrderDoor.Issue(bot, new Order("Move", u.Actor, Target.FromCell(World, cell), false));
 			}
 
-			LedgerClaim(joinDuty, nameof(TeamLeadMergeIntoGatherSquad), "gather_merge_seq" + order.Seq, joinable);
-			DutyMapClaim(joinDuty, order.Seq, false, joinable);
+			if (taken.Count == 0)
+				return false;
+
+			LedgerClaim(joinDuty, nameof(TeamLeadMergeIntoGatherSquad), "gather_merge_seq" + order.Seq, taken);
+			DutyMapClaim(joinDuty, order.Seq, false, taken);
 
 			ReconcileSquadLeases();
 			foreach (var n in notifyIdleBaseUnits)
 				n.UpdatedIdleBaseUnits(unitsHangingAroundTheBase);
 
-			DiagnosticSquadEvent(squad, "team_merge", "seq=" + order.Seq + " units=" + joinable.Count);
+			DiagnosticSquadEvent(squad, "team_merge", "seq=" + order.Seq + " units=" + taken.Count);
 			return true;
 		}
 
@@ -293,7 +323,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!TeamLeadPincerDoubleOn || !WaveMinActive)
 				return false;
 
-			var (minUnits, minValue) = WaveMinBars();
+			var (minUnits, minValue) = WavePincerBars();
 			var (units, value) = order.CommittedTotals();
 			if (TeamLeadCA.PincerGathered(units, value, minUnits, minValue))
 				return false;
@@ -402,7 +432,7 @@ namespace OpenRA.Mods.CA.Traits
 			var seats = new List<TeamLeadCA.Seat>();
 			foreach (var p in World.Players)
 			{
-				if (!p.IsBot || p.NonCombatant || (p != Player && !Player.IsAlliedWith(p)) || !TeamLeadSeatCapable(p))
+				if (!p.IsBot || p.NonCombatant || (p != Player && !BotTeam.SameTeam(Player, p)) || !TeamLeadSeatCapable(p))
 					continue;
 
 				seats.Add(new TeamLeadCA.Seat(TeamLeadKeyOf(p), TeamLeadScoreOf(p), p.WinState == WinState.Undefined));
@@ -415,7 +445,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			long value = 0;
 			foreach (var u in unitsHangingAroundTheBase)
-				if (!TeamLeadBarJoinableOn || TeamLeadJoinable(u))
+				if (!TeamLeadBarJoinableOn || TeamLeadJoinableRead(u))
 					value += UnitValue(u.Actor);
 			return value;
 		}
@@ -434,6 +464,24 @@ namespace OpenRA.Mods.CA.Traits
 			assignRolesTicks = BotPeriod.F1(World.WorldTick, 0, Info.AssignRolesInterval);
 			DiagnosticTeamEvent("team_takeover", "tick=" + World.WorldTick);
 		}
+
+#if CAMEO_DEV_LOGGING
+		const int TeamRowTicks = 600;
+		int teamArmyRowTick;
+		int teamHeldRowTick;
+
+		// DEV only: where this seat's army is while the team bars see no idle blob - the units of each squad type and the units answering fire.
+		void TeamArmyRow(int now, int blobUnits)
+		{
+			if (DiagnosticWriter == null || now - teamArmyRowTick < TeamRowTicks)
+				return;
+
+			teamArmyRowTick = now;
+			var squads = string.Join(" ", Squads.Where(s => s.IsValid).GroupBy(s => s.Type).OrderBy(g => g.Key)
+				.Select(g => g.Key.ToString().ToLowerInvariant() + "=" + g.Sum(s => s.Units.Count)));
+			DiagnosticTeamEvent("team_army", "blob=" + blobUnits + " fire=" + fireUnits.Count + " " + squads);
+		}
+#endif
 
 		/// <summary>One team pass, at most every TeamLeadCheckTicks per bot: publish the own pool; the first bot of the team to arrive in a window also elects and keeps the order.</summary>
 		void TeamLeadTick(IBot bot)
@@ -460,6 +508,9 @@ namespace OpenRA.Mods.CA.Traits
 			// TEAM-LEAD-02: the blob is every idle army unit of the member - the pool plus its formed quiet squads, not the pool alone.
 			var (poolUnits, poolValue) = TeamLeadCadenceActive ? TeamLeadBlob() : (unitsHangingAroundTheBase.Count, TeamLeadPoolValue());
 			team.Publish(teamLeadKey, poolUnits, poolValue, now, TeamLeadCadenceActive && TeamLeadIdleAtLimit());
+#if CAMEO_DEV_LOGGING
+			TeamArmyRow(now, poolUnits);
+#endif
 			if (now >= team.NextEvalTick)
 			{
 				team.NextEvalTick = now + Info.TeamLeadCheckTicks;
@@ -525,7 +576,7 @@ namespace OpenRA.Mods.CA.Traits
 		// The member's idle army: the pool plus the units of its formed quiet wave squads (the squads TeamLeadPrepare joins to an order or dismisses).
 		(int Units, long Value) TeamLeadBlob()
 		{
-			var units = TeamLeadBarJoinableOn ? unitsHangingAroundTheBase.Count(TeamLeadJoinable) : unitsHangingAroundTheBase.Count;
+			var units = TeamLeadBarJoinableOn ? unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) : unitsHangingAroundTheBase.Count;
 			var value = TeamLeadPoolValue();
 			foreach (var s in Squads)
 			{
@@ -601,6 +652,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (allIn != null && TeamLeadOpenOrder() is { AllIn: false } open)
 			{
 				open.MarkAllIn(allIn);
+				DefenceWonAim(open);
 				TeamLeadAllInRecord("all_in_start", open, "why=" + allIn + " upgraded=1");
 			}
 
@@ -610,6 +662,9 @@ namespace OpenRA.Mods.CA.Traits
 				ArmyLivePublishWhy(now < initialAttackDelay ? "initial_delay" : "order_open", now);
 				return;
 			}
+
+			// ATTACK-BAR-LEARNED-01 (row wave_bar_learned): no order is open, so the learned start bar may be read again.
+			WaveStartRefresh();
 
 			// TEAM-GATHER-02 (tl_grace_rally): no new order right after a cancel (V04: a rally order was re-published every ~500 ticks).
 			if (DecisionLogOn && ArmyLivePublishWhyOn && TeamLeadGraceRallyOn && TeamLeadCA.RepublishHeld(now, team.LastCancelTick, Info.TeamLeadRepublishHoldTicks))
@@ -625,6 +680,9 @@ namespace OpenRA.Mods.CA.Traits
 			// LATEPUSH-01 P2 (row lp_all_in_publish): an open all-in trigger tests what the team can send (WAVE-MIN bars); every other publish tests the blob.
 			var readyBlob = allIn != null ? LatePushAllInBlob(team, now, blob) : blob;
 			var ready = TeamLeadCA.BlobReady(readyBlob.Units, readyBlob.Value, Info.TeamLeadJoinMinUnits, WaveMinCA.Limits(barUnits, barValue), barUnits, barValue);
+#if CAMEO_DEV_LOGGING
+			var barDecided = WaveStartDecides(ready, now);
+#endif
 			var interval = TeamLeadCA.PublishInterval(TeamLeadCadenceTicks(), Info.TeamLeadFallbackTicks);
 			var why = TeamLeadCA.OrderDue(false, ready, now, team.LastOrderTick, interval, team.AnyAtCap(now, Info.TeamLeadPoolMaxAgeTicks) || allIn != null)
 				? TeamLeadCA.PublishWhy.Ready
@@ -651,7 +709,7 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				if (!rallyFloor)
 					ArmyLivePublishWhy(ready ? "cadence_wait"
-						: readyBlob.Units < System.Math.Max(System.Math.Max(1, Info.TeamLeadJoinMinUnits), barUnits) ? "below_bars_units" : "below_bars_value",
+						: readyBlob.Units <= 0 ? "pool_empty" : readyBlob.Units < System.Math.Max(System.Math.Max(1, Info.TeamLeadJoinMinUnits), barUnits) ? "below_bars_units" : "below_bars_value",
 						now, readyBlob.Units, readyBlob.Value, barUnits, barValue);
 				return;
 			}
@@ -661,6 +719,8 @@ namespace OpenRA.Mods.CA.Traits
 			// ARMY-BLOB-01 F1e E1 (Fable C1): the contest tier judges the ready blob this publish tested (no order exists yet, so nothing is committed); a rally publish skips it.
 			teamLeadContestOwn = why == TeamLeadCA.PublishWhy.Ready ? readyBlob.Value : -1;
 			var picked = TeamLeadPickOrderTarget(home, now, out var target, out var targetId);
+			// SMART-B1-DEFENCE-WON-01: the counter-attack goes where the beaten attackers were last seen.
+			DefenceWonAim(why == TeamLeadCA.PublishWhy.Ready ? allIn : null, ref picked, ref target, ref targetId);
 			if (!picked)
 				ArmyLivePublishWhy("no_target", now, blob.Units, blob.Value, barUnits, barValue);
 
@@ -689,6 +749,8 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			// LATEPUSH-01 P0 (DEV only): the order row of the assignment evidence.
 			LatePushOrderRow(order, blob.Units, blob.Value, barUnits, barValue);
+			if (barDecided && allIn == null && why == TeamLeadCA.PublishWhy.Ready)
+				waveStartSeq = order.Seq;
 #endif
 			if (order.AllIn)
 				TeamLeadAllInRecord("all_in_start", order, "why=" + order.AllInWhy + " blob=" + blob.Units + "/" + blob.Value + " target=" + targetId + " hunt=" + (targetId == 0 ? 1 : 0));
@@ -747,12 +809,12 @@ namespace OpenRA.Mods.CA.Traits
 				if (TeamLeadMergeIntoGatherSquad(bot, order))
 					return;
 
-				if (unitsHangingAroundTheBase.Count(TeamLeadJoinable) < AllInCA.JoinMinUnits(order.AllIn, Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits))
+				if (unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) < AllInCA.JoinMinUnits(order.AllIn, Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits))
 					return;
 			}
 
 			// An all-in order counts the joinable units only (two artillery pieces would form an empty squad each check).
-			if ((order.AllIn ? unitsHangingAroundTheBase.Count(TeamLeadJoinable) : unitsHangingAroundTheBase.Count)
+			if ((order.AllIn ? unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) : unitsHangingAroundTheBase.Count)
 				< AllInCA.JoinMinUnits(order.AllIn, teamLeadIsLeader && !order.GatherOnly && !order.Extending ? Info.TeamLeadLeaderMinUnits : Info.TeamLeadJoinMinUnits, Info.TeamLeadAllInJoinMinUnits))
 				return;
 
@@ -857,7 +919,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var blob = teamLeadTeam.Pool(now, Info.TeamLeadPoolMaxAgeTicks);
-			var (minUnits, minValue) = WaveMinActive ? WaveMinBars() : (0, 0);
+			var (minUnits, minValue) = WaveMinActive ? WavePincerBars() : (0, 0);
 			var wide = TeamLeadPincerWideOn;
 			var blobOk = wide
 				? PincerWideCA.PincerBlob(blob.Units, blob.Value, Info.TeamLeadJoinMinUnits, WaveMinCA.Limits(minUnits, minValue), minUnits, minValue, Info.TeamLeadPincerArmPercent)
@@ -1113,6 +1175,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			// A report stays only while its squad is in the gather state (tl_gather_hold keeps a fighting squad in it: the fight is no state change).
 			order.Prune(o => o is SquadCA q && q.IsValid && q.FuzzyStateMachine?.CurrentState is TeamLeadGatherStateCA);
+			// TEAM-PUSH-SYNC-01: nor does the report of a squad that is on a better-ranked duty (fire response, defence); the push bars do not wait for it.
+			TeamPushSyncDropAbsent(order);
 			// An order published by the leader's team check has no squad yet: the members form theirs on their next check and report from the gather
 			// state one squad pass later, so the no-report grace is longer while TEAM-LEAD-02 publishes (Info switch; the row only changes the publish).
 			var reportGrace = (Info.TeamLeadCadenceEnabled ? 5 : 2) * Info.TeamLeadCheckTicks;
@@ -1147,10 +1211,16 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (cancel != null)
 			{
+				var pauseSince = team.LastCancelTick;
 				order.Cancelled = true;
 				order.CancelReason = cancel;
 				if (cancel != "leader_changed")
 					team.LastCancelTick = now;
+
+				// FINISH-LEAD-01: far ahead, an order that got no squad starts no new pause before the next order.
+				if (cancel == "no_squads")
+					team.LastCancelTick = FinishLeadCA.CancelTick(FinishLeadDrops(order, now, FinishLeadCA.NoPause, "no_pause"), cancel, pauseSince, team.LastCancelTick);
+
 				DiagnosticTeamEvent("team_cancel", "seq=" + order.Seq + " why=" + cancel + " age=" + (now - order.IssueTick) + " reports=" + order.ReportCount + " leader=" + order.LeaderKey
 					+ " elected=" + (team.Election.Leader ?? "none"));
 				return;
@@ -1181,7 +1251,12 @@ namespace OpenRA.Mods.CA.Traits
 					if (TeamLeadCA.PincerPushDue(now, order.IssueTick, Info.TeamLeadGatherMinTicks, Info.TeamLeadPincerGatherMaxTicks, Info.TeamLeadPincerHoldTicks,
 						ready0, ready1, order.FirstReadyTick) && !TeamLeadPincerThinCollapse(order, now) && !TeamLeadPushHeld(order, now))
 					{
+						// TEAM-PUSH-SYNC-01: the push waits for the slowest seat first.
+						if (TeamPushSyncHolds(team, order, now))
+							return;
+
 						order.PushTick = now;
+						TeamPushSyncSchedule(order, now);
 						TeamLeadAllInPushRecord(order, now);
 						order.PushReason = ready0 && ready1 ? "pincer_ready" : now - order.IssueTick >= Info.TeamLeadPincerGatherMaxTicks ? "pincer_window" : "pincer_hold";
 						DiagnosticTeamEvent("team_push", "seq=" + order.Seq + " why=" + order.PushReason + " age=" + (now - order.IssueTick) + " prongs=" + committed0 + "/" + committed1);
@@ -1194,14 +1269,19 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			var (committed, arrived) = order.Totals();
-			if (TeamLeadCA.PushDue(now, order.IssueTick, Info.TeamLeadGatherMinTicks, Info.TeamLeadGatherMaxTicks, committed, arrived, Info.TeamLeadArrivePercent)
+			if (TeamLeadCA.PushDue(now, order.IssueTick, FinishLeadGatherMin(order, now), Info.TeamLeadGatherMaxTicks, committed, arrived, Info.TeamLeadArrivePercent)
 				&& !TeamLeadPushHeld(order, now))
 			{
 				// CONSOLIDATE-02 Q7 (sq_pincer_push): the push is due and the push bar passed - an arrived blob that can field two arms becomes a pincer instead of pushing.
 				if (ArmyPincerPushOn && TeamLeadPincerAtPush(order, now))
 					return;
 
+				// TEAM-PUSH-SYNC-01: the push waits for the slowest seat first.
+				if (TeamPushSyncHolds(team, order, now))
+					return;
+
 				order.PushTick = now;
+				TeamPushSyncSchedule(order, now);
 				TeamLeadAllInPushRecord(order, now);
 				order.PushReason = now - order.IssueTick >= Info.TeamLeadGatherMaxTicks ? "window" : "arrived";
 				DiagnosticTeamEvent("team_push", "seq=" + order.Seq + " why=" + order.PushReason + " age=" + (now - order.IssueTick) + " committed=" + committed + " arrived=" + arrived);
@@ -1229,8 +1309,18 @@ namespace OpenRA.Mods.CA.Traits
 			if (TeamLeadCA.PushBarPassed(units, value, Info.TeamLeadJoinMinUnits, needUnits, minValue) && !TeamLeadEngageHeld(order, value, now))
 				return false;
 
+			GatherHoldNoteBar(order, TeamLeadCA.PushBarPassed(units, value, Info.TeamLeadJoinMinUnits, needUnits, minValue) ? "engage_line" : "arrival_bar");
 			if (!order.Extending)
 				DiagnosticTeamEvent("team_push_hold", "seq=" + order.Seq + " arrived=" + units + "/" + value + " bars=" + needUnits + "/" + minValue + " idle=" + teamIdle + " age=" + (now - order.IssueTick));
+#if CAMEO_DEV_LOGGING
+			// DEV only: the row above is written once; the same hold going on is repeated here with what the order still counts.
+			else if (DiagnosticWriter != null && now - teamHeldRowTick >= TeamRowTicks)
+			{
+				teamHeldRowTick = now;
+				DiagnosticTeamEvent("team_push_held", "seq=" + order.Seq + " arrived=" + units + "/" + value + " committed=" + committedUnits + " reports=" + order.ReportCount
+					+ " age=" + (now - order.IssueTick));
+			}
+#endif
 
 			// TEAM-GATHER-01 (tl_grace_hold): a held push counts as life of the order, so the no-report grace cannot run out under it.
 			if (TeamLeadGraceHoldOn)
@@ -1252,8 +1342,20 @@ namespace OpenRA.Mods.CA.Traits
 			if (!TeamLeadCA.BarTimeoutPush(now, order.PushBarSince, Info.TeamLeadPushBarMaxTicks, units, value, Info.TeamLeadJoinMinUnits, minUnits, minValue))
 				return false;
 
+			// TRICKLE-FIX-01 R16-02 (tl_timeout_engage): the timeout re-evaluates the engage line too. A blob still below it does not attack; it regroups (the cancel below dissolves it).
+			if (TeamTimeoutEngageOn && !order.AllIn && TeamLeadEngageHeld(order, value, now))
+			{
+				DiagnosticTeamEvent("team_timeout_hold", "seq=" + order.Seq + " why=engage_line arrived=" + units + "/" + value);
+				return false;
+			}
+
+			// TRICKLE-FIX-01 R16-08 (DEV telemetry): the timeout entry path never reaches the pincer test; the log says so.
+			if (ArmyPincerPushOn)
+				DiagnosticTeamEvent("pincer_skipped", "seq=" + order.Seq + " why=timeout_path arrived=" + units + "/" + value + " prongs=" + (order.HasProngs ? 1 : 0));
+
 			TeamLeadBarTimeoutPushLog(order, now, units, value, minUnits, minValue);
 			order.PushTick = now;
+			TeamPushSyncSchedule(order, now);
 			TeamLeadAllInPushRecord(order, now);
 			order.PushReason = "bar_timeout";
 			DiagnosticTeamEvent("team_push", "seq=" + order.Seq + " why=" + order.PushReason + " age=" + (now - order.IssueTick) + " committed=" + order.CommittedTotals().Units
@@ -1333,6 +1435,10 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			// PRESSURE-02 R5: a squad held by a pressure play answers to the director only.
 			if (s.PressureHeld)
+				return true;
+
+			// TRICKLE-FIX-01 part 2 (sq_repool_close): a quiet squad of the last closed Done order re-pools on its own seat's pass (F2).
+			if (ArmyRepoolIfClosed(s))
 				return true;
 
 			// CONSOLIDATE-02 Q4 (sq_order_engaged): a squad of the pushed order reports what it holds (the order's Done test) and follows the leader's retarget.
@@ -1523,7 +1629,11 @@ namespace OpenRA.Mods.CA.Traits
 			var rally = TeamLeadRallyOf(squad, order);
 			var near = squad.Units.Count(u => (u.Actor.CenterPosition - rally).HorizontalLengthSquared <= radiusSquared);
 			// TEAM-GATHER-02 c2 (tl_join_merge): arrival per unit, so units merged in at home do not undo the arrival of the units already at the rally.
-			order.Report(squad, SquadValueOf(squad), near * 100 >= squad.Units.Count * Info.TeamLeadArrivePercent, squad.Units.Count, TeamLeadJoinMergeOn ? near : -1);
+			// TRICKLE-FIX-01 R16-01 (tl_arrived_exact): the arrived value is the value of the units that stand at the rally (exact, not pro rata by count).
+			var arrivedExact = TeamLeadArrivedExactOn && TeamLeadJoinMergeOn
+				? squad.Units.Where(u => (u.Actor.CenterPosition - rally).HorizontalLengthSquared <= radiusSquared).Sum(u => (long)UnitValue(u.Actor))
+				: -1L;
+			order.Report(squad, SquadValueOf(squad), near * 100 >= squad.Units.Count * Info.TeamLeadArrivePercent, squad.Units.Count, TeamLeadJoinMergeOn ? near : -1, arrivedExact);
 			order.LastReportTick = World.WorldTick;
 		}
 
@@ -1532,6 +1642,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		internal void TeamLeadNoteGo(SquadCA squad, TeamLeadOrder order)
 		{
+#if CAMEO_DEV_LOGGING
+			if (waveGroup == squad)
+				WaveFinish(0);
+#endif
 			squad.TeamPushSeq = order.Seq;
 			squad.TeamTargetSeq = order.TargetSeq;
 			DiagnosticSquadEvent(squad, "team_go", "seq=" + order.Seq + " why=" + order.PushReason);

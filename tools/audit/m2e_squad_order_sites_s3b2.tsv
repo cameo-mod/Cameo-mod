@@ -1,0 +1,22 @@
+# M2-e S3b-2 squad membership exits (disband and transfer sites). Base: codemonkey/m2e-s3b2-disband-transfer-01 stacked on 37722eab; line numbers are at 37722eab (before S3b-2).
+# op: remove = Units.Remove/RemoveAt/RemoveAll/Clear on a squad's member list; order = a direct QueueOrder to a squad unit.
+# class (S2c convention): M = convert to the door; exempt = no lease to keep, or the unit stays in a squad; out = agreed to stay (Orchestrator); open = not decided here.
+# site	op	subject	enclosing	class	why	S3b-2 change
+SquadManagerBotModuleCA.cs:3316	remove	squad.Units (all)	DismissSquad	M	disband: every unit leaves its squad for the pool; a held unit can keep its squad lease through the drain window	row on: held units skip the first release loop and leave through DisbandRemove (kept, else released); row off: Clear as before
+SquadManagerBotModuleCA.cs:3639	remove	m13ResponseSquad.Units (all)	ReleaseM13Response	exempt	every unit is EndOwned in the loop above (L5 K1 order) before the Clear, so no lease is left to keep; the Clear only drops the list	unchanged
+SquadManagerBotModuleCA.cs:2805	clear	protectSq.Units (all)	ReleaseDefenders	open	defenders go to a guerrilla, harass or fire-support squad, or to the pool; the loop above has no EndOwned for them	not converted in S3b-2; decision needed (Orchestrator, Fable) before a drain route here
+SquadManagerBotModuleCA.cs:2862	clear	sq.Units (all)	ReactWithFastSquads	exempt	units are AddRange'd into protectSq first, so they stay in a squad (Double, no Left)	unchanged
+SquadManagerBotModuleCA.HarassCap.cs:124	clear	s.Units (all)	HarassMinHolds	exempt	units are added to the target squad first (Double, no Left)	unchanged
+SquadManagerBotModuleCA.Pipeline02.cs:390	remove	unit	TakeFromPool	exempt	a transfer inside the door's move, with no release here (earlier site review)	unchanged
+SquadManagerBotModuleCA.Stalemate.cs:700	RemoveAll	p.Source.Units	StalemateCommit	exempt	a transfer with no release here (earlier site review)	unchanged
+SquadManagerBotModuleCA.Stalemate.cs:730	RemoveAll	s.Units	StalemateCreateSquad	exempt	a transfer with no release here (earlier site review)	unchanged
+SquadManagerBotModuleCA.cs:4554	remove	attackForce.Units (escort)	SelectRaidForSteering	exempt	escort moves with no release here (earlier site review)	unchanged
+SquadManagerBotModuleCA.cs:3243	RemoveAll	s.Units (unitCannotBeOrdered)	CleanSquads	exempt	dead or unorderable units only; nothing to keep	unchanged
+SquadManagerBotModuleCA.cs:3410	RemoveAll	s.Units (unitCannotBeOrdered)	AssignRolesToIdleUnits	exempt	unorderable units only; nothing to keep	unchanged
+Squads/States/GroundStatesCA.cs:859	RemoveAll	owner.Units (leader)	Tick(SquadCA owner)	out	ReturnToIdlePool already handles the pool; the parting order owns the unit's next move (Orchestrator ruling); revisit only if the playtest shows leaders grabbed mid-parting	unchanged
+Squads/States/GroundStatesCA.cs:881	RemoveAt	owner.Units (stuck unit)	Tick(SquadCA owner)	out	same as GroundStatesCA 859	unchanged
+Squads/States/NavyStatesCA.cs:176	RemoveAll	owner.Units (leader)	Tick(SquadCA owner)	out	same as GroundStatesCA 859	unchanged
+Squads/States/NavyStatesCA.cs:198	RemoveAt	owner.Units (stuck unit)	Tick(SquadCA owner)	out	same as GroundStatesCA 859	unchanged
+Squads/States/AirStatesCA.cs:485 (cda202c1c; not in base 37722eab)	order	jumpers (from the squad members, line 442)	TryJump	M	PortableChronoTeleport is queued per jumper; a direct order to a squad unit	row written from cda202c1c; not changed in S3b-2 (the air chain is not in this base)
+# Pool-only removals (activeUnits: IdlePool.cs 102 and 156, SquadManagerBotModuleCA.cs 3082, 3156, Stalemate.cs 1036) do not touch squad membership and are not listed.
+# Summary: S3b-2 converts DismissSquad (3316). M13 (3639) stays a hard release by design. 2805 is open. The rest are exempt or out, with reasons above.

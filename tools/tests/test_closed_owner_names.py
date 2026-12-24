@@ -26,7 +26,7 @@ def ordered(node):
 class ClosedOwnerNameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.before = json.loads((ROOT / 'tools/tests/fixtures/closed_owner_names_20260910.json').read_text(encoding='utf-8'))
+        cls.before = json.loads((ROOT / 'tools/tests/fixtures/closed_owner_names_20260910_build2_l3.json').read_text(encoding='utf-8'))
         cls.rules = Ruleset(ROOT)
         cls.mapping = {o: n for r in cls.before['routes'].values() for o, n in r.items()}
         cls.reverse = {n: o for o, n in cls.mapping.items()}

@@ -96,6 +96,27 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void EnemyParityAndOutmatchShareFourChangesAndRetryOncePerHeldRow()
+		{
+			var rows = new EstimateRowCadence();
+			var enemy = default(EstimateRowCadence.Last);
+			bool parity = false, compare = false, decision = false;
+			Assert.That(rows.Decide(ref enemy, 0, 100, 0, 0), Is.EqualTo(EstimateRowCadence.Verdict.Regular));
+			Assert.That(rows.Decide(ref enemy, 50, 200, 0, 0), Is.EqualTo(EstimateRowCadence.Verdict.Change));
+			Assert.That(rows.Admit(50, false, ref parity), Is.True);
+			Assert.That(rows.Admit(50, false, ref compare), Is.True);
+			Assert.That(rows.Admit(50, false, ref decision), Is.True);
+			Assert.That(rows.Admit(100, false, ref compare), Is.False);
+			Assert.That(rows.Admit(150, false, ref compare), Is.False);
+			Assert.That(rows.Decide(ref enemy, 150, 400, 0, 0), Is.EqualTo(EstimateRowCadence.Verdict.None));
+			Assert.That(rows.Admit(199, true, ref parity), Is.True);
+			Assert.That(rows.RowsCapped, Is.EqualTo(2));
+			Assert.That(rows.Admit(200, false, ref compare), Is.True);
+			Assert.That(compare, Is.False);
+			Assert.That(rows.Decide(ref enemy, 200, 400, 0, 0), Is.EqualTo(EstimateRowCadence.Verdict.Change));
+		}
+
+		[Test]
 		public void ALateFirstPassIsARestart()
 		{
 			Assert.That(EstimateRestart.Late(0, 150), Is.False);

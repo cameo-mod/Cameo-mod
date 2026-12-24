@@ -69,6 +69,7 @@ Player:
 			ts_gdi_navalyard: 1
 			ts_gdi_dropshipbay: 1
 	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
 		UnitDelays:
 			ts_gdi_mobileconstructionvehicle: 5000
 		UnitIntervals:

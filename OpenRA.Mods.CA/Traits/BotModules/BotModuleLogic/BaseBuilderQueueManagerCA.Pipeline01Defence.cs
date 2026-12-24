@@ -139,6 +139,18 @@ namespace OpenRA.Mods.CA.Traits
 				world.WorldTick, baseBuilder.Info.EarlyDefWaiverTicks);
 		}
 
+		/// <summary>DOCTRINE-FINISH-01: fills in the buildable anti-air types while the bot has seen enemy aircraft and owns too few. AA-FIRST-01 implements it; without that
+		/// row's code the call compiles to nothing and the hold keeps all of S9 closed.</summary>
+		partial void AntiAirStillNeeded(HashSet<string> buildableNames, ref string[] antiAir);
+
+		string[] HeldAntiAir(List<ActorInfo> buildable)
+		{
+			var names = buildable.Select(a => a.Name).ToHashSet(StringComparer.Ordinal);
+			string[] antiAir = [];
+			AntiAirStillNeeded(names, ref antiAir);
+			return TierFinishHold.Passing(names, antiAir);
+		}
+
 		// S9 (R6): the armed defences of BuildingFractions that this queue can build, ordinal-sorted then shuffled with the synced bot random (lazily, one draw per entry
 		// reached); the stage caps (need gate, defence cap, RATIO-2X with FLOAT, air intel) are StageAdmits, so a refused defence costs no feasibility test. Defence
 		// queue only, and nothing at all while the cap is reached.
@@ -147,25 +159,60 @@ namespace OpenRA.Mods.CA.Traits
 			if (!ExtraDefenceOn || baseBuilder.Info.BuildingFractions == null || !baseBuilder.Info.DefenseQueues.Contains(Category) || PipelineDefenceCapHolds())
 				yield break;
 
+			// DOCTRINE-FINISH-01: a tier doctrine that cannot be paid goes first. The early defences (S4) and the planner's front defence (S2) stay open,
+			// and so does the anti-air that is still missing after an air sighting (HeldAntiAir).
+			if (baseBuilder.TierFinishHolds())
+			{
+				foreach (var name in HeldAntiAir(buildable))
+					yield return name;
+
+				yield break;
+			}
+
 			var names = new HashSet<string>(buildable.Select(a => a.Name), StringComparer.Ordinal);
+			var law = baseBuilder.RefineryLawProvider();
+			var objective = law?.WantedFrontDefence;
+			var offeredObjective = objective != null && names.Contains(objective)
+				&& law is IBotFrontDefenseObjectiveProvider cover && cover.TryGetFrontDefenseRequest(objective, out _)
+				&& !NoSpaceBanned(objective) && !PlannerTypeInFlight(objective);
+			// AA-FIRST-01 (row aa_first_01): empty unless armed, enemy aircraft were seen and the own anti-air count is below the learned need.
+			var antiAir = AaFirstNames(names);
+			foreach (var name in antiAir)
+				yield return name;
+
+			if (offeredObjective && Array.IndexOf(antiAir, objective) < 0)
+				yield return objective;
+
 			var defences = baseBuilder.Info.BuildingFractions
 				.Where(kv => names.Contains(kv.Key) && world.Map.Rules.Actors.TryGetValue(kv.Key, out var info) && IsArmedDefenceInfo(info))
 				.OrderBy(kv => kv.Key, StringComparer.Ordinal);
 			foreach (var kv in defences.Shuffle(BotRng.For(player, nameof(BaseBuilderQueueManagerCA))))
-				yield return kv.Key;
+				if ((!offeredObjective || kv.Key != objective) && Array.IndexOf(antiAir, kv.Key) < 0)
+					yield return kv.Key;
 		}
 
 		// The stage caps that need the world, per stage: S4 none (D1: RATIO-2X exempt, no need gate; the cap counts the set but never vetoes it), S5 buildable and not a yard or refinery, S8 the admission votes (Pipeline01Cycle.cs), S9 as above plus the admission votes, S10 the old
 		// caps plus the defence cap for a defence (so the cap holds whichever stage reaches it, and after the af02 votes are retired). Other stages: no cap.
 		bool PipelineStageAdmits(ProductionQueue queue, HashSet<string> buildableNames, BaseBuildCandidate candidate)
 		{
+#if CAMEO_DEV_LOGGING
+			using var planStep = BbPlanScope.Step(baseBuilder.BbSpikeActive, candidate.Stage, BbPlanScope.Admit);
+#endif
 			switch (candidate.Stage)
 			{
+				case BaseBuildStage.S2ExpansionRefinery:
+					// An objective can also be produced by a shared or general building queue.
+					// Keep the same defence admission on that route as on S9.
+					var law = baseBuilder.RefineryLawProvider();
+					return law is not IBotFrontDefenseObjectiveProvider cover || !cover.TryGetFrontDefenseRequest(candidate.Name, out _)
+						|| (!NoSpaceBanned(candidate.Name) && !PlannerTypeInFlight(candidate.Name)
+							&& PipelineExtraDefenceAdmits(queue, buildableNames, candidate.Name));
 				case BaseBuildStage.S5CoreOnce:
 					// No army-share, RATIO or need cap: S5 is never vetoed by later rules. Only a type this player cannot build (a doctrine alternative) or a
 					// type with a stage of its own (yard, refinery) is skipped, at no test cost.
 					// BUILD-ALL-B (bb_build_all_listed): a listed refinery is a first copy like any other entry (S5 offers count 0 only), so a base whose last
 					// refinery died gets one back; S2 and S7 keep the second and later copies.
+					baseBuilder.BuildableFilterRow(queue, buildableNames.Contains(candidate.Name), candidate.Name); // DEV only
 					return buildableNames.Contains(candidate.Name)
 						&& !baseBuilder.Info.ConstructionYardTypes.Contains(candidate.Name)
 						&& (baseBuilder.BuildAllListedArmed
@@ -203,6 +250,30 @@ namespace OpenRA.Mods.CA.Traits
 
 			return !MobileStaticRatioCA.Holds(RatioGate(info, out _))
 				&& VotesAdmit(queue, info, RecoverySpendPolicyCA.Admission.General);
+		}
+
+		// PROD-FIX-02 B (row defence_queue_first_copies_01): only on a split defence queue; the snapshot flag also opens S5 there (QueueStageSplit.Allowed).
+		AblationLatch ablateDefenceQueueFirstCopies;
+		Func<string, bool> defenceQueueFirstCopyKind;
+		readonly Dictionary<string, bool> defenceQueueFirstCopyKinds = new(StringComparer.Ordinal);
+
+		bool DefenceQueueFirstCopiesOn => baseBuilder.DefenceQueueFirstCopiesArmed && baseBuilder.Info.DefenseQueues.Contains(Category)
+			&& !ablateDefenceQueueFirstCopies.Off(player, AblationIds.DefenceQueueFirstCopies01);
+
+		/// <summary>The defence-queue first-copy kind of a type, from its traits (DefenceQueueFirstCopyCA.Kind), cached per name. Unknown type = false.</summary>
+		bool DefenceQueueFirstCopyKindOf(string name)
+		{
+			if (defenceQueueFirstCopyKinds.TryGetValue(name, out var kind))
+				return kind;
+
+			kind = world.Map.Rules.Actors.TryGetValue(name, out var info) && DefenceQueueFirstCopyCA.Kind(
+				isBuilding: info.HasTraitInfo<BuildingInfo>(),
+				armedDefence: IsArmedDefenceInfo(info),
+				wallOrFake: info.HasTraitInfo<LineBuildInfo>() || info.TraitInfos<GivesBuildableAreaInfo>().Any(g => g.AreaTypes.Contains("fake")),
+				ownStage: info.HasTraitInfo<BaseBuildingInfo>() || info.HasTraitInfo<RefineryInfo>() || info.HasTraitInfo<StoresPlayerResourcesInfo>()
+					|| info.TraitInfos<PowerInfo>().Where(p => p.EnabledByDefault).Sum(p => p.Amount) > 0);
+			defenceQueueFirstCopyKinds[name] = kind;
+			return kind;
 		}
 
 		static bool IsArmedDefenceInfo(ActorInfo info) => DefenceCapCA.IsArmedDefence(info.HasTraitInfo<BuildingInfo>(), info.HasTraitInfo<AttackBaseInfo>());

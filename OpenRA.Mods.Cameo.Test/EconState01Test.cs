@@ -242,7 +242,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(pipeline, Does.Contain("EconGrowthOpen = EconGrowthOpen(),"));
 			Assert.That(pipeline, Does.Contain("rescued = rescue != null && rescue.Value.Stage != BaseBuildStage.S2ExpansionRefinery && rescue.Value.Stage != BaseBuildStage.S5CoreOnce;"),
 				"neither the MCV prerequisite want nor a first copy spends the token");
-			var admitted = pipeline.IndexOf("if (!AdmitPlanned(bot, queue, item))", StringComparison.Ordinal);
+			var admitted = pipeline.IndexOf("if (!AdmitPlanned(bot, queue, item, pickStage, snapshot.DefenceThreatSeen, pickCandidate != null && pickCandidate != pickName))", StringComparison.Ordinal);
 			var spent = pipeline.IndexOf("EconGrowthStarted(item, pickStage, rescued);", StringComparison.Ordinal);
 			Assert.That(spent, Is.GreaterThan(admitted), "the token is spent only after the order went out (the planner's tests stay side-effect free)");
 
@@ -251,7 +251,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(busy, Does.Contain("!snapshot.EconGrowthOpen && !firstCopy && name != want && !baseBuilder.Info.PowerTypes.Contains(name);"),
 				"outside Surplus only a first copy (S5 open in every state), a power plant or the MCV prerequisite");
 			Assert.That(busy, Does.Contain("else if (EconRescueHolds(info.Name, null, snapshot, !OwnedOrQueued(info)))"), "the empty-sweep row classifies the same way");
-			Assert.That(busy, Does.Contain("otherGate ??= \"econ_hold\";"));
+			Assert.That(busy, Does.Contain("econHeld++; // PROD-FIX-01: the economy state is not Surplus; PROD-FIX-02 E: econ_hold_no_justified_item, not a bug"));
 
 			var glue = Source(Logic + "BaseBuilderQueueManagerCA.EconState01.cs");
 			Assert.That(glue, Does.Contain("if (!machine.SampleDue(now) || playerResources == null)\n\t\t\t\treturn;"), "one sample per SampleTicks, not per sweep");

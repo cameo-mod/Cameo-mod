@@ -43,27 +43,27 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TargetUsesTheLargerOfRatioAndAdditiveReserveAndClampsSafetyFloors()
 		{
-			Assert.That(PowerArbiter.TargetSupply(300, 1250, 500), Is.EqualTo(800), "small base uses the +500 reserve");
-			Assert.That(PowerArbiter.TargetSupply(4000, 1250, 500), Is.EqualTo(5000), "large base uses 1.25x demand");
+			Assert.That(PowerArbiter.TargetSupply(300, 1200, 200), Is.EqualTo(500), "small base uses the +200 reserve");
+			Assert.That(PowerArbiter.TargetSupply(4000, 1200, 200), Is.EqualTo(4800), "large base uses 1.20x demand");
 			Assert.That(PowerArbiter.TargetSupply(300, 0, -50), Is.EqualTo(300), "factor and margin clamp to their floors");
 		}
 
 		[Test]
 		public void AcceptedInFlightSupplyIsCountedOnceAndIndivisiblePlantsStopAtTarget()
 		{
-			var assessment = PowerArbiter.Assess(600, 300, 1250, 500, 600, 300);
-			Assert.That(assessment.TargetSupply, Is.EqualTo(800));
+			var assessment = PowerArbiter.Assess(200, 300, 1200, 200, 200, 300);
+			Assert.That(assessment.TargetSupply, Is.EqualTo(500));
 			Assert.That(assessment.BelowTarget, Is.True);
-			Assert.That(assessment.AdmitsPlant(200), Is.True, "the plant exactly reaches target");
-			Assert.That(assessment.AdmitsPlant(201), Is.True, "one indivisible plant may overshoot a remaining gap");
-			var atTarget = PowerArbiter.Assess(800, 300, 1250, 500, 300, 300);
+			Assert.That(assessment.AdmitsPlant(300), Is.True, "the plant exactly reaches target");
+			Assert.That(assessment.AdmitsPlant(301), Is.True, "one indivisible plant may overshoot a remaining gap");
+			var atTarget = PowerArbiter.Assess(500, 300, 1200, 200, 300, 300);
 			Assert.That(atTarget.AdmitsPlant(1), Is.False, "never order a plant at or above target");
-			var stalledPlant = PowerArbiter.Assess(800, 300, 1250, 500, 100, 300);
+			var stalledPlant = PowerArbiter.Assess(500, 300, 1200, 200, 100, 300);
 			Assert.That(stalledPlant.AdmitsPlant(700), Is.False, "a stalled accepted plant reserves the target for ordinary picks");
 			Assert.That(stalledPlant.ImmediateShortage(0), Is.True);
 			Assert.That(stalledPlant.AdmitsPlant(700, immediateShortageRescue: true), Is.True,
 				"a free, progressing rescue queue may cover a real immediate outage");
-			Assert.That(PowerArbiter.Assess(0, 0, 1250, 500, 0, 0).AdmitsPlant(600), Is.True,
+			Assert.That(PowerArbiter.Assess(0, 0, 1200, 200, 0, 0).AdmitsPlant(600), Is.True,
 				"an indivisible plant can resolve a shortage even when it exceeds the additive reserve");
 			Assert.That(PowerArbiter.QueueHeadCanProgress(null, null, null), Is.False);
 
@@ -102,7 +102,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void ABlockedHeadDoesNotCoverImmediateShortage()
 		{
-			var assessment = PowerArbiter.Assess(500, 400, 1250, 500, 300, 400);
+			var assessment = PowerArbiter.Assess(450, 400, 1200, 200, 300, 400);
 			Assert.That(assessment.BelowTarget, Is.True);
 			Assert.That(assessment.ImmediateShortage(100), Is.True);
 			var arbiter = Source(Dir + "PowerArbiter.cs");
@@ -113,7 +113,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void SameProducerQueuesAndReloadDeriveBoundedReadyRescueCoverage()
 		{
-			var assessment = PowerArbiter.Assess(801, 300, 1250, 500, 100, 300);
+			var assessment = PowerArbiter.Assess(501, 300, 1200, 200, 100, 300);
 			var stalledReady = PowerArbiter.EligibleRescueCoverage(700, ready: true, readyAgeTicks: 31, startableHead: false, readyGraceTicks: 30);
 			Assert.That(stalledReady, Is.Zero, "a READY plant that cannot place beyond the grace period stops covering the immediate deficit");
 
@@ -160,10 +160,10 @@ namespace OpenRA.Mods.Cameo.Test
 		public void LearnedKnobsResolveAtRuntimeWithSafePriorFallback()
 		{
 			var provider = new LearnedKnobs();
-			Assert.That(RefineryLearn.Resolve(provider, PowerArbiter.FactorKnob, 1250, 1000, int.MaxValue), Is.EqualTo(1875));
-			Assert.That(RefineryLearn.Resolve(provider, PowerArbiter.MarginKnob, 500, 0, int.MaxValue), Is.EqualTo(1000));
-			Assert.That(RefineryLearn.Resolve(null, PowerArbiter.FactorKnob, 1250, 1000, int.MaxValue), Is.EqualTo(1250));
-			Assert.That(RefineryLearn.Resolve(null, PowerArbiter.MarginKnob, 500, 0, int.MaxValue), Is.EqualTo(500));
+			Assert.That(RefineryLearn.Resolve(provider, PowerArbiter.FactorKnob, 1200, 1000, int.MaxValue), Is.EqualTo(1800));
+			Assert.That(RefineryLearn.Resolve(provider, PowerArbiter.MarginKnob, 200, 0, int.MaxValue), Is.EqualTo(400));
+			Assert.That(RefineryLearn.Resolve(null, PowerArbiter.FactorKnob, 1200, 1000, int.MaxValue), Is.EqualTo(1200));
+			Assert.That(RefineryLearn.Resolve(null, PowerArbiter.MarginKnob, 200, 0, int.MaxValue), Is.EqualTo(200));
 
 			var baseBuilder = Source("mods/CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
 			Assert.That(baseBuilder, Does.Contain("RefineryLearn.Resolve(powerTargetKnobs, PowerArbiter.FactorKnob, Info.PowerTargetFactorPermille"));
@@ -176,20 +176,23 @@ namespace OpenRA.Mods.Cameo.Test
 			var generic = PlayerNode("BaseBuilderBotModuleCA@generic");
 			var classic = PlayerNode("BaseBuilderBotModuleCA@classic");
 			Assert.That(FieldOrNull(generic, "PowerTargetGuard"), Is.EqualTo("true"));
+			Assert.That(FieldOrNull(generic, "PowerTargetFactorPermille"), Is.EqualTo("1200"));
+			Assert.That(FieldOrNull(generic, "PowerTargetMargin"), Is.EqualTo("200"));
 			Assert.That(FieldOrNull(classic, "PowerTargetGuard"), Is.Null);
 
 			var info = new BaseBuilderBotModuleCAInfo();
 			Assert.That(info.PowerTargetGuard, Is.False);
+			Assert.That(info.PowerTargetFactorPermille, Is.EqualTo(1200));
+			Assert.That(info.PowerTargetMargin, Is.EqualTo(200));
 			Assert.That(AblationIds.PowerTargetGuard, Is.EqualTo("power_target_guard"));
 			Assert.That(AblationSpec.RegistryIds(), Does.Contain(AblationIds.PowerTargetGuard));
 			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.cs"), Does.Contain("baseBuilder.PowerPlantFitsTarget(actor, immediateShortageRescue:"));
 			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.cs"), Does.Contain("baseBuilder.PowerPlantFitsTarget(item, immediateShortageRescue:"),
 				"the actual selected item may rescue an immediate shortage after the legacy gates");
-			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01.cs"), Does.Contain("baseBuilder.PowerPlantFitsTarget(info, immediateShortageRescue:"));
-			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01.cs"), Does.Contain("baseBuilder.PowerPlantFitsTarget(item, immediateShortageRescue:"),
-				"the actual emitted pipeline item is checked after substitution and can rescue an outage");
-			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01.cs"), Does.Contain("PowerPlantFitsTarget(start, immediateShortageRescue:"),
-				"A5's actual substituted start is checked");
+			var pipeline = Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01.cs");
+			Assert.That(pipeline, Does.Contain("baseBuilder.PowerAllowsPick(queue, start, start == info ? null : info)"));
+			Assert.That(pipeline, Does.Contain("var powerAdmitted = FirstRefineryCashPriority(queue, item, snapshot.Bank, power)\n\t\t\t\t|| baseBuilder.PowerAllowsPick(queue, item, load);"));
+			Assert.That(pipeline, Does.Contain("baseBuilder.LogPowerPick(queue, item, pickStage, pickCandidate, load, powerAdmitted)"));
 			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.Power.cs"), Does.Contain("PowerAssessment.ImmediateExcess"));
 			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.Power.cs"), Does.Contain("PowerAssessment.ImmediateShortage(minimumExcessPower)"));
 		}

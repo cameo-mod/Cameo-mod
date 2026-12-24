@@ -40,14 +40,18 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>The stages that only ever offer defences: the anti-rush set (S4) and the extra defences (S9).</summary>
 		public static bool DefenceOnly(BaseBuildStage stage) => stage == BaseBuildStage.S4AntiRush || stage == BaseBuildStage.S9ExtraDefence;
 
-		/// <summary>Whether a queue walks a stage. No split = every stage. Split: the defence queue walks S4, S9 and the S10 roll (its listed defences); the
-		/// building queue walks every stage but S4 and S9.</summary>
-		public static bool Allowed(BaseBuildStage stage, bool split, bool defenceQueue)
+		/// <summary>Whether a queue walks a stage. No split = every stage. Split: the defence queue walks S4, S9 and the S10 roll (its listed defences), and S5
+		/// when <paramref name="defenceFirstCopies"/> (PROD-FIX-02 B: its listed first copies that are no armed defence); the building queue walks every stage
+		/// but S4 and S9.</summary>
+		public static bool Allowed(BaseBuildStage stage, bool split, bool defenceQueue, bool defenceFirstCopies = false)
 		{
 			if (!split)
 				return true;
 
-			return defenceQueue ? DefenceOnly(stage) || stage == BaseBuildStage.S10Fractions : !DefenceOnly(stage);
+			if (!defenceQueue)
+				return !DefenceOnly(stage);
+
+			return DefenceOnly(stage) || stage == BaseBuildStage.S10Fractions || (defenceFirstCopies && stage == BaseBuildStage.S5CoreOnce);
 		}
 
 		/// <summary>REF-S2-01: S2 also serves unmet refinery zone demand when armed, REF-DEMAND's spacing law is active, the queue is not a defence queue and no

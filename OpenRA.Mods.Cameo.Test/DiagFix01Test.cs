@@ -223,7 +223,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var half = Section(Safe(), "bool McvSafeSiteInEnemyHalf(", "string McvSafeZoneNote(");
 			foreach (var guard in new[]
 			{
-				"d.Value.Value == \"mpspawn\"", "p == player || player.IsAlliedWith(p)",
+				"d.Value.Value == \"mpspawn\"", "p == player || BotTeam.SameTeam(player, p)",
 				"var matchCells = ctx.P(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvSpawnMatchCells));",
 				"ArmyStagingEval.EnemySpawnCandidates(mcvStarts, homes, matchCells)",
 				"a.Owner == player && a.IsInWorld && !a.IsDead && a.Info.HasTraitInfo<BaseBuildingInfo>()", "ctx.OwnBases.Add(baseCenter.Value);",

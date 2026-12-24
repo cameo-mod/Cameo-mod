@@ -19,6 +19,7 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public interface IBotCapturerTargetAllowance
 	{
+		bool CapturerScoutOpportunity => false;
 		int CapturerTargetAllowance { get; }
 	}
 }

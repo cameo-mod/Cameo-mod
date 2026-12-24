@@ -134,6 +134,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Int("cover_min", Info.FrontCoverMinValue)
 				.Bool("cover_exempt", gateOn && parityCoverExempt)
 				.Bool("cover_exempt_by_aim", exemptByAim)
+				.Bool("class_exempt", gateOn && parityClassExempt)
 				.Long("enemy_remembered", situation?.TeamParity.Enemy ?? -1)
 				.Int("ratio", situation?.CombatRatioPct ?? -1)
 				.Int("team_ratio", situation?.TeamCombatRatioPct ?? -1)

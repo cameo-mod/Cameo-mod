@@ -34,7 +34,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		{
 			var cell = owner.World.Map.CellContaining(intent.Rendezvous);
 			foreach (var u in owner.Units)
-				owner.Bot.QueueOrder(new Order("Move", u.Actor, Target.FromCell(owner.World, cell), false));
+				SquadOrderDoor.Issue(owner.Bot, new Order("Move", u.Actor, Target.FromCell(owner.World, cell), false));
 		}
 
 		public void Tick(SquadCA owner)

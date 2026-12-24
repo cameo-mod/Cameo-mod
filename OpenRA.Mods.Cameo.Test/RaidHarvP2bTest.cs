@@ -314,7 +314,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(run.IndexOf("else\n\t\t\t{", solo, StringComparison.Ordinal), Is.LessThan(allied), "the allied decision is the else branch");
 
 			// The allied branch publishes this seat's routed contribution and proposes; only Solo and Join launch.
-			Assert.That(Flat(run), Does.Contain("if (decision == RaidLaunch.Propose) RaidProposeTarget(team, cand.TargetId, (int)Math.Min(req, int.MaxValue), cand.Cell, now, now);"));
+			Assert.That(Flat(run), Does.Contain("if (decision == RaidLaunch.Propose) RaidProposeTarget(team, cand.TargetId, (int)Math.Min(req, int.MaxValue), cand.Cell, seenTick, now);"));
+			Assert.That(Flat(run), Does.Contain("var seenTick = actor != null ? now : cand.SeenTick;"), "a target in view is proposed as seen now");
 			Assert.That(Flat(run), Does.Contain("if (decision is not (RaidLaunch.Solo or RaidLaunch.Join)) return false;"));
 			Assert.That(Flat(run), Does.Contain("RaidStart(m.Squad, m.Plan, m.Value, cand, actor, decision == RaidLaunch.Join, packageValue, now);"));
 

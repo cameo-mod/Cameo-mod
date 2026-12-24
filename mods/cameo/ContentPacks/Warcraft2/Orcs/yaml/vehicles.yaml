@@ -124,6 +124,7 @@ wc2_orcs_catapult:
 		Upgrades: wc2_orcs_upgrade_catapultstrength, wc2_orcs_upgrade_catapultstrengthii, wc2_orcs_upgrade_armorstrength, wc2_orcs_upgrade_armorstrengthii
 
 wc2_orcs_siegeengine:
+	Inherits@BotChargedFix: ^BotChargedFix
 	Inherits@WC2VEHICLE: ^WC2Vehicle
 	Inherits@Template: ^ArtilleryTemplate
 	Inherits@EXP: ^GainsExperienceTD
@@ -150,6 +151,7 @@ wc2_orcs_siegeengine:
 		Description: Powerful long range siege unit.
 	-AttackFrontal:
 	AttackFrontalCharged:
+		NestedChargedCondition: bot-charged-fix
 		PauseOnCondition: disabled
 		FacingTolerance: 20
 		ChargeLevel: 20, 40

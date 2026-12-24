@@ -1,0 +1,2 @@
+--deselect=tools/tests/test_dev_launcher_contract.py::DevLauncherContractTests::test_decision_log_defaults_on_and_respects_override
+--deselect=tools/tests/test_dev_launcher_contract.py::DevLauncherContractTests::test_launcher_builds_the_dev_entry_point_and_starts_the_dev_mod

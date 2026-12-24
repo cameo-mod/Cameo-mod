@@ -15,6 +15,7 @@ using System.IO;
 using System.Linq;
 using OpenRA.Graphics;
 using OpenRA.Mods.CA.Traits;
+using OpenRA.Mods.CA.Traits.BotModules;
 using OpenRA.Mods.Cameo.Dev;
 using OpenRA.Mods.Cameo.Traits.BotModules;
 using OpenRA.Traits;
@@ -41,6 +42,10 @@ namespace OpenRA.Mods.Cameo.Traits
 		bool active;
 		bool done;
 
+		// LEARN-READ-END-GAP-01: the bot seats are fixed at load, while WinState is still undefined. GameOver reads this list and never re-tests Spectating,
+		// which is true for any player with a decided WinState, so every bot seat of a decided game used to be skipped.
+		readonly List<int> botSeats = new List<int>();
+
 		public LearnAllExposureWriterDev(LearnAllExposureWriterDevInfo info)
 		{
 			this.info = info;
@@ -60,6 +65,11 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			// Game order for the fitter: the start time in unix seconds (games of one host never overlap, and the fitter needs a strictly rising seq).
 			seq = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+			botSeats.Clear();
+			for (var i = 0; i < world.Players.Length; i++)
+				if (IsBotSeat(world.Players[i]))
+					botSeats.Add(i);
+
 			active = true;
 		}
 
@@ -88,12 +98,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			done = true;
 			var lines = new List<string>();
 			var dropped = 0;
-			for (var i = 0; i < world.Players.Length; i++)
+			var terminal = world.WorldActor.TraitOrDefault<AiMatchLogWriterDev>()?.Terminal;
+			foreach (var i in botSeats)
 			{
 				var p = world.Players[i];
-				if (!IsBotSeat(p))
-					continue;
-
 				var module = Module(p);
 				if (module == null)
 				{
@@ -114,13 +122,17 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				var signals = LearnAllExposure.Sanitize(raw, out var bad);
 				dropped += bad;
-				var line = LearnAllExposure.Record(uid, seq, LearnAllExposure.SeatId(i), module.SeatContext(), signals);
+				var line = LearnAllExposure.Record(uid, seq, LearnAllExposure.SeatId(i), module.SeatContext(), signals, MapFeaturesOf(p));
 				if (line != null)
+				{
+					terminal?.Emitted(i);
 					lines.Add(line);
+				}
 				else if (raw.Count > 0)
 					dropped++;
 			}
 
+			terminal?.Exposures(seq, lines, dropped);
 			if (lines.Count == 0)
 			{
 				Log.Write("debug", "LearnAll exposure: no record (no armed knob signals), dropped=" + dropped);
@@ -129,21 +141,33 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			try
 			{
-				var writer = new AiQueuedJsonlWriter("learn_all_exposure_" + uid + ".jsonl", "learn_all_exposure");
+				var writer = new AiQueuedJsonlWriter("learn_all_exposure_" + uid + ".jsonl", "learn_all_exposure", receipt: terminal?.ExposureReceipt);
 				foreach (var line in lines)
 					writer.TryWrite(line);
 
 				writer.Flush(world.WorldTick);
 				writer.Close(world.WorldTick);
 				AiLogWriteQueue.FlushSharedForGameEnd(); // bounded drain, as the sibling DEV writers do
+				if (writer.Failed)
+					terminal?.Fault();
 				Log.Write("debug", "LearnAll exposure: " + lines.Count + " seats written, dropped=" + dropped + ", failed=" + writer.Failed);
 			}
 
 			// Fail closed: an I/O fault (file exists, disk) loses the record and never the game. The fitter simply gets no input for this game.
 			catch (Exception e) when (e is IOException or UnauthorizedAccessException)
 			{
+				terminal?.Fault();
 				Log.Write("debug", "LearnAll exposure unavailable: " + e.GetType().Name);
 			}
+		}
+
+		// The map vector is per match; each seat reads its own provider, and its distance fields are measured from that seat's own start. A seat with no provider writes the all-missing vector, so every record carries the contract.
+		static ContextFeatureVector MapFeaturesOf(OpenRA.Player p)
+		{
+			foreach (var provider in p.PlayerActor.TraitsImplementing<IBotMapFeatures>())
+				return provider.MapFeatures;
+
+			return new ContextFeatureVector(ContextFeatureKind.Map);
 		}
 
 		static bool IsBotSeat(OpenRA.Player p) => p.IsBot && !p.NonCombatant && !p.Spectating;

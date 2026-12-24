@@ -26,10 +26,10 @@ namespace OpenRA.Mods.Cameo.Dev
 	{
 		public const int FlushTicks = 750;
 
-		readonly ContextLogWriter writer = new();
+		ContextLogWriter writer;
 		int nextFlushTick;
 
-		public void Enqueue(int playerIndex, string fileName, string row, int tick) => writer.Enqueue(playerIndex, fileName, row, tick);
+		public void Enqueue(int playerIndex, string fileName, string row, int tick) => (writer ??= new ContextLogWriter()).Enqueue(playerIndex, fileName, row, tick);
 
 		void ITick.Tick(Actor self)
 		{
@@ -44,6 +44,9 @@ namespace OpenRA.Mods.Cameo.Dev
 
 		void FlushAll(World world, bool finalRecord)
 		{
+			if (writer == null)
+				return;
+
 			for (var i = 0; i < world.Players.Length; i++)
 				writer.Flush(i, world.WorldTick, finalRecord);
 		}

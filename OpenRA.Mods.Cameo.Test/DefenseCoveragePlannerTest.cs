@@ -218,5 +218,13 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(naked, Is.Not.Null);
 			Assert.That(naked.Value.X, Is.LessThan(20), "all naked: the larger base front wins");
 		}
+
+		[Test]
+		public void CoveredCrawlDoesNotPullTheSearchBackTowardHome()
+		{
+			var line = new[] { new CPos(10, 10), new CPos(20, 10), new CPos(30, 10), new CPos(40, 10), new CPos(50, 10) };
+			var towers = new[] { (new CPos(20, 10), 10), (new CPos(40, 10), 5) };
+			Assert.That(DefenseCoveragePlanner.PickFrontCenter(line, towers, 14), Is.EqualTo(new CPos(50, 10)));
+		}
 	}
 }

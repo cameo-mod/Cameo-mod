@@ -104,7 +104,15 @@ PLAYER_EVENT_KINDS = {
 PLAYER_EVENT_V2_FIELDS = PLAYER_EVENT_V1_FIELDS | {
     "stage", "cover_value", "at_risk_value", "reason", "episode", "escort_seq",
 }
-PLAYER_EVENT_V2_KINDS = PLAYER_EVENT_KINDS | {"outpost_stage"}
+PLAYER_EVENT_V2_KINDS = PLAYER_EVENT_KINDS | {"outpost_stage", "attack_contact"}
+# ATTACK_WAVE_LOG_FIX_02: attack_contact (version 2) is the only kind that may carry phase, cost or
+# duration_ticks. Each reader dispatches its version-2 field set by kind (v2_field_set), so the global
+# set above does not change. to_seat, units, cell and cause are version-1 fields already; the per-phase
+# shape of a contact row is checked by validate_attack_contact_shape.
+PLAYER_EVENT_ATTACK_CONTACT_FIELDS = PLAYER_EVENT_V1_FIELDS | {"phase", "cost", "duration_ticks"}
+ATTACK_CONTACT_OPEN_REQUIRED = frozenset({"phase", "to_seat", "units", "cost", "cell"})
+ATTACK_CONTACT_CLOSE_REQUIRED = frozenset({"phase", "to_seat", "cause", "duration_ticks"})
+ATTACK_CONTACT_CAUSES = frozenset({"absent", "game_end"})
 # WBL-P1 CONVERSION-DIAGNOSTICS (lead task 2026-10-12): bot seats get a third
 # record shape in the same channel — a 250-tick production-queue sample with
 # per-category conversion counters and the reason each queue is not producing.
@@ -485,6 +493,60 @@ def validate_bot_queue_row(row):
             identity(voter)
 
 
+def v2_field_set(kind):
+    """Allowed fields of one version-2 player-event row, dispatched by its kind (ATTACK_WAVE_LOG_FIX_02).
+    Both readers use it, so a contact field on any other kind is rejected."""
+    if kind == "attack_contact":
+        return PLAYER_EVENT_ATTACK_CONTACT_FIELDS
+    return PLAYER_EVENT_V2_FIELDS
+
+
+def _cell_text(value):
+    """'X,Y' with optional minus signs and ASCII digits only."""
+    if not isinstance(value, str):
+        return False
+    parts = value.split(",")
+    if len(parts) != 2:
+        return False
+    for part in parts:
+        digits = part[1:] if part.startswith("-") else part
+        if not digits or any(ch not in "0123456789" for ch in digits):
+            return False
+    return True
+
+
+def validate_attack_contact_shape(row):
+    """Shape of one attack_contact (version 2) row, per phase (ATTACK_WAVE_LOG_FIX_02).
+    The open row gives the target, unit count, cost and centroid; the close row gives the target,
+    the end cause and the duration. Shared by the health reader and the playtest stats reader."""
+    phase = row.get("phase")
+    if phase == "open":
+        required, forbidden = ATTACK_CONTACT_OPEN_REQUIRED, {"cause", "duration_ticks"}
+    elif phase == "close":
+        required, forbidden = ATTACK_CONTACT_CLOSE_REQUIRED, {"units", "cost", "cell"}
+    else:
+        raise EvidenceError(f"unsupported attack_contact phase: {phase!r}")
+    missing = required - set(row)
+    if missing:
+        raise EvidenceError(f"attack_contact {phase} missing field(s): {', '.join(sorted(missing))}")
+    extra = forbidden & set(row)
+    if extra:
+        raise EvidenceError(f"attack_contact {phase} carries field(s): {', '.join(sorted(extra))}")
+    if not isinstance(row["to_seat"], str) or not row["to_seat"]:
+        raise EvidenceError("attack_contact to_seat must be a non-empty string")
+    if phase == "open":
+        if integer(row["units"]) < 1:
+            raise EvidenceError("attack_contact open units must be positive")
+        integer(row["cost"])
+        if not _cell_text(row["cell"]):
+            raise EvidenceError("attack_contact open cell must be X,Y")
+    else:
+        cause = row["cause"]
+        if not isinstance(cause, str) or cause not in ATTACK_CONTACT_CAUSES:
+            raise EvidenceError(f"unsupported attack_contact cause: {cause!r}")
+        integer(row["duration_ticks"])
+
+
 def players_channel(logs, game_uid, player, live=False):
     """Validate the PLAYTEST-TELEMETRY-V2 per-player channel for the selected game.
 
@@ -526,7 +588,7 @@ def players_channel(logs, game_uid, player, live=False):
                 reject_unknown_fields(row, PLAYER_EVENT_V1_FIELDS, "player-event v1")
                 known_kinds = PLAYER_EVENT_KINDS
             elif version == 2:
-                reject_unknown_fields(row, PLAYER_EVENT_V2_FIELDS, "player-event v2")
+                reject_unknown_fields(row, v2_field_set(row.get("kind")), "player-event v2")
                 known_kinds = PLAYER_EVENT_V2_KINDS
             else:
                 raise EvidenceError("unsupported player-event version")
@@ -538,6 +600,8 @@ def players_channel(logs, game_uid, player, live=False):
             kind = row.get("kind")
             if kind not in known_kinds:
                 raise EvidenceError(f"unsupported player-event kind: {kind}")
+            if kind == "attack_contact":
+                validate_attack_contact_shape(row)
             if version == 2:
                 if "cover_value" in row:
                     integer(row["cover_value"])

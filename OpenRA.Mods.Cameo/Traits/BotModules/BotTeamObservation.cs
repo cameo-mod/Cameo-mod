@@ -215,7 +215,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (tick - lastDeclineLogTick >= 250)
 				{
 					lastDeclineLogTick = tick;
-					Log.Write("debug", $"TEAM-VISIBLE declined tick={tick} candidates={candidates.Count} living={living} budget={PassBudgetCalls} declined_total={declinedPasses}");
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+						Log.Write("debug", $"TEAM-VISIBLE declined tick={tick} candidates={candidates.Count} living={living} budget={PassBudgetCalls} declined_total={declinedPasses}");
 				}
 #endif
 				candidates.Clear();
@@ -275,12 +276,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				allocWindowMaxBytes = allocBytes;
 
 			if (ms >= 1.0)
-				Log.Write("debug", $"TEAM-VISIBLE pass tick={tick} members={members.Count} kept={core.Items.Count} ms={ms:F2}"
-					+ $" candidates={candidateCount} walk_us={walkUs} full_calls={fullCalls} fog_skipped={fogSkipped} fog_first={(fogFirst ? 1 : 0)} alloc_kb={allocBytes / 1024}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"TEAM-VISIBLE pass tick={tick} members={members.Count} kept={core.Items.Count} ms={ms:F2}"
+						+ $" candidates={candidateCount} walk_us={walkUs} full_calls={fullCalls} fog_skipped={fogSkipped} fog_first={(fogFirst ? 1 : 0)} alloc_kb={allocBytes / 1024}");
 
 			if (tick - allocWindowStartTick >= 600)
 			{
-				Log.Write("debug", $"TEAM-VISIBLE alloc tick={tick} window_ticks={tick - allocWindowStartTick} passes={allocWindowPasses} alloc_kb={allocWindowBytes / 1024} max_pass_kb={allocWindowMaxBytes / 1024}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"TEAM-VISIBLE alloc tick={tick} window_ticks={tick - allocWindowStartTick} passes={allocWindowPasses} alloc_kb={allocWindowBytes / 1024} max_pass_kb={allocWindowMaxBytes / 1024}");
 				allocWindowStartTick = tick;
 				allocWindowBytes = 0;
 				allocWindowMaxBytes = 0;
@@ -336,6 +339,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return board.Items;
 			}
 		}
+
+#if CAMEO_DEV_LOGGING
+		// Read only the published overlay. No Refresh or Serves call on a proof path.
+		internal bool PublishedSight(uint id, OpenRA.Player member) => board != null && board.IsVisibleTo(id, member);
+#endif
 
 		public bool IsVisibleTo(Actor enemy, OpenRA.Player member)
 		{

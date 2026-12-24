@@ -40,10 +40,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Ticks between refreshes of the enemy faction list (player-level information only).")]
 		public readonly int RefreshTicks = 250;
 
+		[Desc("DEV only: blend the accepted estimate with supported council experts when their snapshot export matches.")]
+		public readonly bool LearnCouncilActive = false;
+
 		public override object Create(ActorInitializer init) { return new LearnAllBotModule(init.Self, this); }
 	}
 
-	public class LearnAllBotModule : ConditionalTrait<LearnAllBotModuleInfo>, IBotMixLearning, IBotLearnedKnobs
+	public partial class LearnAllBotModule : ConditionalTrait<LearnAllBotModuleInfo>, IBotMixLearning, IBotLearnedKnobs
 	{
 		readonly World world;
 		readonly OpenRA.Player player;
@@ -110,20 +113,41 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			Refresh();
 			var personality = Personality();
 			var (mainTarget, mainStyle) = ReadMainTarget();
-			return TryResolve(table, personality, knob, ownFaction, enemies, mainTarget, mainStyle, out permille);
+			var held = TryResolve(table, personality, knob, ownFaction, enemies, mainTarget, mainStyle, out permille);
+#if CAMEO_DEV_LOGGING
+			if (Info.LearnCouncilActive)
+				ReadCouncil(personality, knob, mainTarget, mainStyle, held, ref permille);
+#endif
+			NoteKnobRead(knob, held, permille);
+			return held;
 		}
 
+		// The role consumer caches only resolved weights. The shared reader owns the context and its refresh cadence.
+		internal bool TryGetBuildRoleContext(out BuildRoleReadContext context)
+		{
+			context = default;
+			if (IsTraitDisabled || ablateLearnAll.Off(player, AblationIds.LearnAll))
+				return false;
+
+			Refresh();
+			var (faction, style) = ReadMainTarget(out var target);
+			context = new BuildRoleReadContext(refreshedAt, Personality(), target, faction, style);
+			return true;
+		}
+
+		// L3 read proof: implemented only in LearnAllBotModule.ReadProofDev.cs (CAMEO_DEV_LOGGING). Without it the compiler removes the call, so a release build records nothing.
+		partial void NoteKnobRead(string knob, bool inTable, int permille);
+
 		/// <summary>
-		/// The seat's learning context for the DEV exposure writer: the same player-level facts the decision path reads (own faction, one public faction per enemy PLAYER, the authoritative main target
-		/// and its observed style, the current personality). Works whether or not the module is enabled (training is independent of the read switch). The main target is the LAST authoritative one
-		/// of the game (it may have died by the end); "" = never had one. Never an enemy's personality or true faction.
+		/// The seat's learning context for the DEV exposure writer: own faction, one faction per enemy PLAYER of the assigned stance, the authoritative main target and its observed style, and the
+		/// current personality. A bot is named by the faction it got, anyone else by the public name; no decision reads this. Works whether or not the module is enabled (training is independent
+		/// of the read switch). The main target is the LAST one seen while it was still playing; "" = never had one. Never an enemy's personality.
 		/// </summary>
 		public LearnSeatContext SeatContext()
 		{
-			// Called by the DEV writer at game over only: the match is decided, so refreshing the decision cache here cannot change any decision.
+			// Called by the DEV writer at game over only. It reads no decision cache: every enemy is decided by then and the decision list is empty.
 			ObserveMainTarget();
-			Refresh();
-			return new LearnSeatContext(ownFaction, enemies, lastMainTarget, lastMainStyle, Personality());
+			return new LearnSeatContext(OwnFactionOf(player), StanceEnemyFactionsOf(world.Players, player, RecordFactionOf), lastMainTarget, lastMainStyle, Personality());
 		}
 
 		/// <summary>
@@ -132,29 +156,46 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		public void ObserveMainTarget()
 		{
-			var (target, style) = ReadMainTarget();
-			if (target.Length == 0)
+			var (_, style) = ReadMainTarget();
+			var target = mainTargetProviders.Select(p => p.MainTarget).FirstOrDefault(t => t != null);
+
+			// Only a target that is still playing is taken. A decided one has no observed style any more, so taking it would erase the game's reading at game over.
+			if (target == null || target.WinState != WinState.Undefined)
 				return;
 
-			lastMainTarget = target;
+			var faction = RecordFactionOf(target);
+			if (faction.Length == 0)
+				return;
+
+			lastMainTarget = faction;
 			lastMainStyle = style;
 		}
 
-		(string Faction, string Style) ReadMainTarget()
+		(string Faction, string Style) ReadMainTarget() => ReadMainTarget(out _);
+
+		(string Faction, string Style) ReadMainTarget(out OpenRA.Player target)
 		{
 			mainTargetProviders ??= player.PlayerActor.TraitsImplementing<IBotMainTargetProvider>().ToArray();
 			styleProviders ??= player.PlayerActor.TraitsImplementing<IBotObservedMainTargetStyle>().ToArray();
 			var styleProvider = styleProviders.FirstEnabledTraitOrDefault();
-			return MainTargetContext(mainTargetProviders, BotFactionView.PublicFactionOf, styleProvider);
+			return MainTargetContext(mainTargetProviders, BotFactionView.PublicFactionOf, styleProvider, out target);
 		}
 
 		internal static (string Faction, string Style) MainTargetContext(IBotMainTargetProvider[] providers,
-			Func<OpenRA.Player, string> publicFaction, IBotObservedMainTargetStyle styleProvider)
+			Func<OpenRA.Player, string> publicFaction, IBotObservedMainTargetStyle styleProvider) =>
+			MainTargetContext(providers, publicFaction, styleProvider, out _);
+
+		static (string Faction, string Style) MainTargetContext(IBotMainTargetProvider[] providers,
+			Func<OpenRA.Player, string> publicFaction, IBotObservedMainTargetStyle styleProvider, out OpenRA.Player read)
 		{
 			foreach (var provider in providers)
 				if (provider.MainTarget is OpenRA.Player target)
+				{
+					read = target;
 					return (publicFaction(target) ?? "", styleProvider?.ObservedStyleOf(target));
+				}
 
+			read = null;
 			return ("", null);
 		}
 
@@ -180,13 +221,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			// Fail closed (LearnAllLoader): path resolution, the existence check, the open and the parse all run inside the loader's guard, because Created runs for every player actor whether or not
 			// the module is on, so no failure here may abort the world load. A missing file = empty table, status "missing"; any failure = empty table, status "error".
-			var result = LearnAllLoader.Load(
+			LearnLoadResult Shipped() => LearnAllLoader.Load(
 				() => LearnedFilePath.Resolve(Info.LearnedFile),
 				path => Game.ModData.DefaultFileSystem.Exists(path),
 				path => Game.ModData.DefaultFileSystem.Open(path),
 				Info.LearnedFile);
+#if CAMEO_DEV_LOGGING
+			var result = WorldTable(Shipped);
+#else
+			var result = Shipped();
+#endif
 			PolicyHash = result.PolicyHash;
 			LoadStatus = result.Status;
+#if CAMEO_DEV_LOGGING
+			SnapshotSha256 = result.SnapshotSha256;
+#endif
 			return result.Table;
 		}
 
@@ -196,6 +245,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>CP113: SHA-256 (lower-case hex, line endings normalised) of the snapshot bytes this module loaded; "" when the file is missing, damaged or not yet loaded.
 		/// Compare a saved value with <see cref="LearnAllPolicy.ComparePolicy"/> when a game is resumed. Read-only; it never changes a decision.</summary>
 		public string PolicyHash { get; private set; } = "";
+#if CAMEO_DEV_LOGGING
+		public string SnapshotSha256 { get; private set; }
+#endif
 
 		// Player-level information only: the lobby (public) factions of the enemy players and of the main target, never actors.
 		void Refresh()
@@ -205,12 +257,27 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			refreshedAt = tick;
-			ownFaction = player.Faction?.InternalName ?? "";
-			enemies = world.Players
-				.Where(p => p != player && !p.NonCombatant && !p.Spectating && player.RelationshipWith(p) == PlayerRelationship.Enemy)
-				.Select(BotFactionView.PublicFactionOf)
-				.ToArray();
+			ownFaction = OwnFactionOf(player);
+			enemies = EnemyFactionsOf(world, player);
 		}
+
+		// The one owner of the seat's faction context: the decision cache (Refresh) and the DEV read proof both use it, so they can never disagree.
+		static string OwnFactionOf(OpenRA.Player player) => player.Faction?.InternalName ?? "";
+
+		static string[] EnemyFactionsOf(World world, OpenRA.Player player) => world.Players
+			.Where(p => p != player && !p.NonCombatant && !p.Spectating && player.RelationshipWith(p) == PlayerRelationship.Enemy)
+			.Select(BotFactionView.PublicFactionOf)
+			.ToArray();
+
+		// Record path. The assigned stance mask, not RelationshipWith: a decided player is Spectating and reads as an ally, so at game over the decision list above is empty,
+		// and a player defeated early drops out of it.
+		internal static string[] StanceEnemyFactionsOf(IEnumerable<OpenRA.Player> players, OpenRA.Player player, Func<OpenRA.Player, string> faction) => players
+			.Where(p => p != player && !p.NonCombatant && player.EnemyPlayersMask.Overlaps(p.PlayerMask))
+			.Select(faction)
+			.ToArray();
+
+		// A record names the faction a bot really got: a lobby pick that is not public reads "" and would train no enemy-faction scope. A human keeps the public name.
+		internal static string RecordFactionOf(OpenRA.Player other) => other.IsBot ? OwnFactionOf(other) : BotFactionView.PublicFactionOf(other);
 	}
 }
 

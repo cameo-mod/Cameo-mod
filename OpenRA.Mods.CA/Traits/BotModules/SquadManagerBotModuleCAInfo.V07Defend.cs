@@ -36,6 +36,9 @@ namespace OpenRA.Mods.CA.Traits
 			"A damaged base asset (building, harvester, base builder) alarms at any attack size; an unseen attacker raises a blind alarm at the damaged location (TeamDefendBlindValue). Only attackers this player can view count, whatever FoggedScans says. Off in code and classic.")]
 		public readonly bool TeamDefendTwoTierEnabled = false;
 
+		[Desc("Minimum timely group as a percentage of unmet allied defence need. Zero keeps legacy T2. Learned via team.relief_min_percent.")]
+		public readonly int TeamReliefMinimumPercent = 0;
+
 		[Desc("TEAM-DEFEND-02: the total presence sent to an attacked ally, percent (100-400) of the seen attack value (125 = the Hard outmatch factor); the defence already there counts toward it.")]
 		public readonly int TeamDefendMarginPercent = 125;
 

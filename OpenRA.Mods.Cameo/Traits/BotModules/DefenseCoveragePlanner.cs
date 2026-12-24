@@ -56,6 +56,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"with that memory and put the extra defences at the base edge on the heaviest lane. False = no memory, no budget, no lane placement.")]
 		public readonly bool LaneDefences = false;
 
+		[Desc("Prefer exposed approaches at the requested crawl front or deployed yard before wider placement.")]
+		public readonly bool LocalDefenseSites = false;
+
+		[Desc("Prior weight for screening an uncovered entry, in percent (25 to 300).")]
+		public readonly int EntryWeightPercent = 100;
+
+		[Desc("Prior share of pressure retained on secondary approaches, in percent (0 to 100).")]
+		public readonly int SecondSidePercent = 65;
+
+		[Desc("Prior multiplier for screening a deployed yard, in percent (100 to 300).")]
+		public readonly int ExpansionUrgencyPercent = 125;
+
 		[Desc("M3-b (BWM step 6): take this bot's lane hits from the team's danger feed, drained before every read, instead of its own attack response.",
 			"Needs DangerFeed01 on the owner's ModularBot (the writer). False = the attack response path.")]
 		public readonly bool DangerFeedLanes = false;
@@ -122,6 +134,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			world = self.World;
 			player = self.Owner;
+			// A prior refresh while the local row was inactive can throttle the first active read.
+			entryWeight = Math.Clamp(info.EntryWeightPercent, 25, 300);
+			secondSide = Math.Clamp(info.SecondSidePercent, 0, 100);
+			expansionUrgency = Math.Clamp(info.ExpansionUrgencyPercent, 100, 300);
 			world.ActorAdded += Added;
 			world.ActorRemoved += Removed;
 		}
@@ -129,10 +145,24 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void Added(Actor a)
 		{
 			if (a.Owner == player && a.Info.HasTraitInfo<BuildingInfo>())
-				buildings.Add(a);
+			{
+				CoverAdded(a);
+				if (buildings.Add(a) && Info.LocalDefenseSites)
+				{
+					edgeCache.Clear();
+					ConfirmDefense(a);
+				}
+			}
 		}
 
-		void Removed(Actor a) { buildings.Remove(a); }
+		// Actor.ChangeOwnerSync removes then re-adds in-world actors, invalidating both owners.
+		void Removed(Actor a)
+		{
+			if (a.Owner == player && a.Info.HasTraitInfo<BuildingInfo>())
+				CoverRemoved(a);
+			if (buildings.Remove(a) && Info.LocalDefenseSites)
+				edgeCache.Clear();
+		}
 
 		void INotifyActorDisposing.Disposing(Actor self)
 		{
@@ -156,11 +186,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return (max + 1023) / 1024;
 		}
 
+		static bool CoversCell(CPos center, int range, CPos cell) =>
+			(cell - center).LengthSquared <= (long)range * range;
+
 		/// <summary>True when the cell lies within the range of any of the defences (centre, range in cells).</summary>
 		public static bool Covered(CPos cell, IEnumerable<(CPos Center, int Range)> defences)
 		{
 			foreach (var d in defences)
-				if ((cell - d.Center).LengthSquared <= d.Range * d.Range)
+				if (CoversCell(d.Center, d.Range, cell))
 					return true;
 
 			return false;
@@ -247,28 +280,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// defence defends what is actually naked, which is how remote outposts earn a tower
 		/// instead of queueing behind the (already covered) main base. Ties go to the front with
 		/// more cells total, then to the lowest centroid coordinates — deterministic both ways.
-		/// Returns the picked cluster's centroid; null when every front is fully covered.
+		/// Only uncovered cells are clustered, so covered crawl links never join distant outposts
+		/// to a protected core. Returns null when every front is fully covered.
 		/// </summary>
 		public static CPos? PickFrontCenter(IReadOnlyCollection<CPos> baseCells,
-			IEnumerable<(CPos Center, int Range)> defences, int linkRadius)
+			IEnumerable<(CPos Center, int Range)> defences, int linkRadius) =>
+			UncoveredCenter(baseCells.Where(c => !Covered(c, defences)).ToArray(), linkRadius);
+
+		static CPos? UncoveredCenter(IReadOnlyCollection<CPos> cells, int linkRadius)
 		{
-			var fronts = ClusterFronts(baseCells, linkRadius);
-			List<CPos> bestFront = null;
-			var bestUncovered = 0;
-			foreach (var front in fronts)
+			CPos? best = null;
+			var size = 0;
+			foreach (var front in ClusterFronts(cells, linkRadius))
 			{
-				var uncovered = front.Count(c => !Covered(c, defences));
-				if (uncovered > bestUncovered ||
-					(uncovered == bestUncovered && uncovered > 0 && bestFront != null &&
-						(front.Count > bestFront.Count ||
-							(front.Count == bestFront.Count && CompareCell(Centroid(front), Centroid(bestFront)) < 0))))
+				if (front.Count < size)
+					continue;
+
+				var center = Centroid(front);
+				if (front.Count > size || !best.HasValue || CompareCell(center, best.Value) < 0)
 				{
-					bestUncovered = uncovered;
-					bestFront = front;
+					size = front.Count;
+					best = center;
 				}
 			}
 
-			return bestFront == null ? (CPos?)null : Centroid(bestFront);
+			return best;
 		}
 
 		static int CompareCell(CPos a, CPos b)
@@ -292,13 +328,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// --- placement ---
 
-		CPos? IBotDefensePlacementAdvisor.ChooseDefenseCell(ActorInfo defense, bool antiAir, CPos baseCenter, Func<CPos, bool> canPlace)
+		CPos? IBotDefensePlacementAdvisor.ChooseDefenseCell(ActorInfo defense, bool antiAir, CPos baseCenter, Func<CPos, bool> canPlace) =>
+			ChooseWithBudget(defense, antiAir, baseCenter, canPlace, false, Info.MaxCandidates);
+
+		CPos? ChooseWithBudget(ActorInfo defense, bool antiAir, CPos baseCenter, Func<CPos, bool> canPlace, bool released, int budget)
 		{
 			var range = MaxRangeCells(defense);
 			if (range <= 0)
 				return null;
 
 			var requestedCenter = baseCenter;
+			var local = LocalSites;
 			baseBuilders ??= player.PlayerActor.TraitsImplementing<BaseBuilderBotModuleCA>().ToArray();
 			var builder = baseBuilders.FirstOrDefault(b => b.IsTraitEnabled());
 			var antiAirTypes = builder?.Info.AntiAirTypes;
@@ -356,7 +396,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (Info.CoverRemoteOutposts)
 			{
 				// DEF-3 (Z_def3_remote_outpost_coverage): advise the defence at the front with the most uncovered cells.
-				var frontCenter = PickFrontCenter(baseCells, roleDefences, Info.FrontLinkRadius);
+				// A turret of another role cannot protect this front against this threat.
+				var gaps = uncovered.Values.SelectMany(cells => cells).ToHashSet();
+				var frontCenter = UncoveredCenter(gaps, Info.FrontLinkRadius);
 				if (frontCenter is CPos picked)
 					baseCenter = picked;
 			}
@@ -372,7 +414,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			var cells = world.Map.FindTilesInAnnulus(baseCenter, minRadius, maxRadius).ToArray();
-			var stride = Math.Max(1, (cells.Length + Info.MaxCandidates - 1) / Math.Max(1, Info.MaxCandidates));
 
 			// The quota picks the ring; an empty ring falls back to the other rather than to nothing.
 			var wantPerimeter = PlacePerimeter(perimeter, interior, Info.PerimeterSharePercent);
@@ -388,7 +429,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					baseCenter = new CPos(laneAlly.HomeX, laneAlly.HomeY);
 					cells = world.Map.FindTilesInAnnulus(baseCenter, minRadius, maxRadius).ToArray();
-					stride = Math.Max(1, (cells.Length + Info.MaxCandidates - 1) / Math.Max(1, Info.MaxCandidates));
 				}
 
 				var (dx, dy) = DefenseLanes.Direction(lane, (laneAlly?.Lanes ?? lanes).Buckets, Math.Max(1, maxRadius));
@@ -397,19 +437,40 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				wantPerimeter = true;
 			}
 
+			// Organic placements retain the team split. Reserve half for the own retry
+			// if the winning ally has no legal placement.
+			var limit = local && laneAlly != null ? Math.Max(1, budget / 2) : budget;
+			var stride = Math.Max(1, (cells.Length + limit - 1) / Math.Max(1, limit));
+			Entry[] entries = null;
+			var creditSite = baseCenter;
+			if (local && !released && builder != null && laneAlly == null)
+			{
+				var yards = YardCells(builder);
+				var center = yards.OrderBy(y => (y - baseCenter).LengthSquared).ThenBy(y => y.X).ThenBy(y => y.Y)
+					.DefaultIfEmpty(baseCenter).First();
+				creditSite = center;
+				entries = Entries(center, yards, roles, byRole, (center - player.HomeLocation).LengthSquared > 16);
+			}
+
 			CPos? best = null;
+			var bestEntry = 0;
 			var bestScore = int.MinValue;
 			int bestNew = 0, bestEdge = 0, bestThreat = 0;
 			var bestOnWanted = false;
-			for (var i = 0; i < cells.Length; i += stride)
+			var reserved = entries == null ? 0 : Math.Min(entries.Length, Math.Max(0, limit - 1));
+			if (reserved > 0)
+				stride = Math.Max(1, (cells.Length + limit - reserved - 1) / (limit - reserved));
+
+			for (var i = -reserved; i < cells.Length; i += i < 0 ? 1 : stride)
 			{
-				var cell = cells[i];
+				var cell = i < 0 ? entries[reserved + i].Cell : cells[i];
 				if (!canPlace(cell))
 					continue;
 
 				var edge = Edgeness(cell, baseCenter, maxRadius);
 				var onWanted = (edge >= Info.PerimeterEdgePercent) == wantPerimeter;
-				if (best != null && bestOnWanted && !onWanted)
+				var entry = entries == null ? 0 : EntryScore(cell, range, entries);
+				if (entry < bestEntry || (entry == bestEntry && best != null && bestOnWanted && !onWanted))
 					continue;
 
 				var n = 0;
@@ -419,8 +480,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// Inside, only the coverage of the base counts; on the perimeter the edge and threat bias stay.
 				var t = wantPerimeter ? ThreatAlignment(cell, baseCenter, threat) : 0;
 				var score = Score(n, wantPerimeter ? edge : 0, t, Info.EdgeWeight, threatWeight);
-				if ((onWanted && !bestOnWanted) || score > bestScore)
+				if (entry > bestEntry || (onWanted && !bestOnWanted) || score > bestScore)
 				{
+					bestEntry = entry;
 					bestScore = score;
 					best = cell;
 					bestNew = n;
@@ -439,7 +501,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				skipAllyLane = true;
 				try
 				{
-					return ((IBotDefensePlacementAdvisor)this).ChooseDefenseCell(defense, antiAir, requestedCenter, canPlace);
+					return ChooseWithBudget(defense, antiAir, requestedCenter, canPlace, released, local ? budget - limit : budget);
 				}
 				finally
 				{
@@ -447,7 +509,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
-			if (lane >= 0)
+			if (local)
+			{
+				proposal = null;
+				if (!released && laneHot)
+				{
+					if (laneAlly?.LocalEntry?.Invoke(lane) is CPos alliedEntry)
+						entries = [new Entry(alliedEntry, 1)];
+					Propose(defense, best.Value, creditSite, entries, lane, laneAlly);
+				}
+			}
+			else if (lane >= 0)
 			{
 				laneSplit.NotePlacement(true);
 				(laneAlly?.Lanes ?? lanes).NotePlaced(lane);
@@ -456,13 +528,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				laneSplit.NotePlacement(false);
 
 #if CAMEO_DEV_LOGGING
-			if (lane >= 0)
-				Log.Write("debug", $"AI ({player.ClientIndex}): DEF-LANES lane {lane} weight {(laneAlly?.Lanes ?? lanes).Weight(lane)} " +
-					$"total {(laneAlly?.Lanes ?? lanes).Total()} {(laneAlly != null ? "at ally " + laneAlly.Key : "own")} " +
-					$"(episode: lane placed {laneSplit.LanePlaced}, coverage placed {laneSplit.CoveragePlaced}) at tick {world.WorldTick}");
-			Log.Write("debug", $"AI ({player.ClientIndex}): DEFENSE PLACE {defense.Name} at {best.Value}: covers {bestNew} new base cells " +
-				$"(roles {string.Join("+", roles)}), {(wantPerimeter ? "perimeter" : "interior")} ({perimeter} out / {interior} in), edge {bestEdge}, threat {bestThreat}" +
-				(bestNew == 0 ? " [no new coverage: redundant edge/threat cell]" : "") + $" at tick {world.WorldTick}");
+			if (!local && lane >= 0)
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): DEF-LANES lane {lane} weight {(laneAlly?.Lanes ?? lanes).Weight(lane)} " +
+						$"total {(laneAlly?.Lanes ?? lanes).Total()} {(laneAlly != null ? "at ally " + laneAlly.Key : "own")} " +
+						$"(episode: lane placed {laneSplit.LanePlaced}, coverage placed {laneSplit.CoveragePlaced}) at tick {world.WorldTick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): DEFENSE PLACE {defense.Name} at {best.Value}: covers {bestNew} new base cells " +
+					$"(roles {string.Join("+", roles)}), {(wantPerimeter ? "perimeter" : "interior")} ({perimeter} out / {interior} in), edge {bestEdge}, threat {bestThreat}" +
+					(bestNew == 0 ? " [no new coverage: redundant edge/threat cell]" : "") + $" at tick {world.WorldTick}");
 #endif
 			return best;
 		}

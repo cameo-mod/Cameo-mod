@@ -9,7 +9,7 @@ from owned_weapon_history import restore_reviewed_katyusha_name
 class ConverterOwnedNamesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.before = json.loads((ROOT / 'tools/tests/fixtures/converter_owned_names_20260910.json').read_text())
+        cls.before = json.loads((ROOT / 'tools/tests/fixtures/converter_owned_names_20260910_build2_l3.json').read_text())
         cls.rules = Ruleset(ROOT)
         cls.mapping = {old: new for route in cls.before['routes'].values() for old, new in route.items()}
         cls.reverse = {new: old for old, new in cls.mapping.items()}

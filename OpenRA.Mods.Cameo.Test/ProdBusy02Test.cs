@@ -67,7 +67,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(src, Does.Contain("\"Research\" => !ablateThroughPauseResearch.Off(player, AblationIds.ProdBusyResearchThroughPause)"));
 			Assert.That(src, Does.Contain("\"Upgrades\" => !ablateThroughPauseUpgrade.Off(player, AblationIds.ProdBusyUpgradeThroughPause)"));
 			Assert.That(src, Does.Contain("\"Addons\" => !ablateThroughPauseAddon.Off(player, AblationIds.ProdBusyAddonThroughPause)"));
-			Assert.That(src, Does.Contain("var heldByPause = UpgradeServiceCA.HeldByPause(paused, ServedThroughPause(category));"));
+			Assert.That(src, Does.Contain("var heldByPause = !parityOn && UpgradeServiceCA.HeldByPause(paused, ServedThroughPause(category));"), "PROD-FIX-02 C: the label list decides with parity off");
 			Assert.That(src, Does.Contain("UpgradeServiceCA.ChooseBelowLimit(candidates, inProduction, heldByPause,"));
 			Assert.That(src, Does.Contain("if (UpgradeServiceOn)\n\t\t\t\tServeUpgradeQueues(bot);"), "the service stays behind the genericbot switch, so Classic never runs it");
 		}

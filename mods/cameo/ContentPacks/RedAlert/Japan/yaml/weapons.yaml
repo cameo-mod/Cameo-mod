@@ -2533,7 +2533,6 @@ Hakureiring2:
 		Image: hakurei_giphy
 		UsePlayerPalette: true
 		AirThreshold: 6400
-	ValidTargets: Epic, Psionic, Monster
 ReimuDreamSeal:
 	# Unused super ability. Pure Magic (2026-08-10). Was 16k Tesla + 16k Magic = 32k total.
 	# Anti-boss ability: targets Epic/Psionic/Monster only. Pure Magic (2026-08-10).
@@ -6322,14 +6321,13 @@ NanoReturnHeal:
 		TrailImage: black_smokey
 		TrailInterval: 2
 		Speed: 277
-	Warhead@Heal: TargetDamage
-	Inherits@fx: ^Effect_Emp_Fx_RA2
 	Warhead@Heal: SpreadDamage
 		AffectsParent: true
 		Spread: 1000
 		Falloff: 100, 90, 80, 70, 60, 50, 40, 30, 20, 10
 		Damage: -10000
 		ValidRelationships: Ally
+	Inherits@fx: ^Effect_Emp_Fx_RA2
 	Warhead@Effect:
 		ImpactSounds: vifvrepa.wav
 

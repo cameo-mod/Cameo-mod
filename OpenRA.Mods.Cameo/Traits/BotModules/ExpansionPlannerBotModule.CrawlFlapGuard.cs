@@ -178,7 +178,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!CrawlParityTeamOn || !CrawlParityClockHoldOn)
 				return;
 
-			into.Add(new LearnSignal(CrawlParityTeam.FloorKnob, CrawlParityHold.FloorSignal(parityFloorUp, parityFloorDown)));
+			// MAPFEAT-N3-EVENTS-01: the up / down counts are the knob's events of this game (the signal is their balance), so the record carries them from game 1.
+			into.Add(new LearnSignal(CrawlParityTeam.FloorKnob, CrawlParityHold.FloorSignal(parityFloorUp, parityFloorDown), (parityFloorUp, parityFloorDown)));
 		}
 	}
 #endif

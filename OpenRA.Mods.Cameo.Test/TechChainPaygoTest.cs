@@ -80,12 +80,12 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheWaiverIsOnlyReachedWhenTheFullCostTestFailsForAnArmedTechChainStart()
 		{
 			var src = Source(PipelineFile);
-			Assert.That(src, Does.Contain("if (!CashLedger.AdmitStage(s.Paygo, c.Stage, s.Bank, startCost, a6Reserve))"), "A6 is still the first test (P2 (a): the ledger admission = Affordable)");
+			Assert.That(src, Does.Contain("if (!firstRefineryCashPriority && !CashLedger.AdmitStage(s.Paygo, c.Stage, s.Bank, startCost, a6Reserve))"), "A6 is still the first test (P2 (a): the ledger admission = Affordable)");
 			Assert.That(src, Does.Contain("var techChainStart = baseBuilder.Info.TechChainTypes.Contains(start.Name);"));
 			// BUILD-ALL-B: the listed first-copy waiver (bb_build_all_listed) is tried first; with it off the paygo test is the old one.
 			Assert.That(src, Does.Contain("if (!listedWaived && (!techChainStart || !(baseBuilder.TechChainPaygoArmed && TechChainPaygo.Waives(c.Stage, s.Bank, TechChainInFlight()))))"),
 				"switch off or a non-tech start = the old A6 refusal");
-			Assert.That(src, Does.Contain("if (techChainStart || c.Stage == BaseBuildStage.S5CoreOnce)\n\t\t\t\t\t\tTechChainA6HoldRecord(start.Name, c.Stage, s.Bank, startCost);\n\n\t\t\t\t\tcashCost = startCost;\n\t\t\t\t\treturn false;"), "S8-CASH-HOLD: the refused start's cost is reported to the cash hold");
+			Assert.That(src, Does.Contain("if (techChainStart || c.Stage == BaseBuildStage.S5CoreOnce)\n\t\t\t\t\t\tTechChainA6HoldRecord(start.Name, c.Stage, s.Bank, startCost);\n\n\t\t\t\t\tFrontObjectiveCashLog(queue, c.Name, s.Bank, startCost, \"stage_cash\");\n\t\t\t\t\tcashCost = startCost;\n\t\t\t\t\treturn false;"), "S8-CASH-HOLD: the refused start's cost is reported to the cash hold");
 		}
 
 		[Test]

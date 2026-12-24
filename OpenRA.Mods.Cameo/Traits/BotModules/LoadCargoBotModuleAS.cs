@@ -66,8 +66,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public override object Create(ActorInitializer init) { return new LoadCargoBotModuleAS(init.Self, this); }
 	}
 
-	public class LoadCargoBotModuleAS : ConditionalTrait<LoadCargoBotModuleASInfo>, IBotTick
+	public class LoadCargoBotModuleAS : ConditionalTrait<LoadCargoBotModuleASInfo>, IBotTick, ITransportOrderRefusal
 	{
+		void ITransportOrderRefusal.TransportOrderRefused(Actor unit)
+		{
+			for (var i = activePassengers.Count - 1; i >= 0; i--)
+				if (activePassengers[i].Actor == unit)
+					activePassengers.RemoveAt(i);
+		}
+
 		const string LeaseOwner = nameof(LoadCargoBotModuleAS);
 
 		readonly World world;
@@ -206,7 +213,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					stuckPassengers.Add(p.Actor);
 
 					// Order before release (GC-1 convention): the Stop is ours while the lease is still held.
-					if (BotMissionLease.PartingHelperOn(leases))
+					if (leases != null && leases.TransportPartingLeaseOn)
+						BotMissionLease.OrderThenPart(bot.QueueOrder, leases, p.Actor, LeaseOwner, new Order("Stop", p.Actor, false), BotLeasePurpose.Mission, 25);
+					else if (BotMissionLease.PartingHelperOn(leases))
 						BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, p.Actor, LeaseOwner, new Order("Stop", p.Actor, false), BotLeasePurpose.Mission);
 					else
 					{

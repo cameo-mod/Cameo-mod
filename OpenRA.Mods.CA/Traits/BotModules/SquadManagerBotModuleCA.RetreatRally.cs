@@ -281,7 +281,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (a.Owner == Player)
 				return true;
 
-			return Player.IsAlliedWith(a.Owner) && (a.Owner.IsBot || humanAllies);
+			return BotTeam.SameTeam(Player, a.Owner) && (a.Owner.IsBot || humanAllies);
 		}
 
 		/// <summary>The armed own and allied-bot (human allies behind AggTeamRallyHumanAllies) non-building units within the destination radius of a point, and the members of the destination squad, minus the retreating squad.</summary>
@@ -322,7 +322,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			foreach (var pl in World.Players)
 			{
-				if (pl != Player && !(pl.IsBot && Player.IsAlliedWith(pl)))
+				if (pl != Player && !(pl.IsBot && BotTeam.SameTeam(Player, pl)))
 					continue;
 
 				var ally = pl != Player;
@@ -722,7 +722,7 @@ namespace OpenRA.Mods.CA.Traits
 				return squad.Target.CenterPosition;
 
 			var from = squad.CenterPosition;
-			var homes = World.Players.Where(p => p == Player || Player.IsAlliedWith(p)).Select(p => p.HomeLocation).ToList();
+			var homes = World.Players.Where(p => p == Player || BotTeam.SameTeam(Player, p)).Select(p => p.HomeLocation).ToList();
 			WPos? best = null;
 			long bestDistance = long.MaxValue;
 			foreach (var d in World.Map.ActorDefinitions)

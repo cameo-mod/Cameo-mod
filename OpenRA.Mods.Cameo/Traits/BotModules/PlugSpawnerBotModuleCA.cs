@@ -22,7 +22,7 @@ namespace OpenRA.Mods.Cameo.Traits
 	[Desc("Queues plugs for pluggable buildings through normal paid production.",
 		"Each entry maps one plug actor to the host actor names it may be built for.",
 		"One module covers every plug kind — the upstream AS module needed one variant per plug.")]
-	public class PlugSpawnerBotModuleCAInfo : ConditionalTraitInfo
+	public partial class PlugSpawnerBotModuleCAInfo : ConditionalTraitInfo
 	{
 		[Desc("Plug actor name -> comma-separated host actor names the AI may build it for.")]
 		public readonly Dictionary<string, string> Plugs = new();
@@ -44,7 +44,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		public override object Create(ActorInitializer init) { return new PlugSpawnerBotModuleCA(init.Self, this); }
 	}
 
-	public class PlugSpawnerBotModuleCA : ConditionalTrait<PlugSpawnerBotModuleCAInfo>, IBotTick, INotifyCreated
+	public partial class PlugSpawnerBotModuleCA : ConditionalTrait<PlugSpawnerBotModuleCAInfo>, IBotTick, INotifyCreated
 	{
 		readonly World world;
 		readonly PlugOrderGate orderGate; // ZERG-SPAM-01: one outstanding order per plug, backoff after a silent refusal
@@ -88,6 +88,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				plugs[kv.Key] = (plugInfo.Type, hosts, prereqs, actorInfo);
 			}
 
+			// ADDON-PLACE-01: the add-on that unlocks more is asked for first (Place file).
+			OrderPlugsByUnlocks();
+
 			base.Created(self);
 		}
 
@@ -99,6 +102,10 @@ namespace OpenRA.Mods.Cameo.Traits
 		void IBotTick.BotTick(IBot bot)
 		{
 			var player = bot.Player;
+
+			// ADDON-PLACE-01: a finished add-on is placed, whoever bought it, also while the service starts none (Place file).
+			PlaceFinishedAddons(bot);
+
 			if (!Info.AddonService || ablateAddonService.Off(player, AblationIds.AddonService))
 				return;
 

@@ -569,7 +569,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var spawns = world.Map.ActorDefinitions
 				.Where(d => d.Value.Value == "mpspawn")
 				.Select(d => new ActorReference(d.Value.Value, d.Value).Get<LocationInit>().Value);
-			var homes = world.Players.Where(p => p == player || player.IsAlliedWith(p)).Select(p => p.HomeLocation);
+			var homes = world.Players.Where(p => p == player || BotTeam.SameTeam(player, p)).Select(p => p.HomeLocation);
 			return ArmyStagingEval.EnemySpawnCandidates(spawns, homes, Info.SpawnMatchCells);
 		}
 

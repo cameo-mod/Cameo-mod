@@ -110,7 +110,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var owned = Section(lane, "bool AnywhereStillOwned(", "// K1: the pending visit.");
 			Assert.That(owned, Does.Not.Contain("PlacementStillOwned"));
 			Assert.That(owned, Does.Not.Contain("placementOwnAssets"));
-			Assert.That(owned, Does.Contain("OwnsAnywhere(OneScanOn, PlaceAnywhereOn,"));
+			Assert.That(owned, Does.Contain("OwnsAnywhere(OneScanOn, PlaceAnywhereOn || entry.RefineryReleased,"));
 			Assert.That(owned, Does.Contain("RelocationHoldConyard"), "K5: the relocation hold");
 			Assert.That(owned, Does.Contain("RefinerySearchOwns(entry.Item)"), "K5: the refinery search owns the item");
 			Assert.That(owned, Does.Contain("DemandForQueuedItem(entry.ItemName, queue.Actor)"), "K5: the prebuild demand");
@@ -189,7 +189,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var q = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
 			var timed = Section(q, "#if CAMEO_DEV_LOGGING\n\t\t\t\tvar paWatch", "if (anywhere.Cell != null || anywhere.Complete)");
-			Assert.That(timed, Does.Contain("var anywhere = PlaceAnywhereSearch(currentBuilding.Item, actorInfo, queue.Actor);"));
+			Assert.That(timed, Does.Contain("var anywhere = PlaceAnywhereSearch(currentBuilding, actorInfo, queue.Actor,\n\t\t\t\t\tobjectivePlan: objectivePlan, objectiveProvider: objectivePlacement ? objectiveProvider : null);"));
 			Assert.That(timed, Does.Contain("PlaceAnywhereStepLog(currentBuilding.Item, paWatch.Elapsed.TotalMilliseconds);"));
 			Assert.That(timed, Does.Not.Contain("ChooseBuildLocation("), "the timer covers the PlaceAnywhere call only");
 		}

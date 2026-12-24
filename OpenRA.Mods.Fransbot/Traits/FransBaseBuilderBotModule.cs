@@ -586,12 +586,18 @@ namespace OpenRA.Mods.Common.Traits
 				openingStructureIssued = false;
 				openingUnitBaselineInitialized = false;
 				openingMcvCompleted = false;
-				FransBotLog.BotDebug(world,
-					"{0}: FransBaseBuilder MCV -> FIRST PROC CRITICAL PATH active. Deterministic opening remains PWR -> TENT/BARR -> PROC -> PROC -> PWR -> WEAP -> FIX -> physical MCV. After that MCV exists, the reserved first expansion PROC is the first normal Building item; only genuine low-power recovery may precede it. Normal post-opening Navy/Radar/tech/capacity resumes after the PROC reservation is satisfied.",
-					player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: FransBaseBuilder MCV -> FIRST PROC CRITICAL PATH active. Deterministic opening remains PWR -> TENT/BARR -> PROC -> PROC -> PWR -> WEAP -> FIX -> physical MCV. After that MCV exists, the reserved first expansion PROC is the first normal Building item; only genuine low-power recovery may precede it. Normal post-opening Navy/Radar/tech/capacity resumes after the PROC reservation is satisfied.",
+						player);
 			}
 			else
-				FransBotLog.BotDebug(world, "{0}: FransBaseBuilder resumed after expansion lock; opening state remains {1}.", player, openingStage);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: FransBaseBuilder resumed after expansion lock; opening state remains {1}.", player, openingStage);
 		}
 
 		void IBotPositionsUpdated.UpdatedBaseCenter(CPos newLocation) { initialBaseCenter = newLocation; }
@@ -646,9 +652,12 @@ namespace OpenRA.Mods.Common.Traits
 				CountOwned(Info.RefineryTypes) >= Info.PostMcvOpeningFirstExpansionRefineryTarget)
 			{
 				firstExpansionRefineryTargetReached = true;
-				FransBotLog.BotDebug(world,
-					"{0}: Fast Expansion first-refinery target is physically established; the one-shot Building-queue reservation is permanently released.",
-					player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Fast Expansion first-refinery target is physically established; the one-shot Building-queue reservation is permanently released.",
+						player);
 			}
 			if (firstTick)
 			{
@@ -686,7 +695,10 @@ namespace OpenRA.Mods.Common.Traits
 			if (openingStructureIssued && world.WorldTick - openingStructureIssuedTick >= Info.OpeningOrderRetryTimeout &&
 				!IsQueued(openingStructureType) && !OpeningTargetSatisfied())
 			{
-				FransBotLog.BotDebug(world, "{0}: opening order {1} disappeared before completion; clearing latch and retrying.", player, openingStructureType);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: opening order {1} disappeared before completion; clearing latch and retrying.", player, openingStructureType);
 				openingStructureIssued = false;
 				openingStructureType = null;
 			}
@@ -733,7 +745,10 @@ namespace OpenRA.Mods.Common.Traits
 			}
 
 			if (before != openingStage)
-				FransBotLog.BotDebug(world, "{0}: FransBaseBuilder opening advanced {1} -> {2}.", player, before, openingStage);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: FransBaseBuilder opening advanced {1} -> {2}.", player, before, openingStage);
 		}
 
 		void AdvanceOpening()
@@ -747,7 +762,10 @@ namespace OpenRA.Mods.Common.Traits
 			openingMcvLastDiagnosticTick = -1;
 			openingMcvRequestedType = null;
 			if (openingStage == OpeningStage.Complete)
-				FransBotLog.BotDebug(world, "{0}: Fast Expansion core opening complete; the first opening MCV is physically present. Expansion planning and post-opening BaseBuilder policy are now unlocked.", player);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: Fast Expansion core opening complete; the first opening MCV is physically present. Expansion planning and post-opening BaseBuilder policy are now unlocked.", player);
 		}
 
 		void EnsureOpeningMcvBaseline()
@@ -778,9 +796,12 @@ namespace OpenRA.Mods.Common.Traits
 					!requestedOutstanding && !IsQueued(openingMcvRequestedType) &&
 					world.WorldTick - openingMcvRequestTick > Info.OpeningMcvDiagnosticInterval)
 				{
-					FransBotLog.BotDebug(world,
-						"{0}: opening MCV request for {1} vanished before native production start; clearing the request latch and reissuing.",
-						player, openingMcvRequestedType ?? "unknown");
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: opening MCV request for {1} vanished before native production start; clearing the request latch and reissuing.",
+							player, openingMcvRequestedType ?? "unknown");
 					openingMcvRequestIssued = false;
 				}
 				else
@@ -796,9 +817,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (world.WorldTick - openingMcvLastDiagnosticTick >= Info.OpeningMcvDiagnosticInterval)
 				{
 					openingMcvLastDiagnosticTick = world.WorldTick;
-					FransBotLog.BotDebug(world,
-						"{0}: opening MCV waits: no McvTypes entry is currently buildable on any owned enabled queue (producer missing or prerequisites unmet).",
-						player);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: opening MCV waits: no McvTypes entry is currently buildable on any owned enabled queue (producer missing or prerequisites unmet).",
+							player);
 				}
 				return;
 			}
@@ -820,9 +844,12 @@ namespace OpenRA.Mods.Common.Traits
 			openingMcvLastDiagnosticTick = world.WorldTick;
 			if (openingUnitPlanService?.OpeningMcvProductionStarted == true)
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: opening MCV production is active; waiting {1} WT since the original request for physical completion. UnitBuilder cash lock remains engaged.",
-					player, world.WorldTick - openingMcvRequestTick);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: opening MCV production is active; waiting {1} WT since the original request for physical completion. UnitBuilder cash lock remains engaged.",
+						player, world.WorldTick - openingMcvRequestTick);
 				return;
 			}
 
@@ -837,10 +864,13 @@ namespace OpenRA.Mods.Common.Traits
 				.OrderBy(q => q.Info.Type)
 				.Select(q => $"{q.Info.Type}:[{string.Join(",", q.AllQueued().Select(i => i.Item))}]")
 				.ToArray();
-			FransBotLog.BotDebug(world,
-				"{0}: opening MCV request still waiting {1} WT for native production start; type {2}, cash {3}, UnitBuilder outstanding {4}, native queued {5}, enabled queues {6}. Diagnostic only; does not change opening queue priority.",
-				player, world.WorldTick - openingMcvRequestTick, type ?? "none", playerResources.GetCashAndResources(), requested, queued,
-				queues.Length == 0 ? "none" : string.Join(";", queues));
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: opening MCV request still waiting {1} WT for native production start; type {2}, cash {3}, UnitBuilder outstanding {4}, native queued {5}, enabled queues {6}. Diagnostic only; does not change opening queue priority.",
+					player, world.WorldTick - openingMcvRequestTick, type ?? "none", playerResources.GetCashAndResources(), requested, queued,
+					queues.Length == 0 ? "none" : string.Join(";", queues));
 		}
 
 		void UpdateOpeningMcvCompletion()
@@ -856,8 +886,11 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			openingMcvCompleted = true;
-			FransBotLog.BotDebug(world,
-				"{0}: first opening MCV is physically complete; deterministic MCV cash lock releases and post-opening economy/expansion policy unlocks.", player);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: first opening MCV is physically complete; deterministic MCV cash lock releases and post-opening economy/expansion policy unlocks.", player);
 		}
 
 		// Picks the first configured type that an owned, enabled queue can actually produce.
@@ -880,7 +913,10 @@ namespace OpenRA.Mods.Common.Traits
 				return false;
 			if (type == null || IsQueued(type) || unitBuilder.RequestedProductionCount(bot, type) > 0)
 				return false;
-			FransBotLog.BotDebug(world, "{0}: FransBaseBuilder requests one {1}: {2}.", player, type, reason);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: FransBaseBuilder requests one {1}: {2}.", player, type, reason);
 			unitBuilder.RequestUnitProduction(bot, type);
 			return true;
 		}
@@ -1135,9 +1171,12 @@ namespace OpenRA.Mods.Common.Traits
 							if (world.WorldTick - lastOpeningDiagTick >= 250)
 							{
 								lastOpeningDiagTick = world.WorldTick;
-								FransBotLog.BotDebug(world,
-									"{0}: FRANS-PROD opening rebuilds missing producer {1} (stage={2}: no owned queue can build an MCV).",
-									player, result.Name, openingStage);
+#if CAMEO_DEV_LOGGING
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+									FransBotLog.BotDebug(world,
+										"{0}: FRANS-PROD opening rebuilds missing producer {1} (stage={2}: no owned queue can build an MCV).",
+										player, result.Name, openingStage);
 							}
 						}
 						else
@@ -1167,9 +1206,12 @@ namespace OpenRA.Mods.Common.Traits
 							if (world.WorldTick - lastOpeningDiagTick >= 250)
 							{
 								lastOpeningDiagTick = world.WorldTick;
-								FransBotLog.BotDebug(world,
-									"{0}: FRANS-PROD opening rebuilds missing producer {1} (stage={2}: wanted set is unbuildable).",
-									player, result.Name, openingStage);
+#if CAMEO_DEV_LOGGING
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+									FransBotLog.BotDebug(world,
+										"{0}: FRANS-PROD opening rebuilds missing producer {1} (stage={2}: wanted set is unbuildable).",
+										player, result.Name, openingStage);
 							}
 						}
 						else
@@ -1183,7 +1225,10 @@ namespace OpenRA.Mods.Common.Traits
 			if (reason != null && world.WorldTick - lastOpeningDiagTick >= 250)
 			{
 				lastOpeningDiagTick = world.WorldTick;
-				FransBotLog.BotDebug(world, "{0}: FRANS-PROD opening blocked: {1}.", player, reason);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: FRANS-PROD opening blocked: {1}.", player, reason);
 			}
 
 			return result;
@@ -1196,7 +1241,10 @@ namespace OpenRA.Mods.Common.Traits
 			openingStructureIssued = true;
 			openingStructureType = type;
 			openingStructureIssuedTick = world.WorldTick;
-			FransBotLog.BotDebug(world, "{0}: FransBaseBuilder opening queued exactly one {1} for stage {2}.", player, type, openingStage);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world, "{0}: FransBaseBuilder opening queued exactly one {1} for stage {2}.", player, type, openingStage);
 		}
 
 		public void NotifyOpeningBuildingFailed(string type)
@@ -1393,9 +1441,12 @@ namespace OpenRA.Mods.Common.Traits
 				strategicLastReliableTick = world.WorldTick;
 				strategicAnchorRevision++;
 
-				FransBotLog.BotDebug(world,
-					"{0}: Strategic Positioning stable front anchor {1} from {2}; revision {3}. BARR/TENT/WEAP and defenses use this strategic direction; physical producer rally points are resolved separately onto open forward cells.",
-					player, strategicForwardTarget.Value, strategicForwardSource, strategicAnchorRevision);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Strategic Positioning stable front anchor {1} from {2}; revision {3}. BARR/TENT/WEAP and defenses use this strategic direction; physical producer rally points are resolved separately onto open forward cells.",
+						player, strategicForwardTarget.Value, strategicForwardSource, strategicAnchorRevision);
 			}
 			else if (strategicForwardTarget.HasValue)
 			{
@@ -1406,9 +1457,12 @@ namespace OpenRA.Mods.Common.Traits
 				strategicAnchorChangedTick = world.WorldTick;
 				strategicAnchorRevision++;
 
-				FransBotLog.BotDebug(world,
-					"{0}: Strategic Positioning stable front anchor expired after hysteresis; using baseline placement/rally fallback (revision {1}).",
-					player, strategicAnchorRevision);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: Strategic Positioning stable front anchor expired after hysteresis; using baseline placement/rally fallback (revision {1}).",
+						player, strategicAnchorRevision);
 			}
 		}
 
@@ -1704,9 +1758,12 @@ namespace OpenRA.Mods.Common.Traits
 
 			lastRadarDecisionLoggedState = state;
 			lastRadarDecisionLogTick = world.WorldTick;
-			FransBotLog.BotDebug(world,
-				"{0}: Radar Tech Decision: {1}; allowed {2}, parity {3}, pressure {4} (visible {5}, remembered units {6}), recent economy attack {7}.",
-				player, radarDecisionReason, radarDecisionAllowed, radarDecisionEnemyTechResponse, localPressure, visiblePressure, rememberedPressureUnits, recentEconomicAttack);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					"{0}: Radar Tech Decision: {1}; allowed {2}, parity {3}, pressure {4} (visible {5}, remembered units {6}), recent economy attack {7}.",
+					player, radarDecisionReason, radarDecisionAllowed, radarDecisionEnemyTechResponse, localPressure, visiblePressure, rememberedPressureUnits, recentEconomicAttack);
 		}
 
 		public bool RadarTechAllowed(out bool enemyTechResponse, out string reason)
@@ -1755,11 +1812,14 @@ namespace OpenRA.Mods.Common.Traits
 			if (world.WorldTick - lastQueueDiagTick >= 250)
 			{
 				lastQueueDiagTick = world.WorldTick;
-				FransBotLog.BotDebug(world, "{0}: FRANS-PROD queues=({1}) builders=({2}) stage={3}.",
-					player,
-					string.Join(", ", queuesByCategory.Select(g => $"{g.Key}:{g.Count()}")),
-					string.Join(", ", builders.Select(b => $"{b.Category}/w{b.WaitTicks}")),
-					openingStage);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: FRANS-PROD queues=({1}) builders=({2}) stage={3}.",
+						player,
+						string.Join(", ", queuesByCategory.Select(g => $"{g.Key}:{g.Count()}")),
+						string.Join(", ", builders.Select(b => $"{b.Category}/w{b.WaitTicks}")),
+						openingStage);
 			}
 			var found = false;
 			for (var i = 0; i < builders.Length; i++)
@@ -1921,8 +1981,11 @@ namespace OpenRA.Mods.Common.Traits
 			var mine = oreMineRefineryTarget.Value;
 			if (!oreEconomyService.UnpairedMineLocations.Contains(mine))
 			{
-				FransBotLog.BotDebug(world,
-					"{0}: ore-node PROC claim for mine {1} released only after FransHarvester verified that the mine is physically paired.", player, mine);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"{0}: ore-node PROC claim for mine {1} released only after FransHarvester verified that the mine is physically paired.", player, mine);
 				oreMineRefineryTarget = null;
 				oreMineRefineryClaimTick = -1;
 				return;
@@ -1939,11 +2002,14 @@ namespace OpenRA.Mods.Common.Traits
 			var radiusSq = oreEconomyService.ResourceControlRadius * oreEconomyService.ResourceControlRadius;
 			var physicalInRadius = RefineryBuildings.Actors.Any(a => a != null && a.IsInWorld && !a.IsDead &&
 				(a.Location - mine).LengthSquared <= radiusSq);
-			FransBotLog.BotDebug(world,
-				physicalInRadius
-					? "{0}: stale ore-node PROC claim for mine {1} recovered after {2} WT: FransHarvester still reports this mine unpaired despite a physical PROC inside control radius, so that PROC must currently be paired elsewhere. Mine may be reconsidered."
-					: "{0}: stale ore-node PROC claim for mine {1} recovered after {2} WT because no physical in-radius PROC and no queued/in-production refinery remains. Mine may be reconsidered.",
-				player, mine, world.WorldTick - oreMineRefineryClaimTick);
+#if CAMEO_DEV_LOGGING
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+				FransBotLog.BotDebug(world,
+					physicalInRadius
+						? "{0}: stale ore-node PROC claim for mine {1} recovered after {2} WT: FransHarvester still reports this mine unpaired despite a physical PROC inside control radius, so that PROC must currently be paired elsewhere. Mine may be reconsidered."
+						: "{0}: stale ore-node PROC claim for mine {1} recovered after {2} WT because no physical in-radius PROC and no queued/in-production refinery remains. Mine may be reconsidered.",
+					player, mine, world.WorldTick - oreMineRefineryClaimTick);
 			oreMineRefineryTarget = null;
 			oreMineRefineryClaimTick = -1;
 		}
@@ -2195,11 +2261,14 @@ namespace OpenRA.Mods.Common.Traits
 				var queue = AIUtils.FindQueuesByCategory(player)[Category]
 					.FirstOrDefault(candidate => candidate.Actor.ActorID == queueActorId);
 				var items = queue?.AllQueued().ToArray() ?? [];
-				FransBotLog.BotDebug(world,
-					"[BUILDING QUEUE HANDOFF] Tick={0} Player={1} Module=BaseBuilder Event=StartProductionDispatchAcknowledged Owner=BaseBuilderOrdinary Queue={2} QueueActor={3} Requested={4} IntentTick={5} NativeItems={6} Head={7} DrainOwner={8} LockActive={9}",
-					world.WorldTick, player, Category, queueActorId, item, intentTick, FormatNativeItems(items),
-					FormatNativeItem(items.FirstOrDefault()), expansionLockDrainItems.TryGetValue(queueActorId, out var drainItem) ? drainItem : "NONE",
-					baseBuilder.IsTraitDisabled);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"[BUILDING QUEUE HANDOFF] Tick={0} Player={1} Module=BaseBuilder Event=StartProductionDispatchAcknowledged Owner=BaseBuilderOrdinary Queue={2} QueueActor={3} Requested={4} IntentTick={5} NativeItems={6} Head={7} DrainOwner={8} LockActive={9}",
+						world.WorldTick, player, Category, queueActorId, item, intentTick, FormatNativeItems(items),
+						FormatNativeItem(items.FirstOrDefault()), expansionLockDrainItems.TryGetValue(queueActorId, out var drainItem) ? drainItem : "NONE",
+						baseBuilder.IsTraitDisabled);
 				return true;
 			}
 
@@ -2229,12 +2298,15 @@ namespace OpenRA.Mods.Common.Traits
 					if (capturedItem != null)
 						expansionLockDrainItems[queue.Actor.ActorID] = capturedItem;
 
-					FransBotLog.BotDebug(world,
-						"[BUILDING QUEUE HANDOFF] Tick={0} Player={1} Module=BaseBuilder Event=ExpansionLockCapture Queue={2} QueueActor={3} NativeItems={4} Head={5} Captured={6} CapturedState={7} UnmatchedOrdinaryIntent={8} LockActive={9} Cash={10} Power={11} ExcessPower={12}",
-						world.WorldTick, player, Category, queue.Actor.ActorID, FormatNativeItems(items), FormatNativeItem(current),
-						capturedItem ?? "NONE", capturedState, unmatchedIntent != null ? $"{unmatchedIntent.Item}@{unmatchedIntent.BufferedTick}" : "NONE",
-						baseBuilder.IsTraitDisabled, playerResources.GetCashAndResources(), playerPower?.PowerState.ToString() ?? "UNKNOWN",
-						playerPower?.ExcessPower ?? 0);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"[BUILDING QUEUE HANDOFF] Tick={0} Player={1} Module=BaseBuilder Event=ExpansionLockCapture Queue={2} QueueActor={3} NativeItems={4} Head={5} Captured={6} CapturedState={7} UnmatchedOrdinaryIntent={8} LockActive={9} Cash={10} Power={11} ExcessPower={12}",
+							world.WorldTick, player, Category, queue.Actor.ActorID, FormatNativeItems(items), FormatNativeItem(current),
+							capturedItem ?? "NONE", capturedState, unmatchedIntent != null ? $"{unmatchedIntent.Item}@{unmatchedIntent.BufferedTick}" : "NONE",
+							baseBuilder.IsTraitDisabled, playerResources.GetCashAndResources(), playerPower?.PowerState.ToString() ?? "UNKNOWN",
+							playerPower?.ExcessPower ?? 0);
 
 					if (current != null)
 					{
@@ -2281,9 +2353,12 @@ namespace OpenRA.Mods.Common.Traits
 				{
 					var staleItem = expansionLockDrainItems[staleQueueActorId];
 					expansionLockDrainItems.Remove(staleQueueActorId);
-					FransBotLog.BotDebug(world,
-						"[BASEBUILDER DRAIN] Tick={0} Player={1} structure={2} queue={3} queueActor={4} action=LifecycleReleased reason=QueueActorUnavailable",
-						world.WorldTick, player, staleItem, Category, staleQueueActorId);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"[BASEBUILDER DRAIN] Tick={0} Player={1} structure={2} queue={3} queueActor={4} action=LifecycleReleased reason=QueueActorUnavailable",
+							world.WorldTick, player, staleItem, Category, staleQueueActorId);
 				}
 
 				var active = false;
@@ -2309,9 +2384,12 @@ namespace OpenRA.Mods.Common.Traits
 							ReleasePendingLifecycleDiagnostic(queue, capturedItem,
 								"StartProductionDispatchAcknowledgedWithoutNativeItem");
 							ordinaryStartIntents.Remove(queue.Actor.ActorID);
-							FransBotLog.BotDebug(world,
-								"[BASEBUILDER DRAIN] Tick={0} Player={1} structure={2} queue={3} queueActor={4} state=PendingIntent action=LifecycleReleased reason=StartProductionRejected dispatchAcknowledgedTick={5}",
-								world.WorldTick, player, capturedItem, Category, queue.Actor.ActorID, pendingIntent.DispatchAcknowledgedTick);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"[BASEBUILDER DRAIN] Tick={0} Player={1} structure={2} queue={3} queueActor={4} state=PendingIntent action=LifecycleReleased reason=StartProductionRejected dispatchAcknowledgedTick={5}",
+									world.WorldTick, player, capturedItem, Category, queue.Actor.ActorID, pendingIntent.DispatchAcknowledgedTick);
 							continue;
 						}
 
@@ -2319,20 +2397,26 @@ namespace OpenRA.Mods.Common.Traits
 							placementPendingQueueActorId == queue.Actor.ActorID && placementPendingIssuedTick >= 0;
 						TickQueue(bot, queue, allowNewProduction: false, drainingUnderExpansionLock: true);
 						expansionLockDrainItems.Remove(queue.Actor.ActorID);
-						FransBotLog.BotDebug(world,
-							placementWasPending
-								? "[BASEBUILDER DRAIN] Tick={0} Player={1} structure={2} queue={3} queueActor={4} action=PlacementCompleted queueState=Released"
-								: "[BASEBUILDER DRAIN] Tick={0} Player={1} structure={2} queue={3} queueActor={4} action=LifecycleReleased queueState=Empty",
-							world.WorldTick, player, capturedItem, Category, queue.Actor.ActorID);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								placementWasPending
+									? "[BASEBUILDER DRAIN] Tick={0} Player={1} structure={2} queue={3} queueActor={4} action=PlacementCompleted queueState=Released"
+									: "[BASEBUILDER DRAIN] Tick={0} Player={1} structure={2} queue={3} queueActor={4} action=LifecycleReleased queueState=Empty",
+								world.WorldTick, player, capturedItem, Category, queue.Actor.ActorID);
 						continue;
 					}
 
 					if (current.Item != capturedItem)
 					{
 						expansionLockDrainItems.Remove(queue.Actor.ActorID);
-						FransBotLog.BotDebug(world,
-							"[BASEBUILDER DRAIN] Tick={0} Player={1} structure={2} queue={3} queueActor={4} action=LifecycleReleased reason=QueueItemChanged current={5}",
-							world.WorldTick, player, capturedItem, Category, queue.Actor.ActorID, current.Item);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"[BASEBUILDER DRAIN] Tick={0} Player={1} structure={2} queue={3} queueActor={4} action=LifecycleReleased reason=QueueItemChanged current={5}",
+								world.WorldTick, player, capturedItem, Category, queue.Actor.ActorID, current.Item);
 						continue;
 					}
 
@@ -2367,10 +2451,13 @@ namespace OpenRA.Mods.Common.Traits
 						if (intent.DispatchAcknowledged)
 						{
 							ordinaryStartIntents.Remove(queue.Actor.ActorID);
-							FransBotLog.BotDebug(world,
-								"[BUILDING QUEUE HANDOFF] Tick={0} Player={1} Module=BaseBuilder Event=StartProductionRejected Owner=BaseBuilderOrdinary Queue={2} QueueActor={3} Requested={4} IntentTick={5} DispatchAcknowledgedTick={6} NativeItems={7} LockActive={8}",
-								world.WorldTick, player, Category, queue.Actor.ActorID, intent.Item, intent.BufferedTick,
-								intent.DispatchAcknowledgedTick, FormatNativeItems(items), baseBuilder.IsTraitDisabled);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"[BUILDING QUEUE HANDOFF] Tick={0} Player={1} Module=BaseBuilder Event=StartProductionRejected Owner=BaseBuilderOrdinary Queue={2} QueueActor={3} Requested={4} IntentTick={5} DispatchAcknowledgedTick={6} NativeItems={7} LockActive={8}",
+									world.WorldTick, player, Category, queue.Actor.ActorID, intent.Item, intent.BufferedTick,
+									intent.DispatchAcknowledgedTick, FormatNativeItems(items), baseBuilder.IsTraitDisabled);
 						}
 
 						return;
@@ -2378,11 +2465,14 @@ namespace OpenRA.Mods.Common.Traits
 
 					intent.NativeItem = nativeItem;
 					intent.NativeMaterializedTick = world.WorldTick;
-					FransBotLog.BotDebug(world,
-						"[BUILDING QUEUE HANDOFF] Tick={0} Player={1} Module=BaseBuilder Event=NativeMaterialized Owner=BaseBuilderOrdinary Queue={2} QueueActor={3} Requested={4} IntentTick={5} NativeItems={6} Head={7} LockActive={8} Cash={9} Power={10} ExcessPower={11}",
-						world.WorldTick, player, Category, queue.Actor.ActorID, intent.Item, intent.BufferedTick,
-						FormatNativeItems(items), FormatNativeItem(items.FirstOrDefault()), baseBuilder.IsTraitDisabled,
-						playerResources.GetCashAndResources(), playerPower?.PowerState.ToString() ?? "UNKNOWN", playerPower?.ExcessPower ?? 0);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"[BUILDING QUEUE HANDOFF] Tick={0} Player={1} Module=BaseBuilder Event=NativeMaterialized Owner=BaseBuilderOrdinary Queue={2} QueueActor={3} Requested={4} IntentTick={5} NativeItems={6} Head={7} LockActive={8} Cash={9} Power={10} ExcessPower={11}",
+							world.WorldTick, player, Category, queue.Actor.ActorID, intent.Item, intent.BufferedTick,
+							FormatNativeItems(items), FormatNativeItem(items.FirstOrDefault()), baseBuilder.IsTraitDisabled,
+							playerResources.GetCashAndResources(), playerPower?.PowerState.ToString() ?? "UNKNOWN", playerPower?.ExcessPower ?? 0);
 				}
 				else if (!items.Any(item => ReferenceEquals(item, intent.NativeItem)) && !baseBuilder.IsTraitDisabled)
 					ordinaryStartIntents.Remove(queue.Actor.ActorID);
@@ -2393,11 +2483,14 @@ namespace OpenRA.Mods.Common.Traits
 				var items = queue.AllQueued().ToArray();
 				var intent = new OrdinaryStartIntent(item, world.WorldTick);
 				ordinaryStartIntents[queue.Actor.ActorID] = intent;
-				FransBotLog.BotDebug(world,
-					"[BUILDING QUEUE HANDOFF] Tick={0} Player={1} Module=BaseBuilder Event=StartProductionIntentBuffered Owner=BaseBuilderOrdinary OrdinaryWork=True Queue={2} QueueActor={3} Requested={4} NativeItems={5} Head={6} LockActive={7} Cash={8} Power={9} ExcessPower={10}",
-					world.WorldTick, player, Category, queue.Actor.ActorID, item, FormatNativeItems(items),
-					FormatNativeItem(items.FirstOrDefault()), baseBuilder.IsTraitDisabled, playerResources.GetCashAndResources(),
-					playerPower?.PowerState.ToString() ?? "UNKNOWN", playerPower?.ExcessPower ?? 0);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"[BUILDING QUEUE HANDOFF] Tick={0} Player={1} Module=BaseBuilder Event=StartProductionIntentBuffered Owner=BaseBuilderOrdinary OrdinaryWork=True Queue={2} QueueActor={3} Requested={4} NativeItems={5} Head={6} LockActive={7} Cash={8} Power={9} ExcessPower={10}",
+						world.WorldTick, player, Category, queue.Actor.ActorID, item, FormatNativeItems(items),
+						FormatNativeItem(items.FirstOrDefault()), baseBuilder.IsTraitDisabled, playerResources.GetCashAndResources(),
+						playerPower?.PowerState.ToString() ?? "UNKNOWN", playerPower?.ExcessPower ?? 0);
 			}
 
 			string CurrentLifecycleState(ProductionQueue queue, ProductionItem item)
@@ -2515,14 +2608,17 @@ namespace OpenRA.Mods.Common.Traits
 				var nativeIndex = nativeItem == null ? -1 : Array.FindIndex(items, item => ReferenceEquals(item, nativeItem));
 				lifecycle.State = state;
 				lifecycle.StateStartedTick = world.WorldTick;
-				FransBotLog.BotDebug(world,
-					"[BUILDING QUEUE HANDOFF] Tick={0} Player={1} Module=BaseBuilder Event=LifecycleTransition Queue={2} QueueActor={3} Item={4} IntentTick={5} Previous={6} State={7} PreviousStateAge={8} LastProgressAge={9} LongestNoProgress={10} LongestNoProgressCash={11} LongestNoProgressPower={12} NativeIndex={13} NativeItems={14} Head={15} ItemState={16} Reason={17} LockActive={18} Cash={19} Power={20} ExcessPower={21}",
-					world.WorldTick, player, Category, lifecycle.QueueActorId, lifecycle.Item, lifecycle.IntentBufferedTick,
-					previousState, state, previousStateAge, world.WorldTick - lifecycle.LastProgressTick,
-					lifecycle.LongestNoProgressTicks, lifecycle.LongestNoProgressCash, lifecycle.LongestNoProgressPower, nativeIndex,
-					FormatNativeItems(items), FormatNativeItem(items.FirstOrDefault()), FormatNativeItem(nativeItem), reason,
-					baseBuilder.IsTraitDisabled, playerResources.GetCashAndResources(), playerPower?.PowerState.ToString() ?? "UNKNOWN",
-					playerPower?.ExcessPower ?? 0);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world,
+						"[BUILDING QUEUE HANDOFF] Tick={0} Player={1} Module=BaseBuilder Event=LifecycleTransition Queue={2} QueueActor={3} Item={4} IntentTick={5} Previous={6} State={7} PreviousStateAge={8} LastProgressAge={9} LongestNoProgress={10} LongestNoProgressCash={11} LongestNoProgressPower={12} NativeIndex={13} NativeItems={14} Head={15} ItemState={16} Reason={17} LockActive={18} Cash={19} Power={20} ExcessPower={21}",
+						world.WorldTick, player, Category, lifecycle.QueueActorId, lifecycle.Item, lifecycle.IntentBufferedTick,
+						previousState, state, previousStateAge, world.WorldTick - lifecycle.LastProgressTick,
+						lifecycle.LongestNoProgressTicks, lifecycle.LongestNoProgressCash, lifecycle.LongestNoProgressPower, nativeIndex,
+						FormatNativeItems(items), FormatNativeItem(items.FirstOrDefault()), FormatNativeItem(nativeItem), reason,
+						baseBuilder.IsTraitDisabled, playerResources.GetCashAndResources(), playerPower?.PowerState.ToString() ?? "UNKNOWN",
+						playerPower?.ExcessPower ?? 0);
 			}
 
 			void MarkTrackedCancellationIssued(ProductionQueue queue, ProductionItem item, string reason)
@@ -2607,8 +2703,11 @@ namespace OpenRA.Mods.Common.Traits
 				if (world.WorldTick - lastGateDiagTick < 250)
 					return;
 				lastGateDiagTick = world.WorldTick;
-				FransBotLog.BotDebug(world, "{0}: FRANS-PROD {1} queue actor {2} gate: {3} (failCount={4}).",
-					player, Category, queue.Actor.ActorID, reason, failCount);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: FRANS-PROD {1} queue actor {2} gate: {3} (failCount={4}).",
+						player, Category, queue.Actor.ActorID, reason, failCount);
 			}
 
 			void ClearFootprintClearanceState()
@@ -2781,7 +2880,10 @@ namespace OpenRA.Mods.Common.Traits
 					if (moved <= 0) return false;
 					footprintClearanceBuilding = actorType; footprintClearanceCell = candidate; footprintClearanceStartedTick = world.WorldTick;
 					nextFootprintClearanceOrderTick = world.WorldTick + baseBuilder.Info.BuildingFootprintClearanceRetryTicks;
-					FransBotLog.BotDebug(world, "{0}: FransBaseBuilder holds completed {1} at preferred site {2} and moves {3} ordinary friendly blocker(s) first; fallback placement is delayed for up to {4} WT.", player, actorType, candidate.Value, moved, baseBuilder.Info.BuildingFootprintClearanceMaximumWaitTicks);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world, "{0}: FransBaseBuilder holds completed {1} at preferred site {2} and moves {3} ordinary friendly blocker(s) first; fallback placement is delayed for up to {4} WT.", player, actorType, candidate.Value, moved, baseBuilder.Info.BuildingFootprintClearanceMaximumWaitTicks);
 					return true;
 				}
 
@@ -2790,12 +2892,18 @@ namespace OpenRA.Mods.Common.Traits
 					world.CanPlaceBuilding(cell, actorInfo, bi, null) && bi.IsCloseEnoughToBase(world, player, actorInfo, null, cell))
 				{
 					readyLocation = cell; ClearFootprintClearanceState();
-					FransBotLog.BotDebug(world, "{0}: friendly blockers cleared preferred {1} footprint at {2}; placing there instead of using the earlier fallback.", player, actorType, cell);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world, "{0}: friendly blockers cleared preferred {1} footprint at {2}; placing there instead of using the earlier fallback.", player, actorType, cell);
 					return false;
 				}
 				if (world.WorldTick - footprintClearanceStartedTick >= baseBuilder.Info.BuildingFootprintClearanceMaximumWaitTicks)
 				{
-					FransBotLog.BotDebug(world, "{0}: preferred {1} footprint at {2} is still unavailable after {3} WT; bounded clearance ends and ordinary placement fallback may proceed.", player, actorType, cell, baseBuilder.Info.BuildingFootprintClearanceMaximumWaitTicks);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world, "{0}: preferred {1} footprint at {2} is still unavailable after {3} WT; bounded clearance ends and ordinary placement fallback may proceed.", player, actorType, cell, baseBuilder.Info.BuildingFootprintClearanceMaximumWaitTicks);
 					ClearFootprintClearanceState(); return false;
 				}
 				if (world.WorldTick >= nextFootprintClearanceOrderTick)
@@ -2879,9 +2987,12 @@ namespace OpenRA.Mods.Common.Traits
 						ExtraData = queue.Actor.ActorID,
 						ExtraLocation = new CPos(world.WorldTick, 0)
 					});
-					FransBotLog.BotDebug(world,
-						"{0}: BUILD TIMING production START {1} on {2} queue actor {3} at WT {4}.",
-						player, item.Name, Category, queue.Actor.ActorID, world.WorldTick);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: BUILD TIMING production START {1} on {2} queue actor {3} at WT {4}.",
+							player, item.Name, Category, queue.Actor.ActorID, world.WorldTick);
 					itemQueuedThisTick = true;
 					if (!baseBuilder.OpeningComplete && baseBuilder.Info.BuildingQueues.Contains(Category)) baseBuilder.NotifyOpeningBuildingQueued(item.Name);
 				}
@@ -2891,9 +3002,12 @@ namespace OpenRA.Mods.Common.Traits
 					{
 						observedTimingDoneLogged = true;
 						observedTimingDoneTick = world.WorldTick;
-						FransBotLog.BotDebug(world,
-							"{0}: BUILD TIMING production COMPLETE {1} on {2} queue actor {3} at WT {4}; placement ownership/geometry is now the only remaining delay.",
-							player, current.Item, Category, queue.Actor.ActorID, world.WorldTick);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: BUILD TIMING production COMPLETE {1} on {2} queue actor {3} at WT {4}; placement ownership/geometry is now the only remaining delay.",
+								player, current.Item, Category, queue.Actor.ActorID, world.WorldTick);
 					}
 
 					// A normal first-expansion PROC reservation owns the completed Building item until
@@ -2914,9 +3028,12 @@ namespace OpenRA.Mods.Common.Traits
 						else if (hold != FransPlacementCancelGuard.FransCancelHold.None)
 						{
 							MarkTrackedCancellationHeld(queue, current, "FirstExpansionRefinerySuspendedForInfrastructure", hold);
-							FransBotLog.BotDebug(world,
-								"{0}: cancellation of suspended first-expansion refinery {1} held by placement-cancel guard ({2}).",
-								player, current.Item, hold);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: cancellation of suspended first-expansion refinery {1} held by placement-cancel guard ({2}).",
+									player, current.Item, hold);
 						}
 
 						return true;
@@ -2944,9 +3061,12 @@ namespace OpenRA.Mods.Common.Traits
 							if (!baseBuilder.TryGetSecureFootholdFact(secureProductionCenter, out secureProductionFact))
 							{
 								var lostSecureTargetId = secureProductionTargetId;
-								FransBotLog.BotDebug(world,
-									"{0}: SECURE producer reservation {1} for target {2} lost its physical FACT; cancelling the stale queue item so Building production cannot deadlock.",
-									player, current.Item, lostSecureTargetId);
+#if CAMEO_DEV_LOGGING
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+									FransBotLog.BotDebug(world,
+										"{0}: SECURE producer reservation {1} for target {2} lost its physical FACT; cancelling the stale queue item so Building production cannot deadlock.",
+										player, current.Item, lostSecureTargetId);
 								var cancelIssued = FransPlacementCancelGuard.TryIssue(bot, queue, current.Item, current,
 									FransPlacementCancelGuard.CancelPermitted(world, queue, current.Item,
 										baseBuilder.Info.ProtectedCancelRoleTypes, baseBuilder.Info.CheapFastCancelRoleTypes),
@@ -2959,9 +3079,12 @@ namespace OpenRA.Mods.Common.Traits
 									if (cancelIssued)
 										MarkTrackedCancellationIssued(queue, current, "SecureProducerFactLost");
 									else
-										FransBotLog.BotDebug(world,
-											"{0}: stale SECURE producer item {1} already absent or already cancelled this tick; dead-FACT reservation {2} settled without a duplicate cancellation record.",
-											player, current.Item, lostSecureTargetId);
+#if CAMEO_DEV_LOGGING
+										if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+											FransBotLog.BotDebug(world,
+												"{0}: stale SECURE producer item {1} already absent or already cancelled this tick; dead-FACT reservation {2} settled without a duplicate cancellation record.",
+												player, current.Item, lostSecureTargetId);
 									secureProductionTargetId = 0;
 									secureProductionItem = null;
 									return true;
@@ -2977,9 +3100,12 @@ namespace OpenRA.Mods.Common.Traits
 								secureProductionTargetId = 0;
 								secureProductionItem = null;
 								secureProductionReservation = false;
-								FransBotLog.BotDebug(world,
-									"{0}: cancellation of stale SECURE producer reservation {1} held by placement-cancel guard ({2}); exact item moved to the held-cancel retry tracker and the dead-FACT reservation released so placement can proceed.",
-									player, current.Item, hold);
+#if CAMEO_DEV_LOGGING
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+									FransBotLog.BotDebug(world,
+										"{0}: cancellation of stale SECURE producer reservation {1} held by placement-cancel guard ({2}); exact item moved to the held-cancel retry tracker and the dead-FACT reservation released so placement can proceed.",
+										player, current.Item, hold);
 							}
 						}
 					}
@@ -2994,9 +3120,12 @@ namespace OpenRA.Mods.Common.Traits
 						if (remoteProductionFact == null)
 						{
 							var lostRemoteFactId = remoteProductionFactActorId;
-							FransBotLog.BotDebug(world,
-								"{0}: REMOTE BASE producer reservation {1} lost FACT {2}; cancelling stale queue item rather than placing it back at the main base.",
-								player, current.Item, lostRemoteFactId);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: REMOTE BASE producer reservation {1} lost FACT {2}; cancelling stale queue item rather than placing it back at the main base.",
+									player, current.Item, lostRemoteFactId);
 							var cancelIssued = FransPlacementCancelGuard.TryIssue(bot, queue, current.Item, current,
 								FransPlacementCancelGuard.CancelPermitted(world, queue, current.Item,
 									baseBuilder.Info.ProtectedCancelRoleTypes, baseBuilder.Info.CheapFastCancelRoleTypes),
@@ -3009,9 +3138,12 @@ namespace OpenRA.Mods.Common.Traits
 								if (cancelIssued)
 									MarkTrackedCancellationIssued(queue, current, "RemoteProducerFactLost");
 								else
-									FransBotLog.BotDebug(world,
-										"{0}: stale REMOTE BASE producer item {1} already absent or already cancelled this tick; dead-FACT reservation {2} settled without a duplicate cancellation record.",
-										player, current.Item, lostRemoteFactId);
+#if CAMEO_DEV_LOGGING
+									if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+										FransBotLog.BotDebug(world,
+											"{0}: stale REMOTE BASE producer item {1} already absent or already cancelled this tick; dead-FACT reservation {2} settled without a duplicate cancellation record.",
+											player, current.Item, lostRemoteFactId);
 								remoteProductionFactActorId = 0;
 								remoteProductionItem = null;
 								return true;
@@ -3026,9 +3158,12 @@ namespace OpenRA.Mods.Common.Traits
 								"RemoteProducerFactLost", world.WorldTick).DeadFactDemoted = true;
 							remoteProductionFactActorId = 0;
 							remoteProductionItem = null;
-							FransBotLog.BotDebug(world,
-								"{0}: cancellation of stale REMOTE BASE producer reservation {1} held by placement-cancel guard ({2}); exact item moved to the held-cancel retry tracker and the dead-FACT reservation released so placement can proceed.",
-								player, current.Item, hold);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: cancellation of stale REMOTE BASE producer reservation {1} held by placement-cancel guard ({2}); exact item moved to the held-cancel retry tracker and the dead-FACT reservation released so placement can proceed.",
+									player, current.Item, hold);
 						}
 						if (remoteProductionFact != null)
 							remoteProductionCenter = remoteProductionFact.Location;
@@ -3052,9 +3187,12 @@ namespace OpenRA.Mods.Common.Traits
 						if (observedTimingDoneTick >= 0 &&
 							world.WorldTick - observedTimingDoneTick >= baseBuilder.Info.ExpansionPlacementCompletedHoldTimeoutTicks)
 						{
-							FransBotLog.BotDebug(world,
-								"{0}: expansion-routed completed {1} lost every valid expansion FACT for {2} WT; cancelling the stale Building-queue item instead of deadlocking production.",
-								player, current.Item, baseBuilder.Info.ExpansionPlacementCompletedHoldTimeoutTicks);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: expansion-routed completed {1} lost every valid expansion FACT for {2} WT; cancelling the stale Building-queue item instead of deadlocking production.",
+									player, current.Item, baseBuilder.Info.ExpansionPlacementCompletedHoldTimeoutTicks);
 							if (FransPlacementCancelGuard.TryIssue(bot, queue, current.Item, current,
 									FransPlacementCancelGuard.CancelPermitted(world, queue, current.Item,
 										baseBuilder.Info.ProtectedCancelRoleTypes, baseBuilder.Info.CheapFastCancelRoleTypes),
@@ -3070,9 +3208,12 @@ namespace OpenRA.Mods.Common.Traits
 								MarkTrackedCancellationHeld(queue, current, "ExpansionPlacementFactUnavailable", hold);
 								heldQueueCancels.Track(queue, current.Item, current,
 									"ExpansionPlacementFactUnavailable", world.WorldTick).DeadFactDemoted = true;
-								FransBotLog.BotDebug(world,
-									"{0}: cancellation of expansion-routed completed {1} held by placement-cancel guard ({2}); exact item moved to the held-cancel retry tracker and demoted to ordinary base placement.",
-									player, current.Item, hold);
+#if CAMEO_DEV_LOGGING
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+									FransBotLog.BotDebug(world,
+										"{0}: cancellation of expansion-routed completed {1} held by placement-cancel guard ({2}); exact item moved to the held-cancel retry tracker and demoted to ordinary base placement.",
+										player, current.Item, hold);
 							}
 						}
 						return true;
@@ -3098,9 +3239,12 @@ namespace OpenRA.Mods.Common.Traits
 								baseBuilder.Info.CompletedPlacementConfirmationMaximumRetries);
 							if (placementPendingConfirmationRetries >= baseBuilder.Info.CompletedPlacementConfirmationMaximumRetries)
 							{
-								FransBotLog.BotDebug(world,
-									"{0}: completed Building-queue item {1} on actor {2} remained READY after {3} unconfirmed native placement attempts; cancelling the stale item so the shared Building queue cannot deadlock.",
-									player, current.Item, queue.Actor.ActorID, placementPendingConfirmationRetries);
+#if CAMEO_DEV_LOGGING
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+									FransBotLog.BotDebug(world,
+										"{0}: completed Building-queue item {1} on actor {2} remained READY after {3} unconfirmed native placement attempts; cancelling the stale item so the shared Building queue cannot deadlock.",
+										player, current.Item, queue.Actor.ActorID, placementPendingConfirmationRetries);
 								var retryCancelIssued = FransPlacementCancelGuard.TryIssue(bot, queue, current.Item, current,
 									FransPlacementCancelGuard.CancelPermitted(world, queue, current.Item,
 										baseBuilder.Info.ProtectedCancelRoleTypes, baseBuilder.Info.CheapFastCancelRoleTypes),
@@ -3114,9 +3258,12 @@ namespace OpenRA.Mods.Common.Traits
 									if (retryCancelIssued)
 										MarkTrackedCancellationIssued(queue, current, "PlacementConfirmationRetriesExhausted");
 									else
-										FransBotLog.BotDebug(world,
-											"{0}: completed Building-queue item {1} on actor {2} already absent or already cancelled this tick at confirmation-retry exhaustion; pending-placement record settled without a duplicate cancellation record.",
-											player, current.Item, queue.Actor.ActorID);
+#if CAMEO_DEV_LOGGING
+										if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+											FransBotLog.BotDebug(world,
+												"{0}: completed Building-queue item {1} on actor {2} already absent or already cancelled this tick at confirmation-retry exhaustion; pending-placement record settled without a duplicate cancellation record.",
+												player, current.Item, queue.Actor.ActorID);
 									placementPendingItem = null;
 									placementPendingQueueActorId = 0;
 									placementPendingIssuedTick = -1;
@@ -3142,9 +3289,12 @@ namespace OpenRA.Mods.Common.Traits
 								// placement at a fresh location/BuildingInfluence snapshot, and the
 								// guard is re-asked after the next exhaustion.
 								MarkTrackedCancellationHeld(queue, current, "PlacementConfirmationRetriesExhausted", hold);
-								FransBotLog.BotDebug(world,
-									"{0}: cancellation of stale READY item {1} held by placement-cancel guard ({2}); item stays queued and rejoins the placement retry path.",
-									player, current.Item, hold);
+#if CAMEO_DEV_LOGGING
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+									FransBotLog.BotDebug(world,
+										"{0}: cancellation of stale READY item {1} held by placement-cancel guard ({2}); item stays queued and rejoins the placement retry path.",
+										player, current.Item, hold);
 							}
 
 						// Retry from a fresh location/BuildingInfluence snapshot. The retry counter stays
@@ -3200,7 +3350,10 @@ namespace OpenRA.Mods.Common.Traits
 					{
 						if (++failCount >= baseBuilder.Info.MaximumFailedPlacementAttempts)
 						{
-							FransBotLog.BotDebug(world, "{0}: FransBaseBuilder has nowhere to place {1}.", player, current.Item);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world, "{0}: FransBaseBuilder has nowhere to place {1}.", player, current.Item);
 							var cancelIssued = FransPlacementCancelGuard.TryIssue(bot, queue, current.Item, current,
 								FransPlacementCancelGuard.CancelPermitted(world, queue, current.Item,
 									baseBuilder.Info.ProtectedCancelRoleTypes, baseBuilder.Info.CheapFastCancelRoleTypes),
@@ -3208,9 +3361,12 @@ namespace OpenRA.Mods.Common.Traits
 							if (!cancelIssued && hold != FransPlacementCancelGuard.FransCancelHold.None)
 							{
 								MarkTrackedCancellationHeld(queue, current, "MaximumPlacementFailuresReached", hold);
-								FransBotLog.BotDebug(world,
-									"{0}: cancellation of unplaceable {1} held by placement-cancel guard ({2}); item stays head-of-queue for a later pass.",
-									player, current.Item, hold);
+#if CAMEO_DEV_LOGGING
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+									FransBotLog.BotDebug(world,
+										"{0}: cancellation of unplaceable {1} held by placement-cancel guard ({2}); item stays head-of-queue for a later pass.",
+										player, current.Item, hold);
 								return true;
 							}
 
@@ -3223,9 +3379,12 @@ namespace OpenRA.Mods.Common.Traits
 								var blockedUntil = world.WorldTick + retryTicks;
 								navalPlacementBlockedUntilTick[current.Item] = blockedUntil;
 								navalPlacementPrecheckRetryTick.Remove(current.Item);
-								FransBotLog.BotDebug(world,
-									"{0}: naval producer {1} placement failed after production; exact-type rebuild blocked for {2} WT until {3}, then legal placement must be re-verified before production can restart.",
-									player, current.Item, retryTicks, blockedUntil);
+#if CAMEO_DEV_LOGGING
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+									FransBotLog.BotDebug(world,
+										"{0}: naval producer {1} placement failed after production; exact-type rebuild blocked for {2} WT until {3}, then legal placement must be re-verified before production can restart.",
+										player, current.Item, retryTicks, blockedUntil);
 
 								// Naval placement failure is local to this exact producer type. Do not feed the
 								// generic expansion/stuck-base recovery path, which can immediately clear the
@@ -3249,14 +3408,20 @@ namespace OpenRA.Mods.Common.Traits
 					{
 						ClearFootprintClearanceState();
 						failCount = 0;
-						FransBotLog.BotDebug(world,
-							"{0}: BUILD TIMING placement ISSUED {1} at {2} from {3} queue actor {4} at WT {5}; complete-to-place delay {6} WT.",
-							player, current.Item, location.Value, Category, queue.Actor.ActorID, world.WorldTick,
-							observedTimingDoneTick >= 0 ? world.WorldTick - observedTimingDoneTick : -1);
-						if (drainingUnderExpansionLock)
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
 							FransBotLog.BotDebug(world,
-								"[BASEBUILDER DRAIN] Tick={0} Player={1} structure={2} queue={3} queueActor={4} state=ReadyToPlace action=PlacementIssued location={5}",
-								world.WorldTick, player, current.Item, Category, queue.Actor.ActorID, location.Value);
+								"{0}: BUILD TIMING placement ISSUED {1} at {2} from {3} queue actor {4} at WT {5}; complete-to-place delay {6} WT.",
+								player, current.Item, location.Value, Category, queue.Actor.ActorID, world.WorldTick,
+								observedTimingDoneTick >= 0 ? world.WorldTick - observedTimingDoneTick : -1);
+						if (drainingUnderExpansionLock)
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"[BASEBUILDER DRAIN] Tick={0} Player={1} structure={2} queue={3} queueActor={4} state=ReadyToPlace action=PlacementIssued location={5}",
+									world.WorldTick, player, current.Item, Category, queue.Actor.ActorID, location.Value);
 						MarkTrackedPlacementIssued(queue, current, location.Value);
 						if (placementPendingItem != current.Item || placementPendingQueueActorId != queue.Actor.ActorID)
 							placementPendingConfirmationRetries = 0;
@@ -3597,7 +3762,10 @@ namespace OpenRA.Mods.Common.Traits
 
 			ActorInfo LogChoice(ProductionQueue queue, ActorInfo actor, string reason)
 			{
-				FransBotLog.BotDebug(world, "{0}: FransBaseBuilder chooses {1}: {2}.", queue.Actor.Owner, actor.Name, reason);
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+					FransBotLog.BotDebug(world, "{0}: FransBaseBuilder chooses {1}: {2}.", queue.Actor.Owner, actor.Name, reason);
 				return actor;
 			}
 
@@ -3679,10 +3847,13 @@ namespace OpenRA.Mods.Common.Traits
 					if (candidate != null)
 					{
 						var ownedQueuedCount = baseBuilder.CountOwnedOrQueued(category.Types);
-						FransBotLog.BotDebug(world,
-							"{0}: {1} capacity selects {2} category actor {3}; current combined count {4}/{5}, normalized capacity deficit; personality priority tiebreak {6}.",
-							player, fullSurplus ? "Surplus" : "Prosperous", category.Name, candidate.Name,
-							ownedQueuedCount, effectiveTarget, category.Priority);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: {1} capacity selects {2} category actor {3}; current combined count {4}/{5}, normalized capacity deficit; personality priority tiebreak {6}.",
+								player, fullSurplus ? "Surplus" : "Prosperous", category.Name, candidate.Name,
+								ownedQueuedCount, effectiveTarget, category.Priority);
 						return candidate;
 					}
 				}
@@ -3841,11 +4012,14 @@ namespace OpenRA.Mods.Common.Traits
 
 					if (bestLegalSpacedLocation != null)
 					{
-						FransBotLog.BotDebug(world,
-							"{0}: FransBaseBuilder spacing fallback for {1}: preferred {2} empty cells, best legal clearance {3}; using {4}.",
-							player, actorType,
-							baseBuilder.Info.MinimumStructureSpacingCells,
-							bestLegalClearance, bestLegalSpacedLocation.Value);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: FransBaseBuilder spacing fallback for {1}: preferred {2} empty cells, best legal clearance {3}; using {4}.",
+								player, actorType,
+								baseBuilder.Info.MinimumStructureSpacingCells,
+								bestLegalClearance, bestLegalSpacedLocation.Value);
 						return (bestLegalSpacedLocation.Value, center, bestLegalSpacedVariant);
 					}
 
@@ -3878,9 +4052,12 @@ namespace OpenRA.Mods.Common.Traits
 							if (distanceToBaseIsImportant && !bi.IsCloseEnoughToBase(world, player, actorInfo, null, cell))
 								continue;
 
-							FransBotLog.BotDebug(world,
-								"{0}: FransBaseBuilder STOCK-NATIVE fallback places {1} at {2} using FACT {3}; preferred spacing/direction/risk search had no legal result.",
-								player, actorType, cell, yard.Location);
+#if CAMEO_DEV_LOGGING
+							if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+								FransBotLog.BotDebug(world,
+									"{0}: FransBaseBuilder STOCK-NATIVE fallback places {1} at {2} using FACT {3}; preferred spacing/direction/risk search had no legal result.",
+									player, actorType, cell, yard.Location);
 							return (cell, yard.Location, 0);
 						}
 					}
@@ -3894,9 +4071,12 @@ namespace OpenRA.Mods.Common.Traits
 					var localPlacement = FindPos(localProductionFactCenter.Value, localProductionFactCenter.Value,
 						baseBuilder.Info.ExpansionProductionPlacementMinRadius, baseBuilder.Info.ExpansionProductionPlacementMaxRadius);
 					if (localPlacement.Location.HasValue)
-						FransBotLog.BotDebug(world,
-							"{0}: LOCAL FACT production routes mandatory producer {1} to FACT area {2}; placement {3}.",
-							player, actorType, localProductionFactCenter.Value, localPlacement.Location.Value);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: LOCAL FACT production routes mandatory producer {1} to FACT area {2}; placement {3}.",
+								player, actorType, localProductionFactCenter.Value, localPlacement.Location.Value);
 					return localPlacement;
 				}
 
@@ -3923,15 +4103,21 @@ namespace OpenRA.Mods.Common.Traits
 						baseBuilder.Info.ExpansionProductionPlacementMinRadius,
 						baseBuilder.Info.ExpansionProductionPlacementMaxRadius, null, expansionWeight);
 					if (expansionPlacement.Location.HasValue)
-						FransBotLog.BotDebug(world,
-							"{0}: main-base production cap routes {1} to expansion FACT area {2}; placement {3}.",
-							player, actorType, expansionCenter, expansionPlacement.Location.Value);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: main-base production cap routes {1} to expansion FACT area {2}; placement {3}.",
+								player, actorType, expansionCenter, expansionPlacement.Location.Value);
 					return expansionPlacement;
 				}
 				if (requiresExpansionRouting && deadFactDemoted)
-					FransBotLog.BotDebug(world,
-						"{0}: dead-FACT demoted {1} has no live expansion FACT; attempting ordinary base placement as the legal fallback.",
-						player, actorType);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: dead-FACT demoted {1} has no live expansion FACT; attempting ordinary base placement as the legal fallback.",
+							player, actorType);
 
 				var baseCenter = baseBuilder.GetBaseCenter();
 				switch (type)
@@ -3963,9 +4149,12 @@ namespace OpenRA.Mods.Common.Traits
 								if (!found.Location.HasValue)
 									continue;
 
-								FransBotLog.BotDebug(world,
-									"{0}: ore-node PROC placement {1} is physically within control radius {2} of requested mine {3}; holding the mine claim until FransHarvester verifies a physical pairing.",
-									player, found.Location.Value, controlRadius, oreMineTarget.Value);
+#if CAMEO_DEV_LOGGING
+								if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+									FransBotLog.BotDebug(world,
+										"{0}: ore-node PROC placement {1} is physically within control radius {2} of requested mine {3}; holding the mine claim until FransHarvester verifies a physical pairing.",
+										player, found.Location.Value, controlRadius, oreMineTarget.Value);
 								return found;
 							}
 
@@ -4008,7 +4197,10 @@ namespace OpenRA.Mods.Common.Traits
 					var productionDirectionWeight = baseBuilder.ProductionDirectionWeight(actorType);
 					if (productionDirectionWeight > 0 && baseBuilder.TryGetEnemyBaseDirectionTarget(out var enemyBaseTarget, out var enemyBaseSource))
 					{
-						FransBotLog.BotDebug(world, "{0}: directional placement biases {1} toward {2} at {3} with weight {4}%.", player, actorType, enemyBaseSource, enemyBaseTarget, productionDirectionWeight);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world, "{0}: directional placement biases {1} toward {2} at {3} with weight {4}%.", player, actorType, enemyBaseSource, enemyBaseTarget, productionDirectionWeight);
 						var preferred = FindPos(baseCenter, enemyBaseTarget, baseBuilder.Info.MinBaseRadius,
 							distanceToBaseIsImportant ? baseBuilder.Info.MaxBaseRadius : world.Map.Grid.MaximumTileSearchRange,
 							null, productionDirectionWeight);
@@ -4251,9 +4443,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (!queueAlive)
 				{
 					tracker.Entries.Remove(entry);
-					FransBotLog.BotDebug(world,
-						"{0}: held queue-cancel for {1} resolved — its queue actor is gone; the item cannot outlive the queue. No cancellation recorded.",
-						player, entry.ItemName);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: held queue-cancel for {1} resolved — its queue actor is gone; the item cannot outlive the queue. No cancellation recorded.",
+							player, entry.ItemName);
 					continue;
 				}
 
@@ -4263,9 +4458,12 @@ namespace OpenRA.Mods.Common.Traits
 				if (!present)
 				{
 					tracker.Entries.Remove(entry);
-					FransBotLog.BotDebug(world,
-						"{0}: held queue-cancel for {1} settled without an order — the exact item left the queue by other means (placed or externally handled) after {2} held ticks.",
-						player, entry.ItemName, world.WorldTick - entry.HeldSinceTick);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: held queue-cancel for {1} settled without an order — the exact item left the queue by other means (placed or externally handled) after {2} held ticks.",
+							player, entry.ItemName, world.WorldTick - entry.HeldSinceTick);
 					continue;
 				}
 
@@ -4279,16 +4477,22 @@ namespace OpenRA.Mods.Common.Traits
 				if (issued)
 				{
 					tracker.Entries.Remove(entry);
-					FransBotLog.BotDebug(world,
-						"{0}: held queue-cancel for {1} ISSUED on retry after {2} held ticks (reason: {3}).",
-						player, entry.ItemName, world.WorldTick - entry.HeldSinceTick, entry.Reason);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: held queue-cancel for {1} ISSUED on retry after {2} held ticks (reason: {3}).",
+							player, entry.ItemName, world.WorldTick - entry.HeldSinceTick, entry.Reason);
 				}
 				else if (hold == FransCancelHold.None)
 				{
 					tracker.Entries.Remove(entry);
-					FransBotLog.BotDebug(world,
-						"{0}: held queue-cancel for {1} resolved at retry — engine target absent or the cancel was already ordered this tick; nothing left to do.",
-						player, entry.ItemName);
+#if CAMEO_DEV_LOGGING
+					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+						FransBotLog.BotDebug(world,
+							"{0}: held queue-cancel for {1} resolved at retry — engine target absent or the cancel was already ordered this tick; nothing left to do.",
+							player, entry.ItemName);
 				}
 				else
 				{
@@ -4296,9 +4500,12 @@ namespace OpenRA.Mods.Common.Traits
 					if (entry.ReaskCount >= HeldQueueCancelTracker.HardBlockerReaskLimit && !entry.HardBlockerLogged)
 					{
 						entry.HardBlockerLogged = true;
-						FransBotLog.BotDebug(world,
-							"{0}: HARD BLOCKER — queue-cancel for {1} still held ({2}) after {3} re-asks; item remains queued and reachable by the owning queue's normal placement sweep. Reason: {4}.",
-							player, entry.ItemName, hold, entry.ReaskCount, entry.Reason);
+#if CAMEO_DEV_LOGGING
+						if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+#endif
+							FransBotLog.BotDebug(world,
+								"{0}: HARD BLOCKER — queue-cancel for {1} still held ({2}) after {3} re-asks; item remains queued and reachable by the owning queue's normal placement sweep. Reason: {4}.",
+								player, entry.ItemName, hold, entry.ReaskCount, entry.Reason);
 					}
 				}
 			}

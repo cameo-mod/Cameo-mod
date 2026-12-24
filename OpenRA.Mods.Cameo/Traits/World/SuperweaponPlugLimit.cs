@@ -297,35 +297,61 @@ namespace OpenRA.Mods.Cameo.Traits
 			}
 		}
 
+		// M5-d R10 (12-18 playtest: ~150 us per tick in FrameEnd, every tick): the sweep used to sort every
+		// production queue of the world by ActorID once PER PLAYER and allocate per player, although a
+		// superweapon plug item is almost never queued. It now walks the queues once, keeps only SW plug
+		// items, and sorts and groups only when one exists. Same result: per player, items in queue
+		// ActorID order (stable: queues of one actor keep their trait order) and then queue order; tokens
+		// in first-seen order; excess cancelled tail-first. swScratch is cleared every sweep (bounded by
+		// the SW items queued at once).
+		static readonly string[] GlobalSwLimit = { "global-swlimit" };
+		readonly string[] tokenProbe = new string[1];
+		readonly List<(uint Id, int Seq, OpenRA.Player Owner, ProductionQueue Queue, ProductionItem Item, string Token)> swScratch = new();
+
 		void Reconcile(World world)
 		{
 			EnsureMaps(world);
+			swScratch.Clear();
+			var seq = 0;
+			foreach (var tp in world.ActorsWithTrait<ProductionQueue>())
+				foreach (var item in tp.Trait.AllQueued())
+				{
+					var token = TokenForSwItem(item.Item);
+					if (token != null)
+						swScratch.Add((tp.Actor.ActorID, seq++, tp.Actor.Owner, tp.Trait, item, token));
+				}
+
+			if (swScratch.Count == 0)
+				return;
+
+			swScratch.Sort((a, b) => a.Id != b.Id ? a.Id.CompareTo(b.Id) : a.Seq.CompareTo(b.Seq));
 			foreach (var player in world.Players)
 			{
 				var techTree = player.PlayerActor.TraitOrDefault<TechTree>();
-				if (techTree == null || !techTree.HasPrerequisites(new[] { "global-swlimit" }))
+				if (techTree == null || !techTree.HasPrerequisites(GlobalSwLimit))
 					continue;
 
 				// Count pending per occupancy token (distinct plugs sharing a
 				// token share one capacity slot).
-				var pending = new Dictionary<string, List<(ProductionQueue Queue, ProductionItem Item)>>();
-				foreach (var kv in PendingSwItems(world, player))
+				Dictionary<string, List<(ProductionQueue Queue, ProductionItem Item)>> pending = null;
+				foreach (var e in swScratch)
 				{
-					var token = TokenForSwItem(kv.Value.Item);
-					if (token == null)
+					if (e.Owner != player)
 						continue;
 
-					if (!pending.TryGetValue(token, out var list))
-						pending[token] = list = new List<(ProductionQueue, ProductionItem)>();
-					list.Add((kv.Key, kv.Value));
+					pending ??= new Dictionary<string, List<(ProductionQueue Queue, ProductionItem Item)>>();
+					if (!pending.TryGetValue(e.Token, out var list))
+						pending[e.Token] = list = new List<(ProductionQueue, ProductionItem)>();
+					list.Add((e.Queue, e.Item));
 				}
 
-				if (pending.Count == 0)
+				if (pending == null)
 					continue;
 
 				foreach (var kv in pending)
 				{
-					var excess = ExcessCount(kv.Value.Count, techTree.HasPrerequisites(new[] { kv.Key }));
+					tokenProbe[0] = kv.Key;
+					var excess = ExcessCount(kv.Value.Count, techTree.HasPrerequisites(tokenProbe));
 					if (excess <= 0)
 						continue;
 
@@ -335,6 +361,9 @@ namespace OpenRA.Mods.Cameo.Traits
 						Cancel(player, kv.Value[i].Queue, kv.Value[i].Item);
 				}
 			}
+
+			// Fable N1: drop the queue and item references now, not at the next sweep.
+			swScratch.Clear();
 		}
 
 		// Cash share of a cancelled item's refund, matching

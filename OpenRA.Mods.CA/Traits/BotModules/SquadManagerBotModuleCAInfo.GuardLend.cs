@@ -17,5 +17,10 @@ namespace OpenRA.Mods.CA.Traits
 			"lends this percent of its units (ground, armed, at the base, at least the join floor, never the last unit) to the open team order that is still gathering, and the lendable units count in the idle army the leader's " +
 			"ready test measures. A guard on a task keeps every unit. Range 0-90, 0 = off.")]
 		public readonly int ArmyGuardLendPercent = 50;
+
+		[Desc("ATTACK-POOL-01 (needs ArmyGuardLendPercent > 0 and the stalemate urgency provider): a home guard that is NOT quiet keeps only the units that cover the threat it faces " +
+			"(enemy value seen at home, predicted attacks, its own visible target, times ArbiterDefendMarginPercent, less the own static defence, plus a live protection request) and may lend the rest " +
+			"under the same lend rules. A home emergency or a held rally keeps every unit. false = only a quiet guard lends, as before.")]
+		public readonly bool ArmyGuardSizedHoldEnabled = true;
 	}
 }

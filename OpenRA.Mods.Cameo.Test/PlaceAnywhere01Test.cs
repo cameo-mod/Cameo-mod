@@ -104,6 +104,50 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(calls, Is.EqualTo(16 + 16 - 4));
 		}
 
+		sealed class PlacementBudgetKnobs(int factor) : IBotLearnedKnobs
+		{
+			public bool TryResolvePermille(string knob, out int permille)
+			{
+				Assert.That(knob, Is.EqualTo(PlaceAnywhereCA.CellBudgetKnob));
+				permille = factor;
+				return true;
+			}
+		}
+
+		[TestCase(0, 8)]
+		[TestCase(500, 16)]
+		[TestCase(1000, 32)]
+		[TestCase(5000, 64)]
+		public void LearnedBudgetUsesTheBoundedRead(int factor, int expected)
+		{
+			Assert.That(PlaceAnywhereCA.ResolveCellBudget(null), Is.EqualTo(32));
+			Assert.That(PlaceAnywhereCA.ResolveCellBudget(new PlacementBudgetKnobs(factor)), Is.EqualTo(expected));
+		}
+
+		[Test]
+		public void DuplicatesSpendBudgetAndTheLaterLegalCellStillWins()
+		{
+			var rects = new[]
+			{
+				new PlaceAnywhereCA.Rect(0, 0, 3, 1),
+				new PlaceAnywhereCA.Rect(0, 0, 3, 1),
+				new PlaceAnywhereCA.Rect(3, 0, 2, 1)
+			};
+			var seen = new HashSet<CPos>();
+			var reserved = new CPos(3, 0);
+			var winner = new CPos(4, 0);
+			bool Legal(CPos c) => c.X >= 3 && c != reserved;
+
+			var first = PlaceAnywhereCA.Scan(rects, default, 3, seen, Legal);
+			Assert.That(first.Tested, Is.EqualTo(3));
+			Assert.That(first.Complete, Is.False);
+			var overlap = PlaceAnywhereCA.Scan(rects, first.Next, 3, seen, Legal);
+			Assert.That(overlap.Tested, Is.Zero);
+			Assert.That(overlap.Complete, Is.False);
+			var tail = PlaceAnywhereCA.Scan(rects, overlap.Next, 3, seen, Legal);
+			Assert.That(tail.Found, Is.EqualTo(winner));
+		}
+
 		[Test]
 		public void TheCandidateRectCoversEveryTopLeftThatTouchesTheProviderArea()
 		{
@@ -136,7 +180,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheWholeAreaSearchRunsBeforeTheFailurePathAndTheCancelNeedsItsVerdict()
 		{
 			var q = Queue();
-			var search = q.IndexOf("PlaceAnywhereSearch(currentBuilding.Item, actorInfo, queue.Actor)", StringComparison.Ordinal);
+			var search = q.IndexOf("PlaceAnywhereSearch(currentBuilding, actorInfo, queue.Actor,\n\t\t\t\t\tobjectivePlan: objectivePlan, objectiveProvider: objectivePlacement ? objectiveProvider : null);", StringComparison.Ordinal);
 			var failure = q.IndexOf("else if (++failCount >= baseBuilder.Info.MaximumFailedPlacementAttempts)", StringComparison.Ordinal);
 			Assert.That(search, Is.GreaterThan(0));
 			Assert.That(search, Is.LessThan(failure));

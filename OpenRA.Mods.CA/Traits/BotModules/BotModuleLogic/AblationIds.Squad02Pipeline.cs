@@ -33,6 +33,19 @@ namespace OpenRA.Mods.CA.Traits
 		// Q5 Step 2 (Joining): the pool joins the gathering squad as a batch (at least the join floor, all on one tick), never a unit that walks to the rally alone.
 		public const string SqGroupedJoin = "sq_grouped_join";
 
+		// TRICKLE-FIX-01 (row sq_join_wave_min): a follower's pre-push join wave forms only when the whole team's idle pool passes the tier WAVE-MIN bars.
+		public const string SqJoinWaveMin = "sq_join_wave_min";
+
+		// TRICKLE-FIX-01 (row sq_repool_close): a pushed order closed Done (done_spent or done_max_age) returns its Rush squads' units to the idle pool.
+		public const string SqRepoolClose = "sq_repool_close";
+
+		// TRICKLE-FIX-01 part 3 (R15-02): a pushed order's remnant advances only with the WAVE-MIN strength; its decisions are the DEV rows army_remnant.
+		public const string ArmyRemnant = "army_remnant";
+
+		// TRICKLE-FIX-01 R16-01 / R16-02 (tl_arrived_exact, tl_timeout_engage).
+		public const string TlArrivedExact = "tl_arrived_exact";
+		public const string TlTimeoutEngage = "tl_timeout_engage";
+
 		// Q6 Step 3: one target order per purpose (MAIN, HARASS, DEFENCE, LOCAL); the squads' own pick, the leader's pick, DF-4 and the defence squads' target follow it.
 		public const string SqTargetPick = "sq_target_pick";
 

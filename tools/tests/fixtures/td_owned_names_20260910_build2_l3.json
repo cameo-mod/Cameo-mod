@@ -1,0 +1,223 @@
+{
+  "source_commit": "8968ea789502f638c492f92c3ad15ae51243490c",
+  "routes": {
+    "td_gdi_humvee": {
+      "MachineGunH": "td_gdi_humvee_machinegun",
+      "MachineGunAPH": "td_gdi_humvee_machinegun_ap"
+    },
+    "td_gdi_heavysniper": {
+      "GDISniperRifle": "td_gdi_heavysniper_rifle"
+    },
+    "td_gdi_officer": {
+      "OfficerMachineGun": "td_gdi_officer_machinegun",
+      "OfficerMachineGunAP": "td_gdi_officer_machinegun_ap"
+    },
+    "td_gdi_havoc": {
+      "CommandoSniper": "td_gdi_havoc_sniper",
+      "CommandoRocketLauncher": "td_gdi_havoc_rocket",
+      "CommandoGrenadeLauncher": "td_gdi_havoc_grenade",
+      "CommandoM16": "td_gdi_havoc_rifle"
+    },
+    "td_nod_apacheattackhelicopter": {
+      "HeliGun": "td_nod_apacheattackhelicopter_gun",
+      "HeliMissiles": "td_nod_apacheattackhelicopter_missile"
+    },
+    "td_nod_laserturret": {
+      "NodTurretLaser": "td_nod_laserturret_laser",
+      "NodTurretLaserBurning": "td_nod_laserturret_laser_burning"
+    },
+    "td_nod_venom": {
+      "VenomLaser": "td_nod_venom_laser",
+      "VenomLaserBurning": "td_nod_venom_laser_burning"
+    },
+    "td_nod_reconbike": {
+      "BikeRockets": "td_nod_reconbike_rocket"
+    }
+  },
+  "weapon_hashes": {
+    "MachineGunH": "f8b4ae653fbf4134bdbcf95d6840cd608910310c38fff6c34001b9777d719fe8",
+    "MachineGunAPH": "0d0b6676ee88678aa0e79b654305ed0685985700009e89aabecf90ab60428fdd",
+    "GDISniperRifle": "1e779db09f76d284b316db3263712b287a625800ceb40525faf664e0f6828372",
+    "OfficerMachineGun": "53f1a028bc3c559ae2b18111afd1b727adaff66422b8c26944d00cfb8d27c639",
+    "OfficerMachineGunAP": "45422ab05331ba3476c4cd5a3c7d41a85a602c423e7a269c608b2c6601334eae",
+    "CommandoSniper": "20ac68efe7c699f3f77055e2a4c846266fbff115f23217a852b4c4329a5e124e",
+    "CommandoRocketLauncher": "ba40e0337da91c934a29a86d0a05058a61a80ea114b0f17870db4ea3073427c0",
+    "CommandoGrenadeLauncher": "83b2660888810208b6522552cef5964c81d7df60f5aadfadc103c9361c78df8f",
+    "CommandoM16": "f998c9a7e98dd2acb402fa6186cebe05e6969be913c2809d4306a8fbc6f072a6",
+    "HeliGun": "a83bd1053237cf0e36fe7cad8bf7ca7f8afeba310330558dd38e3edb889ee7fe",
+    "HeliMissiles": "00bc662700e33fc8b132729081d540158129f186d309f6656e3cd293addc3aa5",
+    "NodTurretLaser": "72a4a88331666de0ed4c561bd3b53a5f5ed8dd0e23e332a86aa67b178946d226",
+    "NodTurretLaserBurning": "fa03c474bf6197cd019b8aabe5caf6ad067fd990a93bc7e5ee4cc0ebdf6fdc4a",
+    "VenomLaser": "5729c58d994d05a231e5f5b6be6273d33c361acce4cd5fbe88b57309f6f96fcd",
+    "VenomLaserBurning": "f6db2d76b222e4beaccba4a4340f9fd2f1ccff8df02bbbebba1d48f683b20249",
+    "BikeRockets": "9ab41c419cb84f8d7e49e3f738296ac949be0d87e4b1de0d5f1fa64438101639"
+  },
+  "ordered_hashes": {
+    "MachineGunH": "70631453e718c5cf8f1069b977575c3c91e7b278b60d464ebb1b3a393add26e8",
+    "MachineGunAPH": "e5d31a3f5275a8b8a51956dcbdbd75dc892725bd1cb973a7d20d933a2ea51019",
+    "GDISniperRifle": "d0338f66b6e7a79071b4e985c58792f537d996bb05f46cb6cb84e6b01731bc14",
+    "OfficerMachineGun": "42ae59a024253ce66e84c44b57287d62d2f7446eec25bd5c79c1b7b04bb00681",
+    "OfficerMachineGunAP": "93e5e276594c0caef5a1df0a7cc6258dd78d25cd7f4b9522bfadd5e49d04bdb4",
+    "CommandoSniper": "11fb3cb7f0f3438fa5cfae59ed3c3c6e291a926a121bc1ad75111a1493777eac",
+    "CommandoRocketLauncher": "b9e20c41ab73ec781084c3812147f428d94a7b4ec443d3edc8cb39e24356cc4f",
+    "CommandoGrenadeLauncher": "e88d227f2356de7a70d9b9058afefdbc7ba89c7c059cf5761f0d586d7673484a",
+    "CommandoM16": "d30cc26ce0c65a78b77cca40716fa22e13be1c339d74231f12802b0f834c3bf4",
+    "HeliGun": "81d4c176c9601f1ed3a1bba13df7fc200f54aafafe10a3f45d817b6e8c1620c3",
+    "HeliMissiles": "4911db071405e3d75251460ab1921880f7c1fb1d04e080bdf8996b066e11d626",
+    "NodTurretLaser": "1fedc1e3a3e4ebaae68cd47b877d7399b4c8fd60e92ae0cbb5bef84f5d60224e",
+    "NodTurretLaserBurning": "53440c0ed3dc73822f0d357e052196f02a051f1ce3bade08fdbe7dd8e6b720e3",
+    "VenomLaser": "dc41596fb87b7bb6951e630865c4658cefec1956209304f9227d94ce3df7b6a2",
+    "VenomLaserBurning": "81d87910f3cc8ccdaacd7370687a9802d09095d76d0fcf4ee451e48eb1fc892e",
+    "BikeRockets": "c73b4f1cc170d3bdab8902b828a508bca597733631ba3963bdcf204f34407356"
+  },
+  "class_contracts": {
+    "MachineGunH": {
+      "design_weapon_class": 0.75,
+      "weapon_class_source": "template"
+    },
+    "MachineGunAPH": {
+      "design_weapon_class": 1,
+      "weapon_class_source": "template"
+    },
+    "GDISniperRifle": {
+      "design_weapon_class": 1.25,
+      "weapon_class_source": "template"
+    },
+    "OfficerMachineGun": {
+      "design_weapon_class": null,
+      "weapon_class_source": "none"
+    },
+    "OfficerMachineGunAP": {
+      "design_weapon_class": 1,
+      "weapon_class_source": "template"
+    },
+    "CommandoSniper": {
+      "design_weapon_class": 1.25,
+      "weapon_class_source": "template"
+    },
+    "CommandoRocketLauncher": {
+      "design_weapon_class": 1,
+      "weapon_class_source": "template"
+    },
+    "CommandoGrenadeLauncher": {
+      "design_weapon_class": 1,
+      "weapon_class_source": "template"
+    },
+    "CommandoM16": {
+      "design_weapon_class": 1,
+      "weapon_class_source": "template"
+    },
+    "HeliGun": {
+      "design_weapon_class": 1,
+      "weapon_class_source": "template"
+    },
+    "HeliMissiles": {
+      "design_weapon_class": 1,
+      "weapon_class_source": "template"
+    },
+    "NodTurretLaser": {
+      "design_weapon_class": 1,
+      "weapon_class_source": "template"
+    },
+    "NodTurretLaserBurning": {
+      "design_weapon_class": 1,
+      "weapon_class_source": "template"
+    },
+    "VenomLaser": {
+      "design_weapon_class": 1,
+      "weapon_class_source": "template"
+    },
+    "VenomLaserBurning": {
+      "design_weapon_class": 1,
+      "weapon_class_source": "template"
+    },
+    "BikeRockets": {
+      "design_weapon_class": 1,
+      "weapon_class_source": "template"
+    }
+  },
+  "actor_hashes": {
+    "td_gdi_humvee": "b34090a24e78c3f9305d16ea6de767b033cb20b61ae74e32c33f5cefe3669307",
+    "td_gdi_heavysniper": "e871cb5f0c059b049d9839b85dbec801cfeff108dab5785d1da3a9b02dc04ead",
+    "td_gdi_officer": "5a4f9af62ad071860a800860e66f22cafb20e8bb8945698275b4ef5d4d2d7b23",
+    "td_gdi_havoc": "ef057950f96de0f8fcef3d126471081ae4b6a7ab423fcdfa2cad3f59ed31be07",
+    "td_nod_apacheattackhelicopter": "663eb789f3c2266c60d0f34a530ac679a0f7cf8cc1ffae96d5402c35416df5d1",
+    "td_nod_laserturret": "f98ebfcaf38a3328ec33d2ed5277641cd66cbc47aeb12fb1dcb1b5a9ca1554cb",
+    "td_nod_venom": "6810f43ec28c8ec28f31bb30317e3c3c9b39f3fdb1dfb54cbcea520f3f58e64f",
+    "td_nod_reconbike": "e0383eeccda83fba9b9a4ecde582a462a64e8307ead6c30affd793d5da0409b9"
+  },
+  "renamed_inheritance_links": [],
+  "raw_ordered_hashes": {
+    "MachineGunH": "e2cb2edd086d68ff5a33c52e4c8d2f39980d0d0fe39259526fdb54275fcbed9f",
+    "MachineGunAPH": "fae5c3f8845bfe6cb7e1f8ecc68f80fcad9f229bf774df94998d9e9e2680df84",
+    "GDISniperRifle": "11269f1d8f75af04f09c318e81a598a724e63b44f63c5447163133762aacfbc4",
+    "OfficerMachineGun": "30632296a357ac37cda1b78f5d459315edcf12c358e70b0453dad6e7be69d2fb",
+    "OfficerMachineGunAP": "ef9fffe20926cce4d4fb36eb3304b4f38de74d6cd45b959502846a70083ae8bd",
+    "CommandoSniper": "e99b8fe1530a57c5bc176cd8d1a7bb16ab8a25550f283657e387d0103736bf2c",
+    "CommandoRocketLauncher": "e42fed7c538b24fb6306414c6c8710ba394bee7e4690d7965029cbc568365108",
+    "CommandoGrenadeLauncher": "525f840fa01979dd0a49a8cfff87a39e138b695c4736af985a798fa236928339",
+    "CommandoM16": "1e2f8b53d3df7f6fc35359840cf97f384dd0191f321d0bc06d8b7a32c31c334c",
+    "HeliGun": "5455da1e276dac41836c2ac44643a3ce782cc3c3cd5ad0ce790d34b1f4580971",
+    "HeliMissiles": "9999a9c64b9181b933d1d66ba14d21c411c6dc1de0b392d3cbe428b94835d535",
+    "NodTurretLaser": "2613e3cee69356f94c57ef7bcf2421ed21882d84b7794842b34557bd7bdf24e1",
+    "NodTurretLaserBurning": "06a4c4e654ef515b002b0ec63ad93a6c14acc114cdffc359060907123764d7b8",
+    "VenomLaser": "5c420a3d094b5422a7583bd6144577cb371f8a1fc9602bf12aade1d4b8633bf7",
+    "VenomLaserBurning": "2eeca3ace6745ba95ceb215249b51ecb89216cf60b3fb3aa244d49a7ad85123b",
+    "BikeRockets": "6b81edbe4b060d252b4e5e4afa2216dd08f7805bf27e5a1e96d6eca54e46b696"
+  },
+  "weapon_slots": {
+    "td_gdi_humvee": {
+      "Armament": "MachineGunH",
+      "Armament@Upgrade": "MachineGunAPH"
+    },
+    "td_gdi_heavysniper": {
+      "Armament": "GDISniperRifle",
+      "Armament@GARRISONED": "GDISniperRifle"
+    },
+    "td_gdi_officer": {
+      "Armament@PRIMARY": "OfficerMachineGun",
+      "Armament@GARRISONED": "OfficerMachineGun",
+      "Armament@Upgrade": "OfficerMachineGunAP",
+      "Armament@UpgradeGARRISONED": "OfficerMachineGunAP"
+    },
+    "td_gdi_havoc": {
+      "Armament@ra1_allies_sniper": "CommandoSniper",
+      "Armament@Rocket": "CommandoRocketLauncher",
+      "Armament@Grenade": "CommandoGrenadeLauncher",
+      "Armament@M16": "CommandoM16",
+      "Armament@SniperGARRISONED": "CommandoSniper",
+      "Armament@RocketGARRISONED": "CommandoRocketLauncher",
+      "Armament@GrenadeGARRISONED": "CommandoGrenadeLauncher",
+      "Armament@M16GARRISONED": "CommandoM16"
+    },
+    "td_nod_apacheattackhelicopter": {
+      "Armament@PRIMARY": "HeliGun",
+      "Armament@Upgrade": "HeliMissiles"
+    },
+    "td_nod_laserturret": {
+      "Armament@Base": "NodTurretLaser",
+      "Armament@Burning": "NodTurretLaserBurning"
+    },
+    "td_nod_venom": {
+      "Armament@Base": "VenomLaser",
+      "Armament@Burning": "VenomLaserBurning"
+    },
+    "td_nod_reconbike": {
+      "Armament": "BikeRockets"
+    }
+  },
+  "external_selector_file_sha256": "d16ce282ae9f0c777059decb6ded2d512f7fd6f03d2c37c60c89c44261ad39e6",
+  "external_missile_selector": [
+    "^AntiGroundMissile",
+    "^MissileWeapon",
+    "^Missile",
+    "^Rocket",
+    "Rockets",
+    "BikeRockets",
+    "^DefaultMissile"
+  ],
+  "historical_json_hashes": {
+    "docs/audit/latest/multi_main_bulk1_comparison.json": "3a5aa0c45ac298ac4dbb3b56a37ce006c4d33d01ce4e1aa30e940600f367f93b",
+    "docs/audit/latest/rule_driven_energy_ordnance_manifest.json": "5479461ebbe6439d0a507c00252f633319ff8d350ddecc48ea03b8bf6a28e70b"
+  }
+}

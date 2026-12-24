@@ -3410,15 +3410,15 @@
    "refs": 1
   },
   {
-   "name": "ra1_soviets_v1rockettruck.shp",
-   "src": "bits/ra/ra1_soviets_v1rockettruck.shp",
+   "name": "ra1_soviets_katyusha.shp",
+   "src": "bits/ra/ra1_soviets_katyusha.shp",
    "owner": "Soviets",
    "type": "sprites",
    "refs": 1
   },
   {
-   "name": "ra1_soviets_v1rockettruck_icon.shp",
-   "src": "bits/ra/ra1_soviets_v1rockettruck_icon.shp",
+   "name": "ra1_soviets_katyusha_icon.shp",
+   "src": "bits/ra/ra1_soviets_katyusha_icon.shp",
    "owner": "Soviets",
    "type": "icons",
    "refs": 1

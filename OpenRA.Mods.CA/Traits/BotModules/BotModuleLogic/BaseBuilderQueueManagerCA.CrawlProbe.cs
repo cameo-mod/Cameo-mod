@@ -58,6 +58,9 @@ namespace OpenRA.Mods.CA.Traits
 		// No aim, the advance search off or no own frontier = Pending (placement takes its other path, which the probe does not judge). Pending never refuses.
 		CrawlProbeCA.Verdict CrawlProbe(Actor producer, IBotExpansionTargetProvider law, string item)
 		{
+#if CAMEO_DEV_LOGGING
+			using var bbStep = BbStepScope.Step(baseBuilder.BbSpikeActive, BbStep.SearchProbe);
+#endif
 			var target = baseBuilder.ExpansionTarget();
 			if (target == null || !law.CrawlAdvanceOnly || !law.CrawlAdvanceSearch)
 				return CrawlProbeCA.Verdict.Pending;
@@ -73,8 +76,11 @@ namespace OpenRA.Mods.CA.Traits
 
 			// distanceToBaseIsImportant: the placement path always passes true (TickQueue's placement block).
 			var stats = new BaseBuilderQueueEvalCA.CrawlSearchStats();
+			// CLEAR-PLAN-CELLS-01 (Leader ruling): a probe has no side effects. While this is set, ClearPlanHold refuses (today's path) and never issues the clear-plan Move order.
+			clearPlanProbing = true;
 			var found = findPos(item, true, producer, anchor, aim, 0, baseBuilder.Info.BaseCrawlRadius, bypassAdvisor: true,
 				advanceFrontier: frontierTiles, advanceStats: stats);
+			clearPlanProbing = false;
 			var verdict = CrawlProbeCA.VerdictOf(found.Location.HasValue, stats.Outcome);
 			crawlProbe.Set(item, aim, anchor, verdict, found.Location, found.Variant, stats.Scanned, now);
 			return verdict;

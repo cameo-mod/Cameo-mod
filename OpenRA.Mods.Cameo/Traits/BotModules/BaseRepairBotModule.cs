@@ -240,7 +240,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				// Plan step 4 telemetry: a batch shows every repair decision (BotDebug alone only reaches chat).
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI ({player.ClientIndex}): RV1 repair {building.Info.Name} {building.ActorID} at {state} ({source}) tick {tick}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					Log.Write("debug", $"AI ({player.ClientIndex}): RV1 repair {building.Info.Name} {building.ActorID} at {state} ({source}) tick {tick}");
 #endif
 			}
 
@@ -265,7 +266,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			CashSuspends++;
 			RecordDecision("repair_suspend", "below_cash_floor", building, null, tick, "sweep");
 #if CAMEO_DEV_LOGGING
-			Log.Write("debug", $"AI ({player.ClientIndex}): AF2 repair_off {building.Info.Name} {building.ActorID} cash={CashLedger.Bank(resources)} floor={Info.RepairMinCash} tick {tick}");
+			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				Log.Write("debug", $"AI ({player.ClientIndex}): AF2 repair_off {building.Info.Name} {building.ActorID} cash={CashLedger.Bank(resources)} floor={Info.RepairMinCash} tick {tick}");
 #endif
 		}
 

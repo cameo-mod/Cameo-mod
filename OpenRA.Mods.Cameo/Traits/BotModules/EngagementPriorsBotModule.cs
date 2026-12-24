@@ -218,7 +218,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (priorsPath == null)
 			{
 				priorsState = "none";
-				Log.Write("debug", $"AI {player.InternalName}: TIER1 priors: none ({Info.PriorsFile} missing), neutral");
+#if CAMEO_DEV_LOGGING
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(player.World))
+#endif
+					Log.Write("debug", $"AI {player.InternalName}: TIER1 priors: none ({Info.PriorsFile} missing), neutral");
 				return;
 			}
 
@@ -228,8 +231,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				priorsState = "fitted";
 #if CAMEO_DEV_LOGGING
-				Log.Write("debug", $"AI {player.InternalName}: TIER1 priors: {priors.FactorCount} cells, into-defences {priors.IntoDefencesPermille}‰" +
-					$"{(priors.LedgerHash != null ? $", ledger {priors.LedgerHash} (provenance only — unverifiable in-match)" : "")}");
+				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(player.World))
+					Log.Write("debug", $"AI {player.InternalName}: TIER1 priors: {priors.FactorCount} cells, into-defences {priors.IntoDefencesPermille}‰" +
+						$"{(priors.LedgerHash != null ? $", ledger {priors.LedgerHash} (provenance only — unverifiable in-match)" : "")}");
 #endif
 			}
 			catch (Exception e)
