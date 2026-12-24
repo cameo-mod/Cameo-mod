@@ -174,7 +174,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>
 		/// UPGRADE-GATE-01: one upgrade-gate decision. "buy" (a paid upgrade-like item started) is written every time; "hold_&lt;rule&gt;" (a paid item
-		/// held: one_at_a_time, army_unmeasured, army_floor, cash_floor) is change-only. The facts are the ones the gate decided on in this visit (read
+		/// held: one_at_a_time, army_unmeasured, army_floor, army_behind, cash_floor) is change-only. The facts are the ones the gate decided on in this visit (read
 		/// once by UpgradeGateBegin, never again here). Cash and the cumulative upgrade spend are separate fields (ChatGPT S2 section 7).
 		/// </summary>
 		void NoteUpgradeGate(string reason, string item, int cost, string rule = null)
@@ -200,6 +200,8 @@ namespace OpenRA.Mods.CA.Traits
 				.Str("army_rule", upgradeGateArmyApplies ? (upgradeGateArmyMeasured ? "measured" : "stale") : "no_provider")
 				.Long("army_value", upgradeGateArmyValue)
 				.Int("army_floor", upgradeGateArmyFloor)
+				.Bool("army_behind", upgradeArmyBehindNow)
+				.Long("enemy_seen_peak", upgradeArmyBehindPeak)
 				.Long("upgrade_ordered_total", upgradeGateOrderedTotal));
 		}
 
@@ -250,6 +252,9 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var k in keys)
 				sink.Commit(pickByQueue[k].Describe(BotDecisionLine.Begin("state", tick, ModuleId)
 					.Int("seat", DecisionSeat)
+#if CAMEO_DEV_LOGGING
+					.Int("census_gen", productionCensus?.Generation ?? -1)
+#endif
 					.Str("queue", k)));
 
 			// UPGRADE-GATE-01: the gate's own state (fields kept by the gate; nothing is re-read or re-evaluated here).

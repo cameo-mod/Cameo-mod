@@ -90,7 +90,16 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		// `building` is the actor whose footprint is tested: the queue item in the searches, the actual variant at the issue point.
-		bool RefSiteProtected(ActorInfo building, CPos topLeft)
+		readonly Dictionary<string, int> fragileRearStartUntil = new();
+
+		internal bool FragileRearStartHeld(string item) =>
+			fragileRearStartUntil.TryGetValue(item, out var until) && world.WorldTick < until;
+
+		internal void HoldFragileRearStart(string item) => fragileRearStartUntil[item] = world.WorldTick + FragileRearCA.CancelPauseTicks;
+
+		internal bool FragileRearRefinerySpace(ActorInfo building, CPos topLeft) => RefSiteProtected(building, topLeft, false);
+
+		bool RefSiteProtected(ActorInfo building, CPos topLeft, bool allowWaiver = true)
 		{
 			if (!RefSiteProtectArmed || building == null || Info.RefineryTypes.Contains(building.Name))
 				return false;
@@ -100,7 +109,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (refSiteProtect.IsEmpty)
 				return false;
 
-			if (refSiteAskTick == now && refSiteAsking != null && refSiteWaivers.Waived(refSiteAsking, now))
+			if (allowWaiver && refSiteAskTick == now && refSiteAsking != null && refSiteWaivers.Waived(refSiteAsking, now))
 				return false;
 
 			return RefSiteTiles(building, topLeft) && refSiteProtect.Blocks(refSiteTiles, now);

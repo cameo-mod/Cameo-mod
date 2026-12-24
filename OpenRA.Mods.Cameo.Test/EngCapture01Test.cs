@@ -168,18 +168,12 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheSourceChecksTheMemoBeforeSpendingTheCallCapAndStoresOnlyAFoundRoute()
 		{
 			var body = SafeRouteBody(Engineer());
-			var lookup = body.IndexOf("routeMemo.TryGet(world.WorldTick, capturer.ActorID, target.ActorID, out var memo)", StringComparison.Ordinal);
-			var spend = body.IndexOf("routeCalls++;", StringComparison.Ordinal);
-			var overrun = body.IndexOf("catch (RouteBudgetExceeded)", StringComparison.Ordinal);
-			var empty = body.IndexOf("if (path.Count == 0)", StringComparison.Ordinal);
-			var store = body.IndexOf("routeMemo.Store(world.WorldTick, capturer.ActorID, target.ActorID, path);", StringComparison.Ordinal);
-
-			Assert.That(lookup, Is.GreaterThan(0), "SafeRoute consults the memo");
+			var lookup = body.IndexOf("routes.TryMemo(", StringComparison.Ordinal);
+			var spend = body.IndexOf("routes.TakeCallerSlot(", StringComparison.Ordinal);
+			Assert.That(lookup, Is.GreaterThan(0));
 			Assert.That(spend, Is.GreaterThan(lookup), "a memo hit costs no search from the per-tick cap");
-			Assert.That(store, Is.GreaterThan(overrun), "an overrun (null) is never stored");
-			Assert.That(store, Is.GreaterThan(empty), "an empty path (null) is never stored");
 			Assert.That(body, Does.Contain("var reuse = !sneakRear.HasValue && RouteReuseOn;"));
-			Assert.That(body, Does.Contain("if (reuse)\n\t\t\t\trouteMemo.Store("), "off = nothing stored, nothing served: the old flow");
+			Assert.That(body, Does.Contain("caller, reuse ? pair : 0"), "disabled = no successful route memo");
 		}
 
 		// ---- F-2: the approach ring charges no danger ----
@@ -221,13 +215,12 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheSourceChargesNoDangerInTheApproachAfterTheBudgetCheckAndKeepsTheOldCostOtherwise()
 		{
 			var body = SafeRouteBody(Engineer());
-			var throwAt = body.IndexOf("throw new RouteBudgetExceeded();", StringComparison.Ordinal);
-			var free = body.IndexOf("if (approachFree && InApproach(loc, approachTarget, approachCells))\n\t\t\t\t\t\t\treturn 0;", StringComparison.Ordinal);
+			var free = body.IndexOf("if (approachFree && InApproach(loc, approachTarget, approachCells))\n\t\t\t\t\treturn 0;", StringComparison.Ordinal);
 			var danger = body.IndexOf("return Danger(capturer, loc);", StringComparison.Ordinal);
 
-			Assert.That(throwAt, Is.GreaterThan(0));
-			Assert.That(free, Is.GreaterThan(throwAt), "a ring cell still counts toward the expansion budget (the budget bounds the search, not the cost)");
+			Assert.That(free, Is.GreaterThan(0));
 			Assert.That(danger, Is.GreaterThan(free), "the old cost is the fallthrough");
+			Assert.That(body, Does.Contain("limit, Cost, Search"), "the service counts evaluated cells before applying the cost");
 			Assert.That(body, Does.Contain("var approachFree = RouteApproachFreeOn;"));
 			Assert.That(body, Does.Contain("var approachCells = Info.ApproachCells;"), "the same ApproachCells the exposure gate and Waypoints use");
 		}

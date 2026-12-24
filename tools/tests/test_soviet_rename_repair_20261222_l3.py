@@ -15,6 +15,8 @@ TRANSITIONS = (
     ('ra1_soviets_sovietgrenadier', 'ra1_soviets_grenadier', ('AutoTargetPriority@BUILDING', 'InvalidTargets'), '<missing>', 'wall'),
     ('ra1_soviets_sovietmortarsoldier', 'ra1_soviets_mortarsoldier', ('AutoTargetPriority@BUILDING', 'InvalidTargets'), '<missing>', 'wall'),
     ('ra1_soviets_sovietflamethrower', 'ra1_soviets_flamethrower', ('AutoTargetPriority@BUILDING', 'InvalidTargets'), '<missing>', 'wall'),
+    # AIR_PLAN_COOLDOWN_01 (build 5): ^AIDifficulties gains AirPlanCooldown@generic; the renamed construction yard inherits it.
+    ('ra1_soviets_sovietconstructionyard', 'ra1_soviets_constructionyard', ('AirPlanCooldown@generic',), '<missing>', {'RememberFailures': 'true', 'RequiresCondition': 'genericbot'}),
 )
 
 

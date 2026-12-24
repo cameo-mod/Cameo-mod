@@ -70,16 +70,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("Desired occupied cargo weight per garrison. Kept below full capacity so several positions can be manned without consuming the bot's whole infantry production.")]
 		public readonly int DesiredOccupancyWeight = 4;
 
+		[Desc("Uses this loader for armed buildings with passenger weapons, including Cargo bunkers.")]
+		public readonly bool BunkerManned01 = false;
+
 		public override object Create(ActorInitializer init) { return new GarrisonDefenseBotModule(init.Self, this); }
 	}
 
-	public class GarrisonDefenseBotModule : ConditionalTrait<GarrisonDefenseBotModuleInfo>, IBotTick
+	public partial class GarrisonDefenseBotModule : ConditionalTrait<GarrisonDefenseBotModuleInfo>, IBotTick, IBotBunkerCrewProvider, INotifyBuildingPlaced
 	{
 		const string LeaseOwner = nameof(GarrisonDefenseBotModule);
 
 		enum GarrisonNeed { None, AntiArmor, AntiAir }
 
 		readonly World world;
+		readonly OpenRA.Player bunkerPlayer;
 		readonly HashSet<Actor> heldUnits = [];
 		BotPeriod scanTicks; // STAGGER-06 E087 F1
 		BotPeriod swapTicks; // STAGGER-06 E088 F1
@@ -88,6 +92,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			: base(info)
 		{
 			world = self.World;
+			bunkerPlayer = self.Owner;
+			if (Info.BunkerManned01)
+				BotBunkerRule.Prepare(world.Map.Rules);
+
+			nextBunkerVisit = world.WorldTick + (int)(self.ActorID % BunkerVisitTicks);
 			scanTicks = BotPeriod.F1(self.World.WorldTick, BotRng.For(self.Owner, nameof(GarrisonDefenseBotModule)).Next(Info.ScanInterval), Info.ScanInterval);
 			swapTicks = BotPeriod.F1(self.World.WorldTick, BotRng.For(self.Owner, nameof(GarrisonDefenseBotModule)).Next(Info.SwapInterval), Info.SwapInterval);
 		}
@@ -99,10 +108,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				BotMissionLease.EndExact(leases, a, LeaseOwner, BotLeasePurpose.Garrison);
 
 			heldUnits.Clear();
+			ClearMannedBunkers(leases);
 		}
 
 		void IBotTick.BotTick(IBot bot)
 		{
+			TickMannedBunkers(bot);
 			var visitClock = BotVisitClock.Of(bot);
 			var doFill = scanTicks.TryFire(visitClock);
 			var doSwap = swapTicks.TryFire(visitClock);
@@ -131,6 +142,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var garrisons = world.ActorsHavingTrait<Garrisonable>()
 				.Where(a => a.Owner == player && a.IsInWorld && !a.IsDead
 					&& !a.Info.HasTraitInfo<MobileInfo>() // R1: Mobile decides; a Garrisonable transport is the LoadCargo lane
+					&& (!OwnsBunkers || !BotBunkerRule.IsBunker(world.Map.Rules, a.Info))
 						&& (Info.GarrisonableBuildingTypes.Count == 0 || Info.GarrisonableBuildingTypes.Contains(a.Info.Name)))
 				.OrderBy(a => a.ActorID)
 				.ToList();
@@ -201,7 +213,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			foreach (var a in world.ActorsHavingTrait<Mobile>())
 			{
 				if (a.Owner != player || !a.IsInWorld || a.IsDead || !a.IsIdle
-					|| !CanFightFromGarrison(a)
+					|| !CanFightFromGarrison(a) || ReservesHero(a)
 					|| BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner))
 					continue;
 
@@ -222,7 +234,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// here (squad members carry a Squad claim).
 			var pool = world.ActorsHavingTrait<Mobile>()
 				.Where(a => a.Owner == player && a.IsInWorld && !a.IsDead && a.IsIdle
-					&& CanFightFromGarrison(a)
+					&& CanFightFromGarrison(a) && !ReservesHero(a)
 					&& !BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner))
 				.OrderBy(a => a.ActorID)
 				.Skip(Info.MinimumSpareInfantry)

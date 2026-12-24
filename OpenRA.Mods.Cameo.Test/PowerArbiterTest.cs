@@ -81,11 +81,6 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.ModeBias.cs"), Does.Contain("PowerShortRaw(PowerArbiter.SiteModeBias)"));
 			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01.cs"), Does.Contain("ExcessPower = EmergencyExcess(),"));
-
-			var recovery = Source(Dir + "RecoveryEssentialPlannerCA.cs");
-			Assert.That(recovery, Does.Contain("PowerArbiter.Short(powerManager != null, powerManager?.ExcessPower ?? 0, minimumExcessPower)"));
-			Assert.That(recovery, Does.Contain("!PowerArbiter.Admits(true,"));
-			Assert.That(recovery, Does.Not.Contain("powerManager.ExcessPower < minimumExcessPower"));
 		}
 
 		[Test]

@@ -83,6 +83,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
+		// JIT-WARM-02: PrepareMethod alone can skip a virtual or interface method whose call slot was never filled (.NET 10 runtime source, IsPointingToPrestub).
+		// Asking for the function pointer fills the slot and runs nothing. A method that has code already is not compiled again.
+		internal static void CompileSlot(MethodBase method, RuntimeTypeHandle[] typeArguments)
+		{
+			method.MethodHandle.GetFunctionPointer();
+			if (typeArguments.Length == 0)
+				RuntimeHelpers.PrepareMethod(method.MethodHandle);
+			else
+				RuntimeHelpers.PrepareMethod(method.MethodHandle, typeArguments);
+		}
+
 		sealed class BotCodeWalk
 		{
 			// Clamps on the walk, not behaviour. The named paths go first and are cut by neither MethodCap nor the time limit;
@@ -91,6 +102,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			const int MethodCap = 40000;
 			const int NamedClamp = 100000;
 			const double LoadSeconds = 5;
+
+			// The slot pass starts no method after this many seconds of the whole walk.
+			const double SlotSeconds = 10;
 
 			const BindingFlags Declared = BindingFlags.Public | BindingFlags.NonPublic |
 				BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
@@ -105,6 +119,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			readonly Dictionary<Type, int> types = new();
 			readonly HashSet<(IntPtr Method, RuntimeTypeHandle Type)> prepared = new();
 			readonly Stopwatch clock = Stopwatch.StartNew();
+
+			// JIT-WARM-02: the virtual methods of the walk, in its order; the mod's own first.
+			readonly List<(MethodBase Method, RuntimeTypeHandle[] TypeArguments)> ownSlots = new();
+			readonly List<(MethodBase Method, RuntimeTypeHandle[] TypeArguments)> otherSlots = new();
 			bool optional;
 
 #if CAMEO_DEV_LOGGING
@@ -115,6 +133,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			int namedPrepared;
 			int namedFailed;
 			double namedMs;
+			int namedCut;
+			int namedCutMod;
+			int slotsDone;
+			long slotJit;
+			double slotMs;
 #endif
 
 			public int Failed { get; private set; }
@@ -182,18 +205,33 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Name("loops", () => new[]
 					{
 						typeof(ExpansionPlannerBotModule), typeof(TeamResourceBoard), typeof(ExpansionTelemetry),
-						typeof(OpenRA.Mods.CA.Traits.BaseBuilderQueueEvalCA), typeof(OpenRA.Mods.CA.Traits.RefineryFlushSites)
+						typeof(OpenRA.Mods.CA.Traits.BaseBuilderQueueEvalCA), typeof(OpenRA.Mods.CA.Traits.RefineryFlushSites),
+						typeof(OpenRA.Mods.CA.Traits.BaseBuilderQueueManagerCA), typeof(OpenRA.Mods.CA.Traits.UnitBuilderBotModuleCA),
+						typeof(SpacingAdvisorBotModule), typeof(TacticalFlood)
 					}
 					.SelectMany(t => t.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic).Append(t))
 					.SelectMany(t => t.GetMethods(Declared).Concat<MethodBase>(t.GetConstructors(Declared)))
+					.Select(Closed)
 					.Where(m => (m.MethodImplementationFlags & MethodImplAttributes.AggressiveOptimization) != 0));
 				Drain();
 #if CAMEO_DEV_LOGGING
 				namedPrepared = prepared.Count;
 				namedFailed = Failed;
 				namedMs = clock.Elapsed.TotalMilliseconds;
+				var slotJitStart = System.Runtime.JitInfo.GetCompiledMethodCount(currentThread: true);
+#endif
+				PrepareSlots();
+#if CAMEO_DEV_LOGGING
+				slotJit = System.Runtime.JitInfo.GetCompiledMethodCount(currentThread: true) - slotJitStart;
+				slotMs = clock.Elapsed.TotalMilliseconds - namedMs;
 #endif
 			}
+
+			// The one marked generic method, TacticalFlood.AccessBeyond, as the game calls it: over the live terrain view.
+			static MethodBase Closed(MethodBase method) =>
+				method.DeclaringType == typeof(TacticalFlood) && method is MethodInfo { IsGenericMethodDefinition: true } open
+					&& (method.MethodImplementationFlags & MethodImplAttributes.AggressiveOptimization) != 0
+						? open.MakeGenericMethod(typeof(TacticalTerrainView)) : method;
 
 			// Everything else the roots reach. Each root on its own, so one failure does not lose the others.
 			public void PrepareRest(Type[] roots)
@@ -283,7 +321,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					if (Stopped == "none")
 						Stopped = optional ? "count" : "named_clamp";
-
+#if CAMEO_DEV_LOGGING
+					if (!optional)
+					{
+						namedCut++;
+						if (IsModType(type))
+							namedCutMod++;
+					}
+#endif
 					return;
 				}
 
@@ -329,6 +374,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 								typeArguments.Concat(methodArguments).Select(t => t.TypeHandle).ToArray());
 
 						prepared.Add(key);
+						if (method.IsVirtual && methodArguments.Length == 0)
+							(IsModType(method.DeclaringType) ? ownSlots : otherSlots).Add((method, typeArguments.Select(t => t.TypeHandle).ToArray()));
 					}
 					catch (Exception e)
 					{
@@ -337,6 +384,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						Failed++;
 					}
 				}
+			}
+
+			// JIT-WARM-02: the second pass over the virtual methods. It stops at SlotSeconds; what is left compiles at its first call, as before.
+			void PrepareSlots()
+			{
+				foreach (var slots in new[] { ownSlots, otherSlots })
+					foreach (var (method, typeArguments) in slots)
+					{
+						if (clock.Elapsed.TotalSeconds >= SlotSeconds)
+							return;
+
+#if CAMEO_DEV_LOGGING
+						slotsDone++;
+#endif
+						try
+						{
+							CompileSlot(method, typeArguments);
+						}
+						catch (Exception e)
+						{
+							// One method that cannot be prepared must not stop the load or the pass.
+							_ = e;
+							Failed++;
+						}
+					}
 			}
 
 			void Follow(Module module, byte[] body, Type[] typeArguments, Type[] methodArguments, int depth)
@@ -394,7 +466,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var jitMs = (System.Runtime.JitInfo.GetCompilationTime(currentThread: true) - jitTimeStart).TotalMilliseconds;
 				return $"BOT-PREWARM roots={roots} root_failed={RootsFailed} named={namedPrepared} named_failed={namedFailed} named_ms={namedMs:F0} " +
 					$"{families} missing={(absent.Length == 0 ? "none" : absent)} methods={prepared.Count} failed={Failed} stopped={Stopped} " +
-					$"ms={clock.Elapsed.TotalMilliseconds:F0} jit_methods={jitMethods} jit_ms={jitMs:F0}";
+					$"ms={clock.Elapsed.TotalMilliseconds:F0} jit_methods={jitMethods} jit_ms={jitMs:F0} " +
+					$"slots_mod={ownSlots.Count} slots_other={otherSlots.Count} slots_done={slotsDone} slot_jit={slotJit} slot_ms={slotMs:F0} " +
+					$"named_cut={namedCut} named_cut_mod={namedCutMod}";
 			}
 #endif
 

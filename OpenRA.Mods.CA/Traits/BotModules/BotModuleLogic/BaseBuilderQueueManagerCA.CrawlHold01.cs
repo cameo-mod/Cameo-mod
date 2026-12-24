@@ -131,6 +131,25 @@ namespace OpenRA.Mods.CA.Traits
 			public bool Rewound;
 			public int Orders;
 			public bool Exhausted;
+			public bool PaceKept;
+
+#if CAMEO_DEV_LOGGING
+			public int PaceVisits, PaceSteps;
+			public int PaceVisit = -1;
+			public int PaceLegal = -1, PaceNoneAt = -1;
+			public string PacePhase;
+			public long PaceUs;
+			public void Sample(string phase, long start)
+			{
+				PaceSteps++;
+				var us = (long)Stopwatch.GetElapsedTime(start).TotalMicroseconds;
+				if (PacePhase == null || us > PaceUs)
+				{
+					PacePhase = phase;
+					PaceUs = us;
+				}
+			}
+#endif
 		}
 
 		readonly ConditionalWeakTable<ProductionItem, CrawlHoldState> crawlHolds = new();
@@ -147,7 +166,7 @@ namespace OpenRA.Mods.CA.Traits
 		bool CrawlHoldApplies(ActorInfo actor) =>
 			CrawlHoldOn && PlaceAnywhere02On && baseBuilder.RefineryLawProvider()?.CrawlAdvanceOnly == true
 			&& CrawlHoldCA.Applies(RanksCrawl(actor.Name), baseBuilder.Info.VehiclesFactoryTypes.Contains(actor.Name),
-				baseBuilder.Info.RefineryTypes.Contains(actor.Name), actor.HasTraitInfo<GivesBuildableAreaInfo>(),
+				baseBuilder.Info.RefineryTypes.Contains(actor.Name), ExtendsArea(actor),
 				actor.HasTraitInfo<RequiresBuildableAreaInfo>(), actor.HasTraitInfo<AttackBaseInfo>(), actor.HasTraitInfo<PlugInfo>());
 
 		// The module's own clock for this item: the one the restart changes, for a war factory marked fragile too.
@@ -158,10 +177,24 @@ namespace OpenRA.Mods.CA.Traits
 		bool TryCrawlHoldNearest(IBot bot, ProductionQueue queue, ProductionItem item, ActorInfo actor, string orderString, out bool active)
 		{
 			active = false;
+
+#if CAMEO_DEV_LOGGING
+			if (baseBuilder.PaceOn && item.Done && !IsRefineryItem(item.Item))
+			{
+				var trace = CrawlHoldOf(item);
+				if (trace.PaceVisit != world.WorldTick)
+				{
+					trace.PaceVisits++;
+					trace.PaceVisit = world.WorldTick;
+				}
+			}
+#endif
 			if (TryBuildForward(bot, queue, item, actor, orderString, out active))
 				return true;
 
-			if (!item.Done || !CrawlHoldApplies(actor) || !CrawlHoldWaitEnded(item))
+			var paced = Paced(item);
+			if (!item.Done || !CrawlHoldApplies(actor) || (!CrawlHoldWaitEnded(item) &&
+				(!paced || !ReadyPaceCA.Finish(world.WorldTick - baseBuilder.CrawlReadyAt(item), baseBuilder.PaceGap, baseBuilder.Info.ReadyWatchdogTicks))))
 				return false;
 
 			var state = CrawlHoldOf(item);
@@ -192,7 +225,15 @@ namespace OpenRA.Mods.CA.Traits
 				CPos? choice = null;
 				var variant = 0;
 				var source = "native";
+#if CAMEO_DEV_LOGGING
+				var rankStart = Stopwatch.GetTimestamp();
+#endif
 				var more = RankReady(queue, item, actor, false, false, ref choice, ref variant, ref source, out var ranked, holdRank: true);
+#if CAMEO_DEV_LOGGING
+				state.Sample("rank", rankStart);
+				if (ranked && choice.HasValue && state.PaceLegal < 0)
+					state.PaceLegal = world.WorldTick;
+#endif
 				state.RankTried = !more;
 				if (ranked && choice is CPos picked)
 				{
@@ -210,12 +251,63 @@ namespace OpenRA.Mods.CA.Traits
 
 				KeepPendingAnywhere(queue, item, BuildingType.Building);
 				CrawlHoldLog(more ? "rank_deferred" : "rank_miss", item, choice, true);
-				CrawlHoldHeld(queue, item);
-				return true;
+				if (!paced || more)
+				{
+					CrawlHoldHeld(queue, item);
+					return true;
+				}
 			}
 
 			// One step per manager per tick, the same grant as the whole-area search.
 			NotePlaceAnywhereStep();
+
+			if (paced && state.CleanRankTwo is CPos last && world.WorldTick - baseBuilder.CrawlReadyAt(item) >= baseBuilder.Info.ReadyWatchdogTicks &&
+				!LostHere(last) && EngineLegal(last, actor, bi, queue.Actor) && !baseBuilder.PlacementMasked(actor.Name, last) &&
+				SpaceGapOk(actor, bi, last) && frame.Evaluate(bi, last, out _, out _, baseBuilder.RefineryLawProvider()?.WantedLinkBuilding == actor.Name) != 3)
+			{
+				state.CleanRankTwo = null;
+				state.Orders++;
+				return PlaceHeldCell(bot, queue, item, actor, orderString, last, true, out active);
+			}
+
+			if (paced)
+			{
+				while (state.Cells == null)
+				{
+					if (state.Rects == null)
+					{
+						state.Aim = aim;
+						state.Rects = CrawlHoldRects(actor, bi);
+						state.Keys = new List<ulong>();
+						state.Seen = new bool[world.Map.MapSize.Width * world.Map.MapSize.Height];
+					}
+
+					var sort = state.NextRect >= state.Rects.Count;
+					var charge = sort ? state.Keys.Count : 0;
+					if (!sort)
+						for (var k = state.NextRect; k < state.Rects.Count && k < state.NextRect + CrawlHoldCA.ProvidersPerVisit; k++)
+							charge += state.Rects[k].Count;
+					// An oversized single chunk stays on the original one-step path.
+					if (charge > ReadyPaceCA.ListBudget)
+						break;
+					if (charge > baseBuilder.PaceListLeft)
+					{
+						KeepPendingAnywhere(queue, item, BuildingType.Building);
+						CrawlHoldHeld(queue, item);
+						return true;
+					}
+
+					baseBuilder.PaceListLeft -= Math.Max(1, charge);
+#if CAMEO_DEV_LOGGING
+					var listStart = Stopwatch.GetTimestamp();
+#endif
+					CrawlHoldListStep(item, actor, bi, aim, state);
+#if CAMEO_DEV_LOGGING
+					state.Sample(sort ? "sort" : "collect", listStart);
+#endif
+				}
+			}
+
 			if (state.Cells == null)
 			{
 				CrawlHoldListStep(item, actor, bi, aim, state);
@@ -230,9 +322,30 @@ namespace OpenRA.Mods.CA.Traits
 				&& SpaceGapOk(actor, bi, cell)
 				&& frame.Evaluate(bi, cell, out _, out _, link) != 3;
 
-			var step = CrawlHoldCA.Scan(state.Cells, state.Next, CrawlGrant(), LegalNear, LostHere);
+#if CAMEO_DEV_LOGGING
+			var nearStart = Stopwatch.GetTimestamp();
+#endif
+			var grant = CrawlGrant();
+			var step = CrawlHoldCA.Scan(state.Cells, state.Next, grant, LegalNear, LostHere);
+			if (paced)
+			{
+				baseBuilder.PaceLegalLeft -= grant;
+				while (step.Found == null && step.Next < state.Cells.Length && grant > 0 && baseBuilder.PaceLegalLeft >= grant)
+				{
+					baseBuilder.PaceLegalLeft -= grant;
+					step = CrawlHoldCA.Scan(state.Cells, step.Next, grant, LegalNear, LostHere);
+#if CAMEO_DEV_LOGGING
+					state.PaceSteps++;
+#endif
+				}
+			}
+#if CAMEO_DEV_LOGGING
+			state.Sample("nearest", nearStart);
+			if (step.Found.HasValue && state.PaceLegal < 0)
+				state.PaceLegal = world.WorldTick;
+#endif
 			state.Next = step.Next;
-			if (state.CleanRankTwo is CPos kept && (step.Found != null || state.Next >= state.Cells.Length) && LostCellLinkCA.UseKept(step.Found, kept, LegalNear, LostHere))
+			if (state.CleanRankTwo is CPos kept && (step.Found != null || state.Next >= state.Cells.Length || (paced && world.WorldTick - baseBuilder.CrawlReadyAt(item) >= baseBuilder.Info.ReadyWatchdogTicks)) && LostCellLinkCA.UseKept(step.Found, kept, LegalNear, LostHere))
 			{
 				state.CleanRankTwo = null;
 				state.Orders++;
@@ -287,6 +400,10 @@ namespace OpenRA.Mods.CA.Traits
 		void CrawlHoldExhaust(ProductionQueue queue, ProductionItem item, CrawlHoldState state)
 		{
 			state.Exhausted = true;
+
+#if CAMEO_DEV_LOGGING
+			PaceNone(item);
+#endif
 			state.Cells = null;
 			DropPendingAnywhere(queue);
 			CrawlHoldLog("nearest_none", item, null, true);

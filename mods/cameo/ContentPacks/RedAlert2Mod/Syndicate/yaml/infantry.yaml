@@ -387,6 +387,8 @@ latinsyndicate_narco:
 		Upgrades: latinsyndicate_doctrine_eliteguerillas, latinsyndicate_upgrade_yuristolentechchainguns, latinsyndicate_upgrade_asianalliancestolentechhotfire
 
 latinsyndicate_freedomfighter:
+	BotBunkerSeat:
+		Tag: syndicate-bureau
 	Inherits: ^Soldier
 	Inherits@Template: ^HeroInfantryTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2

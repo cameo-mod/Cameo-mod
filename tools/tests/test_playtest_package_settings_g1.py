@@ -51,7 +51,7 @@ def test_guard_never_repairs_reads_or_excepts():
     assert block.count("Remove-Item") == 1
     # Fail closed: reparse points and an empty tree stop the build; a hit is a throw, not a warning.
     assert "ReparsePoint" in block
-    assert "nothing to inspect" in block
+    assert "empty tree" in block
     assert "Write-Warning" not in block
 
 
@@ -63,20 +63,23 @@ def test_archive_listing_is_checked_from_the_archive_itself():
     assert "'----------'" in listing
     assert "unparseable listing line" in listing
     assert "entry without exactly one path" in listing
-    assert "entry outside $Rid" in listing
-    for expected in ("README_PLAYTEST.txt", "mods/cameo-dev/mod.yaml", "Start Cameo Playtest.cmd", "Start Cameo Playtest.sh"):
+    # The archive root holds the start script and the Cameo folder, nothing else.
+    assert "Unexpected archive root entry" in listing
+    assert "!$path.StartsWith('Cameo/', [StringComparison]::Ordinal)" in listing
+    for expected in ("Cameo/README_PLAYTEST.txt", "Cameo/mods/cameo-dev/mod.yaml", "Start Cameo Playtest.cmd", "Start Cameo Playtest.sh"):
         assert expected in listing
 
 
 def test_payload_check_runs_after_everything_is_staged_and_before_checksums_and_archive():
     text = package()
     loop = text.split("foreach ($rid in $platforms) {", 1)[1]
-    before(loop, 'Start Cameo Playtest.cmd", (', 'Assert-NoSavedSettings $dir "$rid payload"', "windows launcher staged first")
-    before(loop, 'Start Cameo Playtest.sh", (', 'Assert-NoSavedSettings $dir "$rid payload"', "unix launcher staged first")
-    before(loop, "Confirm-WindowsMenu $dir", 'Assert-NoSavedSettings $dir "$rid payload"', "menu probe before the check")
-    before(loop, '"$dir\\README_PLAYTEST.txt"', 'Assert-NoSavedSettings $dir "$rid payload"', "README staged first")
-    before(loop, 'Assert-NoSavedSettings $dir "$rid payload"', "Write-Checksums $dir", "check before the payload checksums")
-    before(loop, "Write-Checksums $dir", "& $seven a -t7z", "checksums before the archive")
+    before(loop, 'Start Cameo Playtest.cmd", (', 'Assert-NoSavedSettings $payload "$rid payload"', "windows launcher staged first")
+    before(loop, 'Start Cameo Playtest.sh", (', 'Assert-NoSavedSettings $payload "$rid payload"', "unix launcher staged first")
+    before(loop, "Confirm-WindowsMenu $dir", 'Assert-NoSavedSettings $payload "$rid payload"', "menu probe before the check")
+    before(loop, '"$payload\\README_PLAYTEST.txt"', 'Assert-NoSavedSettings $payload "$rid payload"', "README staged first")
+    before(loop, 'Assert-NoSavedSettings $payload "$rid payload"', "Assert-NoPrivateData $dir", "private data check with the payload complete")
+    before(loop, "Assert-NoPrivateData $dir", "Write-Checksums $payload (Join-Path $dir $startName)", "check before the payload checksums")
+    before(loop, "Write-Checksums $payload (Join-Path $dir $startName)", "& $seven a -t7z", "checksums before the archive")
     before(loop, "& $seven t $archive", "Assert-ArchiveListing $archive $rid", "listing after the integrity test")
     before(loop, "Assert-ArchiveListing $archive $rid", "$archivesChecked++", "count only a listed archive")
 
@@ -99,15 +102,17 @@ def test_the_engine_chrome_file_is_allowed_by_exact_path_only():
     # CameoDev.proj stages engine/mods/common/** to mods/common/**; mod.yaml loads common|chrome/settings.yaml. It is UI chrome, not a saved setting.
     assert "$settingsAllowed = 'mods/common/chrome/settings.yaml'" in text
     assert "-ceq $settingsAllowed" in block
-    assert "$IsFolder -or !($Rel -ceq $settingsAllowed)" in block
+    assert "$exact = @($AllowedPaths | Where-Object { $_ -ceq $rel })" in block
+    assert "$exact.Count -ne 1 -or $isFolder" in block
     # No leaf-name or wildcard exception, and the allowlist has exactly one entry.
     assert text.count("$settingsAllowed =") == 1
     assert "-like" not in block and "-match 'settings" not in block
-    # Both scans go through the allowlist: the payload by its own path, the output root by platform folder plus path.
-    assert "Test-SettingsAllowed $inside $isFolder" in block
-    assert "Test-SettingsAllowedListed $path.Substring($Rid.Length + 1) $folder $size" in block
-    assert 'Assert-NoSavedSettings $out "output tree" $true' in text
-    assert 'Assert-NoSavedSettings $out "output tree after checksums" $true' in text
+    # Both scans go through the allowlist: the payload by its own path, the output root by platform folder, Cameo and path.
+    assert 'Assert-NoSavedSettings $payload "$rid payload" @($settingsAllowed)' in text
+    assert "Test-SettingsAllowedListed $path.Substring(6) $folder $size" in block
+    assert '$allowedOutput = @($platforms | ForEach-Object { "$_/Cameo/$settingsAllowed" })' in text
+    assert 'Assert-NoSavedSettings $out "output tree" $allowedOutput' in text
+    assert 'Assert-NoSavedSettings $out "output tree after checksums" $allowedOutput' in text
 
 
 def test_incomplete_marker_covers_any_failure_and_only_a_folder_this_run_created():
@@ -130,9 +135,9 @@ def test_the_allowed_file_must_equal_the_pinned_engine_source_and_the_hit_is_rep
     text = package()
     block = guard_block(text)
     # Folder scans compare the SHA-256 with the engine source file; archive listings compare path, folder flag and size.
-    assert "(Get-FileHash -LiteralPath $FullPath -Algorithm SHA256).Hash -eq $settingsAllowedSha" in block
+    assert "(Get-FileHash -LiteralPath $entry.FullName -Algorithm SHA256).Hash -cne $settingsAllowedSha" in block
     assert "$Size -eq $settingsAllowedSize" in block
-    assert "Test-SettingsAllowed $inside $isFolder $entry.FullName" in block
+    assert "$entry.Length -ne $settingsAllowedSize" in block
     # The reference is a constant from the pinned engine sources (git show at 92118097 and a4c4ca43: same bytes), never read back from the working engine tree.
     assert "$settingsAllowedSha = '26C6999A92EB1FEA75B4A1F0AA050CCFC32E145941FAEBE9B65AD6A020D3ED9A'" in text
     assert "$settingsAllowedSize = 1288L" in text
@@ -143,31 +148,32 @@ def test_the_allowed_file_must_equal_the_pinned_engine_source_and_the_hit_is_rep
     assert "$Folder -ceq '-'" in block
     assert "$folder = ''" in block
     assert "$folder = $false" not in block
-    # Every scan reports its allowlisted hit; anything else already threw.
-    assert 'Write-Host "Settings check ($Stage): $allowed allowlisted (sha ok), 0 other"' in block
+    # Every scan reports its allowlisted hit, a folder scan also how many files it walked; anything else already threw.
+    assert 'Write-Host "Settings check ($Stage): $allowed allowlisted (sha ok), 0 other, $files files scanned"' in block
+    assert "if ($isFolder) { $pending.Push($entry.FullName) } else { $files++ }" in block
     assert 'Write-Host "Settings check (archive $Rid): $allowed allowlisted (path and size ok), 0 other"' in block
     # A directory of that name is never allowed.
-    assert "if ($IsFolder -or !($Rel -ceq $settingsAllowed)) { return $false }" in block
+    assert 'if ($exact.Count -ne 1 -or $isFolder -or ' in block
+    assert 'Stop-Package "Settings check ($Stage): unexpected settings entry $rel."' in block
 
 
 def test_the_engine_chrome_file_is_required_exactly_once_in_every_payload():
     block = guard_block(package())
     scan = block.split("function Assert-NoSavedSettings", 1)[1].split("function Assert-ArchiveListing", 1)[0]
-    # Counted per payload: key '.' for one payload folder, the platform folder name for the output root.
-    assert "$allowedBy = @{}" in scan
-    assert "$allowedBy[$payloadKey] = 1 + [int]$allowedBy[$payloadKey]" in scan
-    assert "$required = if ($RidFolders) { @($platforms) } else { @('.') }" in scan
-    assert "if ($count -ne 1) { Stop-Package" in scan
-    assert "must exist exactly once" in scan
+    # Counted per allowed path: the caller names one path for a payload folder, one per platform for the output root.
+    required = "foreach ($rel in $AllowedPaths) { if ($counts[$rel] -ne 1) { Stop-Package"
+    assert "$counts = @{}; foreach ($rel in $AllowedPaths) { $counts[$rel] = 0 }" in scan
+    assert "$counts[$exact[0]]++" in scan
+    assert required in scan
+    assert "expected exactly one $rel" in scan
     # The requirement runs after the whole walk (and after the empty-tree stop) and before the success line.
-    before(scan, "nothing to inspect", "$required = if ($RidFolders)", "required check after the empty-tree stop")
-    before(scan, "$required = if ($RidFolders)", 'Write-Host "Settings check ($Stage)', "required check before the success line")
-    # A missing file can no longer print 0 allowlisted and pass: nothing in the scan treats a zero count as fine.
-    assert "-eq 0" not in scan.split("$required = if", 1)[1]
+    before(scan, "if ($isFolder) { $pending.Push($entry.FullName) }", "empty tree", "empty-tree stop after the walk")
+    before(scan, "empty tree", required, "required check after the empty-tree stop")
+    before(scan, required, 'Write-Host "Settings check ($Stage)', "required check before the success line")
+    # A missing file cannot pass: nothing after the requirement treats a zero count as fine.
+    assert "-eq 0" not in scan.split(required, 1)[1]
     # Size is part of the tree test, not only the hash.
-    allowed = block.split("function Test-SettingsAllowed(", 1)[1].split("function Test-SettingsAllowedListed", 1)[0]
-    assert "[IO.FileInfo]::new($FullPath).Length -ne $settingsAllowedSize" in allowed
-    before(allowed, "$settingsAllowedSize", "Get-FileHash", "size before the hash")
+    before(scan, "$entry.Length -ne $settingsAllowedSize", "Get-FileHash", "size before the hash")
 
 
 def test_the_archive_must_list_the_engine_chrome_file_exactly_once():
@@ -186,7 +192,7 @@ def test_the_archived_bytes_of_the_one_allowed_entry_are_hashed_from_a_temp_extr
     # Only that one entry is extracted, to a fresh directory outside the output tree, and the directory is deleted afterwards.
     assert "[IO.Path]::GetTempPath()" in fn and "[guid]::NewGuid()" in fn
     assert '& $seven e $Archive "-o$temp" -y -- $entry' in fn
-    assert '$entry = ("$Rid/$settingsAllowed").Replace' in fn
+    assert '$entry = ("Cameo/$settingsAllowed").Replace' in fn
     assert "$LASTEXITCODE -ne 0" in fn
     # Fail closed on anything but exactly one regular file named settings.yaml with the constant size and hash.
     assert "$files.Count -ne 1" in fn

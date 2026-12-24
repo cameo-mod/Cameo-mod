@@ -67,6 +67,28 @@ namespace OpenRA.Mods.CA.Traits
 			return true;
 		}
 
+		/// <summary>Geometry of a ring for a footprint whose origin is zero. No occupancy is cached.</summary>
+		public static CPos[] RingOffsets(IEnumerable<CPos> footprint, int gap)
+		{
+			var ring = new List<CPos>();
+			RingFree(footprint, gap, cell =>
+			{
+				ring.Add(cell);
+				return false;
+			});
+			return ring.ToArray();
+		}
+
+		/// <summary>Test the cached ring at a position, preserving the original traversal and live blocker checks.</summary>
+		public static bool RingFree(CPos origin, CPos[] ring, Func<CPos, bool> blocksGap)
+		{
+			foreach (var offset in ring)
+				if (blocksGap(new CPos(origin.X + offset.X, origin.Y + offset.Y)))
+					return false;
+
+			return true;
+		}
+
 		/// <summary>
 		/// The protected rear: a cell no nearer to the known enemy than the base centre is. No known enemy anchor = every cell is rear. A classification, not a number: the fragile
 		/// rule (USER 12-14) keeps fragile buildings here, and only here may one skip the gap.

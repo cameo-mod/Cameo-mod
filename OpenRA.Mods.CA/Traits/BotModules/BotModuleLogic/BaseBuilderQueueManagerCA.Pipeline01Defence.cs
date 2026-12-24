@@ -103,7 +103,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (hasProduction && baseBuilder.EarlyFirstProductionTick < 0)
 				baseBuilder.EarlyFirstProductionTick = world.WorldTick;
 
-			return EarlyDefencePlan.Wanted(hasProduction, EarlyDefenceHave(), EarlyDefenceCount());
+			// DEFENCE-ON-SIGHT-01: nothing is wanted before the second refinery while no danger to the base was seen (a turtle may start one).
+			return EarlyDefencePlan.Wanted(hasProduction, EarlyDefenceHave(), EarlyDefenceCount()) && !EarlyDefenceUnseen();
 		}
 
 		// The ground defences owned (standing) or queued (in flight): the count the S4 test and the waiver both read.
@@ -157,7 +158,11 @@ namespace OpenRA.Mods.CA.Traits
 		IEnumerable<string> PipelineExtraDefenceStage(List<ActorInfo> buildable)
 		{
 			if (!ExtraDefenceOn || baseBuilder.Info.BuildingFractions == null || !baseBuilder.Info.DefenseQueues.Contains(Category) || PipelineDefenceCapHolds())
+			{
+				if (CoverOfferAtCap() is string requested)
+					yield return requested;
 				yield break;
+			}
 
 			// DOCTRINE-FINISH-01: a tier doctrine that cannot be paid goes first. The early defences (S4) and the planner's front defence (S2) stay open,
 			// and so does the anti-air that is still missing after an air sighting (HeldAntiAir).
@@ -169,7 +174,7 @@ namespace OpenRA.Mods.CA.Traits
 				yield break;
 			}
 
-			var names = new HashSet<string>(buildable.Select(a => a.Name), StringComparer.Ordinal);
+			var names = pipelineFeasibility.VisitNames;
 			var law = baseBuilder.RefineryLawProvider();
 			var objective = law?.WantedFrontDefence;
 			var offeredObjective = objective != null && names.Contains(objective)
@@ -198,12 +203,17 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			using var planStep = BbPlanScope.Step(baseBuilder.BbSpikeActive, candidate.Stage, BbPlanScope.Admit);
 #endif
+			if (DefenceUnseen(candidate))
+				return false;
+
 			switch (candidate.Stage)
 			{
 				case BaseBuildStage.S2ExpansionRefinery:
 					// An objective can also be produced by a shared or general building queue.
 					// Keep the same defence admission on that route as on S9.
 					var law = baseBuilder.RefineryLawProvider();
+					if (ColonyWant(law, candidate.Name))
+						return buildableNames.Contains(candidate.Name) && !NoSpaceBanned(candidate.Name) && !PlannerTypeInFlight(candidate.Name);
 					return law is not IBotFrontDefenseObjectiveProvider cover || !cover.TryGetFrontDefenseRequest(candidate.Name, out _)
 						|| (!NoSpaceBanned(candidate.Name) && !PlannerTypeInFlight(candidate.Name)
 							&& PipelineExtraDefenceAdmits(queue, buildableNames, candidate.Name));
@@ -246,7 +256,8 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 
 			if (PipelineDefenceCapHolds())
-				return false;
+				if (!CoverCapAdmits(info))
+					return false;
 
 			return !MobileStaticRatioCA.Holds(RatioGate(info, out _))
 				&& VotesAdmit(queue, info, RecoverySpendPolicyCA.Admission.General);
@@ -278,10 +289,15 @@ namespace OpenRA.Mods.CA.Traits
 
 		static bool IsArmedDefenceInfo(ActorInfo info) => DefenceCapCA.IsArmedDefence(info.HasTraitInfo<BuildingInfo>(), info.HasTraitInfo<AttackBaseInfo>());
 
+		int? visitArmedDefences;
+
 		// The armed defences owned (standing) or in flight (queued, C1 recount; an admitted start counts at once with every producer served): what the cap counts,
 		// the S4 set included.
 		int PipelineArmedDefenceCount()
 		{
+			if (visitArmedDefences is int count)
+				return count;
+
 			var n = 0;
 			foreach (var kv in pipelineOwned)
 				if (world.Map.Rules.Actors.TryGetValue(kv.Key, out var info) && IsArmedDefenceInfo(info))
@@ -291,6 +307,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (world.Map.Rules.Actors.TryGetValue(kv.Key, out var queued) && IsArmedDefenceInfo(queued))
 					n += kv.Value;
 
+			visitArmedDefences = n;
 			return n;
 		}
 

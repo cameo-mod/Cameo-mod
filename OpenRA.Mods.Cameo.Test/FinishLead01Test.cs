@@ -99,7 +99,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void ArmedInTheSixGenericManagersWithItsSwitchAndRegistryRow()
 		{
-			Assert.That(Regex.Matches(Source("packaging/ai.yaml"), @"\n\t\tGuardDraftSized: true\n\t\tFinishLead: true\n").Count, Is.EqualTo(6), "the six generic squad managers; Classic has none");
+			Assert.That(Regex.Matches(Source("packaging/ai.yaml"), @"\n\t\tGuardDraftSized: true\n\t\tDefendEnough: true\n\t\tFinishLead: true\n").Count, Is.EqualTo(6), "the six generic squad managers; Classic has none");
 			Assert.That(Regex.Matches(Source("packaging/ai.yaml"), "FinishLead").Count, Is.EqualTo(6));
 
 			var switches = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "tools", "tests", "fixtures", "increment_switches.yaml")).Replace("\r\n", "\n");

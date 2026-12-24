@@ -141,6 +141,27 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void FirstFieldTallyIncludesBlockedMatesAndDoesNotSurviveTheCall()
+		{
+			var anchors = new[] { C(0, 10), C(10, 10), C(20, 10) };
+			var field = new[] { 0, 0, 0 };
+			int First(params CPos[] cells)
+			{
+				var order = ExpansionPlannerBotModule.ClaimOrder(anchors, field, Fields(cells),
+					System.Array.Empty<CPos>(), anchors, 8, 80, a => a == 1, null, anchors[2],
+					out _, out _, out _, out var eligible, out _);
+				Assert.That(eligible, Is.EqualTo(2));
+				return order.Single();
+			}
+
+			// The blocked middle anchor wins 6, 7 and 8. The two candidates tie, so near wins.
+			Assert.That(First(C(5, 10), C(6, 10), C(7, 10), C(8, 10), C(20, 10)), Is.EqualTo(2));
+			// Cell 5 is tied with the blocked mate and goes to the lower index, beating near.
+			Assert.That(First(C(0, 10), C(5, 10), C(20, 10)), Is.EqualTo(0));
+			Assert.That(First(), Is.EqualTo(2));
+		}
+
+		[Test]
 		public void ClaimOrderTierTwoPicksTheSpreaderFarthestFromTheFieldsRefinery()
 		{
 			// Once the only other field is served, field A's second refinery goes to the spreader farthest from

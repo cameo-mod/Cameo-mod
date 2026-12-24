@@ -153,7 +153,17 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// The field is counted, not timed.
 			var f = Source("mods/Cameo/Traits/BotModules/CrateThreatField.cs");
-			Assert.That(f + m, Does.Not.Contain("Stopwatch"));
+			Assert.That(f, Does.Not.Contain("Stopwatch"));
+
+			// SAFE-ROUTE-SHARED-01: the module times its two path searches for the DEV route report. These four DEV blocks are its only clock reads;
+			// each start time is read by its report alone, so no decision and no release build sees one.
+			Assert.That(m.Split("Stopwatch").Length - 1, Is.EqualTo(2));
+			Assert.That(m.Split("fieldRouteStart").Length - 1, Is.EqualTo(2));
+			Assert.That(m.Split("routeStart").Length - 1, Is.EqualTo(2));
+			Assert.That(m, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\t\tvar fieldRouteStart = System.Diagnostics.Stopwatch.GetTimestamp();\n#endif\n"));
+			Assert.That(m, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\t\tOpenRA.Mods.CA.Traits.SafeRouteCA.RecordSince(collector.Owner, \"crate_field\", fieldRouteStart);\n#endif\n"));
+			Assert.That(m, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tvar routeStart = System.Diagnostics.Stopwatch.GetTimestamp();\n#endif\n"));
+			Assert.That(m, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tOpenRA.Mods.CA.Traits.SafeRouteCA.RecordSince(collector.Owner, \"crate_local\", routeStart);\n#endif\n"));
 		}
 
 		// ChatGPT S6 F2 (P0, triage 0e5305ce): the engine path is target first (PathFinder.FindPathToTargetCell: "reversed and given target to source").

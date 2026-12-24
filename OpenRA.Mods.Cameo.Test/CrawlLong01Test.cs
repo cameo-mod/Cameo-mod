@@ -96,7 +96,7 @@ namespace OpenRA.Mods.Cameo.Test
 				+ "\t\t\t\t\t\t\t\t\tfailedCrawlAim = crawlAim.Value;\n"
 				+ "\t\t\t\t\t\t\t\telse\n\t\t\t\t\t\t\t\t\tcrawlLaw.CrawlLinkNoAdvance();"),
 				"only the wanted link can defer the park to a final placement verdict");
-			Assert.That(manager, Does.Contain("actorInfo.HasTraitInfo<GivesBuildableAreaInfo>()"), "a placement that gives no buildable area is no advance");
+			Assert.That(manager, Does.Contain("ExtendsArea(actorInfo)"), "a placement that gives no buildable area is no advance");
 
 			// the no-advance branch returns BEFORE the random-resource and toward-the-enemy fallbacks of the BaseCrawl case. V08F gate fix: the comment also opens the
 			// fallback of the earlier Refinery case (upstream, since 2024), so both searches start at the BaseCrawl case.

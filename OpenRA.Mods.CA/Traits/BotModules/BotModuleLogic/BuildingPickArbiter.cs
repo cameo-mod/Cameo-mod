@@ -143,7 +143,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Records why <paramref name="stage"/> is closed to the walk, if it is: the same pure tests the walk runs next, in the same order. No-op when open.</summary>
 		public static void NoteClosed(List<BuildingRefusal> refusals, BaseBuildStage stage, BaseBuildSnapshot s, bool cycleOffered)
 		{
-			if (!QueueStageSplit.Allowed(stage, s.QueueSplit, s.DefenceQueue, s.DefenceFirstCopies))
+			if (!s.ColonyStage(stage) && !QueueStageSplit.Allowed(stage, s.QueueSplit, s.DefenceQueue, s.DefenceFirstCopies))
 			{
 				refusals.Add(new BuildingRefusal(null, stage, BuildingReason.QueueSplit, RuleOf(stage, s, null)));
 				return;
@@ -160,6 +160,9 @@ namespace OpenRA.Mods.CA.Traits
 				refusals.Add(new BuildingRefusal(null, stage, BuildingReason.EconHold, RuleOf(stage, s, null)));
 				return;
 			}
+
+			if (s.RichOpens(stage))
+				return;
 
 			var holds = BaseBuildTiersCA.CycleHolds(cycleOffered, s.S8RejectedFallthrough);
 			if (BaseBuildTiersCA.Open(stage, s.TierLine, s.Bank, s.LowCashCut, s.SustainedActive, s.DefenceThreatSeen, holds, s.ProdCapShort))

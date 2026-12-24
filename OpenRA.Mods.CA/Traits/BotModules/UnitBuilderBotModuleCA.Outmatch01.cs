@@ -27,6 +27,8 @@ namespace OpenRA.Mods.CA.Traits
 		int outmatchScanTick = int.MinValue;
 		long outmatchDeficit;
 		int outmatchBoost;
+		long outmatchOwn; // the own fighting value and the living team seats of the last scan (MCV-ONLY-FACTORY-01 reads them)
+		int outmatchSeats = 1;
 		AblationLatch ablateEstimateOutmatch;
 		IBotEnemyStrengthEstimate[] outmatchEstimates;
 #if CAMEO_DEV_LOGGING
@@ -98,6 +100,8 @@ namespace OpenRA.Mods.CA.Traits
 				if (!p.NonCombatant && p.WinState != WinState.Lost && (p == player || player.IsAlliedWith(p)))
 					seats++;
 
+			outmatchOwn = own;
+			outmatchSeats = seats;
 			var expect = RefineryLearn.Resolve(outmatchKnobs, OutmatchCA.ExpectKnob, Math.Clamp(Info.OutmatchExpectPermille, OutmatchCA.MinExpect, OutmatchCA.MaxExpect),
 				OutmatchCA.MinExpect, OutmatchCA.MaxExpect);
 			var boostK = RefineryLearn.Resolve(outmatchKnobs, OutmatchCA.BoostKKnob, Math.Clamp(Info.OutmatchBoostKPermille, OutmatchCA.MinBoostK, OutmatchCA.MaxBoostK),

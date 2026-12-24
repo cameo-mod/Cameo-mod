@@ -56,6 +56,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var teamClaimCenters = GoalClaimCenters(field.Index, claimCenters);
 			return !CrawlFieldParkedNow(field.Index)
 				&& !CrawlDestinationReserved(field.Center, teamClaimCenters)
+				&& !AllyHomeKeepsFromCrawl(field.Index, field.Center)
 				&& (field.Hops <= 0 || !CrawlBeyondCap(field.Center, yards ?? CrawlAnchorCells(), CrawlMaxDistanceCells()));
 		}
 
@@ -295,6 +296,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (CrawlDestinationReserved(field.Center))
 				return "reserved_by_mcv_or_ally";
+
+			if (AllyHomeKeepsFromCrawl(field.Index, field.Center))
+				return "ally_home";
 
 			return CrawlBeyondCap(field.Center, CrawlAnchorCells(), CrawlMaxDistanceCells()) ? "beyond_crawl_cap" : "outside_start_window";
 		}

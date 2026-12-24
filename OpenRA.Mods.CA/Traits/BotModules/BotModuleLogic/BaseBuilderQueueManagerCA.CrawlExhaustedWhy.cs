@@ -100,7 +100,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					foreach (var item in queue.BuildableItems())
 					{
-						if (item.Name == actorType || !seen.Add(item.Name) || !BaseBuilderQueueEvalCA.IsCrawlLinkType(item))
+						if (item.Name == actorType || !seen.Add(item.Name) || !BaseBuilderQueueEvalCA.IsCrawlLinkType(item, baseBuilder.ManagedBunkerType(item.Name), baseBuilder.CreepCrawlOn))
 							continue;
 
 						var cost = item.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;

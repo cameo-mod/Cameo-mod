@@ -78,6 +78,10 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		bool PushReinforceCarries(SquadCA s, TeamLeadOrder order, int now)
 		{
+			// ATTACK-NET-PUBLISH-01: a squad of the wave that left on a lift goes on with the join floor after the push; a group formed later does not.
+			if (AttackNetWaveCarries(s, order))
+				return true;
+
 			if (!PushReinforceOn || !pushReinforceSquads.Contains(s))
 				return false;
 

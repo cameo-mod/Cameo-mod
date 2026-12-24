@@ -155,6 +155,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.ThenBy(c => c.Length).ThenBy(c => c.Field.Index).ThenBy(c => c.Cell.X).ThenBy(c => c.Cell.Y))
 			{
 				if (!LastScores.Any(f => f.Index == candidate.Field.Index && f.Center == candidate.Field.Center)
+					|| YardFieldBlocked(mcv, candidate.Field.Center)
 					|| TakenByMcvSite(candidate.Field.Center, reserved, McvReservationRadius())
 					|| !McvLadderCellOk(mcv, candidate.Cell, profile, zones, now, false)
 					|| !McvGraceLegsClear(mcv, candidate.Cell, candidate.Via, zones, now)
@@ -231,7 +232,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var radius = McvReservationRadius();
 			var current = mcv.Location;
 			var fields = LastScores
-				.Where(f => !state.Examined.Contains(f.Index) && state.Centre != f.Center
+				.Where(f => !state.Examined.Contains(f.Index) && state.Centre != f.Center && !YardFieldBlocked(mcv, f.Center)
 					&& (!parkedUntil.TryGetValue(f.Index, out var until) || now >= until)
 					&& !TakenByMcvSite(f.Center, reserved, radius) && !McvSafePolicyCA.InZone(f.Center, zones, now))
 				.Select(f => (Field: f, EnemyHalf: safe != null && McvSafeCellInEnemyHalf(safe, f.Center, -1),
@@ -252,7 +253,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					if (mobile.PathFinder is not PathFinder finder)
 						break;
 
+					OpenRA.Mods.CA.Traits.SafeRouteCA.CountPlain(mcv.Owner);
+#if CAMEO_DEV_LOGGING
+					var routeStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 					var path = finder.FindPathToTargetCell(mcv, new[] { mobile.ToCell }, cell, BlockedByActor.Immovable, laneBias: false);
+#if CAMEO_DEV_LOGGING
+					OpenRA.Mods.CA.Traits.SafeRouteCA.RecordSince(mcv.Owner, "mcv_grace", routeStart);
+#endif
 					if (path == null || path.Count == 0)
 						break;
 

@@ -27,6 +27,10 @@ namespace OpenRA.Mods.CA.Traits
 			var (units, value) = WaveMinTierBars();
 
 			// ARMY-BLOB-01 F1e E2 (wave_bar_value_aware): the unit bar follows the eligible roster's value and is frozen per order generation; every WAVE-MIN reader comes through here.
+			// ATTACK-NET-PUBLISH-01: an order published on a lift keeps the join floor as its unit bar until it has pushed (join, arrival bar, timeout); the value bar stays. After the push every later group reads the plain bars.
+			if (AttackNetLifted)
+				return (AttackNetCA.LiftedUnits(units, Info.TeamLeadJoinMinUnits, true), value);
+
 			return (WaveBarValueAwareOn ? WaveBarUnits(units, value) : units, value);
 		}
 

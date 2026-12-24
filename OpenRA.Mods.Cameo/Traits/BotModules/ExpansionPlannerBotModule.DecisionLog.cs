@@ -59,6 +59,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Bool("deploy_fail_park_on", McvDeployFailParkOn)
 				.Bool("lease_stall_on", McvLeaseStallOn)
 				.Int("anchors", anchors.Count)
+#if CAMEO_DEV_LOGGING
+				.Str("last_plan_kind", devPlanKind)
+				.Str("last_plan_outcome", devPlanOutcome)
+				.Str("last_plan_action", devPlanAction)
+#endif
 				.Bool("refinery_wanted", wantsRefinery));
 		}
 
@@ -91,6 +96,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Long("mcv_id", mcv.ActorID)
 				.Int("field", field)
 				.Int("threat", threat)
+#if CAMEO_DEV_LOGGING
+				.Bool("claim_released", DescribeClaimDrop(mcv.ActorID))
+#endif
 				.Int("cx", mcv.Location.X)
 				.Int("cy", mcv.Location.Y));
 		}

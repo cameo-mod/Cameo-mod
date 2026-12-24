@@ -35,6 +35,12 @@ namespace OpenRA.Mods.CA.Traits
 
 	public interface IBotFrontDefenseObjectiveProvider
 	{
+		int UncoveredFor(string item, out uint asset)
+		{
+			asset = 0;
+			return 0;
+		}
+
 		bool TryGetFrontDefenseRequest(string item, out FrontDefenseObjective objective);
 		bool TryGetClaimedFrontDefense(object producer, string item, out FrontDefenseObjective objective);
 		bool ReleaseFrontDefensePlacement(object producer, ProductionItem item) => false;

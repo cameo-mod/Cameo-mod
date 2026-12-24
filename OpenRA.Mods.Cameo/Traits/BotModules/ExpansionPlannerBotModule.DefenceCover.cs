@@ -40,6 +40,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		Actor coverSweepBest;
 		ImmutableHashSet<uint> coverOpen = ImmutableHashSet<uint>.Empty;
 		ImmutableHashSet<uint> coverSweepOpen = ImmutableHashSet<uint>.Empty;
+		bool coverOuterFirst;
+		int? lastPaidCoverLane;
+
+		int CoverLane(CPos home, CPos cell) => DefenseLanes.Bucket(cell.X - home.X, cell.Y - home.Y, 8);
+
+		int IBotFrontDefenseObjectiveProvider.UncoveredFor(string item, out uint asset)
+		{
+			asset = 0;
+			if (item == null || item != wantedFrontDefence || frontDefenceClaim != null || !MayOfferFrontObjective()
+				|| frontObjective is not FrontSite site || !FrontObjectiveLive(site) || FrontObjectiveCovered(site))
+				return 0;
+
+			asset = site.Asset.ActorID;
+			return Math.Max(1, coverOpen.Count);
+		}
+
 		int coverSweepPriority;
 		int coverGrantTick = int.MinValue;
 		int coverGrant;
@@ -226,6 +242,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			coverSweepOpen = coverSweepOpen.Add(gap.Actor.ActorID);
 			var priority = CoverPriority(gap.Cell);
+			if (coverOuterFirst && baseCenter is CPos home)
+			{
+				int? lane = gap.Cell == home ? null : CoverLane(home, gap.Cell);
+				priority = CoverCapacityCA.Priority(priority, !lane.HasValue || lane == lastPaidCoverLane, (gap.Cell - home).LengthSquared);
+			}
 			if (coverSweepBest == null || priority > coverSweepPriority)
 			{
 				coverSweepBest = gap.Actor;
@@ -243,6 +264,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					return;
 				}
 
+				coverOuterFirst = baseBuilders != null && baseBuilders.Any(b => b.IsTraitEnabled() && b.CoverCapOn);
 				coverSweep = new DefenseCoveragePlanner.CoverSweep(coverPlanner.CoverAssets, TeamCoverSnapshot(), true);
 				coverSweepBest = null;
 				coverSweepPriority = 0;

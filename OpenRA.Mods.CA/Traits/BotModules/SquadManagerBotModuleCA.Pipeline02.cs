@@ -91,7 +91,7 @@ namespace OpenRA.Mods.CA.Traits
 				poolValue += UnitValue(u.Actor);
 			}
 
-			armyPlan = ArmyPlanCA.Assign(armyPlanSquads, poolUnits, poolValue, Info.HarassCapPercent, HarassMinOn ? Info.HarassMinUnits : 1);
+			armyPlan = ArmyPlanCA.Assign(armyPlanSquads, poolUnits, poolValue, Info.HarassCapPercent, HarassMinOn ? Info.HarassMinUnits : 1, DropCommitted);
 			ArmyAttachParents();
 
 #if CAMEO_DEV_LOGGING
@@ -187,7 +187,7 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var u in unitsHangingAroundTheBase)
 				total += UnitValue(u.Actor);
 
-			long raid = 0;
+			long raid = DropCommitted;
 			var raiders = 0;
 			var counted = false;
 			foreach (var q in Squads)
@@ -214,6 +214,10 @@ namespace OpenRA.Mods.CA.Traits
 							break;
 						}
 			}
+
+			if (candidate != null && DropCommitted > 0 &&
+				raid + UnitValue(candidate) > ArmyPlanCA.HarassCap(WholeRaidArmy(candidate, out _), System.Math.Clamp(Info.HarassCapPercent, 0, 25)))
+				return false;
 
 			var candidateValue = candidate != null ? UnitValue(candidate) : 0;
 			// PRESSURE-01 (row pr_raid_package): the real package value, not candidate x minRaid.
@@ -255,6 +259,12 @@ namespace OpenRA.Mods.CA.Traits
 		static bool ArbiterIsCore(Actor victim) =>
 			victim.Info.HasTraitInfo<BaseBuildingInfo>() || (victim.Info.HasTraitInfo<BuildingInfo>() && victim.Info.HasTraitInfo<ProductionInfo>());
 
+		bool ArbiterArmedFriendly(Actor e, out bool armed)
+		{
+			armed = !e.IsDead && e.IsInWorld && e.Owner != null && !e.Info.HasTraitInfo<HuskInfo>() && e.Info.HasTraitInfo<AttackBaseInfo>();
+			return armed && (e.Owner == Player || Player.RelationshipWith(e.Owner) == PlayerRelationship.Ally);
+		}
+
 		/// <summary>
 		/// The armed enemies the bot sees around <paramref name="at"/> (the attack) and the armed own and allied actors there (the defence already there, static defences
 		/// included), worth by cost, within DefendAllyAttackerScanCells. Observation only: the enemies are what the bot sees.
@@ -265,10 +275,11 @@ namespace OpenRA.Mods.CA.Traits
 			defence = 0;
 			foreach (var e in World.FindActorsInCircle(at, WDist.FromCells(Info.DefendAllyAttackerScanCells)))
 			{
-				if (e.IsDead || !e.IsInWorld || e.Owner == null || e.Info.HasTraitInfo<HuskInfo>() || !e.Info.HasTraitInfo<AttackBaseInfo>())
+				var friendly = ArbiterArmedFriendly(e, out var armed);
+				if (!armed)
 					continue;
 
-				if (e.Owner == Player || Player.RelationshipWith(e.Owner) == PlayerRelationship.Ally)
+				if (friendly)
 					defence += UnitValue(e);
 				else if (IsPreferredObservedEnemyUnit(e))
 					attack += UnitValue(e);
@@ -283,6 +294,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		void ArbiterProtectOwn(Actor attacker, Actor protectTarget, Actor victim, SquadCA protectSq)
 		{
+#if CAMEO_DEV_LOGGING
+			using var smartSpan = OpenRA.Mods.CA.Traits.SmartCost.Span("defend_topup");
+#endif
 			var leases = BotUnitLeases.Of(Player);
 			var draftable = unitsHangingAroundTheBase.Where(u => !unitCannotBeOrdered(u.Actor) && IsDefenderDraftable(u, leases)).ToList();
 			// Q4b: the attack point is the attacker the bot SEES (protectTarget is null for a hidden one under fogged scans); a hidden attacker is answered around the victim.
@@ -316,6 +330,8 @@ namespace OpenRA.Mods.CA.Traits
 			var ownR1 = priority == DefendPriority.P0OwnBaseFalls;
 			NoteCoreAttack(victim, attack, defence);
 			long need = 0;
+			var margin = -1;
+			var learnedPct = -1;
 			long got = 0;
 			var fromPool = 0;
 			var fromSquads = 0;
@@ -330,16 +346,27 @@ namespace OpenRA.Mods.CA.Traits
 				fromPool++;
 			}
 
-			if (attack <= 0)
+			var realHit = victim != null && defendBuildingHit && DefendEnoughOn;
+			var topUp = realHit && core && defendHits.TopUp(victim.ActorID, World.WorldTick, Info.ProtectInterval,
+				attack > 0 && attack <= defence, draftable.Count > 0 && Info.ArbiterBlindDraftUnits > 0);
+			if (attack <= 0 || topUp)
 			{
-				if (!protectSq.IsValid)
+				if (topUp || !protectSq.IsValid)
 					foreach (var u in draftable.OrderBy(u => (u.Actor.CenterPosition - at).HorizontalLengthSquared).ThenBy(u => u.Actor.ActorID)
 						.Take(DefendArbiterCA.BlindDraft(draftable.Count, Info.ArbiterBlindDraftUnits)).ToList())
 						TakeFromPool(u);
 			}
 			else
 			{
-				need = DefendArbiterCA.Need(attack, defence, Info.ArbiterDefendMarginPercent);
+				if (attack > defence || !DefendEnoughOn)
+				{
+					margin = DefendMargin(realHit, out learnedPct);
+					need = DefendArbiterCA.Need(attack, defence, margin);
+				}
+
+				// ATTACK-NET-PUBLISH-01 part B2 / GUARD-FAR-ASSET-01: an asset that is not a yard, producer, refinery or harvester is answered from the pool only when the defence there plus the pool beats the attackers; else the pool stays whole.
+				need = AttackNetOwnNeed(victim, core, attack, defence, poolValue, need);
+
 				// Q4d: the pool inside the scan radius is already in `defence` (it is at the scene), so it joins the answer but covers none of `need`; the pick that covers the need
 				// comes from the pool outside the radius (nearest first), the same split as poolValue. Counting an in-radius unit twice stopped the pick short.
 				var outside = new List<UnitWposWrapper>();
@@ -398,6 +425,9 @@ namespace OpenRA.Mods.CA.Traits
 					}
 				}
 			}
+
+			AttackNetGatherStart(core, victim, at, protectSq, fromPool + fromSquads);
+			DefendEnoughRow(at, priority, attack, defence, learnedPct, margin, need, got, fromPool, fromSquads);
 
 #if CAMEO_DEV_LOGGING
 			if (DiagnosticWriter != null && fromPool + fromSquads > 0)
@@ -550,6 +580,10 @@ namespace OpenRA.Mods.CA.Traits
 			var min = AllInCA.JoinMinUnits(order.AllIn, teamLeadIsLeader && !order.GatherOnly && !order.Extending ? Info.TeamLeadLeaderMinUnits : Info.TeamLeadJoinMinUnits,
 				Info.TeamLeadAllInJoinMinUnits);
 			if (unitsHangingAroundTheBase.Count(TeamLeadJoinableRead) < min)
+				return false;
+
+			// ATTACK-NET-PUBLISH-01: the one gate of every wave that forms for an open order. The leader's group must pass the net-fight test; a smaller one stays in the pool and gathers.
+			if (!AttackNetJoin(order, World.WorldTick))
 				return false;
 
 			// TRICKLE-FIX-01 (sq_join_wave_min): the seat's own join floor is not enough on its own. The team's idle pool must pass the tier WAVE-MIN bars, so a follower's

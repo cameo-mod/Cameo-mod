@@ -18,7 +18,10 @@ namespace OpenRA.Mods.CA.Traits
 	public static class UpgradeServiceCA
 	{
 		/// <summary>One buildable item of a queue. Weight is the faction's UnitsToBuild weight, or -1 when the table does not list it. Since is the first tick the type was buildable (UpgradeCompletions.Since; 0 = unknown, all equal). TierUnlock (TECH-UPGRADE-01) = the rules say it unlocks something outside the upgrade queues.</summary>
-		public readonly record struct Candidate(string Name, int Cost, int Weight, int Since = 0, bool TierUnlock = false);
+		public readonly record struct Candidate(string Name, int Cost, int Weight, int Since = 0, bool TierUnlock = false)
+		{
+			public long? RoleValue { get; init; }
+		}
 
 		/// <summary>
 		/// Index of the item to start, or -1. Free items (cost 0, promotions) are always eligible. A paid item needs
@@ -36,7 +39,7 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				var free = c.Cost <= 0;
-				if (!free && paused)
+				if (!free && (paused || c.RoleValue == 0))
 					continue;
 
 				if (best < 0 || Better(c, items[best], tieSeed))
@@ -83,6 +86,14 @@ namespace OpenRA.Mods.CA.Traits
 
 		static bool Better(Candidate a, Candidate b, int tieSeed)
 		{
+			if (a.RoleValue.HasValue || b.RoleValue.HasValue)
+			{
+				if ((a.Cost <= 0) != (b.Cost <= 0))
+					return a.Cost <= 0;
+				if (a.RoleValue != b.RoleValue)
+					return a.RoleValue.GetValueOrDefault() > b.RoleValue.GetValueOrDefault();
+			}
+
 			// TECH-UPGRADE-01: the next tech level first
 			if (a.TierUnlock != b.TierUnlock)
 				return a.TierUnlock;

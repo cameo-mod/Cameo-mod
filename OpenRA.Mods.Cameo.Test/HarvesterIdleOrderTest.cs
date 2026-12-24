@@ -75,7 +75,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void OnlyAnOrderedHarvesterIsCountedAsMoved()
 		{
 			var module = Module();
-			const string Counted = "\tneedHarvs--;\n{0}\tharvestersCanAssign--;\n{0}\tusedHarvs.Add(harv);\n{0}}\n";
+			// HARV-INDICE-VALUE-01 (build 5 row 18): the value count (assigned) is raised in the same lease block, directly after the order.
+			const string Counted = "\tassigned++;\n{0}\tneedHarvs--;\n{0}\tharvestersCanAssign--;\n{0}\tusedHarvs.Add(harv);\n{0}}\n";
 			var deep = "\t\t\t\t\t\t\t\t";
 			var shallow = "\t\t\t\t\t\t\t";
 			Assert.That(module, Does.Contain("bot.QueueOrder(new Order(\"Harvest\", harv, Target.FromCell(world, tcell), false));\n" + deep + Counted.Replace("{0}", deep)),
@@ -84,6 +85,7 @@ namespace OpenRA.Mods.Cameo.Test
 				"the no-Mobile site counts inside the lease block");
 
 			// No other writer appeared: the two ordered sites, plus the parachute skip, which spends the scan budget but fills no need.
+			Assert.That(module.Split("assigned++;").Length - 1, Is.EqualTo(2));
 			Assert.That(module.Split("needHarvs--;").Length - 1, Is.EqualTo(2));
 			Assert.That(module.Split("harvestersCanAssign--;").Length - 1, Is.EqualTo(3));
 			Assert.That(module.Split("usedHarvs.Add(harv);").Length - 1, Is.EqualTo(3));

@@ -176,7 +176,7 @@ namespace OpenRA.Mods.CA.Traits
 				draftable = DefendOnePick(draftable, alarm, now);
 			else if (arbiter)
 			{
-				var need = DefendArbiterCA.AllyPoolNeed(alarm.AttackValue, Info.ArbiterDefendMarginPercent, teamLeadAliveSeats - 1);
+				var need = DefendArbiterCA.AllyPoolNeed(alarm.AttackValue, DefendMargin(), teamLeadAliveSeats - 1);
 				var attackerPos = attacker.CenterPosition;
 				var pick = DefendArbiterCA.PickNearest(
 					draftable.Select((u, i) => new DefendCandidate(i, UnitValue(u.Actor), (u.Actor.CenterPosition - attackerPos).HorizontalLengthSquared)), need);

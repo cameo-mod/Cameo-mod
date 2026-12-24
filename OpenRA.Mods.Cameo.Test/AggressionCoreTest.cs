@@ -317,7 +317,8 @@ namespace OpenRA.Mods.Cameo.Test
 			var text = GroundStates();
 			Assert.That(text, Does.Contain("protected static bool AggressionHolds(SquadCA owner) =>\n\t\t\towner.SquadManager.AggressionOn && "));
 			Assert.That(text, Does.Contain("if (ShouldFlee(owner) && !AggressionHolds(owner) && !owner.SquadManager.StalemateDefersRetreat(owner, \"attack_should_flee\"))"));
-			Assert.That(Count(text, "AggressionHolds(owner)"), Is.EqualTo(1));
+			// RUSH_RETREAT_01: the second use is RushLeaves in GuerrillaUnitsHitState, the same rule for the infantry rush squad (after ShouldFlee, before the breaker deferral).
+			Assert.That(Count(text, "AggressionHolds(owner)"), Is.EqualTo(2));
 		}
 
 		[Test]

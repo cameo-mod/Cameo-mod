@@ -115,6 +115,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		void DefendAllyTick(IBot bot)
 		{
+#if CAMEO_DEV_LOGGING
+			using var smartSpan = OpenRA.Mods.CA.Traits.SmartCost.Span("local_hit");
+#endif
 			if (!DefendAllyActive)
 				return;
 
@@ -170,7 +173,7 @@ namespace OpenRA.Mods.CA.Traits
 						continue;
 
 					allyHpNext[f.ActorID] = hp;
-					if (allyHp.TryGetValue(f.ActorID, out var last) && DefendAllyCA.Dropped(last, hp))
+					if (allyHp.TryGetValue(f.ActorID, out var last) && DefendAllyCA.Dropped(last, hp) && !AttackNetNoCall(f))
 						defendAllyAttacked.Add(f);
 				}
 			}
@@ -187,12 +190,21 @@ namespace OpenRA.Mods.CA.Traits
 			// Deterministic order, nearest-to-a-responder first would need another pass; actor id is stable and cheap.
 			defendAllyAttacked.Sort((a, b) => a.ActorID.CompareTo(b.ActorID));
 			var scan = WDist.FromCells(Info.DefendAllyAttackerScanCells);
+			var sized = LocalHitOn;
+			Actor blind = null;
 			foreach (var friendly in defendAllyAttacked)
 			{
 				defendAllyEnemies.Clear();
 				defendAllyEnemyActors.Clear();
+				long covered = 0;
+				if (sized)
+					localHitArmed.Clear();
 				foreach (var e in World.FindActorsInCircle(friendly.CenterPosition, scan))
 				{
+					// Use the arbiter's local armed-value test during this existing scan.
+					if (sized && ArbiterArmedFriendly(e, out _) && localHitArmed.Add(e.ActorID))
+						covered += UnitValue(e);
+
 					if (!IsPreferredObservedEnemyUnit(e) || !e.Info.HasTraitInfo<AttackBaseInfo>())
 						continue;
 
@@ -202,18 +214,26 @@ namespace OpenRA.Mods.CA.Traits
 
 				var pick = DefendAllyCA.NearestAttacker(friendly.CenterPosition, defendAllyEnemies, scan.Length);
 				if (pick < 0)
+				{
+					if (sized && blind == null && friendly.OccupiesSpace != null && (friendly.Owner == Player || friendly.CanBeViewedByPlayer(Player)))
+						blind = friendly;
 					continue;
+				}
 
-				if (DefendAllyRespond(bot, friendly, defendAllyEnemyActors[pick], radius, leases))
+				if (DefendAllyRespond(bot, friendly, defendAllyEnemyActors[pick], radius, leases, sized, covered))
 				{
 					defendAllyNextResponse = now + Math.Max(1, Info.DefendAllyCooldownTicks);
-					break;
+					return;
 				}
 			}
+
+			// A blind report never displaces a visible response or borrows a hidden actor.
+			if (blind != null && DefendAllyRespond(bot, blind, null, radius, leases, true, 0))
+				defendAllyNextResponse = now + Math.Max(1, Info.DefendAllyCooldownTicks);
 		}
 
 		// Draft the pool units and redirect the idle squads that are within `radius` of the attacked friendly. True when anyone answered.
-		bool DefendAllyRespond(IBot bot, Actor friendly, Actor attacker, int radius, IBotUnitLeases leases)
+		bool DefendAllyRespond(IBot bot, Actor friendly, Actor attacker, int radius, IBotUnitLeases leases, bool sized, long covered)
 		{
 			var responded = false;
 			var friendlyPos = friendly.CenterPosition;
@@ -230,10 +250,18 @@ namespace OpenRA.Mods.CA.Traits
 					.ToList();
 
 				var toDraft = DefendDraftLimit(draftable.Count, false, Info, utilityAxesProviders);
+				if (sized)
+				{
+					var limit = toDraft;
+					toDraft = LocalHitLimit(friendly, attacker, protectSq, draftable, limit, ref covered, out var attack);
+					toDraft = AttackNetGuardDraft(friendly, attacker, protectSq, attack, covered, draftable, toDraft);
+					LocalHitRow(attack, covered, limit, toDraft, attacker == null);
+				}
+
 				if (toDraft > 0)
 					protectSq ??= RegisterNewSquad(bot, SquadCAType.Protection, attacker);
 
-				if (toDraft > 0 || HasGuardReleaseScope(protectSq))
+				if (LocalHitDraftCA.Refresh(toDraft, attacker != null, HasGuardReleaseScope(protectSq)))
 					NoteGuardReleaseHit(protectSq, friendly, replace: false);
 				if (toDraft > 0)
 				{
@@ -245,7 +273,12 @@ namespace OpenRA.Mods.CA.Traits
 						DutyMapClaim(ArmyDuty.AllyDefend, DutyHold.NoSeq, false, draftable[i]);
 					}
 
-					if (protectSq.IsValid && !protectSq.IsTargetValid)
+					if (attacker == null)
+					{
+						protectionRally = friendly.Location;
+						protectionHoldUntilTick = World.WorldTick + Math.Max(1, Info.ProtectInterval);
+					}
+					else if (protectSq.IsValid && !protectSq.IsTargetValid)
 					{
 						// CONSOLIDATE-02 Q6 (sq_target_pick): the nearest armed attacker seen around the friendly, else the one that hit it (row off: the one that hit it).
 						var defenceTarget = ArmyTargetPickOn ? PickDefenceTarget(attacker, friendlyPos) : attacker;
@@ -259,6 +292,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			foreach (var s in Squads)
 			{
+				if (attacker == null)
+					break;
+
 				if (s == protectSq || !DefendAllyFreeSquad(s) || !DefendAllyCA.InRadius(s.CenterPosition, friendlyPos, radius))
 					continue;
 
@@ -281,7 +317,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (responded)
 			{
 				AIUtils.BotDebug("AI ({0}): DEFEND-ALLY {1} attacked near ({2}), responders sent at {3}", Player.ClientIndex,
-					friendly.Info.Name, friendly.Location, attacker.Info.Name);
+					friendly.Info.Name, friendly.Location, attacker?.Info.Name ?? "unseen");
 
 				// Claim the draft now, not at the next heartbeat (same reason as ProtectOwn).
 				ReconcileSquadLeases();

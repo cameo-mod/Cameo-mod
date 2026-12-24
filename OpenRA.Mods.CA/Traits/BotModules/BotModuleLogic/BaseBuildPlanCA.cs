@@ -102,6 +102,9 @@ namespace OpenRA.Mods.CA.Traits
 #endif
 		public int WorldTick;
 		public bool DefenceQueue;
+		public string ColonyOffer;
+		public bool ColonyStage(BaseBuildStage stage) =>
+			QueueSplit && DefenceQueue && ColonyOffer != null && stage == BaseBuildStage.S2ExpansionRefinery;
 
 		// A6: the bank after this sweep's orders (ProdBusyCA.SweepBank) and the tier ProductionCashReserve (-1 = unset = 0).
 		public int Bank;
@@ -211,6 +214,28 @@ namespace OpenRA.Mods.CA.Traits
 		// PROD-CAP-01 (row prod_cap_01): the bank above the reserve exceeds what the busy unit queues spend in the learned horizon (ProdCapCA.Short). False = off, as before.
 		public bool ProdCapShort;
 
+		// RICH-BANK-01 (row rich_bank_production_01): the production buildings a rich bank wants now, the one that spends the most first. Null = none, or the row off.
+		// RichSlot is true while S2 yields them in front of a further refinery: such a candidate is an S8 start in every test (reserve, votes, cycle, growth).
+		public IReadOnlyList<string> RichProducers;
+		public bool RichSlot;
+
+		// The part of RichProducers whose last building was lost. It stands first in that list. Null = none, always null without a standing or queued refinery.
+		public IReadOnlyList<string> LostProducers;
+
+		// RICH-BANK-BEFORE-TECH-01 (row rich_bank_before_tech_01): true = RichProducers are tried around the tech turn (BaseBuildPlanCA.RichFirst), false = in S2 and S8 only.
+		// RichLostOnly: only the lost ones (the core is under attack). RichTechTurn: two starts in a row, so the tech turn goes before the others.
+		// RichRefinery: the refinery that never yields to the others, or the plant it needs. Null = none is due.
+		public bool RichBeforeTech;
+		public bool RichLostOnly;
+		public bool RichTechTurn;
+		public string RichRefinery;
+		public bool RichRefineryIsPlant;
+
+		// RichOpen is true when only that row opened S8 this sweep: S8 keeps its normal place in the walk and offers those buildings alone. Neither flag holds anything back:
+		// such an offer takes no test from the sweep's budget, starts no cash hold and does not count as an offer of the ordinary cycle.
+		public bool RichOpen;
+		public bool RichOpens(BaseBuildStage stage) => RichOpen && stage == BaseBuildStage.S8ProductionCycle;
+
 		// OUTMATCH-01 (row outmatch_01): cash kept for units on top of the S9/S10 building reserve while the seat is behind its outmatch target. 0 = off, as before.
 		public int OutmatchReserve;
 		public int S8HoldMaxTicks;
@@ -285,6 +310,11 @@ namespace OpenRA.Mods.CA.Traits
 			HashSet<string> failed = null;
 			snapshot.TechTests = 0;
 
+			// RICH-BANK-BEFORE-TECH-01: every offer of RichFirst is an ordinary candidate. A refused one leaves the slot to the next on this same visit.
+			// A lost factory type also goes ahead of the MCV prerequisite: without its factory no MCV can be built.
+			if (RichFirst(snapshot, feasibility, refusals, RichTurn.Lost, tests, ref failed) is { } lostFirst)
+				return lostFirst;
+
 			// MCV-NEEDS-EARLY-01: what S2 offers first (the refinery of a reached, unserved field, or its power plant), then the MCV's missing prerequisite, go ahead of the tech turn.
 			// A refusal falls through on the same visit. A refused plant is not marked as failed: S1 is not under the first-service limit and may still start it.
 			for (var i = 0; snapshot.McvNeed != null && i < 2; i++)
@@ -307,6 +337,9 @@ namespace OpenRA.Mods.CA.Traits
 				if (i != 0 || !snapshot.McvNeedAheadIsPlant)
 					(failed ??= new HashSet<string>(StringComparer.Ordinal)).Add(need.Name);
 			}
+
+			if (RichFirst(snapshot, feasibility, refusals, RichTurn.BeforeTech, tests, ref failed) is { } richAhead)
+				return richAhead;
 
 			if (snapshot.TechOffers != null)
 			{
@@ -376,6 +409,10 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
+			// The tech turn was due and nothing of it could start: the slot is not kept for it.
+			if (RichFirst(snapshot, feasibility, refusals, RichTurn.AfterTech, tests, ref failed) is { } richBehind)
+				return richBehind;
+
 			if (tests >= MaxFeasibilityTests)
 				return new BaseBuildPick(null, BaseBuildStage.None, null, tests);
 
@@ -389,7 +426,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (refusals != null)
 					BuildingPickArbiter.NoteClosed(refusals, stage, snapshot, cycleOffered);
 
-				if (!QueueStageSplit.Allowed(stage, snapshot.QueueSplit, snapshot.DefenceQueue, snapshot.DefenceFirstCopies))
+				if (!snapshot.ColonyStage(stage) && !QueueStageSplit.Allowed(stage, snapshot.QueueSplit, snapshot.DefenceQueue, snapshot.DefenceFirstCopies))
 					continue;
 
 				if (stage == BaseBuildStage.S10Fractions && S8CashHoldActive(snapshot))
@@ -398,16 +435,19 @@ namespace OpenRA.Mods.CA.Traits
 				if (EconHolds(stage, snapshot))
 					continue;
 
-				if (!BaseBuildTiersCA.Open(stage, snapshot.TierLine, snapshot.Bank, snapshot.LowCashCut, snapshot.SustainedActive, snapshot.DefenceThreatSeen, BaseBuildTiersCA.CycleHolds(cycleOffered, snapshot.S8RejectedFallthrough), snapshot.ProdCapShort))
+				if (!snapshot.RichOpens(stage) && !BaseBuildTiersCA.Open(stage, snapshot.TierLine, snapshot.Bank, snapshot.LowCashCut, snapshot.SustainedActive, snapshot.DefenceThreatSeen, BaseBuildTiersCA.CycleHolds(cycleOffered, snapshot.S8RejectedFallthrough), snapshot.ProdCapShort))
 					continue;
 
 				NoteCoreOnce(snapshot, stage);
 				if (refusals != null)
 					BuildingPickArbiter.NoteFiltered(refusals, stage, snapshot);
 
-				foreach (var candidate in StageCandidates(stage, snapshot, rng))
+				foreach (var offered in StageCandidates(stage, snapshot, rng))
 				{
+					var candidate = snapshot.RichSlot ? offered with { Stage = BaseBuildStage.S8ProductionCycle } : offered;
 					cycleOffered |= stage == BaseBuildStage.S8ProductionCycle && candidate.Name != null;
+					var rich = snapshot.RichSlot || snapshot.RichOpens(stage);
+					cycleOffered &= !rich;
 					NoteS8Offer(snapshot, stage, candidate);
 
 					// A type that already failed A this sweep fails again (the state is the same, the reserve only grows with the stage): no second test.
@@ -427,13 +467,15 @@ namespace OpenRA.Mods.CA.Traits
 					}
 
 					// One test = A1-A6 and, only when those pass, the A7 claim (the single step allowed to hold state).
-					tests++;
+					if (!rich)
+						tests++;
+
 					var feasible = feasibility.Feasible(candidate, out var admitted) && admitted != null;
 					if (feasible && feasibility.TryClaim(candidate, admitted))
 						return new BaseBuildPick(admitted, candidate.Stage, candidate.Name, tests);
 
 					// S8-CASH-HOLD: the first S8 factory that failed only the cash test, while the row is armed, owns the hold (reason s8_cash_hold in the DEV rows).
-					var cashHold = !feasible && stage == BaseBuildStage.S8ProductionCycle && snapshot.S8CashHold && snapshot.S8CashBlocked == null
+					var cashHold = !feasible && !rich && stage == BaseBuildStage.S8ProductionCycle && snapshot.S8CashHold && snapshot.S8CashBlocked == null
 						&& !snapshot.DefenceQueue && feasibility.CashOnlyBlocked(candidate, snapshot.S8HoldMinBankPercent);
 					if (cashHold)
 						snapshot.S8CashBlocked = candidate.Name;
@@ -455,6 +497,66 @@ namespace OpenRA.Mods.CA.Traits
 			}
 
 			return new BaseBuildPick(null, BaseBuildStage.None, null, tests);
+		}
+
+		enum RichTurn { Lost, BeforeTech, AfterTech }
+
+		/// <summary>
+		/// RICH-BANK-BEFORE-TECH-01: the one place that tries the wanted production buildings before (or, on the tech turn's slot, right behind) the tech turn. Each goes through its stage
+		/// caps, A1-A6 and the A7 claim as an S8 start. Like the S2 slot of RICH-BANK-01 it takes no test from the sweep's budget; a refused type is not tested again this sweep.
+		/// </summary>
+		static BaseBuildPick? RichFirst(BaseBuildSnapshot s, IBaseBuildFeasibility feasibility, List<BuildingRefusal> refusals, RichTurn turn, int tests, ref HashSet<string> failed)
+		{
+			if (!s.RichBeforeTech || s.RichProducers == null)
+				return null;
+
+			foreach (var candidate in RichFirstCandidates(s, turn))
+			{
+				if (failed != null && failed.Contains(candidate.Name))
+					continue;
+
+				if (!feasibility.StageAdmits(candidate))
+				{
+					OfferRejected(s, candidate, "stage_not_admitted");
+					BuildingPickArbiter.Refuse(refusals, s, candidate, BuildingReason.StageCap);
+					continue;
+				}
+
+				var ok = feasibility.Feasible(candidate, out var start) && start != null;
+				if (ok && feasibility.TryClaim(candidate, start))
+				{
+					s.TechHold ??= "rich_first";
+					return new BaseBuildPick(start, candidate.Stage, candidate.Name, tests);
+				}
+
+				OfferRejected(s, candidate, ok ? "claim_refused" : "infeasible");
+				BuildingPickArbiter.Refuse(refusals, s, candidate, ok ? BuildingReason.ClaimRefused : BuildingReason.Infeasible);
+
+				// As with McvNeedAhead: a plant refused in the refinery's place stays open for S1.
+				if (candidate.Stage != BaseBuildStage.S2ExpansionRefinery || !s.RichRefineryIsPlant)
+					(failed ??= new HashSet<string>(StringComparer.Ordinal)).Add(candidate.Name);
+			}
+
+			return null;
+		}
+
+		// The lost types behind needed power. Then needed power, the refinery that never yields and the wanted types, which on the tech turn's slot come behind it.
+		static IEnumerable<BaseBuildCandidate> RichFirstCandidates(BaseBuildSnapshot s, RichTurn turn)
+		{
+			if (turn == RichTurn.Lost ? s.LostProducers == null : s.RichLostOnly)
+				yield break;
+
+			if (turn != RichTurn.AfterTech)
+				foreach (var plant in PowerCandidates(s))
+					yield return plant;
+
+			if (turn == RichTurn.BeforeTech && s.RichRefinery != null)
+				yield return new BaseBuildCandidate(s.RichRefinery, BaseBuildStage.S2ExpansionRefinery);
+
+			var names = turn == RichTurn.Lost ? s.LostProducers : s.RichTechTurn == (turn == RichTurn.AfterTech) ? s.RichProducers : null;
+			if (names != null)
+				foreach (var name in names)
+					yield return new BaseBuildCandidate(name, BaseBuildStage.S8ProductionCycle);
 		}
 
 		/// <summary>PROD-FIX-01 (row econ_state_01): S8 (production cycle) and S10 (fractions: production, tech, superweapon) start only in the Surplus economy state.</summary>

@@ -37,6 +37,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		public HashSet<Actor> WaitingUnits = new HashSet<Actor>();
 		public HashSet<Actor> RearmingUnits = new HashSet<Actor>();
 
+		internal BaitChase02 BaitChase;
 		public SquadCAType Type;
 		internal HitRaidMemory02 HitAndRun02Memory;
 

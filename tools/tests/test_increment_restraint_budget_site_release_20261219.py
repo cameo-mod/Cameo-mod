@@ -18,7 +18,7 @@ class RestraintBudgetTests(unittest.TestCase):
     def test_reviewed_catalogue_covers_every_group(self):
         _, groups, _ = switches.load_spec(switches.SPEC)
         classes = switches.load_effect_classes(switches.SPEC, groups)
-        self.assertEqual(Counter(classes.values()), {"restraint": 122, "capability": 133, "neutral": 76})
+        self.assertEqual(Counter(classes.values()), {"restraint": 152, "capability": 144, "neutral": 79})
         self.assertEqual(classes["strict_transport_orders"], "restraint")
         self.assertEqual(groups["strict_transport_orders"], {"BotUnitLeaseRegistry": {"StrictTransportOrders": "true"}})
         self.assertNotIn("team_threat_board", classes)

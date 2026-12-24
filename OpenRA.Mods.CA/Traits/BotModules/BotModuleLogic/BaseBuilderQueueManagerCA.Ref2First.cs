@@ -91,6 +91,17 @@ namespace OpenRA.Mods.CA.Traits
 				return false;
 			}
 
+			// Row ref2_stand_clock (b): DueSince restarts once, when refinery 1 first stands, so the outer bound counts from the refinery and not from an earlier due. Sampled like the stall clock.
+			if (sampleStall && baseBuilder.Ref2StandClockArmed && !baseBuilder.Ref2StandSeen && AIUtils.CountActorByCommonName(baseBuilder.RefineryBuildings) > 0)
+			{
+				baseBuilder.Ref2StandSeen = true;
+				if (baseBuilder.Ref2DueSince >= 0)
+				{
+					baseBuilder.Ref2DueSince = now;
+					Ref2Observed("stand_restart", "refinery_stood|due_since_" + now, count);
+				}
+			}
+
 			if (Ref2First.BoundExpired(baseBuilder.Ref2DueSince, now, b.Ref2FirstBoundTicks))
 			{
 				baseBuilder.Ref2Finished = true;
@@ -137,7 +148,33 @@ namespace OpenRA.Mods.CA.Traits
 					baseBuilder.RefineryGateFactoryPlacementFailed, now, baseBuilder.RefineryGateFirstStoodTick, b.RefineryFactoryWaitTicks);
 				var startable = Ref2First.Startable(due, factoryBuildable, factoryOwnedOrQueued, factoryWaitReleased);
 				baseBuilder.Ref2StartableSince = Ref2First.StartableSince(baseBuilder.Ref2StartableSince, startable, now);
-				if (Ref2First.StallExpired(baseBuilder.Ref2StartableSince, now, b.Ref2StallTicks))
+				if (baseBuilder.Ref2StandClockArmed)
+				{
+					var standing = AIUtils.CountActorByCommonName(baseBuilder.RefineryBuildings);
+					var queueFree = refinery != null && Ref2FreeQueueFor(refinery.Name);
+					var verdict = Ref2First.StallCountVerdict(due, standing > 0, startable, queueFree);
+					baseBuilder.Ref2StallCounted = Ref2First.StallCountCredit(baseBuilder.Ref2StallCounted, baseBuilder.Ref2StallLastTick, baseBuilder.Ref2StallLastCounting, now);
+					baseBuilder.Ref2StallLastTick = now;
+					baseBuilder.Ref2StallLastCounting = verdict == Ref2First.CountingVerdict;
+					if (Ref2First.CountedStallExpired(baseBuilder.Ref2StallCounted, b.Ref2StallTicks))
+					{
+						baseBuilder.Ref2Finished = true;
+
+						// DEV only (the argument is compiled out with the call): the counted ticks and the release reason.
+						Ref2Observed("stall_released",
+							$"counted_{baseBuilder.Ref2StallCounted}|reason_counted|due_since_{baseBuilder.Ref2DueSince}|standing_{standing}|queued_{count - standing}",
+							count);
+						return false;
+					}
+
+					if (verdict != baseBuilder.Ref2StallVerdict)
+					{
+						baseBuilder.Ref2StallVerdict = verdict;
+						Ref2Observed(verdict == Ref2First.CountingVerdict ? "stall_counting" : "stall_paused", verdict + "|counted_" + baseBuilder.Ref2StallCounted, count);
+					}
+				}
+
+				if (!baseBuilder.Ref2StandClockArmed && Ref2First.StallExpired(baseBuilder.Ref2StartableSince, now, b.Ref2StallTicks))
 				{
 					baseBuilder.Ref2Finished = true;
 
@@ -159,6 +196,38 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			foreach (var o in PickObservers)
 				o.Ref2Verdict(player, world.WorldTick, verdict, detail, refineries, Category);
+		}
+
+		// Row ref2_stand_clock: the refinery can start now when a queue of a category in Info.BuildingQueues can build it and holds nothing queued. AllQueued is the queue's contents, a Ready building
+		// included; AllItems is the catalogue of what the queue can ever produce and would never be empty. A queue that cannot build the refinery does not count (a disabled queue has no BuildableItems).
+		// Defence is not a building category. Loops only: the sampler path runs this.
+		bool Ref2FreeQueueFor(string name)
+		{
+			foreach (var category in baseBuilder.Info.BuildingQueues)
+				foreach (var queue in AIUtils.FindQueues(player, category))
+				{
+					var canBuild = false;
+					foreach (var item in queue.BuildableItems())
+					{
+						if (item.Name == name)
+						{
+							canBuild = true;
+							break;
+						}
+					}
+
+					var empty = true;
+					foreach (var queued in queue.AllQueued())
+					{
+						empty = false;
+						break;
+					}
+
+					if (canBuild && empty)
+						return true;
+				}
+
+			return false;
 		}
 
 		string Ref2Personality()
@@ -225,6 +294,14 @@ namespace OpenRA.Mods.CA.Traits
 		// Row ref2_floor: a due ref2 passes the economy gate's interval wait (the first-war-factory wait and the first-copy yield are untouched; the yield applies from the third refinery on).
 		bool Ref2OutranksInterval(IEnumerable<ActorInfo> buildableThings, int refineryCount)
 		{
+			// Row ref2_stand_clock (R2): while the stand clock is on, ref2_floor's interval bypass follows a radar or 2nd production hold, so a hold never waits for a refinery that the interval wait blocks.
+			// Only when the floor row is off or ablated; the original guard below decides otherwise, as before. With the switch off this block is skipped.
+			if (baseBuilder.Ref2StandClockArmed && !baseBuilder.Ref2FloorArmed && (baseBuilder.Ref2RadarArmed || baseBuilder.Ref2Prod2Armed))
+			{
+				var holdNames = new HashSet<string>(buildableThings.Select(a => a.Name));
+				return Ref2First.OutranksIntervalWait(Ref2Due(holdNames.Contains), refineryCount);
+			}
+
 			if (!baseBuilder.Ref2FloorArmed)
 				return false;
 

@@ -320,7 +320,13 @@ namespace OpenRA.Mods.CA.Traits
 			else
 				searchCost = RaidRoute.ExploredOnlyCost(Explored, PathGraph.PathCostForInvalidPath);
 
+#if CAMEO_DEV_LOGGING
+			var routeStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 			var path = raidPathFinder.FindPathToTargetCells(lead, lead.Location, new[] { target }, BlockedByActor.None, searchCost);
+#if CAMEO_DEV_LOGGING
+			OpenRA.Mods.CA.Traits.SafeRouteCA.RecordSince(Player, "raid", routeStart);
+#endif
 			if (path == null || path.Count == 0)
 			{
 				plan.Hold = "no explored lane";

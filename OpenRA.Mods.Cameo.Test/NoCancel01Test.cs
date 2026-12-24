@@ -144,7 +144,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var qm = Source(Dir + "BaseBuilderQueueManagerCA.cs");
 			var partial = Source(Dir + "BaseBuilderQueueManagerCA.RefineryReady.cs");
 
-			Assert.That(partial, Does.Contain("if (NoSpaceBanOn)\n\t\t\t\tnoSpaceBan[currentBuilding.Item] = (world.WorldTick + baseBuilder.Info.NoSpaceBanTicks,"), "the cancel sets the ban");
+			Assert.That(partial, Does.Contain("if (NoSpaceBanOn)\n\t\t\t\tnoSpaceBan[currentBuilding.Item] = (world.WorldTick + (retryBanTicks ?? baseBuilder.Info.NoSpaceBanTicks),"), "the cancel sets the ban");
 			Assert.That(qm, Does.Contain("if (baseBuilder.Info.RefineryTypes.Contains(actor.Name) && NoSpaceBanned(actor.Name))"), "the pick reads the ban");
 		}
 	}

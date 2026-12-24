@@ -60,6 +60,17 @@ namespace OpenRA.Mods.CA.Traits
 	public readonly record struct BotProtectionRequest(CPos Location, int Value, int ExpiresTick,
 		BotClaimEpisode Episode = default);
 
+	/// <summary>Reports a live protection squad assignment for the exact yard escort request.</summary>
+	public interface IBotYardEscortStatus
+	{
+		bool YardEscortAccepted(BotProtectionRequest request);
+	}
+
+	public static class YardEscortChannel
+	{
+		public const string Provider = "yard_site_safe_01b";
+	}
+
 	/// <summary>Published by modules that need a guard somewhere (expansion MCVs, outposts); read by the squad manager.</summary>
 	public interface IBotProtectionRequestProvider
 	{

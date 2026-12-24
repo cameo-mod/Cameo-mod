@@ -75,6 +75,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			public EnemyArmyEstimateCore Core;
 			public int SeenNowValue;
+
+			// ESTIMATE_EMPTY_NOT_ZERO_01: the own walk of Observe ran for this enemy in the open pass (EstimatePassBegin sets it, EstimatePublish takes it).
+			public bool Walked;
+
+			// ESTIMATE_FROM_TEAM_01: the last pass of this enemy was fed from the team table (EstimateFromTeam), and the records the core holds as placed while it is:
+			// the feed's own "known to the table". Null until the board first serves this enemy.
+			public bool TeamFed;
+			public Dictionary<uint, ObservedActor> TeamHeld;
 			public int LastCombatSightTick = -1;
 			public int CoreSeenTick = -1;
 			public int LastAdvanceTick;
@@ -173,6 +181,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				estimates[enemy] = state = new EstimateState { Core = new EnemyArmyEstimateCore(), CreatedTick = viewer.World.WorldTick };
 
 			state.SeenNowValue = 0;
+			state.Walked = true;
+			state.TeamFed = false;
 
 			// E1 F2: a kill of a unit the core holds as Unlocated is settled first (same-pass precedence: kill, seen dying, owner change, timeout).
 			if (killed.Count > 0)
@@ -326,7 +336,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			var known = state.Core.IsUnlocated(id)
-				|| (!state.Moved.Contains(id) && tables.TryGetValue(owner, out var table) && table.TryGetValue(id, out var record) && EstimateUnit(record));
+				|| (!state.Moved.Contains(id) && EstimatePlaced(owner, state, id, out var record) && EstimateUnit(record));
 			if (!known)
 				return;
 
@@ -342,7 +352,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		void OnActorRemoved(Actor actor)
 		{
 			var owner = actor.Owner;
-			if (owner == null || owner == viewer || !tables.TryGetValue(owner, out var table))
+			if (owner == null || owner == viewer || !estimates.TryGetValue(owner, out var state))
 				return;
 
 			var id = actor.ActorID;
@@ -351,8 +361,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (killed.ContainsKey(id))
 				return;
 
-			var known = (table.TryGetValue(id, out var record) && EstimateUnit(record))
-				|| (estimates.TryGetValue(owner, out var state) && state.Core.IsUnlocated(id));
+			var known = (EstimatePlaced(owner, state, id, out var record) && EstimateUnit(record))
+				|| state.Core.IsUnlocated(id);
 			if (!known)
 				return;
 
@@ -393,7 +403,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					other.Core.OwnerChanged(id);
 					changed = true;
 				}
-				else if (!other.Moved.Contains(id) && tables.TryGetValue(pair.Key, out var table) && table.TryGetValue(id, out var held) && EstimateUnit(held))
+				else if (!other.Moved.Contains(id) && EstimatePlaced(pair.Key, other, id, out var held) && EstimateUnit(held))
 				{
 					other.Moved.Add(id);
 					other.Core.OwnerChanged(id);
@@ -420,6 +430,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		internal void AdvanceEstimate(OpenRA.Player enemy, int tick, in EstimateOwnInputs own)
 		{
+			EstimateExpect(enemy);
 			if (!EstimateOn || !estimates.TryGetValue(enemy, out var state))
 				return;
 
@@ -432,7 +443,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// E1-b: the centre of the remembered base buildings is the enemy's base point of the published frame (sums as long).
 			long baseX = 0, baseY = 0;
 			var baseCount = 0;
-			foreach (var record in Table(enemy).Values)
+			foreach (var record in (state.TeamFed ? state.TeamHeld : Table(enemy)).Values)
 			{
 				if (record.Building)
 				{
@@ -526,7 +537,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			estimateScratch.Clear();
 			foreach (var pair in goneInView)
-				if (tick - pair.Value.Tick > memoryTicks && !(tables.TryGetValue(pair.Value.Owner, out var held) && held.ContainsKey(pair.Key)))
+				if (tick - pair.Value.Tick > memoryTicks && !EstimateHolds(pair.Value.Owner, pair.Key))
 				{
 					estimateScratch.Add(pair.Key);
 				}
@@ -543,7 +554,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			estimateScratch.Clear();
 			foreach (var note in killed)
-				if (tick - note.Value.Tick > memoryTicks && !(tables.TryGetValue(note.Value.Owner, out var held) && held.ContainsKey(note.Key)))
+				if (tick - note.Value.Tick > memoryTicks && !EstimateHolds(note.Value.Owner, note.Key))
 				{
 					estimateScratch.Add(note.Key);
 				}

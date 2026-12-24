@@ -160,6 +160,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (harvesterByValue)
 				over = HarvesterValueMet();
 
+			// MCV-ONLY-FACTORY-01: the slot a held expansion MCV leaves is for armed vehicles, so no harvester above the learned value norm meanwhile (below the norm nothing changes).
+			if (harvesterByValue)
+				over |= McvOnlyFactoryCA.HarvesterWaits(McvOnlyFactoryHolding, harvesterValue.Live, harvesterQueuedValue, harvesterValue.Norm);
+
 			HarvesterObserved(HarvesterPlan.SiteCap, harvesterCap, HarvesterPlan.CapVerdict(over));
 			return over;
 		}
@@ -184,8 +188,15 @@ namespace OpenRA.Mods.CA.Traits
 		void TryServeHarvesterTarget(IBot bot)
 		{
 			var now = world.WorldTick;
-			if (harvesterServeTick >= 0 && now - harvesterServeTick < 25)
+			if (harvesterServeTick == now)
 				return;
+
+			var supplyChanged = HarvRequestEventOn && CheckHarvSupply();
+			if (!supplyChanged && harvesterServeTick >= 0 && now - harvesterServeTick < 25)
+				return;
+
+			if (supplyChanged && harvesterCountTick != now)
+				harvesterCountTick = -1;
 
 			harvesterServeTick = now;
 			ServeHarvesterTarget(bot, false);
@@ -220,12 +231,26 @@ namespace OpenRA.Mods.CA.Traits
 			ProductionQueue best = null;
 			ActorInfo bestItem = null;
 			long queuedRest = 0; // HARV-FIRST-MONEY-01: what the items in the own queues still cost (the engine pays progressively)
+			var parallel = HarvRequestEventOn;
+			if (parallel)
+			{
+				harvSlotOffers.Clear();
+				if (!early)
+					harvSlotWatch.Clear();
+			}
 			foreach (var pair in AIUtils.SharedQueues(world))
 			{
 				var queue = pair.Trait;
 				if (pair.Actor.Owner == player)
 					foreach (var queued in queue.AllQueued())
 						queuedRest += Math.Max(0, queued.RemainingCost);
+
+				if (parallel)
+				{
+					if (pair.Actor.Owner == player && queue.Enabled)
+						CollectHarvSupply(queue, types, early);
+					continue;
+				}
 
 				if (pair.Actor.Owner != player || (early && !HarvTopUpFree(queue)))
 					continue;
@@ -235,11 +260,21 @@ namespace OpenRA.Mods.CA.Traits
 
 				var item = queue.BuildableItems().Where(b => types.Contains(b.Name))
 					.OrderBy(b => Cost(queue, b)).ThenBy(b => b.Name, StringComparer.Ordinal).FirstOrDefault();
+#if CAMEO_DEV_LOGGING
+				if (item != null)
+					SpendShadow.For(player)?.NoteHarvesterPrice(queue, Cost(queue, item));
+#endif
 				if (item != null && (best == null || Cost(queue, item) < Cost(best, bestItem)))
 				{
 					best = queue;
 					bestItem = item;
 				}
+			}
+
+			if (parallel)
+			{
+				StartHarvSupply(bot, early, queuedRest);
+				return;
 			}
 
 			if (best == null && !early)
@@ -257,6 +292,9 @@ namespace OpenRA.Mods.CA.Traits
 			AIUtils.BotDebug("AI: {0} decided to build {1}: harvesters {2}+{3} below target {4} (hv_harvester_target).", player, bestItem.Name,
 				harvestersLive, harvestersQueued, harvesterTarget);
 			bot.QueueOrder(Order.StartProduction(best.Actor, bestItem.Name, 1));
+#if CAMEO_DEV_LOGGING
+			SpendShadow.For(player)?.Started(this, "unit_builder", "harvester_target", best, bestItem, Cost(best, bestItem), SpendLanes.Units, SpendLane.Income);
+#endif
 			NotifyStarted(bestItem.Name, best.Info.Type); // counts it in harvestersQueued (HarvesterStarted)
 			HarvValueRow("started", bestItem.Name);
 			if (HarvPaygoOn || McvPaygoOn)

@@ -79,7 +79,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheCallSiteUsesTheSharedClockAndFailsOpen()
 		{
 			var q = Queue();
-			Assert.That(q, Does.Contain("if (supportCell == null && DefenceReadyHoldWanted(actorInfo, currentBuilding.Item)\n\t\t\t\t\t\t&& ReadyWatchdogOn && !BaseFix02CA.HoldExpired(true, world.WorldTick, world.WorldTick - ReadyHeldTicks(queue, currentBuilding.Item), baseBuilder.Info.ReadyWatchdogTicks))"),
+			Assert.That(q, Does.Contain("if (supportCell == null && DefenceReadyHoldWanted(actorInfo, currentBuilding.Item) && !colonyLink\n\t\t\t\t\t\t&& ReadyWatchdogOn && !BaseFix02CA.HoldExpired(true, world.WorldTick, world.WorldTick - ReadyHeldTicks(queue, currentBuilding.Item), baseBuilder.Info.ReadyWatchdogTicks))"),
 				"the bounded support-turret pattern, ReadyHeldTicks touched only after a wanted hold");
 			Assert.That(q, Does.Contain("BotQueueTransitionKind.Held, BotQueueTransitionReason.DefenceReadyHold);"));
 			Assert.That(q, Does.Not.Contain("!(ReadyWatchdogOn && BaseFix02CA.HoldExpired(true, world.WorldTick, world.WorldTick - ReadyHeldTicks(queue, currentBuilding.Item), baseBuilder.Info.ReadyWatchdogTicks)))\n\t\t\t\t\t\t{\n\t\t\t\t\t\t\tEmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, type,\n\t\t\t\t\t\t\t\tBotQueueTransitionKind.Held, BotQueueTransitionReason.DefenceReadyHold"));

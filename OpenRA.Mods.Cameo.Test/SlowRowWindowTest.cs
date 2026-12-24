@@ -19,6 +19,21 @@ namespace OpenRA.Mods.Cameo.Test
 	[TestFixture]
 	public sealed class SlowRowWindowTest
 	{
+		// M5D-LOG-ROOM-01: the close rule of the plan row asks for every bot call of 5 ms or more. The build 4 3v4 had at most 16 logged per bot and window.
+		[Test]
+		public void CallsAtTheFiveMillisecondLineHaveRoomApartFromSmallerOnes()
+		{
+			Assert.That(SlowRowWindow.BigUs, Is.EqualTo(5000));
+			var w = new SlowRowWindow();
+			for (var i = 0; i < 100; i++)
+				w.Admit(20, 4999);
+
+			for (var i = 0; i < 60; i++)
+				Assert.That(w.Admit(21, 5000), Is.True, "5 ms row " + i);
+
+			Assert.That(w.Dropped, Is.EqualTo(100 - SlowRowWindow.SmallCap), "only smaller rows were dropped");
+		}
+
 		[Test]
 		public void TheSeventeenthSmallRowInAWindowIsDropped()
 		{
@@ -38,12 +53,12 @@ namespace OpenRA.Mods.Cameo.Test
 			for (var i = 0; i < SlowRowWindow.SmallCap + 5; i++)
 				w.Admit(10, 2500);
 
-			Assert.That(w.Admit(11, SlowRowWindow.BigUs), Is.True, "a 10 ms row is admitted although the small budget is used up");
+			Assert.That(w.Admit(11, SlowRowWindow.BigUs), Is.True, "a 5 ms row is admitted although the small budget is used up");
 			for (var i = 1; i < SlowRowWindow.BigCap; i++)
 				Assert.That(w.Admit(12, 50000), Is.True, "big row " + i);
 
-			Assert.That(w.Admit(13, 50000), Is.False, "the 17th big row");
-			Assert.That(w.Admit(13, SlowRowWindow.BigUs - 1), Is.False, "9.999 ms is still a small row, and the small budget is used up");
+			Assert.That(w.Admit(13, 50000), Is.False, "one big row over the budget");
+			Assert.That(w.Admit(13, SlowRowWindow.BigUs - 1), Is.False, "4.999 ms is still a small row, and the small budget is used up");
 		}
 
 		[Test]

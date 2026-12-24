@@ -68,6 +68,24 @@ namespace OpenRA.Mods.CA.Traits
 
 		int nextObservation;
 		bool fogOnly;
+		IReadOnlyDictionary<string, int> counterMixEnemyValue;
+		readonly Dictionary<string, long> counterMixScoreCache = new(StringComparer.Ordinal);
+		CounterMixObservation agedCounterMix;
+		int agedCounterMixRevision;
+		public CounterMixObservation AgedCounterMix => agedCounterMix;
+
+		public bool CounterMixSeenAir { get; private set; }
+		public int CounterMixSampleTick { get; private set; } = -1;
+		public int CounterMixOldestSeen { get; private set; } = -1;
+		public int CounterMixNewestSeen { get; private set; } = -1;
+		int counterMixMemoryTicks;
+
+		public IReadOnlyDictionary<string, int> CounterMixEnemyValue => counterMixEnemyValue;
+
+		public bool CounterMixFresh(int now) => counterMixEnemyValue is { Count: > 0 }
+			&& CounterMixNewestSeen >= 0 && CounterMixNewestSeen <= now
+			&& (agedCounterMix != null ? (long)now - CounterMixNewestSeen < counterMixMemoryTicks
+				: CounterMixOldestSeen >= 0 && (long)now - CounterMixOldestSeen <= counterMixMemoryTicks);
 
 		public int AdaptiveSelections;
 		public int TotalSelections;
@@ -137,7 +155,8 @@ namespace OpenRA.Mods.CA.Traits
 		/// UNIT-ALL-01: the same sampling and smoothing, but ONLY from the provider's observed memory (fog-honest). No provider, or one that has nothing yet, leaves the memory
 		/// as it is: the omniscient world scan is never used, so the counter term of the unit roll cannot read what the bot has not seen.
 		/// </summary>
-		public void ObserveFogOnly(int interval, IBotEnemyCompositionProvider provider)
+		public void ObserveFogOnly(int interval, IBotEnemyCompositionProvider provider, bool counterMix = false,
+			bool perSightingAge = false, IBotLearnedKnobs rollKnobs = null)
 		{
 			// the first fog-only call drops whatever an earlier omniscient sample left in the memory (the roll switching on mid-game)
 			if (!fogOnly)
@@ -150,7 +169,52 @@ namespace OpenRA.Mods.CA.Traits
 			if (provider == null || !BotPeriod.CarryDue(ref nextObservation, world.WorldTick, interval))
 				return;
 
-			if (provider.TryGetEnemyComposition(out var sample))
+#if CAMEO_DEV_LOGGING
+			using var smartSpan = OpenRA.Mods.CA.Traits.SmartCost.Span("counter_sample");
+#endif
+			if (counterMix)
+			{
+				counterMixScoreCache.Clear();
+				counterMixEnemyValue = null;
+				CounterMixSeenAir = false;
+				CounterMixSampleTick = world.WorldTick;
+				CounterMixOldestSeen = CounterMixNewestSeen = -1;
+				agedCounterMix = null;
+				if (perSightingAge)
+				{
+					var memory = RefineryLearn.Resolve(rollKnobs, "ub.counter_mix_memory_ticks", CounterMixCA.PriorMemoryTicks,
+						CounterMixCA.MinMemoryTicks, CounterMixCA.MaxMemoryTicks);
+					if (provider.TryGetCounterMixObservation(memory, out var raw, out var aged))
+					{
+						Smooth(observedEnemyValue, raw);
+						observedVersion++;
+						if (aged != null)
+						{
+							agedCounterMix = aged;
+							agedCounterMixRevision = aged.Revision;
+							counterMixEnemyValue = aged.Values;
+							CounterMixOldestSeen = aged.OldestSeenTick;
+							CounterMixNewestSeen = aged.NewestSeenTick;
+							counterMixMemoryTicks = memory;
+							RefreshCounterMixSeenAir();
+						}
+					}
+
+					return;
+				}
+
+				if (provider.TryGetEnemyComposition(out var fresh, out var oldest, out var newest, out var memoryTicks))
+				{
+					counterMixEnemyValue = fresh;
+					RefreshCounterMixSeenAir();
+					CounterMixOldestSeen = oldest;
+					CounterMixNewestSeen = newest;
+					counterMixMemoryTicks = memoryTicks;
+					Smooth(observedEnemyValue, fresh);
+					observedVersion++;
+				}
+			}
+			else if (provider.TryGetEnemyComposition(out var sample))
 			{
 				Smooth(observedEnemyValue, sample);
 				observedVersion++;
@@ -159,6 +223,27 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>UNIT-ALL-01: how well the candidate's weapons answer the observed enemy army (the Versus-weighted value of what was seen); 0 when nothing was seen.</summary>
 		public long CounterScore(ActorInfo candidate) => observedEnemyValue.Count == 0 ? 0 : Score(candidate);
+
+		void RefreshCounterMixSeenAir() => CounterMixSeenAir = counterMixEnemyValue?.Keys.Any(name =>
+			world.Map.Rules.Actors.TryGetValue(name, out var actor) && actor.HasTraitInfo<AircraftInfo>()) == true;
+
+		public long CounterMixScore(ActorInfo candidate)
+		{
+			if (agedCounterMix != null && agedCounterMixRevision != agedCounterMix.Revision)
+			{
+				agedCounterMixRevision = agedCounterMix.Revision;
+				counterMixScoreCache.Clear();
+				RefreshCounterMixSeenAir();
+			}
+
+			if (counterMixEnemyValue == null)
+				return 0;
+
+			if (counterMixScoreCache.TryGetValue(candidate.Name, out var cached))
+				return cached;
+
+			return counterMixScoreCache[candidate.Name] = ScoreValues(candidate, counterMixEnemyValue);
+		}
 
 		Dictionary<string, int> OmniscientSample()
 		{
@@ -254,7 +339,9 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>The same sum as the old computation (kept below as the DEV-only shadow reference), with the static per-enemy-type rule reads taken from the enemyRules cache.</summary>
-		long ScoreCached(ActorInfo candidate)
+		long ScoreCached(ActorInfo candidate) => ScoreValues(candidate, observedEnemyValue);
+
+		long ScoreValues(ActorInfo candidate, IReadOnlyDictionary<string, int> values)
 		{
 			var weapons = Profile(candidate);
 			if (weapons.Length == 0)
@@ -262,7 +349,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var detects = candidate.HasTraitInfo<DetectCloakedInfo>();
 			var score = 0L;
-			foreach (var (type, value) in observedEnemyValue)
+			foreach (var (type, value) in values)
 			{
 				if (!enemyRules.TryGetValue(type, out var rules))
 				{

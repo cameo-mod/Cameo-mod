@@ -43,6 +43,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"is what must be in reach. A field farther than this needs link buildings (the base crawl) first.")]
 		public readonly int ReachCells = 6;
 
+		[Desc("YARD-SITE-SAFE-01A: bind a bot expansion transform to a checked arrival cell and retreat uncovered MCVs when a yard stands.")]
+		public readonly bool YardSiteSafe01A = false;
+
+		[Desc("YARD-SITE-SAFE-01B: rank safe MCV expansion fields by routed distance and require an accepted escort for contested sites.")]
+		public readonly bool YardSiteSafe01B = false;
+
+		[Desc("When a yard loss leaves at most one standing, recover an expansion MCV at a safe local site.")]
+		public readonly bool McvDeployOnYardLoss01 = false;
+
 		[Desc("Radius (cells) around a field's resource centre in which our own combat units count as its guard.")]
 		public readonly int GuardRadiusCells = 12;
 
@@ -881,6 +890,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		[Desc("REF2-LATE-01 fix C (row coverage_far_fields_01): when an own building or refinery re-opens the coverage check, a field with no own refinery inside the serve radius",
 			"is unserved at once instead of waiting behind the path searches of the fields before it. Same answers and same searches, only earlier. Off = every field waits for its turn.")]
 		public readonly bool CoverageFarFields = false;
+
+		[Desc("REF2-LATE-01 fix B (row ally_home_field_01): a field within YardRadiusCells of a visible ally's construction yard, nearer to it than to any yard of ours, is not claimable and no crawl",
+			"destination while that ally has fewer than two standing refineries. Ends at the learned tick expand.ally_home_until_tick (prior 5000, 3000 to 8000), when the ally has no yard or is out,",
+			"when its yard cannot reach the field, and when we have no other field for our first or next refinery. Off = every field in build reach is claimable.")]
+		public readonly bool AllyHomeField = false;
 
 		[Desc("P1 coverage cache (DEV builds only): on a skipped visit, gather the inputs the old way and log COVERAGE-CACHE MISMATCH when they differ from the last full build.")]
 		public readonly bool VerifyCoverageCache = false;
@@ -1853,7 +1867,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var rowOn = CrawlPlacementAnchorsOn;
 			var startHops = rowOn ? CrawlStartHopsLearned : 0;
 			var beyondCap = rowOn && field.Hops <= startHops && CrawlBeyondCap(field.Center, yards, CrawlMaxDistanceCells());
-			return CrawlStartGate.Eligible(field.Hops, IsShortCrawlField(field.Center, yards), CrawlDestinationReserved(field.Center, teamClaimCenters),
+			return CrawlStartGate.Eligible(field.Hops, IsShortCrawlField(field.Center, yards),
+				CrawlDestinationReserved(field.Center, teamClaimCenters) || AllyHomeKeepsFromCrawl(field.Index, field.Center),
 				rowOn, startHops, beyondCap);
 		}
 
@@ -2773,6 +2788,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var anchor = anchors[i];
 			return (anchorParkedUntil.TryGetValue(anchor, out var park) && tick < park.Until)
 				|| (anchorPendingUntil.TryGetValue(anchor, out var pend) && tick < pend)
+				|| AllyHomeBlocks(i, tick)
 				|| anchorReservations.LiveAt(anchor, tick)
 				|| FieldGateBlocks(i, tick);
 		}
@@ -3168,6 +3184,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					expansionDefenceRecovery.StartedRecovery(item);
 			}
 			frontDefenceClaim = (owner, item);
+			if (coverOuterFirst && baseCenter is CPos home && frontObjective is FrontSite picked && picked.Cell != home)
+				lastPaidCoverLane = CoverLane(home, picked.Cell);
 			paidFrontObjective = frontObjective;
 			return true;
 		}
@@ -3187,8 +3205,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// CRAWL-SAFETY (S3): the escort request for the squad manager and the scout-interest cell for
 		// the scout module — re-published each re-plan while the front needs them, masked off-law like
 		// the other provider surfaces (a lapsed law must not leave a stale front guarded or scouted).
-		IReadOnlyList<BotProtectionRequest> IBotProtectionRequestProvider.ProtectionRequests =>
-			LawActive && Info.DriveBaseCrawl && Info.UseCrawlSafety ? protectionRequests : Array.Empty<BotProtectionRequest>();
+		IReadOnlyList<BotProtectionRequest> IBotProtectionRequestProvider.ProtectionRequests
+		{
+			get
+			{
+				IReadOnlyList<BotProtectionRequest> crawl = LawActive && Info.DriveBaseCrawl && Info.UseCrawlSafety
+					? protectionRequests : Array.Empty<BotProtectionRequest>();
+				return YardSiteSelectionOn ? YardProtectionRequests(crawl) : crawl;
+			}
+		}
 
 		IReadOnlyList<CPos> IBotScoutInterestProvider.ScoutInterestCells =>
 			LawActive && Info.DriveBaseCrawl && (Info.UseCrawlSafety || CrawlGoalScoutOn) ? scoutInterestCells : Array.Empty<CPos>();
@@ -3638,6 +3663,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// component's cells are sorted (X then Y) and the components are ordered by their smallest cell, so a field's
 		/// id — its position in the result — is stable for the whole match.
 		/// </summary>
+		// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
 		public static List<List<CPos>> ResourceFields(IEnumerable<CPos> resourceCells)
 		{
 			var remaining = new HashSet<CPos>(resourceCells);
@@ -3727,19 +3754,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// REF-1: an anchor's coverage of its field — the count of the field's resource cells nearest to it among the
 		/// field's own anchors. The first refinery of a field goes to the spreader covering the most cells.
 		/// </summary>
-		static int AnchorCoverage(int anchor, IEnumerable<int> fieldAnchors, IReadOnlyCollection<CPos> cells, IReadOnlyList<CPos> anchorCells)
+		static void TallyAnchorCoverage(List<int> mates, IReadOnlyCollection<CPos> cells, IReadOnlyList<CPos> anchorCells, int[] coverage)
 		{
 			if (cells == null || cells.Count == 0)
-				return 0;
+				return;
 
-			var mates = fieldAnchors.ToArray();
-			var coverage = 0;
 			foreach (var c in cells)
 			{
 				var nearest = mates[0];
 				var bestD = (anchorCells[nearest] - c).LengthSquared;
-				foreach (var m in mates)
+				for (var i = 1; i < mates.Count; i++)
 				{
+					var m = mates[i];
 					var d = (anchorCells[m] - c).LengthSquared;
 					if (d < bestD || (d == bestD && m < nearest))
 					{
@@ -3748,11 +3774,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					}
 				}
 
-				if (nearest == anchor)
-					coverage++;
+				coverage[nearest]++;
 			}
-
-			return coverage;
 		}
 
 		/// <summary>
@@ -3802,6 +3825,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var order = new List<int>();
 			var n = anchorCells.Count;
 			anchorTier = new int[n];
+#if CAMEO_DEV_LOGGING
+			var metrics = distanceMemo?.Cost;
+			var timing = metrics != null && metrics.Active;
+			if (timing && n == 0)
+				metrics.CoreEnd = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 			if (n == 0)
 				return order;
 
@@ -3827,9 +3856,22 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// the law's refinery sits flush to the field, not to the spreader, so a spreader a few cells beyond the
 			// frontier is still claimable while its field's edge is in reach (a spreader with no recorded field cells
 			// — an orphan — keeps its own cell as the measure).
+#if CAMEO_DEV_LOGGING
+			var distanceStart = timing ? System.Diagnostics.Stopwatch.GetTimestamp() : 0L;
+#endif
 			var (anchorDist, fieldReach) = distanceMemo == null
 				? ClaimDistanceMemo.Measure(anchorCells, fieldCells, fieldCount, buildingTiles)
 				: distanceMemo.Get(geometryVersion, anchorCells, fieldCells, fieldCount, buildingTiles);
+#if CAMEO_DEV_LOGGING
+			if (timing)
+			{
+				var distanceEnd = System.Diagnostics.Stopwatch.GetTimestamp();
+				metrics.Measured = true;
+				metrics.Distance = distanceEnd - distanceStart;
+				if (metrics.MissStart != 0)
+					metrics.Build = distanceEnd - metrics.MissStart;
+			}
+#endif
 
 			Func<int, int> rank = near.HasValue
 				? a => (anchorCells[a] - near.Value).Length
@@ -3893,6 +3935,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Tier 1: one representative per field that has no refinery yet — the claimable anchor covering the most of
 			// the field's cells (ties: rank, then lowest index). Fields ordered by their rep's rank, then field id.
 			var tier1 = new List<(int Anchor, int Rank, int Field)>();
+			// Each anchor belongs to one field. No cross-field clear or cross-call state.
+			int[] coverageByAnchor = null;
 			foreach (var kv in anchorsByField.OrderBy(kv => kv.Key))
 			{
 				if (fieldCovered[kv.Key])
@@ -3903,7 +3947,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				var bestRank = int.MaxValue;
 				foreach (var a in kv.Value.Where(claimable))
 				{
-					var coverage = AnchorCoverage(a, kv.Value, CellsOf(kv.Key), anchorCells);
+#if CAMEO_DEV_LOGGING
+					var representativeStart = timing ? System.Diagnostics.Stopwatch.GetTimestamp() : 0L;
+#endif
+					// Keep every mate in the distance contest, including blocked and unknown anchors.
+					// A singleton wins all its cells. An unclaimable field does no work.
+					if (rep < 0 && kv.Value.Count > 1)
+						TallyAnchorCoverage(kv.Value, CellsOf(kv.Key), anchorCells, coverageByAnchor ??= new int[n]);
+					var coverage = kv.Value.Count == 1 ? (CellsOf(kv.Key)?.Count ?? 0) : coverageByAnchor[a];
+#if CAMEO_DEV_LOGGING
+					if (timing)
+						metrics.Candidate(representativeStart, CellsOf(kv.Key)?.Count ?? 0, kv.Value.Count, rep < 0);
+#endif
 					var r = rank(a);
 					if (coverage > bestCoverage || (coverage == bestCoverage && r < bestRank))
 					{
@@ -3985,6 +4040,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
+#if CAMEO_DEV_LOGGING
+			if (timing)
+				metrics.CoreEnd = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 			return order;
 		}
 
@@ -4531,6 +4590,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (!LongMcvFieldEligible(f, mcv.ActorID))
 					return false;
 
+				if (YardFieldBlocked(mcv, f.Center))
+					return false;
+
 				if (farFirst && (McvFieldSideOf(f) != McvFieldSide.Far) != nearTier)
 					return false;
 
@@ -4916,6 +4978,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 			}
 
+#if CAMEO_DEV_LOGGING
+			FlushPlannerDev();
+#endif
 			CrawlSwitchStateLog(); // DEV only: the effective crawl switch states (the call vanishes from a release build)
 
 			// MCV-SAFE-01 (CG only): en-route guard and loss memory for the expansion MCVs.
@@ -6752,7 +6817,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		Dictionary<object, HashSet<string>> QueuedItemNamesByProducer()
 		{
 			var inFlight = new Dictionary<object, HashSet<string>>();
-			foreach (var queue in BuildingQueueTypes().SelectMany(t => CAAIUtils.FindQueues(player, t)).Distinct())
+			foreach (var queue in CrawlQueueTypes().SelectMany(t => CAAIUtils.FindQueues(player, t)).Distinct())
 			{
 				if (!inFlight.TryGetValue(queue.Actor, out var items))
 					inFlight[queue.Actor] = items = new HashSet<string>(StringComparer.Ordinal);
@@ -6882,7 +6947,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var tick = world.WorldTick;
 			var serve = Info.AnchorServeRadiusCells > 0 ? Info.AnchorServeRadiusCells : Info.ClaimRadiusCells;
-			var order = ClaimOrder(anchors, anchorFieldIds, fieldCellsById, lastRefineryCells, lastBuildingTiles,
+			var order = ClaimOrderCore(claimDistanceMemo, coverageVersion, anchors, anchorFieldIds, fieldCellsById, lastRefineryCells, lastBuildingTiles,
 				serve, Info.ReachCells,
 				i => AnchorBlockedForClaims(i, tick)
 					|| handoffFieldId >= 0 && ResourceFieldIdForAnchor(i) != handoffFieldId
@@ -6948,6 +7013,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			anchorModelTick = world.WorldTick;
 			EnsureFieldModel();
 			lastRefineryCells = refineryCells;
+			AllyHomeModelBuilt(refineryCells.Count); // REF2-LATE-01 fix B
 			lastBuildingTiles = buildingTiles;
 
 			// Fog honesty: spreaders are neutral map actors placed by the map author - public map data like the spawn points
@@ -7027,6 +7093,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					: new HashSet<CPos>(blockers.Where(c => !coverageBlockerCells.Contains(c))
 						.Concat(coverageBlockerCells.Where(c => !blockers.Contains(c))));
 				coverageVersion++;
+#if CAMEO_DEV_LOGGING
+				ResetCutAssociationsDev();
+#endif
 				coverageModelSignature = newSignature;
 				coverageBlockerCells = blockers;
 				anchorCoverageVerdict = new byte[anchors.Count];
@@ -7057,7 +7126,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						// REMOVED blocker — it must re-probe on any blocker change.
 						if (!routeWitnessPaths.TryGetValue(kv.Key, out var path)
 							|| !RefineryCoverageOracle.WitnessSurvives(kv.Value, path, kv.Key.Dock, kv.Key.Patch, Info.CoverageRouteLimitCells * RefineryCoverageOracle.MilliPerCell, changed, removed, world.WorldTick))
+#if CAMEO_DEV_LOGGING
+						{
+							RetireLegDev(kv.Key, kv.Value);
+#endif
 							routeWitnesses.Remove(kv.Key);
+#if CAMEO_DEV_LOGGING
+						}
+#endif
 						else
 							routeWitnesses[kv.Key] = new RefineryRouteWitness(kv.Value.Reachable, kv.Value.RouteMilli, kv.Value.TravelMilli, coverageVersion, kv.Value.CutOffUntil);
 					}
@@ -7084,7 +7160,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					foreach (var kv in routeWitnesses.ToList())
 						if (!liveDocks.Contains(kv.Key.Dock))
+#if CAMEO_DEV_LOGGING
+						{
+							RetireLegDev(kv.Key, kv.Value);
+#endif
 							routeWitnesses.Remove(kv.Key);
+#if CAMEO_DEV_LOGGING
+						}
+#endif
 					foreach (var kv in routeWitnessPaths.ToList())
 						if (!liveDocks.Contains(kv.Key.Dock) || !routeWitnesses.ContainsKey(kv.Key))
 							routeWitnessPaths.Remove(kv.Key);
@@ -7203,9 +7286,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (w.Version == coverageVersion)
 				{
 					coverageBudget.CacheHits++;
+#if CAMEO_DEV_LOGGING
+					RememberCutDev(w.CutOffUntil);
+					if (world.WorldTick > 10)
+						plannerWindow.Hits++;
+#endif
 					return w;
 				}
 
+#if CAMEO_DEV_LOGGING
+				RetireLegDev(key, w);
+#endif
 				routeWitnesses.Remove(key);
 				routeWitnessPaths.Remove(key);
 			}
@@ -7213,7 +7304,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!coverageBudget.TryConsumeProbe())
 				return null;
 
+#if CAMEO_DEV_LOGGING
+			var probeStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 			var path = RefineryRouteProbe.ProbeLeg(world, spec.Locomotor, outbound ? dock : patch, outbound ? patch : dock, Info.CoverageRouteLimitCells, out var cutOff);
+#if CAMEO_DEV_LOGGING
+			SafeRouteCA.RecordSince(player, "refinery_probe", probeStart);
+#endif
 			var speedModifier = new int[1];
 			var travel = RefineryCoverageOracle.RouteTravelMilli(path,
 				c =>
@@ -7223,6 +7320,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				});
 			w = new RefineryRouteWitness(path.Count > 0, RefineryCoverageOracle.RouteLengthMilli(path), travel, coverageVersion,
 				cutOff ? RefineryCoverageOracle.CutOffUntil(world.WorldTick, dock, patch, outbound) : 0);
+#if CAMEO_DEV_LOGGING
+			RecordLegDev(key, w, probeStart);
+#endif
 			routeWitnesses[key] = w;
 			routeWitnessPaths[key] = path;
 			return w;
@@ -7337,6 +7437,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// Defensive: the signature block normally reallocates verdicts and clears ranks
 				// together; a stray length mismatch clears all index-keyed state.
 				verdictsReset = true;
+#if CAMEO_DEV_LOGGING
+				ResetCutAssociationsDev();
+#endif
 				anchorCoverageVerdict = new byte[anchors.Count];
 				coverageRanks.Clear();
 				patchProbeProgress.Clear();
@@ -7356,6 +7459,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!verdictsReset && coveragePendingAnchors == 0 && coverageFirstBudgetDeferred < 0 && coverageBudget.TickProbeLimit > 0)
 			{
 				coverageBudget.NewTick();
+#if CAMEO_DEV_LOGGING
+				if (world.WorldTick > 10 && coverageBudget.TickProbesOpen)
+				{
+					plannerWindow.Idle++;
+					plannerWindow.IdleSlots += Math.Min(coverageBudget.TickProbeLimit, Math.Max(0, coverageBudget.ProbeLimit - coverageBudget.ProbesUsed));
+					if (plannerEarliest > 0 && world.WorldTick >= plannerEarliest)
+					{
+						plannerWindow.DueIdle++;
+						if (coverageBudget.ProbeCapSpent)
+							plannerWindow.DueCapped++;
+					}
+				}
+#endif
 				coverageCursor += anchors.Count;
 				coverageSweepScanned += anchors.Count;
 				return;
@@ -7381,6 +7497,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (anchorCoverageVerdict[a] != (byte)RefineryCoverageVerdict.Unknown)
 					continue;
 
+#if CAMEO_DEV_LOGGING
+				plannerAnchor = a;
+#endif
 				var anyCovered = false;
 				var anyDeferred = false;
 				var tickCapHit = false;
@@ -7508,6 +7627,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					coverageCursor--;
 					break;
 				}
+#if CAMEO_DEV_LOGGING
+				if (anchorCoverageVerdict[a] == (byte)RefineryCoverageVerdict.Unserved)
+					RecordUnservedDev(a);
+#endif
 			}
 
 			// One pass = one refresh (SPEC §54): the site/probe ceilings bound each pass, so a pass
@@ -7516,6 +7639,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// untouched (NewTick runs at sweep start; this budget starts clean for next tick).
 			if (rearmCoverageBudget)
 			{
+#if CAMEO_DEV_LOGGING
+				if (world.WorldTick > 10)
+					plannerWindow.BudgetStops++;
+#endif
 				coverageBudget = new RefineryProbeBudget(Info.CoverageSiteLimit, Info.CoverageProbeLimit, Info.CoverageProbesPerTick);
 				evaluatedSites.Clear();
 				coverageFirstBudgetDeferred = -1;
@@ -7646,6 +7773,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 #if CAMEO_DEV_LOGGING
 			expPhases.Next("anchor_order");
+			claimDistanceMemo.Cost.Begin(world.WorldTick > 10 && OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world));
 #endif
 			var order = ClaimOrderCore(claimDistanceMemo, coverageVersion, anchors, anchorFieldIds, fieldCellsById, refineryCells, buildingTiles,
 				serve, Info.ReachCells,
@@ -7657,6 +7785,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			FieldOrderApply(order, null, buildingTiles, null, refineryCells.Count > 0, tick, true); // FIELD-ORDER-VALUE-01: before the order is kept and published
 #if CAMEO_DEV_LOGGING
 			expPhases.Next("anchor_publish");
+			FinishOrderDev();
 #endif
 			unclaimedAnchorsInReach = order.Count;
 			RefDemandObserved(tick);
@@ -7669,6 +7798,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			RecordRefineryWant(order.Count, queued, tick);
 			if (order.Count == 0)
 			{
+				AllyHomeOpenIfStarved(order.Count, refineryCells.Count, queued, tick); // REF2-LATE-01 fix B: no other field left
 				anchorStuck = (null, 0, refineryCells.Count);
 				return;
 			}
@@ -7758,10 +7888,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// they also feed defences. No cost cap: the advanced plant is still a valid link when it is the only one.
 		/// </summary>
 		// FRAGILE-TEMPLATE-01 (S23 item 6): a fragile template (tech centre, superweapon) is never a crawl link.
-		public static bool IsCrawlLink(ActorInfo a) =>
-			a.HasTraitInfo<BuildableInfo>() && a.HasTraitInfo<BuildingInfo>()
-			&& a.HasTraitInfo<GivesBuildableAreaInfo>() && !a.HasTraitInfo<RefineryInfo>()
-			&& !BotFragileRule.IsFragile(a);
+		public static bool IsCrawlLink(ActorInfo a, bool managedBunker = false, bool matchArea = false) =>
+			BaseBuilderQueueEvalCA.IsCrawlLinkType(a, managedBunker, matchArea);
 
 		// DOCTRINE-FINISH-01: nor is the only producer of a tier doctrine that is still open.
 		bool TierProducerRear(ActorInfo a)
@@ -7781,6 +7909,66 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		readonly HashSet<ActorInfo> crawlLinkSeen = new();
 
+		BaseBuilderBotModuleCA colonyBuilder;
+		bool colonyQueues;
+
+		IEnumerable<string> CrawlQueueTypes() => colonyQueues
+			? BuildingQueueTypes().Concat(colonyBuilder.Info.DefenseQueues).Distinct()
+			: BuildingQueueTypes();
+
+		(ActorInfo Info, int Cost, int BuildTicks) ColonyLink(bool air)
+		{
+			// Only the extra defence lanes supply additional colony candidates.
+			crawlLinkLegal.RemoveAll(e => !CreepLinkCA.Colony(e.Info));
+			foreach (var queue in colonyBuilder.Info.DefenseQueues.Except(BuildingQueueTypes())
+				.SelectMany(t => CAAIUtils.FindQueues(player, t)).Distinct())
+				foreach (var a in queue.BuildableItems())
+				{
+					if (!CreepLinkCA.Colony(a) || !IsCrawlLink(a, BotBunkerRule.Managed(player, a), true)
+						|| TierProducerRear(a) || !crawlLinkSeen.Add(a))
+						continue;
+					var cost = a.TraitInfos<ValuedInfo>().FirstOrDefault()?.Cost ?? 0;
+					if (cost > 0)
+						crawlLinkLegal.Add((a, cost, queue.GetBuildTime(a, a.TraitInfos<BuildableInfo>().First())));
+				}
+
+			if (air)
+			{
+				var candidate = crawlLinkLegal.FirstOrDefault(e => CreepLinkCA.Weapon(e.Info) == CreepLinkCA.Role.Air);
+				air = candidate.Info != null && colonyBuilder.ColonyAirOpen(candidate.Info.Name);
+			}
+
+			var threat = player.PlayerActor.TraitsImplementing<IBotThreatAnalysis>().FirstOrDefault();
+			var saturation = Math.Max(100, colonyBuilder.Info.DefenceThreatSaturationPercent) / 100f;
+			var ground = threat != null && (threat.GetThreatIntensity(BotThreatRoles.AntiArmour, saturation) > 0
+				|| threat.GetThreatIntensity(BotThreatRoles.AntiInfantry, saturation) > 0);
+			(ActorInfo Info, int Cost, int BuildTicks) best = default;
+			var preferred = false;
+			foreach (var entry in crawlLinkLegal)
+			{
+				var role = CreepLinkCA.Weapon(entry.Info);
+				if ((role == CreepLinkCA.Role.Air && !air) || (role == CreepLinkCA.Role.Ground && !ground))
+					continue;
+				var match = CreepLinkCA.Preferred(role, air, ground);
+				if (best.Info == null || (match && !preferred) || (match == preferred && entry.Cost < best.Cost))
+				{
+					best = entry;
+					preferred = match;
+				}
+			}
+
+			// The ordinary power, commitment and expense checks still own the offered item.
+			crawlLinkLegal.Clear();
+			if (best.Info != null)
+				crawlLinkLegal.Add(best);
+			return best;
+		}
+
+		bool IBotExpansionTargetProvider.OrderedColonyLink(ProductionQueue queue, string item) =>
+			crawlOrderQueues != null && CreepLinkCA.Ordered(crawlOrderItem == item && Array.IndexOf(crawlOrderQueues, queue) >= 0,
+				((IBotFrontDefenseObjectiveProvider)this).TryGetClaimedFrontDefense(queue.Actor, item, out _));
+
+
 		((ActorInfo Info, int Cost, int BuildTicks) Refinery, (ActorInfo Info, int Cost, int BuildTicks) Link,
 			(ActorInfo Info, int Cost, int BuildTicks) CrawlLink, (ActorInfo Info, int Cost, int BuildTicks) Defence,
 			int Queues) CheapestBuildables()
@@ -7790,11 +7978,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// while the gate is open; closed means the cheapest anti-ground defence instead.
 			// No provider (classic) or a non-observing provider keeps the ungated pick.
 			var airIntel = player.PlayerActor.TraitsImplementing<IBotEnemyAirIntelProvider>().FirstEnabledTraitOrDefault();
-			var dedicatedAntiAirAllowed = airIntel == null || !airIntel.TryGetEnemyAirIntel(out var airObserved) || airObserved;
+			var aaBuilder = player.PlayerActor.TraitsImplementing<BaseBuilderBotModuleCA>().FirstEnabledTraitOrDefault();
+			var scopedAa = aaBuilder?.AaNeedSeenArmed == true;
+			var dedicatedAntiAirAllowed = scopedAa || airIntel == null || !airIntel.TryGetEnemyAirIntel(out var airObserved) || airObserved;
 			(ActorInfo Info, int Cost, int BuildTicks) refinery = default, link = default, linkPower = default, linkOther = default, defence = default;
 			var queues = 0;
 			crawlLinkLegal.Clear();
 			crawlLinkSeen.Clear();
+			colonyBuilder = baseBuilders?.FirstOrDefault(b => b.IsTraitEnabled() && b.CreepCrawlOn);
+			colonyQueues = false;
 			foreach (var queue in BuildingQueueTypes().SelectMany(type => CAAIUtils.FindQueues(player, type)).Distinct())
 			{
 				queues++;
@@ -7803,6 +7995,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					var bi = item.TraitInfos<BuildableInfo>().FirstOrDefault();
 					if (bi == null || !item.HasTraitInfo<BuildingInfo>())
 						continue;
+
+					if (colonyBuilder != null && CreepLinkCA.NeedsCreep(item))
+						colonyQueues = true;
 
 					var cost = item.TraitInfos<ValuedInfo>().FirstOrDefault()?.Cost ?? 0;
 					// Classic queues may walk every producer to price time. Do it once,
@@ -7822,7 +8017,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 							link = Entry();
 
 						// REF-1 B1: the law's crawl link is the cheapest GBA structure, power plants first.
-						if (IsCrawlLink(item) && !TierProducerRear(item))
+						if (IsCrawlLink(item, BotBunkerRule.Managed(player, item), colonyBuilder != null) && !TierProducerRear(item))
 						{
 							if (cost > 0 && crawlLinkSeen.Add(item))
 								crawlLinkLegal.Add(Entry());
@@ -7841,11 +8036,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						// dedicated-AA pick additionally needs the air-intel gate open.
 						if (cost > 0 && item.HasTraitInfo<AttackBaseInfo>()
 							&& BaseBuilderQueueEvalCA.AirDefenceAdmits(BaseBuilderQueueEvalCA.IsDedicatedAntiAir(item), dedicatedAntiAirAllowed)
+							&& (!scopedAa || aaBuilder.AaNeedSeenCanStart(item))
 							&& (defence.Info == null || cost < defence.Cost))
 							defence = Entry();
 
 					}
 				}
+			}
+
+			colonyQueues = CreepLinkCA.ColonyOnly(colonyQueues, colonyQueues && crawlLinkLegal.Any(e => !CreepLinkCA.Colony(e.Info)));
+			if (colonyQueues)
+			{
+				var air = airIntel != null && airIntel.TryGetEnemyAirIntel(out var observed) && observed;
+				return (refinery, link, ColonyLink(air), defence, queues);
 			}
 
 			return (refinery, link, PickCrawlLink(linkPower, linkOther), defence, queues);

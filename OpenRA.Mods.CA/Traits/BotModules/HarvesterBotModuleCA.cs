@@ -112,6 +112,9 @@ namespace OpenRA.Mods.CA.Traits
 			"reassigned to lacking indices by the low-effect scan. 0 or negative disables the cap.")]
 		public readonly int MaxHarvestersPerResourceIndice = 4;
 
+		[Desc("HARV-INDICE-VALUE-01: use the learned one-refinery harvester value and asking harvester's price for the field limit, bounded by ore cells.")]
+		public readonly bool HarvIndiceValue = false;
+
 		[Desc("How many harvester should player owned at least.")]
 		public readonly int InitialHarvesters = 4;
 
@@ -187,6 +190,12 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("HARV-SAFE-RETURN-01A: leave a threatened reserved dock during patience when the existing local search finds a safe reachable clearing.")]
 		public readonly bool HarvSafeReturnA = false;
 
+		[Desc("HARV-SAFE-RETURN-01B: the generic bot closes unsafe resource regions and dispatches staggered recovery trips.")]
+		public readonly bool HarvSafeReturnB = false;
+
+		[Desc("Prior of harv.safe_return_wait_ticks: safe-route wait before a limited fallback trip.")]
+		public readonly int HarvSafeReturnWaitTicks = 750;
+
 		[Desc("HARV-DOCK-QUEUE-01: the 'at its dock' radius in cells (a truck docking or next in line). STRUCTURAL: a dock footprint threshold, not a learned knob.")]
 		public readonly int HarvDockNearCells = 3;
 
@@ -239,6 +248,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		BotCooldown scanForLowEffectHarvestersCooldown;
 		BotCooldown scanForEnoughHarvestersCooldown;
+		int harvSupplyRevision;
 		BotCooldown scanForIdleHarvestersCooldown;
 		int respondToAttackCooldown = 40; // prevent too many responses to the same wave of attacks
 		bool firstTick = true;
@@ -534,7 +544,17 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
-			if (HarvesterScanCooldown.IsDue(scanForEnoughHarvestersCooldown, tick))
+			HarvReturnTick(bot, searchedForResources);
+
+			var supplyChanged = false;
+			if (requestUnitProduction.FirstEnabledTraitOrDefault() is UnitBuilderBotModuleCA supply && supply.HarvRequestEventOn)
+			{
+				var revision = supply.HarvSupplyRevision;
+				supplyChanged = harvSupplyRevision != revision;
+				harvSupplyRevision = revision;
+			}
+
+			if (HarvesterScanCooldown.IsDue(scanForEnoughHarvestersCooldown, tick) || supplyChanged)
 			{
 				ProduceHarvesters(bot);
 				HarvesterScanCooldown.Reload(ref scanForEnoughHarvestersCooldown, tick, Info.ProduceHarvestersInterval);
@@ -906,7 +926,11 @@ namespace OpenRA.Mods.CA.Traits
 			CPos? worstEffectIndice = null;
 			var worstEffectHarvesterCount = int.MaxValue;
 
-			var lackHarvesterIndices = new List<(int Attraction, int LackHarvs, CPos ResoueceCenter, int HarvCount)>();
+			var valueCap = HarvIndiceValueOn;
+			var norm = valueCap ? HarvesterValuePerRefineryNow() : 0;
+			var areaRefineries = valueCap ? HarvIndiceRefineryCounts() : null;
+			var occupants = valueCap ? HarvIndiceCheapestOccupants() : null;
+			var lackHarvesterIndices = new List<(int Attraction, int LackHarvs, CPos ResoueceCenter, int HarvCount, int OreCells, int2 Region)>();
 
 			/*
 			 * indiceSideLengthSquare (which is equal to indiceSideLength * indiceSideLength) is used as the basic unit to calculate the attraction of a candidate,
@@ -952,8 +976,10 @@ namespace OpenRA.Mods.CA.Traits
 				// it must not attract more harvesters even when its resource cells still "lack" some,
 				// and a beyond-cap surplus counts toward worst-effect so the surplus is pushed out
 				// to lacking indices below.
-				var saturated = HarvesterFieldCap.Saturated(baseIndice.PlayerHarvetserCount, Info.MaxHarvestersPerResourceIndice);
-				var surplusHarvs = HarvesterFieldCap.Surplus(baseIndice.PlayerHarvetserCount, Info.MaxHarvestersPerResourceIndice);
+				var saturated = !valueCap && HarvesterFieldCap.Saturated(baseIndice.PlayerHarvetserCount, Info.MaxHarvestersPerResourceIndice);
+				var surplusHarvs = valueCap
+					? Math.Max(0, baseIndice.PlayerHarvetserCount - HarvesterFieldCap.ByValue(norm, areaRefineries.GetValueOrDefault(baseIndice.IndiceIndex), occupants.GetValueOrDefault(baseIndice.IndiceIndex, int.MaxValue), fieldCells))
+					: HarvesterFieldCap.Surplus(baseIndice.PlayerHarvetserCount, Info.MaxHarvestersPerResourceIndice);
 
 				// HARV-SAFE-01: the rebuild cost lost on a field comes off its attraction; an unsafe field takes no harvester and gives up its own.
 				var unsafeField = false;
@@ -964,7 +990,7 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 				if (!saturated && !unsafeField && fieldCells > 0 && attraction > 0 && lackHarvs > 0)
-					lackHarvesterIndices.Add((attraction, lackHarvs, fieldCentre, baseIndice.PlayerHarvetserCount));
+					lackHarvesterIndices.Add((attraction, lackHarvs, fieldCentre, baseIndice.PlayerHarvetserCount, fieldCells, baseIndice.IndiceIndex));
 
 				var effectiveLack = surplusHarvs > 0 ? Math.Min(lackHarvs, -surplusHarvs) : lackHarvs;
 				if (unsafeField)
@@ -993,7 +1019,7 @@ namespace OpenRA.Mods.CA.Traits
 			harvestersCanAssign = Math.Min(harvestersCanAssign, harvesters.Count - 1);
 			if (harvestersCanAssign > 0)
 			{
-				foreach (var (_, lackHarvs, resourceCenter, harvCount) in
+				foreach (var (_, lackHarvs, resourceCenter, harvCount, oreCells, region) in
 					lackHarvesterIndices.OrderByDescending(d => d.Attraction - (harvesters[0].Location - d.ResoueceCenter).LengthSquared / pathDistanceSquareFactor))
 				{
 					if (harvestersCanAssign <= 0)
@@ -1001,10 +1027,13 @@ namespace OpenRA.Mods.CA.Traits
 
 					// Cameo (field spread): a receiving indice only takes up to its own cap
 					// headroom — the fix must not recreate the pile on the next field.
-					var needHarvs = HarvesterFieldCap.Need(lackHarvs, harvCount, Info.MaxHarvestersPerResourceIndice);
+					var needHarvs = valueCap ? Math.Min(lackHarvs, Math.Max(0, oreCells - harvCount))
+						: HarvesterFieldCap.Need(lackHarvs, harvCount, Info.MaxHarvestersPerResourceIndice);
+					var assigned = 0;
 
 					var nearbyResources = world.Map.FindTilesInAnnulus(resourceCenter, 0, resourceMapModule.GetIndiceScanRadius())
 					.Where(c => ValuableOreCell(c)
+					&& (!valueCap || resourceMapModule.FindClosestIndiceFromCPos(c)?.IndiceIndex == region)
 					&& (harvesters[0].Location - resourceCenter).LengthSquared >= (c - harvesters[0].Location).LengthSquared).ToArray();
 
 					if (nearbyResources.Length <= 0 || needHarvs <= 0)
@@ -1015,6 +1044,9 @@ namespace OpenRA.Mods.CA.Traits
 					{
 						if (needHarvs <= 0 || harvestersCanAssign <= 0)
 							break;
+
+						if (valueCap && harvCount + assigned >= HarvesterFieldCap.ByValue(norm, areaRefineries.GetValueOrDefault(region), HarvesterValueOf(harv.Info.Name), oreCells))
+							continue;
 
 						var parach = harv.TraitOrDefault<Parachutable>();
 						if (parach != null && parach.IsInAir)
@@ -1035,6 +1067,7 @@ namespace OpenRA.Mods.CA.Traits
 								if (HarvestOrderMayIssue(harv))
 								{
 									bot.QueueOrder(new Order("Harvest", harv, Target.FromCell(world, tcell), false));
+									assigned++;
 									needHarvs--;
 									harvestersCanAssign--;
 									usedHarvs.Add(harv);
@@ -1053,6 +1086,7 @@ namespace OpenRA.Mods.CA.Traits
 							if (HarvestOrderMayIssue(harv))
 							{
 								bot.QueueOrder(new Order("Harvest", harv, Target.FromCell(world, nearbyResources.Random(BotRng.For(player, nameof(HarvesterBotModuleCA)))), false));
+								assigned++;
 								needHarvs--;
 								harvestersCanAssign--;
 								usedHarvs.Add(harv);
@@ -1081,6 +1115,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			var cellsPerHarvester = Math.Max(1, Info.ResourceCellsPerHarvester);
 			var cap = Info.MaxHarvestersPerResourceIndice;
+			var valueCap = HarvIndiceValueOn;
+			var norm = valueCap ? HarvesterValuePerRefineryNow() : 0;
+			var areaRefineries = valueCap ? HarvIndiceRefineryCounts() : null;
 			var indiceSideLengthSquare = resourceMapModule.GetIndiceSideLength() * resourceMapModule.GetIndiceSideLength();
 			var pathDistanceSquareFactor = resourceMapModule.GetIndiceRowCount() * resourceMapModule.GetIndiceRowCount()
 				+ resourceMapModule.GetIndiceColumnCount() * resourceMapModule.GetIndiceColumnCount();
@@ -1173,6 +1210,7 @@ namespace OpenRA.Mods.CA.Traits
 			// Allocate the pool (§B2/B3/B5): highest attraction per distance first; only safe routes; a re-routed
 			// harvester holds a Harvest lease until the cooldown, then the lease is allowed to expire.
 			var remaining = (int[])deficit.Clone();
+			var incoming = valueCap ? new int[indexCount] : null;
 			var scanRadius = resourceMapModule.GetIndiceScanRadius();
 			foreach (var (indice, actor, mobile) in pool)
 			{
@@ -1196,14 +1234,19 @@ namespace OpenRA.Mods.CA.Traits
 					if (probes >= Info.LogisticsRouteProbeMax)
 						break;
 
+					if (valueCap && resourceMapModule.GetIndice(index).PlayerHarvetserCount + incoming[index]
+						>= HarvesterFieldCap.ByValue(norm, areaRefineries.GetValueOrDefault(resourceMapModule.GetIndice(index).IndiceIndex), HarvesterValueOf(actor.Info.Name), cellsCount[index]))
+						continue;
+
 					// Reservation deficits are obligations (the refinery's spreader minimum) and bypass the
 					// churn margin; attraction-driven moves must beat the current field by it (§B5).
 					if (unmetReservation[index] <= 0
 						&& !HarvesterLogistics.MarginPasses(cellsCount[indice], cellsCount[index], Info.LogisticsReassignMarginPercent))
 						continue;
 
+					var targetRegion = valueCap ? resourceMapModule.GetIndice(index).IndiceIndex : default;
 					var cells = world.Map.FindTilesInAnnulus(centers[index], 0, scanRadius)
-						.Where(c => ValuableOreCell(c))
+						.Where(c => ValuableOreCell(c) && (!valueCap || resourceMapModule.FindClosestIndiceFromCPos(c)?.IndiceIndex == targetRegion))
 						.OrderBy(c => (c - actor.Location).LengthSquared)
 						.ThenBy(c => c.X).ThenBy(c => c.Y)
 						.ToList();
@@ -1223,6 +1266,8 @@ namespace OpenRA.Mods.CA.Traits
 					HarvReturnDestination(actor, cells[0], "logistics");
 					AIUtils.BotDebug($"AI: Harvester {actor} re-routed to field at {cells[0]} (reservation {reserved[index]}, cells {cellsCount[index]})");
 					remaining[index]--;
+					if (valueCap)
+						incoming[index]++;
 					lastReassignCooldown[actor] = HarvesterLogisticsCooldown.Start(now, Info.LogisticsReassignCooldownTicks);
 					break;
 				}
@@ -1239,7 +1284,14 @@ namespace OpenRA.Mods.CA.Traits
 		// index with enemy units or bases (and none of its neighbour indices report any either).
 		bool RouteIsSafe(Actor actor, Mobile mobile, CPos targetCell, Dictionary<int2, int> indiceLookup)
 		{
+			OpenRA.Mods.CA.Traits.SafeRouteCA.CountPlain(actor.Owner);
+#if CAMEO_DEV_LOGGING
+			var routeStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 			var path = mobile.PathFinder.FindPathToTargetCells(actor, actor.Location, new[] { targetCell }, BlockedByActor.Stationary);
+#if CAMEO_DEV_LOGGING
+			OpenRA.Mods.CA.Traits.SafeRouteCA.RecordSince(actor.Owner, "harvester_cell", routeStart);
+#endif
 			if (path.Count == 0)
 				return false;
 
@@ -1319,6 +1371,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			// Prefer resource nearby to the nearest drop off point, otherwise scan from the current location.
 			var scanFromActor = harv.DockClientManager.ClosestDock(null, ignoreOccupancy: true)?.Actor ?? actor;
+			Dictionary<CPos, int> valueFallback = null;
 
 			ResolveTeamMemory();
 			var known = KnownOre();
@@ -1333,10 +1386,44 @@ namespace OpenRA.Mods.CA.Traits
 					CellOreKnown(kvp.Key))
 				.Select(kvp => kvp.Key);
 
+			if (HarvSafeReturnBOn && harvReturnOrders is { HasClosures: true } && !actor.Info.HasTraitInfo<BaseSpawnerSlaveInfo>())
+				targets = targets.Where(c => ((IHarvestRegionPolicy)harvReturnOrders).Allows(actor, c));
+
 			// Cameo (field spread): steer idle harvesters away from resource indices already at
 			// MaxHarvestersPerResourceIndice. Falls back to the unfiltered set so a harvester is
 			// never stranded idle when every field is saturated (or not indexed yet).
-			if (Info.MaxHarvestersPerResourceIndice > 0 && resourceMapModule != null && resourceMapModule.GetIndicesLength() > 0)
+			if (HarvIndiceValueOn && resourceMapModule != null && resourceMapModule.GetIndicesLength() > 0)
+			{
+				var norm = HarvesterValuePerRefineryNow();
+				var areaRefineries = HarvIndiceRefineryCounts();
+				var price = HarvesterValueOf(actor.Info.Name);
+				var homeRegion = resourceMapModule.FindClosestIndiceFromCPos(actor.Location);
+				var admitted = new Dictionary<int2, bool>();
+				var loads = new Dictionary<CPos, int>();
+				var open = new List<CPos>();
+				foreach (var cell in targets)
+				{
+					var region = resourceMapModule.FindClosestIndiceFromCPos(cell);
+					var load = region == null ? int.MaxValue : HarvesterFieldCap.Load(region.PlayerHarvetserCount, region == homeRegion);
+					loads.Add(cell, load);
+					if (region == null)
+						continue;
+
+					if (!admitted.TryGetValue(region.IndiceIndex, out var allows))
+					{
+						allows = load < HarvesterFieldCap.ByValue(norm, areaRefineries.GetValueOrDefault(region.IndiceIndex), price, FieldCells(region));
+						admitted.Add(region.IndiceIndex, allows);
+					}
+
+					if (allows)
+						open.Add(cell);
+				}
+
+				// Keep the full set for fallback, even if an open field has no usable path.
+				valueFallback = loads;
+				targets = open;
+			}
+			else if (Info.MaxHarvestersPerResourceIndice > 0 && resourceMapModule != null && resourceMapModule.GetIndicesLength() > 0)
 			{
 				var unsaturatedTargets = targets
 					.Where(c => !HarvesterFieldCap.Saturated(resourceMapModule.FindClosestIndiceFromCPos(c).PlayerHarvetserCount, Info.MaxHarvestersPerResourceIndice))
@@ -1387,22 +1474,54 @@ namespace OpenRA.Mods.CA.Traits
 				return threatActors.Count() * minCellCost * cellCostMultipler;
 			}
 
-			var path = harv.Mobile.PathFinder.FindPathToTargetCells(
-				actor, scanFromActor.Location, targets, BlockedByActor.Stationary,
-				loc =>
-				{
-					// Avoid areas with enemies.
-					var bin = CellToBin(loc, cellRadius);
-					if (avoidanceCostForBin.TryGetValue(bin, out var avoidanceCost))
-						return avoidanceCost;
-
-					// PERF: Calculate a "bin" for a threat area.
-					// This allows future custom cost checks to reuse the result for that area,
-					// rather than calculating it fresh for every cell explored for the path.
-					avoidanceCost = CalculateAvoidanceCostForBin(world, bin, cellRadius, actor, minCellCost, cellCostMultiplier, binView);
-					avoidanceCostForBin.Add(bin, avoidanceCost);
+			int AvoidanceCost(CPos loc)
+			{
+				// Avoid areas with enemies.
+				var bin = CellToBin(loc, cellRadius);
+				if (avoidanceCostForBin.TryGetValue(bin, out var avoidanceCost))
 					return avoidanceCost;
-				});
+
+				// PERF: Calculate a "bin" for a threat area.
+				// This allows future custom cost checks to reuse the result for that area,
+				// rather than calculating it fresh for every cell explored for the path.
+				avoidanceCost = CalculateAvoidanceCostForBin(world, bin, cellRadius, actor, minCellCost, cellCostMultiplier, binView);
+				avoidanceCostForBin.Add(bin, avoidanceCost);
+				return avoidanceCost;
+			}
+
+			List<CPos> FindResourcePath(CPos from, IEnumerable<CPos> cells)
+			{
+				OpenRA.Mods.CA.Traits.SafeRouteCA.CountPlain(actor.Owner);
+#if CAMEO_DEV_LOGGING
+				var routeStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
+				var result = harv.Mobile.PathFinder.FindPathToTargetCells(actor, from, cells, BlockedByActor.Stationary, AvoidanceCost);
+#if CAMEO_DEV_LOGGING
+				OpenRA.Mods.CA.Traits.SafeRouteCA.RecordSince(actor.Owner, "harvester_resource", routeStart);
+#endif
+				return result;
+			}
+
+			var path = FindResourcePath(scanFromActor.Location, targets);
+			if (path.Count == 0 && valueFallback != null)
+			{
+				List<CPos> FindLeastFilled(IEnumerable<CPos> cells)
+				{
+					foreach (var group in cells.GroupBy(cell => valueFallback[cell]).OrderBy(group => group.Key))
+					{
+						var result = FindResourcePath(actor.Location, group);
+						if (result.Count > 0)
+							return result;
+					}
+
+					return [];
+				}
+
+				var reachable = valueFallback.Keys.Where(cell =>
+					harv.Mobile.PathFinder.PathMightExistForLocomotorBlockedByImmovable(harv.Mobile.Locomotor, actor.Location, cell)).ToArray();
+				var preferred = HarvSafeOn ? HarvSafeTargets(reachable) : reachable;
+				path = FindLeastFilled(preferred);
+			}
 
 			if (path.Count == 0)
 				return Target.Invalid;

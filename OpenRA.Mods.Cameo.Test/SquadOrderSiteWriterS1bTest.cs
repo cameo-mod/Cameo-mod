@@ -52,11 +52,33 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheWriterWritesNoCounterThatNothingMeasuresYet()
+		public void TheWriterWritesOnlyTheCountersThatAreMeasured()
 		{
 			var writer = RepoFile("OpenRA.Mods.Cameo.Dev/SquadOrderSiteWriterDev.cs");
-			foreach (var counter in new[] { "unleased", "dropped", "refused", "preempt" })
-				Assert.That(writer, Does.Not.Contain(counter), "no zero is written for " + counter + " before the lease logic exists");
+			foreach (var counter in new[] { "lease_subjects", "unleased_at_issue", "preempt_unleased", "preempt_foreign", "emergency_unclaimed", "refused_at_drain" })
+				Assert.That(writer, Does.Contain("\\\"" + counter + "\\\":"), counter + " is written on every row, zeros included");
+
+			foreach (var counter in new[] { "dropped" })
+				Assert.That(writer, Does.Not.Contain(counter), "no zero is written for " + counter + " while nothing measures it");
+		}
+
+		[Test]
+		public void TheCountersAreTakenBeforeTheQueueCallAndAfterTheCommit()
+		{
+			var door = RepoFile("OpenRA.Mods.CA/Traits/BotModules/SquadOrderDoor.cs");
+			var counted = door.IndexOf("DevCountLeases(key.Item1, order, site);", StringComparison.Ordinal);
+			Assert.That(counted, Is.GreaterThanOrEqualTo(0));
+			Assert.That(counted, Is.LessThan(door.IndexOf("bot.QueueOrder(order);", StringComparison.Ordinal)), "the lease is read before the order is queued");
+
+			var bot = RepoFile("OpenRA.Mods.Cameo/Traits/ModularBot.cs");
+			var committed = bot.IndexOf("var committed = GateCommitLeases(plan);", StringComparison.Ordinal);
+			Assert.That(committed, Is.GreaterThanOrEqualTo(0));
+			Assert.That(bot.IndexOf("SquadOrderDoor.DevNoteTakeover(item.Order, m.Holder != null);", StringComparison.Ordinal), Is.GreaterThan(committed),
+				"a takeover is counted only after the commit succeeded");
+			Assert.That(bot.IndexOf("SquadOrderDoor.DevNoteEmergencyUnclaimed(item.Order);", StringComparison.Ordinal), Is.GreaterThan(committed),
+				"an unheld emergency unit is counted only after the commit succeeded");
+			Assert.That(bot.IndexOf("SquadOrderDoor.DevNoteShadowRefusal(item.Order);", StringComparison.Ordinal), Is.GreaterThan(committed),
+				"the strict shadow is counted only for units that go out");
 		}
 
 		[Test]

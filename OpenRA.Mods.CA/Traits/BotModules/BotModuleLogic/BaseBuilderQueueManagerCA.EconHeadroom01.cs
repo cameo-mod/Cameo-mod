@@ -48,6 +48,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			long rateMilli = 0;
 			var busy = 0;
+			var producerRates = LostProducerOn ? new List<RichBankCA.Queue>() : null;
 			foreach (var q in AIUtils.SharedQueues(world))
 			{
 				if (q.Actor.Owner != player || !q.Trait.Enabled || Array.IndexOf(econUnitQueues, q.Trait.Info.Type) < 0)
@@ -60,10 +61,15 @@ namespace OpenRA.Mods.CA.Traits
 				var rate = ProdCapCA.RateMilli(item.TotalCost, QueueForecastCA.TotalTicks(q.Trait, item));
 				rateMilli += rate;
 				busy++;
+				if (producerRates != null && world.Map.Rules.Actors.TryGetValue(item.Item, out var unit) && unit.HasTraitInfo<OpenRA.Traits.IMoveInfo>())
+					producerRates.Add(new RichBankCA.Queue(q.Trait.Info.Type, true, rate));
 #if CAMEO_DEV_LOGGING
 				econHeadroomTypeRates[q.Trait.Info.Type] = (econHeadroomTypeRates.TryGetValue(q.Trait.Info.Type, out var have) ? have : 0) + rate;
 #endif
 			}
+
+			if (producerRates != null)
+				baseBuilder.ProducerHistory.NoteRates(producerRates);
 
 			var pending = PendingProducers();
 #if CAMEO_DEV_LOGGING

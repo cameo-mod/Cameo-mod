@@ -22,6 +22,8 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public interface IBotRegionThreatProvider
 	{
+		int RememberedAntiAir(CPos cell) => -1;
+
 		int RememberedEnemyThreatAt(CPos cell);
 
 		/// <summary>Map-valued contribution for a visible target; zero when unavailable or not seen.</summary>

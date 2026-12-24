@@ -177,6 +177,9 @@ namespace OpenRA.Mods.CA.Traits
 		void PrepareTechTurn(ProductionQueue queue, BaseBuildSnapshot s, List<ActorInfo> buildable, ActorInfo power)
 		{
 			techOffers.Clear();
+#if CAMEO_DEV_LOGGING
+			defencePriority = default;
+#endif
 			techDefences.Clear();
 			bool? due = null;
 			var info = baseBuilder.Info;
@@ -245,6 +248,7 @@ namespace OpenRA.Mods.CA.Traits
 					return;
 
 				techOffers.Sort();
+				RankDefenceProvider(queue, s, buildable);
 				s.TechOffers = techOffers;
 				if (techDefences.Count != 0 && BaseBuildTiersCA.Open(BaseBuildStage.S9ExtraDefence, s.TierLine,
 					s.Bank, s.LowCashCut, s.SustainedActive, s.DefenceThreatSeen, false, s.ProdCapShort))
@@ -269,6 +273,9 @@ namespace OpenRA.Mods.CA.Traits
 			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
 			if (sink?.Enabled != true)
 				return;
+
+			if (defencePriority.Provider != null && stage == BaseBuildStage.S5CoreOnce && winner == defencePriority.Provider)
+				Log.Write("debug", $"DEFENCE-PREREQ-FIRST tick={world.WorldTick} seat={player.ClientIndex} provider={winner} defence={defencePriority.Defence} cost={defencePriority.Cost}");
 
 			var rows = techRows.GetValue(queue, static _ => new(StringComparer.Ordinal));
 			void Emit(string name, string reason)

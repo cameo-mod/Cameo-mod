@@ -129,7 +129,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// - every Rush squad and the pool are Main.
 		/// The main squad is the Main Rush squad of the team order (gathering or pushed) with the most value, else the most valuable Main Rush squad; ties by key.
 		/// </summary>
-		public static ArmyPlan Assign(IReadOnlyList<ArmyPlanSquad> squads, int poolUnits, long poolValue, int harassCapPercent, int minRaidUnits)
+		public static ArmyPlan Assign(IReadOnlyList<ArmyPlanSquad> squads, int poolUnits, long poolValue, int harassCapPercent, int minRaidUnits, long dropValue = 0)
 		{
 			squads ??= Array.Empty<ArmyPlanSquad>();
 			var roles = new Dictionary<int, ArmyRole>(squads.Count);
@@ -140,7 +140,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			var cap = HarassCap(combat, harassCapPercent);
 			int mainUnits = Math.Max(0, poolUnits), harassUnits = 0, attachedUnits = 0, defenceUnits = 0, otherUnits = 0, small = 0, overCap = 0;
-			long mainValue = Math.Max(0, poolValue), harassValue = 0, attachedValue = 0, defenceValue = 0;
+			long mainValue = Math.Max(0, poolValue), harassValue = Math.Max(0, dropValue), attachedValue = 0, defenceValue = 0;
 
 			var raids = new List<ArmyPlanSquad>();
 			foreach (var s in squads)

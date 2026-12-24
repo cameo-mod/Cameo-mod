@@ -68,11 +68,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// A legal link already ready or in production wins: ready first, then queue order.
 			(ActorInfo Info, int Cost, int BuildTicks) queued = default;
 			var queuedDone = false;
-			foreach (var queue in BuildingQueueTypes().SelectMany(t => CAAIUtils.FindQueues(player, t)).Distinct())
+			foreach (var queue in CrawlQueueTypes().SelectMany(t => CAAIUtils.FindQueues(player, t)).Distinct())
 			{
 				foreach (var item in queue.AllQueued())
 				{
-					if (!world.Map.Rules.Actors.TryGetValue(item.Item, out var info) || !IsCrawlLink(info) || TierProducerRear(info) || (deficit && !HasPositiveDefaultPower(info)))
+					if (!world.Map.Rules.Actors.TryGetValue(item.Item, out var info) || !IsCrawlLink(info, BotBunkerRule.Managed(player, info), colonyBuilder != null) || TierProducerRear(info) || (deficit && !HasPositiveDefaultPower(info)))
+						continue;
+					if (colonyQueues && !CreepLinkCA.Colony(info))
+						continue;
+					if (colonyBuilder != null && CreepLinkCA.Colony(info) && !((IBotExpansionTargetProvider)this).OrderedColonyLink(queue, item.Item))
 						continue;
 
 					if (queued.Info != null && (queuedDone || !item.Done))

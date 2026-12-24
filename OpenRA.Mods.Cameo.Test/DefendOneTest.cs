@@ -115,7 +115,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Count(team, "DefendOnePick("), Is.EqualTo(1));
 
 			// row off: the Q4b share (arbiter) and the whole pool are exactly as before
-			Assert.That(team, Does.Contain("var need = DefendArbiterCA.AllyPoolNeed(alarm.AttackValue, Info.ArbiterDefendMarginPercent, teamLeadAliveSeats - 1);"));
+			Assert.That(team, Does.Contain("var need = DefendArbiterCA.AllyPoolNeed(alarm.AttackValue, DefendMargin(), teamLeadAliveSeats - 1);"));
 
 			// the own-base guard, the home guard and the squad redirect of the alarm are not replaced
 			Assert.That(team, Does.Contain("if (home is { IsValid: true } && home.IsTargetValid && (World.Map.CellContaining(home.Target.CenterPosition) - initialBaseCenter).LengthSquared <= baseRadius)\n\t\t\t\treturn;"));

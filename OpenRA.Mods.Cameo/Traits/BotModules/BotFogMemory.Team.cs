@@ -62,6 +62,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				handOver.MarkTeamServed(enemy);
 				visibleHarvesters = team.VisibleHarvesters(enemy);
+				EstimateFromTeam(enemy, viewer.World.WorldTick);
 				return true;
 			}
 

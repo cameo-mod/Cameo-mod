@@ -46,10 +46,27 @@ namespace OpenRA.Mods.Cameo.Test
 			return Regex.Matches(planned[..at], @"ChoicePart\(BbChoicePart\.(\w+)\);").Last().Groups[1].Value;
 		}
 
+		[Test]
+		public void DefenceCountBelongsToOnePlanAndSkipRowsKeepTheirOwnClock()
+		{
+			var visit = Planned();
+			var reset = visit.IndexOf("visitArmedDefences = null;", StringComparison.Ordinal);
+			Assert.That(reset, Is.GreaterThan(visit.IndexOf("pipelineFeasibility.Begin(", StringComparison.Ordinal)));
+			Assert.That(reset, Is.LessThan(visit.IndexOf("BaseBuildPlanCA.Plan(", StringComparison.Ordinal)));
+			var defence = Source("BaseBuilderQueueManagerCA.Pipeline01Defence.cs");
+			Assert.That(defence, Does.Contain("visitArmedDefences = n;"));
+			Assert.That(defence, Does.Contain("if (visitArmedDefences is int count)"));
+			var pipeline = Source("BaseBuilderQueueManagerCA.Pipeline01.cs");
+			Assert.That(pipeline, Does.Contain("world.WorldTick - decideLogged >= 25)"));
+			Assert.That(pipeline, Does.Contain("if (PickObservers.Length > 0)\n\t\t\t\ts.Offered ="));
+		}
+
 		[TestCase("observer.BuildingVisit(", "Observers")]
 		[TestCase("cashClock.Reset(", "Rest")]
 		[TestCase("queue.BuildableItems()", "List")]
-		[TestCase("baseBuilder.HardFloorPlant(queue)", "List")]
+		// OPENING-POWER-MARGIN-01: the hard floor plant is read after the snapshot is prepared for it, so it is timed there.
+		[TestCase("OpeningPowerMargin01Prepare(snapshot)", "Snapshot")]
+		[TestCase("baseBuilder.HardFloorPlant(queue)", "Snapshot")]
 		[TestCase("PipelineSnapshot(queue, buildable, power, law)", "Snapshot")]
 		[TestCase("pipelineFeasibility.Begin(", "Plan")]
 		[TestCase("OfferedCollect(snapshot)", "Observers")]
@@ -84,7 +101,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(probe, Does.Contain("(int)BbStep.Choice] + listTicks + snapshotTicks + planTicks + rescueTicks + observerTicks);"));
 			Assert.That(probe, Does.Contain("total - choice - search - rank - check"), "the five old parts still add up to total_us");
 			Assert.That(probe, Does.Contain("alloc_bytes={row.AllocBytes} choice_list_us="));
-			Assert.That(probe, Does.Contain("choice_rest_us={row.ChoiceUs - row.ListUs - row.SnapshotUs - row.PlanUs - row.RescueUs - row.ObserversUs}\");"));
+			Assert.That(probe, Does.Contain("choice_rest_us={row.ChoiceUs - row.ListUs - row.SnapshotUs - row.PlanUs - row.RescueUs - row.ObserversUs} \" +\n\t\t\t\t$\"obs_collect_us={row.CollectUs} obs_sort_us={row.SortUs} obs_format_us={row.FormatUs} obs_write_us={row.WriteUs} \" +\n\t\t\t\t$\"obs_rest_us={row.ObserversUs - row.CollectUs - row.SortUs - row.FormatUs - row.WriteUs} obs_refusals={row.Refusals}\");"));
 		}
 
 		// DEFENCE-CHOICE-SPLIT-01: the plan part is reported per planner stage, and the stage with the most time by what it did.

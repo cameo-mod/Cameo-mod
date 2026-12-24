@@ -34,7 +34,7 @@ namespace OpenRA.Mods.CA.Traits
 		public bool BuildForwardOn => Info.BuildForward && switchesActive && !ablateBuildForward.Off(player, AblationIds.BuildForward01);
 
 		internal bool BuildForwardNeedsSupply => !HardFloorActive || HardFloorWantsPlant ||
-			PowerArbiter.HardFloorAtOrBelow(PlayerPower.PowerProvided, PlayerPower.PowerDrained, powerTargetFactorPermille, powerTargetMargin);
+			OpeningPowerMargin01AtOrBelow(PlayerPower.PowerProvided, PlayerPower.PowerDrained);
 
 		internal bool BuildForwardHold(string load) => BuildForwardOn && buildForwardRelief != null
 			&& buildForwardRelief.TryGetValue(load, out var last) && PlayerPower != null
@@ -76,7 +76,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!item.Done || !baseBuilder.BuildForwardOn || !RanksCrawl(item.Item) || orderString != "PlaceBuilding"
 				|| baseBuilder.IsRepairDepot(actor) || baseBuilder.Info.DefenseTypes.Contains(item.Item)
 				|| IsRefineryItem(item.Item) || actor.HasTraitInfo<AttackBaseInfo>() || actor.HasTraitInfo<PlugInfo>()
-				|| !actor.HasTraitInfo<GivesBuildableAreaInfo>() || actor.TraitInfoOrDefault<BuildingInfo>() is not BuildingInfo bi
+				|| !ExtendsArea(actor) || actor.TraitInfoOrDefault<BuildingInfo>() is not BuildingInfo bi
 				|| actor.TraitInfoOrDefault<RequiresBuildableAreaInfo>() is not { } area)
 				return false;
 
@@ -225,6 +225,7 @@ namespace OpenRA.Mods.CA.Traits
 					pass.Score = score;
 					pass.Best = c;
 #if CAMEO_DEV_LOGGING
+					PaceSeen(item);
 					pass.Target = field;
 #endif
 				}

@@ -280,7 +280,9 @@ namespace OpenRA.Mods.Cameo.Test
 			var split = site.IndexOf("if (farFirst && (McvFieldSideOf(f) != McvFieldSide.Far) != nearTier)\n\t\t\t\t\treturn false;", StringComparison.Ordinal);
 			var zone = site.IndexOf("if (safe != null && (rejected.Contains(f.Index)", StringComparison.Ordinal);
 			Assert.That(gate, Is.GreaterThan(0));
-			Assert.That(split, Is.GreaterThan(gate));
+			var parked = site.IndexOf("if (YardFieldBlocked(mcv, f.Center))", StringComparison.Ordinal);
+			Assert.That(parked, Is.GreaterThan(gate), "the bound field veto follows the original eligibility gate");
+			Assert.That(split, Is.GreaterThan(parked));
 			Assert.That(zone, Is.GreaterThan(split), "the zone, half, path and deploy tests are not repeated for a field of the other tier");
 
 			var half = site.IndexOf("if (pick is null && safe != null && TeamClaimHalfOn && !enemyHalfAllowed)", StringComparison.Ordinal);

@@ -52,6 +52,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #if CAMEO_DEV_LOGGING
 			RecordCrawlParity(situation, ratio, floor, admits);
 #endif
+#if CAMEO_DEV_LOGGING
+			// LEARN-PARITY-SIGNAL-01: was this pass or refusal close to the floor? The pass mark is read and cleared by NoteParityAdmit, the refusal mark by NoteParityPauseBound.
+			parityPassMarginal = admits && CrawlParityHold.PassIsMarginal(ratio, floor);
+			parityRefusalMarginal = !admits && CrawlParityHold.RefusalIsMarginal(ratio, floor);
+#endif
 			return admits ? null : CrawlParityTeam.RefusalText(ratio, floor);
 		}
 

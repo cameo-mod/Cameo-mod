@@ -18,13 +18,15 @@ converted, including dormant YAML and packed map override YAML. Archive metadata
 comments and unrelated asset bytes are preserved. Duplicate converted instances
 are rejected. Check `garrison_migration_manifest.json` for the applied conversion.
 
-Mounted inheritance resolution audits maximum Cargo/Garrisonable capacity against
-exclusive port count. 304 mounted port actors are checked. 146 actors deliberately
-retain their original geometry and have `NoFireOverflow: true` at their actor node;
-`garrison_overflow_manifest.json` records each decision, capacity and port count.
-This is a gameplay change: excess occupants remain loaded but cannot fire until a
-port becomes free. Existing occupants keep their stations; there is no modulo or
-random sharing. No new art, offsets, yaws, cones or palette values are fabricated.
+The capacity audit reports when a mounted Cargo or Garrisonable profile can carry
+more occupants than it has authored port geometries. Each armed occupant gets a
+stable independent station. The first stations keep the authored ports. Extra
+stations reuse offsets in ascending port order and can try the other authored
+cones in that same fixed order when the preferred cone cannot cover the target.
+Occupants retain their stations when another occupant leaves. No new geometry
+or random port selection is needed. Old YAML may still set `NoFireOverflow`;
+the field is ignored. `garrison_overflow_manifest.json` is the historical record
+of the original migration.
 
 Stance gating uses the more restrictive of the host and passenger stances: opportunity
 scans require both to be at least Defend, and retaliation requires both to be at least

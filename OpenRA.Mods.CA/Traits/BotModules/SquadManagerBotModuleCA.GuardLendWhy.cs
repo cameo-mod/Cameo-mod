@@ -64,7 +64,7 @@ namespace OpenRA.Mods.CA.Traits
 			var hasTarget = guard != null && guard.IsTargetValid;
 			long threatTarget = hasTarget && guard.IsTargetVisible && guard.TargetActor != null ? UnitValue(guard.TargetActor) : 0;
 			long defence = urgency?.StalemateHomeDefenceValue ?? 0;
-			var need = GuardLend.HoldNeed(threatHome + threatPredicted + threatTarget, defence, Info.ArbiterDefendMarginPercent, request?.Value ?? 0);
+			var need = GuardLend.HoldNeed(threatHome + threatPredicted + threatTarget, defence, DefendMarginOfLastDecision(), request?.Value ?? 0);
 			var quiet = GuardLend.Quiet(hasTarget, rally, request != null, perceived || predicted);
 
 			var keep = 0;
@@ -146,7 +146,7 @@ namespace OpenRA.Mods.CA.Traits
 				.Long("threat_target", threatTarget)
 				.Long("request_value", request?.Value ?? -1)
 				.Long("home_defence", defence)
-				.Int("margin_pct", Info.ArbiterDefendMarginPercent)
+				.Int("margin_pct", DefendMarginOfLastDecision())
 				.Long("need", need)
 				.Int("keep", keep)
 				.Int("lendable", lendable)

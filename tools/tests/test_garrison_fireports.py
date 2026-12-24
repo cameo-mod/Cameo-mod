@@ -61,7 +61,7 @@ class MigrationTest(unittest.TestCase):
                 self.assertEqual(audit.main(), 0)
             self.assertEqual(manifest.read_bytes(), before)
 
-    def test_capacity_optional_geometry_and_explicit_no_fire(self):
+    def test_capacity_reports_geometry_reuse_and_accepts_legacy_flag(self):
         class Rules:
             def __init__(self, text): self.actors = {n.key: n for n in miniyaml.load_text(text)}
             def actor(self, name): return self.actors.get(name)
@@ -69,8 +69,10 @@ class MigrationTest(unittest.TestCase):
         base = "actor:\n\tCargo:\n\t\tMaxWeight: 3\n\tAttackGarrisoned:\n\t\tPortOffsets: 0,0,0, 1,2,3\n"
         rows, errors = audit.mounted_capacity(Path('.'), Rules(base))
         self.assertEqual(rows[0]['ports'], 2)
-        self.assertTrue(any('capacity 3 exceeds 2 ports' in e for e in errors))
-        _, errors = audit.mounted_capacity(Path('.'), Rules(base + "\t\tNoFireOverflow: true\n"))
+        self.assertTrue(rows[0]['reuses_port_geometry'])
+        self.assertEqual(errors, [])
+        legacy_rows, errors = audit.mounted_capacity(Path('.'), Rules(base + "\t\tNoFireOverflow: true\n"))
+        self.assertEqual(legacy_rows, rows)
         self.assertEqual(errors, [])
         _, errors = audit.mounted_capacity(Path('.'), Rules(base + "\t\tPortCones: 128\n"))
         self.assertTrue(any('PortCones length' in e for e in errors))

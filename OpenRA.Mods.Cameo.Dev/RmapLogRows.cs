@@ -77,7 +77,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		public static string Census(string gameId, string seat, int tick, int region, string knowledge, int ageTicks, int generation,
 			int scanCells, int observedCells, int visibleCells, int lastVisibleTick, int lastRefreshTick,
 			int enemyUnits, int enemyBases, int remUnits, int remBases, int resourceCells, int resourceRemembered,
-			int omniUnits, int omniBases)
+			int omniUnits, int omniBases, int hasAnchor = -1)
 		{
 			var b = Begin(CensusType, gameId, seat, tick);
 			Int(b, "region", region);
@@ -98,6 +98,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			Int(b, "res_remembered", resourceRemembered);
 			Int(b, "omni_units", omniUnits);
 			Int(b, "omni_bases", omniBases);
+			Int(b, "has_anchor", hasAnchor);
 			Int(b, "unseen_enemy", UnseenEnemy(enemyUnits, enemyBases, omniUnits, omniBases) ? 1 : 0);
 			return End(b);
 		}

@@ -134,7 +134,9 @@ namespace OpenRA.Mods.Cameo.Test
 				all += File.ReadAllText(f).Replace("\r\n", "\n");
 
 			Assert.That(Regex.Matches(all, @"\(int Units, int Value\) WaveMinBars\(\)").Count, Is.EqualTo(1), "one definition");
-			Assert.That(Regex.Matches(all, @"WaveMinBars\(\)").Count, Is.EqualTo(21), "the definition and the 20 readers including SMART B2, SMART B5 and PUSH-REINFORCE");
+			Assert.That(Regex.Matches(all, @"WaveMinBars\(\)").Count, Is.EqualTo(23), "the definition and the 22 readers including SMART B2, SMART B5, PUSH-REINFORCE and ATTACK-NET");
+			var net = Source(Bots + "SquadManagerBotModuleCA.AttackNet.cs");
+			Assert.That(Regex.Matches(net, @"WaveMinBars\(\)").Count, Is.EqualTo(2), "ATTACK-NET: the join value bar and the lifted remnant's bars, both from the one source");
 			Assert.That(Regex.Matches(all, @"WaveBarUnits\(").Count, Is.EqualTo(2), "the definition and its one caller, WaveMinBars: no reader builds its own bar");
 
 			// M9.03 G3: a DEV build asks the same formula once more with a floor of 1, to see whether the floor decided the bar. It is compiled out of a release build and is

@@ -22,6 +22,7 @@ namespace OpenRA.Mods.Cameo.Traits
 	public sealed partial class ModularBot
 	{
 		public const long SlowRowMinUs = 2000;
+		public const long SlowSpanMinUs = 5000;
 		public const int SlowRowEarlyCap = 200;
 		public const int SlowRowEarlyTick = 10;
 
@@ -64,7 +65,7 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			var gc = gcStart.DeltaCounts();
 			var jit = lastCallJit;
-			decisionHub.Decisions.Commit(BotDecisionLine.Begin("slow", tick, ModuleLabel(t))
+			var row = BotDecisionLine.Begin("slow", tick, ModuleLabel(t))
 				.Int("seat", moduleLogSeat)
 				.Long("us", us)
 				.Long("utc_ms", DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
@@ -76,7 +77,14 @@ namespace OpenRA.Mods.Cameo.Traits
 				.Long("tech_scan_b", lastTech.Bytes)
 				.Int("jit_methods", jit.Methods)
 				.Long("jit_us", jit.Ticks / (TimeSpan.TicksPerMillisecond / 1000))
-				.Bool("early", early));
+				.Bool("early", early);
+
+			// M6_TIME_SPANS_01: a module that keeps named spans adds them (span_<part>_us) when this call took SlowSpanMinUs or more.
+			if (us >= SlowSpanMinUs && t is IBotDevSpans split)
+				for (var i = 0; i < split.DevSpans.Count; i++)
+					row.Long(split.DevSpans.Key(i), split.DevSpans.Us(i));
+
+			decisionHub.Decisions.Commit(row);
 		}
 
 		// Game end (ModularBot.FlushModuleTiming, called from BotRoundRobinScheduler.GameOver for registered family bots only).

@@ -129,7 +129,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(module, Does.Contain("public readonly bool HarvIncomeEdge = false;"));
 
 			var situation = Source("mods/Cameo/Traits/BotModules/BotSituation.cs");
-			Assert.That(situation, Does.Contain("yield return new BotObservedEnemy(seen.ActorID, seen.Location, seen.LastSeenTick, true, false, enemy, harvValue);"));
+			Assert.That(situation, Does.Contain("yield return new BotObservedEnemy(seen.ActorID, seen.Location, seen.LastSeenTick, true, false, enemy, harvValue, firstSeenTick: seen.FirstSeenTick);"));
 		}
 	}
 }

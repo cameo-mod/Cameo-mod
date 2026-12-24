@@ -40,6 +40,12 @@ namespace OpenRA.Mods.CA.Traits
 	/// <summary>Pure per-field harvester cap (HarvesterBotModuleCA.MaxHarvestersPerResourceIndice; 0 or negative = unlimited).</summary>
 	public static class HarvesterFieldCap
 	{
+		public static int ByValue(int norm, int refineries, int price, int oreCells) =>
+			(int)Math.Min(Math.Max(0, oreCells), Math.Max(4L, (long)Math.Max(0, norm) * Math.Max(1, refineries) / Math.Max(1, price)));
+
+		public static int Load(int occupants, bool containsAsker) =>
+			Math.Max(0, Math.Max(0, occupants) - (containsAsker ? 1 : 0));
+
 		public static bool Saturated(int harvesters, int cap) => cap > 0 && harvesters >= cap;
 
 		/// <summary>Harvesters beyond the cap that should be pushed to lacking fields (0 when unlimited).</summary>

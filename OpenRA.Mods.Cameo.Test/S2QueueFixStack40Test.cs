@@ -761,7 +761,8 @@ namespace OpenRA.Mods.Cameo.Test
 			// PERF-ANNULUS-01: the advisor legal-cell list asks AdvisorCanPlace (Map.Contains and IsCellBuildable per footprint cell, the body of CanPlaceBuilding) instead of
 			// calling CanPlaceBuilding (29 -> 28). The same legality test: no order, RNG draw or production call changes.
 			// READY-LABEL-01 adds the DEV-only PlaceBuildingVariantsInfo lookup of PlacementActorsAt: one more token, no order.
-			Assert.That(Count(src, "PlaceBuilding"), Is.EqualTo(29));
+			// REFINERY-BEFORE-TECH-01 adds one PlaceBuilding predicate around the placement receipt (29 -> 30), with no new order.
+			Assert.That(Count(src, "PlaceBuilding"), Is.EqualTo(30));
 		}
 
 		[Test]

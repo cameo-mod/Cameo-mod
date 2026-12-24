@@ -364,6 +364,13 @@ namespace OpenRA.Mods.CA.Traits
 				packageValue = members.Sum(m => m.Value);
 			}
 
+#if CAMEO_DEV_LOGGING
+			if (DecisionLogOn && team?.Order is { Pushed: false, Cancelled: false, GatherOnly: false })
+				foreach (var offer in members)
+					if (offer.Squad.Units.Count > 0)
+						BluffOffer(offer.Squad, offer.Squad.Units[0].Actor.ActorID, cand.TargetId, cand.Cell, packageValue,
+							true, offer.Plan.EtaTicks, null, "package");
+#endif
 			foreach (var m in members)
 				RaidStart(m.Squad, m.Plan, m.Value, cand, actor, decision == RaidLaunch.Join, packageValue, now);
 

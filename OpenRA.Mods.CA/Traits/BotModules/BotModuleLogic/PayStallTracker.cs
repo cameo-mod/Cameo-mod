@@ -47,6 +47,9 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<object, Entry> entries = new(ReferenceEqualityComparer.Instance);
 		readonly List<PayStallRecord> records = new();
 		long tick = -1;
+#if CAMEO_DEV_LOGGING
+		internal bool StalledOnObservation { get; private set; }
+#endif
 
 		/// <summary>Starts a tick. An older tick is ignored.</summary>
 		public void BeginTick(long worldTick)
@@ -63,6 +66,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		public void Observe(object key, int queue, string item, bool atHead, bool started, bool done, bool paused, bool powerNormal, int remainingTime, bool producerPaused = false)
 		{
+#if CAMEO_DEV_LOGGING
+			StalledOnObservation = false;
+#endif
 			if (key == null)
 				throw new ArgumentNullException(nameof(key));
 
@@ -117,7 +123,12 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				e.HeadTicks++;
 				if (remainingTime >= e.LastRemaining)
+				{
 					e.StallTicks++;
+#if CAMEO_DEV_LOGGING
+					StalledOnObservation = true;
+#endif
+				}
 			}
 
 			e.LastRemaining = remainingTime;

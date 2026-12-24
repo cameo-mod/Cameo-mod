@@ -85,7 +85,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		// The engine cancels the READY refinery and refunds it. The cancel is authorised by the whole-area pass that ran
 		// to its end with no legal cell, not by a budget.
-		void RefineryCancelRefund(IBot bot, ProductionQueue queue, ProductionItem currentBuilding)
+		void RefineryCancelRefund(IBot bot, ProductionQueue queue, ProductionItem currentBuilding, int? retryBanTicks = null)
 		{
 			var cancelTarget = BaseBuilderQueueEvalCA.CancelBindTarget(
 				queue.AllQueued(), i => i.Item, currentBuilding.Item, currentBuilding);
@@ -97,7 +97,7 @@ namespace OpenRA.Mods.CA.Traits
 			// F1 (PROTOSS-STALL-FIX-01 review): the same ban as site 5. Without it the refinery is re-bought at once and the
 			// watchdog cycle repeats. The ban lifts after NoSpaceBanTicks or when a new base provider appears.
 			if (NoSpaceBanOn)
-				noSpaceBan[currentBuilding.Item] = (world.WorldTick + baseBuilder.Info.NoSpaceBanTicks, world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player));
+				noSpaceBan[currentBuilding.Item] = (world.WorldTick + (retryBanTicks ?? baseBuilder.Info.NoSpaceBanTicks), world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player));
 
 			EmitQueueTransition(queue, queue.Actor, currentBuilding, currentBuilding.Item, QueueCategoryOf(currentBuilding.Item),
 				BotQueueTransitionKind.Held, BotQueueTransitionReason.RefineryDomainExhausted);

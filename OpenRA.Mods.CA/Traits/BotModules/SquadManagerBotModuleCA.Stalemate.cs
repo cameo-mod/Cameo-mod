@@ -475,9 +475,16 @@ namespace OpenRA.Mods.CA.Traits
 		List<CPos> StalematePath(Actor rep, Mobile mobile, CPos target, HashSet<CPos> buildings, HashSet<CPos> neutral)
 		{
 			var pathFinder = World.WorldActor.Trait<IPathFinder>();
+			OpenRA.Mods.CA.Traits.SafeRouteCA.CountPlain(rep.Owner);
+#if CAMEO_DEV_LOGGING
+			var routeStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 			var path = pathFinder.FindPathToTargetCell(rep, new[] { mobile.ToCell }, target, BlockedByActor.None,
 				customCost: c => buildings.Contains(c) || neutral.Contains(c) ? PathGraph.PathCostForInvalidPath : 0,
 				ignoreActor: null, laneBias: true);
+#if CAMEO_DEV_LOGGING
+			OpenRA.Mods.CA.Traits.SafeRouteCA.RecordSince(rep.Owner, "stalemate", routeStart);
+#endif
 			if (path == null || path.Count == 0)
 				return null;
 			return path.TakeWhile(c => c != mobile.ToCell).ToList();

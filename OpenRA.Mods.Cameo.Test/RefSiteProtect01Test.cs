@@ -197,7 +197,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var part = Source(Ca + "BaseBuilderBotModuleCA.RefSiteProtect01.cs");
 			Assert.That(part, Does.Contain("if (!RefSiteProtectArmed || building == null || Info.RefineryTypes.Contains(building.Name))\n\t\t\t\treturn false;"), "row off = build 3; a refinery is never refused");
 			Assert.That(part, Does.Contain("Info.RefSiteProtect01 && RefineryFirstArmed && PlaceAnywhereArmed && !ablateRefSiteProtect.Off(player, AblationIds.RefSiteProtect01);"), "no exit without the whole-area search");
-			Assert.That(part, Does.Contain("if (refSiteAskTick == now && refSiteAsking != null && refSiteWaivers.Waived(refSiteAsking, now))\n\t\t\t\treturn false;"), "a refusal belongs to the ready item being placed");
+			Assert.That(part, Does.Contain("if (allowWaiver && refSiteAskTick == now && refSiteAsking != null && refSiteWaivers.Waived(refSiteAsking, now))\n\t\t\t\treturn false;"), "a refusal belongs to the ready item being placed");
 
 			var planner = Source(Cameo + "ExpansionPlannerBotModule.RefSiteProtect01.cs");
 			Assert.That(planner, Does.Contain("&& DemandVerdict(a) == RefineryDemand.Verdict.Demand && RefineryFirstOpen(a, tick);"), "every field in demand without an own refinery standing or on the way, not only crawl-reached ones");
@@ -227,6 +227,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(qm.Split("RefSiteProtectWaive(").Length - 1, Is.EqualTo(1), "one exit");
 			var continues = qm.IndexOf("PlaceAnywhereLog(\"search_continues\", currentBuilding.Item, null, false);", StringComparison.Ordinal);
 			var waive = qm.IndexOf("baseBuilder.RefSiteProtectWaive(currentBuilding)", StringComparison.Ordinal);
+			var cancel = qm.IndexOf("CancelFragileRear(bot, queue, currentBuilding);", StringComparison.Ordinal);
+			Assert.That(cancel, Is.GreaterThan(continues).And.LessThan(waive), "an exhausted fragile search cancels before the ordinary waiver");
+			Assert.That(qm, Does.Contain("if (FragileRearHandles(currentBuilding))\n\t\t\t\t\t{\n\t\t\t\t\t\tif (FragileRearHolding(currentBuilding))\n\t\t\t\t\t\t\tKeepPendingAnywhere(queue, currentBuilding, type);\n\t\t\t\t\t\telse\n\t\t\t\t\t\t\tCancelFragileRear(bot, queue, currentBuilding);\n\n\t\t\t\t\t\treturn false;"));
 			var veto = qm.IndexOf("if (location == null && defenseMaskActive && defenseCrawlRejected)\n\t\t\t\treturn false;", StringComparison.Ordinal);
 			Assert.That(continues, Is.GreaterThanOrEqualTo(0));
 			Assert.That(waive, Is.GreaterThan(continues));

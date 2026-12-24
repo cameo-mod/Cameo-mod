@@ -107,9 +107,14 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(search, Does.Not.Contain("qm.EpisodeCertifiedCancel("));
 			Assert.That(queue, Does.Contain("return PlaceReleasedRefinery(bot, queue, currentBuilding);"));
 			Assert.That(anywhere, Does.Contain("EmitEpisodePlacement(bot, queue, item, site, null, null, RefineryPlacedVia.None"));
-			Assert.That(anywhere, Does.Contain("bool Legal(CPos cell) => EngineLegal(cell, actorInfo, bi, producer) && !baseBuilder.PlacementMasked(item.Item, cell);"));
+			Assert.That(anywhere, Does.Contain("bool Legal(CPos cell) => EngineLegal(cell, actorInfo, bi, producer) && !baseBuilder.PlacementMasked(item.Item, cell)\n\t\t\t\t&& FragileRearWideAllows(item, actorInfo, cell);"));
 			Assert.That(anywhere, Does.Contain("PlaceAnywhereReset();\n\t\t\tNoteRefineryGapPhase(null);\n\t\t\tdefenseMaskActive = false;"), "a released refinery is no defence, so it has no planned cells to avoid");
-			Assert.That(anywhere, Does.Contain("var step = PlaceAnywhereSearch(item, actorInfo, queue.Actor, refineryReleased: true);"), "a released refinery passes no objective plan, so the crawl test never blocks it");
+			var start = anywhere.IndexOf("bool PlaceReleasedRefinery", StringComparison.Ordinal);
+			var end = anywhere.IndexOf("// The engine's part of a PlaceAnywhere cell test", start, StringComparison.Ordinal);
+			var released = anywhere.Substring(start, end - start);
+			Assert.That(released, Does.Contain("var step = fallbackOn"));
+			Assert.That(released, Does.Not.Contain("objectivePlan"), "a released refinery passes no objective plan, so the crawl test never blocks it");
+			Assert.That(released, Does.Contain("budgetMultiplier: RefineryGapDeadlineCA.WholeAreaBudgetMultiplier"));
 			Assert.That(anywhere, Does.Contain("KeepPendingAnywhere(queue, item, BuildingType.Refinery, refineryReleased: true);"));
 			var lane = Read(Logic + "BaseBuilderQueueManagerCA.PerfBbLaneC.cs");
 			Assert.That(lane, Does.Contain("active = PlaceReleasedRefinery(bot, queue, entry.Item);"));

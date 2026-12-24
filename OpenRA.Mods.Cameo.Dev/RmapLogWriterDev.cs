@@ -286,7 +286,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			Write(RmapLogRows.Census(gameId, seat.Key, tick, region, RmapLogRows.KnowledgeName(knowledge), seat.Module.AgeTicks(region, tick),
 				seat.Module.Generation, indice.ScanCellCount, indice.ObservedCellCount, indice.VisibleCellCount, indice.LastVisibleTick, indice.LastRefreshTick,
 				indice.EnemyUnitCount, indice.EnemyBaseCount, indice.RememberedEnemyUnitCount, indice.RememberedEnemyBaseCount,
-				indice.ResourceCellsCount, indice.RememberedResourceCells, omniUnits, omniBases));
+				indice.ResourceCellsCount, indice.RememberedResourceCells, omniUnits, omniBases, indice.TryGetAnchor(out _) ? 1 : 0));
 		}
 
 		// DEV ONLY, the truth for E5: the enemies of this seat inside the region's scan circle, seen or not. The bot's census uses the same origin, radius and

@@ -146,10 +146,8 @@ def mounted_capacity(root: Path, rules=None) -> tuple[list[dict], list[str]]:
                 value = trait.get(field)
                 if value is not None and len(value.split(",")) != count:
                     failures.append(f"{name}: {field} length differs from ports")
-            overflow = (trait.get("NoFireOverflow") or "false").lower() == "true"
-            rows.append({"actor": name, "trait": trait.key, "ports": count, "capacity_upper_bound": capacity, "intentional_no_fire": overflow})
-            if capacity > count and not overflow:
-                failures.append(f"{name}: capacity {capacity} exceeds {count} ports without NoFireOverflow acknowledgement")
+            rows.append({"actor": name, "trait": trait.key, "ports": count, "capacity_upper_bound": capacity,
+                         "reuses_port_geometry": capacity > count})
     return rows, failures
 
 

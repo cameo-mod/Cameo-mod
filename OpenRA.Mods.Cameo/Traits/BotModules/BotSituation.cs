@@ -695,7 +695,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 
-	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotEnemyKillNote, IBotEnemyStrengthEstimate, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider, IBotDecisionFinalRows, IBotTeamMemory, IWorldLoaded, IBotArmyBusyProvider
+	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotEnemyKillNote, IBotEnemyStrengthEstimate, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider, IBotDecisionFinalRows, IBotTeamMemory, IWorldLoaded, IBotArmyBusyProvider, INotifyActorDisposing, IBotSeenAirValueProvider
+#if CAMEO_DEV_LOGGING
+		, IBotDevSpans
+#endif
 	{
 		static readonly string[] DefaultPersonalities = { "rush", "turtle", "tech", "expansion", "steamroller", "guerrilla" };
 		internal static readonly string[] DemandNames = { "antiair", "antiarmour", "antiinfantry", "detector", "artillery" };
@@ -971,6 +974,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// The 6c risk gate's fog-honest read: remembered enemy combat value in the
 		// region containing the cell. AntiAir is deliberately excluded (a ground
 		// squad's pre-commit check); air squads do not consult this gate yet.
+		int IBotRegionThreatProvider.RememberedAntiAir(CPos cell)
+		{
+			var regions = Situation?.Regions;
+			if (IsTraitDisabled || regions == null)
+				return -1;
+			var index = regions.IndexOf(cell);
+			return RememberedThreatAtRegion(regions, index, true);
+		}
+
 		int IBotRegionThreatProvider.RememberedEnemyThreatAt(CPos cell)
 		{
 			var regions = Situation?.Regions;
@@ -1219,7 +1231,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					{
 						// HARV-VALUE-02: the harvester's observed value (as the defences above: the observed type's cost when the record has none).
 						var harvValue = seen.Value > 0 ? seen.Value : seen.Info?.TraitInfoOrDefault<ValuedInfo>()?.Cost ?? 0;
-						yield return new BotObservedEnemy(seen.ActorID, seen.Location, seen.LastSeenTick, true, false, enemy, harvValue);
+						yield return new BotObservedEnemy(seen.ActorID, seen.Location, seen.LastSeenTick, true, false, enemy, harvValue, firstSeenTick: seen.FirstSeenTick);
 						continue;
 					}
 
@@ -1231,7 +1243,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					var live = player.World.GetActorById(seen.ActorID);
 					var inView = live != null && live.CanBeViewedByPlayer(player) && live.IsInWorld && !live.IsDead;
 					if (snapshotValid || inView)
-						yield return new BotObservedEnemy(seen.ActorID, seen.Location, seen.LastSeenTick, false, true, enemy);
+						yield return new BotObservedEnemy(seen.ActorID, seen.Location, seen.LastSeenTick, false, true, enemy, firstSeenTick: seen.FirstSeenTick);
 				}
 			}
 		}
@@ -1248,8 +1260,34 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// The enemy army as this bot has SEEN it, for adaptive counter-production (DESIGN §19.1). Only when it
 		// observes through fog; otherwise false, and the unit builder falls back to its omniscient sample.
-		bool IBotEnemyCompositionProvider.TryGetEnemyComposition(out IReadOnlyDictionary<string, int> valueByActorType)
+		bool IBotEnemyCompositionProvider.TryGetEnemyComposition(out IReadOnlyDictionary<string, int> valueByActorType) =>
+			ReadEnemyComposition(false, out valueByActorType, out _, out _);
+
+		bool IBotEnemyCompositionProvider.TryGetEnemyComposition(out IReadOnlyDictionary<string, int> valueByActorType,
+			out int oldestSeenTick, out int newestSeenTick, out int memoryTicks)
 		{
+			memoryTicks = Info.ObservationTimeoutTicks;
+			return ReadEnemyComposition(true, out valueByActorType, out oldestSeenTick, out newestSeenTick);
+		}
+
+		bool IBotEnemyCompositionProvider.TryGetCounterMixObservation(int memoryTicks, out IReadOnlyDictionary<string, int> legacy,
+			out CounterMixObservation observation)
+		{
+			observation = null;
+			legacy = null;
+			if (!((IBotFoggedEnemyProvider)this).FoggedObservation)
+				return false;
+
+			observation = fogMemory.BeginCounterMixObservation(memoryTicks);
+			return ReadEnemyComposition(false, out legacy, out _, out _, observation);
+		}
+
+		void INotifyActorDisposing.Disposing(Actor self) => fogMemory.StopCounterMixObservation();
+
+		bool ReadEnemyComposition(bool includeAge, out IReadOnlyDictionary<string, int> valueByActorType,
+			out int oldestSeenTick, out int newestSeenTick, CounterMixObservation counterMix = null)
+		{
+			oldestSeenTick = newestSeenTick = -1;
 			valueByActorType = null;
 			if (!((IBotFoggedEnemyProvider)this).FoggedObservation)
 				return false;
@@ -1261,8 +1299,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					continue;
 
 				foreach (var seen in fogMemory.Remembered(enemy))
-					if (seen.Combat && !seen.Building && seen.Info != null)
-						composition[seen.Info.Name] = composition.GetValueOrDefault(seen.Info.Name) + Math.Max(1, seen.Value);
+				{
+					if (!seen.Combat || seen.Building || seen.Info == null)
+						continue;
+
+					var value = Math.Max(1, seen.Value);
+					composition[seen.Info.Name] = composition.GetValueOrDefault(seen.Info.Name) + value;
+					if (counterMix != null && !fogMemory.CounterMixDeathKnown(seen.ActorID))
+						counterMix.Observe(seen.ActorID, seen.Info.Name, value, seen.LastSeenTick);
+
+					if (includeAge)
+					{
+						oldestSeenTick = oldestSeenTick < 0 ? seen.LastSeenTick : Math.Min(oldestSeenTick, seen.LastSeenTick);
+						newestSeenTick = Math.Max(newestSeenTick, seen.LastSeenTick);
+					}
+				}
 			}
 
 			valueByActorType = composition;
@@ -1280,6 +1331,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// for an already-latched enemy.
 		public static bool NoteEnemyAirSighting(HashSet<string> latchedEnemies, string enemyInternalName, Func<bool> airSighted) =>
 			latchedEnemies.Contains(enemyInternalName) || (airSighted() && latchedEnemies.Add(enemyInternalName));
+
+		long IBotSeenAirValueProvider.SeenAirValue(out bool producerSeen, out int memoryTicks)
+		{
+			producerSeen = false;
+			memoryTicks = Info.ObservationTimeoutTicks;
+			return ((IBotFoggedEnemyProvider)this).FoggedObservation ? fogMemory.AaNeedSeenValue(out producerSeen) : 0;
+		}
 
 		bool FogShowsEnemyAir(OpenRA.Player enemy)
 		{
@@ -1447,8 +1505,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return true;
 		}
 
+#if CAMEO_DEV_LOGGING
+		// M6_TIME_SPANS_01 (DEV only, record only): see BotDevSpans.
+		readonly BotDevSpans devSpans = new();
+		BotDevSpans IBotDevSpans.DevSpans => devSpans;
+#endif
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void SpanBegin()
+		{
+#if CAMEO_DEV_LOGGING
+			devSpans.Begin();
+#endif
+		}
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void SpanEnd(string key)
+		{
+#if CAMEO_DEV_LOGGING
+			devSpans.End(key);
+#endif
+		}
+
 		void IBotTick.BotTick(IBot bot)
 		{
+			SpanBegin();
 			if (IsTraitDisabled || bot.Player != player)
 				return;
 
@@ -1493,10 +1574,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var tick = player.World.WorldTick;
 			ReopenDormant(tick);
+			SpanEnd("span_prior_us");
 			if (BotPeriod.CarryDue(ref nextEmergencyTick, tick, Info.EmergencyCheckInterval))
 			{
 				CheckEmergency(tick);
 			}
+			SpanEnd("span_emergency_us");
 			if (!BotPeriod.CarryDue(ref nextSnapshotTick, tick, Info.SnapshotInterval))
 				return;
 
@@ -1590,16 +1673,25 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var actorsByOwner = actorBuckets.ByOwner;
 			var ownActors = actorsByOwner.TryGetValue(player, out var ownedActors) ? ownedActors : BotActorBuckets.None;
 			var ownBuildings = ownActors.Where(IsBuilding).ToArray();
-			var ownArmy = ownActors.Where(IsCombatUnit).Sum(Value);
+#if CAMEO_DEV_LOGGING
+			var smartFilter = OpenRA.Mods.CA.Traits.SmartCost.Span("drop_filter");
+#endif
+			var drops = player.PlayerActor.TraitsImplementing<SquadManagerBotModuleCA>().FirstOrDefault(m => !m.IsTraitDisabled && m.DropEnabled);
+			var ownCombat = drops == null ? ownActors : ownActors.Where(a => !drops.DropReserved(a)).ToList();
+#if CAMEO_DEV_LOGGING
+			smartFilter.Dispose();
+#endif
+			var ownArmy = ownCombat.Where(IsCombatUnit).Sum(Value);
 			emergencyOwnArmy = ownArmy;
-			var combatRatios = CombatRatios(ownActors, out var ownCombatProfiles, out var enemyArmyProfiles, out var enemyArmyCounts);
+			var combatRatios = CombatRatios(ownCombat, out var ownCombatProfiles, out var enemyArmyProfiles, out var enemyArmyCounts);
 
 			// CRAWL-FIX-E X1 (N1): the team pass (allied actors, one Predict) runs only while row crawl_parity_team is on for this bot; off = the legacy ratio, nothing extra is read.
 			var teamParity = CrawlParityTeam.OrLegacy(CrawlParityTeamWanted(), combatRatios.Army,
-				() => TeamCombatParity(ownActors, actorsByOwner, ownCombatProfiles, enemyArmyProfiles, enemyArmyCounts));
+				() => TeamCombatParity(ownCombat, actorsByOwner, ownCombatProfiles, enemyArmyProfiles, enemyArmyCounts));
 			var ownDefence = ownBuildings.Where(IsDefence).Sum(Value);
 			var ownHarvesters = ownActors.Count(a => a.Info.HasTraitInfo<HarvesterInfo>());
 			var ownRefineries = ownBuildings.Count(b => b.Info.HasTraitInfo<RefineryInfo>());
+			SpanEnd("span_own_us");
 			var enemies = player.World.Players.Where(IsEligible)
 				.Where(p => p != player && player.RelationshipWith(p) == PlayerRelationship.Enemy)
 				.ToArray();
@@ -1707,6 +1799,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				profiles.Add(enemy, profile);
 			}
 
+			SpanEnd("span_enemies_us");
 			// E1-b: the pass is complete; the new frame replaces the old one in one reference swap (nothing happens when no pass was opened).
 			fogMemory.EstimateFrameEnd();
 
@@ -1730,6 +1823,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				regions.ByEnemy, regions.CellCount, tick, staleAfterTicks);
 
 			var threats = TrackThreats(tick, enemies, actorsByOwner, ownBuildings, fogged);
+			SpanEnd("span_intel_us");
 			armyBusy?.Publish(tick, profiles);
 			var enemyArmy = profiles.Values.Sum(p => p.ArmyValue);
 			var urgency = stalemate == null
@@ -1882,6 +1976,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (decision)
 				lastDecisionTick = tick;
 
+			SpanEnd("span_decide_us");
 			var demand = BuildDemand(profiles.Values, targetProfile, enemyArmy);
 			var demandController = player.PlayerActor.TraitOrDefault<BotCounterDemandController>();
 			var activeDemands = demandController?.ActiveDemands.ToHashSet(StringComparer.Ordinal) ??
@@ -1899,6 +1994,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				lastIssuedCounterDemands = resolvedDemands;
 			}
 
+			SpanEnd("span_demand_us");
 			var ownLiveActors = ownActors.Where(a => a.IsInWorld && !a.IsDead && a.OccupiesSpace != null).ToArray();
 			var ownLiveBuildings = ownBuildings.Where(a => a.IsInWorld && !a.IsDead && a.OccupiesSpace != null).ToArray();
 			var ownBase = ownLiveBuildings.FirstOrDefault(a => a.Info.HasTraitInfo<BaseBuildingInfo>())
@@ -2209,6 +2305,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				pendingSituations.RemoveRange(1000, pendingSituations.Count - 2000);
 #endif
 			actorBuckets.Release();
+			SpanEnd("span_publish_us");
 		}
 
 		string CurrentPersonality()

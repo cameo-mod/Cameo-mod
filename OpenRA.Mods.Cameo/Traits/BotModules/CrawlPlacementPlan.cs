@@ -34,7 +34,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// Log threshold only: design D6's prior for "a fight cell" (remembered enemy value at the cell). The behaviour value is the learnable that arrives with D6; the row also carries
 		/// the raw threat, so the read-out can apply any other line.
 		/// </summary>
-		public const int FightMinValuePrior = 500;
+		public const int FightMinValuePrior = FragileRearCA.FightMinValue;
 
 		/// <summary>
 		/// First hit wins. Not a building placement (a plug) = other. A crawl link = link. A claimed refinery = refinery_field. A defence the defence advisor placed (a protection request

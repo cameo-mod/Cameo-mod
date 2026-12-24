@@ -464,6 +464,9 @@ namespace OpenRA.Mods.Cameo.Traits
 			// (BotIssuer.IssueAs), otherwise the module ticking now is the issuer. `emergency` rides along —
 			// it describes the emission context, not the world state at issue.
 			var by = BotIssuer.Current ?? issuer;
+#if CAMEO_DEV_LOGGING
+			OpenRA.Mods.CA.Traits.BotModules.SquadOrderDoor.DevTag(order);
+#endif
 			Enqueue((Order: order, Issuer: by, Emergency: emergency, Stamps: CaptureStamps(by, order), EnqueuedTick: world.WorldTick));
 		}
 
@@ -873,7 +876,34 @@ namespace OpenRA.Mods.Cameo.Traits
 			},
 			GateHoldersUnchanged,
 			() => actionBudget == null || actionBudget.TryConsumeActions(),
-			GateCommitLeases,
+			plan =>
+			{
+				var committed = GateCommitLeases(plan);
+#if CAMEO_DEV_LOGGING
+				// M2-e: the committed takeover is the claim; counted per taken unit at the door site of the queued order. A unit of an emergency order that goes out
+				// with no holder and no takeover is counted too. Each unit that goes out on Allow is also asked what strict arming (the issuer as a migrated lane)
+				// would say; that answer is only counted. Observation only.
+				if (committed)
+				{
+					var strictAsk = (BotUnitLeases.Of(player) as BotModules.BotUnitLeaseRegistry)?.Info;
+					foreach (var m in plan.Members)
+					{
+						if (m.Verdict == BotModules.BotOrderVerdict.Preempt)
+							OpenRA.Mods.CA.Traits.BotModules.SquadOrderDoor.DevNoteTakeover(item.Order, m.Holder != null);
+						else if (m.Verdict == BotModules.BotOrderVerdict.Allow)
+						{
+							if (item.Emergency && m.Holder == null)
+								OpenRA.Mods.CA.Traits.BotModules.SquadOrderDoor.DevNoteEmergencyUnclaimed(item.Order);
+
+							if (strictAsk != null && BotModules.BotOrderGate<Actor>.Decide(item.Issuer, m.Holder, strictAsk.EnforceAtOrderGate, item.Emergency,
+								strictAsk.EmergencyModules, true) == BotModules.BotOrderVerdict.Refuse)
+								OpenRA.Mods.CA.Traits.BotModules.SquadOrderDoor.DevNoteShadowRefusal(item.Order);
+						}
+					}
+				}
+#endif
+				return committed;
+			},
 			plan =>
 			{
 				if (inFlightPart != null)
@@ -965,7 +995,17 @@ namespace OpenRA.Mods.Cameo.Traits
 
 				if (o.Subject == unit && o.GroupedActors == null
 					&& IsTransportSelfUnload(issuer, o.OrderString, unit.Info.HasTraitInfo<CargoInfo>()))
+				{
+					if (((IBotUnitLeases)registry).LeaseOf(unit) is BotLease flight &&
+						flight.Owner == nameof(SquadManagerBotModuleCA) && flight.Purpose == BotLeasePurpose.Mission &&
+						player.PlayerActor.TraitsImplementing<SquadManagerBotModuleCA>().Any(m => m.OwnsDrop(unit)))
+					{
+						members.Add(new GateMember(unit, o, flight.Owner, flight.Token, BotModules.BotOrderVerdict.Refuse, flight.Revision));
+						return false;
+					}
+
 					return true;
+				}
 
 				// WIRE-FIX-01 A1 (row self_ability_orders): the unit's own armed ability order passes without a lease check, at most once per gap on that unit.
 				// Reads only: the stamp and the counts are written by GateRecord, so a deferred order leaves no trace. Inside the gap the ordinary verdict below decides.
@@ -1527,12 +1567,15 @@ namespace OpenRA.Mods.Cameo.Traits
 #if CAMEO_DEV_LOGGING
 					for (var i = 0; i < calls; i++)
 					{
+						using var smartVisit = t is SquadManagerBotModuleCA or UnitBuilderBotModuleCA or BotModules.EngineerBotModule or BotModules.MasterAiBotModule
+							? SmartCost.Visit(player, issuer) : default;
 						var gcStart = GcStamp.Now();
 						var allocThreadStart = GC.GetAllocatedBytesForCurrentThread();
 						var allocProcStart = GC.GetTotalAllocatedBytes(false);
 						var started = OpenRA.Mods.CA.DevCheckClock.Now();
 						t.BotTick(this);
 						var took = OpenRA.Mods.CA.DevCheckClock.Now() - started;
+						SmartCost.Stop();
 						var allocThread = GC.GetAllocatedBytesForCurrentThread() - allocThreadStart;
 						var allocProc = GC.GetTotalAllocatedBytes(false) - allocProcStart;
 						RecordModuleCall(t, took, gcStart, allocThread, allocProc);

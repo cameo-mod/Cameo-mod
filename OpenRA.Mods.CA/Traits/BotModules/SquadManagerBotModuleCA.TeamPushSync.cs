@@ -87,6 +87,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (fightGroup != null)
 				FightCheck();
 #endif
+
+			if (landingPending && bot != null && !IsTraitDisabled && !World.IsLoadingGameSave && DropEnabled)
+				AdvanceLanding();
+
 			if (bot == null || !Info.TeamPushSync || IsTraitDisabled || World.IsLoadingGameSave)
 				return;
 
@@ -690,6 +694,10 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var (minUnits, minValue) = WaveMinActive ? WaveMinBars() : (0, 0);
+#if CAMEO_DEV_LOGGING
+			if (phase == "start" || phase == "cancel" || phase == "missed")
+				BluffClose(order, order.CancelReason ?? phase, now, minUnits, minValue);
+#endif
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", now, ModuleId)
 				.Int("seat", DecisionSeat)
 				.Str("topic", "team_push_sync")

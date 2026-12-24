@@ -135,6 +135,14 @@ namespace OpenRA.Mods.CA.Traits
 			return squad.ProtectAnchor ?? initialBaseCenter;
 		}
 
-		internal void ProtectDiag(SquadCA squad, string reason) => DiagnosticSquadEvent(squad, "protect_leash", reason);
+		internal void ProtectDiag(SquadCA squad, string reason)
+		{
+#if CAMEO_DEV_LOGGING
+			if (CaptureEscortDev.Active(Player, World.WorldTick) is { Selection: "selected" } trace
+				&& TryGetProtectionRally(out var rally) && rally == trace.Rally)
+				trace.WalkBacks++;
+#endif
+			DiagnosticSquadEvent(squad, "protect_leash", reason);
+		}
 	}
 }

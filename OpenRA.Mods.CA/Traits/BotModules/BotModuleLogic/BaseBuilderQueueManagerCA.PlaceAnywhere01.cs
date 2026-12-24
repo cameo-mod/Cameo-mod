@@ -194,7 +194,21 @@ namespace OpenRA.Mods.CA.Traits
 			PlaceAnywhereReset();
 			NoteRefineryGapPhase(null);
 			defenseMaskActive = false;
-			if (paStepTick == world.WorldTick || DeferPlaceAnywhereStep(queue))
+			if (RefineryGapFallbackCancelDue(item)
+				&& TryCancelRefineryGapDeadline(bot, queue, item,
+					RefineryGapFallbackHardTimeout(item) ? "whole_area_release_deadline" : "whole_area_no_site", RefineryGapFallbackHardTimeout(item)))
+				return false;
+
+			var gapOn = RefineryGapOn(item);
+			var deadlineGapOn = gapOn && RefineryGapDeadlineOn;
+			var fallbackOn = RefineryGapFallbackOn(item);
+			if (deadlineGapOn && refineryGapStepTick == world.WorldTick)
+			{
+				KeepPendingAnywhere(queue, item, BuildingType.Refinery, refineryReleased: true);
+				return false;
+			}
+
+			if (!deadlineGapOn && (paStepTick == world.WorldTick || DeferPlaceAnywhereStep(queue)))
 			{
 				KeepPendingAnywhere(queue, item, BuildingType.Refinery, refineryReleased: true);
 				return false;
@@ -204,21 +218,21 @@ namespace OpenRA.Mods.CA.Traits
 			CPos? candidate = null;
 			var variant = 0;
 			var source = "released_pa";
-			if (RankReady(queue, item, actorInfo, true, false, ref candidate, ref variant, ref source, out _))
+			if (!fallbackOn && RankReady(queue, item, actorInfo, true, false, ref candidate, ref variant, ref source, out _))
 			{
 				KeepPendingAnywhere(queue, item, BuildingType.Refinery, refineryReleased: true);
 				return false;
 			}
 
 			// REFINERY-GAP-01: a ranked site that serves no field waits for the gap search below.
-			if (candidate is CPos ranked && (ServedOnRelease(item, ranked) || !RefineryGapOn(item)))
+			if (candidate is CPos ranked && (ServedOnRelease(item, ranked) || !gapOn && !fallbackOn))
 			{
 				DropPendingAnywhere(queue);
 				EmitEpisodePlacement(bot, queue, item, ranked, null, null, RefineryPlacedVia.None, refreshBuildings: false);
 				return true;
 			}
 
-			if (paStepTick == world.WorldTick)
+			if (paStepTick == world.WorldTick && !deadlineGapOn)
 			{
 				KeepPendingAnywhere(queue, item, BuildingType.Refinery, refineryReleased: true);
 				return false;
@@ -227,32 +241,67 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			var paWatch = System.Diagnostics.Stopwatch.StartNew();
 #endif
-			if (RefineryGapOn(item))
+			if (gapOn)
 			{
+				if (deadlineGapOn)
+					refineryGapStepTick = world.WorldTick;
 				var near = RefineryGapStep(queue, item, actorInfo);
 #if CAMEO_DEV_LOGGING
 				PlaceAnywhereStepLog(item.Item, paWatch.Elapsed.TotalMilliseconds);
 #endif
 				if (near is CPos nearest)
 				{
+					var deadlineBest = refineryGapPasses.TryGetValue(item, out var gapPass) && gapPass.DeadlineBest;
+					if (deadlineGapOn)
+						RefineryGapDeadlineLog(item, "gap", deadlineBest ? "placed_best_at_deadline" : "placed_gap_site", nearest);
+					
 					DropPendingAnywhere(queue);
 					EmitEpisodePlacement(bot, queue, item, nearest, null, null, RefineryPlacedVia.None, refreshBuildings: false);
 					return true;
 				}
 
+				if (RefineryGapFallbackCancelDue(item)
+					&& TryCancelRefineryGapDeadline(bot, queue, item,
+						RefineryGapFallbackHardTimeout(item) ? "whole_area_release_deadline" : "whole_area_no_site", RefineryGapFallbackHardTimeout(item)))
+					return false;
+
 				KeepPendingAnywhere(queue, item, BuildingType.Refinery, refineryReleased: true);
 				return false;
 			}
 
-			var step = PlaceAnywhereSearch(item, actorInfo, queue.Actor, refineryReleased: true);
+			RefineryGapPass fallback = null;
+			if (fallbackOn && refineryGapPasses.TryGetValue(item, out fallback))
+				fallback.FallbackVisits++;
+
+			var step = fallbackOn
+				? fallback.FallbackComplete ? (Cell: (CPos?)null, Complete: true)
+					: PlaceAnywhereSearch(item, actorInfo, queue.Actor, refineryReleased: true,
+						budgetMultiplier: RefineryGapDeadlineCA.WholeAreaBudgetMultiplier)
+				: PlaceAnywhereSearch(item, actorInfo, queue.Actor, refineryReleased: true);
 #if CAMEO_DEV_LOGGING
 			PlaceAnywhereStepLog(item.Item, paWatch.Elapsed.TotalMilliseconds);
 #endif
 			if (step.Cell is { } site)
 			{
+				if (fallbackOn)
+					RefineryGapDeadlineLog(item, "whole_area", "placed_whole_area_site", site);
 				DropPendingAnywhere(queue);
 				EmitEpisodePlacement(bot, queue, item, site, null, null, RefineryPlacedVia.None, refreshBuildings: false);
 				return true;
+			}
+
+			if (fallbackOn)
+			{
+				if (step.Complete && fallback != null)
+					fallback.FallbackComplete = true;
+
+				if (RefineryGapFallbackCancelDue(item)
+					&& TryCancelRefineryGapDeadline(bot, queue, item,
+						RefineryGapFallbackHardTimeout(item) ? "whole_area_release_deadline" : "whole_area_no_site", RefineryGapFallbackHardTimeout(item)))
+					return false;
+
+				KeepPendingAnywhere(queue, item, BuildingType.Refinery, refineryReleased: true);
+				return false;
 			}
 
 			if (step.Complete)
@@ -279,7 +328,7 @@ namespace OpenRA.Mods.CA.Traits
 		// One bounded visit of the whole-area search for a READY building. Found = the cell to place at; otherwise Complete says whether the pass ran to its end
 		// (no legal cell anywhere in our buildable area) or only used up this visit's budget (the building stays READY and the next visit resumes).
 		(CPos? Cell, bool Complete) PlaceAnywhereSearch(ProductionItem item, ActorInfo actorInfo, Actor producer, bool refineryReleased = false,
-			IReadOnlySet<CPos> objectivePlan = null, IBotFrontDefenseObjectiveProvider objectiveProvider = null)
+			IReadOnlySet<CPos> objectivePlan = null, IBotFrontDefenseObjectiveProvider objectiveProvider = null, int budgetMultiplier = 1)
 		{
 #if CAMEO_DEV_LOGGING
 			using var bbStep = BbStepScope.Step(baseBuilder.BbSpikeActive, BbStep.SearchAnywhere);
@@ -300,7 +349,7 @@ namespace OpenRA.Mods.CA.Traits
 				return (null, true);
 			}
 
-			var budget = CrawlGrant();
+			var budget = (int)Math.Min(int.MaxValue, (long)CrawlGrant() * Math.Max(1, budgetMultiplier));
 #if CAMEO_DEV_LOGGING
 			placeAnywhereStepBudget = budget;
 			placeAnywhereStepPhase = "preferred";
@@ -378,7 +427,8 @@ namespace OpenRA.Mods.CA.Traits
 				cell => EngineLegal(cell, actorInfo, bi, producer)
 					&& !baseBuilder.PlacementMasked(item.Item, cell)
 					&& !BaseBuilderBotModuleCA.CrawlFootprintBlocked(objectivePlan, bi, cell)
-					&& PlaceAnywhereGapOk(actorInfo, bi, cell));
+					&& PlaceAnywhereGapOk(actorInfo, bi, cell)
+					&& FragileRearWideAllows(item, actorInfo, cell));
 
 #if CAMEO_DEV_LOGGING
 			placeAnywhereStepPhase = placeGapPhase == 1 ? "rear" : "preferred";
@@ -506,7 +556,8 @@ namespace OpenRA.Mods.CA.Traits
 			var law = objectiveProvider as IBotExpansionTargetProvider
 				?? (defenseMaskActive ? defenseProvider : pass.ObjectiveReleased ? baseBuilder.RefineryLawProvider() : null);
 			var plan = objectivePlan ?? law?.CrawlPlannedFootprintCells;
-			bool Legal(CPos cell) => EngineLegal(cell, actorInfo, bi, producer) && !baseBuilder.PlacementMasked(item.Item, cell);
+			bool Legal(CPos cell) => EngineLegal(cell, actorInfo, bi, producer) && !baseBuilder.PlacementMasked(item.Item, cell)
+				&& FragileRearWideAllows(item, actorInfo, cell);
 			bool Planned(CPos cell) => BaseBuilderBotModuleCA.CrawlFootprintBlocked(plan, bi, cell);
 			FrontDefenseObjective? claim = null;
 			if (objectiveProvider?.TryGetClaimedFrontDefense(producer, item.Item, out var claimed) == true)

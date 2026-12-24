@@ -29,6 +29,20 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(dir, Is.Not.Null, "repository root (mod.config) not found above " + AppContext.BaseDirectory);
 			return File.ReadAllText(Path.Combine(dir.FullName, relative)).Replace("\r\n", "\n");
 		}
+
+		[Test]
+		public void FormTimeoutUsesOnlyTheExistingCounts()
+		{
+			var play = RepoFile(Bots + "SquadManagerBotModuleCA.SneakRaids.cs");
+			foreach (var call in new[] { "requester.RequestedProductionCount(", "m.CensusInFlight(choice.Name)" })
+				Assert.That(play.IndexOf(call, StringComparison.Ordinal), Is.GreaterThanOrEqualTo(0).And.EqualTo(play.LastIndexOf(call, StringComparison.Ordinal)));
+
+			Assert.That(play, Does.Contain("formNeed = formRequested = formFlight = -1;").And.Contain("formNeed = count;"));
+			Assert.That(play, Does.Contain("if (phase == \"end\" && reason == \"form_timeout\")"));
+			foreach (var key in new[] { "form_stop", "claimed", "requested", "in_flight", "minimum", "needed", "remaining_budget" })
+				Assert.That(play, Does.Contain("(\"" + key + "\", "));
+		}
+
 		[Test]
 		public void BothCapReadersUseTheWholeArmy()
 		{

@@ -255,6 +255,9 @@ namespace OpenRA.Mods.CA.Traits
 		public static IBotUnitLeases Of(Player player) =>
 			player?.PlayerActor.TraitsImplementing<IBotUnitLeases>().FirstOrDefault(l => l.IsTraitEnabled());
 
+		/// <summary>M2-e proof counters (DEV callers only), read only: true when the unit has no live lease or another owner holds it. Changes nothing.</summary>
+		public static bool DevUnheldBy(IBotUnitLeases leases, Actor actor, string owner) => leases.LeaseOf(actor)?.Owner != owner;
+
 		/// <summary>Claim through a possibly-absent service: without one, every claim succeeds (the old behaviour).</summary>
 		public static bool TryClaim(IBotUnitLeases leases, Actor actor, string owner, BotLeasePurpose purpose, int durationTicks) =>
 			leases == null || leases.TryClaim(actor, owner, purpose, durationTicks);

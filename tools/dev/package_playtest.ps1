@@ -1,7 +1,7 @@
 # Local only. Run tools\dev\package_playtest.cmd from a full Windows checkout.
 # Requires a reviewed build and launch slot. No release targets, upload or installer.
 [CmdletBinding()]
-param([string]$OutputRoot = 'C:\cameo-playtest')
+param([string]$OutputRoot = 'C:\cameo-playtest', [switch]$WindowsOnly)
 
 $ErrorActionPreference = 'Stop'
 if ($env:CameoOfficialPackaging -eq 'true') { throw 'Official packaging cannot produce a DEV playtest.' }
@@ -9,6 +9,7 @@ $root = (Resolve-Path "$PSScriptRoot\..\..").Path
 $seven = 'C:\Program Files\7-Zip\7z.exe'
 $utf8 = [Text.UTF8Encoding]::new($false)
 $platforms = 'win-x64','linux-x64','osx-x64','osx-arm64'
+if ($WindowsOnly) { $platforms = @('win-x64') }
 
 function Assert-Space([string]$Path, [long]$Bytes) {
     $drive = [IO.DriveInfo]::new([IO.Path]::GetPathRoot($Path))
@@ -22,7 +23,7 @@ function Invoke-DotnetStep {
     if ($LASTEXITCODE -ne 0) { throw "dotnet failed ($LASTEXITCODE) for $args" }
 }
 
-function Write-Checksums([string]$Dir) {
+function Write-Checksums([string]$Dir, [string]$LauncherPath = '') {
     $sum = Join-Path $Dir 'SHA256SUMS'
     $writer = [IO.StreamWriter]::new($sum, $false, $utf8)
     try {
@@ -31,6 +32,7 @@ function Write-Checksums([string]$Dir) {
             $name = $file.Substring($Dir.Length + 1).Replace('\','/')
             $writer.WriteLine((Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $name)
         }
+        if ($LauncherPath) { $writer.WriteLine((Get-FileHash -LiteralPath $LauncherPath -Algorithm SHA256).Hash.ToLowerInvariant() + '  ../' + [IO.Path]::GetFileName($LauncherPath)) }
     } finally { $writer.Dispose() }
 }
 
@@ -58,59 +60,35 @@ function Test-SavedSettingsName([string]$Leaf) {
     return ($name -ieq 'settings.yaml') -or ($name -ieq 'settings.yml')
 }
 
-# $Rel is the path inside one platform payload ('/' separators). True only for the exact allowlisted regular file whose SHA-256 equals the engine source of the pinned checkout.
-function Test-SettingsAllowed([string]$Rel, [bool]$IsFolder, [string]$FullPath) {
-    if ($IsFolder -or !($Rel -ceq $settingsAllowed)) { return $false }
-    # Size first (cheap, and a different length can never be the pinned file), then the pinned hash.
-    if ([IO.FileInfo]::new($FullPath).Length -ne $settingsAllowedSize) { return $false }
-    return (Get-FileHash -LiteralPath $FullPath -Algorithm SHA256).Hash -eq $settingsAllowedSha
-}
-
-# The same exact path for an archive entry. A listing has no content, so the size must equal the engine source (the content hash was checked on the folder the archive was made from).
+# The exact allowlisted path for an archive entry. A listing has no content, so the size must equal the engine source (the content hash was checked on the folder the archive was made from).
 function Test-SettingsAllowedListed([string]$Rel, [string]$Folder, [long]$Size) {
-    # The record must say "Folder = -" itself; a missing flag is not read as a file.
+    # Folder status is derived from the 7-Zip Attributes field.
     return $Folder -ceq '-' -and ($Rel -ceq $settingsAllowed) -and $Size -eq $settingsAllowedSize
 }
 
 # $RidFolders: $Dir is the output root, whose first path segment must be one of the platform folders.
-function Assert-NoSavedSettings([string]$Dir, [string]$Stage, [bool]$RidFolders = $false) {
+function Assert-NoSavedSettings([string]$Dir, [string]$Stage, [string[]]$AllowedPaths) {
     if (!(Test-Path -LiteralPath $Dir -PathType Container)) { Stop-Package "Settings check ($Stage): missing directory." }
-    $allowed = 0
-    # Allowed hits per payload: key '.' for one payload folder, the platform folder name for the output root.
-    $allowedBy = @{}
-    $seen = 0
-    $pending = [Collections.Generic.Stack[string]]::new()
-    $pending.Push($Dir)
+    $counts = @{}; foreach ($rel in $AllowedPaths) { $counts[$rel] = 0 }
+    $seen = 0; $files = 0; $pending = [Collections.Generic.Stack[string]]::new(); $pending.Push($Dir)
     while ($pending.Count -gt 0) {
         $current = $pending.Pop()
-        # EnumerateFileSystemInfos lists hidden and system entries too; an access error propagates and stops the build.
         foreach ($entry in [IO.DirectoryInfo]::new($current).EnumerateFileSystemInfos()) {
-            $seen++
-            $rel = $entry.FullName.Substring($Dir.Length).TrimStart('\', '/').Replace('\', '/')
+            $seen++; $rel = $entry.FullName.Substring($Dir.Length).TrimStart('\', '/').Replace('\', '/')
             $isFolder = $entry -is [IO.DirectoryInfo]
-            if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) { Stop-Package "Settings check ($Stage): link or reparse point at $rel." }
+            if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) { Stop-Package "Settings check ($Stage): link at $rel." }
             if (Test-SavedSettingsName $entry.Name) {
-                $inside = $rel
-                $payloadKey = '.'
-                if ($RidFolders) {
-                    $cut = $rel.IndexOf('/')
-                    $inside = if ($cut -gt 0 -and ($platforms -contains $rel.Substring(0, $cut))) { $rel.Substring($cut + 1) } else { '' }
-                    if ($cut -gt 0) { $payloadKey = $rel.Substring(0, $cut) }
-                }
-                if (Test-SettingsAllowed $inside $isFolder $entry.FullName) { $allowed++; $allowedBy[$payloadKey] = 1 + [int]$allowedBy[$payloadKey] }
-                else { Stop-Package "Settings check ($Stage): saved settings file, or not the engine chrome file, at $rel." }
+                $exact = @($AllowedPaths | Where-Object { $_ -ceq $rel })
+                if ($exact.Count -ne 1 -or $isFolder -or $entry.Length -ne $settingsAllowedSize -or (Get-FileHash -LiteralPath $entry.FullName -Algorithm SHA256).Hash -cne $settingsAllowedSha) { Stop-Package "Settings check ($Stage): unexpected settings entry $rel." }
+                $counts[$exact[0]]++
             }
-            if ($isFolder) { $pending.Push($entry.FullName) }
+            if ($isFolder) { $pending.Push($entry.FullName) } else { $files++ }
         }
     }
-    if ($seen -eq 0) { Stop-Package "Settings check ($Stage): nothing to inspect." }
-    # The engine chrome file must be PRESENT exactly once in every payload (all platform folders of the output root): a nonempty tree without it fails closed.
-    $required = if ($RidFolders) { @($platforms) } else { @('.') }
-    foreach ($key in $required) {
-        $count = [int]$allowedBy[$key]
-        if ($count -ne 1) { Stop-Package "Settings check ($Stage): the engine chrome file $settingsAllowed must exist exactly once in $key (found $count)." }
-    }
-    Write-Host "Settings check ($Stage): $allowed allowlisted (sha ok), 0 other"
+    if ($seen -eq 0) { Stop-Package "Settings check ($Stage): empty tree." }
+    foreach ($rel in $AllowedPaths) { if ($counts[$rel] -ne 1) { Stop-Package "Settings check ($Stage): expected exactly one $rel." } }
+    $allowed = @($AllowedPaths).Count
+    Write-Host "Settings check ($Stage): $allowed allowlisted (sha ok), 0 other, $files files scanned"
 }
 
 # Checks the entry list of a finished 7z, not the folder it was made from. Returns the number of entries checked.
@@ -126,6 +104,7 @@ function Assert-ArchiveListing([string]$Archive, [string]$Rid) {
     $pathLines = 0
     $path = ''
     $folder = ''
+    $attrs = ''
     $size = -1L
     $allowed = 0
     for ($i = $start[0] + 1; $i -le $lines.Count; $i++) {
@@ -137,8 +116,10 @@ function Assert-ArchiveListing([string]$Archive, [string]$Rid) {
                 $parts = $path.Split('/')
                 $hit = $false
                 foreach ($part in $parts) { if (Test-SavedSettingsName $part) { $hit = $true } }
+                # CONT_03: 7-Zip 26.02 prints no 'Folder =' line in -slt records; a record with an Attributes line and no D flag is a regular file, a D flag is a folder.
+                if ($attrs -eq '') { Stop-Package "Settings check (archive $Rid): missing Attributes for $path." }; $folder = if ($attrs.Contains('D')) { '+' } else { '-' }
                 if ($hit) {
-                    if (Test-SettingsAllowedListed $path.Substring($Rid.Length + 1) $folder $size) { $allowed++ }
+                    if (Test-SettingsAllowedListed $path.Substring(6) $folder $size) { $allowed++ }
                     else { Stop-Package "Settings check (archive $Rid): saved settings entry, or not the engine chrome file, $path." }
                 }
             }
@@ -146,29 +127,30 @@ function Assert-ArchiveListing([string]$Archive, [string]$Rid) {
             $pathLines = 0
             $path = ''
             $folder = ''
+            $attrs = ''
             $size = -1L
             continue
         }
         # Header-style record lines only. A name with an embedded line break shows up as a line that does not parse.
         if ($line -notmatch '^[A-Za-z][A-Za-z ]* =( |$)') { Stop-Package "Settings check (archive $Rid): unparseable listing line." }
         $record++
-        if ($line -ceq 'Folder = +') { $folder = '+' } elseif ($line -ceq 'Folder = -') { $folder = '-' }
+        # Folder status is derived only from Attributes at the end of the record.
+        if ($line -match '^Attributes = (.*)$') { $attrs = $Matches[1] }
         if ($line -match '^Size = (\d+)$') { $size = [long]$Matches[1] }
         if ($line.StartsWith('Path = ', [StringComparison]::Ordinal)) {
             $pathLines++
             $entries++
             $path = $line.Substring(7).Replace('\', '/')
             if ($path.Length -eq 0 -or $path.StartsWith('/') -or $path -match '(^|/)\.\.(/|$)' -or $path -match '^[A-Za-z]:') { Stop-Package "Settings check (archive $Rid): unsafe entry path." }
-            if ($path -ne $Rid -and !$path.StartsWith("$Rid/", [StringComparison]::Ordinal)) { Stop-Package "Settings check (archive $Rid): entry outside $Rid." }
-            if ($path -eq $Rid) { $path = "$Rid/" }
+            if ($path -cne 'Cameo' -and !$path.StartsWith('Cameo/', [StringComparison]::Ordinal) -and $path -cne $(if ($Rid -eq 'win-x64') { 'Start Cameo Playtest.cmd' } else { 'Start Cameo Playtest.sh' })) { Stop-Package "Unexpected archive root entry: $path" }
+            if ($path -ceq 'Cameo') { $path = 'Cameo/' }
             $paths.Add($path)
         }
     }
     # The engine chrome file must be listed exactly once: an archive without it, or with it twice, fails closed.
     if ($allowed -ne 1) { Stop-Package "Settings check (archive $Rid): the engine chrome file $settingsAllowed must be listed exactly once (found $allowed)." }
     Write-Host "Settings check (archive $Rid): $allowed allowlisted (path and size ok), 0 other"
-    $launcher = if ($Rid -eq 'win-x64') { 'Start Cameo Playtest.cmd' } else { 'Start Cameo Playtest.sh' }
-    foreach ($expected in @("$Rid/$launcher", "$Rid/README_PLAYTEST.txt", "$Rid/mods/cameo-dev/mod.yaml")) {
+    foreach ($expected in @($(if ($Rid -eq 'win-x64') { 'Start Cameo Playtest.cmd' } else { 'Start Cameo Playtest.sh' }), 'Cameo/README_PLAYTEST.txt', 'Cameo/mods/cameo-dev/mod.yaml')) {
         if (!($paths | Where-Object { $_ -ieq $expected })) { Stop-Package "Settings check (archive $Rid): listing is missing $expected." }
     }
     return $entries
@@ -188,7 +170,7 @@ function Assert-ArchivedSettingsHash([string]$Archive, [string]$Rid, [string]$Ou
     New-Item -ItemType Directory -Path $temp | Out-Null
     $failure = $null
     try {
-        $entry = ("$Rid/$settingsAllowed").Replace('/', '\')
+        $entry = ("Cameo/$settingsAllowed").Replace('/', '\')
         & $seven e $Archive "-o$temp" -y -- $entry | Out-Null
         if ($LASTEXITCODE -ne 0) { Stop-Package "Settings check (archive $Rid): extracting the engine chrome entry failed ($LASTEXITCODE)." }
         $files = @([IO.DirectoryInfo]::new($temp).EnumerateFileSystemInfos())
@@ -233,12 +215,12 @@ function Assert-Payload([string]$Dir, [string]$Rid) {
     if (!(Get-ChildItem -LiteralPath "$Dir\glsl" -Filter '*.vert')) { throw 'Missing shaders' }
     foreach ($file in [IO.Directory]::EnumerateFiles($Dir, '*', 'AllDirectories')) {
         $rel = $file.Substring($Dir.Length + 1)
-        if ($rel -match '(^|\\)(\.git|bin|obj|tools)(\\|$)|\.(cs|csproj|sln|ps1|py|cmd|bat)$') { throw "Unexpected payload file $rel" }
+        if ($rel -match '(^|\\)(\.git|bin|obj|tools)(\\|$)|\.(cs|csproj|sln|ps1|py|cmd|bat|pdb)$') { throw "Unexpected payload file $rel" }
     }
 }
 
 function Confirm-WindowsMenu([string]$Dir) {
-    & "$PSScriptRoot\check_dev_assembly.ps1" -BinDir $Dir
+    & "$PSScriptRoot\check_dev_assembly.ps1" -BinDir (Join-Path $Dir 'Cameo')
     if ($LASTEXITCODE -ne 0) { throw 'DEV assembly check failed' }
     $support = Join-Path $root ('artifacts\playtest-verify-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $support | Out-Null
@@ -247,7 +229,7 @@ function Confirm-WindowsMenu([string]$Dir) {
     $oldSupport = $env:CAMEO_PLAYTEST_VERIFY_DIR
     try {
         $env:CAMEO_PLAYTEST_VERIFY_DIR = $support
-        $proc = Start-Process -FilePath $env:ComSpec -WorkingDirectory $Dir -ArgumentList '/d /c call "Start Cameo Playtest.cmd" --verify' -PassThru -WindowStyle Hidden
+        $proc = Start-Process -FilePath $env:ComSpec -WorkingDirectory $Dir -ArgumentList '/d /c call ".\Start Cameo Playtest.cmd" --verify' -PassThru -WindowStyle Hidden
     } finally { $env:CAMEO_PLAYTEST_VERIFY_DIR = $oldSupport }
     if (!$proc.WaitForExit(180000)) {
         # Close only this verification process tree.
@@ -262,11 +244,69 @@ function Confirm-WindowsMenu([string]$Dir) {
     }
 }
 
+# Files of our own must not carry the builder's user folder or a private e-mail. Third-party binaries in the
+# payload root hold their own authors' build paths, so only the OpenRA* ones are read there. The match is never printed.
+$privatePatterns = @(
+    @('a Windows user folder path', [regex]::new('(?i)(?<=[A-Z]):[\\/]+Users[\\/]+[^\\/\r\n"]+', 'Compiled')),
+    @('a home folder path', [regex]::new('/home/[a-z0-9_.-]+/', 'Compiled')),
+    @('a macOS user folder path', [regex]::new('/Users/[A-Za-z0-9_.-]+/', 'Compiled')),
+    @('an e-mail address', [regex]::new('(?i)(?<=[A-Z0-9._%+-])@(gmail|googlemail|hotmail|outlook|live|yahoo|proton|protonmail|gmx|icloud)\.[A-Z]', 'Compiled')))
+
+function Find-PrivateData([byte[]]$Bytes) {
+    # Latin-1 keeps every byte; the second form, without NULs, also reads UTF-16 strings inside binaries.
+    $text = [Text.Encoding]::GetEncoding(28591).GetString($Bytes)
+    foreach ($form in @($text, $text.Replace("`0", ''))) {
+        foreach ($pattern in $privatePatterns) { if ($pattern[1].IsMatch($form)) { return $pattern[0] } }
+    }
+    return ''
+}
+
+# $Dir is one platform folder: the start script and the payload folder Cameo.
+function Assert-NoPrivateData([string]$Dir) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $payloadRoot = Join-Path $Dir 'Cameo'
+    $checked = 0
+    foreach ($file in [IO.Directory]::EnumerateFiles($Dir, '*', 'AllDirectories')) {
+        $info = [IO.FileInfo]::new($file)
+        if ($info.DirectoryName -ieq $payloadRoot -and $info.Extension -match '^\.(dll|exe|so|dylib)$' -and $info.Name -notlike 'OpenRA*') { continue }
+        $rel = $file.Substring($Dir.Length + 1)
+        if ($info.Extension -match '^\.(oramap|zip)$') {
+            $zip = [IO.Compression.ZipFile]::OpenRead($file)
+            try {
+                foreach ($entry in $zip.Entries) {
+                    $buffer = [IO.MemoryStream]::new()
+                    $stream = $entry.Open()
+                    try { $stream.CopyTo($buffer) } finally { $stream.Dispose() }
+                    $kind = Find-PrivateData $buffer.ToArray()
+                    if ($kind) { Stop-Package "Private data check: $rel, entry $($entry.FullName), holds $kind." }
+                }
+            } finally { $zip.Dispose() }
+        } else {
+            $kind = Find-PrivateData ([IO.File]::ReadAllBytes($file))
+            if ($kind) { Stop-Package "Private data check: $rel holds $kind." }
+        }
+        $checked++
+    }
+    if ($checked -eq 0) { Stop-Package 'Private data check: no file was read.' }
+    Write-Host "Private data check: $checked files, no user folder path or e-mail"
+}
+
+$otherStart = @'
+Linux x64 and macOS: from the extracted directory run sh "Start Cameo Playtest.sh".
+If macOS blocks launch, send the warning to the team. Do not disable system security.
+On Apple Silicon use osx-arm64. On Intel Macs use osx-x64.
+'@
+$otherChecked = 'Linux and macOS are built, not launch-verified.'
+if ($WindowsOnly) {
+    $otherStart = 'This package is Windows x64 only. Linux and macOS builds come in a later pass.'
+    $otherChecked = ''
+}
+
 $windows = @'
 @echo off
 setlocal DisableDelayedExpansion
 echo Logs are in "%APPDATA%\OpenRA\Logs"
-pushd "%~dp0" || goto failed
+pushd "%~dp0Cameo" || goto failed
 set "support=%APPDATA%\OpenRA"
 set "probe="
 if /i "%~1"=="--verify" (
@@ -275,7 +315,7 @@ if /i "%~1"=="--verify" (
     set "probe=Cameo.VerifyPlaytest=True Game.IntroductionPromptVersion=2 Debug.SystemInformationVersionPrompt=6 Debug.SendSystemInformation=False Debug.CheckVersion=False Game.FetchNews=False"
 )
 if not exist "%support%" mkdir "%support%"
-".\OpenRA.exe" Game.Mod=cameo-dev Engine.EngineDir=. Engine.ModSearchPaths=mods Engine.SupportDir="%support%" %probe%
+".\OpenRA.exe" Game.Mod=cameo-dev Engine.EngineDir=. Engine.ModSearchPaths=mods Engine.SupportDir="%support%" Cameo.ModSha=@@MODSHA@@ Cameo.EngineSha=@@ENGINESHA@@ %probe%
 set "rc=%errorlevel%"
 popd
 if "%rc%"=="0" exit /b 0
@@ -288,9 +328,9 @@ exit /b 1
 $unix = @'
 #!/bin/sh
 set -eu
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/Cameo"
 chmod +x ./OpenRA ./OpenRA.Server
-exec ./OpenRA Game.Mod=cameo-dev Engine.EngineDir=. Engine.ModSearchPaths=mods
+exec ./OpenRA Game.Mod=cameo-dev Engine.EngineDir=. Engine.ModSearchPaths=mods Cameo.ModSha=@@MODSHA@@ Cameo.EngineSha=@@ENGINESHA@@
 '@
 
 $outCreated = $false
@@ -317,6 +357,9 @@ try {
     } elseif ((Get-Content -LiteralPath 'engine\VERSION' -Raw).Trim() -ne $engine) {
         throw 'Fetched engine VERSION differs from mod.config.'
     }
+    # The start scripts name the exact build, so each decision log carries it.
+    $windows = $windows.Replace('@@MODSHA@@', $sha).Replace('@@ENGINESHA@@', $engine)
+    $unix = $unix.Replace('@@MODSHA@@', $sha).Replace('@@ENGINESHA@@', $engine)
     $name = 'Cameo-DEV-' + (Get-Date -Format 'yyyyMMdd-HHmmss') + '-' + $sha.Substring(0,8)
     $out = Join-Path ([IO.Path]::GetFullPath($OutputRoot)) $name
     if ($out -notmatch '^[A-Za-z]:\\' -or $out.Contains(';')) { throw 'Use a local drive path without semicolons.' }
@@ -333,12 +376,10 @@ Engine $engine
 
 Extract the entire archive to a short writable path. Keep the files together.
 Windows x64: double-click Start Cameo Playtest.cmd.
-Linux x64 and macOS: from the extracted directory run sh "Start Cameo Playtest.sh".
-If macOS blocks launch, send the warning to the team. Do not disable system security.
-On Apple Silicon use osx-arm64. On Intel Macs use osx-x64.
+$otherStart
 The runtime is included. This folder does not need a compiler, SDK or Python.
 Windows was checked at the main menu with a fresh profile and bot decision logging on.
-Linux and macOS are built, not launch-verified.
+$otherChecked
 
 Settings > Advanced controls Cameo match telemetry. It defaults on in a fresh
 profile. Please leave it on before starting a match. Changes take effect next game.
@@ -367,31 +408,40 @@ Existing installations may use a legacy support directory.
         Assert-Space $out ([Math]::Max(1GB, [long]$bytes))
         $dir = Join-Path $out $rid
         New-Item -ItemType Directory -Path $dir | Out-Null
-        $dest = $dir.Replace('\','/') + '/'
+        $payload = Join-Path $dir 'Cameo'
+        New-Item -ItemType Directory -Path $payload | Out-Null
+        $dest = $payload.Replace('\','/') + '/'
         foreach ($project in $projects) {
             # RuntimeIdentifier as an MSBuild property also works on the solution.
             Invoke-DotnetStep publish $project -c Release $dev "-p:TargetPlatform=$rid" "-p:RuntimeIdentifier=$rid" '-p:SelfContained=true' '-p:CopyGenericLauncher=true' '-p:PublishTrimmed=false' '-p:PublishSingleFile=false' '-p:DebugType=None' '-p:UseSharedCompilation=false' '-nodeReuse:false' "-p:PublishDir=$dest"
         }
         Invoke-DotnetStep msbuild CameoDev.proj '-t:StageDevContent' $dev "-p:CameoDevOutputPath=$dest" '-nodeReuse:false'
-        Assert-Payload $dir $rid
+        # Debug symbols carry the builder's source paths; none goes to a tester.
+        foreach ($pdb in @(Get-ChildItem -LiteralPath $payload -Recurse -File -Force | Where-Object { $_.Extension -ieq '.pdb' })) {
+            Remove-Item -LiteralPath $pdb.FullName -Force
+            Write-Host "$rid removed debug symbols $($pdb.Name)"
+        }
+        Assert-Payload $payload $rid
         if ($rid -eq 'win-x64') {
             [IO.File]::WriteAllText("$dir\Start Cameo Playtest.cmd", ($windows -replace '\r?\n', [Environment]::NewLine) + [Environment]::NewLine, [Text.Encoding]::ASCII)
             Confirm-WindowsMenu $dir
         } else {
             [IO.File]::WriteAllText("$dir\Start Cameo Playtest.sh", ($unix -replace '\r','') + [char]10, $utf8)
         }
-        [IO.File]::WriteAllText("$dir\README_PLAYTEST.txt", $readme, $utf8)
+        [IO.File]::WriteAllText("$payload\README_PLAYTEST.txt", $readme, $utf8)
         # G1: the payload is complete (launcher and README included); nothing else is added before the checksums and the archive.
-        Assert-NoSavedSettings $dir "$rid payload"
-        Write-Checksums $dir
+        Assert-NoSavedSettings $payload "$rid payload" @($settingsAllowed)
+        Assert-NoPrivateData $dir
+        $startName = if ($rid -eq 'win-x64') { 'Start Cameo Playtest.cmd' } else { 'Start Cameo Playtest.sh' }
+        Write-Checksums $payload (Join-Path $dir $startName)
         $bytes = (Get-ChildItem -LiteralPath $dir -File -Recurse -Force | Measure-Object -Property Length -Sum).Sum
         if ($bytes -le 0) { throw "Empty package $rid" }
         Write-Host "$rid payload size $bytes bytes"
         Assert-Space $out ([long]($bytes * 1.1) + 64MB)
         $archive = Join-Path $out "$name-$rid.7z"
-        Push-Location $out
+        Push-Location $dir
         try {
-            & $seven a -t7z -mx=3 -mmt=2 $archive $rid
+            & $seven a -t7z -mx=3 -mmt=2 $archive '*'
             if ($LASTEXITCODE -ne 0 -or (Get-Item -LiteralPath $archive).Length -le 0) { throw "Archive failed for $rid" }
             & $seven t $archive
             if ($LASTEXITCODE -ne 0) { throw "Archive integrity check failed for $rid" }
@@ -404,10 +454,11 @@ Existing installations may use a legacy support directory.
     }
     [IO.File]::WriteAllText("$out\README_PLAYTEST.txt", $readme, $utf8)
     # G1: the whole output tree, then every archive must have been listed, before the checksums and the success message.
-    Assert-NoSavedSettings $out "output tree" $true
+    $allowedOutput = @($platforms | ForEach-Object { "$_/Cameo/$settingsAllowed" })
+    Assert-NoSavedSettings $out "output tree" $allowedOutput
     if ($archivesChecked -ne @($platforms).Count) { Stop-Package "Settings check: $archivesChecked of $(@($platforms).Count) archives were listed." }
     Write-Checksums $out
-    Assert-NoSavedSettings $out "output tree after checksums" $true
+    Assert-NoSavedSettings $out "output tree after checksums" $allowedOutput
     Write-Host "Local playtest complete at $out"
 } catch {
     # Mark the output as incomplete, but only a folder this run created. Any failure counts, not only the settings checks.

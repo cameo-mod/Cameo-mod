@@ -11,11 +11,13 @@
 
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
 using NUnit.Framework;
 using OpenRA.Mods.CA.Traits.BotModules;
+using OpenRA.Mods.Common.Traits;
 using OpenRA.Mods.Cameo.Traits.BotModules;
 
 namespace OpenRA.Mods.Cameo.Test
@@ -441,6 +443,33 @@ namespace OpenRA.Mods.Cameo.Test
 			window.Add(new(0, 0, 4, 1000, 100, 100, new[] { int.MaxValue, int.MaxValue, 0, 0, 0, 0, 0 }));
 			window.Add(new(750, 750, 4, 1000, 100, 100, new[] { int.MaxValue, int.MaxValue, 750, 0, 0, 0, 0 }));
 			Assert.That(window.Features(750).Fields["army_value_slope"].Value, Is.EqualTo(1000));
+		}
+		[Test]
+		public void EmptyMapCellsDoNotHideAResourceFieldFromMapFeatures()
+		{
+			var resourceValues = new Dictionary<string, int>(StringComparer.Ordinal) { ["Tiberium"] = 100 };
+			var mapResources = new[]
+			{
+				ResourceLayerContents.Empty,
+				new ResourceLayerContents("Tiberium", 2),
+			};
+			var cells = mapResources.Select((content, index) => new PublicMapFeatureCell(index, index, 0,
+				true, false, true, 0, ContextFeatureProviderBotModule.ResourceValueOf(content, resourceValues))).ToArray();
+			var edges = new[] { new PublicMapFeatureEdge(0, 1, 1), new PublicMapFeatureEdge(1, 0, 1) };
+			var geometry = new PublicMapFeatureGraph(2, 1, cells, edges);
+			var features = geometry.Features(0, Array.Empty<int>(), Array.Empty<int>(), 2).Fields;
+
+			Assert.That(features["total_resource_value"].Present, Is.True);
+			Assert.That(features["total_resource_value"].Value, Is.EqualTo(200));
+			Assert.That(features["resource_field_count"].Value, Is.EqualTo(1));
+
+			var provider = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "mods", "Cameo",
+				"Traits", "BotModules", "ContextFeatureProviderBotModule.cs")).Replace("\r\n", "\n");
+			Assert.That(provider, Does.Contain("var resourceValue = ResourceValueOf(content, resourceValues);"));
+			Assert.That(provider, Does.Contain("if (content.Type != null && resourceValues != null && resourceValues.TryGetValue(content.Type, out var unitValue))"));
+			Assert.That(provider, Does.Contain("ReportMapFailure(geometry.Failure);"));
+			Assert.That(provider, Does.Contain("w.AddFrameEndTask(_ =>"));
+			Assert.That(provider, Does.Contain("if (mapRowWritten)"));
 		}
 	}
 }

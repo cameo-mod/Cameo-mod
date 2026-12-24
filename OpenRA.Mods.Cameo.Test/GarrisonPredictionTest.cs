@@ -37,6 +37,23 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(own.MaximumRangeAgainst(infantry), Is.EqualTo(WDist.Zero));
 		}
 		[Test]
+		public void PredictorIncludesExtraPassengerWeaponsOnlyWithinTheirRange()
+		{
+			var f = new AttackGarrisonedTest.Fixture();
+			f.Enter(f.Rifle);
+			f.Enter(f.Rocket);
+			var extra = f.Create("rifle", f.Own, WPos.Zero);
+			f.Enter(extra);
+
+			var own = BotUnitProfiles.Get(f.Host, f.Own);
+			var target = BotUnitProfiles.Get(f.Infantry, f.Own);
+			Assert.That(own.DamagePerTickAgainst(target), Is.EqualTo(40.0 / 3).Within(0.00001));
+
+			f.Infantry.Trait<IPositionable>().SetCenterPosition(f.Infantry, new WPos(6000, 0, 0));
+			Assert.That(own.DamagePerTickAgainst(target), Is.EqualTo(20.0 / 3).Within(0.00001));
+		}
+
+		[Test]
 		public void EnemyCargoCompositionIsPrivateAndHiddenTargetsHaveNoPortPrediction()
 		{
 			var f = new AttackGarrisonedTest.Fixture(); f.Enter(f.Rifle); f.Enter(f.Rocket);

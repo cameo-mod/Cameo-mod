@@ -159,6 +159,7 @@ namespace OpenRA.Mods.CA.Traits
 			var key = indice.IndiceIndex;
 			var fresh = HarvSafeCA.FreshStamp(harvDangerUntil.TryGetValue(key, out var danger), danger.Until, now);
 			harvDangerUntil[key] = (fresh ? now : danger.Since, now + HarvDangerTicks());
+			HarvReturnStamp(key);
 			harvUnsafeCache.Remove(key);
 
 			if (e.DamageState == DamageState.Dead)

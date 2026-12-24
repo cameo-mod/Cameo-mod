@@ -9,16 +9,12 @@
  */
 #endregion
 
-using OpenRA.Mods.Common.Traits;
-
 namespace OpenRA.Mods.CA.Traits
 {
-	// One owner per player. A corrupt restored state is a hold, not absence of a
-	// provider; callers must not bypass the budget when Faulted is true.
-	public interface IBotRecoverySpendOwner
+	// UNIT-INTERVAL-EMPTY-QUEUE-01 row.
+	public static partial class AblationIds
 	{
-		RecoverySpendLedgerCA Ledger { get; }
-		bool Faulted { get; }
-		(ProductionQueue Queue, ActorInfo Item, RecoverySpendPolicyCA.EssentialLane Lane)? SelectEssential(int minimumExcessPower);
+		// UnitIntervals only chooses between units: an empty queue whose roll has nothing else takes the interval-held unit. Row off = the queue stands empty until the interval ends.
+		public const string UbIntervalGiveWay = "ub_interval_giveway";
 	}
 }

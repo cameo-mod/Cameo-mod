@@ -93,35 +93,48 @@ namespace OpenRA.Mods.CA.Traits
 		public const int HardFloorFactorPermille = 1200;
 		public const int HardFloorMargin = 200;
 
-		static Int128 HardFloorRequired(Int128 demand, int factorPermille, int margin)
+		static Int128 HardFloorRequired(Int128 demand, int factorPermille, int margin, int minimumMargin)
 		{
 			var proportional = (demand * Math.Max(HardFloorFactorPermille, factorPermille) + 999) / 1000;
-			var additive = demand + Math.Max(HardFloorMargin, margin);
+			var additive = demand + Math.Max(Math.Max(0, minimumMargin), margin);
 			return Int128.Max(proportional, additive);
 		}
 
 		public static long HardFloorTarget(long demand, int factorPermille, int margin) =>
-			(long)Int128.Min(long.MaxValue, HardFloorRequired(Math.Max(0, demand), factorPermille, margin));
+			HardFloorTarget(demand, factorPermille, margin, HardFloorMargin);
+
+		public static long HardFloorTarget(long demand, int factorPermille, int margin, int minimumMargin) =>
+			(long)Int128.Min(long.MaxValue, HardFloorRequired(Math.Max(0, demand), factorPermille, margin, minimumMargin));
 
 		public static bool HardFloorAdmits(long supply, long demand, long candidateSupply, long candidateDemand, int factorPermille, int margin) =>
+			HardFloorAdmits(supply, demand, candidateSupply, candidateDemand, factorPermille, margin, HardFloorMargin);
+
+		public static bool HardFloorAdmits(long supply, long demand, long candidateSupply, long candidateDemand, int factorPermille, int margin, int minimumMargin) =>
 			supply >= 0 && demand >= 0 && candidateSupply >= 0 && candidateDemand >= 0
-			&& (Int128)supply + candidateSupply >= HardFloorRequired((Int128)demand + candidateDemand, factorPermille, margin);
+			&& (Int128)supply + candidateSupply >= HardFloorRequired((Int128)demand + candidateDemand, factorPermille, margin, minimumMargin);
 
 		public static bool HardFloorAtOrBelow(long supply, long demand, int factorPermille, int margin) =>
-			supply >= 0 && demand >= 0 && supply <= HardFloorRequired(demand, factorPermille, margin);
+			HardFloorAtOrBelow(supply, demand, factorPermille, margin, HardFloorMargin);
+
+		public static bool HardFloorAtOrBelow(long supply, long demand, int factorPermille, int margin, int minimumMargin) =>
+			supply >= 0 && demand >= 0 && supply <= HardFloorRequired(demand, factorPermille, margin, minimumMargin);
 		// A plant must improve the signed margin after its own draw. At equality the
 		// start gate may use that improvement to open headroom for the next load.
 		public static bool HardFloorImproves(long supply, long demand, long candidateSupply, long candidateDemand,
-			int factorPermille, int margin, bool allowAtTarget = false)
+			int factorPermille, int margin, bool allowAtTarget = false) =>
+			HardFloorImproves(supply, demand, candidateSupply, candidateDemand, factorPermille, margin, HardFloorMargin, allowAtTarget);
+
+		public static bool HardFloorImproves(long supply, long demand, long candidateSupply, long candidateDemand,
+			int factorPermille, int margin, int minimumMargin, bool allowAtTarget = false)
 		{
 			if (supply < 0 || demand < 0 || candidateSupply <= 0 || candidateDemand < 0)
 				return false;
 
-			var before = HardFloorRequired(demand, factorPermille, margin);
+			var before = HardFloorRequired(demand, factorPermille, margin, minimumMargin);
 			if (supply > before || (supply == before && !allowAtTarget))
 				return false;
 
-			var after = HardFloorRequired((Int128)demand + candidateDemand, factorPermille, margin);
+			var after = HardFloorRequired((Int128)demand + candidateDemand, factorPermille, margin, minimumMargin);
 			return candidateSupply > after - before;
 		}
 

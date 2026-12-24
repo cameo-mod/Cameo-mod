@@ -81,12 +81,18 @@ namespace OpenRA.Mods.CA.Traits
 			var margin = RaidGateKnob(RaidGateLaneMarginKnob, Info.RaidGateLaneMarginPermille, RaidLaunchGate.MinLaneMarginPermille, RaidLaunchGate.MaxLaneMarginPermille);
 			if (RaidGateAnySafe(owner, source, from, to, squadValue, margin, out var lanes, out var safeLanes, out var lowestThreat))
 			{
+#if CAMEO_DEV_LOGGING
+				BluffGate(owner, source, to, squadValue, true);
+#endif
 				RaidGateRow("launch", owner, source.ActorID, squadValue, lowestThreat, lanes, safeLanes, margin, 0);
 				return false;
 			}
 
 			var cooldown = RaidGateKnob(RaidGateCooldownKnob, Info.RaidGateReformCooldownTicks, RaidLaunchGate.MinCooldownTicks, RaidLaunchGate.MaxCooldownTicks);
 			raidGateReformUntilTick = World.WorldTick + cooldown;
+#if CAMEO_DEV_LOGGING
+			BluffGate(owner, source, to, squadValue, false);
+#endif
 			RaidGateRow("hold", owner, source.ActorID, squadValue, lowestThreat, lanes, safeLanes, margin, cooldown);
 			DismissSquad(owner);
 			return true;

@@ -153,5 +153,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		/// <summary>A parity pause that ended at the bound counts down only when no corridor loss happened since it started.</summary>
 		public static bool QuietPause(int pauseStart, int lastCorridorLossTick) => pauseStart >= 0 && lastCorridorLossTick < pauseStart;
+
+		/// <summary>LEARN-PARITY-SIGNAL-01: a pass tells something about the floor only when it was close to it, a ratio under floor x 1.25; a pass far above the floor would have passed a higher floor too.</summary>
+		public const int MarginalPassPct = 125;
+
+		public static bool PassIsMarginal(int ratioPct, int floorPct) => floorPct > 0 && ratioPct * 100L < floorPct * (long)MarginalPassPct;
+
+		/// <summary>The same window below the floor: a refusal is close only at a ratio above floor / 1.25; an army far below would have been refused by a lower floor too.</summary>
+		public static bool RefusalIsMarginal(int ratioPct, int floorPct) => floorPct > 0 && ratioPct * (long)MarginalPassPct > floorPct * 100L;
+
+		/// <summary>LEARN-PARITY-SIGNAL-01: the fewest up and down events of one game that give a signal (LearnRule.Balance).</summary>
+		public const int MinSignalEvents = 3;
 	}
 }

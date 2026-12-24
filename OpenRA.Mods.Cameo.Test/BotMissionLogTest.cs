@@ -57,6 +57,17 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(BotMissionReasons.IsValid("x_"), Is.False);
 		}
 
+		[TestCase("raid:garrison_52_48:r1", "raid:garrison:r1")]
+		[TestCase("raid:Multi10:r1", "raid:unknown:r1")]
+		[TestCase("raid:garrison_private:r1", "raid:garrison:r1")]
+		public void RaidKindDoesNotExposeTheTargetToken(string id, string expected)
+		{
+			var record = new BotMissionRecord { MissionId = id, Event = BotMissionEvent.Published, Tick = 1 };
+			var line = AiMissionLogWriterDev.BuildLine(MissionEvent.Detach(record, default), "g", "m", "map", DateTime.UnixEpoch);
+			using var doc = JsonDocument.Parse(line);
+			Assert.That(doc.RootElement.GetProperty("mission_id").GetString(), Is.EqualTo(expected));
+		}
+
 		[Test]
 		public void AMissionEventIsItsOwnRecordKindWithNoAttempt()
 		{

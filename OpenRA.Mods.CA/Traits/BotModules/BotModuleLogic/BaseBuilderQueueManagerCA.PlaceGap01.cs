@@ -10,6 +10,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
@@ -36,6 +37,7 @@ namespace OpenRA.Mods.CA.Traits
 		bool PlaceGapOn => baseBuilder.PlaceGapArmed && !ablatePlaceGap.Off(player, AblationIds.PlaceGap01);
 
 		Func<CPos, bool> gapBlockedAt;
+		readonly Dictionary<BuildingInfo, CPos[]> gapRings = [];
 
 		// Walls and gates do not take part in the gap: a wall line is meant to touch.
 		static bool GapExempt(ActorInfo info) =>
@@ -65,7 +67,16 @@ namespace OpenRA.Mods.CA.Traits
 				return true;
 
 			gapBlockedAt ??= GapBlockedAt;
-			return PlaceGapCA.RingFree(bi.Tiles(cell), PlaceGapCA.MinGapCells, gapBlockedAt);
+			var size = bi.Dimensions;
+			// Translation and footprint construction normally commute. Retain the old walk if
+			// either the relative ring or translated footprint crosses the packed CPos boundary.
+			if (new CPos(size.X, size.Y) - CPos.Zero != size || new CPos(cell.X + size.X, cell.Y + size.Y) - cell != size)
+				return PlaceGapCA.RingFree(bi.Tiles(cell), PlaceGapCA.MinGapCells, gapBlockedAt);
+
+			if (!gapRings.TryGetValue(bi, out var ring))
+				gapRings.Add(bi, ring = PlaceGapCA.RingOffsets(bi.Tiles(CPos.Zero), PlaceGapCA.MinGapCells));
+
+			return PlaceGapCA.RingFree(cell, ring, gapBlockedAt);
 		}
 
 		// In the preferred passes, non-fragile items retain the gap and fragile items retain the rear.

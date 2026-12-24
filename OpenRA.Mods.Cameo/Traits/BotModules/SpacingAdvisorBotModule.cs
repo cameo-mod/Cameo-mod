@@ -130,6 +130,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return false;
 		}
 
+		// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
 		CPos? IBotPlacementAdvisor.ChooseCell(ActorInfo building, IReadOnlyList<CPos> candidates, Func<CPos, bool> stillPlaceable)
 		{
 			if (IsTraitDisabled || !Info.RerankCandidates || candidates == null || candidates.Count == 0)

@@ -350,7 +350,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(run, Does.Contain("var killed = Player.Shroud.IsVisible(run.LastSeenCell) && run.LastActor is { IsDead: true };"), "the cell's visibility is tested before the stale actor is read (CM F1)");
 
 			// Counts of the raid's actors (join minimum, offers, heartbeat) skip dead units until the manager prunes them (CM N1).
-			Assert.That(run, Does.Not.Contain(".Units.Count"), "alive counts only: RaidMovers(s).Count");
+			// The DEV bluff observer checks that its sample squad has a first member. The release path still counts only live movers.
+			var releaseRun = Regex.Replace(run, @"^#if CAMEO_DEV_LOGGING\n.*?^#endif\n", string.Empty, RegexOptions.Multiline | RegexOptions.Singleline);
+			Assert.That(releaseRun, Does.Not.Contain(".Units.Count"), "alive counts only: RaidMovers(s).Count");
 			Assert.That(Count(run, "RaidMovers("), Is.GreaterThanOrEqualTo(8));
 
 			// The probe ring is a flood over explored, terrain-legal cells.

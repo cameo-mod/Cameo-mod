@@ -27,7 +27,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 	public enum PressureSiteKind { EnemyHarvester, EnemyRefinery, NeutralEconomy }
 
 	/// <summary>One observed economy site: an id, the last seen cell and tick, a kind. R3: neutral economy (derricks) is its own kind.</summary>
-	public readonly record struct PressureSite(uint ActorId, CPos Location, int LastSeenTick, PressureSiteKind Kind);
+	public readonly record struct PressureSite(uint ActorId, CPos Location, int LastSeenTick, PressureSiteKind Kind)
+	{
+		public uint? ObservedOwner { get; init; }
+		public int FirstSeenTick { get; init; } = -1;
+	}
 
 	/// <summary>
 	/// What the director shows a play each scan (read-only). A play never reads the world through it; the observed-economy and target seams are in the context.

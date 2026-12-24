@@ -552,7 +552,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var length = (cell - miner.Location).Length;
 			if (cell != mobile.ToCell && mobile.PathFinder is PathFinder paths)
 			{
+				OpenRA.Mods.CA.Traits.SafeRouteCA.CountPlain(miner.Owner);
+#if CAMEO_DEV_LOGGING
+				var routeStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 				var path = paths.FindPathToTargetCell(miner, new[] { mobile.ToCell }, cell, BlockedByActor.Immovable, laneBias: false);
+#if CAMEO_DEV_LOGGING
+				OpenRA.Mods.CA.Traits.SafeRouteCA.RecordSince(miner.Owner, "slave_miner", routeStart);
+#endif
 				if (path == null || path.Count == 0)
 					return null;
 

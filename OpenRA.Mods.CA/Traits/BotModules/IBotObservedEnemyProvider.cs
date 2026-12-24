@@ -18,8 +18,9 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public readonly struct BotObservedEnemy
 	{
-		public BotObservedEnemy(uint actorId, CPos location, int lastSeenTick, bool harvester, bool refinery, OpenRA.Player owner, int value = 0)
+		public BotObservedEnemy(uint actorId, CPos location, int lastSeenTick, bool harvester, bool refinery, OpenRA.Player owner, int value = 0, int firstSeenTick = -1)
 		{
+			FirstSeenTick = firstSeenTick;
 			Value = value;
 			ActorId = actorId;
 			Location = location;
@@ -31,6 +32,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		public uint ActorId { get; }
 		public CPos Location { get; }
+		public int FirstSeenTick { get; }
 		public int LastSeenTick { get; }
 		public bool Harvester { get; }
 		public bool Refinery { get; }

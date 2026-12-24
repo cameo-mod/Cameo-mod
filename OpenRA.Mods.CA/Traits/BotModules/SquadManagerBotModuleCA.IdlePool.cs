@@ -44,6 +44,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>The one read-side check of a pool unit. Off: exactly `!IsClaimedByOther`. On: not held by another owner, and the squad manager holds a lease on it (an Idle claim is taken when there is none). Has a claim side effect: call it only where the unit may be ordered or drafted, never from a counting-only read.</summary>
 		internal bool PoolLeaseOk(IBotUnitLeases leases, Actor actor)
 		{
+			if (HeroReservedForBunker(actor))
+				return false;
+
 			if (BotUnitLeases.IsClaimedByOther(leases, actor, LeaseOwner))
 				return false;
 

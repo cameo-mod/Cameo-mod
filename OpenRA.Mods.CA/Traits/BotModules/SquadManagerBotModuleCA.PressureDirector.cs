@@ -366,7 +366,11 @@ namespace OpenRA.Mods.CA.Traits
 				var sites = observedBuf;
 				sites.Clear();
 				foreach (var o in m.RaidObservedEconomy())
-					sites.Add(new PressureSite(o.ActorId, o.Location, o.LastSeenTick, o.Refinery ? PressureSiteKind.EnemyRefinery : PressureSiteKind.EnemyHarvester));
+					sites.Add(new PressureSite(o.ActorId, o.Location, o.LastSeenTick, o.Refinery ? PressureSiteKind.EnemyRefinery : PressureSiteKind.EnemyHarvester)
+					{
+						ObservedOwner = o.Owner?.PlayerActor.ActorID,
+						FirstSeenTick = o.FirstSeenTick
+					});
 
 				// R3: the NeutralEconomy kind (derricks) has no fog-honest provider yet; the first play that needs it adds the source (nothing is guessed here).
 				return sites;

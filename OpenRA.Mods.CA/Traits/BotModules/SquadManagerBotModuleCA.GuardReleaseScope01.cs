@@ -155,6 +155,13 @@ namespace OpenRA.Mods.CA.Traits
 
 		internal bool ShouldReleaseScopedDefenders(SquadCA guard, bool rallyHeld, bool quiet)
 		{
+			// GUARD-FAR-ASSET-01: an asset that is lost or no longer ours ends the guard at once.
+			if (AttackNetAssetLost(guard))
+			{
+				GuardReleaseScopeRow(guard, GuardReleaseAsset, "asset_lost", true, rallyHeld, 0);
+				return true;
+			}
+
 			if (!quiet)
 				protectionQuietSinceTick = -1;
 

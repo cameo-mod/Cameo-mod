@@ -136,10 +136,6 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		int dangerMissTick = -1;
 		int dangerMisses;
 
-		sealed class RouteVisitBudgetExceeded : Exception
-		{
-		}
-
 		void NoteDangerMiss()
 		{
 			if (dangerMissTick != world.WorldTick)

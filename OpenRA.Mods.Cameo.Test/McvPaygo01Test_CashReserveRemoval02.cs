@@ -487,6 +487,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(planner, Does.Contain("var freeLongFieldCount = FreeLongMcvFields().Count();"), "demand needs the count, not a result array");
 			Assert.That(planner, Does.Contain("LongMcvFieldEligible(field, McvReservationCenters(exceptMcvId), ActiveCrawlField());"), "final handoff still reads current reservations");
 			Assert.That(planner, Does.Contain("if (!LongMcvFieldEligible(f, mcv.ActorID))"), "the final legacy destination revalidates short/parked/reserved fields");
+			Assert.That(planner, Does.Contain("if (YardFieldBlocked(mcv, f.Center))"), "the per-MCV arrival park is an additional veto");
 			Assert.That(planner, Does.Contain("McvLongSiteEligible(hops, Info.McvMinHops, IsShortCrawlField(field.Center, x?.Anchors ?? ownYardCells)"), "EXPAND-FIX-01: the anchors are the own yards unless F1 adds the allied ones");
 			Assert.That(planner, Does.Contain("bool IBotMcvExpansionOpportunityProvider.HasLongMcvOpportunity()"));
 			Assert.That(planner, Does.Contain("ownYardCells = yardCells;"), "range anchors are refreshed even when FieldCoverage is off");

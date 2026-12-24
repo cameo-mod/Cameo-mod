@@ -139,6 +139,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// MIDDLE-01 (Sonnet F1): an exempt pass is not a pass of the floor, so it is no evidence for crawl.parity_floor_pct (a corridor loss after it credits nothing).
 			if (!parityCoverExempt)
 				lastParityPassTick = tick;
+
+			// LEARN-PARITY-SIGNAL-01: a later corridor loss counts only when the last real pass was close to the floor.
+			if (!parityCoverExempt)
+				lastParityPassMarginal = parityPassMarginal;
+
+			parityPassMarginal = false;
 #endif
 			if (CrawlParityClockHoldOn)
 				crawlParityHold.OnAdmit(tick, ParityHoldClearTicks);
@@ -150,18 +156,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	}
 
 #if CAMEO_DEV_LOGGING
-	// N2: the credit of crawl.parity_floor_pct (DEV only; the release build compiles no caller). Up = a crawl link lost in the corridor within 1500 ticks after a parity pass; down = a parity pause that
-	// reached the pause bound with no corridor loss since it started. One value per game, handed to the DEV exposure writer.
+	// N2: the credit of crawl.parity_floor_pct (DEV only; the release build compiles no caller). Up = a crawl link lost in the corridor within 1500 ticks after a parity pass close to the floor (under floor x 1.25); down = a parity pause that
+	// reached the pause bound with no corridor loss since it started, its refusal close to the floor (above floor / 1.25). One value per game, handed to the DEV exposure writer.
 	public partial class ExpansionPlannerBotModule : IBotLearnSignals
 	{
 		int parityFloorUp;
 		int parityFloorDown;
 		int lastParityPassTick = -1;
+		bool parityPassMarginal;
+		bool lastParityPassMarginal;
+		bool parityRefusalMarginal;
 		int lastParityCorridorLossTick = -1;
 
 		void NoteParityCorridorLoss(int tick)
 		{
-			if (CrawlParityHold.LossAfterPass(lastParityPassTick, tick))
+			if (lastParityPassMarginal && CrawlParityHold.LossAfterPass(lastParityPassTick, tick))
 				parityFloorUp++;
 
 			lastParityCorridorLossTick = tick;
@@ -169,7 +178,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		void NoteParityPauseBound(int pauseStart)
 		{
-			if (CrawlParityHold.QuietPause(pauseStart, lastParityCorridorLossTick))
+			if (parityRefusalMarginal && CrawlParityHold.QuietPause(pauseStart, lastParityCorridorLossTick))
 				parityFloorDown++;
 		}
 
@@ -179,7 +188,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			// MAPFEAT-N3-EVENTS-01: the up / down counts are the knob's events of this game (the signal is their balance), so the record carries them from game 1.
-			into.Add(new LearnSignal(CrawlParityTeam.FloorKnob, CrawlParityHold.FloorSignal(parityFloorUp, parityFloorDown), (parityFloorUp, parityFloorDown)));
+			into.Add(new LearnSignal(CrawlParityTeam.FloorKnob, LearnRule.Balance(parityFloorUp, parityFloorDown, CrawlParityHold.MinSignalEvents), (parityFloorUp, parityFloorDown)));
 		}
 	}
 #endif

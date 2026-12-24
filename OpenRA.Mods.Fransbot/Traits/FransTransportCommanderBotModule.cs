@@ -625,6 +625,7 @@ namespace OpenRA.Mods.Common.Traits
 		IFransAmphibiousExpansionService mountedAmphibiousExpansionService;
 
 		IFransRiskModelService riskModelService = NullFransRiskModelService.Instance;
+		AirPlanCooldown airPlanCooldown;
 		IFransCombatIntelService combatIntelService;
 		IFransStrategicMapService strategicMapService;
 		IFransGeneralService generalService;
@@ -642,7 +643,10 @@ namespace OpenRA.Mods.Common.Traits
 
 		void RefreshLiveServices()
 		{
+			var previous = riskModelService;
 			riskModelService = Live(mountedRiskModelService) ?? NullFransRiskModelService.Instance;
+			if (!ReferenceEquals(previous, riskModelService))
+				airPlanCooldown?.Active?.Clear();
 			combatIntelService = Live(mountedCombatIntelService);
 			strategicMapService = Live(mountedStrategicMapService);
 			generalService = Live(mountedGeneralService);
@@ -656,6 +660,7 @@ namespace OpenRA.Mods.Common.Traits
 			{
 				sharedLandingCraftFailureUntil.Clear();
 				sharedGroundTransportFailures.Clear();
+				airPlanCooldown?.Active?.Clear();
 			}
 
 			transportTopology = resolved;
@@ -727,6 +732,7 @@ namespace OpenRA.Mods.Common.Traits
 
 			requestUnitProduction = self.TraitsImplementing<IBotRequestUnitProduction>().ToArray();
 			playerResources = self.Trait<PlayerResources>();
+			airPlanCooldown = self.TraitOrDefault<AirPlanCooldown>();
 
 			// ENG-T: the service arms on `genericbot` for the CA capture-transport provider. The full
 			// Frans intel stack only exists for `fransbot` itself, so its services degrade honestly
@@ -983,21 +989,66 @@ namespace OpenRA.Mods.Common.Traits
 			return missions.Values.Distinct().Count() < Info.MaximumActiveMissions;
 		}
 
-		bool HasPotentialTransport(Actor passenger, Actor target, bool landPathAvailable, bool reusableRoundTrip, out TransportMission existing)
+		// One reason only: the full potential walk failed before any lease transfer or production request.
+		// A slot collision merely loses a hint. No Actor or Queue survives the synchronous visit.
+		public readonly record struct PotentialMiss(uint Target, CPos Cell, string Passenger, long Until)
+		{
+			public bool Matches(uint target, CPos cell, string passenger, int now) =>
+				Passenger != null && Target == target && Cell == cell && Passenger == passenger && now < Until;
+
+			public static bool StillEmpty(bool physical, bool buildable) => !physical && !buildable;
+		}
+
+		readonly PotentialMiss[] capturePotentialMisses = new PotentialMiss[256];
+
+		// Generic owner scan only. A Frans sensor may intentionally retain a different set of actors.
+		bool NoCaptureSupply(ref ILookup<string, Actor> byType, ref ILookup<string, ProductionQueue> byCategory)
+		{
+			byType = world.Actors.Where(a => a.Owner == player && !a.Disposed && IsConfiguredTransportType(a.Info.Name))
+				.ToLookup(a => a.Info.Name, StringComparer.Ordinal);
+			if (byType.Count != 0)
+				return false;
+
+			// A superset is deliberate. Even an incompatible craft or an unrelated producer can reopen
+			// the ordinary walk. BuildableItems rechecks tech, cash for up-front queues and pending items.
+			byCategory = AIUtils.FindQueuesByCategory(player);
+			var buildable = byCategory.Any(group => group.Any(q => q.Enabled && q.Actor.IsInWorld && !q.Actor.IsDead &&
+				q.BuildableItems().Any(item => IsConfiguredTransportType(item.Name))));
+			return PotentialMiss.StillEmpty(byType.Count != 0, buildable);
+		}
+
+		bool HasPotentialTransport(Actor passenger, Actor target, bool landPathAvailable, bool reusableRoundTrip, out TransportMission existing,
+			bool captureCommit = false)
 		{
 			if (!CanAcceptTransportRequest(passenger, target, reusableRoundTrip, out existing))
 				return false;
 			if (existing != null)
 				return true;
 
+			ILookup<string, Actor> byType = null;
+			ILookup<string, ProductionQueue> byCategory = null;
+			var remember = captureCommit && combatIntelService == null && Info.TransportPlanFailureRetryCooldown > 0;
+			ref var miss = ref capturePotentialMisses[target.ActorID % (uint)capturePotentialMisses.Length];
+			if (remember && miss.Matches(target.ActorID, target.Location, passenger.Info.Name, world.WorldTick))
+			{
+				if (NoCaptureSupply(ref byType, ref byCategory))
+					return false;
+				miss = default;
+			}
+
+			var handoffMiss = default(HandoffMiss);
 			foreach (var type in PreferredTransportTypesFor(reusableRoundTrip))
 			{
 				if (!IsConfiguredTransportType(type))
 					continue;
-				if (FindAvailableTransports(type).Any(t => IsCheaplyCompatibleTransport(t, passenger, target, landPathAvailable)) ||
-					CanRequestTransportType(type, passenger, target, landPathAvailable))
+				if (FindAvailableTransports(type, ref byType).Any(t => IsCheaplyCompatibleTransport(t, passenger, target, landPathAvailable, ref handoffMiss)) ||
+					CanRequestTransportType(type, passenger, target, landPathAvailable, ref handoffMiss, ref byCategory))
 					return true;
 			}
+
+			if (remember && byType != null && byType.Count == 0)
+				miss = new PotentialMiss(target.ActorID, target.Location, passenger.Info.Name,
+					(long)world.WorldTick + Info.TransportPlanFailureRetryCooldown);
 
 			return false;
 		}
@@ -1172,11 +1223,53 @@ namespace OpenRA.Mods.Common.Traits
 			IBot bot, IReadOnlyList<Actor> passengers, IReadOnlyList<Actor> targets) =>
 			TryRequestCaptureRunCore(bot, passengers, targets, queueProduction: true);
 
+#if CAMEO_DEV_LOGGING
+		// Exclusive stage counters within a single provider call. Dispose also runs on refusals.
+		sealed class CaptureCommitTime : IDisposable
+		{
+			readonly Player owner;
+			readonly int tick;
+			readonly long[] parts = new long[7];
+			readonly long start = Stopwatch.GetTimestamp();
+			long previous;
+			int part;
+
+			public CaptureCommitTime(Player owner, int tick)
+			{
+				this.owner = owner;
+				this.tick = tick;
+				previous = start;
+			}
+
+			public void Mark(int next)
+			{
+				var now = Stopwatch.GetTimestamp();
+				parts[part] += now - previous;
+				previous = now;
+				part = next;
+			}
+
+			static long Us(long ticks) => ticks * 1000000L / Stopwatch.Frequency;
+
+			public void Dispose()
+			{
+				Mark(6);
+				var total = Us(previous - start);
+				if (total >= 5000)
+					Log.Write("debug", $"ENG-COMMIT-SPLIT-01 seat={owner.InternalName} tick={tick} total_us={total} validate_us={Us(parts[0])} potential_us={Us(parts[1])} vet_us={Us(parts[2])} leases_us={Us(parts[3])} assign_us={Us(parts[4])} unwind_production_us={Us(parts[5])} publish_us={Us(parts[6])}");
+			}
+		}
+#endif
+
 		/// <summary>The run admission. queueProduction false = ENGDROP Trigger A: an existing craft or a refusal, never a build.</summary>
 		bool TryRequestCaptureRunCore(
 			IBot bot, IReadOnlyList<Actor> passengers, IReadOnlyList<Actor> targets, bool queueProduction,
 			DropConstraints constraints = null, IReadOnlyList<CPos> vettedRoute = null)
 		{
+#if CAMEO_DEV_LOGGING
+			using var commitTime = world != null && world.WorldTick > 10 && OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world)
+				? new CaptureCommitTime(player, world.WorldTick) : null;
+#endif
 			using var _ = BotIssuer.IssueAs(IssuerName);
 			if (bot == null || passengers == null || targets == null ||
 				passengers.Count == 0 || passengers.Count != targets.Count)
@@ -1201,12 +1294,18 @@ namespace OpenRA.Mods.Common.Traits
 			// first stop, so legs past the first never steer the craft. The caller only rolls
 			// the dice once a foot path exists — declare land reachability honestly so ground
 			// transports stay eligible next to air inserts.
+#if CAMEO_DEV_LOGGING
+			commitTime?.Mark(1);
+#endif
 			if (!HasPotentialTransport(passengers[0], targets[0], landPathAvailable: true,
-				reusableRoundTrip: false, out var existing) || existing != null)
+				reusableRoundTrip: false, out var existing, captureCommit: true) || existing != null)
 				return false;
 
 			// CAMEO-LOCAL: ENGDROP - bind the route Trigger A vetted to this commit: the craft the commit would use must plan exactly that
 			// journey now, else the run is refused before any state or lease is touched.
+#if CAMEO_DEV_LOGGING
+			commitTime?.Mark(2);
+#endif
 			if (vettedRoute != null &&
 				(!FindStartableCraft(passengers, targets, constraints ?? DropConstraints.None, out var vetCraft, out var vetPlan) ||
 				PlanJourney(vetCraft, vetPlan) is not { } vetJourney || !vetJourney.SequenceEqual(vettedRoute)))
@@ -1217,6 +1316,9 @@ namespace OpenRA.Mods.Common.Traits
 			// boarding orders then count as owned. The handoff is all-or-nothing so the seam's
 			// assignments never record a leg the run did not take; a refused run frees the
 			// transferred claims so the seam's foot path re-takes them on its next scan.
+#if CAMEO_DEV_LOGGING
+			commitTime?.Mark(3);
+#endif
 			var leases = BotUnitLeases.Of(player);
 			var legs = new List<(Actor Passenger, Actor Target)>();
 			for (var i = 0; i < passengers.Count; i++)
@@ -1248,8 +1350,14 @@ namespace OpenRA.Mods.Common.Traits
 			// has to be BUILT outlasts the pickup budget, and legs parked in Waiting just burn
 			// the full mission timeout. The refusal still leaves one production request behind
 			// so run demand grows the transport fleet for the next roll; the engineers walk.
+#if CAMEO_DEV_LOGGING
+			commitTime?.Mark(4);
+#endif
 			if (!TryAssignExistingTransport(bot, mission))
 			{
+#if CAMEO_DEV_LOGGING
+				commitTime?.Mark(5);
+#endif
 				foreach (var leg in legs)
 					BotMissionLease.EndExact(leases, leg.Passenger, LeaseOwner, BotLeasePurpose.Mission);
 				if (queueProduction)
@@ -1257,6 +1365,9 @@ namespace OpenRA.Mods.Common.Traits
 				return false;
 			}
 
+#if CAMEO_DEV_LOGGING
+			commitTime?.Mark(6);
+#endif
 			foreach (var leg in mission.RunLegs)
 				missions[leg.Passenger] = mission;
 
@@ -2068,12 +2179,13 @@ namespace OpenRA.Mods.Common.Traits
 		bool TryAssignExistingTransportCore(IBot bot, TransportMission mission,
 			PassengerTargetProofPlanningPass planningPass)
 		{
+			ILookup<string, Actor> byType = null;
 			foreach (var type in planningPass.OrderedCandidateTypes)
 			{
 				if (mission.FailedTransportTypes.Contains(type) || !IsConfiguredTransportType(type))
 					continue;
 
-				foreach (var transport in FindAvailableTransports(type))
+				foreach (var transport in FindAvailableTransports(type, ref byType))
 				{
 					planningPass.RecordPhysicalCandidate(type);
 					// a physical transport actor is route-tested at most once for this
@@ -3535,10 +3647,16 @@ namespace OpenRA.Mods.Common.Traits
 			if (unitBuilder == null)
 				return;
 
+			ILookup<string, ProductionQueue> byCategory = null;
+			var handoffMiss = default(HandoffMiss);
 			foreach (var type in PreferredTransportTypesFor(mission))
 			{
 				if (mission.FailedTransportTypes.Contains(type) ||
-					!CanRequestTransportType(type, mission.Passenger, mission.Target, landPathAvailable))
+					!CanRequestTransportType(type, mission.Passenger, mission.Target, landPathAvailable, ref handoffMiss, ref byCategory))
+					continue;
+
+				if (unitBuilder is UnitBuilderBotModuleCA owner && owner.NeedsTransportIntent(type) &&
+					!FitsParty(mission, world.Map.Rules.Actors[type].TraitInfoOrDefault<CargoInfo>()))
 					continue;
 
 				if (Info.LandingCraftTypes.Contains(type) &&
@@ -3677,7 +3795,10 @@ namespace OpenRA.Mods.Common.Traits
 					continue;
 				}
 
-				unitBuilder.RequestUnitProduction(bot, type);
+				if (unitBuilder is UnitBuilderBotModuleCA builder && builder.NeedsTransportIntent(type))
+					RequestMissionHull(builder, type, mission);
+				else
+					unitBuilder.RequestUnitProduction(bot, type);
 				mission.LastProductionRequestTick = world.WorldTick;
 				mission.RequestedTransportType = type;
 				mission.NextProductionRequestTick = world.WorldTick + Info.ProductionRequestCooldown;
@@ -3691,6 +3812,117 @@ namespace OpenRA.Mods.Common.Traits
 						player, type, mission.Passenger, mission.Target);
 				return;
 			}
+		}
+
+		static bool FitsParty(TransportMission mission, CargoInfo cargo)
+		{
+			if (cargo == null)
+				return false;
+
+			var left = cargo.MaxWeight;
+			bool Fits(Actor unit)
+			{
+				var info = unit.Info.TraitInfoOrDefault<PassengerInfo>();
+				if (info == null || !cargo.Types.Contains(info.CargoType) || info.Weight > left)
+					return false;
+				left -= info.Weight;
+				return true;
+			}
+
+			if (!mission.IsRunMission)
+				return Fits(mission.Passenger);
+
+			foreach (var leg in mission.RunLegs)
+				if (!Fits(leg.Passenger))
+					return false;
+			return true;
+		}
+		void RequestMissionHull(UnitBuilderBotModuleCA builder, string type, TransportMission mission)
+		{
+			var requested = world.WorldTick;
+			var run = mission.IsRunMission;
+			bool LiveLeg(Actor passenger, Actor target) =>
+				IsValidPassenger(passenger) && passenger.IsInWorld && IsValidCaptureTarget(target) &&
+				IsMissionCompatibleTransportRequest(passenger, target) && !IsWaitingTransportPairCoolingDown(passenger, target);
+
+			bool Live()
+			{
+				if (IsTraitDisabled || mission.NoProduction || mission.AbortRequested || mission.Transport != null ||
+					mission.State != MissionState.Waiting || mission.RequestedTransportType != type ||
+					mission.LastProductionRequestTick != requested || mission.FailedTransportTypes.Contains(type) ||
+					world.WorldTick - requested >= Math.Max(1, Info.ProductionRequestCooldown) ||
+					(Info.LandingCraftTypes.Contains(type) && amphibiousExpansionService?.HasStrategicLandingCraftProductionDemand == true))
+					return false;
+
+				// queueProduction approves supply for the next run even though the
+				// unsuccessful pickup did not register a mission. Never hold its leases.
+				if (run)
+					return mission.RunLegs != null && mission.RunLegs.Count > 0 &&
+						mission.RunLegs.All(l => !missions.ContainsKey(l.Passenger) && LiveLeg(l.Passenger, l.Target));
+
+				return missions.TryGetValue(mission.Passenger, out var current) && current == mission &&
+					LiveLeg(mission.Passenger, mission.Target);
+			}
+
+			builder.RequestEmptyHull(type, Live, () => HasHullSupply(builder, mission));
+		}
+
+		bool HasHullSupply(UnitBuilderBotModuleCA builder, TransportMission mission)
+		{
+			var miss = default(HandoffMiss);
+			ILookup<string, Actor> hullsByType = null;
+			foreach (var candidate in PreferredTransportTypesFor(mission))
+			{
+				if (!IsConfiguredTransportType(candidate) || mission.FailedTransportTypes.Contains(candidate) ||
+					!world.Map.Rules.Actors.TryGetValue(candidate, out var info) ||
+					(Info.GroundTransportTypes.Contains(candidate) && !mission.LandPathAvailable) ||
+					(Info.LandingCraftTypes.Contains(candidate) && amphibiousExpansionService?.HasStrategicLandingCraftProductionDemand == true))
+					continue;
+
+				var cargo = info.TraitInfoOrDefault<CargoInfo>();
+				if (!FitsParty(mission, cargo))
+					continue;
+
+				// A queued preloaded raid is never empty supply. A discharged hull
+				// is reusable only when available without a known route veto.
+				if (cargo.InitialUnits.Length == 0 && candidate != mission.RequestedTransportType && builder.HullPending(candidate) &&
+					!IsGroundTransportProductionSuppressed(candidate, mission.Passenger, mission.Target) &&
+					(!Info.LandingCraftTypes.Contains(candidate) ||
+						(!IsLandingCraftProductionSuppressed(candidate, mission.Passenger, mission.Target, out _) &&
+							HasLossSafeLandingCraftProductionCorridor(mission.Passenger, mission.Target))))
+					return true;
+
+				foreach (var craft in FindAvailableTransports(candidate, ref hullsByType))
+				{
+					if (!IsCheaplyCompatibleTransport(craft, mission.Passenger, mission.Target, mission.LandPathAvailable, ref miss))
+						continue;
+
+					// The commander just tried existing craft. A current negative proof
+					// is not supply. Leave a new or moved candidate to its next ordinary
+					// assignment pass rather than computing a second plan in production.
+					if (Info.GroundTransportTypes.Contains(candidate) &&
+						TryGetGroundTransportTopologyKey(mission.Passenger, mission.Target, craft, out _, out var groundImpossible) && groundImpossible)
+						continue;
+					if (Info.LandingCraftTypes.Contains(candidate) &&
+						TryGetLandingCraftTopologyKey(mission.Passenger, mission.Target, craft, out _, out var seaImpossible) && seaImpossible)
+						continue;
+					if (mission.PlanCache.TryGetValue(craft.ActorID, out var cached) &&
+						CachedPlanGeometryStillMatches(cached, mission.Passenger, mission.Target, craft))
+					{
+						if (cached.Success)
+						{
+							if (!ConstraintsAllow(mission, craft, cached.Plan))
+								continue;
+						}
+						else if (world.WorldTick - cached.TestedTick < Info.TransportPlanFailureRetryCooldown)
+							continue;
+					}
+
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		bool HasLossSafeLandingCraftProductionCorridor(Actor passenger, Actor target)
@@ -3805,7 +4037,8 @@ namespace OpenRA.Mods.Common.Traits
 			return requested + queued;
 		}
 
-		bool CanRequestTransportType(string type, Actor passenger, Actor target, bool landPathAvailable)
+		bool CanRequestTransportType(string type, Actor passenger, Actor target, bool landPathAvailable, ref HandoffMiss handoffMiss,
+			ref ILookup<string, ProductionQueue> byCategory)
 		{
 			if (!IsConfiguredTransportType(type) ||
 				!world.Map.Rules.Actors.TryGetValue(type, out var info))
@@ -3825,11 +4058,12 @@ namespace OpenRA.Mods.Common.Traits
 				return false;
 
 			if (Info.LandingCraftTypes.Contains(type) &&
-				(!HasNearbyAmphibiousHandoff(passenger.Location, Info.LandingCraftPickupSearchRadius) ||
-				 !HasNearbyAmphibiousHandoff(target.Location, Info.LandingCraftDropSearchRadius)))
+				(!HandoffAvailable(passenger.Location, Info.LandingCraftPickupSearchRadius, ref handoffMiss) ||
+				 !HandoffAvailable(target.Location, Info.LandingCraftDropSearchRadius, ref handoffMiss)))
 				return false;
 
-			var queues = AIUtils.FindQueuesByCategory(player);
+			// Cache only queue membership during this synchronous type walk. Re-evaluate the live item filter.
+			var queues = byCategory ??= AIUtils.FindQueuesByCategory(player);
 			return buildable.Queue
 				.Distinct()
 				.SelectMany(category => queues[category])
@@ -3843,7 +4077,7 @@ namespace OpenRA.Mods.Common.Traits
 				amphibiousExpansionService?.IsLandingCraftPendingForExpansion(transport) == true;
 		}
 
-		IEnumerable<Actor> FindAvailableTransports(string type)
+		IEnumerable<Actor> FindAvailableTransports(string type, ref ILookup<string, Actor> byType)
 		{
 			if (Info.LandingCraftTypes.Contains(type) &&
 				amphibiousExpansionService?.HasStrategicLandingCraftProductionDemand == true)
@@ -3851,11 +4085,17 @@ namespace OpenRA.Mods.Common.Traits
 
 			combatIntelService?.EnsureCurrentSnapshot();
 
-			// without the Frans intel stack (genericbot arm), owned transports come from a plain
-			// owner scan — the filters below apply identically either way.
-			var owned = combatIntelService?.OwnedActors ?? world.Actors.Where(a => a.Owner == player);
+			// A single synchronous candidate walk never changes ownership or type. Keep every live test
+			// below, including reservations, expansion exclusions and the original ActorID order.
+			if (byType == null)
+			{
+				var owned = combatIntelService?.OwnedActors ?? world.Actors.Where(a => a.Owner == player);
+				byType = owned.Where(a => !a.Disposed && IsConfiguredTransportType(a.Info.Name))
+					.ToLookup(a => a.Info.Name, StringComparer.Ordinal);
+			}
+
 			var leases = BotUnitLeases.Of(player);
-			return owned
+			return byType[type]
 				.Where(a => !a.Disposed && a.IsInWorld && !a.IsDead && a.Info.Name == type)
 				.Where(a => !transportReservations.ContainsKey(a))
 				.Where(a => !BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner))
@@ -3868,7 +4108,7 @@ namespace OpenRA.Mods.Common.Traits
 				.OrderBy(a => a.ActorID);
 		}
 
-		bool IsCheaplyCompatibleTransport(Actor transport, Actor passenger, Actor target, bool landPathAvailable)
+		bool IsCheaplyCompatibleTransport(Actor transport, Actor passenger, Actor target, bool landPathAvailable, ref HandoffMiss handoffMiss)
 		{
 			if (!IsLiveOwnedTransport(transport) || passenger == null || target == null)
 				return false;
@@ -3883,8 +4123,8 @@ namespace OpenRA.Mods.Common.Traits
 				return landPathAvailable;
 
 			if (Info.LandingCraftTypes.Contains(transport.Info.Name))
-				return HasNearbyAmphibiousHandoff(passenger.Location, Info.LandingCraftPickupSearchRadius) &&
-					HasNearbyAmphibiousHandoff(target.Location, Info.LandingCraftDropSearchRadius);
+				return HandoffAvailable(passenger.Location, Info.LandingCraftPickupSearchRadius, ref handoffMiss) &&
+					HandoffAvailable(target.Location, Info.LandingCraftDropSearchRadius, ref handoffMiss);
 
 			return true;
 		}
@@ -3982,6 +4222,8 @@ namespace OpenRA.Mods.Common.Traits
 					return false;
 			}
 
+			var failures = mission.IsRunMission && IsAirTransport(transport) && Info.TransportPlanFailureRetryCooldown > 0
+				? airPlanCooldown?.Active : null;
 			if (mission.PlanCache.TryGetValue(transport.ActorID, out var cached) &&
 				CachedPlanGeometryStillMatches(cached, mission.Passenger, mission.Target, transport))
 			{
@@ -3995,7 +4237,22 @@ namespace OpenRA.Mods.Common.Traits
 					return false;
 			}
 
-			var success = TryPlanTransport(mission.Passenger, mission.Target, transport, planningPass, out plan);
+			AirPlanFailures.Key key = default;
+			AirPlanFailures.Geometry facts = default;
+			if (failures != null)
+			{
+				key = new(mission.Passenger.ActorID, mission.Target.ActorID, transport.ActorID);
+				facts = new(mission.Passenger.Location, mission.Target.Location, transportTopology?.Generation ?? -1,
+					Info.EnableAirTransportRiskRouting ? riskModelService.RiskRevision : -1);
+				if (failures.Holds(key, facts, world.WorldTick, Info.TransportPlanCacheMovementTolerance))
+					return false;
+			}
+
+			var success = TryPlanTransport(mission.Passenger, mission.Target, transport, planningPass, out plan, out var airTested);
+			// FindStartableCraft's temporary probe has no run identity. Only assignment may publish a proof.
+			if (failures != null && mission.RunMissionId != null && airTested)
+				failures.Record(key, facts, world.WorldTick, Info.TransportPlanFailureRetryCooldown, success);
+
 			mission.PlanCache[transport.ActorID] = new CachedTransportPlan(success, plan,
 				mission.Passenger.Location, mission.Target.Location, transport.Location, world.WorldTick);
 			if (hasSharedGroundKey)
@@ -4162,10 +4419,11 @@ namespace OpenRA.Mods.Common.Traits
 		}
 
 		bool TryPlanTransport(Actor passenger, Actor target, Actor transport,
-			PassengerTargetProofPlanningPass planningPass, out TransportPlan plan)
+			PassengerTargetProofPlanningPass planningPass, out TransportPlan plan, out bool airTested)
 		{
 			using var fransPerfBlock = FransBotLog.Profile(world, player, "Transport.TryPlan");
 			plan = default;
+			airTested = false;
 			if (!IsValidPassenger(passenger) || !IsValidCaptureTarget(target) ||
 				!IsLiveOwnedTransport(transport))
 				return false;
@@ -4179,7 +4437,10 @@ namespace OpenRA.Mods.Common.Traits
 				return false;
 
 			if (Info.AirTransportTypes.Contains(transport.Info.Name))
+			{
+				airTested = true;
 				return TryPlanAirTransport(passenger, passengerMobile, target, transport, planningPass, out plan);
+			}
 
 			if (Info.LandingCraftTypes.Contains(transport.Info.Name))
 				return TryPlanLandingCraft(passenger, passengerMobile, target, transport, planningPass, out plan);
@@ -4604,6 +4865,28 @@ namespace OpenRA.Mods.Common.Traits
 				return Enumerable.Empty<CPos>();
 
 			return topology.HandoffNavalCellsNear(cell, radius);
+		}
+
+		// One synchronous candidate loop, one negative geometry result. No actor, lease,
+		// queue or mission eligibility is memoized. Never reused by the next request.
+		struct HandoffMiss
+		{
+			public IBotTransportTopology Topology;
+			public CPos Cell;
+			public int Radius;
+		}
+
+		bool HandoffAvailable(CPos cell, int radius, ref HandoffMiss miss)
+		{
+			var topology = transportTopology;
+			if (topology != null && ReferenceEquals(miss.Topology, topology) && miss.Cell == cell && miss.Radius == radius)
+				return false;
+
+			if (HasNearbyAmphibiousHandoff(cell, radius))
+				return true;
+
+			miss = new HandoffMiss { Topology = topology, Cell = cell, Radius = radius };
+			return false;
 		}
 
 		bool HasNearbyAmphibiousHandoff(CPos cell, int radius)
@@ -5211,12 +5494,13 @@ namespace OpenRA.Mods.Common.Traits
 			};
 
 			var planningPass = new PassengerTargetProofPlanningPass(PreferredTransportTypesFor(probe));
+			ILookup<string, Actor> byType = null;
 			foreach (var type in planningPass.OrderedCandidateTypes)
 			{
 				if (!IsConfiguredTransportType(type))
 					continue;
 
-				foreach (var transport in FindAvailableTransports(type))
+				foreach (var transport in FindAvailableTransports(type, ref byType))
 					if (TryGetCachedOrPlanTransport(probe, transport, planningPass, out var plan) && ConstraintsAllow(probe, transport, plan))
 					{
 						craft = transport;

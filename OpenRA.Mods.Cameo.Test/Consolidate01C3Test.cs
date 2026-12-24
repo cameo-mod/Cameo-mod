@@ -435,7 +435,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(stages, Does.Not.Contain("TechChainTypes.Contains"), "the pipeline reads no TechChainTypes; the derived depth replaces it");
 
 			var pipeline = Source(PipelineFile);
-			Assert.That(pipeline, Does.Contain("s.StageSource = stage => PipelineStageNames(stage, queue, buildable, power, law, s);"));
+			Assert.That(pipeline, Does.Contain("s.StageSource = stage => PipelineStageNames(stage, queue, buildable, pipelineCurrentPower, law, s);"));
 			Assert.That(pipeline, Does.Contain("!BuildingStillDelayed(name)"), "A4: BuildingDelays apply to every stage, S5 included (X14)");
 
 			// Pipeline off: the ladder and its folded rules are still there, called as before.

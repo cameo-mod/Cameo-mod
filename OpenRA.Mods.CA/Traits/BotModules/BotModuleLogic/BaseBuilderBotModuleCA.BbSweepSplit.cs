@@ -103,6 +103,8 @@ namespace OpenRA.Mods.CA.Traits
 			System.Runtime.JitInfo.GetCompilationTime(currentThread: true).Ticks);
 	}
 
+	internal enum BbObserverPart { Rest, Collect, Sort, Format, Write }
+
 	internal sealed partial class BbSpikeVisitProbe
 	{
 		const int SplitQueueSlots = 16;
@@ -158,8 +160,10 @@ namespace OpenRA.Mods.CA.Traits
 			Array.Clear(stepTicks, openQueue * StepCount, StepCount);
 			Array.Clear(planCellTicks, openQueue * PlanCells, PlanCells);
 			planCell = 0;
+			observerPart = BbObserverPart.Rest;
 			ref var queue = ref queueTimes[openQueue];
 			queue = default;
+			queue.Refusals = -1;
 			queue.Producer = producer;
 			queue.Category = category;
 			queue.PauseTicks = GC.GetTotalPauseDuration().Ticks;
@@ -213,6 +217,17 @@ namespace OpenRA.Mods.CA.Traits
 			stepTicks[openQueue * StepCount + (int)currentStep] += elapsed;
 			if (currentStep == BbStep.ChoicePlan)
 				planCellTicks[openQueue * PlanCells + planCell] += elapsed;
+			else if (currentStep == BbStep.ChoiceObservers)
+			{
+				ref var queue = ref queueTimes[openQueue];
+				switch (observerPart)
+				{
+					case BbObserverPart.Collect: queue.CollectTicks += elapsed; break;
+					case BbObserverPart.Sort: queue.SortTicks += elapsed; break;
+					case BbObserverPart.Format: queue.FormatTicks += elapsed; break;
+					case BbObserverPart.Write: queue.WriteTicks += elapsed; break;
+				}
+			}
 
 			stepStart = now;
 		}
@@ -227,6 +242,19 @@ namespace OpenRA.Mods.CA.Traits
 
 			planCell = cell;
 			return previous;
+		}
+
+		BbObserverPart observerPart;
+
+		internal void ObserverMark(BbObserverPart next, int refusals = -1)
+		{
+			if (openQueue < 0 || currentStep != BbStep.ChoiceObservers)
+				return;
+
+			Accumulate(DevCheckClock.Now());
+			observerPart = next;
+			if (refusals >= 0)
+				queueTimes[openQueue].Refusals = refusals;
 		}
 
 		long StageTicks(int slot, int stage)
@@ -310,7 +338,8 @@ namespace OpenRA.Mods.CA.Traits
 					choice, search, rank, check, total - choice - search - rank - check, queue.Checks, queue.PauseTicks / 10, queue.AllocBytes,
 					Microseconds(nativeTicks), Microseconds(anywhereTicks), Microseconds(probeTicks), Microseconds(listTicks),
 					Microseconds(snapshotTicks), Microseconds(planTicks), Microseconds(rescueTicks), Microseconds(observerTicks),
-					Microseconds(site.ScanTicks), Microseconds(site.RankTicks), site.Scans, site.Cells, site.Legal, PlanOf(i)));
+				Microseconds(site.ScanTicks), Microseconds(site.RankTicks), site.Scans, site.Cells, site.Legal, PlanOf(i),
+				Microseconds(queue.CollectTicks), Microseconds(queue.SortTicks), Microseconds(queue.FormatTicks), Microseconds(queue.WriteTicks), queue.Refusals));
 			}
 
 			var sweep = swept ? Microseconds(sweepEnd - sweepStart) : 0;
@@ -333,6 +362,11 @@ namespace OpenRA.Mods.CA.Traits
 			public int SiteScans;
 			public int SiteCells;
 			public int SiteLegal;
+			public long CollectTicks;
+			public long SortTicks;
+			public long FormatTicks;
+			public long WriteTicks;
+			public int Refusals;
 		}
 
 		internal readonly record struct SplitVisit(Guid Game, int Seat, uint Owner, int Tick, long GcPauseUs, long AllocBytes,
@@ -342,7 +376,8 @@ namespace OpenRA.Mods.CA.Traits
 		internal readonly record struct SplitQueue(Guid Game, int Seat, uint Owner, int Tick, uint Producer, string Category, int Sweep, long TotalUs,
 			long ChoiceUs, long SearchUs, long RankUs, long CheckUs, long OtherUs, int Checks, long GcPauseUs, long AllocBytes,
 			long NativeUs, long AnywhereUs, long ProbeUs, long ListUs, long SnapshotUs, long PlanUs, long RescueUs, long ObserversUs,
-			long SiteScanUs, long SiteRankUs, int SiteScans, int SiteCells, int SiteLegal, PlanSplit Stages);
+			long SiteScanUs, long SiteRankUs, int SiteScans, int SiteCells, int SiteLegal, PlanSplit Stages,
+			long CollectUs, long SortUs, long FormatUs, long WriteUs, int Refusals);
 
 		// S0 = the plan part outside every stage (the feasibility set-up and the tech turn's own work). Top = the stage with the most time, and what it did.
 		internal readonly record struct PlanSplit(long S0, long S1, long S2, long S3, long S4, long S5, long S6, long S7, long S8, long S9, long S10,
@@ -409,7 +444,9 @@ namespace OpenRA.Mods.CA.Traits
 				$"rank_us={row.RankUs} check_us={row.CheckUs} other_us={row.OtherUs} checks={row.Checks} " +
 				$"gc_pause_us={row.GcPauseUs} alloc_bytes={row.AllocBytes} choice_list_us={row.ListUs} choice_snapshot_us={row.SnapshotUs} " +
 				$"choice_plan_us={row.PlanUs} {row.Stages} choice_rescue_us={row.RescueUs} choice_observers_us={row.ObserversUs} " +
-				$"choice_rest_us={row.ChoiceUs - row.ListUs - row.SnapshotUs - row.PlanUs - row.RescueUs - row.ObserversUs}");
+				$"choice_rest_us={row.ChoiceUs - row.ListUs - row.SnapshotUs - row.PlanUs - row.RescueUs - row.ObserversUs} " +
+				$"obs_collect_us={row.CollectUs} obs_sort_us={row.SortUs} obs_format_us={row.FormatUs} obs_write_us={row.WriteUs} " +
+				$"obs_rest_us={row.ObserversUs - row.CollectUs - row.SortUs - row.FormatUs - row.WriteUs} obs_refusals={row.Refusals}");
 	}
 }
 #endif

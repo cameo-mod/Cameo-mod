@@ -33,7 +33,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!HarvTopUpOn || !DepthOn || !RefreshHarvesterCounts() || harvestersQueued > 0)
 				return;
 
-			if (HarvesterTargetOn)
+			if (HarvesterTargetOn && !HarvRequestEventOn)
 				ServeHarvesterTarget(bot, true);
 
 			// a start above is counted at once (NotifyStarted -> HarvesterStarted)

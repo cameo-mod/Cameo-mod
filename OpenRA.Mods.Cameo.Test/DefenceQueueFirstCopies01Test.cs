@@ -99,8 +99,8 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheWiringReadsTraitsAndIsBehindTheRow()
 		{
 			var plan = Source(Dir + "BaseBuildPlanCA.cs");
-			Assert.That(plan, Does.Contain("if (!QueueStageSplit.Allowed(stage, snapshot.QueueSplit, snapshot.DefenceQueue, snapshot.DefenceFirstCopies))\n\t\t\t\t\tcontinue;"));
-			Assert.That(Source(Dir + "BuildingPickArbiter.cs"), Does.Contain("if (!QueueStageSplit.Allowed(stage, s.QueueSplit, s.DefenceQueue, s.DefenceFirstCopies))"), "the closed rows follow the walk");
+			Assert.That(plan, Does.Contain("if (!snapshot.ColonyStage(stage) && !QueueStageSplit.Allowed(stage, snapshot.QueueSplit, snapshot.DefenceQueue, snapshot.DefenceFirstCopies))\n\t\t\t\t\tcontinue;"));
+			Assert.That(Source(Dir + "BuildingPickArbiter.cs"), Does.Contain("if (!s.ColonyStage(stage) && !QueueStageSplit.Allowed(stage, s.QueueSplit, s.DefenceQueue, s.DefenceFirstCopies))"), "the closed rows follow the walk");
 
 			var pipeline = Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01.cs");
 			Assert.That(pipeline, Does.Contain("if (s.QueueSplit && s.DefenceQueue && DefenceQueueFirstCopiesOn)"), "only a split defence queue; a Shared queue keeps today's walk");

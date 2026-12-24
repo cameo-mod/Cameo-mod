@@ -212,6 +212,50 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(entries, Is.EqualTo(new Dictionary<int, string> { [7] = "R2" }), "R2 keeps its engineer");
 		}
 
+		[Test]
+		public void HandoffRefusalsAreLocalAndCommitStillRuns()
+		{
+			var frans = Source("mods/Fransbot/Traits/FransTransportCommanderBotModule.cs");
+			Assert.That(frans.Split("var handoffMiss = default(HandoffMiss);").Length, Is.EqualTo(3));
+			Assert.That(frans, Does.Contain("ReferenceEquals(miss.Topology, topology) && miss.Cell == cell && miss.Radius == radius"));
+			Assert.That(frans, Does.Contain("if (HasNearbyAmphibiousHandoff(cell, radius))"));
+			Assert.That(frans, Does.Contain("if (!TryAssignExistingTransport(bot, mission))"));
+			Assert.That(frans, Does.Contain("RequestBestTransport(bot, mission, landPathAvailable: true);"));
+			Assert.That(frans, Does.Contain("ENG-COMMIT-SPLIT-01"));
+		}
+
+		[Test]
+		public void TypeWalkKeepsEligibilityLiveAndDoesNotShareAcrossPasses()
+		{
+			var frans = Frans();
+			Assert.That(frans.Split("ILookup<string, Actor> byType = null;").Length, Is.EqualTo(4));
+			Assert.That(frans.Split("FindAvailableTransports(type, ref byType)").Length, Is.EqualTo(4));
+			Assert.That(frans.Split("ILookup<string, ProductionQueue> byCategory = null;").Length, Is.EqualTo(3));
+			Assert.That(frans, Does.Contain("byCategory ??= AIUtils.FindQueuesByCategory(player)"));
+			Assert.That(frans, Does.Contain("q.BuildableItems().Any(item => item.Name == type)"));
+			Assert.That(frans, Does.Contain("return byType[type]"));
+			Assert.That(frans, Does.Contain("!transportReservations.ContainsKey(a)"));
+			Assert.That(frans, Does.Contain("!BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner)"));
+			Assert.That(frans, Does.Contain("!cargo.IsTraitDisabled && cargo.IsEmpty()"));
+			Assert.That(frans, Does.Contain(".OrderBy(a => a.ActorID)"));
+		}
+
+		[Test]
+		public void PotentialMissExpiresAndSupplyReopensImmediately()
+		{
+			var cell = new CPos(74, 85);
+			var miss = new OpenRA.Mods.Common.Traits.FransTransportCommanderBotModule.PotentialMiss(309, cell, "e6", 1500);
+			Assert.That(miss.Matches(309, cell, "e6", 1499), Is.True);
+			Assert.That(miss.Matches(309, cell, "e6", 1500), Is.False);
+			Assert.That(miss.Matches(565, cell, "e6", 1), Is.False);
+			Assert.That(miss.Matches(309, new CPos(75, 85), "e6", 1), Is.False);
+			Assert.That(miss.Matches(309, cell, "other", 1), Is.False);
+			Assert.That(OpenRA.Mods.Common.Traits.FransTransportCommanderBotModule.PotentialMiss.StillEmpty(false, false), Is.True);
+			Assert.That(OpenRA.Mods.Common.Traits.FransTransportCommanderBotModule.PotentialMiss.StillEmpty(true, false), Is.False);
+			Assert.That(OpenRA.Mods.Common.Traits.FransTransportCommanderBotModule.PotentialMiss.StillEmpty(false, true), Is.False);
+			Assert.That(Frans().Split("captureCommit: true").Length, Is.EqualTo(2));
+		}
+
 		// ---- the DEV lines the playtest reads: embark, unload, hand-back, loss ----
 
 		[Test]

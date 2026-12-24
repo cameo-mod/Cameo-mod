@@ -22,17 +22,101 @@ namespace OpenRA.Mods.CA.Traits
 {
 	public static partial class AblationIds
 	{
+		public const string RaidOnBusy = "raid_on_busy_01";
+		public const string RaidDenyExpansion = "raid_deny_expansion_01";
 		public const string SneakRaidsMore = "sneak_raids_more_01";
+	}
+
+
+	public readonly record struct RaidPickCA(PressureSite Site, int Threat, bool Deferred, bool Previous, bool Recent, bool Remote, int Distance)
+	{
+		public CPos Location => Site.Location;
+
+		public static bool CloseEmptyWindow(bool busy, bool launched, string reason, int nextRaid, ref int nextProbe)
+		{
+			if (!busy || launched || (reason != "no_weak_target" && reason != "no_safe_shared_route"))
+				return false;
+
+			nextProbe = nextRaid;
+			return true;
+		}
+
+		public static bool Admit(PressureSite site, int threat, long ceiling, bool forming, bool returning,
+			uint? owner, CPos battle, int minimum) =>
+			threat <= ceiling && (!forming || returning || owner == null ||
+				RaidBusyWindow.Matches(owner, site.ObservedOwner, battle, site.Location, minimum));
+
+		public static RaidPickCA Score(PressureSite site, int threat, uint? deferred, uint? avoid, bool remote,
+			CPos from, int now, int window) =>
+			new(site, threat, site.ActorId == deferred, site.ActorId == avoid,
+				RaidDenyExpansion.Recent(remote, site.FirstSeenTick, now, window), remote, (site.Location - from).LengthSquared);
+
+		public bool Beats(RaidPickCA other)
+		{
+			if (Deferred != other.Deferred)
+				return Deferred;
+			if (Previous != other.Previous)
+				return !Previous;
+
+			return RaidDenyExpansion.Prefer(Recent, Remote, Distance, Site.ActorId,
+				other.Recent, other.Remote, other.Distance, other.Site.ActorId);
+		}
+	}
+
+	public static class RaidDenyExpansion
+	{
+		public static int Window(bool forming, bool returning, int learned) => forming || returning ? learned : 0;
+
+		public static bool Recent(bool remote, int firstSeen, int now, int window) =>
+			remote && firstSeen >= 0 && firstSeen <= now && now - firstSeen < window;
+
+		public static bool Prefer(bool recent, bool remote, int distance, uint id,
+			bool oldRecent, bool oldRemote, int oldDistance, uint oldId)
+		{
+			if (recent != oldRecent)
+				return recent;
+			if (remote != oldRemote)
+				return remote;
+
+			return distance < oldDistance || (distance == oldDistance && id < oldId);
+		}
+	}
+
+	public static class RaidBusyWindow
+	{
+		public static bool Allows(in BotArmyBusyFact fact, CPos site, int maxAge, int minimum) =>
+			fact.Contact && fact.Age >= 0 && fact.Age <= maxAge && (fact.Location - site).LengthSquared >= minimum * minimum;
+
+		public static bool Matches(uint? owner, uint? seenOwner, CPos battle, CPos site, int minimum) =>
+			owner != null && seenOwner == owner && (battle - site).LengthSquared >= minimum * minimum;
+
+		public static bool CanAdvance(bool launched, bool aborted, bool allLost, bool lostValue, bool hit) =>
+			launched && !aborted && !allLost && (!lostValue || hit);
+
+		public static bool ProbeDue(int now, int next, int probe, bool enabled) =>
+			enabled && now < next && now >= probe;
 	}
 
 	public partial class SquadManagerBotModuleCAInfo
 	{
+		[Desc("Shorten the repeat wait when the target owner's observed army is in contact elsewhere.")]
+		public readonly bool RaidOnBusyEnabled = false;
+
+		[Desc("Prefer newly observed remote economy sites among safe raid candidates.")]
+		public readonly bool RaidDenyExpansionEnabled = false;
+
 		[Desc("Repeat economy raids with fast or cloaked ground units inside the shared harassment cap.")]
 		public readonly bool SneakRaidsMore = false;
 	}
 
 	public partial class SquadManagerBotModuleCA : INotifyAppliedDamage
 	{
+		AblationLatch ablateRaidOnBusy;
+		bool RaidOnBusyOn => Info.RaidOnBusyEnabled && !ablateRaidOnBusy.Off(Player, AblationIds.RaidOnBusy);
+
+		AblationLatch ablateDenyExpansion;
+		bool DenyExpansionOn => Info.RaidDenyExpansionEnabled && !ablateDenyExpansion.Off(Player, AblationIds.RaidDenyExpansion);
+
 		AblationLatch ablateMoreRaids;
 
 		internal (int Minutes, int Wanted, int Capped, int Minimum) RaidSizeAt(int tick, int budget, int minimum, long headroom)
@@ -50,7 +134,7 @@ namespace OpenRA.Mods.CA.Traits
 		internal long WholeRaidArmy(Actor candidate, out long raiding)
 		{
 			long total = 0;
-			raiding = 0;
+			raiding = DropCommitted;
 			var counted = candidate == null;
 			foreach (var u in unitsHangingAroundTheBase)
 			{
@@ -72,6 +156,14 @@ namespace OpenRA.Mods.CA.Traits
 						counted |= u.Actor == candidate;
 			}
 
+#if CAMEO_DEV_LOGGING
+			if (candidate == null && DecisionLogOn)
+			{
+				bluffArmyTick = World.WorldTick;
+				bluffArmy = total;
+				bluffRaiding = raiding;
+			}
+#endif
 			return counted ? total : total + UnitValue(candidate);
 		}
 
@@ -217,6 +309,9 @@ namespace OpenRA.Mods.CA.Traits
 			int siteThreat;
 			string siteKind;
 			int run;
+			// RAID_FORM_END_REASON_01: last forming visit only. Negative counts mean that branch did not read them.
+			int formBefore, formNeed, formRequested, formFlight;
+			long formRoom;
 #endif
 			int floor;
 			int minUnits;
@@ -225,11 +320,21 @@ namespace OpenRA.Mods.CA.Traits
 			int bar;
 			int outpostCells;
 			int nextRaid;
+			int nextBusyProbe;
+			IBotArmyBusyProvider busyProvider;
+			uint? busyOwner;
+			CPos busyCell;
+			int busyMinimum;
+#if CAMEO_DEV_LOGGING
+			int busyDistance;
+#endif
 			int retryWait;
 			long raidValue;
 			long cap;
 			bool repeat;
 			bool aborted;
+			int newSiteWindow;
+			bool newSite;
 			bool outpost;
 			int legThreat;
 			string returnReason;
@@ -270,20 +375,69 @@ namespace OpenRA.Mods.CA.Traits
 			bool Candidate(ActorInfo ai) => facts.ContainsKey(ai) && !m.Info.NavalUnitsTypes.Contains(ai.Name) && !m.Info.SupportUnitTypes.Contains(ai.Name)
 				&& !m.Info.ExcludeFromSquadsTypes.Contains(ai.Name) && ai.TraitInfoOrDefault<MobileInfo>().Locomotor != "naval";
 
+			// A contact can advance a repeat, never the first pick or a failed formation retry.
+			bool BusyOpportunity()
+			{
+				busyProvider ??= m.Player.PlayerActor.TraitsImplementing<IBotArmyBusyProvider>().FirstOrDefault();
+				if (busyProvider == null)
+					return false;
+
+				var lowest = int.MaxValue;
+				BotObservedEnemy weakest = default;
+				foreach (var site in m.RaidObservedEconomy())
+				{
+					if (!site.Harvester && !site.Refinery)
+						continue;
+
+					var threat = m.TankSneakExposure(site.Location);
+					if (threat > bar || threat > lowest || (threat == lowest && site.ActorId >= weakest.ActorId))
+						continue;
+
+					lowest = threat;
+					weakest = site;
+				}
+
+				if (weakest.Owner == null || !busyProvider.TryArmyBusy(weakest.Owner, out var fact))
+					return false;
+
+				busyMinimum = Knob("busy.raid_min_cells", 30, 10, 80);
+				if (!RaidBusyWindow.Allows(fact, weakest.Location, Knob("busy.raid_max_age_ticks", 300, 150, 750), busyMinimum))
+					return false;
+
+				busyOwner = weakest.Owner.PlayerActor.ActorID;
+				busyCell = fact.Location;
+#if CAMEO_DEV_LOGGING
+				busyDistance = (busyCell - weakest.Location).Length;
+#endif
+				return true;
+			}
+
 			int WantRaid(in PressureView view)
 			{
-				if (view.Tick < nextRaid || m.Census == null)
+#if CAMEO_DEV_LOGGING
+				using var smartSpan = OpenRA.Mods.CA.Traits.SmartCost.Span("raid_probe");
+#endif
+				var early = view.Tick < nextRaid;
+				if (m.Census == null || (early && !RaidBusyWindow.ProbeDue(view.Tick, nextRaid, nextBusyProbe, m.RaidOnBusyOn)))
 					return 0;
 
-				nextRaid = view.Tick + TankSneakPickIntervalTicks;
+				busyOwner = null;
+				nextBusyProbe = view.Tick + TankSneakPickIntervalTicks;
+				if (!early)
+					nextRaid = nextBusyProbe;
 				bar = Knob("raid.target_threat_bar", 1000, 0, 4000);
-				var weak = false;
-				foreach (var site in m.RaidObservedEconomy())
-					if ((site.Harvester || site.Refinery) && m.TankSneakExposure(site.Location) <= bar)
-					{
-						weak = true;
-						break;
-					}
+				var weak = early && BusyOpportunity();
+				if (!early)
+				{
+					foreach (var site in m.RaidObservedEconomy())
+						if ((site.Harvester || site.Refinery) && m.TankSneakExposure(site.Location) <= bar)
+						{
+							weak = true;
+							break;
+						}
+				}
+				else if (!weak)
+					return 0;
 
 				if (!weak)
 				{
@@ -371,6 +525,7 @@ namespace OpenRA.Mods.CA.Traits
 				}
 
 				repeat = true;
+				sharedRouteArmed = m.SneakRaidSharedRouteOn && m.HitRunOn;
 #if CAMEO_DEV_LOGGING
 				run++;
 #endif
@@ -378,6 +533,7 @@ namespace OpenRA.Mods.CA.Traits
 				payoff = new PressurePayoff { StartTick = view.Tick };
 				startTick = view.Tick;
 				bar = Knob("raid.target_threat_bar", 1000, 0, 4000);
+				newSiteWindow = m.DenyExpansionOn ? Knob("deny.new_site_ticks", 3000, 750, 9000) : 0;
 				outpostCells = Knob("raid.outpost_min_cells", 20, 1, 100);
 				stage = TankSneak.Stage.Forming;
 				Report("form", "allowed");
@@ -413,6 +569,11 @@ namespace OpenRA.Mods.CA.Traits
 					var cost = facts[choice].Cost;
 					var before = PresentValue();
 					var ready = TankSneak.RaidReady(ids.Count, before, minUnits, required, cost, budget);
+#if CAMEO_DEV_LOGGING
+					formBefore = ids.Count;
+					formRoom = budget - before;
+					formNeed = formRequested = formFlight = -1;
+#endif
 					if (!UnderCap(ready ? 0 : Math.Max(0, budget - before)))
 					{
 						if (now - startTick > m.Info.TankSneakFormTimeoutTicks)
@@ -431,13 +592,23 @@ namespace OpenRA.Mods.CA.Traits
 					var present = PresentValue();
 					var count = TankSneak.RaidReady(ids.Count, present, minUnits, required, cost, budget) ? 0 :
 						Math.Max(minUnits - ids.Count, TankSneak.Demand(present, required, cost, 0));
+#if CAMEO_DEV_LOGGING
+					formNeed = count;
+					formRoom = budget - present;
+#endif
 					if (count > 0)
 					{
 						readyTick = -1;
 						var requester = UnitBuilderPick.First(m.unitRequesters, choice);
 						if (requester != null && m.pressureBot != null)
 						{
-							var asked = requester.RequestedProductionCount(m.pressureBot, choice.Name) + m.CensusInFlight(choice.Name);
+							var requested = requester.RequestedProductionCount(m.pressureBot, choice.Name);
+							var inFlight = m.CensusInFlight(choice.Name);
+							var asked = requested + inFlight;
+#if CAMEO_DEV_LOGGING
+							formRequested = requested;
+							formFlight = inFlight;
+#endif
 							for (var i = asked; i < count; i++)
 								requester.RequestUnitProduction(m.pressureBot, choice.Name);
 						}
@@ -449,6 +620,18 @@ namespace OpenRA.Mods.CA.Traits
 						if (TankSneak.LaunchDue(now, readyTick, Knob(TankSneakLaunchDelayKnob, m.Info.TankSneakLaunchDelayTicks, 0, 900)))
 						{
 							var first = Leader();
+							if (SharedRoutes && first != null)
+							{
+								var ceiling = Math.Min(bar, present * m.HitRules().Fight / 100);
+								var site = PickSharedSite(ctx, first.Location, ceiling, false, false);
+								if (site is { } candidate && TrySharedStrike(now, ctx, first, candidate, ceiling, true))
+									return;
+
+								if (!site.HasValue || sharedTried.Count >= SharedRaidCandidates || now - startTick > m.Info.TankSneakFormTimeoutTicks)
+									End(now, ctx, !site.HasValue && sharedTried.Count == 0 ? "no_weak_target" : "no_safe_shared_route");
+								return;
+							}
+
 							if (first == null || !WeakSite(ctx, first.Location))
 							{
 								End(now, ctx, "no_weak_target");
@@ -489,6 +672,12 @@ namespace OpenRA.Mods.CA.Traits
 					return;
 				}
 
+				if (SharedRoutes && retreating)
+				{
+					SharedHomeTick(now, ctx, leader);
+					return;
+				}
+
 				if (retreating && (lastAnchor || (blockedAt < 0 ? now >= returnDeadline : now - blockedAt >= 900)))
 				{
 					FinishReturn(now, ctx, leader);
@@ -503,6 +692,12 @@ namespace OpenRA.Mods.CA.Traits
 
 				if (stage == TankSneak.Stage.Hunt)
 				{
+					if (SharedRoutes)
+					{
+						SharedHunt(now, ctx, leader);
+						return;
+					}
+
 					if (now - huntStart > m.Info.TankSneakHuntTicks)
 						Return(now, ctx, leader, "hunt_expired");
 					else if (now >= nextOrderTick)
@@ -578,54 +773,73 @@ namespace OpenRA.Mods.CA.Traits
 				else
 				{
 					stage = TankSneak.Stage.Hunt;
-					huntStart = now;
+					if (!SharedRoutes || !sharedFollow)
+						huntStart = now;
 					Report("hunt", "none");
 				}
 			}
 
 			bool WeakSite(IPressureContext ctx, CPos from, HitAndRun.Rules? resume = null)
 			{
-				var best = int.MaxValue;
-				var found = false;
 				var ceiling = (long)bar;
 				if (resume is HitAndRun.Rules policy)
 					ceiling = Math.Min(ceiling, PresentValue() * policy.Return / 100);
 				else if (stage == TankSneak.Stage.Forming && m.HitRunOn)
 					ceiling = Math.Min(ceiling, PresentValue() * m.HitRules().Fight / 100);
-				var sites = ctx.ObservedEconomy();
-				for (var i = 0; i < sites.Count; i++)
+				if (PickRaidSite(ctx, from, ceiling, false, resume.HasValue, false) is not RaidPickCA pick)
+					return false;
+
+				CommitRaidSite(pick);
+				return true;
+			}
+
+			RaidPickCA? PickRaidSite(IPressureContext ctx, CPos from, long ceiling, bool shared, bool returning, bool preferNew)
+			{
+#if CAMEO_DEV_LOGGING
+				using var smartSpan = OpenRA.Mods.CA.Traits.SmartCost.Span("raid_site");
+#endif
+				var forming = stage == TankSneak.Stage.Forming;
+				var window = RaidDenyExpansion.Window(forming, returning, newSiteWindow);
+				RaidPickCA? best = null;
+				foreach (var site in ctx.ObservedEconomy())
 				{
-					var site = sites[i];
 					raidSites.Add(site.ActorId);
-					var cell = site.Location;
-					var value = m.TankSneakExposure(cell);
-					if (value > ceiling)
+					if (shared && (sharedTried.Contains(site.ActorId) || !SharedSiteExists(site)))
+						continue;
+
+					var threat = m.TankSneakExposure(site.Location);
+					if (!RaidPickCA.Admit(site, threat, ceiling, forming, returning, busyOwner, busyCell, busyMinimum))
 						continue;
 
 					var remote = true;
 					foreach (var start in m.InfantryRushStarts())
-						if ((start - cell).LengthSquared <= outpostCells * outpostCells)
+						if ((start - site.Location).LengthSquared <= outpostCells * outpostCells)
 						{
 							remote = false;
 							break;
 						}
 
-					var d = (from - cell).LengthSquared;
-					if (found && (remote != outpost ? !remote : d > best || (d == best && site.ActorId >= targetId)))
-						continue;
-
-					found = true;
-					best = d;
-					outpost = remote;
-					targetId = site.ActorId;
-					destination = cell;
-#if CAMEO_DEV_LOGGING
-					siteThreat = value;
-					siteKind = site.Kind == PressureSiteKind.EnemyHarvester ? "harvester" : "refinery";
-#endif
+					var pick = RaidPickCA.Score(site, threat, shared ? deferredSite?.ActorId : null,
+						preferNew ? targetId : null, remote, from, m.World.WorldTick, window);
+					if (!best.HasValue || pick.Beats(best.Value))
+						best = pick;
+					if (pick.Deferred)
+						break;
 				}
 
-				return found;
+				return best;
+			}
+
+			void CommitRaidSite(RaidPickCA pick)
+			{
+				newSite = pick.Recent;
+				outpost = pick.Remote;
+				targetId = pick.Site.ActorId;
+				destination = pick.Location;
+#if CAMEO_DEV_LOGGING
+				siteThreat = pick.Threat;
+				siteKind = pick.Site.Kind == PressureSiteKind.EnemyHarvester ? "harvester" : "refinery";
+#endif
 			}
 
 			// Check the straight leg, not a second pathfinder. Always include the destination.
@@ -670,6 +884,13 @@ namespace OpenRA.Mods.CA.Traits
 
 			void SendLeg(int now, IPressureContext ctx, Actor leader)
 			{
+				if (SharedRoutes)
+				{
+					legTick = now;
+					ctx.Move(Id, ids, route[legIndex], !retreating && legIndex == route.Count - 1);
+					return;
+				}
+
 				if (!CheckLeg(leader.Location, route[legIndex]))
 				{
 					Divert(now, ctx, leader);
@@ -683,6 +904,12 @@ namespace OpenRA.Mods.CA.Traits
 
 			void Divert(int now, IPressureContext ctx, Actor leader)
 			{
+				if (SharedRoutes)
+				{
+					StartSharedHuntExit(now, ctx, leader);
+					return;
+				}
+
 				if (!switched)
 				{
 					switched = true;
@@ -719,6 +946,19 @@ namespace OpenRA.Mods.CA.Traits
 				returnReason = reason;
 				Report("return", "home");
 				destination = m.Player.HomeLocation;
+				if (SharedRoutes)
+				{
+					stage = TankSneak.Stage.Travel;
+					route.Clear();
+					legIndex = 0;
+					BeginCorridor(leader, destination, true);
+					homeBudget = new RaidHomeBudget(now, homeRingCount);
+					nextOrderTick = now + 1;
+					if (QuietAnchor(leader, null, out var safe))
+						ctx.Move(Id, ids, safe, false);
+					return;
+				}
+
 				BeginArc(now, ctx, leader);
 				returnDeadline = now + 2L * Math.Max(1, m.Info.TankSneakLegTimeoutTicks) * (route.Count + 2L);
 			}
@@ -782,18 +1022,29 @@ namespace OpenRA.Mods.CA.Traits
 				if (hitRun)
 					CloseStrike();
 
+				if (RaidPickCA.CloseEmptyWindow(busyOwner.HasValue, startValue != 0, reason, nextRaid, ref nextBusyProbe))
+				{
+					Report("end", "none", reason);
+					return;
+				}
+
 				var wait = Knob("ts.repeat_wait_ticks", 1500, 500, 9000);
 				var factor = Knob("ts.repeat_backoff_pct", 200, 100, 400);
 				var idle = reason == "no_weak_target" && startValue == 0;
 				if (!idle)
 					retryWait = TankSneak.NextWait(wait, retryWait, factor,
 						aborted || reason == "all_lost" || payoff.OwnValueLost > 0, payoff.EnemyEconDamage > 0);
-				nextRaid = now + (idle ? TankSneakPickIntervalTicks : retryWait);
+				var due = now + (idle ? TankSneakPickIntervalTicks : retryWait);
+				nextRaid = busyOwner != null && startValue == 0 ? Math.Max(nextRaid, due) : due;
+				nextBusyProbe = RaidBusyWindow.CanAdvance(startValue > 0, aborted, reason == "all_lost",
+					payoff.OwnValueLost > 0, payoff.EnemyEconDamage > 0) ? now + TankSneakPickIntervalTicks : nextRaid;
 				Report("end", "none", reason);
 			}
 
 			void ResetRaid()
 			{
+				busyOwner = null;
+				ResetSharedRaid();
 				hitRun = false;
 				strikes = 0;
 				anchor = default;
@@ -818,6 +1069,7 @@ namespace OpenRA.Mods.CA.Traits
 				triedAnchors?.Clear();
 				lastAnchor = noAnchor = false;
 				escape = default;
+				newSite = false;
 				repeat = retreating = switched = forward = blocked = aborted = outpost = false;
 				stage = TankSneak.Stage.Idle;
 			}
@@ -830,12 +1082,23 @@ namespace OpenRA.Mods.CA.Traits
 				if (row == null)
 					return;
 
+
+				if (phase == "end" && reason == "form_timeout")
+				{
+					var stop = formNeed < 0 ? "cap" : formNeed == 0 ? "launch_delay" : formRequested < 0 ? "no_requester"
+						: formRequested + formFlight < formNeed ? "request_sent" : formFlight > 0 ? "in_flight" : "requested";
+					row.Str("form_stop", stop).Int("claimed", ids.Count - formBefore).Int("requested", formRequested)
+						.Int("in_flight", formFlight).Int("minimum", minUnits).Int("needed", formNeed).Long("remaining_budget", formRoom);
+				}
+
 				m.CommitPressure(row.Str("play", Id).Int("run", repeat ? run : run + 1)
 					.Str("type", choice.Name).Int("speed", parts.Speed).Int("cloak", parts.Cloak)
 					.Int("damage", parts.Damage).Int("cost", parts.Cost).Int("score", scores[choice])
 					.Int("units", ids.Count).Long("value", PresentValue()).Long("harass", raidValue).Long("budget", budget)
 					.Int("minutes", growth.Minutes).Int("wanted", growth.Wanted).Int("after_cap", growth.Capped)
 					.Long("cap", cap).Bool("allowed", phase != "refused" && reason != "harass_cap")
+					.Bool("busy_start", busyOwner != null && repeat).Int("busy_distance", busyOwner != null ? busyDistance : -1)
+					.Bool("new_site", newSite)
 					.Str("kind_target", siteKind ?? "").Bool("outpost", outpost).Int("site_threat", siteThreat)
 					.Int("x", destination.X).Int("y", destination.Y).Int("leg_threat", legThreat)
 					.Int("bar", bar).Str("turned", turned).Str("detail", reason)

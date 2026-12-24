@@ -47,9 +47,10 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheWorldRingIsWeakAndFixed()
 		{
 			var src = Source("mods/Cameo.Dev/AiMemoryTelemetryDev.cs");
-			Assert.That(src, Does.Contain("static readonly WeakReference<World>[] WorldRing = new WeakReference<World>[WorldRingSize];"), "weak, so the probe never retains a world");
+			Assert.That(src, Does.Contain("public readonly WeakReference<World> World;"), "the metadata ring holds only a weak world reference");
+			Assert.That(src, Does.Contain("static readonly WorldRingEntry[] WorldRing = new WorldRingEntry[WorldRingSize];"), "fixed metadata ring, overwritten in order");
 			Assert.That(src, Does.Contain("worldRingNext = (worldRingNext + 1) % WorldRingSize;"), "fixed ring, overwritten in order");
-			Assert.That(src, Does.Contain("if (w.Disposing)\n\t\t\t\t\tworldsDisposedAlive++;"));
+			Assert.That(src, Does.Contain("if (!w.Disposing)\n\t\t\t\t\tcontinue;\n\n\t\t\t\tworldsDisposedAlive++;"));
 		}
 
 		[Test]

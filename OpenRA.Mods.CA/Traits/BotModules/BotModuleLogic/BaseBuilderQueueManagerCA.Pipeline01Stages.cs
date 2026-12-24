@@ -53,6 +53,14 @@ namespace OpenRA.Mods.CA.Traits
 		// (the due MCV's prerequisite, the crawl front defence, the crawl link; claims are taken at admission, A7). Types in flight are not asked again.
 		IEnumerable<string> PipelineExpansionStage(ProductionQueue queue, List<ActorInfo> buildable, ActorInfo power, IBotExpansionTargetProvider law, BaseBuildSnapshot snapshot)
 		{
+			if (snapshot.ColonyStage(BaseBuildStage.S2ExpansionRefinery))
+			{
+				var colony = snapshot.ColonyOffer;
+				if (ColonyWant(law, colony) && PipelinePlannerWant(colony, buildable, power)?.Name == colony)
+					yield return colony;
+				yield break;
+			}
+
 			if (baseBuilder.EconLowCashFirstRefineryApplies(queue))
 			{
 				var firstRefinery = FirstBuildableRefineryForCash(queue, buildable);
@@ -101,6 +109,23 @@ namespace OpenRA.Mods.CA.Traits
 				var refinery = ChooseWantedRefinery(queue, buildable, power);
 				RefFirstServiceS2Row(queue, refinery == null ? lastRefineryGate.ToString()
 					: baseBuilder.Info.RefineryTypes.Contains(refinery.Name) ? "offered" : "power_first");
+
+				// RICH-BANK-01: a rich bank's production building goes first, but never ahead of refinery 1 or 2 or while a reached field has none (RichBankGoesFirst).
+				// Nothing is saved up: a producer that cannot start leaves the slot to the refinery on this same visit.
+				if (refinery != null && RichBankGoesFirst(queue, refinery, snapshot, law))
+				{
+					snapshot.RichSlot = true;
+					try
+					{
+						foreach (var producer in snapshot.RichProducers)
+							yield return producer;
+					}
+					finally
+					{
+						snapshot.RichSlot = false;
+					}
+				}
+
 				if (refinery != null)
 					yield return refinery.Name;
 				else

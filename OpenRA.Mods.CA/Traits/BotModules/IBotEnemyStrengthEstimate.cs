@@ -18,7 +18,7 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public interface IBotEnemyStrengthEstimate
 	{
-		/// <summary>The switch is on, the bot observes through fog and at least one full pass was published. A reader keeps its own value when false: a missing
+		/// <summary>The switch is on, the bot observes through fog and the last pass wrote every living enemy (ESTIMATE_EMPTY_NOT_ZERO_01). A reader keeps its own value when false: a missing
 		/// estimate must never read as "no enemy".</summary>
 		bool Armed { get; }
 
@@ -71,6 +71,7 @@ namespace OpenRA.Mods.CA.Traits
 	public sealed class EnemyEstimateFrame
 	{
 		readonly bool[] enemy;
+		readonly bool[] expected;
 		readonly long[] army;
 		readonly long[] unlocated;
 		readonly long[] seenNow;
@@ -96,6 +97,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			slots = System.Math.Max(0, slots);
 			enemy = new bool[slots];
+			expected = new bool[slots];
 			army = new long[slots];
 			unlocated = new long[slots];
 			seenNow = new long[slots];
@@ -115,6 +117,7 @@ namespace OpenRA.Mods.CA.Traits
 			Total = 0;
 			CandidateCount = 0;
 			System.Array.Clear(enemy, 0, enemy.Length);
+			System.Array.Clear(expected, 0, expected.Length);
 		}
 
 		/// <summary>A map start cell that is not a home cell of the viewer's team, in map spawn order. A cell beyond the storage is dropped (it cannot happen: the storage is the map's spawn count).</summary>
@@ -142,6 +145,23 @@ namespace OpenRA.Mods.CA.Traits
 			hasBase[slot] = baseKnown;
 			basePoint[slot] = baseCentre;
 			Total = SatAdd(Total, army[slot]);
+		}
+
+		/// <summary>ESTIMATE_EMPTY_NOT_ZERO_01: a living enemy this pass must write. A slot outside the frame is ignored. A defeated enemy is not expected: it reads 0.</summary>
+		public void ExpectEnemy(int slot)
+		{
+			if (slot >= 0 && slot < expected.Length)
+				expected[slot] = true;
+		}
+
+		/// <summary>Every expected enemy was written. False = at least one living enemy would read 0 only because nothing fed it, so the pass must not be published.</summary>
+		public bool Complete()
+		{
+			for (var slot = 0; slot < enemy.Length; slot++)
+				if (expected[slot] && !enemy[slot])
+					return false;
+
+			return true;
 		}
 
 		bool Known(int slot) => slot >= 0 && slot < enemy.Length && enemy[slot];

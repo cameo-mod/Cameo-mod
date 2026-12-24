@@ -484,6 +484,9 @@ namespace OpenRA.Mods.CA.Traits
 	public sealed class TeamLeadOrder
 	{
 		public readonly int Seq;
+
+		/// <summary>ATTACK-NET-PUBLISH-01: the order left on a lift of the net-fight test; its unit bar is the join floor while it is open. Set by the leader at the publish or the promotion.</summary>
+		public bool NetLift;
 		public string LeaderKey { get; private set; }
 		public readonly WPos Rally;
 		public WPos Target { get; private set; }
@@ -968,6 +971,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>TRICKLE-FIX-01 part 2: the Seq of the last pushed order that closed Done; its quiet Rush squads re-pool on their own seat's pass (F2).</summary>
 		public int RepoolSeq;
 
+		/// <summary>ATTACK-NET-PUBLISH-01: the first tick of the unknown-enemy hold of this episode, -1 = none. On the team, so a new leader inherits a spent hold.</summary>
+		public int NetHoldStart = -1;
+
 		public TeamLeadCA.Election Election = TeamLeadCA.Election.None;
 		public int NextEvalTick;
 		public TeamLeadOrder Order;
@@ -981,6 +987,12 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>The tick of the last order any seat of the team issued (-1 = none yet); with the election and the first attack tick it is the stall clock.</summary>
 		public int LastOrderTick = -1;
+
+		/// <summary>TEAM-WAVE-STALL-01: the last team check that saw an open order (-1 = none yet); the stall window starts no earlier than this.</summary>
+		public int OrderOpenTick = -1;
+
+		/// <summary>TEAM-WAVE-STALL-01: the Seq of the last order whose held stall was logged (one row per order).</summary>
+		int stallHeldSeq;
 
 		/// <summary>V07 TEAM-DEFEND: the team alarm in force (null = none ever raised; check TeamDefendCA.Active for its age). Host-side, shared by every bot of the team.</summary>
 		public TeamDefendCA.Alarm? DefendAlarm;
@@ -1135,6 +1147,30 @@ namespace OpenRA.Mods.CA.Traits
 			pools.TryGetValue(key, out var p) && now - p.Tick <= maxAgeTicks ? p.Units : 0;
 
 		public (int Units, long Value) Pool(int now, int maxAgeTicks) => TeamLeadCA.TeamPool(pools.Values, now, maxAgeTicks);
+
+		/// <summary>
+		/// TEAM-WAVE-STALL-01: true = the team formed no order for <paramref name="stallTicks"/> and none is open, so the post may move and the clock restarts. An open order
+		/// is never a stall, and the window counts from the last check that saw it open. <paramref name="held"/> is true once per order: the old clock ran out while it was open.
+		/// </summary>
+		public bool StallCheck(TeamLeadOrder openOrder, int firstAttackTick, int stallTicks, int now, out int since, out bool held)
+		{
+			held = false;
+			since = Math.Max(Math.Max(LastOrderTick, Election.SinceTick), firstAttackTick);
+			if (openOrder == null)
+			{
+				since = Math.Max(since, OrderOpenTick);
+				return Election.Leader != null && TeamLeadCA.Stalled(now, since, stallTicks);
+			}
+
+			OrderOpenTick = now;
+			if (Election.Leader != null && stallHeldSeq != openOrder.Seq && TeamLeadCA.Stalled(now, since, stallTicks))
+			{
+				stallHeldSeq = openOrder.Seq;
+				held = true;
+			}
+
+			return false;
+		}
 
 		public TeamLeadOrder Issue(string leaderKey, WPos rally, WPos target, uint targetActorId, int now)
 		{

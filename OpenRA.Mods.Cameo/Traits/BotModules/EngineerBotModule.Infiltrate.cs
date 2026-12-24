@@ -122,6 +122,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	{
 		sealed class SpyMission
 		{
+			public EngineerBotModule Policy;
 			public Actor Mover, Objective, Source;
 			public OpenRA.Player Owner;
 			public CPos Destination;
@@ -153,6 +154,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 #if CAMEO_DEV_LOGGING
 			Log.Write("debug", $"AI ({player.ClientIndex}): spy_mission tick={world.WorldTick} target={target} result={result}");
+			if (decisionHub?.Decisions.Enabled == true)
+				decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, "engineer")
+					.Int("seat", Array.IndexOf(world.Players, player)).Str("topic", "spy_mission")
+					.Long("target_id", target).Str("result", result));
 #endif
 		}
 
@@ -215,7 +220,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				LeaseOwner, job.Token, job.Revision, mover.World.WorldTick))
 				return false;
 
-			return CanEnterSpy(mover, job.Objective, out _) && job.Objective.Location == job.Destination &&
+			return job.Policy?.spyMission == job && job.Policy.spyPayoff.Exclusive(mover) &&
+				CanEnterSpy(mover, job.Objective, out _) && job.Objective.Location == job.Destination &&
 				(!job.RequireDisguise || mover.EffectiveOwner?.Disguised == true) &&
 				(order.OrderString != "Disguise" || CanDisguise(mover, job.Source));
 		}
@@ -233,7 +239,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Info.LeaseTicks <= 1 || Info.PartingLeaseTicks <= 0 || !RouteBudgetOn || Info.SafeRouteCallsPerTick <= 0 || (object)this is not IInfiltratorRoute routes)
 				return;
 
-			spyPayoff ??= player.PlayerActor.TraitsImplementing<IInfiltrationPayoff>().FirstOrDefault();
+			spyIssuer = bot as OpenRA.Mods.Cameo.Traits.ModularBot;
+			spyPayoff = this;
 			var bids = spyPayoff?.CurrentBids;
 			if (bids == null || bids.Count == 0)
 				return;
@@ -290,7 +297,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			spyMission = new SpyMission { Mover = pick.Mover, Objective = pick.Objective, Source = pick.DisguiseSource,
-				Owner = player, Destination = pick.Objective.Location, Token = live.Token, Revision = live.Revision, Deadline = live.ExpiresTick };
+				Policy = this, Owner = player, Destination = pick.Objective.Location, Token = live.Token, Revision = live.Revision, Deadline = live.ExpiresTick };
 			if (pick.Mover.EffectiveOwner?.Disguised != true && CanDisguise(pick.Mover, pick.DisguiseSource))
 			{
 				spyMission.AwaitDisguise = true;
@@ -311,14 +318,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!ValidMissionOrder(order, spyMission))
 				return;
 
-			// A continuing order must retain its token until dispatch. Engineer PartOrder
-			// refreshes the strict lane. Deadline remains fixed at original acquisition.
+			// Keep the original token, revision and expiry. Only the final Stop needs a parting lease.
 			spyMission.QueuedTick = world.WorldTick;
 			SpyReceipt(spyMission.Objective.ActorID, order.OrderString);
-			var leases = BotUnitLeases.Of(player);
-			QueueSpyOrder(order, spyMission, queued => PartOrder(bot, leases, spyMission.Mover, queued, BotLeasePurpose.Mission));
-			leases.TryRenewExpected(spyMission.Mover, LeaseOwner, spyMission.Token, BotLeasePurpose.Mission,
-				spyMission.Deadline - world.WorldTick);
+			QueueSpyOrder(order, spyMission, bot.QueueOrder);
 		}
 
 		void ApproachSpy(IBot bot, IReadOnlyList<CPos> path)
@@ -344,6 +347,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var mover = job.Mover;
 			if (IsGone(mover) || !InfiltrationRules.Held(leases?.LeaseOf(mover), LeaseOwner, job.Token, job.Revision, world.WorldTick))
 			{
+				deferredExit = null;
 				spyMission = null;
 				return;
 			}
@@ -352,6 +356,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				CanEnterSpy(mover, job.Objective, out _) && !InfiltrationRules.NeedsAbort(job.RequireDisguise,
 					mover.EffectiveOwner?.Disguised == true, true, job.Objective.Location == job.Destination))
 			{
+				if (spyIssuer.HasOtherSpyWork(mover, true))
+					return;
 				if (!mover.IsIdle || job.QueuedTick == world.WorldTick || (job.Entering && world.WorldTick - job.QueuedTick < Info.PartingLeaseTicks))
 					return;
 				if (job.AwaitDisguise && mover.EffectiveOwner?.Disguised != true &&
@@ -377,10 +383,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			// The strict dispatch gate refuses an order after release. Keep a short
 			// parting lease for Stop. A completed idle handoff has no order left.
-			if (!mover.IsIdle)
+			if (!mover.IsIdle && spyPayoff.Exclusive(mover))
 				PartOrder(bot, leases, mover, new Order("Stop", mover, false), BotLeasePurpose.Mission);
 			else if (BotMissionLease.PartingHelperOn(leases))
 				BotMissionLease.OrderThenRelease(bot.QueueOrder, leases, mover, LeaseOwner, null, BotLeasePurpose.Mission);
+			deferredExit = null;
 			RefuseSpy(job.Objective.ActorID);
 			spyMission = null;
 		}

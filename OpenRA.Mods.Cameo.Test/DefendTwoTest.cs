@@ -274,7 +274,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(team, Does.Contain("var baseAsset = two && TeamDefendBaseAsset(victim);"));
 			Assert.That(team, Does.Contain("if (!TeamDefendCA.Serious(attack, baseAsset ? 1 : Info.TeamLeadDefendTeamMinAttackValue))"));
 			Assert.That(team, Does.Contain("two ? DefendTwo.Replaces(team.DefendAlarm, alarm, now, Info.TeamLeadDefendTeamAlarmTicks) : TeamDefendCA.Replaces(team.DefendAlarm, alarm, now, Info.TeamLeadDefendTeamAlarmTicks)"));
-			Assert.That(team, Does.Contain("var need = DefendArbiterCA.AllyPoolNeed(alarm.AttackValue, Info.ArbiterDefendMarginPercent, teamLeadAliveSeats - 1);"));
+			Assert.That(team, Does.Contain("var need = DefendArbiterCA.AllyPoolNeed(alarm.AttackValue, DefendMargin(), teamLeadAliveSeats - 1);"));
 			Assert.That(Count(team, "team.DefendAlarm = alarm;"), Is.EqualTo(1));
 		}
 

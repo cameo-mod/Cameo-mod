@@ -67,6 +67,25 @@ namespace OpenRA.Mods.CA.Traits
 		/// </summary>
 		public static bool StallExpired(int startableSince, int now, int stallTicks) => startableSince >= 0 && now - startableSince > stallTicks;
 
+		/// <summary>Row ref2_stand_clock: the verdict of one stall-clock sample. Only the counting verdict is credited; any other verdict pauses the count, which is kept and never reset.</summary>
+		public const string CountingVerdict = "counting";
+
+		/// <summary>
+		/// Row ref2_stand_clock: what one stall-clock sample says. The count runs only when refinery 1 stands and ref2 can really start: due, no war-factory wait, and a building queue that can build the refinery is empty.
+		/// The first reason that pauses the count is named, so the DEV verdict row says why.
+		/// </summary>
+		public static string StallCountVerdict(bool due, bool refineryStands, bool startable, bool queueFree) =>
+			!due ? "not_due" : !refineryStands ? "no_refinery_standing" : !startable ? "war_factory_wait" : !queueFree ? "queue_busy" : CountingVerdict;
+
+		/// <summary>
+		/// Row ref2_stand_clock: ticks credited at a sample. The interval since the previous sample counts only when that sample was counting (start-of-interval rule); a paused interval adds nothing.
+		/// </summary>
+		public static int StallCountCredit(int counted, int lastTick, bool lastCounting, int now) =>
+			lastTick >= 0 && lastCounting ? counted + (now - lastTick) : counted;
+
+		/// <summary>Row ref2_stand_clock: more than <paramref name="stallTicks"/> counted ticks, the same strict test as the startable clock.</summary>
+		public static bool CountedStallExpired(int counted, int stallTicks) => counted > stallTicks;
+
 		/// <summary>Row ref2_before_radar: a radar provider is held while ref2 is due, except for the TECH personality.</summary>
 		public static bool HoldsRadar(bool due, bool isRadarProvider, string personality) =>
 			due && isRadarProvider && !IsPersonality(personality, TechPersonality);

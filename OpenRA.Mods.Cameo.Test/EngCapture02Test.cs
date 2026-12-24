@@ -143,10 +143,7 @@ namespace OpenRA.Mods.Cameo.Test
 			// The cap is rolled with the per-tick counter and compared after the roll: it is resolved at most once per world tick, from a cache.
 			var start = e.IndexOf("List<CPos> SafeRoute(Actor capturer, Actor target, string caller = \"\",", StringComparison.Ordinal);
 			var body = e.Substring(start, e.IndexOf("// CA parent verbatim, kept for MaxExposedRouteCells < 0", start, StringComparison.Ordinal) - start);
-			var roll = body.IndexOf("routeCalls = 0;\n\t\t\t\t\trouteCallCap = RouteCallCap();", StringComparison.Ordinal);
-			var compare = body.IndexOf("if (routeCalls >= (sneakRear.HasValue ? Math.Max(1, routeCallCap) : routeCallCap))", StringComparison.Ordinal);
-			Assert.That(roll, Is.GreaterThan(0), "the cap is resolved where the per-tick counter rolls");
-			Assert.That(compare, Is.GreaterThan(roll));
+			Assert.That(body, Does.Contain("routes.TakeCallerSlot(tick, CaptureRouteCaller, RouteCallCap, sneakRear.HasValue ? 1 : 0, out var cap)"));
 			Assert.That(body, Does.Not.Contain("Info.SafeRouteCallsHardCap"), "the hard cap is applied in the clamp, not at the call");
 			Assert.That(body, Does.Not.Contain("RouteCapRefreshTicks"));
 		}
@@ -155,7 +152,7 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheLearnedCapNeverChangesThePerSearchBudgetOrTheCapGate()
 		{
 			var e = Engineer();
-			Assert.That(e, Does.Contain("if (budget && (sneakRear.HasValue || Info.SafeRouteCallsPerTick > 0))"), "SafeRouteCallsPerTick 0 still means no cap");
+			Assert.That(e, Does.Contain("if (budget && (sneakRear.HasValue || Info.SafeRouteCallsPerTick > 0)"), "SafeRouteCallsPerTick 0 still means no cap");
 			Assert.That(e, Does.Contain("var limit = sneakRear.HasValue ? Math.Max(1, Info.SafeRouteExpansionBudget) : budget ? Info.SafeRouteExpansionBudget : 0;"), "the 2000-cell budget per search is untouched");
 		}
 	}

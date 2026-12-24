@@ -322,6 +322,8 @@ latinsyndicate_spycenter:
 		CameraRange: 6000
 
 latinsyndicate_defensebureau:
+	BotBunkerSeat:
+		Tag: syndicate-bureau
 	Inherits: ^RA2Building
 	Inherits@2: ^BasicDefense
 	Inherits@Template: ^BasicDefenseTemplate

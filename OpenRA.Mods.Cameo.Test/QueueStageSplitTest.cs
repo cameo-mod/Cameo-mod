@@ -148,7 +148,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheWiringIsBehindTheSwitches()
 		{
-			Assert.That(Source(Dir + "BaseBuildPlanCA.cs"), Does.Contain("if (!QueueStageSplit.Allowed(stage, snapshot.QueueSplit, snapshot.DefenceQueue, snapshot.DefenceFirstCopies))\n\t\t\t\t\tcontinue;"));
+			Assert.That(Source(Dir + "BaseBuildPlanCA.cs"), Does.Contain("if (!snapshot.ColonyStage(stage) && !QueueStageSplit.Allowed(stage, snapshot.QueueSplit, snapshot.DefenceQueue, snapshot.DefenceFirstCopies))\n\t\t\t\t\tcontinue;"));
 			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01.cs"), Does.Contain("QueueSplit = baseBuilder.QueueSplitArmed && ThisQueueKind != QueueKind.Shared && SeparateDefenceQueue(),"));
 			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01.cs"), Does.Contain("o.RefineryHeld(player, world.WorldTick, gate, refineries, Category);"), "the row carries the queue");
 			Assert.That(Source("mods/Cameo.Dev/AiPlayerTelemetryDev.Coverage.cs"), Does.Contain("AiMatchLogWriter.AppendString(b, \"queue\", queue);"));

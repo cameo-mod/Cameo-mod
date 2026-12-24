@@ -309,7 +309,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var cost = ctx.P(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvPathCostPerCell));
 			int Cost(CPos c) => McvSafePolicyCA.PathCost(c, ctx.Zones, ctx.Now, cost);
+#if CAMEO_DEV_LOGGING
+			var routeStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 			var path = pf.FindPathToTargetCell(mcv, new[] { mobile.ToCell }, site, BlockedByActor.Immovable, Cost, laneBias: false);
+#if CAMEO_DEV_LOGGING
+			OpenRA.Mods.CA.Traits.SafeRouteCA.RecordSince(mcv.Owner, "mcv_safe", routeStart);
+#endif
 			if (path == null || path.Count == 0)
 				return !requireSafe;
 
@@ -486,6 +492,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				mcvDeployFailState.Remove(id);
 				McvSafeVanished(policy, track, now);
 			}
+
+			if (yardSiteSearches.Count > 0)
+				foreach (var id in yardSiteSearches.Keys.ToArray())
+					if (!seen.Contains(id))
+						yardSiteSearches.Remove(id);
+
+			if (yardArrivalFailures.Count > 0)
+				foreach (var id in yardArrivalFailures.Keys.ToArray())
+					if (!seen.Contains(id))
+						yardArrivalFailures.Remove(id);
 		}
 
 		/// <summary>

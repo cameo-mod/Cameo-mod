@@ -10,7 +10,7 @@ Stdlib only. Anything this build does not write is printed as "not present in th
 Row facts used (checked against source in the mod worktree; line numbers drift, names do not):
   slow        t, module, us, seat          ModularBot.SlowRow.cs: written at >= 2000 us.
                                            This tool keeps only t > 10 and us >= 5000.
-  slow_cap    cap, small_cap, big_cap,     per-window caps (16 small + 16 big per 300 ticks),
+  slow_cap    cap, small_cap, big_cap,     per-window caps (small + big per 300 ticks, big from big_us),
               window_ticks                 so per-module counts are LOWER BOUNDS.
   gap         module, refused_batches,     BotDecisionLogSinkDev.cs (module is "decision_log").
               refused_lines

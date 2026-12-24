@@ -815,6 +815,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			// Switch to "GroundUnitsAttackState" if we encounter enemy units.
 			var attackScanRadius = WDist.FromCells(owner.SquadManager.Info.AttackScanRadius);
+			var rejectedBait = owner.SquadManager.BaitRejectedContact(owner);
 
 			// Contact-first all-in (§12.7b, maintainer 2026-10-02): the concave, the assault fan and the
 			// march holds are for BEFORE the first shot. Once the fight is on for ANY member (a visible
@@ -826,8 +827,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (owner.SquadManager.Info.ContactFirstAllIn && owner.Type == SquadCAType.Rush && owner.IsTargetValid)
 			{
 				var contact = NearestEngagedEnemy(owner, attackScanRadius);
-				if (contact != null)
+				if (contact != null && contact != rejectedBait)
 				{
+					owner.SquadManager.BaitBeginContact(owner, leader.Actor, contact);
 					owner.TargetActor = contact;
 					owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsAttackState(), false);
 					return;
@@ -843,9 +845,10 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				return;
 			}
 
-			var enemyActor = owner.SquadManager.FindClosestEnemy(leader.Actor, attackScanRadius, owner);
+			var enemyActor = owner.SquadManager.FindClosestEnemy(leader.Actor, attackScanRadius, owner, rejectedBait);
 			if (enemyActor != null)
 			{
+				owner.SquadManager.BaitBeginContact(owner, leader.Actor, enemyActor);
 				owner.TargetActor = enemyActor;
 				if (owner.Type == SquadCAType.Guerrilla)
 				{
@@ -1705,6 +1708,9 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			}
 
 			var leader = owner.Units[0].Actor;
+			if (owner.SquadManager.BaitReturnIfNeeded(owner, leader))
+				return;
+
 			if (leader.Location != lastLeaderLocation)
 			{
 				lastLeaderLocation = leader.Location;
@@ -1902,7 +1908,11 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				profile.IsAircraft, profile.IsBuilding, profile.TargetTypes, profile.Weapons);
 		}
 
-		public void Deactivate(SquadCA owner) { }
+		public void Deactivate(SquadCA owner)
+		{
+			if (owner.BaitChase is { } chase)
+				chase.Armed = false;
+		}
 	}
 
 	// SIEGE-FIX-01 S6: the retreat the siege advisor asks for. One rally decision on entry (the same A10 episode rule as the Flee state);
@@ -2186,6 +2196,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 			if (hitAndRun && HitAndRunWithdrawState02.Handle(owner, owner.SquadManager.HitAndRun02Observe(owner, cannotRetaliate, false)))
 				return;
 
+			// RUSH_RETREAT_01 (switch on, infantry rush squad only): the losing test of the attack state, asked before a new order of this visit.
+			if (!hitAndRun && !cannotRetaliate && RushLeaves(owner))
+			{
+				owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsFleeStateCA(), true);
+				return;
+			}
+
 			// The legacy branch supplies its own safety decision only with the shared rule off.
 			if (!hitAndRun && cannotRetaliate)
 				owner.FuzzyStateMachine.ChangeState(owner, new GroundUnitsFleeStateCA(), true);
@@ -2218,6 +2235,27 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 					Target.FromActor(owner.TargetActor), attackingUnits);
 
 			isFirstTick = false;
+		}
+
+		// RUSH_RETREAT_01: the attack state's rule in the same order (losing test with its combat vetoes, aggression hold, breaker deferral), for the
+		// infantry rush squad only. True = the retreat is noted and the caller enters the Flee state (rally or home) and issues no order. Asked once
+		// per visit, as the attack state asks; the three answers go to the DEV row flee_gate as they are, nothing is evaluated twice.
+		bool RushLeaves(SquadCA owner)
+		{
+			var manager = owner.SquadManager;
+			if (!manager.RushRetreatApplies(owner))
+				return false;
+
+			manager.RushFleeGateArm();
+			var losing = ShouldFlee(owner);
+			var held = losing && AggressionHolds(owner);
+			var deferred = losing && !held && manager.StalemateDefersRetreat(owner, RushRetreatCA.Site);
+			manager.RushFleeGateRow(owner, losing, held, deferred);
+			if (!RushRetreatCA.Leaves(losing, held, deferred))
+				return false;
+
+			manager.NoteRetreatStart(owner, RushRetreatCA.Site);
+			return true;
 		}
 
 		public void Deactivate(SquadCA owner) { }

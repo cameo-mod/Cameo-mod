@@ -740,10 +740,16 @@ namespace OpenRA.Mods.Cameo.Traits
 			// Slice 2 (row crate_path_field): the same cost from the per-tick field.
 			if (PathFieldOn)
 			{
+#if CAMEO_DEV_LOGGING
+				var fieldRouteStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 				var fieldPath = mobile.PathFinder.FindPathToTargetCell(
 					collector, [collector.Location], crateCell, BlockedByActor.Stationary,
 					location => ThreatCost(location)
 					+ (reservedCrateCells.Count > 0 && location != crateCell && reservedCrateCells.Contains(location) ? 10000 : 0));
+#if CAMEO_DEV_LOGGING
+				OpenRA.Mods.CA.Traits.SafeRouteCA.RecordSince(collector.Owner, "crate_field", fieldRouteStart);
+#endif
 
 				if (fieldPath.Count == 0)
 					return Target.Invalid;
@@ -752,6 +758,9 @@ namespace OpenRA.Mods.Cameo.Traits
 				return Target.FromCell(world, crateCell);
 			}
 
+#if CAMEO_DEV_LOGGING
+			var routeStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 			var path = mobile.PathFinder.FindPathToTargetCell(
 				collector, [collector.Location], crateCell, BlockedByActor.Stationary,
 				location => world.FindActorsInCircle(world.Map.CenterOfCell(location), Info.EnemyAvoidanceRadius)
@@ -760,6 +769,9 @@ namespace OpenRA.Mods.Cameo.Traits
 					.Sum(u => Math.Max(WDist.Zero.Length, Info.EnemyAvoidanceRadius.Length - (world.Map.CenterOfCell(location) - u.CenterPosition).Length))
 				// CRATE-RESERVE-01: avoid stepping on a reserved crate on the way (a unit entering a crate cell collects it).
 				+ (reservedCrateCells.Count > 0 && location != crateCell && reservedCrateCells.Contains(location) ? 10000 : 0));
+#if CAMEO_DEV_LOGGING
+			OpenRA.Mods.CA.Traits.SafeRouteCA.RecordSince(collector.Owner, "crate_local", routeStart);
+#endif
 
 			if (path.Count == 0)
 				return Target.Invalid;

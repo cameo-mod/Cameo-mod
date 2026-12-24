@@ -193,11 +193,13 @@ namespace OpenRA.Mods.Cameo.Test
 			["Cameo/Traits/BotModules/ExpansionPlannerBotModule.SlaveMinerField01.cs"] = "miner.Info.TraitInfos<BuildingInfo>().FirstOrDefault() is not { } here)\n\t\t\t\t\tcontinue;", // own deployed ore refineries, buildings only (SLAVE-MINER-FIELD-01)
 			["Cameo/Traits/BotModules/GarrisonContestBotModule.cs"] = "world.ActorsHavingTrait<Garrisoner>()",
 			["Cameo/Traits/BotModules/GarrisonDefenseBotModule.cs"] = "CanFightFromGarrison(a)",
+			["Cameo/Traits/BotModules/GarrisonDefenseBotModule.BunkerManned01.cs"] = ".Where(p => p.Weight > 0 && (p.Hero ?", // BUNKER-MANNED-01: crew = a unit with an infantry body and a bunker armament (BotBunkerRule.Weight, pinned below); the Unload order goes to the bunker
 			["Cameo/Traits/BotModules/PlugSpawnerBotModuleCA.cs"] = "world.ActorsHavingTrait<Pluggable>()",
 			["Cameo/Traits/BotModules/SupportPowerSliceBotModule.cs"] = "world.ActorsHavingTrait<IOccupySpace>().Where(x => Legal(x, decision))", // power targets
 			["Cameo/Traits/BotModules/UnitRepairBotModule.cs"] = Clause,
 			["CA/Traits/BotModules/BaseBuilderBotModuleCA.cs"] = "world.ActorsHavingTrait<Refinery>()", // buildings
 			["CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs"] = "world.ActorsHavingTrait<BaseProvider>()", // buildings and enemy units
+			["CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.BunkerSites01.cs"] = "&& actor.Info.TraitInfoOrDefault<BuildingInfo>() is { } building)", // BUNKER-MANNED-01: own bunkers (buildings) and armed actors, read for spacing and range; the one order is a CancelProduction of a queue item
 			["CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.RefineryReady.cs"] = "world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player)", // counts only (PROTOSS-STALL-FIX-01): the one order is a CancelProduction of a queue item, no unit selection
 			["CA/Traits/BotModules/CaptureManagerBotModuleCA.cs"] = "world.ActorsHavingTrait<Captures>()",
 			["CA/Traits/BotModules/HarvesterBotModuleCA.cs"] = "world.ActorsHavingTrait<Harvester>()",
@@ -230,6 +232,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(found.Where(f => !Selectors.ContainsKey(f)), Is.Empty, "a new trait selector that queues orders: add the IsMcvType clause or name its type list here");
 			foreach (var (file, marker) in Selectors)
 				Assert.That(Source("mods/" + file), Does.Contain(marker), file);
+
+			// BUNKER-MANNED-01: the crew weight is 0 for anything without an infantry body, so a vehicle (an MCV) is never a bunker crew candidate.
+			Assert.That(Source("mods/CA/Traits/BotModules/BotBunkerSeatInfo.cs"), Does.Contain("if (!infantry.HasTraitInfo<WithInfantryBodyInfo>() || !infantry.HasTraitInfo<MobileInfo>()"));
 		}
 	}
 }

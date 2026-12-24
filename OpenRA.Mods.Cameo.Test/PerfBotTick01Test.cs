@@ -45,6 +45,10 @@ namespace OpenRA.Mods.Cameo.Test
 			// the writes: two clears (ObserveFogOnly, Load), two smooths (Observe, ObserveFogOnly), one indexer store (Load); Smooth itself writes only the dictionary it is given
 			Assert.That(CountOf(s, "observedEnemyValue.Clear()"), Is.EqualTo(2));
 			Assert.That(CountOf(s, "Smooth(observedEnemyValue, sample);"), Is.EqualTo(2));
+			// COUNTER-MIX-01: two more smooths in ObserveFogOnly (the aged observation and the composition sample); no other smooth writes the memory
+			Assert.That(CountOf(s, "Smooth(observedEnemyValue, raw);"), Is.EqualTo(1));
+			Assert.That(CountOf(s, "Smooth(observedEnemyValue, fresh);"), Is.EqualTo(1));
+			Assert.That(CountOf(s, "Smooth(observedEnemyValue,"), Is.EqualTo(4));
 			Assert.That(CountOf(s, "observedEnemyValue["), Is.EqualTo(1));
 			Assert.That(CountOf(s, "observedEnemyValue.Remove(") + CountOf(s, "observedEnemyValue.Add("), Is.Zero);
 			Assert.That(s, Does.Contain("public IReadOnlyDictionary<string, int> ObservedEnemyValue => observedEnemyValue;"), "the only outside view is read-only");
@@ -54,7 +58,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(s, Does.Contain("\t\t\t\tobservedEnemyValue.Clear();\n\t\t\t\tobservedVersion++;\n\t\t\t}"), "ObserveFogOnly: the first fog-only call's clear");
 			Assert.That(s, Does.Contain("\t\t\t{\n\t\t\t\tSmooth(observedEnemyValue, sample);\n\t\t\t\tobservedVersion++;\n\t\t\t}"), "ObserveFogOnly: the smooth");
 			Assert.That(s, Does.Contain("\t\t\t\t\tobservedEnemyValue[t[i]] = v[i];\n\n\t\t\t\tobservedVersion++;"), "Load: after the clear and the stores");
-			Assert.That(CountOf(s, "observedVersion++;"), Is.EqualTo(4));
+			Assert.That(s, Does.Contain("\t\t\t\t\t\tSmooth(observedEnemyValue, raw);\n\t\t\t\t\t\tobservedVersion++;\n"), "ObserveFogOnly: the aged counter mix");
+			Assert.That(s, Does.Contain("\t\t\t\t\tSmooth(observedEnemyValue, fresh);\n\t\t\t\t\tobservedVersion++;\n\t\t\t\t}"), "ObserveFogOnly: the counter mix sample");
+			Assert.That(CountOf(s, "observedVersion++;"), Is.EqualTo(6));
 
 			// a version change empties the score cache before any lookup
 			Assert.That(s, Does.Contain("if (scoreCacheVersion != observedVersion)\n\t\t\t{\n\t\t\t\tscoreCache.Clear();\n\t\t\t\tscoreCacheVersion = observedVersion;\n\t\t\t}\n\n\t\t\tif (scoreCache.TryGetValue(candidate.Name, out var cached))"));

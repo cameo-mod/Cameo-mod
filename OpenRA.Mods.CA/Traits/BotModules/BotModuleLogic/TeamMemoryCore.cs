@@ -40,6 +40,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		readonly List<Table> tables = new();
 		readonly List<uint> forgotten = new();
+
+		// ESTIMATE_FROM_TEAM_01: what End dropped in the last timeout span, with the tick and whether the record's cell was in view (seen empty). A reader that replays a table after the pass asks here.
+		readonly Dictionary<uint, (int Tick, bool InView)> gone = new();
 		readonly Func<TRecord, CPos> cellOf;
 		readonly Func<TRecord, bool> isBuilding;
 		readonly Func<TRecord, int> lastSeenOf;
@@ -93,6 +96,13 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>True when the owner's table holds the id, whether seen this pass or remembered from before (the frozen walk skips such an id, as BotFogMemory does).</summary>
 		public bool Contains(int owner, uint id) => owner >= 0 && owner < tables.Count && tables[owner].Records.ContainsKey(id);
 
+		/// <summary>ESTIMATE_FROM_TEAM_01: the id was put as seen live in the last pass (false again once the next pass begins).</summary>
+		public bool SeenNow(int owner, uint id) => owner >= 0 && owner < tables.Count && tables[owner].Seen.Contains(id);
+
+		/// <summary>ESTIMATE_FROM_TEAM_01: the pass that dropped the id did so with its cell in view (seen empty). False for an id dropped by the timeout, moved to another table,
+		/// seen again since, or dropped longer ago than one timeout.</summary>
+		public bool ForgottenInView(uint id) => gone.TryGetValue(id, out var note) && note.InView;
+
 		/// <summary>The first-seen tick of a record about to replace the owner's record of <paramref name="id"/>: kept when the id is in the table, <paramref name="tick"/> when it is new or was forgotten.</summary>
 		public int FirstSeenOf(int owner, uint id, int tick) =>
 			owner >= 0 && owner < tables.Count && tables[owner].Records.TryGetValue(id, out var old) ? firstSeenOf(old) : tick;
@@ -101,6 +111,9 @@ namespace OpenRA.Mods.CA.Traits
 		public void Put(int owner, uint id, TRecord record, bool seenNow)
 		{
 			var table = Of(owner);
+			if (gone.Count > 0)
+				gone.Remove(id);
+
 			if (!table.Records.ContainsKey(id))
 			{
 				// N2 (owner change): an id new to this owner is no longer another owner's. A capture drops the old owner's record at once. A remembered (frozen) sighting never displaces
@@ -142,6 +155,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>Ends the pass: forgets, publishes the tick and grows the generation. <paramref name="cellVisible"/> is true when any member sees the cell now.</summary>
 		public void End(int tick, Func<CPos, bool> cellVisible, int timeoutTicks)
 		{
+			PruneGone(tick, timeoutTicks);
 			foreach (var table in tables)
 			{
 				forgotten.Clear();
@@ -151,8 +165,12 @@ namespace OpenRA.Mods.CA.Traits
 						continue;
 
 					var record = pair.Value;
-					if (cellVisible(cellOf(record)) || (!isBuilding(record) && tick - lastSeenOf(record) > timeoutTicks))
+					var inView = cellVisible(cellOf(record));
+					if (inView || (!isBuilding(record) && tick - lastSeenOf(record) > timeoutTicks))
+					{
 						forgotten.Add(pair.Key);
+						gone[pair.Key] = (tick, inView);
+					}
 				}
 
 				foreach (var id in forgotten)
@@ -161,6 +179,21 @@ namespace OpenRA.Mods.CA.Traits
 
 			Tick = tick;
 			Generation++;
+		}
+
+		// Notes older than one timeout leave: every living reader replays far more often than that.
+		void PruneGone(int tick, int timeoutTicks)
+		{
+			if (gone.Count == 0)
+				return;
+
+			forgotten.Clear();
+			foreach (var pair in gone)
+				if (tick - pair.Value.Tick > timeoutTicks)
+					forgotten.Add(pair.Key);
+
+			foreach (var id in forgotten)
+				gone.Remove(id);
 		}
 
 		/// <summary>The owner's records in actor-id order; empty for an owner nothing was ever put for. Live: it changes at the next pass, never during a read made in one bot tick.</summary>
@@ -188,6 +221,7 @@ namespace OpenRA.Mods.CA.Traits
 				Array.Clear(table.Views, 0, table.Views.Length);
 			}
 
+			gone.Clear();
 			Generation++;
 		}
 	}

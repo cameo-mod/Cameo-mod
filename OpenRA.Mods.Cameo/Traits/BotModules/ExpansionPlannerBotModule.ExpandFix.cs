@@ -253,7 +253,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// Hooked only when a row that reads the index is armed in the yaml, so every other bot (and every other game mode) pays nothing.
 		void HookAssetIndex(ExpansionPlannerBotModuleInfo info)
 		{
-			if (!(info.McvAllyAccess || info.McvAllyExclusion || info.McvLeasePublish || info.McvFallbackGuard || info.CrawlAllyAnchor || info.YardRefresh))
+			if (!(info.AllyHomeField || info.McvAllyAccess || info.McvAllyExclusion || info.McvLeasePublish || info.McvFallbackGuard || info.CrawlAllyAnchor || info.YardRefresh))
 				return;
 
 			assetIndexHooked = true;

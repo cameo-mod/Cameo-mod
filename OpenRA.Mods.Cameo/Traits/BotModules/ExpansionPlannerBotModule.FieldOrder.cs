@@ -169,13 +169,16 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 
 		// The claim order's own distance with no requested yard: to the nearest tile of our buildings.
-		int FieldRankCells(int index, IReadOnlyList<CPos> tiles)
+		int FieldRankCells(int index, IReadOnlyList<CPos> tiles) => NearestTileCells(tiles, anchors[index]);
+
+		/// <summary>The smallest (tile - from).Length, 0 with no tile. PLANNER-COST-01: one root at the end, not one per tile (see ClaimDistanceMemo.Measure). Pure, for the tests.</summary>
+		public static int NearestTileCells(IReadOnlyList<CPos> tiles, CPos from)
 		{
 			var best = int.MaxValue;
 			for (var i = 0; i < tiles.Count; i++)
-				best = Math.Min(best, (tiles[i] - anchors[index]).Length);
+				best = Math.Min(best, (tiles[i] - from).LengthSquared);
 
-			return best == int.MaxValue ? 0 : best;
+			return best == int.MaxValue ? 0 : Exts.ISqrt(best);
 		}
 
 		/// <summary>

@@ -311,6 +311,13 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 				}
 
+				// M2E-ORDER-SITE-01: a squad response can outlive the lease of a member (it left the squad, the squad stood down). It fights on, so its lease is taken again before the order.
+				if (response.Squad != null && !PoolLeaseOk(leases, actor))
+				{
+					ReturnFireMember(response, member);
+					continue;
+				}
+
 				// The step is done: the response ends on its next visit, and the next hit gets a new decision.
 				if (!first && SquadFireUnseenCA.Done(response.Unseen.Step, actor.Location, response.Unseen.Place, response.Unseen.Reach, response.March != null))
 				{

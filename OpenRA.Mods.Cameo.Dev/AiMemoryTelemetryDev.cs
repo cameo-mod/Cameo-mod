@@ -38,10 +38,27 @@ namespace OpenRA.Mods.Cameo.Traits
 		internal const int MenuRecordCap = 4096;
 		internal const long MenuByteCap = 8L * 1024 * 1024;
 
-		// MEM-LEAK-03 (b): fixed ring of weak references to every world this process loaded (sim thread only).
-		// A disposed world that is still alive after a gen2 collection is retained by something: the RCA item 1 signal.
+		// MEM-LEAK-03 (b): fixed ring of bounded metadata records and weak references to every world this process loaded (sim thread only).
+		// The records retain identity and disposal ticks, never a strong World reference.
 		internal const int WorldRingSize = 32;
-		static readonly WeakReference<World>[] WorldRing = new WeakReference<World>[WorldRingSize];
+		sealed class WorldRingEntry
+		{
+			public readonly WeakReference<World> World;
+			public string GameUid;
+			public readonly string Map;
+			public int DisposeTick = -1;
+			public int DisposedAtGameSequence;
+
+			public WorldRingEntry(World world, string gameUid, string map)
+			{
+				World = new WeakReference<World>(world);
+				GameUid = gameUid;
+				Map = map;
+			}
+		}
+
+		static readonly WorldRingEntry[] WorldRing = new WorldRingEntry[WorldRingSize];
+		static int gameSequence;
 		static int worldRingNext;
 		static int menuWorlds;
 
@@ -51,11 +68,14 @@ namespace OpenRA.Mods.Cameo.Traits
 		string uid;
 		string worldKind;
 		bool ended;
+		WorldRingEntry trackedWorld;
 
-		static void TrackWorld(World world)
+		static WorldRingEntry TrackWorld(World world, string gameUid, string map)
 		{
-			WorldRing[worldRingNext] = new WeakReference<World>(world);
+			var tracked = new WorldRingEntry(world, gameUid, map);
+			WorldRing[worldRingNext] = tracked;
 			worldRingNext = (worldRingNext + 1) % WorldRingSize;
+			return tracked;
 		}
 
 		internal static string MenuUid(int processId, long startUtcTicks, int sequence) =>
@@ -75,8 +95,10 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (sampleIntervalTicks <= 0)
 				return;
 
-			TrackWorld(world);
 			var menu = world.Type == WorldType.Shellmap;
+			if (!menu)
+				gameSequence++;
+			trackedWorld = TrackWorld(world, menu ? "menu" : null, world.Map.Title);
 			if (menu)
 			{
 				// The menu world has no GameUid and is not host-gated; it gets a per-process key instead.
@@ -91,6 +113,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				uid = world.LobbyInfo.GlobalSettings.GameUid;
 				if (string.IsNullOrEmpty(uid) || uid.Length > 128)
 					return;
+				trackedWorld.GameUid = uid;
 			}
 
 			try
@@ -202,15 +225,29 @@ namespace OpenRA.Mods.Cameo.Traits
 			// Worlds this process loaded that the GC has not collected; disposed ones are retained by a root.
 			var worldsAlive = 0;
 			var worldsDisposedAlive = 0;
-			foreach (var weak in WorldRing)
+			var firstDisposedWorld = true;
+			AiMatchLogWriter.AppendArrayPropertyStart(b, "disposed_worlds");
+			foreach (var entry in WorldRing)
 			{
-				if (weak == null || !weak.TryGetTarget(out var w))
+				if (entry == null || !entry.World.TryGetTarget(out var w))
 					continue;
 
 				worldsAlive++;
-				if (w.Disposing)
-					worldsDisposedAlive++;
+				if (!w.Disposing)
+					continue;
+
+				worldsDisposedAlive++;
+				if (!firstDisposedWorld)
+					b.Append(',');
+				firstDisposedWorld = false;
+				AiMatchLogWriter.AppendObjectStart(b);
+				AiMatchLogWriter.AppendString(b, "game_uid", entry.GameUid ?? "unknown", true);
+				AiMatchLogWriter.AppendString(b, "map", entry.Map);
+				AiMatchLogWriter.AppendNumber(b, "dispose_tick", entry.DisposeTick);
+				AiMatchLogWriter.AppendNumber(b, "age_games", Math.Max(0, gameSequence - entry.DisposedAtGameSequence));
+				b.Append('}');
 			}
+			b.Append(']');
 
 			AiMatchLogWriter.AppendNumber(b, "worlds_alive", worldsAlive);
 			AiMatchLogWriter.AppendNumber(b, "worlds_disposed_alive", worldsDisposedAlive);
@@ -276,6 +313,11 @@ namespace OpenRA.Mods.Cameo.Traits
 
 		void INotifyActorDisposing.Disposing(Actor self)
 		{
+			if (trackedWorld != null)
+			{
+				trackedWorld.DisposeTick = self.World.WorldTick;
+				trackedWorld.DisposedAtGameSequence = gameSequence;
+			}
 			ended = true;
 			writer?.Close(self.World.WorldTick); writer = null; // hand-off only, never a drain
 		}

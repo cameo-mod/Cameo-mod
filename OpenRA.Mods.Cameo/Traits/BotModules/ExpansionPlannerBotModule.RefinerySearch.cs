@@ -41,7 +41,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var tick = world.WorldTick;
 			var serve = Info.AnchorServeRadiusCells > 0 ? Info.AnchorServeRadiusCells : Info.ClaimRadiusCells;
-			var order = ClaimOrder(anchors, anchorFieldIds, fieldCellsById, lastRefineryCells, lastBuildingTiles,
+			var order = ClaimOrderCore(claimDistanceMemo, coverageVersion, anchors, anchorFieldIds, fieldCellsById, lastRefineryCells, lastBuildingTiles,
 				serve, Info.ReachCells,
 				i => AnchorBlockedForClaims(i, tick),
 				i => AnchorCommittedForClaims(i, tick),

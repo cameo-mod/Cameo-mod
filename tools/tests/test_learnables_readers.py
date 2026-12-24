@@ -8,9 +8,29 @@ from collections import defaultdict
 from test_learnables_states import ROOT, registry_entries, state_of
 
 
+UPGRADE_WEIGHT_KEYS = (
+    "ub.upg_role_infantry", "ub.upg_role_vehicle", "ub.upg_role_air",
+    "ub.upg_role_naval", "ub.upg_role_defence", "ub.upg_role_harvester",
+    "ub.upg_role_building", "ub.upg_effect_firepower", "ub.upg_effect_armour",
+    "ub.upg_effect_range", "ub.upg_effect_speed", "ub.upg_effect_reload",
+    "ub.upg_effect_cost", "ub.upg_effect_time", "ub.upg_effect_ability",
+    "ub.upg_effect_unlock",
+)
+
+BUNKER_KEYS = (
+    "bunker.crew_share_pct", "bunker.rear_release_ticks", "bunker.hero_path_cells",
+)
+
+
 # These providers consume an artifact, build keys dynamically or translate from an enum.
 # Each exception to literal resolver discovery pins its actual read site.
 INDIRECT = (
+    (UPGRADE_WEIGHT_KEYS,
+     tuple(("UnitBuilderBotModuleCA.UpgradeValue.cs", f'"{key}",') for key in UPGRADE_WEIGHT_KEYS)
+     + (("UnitBuilderBotModuleCA.UpgradeValue.cs", "RefineryLearn.Resolve(upgradeGateKnobs, UpgradeWeightKeys[i],"),)),
+    (BUNKER_KEYS,
+     tuple(("GarrisonDefenseBotModule.BunkerManned01.cs", f'BunkerKnob("{key}",') for key in BUNKER_KEYS)
+     + (("GarrisonDefenseBotModule.BunkerManned01.cs", "RefineryLearn.Resolve(bunkerKnobs, key, prior, min, max)"),)),
     (("predictor_calibration",), (("EngagementPriorsBotModule.cs", "priors.FactorPermille(delivery, target.Armor)"),)),
     (("effective_unit_value",), (("BotLearnedPriors.cs", "priors.TradePercent("),)),
     (("engage_retreat_threshold",), (("FightThresholdsBotModule.cs", "thresholds.TryRetreatMultPct("),)),

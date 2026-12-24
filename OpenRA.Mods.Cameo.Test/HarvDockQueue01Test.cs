@@ -75,7 +75,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(new HarvesterBotModuleCAInfo().HarvSafeReturnA, Is.False);
 			Assert.That(AblationIds.HarvSafeReturn01A, Is.EqualTo("harv_safe_return_01a"));
 			var ai = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source", "packaging", "ai.yaml")).Replace("\r\n", "\n");
-			Assert.That(ai, Does.Contain("\t\tHarvDockQueueRetreat: true\n\t\tHarvSafeReturnA: true\n\t\tRequiresCondition: genericbot"));
+			Assert.That(ai, Does.Contain("\t\tHarvDockQueueRetreat: true\n\t\tHarvSafeReturnA: true\n\t\tHarvSafeReturnB: true\n\t\tRequiresCondition: genericbot"));
 		}
 
 		[Test]

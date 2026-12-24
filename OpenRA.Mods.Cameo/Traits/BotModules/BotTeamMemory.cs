@@ -80,6 +80,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			/// <summary>The team table of an enemy whether or not the board covers it now (the last state of its table): the hand-over to the own walk (F2-b).</summary>
 			public IReadOnlyCollection<ObservedActor> RememberedRaw(OpenRA.Player enemy) => board.RememberedRaw(enemy);
 
+			/// <summary>ESTIMATE_FROM_TEAM_01, as of the last pass: the raw table of an enemy (as RememberedRaw), whether it holds an id, whether the id was seen live, whether a dropped id was seen empty.</summary>
+			public int RawOwner(OpenRA.Player enemy) => TeamMemoryBoard.RawOwner(enemy);
+			public bool Holds(int owner, uint id) => board.Holds(owner, id);
+			public bool SeenLive(int owner, uint id) => board.SeenLive(owner, id);
+			public bool ForgottenInView(uint id) => board.ForgottenInView(id);
+
 			/// <summary>The enemy harvesters this member views right now, as of the last pass (what BotFogMemory.Observe returned for the bot).</summary>
 			public int VisibleHarvesters(OpenRA.Player enemy) => board.VisibleHarvesters(enemy, Slot);
 
@@ -87,6 +93,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			/// <summary>BWM step 5 slice 2: the team's region roll-up for the enemy in the index space of <paramref name="space"/> (shared array, one per pass and space; null when the board does not serve the enemy this tick).</summary>
 			public RegionMemory.Region[] RegionsFor(OpenRA.Player enemy, RegionMemory space, int tick) => board.RegionsFor(enemy, space, tick);
+
+			internal bool SeesBoth(Actor passenger, Actor carrier) =>
+				board.living.Any(observer => BotFogMemory.AaNeedSees(observer.Player, passenger)
+					&& BotFogMemory.AaNeedSees(observer.Player, carrier));
 
 			public int Generation => board.Generation;
 
@@ -174,6 +184,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			return core.Remembered(Array.IndexOf(enemy.World.Players, enemy));
 		}
+
+		// ESTIMATE_FROM_TEAM_01: what the per-bot estimate feed reads next to RememberedRaw. Lookups only, by the raw table index, so the feed resolves the enemy once.
+		static int RawOwner(OpenRA.Player enemy) => enemy == null ? -1 : Array.IndexOf(enemy.World.Players, enemy);
+		bool Holds(int owner, uint id) => core.Contains(owner, id);
+		bool SeenLive(int owner, uint id) => core.SeenNow(owner, id);
+		bool ForgottenInView(uint id) => core.ForgottenInView(id);
 
 		readonly Dictionary<OpenRA.Player, RegionRollupCache> regionCache = new();
 

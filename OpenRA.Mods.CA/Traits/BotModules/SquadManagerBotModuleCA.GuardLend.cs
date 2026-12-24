@@ -111,7 +111,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (guard.IsTargetValid && guard.IsTargetVisible && guard.TargetActor != null)
 				threat += UnitValue(guard.TargetActor);
 
-			var need = GuardLend.HoldNeed(threat, urgency.StalemateHomeDefenceValue, Info.ArbiterDefendMarginPercent, SelectProtectionRequest()?.Value ?? 0);
+			var need = GuardLend.HoldNeed(threat, urgency.StalemateHomeDefenceValue, DefendMargin(), SelectProtectionRequest()?.Value ?? 0);
 			armyGuardValues.Clear();
 			foreach (var u in guard.Units)
 				armyGuardValues.Add(UnitValue(u.Actor));

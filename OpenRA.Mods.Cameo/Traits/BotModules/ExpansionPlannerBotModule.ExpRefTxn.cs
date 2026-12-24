@@ -358,6 +358,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Bool("farther", r.Farther)
 				.Bool("late", ExpansionRefineryTxn.Missed(tick, r.DeployTick, r.PlacedTick, Info.ExpRefTxnDeadlineTicks))
 				.Str("blocker", r.Blocker)
+#if CAMEO_DEV_LOGGING
+				// TG2 row 5: judged at the deploy only; null on the other rows.
+				.Str("claim_half", decision == "exp_ref_deploy" ? DescribeSiteHalf(r.Site, r.YardCell) : null)
+#endif
 				.Int("blocker_tick", r.BlockerTick));
 		}
 	}

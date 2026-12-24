@@ -906,6 +906,49 @@ def stored_values(table):
     return values
 
 
+def clamp_hold(records, read_rows):
+    """LEARN-CLAMP-STOP-01 (Orchestrator ruling 12-23): no step further in a direction the knob's own clamp already holds.
+
+    read_rows are the game's end-phase read-proof knob rows. When a seat played a knob at its upper bound (resolved >= max) its positive
+    signal is dropped to None, at its lower bound (resolved <= min) its negative signal; the other direction steps as always. Stored values
+    are not touched here or anywhere else. A knob without a seam row (resolved_by_seam is not true) is left as it is.
+    Returns (records, held): the input records are not changed; held lists (seat, knob) for the log.
+    """
+    bounds = {}
+    for row in read_rows:
+        if not (isinstance(row, dict) and row.get("phase") == "end" and row.get("kind") == "knob" and row.get("resolved_by_seam") is True):
+            continue
+        values = (row.get("resolved"), row.get("min"), row.get("max"))
+        if all(_is_int(v) for v in values) and values[1] < values[2]:
+            bounds[(row.get("game_id"), row.get("seat"), row.get("key"))] = values
+
+    held = []
+    out = []
+    for record in records:
+        knobs = []
+        for entry in record.get("knobs", []):
+            at = bounds.get((record["game_id"], record["seat"], entry["knob"]))
+            signal = entry.get("signal")
+            if at and _finite(signal) and ((signal > 0 and at[0] >= at[2]) or (signal < 0 and at[0] <= at[1])):
+                held.append((record["seat"], entry["knob"]))
+                entry = dict(entry, signal=None)
+            knobs.append(entry)
+        out.append(dict(record, knobs=knobs))
+    return out, held
+
+
+def clamp_rows(path):
+    """The read-proof rows the clamp stop reads. A file that cannot be read holds nothing: it is warned about, and the council still reports it."""
+    if path is None:
+        return []
+    try:
+        with open(path, "r", encoding="utf-8") as handle:
+            return [json.loads(line) for line in handle if line.strip()]
+    except (OSError, ValueError) as exc:
+        print("warning: the read proof %s could not be read for the clamp stop (%s); no signal is held" % (path, exc), file=sys.stderr)
+        return []
+
+
 def apply_records(table, game, records):
     """Applies every knob of ONE (validated) game. Returns the number of (personality, knob) steps taken."""
     steps = 0
@@ -1172,6 +1215,14 @@ def main(argv=None, *, test_unregistered_knobs=()):
 
     hook = None
     shadow_records = records
+    # LEARN-CLAMP-STOP-01: before the A step and before the council's clone step, so both see the same signals; the council shadow keeps the raw ones.
+    records, clamp_held = clamp_hold(records, clamp_rows(args.read_proof))
+    if clamp_held:
+        line = "CLAMP_HELD n=%d %s" % (len(clamp_held), ", ".join("%s %s" % pair for pair in clamp_held[:20]))
+        print(line, file=sys.stderr)
+        if not args.dry_run:
+            log(line)
+
     if args.council:
         try:
             import learn_council_hook

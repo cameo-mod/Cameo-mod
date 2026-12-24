@@ -32,6 +32,7 @@ namespace OpenRA.Mods.CA.Traits
 		int prodCapBusy;
 		long prodCapRateMilli;
 		bool prodCapShortSweep;
+		bool prodCapFactoryShort;
 		bool prodCapLogged;
 		// A' (DESIGN_02 §3): log-only fields carried on the existing prod_cap line. Observation only.
 		int prodCapShortSince = -1;
@@ -58,6 +59,7 @@ namespace OpenRA.Mods.CA.Traits
 		bool ProdCapShort(BaseBuildSnapshot snapshot)
 		{
 			prodCapShortSweep = false;
+			prodCapFactoryShort = false;
 			// C2: the idle-veto state restarts after a row-off or defence sweep (the early return below is unchanged).
 			if (snapshot.DefenceQueue || !ProdCapOn)
 				prodCapIdleSince.Clear();
@@ -85,6 +87,7 @@ namespace OpenRA.Mods.CA.Traits
 				prodCapBusy = 0;
 				prodCapIdle = 0;
 				prodCapIdleQueues.Clear();
+				richBankQueues.Clear();
 				prodCapRateMilli = 0;
 				foreach (var q in AIUtils.SharedQueues(world))
 				{
@@ -92,6 +95,7 @@ namespace OpenRA.Mods.CA.Traits
 						continue;
 
 					var item = q.Trait.CurrentItem();
+					RichBankNote(q.Trait, item);
 					if (item == null)
 					{
 						prodCapIdle++;
@@ -103,6 +107,8 @@ namespace OpenRA.Mods.CA.Traits
 					// R1: an unstarted head still has the engine placeholder TotalTime = 1; rate it by its real build time (QueueForecastCA).
 					prodCapRateMilli += ProdCapCA.RateMilli(item.TotalCost, QueueForecastCA.TotalTicks(q.Trait, item));
 				}
+				if (LostProducerOn)
+					baseBuilder.ProducerHistory.NoteRates(richBankQueues);
 				FeasibleIdleCensus(snapshot.Bank, reserve, now);
 			}
 
@@ -116,6 +122,7 @@ namespace OpenRA.Mods.CA.Traits
 			var capReached = prodCapUnitBuilder != null && prodCapUnitBuilder.IdleAtLimit;
 			var wouldBeShort = ProdCapCA.Short(true, snapshot.Bank, shortReserve, prodCapBusy, 0, spendable, surplus);
 			var capBlocks = capReached && wouldBeShort;
+			prodCapFactoryShort = wouldBeShort && !capReached; // RICH-BANK-01: the bank test alone, without the idle-queue veto
 			prodCapShortSweep = !capBlocks && ProdCapCA.Short(true, snapshot.Bank, shortReserve, prodCapBusy, ProdCapCA.CountedFeasibleIdle(capReached, prodCapCounted), spendable, surplus);
 			prodCapRefusal = capBlocks ? "unit_cap" : prodCapShortSweep && prodCapAnyVetoed ? "idle_not_filled" : "";
 			ProdCapLog(snapshot.Bank, reserve, spendable, horizon, surplus);

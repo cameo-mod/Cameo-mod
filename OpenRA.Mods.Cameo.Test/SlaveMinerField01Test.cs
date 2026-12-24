@@ -136,7 +136,8 @@ namespace OpenRA.Mods.Cameo.Test
 
 			var issuer = Source(Planner + ".McvIssuer.cs");
 			Assert.That(issuer, Does.Contain("if (!IsTraitDisabled && !McvSingleIssuerArmed && SlaveMinerOwns(mcv))\n\t\t\t\treturn SlaveMinerAnswer(mcv);"));
-			Assert.That(issuer, Does.Contain("if (SlaveMinerOwns(mcv))\n\t\t\t\treturn SlaveMinerAnswer(mcv);\n\n\t\t\treturn WantsMcvGrace(mcv)"), "the armed ask and the revoke answer");
+			Assert.That(issuer, Does.Contain("if (SlaveMinerOwns(mcv))\n\t\t\t\treturn SlaveMinerAnswer(mcv);\n\n\t\t\tif (YardSiteSelectionApplies(mcv))"), "field refinery deploy bypasses yard site selection");
+			Assert.That(issuer, Does.Contain("return YardSiteAnswer(mcv);\n\n\t\t\treturn WantsMcvGrace(mcv)"), "the old MCV choice follows the armed yard site check");
 
 			var part = Source(Planner + ".SlaveMinerField01.cs");
 			Assert.That(part, Does.Contain("bool SlaveMinerOn => Info.SlaveMinerField && !ablateSlaveMiner.Off(player, AblationIds.SlaveMinerField01);"));

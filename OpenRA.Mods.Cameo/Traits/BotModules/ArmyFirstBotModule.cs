@@ -195,6 +195,9 @@ namespace OpenRA.Mods.Cameo.Traits
 	/// production chain can never be starved out by its own guard. Counts own units only (fog honest).
 	/// </summary>
 	public class ArmyFirstBotModule : ConditionalTrait<ArmyFirstBotModuleInfo>, IBotTick, IBotRequestPauseBuildingProduction, IBotDecisionSource
+#if CAMEO_DEV_LOGGING
+		, ISpendShadowVoter
+#endif
 	{
 		readonly ArmyFirstBotModuleInfo info;
 		readonly ArmyShareCA share = new();
@@ -316,6 +319,10 @@ namespace OpenRA.Mods.Cameo.Traits
 					Log.Write("debug", $"AI ({player.ClientIndex}): SHARE-HOLD share_hold class={admission} item={building.Name} n={n} cost={cost}"
 						+ $" A={share.Army} B={share.Buildings} target={ShareTarget} bank={CashLedger.Bank(playerResources)} tick={tick}");
 		}
+#endif
+
+#if CAMEO_DEV_LOGGING
+		string ISpendShadowVoter.SpendShadowOrigin => IsTraitDisabled ? null : info.FirstCopyPasses ? "army_first_02" : "army_first_01";
 #endif
 
 		void IBotRequestPauseBuildingProduction.BuildingAdmitted(ActorInfo building, int cost)

@@ -51,6 +51,12 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<int, Tally> tallies = new();
 		long tick = -1;
 		long windowStart = -1;
+#if CAMEO_DEV_LOGGING
+		internal long PaymentOnObservation { get; private set; }
+		internal bool PaymentBaselineUnknown { get; private set; }
+		internal bool FirstPaymentObservation { get; private set; }
+		internal Action<object, bool> ItemDeparted { get; set; }
+#endif
 
 		public PaidCashPerQueue(int windowTicks)
 		{
@@ -70,6 +76,11 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>One live item this tick, with its cumulative paid amount. A second observation of the same item in a tick is ignored.</summary>
 		public void Observe(object key, int queue, int resourcesPaid, bool done = false)
 		{
+#if CAMEO_DEV_LOGGING
+			PaymentOnObservation = 0;
+			PaymentBaselineUnknown = false;
+			FirstPaymentObservation = false;
+#endif
 			if (key == null)
 				throw new ArgumentNullException(nameof(key));
 
@@ -80,6 +91,10 @@ namespace OpenRA.Mods.CA.Traits
 				// The cash paid before the first sight is unknown: a nonzero baseline makes the window incomplete, it is not guessed.
 				if (resourcesPaid != 0)
 					first.Incomplete = true;
+#if CAMEO_DEV_LOGGING
+				PaymentBaselineUnknown = resourcesPaid != 0;
+				FirstPaymentObservation = true;
+#endif
 				return;
 			}
 
@@ -88,6 +103,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			item.Seen = tick;
 			TallyOf(item.Queue).Paid += resourcesPaid - item.Paid;
+#if CAMEO_DEV_LOGGING
+			PaymentOnObservation = (long)resourcesPaid - item.Paid;
+#endif
 			item.Paid = resourcesPaid;
 			item.Done = done;
 		}
@@ -122,6 +140,10 @@ namespace OpenRA.Mods.CA.Traits
 						tally.LeftUnfinished++;
 						tally.Incomplete = true;
 					}
+
+#if CAMEO_DEV_LOGGING
+					ItemDeparted?.Invoke(key, !item.Done);
+#endif
 
 					items.Remove(key);
 				}

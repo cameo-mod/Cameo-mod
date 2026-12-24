@@ -58,21 +58,24 @@ namespace OpenRA.Mods.Cameo.Test
 				Attack = Host.Trait<AttackGarrisoned>();
 				Recorder = Host.Trait<OpenRA.Test.AttackGarrisonedTest.Recorder>();
 			}
-			public void Enter()
+			public int Capacity => Host.TraitOrDefault<Cargo>()?.Info.MaxWeight
+				?? Host.Trait<OpenRA.Mods.AS.Traits.Garrisonable>().Info.MaxWeight;
+
+			void Enter(Actor actor)
 			{
-				if (Host.TraitOrDefault<Cargo>() is Cargo cargo) cargo.Load(Host, Rifle);
-				else Host.Trait<OpenRA.Mods.AS.Traits.Garrisonable>().Load(Host, Rifle);
-				typeof(Actor).GetProperty("IsInWorld").SetValue(Rifle, false); occupants.Add(Rifle);
+				if (Host.TraitOrDefault<Cargo>() is Cargo cargo) cargo.Load(Host, actor);
+				else Host.Trait<OpenRA.Mods.AS.Traits.Garrisonable>().Load(Host, actor);
+				typeof(Actor).GetProperty("IsInWorld").SetValue(actor, false); occupants.Add(actor);
 			}
+
+			public void Enter() => Enter(Rifle);
 			public void Fill()
 			{
-				var garrison = Host.Trait<OpenRA.Mods.AS.Traits.Garrisonable>();
-				for (var i = 1; i < garrison.Info.MaxWeight; i++)
+				for (var i = 1; i < Capacity; i++)
 				{
 					var actor = shell.Create("rifle", Host.Owner, WPos.Zero);
 					actor.Trait<AutoTarget>().SetStance(actor, UnitStance.Defend);
-					garrison.Load(Host, actor);
-					typeof(Actor).GetProperty("IsInWorld").SetValue(actor, false); occupants.Add(actor);
+					Enter(actor);
 				}
 			}
 			public void Tick()
@@ -157,6 +160,25 @@ namespace OpenRA.Mods.Cameo.Test
 				AssertFires(host, "ra1_allies_machinegunner", explicitAttack, position);
 		}
 
+		[TestCase("latinsyndicate_defensebureau", 10, 6)]
+		[TestCase("zerg_behemoth", 12, 8)]
+		public void EveryMountedPassengerFiresBeyondTheAuthoredPortCount(string host, int capacity, int ports)
+		{
+			var f = new MountedFixture(host, "td_gdi_minigunner");
+			Assert.That(f.Capacity, Is.EqualTo(capacity));
+			Assert.That(f.Attack.Info.PortOffsets.Length, Is.EqualTo(ports));
+			f.Host.Trait<AutoTarget>().SetStance(f.Host, UnitStance.Defend);
+			f.Rifle.Trait<AutoTarget>().SetStance(f.Rifle, UnitStance.Defend);
+			f.Enter();
+			f.Fill();
+			f.Attack.GetAttackActivity(f.Host, AttackSource.Default,
+				Target.FromActor(f.Infantry), false, false).TickOuter(f.Host);
+
+			for (var i = 0; i < 30; i++) f.Tick();
+
+			Assert.That(f.Recorder.Events.Select(e => e.Split(':')[1]).Distinct().Count(), Is.EqualTo(capacity));
+		}
+
 		static IEnumerable<TestCaseData> CivilianCases()
 		{
 			foreach (var host in new[] { "V01", "V20", "V23", "V37" })
@@ -180,8 +202,7 @@ namespace OpenRA.Mods.Cameo.Test
 					Target.FromActor(f.Infantry), false, false).TickOuter(f.Host);
 				for (var i = 0; i < 30; i++) f.Tick();
 				var fired = f.Recorder.Events.Select(e => e.Split(':')[1]).Distinct().Count();
-				var expected = full ? Math.Min(f.Attack.Info.PortOffsets.Length,
-					f.Host.Trait<OpenRA.Mods.AS.Traits.Garrisonable>().Info.MaxWeight) : 1;
+				var expected = full ? f.Capacity : 1;
 				Assert.That(fired, Is.EqualTo(expected), $"{host} full={full} ordered={ordered} {p}");
 			}
 		}

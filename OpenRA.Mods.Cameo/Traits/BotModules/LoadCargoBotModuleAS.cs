@@ -234,7 +234,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			{
 				var health = at.Actor.TraitOrDefault<IHealth>()?.DamageState;
 				return transportTypesAndLoadRequirement.ContainsKey(at.Actor.Info.Name) && !invalidTransport(at.Actor)
-				&& !at.Trait.IsTraitDisabled && at.Trait.HasSpace(1) && (health == null || health < Info.ValidDamageState);
+				&& !BotBunkerRule.Managed(at.Actor) && !at.Trait.IsTraitDisabled && at.Trait.HasSpace(1) && (health == null || health < Info.ValidDamageState);
 			}).ToList();
 
 			if (tcs.Count == 0)
@@ -253,6 +253,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var passengers = world.ActorsWithTrait<Passenger>().Where(at => passengerTypes.Contains(at.Actor.Info.Name)
 				&& !invalidPassenger(at.Actor)
+				&& !BotBunkerRule.ReservedHero(at.Actor)
 				&& !BotUnitLeases.IsClaimedByOther(leases, at.Actor, LeaseOwner)
 				&& !HeldByALoader(at.Actor)
 				&& cargo.HasSpace(at.Trait.Info.Weight)

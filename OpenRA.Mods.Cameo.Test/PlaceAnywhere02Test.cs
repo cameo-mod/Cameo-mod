@@ -111,7 +111,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			// Scope (Sonnet review of b733c831c): PLACE-ANYWHERE-02 widens the DOMAIN of the search; it does not widen WHICH items are searched. A plug and a deferring law refinery
 			// keep their own placement paths and protection rules, so the PLACE-ANYWHERE-01 guard is unchanged and the old cancel gate stands for them (no search ran).
-			Assert.That(Queue(), Does.Contain("if (location == null && PlaceAnywhereOn && !refineryDefers && plugInfo == null)"));
+			Assert.That(Queue(), Does.Contain("if (location == null && (PlaceAnywhereOn || FragileRearHandles(currentBuilding)) && !refineryDefers && plugInfo == null)"));
 			Assert.That(PlaceAnywhereCA.MayCancel(true, false, false, false), Is.True, "no search ran = the old gate, with or without this row");
 			Assert.That(Anywhere(), Does.Contain("Not in scope: a plug and a deferring law refinery are not searched (their own paths and protection rules stand)."));
 		}

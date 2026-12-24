@@ -185,7 +185,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(host, Does.Contain("goneInView.TryGetValue(record.ActorID, out var gone) && gone.Owner == enemy"));
 			Assert.That(host, Does.Contain("goneInView[record.ActorID] = (gone.Owner, gone.Tick, true);"));
 			Assert.That(host, Does.Contain("if (note.Counted)\n\t\t\t\t\treturn;"), "the forget step never books it a second time");
-			Assert.That(host, Does.Contain("!(tables.TryGetValue(pair.Value.Owner, out var held) && held.ContainsKey(pair.Key))"), "the prune keeps a note while a table holds the id");
+			Assert.That(host, Does.Contain("!EstimateHolds(pair.Value.Owner, pair.Key)"), "the prune keeps a note while the source that feeds the core holds the id");
 			Assert.That(Regex.Matches(host, @"RemovalKind\.SeenDying").Count, Is.EqualTo(2), "the Unlocated settle and the located sum book it through the core; the forget step books it through LeftSightInView");
 		}
 
@@ -261,7 +261,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var host = Source("mods/Cameo/Traits/BotModules/BotFogMemory.Estimate.cs");
 
 			// Only a unit the estimate holds is noted; nothing is scanned and the latent pool is not touched.
-			Assert.That(host, Does.Contain("var known = state.Core.IsUnlocated(id)\n\t\t\t\t|| (!state.Moved.Contains(id) && tables.TryGetValue(owner, out var table) && table.TryGetValue(id, out var record) && EstimateUnit(record));\n\t\t\tif (!known)\n\t\t\t\treturn;"));
+			Assert.That(host, Does.Contain("var known = state.Core.IsUnlocated(id)\n\t\t\t\t|| (!state.Moved.Contains(id) && EstimatePlaced(owner, state, id, out var record) && EstimateUnit(record));\n\t\t\tif (!known)\n\t\t\t\treturn;"));
 			Assert.That(host, Does.Contain("var leaves = seen ? 1000 : KillBlindTrust();"));
 			Assert.That(host, Does.Contain("int RefreshKillBlindTrust() => killBlindTrust = EstimateKnob(EnemyEstimateKnobs.KillBlindTrust, info.EstKillBlindTrustPermille, 0, 1000);"), "resolved once per pass, not per kill");
 

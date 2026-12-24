@@ -155,9 +155,9 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var wiring = RepoFile(Bots + "SquadManagerBotModuleCA.Pipeline02.cs");
 			Assert.That(wiring, Does.Contain("internal bool DefendArbiterOn => ArmyPipelineOn && !ablateSqDefendArbiter.Off(Player, AblationIds.SqDefendArbiter);"));
-			var own = Between(wiring, "void ArbiterProtectOwn(", "#if CAMEO_DEV_LOGGING");
+			var own = Between(wiring, "void ArbiterProtectOwn(", "// ---- Q4: the one launcher");
 			Assert.That(own, Does.Contain("var priority = DefendArbiterCA.Own(core, attack, defence + poolValue);"));
-			Assert.That(own, Does.Contain("need = DefendArbiterCA.Need(attack, defence, Info.ArbiterDefendMarginPercent);"));
+			Assert.That(own, Does.Contain("margin = DefendMargin(realHit, out learnedPct);\n\t\t\t\t\tneed = DefendArbiterCA.Need(attack, defence, margin);"));
 			Assert.That(own, Does.Contain("!DefendArbiterCA.MayTake(priority, ArmyRole.Main, ArmyDefendHolderOf(s))"));
 			Assert.That(own, Does.Contain("DefendArbiterCA.BlindDraft(draftable.Count, Info.ArbiterBlindDraftUnits)"));
 

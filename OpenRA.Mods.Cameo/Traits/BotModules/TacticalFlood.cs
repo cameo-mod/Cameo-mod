@@ -159,6 +159,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// and say yes when it reaches a remembered enemy building, or, with none known, <paramref name="beyondLimit"/> cells.
 		/// The pinch barrier only ever seeded the visited set, so its cells go straight into it.
 		/// </summary>
+		// PERF-LOOP-JIT-01: compiled fully by the load warm-up, so its loops are not compiled again during play.
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveOptimization)]
 		internal static bool AccessBeyond<T>(
 			TacticalFloodScratch scratch, T terrain, CPos reference, CPos chokepoint, HashSet<CPos> enemyBuildings, int beyondLimit, int cellCap)
 			where T : struct, ITacticalTerrain

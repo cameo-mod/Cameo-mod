@@ -637,6 +637,8 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 
 			// CA F2p2 (71754fc06): evaluated lazily - the limit check is only needed when the squad would otherwise keep waiting.
 			System.Func<bool> canBuildMoreOfAircraft = () => leader != null && !limitOne && owner.SquadManager.CanBuildMoreOfAircraft(leader.Info);
+			// M2E-ORDER-SITE-01: a unit that has left the squad (repair, a transfer) leaves its waiting, rearming and new lists too, or it still gets the attack order below.
+			AirSquadSets.KeepMembers(owner.Units.Select(u => u.Actor), owner.NewUnits, owner.WaitingUnits, owner.RearmingUnits);
 			var waitingCount = owner.WaitingUnits.Count();
 
 			var waitingPatience = 99;

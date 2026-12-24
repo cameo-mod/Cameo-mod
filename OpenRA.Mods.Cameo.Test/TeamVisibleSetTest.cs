@@ -189,7 +189,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(ai, Does.Contain("\tBotTeamObservation:\n\t\tRequiresCondition: genericbot\n\t\tTeamVisibleSet01: true\n"));
 			Assert.That(Count(ai, "\tBotTeamObservation:"), Is.EqualTo(1));
 			foreach (var personality in new[] { "rush", "turtle", "tech", "expansion", "steamroller", "guerrilla" })
-				Assert.That(ai, Does.Contain($"\tSquadManagerBotModuleCA@{personality}:\n\t\tAggTargetThreat: true\n\t\tSquadFireEnabled: true\n\t\tUseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN\n\t\tUseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL\n\t\tUseTeamVisibleEnemyScan: true\n"), personality);
+				Assert.That(ai, Does.Contain($"\tSquadManagerBotModuleCA@{personality}:\n\t\tNoBaitChase: true\n\t\tAggTargetThreat: true\n\t\tSquadFireEnabled: true\n\t\tUseSquadPoolFixes: true # ARM-DORMANT-01: switch group BN\n\t\tUseProtectionEpisodeGuard: true # ARM-DORMANT-01: switch group BL\n\t\tUseTeamVisibleEnemyScan: true\n"), personality);
 
 			Assert.That(ai, Does.Not.Contain("SquadManagerBotModuleCA@classic:\n\t\tUseTeamVisibleEnemyScan"), "the classic reference keeps the per-bot scan");
 		}

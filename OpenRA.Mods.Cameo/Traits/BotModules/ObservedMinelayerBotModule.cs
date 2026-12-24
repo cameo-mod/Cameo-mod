@@ -239,7 +239,14 @@ namespace OpenRA.Mods.Cameo.Traits
 					foreach (var minelayer in idleMinelayers)
 					{
 						// Terrain only: actors we cannot see must not bend the path.
+						OpenRA.Mods.CA.Traits.SafeRouteCA.CountPlain(minelayer.Owner);
+#if CAMEO_DEV_LOGGING
+						var routeStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 						var cells = pathFinder.FindPathToTargetCell(minelayer, [minelayer.Location], observed, BlockedByActor.None, laneBias: false);
+#if CAMEO_DEV_LOGGING
+						OpenRA.Mods.CA.Traits.SafeRouteCA.RecordSince(minelayer.Owner, "minelayer_observed", routeStart);
+#endif
 						if (cells != null && cells.Count != 0)
 						{
 							EnqueueConflictPosition(cells[cells.Count / 2]);
@@ -280,7 +287,14 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			foreach (var minelayer in idleMinelayers)
 			{
+				OpenRA.Mods.CA.Traits.SafeRouteCA.CountPlain(minelayer.Owner);
+#if CAMEO_DEV_LOGGING
+				var routeStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 				var cells = pathFinder.FindPathToTargetCell(minelayer, [minelayer.Location], minelayingPosition, BlockedByActor.None, laneBias: false);
+#if CAMEO_DEV_LOGGING
+				OpenRA.Mods.CA.Traits.SafeRouteCA.RecordSince(minelayer.Owner, "minelayer_position", routeStart);
+#endif
 				if (cells != null && cells.Count != 0)
 				{
 					if (!MinelayerMayOrder(minelayer))

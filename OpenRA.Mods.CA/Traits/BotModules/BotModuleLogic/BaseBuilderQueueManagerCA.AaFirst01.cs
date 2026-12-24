@@ -11,6 +11,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.Common;
+using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
@@ -48,6 +49,28 @@ namespace OpenRA.Mods.CA.Traits
 					ownedDedicated += kv.Value;
 			}
 
+			return AaFirstChoice(buildable, ownedDedicated, ownedHitsAir, pastHold);
+		}
+
+		internal bool ColonyAirOpen(string candidate)
+		{
+			if (!baseBuilder.AaFirstArmed || ablateAaFirst.Off(player, AblationIds.AaFirst01))
+				return false;
+
+			bool Dedicated(ActorInfo info) => CreepLinkCA.Colony(info)
+				? CreepLinkCA.Weapon(info) == CreepLinkCA.Role.Air
+				: IsArmedDefenceInfo(info) && BaseBuilderQueueEvalCA.IsDedicatedAntiAir(info);
+
+			var count = world.Actors.Count(a => a.Owner == player && !a.IsDead && a.IsInWorld && a.Info.HasTraitInfo<BuildingInfo>() && Dedicated(a.Info));
+			foreach (var pair in baseBuilder.BuildingsBeingProduced)
+				if (world.Map.Rules.Actors.TryGetValue(pair.Key, out var info) && Dedicated(info))
+					count += pair.Value;
+
+			return AaFirstChoice([new AaFirstCA.Defence(candidate, true, true)], count, count, false).Length != 0;
+		}
+
+		string[] AaFirstChoice(List<AaFirstCA.Defence> buildable, int ownedDedicated, int ownedHitsAir, bool pastHold)
+		{
 			if (!aaFirstKnobsResolved)
 			{
 				aaFirstKnobs = player.PlayerActor.TraitsImplementing<IBotLearnedKnobs>().FirstOrDefault();

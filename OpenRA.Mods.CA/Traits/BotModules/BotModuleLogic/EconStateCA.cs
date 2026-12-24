@@ -281,6 +281,9 @@ namespace OpenRA.Mods.CA.Traits
 				growthKeptSince = Current.SinceTick;
 		}
 
+		/// <summary>RICH-INCOME-01: the headroom entry rule held at the last sample (income plus bank against what the busy unit queues spend). False with the headroom row off.</summary>
+		public bool ProducersShort { get; set; }
+
 		/// <summary>The world tick of the last sample (int.MinValue before the first).</summary>
 		public int LastSampleTick => head < 0 ? int.MinValue : ticks[head];
 

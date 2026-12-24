@@ -127,7 +127,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var candidates = new List<McvLadderCandidate>();
 			foreach (var f in LastScores)
 			{
-				if (parkedUntil.TryGetValue(f.Index, out var until) && now < until)
+				if ((parkedUntil.TryGetValue(f.Index, out var until) && now < until) || YardFieldBlocked(mcv, f.Center))
 					continue;
 
 				if (McvSafePolicyCA.InZone(f.Center, zones, now) || TakenByMcvSite(f.Center, reserved, radius))
@@ -214,7 +214,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				cost = c => McvSafePolicyCA.PathCost(c, safe.Zones, safe.Now, perCell);
 			}
 
+#if CAMEO_DEV_LOGGING
+			var routeStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 			var path = pf.FindPathToTargetCell(mcv, new[] { mobile.ToCell }, site, BlockedByActor.Immovable, cost, laneBias: false);
+#if CAMEO_DEV_LOGGING
+			OpenRA.Mods.CA.Traits.SafeRouteCA.RecordSince(mcv.Owner, "mcv_ladder", routeStart);
+#endif
 			if (path == null || path.Count == 0)
 				return false;
 
@@ -233,7 +239,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// Rung 2's hand-out, the same bookkeeping as the planned site's (the candidate record, the hand-out streak and its park, the published claim, the
 		/// field lease, the MCV-SAFE track, the deploy-fail note). No order: McvSafeIssue queues none while the switch is on. False = refused.
 		/// </summary>
-		bool McvLadderHandOut(Actor mcv, FieldScore s, McvSafeContext safe, List<CPos> route, ImmutableArray<CPos> via, int tick)
+		bool McvLadderHandOut(Actor mcv, FieldScore s, McvSafeContext safe, List<CPos> route, ImmutableArray<CPos> via, int tick, CPos? deployCell = null)
 		{
 			// M2-d 3c (Fable 3b review N5): the same order as rung 1's planned-site loop (McvExpansionSite): RecordMcvSiteCandidate, then TrackMcvHandout (the
 			// streak advances and may park the field), then TryPublishLeaseClaim, which can still refuse. A refused claim therefore leaves the streak
@@ -264,7 +270,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			mcvIssuer.SetVia(mcv.ActorID, via);
 			if (McvDeployFailParkOn && safe != null)
-				NoteMcvHandout(mcv, McvHandoutKind.Field, s.Index, s.Center, tick);
+				NoteMcvHandout(mcv, McvHandoutKind.Field, s.Index, deployCell ?? s.Center, tick);
 
 			LastMcvSite = s.Center;
 			return true;

@@ -112,7 +112,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(need, Does.Contain("CrawlLinkNeedLog(\"none_bound\""), "the DEV row names the exit");
 
 			var queue = Source("mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs");
-			Assert.That(queue, Does.Contain("(law.CrawlLinkNeed || actorInfo.HasTraitInfo<ProductionInfo>()) && RefineryLawCrawlRoll.LegalLink(true, actorInfo)"), "every legal link, not only production, takes the crawl placement");
+			Assert.That(queue, Does.Contain("(law.CrawlLinkNeed || actorInfo.HasTraitInfo<ProductionInfo>()) && RefineryLawCrawlRoll.LegalLink(true, actorInfo, baseBuilder.CreepCrawlOn)"), "every legal link, not only production, takes the crawl placement");
 		}
 
 		static readonly CrawlLinkNeed.Candidate Plant = new("power", 300, 4, 0, 1, true);

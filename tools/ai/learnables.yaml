@@ -2211,6 +2211,81 @@ learnables:
         sample_floor: 1 game
         switch: unscheduled
         state: frozen_until_training_gate
+    bunker.crew_share_pct:
+        rank: 628
+        name: Desired ordinary bunker crew as a share of usable seats
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonDefenseBotModule.BunkerManned01.cs:GarrisonDefenseBotModule
+        knob: bunker.crew_share_pct
+        bounds: min=25,max=100,safety_floor=25,unit=percent
+        prior: 100
+        feature_schema: G.bunker_manned
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: bunker_manned_01
+        state: frozen_until_training_gate
+    bunker.rear_release_ticks:
+        rank: 629
+        name: Learned quiet time before a rear bunker releases its crew
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonDefenseBotModule.BunkerManned01.cs:GarrisonDefenseBotModule
+        knob: bunker.rear_release_ticks
+        bounds: min=250,max=6000,safety_floor=250,unit=ticks
+        prior: 1500
+        feature_schema: G.bunker_manned
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: bunker_manned_01
+        state: frozen_until_training_gate
+    bunker.hero_path_cells:
+        rank: 630
+        name: Maximum safe walking path for the reserved bunker passenger
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/GarrisonDefenseBotModule.BunkerManned01.cs:GarrisonDefenseBotModule
+        knob: bunker.hero_path_cells
+        bounds: min=10,max=60,safety_floor=10,unit=cells
+        prior: 30
+        feature_schema: G.bunker_manned
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: bunker_manned_01
+        state: frozen_until_training_gate
+    ub.counter_mix_strength_pct:
+        rank: 624
+        name: Relative same-queue counter weight against remembered enemy value
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.CounterMix01A.cs:UnitBuilderBotModuleCA
+        knob: ub.counter_mix_strength_pct
+        bounds: min=0,max=200,safety_floor=0,unit=percent
+        prior: 100
+        feature_schema: U.counter_mix
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: counter_mix_01a
+        state: frozen_until_training_gate
+    ub.counter_mix_memory_ticks:
+        rank: 625
+        name: Age at which the counter mix fades to neutral
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.CounterMix01A.cs:UnitBuilderBotModuleCA
+        knob: ub.counter_mix_memory_ticks
+        bounds: min=1500,max=15000,safety_floor=1500,unit=ticks
+        prior: 6000
+        feature_schema: U.counter_mix
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: counter_mix_01a
+        state: frozen_until_training_gate
     unit_effect.type:
         rank: 280
         name: "Unit effect centre per own unit type (knob unit_effect.<type>); prior 1000 permille, clamped 500..2000; DEV learn_all producer tools/ai/unit_effect_exposure.py, live directional, neutral without a provider"
@@ -3481,6 +3556,310 @@ learnables:
         switch: unscheduled
         state: frozen_until_training_gate
         activation_note: The reader uses this exact registry key. Frozen pending direction and accepted read proof.
+    bb.defence_cover_share_pct:
+        rank: 603
+        name: Maximum defence value share for additional front coverage
+        owner: OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/CoverCapacityCA.cs:BaseBuilderQueueManagerCA
+        knob: bb.defence_cover_share_pct
+        bounds: min=10,max=60,safety_floor=10,unit=percent
+        prior: 35
+        feature_schema: S.defence_cover_share_pct
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: defence_cover_cap_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until the COVER outcome signal is approved.
+    ub.upg_role_infantry:
+        rank: 608
+        name: Upgrade role weight for Infantry
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs:UnitBuilderBotModuleCA
+        knob: ub.upg_role_infantry
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.upg_role_infantry
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: upgrade_role_value_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    ub.upg_role_vehicle:
+        rank: 609
+        name: Upgrade role weight for Vehicle
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs:UnitBuilderBotModuleCA
+        knob: ub.upg_role_vehicle
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.upg_role_vehicle
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: upgrade_role_value_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    ub.upg_role_air:
+        rank: 610
+        name: Upgrade role weight for Air
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs:UnitBuilderBotModuleCA
+        knob: ub.upg_role_air
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.upg_role_air
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: upgrade_role_value_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    ub.upg_role_naval:
+        rank: 611
+        name: Upgrade role weight for Naval
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs:UnitBuilderBotModuleCA
+        knob: ub.upg_role_naval
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.upg_role_naval
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: upgrade_role_value_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    ub.upg_role_defence:
+        rank: 612
+        name: Upgrade role weight for Defence
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs:UnitBuilderBotModuleCA
+        knob: ub.upg_role_defence
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.upg_role_defence
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: upgrade_role_value_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    ub.upg_role_harvester:
+        rank: 613
+        name: Upgrade role weight for Harvester
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs:UnitBuilderBotModuleCA
+        knob: ub.upg_role_harvester
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.upg_role_harvester
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: upgrade_role_value_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    ub.upg_role_building:
+        rank: 614
+        name: Upgrade role weight for Building
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs:UnitBuilderBotModuleCA
+        knob: ub.upg_role_building
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.upg_role_building
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: upgrade_role_value_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    ub.upg_effect_firepower:
+        rank: 615
+        name: Upgrade effect weight for Firepower
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs:UnitBuilderBotModuleCA
+        knob: ub.upg_effect_firepower
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.upg_effect_firepower
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: upgrade_role_value_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    ub.upg_effect_armour:
+        rank: 616
+        name: Upgrade effect weight for Armour
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs:UnitBuilderBotModuleCA
+        knob: ub.upg_effect_armour
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.upg_effect_armour
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: upgrade_role_value_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    ub.upg_effect_range:
+        rank: 617
+        name: Upgrade effect weight for Range
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs:UnitBuilderBotModuleCA
+        knob: ub.upg_effect_range
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.upg_effect_range
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: upgrade_role_value_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    ub.upg_effect_speed:
+        rank: 618
+        name: Upgrade effect weight for Speed
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs:UnitBuilderBotModuleCA
+        knob: ub.upg_effect_speed
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.upg_effect_speed
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: upgrade_role_value_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    ub.upg_effect_reload:
+        rank: 619
+        name: Upgrade effect weight for Reload
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs:UnitBuilderBotModuleCA
+        knob: ub.upg_effect_reload
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.upg_effect_reload
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: upgrade_role_value_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    ub.upg_effect_cost:
+        rank: 620
+        name: Upgrade effect weight for Cost
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs:UnitBuilderBotModuleCA
+        knob: ub.upg_effect_cost
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.upg_effect_cost
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: upgrade_role_value_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    ub.upg_effect_time:
+        rank: 621
+        name: Upgrade effect weight for Time
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs:UnitBuilderBotModuleCA
+        knob: ub.upg_effect_time
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.upg_effect_time
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: upgrade_role_value_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    ub.upg_effect_ability:
+        rank: 622
+        name: Upgrade effect weight for Ability
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs:UnitBuilderBotModuleCA
+        knob: ub.upg_effect_ability
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.upg_effect_ability
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: upgrade_role_value_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    ub.upg_effect_unlock:
+        rank: 623
+        name: Upgrade effect weight for Unlock
+        owner: OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs:UnitBuilderBotModuleCA
+        knob: ub.upg_effect_unlock
+        bounds: min=250,max=4000,safety_floor=250,unit=permille
+        prior: 1000
+        feature_schema: S.upg_effect_unlock
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: upgrade_role_value_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    raid.drop_retry_ticks:
+        rank: 626
+        name: Loaded retry delay after an aborted drop
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.AirDropMission.cs:SquadManagerBotModuleCA
+        knob: raid.drop_retry_ticks
+        bounds: min=250,max=2250,safety_floor=250,unit=ticks
+        prior: 750
+        feature_schema: S.drop_retry_ticks
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: air_drop_raid_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
+    raid.drop_park_ticks:
+        rank: 627
+        name: Maximum loaded wait without a safe drop plan
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.AirDropMission.cs:SquadManagerBotModuleCA
+        knob: raid.drop_park_ticks
+        bounds: min=1500,max=9000,safety_floor=1500,unit=ticks
+        prior: 4500
+        feature_schema: S.drop_park_ticks
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: air_drop_raid_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until USER approval of the first live learning step with this exact build.
     bb.power_relief_retry_ticks:
         rank: 600
         name: "Retry stalled S5 relief after this interval"
@@ -3818,6 +4197,21 @@ learnables:
         switch: ref_first_service_01
         state: frozen_until_training_gate
         activation_note: Use reachable first-service wait and refinery survival as evidence before enabling credit. The reader uses the accepted snapshot and a prior of 2.
+    bb.ref_before_tech_ticks:
+        rank: 604
+        name: Maximum post-opening tech wait for an affordable first-service refinery
+        owner: OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.RefFirstService01.cs:BaseBuilderBotModuleCA
+        knob: bb.ref_before_tech_ticks
+        bounds: min=250,max=2400,safety_floor=250,unit=ticks
+        prior: 1200
+        feature_schema: S.ref_first_service_s2,E.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: refinery_before_tech_01
+        state: frozen_until_training_gate
     field.dist_base_cells:
         rank: 512
         name: Distance base of the field score in cells; a larger base makes the way to a field count less against its value (FIELD-ORDER-VALUE-01, ablation row field_order_value_01)
@@ -4460,6 +4854,194 @@ learnables:
         switch: army_busy_fact_01
         state: frozen_until_training_gate
         activation_note: Frozen pending observed battle evidence and training approval.
+    sell.loss_force_ratio_pct:
+        rank: 595
+        name: Minimum observed enemy to friendly local value ratio before a damaged building may be sold
+        owner: OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.SellBeforeLoss.cs:BaseBuilderBotModuleCA
+        knob: sell.loss_force_ratio_pct
+        bounds: min=200,max=400,safety_floor=200,unit=percent
+        prior: 200
+        feature_schema: S.own_army_value,E.seen_army_value,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: sell_before_loss_01
+        state: frozen_until_training_gate
+        activation_note: Increase only with independently reviewed evidence; the fixed sale gates remain in force.
+    defend.ratio_pct:
+        rank: 591
+        name: Size of a defence answer in percent of the seen attack that the defence there does not cover (SMART-R3, ablation row defend_enough_01)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.DefendEnough.cs:SquadManagerBotModuleCA
+        knob: ArbiterDefendMarginPercent
+        bounds: min=100,max=300,safety_floor=100,unit=percent
+        prior: 150
+        feature_schema: S.army_value,S.own_army_value,E.seen_army_value,M.pressure_outcome,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: defend_enough_01
+        state: frozen_until_training_gate
+        activation_note: The prior is today's fixed percent. The row defend_enough samples own answers (at most one per seat per 100 ticks, 600 per seat); signal to build - value of own buildings lost at the alarm place, against the value the answer took away from the team's army.
+    bait.gap_checks:
+        rank: 585
+        name: Consecutive widening ground chase observations; aircraft use only the leash
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.NoBaitChase.cs:SquadManagerBotModuleCA
+        bounds: min=2,max=8,safety_floor=2,unit=checks
+        prior: 3
+        feature_schema: S.chase_stop,S.gap,S.target_speed,S.own_speed
+        credit_metric: chase_outcome_pending
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: no_bait_chase_01
+        state: frozen_until_training_gate
+    bait.leash_cells:
+        rank: 586
+        name: Maximum ground pursuit distance from the march corridor
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.NoBaitChase.cs:SquadManagerBotModuleCA
+        bounds: min=6,max=40,safety_floor=6,unit=cells
+        prior: 15
+        feature_schema: S.chase_stop,S.gap,S.target_speed,S.own_speed
+        credit_metric: chase_outcome_pending
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: no_bait_chase_01
+        state: frozen_until_training_gate
+    expand.ally_home_until_tick:
+        rank: 598
+        name: Game tick until which the home fields of an ally with fewer than two refineries stay its own (REF2-LATE-01 fix B)
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.AllyHomeField01.cs:ExpansionPlannerBotModule
+        knob: expand.ally_home_until_tick
+        bounds: min=3000,max=8000,safety_floor=3000,unit=ticks
+        prior: 5000
+        feature_schema: S.income,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: ally_home_field_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until the training gate; no credit signal is built yet.
+    deny.new_site_ticks:
+        rank: 584
+        name: First sight window for remote economy raid priority
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: deny.new_site_ticks
+        bounds: min=750,max=9000,safety_floor=750,unit=ticks
+        prior: 3000
+        feature_schema: S.raid_deny_expansion_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: raid_deny_expansion_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed raid evidence and training approval.
+    busy.raid_max_age_ticks:
+        rank: 589
+        name: Maximum contact age for an early repeat raid
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: busy.raid_max_age_ticks
+        bounds: min=150,max=750,safety_floor=150,unit=ticks
+        prior: 300
+        feature_schema: S.raid_on_busy_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: raid_on_busy_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    busy.raid_min_cells:
+        rank: 590
+        name: Minimum separation between battle and economy site
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.SneakRaids.cs:SquadManagerBotModuleCA
+        knob: busy.raid_min_cells
+        bounds: min=10,max=80,safety_floor=10,unit=cells
+        prior: 30
+        feature_schema: S.raid_on_busy_01,E.seen_army_value,M.outcome,personality
+        credit_metric: observed_raid_net
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: raid_on_busy_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    busy.eng_max_age_ticks:
+        rank: 592
+        name: Maximum contact age for a delayed engineer capture
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/EngineerBotModule.Busy.cs:EngineerBotModule
+        knob: busy.eng_max_age_ticks
+        bounds: min=150,max=750,safety_floor=150,unit=ticks
+        prior: 300
+        feature_schema: S.eng_wait_busy_01,E.seen_army_value,M.outcome,personality
+        credit_metric: capture_success
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: eng_wait_busy_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    busy.eng_min_cells:
+        rank: 593
+        name: Minimum separation of enemy contact and engineer objective
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/EngineerBotModule.Busy.cs:EngineerBotModule
+        knob: busy.eng_min_cells
+        bounds: min=10,max=80,safety_floor=10,unit=cells
+        prior: 30
+        feature_schema: S.eng_wait_busy_01,E.seen_army_value,M.outcome,personality
+        credit_metric: capture_success
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: eng_wait_busy_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    eng.wait_max_ticks:
+        rank: 594
+        name: Maximum time to retain a refused engineer capture
+        owner: OpenRA.Mods.Cameo/Traits/BotModules/EngineerBotModule.Busy.cs:EngineerBotModule
+        knob: eng.wait_max_ticks
+        bounds: min=1500,max=12000,safety_floor=1500,unit=ticks
+        prior: 4500
+        feature_schema: S.eng_wait_busy_01,E.seen_army_value,M.outcome,personality
+        credit_metric: capture_success
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: eng_wait_busy_01
+        state: frozen_until_training_gate
+        activation_note: Frozen pending observed battle evidence and training approval.
+    harv.safe_return_wait_ticks:
+        rank: 601
+        name: Wait for a safe harvester route before allowing a limited fallback trip
+        owner: OpenRA.Mods.CA/Traits/BotModules/HarvesterBotModuleCA.HarvSafeReturn01B.cs:HarvesterBotModuleCA
+        knob: HarvSafeReturnWaitTicks
+        bounds: min=250,max=2250,safety_floor=250,unit=ticks
+        prior: 750
+        feature_schema: S.own.harvesters,harvesters_lost,harvester_value_lost,M.earned,E.seen_threat,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,doctrine
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: harv_safe_return_01b
+        state: frozen_until_training_gate
+        activation_note: Use fallback-trip outcomes joined by actor id and seat with income and harvester losses after collection is reviewed.
     ref2.hold_max_ticks:
         rank: 596
         name: Longest time one refinery hold blocks other new building starts (REF2-FIRST-HOLD-02)
@@ -4476,6 +5058,22 @@ learnables:
         switch: ref2_hold_02
         state: frozen_until_training_gate
         activation_note: Frozen until the training gate; no credit signal is built yet.
+    wave.net_margin_permille:
+        rank: 631
+        name: Margin of the net-fight test of a team attack order, own blob value needed per 1000 of estimated enemy army value (ATTACK-NET-PUBLISH-01, ablation row attack_net_publish_01)
+        owner: OpenRA.Mods.CA/Traits/BotModules/SquadManagerBotModuleCA.AttackNet.cs:SquadManagerBotModuleCA; BotModuleLogic/AttackNetCA.cs:AttackNetCA
+        knob: wave.net_margin_permille
+        bounds: min=700,max=1600,safety_floor=700,unit=permille
+        prior: 1000
+        feature_schema: S.attack_net_rows,S.launch_value,E.estimated_army_value,E.seen_army_value,M.outcome,personality
+        credit_metric: none_no_signal_producer
+        scope_keys: faction,matchup,temperament
+        method: learn_all_v1_four_value_geometric_mean
+        fitter: tools/ai/fit_learn_all.py
+        sample_floor: 1 game
+        switch: attack_net_publish_01
+        state: frozen_until_training_gate
+        activation_note: Frozen until the training gate. The row attack_net records every verdict (blob, value bar, estimated and seen enemy, margin); signal to build - the survival of a wave that left on a lift or after a spent hold raises or lowers the margin.
     wave.start_bar_permille:
         rank: 494
         name: Start bar of an attack wave in a 1v1, in permille of the difficulty line's unit and value bars (ATTACK-BAR-LEARNED-01, ablation row wave_bar_learned)

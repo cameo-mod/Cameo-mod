@@ -8,6 +8,7 @@
  */
 #endregion
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -26,21 +27,107 @@ namespace OpenRA.Mods.CA.Traits
 			public RefineryGapSearch Search;
 			public WVec[] Docks;
 			public int LastTick;
+			public int ReleasedTick;
+			public int? OrderBy;
+			public int? OriginalRelease;
+			public int RefundStart => Math.Max(ReleasedTick, OriginalRelease ?? ReleasedTick);
+			public int Visits;
+			public int FallbackVisits;
 			public int Restarts;
 			public bool Spent;
+			public bool ReleasedTickSet;
+			public bool Fallback;
+			public bool FallbackComplete;
+			public bool DeadlineBest;
+			public CPos? Best;
 			public CPos? Served;
 		}
 
 		readonly ConditionalWeakTable<ProductionItem, RefineryGapPass> refineryGapPasses = new();
+		int refineryGapStepTick = -1;
+		AblationLatch ablateRefineryGapDeadline;
+		AblationLatch ablateRefineryReadyClock;
+
+		internal bool SharesReadyClock(ProductionItem item) =>
+			baseBuilder.Info.RefineryReadyClock && OneScanOn && RefineryGapDeadlineOn && RefineryGapOn(item)
+			&& !ablateRefineryReadyClock.Off(player, AblationIds.RefineryReadyClock);
+
+		internal void ResumeReleasedGap(ProductionQueue queue, ProductionItem item, int orderBy, int originalRelease)
+		{
+			if (!SharesReadyClock(item) || !UsesReleasedRefineryPlacement(queue, item))
+				return;
+
+			var pass = refineryGapPasses.GetValue(item, static _ => new RefineryGapPass());
+			pass.OrderBy = orderBy;
+			pass.OriginalRelease = originalRelease;
+			KeepPendingAnywhere(queue, item, BuildingType.Refinery, refineryReleased: true);
+		}
+
+		bool RefineryGapDeadlineOn => baseBuilder.RefineryGapDeadlineArmed
+			&& PlaceAnywhere02On && !ablateRefineryGapDeadline.Off(player, AblationIds.RefineryGapDeadline01);
 
 		bool RefineryGapOn(ProductionItem item) =>
 			PlaceAnywhere02On && !baseBuilder.IsFragileType(item.Item) && baseBuilder.RefineryLawProvider() != null
-			&& !(refineryGapPasses.TryGetValue(item, out var pass) && pass.Spent && world.WorldTick - pass.LastTick <= 600);
+			&& !(refineryGapPasses.TryGetValue(item, out var pass) &&
+				((RefineryGapDeadlineOn && pass.Fallback) || pass.Spent && world.WorldTick - pass.LastTick <= 600));
 
 		bool RefineryGapServes(ProductionItem item, CPos cell) =>
 			refineryGapPasses.TryGetValue(item, out var pass) && pass.Served == cell;
 
-		/// <summary>One bounded visit, only while RefineryGapOn. A cell = place there; null = come back next tick (then the whole-area search, if this one is spent).</summary>
+		bool RefineryGapFallbackOn(ProductionItem item) =>
+			RefineryGapDeadlineOn && refineryGapPasses.TryGetValue(item, out var pass) && pass.Fallback;
+
+		bool RefineryGapFallbackCancelDue(ProductionItem item) =>
+			RefineryGapDeadlineOn && refineryGapPasses.TryGetValue(item, out var pass) && pass.Fallback
+			&& RefineryGapDeadlineCA.RefundDue(pass.RefundStart, world.WorldTick, pass.FallbackComplete, pass.OriginalRelease.HasValue);
+
+		bool RefineryGapFallbackHardTimeout(ProductionItem item) =>
+			RefineryGapDeadlineOn && refineryGapPasses.TryGetValue(item, out var pass) && pass.Fallback
+			&& RefineryGapDeadlineCA.HardTimeout(pass.RefundStart, world.WorldTick, pass.FallbackComplete);
+
+		bool TryCancelRefineryGapDeadline(IBot bot, ProductionQueue queue, ProductionItem item, string reason, bool retryPause)
+		{
+			RefineryGapDeadlineLog(item, "whole_area", reason, null);
+			DropPendingAnywhere(queue);
+			RefineryCancelRefund(bot, queue, item, retryPause ? (int?)RefineryGapDeadlineCA.TimeoutRetryPauseTicks : null);
+			return true;
+		}
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void RefineryGapDeadlineLog(ProductionItem item, string phase, string exitReason, CPos? chosen)
+		{
+#if CAMEO_DEV_LOGGING
+			if (!refineryGapPasses.TryGetValue(item, out var pass))
+				return;
+
+			var sink = world.WorldActor.TraitOrDefault<CameoLogHub>()?.Decisions;
+			if (sink?.Enabled != true)
+				return;
+
+			var best = chosen ?? pass.Best ?? pass.Search?.Best;
+			sink.Commit(BotDecisionLine.Begin("decision", world.WorldTick, "base_builder")
+				.Int("seat", Array.IndexOf(world.Players, player)).Str("topic", "refinery_gap_deadline")
+				.Str("item", item.Item).Int("released_age", world.WorldTick - pass.ReleasedTick)
+				.Str("phase", phase).Int("visits", pass.Visits).Int("whole_area_visits", pass.FallbackVisits)
+				.Str("best_cell", best is CPos cell ? $"{cell.X},{cell.Y}" : "none")
+				.Str("exit_reason", exitReason));
+#endif
+		}
+
+		void BeginRefineryGapFallback(ProductionItem item, RefineryGapPass pass, string reason)
+		{
+			pass.Best = pass.Search?.Best;
+			pass.Search = null;
+			pass.Spent = true;
+			pass.Fallback = true;
+			pass.FallbackComplete = false;
+			pass.FallbackVisits = 0;
+			pass.LastTick = world.WorldTick;
+			NoteRefineryGapPhase("gap_fallback");
+			RefineryGapDeadlineLog(item, "gap", reason, null);
+		}
+
+		/// <summary>One bounded visit, only while RefineryGapOn. A cell = place there; null = come back (then whole-area fallback if the deadline row is on).</summary>
 		CPos? RefineryGapStep(ProductionQueue queue, ProductionItem item, ActorInfo actorInfo)
 		{
 			var law = baseBuilder.RefineryLawProvider();
@@ -57,17 +144,33 @@ namespace OpenRA.Mods.CA.Traits
 			NotePlaceAnywhereStep();
 			var now = world.WorldTick;
 			var pass = refineryGapPasses.GetValue(item, static _ => new RefineryGapPass());
+			if (!pass.ReleasedTickSet)
+			{
+				pass.ReleasedTick = now;
+				pass.ReleasedTickSet = true;
+			}
 			if (now - pass.LastTick > 600)
 			{
 				pass.Search = null;
 				pass.Restarts = 0;
 				pass.Spent = false;
+				pass.Fallback = false;
+				pass.FallbackComplete = false;
+				pass.FallbackVisits = 0;
 			}
 
 			pass.LastTick = now;
+			pass.Visits++;
 			if (pass.Search == null)
 			{
-				// The first visit only lists the area; the search starts on the next one.
+				// The first released visit latches the deadline and lists the area; searching resumes on the next visit.
+
+				if (RefineryGapDeadlineOn && (long)now - pass.RefundStart >= RefineryGapDeadlineCA.HardReleaseLimitTicks)
+				{
+					BeginRefineryGapFallback(item, pass, "release_hard_deadline");
+					return null;
+				}
+
 				var adjacent = actorInfo.TraitInfoOrDefault<RequiresBuildableAreaInfo>()?.Adjacent ?? 2;
 				var center = baseBuilder.GetBaseCenterForActor(actorInfo);
 				pass.Search = new RefineryGapSearch(PlaceAnywhereProviders()
@@ -102,14 +205,39 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			var testedBefore = pass.Search.Tested;
 #endif
-			var outcome = pass.Search.Step(budget, cell => law.RefineryResourceGap(item.Item, cell), Legal, Tier);
+			var outcome = RefineryGapDeadlineOn
+				? pass.Search.Step(budget, RefineryGapDeadlineCA.MaxSkippedPerVisit, cell => law.RefineryResourceGap(item.Item, cell), Legal, Tier)
+				: pass.Search.Step(budget, cell => law.RefineryResourceGap(item.Item, cell), Legal, Tier);
 			placeAnywhereTestedTotal = pass.Search.Tested;
 #if CAMEO_DEV_LOGGING
 			placeAnywhereStepBudget = budget;
 			placeAnywhereStepTested = pass.Search.Tested - testedBefore;
 #endif
 			if (outcome == RefineryGapSearch.Outcome.Running)
+			{
+				if (RefineryGapDeadlineOn && (RefineryGapDeadlineCA.Reached(pass.ReleasedTick, now)
+					|| RefineryGapDeadlineCA.LastGapVisit(pass.OrderBy, now, baseBuilder.PaceGap)))
+				{
+					if (pass.Search.Best is CPos deadlineSite && Legal(deadlineSite))
+					{
+						var serves = RefinerySiteSearchLogic.AdmitSample(law.RefineryResourceGap(item.Item, deadlineSite));
+						pass.Served = serves ? deadlineSite : null;
+						pass.DeadlineBest = true;
+						NoteRefineryGapPhase("gap_deadline_best");
+						return deadlineSite;
+					}
+
+					BeginRefineryGapFallback(item, pass, "gap_deadline_no_legal_site");
+				}
+
 				return null;
+			}
+
+			if (outcome == RefineryGapSearch.Outcome.None && RefineryGapDeadlineOn)
+			{
+				BeginRefineryGapFallback(item, pass, "gap_search_no_site");
+				return null;
+			}
 
 			// The best cell may have been found some ticks ago: it is tested once more before the order.
 			if (outcome == RefineryGapSearch.Outcome.Site && pass.Search.Best is CPos site)
@@ -130,8 +258,13 @@ namespace OpenRA.Mods.CA.Traits
 				}
 			}
 
-			pass.Search = null;
-			pass.Spent = true;
+			if (RefineryGapDeadlineOn)
+				BeginRefineryGapFallback(item, pass, "gap_search_no_site");
+			else
+			{
+				pass.Search = null;
+				pass.Spent = true;
+			}
 			return null;
 		}
 

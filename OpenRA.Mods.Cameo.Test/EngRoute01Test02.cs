@@ -37,12 +37,10 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var body = SafeRouteBody(Engineer());
 			Assert.That(body, Does.Contain("var limit = sneakRear.HasValue ? Math.Max(1, Info.SafeRouteExpansionBudget) : budget ? Info.SafeRouteExpansionBudget : 0;"), "no budget when the switch or the row is off: the old unbounded search");
-			Assert.That(body, Does.Contain("if (seen.Add(loc))\n\t\t\t\t\t\t\t\tevaluations++;"));
-			Assert.That(body, Does.Contain("if (limit > 0 && evaluations > limit)\n\t\t\t\t\t\t\tthrow new RouteBudgetExceeded();"));
-			Assert.That(body, Does.Contain("catch (RouteBudgetExceeded)"));
+			Assert.That(body, Does.Contain("limit, Cost, Search"));
+			Assert.That(body, Does.Contain("CountDistinct: budget"));
+			Assert.That(body, Does.Contain("if (result.Status == SafeRouteCA.Status.Overrun)"));
 			Assert.That(body, Does.Contain("RouteBudgetOverruns++;"));
-			var catchAt = body.IndexOf("catch (RouteBudgetExceeded)", StringComparison.Ordinal);
-			Assert.That(body.IndexOf("return null;", catchAt, StringComparison.Ordinal), Is.GreaterThan(catchAt), "an overrun counts as unsafe: no route");
 			Assert.That(body, Does.Contain("return Danger(capturer, loc);"), "the real cost is unchanged");
 		}
 
@@ -52,14 +50,13 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var e = Engineer();
 			var body = SafeRouteBody(e);
-			var tryAt = body.IndexOf("try\n", StringComparison.Ordinal);
-			var catchAt = body.IndexOf("catch (RouteBudgetExceeded)", StringComparison.Ordinal);
-			Assert.That(tryAt, Is.GreaterThan(0));
-			Assert.That(catchAt, Is.GreaterThan(tryAt), "try and catch both inside SafeRoute");
-			Assert.That(e.Split("throw new RouteBudgetExceeded()").Length - 1, Is.EqualTo(1), "the only throw site");
-			Assert.That(body, Does.Contain("routeOverrunUntil[pair] = world.WorldTick + RouteOverrunMemoryTicks;"));
-			Assert.That(body, Does.Contain("if (!sneakRear.HasValue && budget && routeOverrunUntil.TryGetValue(pair, out var until))"));
-			Assert.That(body.IndexOf("routeOverrunUntil.TryGetValue", StringComparison.Ordinal), Is.LessThan(body.IndexOf("FindPathToTargetCellByPredicate", StringComparison.Ordinal)), "the memory is checked before any search");
+			var charge = body.IndexOf("routes.TakeCallerSlot", StringComparison.Ordinal);
+			var memory = body.IndexOf("routes.OverrunHeld", StringComparison.Ordinal);
+			var search = body.IndexOf("routes.RunSearch", StringComparison.Ordinal);
+			Assert.That(charge, Is.GreaterThan(0));
+			Assert.That(memory, Is.GreaterThan(charge), "memory still spends a caller slot");
+			Assert.That(search, Is.GreaterThan(memory));
+			Assert.That(body, Does.Contain("OverrunHoldTicks: holdOverrun ? RouteOverrunMemoryTicks : 0"));
 		}
 
 		// CM review d8152f70 (b): a budget refusal must not pull an engineer back mid-route.
@@ -70,7 +67,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var body = SafeRouteBody(e);
 			Assert.That(body, Does.Contain("RouteRefused = false;"));
 			Assert.That(body.Split("RouteRefused = true;").Length - 1, Is.EqualTo(4), "call cap, overrun memory, visit bound, overrun");
-			Assert.That(body, Does.Contain("seen.Add(loc)"), "the budget counts distinct cells");
+			Assert.That(body, Does.Contain("CountDistinct: budget"), "the budget counts distinct cells");
 			Assert.That(e, Does.Contain("if (fresh == null && RouteRefused)"));
 			Assert.That(e.IndexOf("if (fresh == null && RouteRefused)", StringComparison.Ordinal), Is.LessThan(e.IndexOf("Pullbacks++;", StringComparison.Ordinal)), "the refusal returns before the pullback");
 		}
@@ -79,12 +76,9 @@ namespace OpenRA.Mods.Cameo.Test
 		public void AtMostNSearchesRunPerWorldTickAndADeferredOneIsUnsafeForTheVisit()
 		{
 			var body = SafeRouteBody(Engineer());
-			Assert.That(body, Does.Contain("if (budget && (sneakRear.HasValue || Info.SafeRouteCallsPerTick > 0))"));
-			Assert.That(body, Does.Contain("if (routeCallsTick != world.WorldTick)"));
-			// ENGINEER-CAPTURE-02: the cap is the per-tick resolved routeCallCap (= SafeRouteCallsPerTick unless the learned cap is on); the pin moved with it.
-			Assert.That(body, Does.Contain("if (routeCalls >= (sneakRear.HasValue ? Math.Max(1, routeCallCap) : routeCallCap))"));
+			Assert.That(body, Does.Contain("if (budget && (sneakRear.HasValue || Info.SafeRouteCallsPerTick > 0)"));
+			Assert.That(body, Does.Contain("routes.TakeCallerSlot(tick, CaptureRouteCaller, RouteCallCap, sneakRear.HasValue ? 1 : 0, out var cap)"));
 			Assert.That(body, Does.Contain("RouteCallsDeferred++;"));
-			Assert.That(body.IndexOf("routeCalls++;", StringComparison.Ordinal), Is.GreaterThan(body.IndexOf("RouteCallsDeferred++;", StringComparison.Ordinal)));
 
 			var e = Engineer();
 			Assert.That(e, Does.Contain("SafeRoute(a, target, \"recheck\")"));
@@ -106,7 +100,7 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			var body = SafeRouteBody(Engineer());
 			Assert.That(body, Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\tvar watch = System.Diagnostics.Stopwatch.StartNew();\n#endif"));
-			Assert.That(body, Does.Contain("evaluations={evaluations}"), "the expansion counter is logged");
+			Assert.That(body, Does.Contain("evaluations={result.Cells}"), "the expansion counter is logged");
 			Assert.That(body, Does.Contain("caller={caller}"), "with the caller name");
 			Assert.That(body, Does.Contain("watch.ElapsedMilliseconds >= 5)"), "ENG-FOG-COMPETENCE-01 D0a: the DEV report fires at 5 ms (the PERF RULE gate), was 50");
 		}

@@ -188,6 +188,7 @@ namespace OpenRA.Mods.CA.Traits
 				usedVolley = false;
 				anchorMoves = 0;
 				waitTick = escapeTick = -1;
+				sharedWaitStart = -1;
 				previous = null;
 			}
 
@@ -249,14 +250,28 @@ namespace OpenRA.Mods.CA.Traits
 			bool HitGuard(int now, IPressureContext ctx, Actor leader)
 			{
 				var rules = m.HitRules();
+				if (SharedRoutes && sharedWaitStart >= 0 && now - sharedWaitStart >= 2 * rules.Wait)
+				{
+					Return(now, ctx, leader, "wait_deadline");
+					return true;
+				}
+
 				var loss = TankSneak.AbortDue(PresentValue(), startValue,
 					Knob(TankSneakAbortRatioKnob, m.Info.TankSneakAbortRatioPct, 10, 80), 0, 100);
 				if (escapeTick >= 0 && waitTick < 0 && !loss && ids.Count >= 3)
 				{
 					if ((leader.Location - anchor).LengthSquared <= 49)
+					{
 						waitTick = now;
+						if (SharedRoutes && sharedWaitStart < 0)
+							sharedWaitStart = now;
+					}
 					else if (now - escapeTick <= m.Info.TankSneakLegTimeoutTicks)
+					{
+						if (SharedRoutes)
+							FollowSharedEscape(now, ctx, leader);
 						return true;
+					}
 					else
 					{
 						Return(now, ctx, leader, "escape_timeout");
@@ -267,14 +282,18 @@ namespace OpenRA.Mods.CA.Traits
 				if (waitTick >= 0)
 					CloseStrike();
 
-				var elapsed = waitTick < 0 ? -1 : now - waitTick;
-				var hasSite = elapsed < rules.Wait || WeakSite(ctx, leader.Location, rules);
+				var elapsed = waitTick < 0 ? -1 : now - (SharedRoutes ? sharedWaitStart : waitTick);
+				var ceiling = SharedRoutes ? Math.Min(bar, PresentValue() * rules.Return / 100) : 0;
+				var nextSite = SharedRoutes && elapsed >= rules.Wait && sharedTried.Count < SharedRaidCandidates
+					? PickSharedSite(ctx, leader.Location, ceiling, payoff.EnemyEconDamage > strikeCredit) : null;
+				var hasSite = elapsed < rules.Wait || (SharedRoutes ? nextSite.HasValue : WeakSite(ctx, leader.Location, rules));
 				var visible = elapsed < 0 && stage == TankSneak.Stage.Hunt && m.RaidSharedTargetResolve(targetId, out var seen) == RaidSharedTargetStatus.Visible ? seen : null;
-				var sample = m.ObserveHit(Held(), leader, destination, visible, loss || failedStrike, strikes, elapsed, usedVolley, rules);
+				var sample = m.ObserveHit(Held(), leader, nextSite?.Location ?? destination, visible, loss || failedStrike, strikes, elapsed, usedVolley, rules);
 				var answer = !hasSite && sample.Answer == HitAndRun.Action.Return ? HitAndRun.Action.Wait : sample.Answer;
 				if (answer == HitAndRun.Action.Leave && (anchorMoves >= 3 || !QuietAnchor(leader, sample.Centre ?? destination, out anchor)))
 					answer = HitAndRun.Action.Home;
-				if (answer == HitAndRun.Action.Wait && elapsed >= 2 * rules.Wait)
+				if ((answer == HitAndRun.Action.Wait && elapsed >= 2 * rules.Wait) ||
+					(SharedRoutes && elapsed >= 0 && sharedTried.Count >= SharedRaidCandidates && answer != HitAndRun.Action.Leave))
 					answer = HitAndRun.Action.Home;
 
 				if (answer != previous)
@@ -291,6 +310,12 @@ namespace OpenRA.Mods.CA.Traits
 						usedVolley = true;
 						return true;
 					case HitAndRun.Action.Leave:
+						if (SharedRoutes)
+						{
+							StartCheckedSharedEscape(now, ctx);
+							return true;
+						}
+
 						waitTick = -1;
 						escapeTick = now;
 						anchorMoves++;
@@ -301,6 +326,13 @@ namespace OpenRA.Mods.CA.Traits
 							RepairAtAnchor(rules);
 						return true;
 					case HitAndRun.Action.Return:
+						if (SharedRoutes)
+						{
+							if (nextSite is { } choice)
+								TrySharedStrike(now, ctx, leader, choice, ceiling, false);
+							return true;
+						}
+
 						StartStrike();
 						BeginArc(now, ctx, leader);
 						travelDeadline = now + 2L * Math.Max(1, m.Info.TankSneakLegTimeoutTicks) * (route.Count + 2L) + m.Info.TankSneakHuntTicks;

@@ -1340,7 +1340,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var manager = Source(Dir + "BaseBuilderQueueManagerCA.cs");
 			Assert.That(manager, Does.Contain("var advanceSearch = advanceOnly && frontierTiles.Count > 0 && crawlLaw.CrawlAdvanceSearch;"));
 			Assert.That(manager, Does.Contain("advanceFrontier: frontierTiles, advanceStats: searchStats)"), "the predicate goes INTO the candidate search");
-			Assert.That(manager, Does.Contain("if (!actorInfo.HasTraitInfo<GivesBuildableAreaInfo>())"), "evaluated on the resolved variant (actorInfo is reassigned for a variant above)");
+			Assert.That(manager, Does.Contain("if (!ExtendsArea(actorInfo))"), "evaluated on the resolved variant (actorInfo is reassigned for a variant above)");
 			Assert.That(manager, Does.Contain("cell => bi.Tiles(cell), advanceStats, BaseBuilderQueueEvalCA.CrawlSearchBudget,"), "the footprint of the resolved variant");
 			Assert.That(manager, Does.Contain("advanceOnly && frontierTiles.Count > 0 ? 0 : baseBuilder.Info.MinBaseRadius, baseBuilder.Info.BaseCrawlRadius, bypassAdvisor: crawlLaw != null);"), "row off = the old call, unchanged");
 

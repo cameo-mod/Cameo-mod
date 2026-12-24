@@ -199,6 +199,15 @@ namespace OpenRA.Mods.CA.Traits
 			public string ItemName;
 			public ActorInfo ActorInfo;
 			public BuildingInfo Bi;
+			CVec[] offsets;
+
+			public void FillFootprint(List<CPos> cells, CPos origin)
+			{
+				offsets ??= Bi.Tiles(origin).Select(t => t - origin).ToArray();
+				cells.Clear();
+				foreach (var offset in offsets)
+					cells.Add(origin + offset);
+			}
 			public List<WVec> DockOffsets;
 			public int OpenTick;
 			public RefineryAnchorClaim? FirstService;
@@ -248,6 +257,7 @@ namespace OpenRA.Mods.CA.Traits
 			public bool McvOverlap;
 			public int? FirstFind;
 			public int HoldWindow;
+			public int? GapOrderBy;
 			public readonly Dictionary<CPos, int> LastIllegal = new();
 
 			public int Units;
@@ -529,6 +539,8 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					e.ReadyPrime = now;
 					e.HoldWindow = SitelessHoldWindow();
+					if (MiddleSiteOn && baseBuilder.ManagerFor(e.Queue.Info.Type)?.SharesReadyClock(e.Item) == true)
+						e.GapOrderBy = RefineryGapDeadlineCA.OrderBy(now, settings.OrderLatencyTicks);
 					Dev(e, now, "ready", $"tR={e.ReadyTick} hold={(e.DemandHold ? 1 : 0)}");
 					ExpirePrefetchedRelaxed(e, now);
 					if (e.FirstService.HasValue)
@@ -563,7 +575,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 			}
 
-			var latency = settings.OrderLatencyTicks;
+			var latency = MiddleSiteOrderLatency(settings);
 			if (e.Outstanding != null && RefinerySiteSearchLogic.OrderOverdue(now, e.OrderTick, latency))
 			{
 				// Sec 4.2 step 3: still queued (Done) after t_order + L_o*, so the order was rejected at application.
@@ -584,7 +596,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (e.Outstanding == null)
 			{
 				RefreshFirstService(law, e, demand, now);
-				if (!e.FirstService.HasValue && ReleaseIfDue(e, now, false))
+				if (!e.FirstService.HasValue && !MiddleSiteHold(law, e, demand, now) && ReleaseIfDue(e, now, false))
 					return;
 
 				// A crawl can reach a field before or after READY. Refresh only on
@@ -611,7 +623,9 @@ namespace OpenRA.Mods.CA.Traits
 					Search(law, settings, e, demand, now, ref units, true);
 					units += reserve;
 					if (!TryPlace(bot, law, settings, e, demand, now, RefineryPlacedVia.DeadlinePhase, ref units)
-						&& !e.FirstService.HasValue && ReleaseIfDue(e, now, e.FallbackExhausted && e.Best.Count == 0))
+						&& !e.FirstService.HasValue && !MiddleSiteHold(law, e, demand, now)
+						&& ReleaseIfDue(e, now, e.FallbackExhausted && e.Best.Count == 0,
+							e.Best.Count == 0 && demand == null && baseBuilder.RequestedRefineries.Count == 0))
 						return;
 				}
 			}
@@ -631,12 +645,29 @@ namespace OpenRA.Mods.CA.Traits
 			UpdateMask(e);
 		}
 
+		const int MiddleSiteOrderFloor = 40;
+		AblationLatch ablateRefMiddleSite;
+
+		bool MiddleSiteOn => baseBuilder.Info.RefMiddleSite01
+			&& !ablateRefMiddleSite.Off(player, AblationIds.RefMiddleSite01);
+
+		int MiddleSiteReadyDeadline(Episode e) =>
+			MiddleSiteOn ? Math.Min(e.HoldWindow, RefinerySiteSearchLogic.DeadlineTicks) : e.HoldWindow;
+
+		int MiddleSiteOrderLatency(RefinerySiteSearchSettings settings) =>
+			MiddleSiteOn ? Math.Max(MiddleSiteOrderFloor, settings.OrderLatencyTicks) : settings.OrderLatencyTicks;
+
+		bool MiddleSiteHold(IBotExpansionTargetProvider law, Episode e, ExpansionDemand demand, int now) =>
+			MiddleSiteOn && !e.FirstService.HasValue && demand == null && baseBuilder.RequestedRefineries.Count == 0
+			&& law.ExpansionTarget.HasValue && now - e.ReadyPrime.Value < Math.Min(e.HoldWindow, MiddleSiteOrderFloor)
+			&& AIUtils.CountActorByCommonName(baseBuilder.RefineryBuildings) > 0;
+
 		// Sec 4.2 step 1: live recheck of the K-list in order; the first legal member is ordered this visit.
 		bool TryPlace(IBot bot, IBotExpansionTargetProvider law, RefinerySiteSearchSettings settings, Episode e,
 			ExpansionDemand demand, int now, RefineryPlacedVia? via, ref int units)
 		{
 			var qm = baseBuilder.ManagerFor(e.Queue.Info.Type);
-			if (qm == null)
+			if (qm == null || MiddleSiteHold(law, e, demand, now))
 				return false;
 
 			while (units > 0 && e.Best.Count > 0)
@@ -684,7 +715,7 @@ namespace OpenRA.Mods.CA.Traits
 				fieldReachUntil = -1; // REF-SITELESS-01: a placed order ends the need for field reach
 				e.OrderTick = now;
 				e.OutstandingVia = placedVia;
-				e.OutstandingAfterVLast = !RefinerySiteSearchLogic.IsOrderingVisit(now, e.ReadyPrime.Value, settings.OrderLatencyTicks);
+				e.OutstandingAfterVLast = !RefinerySiteSearchLogic.IsOrderingVisit(now, e.ReadyPrime.Value, MiddleSiteOrderLatency(settings));
 				e.LastIllegal.TryGetValue(c.Cell, out var tlo);
 				Dev(e, now, "order", $"cell={c.Cell} score={c.Score} vfind={c.FoundTick} tlo={(tlo > 0 ? tlo : e.OpenTick)} "
 					+ $"via={e.OutstandingVia} late={(e.OutstandingAfterVLast ? 1 : 0)}");
@@ -775,8 +806,12 @@ namespace OpenRA.Mods.CA.Traits
 				e.DockOffsets, baseBuilder.ResourceMapModule?.Info.ValuableResourceTypes, cell);
 
 			// Check both footprint and dock against reservations from other episodes.
-			if (verdict == BaseBuilderQueueEvalCA.SiteVerdict.Legal && !mask.IsEmpty && mask.BlocksSite(e.Bi.Tiles(cell), DockCells(e, cell), e.Key))
-				verdict = BaseBuilderQueueEvalCA.SiteVerdict.Reserved;
+			if (verdict == BaseBuilderQueueEvalCA.SiteVerdict.Legal && !mask.IsEmpty)
+			{
+				e.FillFootprint(footprint, cell);
+				if (mask.BlocksSite(footprint, DockCells(e, cell), e.Key))
+					verdict = BaseBuilderQueueEvalCA.SiteVerdict.Reserved;
+			}
 
 #if CAMEO_DEV_LOGGING
 			e.SiteRejections.Count(verdict);
@@ -980,7 +1015,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (e.FirstService is { } claim)
 			{
 				var noSite = e.FirstServicePassDone && e.Best.Count == 0;
-				var timeout = (long)now - e.ReadyPrime.Value >= e.HoldWindow;
+				var timeout = (long)now - e.ReadyPrime.Value >= MiddleSiteReadyDeadline(e);
 				if (!noSite && !timeout && law.FirstServiceCurrent(claim))
 					return;
 
@@ -990,7 +1025,15 @@ namespace OpenRA.Mods.CA.Traits
 				baseBuilder.ForgetFirstService(e.Item);
 			}
 
-			var next = (long)now - e.ReadyPrime.Value < e.HoldWindow ? baseBuilder.FirstServiceClaim() : null;
+			RefineryAnchorClaim? next = null;
+			if ((long)now - e.ReadyPrime.Value < MiddleSiteReadyDeadline(e))
+			{
+				var goal = MiddleSiteOn && law.ExpansionTarget.HasValue ? PreferredAnchor(law, demand) : null;
+				if (goal.HasValue)
+					next = baseBuilder.FirstServiceClaim(goal);
+				if (!next.HasValue && !MiddleSiteHold(law, e, demand, now))
+					next = baseBuilder.FirstServiceClaim();
+			}
 			if (!e.FirstService.HasValue && !next.HasValue)
 				return;
 
@@ -1013,16 +1056,21 @@ namespace OpenRA.Mods.CA.Traits
 			watchStale = true;
 		}
 
-		bool ReleaseIfDue(Episode e, int now, bool passComplete)
+		bool ReleaseIfDue(Episode e, int now, bool passComplete, bool missed = false)
 		{
 			var ticks = now - e.ReadyPrime.Value;
-			if (!RefinerySiteSearchLogic.ReleaseToPlaceAnywhere(ticks, e.HoldWindow, passComplete))
+			var limit = RefineryGapDeadlineCA.PreferenceLimit(MiddleSiteReadyDeadline(e),
+				e.GapOrderBy.HasValue && missed, MiddleSiteOrderFloor);
+			if (!RefinerySiteSearchLogic.ReleaseToPlaceAnywhere(ticks, limit, passComplete))
 				return false;
 
 			released.Add(e.Item, new object());
 			fieldReachUntil = now + e.HoldWindow;
 			Dev(e, now, "refscan_release", $"ticks={ticks} passes={(passComplete ? 1 : 0)}");
 			End(e, RefineryEpisodeEnd.Handoff);
+			if (e.GapOrderBy is int orderBy)
+				baseBuilder.ManagerFor(e.Queue.Info.Type)?.ResumeReleasedGap(e.Queue, e.Item, orderBy,
+					e.ReadyPrime.Value + MiddleSiteReadyDeadline(e));
 			return true;
 		}
 
@@ -1175,8 +1223,7 @@ namespace OpenRA.Mods.CA.Traits
 			var gap = 0;
 			if (work.Inner.Count != 0)
 			{
-				footprint.Clear();
-				footprint.AddRange(e.Bi.Tiles(cell));
+				e.FillFootprint(footprint, cell);
 				gap = BaseBuilderQueueEvalCA.FootprintGap(footprint, work.Inner, work.Outer);
 				if (gap < 0 || gap > 1)
 					return true;

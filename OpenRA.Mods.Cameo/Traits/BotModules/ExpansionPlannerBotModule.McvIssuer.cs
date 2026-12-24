@@ -77,6 +77,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (SlaveMinerOwns(mcv))
 				return SlaveMinerAnswer(mcv);
 
+			if (YardSiteSelectionApplies(mcv))
+				return YardSiteAnswer(mcv);
+
 			return WantsMcvGrace(mcv) ? McvGraceAnswer(mcv) : McvNormalAnswer(mcv);
 		}
 
@@ -110,6 +113,49 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		BotMcvPlan McvNoSiteAnswer(Actor mcv) => McvLadderAnswer(mcv);
 
+#if CAMEO_DEV_LOGGING
+		// LOG_GAPS_FIELDS_01: what the decision rows add for TG2 rows 5, 7 and 8. Read only.
+		string devPlanKind;
+		string devPlanOutcome;
+		string devPlanAction;
+
+		// The seat's last receipt, and the last Via, DeployHere or Retreat the manager ordered, or a revoke. A refused plan is no action.
+		void DescribePlanReceipt(in BotMcvPlan plan, BotMcvPlanOutcome outcome)
+		{
+			devPlanKind = plan.Kind.ToString();
+			devPlanOutcome = outcome.ToString();
+			if (outcome == BotMcvPlanOutcome.Revoked)
+				devPlanAction = "revoke";
+			else if (outcome != BotMcvPlanOutcome.Ordered)
+				return;
+			else if (plan.Kind == BotMcvPlanKind.DeployHere || plan.Kind == BotMcvPlanKind.Retreat)
+				devPlanAction = devPlanKind;
+			else if (!plan.Via.IsDefaultOrEmpty)
+				devPlanAction = "Via";
+		}
+
+		// True when this MCV holds a plain team claim, which an abort releases (the test of ReleaseTeamClaimOnAbort).
+		bool DescribeClaimDrop(uint actorId) => expansionMcvSites.TryGetValue(actorId, out var site)
+			&& ExpansionClaims.Claims.TryGetValue((player, site), out var claim) && !claim.Lease && claim.ActorId == actorId;
+
+		// The half a site lies in, by the team-claim test, without the bases at the new yard (they would make its own site "own"). Null without a safety policy or another base.
+		string DescribeSiteHalf(CPos site, CPos yardCell)
+		{
+			var policy = self?.TraitsImplementing<IBotMcvSafetyPolicy>().FirstOrDefault(t => t.McvSafeEnabled);
+			if (policy == null)
+				return null;
+
+			var ctx = new McvSafeContext(policy, world.WorldTick, Array.Empty<McvThreatZone>(), 0);
+			McvSafeCellInEnemyHalf(ctx, site, -1); // fills ctx.EnemyStarts and ctx.OwnBases
+			// The deploy order may have set the base centre to the MCV's cell, a step off the yard's: drop everything within 4 cells of the yard.
+			ctx.OwnBases.RemoveAll(c => (c - yardCell).LengthSquared <= 16);
+			if (ctx.OwnBases.Count == 0)
+				return null;
+
+			return McvSafePolicyCA.NearerToEnemyStart(site, ctx.EnemyStarts, ctx.OwnBases) ? "enemy" : "own";
+		}
+#endif
+
 		void IBotMcvExpansionSiteProvider.McvPlanReceipt(Actor mcv, in BotMcvPlan plan, BotMcvPlanOutcome outcome, BotMcvPlanRejection rejection, Actor yard)
 		{
 			// Off, or a yard: nothing, as the interface's default.
@@ -117,6 +163,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			var id = mcv.ActorID;
+#if CAMEO_DEV_LOGGING
+			DescribePlanReceipt(plan, outcome);
+#endif
+
+			if (YardSiteSelectionOn)
+				YardSelectionReceipt(id, plan, outcome);
 
 			McvRouteCommitReceipt(id, plan, outcome); // MCV-ROUTE-COMMIT-01: the idle clock of the hand-out starts at the order
 			if (CaptureMcvGraceReceipt(id, plan, outcome, rejection))
@@ -147,6 +199,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			if (McvGraceOn && mcvGrace != null && mcvGrace.TryGetValue(mcv.ActorID, out var grace) && grace.Ordered)
 				return grace.Terminal == null;
+
+			// An actual safety abort invalidates a proved yard route. Replan at the next idle ask.
+			if (YardSiteSelectionApplies(mcv))
+				return true; // The revoke receipt resumes the same waiting clock.
 
 			// M2: revoke only when the next answer differs from the open plan; the same plan would only stop and restart the MCV.
 			// Fable 3a review point (a), known and kept: this runs a full armed answer, so TrackMcvHandout counts one extra hand-out per abort (rung 1, and
@@ -261,7 +317,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// W1 (Fable, 3a review, binding before arming): a leg with a cell the MCV's locomotor cannot enter (terrain only: cliff, water) is not safe either,
 		/// so the waypoint that bends around it stays. Rung 1 and rung 2 (3b) both thin through here.
 		/// </summary>
-		bool McvPlanVia(McvSafeContext ctx, Actor mcv, CPos site, List<CPos> route, out ImmutableArray<CPos> via)
+		bool McvPlanVia(McvSafeContext ctx, Actor mcv, CPos site, List<CPos> route, out ImmutableArray<CPos> via, CPos? coveredEndpoint = null, bool allowEscape = false)
 		{
 			via = ImmutableArray<CPos>.Empty;
 			if (route == null || route.Count == 0)
@@ -269,7 +325,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			var threatCells = ctx.P(nameof(SquadManagerBotModuleCAInfo.AggTeamMcvAbortThreatCells));
 			var threats = McvVisibleThreats(ctx.Now);
+			// A checked, escorted endpoint can be contested. Exclude only its local enemy
+			// cluster from waypoint thinning, while preserving all hard threat zones.
+			if (coveredEndpoint is CPos covered)
+			{
+				var radiusSquared = (long)threatCells * threatCells;
+				threats = threats.Where(t => (t - covered).LengthSquared > radiusSquared).ToList();
+			}
+
 			var passable = McvLegPassable(mcv);
+			if (allowEscape)
+				return McvViaThin.TryPlanVia(route, mcv.Location, site,
+					(a, b) => McvSafePolicyCA.SegmentClear(a, b, ctx.Zones, ctx.Now, threats, threatCells, passable, allowEscape: true), out via);
+
 			return McvViaThin.TryPlanVia(route, mcv.Location, site,
 				(a, b) => McvSafePolicyCA.SegmentClear(a, b, ctx.Zones, ctx.Now, threats, threatCells, passable), out via);
 		}

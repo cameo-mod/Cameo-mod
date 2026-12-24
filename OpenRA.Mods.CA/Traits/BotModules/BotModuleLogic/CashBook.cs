@@ -92,6 +92,20 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>The cost of the orders noted in this tick.</summary>
 		public long OrderedThisTick => core.OrderedIn(self.World.WorldTick);
+
+#if CAMEO_DEV_LOGGING
+		SpendShadow shadowOwner;
+
+		internal SpendShadow ShadowOwner => shadowOwner ??= new SpendShadow(self, this);
+
+		public void NoteSpendShadowPlug(object instance, ProductionQueue queue, ActorInfo actor)
+		{
+			if (SpendShadow.For(self.Owner) is { } shadow)
+				shadow.Started(instance, "upgrades", "plug_spawner", queue, actor, queue.GetProductionCost(actor), SpendLanes.Tech, SpendLane.Tech);
+		}
+
+		internal long ReadSpendShadowUnpaid(int tick, int maxAge) => core.ReadLast((int)CashScope.All, tick, maxAge);
+#endif
 	}
 
 	/// <summary>The pure core of <see cref="CashBook"/>: a tick-keyed cache of scan results by slot and the orders noted in the current tick. No engine state, no RNG, no allocation per ask.</summary>
@@ -138,5 +152,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>The orders noted in <paramref name="tick"/> (0 for any other tick).</summary>
 		public long OrderedIn(int tick) => orderedTick == tick ? ordered : 0;
+
+#if CAMEO_DEV_LOGGING
+		internal long ReadLast(int slot, int tick, int maxAge) => (long)tick - scanTicks[slot] <= maxAge ? scanValues[slot] : -1;
+#endif
 	}
 }

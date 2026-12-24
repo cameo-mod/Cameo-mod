@@ -46,7 +46,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public override object Create(ActorInitializer init) { return new LearnAllBotModule(init.Self, this); }
 	}
 
-	public partial class LearnAllBotModule : ConditionalTrait<LearnAllBotModuleInfo>, IBotMixLearning, IBotLearnedKnobs
+	public partial class LearnAllBotModule : ConditionalTrait<LearnAllBotModuleInfo>, IBotMixLearning, IBotLearnedKnobs, IBotFlooredKnobs
 	{
 		readonly World world;
 		readonly OpenRA.Player player;
@@ -106,7 +106,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// </summary>
 		bool IBotLearnedKnobs.TryResolvePermille(string knob, out int permille)
 		{
+			var held = ReadFactorOnce(knob, out permille, out var enabled);
+			if (enabled)
+				NoteKnobRead(knob, held, permille);
+			return held;
+		}
+
+		int IBotFlooredKnobs.ResolveFloored(string knob, int prior, int min, int max, int floor, out int learned)
+		{
+			var held = ReadFactorOnce(knob, out var permille, out var enabled);
+			var scaled = held ? ((long)prior * Math.Max(0, permille) + 500) / 1000 : prior;
+			learned = (int)Math.Clamp(scaled, min, max);
+			var used = DefendHitCA.Used(learned, floor);
+#if CAMEO_DEV_LOGGING
+			if (enabled && used == learned)
+			{
+				NoteKnobRead(knob, held, permille);
+				RecordResolved(knob, prior, min, max, learned, learned != scaled, 0);
+			}
+#endif
+			return used;
+		}
+
+		bool ReadFactorOnce(string knob, out int permille, out bool enabled)
+		{
 			permille = LearnAllMath.One;
+			enabled = false;
 			if (IsTraitDisabled || string.IsNullOrEmpty(knob) || ablateLearnAll.Off(player, AblationIds.LearnAll))
 				return false;
 
@@ -118,7 +143,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (Info.LearnCouncilActive)
 				ReadCouncil(personality, knob, mainTarget, mainStyle, held, ref permille);
 #endif
-			NoteKnobRead(knob, held, permille);
+			enabled = true;
 			return held;
 		}
 

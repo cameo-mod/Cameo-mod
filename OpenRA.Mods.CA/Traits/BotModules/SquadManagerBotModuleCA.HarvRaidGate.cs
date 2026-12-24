@@ -82,6 +82,8 @@ namespace OpenRA.Mods.CA.Traits
 				HarvRaidGateCount(HarvRaidGate.Recall);
 			else if (TeamLeadAllInOrderOpen)
 				HarvRaidGateCount(HarvRaidGate.AllIn);
+			else
+				BluffReady(now);
 #endif
 		}
 

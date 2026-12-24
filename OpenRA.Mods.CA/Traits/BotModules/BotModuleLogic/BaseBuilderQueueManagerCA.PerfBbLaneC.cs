@@ -181,7 +181,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			if (anywhereRefreshTick != world.WorldTick)
 			{
-				playerBuildings = world.ActorsHavingTrait<Building>().Where(a => a.Owner == player).ToArray();
+				if (baseBuilder.PaceOn)
+					playerBuildings = baseBuilder.PaceBuildings();
+				else
+					playerBuildings = world.ActorsHavingTrait<Building>().Where(a => a.Owner == player).ToArray();
 				anywhereRefreshTick = world.WorldTick;
 			}
 

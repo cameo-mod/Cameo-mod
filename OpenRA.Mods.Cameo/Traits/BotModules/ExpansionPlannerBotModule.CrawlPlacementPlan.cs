@@ -24,7 +24,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (IsTraitDisabled || !CrawlDecisionLogOn)
 				return;
 
-			var fragile = item != null && world.Map.Rules.Actors.TryGetValue(item, out var info) && BotFragileRule.IsFragile(info);
+			var fragile = item != null && world.Map.Rules.Actors.TryGetValue(item, out var info) && BotFragileRule.IsFragile(info)
+				&& !BotBunkerRule.Managed(player, info);
 			var coverRadius = FrontCoverRadiusLearned;
 			var coverRadiusSq = (long)coverRadius * coverRadius;
 			var atFront = frontDefenceCell is CPos front && (cell - front).LengthSquared <= coverRadiusSq;

@@ -131,7 +131,7 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 		/// locomotor, terrain only, no actors); null = no terrain test.
 		/// </summary>
 		public static bool SegmentClear(CPos from, CPos to, IReadOnlyList<McvThreatZone> zones, int now, IReadOnlyList<CPos> threats, int threatCells,
-			Func<CPos, bool> passable = null)
+			Func<CPos, bool> passable = null, bool allowEscape = false)
 		{
 			int x = from.X, y = from.Y;
 			int dx = Math.Abs(to.X - x), dy = -Math.Abs(to.Y - y);
@@ -144,13 +144,18 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				if (passable != null && !passable(cell))
 					return false;
 
-				if (InZone(cell, zones, now))
-					return false;
-
-				if (threats != null)
+				var threatened = InZone(cell, zones, now);
+				if (!threatened && threats != null)
 					foreach (var t in threats)
 						if (DistanceSquared(cell, t) <= r * r)
-							return false;
+						{
+							threatened = true;
+							break;
+						}
+
+				if (threatened && !allowEscape)
+					return false;
+				allowEscape &= threatened;
 
 				if (x == to.X && y == to.Y)
 					return true;

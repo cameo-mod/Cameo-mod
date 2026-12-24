@@ -168,15 +168,15 @@ namespace OpenRA.Mods.Cameo.Test
 		public void TheOnlyProducerIsPlacedLikeAFragileBuildingAndIsNoLink()
 		{
 			var module = Source(Modules + "BaseBuilderBotModuleCA.cs");
-			Assert.That(module, Does.Contain("public bool IsFragileType(string actorName) => fragileNames.Contains(actorName) || IsTierProducerRear(actorName);"));
+			Assert.That(module, Does.Contain("!ManagedBunkerType(actorName) && (FragileNames.Contains(actorName) || IsTierProducerRear(actorName))"));
 			Assert.That(module, Does.Contain("public readonly bool TierFinishHold = false;"));
 			Assert.That(module, Does.Contain("public readonly bool TierProducerRear = false;"));
 
 			var queue = Source(Logic + "BaseBuilderQueueManagerCA.cs");
 			Assert.That(queue, Does.Contain("if (lawLink && baseBuilder.IsFragileType(currentBuilding.Item))\n\t\t\t\t\t\t\tlawLink = false;"));
 			Assert.That(queue, Does.Contain("playerBuildings.Count(a => baseBuilder.FragileNames.Contains(a.Info.Name))"), "the expansion balance counts tech centres as before");
-			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs"), Does.Contain("if (IsCrawlLink(item) && !TierProducerRear(item))"));
-			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlLinkNeed.cs"), Does.Contain("!IsCrawlLink(info) || TierProducerRear(info) ||"));
+			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs"), Does.Contain("if (IsCrawlLink(item, BotBunkerRule.Managed(player, item), colonyBuilder != null) && !TierProducerRear(item))"));
+			Assert.That(Source("mods/Cameo/Traits/BotModules/ExpansionPlannerBotModule.CrawlLinkNeed.cs"), Does.Contain("!IsCrawlLink(info, BotBunkerRule.Managed(player, info), colonyBuilder != null) || TierProducerRear(info) ||"));
 
 			var ai = Source("packaging/ai.yaml");
 			Assert.That(ai.Split("\n\t\tTierFinishHold: true\n").Length - 1, Is.EqualTo(1), "armed once");

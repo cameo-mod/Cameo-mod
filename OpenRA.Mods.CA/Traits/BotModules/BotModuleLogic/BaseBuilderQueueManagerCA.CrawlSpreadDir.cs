@@ -38,7 +38,7 @@ namespace OpenRA.Mods.CA.Traits
 		bool CrawlSpreadOn => baseBuilder.CrawlSpreadDirArmed && !ablateCrawlSpreadDir.Off(player, AblationIds.CrawlSpreadDir01);
 
 		bool CrawlSpreadApplies(ActorInfo actor, bool refinery, bool depot) =>
-			!depot && CrawlSpreadOn && CrawlHoldCA.Applies(RanksCrawl(actor.Name), false, refinery, actor.HasTraitInfo<GivesBuildableAreaInfo>(),
+			!depot && CrawlSpreadOn && CrawlHoldCA.Applies(RanksCrawl(actor.Name), false, refinery, ExtendsArea(actor),
 				actor.HasTraitInfo<RequiresBuildableAreaInfo>(), actor.HasTraitInfo<AttackBaseInfo>(), actor.HasTraitInfo<PlugInfo>());
 
 		List<CrawlGoalCA> CrawlSpreadGoals(CrawlFrame frame)
@@ -105,6 +105,8 @@ namespace OpenRA.Mods.CA.Traits
 			var more = search.Step(CrawlPlacementOrder.CursorSlots(budget, false), RefineryLearn.Resolve(CrawlKnobs(), "bb.crawl_rank_visits", 4, 1, 64),
 				deadline, cell => Legal(cell, actor, bi), LostHere);
 #if CAMEO_DEV_LOGGING
+			if (search.Winner != null)
+				PaceSeen(item);
 			placeAnywhereStepPhase = "crawl_spread";
 			placeAnywhereStepRebuiltDomain = search.LastListed;
 			placeAnywhereStepTested = search.LastTested;

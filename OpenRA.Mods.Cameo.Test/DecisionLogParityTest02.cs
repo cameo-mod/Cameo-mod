@@ -121,6 +121,10 @@ namespace OpenRA.Mods.Cameo.Test
 			// BUILD2-PROOF-ROWS-01: the declaration of the record-only observer method BuildingOrder (empty default body, returns nothing). It logs a start; it issues no order.
 			["OpenRA.Mods.CA/Traits/BotModules/IBotBuildingPickObserver.cs"] = 1,
 			["OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.Pipeline01.cs"] = 1, // the one call of that observer, after the start was decided
+			// M8-SPEND-OWNER-S1 (build 5 row 81): SpendShadow.IncludeOrderedQueues, one call in the base builder's DEV queue walk and its declaration. The whole SpendShadow class is DEV only.
+			// The method adds the queues the shadow saw an order for to the DEV sampling list and drops expired entries of its own tables. It issues, claims and draws nothing.
+			["OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs"] = 1,
+			["OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/SpendShadow.cs"] = 1,
 			// M9.03 G1: ScoutCooloffCredit.Assign (one call and its declaration) opens a DEV learning episode for a region. The scout order below it is the same in both builds.
 			["OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.cs"] = 1,
 			["OpenRA.Mods.Cameo/Traits/BotModules/ScoutBotModule.Cooloff.cs"] = 1,

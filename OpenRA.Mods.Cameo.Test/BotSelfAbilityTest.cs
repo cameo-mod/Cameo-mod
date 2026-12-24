@@ -215,10 +215,17 @@ namespace OpenRA.Mods.Cameo.Test
 			// Next to the Unload exception and before the lease is read.
 			var unload = evaluate.IndexOf("IsTransportSelfUnload(issuer", StringComparison.Ordinal);
 			var self = evaluate.IndexOf("BotModules.BotSelfAbility.Candidate(issuer", StringComparison.Ordinal);
-			var leaseOf = evaluate.IndexOf("((IBotUnitLeases)registry).LeaseOf(unit)", StringComparison.Ordinal);
+			var leaseOf = evaluate.IndexOf("var lease = ((IBotUnitLeases)registry).LeaseOf(unit);", StringComparison.Ordinal);
 			Assert.That(unload, Is.GreaterThan(0));
 			Assert.That(self, Is.GreaterThan(unload));
 			Assert.That(leaseOf, Is.GreaterThan(self));
+
+			// AIR-DROP-RAID-01 (build 5 row 51): one earlier read, inside the Unload exception only (a craft the squad manager flies as a drop is not unloaded by another issuer).
+			// It is a read, it sits before the self-ability test, and no third read of the lease table exists in the evaluation.
+			var flight = evaluate.IndexOf("if (((IBotUnitLeases)registry).LeaseOf(unit) is BotLease flight &&", StringComparison.Ordinal);
+			Assert.That(flight, Is.GreaterThan(unload));
+			Assert.That(flight, Is.LessThan(self));
+			Assert.That(evaluate.Split("((IBotUnitLeases)registry).LeaseOf(unit)").Length - 1, Is.EqualTo(2));
 
 			// The unit's own order only: one subject, not a group; the row is read first so an empty list costs one count.
 			Assert.That(evaluate, Does.Contain("if (ri.SelfAbilityOrders.Count > 0 && o.Subject == unit && o.GroupedActors == null"));

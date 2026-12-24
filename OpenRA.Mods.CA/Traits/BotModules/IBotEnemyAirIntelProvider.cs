@@ -30,4 +30,9 @@ namespace OpenRA.Mods.CA.Traits
 		/// THIS enemy player" — the latched answer, or a fresh fog scan that latches on hit.</summary>
 		bool TryGetEnemyAirIntel(Player enemy, out bool airThreatObserved);
 	}
+	// Aircraft value from the seat's fog memory (including its serving team board).
+	public interface IBotSeenAirValueProvider
+	{
+		long SeenAirValue(out bool producerSeen, out int memoryTicks);
+	}
 }

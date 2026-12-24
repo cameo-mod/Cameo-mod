@@ -163,7 +163,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					var health = at.Actor.TraitOrDefault<IHealth>()?.DamageState;
 					return (Info.GarrisonableUnit == null || Info.GarrisonableUnit.Contains(at.Actor.Info.Name)) && !invalidTransport(at.Actor)
-					&& at.Trait.HasSpace(1) && (health == null || health < Info.ValidDamageState);
+					&& !BotBunkerRule.Managed(at.Actor) && at.Trait.HasSpace(1) && (health == null || health < Info.ValidDamageState);
 				}).ToArray();
 
 				if (tcs.Length == 0)
@@ -177,6 +177,7 @@ namespace OpenRA.Mods.CA.Traits
 				var garrisoner = world.ActorsWithTrait<Garrisoner>().Where(at => !unitCannotBeOrderedOrIsBusy(at.Actor)
 					&& (Info.GarrisonerUnit == null || Info.GarrisonerUnit.Contains(at.Actor.Info.Name))
 					&& !stuckGarrisoner.ContainsKey(at.Actor)
+					&& !BotBunkerRule.ReservedHero(at.Actor)
 					&& !BotUnitLeases.IsClaimedByOther(leases, at.Actor, LeaseOwner)
 					&& garrisonable.HasSpace(at.Trait.Info.Weight))
 						.OrderBy(at => (at.Actor.CenterPosition - transport.CenterPosition).HorizontalLengthSquared);

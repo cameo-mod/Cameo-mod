@@ -231,7 +231,7 @@ namespace OpenRA.Mods.CA.Traits
 			var variant = crawlProbe.Variant;
 			var info = CrawlProbeVariantInfo(actorType, variant);
 			var bi = info?.TraitInfoOrDefault<BuildingInfo>();
-			if (bi == null || !info.HasTraitInfo<GivesBuildableAreaInfo>())
+			if (bi == null || !ExtendsArea(info))
 				return null;
 
 			return CrawlProbeStillPlaceable(cell, info, bi, producer, frontierTiles, aim) ? (cell, anchor, variant) : null;

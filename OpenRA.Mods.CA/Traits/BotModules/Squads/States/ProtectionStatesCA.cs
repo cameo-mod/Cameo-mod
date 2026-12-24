@@ -74,6 +74,13 @@ namespace OpenRA.Mods.CA.Traits.BotModules.Squads
 				return;
 			}
 
+			// ATTACK-NET-PUBLISH-01 part B2: a core draft gathers at the nearest own defence and goes in together, unless the building would fall first. A unit in a fight is not pulled back.
+			if (owner.SquadManager.AttackNetGatherHolds(owner, out var post, out var walkers))
+			{
+				QueueDeduped(owner, "AttackMove", SquadOrderKey.ForCell("AttackMove", post), Target.FromCell(owner.World, post), walkers.ToArray());
+				return;
+			}
+
 			if (!holding || (leader.Location - rally).LengthSquared <= owner.SquadManager.Info.LureRallyRadiusCells * owner.SquadManager.Info.LureRallyRadiusCells)
 			{
 				rallyMode = 0;

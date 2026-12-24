@@ -17,7 +17,6 @@ using OpenRA.Mods.CA.Traits.BotModules.Squads;
 using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Traits;
-using OpenRA.Mods.Common.Warheads;
 using OpenRA.Mods.AS.Traits;
 using OpenRA.Primitives;
 using OpenRA.Traits;
@@ -893,10 +892,7 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				// An unresolvable weapon cannot be proven to heal, so it disqualifies.
-				if (armaments.All(a =>
-					rules.Weapons.TryGetValue(a.Weapon.ToLowerInvariant(), out var weapon) &&
-					weapon.Warheads.Any(w => w is DamageWarhead dw && dw.Damage < 0 &&
-						dw.ValidRelationships.HasRelationship(PlayerRelationship.Ally))))
+				if (AirDropAdmissionCA.Heals(rules, armaments))
 				{
 					SupportUnitTypes.Add(actor.Name);
 				}
@@ -953,6 +949,7 @@ namespace OpenRA.Mods.CA.Traits
 		SquadCA m13IntentSquad;
 		SquadCA m13ResponseSquad;
 		BotProtectionRequest m13ResponseRequest;
+		BotProtectionRequest? yardEscortReceipt;
 		PrepositionChannelCA m13ResponseChannel;
 		bool m13MembershipPending;
 		string M13ManagerIdentity => "m13:" + Array.IndexOf(
@@ -1787,6 +1784,7 @@ namespace OpenRA.Mods.CA.Traits
 			enemyEstimates = self.Owner.PlayerActor.TraitsImplementing<IBotEnemyStrengthEstimate>().ToArray();
 			threatPredictionProviders = self.Owner.PlayerActor.TraitsImplementing<IBotThreatPredictionProvider>().ToArray();
 			protectionRequestProviders = self.Owner.PlayerActor.TraitsImplementing<IBotProtectionRequestProvider>().ToArray();
+			DropProviders(self);
 			unitRequesters = self.Owner.PlayerActor.TraitsImplementing<IBotRequestUnitProduction>().ToArray();
 			fogProviders = self.Owner.PlayerActor.TraitsImplementing<IBotFoggedEnemyProvider>().ToArray();
 			routeRouters = self.Owner.PlayerActor.TraitsImplementing<IBotRouteThreatRouter>().ToArray();
@@ -1883,6 +1881,7 @@ namespace OpenRA.Mods.CA.Traits
 			BeginEnemyScanPass();
 			try
 			{
+				DropVisit(bot);
 				// REPAIR-USE-01: heavily damaged squad members are sent to repair, one squad per tick.
 				RepairSquadPass();
 
@@ -2303,9 +2302,12 @@ namespace OpenRA.Mods.CA.Traits
 			return false;
 		}
 
-		internal Actor FindClosestEnemy(Actor sourceActor, WDist radius, SquadCA owner = null)
+		internal Actor FindClosestEnemy(Actor sourceActor, WDist radius, SquadCA owner = null, Actor excluded = null)
 		{
 			var candidates = VisibleEnemiesNear(sourceActor.CenterPosition, radius);
+			if (excluded != null)
+				candidates.Remove(excluded);
+
 			candidates = PreferSquadTargets(candidates, owner, TagsOf);
 			return candidates.ClosestToIgnoringPath(sourceActor);
 		}
@@ -2366,6 +2368,12 @@ namespace OpenRA.Mods.CA.Traits
 			// An eligible prediction outranks a standing request. A scoped guard in
 			// contact or on a live escort keeps its task unless the core is under attack.
 			var request = threat == null ? SelectGuardScopedRequest(scopedGuard) : null;
+#if CAMEO_DEV_LOGGING
+			var captureEscort = CaptureEscortDev.Active(Player, World.WorldTick);
+			var ownsCaptureRally = captureEscort != null && request is { } selected && selected.Episode == captureEscort.Episode;
+			captureEscort?.Select(World.WorldTick, ownsCaptureRally ? "selected" : threat.HasValue ? "home_threat"
+				: request.HasValue ? "other_request" : "not_selected", request?.Location ?? default);
+#endif
 
 			// TC-2b: an ally's broadcast defend request is a third channel, below own
 			// threat and own escort. Synthesised as a BotProtectionRequest so rally,
@@ -2574,6 +2582,16 @@ namespace OpenRA.Mods.CA.Traits
 				DutyMapClaim(ArmyDuty.OwnBaseDefend, DutyHold.NoSeq, false, u);
 			}
 
+#if CAMEO_DEV_LOGGING
+			if (ownsCaptureRally)
+			{
+				captureEscort.Draftable = draftable.Count;
+				captureEscort.Drafted = toDraft;
+				if (toDraft == 0 && protectSq?.IsValid != true)
+					captureEscort.Selection = "no_draftable_guard";
+			}
+#endif
+
 			// DEV only: one row per pass that took units, with the channel, its publisher and the value it carried (the claim rows say "protect_request" on every channel).
 			LedgerDraft(channel.ToString(), threat, request, allyDefendAnswer == null ? null : CoalitionFold.ParticipantKey(allyDefendAnswer),
 				allyAssistAssignment == null ? null : allyAssistAssignment.RequesterId ?? "#" + allyAssistAssignment.RequesterClientIndex, protectSq.Units.Count, draftable.Take(toDraft));
@@ -2589,6 +2607,8 @@ namespace OpenRA.Mods.CA.Traits
 					ClearGuardReleaseScope();
 			}
 
+			yardEscortReceipt = channel == PrepositionChannelCA.Request && request is { } yardOrder
+				&& yardOrder.Episode.ProviderId == YardEscortChannel.Provider ? request : null;
 			protectionRally = rally;
 
 			// Threat path: hold for the attack's ETA plus grace. Request path: the
@@ -2914,6 +2934,8 @@ namespace OpenRA.Mods.CA.Traits
 					DutyMapToPool(u);
 					if (farFromHome != null && (long)(u.Actor.CenterPosition - homePos).HorizontalLengthSquared > homeRadiusSquared)
 						farFromHome.Add(u);
+					else
+						AttackNetNoteRelease(World.WorldTick);
 				}
 			}
 
@@ -2924,6 +2946,7 @@ namespace OpenRA.Mods.CA.Traits
 			protectSq.ProtectAnchor = null;
 			protectSq.ProtectAnchorIsField = false;
 			ClearGuardReleaseScope();
+			AttackNetGatherRelease(protectSq);
 			protectionRally = null;
 			protectionHoldUntilTick = -1;
 			protectionQuietSinceTick = -1;
@@ -4167,6 +4190,7 @@ namespace OpenRA.Mods.CA.Traits
 			var threshold = RetreatRatioPct(enemies);
 #if CAMEO_DEV_LOGGING
 			JoinRecorder?.Loss(squad, ratio, threshold);
+			RushFleeGateNote(squad, ratio, threshold);
 #endif
 			return ratio * 100 < threshold;
 		}
@@ -4311,6 +4335,7 @@ namespace OpenRA.Mods.CA.Traits
 			var leases = BotUnitLeases.Of(Player);
 			var newUnits = World.ActorsHavingTrait<IPositionable>()
 				.Where(a => a.Owner == Player &&
+					!DropReserved(a) &&
 					!Info.ExcludeFromSquadsTypes.Contains(a.Info.Name) &&
 					!activeUnits.Contains(a) && a.IsInWorld && !FireUnitsOwn(a) &&
 					!BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner));
@@ -4364,7 +4389,7 @@ namespace OpenRA.Mods.CA.Traits
 						newNavalSquad.Units.Add(new UnitWposWrapper(a));
 					}
 				}
-				else if (IsAirUnit(a))
+				else if (IsAirUnit(a) && !(dropBuyer?.AirDropOn == true && dropBuyer.DropTypes.ContainsKey(a.Info.Name) && Info.SupportUnitTypes.Contains(a.Info.Name)))
 				{
 					// CA-5 (12.8): with the doctrine split on, fighter/gunship/bomber
 					// members form role squads; unroled air keeps generic Air squads.
@@ -5063,6 +5088,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			RespondToAssetAttack(self, e);
 			NoteTerrainHurt(self, e);
+			AttackNetNoteHit(self, e);
 
 			// REPAIR-USE-01: a hit releases every unit the repair queue holds, harvesters too and with squad fire off as well.
 			// A repair is a negative damage event and is not a hit; nor is terrain, own or allied damage. A unit whose health falls still leaves (RepairDispatch.Judge).
@@ -5083,6 +5109,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (!IsPreferredEnemyUnit(e.Attacker))
 				return;
 
+			// GUARD-FAR-ASSET-01: a garrisoned civilian house never calls the pool, the guard or the team alarm.
+			if (AttackNetNoCall(self))
+				return;
+
 			// Protected priority assets, MCVs, harvesters and buildings
 			// TODO: Use *CommonNames, instead of hard-coding trait(info)s.
 			if (FirePriorityAsset(self))
@@ -5092,6 +5122,7 @@ namespace OpenRA.Mods.CA.Traits
 					foreach (var n in notifyPositionsUpdated)
 						n.UpdatedDefenseCenter(centre);
 
+				defendBuildingHit = self.Owner == Player && e.Damage is { Value: > 0 } && self.Info.HasTraitInfo<BuildingInfo>();
 				protectOwnVictim = self;
 				ProtectOwn(e.Attacker);
 
@@ -5500,6 +5531,7 @@ namespace OpenRA.Mods.CA.Traits
 
 		void INotifyActorDisposing.Disposing(Actor self)
 		{
+			ForgetLanding();
 			DiagnosticComplete();
 			constructionYardBuildings.Dispose();
 		}

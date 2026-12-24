@@ -24,7 +24,7 @@ namespace OpenRA.Mods.CA.Traits
 			baseBuilder.LostCellLinkOn && !baseBuilder.Info.DefenseTypes.Contains(actor.Name)
 			&& !baseBuilder.IsRepairDepot(actor) && !IsRefineryItem(actor.Name)
 			&& !actor.HasTraitInfo<AttackBaseInfo>() && !actor.HasTraitInfo<PlugInfo>()
-			&& actor.HasTraitInfo<GivesBuildableAreaInfo>() && actor.HasTraitInfo<RequiresBuildableAreaInfo>()
+			&& ExtendsArea(actor) && actor.HasTraitInfo<RequiresBuildableAreaInfo>()
 			&& !baseBuilder.IsFragileType(actor.Name);
 	}
 

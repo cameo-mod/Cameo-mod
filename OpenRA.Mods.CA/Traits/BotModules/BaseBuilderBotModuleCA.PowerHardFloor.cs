@@ -61,8 +61,7 @@ namespace OpenRA.Mods.CA.Traits
 
 				RefreshHardFloorCensus();
 				return hardFloorProjectionKnown && hardFloorReservedDrain <= long.MaxValue - hardFloorDemand
-					&& PowerArbiter.HardFloorAtOrBelow(hardFloorSupply, hardFloorDemand + hardFloorReservedDrain,
-						powerTargetFactorPermille, powerTargetMargin);
+					&& OpeningPowerMargin01AtOrBelow(hardFloorSupply, hardFloorDemand + hardFloorReservedDrain);
 			}
 		}
 
@@ -117,7 +116,14 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					var power = PowerArbiter.PowerChange(queued.ActorInfo);
 					hardFloorProjectionKnown &= TryAccumulate(ref hardFloorDemand, power.Demand);
-					if (progressing)
+					// An actual unpaused pay-as-you-go power head can wait for income.
+					// Do not credit a plant hidden behind a stalled head or an expired
+					// unplaceable READY item.
+					var paygoPowerHead = PowerBeforeDrain01AOn && head != null && PowerBeforeDrain01A.CreditProgressivePowerHead(
+						true, ReferenceEquals(queued, head), queue.Enabled, head.Paused, head.Done,
+						!queue.Info.PayUpFront && (!head.ActorInfo.HasTraitInfo<InstantlyPlacedInfo>()
+							|| queue.Actor.Info.HasTraitInfo<BuilderUnitInfo>()), power.Supply, power.Demand);
+					if (progressing || paygoPowerHead)
 						hardFloorProjectionKnown &= TryAccumulate(ref hardFloorSupply, power.Supply);
 
 					hardFloorRefineryQueued |= Info.RefineryTypes.Contains(queued.Item);
@@ -215,23 +221,23 @@ namespace OpenRA.Mods.CA.Traits
 					continue;
 
 				var power = PowerArbiter.PowerChange(offer.Item);
-				if (PowerArbiter.HardFloorImproves(supply, demand, power.Supply, power.Demand,
-					powerTargetFactorPermille, powerTargetMargin, allowAtTarget: true))
+				if (OpeningPowerMargin01Improves(supply, demand, power.Supply, power.Demand,
+					offer.Item.Name, allowAtTarget: true))
 					best = (offer.Item, offer.Cost);
 			}
 
 			return best.Item;
 		}
 
-		bool HardFloorFits((long Supply, long Demand) power) =>
+		bool HardFloorFits((long Supply, long Demand) power, string candidateName = null) =>
 			hardFloorProjectionKnown && hardFloorReservedDrain <= long.MaxValue - hardFloorDemand
-			&& PowerArbiter.HardFloorAdmits(hardFloorSupply, hardFloorDemand + hardFloorReservedDrain,
-				power.Supply, power.Demand, powerTargetFactorPermille, powerTargetMargin);
+			&& OpeningPowerMargin01Admits(hardFloorSupply, hardFloorDemand + hardFloorReservedDrain,
+				power.Supply, power.Demand, candidateName);
 
-		bool HardFloorImproves((long Supply, long Demand) power) =>
+		bool HardFloorImproves((long Supply, long Demand) power, string candidateName = null) =>
 			hardFloorProjectionKnown && hardFloorReservedDrain <= long.MaxValue - hardFloorDemand
-			&& PowerArbiter.HardFloorImproves(hardFloorSupply, hardFloorDemand + hardFloorReservedDrain,
-				power.Supply, power.Demand, powerTargetFactorPermille, powerTargetMargin, allowAtTarget: true);
+			&& OpeningPowerMargin01Improves(hardFloorSupply, hardFloorDemand + hardFloorReservedDrain,
+				power.Supply, power.Demand, candidateName, allowAtTarget: true);
 
 		bool HardFloorHasAffordablePlant()
 		{
@@ -239,7 +245,7 @@ namespace OpenRA.Mods.CA.Traits
 				return true;
 
 			foreach (var offer in hardFloorMixedPlants)
-				if (!hardFloorOrders.Contains(offer.Queue) && HardFloorImproves(PowerArbiter.PowerChange(offer.Item)))
+				if (!hardFloorOrders.Contains(offer.Queue) && HardFloorImproves(PowerArbiter.PowerChange(offer.Item), offer.Item.Name))
 					return true;
 
 			return false;
@@ -260,7 +266,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (!HardFloorNeedsPower || !Info.RefineryTypes.Contains(item.Name))
 				return false;
 
-			return !HardFloorFits(PowerArbiter.PowerChange(item)) && HardFloorCanDeferForRefinery(queue, item);
+			return !HardFloorFits(PowerArbiter.PowerChange(item), item.Name) && HardFloorCanDeferForRefinery(queue, item);
 		}
 
 		internal bool HardFloorAllows(ProductionQueue queue, ActorInfo item, bool allowRefineryRecovery = true)
@@ -280,7 +286,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (power.Demand == 0 && !refinery)
 				return true;
 
-			if (HardFloorFits(power) || ReferenceEquals(HardFloorPlant(queue), item))
+			if (HardFloorFits(power, item.Name) || ReferenceEquals(HardFloorPlant(queue), item))
 				return true;
 
 			return hardFloorProjectionKnown && refinery && allowRefineryRecovery && HardFloorCanDeferForRefinery(queue, item);
@@ -302,7 +308,7 @@ namespace OpenRA.Mods.CA.Traits
 				&& TryAccumulate(ref supply, use.Supply)
 				&& TryAccumulate(ref demand, hardFloorReservedDrain)
 				&& TryAccumulate(ref demand, use.Demand)
-				&& !PowerArbiter.HardFloorAdmits(supply, demand, 0, 0, powerTargetFactorPermille, powerTargetMargin);
+				&& !OpeningPowerMargin01Admits(supply, demand, 0, 0, load.Name);
 		}
 
 		internal bool PowerAllowsPick(ProductionQueue queue, ActorInfo item, ActorInfo load)
@@ -317,7 +323,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			var plant = PowerArbiter.PowerChange(item);
 			return plant.Supply > plant.Demand
-				&& PowerArbiter.HardFloorImproves(supply, demand, plant.Supply, plant.Demand, powerTargetFactorPermille, powerTargetMargin);
+				&& OpeningPowerMargin01Improves(supply, demand, plant.Supply, plant.Demand, item.Name);
 		}
 
 		// Crawl publishes a want independently of the queue that will serve it.
@@ -329,7 +335,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			RefreshHardFloorCensus();
 			var power = PowerArbiter.PowerChange(item);
-			return power.Supply > power.Demand ? PowerPlantFitsTarget(item) : HardFloorFits(power);
+			return power.Supply > power.Demand ? PowerPlantFitsTarget(item) : HardFloorFits(power, item.Name);
 		}
 
 		internal void HardFloorNoteOrder(ProductionQueue queue, ActorInfo item)
@@ -343,7 +349,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (power.Supply > 0 && learnPower?.Active == true)
 				learnPower.Cancel(world.WorldTick);
 #endif
-			var deferredRefinery = Info.RefineryTypes.Contains(item.Name) && !HardFloorFits(power);
+			OpeningPowerMargin01NoteStarted(item.Name);
+			var deferredRefinery = Info.RefineryTypes.Contains(item.Name) && !HardFloorFits(power, item.Name);
 			hardFloorOrders.Add(queue);
 			hardFloorPlantIssued |= power.Supply > power.Demand;
 			hardFloorProjectionKnown &= TryAccumulate(ref hardFloorReservedDrain, power.Demand);
@@ -372,7 +379,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			foreach (var refinery in queue.AllItems())
 				if (Info.RefineryTypes.Contains(refinery.Name) && queue.CanBuild(refinery)
-					&& (HardFloorFits(PowerArbiter.PowerChange(refinery)) || HardFloorCanDeferForRefinery(queue, refinery))
+					&& (HardFloorFits(PowerArbiter.PowerChange(refinery), refinery.Name) || HardFloorCanDeferForRefinery(queue, refinery))
 					&& ProductionCost(queue, refinery) <= CashLedger.Bank(playerResources))
 					return false;
 
@@ -402,13 +409,14 @@ namespace OpenRA.Mods.CA.Traits
 			known &= TryAccumulate(ref demand, hardFloorReservedDrain) && TryAccumulate(ref demand, use.Demand);
 			if (load == null && next.Supply <= next.Demand)
 				known &= TryAccumulate(ref demand, next.Demand);
-			var target = known ? PowerArbiter.HardFloorTarget(demand, powerTargetFactorPermille, powerTargetMargin) : -1;
+			var target = known ? OpeningPowerMargin01Target(demand) : -1;
+			var margin = OpeningPowerMargin01Active ? 0 : Math.Max(PowerArbiter.HardFloorMargin, powerTargetMargin);
 			var reason = !active ? "off" : !known ? "unknown" : !admitted ? "veto" : load != null ? "load_gap"
 				: next.Supply > next.Demand ? "target_gap" : "consumer";
 			Log.Write("debug", $"AI ({player.ClientIndex}): power_pick tick={world.WorldTick} queue={queue.Info.Type} producer={queue.Actor.ActorID} "
 				+ $"stage={stage} candidate={candidate} item={item.Name} reason={reason} live_supply={PlayerPower?.PowerProvided} live_drain={PlayerPower?.PowerDrained} admitted={admitted} "
 				+ $"supply={hardFloorSupply} demand={hardFloorDemand} reserved={hardFloorReservedDrain} load_supply={use.Supply} load_drain={use.Demand} "
-				+ $"target={target} factor={Math.Max(PowerArbiter.HardFloorFactorPermille, powerTargetFactorPermille)} margin={Math.Max(PowerArbiter.HardFloorMargin, powerTargetMargin)} item_supply={next.Supply} item_drain={next.Demand}");
+				+ $"target={target} factor={Math.Max(PowerArbiter.HardFloorFactorPermille, powerTargetFactorPermille)} margin={margin} item_supply={next.Supply} item_drain={next.Demand}");
 		}
 #endif
 

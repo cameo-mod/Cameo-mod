@@ -125,7 +125,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (waiver == null)
 				return verdict;
 
-			upgradeArmyFloorWaivers[name] = waiver;
+			upgradeArmyFloorWaivers.TryAdd(name, waiver); // a reason the army-behind leg noted in this visit stays
 			return UpgradeGateCA.Verdict(cost, upgradeGatePaidInFlight, false, false, 0, 0, upgradeGateAffordable);
 		}
 

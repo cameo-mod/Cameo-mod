@@ -9,6 +9,9 @@
  */
 #endregion
 
+using System;
+using System.IO;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using OpenRA.Mods.CA;
 using OpenRA.Mods.CA.Traits;
@@ -34,6 +37,51 @@ namespace OpenRA.Mods.Cameo.Test
 
 		[Test]
 		public void NoAdvisorMeansNoGap() => Assert.That(BuildingGapRule.Resolve(null, false), Is.EqualTo(0));
+
+		[TestCase(0, 500, 20, 8)]
+		[TestCase(1, 1000, 20, 4)]
+		[TestCase(1, 1500, 20, 4)]
+		[TestCase(1, 500, 3, 3)]
+		[TestCase(1, 500, 0, 0)]
+		[TestCase(2, 500, 20, 16)]
+		[TestCase(2, 1000, 20, 8)]
+		[TestCase(2, 500, 12, 12)]
+		public void ValueAreaCapUsesStandingRefineriesAskingPriceAndOreCells(int refineries, int price, int oreCells, int expected)
+		{
+			Assert.That(HarvesterFieldCap.ByValue(4000, refineries, price, oreCells), Is.EqualTo(expected));
+		}
+
+		static string HarvesterModule() => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source",
+			"mods", "CA", "Traits", "BotModules", "HarvesterBotModuleCA.cs")).Replace("\r\n", "\n");
+
+		[Test]
+		public void FullFieldsStillOfferReachableOreInLoadOrder()
+		{
+			Assert.That(HarvesterFieldCap.Load(5, true), Is.EqualTo(4));
+			Assert.That(HarvesterFieldCap.Load(5, false), Is.EqualTo(5));
+
+			var module = HarvesterModule();
+			Assert.That(module, Does.Contain("valueFallback = loads;"));
+			Assert.That(module, Does.Contain("if (path.Count == 0 && valueFallback != null)"));
+			Assert.That(module, Does.Contain("cells.GroupBy(cell => valueFallback[cell]).OrderBy(group => group.Key)"));
+			Assert.That(module, Does.Contain("FindResourcePath(actor.Location, group)"));
+			Assert.That(module, Does.Contain("var preferred = HarvSafeOn ? HarvSafeTargets(reachable) : reachable;\n\t\t\t\tpath = FindLeastFilled(preferred);"));
+			Assert.That(module, Does.Not.Contain("FindLeastFilled(reachable.Except(preferred))"), "an empty safety result must keep the rebuy hold");
+		}
+
+		[Test]
+		public void FailedPathCannotSpendAnAssignedWorker()
+		{
+			var module = HarvesterModule();
+			var first = module.IndexOf("var assigned = 0;", StringComparison.Ordinal);
+			var last = module.IndexOf("harvesters.RemoveAll(usedHarvs.Contains);", first, StringComparison.Ordinal);
+			var loop = module[first..last];
+
+			Assert.That(loop, Does.Contain("harvCount + assigned >= HarvesterFieldCap.ByValue"));
+			Assert.That(loop, Does.Contain("if (needHarvs > 1)\n\t\t\t\t\t\t\t\t\tneedHarvs = 1;"));
+			Assert.That(Regex.Matches(loop, @"bot\.QueueOrder\(new Order\(""Harvest"".*\n\s*assigned\+\+;").Count, Is.EqualTo(2));
+			Assert.That(Regex.Matches(loop, @"assigned\+\+;").Count, Is.EqualTo(2));
+		}
 
 		[Test]
 		public void FieldCapZeroIsUnlimited()

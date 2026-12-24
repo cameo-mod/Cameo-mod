@@ -46,6 +46,9 @@ namespace OpenRA.Mods.Cameo.Traits
 		// which is true for any player with a decided WinState, so every bot seat of a decided game used to be skipped.
 		readonly List<int> botSeats = new List<int>();
 
+		// LEARN-LOAD-RECORD-01: the end record's load_seq, readable once WorldLoaded has run. null = this writer records nothing in this game.
+		internal long? LoadSeq => active ? (long?)seq : null;
+
 		public LearnAllExposureWriterDev(LearnAllExposureWriterDevInfo info)
 		{
 			this.info = info;

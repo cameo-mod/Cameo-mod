@@ -64,6 +64,7 @@ namespace OpenRA.Mods.CA.Traits
 		void HarvReturnDestination(Actor self, CPos cell, string source)
 		{
 #if CAMEO_DEV_LOGGING
+			NoteDeliveryReroute(self);
 			if (decisionHub?.Decisions.Enabled != true || !HarvSafeReturnAOn)
 				return;
 

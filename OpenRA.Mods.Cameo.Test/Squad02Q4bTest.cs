@@ -110,7 +110,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(pick, Is.EqualTo(new[] { 19, 18 }), "two nearest units of twenty (1000 needs 2 x 700), not the whole pool");
 
 			var team = RepoFile(Bots + "SquadManagerBotModuleCA.V07Defend.cs");
-			Assert.That(team, Does.Contain("var need = DefendArbiterCA.AllyPoolNeed(alarm.AttackValue, Info.ArbiterDefendMarginPercent, teamLeadAliveSeats - 1);"));
+			Assert.That(team, Does.Contain("var need = DefendArbiterCA.AllyPoolNeed(alarm.AttackValue, DefendMargin(), teamLeadAliveSeats - 1);"));
 			Assert.That(team, Does.Contain("draftable = pick.Select(i => draftable[i]).ToList();"));
 			var draft = Between(team, "var draftable = unitsHangingAroundTheBase", "if (draftable.Count > 0)");
 			Assert.That(draft, Does.Contain("if (arbiter)"), "off = the whole pool, as before");
@@ -156,7 +156,7 @@ namespace OpenRA.Mods.Cameo.Test
 		[Test]
 		public void TheBlindDraftReadsOnlyWhatTheBotSeesAndTheP0TestCountsThePoolOnce()
 		{
-			var own = Between(RepoFile(Bots + "SquadManagerBotModuleCA.Pipeline02.cs"), "void ArbiterProtectOwn(", "#if CAMEO_DEV_LOGGING");
+			var own = Between(RepoFile(Bots + "SquadManagerBotModuleCA.Pipeline02.cs"), "void ArbiterProtectOwn(", "// ---- Q4: the one launcher");
 			Assert.That(own, Does.Contain("var at = protectTarget != null && protectTarget.IsInWorld ? protectTarget.CenterPosition"));
 			Assert.That(own, Does.Not.Contain("attacker.CenterPosition"), "a hidden attacker's position is never read");
 			Assert.That(own, Does.Contain("attack = UnitValue(protectTarget);"));

@@ -685,7 +685,8 @@ namespace OpenRA.Mods.CA.Traits
 				law.CrawlLinkNoAdvance();
 		}
 
-		internal bool RanksCrawl(string item) => PlaceAnywhere02On && !baseBuilder.IsFragileType(item)
+		internal bool RanksCrawl(string item) => PlaceAnywhere02On && !baseBuilder.IsFragileType(item) && !baseBuilder.ManagedBunkerType(item)
+			&& (!baseBuilder.CreepCrawlOn || !world.Map.Rules.Actors.TryGetValue(item, out var a) || !CreepLinkCA.NeedsCreep(a) || ExtendsArea(a))
 			&& baseBuilder.RefineryLawProvider()?.CrawlAdvanceOnly == true;
 
 		int CrawlGrant() => PlaceAnywhereCA.ResolveCellBudget(CrawlKnobs());

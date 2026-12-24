@@ -106,20 +106,29 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void PaidFragileWithNoRearCellFallsBackToAPlacementAndIsNotCancelled()
+		public void PaidFragileUsesALegalCellAndCancelsOnlyAfterExhaustion()
 		{
-			// S23 item 6 pin (fallback): when the preferred zone has no cell, the bounded PlaceAnywhere search runs and a
-			// found cell is placed (location = anywhere.Cell) before any cancel path. The block is not gated on the fragile type.
+			// The cold or revalidated hot cell wins. A partial search and the hot-cell wait cannot cancel the item.
 			var manager = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "source",
 				"mods/CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.cs")).Replace("\r\n", "\n");
-			var gate = manager.IndexOf("if (location == null && PlaceAnywhereOn && !refineryDefers && plugInfo == null)", StringComparison.Ordinal);
+			var gate = manager.IndexOf("if (location == null && (PlaceAnywhereOn || FragileRearHandles(currentBuilding)) && !refineryDefers && plugInfo == null)", StringComparison.Ordinal);
 			Assert.That(gate, Is.GreaterThan(0), "the PlaceAnywhere fallback gate exists");
 			// The fallback block ends where PLACE-ANYWHERE-GAP-01's verdict test begins (it used to be the next `if (location == null)`; PROTOSS-STALL-FIX-01 and the gap verdict now sit between).
 			var end = manager.IndexOf("if (preferredIncomplete && location == null && !PlaceGapVerdictIsFinal)", gate + 1, StringComparison.Ordinal);
 			var block = manager.Substring(gate, end - gate);
 			Assert.That(block, Does.Contain("PlaceAnywhereSearch(currentBuilding"));
 			Assert.That(block, Does.Contain("location = anywhere.Cell;"));
-			Assert.That(block, Does.Not.Contain("Cancel").And.Not.Contain("Fragile"));
+			var found = block.IndexOf("if (anywhere.Cell != null)", StringComparison.Ordinal);
+			var stillSearching = block.IndexOf("else if (!anywhere.Complete)", StringComparison.Ordinal);
+			var holding = block.IndexOf("if (FragileRearHolding(currentBuilding))", StringComparison.Ordinal);
+			var cancel = block.IndexOf("CancelFragileRear(bot, queue, currentBuilding);", StringComparison.Ordinal);
+			Assert.That(found, Is.GreaterThanOrEqualTo(0));
+			Assert.That(stillSearching, Is.GreaterThan(found));
+			Assert.That(holding, Is.GreaterThan(stillSearching));
+			Assert.That(cancel, Is.GreaterThan(holding));
+			Assert.That(block.Substring(found, stillSearching - found), Does.Not.Contain("Cancel"));
+			Assert.That(block.Substring(stillSearching, holding - stillSearching), Does.Contain("return false;").And.Not.Contain("Cancel"));
+			Assert.That(block, Does.Contain("else\n\t\t\t\t\t\t\tCancelFragileRear(bot, queue, currentBuilding);"));
 		}
 
 		[Test]

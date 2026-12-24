@@ -26,7 +26,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		// ENG-DROP-SPLIT-01: where a drop visit's time goes. One part is open at a time, so the parts add up to the drop time; time in no named part is "rest".
 		// The searches are the path finder's own count (MoveSearchMetrics). It is open from the first provider call of a visit to the end of that visit and
-		// leaves one move_search row with activity=0 in sim_agg.log. Only the drop visit runs this: the same provider calls from the capture part do nothing here.
+		// leaves one move_search row with activity=0 in sim_agg.log. The capture hand-off can open a separate synchronous scope after the drop visit.
 		enum DropPart { Rest, Recheck, Scan, Filter, Area, Plan, Ready, Commit }
 		const int DropParts = 8;
 		static readonly string[] DropPartNames = ["rest", "recheck", "scan", "filter", "area", "plan", "ready", "commit"];
@@ -85,7 +85,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			return false;
 		}
 
-		void EndDropSplit()
+		static long CaptureClock() => OpenRA.Mods.CA.DevCheckClock.Now();
+
+		void CloseDropSplit()
 		{
 			DropMark(DropPart.Rest);
 			dropSplitOn = false;
@@ -94,7 +96,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				OpenRA.Support.MoveSearchMetrics.End();
 				dropSearchesOpen = false;
 			}
+		}
 
+		void EndDropSplit()
+		{
+			CloseDropSplit();
 			var ticks = 0L;
 			foreach (var part in dropPartTicks)
 				ticks += part;

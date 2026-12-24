@@ -196,5 +196,76 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.Power.cs"), Does.Contain("PowerAssessment.ImmediateExcess"));
 			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.Power.cs"), Does.Contain("PowerAssessment.ImmediateShortage(minimumExcessPower)"));
 		}
+
+		[Test]
+		public void OpeningMarginDropsAdditiveReserveAndCountsTheNextOpeningBuilding()
+		{
+			// The g06/g13 Ordos openings both asked for windtrap #2 while barracks #1 was next.
+			Assert.That(PowerArbiter.HardFloorAtOrBelow(100, 0, 1200, 200), Is.True, "the old +200 floor asks for another plant");
+			Assert.That(PowerArbiter.HardFloorAtOrBelow(100, 0, 1200, 0, 0), Is.False, "opening with a zero-drain barracks does not");
+			Assert.That(PowerArbiter.HardFloorTarget(25, 1200, 0, 0), Is.EqualTo(30), "a 25-unit next-building drain is included at 1.2x");
+		}
+
+		[Test]
+		public void OpeningMarginIsGenericOnlyAndDefaultsOff()
+		{
+			var ai = MiniYaml.FromString(Source("packaging/ai.yaml"), "ai");
+			var player = ai.Single(n => n.Key == "Player").Value.Nodes;
+			string Field(string key, string field) => FieldOrNull(player.Single(n => n.Key == key), field);
+			Assert.That(Field("BaseBuilderBotModuleCA@generic", "OpeningPowerMargin01"), Is.EqualTo("true"));
+			Assert.That(Field("BaseBuilderBotModuleCA@classic", "OpeningPowerMargin01"), Is.Null);
+			Assert.That(new BaseBuilderBotModuleCAInfo().OpeningPowerMargin01, Is.False);
+			Assert.That(AblationIds.OpeningPowerMargin01, Is.EqualTo("opening_power_margin_01"));
+			Assert.That(AblationSpec.RegistryIds(), Does.Contain(AblationIds.OpeningPowerMargin01));
+		}
+
+		[Test]
+		public void OpeningMarginPausesForCoverButEndsAtTheYardOrTickLimit()
+		{
+			const int limit = 20000;
+			var ended = BaseBuilderBotModuleCA.OpeningPowerMargin01StageEnded(limit - 1, limit, 1);
+			Assert.That(ended, Is.False, "a cover request alone must leave the opening resumable");
+			Assert.That(BaseBuilderBotModuleCA.OpeningPowerMargin01TargetForState(25, 1200, 200, false), Is.EqualTo(225));
+			Assert.That(BaseBuilderBotModuleCA.OpeningPowerMargin01TargetForState(25, 1200, 200, !ended), Is.EqualTo(30));
+			Assert.That(BaseBuilderBotModuleCA.OpeningPowerMargin01StageEnded(limit - 1, limit, 2), Is.True);
+			Assert.That(BaseBuilderBotModuleCA.OpeningPowerMargin01StageEnded(limit, limit, 1), Is.True);
+		}
+
+		[Test]
+		public void OpeningMarginFirstPlantShortcutRunsOnlyOnce()
+		{
+			Assert.That(BaseBuilderBotModuleCA.OpeningPowerMargin01MayBypassFirstPlant(true, false), Is.True);
+			Assert.That(BaseBuilderBotModuleCA.OpeningPowerMargin01MayBypassFirstPlant(true, true), Is.False);
+			Assert.That(BaseBuilderBotModuleCA.OpeningPowerMargin01MayBypassFirstPlant(false, false), Is.False);
+		}
+
+		[Test]
+		public void OpeningMarginFirstPlantStaysDueWhenNoOpeningStepIsLeft()
+		{
+			// Build 5 smoke B: only a yard stands (+100 power) and every step after Power needs the windtrap, so no step can be built.
+			var next = BaseFix01CA.NextRole(BaseFix01CA.StandardOrder(false), role => (false, role == OpeningRole.Power ? 1 : 0), (role, required) => false);
+			Assert.That(next, Is.EqualTo(OpeningRole.None));
+			Assert.That(PowerArbiter.HardFloorAtOrBelow(100, 0, 1200, 0, 0), Is.False, "the zero margin alone never asks for the plant");
+			Assert.That(BaseBuilderBotModuleCA.OpeningPowerMargin01FirstPlantDue(next, 0), Is.True, "no plant owned or queued: the first one stays allowed");
+			Assert.That(BaseBuilderBotModuleCA.OpeningPowerMargin01FirstPlantDue(next, 1), Is.False);
+
+			// The power step itself timed out (stuck) with nothing else to build: the same end.
+			next = BaseFix01CA.NextRole(BaseFix01CA.StandardOrder(false), role => (role == OpeningRole.Power, 0), (role, required) => true);
+			Assert.That(next, Is.EqualTo(OpeningRole.None));
+			Assert.That(BaseBuilderBotModuleCA.OpeningPowerMargin01FirstPlantDue(next, 0), Is.True);
+
+			Assert.That(BaseBuilderBotModuleCA.OpeningPowerMargin01FirstPlantDue(OpeningRole.Power, 0), Is.True);
+			Assert.That(BaseBuilderBotModuleCA.OpeningPowerMargin01FirstPlantDue(OpeningRole.Power, 1), Is.False);
+			Assert.That(BaseBuilderBotModuleCA.OpeningPowerMargin01FirstPlantDue(OpeningRole.Barracks, 0), Is.False);
+			Assert.That(Source(Dir + "BaseBuilderQueueManagerCA.Pipeline01.cs"),
+				Does.Contain("OpeningPowerMargin01SetContext(null, 0, BaseBuilderBotModuleCA.OpeningPowerMargin01FirstPlantDue(next, plants))"));
+		}
+
+		[Test]
+		public void OpeningMarginReturnsToTheNormalReserveAfterTheFirstFactory()
+		{
+			Assert.That(BaseBuilderBotModuleCA.OpeningPowerMargin01TargetForState(25, 1200, 200, false), Is.EqualTo(225));
+			Assert.That(BaseBuilderBotModuleCA.OpeningPowerMargin01TargetForState(25, 1200, 200, true), Is.EqualTo(30));
+		}
 	}
 }

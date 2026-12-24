@@ -30,13 +30,18 @@ namespace OpenRA.Mods.Cameo.Test
 		{
 			"BaseBuilderQueueEvalCA.NearBaseCells",
 			"BaseBuilderQueueEvalCA.PartitionNearFirst",
+			"BaseBuilderQueueManagerCA.BuildAdvisorLegalCells",
 			"ClaimDistanceMemo.Measure",
 			"ExpansionPlannerBotModule.ClaimOrderCore",
 			"ExpansionPlannerBotModule.FrontierTouchesRefineryZone",
 			"ExpansionPlannerBotModule.OpenRA.Mods.CA.Traits.IBotExpansionTargetProvider.RefineryResourceGap",
+			"ExpansionPlannerBotModule.ResourceFields",
 			"ExpansionTelemetry.Capture",
 			"NearDistance..ctor",
+			"SpacingAdvisorBotModule.OpenRA.Mods.CA.Traits.IBotPlacementAdvisor.ChooseCell",
+			"TacticalFlood.AccessBeyond",
 			"TeamResourceBoard.Summarize",
+			"UnitBuilderBotModuleCA.ApplyLearnedRollKnobs",
 		};
 
 		static bool IsMarked(MethodBase method) => (method.MethodImplementationFlags & MethodImplAttributes.AggressiveOptimization) != 0;

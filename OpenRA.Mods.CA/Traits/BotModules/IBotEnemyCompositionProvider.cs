@@ -21,5 +21,21 @@ namespace OpenRA.Mods.CA.Traits
 	public interface IBotEnemyCompositionProvider
 	{
 		bool TryGetEnemyComposition(out IReadOnlyDictionary<string, int> valueByActorType);
+
+		bool TryGetCounterMixObservation(int memoryTicks, out IReadOnlyDictionary<string, int> legacy,
+			out CounterMixObservation observation)
+		{
+			observation = null;
+			return TryGetEnemyComposition(out legacy);
+		}
+
+		// Default providers retain their existing answer. A consumer that needs fresh evidence treats unknown age as blind.
+		bool TryGetEnemyComposition(out IReadOnlyDictionary<string, int> valueByActorType,
+			out int oldestSeenTick, out int newestSeenTick, out int memoryTicks)
+		{
+			oldestSeenTick = newestSeenTick = -1;
+			memoryTicks = 0;
+			return TryGetEnemyComposition(out valueByActorType);
+		}
 	}
 }

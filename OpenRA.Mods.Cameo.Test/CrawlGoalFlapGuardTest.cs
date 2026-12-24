@@ -440,7 +440,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var dev = guard.IndexOf("#if CAMEO_DEV_LOGGING\n\t// N2", StringComparison.Ordinal);
 			Assert.That(dev, Is.GreaterThan(0));
 			Assert.That(guard.IndexOf("public partial class ExpansionPlannerBotModule : IBotLearnSignals", StringComparison.Ordinal), Is.GreaterThan(dev), "the release build compiles no signal");
-			Assert.That(guard, Does.Contain("into.Add(new LearnSignal(CrawlParityTeam.FloorKnob, CrawlParityHold.FloorSignal(parityFloorUp, parityFloorDown), (parityFloorUp, parityFloorDown)));"));
+			Assert.That(guard, Does.Contain("into.Add(new LearnSignal(CrawlParityTeam.FloorKnob, LearnRule.Balance(parityFloorUp, parityFloorDown, CrawlParityHold.MinSignalEvents), (parityFloorUp, parityFloorDown)));"));
 			Assert.That(Planner(), Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\t\t\tif (safetyParityRefused)\n\t\t\t\t\t\tNoteParityPauseBound(crawlPauseSince);\n#endif"));
 			Assert.That(Planner(), Does.Contain("#if CAMEO_DEV_LOGGING\n\t\t\t\tif (worst > 0)\n\t\t\t\t\tNoteParityCorridorLoss(tick);\n#endif"));
 		}

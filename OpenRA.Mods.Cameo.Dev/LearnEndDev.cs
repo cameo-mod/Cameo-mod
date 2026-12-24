@@ -25,7 +25,7 @@ namespace OpenRA.Mods.Cameo.Traits
 		readonly List<int> emitted = new();
 		readonly bool replay, saved, host;
 		readonly int cap;
-		readonly string uid, file, build;
+		readonly string uid, file, build, launch;
 		string generation, policy, snapshot, matches, exposure;
 		bool closed, complete, writeFault;
 		long faults;
@@ -45,6 +45,7 @@ namespace OpenRA.Mods.Cameo.Traits
 			uid = w.LobbyInfo.GlobalSettings.GameUid;
 			file = name;
 			build = Environment.GetEnvironmentVariable("CAMEO_LEARN_BUILD_SHA256");
+			launch = Environment.GetEnvironmentVariable("CAMEO_LEARN_LAUNCH_ID");
 			host = Game.IsHost;
 			replay = w.IsReplay;
 			saved = w.IsLoadingGameSave;
@@ -67,6 +68,8 @@ namespace OpenRA.Mods.Cameo.Traits
 
 			var end = new LearnEndDev(w, name);
 			w.AddFrameEndTask(end.Bind);
+			// LEARN-LOAD-RECORD-01: one level deeper than ObserveBasis, which Bind queues behind the map providers, so the basis has been read. End of world tick 1.
+			w.AddFrameEndTask(x => x.AddFrameEndTask(end.PublishLoad));
 			// World raises this after every IGameOver writer has finished, before disposal.
 			w.GameOver += () => end.Finish(w, false);
 			return end;
@@ -117,6 +120,47 @@ namespace OpenRA.Mods.Cameo.Traits
 				}
 			}
 			catch (Exception) { Fault(); }
+		}
+
+		// LEARN-LOAD-RECORD-01: what this process holds at the start, from the same sources as the end record, so the two can be compared. A missing value is null.
+		// Written at the end of the first world tick: the map providers build their vector there, so the naval basis does not exist any earlier.
+		void PublishLoad(World w)
+		{
+			try
+			{
+				var loadSeq = w.WorldActor.TraitOrDefault<LearnAllExposureWriterDev>()?.LoadSeq;
+				var record = LearnProcessDev.LoadRecord(identity, launch, uid, SessionId, loadSeq, naval, build);
+				WriteRecord(Path.Combine(Platform.SupportDir, "Logs"), "learn_load_" + uid + ".json", record);
+			}
+			catch (Exception e)
+			{
+				Log.Write("debug", "LEARN-LOAD skipped " + uid + " " + e.GetType().Name);
+			}
+		}
+
+		void WriteRecord<T>(string root, string name, T record)
+		{
+			Directory.CreateDirectory(root);
+			var path = Path.Combine(root, name);
+			var temp = path + "." + SessionId + "." + order + ".tmp";
+			var created = false;
+			try
+			{
+				using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+				{
+					created = true;
+					JsonSerializer.Serialize(output, record);
+					output.Flush(true);
+				}
+
+				File.Move(temp, path);
+				created = false;
+			}
+			finally
+			{
+				if (created)
+					File.Delete(temp);
+			}
 		}
 
 		internal void Matches(string text) => matches = text;
@@ -249,27 +293,7 @@ namespace OpenRA.Mods.Cameo.Traits
 				exposure_rows = e.Rows, exposure_sha256 = e.Hash
 			};
 
-			Directory.CreateDirectory(root);
-			var path = Path.Combine(root, "learn_end_" + uid + ".json");
-			var temp = path + "." + SessionId + "." + order + ".tmp";
-			var created = false;
-			try
-			{
-				using (var output = new FileStream(temp, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-				{
-					created = true;
-					JsonSerializer.Serialize(output, record);
-					output.Flush(true);
-				}
-
-				File.Move(temp, path);
-				created = false;
-			}
-			finally
-			{
-				if (created)
-					File.Delete(temp);
-			}
+			WriteRecord(root, "learn_end_" + uid + ".json", record);
 		}
 	}
 }

@@ -33,6 +33,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Retire the owner cash-saving vetoes. Preserve upfront payment and non-cash admission rules.")]
 		public readonly bool RemoveSavingCashHolds = false;
 
+		[Desc("SELL-BEFORE-LOSS-01: conservative observed-damage sale and shared sale safety gate. Default off.")]
+		public readonly bool SellBeforeLoss = false;
+
 #if CAMEO_DEV_LOGGING
 		[Desc("DEV-only partial queue reason receipts; default off.")]
 		public readonly bool QueueReasonMatrix = false;
@@ -59,14 +62,29 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Tells the AI what building types are considered power plants.")]
 		public readonly FrozenSet<string> PowerTypes = FrozenSet<string>.Empty;
 
+		[Desc("Allow a budgeted extra defence for an uncovered front objective.")]
+		public readonly bool DefenceCoverCap = false;
+
+		[Desc("Require crawl links to extend their own placement area. Use colony links on creep.")]
+		public readonly bool ZergCreepCrawl = false;
+
 		[Desc("Rank ordinary READY buildings by added area toward unserved fields. Limit stalled S5 relief.")]
 		public readonly bool BuildForward = false;
 
 		[Desc("Prefer a legal crawl cell not recently lost.")]
 		public readonly bool LostCellLink = false;
 
+		[Desc("Prefer the cheapest missing chain to the first armed defence among tech offers.")]
+		public readonly bool DefencePrereqFirst = false;
+
 		[Desc("POWER-OVERBUILD-01: prevents every base-builder path from ordering power beyond the projected supply target. Gated by SwitchCondition; row power_target_guard.")]
 		public readonly bool PowerTargetGuard = false;
+
+		[Desc("POWER-BEFORE-DRAIN-01A: hold zero-draw starts when the existing power floor needs a queueable plant. Requires PowerTargetGuard; gated by SwitchCondition.")]
+		public readonly bool PowerBeforeDrain01A = false;
+
+		[Desc("OPENING-POWER-MARGIN-01: during the standard opening, use the 1.2x demand target plus the next opening building drain without the additive reserve; default off.")]
+		public readonly bool OpeningPowerMargin01 = false;
 
 		[Desc("POWER-QUEUED-SVC-01: a queued plant counts toward the projected supply only while its queue can progress (enabled, with a live producer, head not on hold). Needs PowerTargetGuard; gated by SwitchCondition; row power_queued_svc_01. Off = every queued plant counts, as before.")]
 		public readonly bool PowerQueuedService = false;
@@ -462,6 +480,10 @@ namespace OpenRA.Mods.CA.Traits
 			"and the defences stay in the S10 fraction roll, which carries the same cap. Gated by SwitchCondition; row bb_extra_defence.")]
 		public readonly bool BbExtraDefence = false;
 
+		[Desc("DEFENCE-ON-SIGHT-01 (USER 12-23; row defence_on_sight_01): until the second refinery stands no ground defence starts from S4, S9 or S10, unless an armed enemy",
+			"was seen near or heading for a yard, or a base building was hit. Opens once per game. A turtle may start one before. Needs BbPipeline01. Off = as before.")]
+		public readonly bool DefenceOnSight = false;
+
 		[Desc("CAPTURE-TECH-01: stage S5 of the staged planner also offers another faction's power plant, silo or refinery (the player owns one of that category, none of the type)",
 			"when it provides a prerequisite the player lacks that gates another building type, so a captured construction yard unlocks its faction's tech. Needs BbPipeline01.",
 			"Off = S5 is unchanged. Gated by SwitchCondition; row cs_capture_unlock.")]
@@ -578,6 +600,10 @@ namespace OpenRA.Mods.CA.Traits
 			"radar / 2nd production hold ends for good (the old order runs). The outer Ref2FirstBoundTicks bound stays. Rides the Ref2First switch.")]
 		public readonly int Ref2StallTicks = 750;
 
+		[Desc("REF2-FIRST-01, row ref2_stand_clock: the stall clock counts only samples where refinery 1 stands AND ref2 could start now (due, no war-factory wait, a building queue that can build the refinery is empty).",
+			"The hold ends after Ref2StallTicks counted ticks. DueSince restarts once when refinery 1 stands; the outer Ref2FirstBoundTicks bound stays. Off = the consecutive startable clock.")]
+		public readonly bool Ref2StandClock = false;
+
 		[Desc("REF2-FIRST-HOLD-02 (REF2-LATE-01): while the bot has exactly one refinery, a claimable field and a bank below the refinery price, no other new building start is offered",
 			"(never held: refinery, power, defence, the first barracks or vehicle factory; TECH keeps its radar and RUSH its 2nd production exemption). A hold older than the learned ref2.hold_max_ticks lets one start through. Row ref2_hold_02.")]
 		public readonly bool Ref2Hold02 = false;
@@ -681,8 +707,17 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("PERF-BB-01 Lane C (row perf_bb_one_scan_per_tick): at most one PlaceAnywhere step per manager per tick, and none in a tick with a classic placement search of the same queue; a deferred item resumes on its next visit. Off = every failed placement search runs its PlaceAnywhere step in the same tick, as before.")]
 		public readonly bool OneScanPerTick = false;
 
+		[Desc("Resume pending crawl placement between manager visits.")]
+		public readonly bool ReadySearchPace = false;
+
 		[Desc("PLACE-ANYWHERE-02 (ChatGPT S10 review, row place_anywhere_02): the whole-area search of PLACE-ANYWHERE-01 covers the engine's own placement domain. A building with no RequiresBuildableArea is also searched over the whole map; with the lobby ally build option the allied buildable-area buildings in view are searched too; a pass that ended with no cell runs again (at most 3 times) when a provider appeared or left while it ran. Needs PlaceAnywhere. Gated by SwitchCondition. Off = PLACE-ANYWHERE-01 as it was.")]
 		public readonly bool PlaceAnywhereFullDomain = false;
+
+		[Desc("REFINERY-GAP-DEADLINE-01: after 75 ticks from the first released gap visit, place its best legal cell or hand to the bounded whole-area search; a complete no-site pass cancels immediately, and an unfinished pass ends at release age 250. Needs PlaceAnywhereFullDomain. Gated by SwitchCondition. Off = existing gap and placement path.")]
+		public readonly bool RefineryGapDeadline = false;
+
+		[Desc("Share the effective READY deadline between preferred and released refinery placement.")]
+		public readonly bool RefineryReadyClock = false;
 
 		[Desc("CRAWL-POWER-01: legacy episode cap. Under the hard floor a link request alone never authorizes surplus power.")]
 		public readonly bool CrawlPowerExempt = false;
@@ -722,6 +757,17 @@ namespace OpenRA.Mods.CA.Traits
 			"Off = the cycle keeps its place behind the one-off buildings and refineries.")]
 		public readonly bool ProdCap = false;
 
+		[Desc("RICH-BANK-BEFORE-TECH-01 (USER, build 4 game 4; row rich_bank_before_tech_01): the production buildings of RichBankProduction are also tried ahead of the tech turn, which runs before every stage. " +
+			"After two of them in a row the next free slot is the tech turn's. Needed power and the refineries that never yield stay first. Needs RichBankProduction. Off = the tech turn first.")]
+		public readonly bool RichBankBeforeTech = false;
+
+		[Desc("RICH-BANK-01 (row rich_bank_production_01): with the PROD-CAP-01 bank test met, a production building whose own unit queues are all busy starts ahead of a further refinery " +
+			"of a field that already has one, and an idle queue of another type does not stop it. One at a time. Needs ProdCap. Off = the order as before.")]
+		public readonly bool RichBankProduction = false;
+
+		[Desc("Restore a lost unit producer before discretionary building starts.")]
+		public readonly bool ProducerLostFirst = false;
+
 		[Desc("M8-CASHGATE-01 (USER 12-12, pay-as-you-go; row paygo_defence_queue): cash never closes the defence queue. Below the tier line S9 and S10 stay open, " +
 			"and a defence the mobile/static ratio would hold only for a low bank is admitted. Stage order and the essentials weights are unchanged. Off = today, bit for bit.")]
 		public readonly bool PaygoDefenceQueue = false;
@@ -759,6 +805,9 @@ namespace OpenRA.Mods.CA.Traits
 			"remembers: own anti-air value wanted = the learned share (aa.seen_air_gain_pct) of that value, counted in the cheapest buildable anti-air defence, at most 12. ",
 			"Past the doctrine hold only twice the AA-FIRST-01 number goes. Needs AaFirst. Caps, votes and feasibility are unchanged. Off = the fixed AA-FIRST-01 need.")]
 		public readonly bool AaSeenAir = false;
+
+		[Desc("AA-NEED-SEEN-01: at most one speculative dedicated anti-air defence per game, then starts require observed aircraft value.")]
+		public readonly bool AaNeedSeen01 = false;
 
 		[Desc("REF-LOSS-CANCEL-01 (USER 12-14; row ref_loss_cancel_01): with no refinery standing and none queued or ready, a living yard and a placeable refinery, the ",
 			"building queue cancels the building in production (one provable entry; never a refinery, defence or yard) so the refinery goes next, and that refinery skips ",
@@ -929,9 +978,18 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("REF-FIRST-SERVICE-01: an unserved reachable field takes the next refinery before a second refinery at a served field. Optional building starts have a learned allowance while below target.")]
 		public readonly bool RefFirstService01 = false;
 
+		[Desc("Hold post-opening tech for a bounded time behind an affordable first refinery and prevent duplicate tech orders in flight.")]
+		public readonly bool RefineryBeforeTech01 = false;
+
 		[Desc("REFINERY-FIRST-01, second part (row ref_flush_empty_01): the crawl target's flush scan runs on the law field nearest the target's centre (not on the list entry with the " +
 			"target's own index), and a verdict None of a field with no candidate at all is no proof: it reads Pending. Needs RefineryFirst. Gated by SwitchCondition. Off = build 3.")]
 		public readonly bool RefFlushEmpty01 = false;
+
+		[Desc("Give a reached field the bounded Ready refinery search before a served-field fallback, and wait for placement order receipt.")]
+		public readonly bool RefMiddleSite01 = false;
+
+		[Desc("Place fragile buildings on the safest legal ground, preferring defended home ground and preserving refinery sites.")]
+		public readonly bool FragileRearReal01 = false;
 
 		[Desc("REFINERY-FIRST-01, second part (row ref_one_order_01): a ready refinery has one placement order at a time; the order mark stays while the ordered cell is still legal, " +
 			"for at most the crawl hold's order limit. Needs RefineryFirst. Gated by SwitchCondition. Off = build 3 (the mark lapses after 24 ticks).")]
@@ -1530,7 +1588,7 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					ProjectedSupply = (int)Math.Min(int.MaxValue, hardFloorSupply),
 					ProjectedDemand = (int)Math.Min(int.MaxValue, demand),
-					TargetSupply = (int)Math.Min(int.MaxValue, PowerArbiter.HardFloorTarget(demand, powerTargetFactorPermille, powerTargetMargin))
+					TargetSupply = (int)Math.Min(int.MaxValue, OpeningPowerMargin01Target(demand))
 				};
 			}
 
@@ -1617,8 +1675,10 @@ namespace OpenRA.Mods.CA.Traits
 			if (HardFloorActive)
 			{
 				var power = PowerArbiter.PowerChange(plant);
+				if (OpeningPowerMargin01MayBypassFirstPlant(OpeningPowerMargin01FirstPlant && Info.PowerTypes.Contains(plant.Name), hardFloorPlantIssued))
+					return true;
 				return HardFloorWantsPlant && !hardFloorPlantIssued && power.Supply > power.Demand
-					&& HardFloorImproves(power);
+				&& HardFloorImproves(power, plant.Name);
 			}
 
 			long amount = 0;
@@ -1669,6 +1729,13 @@ namespace OpenRA.Mods.CA.Traits
 		BaseBuilderQueueManagerCA ref2Sampler; // the one building manager that evaluates the stall clock (the clock has this single writer)
 		bool ref2SamplerResolved;
 		public bool Ref2Finished;
+		AblationLatch ablateRef2StandClock; // ref2_stand_clock: off = the consecutive startable clock decides the stall release, as before
+		public bool Ref2StandClockArmed => Info.Ref2StandClock && Ref2StallArmed && !ablateRef2StandClock.Off(player, AblationIds.Ref2StandClock);
+		public bool Ref2StandSeen; // refinery 1 has stood once: DueSince restarted once (ref2_stand_clock)
+		public int Ref2StallCounted; // counted stall ticks (ref2_stand_clock): never reset, paused while a sample does not count
+		public int Ref2StallLastTick = -1;
+		public bool Ref2StallLastCounting;
+		public string Ref2StallVerdict = "";
 
 		// REF-TIER-01: one switch (Info.RefTierFloor), two rows. The target is recomputed every RefTier.RecomputeTicks ticks from the COMPLETED own radar providers and tech-centre buildings (the two indexes exist
 		// only while the switch is on in the yaml), so a lost tier drops it within that many ticks. Nothing here sells or cancels anything.
@@ -1788,16 +1855,27 @@ namespace OpenRA.Mods.CA.Traits
 		public CaptureUnlockMapsCA CaptureUnlockMaps;
 		public bool AntiRushSetArmed => Info.BbAntiRushSet && switchesActive && !ablateAntiRushSet.Off(player, AblationIds.BbAntiRushSet);
 		public bool ExtraDefenceArmed => Info.BbExtraDefence && switchesActive && !ablateExtraDefence.Off(player, AblationIds.BbExtraDefence);
+		public bool CoverCapOn => Info.DefenceCoverCap && switchesActive && DefenceCapArmed;
+		public bool CreepCrawlOn => Info.ZergCreepCrawl && switchesActive;
+		public bool ColonyAirOpen(string candidate) =>
+			builders.FirstOrDefault(b => b != null && Info.DefenseQueues.Contains(b.Category))?.ColonyAirOpen(candidate) == true;
+		internal ActorInfo WaitingCoverLoad;
+		internal uint WaitingCoverAsset;
+		internal int WaitingCoverTick;
+
 		public bool DefenceCapArmed => Info.DefenceCapBase >= 0 && switchesActive && !ablateDefenceCap.Off(player, AblationIds.Af2DefenceCap);
 		public bool NoSpaceBanArmed => Info.NoSpaceBan && switchesActive;
 		public bool LatchScopeArmed => Info.LatchScope && switchesActive;
+		internal bool DefencePrereqOn => Info.DefencePrereqFirst && switchesActive;
 		public bool PerfBbLaneBArmed => Info.PerfBbLaneB && switchesActive;
 
 		public bool PlaceAnywhereArmed => Info.PlaceAnywhere && switchesActive;
 		public bool PlaceGapArmed => Info.PlaceGap && switchesActive;
 		public bool PerfSweepMemoArmed => Info.PerfSweepMemo && switchesActive;
 		public bool OneScanPerTickArmed => Info.OneScanPerTick && switchesActive;
+		internal bool PaceOn => Info.ReadySearchPace && OneScanPerTickArmed && ReadyWatchdogArmed;
 		public bool PlaceAnywhereFullDomainArmed => Info.PlaceAnywhereFullDomain && switchesActive;
+		public bool RefineryGapDeadlineArmed => Info.RefineryGapDeadline && switchesActive;
 
 		// Legacy cap. A link identity and an elapsed timeout provide no exclusive reach proof.
 		// an episode is the run of calls in which the planner's wanted link stays the same non-null name. Inside an episode at most
@@ -1856,9 +1934,12 @@ namespace OpenRA.Mods.CA.Traits
 		public bool QueueBusyArmed => Info.QueueBusy && switchesActive;
 		public bool QueueBusyNeedRankArmed => Info.QueueBusyNeedRank && switchesActive;
 		public bool ProdCapArmed => Info.ProdCap && switchesActive;
+		public bool RichBankArmed => Info.RichBankProduction && switchesActive;
+		internal bool ProducerLostFirstArmed => Info.ProducerLostFirst && switchesActive;
 		public bool EconStateArmed => Info.EconState && switchesActive;
 		public bool EconHeadroomArmed => Info.EconHeadroom && switchesActive;
 		public bool EconGrowthKeepOpenArmed => Info.EconGrowthKeepOpen && switchesActive;
+		public bool RichBankBeforeTechArmed => Info.RichBankBeforeTech && switchesActive;
 		public bool BqOrderArmed => Info.BqOrder && switchesActive;
 		public bool PassiveRankArmed => Info.PassiveRank && switchesActive;
 		public bool DepotBehindFrontArmed => Info.DepotBehindFront && switchesActive;
@@ -2243,8 +2324,12 @@ namespace OpenRA.Mods.CA.Traits
 			player = self.Owner;
 			repairDepots = RepairDepotsAtLoad(world.Map.Rules);
 			TechBuildings = TechBuildIndex.AtLoad(world.Map.Rules);
+			if (info.PowerBeforeDrain01A)
+				PowerBeforeRank = PowerBeforeDrain01ARank.AtLoad(world.Map.Rules);
 			HardFloorPowerTypes = info.PowerTargetGuard ? PowerSourcesAtLoad(world.Map.Rules) : FrozenSet<string>.Empty;
 #if CAMEO_DEV_LOGGING
+			if (info.PowerBeforeDrain01A)
+				PowerBeforeDrain01ARank.LogLimits(world, world.Map.Rules);
 			if (Info.BbSpikeProbe && Game.IsHost && world.Type == WorldType.Regular)
 				bbSpikeProbe = new BbSpikeVisitProbe(world.LobbyInfo.GlobalSettings.GameUid, player.ClientIndex, self.ActorID);
 #endif
@@ -2307,10 +2392,11 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>FRAGILE-TEMPLATE-01: the one fragile test the bot asks (BotFragile marker OR the transitional hand list), and DOCTRINE-FINISH-01's only tier producer.</summary>
-		public bool IsFragileType(string actorName) => fragileNames.Contains(actorName) || IsTierProducerRear(actorName);
+		public bool IsFragileType(string actorName) =>
+			!ManagedBunkerType(actorName) && (FragileNames.Contains(actorName) || IsTierProducerRear(actorName));
 
 		/// <summary>FRAGILE-TEMPLATE-01: the fragile name set (marker OR hand list) for the front/back planner.</summary>
-		public IReadOnlySet<string> FragileNames => fragileNames;
+		public IReadOnlySet<string> FragileNames => BunkerCrewProvider?.OwnsBunkers == true ? FragileWithoutBunkers() : fragileNames;
 
 		// Keyed by the paid item across lanes, changing offers and domain rebuilds.
 		sealed class CrawlReadyStamp
@@ -2413,7 +2499,11 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>REFSCAN F2: the reservation mask at the queue's emission point (non-episode placements).</summary>
 		public bool PlacementMasked(string item, CPos topLeft) =>
-			refinerySearch != null && world.Map.Rules.Actors.TryGetValue(item, out var ai)
+			(CreepCrawlOn && world.Map.Rules.Actors.TryGetValue(item, out var nonLink)
+				&& CreepLinkCA.NeedsCreep(nonLink) && !CreepLinkCA.Extends(nonLink, true)
+				&& CrawlFootprintBlocked(RefineryLawProvider()?.CrawlPlannedFootprintCells,
+					nonLink.TraitInfoOrDefault<BuildingInfo>(), topLeft))
+			|| refinerySearch != null && world.Map.Rules.Actors.TryGetValue(item, out var ai)
 				&& (refinerySearch.Masked(ai, topLeft) || RefSiteProtected(ai, topLeft));
 
 		// Defence only. No synthetic refinery episode, and no dependency on an active refinery search.
@@ -2534,6 +2624,7 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 				Log.Write("debug", $"AI ({player.ClientIndex}): eco_income window_end={world.WorldTick} income={income} window={SpendIncomeWindowTicks}");
+			SpendShadow.For(player)?.NoteIncome(world.WorldTick, income);
 #endif
 		}
 
@@ -2549,6 +2640,7 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<ProductionQueue, Production[]> payStallProducerTraits = new(ReferenceEqualityComparer.Instance);
 		PowerManager payStallPower;
 		bool payStallPowerResolved;
+		SpendShadow spendShadow;
 
 		void CollectTrackedQueues()
 		{
@@ -2564,6 +2656,9 @@ namespace OpenRA.Mods.CA.Traits
 				foreach (var queue in AIUtils.FindQueues(player, category))
 					if (!payStallQueues.Contains(queue))
 						payStallQueues.Add(queue);
+
+			spendShadow ??= SpendShadow.For(player);
+			spendShadow?.IncludeOrderedQueues(payStallQueues, payStallProducerTraits, world.WorldTick);
 		}
 
 		// N3: every production trait of the queue paused (the engine's allProductionPaused, ProductionQueue.cs Tick). Looked up once per queue.
@@ -2591,13 +2686,18 @@ namespace OpenRA.Mods.CA.Traits
 				var head = queue.CurrentItem();
 				var queueId = QueueIndexOnActor(queue);
 				var producerPaused = ProducerPaused(queue);
+				queueId = spendShadow?.LegacyQueueId(queue, queueId) ?? queueId;
 				foreach (var item in queue.AllQueued())
+				{
 					payStall.Observe(item, queueId, item.Item, item == head, item.Started, item.Done, item.Paused, powerNormal, item.RemainingTime, producerPaused);
+					if (payStall.StalledOnObservation)
+						spendShadow?.SampleStall(item);
+				}
 			}
 
 			payStall.EndTick();
 			foreach (var r in payStall.Drain())
-				if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				if (r.Queue >= 0 && OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 					Log.Write("debug", $"AI ({player.ClientIndex}): eco_pay_stall queue={r.Queue} item={r.Item} head_ticks={r.HeadTicks} pay_stall_ticks={r.StallTicks} paused_ticks={r.PausedTicks} lowpower_ticks={r.LowPowerTicks} paused_producer_ticks={r.PausedProducerTicks} done={(r.Done ? 1 : 0)} tick={world.WorldTick}");
 		}
 #endif
@@ -2609,11 +2709,17 @@ namespace OpenRA.Mods.CA.Traits
 		void SamplePaidCash()
 		{
 			paidCash.BeginTick(world.WorldTick);
+			if (spendShadow != null)
+				paidCash.ItemDeparted ??= spendShadow.ItemDeparted;
 			foreach (var queue in payStallQueues)
 			{
 				var queueId = QueueIndexOnActor(queue);
+				queueId = spendShadow?.LegacyQueueId(queue, queueId) ?? queueId;
 				foreach (var item in queue.AllQueued())
+				{
 					paidCash.Observe(item, queueId, item.TotalCost - item.RemainingCost, item.Done);
+					spendShadow?.SamplePayment(item, paidCash.PaymentOnObservation, paidCash.PaymentBaselineUnknown, paidCash.FirstPaymentObservation);
+				}
 			}
 
 			// paid = cash AND stored ore: RemainingCost falls with every successful payment, whatever funded it. A departure that cannot be
@@ -2621,8 +2727,10 @@ namespace OpenRA.Mods.CA.Traits
 			var closed = paidCash.Close(world.WorldTick);
 			if (closed != null)
 				foreach (var kv in closed)
-					if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+					if (kv.Key >= 0 && OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 						Log.Write("debug", $"AI ({player.ClientIndex}): eco_income window_end={world.WorldTick} queue={kv.Key} paid={kv.Value.Paid} left_unfinished={kv.Value.LeftUnfinished} incomplete={(kv.Value.Incomplete ? 1 : 0)} window={SpendIncomeWindowTicks}");
+
+			spendShadow?.Close(world.WorldTick);
 		}
 #endif
 
@@ -2630,6 +2738,8 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			SampleSpendIncome();
 			BbPerfBegin(); // BB-PERF-01: the call is timed from here (the spend meter sample before it is a few counters)
+			if (SellBeforeLossOn)
+				SellLossPulse(true);
 #if CAMEO_DEV_LOGGING
 			CollectTrackedQueues();
 			SamplePayStall();
@@ -2667,6 +2777,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			lastBotTick = world.WorldTick;
 			_ = TierFinishHolds(); // DOCTRINE-FINISH-01: read on every visit, so a short moment without cash is seen
+			DefenceSightLook(); // DEFENCE-ON-SIGHT-01: before the queues plan, so this visit reads the new answer
 			// Orders are not supply until ProductionQueue accepts them. This visit latch only prevents
 			// another producer in this pass from issuing a duplicate against the unchanged snapshot.
 			powerTargetPlantIssuedThisBotTick = false;
@@ -2993,6 +3104,8 @@ namespace OpenRA.Mods.CA.Traits
 			// REF-TIER-01 (DEV only): one record per change of the tier state.
 			RefTierObserveDev();
 
+			if (PaceOn)
+				ResumeOldest(bot);
 			BbPerfMark(BbPerfEcon);
 			builders[currentBuilderIndex].Tick(bot);
 #if CAMEO_DEV_LOGGING
@@ -3082,12 +3195,19 @@ namespace OpenRA.Mods.CA.Traits
 			if (!self.Info.HasTraitInfo<BuildingInfo>())
 				return;
 
-			if (ShouldSell(self, e))
+			DefenceSightHit(self); // DEFENCE-ON-SIGHT-01
+
+			if ((SellBeforeLossOn ? SellLossShouldSell(self, e) : ShouldSell(self, e)) &&
+				(!SellBeforeLossOn || SellLossReserve(self, false)))
 			{
 				bot.QueueOrder(new Order("Sell", self, Target.FromActor(self), false)
 				{
 					SuppressVisualFeedback = true
 				});
+#if CAMEO_DEV_LOGGING
+				if (SellBeforeLossOn)
+					SellLossOrderEmitted(self, false);
+#endif
 				AIUtils.BotDebug("AI ({0}): Decided to sell {1}", player.ClientIndex, self);
 				return;
 			}
@@ -3692,7 +3812,13 @@ namespace OpenRA.Mods.CA.Traits
 				{
 					if ((refineries[i].Location - refineries[j].Location).LengthSquared <= Info.SellRefineryTooCloseCellDistance * Info.SellRefineryTooCloseCellDistance)
 					{
+						if (SellBeforeLossOn && !SellLossReserve(refineries[i], true))
+							return;
 						bot.QueueOrder(new Order("Sell", refineries[i], Target.FromActor(refineries[i]), false));
+#if CAMEO_DEV_LOGGING
+						if (SellBeforeLossOn)
+							SellLossOrderEmitted(refineries[i], true);
+#endif
 						return;
 					}
 				}
@@ -3703,7 +3829,13 @@ namespace OpenRA.Mods.CA.Traits
 					&& !world.FindActorsInCircle(refineries[i].CenterPosition, WDist.FromCells(Info.SellRefineryNoResourceDistance))
 					.Any(a => ResourceMapModule.Info.ResourceCreatorTypes.Contains(a.Info.Name)))
 				{
+					if (SellBeforeLossOn && !SellLossReserve(refineries[i], true))
+						return;
 					bot.QueueOrder(new Order("Sell", refineries[i], Target.FromActor(refineries[i]), false));
+#if CAMEO_DEV_LOGGING
+					if (SellBeforeLossOn)
+						SellLossOrderEmitted(refineries[i], true);
+#endif
 					return;
 				}
 			}
@@ -4116,8 +4248,15 @@ namespace OpenRA.Mods.CA.Traits
 				return 0;
 
 			var remembered = FrozenBlockedCells(mcv, mobile);
+			OpenRA.Mods.CA.Traits.SafeRouteCA.CountPlain(mcv.Owner);
+#if CAMEO_DEV_LOGGING
+			var routeStart = System.Diagnostics.Stopwatch.GetTimestamp();
+#endif
 			var path = pathFinder.FindPathToTargetCell(mcv, new[] { mcv.Location }, target,
 				BlockedByActor.None, EtaCellCost(mcv, mobile, remembered), ignoreActor: mcv);
+#if CAMEO_DEV_LOGGING
+			OpenRA.Mods.CA.Traits.SafeRouteCA.RecordSince(mcv.Owner, "base_mcv_eta", routeStart);
+#endif
 			if (path.Count == 0)
 				return int.MaxValue;
 
@@ -4291,6 +4430,9 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			get
 			{
+				if (AaNeedSeenArmed)
+					return AaNeedSeenGetAir(out var producer) > 0 || producer;
+
 				if (airIntelTick != world.WorldTick)
 				{
 					airIntelTick = world.WorldTick;
@@ -4337,7 +4479,7 @@ namespace OpenRA.Mods.CA.Traits
 				if (!BaseBuilderQueueEvalCA.AirDefenceAdmits(IsGatedAirDefence(name), DedicatedAntiAirAllowed))
 					continue;
 
-				if (!world.Map.Rules.Actors.TryGetValue(name, out var info) || !info.HasTraitInfo<AttackBaseInfo>())
+				if (!world.Map.Rules.Actors.TryGetValue(name, out var info) || !info.HasTraitInfo<AttackBaseInfo>() || !AaNeedSeenCanStart(info))
 					continue;
 
 				int? cost = null;
@@ -4441,6 +4583,13 @@ namespace OpenRA.Mods.CA.Traits
 			if (readyPowerQueues != null)
 				data.Add(readyPowerQueues);
 
+			if (AaNeedSeenArmed && (aaStartupPlaced || aaAircraftConfirmed || aaProducerSeen))
+			{
+				data.Add(new MiniYamlNode("AaStartupPlaced", FieldSaver.FormatValue(aaStartupPlaced)));
+				data.Add(new MiniYamlNode("AaAircraftConfirmed", FieldSaver.FormatValue(aaAircraftConfirmed)));
+				data.Add(new MiniYamlNode("AaProducerSeen", FieldSaver.FormatValue(aaProducerSeen)));
+			}
+
 			return data;
 		}
 
@@ -4448,6 +4597,18 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (self.World.IsReplay)
 				return;
+			if (Info.SellBeforeLoss)
+				SellLossAfterLoad();
+
+			if (AaNeedSeenArmed)
+			{
+				var receipt = data.NodeWithKeyOrDefault("AaStartupPlaced");
+				var confirmed = data.NodeWithKeyOrDefault("AaAircraftConfirmed");
+				var producer = data.NodeWithKeyOrDefault("AaProducerSeen");
+				aaStartupPlaced = receipt != null && FieldLoader.GetValue<bool>(receipt.Key, receipt.Value.Value);
+				aaAircraftConfirmed = confirmed != null && FieldLoader.GetValue<bool>(confirmed.Key, confirmed.Value.Value);
+				aaProducerSeen = producer != null && FieldLoader.GetValue<bool>(producer.Key, producer.Value.Value);
+			}
 
 			var starvationClocksNode = data.NodeWithKeyOrDefault("CashStarvationClocks");
 			if (starvationClocksNode != null)

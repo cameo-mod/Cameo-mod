@@ -92,6 +92,36 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void ATranslatedRingKeepsTheOldOrderAndReadsLiveBlockers()
+		{
+			var footprint = new[] { new CPos(0, 0), new CPos(1, 0), new CPos(0, 2), new CPos(2, 2) };
+			var origin = new CPos(41, 12, 1);
+			var translated = footprint.Select(tile => origin + (tile - CPos.Zero)).ToArray();
+			var originalWalk = new List<CPos>();
+			PlaceGapCA.RingFree(translated, PlaceGapCA.MinGapCells, c =>
+			{
+				originalWalk.Add(c);
+				return false;
+			});
+
+			var ring = PlaceGapCA.RingOffsets(footprint, PlaceGapCA.MinGapCells);
+			var cachedWalk = new List<CPos>();
+			Assert.That(PlaceGapCA.RingFree(origin, ring, c =>
+			{
+				cachedWalk.Add(c);
+				return false;
+			}), Is.True);
+			Assert.That(cachedWalk, Is.EqualTo(originalWalk));
+
+			var buildings = new HashSet<CPos>();
+			Assert.That(PlaceGapCA.RingFree(origin, ring, buildings.Contains), Is.True);
+			buildings.Add(originalWalk[^1]);
+			Assert.That(PlaceGapCA.RingFree(origin, ring, buildings.Contains), Is.False);
+			buildings.Clear();
+			Assert.That(PlaceGapCA.RingFree(origin, ring, buildings.Contains), Is.True);
+		}
+
+		[Test]
 		public void TheRearIsNotNearerTheEnemyThanTheBaseCentre()
 		{
 			var baseCenter = new CPos(10, 10);
@@ -133,7 +163,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Regex.Matches(q, @"AdvisorBuffered\(").Count, Is.EqualTo(1));
 
 			var a = Source(Logic + "BaseBuilderQueueManagerCA.PlaceAnywhere01.cs");
-			Assert.That(a, Does.Contain("&& !baseBuilder.PlacementMasked(item.Item, cell)\n\t\t\t\t\t&& !BaseBuilderBotModuleCA.CrawlFootprintBlocked(objectivePlan, bi, cell)\n\t\t\t\t\t&& PlaceAnywhereGapOk(actorInfo, bi, cell));"),
+			Assert.That(a, Does.Contain("&& !baseBuilder.PlacementMasked(item.Item, cell)\n\t\t\t\t\t&& !BaseBuilderBotModuleCA.CrawlFootprintBlocked(objectivePlan, bi, cell)\n\t\t\t\t\t&& PlaceAnywhereGapOk(actorInfo, bi, cell)\n\t\t\t\t\t&& FragileRearWideAllows(item, actorInfo, cell));"),
 				"PLACE-ANYWHERE keeps the placement mask and gap while excluding the active crawl footprint");
 		}
 
@@ -144,7 +174,9 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(g, Does.Contain("world.ActorMap.GetActorsAt(cell)"), "any owner: the world's actors, not the own list");
 			Assert.That(g, Does.Contain("info.HasTraitInfo<LineBuildInfo>() || info.HasTraitInfo<LineBuildNodeInfo>() || info.HasTraitInfo<GateInfo>()"));
 			Assert.That(g, Does.Contain("if (!PlaceGapOn || bi.AllowInvalidPlacement || GapExempt(actorInfo))"));
-			Assert.That(g, Does.Contain("PlaceGapCA.RingFree(bi.Tiles(cell), PlaceGapCA.MinGapCells, gapBlockedAt)"), "the clamp is a constant, never a knob");
+			Assert.That(g, Does.Contain("PlaceGapCA.RingOffsets(bi.Tiles(CPos.Zero), PlaceGapCA.MinGapCells)"), "the cached clamp is still a constant");
+			Assert.That(g, Does.Contain("PlaceGapCA.RingFree(bi.Tiles(cell), PlaceGapCA.MinGapCells, gapBlockedAt)"), "the packed-boundary fallback uses the same clamp");
+			Assert.That(g, Does.Contain("return PlaceGapCA.RingFree(cell, ring, gapBlockedAt);"), "the hot path still reads the live blockers");
 		}
 
 		[Test]

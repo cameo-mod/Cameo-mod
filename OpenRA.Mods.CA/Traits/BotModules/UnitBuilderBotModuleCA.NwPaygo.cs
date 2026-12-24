@@ -202,6 +202,16 @@ namespace OpenRA.Mods.CA.Traits
 			if (!admits)
 				mcvGateHeldSince = -1;
 
+			// MCV-ONLY-FACTORY-01 (row mcv_only_factory_01): with one factory for it, the START of an expansion MCV waits while the seen enemy army is the stronger one. A rebuild never waits.
+			if (admits && hasYard && McvOnlyFactoryOn && McvOnlyFactoryHolds(name))
+			{
+				// The older gate is still asked, so its own hold clock keeps running beside this one.
+				if (McvPromoGateOn)
+					McvGateAdmits(name);
+
+				return false;
+			}
+
 			return admits && (!hasYard || !McvPromoGateOn || McvGateAdmits(name));
 		}
 
@@ -347,6 +357,8 @@ namespace OpenRA.Mods.CA.Traits
 			SetUnitInterval(intent.Name);
 			EmitIntentProduction(bot, best.Actor, intent);
 #if CAMEO_DEV_LOGGING
+			SpendShadow.For(player)?.Started(this, "unit_builder", "paygo", best, info, costs[index], SpendLanes.Units,
+				mcv ? SpendLane.Grow : SpendLane.Income);
 			if (PaygoMcvTypes()?.Contains(intent.Name) == true)
 				McvDelayGateSnapshot(intent.Name, best);
 #endif

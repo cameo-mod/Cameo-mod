@@ -261,6 +261,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 	}
 
 	public class TacticalMapBotModule : ConditionalTrait<TacticalMapBotModuleInfo>, IBotTick, IWorldLoaded, IBotZoneTopology
+#if CAMEO_DEV_LOGGING
+		, IBotDevSpans
+#endif
 	{
 		readonly World world;
 		readonly OpenRA.Player player;
@@ -384,8 +387,31 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				});
 		}
 
+#if CAMEO_DEV_LOGGING
+		// M6_TIME_SPANS_01 (DEV only, record only): see BotDevSpans.
+		readonly BotDevSpans devSpans = new();
+		BotDevSpans IBotDevSpans.DevSpans => devSpans;
+#endif
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void SpanBegin()
+		{
+#if CAMEO_DEV_LOGGING
+			devSpans.Begin();
+#endif
+		}
+
+		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]
+		void SpanEnd(string key)
+		{
+#if CAMEO_DEV_LOGGING
+			devSpans.End(key);
+#endif
+		}
+
 		void IBotTick.BotTick(IBot bot)
 		{
+			SpanBegin();
 			if (!TopologyReady)
 			{
 				// A module enabled after WorldLoaded (e.g. a takeover seat's stack) never ran the
@@ -394,6 +420,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				// and EnsureBuilt/BuildOwnTopology stays retryable while the abstract graph is
 				// still absent, so a not-ready early-out costs nothing.
 				EnsureBuilt();
+				SpanEnd("span_build_us");
 				if (!TopologyReady)
 					return;
 			}
@@ -406,21 +433,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (shared != null && shared.Generation != sharedGeneration)
 			{
 				Adopt(shared);
+				SpanEnd("span_adopt_us");
 				return;
 			}
 
 			// Five incremental refreshes, each doing a slice of work every tick so no single tick pays a
 			// full flood. (Donor wrapped each in a CNBotPerf scope; Cameo drops those - no sampler exists.)
 			TickUsefulRefresh();
+			SpanEnd("span_useful_us");
 			TickCorridorRefresh();
+			SpanEnd("span_corridor_us");
 			TickHighGroundRefresh();
+			SpanEnd("span_highground_us");
 			TickTerritoryRefresh();
+			SpanEnd("span_territory_us");
 			TickRegionOwnershipRefresh();
+			SpanEnd("span_ownership_us");
 
 			if (Info.RecomputeInterval > 0 && --recomputeTick <= 0)
 			{
 				recomputeTick = Info.RecomputeInterval;
 				RebuildSharedOnBridgeChange();
+				SpanEnd("span_rebuild_us");
 				return;
 			}
 
@@ -432,6 +466,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// A bridge being destroyed/repaired flips the passability of its cells -> rebuild the shared topology once.
 			if (shared != null && CurrentBridgeSignature() != lastBridgeSignature)
 				RebuildSharedOnBridgeChange();
+			SpanEnd("span_recheck_us");
 		}
 
 		int CurrentBridgeSignature()

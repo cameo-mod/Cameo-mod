@@ -69,6 +69,10 @@ class DevLauncherContractTests(unittest.TestCase):
         self.assertNotIn('Join-Path $root "engine\\bin', ps1)
         self.assertNotIn('Join-Path $bin "engine', ps1)
 
+    def test_launcher_starts_the_built_game(self):
+        # A lost space once made "Start-Process-FilePath": no such command, no game, and the script still said "started".
+        self.assertIn('\n$proc = Start-Process -FilePath (Join-Path $bin "OpenRA.exe") ', text("tools/dev/launch_dev.ps1"))
+
     def test_c1_checks_the_assembly_the_manifest_and_the_release_manifest(self):
         c1 = text("tools/dev/check_dev_assembly.ps1")
         for needle in ("OpenRA.Mods.Cameo.Dev.dll", "mods\\$Mod\\mod.yaml", "^Assemblies:", "rules/dev/logging", "mods\\cameo\\mod.yaml", "slow_cap", '"glsl"', "*.vert", '"VERSION"'):

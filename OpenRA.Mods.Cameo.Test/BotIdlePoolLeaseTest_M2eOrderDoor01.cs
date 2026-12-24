@@ -71,7 +71,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			// SQUAD-FIRE-01: a pool unit joins a fire response only through the same door, asked last because it claims, and an order needs the lease still held.
 			var fire = Source(Bots + "SquadManagerBotModuleCA.SquadFire.cs");
-			Assert.That(Count(fire, "PoolLeaseOk"), Is.EqualTo(1));
+			Assert.That(Count(fire, "PoolLeaseOk"), Is.EqualTo(2), "the pool join, and a squad response member before its order (M2E-ORDER-SITE-01)");
 			Assert.That(fire, Does.Contain("? unitsHangingAroundTheBase.Where(u => !claimedEarlier.Contains(u.Actor) && FireEligible(u.Actor, leases)\n"
 				+ "\t\t\t\t\t&& (u.Actor.Location - unit.Location).LengthSquared <= radius * radius && PoolLeaseOk(leases, u.Actor)).ToArray()"));
 			var run = Body(fire, "void RunFireResponse(", "static void FireOrder(");

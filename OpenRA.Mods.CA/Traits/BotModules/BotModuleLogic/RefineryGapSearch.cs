@@ -119,5 +119,125 @@ namespace OpenRA.Mods.CA.Traits
 
 			return Outcome.Running;
 		}
+
+		/// <summary>One visit with separate caps for legal tests and cheap skips.</summary>
+		public Outcome Step(int budget, int skipBudget, Func<CPos, int> gapAt, Func<CPos, bool> legal, Func<CPos, int> spacingTier)
+		{
+			var legalTests = 0;
+			var skipped = 0;
+			while (legalTests < budget && skipped < skipBudget)
+			{
+				// The centre-to-nearest-field gap minus half the rectangle is a safe floor; a best site prunes farther rectangles in sorted order.
+				if (measured < rects.Length)
+				{
+					var r = rects[measured];
+					var floor = int.MaxValue;
+					if (r.Count > 0)
+					{
+						var middle = gapAt(new CPos(r.X + r.W / 2, r.Y + r.H / 2));
+						if (middle != int.MaxValue)
+							floor = Math.Max(0, middle - Math.Max(r.W / 2, r.H / 2));
+					}
+
+					byFloor[measured] = ((long)floor << 32) | (uint)measured;
+					if (++measured == rects.Length)
+						Array.Sort(byFloor);
+
+					skipped++;
+					continue;
+				}
+
+				if (next >= rects.Length || (int)(byFloor[next] >> 32) > Reach(bestKey))
+					return Best == null ? Outcome.None : Outcome.Site;
+
+				var rect = rects[(int)(byFloor[next] & uint.MaxValue)];
+				var cell = new CPos(rect.X + column, rect.Y + row);
+				if (judged.Contains(cell))
+				{
+					skipped++;
+					Advance(rect, 1);
+					continue;
+				}
+
+				var gap = gapAt(cell);
+				var reach = Reach(bestKey);
+				if (gap > reach)
+				{
+					skipped++;
+					Advance(rect, (long)gap - reach);
+					continue;
+				}
+
+				judged.Add(cell);
+				Tested++;
+				legalTests++;
+				if (legal(cell))
+				{
+					var key = Key(gap, spacingTier(cell));
+					if (key < bestKey)
+					{
+						bestKey = key;
+						Best = cell;
+						BestGap = gap;
+						if (key < AdmittedAtFullSpacing)
+							return Outcome.Site;
+					}
+				}
+
+				Advance(rect, 1);
+			}
+
+			return Outcome.Running;
+		}
+
+		void Advance(PlaceAnywhereCA.Rect rect, long distance)
+		{
+			column = (int)Math.Min(rect.W, (long)column + Math.Max(1L, distance));
+			if (column < rect.W)
+				return;
+
+			column = 0;
+			if (++row < rect.H)
+				return;
+
+			row = 0;
+			next++;
+		}
+	}
+
+	/// <summary>Fixed, bounded handoff for a READY refinery whose gap search cannot finish promptly.</summary>
+	public static class RefineryGapDeadlineCA
+	{
+		public const int SearchWindowTicks = 75;
+		public const int HardReleaseLimitTicks = 250;
+		public const int MaxSkippedPerVisit = 256;
+		public const int WholeAreaBudgetMultiplier = 4;
+		public const int TimeoutRetryPauseTicks = 250;
+
+		public static bool Reached(int releasedTick, int nowTick) => (long)nowTick - releasedTick >= SearchWindowTicks;
+
+		public static int OrderBy(int ready, int latency) => ready + Math.Max(0, SearchWindowTicks - latency);
+
+		public static int PreferenceLimit(int limit, bool missed, int reserve) =>
+			missed ? Math.Min(limit, Math.Max(0, SearchWindowTicks - reserve)) : limit;
+
+		public static bool LastGapVisit(int? orderBy, int now, int gap) =>
+			orderBy.HasValue && (long)now + Math.Max(1, gap) > orderBy.Value;
+
+		// Earlier placement must not advance either exit. Reserve the old gap window before a negative pass can refund.
+		public static bool RefundDue(int start, int now, bool complete, bool shared) =>
+			(!shared || Reached(start, now)) && CancelWholeArea(start, now, complete, false);
+
+		public static bool CancelWholeArea(int releasedTick, int nowTick, bool complete, bool found) =>
+			!found && (complete || (long)nowTick - releasedTick >= HardReleaseLimitTicks);
+
+		public static bool HardTimeout(int releasedTick, int nowTick, bool complete) =>
+			(long)nowTick - releasedTick >= HardReleaseLimitTicks && !complete;
+	}
+
+	public static partial class AblationIds
+	{
+		public const string RefineryReadyClock = "refinery_ready_clock_01";
+		public const string RefineryGapDeadline01 = "refinery_gap_deadline_01";
 	}
 }

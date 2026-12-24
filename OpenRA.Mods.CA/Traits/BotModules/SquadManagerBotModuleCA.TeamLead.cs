@@ -521,11 +521,18 @@ namespace OpenRA.Mods.CA.Traits
 
 				// A leader that cannot form a wave (no idle units, no known target) must not stall a team of holding followers: after
 				// TeamLeadStallTicks without any order the post goes to the seat with the largest idle pool (the stall window restarts either way).
-				if (team.Election.Leader != null
-					&& TeamLeadCA.Stalled(now, System.Math.Max(System.Math.Max(team.LastOrderTick, team.Election.SinceTick), initialAttackDelay), Info.TeamLeadStallTicks))
+				// TEAM-WAVE-STALL-01: a team with an open order is not stalled, and the window counts from the end of that order. The order ends at its own deadline (TeamLeadMaintainOrder).
+				var openOrder = TeamLeadOpenOrder();
+				var stalled = team.StallCheck(openOrder, initialAttackDelay, Info.TeamLeadStallTicks, now, out var stallSince, out var stallHeld);
+				if (stallHeld)
+					DiagnosticTeamEvent("team_stall", "reset=0 open=1 why=order_open seq=" + openOrder.Seq + " phase=" + openOrder.Phase + " age=" + (now - openOrder.IssueTick) + " since=" + stallSince + " leader=" + team.Election.Leader);
+
+				if (stalled)
 				{
 					team.LastOrderTick = now;
+					var stalledLeader = team.Election.Leader;
 					team.Election = TeamLeadCA.Handover(seats, team.Election, k => team.PoolUnitsOf(k, now, Info.TeamLeadPoolMaxAgeTicks), now);
+					DiagnosticTeamEvent("team_stall", "reset=1 open=0 why=no_order since=" + stallSince + " from=" + stalledLeader + " to=" + team.Election.Leader);
 					if (team.Election.Leader != before)
 						AIUtils.BotDebug("AI ({0}): team leader stalled, handed over to {1} at {2}", Player.ClientIndex, team.Election.Leader, now);
 				}
@@ -684,6 +691,10 @@ namespace OpenRA.Mods.CA.Traits
 			var barDecided = WaveStartDecides(ready, now);
 #endif
 			var interval = TeamLeadCA.PublishInterval(TeamLeadCadenceTicks(), Info.TeamLeadFallbackTicks);
+			// ATTACK-NET-PUBLISH-01 (row attack_net_publish_01): the net-fight test may hold a ready blob or drop the unit bar; the DEV bar credit above keeps the answer of the bars alone.
+			// The cadence is passed so that the unknown-enemy hold starts only on a pass that could publish.
+			ready = AttackNetReady(ready, readyBlob.Units, readyBlob.Value, barValue, allIn != null,
+				TeamLeadCA.OrderDue(false, true, now, team.LastOrderTick, interval, team.AnyAtCap(now, Info.TeamLeadPoolMaxAgeTicks) || allIn != null), now, "publish", out var netWhy);
 			var why = TeamLeadCA.OrderDue(false, ready, now, team.LastOrderTick, interval, team.AnyAtCap(now, Info.TeamLeadPoolMaxAgeTicks) || allIn != null)
 				? TeamLeadCA.PublishWhy.Ready
 				: TeamLeadCA.PublishWhy.None;
@@ -703,6 +714,13 @@ namespace OpenRA.Mods.CA.Traits
 
 				// Sonnet N1: the floor tests the blob against the WAVE-MIN bars, so the row carries those.
 				ArmyLivePublishWhy("rally_floor", now, blob.Units, blob.Value, minUnits, minValue);
+			}
+
+			// ATTACK-NET-PUBLISH-01: the net-fight test held a blob the bars would send and nothing else is published; the row names the hold.
+			if (why == TeamLeadCA.PublishWhy.None && netWhy != null && !rallyFloor)
+			{
+				ArmyLivePublishWhy(netWhy, now, readyBlob.Units, readyBlob.Value, barUnits, barValue);
+				return;
 			}
 
 			if (why == TeamLeadCA.PublishWhy.None)
@@ -736,6 +754,7 @@ namespace OpenRA.Mods.CA.Traits
 			var order = TeamLeadIssue(home, target, targetId, now);
 			StalemateScoutPublished(order, targetId, target, now);
 			ArmyLivePublishWhy(why == TeamLeadCA.PublishWhy.Gather ? "published_rally" : "published", now, blob.Units, blob.Value, barUnits, barValue);
+			AttackNetPublished(order, why != TeamLeadCA.PublishWhy.Gather);
 			if (why == TeamLeadCA.PublishWhy.Gather)
 				order.MakeGatherOnly();
 			else if (allIn != null)
@@ -765,8 +784,15 @@ namespace OpenRA.Mods.CA.Traits
 			var (units, value) = order.CommittedTotals();
 			// LATEPUSH-01 P1 (row lp_age_min): the promotion bars are the age-scaled ones (WAVE-MIN with the row off, or for an all-in order).
 			var (minUnits, minValue) = WaveMinActive ? LatePushBars(teamLeadTeam, now, order.AllIn) : (0, 0);
+			var barsReady = true;
 			if (!TeamLeadCA.BlobReady(units, value, Info.TeamLeadJoinMinUnits, WaveMinCA.Limits(minUnits, minValue), minUnits, minValue))
+				barsReady = false;
+
+			// ATTACK-NET-PUBLISH-01: the promotion to an attack order asks the same net-fight test as the publish, ends the episode and carries a lift.
+			if (!AttackNetReady(barsReady, units, value, minValue, order.AllIn, true, now, "promote", out _))
 				return;
+
+			AttackNetPublished(order, true);
 
 			// ARMY-BLOB-01 F1e E1: at the promotion the rally order exists, so the contest tier judges what it has committed; an all-in order never takes a contest target (Fable F1).
 			teamLeadContestOwn = order.AllIn ? -1 : value;
@@ -892,6 +918,9 @@ namespace OpenRA.Mods.CA.Traits
 			// TEAM-GATHER-02 c2 (tl_rally_mid): not the leader own staging cell; a point toward the target from the allied base centroid, so followers do not walk across the map.
 			if (TeamLeadRallyMidOn && TeamLeadMidRally(target, out var mid))
 				rally = mid;
+#if CAMEO_DEV_LOGGING
+			BluffClose(teamLeadTeam.Order, "replaced", now);
+#endif
 			// ARMY-BLOB-01 F1b (tl_push_progress): the rally is never inside the own base (the staging cell at home made "arrived" mean "still at home").
 			if (TeamLeadPushProgressOn)
 				rally = TeamLeadRallyOutOfBase(rally, target);
@@ -1091,9 +1120,16 @@ namespace OpenRA.Mods.CA.Traits
 				if ((int)kv.Key.PlayerActor.ActorID != pick)
 					continue;
 
+#if CAMEO_DEV_LOGGING
+				long bluffX = 0, bluffY = 0;
+#endif
 				var best = long.MaxValue;
 				foreach (var (id, pos) in kv.Value)
 				{
+#if CAMEO_DEV_LOGGING
+					bluffX += pos.X;
+					bluffY += pos.Y;
+#endif
 					var d = (long)(pos - from).HorizontalLengthSquared;
 					if (d >= best)
 						continue;
@@ -1103,6 +1139,12 @@ namespace OpenRA.Mods.CA.Traits
 					team.FocusTarget = pos;
 					team.FocusTargetId = id;
 				}
+#if CAMEO_DEV_LOGGING
+				bluffFocus = pick;
+				bluffFocusTick = now;
+				bluffAxis = kv.Value.Count == 0 ? null : World.Map.CellContaining(new WPos(
+					(int)(bluffX / kv.Value.Count), (int)(bluffY / kv.Value.Count), 0));
+#endif
 
 				break;
 			}
@@ -1214,6 +1256,9 @@ namespace OpenRA.Mods.CA.Traits
 				var pauseSince = team.LastCancelTick;
 				order.Cancelled = true;
 				order.CancelReason = cancel;
+#if CAMEO_DEV_LOGGING
+				BluffClose(order, cancel, now);
+#endif
 				if (cancel != "leader_changed")
 					team.LastCancelTick = now;
 

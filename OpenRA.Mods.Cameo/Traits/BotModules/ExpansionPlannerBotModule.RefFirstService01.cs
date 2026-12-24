@@ -174,8 +174,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return;
 
 			firstServiceReasons[zone] = reason;
+			// "path": the unsafe here is ExpansionRefinerySafe (quiet ticks); the A2 verdict is the exp_ref_unsafe row.
 			decisionHub.Decisions.Commit(BotDecisionLine.Begin("decision", world.WorldTick, ModuleId).Int("seat", Seat)
-				.Str("topic", "ref_first_service_zone").Int("zone", zone).Int("x", anchor.X).Int("y", anchor.Y).Str("reason", reason));
+				.Str("topic", "ref_first_service_zone").Int("zone", zone).Int("x", anchor.X).Int("y", anchor.Y).Str("reason", reason)
+				.Str("path", reason == "unsafe" ? "quiet_ticks" : null));
 #endif
 		}
 	}

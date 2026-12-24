@@ -145,6 +145,9 @@ namespace OpenRA.Mods.CA.Traits
 			mcvStartTick = now;
 			YardCancelRow(best, bestHead, bestMcv.Name, bestPaid, wait);
 			bot.QueueOrder(Order.StartProduction(best.Actor, bestMcv.Name, 1, false)); // not queued = behind the running item, ahead of the waiting ones
+#if CAMEO_DEV_LOGGING
+			SpendShadow.For(player)?.Started(this, "unit_builder", "mcv_recovery", best, bestMcv, Cost(best, bestMcv), SpendLanes.Units, SpendLane.Grow);
+#endif
 			bot.QueueOrder(Order.CancelProduction(best.Actor, bestHead.Item, best.AllQueued().Count(i => i.Item == bestHead.Item)));
 			NotifyStarted(bestMcv.Name, best.Info.Type);
 			PaygoNoteStart(best);

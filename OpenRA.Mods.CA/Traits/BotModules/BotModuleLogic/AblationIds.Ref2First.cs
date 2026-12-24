@@ -24,5 +24,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		// ref2_stall_release off = a hold for ref2 that cannot start is only ended by the outer bound Ref2FirstBoundTicks (3000), as in the first REF2-FIRST-01 merge.
 		public const string Ref2StallRelease = "ref2_stall_release";
+
+		// ref2_stand_clock off = the stall release is the consecutive startable clock again (Ref2StallRelease alone); on = samples with refinery 1 standing and a building queue that can build the refinery empty count.
+		public const string Ref2StandClock = "ref2_stand_clock";
 	}
 }

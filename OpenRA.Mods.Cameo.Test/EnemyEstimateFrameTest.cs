@@ -87,7 +87,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(back.Total, Is.EqualTo(7000));
 
 			var seam = Source("mods/Cameo/Traits/BotModules/BotFogMemory.EstimateSeam.cs");
-			Assert.That(seam, Does.Contain("(estimateFront, estimateBack) = (estimateBack, estimateFront);\n\t\t\testimatePublished = true;"));
+			Assert.That(seam, Does.Contain("(estimateFront, estimateBack) = (estimateBack, estimateFront);\n\t\t\testimatePublished = estimateFront.Complete();"));
 			Assert.That(seam, Does.Contain("\t\t\t\treturn estimatePublished ? estimateFront : null;"), "not armed before the first full pass");
 			Assert.That(seam, Does.Contain("if (!estimatePassOpen || enemy.WinState == WinState.Lost)\n\t\t\t\treturn;"), "a defeated enemy reads 0 and leaves the total");
 

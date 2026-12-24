@@ -39,15 +39,26 @@ namespace OpenRA.Mods.CA.Traits
 				counted.Add((c.Name, playerBuildings.Count(a => a.Info.Name == c.Name)
 					+ (baseBuilder.BuildingsBeingProduced.TryGetValue(c.Name, out var inProd) ? inProd : 0)));
 
+			// RICH-BANK-01: the rich bank's producers first. Only when the ordinary cycle was closed (that row alone opened the stage) is nothing else offered: nothing else was offered then.
+			if (richBankWants != null)
+				foreach (var name in richBankWants)
+					yield return name;
+
+			if (richBankLift)
+				yield break;
+
 			foreach (var name in CycleProductionCA.Order(counted, lastCycledProduction))
-				yield return name;
+				if (richBankWants == null || !richBankWants.Contains(name))
+					yield return name;
 		}
 
 		// The S8 stage cap: the admission votes (the pause votes and the mobile spend floor, VotesAdmit) the old ladder ran on a cycled production pick, in the same class: the
 		// sustained trigger as an essential building (QM sustained rung), the plain cycle as General. A held type costs no feasibility test; the reserve itself is A6.
 		bool PipelineCycleAdmits(ProductionQueue queue, string name) =>
 			world.Map.Rules.Actors.TryGetValue(name, out var info)
-			&& VotesAdmit(queue, info, SustainedActive || prodCapShortSweep ? RecoverySpendPolicyCA.Admission.EssentialBuilding : RecoverySpendPolicyCA.Admission.General);
+			&& (richBankWants?.Contains(name) == true
+				? VotesAdmit(queue, info, RecoverySpendPolicyCA.Admission.EssentialBuilding) // RICH-BANK-01: a wanted building asks as an essential one
+				: VotesAdmit(queue, info, SustainedActive || prodCapShortSweep ? RecoverySpendPolicyCA.Admission.EssentialBuilding : RecoverySpendPolicyCA.Admission.General));
 
 		// The naval yard of ChooseCycledProduction (keep in step with it): only with enough water inside the base perimeter, under its building limit and the production-type cap.
 		ActorInfo PipelineNavalCycleCandidate(List<ActorInfo> buildable)

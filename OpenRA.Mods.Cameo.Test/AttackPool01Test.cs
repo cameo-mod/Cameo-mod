@@ -86,7 +86,7 @@ namespace OpenRA.Mods.Cameo.Test
 
 			Assert.That(wiring, Does.Contain("if (!Info.ArmyGuardSizedHoldEnabled || urgency == null || !GuardLend.SizedHold(urgency.StalemateHomeEmergency, TryGetProtectionRally(out _)))\n\t\t\t\treturn false;"),
 				"row off, no provider, emergency or rally: every unit stays");
-			Assert.That(wiring, Does.Contain("GuardLend.HoldNeed(threat, urgency.StalemateHomeDefenceValue, Info.ArbiterDefendMarginPercent, SelectProtectionRequest()?.Value ?? 0)"));
+			Assert.That(wiring, Does.Contain("GuardLend.HoldNeed(threat, urgency.StalemateHomeDefenceValue, DefendMargin(), SelectProtectionRequest()?.Value ?? 0)"));
 			Assert.That(wiring, Does.Contain("return keep < armyGuardValues.Count;"), "a need the guard cannot cover keeps every unit");
 
 			var info = RepoFile(Bots + "SquadManagerBotModuleCAInfo.GuardLend.cs");

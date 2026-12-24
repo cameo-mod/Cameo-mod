@@ -117,7 +117,8 @@ namespace OpenRA.Mods.CA.Traits
 			if (pendingQueues.Length == 0)
 				return;
 
-			playerBuildings = world.ActorsHavingTrait<Building>().Where(a => a.Owner == player).ToArray();
+			playerBuildings = baseBuilder.PaceOn ? baseBuilder.PaceBuildings() :
+				world.ActorsHavingTrait<Building>().Where(a => a.Owner == player).ToArray();
 			foreach (var queue in pendingQueues)
 				ResumePlacement(bot, queue, pendingPlacements[queue]);
 		}

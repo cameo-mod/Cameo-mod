@@ -342,10 +342,14 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var line = expRefQueuedLog.Note(world.WorldTick, "base_builder", Array.IndexOf(world.Players, player), "queued", true);
+			var cost = baseBuilder.ProductionCost(queue, refinery);
+			// The start has passed its gates: off = no reserve removal, pay_as_you_go = the bank is not tested, up_front = the bank covered the cost.
+			var gate = !baseBuilder.CashReserveRemovalOn ? "off" : CashLedger.AdmitWithoutSaving(queue, refinery, 0, cost) ? "pay_as_you_go" : "up_front";
 			sink.Commit(line.Str("decision", "exp_ref_queued").Long("yard_id", yardId).Long("producer_id", queue.Actor.ActorID).Str("queue", Category)
 				.Str("item", refinery.Name).Int("bank", CashLedger.Bank(playerResources)).Int("queued_items", queue.AllQueued().Count())
 				.Str("safety", verdict.Reason).Int("enemy", verdict.Enemy).Int("friendly", verdict.Friendly).Int("eta", verdict.Eta).Int("build_eta", verdict.BuildEta)
-				.Int("memory_threat", verdict.Memory));
+				.Int("memory_threat", verdict.Memory).Int("cost", cost).Str("cash_gate", gate)
+				.Int("allied", p1SiteScans.TryGetValue(yardId, out var scan) ? scan.AlliedArmed : -1));
 #endif
 		}
 
@@ -363,7 +367,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			sink.Commit(line.Str("decision", "exp_ref_unsafe").Long("yard_id", yardId).Int("enemy", verdict.Enemy).Int("friendly", verdict.Friendly)
-				.Int("eta", verdict.Eta).Int("build_eta", verdict.BuildEta).Int("memory_threat", verdict.Memory));
+				.Int("eta", verdict.Eta).Int("build_eta", verdict.BuildEta).Int("memory_threat", verdict.Memory).Str("path", "a2_truly_unsafe"));
 #endif
 		}
 

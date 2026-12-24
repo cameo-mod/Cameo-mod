@@ -35,6 +35,10 @@ LANDED_CONSUMERS = {
     # REFINERY-FIRST-AT-REACHED-FIELD-01: the cash hold for the first refinery ends
     # while a threat is active. Reads HasActiveThreat only, once per tick at most.
     (ROOT / "OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.RefineryFirst01.cs").resolve(),
+    # UPGRADE-ROLE-VALUE-01: an upgrade is worth more while a fight is on. Reads HasActiveThreat only.
+    (ROOT / "OpenRA.Mods.CA/Traits/BotModules/UnitBuilderBotModuleCA.UpgradeValue.cs").resolve(),
+    # ZERG-CREEP-CRAWL-01: picks the colony weapon from the threat intensity. Reads it only.
+    (ROOT / "OpenRA.Mods.Cameo/Traits/BotModules/ExpansionPlannerBotModule.cs").resolve(),
 }
 
 

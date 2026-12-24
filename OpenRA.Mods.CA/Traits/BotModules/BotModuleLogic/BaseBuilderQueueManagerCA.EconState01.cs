@@ -78,6 +78,7 @@ namespace OpenRA.Mods.CA.Traits
 			var busy = EconUnitQueuesBusy(machine, now, policy.WindowTicks);
 			var reading = machine.Sample(now, CashLedger.Bank(playerResources), CashLedger.Earned(playerResources), busy, policy.WindowTicks, EconHeadroomRead(policy));
 			var before = machine.Current;
+			machine.ProducersShort = EconStateCA.HeadroomOpens(policy, reading, now); // RICH-INCOME-01
 			var changed = machine.Step(policy, reading, now);
 #if CAMEO_DEV_LOGGING
 			EconHeadroomLogRow(policy, reading, now); // PROD-OPENER-01, DEV only

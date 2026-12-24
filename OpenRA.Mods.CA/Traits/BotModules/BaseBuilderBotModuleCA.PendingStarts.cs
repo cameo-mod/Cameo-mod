@@ -39,6 +39,7 @@ namespace OpenRA.Mods.CA.Traits
 		HashSet<object> previous = new(ReferenceEqualityComparer.Instance);
 		HashSet<object> current = new(ReferenceEqualityComparer.Instance);
 		readonly Dictionary<string, int> counts = [];
+		readonly HashSet<string> queued = [];
 		readonly Dictionary<string, int> outstanding = [];
 		readonly Dictionary<object, RefineryAnchorClaim> firstService = new(ReferenceEqualityComparer.Instance);
 
@@ -91,18 +92,22 @@ namespace OpenRA.Mods.CA.Traits
 		public void Begin()
 		{
 			counts.Clear();
+			queued.Clear();
 			(previous, current) = (current, previous);
 			current.Clear();
 		}
 
 		public void Count(string name) => counts[name] = counts.GetValueOrDefault(name) + 1;
 
-		public void Visible(object queue, object item, string name)
+		public void Visible(object queue, object item, string name, bool trackQueued = false)
 		{
 			if (!current.Add(item))
 				return;
 
 			Count(name);
+			if (trackQueued)
+				queued.Add(name);
+
 			if (previous.Contains(item))
 				return;
 
@@ -167,6 +172,18 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		public int Total(string name) => counts.GetValueOrDefault(name) + outstanding.GetValueOrDefault(name);
+
+		public bool PendingOrQueued(string name) => queued.Contains(name) || outstanding.GetValueOrDefault(name) > 0;
+
+		public IEnumerable<string> PendingNames()
+		{
+			foreach (var name in queued)
+				yield return name;
+
+			foreach (var (name, count) in outstanding)
+				if (count > 0 && !queued.Contains(name))
+					yield return name;
+		}
 	}
 
 	public partial class BaseBuilderBotModuleCA
@@ -251,14 +268,24 @@ namespace OpenRA.Mods.CA.Traits
 			startCensusTick = world.WorldTick;
 			startLimits.Clear();
 			startLedger.Begin();
+			var trackDedicatedAa = AaNeedSeenArmed;
 			foreach (var actor in world.ActorsHavingTrait<Building>())
 				if (actor.Owner == player && actor.IsInWorld && !actor.IsDead)
+				{
+					if (trackDedicatedAa)
+						AaNeedSeenPrice(actor.Info);
 					startLedger.Count(StartKey(actor.Info));
+				}
 
 			foreach (var pair in world.ActorsWithTrait<ProductionQueue>())
 				if (OwnedProducer(pair.Trait))
 					foreach (var entry in pair.Trait.AllQueued())
-						startLedger.Visible(pair.Trait, entry, StartKey(entry.ActorInfo));
+					{
+						if (trackDedicatedAa)
+							AaNeedSeenPrice(entry.ActorInfo);
+						startLedger.Visible(pair.Trait, entry, StartKey(entry.ActorInfo),
+							(RefineryBeforeTechArmed && RefineryBeforeTechType(entry.Item)) || TracksProducerReplacement(entry.ActorInfo));
+					}
 
 			// A 30-tick local grace is shorter than the observed 32-tick visibility lag.
 			startLedger.Finish(world.WorldTick, Math.Max(2 * OrderGraceTicks, Info.ReadyWatchdogTicks), OwnedProducer);
@@ -284,7 +311,17 @@ namespace OpenRA.Mods.CA.Traits
 
 		internal bool StartAllowed(ActorInfo info)
 		{
+			if (FragileRearStartHeld(info.Name) || BunkerSiteRetryHeld(info.Name)
+				|| BunkerCrewProvider?.AllowsBunkerStart(info) == false)
+				return false;
+
+			if (!AaNeedSeenCanStart(info))
+				return false;
+
 			RefreshStarts();
+			if (RefineryBeforeTechArmed && RefineryBeforeTechType(info.Name) && startLedger.PendingOrQueued(info.Name))
+				return false;
+
 			var limit = StartLimit(info);
 			if (limit == int.MaxValue)
 				return true;
@@ -303,7 +340,11 @@ namespace OpenRA.Mods.CA.Traits
 
 		internal IBotOrderDisposition TrackStart(ProductionQueue queue, ActorInfo info, Order order, IBotOrderDisposition storage, RefineryAnchorClaim? firstService = null)
 		{
-			if (!firstService.HasValue && StartLimit(info) == int.MaxValue && !TechBuildings.Providers.Contains(info.Name))
+			BunkerCrewProvider?.NoteBunkerStart(info);
+
+			if (!firstService.HasValue && StartLimit(info) == int.MaxValue && !TechBuildings.Providers.Contains(info.Name)
+				&& !(RefineryBeforeTechArmed && RefineryBeforeTechType(info.Name))
+				&& !(AaNeedSeenArmed && AaNeedSeenPrice(info) > 0) && !TracksProducerReplacement(info))
 				return storage;
 
 			startLedger.Reserve(order, queue, StartKey(info), world.WorldTick, firstService);

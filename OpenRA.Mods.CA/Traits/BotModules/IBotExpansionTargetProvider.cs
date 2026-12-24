@@ -346,6 +346,9 @@ namespace OpenRA.Mods.CA.Traits
 			return 0;
 		}
 
+		/// <summary>RICH-BANK-01: whether the next refinery of <paramref name="producerId"/> (a yard, see <see cref="RefineryHandoffYard"/>) can be for a reached field that has none. Reads only; unknown = true.</summary>
+		bool ReachedFieldUnserved(uint producerId) => true;
+
 		RefineryAnchorClaim? FirstServiceClaim(Func<RefineryAnchorClaim, bool> reserved) => null;
 		bool FirstServiceCurrent(RefineryAnchorClaim claim) => false;
 		int FirstServiceFieldId(RefineryAnchorClaim claim) => -1;
@@ -579,6 +582,7 @@ namespace OpenRA.Mods.CA.Traits
 		/// current admission as used when the item is the published <see cref="WantedLinkBuilding"/>. Default: nothing (classic / switch-off providers).
 		/// </summary>
 		void NoteCrawlLinkOrdered(object owner, string item) { }
+		bool OrderedColonyLink(ProductionQueue queue, string item) => false;
 
 		/// <summary>
 		/// CRAWL-SAFETY (FINDINGS_2026-10-12 S3): the name of the armed building the planner wants at the
@@ -782,7 +786,7 @@ namespace OpenRA.Mods.CA.Traits
 	/// </summary>
 	public static class RefineryLawCrawlRoll
 	{
-		public static bool LegalLink(bool lawActive, ActorInfo actorInfo) =>
-			!lawActive || actorInfo.HasTraitInfo<GivesBuildableAreaInfo>();
+		public static bool LegalLink(bool lawActive, ActorInfo actorInfo, bool matchArea = false) =>
+			!lawActive || CreepLinkCA.Extends(actorInfo, matchArea);
 	}
 }

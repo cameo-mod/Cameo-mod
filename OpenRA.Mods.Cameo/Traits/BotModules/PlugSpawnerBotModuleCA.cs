@@ -161,6 +161,9 @@ namespace OpenRA.Mods.Cameo.Traits
 					continue;
 
 				bot.QueueOrder(Order.StartProduction(queue.Actor, plugActor, 1));
+#if CAMEO_DEV_LOGGING
+				player.PlayerActor.TraitOrDefault<CashBook>()?.NoteSpendShadowPlug(this, queue, plug.Info);
+#endif
 				orderGate.Issued(plugActor, world.WorldTick);
 			}
 		}

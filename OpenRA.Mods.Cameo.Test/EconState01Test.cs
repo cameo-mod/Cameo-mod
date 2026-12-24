@@ -233,7 +233,7 @@ namespace OpenRA.Mods.Cameo.Test
 			var plan = Source(Logic + "BaseBuildPlanCA.cs");
 			var hold = plan.IndexOf("if (stage == BaseBuildStage.S10Fractions && S8CashHoldActive(snapshot))\n\t\t\t\t\tcontinue;", StringComparison.Ordinal);
 			var econ = plan.IndexOf("if (EconHolds(stage, snapshot))\n\t\t\t\t\tcontinue;", StringComparison.Ordinal);
-			var tiers = plan.IndexOf("if (!BaseBuildTiersCA.Open(", econ, StringComparison.Ordinal);
+			var tiers = plan.IndexOf("if (!snapshot.RichOpens(stage) && !BaseBuildTiersCA.Open(", econ, StringComparison.Ordinal);
 			Assert.That(econ, Is.GreaterThan(hold), "the walk closes S8/S10 after the cash hold, before the tiers and before any candidate test");
 			Assert.That(tiers, Is.GreaterThan(econ));
 			Assert.That(Source(Logic + "BuildingPickArbiter.cs"), Does.Contain("refusals.Add(new BuildingRefusal(null, stage, BuildingReason.EconHold, RuleOf(stage, s, null)));"));

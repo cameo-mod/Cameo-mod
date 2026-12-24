@@ -112,8 +112,11 @@ namespace OpenRA.Mods.CA.Traits
 			upgradeGateHeldCost = 0;
 			upgradeGateBoughtThisVisit = false;
 
+			var floorSince = upgradeArmyFloorHeldSince; // UPG-ARMY-BEHIND-01: read before the floor ends its own hold
+
 			// PROD-FIX-02 D (row upg_army_floor_exit_01): the hold timer and the learned limit (UnitBuilderBotModuleCA.UpgradeArmyFloorExit.cs).
 			UpgradeArmyFloorExitBegin(upgradeGateKnobsTick == now);
+			UpgradeArmyBehindBegin(floorSince);
 		}
 
 		/// <summary>True when the item may be offered to the chooser. A held paid item is remembered (first one per visit) for the decision log.</summary>
@@ -126,6 +129,9 @@ namespace OpenRA.Mods.CA.Traits
 			// Only the army floor is skipped: one at a time, the unmeasured army and the cash leg stay.
 			if (tierUnlock && verdict == UpgradeGateCA.ArmyFloor && !UpgradeArmyFloorExitOn)
 				verdict = UpgradeGateCA.Verdict(cost, upgradeGatePaidInFlight, false, false, 0, 0, CashReserveRemovalOn ? long.MaxValue : upgradeGateAffordable);
+
+			// UPG-ARMY-BEHIND-01: a paid item also waits while the own army is behind the enemy army seen and the bank cannot pay for it on top of the queue.
+			verdict = UpgradeArmyBehindHold(verdict, name, cost, tierUnlock);
 
 			// PROD-FIX-02 D: an unlock, or a floor hold older than the learned limit, passes the army floor (row off = the verdict as is).
 			verdict = UpgradeArmyFloorExit(verdict, name, cost);
@@ -157,6 +163,7 @@ namespace OpenRA.Mods.CA.Traits
 			upgradeGateAffordable -= cost;
 			upgradeGateOrderedTotal += cost;
 			upgradeGateBoughtThisVisit = true;
+			upgradeArmyBehindSince = -1;
 			NoteUpgradeGate("buy", name, cost);
 
 			// PROD-FIX-02 D: the start restarts the floor hold timer; a start the exit let past the floor is also noted with its reason (waive_<reason>).

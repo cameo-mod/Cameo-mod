@@ -74,6 +74,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			public PublicMapFeatureGraph Graph;
 			public Dictionary<CPos, int> IndexOf;
 			public int RegionCount;
+#if CAMEO_DEV_LOGGING
+			public Exception Failure;
+#endif
 		}
 
 		readonly World world;
@@ -157,7 +160,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				{
 					row = "map_build_timing",
 					geometry_built = geometryBuilt,
-					geometry_null = geometry == null,
+					geometry_null = geometry == null || geometry.Failure != null,
 					geometry_ms = geometryMs,
 					features_ms = totalMs - geometryMs,
 				}));
@@ -228,6 +231,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				string.Join(",", resourceValues.OrderBy(kv => kv.Key, StringComparer.Ordinal)
 					.Select(kv => kv.Key + "=" + kv.Value));
 
+		internal static long ResourceValueOf(ResourceLayerContents content, IReadOnlyDictionary<string, int> resourceValues)
+		{
+			if (content.Type != null && resourceValues != null && resourceValues.TryGetValue(content.Type, out var unitValue))
+				return (long)unitValue * content.Density;
+
+			return 0L;
+		}
+
 		static BuiltMapGeometry BuildGeometry(World w, Locomotor ground, Locomotor naval,
 			IReadOnlyDictionary<string, int> resourceValues)
 		{
@@ -253,10 +264,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					var np = naval != null && naval.MovementCostForCell(c) != short.MaxValue;
 					passable[i] = gp;
 					navalPassable[i] = np;
-					var resourceValue = 0L;
 					var content = resourceLayer?.GetResource(c) ?? default;
-					if (resourceValues != null && resourceValues.TryGetValue(content.Type, out var unitValue))
-						resourceValue = (long)unitValue * content.Density;
+					var resourceValue = ResourceValueOf(content, resourceValues);
 					if (c.X + 1 > width)
 						width = c.X + 1;
 					if (c.Y + 1 > height)
@@ -291,14 +300,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					RegionCount = Math.Max(1, ((width + 7) / 8) * ((height + 7) / 8)),
 				};
 			}
+#if CAMEO_DEV_LOGGING
+			catch (Exception e)
+			{
+				return new BuiltMapGeometry { Failure = e };
+			}
+#else
 			catch
 			{
 				return null; // Telemetry must never crash the sim; a bad geometry stays all-missing.
 			}
+#endif
 		}
 
 		void BuildFeatures(World w, BuiltMapGeometry geometry)
 		{
+#if CAMEO_DEV_LOGGING
+			if (geometry?.Failure != null)
+			{
+				ReportMapFailure(geometry.Failure);
+				return;
+			}
+#endif
 			if (geometry == null)
 			{
 				ReportMapMissing("geometry_null");

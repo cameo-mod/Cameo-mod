@@ -88,6 +88,9 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 
 			var canStart = admitted == candidate.Name;
+			if (canStart && baseBuilder.RefineryBeforeTechArmed && world.Map.Rules.Actors.TryGetValue(candidate.Name, out var affordableRefinery))
+				baseBuilder.NoteRefineryBeforeTech(claim, bank >= baseBuilder.ProductionCost(queue, affordableRefinery), false);
+
 			var cashOnly = admitted == null && cashCost > bank && cashCost > 0
 				&& (!baseBuilder.ExpansionPrebuildEnabled || baseBuilder.DemandForQueuedItem(candidate.Name, queue.Actor) == null)
 				&& world.Map.Rules.Actors.TryGetValue(candidate.Name, out var refinery) && baseBuilder.PowerAllowsPick(queue, refinery, null)
@@ -98,6 +101,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		void RefFirstServiceS2Outcome(ProductionQueue queue, ActorInfo offered)
 		{
+			if (offered == null && firstServiceClaim is { } claim && lastRefineryGate is (RefineryGate.NoTypes
+				or RefineryGate.Met or RefineryGate.NoYard or RefineryGate.UnsafeAll or RefineryGate.UnsafeField))
+				baseBuilder.NoteRefineryBeforeTech(claim, false, true);
+
 			if (!firstServiceBudgetEnabled || offered != null && baseBuilder.Info.RefineryTypes.Contains(offered.Name))
 				return;
 
@@ -109,6 +116,26 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			firstServiceBudgetActive = firstServiceBudgetEnabled && baseBuilder.FirstServiceBudgetActive();
 			firstServiceBudgetFull = firstServiceBudgetActive && baseBuilder.FirstServiceBudgetFull();
+		}
+
+		bool RefineryBeforeTechBlocks(BaseBuildSnapshot snapshot, BaseBuildStage stage, ActorInfo item)
+		{
+			if (snapshot.OpeningActive || snapshot.SustainedActive
+				|| stage is not (BaseBuildStage.S5CoreOnce or BaseBuildStage.S8ProductionCycle or BaseBuildStage.S10Fractions)
+				|| !baseBuilder.RefineryBeforeTechWaiting() || !baseBuilder.RefineryBeforeTechLoad(item)
+				|| snapshot.DefenceThreatSeen && (IsGroundDefence(item) || baseBuilder.IsGatedAirDefence(item.Name)))
+				return false;
+
+			var personality = Ref2Personality();
+			if (IsRadarProvider(item) && OwnedRadarProviders() == 0
+				&& string.Equals(personality, Ref2First.TechPersonality, StringComparison.OrdinalIgnoreCase))
+				return false;
+
+			if (baseBuilder.Info.ProductionTypes.Contains(item.Name) && Ref2RoleCount(item.Name) == 1
+				&& string.Equals(personality, Ref2First.RushPersonality, StringComparison.OrdinalIgnoreCase))
+				return false;
+
+			return baseBuilder.HoldStartForRefinery(item.Name);
 		}
 
 		bool RefFirstServiceBlocks(ActorInfo item, BaseBuildStage stage, bool defenceThreat, bool powerRelief) =>

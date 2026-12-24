@@ -20,6 +20,32 @@ namespace OpenRA.Mods.Cameo.Test
 	{
 		const string Logic = "OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/";
 
+		[TestCase(8656, 8717)]
+		[TestCase(9757, 9818)]
+		public void ReleaseDoesNotRestartTheOrderWindow(int ready, int lastOrder)
+		{
+			Assert.That(RefineryGapDeadlineCA.PreferenceLimit(75, false, 40), Is.EqualTo(75));
+			Assert.That(RefineryGapDeadlineCA.PreferenceLimit(75, true, 40), Is.EqualTo(35));
+			Assert.That(RefineryGapDeadlineCA.PreferenceLimit(25, true, 40), Is.EqualTo(25));
+			Assert.That(RefineryGapDeadlineCA.OrderBy(ready, 14), Is.EqualTo(lastOrder));
+			Assert.That(RefineryGapDeadlineCA.LastGapVisit(null, lastOrder, 2), Is.False);
+			Assert.That(RefineryGapDeadlineCA.LastGapVisit(lastOrder, lastOrder - 2, 2), Is.False);
+			Assert.That(RefineryGapDeadlineCA.LastGapVisit(lastOrder, lastOrder - 1, 2), Is.True);
+			Assert.That(RefineryGapDeadlineCA.LastGapVisit(lastOrder, lastOrder, 1), Is.True);
+		}
+
+		[Test]
+		public void EarlyPlacementKeepsOriginalRefundClock()
+		{
+			const int original = 1000 + 75;
+			Assert.That(RefineryGapDeadlineCA.RefundDue(original, 1040, true, true), Is.False);
+			Assert.That(RefineryGapDeadlineCA.RefundDue(original, 1149, true, true), Is.False);
+			Assert.That(RefineryGapDeadlineCA.RefundDue(original, 1150, true, true), Is.True);
+			Assert.That(RefineryGapDeadlineCA.RefundDue(original, 1324, false, true), Is.False);
+			Assert.That(RefineryGapDeadlineCA.RefundDue(original, 1325, false, true), Is.True);
+			Assert.That(RefineryGapDeadlineCA.RefundDue(original, original, true, false), Is.True);
+		}
+
 		static string Read(string relative)
 		{
 			var root = new DirectoryInfo(AppContext.BaseDirectory);
@@ -134,23 +160,73 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
-		public void TheReleasedPathAsksTheGapSearchBeforeTheWholeAreaSearchInOneStepPerTick()
+		public void TheReleasedPathRunsGapBeforeFallbackAndHonorsBothDeadlines()
 		{
 			var s = Read(Logic + "BaseBuilderQueueManagerCA.PlaceAnywhere01.cs");
-			var ranked = s.IndexOf("if (candidate is CPos ranked && (ServedOnRelease(item, ranked) || !RefineryGapOn(item)))", StringComparison.Ordinal);
-			var guard = s.IndexOf("if (paStepTick == world.WorldTick)\n", Math.Max(0, ranked), StringComparison.Ordinal);
+			var guard = s.IndexOf("if (!deadlineGapOn && (paStepTick == world.WorldTick || DeferPlaceAnywhereStep(queue)))", StringComparison.Ordinal);
+			Assert.That(s, Does.Contain("var deadlineGapOn = gapOn && RefineryGapDeadlineOn;"));
+			var ranked = s.IndexOf("if (candidate is CPos ranked && (ServedOnRelease(item, ranked) || !gapOn && !fallbackOn))", StringComparison.Ordinal);
 			var near = s.IndexOf("var near = RefineryGapStep(queue, item, actorInfo);", StringComparison.Ordinal);
-			var whole = s.IndexOf("var step = PlaceAnywhereSearch(item, actorInfo, queue.Actor, refineryReleased: true);", StringComparison.Ordinal);
-			Assert.That(ranked, Is.GreaterThan(0));
-			Assert.That(guard, Is.GreaterThan(ranked));
-			Assert.That(near, Is.GreaterThan(guard));
+			var whole = s.IndexOf("var step = fallbackOn", StringComparison.Ordinal);
+			Assert.That(guard, Is.GreaterThan(0));
+			Assert.That(ranked, Is.GreaterThan(guard));
+			Assert.That(near, Is.GreaterThan(ranked));
 			Assert.That(whole, Is.GreaterThan(near));
 			Assert.That(s.Substring(near, whole - near), Does.Contain("KeepPendingAnywhere(queue, item, BuildingType.Refinery, refineryReleased: true);\n\t\t\t\treturn false;"));
+			Assert.That(s, Does.Contain("budgetMultiplier: RefineryGapDeadlineCA.WholeAreaBudgetMultiplier"));
 
 			var gap = Read(Logic + "BaseBuilderQueueManagerCA.RefineryGap01.cs");
-			Assert.That(gap, Does.Contain("var budget = CrawlGrant();"), "the cell budget of the whole-area search");
+			Assert.That(gap, Does.Contain("var budget = CrawlGrant();"), "the cell budget of the gap search");
 			Assert.That(gap, Does.Contain("NotePlaceAnywhereStep();"), "it takes the one step of the tick");
-			Assert.That(gap, Does.Contain("pass.Spent = true;"), "after a miss the whole-area search runs");
+			Assert.That(gap, Does.Contain("pass.Spent = true;"), "the old off path stays unchanged");
+			Assert.That(gap, Does.Contain("pass.ReleasedTick = now;"));
+			Assert.That(gap, Does.Contain("RefineryGapDeadlineCA.Reached(pass.ReleasedTick, now)"));
+
+			var search = Read(Logic + "RefineryGapSearch.cs");
+			Assert.That(search, Does.Contain("(int)(byFloor[next] >> 32) > Reach(bestKey)"),
+				"rectangles whose lower bound is outside every field's useful reach are skipped in sorted order");
+		}
+
+		[Test]
+		public void DeadlineRowIsDefaultOffAndArmedOnlyInTheGenericOverlay()
+		{
+			var module = Read("OpenRA.Mods.CA/Traits/BotModules/BaseBuilderBotModuleCA.cs");
+			Assert.That(module, Does.Contain("public readonly bool RefineryGapDeadline = false;"));
+			Assert.That(module, Does.Contain("public bool RefineryGapDeadlineArmed => Info.RefineryGapDeadline && switchesActive;"));
+
+			var ai = Read("mods/cameo/ai/ai.yaml");
+			Assert.That(ai, Does.Contain("RefineryGapDeadline: true"));
+			var switches = Read("tools/ai/increment_switches.yaml");
+			Assert.That(switches, Does.Contain("refinery_gap_deadline_01: []"));
+			Assert.That(switches, Does.Contain("refinery_gap_deadline_01: restraint"));
+			Assert.That(switches, Does.Contain("BaseBuilderBotModuleCA@generic:\n      RefineryGapDeadline: true"));
+		}
+
+		[Test]
+		public void SixtyProvidersWithOnlyTheLastLegalCellArePlacedWithoutCancellation()
+		{
+			var rects = new PlaceAnywhereCA.Rect[60];
+			for (var i = 0; i < rects.Length; i++)
+				rects[i] = new PlaceAnywhereCA.Rect(i, 0, 1, 1);
+
+			var search = new RefineryGapSearch(rects);
+			var outcome = search.Step(32 * RefineryGapDeadlineCA.WholeAreaBudgetMultiplier,
+				RefineryGapDeadlineCA.MaxSkippedPerVisit, _ => 5, cell => cell.X == 59, _ => 0);
+			Assert.That(outcome, Is.EqualTo(RefineryGapSearch.Outcome.Site));
+			Assert.That(search.Best, Is.EqualTo((CPos?)new CPos(59, 0)));
+			Assert.That(RefineryGapDeadlineCA.CancelWholeArea(100, 150, false, true), Is.False);
+		}
+
+		[Test]
+		public void WholeAreaCancelsWhenCompleteOrAtTheReleaseLimit()
+		{
+			Assert.That(RefineryGapDeadlineCA.Reached(100, 174), Is.False);
+			Assert.That(RefineryGapDeadlineCA.Reached(100, 175), Is.True);
+			Assert.That(RefineryGapDeadlineCA.CancelWholeArea(100, 149, true, false), Is.True);
+			Assert.That(RefineryGapDeadlineCA.CancelWholeArea(100, 349, false, false), Is.False);
+			Assert.That(RefineryGapDeadlineCA.CancelWholeArea(100, 350, false, false), Is.True);
+			Assert.That(RefineryGapDeadlineCA.HardTimeout(100, 350, false), Is.True);
+			Assert.That(RefineryGapDeadlineCA.HardTimeout(100, 350, true), Is.False, "a completed no-site pass receives the normal ban");
 		}
 
 		[Test]

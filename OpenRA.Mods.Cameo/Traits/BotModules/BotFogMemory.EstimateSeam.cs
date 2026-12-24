@@ -29,7 +29,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		bool estimatePassOpen;
 		bool estimatePublished;
 
-		/// <summary>The published pass; null until the first full pass was swapped in (and again after a load, until the first pass).</summary>
+		/// <summary>The published pass; null while the last pass did not write every living enemy (also before the first pass and after a load).</summary>
 		internal EnemyEstimateFrame EstimateCurrent
 		{
 			get
@@ -57,7 +57,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 		}
 
-		/// <summary>The estimate runs and a full pass is published.</summary>
+		/// <summary>The estimate runs and the last pass wrote every living enemy.</summary>
 		internal bool EstimateArmed => EstimateOn && estimatePublished;
 
 		/// <summary>The slot of a player in the frames: its index in world.Players. -1 before the first pass or for an unknown player. One dictionary read, no loop.</summary>
@@ -112,6 +112,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 		}
 
+		/// <summary>ESTIMATE_EMPTY_NOT_ZERO_01: a living enemy of the open pass (AdvanceEstimate, for every enemy, fed or not). The pass is published only when each one was written.</summary>
+		void EstimateExpect(OpenRA.Player enemy)
+		{
+			if (estimatePassOpen && enemy.WinState != WinState.Lost)
+				estimateBack.ExpectEnemy(EstimateSlot(enemy));
+		}
+
 		/// <summary>
 		/// One enemy's numbers of the open pass (AdvanceEstimate, after the core advanced). A defeated enemy is not written, so it reads 0 and is not in the total.
 		/// The base point is the centre of the remembered base buildings (sums as long, truncating division).
@@ -121,13 +128,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			if (!estimatePassOpen || enemy.WinState == WinState.Lost)
 				return;
 
+			// The team board served this enemy, so the own walk fed nothing in this pass: old numbers are not an estimate of now. The enemy stays unwritten.
+			if (!state.Walked)
+				return;
+
+			state.Walked = false;
 			var unplaced = EnemyEstimateFrame.SatAdd(snapshot.Unlocated, snapshot.Unseen);
 			var centre = baseCount > 0 ? new CPos((int)(baseX / baseCount), (int)(baseY / baseCount)) : CPos.Zero;
 			estimateBack.SetEnemy(EstimateSlot(enemy), EnemyEstimateFrame.SatAdd(located, unplaced), unplaced, state.SeenNowValue, state.Core.RateMilli,
 				state.LastCombatSightTick, baseCount > 0, centre);
 		}
 
-		/// <summary>End of a pass (BotSituation, after the enemy loop): the back frame becomes the published one. One reference swap.</summary>
+		/// <summary>End of a pass (BotSituation, after the enemy loop): the back frame becomes the published one. One reference swap. A pass that missed a living enemy is not published: every reader keeps its own value.</summary>
 		internal void EstimateFrameEnd()
 		{
 			if (!estimatePassOpen)
@@ -138,7 +150,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 			estimatePassOpen = false;
 			(estimateFront, estimateBack) = (estimateBack, estimateFront);
-			estimatePublished = true;
+			estimatePublished = estimateFront.Complete();
 #if CAMEO_DEV_LOGGING
 			EstimatePartStop();
 			EstimatePassTimerStop();
