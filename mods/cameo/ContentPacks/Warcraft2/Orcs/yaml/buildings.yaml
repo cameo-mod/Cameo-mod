@@ -293,7 +293,7 @@ wc2_orcs_golbinalchemist:
 	Inherits@WC2BUILDING: ^WC2OrcBuilding
 	Inherits@wc2_inventor: ^WC2Inventor
 	Tooltip:
-		Name: Golbin Alchemist
+		Name: Goblin Alchemist
 	Buildable:
 		Prerequisites: ~wc2_orcs_greathall, wc2_orcs_stronghold
 		Queue: Building, RABuilding

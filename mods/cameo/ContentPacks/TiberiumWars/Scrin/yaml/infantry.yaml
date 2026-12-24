@@ -1,6 +1,3 @@
-# Map/editor-ready visual foundation. Production roles, weapons, abilities, and
-# final gameplay values are intentionally deferred with the rest of the roster.
-
 ^ScrinInfantryVisual:
 	Inherits: ^DefaultInfantry
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
@@ -19,24 +16,72 @@
 	-WithDeathAnimation:
 	-Voiced:
 
+scrin_buzzers:
+	Inherits: ^ScrinInfantryVisual
+	Inherits@EXPERIENCE: ^GainsExperienceInfantry
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferInfantry: ^PrioritizeInfantry
+	RevealsShroud:
+		Range: 8c0
+	Tooltip:
+		Name: actor_scrin_buzzers.name
+	Buildable:
+		BuildDurationModifier: 75
+		Queue: ScrinInfantry
+		BuildPaletteOrder: 5
+		Prerequisites: ~scrin_portal
+		Icon: icon
+		IconPalette: player_rgba
+		IconPaletteIsPlayerPalette: true
+		Description: Fast blade swarm. Shreds nearby infantry. Cannot attack vehicles or structures.
+	Valued:
+		Cost: 120
+	Health:
+		HP: 18000
+	Mobile:
+		Speed: 126
+		Voice:
+	# Pursue nearby infantry once a short attack-move ends.
+	AutoTarget:
+		InitialStance: AttackAnything
+		ScanRadius: 4
+	Armament:
+		Weapon: ScrinBuzzerBlades
+	AttackFrontal:
+		FacingTolerance: 512
+		Voice:
+		PauseOnCondition: disabled || materializing
+	RenderSprites:
+		PlayerPalette: scrin_buzzers_player
+
 scrin_disintegrator:
 	Inherits: ^ScrinInfantryVisual
+	Inherits@EXPERIENCE: ^GainsExperienceInfantry
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferTank: ^PrioritizeTank
+	Inherits@PreferVehicle: ^PrioritizeVehicle
+	Inherits@PreferBuilding: ^PrioritizeBuilding
 	Voiced:
 		VoiceSet: ScrinDisintegratorVoice
+	RevealsShroud:
+		Range: 6c0
 	Tooltip:
 		Name: actor_scrin_disintegrator.name
 	Buildable:
+		BuildDurationModifier: 75
 		Queue: ScrinInfantry
 		BuildPaletteOrder: 10
 		Prerequisites: ~scrin_portal
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Basic ranged infantry.
+		Description: Short-range demolition infantry. Strong against armour and structures. Vulnerable to rifle fire.
 	Valued:
-		Cost: 200
+		Cost: 150
 	Health:
-		HP: 15000
+		HP: 18750
+	Mobile:
+		Speed: 68
 	Armament:
 		Weapon: ScrinDisintegratorBeam
 		LocalOffset: 252,35,227
@@ -62,11 +107,17 @@ scrin_assimilator:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Captures and repairs structures.
+		Description: Captures and repairs structures. Cloaks while stationary.
 	Valued:
 		Cost: 500
 	Health:
 		HP: 5000
+	Cloak@stationary:
+		DetectionTypes: GroundCloak
+		InitialDelay: 50
+		CloakDelay: 50
+		UncloakOn: Move, Damage, Attack, Infiltrate, Load, Unload
+		RequiresCondition: !disabled && !materializing
 	Passenger:
 		CustomPipType: engineer
 	Garrisoner:
@@ -94,26 +145,33 @@ scrin_assimilator:
 
 scrin_shock_trooper:
 	Inherits: ^ScrinInfantryVisual
+	Inherits@EXPERIENCE: ^GainsExperienceInfantry
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferTank: ^PrioritizeTank
+	Inherits@PreferVehicle: ^PrioritizeVehicle
+	-Crushable:
 	Voiced:
 		VoiceSet: ScrinShockTrooperVoice
+	RevealsShroud:
+		Range: 7c0
 	Tooltip:
 		Name: actor_scrin_shock_trooper.name
 	Buildable:
 		Queue: ScrinInfantry
 		BuildPaletteOrder: 30
-		Prerequisites: ~scrin_portal, scrin_nerve_center
+		Prerequisites: ~scrin_portal, scrin_stasis_chamber
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Heavy anti-vehicle infantry.
+		Description: Long-range anti-armour infantry. Requires protection from rifle fire.
 	Valued:
-		Cost: 600
+		Cost: 400
 	Health:
-		HP: 40000
+		HP: 44000
 	Mobile:
 		Voice: Move
 	Armament:
-		Weapon: ScrinShockDiscs
+		Weapon: ScrinShockTrooperDiscs
 		LocalOffset: 143,8,228
 	AttackFrontal:
 		FacingTolerance: 64
@@ -124,10 +182,18 @@ scrin_shock_trooper:
 
 scrin_shock_trooper_blink_pack:
 	Inherits: ^ScrinInfantryVisual
+	Inherits@EXPERIENCE: ^GainsExperienceInfantry
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferTank: ^PrioritizeTank
+	Inherits@PreferVehicle: ^PrioritizeVehicle
+	Inherits@PreferAir: ^PrioritizeAir
+	-Crushable:
 	BotRoles:
 		Roles: guerrilla
 	Voiced:
 		VoiceSet: ScrinShockTrooperVoice
+	RevealsShroud:
+		Range: 8c0
 	Tooltip:
 		Name: actor_scrin_shock_trooper_blink_pack.name
 	Buildable:
@@ -137,16 +203,16 @@ scrin_shock_trooper_blink_pack:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Elite Shock Trooper equipped for rapid repositioning.
+		Description: Elite anti-armour and anti-air infantry. Can teleport up to 12 cells. Vulnerable to rifle fire.
 	Valued:
-		Cost: 900
+		Cost: 650
 	Health:
 		HP: 48000
 	Mobile:
 		Speed: 65
 		Voice: Move
 	Armament:
-		Weapon: ScrinShockDiscs
+		Weapon: ScrinBlinkDiscs
 		LocalOffset: 156,13,235
 	AttackFrontal:
 		FacingTolerance: 64
@@ -166,26 +232,31 @@ scrin_shock_trooper_blink_pack:
 
 scrin_ravager:
 	Inherits: ^ScrinInfantryVisual
+	Inherits@EXPERIENCE: ^GainsExperienceInfantry
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferInfantry: ^PrioritizeInfantry
 	Voiced:
 		VoiceSet: ScrinRavagerVoice
+	RevealsShroud:
+		Range: 8c0
 	Tooltip:
 		Name: actor_scrin_ravager.name
 	Buildable:
 		Queue: ScrinInfantry
 		BuildPaletteOrder: 50
-		Prerequisites: ~scrin_portal, scrin_nerve_center
+		Prerequisites: ~scrin_portal, scrin_stasis_chamber
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Rapid-firing Tiberium shard infantry.
+		Description: Fast shard raider. Hunts infantry and exposed harvesters.
 	Valued:
-		Cost: 750
+		Cost: 450
 	Health:
-		HP: 35000
+		HP: 27000
 	Mobile:
-		Speed: 60
+		Speed: 100
 	Armament:
-		Weapon: ScrinShardBeam
+		Weapon: ScrinRavagerShards
 		LocalOffset: 388,1,550
 	AttackFrontal:
 		FacingTolerance: 64
@@ -198,17 +269,19 @@ scrin_mastermind:
 	Inherits: ^ScrinInfantryVisual
 	Voiced:
 		VoiceSet: ScrinMastermindVoice
+	RevealsShroud:
+		Range: 8c0
 	Tooltip:
 		Name: actor_scrin_mastermind.name
 	Buildable:
 		Queue: ScrinInfantry
 		BuildPaletteOrder: 60
-		Prerequisites: ~scrin_portal, scrin_stasis_chamber
+		Prerequisites: ~scrin_portal, scrin_stasis_chamber, scrin_technology_assembler
 		BuildLimit: 1
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Advanced battlefield control infantry.
+		Description: Takes control of one enemy unit.
 	Valued:
 		Cost: 1500
 	Health:
@@ -235,6 +308,8 @@ scrin_prodigy:
 	Inherits: ^ScrinInfantryVisual
 	Voiced:
 		VoiceSet: ScrinProdigyVoice
+	RevealsShroud:
+		Range: 8c0
 	Tooltip:
 		Name: actor_scrin_prodigy.name
 	Buildable:
@@ -245,7 +320,7 @@ scrin_prodigy:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Elite Scrin command organism.
+		Description: Takes control of up to two enemy units.
 	Valued:
 		Cost: 2500
 	Health:

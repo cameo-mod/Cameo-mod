@@ -16255,6 +16255,10 @@ DefuseKit:
 			FlyingInfantry: 69
 			SubmarineLight: 90
 			SubmarineHeavy: 91
+			COMPOSITE: 84
+			BLAST: 62
+			REFLECTOR: 84
+			ARMOR: 70
 		DamageTypes: Prone75Percent, TriggerProne, RadiationDeath
 	Warhead@Nuclear_Super_Percentage: AreaDamagePercentage
 		ValidTargets: Ground, Water, Air
@@ -16343,6 +16347,11 @@ DefuseKit:
 			FlyingInfantry: 49
 			SubmarineLight: 52
 			SubmarineHeavy: 50
+			HAZMAT: 99
+			COMPOSITE: 39
+			BLAST: 71
+			REFLECTOR: 70
+			ARMOR: 70
 		DamageTypes: Prone75Percent, TriggerProne, RippedApartDeath
 	Warhead@Sniper_Light_Percentage: AreaDamagePercentage
 		ValidTargets: Infantry, Monster, Garrisoned

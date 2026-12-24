@@ -507,7 +507,7 @@ cabal_enlighted:
 	Valued:
 		Cost: 1600
 	Tooltip:
-		Name: Enlighted
+		Name: Enlightened
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Buildable:

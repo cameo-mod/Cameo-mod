@@ -283,6 +283,8 @@ army_lunar_buggy:
 	Inherits@AntiVeh: ^PrioritizeVehicle
 	Inherits@AntiTank: ^PrioritizeTank
 	Inherits@AntiAir: ^PrioritizeAir
+	BotRoles:
+		Roles: guerrilla
 	Tooltip:
 		Name: Lunar Buggy
 	Valued:
@@ -320,8 +322,6 @@ army_dundun:
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@AntiDef: ^PrioritizeDefence
 	Inherits@EMP: ^FrontalEMP
-	BotRoles:
-		Roles: guerrilla
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildDuration: 1500

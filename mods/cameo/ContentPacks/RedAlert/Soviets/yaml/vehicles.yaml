@@ -454,8 +454,6 @@ ra1_soviets_gorynychtank:
 	Inherits@NuclearWarDoctrineRA1: ^NuclearWarDoctrineRA1
 	Inherits@UnstableIsotopesUpgradeRA1: ^UnstableIsotopesUpgradeRA1
 	Inherits@StaliniumTeamUpgradeRA1: ^StaliniumTeamUpgradeRA1
-	BotRoles:
-		Roles: guerrilla
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 190
@@ -606,6 +604,8 @@ ra1_soviets_kotinnucleartank:
 	Inherits@AntiTank: ^PrioritizeTank
 	Inherits@NuclearWarDoctrineRA1: ^NuclearWarDoctrineRA1
 	Inherits@UnstableIsotopesUpgradeRA1: ^UnstableIsotopesUpgradeRA1
+	BotRoles:
+		Roles: guerrilla
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		Prerequisites: ~ra1_soviets_warfactory, ~ra1_soviets_upgrade_kotinnucleartank

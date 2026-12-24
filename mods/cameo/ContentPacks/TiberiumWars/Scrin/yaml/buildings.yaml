@@ -1,7 +1,3 @@
-# Structures-and-defenses foundation. These actors are available to maps and the
-# editor, but stay outside production until the Drone Ship, weapons, and the rest
-# of the faction exist.
-
 ^Scrin3x1Shape:
 	HitShape:
 		UseTargetableCellsOffsets: true
@@ -40,6 +36,9 @@
 
 scrin_drone_platform:
 	Inherits: ^ScrinBuilding
+	# Deployed yards lack Buildable, so BotRoleSets cannot derive this role.
+	BotRoles:
+		Roles: conyard
 	Voiced:
 		VoiceSet: ScrinDronePlatformVoice
 	Inherits@conyard: ^Conyard
@@ -106,6 +105,7 @@ scrin_reactor:
 	Tooltip:
 		Name: actor_scrin_reactor.name
 	Buildable:
+		BuildDurationModifier: 45
 		Queue: Building, RABuilding
 		BuildPaletteOrder: 10
 		Prerequisites: ~scrin_drone_platform, ~!scrin_upgrade_fusion_reactor
@@ -167,6 +167,12 @@ scrin_fusion_reactor:
 
 scrin_extractor:
 	Inherits: ^ScrinBuilding
+	# Expansion defence needs an explicit construction observer, as on ^Refinery.
+	RefineryConstructionState:
+	UpdatesCount@EconomyDamage:
+		Type: RefineryKilled
+		LossType: RefineryLost
+		UpdateOn: Killed
 	Health:
 		HP: 300000
 	Voiced:
@@ -176,6 +182,7 @@ scrin_extractor:
 	Tooltip:
 		Name: actor_scrin_extractor.name
 	Buildable:
+		BuildDurationModifier: 45
 		Queue: Building, RABuilding
 		BuildPaletteOrder: 20
 		Prerequisites: ~scrin_drone_platform
@@ -231,6 +238,7 @@ scrin_portal:
 	Tooltip:
 		Name: actor_scrin_portal.name
 	Buildable:
+		BuildDurationModifier: 45
 		Queue: Building, RABuilding
 		BuildPaletteOrder: 30
 		Prerequisites: ~scrin_drone_platform, scrin_reactor
@@ -239,7 +247,7 @@ scrin_portal:
 		IconPaletteIsPlayerPalette: true
 		Description: Trains Scrin infantry.
 	Valued:
-		Cost: 800
+		Cost: 600
 	Power:
 		Amount: -20
 	Building:
@@ -296,6 +304,7 @@ scrin_warp_gate:
 	Tooltip:
 		Name: actor_scrin_warp_gate.name
 	Buildable:
+		BuildDurationModifier: 45
 		Queue: Building, RABuilding
 		BuildPaletteOrder: 40
 		Prerequisites: ~scrin_drone_platform, scrin_reactor, scrin_extractor
@@ -355,6 +364,7 @@ scrin_gravity_stabilizer:
 	Tooltip:
 		Name: actor_scrin_gravity_stabilizer.name
 	Buildable:
+		BuildDurationModifier: 45
 		Queue: Building, RABuilding
 		BuildPaletteOrder: 50
 		Prerequisites: ~scrin_drone_platform, scrin_reactor, scrin_extractor
@@ -401,6 +411,8 @@ scrin_gravity_stabilizer:
 		ProductionTypes: ScrinAircraft
 
 scrin_nerve_center:
+	BotRoles:
+		Roles: tech
 	Inherits: ^ScrinBuilding
 	Health:
 		HP: 250000
@@ -411,6 +423,7 @@ scrin_nerve_center:
 	Tooltip:
 		Name: actor_scrin_nerve_center.name
 	Buildable:
+		BuildDurationModifier: 45
 		Queue: Building, RABuilding
 		BuildPaletteOrder: 60
 		Prerequisites: ~scrin_drone_platform, scrin_reactor, scrin_extractor
@@ -447,6 +460,8 @@ scrin_nerve_center:
 		ProductionType: Upgrades
 
 scrin_stasis_chamber:
+	BotRoles:
+		Roles: tech
 	Inherits: ^ScrinBuilding
 	Health:
 		HP: 180000
@@ -457,6 +472,7 @@ scrin_stasis_chamber:
 	Tooltip:
 		Name: actor_scrin_stasis_chamber.name
 	Buildable:
+		BuildDurationModifier: 45
 		Queue: Building, RABuilding
 		BuildPaletteOrder: 70
 		Prerequisites: ~scrin_drone_platform, scrin_portal, scrin_nerve_center
@@ -465,7 +481,7 @@ scrin_stasis_chamber:
 		IconPaletteIsPlayerPalette: true
 		Description: Unlocks elite infantry and advanced control technologies.
 	Valued:
-		Cost: 1200
+		Cost: 800
 	Power:
 		Amount: -30
 	Building:
@@ -488,6 +504,7 @@ scrin_technology_assembler:
 	Tooltip:
 		Name: actor_scrin_technology_assembler.name
 	Buildable:
+		BuildDurationModifier: 45
 		Queue: Building, RABuilding
 		BuildPaletteOrder: 80
 		Prerequisites: ~scrin_drone_platform, scrin_nerve_center
@@ -544,6 +561,8 @@ scrin_buzzer_hive:
 	Inherits@buildup: ^ScrinAuthenticBuildup
 	Inherits@shape: ^1x1Shape
 	Inherits@AUTOTARGET: ^AutoTargetAll
+	RevealsShroud:
+		Range: 6c0
 	Tooltip:
 		Name: actor_scrin_buzzer_hive.name
 	Buildable:
@@ -553,7 +572,7 @@ scrin_buzzer_hive:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Basic defensive organism.
+		Description: Close defense against infantry swarms.
 	Valued:
 		Cost: 500
 	Power:
@@ -572,6 +591,8 @@ scrin_buzzer_hive:
 
 scrin_photon_cannon:
 	Inherits: ^ScrinDefense
+	Armor:
+		Type: Concrete
 	Health:
 		HP: 105000
 	Voiced:
@@ -579,6 +600,8 @@ scrin_photon_cannon:
 	Inherits@buildup: ^ScrinAuthenticBuildup
 	Inherits@shape: ^1x1Shape
 	Inherits@AUTOTARGET: ^AutoTargetAll
+	RevealsShroud:
+		Range: 7c0
 	Tooltip:
 		Name: actor_scrin_photon_cannon.name
 	Buildable:
@@ -588,7 +611,7 @@ scrin_photon_cannon:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: General-purpose anti-ground and anti-air defense.
+		Description: Anti-vehicle defense. Cannot engage aircraft.
 	Valued:
 		Cost: 1000
 	Power:
@@ -626,6 +649,8 @@ scrin_plasma_missile_battery:
 	Inherits@buildup: ^ScrinAuthenticBuildup
 	Inherits@shape: ^1x1Shape
 	Inherits@AUTOTARGET: ^AutoTargetAll
+	RevealsShroud:
+		Range: 9c0
 	Tooltip:
 		Name: actor_scrin_plasma_missile_battery.name
 	Buildable:
@@ -635,9 +660,9 @@ scrin_plasma_missile_battery:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Long-range heavy defense.
+		Description: Long-range anti-air defense. Shuts down on low power.
 	Valued:
-		Cost: 1600
+		Cost: 1000
 	Power:
 		Amount: -40
 	Building:
@@ -663,6 +688,7 @@ scrin_plasma_missile_battery:
 		PauseOnCondition: disabled
 	RenderSprites:
 		PlayerPalette: scrin_plasma_missile_battery_player
+	Inherits@DisabledOverlay: ^DisableOnLowPower
 
 scrin_growth_accelerator:
 	Inherits: ^ScrinBuilding
@@ -681,7 +707,7 @@ scrin_growth_accelerator:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Supports Tiberium harvesting operations.
+		Description: Seeds nearby ground with Tiberium every 75 ticks.
 	Valued:
 		Cost: 1000
 	Power:
@@ -697,9 +723,6 @@ scrin_growth_accelerator:
 		Interval: 75
 		MaxRange: 100
 
-# Reaper-17's enhanced Growth Accelerator. This visual uses the authentic
-# additional Tiberium extraction pods, but gameplay income/regrowth behavior
-# remains deferred with the playable faction rules.
 scrin_growth_stimulator:
 	Inherits: ^ScrinBuilding
 	Health:
@@ -717,7 +740,7 @@ scrin_growth_stimulator:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Advanced Tiberium support structure.
+		Description: Seeds Tiberium faster and over a wider area than the Growth Accelerator.
 	Valued:
 		Cost: 2000
 	Power:
@@ -735,13 +758,17 @@ scrin_growth_stimulator:
 
 scrin_storm_column:
 	Inherits: ^ScrinDefense
+	Armor:
+		Type: Steel
 	Health:
-		HP: 150000
+		HP: 240000
 	Voiced:
 		VoiceSet: ScrinStormColumnVoice
 	Inherits@buildup: ^ScrinAuthenticBuildup
 	Inherits@shape: ^1x1Shape
 	Inherits@AUTOTARGET: ^AutoTargetAll
+	RevealsShroud:
+		Range: 10c0
 	Tooltip:
 		Name: actor_scrin_storm_column.name
 	Buildable:
@@ -751,7 +778,7 @@ scrin_storm_column:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: High-tier ion storm defense.
+		Description: High-tier defense against vehicles and aircraft. Shuts down on low power.
 	Valued:
 		Cost: 2500
 	Power:
@@ -772,6 +799,7 @@ scrin_storm_column:
 	AttackOmni:
 		Voice:
 		PauseOnCondition: disabled
+	Inherits@DisabledOverlay: ^DisableOnLowPower
 
 scrin_rift_generator:
 	Inherits: ^ScrinBuilding
@@ -917,7 +945,7 @@ scrin_tiberium_hive:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Tiberium-infused defensive organism.
+		Description: Sprays acid across groups of scout vehicles. Vulnerable to tanks, infantry and aircraft.
 	Valued:
 		Cost: 1200
 	Power:
@@ -929,7 +957,7 @@ scrin_tiberium_hive:
 	RenderSprites:
 		PlayerPalette: scrin_tiberium_hive_player
 	Armament:
-		Weapon: ScrinAcidBeam
+		Weapon: ScrinHiveAcid
 	AttackOmni:
 		Voice:
 		PauseOnCondition: disabled

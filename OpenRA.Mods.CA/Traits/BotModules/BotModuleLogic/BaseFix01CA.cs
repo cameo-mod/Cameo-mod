@@ -31,23 +31,28 @@ namespace OpenRA.Mods.CA.Traits
 	// BASE-FIX-01 (AUDIT_BASE_01). Pure decisions, no state.
 	public static class BaseFix01CA
 	{
+		static readonly OpeningSlot[] TechStep = [new(OpeningRole.TechCenter, 1)];
+
 		/// <summary>
 		/// BASE-02 (opening_standard_order, USER): the standard order, a soft guideline: power, barracks, refinery, war factory, refinery, then the 2nd barracks OR the
 		/// 2nd war factory (<paramref name="secondBarracksFirst"/> picks which, per faction), radar, airfield, the other 2nd production building, tech center, the 3rd
 		/// production buildings, passive income. The Required count is the number of the role owned or in production that satisfies the slot.
 		/// </summary>
-		public static OpeningSlot[] StandardOrder(bool secondBarracksFirst) =>
+		/// <param name="secondBarracksFirst">Prefer a second barracks over a second factory.</param>
+		/// <param name="earlyTech">Try the tech step before duplicating either producer.</param>
+		public static OpeningSlot[] StandardOrder(bool secondBarracksFirst, bool earlyTech = false) =>
 		[
 			new(OpeningRole.Power, 1),
 			new(OpeningRole.Barracks, 1),
 			new(OpeningRole.Refinery, 1),
 			new(OpeningRole.WarFactory, 1),
 			new(OpeningRole.Refinery, 2),
+			.. earlyTech ? TechStep : [],
 			secondBarracksFirst ? new(OpeningRole.Barracks, 2) : new(OpeningRole.WarFactory, 2),
 			new(OpeningRole.Radar, 1),
 			new(OpeningRole.Airfield, 1),
 			secondBarracksFirst ? new(OpeningRole.WarFactory, 2) : new(OpeningRole.Barracks, 2),
-			new(OpeningRole.TechCenter, 1),
+			.. earlyTech ? [] : TechStep,
 			new(OpeningRole.Barracks, 3),
 			new(OpeningRole.WarFactory, 3),
 			new(OpeningRole.PassiveIncome, 1),

@@ -1,0 +1,47 @@
+# Scrin production priorities for the standard Cameo bots. Actor lists and queue
+# names live in ai/ai.yaml because MiniYaml merges dictionaries, not lists.
+Player:
+	BaseBuilderBotModuleCA@generic:
+		# The Nerve Center unlocks the Devourer and the Stasis Chamber.
+		OpeningTechBeforeDuplicatesFactions: scrin
+		BuildingLimits:
+			scrin_extractor: 10
+			scrin_portal: 10
+			scrin_warp_gate: 10
+			scrin_gravity_stabilizer: 10
+			scrin_nerve_center: 1
+			scrin_stasis_chamber: 1
+			scrin_technology_assembler: 1
+			scrin_signal_transmitter: 1
+			scrin_warp_chasm: 1
+		BuildingFractions:
+			scrin_extractor: 15
+			scrin_portal: 15
+			scrin_warp_gate: 15
+			scrin_gravity_stabilizer: 10
+			scrin_nerve_center: 5
+			scrin_stasis_chamber: 10
+			scrin_technology_assembler: 5
+			scrin_signal_transmitter: 1
+			scrin_warp_chasm: 1
+			scrin_buzzer_hive: 6
+			scrin_photon_cannon: 6
+			scrin_plasma_missile_battery: 10
+			scrin_storm_column: 5
+	UnitBuilderBotModuleCA@generic:
+		UnitsToBuild:
+			scrin_harvester: 10
+			scrin_buzzers: 5
+			scrin_disintegrator: 5
+			scrin_shock_trooper: 6
+			scrin_shock_trooper_blink_pack: 2
+			scrin_ravager: 3
+			scrin_seeker: 5
+			scrin_gun_walker: 10
+			scrin_devourer_tank: 5
+			scrin_corrupter: 1
+			scrin_annihilator_tripod: 3
+			scrin_reaper_tripod: 2
+			scrin_stormrider: 5
+			scrin_devastator_warship: 2
+			scrin_planetary_assault_carrier: 1

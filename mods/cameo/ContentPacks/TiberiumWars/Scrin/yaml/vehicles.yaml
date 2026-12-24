@@ -1,6 +1,3 @@
-# Map/editor-ready visual foundation. Production, weapons, abilities, and final
-# gameplay values are intentionally deferred with the rest of the Scrin roster.
-
 ^ScrinVehicleVisual:
 	Inherits: ^Vehicle
 	Inherits@materialization: ^ScrinFactoryMaterialization
@@ -28,6 +25,8 @@ scrin_explorer:
 	Inherits: ^ScrinHoverVisual
 	Voiced:
 		VoiceSet: ScrinExplorerVoice
+	RevealsShroud:
+		Range: 8c0
 	Tooltip:
 		Name: actor_scrin_explorer.name
 	Buildable:
@@ -50,28 +49,33 @@ scrin_explorer:
 scrin_harvester:
 	Inherits: ^ScrinHoverVisual
 	Inherits@harvester: ^Harvester
+	Inherits@fieldrepair: ^TibHealable
+	ChangesHealth@TIBREPAIR:
+		Step: 1400
 	Voiced:
 		VoiceSet: ScrinHarvesterVoice
 	Tooltip:
 		Name: actor_scrin_harvester.name
 	Buildable:
+		BuildDurationModifier: 55
 		Queue: ScrinVehicle, ScrinAdvancedVehicle
 		BuildPaletteOrder: 20
 		Prerequisites: scrin_extractor
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Collects Tiberium for processing at an Extractor.
+		Description: Delivers resources to an Extractor. Repairs on Tiberium after combat.
 	Valued:
 		Cost: 1400
 	Health:
 		HP: 140000
 	Harvester:
 		HarvestFacings: 32
+		BaleUnloadDelay: 1
 	StoresResources:
 		Capacity: 50
 	Mobile:
-		Speed: 60
+		Speed: 68
 		TurnSpeed: 12
 	RenderSprites:
 		PlayerPalette: scrin_harvester_player
@@ -79,28 +83,41 @@ scrin_harvester:
 scrin_seeker:
 	Inherits: ^ScrinHoverVisual
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@EXPERIENCE: ^GainsExperienceVehicle
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferAir: ^PrioritizeAir
+	Inherits@PreferVehicle: ^PrioritizeVehicle
 	BotRoles:
 		Roles: guerrilla
 	Voiced:
 		VoiceSet: ScrinSeekerVoice
+	RevealsShroud:
+		Range: 10c0
 	Tooltip:
 		Name: actor_scrin_seeker.name
 	Buildable:
+		BuildDurationModifier: 50
 		Queue: ScrinVehicle, ScrinAdvancedVehicle
 		BuildPaletteOrder: 30
 		Prerequisites: scrin_reactor, scrin_extractor
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Fast anti-ground and anti-air scout vehicle.
+		Description: Fast hover vehicle. Detects cloaked units and hunts light vehicles and aircraft.
 	Valued:
-		Cost: 700
+		Cost: 650
+	Armor:
+		Type: Light
 	Health:
 		HP: 65000
 	Mobile:
-		Speed: 90
+		Speed: 112
+	DetectCloaked:
+		Range: 5c0
+		DetectionTypes: Cloak, GroundCloak, Hijacker
+		RequiresCondition: !disabled
 	Armament:
-		Weapon: ScrinSeekerDiscs
+		Weapon: ScrinSeekerHomingDiscs
 		LocalOffset: -27,2,490
 	AttackFrontal:
 		FacingTolerance: 128
@@ -112,24 +129,37 @@ scrin_seeker:
 scrin_devourer_tank:
 	Inherits: ^ScrinHoverVisual
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@EXPERIENCE: ^GainsExperienceVehicle
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferTank: ^PrioritizeTank
+	Inherits@PreferVehicle: ^PrioritizeVehicle
 	Voiced:
 		VoiceSet: ScrinDevourerVoice
+	RevealsShroud:
+		Range: 8c0
 	Tooltip:
 		Name: actor_scrin_devourer_tank.name
 	Buildable:
+		BuildDurationModifier: 50
 		Queue: ScrinVehicle, ScrinAdvancedVehicle
 		BuildPaletteOrder: 40
 		Prerequisites: scrin_nerve_center
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Heavy anti-armor hover tank.
+		Description: Anti-armour hover tank. Deals 30% more damage on green or blue Tiberium.
 	Valued:
-		Cost: 1200
+		Cost: 1250
 	Health:
-		HP: 120000
+		HP: 126000
 	Mobile:
 		Speed: 60
+	GrantConditionOnTerrain@conversion:
+		TerrainTypes: Tiberium, BlueTiberium
+		Condition: converting
+	FirepowerMultiplier@conversion:
+		Modifier: 130
+		RequiresCondition: converting
 	Armament:
 		Weapon: ScrinDevourerBeam
 		LocalOffset: 909,0,438
@@ -152,7 +182,7 @@ scrin_repair_drone:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Repairs allied units and structures.
+		Description: Dedicated support drone. Repairs allied vehicles and structures with a beam.
 	Valued:
 		Cost: 600
 	Health:
@@ -179,22 +209,31 @@ scrin_repair_drone:
 scrin_gun_walker:
 	Inherits: ^ScrinVehicleVisual
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@EXPERIENCE: ^GainsExperienceVehicle
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferAir: ^PrioritizeAir
+	Inherits@PreferInfantry: ^PrioritizeInfantry
 	BotRoles:
 		Roles: guerrilla
 	Voiced:
 		VoiceSet: ScrinGunWalkerVoice
+	RevealsShroud:
+		Range: 7c0
 	Tooltip:
 		Name: actor_scrin_gun_walker.name
 	Buildable:
+		BuildDurationModifier: 50
 		Queue: ScrinVehicle, ScrinAdvancedVehicle
 		BuildPaletteOrder: 60
 		Prerequisites: scrin_reactor, scrin_extractor
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Mobile rapid-fire anti-infantry walker.
+		Description: Rapid-fire escort against infantry and aircraft. Weak against tanks.
 	Valued:
-		Cost: 600
+		Cost: 500
+	Armor:
+		Type: Medium
 	Health:
 		HP: 60000
 	Mobile:
@@ -203,7 +242,7 @@ scrin_gun_walker:
 		Weapon: ScrinGunWalkerBeam
 		LocalOffset: 511,-54,261
 	AttackFrontal:
-		FacingTolerance: 128
+		FacingTolerance: 192
 		Voice: Attack
 		PauseOnCondition: disabled || materializing
 	WithMoveAnimation:
@@ -216,31 +255,40 @@ scrin_gun_walker:
 scrin_shard_walker:
 	Inherits: ^ScrinVehicleVisual
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@EXPERIENCE: ^GainsExperienceVehicle
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferAir: ^PrioritizeAir
+	Inherits@PreferInfantry: ^PrioritizeInfantry
 	BotRoles:
 		Roles: guerrilla
 	Voiced:
 		VoiceSet: ScrinShardWalkerVoice
+	RevealsShroud:
+		Range: 7c0
 	Tooltip:
 		Name: actor_scrin_shard_walker.name
 	Buildable:
+		BuildDurationModifier: 50
 		Queue: ScrinVehicle, ScrinAdvancedVehicle
 		BuildPaletteOrder: 70
 		Prerequisites: scrin_nerve_center
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Fires rapid Tiberium shard volleys.
+		Description: Heavy shard escort against infantry and aircraft.
 	Valued:
 		Cost: 800
+	Armor:
+		Type: Medium
 	Health:
-		HP: 70000
+		HP: 80000
 	Mobile:
 		Speed: 75
 	Armament:
 		Weapon: ScrinShardWalkerStreak
 		LocalOffset: 511,-54,258
 	AttackFrontal:
-		FacingTolerance: 128
+		FacingTolerance: 192
 		Voice: Attack
 		PauseOnCondition: disabled || materializing
 	WithMoveAnimation:
@@ -253,33 +301,42 @@ scrin_shard_walker:
 scrin_corrupter:
 	Inherits: ^ScrinVehicleVisual
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@EXPERIENCE: ^GainsExperienceVehicle
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferInfantry: ^PrioritizeInfantry
+	Inherits@PreferBuilding: ^PrioritizeBuilding
 	Voiced:
 		VoiceSet: ScrinCorrupterVoice
+	RevealsShroud:
+		Range: 7c0
 	Tooltip:
 		Name: actor_scrin_corrupter.name
 	Buildable:
+		BuildDurationModifier: 50
 		Queue: ScrinVehicle, ScrinAdvancedVehicle
 		BuildPaletteOrder: 80
 		Prerequisites: scrin_nerve_center
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Sprays Tiberium-infused acid at enemy ground forces.
+		Description: Acid spray melts infantry and buildings. Can repair nearby allied vehicles and structures.
 	Valued:
-		Cost: 1000
+		Cost: 1150
 	Health:
 		HP: 150000
 	Mobile:
 		Speed: 55
 	Armament:
 		Weapon: ScrinCorrupterSpew
+		ForceTargetRelationships: Enemy, Neutral
 		# KW PRIMARY_WEAPON launch/fire bone FX_WEAPON_01 (AlienCorrupter.xml), fitted
 		# to production pixels; replaces the stale 512,0,960 authored guess.
 		LocalOffset: 622,73,348
 		MuzzleSequence: muzzle
 		MuzzlePalette: greenspark
 	Armament@REPAIR:
-		Weapon: ScrinRepairBeam
+		Weapon: ScrinCorrupterRepairSpray
+		LocalOffset: 622,73,348
 		TargetRelationships: Ally
 		ForceTargetRelationships: Ally
 	AttackFrontal:
@@ -297,18 +354,26 @@ scrin_corrupter:
 scrin_annihilator_tripod:
 	Inherits: ^ScrinVehicleVisual
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@EXPERIENCE: ^GainsExperienceVehicle
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferTank: ^PrioritizeTank
+	Inherits@PreferVehicle: ^PrioritizeVehicle
+	Inherits@PreferBuilding: ^PrioritizeBuilding
 	Voiced:
 		VoiceSet: ScrinAnnihilatorTripodVoice
+	RevealsShroud:
+		Range: 8c0
 	Tooltip:
 		Name: actor_scrin_annihilator_tripod.name
 	Buildable:
+		BuildDurationModifier: 50
 		Queue: ScrinVehicle, ScrinAdvancedVehicle
 		BuildPaletteOrder: 90
 		Prerequisites: scrin_technology_assembler
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Heavy assault walker armed with energy beams.
+		Description: Assault walker. Energy beams hit groups of armoured vehicles. Needs anti-air support.
 	Valued:
 		Cost: 2500
 	Health:
@@ -346,20 +411,28 @@ scrin_annihilator_tripod:
 scrin_reaper_tripod:
 	Inherits: ^ScrinVehicleVisual
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@EXPERIENCE: ^GainsExperienceVehicle
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferTank: ^PrioritizeTank
+	Inherits@PreferVehicle: ^PrioritizeVehicle
+	Inherits@PreferBuilding: ^PrioritizeBuilding
 	Voiced:
 		VoiceSet: ScrinAnnihilatorTripodVoice
+	RevealsShroud:
+		Range: 8c0
 	Tooltip:
 		Name: actor_scrin_reaper_tripod.name
 	Buildable:
+		BuildDurationModifier: 50
 		Queue: ScrinVehicle, ScrinAdvancedVehicle
 		BuildPaletteOrder: 100
 		Prerequisites: scrin_technology_assembler
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Enhanced heavy walker with rapid energy weapons.
+		Description: Heavy assault walker. Longer-range beams hit groups of armoured vehicles. Needs anti-air support.
 	Valued:
-		Cost: 2800
+		Cost: 3000
 	Health:
 		HP: 300000
 	Mobile:
@@ -395,9 +468,16 @@ scrin_eradicator_hexapod:
 	Inherits: ^Vehicle
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@materialization: ^ScrinFactoryMaterialization
+	Inherits@EXPERIENCE: ^GainsExperienceVehicle
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferTank: ^PrioritizeTank
+	Inherits@PreferVehicle: ^PrioritizeVehicle
+	Inherits@PreferBuilding: ^PrioritizeBuilding
 	Voiced:
 		VoiceSet: ScrinHexapodVoice
 	DeathSounds:
+	RevealsShroud:
+		Range: 10c0
 	Tooltip:
 		Name: actor_scrin_eradicator_hexapod.name
 	Buildable:
@@ -408,13 +488,13 @@ scrin_eradicator_hexapod:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Colossal epic assault walker.
+		Description: Epic assault walker. Fires seven plasma discs at ground, air and naval targets. Immune to mind control.
 	Valued:
 		Cost: 8000
 	Health:
-		HP: 750000
+		HP: 1200000
 	Armor:
-		Type: Heavy
+		Type: Superheavy
 	Mobile:
 		Locomotor: wheeled
 		Speed: 30
@@ -437,3 +517,7 @@ scrin_eradicator_hexapod:
 		RequiresCondition: !materializing
 	RenderSprites:
 		PlayerPalette: scrin_hexapod_player
+	Inherits@MC: ^MCImmune
+	Inherits@snipe: ^DriverKillImmune
+	Targetable@Epic:
+		TargetTypes: Epic

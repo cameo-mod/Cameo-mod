@@ -348,7 +348,8 @@ namespace OpenRA.Mods.CA.Traits
 			{
 				var airRole = pipelineAirRole ??= new HashSet<string>(b.ProductionTypes.Except(b.BarracksTypes).Except(b.VehiclesFactoryTypes).Except(b.NavalProductionTypes));
 				s.OpeningActive = true;
-				s.OpeningOrder = BaseFix01CA.StandardOrder(b.OpeningSecondBarracksFirstFactions.Contains(player.Faction.InternalName));
+				s.OpeningOrder = BaseFix01CA.StandardOrder(b.OpeningSecondBarracksFirstFactions.Contains(player.Faction.InternalName),
+					b.OpeningTechBeforeDuplicatesFactions.Contains(player.Faction.InternalName));
 				s.OpeningStatus = role => PipelineOpeningStatus(role, queue, buildable, power, airRole);
 				s.OpeningStuck = PipelineOpeningStuck;
 				s.OpeningSatisfied = (role, required) => openingStepSince.Remove((role, required));

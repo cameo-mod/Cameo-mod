@@ -44,6 +44,20 @@ namespace OpenRA.Mods.Cameo.Test
 			return built;
 		}
 
+		[TestCase(true)]
+		[TestCase(false)]
+		public void EarlyTechMovesOnlyTheTechSlot(bool barracksFirst)
+		{
+			var standard = BaseFix01CA.StandardOrder(barracksFirst);
+			var early = BaseFix01CA.StandardOrder(barracksFirst, true);
+			var tech = new OpeningSlot(OpeningRole.TechCenter, 1);
+			Assert.That(early.Count(slot => slot == tech), Is.EqualTo(1));
+			Assert.That(Array.IndexOf(early, tech), Is.EqualTo(Array.IndexOf(early, new OpeningSlot(OpeningRole.Refinery, 2)) + 1));
+			Assert.That(early.Where(slot => slot != tech), Is.EqualTo(standard.Where(slot => slot != tech)));
+			Assert.That(BaseFix01CA.NextRole(early, r => (r != OpeningRole.TechCenter, r == OpeningRole.Refinery ? 2 : 1),
+				(r, n) => false), Is.EqualTo(barracksFirst ? OpeningRole.Barracks : OpeningRole.WarFactory));
+		}
+
 		[Test]
 		public void TheStandardOrderIsFollowedForAFactionWithEveryRole()
 		{

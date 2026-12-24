@@ -3250,7 +3250,8 @@ namespace OpenRA.Mods.CA.Traits
 				return now - since > b.OpeningStepStuckTicks;
 			}
 
-			var order = BaseFix01CA.StandardOrder(b.OpeningSecondBarracksFirstFactions.Contains(player.Faction.InternalName));
+			var order = BaseFix01CA.StandardOrder(b.OpeningSecondBarracksFirstFactions.Contains(player.Faction.InternalName),
+				b.OpeningTechBeforeDuplicatesFactions.Contains(player.Faction.InternalName));
 			var next = BaseFix01CA.NextRole(order, Status, Stuck, (role, required) => openingStepSince.Remove((role, required)));
 			if (next == OpeningRole.None || next == OpeningRole.Refinery)
 				return null;

@@ -126,7 +126,7 @@ naxis_promotion_shrek:
 	Buildable:
 		BuildPaletteOrder: 115
 		Queue: Promotions
-		Description: Enables construction of Panzershrek.
+		Description: Enables construction of Panzerschreck.
 		Prerequisites: ~naxis_constructionyard, naxis_promotion_partisans, !naxis_promotion_shrek, rank1
 	RenderSprites:
 		Image: naxis_panzerschreck

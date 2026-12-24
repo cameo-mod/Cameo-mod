@@ -1,9 +1,10 @@
 faction_scrin =
-   .description = Alien invasion force from Command & Conquer 3: Tiberium Wars.
-      Structures, defenses, infantry, and an initial vehicle roster are
-      available as map/editor visuals. The Drone Ship deployment path is
-      implemented; the production chain, broader aircraft roster, weapons, AI,
-      upgrades, and final balance are not implemented yet.
+   .description = Alien invasion force from Command & Conquer 3.
+      Screen Disintegrators with Buzzers, hunt armour with hover tanks,
+      then break defensive lines with Tripods and siege aircraft.
+
+actor_scrin_buzzers =
+   .name = Buzzers
 
 actor_scrin_drone_platform =
    .name = Scrin Drone Platform

@@ -269,7 +269,7 @@ yuri_upgrade_psychicrange:
 		Name: Psychic Range
 	Buildable:
 		Queue: Research
-		Description: Increases Mind Control Range of all Psychic Units by 15%. Pyshic Towers gain 30% more Range.
+		Description: Increases Mind Control Range of all Psychic Units by 15%. Psychic Towers gain 30% more Range.
 		Prerequisites: ~yuri_battlelab, yuri_lunarcommandcenter, !yuri_upgrade_psychicrange
 	RenderSprites:
 		Image: yuri_upgrade_psychicrange
