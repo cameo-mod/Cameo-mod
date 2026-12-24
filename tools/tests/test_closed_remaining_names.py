@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / 'tools/audit'))
 from miniyaml import Ruleset
 from dump_resolved import node_to_obj
 from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers
-from owned_weapon_history import restore_chained_identity_fields
+from owned_weapon_history import restore_chained_identity_fields, restore_reviewed_wall_exclusion
 
 
 def digest(obj):
@@ -58,7 +58,8 @@ class ClosedRemainingNamesTests(unittest.TestCase):
 
     def test_every_complete_owner_is_unchanged_after_identity_reversal(self):
         for actor, expected in self.before['all_actor_hashes'].items():
-            self.assertEqual(digest(restore(restore(node_to_obj(self.rules.resolve(actor)), self.later_reverse), self.reverse)), expected, actor)
+            obj = restore_reviewed_wall_exclusion(self, node_to_obj(self.rules.resolve(actor)))
+            self.assertEqual(digest(restore(restore(obj, self.later_reverse), self.reverse)), expected, actor)
 
     def test_exact_consumers_and_map_closure(self):
         assert_owned_weapon_consumers(self, self.rules, self.before['routes'])

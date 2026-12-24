@@ -4,6 +4,7 @@ import json
 import unittest
 from test_closed_remaining_names import ROOT, Ruleset, digest, node_to_obj, ordered, restore
 from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers, assert_owned_dependency_consumers
+from owned_weapon_history import restore_reviewed_wall_exclusion
 
 # MAD-DEFENSE-01 (USER 2026-12-22: the M.A.D. Tank hits all buildings and walls) is a reviewed change to one pinned weapon. The pin keeps the old
 # values: each of the four changed ValidTargets must hold exactly the new value and is set back before hashing. Everything else stays pinned.
@@ -55,7 +56,7 @@ class ChainedOwnedNamesTests(unittest.TestCase):
 
     def test_complete_actors_and_all_consumer_routes_are_exact(self):
         for actor, expected in self.before['all_actor_hashes'].items():
-            self.assertEqual(digest(restore(node_to_obj(self.rules.resolve(actor)), self.reverse)), expected, actor)
+            self.assertEqual(digest(restore(restore_reviewed_wall_exclusion(self, node_to_obj(self.rules.resolve(actor))), self.reverse)), expected, actor)
         assert_owned_weapon_consumers(self, self.rules, self.before['routes'])
         assert_owned_dependency_consumers(self, self.rules, self.before['routes'])
 
