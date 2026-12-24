@@ -983,7 +983,7 @@ U	ra1_soviets_techcenter	Heavy	Building	Structure	40	Structure	1000000
 U	ra1_soviets_teslacoil	Medium	Building	Defence	30	Defence	1003000
 U	ra1_soviets_teslatank	Light	Vehicle	Artillery	20	Artillery	1071000
 U	ra1_soviets_teslayak	Scout	Aircraft	Strike aircraft	10	Strike aircraft	1000000
-U	ra1_soviets_v1rockettruck	Light	Vehicle	Artillery	20	Artillery	1137000
+U	ra1_soviets_katyusha	Light	Vehicle	Artillery	20	Artillery	1137000
 U	ra1_soviets_v2rocketlauncher	Light	Vehicle	Artillery	20	Artillery	1138000
 U	ra1_soviets_volkov	Superheavy	Infantry+Vehicle	Hero	50	Hero	1000000
 U	ra1_soviets_warfactory	Heavy	Building	Structure	40	Structure	1000000
@@ -1995,7 +1995,7 @@ W	hermitshoot	Capital	738000	Explosive	Missile	Capital
 W	hovercraftcannon	Light combat vehicle	587000	Small arms	Missile	Light combat vehicle
 W	hueygun	Strike aircraft	614000	Small arms	Bullet	Strike aircraft
 W	hueymissiles	Strike aircraft	662000	Armor piercing	Missile	Strike aircraft
-W	hydraspit	Rocket infantry	627000	Small arms	Bullet	Rocket infantry
+W	hydraspit	Rocket infantry	1410750	Small arms	Bullet	Rocket infantry
 W	ixrailgundronebullet	Strike aircraft	666000	Railgun	Cannon	Strike aircraft
 W	ixianbomb_emp	Strike aircraft	752000	Explosive	Bomb	Strike aircraft
 W	ixiancharge_emp	Capital	1019000	Laser	Beam	Capital
@@ -2542,14 +2542,14 @@ W	ra1_allies_sheridanassaulttank_cannon	Tank	670000	Armor piercing	Cannon	Tank
 W	ra1_allies_sheridanassaulttank_chaingun	Tank	576000	Small arms	Bullet	Tank
 W	ra1_allies_sheridanassaulttank_missile	Tank	662000	Armor piercing	Missile	Tank
 W	ra1_allies_tanya_pistol	Hero	487000	Precision	Bullet	Hero
-W	ra1_soviets_ak47conscript_rifle	Line infantry	578000	Small arms	Bullet	Line infantry
+W	ra1_soviets_ak47conscript_rifle	Line infantry	87632	Small arms	Bullet	Line infantry
 W	ra1_soviets_armoredyak_chaingun	Fighter	614000	Small arms	Bullet	Fighter
 W	ra1_soviets_btr80_machinegun	Light combat vehicle	580000	Small arms	Bullet	Light combat vehicle
 W	ra1_soviets_btr80_machinegun_aa	Light combat vehicle	536000	Small arms	Bullet	Light combat vehicle
 W	ra1_soviets_commissar_pistol	Sniper	506000	Precision	Bullet	Sniper
 W	ra1_soviets_cyberdog_bite	Melee	825000	Small arms	Bullet	Melee
 W	ra1_soviets_dog_bite	Melee	630000	Blade and claw	Bullet	Melee
-W	ra1_soviets_dragunovantimaterialsniper_dragunovsniper	Sniper	998000	Armor piercing	Cannon	Sniper
+W	ra1_soviets_dragunovantimaterialsniper_dragunovsniper	Sniper	5165346	Armor piercing	Cannon	Sniper
 W	ra1_soviets_firerocketsoldier_firerockets	Rocket infantry	681000	Fire	Missile	Rocket infantry
 W	ra1_soviets_flaktruck_flak_cannon	Anti-air	411000	Fragmentation	Anti-air burst	Anti-air
 W	ra1_soviets_flaktruck_flak_cannon_aa	Anti-air	570000	Fragmentation	Anti-air burst	Anti-air
@@ -2598,7 +2598,7 @@ W	ra1_soviets_teslatank_ttankzap	Artillery	716000	Tesla	Beam	Artillery
 W	ra1_soviets_teslayak_chaingun	Strike aircraft	614000	Small arms	Bullet	Strike aircraft
 W	ra1_soviets_teslayak_tesla_bomb	Strike aircraft	496000	Tesla	Bomb	Strike aircraft
 W	ra1_soviets_teslayak_yakteslagun	Strike aircraft	667000	Tesla	Beam	Strike aircraft
-W	ra1_soviets_v1rockettruck_v1rockets	Artillery	693000	Explosive	Missile	Artillery
+W	ra1_soviets_katyusha_v1rockets	Artillery	693000	Explosive	Missile	Artillery
 W	ra1_soviets_v2rocketlauncher_scud	Artillery	721000	Explosive	Missile	Artillery
 W	ra1_soviets_volkov_volkovmagneticweapon	Hero	648000	Explosive	Cannon	Hero
 W	ra1_soviets_yakscoutplane_chaingun	Strike aircraft	614000	Small arms	Bullet	Strike aircraft
@@ -3004,7 +3004,7 @@ W	ra1_soviets_teslacoil_teslazaparc_emp	Defence	712000	Tesla	Cannon	Defence
 W	ra1_soviets_teslatank_ttankzaparc_emp	Artillery	709000	Tesla	Cannon	Artillery
 W	ra1_soviets_teslayak_chaingun_incendiary	Strike aircraft	609000	Fire	Spray	Strike aircraft
 W	ra1_soviets_teslayak_yakteslagunarc	Strike aircraft	685516	Tesla	Bomb	Strike aircraft
-W	ra1_soviets_v1rockettruck_v1rocketsthermobaric	Artillery	777000	Explosive	Cannon	Artillery
+W	ra1_soviets_katyusha_v1rocketsthermobaric	Artillery	777000	Explosive	Cannon	Artillery
 W	ra1_soviets_v2rocketlauncher_scudtesla	Artillery	812000	Tesla	Cannon	Artillery
 W	ra1_soviets_v2rocketlauncher_scudthermobaric	Artillery	806000	Explosive	Artillery	Artillery
 W	ra1_soviets_volkov_volkovmagneticweaponincendiarynuclearshells	Hero	798000	Explosive	Cannon	Hero

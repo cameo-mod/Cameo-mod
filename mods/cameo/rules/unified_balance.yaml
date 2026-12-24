@@ -3132,7 +3132,7 @@ ra1_soviets_teslatank:
 		Step: 25
 	Repairable:
 		HpPerStep: 3100
-ra1_soviets_v1rockettruck:
+ra1_soviets_katyusha:
 	Valued:
 		Cost: 570
 	Health:

@@ -68,19 +68,24 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (rules == null)
 				return Unavailable;
-			return Tables.GetValue(rules, _ => new Holder { Table = BuildForCurrentMod() }).Table;
+			return Tables.GetValue(rules, _ => new Holder { Table = BuildForCurrentMod(rules) }).Table;
 		}
 
-		static BotWeaponModelTable BuildForCurrentMod()
+		static BotWeaponModelTable BuildForCurrentMod(Ruleset rules)
 		{
 			// CENSUS-ONE-SOURCE-01 S3: the generated census is the only source of census values. It is read
 			// through the mod file system and sits outside the try below, so the Unavailable fallback cannot
 			// swallow a DEV failure. DEV fails hard when the file is missing, stale or malformed; a release
 			// build uses neutral values and writes one warning.
+			// A world trait that changes the numbers names the census that belongs to them.
+			var censusPath = rules.Actors.TryGetValue("world", out var world)
+				? world.TraitInfos<IBotCensusSourceInfo>().FirstOrDefault()?.BotCensusPath ?? BotCensusFile.ModPath
+				: BotCensusFile.ModPath;
 			var modFileSystem = Game.ModData?.DefaultFileSystem;
 			var load = BotCensusFile.Load(
 				p => modFileSystem != null && modFileSystem.Exists(p),
-				p => modFileSystem.Open(p));
+				p => modFileSystem.Open(p),
+				censusPath);
 #if CAMEO_DEV_LOGGING
 			var census = BotCensusFile.Require(load, strict: true);
 #else

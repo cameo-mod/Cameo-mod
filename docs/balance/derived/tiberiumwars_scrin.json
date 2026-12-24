@@ -32,35 +32,35 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 240000.0,
-    "tier_chain_cost": 14100.0,
-    "tier_multiplier": 0.642
+    "shield_pool": 306000.0,
+    "tier_chain_cost": 15540.0,
+    "tier_multiplier": 0.5773
    },
    "scrin_drone_ship": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 1000000.0,
-    "tier_chain_cost": 7100.0,
+    "tier_chain_cost": 8000.0,
     "tier_multiplier": 1.0
    },
    "scrin_invader_fighter": {
     "armaments": [
      {
-      "avg_versus": 0.847,
+      "avg_versus": 0.8468,
       "damage_total": 4000.0,
       "eff_reload": 42.0,
       "effective_damage": 4010.22,
-      "effective_dps": 346.46,
-      "effective_per_shot": 3637.85,
+      "effective_dps": 346.41,
+      "effective_per_shot": 3637.31,
       "factor_deadzone": 1.0,
       "factor_range": 1.0738,
       "factor_targets": 1.0,
       "footprint": 0.0102,
-      "k": 0.847,
-      "k_context": 0.9095,
-      "k_flat": 0.847,
-      "k_flat_context": 0.9095,
-      "overkill": 0.9839,
+      "k": 0.8468,
+      "k_context": 0.9093,
+      "k_flat": 0.8468,
+      "k_flat_context": 0.9093,
+      "overkill": 0.984,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 1.0,
@@ -81,7 +81,7 @@
       "eff_reload": 160.0,
       "effective_damage": 20667.73,
       "effective_dps": 87.72,
-      "effective_per_shot": 14035.01,
+      "effective_per_shot": 14035.08,
       "factor_deadzone": 1.0,
       "factor_range": 1.1921,
       "factor_targets": 1.0,
@@ -101,26 +101,26 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 700000.0,
-    "tier_chain_cost": 17100.0,
-    "tier_multiplier": 0.5205
+    "shield_pool": 823000.0,
+    "tier_chain_cost": 18540.0,
+    "tier_multiplier": 0.4772
    },
    "scrin_planetary_assault_carrier": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 300000.0,
-    "tier_chain_cost": 17100.0,
-    "tier_multiplier": 0.5205
+    "tier_chain_cost": 18540.0,
+    "tier_multiplier": 0.4772
    },
    "scrin_stormrider": {
     "armaments": [
      {
-      "avg_versus": 0.847,
+      "avg_versus": 0.8468,
       "damage_total": 4200.0,
       "eff_reload": 35.0,
       "effective_damage": 592.05,
-      "effective_dps": 57.13,
-      "effective_per_shot": 499.87,
+      "effective_dps": 57.12,
+      "effective_per_shot": 499.8,
       "factor_deadzone": 1.0,
       "factor_range": 1.0152,
       "factor_targets": 1.0,
@@ -129,7 +129,7 @@
       "k_context": 0.119,
       "k_flat": 0.1172,
       "k_flat_context": 0.119,
-      "overkill": 0.998,
+      "overkill": 0.9982,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 0.1384,
@@ -140,8 +140,8 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 85000.0,
-    "tier_chain_cost": 7100.0,
+    "shield_pool": 52000.0,
+    "tier_chain_cost": 8000.0,
     "tier_multiplier": 1.0
    }
   },
@@ -149,21 +149,21 @@
    "scrin_buzzer_hive": {
     "armaments": [
      {
-      "avg_versus": 0.847,
+      "avg_versus": 0.8468,
       "damage_total": 5200.0,
       "eff_reload": 22.0,
       "effective_damage": 5213.28,
-      "effective_dps": 212.09,
-      "effective_per_shot": 4666.08,
+      "effective_dps": 212.06,
+      "effective_per_shot": 4665.39,
       "factor_deadzone": 1.0,
       "factor_range": 1.0594,
       "factor_targets": 1.0,
       "footprint": 0.0102,
-      "k": 0.847,
-      "k_context": 0.8973,
-      "k_flat": 0.847,
-      "k_flat_context": 0.8973,
-      "overkill": 0.9872,
+      "k": 0.8468,
+      "k_context": 0.8972,
+      "k_flat": 0.8468,
+      "k_flat_context": 0.8972,
+      "overkill": 0.9873,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 1.0,
@@ -175,15 +175,15 @@
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 90000.0,
-    "tier_chain_cost": 5600.0,
+    "tier_chain_cost": 5750.0,
     "tier_multiplier": 1.0
    },
    "scrin_control_node": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 400000.0,
-    "tier_chain_cost": 11100.0,
-    "tier_multiplier": 0.8376
+    "tier_chain_cost": 12000.0,
+    "tier_multiplier": 0.7674
    },
    "scrin_drone_platform": {
     "shield_always_on": false,
@@ -201,7 +201,7 @@
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 250000.0,
-    "tier_chain_cost": 8600.0,
+    "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
    "scrin_fusion_reactor": {
@@ -215,48 +215,48 @@
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 300000.0,
-    "tier_chain_cost": 7100.0,
+    "tier_chain_cost": 8000.0,
     "tier_multiplier": 1.0
    },
    "scrin_growth_accelerator": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 150000.0,
-    "tier_chain_cost": 6500.0,
+    "tier_chain_cost": 7250.0,
     "tier_multiplier": 1.0
    },
    "scrin_growth_stimulator": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 200000.0,
-    "tier_chain_cost": 12100.0,
-    "tier_multiplier": 0.7604
+    "tier_chain_cost": 13000.0,
+    "tier_multiplier": 0.7021
    },
    "scrin_lifeform_recycling_plant": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 350000.0,
-    "tier_chain_cost": 11100.0,
-    "tier_multiplier": 0.8376
+    "tier_chain_cost": 12000.0,
+    "tier_multiplier": 0.7674
    },
    "scrin_lightning_spike": {
     "armaments": [
      {
-      "avg_versus": 0.847,
+      "avg_versus": 0.8468,
       "damage_total": 5200.0,
       "eff_reload": 44.0,
       "effective_damage": 5213.28,
-      "effective_dps": 106.05,
-      "effective_per_shot": 4666.08,
+      "effective_dps": 106.03,
+      "effective_per_shot": 4665.39,
       "factor_deadzone": 1.0,
       "factor_range": 1.0594,
       "factor_targets": 1.0,
       "footprint": 0.0102,
-      "k": 0.847,
-      "k_context": 0.8973,
-      "k_flat": 0.847,
-      "k_flat_context": 0.8973,
-      "overkill": 0.9872,
+      "k": 0.8468,
+      "k_context": 0.8972,
+      "k_flat": 0.8468,
+      "k_flat_context": 0.8972,
+      "overkill": 0.9873,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 1.0,
@@ -267,15 +267,15 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 100000.0,
-    "tier_chain_cost": 8600.0,
+    "shield_pool": 187000.0,
+    "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
    "scrin_nerve_center": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 250000.0,
-    "tier_chain_cost": 7100.0,
+    "tier_chain_cost": 8000.0,
     "tier_multiplier": 1.0
    },
    "scrin_outpost": {
@@ -287,18 +287,18 @@
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 400000.0,
-    "tier_chain_cost": 11100.0,
-    "tier_multiplier": 0.8376
+    "tier_chain_cost": 12000.0,
+    "tier_multiplier": 0.7674
    },
    "scrin_photon_cannon": {
     "armaments": [
      {
-      "avg_versus": 0.847,
+      "avg_versus": 0.8468,
       "damage_total": 5000.0,
       "eff_reload": 95.0,
       "effective_damage": 585.63,
       "effective_dps": 27.05,
-      "effective_per_shot": 514.04,
+      "effective_per_shot": 513.96,
       "factor_deadzone": 1.0,
       "factor_range": 1.0594,
       "factor_targets": 1.0,
@@ -307,7 +307,7 @@
       "k_context": 0.1028,
       "k_flat": 0.097,
       "k_flat_context": 0.1028,
-      "overkill": 0.9981,
+      "overkill": 0.9982,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 0.1146,
@@ -318,28 +318,28 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 105000.0,
-    "tier_chain_cost": 7100.0,
+    "shield_pool": 148000.0,
+    "tier_chain_cost": 8000.0,
     "tier_multiplier": 1.0
    },
    "scrin_plasma_missile_battery": {
     "armaments": [
      {
-      "avg_versus": 0.9131,
+      "avg_versus": 0.913,
       "damage_total": 4167.0,
       "eff_reload": 30.0,
       "effective_damage": 644.23,
       "effective_dps": 64.93,
-      "effective_per_shot": 649.33,
+      "effective_per_shot": 649.28,
       "factor_deadzone": 1.0,
       "factor_range": 1.1479,
       "factor_targets": 1.0,
       "footprint": 0.0237,
-      "k": 0.1358,
+      "k": 0.1357,
       "k_context": 0.1558,
-      "k_flat": 0.1358,
+      "k_flat": 0.1357,
       "k_flat_context": 0.1558,
-      "overkill": 0.9987,
+      "overkill": 0.9988,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 0.1487,
@@ -350,15 +350,15 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 120000.0,
-    "tier_chain_cost": 8600.0,
+    "shield_pool": 149000.0,
+    "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
    "scrin_portal": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 180000.0,
-    "tier_chain_cost": 5600.0,
+    "tier_chain_cost": 5750.0,
     "tier_multiplier": 1.0
    },
    "scrin_reactor": {
@@ -372,22 +372,22 @@
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 1000000.0,
-    "tier_chain_cost": 14100.0,
-    "tier_multiplier": 0.642
+    "tier_chain_cost": 15000.0,
+    "tier_multiplier": 0.6
    },
    "scrin_signal_transmitter": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 400000.0,
-    "tier_chain_cost": 11100.0,
-    "tier_multiplier": 0.8376
+    "tier_chain_cost": 12000.0,
+    "tier_multiplier": 0.7674
    },
    "scrin_stasis_chamber": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 180000.0,
-    "tier_chain_cost": 9400.0,
-    "tier_multiplier": 1.0
+    "tier_chain_cost": 10700.0,
+    "tier_multiplier": 0.873
    },
    "scrin_storm_column": {
     "armaments": [
@@ -397,7 +397,7 @@
       "eff_reload": 100.0,
       "effective_damage": 36854.12,
       "effective_dps": 431.87,
-      "effective_per_shot": 43186.62,
+      "effective_per_shot": 43186.84,
       "factor_deadzone": 1.0,
       "factor_range": 1.1921,
       "factor_targets": 1.0,
@@ -417,40 +417,40 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 150000.0,
-    "tier_chain_cost": 11100.0,
-    "tier_multiplier": 0.8376
+    "shield_pool": 278000.0,
+    "tier_chain_cost": 12000.0,
+    "tier_multiplier": 0.7674
    },
    "scrin_technology_assembler": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 400000.0,
-    "tier_chain_cost": 8600.0,
+    "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
    "scrin_terraforming_nexus": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 450000.0,
-    "tier_chain_cost": 11100.0,
-    "tier_multiplier": 0.8376
+    "tier_chain_cost": 12000.0,
+    "tier_multiplier": 0.7674
    },
    "scrin_tiberium_hive": {
     "armaments": [
      {
-      "avg_versus": 0.9389,
+      "avg_versus": 0.9388,
       "damage_total": 4200.0,
       "eff_reload": 30.0,
       "effective_damage": 4256.05,
       "effective_dps": 124.01,
-      "effective_per_shot": 3720.4,
+      "effective_per_shot": 3720.2,
       "factor_deadzone": 1.0,
       "factor_range": 0.9931,
       "factor_targets": 0.95,
       "footprint": 0.0534,
-      "k": 0.9389,
+      "k": 0.9388,
       "k_context": 0.8858,
-      "k_flat": 0.9389,
+      "k_flat": 0.9388,
       "k_flat_context": 0.8858,
       "overkill": 0.9945,
       "pct_absolute": 0.0,
@@ -464,21 +464,21 @@
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 110000.0,
-    "tier_chain_cost": 8600.0,
+    "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
    "scrin_warp_chasm": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 450000.0,
-    "tier_chain_cost": 11100.0,
-    "tier_multiplier": 0.8376
+    "tier_chain_cost": 12000.0,
+    "tier_multiplier": 0.7674
    },
    "scrin_warp_gate": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 400000.0,
-    "tier_chain_cost": 7100.0,
+    "tier_chain_cost": 8000.0,
     "tier_multiplier": 1.0
    }
   },
@@ -487,27 +487,27 @@
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 5000.0,
-    "tier_chain_cost": 6400.0,
+    "tier_chain_cost": 6950.0,
     "tier_multiplier": 1.0
    },
    "scrin_disintegrator": {
     "armaments": [
      {
-      "avg_versus": 0.847,
+      "avg_versus": 0.8468,
       "damage_total": 2500.0,
       "eff_reload": 25.0,
       "effective_damage": 2506.39,
-      "effective_dps": 78.13,
-      "effective_per_shot": 1953.29,
+      "effective_dps": 78.12,
+      "effective_per_shot": 1953.01,
       "factor_deadzone": 1.0,
       "factor_range": 0.971,
       "factor_targets": 0.95,
       "footprint": 0.0102,
-      "k": 0.847,
-      "k_context": 0.7813,
-      "k_flat": 0.847,
-      "k_flat_context": 0.7813,
-      "overkill": 0.9943,
+      "k": 0.8468,
+      "k_context": 0.7812,
+      "k_flat": 0.8468,
+      "k_flat_context": 0.7812,
+      "overkill": 0.9944,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 1.0,
@@ -519,22 +519,22 @@
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 15000.0,
-    "tier_chain_cost": 6400.0,
+    "tier_chain_cost": 6950.0,
     "tier_multiplier": 1.0
    },
    "scrin_mastermind": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 20000.0,
-    "tier_chain_cost": 10600.0,
-    "tier_multiplier": 0.8824
+    "tier_chain_cost": 11900.0,
+    "tier_multiplier": 0.7746
    },
    "scrin_prodigy": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 40000.0,
-    "tier_chain_cost": 13100.0,
-    "tier_multiplier": 0.6962
+    "tier_chain_cost": 14400.0,
+    "tier_multiplier": 0.6274
    },
    "scrin_ravager": {
     "armaments": [
@@ -543,8 +543,8 @@
       "damage_total": 2200.0,
       "eff_reload": 44.0,
       "effective_damage": 2205.62,
-      "effective_dps": 129.52,
-      "effective_per_shot": 1899.58,
+      "effective_dps": 129.5,
+      "effective_per_shot": 1899.39,
       "factor_deadzone": 1.0,
       "factor_range": 1.0152,
       "factor_targets": 0.95,
@@ -564,28 +564,28 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 35000.0,
-    "tier_chain_cost": 9400.0,
-    "tier_multiplier": 1.0
+    "shield_pool": 55000.0,
+    "tier_chain_cost": 10700.0,
+    "tier_multiplier": 0.873
    },
    "scrin_shock_trooper": {
     "armaments": [
      {
-      "avg_versus": 0.9131,
+      "avg_versus": 0.913,
       "damage_total": 11000.0,
       "eff_reload": 65.0,
       "effective_damage": 2398.09,
       "effective_dps": 32.98,
-      "effective_per_shot": 2143.94,
+      "effective_per_shot": 2143.78,
       "factor_deadzone": 1.0,
       "factor_range": 1.0594,
       "factor_targets": 0.95,
       "footprint": 0.0237,
-      "k": 0.1937,
+      "k": 0.1936,
       "k_context": 0.1949,
-      "k_flat": 0.1937,
+      "k_flat": 0.1936,
       "k_flat_context": 0.1949,
-      "overkill": 0.9988,
+      "overkill": 0.9989,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 0.2121,
@@ -596,28 +596,28 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 40000.0,
-    "tier_chain_cost": 9400.0,
-    "tier_multiplier": 1.0
+    "shield_pool": 35000.0,
+    "tier_chain_cost": 10700.0,
+    "tier_multiplier": 0.873
    },
    "scrin_shock_trooper_blink_pack": {
     "armaments": [
      {
-      "avg_versus": 0.9131,
+      "avg_versus": 0.913,
       "damage_total": 11000.0,
       "eff_reload": 65.0,
       "effective_damage": 2398.09,
       "effective_dps": 32.98,
-      "effective_per_shot": 2143.94,
+      "effective_per_shot": 2143.78,
       "factor_deadzone": 1.0,
       "factor_range": 1.0594,
       "factor_targets": 0.95,
       "footprint": 0.0237,
-      "k": 0.1937,
+      "k": 0.1936,
       "k_context": 0.1949,
-      "k_flat": 0.1937,
+      "k_flat": 0.1936,
       "k_flat_context": 0.1949,
-      "overkill": 0.9988,
+      "overkill": 0.9989,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 0.2121,
@@ -628,14 +628,14 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 48000.0,
-    "tier_chain_cost": 10600.0,
-    "tier_multiplier": 0.8824
+    "shield_pool": 64000.0,
+    "tier_chain_cost": 11900.0,
+    "tier_multiplier": 0.7746
    }
   },
   "upgrades": {
    "scrin_upgrade_fusion_reactor": {
-    "tier_chain_cost": 8600.0,
+    "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    }
   },
@@ -643,21 +643,21 @@
    "scrin_annihilator_tripod": {
     "armaments": [
      {
-      "avg_versus": 0.9131,
+      "avg_versus": 0.913,
       "damage_total": 579.0,
       "eff_reload": 100.0,
       "effective_damage": 723.48,
       "effective_dps": 15.96,
-      "effective_per_shot": 532.11,
+      "effective_per_shot": 532.07,
       "factor_deadzone": 1.0,
       "factor_range": 1.0594,
       "factor_targets": 0.95,
       "footprint": 0.9981,
-      "k": 0.9131,
+      "k": 0.913,
       "k_context": 0.919,
-      "k_flat": 0.9131,
+      "k_flat": 0.913,
       "k_flat_context": 0.919,
-      "overkill": 0.9981,
+      "overkill": 0.9982,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 1.0,
@@ -668,19 +668,19 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 260000.0,
-    "tier_chain_cost": 11100.0,
-    "tier_multiplier": 0.8376
+    "shield_pool": 267000.0,
+    "tier_chain_cost": 12000.0,
+    "tier_multiplier": 0.7674
    },
    "scrin_corrupter": {
     "armaments": [
      {
-      "avg_versus": 0.9389,
+      "avg_versus": 0.9388,
       "damage_total": 15000.0,
       "eff_reload": 54.0,
       "effective_damage": 13397.01,
-      "effective_dps": 216.48,
-      "effective_per_shot": 11689.86,
+      "effective_dps": 216.47,
+      "effective_per_shot": 11689.24,
       "factor_deadzone": 1.0,
       "factor_range": 0.9931,
       "factor_targets": 0.95,
@@ -689,7 +689,7 @@
       "k_context": 0.7793,
       "k_flat": 0.826,
       "k_flat_context": 0.7793,
-      "overkill": 0.9495,
+      "overkill": 0.9496,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 0.8798,
@@ -703,28 +703,28 @@
     "physical_state_weight": 0.7087,
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 150000.0,
-    "tier_chain_cost": 8600.0,
+    "shield_pool": 154000.0,
+    "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
    "scrin_devourer_tank": {
     "armaments": [
      {
-      "avg_versus": 0.9131,
+      "avg_versus": 0.913,
       "damage_total": 2300.0,
       "eff_reload": 65.0,
       "effective_damage": 2313.64,
       "effective_dps": 32.52,
-      "effective_per_shot": 2113.75,
+      "effective_per_shot": 2113.59,
       "factor_deadzone": 1.0,
       "factor_range": 1.0594,
       "factor_targets": 0.95,
       "footprint": 0.0237,
-      "k": 0.9131,
+      "k": 0.913,
       "k_context": 0.919,
-      "k_flat": 0.9131,
+      "k_flat": 0.913,
       "k_flat_context": 0.919,
-      "overkill": 0.992,
+      "overkill": 0.9921,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 1.0,
@@ -735,8 +735,8 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 120000.0,
-    "tier_chain_cost": 8600.0,
+    "shield_pool": 122000.0,
+    "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
    "scrin_eradicator_hexapod": {
@@ -747,7 +747,7 @@
       "eff_reload": 56.0,
       "effective_damage": 3027.76,
       "effective_dps": 261.91,
-      "effective_per_shot": 2095.25,
+      "effective_per_shot": 2095.26,
       "factor_deadzone": 1.0,
       "factor_range": 1.1921,
       "factor_targets": 1.0,
@@ -767,35 +767,35 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 750000.0,
-    "tier_chain_cost": 14100.0,
-    "tier_multiplier": 0.642
+    "shield_pool": 844000.0,
+    "tier_chain_cost": 15000.0,
+    "tier_multiplier": 0.6
    },
    "scrin_explorer": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 50000.0,
-    "tier_chain_cost": 7100.0,
+    "tier_chain_cost": 8000.0,
     "tier_multiplier": 1.0
    },
    "scrin_gun_walker": {
     "armaments": [
      {
-      "avg_versus": 0.847,
+      "avg_versus": 0.8468,
       "damage_total": 2500.0,
       "eff_reload": 54.0,
       "effective_damage": 2031.2,
-      "effective_dps": 154.19,
-      "effective_per_shot": 1665.28,
+      "effective_dps": 154.17,
+      "effective_per_shot": 1665.04,
       "factor_deadzone": 1.0,
       "factor_range": 0.971,
       "factor_targets": 1.0,
       "footprint": 0.0102,
-      "k": 0.686,
-      "k_context": 0.6661,
-      "k_flat": 0.686,
-      "k_flat_context": 0.6661,
-      "overkill": 0.9968,
+      "k": 0.6859,
+      "k_context": 0.666,
+      "k_flat": 0.6859,
+      "k_flat_context": 0.666,
+      "overkill": 0.9969,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 0.8099,
@@ -806,15 +806,15 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 60000.0,
-    "tier_chain_cost": 7100.0,
+    "shield_pool": 62000.0,
+    "tier_chain_cost": 8000.0,
     "tier_multiplier": 1.0
    },
    "scrin_harvester": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": true,
     "shield_pool": 140000.0,
-    "tier_chain_cost": 6500.0,
+    "tier_chain_cost": 7250.0,
     "tier_multiplier": 1.0
    },
    "scrin_reaper_tripod": {
@@ -825,7 +825,7 @@
       "eff_reload": 100.0,
       "effective_damage": 1052.1,
       "effective_dps": 28.06,
-      "effective_per_shot": 935.17,
+      "effective_per_shot": 935.18,
       "factor_deadzone": 1.0,
       "factor_range": 1.1037,
       "factor_targets": 1.0,
@@ -845,35 +845,35 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 300000.0,
-    "tier_chain_cost": 11100.0,
-    "tier_multiplier": 0.8376
+    "shield_pool": 327000.0,
+    "tier_chain_cost": 12000.0,
+    "tier_multiplier": 0.7674
    },
    "scrin_repair_drone": {
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
     "shield_pool": 30000.0,
-    "tier_chain_cost": 8600.0,
+    "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    },
    "scrin_seeker": {
     "armaments": [
      {
-      "avg_versus": 0.847,
+      "avg_versus": 0.8468,
       "damage_total": 2000.0,
       "eff_reload": 53.0,
       "effective_damage": 384.46,
       "effective_dps": 29.43,
-      "effective_per_shot": 311.99,
+      "effective_per_shot": 311.95,
       "factor_deadzone": 1.0,
       "factor_range": 0.971,
       "factor_targets": 1.0,
       "footprint": 0.0102,
-      "k": 0.1607,
+      "k": 0.1606,
       "k_context": 0.156,
-      "k_flat": 0.1607,
+      "k_flat": 0.1606,
       "k_flat_context": 0.156,
-      "overkill": 0.9992,
+      "overkill": 0.9993,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 0.1897,
@@ -884,8 +884,8 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 65000.0,
-    "tier_chain_cost": 7100.0,
+    "shield_pool": 66000.0,
+    "tier_chain_cost": 8000.0,
     "tier_multiplier": 1.0
    },
    "scrin_shard_walker": {
@@ -895,17 +895,17 @@
       "damage_total": 3300.0,
       "eff_reload": 44.0,
       "effective_damage": 2549.08,
-      "effective_dps": 149.57,
-      "effective_per_shot": 2193.71,
+      "effective_dps": 149.56,
+      "effective_per_shot": 2193.5,
       "factor_deadzone": 1.0,
       "factor_range": 1.0152,
       "factor_targets": 0.95,
       "footprint": 0.0102,
       "k": 0.6892,
-      "k_context": 0.6648,
+      "k_context": 0.6647,
       "k_flat": 0.6892,
-      "k_flat_context": 0.6648,
-      "overkill": 0.9992,
+      "k_flat_context": 0.6647,
+      "overkill": 0.9993,
       "pct_absolute": 0.0,
       "pct_absolute_context": 0.0,
       "reliability": 0.7699,
@@ -916,8 +916,8 @@
     ],
     "shield_always_on": false,
     "shield_gated_on_upgrade": false,
-    "shield_pool": 70000.0,
-    "tier_chain_cost": 8600.0,
+    "shield_pool": 71000.0,
+    "tier_chain_cost": 9500.0,
     "tier_multiplier": 1.0
    }
   }

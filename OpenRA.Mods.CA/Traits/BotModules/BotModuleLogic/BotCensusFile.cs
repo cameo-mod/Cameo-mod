@@ -16,6 +16,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using OpenRA.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
@@ -62,6 +63,12 @@ namespace OpenRA.Mods.CA.Traits
 		}
 	}
 
+	/// <summary>A world trait whose rules change the numbers the census counts, and the census file that belongs to them.</summary>
+	public interface IBotCensusSourceInfo : ITraitInfoInterface
+	{
+		string BotCensusPath { get; }
+	}
+
 	/// <summary>
 	/// CENSUS-ONE-SOURCE-01 S2: the bot census as python generated it
 	/// (<c>mods/cameo/ai/derived/target_model.yaml</c>, written by
@@ -103,14 +110,14 @@ namespace OpenRA.Mods.CA.Traits
 		/// <summary>
 		/// Read and check the file. Never throws: any failure is reported in the result.
 		/// </summary>
-		public static BotCensusLoad Load(Func<string, bool> exists, Func<string, Stream> open)
+		public static BotCensusLoad Load(Func<string, bool> exists, Func<string, Stream> open, string path = ModPath)
 		{
 			try
 			{
-				if (!exists(ModPath))
+				if (!exists(path))
 					return new BotCensusLoad(BotCensusStatus.Missing, null, "file not found");
 
-				using (var stream = open(ModPath))
+				using (var stream = open(path))
 				using (var buffer = new MemoryStream())
 				{
 					stream.CopyTo(buffer);
