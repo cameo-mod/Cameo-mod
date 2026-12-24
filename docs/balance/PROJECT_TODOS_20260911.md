@@ -1,24 +1,13 @@
 # Four-faction balance TODOs — 11 September 2026
 
 This is the request and evidence inventory for the four-faction balance pass.
-Use the [grand plan](GRAND_PLAN_20260911.md) for execution and the
-[project status](PROJECT_STATUS_20260911.md) for current state and ownership.
-Checked evidence items do not mean their larger gameplay deliverable is complete.
-The original requests remain visible; this is not a diagnostic-only replacement
-for the intended balanced candidate.
+The [grand plan](GRAND_PLAN_20260911.md) and [September status](PROJECT_STATUS_20260911.md)
+record the original scope and evidence. September ownership, monitoring and
+publication instructions expired. See the [balance plan](../design/BALANCE_PROGRAM_PLAN.md)
+for the broader program. Checked evidence alone does not establish gameplay acceptance.
 
-## Operating boundary
+## Comparison scope
 
-- Blackrobe resumed implementation and authorized scoped publication to the
-  existing draft PR. Scheduled Discord monitoring is **ACTIVE** every 15 minutes
-  through 14 September 2026 at 00:16:58 WIB. See the project status for current
-  ownership and the CL-01 reservation.
-- While monitoring is active, preserve native Discord **Reply** with the
-  `[Codex]` prefix and substantive milestone-only communication. A completed
-  small report does not automatically justify another message.
-- Preserve the overnight worktree and frozen baseline artifacts. Stage only
-  reviewed continuation files for publication to Blackrobe's fork; do not push
-  to the upstream organization, reset, clean or merge.
 - Current Cameo/base factory-ready states are the first comparison scope;
   upgrades, alternate factions, runtime playtest and loader work remain
   separate until their prerequisites are evidenced.
@@ -26,8 +15,8 @@ for the intended balanced candidate.
 ## Completion measure
 
 The previous "half-done" criterion measured diagnostic preparation only and
-is withdrawn as a project completion claim. It is not a trigger for resuming
-Discord. Track M1–M5 in the grand plan; no overall percentage is currently assigned.
+is withdrawn as a project completion claim. Track M1–M5 in the grand plan.
+No overall percentage is assigned here.
 
 | Request area below | Execution task |
 |---|---|
@@ -37,7 +26,11 @@ Discord. Track M1–M5 in the grand plan; no overall percentage is currently ass
 | 10: runtime and playtest; handoff/preservation | GP-07 and GP-08 |
 | 10a, 11, 12, 13: survivability, loading, expanded states/factions and bots | Explicit follow-ons; retain their stated dependencies |
 
-## Active checklist
+## September evidence and acceptance criteria
+
+Track remaining balance work in the [balance program](../design/BALANCE_PROGRAM_PLAN.md).
+The original criteria below are references for that review. Dated status
+labels describe the September snapshot unless a later change is cited.
 
 ### 1. Source identity and reference coverage — **done (diagnostic)**
 
@@ -80,7 +73,7 @@ five-stat table and separate generic evidence without changing source or YAML.
 - [x] Group the strict role findings into a review-only decision packet,
   merging the duplicate R3/R4 rows and separating absolute-rule, single-domain,
   custom-selector and V2 policy lanes.
-- [ ] Resolve the remaining global role/class cases, including the V2 Tesla
+- Resolve the remaining global role/class cases, including the V2 Tesla
   SCUD parent Air role, missile HE/AA/AP ancestry and anti-ground/AA edge
   cases.
 - [x] Finish the bespoke Sonic/Cryo/status-effect route audit before any role
@@ -105,22 +98,22 @@ unresolved global cases remain visible rather than being forced into a class.
 - [x] Record the worklist's 404 flat-grid folds (392 exact, all within its 1%
   arithmetic tolerance). This is not shared-consumer or full-payload behavior
   proof; do not apply a global retirement from this count.
-- [ ] Obtain separate content authorization before editing set-B weapon YAML;
+- Obtain separate content authorization before editing set-B weapon YAML;
   do not bulk-edit it from this checklist.
 
 Acceptance: the report separates exact/within-1% folds from damage decisions
 and contains no gameplay writeback.
 
-### 4. Cargo and pricing — **done (proposal)**
+### 4. Cargo and pricing - accepted prices applied, capacity checks open
 
 - [x] Keep all 11 valid full-load price matches and the three 10-credit-grid
   passenger corrections.
 - [x] Keep the explicit naval-empty, air-one-each and varied-advanced-load
   policy in `cargo-load-proposal-20260911.json`.
-- [ ] Prepare and apply the later named load/capacity/cost batch after
-  implementation resumes and its specific content scope is established. Preserve
-  accepted cargo policy and previously corrected costs; do not reapprove or replay
-  completed work.
+- [x] Apply the accepted four-faction cargo prices (#401, `e4213b6dd`).
+  See [cargo price tests](../../tools/tests/test_accepted_classic_four_cargo_prices.py).
+- Check remaining load and capacity exceptions against the accepted policy.
+  Preserve the applied prices.
 
 Acceptance: modeled load weight equals declared capacity; exceptions are
   named and remain `NOT_APPLICABLE` where policy says so.
@@ -140,7 +133,7 @@ Acceptance: modeled load weight equals declared capacity; exceptions are
   provenance list for the evidence helpers they transitively consume. Keep
   unmapped TS extension armor tags explicit until their ladder semantics are
   reviewed.
-- [ ] Resolve the remaining runtime/client-version and secondary-payload
+- Resolve the remaining runtime/client-version and secondary-payload
   uncertainties before using DTA as a gameplay-equivalence claim.
 
 Acceptance: inherited keys and fallback routes are hash-backed, and original
@@ -151,7 +144,7 @@ declared coefficients remain unchanged.
 - [x] Keep the 598 peer, 343 Cameo and 123 DTA projectile records and 624
   first-impact timing records.
 - [x] Keep the geometry inventory and source-position/instant-hit caveats.
-- [ ] Complete guided arrival, DTA frame-period and shrapnel/scenario
+- Complete guided arrival, DTA frame-period and shrapnel/scenario
   integration before using projectile travel in DPS votes.
 
 Acceptance: unsupported guided or secondary behavior stays unresolved; no
@@ -187,9 +180,9 @@ eight aircraft-target groups).
   explicit R4-versus-fitting metric-basis diagnostics.
 - [x] Classify all 37 current band flags into hard/soft threshold and review
   lanes, retaining derived-class, source-limit and unsigned-anchor blockers.
-- [ ] Review the 37 provisional flags in 14 of 23 evaluated classes after source
+- Review the 37 provisional flags in 14 of 23 evaluated classes after source
   coverage and role validity improve.
-- [ ] Decide anchors and cost residual handling only after the four-voice
+- Decide anchors and cost residual handling only after the four-voice
   cohort is resolved; do not force prices to fit incomplete coverage.
 
 Acceptance: every proposed anchor names its metric basis and exclusions; no
@@ -208,9 +201,9 @@ Acceptance: no HP conversion or incoming factor becomes live without an
 
 ### 10. Runtime and playtest — **pending**
 
-- [ ] After static candidate evidence is complete, run the authorized
-  four-faction Sunday playtest with current Cameo as the permanent voice.
-- [ ] Record player/PvP findings, runtime target behavior and regressions
+- After static evidence is complete, compare the four-faction candidate
+  with current Cameo in an authorized playtest.
+- Record player/PvP findings, runtime target behavior and regressions
   separately from static arithmetic.
 
 Acceptance: runtime results identify build/engine state and scenario; static
@@ -221,7 +214,7 @@ evidence is never described as gameplay certification.
 - [x] Add explicit center-impact pressure examples for one base infantry target
   and one representative area weapon per four current factions, keeping flat
   and max-HP components separate.
-- [ ] Choose and playtest any survivability policy (cover, armor layers,
+- Choose and playtest any survivability policy (cover, armor layers,
   regeneration, piercing or bypass) without weakening artillery by default.
 
 Acceptance: the pressure receipt states target HP, source record indices and
@@ -231,7 +224,7 @@ Receipt:
 
 ### 11. Loader and content-pack scope — **deferred**
 
-- [ ] Revisit selective faction/content-pack loading after the balance
+- Revisit selective faction/content-pack loading after the balance
   candidate is stable. The current audit is proposal-only.
 
 Acceptance: loader changes remain isolated from the current balance pass and
@@ -239,9 +232,9 @@ Acceptance: loader changes remain isolated from the current balance pass and
 
 ### 12. Upgrades, status valuation and expanded factions — **deferred**
 
-- [ ] Finish Cryo/Sonic status valuation, upgrade pricing and maximum-upgrade
+- Finish Cryo/Sonic status valuation, upgrade pricing and maximum-upgrade
   models after base/factory-ready rows are resolved.
-- [ ] Expand the same evidence contract to Japan and other loose-reference
+- Expand the same evidence contract to Japan and other loose-reference
   factions later.
 
 Acceptance: base values are not mixed with upgrade values, and unsupported
@@ -289,17 +282,9 @@ The following receipts are historical pending GP-01 correction:
 - [x] Capture the supplied Astor/Aedis brainstorming as a bounded Cameo 1.1
   backlog with deterministic squad, formation, target-priority, coordination,
   wave, air-response, telemetry and profiling stages.
-- [ ] After the rebalancing candidate is stable, inventory current bot modules
-  and identify which advantages are policy/configuration (map vision,
-  production speed, cost, passive income) versus architecture limitations.
-- [ ] Produce a bounded feasibility estimate and a staged parity plan before
-  changing bot behavior; keep any machine-learning question separate from the
-  deterministic module work.
-
-Acceptance: no bot change is mixed into the balance/playtest candidate, and
-the estimate names the existing module boundaries, likely runtime scope and
-player-impact risks. Backlog:
-`docs/balance/CAMEO_1_1_BOT_MODULE_BACKLOG_20260911.md`.
+- [x] Use the [existing module inventory](../design/AI_MODULE_MAP.md).
+  The remaining fairness review and feasibility estimate are tracked in
+  [AI master plan section 3](../design/AI_MASTER_PLAN.md#3-every-remaining-step).
 
 ## Aedis history intake through 10 September
 
@@ -319,8 +304,8 @@ The DM review confirmed these requests and their current disposition:
   chains: static route and scenario receipt is now done; armor/falloff,
   runtime eligibility and pricing integration remain open.
 - Cargo passenger-sum pricing, varied early/late loads and capacity matching:
-  proposal and static checks are done; YAML/load publication remains separately
-  authorized work.
+  proposal and static checks completed. See section 4 for the applied prices
+  and remaining capacity checks.
 - Hidden multipliers, status valuation, upgrades, Japan and loader work: kept
   isolated or deferred according to the recorded four-faction test scope.
 - Sonic/Cryo status routing: active emitters, condition consumers and the
@@ -329,18 +314,14 @@ The DM review confirmed these requests and their current disposition:
 - New bot-module question (11 September 16:00 WIB): estimate fairness-removal
   effort after rebalancing; no implementation belongs in this pass yet.
 
-## Immediate execution order
-
-Follow the live ownership table in [project status](PROJECT_STATUS_20260911.md).
+## Historical execution notes (September 2026)
 The Astra review corrects GP-01/helper edge cases, withdraws the GP-03 completion
 claim and reverses the Havoc role regression. GP-02 has 71/71 original ledger
 inputs recovered, with original per-armor semantics still unverified. GP-04
 now propagates class-level DPS holds (13 reviewable, 18 held); GP-05 remains
 non-live until final prices. The complete `astra_review_20260911/candidate_proposals`
 table covers all 163 actors, including separate economy, support, cargo,
-garrison, limited-unit and air/naval/defense-model routes. The Discord heartbeat
-is active every 15 minutes through 14 September 2026 at 00:16:58 WIB and uses a
-new temporary external-browser tab for each check.
+garrison, limited-unit and air/naval/defense-model routes.
 
 The support-pricing correction now marks nine point-defense armament routes on
 eight actors as support-only, keeps their payload evidence, and guards against
@@ -358,7 +339,7 @@ limitation when no priced armament is active. The four-faction HTML map was
 regenerated from this selector (66 originals, 82 expanded, 270 references, 23
 formula-priced rows) and is still review-only.
 
-## Current state
+## September candidate snapshot
 
 The full balance candidate is **incomplete**. The historical diagnostic milestone
 does not establish 50% overall completion. The firepower worklist is written, and the

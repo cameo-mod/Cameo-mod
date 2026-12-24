@@ -1,5 +1,35 @@
 # BALANCE PROGRAM — the execution plan (rev. 2026-08-28)
 
+## Consolidated balance queue (2026-12-23)
+
+This plan owns balance follow-up. Use section 0a for dependencies. The
+[September four-faction checklist](../balance/PROJECT_TODOS_20260911.md)
+retains the original evidence, exceptions and acceptance criteria. Recheck
+dated counts against the active roster. Earlier assignments and deadlines
+are historical. Keep ongoing balance work with its current owner.
+
+- [ ] **Weapons** - resolve shared ownership and unintended damage overlap.
+  Finish template conversion, armor interactions and multiplier review.
+  Check heavy snipers, special weapons and missing elite variants.
+- [ ] **Timing and effects** - verify projectile speed, guided arrival,
+  shrapnel, spread and falloff. Price Poison, Blind, Sonic, Cryo and
+  other status effects. Account for transformations such as IFVs.
+- [ ] **Coverage and pricing** - complete infantry, vehicle, aircraft, naval
+  and defense benchmarks. Resolve class, targeting, upgrade and price
+  exceptions. Check cargo capacities against approved loads. Finish Japan,
+  Spice Wars and other reference coverage, including all armaments.
+- [ ] **Unit behavior** - complete regeneration conversion and test infantry
+  healing. Check hull and turret speeds, weapon ranges and elite consistency.
+  Verify armor, shields and survivability. Keep the unarmed-building shield
+  proposal experimental until tested and approved.
+- [ ] **Matchups** - review Eliminator 800 groups, Warcraft anti-air damage
+  and TS Nod dedicated air defense before changing the Tick Tank. Validate
+  representative matchups and collect player feedback and regressions
+  separately from calculations. Balance superweapons separately.
+- [ ] **Publication readiness** - refresh generated ledgers and retire legacy
+  spreadsheets only after replacement coverage is verified. Check class
+  descriptions and derive strengths and weaknesses from resolved weapons.
+
 
 ## 2026-09-10 — source PR340 warhead-family reach measurement
 
@@ -223,7 +253,7 @@ boot with a missing-required-field error — the same bug class as the empty-war
 removing a template node orphans bare child overrides. **Always scan for dependents that
 inherit a required field before deleting a template block.**
 
-### ⬜ PROPOSED — halve unarmed-building HP, give them a shield (maintainer 2026-08-17)
+### Experiment only - lower unarmed-building HP and add shields
 
 *"for non defense buildings (which are not priced from the balance formula) you need to half
 their HP and give them 200% shield from their HP so the effective health is about the same
