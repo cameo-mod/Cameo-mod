@@ -513,6 +513,12 @@ namespace OpenRA.Mods.CA.Traits
 		// Eligible, unserved field centers in the planner's existing rolling window.
 		IReadOnlyList<(int Field, CPos Center)> CrawlNextFields => Array.Empty<(int, CPos)>();
 
+		/// <summary>ZERG-CRAWL-GOAL-01: the center of the committed crawl goal, also while no link is wanted; null = no goal stands.</summary>
+		CPos? CrawlCommittedGoal => null;
+
+		/// <summary>ZERG-CRAWL-GOAL-01: at the last plan every legal crawl link of this bot was a creep colony.</summary>
+		bool CrawlColonyOnly => false;
+
 		IEnumerable<CPos> ForwardFields => CrawlNextFields.Select(f => f.Center);
 
 		/// <summary>

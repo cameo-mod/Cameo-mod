@@ -23,32 +23,32 @@ gla_bomber:
 gla_rebel:
 	Inherits: ^GeneralsCopy_e1sniper  # was e1sniper
 	idle1:
-		Filename: GLE1.shp
+		Filename: gle1.shp
 		Start: 384
 		Length: 14
 		Tick: 120
 		Scale: 0.85
 	idle2:
-		Filename: GLE1.shp
+		Filename: gle1.shp
 		Start: 399
 		Length: 16
 		Tick: 120
 		Scale: 0.85
 	idle3:
-		Filename: GLE1.shp
+		Filename: gle1.shp
 		Start: 384
 		Length: 14
 		Tick: 120
 		Scale: 0.85
 	idle4:
-		Filename: GLE1.shp
+		Filename: gle1.shp
 		Start: 399
 		Length: 16
 		Tick: 120
 		Scale: 0.85
 	-die6:
 	die6:
-		Filename: GLE1.shp
+		Filename: gle1.shp
 		Scale: 0.85
 	die7:
 		Filename: electro.shp
@@ -1549,14 +1549,14 @@ gla_technical:
 gla_jarmenkell:
 	Inherits: gla_rebel
 	Defaults:
-		Filename: GLKELL.shp
+		Filename: glkell.shp
 		Scale: 0.85
 	icon:
 		Filename: glkellicon.shp
 	redstar:
 		Filename: chhorde.shp
 	die5:
-		Filename: GLKELL.shp
+		Filename: glkell.shp
 		Start: 324
 		Length: 18
 		-Facings:
@@ -1566,7 +1566,7 @@ gla_jarmenkell:
 		-Stride:
 		-Tick:
 	die4:
-		Filename: GLKELL.shp
+		Filename: glkell.shp
 		Start: 312
 		Length: 12
 		-Facings:
@@ -1576,7 +1576,7 @@ gla_jarmenkell:
 		-Stride:
 		-Tick:
 	die3:
-		Filename: GLKELL.shp
+		Filename: glkell.shp
 		Start: 304
 		Length: 8
 		-Facings:

@@ -207,16 +207,30 @@ namespace OpenRA.Mods.CA.Traits
 				Plan = law.CrawlPlannedFootprintCells,
 				Minimum = RefineryLearn.Resolve(CrawlKnobs(), "bb.crawl_minimum_gain", 1, 1, 1024)
 			};
-			frame.Add(law.CrawlTargetEdge);
-			foreach (var field in law.CrawlNextFields)
-				if (frame.Goals.Count < 3 && (field.Center != law.ExpansionTarget || law.CrawlTargetEdge == null))
-					frame.Add(field.Center);
+			// The observed branch only. Never invoke the omniscient classic picker.
+			var home = baseBuilder.CrawlHome;
+			frame.Lane = ObservedCrawlLane(world.Map.CenterOfCell(home)) ?? law.FrontDefenceCell;
+
+			// ZERG-CRAWL-GOAL-01: a bot that can only link with creep colonies spends each of them on its one goal.
+			if (baseBuilder.CreepCrawlOn && law.CrawlColonyOnly)
+			{
+				var bounds = world.Map.Bounds;
+				var front = frame.Lane ?? new MPos(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2).ToCPos(world.Map);
+				foreach (var goal in CreepLinkCA.ColonyGoals(law.CrawlTargetEdge ?? law.CrawlCommittedGoal, law.CrawlNextFields.Select(f => f.Center).ToArray(), home, front))
+					if (frame.Goals.Count < 3)
+						frame.Add(goal);
+			}
+			else
+			{
+				frame.Add(law.CrawlTargetEdge);
+				foreach (var field in law.CrawlNextFields)
+					if (frame.Goals.Count < 3 && (field.Center != law.ExpansionTarget || law.CrawlTargetEdge == null))
+						frame.Add(field.Center);
+			}
 
 			if (frame.Goals.Count == 0 && law.CrawlNextFields.Count == 0)
 				frame.Add(law.ExpansionTarget ?? law.RefineryClaimTarget);
 
-			// The observed branch only. Never invoke the omniscient classic picker.
-			frame.Lane = ObservedCrawlLane(world.Map.CenterOfCell(baseBuilder.CrawlHome)) ?? law.FrontDefenceCell;
 			frame.Add(frame.Lane);
 			if (frame.Goals.Count == 0)
 				return null;

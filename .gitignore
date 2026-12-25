@@ -80,6 +80,7 @@ report_td_ra1.html
 # compiled mod assemblies hand-copied into the mod dir (build output lives in engine/bin),
 # and Office lockfiles (~$*.xlsx) left by an open workbook.
 /mods/cameo/*.dll
+/mods/cameo/*.pdb
 ~$*
 
 # Local DEV build output (CameoDev.proj): never commit (96e20128 swept it in once)

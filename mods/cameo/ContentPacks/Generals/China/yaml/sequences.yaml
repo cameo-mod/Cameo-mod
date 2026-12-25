@@ -1,7 +1,7 @@
 china_leangtankhunter:
 	Inherits: china_tankhunter
 	die5:
-		Filename: GLE3.shp
+		Filename: gle3.shp
 		Start: 340
 		Length: 18
 		Tick: 80
@@ -11,7 +11,7 @@ china_leangtankhunter:
 		-ShadowStart:
 		-Stride:
 	die4:
-		Filename: GLE3.shp
+		Filename: gle3.shp
 		Start: 328
 		Length: 12
 		Tick: 80
@@ -21,7 +21,7 @@ china_leangtankhunter:
 		-ShadowStart:
 		-Stride:
 	die3:
-		Filename: GLE3.shp
+		Filename: gle3.shp
 		Start: 320
 		Length: 8
 		Tick: 80
@@ -1024,7 +1024,7 @@ china_redguard:
 china_minigunner:
 	Inherits: gla_rebel
 	Defaults:
-		Filename: CHE2.shp
+		Filename: che2.shp
 	icon:
 		Filename: che2icon.shp
 	redstar:
@@ -1073,7 +1073,7 @@ china_minigunner:
 		Tick: 80
 	# Tib
 	die6:
-		Filename: CHE2.shp
+		Filename: che2.shp
 		Start: 382
 		Length: 11
 		Tick: 80
@@ -1091,7 +1091,7 @@ china_minigunner:
 china_tankhunter:
 	Inherits: gla_rpgtrooper
 	Defaults:
-		Filename: GLE3.shp
+		Filename: gle3.shp
 	icon:
 		Filename: che3icon.shp
 	redstar:
@@ -1146,7 +1146,7 @@ china_tankhunter:
 
 china_hacker:
 	Defaults:
-		Filename: CHHACKER.shp
+		Filename: chhacker.shp
 	stand:
 		Facings: 8
 	run:
@@ -1249,7 +1249,7 @@ china_battlemastertank:
 
 china_mig:
 	Defaults:
-		Filename: CHMIG.shp
+		Filename: chmig.shp
 	idle:
 		Facings: 32
 		UseClassicFacings: True

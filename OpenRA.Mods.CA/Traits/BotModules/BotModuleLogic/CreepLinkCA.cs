@@ -80,6 +80,18 @@ namespace OpenRA.Mods.CA.Traits
 
 		public static bool Admits(string wanted, string candidate, bool colony) =>
 			colony && wanted != null && wanted == candidate;
+
+		// ZERG-CRAWL-GOAL-01: with a standing goal nothing else is a goal. Without one, only the fields that lie nearer
+		// to the front than the home does, in the planner's order; a rear field only when there is no such field.
+		public static CPos[] ColonyGoals(CPos? standing, CPos[] next, CPos home, CPos front)
+		{
+			if (standing is CPos goal)
+				return [goal];
+
+			var reach = (front - home).LengthSquared;
+			var forward = next.Where(f => (front - f).LengthSquared < reach).ToArray();
+			return forward.Length > 0 ? forward : next;
+		}
 	}
 
 	partial class BaseBuilderQueueManagerCA

@@ -22,7 +22,7 @@ usa_cargoplane:
 
 usa_mobileconstructionvehicle:
 	Defaults:
-		Filename: USAMCV.shp
+		Filename: usamcv.shp
 	idle:
 		Facings: 32
 		UseClassicFacings: True
@@ -750,7 +750,7 @@ usa_ranger:
 usa_missiledefender:
 	Inherits: gla_rpgtrooper
 	Defaults:
-		Filename: USAE3.shp
+		Filename: usae3.shp
 	icon:
 		Filename: usae3icon.shp
 	die-crushed:

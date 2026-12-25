@@ -3073,6 +3073,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		CPos? IBotExpansionTargetProvider.CrawlTargetEdge =>
 			LawActive && Info.DriveBaseCrawl ? crawlTargetEdge : null;
 
+		CPos? IBotExpansionTargetProvider.CrawlCommittedGoal =>
+			LawActive && Info.DriveBaseCrawl && Target is FieldScore goal && goal.Index == crawlCommitIndex ? goal.Center : null;
+
+		bool IBotExpansionTargetProvider.CrawlColonyOnly => LawActive && Info.DriveBaseCrawl && colonyQueues;
+
 		// TF-1: the frontier anchor a bounded placement searches around (its own building cell nearest
 		// the aim) and the queue's atomic admission gate — the first queue through claims the pending
 		// link, a second queue in the same window is refused. Both ride the interface defaults
