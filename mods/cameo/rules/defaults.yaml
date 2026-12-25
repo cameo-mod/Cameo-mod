@@ -2530,7 +2530,7 @@
 	RevealOnDeath:
 	ProductionCostMultiplier@AsianDiplomacy:
 		Multiplier: 90
-		Prerequisites: asian_upgrade_diplomacy
+		Prerequisites: asianalliance_upgrade_asiandiplomacy
 	SpawnActorOnDeath@QueenBroodling1:
 		Actor: SCBROODLING
 		Probability: 100

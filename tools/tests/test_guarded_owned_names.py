@@ -9,9 +9,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'tools/audit'), str(ROOT / 'tools/balance')]
 from miniyaml import Ruleset
 from dump_resolved import node_to_obj
+from reviewed_weapon_history import restore_asian_diplomacy_token
 import extract_stats
 from weapon_name_map_checks import assert_no_old_weapon_names, historical_json_sha256, REVIEWED_ARMYMEN_CONSUMERS
 from owned_weapon_history import restore_chained_identity_fields
+from unified_balance_view import WithoutUnifiedBalance
 
 
 def digest(obj):
@@ -27,7 +29,7 @@ class GuardedOwnedNameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.before = json.loads((ROOT / 'tools/tests/fixtures/guarded_owned_names_20260910.json').read_text(encoding='utf-8'))
-        cls.rules = Ruleset(ROOT)
+        cls.rules = WithoutUnifiedBalance(ROOT)
         cls.mapping = {o: n for r in cls.before['routes'].values() for o, n in r.items()}
 
     def test_five_full_ordered_weapon_payloads_are_unchanged(self):
@@ -49,7 +51,7 @@ class GuardedOwnedNameTests(unittest.TestCase):
         count = 0
         for actor, route in self.before['routes'].items():
             reverse = {n: o for o, n in route.items()}
-            obj = node_to_obj(self.rules.resolve(actor))
+            obj = restore_asian_diplomacy_token(self, node_to_obj(self.rules.resolve(actor)))
             for key, trait in obj.items():
                 if key.split('@')[0] == 'Armament' and trait.get('Weapon') in reverse:
                     trait['Weapon'] = reverse[trait['Weapon']]

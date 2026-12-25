@@ -49,8 +49,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/aircraft.yaml#Valued.Cost",
-     "v": "1000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "670"
     },
     "design": {
      "class_anchor": null,
@@ -60,8 +60,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/aircraft.yaml#Health.HP",
-     "v": "30000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "54000"
     },
     "name": "Cyborg Assassin",
     "prerequisites": [
@@ -88,8 +88,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "30"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "54"
     },
     "shield_flat": {
      "src": "inherited",
@@ -312,8 +312,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/aircraft.yaml#Valued.Cost",
-     "v": "4000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "4710"
     },
     "design": {
      "class_anchor": null,
@@ -501,8 +501,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/aircraft.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1410"
     },
     "design": {
      "category": "Aircraft",
@@ -693,8 +693,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/aircraft.yaml#Valued.Cost",
-     "v": "3000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2030"
     },
     "design": {
      "category": "Aircraft",
@@ -880,8 +880,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/aircraft.yaml#Valued.Cost",
-     "v": "10000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "11460"
     },
     "design": {
      "category": "Aircraft",
@@ -989,8 +989,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/aircraft.yaml#Valued.Cost",
-     "v": "600"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "450"
     },
     "design": {
      "class_anchor": null,
@@ -1000,8 +1000,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/aircraft.yaml#Health.HP",
-     "v": "25000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "46000"
     },
     "name": "Orb Drone",
     "prerequisites": [
@@ -1028,8 +1028,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "25"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "46"
     },
     "shield_flat": {
      "src": "inherited",
@@ -1110,7 +1110,7 @@
      "unit_class": null
     },
     "hp": {
-     "src": "inherited",
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
      "v": "25000"
     },
     "name": "Orb Drone",
@@ -1134,7 +1134,7 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
      "v": "25"
     },
     "shield_flat": {
@@ -1239,8 +1239,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/aircraft.yaml#Valued.Cost",
-     "v": "1000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1500"
     },
     "design": {
      "class_anchor": null,
@@ -1250,8 +1250,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/aircraft.yaml#Health.HP",
-     "v": "45000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "34000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1276,8 +1276,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "18"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "14"
     },
     "shield_flat": {
      "src": "inherited",
@@ -1496,8 +1496,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/buildings.yaml#Valued.Cost",
-     "v": "500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "750"
     },
     "design": {
      "class_anchor": null,
@@ -1551,8 +1551,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/buildings.yaml#Valued.Cost",
-     "v": "1000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1500"
     },
     "design": {
      "class_anchor": null,
@@ -1661,8 +1661,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "3000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2000"
     },
     "design": {
      "class_anchor": null,
@@ -1822,8 +1822,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/buildings.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2250"
     },
     "design": {
      "class_anchor": null,
@@ -2052,8 +2052,8 @@
      "v": "AttackCharges"
     },
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/defenses.yaml#Valued.Cost",
-     "v": "2400"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1600"
     },
     "design": {
      "category": "Defenses",
@@ -2064,8 +2064,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/defenses.yaml#Health.HP",
-     "v": "300000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "359000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2089,8 +2089,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "12"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2346,8 +2346,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/defenses.yaml#Valued.Cost",
-     "v": "800"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "830"
     },
     "design": {
      "category": "Defenses",
@@ -2665,8 +2665,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Valued.Cost",
-     "v": "900"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1050"
     },
     "design": {
      "category": "Infantry",
@@ -2677,8 +2677,8 @@
      "unit_class": 0.5
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Health.HP",
-     "v": "70000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "44000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2702,11 +2702,11 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "70"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "44"
     },
     "shield_condition": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.RequiresCondition",
      "v": "armored"
     },
     "shield_flat": {
@@ -2718,11 +2718,11 @@
      "v": "0"
     },
     "shield_init_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.InitialPercentageStrength",
      "v": "100"
     },
     "shield_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.MaxPercentageStrength",
      "v": "100"
     },
     "sight": {
@@ -2999,8 +2999,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Valued.Cost",
-     "v": "5000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "4860"
     },
     "design": {
      "category": "Infantry",
@@ -3011,8 +3011,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Health.HP",
-     "v": "250000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "225000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3037,11 +3037,11 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "250"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "225"
     },
     "shield_condition": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.RequiresCondition",
      "v": "armored"
     },
     "shield_flat": {
@@ -3053,11 +3053,11 @@
      "v": "0"
     },
     "shield_init_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.InitialPercentageStrength",
      "v": "100"
     },
     "shield_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.MaxPercentageStrength",
      "v": "100"
     },
     "sight": {
@@ -3334,8 +3334,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Valued.Cost",
-     "v": "10000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "6670"
     },
     "design": {
      "category": "Infantry",
@@ -3346,8 +3346,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Health.HP",
-     "v": "400000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "496000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3372,11 +3372,11 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "400"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "496"
     },
     "shield_condition": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.RequiresCondition",
      "v": "armored"
     },
     "shield_flat": {
@@ -3388,11 +3388,11 @@
      "v": "0"
     },
     "shield_init_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.InitialPercentageStrength",
      "v": "100"
     },
     "shield_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.MaxPercentageStrength",
      "v": "100"
     },
     "sight": {
@@ -3468,8 +3468,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Valued.Cost",
-     "v": "500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "540"
     },
     "design": {
      "category": "Infantry",
@@ -3480,8 +3480,8 @@
      "unit_class": 0.8
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Health.HP",
-     "v": "45000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "41000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3505,11 +3505,11 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "45"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "41"
     },
     "shield_condition": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.RequiresCondition",
      "v": "armored"
     },
     "shield_flat": {
@@ -3521,11 +3521,11 @@
      "v": "0"
     },
     "shield_init_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.InitialPercentageStrength",
      "v": "100"
     },
     "shield_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.MaxPercentageStrength",
      "v": "100"
     },
     "sight": {
@@ -3605,8 +3605,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Valued.Cost",
-     "v": "1400"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "930"
     },
     "design": {
      "category": "Infantry",
@@ -3617,8 +3617,8 @@
      "unit_class": 0.8
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Health.HP",
-     "v": "80000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "174000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3642,11 +3642,11 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "80"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "174"
     },
     "shield_condition": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.RequiresCondition",
      "v": "armored"
     },
     "shield_flat": {
@@ -3658,11 +3658,11 @@
      "v": "0"
     },
     "shield_init_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.InitialPercentageStrength",
      "v": "100"
     },
     "shield_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.MaxPercentageStrength",
      "v": "100"
     },
     "sight": {
@@ -3727,8 +3727,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Valued.Cost",
-     "v": "725"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "620"
     },
     "design": {
      "category": "Infantry",
@@ -3739,8 +3739,8 @@
      "unit_class": 0.8
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Health.HP",
-     "v": "50000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "44000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3763,11 +3763,11 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "50"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "44"
     },
     "shield_condition": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.RequiresCondition",
      "v": "armored"
     },
     "shield_flat": {
@@ -3779,11 +3779,11 @@
      "v": "0"
     },
     "shield_init_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.InitialPercentageStrength",
      "v": "100"
     },
     "shield_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.MaxPercentageStrength",
      "v": "100"
     },
     "sight": {
@@ -3864,8 +3864,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Valued.Cost",
-     "v": "1450"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1200"
     },
     "design": {
      "category": "Infantry",
@@ -3881,8 +3881,8 @@
      "v": 1.05
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Health.HP",
-     "v": "85000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "77000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3911,11 +3911,11 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "85"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "77"
     },
     "shield_condition": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.RequiresCondition",
      "v": "armored"
     },
     "shield_flat": {
@@ -3927,11 +3927,11 @@
      "v": "0"
     },
     "shield_init_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.InitialPercentageStrength",
      "v": "100"
     },
     "shield_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.MaxPercentageStrength",
      "v": "100"
     },
     "sight": {
@@ -4212,8 +4212,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Valued.Cost",
-     "v": "1600"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2400"
     },
     "design": {
      "category": "Infantry",
@@ -4224,8 +4224,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Health.HP",
-     "v": "80000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "46000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -4249,11 +4249,11 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "80"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "46"
     },
     "shield_condition": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.RequiresCondition",
      "v": "armored"
     },
     "shield_flat": {
@@ -4265,11 +4265,11 @@
      "v": "0"
     },
     "shield_init_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.InitialPercentageStrength",
      "v": "100"
     },
     "shield_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.MaxPercentageStrength",
      "v": "100"
     },
     "sight": {
@@ -4537,8 +4537,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Valued.Cost",
-     "v": "650"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "730"
     },
     "design": {
      "category": "Infantry",
@@ -4549,8 +4549,8 @@
      "unit_class": 0.5
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Health.HP",
-     "v": "45000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "44000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -4574,11 +4574,11 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "45"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "44"
     },
     "shield_condition": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.RequiresCondition",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.RequiresCondition",
      "v": "armored"
     },
     "shield_flat": {
@@ -4590,11 +4590,11 @@
      "v": "0"
     },
     "shield_init_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.InitialPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.InitialPercentageStrength",
      "v": "100"
     },
     "shield_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/infantry.yaml#Shielded.MaxPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.MaxPercentageStrength",
      "v": "100"
     },
     "sight": {
@@ -4717,8 +4717,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/naval.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1000"
     },
     "design": {
      "class_anchor": null,
@@ -4728,8 +4728,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/naval.yaml#Health.HP",
-     "v": "60000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "67000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -4752,8 +4752,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/naval.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "24"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "27"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5937,8 +5937,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1250"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1750"
     },
     "design": {
      "category": "Vehicles",
@@ -5949,8 +5949,8 @@
      "unit_class": 0.5
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Health.HP",
-     "v": "50000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "29000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5966,8 +5966,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "2500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "1450"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5978,8 +5978,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "20"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "12"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6083,8 +6083,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "7500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "5000"
     },
     "design": {
      "category": "Vehicles",
@@ -6095,8 +6095,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Health.HP",
-     "v": "1000000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "1183000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6121,8 +6121,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "400"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "473"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6273,8 +6273,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1670"
     },
     "design": {
      "category": "Tanks",
@@ -6285,8 +6285,8 @@
      "unit_class": 0.8
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Health.HP",
-     "v": "125000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "138000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6303,8 +6303,8 @@
      "RAInfantry"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "6250"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "6900"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6315,8 +6315,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "50"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "55"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6586,8 +6586,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "15000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "10000"
     },
     "design": {
      "category": "Vehicles",
@@ -6598,8 +6598,8 @@
      "unit_class": 0.3
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Health.HP",
-     "v": "2000000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "6880000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6624,8 +6624,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "800"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "2752"
     },
     "shield_flat": {
      "src": "inherited",
@@ -7141,8 +7141,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1200"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1050"
     },
     "design": {
      "category": "Vehicles",
@@ -7153,8 +7153,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Health.HP",
-     "v": "40000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "60000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7170,8 +7170,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "2000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "3000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -7182,8 +7182,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "16"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "24"
     },
     "shield_flat": {
      "src": "inherited",
@@ -7432,8 +7432,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "580"
     },
     "design": {
      "category": "Vehicles",
@@ -7444,8 +7444,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Health.HP",
-     "v": "35000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "36000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7460,8 +7460,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "1750"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "1800"
     },
     "resolved_firepower_modifiers": [
      {
@@ -7637,8 +7637,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2250"
     },
     "design": {
      "category": "Vehicles",
@@ -7649,8 +7649,8 @@
      "unit_class": 0.8
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Health.HP",
-     "v": "70000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "46000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7673,11 +7673,11 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "70"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "46"
     },
     "shield_condition": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Shielded.RequiresCondition",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.RequiresCondition",
      "v": "armored"
     },
     "shield_flat": {
@@ -7689,11 +7689,11 @@
      "v": "0"
     },
     "shield_init_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Shielded.InitialPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.InitialPercentageStrength",
      "v": "100"
     },
     "shield_pct": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Shielded.MaxPercentageStrength",
+     "src": "mods/cameo/rules/unified_balance.yaml#Shielded.MaxPercentageStrength",
      "v": "100"
     },
     "sight": {
@@ -7828,8 +7828,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1050"
     },
     "design": {
      "category": "Vehicles",
@@ -7840,8 +7840,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Health.HP",
-     "v": "40000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "51000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7857,8 +7857,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "2000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "2550"
     },
     "resolved_firepower_modifiers": [
      {
@@ -7869,8 +7869,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "16"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "20"
     },
     "shield_flat": {
      "src": "inherited",
@@ -7963,8 +7963,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1440"
     },
     "design": {
      "category": "Vehicles",
@@ -7975,8 +7975,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Health.HP",
-     "v": "110000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "113000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7992,8 +7992,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "5500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "5650"
     },
     "resolved_firepower_modifiers": [
      {
@@ -8004,8 +8004,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "44"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "45"
     },
     "shield_flat": {
      "src": "inherited",
@@ -8043,8 +8043,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "1000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "990"
     },
     "design": {
      "category": "Vehicles",
@@ -8152,8 +8152,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Valued.Cost",
-     "v": "3500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2800"
     },
     "design": {
      "category": "Vehicles",
@@ -8164,8 +8164,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Health.HP",
-     "v": "120000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "109000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8190,8 +8190,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "48"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "44"
     },
     "shield_flat": {
      "src": "inherited",

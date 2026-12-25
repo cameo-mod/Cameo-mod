@@ -74,8 +74,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#Valued.Cost",
-     "v": "1100"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1650"
     },
     "design": {
      "category": "Aircraft",
@@ -86,8 +86,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#Health.HP",
-     "v": "60000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "48000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -104,8 +104,8 @@
      "RAAircraft"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#Repairable.HpPerStep",
-     "v": "3000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "2400"
     },
     "resolved_firepower_modifiers": [
      {
@@ -116,8 +116,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "30"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "24"
     },
     "shield_flat": {
      "src": "inherited",
@@ -606,8 +606,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2250"
     },
     "design": {
      "category": "Aircraft",
@@ -623,8 +623,8 @@
      "v": 0.5
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#Health.HP",
-     "v": "75000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "68000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -640,8 +640,8 @@
      "RAAircraft"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#Repairable.HpPerStep",
-     "v": "3750"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "3400"
     },
     "resolved_firepower_modifiers": [
      {
@@ -658,8 +658,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "75"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "68"
     },
     "shield_flat": {
      "src": "inherited",
@@ -966,8 +966,8 @@
      "v": "Infantry, Hacker, Fremen, Vehicle"
     },
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#Valued.Cost",
-     "v": "5000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "3330"
     },
     "design": {
      "category": "Aircraft",
@@ -983,8 +983,8 @@
      "v": 0.5
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#Health.HP",
-     "v": "1250000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "1699000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1001,8 +1001,8 @@
      "Vehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#Repairable.HpPerStep",
-     "v": "2625"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "3568"
     },
     "resolved_firepower_modifiers": [
      {
@@ -1019,8 +1019,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "21"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "29"
     },
     "shield_flat": {
      "src": "inherited",
@@ -1486,8 +1486,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/buildings.yaml#Valued.Cost",
-     "v": "1200"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "970"
     },
     "design": {
      "category": "Defenses",
@@ -1638,8 +1638,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "3000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2000"
     },
     "design": {
      "class_anchor": null,
@@ -1942,8 +1942,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/buildings.yaml#Valued.Cost",
-     "v": "800"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1000"
     },
     "design": {
      "class_anchor": null,
@@ -1996,8 +1996,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "3000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2900"
     },
     "design": {
      "class_anchor": null,
@@ -2133,8 +2133,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/buildings.yaml#Valued.Cost",
-     "v": "650"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "980"
     },
     "design": {
      "class_anchor": null,
@@ -2144,8 +2144,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/buildings.yaml#Health.HP",
-     "v": "78000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "61000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2169,8 +2169,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "8"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2635,8 +2635,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Valued.Cost",
-     "v": "600"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "510"
     },
     "design": {
      "category": "Vehicles",
@@ -2647,8 +2647,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Health.HP",
-     "v": "17500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "17000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2663,8 +2663,8 @@
      "RAInfantry"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Repairable.HpPerStep",
-     "v": "875"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "850"
     },
     "resolved_firepower_modifiers": [
      {
@@ -2768,8 +2768,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Valued.Cost",
-     "v": "450"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "300"
     },
     "design": {
      "category": "Infantry",
@@ -2780,8 +2780,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Health.HP",
-     "v": "22000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "28000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2797,8 +2797,8 @@
      "RAInfantry"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Repairable.HpPerStep",
-     "v": "4125"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "5250"
     },
     "resolved_firepower_modifiers": [
      {
@@ -2809,8 +2809,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "33"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "42"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3692,8 +3692,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Valued.Cost",
-     "v": "600"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "760"
     },
     "design": {
      "category": "Infantry",
@@ -3704,8 +3704,8 @@
      "unit_class": 0.8
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Health.HP",
-     "v": "60000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "56000"
     },
     "name": "Naxi Machinegunners",
     "prerequisites": [
@@ -3725,8 +3725,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "60"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "56"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3904,8 +3904,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Valued.Cost",
-     "v": "250"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "240"
     },
     "design": {
      "category": "Infantry",
@@ -3916,8 +3916,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Health.HP",
-     "v": "8000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "14000"
     },
     "name": "Naxi Mercenary Sniper",
     "prerequisites": [
@@ -3937,8 +3937,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "8"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "14"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4088,8 +4088,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Valued.Cost",
-     "v": "75"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "110"
     },
     "design": {
      "category": "Infantry",
@@ -4105,8 +4105,8 @@
      "v": 0.67
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Health.HP",
-     "v": "21000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "13000"
     },
     "name": "Naxi Rifle Recruit",
     "prerequisites": [
@@ -4137,8 +4137,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "20"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "12"
     },
     "shield_condition": {
      "src": "inherited",
@@ -4292,8 +4292,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Valued.Cost",
-     "v": "100"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "150"
     },
     "design": {
      "category": "Infantry",
@@ -4309,8 +4309,8 @@
      "v": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Health.HP",
-     "v": "20000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "15000"
     },
     "name": "Naxi Rifle Soldier",
     "prerequisites": [
@@ -4341,8 +4341,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "20"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "15"
     },
     "shield_condition": {
      "src": "inherited",
@@ -4634,8 +4634,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Valued.Cost",
-     "v": "400"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "600"
     },
     "design": {
      "category": "Infantry",
@@ -4646,8 +4646,8 @@
      "unit_class": 0.8
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Health.HP",
-     "v": "36000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "42000"
     },
     "name": "Panzerfaust Trooper",
     "prerequisites": [
@@ -4666,8 +4666,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "36"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "42"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4953,8 +4953,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Valued.Cost",
-     "v": "600"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "820"
     },
     "design": {
      "category": "Infantry",
@@ -4965,8 +4965,8 @@
      "unit_class": 0.8
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Health.HP",
-     "v": "96000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "88000"
     },
     "name": "Panzerschreck",
     "prerequisites": [
@@ -4986,8 +4986,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "96"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "88"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5614,8 +5614,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Valued.Cost",
-     "v": "1200"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "800"
     },
     "design": {
      "category": "Aircraft",
@@ -5631,8 +5631,8 @@
      "v": 0.5
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Health.HP",
-     "v": "48000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "100000"
     },
     "name": "Sky Mage",
     "prerequisites": [
@@ -5664,8 +5664,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "48"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "100"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5756,8 +5756,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Valued.Cost",
-     "v": "250"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "210"
     },
     "design": {
      "category": "Infantry",
@@ -6146,8 +6146,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Valued.Cost",
-     "v": "240"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "360"
     },
     "design": {
      "category": "Infantry",
@@ -6163,8 +6163,8 @@
      "v": 0.95
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Health.HP",
-     "v": "63000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "55000"
     },
     "name": "SS Soldier",
     "prerequisites": [
@@ -6190,8 +6190,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "63"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "55"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6531,8 +6531,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/naval.yaml#Valued.Cost",
-     "v": "4000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "6000"
     },
     "design": {
      "category": "Naval",
@@ -6543,8 +6543,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/naval.yaml#Health.HP",
-     "v": "335000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "232000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6568,8 +6568,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/naval.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "90"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "62"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6658,8 +6658,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/naval.yaml#Valued.Cost",
-     "v": "2400"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2240"
     },
     "design": {
      "category": "Naval",
@@ -6772,8 +6772,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/naval.yaml#Valued.Cost",
-     "v": "1200"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1800"
     },
     "design": {
      "category": "Naval",
@@ -6784,8 +6784,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/naval.yaml#Health.HP",
-     "v": "120000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "89000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6808,8 +6808,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/naval.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "96"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "71"
     },
     "shield_flat": {
      "src": "inherited",
@@ -7610,8 +7610,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1100"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1420"
     },
     "design": {
      "class_anchor": "artillery",
@@ -7621,8 +7621,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Health.HP",
-     "v": "90000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "104000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7639,8 +7639,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "4500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "5200"
     },
     "resolved_firepower_modifiers": [
      {
@@ -7651,8 +7651,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "36"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "42"
     },
     "shield_flat": {
      "src": "inherited",
@@ -8123,8 +8123,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "800"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1180"
     },
     "design": {
      "category": "Vehicles",
@@ -8135,8 +8135,8 @@
      "unit_class": 0.5
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Health.HP",
-     "v": "40000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "45000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8153,8 +8153,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "2000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "2250"
     },
     "resolved_firepower_modifiers": [
      {
@@ -8165,8 +8165,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "16"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "18"
     },
     "shield_flat": {
      "src": "inherited",
@@ -8403,8 +8403,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1300"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1270"
     },
     "design": {
      "category": "Vehicles",
@@ -8415,8 +8415,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Health.HP",
-     "v": "75000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "76000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8433,8 +8433,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "3750"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "3800"
     },
     "resolved_firepower_modifiers": [
      {
@@ -8569,8 +8569,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "950"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1420"
     },
     "design": {
      "category": "Vehicles",
@@ -8581,8 +8581,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Health.HP",
-     "v": "82500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "76000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8598,8 +8598,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "3125"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "2879"
     },
     "resolved_firepower_modifiers": [
      {
@@ -8610,8 +8610,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "9"
     },
     "shield_flat": {
      "src": "inherited",
@@ -8705,8 +8705,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1560"
     },
     "design": {
      "category": "Vehicles",
@@ -8717,8 +8717,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Health.HP",
-     "v": "125000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "132000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8735,8 +8735,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "6250"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "6600"
     },
     "resolved_firepower_modifiers": [
      {
@@ -8747,8 +8747,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "50"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "53"
     },
     "shield_flat": {
      "src": "inherited",
@@ -8844,8 +8844,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1780"
     },
     "design": {
      "category": "Tanks",
@@ -8856,8 +8856,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Health.HP",
-     "v": "200000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "206000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8873,8 +8873,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "10000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "10300"
     },
     "resolved_firepower_modifiers": [
      {
@@ -8885,8 +8885,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "80"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "82"
     },
     "shield_flat": {
      "src": "inherited",
@@ -9167,8 +9167,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "4200"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "3310"
     },
     "design": {
      "category": "Tanks",
@@ -9179,8 +9179,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Health.HP",
-     "v": "600000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "630000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -9197,8 +9197,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "30000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "31500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -9209,8 +9209,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "240"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "252"
     },
     "shield_flat": {
      "src": "inherited",
@@ -10126,8 +10126,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "8000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "6040"
     },
     "design": {
      "category": "Tanks",
@@ -10138,8 +10138,8 @@
      "unit_class": 0.4
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Health.HP",
-     "v": "2000000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "2171000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -10156,8 +10156,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "100000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "108550"
     },
     "resolved_firepower_modifiers": [
      {
@@ -10168,8 +10168,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "800"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "868"
     },
     "shield_flat": {
      "src": "inherited",
@@ -10461,8 +10461,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "3750"
     },
     "design": {
      "category": "Vehicles",
@@ -10473,8 +10473,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Health.HP",
-     "v": "250000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "242000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -10491,8 +10491,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "2000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "1936"
     },
     "resolved_firepower_modifiers": [
      {
@@ -10503,8 +10503,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "100"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "97"
     },
     "shield_flat": {
      "src": "inherited",
@@ -10600,8 +10600,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "800"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1070"
     },
     "design": {
      "category": "Tanks",
@@ -10612,8 +10612,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Health.HP",
-     "v": "100000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "103000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -10629,8 +10629,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "5000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "5150"
     },
     "resolved_firepower_modifiers": [
      {
@@ -10641,8 +10641,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "40"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "41"
     },
     "shield_flat": {
      "src": "inherited",
@@ -10941,8 +10941,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1800"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1520"
     },
     "design": {
      "category": "Vehicles",
@@ -10953,8 +10953,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Health.HP",
-     "v": "87500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "88000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -10970,8 +10970,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "4375"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "4400"
     },
     "resolved_firepower_modifiers": [
      {

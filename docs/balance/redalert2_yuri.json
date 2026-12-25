@@ -135,8 +135,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/aircraft.yaml#Valued.Cost",
-     "v": "2400"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2080"
     },
     "design": {
      "category": "Aircraft",
@@ -625,8 +625,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "5000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "7500"
     },
     "design": {
      "class_anchor": null,
@@ -987,8 +987,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/defenses.yaml#Valued.Cost",
-     "v": "1000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1500"
     },
     "design": {
      "category": "Defenses",
@@ -999,8 +999,8 @@
      "unit_class": 0.35
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/defenses.yaml#Health.HP",
-     "v": "140000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "77000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1024,8 +1024,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "6"
     },
     "shield_flat": {
      "src": "inherited",
@@ -1287,8 +1287,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/defenses.yaml#Valued.Cost",
-     "v": "2500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2320"
     },
     "design": {
      "class_anchor": null,
@@ -1607,8 +1607,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/infantry.yaml#Valued.Cost",
-     "v": "400"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "600"
     },
     "design": {
      "category": "Infantry",
@@ -1619,8 +1619,8 @@
      "unit_class": 0.8
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/infantry.yaml#Health.HP",
-     "v": "96000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "30000"
     },
     "name": "Bio Trooper",
     "prerequisites": [
@@ -1640,8 +1640,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "96"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "30"
     },
     "shield_flat": {
      "src": "inherited",
@@ -1731,8 +1731,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/infantry.yaml#Valued.Cost",
-     "v": "400"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "600"
     },
     "design": {
      "category": "Infantry",
@@ -1743,8 +1743,8 @@
      "unit_class": 0.75
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/infantry.yaml#Health.HP",
-     "v": "45000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "36000"
     },
     "name": "Brute",
     "prerequisites": [
@@ -1763,8 +1763,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "45"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "36"
     },
     "shield_flat": {
      "src": "inherited",
@@ -1951,8 +1951,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/infantry.yaml#Valued.Cost",
-     "v": "1100"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "750"
     },
     "design": {
      "category": "Aircraft",
@@ -2177,8 +2177,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/infantry.yaml#Valued.Cost",
-     "v": "431"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "650"
     },
     "design": {
      "category": "Infantry",
@@ -2194,8 +2194,8 @@
      "v": 1.08
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/infantry.yaml#Health.HP",
-     "v": "36000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "25000"
     },
     "name": "Gatling Trooper",
     "prerequisites": [
@@ -2221,8 +2221,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "36"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "25"
     },
     "shield_condition": {
      "src": "inherited",
@@ -2460,8 +2460,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/infantry.yaml#Valued.Cost",
-     "v": "200"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "300"
     },
     "design": {
      "category": "Infantry",
@@ -2477,8 +2477,8 @@
      "v": 0.5
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/infantry.yaml#Health.HP",
-     "v": "24000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "18000"
     },
     "name": "Yuri Initiate",
     "prerequisites": [
@@ -2503,8 +2503,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "24"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "18"
     },
     "shield_condition": {
      "src": "inherited",
@@ -2828,8 +2828,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/infantry.yaml#Valued.Cost",
-     "v": "700"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "520"
     },
     "design": {
      "category": "Infantry",
@@ -2840,8 +2840,8 @@
      "unit_class": 0.75
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/infantry.yaml#Health.HP",
-     "v": "12000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "26000"
     },
     "name": "Virus",
     "prerequisites": [
@@ -2860,8 +2860,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "12"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "26"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3080,8 +3080,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/naval.yaml#Valued.Cost",
-     "v": "3350"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "3720"
     },
     "design": {
      "category": "Naval",
@@ -4261,8 +4261,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1100"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "800"
     },
     "design": {
      "category": "Vehicles",
@@ -4273,8 +4273,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/vehicles.yaml#Health.HP",
-     "v": "45000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "46000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -4289,8 +4289,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "2250"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "2300"
     },
     "resolved_firepower_modifiers": [
      {
@@ -4751,8 +4751,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/vehicles.yaml#Valued.Cost",
-     "v": "600"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "800"
     },
     "design": {
      "category": "Tanks",
@@ -4763,8 +4763,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/vehicles.yaml#Health.HP",
-     "v": "70000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "71000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -4779,8 +4779,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "3500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "3550"
     },
     "resolved_firepower_modifiers": [
      {
@@ -4984,8 +4984,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1300"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1050"
     },
     "design": {
      "category": "Vehicles",
@@ -4996,8 +4996,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/vehicles.yaml#Health.HP",
-     "v": "65000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "151000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5012,8 +5012,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "3250"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "7550"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5024,8 +5024,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "26"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "60"
     },
     "shield_condition": {
      "src": "inherited",

@@ -16,12 +16,12 @@ import formula  # noqa: E402
 
 
 ACTORS = {
-    "td_gdi_minigunner": (110, 22000, 58, 22),
-    "td_gdi_grenadier": (230, 15000, 73, 15),
-    "td_gdi_humvee": (560, 45000, 144, 18),
-    "td_gdi_battletank": (1300, 151000, 74, 60),
-    "td_gdi_mammothtank": (2740, 280000, 49, 112),
-    "td_gdi_mlrs": (1350, 44000, 74, 18),
+    "td_gdi_minigunner": (160, 11000, 58, 11),
+    "td_gdi_grenadier": (340, 13000, 73, 13),
+    "td_gdi_humvee": (730, 46000, 144, 18),
+    "td_gdi_battletank": (1490, 156000, 74, 62),
+    "td_gdi_mammothtank": (2840, 293000, 49, 117),
+    "td_gdi_mlrs": (900, 88000, 74, 35),
 }
 
 
@@ -87,8 +87,8 @@ class AcceptedTdGdiBalanceBatchTests(unittest.TestCase):
     def test_newer_td_rocket_pair_is_not_reverted(self):
         actor = self.rules.resolve("td_gdi_rocketsoldier")
         weapon = self.rules.resolve_weapon("td_gdi_rocketsoldier_rockets")
-        self.assertEqual("450", actor.child("Valued").get("Cost"))
-        self.assertEqual("16000", actor.child("Health").get("HP"))
+        self.assertEqual("300", actor.child("Valued").get("Cost"))
+        self.assertEqual("17000", actor.child("Health").get("HP"))
         self.assertEqual("6500", weapon.get("Range"))
         self.assertEqual("15800", weapon.child("Warhead@MissileAP_Light").get("Damage"))
 

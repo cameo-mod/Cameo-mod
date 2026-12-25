@@ -13,6 +13,7 @@ from miniyaml import Ruleset
 from dump_resolved import node_to_obj
 import extract_stats
 from reviewed_weapon_history import OwnedCheckpointView, restore_owned_checkpoint_actor
+from unified_balance_view import WithoutUnifiedBalance
 
 
 def digest(obj):return hashlib.sha256(json.dumps(obj,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -23,7 +24,7 @@ class AdditionalOwnedNameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.before=json.loads((ROOT/'tools/tests/fixtures/additional_owned_names_20260910_build2_l3.json').read_text(encoding='utf-8'))
-        cls.rules=Ruleset(ROOT)
+        cls.rules=WithoutUnifiedBalance(ROOT)
         cls.mapping={o:n for r in cls.before['routes'].values() for o,n in r.items()}
 
     def test_eleven_full_ordered_payloads_and_aa_suffixes_preserved(self):

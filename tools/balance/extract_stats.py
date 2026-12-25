@@ -1354,9 +1354,9 @@ def main() -> int:
     # CENSUS-ONE-SOURCE-01 S1: the bot's census file. Computed only for --check and
     # for a full write into mods/ (a staged --output-dir run or a --faction run
     # never touches it).
-    census_text = None
+    census_files = {}
     if args.check or (args.output_dir is None and args.faction is None):
-        census_text = cd.to_text(cd.census_document())
+        census_files = cd.census_files()
     output = args.output_dir if args.output_dir is not None else OUT
     derived_output = output / "derived"
     targets = [("raw", output, ledgers), ("model", derived_output, sidecars)]
@@ -1377,11 +1377,11 @@ def main() -> int:
         if want != (mp.read_text(encoding="utf-8") if mp.exists() else ""):
             print("DRIFT (model): _model.json — the model constants changed")
             drift += 1
-        cp = cd.CENSUS_YAML
-        if census_text != (cp.read_text(encoding="utf-8") if cp.exists() else ""):
-            print(f"DRIFT (census): {cp.relative_to(ROOT).as_posix()} — the bot census "
-                  f"changed; re-run extract_stats.py to regenerate")
-            drift += 1
+        for cp, census_text in census_files.items():
+            if census_text != (cp.read_text(encoding="utf-8") if cp.exists() else ""):
+                print(f"DRIFT (census): {cp.relative_to(ROOT).as_posix()} — the bot census "
+                      f"changed; re-run extract_stats.py to regenerate")
+                drift += 1
         print(f"balance check: {len(ledgers)} ledgers, {drift} drifted")
         return 1 if drift else 0
 
@@ -1410,10 +1410,10 @@ def main() -> int:
                                              encoding="utf-8", newline="\n")
     print(f"wrote {len(ledgers)} ledgers, {total} actors -> {output}")
     print(f"wrote {len(sidecars)} derived sidecars -> {derived_output}")
-    if census_text is not None:
-        cd.CENSUS_YAML.parent.mkdir(parents=True, exist_ok=True)
-        cd.CENSUS_YAML.write_text(census_text, encoding="utf-8", newline="\n")
-        print(f"wrote bot census -> {cd.CENSUS_YAML.relative_to(ROOT).as_posix()}")
+    for cp, census_text in census_files.items():
+        cp.parent.mkdir(parents=True, exist_ok=True)
+        cp.write_text(census_text, encoding="utf-8", newline="\n")
+        print(f"wrote bot census -> {cp.relative_to(ROOT).as_posix()}")
 
     # `_model.json` above is GLOBAL — its armor census and weights are measured
     # across the whole roster — but a filtered run only rewrites the sidecars it

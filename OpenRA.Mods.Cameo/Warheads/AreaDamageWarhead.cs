@@ -54,7 +54,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 		SharedVersus,
 	}
 
-	public class AreaDamageWarhead : DamageWarhead, IRulesetLoaded<WeaponInfo>
+	public class AreaDamageWarhead : DamageWarhead, IRulesetLoaded<WeaponInfo>, IUnifiedWarhead
 	{
 		[Desc("How a victim's MULTIPLE enabled CLASS armors combine into one Versus value.",
 			"⚠ This governs the CLASS armors only. A PLATING is a separate layer and always",
@@ -461,12 +461,32 @@ namespace OpenRA.Mods.Cameo.Warheads
 		};
 
 		// Match the effective Heaviness table, class-armor combination and plating layer.
+		public virtual int RawDamage(ActorInfo victim) => Damage;
+
+		/// <summary>The folded-in percentage half on a type of actor, before its armor lookup.</summary>
+		public int SecondDamage(ActorInfo victim)
+		{
+			var units = PercentageScale > 0 ? PercentageUnits() : 0;
+			return units <= 0 ? 0 : ShareOfHealth(victim.TraitInfoOrDefault<HealthInfo>()?.HP ?? 0, [units], PercentageDenominator);
+		}
+
+		/// <summary>Health x the percentages x 100 / the denominator. The same two truncations as before, but the product is
+		/// held in 64 bits: a large percentage of a large unit passes the int range before the denominator brings it back.</summary>
+		internal static int ShareOfHealth(int health, IEnumerable<int> percentages, int denominator)
+		{
+			var share = (decimal)health;
+			foreach (var p in percentages)
+				share *= p / 100m;
+
+			return (int)Math.Min((long)share * 100 / denominator, int.MaxValue);
+		}
+
 		public override WeaponTargetScore TargetingVersus(Actor victim, HitShape shape) =>
-			new(VersusFrom(effectiveVersus, victim, shape), 1);
+			UnifiedBalance.TargetingScore(victim, this, effectiveVersus, out var score) ? score : new(VersusFrom(effectiveVersus, victim, shape), 1);
 
 		protected override int DamageVersus(Actor victim, HitShape shape, WarheadArgs args)
 		{
-			return VersusFrom(effectiveVersus, victim, shape);
+			return UnifiedBalance.Versus(victim, effectiveVersus, args, out var versus) ? versus : VersusFrom(effectiveVersus, victim, shape);
 		}
 
 		/// <summary>
@@ -713,11 +733,16 @@ namespace OpenRA.Mods.Cameo.Warheads
 					impactOrientation = new WRot(WAngle.Zero, impactAngle, towardsTargetYaw);
 				}
 
-				var updatedWarheadArgs = new WarheadArgs(args)
-				{
-					DamageModifiers = localModifiers.ToArray(),
-					ImpactOrientation = impactOrientation,
-				};
+				// Did the ring before this one reach the victim? Then this impact has paid its fixed part.
+				var before = MaxRadius.Length > 0 && Ticks > 1
+					? effectiveMinRadius.Length + (effectiveMaxRadius.Length - effectiveMinRadius.Length) * tick / Ticks
+					: outer.Length;
+				if (isAlly)
+					before = before * FriendlyFireSpread / 100;
+
+				var updatedWarheadArgs = tick > 0 && falloffDistance <= before ? new LaterRingArgs(args) : new WarheadArgs(args);
+				updatedWarheadArgs.DamageModifiers = localModifiers.ToArray();
+				updatedWarheadArgs.ImpactOrientation = impactOrientation;
 
 				InflictPrimaryDamage(victim, firedBy, closestActiveShape, updatedWarheadArgs);
 
@@ -728,6 +753,10 @@ namespace OpenRA.Mods.Cameo.Warheads
 					InflictPercentage(victim, firedBy, closestActiveShape, updatedWarheadArgs);
 			}
 		}
+
+		int PercentageUnits() => sharedMode
+			? SharedFoldedPercentageUnits(Damage, PercentageScale, Heaviness)
+			: FoldedPercentageUnits(Damage, PercentageScale);
 
 		void InflictPercentage(Actor victim, Actor firedBy, HitShape shape, WarheadArgs args)
 		{
@@ -745,9 +774,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 			// (SharedFoldedPercentageUnits), never a legacy rounding then a multiply.
 			// h = 0 yields 0.8x the Medium units (§12.0j growth curve, 2026-09-26); it is no
 			// longer zero there.
-			var basisPoints = sharedMode
-				? SharedFoldedPercentageUnits(Damage, PercentageScale, Heaviness)
-				: FoldedPercentageUnits(Damage, PercentageScale);
+			var basisPoints = PercentageUnits();
 			if (basisPoints <= 0)
 				return;
 
@@ -755,17 +782,12 @@ namespace OpenRA.Mods.Cameo.Warheads
 				? PercentageDamageVersus(victim, shape, args)
 				: DamageVersus(victim, shape, args);
 
-			var damage = Util.ApplyPercentageModifiers(healthInfo.HP,
-				args.DamageModifiers.Append(basisPoints, versus));
-
-			// ApplyPercentageModifiers already divided by 100 for the basisPoints modifier, so
-			// only the remaining factor is left. Applied LAST, on the largest intermediate, so the
-			// extra division costs the least precision.
-			damage = ApplyPercentageDenominator(damage, PercentageDenominator);
+			var damage = ShareOfHealth(healthInfo.HP, args.DamageModifiers.Append(basisPoints, versus), PercentageDenominator);
 
 			if (damage <= 0)
 				return;
 
+			damage = UnifiedBalance.Final(victim, firedBy, args, damage, this, true);
 			victim.InflictDamage(firedBy, new Damage(damage, DamageTypes, GetProjectileType(args)));
 			ApplyPhysicalState(victim, firedBy, damage);
 			ApplyIntegrityScale(victim, firedBy, damage);
@@ -774,7 +796,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 		/// <summary>The percentage half's armor lookup: its own table, or Versus when it has none.</summary>
 		int PercentageDamageVersus(Actor victim, HitShape shape, WarheadArgs args)
 		{
-			return VersusFrom(effectivePercentageVersus, victim, shape);
+			return UnifiedBalance.Versus(victim, effectivePercentageVersus, args, out var versus) ? versus : VersusFrom(effectivePercentageVersus, victim, shape);
 		}
 
 
@@ -792,6 +814,7 @@ namespace OpenRA.Mods.Cameo.Warheads
 		protected virtual void InflictPrimaryDamage(Actor victim, Actor firedBy, HitShape shape, WarheadArgs args)
 		{
 			var damage = Util.ApplyPercentageModifiers(Damage, args.DamageModifiers.Append(DamageVersus(victim, shape, args)));
+			damage = UnifiedBalance.Final(victim, firedBy, args, damage, this);
 			victim.InflictDamage(firedBy, new Damage(damage, DamageTypes, GetProjectileType(args)));
 			ApplyPhysicalState(victim, firedBy, damage);
 			ApplyIntegrityScale(victim, firedBy, damage);

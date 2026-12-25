@@ -10,9 +10,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'tools/audit'), str(ROOT / 'tools/balance')]
 from miniyaml import Ruleset
 from dump_resolved import node_to_obj
+from reviewed_weapon_history import restore_asian_diplomacy_token
 import extract_stats
 from owned_weapon_history import restore_chained_identity_fields
 from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers, historical_json_sha256
+from unified_balance_view import WithoutUnifiedBalance
 
 
 def digest(obj):
@@ -28,7 +30,7 @@ class TDOwnedNameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.before = json.loads((ROOT / 'tools/tests/fixtures/td_owned_names_20260910_build2_l3.json').read_text(encoding='utf-8'))
-        cls.rules = Ruleset(ROOT)
+        cls.rules = WithoutUnifiedBalance(ROOT)
         cls.mapping = {old: new for route in cls.before['routes'].values() for old, new in route.items()}
 
     def test_sixteen_raw_and_resolved_ordered_bodies_are_unchanged(self):
@@ -47,7 +49,7 @@ class TDOwnedNameTests(unittest.TestCase):
         self.assertEqual(len(self.before['routes']), 8)
         count = 0
         for actor, slots in self.before['weapon_slots'].items():
-            obj = node_to_obj(self.rules.resolve(actor))
+            obj = restore_asian_diplomacy_token(self, node_to_obj(self.rules.resolve(actor)))
             for slot, old in slots.items():
                 self.assertEqual(slot.split('@')[0], 'Armament')
                 self.assertEqual(obj[slot]['Weapon'], self.mapping[old], (actor, slot))

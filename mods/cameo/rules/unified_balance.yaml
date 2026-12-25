@@ -1,0 +1,5373 @@
+# Unified balance: new prices, health and shields for every faction, and the damage tables that go with them.
+# On because mod.yaml includes unified_balance_switch.yaml. Take that line out and the game is back on the old balance.
+# Generated, complete set, Generals not included. What it is and how to change it: docs/design/UNIFIED_BALANCE.md
+
+World:
+	UnifiedBalanceTables:
+		Table: cameo|rules/unified_balance.tsv
+
+CNCSPEN:
+	Valued:
+		Cost: 1200
+CNCSYRD:
+	Valued:
+		Cost: 2250
+E1:
+	Valued:
+		Cost: 110
+	Health:
+		HP: 22000
+	ChangesHealth@SelfHealing:
+		Step: 22
+EDEN_GP_EMP:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 39000
+EDEN_GP_LASER:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 29000
+EDEN_GP_RAILGUN:
+	Valued:
+		Cost: 810
+EDEN_LYNX_ACIDCLOUD:
+	Valued:
+		Cost: 730
+	Health:
+		HP: 138000
+	ChangesHealth@SelfHealing:
+		Step: 55
+EDEN_LYNX_EMP:
+	Valued:
+		Cost: 790
+	Health:
+		HP: 52000
+	ChangesHealth@SelfHealing:
+		Step: 21
+	Repairable:
+		HpPerStep: 2600
+EDEN_LYNX_LASER:
+	Valued:
+		Cost: 840
+	Health:
+		HP: 76000
+	Repairable:
+		HpPerStep: 3800
+EDEN_LYNX_RAILGUN:
+	Valued:
+		Cost: 700
+	Health:
+		HP: 62000
+	ChangesHealth@SelfHealing:
+		Step: 25
+	Repairable:
+		HpPerStep: 3100
+EDEN_LYNX_THORSHAMMER:
+	Valued:
+		Cost: 880
+	Health:
+		HP: 81000
+	Repairable:
+		HpPerStep: 4050
+EDEN_MINE_COMMON:
+	Valued:
+		Cost: 530
+EDEN_SCOUT:
+	Valued:
+		Cost: 450
+	Health:
+		HP: 23000
+	ChangesHealth@SelfHealing:
+		Step: 9
+	Repairable:
+		HpPerStep: 1150
+EDEN_SMELTER_COMMON:
+	Valued:
+		Cost: 2740
+EDEN_TIGER_ACIDCLOUD:
+	Valued:
+		Cost: 1470
+	Health:
+		HP: 293000
+	ChangesHealth@SelfHealing:
+		Step: 49
+EDEN_TIGER_EMP:
+	Valued:
+		Cost: 1170
+	Health:
+		HP: 105000
+	ChangesHealth@SelfHealing:
+		Step: 42
+	Repairable:
+		HpPerStep: 5250
+EDEN_TIGER_LASER:
+	Valued:
+		Cost: 2250
+	Health:
+		HP: 146000
+	ChangesHealth@SelfHealing:
+		Step: 58
+	Repairable:
+		HpPerStep: 7300
+EDEN_TIGER_RAILGUN:
+	Valued:
+		Cost: 1630
+	Health:
+		HP: 133000
+	ChangesHealth@SelfHealing:
+		Step: 53
+	Repairable:
+		HpPerStep: 6650
+EDEN_TIGER_THORSHAMMER:
+	Valued:
+		Cost: 1540
+	Health:
+		HP: 164000
+	ChangesHealth@SelfHealing:
+		Step: 66
+	Repairable:
+		HpPerStep: 8200
+EDEN_TOKAMAK:
+	Valued:
+		Cost: 670
+NUK2:
+	Valued:
+		Cost: 830
+NUKE:
+	Valued:
+		Cost: 420
+PLYMOUTH_CARGOTRUCK_EMPTY:
+	Valued:
+		Cost: 1120
+PLYMOUTH_FACTORY_ARACHNID:
+	Valued:
+		Cost: 1130
+PLYMOUTH_FACTORY_VEHICLE:
+	Valued:
+		Cost: 3000
+PLYMOUTH_GP_MICROWAVE:
+	Valued:
+		Cost: 650
+PLYMOUTH_GP_RPG:
+	Valued:
+		Cost: 400
+	Health:
+		HP: 56000
+PLYMOUTH_GP_STICKYFOAM:
+	Valued:
+		Cost: 800
+PLYMOUTH_LYNX_EMP:
+	Valued:
+		Cost: 620
+	Health:
+		HP: 26000
+PLYMOUTH_LYNX_ESG:
+	Valued:
+		Cost: 730
+	Health:
+		HP: 138000
+	ChangesHealth@SelfHealing:
+		Step: 55
+PLYMOUTH_LYNX_MICROWAVE:
+	Valued:
+		Cost: 350
+PLYMOUTH_LYNX_RPG:
+	Valued:
+		Cost: 400
+	Health:
+		HP: 56000
+	ChangesHealth@SelfHealing:
+		Step: 22
+PLYMOUTH_LYNX_STICKYFOAM:
+	Valued:
+		Cost: 580
+PLYMOUTH_MINE_COMMON:
+	Valued:
+		Cost: 530
+PLYMOUTH_SCORPION:
+	Valued:
+		Cost: 200
+	Health:
+		HP: 30000
+	ChangesHealth@SelfHealing:
+		Step: 30
+PLYMOUTH_SCOUT:
+	Valued:
+		Cost: 520
+	Health:
+		HP: 26000
+	ChangesHealth@SelfHealing:
+		Step: 10
+	Repairable:
+		HpPerStep: 1300
+PLYMOUTH_SMELTER_COMMON:
+	Valued:
+		Cost: 3050
+PLYMOUTH_TIGER_EMP:
+	Valued:
+		Cost: 1110
+	Health:
+		HP: 62000
+PLYMOUTH_TIGER_ESG:
+	Valued:
+		Cost: 1470
+	Health:
+		HP: 293000
+	ChangesHealth@SelfHealing:
+		Step: 49
+PLYMOUTH_TIGER_MICROWAVE:
+	Valued:
+		Cost: 870
+	Health:
+		HP: 62000
+PLYMOUTH_TIGER_RPG:
+	Valued:
+		Cost: 870
+	Health:
+		HP: 122000
+	ChangesHealth@SelfHealing:
+		Step: 20
+PLYMOUTH_TIGER_STICKYFOAM:
+	Valued:
+		Cost: 1350
+	Health:
+		HP: 61000
+PLYMOUTH_TOKAMAK:
+	Valued:
+		Cost: 580
+army_action_figure:
+	Valued:
+		Cost: 3900
+	Health:
+		HP: 136000
+	ChangesHealth@SelfHealing:
+		Step: 54
+	Repairable:
+		HpPerStep: 6800
+army_barracks:
+	Valued:
+		Cost: 880
+army_bazooka:
+	Valued:
+		Cost: 350
+	Health:
+		HP: 27000
+	ChangesHealth@SelfHealing:
+		Step: 27
+army_biplane:
+	Valued:
+		Cost: 1350
+	Health:
+		HP: 30000
+	ChangesHealth@SelfHealing:
+		Step: 20
+	Repairable:
+		HpPerStep: 1000
+army_grenadier:
+	Valued:
+		Cost: 340
+	Health:
+		HP: 23000
+	ChangesHealth@SelfHealing:
+		Step: 23
+army_grunt:
+	Valued:
+		Cost: 150
+	Health:
+		HP: 21000
+	ChangesHealth@SelfHealing:
+		Step: 21
+army_gun_tower:
+	Valued:
+		Cost: 330
+	Health:
+		HP: 67000
+	ChangesHealth@SelfHealing:
+		Step: 11
+army_harv:
+	Valued:
+		Cost: 1230
+army_helicopter:
+	Valued:
+		Cost: 990
+army_lunar_buggy:
+	Valued:
+		Cost: 670
+	Health:
+		HP: 36000
+	Repairable:
+		HpPerStep: 1800
+army_machinegunner:
+	Valued:
+		Cost: 690
+	Health:
+		HP: 17000
+	ChangesHealth@SelfHealing:
+		Step: 27
+army_mortar:
+	Valued:
+		Cost: 750
+	Health:
+		HP: 21000
+	ChangesHealth@SelfHealing:
+		Step: 21
+army_plane:
+	Valued:
+		Cost: 1800
+	Health:
+		HP: 45000
+	ChangesHealth@SelfHealing:
+		Step: 30
+	Repairable:
+		HpPerStep: 1500
+army_refinery:
+	Valued:
+		Cost: 3350
+army_skateboard:
+	Valued:
+		Cost: 2560
+	Health:
+		HP: 1407000
+	ChangesHealth@SelfHealing:
+		Step: 188
+	Repairable:
+		HpPerStep: 23450
+army_sniper:
+	Valued:
+		Cost: 330
+	Health:
+		HP: 33000
+	ChangesHealth@SelfHealing:
+		Step: 33
+army_tank:
+	Valued:
+		Cost: 1630
+	Health:
+		HP: 132000
+	ChangesHealth@SelfHealing:
+		Step: 53
+	Repairable:
+		HpPerStep: 6600
+army_toaster_artillery:
+	Valued:
+		Cost: 2830
+	Health:
+		HP: 67000
+	ChangesHealth@SelfHealing:
+		Step: 13
+	Repairable:
+		HpPerStep: 1675
+asianalliance_alligator:
+	Valued:
+		Cost: 420
+	Health:
+		HP: 26000
+	ChangesHealth@SelfHealing:
+		Step: 26
+asianalliance_asdf:
+	Valued:
+		Cost: 540
+	Health:
+		HP: 31000
+	ChangesHealth@SelfHealing:
+		Step: 32
+asianalliance_cgpnch:
+	Valued:
+		Cost: 1320
+asianalliance_droneminer:
+	Valued:
+		Cost: 260
+asianalliance_fanatic:
+	Valued:
+		Cost: 480
+	Health:
+		HP: 86000
+	ChangesHealth@SelfHealing:
+		Step: 86
+asianalliance_heavyrailguntank:
+	Valued:
+		Cost: 1910
+	Health:
+		HP: 286000
+	ChangesHealth@SelfHealing:
+		Step: 114
+	Repairable:
+		HpPerStep: 14300
+asianalliance_japanesesamurai:
+	Valued:
+		Cost: 520
+	Health:
+		HP: 29000
+	ChangesHealth@SelfHealing:
+		Step: 29
+asianalliance_lsub:
+	Valued:
+		Cost: 2780
+asianalliance_lynxtank:
+	Valued:
+		Cost: 1150
+	Health:
+		HP: 123000
+	ChangesHealth@SelfHealing:
+		Step: 49
+	Repairable:
+		HpPerStep: 6150
+asianalliance_militaryacademy:
+	Valued:
+		Cost: 7500
+asianalliance_militia:
+	Valued:
+		Cost: 160
+	Health:
+		HP: 17000
+	ChangesHealth@SelfHealing:
+		Step: 17
+asianalliance_orerefinery:
+	Valued:
+		Cost: 2810
+asianalliance_panth:
+	Valued:
+		Cost: 720
+asianalliance_pelican:
+	Valued:
+		Cost: 1330
+	Health:
+		HP: 54000
+	ChangesHealth@SelfHealing:
+		Step: 22
+	Repairable:
+		HpPerStep: 2700
+asianalliance_phoenix:
+	Valued:
+		Cost: 2170
+asianalliance_plasmatrooper:
+	Valued:
+		Cost: 750
+	Health:
+		HP: 19000
+	ChangesHealth@SelfHealing:
+		Step: 19
+asianalliance_ptnk:
+	Valued:
+		Cost: 2800
+	Health:
+		HP: 47000
+	ChangesHealth@SelfHealing:
+		Step: 19
+	Repairable:
+		HpPerStep: 2350
+asianalliance_pulverizer:
+	Valued:
+		Cost: 1060
+	Health:
+		HP: 86000
+	Repairable:
+		HpPerStep: 4300
+asianalliance_pulverizermecha:
+	Valued:
+		Cost: 2340
+	Health:
+		HP: 295000
+	ChangesHealth@SelfHealing:
+		Step: 118
+	Repairable:
+		HpPerStep: 14750
+asianalliance_quasar:
+	Valued:
+		Cost: 1350
+	Health:
+		HP: 42000
+	ChangesHealth@SelfHealing:
+		Step: 17
+	Repairable:
+		HpPerStep: 2100
+asianalliance_quasfrig:
+	Valued:
+		Cost: 2900
+	Health:
+		HP: 137000
+asianalliance_railguntank:
+	Valued:
+		Cost: 1330
+	Health:
+		HP: 173000
+	ChangesHealth@SelfHealing:
+		Step: 69
+	Repairable:
+		HpPerStep: 8650
+asianalliance_railtower:
+	Valued:
+		Cost: 1670
+	Health:
+		HP: 197000
+	ChangesHealth@SelfHealing:
+		Step: 16
+asianalliance_shinobi:
+	Valued:
+		Cost: 550
+	Health:
+		HP: 19000
+	ChangesHealth@SelfHealing:
+		Step: 19
+asianalliance_spitfire:
+	Valued:
+		Cost: 1330
+	Health:
+		HP: 124000
+	ChangesHealth@SelfHealing:
+		Step: 12
+asianalliance_tankkiller:
+	Valued:
+		Cost: 350
+	Health:
+		HP: 16000
+	ChangesHealth@SelfHealing:
+		Step: 16
+asianalliance_type89mlrs:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 67000
+	ChangesHealth@SelfHealing:
+		Step: 27
+	Repairable:
+		HpPerStep: 3350
+asianalliance_veteranarcher:
+	Valued:
+		Cost: 380
+	Health:
+		HP: 15000
+	ChangesHealth@SelfHealing:
+		Step: 15
+asianalliance_viper:
+	Valued:
+		Cost: 1050
+	Health:
+		HP: 24000
+	Repairable:
+		HpPerStep: 1200
+atreides_combattank:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 59000
+	ChangesHealth@SelfHealing:
+		Step: 6
+atreides_fremen:
+	Valued:
+		Cost: 270
+	Health:
+		HP: 21000
+	Shielded:
+		RegenAmount: 14
+atreides_heavyfactory:
+	Valued:
+		Cost: 1670
+atreides_hightechfactory:
+	Valued:
+		Cost: 1250
+atreides_lightfactory:
+	Valued:
+		Cost: 830
+atreides_lightinfantry:
+	Valued:
+		Cost: 220
+	Health:
+		HP: 20000
+	Shielded:
+		RegenAmount: 6
+	ChangesHealth@SelfHealing:
+		Step: 20
+atreides_minotaurus:
+	Valued:
+		Cost: 1290
+	Health:
+		HP: 43000
+	ChangesHealth@SelfHealing:
+		Step: 11
+atreides_missiletank:
+	Valued:
+		Cost: 760
+	Health:
+		HP: 55000
+	ChangesHealth@SelfHealing:
+		Step: 11
+atreides_mongoose:
+	Valued:
+		Cost: 670
+	Health:
+		HP: 55000
+	ChangesHealth@SelfHealing:
+		Step: 11
+atreides_refinery:
+	Valued:
+		Cost: 4500
+atreides_rockettrooper:
+	Valued:
+		Cost: 300
+	Health:
+		HP: 24000
+	Shielded:
+		RegenAmount: 6
+	ChangesHealth@SelfHealing:
+		Step: 6
+atreides_rocketturret:
+	Valued:
+		Cost: 1270
+atreides_sandbike:
+	Valued:
+		Cost: 220
+	Health:
+		HP: 31000
+atreides_siegetank:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 27000
+	ChangesHealth@SelfHealing:
+		Step: 7
+atreides_spiceharvester:
+	Valued:
+		Cost: 750
+atreides_trike:
+	Valued:
+		Cost: 220
+	Health:
+		HP: 31000
+atreides_windtrap:
+	Valued:
+		Cost: 330
+cabal_artilleryspider:
+	Valued:
+		Cost: 1750
+	Health:
+		HP: 29000
+	ChangesHealth@SelfHealing:
+		Step: 12
+	Repairable:
+		HpPerStep: 1450
+cabal_ascended:
+	Valued:
+		Cost: 1050
+	Health:
+		HP: 44000
+	Shielded:
+		RegenAmount: 88
+	ChangesHealth@SelfHealing:
+		Step: 44
+cabal_avatar:
+	Valued:
+		Cost: 5000
+	Health:
+		HP: 1183000
+	ChangesHealth@SelfHealing:
+		Step: 473
+cabal_beholder:
+	Valued:
+		Cost: 1670
+	Health:
+		HP: 138000
+	ChangesHealth@SelfHealing:
+		Step: 55
+	Repairable:
+		HpPerStep: 6900
+cabal_coredefender:
+	Valued:
+		Cost: 10000
+	Health:
+		HP: 6880000
+	ChangesHealth@1:
+		Step: 1376
+	ChangesHealth@SelfHealing:
+		Step: 2752
+	ChangesHealth@TIBREPAIR:
+		Step: 1376
+cabal_cyborgassassin:
+	Valued:
+		Cost: 670
+	Health:
+		HP: 54000
+	ChangesHealth@SelfHealing:
+		Step: 54
+cabal_cyborgcommando:
+	Valued:
+		Cost: 4860
+	Health:
+		HP: 225000
+	Shielded:
+		RegenAmount: 450
+	ChangesHealth@SelfHealing:
+		Step: 225
+cabal_cyborgcommandov2:
+	Valued:
+		Cost: 6670
+	Health:
+		HP: 496000
+	Shielded:
+		RegenAmount: 992
+	ChangesHealth@SelfHealing:
+		Step: 496
+cabal_cyborgfactory:
+	Valued:
+		Cost: 750
+cabal_cyborginfantry:
+	Valued:
+		Cost: 540
+	Health:
+		HP: 41000
+	Shielded:
+		RegenAmount: 82
+	ChangesHealth@SelfHealing:
+		Step: 41
+cabal_devout:
+	Valued:
+		Cost: 930
+	Health:
+		HP: 174000
+	Shielded:
+		RegenAmount: 348
+	ChangesHealth@SelfHealing:
+		Step: 174
+cabal_dissolver:
+	Valued:
+		Cost: 620
+	Health:
+		HP: 44000
+	Shielded:
+		RegenAmount: 88
+	ChangesHealth@AttackHeal:
+		Step: 88
+	ChangesHealth@SelfHealing:
+		Step: 44
+cabal_eliminator800:
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 77000
+	Shielded:
+		RegenAmount: 154
+	ChangesHealth@SelfHealing:
+		Step: 77
+cabal_enlighted:
+	Valued:
+		Cost: 2400
+	Health:
+		HP: 46000
+	Shielded:
+		RegenAmount: 92
+	ChangesHealth@SelfHealing:
+		Step: 46
+cabal_heavycabalobelisk:
+	Valued:
+		Cost: 1600
+	Health:
+		HP: 359000
+	ChangesHealth@SelfHealing:
+		Step: 12
+cabal_helipad:
+	Valued:
+		Cost: 1500
+cabal_hunterdronecarrier:
+	Valued:
+		Cost: 4710
+cabal_hunterkillermk1:
+	Valued:
+		Cost: 1410
+cabal_hunterkillermk1_elite:
+	Valued:
+		Cost: 2030
+cabal_laserspider:
+	Valued:
+		Cost: 1050
+	Health:
+		HP: 60000
+	ChangesHealth@SelfHealing:
+		Step: 24
+	Repairable:
+		HpPerStep: 3000
+cabal_lazerboat:
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 67000
+	ChangesHealth@SelfHealing:
+		Step: 27
+cabal_mantis:
+	Valued:
+		Cost: 580
+	Health:
+		HP: 36000
+	Repairable:
+		HpPerStep: 1800
+cabal_mothership:
+	Valued:
+		Cost: 11460
+cabal_navalyard:
+	Valued:
+		Cost: 2000
+cabal_orbdrone:
+	Valued:
+		Cost: 450
+	Health:
+		HP: 46000
+	ChangesHealth@SelfHealing:
+		Step: 46
+cabal_orbdrone_slave:
+	Health:
+		HP: 25000
+	ChangesHealth@SelfHealing:
+		Step: 25
+cabal_overkillgunship:
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 34000
+	ChangesHealth@SelfHealing:
+		Step: 14
+cabal_plasmaturret:
+	Valued:
+		Cost: 830
+cabal_ravager:
+	Valued:
+		Cost: 2250
+	Health:
+		HP: 46000
+	Shielded:
+		RegenAmount: 92
+	ChangesHealth@SelfHealing:
+		Step: 46
+cabal_refinery:
+	Valued:
+		Cost: 2250
+cabal_rocketcyborg:
+	Valued:
+		Cost: 730
+	Health:
+		HP: 44000
+	Shielded:
+		RegenAmount: 88
+	ChangesHealth@SelfHealing:
+		Step: 44
+cabal_spidercnc4:
+	Valued:
+		Cost: 1050
+	Health:
+		HP: 51000
+	ChangesHealth@SelfHealing:
+		Step: 20
+	Repairable:
+		HpPerStep: 2550
+cabal_tarantula:
+	Valued:
+		Cost: 1440
+	Health:
+		HP: 113000
+	ChangesHealth@SelfHealing:
+		Step: 45
+	Repairable:
+		HpPerStep: 5650
+cabal_tiberiumharvester:
+	Valued:
+		Cost: 990
+cabal_widow:
+	Valued:
+		Cost: 2800
+	Health:
+		HP: 109000
+	ChangesHealth@SelfHealing:
+		Step: 44
+corrino_barracks:
+	Valued:
+		Cost: 750
+corrino_bmp:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 23000
+	ChangesHealth@SelfHealing:
+		Step: 6
+corrino_buggy:
+	Valued:
+		Cost: 310
+corrino_combattank:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 95000
+corrino_hightechfactory:
+	Valued:
+		Cost: 1250
+corrino_lightinfantry:
+	Valued:
+		Cost: 220
+	Health:
+		HP: 20000
+	Shielded:
+		RegenAmount: 6
+	ChangesHealth@SelfHealing:
+		Step: 20
+corrino_missiletank:
+	Valued:
+		Cost: 760
+	Health:
+		HP: 55000
+	ChangesHealth@SelfHealing:
+		Step: 11
+corrino_refinery:
+	Valued:
+		Cost: 4500
+corrino_sardaukar_bazooka:
+	Valued:
+		Cost: 740
+	Health:
+		HP: 110000
+	ChangesHealth@SelfHealing:
+		Step: 46
+corrino_sardaukar_berserker:
+	Valued:
+		Cost: 400
+	Health:
+		HP: 126000
+	ChangesHealth@SelfHealing:
+		Step: 52
+corrino_sardaukar_javelin:
+	Valued:
+		Cost: 400
+	Health:
+		HP: 121000
+corrino_sardaukar_laser:
+	Valued:
+		Cost: 400
+	Health:
+		HP: 123000
+	ChangesHealth@SelfHealing:
+		Step: 51
+corrino_sardaukar_sword:
+	Valued:
+		Cost: 400
+	Health:
+		HP: 126000
+	ChangesHealth@SelfHealing:
+		Step: 52
+corrino_siegetank:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 28000
+	ChangesHealth@SelfHealing:
+		Step: 7
+corrino_spiceharvester:
+	Valued:
+		Cost: 750
+corrino_trooper:
+	Valued:
+		Cost: 300
+	Health:
+		HP: 24000
+	Shielded:
+		RegenAmount: 6
+	ChangesHealth@SelfHealing:
+		Step: 6
+corrino_windtrap:
+	Valued:
+		Cost: 330
+devastator:
+	Valued:
+		Cost: 2250
+	Health:
+		HP: 63000
+	ChangesHealth:
+		Step: 25
+forgotten_apache:
+	Valued:
+		Cost: 1900
+forgotten_barracks:
+	Valued:
+		Cost: 750
+forgotten_bowler:
+	Valued:
+		Cost: 820
+	Health:
+		HP: 42000
+	ChangesHealth@SelfHealing:
+		Step: 17
+	Repairable:
+		HpPerStep: 2100
+forgotten_brokenrattytankturret:
+	Valued:
+		Cost: 910
+forgotten_brokenscoopertankturret:
+	Valued:
+		Cost: 1980
+forgotten_brokenwarriortankturret:
+	Valued:
+		Cost: 1770
+forgotten_cannonboat:
+	Valued:
+		Cost: 1490
+forgotten_chemicalmammothtank:
+	Valued:
+		Cost: 7500
+	Health:
+		HP: 212000
+	ChangesHealth@SelfHealing:
+		Step: 85
+	Repairable:
+		HpPerStep: 10600
+forgotten_chemsprayinfantry:
+	Valued:
+		Cost: 980
+	Health:
+		HP: 48000
+	ChangesHealth@SelfHealing:
+		Step: 48
+forgotten_closhtank:
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 50000
+	ChangesHealth@SelfHealing:
+		Step: 20
+	Repairable:
+		HpPerStep: 2500
+forgotten_cobracopter:
+	Valued:
+		Cost: 2280
+	Health:
+		HP: 32000
+	Repairable:
+		HpPerStep: 1600
+forgotten_crystalpowerextractor:
+	Valued:
+		Cost: 530
+forgotten_experimentalmammothtank:
+	Valued:
+		Cost: 7500
+	Health:
+		HP: 1073000
+	ChangesHealth@SelfHealing:
+		Step: 429
+	Repairable:
+		HpPerStep: 53650
+forgotten_flametank:
+	Valued:
+		Cost: 1950
+	Health:
+		HP: 59000
+	ChangesHealth@SelfHealing:
+		Step: 24
+	Repairable:
+		HpPerStep: 2950
+forgotten_helipad:
+	Valued:
+		Cost: 1500
+forgotten_lcraft:
+	Valued:
+		Cost: 1800
+	Health:
+		HP: 74000
+	ChangesHealth@SelfHealing:
+		Step: 30
+forgotten_locustbomber:
+	Valued:
+		Cost: 2520
+forgotten_m113adats:
+	Valued:
+		Cost: 930
+	Health:
+		HP: 52000
+	ChangesHealth@SelfHealing:
+		Step: 21
+	Repairable:
+		HpPerStep: 2600
+forgotten_machineguntower:
+	Valued:
+		Cost: 750
+forgotten_missilevan:
+	Valued:
+		Cost: 1800
+	Health:
+		HP: 19000
+	ChangesHealth@SelfHealing:
+		Step: 8
+	Repairable:
+		HpPerStep: 950
+forgotten_mlrs:
+	Valued:
+		Cost: 4120
+	Health:
+		HP: 30000
+	ChangesHealth@SelfHealing:
+		Step: 12
+	Repairable:
+		HpPerStep: 1500
+forgotten_mutant:
+	Valued:
+		Cost: 110
+	Health:
+		HP: 41000
+	ChangesHealth@SelfHealing:
+		Step: 33
+forgotten_mutant_sp:
+	Valued:
+		Cost: 160
+	Health:
+		HP: 45000
+	ChangesHealth@SelfHealing:
+		Step: 36
+forgotten_mutant_wild:
+	Valued:
+		Cost: 160
+	Health:
+		HP: 45000
+	ChangesHealth@SelfHealing:
+		Step: 36
+forgotten_mutantmortarman:
+	Valued:
+		Cost: 750
+	Health:
+		HP: 17000
+	ChangesHealth@SelfHealing:
+		Step: 17
+forgotten_mutantsergeant:
+	Valued:
+		Cost: 700
+	Health:
+		HP: 38000
+	ChangesHealth@SelfHealing:
+		Step: 38
+forgotten_mutantsniper:
+	Valued:
+		Cost: 430
+	Health:
+		HP: 40000
+	ChangesHealth@SelfHealing:
+		Step: 40
+forgotten_mutantsniper_r4:
+	Valued:
+		Cost: 650
+	Health:
+		HP: 10000
+	ChangesHealth@SelfHealing:
+		Step: 10
+forgotten_mutantsniper_sp:
+	Valued:
+		Cost: 650
+	Health:
+		HP: 10000
+	ChangesHealth@SelfHealing:
+		Step: 10
+forgotten_mutantsoldier:
+	Valued:
+		Cost: 350
+	Health:
+		HP: 36000
+	ChangesHealth@SelfHealing:
+		Step: 36
+forgotten_mutantsoldier_sp:
+	Valued:
+		Cost: 250
+	Health:
+		HP: 40000
+	ChangesHealth@SelfHealing:
+		Step: 40
+forgotten_raidercar:
+	Valued:
+		Cost: 450
+	Health:
+		HP: 19000
+	ChangesHealth@SelfHealing:
+		Step: 8
+	Repairable:
+		HpPerStep: 950
+forgotten_rattytank:
+	Valued:
+		Cost: 840
+	Health:
+		HP: 71000
+	Repairable:
+		HpPerStep: 3550
+forgotten_refinery:
+	Valued:
+		Cost: 2250
+forgotten_rocketinfantry:
+	Valued:
+		Cost: 330
+forgotten_ruiner:
+	Valued:
+		Cost: 720
+	Health:
+		HP: 37000
+	ChangesHealth@SelfHealing:
+		Step: 15
+	Repairable:
+		HpPerStep: 1850
+forgotten_runnershotgal:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 25000
+	ChangesHealth@SelfHealing:
+		Step: 25
+forgotten_scoopertank:
+	Valued:
+		Cost: 2930
+	Health:
+		HP: 262000
+	ChangesHealth@SelfHealing:
+		Step: 84
+	Repairable:
+		HpPerStep: 10480
+forgotten_tankkiller:
+	Valued:
+		Cost: 1050
+	Health:
+		HP: 91000
+	ChangesHealth@SelfHealing:
+		Step: 36
+	Repairable:
+		HpPerStep: 4550
+forgotten_tiberianfiend:
+	Valued:
+		Cost: 1100
+	Health:
+		HP: 70000
+	ChangesHealth@SelfHealing:
+		Step: 70
+forgotten_tiberianfiend_wild:
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 80000
+	ChangesHealth@SelfHealing:
+		Step: 80
+forgotten_tiberiumharvester:
+	Valued:
+		Cost: 990
+forgotten_viniferafiend:
+	Valued:
+		Cost: 2800
+	Health:
+		HP: 78000
+	ChangesHealth@SelfHealing:
+		Step: 78
+forgotten_warriortank:
+	Valued:
+		Cost: 1680
+	Health:
+		HP: 107000
+	ChangesHealth@SelfHealing:
+		Step: 43
+	Repairable:
+		HpPerStep: 5350
+forgotten_wasp:
+	Valued:
+		Cost: 1200
+forgotten_zombiemutant:
+	Valued:
+		Cost: 750
+	Health:
+		HP: 38000
+	ChangesHealth@SelfHealing:
+		Step: 38
+futuretech_blackwidow:
+	Valued:
+		Cost: 800
+	Health:
+		HP: 29000
+	ChangesHealth@SelfHealing:
+		Step: 29
+futuretech_cannondroid:
+	Valued:
+		Cost: 790
+	Health:
+		HP: 46000
+	ChangesHealth@SelfHealing:
+		Step: 18
+	Repairable:
+		HpPerStep: 2300
+futuretech_cryocopter:
+	Valued:
+		Cost: 930
+futuretech_energizer:
+	Valued:
+		Cost: 890
+	Health:
+		HP: 51000
+	Repairable:
+		HpPerStep: 2550
+futuretech_enforcer:
+	Valued:
+		Cost: 450
+	Health:
+		HP: 20000
+	ChangesHealth@SelfHealing:
+		Step: 20
+futuretech_frostbiteturret:
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 134000
+	ChangesHealth@SelfHealing:
+		Step: 11
+futuretech_futuretank:
+	Valued:
+		Cost: 10200
+	Health:
+		HP: 757000
+	ChangesHealth@SelfHealing:
+		Step: 303
+	Repairable:
+		HpPerStep: 37850
+futuretech_guardiantank:
+	Valued:
+		Cost: 1110
+	Health:
+		HP: 126000
+	ChangesHealth@SelfHealing:
+		Step: 50
+	Repairable:
+		HpPerStep: 6300
+futuretech_gunstrider:
+	Valued:
+		Cost: 1910
+	Health:
+		HP: 352000
+	ChangesHealth@SelfHealing:
+		Step: 141
+	Repairable:
+		HpPerStep: 17600
+futuretech_harbingergunship:
+	Valued:
+		Cost: 6850
+futuretech_hypercore:
+	Valued:
+		Cost: 10000
+futuretech_javelinsoldier:
+	Valued:
+		Cost: 390
+	Health:
+		HP: 24000
+	ChangesHealth@SelfHealing:
+		Step: 24
+futuretech_missiledroid:
+	Valued:
+		Cost: 1050
+	Health:
+		HP: 58000
+	ChangesHealth@SelfHealing:
+		Step: 23
+	Repairable:
+		HpPerStep: 2900
+futuretech_multiturretsystem:
+	Valued:
+		Cost: 750
+futuretech_oriontank:
+	Valued:
+		Cost: 2830
+	Health:
+		HP: 201000
+	ChangesHealth@SelfHealing:
+		Step: 80
+	Repairable:
+		HpPerStep: 10050
+futuretech_plasmastrider:
+	Valued:
+		Cost: 3900
+	Health:
+		HP: 114000
+	ChangesHealth@SelfHealing:
+		Step: 46
+	Repairable:
+		HpPerStep: 5700
+futuretech_prospector:
+	Valued:
+		Cost: 1050
+futuretech_prospectormk2:
+	Valued:
+		Cost: 1360
+futuretech_refinery:
+	Valued:
+		Cost: 2870
+futuretech_robottank:
+	Valued:
+		Cost: 1240
+	Health:
+		HP: 52000
+	ChangesHealth@SelfHealing:
+		Step: 21
+	Repairable:
+		HpPerStep: 2600
+futuretech_scoutdroid:
+	Valued:
+		Cost: 300
+	Health:
+		HP: 18000
+	ChangesHealth@SelfHealing:
+		Step: 7
+	Repairable:
+		HpPerStep: 900
+futuretech_shotgundroid:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 48000
+	ChangesHealth@SelfHealing:
+		Step: 19
+	Repairable:
+		HpPerStep: 2400
+futuretech_thermalpowerplant:
+	Valued:
+		Cost: 830
+futuretech_troopgate:
+	Valued:
+		Cost: 1500
+futuretech_twister:
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 39000
+	ChangesHealth@SelfHealing:
+		Step: 39
+	Repairable:
+		HpPerStep: 1950
+harkonnen_assaulttank:
+	Valued:
+		Cost: 860
+	Health:
+		HP: 72000
+harkonnen_autogunturret:
+	Valued:
+		Cost: 1040
+harkonnen_barracks:
+	Valued:
+		Cost: 750
+harkonnen_buzzsaw:
+	Valued:
+		Cost: 840
+harkonnen_combat_tank:
+	Valued:
+		Cost: 860
+	Health:
+		HP: 72000
+harkonnen_devastatormech:
+	Valued:
+		Cost: 4500
+	Health:
+		HP: 261000
+	ChangesHealth@SelfHealing:
+		Step: 119
+	Repairable:
+		HpPerStep: 14830
+harkonnen_devastatorturret:
+	Valued:
+		Cost: 1580
+harkonnen_flametank:
+	Valued:
+		Cost: 1050
+	Health:
+		HP: 9000
+	ChangesHealth@SelfHealing:
+		Step: 1
+harkonnen_heavyfactory:
+	Valued:
+		Cost: 1750
+harkonnen_hightechfactory:
+	Valued:
+		Cost: 1250
+harkonnen_inkvine:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 76000
+	ChangesHealth@SelfHealing:
+		Step: 17
+harkonnen_lightfactory:
+	Valued:
+		Cost: 880
+harkonnen_lightinfantry:
+	Valued:
+		Cost: 220
+	Health:
+		HP: 20000
+	Shielded:
+		RegenAmount: 6
+	ChangesHealth@SelfHealing:
+		Step: 20
+harkonnen_refinery:
+	Valued:
+		Cost: 4500
+harkonnen_rockettank:
+	Valued:
+		Cost: 760
+	Health:
+		HP: 55000
+	ChangesHealth@SelfHealing:
+		Step: 11
+harkonnen_rockettrooper:
+	Valued:
+		Cost: 300
+	Health:
+		HP: 24000
+	Shielded:
+		RegenAmount: 6
+	ChangesHealth@SelfHealing:
+		Step: 6
+harkonnen_rocketturret:
+	Valued:
+		Cost: 1270
+harkonnen_sardaukar:
+	Valued:
+		Cost: 740
+	Health:
+		HP: 108000
+	Shielded:
+		RegenAmount: 9
+	ChangesHealth@SelfHealing:
+		Step: 45
+harkonnen_spiceharvester:
+	Valued:
+		Cost: 870
+harkonnen_windtrap:
+	Valued:
+		Cost: 330
+ixian_advancedheavyfactory:
+	Valued:
+		Cost: 2130
+ixian_duelist_tank:
+	Valued:
+		Cost: 2590
+	Health:
+		HP: 252000
+	Shielded:
+		RegenAmount: 166
+	ChangesHealth@SelfHealing:
+		Step: 101
+	Repairable:
+		HpPerStep: 12600
+ixian_empbomber:
+	Valued:
+		Cost: 1600
+	Health:
+		HP: 135000
+	Shielded:
+		RegenAmount: 92
+	ChangesHealth@SelfHealing:
+		Step: 54
+	Repairable:
+		HpPerStep: 6756
+ixian_farasha:
+	Valued:
+		Cost: 9000
+	Health:
+		HP: 223000
+	Shielded:
+		RegenAmount: 178
+	ChangesHealth@SelfHealing:
+		Step: 89
+	Repairable:
+		HpPerStep: 11150
+ixian_gunturret:
+	Valued:
+		Cost: 890
+ixian_heavy_inf:
+	Valued:
+		Cost: 580
+	Health:
+		HP: 29000
+	Shielded:
+		RegenAmount: 9
+	ChangesHealth@SelfHealing:
+		Step: 29
+ixian_heavykodatank:
+	Valued:
+		Cost: 1650
+	Health:
+		HP: 77000
+	Shielded:
+		RegenAmount: 62
+	ChangesHealth@SelfHealing:
+		Step: 31
+	Repairable:
+		HpPerStep: 3850
+ixian_hightechfactory:
+	Valued:
+		Cost: 1000
+ixian_ixcombatsiege:
+	Valued:
+		Cost: 1800
+	Health:
+		HP: 76000
+	Shielded:
+		RegenAmount: 60
+	ChangesHealth@SelfHealing:
+		Step: 30
+	Repairable:
+		HpPerStep: 3800
+ixian_ixmissiletank:
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 75000
+	Shielded:
+		RegenAmount: 60
+	ChangesHealth@SelfHealing:
+		Step: 30
+	Repairable:
+		HpPerStep: 3750
+ixian_ixsiegetank:
+	Valued:
+		Cost: 2080
+	Health:
+		HP: 67000
+	Shielded:
+		RegenAmount: 54
+	ChangesHealth@SelfHealing:
+		Step: 27
+	Repairable:
+		HpPerStep: 3350
+ixian_kodatank:
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 53000
+	Shielded:
+		RegenAmount: 42
+	ChangesHealth@SelfHealing:
+		Step: 21
+	Repairable:
+		HpPerStep: 2650
+ixian_lightinfantry:
+	Valued:
+		Cost: 220
+	Health:
+		HP: 19000
+	Shielded:
+		RegenAmount: 6
+	ChangesHealth@SelfHealing:
+		Step: 19
+ixian_machinegunturret:
+	Valued:
+		Cost: 680
+ixian_mongoose:
+	Valued:
+		Cost: 1360
+	Health:
+		HP: 78000
+	ChangesHealth@SelfHealing:
+		Step: 31
+	Repairable:
+		HpPerStep: 3900
+ixian_neocymek:
+	Valued:
+		Cost: 3430
+	Health:
+		HP: 311000
+	Shielded:
+		RegenAmount: 248
+	ChangesHealth@SelfHealing:
+		Step: 124
+	Repairable:
+		HpPerStep: 15550
+ixian_railgundrone:
+	Valued:
+		Cost: 1680
+ixian_refineryixian:
+	Valued:
+		Cost: 4360
+ixian_rocketturret:
+	Valued:
+		Cost: 1270
+ixian_shockinfantry:
+	Valued:
+		Cost: 700
+	Health:
+		HP: 33000
+	Shielded:
+		RegenAmount: 9
+	ChangesHealth@SelfHealing:
+		Step: 33
+ixian_shockraider:
+	Valued:
+		Cost: 1400
+	Health:
+		HP: 28000
+	Shielded:
+		RegenAmount: 22
+	ChangesHealth@SelfHealing:
+		Step: 11
+	Repairable:
+		HpPerStep: 1400
+ixian_spiceharvester:
+	Valued:
+		Cost: 750
+ixian_storminfantry:
+	Valued:
+		Cost: 940
+	Health:
+		HP: 39000
+	Shielded:
+		RegenAmount: 9
+	ChangesHealth@SelfHealing:
+		Step: 39
+ixian_stormlasher:
+	Valued:
+		Cost: 5790
+ixian_stormraider:
+	Valued:
+		Cost: 3300
+	Health:
+		HP: 58000
+	Shielded:
+		RegenAmount: 46
+	ChangesHealth@SelfHealing:
+		Step: 23
+	Repairable:
+		HpPerStep: 2900
+ixian_twinrockettrooper:
+	Valued:
+		Cost: 650
+	Health:
+		HP: 22000
+	Shielded:
+		RegenAmount: 9
+	ChangesHealth@SelfHealing:
+		Step: 22
+ixian_windtrap:
+	Valued:
+		Cost: 330
+japan_archermaiden:
+	Valued:
+		Cost: 380
+	Health:
+		HP: 22000
+	ChangesHealth@SelfHealing:
+		Step: 22
+japan_ballista:
+	Valued:
+		Cost: 770
+	Health:
+		HP: 150000
+	ChangesHealth@SelfHealing:
+		Step: 60
+	Repairable:
+		HpPerStep: 7500
+japan_chihaheavytank:
+	Valued:
+		Cost: 1440
+	Health:
+		HP: 132000
+	ChangesHealth@SelfHealing:
+		Step: 106
+	Repairable:
+		HpPerStep: 6600
+japan_exorcistoitank:
+	Valued:
+		Cost: 8680
+	Health:
+		HP: 774000
+	ChangesHealth@SelfHealing:
+		Step: 310
+	Repairable:
+		HpPerStep: 38700
+japan_grenadebuggy:
+	Valued:
+		Cost: 1050
+	Health:
+		HP: 52000
+	ChangesHealth@SelfHealing:
+		Step: 21
+	Repairable:
+		HpPerStep: 2600
+japan_hovercraftflametank:
+	Valued:
+		Cost: 2550
+	Health:
+		HP: 67000
+	ChangesHealth@SelfHealing:
+		Step: 54
+	Repairable:
+		HpPerStep: 3350
+japan_igomediumtank:
+	Valued:
+		Cost: 1080
+	Health:
+		HP: 113000
+	ChangesHealth@SelfHealing:
+		Step: 45
+	Repairable:
+		HpPerStep: 5650
+japan_imperialscoutsman:
+	Valued:
+		Cost: 300
+	Health:
+		HP: 12000
+	ChangesHealth@SelfHealing:
+		Step: 12
+japan_japanesebomber:
+	Valued:
+		Cost: 1740
+	Health:
+		HP: 122000
+	Repairable:
+		HpPerStep: 6100
+japan_japaneseflamethrower:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 10000
+	ChangesHealth@SelfHealing:
+		Step: 10
+japan_japanesemgnest:
+	Valued:
+		Cost: 990
+	Health:
+		HP: 109000
+japan_japanesenavalyard:
+	Valued:
+		Cost: 2250
+japan_japaneseorerefinery:
+	Valued:
+		Cost: 2770
+japan_japaneseoretruck:
+	Valued:
+		Cost: 1010
+japan_japanesespeedboat:
+	Valued:
+		Cost: 800
+	Health:
+		HP: 45000
+	ChangesHealth@SelfHealing:
+		Step: 18
+japan_oitank:
+	Health:
+		HP: 529000
+	ChangesHealth@SelfHealing:
+		Step: 212
+	Repairable:
+		HpPerStep: 26450
+japan_rocketangel:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 55000
+	ChangesHealth@SelfHealing:
+		Step: 55
+japan_samurai:
+	Valued:
+		Cost: 450
+	Health:
+		HP: 23000
+	ChangesHealth@SelfHealing:
+		Step: 23
+japan_scoutcar:
+	Valued:
+		Cost: 450
+	Health:
+		HP: 20000
+	ChangesHealth@SelfHealing:
+		Step: 8
+	Repairable:
+		HpPerStep: 1000
+japan_shogunexecutioner:
+	Valued:
+		Cost: 13500
+	Health:
+		HP: 3375000
+	ChangesHealth@SelfHealing:
+		Step: 1350
+	Repairable:
+		HpPerStep: 168750
+japan_shrineminitank:
+	Valued:
+		Cost: 1070
+	Health:
+		HP: 89000
+	ChangesHealth@SelfHealing:
+		Step: 36
+	Repairable:
+		HpPerStep: 4450
+japan_skyhawk:
+	Valued:
+		Cost: 1760
+japan_tankbuster:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 54000
+	ChangesHealth@SelfHealing:
+		Step: 54
+japan_waveforcetank:
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 78000
+	ChangesHealth@SelfHealing:
+		Step: 31
+	Repairable:
+		HpPerStep: 3900
+japan_yamatobattleship:
+	Valued:
+		Cost: 2380
+	Health:
+		HP: 249000
+japan_zerofighter:
+	Valued:
+		Cost: 1800
+	Health:
+		HP: 27000
+	ChangesHealth@SelfHealing:
+		Step: 27
+	Repairable:
+		HpPerStep: 1350
+latin_rammax:
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 25000
+	ChangesHealth@SelfHealing:
+		Step: 8
+latin_sub:
+	Valued:
+		Cost: 3300
+latin_triton:
+	Valued:
+		Cost: 530
+	Health:
+		HP: 38000
+latinsyndicate_collectiontruck:
+	Valued:
+		Cost: 1230
+latinsyndicate_diablo:
+	Valued:
+		Cost: 910
+	Health:
+		HP: 46000
+	Repairable:
+		HpPerStep: 2300
+latinsyndicate_lars:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 56000
+	ChangesHealth@SelfHealing:
+		Step: 22
+	Repairable:
+		HpPerStep: 2800
+latinsyndicate_latinflametrooper:
+	Valued:
+		Cost: 750
+	Health:
+		HP: 16000
+	ChangesHealth@SelfHealing:
+		Step: 16
+latinsyndicate_latinmilitia:
+	Health:
+		HP: 23000
+	ChangesHealth@SelfHealing:
+		Step: 24
+latinsyndicate_latinsentrygun:
+	Valued:
+		Cost: 720
+	Health:
+		HP: 114000
+latinsyndicate_mig21:
+	Valued:
+		Cost: 670
+	Health:
+		HP: 66000
+	ChangesHealth@SelfHealing:
+		Step: 26
+	Repairable:
+		HpPerStep: 3300
+latinsyndicate_missiletruck:
+	Valued:
+		Cost: 670
+	Health:
+		HP: 38000
+	ChangesHealth@SelfHealing:
+		Step: 15
+	Repairable:
+		HpPerStep: 1900
+latinsyndicate_mortarbike:
+	Valued:
+		Cost: 750
+	Health:
+		HP: 22000
+	ChangesHealth@SelfHealing:
+		Step: 22
+	Repairable:
+		HpPerStep: 1100
+latinsyndicate_powerstation:
+	Valued:
+		Cost: 1500
+latinsyndicate_recyclingrefinery:
+	Valued:
+		Cost: 3350
+latinsyndicate_rushertank:
+	Valued:
+		Cost: 570
+	Health:
+		HP: 78000
+	ChangesHealth@SelfHealing:
+		Step: 31
+	Repairable:
+		HpPerStep: 3900
+latinsyndicate_smokertank:
+	Valued:
+		Cost: 1390
+	Health:
+		HP: 269000
+	ChangesHealth@SelfHealing:
+		Step: 108
+	Repairable:
+		HpPerStep: 13450
+latinsyndicate_tankkiller:
+	Valued:
+		Cost: 320
+latinsyndicate_topolm:
+	Valued:
+		Cost: 9000
+	Health:
+		HP: 102000
+	ChangesHealth@SelfHealing:
+		Step: 41
+	Repairable:
+		HpPerStep: 5100
+latinsyndicate_tortugatank:
+	Valued:
+		Cost: 2570
+	Health:
+		HP: 919000
+	ChangesHealth@SelfHealing:
+		Step: 368
+	Repairable:
+		HpPerStep: 45950
+latinsyndicate_yakovlev:
+	Valued:
+		Cost: 1350
+	Health:
+		HP: 30000
+	ChangesHealth@SelfHealing:
+		Step: 30
+	Repairable:
+		HpPerStep: 1500
+light_inf:
+	Valued:
+		Cost: 220
+	Health:
+		HP: 25000
+	Shielded:
+		RegenAmount: 6
+	ChangesHealth@SelfHealing:
+		Step: 25
+missile_tank:
+	Valued:
+		Cost: 760
+	Health:
+		HP: 55000
+	ChangesHealth@SelfHealing:
+		Step: 11
+nax_bitsmark:
+	Valued:
+		Cost: 6000
+	Health:
+		HP: 232000
+	ChangesHealth@SelfHealing:
+		Step: 62
+naxis_antitankcannon:
+	Valued:
+		Cost: 510
+	Health:
+		HP: 17000
+	Repairable:
+		HpPerStep: 850
+naxis_bf109:
+	Valued:
+		Cost: 1650
+	Health:
+		HP: 48000
+	ChangesHealth@SelfHealing:
+		Step: 24
+	Repairable:
+		HpPerStep: 2400
+naxis_bmwbike:
+	Valued:
+		Cost: 300
+	Health:
+		HP: 28000
+	ChangesHealth@SelfHealing:
+		Step: 42
+	Repairable:
+		HpPerStep: 5250
+naxis_brummbar:
+	Valued:
+		Cost: 1420
+	Health:
+		HP: 104000
+	ChangesHealth@SelfHealing:
+		Step: 42
+	Repairable:
+		HpPerStep: 5200
+naxis_flak88:
+	Valued:
+		Cost: 970
+naxis_grille:
+	Valued:
+		Cost: 1180
+	Health:
+		HP: 45000
+	ChangesHealth@SelfHealing:
+		Step: 18
+	Repairable:
+		HpPerStep: 2250
+naxis_hetzer:
+	Valued:
+		Cost: 1270
+	Health:
+		HP: 76000
+	Repairable:
+		HpPerStep: 3800
+naxis_imperialturbotank:
+	Valued:
+		Cost: 1420
+	Health:
+		HP: 76000
+	ChangesHealth@SelfHealing:
+		Step: 9
+	Repairable:
+		HpPerStep: 2879
+naxis_jagdpanzer:
+	Valued:
+		Cost: 1560
+	Health:
+		HP: 132000
+	ChangesHealth@SelfHealing:
+		Step: 53
+	Repairable:
+		HpPerStep: 6600
+naxis_kingtigerheavytank:
+	Valued:
+		Cost: 1780
+	Health:
+		HP: 206000
+	ChangesHealth@SelfHealing:
+		Step: 82
+	Repairable:
+		HpPerStep: 10300
+naxis_maus:
+	Valued:
+		Cost: 3310
+	Health:
+		HP: 630000
+	ChangesHealth@SelfHealing:
+		Step: 252
+	Repairable:
+		HpPerStep: 31500
+naxis_me262:
+	Valued:
+		Cost: 2250
+	Health:
+		HP: 68000
+	ChangesHealth@SelfHealing:
+		Step: 68
+	Repairable:
+		HpPerStep: 3400
+naxis_muboat:
+	Valued:
+		Cost: 2240
+naxis_naval:
+	Valued:
+		Cost: 2000
+naxis_naximachinegunners:
+	Valued:
+		Cost: 760
+	Health:
+		HP: 56000
+	ChangesHealth@SelfHealing:
+		Step: 56
+naxis_naximercenarysniper:
+	Valued:
+		Cost: 240
+	Health:
+		HP: 14000
+	ChangesHealth@SelfHealing:
+		Step: 14
+naxis_naxiriflerecruit:
+	Valued:
+		Cost: 110
+	Health:
+		HP: 13000
+	ChangesHealth@SelfHealing:
+		Step: 12
+naxis_naxiriflesoldier:
+	Valued:
+		Cost: 150
+	Health:
+		HP: 15000
+	ChangesHealth@SelfHealing:
+		Step: 15
+naxis_naxpetrolplant:
+	Valued:
+		Cost: 1000
+naxis_orerefinery:
+	Valued:
+		Cost: 2900
+naxis_panzerfausttrooper:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 42000
+	ChangesHealth@SelfHealing:
+		Step: 42
+naxis_panzerschreck:
+	Valued:
+		Cost: 820
+	Health:
+		HP: 88000
+	ChangesHealth@SelfHealing:
+		Step: 88
+naxis_ratte:
+	Valued:
+		Cost: 6040
+	Health:
+		HP: 2171000
+	ChangesHealth@SelfHealing:
+		Step: 868
+	Repairable:
+		HpPerStep: 108550
+naxis_rifletower:
+	Valued:
+		Cost: 980
+	Health:
+		HP: 61000
+	ChangesHealth@SelfHealing:
+		Step: 8
+naxis_skymage:
+	Valued:
+		Cost: 800
+	Health:
+		HP: 100000
+	ChangesHealth@SelfHealing:
+		Step: 100
+naxis_slave:
+	Valued:
+		Cost: 210
+naxis_sssoldier:
+	Valued:
+		Cost: 360
+	Health:
+		HP: 55000
+	ChangesHealth@SelfHealing:
+		Step: 55
+naxis_sturmtiger:
+	Valued:
+		Cost: 3750
+	Health:
+		HP: 242000
+	ChangesHealth@SelfHealing:
+		Step: 97
+	Repairable:
+		HpPerStep: 1936
+naxis_tiger:
+	Valued:
+		Cost: 1070
+	Health:
+		HP: 103000
+	ChangesHealth@SelfHealing:
+		Step: 41
+	Repairable:
+		HpPerStep: 5150
+naxis_transportzeppelin:
+	Valued:
+		Cost: 3330
+	Health:
+		HP: 1699000
+	ChangesHealth@SelfHealing:
+		Step: 29
+	Repairable:
+		HpPerStep: 3568
+naxis_tuboat:
+	Valued:
+		Cost: 1800
+	Health:
+		HP: 89000
+	ChangesHealth@SelfHealing:
+		Step: 71
+naxis_wirbelwind:
+	Valued:
+		Cost: 1520
+	Health:
+		HP: 88000
+	Repairable:
+		HpPerStep: 4400
+ordos_advancedcarryall:
+	Valued:
+		Cost: 3000
+	Health:
+		HP: 172000
+	ChangesHealth:
+		Step: 43
+ordos_antiairtrooper:
+	Valued:
+		Cost: 520
+ordos_artilleryplatform:
+	Valued:
+		Cost: 1140
+ordos_autogunturret:
+	Valued:
+		Cost: 1080
+ordos_banshee:
+	Valued:
+		Cost: 3380
+	Health:
+		HP: 35000
+	Shielded:
+		RegenAmount: 28
+	ChangesHealth@SelfHealing:
+		Step: 14
+	Repairable:
+		HpPerStep: 1750
+ordos_chemicaltrooper:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 18000
+	Shielded:
+		RegenAmount: 6
+	ChangesHealth@SelfHealing:
+		Step: 18
+ordos_cobratank:
+	Valued:
+		Cost: 1240
+	Health:
+		HP: 50000
+	Shielded:
+		RegenAmount: 40
+	ChangesHealth@SelfHealing:
+		Step: 20
+	Repairable:
+		HpPerStep: 2500
+ordos_combatautoguntank:
+	Valued:
+		Cost: 1590
+	Health:
+		HP: 97000
+	Shielded:
+		RegenAmount: 49
+	ChangesHealth@SelfHealing:
+		Step: 39
+	Repairable:
+		HpPerStep: 4850
+ordos_combattank:
+	Valued:
+		Cost: 890
+	Health:
+		HP: 86000
+	Shielded:
+		RegenAmount: 68
+	Repairable:
+		HpPerStep: 4300
+ordos_contaminator:
+	Valued:
+		Cost: 750
+	Health:
+		HP: 63000
+	Shielded:
+		RegenAmount: 8
+	ChangesHealth@SelfHealing:
+		Step: 63
+ordos_deviatorartillery:
+	Valued:
+		Cost: 1430
+	Health:
+		HP: 60000
+	Shielded:
+		RegenAmount: 48
+	ChangesHealth@SelfHealing:
+		Step: 24
+	Repairable:
+		HpPerStep: 3000
+ordos_deviatortank:
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 118000
+	Shielded:
+		RegenAmount: 94
+	ChangesHealth@SelfHealing:
+		Step: 47
+	Repairable:
+		HpPerStep: 5900
+ordos_dustdrone:
+	Valued:
+		Cost: 930
+	Health:
+		HP: 50000
+	Shielded:
+		RegenAmount: 40
+	ChangesHealth@SelfHealing:
+		Step: 20
+	Repairable:
+		HpPerStep: 2500
+ordos_eyeinthesky:
+	Valued:
+		Cost: 3510
+ordos_heavyautoguntank:
+	Valued:
+		Cost: 3390
+	Health:
+		HP: 176000
+	Shielded:
+		RegenAmount: 106
+	ChangesHealth@SelfHealing:
+		Step: 70
+	Repairable:
+		HpPerStep: 8800
+ordos_heavycombattank:
+	Valued:
+		Cost: 1330
+	Health:
+		HP: 118000
+	Shielded:
+		RegenAmount: 94
+	ChangesHealth@SelfHealing:
+		Step: 47
+	Repairable:
+		HpPerStep: 5900
+ordos_hightechfactory:
+	Valued:
+		Cost: 1000
+ordos_lasertank:
+	Valued:
+		Cost: 2170
+	Health:
+		HP: 117000
+	Shielded:
+		RegenAmount: 94
+	ChangesHealth@SelfHealing:
+		Step: 47
+	Repairable:
+		HpPerStep: 5850
+ordos_laserturret:
+	Valued:
+		Cost: 730
+	Health:
+		HP: 80000
+	ChangesHealth@SelfHealing:
+		Step: 11
+ordos_leech:
+	Valued:
+		Cost: 830
+	Health:
+		HP: 45000
+	Shielded:
+		RegenAmount: 9
+	ChangesHealth@SelfHealing:
+		Step: 18
+ordos_lightinfantry:
+	Valued:
+		Cost: 180
+	Health:
+		HP: 21000
+	Shielded:
+		RegenAmount: 8
+	ChangesHealth@SelfHealing:
+		Step: 21
+ordos_mortartrooper:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 14000
+	ChangesHealth@SelfHealing:
+		Step: 14
+ordos_pythontank:
+	Valued:
+		Cost: 1670
+	Health:
+		HP: 78000
+	Shielded:
+		RegenAmount: 62
+	ChangesHealth@SelfHealing:
+		Step: 31
+	Repairable:
+		HpPerStep: 3900
+ordos_raider:
+	Valued:
+		Cost: 1260
+	Health:
+		HP: 61000
+	Shielded:
+		RegenAmount: 48
+	Repairable:
+		HpPerStep: 3050
+ordos_refineryordos:
+	Valued:
+		Cost: 4360
+ordos_spiceharvester:
+	Valued:
+		Cost: 750
+ordos_stealthraider:
+	Shielded:
+		RegenAmount: 48
+	Health:
+		HP: 60000
+	Repairable:
+		HpPerStep: 3000
+ordos_swarmerdrone:
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 19000
+	Shielded:
+		RegenAmount: 38
+	ChangesHealth@SelfHealing:
+		Step: 19
+	Repairable:
+		HpPerStep: 950
+ordos_tankdestroyer:
+	Valued:
+		Cost: 2100
+	Health:
+		HP: 84000
+	Shielded:
+		RegenAmount: 68
+	ChangesHealth@SelfHealing:
+		Step: 34
+	Repairable:
+		HpPerStep: 4200
+ordos_windtrap:
+	Valued:
+		Cost: 330
+ordos_wraith:
+	Valued:
+		Cost: 4930
+protoss_adept:
+	Valued:
+		Cost: 610
+	Health:
+		HP: 28000
+	Shielded:
+		RegenAmount: 56
+	ChangesHealth@SelfHealing:
+		Step: 28
+protoss_amaranth:
+	Valued:
+		Cost: 1330
+	Health:
+		HP: 59000
+	Shielded:
+		RegenAmount: 118
+	ChangesHealth@SelfHealing:
+		Step: 59
+protoss_arbiter:
+	Valued:
+		Cost: 7200
+	Health:
+		HP: 140000
+	Shielded:
+		RegenAmount: 112
+	ChangesHealth@SelfHealing:
+		Step: 56
+	Repairable:
+		HpPerStep: 7000
+protoss_archon:
+	Valued:
+		Cost: 3730
+	Health:
+		HP: 370000
+	Shielded:
+		RegenAmount: 296
+	ChangesHealth@SelfHealing:
+		Step: 148
+	Repairable:
+		HpPerStep: 18500
+protoss_assimilator:
+	Valued:
+		Cost: 2000
+protoss_atreus:
+	Valued:
+		Cost: 3430
+	Health:
+		HP: 237000
+	Shielded:
+		RegenAmount: 190
+	ChangesHealth@SelfHealing:
+		Step: 95
+protoss_darktemplar:
+	Valued:
+		Cost: 880
+	Health:
+		HP: 45000
+	Shielded:
+		RegenAmount: 90
+	ChangesHealth@SelfHealing:
+		Step: 45
+protoss_dragoon:
+	Valued:
+		Cost: 1800
+	Health:
+		HP: 56000
+	Shielded:
+		RegenAmount: 45
+	ChangesHealth@SelfHealing:
+		Step: 22
+	Repairable:
+		HpPerStep: 2800
+protoss_epigraph:
+	Valued:
+		Cost: 3320
+protoss_gateway:
+	Valued:
+		Cost: 1200
+protoss_idol:
+	Valued:
+		Cost: 4200
+	Health:
+		HP: 222000
+	Shielded:
+		RegenAmount: 178
+	ChangesHealth@SelfHealing:
+		Step: 89
+	Repairable:
+		HpPerStep: 11100
+protoss_legionnaire:
+	Valued:
+		Cost: 980
+	Health:
+		HP: 46000
+	Shielded:
+		RegenAmount: 92
+	ChangesHealth@SelfHealing:
+		Step: 46
+protoss_nexus:
+	Valued:
+		Cost: 7500
+protoss_photoncannon:
+	Valued:
+		Cost: 3000
+	Health:
+		HP: 106000
+	Shielded:
+		RegenAmount: 21
+	ChangesHealth@SelfHealing:
+		Step: 5
+protoss_probe:
+	Valued:
+		Cost: 330
+protoss_pylon:
+	Valued:
+		Cost: 830
+protoss_reaver:
+	Valued:
+		Cost: 4050
+	Health:
+		HP: 284000
+	Shielded:
+		RegenAmount: 227
+	ChangesHealth@SelfHealing:
+		Step: 114
+	Repairable:
+		HpPerStep: 14200
+protoss_roboticsfacility:
+	Valued:
+		Cost: 1600
+protoss_scout:
+	Valued:
+		Cost: 1000
+	Health:
+		HP: 92000
+	Shielded:
+		RegenAmount: 74
+	ChangesHealth@SelfHealing:
+		Step: 37
+	Repairable:
+		HpPerStep: 4600
+protoss_starshipsovereign:
+	Valued:
+		Cost: 6950
+protoss_voidray:
+	Valued:
+		Cost: 930
+	Health:
+		HP: 104000
+	Shielded:
+		RegenAmount: 83
+	ChangesHealth@SelfHealing:
+		Step: 42
+	Repairable:
+		HpPerStep: 5200
+protoss_zealot:
+	Valued:
+		Cost: 450
+	Health:
+		HP: 27000
+	Shielded:
+		RegenAmount: 54
+	ChangesHealth@SelfHealing:
+		Step: 27
+ra1_allies_artillery:
+	Valued:
+		Cost: 1750
+	Health:
+		HP: 16000
+	ChangesHealth@SelfHealing:
+		Step: 6
+	Repairable:
+		HpPerStep: 800
+ra1_allies_bastionartillerybunker:
+	Valued:
+		Cost: 2600
+ra1_allies_blackhawk:
+	Valued:
+		Cost: 990
+ra1_allies_chronotank:
+	Valued:
+		Cost: 2070
+	Health:
+		HP: 77000
+	ChangesHealth@SelfHealing:
+		Step: 62
+	Repairable:
+		HpPerStep: 3850
+ra1_allies_cruiser:
+	Valued:
+		Cost: 4500
+	Health:
+		HP: 199000
+	ChangesHealth@SelfHealing:
+		Step: 80
+ra1_allies_destroyer:
+	Valued:
+		Cost: 1440
+ra1_allies_gunboat:
+	Valued:
+		Cost: 1150
+ra1_allies_gunturret:
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 90000
+	ChangesHealth@SelfHealing:
+		Step: 9
+ra1_allies_heavyaatank:
+	Valued:
+		Cost: 830
+	Health:
+		HP: 178000
+	ChangesHealth@SelfHealing:
+		Step: 71
+	Repairable:
+		HpPerStep: 8900
+ra1_allies_lighttank:
+	Valued:
+		Cost: 1330
+	Health:
+		HP: 76000
+	Repairable:
+		HpPerStep: 3800
+ra1_allies_longbow:
+	Valued:
+		Cost: 1380
+ra1_allies_machinegunner:
+	Valued:
+		Cost: 700
+	Health:
+		HP: 17000
+	ChangesHealth@SelfHealing:
+		Step: 18
+ra1_allies_mediumtank:
+	Valued:
+		Cost: 1430
+	Health:
+		HP: 130000
+	ChangesHealth@SelfHealing:
+		Step: 52
+	Repairable:
+		HpPerStep: 6500
+ra1_allies_navalyard:
+	Valued:
+		Cost: 2000
+ra1_allies_orerefinery:
+	Valued:
+		Cost: 2640
+ra1_allies_oretruck:
+	Valued:
+		Cost: 1040
+ra1_allies_ranger:
+	Valued:
+		Cost: 580
+	Health:
+		HP: 41000
+	Repairable:
+		HpPerStep: 2050
+ra1_allies_rapierjumpjet:
+	Valued:
+		Cost: 1950
+	Health:
+		HP: 68000
+	ChangesHealth@SelfHealing:
+		Step: 27
+	Repairable:
+		HpPerStep: 3400
+ra1_allies_reinforcementpad:
+	Valued:
+		Cost: 7500
+ra1_allies_rifleinfantry:
+	Valued:
+		Cost: 160
+	Health:
+		HP: 11000
+	ChangesHealth@SelfHealing:
+		Step: 12
+ra1_allies_rocketsoldier:
+	Valued:
+		Cost: 320
+	Health:
+		HP: 19000
+	ChangesHealth@SelfHealing:
+		Step: 19
+ra1_allies_sheridanassaulttank:
+	Valued:
+		Cost: 610
+	Health:
+		HP: 87000
+	ChangesHealth@SelfHealing:
+		Step: 35
+	Repairable:
+		HpPerStep: 4350
+ra1_allies_sniper:
+	Valued:
+		Cost: 330
+	Health:
+		HP: 18000
+	ChangesHealth@SelfHealing:
+		Step: 18
+ra1_allies_tankdestroyer:
+	Valued:
+		Cost: 1470
+	Health:
+		HP: 123000
+	ChangesHealth@SelfHealing:
+		Step: 49
+	Repairable:
+		HpPerStep: 6150
+ra1_allies_tigerheavytank:
+	Valued:
+		Cost: 1710
+	Health:
+		HP: 163000
+	ChangesHealth@SelfHealing:
+		Step: 65
+	Repairable:
+		HpPerStep: 8150
+ra1_soviets_ak47conscript:
+	Valued:
+		Cost: 160
+	Health:
+		HP: 42000
+	ChangesHealth@SelfHealing:
+		Step: 42
+ra1_soviets_armoredyak:
+	Valued:
+		Cost: 2400
+	Health:
+		HP: 70000
+	ChangesHealth@SelfHealing:
+		Step: 70
+	Repairable:
+		HpPerStep: 3500
+ra1_soviets_commissar:
+	Valued:
+		Cost: 470
+	Health:
+		HP: 40000
+	ChangesHealth@SelfHealing:
+		Step: 40
+ra1_soviets_cyberdog:
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 21000
+	ChangesHealth@SelfHealing:
+		Step: 21
+ra1_soviets_dog:
+	Valued:
+		Cost: 300
+	Health:
+		HP: 1000
+	ChangesHealth@SelfHealing:
+		Step: 1
+ra1_soviets_dragunovantimaterialsniper:
+	Valued:
+		Cost: 630
+	Health:
+		HP: 15000
+	ChangesHealth@SelfHealing:
+		Step: 15
+ra1_soviets_firerocketsoldier:
+	Valued:
+		Cost: 500
+ra1_soviets_flamethrower:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 9000
+	ChangesHealth@SelfHealing:
+		Step: 9
+ra1_soviets_flametower:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 33000
+	ChangesHealth@SelfHealing:
+		Step: 5
+ra1_soviets_gatlingtank:
+	Valued:
+		Cost: 750
+	Health:
+		HP: 93000
+	ChangesHealth@SelfHealing:
+		Step: 37
+	Repairable:
+		HpPerStep: 4650
+ra1_soviets_gorynychtank:
+	Valued:
+		Cost: 1950
+	Health:
+		HP: 62000
+	ChangesHealth@SelfHealing:
+		Step: 25
+	Repairable:
+		HpPerStep: 3100
+ra1_soviets_grad:
+	Valued:
+		Cost: 1260
+	Health:
+		HP: 58000
+	ChangesHealth@SelfHealing:
+		Step: 23
+	Repairable:
+		HpPerStep: 2900
+ra1_soviets_grenadier:
+	Valued:
+		Cost: 310
+	Health:
+		HP: 13000
+	ChangesHealth@SelfHealing:
+		Step: 13
+ra1_soviets_hammertank:
+	Valued:
+		Cost: 1850
+	Health:
+		HP: 214000
+	ChangesHealth@SelfHealing:
+		Step: 86
+	Repairable:
+		HpPerStep: 10700
+ra1_soviets_heatraytank:
+	Valued:
+		Cost: 2460
+	Health:
+		HP: 64000
+	ChangesHealth@SelfHealing:
+		Step: 26
+	Repairable:
+		HpPerStep: 3200
+ra1_soviets_heavyindustrialminer:
+	Valued:
+		Cost: 1270
+ra1_soviets_heavytank:
+	Valued:
+		Cost: 1900
+	Health:
+		HP: 175000
+	ChangesHealth@SelfHealing:
+		Step: 70
+	Repairable:
+		HpPerStep: 8750
+ra1_soviets_heavyteslatank:
+	Valued:
+		Cost: 3730
+	Health:
+		HP: 155000
+	ChangesHealth@SelfHealing:
+		Step: 62
+	Repairable:
+		HpPerStep: 7750
+ra1_soviets_hindattackhelicopter:
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 108000
+	ChangesHealth@SelfHealing:
+		Step: 43
+	Repairable:
+		HpPerStep: 5400
+ra1_soviets_kamovattackhelicopter:
+	Valued:
+		Cost: 1650
+	Health:
+		HP: 122000
+	Repairable:
+		HpPerStep: 6100
+ra1_soviets_kotinnucleartank:
+	Valued:
+		Cost: 1780
+	Health:
+		HP: 246000
+	ChangesHealth@SelfHealing:
+		Step: 98
+	Repairable:
+		HpPerStep: 12300
+ra1_soviets_largefactory:
+	Valued:
+		Cost: 4000
+ra1_soviets_largesovietairfield:
+	Valued:
+		Cost: 3000
+ra1_soviets_mammothtank:
+	Valued:
+		Cost: 3000
+	Health:
+		HP: 327000
+	ChangesHealth@SelfHealing:
+		Step: 131
+	Repairable:
+		HpPerStep: 16350
+ra1_soviets_migattackbomber:
+	Valued:
+		Cost: 990
+ra1_soviets_missilesubmarine:
+	Valued:
+		Cost: 2490
+ra1_soviets_monstertank:
+	Valued:
+		Cost: 15000
+	Health:
+		HP: 842000
+	ChangesHealth@SelfHealing:
+		Step: 337
+	Repairable:
+		HpPerStep: 42100
+ra1_soviets_mortarsoldier:
+	Valued:
+		Cost: 750
+ra1_soviets_nuclearv2launcher:
+	Valued:
+		Cost: 3450
+	Health:
+		HP: 10000
+	ChangesHealth@SelfHealing:
+		Step: 4
+	Repairable:
+		HpPerStep: 500
+ra1_soviets_orerefinery:
+	Valued:
+		Cost: 4500
+ra1_soviets_oretruck:
+	Valued:
+		Cost: 1040
+ra1_soviets_rifleinfantry:
+	Valued:
+		Cost: 160
+	Health:
+		HP: 12000
+	ChangesHealth@SelfHealing:
+		Step: 12
+ra1_soviets_rocketsoldier:
+	Valued:
+		Cost: 290
+	Health:
+		HP: 16000
+	ChangesHealth@SelfHealing:
+		Step: 16
+ra1_soviets_shocktrooper:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 34000
+	ChangesHealth@SelfHealing:
+		Step: 34
+ra1_soviets_siegemammothtank:
+	Valued:
+		Cost: 4560
+	Health:
+		HP: 659000
+	ChangesHealth@SelfHealing:
+		Step: 264
+	Repairable:
+		HpPerStep: 32950
+ra1_soviets_su57attackbomber:
+	Valued:
+		Cost: 2170
+ra1_soviets_submarine:
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 65000
+	ChangesHealth@SelfHealing:
+		Step: 26
+ra1_soviets_subpen:
+	Valued:
+		Cost: 1200
+ra1_soviets_supersonicnuclearbomber:
+	Valued:
+		Cost: 10500
+	Health:
+		HP: 97000
+	ChangesHealth@SelfHealing:
+		Step: 39
+ra1_soviets_teslacoil:
+	Valued:
+		Cost: 1160
+ra1_soviets_teslatank:
+	Valued:
+		Cost: 1080
+	Health:
+		HP: 62000
+	ChangesHealth@SelfHealing:
+		Step: 25
+	Repairable:
+		HpPerStep: 3100
+ra1_soviets_katyusha:
+	Valued:
+		Cost: 570
+	Health:
+		HP: 28000
+	ChangesHealth@SelfHealing:
+		Step: 11
+	Repairable:
+		HpPerStep: 1400
+ra1_soviets_v2rocketlauncher:
+	Valued:
+		Cost: 1040
+	Health:
+		HP: 51000
+	ChangesHealth@SelfHealing:
+		Step: 20
+	Repairable:
+		HpPerStep: 2550
+ra1_soviets_zapper:
+	Valued:
+		Cost: 1280
+	Health:
+		HP: 52000
+	ChangesHealth@SelfHealing:
+		Step: 52
+ra2_allies_airforcecommandhq:
+	Valued:
+		Cost: 1800
+ra2_allies_barracks:
+	Valued:
+		Cost: 1250
+ra2_allies_chronominer:
+	Valued:
+		Cost: 670
+ra2_allies_dog:
+	Valued:
+		Cost: 300
+	Health:
+		HP: 1000
+	ChangesHealth@SelfHealing:
+		Step: 1
+ra2_allies_gi:
+	Valued:
+		Cost: 130
+	Health:
+		HP: 46000
+	ChangesHealth@SelfHealing:
+		Step: 46
+ra2_allies_grandcannon:
+	Valued:
+		Cost: 3330
+	Health:
+		HP: 349000
+	ChangesHealth@SelfHealing:
+		Step: 14
+ra2_allies_grizzlytank:
+	Valued:
+		Cost: 1010
+	Health:
+		HP: 103000
+	ChangesHealth@SelfHealing:
+		Step: 41
+	Repairable:
+		HpPerStep: 5150
+ra2_allies_guardiangi:
+	Valued:
+		Cost: 500
+	Health:
+		HP: 39000
+	ChangesHealth@SelfHealing:
+		Step: 39
+ra2_allies_harrier:
+	Valued:
+		Cost: 3020
+ra2_allies_heavymiragetank:
+	Valued:
+		Cost: 2270
+	Health:
+		HP: 253000
+	ChangesHealth@SelfHealing:
+		Step: 101
+	Repairable:
+		HpPerStep: 12650
+ra2_allies_miragetank:
+	Valued:
+		Cost: 1780
+	Health:
+		HP: 123000
+	ChangesHealth@SelfHealing:
+		Step: 49
+	Repairable:
+		HpPerStep: 6150
+ra2_allies_nighthawk:
+	Valued:
+		Cost: 1860
+	Health:
+		HP: 87000
+	Repairable:
+		HpPerStep: 4350
+ra2_allies_orerefinery:
+	Valued:
+		Cost: 2000
+ra2_allies_powerplant:
+	Valued:
+		Cost: 830
+ra2_allies_rocketeer:
+	Valued:
+		Cost: 450
+	Health:
+		HP: 47000
+	ChangesHealth@SelfHealing:
+		Step: 47
+ra2_allies_seal:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 36000
+	ChangesHealth@SelfHealing:
+		Step: 35
+ra2_allies_sniper:
+	Valued:
+		Cost: 530
+	Health:
+		HP: 28000
+	ChangesHealth@SelfHealing:
+		Step: 28
+ra2_allies_tankdestroyer:
+	Valued:
+		Cost: 1520
+	Health:
+		HP: 152000
+	ChangesHealth@SelfHealing:
+		Step: 61
+	Repairable:
+		HpPerStep: 7600
+ra2_soviets_airfield:
+	Valued:
+		Cost: 1500
+ra2_soviets_apocalypsetank:
+	Valued:
+		Cost: 1760
+	Health:
+		HP: 374000
+	ChangesHealth@SelfHealing:
+		Step: 150
+	Repairable:
+		HpPerStep: 18700
+ra2_soviets_barracks:
+	Valued:
+		Cost: 1500
+ra2_soviets_conscript:
+	Valued:
+		Cost: 80
+	Health:
+		HP: 37000
+	ChangesHealth@SelfHealing:
+		Step: 37
+	ChangesHealth@ra2_soviets_doctrine_harshenvironmentinfantryconditioning:
+		Step: 28
+ra2_soviets_desolator:
+	Valued:
+		Cost: 1050
+	Health:
+		HP: 21000
+	ChangesHealth@SelfHealing:
+		Step: 21
+ra2_soviets_dog:
+	Valued:
+		Cost: 300
+	Health:
+		HP: 1000
+	ChangesHealth@SelfHealing:
+		Step: 1
+ra2_soviets_flaktrooper:
+	Valued:
+		Cost: 530
+ra2_soviets_irontrooper:
+	Valued:
+		Cost: 800
+	Health:
+		HP: 23000
+	ChangesHealth@SelfHealing:
+		Step: 15
+ra2_soviets_kirovairship:
+	Valued:
+		Cost: 6000
+	Health:
+		HP: 407000
+	ChangesHealth@SelfHealing:
+		Step: 163
+ra2_soviets_migbomber:
+	Valued:
+		Cost: 1330
+	Health:
+		HP: 94000
+	ChangesHealth@SelfHealing:
+		Step: 38
+	Repairable:
+		HpPerStep: 4700
+ra2_soviets_nuclearreactor:
+	Valued:
+		Cost: 3000
+ra2_soviets_orerefinery:
+	Valued:
+		Cost: 2620
+ra2_soviets_rhinoheavytank:
+	Valued:
+		Cost: 1110
+	Health:
+		HP: 134000
+	ChangesHealth@SelfHealing:
+		Step: 54
+	Repairable:
+		HpPerStep: 6700
+ra2_soviets_seascorpion:
+	Valued:
+		Cost: 470
+ra2_soviets_sentrygun:
+	Valued:
+		Cost: 650
+ra2_soviets_terrordrone:
+	Valued:
+		Cost: 480
+	Health:
+		HP: 9000
+ra2_soviets_teslareactor:
+	Valued:
+		Cost: 670
+ra2_soviets_teslatank:
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 89000
+	ChangesHealth@SelfHealing:
+		Step: 36
+	Repairable:
+		HpPerStep: 4450
+ra2_soviets_teslatrooper:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 44000
+	ChangesHealth@SelfHealing:
+		Step: 44
+ra2_soviets_transportkirov:
+	Valued:
+		Cost: 3720
+ra2_soviets_warminer:
+	Valued:
+		Cost: 960
+ra2dest:
+	Valued:
+		Cost: 1260
+ra2nayard:
+	Valued:
+		Cost: 2250
+ra2sqd:
+	Valued:
+		Cost: 1100
+ra2sub:
+	Valued:
+		Cost: 2250
+	Health:
+		HP: 116000
+	ChangesHealth@SelfHealing:
+		Step: 46
+scadept.shade:
+	Shielded:
+		RegenAmount: 60
+	Valued:
+		Cost: 650
+	Health:
+		HP: 30000
+	ChangesHealth@SelfHealing:
+		Step: 30
+schwarzermond_airfield:
+	Valued:
+		Cost: 4500
+schwarzermond_barracks:
+	Valued:
+		Cost: 1500
+schwarzermond_crystaltank:
+	Valued:
+		Cost: 1250
+	Health:
+		HP: 430000
+	ChangesHealth@SelfHealing:
+		Step: 172
+	Repairable:
+		HpPerStep: 21500
+schwarzermond_haunebuii:
+	Valued:
+		Cost: 2130
+	Health:
+		HP: 347000
+	ChangesHealth@SelfHealing:
+		Step: 139
+schwarzermond_haunebuiii:
+	Valued:
+		Cost: 6000
+	Health:
+		HP: 287000
+	ChangesHealth@SelfHealing:
+		Step: 115
+schwarzermond_hydrogenplant:
+	Valued:
+		Cost: 1000
+schwarzermond_korruptesbiest:
+	Valued:
+		Cost: 2330
+	Health:
+		HP: 452000
+	ChangesHealth@SelfHealing:
+		Step: 181
+	Repairable:
+		HpPerStep: 22600
+schwarzermond_lunargrille:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 35000
+	ChangesHealth@SelfHealing:
+		Step: 14
+	Repairable:
+		HpPerStep: 1750
+schwarzermond_lunarpanzer:
+	Valued:
+		Cost: 860
+	Health:
+		HP: 91000
+	Repairable:
+		HpPerStep: 4550
+schwarzermond_lunarrocket:
+	Valued:
+		Cost: 260
+	Health:
+		HP: 17000
+	ChangesHealth@SelfHealing:
+		Step: 17
+schwarzermond_lunarsoldier:
+	Valued:
+		Cost: 530
+	Health:
+		HP: 27000
+	ChangesHealth@SelfHealing:
+		Step: 27
+schwarzermond_lunartiger:
+	Valued:
+		Cost: 1260
+	Health:
+		HP: 163000
+	ChangesHealth@SelfHealing:
+		Step: 65
+	Repairable:
+		HpPerStep: 8150
+schwarzermond_neojagdpanzer:
+	Valued:
+		Cost: 3000
+	Health:
+		HP: 556000
+	ChangesHealth@SelfHealing:
+		Step: 222
+	Repairable:
+		HpPerStep: 27800
+schwarzermond_noidharvester:
+	Valued:
+		Cost: 750
+schwarzermond_noidmgarmor:
+	Valued:
+		Cost: 690
+	Health:
+		HP: 47000
+	ChangesHealth@SelfHealing:
+		Step: 47
+	Repairable:
+		HpPerStep: 2350
+schwarzermond_orerefinery:
+	Valued:
+		Cost: 4500
+schwarzermond_sturmcannon:
+	Valued:
+		Cost: 1800
+	Health:
+		HP: 156000
+schwarzermond_ubermensch:
+	Valued:
+		Cost: 1050
+	Health:
+		HP: 52000
+	ChangesHealth@SelfHealing:
+		Step: 52
+scrin_annihilator_tripod:
+	Valued:
+		Cost: 2240
+	Health:
+		HP: 267000
+scrin_buzzer_hive:
+	Valued:
+		Cost: 480
+scrin_corrupter:
+	Valued:
+		Cost: 1340
+	Health:
+		HP: 154000
+scrin_devastator_warship:
+	Valued:
+		Cost: 1670
+	Health:
+		HP: 306000
+scrin_devourer_tank:
+	Valued:
+		Cost: 1440
+	Health:
+		HP: 122000
+scrin_eradicator_hexapod:
+	Valued:
+		Cost: 5470
+	Health:
+		HP: 844000
+scrin_extractor:
+	Valued:
+		Cost: 2250
+scrin_fusion_reactor:
+	Valued:
+		Cost: 1200
+scrin_gravity_stabilizer:
+	Valued:
+		Cost: 1880
+scrin_gun_walker:
+	Valued:
+		Cost: 860
+	Health:
+		HP: 62000
+scrin_harvester:
+	Valued:
+		Cost: 1040
+scrin_lightning_spike:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 187000
+scrin_mothership:
+	Valued:
+		Cost: 5000
+	Health:
+		HP: 823000
+scrin_photon_cannon:
+	Valued:
+		Cost: 670
+	Health:
+		HP: 148000
+scrin_plasma_missile_battery:
+	Valued:
+		Cost: 1070
+	Health:
+		HP: 149000
+scrin_portal:
+	Valued:
+		Cost: 1200
+scrin_ravager:
+	Valued:
+		Cost: 500
+	Health:
+		HP: 55000
+scrin_reactor:
+	Valued:
+		Cost: 750
+scrin_reaper_tripod:
+	Valued:
+		Cost: 4000
+	Health:
+		HP: 327000
+scrin_seeker:
+	Valued:
+		Cost: 730
+	Health:
+		HP: 66000
+scrin_shard_walker:
+	Valued:
+		Cost: 860
+	Health:
+		HP: 71000
+scrin_shock_trooper:
+	Valued:
+		Cost: 410
+	Health:
+		HP: 35000
+scrin_shock_trooper_blink_pack:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 64000
+scrin_storm_column:
+	Valued:
+		Cost: 1670
+	Health:
+		HP: 278000
+scrin_stormrider:
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 52000
+scrin_warp_chasm:
+	Valued:
+		Cost: 3540
+scrin_warp_gate:
+	Valued:
+		Cost: 1670
+steelconsortium_barracuda:
+	Valued:
+		Cost: 760
+	Health:
+		HP: 41000
+	Repairable:
+		HpPerStep: 2050
+steelconsortium_bfg10000:
+	Valued:
+		Cost: 6670
+	Health:
+		HP: 1628000
+	ChangesHealth@SelfHealing:
+		Step: 16
+steelconsortium_cargoship:
+	Valued:
+		Cost: 3250
+steelconsortium_clonetrooper:
+	Valued:
+		Cost: 220
+	Health:
+		HP: 15000
+	ChangesHealth@SelfHealing:
+		Step: 15
+steelconsortium_cloudbreaker:
+	Valued:
+		Cost: 5620
+steelconsortium_consortiumminer:
+	Valued:
+		Cost: 1240
+steelconsortium_consortiumrefinery:
+	Valued:
+		Cost: 3390
+steelconsortium_consortiumsentryturret:
+	Valued:
+		Cost: 670
+	Health:
+		HP: 89000
+steelconsortium_dagger:
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 29000
+	ChangesHealth@SelfHealing:
+		Step: 12
+	Repairable:
+		HpPerStep: 1450
+steelconsortium_geothermalreactor:
+	Valued:
+		Cost: 10000
+steelconsortium_hammerheadartillerytank:
+	Valued:
+		Cost: 1020
+	Health:
+		HP: 53000
+	Repairable:
+		HpPerStep: 2650
+steelconsortium_hoverboardgrenadier:
+	Valued:
+		Cost: 430
+	Health:
+		HP: 24000
+	ChangesHealth@SelfHealing:
+		Step: 24
+steelconsortium_katytank:
+	Valued:
+		Cost: 5700
+	Health:
+		HP: 181000
+	Shielded:
+		RegenAmount: 290
+	ChangesHealth@SelfHealing:
+		Step: 145
+	Repairable:
+		HpPerStep: 9050
+steelconsortium_mako:
+	Valued:
+		Cost: 690
+	Health:
+		HP: 98000
+	ChangesHealth@SelfHealing:
+		Step: 39
+	Repairable:
+		HpPerStep: 4900
+steelconsortium_manta:
+	Valued:
+		Cost: 810
+	Health:
+		HP: 57000
+	ChangesHealth@SelfHealing:
+		Step: 23
+	Repairable:
+		HpPerStep: 2850
+steelconsortium_megalodon:
+	Valued:
+		Cost: 3100
+	Health:
+		HP: 395000
+	ChangesHealth@SelfHealing:
+		Step: 158
+	Repairable:
+		HpPerStep: 19750
+steelconsortium_quantumcannon:
+	Valued:
+		Cost: 1560
+steelconsortium_quantummissiletrooper:
+	Valued:
+		Cost: 1090
+	Health:
+		HP: 62000
+	ChangesHealth@SelfHealing:
+		Step: 62
+steelconsortium_quantumtank:
+	Valued:
+		Cost: 1220
+	Health:
+		HP: 104000
+	ChangesHealth@SelfHealing:
+		Step: 42
+	Repairable:
+		HpPerStep: 5200
+steelconsortium_skyhammer:
+	Valued:
+		Cost: 4060
+steelconsortium_steelbarracks:
+	Valued:
+		Cost: 1250
+steelconsortium_twister:
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 39000
+	ChangesHealth@SelfHealing:
+		Step: 39
+	Repairable:
+		HpPerStep: 1950
+td_gdi_advancedguardtower:
+	Valued:
+		Cost: 1120
+td_gdi_archerartillery:
+	Valued:
+		Cost: 1120
+	Health:
+		HP: 11000
+	ChangesHealth@SelfHealing:
+		Step: 4
+	Repairable:
+		HpPerStep: 550
+td_gdi_battletank:
+	Valued:
+		Cost: 1490
+	Health:
+		HP: 156000
+	ChangesHealth@SelfHealing:
+		Step: 62
+	Repairable:
+		HpPerStep: 7800
+td_gdi_defenserig:
+	Valued:
+		Cost: 5110
+	Health:
+		HP: 418000
+	ChangesHealth@SelfHealing:
+		Step: 167
+	Repairable:
+		HpPerStep: 20900
+td_gdi_empgrenadier:
+	Valued:
+		Cost: 430
+	Health:
+		HP: 29000
+	ChangesHealth@SelfHealing:
+		Step: 29
+td_gdi_exosuit:
+	Valued:
+		Cost: 1050
+	Health:
+		HP: 59000
+	ChangesHealth@SelfHealing:
+		Step: 24
+	Repairable:
+		HpPerStep: 2950
+td_gdi_grenadier:
+	Valued:
+		Cost: 340
+	Health:
+		HP: 13000
+	ChangesHealth@SelfHealing:
+		Step: 13
+td_gdi_guardtower:
+	Valued:
+		Cost: 410
+td_gdi_heavysniper:
+	Valued:
+		Cost: 520
+	Health:
+		HP: 30000
+	ChangesHealth@SelfHealing:
+		Step: 30
+td_gdi_humvee:
+	Valued:
+		Cost: 730
+	Health:
+		HP: 46000
+	Repairable:
+		HpPerStep: 2300
+td_gdi_mammothtank:
+	Valued:
+		Cost: 2840
+	Health:
+		HP: 293000
+	ChangesHealth@SelfHealing:
+		Step: 117
+	Repairable:
+		HpPerStep: 14650
+td_gdi_mammothtankmkiii:
+	Valued:
+		Cost: 2540
+	Health:
+		HP: 525000
+	ChangesHealth@SelfHealing:
+		Step: 210
+	Repairable:
+		HpPerStep: 26250
+td_gdi_minigunner:
+	Valued:
+		Cost: 160
+	Health:
+		HP: 11000
+	ChangesHealth@SelfHealing:
+		Step: 11
+td_gdi_missileboat:
+	Valued:
+		Cost: 1360
+td_gdi_mlrs:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 88000
+	ChangesHealth@SelfHealing:
+		Step: 35
+	Repairable:
+		HpPerStep: 4400
+td_gdi_officer:
+	Valued:
+		Cost: 1330
+	Health:
+		HP: 29000
+	ChangesHealth@SelfHealing:
+		Step: 29
+td_gdi_orca:
+	Valued:
+		Cost: 1230
+	Health:
+		HP: 32000
+	Repairable:
+		HpPerStep: 1600
+td_gdi_predatortank:
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 175000
+	ChangesHealth@SelfHealing:
+		Step: 70
+	Repairable:
+		HpPerStep: 8750
+td_gdi_railgunbattleship:
+	Valued:
+		Cost: 2150
+	Health:
+		HP: 167000
+td_gdi_rocketsoldier:
+	Valued:
+		Cost: 300
+	Health:
+		HP: 17000
+	ChangesHealth@SelfHealing:
+		Step: 17
+td_gdi_shotgunner:
+	Valued:
+		Cost: 280
+	Health:
+		HP: 45000
+	ChangesHealth@SelfHealing:
+		Step: 45
+td_gdi_sonicmissilesoldier:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 24000
+	ChangesHealth@SelfHealing:
+		Step: 24
+td_gdi_tiberiumharvester:
+	Valued:
+		Cost: 1110
+td_gdi_tiberiumrefinery:
+	Valued:
+		Cost: 2990
+td_nod_airstrip:
+	Valued:
+		Cost: 1670
+td_nod_apacheattackhelicopter:
+	Valued:
+		Cost: 1500
+td_nod_artillery:
+	Valued:
+		Cost: 1280
+	Health:
+		HP: 18000
+	ChangesHealth@SelfHealing:
+		Step: 7
+	Repairable:
+		HpPerStep: 900
+td_nod_attacksubmarine:
+	Valued:
+		Cost: 2400
+	Health:
+		HP: 140000
+	ChangesHealth@SelfHealing:
+		Step: 56
+td_nod_ballisticmissilesubmarine:
+	Valued:
+		Cost: 4200
+	Health:
+		HP: 186000
+	ChangesHealth@SelfHealing:
+		Step: 74
+td_nod_blackhandflamer:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 21000
+	ChangesHealth@SelfHealing:
+		Step: 21
+td_nod_buggy:
+	Valued:
+		Cost: 620
+	Health:
+		HP: 37000
+	ChangesHealth@SelfHealing:
+		Step: 15
+	Repairable:
+		HpPerStep: 1850
+td_nod_chemicalattackbike:
+	Valued:
+		Cost: 810
+	Health:
+		HP: 23000
+	Repairable:
+		HpPerStep: 1150
+td_nod_chemicalrocketsoldier:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 14000
+	ChangesHealth@SelfHealing:
+		Step: 14
+td_nod_chemicalssmlauncher:
+	Valued:
+		Cost: 800
+	Health:
+		HP: 38000
+	ChangesHealth@SelfHealing:
+		Step: 15
+	Repairable:
+		HpPerStep: 1900
+td_nod_chemicalstealthtank:
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 97000
+	ChangesHealth@SelfHealing:
+		Step: 39
+	Repairable:
+		HpPerStep: 4850
+td_nod_chemicalwarrior:
+	Valued:
+		Cost: 750
+	Health:
+		HP: 26000
+	ChangesHealth@SelfHealing:
+		Step: 26
+td_nod_flametank:
+	Valued:
+		Cost: 1700
+	Health:
+		HP: 37000
+	ChangesHealth@SelfHealing:
+		Step: 15
+	Repairable:
+		HpPerStep: 1850
+td_nod_flametankmkii:
+	Valued:
+		Cost: 1950
+	Health:
+		HP: 56000
+	ChangesHealth@SelfHealing:
+		Step: 22
+	Repairable:
+		HpPerStep: 2800
+td_nod_flamethrower:
+	Valued:
+		Cost: 500
+	Health:
+		HP: 15000
+	ChangesHealth@SelfHealing:
+		Step: 15
+td_nod_gunturret:
+	Valued:
+		Cost: 1050
+	Health:
+		HP: 91000
+	ChangesHealth@SelfHealing:
+		Step: 6
+td_nod_handofnod:
+	Valued:
+		Cost: 1500
+td_nod_lasercorvette:
+	Valued:
+		Cost: 1870
+td_nod_lasertrooper:
+	Valued:
+		Cost: 850
+	Health:
+		HP: 53000
+	ChangesHealth@SelfHealing:
+		Step: 54
+td_nod_laserturret:
+	Valued:
+		Cost: 1040
+	Health:
+		HP: 72000
+td_nod_lighttank:
+	Valued:
+		Cost: 1300
+	Health:
+		HP: 113000
+	ChangesHealth@SelfHealing:
+		Step: 45
+	Repairable:
+		HpPerStep: 5650
+td_nod_lighttankmkii:
+	Valued:
+		Cost: 990
+	Health:
+		HP: 81000
+	Repairable:
+		HpPerStep: 4050
+td_nod_minigunner:
+	Valued:
+		Cost: 200
+	Health:
+		HP: 13000
+	ChangesHealth@SelfHealing:
+		Step: 13
+td_nod_obeliskoflight:
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 283000
+	ChangesHealth@SelfHealing:
+		Step: 12
+td_nod_reconbike:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 51000
+	ChangesHealth@SelfHealing:
+		Step: 20
+	Repairable:
+		HpPerStep: 2550
+td_nod_rocketsoldier:
+	Valued:
+		Cost: 290
+td_nod_specterartillery:
+	Valued:
+		Cost: 1350
+	Health:
+		HP: 20000
+	ChangesHealth@SelfHealing:
+		Step: 8
+	Repairable:
+		HpPerStep: 1000
+td_nod_ssmlauncher:
+	Valued:
+		Cost: 1250
+	Health:
+		HP: 44000
+	ChangesHealth@SelfHealing:
+		Step: 18
+	Repairable:
+		HpPerStep: 2200
+td_nod_stealthharvester:
+	Valued:
+		Cost: 1010
+td_nod_stealthsoldier:
+	Valued:
+		Cost: 660
+	Health:
+		HP: 22000
+	ChangesHealth@SelfHealing:
+		Step: 22
+td_nod_stealthtank:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 50000
+	ChangesHealth@SelfHealing:
+		Step: 20
+	Repairable:
+		HpPerStep: 2500
+td_nod_templeprime:
+	Valued:
+		Cost: 7500
+td_nod_tiberiumharvester:
+	Valued:
+		Cost: 1110
+td_nod_tiberiumrefinery:
+	Valued:
+		Cost: 4500
+td_nod_venom:
+	Valued:
+		Cost: 970
+	Health:
+		HP: 27000
+	Repairable:
+		HpPerStep: 1350
+terran_barracks:
+	Valued:
+		Cost: 800
+terran_battlecruiser:
+	Valued:
+		Cost: 6000
+	Health:
+		HP: 442000
+	ChangesHealth@SelfHealing:
+		Step: 177
+	Repairable:
+		HpPerStep: 22100
+terran_commandcenter:
+	Valued:
+		Cost: 7500
+terran_cyclone:
+	Valued:
+		Cost: 1530
+	Health:
+		HP: 197000
+	ChangesHealth@SelfHealing:
+		Step: 79
+	Repairable:
+		HpPerStep: 9850
+terran_firebat:
+	Valued:
+		Cost: 750
+	Health:
+		HP: 20000
+	ChangesHealth@SelfHealing:
+		Step: 20
+terran_ghost:
+	Valued:
+		Cost: 1160
+	Health:
+		HP: 41000
+	ChangesHealth@SelfHealing:
+		Step: 42
+terran_goliath:
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 149000
+	ChangesHealth@SelfHealing:
+		Step: 60
+	Repairable:
+		HpPerStep: 7450
+terran_goliathmk2:
+	Valued:
+		Cost: 2540
+	Health:
+		HP: 182000
+	ChangesHealth@SelfHealing:
+		Step: 73
+	Repairable:
+		HpPerStep: 9100
+terran_harakan:
+	Valued:
+		Cost: 980
+	Health:
+		HP: 25000
+	ChangesHealth@SelfHealing:
+		Step: 25
+terran_madcap:
+	Valued:
+		Cost: 1030
+	Health:
+		HP: 54000
+	ChangesHealth@SelfHealing:
+		Step: 54
+terran_marauder:
+	Valued:
+		Cost: 920
+	Health:
+		HP: 81000
+	ChangesHealth@SelfHealing:
+		Step: 81
+terran_marine:
+	Valued:
+		Cost: 740
+	Health:
+		HP: 36000
+	ChangesHealth@SelfHealing:
+		Step: 35
+terran_matador:
+	Valued:
+		Cost: 2550
+	Health:
+		HP: 57000
+	ChangesHealth@SelfHealing:
+		Step: 23
+	Repairable:
+		HpPerStep: 2850
+terran_phobos:
+	Valued:
+		Cost: 6670
+	Health:
+		HP: 1435000
+	ChangesHealth@SelfHealing:
+		Step: 574
+	Repairable:
+		HpPerStep: 71750
+terran_pythean:
+	Valued:
+		Cost: 4380
+terran_reaper:
+	Valued:
+		Cost: 400
+	Health:
+		HP: 57000
+	ChangesHealth@SelfHealing:
+		Step: 57
+terran_refinery:
+	Valued:
+		Cost: 2000
+terran_scv:
+	Valued:
+		Cost: 330
+terran_siegetank:
+	Valued:
+		Cost: 2660
+	Health:
+		HP: 154000
+	ChangesHealth@SelfHealing:
+		Step: 62
+	Repairable:
+		HpPerStep: 7700
+terran_specter:
+	Valued:
+		Cost: 1420
+	Health:
+		HP: 46000
+	ChangesHealth@SelfHealing:
+		Step: 46
+terran_sundog:
+	Valued:
+		Cost: 1800
+	Health:
+		HP: 178000
+	ChangesHealth@SelfHealing:
+		Step: 71
+	Repairable:
+		HpPerStep: 8900
+terran_supplydepot:
+	Valued:
+		Cost: 670
+terran_vulture:
+	Valued:
+		Cost: 1350
+	Health:
+		HP: 70000
+	ChangesHealth@SelfHealing:
+		Step: 28
+	Repairable:
+		HpPerStep: 3500
+terran_warhound:
+	Valued:
+		Cost: 3840
+	Health:
+		HP: 313000
+	ChangesHealth@SelfHealing:
+		Step: 125
+	ChangesHealth@hunker:
+		Step: 125
+	Repairable:
+		HpPerStep: 15650
+terran_weaponsfactory:
+	Valued:
+		Cost: 1600
+terran_wraith:
+	Valued:
+		Cost: 1310
+terran_wyvern:
+	Valued:
+		Cost: 2780
+tkm_abrams:
+	Valued:
+		Cost: 1300
+	Health:
+		HP: 123000
+	ChangesHealth@SelfHealing:
+		Step: 49
+	Repairable:
+		HpPerStep: 4920
+tkm_airpad:
+	Valued:
+		Cost: 1500
+tkm_as42:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 27000
+	Repairable:
+		HpPerStep: 1350
+tkm_bunker:
+	Valued:
+		Cost: 530
+	Health:
+		HP: 119000
+tkm_iroquois:
+	Valued:
+		Cost: 1810
+tkm_juggernaut:
+	Valued:
+		Cost: 670
+	Health:
+		HP: 33000
+	ChangesHealth@SelfHealing:
+		Step: 15
+tkm_marine:
+	Valued:
+		Cost: 350
+	Health:
+		HP: 16000
+	ChangesHealth@SelfHealing:
+		Step: 16
+tkm_orerefinery:
+	Valued:
+		Cost: 2870
+tkm_powerplant:
+	Valued:
+		Cost: 600
+tkm_rifleman:
+	Valued:
+		Cost: 180
+	Health:
+		HP: 25000
+	ChangesHealth@SelfHealing:
+		Step: 28
+tkm_rocketeer:
+	Valued:
+		Cost: 240
+tkm_sniper:
+	Valued:
+		Cost: 410
+	Health:
+		HP: 19000
+	ChangesHealth@SelfHealing:
+		Step: 19
+tkm_spetsnaz:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 65000
+	ChangesHealth@SelfHealing:
+		Step: 65
+tkm_stryker:
+	Valued:
+		Cost: 1240
+	Health:
+		HP: 85000
+	ChangesHealth@SelfHealing:
+		Step: 85
+	Repairable:
+		HpPerStep: 1461
+tkm_t30:
+	Valued:
+		Cost: 3330
+	Health:
+		HP: 532000
+	ChangesHealth@SelfHealing:
+		Step: 13
+	Repairable:
+		HpPerStep: 3507
+tkm_t72m:
+	Valued:
+		Cost: 1350
+	Health:
+		HP: 99000
+	Repairable:
+		HpPerStep: 2611
+tkm_tankturretbunker:
+	Valued:
+		Cost: 1180
+tkm_technical:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 27000
+	Repairable:
+		HpPerStep: 1350
+tkm_technicaltank:
+	Valued:
+		Cost: 920
+	Health:
+		HP: 71000
+	ChangesHealth@SelfHealing:
+		Step: 36
+	Repairable:
+		HpPerStep: 3550
+tkm_templateharvesterraname:
+	Valued:
+		Cost: 1050
+tkm_thermonaut:
+	Valued:
+		Cost: 750
+	Health:
+		HP: 23000
+	ChangesHealth@SelfHealing:
+		Step: 23
+tkm_tornadoglauncher:
+	Valued:
+		Cost: 1750
+	Health:
+		HP: 22000
+	ChangesHealth@SelfHealing:
+		Step: 9
+	Repairable:
+		HpPerStep: 1100
+tkm_trenchtank:
+	Valued:
+		Cost: 2800
+	Health:
+		HP: 212000
+	ChangesHealth@SelfHealing:
+		Step: 11
+	Repairable:
+		HpPerStep: 2795
+tkm_trooper:
+	Valued:
+		Cost: 160
+	Health:
+		HP: 30000
+	ChangesHealth@SelfHealing:
+		Step: 29
+ts_gdi_barracks:
+	Valued:
+		Cost: 750
+ts_gdi_cruiser:
+	Valued:
+		Cost: 6000
+	Health:
+		HP: 181000
+	ChangesHealth@SelfHealing:
+		Step: 47
+ts_gdi_destroyer:
+	Valued:
+		Cost: 1730
+ts_gdi_discthrower:
+	Valued:
+		Cost: 450
+	Health:
+		HP: 5000
+	ChangesHealth@SelfHealing:
+		Step: 5
+ts_gdi_dropshipbay:
+	Valued:
+		Cost: 3000
+ts_gdi_falconenforcer:
+	Valued:
+		Cost: 700
+	Health:
+		HP: 68000
+	ChangesHealth@SelfHealing:
+		Step: 68
+ts_gdi_hammerhead:
+	Valued:
+		Cost: 2260
+ts_gdi_helipad:
+	Valued:
+		Cost: 1500
+ts_gdi_hovermlrs:
+	Health:
+		HP: 51000
+	ChangesHealth@SelfHealing:
+		Step: 20
+	Repairable:
+		HpPerStep: 2550
+ts_gdi_juggernaut:
+	Valued:
+		Cost: 2100
+	Health:
+		HP: 20000
+	ChangesHealth@SelfHealing:
+		Step: 8
+	Repairable:
+		HpPerStep: 1000
+ts_gdi_juggernautmkii:
+	Valued:
+		Cost: 3300
+	Health:
+		HP: 33000
+	ChangesHealth@SelfHealing:
+		Step: 13
+	Repairable:
+		HpPerStep: 1650
+ts_gdi_jumpjetinfantry:
+	Valued:
+		Cost: 470
+	Health:
+		HP: 65000
+	ChangesHealth@SelfHealing:
+		Step: 65
+ts_gdi_kodiakcommandship:
+	Valued:
+		Cost: 12250
+ts_gdi_lightinfantry:
+	Valued:
+		Cost: 180
+	Health:
+		HP: 13000
+	ChangesHealth@SelfHealing:
+		Step: 13
+ts_gdi_mammothmkii:
+	Valued:
+		Cost: 7910
+	Health:
+		HP: 1403000
+	ChangesHealth@SelfHealing:
+		Step: 561
+	Repairable:
+		HpPerStep: 70150
+ts_gdi_mammothprototype:
+	Valued:
+		Cost: 4060
+	Health:
+		HP: 923000
+	ChangesHealth@SelfHealing:
+		Step: 369
+	Repairable:
+		HpPerStep: 46150
+ts_gdi_mobileemp:
+	Valued:
+		Cost: 2100
+	Health:
+		HP: 57000
+	ChangesHealth@SelfHealing:
+		Step: 23
+	Repairable:
+		HpPerStep: 2850
+ts_gdi_navalyard:
+	Valued:
+		Cost: 2000
+ts_gdi_orcabomber:
+	Valued:
+		Cost: 1460
+	Health:
+		HP: 152000
+	Repairable:
+		HpPerStep: 7600
+ts_gdi_orcafighter:
+	Valued:
+		Cost: 1490
+	Health:
+		HP: 63000
+	Repairable:
+		HpPerStep: 3150
+ts_gdi_pitbull:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 27000
+	Repairable:
+		HpPerStep: 1350
+ts_gdi_riottrooper:
+	Valued:
+		Cost: 960
+	Health:
+		HP: 47000
+	ChangesHealth@SelfHealing:
+		Step: 47
+ts_gdi_rpgtower:
+	Valued:
+		Cost: 1600
+ts_gdi_tiberiumharvester:
+	Valued:
+		Cost: 990
+ts_gdi_tiberiumrefinery:
+	Valued:
+		Cost: 2710
+ts_gdi_titan:
+	Valued:
+		Cost: 1290
+	Health:
+		HP: 104000
+	ChangesHealth@SelfHealing:
+		Step: 42
+	Repairable:
+		HpPerStep: 5200
+ts_gdi_titanmkii:
+	Valued:
+		Cost: 1860
+	Health:
+		HP: 124000
+	ChangesHealth@SelfHealing:
+		Step: 50
+	Repairable:
+		HpPerStep: 6200
+ts_gdi_vulcantower:
+	Valued:
+		Cost: 730
+ts_gdi_wolverine:
+	Valued:
+		Cost: 410
+	Health:
+		HP: 31000
+	Repairable:
+		HpPerStep: 1550
+ts_gdi_wolverinemkii:
+	Valued:
+		Cost: 720
+	Health:
+		HP: 51000
+	Repairable:
+		HpPerStep: 2550
+ts_gdi_zoneorcafighter:
+	Valued:
+		Cost: 2000
+	Health:
+		HP: 85000
+	ChangesHealth@SelfHealing:
+		Step: 34
+	Repairable:
+		HpPerStep: 4250
+ts_gdi_zonetrooper:
+	Valued:
+		Cost: 1240
+	Health:
+		HP: 71000
+	ChangesHealth@PowerPacks2:
+		Step: 89
+	ChangesHealth@SelfHealing:
+		Step: 9
+ts_nod_artillery:
+	Valued:
+		Cost: 1950
+	Health:
+		HP: 31000
+	Repairable:
+		HpPerStep: 1550
+ts_nod_attackbuggy:
+	Valued:
+		Cost: 680
+	Health:
+		HP: 26000
+	ChangesHealth@SelfHealing:
+		Step: 10
+	Repairable:
+		HpPerStep: 1300
+ts_nod_attackcycle:
+	Valued:
+		Cost: 560
+	Health:
+		HP: 21000
+	Repairable:
+		HpPerStep: 105
+ts_nod_bansheefighter:
+	Valued:
+		Cost: 1680
+ts_nod_chameleonspy:
+	Valued:
+		Cost: 400
+	Health:
+		HP: 24000
+	ChangesHealth@SelfHealing:
+		Step: 8
+ts_nod_cruiser:
+	Valued:
+		Cost: 6000
+	Health:
+		HP: 199000
+	ChangesHealth@SelfHealing:
+		Step: 51
+ts_nod_devilstongue:
+	Valued:
+		Cost: 1720
+	Health:
+		HP: 40000
+	ChangesHealth@SelfHealing:
+		Step: 16
+	Repairable:
+		HpPerStep: 2000
+ts_nod_elitecadre:
+	Valued:
+		Cost: 650
+	Health:
+		HP: 17000
+	ChangesHealth@SelfHealing:
+		Step: 16
+ts_nod_handof:
+	Valued:
+		Cost: 750
+ts_nod_harpy:
+	Valued:
+		Cost: 1750
+ts_nod_helipad:
+	Valued:
+		Cost: 1500
+ts_nod_laserturret:
+	Valued:
+		Cost: 830
+ts_nod_lightinfantry:
+	Valued:
+		Cost: 180
+	Health:
+		HP: 13000
+	ChangesHealth@SelfHealing:
+		Step: 13
+ts_nod_obeliskoflight:
+	Valued:
+		Cost: 1470
+	Health:
+		HP: 294000
+	ChangesHealth@SelfHealing:
+		Step: 12
+ts_nod_rayboat:
+	Valued:
+		Cost: 1950
+	Health:
+		HP: 65000
+	ChangesHealth@SelfHealing:
+		Step: 39
+ts_nod_rocketinfantry:
+	Valued:
+		Cost: 330
+ts_nod_shadowteam:
+	Valued:
+		Cost: 620
+	Health:
+		HP: 27000
+	ChangesHealth@SelfHealing:
+		Step: 27
+ts_nod_stealthtank:
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 93000
+	ChangesHealth@SelfHealing:
+		Step: 37
+	Repairable:
+		HpPerStep: 4650
+ts_nod_submarine:
+	Valued:
+		Cost: 2400
+	Health:
+		HP: 139000
+ts_nod_tiberiumharvester:
+	Valued:
+		Cost: 990
+ts_nod_tiberiumrefinery:
+	Valued:
+		Cost: 2710
+ts_nod_ticktank:
+	Valued:
+		Cost: 1020
+	Health:
+		HP: 104000
+	ChangesHealth@SelfHealing:
+		Step: 42
+	Repairable:
+		HpPerStep: 5200
+ts_nod_toxintrooper:
+	Valued:
+		Cost: 1220
+	Health:
+		HP: 27000
+	ChangesHealth@SelfHealing:
+		Step: 27
+wc2_human_battleship:
+	Valued:
+		Cost: 1330
+	Health:
+		HP: 93000
+	ChangesHealth@SelfHealing:
+		Step: 19
+wc2_human_gnomish_submarine:
+	Valued:
+		Cost: 970
+	Health:
+		HP: 19000
+	ChangesHealth@SelfHealing:
+		Step: 16
+wc2_humans_alleria:
+	Valued:
+		Cost: 1670
+	Health:
+		HP: 105000
+	ChangesHealth@SelfHealing:
+		Step: 52
+wc2_humans_alleria_elite:
+	Valued:
+		Cost: 3000
+	Health:
+		HP: 177000
+	ChangesHealth@SelfHealing:
+		Step: 83
+wc2_humans_ballista:
+	Valued:
+		Cost: 1350
+	Health:
+		HP: 42000
+	ChangesHealth@SelfHealing:
+		Step: 17
+wc2_humans_barracks:
+	Valued:
+		Cost: 830
+wc2_humans_cannontower:
+	Valued:
+		Cost: 2120
+wc2_humans_danath:
+	Valued:
+		Cost: 2170
+	Health:
+		HP: 148000
+	ChangesHealth@SelfHealing:
+		Step: 49
+wc2_humans_danath_elite:
+	Valued:
+		Cost: 3570
+wc2_humans_dwarvenrifleman:
+	Health:
+		HP: 27000
+	ChangesHealth@SelfHealing:
+		Step: 27
+wc2_humans_elvenarcher:
+	Valued:
+		Cost: 710
+	Health:
+		HP: 23000
+	ChangesHealth@SelfHealing:
+		Step: 23
+wc2_humans_elvenlumbermill:
+	Valued:
+		Cost: 2000
+wc2_humans_elvenranger:
+	Valued:
+		Cost: 760
+	Health:
+		HP: 23000
+	ChangesHealth@SelfHealing:
+		Step: 23
+wc2_humans_farm:
+	Valued:
+		Cost: 1000
+wc2_humans_footman:
+	Valued:
+		Cost: 750
+	Health:
+		HP: 42000
+	ChangesHealth@SelfHealing:
+		Step: 42
+wc2_humans_gnomishinventor:
+	Valued:
+		Cost: 1360
+wc2_humans_gryphonaviary:
+	Valued:
+		Cost: 1880
+wc2_humans_gryphonrider:
+	Valued:
+		Cost: 1990
+wc2_humans_guardtower:
+	Valued:
+		Cost: 1010
+wc2_humans_highelvenarcher:
+	Valued:
+		Cost: 1080
+	Health:
+		HP: 33000
+	ChangesHealth@SelfHealing:
+		Step: 33
+wc2_humans_humangoldmine:
+	Valued:
+		Cost: 6670
+wc2_humans_humangoldmine_bot:
+	Valued:
+		Cost: 10000
+wc2_humans_magetower:
+	Valued:
+		Cost: 6670
+wc2_humans_militiapeasant:
+	Valued:
+		Cost: 200
+wc2_humans_mortarteam:
+	Valued:
+		Cost: 670
+	Health:
+		HP: 44000
+	ChangesHealth@SelfHealing:
+		Step: 44
+wc2_humans_peasant:
+	Valued:
+		Cost: 330
+wc2_humans_siegeengine:
+	Valued:
+		Cost: 2230
+	Health:
+		HP: 78000
+	ChangesHealth@SelfHealing:
+		Step: 31
+wc2_humans_sunwell:
+	Valued:
+		Cost: 3750
+wc2_humans_townhall:
+	Valued:
+		Cost: 7500
+wc2_humans_warcraft3footman:
+	Valued:
+		Cost: 980
+	Health:
+		HP: 54000
+	ChangesHealth@SelfHealing:
+		Step: 54
+wc2_orc_giant_turtle:
+	Valued:
+		Cost: 970
+	Health:
+		HP: 19000
+	ChangesHealth@SelfHealing:
+		Step: 16
+wc2_orc_ogre_juggernaught:
+	Valued:
+		Cost: 1330
+	Health:
+		HP: 93000
+	ChangesHealth@SelfHealing:
+		Step: 19
+wc2_orcs_barracks:
+	Valued:
+		Cost: 830
+wc2_orcs_cannontower:
+	Valued:
+		Cost: 2120
+wc2_orcs_catapult:
+	Valued:
+		Cost: 1200
+	Health:
+		HP: 17000
+	ChangesHealth@SelfHealing:
+		Step: 7
+wc2_orcs_dragonroost:
+	Valued:
+		Cost: 1880
+wc2_orcs_golbinalchemist:
+	Valued:
+		Cost: 1360
+wc2_orcs_greathall:
+	Valued:
+		Cost: 7500
+wc2_orcs_grunt:
+	Valued:
+		Cost: 900
+	Health:
+		HP: 57000
+	ChangesHealth@SelfHealing:
+		Step: 57
+wc2_orcs_guardtower:
+	Valued:
+		Cost: 1070
+	Health:
+		HP: 106000
+	ChangesHealth@SelfHealing:
+		Step: 11
+wc2_orcs_hellscream:
+	Valued:
+		Cost: 2170
+	Health:
+		HP: 148000
+	ChangesHealth@SelfHealing:
+		Step: 49
+wc2_orcs_hellscream_elite:
+	Valued:
+		Cost: 3570
+wc2_orcs_kodobeast:
+	Valued:
+		Cost: 1050
+	Health:
+		HP: 93000
+	ChangesHealth@SelfHealing:
+		Step: 93
+wc2_orcs_orcgoldmine:
+	Valued:
+		Cost: 6670
+wc2_orcs_orcgoldmine_bot:
+	Valued:
+		Cost: 10000
+wc2_orcs_peon:
+	Valued:
+		Cost: 330
+wc2_orcs_pigfarm:
+	Valued:
+		Cost: 830
+wc2_orcs_siegeengine:
+	Valued:
+		Cost: 2230
+	Health:
+		HP: 78000
+	ChangesHealth@SelfHealing:
+		Step: 31
+wc2_orcs_templeofthedamned:
+	Valued:
+		Cost: 6670
+wc2_orcs_trollaxethrower:
+	Valued:
+		Cost: 700
+	Health:
+		HP: 27000
+	ChangesHealth@SelfHealing:
+		Step: 27
+wc2_orcs_trollberserker:
+	Valued:
+		Cost: 740
+	Health:
+		HP: 26000
+	ChangesHealth@SelfHealing:
+		Step: 26
+wc2_orcs_trollheadhunter:
+	Valued:
+		Cost: 1050
+	Health:
+		HP: 36000
+	ChangesHealth@SelfHealing:
+		Step: 36
+wc2_orcs_trolllumbermill:
+	Valued:
+		Cost: 2000
+wc2_orcs_warcraft3grunt:
+	Valued:
+		Cost: 1550
+wc2_orcs_zuljin:
+	Valued:
+		Cost: 1670
+	Health:
+		HP: 138000
+	ChangesHealth@SelfHealing:
+		Step: 69
+wc2_orcs_zuljin_elite:
+	Valued:
+		Cost: 3000
+	Health:
+		HP: 316000
+	ChangesHealth@SelfHealing:
+		Step: 147
+yrygyard:
+	Valued:
+		Cost: 2000
+yuri_biotrooper:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 30000
+	ChangesHealth@SelfHealing:
+		Step: 30
+yuri_boomersubmarine:
+	Valued:
+		Cost: 3720
+yuri_brute:
+	Valued:
+		Cost: 600
+	Health:
+		HP: 36000
+	ChangesHealth@SelfHealing:
+		Step: 36
+yuri_cosmonaut:
+	Valued:
+		Cost: 750
+yuri_floatingdisk:
+	Valued:
+		Cost: 2080
+yuri_gatlingcannon:
+	Valued:
+		Cost: 1500
+	Health:
+		HP: 77000
+	ChangesHealth@SelfHealing:
+		Step: 6
+yuri_gatlingtank:
+	Valued:
+		Cost: 800
+	Health:
+		HP: 46000
+	Shielded:
+		RegenAmount: 10
+	Repairable:
+		HpPerStep: 2300
+yuri_gatlingtrooper:
+	Valued:
+		Cost: 650
+	Health:
+		HP: 25000
+	ChangesHealth@SelfHealing:
+		Step: 25
+yuri_initiate:
+	Valued:
+		Cost: 300
+	Health:
+		HP: 18000
+	ChangesHealth@SelfHealing:
+		Step: 18
+yuri_lashertank:
+	Valued:
+		Cost: 800
+	Health:
+		HP: 71000
+	Shielded:
+		RegenAmount: 10
+	Repairable:
+		HpPerStep: 3550
+yuri_lunarcommandcenter:
+	Valued:
+		Cost: 7500
+yuri_magnetron:
+	Valued:
+		Cost: 1050
+	Health:
+		HP: 151000
+	Shielded:
+		RegenAmount: 23
+	ChangesHealth@SelfHealing:
+		Step: 60
+	Repairable:
+		HpPerStep: 7550
+yuri_slaveminer_deployed:
+	Valued:
+		Cost: 2320
+yuri_virus:
+	Valued:
+		Cost: 520
+	Health:
+		HP: 26000
+	ChangesHealth@SelfHealing:
+		Step: 26
+zerg_broodweaver:
+	Valued:
+		Cost: 1330
+zerg_corruptor:
+	Valued:
+		Cost: 2250
+	Health:
+		HP: 83000
+	ChangesHealth@SelfHealing:
+		Step: 33
+zerg_devourer:
+	Valued:
+		Cost: 3000
+	Health:
+		HP: 174000
+	ChangesHealth@SelfHealing:
+		Step: 70
+zerg_dreadshroud:
+	Valued:
+		Cost: 1800
+	Health:
+		HP: 59000
+zerg_drone:
+	Valued:
+		Cost: 330
+zerg_extractor:
+	Valued:
+		Cost: 2000
+zerg_gorekraken:
+	Valued:
+		Cost: 2520
+zerg_goremaw:
+	Valued:
+		Cost: 1870
+	Health:
+		HP: 152000
+	ChangesHealth@SelfHealing:
+		Step: 61
+zerg_guardian:
+	Valued:
+		Cost: 3300
+	Health:
+		HP: 91000
+	ChangesHealth@SelfHealing:
+		Step: 36
+zerg_hatchery:
+	Valued:
+		Cost: 7500
+zerg_hydralisk:
+	Valued:
+		Cost: 750
+	Health:
+		HP: 47000
+	ChangesHealth@SelfHealing:
+		Step: 47
+zerg_overlord:
+	Valued:
+		Cost: 670
+zerg_overmind:
+	Valued:
+		Cost: 7500
+zerg_queen:
+	Valued:
+		Cost: 1800
+	Health:
+		HP: 87000
+	ChangesHealth@SelfHealing:
+		Step: 35
+zerg_shriek:
+	Valued:
+		Cost: 450
+	Health:
+		HP: 27000
+	ChangesHealth@SelfHealing:
+		Step: 27
+zerg_spithid:
+	Valued:
+		Cost: 350
+	Health:
+		HP: 26000
+	ChangesHealth@SelfHealing:
+		Step: 26
+zerg_sporemaw:
+	Valued:
+		Cost: 1190
+	Health:
+		HP: 27000
+	ChangesHealth@SelfHealing:
+		Step: 11
+zerg_sunkencolony_defense:
+	Valued:
+		Cost: 1340
+zerg_swarmling:
+	Valued:
+		Cost: 530
+	Health:
+		HP: 42000
+	ChangesHealth@SelfHealing:
+		Step: 42
+zerg_talon:
+	Valued:
+		Cost: 450
+	Health:
+		HP: 24000
+	ChangesHealth@SelfHealing:
+		Step: 24
+zerg_ultralisk:
+	Valued:
+		Cost: 2930
+	Health:
+		HP: 456000
+	ChangesHealth@SelfHealing:
+		Step: 182
+zerg_zergling:
+	Valued:
+		Cost: 270
+	Health:
+		HP: 10000
+	ChangesHealth@SelfHealing:
+		Step: 10
+td_gdi_apc:
+	Valued:
+		Cost: 1920
+td_gdi_assaultapc:
+	Valued:
+		Cost: 3960
+td_gdi_humveemkii:
+	Valued:
+		Cost: 960
+td_gdi_chinooktransport:
+	Valued:
+		Cost: 3960
+td_nod_buggymkii:
+	Valued:
+		Cost: 990
+td_nod_chinooktransport:
+	Valued:
+		Cost: 4750
+ra1_allies_apc:
+	Valued:
+		Cost: 1460
+ra1_soviets_hiptransport:
+	Valued:
+		Cost: 3510
+ra1_soviets_flaktruck:
+	Valued:
+		Cost: 1360
+ra1_soviets_btr80:
+	Valued:
+		Cost: 2350
+ra1_allies_chinooktransport:
+	Valued:
+		Cost: 4020
+ra1_allies_phasetransport:
+	Valued:
+		Cost: 2010
+forgotten_thumperbus:
+	Valued:
+		Cost: 6320
+futuretech_riptideacv:
+	Valued:
+		Cost: 2130
+tkm_battlebus:
+	Valued:
+		Cost: 1390
+ordos_laboratorycrawler:
+	Valued:
+		Cost: 6140
+ixian_rocket_raider:
+	Valued:
+		Cost: 1340
+cabal_artilleryspider_backup:
+	ChangesHealth@SelfHealing:
+		Step: 20
+cabal_avatar_backup:
+	ChangesHealth@SelfHealing:
+		Step: 400
+cabal_tarantula_backup:
+	ChangesHealth@SelfHealing:
+		Step: 44
+cabal_widow_backup:
+	ChangesHealth@SelfHealing:
+		Step: 48

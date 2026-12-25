@@ -247,8 +247,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/buildings.yaml#Valued.Cost",
-     "v": "1100"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1040"
     },
     "design": {
      "class_anchor": null,
@@ -314,8 +314,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "1000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "750"
     },
     "design": {
      "class_anchor": null,
@@ -452,8 +452,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/buildings.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1580"
     },
     "design": {
      "class_anchor": null,
@@ -613,8 +613,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "2000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1750"
     },
     "design": {
      "class_anchor": null,
@@ -668,8 +668,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "1500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1250"
     },
     "design": {
      "class_anchor": null,
@@ -778,8 +778,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/buildings.yaml#Valued.Cost",
-     "v": "1000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "880"
     },
     "design": {
      "class_anchor": null,
@@ -945,8 +945,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "3000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "4500"
     },
     "design": {
      "class_anchor": null,
@@ -1082,8 +1082,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/buildings.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1270"
     },
     "design": {
      "class_anchor": null,
@@ -1256,8 +1256,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "330"
     },
     "design": {
      "class_anchor": null,
@@ -1449,8 +1449,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/infantry.yaml#Valued.Cost",
-     "v": "150"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "220"
     },
     "design": {
      "class_anchor": null,
@@ -1460,8 +1460,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/infantry.yaml#Health.HP",
-     "v": "32000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "20000"
     },
     "name": "actor_harkonnen_lightinfantry.name",
     "prerequisites": [
@@ -1480,8 +1480,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "32"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "20"
     },
     "shield_condition": {
      "src": "inherited",
@@ -1616,8 +1616,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/infantry.yaml#Valued.Cost",
-     "v": "200"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "300"
     },
     "design": {
      "class_anchor": null,
@@ -1627,8 +1627,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/infantry.yaml#Health.HP",
-     "v": "40000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "24000"
     },
     "name": "actor_harkonnen_rockettrooper.name",
     "prerequisites": [
@@ -1653,8 +1653,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "6"
     },
     "shield_condition": {
      "src": "inherited",
@@ -1821,8 +1821,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/infantry.yaml#Valued.Cost",
-     "v": "500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "740"
     },
     "design": {
      "class_anchor": null,
@@ -1832,8 +1832,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/infantry.yaml#Health.HP",
-     "v": "120000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "108000"
     },
     "name": "actor_harkonnen_sardaukar.name",
     "prerequisites": [
@@ -1853,8 +1853,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "50"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "45"
     },
     "shield_condition": {
      "src": "inherited",
@@ -2274,8 +2274,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2250"
     },
     "design": {
      "class_anchor": null,
@@ -2285,8 +2285,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Health.HP",
-     "v": "150000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "63000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2304,8 +2304,8 @@
     ],
     "resolved_firepower_modifiers": [],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#ChangesHealth.Step",
-     "v": "60"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth.Step",
+     "v": "25"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2475,8 +2475,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Valued.Cost",
-     "v": "600"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "860"
     },
     "design": {
      "class_anchor": null,
@@ -2486,8 +2486,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Health.HP",
-     "v": "70000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "72000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2580,8 +2580,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Valued.Cost",
-     "v": "800"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "840"
     },
     "design": {
      "class_anchor": null,
@@ -2683,8 +2683,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Valued.Cost",
-     "v": "600"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "860"
     },
     "design": {
      "class_anchor": null,
@@ -2694,8 +2694,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Health.HP",
-     "v": "70000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "72000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2796,8 +2796,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Valued.Cost",
-     "v": "3000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "4500"
     },
     "design": {
      "class_anchor": null,
@@ -2807,8 +2807,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Health.HP",
-     "v": "550000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "261000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2827,13 +2827,13 @@
      "Starport"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "31250"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "14830"
     },
     "resolved_firepower_modifiers": [],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "250"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "119"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2898,8 +2898,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Valued.Cost",
-     "v": "700"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1050"
     },
     "design": {
      "class_anchor": null,
@@ -2909,8 +2909,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Health.HP",
-     "v": "70000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "9000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2936,8 +2936,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "1"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3000,8 +3000,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Valued.Cost",
-     "v": "900"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "600"
     },
     "design": {
      "class_anchor": null,
@@ -3011,8 +3011,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Health.HP",
-     "v": "45000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "76000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3039,8 +3039,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "17"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3179,8 +3179,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Valued.Cost",
-     "v": "750"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "760"
     },
     "design": {
      "class_anchor": null,
@@ -3190,8 +3190,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Health.HP",
-     "v": "50000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "55000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3219,8 +3219,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "11"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3258,8 +3258,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Valued.Cost",
-     "v": "600"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "870"
     },
     "design": {
      "class_anchor": null,
@@ -3363,8 +3363,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Valued.Cost",
-     "v": "750"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "760"
     },
     "design": {
      "class_anchor": "missile_vehicle",
@@ -3374,8 +3374,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/D2k/Harkonnen/yaml/vehicles.yaml#Health.HP",
-     "v": "50000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "55000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3402,8 +3402,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "11"
     },
     "shield_flat": {
      "src": "inherited",

@@ -16,6 +16,7 @@ import consolidate_named_family_profiles as cohort
 import extract_stats
 from owned_weapon_history import restore_chained_identity_fields
 from reviewed_weapon_history import OwnedCheckpointView, restore_owned_checkpoint_actor
+from unified_balance_view import WithoutUnifiedBalance
 
 FIXTURE = ROOT / 'tools/tests/fixtures/yak_owned_weapon_baseline_20260910_build2_l3.json'
 
@@ -31,7 +32,7 @@ class YakOwnershipTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.before = json.loads(FIXTURE.read_text(encoding='utf-8'))
-        cls.rules = Ruleset(ROOT)
+        cls.rules = WithoutUnifiedBalance(ROOT)
 
     def test_ten_owned_definitions_replace_four_shared_ids(self):
         names = [new for route in self.before['routes'].values() for new in route.values()]

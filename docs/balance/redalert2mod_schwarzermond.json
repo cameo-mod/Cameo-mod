@@ -577,8 +577,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/aircraft.yaml#Valued.Cost",
-     "v": "3200"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2130"
     },
     "design": {
      "category": "Aircraft",
@@ -589,8 +589,8 @@
      "unit_class": 0.75
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/aircraft.yaml#Health.HP",
-     "v": "250000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "347000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -614,8 +614,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "100"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "139"
     },
     "shield_flat": {
      "src": "inherited",
@@ -739,8 +739,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/aircraft.yaml#Valued.Cost",
-     "v": "4000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "6000"
     },
     "design": {
      "category": "Aircraft",
@@ -751,8 +751,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/aircraft.yaml#Health.HP",
-     "v": "375000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "287000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -777,8 +777,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "150"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "115"
     },
     "shield_flat": {
      "src": "inherited",
@@ -1637,8 +1637,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/buildings.yaml#Valued.Cost",
-     "v": "3000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "4500"
     },
     "design": {
      "class_anchor": null,
@@ -1704,8 +1704,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "1000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1500"
     },
     "design": {
      "class_anchor": null,
@@ -1860,8 +1860,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/buildings.yaml#Valued.Cost",
-     "v": "800"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1000"
     },
     "design": {
      "class_anchor": null,
@@ -2266,8 +2266,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "inherited",
-     "v": "3000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "4500"
     },
     "design": {
      "class_anchor": null,
@@ -2440,8 +2440,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/buildings.yaml#Valued.Cost",
-     "v": "1200"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1800"
     },
     "design": {
      "class_anchor": null,
@@ -2451,8 +2451,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/buildings.yaml#Health.HP",
-     "v": "160000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "156000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3198,8 +3198,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml#Valued.Cost",
-     "v": "350"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "260"
     },
     "design": {
      "category": "Infantry",
@@ -3210,8 +3210,8 @@
      "unit_class": 0.5
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml#Health.HP",
-     "v": "18000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "17000"
     },
     "name": "Lunar Rocket",
     "prerequisites": [
@@ -3230,8 +3230,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "18"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "17"
     },
     "shield_condition": {
      "src": "inherited",
@@ -3713,8 +3713,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml#Valued.Cost",
-     "v": "500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "530"
     },
     "design": {
      "category": "Infantry",
@@ -3730,8 +3730,8 @@
      "v": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml#Health.HP",
-     "v": "30000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "27000"
     },
     "name": "Lunar Soldier",
     "prerequisites": [
@@ -3762,8 +3762,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "30"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "27"
     },
     "shield_condition": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml#Shielded.RequiresCondition",
@@ -3989,8 +3989,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml#Valued.Cost",
-     "v": "500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "750"
     },
     "design": {
      "category": "Infantry",
@@ -5184,8 +5184,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml#Valued.Cost",
-     "v": "500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "690"
     },
     "design": {
      "category": "Infantry",
@@ -5196,8 +5196,8 @@
      "unit_class": 0.8
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml#Health.HP",
-     "v": "50000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "47000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5214,8 +5214,8 @@
      "RAInfantry"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml#Repairable.HpPerStep",
-     "v": "2500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "2350"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5226,8 +5226,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "50"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "47"
     },
     "shield_condition": {
      "src": "inherited",
@@ -5866,8 +5866,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml#Valued.Cost",
-     "v": "700"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1050"
     },
     "design": {
      "category": "Infantry",
@@ -5878,8 +5878,8 @@
      "unit_class": 0.8
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml#Health.HP",
-     "v": "64000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "52000"
     },
     "name": "Übermensch",
     "prerequisites": [
@@ -5900,8 +5900,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "64"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "52"
     },
     "shield_condition": {
      "src": "inherited",
@@ -6541,8 +6541,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1700"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1250"
     },
     "design": {
      "category": "Vehicles",
@@ -6553,8 +6553,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Health.HP",
-     "v": "400000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "430000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6571,8 +6571,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "20000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "21500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6583,8 +6583,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "160"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "172"
     },
     "shield_flat": {
      "src": "inherited",
@@ -7134,8 +7134,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Valued.Cost",
-     "v": "3500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "2330"
     },
     "design": {
      "category": "Vehicles",
@@ -7146,8 +7146,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Health.HP",
-     "v": "240000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "452000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7165,8 +7165,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "12000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "22600"
     },
     "resolved_firepower_modifiers": [
      {
@@ -7177,8 +7177,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "96"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "181"
     },
     "shield_flat": {
      "src": "inherited",
@@ -8209,8 +8209,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Valued.Cost",
-     "v": "600"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "900"
     },
     "design": {
      "category": "Vehicles",
@@ -8221,8 +8221,8 @@
      "unit_class": 0.5
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Health.HP",
-     "v": "62500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "35000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8238,8 +8238,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "3125"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "1750"
     },
     "resolved_firepower_modifiers": [
      {
@@ -8250,8 +8250,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "25"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "14"
     },
     "shield_flat": {
      "src": "inherited",
@@ -8408,8 +8408,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Valued.Cost",
-     "v": "650"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "860"
     },
     "design": {
      "category": "Tanks",
@@ -8420,8 +8420,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Health.HP",
-     "v": "90000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "91000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8437,8 +8437,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "4500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "4550"
     },
     "resolved_firepower_modifiers": [
      {
@@ -8705,8 +8705,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Valued.Cost",
-     "v": "950"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "1260"
     },
     "design": {
      "category": "Vehicles",
@@ -8717,8 +8717,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Health.HP",
-     "v": "160000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "163000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8735,8 +8735,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "8000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "8150"
     },
     "resolved_firepower_modifiers": [
      {
@@ -8747,8 +8747,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "64"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "65"
     },
     "shield_flat": {
      "src": "inherited",
@@ -9154,8 +9154,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Valued.Cost",
-     "v": "4500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
+     "v": "3000"
     },
     "design": {
      "category": "Tanks",
@@ -9166,8 +9166,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Health.HP",
-     "v": "450000"
+     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "v": "556000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -9183,8 +9183,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#Repairable.HpPerStep",
-     "v": "22500"
+     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "v": "27800"
     },
     "resolved_firepower_modifiers": [
      {
@@ -9195,8 +9195,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "180"
+     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "222"
     },
     "shield_flat": {
      "src": "inherited",
