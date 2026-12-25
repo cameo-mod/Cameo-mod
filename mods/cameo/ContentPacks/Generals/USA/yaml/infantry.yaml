@@ -51,7 +51,7 @@ usa_ranger:
 	AcceptsDeliveredExperience:
 		ValidTypes: infantry
 	Voiced:
-		VoiceSet: USARangerVoice
+		VoiceSet: USARangerVoice_gen
 	RenderSprites:
 		PlayerPalette: generals
 	GainsExperience:
@@ -123,7 +123,7 @@ usa_missiledefender:
 			primary: shoot
 			secondary: shoot
 	Voiced:
-		VoiceSet: MissileDefenderVoice
+		VoiceSet: MissileDefenderVoice_gen
 	GainsExperience:
 		LevelUpNotification: LevelUpRA2
 	RenderSprites:
@@ -197,7 +197,7 @@ usa_pathfinder:
 	AcceptsDeliveredExperience:
 		ValidTypes: infantry
 	Voiced:
-		VoiceSet: USAPathfinderVoice
+		VoiceSet: USAPathfinderVoice_gen
 	RenderSprites:
 		PlayerPalette: generals
 	Cloak:
@@ -282,7 +282,7 @@ usa_colonelburton:
 		IdleSequences: idle1,idle2,idle3, idle4   # wire-infantry-variants
 	AnnounceOnKill:
 	Voiced:
-		VoiceSet: USABurtonVoice
+		VoiceSet: USABurtonVoice_gen
 	Inherits@EXT: ^ExternalConditions
 	-Health:
 	WithInfantryBody@PARACHUTE:		# wire-parachute-body
@@ -394,7 +394,7 @@ usa_pilot:
 	-Wanders:
 	-ScaredyCat:
 	Voiced:
-		VoiceSet: USAPilotVoice
+		VoiceSet: USAPilotVoice_gen
 	RenderSprites:
 		PlayerPalette: generals
 		Image: usa_pilot
@@ -476,7 +476,7 @@ usa_biohazardtech:
 		Weapon: usa_stryker
 	-Armament@GRENADE:
 	Voiced:
-		VoiceSet: USARangerVoice
+		VoiceSet: USARangerVoice_gen
 	-TakeCover:
 	WithShadow:
 		Offset: 0, 96, 0

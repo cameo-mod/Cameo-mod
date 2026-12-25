@@ -181,8 +181,8 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(classesEnd, Is.GreaterThan(classesStart));
 			var neutral = System.Text.RegularExpressions.Regex.Matches(rows[classesStart..classesEnd], @"\n  \w+: neutral\b").Count;
 			Assert.That(neutral, Is.GreaterThan(0));
-			Assert.That(neutral, Is.EqualTo(86), "stack neutral class count");
-			Assert.That(System.Text.RegularExpressions.Regex.Matches(rows[classesStart..classesEnd], @"\n  \w+: restraint\b").Count, Is.EqualTo(155));
+			Assert.That(neutral, Is.EqualTo(87), "stack neutral class count");
+			Assert.That(System.Text.RegularExpressions.Regex.Matches(rows[classesStart..classesEnd], @"\n  \w+: restraint\b").Count, Is.EqualTo(157));
 			Assert.That(System.Text.RegularExpressions.Regex.Matches(rows[classesStart..classesEnd], @"\n  \w+: capability\b").Count, Is.EqualTo(144));
 			Assert.That(rows[classesStart..classesEnd], Does.Contain("  issuer_join_01: neutral").And.Contain("  site_release_receipt_01: neutral").And.Contain("  queue_reason_matrix_01: neutral"), "the three stack additions remain neutral");
 		}

@@ -300,6 +300,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			"a maximum or a minimum) and tests the pressure distance with PressureZone. Same profile, less work. Off = the old sort and square-root scan.")]
 		public readonly bool FastEnemyProfile = false;
 
+		[Desc("MASTERAI-COST-02 (row masterai_cost_02, neutral): the snapshot rebuild runs over up to three bot visits (own figures; enemy pass, threats and urgency; decision and publish) instead of one.",
+			"Same code and order; the snapshot is published at most SplitRebuildMaxDelayTicks later than in one piece. False = one visit, as before.")]
+		public readonly bool SplitRebuild = false;
+
+		[Desc("MASTERAI-COST-02: the most ticks the split may delay a publish. With a long visit interval the rebuild is cut in two or not at all.")]
+		public readonly int SplitRebuildMaxDelayTicks = 25;
+
 		[Desc("BOT-WORLD-MODEL-01 step 4 DEV check (compiled into DEV logging builds only): each rebuild compares the team list with the old list, per enemy, and logs a TEAM-VISIBLE MISMATCH line on a difference. Costs the old scan.")]
 		public readonly bool VerifyTeamVisibleSituationScan = false;
 
@@ -1584,14 +1591,32 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				CheckEmergency(tick);
 			}
 			SpanEnd("span_emergency_us");
-			if (!BotPeriod.CarryDue(ref nextSnapshotTick, tick, Info.SnapshotInterval))
+
+			// MASTERAI-COST-02: a rebuild under way takes its next part in this visit; no new one starts before it has published.
+			// One older than the allowed delay (module off and on again, slower visits) is dropped and taken again in one visit.
+			var redo = false;
+			if (rebuildParts != null)
+			{
+				if (!RebuildExpired(tick, rebuildStartTick, Info.SplitRebuildMaxDelayTicks))
+				{
+					StepRebuild();
+					return;
+				}
+
+				DropRebuild();
+				redo = true;
+			}
+
+			if (!BotPeriod.CarryDue(ref nextSnapshotTick, tick, Info.SnapshotInterval) && !redo)
 				return;
 
-			Rebuild(tick, bot);
+			Rebuild(tick, bot, redo ? 1 : RebuildVisits(Info.SplitRebuild, Info.SplitRebuildMaxDelayTicks, BotVisitClock.Of(bot).Elapsed));
 		}
 
 		IBotTeamObservation teamObservation;
 		bool teamObservationLooked;
+		IEnumerator<bool> rebuildParts; // MASTERAI-COST-02: the rebuild under way, null between rebuilds
+		int rebuildStartTick;
 
 		// BOT-WORLD-MODEL-01 step 4: the enemies this bot views, per owner, from the team's one scan (actor-id order kept). Null = the old per-owner lists.
 		Dictionary<OpenRA.Player, List<Actor>> TeamVisibleByOwner()
@@ -1659,7 +1684,53 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		//             UseCoalitionTargetBias is off in yaml.
 		//   omniscient reads: the actor scan at the top is the manifested site;
 		//             fogged mode routes enemy intel through fogMemory instead.
-		void Rebuild(int tick, IBot bot)
+		void Rebuild(int tick, IBot bot, int visits)
+		{
+			rebuildStartTick = tick;
+			rebuildParts = RebuildParts(tick, bot, visits);
+			StepRebuild();
+		}
+
+		void StepRebuild()
+		{
+			if (rebuildParts.MoveNext())
+				return;
+
+			rebuildParts.Dispose();
+			rebuildParts = null;
+		}
+
+		// MASTERAI-COST-02: a rebuild under way is not resumed and nothing of it is published; no actor stays referenced.
+		void DropRebuild()
+		{
+			if (rebuildParts == null)
+				return;
+
+			rebuildParts.Dispose();
+			rebuildParts = null;
+			actorBuckets.Release();
+		}
+
+		protected override void TraitDisabled(Actor self)
+		{
+			DropRebuild();
+		}
+
+		// MASTERAI-COST-02 (pure): a rebuild is too old to be resumed.
+		internal static bool RebuildExpired(int tick, int startTick, int maxDelayTicks) => tick - startTick > maxDelayTicks;
+
+		// MASTERAI-COST-02 (pure): how many visits a rebuild may take; the publish is (visits - 1) * visitTicks late.
+		internal static int RebuildVisits(bool split, int maxDelayTicks, int visitTicks) =>
+			split ? Math.Clamp(1 + maxDelayTicks / Math.Max(1, visitTicks), 1, 3) : 1;
+
+		// MASTERAI-COST-02: after a cut, no actor that died, left the world or changed hands may be read.
+		Actor[] DropGone(Actor[] ownBuildings)
+		{
+			actorBuckets.DropGone();
+			return ownBuildings.Where(a => !a.IsDead && a.IsInWorld && a.Owner == player).ToArray();
+		}
+
+		IEnumerator<bool> RebuildParts(int tick, IBot bot, int visits)
 		{
 			// ALLOC-GC-01 batch 1: the same live list and owner lists, refilled in place (same order); released at the end of this method.
 			if (Info.ArmyBusyFact01 && Info.UseFoggedObservation && player.Shroud != null && !ablateArmyBusy.Off(player, AblationIds.ArmyBusyFact))
@@ -1702,6 +1773,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var ownHarvesters = ownActors.Count(a => a.Info.HasTraitInfo<HarvesterInfo>());
 			var ownRefineries = ownBuildings.Count(b => b.Info.HasTraitInfo<RefineryInfo>());
 			SpanEnd("span_own_us");
+
+			// MASTERAI-COST-02, first cut: the own figures are taken. The enemy pass takes the tick of its own visit (the team memory and roll-ups answer for this tick only).
+			if (visits >= 3)
+			{
+				yield return true;
+				tick = player.World.WorldTick;
+				ownBuildings = DropGone(ownBuildings);
+			}
+
 			var enemies = player.World.Players.Where(IsEligible)
 				.Where(p => p != player && player.RelationshipWith(p) == PlayerRelationship.Enemy)
 				.ToArray();
@@ -1734,8 +1814,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 
 			var profiles = new Dictionary<OpenRA.Player, EnemyProfile>();
+			SpanEnd("span_en_setup_us");
 			var frozenSnapshot = fogged ? fogMemory.SnapshotFrozen(enemies) : null;
 			var teamVisible = fogged ? TeamVisibleByOwner() : null;
+			SpanEnd("span_en_teamvis_us");
 
 			// BOT_ARMY_ESTIMATE E0 (shadow): the bot's own production figures, once per rebuild; nothing runs with EnemyEstimate off.
 			var estimateOwn = fogged && fogMemory.EstimateOn ? BuildEstimateOwn(tick, ownBuildings, ownHarvesters, ownRefineries) : default;
@@ -1769,8 +1851,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					}
 
 					var visibleHarvesters = fogMemory.Observe(enemy, observed, tick, frozenSnapshot);
+					SpanEnd(enemy == enemies[0] ? "span_en_pass_us" : "span_en_observe_us"); // the first enemy takes the team memory pass
 					if (fogMemory.EstimateOn)
 						fogMemory.AdvanceEstimate(enemy, tick, estimateOwn);
+					SpanEnd("span_en_estimate_us");
 #if CAMEO_DEV_LOGGING
 					var profileCost = OpenRA.Mods.CA.Traits.SmartCost.Span("enemy_profile");
 #endif
@@ -1779,10 +1863,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					profileCost.Dispose();
 #endif
 					profile.HarvesterCount = visibleHarvesters;
+					SpanEnd("span_en_profile_us");
 					// BWM step 5 slice 2: the team's one roll-up (a shallow copy: the bot stamps its failed sieges on copies of the regions it changes).
 					var teamRegions = fogMemory.TeamRegions(enemy, regions, tick);
 					sharedRegions = teamRegions != null;
 					regions.SetRegions(enemy, sharedRegions ? (RegionMemory.Region[])teamRegions.Clone() : BuildRegions(regions, fogMemory.Remembered(enemy)));
+					SpanEnd("span_en_regions_us");
 #if CAMEO_DEV_LOGGING
 					if (sharedRegions && Info.VerifyTeamMemory)
 						VerifyTeamRegions(enemy, regions, teamRegions);
@@ -1848,6 +1934,15 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					Info.PressuredArmyRatio)
 				: StalemateUrgency(tick, enemies, actorsByOwner, ownBuildings, fogged, profiles, enemyArmy, ownArmy);
 			currentUrgency = urgency;
+			SpanEnd("span_urgency_us");
+
+			// MASTERAI-COST-02, second cut: the threats and the urgency, which read what this enemy pass saw (LastSeenTick == tick), are done. The publish keeps the tick of the enemy pass.
+			if (visits >= 2)
+			{
+				yield return true;
+				ownBuildings = DropGone(ownBuildings);
+			}
+
 			if (urgency != BotUrgency.Emergency)
 				emergencyPersonalityHandled = false;
 
@@ -2082,8 +2177,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// Fog-honest scalars only — the fresh loss/kill windows are the samples
 			// accrued since the previous snapshot (prevSnapshotTick still points at it).
 			director.Observe(tick, ownArmy, attacksDelta,
-				killSamples.Where(s => s.Tick > prevSnapshotTick).Sum(s => s.Delta),
-				lossSamples.Where(s => s.Tick > prevSnapshotTick).Sum(s => s.Delta), Info);
+				killSamples.Where(s => s.Tick > prevSnapshotTick && s.Tick <= tick).Sum(s => s.Delta),
+				lossSamples.Where(s => s.Tick > prevSnapshotTick && s.Tick <= tick).Sum(s => s.Delta), Info);
 
 			// TC-1 (AI_ARCHITECTURE §12.17): publish this bot's broadcast to the team
 			// blackboard at the same snapshot cadence — the scalars this pass already

@@ -29,21 +29,9 @@ china_mig:
 		LocalYaw: -40, 24
 		PauseOnCondition: !ammo
 		RequiresCondition: !flameupgrade
-	Armament@2:
-		Weapon: Hellfire
-		LocalOffset: 0,1088,0, 0,-1088,0
-		LocalYaw: -40, 24
-		PauseOnCondition: !ammo
-		RequiresCondition: !flameupgrade
 	Armament@1b:
 		Weapon: china_migweaponblue
 		LocalOffset: 0,-1088,0, 0,1088,0
-		LocalYaw: -40, 24
-		PauseOnCondition: !ammo
-		RequiresCondition: flameupgrade
-	Armament@2b:
-		Weapon: Hellfire
-		LocalOffset: 0,1088,0, 0,-1088,0
 		LocalYaw: -40, 24
 		PauseOnCondition: !ammo
 		RequiresCondition: flameupgrade
@@ -187,7 +175,7 @@ china_tacticalnukemig:
 		Type: CenterPosition
 		RequiresCondition: enable-smoke
 	Voiced:
-		VoiceSet: CHMiGVoice
+		VoiceSet: CHMiGVoice_gen
 	GrantConditionOnPrerequisite@china_upgrade_migarmor:
 		Condition: china_upgrade_migarmor
 		Prerequisites: china_upgrade_migarmor
@@ -464,6 +452,7 @@ china_leanghelix:
 
 china_aurora:
 	Inherits: usa_aurora
+	-ReplacedInQueue:
 	Buildable:
 		Queue: Aircraft, RAAircraft
 		BuildPaletteOrder: 60
@@ -955,10 +944,6 @@ china_leanghelix:
 	Armament@GATTLING:
 		Weapon: china_gattlingturret_helixminigunweapon
 
-china_mig:
-	-Armament@2:
-	-Armament@2b:
-
 china_helix:
 	FireWarheadsOnDeath:
 		EmptyWeapon: generals_heliexplode_gendeath0
@@ -1301,8 +1286,6 @@ china_leanghelix:  # stock ChinookArmor
 china_mig:  # stock AirplaneArmor
 	Armor@gen:
 		Type: GenAirplaneArmor_Light
-
-china_mig:
 
 china_tacticalnukemig:
 	ActorLostNotification:

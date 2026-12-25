@@ -243,6 +243,8 @@ usa_firebase_e3:
 		PlayerPalette: generals
 
 usa_patriotdefensesystem:	# the Generals-lobby Patriot Battery at retail numbers (AmericaPatriotBattery FactionBuilding.ini 28472, AirF_ 16206)
+	ReplacedInQueue:
+		Actors: usa_lazrpatriotdefensesystem, usa_emppatriot
 	Inherits: a77base_patriotdefensesystem
 	Valued:
 		Cost: 1000

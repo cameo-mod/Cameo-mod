@@ -311,7 +311,7 @@ usa_supplycenter:
 	Targetable@Steal:
 		TargetTypes: ThiefInfiltrate, SpyInfiltrate
 	Voiced:
-		VoiceSet: PRCSupplyVoice
+		VoiceSet: PRCSupplyVoice_gen
 	RenderSprites:
 		PlayerPalette: generals
 		Image: usa_supplycenter

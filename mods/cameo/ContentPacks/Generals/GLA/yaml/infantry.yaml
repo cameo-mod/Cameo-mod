@@ -47,7 +47,7 @@ gla_stingersite_soldier:
 	WithInfantryBody:
 		DefaultAttackSequence: shoot
 	Voiced:
-		VoiceSet: RPGTrooperVoice
+		VoiceSet: RPGTrooperVoice_gen
 	-MapEditorData:
 	-ActorLostNotification:
 	WithDeathAnimation:
@@ -132,7 +132,7 @@ gla_angrymob:
 		PlayerPalette: generals
 		Image: gla_angrymob
 	Voiced:
-		VoiceSet: AngryMobVoice
+		VoiceSet: AngryMobVoice_gen
 
 gla_angrymobgunman_slave:
 	Inherits: ^DefaultAngryMob
@@ -269,7 +269,7 @@ gla_rebel:
 	AcceptsDeliveredExperience:
 		ValidTypes: infantry
 	Voiced:
-		VoiceSet: RebelVoice
+		VoiceSet: RebelVoice_gen
 	RenderSprites:
 		PlayerPalette: generals
 	GrantConditionOnPrerequisite@trap:
@@ -343,7 +343,7 @@ gla_toxinrebel:
 	Targetable@Immune:
 		TargetTypes: ToxinImmune
 	Voiced:
-		VoiceSet: ToxinRebelVoice
+		VoiceSet: ToxinRebelVoice_gen
 	WithParachute:
 		# parachute palette
 		Palette: raplayer_generals_drop
@@ -416,7 +416,7 @@ gla_jarmenkell:
 	AcceptsDeliveredExperience:
 		ValidTypes: infantry
 	Voiced:
-		VoiceSet: GLJarmenVoice
+		VoiceSet: GLJarmenVoice_gen
 	RenderSprites:
 		PlayerPalette: generals
 	Cloak:
@@ -481,7 +481,7 @@ gla_rpgtrooper:
 		Weapon: gla_trooperrpgmissilegtoxin
 		RequiresCondition: gla_toxingeneral
 	Voiced:
-		VoiceSet: RPGTrooperVoice
+		VoiceSet: RPGTrooperVoice_gen
 	GrantConditionOnPrerequisite@gla_toxingeneral:
 		Condition: gla_toxingeneral
 		Prerequisites: gla_toxingeneral
@@ -541,7 +541,7 @@ gla_terrorist:
 		Queue: Infantry, RAInfantry
 		Description: actor_gla_terrorist.description
 	Voiced:
-		VoiceSet: GLATerroristVoice
+		VoiceSet: GLATerroristVoice_gen
 	GrantConditionOnPrerequisite@gla_demolitiongeneral:
 		Condition: gla_demolitiongeneral
 		Prerequisites: gla_demolitiongeneral
@@ -630,7 +630,7 @@ gla_saboteur:
 	AttackMove:
 		Voice: Move
 	Voiced:
-		VoiceSet: GLSaboteurVoice
+		VoiceSet: GLSaboteurVoice_gen
 	RenderSprites:
 		PlayerPalette: generals
 	WithParachute:
@@ -701,7 +701,7 @@ gla_hijacker:
 		Condition: gla_stealthgeneral
 		Prerequisites: gla_stealthgeneral
 	Voiced:
-		VoiceSet: GLHijackerVoice
+		VoiceSet: GLHijackerVoice_gen
 	RenderSprites:
 		PlayerPalette: generals
 	WithParachute:
@@ -743,7 +743,7 @@ gla_worker:
 	AcceptsDeliveredExperience:
 		ValidTypes: infantry
 	Voiced:
-		VoiceSet: WorkerVoice
+		VoiceSet: WorkerVoice_gen
 	Harvester:
 		BaleLoadDelay: 8
 		BaleUnloadAmount: 2
@@ -770,6 +770,7 @@ gla_worker:
 	AutoTarget:
 		ScanRadius: 7
 		InitialStance: AttackAnything
+		DynamicWeaponPriority: true
 	AutoTargetPriority@DEFAULT:
 		ValidTargets: Structure
 	AttackFrontal:
@@ -1177,6 +1178,7 @@ gla_terrorist:
 		Voice: Attack
 	AutoTarget:
 		AttackAnythingCondition: stance-attackanything
+		DynamicWeaponPriority: true
 	Armament@PRIMARY:
 		Weapon: SuicideBomberTargeting
 	GrantConditionOnAttack@suicide:

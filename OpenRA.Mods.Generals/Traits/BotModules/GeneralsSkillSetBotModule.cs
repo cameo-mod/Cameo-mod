@@ -205,6 +205,9 @@ namespace OpenRA.Mods.Generals.Traits
 			public CPos Cell;
 			public int Tick;
 			public bool Building;
+
+			/// <summary>Whether it showed the Infantry target type when it was viewed. Noted then, never read from the actor later.</summary>
+			public bool Infantry;
 		}
 
 		readonly World world;
@@ -239,7 +242,8 @@ namespace OpenRA.Mods.Generals.Traits
 					Actor = a,
 					Cell = world.Map.CellContaining(a.CenterPosition),
 					Tick = now,
-					Building = a.Info.HasTraitInfo<BuildingInfo>()
+					Building = a.Info.HasTraitInfo<BuildingInfo>(),
+					Infantry = a.GetEnabledTargetTypes().Contains("Infantry")
 				};
 				types.Add(a.Info);
 			}
@@ -278,6 +282,33 @@ namespace OpenRA.Mods.Generals.Traits
 		{
 			return !viewedNow && (building ? spotVisible : age > UnitMemory);
 		}
+
+		/// <summary>The enemy infantry among the given sightings within the cells of home, from what was noted when each was viewed:
+		/// its cell and its target type then. The actor itself is not asked, so a move or a death out of view changes nothing.</summary>
+		public static int InfantryNear(IEnumerable<Sighting> viewed, CPos home, int cells)
+		{
+			return viewed.Count(s => s.Infantry && (s.Cell - home).LengthSquared <= cells * cells);
+		}
+
+		/// <summary>Whether an enemy's public faction (the one the lobby shows; Random stays unknown) is of the side, usa_side and so on.</summary>
+		public static bool PublicSide(string publicFaction, string sideName, ISet<string> packFactions)
+		{
+			var cut = sideName.IndexOf('_');
+			return publicFaction != null && cut > 0 && (packFactions.Count == 0 || packFactions.Contains(publicFaction))
+				&& publicFaction.StartsWith(sideName[..cut], System.StringComparison.Ordinal);
+		}
+
+		/// <summary>One cell of the remembered resources: with sight the live value replaces the memory (0 clears it), without sight the memory stays.</summary>
+		public static void RememberOre(Dictionary<CPos, int> memory, CPos cell, bool sight, int liveValue)
+		{
+			if (!sight)
+				return;
+
+			if (liveValue > 0)
+				memory[cell] = liveValue;
+			else
+				memory.Remove(cell);
+		}
 	}
 
 	public class GeneralsSkillSetBotModule : ConditionalTrait<GeneralsSkillSetBotModuleInfo>, IBotTick, IResolveOrder, ISync
@@ -315,6 +346,16 @@ namespace OpenRA.Mods.Generals.Traits
 
 		[VerifySync]
 		int giftMark;
+
+		// Synced, changed only in ResolveOrder: the actor ids of the supply buildings already paid for. giftMark is their running hash.
+		readonly HashSet<uint> giftPaid = new();
+
+		// Host only (bots tick on the host): expansions whose supply building was started and not yet seen standing (the tick of each),
+		// the supply buildings already looked at, and the resource value last seen in each cell.
+		readonly List<int> giftsOwed = new();
+		readonly HashSet<uint> supplySeen = new();
+		readonly Dictionary<CPos, int> oreSeen = new();
+		bool oreSeeded;
 		readonly Dictionary<string, List<List<Term>>> firstSupplyIf;
 		Field defenseField;
 		CPos? defenseToward;
@@ -486,7 +527,7 @@ namespace OpenRA.Mods.Generals.Traits
 
 					row.Done = true;
 					busy.Add(queue);
-					if (Info.Debug)
+					if (DevLog)
 						Log.Write("debug", $"GeneralsUpgrade: tick {world.WorldTick} {player.PlayerName} buys {row.Item} x{row.Count} row {row.Key} clause {ci + 1}: {string.Join(", ", values)}");
 
 					bot.QueueOrder(Order.StartProduction(queue.Actor, row.Item, row.Count));
@@ -495,9 +536,17 @@ namespace OpenRA.Mods.Generals.Traits
 			}
 		}
 
+		// Decision lines go to debug.log in DEV builds only (CameoDevLogging defines CAMEO_DEV_LOGGING). A public build stays silent,
+		// whatever Debug says in the yaml.
+#if CAMEO_DEV_LOGGING
+		bool DevLog => Info.Debug;
+#else
+		static bool DevLog => false;
+#endif
+
 		void Say(string text)
 		{
-			if (Info.Debug)
+			if (DevLog)
 				Log.Write("debug", $"GeneralsExpand: tick {world.WorldTick} {player.PlayerName} {text}");
 		}
 
@@ -512,31 +561,59 @@ namespace OpenRA.Mods.Generals.Traits
 		void IResolveOrder.ResolveOrder(Actor self, Order order)
 		{
 			// The cash of PLAYER_GIVE_MONEY, as an order so every client gives it (bots tick on the host only). The amount is read from the rules
-			// here, not from the order, and paid once per expansion: the next gift needs a supply line building newer than those at the last one.
+			// here, not from the order. The order names one supply building by its actor id (ExtraData); every client checks that building in
+			// the synced world and pays once for it. Everything read and written here is synced state, so all clients agree.
 			if (order.OrderString != CashOrder || order.Player != self.Owner || !self.Owner.IsBot || IsTraitDisabled || techTree == null)
 				return;
 
 			var current = Info.Sides.FirstOrDefault(s => techTree.HasPrerequisites(new[] { s }));
-			var highest = (int)world.ActorsHavingTrait<Building>()
-				.Where(a => a.Owner == self.Owner && !a.IsDead && a.IsInWorld && Info.SupplyLineTypes.Contains(a.Info.Name))
-				.Select(a => a.ActorID).DefaultIfEmpty(0U).Max();
-			var amount = Gift(Info.ExpandCash, current, giftsGiven, giftMark, highest);
+			var built = world.GetActorById(order.ExtraData);
+			var earns = built != null && GiftBuilding(!built.IsDead && built.IsInWorld, built.Owner == self.Owner, built.Generation,
+				Info.ExpandSupplyTypes.Contains(built.Info.Name));
+			var others = world.ActorsHavingTrait<Building>()
+				.Count(a => a != built && a.Owner == self.Owner && !a.IsDead && a.IsInWorld && Info.ExpandSupplyTypes.Contains(a.Info.Name));
+			var amount = Gift(Info.ExpandCash, current, earns, giftPaid.Contains(order.ExtraData), others);
 			if (amount <= 0)
 				return;
 
+			giftPaid.Add(order.ExtraData);
 			giftsGiven++;
-			giftMark = highest;
+			giftMark = unchecked(giftMark * 31 + (int)order.ExtraData);
 			playerResources?.GiveCash(amount);
 		}
 
-		/// <summary>The cash one expansion order pays: the side's ExpandCash, or nothing while no supply line building is newer than at the last gift.</summary>
-		public static int Gift(Dictionary<string, int> expandCash, string side, int given, int mark, int highest)
+		/// <summary>Whether a building can earn the expansion cash: it stands, the asking player owns it and has owned it since it was placed
+		/// (an actor's generation rises with every change of owner, so a captured building is out), and it is one of ExpandSupplyTypes.</summary>
+		public static bool GiftBuilding(bool standing, bool ownedByAsker, int generation, bool expandSupplyType)
 		{
-			if (side == null || (given > 0 && highest <= mark))
+			return standing && ownedByAsker && generation == 0 && expandSupplyType;
+		}
+
+		/// <summary>The cash one order pays: the side's ExpandCash for a building that earns it and was not paid before, while the player has
+		/// another supply building standing. The first supply building is no expansion, so it pays nothing.</summary>
+		public static int Gift(Dictionary<string, int> expandCash, string side, bool earns, bool paid, int otherSupply)
+		{
+			if (side == null || !earns || paid || otherSupply < 1)
 				return 0;
 
 			var cut = side.IndexOf('_');
 			return cut > 0 && expandCash.TryGetValue(side[..cut], out var amount) ? amount : 0;
+		}
+
+		/// <summary>Host side of the cash: one order for each supply building first seen standing while an expansion's cash is owed.
+		/// A building seen while nothing is owed, or a captured one, is noted and never asked for.</summary>
+		void AskGifts(IBot bot, List<Actor> mine, int now)
+		{
+			giftsOwed.RemoveAll(t => now - t > Info.DefenseWait);
+			foreach (var a in mine.Where(a => Info.ExpandSupplyTypes.Contains(a.Info.Name)).OrderBy(a => a.ActorID))
+			{
+				if (!supplySeen.Add(a.ActorID) || giftsOwed.Count == 0 || a.Generation != 0)
+					continue;
+
+				giftsOwed.RemoveAt(0);
+				bot.QueueOrder(new Order(CashOrder, playerActor, false) { ExtraData = a.ActorID });
+				Say($"asks the expansion cash for {a.Info.Name} id {a.ActorID}");
+			}
 		}
 
 		bool Queued(IEnumerable<string> names)
@@ -551,6 +628,14 @@ namespace OpenRA.Mods.Generals.Traits
 			bought = null;
 			foreach (var name in candidates)
 			{
+				// One order per building: an item that a queue of this bot already holds was ordered by another module (the base builder) or
+				// by an earlier pass, so this module does not start a second one.
+				if (!IsUnit(name) && Queued(new[] { name }))
+				{
+					Say($"skips {name}: already in a queue of this bot");
+					return false;
+				}
+
 				var queue = world.ActorsWithTrait<ProductionQueue>()
 					.Where(a => a.Actor.Owner == player && a.Trait.Enabled && a.Trait.BuildableItems().Any(i => i.Name == name))
 					.Select(a => a.Trait)
@@ -571,19 +656,32 @@ namespace OpenRA.Mods.Generals.Traits
 			return false;
 		}
 
-		List<Field> ScanFields()
+		/// <summary>Refreshes the remembered resources with what this bot views now. The first pass also takes the cells the game started
+		/// explored for it (a human sees those from the start); a cell never seen holds nothing the bot knows of.</summary>
+		void LookAtOre()
 		{
-			var values = playerResources.Info.ResourceValues;
-			var cells = new Dictionary<CPos, int>();
-			foreach (var c in world.Map.AllCells)
+			if (resourceLayer != null && playerResources != null)
 			{
-				var r = resourceLayer.GetResource(c);
-				if (r.Type == null || r.Density == 0 || !values.TryGetValue(r.Type, out var v))
-					continue;
+				var values = playerResources.Info.ResourceValues;
+				var shroud = player.Shroud;
+				foreach (var c in world.Map.AllCells)
+				{
+					var sight = shroud.IsVisible(c) || (!oreSeeded && shroud.IsExplored(c));
+					if (!sight)
+						continue;
 
-				cells[c] = r.Density * v;
+					var r = resourceLayer.GetResource(c);
+					GeneralsSightings.RememberOre(oreSeen, c, true, r.Type != null && values.TryGetValue(r.Type, out var v) ? r.Density * v : 0);
+				}
 			}
 
+			oreSeeded = true;
+		}
+
+		List<Field> ScanFields()
+		{
+			LookAtOre();
+			var cells = oreSeen;
 			var seen = new HashSet<CPos>();
 			var fields = new List<Field>();
 			foreach (var start in cells.Keys)
@@ -727,10 +825,10 @@ namespace OpenRA.Mods.Generals.Traits
 						values.Add($"has {string.Join("+", t.Names)} {ok}");
 						break;
 					case "enemyhas":
-						ok = t.Names.Any(x => x.EndsWith("_side", System.StringComparison.Ordinal)
-							? world.Players.Any(p => !p.NonCombatant && p.RelationshipWith(player) == PlayerRelationship.Enemy
-								&& p.PlayerActor.TraitOrDefault<TechTree>() is TechTree tt && tt.HasPrerequisites(new[] { x }))
-							: sightings.Knows(x));
+						ok = t.Names.Any(x => (x.EndsWith("_side", System.StringComparison.Ordinal)
+							&& world.Players.Any(p => !p.NonCombatant && p.RelationshipWith(player) == PlayerRelationship.Enemy
+								&& GeneralsSightings.PublicSide(p.DisplayFaction?.InternalName, x, Info.Factions)))
+							|| sightings.Knows(x));
 						values.Add($"enemyhas {string.Join("+", t.Names)} {ok}");
 						break;
 					case "enemyinfantry":
@@ -768,10 +866,7 @@ namespace OpenRA.Mods.Generals.Traits
 
 			var mine = world.ActorsHavingTrait<Building>().Where(a => a.Owner == player && !a.IsDead && a.IsInWorld).ToList();
 			var home = BaseCenter(mine);
-			var middle = home == null ? WPos.Zero : world.Map.CenterOfCell(home.Value);
-			var within = WDist.FromCells(cells).LengthSquared;
-			n = home == null ? 0 : sightings.Recent(0).Count(s => !s.Actor.IsDead && s.Actor.IsInWorld && !s.Info.HasTraitInfo<HarvesterInfo>()
-				&& s.Actor.GetEnabledTargetTypes().Contains("Infantry") && (s.Actor.CenterPosition - middle).HorizontalLengthSquared <= within);
+			n = home == null ? 0 : GeneralsSightings.InfantryNear(sightings.Recent(0).Where(s => !s.Info.HasTraitInfo<HarvesterInfo>()), home.Value, cells);
 			enemyInfantryNear[cells] = n;
 			return n;
 		}
@@ -811,7 +906,7 @@ namespace OpenRA.Mods.Generals.Traits
 					if (!EvalClause(row.Clauses[ci], owned, cash, values))
 						continue;
 
-					if (Buy(bot, row.Items, null, null, out var bought) && Info.Debug)
+					if (Buy(bot, row.Items, null, null, out var bought) && DevLog)
 						Log.Write("debug", $"GeneralsKeep: tick {world.WorldTick} {player.PlayerName} keeps {bought}: have {have} queued {queued} of {row.Count}, buys one row {row.Key} clause {ci + 1}: {string.Join(", ", values)}");
 
 					break;
@@ -884,6 +979,7 @@ namespace OpenRA.Mods.Generals.Traits
 			var now = world.WorldTick;
 			var enemies = world.Players.Where(p => !p.NonCombatant && p.RelationshipWith(player) == PlayerRelationship.Enemy).ToArray();
 			var mine = world.ActorsHavingTrait<Building>().Where(a => a.Owner == player && !a.IsDead && a.IsInWorld).ToList();
+			AskGifts(bot, mine, now);
 
 			// The first supply building ('<Side> Supply Center - H': AI_PLAYER_BUILD_SUPPLY_CENTER with 10000, after a power plant or 2 workers).
 			if (!mine.Any(a => Info.ExpandSupplyTypes.Contains(a.Info.Name)) && !Queued(Info.ExpandSupplyTypes))
@@ -1016,23 +1112,28 @@ namespace OpenRA.Mods.Generals.Traits
 			}
 
 			// Safe (or no source at all, which the original also calls safe): the cash, the defense and the supply building.
+			// The cash is owed only once the supply building is started, and asked for when that building stands (AskGifts).
 			var gift = Info.ExpandCash.TryGetValue(prefix, out var g) ? g : 0;
-			if (gift > 0)
-				bot.QueueOrder(new Order(CashOrder, playerActor, false));
-
 			var home = BaseCenter(mine);
 			string supply = null;
 			var defense = "after the supply building";
 			if (source != null)
 			{
-				Buy(bot, Info.ExpandSupplyTypes, source, home, out supply);
+				if (Buy(bot, Info.ExpandSupplyTypes, source, home, out supply) && gift > 0)
+					giftsOwed.Add(now);
+				else
+					gift = 0;
+
 				defenseField = source;
 				defenseToward = home == null ? null : EnemyCenter(home.Value, enemies);
 				defenseSince = now;
 				defenseItem = null;
 			}
 			else
+			{
+				gift = 0;
 				Buy(bot, Info.ExpandDefenseTypes, null, home, out defense);
+			}
 
 			expandCheckAt = now + Ticks(Info.ExpandAfterTimerB, prefix, expandCheckAt - now);
 			if (Info.ExpandAfterTimerC.ContainsKey(prefix))
@@ -1042,7 +1143,7 @@ namespace OpenRA.Mods.Generals.Traits
 			}
 
 			Say($"expands, {values}; source {(source == null ? "none" : $"at {source.Center} value {source.Value}")} (minimum {minimum}); "
-				+ $"cash +{gift}; defense {defense ?? "none"}; supply {supply ?? "none"}; check again at tick {expandCheckAt}"
+				+ $"cash +{gift} once the supply building stands; defense {defense ?? "none"}; supply {supply ?? "none"}; check again at tick {expandCheckAt}"
 				+ (expanding ? $", Expanding until tick {timerC}" : ""));
 		}
 
@@ -1063,6 +1164,9 @@ namespace OpenRA.Mods.Generals.Traits
 				return;
 
 			sightings.Look();
+			if (!oreSeeded)
+				LookAtOre();
+
 			PlaceDefense(bot);
 
 			if (++ticks % Info.Interval != 0)
@@ -1113,7 +1217,7 @@ namespace OpenRA.Mods.Generals.Traits
 				why = "leftover";
 			}
 
-			if (Info.Debug)
+			if (DevLog)
 				Log.Write("debug", $"GeneralsSkillSet: tick {world.WorldTick} {player.PlayerName} side {side} {why} buys {pick} points {promotions.Points}");
 
 			bot.QueueOrder(Order.StartProduction(queue.Actor, pick, 1));
@@ -1137,7 +1241,7 @@ namespace OpenRA.Mods.Generals.Traits
 				return;
 
 			var pick = options.Random(world.LocalRandom);
-			if (Info.Debug)
+			if (DevLog)
 				Log.Write("debug", $"GeneralsSkillSet: tick {world.WorldTick} {player.PlayerName} picks {pick} from {string.Join(", ", options)}");
 
 			bot.QueueOrder(Order.StartProduction(queue.Actor, pick, 1));
@@ -1163,7 +1267,7 @@ namespace OpenRA.Mods.Generals.Traits
 					skillSet = Info.SkillSets[skillSetKey];
 				}
 
-				if (Info.Debug)
+				if (DevLog)
 					Log.Write("debug", $"GeneralsSkillSet: tick {world.WorldTick} {player.PlayerName} side {side} set {skillSetKey ?? "none"}: {(skillSet == null ? "" : string.Join(", ", skillSet))}");
 
 				return;

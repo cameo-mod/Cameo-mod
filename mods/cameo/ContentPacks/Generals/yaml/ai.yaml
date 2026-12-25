@@ -426,8 +426,9 @@ Player:
 			gla_toxingeneral.k1: gla_toxintractor 2 if enemyinfantry 23 >= 1
 			gla_toxingeneral.k2: gla_rebel+gla_toxinrebel 2 if enemyinfantry 23 >= 1
 			china_tankgeneral.k2: china_redguard 4 if enemyinfantry 23 >= 1
+	# One owner: while the support power slice is active (sp-slice) it fires these Decisions itself, as it does for the shared module.
 	SupportPowerBotASModule@generals:
-		RequiresCondition: genericbot && generalsbot
+		RequiresCondition: genericbot && generalsbot && !sp-slice
 		Decisions:
 			spyplane:
 				OrderName: SovietSpyPlane
@@ -895,6 +896,9 @@ Player:
 					Attractiveness: 1
 					TargetMetric: None
 					CheckRadius: 5c0
+	# One owner for a Generals bot: the shared MCV manager stands down and the @generals one acts. No other seat ever holds generalsbot.
+	McvExpansionManagerBotModule:
+		RequiresCondition: (genericbot || classicbot) && !generalsbot
 	McvExpansionManagerBotModule@generals:
 		RequiresCondition: (genericbot || classicbot) && generalsbot
 		SkipUnreachableDeployCellsCondition: genericbot

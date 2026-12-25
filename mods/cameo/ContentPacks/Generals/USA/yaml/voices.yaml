@@ -1,96 +1,111 @@
 # Override of one key in audio/generals.yaml (upstream's file)
-USABurtonVoice:
+USABurtonVoice_gen:
+	Inherits: USABurtonVoice
 	Voices:
 		AttackStealth: icola2a, icola2b, icola2c, icola2d
 
 # Retail voice categories Cameo lacked, one key per set.
 # Loaded after the upstream audio/generals.yaml; a set of the same name replaces only the keys it states.
-USAAirfieldVoice:
+USAAirfieldVoice_gen:
+	Inherits: USAAirfieldVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-USABarracksVoice:
+USABarracksVoice_gen:
+	Inherits: USABarracksVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 		Action:
 
-USACommandCenterVoice:
+USACommandCenterVoice_gen:
+	Inherits: USACommandCenterVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-USAFirebaseVoice:
+USAFirebaseVoice_gen:
+	Inherits: USAFirebaseVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-USALaserTankVoice:
+USALaserTankVoice_gen:
+	Inherits: USALaserTankVoice
 	Voices:
 		Move: vcrumoa, vcrumob, vcrumoc, vcrumod, vcrumoe
 
-USAPilotVoice:
+USAPilotVoice_gen:
+	Inherits: USAPilotVoice
 	Voices:
 		Feedback: ipilfea, ipilfeb, ipilfec, ipilfed, ipilfee
 
-USASentryDroneVoice:
+USASentryDroneVoice_gen:
+	Inherits: USASentryDroneVoice
 	Voices:
 		Build: vambseg
 
-USAStrategyCenterVoice:
+USAStrategyCenterVoice_gen:
+	Inherits: USAStrategyCenterVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-USAWarFactoryVoice:
+USAWarFactoryVoice_gen:
+	Inherits: USAWarFactoryVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
 # the retail VoiceGarrison clips of the infantry sets (played by GarrisonPassenger).
 # Loaded after the upstream audio/generals.yaml; a set of the same name replaces only the keys it states.
-CHHackerVoice:
+CHHackerVoice_gen:
 	Voices:
 		Garrison: ihacmoa, ihacmob, ihacmoc, ihacmod, ihacmoe
 
-CHLotusVoice:
+CHLotusVoice_gen:
 	Voices:
 		Garrison: iblamoa, iblamob, iblamoc, iblamod, iblamoe, iblamof
 
-GLATerroristVoice:
+GLATerroristVoice_gen:
 	Voices:
 		Garrison: itermoa, itermob, itermoc, itermoe, itermof, itermog
 
-GLHijackerVoice:
+GLHijackerVoice_gen:
 	Voices:
 		Garrison: ihijmoa, ihijmob, ihijmoc, ihijmod, ihijmoe
 
-GLJarmenVoice:
+GLJarmenVoice_gen:
+	Inherits: GLJarmenVoice
 	Voices:
 		Garrison: ijargaa, ijargab, ijargac
 
-GLSaboteurVoice:
+GLSaboteurVoice_gen:
 	Voices:
 		Garrison: isabmoa, isabmob, isabmoc, isabmod, isabmoe
 
-MissileDefenderVoice:
+MissileDefenderVoice_gen:
+	Inherits: MissileDefenderVoice
 	Voices:
 		Garrison: imisgaa, imisgab, imisgac, imisgad
 
-RPGTrooperVoice:
+RPGTrooperVoice_gen:
+	Inherits: RPGTrooperVoice
 	Voices:
 		Garrison: irpggaa, irpggab, irpggac
 
-RebelVoice:
+RebelVoice_gen:
+	Inherits: RebelVoice
 	Voices:
 		Garrison: irebgaa, irebgab, irebgac, irebgad, irebgae
 
-RedGuardVoice:
+RedGuardVoice_gen:
 	Voices:
 		Garrison: iredgaa, iredgab, iredgac, iredgad, iredgae
 
-TankHunterVoice:
+TankHunterVoice_gen:
+	Inherits: TankHunterVoice
 	Voices:
 		Garrison: itanmoa, itanmob, itanmoc, itanmod, itanmoe
 		AttackAir: itanata, itanatb, itanatc, itanatd, itanate
@@ -98,62 +113,65 @@ TankHunterVoice:
 		GenAttackSilent:
 		GetHealed: itanmoa, itanmob, itanmoc, itanmod, itanmoe
 
-ToxinRebelVoice:
+ToxinRebelVoice_gen:
 	Voices:
 		Garrison: irebgaa, irebgab, irebgac, irebgad, irebgae
 
-USABurtonVoice:
+USABurtonVoice_gen:
 	Voices:
 		Garrison: icolgaa, icolgab, icolgac
 
-USAPathfinderVoice:
+USAPathfinderVoice_gen:
+	Inherits: USAPathfinderVoice
 	Voices:
 		Garrison: ipatgaa, ipatgab, ipatgac, ipatgad
 
-USAPilotVoice:
+USAPilotVoice_gen:
 	Voices:
 		Garrison: ipilmoa, ipilmob, ipilmoc, ipilmod, ipilmoe, ipilmof
 
-USARangerVoice:
+USARangerVoice_gen:
+	Inherits: USARangerVoice
 	Voices:
 		Garrison: irangaa, irangab, irangac, irangad
 
-WorkerVoice:
+WorkerVoice_gen:
 	Voices:
 		Garrison: iworgab, iworgac
 
 # Retail infantry death clips for voice sets that had no Die category.
-ToxinRebelVoice:
+ToxinRebelVoice_gen:
 	Voices:
 		Die: irebdia, irebdib, irebdic, irebdid, irebdie, irebdif, irebdig, irebdih, irebdii, irebdij
 
 # Retail VoiceEnter clips: one key added to the named set.
-USALaserTankVoice:
+USALaserTankVoice_gen:
 	Voices:
 		Enter: vcrumoa, vcrumob, vcrumoc, vcrumod, vcrumoe
 		Crush: vcrucra, vcrucrb, vcrucrc
 		Eject: ipileja
 		GenMobileSilent:
 
-USAMicrowaveTankVoice:
+USAMicrowaveTankVoice_gen:
+	Inherits: USAMicrowaveTankVoice
 	Voices:
 		Enter: vhulmoa, vhulmob, vhummoa, vhummob, vhummod, vhummoe, vhummof
 
-USASentryDroneVoice:
+USASentryDroneVoice_gen:
 	Voices:
 		Enter: vambmoa, vambmob, vambmoc, vambmod, vambmoe, vambmof
 
 # (group 2). Each key below is the list as it merged before plus the one retail clip it lacked (the engine replaces a key's value).
 # The set serves one retail object only; the clip is converted in bits/generals. Retail: ColonelBurtonVoiceSelect icolseh, RPGTrooperVoiceAttack irpgatg, RebelVoiceCreate irebseh.
-USABurtonVoice:
+USABurtonVoice_gen:
 	Voices:
 		Select: icolsea, icolseb, icolsec, icolsed, icolsee, icolsef, icolseg, icolseh
 
-RPGTrooperVoice:
+RPGTrooperVoice_gen:
 	Voices:
 		Attack: irpgata, irpgatb, irpgatc, irpgatd, irpgate, irpgatf, irpgatg
 
-ToxinRebelVoice:
+ToxinRebelVoice_gen:
 	Voices:
 		Build: irbtseb, irebseh
 
@@ -200,7 +218,7 @@ USABattleshipVoice:
 		Move: vshimoa, vshimob, vshimoc, vshimod
 		Action: vshimoa, vshimob, vshimoc, vshimod
 
-GLABarracksVoice:
+GLABarracksVoice_gen:
 	Voices:
 		Select: bbagsela
 		Action:
@@ -216,20 +234,23 @@ GLARadarVanVoice:
 		Enter: vtoxmoa, vtoxmob, vtoxmoc, vtoxmod, vtoxmoe, vtoxmof, vtoxmog, vtoxmoh
 
 # Retail source: ZeroHour Voice.ini HumveeVoiceAttackTOW (vhuma2a to vhuma2e here; vhula2a to vhula2c are Zero Hour clips not in the pack's bits); the object's VoiceAttackAir.
-USAHumveeVoice:
+USAHumveeVoice_gen:
+	Inherits: USAHumveeVoice
 	Voices:
 		AttackAir: vhuma2a, vhuma2b, vhuma2c, vhuma2d, vhuma2e, vhula2a, vhula2b, vhula2c
 
 # Retail AmericaVehicle.ini 2467 to 2468: VoiceAttack = AvengerVoicePaint (vavepaa to e), VoiceAttackAir = AvengerVoiceAttack (vaveata to e).
 # Attack plays on a ground order (the designator), AttackAir on an air order (the laser armaments carry Voice: AttackAir in rules_avenger_voice.yaml).
-USAAvengerVoice:
+USAAvengerVoice_gen:
+	Inherits: USAAvengerVoice
 	Voices:
 		Attack: vavepaa, vavepab, vavepac, vavepad, vavepae
 		AttackAir: vaveata, vaveatb, vaveatc, vaveatd, vaveate
 		Eject: ipileja
 
 # Retail PaladinTankVoiceSelect has 6 lines; the set listed 5 (the sixth was written as the attack code vpalatf and commented out)., 2026-12-05.
-USAPaladinTankVoice:
+USAPaladinTankVoice_gen:
+	Inherits: USAPaladinTankVoice
 	Voices:
 		Select: vpalsea, vpalseb, vpalsec, vpalsed, vpalsee, vpalsef
 		Crush: vpalcra, vpalcrb, vpalcrc
@@ -249,12 +270,12 @@ GeneralsCarrierVoice:
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
 # a Generals voice set for an actor whose set is shared or outside the pack.
-CHLotusVoice:
+CHLotusVoice_gen:
 	Voices:
 		Move: iblamoa, iblamob, iblamoc, iblamod, iblamoe, iblamof
 		Action: iblamoa, iblamob, iblamoc, iblamod, iblamoe, iblamof
 
-CHRadarVanVoice:
+CHRadarVanVoice_gen:
 	Voices:
 		Select: vradsea, vradseb, vradsec, vradsed, vradsee
 		Build: vradsef
@@ -268,167 +289,176 @@ GLARadarVanVoice:
 		Crush: vradcra, vradcrb
 		GenMobileSilent:
 
-GLATerroristVoice:
+GLATerroristVoice_gen:
 	Voices:
 		Enter: itermoa, itermob, itermoc, itermoe, itermof, itermog
 
-GLBombTruckVoice:
+GLBombTruckVoice_gen:
 	Voices:
 		Enter: vbommoa, vbommob, vbommoc, vbommod, vbommoe
 
-GLHijackerVoice:
+GLHijackerVoice_gen:
 	Voices:
 		Attack: ihijata, ihijatb, ihijatd, ihijate
 		Enter: ihijmoa, ihijmob, ihijmoc, ihijmod, ihijmoe
 
-GLSaboteurVoice:
+GLSaboteurVoice_gen:
 	Voices:
 		Enter: isabmoa, isabmob, isabmoc, isabmod, isabmoe
 
-KingRaptorVoice:
+KingRaptorVoice_gen:
 	Voices:
 		Select: vrapsea, vrapseb, vrapsec, vrapsed, vrapsee, vrapsef
 		Attack: vrapa2a, vrapa2b, vrapa2c, vrapa2d, vrapa2e, vrapa2f
 		Build: vrapseg
 
-ListeningOutpostVoice:
+ListeningOutpostVoice_gen:
+	Inherits: ListeningOutpostVoice
 	Voices:
 		Attack:
 
-MarauderTankVoice:
+MarauderTankVoice_gen:
+	Inherits: MarauderTankVoice
 	Voices:
 		Move: vmarmoa, vmarmob, vmarmoc, vmarmoe
 		Action: vmarmoa, vmarmob, vmarmoc, vmarmoe
 		Crush: vmarcra, vmarcrb, vmarcrc
 		GenMobileSilent:
 
-RocketBuggyVoice:
+RocketBuggyVoice_gen:
+	Inherits: RocketBuggyVoice
 	Voices:
 		Move: vroccrb, vrocmoa, vrocmob, vrocmoc, vrocmod, vrocmoe, vrocmof
 		Action: vroccrb, vrocmoa, vrocmob, vrocmoc, vrocmod, vrocmoe, vrocmof
 		Crush: vroccra, vroccrb, vroccrc
 		GenMobileSilent:
 
-ScorpionTankVoice:
+ScorpionTankVoice_gen:
+	Inherits: ScorpionTankVoice
 	Voices:
 		Move: vscomoa, vscomob, vscomoc, vscomod, vscomoe, vscomof
 		Action: vscomoa, vscomob, vscomoc, vscomod, vscomoe, vscomof
 
-ToxinRebelVoice:
+ToxinRebelVoice_gen:
 	Voices:
 		Attack: irebata, irebatb, irebatc, irebatd, irebate, irebatf, irebatg
 		Build: irebseh
 
-USAAmbulanceVoice:
+USAAmbulanceVoice_gen:
+	Inherits: USAAmbulanceVoice
 	Voices:
 		Attack: vambdea, vambdeb, vambdec, vambded
 		Crush: vambcra, vambcrb, vambcrc
 		GenMobileSilent:
 
-USABurtonVoice:
+USABurtonVoice_gen:
 	Voices:
 		Select: icolsea, icolseb, icolsec, icolsee, icolsef, icolseg, icolseh
 
-USAChinookVoice:
+USAChinookVoice_gen:
+	Inherits: USAChinookVoice
 	Voices:
 		Attack: vchidra, vchidrb, vchidrc, vchidrd, vchidre
 
-USAMicrowaveTankVoice:
+USAMicrowaveTankVoice_gen:
 	Voices:
 		Enter: vmicmoa, vmicmob, vmicmoc, vmicmod, vmicmoe
 		Eject: ipileja
 
-USARaptorVoice:
+USARaptorVoice_gen:
+	Inherits: USARaptorVoice
 	Voices:
 		Attack: vrapa2a, vrapa2b, vrapa2c, vrapa2d, vrapa2e, vrapa2f
 
-WorkerVoice:
+WorkerVoice_gen:
 	Voices:
 		Repair: iworreb, iworrec, iworred, iworree, iworref
 		Enter: iwormoa, iwormob, iwormoc, iwormoe, iwormof
 
 # Zero Hour death-type sounds from Object/*.ini, FXList.ini, SoundEffects.ini.
-GLATerroristVoice:
+GLATerroristVoice_gen:
 	Voices:
 		Poisoned: idigtoxa, idigtoxb, idigtoxc, idigtoxd, idigtoxe, idigtoxf, idigtoxg, idigtoxh
 
-MissileDefenderVoice:
+MissileDefenderVoice_gen:
 	Voices:
 		Burned: idiufira, idiufirb, idiufirc, idiufird, idiufire, idiufirf, idiufirg, idiufirh
 		Poisoned: idiutoxa, idiutoxb, idiutoxc, idiutoxd, idiutoxe, idiutoxf, idiutoxg, idiutoxh
 
-RPGTrooperVoice:
+RPGTrooperVoice_gen:
 	Voices:
 		Burned: idigfira, idigfirb, idigfirc, idigfird, idigfire, idigfirf, idigfirg, idigfirh
 		Poisoned: idigtoxa, idigtoxb, idigtoxc, idigtoxd, idigtoxe, idigtoxf, idigtoxg, idigtoxh
 		Fear: irpgfea, irpgfeb, irpgfec, irpgfed, irpgfee
 		GetHealed: irpgmoa, irpgmob, irpgmoc, irpgmod, irpgmoe, irpgmof
 
-USAPilotVoice:
+USAPilotVoice_gen:
 	Voices:
 		Burned: idiufira, idiufirb, idiufirc, idiufird, idiufire, idiufirf, idiufirg, idiufirh
 		Poisoned: idiutoxa, idiutoxb, idiutoxc, idiutoxd, idiutoxe, idiutoxf, idiutoxg, idiutoxh
 		Fear: ipilfea, ipilfeb, ipilfec, ipilfed, ipilfee
 		GetHealed: ipilmoa, ipilmob, ipilmoc, ipilmod, ipilmoe, ipilmof
 
-WorkerVoice:
+WorkerVoice_gen:
 	Voices:
 		Poisoned: idigtoxa, idigtoxb, idigtoxc, idigtoxd, idigtoxe, idigtoxf, idigtoxg, idigtoxh
 
 # Zero Hour order voices (Voice.ini events named by Object/*.ini UnitSpecificSounds).
-AssaultTroopCrawlerVoice:
+AssaultTroopCrawlerVoice_gen:
 	Voices:
 		Unload: vtrouna, vtrounb, vtrounc
 		Crush: vtrocra, vtrocrb, vtrocrc
 		GenMobileSilent:
 
-CHHelixVoice:
+CHHelixVoice_gen:
+	Inherits: CHHelixVoice
 	Voices:
 		Unload: vheluna, vhelunb, vhelunc
 
-CHSupplyTruckVoice:
+CHSupplyTruckVoice_gen:
 	Voices:
 		Supply: vsupspa, vsupspb, vsupspc, vsupspd
 		Crush: vsupcra, vsupcrb, vsupcrc
 		GenMobileSilent:
 		SuppliesDepleted: vsupsda, vsupsdb, vsupsdc, vsupsdd
 
-GLATerroristVoice:
+GLATerroristVoice_gen:
 	Voices:
 		EnterHostile: itera2a, itera2b, itera2c, itera2d, itera2e
 		Fear: iterfea, iterfeb, iterfec, iterfed
 		GetHealed: itermoa, itermob, itermoc, itermoe, itermof, itermog
 
-GLBattleBusVoice:
+GLBattleBusVoice_gen:
+	Inherits: GLBattleBusVoice
 	Voices:
 		Unload: vbusuna, vbusunb, vbusunc
 
-GLHijackerVoice:
+GLHijackerVoice_gen:
 	Voices:
 		EnterHostile: ihijata, ihijatb, ihijatc, ihijatd, ihijate
 
-KingRaptorVoice:
+KingRaptorVoice_gen:
 	Voices:
 		AttackAir: vrapata, vrapatb, vrapatc, vrapatd, vrapate
 
-MissileDefenderVoice:
+MissileDefenderVoice_gen:
 	Voices:
 		AttackAir: imisata, imisatb, imisatc, imisatd, imisate, imisatf, imisatg, imisath
 		AttackLaser: imisa2a, imisa2b, imisa2c, imisa2d
 		Fear: imisfea, imisfeb, imisfec
 		GetHealed: imismoa, imismob, imismoc, imismod, imismoe, imismof
 
-OverlordTankVoice:
+OverlordTankVoice_gen:
 	Voices:
 		Unload: voveunb
 		Crush: vovecra, vovecrb, vovecrc
 		GenMobileSilent:
 
-RebelVoice:
+RebelVoice_gen:
 	Voices:
 		TaskComplete: irebcoa, irebcob
 
-RedGuardVoice:
+RedGuardVoice_gen:
 	Voices:
 		TaskComplete: iredcoa, iredcoc, iredcod, iredcoe
 		Fear: iredfea, iredfeb, iredfec, iredfed, iredfee
@@ -438,52 +468,54 @@ RedMinigunnerVoice:
 	Voices:
 		TaskComplete: iredcoa, iredcoc, iredcod, iredcoe
 
-ToxinRebelVoice:
+ToxinRebelVoice_gen:
 	Voices:
 		TaskComplete: irebcoa, irebcob
 
-TroopCrawlerVoice:
+TroopCrawlerVoice_gen:
+	Inherits: TroopCrawlerVoice
 	Voices:
 		Unload: vtrouna, vtrounb, vtrounc
 		Crush: vtrocra, vtrocrb, vtrocrc
 		GenMobileSilent:
 
-USABurtonVoice:
+USABurtonVoice_gen:
 	Voices:
 		Melee: icola2a, icola2b, icola2c, icola2d, icola2e
 
-USAChinookVoice:
+USAChinookVoice_gen:
 	Voices:
 		Supply: vchispa, vchispb, vchispc
 		Unload: vchiuna, vchiunb, vchiunc, vchiund
 
-USAHumveeVoice:
+USAHumveeVoice_gen:
 	Voices:
 		Unload: vhumuna, vhumunb, vhumund
 		Crush: vhumcra, vhumcrb, vhumcrc, vhumcrd
 		Eject: ipileja
 		GenMobileSilent:
 
-USARangerVoice:
+USARangerVoice_gen:
 	Voices:
 		TaskComplete: irancoa, irancob, irancoc, irancod
 
-USARaptorVoice:
+USARaptorVoice_gen:
 	Voices:
 		AttackAir: vrapata, vrapatb, vrapatc, vrapatd, vrapate
 
-WorkerVoice:
+WorkerVoice_gen:
 	Voices:
 		EnterHostile: iwormoa, iwormob, iwormoc, iwormoe, iwormof
 		Supply: iworspa, iworspb, iworspc, iworspd
 
 # Zero Hour Disarm voice (VoiceDisarm).
-WorkerVoice:
+WorkerVoice_gen:
 	Voices:
 		Disarm: iworcla, iworclb, iworclc, iworcld, iworcle, iworclf, iworclg
 
 # Zero Hour builder Repair voice (VoiceRepair).
-PRCMCCVoice:
+PRCMCCVoice_gen:
+	Inherits: PRCMCCVoice
 	Voices:
 		Repair: vdocrea, vdocreb, vdocrec, vdocred
 		Build: vdocsef
@@ -493,7 +525,8 @@ PRCMCCVoice:
 		GenMobileSilent:
 		NoBuild: vdocnoa, vdocnob, vdocnoc, vdocnod
 
-USAMCCVoice:
+USAMCCVoice_gen:
+	Inherits: USAMCCVoice
 	Voices:
 		Repair: vdourea, vdoureb, vdourec, vdoured, vdouree
 		Build: vdousej
@@ -504,7 +537,7 @@ USAMCCVoice:
 		NoBuild: vdounoa, vdounob, vdounoc, vdounod
 
 # Zero Hour Hack Internet voice (VoiceHackInternet).
-CHHackerVoice:
+CHHackerVoice_gen:
 	Voices:
 		HackInternet: ihaca2a, ihaca2b, ihaca2c
 
@@ -521,7 +554,8 @@ USAAirFChinookVoice:
 
 # The radio click of Zero Hour's air unit voices (Voice.ini Attack = gradio1a-f, Decay = gradio3a-e on 63 events): each clip below is the shipped clip with one attack clip before and one decay clip after it
 # (new files <clip>_rq.aud in bits/generals; the shipped clips are untouched)., 2026-12-11. Run after every other voice tool.
-CHMiGVoice:
+CHMiGVoice_gen:
+	Inherits: CHMiGVoice
 	Voices:
 		Attack: vmigata_rq, vmigatb_rq, vmigatc_rq, vmigatd_rq, vmigate_rq
 		AttackGround: vmiga2a_rq, vmiga2b_rq, vmiga2c_rq, vmiga2d_rq, vmiga2e_rq
@@ -535,7 +569,7 @@ CHMiGVoice:
 		GenAttackSilent:
 		Guard: vmigpaa, vmigpab, vmigpac
 
-USARaptorVoice:
+USARaptorVoice_gen:
 	Voices:
 		Attack: vrapa2a_rq, vrapa2b_rq, vrapa2c_rq, vrapa2d_rq, vrapa2e_rq, vrapa2f_rq
 		Select: vrapsea_rq, vrapseb_rq, vrapsec_rq, vrapsed_rq, vrapsee_rq, vrapsef_rq
@@ -546,7 +580,7 @@ USARaptorVoice:
 		Guard: vrappaa, vrappab, vrappac
 		LowFuel: vrapfub
 
-KingRaptorVoice:
+KingRaptorVoice_gen:
 	Voices:
 		Select: vrapsea_rq, vrapseb_rq, vrapsec_rq, vrapsed_rq, vrapsee_rq, vrapsef_rq
 		Move: vrapmoa_rq, vrapmob_rq, vrapmoc_rq, vrapmod_rq, vrapmoe_rq
@@ -556,7 +590,8 @@ KingRaptorVoice:
 		Guard: vrappaa, vrappab, vrappac
 		LowFuel: vrapfub
 
-USAStealthFighterVoice:
+USAStealthFighterVoice_gen:
+	Inherits: USAStealthFighterVoice
 	Voices:
 		Attack: vsteata_rq, vsteatb_rq, vsteatc_rq, vsteatd_rq, vsteate_rq
 		Select: vstesea_rq, vsteseb_rq, vstesec_rq, vstesed_rq, vstesee_rq, vstesef_rq
@@ -568,7 +603,8 @@ USAStealthFighterVoice:
 		Guard: vstepaa, vstepab
 		LowFuel: vaurfub
 
-USAAuroraVoice:
+USAAuroraVoice_gen:
+	Inherits: USAAuroraVoice
 	Voices:
 		Attack: vaurata_rq, vauratb_rq, vauratc_rq, vauratd_rq, vaurate_rq
 		Select: vaursea_rq, vaurseb_rq, vaursec_rq, vaursed_rq, vaursee_rq, vaursef_rq
@@ -577,7 +613,8 @@ USAAuroraVoice:
 		Build: vaurseg_rq
 		LowFuel: vaurfub
 
-USAComancheVoice:
+USAComancheVoice_gen:
+	Inherits: USAComancheVoice
 	Voices:
 		Attack: vcomata_rq, vcomatb_rq, vcomatc_rq, vcomatd_rq, vcomate_rq, vcomatf_rq, vcomatg_rq, vcomath_rq
 		Select: vcomsea_rq, vcomseb_rq, vcomsed_rq, vcomsee_rq
@@ -588,7 +625,7 @@ USAComancheVoice:
 		PodsMode: vcoma2e
 		PodsOrder: vcoma2a, vcoma2b, vcoma2b, vcoma2c, vcoma2d
 
-USAChinookVoice:
+USAChinookVoice_gen:
 	Voices:
 		Attack: vchidra_rq, vchidrb_rq, vchidrc_rq, vchidrd_rq, vchidre_rq
 		Select: vchisea_rq, vchiseb_rq, vchisec_rq, vchised_rq, vchisee_rq, vchisef_rq
@@ -611,7 +648,7 @@ USAAirFChinookVoice:
 		SuppliesDepleted: vchisda, vchisdb, vchisdc
 
 # (third-hold list item b): Burned and Poisoned death nodes and clips from Object/*.ini, FXList.ini, SoundEffects.ini.
-CHLotusVoice:
+CHLotusVoice_gen:
 	Voices:
 		Burned: idicfira, idicfirb, idicfirc, idicfird, idicfire, idicfirf, idicfirg, idicfirh
 		Poisoned: idictoxa, idictoxb, idictoxc, idictoxd, idictoxe, idictoxf, idictoxg, idictoxh
@@ -624,14 +661,14 @@ CHLotusVoice:
 		StealCashMode: iblamma, iblammb, iblammc
 		StealCashOrder: iblah3a, iblah3d
 
-GLHijackerVoice:
+GLHijackerVoice_gen:
 	Voices:
 		Burned: idigfira, idigfirb, idigfirc, idigfird, idigfire, idigfirf, idigfirg, idigfirh
 		Poisoned: idigtoxa, idigtoxb, idigtoxc, idigtoxd, idigtoxe, idigtoxf, idigtoxg, idigtoxh
 		Fear: ihijfea, ihijfeb, ihijfec, ihijfed
 		GetHealed: ihijmoa, ihijmob, ihijmoc, ihijmod, ihijmoe
 
-GLJarmenVoice:
+GLJarmenVoice_gen:
 	Voices:
 		Burned: idigfira, idigfirb, idigfirc, idigfird, idigfire, idigfirf, idigfirg, idigfirh
 		Poisoned: idigtoxa, idigtoxb, idigtoxc, idigtoxd, idigtoxe, idigtoxf, idigtoxg, idigtoxh
@@ -639,14 +676,14 @@ GLJarmenVoice:
 		GetHealed: ijarmoa, ijarmob, ijarmoc, ijarmod, ijarmoe
 		SnipePilot: ijara2a, ijara2b, ijara2c, ijara2d, ijara2e
 
-GLSaboteurVoice:
+GLSaboteurVoice_gen:
 	Voices:
 		Burned: idigfira, idigfirb, idigfirc, idigfird, idigfire, idigfirf, idigfirg, idigfirh
 		Poisoned: idigtoxa, idigtoxb, idigtoxc, idigtoxd, idigtoxe, idigtoxf, idigtoxg, idigtoxh
 		Fear: isabfea, isabfeb, isabfec, isabfed
 		GetHealed: isabmoa, isabmob, isabmoc, isabmod, isabmoe
 
-RebelVoice:
+RebelVoice_gen:
 	Voices:
 		Burned: idigfira, idigfirb, idigfirc, idigfird, idigfire, idigfirf, idigfirg, idigfirh
 		Poisoned: idigtoxa, idigtoxb, idigtoxc, idigtoxd, idigtoxe, idigtoxf, idigtoxg, idigtoxh
@@ -661,14 +698,14 @@ RedMinigunnerVoice:
 		Fear: iredfea, iredfeb, iredfec, iredfed, iredfee
 		GetHealed: iredmoa, iredmob, iredmoc, iredmod, iredmoe
 
-ToxinRebelVoice:
+ToxinRebelVoice_gen:
 	Voices:
 		Burned: idigfira, idigfirb, idigfirc, idigfird, idigfire, idigfirf, idigfirg, idigfirh
 		Poisoned: idigtoxa, idigtoxb, idigtoxc, idigtoxd, idigtoxe, idigtoxf, idigtoxg, idigtoxh
 		Fear: irebfea, irebfeb, irebfec, irebfed, irebfee, irebfef
 		GetHealed: irebmoa, irebmob, irebmoc, irebmod, irebmoe, irebmof
 
-USABurtonVoice:
+USABurtonVoice_gen:
 	Voices:
 		Burned: idiufira, idiufirb, idiufirc, idiufird, idiufire, idiufirf, idiufirg, idiufirh
 		Poisoned: idiutoxa, idiutoxb, idiutoxc, idiutoxd, idiutoxe, idiutoxf, idiutoxg, idiutoxh
@@ -676,14 +713,14 @@ USABurtonVoice:
 		GetHealed: icolclb, icolmoa, icolmob, icolmoc, icolmod, icolmoe
 		PlantCharge: icola3a, icola3b, icola3c, icola3d, icola3e, icola3f
 
-USAPathfinderVoice:
+USAPathfinderVoice_gen:
 	Voices:
 		Burned: idiufira, idiufirb, idiufirc, idiufird, idiufire, idiufirf, idiufirg, idiufirh
 		Poisoned: idiutoxa, idiutoxb, idiutoxc, idiutoxd, idiutoxe, idiutoxf, idiutoxg, idiutoxh
 		Fear: ipatfea, ipatfeb, ipatfec, ipatfed, ipatfee
 		GetHealed: ipatmoa, ipatmob, ipatmoc, ipatmod, ipatmoe
 
-USARangerVoice:
+USARangerVoice_gen:
 	Voices:
 		Burned: idiufira, idiufirb, idiufirc, idiufird, idiufire, idiufirf, idiufirg, idiufirh
 		Poisoned: idiutoxa, idiutoxb, idiutoxc, idiutoxd, idiutoxe, idiutoxf, idiutoxg, idiutoxh
@@ -694,7 +731,7 @@ USARangerVoice:
 		ModeGun: iranmga, iranmgb, iranmgc
 		Subdue: iransba, iransbb, iransbc, iransbd
 
-WorkerVoice:
+WorkerVoice_gen:
 	Voices:
 		Burned: idigfira, idigfirb, idigfirc, idigfird, idigfire, idigfirf, idigfirg, idigfirh
 		BuildResponse: iworbua, iworbub, iworbuc, iworbud, iworbue, iworbuf, iworbug
@@ -792,16 +829,19 @@ GenUSARangerVoiceDeath:
 		GetHealed: iranmoa, iranmob, iranmoc, iranmod, iranmoe
 		Subdue: iransba, iransbb, iransbc, iransbd
 
-AngryMobVoice:
+AngryMobVoice_gen:
+	Inherits: AngryMobVoice
 	Voices:
 		Poisoned: idigtoxa, idigtoxb, idigtoxc, idigtoxd, idigtoxe, idigtoxf, idigtoxg, idigtoxh
 
-BattlemasterTankVoice:
+BattlemasterTankVoice_gen:
+	Inherits: BattlemasterTankVoice
 	Voices:
 		Crush: vbatcra, vbatcrb, vbatcrc
 		GenMobileSilent:
 
-CHInfernoCannonVoice:
+CHInfernoCannonVoice_gen:
+	Inherits: CHInfernoCannonVoice
 	Voices:
 		Crush: vinfcra, vinfcrb, vinfcrc
 		GenMobileSilent:
@@ -848,7 +888,7 @@ GenChinaAvengerVoice:
 		Eject: ipileja
 
 GenKingRaptorVoice:
-	Inherits: USARaptorVoice
+	Inherits: USARaptorVoice_gen
 	Voices:
 		Select: vrapsea_rq, vrapseb_rq, vrapsec_rq, vrapsed_rq, vrapsee_rq, vrapsef_rq
 		Move: vrapmoa_rq, vrapmob_rq, vrapmoc_rq, vrapmod_rq, vrapmoe_rq
@@ -1172,7 +1212,8 @@ Generals_USAWarFactoryVoice:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-TomahawkLauncherVoice:
+TomahawkLauncherVoice_gen:
+	Inherits: TomahawkLauncherVoice
 	Voices:
 		Crush: vtomcra, vtomcrb, vtomcrc
 		GenMobileSilent:
@@ -1180,7 +1221,8 @@ TomahawkLauncherVoice:
 		GenAttackSilent:
 		Eject: ipileja
 
-USACrusaderTankVoice:
+USACrusaderTankVoice_gen:
+	Inherits: USACrusaderTankVoice
 	Voices:
 		Crush: vcrucra, vcrucrb, vcrucrc
 		GenMobileSilent:
@@ -1195,3 +1237,11 @@ USASentryDroneVoiceNoCreate:
 		Action: vsenmova, vsenmovb, vsenmovc
 		Build:
 		Enter:
+
+# What the pack adds to USARaptorVoice and RebelVoice reaches these two pack sets through inheritance, as before the rename.
+KingRaptorVoice_gen:
+	Voices:
+		Action: vrapmoa_rq, vrapmob_rq, vrapmoc_rq, vrapmod_rq, vrapmoe_rq
+ToxinRebelVoice_gen:
+	Voices:
+		AttackTrap: ireba2a, ireba2b, ireba2c

@@ -79,12 +79,16 @@ class IFVOwnedNameTests(unittest.TestCase):
                     stack.extend(parents.get(name, []))
             return False
         actual = {a for a in self.rules.actors if not a.startswith('^') and is_ifv(a)}
-        self.assertEqual(len(actual), 7)
-        self.assertEqual(actual, set(self.before['ifv_actor_hashes']))
+        # PR 800 adds the Generals USA Humvee and its two bot copies as IFVs. They have no frozen state
+        # from the checkpoint, so they are named here and only their weapon is checked.
+        generals = {'usa_humvee', 'usa_humvee_bot1', 'usa_humvee_bot2'}
+        self.assertEqual(len(actual), 10)
+        self.assertEqual(actual, set(self.before['ifv_actor_hashes']) | generals)
         for actor in actual:
             node = self.rules.resolve(actor)
             self.assertEqual(node.child('Armament@hmg').get('Weapon'), 'RA2CRM60H')
-            self.assertEqual(digest(node_to_obj(node)), self.before['ifv_actor_hashes'][actor], actor)
+            if actor not in generals:
+                self.assertEqual(digest(node_to_obj(node)), self.before['ifv_actor_hashes'][actor], actor)
 
     def test_no_other_concrete_consumers_or_old_active_references(self):
         assert_owned_weapon_consumers(self, self.rules, self.before['routes'])

@@ -39,13 +39,6 @@
         "spread": "1c512",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
@@ -323,13 +316,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -356,13 +342,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -642,13 +621,6 @@
         "spread": "2c512",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -727,13 +699,6 @@
         "spread": "750",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
@@ -1067,13 +1032,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -1100,13 +1058,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -1289,13 +1240,6 @@
         "type": "SpreadDamage"
        },
        {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
         "damage": "4800",
         "falloff": "0, 0, 100, 100, 0",
         "spread": null,
@@ -1326,13 +1270,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        },
        {
         "damage": "6000",
@@ -1432,13 +1369,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        },
        {
         "damage": "4800",
@@ -4655,13 +4585,6 @@
      {
       "damage_warheads": [
        {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "21600",
         "falloff": null,
         "spread": null,
@@ -4693,18 +4616,11 @@
      },
      {
       "armament_name": "secondary",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       }
-      ],
+      "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
-      "pricing": true,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
       "range": "7679",
       "reloaddelay": "750",
       "slot": "Armament@VEHICLE",
@@ -4738,13 +4654,6 @@
       "armament_name": "garrisoned",
       "damage_warheads": [
        {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "21600",
         "falloff": null,
         "spread": null,
@@ -4776,17 +4685,10 @@
      },
      {
       "armament_name": "garrisoned",
-      "damage_warheads": [
-       {
-        "damage": "4000",
-        "falloff": "100, 0",
-        "spread": "100",
-        "tag": "Bullet_Medium_Flat",
-        "type": "AreaDamage"
-       }
-      ],
+      "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
+      "extraction_note": "no_damage_warheads",
       "pricing": false,
       "range": "7679",
       "reloaddelay": "750",
@@ -5236,13 +5138,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -5268,13 +5163,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -5361,18 +5249,7 @@
      "Infantry",
      "RAInfantry"
     ],
-    "resolved_firepower_modifiers": [
-     {
-      "modifier": 50,
-      "src": "inherited",
-      "trait": "FirepowerMultiplier@GlobalBuffs",
-      "types": []
-     }
-    ],
-    "self_heal_step": {
-     "src": "inherited",
-     "v": "9"
-    },
+    "resolved_firepower_modifiers": [],
     "shield_condition": {
      "src": "inherited",
      "v": "!disabled && (yuri_upgrade_infantrystealthsuits || shieldgen || shielded)"
@@ -5529,18 +5406,11 @@
    "china_pathfinder": {
     "armaments": [
      {
-      "damage_warheads": [
-       {
-        "damage": "22",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light_Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
+      "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
-      "pricing": true,
+      "extraction_note": "no_damage_warheads",
+      "pricing": false,
       "range": "10240",
       "reloaddelay": "60",
       "slot": "Armament@PRIMARY",
@@ -5555,17 +5425,10 @@
      },
      {
       "armament_name": "garrisoned",
-      "damage_warheads": [
-       {
-        "damage": "22",
-        "falloff": "100, 0",
-        "spread": "1",
-        "tag": "Sniper_Light_Percentage",
-        "type": "AreaDamagePercentage"
-       }
-      ],
+      "damage_warheads": [],
       "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
+      "extraction_note": "no_damage_warheads",
       "pricing": false,
       "range": "10240",
       "reloaddelay": "60",
@@ -5643,13 +5506,6 @@
       "burstdelays": "3",
       "damage_warheads": [
        {
-        "damage": "2000",
-        "falloff": "100, 0",
-        "spread": "67",
-        "tag": "Bullet_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "600",
         "falloff": null,
         "spread": null,
@@ -5679,13 +5535,6 @@
       "burstdelays": "3",
       "damage_warheads": [
        {
-        "damage": "2000",
-        "falloff": "100, 0",
-        "spread": "67",
-        "tag": "Bullet_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "600",
         "falloff": null,
         "spread": null,
@@ -5712,13 +5561,6 @@
       "burst": "3",
       "burstdelays": "3",
       "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": "100, 45, 18, 6, 0",
-        "spread": "233",
-        "tag": "Demolition_Light",
-        "type": "AreaDamage"
-       },
        {
         "damage": "600",
         "falloff": null,
@@ -6130,13 +5972,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -6162,13 +5997,6 @@
         "spread": "500",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -6255,18 +6083,7 @@
      "Infantry",
      "RAInfantry"
     ],
-    "resolved_firepower_modifiers": [
-     {
-      "modifier": 50,
-      "src": "inherited",
-      "trait": "FirepowerMultiplier@GlobalBuffs",
-      "types": []
-     }
-    ],
-    "self_heal_step": {
-     "src": "inherited",
-     "v": "9"
-    },
+    "resolved_firepower_modifiers": [],
     "shield_condition": {
      "src": "inherited",
      "v": "!disabled && (yuri_upgrade_infantrystealthsuits || shieldgen || shielded)"
@@ -8410,13 +8227,6 @@
       "burstdelays": "0",
       "damage_warheads": [
        {
-        "damage": "4000",
-        "falloff": "100, 58, 32, 16, 6, 0",
-        "spread": "110",
-        "tag": "Flak_Medium_Flat",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1200",
         "falloff": null,
         "spread": null,
@@ -8715,13 +8525,6 @@
       "burstdelays": "3",
       "damage_warheads": [
        {
-        "damage": "2000",
-        "falloff": "100, 0",
-        "spread": "67",
-        "tag": "Bullet_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "600",
         "falloff": null,
         "spread": null,
@@ -8830,13 +8633,6 @@
       "burstdelays": "1",
       "damage_warheads": [
        {
-        "damage": "2000",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1200",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -8922,13 +8718,6 @@
       "burstdelays": "5",
       "damage_warheads": [
        {
-        "damage": "2000",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1200",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -8971,13 +8760,6 @@
       "burst": "10",
       "burstdelays": "5",
       "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
        {
         "damage": "1200",
         "falloff": "100, 100, 0",
@@ -9022,13 +8804,6 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "0",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1500",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -9048,6 +8823,13 @@
         "spread": null,
         "tag": "2Sec",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "0",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "200",
+        "tag": "Flame_Light",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -9073,13 +8855,6 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "0",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1500",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -9099,6 +8874,13 @@
         "spread": null,
         "tag": "2Sec",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "0",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "200",
+        "tag": "Flame_Light",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -9122,13 +8904,6 @@
       "burst": "10",
       "burstdelays": "5",
       "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
        {
         "damage": "1200",
         "falloff": "100, 100, 0",
@@ -9173,13 +8948,6 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "0",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1500",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -9199,6 +8967,13 @@
         "spread": null,
         "tag": "2Sec",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "0",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "200",
+        "tag": "Flame_Light",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -9787,13 +9562,6 @@
      {
       "damage_warheads": [
        {
-        "damage": "32000",
-        "falloff": "100, 72, 50, 32, 18, 8, 0",
-        "spread": "350",
-        "tag": "Concussion_Medium_Flat",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "3600",
         "falloff": null,
         "spread": "0c341",
@@ -9821,13 +9589,6 @@
      },
      {
       "damage_warheads": [
-       {
-        "damage": "32000",
-        "falloff": "100, 72, 50, 32, 18, 8, 0",
-        "spread": "350",
-        "tag": "Concussion_Medium_Flat",
-        "type": "AreaDamage"
-       },
        {
         "damage": "3600",
         "falloff": null,
@@ -9932,13 +9693,6 @@
       "burstdelays": "1",
       "damage_warheads": [
        {
-        "damage": "2000",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1200",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -10024,13 +9778,6 @@
       "burstdelays": "5",
       "damage_warheads": [
        {
-        "damage": "2000",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1200",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -10073,13 +9820,6 @@
       "burst": "10",
       "burstdelays": "5",
       "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
        {
         "damage": "1200",
         "falloff": "100, 100, 0",
@@ -10124,13 +9864,6 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "0",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1500",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -10150,6 +9883,13 @@
         "spread": null,
         "tag": "2Sec",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "0",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "200",
+        "tag": "Flame_Light",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -10175,13 +9915,6 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "0",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1500",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -10201,6 +9934,13 @@
         "spread": null,
         "tag": "2Sec",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "0",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "200",
+        "tag": "Flame_Light",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -10224,13 +9964,6 @@
       "burst": "10",
       "burstdelays": "5",
       "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
        {
         "damage": "1200",
         "falloff": "100, 100, 0",
@@ -10275,13 +10008,6 @@
       "burstdelays": "4",
       "damage_warheads": [
        {
-        "damage": "0",
-        "falloff": "100, 90, 78, 60, 0",
-        "spread": "200",
-        "tag": "Flame_Light",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "1500",
         "falloff": "100, 100, 0",
         "spread": null,
@@ -10301,6 +10027,13 @@
         "spread": null,
         "tag": "2Sec",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "0",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "200",
+        "tag": "Flame_Light",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/China/yaml/weapons.yaml",
@@ -10690,10 +10423,6 @@
      "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
      "v": "2778"
     },
-    "self_heal_step": {
-     "src": "inherited",
-     "v": "120"
-    },
     "shield_flat": {
      "src": "inherited",
      "v": "0"
@@ -10767,10 +10496,6 @@
      "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
      "v": "2778"
     },
-    "self_heal_step": {
-     "src": "inherited",
-     "v": "120"
-    },
     "shield_flat": {
      "src": "inherited",
      "v": "0"
@@ -10837,10 +10562,6 @@
     "repairable_hp_per_step": {
      "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
      "v": "2778"
-    },
-    "self_heal_step": {
-     "src": "inherited",
-     "v": "120"
     },
     "shield_flat": {
      "src": "inherited",
@@ -10913,10 +10634,6 @@
     "repairable_hp_per_step": {
      "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_repair_hp_per_step.yaml#Repairable.HpPerStep",
      "v": "2778"
-    },
-    "self_heal_step": {
-     "src": "inherited",
-     "v": "120"
     },
     "shield_flat": {
      "src": "inherited",
@@ -11295,13 +11012,6 @@
      {
       "damage_warheads": [
        {
-        "damage": "32000",
-        "falloff": "100, 72, 50, 32, 18, 8, 0",
-        "spread": "350",
-        "tag": "Concussion_Medium_Flat",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "48000",
         "falloff": "100, 100, 0",
         "spread": "2048",
@@ -11338,24 +11048,10 @@
      {
       "damage_warheads": [
        {
-        "damage": "32000",
-        "falloff": "100, 72, 50, 32, 18, 8, 0",
-        "spread": "350",
-        "tag": "Concussion_Medium_Flat",
-        "type": "AreaDamage"
-       },
-       {
         "damage": "10000000",
         "falloff": "100, 100, 0",
         "spread": "1024",
         "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "2400",
-        "falloff": "0, 0, 100, 100, 0",
-        "spread": null,
-        "tag": "2Sec",
         "type": "SpreadDamage"
        }
       ],
@@ -11886,13 +11582,6 @@
         "type": "SpreadDamage"
        },
        {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
         "damage": "600",
         "falloff": "0, 0, 100, 100, 0",
         "spread": null,
@@ -11928,13 +11617,6 @@
         "type": "SpreadDamage"
        },
        {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
         "damage": "600",
         "falloff": "0, 0, 100, 100, 0",
         "spread": null,
@@ -11967,13 +11649,6 @@
         "spread": "750",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
@@ -12001,13 +11676,6 @@
         "spread": "750",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/Generals/yaml/weapons.yaml",
@@ -12035,13 +11703,6 @@
         "spread": "750",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        },
        {
         "damage": "600",
@@ -12214,13 +11875,6 @@
         "spread": "0c640",
         "tag": "1Dam",
         "type": "SpreadDamage"
-       },
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
        },
        {
         "damage": "6000",

@@ -1440,6 +1440,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			EndDropSplit();
 			engPhases.Next("capture");
 #endif
+			// ENGINEER-FOOT-LIST-AHEAD-01 (row engineer_foot_list_ahead_01): shortly before a capture visit is due, a judged list that would be too old then
+			// is rebuilt now, so the walk has a tick of its own. The visit itself is not moved.
+			FootListAhead(visitTick);
+
 			if (captureTicks.TryFire(BotVisitClock.Of(bot)))
 			{
 #if CAMEO_DEV_LOGGING

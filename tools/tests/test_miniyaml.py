@@ -110,5 +110,60 @@ class MergeTest(unittest.TestCase):
         self.assertEqual(base[0].get("Field"), "1")
 
 
+class RemovalAcrossBlocksTest(unittest.TestCase):
+    """A ``-Key`` in one block of a definition applies as in the engine
+    (MiniYaml.cs: kept while blocks join, applied while inheritance resolves)."""
+
+    BASE = "^Base:\n\tTrait:\n\t\tField: 1\n\tOther:\n\t\tKeep: 1\n\t\tDrop: 1\n"
+
+    def resolve(self, *blocks: str) -> miniyaml.Node:
+        """Resolve weapon ``a``; each block is its own file, in the given order."""
+        with tempfile.TemporaryDirectory() as tmp:
+            mod = pathlib.Path(tmp) / "mods" / "cameo"
+            mod.mkdir(parents=True)
+            manifest = "Weapons:\n"
+            for number, text in enumerate((self.BASE, *blocks)):
+                write(str(mod), f"{number}.yaml", text)
+                manifest += f"\tcameo|{number}.yaml\n"
+            write(str(mod), "mod.yaml", manifest)
+            return miniyaml.Ruleset(tmp).resolve_weapon("a")
+
+    def keys(self, node: miniyaml.Node, name: str) -> list[str]:
+        return [c.key for c in node.child(name).children]
+
+    def test_later_block_removes_an_inherited_node(self):
+        node = self.resolve("a:\n\tInherits: ^Base\n", "a:\n\t-Trait:\n")
+        self.assertIsNone(node.child("Trait"))
+
+    def test_removal_also_covers_a_node_an_earlier_block_changed(self):
+        node = self.resolve("a:\n\tInherits: ^Base\n\tTrait:\n\t\tField: 2\n",
+                            "a:\n\t-Trait:\n")
+        self.assertIsNone(node.child("Trait"))
+
+    def test_node_added_after_a_removal_starts_empty(self):
+        node = self.resolve("a:\n\tInherits: ^Base\n\tTrait:\n\t\tField: 2\n",
+                            "a:\n\t-Trait:\n",
+                            "a:\n\tTrait:\n\t\tNew: 3\n")
+        self.assertEqual(self.keys(node, "Trait"), ["New"])
+
+    def test_the_same_rules_hold_one_level_deeper(self):
+        first = "a:\n\tInherits: ^Base\n\tOther:\n\t\tDrop: 2\n"
+        removal = "a:\n\tOther:\n\t\t-Drop:\n"
+        self.assertEqual(self.keys(self.resolve(first, removal), "Other"), ["Keep"])
+        self.assertEqual(self.keys(self.resolve("a:\n\tInherits: ^Base\n", removal), "Other"), ["Keep"])
+        node = self.resolve(first, removal, "a:\n\tOther:\n\t\tDrop: 3\n")
+        self.assertEqual(node.get("Other", "Drop"), "3")
+
+    def test_no_literal_removal_stays_inside_a_new_node(self):
+        node = self.resolve("a:\n\tFresh:\n\t\tX: 1\n\t\t-X:\n")
+        self.assertEqual(self.keys(node, "Fresh"), [])
+
+    def test_joining_blocks_applies_no_removal(self):
+        first = [miniyaml.Node("A", "1"), miniyaml.Node("B", "2")]
+        joined = miniyaml.merge_definitions(first, [miniyaml.Node("-A", ""), miniyaml.Node("A", "3")])
+        self.assertEqual([(n.key, n.value) for n in joined],
+                         [("A", "1"), ("B", "2"), ("-A", ""), ("A", "3")])
+
+
 if __name__ == "__main__":
     unittest.main()

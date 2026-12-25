@@ -338,6 +338,8 @@ effect_classes:
   ER_route_retry: restraint            # FIX-C7 (b): a refused capture site is not route-checked again until its learned wait ends; one retry per pass; nothing is ordered or refused
   engineer_drop_scan_cost_01: restraint  # ENGINEER-DROP-SCAN-COST-01: a Trigger A drop scan that found no target to try is skipped for at most 250 ticks; a drop can start up to 10 s later, never earlier, nothing else changes
   engineer_foot_capture_cost_01: restraint  # ENGINEER-FOOT-CAPTURE-COST-01: the general capture pass keeps its judged target list for at most 250 ticks; a new target is chosen up to 10 s later, never earlier; routes, guard and danger tests stay live
+  engineer_foot_list_ahead_01: restraint  # ENGINEER-FOOT-LIST-AHEAD-01: the judged capture target list is rebuilt up to 25 ticks before the visit that needs it, in a tick of its own; the visit reads a list up to 25 ticks old; nothing is ordered or refused
+  engineer_handoff_free_stamp_01: restraint  # ENGINEER-HANDOFF-FREE-STAMP-01: the transport availability stamp moves only when a craft became free; a refused capture hand-off or drop scan is not asked again on every change of the owned carriers (at most its own wait later)
   wave_bar_value_aware: capability    # ARMY-BLOB-01 F1e E2: the WAVE-MIN unit bar drops to ceil(value bar / mean eligible combat unit value) when the combat units carry the value bar alone (learned floor, never above the tier bar), frozen per team order; value bar unchanged
   wave_bar_learned: capability        # ATTACK-BAR-LEARNED-01: in a 1v1 the tier's WAVE-MIN bars are scaled by the learned wave.start_bar_permille (prior 750, 500-1250; at least 5 units); team games keep the tier bars; the engage line still decides last
   attack_net_publish_01: restraint    # ATTACK-NET-PUBLISH-01: a team attack order is held while the estimated enemy army beats the blob (learned margin); a fresh sighting the blob beats drops the unit bar (M13: a hold part = restraint)
@@ -487,6 +489,7 @@ effect_classes:
   team_visible_enemy_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the squad manager's enemy candidates come from the team's one scan instead of a walk of every actor; same actors, same order, own-visibility as of the pass (at most one tick old, fog honest), no decision changes
   team_visible_situation_scan: neutral  # BOT-WORLD-MODEL-01 step 4 (S4b): BotSituation hands BotFogMemory.Observe the enemies the team scan lists for this bot instead of every actor of each enemy; same observed actors, same order, no decision changes
   masterai_cost_01: neutral  # MASTERAI-COST-01: the fogged enemy profile skips the sort of the remembered table and uses a box and squared distances for pressure; same profile, no decision changes
+  masterai_cost_02: neutral  # MASTERAI-COST-02: the snapshot rebuild runs over up to three bot visits; same code and order, published at most 25 ticks later, nothing refused
   team_visible_minelayer_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the observed minelayer's enemy cell pick walks the team's one scan (narrowed by this bot's overlay) instead of every actor; same enemies, same predicate, actor-id order, own-visibility as of the pass, no decision changes beyond the random pick's list order
   team_visible_turret_scan: neutral  # BOT-WORLD-MODEL-01 step 4: the turret support attack picture counts the enemy armed mobile units from the team's one scan (narrowed by this bot's overlay) instead of a walk of every mobile actor; same units, same counts and centroid, own-visibility as of the pass, no decision changes
   enemy_estimate: neutral  # BOT_ARMY_ESTIMATE_AND_CONTEST_RAMP_DESIGN_02 slice E0 (shadow): BotFogMemory feeds one estimate core per enemy beside Observe and the DEV enemy_estimate row; Remembered(), every table and every reader are unchanged, no decision changes
@@ -1334,6 +1337,9 @@ groups:
   engineer_foot_capture_cost_01:     # ENGINEER-FOOT-CAPTURE-COST-01 (builds 6+7). No prerequisite. Off = the general capture pass judges every capture-capable actor at every visit (same picks, up to 10 s earlier, slower).
     EngineerBotModule:
       FootCandidateCost: true
+  engineer_foot_list_ahead_01:       # ENGINEER-FOOT-LIST-AHEAD-01 (run C). Needs engineer_foot_capture_cost_01 (without it there is no kept list). Off = the list is rebuilt inside the visit that finds it too old (same picks, slower call).
+    EngineerBotModule:
+      FootListAhead: true
   wave_bar_value_aware:              # ARMY-BLOB-01 F1e E2. Needs WAVE-MIN (armed in ai.yaml; without it the bar is off in code). Off = the tier unit bar for every roster.
     SquadManagerBotModuleCA:
       WaveBarValueAware: true
@@ -1376,6 +1382,9 @@ groups:
   masterai_cost_01:       # MASTERAI-COST-01. No prerequisite. Off = the old sort and square-root scan (same numbers, slower).
     MasterAiBotModule:
       FastEnemyProfile: true
+  masterai_cost_02:       # MASTERAI-COST-02. No prerequisite. Off = the whole rebuild in one bot visit (same code, one long call).
+    MasterAiBotModule:
+      SplitRebuild: true
   team_visible_minelayer_scan:       # BOT-WORLD-MODEL-01 step 4. Needs team_visible_set. Off = the observed minelayer walks every actor.
     ObservedMinelayerBotModule:
       UseTeamVisibleMinelayerScan: true
@@ -1451,6 +1460,9 @@ groups:
   engineer_transport_cost_01:       # ENGINEER-TRANSPORT-COST-01 (run E or later). No prerequisite. Off = every step of a capture-run request builds its own index, queue list and counts (same answers, slower).
     FransTransportCommanderBotModule:
       CaptureRequestScope: true
+  engineer_handoff_free_stamp_01:    # ENGINEER-HANDOFF-FREE-STAMP-01 (run C). No prerequisite. Off = the stamp follows every change of owned carriers, missions and reservations (more repeated requests).
+    FransTransportCommanderBotModule:
+      AvailabilityFreeCraft: true
   engineer_no_route_memory_01:      # ENGINEER-NO-ROUTE-MEMORY-01 (builds 6+7). Needs ER_route_retry (without it no site waits and nothing is skipped). Off = the safety ranking searches a route to every near site at every visit (same gate, slower).
     EngineerBotModule:
       RankSkipsHeldSites: true

@@ -44,7 +44,7 @@ china_redguard:
 	AcceptsDeliveredExperience:
 		ValidTypes: infantry
 	Voiced:
-		VoiceSet: RedGuardVoice
+		VoiceSet: RedGuardVoice_gen
 	RenderSprites:
 		PlayerPalette: generals
 	ProducibleWithLevel:
@@ -171,7 +171,7 @@ china_tankhunter:
 		Name: secondary
 		RequiresCondition: deployed
 	Voiced:
-		VoiceSet: TankHunterVoice
+		VoiceSet: TankHunterVoice_gen
 	ProductionCostMultiplier@china_tankgeneral:
 		Multiplier: 110
 		Prerequisites: china_tankgeneral
@@ -323,7 +323,7 @@ china_hacker:
 		Voice: Attack
 	-TakeCover:
 	Voiced:
-		VoiceSet: CHHackerVoice
+		VoiceSet: CHHackerVoice_gen
 	ExperienceTrickler:
 		Interval: 60
 		Amount: 300
@@ -2035,7 +2035,7 @@ china_cinder_comingsoon:
 		Icons:
 			1: generals_cameo_sscashhack
 	Voiced:
-		VoiceSet: CHLotusVoice
+		VoiceSet: CHLotusVoice_gen
 	WithDeathAnimation@effect:
 		DeathTypes:
 			ElectricityDeath: 7
@@ -2105,7 +2105,7 @@ china_ironjaw_comingsoon:
 		Icons:
 			1: generals_cameo_sscashhack
 	Voiced:
-		VoiceSet: CHLotusVoice
+		VoiceSet: CHLotusVoice_gen
 	WithDeathAnimation@effect:
 		DeathTypes:
 			ElectricityDeath: 7
@@ -2235,7 +2235,7 @@ china_redbanner_comingsoon:
 		Icons:
 			1: generals_cameo_sscashhack
 	Voiced:
-		VoiceSet: CHLotusVoice
+		VoiceSet: CHLotusVoice_gen
 	WithDeathAnimation@effect:
 		DeathTypes:
 			ElectricityDeath: 7
@@ -2846,7 +2846,7 @@ china_leangblacklotus:
 		Icons:
 			1: generals_cameo_sscashhack
 	Voiced:
-		VoiceSet: CHLotusVoice
+		VoiceSet: CHLotusVoice_gen
 	WithDeathAnimation@effect:
 		DeathTypes:
 			ElectricityDeath: 7

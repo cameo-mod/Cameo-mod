@@ -682,6 +682,8 @@ usa_stealthfighter:
 		PlayerPalette: generals
 
 usa_aurora:
+	ReplacedInQueue:
+		Actors: usa_auroraalpha
 	Inherits: ^generals_effects_raneutralplane
 	Inherits@EXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -798,6 +800,7 @@ usa_aurora:
 
 usa_auroraalpha:
 	Inherits: usa_aurora
+	-ReplacedInQueue:
 	Buildable:
 		Queue: Aircraft, RAAircraft
 		BuildPaletteOrder: 50
@@ -901,7 +904,7 @@ usa_comanche:
 		Condition: usa_upgrade_stealthcomanche
 		Prerequisites: usa_upgrade_stealthcomanche
 	Voiced:
-		VoiceSet: USAComancheVoice
+		VoiceSet: USAComancheVoice_gen
 	Cloak:
 		InitialDelay: 68
 		CloakDelay: 68

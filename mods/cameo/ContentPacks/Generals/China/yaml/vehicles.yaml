@@ -58,7 +58,7 @@ china_mobileconstructionvehicle:
 		TransformSounds: placbldg.aud, build5.aud
 		NoTransformNotification: BuildingCannotPlaceAudio
 	Voiced:
-		VoiceSet: PRCMCCVoice
+		VoiceSet: PRCMCCVoice_gen
 	DetectCloaked:
 		Range: 6c0
 		DetectionTypes: Mine
@@ -94,9 +94,11 @@ china_mobileconstructionvehicle_bot:
 	RenderSprites:
 		Image: china_mcv
 	Voiced:
-		VoiceSet: PRCMCCVoice
+		VoiceSet: PRCMCCVoice_gen
 
 china_battlemastertank:
+	ReplacedInQueue:
+		Actors: china_nuclearbattlemaster
 	Inherits: ^generals_effects_tank
 	Inherits@EXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -158,7 +160,7 @@ china_battlemastertank:
 	AcceptsDeliveredExperience:
 		ValidTypes: vehicle
 	Voiced:
-		VoiceSet: BattlemasterTankVoice
+		VoiceSet: BattlemasterTankVoice_gen
 	GrantConditionOnPrerequisite@china_upgrade_uraniumshells:
 		Condition: urshellupgrade
 		Prerequisites: china_upgrade_uraniumshells
@@ -254,7 +256,7 @@ china_infernocannon:
 		Prerequisites: china_promotion_artillerytraining
 		InitialLevels: 1
 	Voiced:
-		VoiceSet: CHInfernoCannonVoice
+		VoiceSet: CHInfernoCannonVoice_gen
 	ProductionCostMultiplier@china_nukegeneral:
 		Multiplier: 110
 		Prerequisites: china_nukegeneral
@@ -278,6 +280,8 @@ china_infernocannon:
 		PauseOnCondition: disabled
 
 china_overlordtank:
+	ReplacedInQueue:
+		Actors: china_nuclearoverlord
 	Inherits: ^generals_effects_tank
 	Inherits@EXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
@@ -367,7 +371,7 @@ china_overlordtank:
 	AcceptsDeliveredExperience:
 		ValidTypes: vehicle
 	Voiced:
-		VoiceSet: OverlordTankVoice
+		VoiceSet: OverlordTankVoice_gen
 	GrantConditionOnPrerequisite@china_upgrade_uraniumshells:
 		Condition: urshellupgrade
 		Prerequisites: china_upgrade_uraniumshells
@@ -455,6 +459,7 @@ china_overlordtank:
 
 china_emperoroverlord:
 	Inherits: china_overlordtank
+	-ReplacedInQueue:
 	Turreted:
 		Offset: -168,0,0
 		PauseOnCondition: disabled
@@ -669,7 +674,7 @@ china_dragontank:
 	AcceptsDeliveredExperience:
 		ValidTypes: vehicle
 	Voiced:
-		VoiceSet: CHDragonTankVoice
+		VoiceSet: CHDragonTankVoice_gen
 	GrantConditionOnPrerequisite@china_upgrade_blacknapalm:
 		Condition: flameupgrade
 		Prerequisites: china_upgrade_blacknapalm
@@ -749,7 +754,7 @@ china_gattlingtank:
 	AcceptsDeliveredExperience:
 		ValidTypes: vehicle
 	Voiced:
-		VoiceSet: CHGatlingTankVoice
+		VoiceSet: CHGatlingTankVoice_gen
 	AmmoPool:
 		Ammo: 8
 		AmmoCondition: ammo
@@ -812,7 +817,7 @@ china_supplytruck:
 		DockSequence: idle
 		DockLoopSequence: idle
 	Voiced:
-		VoiceSet: CHSupplyTruckVoice
+		VoiceSet: CHSupplyTruckVoice_gen
 	StoresResources:
 		Capacity: 6
 	RenderSprites:
@@ -876,7 +881,7 @@ china_listeningoutpost:
 		Sequence: spinner
 		Offset: -256,0,256
 	Voiced:
-		VoiceSet: ListeningOutpostVoice
+		VoiceSet: ListeningOutpostVoice_gen
 	Cloak:
 		InitialDelay: 45
 		CloakDelay: 45
@@ -1057,7 +1062,7 @@ china_troopcrawler:
 	AcceptsDeliveredExperience:
 		ValidTypes: vehicle
 	Voiced:
-		VoiceSet: TroopCrawlerVoice
+		VoiceSet: TroopCrawlerVoice_gen
 	AutoDeployer:
 		DeployChance: 100
 	GainsExperience:
@@ -1114,7 +1119,7 @@ china_assaulttroopcrawler:
 		TurnSpeed: 10
 		PauseOnCondition: disabled
 	Voiced:
-		VoiceSet: AssaultTroopCrawlerVoice
+		VoiceSet: AssaultTroopCrawlerVoice_gen
 	AutoDeployer:
 		RequiresCondition: damagedslow
 	WithCargoPipsDecoration:
@@ -1368,7 +1373,7 @@ china_mobileconstructionvehicleboss:
 		TransformSounds: placbldg.aud, build5.aud
 		NoTransformNotification: BuildingCannotPlaceAudio
 	Voiced:
-		VoiceSet: PRCMCCVoice
+		VoiceSet: PRCMCCVoice_gen
 	DetectCloaked:
 		Range: 6c0
 		DetectionTypes: Mine
@@ -1404,7 +1409,7 @@ china_mobileconstructionvehicleboss_bot:
 	RenderSprites:
 		Image: china_mcv
 	Voiced:
-		VoiceSet: PRCMCCVoice
+		VoiceSet: PRCMCCVoice_gen
 
 china_leangsupplytruck:
 	BotRoles:
@@ -1589,6 +1594,7 @@ china_neutronmine:
 
 china_nuclearbattlemaster:
 	Inherits: china_battlemastertank
+	-ReplacedInQueue:
 	Inherits@weapongradeuraniumshells: ^WeaponGradeUraniumShells
 	Inherits@FusionReactors: ^FusionReactors
 	Tooltip:
@@ -1614,7 +1620,7 @@ china_nuclearbattlemaster:
 		-RequiresCondition:
 	-Armament@Atomic:
 	Voiced:
-		VoiceSet: BattlemasterTankVoice
+		VoiceSet: BattlemasterTankVoice_gen
 	GrantConditionOnPrerequisite@china_upgrade_uraniumshells:
 		Condition: urshellupgrade
 		Prerequisites: china_upgrade_uraniumshells
@@ -1631,6 +1637,7 @@ china_nuclearbattlemaster:
 
 china_nuclearoverlord:
 	Inherits: china_overlordtank
+	-ReplacedInQueue:
 	Inherits@weapongradeuraniumshells: ^WeaponGradeUraniumShells
 	Inherits@FusionReactors: ^FusionReactors
 	Tooltip:
@@ -1668,7 +1675,7 @@ china_nuclearoverlord:
 	AcceptsDeliveredExperience:
 		ValidTypes: vehicle
 	Voiced:
-		VoiceSet: OverlordTankVoice
+		VoiceSet: OverlordTankVoice_gen
 	GrantConditionOnPrerequisite@china_upgrade_uraniumshells:
 		Condition: urshellupgrade
 		Prerequisites: china_upgrade_uraniumshells

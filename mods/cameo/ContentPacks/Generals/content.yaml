@@ -22,8 +22,7 @@
 # Rules: list at index 307; naming it here as well would load it twice.
 # `split_faction.py` adds each faction's own `Include:` immediately after this one.
 
-# the Generals pack loads its own module; --revert removes these lines.
-Assemblies: OpenRA.Mods.Cameo.Unified.dll, OpenRA.Mods.AS.dll, OpenRA.Mods.CA.dll, OpenRA.Mods.Cameo.dll, OpenRA.Mods.Cnc.dll, OpenRA.Mods.D2k.dll, OpenRA.Mods.Common.dll, OpenRA.Mods.Fransbot.dll, OpenRA.Mods.Generals.dll
+# the Generals module is named in mod.yaml's Assemblies list: a list here would replace that one (and drop the DEV assembly).
 RendererConstants:
 	SequenceIndexedSheetSize: 4096
 	SequenceBgraSheetSize: 4096
@@ -40,7 +39,7 @@ Weapons:
 	ContentPacks|Generals/yaml/weapons.yaml
 Sequences:
 	ContentPacks|Generals/yaml/sequences.yaml
-FileSystem: ContentInstallerFileSystem
+FileSystem:
 	SystemPackages:
 		~cameo|bits/generals/bibs
 

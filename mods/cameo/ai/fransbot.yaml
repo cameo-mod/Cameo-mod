@@ -222,6 +222,8 @@ Player:
 		UseSharedTransportTopology: true
 		# ENGINEER-TRANSPORT-COST-01 (row engineer_transport_cost_01): one capture-run request builds its transport index, queue list, buildable names and live counts once. Same answers and orders.
 		CaptureRequestScope: true
+		# ENGINEER-HANDOFF-FREE-STAMP-01 (row engineer_handoff_free_stamp_01): the availability stamp moves only when a transport became free, so a refused hand-off is asked again then or when its wait is over.
+		AvailabilityFreeCraft: true
 	FransMinelayerBotModule:
 		RequiresCondition: enable-fransbot
 	FransSupportPowerBotModule:

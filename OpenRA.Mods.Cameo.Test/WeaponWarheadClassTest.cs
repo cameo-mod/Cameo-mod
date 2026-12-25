@@ -182,7 +182,7 @@ namespace OpenRA.Mods.Cameo.Test
 				.Select(m => (Type: m.Groups[1].Value, Family: m.Groups[2].Value))
 				.ToList();
 
-			Assert.That(csharp.Count, Is.EqualTo(43), "The C# table should list the 43 warhead types used by the loaded rules.");
+			Assert.That(csharp.Count, Is.EqualTo(49), "The C# table should list the 49 warhead types used by the loaded rules.");
 			Assert.That(csharp.Select(p => p.Type).Distinct().Count(), Is.EqualTo(csharp.Count), "Duplicate type in the C# table.");
 			Assert.That(pythonPairs.Select(p => p.Type).Distinct().Count(), Is.EqualTo(pythonPairs.Count), "Duplicate type in the Python mirror.");
 

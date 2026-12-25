@@ -71,7 +71,7 @@ TOOL_SHA256 = {
     'tools/ai/order_stream_diff.py':
         '03aa5be4052703f77feec613cfbaa26575b8585e8341d0b1d0e073a6cbc03e04',
     'tools/audit/miniyaml.py':
-        '4584f842314d770604e544356abb0153ef447d5dd9f6ba97d9c28b15879d88a7',
+        'fe047ab50a18b79b219a4ab76547c323f68d915f29bc7a04caf5e03a2908d4a7',
 }
 
 

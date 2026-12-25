@@ -57,7 +57,7 @@ gla_mobileconstructionvehicle:
 		TransformSounds: placbldg.aud, build5.aud
 		NoTransformNotification: BuildingCannotPlaceAudio
 	Voiced:
-		VoiceSet: WorkerVoice
+		VoiceSet: WorkerVoice_gen
 	Inherits@EXT: ^ExternalConditions
 	-Health:
 	# NOT a construction yard until it deploys. `^Conyard` above brings the
@@ -88,7 +88,7 @@ gla_mobileconstructionvehicle_bot:
 	RenderSprites:
 		Image: gla_mcv
 	Voiced:
-		VoiceSet: WorkerVoice
+		VoiceSet: WorkerVoice_gen
 
 gla_upgrade_boobytraps:
 	Inherits: ^UpgradeTemplate
@@ -365,7 +365,7 @@ gla_rocketbuggy:
 	AcceptsDeliveredExperience:
 		ValidTypes: vehicle
 	Voiced:
-		VoiceSet: RocketBuggyVoice
+		VoiceSet: RocketBuggyVoice_gen
 	GrantConditionOnPrerequisite@gla_upgrade_buggyammo:
 		Condition: ammoupgrade
 		Prerequisites: gla_upgrade_buggyammo
@@ -478,7 +478,7 @@ gla_battlebus:
 		PlayerPalette: generals
 		Image: gla_battlebus
 	Voiced:
-		VoiceSet: GLBattleBusVoice
+		VoiceSet: GLBattleBusVoice_gen
 	DamageMultiplier@scrap1:
 		RequiresCondition: scrap_create_bonus == 1
 		Modifier: 80
@@ -495,6 +495,8 @@ gla_battlebus:
 		RequiresSelection: true
 
 gla_battlebus_e1:
+	ReplacedInQueue:
+		Actors: gla_battlebus_toxin
 	Inherits: gla_battlebus
 	Inherits@bot: ^BotMicromanageable
 	Tooltip:
@@ -533,6 +535,7 @@ gla_battlebus_e2:
 
 gla_battlebus_toxin:
 	Inherits: gla_battlebus_e1
+	-ReplacedInQueue:
 	Tooltip:
 		Name: actor_gla_battlebus_toxin.name
 	Buildable:
@@ -640,7 +643,7 @@ gla_scorpiontank:
 	RenderSprites:
 		PlayerPalette: generals
 	Voiced:
-		VoiceSet: ScorpionTankVoice
+		VoiceSet: ScorpionTankVoice_gen
 	GrantConditionOnPrerequisite@gla_upgrade_scorpionrocket:
 		Condition: rocketupgrade
 		Prerequisites: gla_upgrade_scorpionrocket
@@ -678,6 +681,8 @@ gla_scorpiontank:
 		LevelUpNotification: LevelUpRA2
 
 gla_maraudertank:
+	ReplacedInQueue:
+		Actors: gla_demolitionmaraudertank
 	Inherits: ^generals_effects_tank
 	Inherits@EXPERIENCE: ^GainsExperience
 	Inherits@CLOAK: ^AcceptsCloakCrate
@@ -892,7 +897,7 @@ gla_toxintractor:
 	RenderSprites:
 		PlayerPalette: generals
 	Voiced:
-		VoiceSet: ToxinTractorVoice
+		VoiceSet: ToxinTractorVoice_gen
 	GrantConditionOnPrerequisite@gla_upgrade_anthraxbeta:
 		Condition: antraxbetaupgrade
 		Prerequisites: gla_upgrade_anthraxbeta
@@ -1053,7 +1058,7 @@ gla_radarvan:
 	RenderSprites:
 		PlayerPalette: generals
 	Voiced:
-		VoiceSet: CHRadarVanVoice
+		VoiceSet: CHRadarVanVoice_gen
 	Inherits@EXT: ^ExternalConditions
 	-Health:
 	WithIdleOverlay@SPINNER:
@@ -1190,6 +1195,8 @@ gla_quadcannon:
 		Bounds: 1502, 1361
 
 gla_scudlauncher:
+	ReplacedInQueue:
+		Actors: gla_scudlauncher_exp, gla_scudlauncher_tox
 	Inherits: ^generals_effects_vehicle
 	Inherits@GAINSEXPERIENCE: ^GainsExperience
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -1260,7 +1267,7 @@ gla_scudlauncher:
 	RenderSprites:
 		PlayerPalette: generals
 	Voiced:
-		VoiceSet: GLSCUDLauncherVoice
+		VoiceSet: GLSCUDLauncherVoice_gen
 	ProducibleWithLevel:
 		Prerequisites: gla_demolitiongeneral
 		InitialLevels: 2
@@ -1296,6 +1303,8 @@ gla_scudlauncher:
 
 gla_scudlauncher_exp:
 	Inherits: gla_scudlauncher
+	ReplacedInQueue:
+		Actors: gla_scudlauncher_tox
 	Buildable:
 		BuildDuration: 750
 		Prerequisites: gla_promotion_scudlauncher, gla_palace, ~gla_demolitiongeneral, ~!gla_toxingeneral, ~normalscudlauncher, ~!gla_stealthgeneral
@@ -1324,6 +1333,8 @@ gla_scudlauncher_exp:
 
 gla_scudlauncher_tox:
 	Inherits: gla_scudlauncher
+	ReplacedInQueue:
+		Actors: gla_scudlauncher_exp
 	Buildable:
 		BuildDuration: 750
 		Prerequisites: gla_promotion_scudlauncher, gla_palace, ~!gla_demolitiongeneral, ~gla_toxingeneral, ~normalscudlauncher, ~!gla_stealthgeneral
@@ -1420,7 +1431,7 @@ gla_bombtruck:
 	ChronoshiftableCA:
 		ExplodeInstead: True
 	Voiced:
-		VoiceSet: GLBombTruckVoice
+		VoiceSet: GLBombTruckVoice_gen
 	GrantConditionOnPrerequisite@gla_demolitiongeneral:
 		Condition: gla_demolitiongeneral
 		Prerequisites: gla_demolitiongeneral
@@ -1531,6 +1542,7 @@ gla_demolitionexplosive_plug:
 
 gla_demolitionmaraudertank:
 	Inherits: gla_maraudertank
+	-ReplacedInQueue:
 	Valued:
 		Cost: 1600
 	Tooltip:

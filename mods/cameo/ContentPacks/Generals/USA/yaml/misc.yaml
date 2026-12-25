@@ -125,7 +125,7 @@ Player:
 	ProvidesPrerequisite@canselectrepair:
 		Factions: usaair, glacamo, chinatnk, chinaatom, usa, china, gla
 	DamageNotifier:
-		InvalidTargets: GeneralsNoBaseAlarm
+		InvalidTargets: wall, GeneralsNoBaseAlarm
 	GeneralsAnnouncerIntervals:
 		Factions: usa, usasuper, usalsr, usaair, china, chinainf, chinatnk, chinaatom, gla, glatoxin, glademo, glacamo, leang
 	GeneralsCashBounty:

@@ -3,13 +3,19 @@
  "min_rows": 163,
  "unmapped": {
   "light_inf": "false positive: faction-barracks negation (design section 3)",
-  "trooper": "false positive: faction-barracks negation (design section 3)"
+  "trooper": "false positive: faction-barracks negation (design section 3)",
+  "usa_strategycenter": "false positive: its negated token is the building itself (!usa_strategycenter = only one allowed), so nothing replaces it"
  },
  "exclusive_pairs": [
   [
    "ra1_soviets_dragunovantimaterialsniper",
    "ra1_soviets_firerocketsoldier",
    "mutually exclusive by the first doctrines: upgrades.yaml:7 (conscription !ra_soviet_doctrine_1, granted at :15-16) and :43 (inferno !ra_soviet_doctrine_1, granted at :51-52); each disables the other once researched; the Dragunov needs ra1_soviets_doctrine_conscription (infantry.yaml:411), the firerocket soldier needs ra1_soviets_doctrine_inferno (infantry.yaml:458)"
+  ],
+  [
+   "usa_lazrpatriotdefensesystem",
+   "usa_emppatriot",
+   "mutually exclusive by the USA general: Generals USA upgrades.yaml, every general needs ~!usa_generalchosen, so a player has the laser or the superweapon general, never both"
   ]
  ],
  "buildable_together": [
@@ -59,6 +65,11 @@
    "actor": "tkm_rifleman",
    "token": "tkm_upgrade_titanarsenalupgrade",
    "reason": "PROD-TRANSFER-02 (R-A item 2): no candidate has the rifleman BuildPaletteOrder (10); spetsnaz is 120 and trooper is 1, so the tiebreak gives no answer. Open question on pending/PROD_TRANSFER_USER_CONTENT_LIST_02.md item 2."
+  },
+  {
+   "actor": "china_battlemastertank",
+   "token": "china_infantrygeneral",
+   "reason": "run C 2026-12-25: the infantry general has no other tank; the only candidate is the troop crawler china_assaulttroopcrawler, whose BuildPaletteOrder (60) differs from the Battlemaster (40), so the tiebreak gives no answer. Open question: BUILDC_SUITE_REDS_GENERALS_WORKHORSE_01.md"
   }
  ]
 }

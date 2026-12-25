@@ -221,9 +221,40 @@ namespace OpenRA.Mods.CA.Traits
 		}
 
 		/// <summary>
-		/// Merge <paramref name="overrideNodes"/> into <paramref name="baseNodes"/> in place:
-		/// same-key nodes merge recursively (override value wins when non-empty),
-		/// <c>-Key</c> removes, new keys append (deep-copied so source trees are never aliased).
+		/// Join two blocks of the same definition, as <c>MiniYaml.MergePartial</c> does for node collections.
+		/// No removal is applied here: a <c>-Key</c> stays in the list, so that resolving inheritance applies it
+		/// in order, also to an inherited node. A plain key merges into its last earlier copy, unless a <c>-Key</c>
+		/// stands after that copy; then it is appended as a new node. The inputs are not changed.
+		/// Mirror of <c>merge_definitions</c>.
+		/// </summary>
+		internal static List<MiniYamlMirrorNode> MergeDefinitions(
+			IReadOnlyList<MiniYamlMirrorNode> existing, IReadOnlyList<MiniYamlMirrorNode> overrideNodes)
+		{
+			var merged = new List<MiniYamlMirrorNode>(existing.Count + overrideNodes.Count);
+			var last = new Dictionary<string, int>(StringComparer.Ordinal);
+			foreach (var node in existing.Concat(overrideNodes))
+			{
+				if (node.Key.StartsWith("-", StringComparison.Ordinal) || !last.TryGetValue(node.Key, out var previous) ||
+					(last.TryGetValue("-" + node.Key, out var removal) && removal > previous))
+				{
+					last[node.Key] = merged.Count;
+					merged.Add(node.DeepCopy());
+					continue;
+				}
+
+				var old = merged[previous];
+				merged[previous] = new MiniYamlMirrorNode(node.Key, string.IsNullOrEmpty(node.Value) ? old.Value : node.Value,
+					MergeDefinitions(old.Children, node.Children), node.File, node.Line);
+			}
+
+			return merged;
+		}
+
+		/// <summary>
+		/// Apply <paramref name="overrideNodes"/> to <paramref name="baseNodes"/> in place, in order, as inheritance
+		/// resolving does: same-key nodes merge recursively (override value wins when non-empty), <c>-Key</c> removes,
+		/// new keys append (copied so source trees are never aliased). Not for joining two blocks of one definition:
+		/// use <see cref="MergeDefinitions"/>.
 		/// </summary>
 		internal static void MergeInto(List<MiniYamlMirrorNode> baseNodes, Dictionary<string, MiniYamlMirrorNode> index,
 			IReadOnlyList<MiniYamlMirrorNode> overrideNodes)
@@ -255,23 +286,14 @@ namespace OpenRA.Mods.CA.Traits
 				}
 				else
 				{
-					var copy = onode.DeepCopy();
+					// A new node: removals inside it apply too (the engine resolves every depth).
+					var copy = new MiniYamlMirrorNode(onode.Key, onode.Value, null, onode.File, onode.Line);
+					if (onode.Children.Count > 0)
+						MergeInto(copy.Children, new Dictionary<string, MiniYamlMirrorNode>(StringComparer.Ordinal), onode.Children);
 					baseNodes.Add(copy);
 					index[copy.Key] = copy;
 				}
 			}
-		}
-
-		/// <summary>Functional merge wrapper: deep-copies <paramref name="baseNodes"/>, merges, returns the result.</summary>
-		public static List<MiniYamlMirrorNode> MergeChildren(
-			IReadOnlyList<MiniYamlMirrorNode> baseNodes, IReadOnlyList<MiniYamlMirrorNode> overrideNodes)
-		{
-			var result = baseNodes.Select(n => n.DeepCopy()).ToList();
-			var index = new Dictionary<string, MiniYamlMirrorNode>(StringComparer.Ordinal);
-			foreach (var n in result)
-				index[n.Key] = n;
-			MergeInto(result, index, overrideNodes);
-			return result;
 		}
 
 		/// <summary>
@@ -293,7 +315,7 @@ namespace OpenRA.Mods.CA.Traits
 
 					if (merged.TryGetValue(top.Key, out var prev))
 					{
-						prev.Children = MergeChildren(prev.Children, top.Children);
+						prev.Children = MergeDefinitions(prev.Children, top.Children);
 						if (!string.IsNullOrEmpty(top.Value))
 							prev.Value = top.Value;
 					}

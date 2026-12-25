@@ -724,6 +724,10 @@ namespace OpenRA.Mods.Cameo.Test
 				"mods/cameo/ContentPacks/RedAlert2/Shared/yaml/templates.yaml",
 				"mods/cameo/ContentPacks/RedAlert2/Allies/yaml/templates.yaml",
 				"mods/cameo/ContentPacks/RedAlert2/Yuri/yaml/templates.yaml",
+
+				// GENERALS (PR 800, reviewed 2026-12-24): the USA file holds a copy of the Soviet tesla discharge template with the same unlock (pinned below); the other one only inherits the aura.
+				"mods/cameo/ContentPacks/Generals/USA/yaml/templates.yaml",
+				"mods/cameo/ContentPacks/Generals/yaml/templates.yaml",
 			};
 
 			var reads = new Regex(@"\bEnemyIn(Max)?Proximity\b|PhysicalStateName:\s*EnemyProximity\b");
@@ -739,6 +743,15 @@ namespace OpenRA.Mods.Cameo.Test
 			}
 
 			Assert.That(strangers, Is.Empty, "a new reader of the EnemyProximity state must add its unlock to the EnemyProximityUpgradeWatcher list in player.yaml and to this test");
+
+			var copies = TopLevel(File.ReadAllText(Path.Combine(root, "mods/cameo/ContentPacks/Generals/USA/yaml/templates.yaml")).Replace("\r\n", "\n"))
+				.Where(n => n.Lines.Any(l => reads.IsMatch(l))).ToList();
+			Assert.That(copies.Select(n => n.Name), Is.EqualTo(new[] { "^GeneralsCopy_tpl_RA2SovietsTeslaDischargeArmor" }));
+			Assert.That(SubNodes(copies[0]).Where(s => s.Name.StartsWith("GrantConditionOnPrerequisite@", StringComparison.Ordinal)).SelectMany(s => Items(Field(s, "Prerequisites"))),
+				Is.EqualTo(new[] { Tesla }), "the copy opens with an unlock the watcher already lists");
+			var shell = TopLevel(File.ReadAllText(Path.Combine(root, "mods/cameo/ContentPacks/Generals/yaml/templates.yaml")).Replace("\r\n", "\n"))
+				.SelectMany(n => n.Lines).Where(l => reads.IsMatch(l)).Select(l => l.Trim());
+			Assert.That(shell, Is.EqualTo(new[] { "Inherits@EnemyInProximity: ^EnemyInProximity" }), "no read of the state, only the aura");
 		}
 
 		// ---- 4. code pins ---------------------------------------------------------------------------------------------------------------

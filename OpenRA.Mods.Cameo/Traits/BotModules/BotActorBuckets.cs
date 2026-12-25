@@ -56,6 +56,17 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			}
 		}
 
+		// MASTERAI-COST-02: a rebuild that runs over several bot visits drops what died, left the world or changed hands since the walk.
+		internal void DropGone()
+		{
+			live.RemoveAll(static a => a.IsDead || !a.IsInWorld);
+			foreach (var pair in byOwner)
+			{
+				var owner = pair.Key;
+				pair.Value.RemoveAll(a => a.IsDead || !a.IsInWorld || a.Owner != owner);
+			}
+		}
+
 		// Drops every actor reference (a dead building keeps its whole trait graph alive while a list holds it). Called when the rebuild is done.
 		internal void Release()
 		{

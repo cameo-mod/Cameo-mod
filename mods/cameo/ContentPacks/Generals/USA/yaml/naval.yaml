@@ -70,7 +70,7 @@ usa_battleship:
 	WithSpriteTurret@SECONDARY:
 		Turret: secondary
 	Voiced:
-		VoiceSet: USAPaladinTankVoice
+		VoiceSet: USAPaladinTankVoice_gen
 	GainsExperience:
 		LevelUpNotification: LevelUpRA2
 	RenderSprites:

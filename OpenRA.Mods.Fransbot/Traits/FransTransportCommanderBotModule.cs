@@ -102,6 +102,11 @@ namespace OpenRA.Mods.Common.Traits
 			"False = every step builds its own, as before.")]
 		public readonly bool CaptureRequestScope = false;
 
+		[Desc("ENGINEER-HANDOFF-FREE-STAMP-01 (row engineer_handoff_free_stamp_01): TransportAvailabilityVersion moves only when a transport of a configured type",
+			"became free (empty, in no run, leased by no other module), not on every change of the owned carriers or of the running missions. A consumer that",
+			"waits on a refusal is asked again when a craft became free or its own wait is over. False = the stamp follows carriers, missions and reservations.")]
+		public readonly bool AvailabilityFreeCraft = false;
+
 		[ActorReference]
 		[Desc("Passenger actor types this module may transport for SpecOps capture/C4 missions.")]
 		public readonly FrozenSet<string> PassengerTypes = FrozenSet<string>.Empty;
@@ -1528,6 +1533,10 @@ namespace OpenRA.Mods.Common.Traits
 		int availabilityTick = -1;
 		(int Missions, int Reserved, int Carriers) availabilitySignature;
 
+		// ENGINEER-HANDOFF-FREE-STAMP-01: the free craft seen at the last stamp, and how often that count went up.
+		int availabilityFreeSeen;
+		int availabilityFreeGains;
+
 		int IBotCaptureTransportProvider.TransportAvailabilityVersion
 		{
 			get
@@ -1537,11 +1546,20 @@ namespace OpenRA.Mods.Common.Traits
 
 				availabilityTick = world.WorldTick;
 				var carriers = 0;
+				var freeOnly = Info.AvailabilityFreeCraft;
+				var stampLeases = freeOnly ? BotUnitLeases.Of(player) : null;
 				foreach (var a in world.ActorsHavingTrait<Cargo>())
-					if (a.Owner == player && a.IsInWorld && !a.IsDead)
+					if (a.Owner == player && a.IsInWorld && !a.IsDead && (!freeOnly || AvailabilityFree(a, stampLeases)))
 						carriers++;
 
+				// ENGINEER-HANDOFF-FREE-STAMP-01: with the row on the stamp moves only when a craft became free (the count of free craft went up).
+				if (freeOnly)
+					carriers = FransFreeStamp.Gains(ref availabilityFreeSeen, ref availabilityFreeGains, carriers);
+
 				var signature = (missions.Count, transportReservations.Count, carriers);
+				if (freeOnly)
+					signature = (0, 0, carriers);
+
 				if (signature != availabilitySignature)
 				{
 					availabilitySignature = signature;
@@ -5462,6 +5480,16 @@ namespace OpenRA.Mods.Common.Traits
 				IsLiveOwnedTransport(mission.Transport) &&
 				transportReservations.TryGetValue(mission.Transport, out var owner) &&
 				owner == mission.Passenger;
+		}
+
+		// ENGINEER-HANDOFF-FREE-STAMP-01: a craft a capture run could take now. The same live tests as FindAvailableTransports, without the expansion rule.
+		bool AvailabilityFree(Actor a, IBotUnitLeases leases)
+		{
+			if (!IsConfiguredTransportType(a.Info.Name) || transportReservations.ContainsKey(a) || BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner))
+				return false;
+
+			var cargo = a.TraitOrDefault<Cargo>();
+			return cargo != null && !cargo.IsTraitDisabled && cargo.IsEmpty();
 		}
 
 		bool IsConfiguredTransportType(string type)

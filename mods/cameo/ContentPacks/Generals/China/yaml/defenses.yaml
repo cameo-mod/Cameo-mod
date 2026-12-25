@@ -133,6 +133,8 @@ china_bunker:
 		RequiresSelection: true
 
 china_bunker_e1:
+	ReplacedInQueue:
+		Actors: china_fortifiedbunker_e2
 	Inherits: china_bunker
 	Tooltip:
 		Name: actor_china_bunker_e1.name
@@ -146,6 +148,8 @@ china_bunker_e1:
 		PlayerPalette: generals
 
 china_bunker_e2:
+	ReplacedInQueue:
+		Actors: china_fortifiedbunker_e2
 	Inherits: china_bunker
 	Tooltip:
 		Name: actor_china_bunker_e2.name
@@ -159,6 +163,8 @@ china_bunker_e2:
 		PlayerPalette: generals
 
 china_bunker_e3:
+	ReplacedInQueue:
+		Actors: china_fortifiedbunker_e2
 	Inherits: china_bunker
 	Tooltip:
 		Name: actor_china_bunker_e3.name

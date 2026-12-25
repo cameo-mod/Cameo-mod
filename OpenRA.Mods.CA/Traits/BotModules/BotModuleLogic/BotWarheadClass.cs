@@ -52,6 +52,7 @@ namespace OpenRA.Mods.CA.Traits
 			{ "AffectsIntegrity", BotWarheadFamily.Damage },
 			{ "HealthPercentageDamage", BotWarheadFamily.Damage },
 			{ "WarpDamage", BotWarheadFamily.Damage },
+			{ "GeneralsAreaDamage", BotWarheadFamily.Damage },
 
 			// Effect: counts iff ValidRelationships includes Enemy. Shrapnel, fragment, delayed and spawn effects count.
 			// CreateTintedCells derives from DamageWarhead, but its DoImpact only raises cell levels and never applies Damage.
@@ -77,6 +78,11 @@ namespace OpenRA.Mods.CA.Traits
 			{ "MindControl", BotWarheadFamily.Effect },
 			{ "TriggerLayerWeapon", BotWarheadFamily.Effect },
 			{ "CreateTintedCells", BotWarheadFamily.Effect },
+			// GeneralsBunkerBust: its Damage is the class default, so the Damage rule would read 0.
+			{ "GeneralsBunkerBust", BotWarheadFamily.Effect },
+			{ "GeneralsChangeOwnerToNeutral", BotWarheadFamily.Effect },
+			{ "GeneralsHistoricBonus", BotWarheadFamily.Effect },
+			{ "PaintFaerieFire", BotWarheadFamily.Effect },
 
 			// Visual: never counts.
 			{ "CreateEffect", BotWarheadFamily.Visual },
@@ -90,6 +96,7 @@ namespace OpenRA.Mods.CA.Traits
 			{ "ChronoFlashEffect", BotWarheadFamily.Visual },
 			{ "NuclearFlashEffect", BotWarheadFamily.Visual },
 			{ "Shockwave", BotWarheadFamily.Visual },
+			{ "GeneralsGlowImpact", BotWarheadFamily.Visual },
 
 			// Dummy: never counts.
 			{ "Dummy", BotWarheadFamily.Dummy },

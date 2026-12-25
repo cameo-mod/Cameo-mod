@@ -512,6 +512,7 @@ china_leangmig:
 
 china_leangoverlordtank:
 	Inherits: china_overlordtank
+	-ReplacedInQueue:
 	Buildable:
 		BuildPaletteOrder: 60
 		Prerequisites: china_leangweaponsfactory, ~leangselected
@@ -572,6 +573,7 @@ china_leangoverlordtank:
 
 china_leangpatriot:
 	Inherits: usa_patriotdefensesystem
+	-ReplacedInQueue:
 	Buildable:
 		BuildPaletteOrder: 42
 		Prerequisites: china_leangbarracks, ~leangselected

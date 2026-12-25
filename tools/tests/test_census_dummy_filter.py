@@ -100,7 +100,7 @@ class WarheadFamilyParityTest(unittest.TestCase):
         py_block = re.search(r"WARHEAD_FAMILY = \{\n(.*?)\n\}", (ROOT / "tools/balance/weapon_efficiency.py").read_text(encoding="utf-8"), re.S).group(1)
         py_pairs = re.findall(r'"(\w+)": "(\w+)"', py_block)
 
-        self.assertEqual(len(cs_pairs), 43, "C# table should list the 43 warhead types of the loaded rules")
+        self.assertEqual(len(cs_pairs), 49, "C# table should list the 49 warhead types of the loaded rules")
         self.assertEqual(len({t for t, _ in cs_pairs}), len(cs_pairs), "duplicate type in the C# table")
         self.assertEqual(len({t for t, _ in py_pairs}), len(py_pairs), "duplicate type in the Python mirror")
         self.assertEqual(dict(cs_pairs), dict(py_pairs))

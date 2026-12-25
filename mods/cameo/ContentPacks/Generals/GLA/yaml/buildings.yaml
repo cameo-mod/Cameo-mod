@@ -232,7 +232,7 @@ gla_barracks:
 		Amount: 0
 	ProvidesPrerequisite@buildingname:
 	Voiced:
-		VoiceSet: GLABarracksVoice
+		VoiceSet: GLABarracksVoice_gen
 	SpawnActorOnDeath@hole:
 		Actor: gla_barracks_hole
 	WithIdleOverlay@SMOKE:

@@ -89,8 +89,26 @@ namespace OpenRA.Mods.Cameo.Test
 			// TEMPORARY until PROD-TRANSFER-ARM-MOVE-01 (Orchestrator ruling 12-19): PROD-TRANSFER-01 (f7d40fdab) arms `ProdTransfer: true` as a scalar in the pack ai.yaml files. Every pack writes the same value, so
 			// last-writer-wins cannot differ; this exact line is allowed and nothing else is. The follow-up row moves the arming into the generic blocks of mods/cameo/ai/ai.yaml and deletes this allowance.
 			var scalar = new Regex(@"^\t\t(?!ProdTransfer: true[ \t]*\r?$)[A-Za-z][A-Za-z0-9_]*: *[^ #\r\n]", RegexOptions.Multiline);
+			// GENERALS (PR 800, reviewed 2026-12-24): a pack may bring its own bot modules (GeneralsSkillSetBotModule, @generals instances) with their scalars. A trait key that no other pack,
+			// ai.yaml or player.yaml names has one writer, so nothing can be lost; a scalar on a key with a second writer still fails here.
+			var traitKey = new Regex(@"^\t(?<key>[A-Za-z][A-Za-z0-9_]*(?:@[^:\s]+)?):", RegexOptions.Multiline);
+			var shared = files.Select(f => File.ReadAllText(f)).Append(Source("packaging/ai.yaml")).Append(Source("packaging/player.yaml"))
+				.SelectMany(t => traitKey.Matches(t).Select(m => m.Groups["key"].Value).Distinct())
+				.GroupBy(k => k).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+			Assert.That(shared, Does.Contain("BaseBuilderBotModuleCA@generic"), "the key of the Ixian stall is a shared one");
+
+			// The one reviewed override of a shared key: the Generals pack hands its bots from the shared MCV manager to its own (PR800_BOT_FIX: one owner). The base line it replaces is pinned with it.
+			const string McvHandOver = "\n\tMcvExpansionManagerBotModule:\n\t\tRequiresCondition: (genericbot || classicbot) && !generalsbot\n";
+			Assert.That(Source("packaging/ai.yaml"), Does.Contain("\n\tMcvExpansionManagerBotModule:\n\t\tSkipUnreachableDeployCellsCondition: genericbot\n\t\tRequiresCondition: genericbot || classicbot\n"));
 			foreach (var file in files)
-				Assert.That(scalar.IsMatch(File.ReadAllText(file)), Is.False, file);
+			{
+				var text = File.ReadAllText(file).Replace("\r\n", "\n").Replace(McvHandOver, "\n");
+				foreach (Match m in scalar.Matches(text))
+				{
+					var owner = traitKey.Matches(text[..m.Index]).LastOrDefault()?.Groups["key"].Value;
+					Assert.That(owner != null && !shared.Contains(owner), Is.True, file + ": " + owner + ": " + m.Value.Trim());
+				}
+			}
 		}
 
 		[Test]

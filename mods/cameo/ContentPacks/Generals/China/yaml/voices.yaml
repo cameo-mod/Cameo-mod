@@ -1,132 +1,157 @@
 # Override of one key in audio/generals.yaml (upstream's file)
-RedGuardVoice:
+RedGuardVoice_gen:
+	Inherits: RedGuardVoice
 	Voices:
 		Feedback: iredfea, iredfeb, iredfec, iredfed, iredfee
 
 # Retail voice categories Cameo lacked, one key per set.
 # Loaded after the upstream audio/generals.yaml; a set of the same name replaces only the keys it states.
-AssaultTroopCrawlerVoice:
+AssaultTroopCrawlerVoice_gen:
+	Inherits: AssaultTroopCrawlerVoice
 	Voices:
 		Move: vtromoa, vtromob, vtromoc, vtromod, vtromoe
 
-CHBunkerVoice:
+CHBunkerVoice_gen:
+	Inherits: CHBunkerVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-CHGatlingCannonVoice:
+CHGatlingCannonVoice_gen:
+	Inherits: CHGatlingCannonVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-CHHackerVoice:
+CHHackerVoice_gen:
+	Inherits: CHHackerVoice
 	Voices:
 		CaptureComplete: ihaccoa
 
-CHInternetCenterVoice:
+CHInternetCenterVoice_gen:
+	Inherits: CHInternetCenterVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-CHLotusVoice:
+CHLotusVoice_gen:
+	Inherits: CHLotusVoice
 	Voices:
 		CaptureComplete: iblacoa
 
-CHMissileSiloVoice:
+CHMissileSiloVoice_gen:
+	Inherits: CHMissileSiloVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-CHNuclearReactorVoice:
+CHNuclearReactorVoice_gen:
+	Inherits: CHNuclearReactorVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-CHPropagandaCenterVoice:
+CHPropagandaCenterVoice_gen:
+	Inherits: CHPropagandaCenterVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-CHSpeakerTowerVoice:
+CHSpeakerTowerVoice_gen:
+	Inherits: CHSpeakerTowerVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-CHSupplyTruckVoice:
+CHSupplyTruckVoice_gen:
+	Inherits: CHSupplyTruckVoice
 	Voices:
 		Build: vsupsef
 
-GLSCUDStormVoice:
+GLSCUDStormVoice_gen:
+	Inherits: GLSCUDStormVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-GLTunnelNetworkVoice:
+GLTunnelNetworkVoice_gen:
+	Inherits: GLTunnelNetworkVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-KingRaptorVoice:
+KingRaptorVoice_gen:
+	Inherits: KingRaptorVoice
 	Voices:
 		Attack: vrapa2a, vrapa2b, vrapa2c, vrapa2d, vrapa2e, vrapa2f, vrapata, vrapatb, vrapatc, vrapatd, vrapate
 
-PRCAirfieldVoice:
+PRCAirfieldVoice_gen:
+	Inherits: PRCAirfieldVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-PRCBarracksVoice:
+PRCBarracksVoice_gen:
+	Inherits: PRCBarracksVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 		Action:
 
-PRCCommandCenterVoice:
+PRCCommandCenterVoice_gen:
+	Inherits: PRCCommandCenterVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-PRCSupplyVoice:
+PRCSupplyVoice_gen:
+	Inherits: PRCSupplyVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-PRCWarFactoryVoice:
+PRCWarFactoryVoice_gen:
+	Inherits: PRCWarFactoryVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-USAColdFusionReactorVoice:
+USAColdFusionReactorVoice_gen:
+	Inherits: USAColdFusionReactorVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
-USAParticleCannonVoice:
+USAParticleCannonVoice_gen:
+	Inherits: USAParticleCannonVoice
 	Voices:
 		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
 		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
 
 # Retail VoiceEnter clips: one key added to the named set.
-AssaultTroopCrawlerVoice:
+AssaultTroopCrawlerVoice_gen:
 	Voices:
 		Enter: vtromoa, vtromob, vtromoc, vtromod, vtromoe
 
-CHSupplyTruckVoice:
+CHSupplyTruckVoice_gen:
 	Voices:
 		Enter: vsupmoa, vsupmob, vsupmoc, vsupmod, vsupmoe
 
-OverlordTankVoice:
+OverlordTankVoice_gen:
+	Inherits: OverlordTankVoice
 	Voices:
 		Enter: vovemoa, vovemob, vovemoc, vovemod, vovemoe, vovemof, vovemog
 
 # Retail source: ZeroHour Voice.ini GattlingTankVoiceRapid (vgatraa, vgatrab, vgatrac); the object's VoiceRapidFire.
-CHGatlingTankVoice:
+CHGatlingTankVoice_gen:
+	Inherits: CHGatlingTankVoice
 	Voices:
 		RapidFire: vgatraa, vgatrab, vgatrac
 		Crush: vgatcra, vgatcrb, vgatcrc
 		GenMobileSilent:
 
-CHDragonTankVoice:
+CHDragonTankVoice_gen:
+	Inherits: CHDragonTankVoice
 	Voices:
 		FirestormOrder: vdraa2a, vdraa2b, vdraa2c, vdraa2d
 

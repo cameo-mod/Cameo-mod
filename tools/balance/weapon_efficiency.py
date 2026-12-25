@@ -151,6 +151,7 @@ WARHEAD_FAMILY = {
     "AffectsIntegrity": "Damage",
     "HealthPercentageDamage": "Damage",
     "WarpDamage": "Damage",
+    "GeneralsAreaDamage": "Damage",
     # Effect: counts iff ValidRelationships includes Enemy (engine default Ally|Neutral|Enemy).
     "GrantExternalCondition": "Effect",
     "ApplyPhysicalState": "Effect",
@@ -174,6 +175,10 @@ WARHEAD_FAMILY = {
     "MindControl": "Effect",
     "TriggerLayerWeapon": "Effect",
     "CreateTintedCells": "Effect",
+    "GeneralsBunkerBust": "Effect",  # its Damage is the class default, so the Damage rule would read 0
+    "GeneralsChangeOwnerToNeutral": "Effect",
+    "GeneralsHistoricBonus": "Effect",
+    "PaintFaerieFire": "Effect",
     # Visual: never counts.
     "CreateEffect": "Visual",
     "LeaveSmudge": "Visual",
@@ -186,6 +191,7 @@ WARHEAD_FAMILY = {
     "ChronoFlashEffect": "Visual",
     "NuclearFlashEffect": "Visual",
     "Shockwave": "Visual",
+    "GeneralsGlowImpact": "Visual",
     # Dummy: never counts.
     "Dummy": "Dummy",
 }

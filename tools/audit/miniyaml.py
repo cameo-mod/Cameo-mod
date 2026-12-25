@@ -113,10 +113,37 @@ def load_text(text: str, source: str = "<memory>") -> list[Node]:
 # Merging (engine MiniYaml.Merge semantics, close approximation)
 # --------------------------------------------------------------------------- #
 
+def merge_definitions(existing: list[Node], override: list[Node]) -> list[Node]:
+    """Join two blocks of the same definition, as MiniYaml.MergePartial does for
+    node collections (engine/OpenRA.Game/MiniYaml.cs, ~L775-829).
+
+    No removal is applied here. A ``-Key`` stays in the list, so that resolving
+    inheritance applies it in order, also to an inherited node. A plain key
+    merges into its last earlier copy, unless a ``-Key`` stands after that copy;
+    then it is appended as a new node. Returns a new list; the inputs are not
+    changed."""
+    merged: list[Node] = []
+    last: dict[str, int] = {}
+    for node in (*existing, *override):
+        previous = last.get(node.key)
+        if (node.key.startswith("-") or previous is None
+                or last.get("-" + node.key, -1) > previous):
+            last[node.key] = len(merged)
+            merged.append(node.deep_copy())
+            continue
+        old = merged[previous]
+        merged[previous] = Node(node.key, node.value or old.value,
+                                merge_definitions(old.children, node.children),
+                                node.file, node.line)
+    return merged
+
+
 def _merge_into(base: list[Node], index: dict[str, Node], override: list[Node]) -> None:
-    """Merge ``override`` nodes into ``base`` in place: same-key nodes merge
-    recursively (override value wins when non-empty), ``-Key`` removes,
-    new keys append (deep-copied so source trees are never aliased)."""
+    """Apply ``override`` nodes to ``base`` in place, in order, as inheritance
+    resolving does (MiniYaml.cs ResolveInherits, ~L635-682): same-key nodes merge
+    recursively (override value wins when non-empty), ``-Key`` removes, new keys
+    append (copied so source trees are never aliased). Not for joining two
+    blocks of one definition: use ``merge_definitions``."""
     for onode in override:
         if onode.key.startswith("-"):
             target = onode.key[1:]
@@ -132,7 +159,10 @@ def _merge_into(base: list[Node], index: dict[str, Node], override: list[Node]) 
             _merge_into(existing.children, child_index, onode.children)
             existing.file, existing.line = onode.file, onode.line
         else:
-            copy = onode.deep_copy()
+            # A new node: removals inside it apply too (the engine resolves
+            # every depth, MiniYaml.cs ~L667-673).
+            copy = Node(onode.key, onode.value, [], onode.file, onode.line)
+            _merge_into(copy.children, {}, onode.children)
             base.append(copy)
             index[copy.key] = copy
 
@@ -257,7 +287,7 @@ class Ruleset:
                     continue
                 if top.key in merged:
                     prev = merged[top.key]
-                    prev.children = merge_children(prev.children, top.children)
+                    prev.children = merge_definitions(prev.children, top.children)
                     if top.value:
                         prev.value = top.value
                 else:

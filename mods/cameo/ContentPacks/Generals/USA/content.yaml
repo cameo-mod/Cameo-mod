@@ -41,7 +41,7 @@ Voices:
 	ContentPacks|Generals/USA/yaml/voices.yaml
 
 # EVA-MOUNT begin
-FileSystem: ContentInstallerFileSystem
+FileSystem:
 	SystemPackages:
 		~cameo|bits/generals/eva: generals_eva
 # EVA-MOUNT end

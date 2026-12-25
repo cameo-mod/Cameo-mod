@@ -221,6 +221,14 @@ class ByteEquivalenceGoldenTest(unittest.TestCase):
 
     def test_pricing_output_matches_pre_change_golden(self):
         rs = Ruleset(ROOT)
+        # The Generals pack (PR 800) adds 283 actors to the armor census and its own shield rows to the Versus mean.
+        # Neither is part of the wiring this golden freezes, so the pack stays out of the legacy census.
+        for table in (rs.actors, rs.weapons):
+            pack = [name for name, node in table.items()
+                    if "/ContentPacks/Generals/" in node.file.replace("\\", "/")]
+            self.assertTrue(pack, "Review the Generals pack path")
+            for name in pack:
+                del table[name]
         # ffe728669 raised live M.A.D. Tank HP, changing the shield weight's
         # raw-health denominator. Keep the legacy census in this test only.
         mad_tank = rs.actor("ra1_soviets_madtank")

@@ -67,6 +67,8 @@ usa_humvee:
 	WithSpriteTurret:
 	Inherits@EXT: ^ExternalConditions
 	Inherits@IFV: ^IFVConditions
+	Armament@hmg:  # like our other IFVs; without this the Humvee takes the RA1 machine gunner weapon
+		Weapon: RA2CRM60H
 	AcceptsDeliveredExperience:
 		ValidTypes: usa_pilot
 	Cargo:
@@ -101,7 +103,7 @@ usa_humvee:
 	Inherits@ProducesDrones: ^ProducesDrones
 	-Health:
 	Voiced:
-		VoiceSet: USAHumveeVoice
+		VoiceSet: USAHumveeVoice_gen
 	GrantConditionOnPrerequisite@usa_upgrade_towmissile:
 		Condition: usa_upgrade_towmissile
 		Prerequisites: usa_upgrade_towmissile
@@ -286,7 +288,7 @@ usa_tomahawk:
 	AcceptsDeliveredExperience:
 		ValidTypes: usa_pilot
 	Voiced:
-		VoiceSet: TomahawkLauncherVoice
+		VoiceSet: TomahawkLauncherVoice_gen
 	RenderSprites:
 		PlayerPalette: generals
 	Inherits@ProducesDrones: ^ProducesDrones
@@ -355,7 +357,7 @@ usa_crusadertank:
 	AcceptsDeliveredExperience:
 		ValidTypes: usa_pilot
 	Voiced:
-		VoiceSet: USACrusaderTankVoice
+		VoiceSet: USACrusaderTankVoice_gen
 	Inherits@ProducesDrones: ^ProducesDrones
 	-Health:
 	RenderSprites:
@@ -393,7 +395,7 @@ usa_lasercrusader:
 	AttackTurreted:
 		PauseOnCondition: disabled || lowpower
 	Voiced:
-		VoiceSet: USALaserTankVoice
+		VoiceSet: USALaserTankVoice_gen
 	RenderSprites:
 		PlayerPalette: generals
 
@@ -458,7 +460,7 @@ usa_paladintank:
 	AcceptsDeliveredExperience:
 		ValidTypes: usa_pilot
 	Voiced:
-		VoiceSet: USAPaladinTankVoice
+		VoiceSet: USAPaladinTankVoice_gen
 	Inherits@ProducesDrones: ^ProducesDrones
 	-Health:
 	RenderSprites:
@@ -643,7 +645,7 @@ usa_avenger:
 	AcceptsDeliveredExperience:
 		ValidTypes: usa_pilot
 	Voiced:
-		VoiceSet: USAAvengerVoice
+		VoiceSet: USAAvengerVoice_gen
 	Inherits@ProducesDrones: ^ProducesDrones
 	-Health:
 	RenderSprites:
@@ -714,7 +716,7 @@ usa_ambulance:
 		MaxWeight: 4
 		LoadingCondition: notmobile
 	Voiced:
-		VoiceSet: USAAmbulanceVoice
+		VoiceSet: USAAmbulanceVoice_gen
 	ProductionCostMultiplier@usa_airforcegeneral:
 		Multiplier: 133
 		Prerequisites: usa_airforcegeneral
@@ -785,7 +787,7 @@ usa_microwavetank:
 	AcceptsDeliveredExperience:
 		ValidTypes: usa_pilot
 	Voiced:
-		VoiceSet: USAMicrowaveTankVoice
+		VoiceSet: USAMicrowaveTankVoice_gen
 	Inherits@ProducesDrones: ^ProducesDrones
 	-Health:
 	ProductionCostMultiplier@usa_airforcegeneral:
@@ -840,7 +842,7 @@ usa_mobileconstructionvehicle:
 		TransformSounds: placbldg.aud, build5.aud
 		NoTransformNotification: BuildingCannotPlaceAudio
 	Voiced:
-		VoiceSet: USAMCCVoice
+		VoiceSet: USAMCCVoice_gen
 	DetectCloaked:
 		Range: 6c0
 		DetectionTypes: Mine
@@ -873,7 +875,7 @@ usa_mobileconstructionvehicle_bot:
 	RenderSprites:
 		Image: usa_mobileconstructionvehicle
 	Voiced:
-		VoiceSet: USAMCCVoice
+		VoiceSet: USAMCCVoice_gen
 
 usa_controlrods_plug:
 	Tooltip:
@@ -971,7 +973,7 @@ usa_chinook:
 		Actor: usa_chinook_husk
 		-RequiresCondition:
 	Voiced:
-		VoiceSet: USAChinookVoice
+		VoiceSet: USAChinookVoice_gen
 	Cargo:
 		Types: Infantry, Hacker, Fremen, Vehicle
 		MaxWeight: 8

@@ -488,7 +488,7 @@
 	Selectable:
 		Class: angrymob
 	Voiced:
-		VoiceSet: AngryMobVoice
+		VoiceSet: AngryMobVoice_gen
 	RenderSprites:
 		Image: gla_angrymob
 	GainsExperience:
