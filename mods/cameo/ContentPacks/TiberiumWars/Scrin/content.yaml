@@ -7,6 +7,7 @@ Rules:
 	ContentPacks|TiberiumWars/Scrin/yaml/infantry.yaml
 	ContentPacks|TiberiumWars/Scrin/yaml/vehicles.yaml
 	ContentPacks|TiberiumWars/Scrin/yaml/aircraft.yaml
+	ContentPacks|TiberiumWars/Scrin/yaml/ai.yaml
 
 Weapons:
 	ContentPacks|TiberiumWars/Scrin/yaml/weapons.yaml

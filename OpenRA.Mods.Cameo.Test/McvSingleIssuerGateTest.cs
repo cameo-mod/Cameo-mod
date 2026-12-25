@@ -203,6 +203,7 @@ namespace OpenRA.Mods.Cameo.Test
 			["CA/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManagerCA.RefineryReady.cs"] = "world.ActorsHavingTrait<BaseProvider>().Count(a => a.Owner == player)", // counts only (PROTOSS-STALL-FIX-01): the one order is a CancelProduction of a queue item, no unit selection
 			["CA/Traits/BotModules/CaptureManagerBotModuleCA.cs"] = "world.ActorsHavingTrait<Captures>()",
 			["CA/Traits/BotModules/HarvesterBotModuleCA.cs"] = "world.ActorsHavingTrait<Harvester>()",
+			["CA/Traits/BotModules/HarvesterBotModuleCA.HarvHitFarGuard01.cs"] = "a.Info.HasTraitInfo<BuildingInfo>())", // own armed buildings, read as cover points; orders go to harvesters
 			["CA/Traits/BotModules/SquadManagerBotModuleCA.AggTeam.cs"] = "World.ActorsHavingTrait<BaseBuilding>()", // buildings
 			["CA/Traits/BotModules/SquadManagerBotModuleCA.cs"] = "!Info.ExcludeFromSquadsTypes.Contains(a.Info.Name)", // type list (pin only)
 			["CA/Traits/BotModules/SquadManagerBotModuleCA.Stalemate.cs"] = "World.ActorsHavingTrait<AttackBase>()", // armed units (pin only)

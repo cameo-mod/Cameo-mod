@@ -86,6 +86,7 @@ Player:
 			ra1_allies_techcenter: 5
 			ra1_allies_servicedepot: 1
 			ra1_allies_chronosphere: 1
+			ra1_allies_reinforcementpad: 1
 			ra1_allies_pillbox: 10
 			ra1_allies_camopillbox: 10
 			ra1_allies_gunturret: 10
@@ -119,6 +120,9 @@ Player:
 			ra1_allies_heavyaatank: 5
 			ra1_allies_artillery: 3
 			ra1_allies_longbow: 5
+			ra1_allies_gunboat: 3
+			ra1_allies_destroyer: 3
+			ra1_allies_cruiser: 5
 			ra1_allies_blackhawk: 5
 			ra1_allies_chinooktransport: 1
 			ra1_allies_upgrade_advancedradarsystems: 1

@@ -406,11 +406,11 @@ namespace OpenRA.Mods.CA.Traits
 			// c3, c4, c5: S2, S2b, S4, S5, S6, S7, S9 (Pipeline01Stages.cs); S5 reads the counts of this snapshot.
 			s.StageSource = stage => PipelineStageNames(stage, queue, buildable, pipelineCurrentPower, law, s);
 
-			// S3: the same gate as ChooseOpeningStandard (switch, building queue, before OpeningStandardMaxTicks, one yard, no front defence want).
+			// S3: the same gate as ChooseOpeningStandard (switch, building queue, before OpeningStandardMaxTicks, one yard, no front defence want; a want held before first sight does not count).
 			if (OpeningStepOn && !s.DefenceQueue && now < b.OpeningStandardMaxTicks
-				&& OwnedOrQueuedCount(b.ConstructionYardTypes) <= 1 && !(law != null && law.WantedFrontDefence != null))
+				&& OwnedOrQueuedCount(b.ConstructionYardTypes) <= 1 && !FrontDefenceWanted(law))
 			{
-				var airRole = pipelineAirRole ??= new HashSet<string>(b.ProductionTypes.Except(b.BarracksTypes).Except(b.VehiclesFactoryTypes).Except(b.NavalProductionTypes));
+				var airRole = pipelineAirRole ??= BaseFix01CA.AirRole(b.ProductionTypes, b.BarracksTypes, b.VehiclesFactoryTypes, b.NavalProductionTypes, b.ConstructionYardTypes);
 				s.OpeningActive = true;
 				s.OpeningOrder = BaseFix01CA.StandardOrder(b.OpeningSecondBarracksFirstFactions.Contains(player.Faction.InternalName));
 				s.OpeningStatus = role =>

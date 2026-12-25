@@ -33,6 +33,7 @@ namespace OpenRA.Mods.CA.Traits
 			public int Since;
 			public bool Issued;
 			public RefineryAnchorClaim? FirstService;
+			public bool Outer;
 		}
 
 		readonly List<Entry> pending = [];
@@ -41,6 +42,7 @@ namespace OpenRA.Mods.CA.Traits
 		readonly Dictionary<string, int> counts = [];
 		readonly HashSet<string> queued = [];
 		readonly Dictionary<string, int> outstanding = [];
+		int outerPending;
 		readonly Dictionary<object, RefineryAnchorClaim> firstService = new(ReferenceEqualityComparer.Instance);
 
 		public static bool IsDepot(bool template, bool repairsUnits, bool groundClient, bool producer, bool armed) =>
@@ -50,15 +52,20 @@ namespace OpenRA.Mods.CA.Traits
 
 		public static string Pool(string name, bool depot) => depot ? "@repair-depot" : name;
 
-		public void Reserve(object order, object queue, string name, int tick, RefineryAnchorClaim? claim = null)
+		public void Reserve(object order, object queue, string name, int tick, RefineryAnchorClaim? claim = null, bool outer = false)
 		{
-			pending.Add(new Entry { Order = order, Queue = queue, Name = name, Since = tick, FirstService = claim });
+			pending.Add(new Entry { Order = order, Queue = queue, Name = name, Since = tick, FirstService = claim, Outer = outer });
 			outstanding[name] = outstanding.GetValueOrDefault(name) + 1;
+			if (outer)
+				outerPending++;
 		}
 
 		void Remove(int index)
 		{
 			outstanding[pending[index].Name]--;
+			if (pending[index].Outer)
+				outerPending--;
+
 			pending.RemoveAt(index);
 		}
 
@@ -174,6 +181,12 @@ namespace OpenRA.Mods.CA.Traits
 		public int Total(string name) => counts.GetValueOrDefault(name) + outstanding.GetValueOrDefault(name);
 
 		public bool PendingOrQueued(string name) => queued.Contains(name) || outstanding.GetValueOrDefault(name) > 0;
+
+		/// <summary>A start is issued and not yet seen in its queue.</summary>
+		public bool OnItsWay(string name) => outstanding.GetValueOrDefault(name) > 0;
+
+		/// <summary>Such a start was ordered by another module of this bot.</summary>
+		public bool OuterOnItsWay => outerPending > 0;
 
 		public IEnumerable<string> PendingNames()
 		{
@@ -320,6 +333,10 @@ namespace OpenRA.Mods.CA.Traits
 
 			RefreshStarts();
 			if (RefineryBeforeTechArmed && RefineryBeforeTechType(info.Name) && startLedger.PendingOrQueued(info.Name))
+				return false;
+
+			// GENERALS-BOT-REFINERY-01: another module ordered a refinery that no queue shows yet.
+			if (startLedger.OuterOnItsWay && Info.RefineryTypes.Contains(info.Name))
 				return false;
 
 			var limit = StartLimit(info);

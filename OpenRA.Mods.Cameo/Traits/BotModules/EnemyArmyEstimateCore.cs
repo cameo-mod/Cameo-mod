@@ -70,9 +70,13 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			/// <summary>The bot's own army share of its spend over the same 3000 ticks, per mille (the core applies the floor).</summary>
 			public readonly int OwnArmySpendSharePermille;
 
+			/// <summary>How many units of the harvester inputs make one harvester: 1 = a number of harvesters, 1000 = the worth in thousandths (HarvesterWorthCA).</summary>
+			public readonly int HarvesterUnit;
+
 			public Inputs(int rememberedProductionBuildings, int rememberedRefineries, int rememberedHarvesters,
 				int ownProductionBuildings, int ownRefineries, int ownHarvesters, bool coreStale,
-				long ownRatePerBuildingMilli, long incomePerRefineryMilli, long incomePerHarvesterMilli, int ownArmySpendSharePermille)
+				long ownRatePerBuildingMilli, long incomePerRefineryMilli, long incomePerHarvesterMilli, int ownArmySpendSharePermille,
+				int harvesterUnit = 1)
 			{
 				RememberedProductionBuildings = rememberedProductionBuildings;
 				RememberedRefineries = rememberedRefineries;
@@ -85,6 +89,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				IncomePerRefineryMilli = incomePerRefineryMilli;
 				IncomePerHarvesterMilli = incomePerHarvesterMilli;
 				OwnArmySpendSharePermille = ownArmySpendSharePermille;
+				HarvesterUnit = harvesterUnit;
 			}
 		}
 
@@ -331,7 +336,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			coreStale = inputs.CoreStale;
 			buildingRateMilli = p * Math.Max(0, inputs.OwnRatePerBuildingMilli);
 
-			var income = Math.Max(refineries * Math.Max(0, inputs.IncomePerRefineryMilli), harvesters * Math.Max(0, inputs.IncomePerHarvesterMilli));
+			var income = Math.Max(refineries * Math.Max(0, inputs.IncomePerRefineryMilli),
+				harvesters * Math.Max(0, inputs.IncomePerHarvesterMilli) / Math.Max(1, inputs.HarvesterUnit));
 			var share = Math.Max(settings.ArmySpendShareFloorPermille, inputs.OwnArmySpendSharePermille);
 			econRateMilli = income * share / 1000;
 

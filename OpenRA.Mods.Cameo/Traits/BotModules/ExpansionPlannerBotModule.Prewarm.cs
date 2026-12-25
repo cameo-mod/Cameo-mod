@@ -96,14 +96,18 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		sealed class BotCodeWalk
 		{
-			// Clamps on the walk, not behaviour. The named paths go first and are cut by neither MethodCap nor the time limit;
-			// NamedClamp only stops a runaway. OutsideDepth is how far the walk follows calls outside the mod assemblies.
+			// Clamps on the walk, not behaviour. The mod's own methods and their call slots go first and are cut by neither MethodCap nor a time limit;
+			// their clamp only stops a runaway. OutsideDepth is how far the walk follows calls outside the mod assemblies.
 			const int OutsideDepth = 3;
 			const int MethodCap = 40000;
 			const int NamedClamp = 100000;
 			const double LoadSeconds = 5;
 
-			// The slot pass starts no method after this many seconds of the whole walk.
+			// JIT-WARM-03: the engine and framework part of the named paths starts no method after this many seconds of the whole walk.
+			// The time from here to SlotSeconds belongs to the call slots of that part, so the stop never costs the slots.
+			const double OutsideSeconds = 8.5;
+
+			// The slot pass over the engine and framework methods starts no method after this many seconds of the whole walk.
 			const double SlotSeconds = 10;
 
 			const BindingFlags Declared = BindingFlags.Public | BindingFlags.NonPublic |
@@ -114,7 +118,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				.Select(f => (OpCode)f.GetValue(null))
 				.ToDictionary(op => unchecked((ushort)op.Value));
 
+			static readonly Dictionary<Assembly, bool> ModAssemblies = new();
+
 			readonly Queue<(MethodBase Method, int Depth)> pending = new();
+
+			// JIT-WARM-03: the mod's own methods, always taken before the engine and framework methods in pending.
+			readonly Queue<(MethodBase Method, int Depth)> ownPending = new();
 			readonly Dictionary<(IntPtr Method, RuntimeTypeHandle Type), int> methods = new();
 			readonly Dictionary<Type, int> types = new();
 			readonly HashSet<(IntPtr Method, RuntimeTypeHandle Type)> prepared = new();
@@ -123,6 +132,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			// JIT-WARM-02: the virtual methods of the walk, in its order; the mod's own first.
 			readonly List<(MethodBase Method, RuntimeTypeHandle[] TypeArguments)> ownSlots = new();
 			readonly List<(MethodBase Method, RuntimeTypeHandle[] TypeArguments)> otherSlots = new();
+			int ownSlotsFilled;
+			int otherSlotsFilled;
+
+			// JIT-WARM-03: true while only the mod's own methods and slots are taken; the others wait in pending.
+			bool ownOnly;
 			bool optional;
 
 #if CAMEO_DEV_LOGGING
@@ -135,9 +149,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			double namedMs;
 			int namedCut;
 			int namedCutMod;
-			int slotsDone;
 			long slotJit;
 			double slotMs;
+			int namedOwn;
+			int namedLeft;
 #endif
 
 			public int Failed { get; private set; }
@@ -146,9 +161,21 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 			static bool IsModType(Type type)
 			{
-				var name = type.Assembly.GetName().Name;
-				return name.StartsWith("OpenRA.Mods.CA", StringComparison.Ordinal) || name.StartsWith("OpenRA.Mods.Cameo", StringComparison.Ordinal);
+				var assembly = type.Assembly;
+				if (ModAssemblies.TryGetValue(assembly, out var own))
+					return own;
+
+				// By name: the Generals pack is an assembly of its own and can be missing.
+				var name = assembly.GetName().Name;
+				own = name.StartsWith("OpenRA.Mods.CA", StringComparison.Ordinal)
+					|| name.StartsWith("OpenRA.Mods.Cameo", StringComparison.Ordinal)
+					|| name.StartsWith("OpenRA.Mods.Generals", StringComparison.Ordinal);
+				ModAssemblies[assembly] = own;
+				return own;
 			}
+
+			// JIT-WARM-03: the mod's own methods have room above the clamp of the others, so those can never push a bot method out.
+			int Limit(Type type) => optional ? MethodCap : IsModType(type) ? 2 * NamedClamp : NamedClamp;
 
 			// An OpenRA type, or a framework type or array built over one (List<CPos>): the framework images hold no compiled code for those.
 			static bool Involves(Type type) =>
@@ -200,6 +227,12 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				Name("scout", () => Ticks(roots, typeof(ScoutBotModule)));
 				Name("tactical", () => Ticks(roots, typeof(TacticalMapBotModule)));
 				Name("unit-repair", () => Ticks(roots, typeof(UnitRepairBotModule)));
+
+				// The bot ticks of the Generals pack, only when it is loaded: a mod without it must not report a missing family.
+				var pack = roots.Where(t => t.Assembly.GetName().Name.StartsWith("OpenRA.Mods.Generals", StringComparison.Ordinal)).ToArray();
+				if (pack.Length > 0)
+					Name("generals", () => Ticks(pack, typeof(IBotTick)));
+
 				// PERF-LOOP-JIT-01: every method marked AggressiveOptimization in these types. .NET compiles such a method fully the first time and never again,
 				// so it must be compiled here: without the warm-up its whole compile would fall into play. One of them is called through an interface, which Follow cannot see.
 				Name("loops", () => new[]
@@ -213,18 +246,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					.SelectMany(t => t.GetMethods(Declared).Concat<MethodBase>(t.GetConstructors(Declared)))
 					.Select(Closed)
 					.Where(m => (m.MethodImplementationFlags & MethodImplAttributes.AggressiveOptimization) != 0));
+
+				// JIT-WARM-03: the mod's own methods and their call slots first. Then the engine and framework methods, own code found on that way,
+				// and last the slots of both. A stop of the engine and framework part can so never skip a method or slot of the bot code.
+				ownOnly = true;
+				Drain();
+				PrepareSlots();
+				ownOnly = false;
 				Drain();
 #if CAMEO_DEV_LOGGING
 				namedPrepared = prepared.Count;
 				namedFailed = Failed;
-				namedMs = clock.Elapsed.TotalMilliseconds;
-				var slotJitStart = System.Runtime.JitInfo.GetCompiledMethodCount(currentThread: true);
+				namedMs = clock.Elapsed.TotalMilliseconds - slotMs;
 #endif
 				PrepareSlots();
-#if CAMEO_DEV_LOGGING
-				slotJit = System.Runtime.JitInfo.GetCompiledMethodCount(currentThread: true) - slotJitStart;
-				slotMs = clock.Elapsed.TotalMilliseconds - namedMs;
-#endif
 			}
 
 			// The one marked generic method, TacticalFlood.AccessBeyond, as the game calls it: over the live terrain view.
@@ -287,15 +322,20 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					return;
 
 				types[type] = depth;
+
+				// JIT-WARM-03: an engine or framework type brings only its virtual methods, which Follow can miss. Follow finds the others at their call.
+				// Taking every method of each List<T> and Dictionary<K, V> can fill the clamp before all bot code is found.
+				var own = IsModType(type);
 				foreach (var method in type.GetMethods(Declared))
-					Add(method, depth);
+					if (own || method.IsVirtual)
+						Add(method, depth);
+
+				if (!own)
+					return;
 
 				foreach (var constructor in type.GetConstructors(Declared))
 					if (!constructor.IsStatic)
 						Add(constructor, depth);
-
-				if (!IsModType(type))
-					return;
 
 				foreach (var nested in type.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic))
 					AddType(nested, depth);
@@ -317,9 +357,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					if (depth >= seen)
 						return;
 				}
-				else if (methods.Count >= (optional ? MethodCap : NamedClamp))
+				else if (methods.Count >= Limit(type))
 				{
-					if (Stopped == "none")
+					if (Stopped == "none" && (optional || IsModType(type)))
 						Stopped = optional ? "count" : "named_clamp";
 #if CAMEO_DEV_LOGGING
 					if (!optional)
@@ -333,22 +373,33 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 
 				methods[key] = depth;
-				pending.Enqueue((method, depth));
+				(IsModType(type) ? ownPending : pending).Enqueue((method, depth));
 			}
 
-			// Breadth first: what is closest to the starting methods is compiled first.
+			// Breadth first: what is closest to the starting methods is compiled first; the mod's own methods before all others.
 			void Drain()
 			{
-				while (pending.Count > 0)
+				while (ownPending.Count + (ownOnly ? 0 : pending.Count) > 0)
 				{
 					if (optional && clock.Elapsed.TotalSeconds >= LoadSeconds)
 					{
 						Stopped = "time";
+						ownPending.Clear();
 						pending.Clear();
 						return;
 					}
 
-					var (method, depth) = pending.Dequeue();
+					var own = ownPending.Count > 0;
+					if (!own && clock.Elapsed.TotalSeconds >= OutsideSeconds)
+					{
+#if CAMEO_DEV_LOGGING
+						namedLeft = pending.Count;
+#endif
+						pending.Clear();
+						return;
+					}
+
+					var (method, depth) = (own ? ownPending : pending).Dequeue();
 					try
 					{
 						// No body: extern or runtime-provided, nothing for the JIT here.
@@ -360,7 +411,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						var methodArguments = method is MethodInfo info && info.IsGenericMethod ? info.GetGenericArguments() : Type.EmptyTypes;
 
 						// At the count clamp nothing more can be added, so discovery stops too.
-						if (depth <= OutsideDepth && methods.Count < (optional ? MethodCap : NamedClamp))
+						if (depth <= OutsideDepth && methods.Count < Limit(method.DeclaringType))
 							Follow(method.Module, body, typeArguments, methodArguments, depth);
 
 						var key = (method.MethodHandle.Value, method.DeclaringType.TypeHandle);
@@ -374,6 +425,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 								typeArguments.Concat(methodArguments).Select(t => t.TypeHandle).ToArray());
 
 						prepared.Add(key);
+#if CAMEO_DEV_LOGGING
+						if (!optional && own)
+							namedOwn++;
+#endif
 						if (method.IsVirtual && methodArguments.Length == 0)
 							(IsModType(method.DeclaringType) ? ownSlots : otherSlots).Add((method, typeArguments.Select(t => t.TypeHandle).ToArray()));
 					}
@@ -386,29 +441,39 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				}
 			}
 
-			// JIT-WARM-02: the second pass over the virtual methods. It stops at SlotSeconds; what is left compiles at its first call, as before.
+			// JIT-WARM-02: the second pass over the virtual methods, each list from where it stopped. The mod's own slots have no time limit;
+			// the others stop at SlotSeconds, and what is left compiles at its first call, as before.
 			void PrepareSlots()
 			{
-				foreach (var slots in new[] { ownSlots, otherSlots })
-					foreach (var (method, typeArguments) in slots)
-					{
-						if (clock.Elapsed.TotalSeconds >= SlotSeconds)
-							return;
+				FillSlots(ownSlots, ref ownSlotsFilled, double.MaxValue);
+				if (!ownOnly)
+					FillSlots(otherSlots, ref otherSlotsFilled, SlotSeconds);
+			}
 
+			void FillSlots(List<(MethodBase Method, RuntimeTypeHandle[] TypeArguments)> slots, ref int filled, double untilSeconds)
+			{
 #if CAMEO_DEV_LOGGING
-						slotsDone++;
+				var jitStart = System.Runtime.JitInfo.GetCompiledMethodCount(currentThread: true);
+				var msStart = clock.Elapsed.TotalMilliseconds;
 #endif
-						try
-						{
-							CompileSlot(method, typeArguments);
-						}
-						catch (Exception e)
-						{
-							// One method that cannot be prepared must not stop the load or the pass.
-							_ = e;
-							Failed++;
-						}
+				while (filled < slots.Count && clock.Elapsed.TotalSeconds < untilSeconds)
+				{
+					var (method, typeArguments) = slots[filled++];
+					try
+					{
+						CompileSlot(method, typeArguments);
 					}
+					catch (Exception e)
+					{
+						// One method that cannot be prepared must not stop the load or the pass.
+						_ = e;
+						Failed++;
+					}
+				}
+#if CAMEO_DEV_LOGGING
+				slotJit += System.Runtime.JitInfo.GetCompiledMethodCount(currentThread: true) - jitStart;
+				slotMs += clock.Elapsed.TotalMilliseconds - msStart;
+#endif
 			}
 
 			void Follow(Module module, byte[] body, Type[] typeArguments, Type[] methodArguments, int depth)
@@ -467,8 +532,8 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				return $"BOT-PREWARM roots={roots} root_failed={RootsFailed} named={namedPrepared} named_failed={namedFailed} named_ms={namedMs:F0} " +
 					$"{families} missing={(absent.Length == 0 ? "none" : absent)} methods={prepared.Count} failed={Failed} stopped={Stopped} " +
 					$"ms={clock.Elapsed.TotalMilliseconds:F0} jit_methods={jitMethods} jit_ms={jitMs:F0} " +
-					$"slots_mod={ownSlots.Count} slots_other={otherSlots.Count} slots_done={slotsDone} slot_jit={slotJit} slot_ms={slotMs:F0} " +
-					$"named_cut={namedCut} named_cut_mod={namedCutMod}";
+					$"slots_mod={ownSlots.Count} slots_other={otherSlots.Count} slots_done={ownSlotsFilled + otherSlotsFilled} slot_jit={slotJit} slot_ms={slotMs:F0} " +
+					$"named_cut={namedCut} named_cut_mod={namedCutMod} named_own={namedOwn} named_left={namedLeft}";
 			}
 #endif
 

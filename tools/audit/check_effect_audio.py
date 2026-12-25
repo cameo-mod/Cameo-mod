@@ -139,21 +139,21 @@ CONCRETE_EXPECTED = {
         "Warhead@ShieldHitEffect": row(BULLET_SHIELD, "Shielded"),
     },
     "CabalReaperMissiles": {
-        "Warhead@Effect": row("expnew12.aud", "Ground, Ship, Air"),
+        "Warhead@Effect": row("ts_expnew12.aud", "Ground, Ship, Air"),
         "Warhead@EffectAir": row("xplos.aud", "Air"),
         "Warhead@EffectWater": row(
             "splash9.aud", "Water, Underwater", "Ship, Structure, Bridge"),
         "Warhead@ShieldHitEffect": row(SHELL_SHIELD, "Shielded"),
     },
     "CabalHeavyReaperMissiles": {
-        "Warhead@Effect": row("expnew12.aud", "Ground, Ship, Air"),
+        "Warhead@Effect": row("ts_expnew12.aud", "Ground, Ship, Air"),
         "Warhead@EffectAir": row("kaboom25.aud", "Air"),
         "Warhead@EffectWater": row(
             "splash9.aud", "Water, Underwater", "Ship, Structure, Bridge"),
         "Warhead@ShieldHitEffect": row(SHELL_SHIELD, "Shielded"),
     },
     "CabalRocketCyborgRockets": {
-        "Warhead@Effect": row("expnew12.aud", "Ground, Ship, Air"),
+        "Warhead@Effect": row("ts_expnew12.aud", "Ground, Ship, Air"),
         "Warhead@EffectAir": row("xplos.aud", "Air"),
         "Warhead@ShieldHitEffect": row(SHELL_SHIELD, "Shielded"),
     },

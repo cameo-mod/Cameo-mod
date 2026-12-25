@@ -86,6 +86,8 @@ usa_commandcenter:
 		Prerequisites: usa_superweaponsgeneral
 
 usa_coldfusionreactor:
+	BotRoles:
+		Roles: power
 	ProvidesPrerequisite@anypower:
 		Prerequisite: anypower
 	Inherits: ^generals_effects_basebuilding

@@ -10,6 +10,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace OpenRA.Mods.CA.Traits
 {
@@ -46,9 +47,10 @@ namespace OpenRA.Mods.CA.Traits
 			farthest.Clear();
 		}
 
-		public void NoteRefineries(int standing)
+		// DEFENCE-ON-FIRST-SIGHT-01: with that row an unseen enemy keeps the second refinery from opening the gate.
+		public void NoteRefineries(int standing, bool enemySeen = true)
 		{
-			if (standing >= 2)
+			if (standing >= 2 && enemySeen)
 				Open(Reason.SecondRefinery);
 		}
 
@@ -80,6 +82,9 @@ namespace OpenRA.Mods.CA.Traits
 			else if (far - cells >= ClosingCells(nearCells))
 				Open(Reason.SeenHeading);
 		}
+
+		/// <summary>Whether one of the queues that build a type is a defence queue.</summary>
+		public static bool InDefenceQueue(IEnumerable<string> built, ICollection<string> defenceQueues) => built.Any(defenceQueues.Contains);
 
 		/// <summary>Whether a ground defence start is held. A turtle may start one while the gate is closed.</summary>
 		public static bool Holds(bool closed, bool turtle, int groundDefencesOwnedOrQueued) =>

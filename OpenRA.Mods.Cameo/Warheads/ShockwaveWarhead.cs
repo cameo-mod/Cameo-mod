@@ -45,6 +45,10 @@ namespace OpenRA.Mods.Cameo.Warheads
 
 		public override void DoImpact(in Target target, WarheadArgs args)
 		{
+			// An earlier warhead of this weapon may have removed the target; its position cannot be asked then.
+			if (target.Type == TargetType.Invalid)
+				return;
+
 			if (!Game.Settings.Graphics.Shockwave)
 				return;
 

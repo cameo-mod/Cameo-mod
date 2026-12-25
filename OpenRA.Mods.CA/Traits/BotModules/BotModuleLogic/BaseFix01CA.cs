@@ -10,6 +10,8 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace OpenRA.Mods.CA.Traits
 {
@@ -52,6 +54,14 @@ namespace OpenRA.Mods.CA.Traits
 			new(OpeningRole.WarFactory, 3),
 			new(OpeningRole.PassiveIncome, 1),
 		];
+
+		/// <summary>
+		/// ZERG-OPENING-ROLES-01: the producers of the Airfield step are the production buildings that are no barracks, vehicle factory, naval producer or construction yard.
+		/// A yard in the production list (the Zerg hatchery, which trains from larvae) is not an airfield.
+		/// </summary>
+		public static HashSet<string> AirRole(IEnumerable<string> production, IEnumerable<string> barracks, IEnumerable<string> vehicles, IEnumerable<string> naval,
+			IEnumerable<string> yards) =>
+			production.Except(barracks).Except(vehicles).Except(naval).Except(yards).ToHashSet();
 
 		/// <summary>
 		/// The first slot of <paramref name="order"/> that can be built now (<c>Can</c>: the faction has it, the limits, delays and admission votes allow it) and is

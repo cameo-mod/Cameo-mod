@@ -125,7 +125,7 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			if (harvSlotOffers.Count == 0)
 			{
-				if (!early)
+				if (!early && !StartHarvFirstFree(bot))
 					HarvValueRow("no_free_queue", null);
 				return;
 			}

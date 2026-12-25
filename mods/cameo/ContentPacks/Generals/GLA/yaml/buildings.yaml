@@ -65,7 +65,7 @@ gla_hole2x2defense:
 
 gla_commandcenter:
 	BotRoles:
-		Roles: conyard
+		Roles: conyard, noplantyard
 	GrantExternalConditionToOwner@BuildingsOwned:
 		Condition: BuildingsOwned
 	Inherits: ^generals_effects_basebuilding

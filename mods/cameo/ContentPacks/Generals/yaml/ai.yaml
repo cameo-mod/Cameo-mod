@@ -403,8 +403,8 @@ Player:
 			china: 7200,7200
 			gla: 7200,7200
 		FirstSupplyIf:
-			usa: count usa_coldfusionreactor >= 1
-			china: count china_nuclearreactor+china_coldfusionreactor >= 1
+			usa: count usa_coldfusionreactor >= 1 & count usa_barracks >= 1
+			china: count china_nuclearreactor+china_coldfusionreactor >= 1 & count china_barracks+china_leangbarracks >= 1
 			gla: count gla_worker >= 2
 		FirstSupplyMinimum: 10000
 		DefenseWait: 9000

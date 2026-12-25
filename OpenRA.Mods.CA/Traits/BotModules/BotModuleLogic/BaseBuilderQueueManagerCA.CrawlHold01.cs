@@ -171,7 +171,8 @@ namespace OpenRA.Mods.CA.Traits
 
 		// The module's own clock for this item: the one the restart changes, for a war factory marked fragile too.
 		bool CrawlHoldWaitEnded(ProductionItem item) =>
-			ReadyWatchdogOn && BaseFix02CA.HoldExpired(true, world.WorldTick, baseBuilder.CrawlReadyAt(item), baseBuilder.Info.ReadyWatchdogTicks);
+			ReadyWatchdogOn && (BaseFix02CA.HoldExpired(true, world.WorldTick, baseBuilder.CrawlReadyAt(item), baseBuilder.Info.ReadyWatchdogTicks)
+				|| baseBuilder.ReadyOrderDeadline(item));
 
 		// True = this visit is taken: the building was placed (active) or the pass goes on. False = today's path runs.
 		bool TryCrawlHoldNearest(IBot bot, ProductionQueue queue, ProductionItem item, ActorInfo actor, string orderString, out bool active)

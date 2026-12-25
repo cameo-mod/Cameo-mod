@@ -254,7 +254,7 @@ namespace OpenRA.Mods.CA.Traits
 			if (b.NavalProductionTypes.Contains(name))
 				return OwnedOrQueuedCount(b.NavalProductionTypes);
 
-			ref2AirRole ??= new HashSet<string>(b.ProductionTypes.Except(b.BarracksTypes).Except(b.VehiclesFactoryTypes).Except(b.NavalProductionTypes));
+			ref2AirRole ??= BaseFix01CA.AirRole(b.ProductionTypes, b.BarracksTypes, b.VehiclesFactoryTypes, b.NavalProductionTypes, b.ConstructionYardTypes);
 			return OwnedOrQueuedCount(ref2AirRole);
 		}
 

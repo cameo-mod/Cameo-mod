@@ -109,6 +109,7 @@ Player:
 			td_nod_chinooktransport: 1
 			td_nod_upgrade_elementalwarfare: 1
 			td_nod_upgrade_elitecapacitors: 1
+			td_nod_upgrade_burninglasers: 1
 			td_nod_upgrade_improvedartilleries: 1
 			td_nod_upgrade_guerillatactics: 1
 			td_nod_upgrade_blackmarketupgrades: 1

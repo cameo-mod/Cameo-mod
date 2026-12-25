@@ -90,6 +90,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		void INotifyIdle.TickIdle(Actor self)
 		{
+			// Never linked to a master (spawned alone): there is no roster to check.
+			if (Master == null)
+				return;
+
 			if (!spawnerMaster.SlaveEntries.Select(se => se.Actor).Contains(self))
 			{
 				if (!isBusy)

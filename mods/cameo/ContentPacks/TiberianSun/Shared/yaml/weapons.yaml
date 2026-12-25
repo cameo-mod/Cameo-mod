@@ -740,7 +740,7 @@ TSRA2Heal:
 		InvalidTargets: Structure, wall
 	Warhead@Effect: CreateEffect
 		Explosions: ra2_building, ra2_large_bang, ra2_large_brnl, ra2_verylarge_clsn, ra2_large_tumu
-		ImpactSounds: expnew13.wav
+		ImpactSounds: ts_expnew13.aud
 		ValidTargets: Ground, Air, Water
 		ImpactActors: false
 		Delay: 1
@@ -990,7 +990,7 @@ TSUnitExplode:
 		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
 	Warhead@Effect:
 		Explosions: ra2_medium_brnl
-		ImpactSounds: gexp11a.wav, gexp14b.wav, gexp14c.wav, gexp14d.wav, expnew09.wav
+		ImpactSounds: gexp11a.wav, gexp14b.wav, gexp14c.wav, gexp14d.wav, ts_expnew09.aud
 		ValidTargets: Ground, Air
 		ImpactActors: false
 		ExplosionPalette: ra2effect
@@ -1076,7 +1076,7 @@ TSCorpseSpawner:
 	Warhead@Effect: CreateEffect
 		Explosions: ra2_building, ra2_large_bang, ra2_large_brnl, ra2_verylarge_clsn, ra2_large_tumu
 		ExplosionPalette: ra2effect
-		ImpactSounds: expnew13.wav
+		ImpactSounds: ts_expnew13.aud
 		ValidTargets: Ground, Air, Water
 	-Warhead@EffectWater:
 

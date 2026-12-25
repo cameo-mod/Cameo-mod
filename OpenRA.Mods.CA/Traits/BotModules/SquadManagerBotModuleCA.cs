@@ -3373,7 +3373,7 @@ namespace OpenRA.Mods.CA.Traits
 			foreach (var s in Squads.Where(s => !s.IsValid))
 			{
 				ResolveMissionAttempt(s, BotMissionAttemptState.Failed, BotMissionReasons.LostUnits);
-				if (s.Type == SquadCAType.Protection)
+				if (s.Type == SquadCAType.Protection && !ReferenceEquals(s, farGuardSquad))
 				{
 					CloseAllyDefend(BotMissionAttemptState.Failed, BotMissionReasons.LostUnits);
 					CloseAllyAssist(BotMissionAttemptState.Failed, BotMissionReasons.LostUnits);
@@ -3398,7 +3398,7 @@ namespace OpenRA.Mods.CA.Traits
 		// HACK: Use of this function requires that there is one squad of this type.
 		SquadCA GetSquadOfType(SquadCAType type)
 		{
-			return Squads.FirstOrDefault(s => s.Type == type);
+			return Squads.FirstOrDefault(s => s.Type == type && !ReferenceEquals(s, farGuardSquad));
 		}
 
 		IEnumerable<SquadCA> GetSquadsOfType(SquadCAType type)
@@ -3453,7 +3453,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			// An intact stand-down is not a wipe: close the squad's open telemetry here or
 			// CleanSquads sees the empty Units list and books it Failed/LostUnits.
-			if (squad.Type == SquadCAType.Protection)
+			if (squad.Type == SquadCAType.Protection && !ReferenceEquals(squad, farGuardSquad))
 			{
 				CloseAllyDefend(BotMissionAttemptState.Released, BotMissionReasons.Superseded);
 				CloseAllyAssist(BotMissionAttemptState.Released, BotMissionReasons.Superseded);
@@ -3593,6 +3593,10 @@ namespace OpenRA.Mods.CA.Traits
 						// BOTPASSIVE: the breaker squad is held back from the ordinary state machine during its rally.
 						if (StalemateSkipsUpdate(s))
 							continue;
+
+						// HARV-HIT-FAR-GUARD-01 part B: the far-guard detachment keeps its own order and runs no squad states.
+						if (ReferenceEquals(s, farGuardSquad))
+							continue;
 						if (actionBudget != null && !actionBudget.TryConsumeAttention(s))
 							continue;
 
@@ -3682,6 +3686,7 @@ namespace OpenRA.Mods.CA.Traits
 				ProtectOwn(protectOwnFrom);
 
 			PrepositionDefenceTick(bot);
+			FarGuardTick();
 
 			// LC5: claim fresh squad members before returning — a member still unclaimed when a
 			// foreign module ticks next is a free lease target (the admit→claim window the 10-03
@@ -4985,6 +4990,7 @@ namespace OpenRA.Mods.CA.Traits
 			// CONSOLIDATE-02 Q3 (sq_defend_arbiter): the draft is sized by the arbiter (P0/P1) instead of the whole pool (X7).
 			var victim = protectOwnVictim;
 			protectOwnVictim = null;
+			FarGuardNoteTask(protectSq, victim);
 			NoteGuardReleaseHit(protectSq, victim, replace: true);
 			if (ProtectLeashOn)
 				protectSq.ProtectAnchor = ProtectAnchorCell(victim, attacker);

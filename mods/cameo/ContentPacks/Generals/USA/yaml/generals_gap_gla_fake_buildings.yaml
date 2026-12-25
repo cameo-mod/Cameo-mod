@@ -6,6 +6,9 @@ gla_fakeglacommandcenter:	# retail FakeGLACommandCenter: cost 500, 30 s, health 
 	Inherits@camo: ^BuildingCamoLevel2
 	Inherits@gensound: ^GeneralsDamageBuilding
 	-Health:
+	# The bot knows a fake by this area and never counts one as a first copy.
+	GivesBuildableArea:
+		AreaTypes: building, fake
 	Valued:
 		Cost: 500
 	Tooltip:
@@ -121,6 +124,9 @@ gla_fakeglabarracks:	# retail FakeGLABarracks: cost 125, 5 s, health 125; real a
 	Inherits@camo: ^BuildingCamoLevel2
 	Inherits@gensound: ^GeneralsDamageBuilding
 	-Health:
+	# The bot knows a fake by this area and never counts one as a first copy.
+	GivesBuildableArea:
+		AreaTypes: building, fake
 	Valued:
 		Cost: 125
 	Tooltip:
@@ -236,6 +242,9 @@ gla_fakeglasupplystash:	# retail FakeGLASupplyStash: cost 375, 5 s, health 250; 
 	Inherits@camo: ^BuildingCamoLevel2
 	Inherits@gensound: ^GeneralsDamageBuilding
 	-Health:
+	# The bot knows a fake by this area and never counts one as a first copy.
+	GivesBuildableArea:
+		AreaTypes: building, fake
 	Valued:
 		Cost: 375
 	Tooltip:
@@ -351,6 +360,9 @@ gla_fakeglaarmsdealer:	# retail FakeGLAArmsDealer: cost 625, 10 s, health 500; r
 	Inherits@camo: ^BuildingCamoLevel2
 	Inherits@gensound: ^GeneralsDamageBuilding
 	-Health:
+	# The bot knows a fake by this area and never counts one as a first copy.
+	GivesBuildableArea:
+		AreaTypes: building, fake
 	Valued:
 		Cost: 625
 	Tooltip:
@@ -466,6 +478,9 @@ gla_fakeglablackmarket:	# retail FakeGLABlackMarket: cost 625, 20 s, health 125;
 	Inherits@camo: ^BuildingCamoLevel2
 	Inherits@gensound: ^GeneralsDamageBuilding
 	-Health:
+	# The bot knows a fake by this area and never counts one as a first copy.
+	GivesBuildableArea:
+		AreaTypes: building, fake
 	Valued:
 		Cost: 625
 	Tooltip:

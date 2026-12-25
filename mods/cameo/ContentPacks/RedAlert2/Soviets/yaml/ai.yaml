@@ -91,6 +91,7 @@ Player:
 			ra2_soviets_desolator: 5
 			ra2_soviets_flaktrooper: 5
 			ra2_soviets_teslatrooper: 5
+			ra2_soviets_irontrooper: 3
 			ra2_soviets_boris: 1
 			ra2_soviets_engineer: 1
 			ra2_soviets_rhinoheavytank: 5

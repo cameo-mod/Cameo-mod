@@ -224,6 +224,8 @@ Player:
 		CaptureRequestScope: true
 		# ENGINEER-HANDOFF-FREE-STAMP-01 (row engineer_handoff_free_stamp_01): the availability stamp moves only when a transport became free, so a refused hand-off is asked again then or when its wait is over.
 		AvailabilityFreeCraft: true
+		# ENGINEER-HANDOFF-CRAFT-01 (row engineer_handoff_craft_01): a hand-off refused for lack of a free craft leaves a note; the craft then built is kept for the next hand-off (one per bot; ends by itself).
+		HandoffCraft: true
 	FransMinelayerBotModule:
 		RequiresCondition: enable-fransbot
 	FransSupportPowerBotModule:

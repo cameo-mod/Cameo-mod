@@ -170,12 +170,12 @@ namespace OpenRA.Mods.CA.Traits
 		{
 			var now = world.WorldTick;
 			if (queue.CurrentItem() is { Done: true } head && head.Item == item && RanksCrawl(item))
-				return now - baseBuilder.CrawlReadyAt(head);
+				return now - baseBuilder.CrawlReadyAt(head) + baseBuilder.ReadyOrderMargin;
 
 			var known = readyHoldSince.TryGetValue(queue.Actor.ActorID, out var e) && e.Item == item;
 			var (since, last) = BaseFix02CA.TouchHold(known, known ? e.Since : 0, known ? e.Last : 0, now, 300);
 			readyHoldSince[queue.Actor.ActorID] = (item, since, last);
-			return now - since;
+			return now - since + baseBuilder.ReadyOrderMargin;
 		}
 
 		bool NoSpaceBanned(string name)
@@ -2852,6 +2852,10 @@ namespace OpenRA.Mods.CA.Traits
 		internal bool HardFloorPlantRuleAllows(ActorInfo item) =>
 			!NoSpaceBanned(item.Name) && !BuildingDelayRunning(item.Name) && !NavalNeedsWater(item);
 
+		// ARMYMEN-POWER-EXIT-01: no floor or margin applies to a pick while the whole draw, live and queued, is zero.
+		bool DrawsNothing(ActorInfo actor) => baseBuilder.PowerTargetArmed
+			&& PowerArbiter.NothingDraws(PowerArbiter.PowerChange(actor).Demand, baseBuilder.ProjectedPowerDemand);
+
 		bool HasSufficientPowerForActor(ActorInfo actorInfo)
 		{
 			var candidatePower = actorInfo.TraitInfos<PowerInfo>().Where(i => i.EnabledByDefault).Sum(p => p.Amount);
@@ -2860,6 +2864,7 @@ namespace OpenRA.Mods.CA.Traits
 				: PowerArbiter.Effective(playerPower?.ExcessPower ?? 0, baseBuilder.InFlightPower, baseBuilder.PwInflightAdmitArmed);
 			var floor = ScaledBaseMinimumExcessPower();
 			var powerOk = PowerArbiter.Admits(playerPower != null, candidatePower, excess, floor);
+			powerOk |= DrawsNothing(actorInfo);
 			PowerObserved(PowerArbiter.SiteAdmit, excess, floor, candidatePower, !powerOk);
 			if (!powerOk)
 				TechReject(actorInfo.Name, "power");
@@ -3390,7 +3395,7 @@ namespace OpenRA.Mods.CA.Traits
 				return null;
 
 			var buildable = buildableThings as IReadOnlyList<ActorInfo> ?? buildableThings.ToList();
-			var airRole = new HashSet<string>(b.ProductionTypes.Except(b.BarracksTypes).Except(b.VehiclesFactoryTypes).Except(b.NavalProductionTypes));
+			var airRole = BaseFix01CA.AirRole(b.ProductionTypes, b.BarracksTypes, b.VehiclesFactoryTypes, b.NavalProductionTypes, b.ConstructionYardTypes);
 			var picks = new Dictionary<OpeningRole, ActorInfo>();
 
 			(bool Can, int Have) Status(OpeningRole role)
@@ -3897,7 +3902,7 @@ namespace OpenRA.Mods.CA.Traits
 				adequacy = RefineryAdequacy.Inadequate;
 
 			if (firstService && adequacy == RefineryAdequacy.Met)
-				adequacy = !baseBuilder.HasCompletedPowerPlant() ? RefineryAdequacy.NoPowerPlant
+				adequacy = !baseBuilder.PowerPlantConditionMet() ? RefineryAdequacy.NoPowerPlant
 					: AIUtils.CountActorByCommonName(baseBuilder.ConstructionYardBuildings) == 0 ? RefineryAdequacy.NoYard : RefineryAdequacy.Inadequate;
 
 			if (adequacy != RefineryAdequacy.Inadequate && !(handoffWanted && adequacy == RefineryAdequacy.Met))
@@ -4507,7 +4512,7 @@ namespace OpenRA.Mods.CA.Traits
 
 				// Will this put us into low power?
 				var actor = world.Map.Rules.Actors[name];
-				if (BaseBuilderQueueEvalCA.LowPowerBlocked(playerPower != null, playerPower?.ExcessPower ?? 0, minimumExcessPower, HasSufficientPowerForActor(actor)))
+				if (BaseBuilderQueueEvalCA.LowPowerBlocked(playerPower != null && !DrawsNothing(actor), playerPower?.ExcessPower ?? 0, minimumExcessPower, HasSufficientPowerForActor(actor)))
 				{
 					// Try building a power plant instead
 					if (power != null && power.TraitInfos<PowerInfo>().Where(i => i.EnabledByDefault).Sum(pi => pi.Amount) > 0)

@@ -527,7 +527,7 @@ namespace OpenRA.Mods.CA.Traits
 				/ System.Diagnostics.Stopwatch.Frequency);
 #endif
 			pass.Visits++;
-			var deadline = holdRank || CrawlPlacementOrder.Deadline(ReadyWatchdogOn, world.WorldTick,
+			var deadline = holdRank || baseBuilder.ReadyOrderDeadline(item) || CrawlPlacementOrder.Deadline(ReadyWatchdogOn, world.WorldTick,
 				baseBuilder.CrawlReadyAt(item), baseBuilder.Info.ReadyWatchdogTicks);
 			if (CrawlPlacementOrder.ContinueRanking(deadline, step.Found != null, step.Complete,
 				pass.Visits, pass.Limit, refinery, pass.Best))

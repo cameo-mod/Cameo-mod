@@ -196,6 +196,26 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Leave a recently breached own base when the remembered armed threat exceeds cover.")]
 		public readonly bool HarvLeaveFallingBase = false;
 
+		[Desc("HARV-HIT-FAR-GUARD-01 part A (row harv_hit_far_guard_01): a fleeing harvester takes a safe refinery, then cover by an own gun or the guard, ",
+			"then a safe cell; a flight also starts when a seen raid heads for its field. Needs HarvesterSafety and a known-lethal reader. Off = as before.")]
+		public readonly bool HarvHitFarGuard01 = false;
+
+		[Desc("HARV-HIT-FAR-GUARD-01 search bounds in cells: how far a goal may lie, how far a safe cell is tried, the radius around a lost harvester, ",
+			"and the waypoint spacing. STRUCTURAL.")]
+		public readonly int HarvFleeSearchCells = 20;
+		public readonly int HarvFleeAwayCells = 8;
+		public readonly int HarvFleeLossCells = 3;
+		public readonly int HarvFleeWaypointCells = 4;
+
+		[Desc("HARV-HIT-FAR-GUARD-01: distinct cells one flight route search may read (budget). STRUCTURAL.")]
+		public readonly int HarvFleeRouteCells = 900;
+
+		[Desc("HARV-HIT-FAR-GUARD-01: an armed enemy this near a field counts at once; one within twice this counts when it closes in (as DefenceNeedRadius).")]
+		public readonly int HarvFleeNearCells = 8;
+
+		[Desc("HARV-HIT-FAR-GUARD-01: one enemy alone starts a flight only if it is worth this share (percent) of the harvester.")]
+		public readonly int HarvFleeLoneScoutPct = 50;
+
 		[Desc("Prior of harv.safe_return_wait_ticks: safe-route wait before a limited fallback trip.")]
 		public readonly int HarvSafeReturnWaitTicks = 750;
 
@@ -522,6 +542,9 @@ namespace OpenRA.Mods.CA.Traits
 
 			// HARV-LOSS-01: the rebuy hold's dock-side moves (one per truck per hold) and its release, before the idle scan.
 			HarvRebuyHoldTick(bot);
+
+			// HARV-HIT-FAR-GUARD-01: a flight may start when a raid is seen heading for a field.
+			HarvFleeLook(bot);
 
 			// Find idle harvesters and give them orders:
 			// PERF: FindNextResource is expensive, so only perform one search per tick.

@@ -1,0 +1,29 @@
+# AI configuration owned by this ContentPack (ArmyMen), ARMYMEN-BOT-BASICS-01.
+#
+# A pack ADDS dictionary rows to the bot modules declared in mods/cameo/ai/ai.yaml; lists of actor ids stay
+# central there. Only buildable army units (a production Queue) are listed. Weights are first values, not tuned.
+# Left out on purpose: army_dozer (no production Queue), army_transport (air transport), army_large_plane* (no Queue).
+
+Player:
+	UnitBuilderBotModuleCA@generic:
+		UnitsToBuild:
+			army_grunt: 5
+			army_bazooka: 5
+			army_mortar: 3
+			army_grenadier: 3
+			army_sniper: 1
+			army_machinegunner: 3
+			army_radio: 1
+			army_tank: 5
+			army_halftrack: 5
+			army_minelayer: 1
+			army_medic: 1
+			army_harv: 10
+			army_lunar_buggy: 3
+			army_dundun: 1
+			army_action_figure: 1
+			army_toaster_artillery: 3
+			army_skateboard: 1
+			army_helicopter: 3
+			army_biplane: 1
+			army_plane: 1

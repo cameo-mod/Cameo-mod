@@ -52,6 +52,11 @@ namespace OpenRA.Mods.CA.Traits
 			var refinery = victim.Info.HasTraitInfo<RefineryInfo>();
 			if (DutyArbiter.CoreUnderAttack(yard, production, refinery, observedAttack, homeDefence))
 				coreAttackTick = World.WorldTick;
+			else
+				return;
+
+			// DEFEND-IDLE-ARMY-01: which building it was, so that its own answer is not held back by it.
+			coreAttackVictims.Note(victim.ActorID, World.WorldTick);
 		}
 
 		/// <summary>The units the quiet guard lends once it keeps its floor. Outside an all-in: the planned lend (the ordinary share), narrowed by the floor, never added to. Under an open all-in: every joinable unit above the floor, which is 0 unless the own core is under attack (R1).</summary>

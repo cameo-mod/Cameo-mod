@@ -28,6 +28,7 @@ Player:
 			forgotten_radar: 1
 			forgotten_church: 2
 			forgotten_silo: 1
+			forgotten_servicedepot: 1
 		BuildingFractions:
 			forgotten_tiberiumspike: 10
 			forgotten_refinery: 20
@@ -37,6 +38,7 @@ Player:
 			forgotten_radar: 1
 			forgotten_chemicalplant: 10
 			forgotten_church: 1
+			forgotten_servicedepot: 1
 	UnitBuilderBotModuleCA@generic:
 		ProdTransfer: true
 		UnitDelays:

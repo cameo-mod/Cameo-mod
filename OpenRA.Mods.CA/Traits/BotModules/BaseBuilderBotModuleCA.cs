@@ -62,6 +62,9 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("Tells the AI what building types are considered power plants.")]
 		public readonly FrozenSet<string> PowerTypes = FrozenSet<string>.Empty;
 
+		[Desc("Construction yards whose faction has no power plant to build. While one stands, the refinery rule asks for no plant. Filled from the role noplantyard (BotRoleSets).")]
+		public readonly FrozenSet<string> NoPlantYardTypes = FrozenSet<string>.Empty;
+
 		[Desc("Allow a budgeted extra defence for an uncovered front objective.")]
 		public readonly bool DefenceCoverCap = false;
 
@@ -484,6 +487,13 @@ namespace OpenRA.Mods.CA.Traits
 			"was seen near or heading for a yard, or a base building was hit. Opens once per game. A turtle may start one before. Needs BbPipeline01. Off = as before.")]
 		public readonly bool DefenceOnSight = false;
 
+		[Desc("DEFENCE-ON-FIRST-SIGHT-01 (row defence_on_first_sight_01, needs DefenceOnSight): the second refinery opens that hold only once the bot has seen an enemy,",
+			"and until then no armed ground defence starts from any stage. An enemy near the base or hitting it opens it as before. Off = as before.")]
+		public readonly bool DefenceOnFirstSight = false;
+
+		[Desc("DEFENCE-ON-FIRST-SIGHT-01: from this tick a bot that never saw an enemy is treated as if it had. The longest a build-order opening runs (OpeningMaxTicks).")]
+		public readonly int DefenceFirstSightExitTicks = 7500;
+
 		[Desc("CAPTURE-TECH-01: stage S5 of the staged planner also offers another faction's power plant, silo or refinery (the player owns one of that category, none of the type)",
 			"when it provides a prerequisite the player lacks that gates another building type, so a captured construction yard unlocks its faction's tech. Needs BbPipeline01.",
 			"Off = S5 is unchanged. Gated by SwitchCondition; row cs_capture_unlock.")]
@@ -710,6 +720,12 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("PERF-BB-01 Lane C (row perf_bb_one_scan_per_tick): at most one PlaceAnywhere step per manager per tick, and none in a tick with a classic placement search of the same queue; a deferred item resumes on its next visit. Off = every failed placement search runs its PlaceAnywhere step in the same tick, as before.")]
 		public readonly bool OneScanPerTick = false;
+
+		[Desc("READY-PLACE-TIME-01: when a building turns ready, that visit runs its queue manager and its sweep is due. Still one manager per visit.")]
+		public readonly bool ReadyPlaceWake = false;
+
+		[Desc("READY-PLACE-TIME-01: a hold on a ready building ends two visit gaps before ReadyWatchdogTicks, so the order arrives inside it. Needs ReadyWatchdogAll.")]
+		public readonly bool ReadyPlaceDeadline = false;
 
 		[Desc("Resume pending crawl placement between manager visits.")]
 		public readonly bool ReadySearchPace = false;
@@ -2900,6 +2916,7 @@ namespace OpenRA.Mods.CA.Traits
 			// PERF: We tick only one type of valid queue at a time
 			// if AI gets enough cash, it can fill all of its queues with enough ticks
 			var findQueue = false;
+			var readyWakeIndex = -1;
 			ExcessPower = PlayerPower != null ? PlayerPower.ExcessPower : 0;
 			InFlightPower = 0;
 			long projectedSupply = PlayerPower?.PowerProvided ?? 0;
@@ -2945,7 +2962,11 @@ namespace OpenRA.Mods.CA.Traits
 					foreach (var queue in queues)
 					{
 						if (queue.CurrentItem() is { Done: true } readyHead)
+						{
 							CrawlReadyAt(readyHead);
+							if (readyWakeIndex < 0 && ReadyWakeWanted(readyHead))
+								readyWakeIndex = builderIndex;
+						}
 
 						if (observeDefenseReady && queue.CurrentItem() is ProductionItem head)
 							ObserveDefenseHead(head);
@@ -3108,6 +3129,13 @@ namespace OpenRA.Mods.CA.Traits
 
 			// REF-TIER-01 (DEV only): one record per change of the tier state.
 			RefTierObserveDev();
+
+			// READY-PLACE-TIME-01: a ready building takes this visit for its own manager; the sweep runs now instead of when its cooldown ends.
+			if (readyWakeIndex >= 0)
+			{
+				currentBuilderIndex = readyWakeIndex;
+				BaseBuilderQueueEvalCA.MakeQueueSweepDue(ref builders[readyWakeIndex].WaitCooldown, world.WorldTick);
+			}
 
 			if (PaceOn)
 				ResumeOldest(bot);
@@ -3687,7 +3715,7 @@ namespace OpenRA.Mods.CA.Traits
 					&& ExpansionWantsRefinery() == null)
 				return RefineryAdequacy.Met;
 
-			if (AIUtils.CountActorByCommonName(powerBuildings) == 0)
+			if (!PowerPlantConditionMet())
 				return RefineryAdequacy.NoPowerPlant;
 
 			return AIUtils.CountActorByCommonName(ConstructionYardBuildings) == 0 ? RefineryAdequacy.NoYard : RefineryAdequacy.Inadequate;

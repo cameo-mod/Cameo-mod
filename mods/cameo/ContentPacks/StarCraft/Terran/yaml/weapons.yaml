@@ -383,7 +383,7 @@ MarauderMissiles:
 ^sc_terran_sctyr:
 	Warhead@Effect: CreateEffect
 		Explosions: ra2_medium_explosion, ra2_medium_clsn, ra2_large_twlt
-		ImpactSounds: gexp14a.wav, expnew09.wav, gexpapoa.wav
+		ImpactSounds: gexp14a.wav, ts_expnew09.aud, gexpapoa.wav
 
 SCTyr:
 	Inherits@4: ^SCRA2HeavyCannon

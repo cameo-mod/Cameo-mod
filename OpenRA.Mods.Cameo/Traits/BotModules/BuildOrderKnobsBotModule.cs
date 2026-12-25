@@ -493,6 +493,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			int air = 0, pressure = 0, defence = 0, army = 0;
 			var enemyEconomies = new List<int>();
+
+			// ENEMY-HARVESTER-VALUE-01: with the row on both sides weigh their harvesters by price; the points keep the old scale, so the thresholds do too.
+			var byValue = situation.OwnHarvesterWorth >= 0;
 			foreach (var enemy in situation.Enemies.Values)
 			{
 				if (!enemy.Alive)
@@ -502,11 +505,19 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				pressure += enemy.PressureValue;
 				defence += enemy.DefenceValue;
 				army += enemy.ArmyValue;
-				enemyEconomies.Add(enemy.Harvesters + enemy.Refineries * 2);
+				enemyEconomies.Add(byValue ? HarvesterWorthCA.Economy(enemy.HarvesterWorth, enemy.Refineries) : enemy.Harvesters + enemy.Refineries * 2);
 			}
 
 			var ownRefineries = baseBuilder?.RefineryBuildings.Actors.Count(a => !a.IsDead) ?? 0;
-			return new BuildOrderReactInputs(tick, air, pressure, defence, army, BuildOrderKnobsEval.EnemyEconomyPerEnemy(enemyEconomies), situation.OwnHarvesters + ownRefineries * 2);
+			var enemyEconomy = BuildOrderKnobsEval.EnemyEconomyPerEnemy(enemyEconomies);
+			var ownEconomy = situation.OwnHarvesters + ownRefineries * 2;
+			if (byValue)
+			{
+				enemyEconomy = HarvesterWorthCA.Points(enemyEconomy);
+				ownEconomy = HarvesterWorthCA.Points(HarvesterWorthCA.Economy(situation.OwnHarvesterWorth, ownRefineries));
+			}
+
+			return new BuildOrderReactInputs(tick, air, pressure, defence, army, enemyEconomy, ownEconomy);
 		}
 
 		void ApplyReact()

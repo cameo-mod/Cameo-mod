@@ -107,6 +107,18 @@ namespace OpenRA.Mods.Common.Traits
 			"waits on a refusal is asked again when a craft became free or its own wait is over. False = the stamp follows carriers, missions and reservations.")]
 		public readonly bool AvailabilityFreeCraft = false;
 
+		[Desc("ENGINEER-HANDOFF-CRAFT-01 (row engineer_handoff_craft_01): a capture hand-off that is refused because no craft is free leaves a note.",
+			"The craft then built (or the first free one of that type) is leased by this module and kept for the next hand-off; the note ends when the craft is lost,",
+			"the engineer or the target is gone, the target changes owner, the kept craft finds no route, or the time is over. One note per bot. The production cap",
+			"counts only craft this module can use, and at most one living craft is built this way. False = as before.")]
+		public readonly bool HandoffCraft = false;
+
+		[Desc("ENGINEER-HANDOFF-CRAFT-01: the longest wait, in ticks, for the requested craft to enter the world (prior; never above FransHandoffCraft.HardCapTicks).")]
+		public readonly int HandoffCraftBuildTicks = 1500;
+
+		[Desc("ENGINEER-HANDOFF-CRAFT-01: how long, in ticks, a craft that arrived is kept for the hand-off before it returns to normal use (prior; same hard cap).")]
+		public readonly int HandoffCraftKeepTicks = 750;
+
 		[ActorReference]
 		[Desc("Passenger actor types this module may transport for SpecOps capture/C4 missions.")]
 		public readonly FrozenSet<string> PassengerTypes = FrozenSet<string>.Empty;
@@ -600,6 +612,9 @@ namespace OpenRA.Mods.Common.Traits
 
 		const string LeaseOwner = nameof(FransTransportCommanderBotModule);
 
+		// ENGINEER-HANDOFF-CRAFT-01: the one "craft wanted" note of this bot (ids only).
+		readonly FransHandoffCraft handoffCraft = new();
+
 		readonly World world;
 		readonly Player player;
 
@@ -784,6 +799,8 @@ namespace OpenRA.Mods.Common.Traits
 
 			// deterministic phase spreading; cadence remains the configured >=25 WT.
 			missionTicks = (int)((self.ActorID + 23u) % (uint)Info.MissionUpdateInterval) + 1;
+			world.ActorAdded -= HandoffCraftAdded;
+			world.ActorAdded += HandoffCraftAdded;
 #if CAMEO_DEV_LOGGING
 			if (OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
 #endif
@@ -798,6 +815,8 @@ namespace OpenRA.Mods.Common.Traits
 			foreach (var mission in missions.Values.ToArray())
 				ReleaseTransport(mission);
 
+			world.ActorAdded -= HandoffCraftAdded;
+			HandoffCraftEnd(true);
 			missions.Clear();
 			transportReservations.Clear();
 			waitingTransportFailures.Clear();
@@ -916,6 +935,7 @@ namespace OpenRA.Mods.Common.Traits
 				return;
 
 			missionTicks = Info.MissionUpdateInterval;
+			HandoffCraftUpkeep(bot);
 
 			var perfLstStates = missions.Values
 				.Where(m => m.Transport != null && !m.Transport.Disposed && Info.LandingCraftTypes.Contains(m.Transport.Info.Name))
@@ -1253,14 +1273,16 @@ namespace OpenRA.Mods.Common.Traits
 			readonly Player owner;
 			readonly int tick;
 			readonly long[] parts = new long[7];
+			readonly int[] stages;
 			readonly long start = Stopwatch.GetTimestamp();
 			long previous;
 			int part;
 
-			public CaptureCommitTime(Player owner, int tick)
+			public CaptureCommitTime(Player owner, int tick, int[] stages = null)
 			{
 				this.owner = owner;
 				this.tick = tick;
+				this.stages = stages;
 				previous = start;
 			}
 
@@ -1276,6 +1298,10 @@ namespace OpenRA.Mods.Common.Traits
 
 			public void Dispose()
 			{
+				// ENGINEER-HANDOFF-CRAFT-TIMING-01 (DEV only): the stage this request ended in.
+				if (stages != null)
+					stages[part]++;
+
 				Mark(6);
 				var total = Us(previous - start);
 				if (total >= 5000)
@@ -1291,7 +1317,7 @@ namespace OpenRA.Mods.Common.Traits
 		{
 #if CAMEO_DEV_LOGGING
 			using var commitTime = world != null && world.WorldTick > 10 && OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world)
-				? new CaptureCommitTime(player, world.WorldTick) : null;
+				? new CaptureCommitTime(player, world.WorldTick, captureStageDev) : null;
 #endif
 			using var _ = BotIssuer.IssueAs(IssuerName);
 
@@ -1306,6 +1332,14 @@ namespace OpenRA.Mods.Common.Traits
 			if (bot == null || passengers == null || targets == null ||
 				passengers.Count == 0 || passengers.Count != targets.Count)
 				return false;
+
+			// ENGINEER-HANDOFF-CRAFT-01: while the craft asked for an earlier refused run is still on its way, a hand-off is refused here, cheaply.
+			if (HandoffCraftWaits(queueProduction, vettedRoute != null))
+#if CAMEO_DEV_LOGGING
+				return CaptureNoteWaitDev();
+#else
+				return false;
+#endif
 
 			// every leg must be individually valid before any state is registered.
 			for (var i = 0; i < passengers.Count; i++)
@@ -1392,8 +1426,13 @@ namespace OpenRA.Mods.Common.Traits
 #endif
 				foreach (var leg in legs)
 					BotMissionLease.EndExact(leases, leg.Passenger, LeaseOwner, BotLeasePurpose.Mission);
+				// ENGINEER-HANDOFF-CRAFT-01: a kept craft stood ready and the run was still refused (no plan or no safe route): the note ends, nothing is built.
+				if (HandoffCraftNoRoute(queueProduction))
+					return false;
+
 				if (queueProduction)
 					RequestBestTransport(bot, mission, landPathAvailable: true);
+				HandoffCraftWanted(queueProduction, mission);
 				return false;
 			}
 
@@ -3762,6 +3801,7 @@ namespace OpenRA.Mods.Common.Traits
 
 					var physicalGround = CountLiveOwnedTransportType(type);
 					var totalGround = physicalGround + pendingProduction;
+					totalGround = HandoffCraftPool(type, totalGround, pendingProduction, Info.MaximumGroundTransportsPerType, mission);
 					if (totalGround >= Info.MaximumGroundTransportsPerType)
 					{
 						if (mission.RequestedTransportType != type)
@@ -3784,6 +3824,7 @@ namespace OpenRA.Mods.Common.Traits
 					var cap = mission.ReusableRoundTrip
 						? Math.Min(Info.MaximumAirTransports, Info.MaximumReusableSpecOpsAirTransports)
 						: Info.MaximumAirTransports;
+					totalAirTransports = HandoffCraftPool(type, totalAirTransports, pendingProduction, cap, mission);
 					if (totalAirTransports >= cap)
 					{
 						if (mission.RequestedTransportType != type)
@@ -5480,6 +5521,178 @@ namespace OpenRA.Mods.Common.Traits
 				IsLiveOwnedTransport(mission.Transport) &&
 				transportReservations.TryGetValue(mission.Transport, out var owner) &&
 				owner == mission.Passenger;
+		}
+
+		// ---- ENGINEER-HANDOFF-CRAFT-01 (row engineer_handoff_craft_01) ---------------------------------------------------------
+		bool HandoffCraftOn => Info.HandoffCraft && !IsTraitDisabled;
+
+		// Only the hand-off asks with production allowed and no vetted route; Trigger A (vetted route, no production) never waits here.
+		bool HandoffCraftWaits(bool queueProduction, bool vetted) =>
+			HandoffCraftOn && queueProduction && !vetted && handoffCraft.Waiting;
+
+		bool HandoffCraftNoRoute(bool queueProduction)
+		{
+			if (!HandoffCraftOn || !queueProduction || !handoffCraft.Holding)
+				return false;
+
+			HandoffCraftEnd(true);
+			return true;
+		}
+
+		// Called after RequestBestTransport of a refused run: a note is left only when production was really requested in this tick.
+		void HandoffCraftWanted(bool queueProduction, TransportMission mission)
+		{
+			if (!HandoffCraftOn || !queueProduction || !mission.IsRunMission || mission.RequestedTransportType == null ||
+				mission.LastProductionRequestTick != world.WorldTick)
+				return;
+
+			handoffCraft.Want(mission.Passenger.ActorID, mission.Target.ActorID, Array.IndexOf(world.Players, mission.Target.Owner),
+				mission.RequestedTransportType, world.WorldTick, Info.HandoffCraftBuildTicks);
+		}
+
+		// The pool the production cap is compared with. Row off, or not a capture run: today's number. While a note lives, or the craft this row
+		// built is alive, the pool counts as full (one kept craft per bot, one built craft at most). Else only craft this module can use count.
+		int HandoffCraftPool(string type, int total, int pending, int cap, TransportMission mission)
+		{
+			if (!HandoffCraftOn || mission == null || !mission.IsRunMission || mission.ReusableRoundTrip)
+				return total;
+
+			if (handoffCraft.Live || HandoffCraftBuiltAlive())
+				return Math.Max(total, cap);
+
+			var leases = BotUnitLeases.Of(player);
+			var usable = world.Actors.Count(a => IsLiveOwnedTransport(a) && a.Info.Name == type && !BotUnitLeases.IsClaimedByOther(leases, a, LeaseOwner));
+			return FransHandoffCraft.Pool(usable, pending);
+		}
+
+		bool HandoffCraftBuiltAlive()
+		{
+			if (handoffCraft.Built == 0)
+				return false;
+
+			if (IsLiveOwnedTransport(world.GetActorById(handoffCraft.Built)))
+				return true;
+
+			handoffCraft.BuiltGone();
+			return false;
+		}
+
+		bool HandoffCraftFree(Actor a)
+		{
+			if (a == null || a.Owner != player || !a.IsInWorld || a.IsDead || a.Info.Name != handoffCraft.Type || transportReservations.ContainsKey(a))
+				return false;
+
+			var cargo = a.TraitOrDefault<Cargo>();
+			return cargo != null && !cargo.IsTraitDisabled && cargo.IsEmpty() &&
+				!BotUnitLeases.IsClaimedByOther(BotUnitLeases.Of(player), a, LeaseOwner);
+		}
+
+		bool HandoffCraftTake(Actor a) =>
+			HandoffCraftFree(a) &&
+			BotUnitLeases.TryClaim(BotUnitLeases.Of(player), a, LeaseOwner, BotLeasePurpose.Mission, Info.TransportLeaseTicks) &&
+			handoffCraft.Got(a.ActorID, world.WorldTick, Info.HandoffCraftKeepTicks);
+
+		// The wanted craft is leased as it enters the world, before another module adopts it. A loaded or leased unit is never taken.
+		void HandoffCraftAdded(Actor a)
+		{
+			if (HandoffCraftOn && handoffCraft.Waiting)
+				HandoffCraftTake(a);
+		}
+
+#if CAMEO_DEV_LOGGING
+		// ENGINEER-HANDOFF-CRAFT-TIMING-01 (DEV only): where capture-run requests ended (index = CaptureCommitTime stage; 4 = refused while a note waits),
+		// one ENG-COMMIT-STAGE-01 line per 250 ticks at most.
+		readonly int[] captureStageDev = new int[7];
+		int captureStageLineTick;
+
+		bool CaptureNoteWaitDev()
+		{
+			captureStageDev[4]++;
+			return false;
+		}
+
+		void CaptureStageLineDev()
+		{
+			var s = captureStageDev;
+			if (world.WorldTick <= 10 || world.WorldTick - captureStageLineTick < 250 || s.Sum() == 0 || !OpenRA.Mods.CA.Traits.CameoTelemetry.Enabled(world))
+				return;
+
+			Log.Write("debug", $"ENG-COMMIT-STAGE-01 seat={player.InternalName} tick={world.WorldTick} note_wait={s[4]} validate={s[0] - s[4]} no_potential={s[1]} vet={s[2]} lease={s[3]} no_craft={s[5]} accepted={s[6]}" +
+				$" note={(handoffCraft.Waiting ? "waiting" : handoffCraft.Holding ? "holding" : "none")} note_type={handoffCraft.Type ?? "-"} built={handoffCraft.Built}");
+			Array.Clear(s);
+			captureStageLineTick = world.WorldTick;
+		}
+#endif
+
+		// Once per mission update: take a free craft that was missed, end the note for one of its reasons, or renew the lease of the kept craft.
+		void HandoffCraftUpkeep(IBot bot)
+		{
+#if CAMEO_DEV_LOGGING
+			CaptureStageLineDev();
+#endif
+			if (!handoffCraft.Live)
+				return;
+
+			if (!HandoffCraftOn)
+			{
+				HandoffCraftEnd(true);
+				return;
+			}
+
+			if (handoffCraft.Waiting)
+				foreach (var a in world.ActorsHavingTrait<Cargo>())
+					if (HandoffCraftTake(a))
+						break;
+
+			// The production request behind the note ends after ProductionRequestCooldown. If nothing of the type is on order then, the note
+			// would wait for a craft nobody builds: it ends, and the next refused hand-off asks again.
+			if (handoffCraft.RequestOver(world.WorldTick, Info.ProductionRequestCooldown))
+			{
+				var unitBuilder = requestUnitProduction?.FirstEnabledTraitOrDefault();
+				var pending = unitBuilder != null ? CountPendingProduction(bot, unitBuilder, handoffCraft.Type) : 0;
+				if (handoffCraft.NothingOnOrder(world.WorldTick, Info.ProductionRequestCooldown, pending))
+				{
+					HandoffCraftEnd(true);
+					return;
+				}
+			}
+
+			var craft = handoffCraft.Holding ? world.GetActorById(handoffCraft.Craft) : null;
+			if (craft != null && transportReservations.ContainsKey(craft))
+			{
+				// A run took the craft: its mission owns the lease now.
+				handoffCraft.End();
+				return;
+			}
+
+			var target = world.GetActorById(handoffCraft.Target);
+			var reason = handoffCraft.Ended(world.WorldTick,
+				!IsValidPassenger(world.GetActorById(handoffCraft.Engineer)),
+				!IsValidCaptureTarget(target),
+				target != null && Array.IndexOf(world.Players, target.Owner) != handoffCraft.TargetOwner,
+				!IsLiveOwnedTransport(craft));
+			if (reason != null)
+			{
+				HandoffCraftEnd(true);
+				return;
+			}
+
+			if (handoffCraft.Holding &&
+				!BotMissionLease.Renew(BotUnitLeases.Of(player), craft, LeaseOwner, BotLeasePurpose.Mission, Info.TransportLeaseTicks))
+				HandoffCraftEnd(false);
+		}
+
+		// The note ends; a kept craft that no run took goes back to normal use at once.
+		void HandoffCraftEnd(bool release)
+		{
+			if (release && handoffCraft.Holding)
+			{
+				var craft = world.GetActorById(handoffCraft.Craft);
+				if (craft != null && !craft.Disposed && !transportReservations.ContainsKey(craft))
+					BotMissionLease.EndExact(BotUnitLeases.Of(player), craft, LeaseOwner, BotLeasePurpose.Mission);
+			}
+
+			handoffCraft.End();
 		}
 
 		// ENGINEER-HANDOFF-FREE-STAMP-01: a craft a capture run could take now. The same live tests as FindAvailableTransports, without the expansion rule.

@@ -1,0 +1,85 @@
+# AI configuration owned by this ContentPack (TiberiumWars/Scrin), SCRIN-BOT-BASICS-01.
+#
+# A pack ADDS dictionary rows to the bot modules declared in mods/cameo/ai/ai.yaml; lists of actor ids stay
+# central there. The weights follow the shape of the CABAL pack and are first values, not tuned.
+
+Player:
+	BaseBuilderBotModuleCA@generic:
+		BuildingIntervals:
+			scrin_extractor: 1500
+			scrin_portal: 1500
+			scrin_warp_gate: 1500
+			scrin_gravity_stabilizer: 1500
+		BuildingDelays:
+			scrin_nerve_center: 3000
+			scrin_technology_assembler: 6000
+			scrin_signal_transmitter: 6000
+			scrin_warp_chasm: 6000
+			scrin_rift_generator: 9000
+		BuildingLimits:
+			scrin_extractor: 10
+			scrin_portal: 5
+			scrin_warp_gate: 7
+			scrin_gravity_stabilizer: 3
+			scrin_nerve_center: 1
+			scrin_technology_assembler: 1
+			scrin_stasis_chamber: 1
+			scrin_signal_transmitter: 1
+			scrin_warp_chasm: 1
+			scrin_rift_generator: 1
+			scrin_control_node: 1
+			scrin_phase_generator: 1
+			scrin_terraforming_nexus: 1
+			scrin_growth_accelerator: 1
+			scrin_growth_stimulator: 1
+		BuildingFractions:
+			scrin_extractor: 20
+			scrin_portal: 5
+			scrin_warp_gate: 10
+			scrin_gravity_stabilizer: 3
+			scrin_buzzer_hive: 5
+			scrin_photon_cannon: 5
+			scrin_tiberium_hive: 3
+			scrin_lightning_spike: 3
+			scrin_plasma_missile_battery: 3
+			scrin_storm_column: 5
+			scrin_nerve_center: 1
+			scrin_technology_assembler: 1
+			scrin_stasis_chamber: 1
+			scrin_signal_transmitter: 1
+			scrin_warp_chasm: 1
+			scrin_rift_generator: 1
+			scrin_control_node: 1
+			scrin_phase_generator: 1
+			scrin_terraforming_nexus: 1
+			scrin_growth_accelerator: 1
+			scrin_growth_stimulator: 1
+	UnitBuilderBotModuleCA@generic:
+		ProdTransfer: true
+		UnitDelays:
+			scrin_drone_ship: 5000
+		UnitIntervals:
+			scrin_drone_ship: 2500
+		UnitsToBuild:
+			scrin_disintegrator: 7
+			scrin_assimilator: 1
+			scrin_shock_trooper: 5
+			scrin_shock_trooper_blink_pack: 2
+			scrin_ravager: 3
+			scrin_mastermind: 1
+			scrin_prodigy: 1
+			scrin_harvester: 2
+			scrin_seeker: 7
+			scrin_gun_walker: 5
+			scrin_shard_walker: 3
+			scrin_devourer_tank: 10
+			scrin_corrupter: 3
+			scrin_repair_drone: 1
+			scrin_annihilator_tripod: 7
+			scrin_reaper_tripod: 5
+			scrin_eradicator_hexapod: 1
+			scrin_stormrider: 5
+			scrin_devastator_warship: 3
+			scrin_planetary_assault_carrier: 1
+			scrin_mothership: 1
+			scrin_upgrade_fusion_reactor: 1

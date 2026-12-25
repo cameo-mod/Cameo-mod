@@ -5013,7 +5013,7 @@ AsianSmallOilBomb:
 	-Warhead@Effect1:
 	-Warhead@Effect2:
 	Warhead@Effect:
-		ImpactSounds: expnew09.wav
+		ImpactSounds: ts_expnew09.aud
 	Warhead@FireShrapnel: FireShrapnel
 		Weapon: AsianOilBombFragments
 		Amount: 10
@@ -7417,7 +7417,7 @@ AsianTurretPlasma:
 		Speed: 700
 		ContrailLength: 28
 	Warhead@Effect: CreateEffect
-		ImpactSounds: expnew09.wav
+		ImpactSounds: ts_expnew09.aud
 	Warhead@FireShrapnel: FireShrapnel
 		Amount: 8
 	Warhead@Plasma_Heavy_Flat: AreaDamage
@@ -9133,7 +9133,7 @@ AsianSubmarineBomb:
 	Projectile: InstantExplode
 	-Warhead@Demolition_Light:
 	Warhead@Effect: CreateEffect
-		ImpactSounds: expnew09.wav
+		ImpactSounds: ts_expnew09.aud
 		ImpactActors: false
 	Warhead@Demolition_Heavy_Flat: AreaDamage
 		ValidTargets: Ground, Water, Ship, Submarine, Underwater

@@ -14,5 +14,6 @@ namespace OpenRA.Mods.CA.Traits
 	public static partial class AblationIds
 	{
 		public const string DefenceOnSight01 = "defence_on_sight_01";
+		public const string DefenceOnFirstSight01 = "defence_on_first_sight_01"; // off = the second refinery opens the hold whether or not an enemy was seen
 	}
 }

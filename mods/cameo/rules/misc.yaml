@@ -190,12 +190,12 @@ CRATE:
 	GiveBaseBuilderCrateAction@eden:
 		SelectionShares: 0
 		NoBaseSelectionShares: 10000
-		Units: EDEN_CONVEC_STRUCTURE_FACTORY
+		Units: eden_convec_structure_factory
 		ValidFactions: eden
 	GiveBaseBuilderCrateAction@plymouth:
 		SelectionShares: 0
 		NoBaseSelectionShares: 10000
-		Units: PLYMOUTH_CONVEC_STRUCTURE_FACTORY
+		Units: plymouth_convec_structure_factory
 		ValidFactions: plymouth
 	GiveBaseBuilderCrateAction@harkonnen:
 		SelectionShares: 0

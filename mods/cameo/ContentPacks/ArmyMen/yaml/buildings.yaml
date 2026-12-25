@@ -13,6 +13,8 @@
 
 
 army_hq:
+	BotRoles:
+		Roles: noplantyard
 	Inherits: ^ArmymenBuilding
 	Inherits@conyard: ^Conyard
 	Inherits@shape: ^4x3Shape
@@ -139,6 +141,9 @@ army_barracks:
 	Inherits@shape: ^3x2Shape
 	Inherits@ra1_soviets_barracks: ^IsBarrack
 	Inherits@plug: ^BuildingPlugProducer
+	# ARMYMEN-BOT-BASICS-01: the bot finds this building by its role.
+	BotRoles:
+		Roles: barracks
 	Tooltip:
 		Name: Soldier Mold Facility
 	Buildable:
@@ -215,6 +220,9 @@ army_garage:
 	# 		BottomRight: 1536, 512
 	Valued:
 		Cost: 2000
+	# ARMYMEN-BOT-BASICS-01: the bot finds this building by its role.
+	BotRoles:
+		Roles: warfactory
 	Tooltip:
 		Name: Army Men Garage
 	ProvidesPrerequisite@buildingname:

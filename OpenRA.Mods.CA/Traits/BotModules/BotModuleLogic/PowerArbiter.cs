@@ -205,6 +205,9 @@ namespace OpenRA.Mods.CA.Traits
 
 		/// <summary>The candidate admission predicate: the building's own power plus the surplus reaches the floor (no manager: always).</summary>
 		public static bool Admits(bool hasManager, int candidatePower, int excess, int floor) => !hasManager || candidatePower + excess >= floor;
+
+		/// <summary>ARMYMEN-POWER-EXIT-01: the pick draws nothing and nothing live or queued draws, so the player cannot be short of power.</summary>
+		public static bool NothingDraws(long candidateDrain, long totalDrain) => candidateDrain <= 0 && totalDrain <= 0;
 	}
 
 	public interface IBotPowerAssessment

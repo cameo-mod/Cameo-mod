@@ -111,8 +111,8 @@ World:
 
 ^TSSpawnActorsOnSell:
 	SoundOnDamageTransition:
-		DamagedSounds: expnew01.aud, expnew02.aud, expnew04.aud, expnew05.aud
-		DestroyedSounds: expnew03.aud, expnew07.aud, expnew08.aud, expnew11.aud
+		DamagedSounds: ts_expnew01.aud, ts_expnew02.aud, ts_expnew04.aud, ts_expnew05.aud
+		DestroyedSounds: ts_expnew03.aud, ts_expnew07.aud, ts_expnew08.aud, ts_expnew11.aud
 	SpawnActorsOnSell:
 		ActorTypes: tsengineer, tse1, tse1, tse1
 	Building:

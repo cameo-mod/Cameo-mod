@@ -229,10 +229,12 @@ namespace OpenRA.Mods.CA.Traits
 			return best.Item;
 		}
 
+		// ARMYMEN-POWER-EXIT-01: a named pick that is no plant passes while nothing draws; plants and the unnamed shortage test are judged as before.
 		bool HardFloorFits((long Supply, long Demand) power, string candidateName = null) =>
 			hardFloorProjectionKnown && hardFloorReservedDrain <= long.MaxValue - hardFloorDemand
-			&& OpeningPowerMargin01Admits(hardFloorSupply, hardFloorDemand + hardFloorReservedDrain,
-				power.Supply, power.Demand, candidateName);
+			&& ((candidateName != null && power.Supply <= 0 && PowerArbiter.NothingDraws(power.Demand, hardFloorDemand + hardFloorReservedDrain))
+				|| OpeningPowerMargin01Admits(hardFloorSupply, hardFloorDemand + hardFloorReservedDrain,
+					power.Supply, power.Demand, candidateName));
 
 		bool HardFloorImproves((long Supply, long Demand) power, string candidateName = null) =>
 			hardFloorProjectionKnown && hardFloorReservedDrain <= long.MaxValue - hardFloorDemand

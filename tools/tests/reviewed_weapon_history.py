@@ -499,6 +499,43 @@ def canonical_template_changes():
                        'canonical_template_history_20260910.json').read_text(encoding='utf-8'))
 
 
+# SOUND_GAPS_01 and _02 (run E): these effects named a sound file the mod does not ship; they now
+# play the shipped ts_expnewNN.aud. Path, value the checkpoints froze, live value. Any other value still fails.
+SOUND_NAME_REPAIRS = {
+    'CabalRocketCyborgRockets': ((('Warhead@Effect', 'ImpactSounds'), 'expnew12.aud', 'ts_expnew12.aud'),),
+    'CabalRocketCyborgRocketsUpgraded': ((('Warhead@Effect', 'ImpactSounds'), 'expnew12.aud', 'ts_expnew12.aud'),),
+    'RA2KirovHowitzerSplash': ((('Warhead@Effect', 'ImpactSounds'), 'expnew09.wav', 'ts_expnew09.aud'),),
+    'TSGDIRedEye': ((('Warhead@2Eff', 'ImpactSounds'), 'expnew13.aud', 'ts_expnew13.aud'),),
+    'TSHellfireTwin': ((('Warhead@Effect', 'ImpactSounds'), 'expnew12.aud', 'ts_expnew12.aud'),),
+    'TSHighVelocity': ((('Warhead@3Eff', 'ImpactSounds'), 'expnew14.aud', 'ts_expnew14.aud'),),
+    'TSHighVelocity2': ((('Warhead@3Eff', 'ImpactSounds'), 'expnew14.aud', 'ts_expnew14.aud'),),
+    'TSHighVelocity2Chem': ((('Warhead@3Eff', 'ImpactSounds'), 'expnew14.aud', 'ts_expnew14.aud'),),
+    'TSHighVelocityChem': ((('Warhead@3Eff', 'ImpactSounds'), 'expnew14.aud', 'ts_expnew14.aud'),),
+    'TSHighVelocityTur': ((('Warhead@3Eff', 'ImpactSounds'), 'expnew14.aud', 'ts_expnew14.aud'),),
+    'TSNODRedEye': ((('Warhead@2Eff', 'ImpactSounds'), 'expnew13.aud', 'ts_expnew13.aud'),),
+    'TSNODTibRedEye': ((('Warhead@2Eff', 'ImpactSounds'), 'expnew13.aud', 'ts_expnew13.aud'),),
+    'TSProton': ((('Warhead@2Eff', 'ImpactSounds'), 'expnew12.aud', 'ts_expnew12.aud'),),
+}
+
+
+def restore_sound_names(test, node):
+    """Assert the repaired sound name and its shipped file, then expose the frozen name in a test copy."""
+    rows = SOUND_NAME_REPAIRS.get(node.key)
+    if rows is None:
+        return node
+    copy = node.deep_copy()
+    for path, before, after in rows:
+        shipped = pathlib.Path(__file__).resolve().parents[2] / 'mods/cameo/bits/ts' / after
+        test.assertTrue(shipped.is_file(), after)
+        field = copy
+        for key in path:
+            field = field.child(key)
+            test.assertIsNotNone(field, (node.key, path))
+        test.assertEqual(after, field.value, (node.key, path))
+        field.value = before
+    return copy
+
+
 def restore_missile_role(test, node, source=False):
     """Validate the complete new role checkpoint before exposing its predecessor."""
     def ordered(n):
@@ -506,8 +543,10 @@ def restore_missile_role(test, node, source=False):
     def rebuild(row):
         return Node(row[0], row[1], [rebuild(c) for c in row[2]])
     copy = node.deep_copy()
-    for history in (missile_parent_role_changes(), missile_role_changes(),
-                    canonical_template_changes()):
+    histories = (missile_parent_role_changes(), missile_role_changes(), canonical_template_changes())
+    if not source and any(copy.key in history for history in histories):
+        copy = restore_sound_names(test, copy)
+    for history in histories:
         record = history.get(copy.key)
         if record is None:
             continue
@@ -666,6 +705,8 @@ def historical_copy(test, node):
         test.assertIsNone(warhead.child("PhysicalStateName"))
         test.assertIsNone(warhead.child("PhysicalStateScale"))
         warhead.children.extend([Node("PhysicalStateName", "Corrosion"), Node("PhysicalStateScale", "100")])
+    if node.key == 'RA2KirovHowitzerSplash':
+        copy = restore_sound_names(test, copy)
     for path, before, after in FIELD_CHANGES.get(node.key, ()):
         field = copy
         for key in path:

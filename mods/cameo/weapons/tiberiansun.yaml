@@ -119,7 +119,7 @@
 			SubmarineLight: 84
 		DamageTypes: Prone50Percent, TriggerProne, SmallExplosionDeath
 	Warhead@3Eff: CreateEffect
-		ImpactSounds: expnew14.aud
+		ImpactSounds: ts_expnew14.aud
 		ValidTargets: Ground, Air
 
 ^TSCannonEffect:
@@ -132,7 +132,7 @@
 		Shadow: true
 		LaunchAngle: 75
 	Warhead@3Eff: CreateEffect
-		ImpactSounds: expnew14.aud
+		ImpactSounds: ts_expnew14.aud
 		ValidTargets: Ground, Air
 	Warhead@2Smu: LeaveSmudge
 		SmudgeType: Crater
@@ -220,7 +220,7 @@ TS90mm:
 		SmudgeType: Crater
 		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
 	Warhead@3Eff: CreateEffect
-		ImpactSounds: expnew14.aud
+		ImpactSounds: ts_expnew14.aud
 		ValidTargets: Ground, Air
 	Warhead@4EffWater: CreateEffect
 		Explosions: small_splash
@@ -797,7 +797,7 @@ TSGrenadeSonic:
 
 ^ts_tiberiansun_tsgrenadeaa:
 	Warhead@3Eff: CreateEffect
-		ImpactSounds: expnew13.aud
+		ImpactSounds: ts_expnew13.aud
 	Warhead@Concrete: DamagesConcrete
 		Damage: 175
 	Warhead@DuneRock: LeaveSmudge
@@ -950,7 +950,7 @@ TSGrenadeAA:
 
 ^ts_tiberiansun_tsgrenadeg:
 	Warhead@3Eff: CreateEffect
-		ImpactSounds: expnew13.aud
+		ImpactSounds: ts_expnew13.aud
 	Warhead@Concrete: DamagesConcrete
 		Damage: 175
 	Warhead@DuneRock: LeaveSmudge
@@ -1179,7 +1179,7 @@ MammothTankCannon:
 		ValidTargets: Ground
 	Warhead@2Eff: CreateEffect
 		Explosions: small_frag
-		ImpactSounds: expnew12.aud
+		ImpactSounds: ts_expnew12.aud
 		ValidTargets: Ground, Air
 	Warhead@3EffWater: CreateEffect
 		Explosions: small_splash
@@ -3236,7 +3236,7 @@ TSMissileBomblet:
 		ExplosionPalette: tseffect
 		Explosions: large_twlt
 		ImpactActors: false
-		ImpactSounds: expnew19.aud
+		ImpactSounds: ts_expnew19.aud
 		ValidTargets: Ground, Water, Air
 	Warhead@Concrete: DamagesConcrete
 		Damage: 100

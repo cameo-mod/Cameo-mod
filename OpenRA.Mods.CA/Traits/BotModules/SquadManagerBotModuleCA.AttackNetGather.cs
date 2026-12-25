@@ -207,7 +207,7 @@ namespace OpenRA.Mods.CA.Traits
 
 			attackNetHitStale.Clear();
 			foreach (var kv in attackNetHitTicks)
-				if (!AttackNetGatherCA.HitKept(now, kv.Value, Info.ProtectInterval))
+				if (!AttackNetGatherCA.HitKept(now, kv.Value, Math.Max(Info.ProtectInterval, IdleGuardRestTicks)))
 					attackNetHitStale.Add(kv.Key);
 
 			foreach (var id in attackNetHitStale)

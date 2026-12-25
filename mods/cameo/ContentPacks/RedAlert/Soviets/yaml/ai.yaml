@@ -122,6 +122,8 @@ Player:
 			ra1_soviets_grenadier: 5
 			ra1_soviets_rocketsoldier: 5
 			ra1_soviets_flamethrower: 5
+			ra1_soviets_submarine: 3
+			ra1_soviets_missilesubmarine: 5
 			ra1_soviets_heavytank: 5
 			ra1_soviets_mammothtank: 5
 			ra1_soviets_teslatank: 5
@@ -140,6 +142,7 @@ Player:
 			ra1_soviets_hiptransport: 1
 			ra1_soviets_nukedemotruck: 1
 			ra1_soviets_madtank: 1
+			ra1_soviets_mobileironcurtain: 1
 			ra1_soviets_doctrine_conscription: 1
 			ra1_soviets_doctrine_industrialefficiency: 1
 			ra1_soviets_doctrine_inferno: 1

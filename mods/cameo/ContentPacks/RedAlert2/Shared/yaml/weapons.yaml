@@ -60,7 +60,7 @@
 	Warhead@Effect: CreateEffect
 		Explosions: ra2_building, ra2_large_bang, ra2_large_brnl, ra2_verylarge_clsn, ra2_large_tumu
 		ExplosionPalette: ra2effect
-		ImpactSounds: expnew13.wav
+		ImpactSounds: ts_expnew13.aud
 		ValidTargets: Ground, Air, Water
 	-Warhead@EffectWater:
 
@@ -268,7 +268,7 @@
 	Warhead@Effect: CreateEffect
 		Explosions: ra2_large_brnl
 		ExplosionPalette: ra2effect
-		ImpactSounds: expnew13.wav
+		ImpactSounds: ts_expnew13.aud
 		ValidTargets: Ground, Air, Water
 	Warhead@EffectWater: CreateEffect
 		Explosions: ra2_small_watersplash
@@ -324,7 +324,7 @@
 	Warhead@Effect: CreateEffect
 		Explosions: ra2_large_tumu
 		ExplosionPalette: ra2effect
-		ImpactSounds: expnew13.wav
+		ImpactSounds: ts_expnew13.aud
 		ValidTargets: Ground, Air, Water
 	Warhead@EffectWater: CreateEffect
 		Explosions: ra2_small_watersplash
@@ -338,7 +338,7 @@
 	Warhead@Effect: CreateEffect
 		Explosions: ra2_large_twlt
 		ExplosionPalette: ra2effect
-		ImpactSounds: gexp11a.wav, gexp14b.wav, gexp14c.wav, gexp14d.wav, expnew13.wav
+		ImpactSounds: gexp11a.wav, gexp14b.wav, gexp14c.wav, gexp14d.wav, ts_expnew13.aud
 		ValidTargets: Ground, Air
 	Warhead@EffectWater: CreateEffect
 		Explosions: ra2_large_watersplash
@@ -363,7 +363,7 @@
 	Warhead@Effect: CreateEffect
 		Explosions: ra2_medium_bang
 		ExplosionPalette: ra2effect
-		ImpactSounds: gexp06a.wav, gexp07a.wav, expnew13.wav
+		ImpactSounds: gexp06a.wav, gexp07a.wav, ts_expnew13.aud
 		ValidTargets: Ground, Air
 	Warhead@EffectWater: CreateEffect
 		Explosions: ra2_small_watersplash
@@ -377,7 +377,7 @@
 	Warhead@Effect: CreateEffect
 		Explosions: ra2_medium_brnl
 		ExplosionPalette: ra2effect
-		ImpactSounds: gexp11a.wav, gexp14b.wav, gexp14c.wav, gexp14d.wav, expnew09.wav
+		ImpactSounds: gexp11a.wav, gexp14b.wav, gexp14c.wav, gexp14d.wav, ts_expnew09.aud
 		ValidTargets: Ground, Air
 	Warhead@EffectWater: CreateEffect
 		Explosions: ra2_small_watersplash
@@ -741,7 +741,7 @@
 	Warhead@Effect: CreateEffect
 		Explosions: ra2_verylarge_clsn
 		ExplosionPalette: ra2effect
-		ImpactSounds: expnew13.wav
+		ImpactSounds: ts_expnew13.aud
 		ValidTargets: Ground, Air, Water
 	Warhead@EffectWater: CreateEffect
 		Explosions: ra2_small_watersplash
@@ -755,7 +755,7 @@
 	Warhead@Effect: CreateEffect
 		Explosions: ra2_verylarge_twlt
 		ExplosionPalette: ra2effect
-		ImpactSounds: expnew09.wav
+		ImpactSounds: ts_expnew09.aud
 		ValidTargets: Ground, Water, Air
 	Warhead@EffectWater: CreateEffect
 		Explosions: ra2_large_watersplash
@@ -10407,7 +10407,7 @@ RA2UnitExplode:
 		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
 	Warhead@Effect:
 		Explosions: ra2_medium_brnl
-		ImpactSounds: gexp11a.wav, gexp14b.wav, gexp14c.wav, gexp14d.wav, expnew09.wav
+		ImpactSounds: gexp11a.wav, gexp14b.wav, gexp14c.wav, gexp14d.wav, ts_expnew09.aud
 		ValidTargets: Ground, Air
 		ImpactActors: false
 		ExplosionPalette: ra2effect
@@ -10529,7 +10529,7 @@ RA2UnitExplodeBig:
 	Warhead@Effect:
 		ImpactActors: false
 		Explosions: ra2_large_twlt
-		ImpactSounds: gexp11a.wav, gexp14b.wav, gexp14c.wav, gexp14d.wav, expnew13.wav
+		ImpactSounds: gexp11a.wav, gexp14b.wav, gexp14c.wav, gexp14d.wav, ts_expnew13.aud
 		ValidTargets: Ground, Air
 		ExplosionPalette: ra2effect
 	Warhead@RA2Crater:

@@ -45,6 +45,15 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void AConstructionYardInTheProductionListIsNotAnAirfield()
+		{
+			// ZERG-OPENING-ROLES-01: with the hatchery out of the barracks and factory lists it must not satisfy the Airfield step.
+			var air = BaseFix01CA.AirRole(new[] { "zerg_hatchery", "zerg_spawningpool", "zerg_hydraliskden", "helipad", "syrd" },
+				new[] { "zerg_spawningpool" }, new[] { "zerg_hydraliskden" }, new[] { "syrd" }, new[] { "zerg_hatchery" });
+			Assert.That(air, Is.EquivalentTo(new[] { "helipad" }));
+		}
+
+		[Test]
 		public void TheStandardOrderIsFollowedForAFactionWithEveryRole()
 		{
 			var built = Simulate(false, new System.Collections.Generic.HashSet<OpeningRole>());

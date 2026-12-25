@@ -25,6 +25,10 @@ namespace OpenRA.Mods.CA.Warheads
 
 		public override void DoImpact(in Target target, WarheadArgs args)
 		{
+			// An earlier warhead of this weapon may have removed the target; its position cannot be asked then.
+			if (target.Type == TargetType.Invalid)
+				return;
+
 			var firedBy = args.SourceActor;
 			var actors = target.Type == TargetType.Actor ? new[] { target.Actor } :
 				firedBy.World.FindActorsInCircle(target.CenterPosition, Range);

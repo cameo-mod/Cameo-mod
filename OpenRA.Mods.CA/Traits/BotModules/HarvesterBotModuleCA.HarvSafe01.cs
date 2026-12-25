@@ -169,6 +169,7 @@ namespace OpenRA.Mods.CA.Traits
 				harvLoss[key] = (DecayedLossAt(key, now, HarvDangerTicks()) + cost, now);
 				harvRetreatTick.Remove(self.ActorID);
 				HarvDockForget(self);
+				HarvFleeNoteLoss(self.Location, now);
 				HarvSafeRow("harvester_lost", key, cost, 0, self, e.Attacker);
 
 				// HARV-LOSS-01: a lost truck opens the rebuy hold for its learned window.
@@ -176,7 +177,7 @@ namespace OpenRA.Mods.CA.Traits
 					harvRebuyHoldUntil = now + HarvRebuyHoldTicks();
 			}
 			else
-				HarvSafeRetreat(bot, self, now);
+				HarvSafeRetreat(bot, self, now, e.Attacker);
 
 			if (!fresh)
 				return;
@@ -185,16 +186,23 @@ namespace OpenRA.Mods.CA.Traits
 			HarvSafeRow("field_threatened", key, 0, 0);
 
 			// A new stamp: every other own harvester working this field leaves it once (full ones dock, empty ones go to a safe field).
+			HarvSafeRow("field_stamped", key, 0, HarvEvacuateField(bot, key, self, e.Attacker, now));
+		}
+
+		// Every other own harvester working the field leaves it once. Returns how many got an order.
+		int HarvEvacuateField(IBot bot, int2 key, Actor except, Actor attacker, int now)
+		{
 			var evacuated = 0;
 			foreach (var a in harvestersIndex.Actors.ToList())
-				if (a != self && !a.IsDead && a.IsInWorld && resourceMapModule.FindClosestIndiceFromCPos(a.Location)?.IndiceIndex == key && HarvSafeRetreat(bot, a, now))
+				if (a != except && !a.IsDead && a.IsInWorld && resourceMapModule.FindClosestIndiceFromCPos(a.Location)?.IndiceIndex == key
+					&& HarvSafeRetreat(bot, a, now, attacker))
 					evacuated++;
 
-			HarvSafeRow("field_stamped", key, 0, evacuated);
+			return evacuated;
 		}
 
 		// One retreat order for an own harvester, at most once per RetreatCooldownTicks for that harvester. True = ordered.
-		bool HarvSafeRetreat(IBot bot, Actor self, int now)
+		bool HarvSafeRetreat(IBot bot, Actor self, int now, Actor attacker = null)
 		{
 			if (HarvWithdrawRouting(self))
 				return false;
@@ -222,6 +230,10 @@ namespace OpenRA.Mods.CA.Traits
 				HarvSafeRefusal(self, "no_dock");
 				return false;
 			}
+
+			// HARV-HIT-FAR-GUARD-01: away from its dock, the flight takes the first safe goal; none = the responses below.
+			if (HarvFlee(bot, self, dockClientManager, attacker, now))
+				return true;
 
 			// HARV-DOCK-QUEUE-01 (row on): the episode response owns the dock cases; it stamps the cooldown only when it orders a move.
 			if (HarvDockQueueRowOn)

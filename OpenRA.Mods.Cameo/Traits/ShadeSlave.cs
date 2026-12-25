@@ -54,7 +54,8 @@ namespace OpenRA.Mods.Cameo.Traits
 			if (Info.DeathType != null && !e.Damage.DamageTypes.Contains(Info.DeathType))
 				return;
 
-			if (!master.IsInWorld || master.IsDead || master == null)
+			// Never linked to a master (spawned alone): nothing to teleport to.
+			if (master == null || !master.IsInWorld || master.IsDead)
 				return;
 
 			spawnerMaster.TeleportToSlave(master, self);

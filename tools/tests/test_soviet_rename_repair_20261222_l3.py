@@ -18,6 +18,25 @@ TRANSITIONS = (
     # AIR_PLAN_COOLDOWN_01 (build 5): ^AIDifficulties gains AirPlanCooldown@generic; the renamed construction yard inherits it.
     ('ra1_soviets_sovietconstructionyard', 'ra1_soviets_constructionyard', ('AirPlanCooldown@generic',), '<missing>', {'RememberFailures': 'true', 'RequiresCondition': 'genericbot'}),
 )
+# PR 801 (af075ac07): ^BasicUnit's Asian Diplomacy discount waited for a name nothing provides; it now waits for the upgrade
+# asianalliance_upgrade_asiandiplomacy. Exactly these twelve renamed units inherit it.
+ASIAN_DIPLOMACY = (('ProductionCostMultiplier@AsianDiplomacy', 'Prerequisites'),
+                   'asian_upgrade_diplomacy', 'asianalliance_upgrade_asiandiplomacy')
+ASIAN_DIPLOMACY_UNITS = (
+    ('ra1_soviets_actordogname', 'ra1_soviets_dog'),
+    ('ra1_soviets_sovietgrenadier', 'ra1_soviets_grenadier'),
+    ('ra1_soviets_sovietmortarsoldier', 'ra1_soviets_mortarsoldier'),
+    ('ra1_soviets_sovietrocketsoldier', 'ra1_soviets_rocketsoldier'),
+    ('ra1_soviets_sovietflamethrower', 'ra1_soviets_flamethrower'),
+    ('ra1_soviets_sovietheavyindustrialminer', 'ra1_soviets_heavyindustrialminer'),
+    ('ra1_soviets_sovietheavytank', 'ra1_soviets_heavytank'),
+    ('ra1_soviets_sovietmammothtank', 'ra1_soviets_mammothtank'),
+    ('ra1_soviets_sovietoretruck', 'ra1_soviets_oretruck'),
+    ('ra1_soviets_sovietmobileconstructionvehicle', 'ra1_soviets_mobileconstructionvehicle'),
+    ('ra2_allies_attackdog', 'ra2_allies_dog'),
+    ('ra2_soviets_attackdog', 'ra2_soviets_dog'),
+)
+TRANSITIONS += tuple(unit + ASIAN_DIPLOMACY for unit in ASIAN_DIPLOMACY_UNITS)
 
 
 class SovietRenameRepairTests(baseline_test.SovietRenameRepairTests):

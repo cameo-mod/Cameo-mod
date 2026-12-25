@@ -40,6 +40,9 @@
 
 scrin_drone_platform:
 	Inherits: ^ScrinBuilding
+	# SCRIN-BOT-BASICS-01: the bot finds this building by its role.
+	BotRoles:
+		Roles: conyard
 	Voiced:
 		VoiceSet: ScrinDronePlatformVoice
 	Inherits@conyard: ^Conyard
@@ -222,6 +225,9 @@ scrin_extractor:
 
 scrin_portal:
 	Inherits: ^ScrinBuilding
+	# SCRIN-BOT-BASICS-01: the bot finds this building by its role.
+	BotRoles:
+		Roles: barracks
 	Health:
 		HP: 180000
 	Voiced:
@@ -287,6 +293,9 @@ scrin_portal:
 
 scrin_warp_gate:
 	Inherits: ^ScrinBuilding
+	# SCRIN-BOT-BASICS-01: the bot finds this building by its role.
+	BotRoles:
+		Roles: warfactory
 	Health:
 		HP: 400000
 	Voiced:

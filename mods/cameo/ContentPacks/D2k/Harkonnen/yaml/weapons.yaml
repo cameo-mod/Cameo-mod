@@ -163,7 +163,7 @@ DebrisMissile:
 		VerticalRateOfTurn: 20
 		CruiseAltitude: 0
 		ExplodeWhenEmpty: false
-		Image: MISSILE2
+		Image: d2k_missile2
 		TrailImage: large_trail
 		Speed: 250
 	Warhead@1Dam: SpreadDamage

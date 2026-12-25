@@ -378,6 +378,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 				seen["army"] += enemy.ArmyValue;
 				seen["defence"] += enemy.ArmyValue;
+
+				// OWN-ECONOMY-VALUE-01: still a number, because the target it feeds is one. It gates no harvester of the generic bot while HarvesterRefineryValueCap is on
+				// (HARV-CAP-01: the cap is a value). Weigh it by price (HarvesterWorthCA) before that switch is ever taken off.
 				seen["harvester"] += enemy.Harvesters;
 				seen["refinery"] += enemy.Refineries;
 

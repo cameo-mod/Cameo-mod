@@ -626,6 +626,15 @@ namespace OpenRA.Mods.Generals.Traits
 		bool Buy(IBot bot, string[] candidates, Field at, CPos? baseCenter, out string bought)
 		{
 			bought = null;
+
+			// One refinery per need: the base builder's own order may not show in a queue yet.
+			var builder = playerActor.TraitsImplementing<OpenRA.Mods.CA.Traits.BaseBuilderBotModuleCA>().FirstOrDefault(b => !b.IsTraitDisabled);
+			if (builder != null && candidates.Any(c => Info.ExpandSupplyTypes.Contains(c) && builder.StartOnItsWay(c)))
+			{
+				Say("skips the supply building: the base builder's order is on its way");
+				return false;
+			}
+
 			foreach (var name in candidates)
 			{
 				// One order per building: an item that a queue of this bot already holds was ordered by another module (the base builder) or
@@ -648,7 +657,9 @@ namespace OpenRA.Mods.Generals.Traits
 					foreach (var s in playerActor.TraitsImplementing<IBotSuggestRefineryProduction>())
 						s.RequestLocation(at.Center, baseCenter ?? at.Center, playerActor);
 
-				bot.QueueOrder(Order.StartProduction(queue.Actor, name, 1));
+				var order = Order.StartProduction(queue.Actor, name, 1);
+				builder?.NoteOuterRefineryStart(queue, world.Map.Rules.Actors[name], order);
+				bot.QueueOrder(order);
 				bought = name;
 				return true;
 			}

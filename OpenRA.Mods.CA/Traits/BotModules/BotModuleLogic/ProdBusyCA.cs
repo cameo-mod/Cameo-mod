@@ -50,6 +50,20 @@ namespace OpenRA.Mods.CA.Traits
 		// PROD-FIX-01 F-B: the sweep cursor one step on (the loop pre-increments, so the first category visited moves every pass).
 		public static int RotateStart(int index, int length) => length <= 0 ? 0 : (index + 1) % length;
 
+		// UNIT-QUEUE-ROTATION-01: the next position after the last first turn (wrapping) that holds a turn; -1 when none does. The cursor is a list position,
+		// so a queue that appears or goes away moves no other queue's turn twice. A last of -1 starts at the head of the list.
+		public static int NextTurn(int last, int length, System.Func<int, bool> holds)
+		{
+			for (var step = 1; step <= length; step++)
+			{
+				var index = (last + step) % length;
+				if (holds(index))
+					return index;
+			}
+
+			return -1;
+		}
+
 		// PROD-FIX-01 F-B: the bank the saturation verdict reads: the bank left after this pass's orders when the switch is on and a batch exists.
 		public static long SaturationBank(bool consistent, long liveBank, int? batchBankLeft) =>
 			consistent && batchBankLeft.HasValue ? batchBankLeft.Value : liveBank;

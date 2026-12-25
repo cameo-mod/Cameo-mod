@@ -311,6 +311,9 @@ zerg_vespenegascollector:
 
 zerg_spawningpool:
 	Inherits: ^BaseBuildingZerg
+	# ZERG-OPENING-ROLES-01: the bot's opening step is this building's role.
+	BotRoles:
+		Roles: barracks
 	Inherits@shape: ^2x2Shape
 	-WithMakeAnimation:
 	WithLoopedMakeAnimation:
@@ -411,6 +414,9 @@ zerg_evolutionchamber:
 
 zerg_hydraliskden:
 	Inherits: ^BaseBuildingZerg
+	# ZERG-OPENING-ROLES-01: the bot's opening step is this building's role.
+	BotRoles:
+		Roles: warfactory
 	Inherits@shape: ^2x2Shape
 	Tooltip:
 		Name: Hydralisk Den

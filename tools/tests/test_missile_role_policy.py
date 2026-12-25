@@ -8,7 +8,8 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'audit'))
 from miniyaml import Node, Ruleset
 from dump_resolved import node_to_obj
-from reviewed_weapon_history import missile_role_changes, missile_parent_role_changes, restore_missile_role
+from reviewed_weapon_history import (missile_role_changes, missile_parent_role_changes, restore_missile_role,
+                                     restore_sound_names)
 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -182,7 +183,7 @@ class MissileRolePolicyTest(unittest.TestCase):
                 role_checkpoint = rebuild(record['before'])
                 before = apply_local_firepower_bake(
                     self, role_checkpoint, baked.get(name, {}), name)
-                now = self.rs.resolve_weapon(name)
+                now = restore_sound_names(self, self.rs.resolve_weapon(name))
                 assert_live_local_firepower_bake(
                     self, now, baked.get(name, {}))
                 targets = set(now.get('ValidTargets').split(', '))

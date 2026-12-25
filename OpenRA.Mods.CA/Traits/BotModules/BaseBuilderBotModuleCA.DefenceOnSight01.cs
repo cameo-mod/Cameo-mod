@@ -9,6 +9,7 @@
 #endregion
 
 using System;
+using System.Linq;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Traits;
 
@@ -21,6 +22,16 @@ namespace OpenRA.Mods.CA.Traits
 		readonly DefenceSightGate defenceSight = new();
 		AblationLatch ablateDefenceOnSight;
 		int defenceSightNextLook;
+
+		// DEFENCE-ON-FIRST-SIGHT-01 (row defence_on_first_sight_01).
+		AblationLatch ablateDefenceOnFirstSight;
+		IBotFirstSightProvider[] firstSightProviders;
+		bool defenceEnemySeen, defenceAwaitsSight;
+
+		bool DefenceOnFirstSightArmed => Info.DefenceOnFirstSight && DefenceOnSightArmed && !ablateDefenceOnFirstSight.Off(player, AblationIds.DefenceOnFirstSight01);
+
+		/// <summary>True while the gate is closed and no enemy has been seen: then every stage holds a ground defence, not only S4, S9 and S10.</summary>
+		internal bool DefenceAwaitsFirstSight => DefenceSightClosed && defenceAwaitsSight;
 
 		bool DefenceOnSightArmed => Info.DefenceOnSight && switchesActive && !ablateDefenceOnSight.Off(player, AblationIds.DefenceOnSight01);
 
@@ -39,12 +50,36 @@ namespace OpenRA.Mods.CA.Traits
 			defenceSightNextLook = world.WorldTick + DefenceSightGate.LookTicks;
 
 			// A bot without a refinery type can never place a second one, so nothing would open the gate for it.
-			defenceSight.NoteRefineries(Info.RefineryTypes.Count == 0 ? 2 : AIUtils.CountActorByCommonName(RefineryBuildings));
+			var seen = !DefenceOnFirstSightArmed || DefenceEnemySeen();
+			defenceAwaitsSight = !seen;
+			defenceSight.NoteRefineries(Info.RefineryTypes.Count == 0 ? 2 : AIUtils.CountActorByCommonName(RefineryBuildings), seen);
 			if (defenceSight.IsClosed)
 				DefenceSightScan();
 
 			if (!defenceSight.IsClosed)
 				DefenceSightOpened();
+		}
+
+		// Latches once true. A bot that cannot tell (no provider observes through fog) keeps the second-refinery rule, and from the exit tick on every bot does.
+		bool DefenceEnemySeen()
+		{
+			if (defenceEnemySeen || world.WorldTick >= Info.DefenceFirstSightExitTicks)
+				return defenceEnemySeen = true;
+
+			firstSightProviders ??= player.PlayerActor.TraitsImplementing<IBotFirstSightProvider>().ToArray();
+			var canTell = false;
+			foreach (var provider in firstSightProviders)
+			{
+				if (!provider.TryGetEnemySeen(out var seen))
+					continue;
+
+				if (seen)
+					return defenceEnemySeen = true;
+
+				canTell = true;
+			}
+
+			return !canTell;
 		}
 
 		void DefenceSightScan()

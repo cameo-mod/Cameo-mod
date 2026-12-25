@@ -8,6 +8,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/audit'))
 from dump_resolved import node_to_obj
 from miniyaml import Ruleset
+from reviewed_weapon_history import restore_sound_names
 
 class PositiveDualPayloadTest(unittest.TestCase):
     @classmethod
@@ -26,7 +27,7 @@ class PositiveDualPayloadTest(unittest.TestCase):
                 self.assertEqual(new, (old if old is not None else 'Ground, Water') + ', Air')
                 expected[key][field] = new
             self.assertEqual(expected, self.fixture['after'][name])
-            self.assertEqual(expected, node_to_obj(self.rules.resolve_weapon(name)))
+            self.assertEqual(expected, node_to_obj(restore_sound_names(self, self.rules.resolve_weapon(name))))
 
     def test_custom_ship_scope_preserved(self):
         node = self.rules.resolve_weapon('FutureHarbingerCannon_elite')

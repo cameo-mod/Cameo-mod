@@ -58,6 +58,9 @@ namespace OpenRA.Mods.Cameo.Test
 			["forgotten_radar", "forgotten_church"],
 			["ts_gdi_radar", "ts_gdi_techcenter"],
 			["ts_nod_radar", "ts_nod_techcenter"],
+			["scrin_nerve_center", "scrin_technology_assembler"],
+			["plymouth_lab_standard", "plymouth_lab_advanced"],
+			["eden_lab_standard", "eden_lab_advanced"],
 		];
 
 		[Test]
@@ -102,7 +105,7 @@ namespace OpenRA.Mods.Cameo.Test
 			Assert.That(Source("packaging/ai.yaml"), Does.Contain("\n\tMcvExpansionManagerBotModule:\n\t\tSkipUnreachableDeployCellsCondition: genericbot\n\t\tRequiresCondition: genericbot || classicbot\n"));
 			foreach (var file in files)
 			{
-				var text = File.ReadAllText(file).Replace("\r\n", "\n").Replace(McvHandOver, "\n");
+				var text = File.ReadAllText(file).Replace("\r\n", "\n").Replace(McvHandOver, "\n\tMcvExpansionManagerBotModule:\n"); // the key stays, so any further scalar under it still fails
 				foreach (Match m in scalar.Matches(text))
 				{
 					var owner = traitKey.Matches(text[..m.Index]).LastOrDefault()?.Groups["key"].Value;

@@ -177,6 +177,11 @@ namespace OpenRA.Mods.CA.Traits
 			"Gated by SwitchCondition; row pb_rotate_start.")]
 		public readonly bool RotateStart = false;
 
+		[Desc("UNIT-QUEUE-ROTATION-01: with RotateStart, the pass starts at the next category that has an own enabled queue and is not served by the upgrade",
+			"service, so each such category is first in turn and list names without a queue change nothing. Off = the start moves one list position per pass.",
+			"Gated by SwitchCondition; row pb_rotate_live_queues.")]
+		public readonly bool RotateLiveQueues = false;
+
 		[Desc("PROD-FIX-01 F-B: the bank-saturation verdict of every category visit reads the bank left after this pass's orders, the same value the in-fill",
 			"saturation break reads, not the pass-start snapshot. Gated by SwitchCondition; row pb_sat_batch_consistent.")]
 		public readonly bool SatBatchConsistent = false;
@@ -522,6 +527,10 @@ namespace OpenRA.Mods.CA.Traits
 
 		[Desc("Recheck harvester demand when refinery, producer or slot availability changes, and use the free producers below demand.")]
 		public readonly bool HarvRequestEvent01 = false;
+
+		[Desc("HARV-VALUE-FIRST-FREE-01: harvester value under the learned norm and no free queue: the harvester is ordered right behind the running item of the queue",
+			"that finishes it first. Nothing is cancelled. Needs HvHarvesterTarget and the value target (row harv_value_target_01).")]
+		public readonly bool HarvValueFirstFree = false;
 
 		[Desc("M8-CASHGATE-01 (USER 12-12, pay-as-you-go; row paygo_upgrade): the upgrade gate never holds a paid upgrade for its full cost or for a cash reserve. " +
 			"One paid upgrade at a time and the army floor stay. Needs UpgradeGate. Off = today, bit for bit.")]
@@ -935,6 +944,9 @@ namespace OpenRA.Mods.CA.Traits
 		AblationLatch ablateUnitReserve, ablateRotateStart, ablateSatBatch, ablateIntervalElapsed, ablateNoUnitFloor;
 		bool UnitReserveExclOn => switchesActive && Info.UnitReserveExclUpgrades && !ablateUnitReserve.Off(player, AblationIds.ProdFixUnitReserveExclUpgrades);
 		bool RotateStartOn => switchesActive && Info.RotateStart && !ablateRotateStart.Off(player, AblationIds.ProdFixRotateStart);
+		AblationLatch ablateRotateLive;
+		bool RotateLiveOn => switchesActive && Info.RotateLiveQueues && !ablateRotateLive.Off(player, AblationIds.ProdFixRotateLiveQueues);
+		int liveTurnIndex = -1;
 		bool SatBatchOn => switchesActive && Info.SatBatchConsistent && !ablateSatBatch.Off(player, AblationIds.ProdFixSatBatchConsistent);
 		bool IntervalElapsedOn => switchesActive && Info.IntervalElapsed && !ablateIntervalElapsed.Off(player, AblationIds.ProdFixIntervalElapsed);
 		bool NoUnitFloorOn => switchesActive && Info.NoUnitFloor && !ablateNoUnitFloor.Off(player, AblationIds.ProdFixNoUnitFloor);
@@ -2200,7 +2212,17 @@ namespace OpenRA.Mods.CA.Traits
 
 				// PROD-FIX-01 F-B: pb_rotate_start moves the sweep start on every pass.
 				if (RotateStartOn)
-					currentQueueIndex = ProdBusyCA.RotateStart(currentQueueIndex, Info.UnitQueues.Length);
+				{
+					// UNIT-QUEUE-ROTATION-01 (row pb_rotate_live_queues): the first turn passes between the categories that have a queue; the loop below pre-increments.
+					var first = RotateLiveOn ? ProdBusyCA.NextTurn(liveTurnIndex, Info.UnitQueues.Length, HoldsFirstTurn) : -1;
+					if (first >= 0)
+					{
+						liveTurnIndex = first;
+						currentQueueIndex = (first + Info.UnitQueues.Length - 1) % Info.UnitQueues.Length;
+					}
+					else
+						currentQueueIndex = ProdBusyCA.RotateStart(currentQueueIndex, Info.UnitQueues.Length);
+				}
 
 				// UNIT-MIX-01: a category below its value floor is served first this pass (same batch, same cash and unit rules); the rotation below goes on after it.
 #if CAMEO_DEV_LOGGING
@@ -2297,6 +2319,17 @@ namespace OpenRA.Mods.CA.Traits
 					return false;
 				}
 			}
+		}
+
+		// UNIT-QUEUE-ROTATION-01: a list position holds a first turn when the sweep would serve it: not left to the upgrade service, and the player has an
+		// enabled queue of that category (read from the shared queue index).
+		bool HoldsFirstTurn(int index)
+		{
+			var category = Info.UnitQueues[index];
+			if (UpgradeServiceOn && Array.IndexOf(Info.UpgradeServiceQueues, category) >= 0)
+				return false;
+
+			return AIUtils.FindQueues(player, category).Any();
 		}
 
 		// UPGRADE-QUEUE-01. Every queue of every served type is its own producer: an idle one starts the best buildable item NOW.

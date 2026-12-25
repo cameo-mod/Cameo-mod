@@ -297,6 +297,9 @@ namespace OpenRA.Mods.CA.Traits
 #if CAMEO_DEV_LOGGING
 			using var smartSpan = OpenRA.Mods.CA.Traits.SmartCost.Span("defend_topup");
 #endif
+			// HARV-HIT-FAR-GUARD-01 part B: the guard as it stood before this answer's picks (null with the row off).
+			var farGuardBefore = FarGuardAnswerOn ? protectSq.Units.ToHashSet() : null;
+
 			var leases = BotUnitLeases.Of(Player);
 			var draftable = unitsHangingAroundTheBase.Where(u => !unitCannotBeOrdered(u.Actor) && IsDefenderDraftable(u, leases)).ToList();
 			// Q4b: the attack point is the attacker the bot SEES (protectTarget is null for a hidden one under fogged scans); a hidden attacker is answered around the victim.
@@ -428,6 +431,8 @@ namespace OpenRA.Mods.CA.Traits
 
 			AttackNetGatherStart(core, victim, at, protectSq, fromPool + fromSquads);
 			DefendEnoughRow(at, priority, attack, defence, learnedPct, margin, need, got, fromPool, fromSquads);
+			FarGuardSend(protectSq, attacker, victim, farGuardBefore, FarGuardMissing(victim, attack, defence, margin, need, got), fromPool + fromSquads);
+			IdleGuardKeepTask(protectSq, victim);
 
 #if CAMEO_DEV_LOGGING
 			if (DiagnosticWriter != null && fromPool + fromSquads > 0)

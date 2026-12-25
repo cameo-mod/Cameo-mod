@@ -29,6 +29,7 @@ Player:
 			cabal_helipad: 3
 			cabal_core: 1
 			cabal_silo: 1
+			cabal_servicedepot: 1
 		BuildingFractions:
 			cabal_refinery: 20
 			cabal_plasmaturret: 5
@@ -40,6 +41,7 @@ Player:
 			cabal_radar: 1
 			cabal_obeliskofdarkness: 3
 			cabal_heavycabalobelisk: 10
+			cabal_servicedepot: 1
 	UnitBuilderBotModuleCA@generic:
 		ProdTransfer: true
 		UnitDelays:

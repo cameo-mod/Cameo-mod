@@ -151,6 +151,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		/// <summary>The estimate runs: the yaml switch is on, in DEV and in release alike.</summary>
 		internal bool EstimateOn => info.EnemyEstimate;
 
+		// ENEMY-HARVESTER-VALUE-01: the price of one standard harvester, set once at load; 0 = the row is off and harvesters are counted by number.
+		internal int HarvesterStandardPrice;
+
 		/// <summary>The DEV/test view of one enemy's core; null while the estimate is off or the enemy has not been observed yet.</summary>
 		internal EnemyArmyEstimateCore EstimateCore(OpenRA.Player enemy) =>
 			estimates.TryGetValue(enemy, out var state) ? state.Core : null;
@@ -439,6 +442,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 			int production = 0, refineries = 0, harvesters = 0;
 			long located = 0;
+			long harvesterValue = 0;
 
 			// E1-b: the centre of the remembered base buildings is the enemy's base point of the published frame (sums as long).
 			long baseX = 0, baseY = 0;
@@ -464,7 +468,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 						state.CoreSeenTick = tick;
 				}
 				else if (record.Harvester)
+				{
 					harvesters++;
+					harvesterValue += HarvesterValueDemandCA.ValueOf(record.Value);
+				}
 
 				if (!EstimateUnit(record))
 					continue;
@@ -514,8 +521,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			RefreshKillBlindTrust();
 
 			var coreStale = state.CoreSeenTick < 0 || tick - state.CoreSeenTick > baseStaleTicks;
+
+			// ENEMY-HARVESTER-VALUE-01: with the row on both sides are the worth in thousandths of a standard harvester; the income of one harvester keeps its meaning.
+			var byValue = HarvesterStandardPrice > 0;
+			if (byValue)
+				harvesters = HarvesterWorthCA.Worth(harvesterValue, HarvesterStandardPrice);
+
 			var inputs = new EnemyArmyEstimateCore.Inputs(production, refineries, harvesters, own.ProductionBuildings, own.Refineries, own.Harvesters, coreStale,
-				own.RatePerBuildingMilli, incomePerRefinery, incomePerHarvester, own.ArmySpendSharePermille);
+				own.RatePerBuildingMilli, incomePerRefinery, incomePerHarvester, own.ArmySpendSharePermille, byValue ? HarvesterWorthCA.One : 1);
 			var snapshot = state.Core.Advance(tick, Math.Max(0, tick - state.LastAdvanceTick), inputs);
 			state.LastAdvanceTick = tick;
 

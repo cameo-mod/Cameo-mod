@@ -95,6 +95,8 @@ china_commandcenter:
 		Prerequisites: china_nukegeneral
 
 china_nuclearreactor:
+	BotRoles:
+		Roles: power
 	ProvidesPrerequisite@anypower:
 		Prerequisite: anypower
 	Inherits: ^generals_effects_basebuilding

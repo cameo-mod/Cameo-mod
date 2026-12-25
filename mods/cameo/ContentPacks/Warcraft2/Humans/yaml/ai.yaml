@@ -82,6 +82,10 @@ Player:
 			wc2_humans_paladin: 5
 			wc2_humans_ballista: 1
 			wc2_humans_siegeengine: 1
+			wc2_humans_alleria: 1
+			wc2_humans_alleria_elite: 1
+			wc2_humans_danath: 1
+			wc2_humans_danath_elite: 1
 			wc2_humans_demolitionsquad: 1
 			wc2_humans_mortarteam: 1
 			wc2_humans_mage: 1

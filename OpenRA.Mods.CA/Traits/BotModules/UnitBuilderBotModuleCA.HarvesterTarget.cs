@@ -285,7 +285,7 @@ namespace OpenRA.Mods.CA.Traits
 				return;
 			}
 
-			if (best == null && !early)
+			if (best == null && !early && !StartHarvFirstFree(bot))
 				HarvValueRow("no_free_queue", null);
 
 			if (best == null)

@@ -8,12 +8,14 @@
  */
 #endregion
 
+using System.Linq;
 using OpenRA.Mods.Common.Traits;
 
 namespace OpenRA.Mods.CA.Traits
 {
 	// DEFENCE-ON-SIGHT-01 (row defence_on_sight_01): the one hold, read by S4 (through EarlyDefenceWanted, so the anti-rush bias follows) and by S9 and S10 (StageAdmits).
-	// Ground defences only: an anti-air type has its own seen-aircraft gate. S2 (the planner's front defence) is not held.
+	// Ground defences only: an anti-air type has its own seen-aircraft gate. S2 (the planner's front defence) is held only before the first enemy sight
+	// (DEFENCE-ON-FIRST-SIGHT-01).
 	partial class BaseBuilderQueueManagerCA
 	{
 		// The first test is one flag, so an open gate costs nothing.
@@ -21,8 +23,19 @@ namespace OpenRA.Mods.CA.Traits
 			&& DefenceSightGate.Holds(true, Ref2Personality() == DefenceRatioPersonality.Turtle, EarlyDefenceHave());
 
 		bool DefenceUnseen(BaseBuildCandidate candidate) =>
-			candidate.Stage is BaseBuildStage.S9ExtraDefence or BaseBuildStage.S10Fractions && baseBuilder.DefenceSightClosed
-			&& world.Map.Rules.Actors.TryGetValue(candidate.Name, out var info) && IsArmedDefenceInfo(info) && IsGroundDefence(info) && EarlyDefenceUnseen();
+			(candidate.Stage is BaseBuildStage.S9ExtraDefence or BaseBuildStage.S10Fractions && baseBuilder.DefenceSightClosed || baseBuilder.DefenceAwaitsFirstSight)
+			&& DefenceHeld(candidate.Name);
+
+		// DEFENCE-ON-FIRST-SIGHT-01: before the first sight every stage asks, so only what a defence queue builds is held: a barracks or an airfield with a weapon is production.
+		bool DefenceHeld(string name) => world.Map.Rules.Actors.TryGetValue(name, out var info) && IsArmedDefenceInfo(info) && IsGroundDefence(info)
+			&& (!baseBuilder.DefenceAwaitsFirstSight || BuiltByDefenceQueue(info)) && EarlyDefenceUnseen();
+
+		bool BuiltByDefenceQueue(ActorInfo info) =>
+			info.TraitInfos<BuildableInfo>().Any(b => DefenceSightGate.InDefenceQueue(b.Queue, baseBuilder.Info.DefenseQueues));
+
+		// The planner's front defence want keeps the opening order off. A want that is held before the first sight must not, or the opening waits for the sight.
+		bool FrontDefenceWanted(IBotExpansionTargetProvider law) =>
+			law?.WantedFrontDefence is string want && !(baseBuilder.DefenceAwaitsFirstSight && DefenceHeld(want));
 
 		// DEV row only: one per started armed defence, whatever stage started it. The counts are read after the start was admitted. No decision reads it.
 		[System.Diagnostics.Conditional("CAMEO_DEV_LOGGING")]

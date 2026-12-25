@@ -11,6 +11,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'tools/audit'), str(ROOT / 'tools/balance')]
 from miniyaml import Ruleset
 from dump_resolved import node_to_obj
+from reviewed_weapon_history import restore_sound_names
 import effective_heaviness as eh
 import percentage_damage as pd
 
@@ -73,7 +74,7 @@ class ForgottenCannonAP(unittest.TestCase):
         for name, damage in (('TSHighVelocityChem', '45000'),
                              ('TSHighVelocity2Chem', '60000')):
             weapon = self.rules.resolve_weapon(name)
-            self.assertEqual(hashlib.sha256(json.dumps(node_to_obj(weapon),
+            self.assertEqual(hashlib.sha256(json.dumps(node_to_obj(restore_sound_names(self, weapon)),
                                                       sort_keys=True).encode()).hexdigest(),
                              baseline[name])
             self.assertIsNone(weapon.child('Warhead@CannonAP'))
@@ -91,7 +92,7 @@ class ForgottenCannonAP(unittest.TestCase):
                    'PercentageVersusHeavy', 'PercentageScale', 'Heaviness',
                    'HeavinessMode', 'Spread'}
         for name, expected in baseline.items():
-            weapon = node_to_obj(self.rules.resolve_weapon(name))
+            weapon = node_to_obj(restore_sound_names(self, self.rules.resolve_weapon(name)))
             main = weapon.pop('Warhead@CannonAP')
             weapon['main'] = {k: v for k, v in main.items() if k not in profile}
             self.assertEqual(hashlib.sha256(json.dumps(weapon, sort_keys=True).encode())

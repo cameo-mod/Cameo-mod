@@ -37,7 +37,7 @@ namespace OpenRA.Mods.CA.Traits
 				&& !law.RefineryHandoffField(law.RefineryHandoffYard(queue.Actor.ActorID, out _)).HasValue
 				&& buildable.Any(i => baseBuilder.Info.RefineryTypes.Contains(i.Name) && !baseBuilder.HasMaxRefineriesFor(i));
 			firstServiceClaim = canOffer ? pending : null;
-			firstServiceBudgetEnabled = !opening && baseBuilder.HasCompletedPowerPlant();
+			firstServiceBudgetEnabled = !opening && baseBuilder.PowerPlantConditionMet();
 			baseBuilder.FirstServiceVisit(queue, eligible, canOffer && !opening);
 			RefFirstServiceRefreshBudget();
 		}

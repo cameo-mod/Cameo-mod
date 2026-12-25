@@ -44,7 +44,7 @@
 ^CabalMissileEffect:
 	Warhead@Effect: CreateEffect
 		Explosions: cabal_missileexplosion
-		ImpactSounds: expnew12.aud
+		ImpactSounds: ts_expnew12.aud
 		ValidTargets: Ground, Ship, Air
 	Warhead@EffectAir: CreateEffect
 		Explosions: med_explosion_air

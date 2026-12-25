@@ -7,7 +7,7 @@
 		Die: tsdedman1, tsdedman3, tsdedman4, tsdedman5, tsdedman6
 		Burned: tsdedman2
 		Zapped: electro1
-		Explode: expnew10
+		Explode: ts_expnew10
 		Poisoned: tsdedman3, tsdedman5
 
 TSInfantry:
@@ -144,7 +144,7 @@ TSFiend:
 		Die: fiend1
 		Burned: fiend1
 		Zapped: fiend1
-		Explode: expnew10
+		Explode: ts_expnew10
 		Poisoned: fiend1
 
 TSVehicle:

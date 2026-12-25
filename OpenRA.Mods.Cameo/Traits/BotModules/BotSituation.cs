@@ -80,6 +80,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public int ExpansionClusters;
 		public int Harvesters, Refineries;
 
+		// ENEMY-HARVESTER-VALUE-01: the worth of those harvesters in thousandths of a standard one (HarvesterWorthCA); -1 = the row is off, the number serves.
+		public int HarvesterWorth = -1;
+
 		// ALLIN-TRIGGER-01: construction yards (base-building structures) and MCV-like deployers the bot sees or remembers of this enemy (observed profile only).
 		public int BaseBuildings, Mcvs;
 		public int HarvesterCount;
@@ -119,6 +122,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// place every snapshot. Null when UseInfluenceLayers is off.
 		public IBotInfluenceMap Influence;
 		internal int OwnArmyValue, OwnDefenceValue, OwnBuildings, OwnHarvesters;
+		internal int OwnHarvesterWorth = -1; // ENEMY-HARVESTER-VALUE-01: as EnemyProfile.HarvesterWorth, for the own harvesters
 		internal Actor[] OwnBuildingSnapshot;
 		// ALLOC-GC-01 batch 1: the log keeps a snapshot for the whole game; an Actor reference would keep a dead building and all its traits alive. Every
 		// other field is a value, a name or a table the snapshot already shares with the live one. Only the copy loses the actor array.
@@ -338,6 +342,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 
 		[Desc("BOT_ARMY_ESTIMATE E0 (design 02, shadow): BotFogMemory runs one enemy-army estimate core per enemy beside Observe (Unlocated units, the latent unseen-production pool, death evidence from a removal hook) and writes the DEV enemy_estimate row. Nothing reads it: Remembered(), every table and every reader behave exactly as with the switch off. False = no estimate code runs.")]
 		public readonly bool EnemyEstimate = false;
+
+		[Desc("ENEMY-HARVESTER-VALUE-01 (row enemy_harvester_value_01, USER 12-23: by value, never by number): the harvesters in the enemy army estimate, the target score and the",
+			"out-earned reaction are weighed by price against the standard harvester of the loaded rules, on both sides. A standard-price harvester counts 1 as before. False = by number.")]
+		public readonly bool EnemyHarvesterValue01 = false;
 
 		[Desc("Estimate: ticks an Unlocated unit keeps its full value after the last sighting (est.hold_ticks).")]
 		public readonly int EstHoldTicks = 3000;
@@ -706,7 +714,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		}
 	}
 
-	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotEnemyKillNote, IBotEnemyStrengthEstimate, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider, IBotDecisionFinalRows, IBotTeamMemory, IWorldLoaded, IBotArmyBusyProvider, INotifyActorDisposing, IBotSeenAirValueProvider
+	public class MasterAiBotModule : ConditionalTrait<MasterAiBotModuleInfo>, IBotEnemyKillNote, IBotEnemyStrengthEstimate, IBotTick, IGameSaveTraitData, IBotMainTargetProvider, IBotRegionThreatProvider, IBotFoggedEnemyProvider, IBotRouteThreatRouter, IBotMissionProvider, IBotMissionOutcomeSink, IBotEnemyCompositionProvider, IBotEnemyAirIntelProvider, IBotThreatPredictionProvider, IBotRememberedDefenceProvider, IBotObservedEnemyProvider, IBotSiegeFailureMemory, IBotPersonalityLeadProvider, IBotUtilityAxes, IBotDirector, IBotTeamMember, IBotCoalition, IBotStalemateUrgencyProvider, IBotMobileStaticValues, IBotAheadFactsProvider, IBotDecisionFinalRows, IBotTeamMemory, IWorldLoaded, IBotArmyBusyProvider, INotifyActorDisposing, IBotSeenAirValueProvider, IBotFirstSightProvider
 #if CAMEO_DEV_LOGGING
 		, IBotDevSpans
 #endif
@@ -1343,6 +1351,28 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		public static bool NoteEnemyAirSighting(HashSet<string> latchedEnemies, string enemyInternalName, Func<bool> airSighted) =>
 			latchedEnemies.Contains(enemyInternalName) || (airSighted() && latchedEnemies.Add(enemyInternalName));
 
+		// DEFENCE-ON-FIRST-SIGHT-01: any enemy unit or building in this bot's fog memory. False = this bot does not observe through fog and cannot tell.
+		bool IBotFirstSightProvider.TryGetEnemySeen(out bool seen)
+		{
+			seen = false;
+			if (!((IBotFoggedEnemyProvider)this).FoggedObservation)
+				return false;
+
+			foreach (var enemy in player.World.Players)
+			{
+				if (enemy == player || enemy.NonCombatant || player.RelationshipWith(enemy) != PlayerRelationship.Enemy)
+					continue;
+
+				if (fogMemory.Remembered(enemy).Count > 0)
+				{
+					seen = true;
+					break;
+				}
+			}
+
+			return true;
+		}
+
 		long IBotSeenAirValueProvider.SeenAirValue(out bool producerSeen, out int memoryTicks)
 		{
 			producerSeen = false;
@@ -1419,6 +1449,9 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			defenceClaimEpisodes = new BotDefenceClaimEpisodes(player.InternalName,
 				self.Info.TraitInfos<MasterAiBotModuleInfo>().ToList().IndexOf(info));
 			fogMemory = new BotFogMemory(player, info);
+			if (info.EnemyHarvesterValue01 && player.IsBot)
+				fogMemory.HarvesterStandardPrice = HarvesterWorthCA.StandardPrice(player.World.Map.Rules); // once, at load
+
 			_ = ablateTeamLogMemory.Off(player, AblationIds.TeamLogMemory); // LATCH-LOAD-01: resolved at creation, never first from the logging path
 			_ = ablateFogResourceView.Off(player, AblationIds.FogResourceView); // LATCH-LOAD-01
 			influenceLayers = new BotInfluenceLayers(info);
@@ -1771,6 +1804,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 #endif
 			var ownDefence = ownBuildings.Where(IsDefence).Sum(Value);
 			var ownHarvesters = ownActors.Count(a => a.Info.HasTraitInfo<HarvesterInfo>());
+			var ownHarvesterWorth = HarvesterWorthOf(ownActors);
 			var ownRefineries = ownBuildings.Count(b => b.Info.HasTraitInfo<RefineryInfo>());
 			SpanEnd("span_own_us");
 
@@ -1820,7 +1854,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			SpanEnd("span_en_teamvis_us");
 
 			// BOT_ARMY_ESTIMATE E0 (shadow): the bot's own production figures, once per rebuild; nothing runs with EnemyEstimate off.
-			var estimateOwn = fogged && fogMemory.EstimateOn ? BuildEstimateOwn(tick, ownBuildings, ownHarvesters, ownRefineries) : default;
+			var estimateOwn = fogged && fogMemory.EstimateOn ? BuildEstimateOwn(tick, ownBuildings, ownHarvesterWorth >= 0 ? ownHarvesterWorth : ownHarvesters, ownRefineries) : default;
 
 			// E1-b: one estimate pass = this rebuild. The candidate start cells are written from the relations of this moment; the frame is published whole after the loop.
 			if (fogged)
@@ -2304,7 +2338,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				EnemyExpansionClusters = profiles.Values.Where(p => p.Alive).Sum(p => p.ExpansionClusters),
 				EnemyStealthShare = enemyArmy == 0 ? 0
 					: (int)(profiles.Values.Sum(p => (long)p.ArmyValue * p.StealthShare) / enemyArmy),
-				OwnEconomy = ownHarvesters + ownRefineries * 2,
+				OwnEconomy = HarvesterWorthCA.Points(ownHarvesters, ownHarvesterWorth, ownRefineries), // OWN-ECONOMY-VALUE-01
 				OwnExpansionClusters = ClusterCount(ownBuildings
 					.Where(b => b.Info.HasTraitInfo<BaseBuildingInfo>() || b.Info.HasTraitInfo<RefineryInfo>())
 					.Select(b => b.Location)),
@@ -2350,6 +2384,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				OwnBuildings = ownBuildings.Length,
 				OwnBuildingSnapshot = ownBuildings,
 				OwnHarvesters = ownHarvesters,
+				OwnHarvesterWorth = ownHarvesterWorth,
 				OwnKillsCostWindow = KillsCostWindow,
 				OwnDeathsCostWindow = DeathsCostWindow,
 				SquadCount = squadCount,
@@ -2778,6 +2813,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 			var enemyBuildings = enemyActors.Where(IsBuilding).ToArray();
 			var combat = enemyActors.Where(IsCombatUnit).ToArray();
 			profile.Harvesters = enemyActors.Count(a => a.Info.HasTraitInfo<HarvesterInfo>());
+			profile.HarvesterWorth = HarvesterWorthOf(enemyActors);
 			foreach (var actor in combat)
 			{
 				var value = Value(actor);
@@ -2847,6 +2883,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				LastSeenTick = 0
 			};
 			var buildingLocations = new List<CPos>();
+			var harvesterValue = 0L;
 			var fast = Info.FastEnemyProfile;
 			var zone = fast ? new PressureZone(ownBuildings.Select(b => b.Location).ToArray(), Info.PressureRadius) : default;
 			var records = fast ? (IEnumerable<ObservedActor>)observed : observed.OrderBy(a => a.ActorID);
@@ -2858,7 +2895,11 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 				if (actor.Building)
 					profile.BuildingCount++;
 				if (actor.Harvester)
+				{
 					profile.Harvesters++;
+					harvesterValue += HarvesterValueDemandCA.ValueOf(actor.Value);
+				}
+
 				if (actor.Mcv)
 					profile.Mcvs++;
 
@@ -2916,6 +2957,10 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 					profile.NearestCells = buildingLocations.Min(l => (l - ownCenter).Length);
 				}
 			}
+
+			if (fogMemory.HarvesterStandardPrice > 0)
+				profile.HarvesterWorth = HarvesterWorthCA.Worth(harvesterValue, fogMemory.HarvesterStandardPrice);
+
 			return profile;
 		}
 
@@ -3063,7 +3108,7 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		{
 			var reach = profile.NearestCells < 0 ? 0 : 100 - Saturate(profile.NearestCells, 25);
 			var weak = Saturate(ownArmy, profile.ArmyValue + (info.WeakIncludesDefence ? profile.DefenceValue : 0));
-			var econProxy = profile.Harvesters + profile.Refineries * 2;
+			var econProxy = EconProxy(profile);
 			var econ = econTotal <= 0 ? 0 : ClampSignal((long)econProxy * 100 / econTotal);
 			var kill = 100 - Saturate(profile.BuildingCount, info.EliminationBuildingSaturation);
 			var fort = Saturate(profile.DefenceValue, 1500);
@@ -3439,7 +3484,14 @@ namespace OpenRA.Mods.Cameo.Traits.BotModules
 		// A/B match (2026-09-28) the fog-honest bot saw NO enemy for the whole game (0 of 253 snapshots; 246 of
 		// 246 after). A declared-NonCombatant slot stays out, as in #594's match writer.
 		internal static bool IsEligible(OpenRA.Player p) => !p.NonCombatant && !p.PlayerReference.NonCombatant && (p.Playable || p.IsBot);
-		static int EconProxy(EnemyProfile profile) => profile.Harvesters + profile.Refineries * 2;
+
+		// ENEMY-HARVESTER-VALUE-01: thousandths of a point with the row on, points with it off. All profiles of one rebuild are in the same unit, and only their shares are read.
+		internal static int EconProxy(EnemyProfile profile) => profile.HarvesterWorth >= 0
+			? HarvesterWorthCA.Economy(profile.HarvesterWorth, profile.Refineries) : profile.Harvesters + profile.Refineries * 2;
+
+		// ENEMY-HARVESTER-VALUE-01: the worth of these harvesters at their rules prices; -1 while the row is off.
+		int HarvesterWorthOf(IEnumerable<Actor> actors) => fogMemory.HarvesterStandardPrice <= 0 ? -1 :
+			HarvesterWorthCA.Worth(actors.Where(a => a.Info.HasTraitInfo<HarvesterInfo>()).Sum(a => (long)HarvesterValueDemandCA.ValueOf(Value(a))), fogMemory.HarvesterStandardPrice);
 
 		// §12.14 PL telemetry reads: cumulative produced cost, and cumulative destroyed value of
 		// victim types classified ECON (harvester or refinery). -1 = ledger trait absent.

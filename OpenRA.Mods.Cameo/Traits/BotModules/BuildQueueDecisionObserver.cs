@@ -26,6 +26,11 @@ namespace OpenRA.Mods.Cameo.Traits
 	public sealed class BuildQueueDecisionObserver : IBotBuildQueueObserver
 	{
 		const string ModuleId = "base_builder";
+#if CAMEO_DEV_LOGGING
+		// READY-PLACE-TIME-01 (R12): a ready building is to be placed within this many ticks. Counted: this bot's placements ordered in time and late on the way.
+		const int PlacedWithinTicks = 75;
+		int lateOnTheWay;
+#endif
 
 		readonly Actor self;
 		readonly CameoLogHub hub;
@@ -86,6 +91,9 @@ namespace OpenRA.Mods.Cameo.Traits
 						.Int("crawl_issued", proof.Issued)
 						.Int("ready_tick", proof.ReadyTick).Int("placed_tick", transition.Tick)
 						.Str("placement_phase", proof.GapPhase ?? proof.Phase ?? proof.Source);
+					if (ReadyPlaceTimeCA.LateOnTheWay(proof.ReadyTick, proof.Issued, transition.Tick, PlacedWithinTicks))
+						line.Int("late_order_only_count", ++lateOnTheWay);
+
 					if (proof.Gap != int.MaxValue)
 						line.Int("resource_gap", proof.Gap);
 

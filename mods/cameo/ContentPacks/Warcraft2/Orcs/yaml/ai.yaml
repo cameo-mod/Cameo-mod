@@ -83,6 +83,10 @@ Player:
 			wc2_orcs_deathknight: 1
 			wc2_orcs_goblinzeppelin: 1
 			wc2_orcs_dragon: 3
+			wc2_orcs_hellscream: 1
+			wc2_orcs_hellscream_elite: 1
+			wc2_orcs_zuljin: 1
+			wc2_orcs_zuljin_elite: 1
 			wc2_orcs_stronghold: 1
 			wc2_orcs_fortress: 1
 			wc2_orcs_upgrade_betterfarm: 10

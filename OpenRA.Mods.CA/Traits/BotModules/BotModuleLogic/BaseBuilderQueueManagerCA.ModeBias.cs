@@ -93,7 +93,7 @@ namespace OpenRA.Mods.CA.Traits
 		HashSet<string> OpeningBiasTypes(List<ActorInfo> buildable, BaseBuildSnapshot s)
 		{
 			var b = baseBuilder.Info;
-			var airRole = new HashSet<string>(b.ProductionTypes.Except(b.BarracksTypes).Except(b.VehiclesFactoryTypes).Except(b.NavalProductionTypes));
+			var airRole = BaseFix01CA.AirRole(b.ProductionTypes, b.BarracksTypes, b.VehiclesFactoryTypes, b.NavalProductionTypes, b.ConstructionYardTypes);
 			foreach (var slot in s.OpeningOrder)
 			{
 				IEnumerable<string> roleTypes;
