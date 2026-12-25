@@ -3421,11 +3421,11 @@
     },
     "buildable": true,
     "cargo_capacity": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/defenses.yaml#Cargo.MaxWeight",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_carriers_1229.yaml#Cargo.MaxWeight",
      "v": "4"
     },
     "cargo_types": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/defenses.yaml#Cargo.Types",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_carriers_1229.yaml#Cargo.Types",
      "v": "Infantry, Hacker, Fremen"
     },
     "cost": {
@@ -7834,11 +7834,11 @@
     },
     "buildable": true,
     "cargo_capacity": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/vehicles.yaml#Cargo.MaxWeight",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_carriers_1229.yaml#Cargo.MaxWeight",
      "v": "3"
     },
     "cargo_types": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/vehicles.yaml#Cargo.Types",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_carriers_1229.yaml#Cargo.Types",
      "v": "Infantry, Hacker, Fremen"
     },
     "cost": {
@@ -8678,60 +8678,6 @@
       "weapon_class_source": "template"
      },
      {
-      "damage_warheads": [
-       {
-        "damage": "3750",
-        "falloff": null,
-        "spread": "222",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "2500",
-        "falloff": null,
-        "spread": "56",
-        "tag": "1DamBuildings",
-        "type": "SpreadDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/weapons/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "5120",
-      "reloaddelay": "21",
-      "requires": "ifv-plasma",
-      "slot": "Armament@plasma",
-      "versus_templates": [
-       "^DRPlasmaWeapon"
-      ],
-      "warheads": [],
-      "weapon": "DRPlasmaTankWeapon",
-      "weapon_class_source": "none"
-     },
-     {
-      "burst": "6",
-      "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": null,
-        "spread": "200",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/weapons/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "6144",
-      "reloaddelay": "30",
-      "requires": "ifv-litlaser",
-      "slot": "Armament@litlaser",
-      "versus_templates": [],
-      "warheads": [],
-      "weapon": "SWLaserG",
-      "weapon_class_source": "none"
-     },
-     {
       "burst": "3",
       "burstdelays": "6",
       "damage_warheads": [
@@ -8763,64 +8709,6 @@
       ],
       "warheads": [],
       "weapon": "USALaserCannonAG",
-      "weapon_class_source": "none"
-     },
-     {
-      "damage_warheads": [
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
-        "damage": "5000",
-        "falloff": null,
-        "spread": "500",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/weapons/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "7168",
-      "reloaddelay": "75",
-      "requires": "ifv-greelaser",
-      "slot": "Armament@greenlaser",
-      "versus_templates": [],
-      "warheads": [],
-      "weapon": "SWGreenLaserG",
-      "weapon_class_source": "none"
-     },
-     {
-      "damage_warheads": [
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
-        "damage": "4000",
-        "falloff": null,
-        "spread": "128",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/weapons/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "8192",
-      "reloaddelay": "75",
-      "requires": "ifv-misslaser",
-      "slot": "Armament@misslaser",
-      "versus_templates": [],
-      "warheads": [],
-      "weapon": "SWGBigRedLaserG",
       "weapon_class_source": "none"
      },
      {
@@ -9338,11 +9226,11 @@
     },
     "buildable": true,
     "cargo_capacity": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/vehicles.yaml#Cargo.MaxWeight",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_carriers_1229.yaml#Cargo.MaxWeight",
      "v": "5"
     },
     "cargo_types": {
-     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/vehicles.yaml#Cargo.Types",
+     "src": "mods/cameo/ContentPacks/Generals/USA/yaml/rules_carriers_1229.yaml#Cargo.Types",
      "v": "Infantry, Hacker, Fremen"
     },
     "cost": {
@@ -9777,60 +9665,6 @@
       "weapon_class_source": "template"
      },
      {
-      "damage_warheads": [
-       {
-        "damage": "3750",
-        "falloff": null,
-        "spread": "222",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "2500",
-        "falloff": null,
-        "spread": "56",
-        "tag": "1DamBuildings",
-        "type": "SpreadDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/weapons/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "5120",
-      "reloaddelay": "21",
-      "requires": "ifv-plasma",
-      "slot": "Armament@plasma",
-      "versus_templates": [
-       "^DRPlasmaWeapon"
-      ],
-      "warheads": [],
-      "weapon": "DRPlasmaTankWeapon",
-      "weapon_class_source": "none"
-     },
-     {
-      "burst": "6",
-      "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": null,
-        "spread": "200",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/weapons/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "6144",
-      "reloaddelay": "30",
-      "requires": "ifv-litlaser",
-      "slot": "Armament@litlaser",
-      "versus_templates": [],
-      "warheads": [],
-      "weapon": "SWLaserG",
-      "weapon_class_source": "none"
-     },
-     {
       "burst": "3",
       "burstdelays": "6",
       "damage_warheads": [
@@ -9862,64 +9696,6 @@
       ],
       "warheads": [],
       "weapon": "USALaserCannonAG",
-      "weapon_class_source": "none"
-     },
-     {
-      "damage_warheads": [
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
-        "damage": "5000",
-        "falloff": null,
-        "spread": "500",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/weapons/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "7168",
-      "reloaddelay": "75",
-      "requires": "ifv-greelaser",
-      "slot": "Armament@greenlaser",
-      "versus_templates": [],
-      "warheads": [],
-      "weapon": "SWGreenLaserG",
-      "weapon_class_source": "none"
-     },
-     {
-      "damage_warheads": [
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
-        "damage": "4000",
-        "falloff": null,
-        "spread": "128",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/weapons/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "8192",
-      "reloaddelay": "75",
-      "requires": "ifv-misslaser",
-      "slot": "Armament@misslaser",
-      "versus_templates": [],
-      "warheads": [],
-      "weapon": "SWGBigRedLaserG",
       "weapon_class_source": "none"
      },
      {
@@ -10876,60 +10652,6 @@
       "weapon_class_source": "template"
      },
      {
-      "damage_warheads": [
-       {
-        "damage": "3750",
-        "falloff": null,
-        "spread": "222",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       },
-       {
-        "damage": "2500",
-        "falloff": null,
-        "spread": "56",
-        "tag": "1DamBuildings",
-        "type": "SpreadDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/weapons/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "5120",
-      "reloaddelay": "21",
-      "requires": "ifv-plasma",
-      "slot": "Armament@plasma",
-      "versus_templates": [
-       "^DRPlasmaWeapon"
-      ],
-      "warheads": [],
-      "weapon": "DRPlasmaTankWeapon",
-      "weapon_class_source": "none"
-     },
-     {
-      "burst": "6",
-      "damage_warheads": [
-       {
-        "damage": "2000",
-        "falloff": null,
-        "spread": "200",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/weapons/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "6144",
-      "reloaddelay": "30",
-      "requires": "ifv-litlaser",
-      "slot": "Armament@litlaser",
-      "versus_templates": [],
-      "warheads": [],
-      "weapon": "SWLaserG",
-      "weapon_class_source": "none"
-     },
-     {
       "burst": "3",
       "burstdelays": "6",
       "damage_warheads": [
@@ -10961,64 +10683,6 @@
       ],
       "warheads": [],
       "weapon": "USALaserCannonAG",
-      "weapon_class_source": "none"
-     },
-     {
-      "damage_warheads": [
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
-        "damage": "5000",
-        "falloff": null,
-        "spread": "500",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/weapons/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "7168",
-      "reloaddelay": "75",
-      "requires": "ifv-greelaser",
-      "slot": "Armament@greenlaser",
-      "versus_templates": [],
-      "warheads": [],
-      "weapon": "SWGreenLaserG",
-      "weapon_class_source": "none"
-     },
-     {
-      "damage_warheads": [
-       {
-        "damage": "1",
-        "falloff": null,
-        "spread": "100",
-        "tag": "Percentage",
-        "type": "AreaDamagePercentage"
-       },
-       {
-        "damage": "4000",
-        "falloff": null,
-        "spread": "128",
-        "tag": "1Dam",
-        "type": "SpreadDamage"
-       }
-      ],
-      "defined_in": "mods/cameo/weapons/weapons.yaml",
-      "design_weapon_class": null,
-      "pricing": true,
-      "range": "8192",
-      "reloaddelay": "75",
-      "requires": "ifv-misslaser",
-      "slot": "Armament@misslaser",
-      "versus_templates": [],
-      "warheads": [],
-      "weapon": "SWGBigRedLaserG",
       "weapon_class_source": "none"
      },
      {
