@@ -390,6 +390,7 @@ wc2_humans_church:
 	IonCannonPower@HEALING:
 		OrderName: wc2_healing
 		PauseOnCondition: lowpower
+		Prerequisites:
 			1:
 		Icons:
 			1: healing

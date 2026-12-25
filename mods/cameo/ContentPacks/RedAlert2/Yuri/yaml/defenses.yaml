@@ -209,6 +209,7 @@ yuri_geneticmutator:
 		OrderName: GeneticMutator
 		AllowMultiple: true
 		PauseOnCondition: disabled
+		Prerequisites:
 			1: ~techlevel.superweapons
 		Icons:
 			1: ra2mutate
