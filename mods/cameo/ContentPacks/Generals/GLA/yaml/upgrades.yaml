@@ -1,0 +1,727 @@
+gla_upgrade_scorpionrocket:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_scorpionrocket.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_gla_upgrade_scorpionrocket.description
+		Prerequisites: ~!gla_upgrade_scorpionrocket, ~!gla_stealthgeneral, ~gla_commandcenter
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: gla_scorpionrocket_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_scorpionrocket
+
+gla_upgrade_armthemob:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_armthemob.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_gla_upgrade_armthemob.description
+		Prerequisites: ~!gla_upgrade_armthemob, ~gla_commandcenter
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: gla_rmthemob_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_armthemob
+
+gla_upgrade_camouflage:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_camouflage.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_gla_upgrade_camouflage.description
+		Prerequisites: ~!gla_upgrade_camouflage, ~!gla_toxingeneral, ~!gla_demolitiongeneral, ~!gla_stealthgeneral, ~gla_commandcenter
+	Valued:
+		Cost: 2000
+	RenderSprites:
+		Image: gla_camo_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_camouflage
+
+gla_upgrade_camonetting:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_camonetting.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_gla_upgrade_camonetting.description
+		Prerequisites: ~!gla_upgrade_camonetting, ~upcamonettingprereq, ~!gla_toxingeneral, ~!gla_demolitiongeneral
+	Valued:
+		Cost: 500
+	RenderSprites:
+		Image: gla_camo2_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_camonetting
+
+gla_upgrade_stealthcamonetting:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_stealthcamonetting.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_gla_upgrade_stealthcamonetting.description
+		Prerequisites: ~!gla_upgrade_stealthcamonetting, ~gla_stealthgeneral
+	Valued:
+		Cost: 500
+	RenderSprites:
+		Image: gla_camo2_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_camonetting
+	ProvidesPrerequisite@2:
+		Prerequisite: gla_upgrade_stealthcamonetting
+	ProvidesPrerequisite@upstream_upcamonetting2:
+		Prerequisite: upcamonetting2
+
+gla_upgrade_fortifiedstructure:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_fortifiedstructure.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_gla_upgrade_fortifiedstructure.description
+		Prerequisites: ~!gla_upgrade_fortifiedstructure, ~gla_commandcenter
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: gla_fort_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_fortifiedstructure
+
+gla_upgrade_armorpiercingrockets:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_armorpiercingrockets.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_gla_upgrade_armorpiercingrockets.description
+		Prerequisites: ~!gla_upgrade_armorpiercingrockets, ~gla_commandcenter
+	Valued:
+		Cost: 2000
+	RenderSprites:
+		Image: gla_prockets_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_armorpiercingrockets
+
+gla_upgrade_armorpiercingbullets:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_armorpiercingbullets.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_gla_upgrade_armorpiercingbullets.description
+		Prerequisites: ~!gla_upgrade_armorpiercingbullets, ~gla_commandcenter
+	Valued:
+		Cost: 2000
+	RenderSprites:
+		Image: gla_bullets_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_armorpiercingbullets
+
+gla_upgrade_junkrepair:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_junkrepair.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_gla_upgrade_junkrepair.description
+		Prerequisites: ~!gla_upgrade_junkrepair, ~gla_commandcenter
+	Valued:
+		Cost: 2000
+	RenderSprites:
+		Image: gla_junk_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_junkrepair
+
+gla_upgrade_toxinshells:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_toxinshells.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_gla_upgrade_toxinshells.description
+		Prerequisites: ~!gla_upgrade_toxinshells, ~!gla_stealthgeneral, ~gla_commandcenter, ~!gla_demolitiongeneral
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: gla_toxinshell_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_toxinshells
+
+gla_upgrade_anthraxbeta:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_anthraxbeta.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_gla_upgrade_anthraxbeta.description
+		Prerequisites: ~!gla_upgrade_anthraxbeta, ~gla_commandcenter, ~!gla_demolitiongeneral
+	Valued:
+		Cost: 2500
+	RenderSprites:
+		Image: gla_antraxbeta_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_anthraxbeta
+
+gla_upgrade_demolition:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_demolition.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_gla_upgrade_demolition.description
+		Prerequisites: ~!gla_upgrade_demolition, ~gla_demolitiongeneral
+	Valued:
+		Cost: 2000
+	RenderSprites:
+		Image: gla_demolition
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_demolition
+
+gla_upgrade_workershoes:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_workershoes.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_gla_upgrade_workershoes.description
+		Prerequisites: ~!gla_upgrade_workershoes, ~gla_commandcenter
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: gla_workershoes_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_workershoes
+
+gla_upgrade_buggyammo:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_buggyammo.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_gla_upgrade_buggyammo.description
+		Prerequisites: ~!gla_upgrade_buggyammo, ~gla_commandcenter
+	Valued:
+		Cost: 1200
+	RenderSprites:
+		Image: gla_buggyammo_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_buggyammo
+
+gla_upgrade_anthraxgamma:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_anthraxgamma.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_gla_upgrade_anthraxgamma.description
+		Prerequisites: ~gla_upgrade_anthraxbeta, ~!gla_upgrade_anthraxgamma, ~gla_toxingeneral
+	Valued:
+		Cost: 1500
+	RenderSprites:
+		Image: gla_antraxgamma_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_anthraxgamma
+
+gla_upgrade_radarvanscan:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_radarvanscan.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Research
+		Description: actor_gla_upgrade_radarvanscan.description
+		Prerequisites: ~!gla_upgrade_radarvanscan, ~gla_commandcenter
+		Icon: radarvan
+	Valued:
+		Cost: 500
+	RenderSprites:
+		Image: icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_radarvanscan
+
+gla_normalgeneral:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_normalgeneral.name
+	Buildable:
+		BuildPaletteOrder: 1
+		BuildDuration: 0
+		Queue: Building, RABuilding
+		Description: actor_gla_normalgeneral.description
+		Prerequisites: ~!glaselected, ~gla_commandcenter
+	RenderSprites:
+		Image: gla_gla_icon
+	ProvidesPrerequisite:
+		Prerequisite: glaselected
+	ProvidesPrerequisite@2:
+		Prerequisite: gla_normalgeneral
+
+gla_toxingeneral:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_toxingeneral.name
+	Buildable:
+		BuildPaletteOrder: 1
+		BuildDuration: 0
+		Queue: Building, RABuilding
+		Description: actor_gla_toxingeneral.description
+		Prerequisites: ~!glaselected, ~gla_commandcenter
+	RenderSprites:
+		Image: gla_toxingeneral_icon
+	ProvidesPrerequisite:
+		Prerequisite: glaselected
+	ProvidesPrerequisite@2:
+		Prerequisite: gla_toxingeneral
+	ProvidesPrerequisite@3:
+		Prerequisite: gla_upgrade_toxinshells
+	ProvidesPrerequisite@4:
+		Prerequisite: gla_upgrade_anthraxbeta
+
+gla_demolitiongeneral:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_demolitiongeneral.name
+	Buildable:
+		BuildPaletteOrder: 1
+		BuildDuration: 0
+		Queue: Building, RABuilding
+		Description: actor_gla_demolitiongeneral.description
+		Prerequisites: ~!glaselected, ~gla_commandcenter
+	RenderSprites:
+		Image: gla_demogeneral_icon
+	ProvidesPrerequisite:
+		Prerequisite: glaselected
+	ProvidesPrerequisite@2:
+		Prerequisite: gla_demolitiongeneral
+	ProvidesPrerequisite@3:
+		Prerequisite: gla_upgrade_boobytraps
+
+gla_stealthgeneral:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_stealthgeneral.name
+	Buildable:
+		BuildPaletteOrder: 1
+		BuildDuration: 0
+		Queue: Building, RABuilding
+		Description: actor_gla_stealthgeneral.description
+		Prerequisites: ~!glaselected, ~gla_commandcenter
+	RenderSprites:
+		Image: gla_camogeneral_icon
+	ProvidesPrerequisite:
+		Prerequisite: glaselected
+	ProvidesPrerequisite@2:
+		Prerequisite: gla_stealthgeneral
+	ProvidesPrerequisite@3:
+		Prerequisite: gla_upgrade_camouflage
+	ProvidesPrerequisite@4:
+		Prerequisite: gla_upgrade_camonetting
+	ProvidesPrerequisite@5:
+		Prerequisite: canselectrepair
+	ProvidesPrerequisite@6:
+		Prerequisite: gla_palacehijackerproxy
+	ProvidesPrerequisite@7:
+		Prerequisite: gla_promotion_hijacker
+	ProvidesPrerequisite@8:
+		Prerequisite: gla_upgrade_camouflage
+
+##################################################
+#	GLA Common
+##################################################
+
+# GENERATED Do not hand-edit: the tool
+# rewrites this file wholesale and a hand edit vanishes with no error.
+#
+# The tier 1 DOCTRINE CHOICE, taken from the tier 1 tech building's Research menu.
+# Buying one grants that doctrine's token and the `branchchosen` umbrella; the
+# umbrella is what makes the four mutually exclusive. The commander inside the
+# doctrine is a second, separate choice, in chooser.yaml.
+#
+# These were four look-alike BUILDINGS until round 45. The project owner rejected that: a
+# player saw five identical Strategy Centers in one tab. Do not put them back.
+
+# Global Liberation Army. Tier 1 doctrine choice, in the Research queue.
+gla_branchpick_general:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_branchpick_general.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 1
+		BuildDuration: 0
+		Prerequisites: gla_palace, ~glaselected, ~!gla_branchchosen
+		Description: actor_gla_branchpick_general.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: gla_gla_icon
+	ProvidesPrerequisite@branch:
+		Prerequisite: gla_branch_general
+	ProvidesPrerequisite@branchchosen:
+		Prerequisite: gla_branchchosen
+
+# Toxin and Bio-Warfare Command. Tier 1 doctrine choice, in the Research queue.
+
+gla_branchpick_toxin:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_branchpick_toxin.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		BuildDuration: 0
+		Prerequisites: gla_palace, ~glaselected, ~!gla_branchchosen
+		Description: actor_gla_branchpick_toxin.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: gla_toxingeneral_icon
+	ProvidesPrerequisite@branch:
+		Prerequisite: gla_branch_toxin
+	ProvidesPrerequisite@branchchosen:
+		Prerequisite: gla_branchchosen
+
+# Stealth and Subversion Command. Tier 1 doctrine choice, in the Research queue.
+
+gla_branchpick_stealth:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_branchpick_stealth.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 3
+		BuildDuration: 0
+		Prerequisites: gla_palace, ~glaselected, ~!gla_branchchosen
+		Description: actor_gla_branchpick_stealth.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: gla_camogeneral_icon
+	ProvidesPrerequisite@branch:
+		Prerequisite: gla_branch_stealth
+	ProvidesPrerequisite@branchchosen:
+		Prerequisite: gla_branchchosen
+
+# Demolition and Terror Command. Tier 1 doctrine choice, in the Research queue.
+
+gla_branchpick_demo:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_branchpick_demo.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 4
+		BuildDuration: 0
+		Prerequisites: gla_palace, ~glaselected, ~!gla_branchchosen
+		Description: actor_gla_branchpick_demo.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: gla_demogeneral_icon
+	ProvidesPrerequisite@branch:
+		Prerequisite: gla_branch_demo
+	ProvidesPrerequisite@branchchosen:
+		Prerequisite: gla_branchchosen
+
+# GENERATED Do not hand-edit: the
+# tool rewrites this file wholesale and a hand edit vanishes with no error.
+#
+# The SECOND-level chooser. Having committed to a branch at the tier 1 building,
+# the player names a commander from that branch's three, in the Research queue.
+#
+# The first block RE-GATES actors defined in vehicles.yaml. Only `Buildable:` is
+# restated, so this file MUST load after vehicles.yaml: it is last in the pack's
+# content.yaml Rules: section and --self-check asserts that.
+
+# --- re-gated: these actors are DEFINED in vehicles.yaml ---
+
+# Generalist GLA -- Global Liberation Army
+gla_normalgeneral:
+	Buildable:
+		Queue: Research
+		Prerequisites: ~gla_branch_general, ~glaselected, ~!gla_generalchosen
+	Tooltip:
+		Name: actor_gla_normalgeneral.name
+	ProvidesPrerequisite@generalchosen:
+		Prerequisite: gla_generalchosen
+
+# Dr. Thrax -- Toxin and Bio-Warfare Command
+
+gla_toxingeneral:
+	Buildable:
+		Queue: Research
+		Prerequisites: ~gla_branch_toxin, ~glaselected, ~!gla_generalchosen
+	Tooltip:
+		Name: actor_gla_toxingeneral.name
+	ProvidesPrerequisite@generalchosen:
+		Prerequisite: gla_generalchosen
+	ProvidesPrerequisite@chooser0:
+		Prerequisite: gle1toxinprereq
+
+# Kassad -- Stealth and Subversion Command
+
+gla_stealthgeneral:
+	Buildable:
+		Queue: Research
+		Prerequisites: ~gla_branch_stealth, ~glaselected, ~!gla_generalchosen
+	Tooltip:
+		Name: actor_gla_stealthgeneral.name
+	ProvidesPrerequisite@generalchosen:
+		Prerequisite: gla_generalchosen
+
+# Rodall "Juhziz" -- Demolition and Terror Command
+
+gla_demolitiongeneral:
+	Buildable:
+		Queue: Research
+		Prerequisites: ~gla_branch_demo, ~glaselected, ~!gla_generalchosen
+	Tooltip:
+		Name: actor_gla_demolitiongeneral.name
+	ProvidesPrerequisite@generalchosen:
+		Prerequisite: gla_generalchosen
+
+
+# --- coming soon: designed, not yet implemented ---
+# Visible so a player can see the shape of the branch, never buildable:
+# `generals_comingsoon` is granted by nothing in the mod.
+
+gla_gen_hassan_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_gen_hassan_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~gla_branch_toxin, ~glaselected, !gla_generalchosen, generals_comingsoon
+		Description: actor_gla_gen_hassan_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: gla_toxingeneral_icon
+
+gla_gen_okafor_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_gen_okafor_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~gla_branch_toxin, ~glaselected, !gla_generalchosen, generals_comingsoon
+		Description: actor_gla_gen_okafor_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: gla_toxingeneral_icon
+
+gla_gen_koury_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_gen_koury_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~gla_branch_stealth, ~glaselected, !gla_generalchosen, generals_comingsoon
+		Description: actor_gla_gen_koury_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: gla_camogeneral_icon
+
+gla_gen_baskayev_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_gen_baskayev_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~gla_branch_stealth, ~glaselected, !gla_generalchosen, generals_comingsoon
+		Description: actor_gla_gen_baskayev_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: gla_camogeneral_icon
+
+gla_gen_bakri_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_gen_bakri_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~gla_branch_demo, ~glaselected, !gla_generalchosen, generals_comingsoon
+		Description: actor_gla_gen_bakri_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: gla_demogeneral_icon
+
+gla_gen_rios_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_gen_rios_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 2
+		Prerequisites: ~gla_branch_demo, ~glaselected, !gla_generalchosen, generals_comingsoon
+		Description: actor_gla_gen_rios_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: gla_demogeneral_icon
+
+gla_branchpick_boss_comingsoon:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_branchpick_boss_comingsoon.name
+	Buildable:
+		Queue: Research
+		BuildPaletteOrder: 5
+		Prerequisites: gla_palace, ~glaselected, ~generals-bossgenerals, ~!gla_branchchosen, generals_comingsoon
+		Description: actor_gla_branchpick_boss_comingsoon.description
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: gla_toxingeneral_icon
+
+gla_upgrade_anthraxbeta:
+	Buildable:
+		Description: actor_gla_upgrade_anthraxbeta.description
+
+gla_upgrade_armorpiercingbullets:
+	Tooltip:
+		Name: actor_gla_upgrade_armorpiercingbullets.name
+	Buildable:
+		Description: actor_gla_upgrade_armorpiercingbullets.description
+
+gla_upgrade_armorpiercingrockets:
+	Buildable:
+		Description: actor_gla_upgrade_armorpiercingrockets.description
+
+gla_upgrade_armthemob:
+	Buildable:
+		Description: actor_gla_upgrade_armthemob.description
+
+gla_upgrade_buggyammo:
+	Buildable:
+		Description: actor_gla_upgrade_buggyammo.description
+
+gla_upgrade_camonetting:
+	Buildable:
+		Description: actor_gla_upgrade_camonetting.description
+
+gla_upgrade_camouflage:
+	Buildable:
+		Description: actor_gla_upgrade_camouflage.description
+
+gla_upgrade_fortifiedstructure:
+	Buildable:
+		Description: actor_gla_upgrade_fortifiedstructure.description
+
+gla_upgrade_junkrepair:
+	Buildable:
+		Description: actor_gla_upgrade_junkrepair.description
+
+gla_upgrade_radarvanscan:
+	Buildable:
+		Description: actor_gla_upgrade_radarvanscan.description
+
+gla_upgrade_scorpionrocket:
+	Buildable:
+		Description: actor_gla_upgrade_scorpionrocket.description
+
+gla_upgrade_toxinshells:
+	Buildable:
+		Description: actor_gla_upgrade_toxinshells.description
+
+gla_upgrade_workershoes:
+	Buildable:
+		Description: actor_gla_upgrade_workershoes.description
+
+gla_upgrade_scorpionrocket:
+	Buildable:
+		ReadyAudio: GenUpgradeGLAScorpionRocket
+
+gla_upgrade_radarvanscan:
+	Buildable:
+		ReadyAudio: GenUpgradeGLARadarVanScan
+
+gla_upgrade_anthraxbeta:
+	Buildable:
+		ReadyAudio: GenUpgradeGLAAnthraxBeta
+
+gla_upgrade_toxinshells:
+	Buildable:
+		ReadyAudio: GenUpgradeGLAToxinShells
+
+gla_upgrade_camouflage:
+	Buildable:
+		ReadyAudio: GenUpgradeGLACamouflage
+
+gla_upgrade_armorpiercingrockets:
+	Buildable:
+		ReadyAudio: GenUpgradeGLAAPRockets
+
+gla_upgrade_junkrepair:
+	Buildable:
+		ReadyAudio: GenUpgradeGLAJunkRepair
+
+gla_upgrade_armorpiercingbullets:
+	Buildable:
+		ReadyAudio: GenUpgradeGLAAPBullets
+
+gla_upgrade_buggyammo:
+	Buildable:
+		ReadyAudio: GenUpgradeGLABuggyAmmo
+
+gla_upgrade_armthemob:
+	Buildable:
+		ReadyAudio: GenUpgradeGLAArmTheMob
+
+gla_upgrade_workershoes:
+	Buildable:
+		ReadyAudio: GenUpgradeGLAWorkerShoes
+
+gla_upgrade_camonetting:
+	Buildable:
+		ReadyAudio: GenUpgradeGLACamoNetting
+
+gla_upgrade_anthraxgamma:
+	Buildable:
+		ReadyAudio: GenUpgradeGLAAnthraxGamma
+		Icon: generals_picks_suanthraxgamma

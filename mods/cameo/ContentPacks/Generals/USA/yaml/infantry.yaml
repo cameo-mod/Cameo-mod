@@ -1,0 +1,2736 @@
+usa_ranger:
+	Inherits: ^generals_effects_soldier
+	Inherits@barracksheal: ^GeneralsBarracksHealing
+	Inherits@EXPERIENCE: ^GainsExperience
+	WithInfantryBody:
+		IdleSequences: idle1, idle2, idle3, idle4   # wire-infantry-variants
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
+	Inherits@USAInfantry: ^GeneralsUSAInfantry
+	Inherits@cap: ^BuildingCaptureUpgrade
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	Buildable:
+		BuildPaletteOrder: 20
+		Queue: Infantry, RAInfantry
+		Description: actor_usa_ranger.description
+		Prerequisites: barracks, ~usaselected
+	Valued:
+		Cost: 225
+	Tooltip:
+		Name: actor_usa_ranger.name
+	Mobile:
+		Speed: 56
+	GeneralsHealth:
+		HP: 9000
+	AutoTarget:
+		ScanRadius: 4
+	Armament@PRIMARY:
+		LocalOffset: 219, -69, 281
+		Weapon: usa_rangermg
+		MuzzleSequence: field-muzzle
+		RequiresCondition: !ranger-flashbang
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: usa_rangermggarrison
+		MuzzleSequence: muzzle
+	Armament@GRENADE:
+		LocalOffset: 256,43,341
+		Weapon: usa_rangerflashbang
+		RequiresCondition: usa_upgrade_flashbanggrenades && ranger-flashbang
+	WithMuzzleOverlay:
+	GrantConditionOnPrerequisite@usa_upgrade_flashbanggrenades:
+		Condition: usa_upgrade_flashbanggrenades
+		Prerequisites: usa_upgrade_flashbanggrenades
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	AcceptsDeliveredExperience:
+		ValidTypes: infantry
+	Voiced:
+		VoiceSet: USARangerVoice
+	RenderSprites:
+		PlayerPalette: generals
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	RevealsShroud:
+		Range: 7552
+
+usa_missiledefender:
+	Inherits: ^GeneralsCopy_E3  # was E3
+	Inherits@barracksheal: ^GeneralsBarracksHealing
+	Inherits@USAInfantry: ^GeneralsUSAInfantry
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	-Health:
+	GeneralsHealth:
+		HP: 9000
+	Valued:
+		Cost: 300
+	Tooltip:
+		Name: actor_usa_missiledefender.name
+	Buildable:
+		BuildPaletteOrder: 20
+		Prerequisites: barracks, ~usaselected
+		Queue: Infantry, RAInfantry
+		Description: actor_usa_missiledefender.description
+	Passenger:
+		CargoCondition: indoors
+	Armament@PRIMARY:
+		Weapon: usa_missiledefenderag
+		LocalOffset: 256,43,341
+		FireDelay: 5
+		PauseOnCondition: !lockon && !indoors
+	Armament@AntiStructure:
+		Weapon: usa_missiledefenderstructure
+		LocalOffset: 256,43,341
+		FireDelay: 5
+	Armament@AA:
+		Weapon: usa_missiledefenderaa
+		LocalOffset: 256,43,341
+		FireDelay: 5
+		PauseOnCondition: !lockon && !indoors
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: usa_missiledefendergarrisoned
+	Armament@laser:
+		Name: laser
+		Weapon: usa_missiledefenderlaser
+		LocalOffset: 256,43,341
+		PauseOnCondition: (!laser-ordered && !abilitybot)
+	AttackFrontal:
+		Armaments: primary, secondary, laser
+		FacingTolerance: 0
+	GrantConditionOnAttack@laser:
+		Condition: lockon
+		ArmamentNames: laser
+		RequiredShotsPerInstance: 6
+		MaximumInstances: 1
+		RevokeDelay: 120
+		RevokeAll: true
+		RevokeOnNewTarget: true
+	WithInfantryBody:
+		-DefaultAttackSequence:
+		AttackSequences:
+			primary: shoot
+			secondary: shoot
+	Voiced:
+		VoiceSet: MissileDefenderVoice
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_missiledefender
+	# strip-gdi-upgrades-from-generals: three Tiberian Dawn GDI research trees reached this unit through Inherits: E3
+	-RevealsShroudMultiplier@td_gdi_upgrade_longrangesensors:
+	-DetectCloakedMultiplier@td_gdi_upgrade_longrangesensors:
+	-InaccuracyMultiplier@td_gdi_upgrade_longrangesensors:
+	-FirepowerMultiplier@td_gdi_upgrade_longrangesensors:
+	-RangeMultiplier@td_gdi_upgrade_longrangesensors:
+	-GrantConditionOnPrerequisite@td_gdi_upgrade_longrangesensors:
+	-RangeMultiplier@td_gdi_upgrade_advancedmissiletargeting:
+	-FirepowerMultiplier@td_gdi_upgrade_advancedmissiletargeting:
+	-GrantConditionOnPrerequisite@td_gdi_upgrade_advancedmissiletargeting:
+	-Armament@AdvancedMissileTargeting:
+	-Armament@AdvancedMissileTargetingGARRISONED:
+	-FirepowerMultiplier@td_gdi_upgrade_cuttingedgeequipment:
+	-ReloadDelayMultiplier@td_gdi_upgrade_cuttingedgeequipment:
+	-ReloadAmmoDelayMultiplier@td_gdi_upgrade_cuttingedgeequipment:
+	-DamageMultiplier@td_gdi_upgrade_cuttingedgeequipment:
+	-GrantConditionOnPrerequisite@td_gdi_upgrade_cuttingedgeequipment:
+	RevealsShroud:
+		Range: 6656
+
+usa_pathfinder:
+	Inherits: ^generals_effects_soldier
+	Inherits@barracksheal: ^GeneralsBarracksHealing
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@USAInfantry: ^GeneralsUSAInfantry
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	Buildable:
+		BuildDuration: 500
+		BuildPaletteOrder: 20
+		Queue: Infantry, RAInfantry
+		Description: actor_usa_pathfinder.description
+		# `~usa_or_leang` added 2026-09-06 (round 44). This actor had no positive faction
+		# scope, so China and GLA saw it greyed in their menus rather than not at all. The
+		# token covers the four USA generals AND Tigress, who reaches the Pathfinder through
+		# `china_promotion_pathfinder`; see the comment on the token in rules/generals.yaml.
+		Prerequisites: barracks, usa_promotion_pathfinder, ~usa_or_leang
+	Valued:
+		Cost: 600
+	Tooltip:
+		Name: actor_usa_pathfinder.name
+	Mobile:
+		Speed: 56
+	GeneralsHealth:
+		HP: 8000
+	AutoTarget:
+		ScanRadius: 4
+	Armament@PRIMARY:
+		LocalOffset: 158, -31, 345
+		Weapon: generals_genawp
+		MuzzleSequence: field-muzzle
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: usa_genawpg
+		MuzzleSequence: garrison-muzzle
+	AttackFrontal:
+		FacingTolerance: 0
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	AcceptsDeliveredExperience:
+		ValidTypes: infantry
+	Voiced:
+		VoiceSet: USAPathfinderVoice
+	RenderSprites:
+		PlayerPalette: generals
+	Cloak:
+		InitialDelay: 15
+		CloakDelay: 15
+		PauseOnCondition: cloak-force-disabled || base-reveal || disabled
+		IsPlayerPalette: true
+	-TakeCover:
+	DetectCloaked:
+		Range: 5c0
+	GainsExperience:
+		Conditions:
+			125: rank-veteran
+			250: rank-veteran
+			500: rank-veteran
+		LevelUpNotification: LevelUpRA2
+
+usa_colonelburton:
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: usa_burtonmggarrison
+		MuzzleSequence: muzzle
+	Inherits: ^generals_effects_soldier
+	Inherits@barracksheal: ^GeneralsBarracksHealing
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
+	Inherits@announce: ^AnnounceGlobal
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@USAInfantry: ^GeneralsUSAInfantry
+	Inherits@MC: ^MCImmune
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	Inherits@bot: ^BotMicromanageable
+	Valued:
+		Cost: 1500
+	Tooltip:
+		Name: actor_usa_colonelburton.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildDuration: 1000
+		BuildPaletteOrder: 50
+		BuildLimit: 1
+		Prerequisites: usa_strategycenter, ~!botplayer, ~usaselected
+		Queue: Infantry, RAInfantry
+		Description: actor_usa_colonelburton.description
+	Mobile:
+		Speed: 71
+		Voice: Move
+	Guard:
+		Voice: Move
+	GeneralsHealth:
+		HP: 16700
+	Passenger:
+		CustomPipType: red
+		Voice: Move
+	RevealsShroud:
+		Range: 6c0
+	AutoTarget:
+		ScanRadius: 8
+	Armament@PRIMARY:
+		LocalOffset: 192, 71, 423
+		Weapon: usa_burtonmg
+		RequiresCondition: !deployed
+		MuzzleSequence: field-muzzle
+	Armament@MELEE:
+		Weapon: usa_burtonknife
+		RequiresCondition: deployed
+		Name: secondary
+	Armament@c4:
+		Weapon: usa_burtonattach
+		RequiresCondition: deployed
+		Cursor: c4
+		Voice: PlantCharge
+	AttackFrontal:
+		Voice: Attack
+		FacingTolerance: 0
+	AttackMove:
+		Voice: Attack
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		IdleSequences: idle1,idle2,idle3, idle4   # wire-infantry-variants
+	AnnounceOnKill:
+	Voiced:
+		VoiceSet: USABurtonVoice
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	AcceptsDeliveredExperience:
+		ValidTypes: infantry
+	GrantConditionOnAttack@uncloak:
+		ArmamentNames: primary
+		Condition: cloak-force-disabled
+		RevokeDelay: 80
+	Cloak:
+		InitialDelay: 250
+		CloakDelay: 80
+		UncloakOn: Unload
+		DetectionTypes: Cloak, Thief
+		PauseOnCondition: cloak-force-disabled || base-reveal || disabled
+		IsPlayerPalette: true
+	ProductionCostMultiplier@usa_superweaponsgeneral:
+		Multiplier: 80
+		Prerequisites: usa_superweaponsgeneral
+		Queue: Infantry, RAInfantry
+	GainsExperience:
+		Conditions:
+			400: rank-veteran
+			600: rank-veteran
+			1200: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	GrantConditionOnDeploy:
+		DeployedCondition: deployed
+		UndeployOnMove: false
+		UndeployOnPickup: false
+		RequiresCondition: !botmicro
+	WithDecoration@far:
+		Image: usa_colonelburton
+		Sequence: icon_far
+		RequiresCondition: !deployed
+		RequiresSelection: true
+	WithDecoration@close:
+		Image: usa_colonelburton
+		Sequence: icon_close
+		RequiresCondition: deployed
+		RequiresSelection: true
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_colonelburton_bot:
+	Inherits: usa_colonelburton
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: usa_burtonmggarrison
+		MuzzleSequence: muzzle
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Buildable:
+		Prerequisites: usa_strategycenter, ~botplayer
+	Armament@PRIMARY:
+		LocalOffset: 192, 71, 423
+		Weapon: usa_burtonmg_ai
+		-RequiresCondition:
+		MuzzleSequence: field-muzzle
+	Armament@c4:
+		-RequiresCondition:
+		Voice: PlantCharge
+	-GrantConditionOnDeploy:
+	-WithDecoration@far:
+	-WithDecoration@close:
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_colonelburton
+
+usa_pilot:
+	Inherits: ^generals_effects_civinfantry
+	Inherits@EXP: ^GainsExperience
+	Inherits@EXT: ^ExternalConditions
+	Inherits@USAInfantry: ^GeneralsUSAInfantry
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	-Health:
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	WithInfantryBody:		# wire-infantry-idle
+		IdleSequences: idle1, idle2   # wire-infantry-variants
+	Valued:
+		Cost: 100
+	Tooltip:
+		Name: actor_usa_pilot.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		Description: actor_usa_pilot.description
+	Mobile:
+		Speed: 80
+		Voice: Move
+	GeneralsHealth:
+		HP: 7000
+	RevealsShroud:
+		Range: 4c0
+	TakeCover:
+		SpeedModifier: 60
+		DamageModifiers:
+			Prone50Percent: 50
+			Prone70Percent: 70
+			Prone80Percent: 80
+			Prone100Percent: 100
+		DamageTriggers: TriggerProne
+		ProneOffset: 400,0,0
+	-Wanders:
+	-ScaredyCat:
+	Voiced:
+		VoiceSet: USAPilotVoice
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_pilot
+	Selectable:
+		Class: usa_pilot
+	DeliversExperience:
+		Type: usa_pilot
+	ProducibleWithLevel:
+		InitialLevels: 1
+	GainsExperience:
+		Conditions:
+			10: rank-veteran
+			20: rank-veteran
+			30: rank-veteran
+		LevelUpNotification: LevelUpRA2
+
+usa_pilot_lvl2:
+	Inherits: usa_pilot
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	WithInfantryBody:		# wire-infantry-idle
+		IdleSequences: idle1, idle2   # wire-infantry-variants
+	ProducibleWithLevel:
+		InitialLevels: 2
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_pilot_lvl3:
+	Inherits: usa_pilot
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	WithInfantryBody:		# wire-infantry-idle
+		IdleSequences: idle1, idle2   # wire-infantry-variants
+	ProducibleWithLevel:
+		InitialLevels: 3
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_pilot_lvl4:
+	Inherits: usa_pilot
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	WithInfantryBody:		# wire-infantry-idle
+		IdleSequences: idle1, idle2   # wire-infantry-variants
+	ProducibleWithLevel:
+		InitialLevels: 4
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_biohazardtech:
+	Inherits: usa_ranger
+	Inherits@SHADOWS: ^Shadows
+	Inherits@injured: ^InfantryInjuries
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Buildable:
+		BuildDuration: 250
+		Description: actor_usa_biohazardtech.description
+		Prerequisites: barracks
+		IconPalette: ra2
+	Valued:
+		Cost: 200
+	Tooltip:
+		Name: actor_usa_biohazardtech.name
+	Mobile:
+		Speed: 48
+	GeneralsHealth:
+		HP: 12000
+	AutoTarget:
+		ScanRadius: 5
+	Armament@PRIMARY:
+		Weapon: usa_stryker
+		LocalOffset: 500,0,40
+	Armament@GARRISONED:
+		Weapon: usa_stryker
+	-Armament@GRENADE:
+	Voiced:
+		VoiceSet: USARangerVoice
+	-TakeCover:
+	WithShadow:
+		Offset: 0, 96, 0
+		ZOffset: -512
+	SelectionDecorations:
+	Selectable:
+		Bounds: 682, 682, 0, 0
+	RenderSprites:
+		Image: usa_biohazardtech
+		PlayerPalette: generals
+	WithInfantryBody:
+		StandSequences: stand, stand2   # wire-infantry-variants
+		IdleSequences: idle1, idle2, idle3, idle4   # wire-infantry-variants
+	RevealsShroud:
+		Range: 3616
+	GainsExperience:
+		Conditions:
+			300: rank-veteran
+			900: rank-veteran
+			1800: rank-veteran
+
+usa_lodestar_comingsoon:
+	Inherits: usa_pathfinder
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Buildable:
+		Queue: Infantry
+		BuildPaletteOrder: 900
+		Prerequisites: ~usa_side, ~usa_branch_spec, generals_comingsoon
+		Description: actor_usa_lodestar_comingsoon.description
+	Tooltip:
+		Name: actor_usa_lodestar_comingsoon.name
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: usa_pathfinder
+
+# Tactical Air Command. Branch commando. Pararescue: forward arming point lets aircraft rearm away from the airfield, and recovers pilots.
+
+usa_halo_comingsoon:
+	Inherits: usa_pathfinder
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Buildable:
+		Queue: Infantry
+		BuildPaletteOrder: 900
+		Prerequisites: ~usa_side, ~usa_branch_air, generals_comingsoon
+		Description: actor_usa_halo_comingsoon.description
+	Tooltip:
+		Name: actor_usa_halo_comingsoon.name
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: usa_pathfinder
+
+# Ground Forces Command. Branch commando. Joint fires observer: artillery fires beyond its own line of sight, at extended range.
+
+usa_rainmaker_comingsoon:
+	Inherits: usa_pathfinder
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Buildable:
+		Queue: Infantry
+		BuildPaletteOrder: 900
+		Prerequisites: ~usa_side, ~usa_branch_army, generals_comingsoon
+		Description: actor_usa_rainmaker_comingsoon.description
+	Tooltip:
+		Name: actor_usa_rainmaker_comingsoon.name
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: usa_pathfinder
+
+usa_colonelburton:
+	AnnounceOnSeen:
+		Notification: GenEnemyBurtonDetected
+	NotifyOwnerWhenSeen:
+		Notification: GenOwnBurtonDetected
+
+usa_colonelburton_bot:
+	AnnounceOnSeen:
+		Notification: GenEnemyBurtonDetected
+	NotifyOwnerWhenSeen:
+		Notification: GenOwnBurtonDetected
+
+usa_colonelburton:
+	Selectable:
+		Bounds: 448, 768, 0, -256
+		DecorationBounds: 320, 725, 0, -256
+	HitShape:
+		Type: Circle
+			Radius: 394
+
+usa_colonelburton_bot:
+	Selectable:
+		Bounds: 448, 768, 0, -256
+		DecorationBounds: 320, 725, 0, -256
+	HitShape:
+		Type: Circle
+			Radius: 394
+
+usa_pilot:
+	Selectable:
+		Bounds: 496, 768, 0, -256
+		DecorationBounds: 360, 725, 0, -256
+	HitShape:
+		Type: Circle
+			Radius: 394
+
+usa_pilot_lvl2:
+	Selectable:
+		Bounds: 496, 768, 0, -256
+		DecorationBounds: 360, 725, 0, -256
+	HitShape:
+		Type: Circle
+			Radius: 394
+
+usa_pilot_lvl3:
+	Selectable:
+		Bounds: 496, 768, 0, -256
+		DecorationBounds: 360, 725, 0, -256
+	HitShape:
+		Type: Circle
+			Radius: 394
+
+usa_pilot_lvl4:
+	Selectable:
+		Bounds: 496, 768, 0, -256
+		DecorationBounds: 360, 725, 0, -256
+	HitShape:
+		Type: Circle
+			Radius: 394
+
+usa_biohazardtech:
+	Buildable:
+		Description: actor_usa_biohazardtech.description
+
+usa_colonelburton:
+	Buildable:
+		Description: actor_usa_colonelburton.description
+
+usa_colonelburton_bot:
+	Buildable:
+		Description: actor_usa_colonelburton_bot.description
+
+usa_pathfinder:
+	Buildable:
+		Description: actor_usa_pathfinder.description
+
+usa_ranger:
+	Buildable:
+		Description: actor_usa_ranger.description
+
+usa_missiledefender:
+	Buildable:
+		Description: actor_usa_missiledefender.description
+
+usa_colonelburton:
+	-Passenger:
+	GarrisonPassenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+			usa_barracks: barracksheal
+			china_barracks: barracksheal
+			china_leangbarracks: barracksheal
+			gla_barracks: barracksheal
+			usa_ambulance: ambulanceheal
+		Voice: Move
+
+usa_missiledefender:
+	-Passenger:
+	GarrisonPassenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+			usa_barracks: barracksheal
+			china_barracks: barracksheal
+			china_leangbarracks: barracksheal
+			gla_barracks: barracksheal
+			usa_ambulance: ambulanceheal
+		Voice: Move
+
+usa_pathfinder:
+	-Passenger:
+	GarrisonPassenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+			usa_barracks: barracksheal
+			china_barracks: barracksheal
+			china_leangbarracks: barracksheal
+			gla_barracks: barracksheal
+			usa_ambulance: ambulanceheal
+		Voice: Move
+
+usa_pilot:
+	-Passenger:
+	GarrisonPassenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+		CustomPipType: civilian
+
+usa_ranger:
+	-Passenger:
+	GarrisonPassenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+			usa_barracks: barracksheal
+			china_barracks: barracksheal
+			china_leangbarracks: barracksheal
+			gla_barracks: barracksheal
+			usa_ambulance: ambulanceheal
+		Voice: Move
+
+usa_colonelburton:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+usa_missiledefender:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+usa_pathfinder:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+usa_pilot:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+usa_ranger:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+# Retail stealth on and off sounds in the engine's Cloak trait.
+usa_colonelburton:
+	Cloak@TDcloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@TScloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@WC2INVISIBILITY:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+
+usa_colonelburton_bot:
+	Cloak@TDcloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@TScloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@WC2INVISIBILITY:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+
+usa_pathfinder:
+	Cloak@TDcloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@TScloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@WC2INVISIBILITY:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+		UncloakOn: Move
+
+usa_biohazardtech:
+	Buildable:
+		Prerequisites: usa_barracks, ~usa_side, ~disabled
+
+# Generals infantry never go prone, as in retail: TakeCover disabled by a
+# condition nothing grants (generals-never-prone).
+usa_colonelburton:
+	TakeCover:
+		RequiresCondition: false
+
+usa_colonelburton_bot:
+	TakeCover:
+		RequiresCondition: false
+
+usa_missiledefender:
+	TakeCover:
+		RequiresCondition: false
+
+usa_pilot:
+	TakeCover:
+		RequiresCondition: false
+
+usa_pilot_lvl2:
+	TakeCover:
+		RequiresCondition: false
+
+usa_pilot_lvl3:
+	TakeCover:
+		RequiresCondition: false
+
+usa_pilot_lvl4:
+	TakeCover:
+		RequiresCondition: false
+
+usa_ranger:
+	TakeCover:
+		RequiresCondition: false
+
+usa_colonelburton:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences: idle1, idle2
+
+usa_colonelburton_bot:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences: idle1, idle2
+
+usa_ranger:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences: idle1, idle2
+		RequiresCondition: !rappelling && !rappel-landing
+
+usa_biohazardtech:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+usa_colonelburton:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+usa_colonelburton_bot:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+usa_halo_comingsoon:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+usa_lodestar_comingsoon:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+usa_missiledefender:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+usa_pathfinder:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+usa_pilot:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+usa_pilot_lvl2:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+usa_pilot_lvl3:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+usa_pilot_lvl4:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+usa_rainmaker_comingsoon:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+usa_ranger:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+usa_missiledefender:
+	Buildable:
+		BuildDuration: 150
+
+usa_ranger:
+	Buildable:
+		BuildDuration: 250
+
+usa_colonelburton:
+	Armament@GARRISONED:
+		Weapon: usa_burtonmg  # was usa_burtonmggarrison
+
+usa_colonelburton_bot:
+	Armament@GARRISONED:
+		Weapon: usa_burtonmg_ai  # was usa_burtonmg
+
+usa_halo_comingsoon:
+	Armament@GARRISONED:
+		Weapon: generals_genawp  # was usa_genawpg
+
+usa_lodestar_comingsoon:
+	Armament@GARRISONED:
+		Weapon: generals_genawp  # was usa_genawpg
+
+usa_missiledefender:
+	Armament@GARRISONED:
+		Weapon: usa_missiledefenderag  # was usa_missiledefendergarrisoned
+
+usa_pathfinder:
+	Armament@GARRISONED:
+		Weapon: generals_genawp  # was usa_genawpg
+
+usa_rainmaker_comingsoon:
+	Armament@GARRISONED:
+		Weapon: generals_genawp  # was usa_genawpg
+
+usa_ranger:
+	Armament@GARRISONED:
+		Weapon: usa_rangermg  # was usa_rangermggarrison
+
+usa_biohazardtech:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+usa_colonelburton:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+usa_colonelburton_bot:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+usa_missiledefender:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+usa_pathfinder:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+usa_pilot:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+usa_pilot_lvl2:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+usa_pilot_lvl3:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+usa_pilot_lvl4:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+usa_ranger:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+usa_colonelburton:
+	GarrisonPassenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+usa_missiledefender:
+	GarrisonPassenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+usa_pathfinder:
+	GarrisonPassenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+usa_pilot:
+	GarrisonPassenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+usa_ranger:
+	GarrisonPassenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+# Stock has no AutoHealBehavior on these objects: the CA self-heal is removed; children inherit the removal.
+usa_missiledefender:
+	-ChangesHealth@SelfHealing:
+
+# art drawn through the palette it was made in
+usa_colonelburton:
+
+usa_colonelburton_bot:
+
+usa_halo_comingsoon:
+
+usa_lodestar_comingsoon:
+
+usa_pathfinder:
+
+usa_pilot:
+
+usa_pilot_lvl2:
+
+usa_pilot_lvl3:
+
+usa_pilot_lvl4:
+
+usa_rainmaker_comingsoon:
+
+generals_flaminginfantry:
+	Interactable:
+	Tooltip:
+		Name: actor_generals_flaminginfantry.name
+	GeneralsHealth:
+		HP: 2250
+	Armor:
+		Type: None
+	HitShape:
+		Type: Circle
+			Radius: 394
+	Targetable:
+		TargetTypes: Ground, Infantry
+	Mobile:
+		Locomotor: foot
+		Speed: 70
+		TurnSpeed: 512
+	Wanders:
+		WanderMoveRadius: 2
+		ReduceMoveRadiusDelay: 5
+		MinMoveDelay: 0
+		MaxMoveDelay: 0
+	KillsSelf:
+		Delay: 90
+	Crushable:
+		CrushClasses: infantry
+	BodyOrientation:
+	QuantizeFacingsFromSequence:
+		Sequence: run
+	RenderSprites:
+		Image: generals_flaminginfantry
+		PlayerPalette: generals
+	WithInfantryBody:
+		MoveSequence: run
+		StandSequences: run
+	WithInfantryBody@fire:
+		Name: fire
+		MoveSequence: run-fire
+		StandSequences: run-fire
+	HiddenUnderFog:
+	WithFacingDeathAnimation:
+		DeathSequence: die
+		UseDeathTypeSuffix: false
+		FallbackSequence: die
+		CrushedSequence: die
+		DeathSequencePalette: generals
+	WithFacingDeathAnimation@fire:
+		DeathSequence: die-fire
+		UseDeathTypeSuffix: false
+		FallbackSequence: die-fire
+		CrushedSequence: die-fire
+		DeathSequencePalette: generals
+
+usa_biohazardtech:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+usa_colonelburton:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+usa_colonelburton_bot:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+usa_halo_comingsoon:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+usa_lodestar_comingsoon:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+usa_missiledefender:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+usa_pathfinder:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+usa_pilot:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+usa_pilot_lvl2:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+usa_pilot_lvl3:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+usa_pilot_lvl4:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+usa_rainmaker_comingsoon:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+usa_ranger:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+usa_colonelburton:
+	Crushable:
+		CrushClasses: vehicle
+
+usa_colonelburton_bot:
+	Crushable:
+		CrushClasses: vehicle
+
+usa_colonelburton:
+	GeneralsHealth:
+		HP: 24000
+
+usa_colonelburton_bot:
+	GeneralsHealth:
+		HP: 24000
+
+usa_missiledefender:
+	GeneralsHealth:
+		HP: 12000
+
+usa_pathfinder:
+	GeneralsHealth:
+		HP: 14400
+
+usa_pilot:
+	GeneralsHealth:
+		HP: 12000
+
+usa_pilot_lvl2:
+	GeneralsHealth:
+		HP: 12000
+
+usa_pilot_lvl3:
+	GeneralsHealth:
+		HP: 12000
+
+usa_pilot_lvl4:
+	GeneralsHealth:
+		HP: 12000
+
+usa_ranger:
+	GeneralsHealth:
+		HP: 21600
+
+usa_missiledefender:
+	Armament@AA:
+		Weapon: usa_missiledefenderaa_gen
+
+# Retail Garrison voice for Generals infantry entering CIVILIAN (AS Garrisonable) buildings. AS Garrisoner's own
+# Voice defaults to Action (Garrisoner.cs 46); the team's GarrisonPassenger covers Cargo buildings only.
+usa_biohazardtech:   # VoiceSet USARangerVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+usa_colonelburton:   # VoiceSet USABurtonVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+usa_colonelburton_bot:   # VoiceSet USABurtonVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+usa_halo_comingsoon:   # VoiceSet USAPathfinderVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+usa_lodestar_comingsoon:   # VoiceSet USAPathfinderVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+usa_missiledefender:   # VoiceSet MissileDefenderVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+usa_pathfinder:   # VoiceSet USAPathfinderVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+usa_pilot:   # VoiceSet USAPilotVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+usa_pilot_lvl2:   # VoiceSet USAPilotVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+usa_pilot_lvl3:   # VoiceSet USAPilotVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+usa_pilot_lvl4:   # VoiceSet USAPilotVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+usa_rainmaker_comingsoon:   # VoiceSet USAPathfinderVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+usa_ranger:   # VoiceSet USARangerVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+usa_biohazardtech:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+usa_colonelburton:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+usa_colonelburton_bot:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+usa_halo_comingsoon:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+usa_lodestar_comingsoon:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+usa_missiledefender:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+usa_pathfinder:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+usa_pilot:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+usa_pilot_lvl2:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+usa_pilot_lvl3:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+usa_pilot_lvl4:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+usa_rainmaker_comingsoon:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+usa_ranger:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+usa_biohazardtech:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+usa_colonelburton:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+usa_colonelburton_bot:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+usa_halo_comingsoon:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+	ActorLostNotification:
+		Notification: GenUnitLost
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 158, -31, 345
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-cncplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: cncplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithMuzzleOverlay:
+
+usa_lodestar_comingsoon:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+	ActorLostNotification:
+		Notification: GenUnitLost
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 158, -31, 345
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-cncplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: cncplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithMuzzleOverlay:
+
+usa_missiledefender:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+usa_pathfinder:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+usa_pilot:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+usa_pilot_lvl2:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+usa_pilot_lvl3:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+usa_pilot_lvl4:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+usa_rainmaker_comingsoon:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+	ActorLostNotification:
+		Notification: GenUnitLost
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 158, -31, 345
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-cncplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: cncplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithMuzzleOverlay:
+
+usa_ranger:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+usa_biohazardtech:  # stock HazMatHumanArmor
+	Armor@gen:
+		Type: GenHazMatHumanArmor_None
+
+usa_colonelburton:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+usa_colonelburton_bot:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+usa_missiledefender:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_Flak
+
+usa_pathfinder:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+usa_pilot:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+usa_pilot_lvl2:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+usa_pilot_lvl3:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+usa_pilot_lvl4:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+usa_ranger:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+usa_missiledefender:
+	-FirepowerMultiplier@GlobalBuffs:
+
+# Stock PoisonedBehavior on the Generals actors whose stock object has it.
+usa_colonelburton:  # stock AmericaInfantryColonelBurton PoisonedBehavior (AmericaInfantry.ini 504): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+usa_colonelburton_bot:  # stock AmericaInfantryColonelBurton PoisonedBehavior (AmericaInfantry.ini 504): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+usa_missiledefender:  # stock AmericaInfantryMissileDefender PoisonedBehavior (AmericaInfantry.ini 1370): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+usa_pathfinder:  # stock AmericaInfantryPathfinder PoisonedBehavior (AmericaInfantry.ini 1911): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+usa_pilot:  # stock AmericaInfantryPilot PoisonedBehavior (AmericaInfantry.ini 1621): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+usa_pilot_lvl2:  # stock AmericaInfantryPilot PoisonedBehavior (AmericaInfantry.ini 1621): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+usa_pilot_lvl3:  # stock AmericaInfantryPilot PoisonedBehavior (AmericaInfantry.ini 1621): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+usa_pilot_lvl4:  # stock AmericaInfantryPilot PoisonedBehavior (AmericaInfantry.ini 1621): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+usa_ranger:  # stock AmericaInfantryRanger PoisonedBehavior (AmericaInfantry.ini 1021): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+usa_biohazardtech:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_colonelburton:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_colonelburton_bot:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_missiledefender:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_pathfinder:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_pilot:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+	ActorLostNotification:
+		Notification: GenUnitLost
+	GeneralsConditionSound@ejectsnd:
+		Sounds: gejecta.wav
+		PlayAtSpawn: true
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-raplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: raplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+
+usa_pilot_lvl2:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+	ActorLostNotification:
+		Notification: GenUnitLost
+	GarrisonPassenger:
+		HealVoice: GetHealed
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+	GeneralsConditionSound@ejectsnd:
+		Sounds: gejecta.wav
+		PlayAtSpawn: true
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-raplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: raplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+
+usa_pilot_lvl3:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+	ActorLostNotification:
+		Notification: GenUnitLost
+	GarrisonPassenger:
+		HealVoice: GetHealed
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+	GeneralsConditionSound@ejectsnd:
+		Sounds: gejecta.wav
+		PlayAtSpawn: true
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-raplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: raplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+
+usa_pilot_lvl4:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+	ActorLostNotification:
+		Notification: GenUnitLost
+	GarrisonPassenger:
+		HealVoice: GetHealed
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+	GeneralsConditionSound@ejectsnd:
+		Sounds: gejecta.wav
+		PlayAtSpawn: true
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-raplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: raplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+
+usa_ranger:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+usa_colonelburton:
+	Armament@MELEE:
+		Voice: Melee
+
+usa_colonelburton_bot:
+	Armament@MELEE:
+		Voice: Melee
+
+usa_missiledefender:
+	Armament@AA:
+		Voice: AttackAir
+	ActorLostNotification:
+		Notification: GenUnitLost
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	GrantConditionOnBotOwner@abilitybot:
+		Condition: abilitybot
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
+	TargetedAttackAbility@laser:
+		ArmamentName: laser
+		ActiveCondition: laser-ordered
+		Type: laser
+		Voice: AttackLaser
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+
+usa_ranger:
+	Captures@CAPTURES:
+		CaptureCompleteVoice: TaskComplete
+
+usa_colonelburton:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	GeneralsDetonateChargesPower:
+		IconImage: generals_seq_icon
+		OrderName: detonatecharges
+		Icons:
+			1: usadetonatecharges
+		Names:
+			1: Detonate Charges
+		Descriptions:
+			1: Sets off the remote charges of the selected units.
+		ChargeInterval: 1
+		StartFullyCharged: True
+		PauseOnCondition: !charges-out
+		Prerequisites:
+			1: ~usa_side
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsKnifeAttack:
+		Weapon: usa_burtonknife
+		Sounds: iheuknia.wav, iheuknib.wav
+		Voice: Melee
+	GeneralsKnifeAttackPower:
+		IconImage: generals_seq_icon
+		OrderName: knifeattack
+		Icons:
+			1: usaknifeattack
+		Names:
+			1: Knife Attack
+		Descriptions:
+			1: Silently kill an enemy or neutral soldier.
+		ChargeInterval: 1
+		StartFullyCharged: True
+		Cursor: attack
+		BlockedCursor: generic-blocked
+		Prerequisites:
+			1: ~usa_side
+	GeneralsRemoteChargePower:
+		IconImage: generals_seq_icon
+		OrderName: remotecharge
+		Icons:
+			1: usaremotecharge
+		Names:
+			1: Remote Demo Charge
+		Descriptions:
+			1: Stick a charge on an enemy or neutral building or vehicle. Detonate sets off all your charges.
+		ChargeInterval: 1
+		StartFullyCharged: True
+		Cursor: c4
+		BlockedCursor: generic-blocked
+		Prerequisites:
+			1: ~usa_side
+	GeneralsRemoteCharges:
+		Weapon: C4
+		PlantSound: icolseta.wav
+		DetonateSound: icolexpa.wav
+		Voice: PlantCharge
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-cncplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: cncplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithMuzzleOverlay:
+
+usa_colonelburton_bot:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	GarrisonPassenger:
+		HealVoice: GetHealed
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsKnifeAttack:
+		Voice: Melee
+	GeneralsRemoteCharges:
+		Voice: PlantCharge
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-cncplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: cncplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithMuzzleOverlay:
+
+usa_pathfinder:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-cncplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: cncplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithMuzzleOverlay:
+
+usa_ranger:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ExternalCondition@RAPPEL:
+		Condition: rappelling
+	ExternalCondition@RAPPELLAND:
+		Condition: rappel-landing
+	GeneralsAttackFrontal:
+		FacingTolerance: 0
+		PauseOnCondition: disabled
+		Voice: Attack
+		Armaments: primary
+		SurrenderWeapons: usa_rangerflashbang
+		ClearBuildingVoice: ClearBuilding
+		SubdueVoice: Subdue
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	GrantConditionOnDeploy@FLASHBANG:
+		DeployedCondition: ranger-flashbang
+		RequiresCondition: usa_upgrade_flashbanggrenades
+		SkipMakeAnimation: true
+		CanDeployOnRamps: true
+		Voice: ModeFlashBang
+		UndeployVoice: ModeGun
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 6
+			Tesla: 6
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-ra2effect:
+		DeathTypes:
+			RA2VirusDeath: 7
+			BruteMutate: 8
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 2
+			ExplosionDeath: 2
+			TiberiumDeath: 4
+			QuestionMutate: 1
+			RadiationDeath: 4
+	WithInfantryBody@RAPPEL:
+		StandSequences: rappel
+		RequiresCondition: rappelling
+	WithInfantryBody@RAPPELLAND:
+		StandSequences: rappel-land
+		RequiresCondition: rappel-landing && !rappelling
+
+usa_biohazardtech:
+	Voiced:
+		VoiceSet: GenUSARangerVoiceDeathNoSelect
+	ActorLostNotification:
+		Notification: GenUnitLost
+	GeneralsAttackFrontal:
+		FacingTolerance: 0
+		PauseOnCondition: disabled
+		Voice: Attack
+		Armaments: primary
+		SurrenderWeapons: usa_rangerflashbang
+		ClearBuildingVoice: ClearBuilding
+		SubdueVoice: Subdue
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 6
+			Tesla: 6
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-ra2effect:
+		DeathTypes:
+			RA2VirusDeath: 7
+			BruteMutate: 8
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 2
+			ExplosionDeath: 2
+			TiberiumDeath: 4
+			QuestionMutate: 1
+			RadiationDeath: 4
+
+usa_biohazardtech:
+	-GrantConditionOnDeploy@FLASHBANG:
+
+usa_colonelburton:
+	-WithDeathAnimation:
+
+usa_missiledefender:
+	-WithDeathAnimation:
+
+usa_pathfinder:
+	-WithDeathAnimation:
+
+usa_pilot:
+	-WithDeathAnimation:
+
+usa_ranger:
+	-AttackFrontal:
+	-WithDeathAnimation:

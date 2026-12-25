@@ -1,0 +1,128 @@
+china_battleship:
+	Inherits: usa_battleship
+	Buildable:
+		BuildPaletteOrder: 50
+		Prerequisites: china_particlecannon, ~leangselected
+		Queue: Naval, RANaval
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_battleship
+
+	Selectable:
+		Bounds: 1830, 1220
+	WithParachute:
+		# parachute palette
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+
+# merged from shockwave.yaml ----
+
+china_battleship:
+	AmbientSound@retailloop:
+		SoundFiles: vbshlo2a.wav, vbshlo2b.wav, vbshlo2c.wav
+		Volume: 0.51
+
+china_battleship:
+	Selectable:
+		Bounds: 1392, 944
+
+china_battleship:
+	Armor@gen:
+		Type: GenInvulnerableArmor_Heavy
+
+china_battleship:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodeship_gendeath0
+		Weapon: generals_unitexplodeship_gendeath0
+
+china_battleship:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+china_battleship:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+china_battleship:  # stock InvulnerableArmor
+	Armor@gen:
+		Type: GenInvulnerableArmor_Heavy
+
+china_battleship:
+	Voiced:
+		VoiceSet: USABattleshipVoice
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: !disabled
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsConditionSound@driverdead:
+		RequiresCondition: driver-dead
+		Sounds: gvehsnia.aud
+		OnlyOnce: true
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	GeneralsTurretMoveLoop@turretloop:
+		Volume: 0.26
+	Turreted@PRIMARY:
+		PauseOnCondition: disabled
+	Turreted@SECONDARY:
+		PauseOnCondition: disabled
+	VehicleStolenNotice:

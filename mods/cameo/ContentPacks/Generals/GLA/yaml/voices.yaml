@@ -1,0 +1,130 @@
+# Retail voice categories Cameo lacked, one key per set.
+# Loaded after the upstream audio/generals.yaml; a set of the same name replaces only the keys it states.
+GLAArmsDealerVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+GLABarracksVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+GLACommandCenterVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+GLASupplyVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+GLBlackMarketVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+GLHijackerVoice:
+	Voices:
+		Feedback: ihijfea, ihijfeb, ihijfec, ihijfed
+
+GLPalaceVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+GLSaboteurVoice:
+	Voices:
+		Feedback: isabfea, isabfeb, isabfec, isabfed
+
+GLStingerSiteVoice:
+	Voices:
+		Damaged: gbuidama, gbuidamb, gbuidamc, gbuidamd, gbuidame, gbuidamf, gbuidamg
+		Critical: bgendiea, bgendieb, bgendiec, bgendied, bgendiee, bgendief
+
+ToxinRebelVoice:
+	Voices:
+		Select: irebsea, irebseb, irebsec, irebsed, irebsee, irebsef, irebseg
+		Move: irebmoa, irebmob, irebmoc, irebmod, irebmoe, irebmof
+		CaptureComplete: irebcoa, irebcob
+		Feedback: irebfea, irebfeb, irebfec, irebfed, irebfee, irebfef
+
+WorkerVoice:
+	Voices:
+		Attack: iwormoa, iwormob, iwormoc, iwormod, iwormoe, iwormof
+		CaptureComplete: iworcoa, iworcob, iworcoc, iworcod
+		Feedback: iworfea, iworfeb, iworfec, iworfed, iworfee, iworfef
+
+# stock GLADemoTrap select clip
+gla_demotrap_voice:
+	DefaultVariant: .wav
+	Voices:
+		Select: bundsela
+		Action:
+
+# Retail VoiceEnter clips: one key added to the named set.
+CHRadarVanVoice:
+	Voices:
+		Enter: vtoxmoa, vtoxmob, vtoxmoc, vtoxmod, vtoxmoe, vtoxmof, vtoxmog, vtoxmoh
+
+GLATerroristVoice:
+	Voices:
+		Enter: itera2a, itera2b, itera2c, itera2d, itera2e, itermoa, itermob, itermoc, itermoe, itermof, itermog
+
+GLBombTruckVoice:
+	Voices:
+		Enter: vtoxmoa, vtoxmob, vtoxmoc, vtoxmod, vtoxmoe, vtoxmof, vtoxmog, vtoxmoh
+
+GLHijackerVoice:
+	Voices:
+		Enter: ihijata, ihijatb, ihijatc, ihijatd, ihijate, ihijmoa, ihijmob, ihijmoc, ihijmod, ihijmoe
+
+GLSaboteurVoice:
+	Voices:
+		Enter: isabata, isabatb, isabatc, isabatd, isabate, isabmoa, isabmob, isabmoc, isabmod, isabmoe
+
+RA2TerroristVoice:
+	Voices:
+		Enter: irebmoa, irebmob, irebmoc, irebmod, irebmoe, irebmof
+
+ToxinRebelVoice:
+	Voices:
+		Enter: irebmoa, irebmob, irebmoc, irebmod, irebmoe, irebmof
+
+WorkerVoice:
+	Voices:
+		Enter: vsupmoa, vsupmob, vsupmoc, vsupmod, vsupmoe
+
+# Retail source: ZeroHour Voice.ini QuadCannonVoiceAttackAir (vquaa2a to vquaa2f); the object's VoiceAttackAir plays on an attack order against an air target.
+QuadCannonVoice:
+	Voices:
+		AttackAir: vquaa2a, vquaa2b, vquaa2c, vquaa2d, vquaa2e, vquaa2f
+		Crush: vquacrb, vquacrc, vquacrd
+		GenMobileSilent:
+
+# Retail ScudLauncherVoiceModeHiEx (vscumha) and ScudLauncherVoiceModeAnthrax (vscumaa), Voice.ini 3476-3491; FactionUnit.ini 18352-18353., 2026-12-11.
+GLSCUDLauncherVoice:
+	Voices:
+		ModeHiEx: vscumha
+		ModeAnthrax: vscumaa
+		Crush: vscucra, vscucrb, vscucrc
+		GenMobileSilent:
+
+# Retail CombatCycleVoiceDie (Voice.ini 4746-4753, vcycdia to vcycdij) as the Combat Cycle's Die phrase; FX_CombatCycleDie (FXList.ini 237) on every death but TOPPLED (GLAVehicle.ini 1396-1404).
+# A copy of CycleVoice as the pack merges it, plus Die.
+GLACombatCycleVoice:
+	VolumeModifier: 1.75
+	Voices:
+		Die: vcycdia, vcycdib, vcycdic, vcycdid, vcycdie, vcycdif, vcycdig, vcycdih, vcycdii, vcycdij
+		Attack: vcycata, vcycatb, vcycatc, vcycatd, vcycate
+		Select: vcycsea, vcycseb, vcycsec, vcycsed, vcycsee
+		Move: vcycmoa, vcycmod, vcycmoe, vcycmof, vcycmog
+		Action: vcycmoa, vcycmod, vcycmoe, vcycmof, vcycmog, vcycmoc
+		Build: vcycmob
+
+ToxinTractorVoice:
+	Voices:
+		ContaminateOrder: vtoxa2a, vtoxa2b, vtoxa2c, vtoxa2d, vtoxa2e, vtoxa2f
+		Crush: vtoxcra, vtoxcrb, vtoxcrc
+		GenMobileSilent:

@@ -1,0 +1,263 @@
+gla_promotion_maraudertank:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_promotion_maraudertank.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 9
+		Queue: Promotions
+		Description: actor_gla_promotion_maraudertank.description
+		Prerequisites: !gla_promotion_maraudertank, ~glmarauderprereq, rank1, ~!gla_stealthgeneral
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_maraudertank
+	ProvidesPrerequisite:
+		Prerequisite: gla_promotion_maraudertank
+
+gla_promotion_technicaltraining:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_promotion_technicaltraining.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 14
+		Queue: Promotions
+		Description: actor_gla_promotion_technicaltraining.description
+		Prerequisites: !gla_promotion_technicaltraining, rank1, ~glaselected
+	RenderSprites:
+		Image: gla_technicaltraining
+	ProvidesPrerequisite:
+		Prerequisite: gla_promotion_technicaltraining
+
+gla_promotion_scudlauncher:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_promotion_scudlauncher.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 13
+		Queue: Promotions
+		Description: actor_gla_promotion_scudlauncher.description
+		Prerequisites: !gla_promotion_scudlauncher, rank1, ~normalscudlauncher, ~!gla_stealthgeneral
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_scudlauncher
+	ProvidesPrerequisite:
+		Prerequisite: gla_promotion_scudlauncher
+
+gla_promotion_hijacker:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_promotion_hijacker.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 16
+		Queue: Promotions
+		Description: actor_gla_promotion_hijacker.description
+		Prerequisites: !gla_promotion_hijacker, ~gla_toxingeneral, rank3, rank1
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_hijacker
+	ProvidesPrerequisite:
+		Prerequisite: gla_promotion_hijacker
+
+gla_promotion_rebelambush1:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_promotion_rebelambush1.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 1
+		Queue: Promotions
+		Description: actor_gla_promotion_rebelambush1.description
+		Prerequisites: !gla_promotion_rebelambush1, rank3, rank1, ~gla_side
+	RenderSprites:
+		Image: gla_uprebelambush1_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_promotion_rebelambush1
+
+gla_promotion_rebelambush2:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_promotion_rebelambush2.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 4
+		Queue: Promotions
+		Description: actor_gla_promotion_rebelambush2.description
+		Prerequisites: gla_promotion_rebelambush1, !gla_promotion_rebelambush2, rank3, rank1, ~gla_side
+	RenderSprites:
+		Image: gla_uprebelambush2_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_promotion_rebelambush2
+
+gla_promotion_rebelambush:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_promotion_rebelambush.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 7
+		Queue: Promotions
+		Description: actor_gla_promotion_rebelambush.description
+		Prerequisites: gla_promotion_rebelambush2, !gla_promotion_rebelambush, rank3, rank1, ~gla_side
+	RenderSprites:
+		Image: gla_uprebelambush3_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_promotion_rebelambush
+
+gla_promotion_cashbounty1:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_promotion_cashbounty1.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 0
+		Queue: Promotions
+		# Was "Increases Black Market income", which never happened: the conditions
+		# that promise it were dead and are now removed. This is what the rung does.
+		Description: actor_gla_promotion_cashbounty1.description
+		Prerequisites: !gla_promotion_cashbounty1, rank3, rank1, ~gla_side
+	RenderSprites:
+		Image: gla_upglabounty1_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_promotion_cashbounty1
+
+gla_promotion_cashbounty2:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_promotion_cashbounty2.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 3
+		Queue: Promotions
+		Description: actor_gla_promotion_cashbounty2.description
+		Prerequisites: gla_promotion_cashbounty1, !gla_promotion_cashbounty2, rank3, rank1, ~gla_side
+	RenderSprites:
+		Image: gla_upglabounty2_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_promotion_cashbounty2
+
+gla_promotion_cashbounty:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_promotion_cashbounty.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 6
+		Queue: Promotions
+		Description: actor_gla_promotion_cashbounty.description
+		Prerequisites: gla_promotion_cashbounty2, !gla_promotion_cashbounty, rank3, rank1, ~gla_side
+	RenderSprites:
+		Image: gla_upglabounty3_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_promotion_cashbounty
+
+gla_promotion_anthraxbomb:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_promotion_anthraxbomb.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 19
+		Queue: Promotions
+		Description: actor_gla_promotion_anthraxbomb.description
+		Prerequisites: !gla_promotion_anthraxbomb, rank5, rank1, ~gla_side
+	RenderSprites:
+		Image: gla_antraxgamma_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_promotion_anthraxbomb
+
+gla_promotion_sneakattack:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_promotion_sneakattack.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 21
+		Queue: Promotions
+		Description: actor_gla_promotion_sneakattack.description
+		Prerequisites: !gla_promotion_sneakattack, rank5, rank1, ~gla_side
+	RenderSprites:
+		Image: gla_upsneakattack_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_promotion_sneakattack
+
+gla_promotion_gpsscrambler:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_promotion_gpsscrambler.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 20
+		Queue: Promotions
+		Description: actor_gla_promotion_gpsscrambler.description
+		Prerequisites: !gla_promotion_gpsscrambler, ~!gla_toxingeneral, ~!gla_demolitiongeneral, rank_gpsscrambler, rank1, ~gla_side
+	RenderSprites:
+		Image: gla_upgpscram_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_promotion_gpsscrambler
+
+gla_promotion_anthraxbomb:
+	Buildable:
+		Description: actor_gla_promotion_anthraxbomb.description
+
+gla_promotion_cashbounty:
+	Buildable:
+		Description: actor_gla_promotion_cashbounty.description
+	PromotionPalette:
+		Column: 2
+
+gla_promotion_cashbounty1:
+	Buildable:
+		Description: actor_gla_promotion_cashbounty1.description
+	PromotionPalette:
+		Column: 2
+
+gla_promotion_cashbounty2:
+	Buildable:
+		Description: actor_gla_promotion_cashbounty2.description
+	PromotionPalette:
+		Column: 2
+
+gla_promotion_gpsscrambler:
+	Buildable:
+		Description: actor_gla_promotion_gpsscrambler.description
+
+gla_promotion_hijacker:
+	Buildable:
+		Description: actor_gla_promotion_hijacker.description
+
+gla_promotion_maraudertank:
+	Buildable:
+		Description: actor_gla_promotion_maraudertank.description
+
+gla_promotion_rebelambush:
+	Buildable:
+		Description: actor_gla_promotion_rebelambush.description
+	PromotionPalette:
+		Column: 1
+
+gla_promotion_rebelambush1:
+	Buildable:
+		Description: actor_gla_promotion_rebelambush1.description
+	PromotionPalette:
+		Column: 1
+
+gla_promotion_rebelambush2:
+	Buildable:
+		Description: actor_gla_promotion_rebelambush2.description
+	PromotionPalette:
+		Column: 1
+
+gla_promotion_scudlauncher:
+	Buildable:
+		Description: actor_gla_promotion_scudlauncher.description
+
+gla_promotion_technicaltraining:
+	Buildable:
+		Description: actor_gla_promotion_technicaltraining.description
+
+gla_promotion_hijacker:
+	Buildable:
+		Prerequisites: !gla_promotion_hijacker, rank3, rank1, ~glaselected, ~!gla_toxingeneral, ~!gla_demolitiongeneral

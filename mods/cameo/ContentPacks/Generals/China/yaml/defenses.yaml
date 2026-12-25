@@ -1,0 +1,1414 @@
+china_gattlingcannon:
+	Inherits: ^generals_effects_defense
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@AUTOTARGET: ^AutoTargetAll
+	Inherits@IDISABLE: ^DisabledOverlay
+	Inherits@EMP: ^DefenseTurretedEMP
+	Inherits@chaingun: ^ChaingunUpgrade
+	Inherits@mines: ^MinefieldUpgrade
+	-Health:
+	Valued:
+		Cost: 1200
+	Tooltip:
+		Name: actor_china_gattlingcannon.name
+	Buildable:
+		BuildPaletteOrder: 40
+		Prerequisites: china_barracks, ~disabled, ~chselected
+		Queue: Defence, RADefence
+		BuildDurationModifier: 40
+		Description: actor_china_gattlingcannon.description
+	Selectable:
+		Bounds: 1024, 1024
+	SelectionDecorations:
+	GeneralsHealth:
+		HP: 58000
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 12288
+	LaysMinefield@minefield:
+		Locations: 0,-1, 0,1, -1,0, 1,0
+	Turreted:
+		TurnSpeed: 12
+		Offset: 0,0,120
+	WithSpriteBody:
+	WithSpriteTurret:
+	Armament@NORMAL:
+		Weapon: china_gattlingturret
+		LocalOffset: -85,120,340, -85,-120,340
+		LocalYaw: -100, 100
+		Recoil: 10
+		MuzzleSequence: muzzle
+	Armament@AA:
+		Weapon: china_gattlingturret_aa
+		LocalOffset: -85,120,340, -85,-120,340
+		LocalYaw: -100, 100
+		Recoil: 10
+		MuzzleSequence: muzzle
+	AttackTurreted:
+		PauseOnCondition: lowpower || disabled
+	WithMuzzleOverlay:
+	BodyOrientation:
+		QuantizedFacings: 8
+	DetectCloaked:
+		Range: 5c0
+	AmmoPool:
+		Ammo: 8
+		AmmoCondition: ammo
+	ReloadAmmoPool:
+		Delay: 50
+		Count: 1
+	Power:
+		Amount: -10
+	Voiced:
+		VoiceSet: Generals_CHGatlingCannonVoice
+	RenderSprites:
+		PlayerPalette: generals
+
+china_bunker:
+	Inherits: ^generals_effects_defense
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@shape: ^2x2Shape
+	Inherits@AUTOTARGET: ^AutoTargetAll
+	Inherits@gar: ^ClearableGarrison
+	Inherits@mines: ^MinefieldUpgrade
+	-Health:
+	Tooltip:
+		Name: actor_china_bunker.name
+	Building:
+		Footprint: xx= xx= ===
+		Dimensions: 3, 3
+		LocalCenterOffset: -512, -512, 0
+	Buildable:
+		BuildPaletteOrder: 40
+		Prerequisites: china_barracks, ~disabled, ~genchbunkerprereq
+		Queue: Defence, RADefence
+		BuildDurationModifier: 40
+		Description: actor_china_bunker.description
+	Valued:
+		Cost: 600
+	CustomSellValue:
+		Value: 500
+	GeneralsHealth:
+		HP: 61000
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 10240
+	LaysMinefield@minefield:
+		Locations: 0,-1, 1,-1, -1,0, -1,1, 2,0, 2,1, 0,2, 1,2
+	Turreted:
+		TurnSpeed: 255
+		PauseOnCondition: disabled
+	-QuantizeFacingsFromSequence:
+	BodyOrientation:
+		QuantizedFacings: 8
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 5
+	WithSpriteBody:
+	AttackGarrisoned:
+		Armaments: garrisoned
+		PortOffsets: 768,0,128, 448,-682,128, -448,-682,128, -768,0,128, -448,682,128, 448,682,128
+		PortYaws: 0, 176, 341, 512, 682, 853
+		PortCones: 88, 88, 88, 88, 88, 88
+	RenderRangeCircle:
+		FallbackRange: 6c0
+	Power:
+		Amount: -20
+	DetectCloaked:
+		Range: 6c0
+		RequiresCondition: !disabled
+	Voiced:
+		VoiceSet: Generals_CHBunkerVoice
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_bunker
+	Selectable:
+		Class: china_bunker
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+
+china_bunker_e1:
+	Inherits: china_bunker
+	Tooltip:
+		Name: actor_china_bunker_e1.name
+	Buildable:
+		Prerequisites: china_barracks, ~botplayer, ~!china_infantrygeneral
+	Valued:
+		Cost: 800
+	Cargo:
+		InitialUnits: china_redguard, china_redguard, china_redguard, china_redguard, china_redguard
+	RenderSprites:
+		PlayerPalette: generals
+
+china_bunker_e2:
+	Inherits: china_bunker
+	Tooltip:
+		Name: actor_china_bunker_e2.name
+	Buildable:
+		Prerequisites: china_barracks, ~botplayer, ~!china_infantrygeneral
+	Valued:
+		Cost: 800
+	Cargo:
+		InitialUnits: china_redguard, china_redguard, china_redguard, china_tankhunter, china_tankhunter
+	RenderSprites:
+		PlayerPalette: generals
+
+china_bunker_e3:
+	Inherits: china_bunker
+	Tooltip:
+		Name: actor_china_bunker_e3.name
+	Buildable:
+		Prerequisites: china_barracks, ~botplayer, ~!china_infantrygeneral
+	Valued:
+		Cost: 800
+	Cargo:
+		InitialUnits: china_tankhunter, china_tankhunter, china_tankhunter, china_tankhunter, china_tankhunter
+	RenderSprites:
+		PlayerPalette: generals
+
+china_fortifiedbunker:
+	Inherits: china_bunker
+	Tooltip:
+		Name: actor_china_fortifiedbunker.name
+	Buildable:
+		BuildPaletteOrder: 40
+		Prerequisites: china_barracks, ~disabled, ~china_infantrygeneral
+		Queue: Defence, RADefence
+		BuildDurationModifier: 40
+		Description: actor_china_fortifiedbunker.description
+	Valued:
+		Cost: 700
+	GeneralsHealth:
+		HP: 100000
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 8
+	LaysMinefield@minefield:
+		-RequiresCondition:
+		RequiresCondition: minefield
+	Selectable:
+		Class: china_fortifiedbunker
+	#FreeActor@1:
+	#	Actor: china_chineseminelayer
+	#	SpawnOffset: 1,1
+	#	Facing: 64
+	#	AllowRespawn: True
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+	RenderSprites:
+		PlayerPalette: generals
+
+china_fortifiedbunker_e2:
+	Inherits: china_fortifiedbunker
+	Tooltip:
+		Name: actor_china_fortifiedbunker_e2.name
+	Buildable:
+		Prerequisites: china_barracks, ~china_infantrygeneral, ~botplayer
+	Valued:
+		Cost: 700
+	Cargo:
+		InitialUnits: china_minigunner, china_minigunner, china_minigunner, china_minigunner, china_tankhunter, china_tankhunter, china_tankhunter, china_tankhunter
+	RenderSprites:
+		PlayerPalette: generals
+
+china_tunnelnetwork:
+	Inherits: gla_tunnelnetwork
+	WithSpriteTurret:		# wire-sprite-turret
+	Building:
+		Footprint: xxxx= xxxx= =====
+		Dimensions: 5, 3
+		LocalCenterOffset: -512, -512, 0
+	Buildable:
+		Prerequisites: ~disabled #china_leangbarracks, ~techlevel.low
+		Queue: Defence, RADefence
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_tunnelnetwork
+
+china_leanggattlingcannon:
+	Inherits: china_gattlingcannon
+	Buildable:
+		BuildPaletteOrder: 40
+		Prerequisites: china_leangbarracks, ~disabled, ~leangselected
+		Queue: Defence, RADefence
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_gattlingcannon
+	RevealsShroud:
+		Range: 12288
+	Valued:
+		Cost: 1200
+
+china_leangbunker:
+	Inherits: china_bunker
+	Tooltip:
+		Name: actor_china_leangbunker.name
+	Buildable:
+		BuildPaletteOrder: 40
+		Prerequisites: china_leangbarracks, ~disabled, ~leangselected
+		Queue: Defence, RADefence
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_bunker
+
+china_bunker:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+china_bunker_e1:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+china_bunker_e2:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+china_bunker_e3:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+china_fortifiedbunker:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+china_fortifiedbunker_e2:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+china_gattlingcannon:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+china_leangbunker:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+china_leanggattlingcannon:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+china_tunnelnetwork:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+china_bunker:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+china_bunker_e1:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+china_bunker_e2:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+china_bunker_e3:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+china_fortifiedbunker:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+china_fortifiedbunker_e2:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+china_gattlingcannon:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+china_leangbunker:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+china_leanggattlingcannon:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+china_tunnelnetwork:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+china_bunker:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+
+china_bunker_e1:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+
+china_bunker_e2:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+
+china_bunker_e3:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+
+china_fortifiedbunker:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+
+china_fortifiedbunker_e2:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+
+china_gattlingcannon:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuretinydeath
+		EmptyWeapon: generals_retaildeath_fx_structuretinydeath
+		Type: CenterPosition
+
+china_leangbunker:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+
+china_leanggattlingcannon:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuretinydeath
+		EmptyWeapon: generals_retaildeath_fx_structuretinydeath
+		Type: CenterPosition
+
+china_tunnelnetwork:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+
+china_bunker:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+china_bunker_e1:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+china_bunker_e2:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+china_bunker_e3:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+china_fortifiedbunker:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+china_fortifiedbunker_e2:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+china_gattlingcannon:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+china_leangbunker:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+china_leanggattlingcannon:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+china_tunnelnetwork:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+china_bunker:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+china_bunker_e1:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+china_bunker_e2:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+china_bunker_e3:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+china_fortifiedbunker:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+china_fortifiedbunker_e2:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+china_gattlingcannon:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+china_leangbunker:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+china_leanggattlingcannon:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+china_tunnelnetwork:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+china_bunker:
+	Buildable:
+		BuildDuration: 375
+
+china_bunker_e1:
+	Buildable:
+		BuildDuration: 375
+
+china_bunker_e2:
+	Buildable:
+		BuildDuration: 375
+
+china_bunker_e3:
+	Buildable:
+		BuildDuration: 375
+
+china_fortifiedbunker:
+	Buildable:
+		BuildDuration: 375
+
+china_fortifiedbunker_e2:
+	Buildable:
+		BuildDuration: 375
+		Description: Holds Chinese soldiers who fire from inside. Detects stealth units
+
+china_gattlingcannon:
+	Buildable:
+		BuildDuration: 1875
+
+china_leangbunker:
+	Buildable:
+		BuildDuration: 375
+
+china_leanggattlingcannon:
+	Buildable:
+		BuildDuration: 1875
+
+china_gattlingcannon:   # also: china_leanggattlingcannon
+	Turreted:
+		Offset: 11,-15,0
+		InitialFacing: 675
+		PauseOnCondition: disabled
+	Armament@NORMAL:
+		LocalOffset: 404,-178,455, 404,178,455
+		LocalYaw: 0, 0
+	Armament@AA:
+		LocalOffset: 404,-178,455, 404,178,455
+		LocalYaw: 0, 0
+
+china_bunker:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+
+china_bunker_e1:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+
+china_bunker_e2:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+
+china_bunker_e3:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+
+china_fortifiedbunker:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+
+china_fortifiedbunker_e2:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+
+china_gattlingcannon:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+
+china_leangbunker:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+
+china_leanggattlingcannon:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+
+china_tunnelnetwork:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+
+china_bunker:
+	Buildable:
+		Description: actor_china_bunker.description
+
+china_bunker_e1:
+	Buildable:
+		Description: actor_china_bunker_e1.description
+
+china_bunker_e2:
+	Buildable:
+		Description: actor_china_bunker_e2.description
+
+china_bunker_e3:
+	Buildable:
+		Description: actor_china_bunker_e3.description
+
+china_gattlingcannon:
+	Buildable:
+		Description: actor_china_gattlingcannon.description
+
+china_leanggattlingcannon:
+	Buildable:
+		Description: actor_china_leanggattlingcannon.description
+
+china_bunker:
+	Buildable:
+		Prerequisites: china_barracks, ~genchbunkerprereq
+
+china_fortifiedbunker:
+	Buildable:
+		Prerequisites: china_barracks, ~china_infantrygeneral
+
+china_gattlingcannon:
+	Buildable:
+		Prerequisites: china_barracks, ~chselected
+
+china_leangbunker:
+	Buildable:
+		Prerequisites: china_leangbarracks, ~leangselected
+
+china_leanggattlingcannon:
+	Buildable:
+		Prerequisites: china_leangbarracks, ~leangselected
+
+china_bunker:
+	GeneralsHealth:
+		HP: 120000
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+
+china_bunker_e1:
+	GeneralsHealth:
+		HP: 120000
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+
+china_bunker_e2:
+	GeneralsHealth:
+		HP: 120000
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+
+china_bunker_e3:
+	GeneralsHealth:
+		HP: 120000
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+
+china_fortifiedbunker:
+	GeneralsHealth:
+		HP: 120000
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+
+china_fortifiedbunker_e2:
+	GeneralsHealth:
+		HP: 120000
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+
+china_gattlingcannon:
+	GeneralsHealth:
+		HP: 120000
+	Armor@gen:
+		Type: GenBaseDefenseArmor_Heavy
+
+china_leangbunker:
+	GeneralsHealth:
+		HP: 120000
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+
+china_leanggattlingcannon:
+	GeneralsHealth:
+		HP: 120000
+	Armor@gen:
+		Type: GenBaseDefenseArmor_Heavy
+
+china_tunnelnetwork:
+	GeneralsHealth:
+		HP: 120000
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+
+china_bunker:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+china_bunker_e1:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+china_bunker_e2:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+china_bunker_e3:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+china_fortifiedbunker:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+china_fortifiedbunker_e2:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+china_gattlingcannon:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+china_leangbunker:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+china_leanggattlingcannon:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+china_tunnelnetwork:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+china_bunker:
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+
+china_bunker_e1:
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+
+china_bunker_e2:
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+
+china_bunker_e3:
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+
+china_fortifiedbunker:
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+
+china_fortifiedbunker_e2:
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+
+china_gattlingcannon:
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+
+china_leangbunker:
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+
+china_leanggattlingcannon:
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+
+china_tunnelnetwork:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+
+china_bunker:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+
+china_bunker_e1:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+	ActorLostNotification:
+		Notification: GenZHSilent
+	Building:
+		Dimensions: 3, 3
+		Footprint: xx= xx= ===
+		LocalCenterOffset: -512, -512, 0
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: !disabled
+	FireProjectilesOnDeath@debrisA:
+		Weapons: GenDebris_Large_A
+		Pieces: 24, 24
+		Range: 1432, 3001
+	FireProjectilesOnDeath@debrisB:
+		Weapons: GenDebris_Large_B
+		Pieces: 10, 10
+		Range: 551, 1730
+	FireProjectilesOnDeath@debrisC:
+		Weapons: GenDebris_Large_C
+		Pieces: 5, 5
+		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
+	Turreted:
+		PauseOnCondition: disabled
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHBunkerVoice
+
+china_bunker_e2:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+	ActorLostNotification:
+		Notification: GenZHSilent
+	Building:
+		Dimensions: 3, 3
+		Footprint: xx= xx= ===
+		LocalCenterOffset: -512, -512, 0
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: !disabled
+	FireProjectilesOnDeath@debrisA:
+		Weapons: GenDebris_Large_A
+		Pieces: 24, 24
+		Range: 1432, 3001
+	FireProjectilesOnDeath@debrisB:
+		Weapons: GenDebris_Large_B
+		Pieces: 10, 10
+		Range: 551, 1730
+	FireProjectilesOnDeath@debrisC:
+		Weapons: GenDebris_Large_C
+		Pieces: 5, 5
+		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
+	Turreted:
+		PauseOnCondition: disabled
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHBunkerVoice
+
+china_bunker_e3:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+	ActorLostNotification:
+		Notification: GenZHSilent
+	Building:
+		Dimensions: 3, 3
+		Footprint: xx= xx= ===
+		LocalCenterOffset: -512, -512, 0
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: !disabled
+	FireProjectilesOnDeath@debrisA:
+		Weapons: GenDebris_Large_A
+		Pieces: 24, 24
+		Range: 1432, 3001
+	FireProjectilesOnDeath@debrisB:
+		Weapons: GenDebris_Large_B
+		Pieces: 10, 10
+		Range: 551, 1730
+	FireProjectilesOnDeath@debrisC:
+		Weapons: GenDebris_Large_C
+		Pieces: 5, 5
+		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
+	Turreted:
+		PauseOnCondition: disabled
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHBunkerVoice
+
+china_fortifiedbunker:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+	ActorLostNotification:
+		Notification: GenZHSilent
+	Building:
+		Dimensions: 3, 3
+		Footprint: xx= xx= ===
+		LocalCenterOffset: -512, -512, 0
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: !disabled
+	FireProjectilesOnDeath@debrisA:
+		Weapons: GenDebris_Large_A
+		Pieces: 24, 24
+		Range: 1432, 3001
+	FireProjectilesOnDeath@debrisB:
+		Weapons: GenDebris_Large_B
+		Pieces: 10, 10
+		Range: 551, 1730
+	FireProjectilesOnDeath@debrisC:
+		Weapons: GenDebris_Large_C
+		Pieces: 5, 5
+		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
+	Turreted:
+		PauseOnCondition: disabled
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHBunkerVoice
+
+china_fortifiedbunker_e2:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+	ActorLostNotification:
+		Notification: GenZHSilent
+	Building:
+		Dimensions: 3, 3
+		Footprint: xx= xx= ===
+		LocalCenterOffset: -512, -512, 0
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: !disabled
+	FireProjectilesOnDeath@debrisA:
+		Weapons: GenDebris_Large_A
+		Pieces: 24, 24
+		Range: 1432, 3001
+	FireProjectilesOnDeath@debrisB:
+		Weapons: GenDebris_Large_B
+		Pieces: 10, 10
+		Range: 551, 1730
+	FireProjectilesOnDeath@debrisC:
+		Weapons: GenDebris_Large_C
+		Pieces: 5, 5
+		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	LaysMinefield@minefield:
+		RequiresCondition: minefield
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
+	Turreted:
+		PauseOnCondition: disabled
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHBunkerVoice
+
+china_gattlingcannon:  # stock BaseDefenseArmor
+	Armor@gen:
+		Type: GenBaseDefenseArmor_Heavy
+
+china_leangbunker:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+	ActorLostNotification:
+		Notification: GenZHSilent
+	Building:
+		Dimensions: 3, 3
+		Footprint: xx= xx= ===
+		LocalCenterOffset: -512, -512, 0
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: !disabled
+	FireProjectilesOnDeath@debrisA:
+		Weapons: GenDebris_Large_A
+		Pieces: 24, 24
+		Range: 1432, 3001
+	FireProjectilesOnDeath@debrisB:
+		Weapons: GenDebris_Large_B
+		Pieces: 10, 10
+		Range: 551, 1730
+	FireProjectilesOnDeath@debrisC:
+		Weapons: GenDebris_Large_C
+		Pieces: 5, 5
+		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
+	Turreted:
+		PauseOnCondition: disabled
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHBunkerVoice
+
+china_leanggattlingcannon:  # stock BaseDefenseArmor
+	Armor@gen:
+		Type: GenBaseDefenseArmor_Heavy
+
+china_tunnelnetwork:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+	Armament@PRIMARY:
+		Weapon: gla_tunnelweap_genarm
+	ActorLostNotification:
+		Notification: GenZHSilent
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: (!lowpower) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
+	Turreted:
+		PauseOnCondition: disabled
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_GLTunnelNetworkVoice
+
+china_gattlingcannon:  # ChinaGattlingCannon FactionBuilding.ini 30670
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	GrantCondition@disable:
+		RequiresCondition: ((empdisable || superfreeze || chronobeamed || diskdrain || being-captured) && !invulnerability) || build-incomplete || lowpower
+	DetectCloaked:
+		RequiresCondition: (!disabled) && !lowpower
+	ActorLostNotification:
+		Notification: GenZHSilent
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	FireProjectilesOnDeath@debrisA:
+		Weapons: GenDebris_Large_A
+		Pieces: 24, 24
+		Range: 1432, 3001
+	FireProjectilesOnDeath@debrisB:
+		Weapons: GenDebris_Large_B
+		Pieces: 10, 10
+		Range: 551, 1730
+	FireProjectilesOnDeath@debrisC:
+		Weapons: GenDebris_Large_C
+		Pieces: 5, 5
+		Range: 681, 2126
+	FirepowerMultiplier@china_upgrade_chainguns:
+		RequiresCondition: gunsupgrade
+		Modifier: 125
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+	GrantConditionOnAttack@spinup:
+		Condition: spinup
+		RequiredShotsPerInstance: 2, 4
+		MaximumInstances: 2
+		RevokeDelay: 68
+		RevokeAll: true
+	Inherits@damagefx: ^GeneralsDamageFXTiny
+	ReloadDelayMultiplier@spinup1:
+		RequiresCondition: spinup == 1
+		Modifier: 50
+	ReloadDelayMultiplier@spinup2:
+		RequiresCondition: spinup >= 2
+		Modifier: 34
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+
+china_leanggattlingcannon:  # ChinaGattlingCannon FactionBuilding.ini 30670
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
+	GrantCondition@disable:
+		RequiresCondition: ((empdisable || superfreeze || chronobeamed || diskdrain || being-captured) && !invulnerability) || build-incomplete || lowpower
+	DetectCloaked:
+		RequiresCondition: (!disabled) && !lowpower
+	ActorLostNotification:
+		Notification: GenZHSilent
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	FireProjectilesOnDeath@debrisA:
+		Weapons: GenDebris_Large_A
+		Pieces: 24, 24
+		Range: 1432, 3001
+	FireProjectilesOnDeath@debrisB:
+		Weapons: GenDebris_Large_B
+		Pieces: 10, 10
+		Range: 551, 1730
+	FireProjectilesOnDeath@debrisC:
+		Weapons: GenDebris_Large_C
+		Pieces: 5, 5
+		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXTiny
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
+	Turreted:
+		PauseOnCondition: disabled
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+	Voiced:
+		VoiceSet: Generals_CHGatlingCannonVoice
+
+china_bunker:
+	WithCargoSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+	ActorLostNotification:
+		Notification: GenZHSilent
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	FireProjectilesOnDeath@debrisA:
+		Weapons: GenDebris_Large_A
+		Pieces: 24, 24
+		Range: 1432, 3001
+	FireProjectilesOnDeath@debrisB:
+		Weapons: GenDebris_Large_B
+		Pieces: 10, 10
+		Range: 551, 1730
+	FireProjectilesOnDeath@debrisC:
+		Weapons: GenDebris_Large_C
+		Pieces: 5, 5
+		Range: 681, 2126
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: vdoccoa.aud, vdoccob.aud, vdoccoc.aud, vdoccod.aud
+
+china_bunker:
+	-CaptureNotification:
+
+china_gattlingcannon:
+	-CaptureNotification:
+	-ReloadDelayMultiplier@GattlingSpeed2:

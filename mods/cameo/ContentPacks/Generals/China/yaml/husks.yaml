@@ -1,0 +1,792 @@
+china_infernocannon_husk:
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_china_infernocannon_husk.name
+	TransformOnCapture:
+		IntoActor: china_infernocannon
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_infernocannon
+
+china_overlordtank_husk:
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_china_overlordtank_husk.name
+	TransformOnCapture:
+		IntoActor: china_overlordtank
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_overlordtank
+
+china_dragontank_husk:
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_china_dragontank_husk.name
+	TransformOnCapture:
+		IntoActor: china_dragontank
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_dragontank
+
+china_gattlingtank_husk:
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_china_gattlingtank_husk.name
+	TransformOnCapture:
+		IntoActor: china_gattlingtank
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_gattlingtank
+
+china_supplytruck_husk:
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_china_supplytruck_husk.name
+	TransformOnCapture:
+		IntoActor: china_supplytruck
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_supplytruck
+
+china_troopcrawler_husk:
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_china_troopcrawler_husk.name
+	TransformOnCapture:
+		IntoActor: china_troopcrawler
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_troopcrawler
+
+china_nukecannon_husk:
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_china_nukecannon_husk.name
+	TransformOnCapture:
+		IntoActor: china_nukecannon
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_nukecannon
+
+china_mig_husk:
+	Inherits: ^PlaneHusk
+	-Health:
+	GeneralsHealth:
+		HP: 28000
+	Tooltip:
+		Name: actor_china_mig_husk.name
+	Contrail@1:
+		Offset: -598,-683,0
+	Contrail@2:
+		Offset: -598,683,0
+	Aircraft:
+		TurnSpeed: 4
+		Speed: 223
+	LeavesTrails:
+		Offsets: -853,0,171
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_mig
+
+china_helix_husk:
+	Inherits: ^HelicopterHusk
+	-Health:
+	GeneralsHealth:
+		HP: 14000
+	Tooltip:
+		Name: actor_china_helix_husk.name
+	Aircraft:
+		TurnSpeed: 4
+		Speed: 112
+	WithIdleOverlay:
+		Sequence: rotor
+	LeavesTrails:
+		Offsets: -427,0,0
+		Image: smokey
+		MovingInterval: 3
+		StationaryInterval: 3
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_helix
+	AmbientSound@deathloop:
+		SoundFiles: vhello5a.wav, vhello5b.wav, vhello5c.wav
+	FallsToEarth:
+		Explosion: GeneralsHeliCrash
+	GeneralsConditionSound@spin:
+		Sounds: vcomdi2a.wav
+		PlayAtSpawn: true
+
+china_badger_husk:
+	Inherits: ^PlaneHusk
+	-Health:
+	GeneralsHealth:
+		HP: 28000
+	Aircraft:
+		TurnSpeed: 20
+		Speed: 189
+	LeavesTrails@0:
+		Offsets: -432,560,0
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	LeavesTrails@1:
+		Offsets: -432,-560,0
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+	RenderSprites:
+		Image: china_badger
+	-RevealOnDeath:
+#########################################
+#           CHINA TANK
+#########################################
+
+
+
+
+#########################################
+#           CHINA NUKE
+#########################################
+
+china_dragontank_husk:
+	WithIdleOverlay@Burns:
+		Palette: player
+		IsPlayerPalette: true
+
+china_gattlingtank_husk:
+	WithIdleOverlay@Burns:
+		Palette: player
+		IsPlayerPalette: true
+
+china_infernocannon_husk:
+	WithIdleOverlay@Burns:
+		Palette: player
+		IsPlayerPalette: true
+
+china_nukecannon_husk:
+	WithIdleOverlay@Burns:
+		Palette: player
+		IsPlayerPalette: true
+
+china_overlordtank_husk:
+	WithIdleOverlay@Burns:
+		Palette: player
+		IsPlayerPalette: true
+
+china_supplytruck_husk:
+	WithIdleOverlay@Burns:
+		Palette: player
+		IsPlayerPalette: true
+
+china_troopcrawler_husk:
+	WithIdleOverlay@Burns:
+		Palette: player
+		IsPlayerPalette: true
+
+china_mig_husk:
+	Contrail@1:
+		Offset: -1016,-1161,0
+	Contrail@2:
+		Offset: -1016,1161,0
+
+china_mig_husk:
+	Contrail@1:
+		Offset: -320,-377,52
+	Contrail@2:
+		Offset: -320,376,52
+
+china_battlemastertank_husk:  # stock ChinaVehicleBattleMasterDeadHull, 600 ticks
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_china_battlemastertank_husk.name
+	ChangesHealth:
+		Delay: 30
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_battlemastertank_husk
+	-WithColoredOverlay@IDISABLE:
+
+china_dragontank_husk:  # stock ChinaTankDragonDeadHull, 600 ticks
+	ChangesHealth:
+		Delay: 30
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		Image: china_dragontank_husk
+	-WithColoredOverlay@IDISABLE:
+
+china_ecmtank_husk:  # stock DeadChinaECMTankHulk, 408 ticks
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_china_ecmtank_husk.name
+	ChangesHealth:
+		Delay: 20
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_ecmtank_husk
+	-WithColoredOverlay@IDISABLE:
+
+china_gattlingtank_husk:  # stock DeadChinaGattlingTankHulk, 408 ticks
+	ChangesHealth:
+		Delay: 20
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		Image: china_gattlingtank_husk
+	-WithColoredOverlay@IDISABLE:
+
+china_infernocannon_husk:  # stock InfernoCannonHulk, 288 ticks
+	ChangesHealth:
+		Delay: 14
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		Image: china_infernocannon_husk
+	-WithColoredOverlay@IDISABLE:
+
+china_listeningoutpost_husk:  # stock ChinaVehicleListeningOutpostDeadHull, 288 ticks
+	Inherits: ^LightHusk
+	-Health:
+	GeneralsHealth:
+		HP: 2000
+	Tooltip:
+		Name: actor_china_listeningoutpost_husk.name
+	ChangesHealth:
+		Delay: 14
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_listeningoutpost_husk
+	-WithColoredOverlay@IDISABLE:
+
+china_nukecannon_husk:  # stock ChinaVehicleNukeCannonHulk, 288 ticks
+	ChangesHealth:
+		Delay: 14
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		Image: china_nukecannon_husk
+	-WithColoredOverlay@IDISABLE:
+
+china_overlordtank_husk:  # stock ChinaTankOverlordDeadHull, 600 ticks
+	ChangesHealth:
+		Delay: 30
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		Image: china_overlordtank_husk
+	-WithColoredOverlay@IDISABLE:
+
+china_supplytruck_husk:  # stock DeadChinaSupplyTruckHulk, 288 ticks
+	ChangesHealth:
+		Delay: 14
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		Image: china_supplytruck_husk
+	-WithColoredOverlay@IDISABLE:
+
+china_troopcrawler_husk:  # stock ChinaVehicleTroopCrawlerDeadHull, 288 ticks
+	ChangesHealth:
+		Delay: 14
+	-Capturable:
+	-TransformOnCapture:
+	FireWarheadsOnDeath:
+		Weapon: generals_unitexplodesmall_gendeath0
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+	RenderSprites:
+		Image: china_troopcrawler_husk
+	-WithColoredOverlay@IDISABLE:
+
+china_helixnukebomb_plug:
+	Tooltip:
+		Name: Nuke Bomb
+	Buildable:
+		BuildPaletteOrder: 10
+		Queue: Helix.CHINA, AssaultHelix.CHINA
+		Description: Enables this Helix to drop nuke bombs.
+		Prerequisites: ~china_nukegeneral
+		Icon: nukebombicon
+		ReadyAudio: GenUpgradeHelixNukeBomb
+	Valued:
+		Cost: 800
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_helix
+	Interactable:
+	KillsSelf:
+		RemoveInstead: true
+
+china_leangangrymob:
+	Inherits: gla_angrymob
+	Buildable:
+		BuildPaletteOrder: 30
+		Prerequisites: barracks, ~leangselected
+		Queue: Infantry, RAInfantry
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_angrymob
+
+china_leangcombatcycleterror:
+	Inherits: gla_combatcycle_terror
+	Buildable:
+		BuildPaletteOrder: 21
+		Prerequisites: china_leangweaponsfactory, ~leangselected
+		Queue: Vehicle, RAVehicle
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_combatcycle
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
+	Targetable@KELLBIKE:
+		TargetTypes: CombatBike
+	AttackGarrisoned:
+		PauseOnCondition: (chronobeamed) || disabled
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@gla_upgrade_junkrepair:
+		RequiresCondition: (junkupgrade) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	Turreted:
+		PauseOnCondition: disabled
+	FireWarheadsOnDeath@bomb:
+		Weapon: GLBlast1222_BikeBomb
+		EmptyWeapon: GLBlast1222_BikeBomb
+		RequiresCondition: bomb && !disabled && !gladeathbomb
+		DeathTypes: SuicideDeath, ExplosionDeath, FireDeath, Incendiary, LaserKill, CrushKill
+	FireWarheadsOnDeath@demolition:
+		Weapon: GLBlast1222_DemoBike
+		EmptyWeapon: GLBlast1222_DemoBike
+		RequiresCondition: gladeathbomb && !demo-detonate && bomb && !chronobeamed
+	FireWarheadsOnDeath@demolitionnb:
+		Weapon: GLBlast1222_PlusFire
+		EmptyWeapon: GLBlast1222_PlusFire
+		RequiresCondition: gladeathbomb && !demo-detonate && !bomb && !chronobeamed
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_DemoBike
+		EmptyWeapon: GLBlast1222_DemoBike
+		RequiresCondition: gladeathbomb && demo-detonate && bomb && !chronobeamed
+	FireWarheadsOnDeath@detonatenb:
+		Weapon: GLBlast1222_DetonatePack
+		EmptyWeapon: GLBlast1222_DetonatePack
+		RequiresCondition: gladeathbomb && demo-detonate && !bomb && !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+
+china_leangmig:
+	Inherits: china_mig
+	Buildable:
+		BuildPaletteOrder: 50
+		Prerequisites: china_leangairfield, ~leangselected
+		Queue: Aircraft, RAAircraft
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_mig
+	Rearmable:
+		RearmActors: dummy_dock, td_gdi_helipad, td_nod_helipad, ra1_allies_helipad, ra1_soviets_airfield, ra1_soviets_largesovietairfield, japan_japaneseairfield, ixian_launchpad, ra2_allies_airforcecommandhq, ra2_soviets_airfield, asianalliance_airforcecommand, steelconsortium_consortiumairpad, latinsyndicate_airstation, naxis_airfield, tkm_airpad, ts_gdi_helipad, forgotten_helipad, ts_nod_helipad, cabal_helipad, usa_airfield, china_airfield, china_leangairfield
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
+	AmbientSound@retailloop:
+		Volume: 0.44
+	ActorLostNotification:
+		Notification: GenUnitLost
+
+china_leangoverlordtank:
+	Inherits: china_overlordtank
+	Buildable:
+		BuildPaletteOrder: 60
+		Prerequisites: china_leangweaponsfactory, ~leangselected
+		Queue: Vehicle, RAVehicle
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_overlordtank
+	Targetable@DRIVERKILL:
+		RequiresCondition: !driver-dead && !untargetable
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
+	GrantConditionOnPrerequisite@usa_upgrade_compositearmor:
+		Condition: usa_upgrade_compositearmor
+		Prerequisites: usa_upgrade_compositearmor
+	DamageMultiplier@usa_upgrade_compositearmor:
+		Modifier: 80
+		RequiresCondition: usa_upgrade_compositearmor
+	ChangesHealth:
+		RequiresCondition: !disabled
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: (!disabled && addongattling) && !disabled
+	Production:
+		PauseOnCondition: disabled
+	Turreted:
+		PauseOnCondition: disabled
+	GeneralsTurretMoveLoop@turretloop:
+		Volume: 0.26
+	ActorLostNotification:
+		Notification: GenUnitLost
+
+china_leangpatriot:
+	Inherits: usa_patriotdefensesystem
+	Buildable:
+		BuildPaletteOrder: 42
+		Prerequisites: china_leangbarracks, ~leangselected
+		Queue: Defence, RADefence
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_patriotdefensesystem
+	GrantConditionOnPrerequisite@minefield:
+		Condition: minefield
+		Prerequisites: china_upgrade_landmines
+	LaysMinefield@minefield:
+		Mines: china_mine_minefield
+		RecreationInterval: 1600
+		RequiresCondition: minefield
+		Locations: 0, -1, -1, 0, 1, 0, 0, 1
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	Turreted:
+		PauseOnCondition: disabled
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+	AmbientSound@underconstruction:
+		Volume: 0.82
+	GeneralsLoopEnds@underconstruction:
+		Volume: 0.82
+	ActorLostNotification:
+		Notification: GenZHSilent
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
+
+china_leangranger:
+	Inherits: usa_ranger
+	Buildable:
+		BuildPaletteOrder: 22
+		Prerequisites: barracks, ~leangselected
+		Queue: Infantry, RAInfantry
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_ranger
+	ActorLostNotification:
+		Notification: GenUnitLost
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 219, -69, 281
+
+china_leangraptor:
+	Inherits: usa_raptor
+	Buildable:
+		BuildPaletteOrder: 52
+		Prerequisites: china_leangairfield, ~leangselected
+		Queue: Aircraft, RAAircraft
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_raptor
+	Rearmable:
+		RearmActors: dummy_dock, td_gdi_helipad, td_nod_helipad, ra1_allies_helipad, ra1_soviets_airfield, ra1_soviets_largesovietairfield, japan_japaneseairfield, ixian_launchpad, ra2_allies_airforcecommandhq, ra2_soviets_airfield, asianalliance_airforcecommand, steelconsortium_consortiumairpad, latinsyndicate_airstation, naxis_airfield, tkm_airpad, ts_gdi_helipad, forgotten_helipad, ts_nod_helipad, cabal_helipad, usa_airfield, china_airfield, china_leangairfield
+	GeneralsEjectPilot@vet1:
+		Voice: Eject
+	GeneralsEjectPilot@vet2:
+		Voice: Eject
+	GeneralsEjectPilot@vet3:
+		Voice: Eject
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
+	AmbientSound@retailloop:
+		Volume: 0.51
+	ActorLostNotification:
+		Notification: GenUnitLost
+
+china_leangsentrydrone:
+	Inherits: usa_sentrydrone
+	Buildable:
+		BuildPaletteOrder: 40
+		Prerequisites: china_leangweaponsfactory, ~leangselected
+		Queue: Vehicle, RAVehicle
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_sentrydrone
+	Voiced:
+		VoiceSet: Generals_USASentryDroneVoiceNoCreate
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@EmergencyRepair1:
+		RequiresCondition: (repairlvl1 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair2:
+		RequiresCondition: (repairlvl2 && damaged) && !disabled
+	ChangesHealth@EmergencyRepair3:
+		RequiresCondition: (repairlvl3 && damaged) && !disabled
+	ChangesHealth@HOSPITAL:
+		RequiresCondition: (hospitalheal && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@schvehrepair:
+		RequiresCondition: (schvehrepair && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: !disabled
+	Turreted:
+		PauseOnCondition: disabled
+	ActorLostNotification:
+		Notification: GenUnitLost
+
+china_leangtunnelnetwork:
+	Inherits: gla_tunnelnetwork
+	Buildable:
+		BuildPaletteOrder: 44
+		Prerequisites: china_leangbarracks, ~leangselected
+		Queue: Defence, RADefence
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_tunnelnetwork
+	GrantConditionOnPrerequisite@minefield:
+		Condition: minefield
+		Prerequisites: china_upgrade_landmines
+	LaysMinefield@minefield:
+		Mines: china_mine_minefield
+		RecreationInterval: 1600
+		RequiresCondition: minefield
+		Locations: 0, -1, 1, -1, -1, 0, 2, 0, -1, 1, 2, 1, 0, 2, 1, 2
+	Voiced:
+		VoiceSet: Generals_GLTunnelNetworkVoice
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: (!lowpower) && !disabled
+	Turreted:
+		PauseOnCondition: disabled
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+	FireWarheadsOnDeath@demolition:
+		Weapon: GLBlast1222_Destroyed
+		EmptyWeapon: GLBlast1222_Destroyed
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
+	AmbientSound@underconstruction:
+		Volume: 0.82
+	GeneralsLoopEnds@underconstruction:
+		Volume: 0.82
+	ActorLostNotification:
+		Notification: GenZHSilent
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
+
+china_promotion_leangcashbounty1:
+	Inherits: gla_promotion_cashbounty1
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 20
+		Queue: Promotions
+		Prerequisites: !gla_promotion_cashbounty1, rank3, rank1, ~china_commandcenterleang
+	ProvidesPrerequisite@own:
+	PromotionPalette:
+		Column: 2
+
+china_promotion_leangcashbounty2:
+	Inherits: gla_promotion_cashbounty2
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 23
+		Queue: Promotions
+		Prerequisites: gla_promotion_cashbounty1, !gla_promotion_cashbounty2, rank3, rank1, ~china_commandcenterleang
+	ProvidesPrerequisite@own:
+	PromotionPalette:
+		Column: 2
+
+china_promotion_leangcashbounty3:
+	Inherits: gla_promotion_cashbounty
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 26
+		Queue: Promotions
+		Prerequisites: gla_promotion_cashbounty2, !gla_promotion_cashbounty, rank3, rank1, ~china_commandcenterleang
+	ProvidesPrerequisite@own:
+	Tooltip:
+		Name: Cash Bounty 3
+	PromotionPalette:
+		Column: 2
+
+china_promotion_leangsneakattack:
+	Inherits: china_promotion_sneakattack
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 43
+		Queue: Promotions
+		Prerequisites: !gla_promotion_sneakattack, rank5, rank1, ~china_commandcenterleang
+	ProvidesPrerequisite@own:

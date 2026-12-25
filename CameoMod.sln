@@ -20,6 +20,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenRA.Mods.Cameo.Unified",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenRA.Platforms.Null", "OpenRA.Platforms.Null\OpenRA.Platforms.Null.csproj", "{F7976D12-D74E-4E9C-8EA9-37206213B56E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenRA.Mods.Generals", "OpenRA.Mods.Generals\OpenRA.Mods.Generals.csproj", "{834894EB-E570-4FD4-A7C0-25206C3395D6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OpenRA.Mods.Generals.Test", "OpenRA.Mods.Generals.Test\OpenRA.Mods.Generals.Test.csproj", "{DE3D12FC-3C84-45A5-AB02-192C017024DC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -85,6 +89,18 @@ Global
 		{F7976D12-D74E-4E9C-8EA9-37206213B56E}.Release|Any CPU.Build.0 = Release|Any CPU
 		{F7976D12-D74E-4E9C-8EA9-37206213B56E}.Release-x86|Any CPU.ActiveCfg = Release|Any CPU
 		{F7976D12-D74E-4E9C-8EA9-37206213B56E}.Release-x86|Any CPU.Build.0 = Release|Any CPU
+		{834894EB-E570-4FD4-A7C0-25206C3395D6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{834894EB-E570-4FD4-A7C0-25206C3395D6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{834894EB-E570-4FD4-A7C0-25206C3395D6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{834894EB-E570-4FD4-A7C0-25206C3395D6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{834894EB-E570-4FD4-A7C0-25206C3395D6}.Release-x86|Any CPU.ActiveCfg = Release|Any CPU
+		{834894EB-E570-4FD4-A7C0-25206C3395D6}.Release-x86|Any CPU.Build.0 = Release|Any CPU
+		{DE3D12FC-3C84-45A5-AB02-192C017024DC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DE3D12FC-3C84-45A5-AB02-192C017024DC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DE3D12FC-3C84-45A5-AB02-192C017024DC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DE3D12FC-3C84-45A5-AB02-192C017024DC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DE3D12FC-3C84-45A5-AB02-192C017024DC}.Release-x86|Any CPU.ActiveCfg = Release|Any CPU
+		{DE3D12FC-3C84-45A5-AB02-192C017024DC}.Release-x86|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

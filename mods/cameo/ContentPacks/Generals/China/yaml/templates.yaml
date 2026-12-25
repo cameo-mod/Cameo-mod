@@ -1,0 +1,145 @@
+^HordeBonus:
+	ReloadDelayMultiplier@HordeEffect:
+		RequiresCondition: hordeeffect >= 5
+		Modifier: 67 # was 75; retail HORDE ROF 1.5 = delay x0.6667
+	ExternalCondition@HordeEffect:
+		Condition: hordeeffect
+		TotalCap: 5
+	ProximityExternalCondition@HordeEffect:
+		Range: 4c0
+		Condition: hordeeffect
+	WithDecoration@HordeEffect:
+		Image: china_horde
+		Sequence: idle
+		RequiresCondition: hordeeffect >= 5
+	GrantConditionOnPrerequisite@hordeupgrade:
+		Condition: hordeupgrade
+		Prerequisites: china_upgrade_nationalism
+	ReloadDelayMultiplier@HordeEffectUpgraded:
+		RequiresCondition: hordeeffect >= 5 && hordeupgrade
+		Modifier: 86 # was 75; retail NATIONALISM adds 0.25 (1.75 / 1.5 = delay x0.857)
+	GrantConditionOnPrerequisite@fanaticismupgrade:
+		Condition: fanaticismupgrade
+		Prerequisites: china_upgrade_fanaticism
+	ReloadDelayMultiplier@HordeEffectFanatic:
+		RequiresCondition: hordeeffect >= 5 && hordeupgrade && fanaticismupgrade
+		Modifier: 88 # retail ROF 2.0 / 1.75: delay x0.5 / x0.5714
+
+^AtomicTankUpgrade:
+	GrantConditionOnPrerequisite@china_upgrade_nucleartanks:
+		Condition: china_upgrade_nucleartanks
+		Prerequisites: china_upgrade_nucleartanks
+	GrantConditionOnPrerequisite@china_upgrade_isotopestability:
+		Condition: china_upgrade_isotopestability
+		Prerequisites: china_upgrade_isotopestability
+	SpeedMultiplier@china_upgrade_nucleartanks:
+		RequiresCondition: china_upgrade_nucleartanks
+		Modifier: 125
+	FireWarheadsOnDeath@china_upgrade_nucleartanks:
+		Weapon: china_atomictankexplode
+		EmptyWeapon: china_atomictankexplode
+		RequiresCondition: china_upgrade_nucleartanks && !chronobeamed && !china_upgrade_isotopestability
+	FireWarheadsOnDeath@upatomictank2:
+		Weapon: china_atomictankexplode2
+		EmptyWeapon: china_atomictankexplode2
+		RequiresCondition: china_upgrade_nucleartanks && !chronobeamed && china_upgrade_isotopestability
+
+^ChaingunUpgrade:
+	GrantConditionOnPrerequisite@china_upgrade_chainguns:
+		Condition: gunsupgrade
+		Prerequisites: china_upgrade_chainguns
+	ReloadDelayMultiplier@GattlingSpeed2:
+		RequiresCondition: gunsupgrade
+		Modifier: 50
+
+^MinefieldUpgrade:
+	Inherits@gensound: ^GeneralsDamageBuilding
+	GrantConditionOnPrerequisite@minefield:
+		Condition: minefield
+		Prerequisites: china_upgrade_landmines
+	LaysMinefield@minefield:
+		Mines: china_mine_minefield
+		RecreationInterval: 1600
+		RequiresCondition: minefield
+
+^GeneralsUSAInfantry:
+	Inherits@faerie: ^GeneralsFaerieFire
+	Inherits@training: ^AdvancedTrainingUpgrade
+	GrantConditionOnPrerequisite@usa_upgrade_chemicalsuit:
+		Condition: usa_upgrade_chemicalsuit
+		Prerequisites: usa_upgrade_chemicalsuit
+	Targetable@Immune:
+		TargetTypes: ToxinImmune
+		RequiresCondition: usa_upgrade_chemicalsuit
+	GrantCondition@HAZMAT:
+		RequiresCondition: (biolab && ontiberium) || usa_upgrade_chemicalsuit
+	WithParachute:
+		# parachute palette
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+	ExternalCondition@planparalyzed:
+		Condition: planparalyzed
+	RangeMultiplier@planparalyzed:
+		Modifier: 0
+		RequiresCondition: planparalyzed
+	SpeedMultiplier@planparalyzed:
+		Modifier: 0
+		RequiresCondition: planparalyzed
+
+^MigSpeedUpgrade:
+
+^HeliArmorUpgrade:
+
+^ReactiveArmorUpgrade:
+
+^WeaponGradeUraniumShells:
+	GrantConditionOnPrerequisite@china_upgrade_weaponsgradeuraniumshells:
+		Condition: china_upgrade_weaponsgradeuraniumshells
+		Prerequisites: china_upgrade_weaponsgradeuraniumshells
+	FirepowerMultiplier@china_upgrade_weaponsgradeuraniumshells:
+		RequiresCondition: china_upgrade_weaponsgradeuraniumshells
+		Modifier: 125
+
+^RadiationSuits:
+	Inherits@FireImmune: ^FireImmune
+	GrantConditionOnPrerequisite@china_upgrade_radiationsuits:
+		Condition: china_upgrade_radiationsuits
+		Prerequisites: china_upgrade_radiationsuits
+	Targetable@Immune:
+		TargetTypes: ToxinImmune
+		RequiresCondition: china_upgrade_radiationsuits
+	Targetable@FireImmune:
+		RequiresCondition: china_upgrade_radiationsuits
+	GrantCondition@HAZMAT:
+		RequiresCondition: (biolab && ontiberium) || china_upgrade_radiationsuits
+	DamagedByTintedCells@rad:
+		RequiresCondition: !parachute || !china_upgrade_radiationsuits
+	DamagedByTintedCells@genrad:
+		RequiresCondition: !parachute || !china_upgrade_radiationsuits
+	DamagedByTintedCells@tib:
+		RequiresCondition: !parachute || !china_upgrade_radiationsuits
+
+^FusionReactors:
+	GrantConditionOnPrerequisite@china_upgrade_fusionreactors:
+		Condition: china_upgrade_fusionreactors
+		Prerequisites: china_upgrade_fusionreactors
+	SpeedMultiplier@china_upgrade_fusionreactors:
+		RequiresCondition: china_upgrade_fusionreactors
+		Modifier: 125
+
+^GeneralsChinaSupportPowers:
+	CashHackPower:
+		IncomingSound: scashhac.aud
+	CashHackPower@2:
+		IncomingSound: scashhac.aud
+	CashHackPower@3:
+		IncomingSound: scashhac.aud
+	DetonateWeaponPower@ArtilleryBarrage3:
+		LaunchSound: sartweaa.wav
+	GrantExternalConditionPower@Frenzy:
+		IncomingSound: sfrenzya.wav
+
+^GeneralsChinaSupportPowers:
+	AirstrikePower@carpet:
+		UnitTypes:
+			1: china_jetcarpetbomber

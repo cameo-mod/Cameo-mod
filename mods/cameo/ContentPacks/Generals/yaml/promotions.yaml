@@ -1,0 +1,44 @@
+generals_upemergencyrepair1:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_upemergencyrepair1.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 0
+		Queue: Promotions
+		Description: actor_upemergencyrepair1.description
+		Prerequisites: ~!generals_upemergencyrepair1, canselectrepair, rank1
+	RenderSprites:
+		Image: generals_upemergencyrepair1_icon
+	ProvidesPrerequisite:
+		Prerequisite: generals_upemergencyrepair1
+
+generals_upemergencyrepair2:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_upemergencyrepair2.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 3
+		Queue: Promotions
+		Description: actor_upemergencyrepair2.description
+		Prerequisites: generals_upemergencyrepair1, !generals_upemergencyrepair2, rank3, rank1, ~generals_menu
+	RenderSprites:
+		Image: generals_upemergencyrepair2_icon
+	ProvidesPrerequisite:
+		Prerequisite: generals_upemergencyrepair2
+
+generals_upemergencyrepair3:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_upemergencyrepair3.name
+	Buildable:
+		ForceIconLocation: true
+		BuildPaletteOrder: 6
+		Queue: Promotions
+		Description: actor_upemergencyrepair3.description
+		Prerequisites: generals_upemergencyrepair2, !generals_upemergencyrepair3, rank3, rank1, ~generals_menu
+	RenderSprites:
+		Image: generals_upemergencyrepair3_icon
+	ProvidesPrerequisite:
+		Prerequisite: generals_upemergencyrepair3

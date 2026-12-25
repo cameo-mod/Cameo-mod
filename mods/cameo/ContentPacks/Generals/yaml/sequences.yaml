@@ -1,0 +1,449 @@
+# master-port overlay: text copied from the base mod's sequences/misc.yaml. Do not edit; rebuilt on every port.
+# Generals variant of the shared sprite image.
+generals_seq_explosion:
+	Inherits: explosion
+	citywatersplash:
+		Filename: h2o_exp2.shp
+
+# Generals variant of the shared sprite image.
+zeldarupeeitem:
+	idle:
+		Filename: zeldarupeeitem.shp
+		ZOffset: -511
+
+# Generals variant of the shared sprite image.
+generals_seq_icon:
+	Inherits: icon
+	-usaspydrone:
+	usa_scoutdrone:
+		Filename: usascoutdroneicon.shp
+
+# Generals variant of the shared sprite image.
+generals_upemergencyrepair1_icon:
+	Defaults:
+		Filename: upemergencyrepair1icon.shp
+	icon:
+
+generals_upemergencyrepair2_icon:
+	Defaults:
+		Filename: upemergencyrepair2icon.shp
+	icon:
+
+generals_upemergencyrepair3_icon:
+	Defaults:
+		Filename: upemergencyrepair3icon.shp
+	icon:
+
+china_horde:
+	Defaults:
+		Filename: chhorde.shp
+	idle:
+		Length: *
+
+#
+# GLA
+#
+
+gla_scorpionrocket:
+	Defaults:
+		Filename: scorpionrocket.shp
+	idle:
+		Facings: 32
+		Filename: generals_scorpionrocket.png
+		Length: 1
+		Offset: 0, 0
+		Scale: 1
+		Start: 0
+		UseClassicFacings: False
+
+gla_upsneakattack_icon:
+	icon:
+		Filename: glsneakattackicon.shp
+
+china_harvfull:
+	Defaults:
+		Filename: chharvfull.shp
+	Inherits: china_supplytruck
+
+china_bigatomicweapon:
+	Defaults:
+		Length: *
+		ZOffset: 1023
+	up:
+		Filename: atomicup.shp
+	down:
+		Filename: atomicdn.shp
+
+usa_bomberbomb:
+	Defaults:
+		Filename: usabomberbomb.shp
+	idle:
+		Facings: 4
+
+usa_leaflet:
+	Defaults:
+		Filename: usaleaflet.shp
+	idle:
+
+generals_upusaparadrop1_icon:
+	icon:
+		Filename: usaparadrop1.shp
+
+usa_decontamination:
+	Defaults:
+		Filename: usadecontamination.shp
+	idle:
+		Facings: 1
+		ZOffset: 1023
+		Filename: invisibleitem.shp
+		Length: 1
+		Start: 0
+
+generals_seq_explosion:
+	Defaults:
+		Length: *
+		ZOffset: 2047
+	radbarreldrop:
+		Filename: chradtank_barrels.shp
+		Frames: 0, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2
+		Length: 13
+		Tick: 120
+	susattnk_boom:
+		Filename: susattnk_boom.shp
+		Frames: 0,1,2,3,4,3,2,1,0
+		Length: 9
+	usaenforcerdrone_splash:
+		Filename: usaenforcerdrone_splash.shp
+		Length: 5
+		Tick: 120
+	susalasersplash:
+		Filename: susalasersplash.shp
+		Length: 4
+		Tick: 100
+	susalasersplashup:
+		Filename: susalasersplash_crystal.shp
+		Length: 4
+		Tick: 100
+	usarailgunartillery_splash:
+		Filename: usarailgunartillery_splash.shp
+		Length: 8
+		Tick: 80
+	usalaserdesignatorbase_effect:
+		Filename: usalaserdesignatorbase_effect.shp
+		Offset: 0,-130
+		Length: 15
+		Tick: 90
+	unstableeffect:
+		Filename: invisibleitem.shp
+		Tick: 80
+	rodsfromgod:
+		Filename: usarodsfromgod.shp
+		Start: 1
+		Length: 8
+		Tick: 100
+	susaseismiceffects:
+		Filename: seismiceffect.png
+		Tick: 100
+	susaflashbang:
+		Filename: susaflashbang.png
+	chflachetteshrapnels:
+		Filename: chflachetteshrapnels.png
+		Offset: 0,-130
+		Tick: 100
+	chgrindercannonimpact:
+		Filename: chgrindercannonimpact.png
+		Tick: 110
+	usadecontaminationsplash:
+		Filename: invisibleitem.shp
+		Facings: 1
+		Length: 1
+		Start: 0
+	schnukeexplosion:
+		Filename: generals_nukecannon_blast.png
+		Tick: 100
+	generals_fuelair_ignition:
+		Filename: generals_fuelair_ignition.png
+		Tick: 80
+	generals_nuke_latecloud:
+		Filename: generals_nuke_latecloud.png
+		Tick: 200
+	generals_emp_flare:
+		Filename: generals_emp_flare.png
+		Tick: 112
+
+generals_seq_icon:
+	Defaults:
+	usapopuppatriotsp_icon:
+		Filename: usapopuppatriotsp_icon.shp
+	usarodfromgod:
+		Filename: nukeicnh.tem
+	usahypersonicmissile_icon:
+		Filename: usahypersonicmissile_icon.shp
+	usabradleyparadrop_icon:
+		Filename: usabradleyifvparadrop_icon.shp
+	usaparadrop_icon:
+		Filename: pinficon.shp
+	susacarrierairstrike:
+		Filename: usacarrierairstrike_icon.shp
+	usaucavairstrike:
+		Filename: usaucavairstrike.shp
+	usahalodropicon:
+		Filename: usahalodropicon.shp
+	usab52cruiseicon:
+		Filename: usab52cruise_icon.shp
+	usaamdggrenadeicon:
+		Filename: usaamdggrenade_icon.shp
+	china_neutronbomb_icon:
+		Filename: chneutronbombicon.shp
+	china_napalmstrike_icon:
+		Filename: chnapalmstrikeicon.shp
+	china_neutronclustermines_icon:
+		Filename: chneutronclusterminesicon.shp
+	sglscrapboxdropicon:
+		Filename: sglscrapboxdropicon.shp
+	usaintelligence:
+		Filename: generals_cameo_sscia.png
+	chneutronbombicon:
+		Filename: chneutronbombicon.shp
+	chnapalmstrikeicon:
+		Filename: chnapalmstrikeicon.shp
+	chneutronclusterminesicon:
+		Filename: chneutronclusterminesicon.shp
+	china_dragontank:
+		Filename: chdragonicon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	china_hacker:
+		Filename: chhackericon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	gla_toxintractor:
+		Filename: gltractoricon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	usa_comanche:
+		Filename: usacomancheicon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	usaremotecharge:
+		Filename: usaremotecharge_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	usadetonatecharges:
+		Filename: usadetonatecharges_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	usaknifeattack:
+		Filename: usaknifeattack_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	chinavehiclehack:
+		Filename: chinavehiclehack_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	usaairfcarpet:
+		Filename: usaairfcarpeticon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+	generals_cameo_sacdaisycutter:
+		Filename: generals_cameo_sacdaisycutter.png
+	generals_cameo_sacparatroopers:
+		Filename: generals_cameo_sacparatroopers.png
+	generals_cameo_sacparatroopers2:
+		Filename: generals_cameo_sacparatroopers2.png
+	generals_cameo_sacparatroopers3:
+		Filename: generals_cameo_sacparatroopers3.png
+	generals_cameo_saleaflet:
+		Filename: generals_cameo_saleaflet.png
+	generals_cameo_sascout:
+		Filename: generals_cameo_sascout.png
+	generals_cameo_snfrenzy01:
+		Filename: generals_cameo_snfrenzy01.png
+	generals_cameo_snfrenzy02:
+		Filename: generals_cameo_snfrenzy02.png
+	generals_cameo_snfrenzy03:
+		Filename: generals_cameo_snfrenzy03.png
+	generals_cameo_ssbuildinghack:
+		Filename: generals_cameo_ssbuildinghack.png
+	generals_cameo_sscashhack:
+		Filename: generals_cameo_sscashhack.png
+	generals_cameo_sscontaminate:
+		Filename: generals_cameo_sscontaminate.png
+	generals_cameo_ssemp:
+		Filename: generals_cameo_ssemp.png
+	generals_cameo_ssfirestorm:
+		Filename: generals_cameo_ssfirestorm.png
+	generals_cameo_ssparticlefire:
+		Filename: generals_cameo_ssparticlefire.png
+	generals_cameo_ssrocketattack:
+		Filename: generals_cameo_ssrocketattack.png
+	generals_cameo_ssspysat:
+		Filename: generals_cameo_ssspysat.png
+	generals_cameo_sstankdrop:
+		Filename: generals_cameo_sstankdrop.png
+
+generals_dfx_boom_medium:
+	idle:
+		Filename: tsexplolrg.shp
+		Length: *
+		ZOffset: 1023
+		Scale: 1.6
+
+generals_dfx_boom_small:
+	idle:
+		Filename: tsexplomed.shp
+		Length: *
+		ZOffset: 1023
+		Scale: 1.9
+
+generals_dfx_boom_tiny:
+	idle:
+		Filename: tsexplosml.shp
+		Length: *
+		ZOffset: 1023
+		Scale: 2
+
+generals_dfx_flame_medium:
+	Defaults:
+		IgnoreWorldTint: true
+	1:
+		Filename: fire1.shp
+		Length: *
+		Offset: 0, -3
+		ZOffset: 1023
+		Scale: 1.5
+
+generals_dfx_flame_small:
+	Defaults:
+		IgnoreWorldTint: true
+	1:
+		Filename: fire1.shp
+		Length: *
+		Offset: 0, -3
+		ZOffset: 1023
+		Scale: 1
+
+generals_dfx_flame_tiny:
+	Defaults:
+		IgnoreWorldTint: true
+	1:
+		Filename: fire1.shp
+		Length: *
+		Offset: 0, -3
+		ZOffset: 1023
+		Scale: 0.7
+
+generals_dfx_glow_medium:
+	idle:
+		Filename: smoke_building_fire_glow.png
+		Length: *
+		Tick: 80
+		ZOffset: 1023
+		Scale: 1.15
+
+generals_dfx_glow_small:
+	idle:
+		Filename: smoke_building_fire_glow.png
+		Length: *
+		Tick: 80
+		ZOffset: 1023
+		Scale: 0.85
+
+generals_dfx_glow_tiny:
+	idle:
+		Filename: smoke_building_fire_glow.png
+		Length: *
+		Tick: 80
+		ZOffset: 1023
+		Scale: 0.55
+
+generals_dfx_smoke_medium:
+	idle:
+		Filename: smoke_building.png
+		Length: *
+		Tick: 80
+		ZOffset: 1023
+		Scale: 1.15
+
+generals_dfx_smoke_small:
+	idle:
+		Filename: smoke_building.png
+		Length: *
+		Tick: 80
+		ZOffset: 1023
+		Scale: 0.85
+
+generals_dfx_smoke_tiny:
+	idle:
+		Filename: smoke_building.png
+		Length: *
+		Tick: 80
+		ZOffset: 1023
+		Scale: 0.55
+
+generals_dfx_spark:
+	plus:
+		Filename: sparkle.png
+		Frames: 0, 1, 2, 3, 4
+		Length: 5
+		Tick: 130
+		ZOffset: 1023
+		Scale: 1.5
+	cross:
+		Filename: sparkle.png
+		Frames: 5, 6, 7, 8, 9
+		Length: 5
+		Tick: 130
+		ZOffset: 1023
+		Scale: 1.5
+
+generals_dfx_wave_medium:
+	idle:
+		Filename: ra2_ring1.shp
+		Length: *
+		ZOffset: 1023
+		Scale: 0.6
+
+generals_dfx_wave_small:
+	idle:
+		Filename: tsring.shp
+		Length: *
+		ZOffset: 1023
+		Scale: 2.6
+
+generals_dfx_wave_tiny:
+	idle:
+		Filename: tsring.shp
+		Length: *
+		ZOffset: 1023
+		Scale: 1.5
+
+gentankdrop1icon:
+	icon:
+		Filename: gentankdrop1icon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+
+gentankdrop2icon:
+	icon:
+		Filename: gentankdrop2icon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1
+
+gentankdrop3icon:
+	icon:
+		Filename: gentankdrop3icon_icon.png
+		Length: 1
+		Start: 0
+		Facings: 1

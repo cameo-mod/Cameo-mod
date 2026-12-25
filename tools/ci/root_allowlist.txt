@@ -27,6 +27,8 @@ OpenRA.Mods.Cameo.Dev
 OpenRA.Mods.Cameo.Test
 OpenRA.Mods.Cameo.Unified
 OpenRA.Mods.Fransbot
+OpenRA.Mods.Generals
+OpenRA.Mods.Generals.Test
 OpenRA.Platforms.Null
 README.md
 boot-test.cmd

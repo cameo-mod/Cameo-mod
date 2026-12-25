@@ -1,0 +1,913 @@
+# bots: general pick, add-on queues, superweapon use.
+# skill sets, the rank-1 point, the budget ignore list.
+# the original's team mixes (fault 3c).
+# upgrades bought as the original's scripts buy them.
+# supply buildings placed as the original's scripts expand.
+# stock Hard teams left out (hackers, alert response) and a second builder.
+Player:
+	BaseBuilderBotModuleCA@generic:
+		BuildingFractions:
+			china_airfield: 15
+			china_barracks: 15
+			china_bunker: 10
+			china_bunker_e1: 10
+			china_bunker_e2: 10
+			china_bunker_e3: 10
+			china_commandcenter: 5
+			china_commandcenterleang: 5
+			china_fortifiedbunker: 10
+			china_fortifiedbunker_e2: 10
+			china_gattlingcannon: 10
+			china_internetcenter: 5
+			china_internetcenter_ai: 5
+			china_leangairfield: 15
+			china_leangbarracks: 15
+			china_leangbunker: 10
+			china_leanggattlingcannon: 10
+			china_leangnuclearsilo: 1
+			china_leangspeakertower: 10
+			china_leangweaponsfactory: 15
+			china_nuclearsilo: 1
+			china_particlecannon: 1
+			china_propagandacenter: 5
+			china_scudstorm: 1
+			china_speakertower: 10
+			china_tunnelnetwork: 10
+			china_weaponsfactory: 15
+			gla_barracks: 15
+			gla_blackmarket: 10
+			gla_commandcenter: 5
+			gla_demotrap: 10
+			gla_palace: 5
+			gla_scudstorm: 1
+			gla_stingersite: 10
+			gla_toxinnetwork: 10
+			gla_tunnelnetwork: 10
+			gla_weaponsdealer: 15
+			usa_airfield: 15
+			usa_barracks: 15
+			usa_commandcenter: 5
+			usa_emppatriot: 10
+			usa_firebase: 10
+			usa_firebase_e1: 10
+			usa_firebase_e3: 10
+			usa_lazrpatriotdefensesystem: 10
+			usa_particlecannon: 1
+			usa_patriotdefensesystem: 10
+			usa_strategycenter: 5
+			usa_supplydropzone: 10
+			usa_warfactory: 15
+		BuildingLimits:
+			china_airfield: 1
+			china_barracks: 1
+			china_internetcenter: 1
+			china_internetcenter_ai: 1
+			china_leangairfield: 1
+			china_leangbarracks: 1
+			china_leangnuclearsilo: 1
+			china_leangspeakertower: 4
+			china_leangsupplycenter: 3
+			china_leangweaponsfactory: 2
+			china_nuclearsilo: 1
+			china_particlecannon: 1
+			china_propagandacenter: 1
+			china_scudstorm: 1
+			china_speakertower: 4
+			china_supplycenter: 3
+			china_weaponsfactory: 2
+			gla_barracks: 1
+			gla_blackmarket: 4
+			gla_palace: 1
+			gla_scudstorm: 1
+			gla_supplystash: 3
+			gla_weaponsdealer: 3
+			usa_airfield: 1
+			usa_barracks: 1
+			usa_particlecannon: 1
+			usa_strategycenter: 1
+			usa_supplycenter: 3
+			usa_supplydropzone: 4
+			usa_warfactory: 2
+		BuildingDelays:
+			china_airfield: 3000
+			china_internetcenter: 10500
+			china_internetcenter_ai: 10500
+			china_leangairfield: 3000
+			china_leangnuclearsilo: 22500
+			china_leangspeakertower: 12000
+			china_nuclearsilo: 22500
+			china_particlecannon: 22500
+			china_propagandacenter: 9000
+			china_speakertower: 12000
+			gla_blackmarket: 10500
+			gla_palace: 9000
+			gla_scudstorm: 22500
+			usa_airfield: 3000
+			usa_particlecannon: 22500
+			usa_strategycenter: 9000
+			usa_supplydropzone: 10500
+	UnitBuilderBotModuleCA@generic:
+		UnitsToBuild:
+			china_assaulttroopcrawler: 1
+			china_attackoutpost: 1
+			china_aurora: 1
+			china_avenger: 1
+			china_battlemastertank: 1
+			china_battleship: 1
+			china_blacklotus: 1
+			china_colonelburton: 1
+			china_dragontank: 1
+			china_ecmtank: 1
+			china_emperoroverlord: 1
+			china_gattlingtank: 1
+			china_hacker: 1
+			china_helix: 1
+			china_infernocannon: 1
+			china_jarmenkell: 1
+			china_kingraptor: 1
+			china_leangblacklotus: 1
+			china_leangdragontank: 1
+			china_leanggattlingtank: 1
+			china_leanghacker: 1
+			china_leanghelix: 1
+			china_leangsupplytruck: 10
+			china_leangtankhunter: 1
+			china_listeningoutpost: 1
+			china_mig: 1
+			china_minigunner: 1
+			china_nuclearbattlemaster: 1
+			china_nuclearoverlord: 1
+			china_nukecannon: 1
+			china_overlordtank: 1
+			china_paladintank: 1
+			china_pathfinder: 1
+			china_ranger: 1
+			china_redguard: 1
+			china_rocketbuggy: 1
+			china_supplytruck: 10
+			china_tacticalnukemig: 1
+			china_tankhunter: 1
+			china_tomahawk: 1
+			china_troopcrawler: 1
+			gla_angrymob: 1
+			gla_battlebus: 1
+			gla_battlebus_e1: 1
+			gla_battlebus_e2: 1
+			gla_battlebus_toxin: 1
+			gla_bombtruck: 1
+			gla_combatcycle: 1
+			gla_combatcycle_e3: 1
+			gla_combatcycle_terror: 1
+			gla_combatcycle_toxin: 1
+			gla_demolitionmaraudertank: 1
+			gla_hijacker: 1
+			gla_jarmenkell: 1
+			gla_maraudertank: 1
+			gla_quadcannon: 1
+			gla_radarvan: 1
+			gla_rebel: 1
+			gla_rocketbuggy: 1
+			gla_rpgtrooper: 1
+			gla_saboteur: 1
+			gla_scorpiontank: 1
+			gla_scudlauncher: 1
+			gla_scudlauncher_exp: 1
+			gla_scudlauncher_tox: 1
+			gla_sniperquadcannon: 1
+			gla_technical: 1
+			gla_terrorist: 1
+			gla_toxinrebel: 1
+			gla_toxintractor: 1
+			gla_worker: 10
+			usa_ambulance: 1
+			usa_aurora: 1
+			usa_auroraalpha: 1
+			usa_avenger: 1
+			usa_battleship: 1
+			usa_biohazardtech: 1
+			usa_carrier: 1
+			usa_chinook: 1
+			usa_colonelburton: 1
+			usa_colonelburton_bot: 1
+			usa_comanche: 1
+			usa_crusadertank: 1
+			usa_doctrine_bombardmentbattleplan: 1
+			usa_doctrine_holdthelinebattleplan: 1
+			usa_doctrine_searchanddestroybattleplan: 1
+			usa_humvee: 1
+			usa_humvee_bot1: 1
+			usa_humvee_bot2: 1
+			usa_kingraptor: 1
+			usa_lasercrusader: 1
+			usa_microwavetank: 1
+			usa_missiledefender: 1
+			usa_paladintank: 1
+			usa_pathfinder: 1
+			usa_ranger: 1
+			usa_raptor: 1
+			usa_sentrydrone: 1
+			usa_stealthfighter: 1
+			usa_supportstealthfighter: 1
+			usa_tomahawk: 1
+			china_branchpick_boss: 1
+			usa_battledrone_plug: 1
+			usa_hellfiredrone_plug: 1
+			usa_spydrone_plug: 1
+			usa_controlrods_plug: 1
+			usa_advancedcontrolrods_plug: 1
+			china_overlordgattlingturret_plug: 1
+			china_overlordpropagandatower_plug: 1
+			china_overlordbunker_plug: 1
+			china_helixgattlingturret_plug: 1
+			china_helixbunker_plug: 1
+			china_helixnapalmbomb_plug: 1
+			china_helixpropagandaspeaker_plug: 1
+			gla_demolitionexplosive_plug: 1
+			gla_toxinexplosive_plug: 1
+			china_helixnukebomb_plug: 1
+			china_leangcombatcycleterror: 1
+		UnitDelays:
+			usa_mobileconstructionvehicle: 5000
+			usa_mobileconstructionvehicle_bot: 5000
+			china_mobileconstructionvehicle: 5000
+			china_mobileconstructionvehicle_bot: 5000
+			china_mobileconstructionvehicleboss: 5000
+			china_mobileconstructionvehicleboss_bot: 5000
+			gla_mobileconstructionvehicle: 5000
+			gla_mobileconstructionvehicle_bot: 5000
+	# Generals bots get their own unit builder (fault 3c).
+	GrantConditionOnPrerequisite@generalsbot_usa:
+		Condition: generalsbot
+		Prerequisites: usa_side
+	GrantConditionOnPrerequisite@generalsbot_china:
+		Condition: generalsbot
+		Prerequisites: china_side
+	GrantConditionOnPrerequisite@generalsbot_gla:
+		Condition: generalsbot
+		Prerequisites: gla_side
+# the stock Hard unit mix as UnitsToBuild shares, one GeneralsUnitShares table per general (GeneralsUnitBuilderBotModule reads the one enabled copy; needs step 8d).
+	# buy promotions in the order of the original's AIData.ini skill sets.
+	GeneralsSkillSetBotModule:
+		RequiresCondition: (genericbot) && generalsbot
+		Factions: usa, usaair, usalsr, usasuper, china, chinainf, chinatnk, chinaatom, gla, glatoxin, glademo, glacamo
+		Sides: usa_airforcegeneral, usa_lasergeneral, usa_superweaponsgeneral, usa_normal, china_tankgeneral, china_infantrygeneral, china_nukegeneral, china_normal, gla_demolitiongeneral, gla_stealthgeneral, gla_toxingeneral, gla_normalgeneral
+		Debug: true
+		GeneralPicks: usa_branchpick_general, usa_branchpick_spec, usa_branchpick_air, china_branchpick_general, china_branchpick_nuke, china_branchpick_armor, china_branchpick_infantry, gla_branchpick_general, gla_branchpick_toxin, gla_branchpick_stealth, gla_branchpick_demo, usa_airforcegeneral, usa_lasergeneral, usa_superweaponsgeneral, usa_normal, china_tankgeneral, china_infantrygeneral, china_nukegeneral, china_normal, gla_demolitiongeneral, gla_stealthgeneral, gla_toxingeneral, gla_normalgeneral
+		SkillSets:
+			china_infantrygeneral.1: china_promotion_redguardtraining, china_promotion_infantryparadrop, china_promotion_infantryparadrop2, china_promotion_infantryparadrop3, china_promotion_artillerybarrage1, china_promotion_carpetbombing, china_promotion_empstrike
+			china_infantrygeneral.2: china_promotion_redguardtraining, china_promotion_infantryparadrop, china_promotion_infantryparadrop2, china_promotion_infantryparadrop3, china_promotion_clustermines, china_promotion_carpetbombing, china_promotion_empstrike
+			china_normal.1: china_promotion_nukecannon, china_promotion_artillerytraining, china_promotion_clustermines, china_promotion_artillerybarrage1, china_promotion_artillerybarrage2, china_promotion_artillerybarrage3, china_promotion_empstrike
+			china_normal.2: china_promotion_redguardtraining, china_promotion_nukecannon, china_promotion_artillerybarrage1, china_promotion_artillerybarrage2, china_promotion_artillerybarrage3, china_promotion_carpetbombing, china_promotion_empstrike
+			china_nukegeneral.1: china_promotion_redguardtraining, china_promotion_clustermines, china_promotion_artillerybarrage1, china_promotion_frenzy, china_promotion_frenzy2, china_promotion_frenzy3, china_promotion_empstrike
+			china_nukegeneral.2: china_promotion_redguardtraining, china_promotion_clustermines, china_promotion_artillerybarrage1, china_promotion_artillerybarrage2, china_promotion_artillerybarrage3, china_promotion_carpetbombing, china_promotion_empstrike
+			china_tankgeneral.1: china_promotion_battlemastertraining, china_promotion_tankdrop1, china_promotion_tankdrop2, china_promotion_tankdrop3, china_promotion_frenzy, china_promotion_carpetbombing, china_promotion_empstrike
+			china_tankgeneral.2: china_promotion_battlemastertraining, china_promotion_tankdrop1, china_promotion_tankdrop2, china_promotion_tankdrop3, china_promotion_artillerybarrage1, china_promotion_carpetbombing, china_promotion_empstrike
+			gla_demolitiongeneral.1: gla_promotion_scudlauncher, gla_promotion_cashbounty1, gla_promotion_cashbounty2, gla_promotion_cashbounty, gla_promotion_rebelambush1, gla_promotion_anthraxbomb
+			gla_demolitiongeneral.2: gla_promotion_scudlauncher, gla_promotion_cashbounty1, gla_promotion_cashbounty2, gla_promotion_cashbounty, gla_promotion_rebelambush1, gla_promotion_anthraxbomb
+			gla_normalgeneral.1: gla_promotion_scudlauncher, gla_promotion_cashbounty1, gla_promotion_cashbounty2, gla_promotion_cashbounty, gla_promotion_gpsscrambler, gla_promotion_anthraxbomb
+			gla_normalgeneral.2: gla_promotion_scudlauncher, gla_promotion_cashbounty1, gla_promotion_cashbounty2, gla_promotion_rebelambush1, gla_promotion_anthraxbomb, gla_promotion_gpsscrambler
+			gla_stealthgeneral.1: gla_promotion_gpsscrambler, gla_promotion_cashbounty1, gla_promotion_cashbounty2, gla_promotion_cashbounty, gla_promotion_rebelambush1, gla_promotion_anthraxbomb
+			gla_stealthgeneral.2: gla_promotion_gpsscrambler, gla_promotion_rebelambush1, gla_promotion_cashbounty1, gla_promotion_cashbounty2, gla_promotion_cashbounty, gla_promotion_anthraxbomb
+			gla_toxingeneral.1: gla_promotion_scudlauncher, gla_promotion_cashbounty1, gla_promotion_cashbounty2, gla_promotion_cashbounty, gla_promotion_rebelambush1, gla_promotion_anthraxbomb
+			gla_toxingeneral.2: gla_promotion_scudlauncher, gla_promotion_rebelambush1, gla_promotion_cashbounty1, gla_promotion_cashbounty2, gla_promotion_cashbounty, gla_promotion_anthraxbomb
+			usa_airforcegeneral.1: usa_promotion_a10strike1, usa_promotion_a10strike2, usa_promotion_a10strike3, usa_promotion_spectregunship1, usa_promotion_spectregunship2, usa_promotion_spectregunship3, usa_promotion_fuelairbomb
+			usa_airforcegeneral.2: usa_promotion_spectregunship1, usa_promotion_spectregunship2, usa_promotion_paradrop1, usa_promotion_paradrop2, usa_promotion_paradrop, usa_promotion_spectregunship3, usa_promotion_fuelairbomb
+			usa_lasergeneral.1: usa_promotion_stealthfighter, usa_promotion_pathfinder, usa_promotion_a10strike1, usa_promotion_a10strike2, usa_promotion_a10strike3, usa_promotion_spectregunship, usa_promotion_fuelairbomb
+			usa_lasergeneral.2: usa_promotion_stealthfighter, usa_promotion_pathfinder, usa_promotion_a10strike1, usa_promotion_a10strike2, usa_promotion_a10strike3, usa_promotion_spectregunship, usa_promotion_fuelairbomb
+			usa_normal.1: usa_promotion_paladintank, usa_promotion_stealthfighter, usa_promotion_a10strike1, usa_promotion_a10strike2, usa_promotion_a10strike3, usa_promotion_spectregunship, usa_promotion_fuelairbomb
+			usa_normal.2: usa_promotion_paladintank, usa_promotion_stealthfighter, usa_promotion_pathfinder, usa_promotion_paradrop1, usa_promotion_paradrop2, usa_promotion_paradrop, usa_promotion_fuelairbomb
+			usa_superweaponsgeneral.1: usa_promotion_stealthfighter, usa_promotion_a10strike1, usa_promotion_a10strike2, usa_promotion_spectregunship1, usa_promotion_spectregunship2, usa_promotion_spectregunship3, usa_promotion_fuelairbomb
+			usa_superweaponsgeneral.2: usa_promotion_stealthfighter, usa_promotion_spectregunship1, usa_promotion_spectregunship2, usa_promotion_spectregunship3, usa_promotion_a10strike1, usa_promotion_a10strike2, usa_promotion_fuelairbomb
+		Upgrades:
+			usa_side.01: usa_upgrade_capturebuilding if true
+			usa_lasergeneral.01: usa_upgrade_towmissile if count usa_humvee+usa_humvee_bot1+usa_humvee_bot2 >= 2 & cash >= 1500
+			usa_normal.01: usa_upgrade_towmissile if count usa_humvee+usa_humvee_bot1+usa_humvee_bot2 >= 2 & cash >= 1500
+			usa_superweaponsgeneral.01: usa_upgrade_towmissile if count usa_humvee+usa_humvee_bot1+usa_humvee_bot2 >= 2 & cash >= 1500
+			usa_normal.02: usa_upgrade_supplylines if count usa_strategycenter >= 1
+			usa_lasergeneral.02: usa_upgrade_chemicalsuit if enemyhas gla_side & cash >= 2000 & count usa_strategycenter >= 1 | enemyhas gla_toxingeneral & cash >= 2000 & count usa_strategycenter >= 1
+			usa_normal.03: usa_upgrade_chemicalsuit if enemyhas gla_side & cash >= 2000 & count usa_strategycenter >= 1 | enemyhas gla_toxingeneral & cash >= 2000 & count usa_strategycenter >= 1
+			usa_superweaponsgeneral.02: usa_upgrade_chemicalsuit if enemyhas gla_side & cash >= 2000 & count usa_strategycenter >= 1 | enemyhas gla_toxingeneral & cash >= 2000 & count usa_strategycenter >= 1
+			usa_lasergeneral.03: usa_upgrade_laserguidedmissiles if count usa_raptor >= 3 & cash >= 1500
+			usa_normal.04: usa_upgrade_laserguidedmissiles if count usa_raptor >= 3 & cash >= 1500
+			usa_superweaponsgeneral.03: usa_upgrade_laserguidedmissiles if count usa_raptor >= 3 & cash >= 1500
+			usa_side.02: usa_upgrade_bunkerbusters if count usa_stealthfighter+usa_supportstealthfighter >= 2 & cash >= 1500
+			usa_normal.05: usa_upgrade_motherofallbombs if count usa_strategycenter >= 1 & has usa_promotion_fuelairbomb & cash >= 4000
+			usa_lasergeneral.04: usa_upgrade_compositearmor if count usa_strategycenter >= 1 & cash >= 2000
+			usa_normal.06: usa_upgrade_compositearmor if count usa_strategycenter >= 1 & cash >= 2000
+			usa_superweaponsgeneral.04: usa_upgrade_compositearmor if count usa_strategycenter >= 1 & cash >= 2000
+			usa_normal.07: usa_upgrade_sentrydronegun if count usa_strategycenter >= 1 & cash >= 2000
+			usa_superweaponsgeneral.05: usa_upgrade_sentrydronegun if count usa_strategycenter >= 1 & cash >= 2000
+			usa_side.03: usa_upgrade_advancedtraining if count usa_strategycenter >= 1 & has usa_upgrade_compositearmor & cash >= 2500
+			china_side.01: china_upgrade_capturebuilding if true
+			china_side.02: china_upgrade_landmines if count china_propagandacenter >= 1 & cash > 10000
+			china_side.03: china_upgrade_neutronmines if count china_leangnuclearsilo+china_nuclearsilo >= 1 & cash > 15000
+			china_infantrygeneral.01: china_upgrade_blacknapalm if count china_dragontank+china_leangdragontank >= 4 & cash >= 2000 | count china_mig >= 4 & cash >= 2000
+			china_normal.01: china_upgrade_blacknapalm if count china_dragontank+china_leangdragontank >= 4 & cash >= 2000 | count china_mig >= 4 & cash >= 2000
+			china_nukegeneral.01: china_upgrade_blacknapalm if count china_dragontank+china_leangdragontank >= 4 & cash >= 2000 | count china_mig >= 4 & cash >= 2000
+			china_infantrygeneral.02: china_upgrade_migarmor if count china_mig >= 4 & cash >= 1000
+			china_normal.02: china_upgrade_migarmor if count china_mig >= 4 & cash >= 1000
+			china_nukegeneral.02: china_upgrade_migarmor if count china_mig >= 4 & cash >= 1000
+			china_normal.03: china_upgrade_chainguns if count china_gattlingtank+china_leanggattlingtank >= 8 & cash >= 1500 | count china_gattlingcannon+china_leanggattlingcannon >= 2 & cash >= 1500
+			china_nukegeneral.03: china_upgrade_chainguns if count china_gattlingtank+china_leanggattlingtank >= 8 & cash >= 1500 | count china_gattlingcannon+china_leanggattlingcannon >= 2 & cash >= 1500
+			china_tankgeneral.01: china_upgrade_chainguns if count china_gattlingtank+china_leanggattlingtank >= 8 & cash >= 1500 | count china_gattlingcannon+china_leanggattlingcannon >= 2 & cash >= 1500
+			china_normal.04: china_upgrade_uraniumshells if count china_emperoroverlord+china_nuclearoverlord+china_overlordtank >= 2 & cash >= 2000
+			china_nukegeneral.04: china_upgrade_uraniumshells if count china_emperoroverlord+china_nuclearoverlord+china_overlordtank >= 2 & cash >= 2000
+			china_normal.05: china_upgrade_nucleartanks if count china_emperoroverlord+china_nuclearoverlord+china_overlordtank >= 2 & count china_leangnuclearsilo+china_nuclearsilo >= 1 & cash >= 2000
+			china_nukegeneral.05: china_upgrade_nucleartanks if count china_emperoroverlord+china_nuclearoverlord+china_overlordtank >= 2 & count china_leangnuclearsilo+china_nuclearsilo >= 1 & cash >= 2000
+			china_side.04: china_upgrade_nationalism if count china_propagandacenter >= 1 & cash >= 2000
+			china_side.05: china_upgrade_subliminalmessaging if count china_leangspeakertower+china_speakertower >= 1 & cash >= 2000
+			china_normal.06: china_upgrade_neutronshells if count china_nukecannon >= 2 & cash >= 2000
+			china_side.06: china_upgrade_radar if cash >= 500
+			gla_side.01: gla_upgrade_capturebuilding if true
+			gla_normalgeneral.01: gla_upgrade_scorpionrocket if count gla_scorpiontank >= 1 & cash >= 1000
+			gla_side.02: gla_upgrade_workershoes if cash > 1100 & count gla_blackmarket >= 1
+			gla_normalgeneral.02: gla_upgrade_toxinshells if count gla_palace >= 1 & cash >= 1000
+			gla_stealthgeneral.01: gla_upgrade_toxinshells if count gla_palace >= 1 & cash >= 1000
+			gla_toxingeneral.01: gla_upgrade_toxinshells if count gla_palace >= 1 & cash >= 1000
+			gla_normalgeneral.03: gla_upgrade_anthraxbeta if count gla_palace >= 1 & cash >= 3000
+			gla_stealthgeneral.02: gla_upgrade_anthraxbeta if count gla_palace >= 1 & cash >= 3000
+			gla_normalgeneral.04: gla_upgrade_camouflage if count gla_palace >= 1 & cash >= 3000
+			gla_stealthgeneral.03: gla_upgrade_camouflage if count gla_palace >= 1 & cash >= 3000
+			gla_toxingeneral.02: gla_upgrade_camouflage if count gla_palace >= 1 & cash >= 3000
+			gla_normalgeneral.05: gla_upgrade_camonetting if cash >= 5000
+			gla_side.03: gla_upgrade_buggyammo if count gla_blackmarket >= 1 & cash >= 5000
+			gla_side.04: gla_upgrade_junkrepair if count gla_blackmarket >= 1 & cash >= 5000
+			gla_side.05: gla_upgrade_armorpiercingrockets if count gla_blackmarket >= 1 & cash >= 3000
+			gla_side.06: gla_upgrade_armorpiercingbullets if count gla_blackmarket >= 1 & cash >= 3000
+			gla_side.07: gla_upgrade_armthemob if count gla_angrymob >= 1 & cash >= 1000
+			gla_side.08: gla_upgrade_fortifiedstructure if count gla_palace >= 1 & cash >= 2000
+			usa_airforcegeneral.01: usa_upgrade_countermeasures if count usa_airfield >= 2 & cash >= 1500
+			usa_airforcegeneral.02: usa_upgrade_supplylines if count usa_strategycenter >= 1 & cash >= 2000
+			usa_lasergeneral.05: usa_upgrade_supplylines if count usa_strategycenter >= 1 & cash >= 2000
+			usa_superweaponsgeneral.06: usa_upgrade_supplylines if count usa_strategycenter >= 1 & cash >= 2000
+			usa_airforcegeneral.03: usa_upgrade_laserguidedmissiles if count usa_kingraptor+usa_raptor >= 3 & cash >= 1500
+			usa_airforcegeneral.04: usa_upgrade_motherofallbombs if has usa_promotion_fuelairbomb & count usa_strategycenter >= 1 & cash >= 4000
+			usa_lasergeneral.06: usa_upgrade_motherofallbombs if has usa_promotion_fuelairbomb & count usa_strategycenter >= 1 & cash >= 4000
+			usa_superweaponsgeneral.07: usa_upgrade_motherofallbombs if has usa_promotion_fuelairbomb & count usa_strategycenter >= 1 & cash >= 4000
+			usa_airforcegeneral.05: usa_upgrade_stealthcomanche if count usa_airfield >= 1 & cash >= 2500
+			usa_lasergeneral.07: usa_upgrade_sentrydronegun if count usa_sentrydrone >= 3 & cash >= 2000
+			china_tankgeneral.02: china_upgrade_blacknapalm if count china_dragontank+china_leangdragontank >= 4 & cash >= 2000
+			china_tankgeneral.03: china_upgrade_autoloader if count china_propagandacenter >= 1
+			china_tankgeneral.04: china_upgrade_nucleartanks if count china_leangnuclearsilo+china_nuclearsilo >= 1 & cash >= 2000
+			china_tankgeneral.05: china_upgrade_uraniumshells if count china_leangnuclearsilo+china_nuclearsilo >= 1 & cash > 2000
+			china_nukegeneral.06: china_upgrade_tacticalnukemig if count china_leangnuclearsilo+china_nuclearsilo >= 1 & cash >= 2000
+			china_nukegeneral.07: china_upgrade_isotopestability if count china_propagandacenter >= 1 & cash >= 2000
+			china_infantrygeneral.03: china_upgrade_neutronshells if count china_propagandacenter >= 1 & count china_nukecannon >= 2 & cash >= 2000
+			china_nukegeneral.08: china_upgrade_neutronshells if count china_propagandacenter >= 1 & count china_nukecannon >= 2 & cash >= 2000
+			china_infantrygeneral.04: china_upgrade_chainguns if count china_gattlingcannon+china_leanggattlingcannon >= 2 & cash >= 1500
+			gla_demolitiongeneral.01: gla_upgrade_scorpionrocket if count gla_scorpiontank >= 3 & cash >= 1000
+			gla_stealthgeneral.04: gla_upgrade_scorpionrocket if count gla_scorpiontank >= 3 & cash >= 1000
+			gla_toxingeneral.03: gla_upgrade_scorpionrocket if count gla_scorpiontank >= 3 & cash >= 1000
+			gla_demolitiongeneral.02: gla_upgrade_boobytraps if count gla_rebel+gla_toxinrebel >= 2 & cash >= 1000
+			gla_demolitiongeneral.03: gla_upgrade_demolition if count gla_palace >= 1 & cash > 1000
+			gla_toxingeneral.04: gla_upgrade_anthraxgamma if count gla_palace >= 1 & cash >= 3000
+			gla_toxingeneral.05: gla_upgrade_camonetting if count gla_palace >= 1 & cash >= 6000
+			gla_stealthgeneral.05: gla_upgrade_camonetting if cash > 3000
+			gla_side.w1a: gla_worker x4 if cash >= 1000 & count gla_worker < 2
+			gla_side.w2a: gla_worker x4 if cash >= 20000
+			gla_side.w3a: gla_worker x4 if cash >= 40000
+			usa_side.d1: usa_mobileconstructionvehicle_bot if cash >= 3000 & count usa_commandcenter+usa_mobileconstructionvehicle+usa_mobileconstructionvehicle_bot < 2
+			usa_side.d2: usa_mobileconstructionvehicle_bot if cash >= 20000
+			usa_side.d3: usa_mobileconstructionvehicle_bot if cash >= 40000
+			china_side.d1: china_mobileconstructionvehicle_bot if cash >= 3000 & count china_commandcenter+china_commandcenterleang+china_mobileconstructionvehicle+china_mobileconstructionvehicleboss+china_mobileconstructionvehicle_bot < 2
+			china_side.d2: china_mobileconstructionvehicle_bot if cash >= 20000
+			china_side.d3: china_mobileconstructionvehicle_bot if cash >= 40000
+			gla_side.d1: gla_mobileconstructionvehicle_bot if cash >= 3000 & count gla_commandcenter+gla_mobileconstructionvehicle+gla_mobileconstructionvehicle_bot < 2
+			gla_side.d2: gla_mobileconstructionvehicle_bot if cash >= 20000
+			gla_side.d3: gla_mobileconstructionvehicle_bot if cash >= 40000
+		SupplyLineTypes: usa_supplycenter, china_supplycenter, china_leangsupplycenter, gla_supplystash, usa_supplydropzone, china_internetcenter, china_internetcenter_ai, gla_blackmarket
+		EnemySupplyLineTypes: usa_supplycenter, china_supplycenter, china_leangsupplycenter, gla_supplystash, usa_supplydropzone, china_internetcenter, china_internetcenter_ai, gla_blackmarket, td_gdi_tiberiumrefinery, td_nod_tiberiumrefinery, ra1_allies_alliedorerefinery, ra1_soviets_orerefinery, japan_japaneseorerefinery, ra2_soviets_orerefinery, ra2_allies_alliedorerefinery, yuri_slaveminer_deployed, ts_gdi_tiberiumrefinery, ts_nod_tiberiumrefinery, forgotten_refinery, cabal_refinery, terran_refinery, protoss_assimilator, zerg_extractor, refinery, ixian_refineryixian, ordos_refineryordos, wc2_humans_elvenlumbermill, wc2_orcs_trolllumbermill, wc2_humans_townhall, wc2_orcs_greathall, asianalliance_asianorerefinery, steelconsortium_consortiumrefinery, latinsyndicate_recyclingrefinery, naxis_orerefinery, schwarzermond_orerefinery, futuretech_refinery, tkm_orerefinery
+		ExpandSupplyTypes: usa_supplycenter, china_supplycenter, china_leangsupplycenter, gla_supplystash
+		ExpandDefenseTypes: usa_emppatriot, usa_patriotdefensesystem, usa_lazrpatriotdefensesystem, china_gattlingcannon, china_leanggattlingcannon, gla_stingersite
+		BaseCenterTypes: usa_commandcenter, china_commandcenter, china_commandcenterleang, gla_commandcenter
+		TechCenterTypes: usa_strategycenter, china_propagandacenter, gla_palace
+		SuperweaponTypes: usa_particlecannon, china_nuclearsilo, china_leangnuclearsilo, china_particlecannon, china_scudstorm, gla_scudstorm
+		ExpandCash:
+			usa: 4000
+			china: 4000
+			gla: 3500
+		ExpandFirstCheck:
+			gla: 450,3600
+		ExpandCheckTimerB:
+			usa: 450,450
+			china: 600,600
+			gla: 600,600
+		ExpandCheckTimerC:
+			china: 450,450
+			gla: 450,450
+		ExpandAfterTimerB:
+			usa: 4500,4500
+			china: 4500,4500
+			gla: 1350,2700
+		ExpandAfterTimerC:
+			china: 7200,7200
+			gla: 7200,7200
+		FirstSupplyIf:
+			usa: count usa_coldfusionreactor >= 1
+			china: count china_nuclearreactor+china_coldfusionreactor >= 1
+			gla: count gla_worker >= 2
+		FirstSupplyMinimum: 10000
+		DefenseWait: 9000
+		ExpandCheckDelay: 210
+		MinSupplies: 25000
+		MinSuppliesFloor: 100
+		SupplyCloseCells: 7
+		SafeCells: 8
+		Keep:
+			china_normal.k1: china_hacker 12 if count china_propagandacenter >= 1
+			china_tankgeneral.k1: china_hacker 12 if count china_propagandacenter >= 1
+			china_nukegeneral.k1: china_hacker 12 if count china_propagandacenter >= 1
+			gla_normalgeneral.k1: gla_toxintractor 2 if enemyinfantry 23 >= 1
+			gla_normalgeneral.k2: gla_rebel+gla_toxinrebel 2 if enemyinfantry 23 >= 1
+			gla_demolitiongeneral.k1: gla_toxintractor 2 if enemyinfantry 23 >= 1
+			gla_demolitiongeneral.k2: gla_rebel+gla_toxinrebel 2 if enemyinfantry 23 >= 1
+			gla_stealthgeneral.k1: gla_toxintractor 2 if enemyinfantry 23 >= 1
+			gla_stealthgeneral.k2: gla_rebel+gla_toxinrebel 2 if enemyinfantry 23 >= 1
+			gla_toxingeneral.k1: gla_toxintractor 2 if enemyinfantry 23 >= 1
+			gla_toxingeneral.k2: gla_rebel+gla_toxinrebel 2 if enemyinfantry 23 >= 1
+			china_tankgeneral.k2: china_redguard 4 if enemyinfantry 23 >= 1
+	SupportPowerBotASModule@generals:
+		RequiresCondition: genericbot && generalsbot
+		Decisions:
+			spyplane:
+				OrderName: SovietSpyPlane
+				MinimumAttractiveness: 1111
+				Consideration@1:
+					Against: Enemy
+					Types: Infantry, Vehicle, Defense
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 10000
+				Consideration@2:
+					Against: Enemy
+					Types: Infantry, Vehicle, Defense
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 11111
+				Consideration@3:
+					Against: Ally
+					Types: Ground, Air
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 12345
+			NukePower:
+				OrderName: NukePowerInfoOrder
+				MinimumAttractiveness: 3000
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 3
+					TargetMetric: Value
+					CheckRadius: 8000
+				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: 0
+					TargetMetric: Value
+					CheckRadius: 10000
+			GLAAmbush:
+				OrderName: GLAmbush
+				MinimumAttractiveness: 1
+				Consideration@1:
+					Against: Enemy
+					Types: Ground
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 5c0
+			GLASneak:
+				OrderName: GLSneakAttack
+				MinimumAttractiveness: 1
+				Consideration@1:
+					Against: Enemy
+					Types: Ground
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 5c0
+			GLAAnthraxBomb:
+				OrderName: GLAAnthraxBomb
+				MinimumAttractiveness: 1
+				Consideration@1:
+					Against: Enemy
+					Types: Infantry
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 5c0
+			GLAScudStorm:
+				OrderName: GLAScudStorm
+				MinimumAttractiveness: 3000
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 3
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: 0
+					TargetMetric: Value
+					CheckRadius: 7c0
+			CHArtilleryBarrage:
+				OrderName: CHArtilleryBarrage
+				MinimumAttractiveness: 3000
+				Consideration@1:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 5c0
+				Consideration@2:
+					Against: Ally
+					Types: Air, Ground, Water
+					Attractiveness: -10
+					TargetMetric: Value
+					CheckRadius: 7c0
+			EmergencyRepair:
+				OrderName: EmergencyRepair
+				MinimumAttractiveness: 3000
+				FineScanRadius: 2
+				Consideration@1:
+					Against: Ally
+					Types: Repair
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 2c0
+			FrenzyPower:
+				OrderName: FrenzyPower
+				MinimumAttractiveness: 3000
+				FineScanRadius: 2
+				Consideration@1:
+					Against: Ally
+					Types: Vehicle, Tank
+					Attractiveness: 3
+					TargetMetric: Value
+					CheckRadius: 2c0
+			CHCarpetBombing:
+				OrderName: CHCarpetBombing
+				MinimumAttractiveness: 2000
+				Consideration@1:
+					Against: Enemy
+					Types: Infantry, Vehicle, Defense
+					Attractiveness: 3
+					TargetMetric: Value
+					CheckRadius: 3c0
+				Consideration@2:
+					Against: Ally
+					Types: Ground, Water
+					Attractiveness: -20
+					TargetMetric: Value
+					CheckRadius: 2c0
+				Consideration@3:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 2c0
+			CHEMP:
+				OrderName: CH_EMP_Bomb
+				MinimumAttractiveness: 2000
+				Consideration@1:
+					Against: Enemy
+					Types: Vehicle, Defence
+					Attractiveness: 3
+					TargetMetric: Value
+					CheckRadius: 2c0
+				Consideration@2:
+					Against: Ally
+					Types: Ground, Water
+					Attractiveness: -20
+					TargetMetric: Value
+					CheckRadius: 2c0
+			CHClusterBomb:
+				OrderName: CHClusterBomb
+				MinimumAttractiveness: 3000
+				Consideration@1:
+					Against: Enemy
+					Types: Vehicle, Infantry
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 2c0
+				Consideration@2:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 3
+					TargetMetric: Value
+					CheckRadius: 2c0
+			TankDrop:
+				OrderName: TankDrop
+				MinimumAttractiveness: 1
+				Consideration@1:
+					Against: Enemy
+					Types: Ground
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 5c0
+			MinigunnerDrop:
+				OrderName: MinigunnerDrop
+				MinimumAttractiveness: 1
+				Consideration@1:
+					Against: Enemy
+					Types: Ground
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 5c0
+			spydrone:
+				OrderName: SpydronePower
+				MinimumAttractiveness: 1
+				Consideration@1:
+					Against: Enemy
+					Types: Ground
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 5c0
+			USAParatroopers:
+				OrderName: USAParatroopers
+				MinimumAttractiveness: 1
+				Consideration@1:
+					Against: Enemy
+					Types: Ground
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 5c0
+			AirstrikePowerSpectre:
+				OrderName: AirstrikePowerSpectre
+				MinimumAttractiveness: 2000
+				Consideration@1:
+					Against: Enemy
+					Types: Vehicle, Defence
+					Attractiveness: 3
+					TargetMetric: Value
+					CheckRadius: 2c0
+				Consideration@3:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 2c0
+			USAA101:
+				OrderName: USAA101
+				MinimumAttractiveness: 2000
+				Consideration@1:
+					Against: Enemy
+					Types: Vehicle, Defence
+					Attractiveness: 3
+					TargetMetric: Value
+					CheckRadius: 2c0
+				Consideration@3:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 2c0
+			USAA102:
+				OrderName: USAA102
+				MinimumAttractiveness: 2000
+				Consideration@1:
+					Against: Enemy
+					Types: Vehicle, Defence
+					Attractiveness: 3
+					TargetMetric: Value
+					CheckRadius: 2c0
+				Consideration@3:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 2c0
+			USAA103:
+				OrderName: USAA103
+				MinimumAttractiveness: 2000
+				Consideration@1:
+					Against: Enemy
+					Types: Vehicle, Defence
+					Attractiveness: 3
+					TargetMetric: Value
+					CheckRadius: 2c0
+				Consideration@3:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 2c0
+			USAFuelBomb:
+				OrderName: USAFuelBomb
+				MinimumAttractiveness: 2000
+				Consideration@1:
+					Against: Enemy
+					Types: Vehicle, Defence
+					Attractiveness: 3
+					TargetMetric: Value
+					CheckRadius: 2c0
+				Consideration@2:
+					Against: Ally
+					Types: Ground, Water
+					Attractiveness: -20
+					TargetMetric: Value
+					CheckRadius: 2c0
+				Consideration@3:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 2c0
+			USALeaflet:
+				OrderName: USALeaflet
+				MinimumAttractiveness: 2000
+				Consideration@1:
+					Against: Enemy
+					Types: Infantry, Vehicle
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 2c0
+				Consideration@2:
+					Against: Ally
+					Types: Ground, Water
+					Attractiveness: -20
+					TargetMetric: Value
+					CheckRadius: 2c0
+			USAParticleCannon:
+				OrderName: ParticleCannon
+				MinimumAttractiveness: 2000
+				Consideration@1:
+					Against: Enemy
+					Types: Air, Tank, Vehicle, Infantry, Water
+					Attractiveness: 2
+					TargetMetric: Value
+					CheckRadius: 2c0
+				Consideration@2:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 2c0
+				Consideration@3:
+					Against: Ally
+					Types: Ground, Water
+					Attractiveness: 0
+					TargetMetric: Value
+					CheckRadius: 3c0
+			GLAmbushToxin:
+				OrderName: GLAmbushToxin
+				MinimumAttractiveness: 1
+				Consideration@1:
+					Against: Enemy
+					Types: Ground
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 5c0
+			GenTankDrop1:
+				OrderName: GenTankDrop1
+				MinimumAttractiveness: 1
+				Consideration@1:
+					Against: Enemy
+					Types: Ground
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 5c0
+			GenTankDrop2:
+				OrderName: GenTankDrop2
+				MinimumAttractiveness: 1
+				Consideration@1:
+					Against: Enemy
+					Types: Ground
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 5c0
+			GenTankDrop3:
+				OrderName: GenTankDrop3
+				MinimumAttractiveness: 1
+				Consideration@1:
+					Against: Enemy
+					Types: Ground
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 5c0
+			GPSScrambler:
+				OrderName: GPSScrambler
+				MinimumAttractiveness: 2000
+				FineScanRadius: 3
+				Consideration@1:
+					Against: Ally
+					Types: Ground
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 4c0
+			USAMotherBomb:
+				OrderName: USAMotherBomb
+				MinimumAttractiveness: 3000
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 3
+					TargetMetric: Value
+					CheckRadius: 3c0
+				Consideration@2:
+					Against: Enemy
+					Types: Vehicle, Defence
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 3c0
+				Consideration@3:
+					Against: Ally
+					Types: Ground, Water
+					Attractiveness: -20
+					TargetMetric: Value
+					CheckRadius: 3c0
+			cashhack:
+				OrderName: cashhack
+				MinimumAttractiveness: 1000
+				FineScanRadius: 2
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 2c0
+			satellitehack1:
+				OrderName: satellitehack1
+				MinimumAttractiveness: 1
+				Consideration@1:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 5c0
+			AirstrikePowerSpectreL1:
+				OrderName: AirstrikePowerSpectreL1
+				MinimumAttractiveness: 2000
+				Consideration@1:
+					Against: Enemy
+					Types: Vehicle, Defence
+					Attractiveness: 3
+					TargetMetric: Value
+					CheckRadius: 2c0
+				Consideration@3:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 2c0
+			AirstrikePowerSpectreL2:
+				OrderName: AirstrikePowerSpectreL2
+				MinimumAttractiveness: 2000
+				Consideration@1:
+					Against: Enemy
+					Types: Vehicle, Defence
+					Attractiveness: 3
+					TargetMetric: Value
+					CheckRadius: 2c0
+				Consideration@3:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 2c0
+			AirstrikePowerSpectreL3:
+				OrderName: AirstrikePowerSpectreL3
+				MinimumAttractiveness: 2000
+				Consideration@1:
+					Against: Enemy
+					Types: Vehicle, Defence
+					Attractiveness: 3
+					TargetMetric: Value
+					CheckRadius: 2c0
+				Consideration@3:
+					Against: Enemy
+					Types: Structure
+					Attractiveness: 1
+					TargetMetric: Value
+					CheckRadius: 2c0
+			MinigunnerDrop1:
+				OrderName: MinigunnerDrop1
+				MinimumAttractiveness: 1
+				Consideration@1:
+					Against: Enemy
+					Types: Ground
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 5c0
+			MinigunnerDrop2:
+				OrderName: MinigunnerDrop2
+				MinimumAttractiveness: 1
+				Consideration@1:
+					Against: Enemy
+					Types: Ground
+					Attractiveness: 1
+					TargetMetric: None
+					CheckRadius: 5c0
+	McvExpansionManagerBotModule@generals:
+		RequiresCondition: (genericbot || classicbot) && generalsbot
+		SkipUnreachableDeployCellsCondition: genericbot
+		McvTypes: usa_mobileconstructionvehicle, usa_mobileconstructionvehicle_bot, china_mobileconstructionvehicle, china_mobileconstructionvehicle_bot, china_mobileconstructionvehicleboss, china_mobileconstructionvehicleboss_bot, gla_mobileconstructionvehicle, gla_mobileconstructionvehicle_bot
+		ConstructionMcvTypes: usa_mobileconstructionvehicle, usa_mobileconstructionvehicle_bot, china_mobileconstructionvehicle, china_mobileconstructionvehicle_bot, china_mobileconstructionvehicleboss, china_mobileconstructionvehicleboss_bot, gla_mobileconstructionvehicle, gla_mobileconstructionvehicle_bot
+		ConstructionYardTypes: usa_commandcenter, china_commandcenter, china_commandcenterleang, gla_commandcenter
+		McvFactoryTypes: gla_commandcenter, china_commandcenter, usa_commandcenter
+		MinimumConstructionYardCount: 1
+		AdditionalConstructionYardCount: 1
+		BuildAdditionalMCVCashAmount: 4000
+		MoveConyardTick: 0
+		RelocateConyardsForExpansion: false
+		MinimumConyardRelocationDistance: 10
+
+World:
+	# the original's Hard attack waves plus counter teams, per general (SkirmishScripts.scb).

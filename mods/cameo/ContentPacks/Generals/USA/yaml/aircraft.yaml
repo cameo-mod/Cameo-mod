@@ -1,0 +1,3476 @@
+usa_cargoplane:
+	Inherits: ^GeneralsCopy_ra1_badger  # was ra1_badger
+	-Health:
+	GeneralsHealth:
+		HP: 150000
+	Tooltip:
+		Name: actor_usa_cargoplane.name
+	SpawnActorOnDeath:
+		Actor: usa_cargoplane_husk
+	RenderSprites:
+		Image: usa_cargoplane
+
+usa_cargoplane_carpet:
+	Inherits: usa_cargoplane
+	AttackBomber:
+		PauseOnCondition: !ammo
+		FacingTolerance: 8
+	Armament:
+		Weapon: GeneralsCarpetBombUSA1223
+		LocalOffset: 300,300,340, 300,-300,340, -300,900,340, -300,-400,340, 300,0,340, -300,0,340
+		RequiresCondition: !china_nukegeneral
+	Armament@nuclear:
+		Weapon: usa_gecarpetnuke
+		LocalOffset: 300,300,340, 300,-300,340, -300,900,340, -300,-400,340, 300,0,340, -300,0,340
+		RequiresCondition: china_nukegeneral
+	AmmoPool:
+		Ammo: 15
+	GrantConditionOnPrerequisite@china_nukegeneral:
+		Condition: china_nukegeneral
+		Prerequisites: china_nukegeneral
+	Tooltip:
+		Name: actor_usa_cargoplane_carpet.name
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+
+usa_jetb52:
+	Inherits: ^GeneralsCopy_ra1_badger_bomber  # was ra1_badger_bomber
+	-Health:
+	GeneralsHealth:
+		HP: 150000
+	Aircraft:
+		Speed: 223
+	AttackBomber:
+		PauseOnCondition: !ammo
+		FacingTolerance: 8
+	Armament:
+		Weapon: GeneralsCarpetBombUSA1223
+		LocalOffset: 300,300,340, 300,-300,340, -300,900,340, -300,-400,340, 300,0,340, -300,0,340
+	AmmoPool:
+		Ammo: 18
+	Tooltip:
+		Name: actor_usa_jetb52.name
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_stealthfighter
+	Cloak:
+		InitialDelay: 90
+		CloakDelay: 90
+		PauseOnCondition: cloak-force-disabled || base-reveal
+		IsPlayerPalette: true
+	SpawnActorOnDeath:
+		Actor: usa_stealthfighter_husk
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+
+usa_cargoplane_fuelbomb:
+	Inherits: usa_cargoplane
+	AttackBomber:
+		PauseOnCondition: !ammo
+		FacingTolerance: 8
+	Armament:
+		Weapon: usa_fuelbomb
+		RequiresCondition: !moab
+	Armament@2:
+		Weapon: usa_motherbomb
+		RequiresCondition: moab
+	AmmoPool:
+		Ammo: 1
+	Tooltip:
+		Name: actor_usa_cargoplane_fuelbomb.name
+		RequiresCondition: !moab
+	Tooltip@2:
+		Name: actor_usa_cargoplane_fuelbomb.name_2
+		RequiresCondition: moab
+	GrantConditionOnPrerequisite:
+		Condition: moab
+		Prerequisites: usa_upgrade_motherofallbombs
+	WithFacingSpriteBody:
+		RequiresCondition: !moab
+	WithFacingSpriteBody@2:
+		Sequence: stealth
+		Name: stealth
+		RequiresCondition: moab
+	SpeedMultiplier@moab:
+		Modifier: 150
+	Cloak:
+		InitialDelay: 90
+		CloakDelay: 90
+		PauseOnCondition: cloak-force-disabled || base-reveal
+		IsPlayerPalette: true
+		RequiresCondition: moab
+	SpawnActorOnDeath:
+		RequiresCondition: !moab
+	SpawnActorOnDeath@2:
+		Actor: usa_stealthfighter_husk
+		RequiresCondition: moab
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+
+usa_cargoplane_emp:
+	Inherits: usa_cargoplane
+	AttackBomber:
+		PauseOnCondition: !ammo
+		FacingTolerance: 8
+	Armament:
+		Weapon: china_emp_bomb
+	AmmoPool:
+		Ammo: 1
+	Tooltip:
+		Name: actor_usa_cargoplane_emp.name
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+
+usa_cargoplane_minebomb:
+	Inherits: usa_cargoplane
+	AttackBomber:
+		PauseOnCondition: !ammo
+		FacingTolerance: 8
+	Armament:
+		Weapon: china_minebomb
+	AmmoPool:
+		Ammo: 1
+	Tooltip:
+		Name: actor_usa_cargoplane_minebomb.name
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+
+usa_cargoplane_leaflet:
+	Inherits: usa_cargoplane
+	AttackBomber:
+		PauseOnCondition: !ammo
+		FacingTolerance: 8
+	Armament:
+		Weapon: usa_leaflet
+		LocalOffset: 300,300,340, 300,-300,340, -300,900,340, -300,-400,340, 300,0,340, -300,0,340
+	AmmoPool:
+		Ammo: 1
+	Tooltip:
+		Name: actor_usa_cargoplane_leaflet.name
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+
+usa_a10bomber:
+	Inherits: ^GeneralsCopy_ra1_badger_bomber  # was ra1_badger_bomber
+	-Health:
+	GeneralsHealth:
+		HP: 150000
+	Armament:
+		Weapon: usa_a10mg
+		LocalOffset: 1024,0,-85
+	Armament@BOMBS:
+		Weapon: usa_a10miss
+		LocalOffset: 0,-256,-43, 0,256,-43
+	AmmoPool:
+		Ammo: 300
+	Tooltip:
+		Name: actor_usa_a10bomber.name
+	RenderSprites:
+		Image: a10
+	SpawnActorOnDeath:
+		Actor: usa_a10bomber_husk
+	Aircraft:
+		TurnSpeed: 16
+		Speed: 240
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+
+usa_jetb3:
+	Inherits: ^GeneralsCopy_ra1_badger_bomber  # was ra1_badger_bomber
+	-Health:
+	GeneralsHealth:
+		HP: 150000
+	Aircraft:
+		Speed: 223
+	Armament:
+		Weapon: usa_motherbomb
+	AmmoPool:
+		Ammo: 1
+	Tooltip:
+		Name: actor_usa_jetb3.name
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_stealthfighter
+	Cloak:
+		InitialDelay: 90
+		CloakDelay: 90
+		PauseOnCondition: cloak-force-disabled || base-reveal
+		IsPlayerPalette: true
+	SpawnActorOnDeath:
+		Actor: usa_jetb3_husk
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+
+##################################################
+#	GLA
+##################################################
+
+usa_battledrone:
+	Inherits: ^GeneralsDrone
+	Valued:
+		Cost: 300
+	Tooltip:
+		Name: actor_usa_battledrone.name
+	Armament@PRIMARY:
+		Weapon: usa_battledronemg
+		LocalOffset: 200,0,0
+		MuzzleSequence: muzzle
+	WithMuzzleOverlay:
+	AttackAircraft:
+		Armaments: primary, pointdefense
+
+usa_hellfiredrone:
+	Inherits: ^GeneralsDrone
+	Valued:
+		Cost: 500
+	Tooltip:
+		Name: actor_usa_hellfiredrone.name
+	Armament@PRIMARY:
+		Weapon: usa_hellfiremissile
+		LocalOffset: 200,0,0
+	AttackAircraft:
+		Armaments: primary, pointdefense
+
+usa_scoutdrone:
+	Inherits: ^GeneralsDrone
+	Inherits@2: ^GenericAirDetector
+	Valued:
+		Cost: 100
+	Tooltip:
+		Name: actor_usa_scoutdrone.name
+	DetectCloaked:
+		Range: 8c0
+		RequiresCondition: !disabled
+	AttackAircraft:
+		AttackType: Default
+	RevealsShroud:
+		Range: 7c0
+	RenderDetectionCircle:
+	RenderSprites:
+
+usa_particlecannon_beam:
+	Inherits@1: ^ExistsInWorld
+	Inherits@2: ^SpriteActor
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@bot: ^BotMicromanageable
+	-UpdatesPlayerStatistics:
+	RenderSprites:
+	-QuantizeFacingsFromSequence:
+	BodyOrientation:
+		QuantizedFacings: 32
+	OwnerLostAction:
+		Action: Kill
+	HiddenUnderFog:
+		Type: CenterPosition
+	HitShape:
+	Selectable:
+		Bounds: 1024, 3840, 0, -1920
+		Priority: 5
+	SelectionDecorations:
+	WithSpriteControlGroupDecoration:
+	WithSpriteBody@1:
+		Sequence: idle-normal
+		ForceToGround: true
+		RequiresCondition: !usa_superweaponsgeneral
+	WithSpriteBody@2:
+		Sequence: idle-super
+		ForceToGround: true
+		Name: super
+		RequiresCondition: usa_superweaponsgeneral
+	WithMakeAnimation@1:
+		Sequence: make-normal
+		BodyNames: body
+	WithMakeAnimation@2:
+		Sequence: make-super
+		BodyNames: super
+	WithMakeAnimation@3:
+		Sequence: make-laser
+		BodyNames: laser
+	WithMakeAnimation@4:
+		Sequence: make-laser-up
+		BodyNames: laserup
+	WithDeathAnimation@1:
+		DeathSequence: die-normal
+		DeathPaletteIsPlayerPalette: false
+		RequiresCondition: !usa_superweaponsgeneral
+	WithDeathAnimation@2:
+		DeathSequence: die-super
+		DeathPaletteIsPlayerPalette: false
+		RequiresCondition: usa_superweaponsgeneral
+	Aircraft:
+		CruiseAltitude: 1
+		Speed: 50
+		Repulsable: false
+		VTOL: true
+		CanHover: true
+		CanSlide: true
+		CanForceLand: false
+	RevealsShroud:
+		Range: 5c0
+		Type: CenterPosition
+	AmbientSound:
+		SoundFiles: sparlo4b.aud, sparlo4c.aud, sparlo4d.aud
+		Interval: 0
+		Delay: 21
+		RequiresCondition: !powering-up
+	PeriodicExplosion:
+		Weapon: usa_particlecannondamage
+		RequiresCondition: !usa_superweaponsgeneral
+	PeriodicExplosion@2:
+		Weapon: usa_particlecannondamage2
+		RequiresCondition: usa_superweaponsgeneral
+	Armament:
+		Weapon: SuicideBomberTargeting
+		RequiresCondition: !botmicro
+	AutoTarget:
+		InitialStance: AttackAnything
+		ScanRadius: 6
+	AttackMove:
+	AttackOmni:
+	AttackWander:
+		WanderMoveRadius: 3
+		RequiresCondition: botmicro
+	GrantConditionOnPrerequisite@usa_superweaponsgeneral:
+		Condition: usa_superweaponsgeneral
+		Prerequisites: usa_superweaponsgeneral
+	KillsSelf:
+		RemoveInstead: true
+		Delay: 300
+
+usa_spectregunship:
+	Inherits: ^generals_effects_raneutralplane
+	-Health:
+	-Huntable:
+	-UpdatesPlayerStatistics:
+	-Voiced:
+	-MapEditorData:
+	RejectsOrders:
+	GeneralsHealth:
+		HP: 500000
+	SpawnActorOnDeath:
+		Actor: usa_spectregunship_husk
+	Tooltip:
+		Name: actor_usa_spectregunship.name
+	Valued:
+		Cost: 2000
+	Aircraft:
+		TurnSpeed: 16
+		Speed: 200
+		Repulsable: False
+		RepulsionSpeed: 10
+		CruiseAltitude: 2060
+	AttackBomberCA:
+	Armament@Gattling:
+		Weapon: GeneralsSpectreGattling
+		LocalOffset: 0,-256,-128, 0,256,-128, 0,-256,128, 0,256,-128
+	Armament@Gattling2:
+		Weapon: usa_gunshipmg
+		LocalOffset: 0,-256,-128, 0,256,-128, 0,-256,128, 0,256,-128
+	Armament@Cannon:
+		Weapon: usa_gunshiparty
+		LocalOffset: 0,-256,-48, 0,256,-48
+	Armament@PRIMARY:
+		Weapon: usa_gunshipmg
+		LocalOffset: 0,-256,-128, 0,256,-128, 0,-256,128, 0,256,128
+	WithMuzzleOverlay:
+	Contrail@1:
+		Offset: -640,171,0
+		TrailLength: 15
+	Contrail@2:
+		Offset: -640,-171,0
+		TrailLength: 15
+	RenderSprites:
+		Image: usa_spectregunship
+	-ExternalCondition@STASIS:
+	-ExternalCondition@EMP:
+
+usa_spydrone:
+	Inherits: ^generals_effects_raneutralplane
+	-Health:
+	-Huntable:
+	-UpdatesPlayerStatistics:
+	-Voiced:
+	-MapEditorData:
+	RejectsOrders:
+	GeneralsHealth:
+		HP: 10000
+	-SpawnActorOnDeath:
+	Tooltip:
+		Name: actor_usa_spydrone.name
+	Valued:
+		Cost: 1000
+	Aircraft:
+		TurnSpeed: 56
+		Speed: 120
+		Repulsable: False
+		CruiseAltitude: 3060
+		AltitudeVelocity: 3060
+		MaximumPitch: 255
+		VTOL: true
+	RenderSprites:
+		Image: usa_scoutdrone
+	DetectCloaked:
+		Range: 8c0
+		RequiresCondition: !disabled
+	GrantConditionOnPrerequisite@usa_upgrade_dronearmor:
+		Condition: usa_upgrade_dronearmor
+		Prerequisites: usa_upgrade_dronearmor
+	DamageMultiplier@usa_upgrade_dronearmor:
+		RequiresCondition: usa_upgrade_dronearmor
+		Modifier: 75
+	Cloak:
+		InitialDelay: 30
+		CloakDelay: 30
+		PauseOnCondition: cloak-force-disabled || base-reveal || disabled
+		IsPlayerPalette: true
+	RevealsShroud:
+		Range: 7c0
+		Type: CenterPosition
+
+usa_raptor:
+	Inherits: ^generals_effects_raneutralplane
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@reload: ^RearmableAircraft
+	Inherits@training: ^AdvancedTrainingUpgrade
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@CM: ^Generals_CountermeasuresUpgrade
+	Inherits@LGM: ^LaserMissilesUpgrade
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	-Health:
+	Buildable:
+		BuildDuration: 1000
+		Queue: Aircraft, RAAircraft
+		BuildPaletteOrder: 50
+		Prerequisites: usa_airfield, ~!usa_airforcegeneral, ~usaselected
+		Description: actor_usa_raptor.description
+	Valued:
+		Cost: 1400
+	Tooltip:
+		Name: actor_usa_raptor.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	GeneralsHealth:
+		HP: 20000
+	RevealsShroud:
+		Range: 7c0
+		Type: GroundPosition
+	Armament@AG:
+		Weapon: usa_raptormissileag
+		LocalOffset: 0,-1100,0, 0,1100,0
+		LocalYaw: -40, 24
+		PauseOnCondition: !ammo
+	Armament@AA:
+		Weapon: usa_raptormissile_aa
+		LocalOffset: 0,-1100,0, 0,1100,0
+		LocalYaw: -40, 24
+		PauseOnCondition: !ammo
+	AttackAircraft:
+		FacingTolerance: 20
+		PersistentTargeting: false
+		Voice: Attack
+	Aircraft:
+		CruiseAltitude: 2560
+		InitialFacing: 192
+		TurnSpeed: 16
+		Speed: 223
+		RepulsionSpeed: 40
+		MaximumPitch: 56
+	AutoTarget:
+		InitialStance: HoldFire
+	AmmoPool:
+		Ammo: 4
+		AmmoCondition: ammo
+	ReloadAmmoPool:
+		Delay: 25
+		Count: 1
+	Selectable:
+		Bounds: 1706, 1237, 0, 42
+	SelectionDecorations:
+	Contrail@1:
+		Offset: -1027,-1173,0
+	Contrail@2:
+		Offset: -1027,1173,0
+	SpawnActorOnDeath:
+		Actor: usa_raptor_husk
+	LeavesTrails:
+		Offsets: -881,0,177
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+		RequiresCondition: enable-smoke
+	AcceptsDeliveredExperience:
+		ValidTypes: usa_pilot
+	Voiced:
+		VoiceSet: GenUSARaptorVoice
+	ProductionCostMultiplier@usa_airforcegeneral:
+		Multiplier: 90
+		Prerequisites: usa_airforcegeneral
+		Queue: Aircraft, RAAircraft
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			400: rank-veteran
+			800: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+	GrantConditionOnDamageState@SmokeTrail:
+		Condition: enable-smoke
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_kingraptor:
+	Inherits: usa_raptor
+	Inherits@PLD: ^PointLaserDefenseSystem
+	Inherits@detect: ^GenericAirDetector
+	Buildable:
+		Prerequisites: usa_airfield, ~usa_airforcegeneral
+	Valued:
+		Cost: 1100   # retail AirF_AmericaJetRaptor BuildCost 1100 (AirforceGeneral.ini 17721); was 950
+	Tooltip:
+		Name: actor_usa_kingraptor.name
+	Armament@pointdefense:
+		LocalOffset: -290,0,174
+	AmmoPool:
+		Ammo: 6
+		ReloadCount: 2
+	ReloadAmmoPool:
+		Delay: 25
+		Count: 1
+	AttackAircraft:
+		FacingTolerance: 128
+		Armaments: primary, secondary, pointdefense
+	Voiced:
+		VoiceSet: GenKingRaptorVoice
+	SpawnActorOnDeath:
+		Actor: usa_kingraptor_husk
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_stealthfighter:
+	Inherits: ^generals_effects_raneutralplane
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@reload: ^RearmableAircraft
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@training: ^AdvancedTrainingUpgrade
+	Inherits@CM: ^Generals_CountermeasuresUpgrade
+	Inherits@LGM: ^LaserMissilesUpgrade
+	Inherits@PLD: ^PointLaserDefenseSystem
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	-Health:
+	Buildable:
+		BuildDuration: 1250
+		Queue: Aircraft, RAAircraft
+		BuildPaletteOrder: 50
+		Prerequisites: usa_airfield, usa_promotion_stealthfighter, ~usaselected
+		Description: actor_usa_stealthfighter.description
+	Valued:
+		Cost: 1600
+	Tooltip:
+		Name: actor_usa_stealthfighter.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	GeneralsHealth:
+		HP: 15000
+	RevealsShroud:
+		Range: 7c0
+		Type: GroundPosition
+	Armament@AG:
+		Weapon: usa_missilestealth
+		LocalOffset: 0,-777,0, 0,777,0
+		LocalYaw: -40, 24
+		PauseOnCondition: !ammo
+		RequiresCondition: !usa_upgrade_bunkerbusters
+	Armament@Upgrade:
+		Weapon: usa_bunkerbuster
+		LocalOffset: 0,-777,0, 0,777,0
+		LocalYaw: -40, 24
+		PauseOnCondition: !ammo
+		RequiresCondition: usa_upgrade_bunkerbusters
+	Armament@pointdefense:
+		RequiresCondition: haspointdefense
+	AttackAircraft:
+		Armaments: primary, secondary, pointdefense
+		FacingTolerance: 128
+		PersistentTargeting: false
+		Voice: GenAttackSilent
+	Aircraft:
+		CruiseAltitude: 2560
+		InitialFacing: 192
+		TurnSpeed: 16
+		Speed: 223
+		RepulsionSpeed: 40
+		MaximumPitch: 56
+		IdleBehavior: Land
+	AutoTarget:
+		InitialStance: HoldFire
+	AmmoPool:
+		Ammo: 4
+		AmmoCondition: ammo
+	Selectable:
+		Bounds: 1706, 1237, 0, 42
+	SelectionDecorations:
+	Contrail@1:
+		Offset: -726,-829,0
+	Contrail@2:
+		Offset: -726,829,0
+	SpawnActorOnDeath:
+		Actor: usa_stealthfighter_husk
+	LeavesTrails:
+		Offsets: -1035,0,208
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+		RequiresCondition: enable-smoke
+	AcceptsDeliveredExperience:
+		ValidTypes: usa_pilot
+	Voiced:
+		VoiceSet: GenUSAStealthFighterVoice
+	GrantConditionOnPrerequisite@usa_upgrade_bunkerbusters:
+		Condition: usa_upgrade_bunkerbusters
+		Prerequisites: usa_upgrade_bunkerbusters
+	Cloak:
+		InitialDelay: 45
+		CloakDelay: 45
+		PauseOnCondition: cloak-force-disabled || base-reveal || disabled
+		IsPlayerPalette: true
+	ProductionCostMultiplier@usa_airforcegeneral:
+		Multiplier: 68
+		Prerequisites: usa_airforcegeneral
+		Queue: Aircraft, RAAircraft
+	GrantConditionOnPrerequisite@haspointdefense:
+		Condition: haspointdefense
+		Prerequisites: usa_airforcegeneral
+	GrantConditionOnPrerequisite@usa_airforcegeneral:
+		Condition: usa_airforcegeneral
+		Prerequisites: usa_airforcegeneral
+	FirepowerMultiplier@airforce:
+		RequiresCondition: usa_airforcegeneral
+		Modifier: 150
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+	GrantConditionOnDamageState@SmokeTrail:
+		Condition: enable-smoke
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_aurora:
+	Inherits: ^generals_effects_raneutralplane
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@reload: ^RearmableAircraft
+	Inherits@training: ^AdvancedTrainingUpgrade
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@CM: ^Generals_CountermeasuresUpgrade
+	Inherits@PLD: ^PointLaserDefenseSystem
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	-Health:
+	Buildable:
+		BuildDuration: 1500
+		Queue: Aircraft, RAAircraft
+		BuildPaletteOrder: 50
+		Prerequisites: usa_airfield, usa_strategycenter, ~!usa_superweaponsgeneral, ~usa_side
+		Description: actor_usa_aurora.description
+	Valued:
+		Cost: 2500
+	Tooltip:
+		Name: actor_usa_aurora.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	GeneralsHealth:
+		HP: 9300
+	RevealsShroud:
+		Range: 7c0
+		Type: GroundPosition
+	Armament@AG:
+		Weapon: usa_missileaurora
+		LocalOffset: 0,-1290,0, 0,1290,0
+		LocalYaw: -40, 24
+		PauseOnCondition: !ammo
+	Armament@pointdefense:
+		RequiresCondition: haspointdefense
+	AttackAircraft:
+		Armaments: primary, secondary, pointdefense
+		FacingTolerance: 128
+		PersistentTargeting: false
+		Voice: Attack
+	Aircraft:
+		CruiseAltitude: 2560
+		InitialFacing: 192
+		TurnSpeed: 16
+		Speed: 150
+		IdealSeparation: 256
+		Repulsable: false
+		RepulsionSpeed: 40
+		MaximumPitch: 56
+		IdleBehavior: Land
+	GrantConditionOnActivity@supersonic:
+		Condition: supersonic
+	SpeedMultiplier@supersonic:
+		Modifier: 250
+		RequiresCondition: supersonic && ammo
+	DamageMultiplier@supersonic:
+		Modifier: 50
+		RequiresCondition: supersonic && ammo
+	AutoTarget:
+		InitialStance: HoldFire
+	AmmoPool:
+		Ammo: 1
+		AmmoCondition: ammo
+		ReloadDelay: 250
+	ReloadAmmoPool:
+		Delay: 250
+		Count: 1
+	Selectable:
+		Bounds: 1706, 1237, 0, 42
+	SelectionDecorations:
+	Contrail@1:
+		Offset: -1206,-1377,0
+	Contrail@2:
+		Offset: -1206,1377,0
+	SpeedMultiplier@Empty:
+		Modifier: 68
+		RequiresCondition: !ammo
+	SpawnActorOnDeath:
+		Actor: usa_aurora_husk
+	LeavesTrails:
+		Offsets: -856,0,172
+		MovingInterval: 2
+		Image: smokey
+		StationaryInterval: 2
+		SpawnAtLastPosition: False
+		TrailWhileStationary: True
+		Type: CenterPosition
+		RequiresCondition: enable-smoke
+	AcceptsDeliveredExperience:
+		ValidTypes: usa_pilot
+	Voiced:
+		VoiceSet: GenUSAAuroraVoice
+	ProductionCostMultiplier@usa_airforcegeneral:
+		Multiplier: 68
+		Prerequisites: usa_airforcegeneral
+		Queue: Aircraft, RAAircraft
+	GrantConditionOnPrerequisite@usa_airforcegeneral:
+		Condition: haspointdefense
+		Prerequisites: usa_airforcegeneral
+	GainsExperience:
+		Conditions:
+			100: rank-veteran
+			200: rank-veteran
+			400: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	GainsExperienceMultiplier:
+		Modifier: 40
+			WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+	GrantConditionOnDamageState@SmokeTrail:
+		Condition: enable-smoke
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_auroraalpha:
+	Inherits: usa_aurora
+	Buildable:
+		Queue: Aircraft, RAAircraft
+		BuildPaletteOrder: 50
+		Prerequisites: usa_airfield, usa_strategycenter, ~usa_superweaponsgeneral
+	Tooltip:
+		Name: actor_usa_auroraalpha.name
+	Armament@AG:
+		Weapon: usa_missileaurora2
+	GrantConditionOnActivity@supersonic:
+		Condition: supersonic
+	#GrantConditionOnActivity@supersonic2:
+	#	Condition: supersonic2
+	#	Activity: ReturnToBase
+	SpeedMultiplier@supersonic:
+		RequiresCondition: supersonic
+	DamageMultiplier@supersonic:
+		RequiresCondition: supersonic
+	SpawnActorOnDeath:
+		Actor: usa_auroraalpha_husk
+
+usa_comanche:
+	Inherits: ^generals_effects_helicopter
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@training: ^AdvancedTrainingUpgrade
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@CM: ^Generals_CountermeasuresUpgrade
+	Inherits@switchableupgrades: ^USASwitchableUpgrades
+	-Health:
+	Valued:
+		Cost: 1500
+	Tooltip:
+		Name: actor_usa_comanche.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		Queue: Aircraft, RAAircraft
+		BuildPaletteOrder: 50
+		BuildDuration: 600
+		BuildDurationModifier: 100
+		Prerequisites: usa_airfield, ~usaselected
+		Description: actor_usa_comanche.description
+	Aircraft:
+		TurnSpeed: 7
+		Speed: 164
+	GeneralsHealth:
+		HP: 20000
+	Armor:
+		Type: Light
+	RevealsShroud:
+		Range: 7c0
+		Type: GroundPosition
+	GrantConditionOnMovement@nomoving:
+		Condition: moving
+		ValidMovementTypes: Horizontal, Vertical, Turn
+	Armament@MG:
+		Weapon: USAComancheCannon
+		LocalOffset: 646,0,28
+		MuzzleSequence: muzzle
+	Armament:
+		Name: pods
+		Weapon: USAComanchePods
+		LocalOffset: 49,227,44, 49,-227,44
+		RequiresCondition: usa_upgrade_rocketpods
+		PauseOnCondition: moving
+	Armament@rockets:
+		Weapon: USAComancheATMissile
+		LocalOffset: 49,227,44, 49,-227,44
+		Name: missiles
+	AutoTarget:
+		ScanRadius: 4
+	AttackAircraft:
+		FacingTolerance: 20
+		OpportunityFire: false
+		PersistentTargeting: false
+		AttackType: Hover
+		Voice: Attack
+		Armaments: primary, missiles
+	AmmoPool:
+		Name: missiles
+		Armaments: missiles
+		Ammo: 4
+		AmmoCondition: ammo
+	ReloadAmmoPool:
+		AmmoPool: missiles
+		Delay: 450
+		Count: 4
+		ResetOnFire: true
+	WithMuzzleOverlay:
+	SpawnActorOnDeath:
+		Actor: usa_comanche_husk
+	AcceptsDeliveredExperience:
+		ValidTypes: usa_pilot
+	SelectionDecorations:
+	Selectable:
+		DecorationBounds: 1280, 1024
+	GrantConditionOnPrerequisite@usa_upgrade_rocketpods:
+		Condition: usa_upgrade_rocketpods
+		Prerequisites: usa_upgrade_rocketpods
+	GrantConditionOnPrerequisite@stealth:
+		Condition: usa_upgrade_stealthcomanche
+		Prerequisites: usa_upgrade_stealthcomanche
+	Voiced:
+		VoiceSet: USAComancheVoice
+	Cloak:
+		InitialDelay: 68
+		CloakDelay: 68
+		PauseOnCondition: cloak-force-disabled || base-reveal || disabled
+		RequiresCondition: usa_upgrade_stealthcomanche
+		IsPlayerPalette: true
+	ProductionCostMultiplier@usa_airforcegeneral:
+		Multiplier: 60
+		Prerequisites: usa_airforcegeneral
+		Queue: Aircraft, RAAircraft
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			400: rank-veteran
+			800: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	RenderSprites:
+		PlayerPalette: generals
+
+	WithIdleOverlay@ROTORAIR:
+		Sequence: rotor
+		RequiresCondition: airborne
+		Offset: 0,0,85
+	WithIdleOverlay@ROTORGROUND:
+		Sequence: slow-rotor
+		RequiresCondition: !airborne
+		Offset: 0,0,85
+
+usa_raptor_slave:
+	Inherits: ^generals_effects_raneutralplane
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@CM: ^Generals_CountermeasuresUpgrade
+	Inherits@LGM: ^LaserMissilesUpgrade
+	-Health:
+	Valued:
+		Cost: 1200
+	Tooltip:
+		Name: actor_usa_raptor_slave.name
+	Aircraft:
+		InitialFacing: 224
+		TurnSpeed: 7
+		Speed: 180
+		Repulsable: false
+		VTOL: true
+		CruiseAltitude: 1c256
+	Targetable:
+		TargetTypes: Air
+	CarrierSlave:
+		LandingDistance: 2c0
+	GeneralsHealth:
+		HP: 16000
+	Armor:
+		Type: None
+	RevealsShroud:
+		Range: 6c0
+		Type: GroundPosition
+	Armament@AG:
+		Weapon: usa_raptormissileag
+		LocalOffset: 0,-640,0, 0,640,0
+		LocalYaw: -40, 24
+	Armament@AA:
+		Weapon: usa_raptormissile_aa
+		LocalOffset: 0,-640,0, 0,640,0
+		LocalYaw: -40, 24
+	AttackAircraft:
+		FacingTolerance: 20
+	DeathSounds:
+	Power:
+		Amount: 0
+	HitShape:
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_raptor
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+	SpawnActorOnDeath:
+		Actor: usa_raptor_husk
+
+
+#########################################
+#           USA REGULAR
+#########################################
+
+usa_unstableeffects:
+	Inherits@1: ^ExistsInWorld
+	Inherits@2: ^SpriteActor
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@bot: ^BotMicromanageable
+	-UpdatesPlayerStatistics:
+	RenderSprites:
+	-QuantizeFacingsFromSequence:
+	BodyOrientation:
+		QuantizedFacings: 32
+	OwnerLostAction:
+		Action: Kill
+	HiddenUnderFog:
+		Type: CenterPosition
+	HitShape:
+	Interactable:
+	WithSpriteControlGroupDecoration:
+	WithSpriteBody:
+		Sequence: idle
+		ForceToGround: true
+	Aircraft:
+		CruiseAltitude: 1
+		Speed: 40
+		Repulsable: false
+		VTOL: true
+		CanHover: true
+		CanSlide: true
+		CanForceLand: false
+	RevealsShroud:
+		Range: 5c0
+		Type: CenterPosition
+	PeriodicExplosion:
+		Weapon: usa_shockwaveunstableeffectexplosion
+	Armament:
+		Weapon: SuicideBomberTargeting
+		RequiresCondition: !botmicro
+	AutoTarget:
+		InitialStance: AttackAnything
+		ScanRadius: 6
+	RejectsOrders:
+	AttackOmni:
+	AttackWander:
+		WanderMoveRadius: 25
+	KillsSelf:
+		RemoveInstead: true
+		Delay: 250
+
+usa_supportstealthfighter:
+	Inherits: usa_stealthfighter
+	Buildable:
+		Queue: Aircraft, RAAircraft
+		Prerequisites: usa_airfield, usa_promotion_stealthfighter, ~usa_superweaponsgeneral
+		Description: actor_usa_supportstealthfighter.description
+		IconPalette: ra2
+		Icon: generals_cameo_sastealth
+	Valued:
+		Cost: 1600   # retail SupW_AmericaJetStealthFighter BuildCost 1600 (SuperWeaponGeneral.ini 1663); was 1400
+	Tooltip:
+		Name: actor_usa_supportstealthfighter.name
+	GeneralsHealth:
+		HP: 15000
+	Aircraft:
+		TurnSpeed: 20
+		Speed: 243
+	AmmoPool:
+		Ammo: 2
+	Selectable:
+		Bounds: 1706, 1237, 0, 42
+	SelectionDecorations:
+	Contrail@1:
+		Offset: -932,-1065,0
+	Contrail@2:
+		Offset: -932,1065,0
+	SpawnActorOnDeath:
+		Actor: usa_supportstealthfighter_husk
+	-ProductionCostMultiplier@usa_airforcegeneral:
+	-FirepowerMultiplier@airforce:
+	WithRangeCircle@heal:
+		Range: 6c0
+	ProximityExternalCondition@strykerheal:
+		Condition: hospitalheal
+		ValidRelationships: Ally
+		Range: 6c0
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_b52bomber_b52:
+	Inherits: usa_cargoplane
+	AttackBomber:
+		PauseOnCondition: !ammo
+		FacingTolerance: 32
+	AmmoPool:
+		Armaments: primary
+		Ammo: 1
+	Tooltip:
+		Name: actor_usa_b52bomber_b52.name
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+
+usa_auroraalpha:
+	Contrail@1:
+		Offset: -364,-540,72
+	Contrail@2:
+		Offset: -363,541,72
+
+usa_jetb3:
+	Contrail@1:
+		Offset: -731,1895,150
+	Contrail@2:
+		Offset: -728,-1879,150
+	Contrail@3:
+		Offset: -909,450,169
+	Contrail@4:
+		Offset: -909,-459,169
+
+usa_jetb52:
+	Contrail@1:
+		Offset: -575,2107,257
+	Contrail@2:
+		Offset: -573,-2108,257
+
+usa_aurora:
+	Contrail@1:
+		Offset: -359,-531,68
+	Contrail@2:
+		Offset: -357,532,68
+
+usa_kingraptor:
+	Contrail@1:
+		Offset: -349,-465,48
+	Contrail@2:
+		Offset: -348,465,48
+
+usa_raptor:
+	Contrail@1:
+		Offset: -319,-424,49
+	Contrail@2:
+		Offset: -317,424,49
+
+usa_stealthfighter:
+	Contrail@1:
+		Offset: -419,-345,-16
+	Contrail@2:
+		Offset: -421,357,-16
+
+usa_supportstealthfighter:
+	Contrail@1:
+		Offset: -419,-345,-16
+	Contrail@2:
+		Offset: -421,357,-16
+
+# fixed-wing aircraft rearm at the Generals airfields and have no ammunition timer in flight.
+# A merge block; delete this file and its line in content.yaml to revert.
+usa_aurora:
+	Rearmable:
+		RearmActors: dummy_dock, td_gdi_helipad, td_nod_helipad, ra1_allies_helipad, ra1_soviets_airfield, ra1_soviets_largesovietairfield, japan_japaneseairfield, ixian_launchpad, ra2_allies_airforcecommandhq, ra2_soviets_airfield, asianalliance_airforcecommand, steelconsortium_consortiumairpad, latinsyndicate_airstation, naxis_airfield, tkm_airpad, ts_gdi_helipad, forgotten_helipad, ts_nod_helipad, cabal_helipad, usa_airfield, china_airfield
+	ReloadAmmoPool:
+		PauseOnCondition: airborne
+
+usa_auroraalpha:
+	Rearmable:
+		RearmActors: dummy_dock, td_gdi_helipad, td_nod_helipad, ra1_allies_helipad, ra1_soviets_airfield, ra1_soviets_largesovietairfield, japan_japaneseairfield, ixian_launchpad, ra2_allies_airforcecommandhq, ra2_soviets_airfield, asianalliance_airforcecommand, steelconsortium_consortiumairpad, latinsyndicate_airstation, naxis_airfield, tkm_airpad, ts_gdi_helipad, forgotten_helipad, ts_nod_helipad, cabal_helipad, usa_airfield, china_airfield
+	ReloadAmmoPool:
+		PauseOnCondition: airborne
+
+usa_kingraptor:
+	Rearmable:
+		RearmActors: dummy_dock, td_gdi_helipad, td_nod_helipad, ra1_allies_helipad, ra1_soviets_airfield, ra1_soviets_largesovietairfield, japan_japaneseairfield, ixian_launchpad, ra2_allies_airforcecommandhq, ra2_soviets_airfield, asianalliance_airforcecommand, steelconsortium_consortiumairpad, latinsyndicate_airstation, naxis_airfield, tkm_airpad, ts_gdi_helipad, forgotten_helipad, ts_nod_helipad, cabal_helipad, usa_airfield, china_airfield
+	ReloadAmmoPool:
+		PauseOnCondition: airborne
+
+usa_raptor:
+	Rearmable:
+		RearmActors: dummy_dock, td_gdi_helipad, td_nod_helipad, ra1_allies_helipad, ra1_soviets_airfield, ra1_soviets_largesovietairfield, japan_japaneseairfield, ixian_launchpad, ra2_allies_airforcecommandhq, ra2_soviets_airfield, asianalliance_airforcecommand, steelconsortium_consortiumairpad, latinsyndicate_airstation, naxis_airfield, tkm_airpad, ts_gdi_helipad, forgotten_helipad, ts_nod_helipad, cabal_helipad, usa_airfield, china_airfield
+	ReloadAmmoPool:
+		PauseOnCondition: airborne
+
+usa_stealthfighter:
+	Rearmable:
+		RearmActors: dummy_dock, td_gdi_helipad, td_nod_helipad, ra1_allies_helipad, ra1_soviets_airfield, ra1_soviets_largesovietairfield, japan_japaneseairfield, ixian_launchpad, ra2_allies_airforcecommandhq, ra2_soviets_airfield, asianalliance_airforcecommand, steelconsortium_consortiumairpad, latinsyndicate_airstation, naxis_airfield, tkm_airpad, ts_gdi_helipad, forgotten_helipad, ts_nod_helipad, cabal_helipad, usa_airfield, china_airfield
+
+usa_supportstealthfighter:
+	Rearmable:
+		RearmActors: dummy_dock, td_gdi_helipad, td_nod_helipad, ra1_allies_helipad, ra1_soviets_airfield, ra1_soviets_largesovietairfield, japan_japaneseairfield, ixian_launchpad, ra2_allies_airforcecommandhq, ra2_soviets_airfield, asianalliance_airforcecommand, steelconsortium_consortiumairpad, latinsyndicate_airstation, naxis_airfield, tkm_airpad, ts_gdi_helipad, forgotten_helipad, ts_nod_helipad, cabal_helipad, usa_airfield, china_airfield
+
+# out-of-ammo damage, the 8 s clip reload, the USA Airfield parking spot (retail JetAIUpdate, weapon ClipReloadTime).
+# A merge block; delete this file and its line in content.yaml to revert.
+usa_aurora:
+	ChangesHealth@outofammo:
+		Step: 0
+		PercentageStep: -10
+		Delay: 30
+		StartIfBelow: 101
+		RequiresCondition: !ammo && airborne && !has-airfield
+	GrantConditionOnPrerequisite@airfield1:
+		Prerequisites: usa_airfield
+		Condition: has-airfield
+	GrantConditionOnPrerequisite@airfield2:
+		Prerequisites: china_airfield
+		Condition: has-airfield
+	ReloadAmmoPool:
+		Delay: 240
+
+usa_auroraalpha:
+	ChangesHealth@outofammo:
+		Step: 0
+		PercentageStep: -10
+		Delay: 30
+		StartIfBelow: 101
+		RequiresCondition: !ammo && airborne && !has-airfield
+	GrantConditionOnPrerequisite@airfield1:
+		Prerequisites: usa_airfield
+		Condition: has-airfield
+	GrantConditionOnPrerequisite@airfield2:
+		Prerequisites: china_airfield
+		Condition: has-airfield
+	ReloadAmmoPool:
+		Delay: 240
+
+usa_kingraptor:
+	ChangesHealth@outofammo:
+		Step: 0
+		PercentageStep: -10
+		Delay: 30
+		StartIfBelow: 101
+		RequiresCondition: !ammo && airborne && !has-airfield
+	GrantConditionOnPrerequisite@airfield1:
+		Prerequisites: usa_airfield
+		Condition: has-airfield
+	GrantConditionOnPrerequisite@airfield2:
+		Prerequisites: china_airfield
+		Condition: has-airfield
+	ReloadAmmoPool:
+		Delay: 40
+
+usa_raptor:
+	ChangesHealth@outofammo:
+		Step: 0
+		PercentageStep: -10
+		Delay: 30
+		StartIfBelow: 101
+		RequiresCondition: !ammo && airborne && !has-airfield
+	GrantConditionOnPrerequisite@airfield1:
+		Prerequisites: usa_airfield
+		Condition: has-airfield
+	GrantConditionOnPrerequisite@airfield2:
+		Prerequisites: china_airfield
+		Condition: has-airfield
+	ReloadAmmoPool:
+		Delay: 60
+
+usa_stealthfighter:
+	ChangesHealth@outofammo:
+		Step: 0
+		PercentageStep: -10
+		Delay: 30
+		StartIfBelow: 101
+		RequiresCondition: !ammo && airborne && !has-airfield
+	GrantConditionOnPrerequisite@airfield1:
+		Prerequisites: usa_airfield
+		Condition: has-airfield
+	GrantConditionOnPrerequisite@airfield2:
+		Prerequisites: china_airfield
+		Condition: has-airfield
+
+usa_supportstealthfighter:
+	ChangesHealth@outofammo:
+		Step: 0
+		PercentageStep: -10
+		Delay: 30
+		StartIfBelow: 101
+		RequiresCondition: !ammo && airborne && !has-airfield
+	GrantConditionOnPrerequisite@airfield1:
+		Prerequisites: usa_airfield
+		Condition: has-airfield
+	GrantConditionOnPrerequisite@airfield2:
+		Prerequisites: china_airfield
+		Condition: has-airfield
+
+usa_aurora:
+	RunwayJet:
+		TakeOffWhenMade: true
+	Aircraft:
+		TakeOffOnCreation: false
+
+usa_auroraalpha:
+	RunwayJet:
+		TakeOffWhenMade: true
+	Aircraft:
+		TakeOffOnCreation: false
+
+usa_kingraptor:
+	RunwayJet:
+		TakeOffWhenMade: true
+	Aircraft:
+		TakeOffOnCreation: false
+
+usa_raptor:
+	RunwayJet:
+		TakeOffWhenMade: true
+	Aircraft:
+		TakeOffOnCreation: false
+
+usa_stealthfighter:
+	RunwayJet:
+		TakeOffWhenMade: true
+	Aircraft:
+		TakeOffOnCreation: false
+
+usa_supportstealthfighter:
+	RunwayJet:
+		TakeOffWhenMade: true
+	Aircraft:
+		TakeOffOnCreation: false
+
+# selection boxes, health bar widths and hit shapes refitted to the rescaled sprites.
+# A merge block; delete this file and its line in content.yaml to revert.
+usa_comanche:
+	Selectable:
+		Bounds: 1440, 1384
+
+usa_aurora:
+	Tooltip:
+		Name: actor_usa_aurora.name
+
+usa_aurora:
+	Buildable:
+		Description: actor_usa_aurora.description
+
+usa_comanche:
+	Buildable:
+		Description: actor_usa_comanche.description
+
+usa_kingraptor:
+	Buildable:
+		Description: actor_usa_kingraptor.description
+
+usa_raptor:
+	Buildable:
+		Description: actor_usa_raptor.description
+
+usa_stealthfighter:
+	Buildable:
+		Description: actor_usa_stealthfighter.description
+
+# Retail flight and ship loops: the engine's AmbientSound loops when no Interval is set.
+# One node per actor under its own key so it does not collide with the AmbientSound nodes the Generals templates already carry.
+usa_aurora:
+	AmbientSound@retailloop:
+		SoundFiles: vaurlo2a.wav, vaurlo2b.wav, vaurlo2c.wav
+		Volume: 1
+		RequiresCondition: airborne
+
+usa_auroraalpha:
+	AmbientSound@retailloop:
+		SoundFiles: vaurlo2a.wav, vaurlo2b.wav, vaurlo2c.wav
+		Volume: 1
+		RequiresCondition: airborne
+
+usa_comanche:
+	AmbientSound@retailloop:
+		SoundFiles: vcomlo2a.wav, vcomlo2b.wav, vcomlo2c.wav, vcomlo2d.wav
+		Volume: 0.51
+		RequiresCondition: airborne
+
+usa_kingraptor:
+	AmbientSound@retailloop:
+		SoundFiles: vraplo2a.wav, vraplo2b.wav, vraplo2c.wav
+		Volume: 0.51
+		RequiresCondition: airborne
+
+usa_raptor:
+	AmbientSound@retailloop:
+		SoundFiles: vraplo2a.wav, vraplo2b.wav, vraplo2c.wav
+		Volume: 0.51
+		RequiresCondition: airborne
+
+usa_stealthfighter:
+	AmbientSound@retailloop:
+		SoundFiles: vstelo2a.wav, vstelo2b.wav, vstelo2c.wav, vstelo2d.wav, vstelo2e.wav
+		Volume: 0.51
+		RequiresCondition: airborne
+
+usa_supportstealthfighter:
+	AmbientSound@retailloop:
+		SoundFiles: vstelo2a.wav, vstelo2b.wav, vstelo2c.wav, vstelo2d.wav, vstelo2e.wav
+		Volume: 0.51
+		RequiresCondition: airborne
+
+# Retail unit promotion sound: GenUnitPromoted replaces the RA2 clip LevelUpRA2.
+usa_aurora:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+usa_comanche:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+usa_raptor:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+usa_raptor_slave:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+usa_stealthfighter:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+usa_comanche:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: usa_retaildeath_fx_comanchestartdeath
+		EmptyWeapon: usa_retaildeath_fx_comanchestartdeath
+		Type: CenterPosition
+
+usa_stealthfighter:
+	Cloak@TDcloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@TScloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@WC2INVISIBILITY:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+
+usa_supportstealthfighter:
+	Cloak@TDcloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@TScloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@WC2INVISIBILITY:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+
+# Retail Particle Cannon power-up loop: plays while the beam actor's make animation runs.
+usa_particlecannon_beam:
+	WithMakeAnimation@1:
+		Condition: powering-up
+	WithMakeAnimation@2:
+		Condition: powering-up
+	WithMakeAnimation@3:
+		Condition: powering-up
+	WithMakeAnimation@4:
+		Condition: powering-up
+	AmbientSound@powerup:
+		SoundFiles: sparlo1b.aud, sparlo1c.aud
+		Volume: 1
+		RequiresCondition: powering-up
+		Delay: 25
+
+# Comanche rotors on the rendered sheets, no trait offset.
+usa_comanche:
+	WithIdleOverlay@ROTORAIR:
+		Offset: 0,0,0
+	WithIdleOverlay@ROTORGROUND:
+		Offset: 0,0,0
+	WithIdleOverlay@ROTORAIR_REAR:
+		Sequence: rotor2
+		RequiresCondition: airborne
+		Offset: 0,0,0
+	WithIdleOverlay@ROTORGROUND_REAR:
+		Sequence: slow-rotor2
+		RequiresCondition: !airborne
+		Offset: 0,0,0
+
+usa_a10bomber:
+	Contrail@ENG1:
+		Offset: -337,125,107
+		TrailLength: 20
+		StartColor: 202020
+		StartColorUsePlayerColor: false
+		StartColorAlpha: 200
+		EndColor: 000000
+		EndColorAlpha: 0
+	Contrail@ENG2:
+		Offset: -337,-120,107
+		TrailLength: 20
+		StartColor: 202020
+		StartColorUsePlayerColor: false
+		StartColorAlpha: 200
+		EndColor: 000000
+		EndColorAlpha: 0
+
+usa_aurora:
+	WithIdleOverlay@AFTERBURNER1:
+		Image: generals_jetflare
+		Sequence: idle
+		Offset: -714,46,108
+		RequiresCondition: jetafterburner
+	WithIdleOverlay@AFTERBURNER2:
+		Image: generals_jetflare
+		Sequence: idle
+		Offset: -714,-45,108
+		RequiresCondition: jetafterburner
+
+usa_b52bomber_b52:
+	GrantConditionOnDamageState@JETFIRE:
+		Condition: jetfire
+		ValidDamageStates: Heavy, Critical
+	WithIdleOverlay@JETFIRE1:
+		Image: generals_jetfire
+		Sequence: idle
+		Offset: 215,-686,289
+		RequiresCondition: jetfire
+	WithIdleOverlay@JETFIRE2:
+		Image: generals_jetfire
+		Sequence: idle
+		Offset: 368,362,298
+		RequiresCondition: jetfire
+	Contrail@ENG1:
+		Offset: -161,1365,43
+		TrailLength: 20
+		StartColor: 202020
+		StartColorUsePlayerColor: false
+		StartColorAlpha: 200
+		EndColor: 000000
+		EndColorAlpha: 0
+	Contrail@ENG2:
+		Offset: 241,707,43
+		TrailLength: 20
+		StartColor: 202020
+		StartColorUsePlayerColor: false
+		StartColorAlpha: 200
+		EndColor: 000000
+		EndColorAlpha: 0
+	Contrail@ENG3:
+		Offset: 241,-716,43
+		TrailLength: 20
+		StartColor: 202020
+		StartColorUsePlayerColor: false
+		StartColorAlpha: 200
+		EndColor: 000000
+		EndColorAlpha: 0
+	Contrail@ENG4:
+		Offset: -169,-1401,43
+		TrailLength: 20
+		StartColor: 202020
+		StartColorUsePlayerColor: false
+		StartColorAlpha: 200
+		EndColor: 000000
+		EndColorAlpha: 0
+
+usa_cargoplane:
+	GrantConditionOnDamageState@JETFIRE:
+		Condition: jetfire
+		ValidDamageStates: Heavy, Critical
+	WithIdleOverlay@JETFIRE1:
+		Image: generals_jetfire
+		Sequence: idle
+		Offset: -32,814,371
+		RequiresCondition: jetfire
+	WithIdleOverlay@JETFIRE2:
+		Image: generals_jetfire
+		Sequence: idle
+		Offset: -56,-1126,371
+		RequiresCondition: jetfire
+	Contrail@ENG1:
+		Offset: 406,-451,294
+		TrailLength: 20
+		StartColor: 202020
+		StartColorUsePlayerColor: false
+		StartColorAlpha: 200
+		EndColor: 000000
+		EndColorAlpha: 0
+	Contrail@ENG2:
+		Offset: 405,-941,297
+		TrailLength: 20
+		StartColor: 202020
+		StartColorUsePlayerColor: false
+		StartColorAlpha: 200
+		EndColor: 000000
+		EndColorAlpha: 0
+	Contrail@ENG3:
+		Offset: 402,478,294
+		TrailLength: 20
+		StartColor: 202020
+		StartColorUsePlayerColor: false
+		StartColorAlpha: 200
+		EndColor: 000000
+		EndColorAlpha: 0
+	Contrail@ENG4:
+		Offset: 400,966,295
+		TrailLength: 20
+		StartColor: 202020
+		StartColorUsePlayerColor: false
+		StartColorAlpha: 200
+		EndColor: 000000
+		EndColorAlpha: 0
+
+usa_raptor:
+	WithIdleOverlay@AFTERBURNER1:
+		Image: generals_jetflare
+		Sequence: idle
+		Offset: -621,59,61
+		RequiresCondition: jetafterburner
+	WithIdleOverlay@AFTERBURNER2:
+		Image: generals_jetflare
+		Sequence: idle
+		Offset: -621,-50,61
+		RequiresCondition: jetafterburner
+
+usa_stealthfighter:
+	WithIdleOverlay@AFTERBURNER1:
+		Image: generals_jetflare
+		Sequence: idle
+		Offset: -407,88,22
+		RequiresCondition: jetafterburner
+	WithIdleOverlay@AFTERBURNER2:
+		Image: generals_jetflare
+		Sequence: idle
+		Offset: -407,-85,22
+		RequiresCondition: jetafterburner
+
+# parent bases of stock children: these units are out of the build lists; they stay only as parents and cannot be built.
+usa_jetb3:
+	RenderSprites:
+		Image: usa_jetb3
+		PlayerPalette: generals
+	Aircraft:
+		Speed: 236
+	GeneralsHealth:
+		HP: 120000
+	Tooltip:
+		Name: actor_usa_jetb3.name
+
+usa_jetb52:
+	RenderSprites:
+		Image: usa_jetb52
+		PlayerPalette: generals
+	Aircraft:
+		Speed: 148
+	GeneralsHealth:
+		HP: 120000
+	Tooltip:
+		Name: actor_usa_jetb52.name
+
+usa_spectregunship:
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_cargoplane:
+	RenderSprites:
+		PlayerPalette: generals
+
+usa_comanche:
+	Aircraft:
+		CruiseAltitude: 2560
+
+# usa_shockwaveraptor: CruiseAltitude 2840 -> 2560 (stock PreferredHeight 100)
+
+usa_aurora:
+	GeneralsHealth:
+		HP: 9600
+	Armor@gen:
+		Type: GenAirplaneArmor_Light
+
+usa_auroraalpha:
+	GeneralsHealth:
+		HP: 9600
+	Armor@gen:
+		Type: GenAirplaneArmor_Light
+
+usa_comanche:
+	GeneralsHealth:
+		HP: 26400
+	Armor@gen:
+		Type: GenComancheArmor_Light
+
+usa_kingraptor:
+	GeneralsHealth:
+		HP: 19200
+	Armor@gen:
+		Type: GenAirplaneArmor_Light
+
+usa_raptor:
+	GeneralsHealth:
+		HP: 19200
+	Armor@gen:
+		Type: GenAirplaneArmor_Light
+
+usa_stealthfighter:
+	GeneralsHealth:
+		HP: 14400
+	Armor@gen:
+		Type: GenAirplaneArmor_Light
+
+usa_supportstealthfighter:
+	GeneralsHealth:
+		HP: 14400
+	Armor@gen:
+		Type: GenAirplaneArmor_Light
+
+usa_kingraptor:
+	Armament@AG:
+		Weapon: usa_raptormissileag
+
+usa_particlecannon_beam:
+	PeriodicExplosion:
+		Weapon: usa_particlecannondamage_gen
+
+usa_raptor:
+	Armament@AG:
+		Weapon: usa_raptormissileag_raptorjetmissileweapon
+
+usa_aurora:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_gendeath0
+		Weapon: generals_heliexplode_gendeath0
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_gendeath0
+
+usa_auroraalpha:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_gendeath0
+		Weapon: generals_heliexplode_gendeath0
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_gendeath0
+
+usa_comanche:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_gendeath0
+		Weapon: generals_heliexplode_gendeath0
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_gendeath0
+
+usa_kingraptor:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_gendeath0
+		Weapon: generals_heliexplode_gendeath0
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_gendeath0
+
+usa_raptor:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_gendeath0
+		Weapon: generals_heliexplode_gendeath0
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_gendeath0
+
+usa_stealthfighter:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_gendeath0
+		Weapon: generals_heliexplode_gendeath0
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_gendeath0
+
+usa_supportstealthfighter:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_heliexplode_gendeath0
+		Weapon: generals_heliexplode_gendeath0
+	FireWarheadsOnDeath@2:
+		Weapon: generals_unitexplode_gendeath0
+
+usa_aurora:
+	RunwayJet:
+		InHangarCondition: jetinhangar
+	WithShadow:
+		RequiresCondition: enable-shadows && !jetinhangar
+
+usa_auroraalpha:
+	RunwayJet:
+		InHangarCondition: jetinhangar
+	WithShadow:
+		RequiresCondition: enable-shadows && !jetinhangar
+
+usa_kingraptor:
+	RunwayJet:
+		InHangarCondition: jetinhangar
+	WithShadow:
+		RequiresCondition: enable-shadows && !jetinhangar
+
+usa_raptor:
+	RunwayJet:
+		InHangarCondition: jetinhangar
+	WithShadow:
+		RequiresCondition: enable-shadows && !jetinhangar
+
+usa_stealthfighter:
+	RunwayJet:
+		InHangarCondition: jetinhangar
+	WithShadow:
+		RequiresCondition: enable-shadows && !jetinhangar
+
+usa_supportstealthfighter:
+	RunwayJet:
+		InHangarCondition: jetinhangar
+	WithShadow:
+		RequiresCondition: enable-shadows && !jetinhangar
+
+# Stock propaganda look: no whole-unit tint; the stock Enthusiastic / Subliminal icon under
+# the health bar of a selected unit. The bonuses and the heal of ^PropagandaEffectBuff are untouched.
+usa_a10bomber:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_aurora:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_auroraalpha:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_b52bomber_b52:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_battledrone:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_cargoplane:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_cargoplane_carpet:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_cargoplane_emp:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_cargoplane_fuelbomb:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_cargoplane_leaflet:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_cargoplane_minebomb:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_comanche:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_hellfiredrone:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_jetb3:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_jetb52:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_kingraptor:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_raptor:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_raptor_slave:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_scoutdrone:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_spectregunship:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_spydrone:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_stealthfighter:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+usa_supportstealthfighter:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+# The propaganda heal pip shows only while the tower is healing the unit, as stock's heal icon.
+usa_a10bomber:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_aurora:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_auroraalpha:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_b52bomber_b52:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_battledrone:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_cargoplane:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_cargoplane_carpet:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_cargoplane_emp:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_cargoplane_fuelbomb:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_cargoplane_leaflet:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_cargoplane_minebomb:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_comanche:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_hellfiredrone:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_jetb3:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_jetb52:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_kingraptor:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_raptor:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_raptor_slave:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_scoutdrone:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_spectregunship:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_spydrone:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_stealthfighter:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_supportstealthfighter:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+usa_comanche:
+	-WithShadow:
+	WithGroundShadow:
+		RequiresCondition: enable-shadows
+
+# G10 hold B: Generals actors that fired a shared weapon now fire its Generals copy (<weapon>_GenWH); --revert deletes this file.
+usa_a10bomber:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@planeengine:
+		SoundFiles: va10lo2a.wav, va10lo2b.wav, va10lo2c.wav
+		Volume: 0.7
+	ParaDrop:
+		ChuteSound: gparacha.wav
+
+usa_b52bomber_b52:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@planeengine:
+		SoundFiles: vb52lo2a.wav, vb52lo2b.wav, vb52lo2c.wav
+		Volume: 1
+	ParaDrop:
+		ChuteSound: gparacha.wav
+
+usa_battledrone:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	VehicleStolenNotice:
+
+usa_cargoplane:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@planeengine:
+		SoundFiles: v130lo2a.wav, v130lo2b.wav
+		Volume: 1
+	ParaDrop:
+		ChuteSound: gparacha.wav
+
+usa_cargoplane_carpet:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@planeengine:
+		SoundFiles: v130lo2a.wav, v130lo2b.wav
+		Volume: 1
+	ParaDrop:
+		ChuteSound: gparacha.wav
+
+usa_cargoplane_emp:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@planeengine:
+		SoundFiles: v130lo2a.wav, v130lo2b.wav
+		Volume: 1
+	ParaDrop:
+		ChuteSound: gparacha.wav
+
+usa_cargoplane_fuelbomb:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@planeengine:
+		SoundFiles: v130lo2a.wav, v130lo2b.wav
+		Volume: 1
+	ParaDrop:
+		ChuteSound: gparacha.wav
+
+usa_cargoplane_leaflet:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@planeengine:
+		SoundFiles: v130lo2a.wav, v130lo2b.wav
+		Volume: 1
+	ParaDrop:
+		ChuteSound: gparacha.wav
+
+usa_cargoplane_minebomb:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@planeengine:
+		SoundFiles: v130lo2a.wav, v130lo2b.wav
+		Volume: 1
+	ParaDrop:
+		ChuteSound: gparacha.wav
+
+usa_hellfiredrone:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	VehicleStolenNotice:
+
+usa_jetb3:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@planeengine:
+		SoundFiles: vb3blo2a.wav, vb3blo2b.wav, vb3blo2c.wav
+		Volume: 0.82
+	ParaDrop:
+		ChuteSound: gparacha.wav
+
+usa_jetb52:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@planeengine:
+		SoundFiles: vb52lo2a.wav, vb52lo2b.wav, vb52lo2c.wav
+		Volume: 1
+	ParaDrop:
+		ChuteSound: gparacha.wav
+
+usa_raptor_slave:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
+	VehicleStolenNotice:
+	Voiced:
+		VoiceSet: GenRaptorSlaveVoice
+
+usa_scoutdrone:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	VehicleStolenNotice:
+
+usa_spectregunship:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@retailloop:
+		SoundFiles: vaurlo2a.wav, vaurlo2b.wav, vaurlo2c.wav
+		RequiresCondition: airborne
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	VehicleStolenNotice:
+
+usa_spydrone:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+		Weapon: GLBlast1222_NoHarm_HeliExplode_GenWH
+	FireWarheadsOnDeath@2:
+		Weapon: GLBlast1222_NoHarm_UnitExplode_GenWH
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	VehicleStolenNotice:
+
+usa_aurora:  # stock AirplaneArmor
+	Armor@gen:
+		Type: GenAirplaneArmor_Light
+
+usa_auroraalpha:  # stock AirplaneArmor
+	Armor@gen:
+		Type: GenAirplaneArmor_Light
+
+usa_comanche:  # stock ComancheArmor
+	Armor@gen:
+		Type: GenComancheArmor_Light
+	ActorLostNotification:
+		Notification: GenUnitLost
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	FireArmamentAtPositionPower@pods:
+		IconImage: generals_seq_icon
+		Armament: pods
+		OrderName: comanchepods
+		AllowMultiple: False
+		Icons:
+			1: generals_cameo_ssrocketattack
+		Names:
+			1: Fire Rocket Pods
+		Descriptions:
+			1: Fire the whole clip of rocket pods at a chosen spot. The pods never fire on an attack order. Needs the Rocket Pods upgrade.
+		ChargeInterval: 900
+		StartFullyCharged: True
+		Cursor: ability
+		RequiresCondition: usa_upgrade_rocketpods
+		ModeVoice: PodsMode
+		OrderVoice: PodsOrder
+		FiringCondition: pods-firing
+		Prerequisites:
+			1:
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsEjectPilot@vet1:
+		PilotActor: usa_pilot
+		RequiresCondition: rank-veteran == 1
+		EjectOnGround: false
+		Voice: Eject
+	GeneralsEjectPilot@vet2:
+		PilotActor: usa_pilot_lvl2
+		RequiresCondition: rank-veteran == 2
+		EjectOnGround: false
+		Voice: Eject
+	GeneralsEjectPilot@vet3:
+		PilotActor: usa_pilot_lvl3
+		RequiresCondition: rank-veteran == 3
+		EjectOnGround: false
+		Voice: Eject
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
+	VehicleStolenNotice:
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: True
+
+usa_kingraptor:  # stock AirplaneArmor
+	Armor@gen:
+		Type: GenAirplaneArmor_Light
+
+usa_raptor:  # stock AirplaneArmor
+	Armor@gen:
+		Type: GenAirplaneArmor_Light
+
+usa_stealthfighter:  # stock AirplaneArmor
+	Armor@gen:
+		Type: GenAirplaneArmor_Light
+
+usa_supportstealthfighter:  # stock AirplaneArmor
+	Armor@gen:
+		Type: GenAirplaneArmor_Light
+
+# Generated. The 14 Generals jets fire at x2.00
+# (FirepowerMultiplier@RearmableAircraft 200, no RequiresCondition); stock has none. The row is removed so the unconditional product is 1.00. Applied only after the sortie
+# film. Delete this file and its line in content.yaml to revert.
+usa_aurora:
+
+usa_raptor:
+
+usa_stealthfighter:
+
+# Generated (2026-12-04, lead 16:12 ruling (a)). usa_stealthfighter carried AmmoPool Ammo 4; the stock StealthJetMissileWeapon
+# clip is 2 (the jets sortie film read 2.00 of stock). Delete this file and its line in content.yaml to revert.
+usa_stealthfighter:
+	AmmoPool:
+		Ammo: 2
+
+# Generated (2026-12-04). The Particle Cannon beam sweeps as stock does (ParticleUplinkCannonUpdate.cpp 454-480). Delete this file and its line in
+# content.yaml to revert (--revert, which also removes the module file).
+
+# KillsSelf Delay 299: stock's beam is 10 s = 300 ticks of life and 40 pulses. PeriodicExplosion fires on the actor's first tick and every 7.5 ticks after, so a 300-tick delay let a 41st pulse
+# land on the last tick (a122 first scratch run: 41 pulses); 299 gives 40.
+usa_particlecannon_beam:
+	ParticleBeamSweep:
+	KillsSelf:
+		Delay: 299
+	AmbientSound@firingtopack:
+		SoundFiles: sparlo3b.aud, sparlo3c.aud
+		Interval: 0
+		Delay: 22
+		Volume: 1.0909
+		RequiresCondition: !powering-up
+	GeneralsLoopEnds@annihilation:
+		AttackSounds: sparlo4a.aud
+		DecaySounds: sparlo4e.aud
+		Volume: 1
+		RequiresCondition: !powering-up
+	GeneralsLoopEnds@firingtopack:
+		AttackSounds: sparlo3a.aud
+		DecaySounds: sparlo3d.aud
+		Volume: 1.0909
+		RequiresCondition: !powering-up
+	GeneralsLoopEnds@powerup:
+		AttackSounds: sparlo1a.aud
+		Volume: 1
+		RequiresCondition: powering-up
+
+# a Generals voice set for an actor whose set is shared or outside the pack.
+usa_kingraptor:
+	Armament@AA:
+		Voice: AttackAir
+
+usa_raptor:
+	Armament@AA:
+		Voice: AttackAir
+
+usa_aurora:
+	Aircraft:
+		LandingSounds: gjetskia.aud, gjetskib.aud
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	DeathSounds@jetfalling:
+		Voice: Die
+		RequiresCondition: airborne && !chronobeamed
+	FireWarheadsOnDeath@jetcrash:
+		Weapon: RetailJetCrash
+		EmptyWeapon: RetailJetCrash
+		Type: CenterPosition
+		RequiresCondition: airborne && !chronobeamed
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsEjectPilot@vet1:
+		PilotActor: usa_pilot
+		RequiresCondition: rank-veteran == 1
+		Voice: Eject
+	GeneralsEjectPilot@vet2:
+		PilotActor: usa_pilot_lvl2
+		RequiresCondition: rank-veteran == 2
+		Voice: Eject
+	GeneralsEjectPilot@vet3:
+		PilotActor: usa_pilot_lvl3
+		RequiresCondition: rank-veteran == 3
+		Voice: Eject
+	GeneralsEventVoices:
+		LowFuelVoice: LowFuel
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
+	VehicleStolenNotice:
+
+usa_auroraalpha:
+	Aircraft:
+		LandingSounds: gjetskia.aud, gjetskib.aud
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	DeathSounds@jetfalling:
+		Voice: Die
+		RequiresCondition: airborne && !chronobeamed
+	FireWarheadsOnDeath@jetcrash:
+		Weapon: RetailJetCrash
+		EmptyWeapon: RetailJetCrash
+		Type: CenterPosition
+		RequiresCondition: airborne && !chronobeamed
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsEjectPilot@vet1:
+		PilotActor: usa_pilot
+		RequiresCondition: rank-veteran == 1
+		Voice: Eject
+	GeneralsEjectPilot@vet2:
+		PilotActor: usa_pilot_lvl2
+		RequiresCondition: rank-veteran == 2
+		Voice: Eject
+	GeneralsEjectPilot@vet3:
+		PilotActor: usa_pilot_lvl3
+		RequiresCondition: rank-veteran == 3
+		Voice: Eject
+	GeneralsEventVoices:
+		LowFuelVoice: LowFuel
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
+	VehicleStolenNotice:
+	Voiced:
+		VoiceSet: GenUSAAuroraVoice
+
+usa_kingraptor:
+	Aircraft:
+		LandingSounds: gjetskia.aud, gjetskib.aud
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	DeathSounds@jetfalling:
+		Voice: Die
+		RequiresCondition: airborne && !chronobeamed
+	FireWarheadsOnDeath@jetcrash:
+		Weapon: RetailJetCrash
+		EmptyWeapon: RetailJetCrash
+		Type: CenterPosition
+		RequiresCondition: airborne && !chronobeamed
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsEjectPilot@vet1:
+		PilotActor: usa_pilot
+		RequiresCondition: rank-veteran == 1
+		Voice: Eject
+	GeneralsEjectPilot@vet2:
+		PilotActor: usa_pilot_lvl2
+		RequiresCondition: rank-veteran == 2
+		Voice: Eject
+	GeneralsEjectPilot@vet3:
+		PilotActor: usa_pilot_lvl3
+		RequiresCondition: rank-veteran == 3
+		Voice: Eject
+	GeneralsEventVoices:
+		LowFuelVoice: LowFuel
+	Guard:
+		Voice: Guard
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
+	VehicleStolenNotice:
+
+usa_raptor:
+	Aircraft:
+		LandingSounds: gjetskia.aud, gjetskib.aud
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	DeathSounds@jetfalling:
+		Voice: Die
+		RequiresCondition: airborne && !chronobeamed
+	FireWarheadsOnDeath@jetcrash:
+		Weapon: RetailJetCrash
+		EmptyWeapon: RetailJetCrash
+		Type: CenterPosition
+		RequiresCondition: airborne && !chronobeamed
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsEjectPilot@vet1:
+		PilotActor: usa_pilot
+		RequiresCondition: rank-veteran == 1
+		Voice: Eject
+	GeneralsEjectPilot@vet2:
+		PilotActor: usa_pilot_lvl2
+		RequiresCondition: rank-veteran == 2
+		Voice: Eject
+	GeneralsEjectPilot@vet3:
+		PilotActor: usa_pilot_lvl3
+		RequiresCondition: rank-veteran == 3
+		Voice: Eject
+	GeneralsEventVoices:
+		LowFuelVoice: LowFuel
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
+	Guard:
+		Voice: Guard
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
+	VehicleStolenNotice:
+
+usa_stealthfighter:
+	Aircraft:
+		LandingSounds: gjetskia.aud, gjetskib.aud
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	DeathSounds@jetfalling:
+		Voice: Die
+		RequiresCondition: airborne && !chronobeamed
+	FireWarheadsOnDeath@jetcrash:
+		Weapon: RetailJetCrash
+		EmptyWeapon: RetailJetCrash
+		Type: CenterPosition
+		RequiresCondition: airborne && !chronobeamed
+	GeneralsAttackAirVoice:
+		AttackAirVoice: AttackAir
+		AttackVoice: Action
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsEjectPilot@vet1:
+		PilotActor: usa_pilot
+		RequiresCondition: rank-veteran == 1
+		Voice: Eject
+	GeneralsEjectPilot@vet2:
+		PilotActor: usa_pilot_lvl2
+		RequiresCondition: rank-veteran == 2
+		Voice: Eject
+	GeneralsEjectPilot@vet3:
+		PilotActor: usa_pilot_lvl3
+		RequiresCondition: rank-veteran == 3
+		Voice: Eject
+	GeneralsEventVoices:
+		LowFuelVoice: LowFuel
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
+	Guard:
+		Voice: Guard
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
+	VehicleStolenNotice:
+
+usa_supportstealthfighter:
+	Aircraft:
+		LandingSounds: gjetskia.aud, gjetskib.aud
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@afterburner:
+		SoundFiles: vjetafta.wav
+		Interval: 100000
+		RequiresCondition: jetafterburner
+	AttackAircraft:
+		Voice: GenAttackSilent
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	ChangesHealth@HealingField1:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@HealingField2:
+		RequiresCondition: (HealingField) && !disabled
+	ChangesHealth@PROPAGANDA1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDA2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage1:
+		RequiresCondition: (PropagandaEffect && !upsubliminal) && !disabled
+	ChangesHealth@PROPAGANDAPercentage2:
+		RequiresCondition: (PropagandaEffect && upsubliminal) && !disabled
+	DeathSounds@jetfalling:
+		Voice: Die
+		RequiresCondition: airborne && !chronobeamed
+	FireWarheadsOnDeath@jetcrash:
+		Weapon: RetailJetCrash
+		EmptyWeapon: RetailJetCrash
+		Type: CenterPosition
+		RequiresCondition: airborne && !chronobeamed
+	GeneralsAttackAirVoice:
+		AttackAirVoice: AttackAir
+		AttackVoice: Action
+	GeneralsCaptureSound:
+		CaptureTypes: vehicle
+		StartSounds: ihijweaa.aud
+		Sounds: ihijhia.aud, ihijhib.aud, ihijhic.aud
+		Delay: 12
+	GeneralsConditionSound@retailclank:
+		RequiresCondition: generals-reallydamaged
+		Sounds: gbuidama.wav, gbuidamb.wav, gbuidamc.wav, gbuidamd.wav, gbuidame.wav, gbuidamf.wav, gbuidamg.wav
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsEjectPilot@vet1:
+		PilotActor: usa_pilot
+		RequiresCondition: rank-veteran == 1
+		Voice: Eject
+	GeneralsEjectPilot@vet2:
+		PilotActor: usa_pilot_lvl2
+		RequiresCondition: rank-veteran == 2
+		Voice: Eject
+	GeneralsEjectPilot@vet3:
+		PilotActor: usa_pilot_lvl3
+		RequiresCondition: rank-veteran == 3
+		Voice: Eject
+	GeneralsEventVoices:
+		LowFuelVoice: LowFuel
+	GrantConditionOnDamageState@retailclank:
+		Condition: generals-reallydamaged
+		ValidDamageStates: Critical
+	Guard:
+		Voice: Guard
+	KillsSelf@empcrash:
+		RequiresCondition: empdisable && airborne && electronics
+	VehicleStolenNotice:
+	Voiced:
+		VoiceSet: GenUSAStealthFighterVoice

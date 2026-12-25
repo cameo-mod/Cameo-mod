@@ -1,0 +1,509 @@
+World:
+	FactionCA@usa:
+		Name: USA GEN
+		InternalName: usa
+		Game: Generals
+		Side: Command & Conquer Generals
+		Description: faction_usa.description
+	FactionCA@usa-super:
+		Name: Alexander GEN
+		InternalName: usasuper
+		Selectable: false
+		Game: Generals
+		Side: USA
+		Description: faction_usa_super.description
+	FactionCA@usa-laser:
+		Name: Pinpoint GEN
+		InternalName: usalsr
+		Selectable: false
+		Game: Generals
+		Side: USA
+		Description: faction_usa_laser.description
+	FactionCA@usa-air:
+		Name: Granger GEN
+		InternalName: usaair
+		Selectable: false
+		Game: Generals
+		Side: USA
+		Description: faction_usa_air.description
+	FactionCA@china:
+		Name: China GEN
+		InternalName: china
+		Game: Generals
+		Side: Command & Conquer Generals
+		Description: faction_china.description
+	FactionCA@china-inf:
+		Name: Anvil GEN
+		InternalName: chinainf
+		Selectable: false
+		Game: Generals
+		Side: China
+		Description: faction_china_inf.description
+	FactionCA@china-tnk:
+		Name: Kwai GEN
+		InternalName: chinatnk
+		Selectable: false
+		Game: Generals
+		Side: China
+		Description: faction_china_tnk.description
+	FactionCA@china-atom:
+		Name: Tao GEN
+		InternalName: chinaatom
+		Selectable: false
+		Game: Generals
+		Side: China
+		Description: faction_china_atom.description
+	FactionCA@gla:
+		Name: GLA GEN
+		InternalName: gla
+		Game: Generals
+		Side: Command & Conquer Generals
+		Description: faction_gla.description
+	FactionCA@gla-toxin:
+		Name: Thrax GEN
+		InternalName: glatoxin
+		Selectable: false
+		Game: Generals
+		Side: GLA
+		Description: faction_gla_toxin.description
+	FactionCA@gla-demo:
+		Name: Demo GEN
+		InternalName: glademo
+		Selectable: false
+		Game: Generals
+		Side: GLA
+		Description: faction_gla_demo.description
+	FactionCA@gla-camo:
+		Name: Kassad GEN
+		InternalName: glacamo
+		Selectable: false
+		Game: Generals
+		Side: GLA
+		Description: faction_gla_camo.description
+	FactionCA@china-special:
+		Name: Tigress GEN
+		InternalName: leang
+		Selectable: false
+		Game: Boss
+		Side: Boss Factions
+		Description: faction_china_special.description
+	FactionCA@RandomCNCGUSA:
+		Name: Any USA
+		InternalName: RandomUSA
+		Selectable: false
+		RandomFactionMembers: usa, usasuper, usaair, usalsr
+		Game: Generals
+		Side: Random
+		Description: faction_randomcncgusa.description
+	FactionCA@RandomCNCGCHINA:
+		Name: Any China
+		InternalName: RandomChina
+		Selectable: false
+		RandomFactionMembers: china, chinainf, chinatnk, chinaatom
+		Game: Generals
+		Side: Random
+		Description: faction_randomcncgchina.description
+	FactionCA@RandomCNCGGLA:
+		Name: Any GLA
+		InternalName: RandomGLA
+		Selectable: false
+		RandomFactionMembers: gla, glatoxin, glademo, glacamo
+		Game: Generals
+		Side: Random
+		Description: faction_randomcncggla.description
+	FactionCA@RandomCNCG:
+		Name: Random Generals
+		InternalName: Randomcncg
+		Selectable: true
+		RandomFactionMembers: usa, china, gla
+		Game: Generals
+		Side: Random
+		Description: faction_randomcncg.description
+	####################################################################################################
+	#		C&C GENERALS
+	####################################################################################################
+
+	StartingUnits@mcvonlygla:
+		Class: none
+		ClassName: MCV Only
+		Factions: gla, glademo, glatoxin, glacamo
+		BaseActor: gla_commandcenter
+		SupportActors: gla_worker
+
+	StartingUnits@defaultgla:
+		Class: light
+		ClassName: Light Support
+		Factions: gla, glademo, glatoxin, glacamo
+		BaseActor: gla_commandcenter
+		SupportActors: gla_worker, gla_rebel, gla_rebel, gla_rebel, gla_combatcycle, gla_technical, gla_quadcannon
+
+	StartingUnits@heavygla:
+		Class: heavy
+		ClassName: Heavy Support
+		Factions: gla, glademo, glatoxin, glacamo
+		BaseActor: gla_commandcenter
+		SupportActors: gla_worker, gla_rebel, gla_rebel, gla_rebel, gla_combatcycle, gla_scorpiontank, gla_maraudertank, gla_quadcannon
+
+	StartingUnits@mcvonlychina:
+		Class: none
+		ClassName: MCV Only
+		Factions: china, chinainf, chinatnk, chinaatom
+		BaseActor: china_commandcenter
+		SupportActors: china_mobileconstructionvehicle
+
+	StartingUnits@defaultchina:
+		Class: light
+		ClassName: Light Support
+		Factions: china, chinainf, chinatnk, chinaatom
+		BaseActor: china_commandcenter
+		SupportActors: china_mobileconstructionvehicle, china_redguard, china_redguard, china_redguard, china_gattlingtank, china_dragontank
+
+	StartingUnits@heavychina:
+		Class: heavy
+		ClassName: Heavy Support
+		Factions: china, chinainf, chinatnk, chinaatom
+		BaseActor: china_commandcenter
+		SupportActors: china_mobileconstructionvehicle, china_redguard, china_redguard, china_redguard, china_gattlingtank, china_gattlingtank, china_battlemastertank, china_battlemastertank, china_dragontank
+
+	StartingUnits@mcvonlyusa:
+		Class: none
+		ClassName: MCV Only
+		Factions: usa, usasuper, usaair, usalsr
+		BaseActor: usa_commandcenter
+		SupportActors: usa_mobileconstructionvehicle
+	StartingUnits@defaultusa:
+		Class: light
+		ClassName: Light Support
+		Factions: usa, usasuper, usaair, usalsr
+		BaseActor: usa_commandcenter
+		SupportActors: usa_mobileconstructionvehicle, usa_ranger, usa_ranger, usa_missiledefender, usa_humvee, usa_humvee
+	StartingUnits@heavyusa:
+		Class: heavy
+		ClassName: Heavy Support
+		Factions: usa, usasuper, usaair, usalsr
+		BaseActor: usa_commandcenter
+		SupportActors: usa_mobileconstructionvehicle, usa_ranger, usa_ranger, usa_missiledefender, usa_humvee, usa_humvee, usa_crusadertank, usa_paladintank, usa_avenger
+
+	StartingUnits@mcvonlyleang:
+		Class: none
+		ClassName: MCV Only
+		Factions: leang
+		BaseActor: china_mobileconstructionvehicleboss
+	StartingUnits@defaultleang:
+		Class: light
+		ClassName: Light Support
+		Factions: leang
+		BaseActor: china_mobileconstructionvehicleboss
+		SupportActors: china_ranger, china_ranger, china_leanggattlingtank, china_leangdragontank
+	StartingUnits@heavyleang:
+		Class: heavy
+		ClassName: Heavy Support
+		Factions: leang
+		BaseActor: china_mobileconstructionvehicleboss
+		SupportActors: china_ranger, china_ranger, china_leangtankhunter, china_leanggattlingtank, china_leangdragontank, china_paladintank, china_paladintank, china_avenger
+
+Player:
+	# the original's rank-1 promotion point.
+	GeneralsRankOnePoint:
+		Factions: usa, usaair, usalsr, usasuper, china, chinainf, chinatnk, chinaatom, gla, glatoxin, glademo, glacamo
+		Options: default
+		Condition: haspoints
+	# The Generals rank gates leave the shared promotion table at its stock values.
+	ProvidesPrerequisite@generalsrank3:
+		Prerequisite: rank3
+		RequiresCondition: generalsrank3
+		Factions: usa, usaair, usalsr, usasuper, china, chinainf, chinatnk, chinaatom, gla, glatoxin, glademo, glacamo
+	ProvidesPrerequisite@generalsrank5:
+		Prerequisite: rank5
+		RequiresCondition: generalsrank5
+		Factions: usa, usaair, usalsr, usasuper, china, chinainf, chinatnk, chinaatom, gla, glatoxin, glademo, glacamo
+	# rank variants v2: stock Science.ini rank per general (carpet bombing rank5 for the Tank General only, rank3 for the other China generals; GPS Scrambler rank5 except the Stealth General rank3).
+	ProvidesPrerequisite@carpetbomb5:
+		Prerequisite: rank_carpetbomb
+		RequiresCondition: generalsrank5
+		Factions: chinatnk
+	ProvidesPrerequisite@carpetbomb3:
+		Prerequisite: rank_carpetbomb
+		RequiresCondition: generalsrank3
+		Factions: china, chinainf, chinaatom
+	ProvidesPrerequisite@gpsscrambler5:
+		Prerequisite: rank_gpsscrambler
+		RequiresCondition: generalsrank5
+		Factions: gla
+	ProvidesPrerequisite@gpsscrambler3:
+		Prerequisite: rank_gpsscrambler
+		RequiresCondition: generalsrank3
+		Factions: glacamo
+	ProvidesPrerequisite@usaside:
+		Factions: usa, usaair, usalsr, usasuper
+		Prerequisite: usa_side
+	ProvidesPrerequisite@chinaside:
+		Factions: china, chinainf, chinatnk, chinaatom
+		Prerequisite: china_side
+	# EVERY China variant INCLUDING Generals' Leang. `china_side` deliberately leaves
+	# `leang` out: giving it to her surfaces the base promotions her own parallel set
+	# excludes with `!<base>`, which costs Tigress four of them. So content that belongs
+	# to all of China AND Leang, like Black Lotus and the Hacker, needs its own token.
+	# Added 2026-09-06 after `~chselected` was tried on those two and dropped Tigress
+	# from 77 buildable actors to 75.
+	ProvidesPrerequisite@chinaorleang:
+		Factions: china, chinainf, chinatnk, chinaatom, leang
+		Prerequisite: china_or_leang
+	# The USA counterpart of china_or_leang above, added 2026-09-06 (round 44).
+	# usa_pathfinder is buildable by the four USA generals AND by Tigress, who reaches
+	# it through china_promotion_pathfinder (gated ~china_commandcenterleang), which
+	# inherits the USA promotion and therefore grants usa_promotion_pathfinder.
+	# It carried NO positive faction scope, so it sat greyed in the China and GLA menus
+	# instead of being hidden. A bare ~usa_side would have taken it away from Tigress,
+	# which is the same trap that cost her two units earlier in the day.
+	ProvidesPrerequisite@usaorleang:
+		Factions: usa, usaair, usalsr, usasuper, leang
+		Prerequisite: usa_or_leang
+	ProvidesPrerequisite@glaside:
+		Factions: gla, glatoxin, glademo, glacamo
+		Prerequisite: gla_side
+	ProvidesPrerequisite@generalsmcv:
+		Prerequisite: generals_allows_mcv
+		RequiresCondition: BuildingsOwned < 5
+	ExternalCondition@InternetCentersOwned:
+		Condition: InternetCentersOwned
+	ProvidesPrerequisite@numberofinternetcenters2:
+		Prerequisite: numberofinternetcenters2
+		RequiresCondition: (InternetCentersOwned >= 2)
+	ProvidesPrerequisite@numberofinternetcenters3:
+		Prerequisite: numberofinternetcenters3
+		RequiresCondition: (InternetCentersOwned >= 3)
+	ProvidesPrerequisite@numberofinternetcenters4:
+		Prerequisite: numberofinternetcenters4
+		RequiresCondition: (InternetCentersOwned >= 4)
+	ProvidesPrerequisite@numberofinternetcenters5:
+		Prerequisite: numberofinternetcenters5
+		RequiresCondition: (InternetCentersOwned >= 5)
+	ProvidesPrerequisite@numberofinternetcenters6:
+		Prerequisite: numberofinternetcenters6
+		RequiresCondition: (InternetCentersOwned >= 6)
+	ProvidesPrerequisite@numberofinternetcenters7:
+		Prerequisite: numberofinternetcenters7
+		RequiresCondition: (InternetCentersOwned >= 7)
+	ProvidesPrerequisite@numberofinternetcenters8:
+		Prerequisite: numberofinternetcenters8
+		RequiresCondition: (InternetCentersOwned >= 8)
+	ProvidesPrerequisite@numberofinternetcenters9:
+		Prerequisite: numberofinternetcenters9
+		RequiresCondition: (InternetCentersOwned >= 9)
+	ProvidesPrerequisite@numberofinternetcenters10:
+		Prerequisite: numberofinternetcenters10
+		RequiresCondition: (InternetCentersOwned >= 10)
+	ProvidesPrerequisite@anyusa:
+		Prerequisite: usaselected
+		Factions: usa, usaair, usalsr, usasuper
+	ProvidesPrerequisite@regular-usa:
+		Prerequisite: usa_normal
+		Factions: usa
+	ProvidesPrerequisite@usa-air:
+		Prerequisite: usa_airforcegeneral
+		Factions: usaair
+	ProvidesPrerequisite@usa-laser:
+		Prerequisite: usa_lasergeneral
+		Factions: usalsr
+	ProvidesPrerequisite@usa-super:
+		Prerequisite: usa_superweaponsgeneral
+		Factions: usasuper
+	ProvidesPrerequisite@usa_promotion_stealthfighter:
+		Prerequisite: usa_promotion_stealthfighter
+		Factions: usaair
+	ProvidesPrerequisite@canselectrepair:
+		Prerequisite: canselectrepair
+		Factions: usaair, glacamo, chinatnk, chinaatom
+	ProvidesPrerequisite@anychina:
+		Prerequisite: chselected
+		Factions: china, chinainf, chinatnk, chinaatom
+	# `leang` (FactionCA@china-special, "Tigress GEN") is a selectable lobby
+	# faction with, before this line, no positive prerequisite token anywhere:
+	# 93 ProvidesPrerequisite blocks in this file carry a Factions: list and
+	# none of them named it, while its ShockWave twin `sleang` appears in 8.
+	# Its content was therefore left ungated to stay reachable at all
+	# (`china_leangbarracks`/`china_leangsupplycenter` on bare `anypower`,
+	# `china_leanggattlingtank` on bare `~techlevel.low`), which leaked the
+	# whole boss-general tech tree to every faction in the mod. Mirrors
+	# @anychina above; the ShockWave side already does exactly this with
+	# `schina_leang`. See an internal note Round 29.
+	ProvidesPrerequisite@anyleang:
+		Prerequisite: leangselected
+		Factions: leang
+	ProvidesPrerequisite@genatomictanksprereq:
+		Prerequisite: genatomictanksprereq
+		Factions: china, chinatnk, chinaatom
+	ProvidesPrerequisite@genchbunkerprereq:
+		Prerequisite: genchbunkerprereq
+		Factions: china, chinatnk, chinaatom
+	ProvidesPrerequisite@genoverlordprereq:
+		Prerequisite: genoverlordprereq
+		Factions: china, chinaatom
+	ProvidesPrerequisite@genoverlord2prereq:
+		Prerequisite: genoverlord2prereq
+		Factions: chinatnk
+	ProvidesPrerequisite@genhelixprereq:
+		Prerequisite: genhelixprereq
+		Factions: china, chinainf, chinatnk, chinaatom
+	ProvidesPrerequisite@genmigprereq:
+		Prerequisite: genmigprereq
+		Factions: china, chinainf, chinatnk, chinaatom
+	ProvidesPrerequisite@genneutronshellsprereq:
+		Prerequisite: genneutronshellsprereq
+		Factions: china, chinatnk, chinainf, chinaatom
+	ProvidesPrerequisite@genredguardtrainingprereq:
+		Prerequisite: genredguardtrainingprereq
+		Factions: china, chinainf, chinatnk, chinaatom
+	ProvidesPrerequisite@genminigunnerprereq:
+		Prerequisite: genminigunnerprereq
+		Factions: chinainf
+	ProvidesPrerequisite@gentankhunterprereq:
+		Prerequisite: gentankhunterprereq
+		Factions: china, chinainf, chinatnk, chinaatom
+	ProvidesPrerequisite@gengattlingtankprereq:
+		Prerequisite: gengattlingtankprereq
+		Factions: china, chinatnk, chinaatom
+	ProvidesPrerequisite@genlisteningoutpostprereq:
+		Prerequisite: genlisteningoutpostprereq
+		Factions: china, chinatnk, chinaatom
+	ProvidesPrerequisite@gennationalismprereq:
+		Prerequisite: gennationalismprereq
+		Factions: china, chinatnk, chinaatom
+	ProvidesPrerequisite@regular-china:
+		Prerequisite: china_normal
+		Factions: china
+	ProvidesPrerequisite@tank-china:
+		Prerequisite: china_tankgeneral
+		Factions: chinatnk
+	ProvidesPrerequisite@inf-china:
+		Prerequisite: china_infantrygeneral
+		Factions: chinainf
+	ProvidesPrerequisite@nuke-china:
+		Prerequisite: china_nukegeneral
+		Factions: chinaatom
+	ProvidesPrerequisite@frenzy:
+		Prerequisite: canselectfrenzy
+		Factions: chinainf
+	ProvidesPrerequisite@china_upgrade_nucleartanks:
+		Prerequisite: china_upgrade_nucleartanks
+		Factions: chinaatom
+	ProvidesPrerequisite@china_upgrade_uraniumshells:
+		Prerequisite: china_upgrade_uraniumshells
+		Factions: chinaatom
+	ProvidesPrerequisite@china_promotion_nukecannon:
+		Prerequisite: china_promotion_nukecannon
+		Factions: chinaatom
+	ProvidesPrerequisite@anygla:
+		Prerequisite: glaselected
+		Factions: gla, glatoxin, glademo, glacamo
+	ProvidesPrerequisite@regular-gla:
+		Prerequisite: gla_normalgeneral
+		Factions: gla
+	ProvidesPrerequisite@gla-toxin:
+		Prerequisite: gla_toxingeneral
+		Factions: glatoxin
+	ProvidesPrerequisite@gla-demo:
+		Prerequisite: gla_demolitiongeneral
+		Factions: glademo
+	ProvidesPrerequisite@gla-camo:
+		Prerequisite: gla_stealthgeneral
+		Factions: glacamo
+	ProvidesPrerequisite@gla_upgrade_toxinshells:
+		Prerequisite: gla_upgrade_toxinshells
+		Factions: glatoxin
+	ProvidesPrerequisite@gla_upgrade_anthraxbeta:
+		Prerequisite: gla_upgrade_anthraxbeta
+		Factions: glatoxin
+	ProvidesPrerequisite@gla_upgrade_boobytraps:
+		Prerequisite: gla_upgrade_boobytraps
+		Factions: glademo
+	ProvidesPrerequisite@gla_upgrade_camouflage:
+		Prerequisite: gla_upgrade_camouflage
+		Factions: glacamo
+	ProvidesPrerequisite@gla_upgrade_camonetting:
+		Prerequisite: gla_upgrade_camonetting
+		Factions: glacamo
+	ProvidesPrerequisite@gla_palacehijackerproxy:
+		Prerequisite: gla_palacehijackerproxy
+		Factions: glacamo
+	ProvidesPrerequisite@gla_promotion_hijacker:
+		Prerequisite: gla_promotion_hijacker
+		Factions: glacamo
+	ProvidesPrerequisite@upcamonettingprereq:
+		Prerequisite: upcamonettingprereq
+		Factions: gla, glademo, glacamo
+	ProvidesPrerequisite@glscrapcarprereq:
+		Prerequisite: glscrapcarprereq
+		Factions: gla, glatoxin, glademo, glacamo
+	ProvidesPrerequisite@gle1toxinprereq:
+		Prerequisite: gle1toxinprereq
+		Factions: glatoxin
+	ProvidesPrerequisite@gle1prereq:
+		Prerequisite: gle1prereq
+		Factions: gla, glademo, glacamo
+	ProvidesPrerequisite@glscorpionprereq:
+		Prerequisite: glscorpionprereq
+		Factions: gla, glademo, glatoxin
+	ProvidesPrerequisite@normalscudstorm:
+		Prerequisite: normalscudstorm
+		Factions: gla, glademo, glacamo, glatoxin
+	ProvidesPrerequisite@glradarvanprereq:
+		Prerequisite: glradarvanprereq
+		Factions: gla, glademo, glatoxin, glacamo
+	ProvidesPrerequisite@glquadprereq:
+		Prerequisite: glquadprereq
+		Factions: gla, glademo, glatoxin, glacamo
+	ProvidesPrerequisite@gltechnicalprereq:
+		Prerequisite: gltechnicalprereq
+		Factions: gla, glademo, glatoxin, glacamo
+	ProvidesPrerequisite@gltractorprereq:
+		Prerequisite: gltractorprereq
+		Factions: gla, glademo, glatoxin, glacamo
+	ProvidesPrerequisite@glmarauderprereq:
+		Prerequisite: glmarauderprereq
+		Factions: gla, glademo, glatoxin
+	ProvidesPrerequisite@glbikeprereq:
+		Prerequisite: glbikeprereq
+		Factions: gla, glacamo
+	ProvidesPrerequisite@glstingerprereq:
+		Prerequisite: glstingerprereq
+		Factions: gla, glacamo, glademo, glatoxin
+	ProvidesPrerequisite@normalscudlauncher:
+		Prerequisite: normalscudlauncher
+		Factions: gla, glacamo, glademo, glatoxin
+	GrantConditionOnPrerequisite@GLA:
+		Condition: hasglaranks
+		Prerequisites: mmgla, glaselected
+	GrantConditionOnPrerequisite@USA:
+		Condition: hasusaranks
+		Prerequisites: mmusa, usaselected
+	GrantConditionOnPrerequisite@CHINA:
+		Condition: haschinaranks
+		Prerequisites: mmchina, chselected
+	GrantConditionOnPrerequisite@LEANG:
+		Condition: hasleangranks
+		Prerequisites: mmleang
+##################################################
+#	Common
+##################################################
+
+World:
+
+Player:
+	ProvidesPrerequisite@usaside:
+		Factions: usa, usaair, usalsr, usasuper
+		Prerequisite: usa_side
+	ProvidesPrerequisite@chinaside:
+		Factions: china, chinainf, chinatnk, chinaatom
+		Prerequisite: china_side
+	ProvidesPrerequisite@glaside:
+		Factions: gla, glatoxin, glademo, glacamo
+		Prerequisite: gla_side
+	ProvidesPrerequisite@generalsmcv:
+		Prerequisite: generals_allows_mcv
+		RequiresCondition: BuildingsOwned < 5
+
+#########################################
+#           INHERITABLES
+#########################################

@@ -1,0 +1,42 @@
+#
+gla_bombtruck:
+	idle1:
+		Filename: gla_bombtruck.png
+		Facings: 32
+		UseClassicFacings: False
+		Start: 0
+		Offset: 0.0000,-10.0000
+		Scale: 1
+		Length: 1
+		ShadowStart: -1
+		Stride: 1
+	idle2:
+		Filename: gla_bombtruck.png
+		Facings: 32
+		UseClassicFacings: False
+		Start: 0
+		Offset: 0.0000,-10.0000
+		Scale: 1
+		Length: 1
+		ShadowStart: -1
+		Stride: 1
+	damaged-idle1:
+		Filename: gla_bombtruck_damaged_idle.png
+		Facings: 32
+		UseClassicFacings: False
+		Start: 0
+		Offset: 0.0000,-10.0000
+		Scale: 1
+		Length: 1
+		ShadowStart: -1
+		Stride: 1
+	damaged-idle2:
+		Filename: gla_bombtruck_damaged_idle.png
+		Facings: 32
+		UseClassicFacings: False
+		Start: 0
+		Offset: 0.0000,-10.0000
+		Scale: 1
+		Length: 1
+		ShadowStart: -1
+		Stride: 1

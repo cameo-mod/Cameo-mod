@@ -1,0 +1,27 @@
+# Generals detonate button (2026-12-10): a widget of its own, loaded by the World trait GeneralsDetonateUi; the shared ingame chrome is not touched.
+# It floats just above the command bar (COMMAND_BAR_BACKGROUND in chrome/ingame_player.yaml: X 5, Y WINDOW_HEIGHT - 49, Width 416, Height 44), at the left edge.
+# DETONATE_ICON (retail's SUSuicideAttk, 60 x 48) replaces the text when the chrome image generals-detonate/suicide exists; GeneralsDetonateButtonLogic checks, and a pack without it keeps the text button.
+# Shown only while a selected unit can detonate (GeneralsDetonateButtonLogic). Stock: Demo_Command_TertiarySuicide, label "Su&icide" (CONTROLBAR:SuicideAttack), tooltip "Detonate".
+Container@GENERALS_DETONATE_ROOT:
+	Logic: GeneralsDetonateButtonLogic
+	X: 14
+	Y: WINDOW_HEIGHT - 82
+	Width: 76
+	Height: 28
+	Children:
+		Button@DETONATE_BUTTON:
+			Width: 76
+			Height: 28
+			Background: sidebar-button
+			VisualHeight: 0
+			Text: Suicide
+			Key: GeneralsDetonate
+			TooltipText: button-generals-detonate-tooltip
+			TooltipContainer: TOOLTIP_CONTAINER
+			Children:
+				Image@DETONATE_ICON:
+					Visible: false
+					Width: 60
+					Height: 48
+					ImageCollection: generals-detonate
+					ImageName: suicide

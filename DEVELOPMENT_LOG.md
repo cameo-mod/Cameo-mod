@@ -1,3 +1,7 @@
+## 2026-12-14 - Generals module and tests
+
+- Added the Generals trait module and its automated tests. The root allowlist records the two new project directories.
+
 ### 2026-10-17 — Devin-Developer: P1a master-identical cancel binding (Sonnet 607743672 item)
 - Sonnet accepted `607743672` statically; lead made its one non-blocking item blocking for default-off identity: the unconditional branches bound `currentBuilding` into `NotePendingTerminal`, but master binds `AllQueued().LastOrDefault(i => i.Item == name) ?? currentBuilding` — same-name twins would emit different telemetry than master.
 - Fix (static only): new eval seam `BaseBuilderQueueEvalCA.CancelBindTarget<T>(queued, itemNameOf, itemName, fallback)` = master's `LastOrDefault ?? fallback` verbatim; used at the limit (~QM:999), exhaustion (~QM:1172) and saturation (~QM:1218) cancel sites. Under a live cert the resolved last IS currentBuilding (unique enabled same-name + resolved==intended) — identical on both paths. Relocation mass-cancel already bound `item` per master (it iterates the enumerable directly); demand path is name-bound via NoteExternalCancel — no divergence.

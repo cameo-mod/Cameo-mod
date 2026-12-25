@@ -1,0 +1,127 @@
+Speech:
+	DisablePrefixes: BattlePlanBombardment, BattlePlanSearchAndDestroy, BattlePlanHoldTheLine
+	Notifications:
+		ScudStormReady: scudrea1
+			Priority: true
+		BattlePlanBombardment: bbombard
+		BattlePlanSearchAndDestroy: bsearcha
+		BattlePlanHoldTheLine: bholdthe
+		# UPGRADE-NOTIFS begin
+		GenUpgradeNationalism: iredu2
+		GenUpgradeAmericaRangerFlashBangGrenade: iranu1
+		GenUpgradeAmericaTOWMissile: vhumu1
+		GenUpgradeComancheRocketPods: vcomu1
+		GenUpgradeAmericaLaserMissiles: vrapu2
+		GenUpgradeAmericaAdvancedTraining: iranu4a
+		GenUpgradeAmericaDroneArmor: vcruu3b
+		GenUpgradeAmericaCompositeArmor: vcruu1
+		GenUpgradeChinaBlackNapalm: vdrau1
+		GenUpgradeChinaChainGuns: vgatu1
+		GenUpgradeChinaAircraftArmor: vmigu1
+		GenUpgradeChinaSubliminalMessaging: vpocu1
+		GenUpgradeChinaUraniumShells: vbatu1
+		GenUpgradeChinaNuclearTanks: vbatu2
+		GenUpgradeGLAScorpionRocket: vscou1
+		GenUpgradeGLARadarVanScan: vradmoe
+		GenUpgradeGLAAnthraxBeta: vtoxu1
+		GenUpgradeGLAToxinShells: vscou2
+		GenUpgradeGLACamouflage: irebu2
+		GenUpgradeGLAAPRockets: vrocu2
+		GenUpgradeGLAJunkRepair: vscou3
+		GenUpgradeGLAAPBullets: irebu1
+		GenUpgradeGLABuggyAmmo: vrocu1
+		GenUpgradeGLAArmTheMob: iangu1c
+		GenUpgradeAmericaSupplyLines: vchiu1c
+		GenUpgradeAmericaCountermeasures: vrapu3a
+		GenUpgradeAmericaBunkerBusters: vauru1a
+		GenUpgradeAmericaChemicalSuits: iranu2b
+		GenUpgradeGLAWorkerShoes: iworu1c
+		GenUpgradeGLAInfantryRebelBoobyTrapAttack: irebu3a
+		GenUpgradeGLACamoNetting: irpgu1c
+		GenUpgradeGLAAnthraxGamma: vtoxu2b
+		GenUpgradeChinaTankAutoLoader: vbatu3a
+		GenUpgradeChinaWGUraniumShells: vbatu5c
+		GenUpgradeChinaFusionReactors: vbatu4c
+		GenUpgradeChinaMines: gminepla
+		GenUpgradeChinaEMPMines: gminepla
+		GenUpgradeChinaSatelliteHackOne: sciainte
+		GenUpgradeChinaSatelliteHackTwo: sciainte
+		# UPGRADE-NOTIFS end
+		# EVA-NOTIFS begin
+		GenSWDetectedNuke: gdetnuke
+			Priority: true
+		GenSWDetectedParticleCannon: gdetpart
+			Priority: true
+		GenSWDetectedScudStorm: gdetscud
+			Priority: true
+		GenSWIncomingParticleCannon: glanpart
+			Priority: true
+		GenSWIncomingScudStorm: glanscud
+			Priority: true
+		GenSWIncomingGPSScrambler: gscramb
+			Priority: true
+		GenSWIncomingSneakAttack: gsneak
+			Priority: true
+		GenScudStormLaunched: gscudlau
+			Priority: true
+		GenBuildingBeingCaptured: gbeingcap
+		GenEnemyBurtonDetected: genburt
+		GenEnemyBlackLotusDetected: genlotus
+		GenEnemyJarmenKellDetected: genkell
+		GenOwnBurtonDetected: gownburt
+		GenOwnBlackLotusDetected: gownlotus
+		GenOwnJarmenKellDetected: gownkell
+	# EVA-NOTIFS end
+
+# EVA-SOUNDS begin: the Generals voice variants get a Sounds prefix, switched off for every Sounds id except the two wired
+Sounds:
+	Prefixes:
+		gla: gla_
+		glacamo: gla_
+		glatoxin: gla_
+		glademo: gla_
+		china: ch_
+		chinainf: ch_
+		chinatnk: ch_
+		chinaatom: ch_
+		usa: usa_
+		usalsr: usa_
+		usasuper: usa_
+		usaair: usa_
+		leang: ch_
+	DisablePrefixes: Appear, Beepy2, Beepy3, Beepy6, CashTickDown, CashTickUp, ChatLine, ClickDisabledSound, ClickSound, Cloak, Clock, Construction, Country1, Country4, DisablePower, EnablePower, HeavyDoor, Keystroke, LevelUp, LevelUpAW, LevelUpRA1, LevelUpRA2, NewTarget, RadarDown, RadarUp, Sell, SignalFlare, SignalFlareEast, SignalFlareNorth, SignalFlareSouth, SignalFlareWest, Target1, Target2, Target3, Text, AlertBuzzer, AlertBleep, BaseSetup
+# EVA-SOUNDS end
+
+# Retail unit promotion sound: AudioEvent UnitPromoted = gunitpra.
+# The Generals variants prefix the clip (usa_, ch_, gla_), so the clip exists under those three names.
+Sounds:
+	Notifications:
+		GenUnitPromoted: gunitpra
+		GenRadarDown: gradardn
+			VolumeModifier: 0.45
+		GenRadarUp: gradarup
+			VolumeModifier: 0.45
+
+# Stock NoCanDoSound (SoundEffects.ini 663-668, uralsetn). One clip for usa, china
+# and gla (the Speech prefixes usa_, ch_, gla_). Played by CannotPlaceAudio: NoCanDo on the Generals placement queues (fix-generals-blocked-audio.py).
+Speech:
+	Notifications:
+		NoCanDo: nocando
+		GenBossBuildingSabotaged: iranbaa, iranbab, iranbac, iranbad
+		GenBossBuildingStolen: iranbsa, iranbsb, iranbsc
+		GenOurBuildingCaptured: bldcap1, gbldcapb, gbldcapc
+		GenSWAllyLaunchedNuke: gallynuk
+			Priority: true
+		GenSWAllyLaunchedParticleCannon: gallypar
+			Priority: true
+		GenSWAllyLaunchedScudStorm: gallyscd
+			Priority: true
+		GenSWSilent:
+		GenUnitLost: unitlst1
+			Cooldown: 15000
+		GenUpgradeHelixBunker: vhelu2a
+		GenUpgradeHelixGattlingCannon: vhelu2c
+		GenUpgradeHelixNapalmBomb: vhelu2d
+		GenUpgradeHelixNukeBomb: vhelu2e
+		GenUpgradeHelixSpeakerTower: vhelu2b
+		GenZHSilent:

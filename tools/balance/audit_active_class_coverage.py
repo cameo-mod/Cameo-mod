@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT / "tools" / "audit"))
 
 from cameo_model import Model  # noqa: E402
 from class_membership import classify  # noqa: E402
+from health_trait import health_trait  # noqa: E402
 from extract_stats import actor_subtype  # noqa: E402
 
 
@@ -53,7 +54,7 @@ def collect(model: Model) -> tuple[list[str], dict[str, dict]]:
                     "class": cls,
                     "reason": reason,
                     "direct_prerequisites_satisfied": False,
-                    "has_health": bool(resolved.get("Health", "HP")),
+                    "has_health": bool(resolved.get(health_trait(resolved), "HP")),
                     "queue": resolved.get("Buildable", "Queue") or "",
                     "source": source.as_posix(),
                     "factions": [],

@@ -1,0 +1,3382 @@
+china_redguard:
+	Inherits: ^generals_effects_soldier
+	Inherits@barracksheal: ^GeneralsBarracksHealing
+	Inherits@faerie: ^GeneralsFaerieFire
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
+	Inherits@horde: ^HordeBonus
+	Inherits@cap: ^BuildingCaptureUpgrade
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@RadiationSuits: ^RadiationSuits
+	Buildable:
+		BuildDuration: 500
+		BuildPaletteOrder: 20
+		Queue: Infantry, RAInfantry
+		Description: actor_china_redguard.description
+		Prerequisites: barracks, ~chselected, ~!china_infantrygeneral
+	Valued:
+		Cost: 300
+	Tooltip:
+		Name: actor_china_redguard.name
+	Mobile:
+		Speed: 56
+	GeneralsHealth:
+		HP: 8000
+	AutoTarget:
+		ScanRadius: 4
+	Armament@PRIMARY:
+		LocalOffset: 126, -143, 318
+		Weapon: china_guardrifle # ZH parity: no air targeting (strip-infantry-air.py)
+		MuzzleSequence: field-muzzle
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: china_guardriflegarrison
+		MuzzleSequence: muzzle
+	AttackFrontal:
+		FacingTolerance: 0
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	AcceptsDeliveredExperience:
+		ValidTypes: infantry
+	Voiced:
+		VoiceSet: RedGuardVoice
+	RenderSprites:
+		PlayerPalette: generals
+	ProducibleWithLevel:
+		Prerequisites: china_promotion_redguardtraining
+		InitialLevels: 1
+	ProductionCostMultiplier@china_tankgeneral:
+		Multiplier: 110
+		Prerequisites: china_tankgeneral
+		Queue: Infantry, RAInfantry
+	ProductionCostMultiplier@china_nukegeneral:
+		Multiplier: 130
+		Prerequisites: china_nukegeneral
+		Queue: Infantry, RAInfantry
+	GainsExperience:
+		Conditions:
+			400: rank-veteran
+			800: rank-veteran
+			1600: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	WithParachute:
+		# parachute palette
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+	RevealsShroud:
+		Range: 5552
+
+china_minigunner:
+	Inherits: china_redguard
+	Inherits@chaingun: ^ChaingunUpgrade
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Buildable:
+		BuildDuration: 500
+		BuildPaletteOrder: 20
+		Description: actor_china_minigunner.description
+		Prerequisites: barracks, ~genminigunnerprereq
+	Valued:
+		Cost: 350
+	Tooltip:
+		Name: actor_china_minigunner.name
+	Armament@PRIMARY:
+		LocalOffset: 158, -144, 326
+		Weapon: china_minigunnergatling
+		MuzzleSequence: field-muzzle
+	Armament@PRIMARYAA:
+		Weapon: china_minigunnergatlingaa
+		LocalOffset: 158, -144, 326
+		MuzzleSequence: field-muzzle
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: china_minigunnergatling
+		MuzzleSequence: muzzle
+	WithMuzzleOverlay:
+	ProducibleWithLevel:
+		InitialLevels: 2
+		Prerequisites: china_promotion_redguardtraining
+	ProducibleWithLevel@2:
+		Prerequisites: china_infantrygeneral, !china_promotion_redguardtraining
+		InitialLevels: 1
+	GeneralsHealth:
+		HP: 10000
+	AmmoPool:
+		Ammo: 8
+		AmmoCondition: ammo
+	ReloadAmmoPool:
+		Delay: 50
+		Count: 1
+	ReloadDelayMultiplier@GattlingSpeed:
+		RequiresCondition: !ammo
+		Modifier: 75
+	GainsExperience:
+		Conditions:
+			400: rank-veteran
+			800: rank-veteran
+			1600: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	RenderSprites:
+		PlayerPalette: generals
+	WithParachute:
+		# parachute palette
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+	RevealsShroud:
+		Range: 4096
+
+china_tankhunter:
+	Inherits: ^GeneralsCopy_E3  # was E3
+	Inherits@barracksheal: ^GeneralsBarracksHealing
+	Inherits@faerie: ^GeneralsFaerieFire
+	Inherits@horde: ^HordeBonus
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@RadiationSuits: ^RadiationSuits
+	-Health:
+	GeneralsHealth:
+		HP: 9000
+	Valued:
+		Cost: 300
+	Tooltip:
+		Name: actor_china_tankhunter.name
+	Buildable:
+		BuildDuration: 150
+		BuildPaletteOrder: 20
+		Prerequisites: barracks, ~chselected
+		Queue: Infantry, RAInfantry
+		Description: actor_china_tankhunter.description
+	Armament@PRIMARY:
+		Weapon: china_tankhuntermissile
+		LocalOffset: 256,43,341
+		FireDelay: 5
+		PauseOnCondition: deployed
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: china_tankhuntermissileg
+	Armament@c4:
+		Weapon: china_tankhunterattach1
+		Cursor: c4
+		Name: secondary
+		RequiresCondition: deployed
+	Armament@c4b:
+		Weapon: china_tankhunterattach2
+		Cursor: c4
+		Name: secondary
+		RequiresCondition: deployed
+	Voiced:
+		VoiceSet: TankHunterVoice
+	ProductionCostMultiplier@china_tankgeneral:
+		Multiplier: 110
+		Prerequisites: china_tankgeneral
+		Queue: Infantry, RAInfantry
+	ProductionCostMultiplier@china_nukegeneral:
+		Multiplier: 130
+		Prerequisites: china_nukegeneral
+		Queue: Infantry, RAInfantry
+	ProducibleWithLevel:
+		Prerequisites: china_infantrygeneral
+		InitialLevels: 1
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_tankhunter
+	GrantConditionOnDeploy:
+		DeployedCondition: deployed
+		UndeployOnMove: false
+		UndeployOnPickup: false
+		RequiresCondition: !botmicro
+	WithDecoration@he:
+		Sequence: ammo_he
+		RequiresCondition: !deployed
+		RequiresSelection: true
+	WithDecoration@c4:
+		Sequence: ammo_c4
+		RequiresCondition: deployed
+		RequiresSelection: true
+	# strip-gdi-upgrades-from-generals: three Tiberian Dawn GDI research trees reached this unit through Inherits: E3
+	-RevealsShroudMultiplier@td_gdi_upgrade_longrangesensors:
+	-DetectCloakedMultiplier@td_gdi_upgrade_longrangesensors:
+	-InaccuracyMultiplier@td_gdi_upgrade_longrangesensors:
+	-FirepowerMultiplier@td_gdi_upgrade_longrangesensors:
+	-RangeMultiplier@td_gdi_upgrade_longrangesensors:
+	-GrantConditionOnPrerequisite@td_gdi_upgrade_longrangesensors:
+	-RangeMultiplier@td_gdi_upgrade_advancedmissiletargeting:
+	-FirepowerMultiplier@td_gdi_upgrade_advancedmissiletargeting:
+	-GrantConditionOnPrerequisite@td_gdi_upgrade_advancedmissiletargeting:
+	-Armament@AdvancedMissileTargeting:
+	-Armament@AdvancedMissileTargetingGARRISONED:
+	-FirepowerMultiplier@td_gdi_upgrade_cuttingedgeequipment:
+	-ReloadDelayMultiplier@td_gdi_upgrade_cuttingedgeequipment:
+	-ReloadAmmoDelayMultiplier@td_gdi_upgrade_cuttingedgeequipment:
+	-DamageMultiplier@td_gdi_upgrade_cuttingedgeequipment:
+	-GrantConditionOnPrerequisite@td_gdi_upgrade_cuttingedgeequipment:
+	WithParachute:
+		# parachute palette
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+	RevealsShroud:
+		Range: 6144
+
+china_hacker:
+	Inherits: ^generals_effects_soldier
+	Inherits@faerie: ^GeneralsFaerieFire
+	Inherits@selection: ^SelectableEconomicUnit
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
+	Inherits@editorhack: ^DeployableInfantryEditor
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@RadiationSuits: ^RadiationSuits
+	Valued:
+		Cost: 625
+	Tooltip:
+		Name: actor_china_hacker.name
+	Buildable:
+		BuildDuration: 1000
+		BuildPaletteOrder: 40
+		# NO POSITIVE FACTION SCOPE, DELIBERATELY LEFT THAT WAY. `~chselected` is the
+		# obvious fix and it is WRONG here: Leang does not hold `chselected`, so
+		# adding it took Black Lotus and the Hacker away from Tigress (buildable
+		# audit 77 -> 75). Being greyed in a foreign palette is the lesser fault.
+		# A correct fix needs a token both China and Leang hold, or a parallel
+		# Leang actor like the promotions use.
+		Prerequisites: barracks, ~china_propagandacenter, ~!china_infantrygeneral, ~!anyschina, ~china_or_leang
+		Queue: Infantry, RAInfantry
+		Description: actor_china_hacker.description
+	Mobile:
+		Speed: 50
+		PauseOnCondition: disabled || hacking
+		RequireForceMoveCondition: !undeployed
+		ImmovableCondition: !undeployed
+	Passenger:
+		CargoType: Hacker
+		CustomPipType: blue
+		RequireForceMoveCondition: !undeployed
+		CargoConditions:
+			china_hackvan: indoors
+	GeneralsHealth:
+		HP: 8000
+	Armament@PRIMARY:
+		LocalOffset: 256,43,341
+		Weapon: china_hackerdisable
+		RequiresCondition: undeployed
+		PauseOnCondition: (!hack-complete) || !abilitybot
+	Armament@PRIMARYCHARGE:
+		LocalOffset: 256,43,341
+		Name: secondary
+		Weapon: china_hackercharge
+		RequiresCondition: undeployed
+		PauseOnCondition: !abilitybot
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: china_hackerdisable
+	AttackFrontal:
+		Armaments: primary, secondary
+		RequiresCondition: undeployed
+		FacingTolerance: 0
+	WithSpriteBody:
+		Sequence: deployed
+		Name: deployed
+		RequiresCondition: !undeployed || hacking
+	WithInfantryBody:
+		-IdleSequences:
+		StandSequences: stand
+		RequiresCondition: undeployed && !hacking
+	RejectsOrders@deployment:
+		Reject: AttackMove, AssaultMove
+		RequiresCondition: deployed
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	AcceptsDeliveredExperience:
+		ValidTypes: infantry
+	GrantConditionOnAttack@hackcomplete:
+		Condition: hack-complete
+		RevokeDelay: 60
+		ArmamentNames: secondary
+		RequiredShotsPerInstance: 10
+		MaximumInstances: 1
+		RevokeAll: true
+		RevokeOnNewTarget: true
+	GrantConditionOnAttack@hacking:
+		ArmamentNames: secondary
+		Condition: hacking
+		RevokeDelay: 50
+	GrantConditionOnDeploy:
+		DeployedCondition: deployed
+		UndeployedCondition: undeployed
+		UndeployOnMove: true
+		SkipMakeAnimation: true
+		RequiresCondition: !parachute
+		PauseOnCondition: disabled
+		Voice: Attack
+	-TakeCover:
+	Voiced:
+		VoiceSet: CHHackerVoice
+	ExperienceTrickler:
+		Interval: 60
+		Amount: 300
+		RequiresCondition: deployed || indoors
+		PauseOnCondition: disabled
+	CashTrickler@Rank0:
+		Interval: 60
+		Amount: 5
+		PauseOnCondition: disabled
+		RequiresCondition: (deployed || indoors) && rank-veteran == 0
+	CashTrickler@Rank1:
+		Interval: 60
+		Amount: 6
+		PauseOnCondition: disabled
+		RequiresCondition: (deployed || indoors) && rank-veteran == 1
+	CashTrickler@Rank2:
+		Interval: 60
+		Amount: 8
+		PauseOnCondition: disabled
+		RequiresCondition: (deployed || indoors) && rank-veteran == 2
+	CashTrickler@Rank3:
+		Interval: 60
+		Amount: 10
+		PauseOnCondition: disabled
+		RequiresCondition: (deployed || indoors) && rank-veteran == 3
+	CashTrickler@Rank4:
+		Interval: 60
+		Amount: 12
+		PauseOnCondition: disabled
+		RequiresCondition: (deployed || indoors) && rank-elite
+	CashTricklerMultiplier@indoors:
+		Modifier: 150
+		RequiresCondition: indoors
+	ProductionCostMultiplier@china_tankgeneral:
+		Multiplier: 110
+		Prerequisites: china_tankgeneral
+		Queue: Infantry, RAInfantry
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			600: rank-veteran
+			1000: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	RenderSprites:
+		PlayerPalette: generals
+	WithParachute:
+		# parachute palette
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+china_blacklotus:
+	Inherits: ^generals_effects_soldier
+	Inherits@barracksheal: ^GeneralsBarracksHealing
+	Inherits@faerie: ^GeneralsFaerieFire
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
+	Inherits@announce: ^AnnounceGlobal
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@MC: ^MCImmune
+	Inherits@RadiationSuits: ^RadiationSuits
+	Valued:
+		Cost: 1500
+	Tooltip:
+		Name: actor_china_blacklotus.name
+		RequiresCondition: !china_infantrygeneral
+	Tooltip@2:
+		Name: actor_china_blacklotus.name_2
+		RequiresCondition: china_infantrygeneral
+	Buildable:
+		BuildDuration: 1000
+		BuildLimit: 1
+		BuildPaletteOrder: 70
+		# NO POSITIVE FACTION SCOPE, DELIBERATELY LEFT THAT WAY. `~chselected` is the
+		# obvious fix and it is WRONG here: Leang does not hold `chselected`, so
+		# adding it took Black Lotus and the Hacker away from Tigress (buildable
+		# audit 77 -> 75). Being greyed in a foreign palette is the lesser fault.
+		# A correct fix needs a token both China and Leang hold, or a parallel
+		# Leang actor like the promotions use.
+		Prerequisites: barracks, ~china_propagandacenter, ~china_or_leang
+		Queue: Infantry, RAInfantry
+		Description: actor_china_blacklotus.description
+	Mobile:
+		Speed: 71
+	GeneralsHealth:
+		HP: 20000
+	Passenger:
+		CustomPipType: red
+	AutoTarget:
+		ScanRadius: 4
+		InitialStance: HoldFire
+	Armament@PRIMARY:
+		LocalOffset: 256,43,341
+		Weapon: china_lotusdisable
+		PauseOnCondition: (!hack-complete) || (!lotus-ordered && !abilitybot)
+		ForceTargetRelationships: Enemy
+	Armament@SUPER:
+		LocalOffset: 256,43,341
+		Weapon: china_superlotusdisable
+		PauseOnCondition: (!hack-complete) || (!lotus-ordered && !abilitybot)
+		RequiresCondition: china_infantrygeneral
+		ForceTargetRelationships: Enemy
+	Armament@CONTROL:
+		Weapon: china_lotuscontrol
+		Name: control
+		PauseOnCondition: (!hack-complete) || (!lotus-ordered && !abilitybot)
+		Voice: HackBuilding
+	Armament@CHARGE:
+		LocalOffset: 256,43,341
+		Name: secondary
+		Weapon: china_lotuscharge
+		RequiresCondition: !china_infantrygeneral
+		PauseOnCondition: (!lotus-ordered && !abilitybot)
+	Armament@SUPERCHARGE:
+		LocalOffset: 256,43,341
+		Name: secondary
+		Weapon: china_superlotuscharge
+		RequiresCondition: china_infantrygeneral
+		PauseOnCondition: (!lotus-ordered && !abilitybot)
+	MindControllerCA:
+		ArmamentNames: control
+		Capacity: 1
+	ReloadArmamentsBar:
+		Armaments: control
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: china_lotusdisable
+	Armament@GARRISONEDSUPER:
+		Name: garrisoned
+		Weapon: china_superlotusdisable
+		RequiresCondition: china_infantrygeneral
+	GrantConditionOnAttack@hackcomplete:
+		Condition: hack-complete
+		RevokeDelay: 61
+		ArmamentNames: secondary
+		RequiredShotsPerInstance: 15
+		MaximumInstances: 1
+		RevokeAll: true
+		RevokeOnNewTarget: true
+		RequiresCondition: !china_infantrygeneral
+	GrantConditionOnAttack@superhackcomplete:
+		Condition: hack-complete
+		RevokeDelay: 60
+		ArmamentNames: secondary
+		RequiredShotsPerInstance: 7
+		MaximumInstances: 1
+		RevokeAll: true
+		RevokeOnNewTarget: true
+		RequiresCondition: china_infantrygeneral
+	AttackFrontal:
+		Armaments: primary, secondary, control
+		FacingTolerance: 0
+	RevealOnFire:
+		ArmamentNames: primary, secondary, control
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	AcceptsDeliveredExperience:
+		ValidTypes: infantry
+	-TakeCover:
+	WithInfantryBody:
+		-IdleSequences:
+		StandSequences: stand, stand2   # wire-infantry-variants
+		DefaultAttackSequence: shoot
+	Voiced:
+		VoiceSet: GenCHLotusVoiceNoAttack
+	ReloadDelayMultiplier@superlotus:
+		Modifier: 75
+		RequiresCondition: china_infantrygeneral
+	RangeMultiplier@superlotus:
+		Modifier: 150
+		RequiresCondition: china_infantrygeneral
+	GrantConditionOnPrerequisite@china_infantrygeneral:
+		Condition: china_infantrygeneral
+		Prerequisites: china_infantrygeneral
+	ProductionCostMultiplier@china_tankgeneral:
+		Multiplier: 110
+		Prerequisites: china_tankgeneral
+		Queue: Infantry, RAInfantry
+	Cloak:
+		InitialDelay: 75
+		CloakDelay: 75
+		PauseOnCondition: disabled || base-reveal
+		IsPlayerPalette: true
+	GainsExperience:
+		Conditions:
+			300: rank-veteran
+			900: rank-veteran
+			1800: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	RenderSprites:
+		PlayerPalette: generals
+	WithParachute:
+		# parachute palette
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+	RevealsShroud:
+		Range: 10240
+
+china_ranger:
+	Inherits: usa_ranger
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Buildable:
+		BuildPaletteOrder: 20
+		Queue: Infantry, RAInfantry
+		# hidden 2026-09-17: non-canon unit on China's menu (K-CALL #15)
+		Prerequisites: barracks, ~disabled
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_ranger
+	RevealsShroud:
+		Range: 7552
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+
+china_leangtankhunter:
+	Inherits: china_tankhunter
+	Inherits@AP: ^APRocketUpgrade
+	Inherits@2: ^GeneralsUSAInfantry
+	Buildable:
+		BuildDuration: 150
+		BuildPaletteOrder: 20
+		Prerequisites: barracks, ~leangselected
+		Queue: Infantry, RAInfantry
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_tankhunter
+	RevealsShroud:
+		Range: 6144
+
+china_pathfinder:
+	Inherits: usa_pathfinder
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Buildable:
+		BuildDuration: 500
+		Queue: Infantry, RAInfantry
+		# `china_promotion_pathfinder` given a `~` on 2026-09-06 (round 44). NOTHING
+		# PROVIDES THAT TOKEN AND NOTHING IS MEANT TO, so this actor could never be
+		# built, and without the tilde an unmet prerequisite leaves the item VISIBLE
+		# and unbuildable: Tigress saw a permanently greyed Pathfinder next to a
+		# working one.
+		#
+		# It is not a wiring mistake in the promotion. Every Leang and cross-faction
+		# promotion in this file DELIBERATELY inherits its parent's token
+		# (`china_promotion_sneakattack` from GLA, all three
+		# `china_promotion_leangartillerybarrage*`), so buying
+		# `china_promotion_pathfinder` grants `usa_promotion_pathfinder` and unlocks
+		# `usa_pathfinder`, which Tigress reaches through the `usa_or_leang` token in
+		# rules/generals.yaml. That is the working path. This actor is a redundant
+		# duplicate of it.
+		#
+		# Hidden rather than deleted because removing content is the project owner's call; see
+		# itinerary item 4.3 on duplicate menu entries. Delete it, or give the
+		# promotion its own `ProvidesPrerequisite`, once he decides which Pathfinder
+		# Tigress should get.
+		Prerequisites: barracks, ~china_promotion_pathfinder, ~leangselected
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_pathfinder
+
+	Armament@GARRISONED:
+		MuzzleSequence: garrison-muzzle
+	GainsExperience:
+		Conditions:
+			125: rank-veteran
+			250: rank-veteran
+			500: rank-veteran
+
+china_leanghacker:
+	Inherits: china_hacker
+	Inherits@2: ^GeneralsUSAInfantry
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Buildable:
+		BuildDuration: 1000
+		Prerequisites: barracks, ~leangselected
+		Queue: Infantry, RAInfantry
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_hacker
+
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			600: rank-veteran
+			1000: rank-veteran
+	Valued:
+		Cost: 625
+
+china_jarmenkell:
+	Inherits: gla_jarmenkell
+	Inherits@2: ^GeneralsUSAInfantry
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Buildable:
+		BuildDuration: 1000
+		Queue: Infantry, RAInfantry
+		Prerequisites: china_scudstorm, ~leangselected
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_jarmenkell
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			400: rank-veteran
+			800: rank-veteran
+
+china_leangblacklotus:
+	Inherits: china_blacklotus
+	Inherits@2: ^GeneralsUSAInfantry
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Buildable:
+		BuildDuration: 1000
+		Queue: Infantry, RAInfantry
+		Prerequisites: china_leangnuclearsilo, ~leangselected
+	RenderSprites:
+		PlayerPalette: generals
+		Image: china_blacklotus
+	RevealsShroud:
+		Range: 10240
+	GainsExperience:
+		Conditions:
+			300: rank-veteran
+			900: rank-veteran
+			1800: rank-veteran
+
+china_colonelburton:
+	Armament@GARRISONED:
+		Name: garrisoned
+		Weapon: usa_burtonmggarrison
+		MuzzleSequence: muzzle
+	Inherits: usa_colonelburton
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Buildable:
+		BuildDuration: 1000
+		Queue: Infantry, RAInfantry
+		Prerequisites: china_particlecannon, ~leangselected
+	RenderSprites:
+		PlayerPalette: generals
+		Image: usa_colonelburton
+	GainsExperience:
+		Conditions:
+			400: rank-veteran
+			600: rank-veteran
+			1200: rank-veteran
+
+china_cinder_comingsoon:
+	Inherits: china_blacklotus
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Buildable:
+		Queue: Infantry
+		BuildPaletteOrder: 900
+		Prerequisites: ~china_side, ~china_branch_nuke, generals_comingsoon
+		Description: actor_china_cinder_comingsoon.description
+	Tooltip:
+		Name: actor_china_cinder_comingsoon.name
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: china_blacklotus
+	WithParachute:
+		# parachute palette
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+# Armored Dragon Command. Branch commando. Armored crew chief: rides a friendly tank, making it elite and crew-kill immune.
+
+china_ironjaw_comingsoon:
+	Inherits: china_blacklotus
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Buildable:
+		Queue: Infantry
+		BuildPaletteOrder: 900
+		Prerequisites: ~china_side, ~china_branch_armor, generals_comingsoon
+		Description: actor_china_ironjaw_comingsoon.description
+	Tooltip:
+		Name: actor_china_ironjaw_comingsoon.name
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: china_blacklotus
+	WithParachute:
+		# parachute palette
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+# Mass Mobilization Command. Branch commando. Commissar: supplies the horde bonus by presence, and converts enemy infantry.
+
+china_redbanner_comingsoon:
+	Inherits: china_blacklotus
+	WithInfantryBody@PARACHUTE:		# wire-parachute-body
+		StandSequences: parachute
+		RequiresCondition: parachute
+	Buildable:
+		Queue: Infantry
+		BuildPaletteOrder: 900
+		Prerequisites: ~china_side, ~china_branch_infantry, generals_comingsoon
+		Description: actor_china_redbanner_comingsoon.description
+	Tooltip:
+		Name: actor_china_redbanner_comingsoon.name
+	Valued:
+		Cost: 0
+	RenderSprites:
+		Image: china_blacklotus
+	WithParachute:
+		# parachute palette
+		Palette: raplayer_generals_drop
+		IsPlayerPalette: true
+
+china_blacklotus:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+china_hacker:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+china_minigunner:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+china_redguard:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+china_tankhunter:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+# Retail stealth on and off sounds in the engine's Cloak trait.
+china_blacklotus:
+	Cloak@TDcloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@TScloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@WC2INVISIBILITY:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+
+china_colonelburton:
+	Cloak@TDcloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@TScloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@WC2INVISIBILITY:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+
+china_jarmenkell:
+	Cloak@TDcloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@TScloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@WC2INVISIBILITY:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+
+china_leangblacklotus:
+	Cloak@TDcloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@TScloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@WC2INVISIBILITY:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+
+china_pathfinder:
+	Cloak@TDcloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@TScloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak@WC2INVISIBILITY:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+	Cloak:
+		CloakSound: gstealon.wav
+		UncloakSound: gstealof.wav
+
+china_colonelburton:
+	TakeCover:
+		RequiresCondition: false
+
+china_jarmenkell:
+	TakeCover:
+		RequiresCondition: false
+
+china_leangtankhunter:
+	TakeCover:
+		RequiresCondition: false
+
+china_minigunner:
+	TakeCover:
+		RequiresCondition: false
+
+china_ranger:
+	TakeCover:
+		RequiresCondition: false
+
+china_redguard:
+	TakeCover:
+		RequiresCondition: false
+
+china_tankhunter:
+	TakeCover:
+		RequiresCondition: false
+
+# Retail wounded stance is the REALLYDAMAGED art, so infantry show it at 35 percent.
+china_blacklotus:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+china_cinder_comingsoon:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+china_colonelburton:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+china_hacker:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+china_ironjaw_comingsoon:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+china_jarmenkell:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+china_leangblacklotus:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+china_leanghacker:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+china_leangtankhunter:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+china_minigunner:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+china_pathfinder:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+china_ranger:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+china_redbanner_comingsoon:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+china_redguard:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+china_tankhunter:
+	GeneralsHealth:
+		DamagedPercent: 35
+
+china_ranger:
+	Buildable:
+		BuildDuration: 250
+
+china_colonelburton:
+	Armament@GARRISONED:
+		Weapon: usa_burtonmg  # was usa_burtonmggarrison
+
+china_leangtankhunter:
+	Armament@GARRISONED:
+		Weapon: china_tankhuntermissile  # was china_tankhuntermissileg
+
+china_pathfinder:
+	Armament@GARRISONED:
+		Weapon: generals_genawp  # was usa_genawpg
+
+china_ranger:
+	Armament@GARRISONED:
+		Weapon: usa_rangermg  # was usa_rangermggarrison
+
+china_redguard:
+	Armament@GARRISONED:
+		Weapon: china_guardrifle  # was china_guardriflegarrison
+
+china_tankhunter:
+	Armament@GARRISONED:
+		Weapon: china_tankhuntermissile  # was china_tankhuntermissileg
+
+# Stock InfantryDustTrails: ParticleSysBone None InfantryDustTrails while MOVING (ChinaInfantry.ini 480 and the other infantry), ParticleSystem.ini 5159-5205.
+china_blacklotus:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+china_colonelburton:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+china_hacker:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+china_jarmenkell:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+china_leangblacklotus:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+china_leanghacker:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+china_leangtankhunter:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+china_minigunner:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+china_pathfinder:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+china_ranger:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+china_redguard:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+china_tankhunter:
+	LeavesTrails@DUST:
+		Image: generals_infdust
+		MovingInterval: 6
+		StationaryInterval: 0
+		TrailWhileStationary: False
+		SpawnAtLastPosition: False
+		Type: CenterPosition
+
+# Stock has no AutoHealBehavior on these objects: the CA self-heal is removed; children inherit the removal.
+china_tankhunter:
+	-ChangesHealth@SelfHealing:
+
+china_blacklotus:
+
+china_cinder_comingsoon:
+
+china_colonelburton:
+
+china_hacker:
+
+china_ironjaw_comingsoon:
+
+china_jarmenkell:
+
+china_leangblacklotus:
+
+china_leanghacker:
+
+china_minigunner:
+
+china_pathfinder:
+
+china_redbanner_comingsoon:
+
+china_redguard:
+
+china_blacklotus:
+	RangeMultiplier@superlotus:
+		Modifier: 100
+	ReloadDelayMultiplier@superlotus:
+		Modifier: 100
+	GrantConditionOnAttack@superhackcomplete:
+		RequiredShotsPerInstance: 15
+
+china_minigunner:
+	-ReloadDelayMultiplier@GattlingSpeed:
+	GrantConditionOnAttack@contfire:
+		Condition: contfire
+		RequiredShotsPerInstance: 7, 6
+		MaximumInstances: 2
+		RevokeDelay: 45
+		RevokeOnNewTarget: false
+		RevokeAll: true
+		ArmamentNames: primary, garrisoned
+	ReloadDelayMultiplier@contfire1:
+		Modifier: 50
+		RequiresCondition: contfire == 1
+	ReloadDelayMultiplier@contfire2:
+		Modifier: 34
+		RequiresCondition: contfire >= 2
+
+# china_officer's two armaments fire the weapon above.
+china_blacklotus:
+	AnnounceOnSeen:
+		Notification: GenEnemyBlackLotusDetected
+	NotifyOwnerWhenSeen:
+		Notification: GenOwnBlackLotusDetected
+
+china_colonelburton:
+	AnnounceOnSeen:
+		Notification: GenEnemyBurtonDetected
+	NotifyOwnerWhenSeen:
+		Notification: GenOwnBurtonDetected
+
+china_jarmenkell:
+	AnnounceOnSeen:
+		Notification: GenEnemyJarmenKellDetected
+	NotifyOwnerWhenSeen:
+		Notification: GenOwnJarmenKellDetected
+
+china_leangblacklotus:
+	AnnounceOnSeen:
+		Notification: GenEnemyBlackLotusDetected
+	NotifyOwnerWhenSeen:
+		Notification: GenOwnBlackLotusDetected
+
+china_colonelburton:
+	Selectable:
+		Bounds: 448, 768, 0, -256
+		DecorationBounds: 320, 725, 0, -256
+
+china_jarmenkell:
+	Selectable:
+		Bounds: 768, 568, 0, -192
+
+china_minigunner:
+	Selectable:
+		Bounds: 592, 768, 0, -256
+
+china_redguard:
+	Selectable:
+		Bounds: 520, 768, 0, -256
+		DecorationBounds: 376, 725, 0, -256
+	HitShape:
+		Type: Circle
+			Radius: 276
+
+china_blacklotus:
+	Buildable:
+		Description: actor_china_blacklotus.description
+
+china_hacker:
+	Buildable:
+		Description: actor_china_hacker.description
+
+china_leangblacklotus:
+	Buildable:
+		Description: actor_china_leangblacklotus.description
+
+china_leanghacker:
+	Buildable:
+		Description: actor_china_leanghacker.description
+
+china_redguard:
+	Buildable:
+		Description: actor_china_redguard.description
+
+china_leangtankhunter:
+	Buildable:
+		Description: actor_china_leangtankhunter.description
+
+china_minigunner:
+	Buildable:
+		Description: actor_china_minigunner.description
+
+china_tankhunter:
+	Buildable:
+		Description: actor_china_tankhunter.description
+
+china_blacklotus:
+	-Passenger:
+	GarrisonPassenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+			usa_barracks: barracksheal
+			china_barracks: barracksheal
+			china_leangbarracks: barracksheal
+			gla_barracks: barracksheal
+			usa_ambulance: ambulanceheal
+		Voice: Move
+
+china_hacker:
+	-Passenger:
+	GarrisonPassenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+		Voice: Move
+
+china_redguard:
+	-Passenger:
+	GarrisonPassenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+			usa_barracks: barracksheal
+			china_barracks: barracksheal
+			china_leangbarracks: barracksheal
+			gla_barracks: barracksheal
+			usa_ambulance: ambulanceheal
+		Voice: Move
+
+china_tankhunter:
+	-Passenger:
+	GarrisonPassenger:
+		CargoType: Infantry
+		CargoConditions:
+			fcom: garrisoned
+			miss: garrisoned
+			ramiss: garrisoned
+			ra1_allies_pillbox: garrisoned
+			ra1_allies_camopillbox: garrisoned
+			ra1_allies_bastionartillerybunker: garrisoned
+			ra2_allies_pillbox: garrisoned
+			ra2_soviets_battlebunker: garrisoned
+			naxis_naxibunker: garrisoned
+			terran_bunker: garrisoned
+			latinsyndicate_combatbarracks: biggarrisoned
+			latinsyndicate_defensebureau: biggarrisoned
+			latinsyndicate_bunkertower: biggarrisoned
+			td_gdi_assaultapc: battlefortresspassenger
+			ra2_allies_battlefortress: battlefortresspassenger
+			asianalliance_dragonfly: battlefortresspassenger
+			asianalliance_warturtle: battlefortresspassenger
+			latinsyndicate_narcohummer: battlefortresspassenger
+			latinsyndicate_carteltruck: battlefortresspassenger
+			latin_scrapcar_driveby: battlefortresspassenger
+			latin_scrapcar2_driveby: battlefortresspassenger
+			naxis_oldtank: battlefortresspassenger
+			naxis_shoekarn: battlefortresspassenger
+			steelconsortium_poseidontank: battlefortresspassenger
+			terran_pythean: battlefortresspassenger
+			zerg_behemoth: battlefortresspassenger
+			forgotten_m113adats: battlefortresspassenger
+			tkm_battlebus: battlefortresspassenger
+			forgotten_nomadbarracks: battlefortresspassenger
+			forgotten_thumperbus: battlefortresspassenger
+			usa_barracks: barracksheal
+			china_barracks: barracksheal
+			china_leangbarracks: barracksheal
+			gla_barracks: barracksheal
+			usa_ambulance: ambulanceheal
+		Voice: Move
+
+china_blacklotus:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences:
+
+china_cinder_comingsoon:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences:
+
+china_colonelburton:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences: idle1, idle2
+
+china_ironjaw_comingsoon:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences:
+
+china_jarmenkell:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences: idle1, idle2
+
+china_leangblacklotus:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences:
+
+china_minigunner:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences: idle1, idle2
+
+china_ranger:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences: idle1, idle2
+
+china_redbanner_comingsoon:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences:
+
+china_redguard:
+	WithInfantryBody:
+		StandSequences: stand
+		IdleSequences: idle1, idle2
+
+china_blacklotus:
+	GarrisonPassenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+china_hacker:
+	GarrisonPassenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+china_redguard:
+	GarrisonPassenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+china_tankhunter:
+	GarrisonPassenger:
+		CargoConditions:
+			usa_ambulance: ambulanceheal
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+		HealVoice: GetHealed
+
+china_blacklotus:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+china_cinder_comingsoon:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+china_colonelburton:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+china_hacker:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+china_ironjaw_comingsoon:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+china_jarmenkell:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+china_leangblacklotus:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+china_leanghacker:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+china_leangtankhunter:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+china_minigunner:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+china_pathfinder:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+china_ranger:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+china_redbanner_comingsoon:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+china_redguard:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+china_tankhunter:
+	SpawnActorOnDeath@burning:
+		Actor: generals_flaminginfantry
+		DeathType: FireDeath
+		OwnerType: InternalName
+		InternalOwner: Neutral
+
+china_blacklotus:
+	Crushable:
+		CrushClasses: vehicle
+
+china_colonelburton:
+	Crushable:
+		CrushClasses: vehicle
+
+china_jarmenkell:
+	Crushable:
+		CrushClasses: vehicle
+
+china_leangblacklotus:
+	Crushable:
+		CrushClasses: vehicle
+
+china_blacklotus:
+	GeneralsHealth:
+		HP: 24000
+
+china_colonelburton:
+	GeneralsHealth:
+		HP: 24000
+
+china_hacker:
+	GeneralsHealth:
+		HP: 12000
+
+china_jarmenkell:
+	GeneralsHealth:
+		HP: 24000
+
+china_leangblacklotus:
+	GeneralsHealth:
+		HP: 24000
+
+china_leanghacker:
+	GeneralsHealth:
+		HP: 12000
+
+china_leangtankhunter:
+	GeneralsHealth:
+		HP: 12000
+
+china_minigunner:
+	GeneralsHealth:
+		HP: 14400
+
+china_pathfinder:
+	GeneralsHealth:
+		HP: 14400
+
+china_ranger:
+	GeneralsHealth:
+		HP: 21600
+
+china_redguard:
+	GeneralsHealth:
+		HP: 14400
+
+china_tankhunter:
+	GeneralsHealth:
+		HP: 12000
+
+china_blacklotus:   # VoiceSet CHLotusVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+china_cinder_comingsoon:   # VoiceSet CHLotusVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+china_colonelburton:   # VoiceSet USABurtonVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+china_hacker:   # VoiceSet CHHackerVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+china_ironjaw_comingsoon:   # VoiceSet CHLotusVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+china_jarmenkell:   # VoiceSet GLJarmenVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+china_leangblacklotus:   # VoiceSet CHLotusVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+china_leanghacker:   # VoiceSet CHHackerVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+china_leangtankhunter:   # VoiceSet TankHunterVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+china_minigunner:   # VoiceSet RedGuardVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+china_pathfinder:   # VoiceSet USAPathfinderVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+china_ranger:   # VoiceSet USARangerVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+china_redbanner_comingsoon:   # VoiceSet CHLotusVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+china_redguard:   # VoiceSet RedGuardVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+china_tankhunter:   # VoiceSet TankHunterVoice has a Garrison key
+	Garrisoner:
+		Voice: Garrison
+
+china_blacklotus:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+china_cinder_comingsoon:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+china_colonelburton:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+china_hacker:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+china_ironjaw_comingsoon:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+china_jarmenkell:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+china_leangblacklotus:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+china_leanghacker:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+china_leangtankhunter:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+china_minigunner:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+china_pathfinder:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+china_ranger:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+china_redbanner_comingsoon:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+china_redguard:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+china_tankhunter:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.41
+
+china_blacklotus:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+china_cinder_comingsoon:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+	ActorLostNotification:
+		Notification: GenUnitLost
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	LotusCashHackPower@lotuscash:
+		IconImage: generals_seq_icon
+		Icons:
+			1: generals_cameo_sscashhack
+	Voiced:
+		VoiceSet: CHLotusVoice
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+
+china_colonelburton:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+china_hacker:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+china_ironjaw_comingsoon:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+	ActorLostNotification:
+		Notification: GenUnitLost
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	LotusCashHackPower@lotuscash:
+		IconImage: generals_seq_icon
+		Icons:
+			1: generals_cameo_sscashhack
+	Voiced:
+		VoiceSet: CHLotusVoice
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+
+china_jarmenkell:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+china_leangblacklotus:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+china_leanghacker:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+china_leangtankhunter:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+china_minigunner:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+china_pathfinder:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+china_ranger:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+china_redbanner_comingsoon:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+	ActorLostNotification:
+		Notification: GenUnitLost
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	LotusCashHackPower@lotuscash:
+		IconImage: generals_seq_icon
+		Icons:
+			1: generals_cameo_sscashhack
+	Voiced:
+		VoiceSet: CHLotusVoice
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+
+china_redguard:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+china_tankhunter:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: heal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.271
+
+china_jarmenkell:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+
+china_blacklotus:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+china_colonelburton:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+china_hacker:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+china_jarmenkell:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+china_leangblacklotus:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+china_leanghacker:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+china_leangtankhunter:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_Flak
+
+china_minigunner:  # stock InfGen_HumanArmor
+	Armor@gen:
+		Type: GenInfGen_HumanArmor_None
+
+china_pathfinder:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+china_ranger:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+china_redguard:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_None
+
+china_tankhunter:  # stock HumanArmor
+	Armor@gen:
+		Type: GenHumanArmor_Flak
+
+china_tankhunter:
+	-FirepowerMultiplier@GlobalBuffs:
+
+china_blacklotus:  # stock ChinaInfantryBlackLotus PoisonedBehavior (ChinaInfantry.ini 832): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+china_colonelburton:  # stock Boss_InfantryColonelBurton PoisonedBehavior (BossGeneral.ini 15850): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+china_hacker:  # stock ChinaInfantryHacker PoisonedBehavior (ChinaInfantry.ini 1432): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+china_jarmenkell:  # stock Boss_InfantryJarmenKell PoisonedBehavior (BossGeneral.ini 18238): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+china_leangblacklotus:  # stock ChinaInfantryBlackLotus PoisonedBehavior (ChinaInfantry.ini 832): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+china_leanghacker:  # stock ChinaInfantryHacker PoisonedBehavior (ChinaInfantry.ini 1432): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+china_leangtankhunter:  # stock ChinaInfantryTankHunter PoisonedBehavior (ChinaInfantry.ini 1124): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+china_minigunner:  # stock Infa_ChinaInfantryMiniGunner PoisonedBehavior (InfantryGeneral.ini 15128): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+china_pathfinder:  # stock Boss_InfantryPathfinder PoisonedBehavior (BossGeneral.ini 16732): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+china_ranger:  # stock Boss_InfantryRanger PoisonedBehavior (BossGeneral.ini 16388): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+china_redguard:  # stock ChinaInfantryRedguard PoisonedBehavior (ChinaInfantry.ini 392): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+china_tankhunter:  # stock ChinaInfantryTankHunter PoisonedBehavior (ChinaInfantry.ini 1124): 100 ms, 3000 ms
+	GeneralsPoisoned:
+		PoisonDamageTypes: GenPoison
+		RepeatDamageTypes: RadiationDeath
+		Interval: 3
+		Duration: 90
+
+china_hacker:  # stock Infa_ChinaInfantryHacker InfantryGeneral.ini 1243 (Infa_ChinaBarracksCommandSet slot 3)
+	Buildable:
+		Prerequisites: barracks, ~china_propagandacenter, ~china_or_leang
+
+china_minigunner:
+	Voiced:
+		VoiceSet: RedMinigunnerVoice
+
+china_blacklotus:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_colonelburton:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_hacker:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_jarmenkell:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_leangblacklotus:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_leanghacker:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_leangtankhunter:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_minigunner:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_pathfinder:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_ranger:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_redguard:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_tankhunter:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+china_blacklotus:
+	Captures@CAPTURES:
+		CaptureCompleteVoice: CaptureComplete
+
+china_colonelburton:
+	Armament@MELEE:
+		Voice: Melee
+
+china_leangblacklotus:
+	Captures@CAPTURES:
+		CaptureCompleteVoice: CaptureComplete
+
+china_minigunner:
+	Captures@CAPTURES:
+		CaptureCompleteVoice: TaskComplete
+
+china_ranger:
+	Captures@CAPTURES:
+		CaptureCompleteVoice: TaskComplete
+
+china_redguard:
+	Captures@CAPTURES:
+		CaptureCompleteVoice: TaskComplete
+
+china_hacker:
+	GrantConditionOnDeploy:
+		Voice: HackInternet
+
+china_leanghacker:
+	GrantConditionOnDeploy:
+		Voice: HackInternet
+
+china_hacker:
+	GrantConditionOnDeploy:
+		DeploySounds: ihacseta.aud
+		UndeploySounds: iblasetb.aud
+	AmbientSound@hackprep:
+		SoundFiles: ihaclo2a.aud, ihaclo2b.aud, ihaclo2c.aud
+		Volume: 0.5
+		RequiresCondition: hacking
+
+china_leanghacker:
+	GrantConditionOnDeploy:
+		DeploySounds: ihacseta.aud
+		UndeploySounds: iblasetb.aud
+	AmbientSound@hackprep:
+		SoundFiles: ihaclo2a.aud, ihaclo2b.aud, ihaclo2c.aud
+		Volume: 0.5
+		RequiresCondition: hacking
+
+china_blacklotus:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@lotusprep:
+		SoundFiles: ihaclo2a.aud, ihaclo2b.aud, ihaclo2c.aud
+		Volume: 0.5
+		RequiresCondition: lotus-typing || lotus-cash-hacking
+	GeneralsConditionSound@lotuspack:
+		RequiresCondition: !lotus-typing && !lotus-cash-hacking
+		Sounds: iblasetb.aud
+	GeneralsConditionSound@lotusunpack:
+		RequiresCondition: lotus-typing || lotus-cash-hacking
+		Sounds: iblaseta.wav
+	GeneralsEventVoices:
+		FearVoice: Fear
+		TaskCompleteVoice: DisableVehicleComplete
+		TaskCompleteWeapons: china_lotusdisable, china_superlotusdisable
+	GeneralsTargetedAttackAbility@lotus:
+		ArmamentNames: primary, control
+		ActiveCondition: lotus-ordered
+		ChargeArmamentNames: secondary
+		TargetRelationships: Enemy, Neutral
+		Type: lotus
+		Voice: HackVehicle
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	GrantConditionOnAttack@lotustyping:
+		Condition: lotus-typing
+		ArmamentNames: secondary
+		RevokeDelay: 65
+	GrantConditionOnBotOwner@abilitybot:
+		Condition: abilitybot
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
+	LotusCashHackPower@lotuscash:
+		IconImage: generals_seq_icon
+		OrderName: lotuscashhack
+		Icons:
+			1: generals_cameo_sscashhack
+		Names:
+			1: Steal Cash
+		Descriptions:
+			1: Send the Black Lotus to an enemy supply center. After she unpacks and hacks, she takes up to $1000 of its owner's cash. Nothing is taken if the supply center is lost before the hack lands.
+		Prerequisites:
+			1: china_lotuscashhack
+		AllowMultiple: True
+		ChargeInterval: 60
+		StartFullyCharged: True
+		Cursor: ability
+		Amount: 1000
+		ModeVoice: StealCashMode
+		OrderVoice: StealCashOrder
+		CompleteVoice: StealCashComplete
+		VictimNotification: CreditsStolen
+		HackingCondition: lotus-cash-hacking
+	ProducibleWithLevel@infantrygeneral:
+		Prerequisites: china_infantrygeneral
+		InitialLevels: 1
+	ProvidesPrerequisite@lotuscash:
+		Prerequisite: china_lotuscashhack
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+
+china_colonelburton:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 192, 71, 423
+	Armament@c4:
+		Voice: PlantCharge
+	GarrisonPassenger:
+		HealVoice: GetHealed
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+	GeneralsDetonateChargesPower:
+		Prerequisites:
+			1: ~leangselected
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsKnifeAttack:
+		Voice: Melee
+	GeneralsKnifeAttackPower:
+		Prerequisites:
+			1: ~leangselected
+	GeneralsRemoteChargePower:
+		Prerequisites:
+			1: ~leangselected
+	GeneralsRemoteCharges:
+		Voice: PlantCharge
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-cncplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: cncplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithMuzzleOverlay:
+
+china_jarmenkell:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	Armament@GARRISONED2:
+		Voice: SnipePilot
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 306, -22, 329
+	Armament@VEHICLE:
+		Voice: SnipePilot
+		MuzzleSequence: field-muzzle
+		LocalOffset: 306, -22, 329
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
+	GarrisonPassenger:
+		HealVoice: GetHealed
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithMuzzleOverlay:
+
+china_leangblacklotus:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@lotusprep:
+		SoundFiles: ihaclo2a.aud, ihaclo2b.aud, ihaclo2c.aud
+		Volume: 0.5
+		RequiresCondition: lotus-typing || lotus-cash-hacking
+	Armament@CONTROL:
+		Voice: HackBuilding
+	GarrisonPassenger:
+		HealVoice: GetHealed
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+	GeneralsConditionSound@lotuspack:
+		RequiresCondition: !lotus-typing && !lotus-cash-hacking
+		Sounds: iblasetb.aud
+	GeneralsConditionSound@lotusunpack:
+		RequiresCondition: lotus-typing || lotus-cash-hacking
+		Sounds: iblaseta.wav
+	GeneralsEventVoices:
+		FearVoice: Fear
+		TaskCompleteVoice: DisableVehicleComplete
+		TaskCompleteWeapons: china_lotusdisable, china_superlotusdisable
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	GrantConditionOnAttack@lotustyping:
+		Condition: lotus-typing
+		ArmamentNames: secondary
+		RevokeDelay: 65
+	LotusCashHackPower@lotuscash:
+		IconImage: generals_seq_icon
+		Icons:
+			1: generals_cameo_sscashhack
+	Voiced:
+		VoiceSet: CHLotusVoice
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+
+china_minigunner:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	FirepowerMultiplier@china_upgrade_chainguns:
+		RequiresCondition: gunsupgrade
+		Modifier: 125
+	GarrisonPassenger:
+		HealVoice: GetHealed
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+
+china_pathfinder:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	Armament@PRIMARY:
+		MuzzleSequence: field-muzzle
+		LocalOffset: 158, -31, 345
+	GarrisonPassenger:
+		HealVoice: GetHealed
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-cncplayer:
+		DeathTypes:
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+		DeathSequencePalette: cncplayer
+		DeathPaletteIsPlayerPalette: True
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithMuzzleOverlay:
+
+china_ranger:
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	Armament@GRENADE:
+		RequiresCondition: usa_upgrade_flashbanggrenades && ranger-flashbang
+	Armament@PRIMARY:
+		RequiresCondition: !ranger-flashbang
+		MuzzleSequence: field-muzzle
+		LocalOffset: 219, -69, 281
+	GarrisonPassenger:
+		HealVoice: GetHealed
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	GrantConditionOnDeploy@FLASHBANG:
+		DeployedCondition: ranger-flashbang
+		RequiresCondition: usa_upgrade_flashbanggrenades
+		SkipMakeAnimation: true
+		CanDeployOnRamps: true
+		Voice: ModeFlashBang
+		UndeployVoice: ModeGun
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 6
+			Tesla: 6
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithDeathAnimation@generals-palette-0-ra2effect:
+		DeathTypes:
+			RA2VirusDeath: 7
+			BruteMutate: 8
+		DeathSequencePalette: ra2effect
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 2
+			ExplosionDeath: 2
+			TiberiumDeath: 4
+			QuestionMutate: 1
+			RadiationDeath: 4
+
+china_hacker:
+	Voiced:
+		VoiceSet: GenCHHackerVoiceDeathNoAttack
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AmbientSound@cashping:
+		SoundFiles: ihaccasa.wav, ihaccasb.wav
+		Delay: 60
+		Interval: 60
+		Volume: 0.08
+		RequiresCondition: (deployed || indoors)
+	Armament@HackButton:
+		Name: hackbtn
+		Weapon: CHHackerDisableButton
+		LocalOffset: 256, 43, 341
+	Cloak@infantrygeneral:
+		RequiresCondition: hackerstealth
+		InitialDelay: 75
+		CloakDelay: 75
+		PauseOnCondition: deployed || disabled || base-reveal || cloak-force-disabled
+		IsPlayerPalette: true
+	FireArmamentAtPositionPower@hackbuilding:
+		IconImage: generals_seq_icon
+		Armament: hackbtn
+		OrderName: hackbuilding
+		AllowMultiple: False
+		Icons:
+			1: generals_cameo_ssbuildinghack
+		Names:
+			1: Disable Building
+		Descriptions:
+			1: Hack an enemy defense or building to disable it. Does not need the hacker to deploy; the internet hack stays on Deploy.
+		ChargeInterval: 200
+		StartFullyCharged: True
+		Cursor: ability
+		RequiresCondition: undeployed
+		FiringCondition: hackbuilding-firing
+		TargetsActors: true
+		Repeats: true
+		RepeatStartSound: ucapture.aud
+		Prerequisites:
+			1:
+		UnpackTicks: 219
+		PrepareTicks: 90
+		WorkingCondition: hacking
+		UnpackSound: ihacseta.aud
+		PackSound: iblasetb.aud
+		OrderVoice: Hack
+		ModeVoice: HackMode
+	GeneralsEventVoices:
+		FearVoice: Fear
+		TaskCompleteVoice: TaskComplete
+		TaskCompleteWeapons: china_hackerdisable
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	GeneralsVehicleHack:
+		Voice: HackVehicle
+		Weapon: CHInfaHackerVehicleDisable
+		RequiresCondition: infa-vehiclehack && undeployed
+	GeneralsVehicleHackPower:
+		IconImage: generals_seq_icon
+		OrderName: hackvehicle
+		Icons:
+			1: chinavehiclehack
+		Names:
+			1: Disable Vehicle
+		Descriptions:
+			1: Hack an enemy or neutral vehicle to disable it for 15 seconds.
+		ChargeInterval: 1
+		StartFullyCharged: True
+		Cursor: ability
+		BlockedCursor: generic-blocked
+		RequiresCondition: infa-vehiclehack && undeployed
+		Prerequisites:
+			1: ~china_side
+	GrantConditionOnBotOwner@abilitybot:
+		Condition: abilitybot
+		Bots: easiest, veryeasy, easy, medium, hard, veryhard, brutal, challenger, unbeatable, cameogod
+	GrantConditionOnPrerequisite@infantrygeneralstealth:
+		Condition: hackerstealth
+		Prerequisites: china_infantrygeneral
+	GrantConditionOnPrerequisite@vehiclehack:
+		Condition: infa-vehiclehack
+		Prerequisites: china_infantrygeneral
+	ProducibleWithLevel@infantrygeneral:
+		Prerequisites: china_infantrygeneral
+		InitialLevels: 1
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+
+china_leanghacker:
+	Voiced:
+		VoiceSet: GenCHHackerVoiceDeath
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	FireArmamentAtPositionPower@hackbuilding:
+		IconImage: generals_seq_icon
+		Icons:
+			1: generals_cameo_ssbuildinghack
+	GarrisonPassenger:
+		HealVoice: GetHealed
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+	GeneralsEventVoices:
+		FearVoice: Fear
+		TaskCompleteVoice: TaskComplete
+		TaskCompleteWeapons: china_hackerdisable
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	GeneralsVehicleHack:
+		Voice: HackVehicle
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+
+china_redguard:
+	Voiced:
+		VoiceSet: GenRedGuardVoiceDeath
+	DeathSounds@NORMAL:
+		DeathTypes: DefaultDeath, BulletDeath, SmallExplosionDeath, ExplosionDeath, RippedApartDeath
+	DeathSounds@BURNED:
+		Voice: Burned
+		DeathTypes: FireDeath, PsychicDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@POISONED:
+		Voice: Poisoned
+		DeathTypes: TiberiumDeath, RA2VirusDeath, RadiationDeath
+		RequiresCondition: !chronobeamed
+	DeathSounds@ZAPPED:
+		Voice: Zapped
+		DeathTypes: ElectricityDeath
+		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+	WithMuzzleOverlay:
+
+china_leangtankhunter:
+	Voiced:
+		VoiceSet: GenTankHunterVoiceDeath
+		RequiresCondition: !deployed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AttackFrontal:
+		Voice: GenAttackSilent
+	GarrisonPassenger:
+		HealVoice: GetHealed
+		HealActors: china_barracks, china_leangbarracks, gla_barracks, usa_barracks
+	GeneralsAttackAirVoice:
+		AttackAirVoice: AttackAir
+		AttackVoice: Attack
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	Voiced@tnt:
+		VoiceSet: GenTankHunterVoiceTNT
+		RequiresCondition: deployed
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+
+china_tankhunter:
+	Voiced:
+		VoiceSet: GenTankHunterVoiceDeath
+		RequiresCondition: !deployed
+	ActorLostNotification:
+		Notification: GenUnitLost
+	AttackFrontal:
+		Voice: GenAttackSilent
+	GeneralsAttackAirVoice:
+		AttackAirVoice: AttackAir
+		AttackVoice: Attack
+	GeneralsEventVoices:
+		FearVoice: Fear
+	GeneralsTunnelSounds:
+		EnterSounds: ggarenta.wav, ggarentb.wav, ggarentc.wav
+		ExitSounds: ggarexia.wav, ggarexib.wav, ggarexic.wav
+		EnterVolume: 0.7
+		ExitVolume: 0.8
+	Voiced@tnt:
+		VoiceSet: GenTankHunterVoiceTNT
+		RequiresCondition: deployed
+	WithDeathAnimation@effect:
+		DeathTypes:
+			ElectricityDeath: 7
+			Tesla: 7
+		DeathSequencePalette: player
+		DeathPaletteIsPlayerPalette: False
+	WithFacingDeathAnimation:
+		CrushedSequence: die-crushed
+		DeathSequencePalette: generals
+		DeathTypes:
+			DefaultDeath: 1
+			BruteMutate: 1
+			BulletDeath: 1
+			RippedApartDeath: 2
+			SmallExplosionDeath: 3
+			ExplosionDeath: 4
+			PsychicDeath: 5
+			TiberiumDeath: 6
+			RadiationDeath: 6
+			ContaminatorMutate: 1
+			QuestionMutate: 1
+
+china_blacklotus:
+	-WithDeathAnimation:
+
+china_hacker:
+	-WithDeathAnimation:
+
+china_minigunner:
+	-ReloadDelayMultiplier@GattlingSpeed2:
+
+china_redguard:
+	-WithDeathAnimation:
+
+china_tankhunter:
+	-WithDeathAnimation:

@@ -182,6 +182,8 @@ Fey's assets from his Summers' Solstice campaign.
 
 All assets from original games belong to their
 respective owners.
+Command & Conquer Generals and Zero Hour: the art, sound and voice files in the Generals pack are converted from the original game; copyright Electronic Arts.
+The Generals pack is a fan work, is not endorsed by Electronic Arts, and contains no music.
 
 Special thanks to the OpenRA developers for making
 this mod possible, and to all players of the mod

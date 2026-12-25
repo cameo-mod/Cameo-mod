@@ -1,0 +1,658 @@
+gla_stingersite:
+	Inherits: ^generals_effects_defense
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@AUTOTARGET: ^AutoTargetAll
+	Inherits@shape: ^2x2Shape
+	Inherits@camo: ^Generals_BuildingCamoLevel1
+	Inherits@fort: ^Generals_GLAFortifiable
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	-Health:
+	Valued:
+		Cost: 900
+	Tooltip:
+		Name: actor_gla_stingersite.name
+	Buildable:
+		BuildPaletteOrder: 60
+		Prerequisites: gla_barracks, ~glstingerprereq
+		Queue: Defence, RADefence
+		Description: actor_gla_stingersite.description
+	Selectable:
+		Bounds: 2048, 2048, 0, -512
+	SelectionDecorations:
+	GeneralsHealth:
+		HP: 85000
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 20480
+	Turreted:
+		TurnSpeed: 255
+		PauseOnCondition: disabled
+	Armament:
+		MuzzleSequence: muzzle
+		Weapon: GLStingerTargeting
+	AttackTurreted:
+		RequiresCondition: !build-incomplete
+		PauseOnCondition: disabled
+	MobSpawnerMaster@1:
+		Actors: gla_stingersite_soldier
+		RespawnTicks: 500
+		ExitByBudding: false
+		AggregateHealth: false
+		Offset: 255, 255, 0
+	MobSpawnerMaster@2:
+		Actors: gla_stingersite_soldier
+		Offset: 255,-255,0
+		RespawnTicks: 500
+		ExitByBudding: false
+		AggregateHealth: false
+	MobSpawnerMaster@3:
+		Actors: gla_stingersite_soldier
+		Offset: -255,255,0
+		RespawnTicks: 500
+		ExitByBudding: false
+		AggregateHealth: false
+	BodyOrientation:
+		QuantizedFacings: 8
+	DetectCloaked:
+		Range: 5c0
+		RequiresCondition: !disabled
+		DetectionTypes: Cloak, Hijacker
+	Power:
+		Amount: 0
+	Building:
+		Footprint: xx xx
+		Dimensions: 2,2
+	Voiced:
+		VoiceSet: Generals_GLStingerSiteVoice
+	SpawnActorOnDeath@hole:
+		Actor: gla_stingersite_hole
+	RenderSprites:
+		PlayerPalette: generals
+	WithMuzzleOverlay:
+
+gla_tunnelnetwork:
+	Inherits: ^generals_effects_defense
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@IDISABLE: ^DisabledOverlay
+	Inherits@AUTOTARGET: ^AutoTargetAll
+	Inherits@shape: ^2x2Shape
+	Inherits@camo: ^Generals_BuildingCamoLevel1
+	Inherits@EMP: ^DefenseTurretedEMP
+	Inherits@fort: ^Generals_GLAFortifiable
+	Inherits@AP: ^Generals_APBulletUpgrade
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	-Health:
+	WithSpriteTurret:		# wire-sprite-turret
+	Valued:
+		Cost: 800
+	Tooltip:
+		Name: actor_gla_tunnelnetwork.name
+	Buildable:
+		BuildPaletteOrder: 60
+		Prerequisites: ~disabled #gla_barracks, ~techlevel.low, ~glaselected, ~!gla_toxingeneral
+		Queue: Defence, RADefence
+		Description: actor_gla_tunnelnetwork.description
+	Selectable:
+		Bounds: 2048, 2048
+	GeneralsHealth:
+		HP: 80000
+	Armor:
+		Type: Heavy
+	RevealsShroud:
+		Range: 7c0
+	Turreted:
+		TurnSpeed: 255
+		Offset: 0,-192,-309
+	Armament@PRIMARY:
+		Weapon: gla_tunnel_weapon
+		LocalOffset: 256,128,0, 256,-128,0
+		LocalYaw: -100,100
+	AttackTurreted:
+		RequiresCondition: !build-incomplete
+	BodyOrientation:
+		QuantizedFacings: 8
+	DetectCloaked:
+		Range: 5c0
+		RequiresCondition: (!lowpower) && !disabled
+	Power:
+		Amount: 0
+	Building:
+		Footprint: xx== xx== ====
+		Dimensions: 4, 3
+		LocalCenterOffset: -1024, -512, 0
+	FreeActor@1:
+		Actor: gla_rpgtrooper
+		SpawnOffset: 1,1
+		Facing: 64
+		AllowRespawn: True
+	FreeActor@2:
+		Actor: gla_rpgtrooper
+		SpawnOffset: 0,1
+		Facing: 64
+		AllowRespawn: True
+	TeleportNetworkPrimaryExit:
+	TeleportNetwork:
+		Type: nydus
+	RallyPoint:
+		Path: 1,1
+		IsPlayerPalette: true
+	Exit:
+	Voiced:
+		VoiceSet: Generals_GLTunnelNetworkVoice
+	SpawnActorOnDeath@hole:
+		Actor: gla_tunnelnetwork_hole
+	RenderSprites:
+		PlayerPalette: generals
+
+gla_toxinnetwork:
+	Inherits: gla_tunnelnetwork
+	WithSpriteTurret:		# wire-sprite-turret
+	Valued:
+		Cost: 800
+	Tooltip:
+		Name: actor_gla_toxinnetwork.name
+	Buildable:
+		BuildPaletteOrder: 60
+		Prerequisites: gla_barracks, ~glaselected, ~gla_toxingeneral   # was ~disabled #gla_barracks, ~techlevel.low, ~glaselected, ~gla_toxingeneral
+		Icon: generals_cameo_sutoxictunnel
+	Armament@PRIMARY:
+		Weapon: gla_tunneltoxinweapon
+		LocalOffset: 446, 0, 694
+		LocalYaw: 0
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_toxinnetwork
+
+gla_demotrap:
+	Inherits: ^generals_effects_defense
+	Inherits@instant-building: ^GeneralsInstantBuilding
+	-WithMakeAnimation:
+	Inherits@AUTOTARGET: ^AutoTargetGround
+	-Health:
+	Selectable:
+		Bounds: 1024, 1024
+	Valued:
+		Cost: 400
+	Tooltip:
+		Name: actor_gla_demotrap.name
+	Buildable:
+		BuildPaletteOrder: 40
+		Prerequisites: gla_barracks, gla_weaponsdealer, ~glaselected
+		Queue: Defence, RADefence
+		BuildDurationModifier: 100
+		BuildDuration: 375
+		Description: actor_gla_demotrap.description
+	Building:
+	GeneralsHealth:
+		HP: 10000
+	RevealsShroud:
+		Range: 5120
+	FireWarheadsOnDeath:
+		Weapon: GLBarrelExplode
+		EmptyWeapon: GLBarrelExplode
+		DamageSource: Killer
+	Armament@PRIMARY:
+		MuzzleSequence: muzzle
+		Weapon: GeneralsDemoTrapTrigger
+	GrantConditionOnAttack:
+		Condition: triggered
+		PauseOnCondition: disabled
+	GrantConditionOnDeploy:
+		DeployedCondition: triggered
+		PauseOnCondition: disabled
+	-DamageMultiplier@IRONCURTAIN:
+	KillsSelf:
+		Delay: 10
+		RequiresCondition: (invulnerability || triggered || trap-detonate) && !chronobeamed
+	AttackTurreted:
+		RequiresCondition: !build-incomplete
+		PauseOnCondition: disabled
+	BodyOrientation:
+		QuantizedFacings: 8
+	WithMuzzleOverlay:
+	Turreted:
+		TurnSpeed: 255
+		PauseOnCondition: disabled
+	Power:
+		Amount: 0
+	Cloak:
+		InitialDelay: 8
+		CloakDelay: 8
+		PauseOnCondition: cloak-force-disabled || base-reveal || disabled || triggered || trap-detonate
+		IsPlayerPalette: true
+		UncloakOn: Attack, Unload, Infiltrate, Demolish, Move
+	-MustBeDestroyed:
+	GrantConditionOnPrerequisite@gla_toxingeneral:
+		Condition: gla_toxingeneral
+		Prerequisites: gla_toxingeneral
+	FireWarheadsOnDeath@antraxbeta1:
+		Weapon: GLAnthraxBlue
+		EmptyWeapon: GLAnthraxBlue
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && !chronobeamed && !gla_upgrade_anthraxgamma
+	RequiresBuildableArea:
+		AreaTypes: building
+		Adjacent: 9
+	-CaptureManager:
+	-Capturable:
+	-CapturableProgressBar:
+	-CapturableProgressBlink:
+	RenderSprites:
+		PlayerPalette: generals
+
+gla_stingersite:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+gla_tunnelnetwork:
+	AnnounceOnDamageState@damagedretail:
+		Voice: Damaged
+		Chance: 100
+		ValidDamageStates: Heavy
+	AnnounceOnDamageState@criticalretail:
+		Voice: Critical
+		Chance: 100
+		ValidDamageStates: Critical
+
+gla_demotrap:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+gla_stingersite:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+gla_tunnelnetwork:
+	AmbientSound@underconstruction:
+		SoundFiles: gconlo2a.wav, gconlo2b.wav, gconlo2c.wav, gconlo2d.wav, gconlo2e.wav, gconlo2f.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+		Delay: 24
+
+gla_stingersite:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+
+gla_tunnelnetwork:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_structuresmalldeath
+		EmptyWeapon: generals_retaildeath_fx_structuresmalldeath
+		Type: CenterPosition
+
+gla_demotrap:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+gla_stingersite:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+gla_toxinnetwork:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+gla_tunnelnetwork:
+	Sellable:
+		SellSounds: ucredupa.wav
+
+gla_demotrap:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_stingersite:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_toxinnetwork:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_tunnelnetwork:
+	WithDeathAnimation:
+		DeathSequencePalette: generals
+
+gla_demotrap:
+	Buildable:
+		BuildDuration: 150
+
+gla_stingersite:
+	Buildable:
+		BuildDuration: 750
+
+# the Demo Trap plays its stock select clip
+gla_demotrap:
+	Voiced:
+		VoiceSet: gla_demotrap_voice
+
+gla_tunnelnetwork:   # also: china_tunnelnetwork, gla_toxinnetwork
+	Turreted:
+		Offset: 122,119,0
+		InitialFacing: 349
+		PauseOnCondition: disabled
+	Armament@PRIMARY:
+		LocalOffset: 371,0,683
+		LocalYaw: 0
+
+gla_stingersite:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+
+gla_toxinnetwork:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+
+gla_tunnelnetwork:
+	CaptureManager:
+		BeingCapturedNotification: GenBuildingBeingCaptured
+
+gla_demotrap:
+	Buildable:
+		Description: actor_gla_demotrap.description
+
+gla_stingersite:
+	Buildable:
+		Description: actor_gla_stingersite.description
+
+gla_tunnelnetwork:
+	Buildable:
+		Description: actor_gla_tunnelnetwork.description
+
+gla_tunnelnetwork:
+	Buildable:
+		Prerequisites: gla_barracks, ~glaselected, ~!gla_toxingeneral
+
+gla_stingersite:   # stock 36 x 36: 12 cells inside the stock box turned onto the grid (margin 17), 6 x 4 box
+	Building:
+		Dimensions: 7, 5
+		Footprint: __xx__= _xxxx_= _xxxx_= __xx__= =======
+		LocalCenterOffset: -512, -512, 0
+	HitShape:
+		Type: Polygon
+			Points: 2146,-3, 4,1387, -2146,3, -4,-1387
+	Selectable:
+		Bounds: 6144, 4096
+
+gla_demotrap:
+	GeneralsHealth:
+		HP: 12000
+
+gla_stingersite:
+	GeneralsHealth:
+		HP: 120000
+	Armor@gen:
+		Type: GenStingerSiteArmor_Heavy
+
+gla_tunnelnetwork:
+	GeneralsHealth:
+		HP: 120000
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+
+gla_tunnelnetwork:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_buildingexplode_gendeath0
+		Weapon: generals_buildingexplode_gendeath0
+
+gla_demotrap:
+	FireWarheadsOnDeath:
+		Type: CenterPosition  # stock fires the death weapon once, at the object (FireWeaponWhenDeadBehavior.cpp 117)
+		EmptyWeapon: gla_barrelexplode_gendeath_demotrapdetonationweapon  # stock DemoTrapDetonationWeapon 600 r25 + 400 r50 (Weapon.ini 4683)
+		Weapon: gla_barrelexplode_gendeath_demotrapdetonationweapon  # stock DemoTrapDetonationWeapon 600 r25 + 400 r50 (Weapon.ini 4683)
+
+gla_stingersite:
+	FireWarheadsOnDeath:
+		Type: CenterPosition  # stock fires the death weapon once, at the object (FireWeaponWhenDeadBehavior.cpp 117)
+		EmptyWeapon: gla_buildingexplode_gendeath_stingersitedeathconcussion  # stock StingerSiteDeathConcussion 5 r25 (Weapon.ini 4165)
+		Weapon: gla_buildingexplode_gendeath_stingersitedeathconcussion  # stock StingerSiteDeathConcussion 5 r25 (Weapon.ini 4165)
+
+gla_demotrap:
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+
+gla_stingersite:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_PlusFire
+		Weapon: GLBlast1222_PlusFire
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+
+gla_toxinnetwork:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+	ActorLostNotification:
+		Notification: GenZHSilent
+	AmbientSound@underconstruction:
+		Delay: 24
+		Volume: 0.82
+	Building:
+		Dimensions: 4, 3
+		Footprint: xx== xx== ====
+		LocalCenterOffset: -1024, -512, 0
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	DetectCloaked:
+		RequiresCondition: (!lowpower) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
+	FirepowerMultiplier@gla_upgrade_anthraxgamma:
+		RequiresCondition: gla_upgrade_anthraxgamma
+		Modifier: 125
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+	GrantConditionOnPrerequisite@gla_upgrade_anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
+	Turreted:
+		Offset: 112, 116, 0
+		InitialFacing: 349
+		PauseOnCondition: disabled
+	Voiced:
+		VoiceSet: Generals_GLTunnelNetworkVoice
+
+gla_tunnelnetwork:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+	PeriodicExplosion@boobytrap:
+		Weapon: GLBlast1222_BoobyTrap
+
+gla_demotrap:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Wood
+
+gla_stingersite:  # stock StingerSiteArmor
+	Armor@gen:
+		Type: GenStingerSiteArmor_Heavy
+	ActorLostNotification:
+		Notification: GenZHSilent
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_DetonatePack
+		EmptyWeapon: GLBlast1222_DetonatePack
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+
+gla_tunnelnetwork:  # stock StructureArmor
+	Armor@gen:
+		Type: GenStructureArmor_Heavy
+	Armament@PRIMARY:
+		Weapon: gla_tunnelweap_genarm
+		MuzzleSequence: muzzle
+	ActorLostNotification:
+		Notification: GenZHSilent
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	FireWarheadsOnDeath@detonate:
+		Weapon: GLBlast1222_Detonate
+		EmptyWeapon: GLBlast1222_Detonate
+	FirepowerMultiplier@gla_upgrade_anthraxgamma:
+		Modifier: 125
+		RequiresCondition: gla_upgrade_anthraxgamma
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete && !being-captured)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+	GrantConditionOnPrerequisite@anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
+	Inherits@damagefx: ^GeneralsDamageFXSmall
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+	WithMuzzleOverlay:
+
+gla_demotrap:
+	FireWarheadsOnDeath:
+		Weapon: GLBarrelExplode_GenDeath_DemoTrapDetonationWeapon_Delayed
+		EmptyWeapon: GLBarrelExplode_GenDeath_DemoTrapDetonationWeapon_Delayed
+	FireWarheadsOnDeath@exsnd_GLADemoTrapWarning:
+		Weapon: RetailDeath_FX_GLADemoTrapWarning
+		EmptyWeapon: RetailDeath_FX_GLADemoTrapWarning
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+	ActorLostNotification:
+		Notification: GenZHSilent
+	ChangesHealth@ELITE:
+		RequiresCondition: (rank-elite && damaged) && !disabled
+	FireWarheadsOnDeath@antraxgamma1:
+		Weapon: GLAnthraxPurple
+		EmptyWeapon: GLAnthraxPurple
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && !chronobeamed && gla_upgrade_anthraxgamma
+	FireWarheadsOnDeath@exsnd_DemoTrapExplosion:
+		Weapon: RetailDeath_DemoTrapExplosion_Delayed
+		EmptyWeapon: RetailDeath_DemoTrapExplosion_Delayed
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+	GeneralsBossNotice:
+		Notification: GenZHSilent
+		LoseNotification: GenOurBuildingCaptured
+		NewOwnerVoice: True
+		LoseNewOwnerVoice: False
+		BossLoseNotification: GenBossBuildingStolen
+	GeneralsDisabledSound:
+		Condition: empdisable || (disabled && !build-incomplete)
+		DownSounds: gpowerdn.wav
+		UpSounds: gpowerup.wav
+		DownVolume: 1
+		UpVolume: 0.9
+	GeneralsLoopEnds@underconstruction:
+		AttackSounds: gconlo1a.wav
+		DecaySounds: gconlo3a.wav
+		Volume: 0.82
+		RequiresCondition: build-incomplete
+	GrantConditionOnPrerequisite@anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
+	Inherits@damagefx: ^GeneralsDamageFXTiny
+	RepairableBuilding:
+		RepairingNotification: GenZHSilent
+	Targetable:
+		TargetTypes: Ground, C4, Structure, Defense, GeneralsNoBaseAlarm
+	ToggleConditionOnOrder@detonate:
+		OrderName: GeneralsDetonate
+		Condition: trap-detonate
+		RequiresCondition: !build-incomplete
+	VoiceOnBuildComplete:
+		RequiresCondition: build-incomplete
+		Sounds: iworcoa.aud, iworcob.aud, iworcoc.aud, iworcod.aud
+
+gla_demotrap:
+	-CaptureNotification:
+	-GrantConditionOnDamageState@ONFIRE:
+	-GrantConditionOnDamageState@UNCLOAK:
+	-GrantTimedCondition@CriticalFire:
+	-SmokeParticleEmitter@CriticalFire:
+	-WithIdleOverlay@CriticalFire:
+
+gla_stingersite:
+	-CaptureNotification:
+
+gla_toxinnetwork:
+	Armament@PRIMARY:
+		-MuzzleSequence:
+
+gla_tunnelnetwork:
+	-CaptureNotification:

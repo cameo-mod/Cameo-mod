@@ -1,0 +1,4063 @@
+gla_upgrade_capturebuilding:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_capturebuilding.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 30
+		Queue: Infantry, RAInfantry
+		BuildDuration: 1500
+		Description: actor_gla_upgrade_capturebuilding.description
+		Prerequisites: gla_barracks, ~!gla_upgrade_capturebuilding, ~generals_menu_gla
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: generals_genbuildcapture_icon
+	ProvidesPrerequisite@own:
+		Prerequisite: gla_upgrade_capturebuilding
+	ProvidesPrerequisite@template:
+		Prerequisite: usa_upgrade_capturebuilding
+# CAPTURE-UPGRADES end
+
+gla_mobileconstructionvehicle:
+	BotRoles:
+		Roles: mcv
+	Inherits: ^generals_effects_vehicle
+	Inherits@selection: ^SelectableSupportUnit
+	Inherits@mcv: ^MCV
+	Inherits@conyard: ^Conyard
+	Valued:
+		Cost: 3000
+	Tooltip:
+		Name: actor_gla_mobileconstructionvehicle.name
+	Buildable:
+		BuildPaletteOrder: 200
+		Prerequisites: gla_palace, ~glaselected
+		Queue: Building, RABuilding
+		Description: actor_gla_mobileconstructionvehicle.description
+		BuildDuration: 1500
+		BuildDurationModifier: 100
+	Selectable:
+		Priority: 4
+		DecorationBounds: 1792, 1792
+	SelectionDecorations:
+	GeneralsHealth:
+		HP: 200000
+	Armor:
+		Type: Light
+	Mobile:
+		Speed: 75
+		Locomotor: generals_heavywheeled
+	RevealsShroud:
+		Range: 7c0 #4c0
+	Transforms:
+		IntoActor: gla_commandcenter
+		Offset: -1,-1
+		Facing: 96
+		TransformSounds: placbldg.aud, build5.aud
+		NoTransformNotification: BuildingCannotPlaceAudio
+	Voiced:
+		VoiceSet: WorkerVoice
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	# NOT a construction yard until it deploys. `^Conyard` above brings the
+	# whole production side with it, which let an undeployed MCV build structures
+	# and put a SECOND Construction tab on the sidebar as soon as the player owned
+	# an MCV and a Command Center at once. Radar and build radius are kept.
+	-ProductionQueue@Building:
+	-ProductionQueue@Defense:
+	-Production@NORMAL:
+	-Production@CLASSICPRODUCTIONQUEUES:
+	-ProductionBar@BUILDING:
+	-ProductionBar@DEFENCE:
+	-ProductionBar@RABUILDING:
+	-ProductionBar@RADEFENCE:
+	RenderSprites:
+		Image: gla_mcv
+	ProvidesPrerequisite@faction:
+		Prerequisite: mmgla
+
+gla_mobileconstructionvehicle_bot:
+	BotRoles:
+		Roles: mcv
+	Inherits: gla_mobileconstructionvehicle
+	Buildable:
+		BuildPaletteOrder: 200
+		BuildLimit: 1
+		Prerequisites: gla_palace, ~glaselected, ~botplayer, generals_allows_mcv
+	RenderSprites:
+		Image: gla_mcv
+	Voiced:
+		VoiceSet: WorkerVoice
+
+gla_upgrade_boobytraps:
+	Inherits: ^UpgradeTemplate
+	Tooltip:
+		Name: actor_gla_upgrade_boobytraps.name
+	Buildable:
+		ReadyAudio: UpgradeComplete
+		BuildPaletteOrder: 200
+		Queue: Infantry, RAInfantry
+		Description: actor_gla_upgrade_boobytraps.description
+		Prerequisites: ~!gla_upgrade_boobytraps, ~!gla_toxingeneral, ~gla_commandcenter, ~!gla_stealthgeneral
+	Valued:
+		Cost: 1000
+	RenderSprites:
+		Image: gla_boobytrap_icon
+	ProvidesPrerequisite:
+		Prerequisite: gla_upgrade_boobytraps
+
+gla_combatcycle:
+	Inherits: ^generals_effects_vehicle
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@junk: ^JunkRepair
+	Inherits@cargo: ^CargoVehicle
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	Valued:
+		Cost: 400
+	Tooltip:
+		Name: actor_gla_combatcycle.name
+		RequiresCondition: !bomb
+	Tooltip@2:
+		Name: actor_gla_combatcycle.name_2
+		RequiresCondition: bomb
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+		OverrideActor: gla_combatcycle
+	Buildable:
+		BuildPaletteOrder: 20
+		Prerequisites: gla_weaponsdealer, ~glbikeprereq
+		Queue: Vehicle, RAVehicle
+		Description: actor_gla_combatcycle.description
+	Mobile:
+		TurnSpeed: 16
+		Speed: 213
+		Locomotor: generals_wheeled
+		PauseOnCondition: disabled || !loaded
+	RejectsOrders@nobiker:
+		RequiresCondition: !loaded
+	GrantConditionOnTerrain@Rock:
+		TerrainTypes: Rock
+		Condition: bikejump
+	Hovers@jump:
+		RequiresCondition: bikejump
+	WithFacingSpriteBody:
+		Sequence: idle
+		RequiresCondition: !bikejump
+	WithFacingSpriteBody@Skin2:
+		Sequence: jump
+		RequiresCondition: bikejump
+		Name: jump
+	WithShadow@jump:
+		Offset: 0,0,-200
+		RequiresCondition: bikejump
+	GeneralsHealth:
+		HP: 12000
+	Repairable:
+		HpPerStep: 1819
+	Armor:
+		Type: Light
+	RevealsShroud:
+		Range: 7c0
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	-QuantizeFacingsFromSequence:
+	BodyOrientation:
+		QuantizedFacings: 32
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 2
+		InitialUnits: gla_rebel
+		PassengerConditions:
+			gla_terrorist: bomb
+		DeployType: cycle
+		EjectOnDeath: false
+		ExclusiveDeploy: true
+		PauseOnCondition: cycle-toppled
+	AttackGarrisoned:
+		Armaments: primary
+		PortOffsets: 384,0,128, 224,-341,128, -224,-341,128, -384,0,128, -224,341,128, 224,341,128
+		PortYaws: 0, 176, 341, 512, 682, 853
+		PortCones: 88, 88, 88, 88, 88, 88
+		Voice: Attack
+		PauseOnCondition: (chronobeamed) || disabled
+	RenderRangeCircle:
+		FallbackRange: 6c0
+	Selectable:
+		Class: gla_combatcycle
+	AutoTarget:
+		AllowMovement: true
+	Turreted:
+		TurnSpeed: 10
+		PauseOnCondition: disabled
+	WithMuzzleOverlay:
+	Armament:
+		MuzzleSequence: muzzle
+		Weapon: gla_rebelak47
+	GrantConditionOnAttack@bomb:
+		Condition: triggered
+		RequiresCondition: bomb && !disabled
+	KillsSelf@bomb:
+		RequiresCondition: bomb && (triggered || invulnerability)
+	FireWarheadsOnDeath@bomb:
+		Weapon: gla_terrorist_explosive2
+		EmptyWeapon: gla_terrorist_explosive2
+		RequiresCondition: bomb && !disabled && !gladeathbomb
+	FireWarheadsOnDeath:
+		Weapon: gla_bikehuskcluster
+		EmptyWeapon: gla_bikehuskcluster
+	Voiced:
+		VoiceSet: CycleVoice
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+	RenderSprites:
+		PlayerPalette: generals
+
+gla_combatcycle_toxin:
+	Inherits: gla_combatcycle
+	Tooltip:
+		Name: actor_gla_combatcycle_toxin.name
+	Valued:
+		Cost: 550
+	Buildable:
+		BuildDuration: 200
+		Prerequisites: gla_weaponsdealer, ~gla_toxingeneral
+	Cargo:
+		InitialUnits: gla_toxinrebel
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_combatcycle
+
+	Armament:
+		MuzzleSequence: muzzle
+	GainsExperience:
+		Conditions:
+			400: rank-veteran
+			800: rank-veteran
+			1600: rank-veteran
+	Mobile:
+		TurnSpeed: 27
+
+gla_combatcycle_terror:
+	Inherits: gla_combatcycle
+	Tooltip:
+		Name: actor_gla_combatcycle_terror.name
+	Valued:
+		Cost: 500
+	Buildable:
+		Prerequisites: gla_weaponsdealer, ~gla_terrorbikeprereq
+	Cargo:
+		InitialUnits: gla_terrorist
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_combatcycle
+
+	Armament:
+		MuzzleSequence: muzzle
+
+gla_combatcycle_e3:
+	Inherits: gla_combatcycle
+	Tooltip:
+		Name: actor_gla_combatcycle_e3.name
+	Valued:
+		Cost: 500
+	Buildable:
+		Prerequisites: gla_weaponsdealer, gla_palace, ~botplayer
+		Queue: Vehicle, RAVehicle
+	Cargo:
+		InitialUnits: gla_rpgtrooper
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_combatcycle
+
+	Armament:
+		MuzzleSequence: muzzle
+
+gla_rocketbuggy:
+	Inherits: ^generals_effects_vehicle
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackTurretedVoice
+	Inherits@EMP: ^TurretEMP
+	Inherits@junk: ^JunkRepair
+	Inherits@AP: ^APRocketUpgrade
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	Valued:
+		Cost: 900
+	Tooltip:
+		Name: actor_gla_rocketbuggy.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildPaletteOrder: 30
+		Prerequisites: gla_weaponsdealer, gla_palace, ~glaselected
+		Queue: Vehicle, RAVehicle
+		BuildDuration: 300
+		BuildDurationModifier: 100
+		Description: actor_gla_rocketbuggy.description
+	Mobile:
+		Speed: 175
+	GeneralsHealth:
+		HP: 12500
+	Repairable:
+		HpPerStep: 569
+	Armor:
+		Type: Light
+	RevealsShroud:
+		Range: 5c0
+	Armament@Toxin:
+		Weapon: gla_rocketbuggymissilestoxin
+		LocalOffset: 1050, -159, 258, 1050, 159, 258
+		MuzzleSequence: muzzle
+		RequiresCondition: gla_toxingeneral
+	Armament@Demo:
+		Weapon: gla_rocketbuggymissilesexplosive
+		LocalOffset: 1050, -159, 258, 1050, 159, 258
+		MuzzleSequence: muzzle
+		RequiresCondition: gla_demolitiongeneral
+	Armament@Normal:
+		Weapon: gla_rocketbuggymissiles
+		LocalOffset: 1050, -159, 258, 1050, 159, 258
+		MuzzleSequence: muzzle
+		RequiresCondition: !gla_toxingeneral && !gla_demolitiongeneral
+	Armament@Extra:
+		Weapon: gla_rocketbuggymissiles
+		LocalOffset: 1050, 159, 258, 1050, -159, 258
+		MuzzleSequence: muzzle
+		RequiresCondition: ammoupgrade || scrap_create_bonus >= 1
+		FireDelay: 2
+	ReloadDelayMultiplier@ExtraSalvage:
+		RequiresCondition: (ammoupgrade && scrap_create_bonus >= 1) || (!ammoupgrade && scrap_create_bonus == 2)
+		Modifier: 50
+	ReloadDelayMultiplier@ExtraSalvage2:
+		RequiresCondition: ammoupgrade && scrap_create_bonus == 2
+		Modifier: 50
+	AttackTurreted:
+		TargetFrozenActors: True
+		#ForceFireIgnoresActors: True
+	Turreted:
+		Offset: -275, 0, 0
+		PauseOnCondition: disabled
+	WithSpriteTurret@1:
+		Sequence: turret
+		RequiresCondition: !ammoupgrade
+	WithSpriteTurret@2:
+		Sequence: turret2
+		RequiresCondition: ammoupgrade
+	WithSpriteTurret@3:
+		Sequence: turret3
+		RequiresCondition: ammoupgrade && !ammoupgrade
+	WithSpriteTurret@4:
+		Sequence: turret4
+		RequiresCondition: ammoupgrade && !ammoupgrade
+	WithMuzzleOverlay:
+	AutoTarget:
+		InitialStanceAI: Defend
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	Voiced:
+		VoiceSet: RocketBuggyVoice
+	GrantConditionOnPrerequisite@gla_upgrade_buggyammo:
+		Condition: ammoupgrade
+		Prerequisites: gla_upgrade_buggyammo
+		Weapon: gla_buggyhuskcluster
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_buggyhuskcluster
+	GrantConditionOnPrerequisite@gla_toxingeneral:
+		Condition: gla_toxingeneral
+		Prerequisites: gla_toxingeneral
+	GrantConditionOnPrerequisite@gla_demolitiongeneral:
+		Condition: gla_demolitiongeneral
+		Prerequisites: gla_demolitiongeneral
+	GainsExperience:
+		Conditions:
+			400: rank-veteran
+			800: rank-veteran
+			1600: rank-veteran
+		LevelUpNotification: LevelUpRA2
+	ExternalCondition@SCRAP_CREATE_BONUS:
+		Condition: scrap_create_bonus
+		TotalCap: 2
+	ProductionTimeMultiplier@gla_toxingeneral:
+		Multiplier: 150
+		Prerequisites: gla_toxingeneral
+	ProductionCostMultiplier@gla_toxingeneral:
+		Multiplier: 200
+		Prerequisites: gla_toxingeneral
+	ProductionTimeMultiplier@gla_demolitiongeneral:
+		Multiplier: 125
+		Prerequisites: gla_demolitiongeneral
+	ProductionCostMultiplier@gla_demolitiongeneral:
+		Multiplier: 150
+		Prerequisites: gla_demolitiongeneral
+	FirepowerMultiplier@selectglanottoxindemo:
+		Modifier: 50
+		RequiresCondition: !gla_toxingeneral && !gla_demolitiongeneral
+	FirepowerMultiplier@selectgltoxindemo:
+		Modifier: 33
+		RequiresCondition: gla_toxingeneral || gla_demolitiongeneral
+	RenderSprites:
+		PlayerPalette: generals
+
+gla_battlebus:
+	Inherits: ^generals_effects_vehicle
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@junk: ^JunkRepair
+	Inherits@cargo: ^CargoVehicle
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	Valued:
+		Cost: 1000
+	Tooltip:
+		Name: actor_gla_battlebus.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+		OverrideActor: gla_battlebus
+	Buildable:
+		BuildDuration: 750
+		BuildPaletteOrder: 60
+		Prerequisites: gla_weaponsdealer, gla_palace, ~glaselected
+		Queue: Vehicle, RAVehicle
+		Description: actor_gla_battlebus.description
+	Mobile:
+		TurnSpeed: 20
+		Speed: 140
+		RequireForceMoveCondition: damagedslow
+		ImmovableCondition: damagedslow || driver-dead
+	RejectsOrders@immobile:
+		Except: Unload, Stop
+		RequiresCondition: damagedslow
+	Passenger:
+	GeneralsHealth:
+		HP: 40000
+	Repairable:
+		HpPerStep: 1819
+	Armor:
+		Type: Heavy
+	DamageMultiplier@bunker:
+		Modifier: 50
+		RequiresCondition: damagedslow
+	RevealsShroud:
+		Range: 5120
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 5
+	AttackOpenTopped:
+		Voice: Attack
+		Armaments: garrisoned
+		PortOffsets: 434,0,145, 253,-385,145, -253,-385,145, -434,0,145, -253,385,145, 253,385,145
+		PauseOnCondition: chronobeamed
+	RevealOnFire:
+		ArmamentNames: primary, garrisoned
+	RenderRangeCircle:
+		FallbackRange: 6c0
+	Selectable:
+		Bounds: 1830, 1455
+		Class: gla_battlebus
+	AutoTarget:
+		AllowMovement: true
+	Turreted:
+		TurnSpeed: 10
+		PauseOnCondition: disabled
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_battlebus
+	Voiced:
+		VoiceSet: GLBattleBusVoice
+	DamageMultiplier@scrap1:
+		RequiresCondition: scrap_create_bonus == 1
+		Modifier: 80
+	DamageMultiplier@scrap2:
+		RequiresCondition: scrap_create_bonus >= 2
+		Modifier: 70
+	ExternalCondition@SCRAP_CREATE_BONUS:
+		Condition: scrap_create_bonus
+		TotalCap: 2
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+
+gla_battlebus_e1:
+	Inherits: gla_battlebus
+	Inherits@bot: ^BotMicromanageable
+	Tooltip:
+		Name: actor_gla_battlebus_e1.name
+	ProductionCostMultiplier:
+		Multiplier: 150
+	Buildable:
+		Prerequisites: gla_weaponsdealer, ~hardbotplayer, gla_palace, !gla_toxingeneral
+	Cargo:
+		InitialUnits: gla_rebel, gla_rebel, gla_rebel, gla_rebel, gla_rebel
+	AutoDeployer:
+		DeployChance: 25
+		RequiresCondition: damagedslow
+	SpeedMultiplier@bunker:
+		Modifier: 0
+		RequiresCondition: damagedslow && botmicro
+	RenderSprites:
+		PlayerPalette: generals
+
+	Selectable:
+		Bounds: 1830, 1455
+
+gla_battlebus_e2:
+	Inherits: gla_battlebus_e1
+	Tooltip:
+		Name: actor_gla_battlebus_e2.name
+	ProductionCostMultiplier:
+		Multiplier: 200
+	Cargo:
+		InitialUnits: gla_rebel, gla_rebel, gla_rpgtrooper, gla_rpgtrooper, gla_rpgtrooper
+	RenderSprites:
+		PlayerPalette: generals
+
+	Selectable:
+		Bounds: 1830, 1455
+
+gla_battlebus_toxin:
+	Inherits: gla_battlebus_e1
+	Tooltip:
+		Name: actor_gla_battlebus_toxin.name
+	Buildable:
+		BuildDuration: 750
+		Prerequisites: gla_weaponsdealer, ~hardbotplayer, gla_palace, gla_toxingeneral
+	ProductionCostMultiplier:
+		Multiplier: 200
+	Cargo:
+		InitialUnits: gla_toxinrebel, gla_toxinrebel, gla_rpgtrooper, gla_rpgtrooper, gla_rpgtrooper
+	RenderSprites:
+		PlayerPalette: generals
+
+	Selectable:
+		Bounds: 1830, 1455
+	Mobile:
+		TurnSpeed: 20
+	Valued:
+		Cost: 1100
+
+gla_scorpiontank:
+	Inherits: ^generals_effects_tank
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@CLOAK: ^AcceptsCloakCrate
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@EMP: ^TurretEMP
+	Inherits@vo: ^AttackTurretedVoice
+	Inherits@junk: ^JunkRepair
+	Inherits@AP: ^APRocketUpgrade
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	Valued:
+		Cost: 600
+	Tooltip:
+		Name: actor_gla_scorpiontank.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildDuration: 350
+		BuildPaletteOrder: 30
+		Prerequisites: gla_weaponsdealer, ~glscorpionprereq, ~!gla_stealthgeneral
+		Queue: Vehicle, RAVehicle
+		Description: actor_gla_scorpiontank.description
+	Mobile:
+		Speed: 125
+	GeneralsHealth:
+		HP: 50000
+	Repairable:
+		HpPerStep: 2273
+	Armor:
+		Type: Light
+	RevealsShroud:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 7
+		Offset: -5,0,0
+		PauseOnCondition: disabled
+	Armament@Normal:
+		Weapon: gla_scorpionshell
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 818,0,100
+		MuzzleSequence: muzzle
+		RequiresCondition: !shellsupgrade
+	Armament@Toxin:
+		Weapon: gla_scorpionshelltoxin
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 818,0,100
+		MuzzleSequence: muzzle
+		RequiresCondition: shellsupgrade && !antraxbetaupgrade
+	Armament@ToxinBeta:
+		Weapon: gla_scorpionshelltoxinbeta
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 818,0,100
+		MuzzleSequence: muzzle
+		RequiresCondition: shellsupgrade && antraxbetaupgrade
+	AttackTurreted:
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+	WithSpriteTurret@Missile:
+		Sequence: turret2
+		RequiresCondition: rocketupgrade
+	Armament@Missile:
+		Weapon: gla_scorpionmissile
+		LocalOffset: 818,0,100
+		RequiresCondition: rocketupgrade && !gla_toxingeneral && scrap_create_bonus <= 1
+	Armament@MissileThrax:
+		Weapon: gla_scorpionmissiletoxin
+		LocalOffset: 818,0,100
+		RequiresCondition: rocketupgrade && gla_toxingeneral && scrap_create_bonus <= 1
+	Armament@Missile2:
+		Weapon: gla_scorpionmissiletwin
+		LocalOffset: 818,0,100
+		RequiresCondition: rocketupgrade && !gla_toxingeneral && scrap_create_bonus >= 2
+	Armament@MissileThrax2:
+		Weapon: gla_scorpionmissiletoxintwin
+		LocalOffset: 818,0,100
+		RequiresCondition: rocketupgrade && gla_toxingeneral && scrap_create_bonus >= 2
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	RenderSprites:
+		PlayerPalette: generals
+	Voiced:
+		VoiceSet: ScorpionTankVoice
+	GrantConditionOnPrerequisite@gla_upgrade_scorpionrocket:
+		Condition: rocketupgrade
+		Prerequisites: gla_upgrade_scorpionrocket
+	GrantConditionOnPrerequisite@gla_upgrade_toxinshells:
+		Condition: shellsupgrade
+		Prerequisites: gla_upgrade_toxinshells
+	GrantConditionOnPrerequisite@gla_upgrade_anthraxbeta:
+		Condition: antraxbetaupgrade
+		Prerequisites: gla_upgrade_anthraxbeta
+	GrantConditionOnPrerequisite@gla_upgrade_armorpiercingrockets:
+		Condition: rocketupgrade2
+		Prerequisites: gla_upgrade_armorpiercingrockets, gla_upgrade_scorpionrocket
+	FirepowerMultiplier@gla_upgrade_armorpiercingrockets:
+		RequiresCondition: rocketupgrade2
+		Modifier: 105
+	GrantConditionOnPrerequisite@gla_toxingeneral:
+		Condition: gla_toxingeneral
+		Prerequisites: gla_toxingeneral
+	ProductionCostMultiplier@gla_toxingeneral:
+		Multiplier: 110
+		Prerequisites: gla_toxingeneral
+		Queue: Vehicle, RAVehicle
+	ProductionCostMultiplier@gla_demolitiongeneral:
+		Multiplier: 110
+		Prerequisites: gla_demolitiongeneral
+		Queue: Vehicle, RAVehicle
+	ReloadDelayMultiplier@Salvaged1:
+		RequiresCondition: scrap_create_bonus >= 1
+		Modifier: 75
+	GainsExperience:
+		Conditions:
+			167: rank-veteran
+			333: rank-veteran
+			667: rank-veteran
+		LevelUpNotification: LevelUpRA2
+
+gla_maraudertank:
+	Inherits: ^generals_effects_tank
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@CLOAK: ^AcceptsCloakCrate
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@EMP: ^FrontalEMP
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@junk: ^JunkRepair
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	Valued:
+		Cost: 800
+	Tooltip:
+		Name: actor_gla_maraudertank.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildDuration: 500
+		BuildPaletteOrder: 30
+		Prerequisites: gla_weaponsdealer, gla_promotion_maraudertank, ~glmarauderprereq, ~!gla_stealthgeneral, ~!gla_demolitiongeneral
+		Queue: Vehicle, RAVehicle
+		Description: actor_gla_maraudertank.description
+	Mobile:
+		Speed: 99
+		Voice: GenMobileSilent
+	GeneralsHealth:
+		HP: 50000
+	Repairable:
+		HpPerStep: 3333
+	Armor:
+		Type: Medium
+	RevealsShroud:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 7
+		Offset: -25,0,0
+	Armament@Normal:
+		Weapon: gla_maraudershell
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 924, 0, 312
+		MuzzleSequence: muzzle
+		RequiresCondition: !shellsupgrade && scrap_create_bonus <= 1
+	Armament@Toxin:
+		Weapon: gla_maraudershelltoxin
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 924, 0, 312
+		MuzzleSequence: muzzle
+		RequiresCondition: shellsupgrade && !antraxbetaupgrade && scrap_create_bonus <= 1
+	Armament@ToxinBeta:
+		Weapon: gla_scorpionshelltoxinbeta
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 924, 0, 312
+		MuzzleSequence: muzzle
+		RequiresCondition: shellsupgrade && antraxbetaupgrade && scrap_create_bonus <= 1
+	Armament@NormalElite:
+		Weapon: gla_twinmaraudershell
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 1513,269,509, 1513,-269,509
+		MuzzleSequence: muzzle
+		RequiresCondition: !shellsupgrade && scrap_create_bonus == 2
+	Armament@ToxinElite:
+		Weapon: gla_twinmaraudershelltoxin
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 1513,269,509, 1513,-269,509
+		MuzzleSequence: muzzle
+		RequiresCondition: shellsupgrade && !antraxbetaupgrade && scrap_create_bonus == 2
+	Armament@ToxinBetaElite:
+		Weapon: gla_twinmaraudershelltoxinbeta
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 1513,269,509, 1513,-269,509
+		MuzzleSequence: muzzle
+		RequiresCondition: shellsupgrade && antraxbetaupgrade && scrap_create_bonus == 2
+	AttackFrontal:
+		FacingTolerance: 0
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+		Sequence: turret
+		RequiresCondition: scrap_create_bonus == 0
+	WithSpriteTurret@Scrap1:
+		Sequence: turret2
+		RequiresCondition: scrap_create_bonus == 1
+	WithSpriteTurret@Scrap2:
+		Sequence: turret3
+		RequiresCondition: scrap_create_bonus >= 2
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	RenderSprites:
+		PlayerPalette: generals
+	Voiced:
+		VoiceSet: GenMarauderTankVoice
+	GrantConditionOnPrerequisite@gla_upgrade_toxinshells:
+		Condition: shellsupgrade
+		Prerequisites: gla_upgrade_toxinshells
+	GrantConditionOnPrerequisite@gla_upgrade_anthraxbeta:
+		Condition: antraxbetaupgrade
+		Prerequisites: gla_upgrade_anthraxbeta
+	ReloadDelayMultiplier@Salvaged1:
+		RequiresCondition: scrap_create_bonus >= 1
+		Modifier: 75
+	GrantConditionOnPrerequisite@gla_toxingeneral:
+		Condition: gla_toxingeneral
+		Prerequisites: gla_toxingeneral
+	ProductionCostMultiplier@gla_toxingeneral:
+		Multiplier: 110
+		Prerequisites: gla_toxingeneral
+		Queue: Vehicle, RAVehicle
+	ProductionCostMultiplier@gla_demolitiongeneral:
+		Multiplier: 110
+		Prerequisites: gla_demolitiongeneral
+		Queue: Vehicle, RAVehicle
+	ExternalCondition@SCRAP_CREATE_BONUS:
+		Condition: scrap_create_bonus
+		TotalCap: 2
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+		LevelUpNotification: LevelUpRA2
+
+	Selectable:
+		Bounds: 1690, 1220
+
+gla_toxintractor:
+	Inherits: ^generals_effects_vehicle
+	Inherits@EXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@EMP: ^TurretEMP
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackTurretedVoice
+	Inherits@junk: ^JunkRepair
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	Valued:
+		Cost: 600
+	Tooltip:
+		Name: actor_gla_toxintractor.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildPaletteOrder: 40
+		Prerequisites: gla_weaponsdealer, ~gltractorprereq
+		Queue: Vehicle, RAVehicle
+		Description: actor_gla_toxintractor.description
+	Mobile:
+		Speed: 95
+	GeneralsHealth:
+		HP: 25000
+	Repairable:
+		HpPerStep: 2273
+	Armor:
+		Type: Light
+	RevealsShroud:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 7
+		Offset: -138,0,0
+		PauseOnCondition: disabled
+	Armament@Normal:
+		MuzzleSequence: muzzle
+		Weapon: gla_tractortoxin
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 981,0,126
+		RequiresCondition: !antraxbetaupgrade && !gla_upgrade_anthraxgamma && !rank-elite
+	Armament@Beta:
+		MuzzleSequence: muzzle
+		Weapon: gla_tractortoxinbeta
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 981,0,126
+		RequiresCondition: (antraxbetaupgrade && !gla_upgrade_anthraxgamma) || rank-elite
+	Armament@Gamma:
+		MuzzleSequence: muzzle
+		Weapon: gla_tractortoxingamma
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 981,0,126
+		RequiresCondition: gla_upgrade_anthraxgamma
+	AttackTurreted:
+		PauseOnCondition: disabled || contaminate
+	WithMuzzleOverlay:
+	GrantConditionOnDeploy:
+		DeployedCondition: contaminate
+		SkipMakeAnimation: true
+		UndeployOnMove: true
+		UndeployOnPickup: true
+		Voice: Attack
+		PauseOnCondition: disabled
+	PeriodicExplosion@1:
+		Weapon: gla_tractorcontaminate
+		RequiresCondition: contaminate && !antraxbetaupgrade && !gla_upgrade_anthraxgamma
+	PeriodicExplosion@2:
+		Weapon: gla_tractorcontaminatebeta
+		RequiresCondition: contaminate && antraxbetaupgrade && !gla_upgrade_anthraxgamma
+	PeriodicExplosion@3:
+		Weapon: gla_tractorcontaminategamma
+		RequiresCondition: contaminate && gla_upgrade_anthraxgamma
+	WithSpriteTurret:
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	RenderSprites:
+		PlayerPalette: generals
+	Voiced:
+		VoiceSet: ToxinTractorVoice
+	GrantConditionOnPrerequisite@gla_upgrade_anthraxbeta:
+		Condition: antraxbetaupgrade
+		Prerequisites: gla_upgrade_anthraxbeta
+	GrantConditionOnPrerequisite@gla_upgrade_anthraxgamma:
+		Condition: gla_upgrade_anthraxgamma
+		Prerequisites: gla_upgrade_anthraxgamma
+	FireWarheadsOnDeath@antrax1:
+		Weapon: GLAnthraxGreen
+		EmptyWeapon: GLAnthraxGreen
+		DamageSource: Killer
+		RequiresCondition: !antraxbetaupgrade && !chronobeamed
+	FireWarheadsOnDeath@antraxbeta1:
+		Weapon: GLAnthraxBlue
+		EmptyWeapon: GLAnthraxBlue
+		DamageSource: Killer
+		RequiresCondition: antraxbetaupgrade && !gla_upgrade_anthraxgamma && !chronobeamed
+	Targetable@Immune:
+		TargetTypes: ToxinImmune
+	ProducibleWithLevel:
+		Prerequisites: gla_toxingeneral
+		InitialLevels: 1
+	ProductionCostMultiplier@gla_demolitiongeneral:
+		Multiplier: 110
+		Prerequisites: gla_demolitiongeneral
+		Queue: Vehicle, RAVehicle
+	FirepowerMultiplier@scrap:
+		Modifier: 125
+		RequiresCondition: scrap_create_bonus == 1
+	FirepowerMultiplier@scrap2:
+		Modifier: 150
+		RequiresCondition: scrap_create_bonus > 1
+	ExternalCondition@SCRAP_CREATE_BONUS:
+		Condition: scrap_create_bonus
+		TotalCap: 2
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+
+gla_technical:
+	Inherits: ^generals_effects_vehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@EMP: ^TurretEMP
+	Inherits@vo: ^AttackTurretedVoice
+	Inherits@junk: ^JunkRepair
+	Inherits@AP: ^Generals_APBulletUpgrade
+	Inherits@cargo: ^CargoVehicle
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	Buildable:
+		BuildDuration: 250
+		Queue: Vehicle, RAVehicle
+		BuildPaletteOrder: 20
+		Prerequisites: gla_weaponsdealer, ~disabled, ~gltechnicalprereq
+		Description: actor_gla_technical.description
+	Valued:
+		Cost: 500
+	Tooltip:
+		Name: actor_gla_technical.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	GeneralsHealth:
+		HP: 18000
+	Armor:
+		Type: Light
+	Mobile:
+		TurnSpeed: 16
+		Speed: 150
+		PauseOnCondition: notmobile || disabled
+	RevealsShroud:
+		Range: 7c0
+	Turreted:
+		TurnSpeed: 10
+		Offset: 0,0,176
+	Armament@Normal:
+		Weapon: gla_technicalmg
+		MuzzleSequence: muzzle
+		LocalOffset: 176,0,59
+		RequiresCondition: scrap_create_bonus == 0
+	Armament@Salvage:
+		Weapon: gla_technicalshell
+		MuzzleSequence: muzzle
+		LocalOffset: 176,0,59
+		RequiresCondition: scrap_create_bonus == 1
+	Armament@Salvage2:
+		Weapon: gla_technicalmissile
+		LocalOffset: 176,0,59
+		RequiresCondition: scrap_create_bonus >= 2
+	AttackTurreted:
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+		Sequence: turret
+		RequiresCondition: scrap_create_bonus == 0
+	WithSpriteTurret@Scrap1:
+		Sequence: turret2
+		RequiresCondition: scrap_create_bonus == 1
+	WithSpriteTurret@Scrap2:
+		Sequence: turret3
+		RequiresCondition: scrap_create_bonus >= 2
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 5
+		LoadingCondition: notmobile
+	Voiced:
+		VoiceSet: TechnicalVoice
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	ProducibleWithLevel:
+		Prerequisites: gla_promotion_technicaltraining
+		InitialLevels: 1
+	FireWarheadsOnDeath:
+		Weapon: gla_technicalhuskcluster
+		EmptyWeapon: gla_technicalhuskcluster
+	ProductionCostMultiplier@gla_demolitiongeneral:
+		Multiplier: 110
+		Prerequisites: gla_demolitiongeneral
+		Queue: Vehicle, RAVehicle
+	ExternalCondition@SCRAP_CREATE_BONUS:
+		Condition: scrap_create_bonus
+		TotalCap: 2
+	GainsExperience:
+		LevelUpNotification: LevelUpRA2
+	WithCargoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+	RenderSprites:
+		PlayerPalette: generals
+
+gla_radarvan:
+	Inherits: ^generals_effects_vehicle
+	Inherits@selection: ^SelectableSupportUnit
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@detect: ^GenericGroundDetector
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@junk: ^JunkRepair
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	Buildable:
+		Queue: Vehicle, RAVehicle
+		BuildPaletteOrder: 30
+		Prerequisites: gla_weaponsdealer, ~disabled, ~glradarvanprereq
+		Description: actor_gla_radarvan.description
+	Valued:
+		Cost: 500
+	Tooltip:
+		Name: actor_gla_radarvan.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	GeneralsHealth:
+		HP: 19000
+	Armor:
+		Type: Medium
+	Mobile:
+		Speed: 140
+	RevealsShroud:
+		Range: 7c0
+	RenderSprites:
+		PlayerPalette: generals
+	Voiced:
+		VoiceSet: CHRadarVanVoice
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	WithIdleOverlay@SPINNER:
+		Sequence: spinner
+		Offset: -256,0,256
+	DetectCloaked:
+		Range: 7c0
+		RequiresCondition: !disabled
+	RenderDetectionCircle:
+	ProvidesRadar:
+		RequiresCondition: !jammed && !disabled
+	ExternalCondition@JAMMED:
+		Condition: jammed
+	FireWarheadsOnDeath:
+		Weapon: gla_radarvanhuskcluster
+		EmptyWeapon: gla_radarvanhuskcluster
+	SpawnActorPower@scan:
+		PauseOnCondition: disabled
+		RequiresCondition: radarvanscan
+		OrderName: SovietSpyPlane
+		Icons:
+			1: radarvan
+		ChargeInterval: 900
+		Names:
+			1: Radar Van Scan
+		Descriptions:
+			1: Reveals an area of the map and cloaked enemy units.
+		SelectTargetSpeechNotification: GenZHSilent
+		InsufficientPowerSpeechNotification: InsufficientPower
+		EndChargeSpeechNotification: SpyPlaneReady
+		Actors:
+			1: camera.radarvan
+		LifeTime: 250
+		DeploySound: vradscan.wav
+		LaunchSound: vradscan.wav
+		IncomingSound: vradscan.wav
+		SupportPowerPaletteOrder: 10
+		EffectSequence: idle
+		Prerequisites:
+			1:
+	GrantConditionOnPrerequisite@scan:
+		Condition: radarvanscan
+		Prerequisites: gla_upgrade_radarvanscan
+
+gla_quadcannon:
+	Inherits: ^generals_effects_vehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@EMP: ^TurretEMP
+	Inherits@vo: ^AttackTurretedVoice
+	Inherits@junk: ^JunkRepair
+	Inherits@AP: ^Generals_APBulletUpgrade
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	Buildable:
+		BuildDuration: 300
+		Queue: Vehicle, RAVehicle
+		BuildPaletteOrder: 30
+		Prerequisites: gla_weaponsdealer, ~disabled, ~glquadprereq
+		Description: actor_gla_quadcannon.description
+	Valued:
+		Cost: 700
+	Tooltip:
+		Name: actor_gla_quadcannon.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	GeneralsHealth:
+		HP: 30000
+	Armor:
+		Type: Medium
+	Mobile:
+		Speed: 110
+	RevealsShroud:
+		Range: 6c0
+	Turreted:
+		TurnSpeed: 9
+		Offset: -227,0,0
+	Armament@2:
+		Weapon: gla_quadcannonground
+		MuzzleSequence: muzzle
+		LocalOffset: 377,149,233, 377,-149,233, 377,-149,51, 377,149,51
+	Armament@2AA:
+		Weapon: gla_quadcannonair_aa
+		MuzzleSequence: muzzle
+		LocalOffset: 377,149,233, 377,-149,233, 377,-149,51, 377,149,51
+	AttackTurreted:
+	WithMuzzleOverlay:
+	WithSpriteTurret:
+		Sequence: turret
+		RequiresCondition: scrap_create_bonus == 0
+	WithSpriteTurret@Scrap1:
+		Sequence: turret2
+		RequiresCondition: scrap_create_bonus == 1
+	WithSpriteTurret@Scrap2:
+		Sequence: turret3
+		RequiresCondition: scrap_create_bonus >= 2
+	RenderSprites:
+		PlayerPalette: generals
+	Voiced:
+		VoiceSet: GenQuadCannonVoice
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	ReloadDelayMultiplier@Salvaged1:
+		RequiresCondition: scrap_create_bonus == 1
+		Modifier: 75
+	ReloadDelayMultiplier@Salvaged2:
+		RequiresCondition: scrap_create_bonus == 2
+		Modifier: 50
+	GrantConditionOnPrerequisite@gla_toxingeneral:
+		Condition: gla_toxingeneral
+		Prerequisites: gla_toxingeneral
+	ProductionCostMultiplier@gla_toxingeneral:
+		Multiplier: 110
+		Prerequisites: gla_toxingeneral
+		Queue: Vehicle, RAVehicle
+	ProductionCostMultiplier@gla_demolitiongeneral:
+		Multiplier: 110
+		Prerequisites: gla_demolitiongeneral
+		Queue: Vehicle, RAVehicle
+	ExternalCondition@SCRAP_CREATE_BONUS:
+		Condition: scrap_create_bonus
+		TotalCap: 2
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+		LevelUpNotification: LevelUpRA2
+
+	Selectable:
+		Bounds: 1502, 1361
+
+gla_scudlauncher:
+	Inherits: ^generals_effects_vehicle
+	Inherits@GAINSEXPERIENCE: ^GainsExperience
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@EMP: ^FrontalEMP
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@junk: ^JunkRepair
+	Inherits@demo: ^Generals_DemolitionUpgrade
+	Buildable:
+		BuildDuration: 750
+		Queue: Vehicle, RAVehicle
+		BuildPaletteOrder: 80
+		Prerequisites: gla_promotion_scudlauncher, gla_palace, ~!gla_demolitiongeneral, ~!gla_toxingeneral, ~normalscudlauncher, ~!gla_stealthgeneral
+		Description: actor_gla_scudlauncher.description
+	Valued:
+		Cost: 1200
+	Tooltip:
+		Name: actor_gla_scudlauncher.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	GeneralsHealth:
+		HP: 18000
+	Armor:
+		Type: Light
+	Mobile:
+		TurnSpeed: 11
+		Speed: 50
+	RevealsShroud:
+		Range: 5c0
+	Armament:
+		Weapon: gla_scudlaunch
+		FireDelay: 15
+	MissileSpawnerMaster@1:
+		Actors: gla_scudlauncher_missile
+		RespawnTicks: 250
+		LoadedCondition: expammo
+		RequiresCondition: undeployed
+	MissileSpawnerMaster@2:
+		Actors: gla_scudlauncher_missiletox
+		RespawnTicks: 250
+		LoadedCondition: toxammo
+		RequiresCondition: deployed
+	AutoTarget:
+		ScanRadius: 10
+		InitialStance: ReturnFire
+	AttackFrontal:
+		TargetFrozenActors: True
+		ForceFireIgnoresActors: True
+		FacingTolerance: 0
+	WithFacingSpriteBody:
+		RequiresCondition: (!deployed && expammo) || (deployed && toxammo)
+		Name: loaded
+	WithFacingSpriteBody@EMPTY:
+		RequiresCondition: (!deployed && !expammo) || (deployed && !toxammo)
+		Sequence: empty-idle
+		Name: reloading
+	FireWarheadsOnDeath:
+		Weapon: gla_v2explode
+	Selectable:
+		Bounds: 2159, 1643
+		DecorationBounds: 1194, 1194
+		Class: gla_scudlauncher
+	Inherits@EXT: ^ExternalConditions
+	-Health:
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	RenderSprites:
+		PlayerPalette: generals
+	Voiced:
+		VoiceSet: GLSCUDLauncherVoice
+	ProducibleWithLevel:
+		Prerequisites: gla_demolitiongeneral
+		InitialLevels: 2
+	WithTextDecoration@TOX:
+		Text: TOXIN
+		UsePlayerColor: True
+		RequiresCondition: deployed
+	WithTextDecoration@EX:
+		Text: EXPLOSIVE
+		UsePlayerColor: True
+		RequiresCondition: !deployed
+	GrantConditionOnDeploy:
+		DeployedCondition: deployed
+		UndeployedCondition: undeployed
+		UndeployOnMove: false
+		PauseOnCondition: disabled
+		Voice: Move
+	ExternalCondition@SCRAP_CREATE_BONUS:
+		Condition: scrap_create_bonus
+		TotalCap: 2
+	RangeMultiplier@Scrap1:
+		Modifier: 120
+		RequiresCondition: scrap_create_bonus == 1
+	RangeMultiplier@Scrap2:
+		Modifier: 140
+		RequiresCondition: scrap_create_bonus >= 2
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			400: rank-veteran
+			800: rank-veteran
+		LevelUpNotification: LevelUpRA2
+
+gla_scudlauncher_exp:
+	Inherits: gla_scudlauncher
+	Buildable:
+		BuildDuration: 750
+		Prerequisites: gla_promotion_scudlauncher, gla_palace, ~gla_demolitiongeneral, ~!gla_toxingeneral, ~normalscudlauncher, ~!gla_stealthgeneral
+	MissileSpawnerMaster@1:
+		-RequiresCondition:
+	-MissileSpawnerMaster@2:
+	WithFacingSpriteBody:
+		RequiresCondition: expammo
+	WithFacingSpriteBody@EMPTY:
+		RequiresCondition: !expammo
+	-WithTextDecoration@TOX:
+	-GrantConditionOnDeploy:
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_scudlauncher
+
+	Selectable:
+		Bounds: 2159, 1643
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			400: rank-veteran
+			800: rank-veteran
+	Mobile:
+		TurnSpeed: 11
+
+gla_scudlauncher_tox:
+	Inherits: gla_scudlauncher
+	Buildable:
+		BuildDuration: 750
+		Prerequisites: gla_promotion_scudlauncher, gla_palace, ~!gla_demolitiongeneral, ~gla_toxingeneral, ~normalscudlauncher, ~!gla_stealthgeneral
+	MissileSpawnerMaster@2:
+		-RequiresCondition:
+	-MissileSpawnerMaster@1:
+	WithFacingSpriteBody:
+		RequiresCondition: toxammo
+	WithFacingSpriteBody@EMPTY:
+		RequiresCondition: !toxammo
+	WithTextDecoration@EX:
+		Text: TOXIN
+	-WithTextDecoration@TOX:
+	-GrantConditionOnDeploy:
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_scudlauncher
+
+	Selectable:
+		Bounds: 2159, 1643
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			400: rank-veteran
+			800: rank-veteran
+	Mobile:
+		TurnSpeed: 11
+
+gla_bombtruck:
+	Inherits: ^generals_effects_vehicle
+	Inherits@EXT: ^ExternalConditions
+	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	Inherits@GeneralsVehicle: ^GeneralsVehicle
+	Inherits@EMP: ^FrontalEMP
+	Inherits@announce: ^AnnounceOnBuild
+	Inherits@vo: ^AttackFrontalVoice
+	Inherits@junk: ^JunkRepair
+	-Health:
+	Valued:
+		Cost: 1200
+	Tooltip:
+		Name: actor_gla_bombtruck.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Buildable:
+		BuildDuration: 750
+		Queue: Vehicle, RAVehicle
+		BuildPaletteOrder: 40
+		Prerequisites: gla_weaponsdealer, gla_palace, ~gla_side
+		Description: actor_gla_bombtruck.description
+	GeneralsHealth:
+		HP: 22000
+	Armor:
+		Type: Light
+	Mobile:
+		TurnSpeed: 20
+		Speed: 118
+	RevealsShroud:
+		Range: 4c0
+	FireWarheadsOnDeath@0:
+		Weapon: gla_bombtruckexplosive
+		EmptyWeapon: gla_bombtruckexplosive
+		DamageSource: Killer
+		RequiresCondition: !gla_demolitiongeneral && !gla_toxingeneral && !chronobeamed
+	FireWarheadsOnDeath@1:
+		Weapon: gla_bombtrucksuperexplosive
+		EmptyWeapon: gla_bombtrucksuperexplosive
+		DamageSource: Killer
+		RequiresCondition: gla_demolitiongeneral && !chronobeamed
+	FireWarheadsOnDeath@2:
+		Weapon: GLBombTruckToxExplosive
+		EmptyWeapon: GLBombTruckToxExplosive
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && !antraxbetaupgrade && !chronobeamed
+	FireWarheadsOnDeath@3:
+		Weapon: GLBombTruckToxExplosive2
+		EmptyWeapon: GLBombTruckToxExplosive2
+		DamageSource: Killer
+		RequiresCondition: gla_toxingeneral && antraxbetaupgrade && !chronobeamed
+	AttackFrontal:
+		FacingTolerance: 128
+	Armament@PRIMARY:
+		Weapon: SuicideBomberTargeting
+		PauseOnCondition: (!triggered && !abilitybot)
+	GrantConditionOnAttack:
+		Condition: triggered
+		PauseOnCondition: disabled
+	GrantConditionOnDeploy:
+		DeployedCondition: triggered
+		PauseOnCondition: disabled
+	-DamageMultiplier@IRONCURTAIN:
+	KillsSelf:
+		RequiresCondition: (invulnerability || triggered) && !disabled
+	ChronoshiftableCA:
+		ExplodeInstead: True
+	Voiced:
+		VoiceSet: GLBombTruckVoice
+	GrantConditionOnPrerequisite@gla_demolitiongeneral:
+		Condition: gla_demolitiongeneral
+		Prerequisites: gla_demolitiongeneral
+	SpeedMultiplier@gla_demolitiongeneral:
+		RequiresCondition: gla_demolitiongeneral
+		Modifier: 125
+	DamageMultiplier@gla_demolitiongeneral:
+		RequiresCondition: gla_demolitiongeneral
+		Modifier: 50
+	Production:
+		Produces: Bombtruck.GLA
+		RequiresCondition: !gla_toxingeneral && !gla_demolitiongeneral
+		PauseOnCondition: disabled
+	ProductionQueue:
+		Type: Bombtruck.GLA
+		Group: Addon
+		QueueLimit: 1
+		ItemLimit: 1
+		DisplayOrder: 0
+	ProvidesPrerequisite@techtreehack:
+		Prerequisite: hasaddonable
+	GrantConditionOnProduction@gla_toxingeneral:
+		Condition: gla_toxingeneral
+		Actors: gla_toxinexplosive_plug
+	GrantConditionOnProduction@gla_demolitiongeneral:
+		Condition: gla_demolitiongeneral
+		Actors: gla_demolitionexplosive_plug
+	GrantConditionOnPrerequisite@gla_toxingeneral:
+		Condition: gla_toxingeneral
+		Prerequisites: gla_toxingeneral
+	GrantConditionOnPrerequisite@gla_upgrade_anthraxbeta:
+		Condition: antraxbetaupgrade
+		Prerequisites: gla_upgrade_anthraxbeta
+	ProductionCostMultiplier@gla_demolitiongeneral:
+		Multiplier: 80
+		Prerequisites: gla_demolitiongeneral
+		Queue: Vehicle, RAVehicle
+	RenderSprites:
+		PlayerPalette: generals
+	WithFacingSpriteBody:
+		Sequence: idle
+		RequiresCondition: !gla_toxingeneral && !gla_demolitiongeneral
+	WithFacingSpriteBody@Skin2:
+		Sequence: idle1
+		RequiresCondition: gla_toxingeneral
+		Name: body2
+	WithFacingSpriteBody@Skin3:
+		Sequence: idle2
+		RequiresCondition: gla_demolitiongeneral
+		Name: body3
+
+	Selectable:
+		Bounds: 2018, 1643
+
+gla_toxinexplosive_plug:
+	Tooltip:
+		Name: actor_gla_toxinexplosive_plug.name
+	Buildable:
+		BuildPaletteOrder: 10
+		Queue: Bombtruck.GLA
+		Description: actor_gla_toxinexplosive_plug.description
+		Icon: generals_cameo_ssbiobombtruck
+		Prerequisites: ~!gla_demolitiongeneral
+	Valued:
+		Cost: 300
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_bombtruck
+	Interactable:
+	KillsSelf:
+		RemoveInstead: true
+
+gla_demolitionexplosive_plug:
+	Tooltip:
+		Name: actor_gla_demolitionexplosive_plug.name
+	Buildable:
+		BuildPaletteOrder: 10
+		Queue: Bombtruck.GLA
+		Description: actor_gla_demolitionexplosive_plug.description
+		Prerequisites: !gla_toxingeneral
+		Icon: generals_cameo_ssexplosivebombtruck
+	Valued:
+		Cost: 300
+	RenderSprites:
+		PlayerPalette: generals
+		Image: gla_bombtruck
+	Interactable:
+	KillsSelf:
+		RemoveInstead: true
+
+
+
+
+##################################################
+#	GLA Thrax
+##################################################
+
+##################################################
+#	China
+##################################################
+
+
+
+
+#########################################
+#           GLA REGULAR
+#########################################
+
+gla_demolitionmaraudertank:
+	Inherits: gla_maraudertank
+	Valued:
+		Cost: 1600
+	Tooltip:
+		Name: actor_gla_demolitionmaraudertank.name
+	Buildable:
+		BuildDuration: 500
+		BuildPaletteOrder: 30
+		Prerequisites: gla_weaponsdealer, gla_promotion_maraudertank, ~gla_demolitiongeneral
+		Queue: Vehicle, RAVehicle
+		Description: actor_gla_demolitionmaraudertank.description
+	Mobile:
+		Speed: 80
+		Voice: GenMobileSilent
+	Turreted:
+		TurnSpeed: 28
+		Offset: 0,0,0
+		Turret: primary
+	Armament@Normal:
+		Turret: primary
+		LocalOffset: 1244, 0, 135
+	Armament@Toxin:
+		Turret: primary
+	Armament@ToxinBeta:
+		Turret: primary
+		LocalOffset: 1244, 0, 135
+	Armament@NormalElite:
+		Turret: primary
+	Armament@ToxinElite:
+		Turret: primary
+	Armament@ToxinBetaElite:
+		Turret: primary
+	AttackFrontal:
+		FacingTolerance: 0
+	WithMuzzleOverlay:
+	Turreted@SECONDARY:
+		Turret: secondary
+		Offset: 0,0,0
+		TurnSpeed: 12
+		PauseOnCondition: disabled
+	Armament@Rockets:
+		Name: secondary
+		Turret: secondary
+		Weapon: gla_hornetnest
+		LocalOffset: 714,-149,60, 714,149,60
+		Recoil: 171
+		RecoilRecovery: 34
+		MuzzleSequence: muzzle
+	WithSpriteTurret@Rockets:
+		Sequence: turretr
+		Turret: secondary
+	Inherits@EXT: ^ExternalConditions
+	AcceptsDeliveredExperience:
+		ValidTypes: vehicle
+	WithSpriteTurret:
+		Turret: primary
+	WithSpriteTurret@Scrap1:
+		Turret: primary
+	WithSpriteTurret@Scrap2:
+		Turret: primary
+	RenderSprites:
+		PlayerPalette: generals
+
+	Selectable:
+		Bounds: 3051, 2206
+	GainsExperience:
+		Conditions:
+			200: rank-veteran
+			300: rank-veteran
+			600: rank-veteran
+
+gla_battlebus:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+gla_combatcycle:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+gla_maraudertank:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+gla_quadcannon:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+gla_rocketbuggy:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+gla_scorpiontank:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+gla_scudlauncher:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+gla_technical:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+gla_toxintractor:
+	GainsExperience:
+		LevelUpNotification: GenUnitPromoted
+
+# Retail unit destruction sounds.
+gla_battlebus:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_buggynewdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_buggynewdeathexplosion
+		Type: CenterPosition
+
+gla_battlebus_e1:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_buggynewdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_buggynewdeathexplosion
+		Type: CenterPosition
+
+gla_battlebus_e2:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_buggynewdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_buggynewdeathexplosion
+		Type: CenterPosition
+
+gla_battlebus_toxin:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_buggynewdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_buggynewdeathexplosion
+		Type: CenterPosition
+
+gla_bombtruck:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_buggynewdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_buggynewdeathexplosion
+		Type: CenterPosition
+
+gla_combatcycle:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: gla_retaildeath_fx_combatcycledienoscream
+		EmptyWeapon: gla_retaildeath_fx_combatcycledienoscream
+		Type: CenterPosition
+
+gla_combatcycle_e3:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: gla_retaildeath_fx_combatcycledienoscream
+		EmptyWeapon: gla_retaildeath_fx_combatcycledienoscream
+		Type: CenterPosition
+
+gla_combatcycle_terror:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: gla_retaildeath_fx_combatcycledienoscream
+		EmptyWeapon: gla_retaildeath_fx_combatcycledienoscream
+		Type: CenterPosition
+
+gla_combatcycle_toxin:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_buggynewdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_buggynewdeathexplosion
+		Type: CenterPosition
+
+gla_demolitionmaraudertank:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		EmptyWeapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		Type: CenterPosition
+
+gla_maraudertank:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		EmptyWeapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		Type: CenterPosition
+
+gla_quadcannon:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		EmptyWeapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		Type: CenterPosition
+
+gla_radarvan:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_buggynewdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_buggynewdeathexplosion
+		Type: CenterPosition
+
+gla_rocketbuggy:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_buggynewdeathexplosion
+		EmptyWeapon: generals_retaildeath_fx_buggynewdeathexplosion
+		Type: CenterPosition
+
+gla_scorpiontank:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		EmptyWeapon: generals_retaildeath_fx_battlemasterexplosiononefinal
+		Type: CenterPosition
+
+gla_scudlauncher:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: gla_retaildeath_fx_scudlauncherexplosiononefinal
+		EmptyWeapon: gla_retaildeath_fx_scudlauncherexplosiononefinal
+		Type: CenterPosition
+
+gla_scudlauncher_exp:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: gla_retaildeath_fx_scudlauncherexplosiononefinal
+		EmptyWeapon: gla_retaildeath_fx_scudlauncherexplosiononefinal
+		Type: CenterPosition
+
+gla_scudlauncher_tox:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: gla_retaildeath_fx_scudlauncherexplosiononefinal
+		EmptyWeapon: gla_retaildeath_fx_scudlauncherexplosiononefinal
+		Type: CenterPosition
+
+gla_toxintractor:
+	FireWarheadsOnDeath@retailsound:
+		Weapon: gla_retaildeath_fx_toxintruckexplosiononefinal
+		EmptyWeapon: gla_retaildeath_fx_toxintruckexplosiononefinal
+		Type: CenterPosition
+
+# The gunner sits at the pickup's bed (DUM_TURRET), 2026-11-19.
+gla_technical:
+	Turreted:
+		TurnSpeed: 23
+		Offset: -409,0,176
+		PauseOnCondition: disabled
+	Armament@Normal:
+		LocalOffset: 427,0,310
+
+# Default-mode labels removed.
+gla_scudlauncher:
+	-WithTextDecoration@EX:
+
+# SpawnFit: the drawn body's centroid lands on the exit's spawn point
+gla_battlebus:
+	SpawnFit:
+		Length: 1504
+		CentroidForward: 0
+		CentroidSide: 0
+
+gla_bombtruck:
+	SpawnFit:
+		Length: 1427
+		CentroidForward: 0
+		CentroidSide: 0
+
+gla_combatcycle:
+	SpawnFit:
+		Length: 1067
+		CentroidForward: 0
+		CentroidSide: 0
+
+gla_demolitionmaraudertank:
+	SpawnFit:
+		Length: 2032
+		CentroidForward: 0
+		CentroidSide: 0
+
+gla_maraudertank:
+	SpawnFit:
+		Length: 2048
+		CentroidForward: 0
+		CentroidSide: 0
+
+gla_quadcannon:
+	SpawnFit:
+		Length: 1180
+		CentroidForward: -20
+		CentroidSide: 0
+
+gla_radarvan:
+	SpawnFit:
+		Length: 973
+		CentroidForward: 0
+		CentroidSide: 0
+
+gla_rocketbuggy:
+	SpawnFit:
+		Length: 762
+		CentroidForward: 0
+		CentroidSide: 0
+
+gla_scorpiontank:
+	SpawnFit:
+		Length: 1024
+		CentroidForward: 0
+		CentroidSide: 0
+
+gla_scudlauncher:
+	SpawnFit:
+		Length: 1920
+		CentroidForward: -21
+		CentroidSide: 0
+
+gla_technical:
+	SpawnFit:
+		Length: 1024
+		CentroidForward: -21
+		CentroidSide: 0
+
+gla_toxintractor:
+	SpawnFit:
+		Length: 891
+		CentroidForward: 0
+		CentroidSide: 0
+
+# GLA salvage upgrades as retail, first batch: armor only from the Battle Bus, Quad Cannon reload 50 and 25 percent, damage 80 percent.
+gla_battlebus:
+	DamageMultiplier@scrap1:
+		RequiresCondition: scrap_armor_bonus == 1
+		Modifier: 90
+	DamageMultiplier@scrap2:
+		RequiresCondition: scrap_armor_bonus >= 2
+		Modifier: 80
+	ExternalCondition@SCRAP_ARMOR:
+		Condition: scrap_armor_bonus
+		TotalCap: 2
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+	Salvager:
+		Armor: true
+
+gla_battlebus_e1:
+	DamageMultiplier@scrap1:
+		RequiresCondition: scrap_armor_bonus == 1
+		Modifier: 90
+	DamageMultiplier@scrap2:
+		RequiresCondition: scrap_armor_bonus >= 2
+		Modifier: 80
+	ExternalCondition@SCRAP_ARMOR:
+		Condition: scrap_armor_bonus
+		TotalCap: 2
+	Salvager:
+		Armor: true
+
+gla_battlebus_e2:
+	DamageMultiplier@scrap1:
+		RequiresCondition: scrap_armor_bonus == 1
+		Modifier: 90
+	DamageMultiplier@scrap2:
+		RequiresCondition: scrap_armor_bonus >= 2
+		Modifier: 80
+	ExternalCondition@SCRAP_ARMOR:
+		Condition: scrap_armor_bonus
+		TotalCap: 2
+	Salvager:
+		Armor: true
+
+gla_battlebus_toxin:
+	DamageMultiplier@scrap1:
+		RequiresCondition: scrap_armor_bonus == 1
+		Modifier: 90
+	DamageMultiplier@scrap2:
+		RequiresCondition: scrap_armor_bonus >= 2
+		Modifier: 80
+	ExternalCondition@SCRAP_ARMOR:
+		Condition: scrap_armor_bonus
+		TotalCap: 2
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+	Salvager:
+		Armor: true
+
+gla_bombtruck:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+	Salvager:
+
+gla_combatcycle:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+	Salvager:
+
+gla_combatcycle_e3:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+	Salvager:
+
+gla_combatcycle_terror:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+	Salvager:
+
+gla_combatcycle_toxin:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+	Salvager:
+
+gla_demolitionmaraudertank:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+
+gla_maraudertank:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+	Salvager:
+		Weapon: true
+
+gla_mobileconstructionvehicle:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+
+gla_mobileconstructionvehicle_bot:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+
+gla_quadcannon:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+	ReloadDelayMultiplier@Salvaged1:
+		Modifier: 50
+	ReloadDelayMultiplier@Salvaged2:
+		Modifier: 25
+	FirepowerMultiplier@scrapdmg:
+		RequiresCondition: scrap_create_bonus >= 1
+		Modifier: 80
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+	Salvager:
+		Weapon: true
+
+gla_radarvan:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+	Salvager:
+
+gla_rocketbuggy:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+	Salvager:
+
+gla_scorpiontank:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+	ReloadDelayMultiplier@Salvaged1:
+		Modifier: 100
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+	Salvager:
+		Weapon: true
+
+gla_scudlauncher:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+	RangeMultiplier@Scrap1:
+		Modifier: 129
+	RangeMultiplier@Scrap2:
+		Modifier: 129
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+	Salvager:
+		Weapon: true
+
+gla_scudlauncher_exp:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+	RangeMultiplier@Scrap1:
+		Modifier: 129
+	RangeMultiplier@Scrap2:
+		Modifier: 129
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+	Salvager:
+		Weapon: true
+
+gla_scudlauncher_tox:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+	RangeMultiplier@Scrap1:
+		Modifier: 129
+	RangeMultiplier@Scrap2:
+		Modifier: 129
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+	Salvager:
+		Weapon: true
+
+gla_technical:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+	Salvager:
+		Weapon: true
+
+gla_toxintractor:
+	DamageMultiplier@scrap1:
+		Modifier: 100
+	DamageMultiplier@scrap2:
+		Modifier: 100
+	SalvageDropOnKilled:
+		Actor: gla_scrapcrate
+	Salvager:
+		Weapon: true
+
+# Rocket Buggy upgrade as retail. Retail: WeaponSet Conditions = PLAYER_UPGRADE fires BuggyRocketWeaponUpgraded, one clip of 12 (EA Data/INI/Object/GLAVehicle.ini 358-364
+# Weapon.ini 2141 and 2159). The pack's upgrade (condition ammoupgrade from gla_upgrade_buggyammo) added a second 6-shot armament that fires in parallel with the first (Armament@Extra); here the normal
+# armament switches to the 12-shot weapon instead. FOUND BY THE DAMAGE DEBUG LOG (2026-11-23): the pack's gla_rocketbuggy and gla_shockwaverocketbuggy carry FirepowerMultiplier@selectglanottoxindemo Modifier 50
+# (GLA/yaml/vehicles.yaml 467 and 1887; 33 for the Toxin and Demolition generals, 470) for every general, so a warhead of 2400 arrived as 1200; retail has no such multiplier (Weapon.ini 2082-2106, 2141; the Toxin, Stealth and Demolition general objects use the same BuggyRocketWeapon, ChemicalGeneral.ini 14591-14595, StealthGeneral.ini 16063-16067, DemoGeneral.ini 16561), both set to 100 here.
+# The pack extra Warhead@Percentage (FireDeath, 1 percent of max HP) is not in the stock weapon and is removed from gla_rocketbuggymissiles (stock files only). Toxin and Demolition general buggies keep the pack arrangement. china_rocketbuggy and gla_shockwaverocketbuggy inherit gla_rocketbuggy.
+gla_rocketbuggy:
+	Armament@Normal:
+		RequiresCondition: !gla_toxingeneral && !gla_demolitiongeneral && !ammoupgrade
+	Armament@NormalUp:
+		Weapon: gla_rocketbuggymissilesupgraded
+		LocalOffset: 1050, -159, 258, 1050, 159, 258
+		MuzzleSequence: muzzle
+		RequiresCondition: !gla_toxingeneral && !gla_demolitiongeneral && ammoupgrade
+	Armament@Extra:
+		RequiresCondition: (ammoupgrade && (gla_toxingeneral || gla_demolitiongeneral)) || scrap_create_bonus >= 1
+	FirepowerMultiplier@selectglanottoxindemo:
+		Modifier: 100
+	FirepowerMultiplier@selectgltoxindemo:
+		Modifier: 100
+
+gla_quadcannon:
+	-FirepowerMultiplier@scrapdmg:
+	Armament@2:
+		RequiresCondition: scrap_create_bonus == 0
+	Armament@2Salvage:
+		Weapon: gla_quadcannongroundsalvage
+		MuzzleSequence: muzzle
+		LocalOffset: 118,118,184, 118,-118,184, 118,-118,40, 118,118,40
+		RequiresCondition: scrap_create_bonus >= 1
+
+gla_scorpiontank:
+	Armament@Normal:
+		RequiresCondition: !shellsupgrade && scrap_create_bonus == 0
+	Armament@NormalSalvage:
+		Weapon: gla_scorpionshellsalvage
+		Recoil: 85
+		RecoilRecovery: 17
+		LocalOffset: 720,0,90
+		MuzzleSequence: muzzle
+		RequiresCondition: !shellsupgrade && scrap_create_bonus >= 1
+
+gla_scudlauncher:
+	FirepowerMultiplier@scrapdmg2:
+		RequiresCondition: scrap_create_bonus >= 2
+		Modifier: 133
+
+gla_scudlauncher_tox:
+	FirepowerMultiplier@scrapdmg2:
+		Modifier: 125
+
+gla_maraudertank:
+	ReloadDelayMultiplier@Salvaged1:
+		RequiresCondition: scrap_create_bonus == 1
+	ReloadDelayMultiplier@Salvaged2:
+		RequiresCondition: scrap_create_bonus >= 2
+		Modifier: 43
+
+gla_combatcycle:
+	Buildable:
+		BuildDuration: 200
+
+gla_combatcycle_e3:
+	Buildable:
+		BuildDuration: 200
+
+gla_combatcycle_terror:
+	Buildable:
+		BuildDuration: 200
+
+gla_toxintractor:
+	Buildable:
+		BuildDuration: 250
+
+# parent bases of stock children: these units are out of the build lists; they stay only as parents and cannot be built.
+gla_mobileconstructionvehicle:
+	-ChangesHealth@SelfHealing:
+
+# Locomotor outliers to the mod scale: speed x2.3712 a stock dist/s, turn x0.2219 a stock deg/s.
+# gla_radarvan: Speed 140 -> 95 (stock 40: GLAVehicleRadarVan GLAVehicle.ini 5957 RadarVanLocomotor Locomotor.ini 1989)
+gla_radarvan:
+	Mobile:
+		Speed: 95
+
+# gla_scorpiontank: Speed 125 -> 95 (stock 40: GLATankScorpion GLAVehicle.ini 200 ScorpionLocomotor Locomotor.ini 554)
+
+gla_scorpiontank:
+	Mobile:
+		Speed: 95
+
+# gla_combatcycle_toxin: Speed 213 -> 285 (stock 120: Chem_GLAVehicleCombatBike ChemicalGeneral.ini 15477 CombatBikeGroundLocomotor Locomotor.ini 1616)
+
+gla_combatcycle_toxin:
+	Mobile:
+		Speed: 285
+
+# gla_worker: Speed 75 -> 59 (stock 25: GLAInfantryWorker GLAInfantry.ini 3769 FastHumanLocomotor Locomotor.ini 60)
+
+gla_rocketbuggy:
+	WithSpriteTurret@2:
+		Palette: player
+		IsPlayerPalette: true
+
+gla_rocketbuggy:
+	WithSpriteTurret@4:
+		Palette: player
+		IsPlayerPalette: true
+
+gla_scorpiontank:
+	WithSpriteTurret@Missile:
+		Palette: player
+		IsPlayerPalette: true
+
+gla_bombtruck:
+	-SpeedMultiplier@gla_demolitiongeneral:
+	-DamageMultiplier@gla_demolitiongeneral:
+	ProductionCostMultiplier@gla_demolitiongeneral:
+		Multiplier: 83
+
+gla_quadcannon:
+	Turreted:
+		RequiresCondition: scrap_create_bonus == 0
+		PauseOnCondition: disabled
+	Turreted@scrap:
+		TurnSpeed: 9
+		Turret: scrap
+		Offset: -212,0,0
+		RequiresCondition: scrap_create_bonus >= 1
+		PauseOnCondition: disabled
+	WithSpriteTurret@Scrap1:
+		Turret: scrap
+	WithSpriteTurret@Scrap2:
+		Turret: scrap
+	AttackTurreted:
+		Turrets: primary, scrap
+	Armament@2AAScrap:
+		Weapon: gla_quadcannonair_aa
+		MuzzleSequence: muzzle
+		Turret: scrap
+		LocalOffset: 362,149,233, 362,-149,233, 362,-149,51, 362,149,51
+		RequiresCondition: scrap_create_bonus >= 1
+	Armament@2AA:
+		RequiresCondition: scrap_create_bonus == 0
+	Armament@2Salvage:
+		Turret: scrap
+		LocalOffset: 134,149,233, 134,-149,233, 134,-149,51, 134,149,51
+
+gla_maraudertank:
+	Turreted:
+		RequiresCondition: scrap_create_bonus == 0
+		PauseOnCondition: disabled
+	Turreted@scrap1:
+		TurnSpeed: 7
+		Turret: scrap1
+		Offset: -114,0,0
+		RequiresCondition: scrap_create_bonus == 1
+		PauseOnCondition: disabled
+	WithSpriteTurret@Scrap1:
+		Turret: scrap1
+	Turreted@scrap2:
+		TurnSpeed: 7
+		Turret: scrap2
+		Offset: -204,0,0
+		RequiresCondition: scrap_create_bonus >= 2
+		PauseOnCondition: disabled
+	WithSpriteTurret@Scrap2:
+		Turret: scrap2
+	AttackTurreted:
+		Turrets: primary, scrap1, scrap2
+		PauseOnCondition: disabled
+	Armament@NormalScrap1:
+		Weapon: gla_maraudershell
+		Recoil: 85
+		RecoilRecovery: 17
+		MuzzleSequence: muzzle
+		Turret: scrap1
+		LocalOffset: 996, 0, 264
+		RequiresCondition: !shellsupgrade && scrap_create_bonus == 1
+	Armament@Normal:
+		RequiresCondition: !shellsupgrade && scrap_create_bonus == 0
+	Armament@ToxinScrap1:
+		Weapon: gla_maraudershelltoxin
+		Recoil: 85
+		RecoilRecovery: 17
+		MuzzleSequence: muzzle
+		Turret: scrap1
+		LocalOffset: 996, 0, 264
+		RequiresCondition: shellsupgrade && !antraxbetaupgrade && scrap_create_bonus == 1
+	Armament@Toxin:
+		RequiresCondition: shellsupgrade && !antraxbetaupgrade && scrap_create_bonus == 0
+	Armament@ToxinBetaScrap1:
+		Weapon: gla_scorpionshelltoxinbeta
+		Recoil: 85
+		RecoilRecovery: 17
+		MuzzleSequence: muzzle
+		Turret: scrap1
+		LocalOffset: 996, 0, 264
+		RequiresCondition: shellsupgrade && antraxbetaupgrade && scrap_create_bonus == 1
+	Armament@ToxinBeta:
+		RequiresCondition: shellsupgrade && antraxbetaupgrade && scrap_create_bonus == 0
+	Armament@NormalElite:
+		Turret: scrap2
+		LocalOffset: 1128, 269, 276, 1128, -269, 276
+	Armament@ToxinElite:
+		Turret: scrap2
+		LocalOffset: 1128, 269, 276, 1128, -269, 276
+	Armament@ToxinBetaElite:
+		Turret: scrap2
+		LocalOffset: 1128, 269, 276, 1128, -269, 276
+
+# The Demolition Marauder's salvage armaments and sprites were bound to its primary turret, which is off above level 0: its turret never turned.
+gla_demolitionmaraudertank:
+	Turreted@scrap1:
+		TurnSpeed: 28
+		Offset: 0,0,0
+	Turreted@scrap2:
+		TurnSpeed: 28
+		Offset: 0,0,0
+	WithSpriteTurret@Scrap1:
+		Turret: scrap1
+	WithSpriteTurret@Scrap2:
+		Turret: scrap2
+	Armament@NormalElite:
+		Turret: scrap2
+	Armament@ToxinElite:
+		Turret: scrap2
+	Armament@ToxinBetaElite:
+		Turret: scrap2
+	Armament@NormalScrap1:
+		LocalOffset: 1219,0,135
+		Turret: scrap1
+	Armament@ToxinScrap1:
+		LocalOffset: 1219,0,135
+		Turret: scrap1
+	Armament@ToxinBetaScrap1:
+		LocalOffset: 1219,0,135
+		Turret: scrap1
+
+# The Demolition's turret Offsets: the bone's place from the hull pivot, 37.54 WDist per model unit.
+gla_demolitionmaraudertank:
+	Turreted:
+		Offset: -24,-3,0
+		PauseOnCondition: disabled
+	Turreted@scrap1:
+		Offset: 15,9,0
+		PauseOnCondition: disabled
+	Turreted@scrap2:
+		Offset: -78,-4,0
+		PauseOnCondition: disabled
+
+# The Demolition's shell muzzles, refitted to its own turret sheets from the film. Level 0 keeps the Marauder's value. Height and forward reconciled with the team: scrap1 1132,0,190; scrap2 1174,+-127,176. Scrap2 rows: estimate, film-proof pending.
+gla_demolitionmaraudertank:
+	Armament@NormalScrap1:
+		LocalOffset: 1132,0,190
+	Armament@ToxinScrap1:
+		LocalOffset: 1132,0,190
+	Armament@ToxinBetaScrap1:
+		LocalOffset: 1132,0,190
+	Armament@NormalElite:
+		LocalOffset: 1174,127,176, 1174,-127,176
+	Armament@ToxinElite:
+		LocalOffset: 1174,127,176, 1174,-127,176
+	Armament@ToxinBetaElite:
+		LocalOffset: 1174,127,176, 1174,-127,176
+
+# Retail source: an armament's own Voice phrase replaces the attack trait's Voice for orders it is chosen for (AttackBase.cs 228-231); gla_quadcannonair_aa only hits air, so its armaments carry the anti-air line.
+gla_quadcannon:
+	Armament@2AA:
+		Voice: AttackAir
+	Armament@2AAScrap:
+		Voice: AttackAir
+
+gla_scudlauncher:
+	GrantConditionOnDeploy:
+		Voice: ModeAnthrax
+		UndeployVoice: ModeHiEx
+
+# gla_combatcycle and its three variants cry out when they die, as retail's FXListDie does.
+gla_combatcycle:
+	Voiced:
+		VoiceSet: GLACombatCycleVoice
+	DeathSounds@CYCLEDIE:
+		Voice: Die
+		RequiresCondition: !chronobeamed
+
+gla_battlebus:
+	WithParachute:
+		Offset: 0,0,347
+
+gla_bombtruck:
+	WithParachute:
+		Offset: 0,0,347
+
+gla_demolitionmaraudertank:
+	WithParachute:
+		Offset: 0,0,300
+
+gla_maraudertank:
+	WithParachute:
+		Offset: 0,0,287
+
+gla_quadcannon:
+	WithParachute:
+		Offset: 0,0,347
+
+gla_radarvan:
+	WithParachute:
+		Offset: 0,0,377
+
+gla_rocketbuggy:
+	WithParachute:
+		Offset: 0,0,224
+
+gla_toxintractor:
+	WithParachute:
+		Offset: 0,0,302
+
+gla_bombtruck:
+	Selectable:
+		Bounds: 1384, 1272
+
+gla_demolitionmaraudertank:
+	Selectable:
+		Bounds: 1904, 1560
+	HitShape:
+		Type: Circle
+			Radius: 632
+
+gla_maraudertank:
+	HitShape:
+		Type: Circle
+			Radius: 514
+
+gla_radarvan:
+	Selectable:
+		Bounds: 1024, 1456
+
+gla_rocketbuggy:
+	Selectable:
+		Bounds: 784, 1024
+
+gla_battlebus:
+	Buildable:
+		Description: actor_gla_battlebus.description
+
+gla_battlebus_e1:
+	Buildable:
+		Description: actor_gla_battlebus_e1.description
+
+gla_battlebus_e2:
+	Buildable:
+		Description: actor_gla_battlebus_e2.description
+
+gla_bombtruck:
+	Buildable:
+		Description: actor_gla_bombtruck.description
+
+gla_maraudertank:
+	Buildable:
+		Description: actor_gla_maraudertank.description
+
+gla_quadcannon:
+	Buildable:
+		Description: actor_gla_quadcannon.description
+
+gla_radarvan:
+	Buildable:
+		Description: actor_gla_radarvan.description
+
+gla_rocketbuggy:
+	Buildable:
+		Description: actor_gla_rocketbuggy.description
+
+gla_scorpiontank:
+	Buildable:
+		Description: actor_gla_scorpiontank.description
+
+gla_scudlauncher:
+	Buildable:
+		Description: actor_gla_scudlauncher.description
+
+gla_scudlauncher_exp:
+	Buildable:
+		Description: actor_gla_scudlauncher_exp.description
+
+gla_scudlauncher_tox:
+	Buildable:
+		Description: actor_gla_scudlauncher_tox.description
+
+gla_technical:
+	Buildable:
+		Description: actor_gla_technical.description
+
+gla_upgrade_boobytraps:
+	Buildable:
+		Description: actor_gla_upgrade_boobytraps.description
+
+gla_upgrade_capturebuilding:
+	Buildable:
+		Description: actor_gla_upgrade_capturebuilding.description
+
+gla_combatcycle:
+	Buildable:
+		Description: actor_gla_combatcycle.description
+
+gla_combatcycle_e3:
+	Buildable:
+		Description: actor_gla_combatcycle_e3.description
+
+gla_combatcycle_terror:
+	Buildable:
+		Description: actor_gla_combatcycle_terror.description
+
+gla_combatcycle_toxin:
+	Buildable:
+		Description: actor_gla_combatcycle_toxin.description
+
+gla_toxintractor:
+	Buildable:
+		Description: actor_gla_toxintractor.description
+
+gla_quadcannon:
+	Buildable:
+		Prerequisites: gla_weaponsdealer, ~glquadprereq
+
+gla_radarvan:
+	Buildable:
+		Prerequisites: gla_weaponsdealer, ~glradarvanprereq
+
+gla_technical:
+	Buildable:
+		Prerequisites: gla_weaponsdealer, ~gltechnicalprereq
+
+gla_mobileconstructionvehicle:
+	-TransformsIntoMobile:
+	-TransformsIntoPassenger:
+	-TransformsIntoRepairable:
+	-Power:
+	-BaseProvider:
+	-ProvidesRadar:
+	Transforms:
+		RequiresCondition: true
+		Voice: GenDeploySilent
+	GeneralsHealth:
+		HP: 25000
+
+gla_battlebus:
+	Mobile:
+		Locomotor: genwheeled
+
+gla_battlebus_e1:
+	Mobile:
+		Locomotor: genwheeled
+
+gla_battlebus_e2:
+	Mobile:
+		Locomotor: genwheeled
+
+gla_battlebus_toxin:
+	Mobile:
+		Locomotor: genwheeled
+
+gla_bombtruck:
+	Mobile:
+		Locomotor: genwheeled
+
+gla_quadcannon:
+	Mobile:
+		Locomotor: genwheeled
+		Voice: GenMobileSilent
+
+gla_radarvan:
+	Mobile:
+		Locomotor: genwheeled
+		Voice: GenMobileSilent
+
+gla_rocketbuggy:
+	Mobile:
+		Locomotor: genwheeled
+		Voice: GenMobileSilent
+
+gla_scudlauncher:
+	Mobile:
+		Locomotor: genwheeled
+		Voice: GenMobileSilent
+
+gla_scudlauncher_exp:
+	Mobile:
+		Locomotor: genwheeled
+		Voice: GenMobileSilent
+
+gla_scudlauncher_tox:
+	Mobile:
+		Locomotor: genwheeled
+		Voice: GenMobileSilent
+
+gla_toxintractor:
+	Mobile:
+		Locomotor: genwheeled
+		Voice: GenMobileSilent
+
+gla_battlebus:
+	GeneralsHealth:
+		HP: 48000
+	Armor@gen:
+		Type: GenBattleBusTruckArmor_Heavy
+
+gla_battlebus_e1:
+	GeneralsHealth:
+		HP: 48000
+	Armor@gen:
+		Type: GenBattleBusTruckArmor_Heavy
+
+gla_battlebus_e2:
+	GeneralsHealth:
+		HP: 48000
+	Armor@gen:
+		Type: GenBattleBusTruckArmor_Heavy
+
+gla_battlebus_toxin:
+	GeneralsHealth:
+		HP: 48000
+	Armor@gen:
+		Type: GenBattleBusTruckArmor_Heavy
+
+gla_bombtruck:
+	GeneralsHealth:
+		HP: 26400
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+gla_combatcycle_toxin:
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+gla_demolitionmaraudertank:
+	GeneralsHealth:
+		HP: 60000
+	Armor@gen:
+		Type: GenTankArmor_Medium
+
+gla_maraudertank:
+	GeneralsHealth:
+		HP: 60000
+	Armor@gen:
+		Type: GenTankArmor_Medium
+
+gla_quadcannon:
+	GeneralsHealth:
+		HP: 36000
+	Armor@gen:
+		Type: GenAntiAirVehicle_Medium
+
+gla_radarvan:
+	GeneralsHealth:
+		HP: 24000
+	Armor@gen:
+		Type: GenTruckArmor_Medium
+
+gla_rocketbuggy:
+	GeneralsHealth:
+		HP: 14400
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+gla_scorpiontank:
+	GeneralsHealth:
+		HP: 44400
+	Armor@gen:
+		Type: GenTankArmor_Light
+
+gla_scudlauncher:
+	GeneralsHealth:
+		HP: 21600
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+gla_scudlauncher_exp:
+	GeneralsHealth:
+		HP: 21600
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+gla_scudlauncher_tox:
+	GeneralsHealth:
+		HP: 21600
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+gla_toxintractor:
+	GeneralsHealth:
+		HP: 28800
+	Armor@gen:
+		Type: GenToxinTruckArmor_Light
+
+gla_demolitionmaraudertank:
+	-Armament@Rockets:
+	Armament@NormalScrap1:
+		Weapon: gla_maraudershell_maraudertankgunupgradeone
+	Armament@Toxin:
+		Weapon: gla_maraudershelltoxin_gen_redmaraudertankgun
+		LocalOffset: 1244, 0, 135
+	Armament@ToxinBetaElite:
+		Weapon: gla_twinmaraudershelltoxinbeta_redmaraudertankgunupgradetwo
+	Armament@ToxinElite:
+		Weapon: gla_twinmaraudershelltoxin_redmaraudertankgunupgradetwo
+	Armament@ToxinScrap1:
+		Weapon: gla_maraudershelltoxin_gen_redmaraudertankgunupgradeone
+
+gla_maraudertank:
+	Armament@NormalScrap1:
+		Weapon: gla_maraudershell_maraudertankgunupgradeone
+	Armament@Toxin:
+		Weapon: gla_maraudershelltoxin_gen_maraudertankgun
+	Armament@ToxinScrap1:
+		Weapon: gla_maraudershelltoxin_gen_maraudertankgunupgradeone
+
+gla_quadcannon:
+	Armament@2AAScrap:
+		Weapon: gla_quadcannonair_aa_quadcannongunupgradeoneair
+
+gla_rocketbuggy:
+	Armament@Demo:
+		Weapon: gla_rocketbuggymissilesexplosive_gen
+
+gla_scorpiontank:
+	Armament@Missile:
+		Weapon: gla_scorpionmissile_gen
+	Armament@Missile2:
+		Weapon: gla_scorpionmissiletwin_gen
+
+gla_technical:
+	Armament@Normal:
+		Weapon: gla_technicalmg_gen
+	Armament@Salvage:
+		Weapon: gla_technicalshell_gen
+	Armament@Salvage2:
+		Weapon: gla_technicalmissile_gen
+
+gla_battlebus:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+gla_battlebus_e1:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+gla_battlebus_e2:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+gla_battlebus_toxin:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+gla_demolitionmaraudertank:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+gla_maraudertank:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+gla_quadcannon:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+gla_radarvan:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_radarvanhuskcluster_gendeath0
+		Weapon: gla_radarvanhuskcluster_gendeath0
+
+gla_rocketbuggy:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_buggyhuskcluster_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+gla_scorpiontank:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+gla_scudlauncher:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: gla_v2explode_gendeath0
+
+gla_scudlauncher_exp:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: gla_v2explode_gendeath0
+
+gla_scudlauncher_tox:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: gla_v2explode_gendeath0
+
+gla_technical:
+	FireWarheadsOnDeath:
+		EmptyWeapon: gla_technicalhuskcluster_gendeath0
+		Weapon: gla_technicalhuskcluster_gendeath0
+
+gla_toxintractor:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0
+		Weapon: generals_unitexplodesmall_gendeath0
+
+gla_battlebus:
+	SpawnActorOnDeath@husk:
+		Actor: gla_battlebus_husk
+
+gla_battlebus_e1:
+	SpawnActorOnDeath@husk:
+		Actor: gla_battlebus_husk
+
+gla_battlebus_e2:
+	SpawnActorOnDeath@husk:
+		Actor: gla_battlebus_husk
+
+gla_battlebus_toxin:
+	SpawnActorOnDeath@husk:
+		Actor: gla_battlebus_husk
+
+gla_bombtruck:
+	SpawnActorOnDeath@husk:
+		Actor: gla_bombtruck_husk
+
+gla_combatcycle_toxin:
+	SpawnActorOnDeath@husk:
+		Actor: gla_combatcycle_toxin_husk
+
+gla_demolitionmaraudertank:
+	SpawnActorOnDeath@husk:
+		Actor: gla_maraudertank_husk
+
+gla_maraudertank:
+	SpawnActorOnDeath@husk:
+		Actor: gla_maraudertank_husk
+
+gla_quadcannon:
+	SpawnActorOnDeath@husk:
+		Actor: gla_quadcannon_husk
+
+gla_radarvan:
+	SpawnActorOnDeath@husk:
+		Actor: gla_radarvan_husk
+
+gla_rocketbuggy:
+	SpawnActorOnDeath@husk:
+		Actor: gla_rocketbuggy_husk
+
+gla_scorpiontank:
+	SpawnActorOnDeath@husk:
+		Actor: gla_scorpiontank_husk
+
+gla_scudlauncher:
+	SpawnActorOnDeath@husk:
+		Actor: gla_scudlauncher_husk
+
+gla_scudlauncher_exp:
+	SpawnActorOnDeath@husk:
+		Actor: gla_scudlauncher_husk
+
+gla_scudlauncher_tox:
+	SpawnActorOnDeath@husk:
+		Actor: gla_scudlauncher_husk
+
+gla_toxintractor:
+	SpawnActorOnDeath@husk:
+		Actor: gla_toxintractor_husk
+
+gla_battlebus:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_battlebus_e1:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_battlebus_e2:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_battlebus_toxin:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_bombtruck:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_combatcycle:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_combatcycle_e3:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_combatcycle_terror:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_combatcycle_toxin:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_demolitionmaraudertank:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_maraudertank:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_mobileconstructionvehicle:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_mobileconstructionvehicle_bot:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_quadcannon:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_radarvan:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_rocketbuggy:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_scorpiontank:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_scudlauncher:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_scudlauncher_exp:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_scudlauncher_tox:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_technical:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_toxintractor:
+	WithColoredOverlay@PropagandaEffect:
+		RequiresCondition: false
+	WithColoredOverlay@upsubliminal:
+		RequiresCondition: false
+	WithDecoration@propagandaenthusiastic:
+		Image: generals_propaganda
+		Sequence: enthusiastic
+		RequiresCondition: PropagandaEffect && !upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+	WithDecoration@propagandasubliminal:
+		Image: generals_propaganda
+		Sequence: subliminal
+		RequiresCondition: PropagandaEffect && upsubliminal
+		RequiresSelection: true
+		Position: TopLeft
+		Margin: 4,6
+		Scale: 0.615
+
+gla_bombtruck:
+	FireWarheadsOnDeath:
+		EmptyWeapon: generals_unitexplodesmall_gendeath0  # stock deals none in this case (step A copy)
+		Weapon: generals_unitexplodesmall_gendeath0  # stock deals none in this case (step A copy)
+	FireWarheadsOnDeath@0:
+		EmptyWeapon: gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage  # stock BombTruckDefaultBombDamage 1000 r40 + 100 r65 (Weapon.ini 4794)
+		Weapon: gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage  # stock BombTruckDefaultBombDamage 1000 r40 + 100 r65 (Weapon.ini 4794)
+	FireWarheadsOnDeath@1:
+		EmptyWeapon: gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage  # stock Demo_BombTruckDefaultBombDamage 1000 r40 + 100 r65 (Weapon.ini 4840)
+		Weapon: gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage  # stock Demo_BombTruckDefaultBombDamage 1000 r40 + 100 r65 (Weapon.ini 4840)
+	FireWarheadsOnDeath@2:
+		EmptyWeapon: gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage  # stock BombTruckDefaultBombDamage 1000 r40 + 100 r65 (Weapon.ini 4794)
+		Weapon: gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage  # stock BombTruckDefaultBombDamage 1000 r40 + 100 r65 (Weapon.ini 4794)
+	FireWarheadsOnDeath@3:
+		EmptyWeapon: gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage  # stock BombTruckDefaultBombDamage 1000 r40 + 100 r65 (Weapon.ini 4794)
+		Weapon: gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage  # stock BombTruckDefaultBombDamage 1000 r40 + 100 r65 (Weapon.ini 4794)
+
+gla_battlebus:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_battlebus_e1:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_battlebus_e2:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_battlebus_toxin:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_bombtruck:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_combatcycle:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_combatcycle_e3:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_combatcycle_terror:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_combatcycle_toxin:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_demolitionmaraudertank:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_maraudertank:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_mobileconstructionvehicle:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_mobileconstructionvehicle_bot:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_quadcannon:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_radarvan:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_rocketbuggy:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_scorpiontank:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_scudlauncher:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_scudlauncher_exp:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_scudlauncher_tox:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_technical:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_toxintractor:
+	WithDecoration@PROPAGANDAHEAL:
+		RequiresCondition: false
+	WithDecoration@propagandahealing:
+		Image: generals_heal
+		Sequence: vehicleheal
+		RequiresCondition: PropagandaEffect && damaged
+		RequiresSelection: true
+		Position: BottomLeft
+		Margin: 4,4
+		Scale: 0.574
+
+gla_battlebus:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+
+gla_battlebus_e1:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+
+gla_battlebus_e2:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+
+gla_battlebus_toxin:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+
+gla_combatcycle:
+	FireWarheadsOnDeath@bomb:
+		EmptyWeapon: GLBlast1222_BikeBomb
+		Weapon: GLBlast1222_BikeBomb
+		DeathTypes: SuicideDeath, ExplosionDeath, FireDeath, Incendiary, LaserKill, CrushKill
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_DemoBike
+		Weapon: GLBlast1222_DemoBike
+		RequiresCondition: gladeathbomb && !demo-detonate && bomb && !chronobeamed
+
+gla_combatcycle_e3:
+	FireWarheadsOnDeath@bomb:
+		EmptyWeapon: GLBlast1222_BikeBomb
+		Weapon: GLBlast1222_BikeBomb
+		DeathTypes: SuicideDeath, ExplosionDeath, FireDeath, Incendiary, LaserKill, CrushKill
+		RequiresCondition: bomb && !disabled && !gladeathbomb
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_DemoBike
+		Weapon: GLBlast1222_DemoBike
+		RequiresCondition: gladeathbomb && !demo-detonate && bomb && !chronobeamed
+
+gla_combatcycle_terror:
+	FireWarheadsOnDeath@bomb:
+		EmptyWeapon: GLBlast1222_BikeBomb
+		Weapon: GLBlast1222_BikeBomb
+		DeathTypes: SuicideDeath, ExplosionDeath, FireDeath, Incendiary, LaserKill, CrushKill
+		RequiresCondition: bomb && !disabled && !gladeathbomb
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_DemoBike
+		Weapon: GLBlast1222_DemoBike
+		RequiresCondition: gladeathbomb && !demo-detonate && bomb && !chronobeamed
+
+gla_combatcycle_toxin:
+	FireWarheadsOnDeath@bomb:
+		EmptyWeapon: GLBlast1222_BikeBomb
+		Weapon: GLBlast1222_BikeBomb
+		DeathTypes: SuicideDeath, ExplosionDeath, FireDeath, Incendiary, LaserKill, CrushKill
+		RequiresCondition: bomb && !disabled && !gladeathbomb
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_DemoBike
+		Weapon: GLBlast1222_DemoBike
+		RequiresCondition: gladeathbomb && !demo-detonate && bomb && !chronobeamed
+
+gla_demolitionmaraudertank:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+
+gla_maraudertank:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+
+gla_mobileconstructionvehicle:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_UnitExplodeSmall_GenWH
+		Weapon: GLBlast1222_NoHarm_UnitExplodeSmall_GenWH
+
+gla_mobileconstructionvehicle_bot:
+	FireWarheadsOnDeath:
+		EmptyWeapon: GLBlast1222_NoHarm_UnitExplodeSmall_GenWH
+		Weapon: GLBlast1222_NoHarm_UnitExplodeSmall_GenWH
+
+gla_quadcannon:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+
+gla_radarvan:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+
+gla_rocketbuggy:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+
+gla_scorpiontank:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+
+gla_scudlauncher:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_PlusFire
+		Weapon: GLBlast1222_PlusFire
+
+gla_scudlauncher_exp:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_PlusFire
+		Weapon: GLBlast1222_PlusFire
+
+gla_scudlauncher_tox:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_PlusFire
+		Weapon: GLBlast1222_PlusFire
+
+gla_technical:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+
+gla_toxintractor:
+	FireWarheadsOnDeath@demolition:
+		EmptyWeapon: GLBlast1222_Destroyed
+		Weapon: GLBlast1222_Destroyed
+
+gla_battlebus:  # stock BattleBusTruckArmor
+	Armor@gen:
+		Type: GenBattleBusTruckArmor_Heavy
+
+gla_battlebus_e1:  # stock BattleBusTruckArmor
+	Armor@gen:
+		Type: GenBattleBusTruckArmor_Heavy
+
+gla_battlebus_e2:  # stock BattleBusTruckArmor
+	Armor@gen:
+		Type: GenBattleBusTruckArmor_Heavy
+
+gla_battlebus_toxin:  # stock BattleBusTruckArmor
+	Armor@gen:
+		Type: GenBattleBusTruckArmor_Heavy
+
+gla_bombtruck:  # stock TruckArmor
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+gla_combatcycle_toxin:  # stock TruckArmor
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+gla_demolitionmaraudertank:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Medium
+
+gla_maraudertank:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Medium
+
+gla_quadcannon:  # stock QuadCannonArmor
+	Armor@gen:
+		Type: GenQuadCannonArmor_Medium
+
+gla_radarvan:  # stock TruckArmor
+	Armor@gen:
+		Type: GenTruckArmor_Medium
+
+gla_rocketbuggy:  # stock TruckArmor
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+gla_scorpiontank:  # stock TankArmor
+	Armor@gen:
+		Type: GenTankArmor_Light
+
+gla_scudlauncher:  # stock TruckArmor
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+gla_scudlauncher_exp:  # stock TruckArmor
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+gla_scudlauncher_tox:  # stock TruckArmor
+	Armor@gen:
+		Type: GenTruckArmor_Light
+
+gla_toxintractor:  # stock ToxinTruckArmor
+	Armor@gen:
+		Type: GenToxinTruckArmor_Light
+
+gla_bombtruck:  # production slows on brown-out (ThingTemplate.cpp 1563-1579)
+	ProductionQueue:
+		LowPowerModifier: 160
+
+gla_radarvan:  # radar off on brown-out (Player.cpp 3268)
+	GrantConditionOnPowerState@RADARLOWPOWER:
+		Condition: radar-lowpower
+		ValidPowerStates: Low, Critical
+	ProvidesRadar:
+		RequiresCondition: !jammed && !disabled && !radar-lowpower
+
+gla_radarvan:
+	Voiced:
+		VoiceSet: GLARadarVanVoice
+
+gla_battlebus:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_battlebus_e1:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_battlebus_e2:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_battlebus_toxin:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_bombtruck:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_combatcycle:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_combatcycle_e3:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_combatcycle_terror:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_combatcycle_toxin:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_demolitionmaraudertank:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_maraudertank:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_mobileconstructionvehicle:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_mobileconstructionvehicle_bot:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_GIDieCrushed
+		EmptyWeapon: RetailDeath_FX_GIDieCrushed
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_quadcannon:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_radarvan:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_rocketbuggy:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_scorpiontank:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_scudlauncher:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_scudlauncher_exp:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_scudlauncher_tox:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_toxintractor:
+	FireWarheadsOnDeath@crushsound:
+		Weapon: RetailDeath_FX_CarCrush
+		EmptyWeapon: RetailDeath_FX_CarCrush
+		Type: CenterPosition
+		DeathTypes: CrushKill
+
+gla_battlebus:
+	Cargo:
+		UnloadVoice: Unload
+		EjectOnDeath: false
+
+gla_battlebus_e1:
+	Cargo:
+		UnloadVoice: Unload
+
+gla_battlebus_e2:
+	Cargo:
+		UnloadVoice: Unload
+
+gla_battlebus_toxin:
+	Cargo:
+		UnloadVoice: Unload
+
+gla_upgrade_boobytraps:
+	Buildable:
+		ReadyAudio: GenUpgradeGLAInfantryRebelBoobyTrapAttack
+
+gla_demolitionmaraudertank:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+gla_maraudertank:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+gla_scorpiontank:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+gla_scudlauncher:
+	FireWarheadsOnDeath:
+		Weapon: V2Explode_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+gla_scudlauncher_exp:
+	FireWarheadsOnDeath:
+		Weapon: V2Explode_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+gla_scudlauncher_tox:
+	FireWarheadsOnDeath:
+		Weapon: V2Explode_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_CrusaderCatchFire:
+		Weapon: RetailDeath_FX_CrusaderCatchFire
+		EmptyWeapon: RetailDeath_FX_CrusaderCatchFire
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed
+
+gla_toxintractor:
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+		EmptyWeapon: UnitExplodeSmall_GenDeath0_RDNoSnd
+	FireWarheadsOnDeath@exsnd_ToxinTractorDie:
+		Weapon: RetailDeath_FX_ToxinTractorDie
+		EmptyWeapon: RetailDeath_FX_ToxinTractorDie
+		Type: CenterPosition
+		RequiresCondition: !chronobeamed

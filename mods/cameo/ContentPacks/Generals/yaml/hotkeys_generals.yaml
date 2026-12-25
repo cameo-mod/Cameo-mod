@@ -1,0 +1,7 @@
+# Generals-only hotkeys (2026-12-10). Stock's Detonate button label is "Su&icide" (CONTROLBAR:SuicideAttack, EnglishZH generals.csf), so the stock key is I.
+# Plain I is taken in our hotkeys.yaml (ProductionTypeNaval: I, line 71), so the stock letter is kept with Ctrl: no other binding uses Ctrl+I (checked in
+# common hotkeys game, observer, production-common, supportpowers, viewport, chat, editor, control-groups and cameo hotkeys.yaml).
+GeneralsDetonate: I Ctrl
+	Description: Detonate (Demolition upgrade)
+	Types: OrderGenerator
+	Contexts: Player
