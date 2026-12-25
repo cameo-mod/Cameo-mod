@@ -101,6 +101,7 @@ EBFDContaminator:
 	Voices: 
 		Attack: 17_UM00 ,17_UM01
 		Move: 17_UM00 ,17_UM01
+		Guard: 17_UM00 ,17_UM01
 		Action: 17_UM00 ,17_UM01
 		Select: 17_US00 ,17_US01 ,17_US02
 		Feedback: 17_UM00 ,17_UM01
@@ -132,6 +133,7 @@ EBFDLeecher:
 	Voices: 
 		Attack: tx_leech_attack_7 ,tx_leech_attack_6
 		Move: tx_leech_move_1
+		Guard: tx_leech_move_1
 		Action: tx_leech_move_1
 		Select: tx_leech_select_1
 		Feedback: tx_leech_move_1

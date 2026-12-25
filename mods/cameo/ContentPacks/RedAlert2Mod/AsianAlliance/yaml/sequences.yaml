@@ -1516,6 +1516,8 @@ asianalliance_pulverizermecha:
 	icon:
 		Filename: ra2m_shared_icons|asianalliance_promotion_pulverizermecha_icon.shp
 		Offset: 0,0
+	muzzle:
+		Filename: shared_sprites|invisibleitem.shp
 
 asianalliance_phoenix:
 	idle:

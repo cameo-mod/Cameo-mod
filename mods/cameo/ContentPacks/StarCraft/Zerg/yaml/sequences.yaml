@@ -1184,6 +1184,8 @@ zerg_defiler:
 		Filename: zerg_hydralisk_schydraliskburrowed.png
 	icon:
 		Filename: zerg_defiler_icon.png
+	muzzle:
+		Filename: shared_sprites|invisibleitem.shp
 
 zerg_lurker:
 	Defaults:
@@ -1311,6 +1313,8 @@ zerg_kerrigan:
 		Facings: -8
 	icon:
 		Filename: zerg_kerrigan_icon.shp
+	muzzle:
+		Filename: shared_sprites|invisibleitem.shp
 
 zerg_hatcherydrone:
 	Defaults:

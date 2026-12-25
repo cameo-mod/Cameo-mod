@@ -993,6 +993,10 @@ ordos_facedancer:
 		Start: 324
 	icon:
 		Filename: d2k_ordos_icons|ordos_facedancer_icon.shp
+	die3:
+		Start: 181
+		Length: 15
+		Scale: 1
 
 ordos_contaminator:
 	Inherits: ^D2KRA2ArmedInfantry

@@ -139,6 +139,9 @@ moebius:
 		Start: 16
 		Length: 4
 		Tick: 1600
+	die7:
+		Start: 240
+		Length: 17
 
 chan:
 	Inherits: moebius

@@ -433,6 +433,8 @@ ts_gdi_mobileemp:
 		Filename: shared_sprites|invisibleitem.shp
 	icon:
 		Filename: ts_gdi_mobileemp_icon.png
+	muzzle:
+		Filename: shared_sprites|invisibleitem.shp
 
 ts_gdi_hovermlrs:
 	idle:
