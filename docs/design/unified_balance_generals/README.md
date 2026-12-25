@@ -16,8 +16,8 @@ The inputs come from a computed battle, not from the rules alone:
 - range in cells, speed in cells a second;
 - share: how much of that army the unit can hurt at all.
 
-That battle is our fight model (every unit and weapon read from the rules); it is not part of the repository, so the inputs
-are given in the table.
+That battle is the fight model in `tools/balance/unified/formula/tools` (every unit and weapon read from the rules). Its run
+on Generals takes long, so its results are given in the table.
 
 ## From formula price to the numbers in 802
 

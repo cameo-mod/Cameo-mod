@@ -9,7 +9,7 @@ One line in `mods/cameo/mod.yaml`, directly behind the `Rules:` block:
 
     Include: unified_balance_switch.yaml
 
-The two files marked "Generated" below come from scripts that are not part of the repository.
+The files marked "Generated" below come from the scripts in `tools/balance/unified`; its README says how to run them.
 
 With the line: new prices, health, shields and damage tables. Without it: today's prices, health and damage. That file lists
 `cameo|rules/unified_balance.yaml`, and it has to load after every content pack and after the `Rules:` block. The engine reads

@@ -1,0 +1,6 @@
+-	W	gla_trooperrpgmissilegtoxin	Rocket infantry	731145	Armor piercing	Missile	Rocket infantry
++	W	gla_trooperrpgmissilegtoxin	Rocket infantry	761002	Armor piercing	Missile	Rocket infantry
+-	W	gla_trooperrpgmissiletoxin_genarm	Rocket infantry	731145	Armor piercing	Missile	Rocket infantry
++	W	gla_trooperrpgmissiletoxin_genarm	Rocket infantry	761002	Armor piercing	Missile	Rocket infantry
+-	W	usa_a10mg	Economy and support	488898	Explosive	Cannon	Economy and support
++	W	usa_a10mg	Economy and support	484414	Explosive	Bullet	Economy and support

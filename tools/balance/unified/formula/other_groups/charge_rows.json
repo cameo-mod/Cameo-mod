@@ -1,0 +1,16 @@
+[
+["cabal_heavycabalobelisk", "AttackCharges", {"ChargeLevel": "50"}],
+["cabal_obeliskofdarkness", "AttackCharges", {"ChargeLevel": "30"}],
+["td_nod_obeliskoflight", "AttackCharges", {"ChargeLevel": "50"}],
+["ts_nod_obeliskoflight", "AttackCharges", {"ChargeLevel": "50"}],
+["ra1_allies_mobileradarjammer", "AttackFrontalCharged", {"ChargeLevel": "75"}],
+["steelconsortium_dagger", "AttackFrontalCharged", {"ChargeLevel": "25, 50"}],
+["wc2_humans_dwarvenrifleman", "AttackFrontalCharged", {"ChargeLevel": "0, 4"}],
+["wc2_humans_siegeengine", "AttackFrontalCharged", {"ChargeLevel": "20, 40"}],
+["wc2_orcs_siegeengine", "AttackFrontalCharged", {"ChargeLevel": "20, 40"}],
+["asianalliance_railtower", "AttackTesla", {"MaxCharges": "5", "InitialChargeDelay": "10", "ReloadDelay": "120"}],
+["ra1_soviets_teslacoil", "AttackTesla", {"MaxCharges": "3", "InitialChargeDelay": "25", "ReloadDelay": "100"}],
+["ra2_soviets_teslacoil", "AttackTesla", {"MaxCharges": "1", "InitialChargeDelay": "20", "ReloadDelay": "75"}],
+["td_nod_lasercorvette", "AttackTurretedCharged", {"ChargeLevel": "50"}],
+["terran_siegetank", "AttackTurretedCharged", {}]
+]

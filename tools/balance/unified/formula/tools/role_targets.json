@@ -1,0 +1,299 @@
+{
+ "note": "The only pushes on top of today's game. All from the maintainer; where the maintainer gave a word and no number, the number is this project's reading. Sources: '07 s1' is section 1 of design version 07; 'image 3' is a picture that came with the maintainer's design.",
+ "targets": [
+  {
+   "weapon": [
+    "Armor piercing",
+    "Cannon",
+    "Tank destroyer"
+   ],
+   "unit": [
+    "Heavy",
+    "Vehicle",
+    "Tank"
+   ],
+   "want": 200,
+   "source": "07 s1: tank destroyer 200% tanks"
+  },
+  {
+   "weapon": [
+    "Armor piercing",
+    "Cannon",
+    "Tank destroyer"
+   ],
+   "unit": [
+    "Light",
+    "Infantry",
+    "Line infantry"
+   ],
+   "want": 50,
+   "source": "07 s1: 50% infantry"
+  },
+  {
+   "weapon": [
+    "Armor piercing",
+    "Cannon",
+    "Tank destroyer"
+   ],
+   "unit": [
+    "Medium",
+    "Vehicle",
+    "Economy and support"
+   ],
+   "want": 126,
+   "source": "image 3"
+  },
+  {
+   "weapon": [
+    "Armor piercing",
+    "Cannon",
+    "Tank destroyer"
+   ],
+   "unit": [
+    "Medium",
+    "Building",
+    "Structure"
+   ],
+   "want": 100,
+   "source": "07 s1: about 75-125% buildings"
+  },
+  {
+   "weapon": [
+    "Small arms",
+    "Bullet",
+    "Line infantry"
+   ],
+   "unit": [
+    "Light",
+    "Infantry",
+    "Line infantry"
+   ],
+   "want": 154,
+   "source": "image 3"
+  },
+  {
+   "weapon": [
+    "Small arms",
+    "Bullet",
+    "Line infantry"
+   ],
+   "unit": [
+    "Heavy",
+    "Vehicle",
+    "Tank"
+   ],
+   "want": 69,
+   "source": "image 3"
+  },
+  {
+   "weapon": [
+    "Armor piercing",
+    "Missile",
+    "Rocket infantry"
+   ],
+   "unit": [
+    "Heavy",
+    "Vehicle",
+    "Tank"
+   ],
+   "want": 160,
+   "source": "image 3"
+  },
+  {
+   "weapon": [
+    "Armor piercing",
+    "Missile",
+    "Rocket infantry"
+   ],
+   "unit": [
+    "Light",
+    "Infantry",
+    "Line infantry"
+   ],
+   "want": 61,
+   "source": "image 3"
+  },
+  {
+   "weapon": [
+    "Explosive",
+    "Artillery",
+    "Artillery"
+   ],
+   "unit": [
+    "Light",
+    "Building",
+    "Defence"
+   ],
+   "want": 150,
+   "source": "image 3"
+  },
+  {
+   "weapon": [
+    "Explosive",
+    "Artillery",
+    "Artillery"
+   ],
+   "unit": [
+    "Heavy",
+    "Building",
+    "Defence"
+   ],
+   "want": 116,
+   "source": "image 3"
+  },
+  {
+   "weapon": [
+    "Small arms",
+    "Bullet",
+    "Light combat vehicle"
+   ],
+   "unit": [
+    "Light",
+    "Infantry",
+    "Line infantry"
+   ],
+   "want": 150,
+   "source": "07 s1: scout vehicles against infantry"
+  },
+  {
+   "weapon": [
+    "Small arms",
+    "Bullet",
+    "Light combat vehicle"
+   ],
+   "unit": [
+    "Light",
+    "Infantry",
+    "Rocket infantry"
+   ],
+   "want": 110,
+   "source": "07 s1: but less against rocket infantry"
+  },
+  {
+   "weapon": [
+    "Precision",
+    "Bullet",
+    "Sniper"
+   ],
+   "unit": [
+    "Light",
+    "Infantry",
+    "Line infantry"
+   ],
+   "want": 170,
+   "source": "07 s1: snipers against infantry"
+  },
+  {
+   "weapon": [
+    "Explosive",
+    "Missile",
+    "Strike aircraft"
+   ],
+   "unit": [
+    "Medium",
+    "Vehicle",
+    "Anti-air"
+   ],
+   "want": 60,
+   "source": "07 s3.8: aircraft weak against anti-air"
+  },
+  {
+   "weapon": [
+    "Explosive",
+    "Artillery",
+    "Warship"
+   ],
+   "unit": [
+    "Heavy",
+    "Naval",
+    "Submarine"
+   ],
+   "want": 170,
+   "source": "07 s3.8: anti-submarine beats submarine"
+  },
+  {
+   "weapon": [
+    "Explosive",
+    "Missile",
+    "Submarine"
+   ],
+   "unit": [
+    "Superheavy",
+    "Naval",
+    "Capital"
+   ],
+   "want": 170,
+   "source": "07 s3.8: submarine beats capital ship"
+  },
+  {
+   "weapon": [
+    "Fragmentation",
+    "Anti-air burst",
+    "Anti-air"
+   ],
+   "unit": [
+    "Medium",
+    "Aircraft",
+    "Strike aircraft"
+   ],
+   "want": 180,
+   "source": "07 s1: anti-air against aircraft"
+  },
+  {
+   "weapon": [
+    "Blade and claw",
+    "Melee",
+    "Melee"
+   ],
+   "unit": [
+    "Medium",
+    "Building",
+    "Structure"
+   ],
+   "want": 60,
+   "source": "07 s3.8: melee weak against buildings"
+  },
+  {
+   "weapon": [
+    "Armor piercing",
+    "Cannon",
+    "Tank destroyer"
+   ],
+   "unit": [
+    "Superheavy",
+    "Vehicle",
+    "Tank"
+   ],
+   "want": 220,
+   "source": "07 s1 and s3.6: armor piercing leans to heavy targets, so superheavy at least as much as heavy"
+  },
+  {
+   "weapon": [
+    "Armor piercing",
+    "Cannon",
+    "Tank destroyer"
+   ],
+   "unit": [
+    "Medium",
+    "Infantry",
+    "Line infantry"
+   ],
+   "want": 61,
+   "source": "image 3"
+  },
+  {
+   "weapon": [
+    "Armor piercing",
+    "Cannon",
+    "Tank destroyer"
+   ],
+   "unit": [
+    "Scout",
+    "Vehicle",
+    "Light combat vehicle"
+   ],
+   "want": 95,
+   "source": "image 3"
+  }
+ ]
+}

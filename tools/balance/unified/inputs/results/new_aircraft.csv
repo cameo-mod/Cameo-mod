@@ -1,0 +1,145 @@
+﻿id,name,side,class group,price,formula price,new price,health,new health,damage factor,main weapon,damage of main weapon,new damage of main weapon,applied,why not
+army_biplane,Biplane,armymen,Fighter,900,2203,1350,48000,30000,0.619,armymen_chopper_chaingun,2000,760,yes,
+army_helicopter,Chopper,armymen,Strike aircraft,1000,990,990,50000,50000,1.001,armymen_chopper_chaingun,2000,1230,yes,
+army_plane,Attack Plane,armymen,Strike aircraft,1200,1899,1800,48000,45000,0.946,ra1_soviets_yakscoutplane_napalm_bomb,10000,7240,yes,
+army_transport,Army Men Helicopter Transport,armymen,Economy and support,4300,,4300,88000,88000,1.0,,0,,,no price: no weapon on a freshly built unit
+asianalliance_harbinger,Harbinger,asianalliance,Strike aircraft,2000,3887,2000,90000,69000,0.764,AsianHarbingerPlasma,16000,8170,,"undercounted: shell that breaks into more shells, and the fights count it once"
+asianalliance_pelican,Pelican,asianalliance,Strike aircraft,2000,1004,1330,40000,54000,1.339,AsianPelicanMissile,12000,10430,yes,
+asianalliance_phoenix,Phoenix,asianalliance,Strike aircraft,1800,2167,2170,90000,90000,1.002,AsianPhoenixRocket,60000,39300,yes,
+atreides_advancedcarryall,Atreides Advanced Carryall,atreides,Economy and support,800,,800,50000,50000,1.0,,0,,,no price: no weapon on a freshly built unit
+atreides_airdrone,Atreides Air Drone,atreides,Strike aircraft,1000,319,1000,50000,108000,2.161,OrniMissile,13345,21200,,"undercounted: shell that breaks into more shells, and the fights count it once"
+atreides_ornithopter,Ornithopter,atreides,Strike aircraft,1500,782,1500,50000,65000,1.291,OrniBomb,7500,8890,,"undercounted: shell that breaks into more shells, and the fights count it once"
+cabal_hunterdronecarrier,Hunter Drone Carrier,cabal,Capital,4000,4709,4710,300000,300000,1.0,CabalOverkillCharge,25000,18710,yes,
+cabal_hunterkillermk1,Hunter Killer,cabal,Strike aircraft,1500,1412,1410,35000,35000,0.998,CabalHunterKillerLasers,16600,11780,yes,
+cabal_hunterkillermk1_elite,Super Hunter Killer,cabal,Strike aircraft,3000,2029,2030,40000,40000,1.001,CabalHunterKillerLasers_elite,31600,22890,yes,
+cabal_mothership,Mothership,cabal,Capital,10000,11459,11460,500000,500000,1.0,CabalHunterKillerHeavyLaser,21000,14720,yes,
+cabal_overkillgunship,Overkill Gunship,cabal,Strike aircraft,1000,1972,1500,45000,34000,0.753,CabalOverkillGunshipLaser,13500,7410,yes,
+cabal_repairdrone,Repair Drone,cabal,Economy and support,1000,,1000,25000,25000,1.0,,0,,,no price: no weapon on a freshly built unit
+carryall,Autonomous Carryall,ixian,Economy and support,2000,,2000,200000,200000,1.0,,0,,,no price: no weapon on a freshly built unit
+corrino_advancedcarryall,Corrino Advanced Carryall,corrino,Economy and support,800,,800,50000,50000,1.0,,0,,,no price: no weapon on a freshly built unit
+corrino_carryall,Corrino Carryall,corrino,Economy and support,600,,600,50000,50000,1.0,,0,,,no price: no weapon on a freshly built unit
+corrino_gunship,Corrino Gunship,corrino,Strike aircraft,1200,131,1200,50000,327000,6.53,OrniGun,3333,18590,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+forgotten_apache,Apache,forgotten,Strike aircraft,1500,1903,1900,30000,30000,0.998,TSApacheMissile,24000,16290,yes,
+forgotten_carryall,Carryall,forgotten,Economy and support,750,,750,17500,18000,1.0,,0,,,no price: no weapon on a freshly built unit
+forgotten_cobracopter,Cobra Copter,forgotten,Strike aircraft,2000,2282,2280,32500,32000,0.999,TSCobraMissile,24000,16300,yes,
+forgotten_cropplane,Crop Plane,forgotten,Strike aircraft,1500,1500,1500,75000,75000,1.0,TSCropBomb,120000,92880,yes,
+forgotten_locustbomber,Locust Bomber,forgotten,Strike aircraft,3000,2525,2520,115000,115000,0.998,TSLocustBomb,180000,139040,yes,
+forgotten_wasp,Wasp,forgotten,Strike aircraft,1000,1197,1200,25000,25000,1.003,TSWaspClaw,4000,2460,yes,
+futuretech_cryocopter,Cryocopter,futuretech,Strike aircraft,900,930,930,90000,90000,1.0,Future_Cryocopter_Rocket,56000,31620,yes,
+futuretech_harbingergunship,Harbinger Gunship,futuretech,Capital,10000,6848,6850,400000,400000,1.0,FutureHarbingerCannon,40000,25010,yes,
+futuretech_twister,Twister,futuretech,Fighter,1000,1957,1500,50000,39000,0.771,SteelTwisterMissiles,11000,5750,yes,
+harkonnen_advancedcarryall,Harkonnen Advanced Carryall,harkonnen,Economy and support,800,,800,50000,50000,1.0,,0,,,no price: no weapon on a freshly built unit
+harkonnen_carryall,Harkonnen Carryall,harkonnen,Economy and support,600,,600,50000,50000,1.0,,0,,,no price: no weapon on a freshly built unit
+harkonnen_gunship,Harkonnen Gunship,harkonnen,Strike aircraft,1200,131,1200,50000,327000,6.53,OrniGun,3333,18590,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+ixian_airdrone,Ixian Air Drone,ixian,Strike aircraft,1800,811,1800,62500,94000,1.502,ixian_airdrone,12000,11300,,"undercounted: shell that breaks into more shells, and the fights count it once"
+ixian_empbomber,Ixian EMP Bomber,ixian,Strike aircraft,2400,1325,1600,111000,135000,1.216,IxianBomb_EMP,105000,96000,yes,
+ixian_farasha,Farasha,ixian,Capital,6000,10047,9000,250000,223000,0.892,ixian_farasha,8000,5780,yes,
+ixian_railgundrone,Ixian Railgun Drone,ixian,Strike aircraft,2000,1684,1680,30000,30000,0.998,IxRailgunDroneBullet,25000,16610,yes,
+ixian_resonancedrone,Ixian Resonance Drone,ixian,Economy and support,2500,,2500,25000,25000,1.0,,0,,,no price: no weapon on a freshly built unit
+japan_japanesebomber,Japanese Bomber,japan,Strike aircraft,1500,1743,1740,122500,122000,0.998,ZeroFighterChainGun,6000,3680,yes,
+japan_skyhawk,Sky Hawk,japan,Strike aircraft,2000,1764,1760,75000,75000,0.998,SkyHawkArrows,64000,34230,yes,
+japan_zerofighter,Zero Fighter,japan,Fighter,1200,1988,1800,30000,27000,0.907,ZeroFighterArrows,36000,17510,yes,
+latinsyndicate_hindtransport,Hind Transport,latinsyndicate,Strike aircraft,2500,2503,2500,95000,95000,0.999,BlackHawkCannon,4000,2300,yes,
+latinsyndicate_mig21,MiG-21,latinsyndicate,Strike aircraft,1000,512,670,50000,66000,1.323,MigMissiles,32000,28990,yes,
+latinsyndicate_yakovlev,Yakovlev,latinsyndicate,Fighter,900,1811,1350,40000,30000,0.75,YakovlevCannon,8000,3560,yes,
+naxis_bf109,BF 109,naxis,Fighter,1100,2088,1650,60000,48000,0.794,NaxPlanegun_elite,6000,2740,yes,
+naxis_me262,Me 262,naxis,Fighter,1500,2492,2250,75000,68000,0.905,NaxPlaneRockets_elite,20000,11740,yes,
+naxis_transportzeppelin,Transport Zeppelin,naxis,Strike aircraft,5000,2478,3330,1250000,1699000,1.359,NaxQuadCannon,9500,7080,yes,
+ordos_advancedcarryall,Advanced Carryall,ordos,Strike aircraft,2000,3472,3000,200000,172000,0.859,d2kCarryallChainGun,4000,2110,yes,
+ordos_airmine,Air Mine,ordos,Strike aircraft,500,1933,500,25000,9000,0.374,ordos_airmine,22000,5830,,"undercounted: shell that breaks into more shells, and the fights count it once"
+ordos_banshee,Banshee,ordos,Strike aircraft,2250,3625,3380,37500,35000,0.93,Laboratory_Bioball,50000,40460,yes,
+ordos_eyeinthesky,Eye in the Sky,ordos,Strike aircraft,2500,3510,3510,150000,150000,1.0,eye_bomberguy,100000,72990,yes,
+ordos_swarmerdrone,Swarmer Drone,ordos,Fighter,800,1259,1200,20000,19000,0.954,d2kChainGun,4000,2340,yes,
+ordos_wraith,Wraith,ordos,Capital,7000,4932,4930,375000,375000,1.0,Wraith_ToxinMissiles,60000,40130,yes,
+protoss_arbiter,Arbiter,protoss,Strike aircraft,4800,11362,7200,225000,140000,0.623,ArbiterCannon,40000,16910,yes,
+protoss_carrier,Carrier,protoss,Capital,3000,,3000,300000,300000,1.0,,0,,,"no price: damage comes from launched craft or missiles, which the fight model does not have"
+protoss_corsair,Corsair,protoss,Strike aircraft,2100,714,2100,125000,251000,2.012,Corsair_EMP,7500,9390,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+protoss_epigraph,Epigraph,protoss,Strike aircraft,2600,3316,3320,200000,200000,1.001,EpigraphMG,20000,12110,yes,
+protoss_gladius,Gladius,protoss,Strike aircraft,1800,9782,1800,100000,26000,0.263,GladiusCannon,110000,22720,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+protoss_observer,Observer,protoss,Economy and support,500,,500,12500,12000,1.0,,0,,,no price: no weapon on a freshly built unit
+protoss_scout,Scout,protoss,Strike aircraft,1500,820,1000,75000,92000,1.228,ScoutMG,4000,2840,yes,
+protoss_shuttle,Shuttle,protoss,Economy and support,6000,,6000,100000,100000,1.0,,0,,,no price: no weapon on a freshly built unit
+protoss_starshipsovereign,Starship Sovereign,protoss,Capital,10000,6946,6950,750000,750000,1.001,StarshipSovereignBeam,13600,9050,yes,
+protoss_voidray,Void Ray,protoss,Strike aircraft,1400,635,930,70000,104000,1.486,VoidRayBeam,13600,14000,yes,
+ra1_allies_blackhawk,Black Hawk,ra1_allies,Strike aircraft,1000,990,990,50000,50000,1.001,ra1_allies_blackhawk_chaingun,2000,1230,yes,
+ra1_allies_chinooktransport,Allied Chinook Transport,ra1_allies,Economy and support,4300,,4300,88000,88000,1.0,,0,,,no price: no weapon on a freshly built unit
+ra1_allies_longbow,Longbow,ra1_allies,Strike aircraft,2000,1382,1380,35000,35000,0.999,ra1_allies_longbow_missile,16000,10860,yes,
+ra1_allies_rapierjumpjet,Rapier Jumpjet,ra1_allies,Strike aircraft,1300,2198,1950,77500,68000,0.883,ra1_allies_rapierjumpjet_bomb,5000,3420,yes,
+ra1_soviets_armoredyak,Armored Yak,ra1_soviets,Fighter,1600,2743,2400,80000,70000,0.878,ra1_soviets_armoredyak_chaingun,4000,2160,yes,
+ra1_soviets_hindattackhelicopter,Hind Attack Helicopter,ra1_soviets,Strike aircraft,1800,1117,1200,100000,108000,1.077,ra1_soviets_hindattackhelicopter_hindmissiles,3000,1890,yes,
+ra1_soviets_hiptransport,Hip Transport,ra1_soviets,Economy and support,2760,,2760,104000,104000,1.0,,0,,,no price: no weapon on a freshly built unit
+ra1_soviets_kamovattackhelicopter,Kamov Attack Helicopter,ra1_soviets,Strike aircraft,2100,1651,1650,122500,122000,0.999,ra1_soviets_kamovattackhelicopter_kamovtesla,10000,6670,yes,
+ra1_soviets_migattackbomber,Mig Attack Bomber,ra1_soviets,Strike aircraft,1400,986,990,40000,40000,1.005,ra1_soviets_migattackbomber_maverick,40000,26600,yes,
+ra1_soviets_nuclearyak,Nuclear Yak,ra1_soviets,Strike aircraft,2000,19451,2000,64000,9000,0.144,ra1_soviets_nuclearyak_yaknuclearbomb,100000,8000,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+ra1_soviets_su57attackbomber,Su-57 Attack Bomber,ra1_soviets,Strike aircraft,3000,2168,2170,65000,65000,1.001,ra1_soviets_su57attackbomber_missile,46000,35870,yes,
+ra1_soviets_supersonicnuclearbomber,Supersonic Nuclear Bomber,ra1_soviets,Strike aircraft,7000,13341,10500,125000,97000,0.78,ra1_soviets_supersonicnuclearbomber_parabombnuke,400000,173760,yes,
+ra1_soviets_teslayak,Tesla Yak,ra1_soviets,Strike aircraft,2000,1764,2000,64000,64000,0.998,ra1_soviets_teslayak_tesla_bomb,45000,22270,,"undercounted: shell that breaks into more shells, and the fights count it once"
+ra1_soviets_yakscoutplane,Yak Scout Plane,ra1_soviets,Strike aircraft,800,3004,800,32000,12000,0.386,ra1_soviets_yakscoutplane_napalm_bomb,10000,2950,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+ra2_allies_blackeagle,Black Eagle,ra2_allies,Strike aircraft,3000,391,3000,85000,463000,5.442,BlackEagleMissiles,48000,157510,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+ra2_allies_harrier,Harrier,ra2_allies,Fighter,2100,3025,3020,72000,72000,0.998,HarrierMissiles,26000,15550,yes,
+ra2_allies_nighthawk,Night Hawk,ra2_allies,Strike aircraft,2100,1802,1800,87500,87000,0.999,BlackHawkCannon,4000,2300,yes,
+ra2_soviets_kirovairship,Kirov Airship,ra2_soviets,Capital,4000,11504,6000,800000,407000,0.509,RA2KirovBomb,80000,31500,yes,
+ra2_soviets_migbomber,MiG Bomber,ra2_soviets,Strike aircraft,2000,824,1330,57500,94000,1.643,MigMissiles,32000,36020,yes,
+ra2_soviets_siegechopper,Siege Chopper,ra2_soviets,Strike aircraft,1500,,1500,55000,55000,1.0,,0,,,no price: no weapon on a freshly built unit (one needs a state)
+ra2_soviets_transportkirov,Transport Kirov,ra2_soviets,Strike aircraft,3600,3715,3720,265000,265000,1.001,BlackHawkCannon,4000,2310,yes,
+schwarzermond_blackbomb,Black Bomb,schwarzermond,Fighter,3500,,3500,37500,38000,1.0,,0,,,no price: no weapon on a freshly built unit
+schwarzermond_corruptorpiercer,Corruptor Piercer,schwarzermond,Fighter,2500,997,2500,37500,62000,1.656,NaxCorrosionRocket,6000,5820,,"undercounted: shell that breaks into more shells, and the fights count it once"
+schwarzermond_dieglocke,Die Glocke,schwarzermond,Capital,15000,3988,15000,3750000,9738000,2.597,NaxDieGlocke,10000,18980,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+schwarzermond_haunebuii,Haunebu II,schwarzermond,Capital,3200,1554,2130,250000,347000,1.387,NaxHaenebuQuadCannon,6000,3510,yes,
+schwarzermond_haunebuiii,Haunebu III,schwarzermond,Capital,4000,7762,6000,375000,287000,0.765,NaxHaenebuQuadCannon,6000,1940,yes,
+schwarzermond_spacezeppelin,Space Zeppelin,schwarzermond,Strike aircraft,6000,1244,6000,1350000,4538000,3.361,NaxiBeetleLaser_elite,8600,18790,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+scrin_devastator_warship,Scrin Devastator Warship,scrin,Strike aircraft,2500,1322,1670,240000,306000,1.275,ScrinDevastatorDiscs,2286,2990,yes,
+scrin_drone_ship,Scrin Drone Ship,scrin,Economy and support,5000,,5000,1000000,1000000,1.0,,0,,,no price: no weapon on a freshly built unit
+scrin_mothership,Scrin Mothership,scrin,Strike aircraft,7500,4278,5000,700000,823000,1.176,ScrinMothershipDiscs,42000,50660,yes,
+scrin_planetary_assault_carrier,Scrin Planetary Assault Carrier,scrin,Economy and support,3000,,3000,300000,300000,1.0,,0,,,"no price: damage comes from launched craft or missiles, which the fight model does not have"
+scrin_stormrider,Scrin Stormrider,scrin,Strike aircraft,1000,2429,1500,85000,52000,0.606,ScrinStormriderStreak,4200,1780,yes,
+steelconsortium_cargoship,Cargo Ship,steelconsortium,Strike aircraft,4000,3251,3250,125000,125000,1.0,SteelCargoshipCannons,4000,2300,yes,
+steelconsortium_cloudbreaker,Cloud Breaker,steelconsortium,Capital,5000,5625,5620,250000,250000,0.999,SteelCruiserCannons,8000,4870,yes,
+steelconsortium_empressstation,Empress Station,steelconsortium,Capital,5000,25843,5000,1500000,415000,0.277,SteelInspectorIonCannon,350000,77810,,"undercounted: shell that breaks into more shells, and the fights count it once"
+steelconsortium_skyhammer,Sky Hammer,steelconsortium,Strike aircraft,4500,4058,4060,120000,120000,1.001,SteelAirTurret,49600,33450,yes,
+steelconsortium_twister,Twister,steelconsortium,Fighter,1000,1957,1500,50000,39000,0.771,SteelTwisterMissiles,11000,5750,yes,
+td_gdi_chinooktransport,GDI Chinook Transport,td_gdi,Economy and support,4120,,4120,82000,82000,1.0,,0,,,no price: no weapon on a freshly built unit
+td_gdi_firehawk,Firehawk,td_gdi,Strike aircraft,2000,8814,2000,180000,59000,0.327,td_gdi_firehawk_firehawkmissiles_AA,20000,3830,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+td_gdi_orca,Orca,td_gdi,Strike aircraft,1700,1235,1230,32500,32000,0.996,td_gdi_orca_orcamissiles,12000,7990,yes,
+td_nod_apacheattackhelicopter,Apache Attack Helicopter,td_nod,Strike aircraft,1600,1500,1500,45000,45000,1.0,td_nod_apacheattackhelicopter_gun,4000,2460,yes,
+td_nod_chinooktransport,Nod Chinook Transport,td_nod,Economy and support,3853,,3853,82000,82000,1.0,,0,,,no price: no weapon on a freshly built unit
+td_nod_venom,Venom,td_nod,Strike aircraft,900,972,970,27500,27000,0.997,td_nod_venom_laser,8600,6110,yes,
+terran_battlecruiser,Battlecruiser,terran,Capital,4000,6752,6000,500000,442000,0.885,BCLaser,36000,19900,yes,
+terran_dropship,Dropship,terran,Economy and support,3600,,3600,125000,125000,1.0,,0,,,no price: no weapon on a freshly built unit
+terran_medivac,Medivac,terran,Economy and support,5000,,5000,125000,125000,1.0,,0,,,no price: no weapon on a freshly built unit
+terran_phobos,Phobos,terran,Capital,10000,4711,6670,1000000,1435000,1.435,PhobosLaser,49600,47750,yes,
+terran_pythean,Pythean,terran,Capital,5500,4382,4380,400000,400000,1.0,JimRaynorMachineGun,4000,2570,yes,
+terran_raven,Raven,terran,Economy and support,2000,,2000,100000,100000,1.0,,0,,,no price: no weapon on a freshly built unit
+terran_sciencevessel,Science Vessel,terran,Strike aircraft,2200,,2200,200000,200000,1.0,ScienceVessel_EMP,150000,150000,,"no price: unarmed, or its weapons have no cell in the damage tables"
+terran_sundog,Sundog,terran,Strike aircraft,2700,1621,1800,160000,178000,1.115,SunDogLaser,17000,13210,yes,
+terran_valkyrie,Valkyrie,terran,Fighter,2000,9083,2000,120000,41000,0.338,ValkyrieRockets,8000,1530,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+terran_wraith,Wraith,terran,Strike aircraft,1400,1315,1310,50000,50000,0.996,WraithLaser,17000,11510,yes,
+terran_wyvern,Wyvern,terran,Strike aircraft,3600,2781,2780,180000,180000,1.0,WyvernRockets,16000,10140,yes,
+tkm_iroquois,Iroquois,tkm,Strike aircraft,1800,1812,1810,100000,100000,0.999,HueyGun,4000,2450,yes,
+tkm_viper,Viper,tkm,Strike aircraft,1750,311,1750,100000,396000,3.956,ViperMissiles,32000,74190,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+ts_gdi_carryall,Carryall,ts_gdi,Economy and support,750,,750,47500,48000,1.0,,0,,,no price: no weapon on a freshly built unit
+ts_gdi_hammerhead,Hammerhead,ts_gdi,Strike aircraft,2400,2260,2260,80000,80000,1.0,TSHammerheadGun,4000,2460,yes,
+ts_gdi_kodiakcommandship,Kodiak Command Ship,ts_gdi,Capital,10000,12252,12250,900000,900000,1.0,KodiakCannon,41000,31520,yes,
+ts_gdi_orcabomber,Orca Bomber,ts_gdi,Strike aircraft,1900,1465,1460,152500,152000,0.997,TSBomb,20000,14430,yes,
+ts_gdi_orcafighter,Orca Fighter,ts_gdi,Strike aircraft,2200,1486,1490,62500,63000,1.003,TSHellfire,24000,16370,yes,
+ts_gdi_zoneorcafighter,Zone Orca Fighter,ts_gdi,Strike aircraft,3000,1651,2000,70000,85000,1.22,TSZoneHellfire,24000,19920,yes,
+ts_nod_bansheefighter,Banshee Fighter,ts_nod,Strike aircraft,2400,1676,1680,60000,60000,1.003,TSProton,61600,42740,yes,
+ts_nod_harpy,Harpy,ts_nod,Strike aircraft,1800,1755,1750,50000,50000,0.997,TSHarpyClaw,4000,2450,yes,
+wc2_humans_flyingmachine,Flying Machine,wc2_humans,Economy and support,350,,350,25000,25000,1.0,,0,,,no price: no weapon on a freshly built unit
+wc2_humans_gryphonrider,Gryphon Rider,wc2_humans,Capital,1500,1993,1990,125000,125000,0.998,wc2gryphonFireVisible,45000,32790,yes,
+wc2_humans_gyrocoptermachine,Gyrocopter Machine,wc2_humans,Economy and support,350,,350,25000,25000,1.0,,0,,,no price: no weapon on a freshly built unit
+wc2_orcs_dragon,Dragon,wc2_orcs,Capital,2000,11520,2000,150000,37000,0.247,wc2dragonFireVisible,30000,5540,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+wc2_orcs_goblinzeppelin,Goblin Zeppelin,wc2_orcs,Economy and support,350,,350,25000,25000,1.0,,0,,,no price: no weapon on a freshly built unit
+yuri_cosmonaut,Cosmonaut,yuri,Line infantry,1100,751,750,28000,28000,0.999,RA2CosmonautLaser,13600,9760,yes,
+yuri_floatingdisk,Floating Disk,yuri,Capital,2400,2083,2080,125000,125000,0.999,RA2DiskLaser,25000,17480,yes,
+zerg_behemoth,Behemoth,zerg,Capital,7200,1768,7200,600000,1692000,2.821,BehemothShoot,12000,24570,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+zerg_broodweaver,Broodweaver,zerg,Economy and support,2000,,2000,50000,50000,1.0,,0,,,no price: no weapon on a freshly built unit
+zerg_corruptor,Corruptor,zerg,Strike aircraft,1500,2678,2250,100000,83000,0.834,CorruptorSpore,10000,7040,yes,
+zerg_devourer,Devourer,zerg,Fighter,2000,4349,3000,250000,174000,0.695,SCDevourerAA,44000,12360,yes,
+zerg_dreadshroud,Dreadshroud,zerg,Strike aircraft,1200,1833,1800,60000,59000,0.981,DreadshroudSpore,11600,8040,yes,
+zerg_gorekraken,Gorekraken,zerg,Strike aircraft,2000,2521,2520,350000,350000,1.0,GorekrakenClaw,14000,9010,yes,
+zerg_guardian,Guardian,zerg,Strike aircraft,2200,5319,3300,150000,91000,0.609,GuardianShoot,24000,10380,yes,
+zerg_mutalisk,Mutalisk,zerg,Strike aircraft,1000,1728,1000,40000,35000,0.863,MutaliskSpore,32000,17320,,"undercounted: shell that breaks into more shells, and the fights count it once"
+zerg_overlord,Zerg Overlord,zerg,Economy and support,500,,500,25000,25000,1.0,,0,,,no price: no weapon on a freshly built unit
+zerg_queen,Queen,zerg,Strike aircraft,1200,2556,1800,125000,87000,0.695,QueenSpine,20000,9530,yes,
+zerg_scourge,Scourge,zerg,Fighter,700,6346,700,25000,4000,0.172,ScourgeExplosion,100000,8630,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
