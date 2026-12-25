@@ -1,0 +1,37 @@
+﻿side,first power source,its power,its cost,"power per 1,000 credits",best source,"best: power per 1,000 credits",buildings that use power,power to run one of each,credits of first source to run one of each
+td_gdi,Power Plant,125,500,250,Power Plant,250,12,620,2480
+td_nod,,,,,,,13,875,
+ra1_allies,Power Plant,150,500,300,Power Plant,300,17,1370,4567
+ra1_soviets,,,,,,,15,1010,
+japan,Waveforce Reactor,225,750,300,Waveforce Reactor,300,13,940,3133
+ts_gdi,GDI Power Plant,150,500,300,GDI Power Plant,300,15,920,3067
+ts_nod,Nod Power Plant,180,600,300,Nod Power Plant,300,15,890,2967
+forgotten,Crystal Power Extractor,160,600,267,Crystal Power Extractor,267,14,860,3225
+cabal,CABAL Power Plant,240,800,300,CABAL Power Plant,300,17,958,3193
+scrin,Scrin Reactor,225,600,375,Scrin Fusion Reactor,562,23,1275,3400
+ra2_allies,Allied Power Plant,250,800,312,Allied Power Plant,312,17,1855,5936
+ra2_soviets,Tesla Reactor,200,600,333,Nuclear Reactor,1000,14,1120,3360
+yuri,,,,,,,12,1250,
+asianalliance,Asian Petrol Plant,225,750,300,Asian Petrol Plant,300,19,1615,5383
+steelconsortium,Consortium Power Plant,300,1000,300,Consortium Power Plant,300,12,1860,6200
+latinsyndicate,Power Station,500,1000,500,Power Station,500,14,1315,2630
+naxis,Nax Petrol Plant,300,800,375,Nax Petrol Plant,375,13,1135,3027
+schwarzermond,Schwarzer Mond Hydrogen Plant,300,800,375,Schwarzer Mond Hydrogen Plant,375,11,825,2200
+futuretech,Thermal Power Plant,250,800,312,Thermal Power Plant,312,9,445,1424
+tkm,Power Plant,200,400,500,Power Plant,500,8,490,980
+ordos,Wind Trap,100,500,200,Wind Trap,200,15,980,4900
+ixian,Wind Trap,100,500,200,Wind Trap,200,16,1155,5775
+atreides,Wind Trap,100,500,200,Wind Trap,200,11,655,3275
+harkonnen,Wind Trap,100,500,200,Wind Trap,200,15,1005,5025
+corrino,Wind Trap,100,500,200,Wind Trap,200,6,180,900
+terran,Supply Depot,200,800,250,Supply Depot,250,2,100,400
+protoss,Pylon,250,1000,250,Pylon,250,2,300,1200
+zerg,Zerg Overlord,200,500,400,Zerg Overlord,400,1,40,100
+wc2_humans,Farm,300,1200,250,Sunwell,1000,1,200,800
+wc2_orcs,Pigfarm,250,1000,250,Pigfarm,250,1,200,800
+plymouth,Plymouth Tokamak,175,750,233,Plymouth Solar Array,300,22,465,1993
+eden,Eden Tokamak,200,800,250,Eden Solar Array,300,22,465,1860
+armymen,,,,,,,0,0,
+usa,Cold Fusion Reactor,125,800,156,Cold Fusion Reactor,156,13,690,4416
+china,Advanced Nuclear Plant,500,900,556,Advanced Nuclear Plant,556,12,580,1044
+gla,,,,,,,0,0,

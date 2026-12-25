@@ -1,0 +1,299 @@
+﻿id,name,side,kind,price today,fair price,new price,new tag,multiplier,still off by,what else it does
+CNCSPEN,Nod Sub Pen,td_nod,production: ship,800,1500,1200,1200,1,1.25,uses 60 power (not priced)
+CNCSYRD,GDI Naval Yard,td_gdi,production: ship,3000,2250,2250,2250,1,,uses 60 power (not priced)
+EDEN_FACTORY_VEHICLE,Eden Vehicle Factory,eden,production: vehicle,2000,2000,2000,2000,1,,uses 20 power (not priced)
+PLYMOUTH_FACTORY_ARACHNID,Plymouth Arachnid Factory,plymouth,production: infantry,1200,1126,1130,1130,1,,uses 20 power (not priced)
+PLYMOUTH_FACTORY_VEHICLE,Plymouth Vehicle Factory,plymouth,production: vehicle,2000,6000,3000,3000,1,2.0,uses 20 power (not priced)
+army_airfield,Army Men Airfield,armymen,production: aircraft,1500,1499,1500,1500,1,,
+army_barracks,Soldier Mold Facility,armymen,production: infantry,1000,877,880,880,1,,
+army_garage,Army Men Garage,armymen,production: vehicle,2000,2000,2000,2000,1,,
+asianalliance_airforcecommand,Asian Airforce Command,asianalliance,production: aircraft,1500,1499,1500,1500,1,,uses 30 power (not priced)
+asianalliance_barracks,Asian Barracks,asianalliance,production: infantry,1000,1003,1000,1000,1,,uses 20 power (not priced)
+asianalliance_cgyard,Asian Naval Yard,asianalliance,production: ship,3000,3000,3000,3000,1,,uses 60 power (not priced)
+asianalliance_militaryacademy,Military Academy,asianalliance,production: infantry,5000,9009,7500,7500,1,1.2,"pays 3,000 a minute (+5,000); uses 200 power (not priced)"
+asianalliance_warfactory,Asian War Factory,asianalliance,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+atreides_barracks,Atreides Barracks,atreides,production: infantry,1000,1000,1000,1000,1,,uses 20 power (not priced)
+atreides_heavyfactory,Atreides Heavy Factory,atreides,production: vehicle,2000,1668,1670,1670,1,,uses 40 power (not priced)
+atreides_hightechfactory,Atreides High Tech Factory,atreides,production: aircraft,1500,1877,1880,1880,1,,uses 30 power (not priced)
+atreides_lightfactory,Atreides Light Factory,atreides,production: vehicle,1000,832,830,830,1,,uses 40 power (not priced)
+cabal_cyborgfactory,Cyborg Factory,cabal,production: infantry,500,1502,750,750,1,2.0,uses 20 power (not priced)
+cabal_helipad,CABAL Helipad,cabal,production: aircraft,1000,1499,1500,1500,1,,uses 10 power (not priced)
+cabal_mechfactory,CABAL War Factory,cabal,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+cabal_navalyard,CABAL Naval Yard,cabal,production: ship,3000,2001,2000,2000,1,,uses 60 power (not priced)
+corrino_barracks,Corrino Barracks,corrino,production: infantry,1000,751,750,750,1,,uses 20 power (not priced)
+corrino_heavyfactory,Corrino Heavy Factory,corrino,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+corrino_hightechfactory,Corrino High Tech Factory,corrino,production: aircraft,1500,1877,1880,1880,1,,uses 30 power (not priced)
+corrino_lightfactory,Corrino Light Factory,corrino,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+forgotten_barracks,Forgotten Barracks,forgotten,production: infantry,500,1502,750,750,1,2.0,uses 20 power (not priced)
+forgotten_helipad,Helipad (Forgotten),forgotten,production: aircraft,1000,1499,1500,1500,1,,uses 10 power (not priced)
+forgotten_navalyard,Forgotten Naval Yard,forgotten,production: ship,3000,3000,3000,3000,1,,uses 60 power (not priced)
+forgotten_warfactory,Forgotten War Factory,forgotten,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+futuretech_launchpad,FutureTech Launch Pad,futuretech,production: aircraft,1500,1499,1500,1500,1,,uses 30 power (not priced)
+futuretech_troopgate,Troop Gate,futuretech,production: infantry,1000,1502,1500,1500,1,,uses 20 power (not priced)
+futuretech_warpgate,Warp Gate,futuretech,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+harkonnen_barracks,Harkonnen Barracks,harkonnen,production: infantry,1000,751,750,750,1,,uses 20 power (not priced)
+harkonnen_heavyfactory,Harkonnen Heavy Factory,harkonnen,production: vehicle,2000,1752,1750,1750,1,,uses 40 power (not priced)
+harkonnen_hightechfactory,High Tech Factory,harkonnen,production: aircraft,1500,1877,1880,1880,1,,uses 30 power (not priced)
+harkonnen_lightfactory,Harkonnen Light Factory,harkonnen,production: vehicle,1000,876,880,880,1,,uses 40 power (not priced)
+ixian_advancedheavyfactory,Ixian Advanced Heavy Factory,ixian,production: vehicle,2000,2668,2670,2670,1,,uses 40 power (not priced)
+ixian_barracks,Ixian Barracks,ixian,production: infantry,1000,1000,1000,1000,1,,uses 20 power (not priced)
+ixian_hightechfactory,High Tech Factory,ixian,production: aircraft,1500,1499,1500,1500,1,,uses 30 power (not priced)
+ixian_launchpad,Ixian Launchpad,ixian,production: aircraft,1500,1499,1500,1500,1,,uses 30 power (not priced)
+japan_japaneseairfield,Japanese Airfield,japan,production: aircraft,1500,1499,1500,1500,1,,uses 30 power (not priced)
+japan_japanesebarracks,Japanese Barracks,japan,production: infantry,1000,1000,1000,1000,1,,uses 20 power (not priced)
+japan_japanesenavalyard,Japanese Naval Yard,japan,production: ship,3000,2250,2250,2250,1,,uses 60 power (not priced)
+japan_japanesewarfactory,Japanese War Factory,japan,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+latin_cgyard,Syndicate Naval Yard,latinsyndicate,production: ship,3000,3000,3000,3000,1,,uses 60 power (not priced)
+latinsyndicate_airstation,Air Station,latinsyndicate,production: aircraft,1500,1499,1500,1500,1,,uses 30 power (not priced)
+latinsyndicate_combatbarracks,Combat Barracks,latinsyndicate,production: infantry,1000,1000,1000,1000,1,,uses 20 power (not priced)
+latinsyndicate_syndicatefactory,Syndicate Factory,latinsyndicate,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+naxis_airfield,Naxis Airfield,naxis,production: aircraft,3000,3002,3000,3000,1,,armed (defence value not priced here); uses 60 power (not priced)
+naxis_barracks,Naxis Barracks,naxis,production: infantry,1000,1000,1000,1000,1,,uses 20 power (not priced)
+naxis_naval,Naxis Naval Yard,naxis,production: ship,3000,999,2000,2000,1,0.5,uses 60 power (not priced)
+naxis_warfactory,Naxis War Factory,naxis,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+ordos_barracks,Ordos Barracks,ordos,production: infantry,1000,1000,1000,1000,1,,uses 20 power (not priced)
+ordos_heavyfactory,Ordos Heavy Factory,ordos,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+ordos_hightechfactory,High Tech Factory,ordos,production: aircraft,1500,1499,1500,1500,1,,uses 30 power (not priced)
+ordos_lightfactory,Ordos Light Factory,ordos,production: vehicle,1000,1000,1000,1000,1,,uses 40 power (not priced)
+protoss_gateway,Gateway,protoss,production: infantry,1000,1502,1500,1500,1,,
+protoss_nexus,protoss_nexus,protoss,production: infantry,5000,9785,7500,7500,1,1.3,"also a base (+4,650, price of the cheapest MCV); takes in resources (+3,000, cheapest building that only does that); gives 100 power (+333); radar (+300, cheapest building that only does that)"
+protoss_roboticsfacility,Robotics Facility,protoss,production: vehicle,2000,2000,2000,2000,1,,
+protoss_stargate,Stargate,protoss,production: aircraft,1500,1499,1500,1500,1,,
+ra1_allies_barracks,Allied Barracks,ra1_allies,production: infantry,1000,1000,1000,1000,1,,uses 20 power (not priced)
+ra1_allies_helipad,Allied Helipad,ra1_allies,production: aircraft,1500,1499,1500,1500,1,,uses 30 power (not priced)
+ra1_allies_navalyard,Allied Naval Yard,ra1_allies,production: ship,3000,1500,2000,2000,1,0.75,uses 60 power (not priced)
+ra1_allies_reinforcementpad,Reinforcement Pad,ra1_allies,production: vehicle,5000,13000,7500,7500,1,1.73,"pays 3,000 a minute (+5,000); uses 200 power (not priced)"
+ra1_allies_warfactory,Allied War Factory,ra1_allies,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+ra1_soviets_airfield,Soviet Airfield,ra1_soviets,production: aircraft,1500,1499,1500,1500,1,,uses 30 power (not priced)
+ra1_soviets_barracks,Soviet Barracks,ra1_soviets,production: infantry,1000,1000,1000,1000,1,,uses 20 power (not priced)
+ra1_soviets_largefactory,Soviet Large Factory,ra1_soviets,production: vehicle,3000,4000,4000,4000,1,,uses 60 power (not priced)
+ra1_soviets_largesovietairfield,Large Soviet Airfield,ra1_soviets,production: aircraft,2500,3002,3000,3000,1,,uses 50 power (not priced)
+ra1_soviets_subpen,Soviet Sub Pen,ra1_soviets,production: ship,800,2001,1200,1200,1,1.67,uses 60 power (not priced)
+ra1_soviets_warfactory,Soviet War Factory,ra1_soviets,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+ra2_allies_airforcecommandhq,Airforce Command HQ,ra2_allies,production: aircraft,2000,1799,1800,1800,1,,"radar (+300, cheapest building that only does that); uses 50 power (not priced)"
+ra2_allies_barracks,Allied Barracks,ra2_allies,production: infantry,1000,1252,1250,1250,1,,uses 20 power (not priced)
+ra2_allies_warfactory,Allied War Factory,ra2_allies,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+ra2_soviets_airfield,Soviet Airfield,ra2_soviets,production: aircraft,1000,1499,1500,1500,1,,uses 30 power (not priced)
+ra2_soviets_barracks,Soviet Barracks,ra2_soviets,production: infantry,1000,1502,1500,1500,1,,uses 20 power (not priced)
+ra2_soviets_warfactory,Soviet War Factory,ra2_soviets,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+ra2gayard,Allied Naval Yard,ra2_allies,production: ship,3000,3000,3000,3000,1,,uses 60 power (not priced)
+ra2nayard,Soviet Shipyard,ra2_soviets,production: ship,3000,2250,2250,2250,1,,uses 60 power (not priced)
+schwarzermond_airfield,Schwarzer Mond Airfield,schwarzermond,production: aircraft,3000,4501,4500,4500,1,,armed (defence value not priced here); uses 60 power (not priced)
+schwarzermond_barracks,Schwarzer Mond Barracks,schwarzermond,production: infantry,1000,1502,1500,1500,1,,uses 20 power (not priced)
+schwarzermond_warfactory,Schwarzer Mond War Factory,schwarzermond,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+scrin_gravity_stabilizer,Scrin Gravity Stabilizer,scrin,production: aircraft,1500,1877,1880,1880,1,,uses 30 power (not priced)
+scrin_portal,Scrin Portal,scrin,production: infantry,800,1252,1200,1200,1,1.04,uses 20 power (not priced)
+scrin_warp_chasm,Scrin Warp Chasm,scrin,production: aircraft + vehicle,3000,3545,3540,3540,1,,uses 80 power (not priced)
+scrin_warp_gate,Scrin Warp Gate,scrin,production: vehicle,2000,1668,1670,1670,1,,uses 40 power (not priced)
+steelconsortium_consortiumairpad,Consortium Airpad,steelconsortium,production: aircraft,1500,1499,1500,1500,1,,uses 30 power (not priced)
+steelconsortium_consortiumwarfactory,Consortium War Factory,steelconsortium,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+steelconsortium_steelbarracks,Steel Barracks,steelconsortium,production: infantry,1000,1252,1250,1250,1,,uses 20 power (not priced)
+td_gdi_barracks,GDI Barracks,td_gdi,production: infantry,1000,1000,1000,1000,1,,uses 20 power (not priced)
+td_gdi_helipad,GDI Helipad,td_gdi,production: aircraft,1500,1499,1500,1500,1,,uses 30 power (not priced)
+td_gdi_weaponsfactory,GDI Weapons Factory,td_gdi,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+td_nod_airstrip,Nod Airstrip,td_nod,production: vehicle,1500,1668,1670,1670,1,,uses 40 power (not priced)
+td_nod_handofnod,Hand of Nod,td_nod,production: infantry,1000,1498,1500,1500,1,,uses 20 power (not priced)
+td_nod_helipad,Nod Helipad,td_nod,production: aircraft,1500,1499,1500,1500,1,,uses 30 power (not priced)
+terran_barracks,Barracks,terran,production: infantry,1000,1000,1000,1000,1,,
+terran_commandcenter,terran_commandcenter,terran,production: infantry,5000,9283,7500,7500,1,1.24,"also a base (+4,650, price of the cheapest MCV); takes in resources (+3,000, cheapest building that only does that); gives 100 power (+333); radar (+300, cheapest building that only does that)"
+terran_starport,Starport,terran,production: aircraft,1500,1499,1500,1500,1,,
+terran_weaponsfactory,Weapons Factory,terran,production: vehicle,2000,2000,2000,2000,1,,
+tkm_airpad,Air Pad,tkm,production: aircraft,2000,1499,1500,1500,1,,uses 40 power (not priced)
+tkm_barracks,TKM Barracks,tkm,production: infantry,1000,1000,1000,1000,1,,uses 20 power (not priced)
+tkm_warfactory,War Factory,tkm,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+ts_gdi_barracks,Barracks,ts_gdi,production: infantry,500,1000,750,750,1,1.33,uses 20 power (not priced)
+ts_gdi_dropshipbay,GDI Dropship Bay,ts_gdi,production: vehicle,2000,13000,3000,3000,1,4.33,"pays 3,000 a minute (+5,000); uses 200 power (not priced)"
+ts_gdi_helipad,Helipad (GDI),ts_gdi,production: aircraft,1000,1499,1500,1500,1,,uses 10 power (not priced)
+ts_gdi_navalyard,GDI Naval Yard,ts_gdi,production: ship,3000,999,2000,2000,1,0.5,uses 60 power (not priced)
+ts_gdi_warfactory,GDI War Factory,ts_gdi,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+ts_nod_handof,Hand of Nod,ts_nod,production: infantry,500,1252,750,750,1,1.67,uses 20 power (not priced)
+ts_nod_helipad,Nod Helipad,ts_nod,production: aircraft,1000,1499,1500,1500,1,,uses 10 power (not priced)
+ts_nod_navalyard,Nod Sub Pen,ts_nod,production: ship,3000,3000,3000,3000,1,,uses 60 power (not priced)
+ts_nod_warfactory,Nod War Factory,ts_nod,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+wc2_human_shipyard,Shipyard,wc2_humans,production: ship,3000,3000,3000,3000,1,,
+wc2_humans_barracks,Barracks,wc2_humans,production: infantry,1000,1000,1000,1000,1,,
+wc2_humans_gnomishinventor,Gnomish Inventor,wc2_humans,production: vehicle,2000,1632,1630,1630,1,,"radar (+300, cheapest building that only does that)"
+wc2_humans_gryphonaviary,Gryphon Aviary,wc2_humans,production: aircraft,1500,2251,2250,2250,1,,
+wc2_humans_magetower,Mage Tower,wc2_humans,production: infantry,10000,1000,6670,6670,1,0.15,
+wc2_humans_townhall,wc2_humans_townhall,wc2_humans,production: infantry,5000,9283,7500,7500,1,1.24,"also a base (+4,650, price of the cheapest MCV); takes in resources (+3,000, cheapest building that only does that); gives 100 power (+333); radar (+300, cheapest building that only does that)"
+wc2_orc_shipyard,Shipyard,wc2_orcs,production: ship,3000,3000,3000,3000,1,,
+wc2_orcs_barracks,Barracks,wc2_orcs,production: infantry,1000,1000,1000,1000,1,,
+wc2_orcs_dragonroost,Dragon Roost,wc2_orcs,production: aircraft,1500,2251,2250,2250,1,,
+wc2_orcs_golbinalchemist,Golbin Alchemist,wc2_orcs,production: vehicle,2000,1632,1630,1630,1,,"radar (+300, cheapest building that only does that)"
+wc2_orcs_greathall,wc2_orcs_greathall,wc2_orcs,production: infantry,5000,9283,7500,7500,1,1.24,"also a base (+4,650, price of the cheapest MCV); takes in resources (+3,000, cheapest building that only does that); gives 100 power (+333); radar (+300, cheapest building that only does that)"
+wc2_orcs_templeofthedamned,Temple of the Damned,wc2_orcs,production: infantry,10000,1000,6670,6670,1,0.15,
+yrygyard,Yuri Sub Pen,yuri,production: ship,3000,2001,2000,2000,1,,uses 60 power (not priced)
+yuri_barracks,Yuri Barracks,yuri,production: infantry,1000,1000,1000,1000,1,,uses 20 power (not priced)
+yuri_lunarcommandcenter,Lunar Command Center,yuri,production: aircraft,5000,11752,7500,7500,1,1.57,"pays 3,000 a minute (+5,000); uses 200 power (not priced)"
+yuri_warfactory,Yuri War Factory,yuri,production: vehicle,2000,2000,2000,2000,1,,uses 40 power (not priced)
+zerg_hatchery,zerg_hatchery,zerg,production: infantry,5000,11286,7500,7500,1,1.5,"also a base (+4,650, price of the cheapest MCV); takes in resources (+3,000, cheapest building that only does that); gives 100 power (+333); radar (+300, cheapest building that only does that)"
+EDEN_MINE_COMMON,Eden Common Ore Mine,eden,money,800,333,530,530,1,0.63,pays 200 a minute; uses 50 power (not priced)
+EDEN_SMELTER_COMMON,Eden Common Ore Smelter,eden,refinery,3000,2739,2740,2740,1,,"harvesters that come with it earn 2,107 a minute; uses 40 power (not priced)"
+EDEN_SOLAR_ARRAY,Eden Solar Array,eden,power,1000,1000,1000,1000,1,,gives 300 power
+EDEN_TOKAMAK,Eden Tokamak,eden,power,800,667,670,670,1,,gives 200 power
+NUK2,Advanced Power Plant,td_gdi,power,1000,833,830,830,1,,gives 250 power
+NUKE,Power Plant,td_gdi,power,500,417,420,420,1,,gives 125 power
+OILB.Building,Oil Derrick,japan,money,2500,2500,2500,2500,1,,"pays 1,500 a minute; uses 100 power (not priced)"
+PLYMOUTH_MINE_COMMON,Plymouth Common Ore Mine,plymouth,money,800,333,530,530,1,0.63,pays 200 a minute; uses 50 power (not priced)
+PLYMOUTH_SMELTER_COMMON,Plymouth Common Ore Smelter,plymouth,refinery,3000,3052,3050,3050,1,,"harvesters that come with it earn 2,348 a minute; uses 40 power (not priced)"
+PLYMOUTH_SOLARARRAY,Plymouth Solar Array,plymouth,power,1000,1000,1000,1000,1,,gives 300 power
+PLYMOUTH_TOKAMAK,Plymouth Tokamak,plymouth,power,750,583,580,580,1,,gives 175 power
+army_refinery,Army Men Plastic Refinery,armymen,refinery,3000,3353,3350,3350,1,,"harvesters that come with it earn 2,579 a minute"
+asianalliance_orerefinery,Asian Ore Refinery,asianalliance,refinery,3000,2808,2810,2810,1,,"harvesters that come with it earn 2,160 a minute; uses 40 power (not priced)"
+asianalliance_petrolplant,Asian Petrol Plant,asianalliance,power,750,750,750,750,1,,gives 225 power
+atreides_refinery,Spice Refinery,atreides,refinery,3000,4732,4500,4500,1,1.05,"harvesters that come with it earn 3,640 a minute; uses 40 power (not priced)"
+atreides_windtrap,Wind Trap,atreides,power,500,333,330,330,1,,gives 100 power
+cabal_core,CABAL Core,cabal,money,10000,5000,6670,6670,1,0.75,"pays 3,000 a minute; armed (defence value not priced here); uses 100 power (not priced)"
+cabal_powerplant,CABAL Power Plant,cabal,power,800,800,800,800,1,,gives 240 power
+cabal_refinery,CABAL Refinery,cabal,refinery,1500,2708,2250,2250,1,1.2,"harvesters that come with it earn 2,083 a minute; uses 40 power (not priced)"
+corrino_refinery,Refinery,corrino,refinery,3000,4732,4500,4500,1,1.05,"harvesters that come with it earn 3,640 a minute; uses 40 power (not priced)"
+corrino_windtrap,Wind Trap,corrino,power,500,333,330,330,1,,gives 100 power
+d2k_spicesifter,Spice Sifter,atreides,money,2500,2500,2500,2500,1,,"pays 1,500 a minute; uses 100 power (not priced)"
+forgotten_crystalpowerextractor,Crystal Power Extractor,forgotten,power,600,533,530,530,1,,gives 160 power
+forgotten_refinery,Forgotten Refinery,forgotten,refinery,1500,2708,2250,2250,1,1.2,"harvesters that come with it earn 2,083 a minute; uses 40 power (not priced)"
+forgotten_tiberiumspike,Tiberium Spike,forgotten,money,5000,5000,5000,5000,1,,"pays 3,000 a minute; uses 200 power (not priced)"
+futuretech_hypercore,Hypercore,futuretech,money,7500,10000,10000,10000,1,,"pays 4,500 a minute; gives 750 power (+2,500)"
+futuretech_refinery,FutureTech Refinery,futuretech,refinery,3000,2872,2870,2870,1,,"harvesters that come with it earn 2,210 a minute; uses 40 power (not priced)"
+futuretech_thermalpowerplant,Thermal Power Plant,futuretech,power,800,833,830,830,1,,gives 250 power
+harkonnen_refinery,Refinery,harkonnen,refinery,3000,4780,4500,4500,1,1.06,"harvesters that come with it earn 3,677 a minute; uses 40 power (not priced)"
+harkonnen_starport,Starport,harkonnen,money,5000,5000,5000,5000,1,,"pays 3,000 a minute; uses 200 power (not priced)"
+harkonnen_windtrap,Wind Trap,harkonnen,power,500,333,330,330,1,,gives 100 power
+ixian_refineryixian,Refinery,ixian,refinery,3000,4365,4360,4360,1,,"harvesters that come with it earn 3,358 a minute; uses 40 power (not priced)"
+ixian_starport,Starport,ixian,money,5000,5000,5000,5000,1,,"pays 3,000 a minute; uses 200 power (not priced)"
+ixian_windtrap,Wind Trap,ixian,power,500,333,330,330,1,,gives 100 power
+japan_japaneseorerefinery,Japanese Ore Refinery,japan,refinery,3000,2765,2770,2770,1,,"harvesters that come with it earn 2,127 a minute; uses 40 power (not priced)"
+japan_waveforcereactor,Waveforce Reactor,japan,power,750,750,750,750,1,,gives 225 power
+latinsyndicate_defensebureau,Defense Bureau,latinsyndicate,money,5000,5000,5000,5000,1,,"pays 3,000 a minute; uses 200 power (not priced)"
+latinsyndicate_powerstation,Power Station,latinsyndicate,power,1000,1667,1500,1500,1,1.11,gives 500 power
+latinsyndicate_recyclingcenter,Recycling Center,latinsyndicate,money,5000,5000,5000,5000,1,,"pays 3,000 a minute; uses 200 power (not priced)"
+latinsyndicate_recyclingrefinery,Recycling Refinery,latinsyndicate,refinery,3000,3353,3350,3350,1,,"harvesters that come with it earn 2,579 a minute; uses 40 power (not priced)"
+naxis_beerfactory,Beer Factory,naxis,money,5000,5000,5000,5000,1,,"pays 3,000 a minute; uses 200 power (not priced)"
+naxis_naxpetrolplant,Nax Petrol Plant,naxis,power,800,1000,1000,1000,1,,gives 300 power
+naxis_orerefinery,Naxis Ore Refinery,naxis,refinery,3000,2902,2900,2900,1,,"harvesters that come with it earn 2,232 a minute; uses 40 power (not priced)"
+naxis_sausagefactory,Sausage Factory,naxis,money,5000,5000,5000,5000,1,,"pays 3,000 a minute; uses 200 power (not priced)"
+ordos_refineryordos,Refinery,ordos,refinery,3000,4365,4360,4360,1,,"harvesters that come with it earn 3,358 a minute; uses 40 power (not priced)"
+ordos_starport,Starport,ordos,money,5000,5000,5000,5000,1,,"pays 3,000 a minute; uses 200 power (not priced)"
+ordos_windtrap,Wind Trap,ordos,power,500,333,330,330,1,,gives 100 power
+protoss_assimilator,Assimilator,protoss,refinery,3000,1463,2000,2000,1,0.73,"harvesters that come with it earn 1,125 a minute"
+protoss_pylon,Pylon,protoss,power,1000,833,830,830,1,,gives 250 power
+ra1_advancedpowerplant,Advanced Power Plant,ra1_allies,power,1000,1000,1000,1000,1,,gives 300 power
+ra1_allies_orerefinery,Allied Ore Refinery,ra1_allies,refinery,3000,2643,2640,2640,1,,"harvesters that come with it earn 2,033 a minute; uses 40 power (not priced)"
+ra1_powerplant,Power Plant,ra1_allies,power,500,500,500,500,1,,gives 150 power
+ra1_soviets_orerefinery,Soviet Ore Refinery,ra1_soviets,refinery,3000,6132,4500,4500,1,1.36,"harvesters that come with it earn 4,717 a minute; uses 40 power (not priced)"
+ra2_allies_orepurifier,Ore Purifier,ra2_allies,money,5000,5000,5000,5000,1,,"pays 3,000 a minute; uses 200 power (not priced)"
+ra2_allies_orerefinery,Allied Ore Refinery,ra2_allies,refinery,3000,1745,2000,2000,1,0.87,"harvesters that come with it earn 1,342 a minute; uses 40 power (not priced)"
+ra2_allies_powerplant,Allied Power Plant,ra2_allies,power,800,833,830,830,1,,gives 250 power
+ra2_oilderrick,RA2 Oil Derrick,ra2_allies,money,2500,2500,2500,2500,1,,"pays 1,500 a minute; uses 100 power (not priced)"
+ra2_soviets_industrialplant,Industrial Plant,ra2_soviets,money,5000,5000,5000,5000,1,,"pays 3,000 a minute; uses 200 power (not priced)"
+ra2_soviets_nuclearreactor,Nuclear Reactor,ra2_soviets,power,2000,6667,3000,3000,1,2.22,gives 2000 power
+ra2_soviets_orerefinery,Soviet Ore Refinery,ra2_soviets,refinery,2000,2617,2620,2620,1,,"harvesters that come with it earn 2,013 a minute; uses 40 power (not priced)"
+ra2_soviets_teslareactor,Tesla Reactor,ra2_soviets,power,600,667,670,670,1,,gives 200 power
+schwarzermond_hydrogenplant,Schwarzer Mond Hydrogen Plant,schwarzermond,power,800,1000,1000,1000,1,,gives 300 power
+schwarzermond_moondairyfarm,Moon Dairy Farm,schwarzermond,money,2500,2500,2500,2500,1,,"pays 1,500 a minute; uses 100 power (not priced)"
+schwarzermond_orerefinery,Schwarzer Mond Ore Refinery,schwarzermond,refinery,3000,5331,4500,4500,1,1.18,"harvesters that come with it earn 4,101 a minute; uses 40 power (not priced)"
+scrin_extractor,Scrin Extractor,scrin,refinery,1500,2851,2250,2250,1,1.27,"harvesters that come with it earn 2,193 a minute; uses 30 power (not priced)"
+scrin_foundry,Scrin Foundry,scrin,construction,1800,,1800,1800,1,,builds buildings only; priced with the MCV yardstick: kept; uses 30 power (not priced)
+scrin_fusion_reactor,Scrin Fusion Reactor,scrin,power,800,1500,1200,1200,1,1.25,gives 450 power
+scrin_reactor,Scrin Reactor,scrin,power,600,750,750,750,1,,gives 225 power
+steelconsortium_consortiumpowerplant,Consortium Power Plant,steelconsortium,power,1000,1000,1000,1000,1,,gives 300 power
+steelconsortium_consortiumrefinery,Consortium Refinery,steelconsortium,refinery,3000,3391,3390,3390,1,,"harvesters that come with it earn 2,608 a minute; uses 40 power (not priced)"
+steelconsortium_geothermalreactor,Geothermal Reactor,steelconsortium,money,7500,10000,10000,10000,1,,"pays 4,500 a minute; gives 750 power (+2,500)"
+td_gdi_tiberiumrefinery,GDI Tiberium Refinery,td_gdi,refinery,3000,2989,2990,2990,1,,"harvesters that come with it earn 2,300 a minute; uses 40 power (not priced)"
+td_nod_templeprime,Temple Prime,td_nod,money,5000,5300,5300,5300,1,,"pays 3,000 a minute; radar (+300, cheapest building that only does that); uses 200 power (not priced)"
+td_nod_tiberiumrefinery,Nod Tiberium Refinery,td_nod,refinery,3000,5668,4500,4500,1,1.26,"harvesters that come with it earn 4,360 a minute; uses 40 power (not priced)"
+terran_refinery,Refinery,terran,refinery,3000,1463,2000,2000,1,0.73,"harvesters that come with it earn 1,125 a minute"
+terran_supplydepot,Supply Depot,terran,power,800,667,670,670,1,,gives 200 power
+tkm_orerefinery,TKM Ore Refinery,tkm,refinery,3000,2867,2870,2870,1,,"harvesters that come with it earn 2,205 a minute; uses 40 power (not priced)"
+tkm_powerplant,Power Plant,tkm,power,400,667,600,600,1,1.11,gives 200 power
+ts_gdi_powerplant,GDI Power Plant,ts_gdi,power,500,500,500,500,1,,gives 150 power
+ts_gdi_tiberiumrefinery,Tiberium Refinery,ts_gdi,refinery,3000,2708,2710,2710,1,,"harvesters that come with it earn 2,083 a minute; uses 40 power (not priced)"
+ts_nod_advancedpowerplant,Nod Advanced Power Plant,ts_nod,power,1200,1200,1200,1200,1,,gives 360 power
+ts_nod_powerplant,Nod Power Plant,ts_nod,power,600,600,600,600,1,,gives 180 power
+ts_nod_tiberiumrefinery,Tiberium Refinery,ts_nod,refinery,3000,2708,2710,2710,1,,"harvesters that come with it earn 2,083 a minute; uses 40 power (not priced)"
+ts_tiberiumpump,Tiberium Pump,cabal,money,2500,2500,2500,2500,1,,"pays 1,500 a minute; uses 100 power (not priced)"
+wc2_human_oil_platform,Oil Platform,wc2_humans,money,5000,5000,5000,5000,1,,"pays 3,000 a minute; uses 200 power (not priced)"
+wc2_human_oil_refinery,Oil Refinery,wc2_humans,resource drop-off,3000,,3000,3000,1,,"comes with no harvester, so no time to pay for itself: kept"
+wc2_humans_elvenlumbermill,Elven Lumber Mill,wc2_humans,refinery,3000,1211,2000,2000,1,0.61,harvesters that come with it earn 932 a minute
+wc2_humans_farm,Farm,wc2_humans,power,1200,1000,1000,1000,1,,gives 300 power
+wc2_humans_humangoldmine,Human Gold Mine,wc2_humans,money,10000,5000,6670,6670,1,0.75,"pays 3,000 a minute"
+wc2_humans_humangoldmine_bot,Human Gold Mine,wc2_humans,money,15000,5000,10000,10000,1,0.5,"pays 3,000 a minute"
+wc2_humans_sunwell,Sunwell,wc2_humans,power,2500,8333,3750,3750,1,2.22,gives 2500 power
+wc2_orc_oil_platform,Oil Platform,wc2_orcs,money,5000,5000,5000,5000,1,,"pays 3,000 a minute; uses 200 power (not priced)"
+wc2_orc_oil_refinery,Oil Refinery,wc2_orcs,resource drop-off,3000,,3000,3000,1,,"comes with no harvester, so no time to pay for itself: kept"
+wc2_orcs_orcgoldmine,Orc Gold Mine,wc2_orcs,money,10000,5000,6670,6670,1,0.75,"pays 3,000 a minute"
+wc2_orcs_orcgoldmine_bot,Orc Gold Mine,wc2_orcs,money,15000,5000,10000,10000,1,0.5,"pays 3,000 a minute"
+wc2_orcs_pigfarm,Pigfarm,wc2_orcs,power,1000,833,830,830,1,,gives 250 power
+wc2_orcs_trolllumbermill,Troll Lumbermill,wc2_orcs,refinery,3000,1211,2000,2000,1,0.61,harvesters that come with it earn 932 a minute
+yuri_cloningvats,Yuri Cloning Vats,yuri,money,5000,5000,5000,5000,1,,"pays 3,000 a minute; uses 200 power (not priced)"
+yuri_slaveminer_deployed,Slave Miner,yuri,refinery,2500,2321,2320,2320,1,,"harvesters that come with it earn 1,786 a minute; armed (defence value not priced here)"
+zerg_extractor,Extractor,zerg,refinery,3000,1463,2000,2000,1,0.73,"harvesters that come with it earn 1,125 a minute"
+zerg_overmind,Overmind,zerg,money,5000,11967,7500,7500,1,1.6,"pays 3,000 a minute; gives 2000 power (+6,667); radar (+300, cheapest building that only does that)"
+EDEN_CARGOTRUCK_EMPTY,Eden Cargo Truck,eden,harvester,1000,1001,1000,1000,1,,"earns 2,107 a minute, 110,000 health"
+PLYMOUTH_CARGOTRUCK_EMPTY,Plymouth Cargo Truck,plymouth,harvester,1000,1115,1120,1120,1,,"earns 2,348 a minute, 120,000 health"
+army_harv,Dump Truck,armymen,harvester,1000,1225,1230,1230,1,,"earns 2,579 a minute, 85,000 health"
+asianalliance_droneminer,Drone Miner,asianalliance,harvester,250,257,260,260,1,,"earns 540 a minute, 25,000 health"
+asianalliance_mobileconstructionvehicle,Asian Mobile Construction Vehicle,asianalliance,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+atreides_mobileconstructionvehicle,Atreides Mobile Construction Vehicle,atreides,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+atreides_spiceharvester,Atreides Spice Harvester,atreides,harvester,500,865,750,750,1,1.15,"earns 1,820 a minute, 180,000 health"
+cabal_mobileconstructionvehicle,CABAL Mobile Construction Vehicle,cabal,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+cabal_tiberiumharvester,Tiberium Harvester,cabal,harvester,1000,989,990,990,1,,"earns 2,083 a minute, 150,000 health"
+corrino_mobileconstructionvehicle,Corrino Mobile Construction Vehicle,corrino,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+corrino_spiceharvester,Corrino Spice Harvester,corrino,harvester,500,865,750,750,1,1.15,"earns 1,820 a minute, 180,000 health"
+eden_impulseitems,Impulse Items,eden,one-time cash,300,,300,300,1,,pays once and disappears: not an income building
+eden_impulseitems_2,Impulse Items,eden,one-time cash,1000,,1000,1000,1,,pays once and disappears: not an income building
+eden_impulseitems_3,Impulse Items,eden,one-time cash,500,,500,500,1,,pays once and disappears: not an income building
+forgotten_mobileconstructionvehicle,Mobile Construction Vehicle,forgotten,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+forgotten_tiberiumharvester,Tiberium Harvester,forgotten,harvester,1000,989,990,990,1,,"earns 2,083 a minute, 150,000 health"
+futuretech_mobileconstructionvehicle,FutureTech Mobile Construction Vehicle,futuretech,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+futuretech_prospector,Prospector,futuretech,harvester,1000,1050,1050,1050,1,,"earns 2,210 a minute, 100,000 health"
+futuretech_prospectormk2,Prospector MK2,futuretech,harvester,1200,1359,1360,1360,1,,"earns 2,860 a minute, 120,000 health"
+harkonnen_mobileconstructionvehicle,Harkonnen Mobile Construction Vehicle,harkonnen,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+harkonnen_spiceharvester,Harkonnen Spice Harvester,harkonnen,harvester,600,873,870,870,1,,"earns 1,838 a minute, 240,000 health"
+ixian_mobileconstructionvehicle,Ixian Mobile Construction Vehicle,ixian,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+ixian_spiceharvester,Ixian Spice Harvester,ixian,harvester,500,797,750,750,1,1.06,"earns 1,679 a minute, 200,000 health"
+japan_japanesemobileconstructionvehicle,Japanese Mobile Construction Vehicle,japan,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+japan_japaneseoretruck,Japanese Ore Truck,japan,harvester,1000,1010,1010,1010,1,,"earns 2,127 a minute, 75,000 health"
+latinsyndicate_collectiontruck,Collection Truck,latinsyndicate,harvester,1000,1225,1230,1230,1,,"earns 2,579 a minute, 85,000 health"
+latinsyndicate_syndicatemobileconstructionvehicle,Syndicate Mobile Construction Vehicle,latinsyndicate,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+naxis_naximobileconstructionvehicle,Naxi Mobile Construction Vehicle,naxis,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+naxis_slave,Slave,naxis,harvester,250,212,210,210,1,,"earns 446 a minute, 10,000 health"
+ordos_mobileconstructionvehicle,Ordos Mobile Construction Vehicle,ordos,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+ordos_spiceharvester,Ordos Spice Harvester,ordos,harvester,500,797,750,750,1,1.06,"earns 1,679 a minute, 200,000 health"
+protoss_probe,Protoss Probe,protoss,harvester,500,267,330,330,1,0.81,"earns 563 a minute, 45,000 health"
+ra1_allies_mobileconstructionvehicle,Allied Mobile Construction Vehicle,ra1_allies,construction (MCV),4650,,4650,4650,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+ra1_allies_oretruck,Allied Ore Truck,ra1_allies,harvester,1560,966,1040,1040,1,0.93,"earns 2,033 a minute, 210,000 health"
+ra1_soviets_heavyindustrialminer,Soviet Heavy Industrial Miner,ra1_soviets,harvester,1200,1275,1270,1270,1,,"earns 2,684 a minute, 135,000 health"
+ra1_soviets_mobileconstructionvehicle,Soviet Mobile Construction Vehicle,ra1_soviets,construction (MCV),4650,,4650,4650,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+ra1_soviets_oretruck,Soviet Ore Truck,ra1_soviets,harvester,1560,966,1040,1040,1,0.93,"earns 2,033 a minute, 210,000 health"
+ra2_allies_chronominer,Chrono Miner,ra2_allies,harvester,1000,637,670,670,1,0.95,"earns 1,342 a minute, 100,000 health"
+ra2_allies_mobileconstructionvehicle,Allied Mobile Construction Vehicle,ra2_allies,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+ra2_soviets_mobileconstructionvehicle,Soviet Mobile Construction Vehicle,ra2_soviets,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+ra2_soviets_warminer,War Miner,ra2_soviets,harvester,1200,956,960,960,1,,"earns 2,013 a minute, 125,000 health"
+schwarzermond_naxismobileconstructionvehicle,Naxis Mobile Construction Vehicle,schwarzermond,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+schwarzermond_noidharvester,Noid Harvester,schwarzermond,harvester,500,974,750,750,1,1.3,"earns 2,051 a minute, 75,000 health"
+scrin_harvester,Scrin Harvester,scrin,harvester,1400,1042,1040,1040,1,,"earns 2,193 a minute, 140,000 health"
+steelconsortium_consortiumminer,Consortium Miner,steelconsortium,harvester,1000,1239,1240,1240,1,,"earns 2,608 a minute, 100,000 health"
+steelconsortium_consortiummobileconstructionvehicle,Consortium Mobile Construction Vehicle,steelconsortium,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+td_gdi_mobileconstructionvehicle,GDI Mobile Construction Vehicle,td_gdi,construction (MCV),4920,,4920,4920,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+td_gdi_tiberiumharvester,GDI Tiberium Harvester,td_gdi,harvester,1670,1092,1110,1110,1,,"earns 2,300 a minute, 240,000 health"
+td_nod_mobileconstructionvehicle,Nod Mobile Construction Vehicle,td_nod,construction (MCV),4920,,4920,4920,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+td_nod_stealthharvester,Stealth Harvester,td_nod,harvester,1520,979,1010,1010,1,0.97,"earns 2,061 a minute, 175,000 health"
+td_nod_tiberiumharvester,Nod Tiberium Harvester,td_nod,harvester,1670,1092,1110,1110,1,,"earns 2,300 a minute, 240,000 health"
+terran_scv,SCV,terran,harvester,500,267,330,330,1,0.81,"earns 563 a minute, 45,000 health"
+tkm_mobileconstructionvehicletkm,Mobile Construction Vehicle (TKM),tkm,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+tkm_templateharvesterraname,Ore Truck,tkm,harvester,1000,1048,1050,1050,1,,"earns 2,205 a minute, 100,000 health"
+ts_gdi_mobileconstructionvehicle,Mobile Construction Vehicle,ts_gdi,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+ts_gdi_tiberiumharvester,Tiberium Harvester,ts_gdi,harvester,1000,989,990,990,1,,"earns 2,083 a minute, 150,000 health"
+ts_nod_mobileconstructionvehicle,Nod Mobile Construction Vehicle,ts_nod,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+ts_nod_tiberiumharvester,Tiberium Harvester,ts_nod,harvester,1000,989,990,990,1,,"earns 2,083 a minute, 150,000 health"
+wc2_humans_militiapeasant,Militia Peasant,wc2_humans,harvester,300,171,200,200,1,0.86,"earns 360 a minute, 20,000 health"
+wc2_humans_mobileconstructionvehiclehuman,Mobile Construction Vehicle (Human),wc2_humans,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+wc2_humans_peasant,Peasant,wc2_humans,harvester,500,221,330,330,1,0.67,"earns 466 a minute, 40,000 health"
+wc2_orcs_mobileconstructionvehicleorc,Mobile Construction Vehicle (Orc),wc2_orcs,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+wc2_orcs_peon,Peon,wc2_orcs,harvester,500,221,330,330,1,0.67,"earns 466 a minute, 40,000 health"
+yuri_mobileconstructionvehicle,Yuri Mobile Construction Vehicle,yuri,construction (MCV),5000,,5000,5000,1,,the yardstick for the base function: kept (the cheapest one prices that function)
+zerg_broodweaver,Broodweaver,zerg,power and supply,2000,667,1330,1330,1,0.5,gives 200 power; also does other things (not priced here)
+zerg_drone,Zerg Drone,zerg,harvester,500,267,330,330,1,0.81,"earns 563 a minute, 45,000 health"
+zerg_overlord,Zerg Overlord,zerg,power and supply,500,667,670,670,1,,gives 200 power
+EDEN_FACTORY_CONSUMER,Eden Consumer Factory,eden,producer with no armed units,1200,,1200,1200,1,,"builds no armed unit that the strength measure reads, so it adds no army output: kept"
+zerg_infestedcommandcenter,Infested Command Center,zerg,producer with no armed units,2000,,2000,2000,1,,"builds no armed unit that the strength measure reads, so it adds no army output: kept"

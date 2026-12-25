@@ -1,0 +1,388 @@
+# Generals in the unified balance, complete set: price tag and health. Needs the layer code and the table rows of generals_complete.tsv. List it after every Generals rules file.
+china_advancednuclearplant:
+	Valued:
+		Cost: 1350
+china_airfield:
+	Valued:
+		Cost: 1500
+china_barracks:
+	Valued:
+		Cost: 750
+china_battlemastertank:
+	Valued:
+		Cost: 670
+	GeneralsHealth:
+		HP: 50000
+china_coldfusionreactor:
+	Valued:
+		Cost: 800
+china_combatcycle:
+	Valued:
+		Cost: 400
+	GeneralsHealth:
+		HP: 12000
+china_dragontank:
+	Valued:
+		Cost: 1200
+	GeneralsHealth:
+		HP: 31000
+china_emperoroverlord:
+	Valued:
+		Cost: 1350
+	GeneralsHealth:
+		HP: 135000
+china_gattlingcannon:
+	Valued:
+		Cost: 800
+	GeneralsHealth:
+		HP: 210000
+china_gattlingtank:
+	Valued:
+		Cost: 530
+	GeneralsHealth:
+		HP: 55000
+china_helix:
+	Valued:
+		Cost: 1000
+	GeneralsHealth:
+		HP: 47000
+china_infernocannon:
+	Valued:
+		Cost: 600
+	GeneralsHealth:
+		HP: 41000
+china_kingraptor:
+	Valued:
+		Cost: 1420
+	GeneralsHealth:
+		HP: 10000
+china_leangairfield:
+	Valued:
+		Cost: 1000
+china_leangbarracks:
+	Valued:
+		Cost: 500
+china_leangcombatcycleterror:
+	Valued:
+		Cost: 500
+	GeneralsHealth:
+		HP: 12000
+china_leanghelix:
+	Valued:
+		Cost: 1500
+china_leangmig:
+	Valued:
+		Cost: 1200
+	GeneralsHealth:
+		HP: 19200
+china_leangoverlordtank:
+	Valued:
+		Cost: 2000
+	GeneralsHealth:
+		HP: 132000
+china_leangpatriot:
+	Valued:
+		Cost: 1000
+	GeneralsHealth:
+		HP: 120000
+china_leangranger:
+	Valued:
+		Cost: 225
+	GeneralsHealth:
+		HP: 21600
+china_leangraptor:
+	Valued:
+		Cost: 1400
+	GeneralsHealth:
+		HP: 19200
+china_leangsupplytruck:
+	Valued:
+		Cost: 600
+china_leangtankhunter:
+	Valued:
+		Cost: 300
+china_leangtunnelnetwork:
+	Valued:
+		Cost: 800
+	GeneralsHealth:
+		HP: 120000
+china_leangweaponsfactory:
+	Valued:
+		Cost: 2000
+china_mig:
+	Valued:
+		Cost: 1170
+	GeneralsHealth:
+		HP: 19000
+china_minigunner:
+	Valued:
+		Cost: 230
+	GeneralsHealth:
+		HP: 35000
+china_nuclearbattlemaster:
+	Valued:
+		Cost: 670
+	GeneralsHealth:
+		HP: 50000
+china_nuclearoverlord:
+	Valued:
+		Cost: 1350
+	GeneralsHealth:
+		HP: 135000
+china_nukecannon:
+	Valued:
+		Cost: 2400
+	GeneralsHealth:
+		HP: 26000
+china_overlordtank:
+	Valued:
+		Cost: 1350
+	GeneralsHealth:
+		HP: 136000
+china_pathfinder:
+	Valued:
+		Cost: 600
+china_ranger:
+	Valued:
+		Cost: 225
+china_redguard:
+	Valued:
+		Cost: 200
+	GeneralsHealth:
+		HP: 18000
+china_rocketbuggy:
+	Valued:
+		Cost: 900
+china_supplycenter:
+	Valued:
+		Cost: 1000
+china_supplytruck:
+	Valued:
+		Cost: 400
+china_tacticalnukemig:
+	Valued:
+		Cost: 670
+	GeneralsHealth:
+		HP: 21000
+china_tankhunter:
+	Valued:
+		Cost: 360
+	GeneralsHealth:
+		HP: 11000
+china_tunnelnetwork:
+	Valued:
+		Cost: 800
+china_weaponsfactory:
+	Valued:
+		Cost: 2670
+gla_barracks:
+	Valued:
+		Cost: 750
+gla_combatcycle:
+	Valued:
+		Cost: 270
+	GeneralsHealth:
+		HP: 25000
+gla_combatcycle_e3:
+	Valued:
+		Cost: 330
+	GeneralsHealth:
+		HP: 29000
+gla_combatcycle_terror:
+	Valued:
+		Cost: 330
+	GeneralsHealth:
+		HP: 29000
+gla_combatcycle_toxin:
+	Valued:
+		Cost: 370
+	GeneralsHealth:
+		HP: 33000
+gla_demolitionmaraudertank:
+	Valued:
+		Cost: 1070
+	GeneralsHealth:
+		HP: 136000
+gla_maraudertank:
+	Valued:
+		Cost: 580
+	GeneralsHealth:
+		HP: 63000
+gla_rebel:
+	Valued:
+		Cost: 100
+	GeneralsHealth:
+		HP: 14000
+gla_rocketbuggy:
+	Valued:
+		Cost: 600
+	GeneralsHealth:
+		HP: 31000
+gla_rpgtrooper:
+	Valued:
+		Cost: 420
+gla_scorpiontank:
+	Valued:
+		Cost: 400
+	GeneralsHealth:
+		HP: 56000
+gla_sneakattacktunnel:
+	Valued:
+		Cost: 800
+	GeneralsHealth:
+		HP: 120000
+gla_sneakattacktunnelstart:
+	Valued:
+		Cost: 800
+	GeneralsHealth:
+		HP: 120000
+gla_supplystash:
+	Valued:
+		Cost: 1000
+gla_technical:
+	Valued:
+		Cost: 330
+	GeneralsHealth:
+		HP: 19000
+gla_toxinnetwork:
+	Valued:
+		Cost: 530
+	GeneralsHealth:
+		HP: 128000
+gla_toxinrebel:
+	Valued:
+		Cost: 210
+	GeneralsHealth:
+		HP: 13000
+gla_toxintractor:
+	Valued:
+		Cost: 400
+	GeneralsHealth:
+		HP: 71000
+gla_tunnelnetwork:
+	Valued:
+		Cost: 540
+	GeneralsHealth:
+		HP: 121000
+gla_weaponsdealer:
+	Valued:
+		Cost: 3000
+gla_worker:
+	Valued:
+		Cost: 130
+usa_airfield:
+	Valued:
+		Cost: 1500
+usa_barracks:
+	Valued:
+		Cost: 900
+usa_chinook:
+	Valued:
+		Cost: 800
+usa_coldfusionreactor:
+	Valued:
+		Cost: 530
+usa_crusadertank:
+	Valued:
+		Cost: 750
+	GeneralsHealth:
+		HP: 60000
+usa_emppatriot:
+	Valued:
+		Cost: 1350
+	GeneralsHealth:
+		HP: 91000
+usa_firebase:
+	Valued:
+		Cost: 670
+	GeneralsHealth:
+		HP: 127000
+usa_firebase_e1:
+	Valued:
+		Cost: 870
+	GeneralsHealth:
+		HP: 169000
+usa_firebase_e3:
+	Valued:
+		Cost: 1070
+	GeneralsHealth:
+		HP: 211000
+usa_halo_comingsoon:
+	GeneralsHealth:
+		HP: 14400
+usa_humvee:
+	Valued:
+		Cost: 470
+	GeneralsHealth:
+		HP: 35000
+usa_humvee_bot1:
+	Valued:
+		Cost: 700
+usa_humvee_bot2:
+	Valued:
+		Cost: 700
+usa_kingraptor:
+	Valued:
+		Cost: 1650
+	GeneralsHealth:
+		HP: 12000
+usa_lasercrusader:
+	Valued:
+		Cost: 800
+	GeneralsHealth:
+		HP: 58000
+usa_lazrpatriotdefensesystem:
+	Valued:
+		Cost: 1320
+usa_lodestar_comingsoon:
+	GeneralsHealth:
+		HP: 14400
+usa_microwavetank:
+	Valued:
+		Cost: 1200
+	GeneralsHealth:
+		HP: 28000
+usa_missiledefender:
+	Valued:
+		Cost: 450
+	GeneralsHealth:
+		HP: 6000
+usa_paladintank:
+	Valued:
+		Cost: 1160
+	GeneralsHealth:
+		HP: 59000
+usa_pathfinder:
+	Valued:
+		Cost: 400
+	GeneralsHealth:
+		HP: 20000
+usa_patriotdefensesystem:
+	Valued:
+		Cost: 1500
+	GeneralsHealth:
+		HP: 100000
+usa_rainmaker_comingsoon:
+	GeneralsHealth:
+		HP: 14400
+usa_ranger:
+	Valued:
+		Cost: 150
+	GeneralsHealth:
+		HP: 26000
+usa_raptor:
+	Valued:
+		Cost: 2100
+	GeneralsHealth:
+		HP: 19000
+usa_supplycenter:
+	Valued:
+		Cost: 1940
+usa_tomahawk:
+	Valued:
+		Cost: 800
+	GeneralsHealth:
+		HP: 30000
+usa_warfactory:
+	Valued:
+		Cost: 2670

@@ -1,0 +1,10 @@
+-	W	usa_rangermggarrison	Defence	538000	Explosive	Cannon	Defence
++	W	usa_rangermggarrison	Defence	608632	Small arms	Bullet	Line infantry
+-	W	usa_rangermggarrison	Light combat vehicle	539000	Explosive	Cannon	Light combat vehicle
++	W	usa_rangermggarrison	Light combat vehicle	537118	Small arms	Bullet	Line infantry
+-	W	usa_missiledefendergarrisoned	Defence	953000	Explosive	Cannon	Defence
++	W	usa_missiledefendergarrisoned	Defence	949397	Armor piercing	Missile	Rocket infantry
+-	W	usa_missiledefendergarrisoned	Light combat vehicle	952000	Explosive	Cannon	Light combat vehicle
++	W	usa_missiledefendergarrisoned	Light combat vehicle	837843	Armor piercing	Missile	Rocket infantry
+-	W	china_tankhunteroverlord	Strike aircraft	537559	Explosive	Cannon	Strike aircraft
++	W	china_tankhunteroverlord	Strike aircraft	419808	Armor piercing	Missile	Rocket infantry

@@ -1,0 +1,1 @@
+# checkpoint  file (table or price_file)  number of differing lines  why

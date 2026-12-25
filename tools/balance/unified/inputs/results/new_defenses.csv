@@ -1,0 +1,112 @@
+﻿id,name,side,class group,price,formula price,new price,health,new health,damage factor,main weapon,damage of main weapon,new damage of main weapon,applied,why not
+EDEN_GP_EMP,Eden EMP Guard Post,eden,Defence,600,938,900,41000,39000,0.956,eden_GP_EMP,18000,13460,yes,
+EDEN_GP_LASER,Eden Laser Guard Post,eden,Defence,600,1253,900,41000,29000,0.699,edenMobileDefenceLaser,10600,4880,yes,
+EDEN_GP_RAILGUN,Eden Railgun Guard Post,eden,Defence,600,809,810,41000,41000,1.001,edenDefenceRailgun,25000,17320,yes,
+PLYMOUTH_GP_MICROWAVE,Microwave Guard Post,plymouth,Defence,600,653,650,41000,41000,0.995,plymouthMobileDefenceMicrowave,3500,3090,yes,
+PLYMOUTH_GP_RPG,RPG Guard Post,plymouth,Defence,600,300,400,41000,56000,1.365,plymouthDefenceRPG,4500,6100,yes,
+PLYMOUTH_GP_STICKYFOAM,Stickyfoam Guard Post,plymouth,Defence,600,802,800,41000,41000,0.997,plymouthStickyDefence,12000,7930,yes,
+army_aa_turret,Army Men AA Gun,armymen,Defence,500,,500,62500,62000,1.0,armymen_aagun_flak,4000,2360,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+army_gun_tower,Machinegun Tower,armymen,Defence,500,299,330,60000,67000,1.111,armymen_halftrack_cannon_AA,2000,1180,yes,
+asianalliance_cgpnch,Punisher,asianalliance,Defence,1200,1318,1320,140000,140000,1.002,AsianPunisherAG,9888,7250,yes,
+asianalliance_chaostower,Chaos Tower,asianalliance,Defence,1000,,1000,100000,100000,1.0,,0,,,no price: no weapon on a freshly built unit
+asianalliance_hyperionprojector,Hyperion Projector,asianalliance,Defence,1000,,1000,100000,100000,1.0,AAHyperionMagnet,3000,1960,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+asianalliance_plasmacannon,Plasma Cannon,asianalliance,Defence,4000,3546,4000,300000,300000,1.001,AsianTurretPlasma,17000,11690,,"undercounted: shell that breaks into more shells, and the fights count it once"
+asianalliance_pulsar,Pulsar,asianalliance,Defence,900,,900,80000,80000,1.0,AsianPhotonCannon,9888,2210,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+asianalliance_railtower,Rail Tower,asianalliance,Defence,2500,1098,1670,125000,197000,1.574,AsianRailgun,31000,35670,yes,
+asianalliance_sentryflamer,Asian Sentry Flamer,asianalliance,Defence,800,1214,800,71000,70000,0.988,AsianFlamerTurret,4000,2670,,"undercounted: shell that breaks into more shells, and the fights count it once"
+asianalliance_spitfire,Spitfire,asianalliance,Defence,2000,1089,1330,100000,124000,1.242,AsianSpitfireRockets,16000,15620,yes,
+atreides_machinegun_tower,Atreides Machinegun Post,atreides,Defence,1200,239,1200,125000,461000,3.69,HMG,2000,4530,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+atreides_rocketturret,Atreides Rocket Turret,atreides,Defence,1500,1271,1270,150000,150000,0.999,D2K_TowerMissile,16000,10810,yes,
+cabal_core,CABAL Core,cabal,Defence,10000,,10000,1000000,1000000,1.0,,0,,,"no price: damage comes from launched craft or missiles, which the fight model does not have"
+cabal_heavycabalobelisk,Fortified Obelisk,cabal,Defence,2400,1354,1600,300000,359000,1.198,TSCABALObeliskLaserFire,105600,62470,yes,
+cabal_obeliskofdarkness,Obelisk of Darkness,cabal,Defence,1200,,1200,120000,120000,1.0,DarkObeliskLaser,37000,29930,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+cabal_plasmaturret,Plasma Turret,cabal,Defence,800,828,830,60000,60000,1.003,TSCABALPlasmaFire,21000,13690,yes,
+forgotten_brokenrattytankturret,Broken Ratty Tank Turret,forgotten,Defence,800,911,910,90000,90000,0.999,TS70mmTur,8000,5370,yes,
+forgotten_brokenscoopertankturret,Broken Scooper Tank Turret,forgotten,Defence,1750,1984,1980,200000,200000,0.998,TSScoopDualTur,32000,23430,yes,
+forgotten_brokenwarriortankturret,Broken Warrior Tank Turret,forgotten,Defence,1500,1769,1770,125000,125000,1.001,TSHighVelocityTur,48000,60950,yes,
+forgotten_juggerflakwall,Juggerflak Wall,forgotten,Defence,1000,,1000,75000,75000,1.0,TSJuggerFlakAA,10000,5890,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+forgotten_machineguntower,Machinegun Tower,forgotten,Defence,600,747,750,80000,80000,1.004,TSMutVulcanTurret,4000,2330,yes,
+futuretech_frostbiteturret,Frostbite Turret,futuretech,Defence,1500,902,1000,120000,134000,1.118,Future_Turret_Cryo,12600,10050,yes,
+futuretech_multiturretsystem,Multi Turret System,futuretech,Defence,800,752,750,105000,105000,0.998,Future_MultiMissile,8000,4380,yes,
+harkonnen_autogunturret,Harkonnen Autogun Turret,harkonnen,Defence,1100,1038,1040,75000,75000,1.002,harkonnen_autogunturret,6000,3460,yes,
+harkonnen_devastatorturret,Harkonnen Devastator Turret,harkonnen,Defence,1500,1583,1580,150000,150000,0.998,harkonnen_devastatorturret,80000,61940,yes,
+harkonnen_flameturret,Harkonnen Flame Turret,harkonnen,Defence,1200,3792,1200,125000,56000,0.447,HarkonnenFlameTurret,25135,10250,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+harkonnen_rocketturret,Harkonnen Rocket Turret,harkonnen,Defence,1500,1271,1270,150000,150000,0.999,D2K_TowerMissile,16000,10810,yes,
+ixian_gunturret,Gun Turret,ixian,Defence,1000,892,890,125000,125000,0.998,110mm_Gun,30000,20110,yes,
+ixian_machinegunturret,Machine Gun Turret,ixian,Defence,600,683,680,75000,75000,0.996,HMG_turret,4000,2310,yes,
+ixian_rocketturret,Rocket Turret,ixian,Defence,1500,1271,1270,150000,150000,0.999,D2K_TowerMissile,16000,10810,yes,
+ixian_stormlasher,Storm Lasher,ixian,Defence,5000,5789,5790,200000,200000,1.0,d2kStormLasher,300000,266450,yes,
+japan_ballistatower,Ballista Tower,japan,Defence,1400,334,1400,190000,575000,3.027,BallistaTowerMultiShot,40000,70350,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+japan_japanesemgnest,Japanese MG Nest,japan,Defence,1000,994,990,110000,109000,0.995,JHighV,8000,4940,yes,
+japan_waveforceturret,Waveforce Turret,japan,Defence,3200,,3200,220000,220000,1.0,,0,,,no price: no weapon on a freshly built unit
+latinsyndicate_latinaadefender,Latin AA Defender,latinsyndicate,Defence,1500,,1500,132500,132000,1.0,LatinAADefenderCannon,4000,2680,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+latinsyndicate_latinsentrygun,Latin Sentry Gun,latinsyndicate,Defence,700,718,720,113500,114000,1.003,LatinSentryMG,6000,3470,yes,
+latinsyndicate_smlturret,SML Turret,latinsyndicate,Defence,5000,,5000,300000,300000,1.0,,0,,,"no price: damage comes from launched craft or missiles, which the fight model does not have"
+naxis_airfield,Naxis Airfield,naxis,Defence,3000,,3000,600000,600000,1.0,,0,,,"no price: damage comes from launched craft or missiles, which the fight model does not have"
+naxis_flak88,Flak 88,naxis,Defence,1200,969,970,160000,160000,1.001,NaxFlakAA,9500,5380,yes,
+naxis_naxibunker,Naxi Bunker,naxis,Defence,1000,,1000,90000,90000,1.0,,0,,,no price: no weapon on a freshly built unit (one needs a state)
+naxis_rifletower,Rifle Tower,naxis,Defence,650,1228,980,78000,61000,0.784,NaxiRifleT,32000,14820,yes,
+ordos_artilleryplatform,Artillery Platform,ordos,Defence,1200,1139,1140,125000,125000,1.001,D2K_155mm_turret,48000,34060,yes,
+ordos_autogunturret,Autogun Turret,ordos,Defence,1100,1078,1080,75000,75000,1.002,ordos_autogunturret,6000,3690,yes,
+ordos_chemturret,Gas Turret,ordos,Defence,1200,4947,1200,75000,25000,0.335,ordos_chemturret,20000,4410,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+ordos_laserturret,Ordos Laser Turret,ordos,Defence,1100,686,730,75000,80000,1.069,ordos_laserturret,11000,8070,yes,
+protoss_photoncannon,Photon Cannon,protoss,Defence,2000,5375,3000,200000,106000,0.532,PhotonCannon,40000,14460,yes,
+protoss_shieldbattery,Shield Battery,protoss,Defence,1000,,1000,100000,100000,1.0,,0,,,no price: no weapon on a freshly built unit
+ra1_allies_aagun,Allied AA Gun,ra1_allies,Defence,500,,500,62500,62000,1.0,ra1_allies_alliedaagun_flak,4000,2360,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+ra1_allies_bastionartillerybunker,Bastion Artillery Bunker,ra1_allies,Defence,2000,2598,2600,350000,350000,1.001,ra1_allies_bastionartillerybunker_155mmbastion,30000,21710,yes,
+ra1_allies_gunturret,Allied Gun Turret,ra1_allies,Defence,800,1317,1200,100000,90000,0.904,ra1_allies_alliedgunturret_cannon,20000,13270,yes,
+ra1_soviets_flametower,Flame Tower,ra1_soviets,Defence,600,1663,900,64000,33000,0.515,ra1_soviets_flametower_flamethrower,18000,6610,yes,
+ra1_soviets_samsite,Soviet SAM Site,ra1_soviets,Defence,700,,700,75000,75000,1.0,ra1_soviets_samsite_missile_AA,17600,9800,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+ra1_soviets_teslacoil,Tesla Coil,ra1_soviets,Defence,1500,1157,1160,90000,90000,1.003,ra1_soviets_teslacoil_teslazap,48000,34610,yes,
+ra2_allies_grandcannon,Grand Cannon,ra2_allies,Defence,5000,2446,3330,250000,349000,1.396,RA2GrandCannonWeapon,300000,292730,yes,
+ra2_allies_patriotmissilesystem,Patriot Missile System,ra2_allies,Defence,800,,800,90000,90000,1.0,RA2Patriot,10000,6400,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+ra2_allies_prismtower,Prism Tower,ra2_allies,Defence,2200,4695,2200,135000,92000,0.683,RA2Prism,33000,15940,,"undercounted: shell that breaks into more shells, and the fights count it once"
+ra2_soviets_flakcannon,Flak Cannon,ra2_soviets,Defence,700,,700,60000,60000,1.0,RA2TURRETFLAKAA,10000,5890,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+ra2_soviets_sentrygun,Sentry Gun,ra2_soviets,Defence,500,645,650,57000,57000,1.008,RA2vulcan,4000,2330,yes,
+ra2_soviets_teslacoil,Tesla Coil,ra2_soviets,Defence,2000,1106,2000,120000,146000,1.221,RA2CoilBolt,96000,84240,,"undercounted: shell that breaks into more shells, and the fights count it once"
+schwarzermond_airfield,Schwarzer Mond Airfield,schwarzermond,Defence,3000,,3000,600000,600000,1.0,,0,,,"no price: damage comes from launched craft or missiles, which the fight model does not have"
+schwarzermond_lasertower,Laser Tower,schwarzermond,Defence,800,800,800,160000,160000,1.0,NaxLaserT,8600,5680,yes,
+schwarzermond_sturmcannon,Sturm Cannon,schwarzermond,Defence,1200,1842,1800,160000,156000,0.976,NaxSturmArty,80000,54550,yes,
+scrin_buzzer_hive,Scrin Buzzer Hive,scrin,Defence,500,480,480,90000,90000,1.001,ScrinBuzzerHiveBeam,5200,3640,yes,
+scrin_lightning_spike,Scrin Lightning Spike,scrin,Defence,900,337,600,100000,187000,1.865,ScrinLightningSpikeBeam,5200,6780,yes,
+scrin_photon_cannon,Scrin Photon Cannon,scrin,Defence,1000,488,670,105000,148000,1.408,ScrinPhotonCannonBeam,5000,4920,yes,
+scrin_plasma_missile_battery,Scrin Plasma Missile Battery,scrin,Defence,1600,877,1070,120000,149000,1.24,ScrinDefenseHeavyBeam,4167,4840,yes,
+scrin_storm_column,Scrin Storm Column,scrin,Defence,2500,944,1670,150000,278000,1.853,ScrinStormColumnBeam,36000,68450,yes,
+scrin_tiberium_hive,Scrin Tiberium Hive,scrin,Defence,1200,392,1200,110000,238000,2.159,ScrinAcidBeam,4200,6670,,outlier: health and damage would change more than twice; the maintainer's rule is to stop and ask
+steelconsortium_antiairquantummissileturret,Anti Air Quantum Missile Turret,steelconsortium,Defence,1000,,1000,121000,121000,1.0,ConsortiumMissileSystem,24000,16560,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+steelconsortium_bfg10000,BFG 10000,steelconsortium,Defence,10000,4249,6670,1000000,1628000,1.628,bfg10kCannon,1127488,1330740,yes,
+steelconsortium_consortiumsentryturret,Consortium Sentry Turret,steelconsortium,Defence,700,666,670,88000,89000,1.007,SteelVulcan,6000,3500,yes,
+steelconsortium_quantumcannon,Quantum Cannon,steelconsortium,Defence,2000,1559,1560,230000,230000,1.001,SteelQuantumTurretRail,14600,10610,yes,
+td_gdi_advancedguardtower,Advanced Guard Tower,td_gdi,Defence,1600,1121,1120,140000,140000,0.999,td_gdi_advancedguardtower_towermissile,16000,10950,yes,
+td_gdi_guardtower,GDI Guard Tower,td_gdi,Defence,500,410,410,60000,60000,1.001,td_gdi_guardtower_highv,2000,1230,yes,
+td_gdi_skyshield,Skyshield,td_gdi,Defence,900,,900,93000,93000,1.0,td_gdi_skyshield_skyshieldcannon,8000,4400,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+td_nod_gunturret,Nod Gun Turret,td_nod,Defence,700,1670,1050,150000,91000,0.606,td_nod_gunturret_turretgun,19000,8160,yes,
+td_nod_laserturret,Nod Laser Turret,td_nod,Defence,1000,1041,1040,72500,72000,0.999,td_nod_laserturret_laser,12600,9020,yes,
+td_nod_obeliskoflight,Obelisk of Light,td_nod,Defence,1800,1041,1200,242500,283000,1.166,td_nod_obeliskoflight_laserobelisk,97000,80740,yes,
+td_nod_samsite,Nod SAM Site,td_nod,Defence,800,,800,100000,100000,1.0,td_nod_samsite_dragon,12000,6880,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+terran_missileturret,Missile Turret,terran,Defence,1200,,1200,200000,200000,1.0,MissileTurret,20000,11460,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+terran_sentinel,Sentinel,terran,Defence,800,800,800,160000,160000,1.0,NaxLaserT,8600,5680,yes,
+tkm_bunker,TKM Bunker,tkm,Defence,600,534,530,120000,119000,0.993,tkmbunkmg,4000,2290,yes,
+tkm_quadturretbunker,TKM Quad Turret Bunker,tkm,Defence,900,,900,85000,85000,1.0,TKMAATurretCannon,4000,1960,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+tkm_tankturretbunker,TKM Tank Turret Bunker,tkm,Defence,800,1182,1180,100000,100000,0.998,tkmturretcannon,16000,10730,yes,
+ts_gdi_empulsecannon,E.M. Pulse Cannon,ts_gdi,Defence,2000,,2000,250000,250000,1.0,,0,,,no price: no weapon on a freshly built unit
+ts_gdi_rpgtower,RPG Tower,ts_gdi,Defence,1400,1601,1600,150000,150000,1.0,TSRPGTower,32000,23480,yes,
+ts_gdi_samtower,SAM Tower,ts_gdi,Defence,800,,800,100000,100000,1.0,TSGDIRedEye,8000,4580,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+ts_gdi_vulcantower,Vulcan Tower,ts_gdi,Defence,600,730,730,80000,80000,1.0,TSVulcanGun,8000,4630,yes,
+ts_nod_laserturret,Laser Turret,ts_nod,Defence,800,828,830,60000,60000,1.003,TSTurretLaser,21000,13690,yes,
+ts_nod_missilesilo,Missile Silo,ts_nod,Defence,10000,,10000,1000000,1000000,1.0,,0,,,no price: no weapon on a freshly built unit (one needs a state)
+ts_nod_obeliskoflight,Obelisk of Light,ts_nod,Defence,2200,1265,1470,250000,294000,1.176,TSObeliskLaserFire,105000,87060,yes,
+ts_nod_samsite,SAM Site,ts_nod,Defence,800,,800,100000,100000,1.0,TSNODRedEye,12000,6880,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+wc2_humans_cannontower,Cannon Tower,wc2_humans,Defence,1500,2116,2120,100000,100000,1.002,wc2cannontowerFire,60000,45580,yes,
+wc2_humans_guardtower,Guard Tower,wc2_humans,Defence,1500,1011,1010,100000,100000,0.999,wc2_tower_arrow,19000,11580,yes,
+wc2_humans_humanscouttower,Human Scout Tower,wc2_humans,Defence,1200,,1200,100000,100000,1.0,,0,,,no price: no weapon on a freshly built unit (one needs a state)
+wc2_orcs_cannontower,Cannon Tower,wc2_orcs,Defence,1600,2116,2120,100000,100000,1.002,wc2cannontowerFire,60000,45580,yes,
+wc2_orcs_guardtower,Guard Tower,wc2_orcs,Defence,1600,1011,1070,100000,106000,1.063,wc2_tower_arrow,19000,12320,yes,
+wc2_orcs_orcwatchtower,Orc Watch Tower,wc2_orcs,Defence,1200,,1200,100000,100000,1.0,,0,,,no price: no weapon on a freshly built unit (one needs a state)
+yuri_gatlingcannon,Gatling Cannon,yuri,Defence,1000,2593,1500,140000,77000,0.554,YuriGatlingCannonMG1,4000,1280,yes,
+yuri_psychictower,Psychic Tower,yuri,Defence,2000,,2000,150000,150000,1.0,,0,,,no price: no weapon on a freshly built unit
+yuri_slaveminer_deployed,Slave Miner,yuri,Defence,2500,,2500,200000,200000,1.0,RA220mmrapid,8000,4630,,"no price: same entry as yuri_slaveminer (name, side, price, weapons): counted once"
+zerg_creepcolony,Creep Colony,zerg,Defence,1000,,1000,80000,80000,1.0,,0,,,no price: no weapon on a freshly built unit (one needs a state)
+zerg_creepcolony_defense,Creep Colony,zerg,Defence,1000,,1000,80000,80000,1.0,,0,,,no price: no weapon on a freshly built unit (one needs a state)
+zerg_sporecolony,Spore Colony,zerg,Defence,1250,,1250,80000,80000,1.0,Spore_AA,36000,9500,,no price: cannot hurt any unit of the ground army (anti-air only or no damage in the tables)
+zerg_sunkencolony_defense,Sunken Colony,zerg,Defence,1250,1335,1340,80000,80000,1.004,Tentacle,25000,15860,yes,

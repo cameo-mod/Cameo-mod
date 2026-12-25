@@ -1,0 +1,58 @@
+﻿id,queue,cost,health,for bots only,switched off,prerequisites
+a77base_patriotdefensesystem,"Defence, RADefence",1500,58000,,yes,~disabled
+china_avenger,"Vehicle, RAVehicle",2000,60000,,,"china_leangweaponsfactory, ~leangselected"
+china_battleship,"Naval, RANaval",4000,120000,,,"china_particlecannon, ~leangselected"
+china_bunker_e1,"Defence, RADefence",800,120000,yes,,"china_barracks, ~botplayer, ~!china_infantrygeneral"
+china_bunker_e2,"Defence, RADefence",800,120000,yes,,"china_barracks, ~botplayer, ~!china_infantrygeneral"
+china_bunker_e3,"Defence, RADefence",800,120000,yes,,"china_barracks, ~botplayer, ~!china_infantrygeneral"
+china_cinder_comingsoon,Infantry,0,24000,,yes,"~china_side, ~china_branch_nuke, generals_comingsoon"
+china_coldfusionreactor,"Building, RABuilding",800,96000,,,"china_commandcenterleang, ~leangselected"
+china_colonelburton,"Infantry, RAInfantry",1500,24000,,,"china_particlecannon, ~leangselected"
+china_combatcycle,"Vehicle, RAVehicle",400,12000,,yes,~disabled
+china_commandcenter,"Building, RABuilding",3500,600000,,yes,~disabled
+china_commandcenterleang,"Building, RABuilding",3500,600000,,yes,~disabled
+china_fortifiedbunker_e2,"Defence, RADefence",700,120000,yes,,"china_barracks, ~china_infantrygeneral, ~botplayer"
+china_ironjaw_comingsoon,Infantry,0,24000,,yes,"~china_side, ~china_branch_armor, generals_comingsoon"
+china_jarmenkell,"Infantry, RAInfantry",1500,24000,,,"china_scudstorm, ~leangselected"
+china_leangairfield,"Building, RABuilding",1000,180000,,,"china_leangsupplycenter, ~leangselected"
+china_leangangrymob,"Infantry, RAInfantry",2000,100,,,"barracks, ~leangselected"
+china_leangbarracks,"Building, RABuilding",500,120000,,,"anypower, ~leangselected"
+china_leangblacklotus,"Infantry, RAInfantry",1500,24000,,,"china_leangnuclearsilo, ~leangselected"
+china_leangbunker,"Defence, RADefence",600,120000,,,"china_leangbarracks, ~leangselected"
+china_leangcombatcycleterror,"Vehicle, RAVehicle",500,12000,,,"china_leangweaponsfactory, ~leangselected"
+china_leangdragontank,"Vehicle, RAVehicle",800,33600,,,~leangselected
+china_leanggattlingcannon,"Defence, RADefence",1200,120000,,,"china_leangbarracks, ~leangselected"
+china_leanggattlingtank,"Vehicle, RAVehicle",800,36000,,,~leangselected
+china_leanghacker,"Infantry, RAInfantry",625,12000,,,"barracks, ~leangselected"
+china_leanghelix,"Aircraft, RAAircraft",1500,36000,,,"china_leangairfield, ~leangselected"
+china_leangmig,"Aircraft, RAAircraft",1200,19200,,,"china_leangairfield, ~leangselected"
+china_leangnuclearsilo,"Building, RABuilding",5000,480000,,,"china_airfield, china_leangweaponsfactory, !chinanuke, ~leangselected"
+china_leangoverlordtank,"Vehicle, RAVehicle",2000,132000,,,"china_leangweaponsfactory, ~leangselected"
+china_leangpatriot,"Defence, RADefence",1000,120000,,,"china_leangbarracks, ~leangselected"
+china_leangranger,"Infantry, RAInfantry",225,21600,,,"barracks, ~leangselected"
+china_leangraptor,"Aircraft, RAAircraft",1400,19200,,,"china_leangairfield, ~leangselected"
+china_leangsentrydrone,"Vehicle, RAVehicle",800,36000,,,"china_leangweaponsfactory, ~leangselected"
+china_leangspeakertower,"Building, RABuilding",500,36000,,,"china_propagandacenter, ~leangselected"
+china_leangsupplycenter,"Building, RABuilding",1500,240000,,,"anypower, ~leangselected"
+china_leangsupplytruck,"Vehicle, RAVehicle",600,36000,,,"china_leangsupplycenter, ~leangselected"
+china_leangtankhunter,"Infantry, RAInfantry",300,12000,,,"barracks, ~leangselected"
+china_leangtunnelnetwork,"Defence, RADefence",800,120000,,,"china_leangbarracks, ~leangselected"
+china_leangweaponsfactory,"Building, RABuilding",2000,240000,,,"china_leangsupplycenter, ~leangselected"
+china_paladintank,"Vehicle, RAVehicle",1100,60000,,,"china_leangweaponsfactory, usa_promotion_paladintank, ~leangselected"
+china_particlecannon,"Building, RABuilding",5000,480000,,,"china_airfield, china_leangweaponsfactory, ~techlevel.superweapons, !particlecannon, ~leangselected"
+china_pathfinder,"Infantry, RAInfantry",600,14400,,,"barracks, ~china_promotion_pathfinder, ~leangselected"
+china_ranger,"Infantry, RAInfantry",225,21600,,yes,"barracks, ~disabled"
+china_redbanner_comingsoon,Infantry,0,24000,,yes,"~china_side, ~china_branch_infantry, generals_comingsoon"
+china_rocketbuggy,"Vehicle, RAVehicle",900,14400,,,"china_leangweaponsfactory, ~leangselected"
+china_scudstorm,"Building, RABuilding",5000,480000,,,"china_airfield, china_leangweaponsfactory, ~techlevel.superweapons, !scudstorm, ~leangselected"
+china_tomahawk,"Vehicle, RAVehicle",1200,21600,,,"china_leangweaponsfactory, ~leangselected"
+china_tunnelnetwork,"Defence, RADefence",800,120000,,yes,~disabled
+gla_commandcenter,"Building, RABuilding",3500,600000,,yes,~disabled
+gla_miasma_comingsoon,Infantry,0,24000,,yes,"~gla_side, ~gla_branch_toxin, generals_comingsoon"
+gla_mirage_comingsoon,Infantry,0,24000,,yes,"~gla_side, ~gla_branch_stealth, generals_comingsoon"
+gla_tinker_comingsoon,Infantry,0,24000,,yes,"~gla_side, ~gla_branch_demo, generals_comingsoon"
+usa_biohazardtech,"Infantry, RAInfantry",200,12000,,yes,"usa_barracks, ~usa_side, ~disabled"
+usa_commandcenter,"Building, RABuilding",3500,600000,,yes,~disabled
+usa_halo_comingsoon,Infantry,0,14400,,yes,"~usa_side, ~usa_branch_air, generals_comingsoon"
+usa_lodestar_comingsoon,Infantry,0,14400,,yes,"~usa_side, ~usa_branch_spec, generals_comingsoon"
+usa_rainmaker_comingsoon,Infantry,0,14400,,yes,"~usa_side, ~usa_branch_army, generals_comingsoon"

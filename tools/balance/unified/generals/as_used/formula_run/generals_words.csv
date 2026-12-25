@@ -1,0 +1,132 @@
+id,name,side,kind,weight,unit type,class group,changed,reason,how sure
+china_assaulttroopcrawler,Assault Troop Crawler (8x Minigunner),china,unit,Medium,Vehicle,Light combat vehicle,,draft note: The maintainer's rule: a transport costs what its passengers cost,guess
+china_attackoutpost,Attack Outpost (3x Tank Hunter),china,unit,Heavy,Vehicle,Light combat vehicle,,draft note: The maintainer's rule: a transport costs what its passengers cost,guess
+china_aurora,Aurora Bomber,china,unit,Light,Aircraft,Strike aircraft,,"weight taken from its ground armor name, unit type stays Aircraft; draft note: MiG can also hit aircraft",guess
+china_battlemastertank,Battlemaster Tank,china,unit,Medium,Vehicle,Tank,,drafted words agree with the rules,likely
+china_blacklotus,Black Lotus,china,unit,Light,Infantry,Hero,,draft note: A hero without a gun; support would fit too,guess
+china_dragontank,Dragon Tank,china,unit,Medium,Vehicle,Tank,,drafted words agree with the rules,likely
+china_ecmtank,ECM Tank,china,unit,Heavy,Vehicle,Economy and support,,drafted words agree with the rules,likely
+china_emperoroverlord,Emperor Overlord,china,unit,Heavy,Vehicle,Tank,,drafted words agree with the rules,likely
+china_gattlingtank,Gattling Tank,china,unit,Medium,Vehicle,Anti-air,,drafted words agree with the rules,likely
+china_hacker,Hacker,china,unit,Light,Infantry,Economy and support,,drafted words agree with the rules,likely
+china_helix,Helix,china,unit,Light,Aircraft,Strike aircraft,,"weight taken from its ground armor name, unit type stays Aircraft; draft note: Also a transport",guess
+china_infernocannon,Inferno Cannon,china,unit,Light,Vehicle,Artillery,,drafted words agree with the rules,likely
+china_kingraptor,King Raptor,china,unit,Light,Aircraft,Fighter,,"F1/F2: no ground-only bomb and damage against air is at least half of ground, stays Fighter; weight taken from its ground armor name, unit type stays Aircraft",likely
+china_listeningoutpost,Listening Outpost,china,unit,Heavy,Vehicle,Light combat vehicle,,draft note: The maintainer's rule: a transport costs what its passengers cost,guess
+china_mig,MiG,china,unit,Light,Aircraft,Strike aircraft,,"weight taken from its ground armor name, unit type stays Aircraft; draft note: MiG can also hit aircraft",guess
+china_minigunner,Minigunner,china,unit,Light,Infantry,Line infantry,,"draft note: Generals rifles reach 3,413 to 4,266. Upstream's scout band starts at 4,500, so by range alone they would be closecombat",guess
+china_mobileconstructionvehicle,Mobile Construction Vehicle (China),china,unit,Light,Vehicle,Economy and support,unit type,unit type was empty; moves by generals_heavywheeled,likely
+china_mobileconstructionvehicle_bot,Mobile Construction Vehicle (China),china,unit,Light,Vehicle,Economy and support,unit type,unit type was empty; moves by generals_heavywheeled,likely
+china_mobileconstructionvehicleboss,Mobile Construction Vehicle (Boss),china,unit,Light,Vehicle,Economy and support,unit type,unit type was empty; moves by generals_heavywheeled,likely
+china_mobileconstructionvehicleboss_bot,Mobile Construction Vehicle (Boss),china,unit,Light,Vehicle,Economy and support,unit type,unit type was empty; moves by generals_heavywheeled,likely
+china_nuclearbattlemaster,Nuclear Battlemaster,china,unit,Medium,Vehicle,Tank,,drafted words agree with the rules,likely
+china_nuclearoverlord,Nuclear Overlord,china,unit,Heavy,Vehicle,Tank,,drafted words agree with the rules,likely
+china_nukecannon,Nuke Cannon,china,unit,Heavy,Vehicle,Artillery,,draft note: Deploys to fire,guess
+china_overlordtank,Overlord Tank,china,unit,Heavy,Vehicle,Tank,,drafted words agree with the rules,likely
+china_redguard,Red Guard,china,unit,Light,Infantry,Line infantry,,"draft note: Generals rifles reach 3,413 to 4,266. Upstream's scout band starts at 4,500, so by range alone they would be closecombat",guess
+china_supplytruck,Supply Truck,china,unit,Light,Vehicle,Economy and support,unit type,unit type was empty; moves by genwheeled,likely
+china_tacticalnukemig,Tactical Nuke MiG,china,unit,Light,Aircraft,Strike aircraft,,"weight taken from its ground armor name, unit type stays Aircraft; draft note: MiG can also hit aircraft",guess
+china_tankhunter,Tank Hunter,china,unit,Light,Infantry,Rocket infantry,,drafted words agree with the rules,sure
+china_troopcrawler,Troop Crawler,china,unit,Medium,Vehicle,Economy and support,,draft note: Unarmed transport that detects stealth,guess
+gla_angrymob,Angry Mob,gla,unit,Light,Infantry,Line infantry,"weight, class group","no armor of its own: a squad spawner of light infantry, not ""Economy and support"" since it fights; draft note: 15 people sold as one unit; price it by its members",guess
+gla_battlebus,Battle Bus,gla,unit,Heavy,Vehicle,Light combat vehicle,class group,"carries units that fire: armed transport comes before Tank in design 3.1, as for the outposts and the assault crawler; draft note: Upstream classes the TKM bus as line breaker although it carries units; the transport law may fit better",guess
+gla_battlebus_e1,Battle Bus (5x Rebel),gla,unit,Heavy,Vehicle,Light combat vehicle,class group,"carries units that fire: armed transport comes before Tank in design 3.1, as for the outposts and the assault crawler; draft note: Upstream classes the TKM bus as line breaker although it carries units; the transport law may fit better",guess
+gla_battlebus_e2,"Battle Bus (2x Rebel, 3x RPG Trooper)",gla,unit,Heavy,Vehicle,Light combat vehicle,class group,"carries units that fire: armed transport comes before Tank in design 3.1, as for the outposts and the assault crawler; draft note: Upstream classes the TKM bus as line breaker although it carries units; the transport law may fit better",guess
+gla_battlebus_toxin,"Battle Bus (2x Toxin Rebel, 3x RPG Trooper)",gla,unit,Heavy,Vehicle,Light combat vehicle,class group,"carries units that fire: armed transport comes before Tank in design 3.1, as for the outposts and the assault crawler; draft note: Upstream classes the TKM bus as line breaker although it carries units; the transport law may fit better",guess
+gla_bombtruck,Bomb Truck,gla,unit,Light,Vehicle,Melee,class group,"suicide unit that explodes on purpose and works at contact (decided): deploy sets ""triggered"", KillsSelf, death explosion",likely
+gla_combatcycle,Combat Cycle,gla,unit,Light,Vehicle,Light combat vehicle,,drafted words agree with the rules,likely
+gla_combatcycle_e3,Combat Cycle (RPG Trooper),gla,unit,Light,Vehicle,Light combat vehicle,,drafted words agree with the rules,likely
+gla_combatcycle_terror,Combat Cycle (Terrorist),gla,unit,Light,Vehicle,Light combat vehicle,,drafted words agree with the rules,likely
+gla_combatcycle_toxin,Combat Cycle (Toxin Rebel),gla,unit,Light,Vehicle,Light combat vehicle,,drafted words agree with the rules,likely
+gla_demolitionmaraudertank,Demolition Marauder Tank,gla,unit,Medium,Vehicle,Tank,,drafted words agree with the rules,likely
+gla_hijacker,Hijacker,gla,unit,Light,Infantry,Economy and support,,drafted words agree with the rules,likely
+gla_jarmenkell,Jarmen Kell,gla,unit,Light,Infantry,Hero,,drafted words agree with the rules,likely
+gla_maraudertank,Marauder Tank,gla,unit,Medium,Vehicle,Tank,,drafted words agree with the rules,likely
+gla_mobileconstructionvehicle,Mobile Construction Vehicle (GLA),gla,unit,Light,Vehicle,Economy and support,unit type,unit type was empty; moves by generals_heavywheeled,likely
+gla_mobileconstructionvehicle_bot,Mobile Construction Vehicle (GLA),gla,unit,Light,Vehicle,Economy and support,unit type,unit type was empty; moves by generals_heavywheeled,likely
+gla_quadcannon,Quad Cannon,gla,unit,Medium,Vehicle,Anti-air,,drafted words agree with the rules,likely
+gla_radarvan,Radar Van,gla,unit,Medium,Vehicle,Economy and support,,drafted words agree with the rules,likely
+gla_rebel,Rebel,gla,unit,Light,Infantry,Line infantry,,"draft note: Generals rifles reach 3,413 to 4,266. Upstream's scout band starts at 4,500, so by range alone they would be closecombat",guess
+gla_rocketbuggy,Rocket Buggy,gla,unit,Light,Vehicle,Artillery,,draft note: Range is close to artillery,guess
+gla_rpgtrooper,RPG Trooper,gla,unit,Light,Infantry,Rocket infantry,,drafted words agree with the rules,sure
+gla_saboteur,Saboteur,gla,unit,Light,Infantry,Economy and support,,drafted words agree with the rules,likely
+gla_scorpiontank,Scorpion Tank,gla,unit,Light,Vehicle,Tank,,drafted words agree with the rules,likely
+gla_scudlauncher,Scud Launcher,gla,unit,Light,Vehicle,Artillery,,drafted words agree with the rules,likely
+gla_scudlauncher_exp,Scud Launcher,gla,unit,Light,Vehicle,Artillery,,drafted words agree with the rules,likely
+gla_scudlauncher_tox,Scud Launcher,gla,unit,Light,Vehicle,Artillery,,drafted words agree with the rules,likely
+gla_technical,Technical,gla,unit,Light,Vehicle,Light combat vehicle,,drafted words agree with the rules,likely
+gla_terrorist,Terrorist,gla,unit,Light,Infantry,Melee,,"draft note: Suicide unit: price the blast, not damage a second",guess
+gla_toxinrebel,Toxin Rebel,gla,unit,Light,Infantry,Melee,,draft note: Upstream derived melee for its flame and chemical infantry; heavy_infantry is the other choice,guess
+gla_toxintractor,Toxin Tractor,gla,unit,Light,Vehicle,Tank,,"draft note: Its damage is poison and puddles, which the damage figure does not show",guess
+gla_worker,Worker,gla,unit,Light,Infantry,Economy and support,unit type,unit type was empty; moves by foot,likely
+usa_ambulance,Ambulance,usa,unit,Light,Vehicle,Economy and support,,drafted words agree with the rules,likely
+usa_aurora,Aurora Bomber,usa,unit,Light,Aircraft,Strike aircraft,,"weight taken from its ground armor name, unit type stays Aircraft; draft note: MiG can also hit aircraft",guess
+usa_auroraalpha,Aurora Alpha,usa,unit,Light,Aircraft,Strike aircraft,,"weight taken from its ground armor name, unit type stays Aircraft; draft note: MiG can also hit aircraft",guess
+usa_avenger,Avenger,usa,unit,Heavy,Vehicle,Anti-air,,draft note: Shoots down missiles and marks targets; its own damage is not the point,guess
+usa_battleship,Battleship,usa,unit,Heavy,Naval,Artillery,,drafted words agree with the rules,likely
+usa_carrier,Aircraft Carrier,usa,unit,Heavy,Naval,Capital,class group,"it fights with launched craft, so not ""Economy and support""; design 3.1 puts very large ships in Capital",guess
+usa_chinook,Chinook,usa,unit,Heavy,Aircraft,Economy and support,unit type,unit type was empty; moves by fakeaircraft; draft note: Also a transport; two jobs in one unit,guess
+usa_colonelburton,Colonel Burton,usa,unit,Light,Infantry,Hero,,drafted words agree with the rules,likely
+usa_colonelburton_bot,Colonel Burton,usa,unit,Light,Infantry,Hero,,drafted words agree with the rules,likely
+usa_comanche,Comanche,usa,unit,Light,Aircraft,Strike aircraft,,"weight taken from its ground armor name, unit type stays Aircraft",likely
+usa_crusadertank,Crusader Tank,usa,unit,Heavy,Vehicle,Tank,,drafted words agree with the rules,likely
+usa_humvee,Humvee,usa,unit,Light,Vehicle,Light combat vehicle,,drafted words agree with the rules,likely
+usa_humvee_bot1,Humvee,usa,unit,Light,Vehicle,Light combat vehicle,,drafted words agree with the rules,likely
+usa_humvee_bot2,Humvee,usa,unit,Light,Vehicle,Light combat vehicle,,drafted words agree with the rules,likely
+usa_kingraptor,King Raptor,usa,unit,Light,Aircraft,Fighter,,"F1/F2: no ground-only bomb and damage against air is at least half of ground, stays Fighter; weight taken from its ground armor name, unit type stays Aircraft",likely
+usa_lasercrusader,Laser Crusader,usa,unit,Heavy,Vehicle,Tank,,drafted words agree with the rules,likely
+usa_microwavetank,Microwave Tank,usa,unit,Heavy,Vehicle,Tank,,draft note: Mostly disables buildings; support would fit too,guess
+usa_missiledefender,Missile Defender,usa,unit,Light,Infantry,Rocket infantry,,drafted words agree with the rules,sure
+usa_mobileconstructionvehicle,Mobile Construction Vehicle (USA),usa,unit,Light,Vehicle,Economy and support,unit type,unit type was empty; moves by generals_heavywheeled,likely
+usa_mobileconstructionvehicle_bot,Mobile Construction Vehicle (USA),usa,unit,Light,Vehicle,Economy and support,unit type,unit type was empty; moves by generals_heavywheeled,likely
+usa_paladintank,Paladin Tank,usa,unit,Heavy,Vehicle,Tank,,drafted words agree with the rules,likely
+usa_pathfinder,Pathfinder,usa,unit,Light,Infantry,Sniper,,drafted words agree with the rules,likely
+usa_ranger,Ranger,usa,unit,Light,Infantry,Line infantry,,"draft note: Generals rifles reach 3,413 to 4,266. Upstream's scout band starts at 4,500, so by range alone they would be closecombat",guess
+usa_raptor,Raptor,usa,unit,Light,Aircraft,Fighter,,"F1/F2: no ground-only bomb and damage against air is at least half of ground, stays Fighter; weight taken from its ground armor name, unit type stays Aircraft",likely
+usa_sentrydrone,Sentry Drone,usa,unit,Light,Vehicle,Light combat vehicle,,draft note: Unarmed until its gun upgrade,guess
+usa_stealthfighter,Stealth Fighter,usa,unit,Light,Aircraft,Strike aircraft,,"weight taken from its ground armor name, unit type stays Aircraft; draft note: MiG can also hit aircraft",guess
+usa_supportstealthfighter,Support Stealth Fighter,usa,unit,Light,Aircraft,Strike aircraft,,"weight taken from its ground armor name, unit type stays Aircraft; draft note: MiG can also hit aircraft",guess
+usa_tomahawk,Tomahawk,usa,unit,Heavy,Vehicle,Artillery,,drafted words agree with the rules,likely
+china_advancednuclearplant,Advanced Nuclear Plant,china,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+china_airfield,Airfield,china,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+china_barracks,China Barracks,china,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+china_bunker,Bunker (Red Guard),china,building,Heavy,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+china_fortifiedbunker,Fortified Bunker (Minigunner),china,building,Heavy,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+china_gattlingcannon,Gattling Cannon,china,building,Heavy,Building,Defence,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+china_internetcenter,Internet Center,china,building,Heavy,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+china_internetcenter_ai,Internet Center (8x Hacker),china,building,Heavy,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+china_nuclearreactor,Nuclear Reactor,china,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+china_nuclearsilo,Nuclear Silo,china,building,Heavy,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+china_propagandacenter,Propaganda Center,china,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+china_speakertower,Speaker Tower,china,building,Heavy,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+china_supplycenter,Supply Center,china,building,Heavy,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+china_weaponsfactory,War Factory,china,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+gla_barracks,GLA Barracks,gla,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+gla_blackmarket,Black Market,gla,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+gla_demotrap,Demo Trap,gla,building,Light,Building,Defence,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+gla_fakeglaarmsdealer,Arms Dealer,gla,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+gla_fakeglabarracks,GLA Barracks,gla,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+gla_fakeglablackmarket,Black Market,gla,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+gla_fakeglacommandcenter,Command Center (GLA),gla,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+gla_fakeglasupplystash,Supply Stash,gla,building,Heavy,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+gla_palace,Palace,gla,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+gla_scudstorm,Scud Storm,gla,building,Heavy,Building,Defence,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+gla_stingersite,Stinger Site,gla,building,Heavy,Building,Defence,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+gla_supplystash,Supply Stash,gla,building,Heavy,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+gla_toxinnetwork,Toxin Network,gla,building,Heavy,Building,Defence,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+gla_tunnelnetwork,Tunnel Network,gla,building,Heavy,Building,Defence,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+gla_weaponsdealer,Arms Dealer,gla,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+usa_airfield,Airfield,usa,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+usa_barracks,USA Barracks,usa,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+usa_coldfusionreactor,Cold Fusion Reactor,usa,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+usa_emppatriot,EMP Patriot,usa,building,Heavy,Building,Defence,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+usa_firebase,Firebase,usa,building,Heavy,Building,Defence,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+usa_firebase_e1,Firebase (4x Ranger),usa,building,Heavy,Building,Defence,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+usa_firebase_e3,"Firebase (3x Ranger, 1x Missile Defender)",usa,building,Heavy,Building,Defence,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+usa_lazrpatriotdefensesystem,Patriot Battery,usa,building,Heavy,Building,Defence,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+usa_particlecannon,Particle Cannon,usa,building,Heavy,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+usa_patriotdefensesystem,Patriot Missile System,usa,building,Heavy,Building,Defence,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+usa_strategycenter,Strategy Center,usa,building,Light,Building,Defence,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+usa_supplycenter,Supply Center,usa,building,Heavy,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+usa_supplydropzone,Supply Drop Zone,usa,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
+usa_warfactory,War Factory,usa,building,Light,Building,Structure,,"building: kept as drafted; armed ones are Defence, unarmed Structure",likely
