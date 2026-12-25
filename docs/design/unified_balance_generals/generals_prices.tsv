@@ -1,0 +1,137 @@
+unit	name	side	kind	old price	old health	offence	staying	range	speed	share	price before rounding	final price	final health	damage factor	reason
+china_gattlingtank	Gattling Tank	china	ground unit	800	36000	7.83702	10312.2	5	2.109	1	340	530	55000	1.518	price moves at most 1.5 times; the rest went into health and damage
+china_infernocannon	Inferno Cannon	china	ground unit	900	14400	10.4066	4046.29	9.999	1.465	1	268	600	41000	2.813	price moves at most 1.5 times; the rest went into health and damage
+china_nukecannon	Nuke Cannon	china	ground unit	1600	28800	420.619	10463.9	11.67	1.074	1	2789	2400	26000	0.917	price moves at most 1.5 times; the rest went into health and damage
+china_minigunner	Minigunner	china	ground unit	350	14400	1.97013	1919.82	4.166	1.23	1	80	230	35000	2.399	price moves at most 1.5 times; the rest went into health and damage
+china_redguard	Red Guard	china	ground unit	300	14400	7.24613	1919.82	3.333	1.23	1	153	200	18000	1.254	price moves at most 1.5 times; the rest went into health and damage
+china_tankhunter	Tank Hunter	china	ground unit	300	12000	39.8612	1766.48	5.833	1.099	1	360	360	11000	0.948	
+china_battlemastertank	Battlemaster Tank	china	ground unit	800	48000	21.7885	13322.1	5	1.152	1	669	670	50000	1.035	
+china_dragontank	Dragon Tank	china	ground unit	800	33600	101.865	10201.8	2.5	1.387	1	1247	1200	31000	0.915	price moves at most 1.5 times; the rest went into health and damage
+china_emperoroverlord	Emperor Overlord	china	ground unit	2000	132000	41.2781	29527.8	5.833	1.074	1	1351	1350	135000	1.023	
+china_nuclearbattlemaster	Nuclear Battlemaster	china	ground unit	800	48000	21.7885	13322.1	5	1.152	1	669	670	50000	1.035	
+china_nuclearoverlord	Nuclear Overlord	china	ground unit	2000	132000	41.2781	29527.8	5.833	1.074	1	1351	1350	135000	1.023	
+china_overlordtank	Overlord Tank	china	ground unit	2000	132000	41.2781	29375.6	5.833	1.074	1	1348	1350	136000	1.028	
+gla_quadcannon	Quad Cannon	gla	ground unit	700	36000	32.8811	10312.2	5	2.148	1	705	700	36000	1.011	
+gla_rocketbuggy	Rocket Buggy	gla	ground unit	900	14400	16.5287	4046.29	10.17	3.418	1	322	600	31000	2.17	price moves at most 1.5 times; the rest went into health and damage
+gla_jarmenkell	Jarmen Kell	gla	ground unit	1500	24000	185.969	2800.02	7.499	1.56	0.5312	699	1500	24000	1	hero or commando: his ruling is to keep them for now
+gla_combatcycle	Combat Cycle	gla	ground unit	400	12000	2.84833	3470.13	3.333	4.16	1	116	270	25000	2.054	price moves at most 1.5 times; the rest went into health and damage
+gla_combatcycle_e3	Combat Cycle (RPG Trooper)	gla	ground unit	500	12000	2.84833	3470.13	3.333	4.16	1	116	330	29000	2.444	price moves at most 1.5 times; the rest went into health and damage
+gla_combatcycle_terror	Combat Cycle (Terrorist)	gla	ground unit	500	12000	2.84833	3470.13	3.333	4.16	1	116	330	29000	2.444	price moves at most 1.5 times; the rest went into health and damage
+gla_combatcycle_toxin	Combat Cycle (Toxin Rebel)	gla	ground unit	550	12000	2.84833	3470.13	3.333	5.566	1	114	370	33000	2.78	price moves at most 1.5 times; the rest went into health and damage
+gla_technical	Technical	gla	ground unit	500	18000	14.4206	4804.51	5	2.93	1	320	330	19000	1.048	price moves at most 1.5 times; the rest went into health and damage
+gla_rebel	Rebel	gla	ground unit	150	14400	3.08645	1899.1	3.333	1.23	1	99	100	14000	0.963	
+gla_toxinrebel	Toxin Rebel	gla	ground unit	200	14400	13.6006	1875.01	3.333	1.23	0.984	207	210	13000	0.935	
+gla_rpgtrooper	RPG Trooper	gla	ground unit	300	12000	53.2811	1766.48	5.833	1.099	1	417	420	12000	0.963	
+gla_demolitionmaraudertank	Demolition Marauder Tank	gla	ground unit	1600	60000	15.3286	15195	5.666	1.562	1	586	1070	136000	2.273	price moves at most 1.5 times; the rest went into health and damage
+gla_maraudertank	Marauder Tank	gla	ground unit	800	60000	15.3286	15329.8	5.666	1.934	1	581	580	63000	1.045	
+gla_scorpiontank	Scorpion Tank	gla	ground unit	600	44400	8.00607	9510.99	5	1.855	1	334	400	56000	1.262	price moves at most 1.5 times; the rest went into health and damage
+gla_toxintractor	Toxin Tractor	gla	ground unit	600	28800	3.41607	7030.88	3	1.855	0.984	184	400	71000	2.474	price moves at most 1.5 times; the rest went into health and damage
+usa_tomahawk	Tomahawk	usa	ground unit	1200	21600	31.6731	8717.85	11.67	1.387	1	678	800	30000	1.409	price moves at most 1.5 times; the rest went into health and damage
+usa_colonelburton	Colonel Burton	usa	ground unit	1500	24000	74.052	2669.32	4.166	1.56	1	577	1500	24000	1	hero or commando: his ruling is to keep them for now
+usa_colonelburton_bot	Colonel Burton	usa	ground unit	1500	24000	73.7023	2669.32	4.166	1.56	1	575	1500	24000	1	hero or commando: his ruling is to keep them for now
+usa_humvee	Humvee	usa	ground unit	700	28800	15.4494	6763.97	5	2.539	1	391	470	35000	1.2	price moves at most 1.5 times; the rest went into health and damage
+usa_ranger	Ranger	usa	ground unit	225	21600	3.08645	2504.03	3.333	1.23	1	112	150	26000	1.187	price moves at most 1.5 times; the rest went into health and damage
+usa_missiledefender	Missile Defender	usa	ground unit	300	12000	190.871	1766.48	7.99	1.099	1	807	450	6000	0.515	price moves at most 1.5 times; the rest went into health and damage
+usa_pathfinder	Pathfinder	usa	ground unit	600	14400	47.3377	1978.03	10	1.23	0.5351	306	400	20000	1.384	price moves at most 1.5 times; the rest went into health and damage
+usa_crusadertank	Crusader Tank	usa	ground unit	900	57600	21.7885	17819.2	5	1.66	1	748	750	60000	1.035	
+usa_lasercrusader	Laser Crusader	usa	ground unit	900	57600	24.5229	17819.2	5	1.66	1	795	800	58000	1.001	
+usa_microwavetank	Microwave Tank	usa	ground unit	800	57600	543.78	17819.2	3.333	1.387	0.5312	2777	1200	28000	0.49	price moves at most 1.5 times; the rest went into health and damage
+usa_paladintank	Paladin Tank	usa	ground unit	1100	60000	48.4163	18275.9	5	1.172	1	1160	1160	59000	0.987	
+china_gattlingcannon	Gattling Cannon	china	defense (group formula)	1200	120000						477	800	210000	1.751	price moves at most 1.5 times; the rest went into health and damage
+gla_demotrap	Demo Trap	gla	defense (group formula)	400								400	12000	1	not in the group fight: unarmed, or its weapons have no table entry, or it cannot reach its opponent
+gla_scudstorm	Scud Storm	gla	defense (group formula)	5000	480000						10587	5000	480000	1	price moves at most 1.5 times; the rest went into health and damage
+gla_stingersite	Stinger Site	gla	defense (group formula)	900								900	120000	1	not in the group fight: unarmed, or its weapons have no table entry, or it cannot reach its opponent
+gla_toxinnetwork	Toxin Network	gla	defense (group formula)	800	120000						501	530	128000	1.063	
+gla_tunnelnetwork	Tunnel Network	gla	defense (group formula)	800	120000						536	540	121000	1.008	
+usa_emppatriot	EMP Patriot	usa	defense (group formula)	900	120000						1752	1350	91000	0.755	price moves at most 1.5 times; the rest went into health and damage
+usa_firebase	Firebase	usa	defense (group formula)	1000	120000						635	670	127000	1.059	
+usa_firebase_e1	Firebase (4x Ranger)	usa	defense (group formula)	1300	120000						635	870	127000	1.059	health and damage of the Fire Base it is a copy of; the price keeps today's proportion for the soldiers inside
+usa_firebase_e3	Firebase (3x Ranger, 1x Missile Defender)	usa	defense (group formula)	1600	120000						635	1070	127000	1.059	health and damage of the Fire Base it is a copy of; the price keeps today's proportion for the soldiers inside
+usa_lazrpatriotdefensesystem	Patriot Battery	usa	defense (group formula)	1000	120000						1318	1320	120000	1.001	
+usa_patriotdefensesystem	Patriot Missile System	usa	defense (group formula)	1000	120000						1771	1500	100000	0.836	price moves at most 1.5 times; the rest went into health and damage
+usa_strategycenter	Strategy Center	usa	defense (group formula)	2500								2500	180000	1	not in the group fight: unarmed, or its weapons have no table entry, or it cannot reach its opponent
+china_aurora	Aurora Bomber	china	aircraft (group formula)	2500	9600						39915	2500	9600	1	outlier: health and damage would change more than twice; his rule is to stop and ask
+china_helix	Helix	china	aircraft (group formula)	1500	36000						770	1000	47000	1.312	price moves at most 1.5 times; the rest went into health and damage
+china_kingraptor	King Raptor	china	aircraft (group formula)	950	19200						2730	1420	10000	0.528	price moves at most 1.5 times; the rest went into health and damage
+china_mig	MiG	china	aircraft (group formula)	1200	19200						1170	1170	19000	1	
+china_tacticalnukemig	Tactical Nuke MiG	china	aircraft (group formula)	1000	16000						520	670	21000	1.302	price moves at most 1.5 times; the rest went into health and damage
+usa_aurora	Aurora Bomber	usa	aircraft (group formula)	2500	9600						39915	2500	9600	1	outlier: health and damage would change more than twice; his rule is to stop and ask
+usa_auroraalpha	Aurora Alpha	usa	aircraft (group formula)	2500	9600						39915	2500	9600	1	outlier: health and damage would change more than twice; his rule is to stop and ask
+usa_comanche	Comanche	usa	aircraft (group formula)	1500	26400						510	1500	26400	1	outlier: health and damage would change more than twice; his rule is to stop and ask
+usa_kingraptor	King Raptor	usa	aircraft (group formula)	1100	19200						2730	1650	12000	0.611	price moves at most 1.5 times; the rest went into health and damage
+usa_raptor	Raptor	usa	aircraft (group formula)	1400	19200						2137	2100	19000	0.983	
+usa_stealthfighter	Stealth Fighter	usa	aircraft (group formula)	1600	14400						6476	1600	14400	1	outlier: health and damage would change more than twice; his rule is to stop and ask
+usa_supportstealthfighter	Support Stealth Fighter	usa	aircraft (group formula)	1600	14400						6482	1600	14400	1	outlier: health and damage would change more than twice; his rule is to stop and ask
+china_airfield	Airfield	china	building (production: aircraft)	1000	180000						2813	1500	180000	1	priced by what it produces or earns; uses 20 power (not priced)
+china_barracks	China Barracks	china	building (production: infantry)	500	120000						877	750	120000	1	priced by what it produces or earns; uses 20 power (not priced)
+china_weaponsfactory	War Factory	china	building (production: vehicle)	2000	240000						2668	2670	240000	1	priced by what it produces or earns; uses 40 power (not priced)
+gla_barracks	GLA Barracks	gla	building (production: infantry)	500	120000						1252	750	120000	1	priced by what it produces or earns; 
+gla_weaponsdealer	Arms Dealer	gla	building (production: vehicle)	2000	240000						3888	3000	240000	1	priced by what it produces or earns; 
+usa_airfield	Airfield	usa	building (production: aircraft)	1000	180000						2624	1500	180000	1	priced by what it produces or earns; uses 20 power (not priced)
+usa_barracks	USA Barracks	usa	building (production: infantry)	600	120000						1502	900	120000	1	priced by what it produces or earns; uses 20 power (not priced)
+usa_warfactory	War Factory	usa	building (production: vehicle)	2000	240000						2668	2670	240000	1	priced by what it produces or earns; uses 40 power (not priced)
+china_advancednuclearplant	Advanced Nuclear Plant	china	building (power)	900	180000						1667	1350	180000	1	priced by what it produces or earns; gives 500 power
+china_nuclearreactor	Nuclear Reactor	china	building (power)	1000	180000						1000	1000	180000	1	priced by what it produces or earns; gives 300 power
+china_supplycenter	Supply Center	china	building (refinery)	1500	240000						700	1000	240000	1	priced by what it produces or earns; harvesters that come with it earn 539 a minute; uses 30 power (not priced)
+gla_blackmarket	Black Market	gla	building (money)	2500	120000						2500	2500	120000	1	priced by what it produces or earns; pays 1,500 a minute
+gla_supplystash	Supply Stash	gla	building (refinery)	1500	240000						155	1000	240000	1	priced by what it produces or earns; harvesters that come with it earn 119 a minute
+usa_coldfusionreactor	Cold Fusion Reactor	usa	building (power)	800	96000						417	530	96000	1	priced by what it produces or earns; gives 125 power
+usa_supplycenter	Supply Center	usa	building (refinery)	2000	240000						1945	1940	240000	1	priced by what it produces or earns; harvesters that come with it earn 1,496 a minute; uses 30 power (not priced)
+usa_supplydropzone	Supply Drop Zone	usa	building (money)	2500	120000						2500	2500	120000	1	priced by what it produces or earns; pays 1,500 a minute; uses 100 power (not priced)
+china_mobileconstructionvehicle	Mobile Construction Vehicle (China)	china	building (construction (MCV))	3000	25000							3000	25000	1	priced by what it produces or earns; the yardstick for the base function: kept (the cheapest one prices that function)
+china_mobileconstructionvehicle_bot	Mobile Construction Vehicle (China)	china	building (construction (MCV))	3000	25000							3000	25000	1	priced by what it produces or earns; the yardstick for the base function: kept (the cheapest one prices that function)
+china_mobileconstructionvehicleboss	Mobile Construction Vehicle (Boss)	china	building (construction (MCV))	3000	25000							3000	25000	1	priced by what it produces or earns; the yardstick for the base function: kept (the cheapest one prices that function)
+china_mobileconstructionvehicleboss_bot	Mobile Construction Vehicle (Boss)	china	building (construction (MCV))	3000	25000							3000	25000	1	priced by what it produces or earns; the yardstick for the base function: kept (the cheapest one prices that function)
+china_supplytruck	Supply Truck	china	building (harvester)	600	36000						256	400	36000	1	priced by what it produces or earns; earns 539 a minute, 36,000 health
+gla_mobileconstructionvehicle	Mobile Construction Vehicle (GLA)	gla	building (construction (MCV))	3000	25000							3000	25000	1	priced by what it produces or earns; the yardstick for the base function: kept (the cheapest one prices that function)
+gla_mobileconstructionvehicle_bot	Mobile Construction Vehicle (GLA)	gla	building (construction (MCV))	3000	25000							3000	25000	1	priced by what it produces or earns; the yardstick for the base function: kept (the cheapest one prices that function)
+gla_worker	Worker	gla	building (harvester)	200	12000						57	130	12000	1	priced by what it produces or earns; earns 119 a minute, 12,000 health
+usa_chinook	Chinook	usa	building (harvester)	1200	36000						711	800	36000	1	priced by what it produces or earns; earns 1,496 a minute, 36,000 health
+usa_mobileconstructionvehicle	Mobile Construction Vehicle (USA)	usa	building (construction (MCV))	3000	25000							3000	25000	1	priced by what it produces or earns; the yardstick for the base function: kept (the cheapest one prices that function)
+usa_mobileconstructionvehicle_bot	Mobile Construction Vehicle (USA)	usa	building (construction (MCV))	3000	25000							3000	25000	1	priced by what it produces or earns; the yardstick for the base function: kept (the cheapest one prices that function)
+china_avenger		china	copy	2000	60000							2000	60000	1	copy of usa_avenger; differs today on purpose (2000 / 60000 against 2000 / 36000), keeps that proportion; the original does not change
+china_battleship		china	copy	4000	120000							4000	120000	1	copy of usa_battleship; the original does not change
+china_bunker_e1		china	copy	800	120000							800	120000	1	copy of china_bunker; differs today on purpose (800 / 120000 against 600 / 120000), keeps that proportion; the original does not change
+china_bunker_e2		china	copy	800	120000							800	120000	1	copy of china_bunker; differs today on purpose (800 / 120000 against 600 / 120000), keeps that proportion; the original does not change
+china_bunker_e3		china	copy	800	120000							800	120000	1	copy of china_bunker; differs today on purpose (800 / 120000 against 600 / 120000), keeps that proportion; the original does not change
+china_coldfusionreactor		china	copy	800	96000							530	96000	1	copy of usa_coldfusionreactor
+china_colonelburton		china	copy	1500	24000							1500	24000	1	copy of usa_colonelburton; the original does not change
+china_combatcycle		china	copy	400	12000							270	25000	2.054	copy of gla_combatcycle
+china_fortifiedbunker_e2		china	copy	700	120000							700	120000	1	copy of china_fortifiedbunker; the original does not change
+china_jarmenkell		china	copy	1500	24000							1500	24000	1	copy of gla_jarmenkell; the original does not change
+china_leangairfield		china	copy	1000	180000							1500	180000	1	copy of china_airfield
+china_leangangrymob		china	copy	2000	100							2000	100	1	copy of gla_angrymob; the original does not change
+china_leangbarracks		china	copy	500	120000							750	120000	1	copy of china_barracks
+china_leangblacklotus		china	copy	1500	24000							1500	24000	1	copy of china_blacklotus; the original does not change
+china_leangbunker		china	copy	600	120000							600	120000	1	copy of china_bunker; the original does not change
+china_leangcombatcycleterror		china	copy	500	12000							330	29000	2.444	copy of gla_combatcycle_terror; damage factor 1 becomes 2.444
+china_leangdragontank		china	copy	800	33600							1200	31000	0.915	copy of china_dragontank; damage factor 1 becomes 0.915
+china_leanggattlingcannon		china	copy	1200	120000							800	210000	1.751	copy of china_gattlingcannon; damage factor 1 becomes 1.751
+china_leanggattlingtank		china	copy	800	36000							530	55000	1.518	copy of china_gattlingtank; damage factor 1 becomes 1.518
+china_leanghacker		china	copy	625	12000							625	12000	1	copy of china_hacker; the original does not change
+china_leanghelix		china	copy	1500	36000							1000	47000	1.312	copy of china_helix; damage factor 1 becomes 1.312
+china_leangmig		china	copy	1200	19200							1170	19000	1	copy of china_mig
+china_leangnuclearsilo		china	copy	5000	480000							5000	480000	1	copy of china_nuclearsilo; the original does not change
+china_leangoverlordtank		china	copy	2000	132000							1350	136000	1.028	copy of china_overlordtank; damage factor 1 becomes 1.028
+china_leangpatriot		china	copy	1000	120000							1500	100000	0.836	copy of usa_patriotdefensesystem; damage factor 1 becomes 0.836
+china_leangranger		china	copy	225	21600							150	26000	1.187	copy of usa_ranger; damage factor 1 becomes 1.187
+china_leangraptor		china	copy	1400	19200							2100	19000	0.983	copy of usa_raptor; damage factor 1 becomes 0.983
+china_leangsentrydrone		china	copy	800	36000							800	36000	1	copy of usa_sentrydrone; the original does not change
+china_leangspeakertower		china	copy	500	36000							500	36000	1	copy of china_speakertower; the original does not change
+china_leangsupplycenter		china	copy	1500	240000							1000	240000	1	copy of china_supplycenter
+china_leangsupplytruck		china	copy	600	36000							400	36000	1	copy of china_supplytruck
+china_leangtankhunter		china	copy	300	12000							360	11000	0.948	copy of china_tankhunter; damage factor 1 becomes 0.948
+china_leangtunnelnetwork		china	copy	800	120000							540	121000	1.008	copy of gla_tunnelnetwork; damage factor 1 becomes 1.008
+china_leangweaponsfactory		china	copy	2000	240000							2670	240000	1	copy of china_weaponsfactory
+china_paladintank		china	copy	1100	60000							1160	59000	0.987	copy of usa_paladintank; damage factor 1 becomes 0.987
+china_particlecannon		china	copy	5000	480000							5000	480000	1	copy of usa_particlecannon; the original does not change
+china_pathfinder		china	copy	600	14400							400	20000	1.384	copy of usa_pathfinder; damage factor 1 becomes 1.384
+china_ranger		china	copy	225	21600							150	26000	1.187	copy of usa_ranger
+china_rocketbuggy		china	copy	900	14400							600	31000	2.17	copy of gla_rocketbuggy; damage factor 1 becomes 2.17
+china_scudstorm		china	copy	5000	480000							5000	480000	1	copy of gla_scudstorm; the original does not change
+china_tomahawk		china	copy	1200	21600							800	30000	1.409	copy of usa_tomahawk; damage factor 1 becomes 1.409
+china_tunnelnetwork		china	copy	800	120000							540	121000	1.008	copy of gla_tunnelnetwork
+gla_sneakattacktunnel		gla	copy	800	120000							540	121000	1	copy of gla_tunnelnetwork; has weapons of its own
+gla_sneakattacktunnelstart		gla	copy	800	120000							800	120000	1	copy of gla_sneakattacktunnel; the original does not change
+usa_humvee_bot1		usa	copy	700	28800							470	35000	1.2	copy of usa_humvee; damage factor 1 becomes 1.2
+usa_humvee_bot2		usa	copy	700	28800							470	35000	1.2	copy of usa_humvee; damage factor 1 becomes 1.2

@@ -1,3 +1,4 @@
 # Included by one line of mod.yaml that stands behind the content packs and the Rules block, so that these rules load after both.
 Rules:
 	cameo|rules/unified_balance.yaml
+	ContentPacks|Generals/yaml/unified_balance.yaml

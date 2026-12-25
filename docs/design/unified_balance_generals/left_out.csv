@@ -1,0 +1,36 @@
+actor or weapon,why
+a77base_patriotdefensesystem,"switched off (~disabled), not a copy of another unit, nothing spawns it"
+china_cinder_comingsoon,"placeholder, cannot be built (prerequisite ~china_side, ~china_branch_nuke, generals_comingsoon)"
+china_ironjaw_comingsoon,"placeholder, cannot be built (prerequisite ~china_side, ~china_branch_armor, generals_comingsoon)"
+china_redbanner_comingsoon,"placeholder, cannot be built (prerequisite ~china_side, ~china_branch_infantry, generals_comingsoon)"
+gen_field_chem_poisonfieldgammalarge,a poison or radiation field nothing places (the weapons make their own clouds)
+gen_field_chem_poisonfieldgammamedium,a poison or radiation field nothing places (the weapons make their own clouds)
+gen_field_chem_poisonfieldgammasmall,a poison or radiation field nothing places (the weapons make their own clouds)
+gen_field_gc_chem_poisonfieldgammalarge,a poison or radiation field nothing places (the weapons make their own clouds)
+gen_field_gc_chem_poisonfieldgammamedium,a poison or radiation field nothing places (the weapons make their own clouds)
+gen_field_gc_chem_poisonfieldgammasmall,a poison or radiation field nothing places (the weapons make their own clouds)
+gen_field_nuke_radiationfieldsmall,a poison or radiation field nothing places (the weapons make their own clouds)
+gen_field_nukeradiationfieldweapon,a poison or radiation field nothing places (the weapons make their own clouds)
+gen_field_poisonfieldanthraxbomb,a poison or radiation field nothing places (the weapons make their own clouds)
+gen_field_poisonfieldanthraxgammabomb,a poison or radiation field nothing places (the weapons make their own clouds)
+gen_field_poisonfieldlarge,a poison or radiation field nothing places (the weapons make their own clouds)
+gen_field_poisonfieldmedium,a poison or radiation field nothing places (the weapons make their own clouds)
+gen_field_poisonfieldsmall,a poison or radiation field nothing places (the weapons make their own clouds)
+gen_field_poisonfieldupgradedlarge,a poison or radiation field nothing places (the weapons make their own clouds)
+gen_field_poisonfieldupgradedmedium,a poison or radiation field nothing places (the weapons make their own clouds)
+gen_field_poisonfieldupgradedsmall,a poison or radiation field nothing places (the weapons make their own clouds)
+gen_field_radiationfieldlarge,a poison or radiation field nothing places (the weapons make their own clouds)
+gla_crate,nothing spawns it
+gla_hole2x2,"base entry only inherited by the named holes, never placed"
+gla_hole2x2defense,"base entry only inherited by the named holes, never placed"
+gla_hole3x3,"base entry only inherited by the named holes, never placed"
+gla_hole4x3,"base entry only inherited by the named holes, never placed"
+gla_miasma_comingsoon,"placeholder, cannot be built (prerequisite ~gla_side, ~gla_branch_toxin, generals_comingsoon)"
+gla_mirage_comingsoon,"placeholder, cannot be built (prerequisite ~gla_side, ~gla_branch_stealth, generals_comingsoon)"
+gla_tinker_comingsoon,"placeholder, cannot be built (prerequisite ~gla_side, ~gla_branch_demo, generals_comingsoon)"
+usa_halo_comingsoon,"placeholder, cannot be built (prerequisite ~usa_side, ~usa_branch_air, generals_comingsoon)"
+usa_lodestar_comingsoon,"placeholder, cannot be built (prerequisite ~usa_side, ~usa_branch_spec, generals_comingsoon)"
+usa_missile,nothing spawns it
+usa_rainmaker_comingsoon,"placeholder, cannot be built (prerequisite ~usa_side, ~usa_branch_army, generals_comingsoon)"
+"china_emp_bomb (Economy and support, usa_cargoplane_emp)",hurts nothing in the reference targets
+"usaambulanceclean (Economy and support, usa_ambulance)",hurts nothing in the reference targets

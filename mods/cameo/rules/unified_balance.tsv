@@ -4569,4 +4569,750 @@ P	BLAST
 P	HAZMAT
 P	REFLECTOR
 P	ARMOR
+U	china_advancednuclearplant	Light	Building	Structure	20	Structure	1000000
+U	china_airfield	Light	Building	Structure	20	Structure	1000000
+U	china_assaulttroopcrawler	Medium	Vehicle	Light combat vehicle	30	Light combat vehicle	1000000
+U	china_attackoutpost	Heavy	Vehicle	Light combat vehicle	40	Light combat vehicle	1000000
+U	china_aurora	Light	Aircraft	Strike aircraft	20	Strike aircraft	1000000
+U	china_avenger	Heavy	Vehicle	Anti-air	40	Anti-air	1000000
+U	china_barracks	Light	Building	Structure	20	Structure	1000000
+U	china_battlemastertank	Medium	Vehicle	Tank	30	Tank	1035000
+U	china_battlemastertank_husk	Medium	Vehicle	Tank	30	Tank	1035000
+U	china_battleship	Heavy	Naval	Artillery	40	Artillery	1000000
+U	china_blacklotus	Light	Infantry	Hero	20	Hero	1000000
+U	china_bunker	Heavy	Building	Structure	40	Structure	1000000
+U	china_bunker_e1	Heavy	Building	Structure	40	Structure	1000000
+U	china_bunker_e2	Heavy	Building	Structure	40	Structure	1000000
+U	china_bunker_e3	Heavy	Building	Structure	40	Structure	1000000
+U	china_coldfusionreactor	Light	Building	Structure	20	Structure	1000000
+U	china_colonelburton	Light	Infantry	Hero	20	Hero	1000000
+U	china_commandcenter	Light	Vehicle	Economy and support	20	Economy and support	1000000
+U	china_commandcenterleang	Light	Vehicle	Economy and support	20	Economy and support	1000000
+U	china_dragontank	Medium	Vehicle	Tank	30	Tank	915000
+U	china_dragontank_husk	Medium	Vehicle	Tank	30	Tank	915000
+U	china_ecmtank	Heavy	Vehicle	Economy and support	40	Economy and support	1000000
+U	china_ecmtank_husk	Heavy	Vehicle	Economy and support	40	Economy and support	1000000
+U	china_emperoroverlord	Heavy	Vehicle	Tank	40	Tank	1023000
+U	china_fortifiedbunker	Heavy	Building	Structure	40	Structure	1000000
+U	china_fortifiedbunker_e2	Heavy	Building	Structure	40	Structure	1000000
+U	china_gattlingcannon	Heavy	Building	Defence	40	Defence	1751000
+U	china_gattlingtank	Medium	Vehicle	Anti-air	30	Anti-air	1518000
+U	china_gattlingtank_husk	Medium	Vehicle	Anti-air	30	Anti-air	1518000
+U	china_hacker	Light	Infantry	Economy and support	20	Economy and support	1000000
+U	china_helix	Light	Aircraft	Strike aircraft	20	Strike aircraft	1312000
+U	china_helix_husk	Light	Aircraft	Strike aircraft	20	Strike aircraft	1312000
+U	china_infernocannon	Light	Vehicle	Artillery	20	Artillery	2813000
+U	china_infernocannon_husk	Light	Vehicle	Artillery	20	Artillery	2813000
+U	china_internetcenter	Heavy	Building	Structure	40	Structure	1000000
+U	china_internetcenter_ai	Heavy	Building	Structure	40	Structure	1000000
+U	china_jarmenkell	Light	Infantry	Hero	20	Hero	1000000
+U	china_jetcarpetbomber	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	china_jetcarpetbomber_husk	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	china_kingraptor	Light	Aircraft	Fighter	20	Fighter	528000
+U	china_leangairfield	Light	Building	Structure	20	Structure	1000000
+U	china_leangangrymob	Light	Infantry	Line infantry	20	Line infantry	1000000
+U	china_leangbarracks	Light	Building	Structure	20	Structure	1000000
+U	china_leangblacklotus	Light	Infantry	Hero	20	Hero	1000000
+U	china_leangbunker	Heavy	Building	Structure	40	Structure	1000000
+U	china_leanghacker	Light	Infantry	Economy and support	20	Economy and support	1000000
+U	china_leangmig	Light	Aircraft	Strike aircraft	20	Strike aircraft	1000000
+U	china_leangnuclearsilo	Heavy	Building	Structure	40	Structure	1000000
+U	china_leangsentrydrone	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1000000
+U	china_leangspeakertower	Heavy	Building	Structure	40	Structure	1000000
+U	china_leangsupplycenter	Heavy	Building	Structure	40	Structure	1000000
+U	china_leangsupplytruck	Light	Vehicle	Economy and support	20	Economy and support	1000000
+U	china_leangweaponsfactory	Light	Building	Structure	20	Structure	1000000
+U	china_listeningoutpost	Heavy	Vehicle	Light combat vehicle	40	Light combat vehicle	1000000
+U	china_listeningoutpost_husk	Heavy	Vehicle	Light combat vehicle	40	Light combat vehicle	1000000
+U	china_mig	Light	Aircraft	Strike aircraft	20	Strike aircraft	1000000
+U	china_mig_husk	Light	Aircraft	Strike aircraft	20	Strike aircraft	1000000
+U	china_mine	Scout	Vehicle	Economy and support	10	Economy and support	1000000
+U	china_mine_minefield	Scout	Vehicle	Structure	10	Structure	1000000
+U	china_minigunner	Light	Infantry	Line infantry	20	Line infantry	2399000
+U	china_mobileconstructionvehicle	Light	Vehicle	Economy and support	20	Economy and support	1000000
+U	china_mobileconstructionvehicle_bot	Light	Vehicle	Economy and support	20	Economy and support	1000000
+U	china_mobileconstructionvehicleboss	Light	Vehicle	Economy and support	20	Economy and support	1000000
+U	china_mobileconstructionvehicleboss_bot	Light	Vehicle	Economy and support	20	Economy and support	1000000
+U	china_nuclearbattlemaster	Medium	Vehicle	Tank	30	Tank	1035000
+U	china_nuclearoverlord	Heavy	Vehicle	Tank	40	Tank	1023000
+U	china_nuclearreactor	Light	Building	Structure	20	Structure	1000000
+U	china_nuclearsilo	Heavy	Building	Structure	40	Structure	1000000
+U	china_nukecannon	Heavy	Vehicle	Artillery	40	Artillery	917000
+U	china_nukecannon_husk	Heavy	Vehicle	Artillery	40	Artillery	917000
+U	china_overlordtank	Heavy	Vehicle	Tank	40	Tank	1028000
+U	china_overlordtank_husk	Heavy	Vehicle	Tank	40	Tank	1023000
+U	china_particlecannon	Heavy	Building	Structure	40	Structure	1000000
+U	china_propagandacenter	Light	Building	Structure	20	Structure	1000000
+U	china_redguard	Light	Infantry	Line infantry	20	Line infantry	1254000
+U	china_scudstorm	Heavy	Building	Defence	40	Defence	1000000
+U	china_speakertower	Heavy	Building	Structure	40	Structure	1000000
+U	china_supplycenter	Heavy	Building	Structure	40	Structure	1000000
+U	china_supplytruck	Light	Vehicle	Economy and support	20	Economy and support	1000000
+U	china_supplytruck_husk	Light	Vehicle	Economy and support	20	Economy and support	1000000
+U	china_tacticalnukemig	Light	Aircraft	Strike aircraft	20	Strike aircraft	1302000
+U	china_tankhunter	Light	Infantry	Rocket infantry	20	Rocket infantry	948000
+U	china_troopcrawler	Medium	Vehicle	Economy and support	30	Economy and support	1000000
+U	china_troopcrawler_husk	Medium	Vehicle	Light combat vehicle	30	Light combat vehicle	1000000
+U	china_weaponsfactory	Light	Building	Structure	20	Structure	1000000
+U	gen_field_radiationfieldmedium	Scout	Vehicle	Structure	10	Structure	1000000
+U	gen_field_radiationfieldsmall	Scout	Vehicle	Tank	10	Tank	1035000
+U	generals_flaminginfantry	Scout	Vehicle	Hero	10	Hero	1000000
+U	gla_angrymob	Light	Infantry	Line infantry	20	Line infantry	1000000
+U	gla_angrymobgunman_slave	Scout	Vehicle	Line infantry	10	Line infantry	1000000
+U	gla_angrymobmolotov_slave	Scout	Vehicle	Line infantry	10	Line infantry	1000000
+U	gla_angrymobveteran_slave	Scout	Vehicle	Line infantry	10	Line infantry	1000000
+U	gla_barracks	Light	Building	Structure	20	Structure	1000000
+U	gla_barracks_hole	Scout	Vehicle	Structure	10	Structure	1000000
+U	gla_battlebus	Heavy	Vehicle	Light combat vehicle	40	Light combat vehicle	1000000
+U	gla_battlebus_e1	Heavy	Vehicle	Light combat vehicle	40	Light combat vehicle	1000000
+U	gla_battlebus_e2	Heavy	Vehicle	Light combat vehicle	40	Light combat vehicle	1000000
+U	gla_battlebus_husk	Heavy	Vehicle	Light combat vehicle	40	Light combat vehicle	1000000
+U	gla_battlebus_toxin	Heavy	Vehicle	Light combat vehicle	40	Light combat vehicle	1000000
+U	gla_blackmarket	Light	Building	Structure	20	Structure	1000000
+U	gla_blackmarket_hole	Scout	Vehicle	Structure	10	Structure	1000000
+U	gla_bombtruck	Light	Vehicle	Melee	20	Melee	1000000
+U	gla_bombtruck_husk	Light	Vehicle	Melee	20	Melee	1000000
+U	gla_cargoplane_husk	Scout	Aircraft	Structure	10	Structure	1000000
+U	gla_combatcycle	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	2054000
+U	gla_combatcycle_e3	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	2444000
+U	gla_combatcycle_terror	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	2444000
+U	gla_combatcycle_toxin	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	2780000
+U	gla_combatcycle_toxin_husk	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	2780000
+U	gla_commandcenter	Light	Building	Structure	20	Structure	1000000
+U	gla_commandcenter_hole	Scout	Vehicle	Structure	10	Structure	1000000
+U	gla_demolitionmaraudertank	Medium	Vehicle	Tank	30	Tank	2273000
+U	gla_demotrap	Light	Building	Defence	20	Defence	1000000
+U	gla_fakeglaarmsdealer	Light	Building	Structure	20	Structure	1000000
+U	gla_fakeglabarracks	Light	Building	Structure	20	Structure	1000000
+U	gla_fakeglablackmarket	Light	Building	Structure	20	Structure	1000000
+U	gla_fakeglacommandcenter	Light	Building	Structure	20	Structure	1000000
+U	gla_fakeglasupplystash	Heavy	Building	Structure	40	Structure	1000000
+U	gla_hijacker	Light	Infantry	Economy and support	20	Economy and support	1000000
+U	gla_jarmenkell	Light	Infantry	Hero	20	Hero	1000000
+U	gla_jetcargoplane	Scout	Aircraft	Structure	10	Structure	1000000
+U	gla_maraudertank	Medium	Vehicle	Tank	30	Tank	1045000
+U	gla_maraudertank_husk	Medium	Vehicle	Tank	30	Tank	2273000
+U	gla_mobileconstructionvehicle	Light	Vehicle	Economy and support	20	Economy and support	1000000
+U	gla_mobileconstructionvehicle_bot	Light	Vehicle	Economy and support	20	Economy and support	1000000
+U	gla_palace	Light	Building	Structure	20	Structure	1000000
+U	gla_palace_hole	Scout	Vehicle	Structure	10	Structure	1000000
+U	gla_quadcannon	Medium	Vehicle	Anti-air	30	Anti-air	1011000
+U	gla_quadcannon_husk	Medium	Vehicle	Anti-air	30	Anti-air	1011000
+U	gla_radarvan	Medium	Vehicle	Economy and support	30	Economy and support	1000000
+U	gla_radarvan_husk	Medium	Vehicle	Economy and support	30	Economy and support	1000000
+U	gla_rebel	Light	Infantry	Line infantry	20	Line infantry	963000
+U	gla_rocketbuggy	Light	Vehicle	Artillery	20	Artillery	2170000
+U	gla_rocketbuggy_husk	Light	Vehicle	Artillery	20	Artillery	2170000
+U	gla_rpgtrooper	Light	Infantry	Rocket infantry	20	Rocket infantry	963000
+U	gla_saboteur	Light	Infantry	Economy and support	20	Economy and support	1000000
+U	gla_scorpiontank	Light	Vehicle	Tank	20	Tank	1262000
+U	gla_scorpiontank_husk	Light	Vehicle	Tank	20	Tank	1262000
+U	gla_scudlauncher	Light	Vehicle	Artillery	20	Artillery	1000000
+U	gla_scudlauncher_exp	Light	Vehicle	Artillery	20	Artillery	1000000
+U	gla_scudlauncher_husk	Light	Vehicle	Artillery	20	Artillery	1000000
+U	gla_scudlauncher_missile	Scout	Vehicle	Artillery	10	Artillery	1000000
+U	gla_scudlauncher_missiletox	Scout	Vehicle	Artillery	10	Artillery	1000000
+U	gla_scudlauncher_tox	Light	Vehicle	Artillery	20	Artillery	1000000
+U	gla_scudstorm	Heavy	Building	Defence	40	Defence	1000000
+U	gla_scudstorm_hole	Scout	Vehicle	Defence	10	Defence	1000000
+U	gla_sneakattackdigger	Scout	Vehicle	Economy and support	10	Economy and support	1000000
+U	gla_sneakattacktunnel	Scout	Vehicle	Economy and support	10	Economy and support	1000000
+U	gla_sneakattacktunnelstart	Scout	Vehicle	Economy and support	10	Economy and support	1000000
+U	gla_stingersite	Heavy	Building	Defence	40	Defence	1000000
+U	gla_stingersite_hole	Scout	Vehicle	Defence	10	Defence	1000000
+U	gla_stingersite_soldier	Scout	Vehicle	Defence	10	Defence	1000000
+U	gla_supplystash	Heavy	Building	Structure	40	Structure	1000000
+U	gla_supplystash_hole	Scout	Vehicle	Structure	10	Structure	1000000
+U	gla_technical	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1048000
+U	gla_terrorist	Light	Infantry	Melee	20	Melee	1000000
+U	gla_toxinnetwork	Heavy	Building	Defence	40	Defence	1063000
+U	gla_toxinrebel	Light	Infantry	Melee	20	Melee	935000
+U	gla_toxintractor	Light	Vehicle	Tank	20	Tank	2474000
+U	gla_toxintractor_husk	Light	Vehicle	Tank	20	Tank	2474000
+U	gla_tunnelnetwork	Heavy	Building	Defence	40	Defence	1008000
+U	gla_tunnelnetwork_hole	Scout	Vehicle	Defence	10	Defence	1063000
+U	gla_weaponsdealer	Light	Building	Structure	20	Structure	1000000
+U	gla_weaponsdealer_hole	Scout	Vehicle	Structure	10	Structure	1000000
+U	gla_worker	Light	Infantry	Economy and support	20	Economy and support	1000000
+U	usa_a10bomber	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_a10bomber_husk	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_airfield	Light	Building	Structure	20	Structure	1000000
+U	usa_ambulance	Light	Vehicle	Economy and support	20	Economy and support	1000000
+U	usa_ambulance_husk	Light	Vehicle	Economy and support	20	Economy and support	1000000
+U	usa_aurora	Light	Aircraft	Strike aircraft	20	Strike aircraft	1000000
+U	usa_aurora_husk	Light	Aircraft	Strike aircraft	20	Strike aircraft	1000000
+U	usa_auroraalpha	Light	Aircraft	Strike aircraft	20	Strike aircraft	1000000
+U	usa_auroraalpha_husk	Light	Aircraft	Strike aircraft	20	Strike aircraft	1000000
+U	usa_avenger	Heavy	Vehicle	Anti-air	40	Anti-air	1000000
+U	usa_avenger_husk	Heavy	Vehicle	Anti-air	40	Anti-air	1000000
+U	usa_b3carpetbomber	Scout	Aircraft	Defence	10	Defence	1000000
+U	usa_barracks	Light	Building	Structure	20	Structure	1000000
+U	usa_battledrone	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_battleship	Heavy	Naval	Artillery	40	Artillery	1000000
+U	usa_cargoplane	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_cargoplane_emp	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_cargoplane_fuelbomb	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_cargoplane_husk	Scout	Aircraft	Defence	10	Defence	1000000
+U	usa_cargoplane_leaflet	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_cargoplane_minebomb	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_carrier	Heavy	Naval	Capital	40	Capital	1000000
+U	usa_chinook	Heavy	Aircraft	Economy and support	40	Economy and support	1000000
+U	usa_chinook_husk	Heavy	Aircraft	Economy and support	40	Economy and support	1000000
+U	usa_coldfusionreactor	Light	Building	Structure	20	Structure	1000000
+U	usa_colonelburton	Light	Infantry	Hero	20	Hero	1000000
+U	usa_colonelburton_bot	Light	Infantry	Hero	20	Hero	1000000
+U	usa_comanche	Light	Aircraft	Strike aircraft	20	Strike aircraft	1000000
+U	usa_comanche_husk	Light	Aircraft	Strike aircraft	20	Strike aircraft	1000000
+U	usa_commandcenter	Light	Vehicle	Economy and support	20	Economy and support	1000000
+U	usa_crusadertank	Heavy	Vehicle	Tank	40	Tank	1035000
+U	usa_crusadertank_husk	Heavy	Vehicle	Tank	40	Tank	1035000
+U	usa_emppatriot	Heavy	Building	Defence	40	Defence	755000
+U	usa_firebase	Heavy	Building	Defence	40	Defence	1059000
+U	usa_firebase_e1	Heavy	Building	Defence	40	Defence	1059000
+U	usa_firebase_e3	Heavy	Building	Defence	40	Defence	1059000
+U	usa_hellfiredrone	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_humvee	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1200000
+U	usa_humvee_husk	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1200000
+U	usa_jetb3	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_jetb3_husk	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_kingraptor	Light	Aircraft	Fighter	20	Fighter	611000
+U	usa_kingraptor_husk	Light	Aircraft	Fighter	20	Fighter	528000
+U	usa_lasercrusader	Heavy	Vehicle	Tank	40	Tank	1001000
+U	usa_lazrpatriotdefensesystem	Heavy	Building	Defence	40	Defence	1001000
+U	usa_microwavetank	Heavy	Vehicle	Tank	40	Tank	490000
+U	usa_microwavetank_husk	Heavy	Vehicle	Tank	40	Tank	490000
+U	usa_missiledefender	Light	Infantry	Rocket infantry	20	Rocket infantry	515000
+U	usa_mobileconstructionvehicle	Light	Vehicle	Economy and support	20	Economy and support	1000000
+U	usa_mobileconstructionvehicle_bot	Light	Vehicle	Economy and support	20	Economy and support	1000000
+U	usa_paladintank	Heavy	Vehicle	Tank	40	Tank	987000
+U	usa_paladintank_husk	Heavy	Vehicle	Tank	40	Tank	987000
+U	usa_particlecannon	Heavy	Building	Structure	40	Structure	1000000
+U	usa_particlecannon_beam	Scout	Aircraft	Structure	10	Structure	1000000
+U	usa_pathfinder	Light	Infantry	Sniper	20	Sniper	1384000
+U	usa_patriotdefensesystem	Heavy	Building	Defence	40	Defence	836000
+U	usa_pilot	Scout	Vehicle	Strike aircraft	10	Strike aircraft	1000000
+U	usa_pilot_lvl2	Scout	Vehicle	Strike aircraft	10	Strike aircraft	1000000
+U	usa_pilot_lvl3	Scout	Vehicle	Strike aircraft	10	Strike aircraft	1000000
+U	usa_pilot_lvl4	Scout	Vehicle	Anti-air	10	Anti-air	1000000
+U	usa_ranger	Light	Infantry	Line infantry	20	Line infantry	1187000
+U	usa_raptor	Light	Aircraft	Fighter	20	Fighter	983000
+U	usa_raptor_husk	Light	Aircraft	Fighter	20	Fighter	983000
+U	usa_raptor_slave	Scout	Aircraft	Capital	10	Capital	1000000
+U	usa_scoutdrone	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_sentrydrone	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1000000
+U	usa_sentrydrone_husk	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1000000
+U	usa_spectregunship	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_spectregunship_husk	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_spydrone	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_stealthfighter	Light	Aircraft	Strike aircraft	20	Strike aircraft	1000000
+U	usa_stealthfighter_husk	Light	Aircraft	Strike aircraft	20	Strike aircraft	1000000
+U	usa_strategycenter	Light	Building	Defence	20	Defence	1000000
+U	usa_supplycenter	Heavy	Building	Structure	40	Structure	1000000
+U	usa_supplydropzone	Light	Building	Structure	20	Structure	1000000
+U	usa_supportstealthfighter	Light	Aircraft	Strike aircraft	20	Strike aircraft	1000000
+U	usa_supportstealthfighter_husk	Light	Aircraft	Strike aircraft	20	Strike aircraft	1000000
+U	usa_tomahawk	Heavy	Vehicle	Artillery	40	Artillery	1409000
+U	usa_tomahawk_husk	Heavy	Vehicle	Artillery	40	Artillery	1409000
+U	usa_unstableeffects	Scout	Aircraft	Structure	10	Structure	1000000
+U	usa_warfactory	Light	Building	Structure	20	Structure	1000000
+W	anthraxcloud	Anti-air	252972	Chemical	Spray	Anti-air
+W	anthraxcloud	Defence	252775	Chemical	Spray	Defence
+W	anthraxcloud	Economy and support	252853	Chemical	Spray	Economy and support
+W	anthraxcloud	Fighter	253049	Chemical	Spray	Fighter
+W	anthraxcloud	Hero	253072	Chemical	Spray	Hero
+W	anthraxcloud	Line infantry	253009	Chemical	Spray	Line infantry
+W	anthraxcloud	Melee	252930	Chemical	Spray	Melee
+W	anthraxcloud	Rocket infantry	252609	Chemical	Spray	Rocket infantry
+W	anthraxcloud	Sniper	253390	Chemical	Spray	Sniper
+W	anthraxcloud	Structure	252775	Chemical	Spray	Defence
+W	anthraxcloud	Submarine	253125	Chemical	Spray	Submarine
+W	anthraxcloud	Tank	243000	Chemical	Spray	Tank
+W	anthraxcloud	Tank destroyer	253664	Chemical	Spray	Tank destroyer
+W	anthraxcloud	Warship	252886	Chemical	Spray	Warship
+W	anthraxcloudblue	Anti-air	265743	Chemical	Spray	Anti-air
+W	anthraxcloudblue	Artillery	265082	Chemical	Spray	Artillery
+W	anthraxcloudblue	Capital	265466	Chemical	Spray	Capital
+W	anthraxcloudblue	Defence	255000	Chemical	Spray	Defence
+W	anthraxcloudblue	Economy and support	265617	Chemical	Spray	Economy and support
+W	anthraxcloudblue	Fighter	265823	Chemical	Spray	Fighter
+W	anthraxcloudblue	Heavy infantry	265636	Chemical	Spray	Heavy infantry
+W	anthraxcloudblue	Hero	265848	Chemical	Spray	Hero
+W	anthraxcloudblue	Light combat vehicle	265260	Chemical	Spray	Light combat vehicle
+W	anthraxcloudblue	Line infantry	265781	Chemical	Spray	Line infantry
+W	anthraxcloudblue	Melee	265698	Chemical	Spray	Melee
+W	anthraxcloudblue	Rocket infantry	255000	Chemical	Spray	Rocket infantry
+W	anthraxcloudblue	Sniper	266181	Chemical	Spray	Sniper
+W	anthraxcloudblue	Strike aircraft	265495	Chemical	Spray	Strike aircraft
+W	anthraxcloudblue	Structure	265535	Chemical	Spray	Defence
+W	anthraxcloudblue	Submarine	265903	Chemical	Spray	Submarine
+W	anthraxcloudblue	Tank	255000	Chemical	Spray	Tank
+W	anthraxcloudblue	Tank destroyer	266470	Chemical	Spray	Tank destroyer
+W	anthraxcloudblue	Warship	265652	Chemical	Spray	Warship
+W	anthraxcloudbluelarge	Anti-air	265743	Chemical	Spray	Anti-air
+W	anthraxcloudbluelarge	Artillery	265082	Chemical	Spray	Artillery
+W	anthraxcloudbluelarge	Capital	265466	Chemical	Spray	Capital
+W	anthraxcloudbluelarge	Defence	255000	Chemical	Spray	Defence
+W	anthraxcloudbluelarge	Fighter	265823	Chemical	Spray	Fighter
+W	anthraxcloudbluelarge	Heavy infantry	265636	Chemical	Spray	Heavy infantry
+W	anthraxcloudbluelarge	Hero	265848	Chemical	Spray	Hero
+W	anthraxcloudbluelarge	Light combat vehicle	265260	Chemical	Spray	Light combat vehicle
+W	anthraxcloudbluelarge	Line infantry	265781	Chemical	Spray	Line infantry
+W	anthraxcloudbluelarge	Melee	265698	Chemical	Spray	Melee
+W	anthraxcloudbluelarge	Rocket infantry	265361	Chemical	Spray	Rocket infantry
+W	anthraxcloudbluelarge	Sniper	266181	Chemical	Spray	Sniper
+W	anthraxcloudbluelarge	Strike aircraft	265495	Chemical	Spray	Strike aircraft
+W	anthraxcloudbluelarge	Structure	265535	Chemical	Spray	Defence
+W	anthraxcloudbluelarge	Submarine	265903	Chemical	Spray	Submarine
+W	anthraxcloudbluelarge	Tank	265508	Chemical	Spray	Tank
+W	anthraxcloudbluelarge	Tank destroyer	266470	Chemical	Spray	Tank destroyer
+W	anthraxcloudbluelarge	Warship	265652	Chemical	Spray	Warship
+W	anthraxcloudlarge	Anti-air	252972	Chemical	Spray	Anti-air
+W	anthraxcloudlarge	Artillery	252343	Chemical	Spray	Artillery
+W	anthraxcloudlarge	Capital	252709	Chemical	Spray	Capital
+W	anthraxcloudlarge	Defence	243000	Chemical	Spray	Defence
+W	anthraxcloudlarge	Economy and support	252853	Chemical	Spray	Economy and support
+W	anthraxcloudlarge	Fighter	253049	Chemical	Spray	Fighter
+W	anthraxcloudlarge	Heavy infantry	252871	Chemical	Spray	Heavy infantry
+W	anthraxcloudlarge	Hero	253072	Chemical	Spray	Hero
+W	anthraxcloudlarge	Light combat vehicle	252513	Chemical	Spray	Light combat vehicle
+W	anthraxcloudlarge	Line infantry	253009	Chemical	Spray	Line infantry
+W	anthraxcloudlarge	Melee	252930	Chemical	Spray	Melee
+W	anthraxcloudlarge	Rocket infantry	252609	Chemical	Spray	Rocket infantry
+W	anthraxcloudlarge	Sniper	253390	Chemical	Spray	Sniper
+W	anthraxcloudlarge	Strike aircraft	252737	Chemical	Spray	Strike aircraft
+W	anthraxcloudlarge	Structure	252775	Chemical	Spray	Defence
+W	anthraxcloudlarge	Submarine	253125	Chemical	Spray	Submarine
+W	anthraxcloudlarge	Tank	252750	Chemical	Spray	Tank
+W	anthraxcloudlarge	Tank destroyer	253664	Chemical	Spray	Tank destroyer
+W	anthraxcloudlarge	Warship	252886	Chemical	Spray	Warship
+W	anthraxcloudpurple	Anti-air	275522	Chemical	Spray	Anti-air
+W	anthraxcloudpurple	Artillery	274836	Chemical	Spray	Artillery
+W	anthraxcloudpurple	Capital	275235	Chemical	Spray	Capital
+W	anthraxcloudpurple	Defence	265000	Chemical	Spray	Defence
+W	anthraxcloudpurple	Economy and support	275391	Chemical	Spray	Economy and support
+W	anthraxcloudpurple	Fighter	275605	Chemical	Spray	Fighter
+W	anthraxcloudpurple	Heavy infantry	275411	Chemical	Spray	Heavy infantry
+W	anthraxcloudpurple	Hero	275630	Chemical	Spray	Hero
+W	anthraxcloudpurple	Light combat vehicle	275021	Chemical	Spray	Light combat vehicle
+W	anthraxcloudpurple	Line infantry	275561	Chemical	Spray	Line infantry
+W	anthraxcloudpurple	Melee	265000	Chemical	Spray	Melee
+W	anthraxcloudpurple	Rocket infantry	275125	Chemical	Spray	Rocket infantry
+W	anthraxcloudpurple	Sniper	275976	Chemical	Spray	Sniper
+W	anthraxcloudpurple	Strike aircraft	275265	Chemical	Spray	Strike aircraft
+W	anthraxcloudpurple	Structure	275307	Chemical	Spray	Defence
+W	anthraxcloudpurple	Submarine	275688	Chemical	Spray	Submarine
+W	anthraxcloudpurple	Tank	265000	Chemical	Spray	Tank
+W	anthraxcloudpurple	Tank destroyer	276275	Chemical	Spray	Tank destroyer
+W	anthraxcloudpurple	Warship	275427	Chemical	Spray	Warship
+W	anthraxcloudpurplelarge	Anti-air	275522	Chemical	Spray	Anti-air
+W	anthraxcloudpurplelarge	Artillery	274836	Chemical	Spray	Artillery
+W	anthraxcloudpurplelarge	Capital	275235	Chemical	Spray	Capital
+W	anthraxcloudpurplelarge	Defence	265000	Chemical	Spray	Defence
+W	anthraxcloudpurplelarge	Economy and support	275391	Chemical	Spray	Economy and support
+W	anthraxcloudpurplelarge	Fighter	275605	Chemical	Spray	Fighter
+W	anthraxcloudpurplelarge	Heavy infantry	275411	Chemical	Spray	Heavy infantry
+W	anthraxcloudpurplelarge	Hero	275630	Chemical	Spray	Hero
+W	anthraxcloudpurplelarge	Light combat vehicle	275021	Chemical	Spray	Light combat vehicle
+W	anthraxcloudpurplelarge	Line infantry	275561	Chemical	Spray	Line infantry
+W	anthraxcloudpurplelarge	Melee	275475	Chemical	Spray	Melee
+W	anthraxcloudpurplelarge	Rocket infantry	275125	Chemical	Spray	Rocket infantry
+W	anthraxcloudpurplelarge	Sniper	275976	Chemical	Spray	Sniper
+W	anthraxcloudpurplelarge	Strike aircraft	275265	Chemical	Spray	Strike aircraft
+W	anthraxcloudpurplelarge	Structure	275307	Chemical	Spray	Defence
+W	anthraxcloudpurplelarge	Submarine	275688	Chemical	Spray	Submarine
+W	anthraxcloudpurplelarge	Tank	275279	Chemical	Spray	Tank
+W	anthraxcloudpurplelarge	Tank destroyer	276275	Chemical	Spray	Tank destroyer
+W	anthraxcloudpurplelarge	Warship	275427	Chemical	Spray	Warship
+W	borisakm	Light combat vehicle	658898	Small arms	Bullet	Light combat vehicle
+W	chfirestorm	Artillery	982000	Explosive	Cannon	Artillery
+W	chfirestorm	Strike aircraft	982000	Explosive	Cannon	Strike aircraft
+W	chfirestormblack	Artillery	982000	Explosive	Cannon	Artillery
+W	chfirestormblack	Strike aircraft	982000	Explosive	Cannon	Strike aircraft
+W	chflame	Tank	710000	Fire	Spray	Tank
+W	chflameblue	Artillery	703000	Fire	Spray	Artillery
+W	chflameblue	Strike aircraft	704000	Fire	Spray	Strike aircraft
+W	chflameblue	Tank	704000	Fire	Spray	Tank
+W	china_artillerybarrage1	Economy and support	970350	Explosive	Cannon	Economy and support
+W	china_atomictankexplode2_gendeath_nucleartankdeathweapon	Tank	972101	Explosive	Cannon	Tank
+W	china_atomictankexplode_gendeath_nucleartankdeathweapon	Tank	972101	Explosive	Cannon	Tank
+W	china_atomictankexplode_gendeath_nuke_nucleartankdeathweapon	Tank	972101	Explosive	Cannon	Tank
+W	china_atomictankexplode_rdnosnd	Artillery	971207	Explosive	Cannon	Artillery
+W	china_atomicweapon_gendeath_chinapowerplantdeathweapon	Structure	975731	Explosive	Cannon	Defence
+W	china_battlemastercannon	Tank	742000	Explosive	Cannon	Tank
+W	china_battlemastercannon_tank_battlemastertankgun	Tank	742000	Explosive	Cannon	Tank
+W	china_battlemastercannonnuclear	Tank	742000	Explosive	Cannon	Tank
+W	china_battlemastercannonnuclear_tank_battlemastertankgun	Tank	742000	Explosive	Cannon	Tank
+W	china_bigatomicweapon	Structure	986095	Explosive	Cannon	Defence
+W	china_dragonfirestorm	Tank	600000	Explosive	Cannon	Tank
+W	china_dragonfirestorm2	Tank	600000	Explosive	Cannon	Tank
+W	china_dragonfirestormb	Tank	581000	Explosive	Cannon	Tank
+W	china_dragonfirestormb2	Tank	581000	Explosive	Cannon	Tank
+W	china_dragonflamer	Tank	586000	Fire	Spray	Tank
+W	china_dragonflamerblue_gen	Tank	640019	Fire	Spray	Tank
+W	china_gattlingtank	Anti-air	299000	Explosive	Cannon	Anti-air
+W	china_gattlingtankaa	Anti-air	932000	Small arms	Bullet	Anti-air
+W	china_gattlingturret	Defence	252000	Explosive	Cannon	Defence
+W	china_gattlingturret	Tank	251000	Explosive	Cannon	Tank
+W	china_gattlingturret_aa	Defence	1023000	Small arms	Bullet	Defence
+W	china_gattlingturret_aa	Strike aircraft	1050000	Small arms	Bullet	Strike aircraft
+W	china_gattlingturret_aa	Tank	1066000	Small arms	Bullet	Tank
+W	china_gattlingturret_helixminigunweapon	Strike aircraft	338514	Explosive	Cannon	Strike aircraft
+W	china_guardrifle	Line infantry	752000	Small arms	Bullet	Line infantry
+W	china_guardrifleoverlord	Strike aircraft	596983	Small arms	Bullet	Strike aircraft
+W	china_helixmg	Strike aircraft	561000	Small arms	Bullet	Strike aircraft
+W	china_helixnuke	Strike aircraft	772489	Explosive	Artillery	Strike aircraft
+W	china_infernocannon	Artillery	962000	Explosive	Artillery	Artillery
+W	china_infernocannonblue	Artillery	959041	Explosive	Artillery	Artillery
+W	china_infernocannonc	Artillery	672000	Fire	Spray	Artillery
+W	china_infernocannonc	Strike aircraft	672000	Fire	Spray	Strike aircraft
+W	china_infernocannoncblue	Artillery	672000	Fire	Spray	Artillery
+W	china_infernocannoncblue	Strike aircraft	672000	Fire	Spray	Strike aircraft
+W	china_mignuke	Strike aircraft	1003238	Explosive	Cannon	Strike aircraft
+W	china_migweapon	Strike aircraft	1000000	Explosive	Cannon	Strike aircraft
+W	china_migweapon2	Strike aircraft	1000000	Explosive	Cannon	Strike aircraft
+W	china_migweaponblue	Strike aircraft	1000000	Explosive	Cannon	Strike aircraft
+W	china_mineexplosive	Economy and support	975252	Explosive	Cannon	Economy and support
+W	china_mineexplosive	Structure	987206	Explosive	Cannon	Defence
+W	china_minigunnergatling	Line infantry	238000	Explosive	Cannon	Line infantry
+W	china_minigunnergatlingaa	Line infantry	1016000	Small arms	Bullet	Line infantry
+W	china_neutronmineexplosive	Structure	932630	Explosive	Cannon	Defence
+W	china_nukecannon	Artillery	962000	Explosive	Artillery	Artillery
+W	china_nukecannonneutron	Artillery	962000	Explosive	Artillery	Artillery
+W	china_overlordcannon	Tank	742000	Explosive	Cannon	Tank
+W	china_overlordcannonnuclear	Tank	742000	Explosive	Cannon	Tank
+W	china_ra2kirovbomb_genwh	Strike aircraft	772489	Explosive	Artillery	Strike aircraft
+W	china_tankhunterbomb_gen	Rocket infantry	982000	Explosive	Cannon	Rocket infantry
+W	china_tankhuntermissile	Rocket infantry	581000	Armor piercing	Missile	Rocket infantry
+W	china_tankhunteroverlord	Strike aircraft	419808	Armor piercing	Missile	Rocket infantry
+W	generals_gen_mediumradiationfieldweapon	Artillery	989000	Explosive	Cannon	Artillery
+W	generals_gen_mediumradiationfieldweapon	Structure	968163	Explosive	Cannon	Defence
+W	generals_gen_smallradiationfieldweapon	Tank	982548	Explosive	Cannon	Tank
+W	generals_genawp	Sniper	796000	Precision	Bullet	Sniper
+W	generals_grenade_genwh	Light combat vehicle	741211	Explosive	Cannon	Light combat vehicle
+W	generals_td_gdi_minigunner_minigun_ap	Line infantry	615000	Small arms	Bullet	Line infantry
+W	generalscarpetbombusa1223	Defence	971852	Explosive	Cannon	Defence
+W	generalshelicrash	Economy and support	710756	Explosive	Artillery	Economy and support
+W	generalshelicrash	Strike aircraft	710130	Explosive	Artillery	Strike aircraft
+W	generalshelixbombblacknapalm	Strike aircraft	772489	Explosive	Artillery	Strike aircraft
+W	generalsspectregattling	Economy and support	247445	Explosive	Cannon	Economy and support
+W	gla_angrymobak47	Line infantry	949000	Small arms	Bullet	Line infantry
+W	gla_angrymobmolotov	Line infantry	1116000	Explosive	Artillery	Line infantry
+W	gla_angrymobpistol	Line infantry	413000	Explosive	Cannon	Line infantry
+W	gla_bikehusk	Light combat vehicle	712583	Explosive	Artillery	Light combat vehicle
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Anti-air	972509	Explosive	Cannon	Anti-air
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Artillery	971207	Explosive	Cannon	Artillery
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Capital	972543	Explosive	Cannon	Capital
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Defence	975731	Explosive	Cannon	Defence
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Economy and support	974223	Explosive	Cannon	Economy and support
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Fighter	976099	Explosive	Cannon	Fighter
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Heavy infantry	972396	Explosive	Cannon	Heavy infantry
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Hero	971700	Explosive	Cannon	Hero
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Light combat vehicle	976728	Explosive	Cannon	Light combat vehicle
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Line infantry	974759	Explosive	Cannon	Line infantry
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Melee	973577	Explosive	Cannon	Melee
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Rocket infantry	972206	Explosive	Cannon	Rocket infantry
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Sniper	970466	Explosive	Cannon	Sniper
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Strike aircraft	973364	Explosive	Cannon	Strike aircraft
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Structure	975731	Explosive	Cannon	Defence
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Submarine	979582	Explosive	Cannon	Submarine
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Tank	972101	Explosive	Cannon	Tank
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Tank destroyer	971596	Explosive	Cannon	Tank destroyer
+W	gla_bombtruckexplosive_gendeath_bombtruckdefaultbombdamage	Warship	977378	Explosive	Cannon	Warship
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Anti-air	972509	Explosive	Cannon	Anti-air
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Artillery	971207	Explosive	Cannon	Artillery
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Capital	972543	Explosive	Cannon	Capital
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Defence	975731	Explosive	Cannon	Defence
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Economy and support	974223	Explosive	Cannon	Economy and support
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Fighter	976099	Explosive	Cannon	Fighter
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Heavy infantry	972396	Explosive	Cannon	Heavy infantry
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Hero	971700	Explosive	Cannon	Hero
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Light combat vehicle	976728	Explosive	Cannon	Light combat vehicle
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Line infantry	974759	Explosive	Cannon	Line infantry
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Melee	973577	Explosive	Cannon	Melee
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Rocket infantry	972206	Explosive	Cannon	Rocket infantry
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Sniper	970466	Explosive	Cannon	Sniper
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Strike aircraft	973364	Explosive	Cannon	Strike aircraft
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Structure	975731	Explosive	Cannon	Defence
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Submarine	979582	Explosive	Cannon	Submarine
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Tank	972101	Explosive	Cannon	Tank
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Tank destroyer	971596	Explosive	Cannon	Tank destroyer
+W	gla_bombtrucksuperexplosive_gendeath_demo_bombtruckdefaultbombdamage	Warship	977378	Explosive	Cannon	Warship
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Anti-air	972509	Explosive	Cannon	Anti-air
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Artillery	971207	Explosive	Cannon	Artillery
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Capital	972543	Explosive	Cannon	Capital
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Defence	975731	Explosive	Cannon	Defence
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Economy and support	974223	Explosive	Cannon	Economy and support
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Fighter	976099	Explosive	Cannon	Fighter
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Heavy infantry	972396	Explosive	Cannon	Heavy infantry
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Hero	971700	Explosive	Cannon	Hero
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Light combat vehicle	976728	Explosive	Cannon	Light combat vehicle
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Line infantry	974759	Explosive	Cannon	Line infantry
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Melee	973577	Explosive	Cannon	Melee
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Rocket infantry	972206	Explosive	Cannon	Rocket infantry
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Sniper	970466	Explosive	Cannon	Sniper
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Strike aircraft	973364	Explosive	Cannon	Strike aircraft
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Structure	975731	Explosive	Cannon	Defence
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Submarine	979582	Explosive	Cannon	Submarine
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Tank	972101	Explosive	Cannon	Tank
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Tank destroyer	971596	Explosive	Cannon	Tank destroyer
+W	gla_bombtrucktoxexplosive2_gendeath_bombtruckdefaultbombdamage	Warship	977378	Explosive	Cannon	Warship
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Anti-air	972509	Explosive	Cannon	Anti-air
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Artillery	971207	Explosive	Cannon	Artillery
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Capital	972543	Explosive	Cannon	Capital
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Defence	975731	Explosive	Cannon	Defence
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Economy and support	974223	Explosive	Cannon	Economy and support
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Fighter	976099	Explosive	Cannon	Fighter
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Heavy infantry	972396	Explosive	Cannon	Heavy infantry
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Hero	971700	Explosive	Cannon	Hero
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Light combat vehicle	976728	Explosive	Cannon	Light combat vehicle
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Line infantry	974759	Explosive	Cannon	Line infantry
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Melee	973577	Explosive	Cannon	Melee
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Rocket infantry	972206	Explosive	Cannon	Rocket infantry
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Sniper	970466	Explosive	Cannon	Sniper
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Strike aircraft	973364	Explosive	Cannon	Strike aircraft
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Structure	975731	Explosive	Cannon	Defence
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Submarine	979582	Explosive	Cannon	Submarine
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Tank	972101	Explosive	Cannon	Tank
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Tank destroyer	971596	Explosive	Cannon	Tank destroyer
+W	gla_bombtrucktoxexplosive_gendeath_bombtruckdefaultbombdamage	Warship	977378	Explosive	Cannon	Warship
+W	gla_buggyhusk	Artillery	708556	Explosive	Artillery	Artillery
+W	gla_buildingexplode_gendeath_stingersitedeathconcussion	Defence	975731	Explosive	Cannon	Defence
+W	gla_kellsniper	Hero	900000	Small arms	Bullet	Hero
+W	gla_maraudershell	Tank	751000	Explosive	Cannon	Tank
+W	gla_maraudershell_maraudertankgunupgradeone	Tank	751000	Explosive	Cannon	Tank
+W	gla_maraudershelltoxin_gen_maraudertankgun	Tank	751000	Explosive	Cannon	Tank
+W	gla_maraudershelltoxin_gen_maraudertankgunupgradeone	Tank	751000	Explosive	Cannon	Tank
+W	gla_maraudershelltoxin_gen_redmaraudertankgun	Tank	751000	Explosive	Cannon	Tank
+W	gla_maraudershelltoxin_gen_redmaraudertankgunupgradeone	Tank	751000	Explosive	Cannon	Tank
+W	gla_quadcannonair_aa	Anti-air	567000	Fragmentation	Anti-air burst	Anti-air
+W	gla_quadcannonair_aa_quadcannongunupgradeoneair	Anti-air	568038	Fragmentation	Anti-air burst	Anti-air
+W	gla_quadcannonground	Anti-air	518000	Fragmentation	Anti-air burst	Anti-air
+W	gla_quadcannongroundsalvage	Anti-air	520547	Fragmentation	Anti-air burst	Anti-air
+W	gla_rebelak47	Light combat vehicle	544000	Small arms	Bullet	Light combat vehicle
+W	gla_rebelak47	Line infantry	543000	Small arms	Bullet	Line infantry
+W	gla_rebeltoxin_genarm	Melee	546000	Fire	Beam	Melee
+W	gla_rocketbuggymissiles	Artillery	1008000	Armor piercing	Missile	Artillery
+W	gla_rocketbuggymissilesexplosive_gen	Artillery	921000	Explosive	Cannon	Artillery
+W	gla_rocketbuggymissilestoxin	Artillery	982000	Explosive	Cannon	Artillery
+W	gla_rocketbuggymissilesupgraded	Artillery	982000	Explosive	Cannon	Artillery
+W	gla_scorpionmissile_gen	Tank	783000	Explosive	Cannon	Tank
+W	gla_scorpionmissiletoxin	Tank	800106	Explosive	Cannon	Tank
+W	gla_scorpionmissiletoxintwin	Tank	800106	Explosive	Cannon	Tank
+W	gla_scorpionmissiletwin_gen	Tank	799870	Explosive	Cannon	Tank
+W	gla_scorpionshell	Tank	748000	Explosive	Cannon	Tank
+W	gla_scorpionshellsalvage	Tank	748000	Explosive	Cannon	Tank
+W	gla_scorpionshelltoxin	Tank	748000	Explosive	Cannon	Tank
+W	gla_scorpionshelltoxinbeta	Tank	748000	Explosive	Cannon	Tank
+W	gla_scud_gen	Artillery	971207	Explosive	Cannon	Artillery
+W	gla_scudpower2_genwh	Defence	962902	Fire	Artillery	Defence
+W	gla_scudpower3_genwh	Defence	962902	Fire	Artillery	Defence
+W	gla_scudpower_gen	Defence	966000	Fire	Artillery	Defence
+W	gla_scudtoxin	Artillery	967345	Explosive	Cannon	Artillery
+W	gla_stingersite_missile	Defence	940000	Explosive	Cannon	Defence
+W	gla_stingersite_missile_toxin	Defence	940000	Explosive	Cannon	Defence
+W	gla_technicalmg_gen	Light combat vehicle	498000	Small arms	Bullet	Light combat vehicle
+W	gla_technicalmissile_gen	Light combat vehicle	866000	Explosive	Cannon	Light combat vehicle
+W	gla_technicalshell_gen	Light combat vehicle	528000	Explosive	Cannon	Light combat vehicle
+W	gla_toxinbomb_genwh	Structure	971852	Explosive	Cannon	Defence
+W	gla_toxinbombblue_genwh	Structure	971852	Explosive	Cannon	Defence
+W	gla_toxinbombpurple_genwh	Structure	971852	Explosive	Cannon	Defence
+W	gla_tractortoxin	Tank	510000	Fire	Beam	Tank
+W	gla_tractortoxinbeta	Tank	540440	Fire	Beam	Tank
+W	gla_tractortoxingamma	Tank	560296	Fire	Beam	Tank
+W	gla_trooperrpgmissile_genarm	Rocket infantry	761000	Armor piercing	Missile	Rocket infantry
+W	gla_trooperrpgmissilegtoxin	Rocket infantry	761002	Armor piercing	Missile	Rocket infantry
+W	gla_trooperrpgmissiletoxin_genarm	Rocket infantry	761002	Armor piercing	Missile	Rocket infantry
+W	gla_tunneltoxinweapon	Defence	546000	Fire	Beam	Defence
+W	gla_tunnelweap_genarm	Defence	562000	Small arms	Bullet	Defence
+W	gla_twinmaraudershell	Tank	751000	Explosive	Cannon	Tank
+W	gla_twinmaraudershelltoxin	Tank	751000	Explosive	Cannon	Tank
+W	gla_twinmaraudershelltoxin_redmaraudertankgunupgradetwo	Tank	751000	Explosive	Cannon	Tank
+W	gla_twinmaraudershelltoxinbeta	Tank	751000	Explosive	Cannon	Tank
+W	gla_twinmaraudershelltoxinbeta_redmaraudertankgunupgradetwo	Tank	751000	Explosive	Cannon	Tank
+W	glascud_gen_ap	Artillery	971207	Explosive	Cannon	Artillery
+W	glascudpower_demo	Defence	962902	Fire	Artillery	Defence
+W	glascudtoxin_anthrax	Artillery	967345	Explosive	Cannon	Artillery
+W	glascudtoxin_gamma	Artillery	967345	Explosive	Cannon	Artillery
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Anti-air	972509	Explosive	Cannon	Anti-air
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Artillery	971207	Explosive	Cannon	Artillery
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Capital	972543	Explosive	Cannon	Capital
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Defence	975731	Explosive	Cannon	Defence
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Economy and support	974223	Explosive	Cannon	Economy and support
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Fighter	976099	Explosive	Cannon	Fighter
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Heavy infantry	972396	Explosive	Cannon	Heavy infantry
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Hero	971700	Explosive	Cannon	Hero
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Light combat vehicle	976728	Explosive	Cannon	Light combat vehicle
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Line infantry	974759	Explosive	Cannon	Line infantry
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Melee	973577	Explosive	Cannon	Melee
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Rocket infantry	972206	Explosive	Cannon	Rocket infantry
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Sniper	970466	Explosive	Cannon	Sniper
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Strike aircraft	973364	Explosive	Cannon	Strike aircraft
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Structure	975731	Explosive	Cannon	Defence
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Submarine	979582	Explosive	Cannon	Submarine
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Tank	972101	Explosive	Cannon	Tank
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Tank destroyer	971596	Explosive	Cannon	Tank destroyer
+W	glbarrelexplode_gendeath_demotrapdetonationweapon_delayed	Warship	977378	Explosive	Cannon	Warship
+W	glblast1222_bikebomb	Light combat vehicle	973009	Explosive	Cannon	Light combat vehicle
+W	glblast1222_boobytrap	Defence	972005	Explosive	Cannon	Defence
+W	glblast1222_boobytrap	Economy and support	970447	Explosive	Cannon	Economy and support
+W	glblast1222_boobytrap	Structure	972005	Explosive	Cannon	Defence
+W	glblast1222_demobike	Light combat vehicle	973009	Explosive	Cannon	Light combat vehicle
+W	glblast1222_demoterrorist	Melee	969827	Explosive	Cannon	Melee
+W	glblast1222_destroyed	Anti-air	968643	Explosive	Cannon	Anti-air
+W	glblast1222_destroyed	Artillery	967345	Explosive	Cannon	Artillery
+W	glblast1222_destroyed	Defence	971852	Explosive	Cannon	Defence
+W	glblast1222_destroyed	Economy and support	970350	Explosive	Cannon	Economy and support
+W	glblast1222_destroyed	Hero	967836	Explosive	Cannon	Hero
+W	glblast1222_destroyed	Light combat vehicle	972844	Explosive	Cannon	Light combat vehicle
+W	glblast1222_destroyed	Line infantry	970883	Explosive	Cannon	Line infantry
+W	glblast1222_destroyed	Melee	969706	Explosive	Cannon	Melee
+W	glblast1222_destroyed	Rocket infantry	968341	Explosive	Cannon	Rocket infantry
+W	glblast1222_destroyed	Tank	968235	Explosive	Cannon	Tank
+W	glblast1222_detonate	Anti-air	968750	Explosive	Cannon	Anti-air
+W	glblast1222_detonate	Artillery	967449	Explosive	Cannon	Artillery
+W	glblast1222_detonate	Defence	972005	Explosive	Cannon	Defence
+W	glblast1222_detonate	Economy and support	970447	Explosive	Cannon	Economy and support
+W	glblast1222_detonate	Hero	967966	Explosive	Cannon	Hero
+W	glblast1222_detonate	Light combat vehicle	973009	Explosive	Cannon	Light combat vehicle
+W	glblast1222_detonate	Line infantry	971044	Explosive	Cannon	Line infantry
+W	glblast1222_detonate	Melee	969827	Explosive	Cannon	Melee
+W	glblast1222_detonate	Rocket infantry	968432	Explosive	Cannon	Rocket infantry
+W	glblast1222_detonate	Tank	968369	Explosive	Cannon	Tank
+W	glblast1222_detonatepack	Defence	972005	Explosive	Cannon	Defence
+W	glblast1222_detonatepack	Light combat vehicle	973009	Explosive	Cannon	Light combat vehicle
+W	glblast1222_plusfire	Artillery	967345	Explosive	Cannon	Artillery
+W	glblast1222_plusfire	Defence	971852	Explosive	Cannon	Defence
+W	glblast1222_plusfire	Light combat vehicle	972844	Explosive	Cannon	Light combat vehicle
+W	glblast1222_terrorist	Melee	969827	Explosive	Cannon	Melee
+W	gldemolitiondestroyed	Defence	971852	Explosive	Cannon	Defence
+W	glfakestructuredetonation	Structure	971852	Explosive	Cannon	Defence
+W	glsneakattacktunnel	Economy and support	976544	Explosive	Cannon	Economy and support
+W	glsneakattacktunnel	Structure	978501	Explosive	Cannon	Defence
+W	glsneakattacktunneldummy	Economy and support	541934	Explosive	Cannon	Economy and support
+W	gltoxinexplodeclust1	Artillery	971207	Explosive	Cannon	Artillery
+W	gltoxinexplodeclust1	Defence	985000	Explosive	Cannon	Defence
+W	gltoxinexplodeclust2	Artillery	971207	Explosive	Cannon	Artillery
+W	gltoxinexplodeclust2	Defence	985000	Explosive	Cannon	Defence
+W	gltoxinexplodeclust3	Artillery	971207	Explosive	Cannon	Artillery
+W	gltoxinexplodeclust3	Defence	985000	Explosive	Cannon	Defence
+W	gltractortoxincloud	Tank	243000	Chemical	Spray	Tank
+W	gltractortoxincloudblue	Tank	255000	Chemical	Spray	Tank
+W	gltractortoxincloudpurple	Tank	265000	Chemical	Spray	Tank
+W	pdlaser	Economy and support	1048184	Explosive	Cannon	Economy and support
+W	pdlaser	Fighter	808000	Laser	Beam	Fighter
+W	pdlaser	Strike aircraft	1346673	Explosive	Cannon	Strike aircraft
+W	pdlaser	Tank	809000	Laser	Beam	Tank
+W	ra1_allies_machinegunner_machinegun	Light combat vehicle	792463	Small arms	Bullet	Light combat vehicle
+W	thermobaricflame	Strike aircraft	688000	Fire	Spray	Strike aircraft
+W	usa_a10mg	Economy and support	484414	Explosive	Bullet	Economy and support
+W	usa_a10miss	Economy and support	970350	Explosive	Cannon	Economy and support
+W	usa_avengerlaser	Anti-air	517532	Fragmentation	Anti-air burst	Anti-air
+W	usa_avengerpdlaser	Anti-air	812000	Laser	Beam	Anti-air
+W	usa_battledronemg	Anti-air	555000	Explosive	Cannon	Anti-air
+W	usa_battledronemg	Artillery	554000	Explosive	Cannon	Artillery
+W	usa_battledronemg	Economy and support	556000	Explosive	Cannon	Economy and support
+W	usa_battledronemg	Light combat vehicle	558000	Explosive	Cannon	Light combat vehicle
+W	usa_battledronemg	Tank	555000	Explosive	Cannon	Tank
+W	usa_battleshipcannon	Artillery	707000	Explosive	Artillery	Artillery
+W	usa_bigflamer_genwh	Light combat vehicle	735272	Fire	Spray	Light combat vehicle
+W	usa_bunkerbuster	Strike aircraft	931736	Armor piercing	Missile	Strike aircraft
+W	usa_burtonknife	Hero	596214	Explosive	Cannon	Hero
+W	usa_burtonmg	Hero	554000	Explosive	Cannon	Hero
+W	usa_burtonmg_ai	Hero	551000	Explosive	Cannon	Hero
+W	usa_crusadercannon	Tank	742000	Explosive	Cannon	Tank
+W	usa_emp_patriotassistaa	Defence	1167000	Explosive	Cannon	Defence
+W	usa_emp_patriotassistag	Defence	1061000	Explosive	Cannon	Defence
+W	usa_emp_patriotmissaa	Defence	854000	Armor piercing	Missile	Defence
+W	usa_emp_patriotmissag	Defence	1090000	Armor piercing	Missile	Defence
+W	usa_firebaseobus	Defence	965000	Explosive	Artillery	Defence
+W	usa_fuelbomb	Economy and support	970302	Explosive	Cannon	Economy and support
+W	usa_gecarpetbomb	Economy and support	970350	Explosive	Cannon	Economy and support
+W	usa_gecarpetnuke	Defence	975820	Explosive	Cannon	Defence
+W	usa_gecarpetnuke	Economy and support	975455	Explosive	Cannon	Economy and support
+W	usa_gunshiparty	Economy and support	975455	Explosive	Cannon	Economy and support
+W	usa_gunshipmg	Economy and support	542507	Explosive	Cannon	Economy and support
+W	usa_hellfiremissile	Anti-air	902000	Explosive	Cannon	Anti-air
+W	usa_hellfiremissile	Artillery	903000	Explosive	Cannon	Artillery
+W	usa_hellfiremissile	Economy and support	904000	Explosive	Cannon	Economy and support
+W	usa_hellfiremissile	Light combat vehicle	907000	Explosive	Cannon	Light combat vehicle
+W	usa_hellfiremissile	Tank	903000	Explosive	Cannon	Tank
+W	usa_humveemg	Light combat vehicle	558000	Explosive	Cannon	Light combat vehicle
+W	usa_humveemissile	Light combat vehicle	921855	Explosive	Cannon	Light combat vehicle
+W	usa_lasercrusadercannon	Tank	638000	Laser	Beam	Tank
+W	usa_lazrpatriotmissaa	Defence	1079000	Laser	Beam	Defence
+W	usa_lazrpatriotmissag	Defence	1068000	Laser	Beam	Defence
+W	usa_microwaveflame	Tank	877000	Explosive	Cannon	Tank
+W	usa_missileaurora	Strike aircraft	1160000	Explosive	Cannon	Strike aircraft
+W	usa_missileaurora2	Strike aircraft	1160000	Explosive	Cannon	Strike aircraft
+W	usa_missiledefenderaa_gen	Rocket infantry	967000	Armor piercing	Missile	Rocket infantry
+W	usa_missiledefenderag	Rocket infantry	987000	Armor piercing	Missile	Rocket infantry
+W	usa_missiledefendergarrisoned	Defence	949397	Armor piercing	Missile	Rocket infantry
+W	usa_missiledefendergarrisoned	Light combat vehicle	837843	Armor piercing	Missile	Rocket infantry
+W	usa_missiledefenderstructure	Rocket infantry	611000	Armor piercing	Missile	Rocket infantry
+W	usa_missilestealth	Strike aircraft	933000	Armor piercing	Missile	Strike aircraft
+W	usa_motherbomb	Economy and support	970302	Explosive	Cannon	Economy and support
+W	usa_paladincannon	Tank	742000	Explosive	Cannon	Tank
+W	usa_paladinlaser	Tank	840000	Laser	Beam	Tank
+W	usa_particlecannondamage2	Structure	1146119	Explosive	Cannon	Defence
+W	usa_particlecannondamage_gen	Structure	1147225	Explosive	Cannon	Defence
+W	usa_patriotmissaa	Defence	854000	Armor piercing	Missile	Defence
+W	usa_patriotmissag	Defence	1090000	Armor piercing	Missile	Defence
+W	usa_ra2flaktrackgun_genwh	Light combat vehicle	558880	Fragmentation	Anti-air burst	Light combat vehicle
+W	usa_ra2miragegun_genwh	Light combat vehicle	718239	Armor piercing	Cannon	Light combat vehicle
+W	usa_ra2radbeamweapon_genwh	Light combat vehicle	748667	Chemical	Spray	Light combat vehicle
+W	usa_rangerflashbang	Line infantry	890687	Explosive	Cannon	Line infantry
+W	usa_rangermg	Line infantry	543000	Small arms	Bullet	Line infantry
+W	usa_rangermggarrison	Defence	608632	Small arms	Bullet	Line infantry
+W	usa_rangermggarrison	Light combat vehicle	537118	Small arms	Bullet	Line infantry
+W	usa_raptormissile_aa	Capital	896000	Armor piercing	Missile	Capital
+W	usa_raptormissile_aa	Fighter	869000	Armor piercing	Missile	Fighter
+W	usa_raptormissileag	Capital	1009000	Armor piercing	Missile	Capital
+W	usa_raptormissileag	Fighter	1012000	Armor piercing	Missile	Fighter
+W	usa_raptormissileag_raptorjetmissileweapon	Fighter	1012000	Armor piercing	Missile	Fighter
+W	usa_sentrydronemg_gen	Light combat vehicle	558000	Explosive	Cannon	Light combat vehicle
+W	usa_shockwaveunstableeffectexplosion	Structure	990370	Explosive	Cannon	Defence
+W	usa_strategycenterobus	Defence	985000	Explosive	Cannon	Defence
+W	usa_tomahawk	Artillery	1008000	Armor piercing	Missile	Artillery
+W	usacomancheatmissile	Strike aircraft	445000	Armor piercing	Missile	Strike aircraft
+W	usacomanchecannon	Strike aircraft	549000	Small arms	Bullet	Strike aircraft
+W	usacomanchepods	Strike aircraft	1009815	Explosive	Cannon	Strike aircraft
+W	usalazrpatriotassistaa	Defence	1167000	Explosive	Cannon	Defence
+W	usalazrpatriotassistag	Defence	1061000	Explosive	Cannon	Defence
+W	usapatriotassistaa	Defence	1167000	Explosive	Cannon	Defence
+W	usapatriotassistag	Defence	1061000	Explosive	Cannon	Defence
+U	china_badger_husk	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	china_combatcycle	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	2054000
+U	china_jetmignapalmstriker	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	china_leangcombatcycleterror	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	2444000
+U	china_leangdragontank	Medium	Vehicle	Tank	30	Tank	915000
+U	china_leanggattlingcannon	Heavy	Building	Defence	40	Defence	1751000
+U	china_leanggattlingtank	Medium	Vehicle	Anti-air	30	Anti-air	1518000
+U	china_leanghelix	Light	Aircraft	Strike aircraft	20	Strike aircraft	1312000
+U	china_leangoverlordtank	Heavy	Vehicle	Tank	40	Tank	1028000
+U	china_leangpatriot	Heavy	Building	Defence	40	Defence	836000
+U	china_leangranger	Light	Infantry	Line infantry	20	Line infantry	1187000
+U	china_leangraptor	Light	Aircraft	Fighter	20	Fighter	983000
+U	china_leangtankhunter	Light	Infantry	Rocket infantry	20	Rocket infantry	948000
+U	china_leangtunnelnetwork	Heavy	Building	Defence	40	Defence	1008000
+U	china_neutronmine	Scout	Vehicle	Economy and support	10	Economy and support	1000000
+U	china_paladintank	Heavy	Vehicle	Tank	40	Tank	987000
+U	china_pathfinder	Light	Infantry	Sniper	20	Sniper	1384000
+U	china_ranger	Light	Infantry	Line infantry	20	Line infantry	1187000
+U	china_rocketbuggy	Light	Vehicle	Artillery	20	Artillery	2170000
+U	china_tomahawk	Heavy	Vehicle	Artillery	40	Artillery	1409000
+U	china_tunnelnetwork	Heavy	Building	Defence	40	Defence	1008000
+U	gla_cargoplane_paradrop	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_b52bomber_b52	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_biohazardtech	Light	Infantry	Line infantry	20	Line infantry	1187000
+U	usa_cargoplane_carpet	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+U	usa_humvee_bot1	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1200000
+U	usa_humvee_bot2	Light	Vehicle	Light combat vehicle	20	Light combat vehicle	1200000
+U	usa_jetb52	Scout	Aircraft	Economy and support	10	Economy and support	1000000
+W	chflame	Economy and support	735684	Fire	Spray	Economy and support
+W	china_badger	Economy and support	758039	Explosive	Bomb	Economy and support
+W	china_infernocannonc	Economy and support	692641	Fire	Spray	Economy and support
+W	china_neutronmineexplosive	Economy and support	979623	Explosive	Cannon	Economy and support
+W	generalscarpetbombusa1223	Economy and support	975180	Explosive	Cannon	Economy and support
+U	china_clustermine_1223	Scout	Vehicle	Structure	10	Structure	1000000
+W	generalsclustermineblast1223	Structure	987206	Explosive	Cannon	Defence
 W	cyclonerocketslockon	Artillery	626000	Armor piercing	Missile	Artillery

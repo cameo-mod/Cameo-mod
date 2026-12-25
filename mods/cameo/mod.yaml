@@ -315,8 +315,6 @@ Rules:
 	# so its factions can be ordered in the lobby. tkm.yaml loads via
 	# ContentPacks/RedAlert2Mod/TKM/content.yaml (pack moved 2026-07-18).
 	# cameo|rules/z.yaml
-# Unified balance: the next line is the switch. Without it prices, health and damage are the old ones. It has to stay behind the Rules block.
-Include: unified_balance_switch.yaml
 Sequences:
 	cameo|sequences/misc.yaml
 	cameo|sequences/hexshields.yaml
@@ -676,3 +674,6 @@ Include: ContentPacks/Generals/content.yaml
 Include: ContentPacks/Generals/GLA/content.yaml
 Include: ContentPacks/Generals/China/content.yaml
 Include: ContentPacks/Generals/USA/content.yaml
+
+# Unified balance: the next line is the switch. Without it prices, health and damage are the old ones. It has to stay behind every pack.
+Include: unified_balance_switch.yaml
