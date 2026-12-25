@@ -8546,23 +8546,6 @@
       ],
       "weapon": "gla_rebelak47",
       "weapon_class_source": "template"
-     },
-     {
-      "armament_name": "bomb",
-      "damage_warheads": [],
-      "defined_in": "mods/cameo/ContentPacks/Generals/GLA/yaml/weapons_terror_cycle.yaml",
-      "design_weapon_class": null,
-      "extraction_note": "no_damage_warheads",
-      "pricing": false,
-      "range": "1c128",
-      "requires": "bomb",
-      "slot": "Armament@bomb",
-      "versus_templates": [
-       "SuicideBomberTargeting"
-      ],
-      "warheads": [],
-      "weapon": "gla_suicidetouch",
-      "weapon_class_source": "none"
      }
     ],
     "armor": {

@@ -15,10 +15,3 @@ usa_firebase:
 china_internetcenter:
 	Cargo:
 		EjectOnDeathDamage: 50
-# GLAVehicleCombatBike, GLAVehicle.ini:1363 (our China cycles are copies of it)
-china_combatcycle:
-	Cargo:
-		EjectOnDeathDamage: 100
-china_leangcombatcycleterror:
-	Cargo:
-		EjectOnDeathDamage: 100

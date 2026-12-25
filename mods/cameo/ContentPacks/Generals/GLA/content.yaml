@@ -9,13 +9,10 @@ Rules:
 	ContentPacks|Generals/GLA/yaml/promotions.yaml
 	ContentPacks|Generals/GLA/yaml/husks.yaml
 	ContentPacks|Generals/GLA/yaml/misc.yaml
-	ContentPacks|Generals/GLA/yaml/rules_terror_cycle_blast.yaml
-	ContentPacks|Generals/GLA/yaml/rules_terror_cycle_attack.yaml
 	ContentPacks|Generals/GLA/yaml/rules_soft_units_1224.yaml
 
 Weapons:
 	ContentPacks|Generals/GLA/yaml/weapons.yaml
-	ContentPacks|Generals/GLA/yaml/weapons_terror_cycle.yaml
 
 Sequences:
 	ContentPacks|Generals/GLA/yaml/sequences.yaml

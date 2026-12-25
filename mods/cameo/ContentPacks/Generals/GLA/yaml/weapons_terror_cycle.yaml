@@ -1,4 +1,0 @@
-# The Terrorist's touch: the same aiming weapon as before, from the next cell.
-gla_suicidetouch:
-	Inherits: SuicideBomberTargeting
-	Range: 1c128

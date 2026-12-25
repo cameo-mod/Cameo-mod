@@ -176,7 +176,7 @@ gla_combatcycle:
 		PassengerConditions:
 			gla_terrorist: bomb
 		DeployType: cycle
-		EjectOnDeathDamage: 100
+		EjectOnDeath: false
 		ExclusiveDeploy: true
 		PauseOnCondition: cycle-toppled
 	AttackGarrisoned:

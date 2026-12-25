@@ -106,16 +106,6 @@ Player:
 			usa_particlecannon: 22500
 			usa_strategycenter: 9000
 			usa_supplydropzone: 10500
-			usa_firebase: 4500
-			usa_firebase_e1: 4500
-			usa_firebase_e3: 4500
-			china_bunker: 4500
-			china_bunker_e1: 4500
-			china_bunker_e2: 4500
-			china_bunker_e3: 4500
-			china_fortifiedbunker: 4500
-			china_fortifiedbunker_e2: 4500
-			china_leangbunker: 4500
 	UnitBuilderBotModuleCA@generic:
 		UnitsToBuild:
 			china_assaulttroopcrawler: 1
