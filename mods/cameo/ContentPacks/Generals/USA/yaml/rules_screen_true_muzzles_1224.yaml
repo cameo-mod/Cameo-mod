@@ -1,0 +1,54 @@
+# Units whose gun pictures are drawn at even screen angles: the shot starts where the barrel is drawn (see GeneralsScreenTrueMuzzles).
+china_battlemastertank:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary
+china_dragontank:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary, firewall1
+china_emperoroverlord:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary
+china_gattlingtank:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary
+china_infernocannon:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary
+china_leangoverlordtank:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary
+china_nuclearbattlemaster:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary
+china_nuclearoverlord:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary
+china_overlordtank:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary
+china_paladintank:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary
+china_leangdragontank:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary, firewall1
+china_leanggattlingtank:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary
+gla_maraudertank:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary
+gla_scorpiontank:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary
+usa_paladintank:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary
+usa_lasercrusader:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary
+gla_quadcannon:
+	GeneralsScreenTrueMuzzles:
+		Armaments: primary
+gla_demolitionmaraudertank:
+	-GeneralsScreenTrueMuzzles:

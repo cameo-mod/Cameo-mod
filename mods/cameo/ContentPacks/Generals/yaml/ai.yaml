@@ -106,6 +106,16 @@ Player:
 			usa_particlecannon: 22500
 			usa_strategycenter: 9000
 			usa_supplydropzone: 10500
+			usa_firebase: 4500
+			usa_firebase_e1: 4500
+			usa_firebase_e3: 4500
+			china_bunker: 4500
+			china_bunker_e1: 4500
+			china_bunker_e2: 4500
+			china_bunker_e3: 4500
+			china_fortifiedbunker: 4500
+			china_fortifiedbunker_e2: 4500
+			china_leangbunker: 4500
 	UnitBuilderBotModuleCA@generic:
 		UnitsToBuild:
 			china_assaulttroopcrawler: 1
@@ -237,22 +247,11 @@ Player:
 			gla_mobileconstructionvehicle_bot: 5000
 	# Generals bots get their own unit builder (fault 3c).
 	GrantConditionOnPrerequisite@generalsbot_usa:
-		Condition: generalsbot
-		Prerequisites: usa_side
 	GrantConditionOnPrerequisite@generalsbot_china:
-		Condition: generalsbot
-		Prerequisites: china_side
 	GrantConditionOnPrerequisite@generalsbot_gla:
-		Condition: generalsbot
-		Prerequisites: gla_side
 # the stock Hard unit mix as UnitsToBuild shares, one GeneralsUnitShares table per general (GeneralsUnitBuilderBotModule reads the one enabled copy; needs step 8d).
 	# buy promotions in the order of the original's AIData.ini skill sets.
 	GeneralsSkillSetBotModule:
-		RequiresCondition: (genericbot) && generalsbot
-		Factions: usa, usaair, usalsr, usasuper, china, chinainf, chinatnk, chinaatom, gla, glatoxin, glademo, glacamo
-		Sides: usa_airforcegeneral, usa_lasergeneral, usa_superweaponsgeneral, usa_normal, china_tankgeneral, china_infantrygeneral, china_nukegeneral, china_normal, gla_demolitiongeneral, gla_stealthgeneral, gla_toxingeneral, gla_normalgeneral
-		Debug: true
-		GeneralPicks: usa_branchpick_general, usa_branchpick_spec, usa_branchpick_air, china_branchpick_general, china_branchpick_nuke, china_branchpick_armor, china_branchpick_infantry, gla_branchpick_general, gla_branchpick_toxin, gla_branchpick_stealth, gla_branchpick_demo, usa_airforcegeneral, usa_lasergeneral, usa_superweaponsgeneral, usa_normal, china_tankgeneral, china_infantrygeneral, china_nukegeneral, china_normal, gla_demolitiongeneral, gla_stealthgeneral, gla_toxingeneral, gla_normalgeneral
 		SkillSets:
 			china_infantrygeneral.1: china_promotion_redguardtraining, china_promotion_infantryparadrop, china_promotion_infantryparadrop2, china_promotion_infantryparadrop3, china_promotion_artillerybarrage1, china_promotion_carpetbombing, china_promotion_empstrike
 			china_infantrygeneral.2: china_promotion_redguardtraining, china_promotion_infantryparadrop, china_promotion_infantryparadrop2, china_promotion_infantryparadrop3, china_promotion_clustermines, china_promotion_carpetbombing, china_promotion_empstrike
@@ -375,13 +374,6 @@ Player:
 			gla_side.d1: gla_mobileconstructionvehicle_bot if cash >= 3000 & count gla_commandcenter+gla_mobileconstructionvehicle+gla_mobileconstructionvehicle_bot < 2
 			gla_side.d2: gla_mobileconstructionvehicle_bot if cash >= 20000
 			gla_side.d3: gla_mobileconstructionvehicle_bot if cash >= 40000
-		SupplyLineTypes: usa_supplycenter, china_supplycenter, china_leangsupplycenter, gla_supplystash, usa_supplydropzone, china_internetcenter, china_internetcenter_ai, gla_blackmarket
-		EnemySupplyLineTypes: usa_supplycenter, china_supplycenter, china_leangsupplycenter, gla_supplystash, usa_supplydropzone, china_internetcenter, china_internetcenter_ai, gla_blackmarket, td_gdi_tiberiumrefinery, td_nod_tiberiumrefinery, ra1_allies_alliedorerefinery, ra1_soviets_orerefinery, japan_japaneseorerefinery, ra2_soviets_orerefinery, ra2_allies_alliedorerefinery, yuri_slaveminer_deployed, ts_gdi_tiberiumrefinery, ts_nod_tiberiumrefinery, forgotten_refinery, cabal_refinery, terran_refinery, protoss_assimilator, zerg_extractor, refinery, ixian_refineryixian, ordos_refineryordos, wc2_humans_elvenlumbermill, wc2_orcs_trolllumbermill, wc2_humans_townhall, wc2_orcs_greathall, asianalliance_asianorerefinery, steelconsortium_consortiumrefinery, latinsyndicate_recyclingrefinery, naxis_orerefinery, schwarzermond_orerefinery, futuretech_refinery, tkm_orerefinery
-		ExpandSupplyTypes: usa_supplycenter, china_supplycenter, china_leangsupplycenter, gla_supplystash
-		ExpandDefenseTypes: usa_emppatriot, usa_patriotdefensesystem, usa_lazrpatriotdefensesystem, china_gattlingcannon, china_leanggattlingcannon, gla_stingersite
-		BaseCenterTypes: usa_commandcenter, china_commandcenter, china_commandcenterleang, gla_commandcenter
-		TechCenterTypes: usa_strategycenter, china_propagandacenter, gla_palace
-		SuperweaponTypes: usa_particlecannon, china_nuclearsilo, china_leangnuclearsilo, china_particlecannon, china_scudstorm, gla_scudstorm
 		ExpandCash:
 			usa: 4000
 			china: 4000
@@ -406,13 +398,6 @@ Player:
 			usa: count usa_coldfusionreactor >= 1 & count usa_barracks >= 1
 			china: count china_nuclearreactor+china_coldfusionreactor >= 1 & count china_barracks+china_leangbarracks >= 1
 			gla: count gla_worker >= 2
-		FirstSupplyMinimum: 10000
-		DefenseWait: 9000
-		ExpandCheckDelay: 210
-		MinSupplies: 25000
-		MinSuppliesFloor: 100
-		SupplyCloseCells: 7
-		SafeCells: 8
 		Keep:
 			china_normal.k1: china_hacker 12 if count china_propagandacenter >= 1
 			china_tankgeneral.k1: china_hacker 12 if count china_propagandacenter >= 1
@@ -428,7 +413,6 @@ Player:
 			china_tankgeneral.k2: china_redguard 4 if enemyinfantry 23 >= 1
 	# One owner: while the support power slice is active (sp-slice) it fires these Decisions itself, as it does for the shared module.
 	SupportPowerBotASModule@generals:
-		RequiresCondition: genericbot && generalsbot && !sp-slice
 		Decisions:
 			spyplane:
 				OrderName: SovietSpyPlane
@@ -898,20 +882,7 @@ Player:
 					CheckRadius: 5c0
 	# One owner for a Generals bot: the shared MCV manager stands down and the @generals one acts. No other seat ever holds generalsbot.
 	McvExpansionManagerBotModule:
-		RequiresCondition: (genericbot || classicbot) && !generalsbot
 	McvExpansionManagerBotModule@generals:
-		RequiresCondition: (genericbot || classicbot) && generalsbot
-		SkipUnreachableDeployCellsCondition: genericbot
-		McvTypes: usa_mobileconstructionvehicle, usa_mobileconstructionvehicle_bot, china_mobileconstructionvehicle, china_mobileconstructionvehicle_bot, china_mobileconstructionvehicleboss, china_mobileconstructionvehicleboss_bot, gla_mobileconstructionvehicle, gla_mobileconstructionvehicle_bot
-		ConstructionMcvTypes: usa_mobileconstructionvehicle, usa_mobileconstructionvehicle_bot, china_mobileconstructionvehicle, china_mobileconstructionvehicle_bot, china_mobileconstructionvehicleboss, china_mobileconstructionvehicleboss_bot, gla_mobileconstructionvehicle, gla_mobileconstructionvehicle_bot
-		ConstructionYardTypes: usa_commandcenter, china_commandcenter, china_commandcenterleang, gla_commandcenter
-		McvFactoryTypes: gla_commandcenter, china_commandcenter, usa_commandcenter
-		MinimumConstructionYardCount: 1
-		AdditionalConstructionYardCount: 1
-		BuildAdditionalMCVCashAmount: 4000
-		MoveConyardTick: 0
-		RelocateConyardsForExpansion: false
-		MinimumConyardRelocationDistance: 10
 
 World:
 	# the original's Hard attack waves plus counter teams, per general (SkirmishScripts.scb).

@@ -7924,3 +7924,12 @@ china_tacticalnukemig:
 		Filename: china_tacticalnukemig.png
 	damaged-idle:
 		Filename: china_tacticalnukemig_damaged_idle.png
+
+chbigatomicweapon:
+	Defaults:
+		Length: *
+		ZOffset: 1023
+	up:
+		Filename: atomicup.shp
+	down:
+		Filename: atomicdn.shp

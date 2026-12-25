@@ -1,0 +1,24 @@
+# The Internet Center raises its satellite dishes with Satellite Hack 1 and 2.
+china_internetcenter:
+	GrantDelayedCondition@dish1-up:
+		RequiresCondition: satellitehack1
+		Condition: dish1-up
+		Delay: 68
+	WithRestartableIdleOverlay@DISH1RISE:
+		RequiresCondition: satellitehack1 && !dish1-up && !build-incomplete
+		StartSequence: satdish1-rise
+		Sequence: satdish1
+	WithIdleOverlay@DISH1:
+		RequiresCondition: satellitehack1 && dish1-up
+		Sequence: satdish1
+	GrantDelayedCondition@dish2-up:
+		RequiresCondition: satellitehack2
+		Condition: dish2-up
+		Delay: 154
+	WithRestartableIdleOverlay@DISH2RISE:
+		RequiresCondition: satellitehack2 && !dish2-up && !build-incomplete
+		StartSequence: satdish2-rise
+		Sequence: satdish2
+	WithIdleOverlay@DISH2:
+		RequiresCondition: satellitehack2 && dish2-up
+		Sequence: satdish2

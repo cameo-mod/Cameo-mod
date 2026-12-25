@@ -1,0 +1,4 @@
+# A Terrorist's cycle that attacks kills itself as a suicide (the original's SUICIDED), so that its blast fires.
+gla_combatcycle:
+	KillsSelf@bomb:
+		DamageTypes: SuicideDeath

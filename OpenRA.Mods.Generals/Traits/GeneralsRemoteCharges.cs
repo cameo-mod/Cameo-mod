@@ -391,7 +391,8 @@ namespace OpenRA.Mods.Generals.Traits
 				&& a.TraitsImplementing<GeneralsRemoteCharges>().Any(t => !t.IsTraitDisabled && t.Targets.Count > 0);
 
 			// selected planters only; a selected planter with nothing out does not fall back to everybody else's
-			var selected = world.Selection.Actors.Where(a => a.Owner == self.Owner && a.TraitsImplementing<GeneralsRemoteCharges>().Any()).ToList();
+			var selected = GeneralsPickerGroup.Copy(world.Selection.Actors, (world.OrderGenerator as GeneralsPickActor)?.Group)
+				.Where(a => a.Owner == self.Owner && !a.IsDead && a.TraitsImplementing<GeneralsRemoteCharges>().Any()).ToList();
 			var planters = selected.Count > 0 ? selected.Where(Loaded) : world.ActorsWithTrait<GeneralsRemoteCharges>().Select(p => p.Actor).Where(Loaded);
 			foreach (var p in planters.ToList())
 				world.IssueOrder(new Order(GeneralsRemoteCharges.DetonateOrder, p, false));
@@ -416,9 +417,27 @@ namespace OpenRA.Mods.Generals.Traits
 		}
 	}
 
+	/// <summary>With the classic mouse style the engine clears the selection when a picker opens, so the selected units are copied first.</summary>
+	public static class GeneralsPickerGroup
+	{
+		/// <summary>The copy a picker takes as it opens: the selection, or what the picker already open holds (the selection is cleared by then).</summary>
+		public static IReadOnlyList<T> Copy<T>(IEnumerable<T> selection, IReadOnlyList<T> open)
+		{
+			var now = selection.ToList();
+			return now.Count > 0 ? now : open ?? new List<T>();
+		}
+
+		/// <summary>Who takes the order: the selection when there is one, else the copy.</summary>
+		public static IEnumerable<T> Chosen<T>(IEnumerable<T> selection, IReadOnlyList<T> copied)
+		{
+			return selection.Any() ? selection : copied;
+		}
+	}
+
 	// A panel button's target cursor: every selected unit that has the ability gets the order; with none selected, the button's own unit does
 	public sealed class GeneralsPickActor : OrderGenerator
 	{
+		public readonly IReadOnlyList<Actor> Group;
 		readonly Actor owner;
 		readonly string power;
 		readonly string order;
@@ -432,8 +451,15 @@ namespace OpenRA.Mods.Generals.Traits
 
 		public GeneralsPickActor(Actor owner, string power, SupportPowerManager manager, string cursor, string blockedCursor, string order,
 			Func<Actor, bool> has, Func<Actor, Actor, bool> can)
+			// the copy is taken in the arguments, before the base constructor of the other constructor clears the selection
+			: this(owner, power, manager, cursor, blockedCursor, order, has, can,
+				GeneralsPickerGroup.Copy(owner.World.Selection.Actors, (owner.World.OrderGenerator as GeneralsPickActor)?.Group)) { }
+
+		GeneralsPickActor(Actor owner, string power, SupportPowerManager manager, string cursor, string blockedCursor, string order,
+			Func<Actor, bool> has, Func<Actor, Actor, bool> can, IReadOnlyList<Actor> group)
 			: base(owner.World)
 		{
+			Group = group;
 			this.owner = owner;
 			this.power = power;
 			this.manager = manager;
@@ -446,7 +472,8 @@ namespace OpenRA.Mods.Generals.Traits
 
 		Actor[] Users(World world)
 		{
-			var selected = world.Selection.Actors.Where(a => a.Owner == owner.Owner && a.IsInWorld && !a.IsDead && has(a)).ToArray();
+			var selected = GeneralsPickerGroup.Chosen(world.Selection.Actors, Group)
+				.Where(a => a.Owner == owner.Owner && a.IsInWorld && !a.IsDead && has(a)).ToArray();
 			return selected.Length > 0 ? selected : new[] { owner };
 		}
 

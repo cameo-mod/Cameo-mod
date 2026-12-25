@@ -231,7 +231,8 @@ namespace OpenRA.Mods.Generals.Traits
 
 		public static void Say(Actor self, string phrase)
 		{
-			if (phrase == null)
+			// the hack runs on every machine; retail plays her lines for the owner only
+			if (phrase == null || !GeneralsOwnerVoice.Hears(self.Owner, self.World.LocalPlayer))
 				return;
 
 			foreach (var v in self.TraitsImplementing<IVoiced>())

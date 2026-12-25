@@ -1,0 +1,48 @@
+# The single values of ai.yaml. A pack's ai.yaml may only add list rows (they join across packs).
+Player:
+	GrantConditionOnPrerequisite@generalsbot_usa:
+		Condition: generalsbot
+		Prerequisites: usa_side
+	GrantConditionOnPrerequisite@generalsbot_china:
+		Condition: generalsbot
+		Prerequisites: china_side
+	GrantConditionOnPrerequisite@generalsbot_gla:
+		Condition: generalsbot
+		Prerequisites: gla_side
+	GeneralsSkillSetBotModule:
+		RequiresCondition: (genericbot) && generalsbot
+		Factions: usa, usaair, usalsr, usasuper, china, chinainf, chinatnk, chinaatom, gla, glatoxin, glademo, glacamo
+		Sides: usa_airforcegeneral, usa_lasergeneral, usa_superweaponsgeneral, usa_normal, china_tankgeneral, china_infantrygeneral, china_nukegeneral, china_normal, gla_demolitiongeneral, gla_stealthgeneral, gla_toxingeneral, gla_normalgeneral
+		Debug: true
+		GeneralPicks: usa_branchpick_general, usa_branchpick_spec, usa_branchpick_air, china_branchpick_general, china_branchpick_nuke, china_branchpick_armor, china_branchpick_infantry, gla_branchpick_general, gla_branchpick_toxin, gla_branchpick_stealth, gla_branchpick_demo, usa_airforcegeneral, usa_lasergeneral, usa_superweaponsgeneral, usa_normal, china_tankgeneral, china_infantrygeneral, china_nukegeneral, china_normal, gla_demolitiongeneral, gla_stealthgeneral, gla_toxingeneral, gla_normalgeneral
+		SupplyLineTypes: usa_supplycenter, china_supplycenter, china_leangsupplycenter, gla_supplystash, usa_supplydropzone, china_internetcenter, china_internetcenter_ai, gla_blackmarket
+		EnemySupplyLineTypes: usa_supplycenter, china_supplycenter, china_leangsupplycenter, gla_supplystash, usa_supplydropzone, china_internetcenter, china_internetcenter_ai, gla_blackmarket, td_gdi_tiberiumrefinery, td_nod_tiberiumrefinery, ra1_allies_alliedorerefinery, ra1_soviets_orerefinery, japan_japaneseorerefinery, ra2_soviets_orerefinery, ra2_allies_alliedorerefinery, yuri_slaveminer_deployed, ts_gdi_tiberiumrefinery, ts_nod_tiberiumrefinery, forgotten_refinery, cabal_refinery, terran_refinery, protoss_assimilator, zerg_extractor, refinery, ixian_refineryixian, ordos_refineryordos, wc2_humans_elvenlumbermill, wc2_orcs_trolllumbermill, wc2_humans_townhall, wc2_orcs_greathall, asianalliance_asianorerefinery, steelconsortium_consortiumrefinery, latinsyndicate_recyclingrefinery, naxis_orerefinery, schwarzermond_orerefinery, futuretech_refinery, tkm_orerefinery
+		ExpandSupplyTypes: usa_supplycenter, china_supplycenter, china_leangsupplycenter, gla_supplystash
+		ExpandDefenseTypes: usa_emppatriot, usa_patriotdefensesystem, usa_lazrpatriotdefensesystem, china_gattlingcannon, china_leanggattlingcannon, gla_stingersite
+		BaseCenterTypes: usa_commandcenter, china_commandcenter, china_commandcenterleang, gla_commandcenter
+		TechCenterTypes: usa_strategycenter, china_propagandacenter, gla_palace
+		SuperweaponTypes: usa_particlecannon, china_nuclearsilo, china_leangnuclearsilo, china_particlecannon, china_scudstorm, gla_scudstorm
+		FirstSupplyMinimum: 10000
+		DefenseWait: 9000
+		ExpandCheckDelay: 210
+		MinSupplies: 25000
+		MinSuppliesFloor: 100
+		SupplyCloseCells: 7
+		SafeCells: 8
+	SupportPowerBotASModule@generals:
+		RequiresCondition: genericbot && generalsbot && !sp-slice
+	McvExpansionManagerBotModule:
+		RequiresCondition: (genericbot || classicbot) && !generalsbot
+	McvExpansionManagerBotModule@generals:
+		RequiresCondition: (genericbot || classicbot) && generalsbot
+		SkipUnreachableDeployCellsCondition: genericbot
+		McvTypes: usa_mobileconstructionvehicle, usa_mobileconstructionvehicle_bot, china_mobileconstructionvehicle, china_mobileconstructionvehicle_bot, china_mobileconstructionvehicleboss, china_mobileconstructionvehicleboss_bot, gla_mobileconstructionvehicle, gla_mobileconstructionvehicle_bot
+		ConstructionMcvTypes: usa_mobileconstructionvehicle, usa_mobileconstructionvehicle_bot, china_mobileconstructionvehicle, china_mobileconstructionvehicle_bot, china_mobileconstructionvehicleboss, china_mobileconstructionvehicleboss_bot, gla_mobileconstructionvehicle, gla_mobileconstructionvehicle_bot
+		ConstructionYardTypes: usa_commandcenter, china_commandcenter, china_commandcenterleang, gla_commandcenter
+		McvFactoryTypes: gla_commandcenter, china_commandcenter, usa_commandcenter
+		MinimumConstructionYardCount: 1
+		AdditionalConstructionYardCount: 1
+		BuildAdditionalMCVCashAmount: 4000
+		MoveConyardTick: 0
+		RelocateConyardsForExpansion: false
+		MinimumConyardRelocationDistance: 10

@@ -1,5 +1,5 @@
 Speech:
-	DisablePrefixes: BattlePlanBombardment, BattlePlanSearchAndDestroy, BattlePlanHoldTheLine
+	DisablePrefixes: BattlePlanBombardment, BattlePlanSearchAndDestroy, BattlePlanHoldTheLine, GenUpgradeHelixBunker, GenUpgradeHelixGattlingCannon, GenUpgradeHelixNapalmBomb, GenUpgradeHelixNukeBomb, GenUpgradeHelixSpeakerTower
 	Notifications:
 		ScudStormReady: scudrea1
 			Priority: true

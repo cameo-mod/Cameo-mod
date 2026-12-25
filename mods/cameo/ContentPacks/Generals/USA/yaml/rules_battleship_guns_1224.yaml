@@ -1,0 +1,11 @@
+# Both Battleship guns sit on the deck and point forward.
+usa_battleship:
+	Turreted@PRIMARY:
+		Offset: -500,31,0
+		InitialFacing: 512
+	Turreted@SECONDARY:
+		Offset: 371,31,0
+	Armament@PRIMARY:
+		LocalOffset: 128,-29,107, 128,29,107, 128,0,107
+	Armament@SECONDARY:
+		LocalOffset: 128,-29,107, 128,29,107, 128,0,107

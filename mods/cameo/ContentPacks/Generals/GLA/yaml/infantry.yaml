@@ -317,6 +317,7 @@ gla_toxinrebel:
 		Description: actor_gla_toxinrebel.description
 	Armament@PRIMARY:
 		Weapon: gla_rebel_toxin
+		-MuzzleSequence:
 		LocalOffset: 256,43,341
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -953,43 +954,43 @@ gla_toxinrebel:
 # condition nothing grants (generals-never-prone).
 gla_hijacker:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 gla_jarmenkell:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 gla_miasma_comingsoon:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 gla_mirage_comingsoon:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 gla_rebel:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 gla_rpgtrooper:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 gla_saboteur:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 gla_stingersite_soldier:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 gla_tinker_comingsoon:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 gla_toxinrebel:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 # Retail wounded stance is the REALLYDAMAGED art, so infantry show it at 35 percent.
 gla_angrymobgunman_slave:

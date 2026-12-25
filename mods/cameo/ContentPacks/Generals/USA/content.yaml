@@ -15,6 +15,20 @@ Rules:
 	ContentPacks|Generals/USA/yaml/rules_repair_hp_per_step.yaml
 	ContentPacks|Generals/USA/yaml/rules_texts_1221.yaml
 	ContentPacks|Generals/USA/yaml/rules_cluster_mines_1223.yaml
+	ContentPacks|Generals/USA/yaml/rules_rods_look_1223.yaml
+	ContentPacks|Generals/USA/yaml/rules_battleship_guns_1224.yaml
+	ContentPacks|Generals/USA/yaml/rules_strategy_gun_1224.yaml
+	ContentPacks|Generals/USA/yaml/rules_strategy_autofire_1229.yaml
+	ContentPacks|Generals/USA/yaml/rules_chinook_blades_1229.yaml
+	ContentPacks|Generals/USA/yaml/rules_chinook_sound_1229.yaml
+	ContentPacks|Generals/USA/yaml/rules_carriers_1229.yaml
+	ContentPacks|Generals/USA/yaml/rules_internet_dishes_1224.yaml
+	ContentPacks|Generals/USA/yaml/rules_tank_guns_1224.yaml
+	ContentPacks|Generals/USA/yaml/rules_patriot_points_1224.yaml
+	ContentPacks|Generals/USA/yaml/rules_screen_true_muzzles_1224.yaml
+	ContentPacks|Generals/USA/yaml/rules_tomahawk_tube_1224.yaml
+	ContentPacks|Generals/USA/yaml/rules_ranger_prone_1224.yaml
+	ContentPacks|Generals/USA/yaml/rules_humvee_dead_guns_1225.yaml
 
 Weapons:
 	ContentPacks|Generals/USA/yaml/weapons.yaml
@@ -25,6 +39,7 @@ Weapons:
 	ContentPacks|Generals/USA/yaml/weapons_spectre_gun_1223.yaml
 	ContentPacks|Generals/USA/yaml/weapons_cluster_mines_1223.yaml
 	ContentPacks|Generals/USA/yaml/weapons_nuke_carpet_1223.yaml
+	ContentPacks|Generals/USA/yaml/weapons_bike_wreck.yaml
 
 Sequences:
 	ContentPacks|Generals/USA/yaml/sequences.yaml
@@ -32,6 +47,12 @@ Sequences:
 	ContentPacks|Generals/USA/yaml/sequences_bombtruck_look_1223.yaml
 	ContentPacks|Generals/USA/yaml/sequences_roof_layers_1223.yaml
 	ContentPacks|Generals/USA/yaml/sequences_wreck_layers_1223.yaml
+	ContentPacks|Generals/USA/yaml/sequences_rods_look_1223.yaml
+	ContentPacks|Generals/USA/yaml/sequences_battleship_guns_1224.yaml
+	ContentPacks|Generals/USA/yaml/sequences_wreck_roofs_1224.yaml
+	ContentPacks|Generals/USA/yaml/sequences_strategy_gun_1224.yaml
+	ContentPacks|Generals/USA/yaml/sequences_internet_dishes_1224.yaml
+	ContentPacks|Generals/USA/yaml/sequences_soft_units_1224.yaml
 
 
 Notifications:

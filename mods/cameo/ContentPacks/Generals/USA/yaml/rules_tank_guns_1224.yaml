@@ -1,0 +1,172 @@
+# Tank shots start at the tips of the barrels as they are drawn.
+china_battlemastertank:
+	Armament@Normal:
+		LocalOffset: 855,0,262
+	Armament@Atomic:
+		LocalOffset: 855,0,262
+	Armament@tankautoloader:
+		LocalOffset: 855,0,262
+	Armament@tankautoloadernuke:
+		LocalOffset: 855,0,262
+china_nuclearbattlemaster:
+	Armament@tankautoloader:
+		LocalOffset: 855,0,262
+	Armament@tankautoloadernuke:
+		LocalOffset: 855,0,262
+	Armament@Normal:
+		LocalOffset: 855,0,262
+china_dragontank:
+	Armament@Normal:
+		LocalOffset: 393,0,412
+	Armament@Blue:
+		LocalOffset: 393,0,412
+	Armament@Firewall1:
+		LocalOffset: 393,0,412
+	Armament@Firewall2:
+		LocalOffset: 393,0,412
+	Armament@FirewallB1:
+		LocalOffset: 393,0,412
+	Armament@FirewallB2:
+		LocalOffset: 393,0,412
+	Armament@FirestormButton:
+		LocalOffset: 393,0,412
+	Armament@FirestormButtonBlue:
+		LocalOffset: 393,0,412
+china_leangdragontank:
+	Armament@Normal:
+		LocalOffset: 393,0,412
+	Armament@Blue:
+		LocalOffset: 393,0,412
+	Armament@Firewall1:
+		LocalOffset: 393,0,412
+	Armament@Firewall2:
+		LocalOffset: 393,0,412
+	Armament@FirewallB1:
+		LocalOffset: 393,0,412
+	Armament@FirewallB2:
+		LocalOffset: 393,0,412
+	Armament@FirestormButton:
+		LocalOffset: 393,0,412
+	Armament@FirestormButtonBlue:
+		LocalOffset: 393,0,412
+china_gattlingtank:
+	Armament@1:
+		LocalOffset: 564,52,489, 564,-52,489, 564,52,541, 564,-52,541
+	Armament@AA:
+		LocalOffset: 564,52,489, 564,-52,489, 564,52,541, 564,-52,541
+china_leanggattlingtank:
+	Armament@1:
+		LocalOffset: 564,52,489, 564,-52,489, 564,52,541, 564,-52,541
+	Armament@AA:
+		LocalOffset: 564,52,489, 564,-52,489, 564,52,541, 564,-52,541
+china_ecmtank:
+	Armament:
+		LocalOffset: 213,0,403
+	Armament@charge:
+		LocalOffset: 213,0,403
+china_infernocannon:
+	Armament@Normal:
+		LocalOffset: 1462,0,380
+	Armament@Blue:
+		LocalOffset: 1462,0,380
+china_paladintank:
+	Armament@Normal:
+		LocalOffset: 1273,0,345
+usa_paladintank:
+	Armament@Normal:
+		LocalOffset: 1273,0,345
+china_rocketbuggy:
+	Armament@Toxin:
+		LocalOffset: 175,-159,315, 175,159,315
+	Armament@Demo:
+		LocalOffset: 175,-159,315, 175,159,315
+	Armament@Normal:
+		LocalOffset: 175,-159,315, 175,159,315
+	Armament@NormalUp:
+		LocalOffset: 175,-159,315, 175,159,315
+	Armament@Extra:
+		LocalOffset: 175,159,315, 175,-159,315
+gla_rocketbuggy:
+	Armament@Toxin:
+		LocalOffset: 175,-159,315, 175,159,315
+	Armament@Demo:
+		LocalOffset: 175,-159,315, 175,159,315
+	Armament@Normal:
+		LocalOffset: 175,-159,315, 175,159,315
+	Armament@NormalUp:
+		LocalOffset: 175,-159,315, 175,159,315
+	Armament@Extra:
+		LocalOffset: 175,159,315, 175,-159,315
+china_tomahawk:
+	Armament@Normal:
+		LocalOffset: 555,202,336
+usa_tomahawk:
+	Armament@Normal:
+		LocalOffset: 555,202,336
+china_leangsentrydrone:
+	Armament@Normal:
+		LocalOffset: 420,0,235
+usa_sentrydrone:
+	Armament@Normal:
+		LocalOffset: 420,0,235
+usa_lasercrusader:
+	Armament@Normal:
+		LocalOffset: 1106,0,283
+gla_maraudertank:
+	Armament@Normal:
+		LocalOffset: 937,0,298
+	Armament@Toxin:
+		LocalOffset: 937,0,298
+	Armament@ToxinBeta:
+		LocalOffset: 937,0,298
+	Armament@NormalScrap1:
+		LocalOffset: 1022,0,255
+	Armament@ToxinScrap1:
+		LocalOffset: 1022,0,255
+	Armament@ToxinBetaScrap1:
+		LocalOffset: 1022,0,255
+	Armament@NormalElite:
+		LocalOffset: 1086,121,233, 1086,-121,233
+	Armament@ToxinElite:
+		LocalOffset: 1086,121,233, 1086,-121,233
+	Armament@ToxinBetaElite:
+		LocalOffset: 1086,121,233, 1086,-121,233
+gla_quadcannon:
+	Armament@2:
+		LocalOffset: 469,149,446, 469,-149,446, 469,-149,382, 469,149,382
+	Armament@2AA:
+		LocalOffset: 469,149,446, 469,-149,446, 469,-149,382, 469,149,382
+	Armament@2Salvage:
+		LocalOffset: 588,200,483, 588,-200,483, 588,-200,371, 588,200,371
+	Armament@2AAScrap:
+		LocalOffset: 588,200,483, 588,-200,483, 588,-200,371, 588,200,371
+gla_scorpiontank:
+	Armament@Normal:
+		LocalOffset: 444,0,349
+	Armament@Toxin:
+		LocalOffset: 444,0,349
+	Armament@ToxinBeta:
+		LocalOffset: 444,0,349
+	Armament@Missile:
+		LocalOffset: 77,144,462
+	Armament@MissileThrax:
+		LocalOffset: 77,144,462
+	Armament@Missile2:
+		LocalOffset: 77,144,462
+	Armament@MissileThrax2:
+		LocalOffset: 77,144,462
+	Armament@NormalSalvage:
+		LocalOffset: 444,0,349
+gla_toxintractor:
+	Armament@Normal:
+		LocalOffset: 376,0,523
+	Armament@Beta:
+		LocalOffset: 376,0,523
+	Armament@Gamma:
+		LocalOffset: 376,0,523
+	Armament@ContaminateButton:
+		LocalOffset: 376,0,523
+	Armament@ContaminateButtonBeta:
+		LocalOffset: 376,0,523
+	Armament@ContaminateButtonGamma:
+		LocalOffset: 376,0,523

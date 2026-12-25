@@ -845,31 +845,31 @@ china_pathfinder:
 
 china_colonelburton:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 china_jarmenkell:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 china_leangtankhunter:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 china_minigunner:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 china_ranger:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 china_redguard:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 china_tankhunter:
 	TakeCover:
-		RequiresCondition: false
+		DamageTriggers: GeneralsNeverProne
 
 # Retail wounded stance is the REALLYDAMAGED art, so infantry show it at 35 percent.
 china_blacklotus:

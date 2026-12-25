@@ -844,7 +844,7 @@ china_nuclearsilo:
 		SpawnOffset: 3c0,0,-1c512
 		DisplayBeacon: True
 		BeaconPosters:
-			1: raatomicon
+			1: atomic
 		DisplayTimerRelationships: Ally, Neutral, Enemy
 		DisplayRadarPing: True
 		CameraRange: 10c0

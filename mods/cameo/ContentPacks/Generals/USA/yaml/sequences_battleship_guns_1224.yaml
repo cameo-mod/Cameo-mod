@@ -1,0 +1,4 @@
+# The Battleship gun on the deck.
+usa_battleship:
+	turret:
+		Filename: generals_battleship_turret_1224.png

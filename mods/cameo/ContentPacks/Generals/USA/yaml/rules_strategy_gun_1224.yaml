@@ -1,0 +1,10 @@
+# The Strategy Center shows its gun while Bombardment is the plan.
+usa_strategycenter:
+	WithIdleOverlay@plangunbase:
+		RequiresCondition: battleplan-bombard && !build-incomplete
+		Sequence: plan-chassis-overlay
+	Turreted:
+		Offset: -1045,21,0
+		InitialFacing: 384
+	Armament:
+		LocalOffset: 1062,0,423

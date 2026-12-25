@@ -1,0 +1,5 @@
+# The flying piece of a destroyed Combat Cycle is debris: no damage (the original's).
+gla_bikehusk:
+	Warhead@Demolition_Light:
+		Damage: 0
+		ValidRelationships: None

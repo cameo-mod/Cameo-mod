@@ -1,0 +1,27 @@
+# The Cold Fusion Reactor's control rods rise with the upgrade.
+usa_coldfusionreactor:
+	GrantDelayedCondition@rodsup:
+		RequiresCondition: powerupgrade || powerupgrade2
+		Condition: rods-up
+		Delay: 20
+	WithRestartableIdleOverlay@RODSRISE:
+		RequiresCondition: (powerupgrade || powerupgrade2) && !rods-up && !build-incomplete
+		StartSequence: idle-rods-rise
+		Sequence: idle-rods
+	WithIdleOverlay@RODS:
+		RequiresCondition: powerupgrade && rods-up
+	WithIdleOverlay@RODS2:
+		RequiresCondition: powerupgrade2 && rods-up
+china_coldfusionreactor:
+	GrantDelayedCondition@rodsup:
+		RequiresCondition: powerupgrade || powerupgrade2
+		Condition: rods-up
+		Delay: 20
+	WithRestartableIdleOverlay@RODSRISE:
+		RequiresCondition: (powerupgrade || powerupgrade2) && !rods-up && !build-incomplete
+		StartSequence: idle-rods-rise
+		Sequence: idle-rods
+	WithIdleOverlay@RODS:
+		RequiresCondition: powerupgrade && rods-up
+	WithIdleOverlay@RODS2:
+		RequiresCondition: powerupgrade2 && rods-up

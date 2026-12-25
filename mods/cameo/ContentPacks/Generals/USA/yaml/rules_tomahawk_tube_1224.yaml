@@ -1,0 +1,17 @@
+# The tube empties when the missile leaves, not at the order
+usa_tomahawk:
+	GrantConditionOnAttack@tube:
+		Condition: tube-launched
+		RevokeDelay: 201
+	WithSpriteTurret@Reload:
+		RequiresCondition: reloading && tube-launched
+	WithSpriteTurret@Normal:
+		RequiresCondition: !(reloading && tube-launched)
+china_tomahawk:
+	GrantConditionOnAttack@tube:
+		Condition: tube-launched
+		RevokeDelay: 201
+	WithSpriteTurret@Reload:
+		RequiresCondition: reloading && tube-launched
+	WithSpriteTurret@Normal:
+		RequiresCondition: !(reloading && tube-launched)

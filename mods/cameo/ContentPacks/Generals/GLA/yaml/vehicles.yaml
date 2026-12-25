@@ -176,14 +176,14 @@ gla_combatcycle:
 		PassengerConditions:
 			gla_terrorist: bomb
 		DeployType: cycle
-		EjectOnDeath: false
+		EjectOnDeathDamage: 100
 		ExclusiveDeploy: true
 		PauseOnCondition: cycle-toppled
 	AttackGarrisoned:
 		Armaments: primary
 		PortOffsets: 384,0,128, 224,-341,128, -224,-341,128, -384,0,128, -224,341,128, 224,341,128
 		PortYaws: 0, 176, 341, 512, 682, 853
-		PortCones: 88, 88, 88, 88, 88, 88
+		PortCones: 512, 512, 512, 512, 512, 512
 		Voice: Attack
 		PauseOnCondition: (chronobeamed) || disabled
 	RenderRangeCircle:
@@ -3986,7 +3986,7 @@ gla_toxintractor:
 gla_battlebus:
 	Cargo:
 		UnloadVoice: Unload
-		EjectOnDeath: false
+		EjectOnDeathDamage: 50
 
 gla_battlebus_e1:
 	Cargo:
