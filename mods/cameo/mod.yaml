@@ -676,4 +676,3 @@ Include: ContentPacks/Generals/China/content.yaml
 Include: ContentPacks/Generals/USA/content.yaml
 
 # Unified balance: the next line is the switch. Without it prices, health and damage are the old ones. It has to stay behind every pack.
-Include: unified_balance_switch.yaml
