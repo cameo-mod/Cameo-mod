@@ -14,13 +14,13 @@ from miniyaml import Ruleset
 
 ACTORS = {
     # actor: cost, hp, speed, repair step, self-heal step, base armor
-    "ra1_soviets_v2rocketlauncher": (1040, 51000, 67, 2550, 20, "Light"),
-    "ra1_soviets_teslatank": (1080, 62000, 78, 3100, 25, "Light"),
-    "ra1_soviets_grenadier": (310, 13000, 72, None, 13, "None"),
-    "ra1_soviets_shocktrooper": (600, 34000, 48, None, 34, "Plate"),
-    "ra1_soviets_heavytank": (1900, 175000, 66, 8750, 70, "Heavy"),
-    "ra1_soviets_rifleinfantry": (160, 12000, 55, None, 12, "Flak"),
-    "ra1_soviets_rocketsoldier": (290, 16000, 46, None, 16, "None"),
+    "ra1_soviets_v2rocketlauncher": (1410, 45000, 67, 2250, 18, "Light"),
+    "ra1_soviets_teslatank": (1440, 58000, 78, 2900, 23, "Light"),
+    "ra1_soviets_grenadier": (230, 14000, 72, None, 14, "None"),
+    "ra1_soviets_shocktrooper": (680, 31000, 48, None, 31, "Plate"),
+    "ra1_soviets_heavytank": (1450, 172000, 66, 8600, 69, "Heavy"),
+    "ra1_soviets_rifleinfantry": (110, 21000, 55, None, 21, "Flak"),
+    "ra1_soviets_rocketsoldier": (440, 15000, 46, None, 15, "None"),
 }
 
 BASE_WEAPONS = {

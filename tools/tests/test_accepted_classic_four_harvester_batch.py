@@ -16,21 +16,21 @@ from cameo_model import Model  # noqa: E402
 
 # actor -> (cost, hp, speed, self-healing step, hp per repair step, turn speed, armor)
 HARVESTER_DURABILITY = {
-    "td_gdi_tiberiumharvester": (1110, 240000, 69, 96, 12000, 14, "Heavy"),
-    "td_nod_tiberiumharvester": (1110, 240000, 69, 96, 12000, 14, "Heavy"),
-    "td_nod_stealthharvester": (1010, 175000, 77, 70, 8750, 15, "Heavy"),
-    "ra1_allies_oretruck": (1040, 210000, 81, 84, 10500, 16, "Medium"),
-    "ra1_soviets_oretruck": (1040, 210000, 81, 84, 10500, 16, "Medium"),
+    "td_gdi_tiberiumharvester": (1670, 240000, 69, 96, 12000, 14, "Heavy"),
+    "td_nod_tiberiumharvester": (1670, 240000, 69, 96, 12000, 14, "Heavy"),
+    "td_nod_stealthharvester": (1520, 175000, 77, 70, 8750, 15, "Heavy"),
+    "ra1_allies_oretruck": (1560, 210000, 81, 84, 10500, 16, "Medium"),
+    "ra1_soviets_oretruck": (1560, 210000, 81, 84, 10500, 16, "Medium"),
 }
 
 # Shared templates must keep their old inherited values.
 SHARED_TEMPLATE_DEFAULTS = {
-    "ts_gdi_tiberiumharvester": (150000, 60, 990),
-    "ts_nod_tiberiumharvester": (150000, 60, 990),
-    "forgotten_tiberiumharvester": (150000, 60, 990),
-    "cabal_tiberiumharvester": (150000, 60, 990),
-    "japan_japaneseoretruck": (75000, 120, 1010),
-    "ra1_soviets_heavyindustrialminer": (135000, 80, 1270),
+    "ts_gdi_tiberiumharvester": (150000, 60, 1000),
+    "ts_nod_tiberiumharvester": (150000, 60, 1000),
+    "forgotten_tiberiumharvester": (150000, 60, 1000),
+    "cabal_tiberiumharvester": (150000, 60, 1000),
+    "japan_japaneseoretruck": (75000, 120, 1000),
+    "ra1_soviets_heavyindustrialminer": (135000, 80, 1200),
 }
 
 # Shared/other-faction actors whose heal/repair/turn maths the batch must

@@ -158,9 +158,13 @@ class RemovalAcrossBlocksTest(unittest.TestCase):
         node = self.resolve("a:\n\tFresh:\n\t\tX: 1\n\t\t-X:\n")
         self.assertEqual(self.keys(node, "Fresh"), [])
 
+    def test_a_removal_two_levels_down_applies_in_a_new_node(self):
+        node = self.resolve("a:\n\tFresh:\n\t\tSub:\n\t\t\tX: 1\n\t\t\tY: 1\n\t\t\t-X:\n")
+        self.assertEqual([c.key for c in node.child("Fresh").child("Sub").children], ["Y"])
+
     def test_joining_blocks_applies_no_removal(self):
         first = [miniyaml.Node("A", "1"), miniyaml.Node("B", "2")]
-        joined = miniyaml.merge_definitions(first, [miniyaml.Node("-A", ""), miniyaml.Node("A", "3")])
+        joined = miniyaml.merge_partial(first,[miniyaml.Node("-A", ""), miniyaml.Node("A", "3")])
         self.assertEqual([(n.key, n.value) for n in joined],
                          [("A", "1"), ("B", "2"), ("-A", ""), ("A", "3")])
 

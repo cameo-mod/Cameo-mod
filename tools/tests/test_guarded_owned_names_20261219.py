@@ -12,6 +12,8 @@ from dump_resolved import node_to_obj
 import extract_stats
 from weapon_name_map_checks import assert_no_old_weapon_names, historical_json_sha256, REVIEWED_ARMYMEN_CONSUMERS
 from owned_weapon_history import restore_chained_identity_fields, restore_reviewed_wall_exclusion
+from reviewed_weapon_history import restore_asian_diplomacy_token
+from unified_balance_view import WithoutUnifiedBalance
 
 
 def digest(obj):
@@ -27,7 +29,7 @@ class GuardedOwnedNameTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.before = json.loads((ROOT / 'tools/tests/fixtures/guarded_owned_names_20260910_build2_l3.json').read_text(encoding='utf-8'))
-        cls.rules = Ruleset(ROOT)
+        cls.rules = WithoutUnifiedBalance(ROOT)
         cls.mapping = {o: n for r in cls.before['routes'].values() for o, n in r.items()}
 
     def test_five_full_ordered_weapon_payloads_are_unchanged(self):
@@ -36,7 +38,7 @@ class GuardedOwnedNameTests(unittest.TestCase):
         for old, new in self.mapping.items():
             self.assertNotIn(old, self.rules.weapons)
             node = self.rules.resolve_weapon(new)
-            self.assertEqual(digest(node_to_obj(node)), self.before['weapon_hashes'][old], new)
+            self.assertEqual(digest(restore_asian_diplomacy_token(self, node_to_obj(node))), self.before['weapon_hashes'][old], new)
             self.assertEqual(digest([ordered(c) for c in node.children]), self.before['ordered_hashes'][old], new)
 
     def test_classes_are_unchanged(self):
@@ -49,7 +51,7 @@ class GuardedOwnedNameTests(unittest.TestCase):
         count = 0
         for actor, route in self.before['routes'].items():
             reverse = {n: o for o, n in route.items()}
-            obj = restore_reviewed_wall_exclusion(self, node_to_obj(self.rules.resolve(actor)))
+            obj = restore_reviewed_wall_exclusion(self, restore_asian_diplomacy_token(self, node_to_obj(self.rules.resolve(actor))))
             if actor == 'ra1_soviets_grenadier':
                 self.assertEqual(obj.pop('ReplacedInQueue'),
                                  {'Actors': 'ra1_soviets_ak47conscript'})

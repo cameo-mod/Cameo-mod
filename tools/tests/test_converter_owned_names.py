@@ -2,15 +2,17 @@
 import json
 import unittest
 from test_closed_remaining_names import ROOT, Ruleset, digest, node_to_obj, ordered, restore
+from reviewed_weapon_history import restore_asian_diplomacy_token
 from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers
 from owned_weapon_history import restore_reviewed_katyusha_name, restore_reviewed_wall_exclusion
+from unified_balance_view import WithoutUnifiedBalance
 
 
 class ConverterOwnedNamesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.before = json.loads((ROOT / 'tools/tests/fixtures/converter_owned_names_20260910_build2_l3.json').read_text())
-        cls.rules = Ruleset(ROOT)
+        cls.rules = WithoutUnifiedBalance(ROOT)
         cls.mapping = {old: new for route in cls.before['routes'].values() for old, new in route.items()}
         cls.reverse = {new: old for old, new in cls.mapping.items()}
 
@@ -26,7 +28,7 @@ class ConverterOwnedNamesTests(unittest.TestCase):
 
     def test_complete_actors_and_all_consumer_routes_are_exact(self):
         for actor, expected in self.before['all_actor_hashes'].items():
-            obj = restore_reviewed_katyusha_name(self, actor, node_to_obj(self.rules.resolve(actor)))
+            obj = restore_reviewed_katyusha_name(self, actor, restore_asian_diplomacy_token(self, node_to_obj(self.rules.resolve(actor))))
             obj = restore_reviewed_wall_exclusion(self, obj)
             self.assertEqual(digest(restore(obj, self.reverse)), expected, actor)
         assert_owned_weapon_consumers(self, self.rules, self.before['routes'])

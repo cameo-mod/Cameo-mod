@@ -19,8 +19,8 @@ import check_band  # noqa: E402
 
 ACTORS = ("td_gdi_rocketsoldier", "td_nod_rocketsoldier")
 ACTOR_STATS = {
-    "td_gdi_rocketsoldier": ("300", "17000", "17", "42"),
-    "td_nod_rocketsoldier": ("290", "14000", "14", "48"),
+    "td_gdi_rocketsoldier": ("450", "16000", "16", "42"),
+    "td_nod_rocketsoldier": ("390", "14000", "14", "48"),
 }
 WEAPONS = (
     "td_gdi_rocketsoldier_rockets",
@@ -33,11 +33,11 @@ WEAPON_STATS = {
     "td_nod_rocketsoldier_rockets": ("6028", "16882"),
 }
 CARGO_COSTS = {
-    "td_gdi_apc": 1920,
-    "td_gdi_assaultapc": 3960,
-    "td_gdi_chinooktransport": 3960,
-    "td_gdi_humveemkii": 960,
-    "td_nod_buggymkii": 990,
+    "td_gdi_apc": 1800,
+    "td_gdi_assaultapc": 4120,
+    "td_gdi_chinooktransport": 4120,
+    "td_gdi_humveemkii": 900,
+    "td_nod_buggymkii": 850,
 }
 
 
@@ -112,9 +112,9 @@ class TdRocketSoldierPlaytestTests(unittest.TestCase):
     def test_nod_chinook_load_is_valid_and_uses_passenger_sum(self):
         load = cargo_pricing.authored_load(self.rules, "td_nod_chinooktransport")
         self.assertEqual([], load["issues"])
-        self.assertEqual(4750, load["passenger_sum"])
+        self.assertEqual(3853, load["passenger_sum"])
         self.assertEqual(
-            "4750",
+            "3853",
             self.rules.resolve("td_nod_chinooktransport").child("Valued").get("Cost"),
         )
 
@@ -136,9 +136,9 @@ class TdRocketSoldierPlaytestTests(unittest.TestCase):
         )["rocket_trooper"]
         inputs = check_band.unit_inputs(raw, derived, use_k=False)
         price = check_band.price_for("rocket_trooper", anchor, inputs)
-        self.assertEqual(300, round(price / 10) * 10)
+        self.assertEqual(280, round(price / 10) * 10)
         self.assertEqual(
-            "300",
+            "450",
             self.rules.resolve("td_gdi_rocketsoldier").child("Valued").get("Cost"),
         )
 

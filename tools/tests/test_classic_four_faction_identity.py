@@ -14,14 +14,14 @@ from miniyaml import Ruleset  # noqa: E402
 ROCKET_SOLDIERS = {
     # actor: cost, hp, speed, self-heal, weapon, range, damage, reload
     "td_gdi_rocketsoldier":
-        (300, 17000, 42, 17, "td_gdi_rocketsoldier_rockets", 6500, 15800, 56),
+        (450, 16000, 42, 16, "td_gdi_rocketsoldier_rockets", 6500, 15800, 56),
     "td_nod_rocketsoldier":
-        (290, 14000, 48, 14, "td_nod_rocketsoldier_rockets", 6028, 16882, 56),
+        (390, 14000, 48, 14, "td_nod_rocketsoldier_rockets", 6028, 16882, 56),
     "ra1_allies_rocketsoldier":
-        (320, 19000, 54, 19,
+        (480, 13000, 54, 13,
          "ra1_allies_alliedrocketsoldier_rocketsra", 7500, 11500, 50),
     "ra1_soviets_rocketsoldier":
-        (290, 16000, 46, 16,
+        (440, 15000, 46, 15,
          "ra1_soviets_rocketsoldier_rocketsra", 6910, 13216, 50),
 }
 

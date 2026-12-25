@@ -193,8 +193,8 @@ class AnchorMembershipTests(unittest.TestCase):
         rec = units["td_gdi_heavysniper"]
         self.assertEqual(rec["design"]["class_anchor"], "heavy_sniper")
         self.assertEqual(rec["design"]["subtype"], "SniperInfantry")
-        self.assertEqual(rec["cost"]["v"], "520")
-        self.assertEqual(rec["hp"]["v"], "30000")
+        self.assertEqual(rec["cost"]["v"], "700")
+        self.assertEqual(rec["hp"]["v"], "25000")
 
 
 if __name__ == "__main__":

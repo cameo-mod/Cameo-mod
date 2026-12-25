@@ -17,10 +17,10 @@ import cargo_pricing  # noqa: E402
 
 
 TARGETS = {
-    "td_gdi_chinooktransport": (3960, 82000, 124, 25, 33, 4100),
-    "td_nod_chinooktransport": (4750, 82000, 124, 25, 33, 4100),
-    "ra1_allies_chinooktransport": (4020, 88000, 120, 24, 35, 4400),
-    "ra1_soviets_hiptransport": (3510, 104000, 118, 24, 42, 5200),
+    "td_gdi_chinooktransport": (4120, 82000, 124, 25, 33, 4100),
+    "td_nod_chinooktransport": (3853, 82000, 124, 25, 33, 4100),
+    "ra1_allies_chinooktransport": (4300, 88000, 120, 24, 35, 4400),
+    "ra1_soviets_hiptransport": (2760, 104000, 118, 24, 42, 5200),
 }
 
 # The four chassis rows inherit a separate cargo-price law.  Keep the authored
@@ -30,25 +30,25 @@ CARGO = {
     "td_gdi_chinooktransport": {
         "capacity": 8,
         "weight": 8,
-        "cost": 3960,
+        "cost": 4120,
         "units": "td_gdi_minigunner, td_gdi_grenadier, td_gdi_rocketsoldier, td_gdi_sonicmissilesoldier, td_gdi_empgrenadier, td_gdi_shotgunner, td_gdi_officer, td_gdi_heavysniper",
     },
     "td_nod_chinooktransport": {
         "capacity": 11,
         "weight": 11,
-        "cost": 4750,
+        "cost": 3853,
         "units": "td_nod_minigunner, td_nod_rocketsoldier, td_nod_flamethrower, td_nod_chemicalwarrior, td_nod_chemicalrocketsoldier, td_nod_lasertrooper, td_nod_stealthsoldier, td_nod_blackhandflamer",
     },
     "ra1_allies_chinooktransport": {
         "capacity": 10,
         "weight": 10,
-        "cost": 4020,
+        "cost": 4300,
         "units": "ra1_allies_rifleinfantry, ra1_allies_rocketsoldier, ra1_allies_sniper, ra1_allies_medic, ra1_allies_machinegunner, ra1_allies_rifleinfantry, ra1_allies_rocketsoldier, ra1_allies_sniper, ra1_allies_medic, ra1_allies_machinegunner",
     },
     "ra1_soviets_hiptransport": {
         "capacity": 8,
         "weight": 8,
-        "cost": 3510,
+        "cost": 2760,
         "units": "ra1_soviets_dog, ra1_soviets_rifleinfantry, ra1_soviets_grenadier, ra1_soviets_rocketsoldier, ra1_soviets_flamethrower, ra1_soviets_shocktrooper, ra1_soviets_firerocketsoldier, ra1_soviets_mortarsoldier",
     },
 }

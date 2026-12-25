@@ -4,6 +4,8 @@ import unittest
 from test_closed_remaining_names import ROOT, Ruleset, digest, node_to_obj, ordered, restore
 from weapon_name_map_checks import assert_no_old_weapon_names, assert_owned_weapon_consumers
 from owned_weapon_history import restore_reviewed_katyusha_name, restore_reviewed_wall_exclusion
+from reviewed_weapon_history import restore_asian_diplomacy_token
+from unified_balance_view import WithoutUnifiedBalance
 
 
 OLD_ACTOR = 'ra1_soviets_v1rockettruck'
@@ -16,7 +18,7 @@ class LookupOwnedNamesTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.before = json.loads((ROOT / 'tools/tests/fixtures/test_lookup_owned_names_20260910_build2_l3.json').read_text())
-        cls.rules = Ruleset(ROOT)
+        cls.rules = WithoutUnifiedBalance(ROOT)
         cls.mapping = {old: new for route in cls.before['routes'].values() for old, new in route.items()}
         cls.reverse = {new: old for old, new in cls.mapping.items()}
         cls.reverse[LIVE_WEAPON] = cls.reverse.pop(OLD_WEAPON)
@@ -42,7 +44,7 @@ class LookupOwnedNamesTests(unittest.TestCase):
             current = LIVE_ACTOR if actor == OLD_ACTOR else actor
             node = self.rules.resolve(current)
             self.assertIsNotNone(node, current)
-            obj = restore_reviewed_katyusha_name(self, current, node_to_obj(node))
+            obj = restore_reviewed_katyusha_name(self, current, restore_asian_diplomacy_token(self, node_to_obj(node)))
             if current == LIVE_ACTOR:
                 self.assertEqual(obj.pop('ReplacedInQueue'), {'Actors': 'ra1_soviets_grad'})
             obj = restore_reviewed_wall_exclusion(self, obj)

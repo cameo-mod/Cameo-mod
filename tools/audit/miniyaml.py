@@ -113,37 +113,10 @@ def load_text(text: str, source: str = "<memory>") -> list[Node]:
 # Merging (engine MiniYaml.Merge semantics, close approximation)
 # --------------------------------------------------------------------------- #
 
-def merge_definitions(existing: list[Node], override: list[Node]) -> list[Node]:
-    """Join two blocks of the same definition, as MiniYaml.MergePartial does for
-    node collections (engine/OpenRA.Game/MiniYaml.cs, ~L775-829).
-
-    No removal is applied here. A ``-Key`` stays in the list, so that resolving
-    inheritance applies it in order, also to an inherited node. A plain key
-    merges into its last earlier copy, unless a ``-Key`` stands after that copy;
-    then it is appended as a new node. Returns a new list; the inputs are not
-    changed."""
-    merged: list[Node] = []
-    last: dict[str, int] = {}
-    for node in (*existing, *override):
-        previous = last.get(node.key)
-        if (node.key.startswith("-") or previous is None
-                or last.get("-" + node.key, -1) > previous):
-            last[node.key] = len(merged)
-            merged.append(node.deep_copy())
-            continue
-        old = merged[previous]
-        merged[previous] = Node(node.key, node.value or old.value,
-                                merge_definitions(old.children, node.children),
-                                node.file, node.line)
-    return merged
-
-
 def _merge_into(base: list[Node], index: dict[str, Node], override: list[Node]) -> None:
-    """Apply ``override`` nodes to ``base`` in place, in order, as inheritance
-    resolving does (MiniYaml.cs ResolveInherits, ~L635-682): same-key nodes merge
-    recursively (override value wins when non-empty), ``-Key`` removes, new keys
-    append (copied so source trees are never aliased). Not for joining two
-    blocks of one definition: use ``merge_definitions``."""
+    """Merge ``override`` nodes into ``base`` in place: same-key nodes merge
+    recursively (override value wins when non-empty), ``-Key`` removes,
+    new keys append (deep-copied so source trees are never aliased)."""
     for onode in override:
         if onode.key.startswith("-"):
             target = onode.key[1:]
@@ -159,10 +132,7 @@ def _merge_into(base: list[Node], index: dict[str, Node], override: list[Node]) 
             _merge_into(existing.children, child_index, onode.children)
             existing.file, existing.line = onode.file, onode.line
         else:
-            # A new node: removals inside it apply too (the engine resolves
-            # every depth, MiniYaml.cs ~L667-673).
-            copy = Node(onode.key, onode.value, [], onode.file, onode.line)
-            _merge_into(copy.children, {}, onode.children)
+            copy = onode.deep_copy()
             base.append(copy)
             index[copy.key] = copy
 
@@ -173,6 +143,46 @@ def merge_children(base: list[Node], override: list[Node]) -> list[Node]:
     index = {n.key: n for n in result}
     _merge_into(result, index, override)
     return result
+
+
+def _is_inherits(key: str) -> bool:
+    return key == "Inherits" or key.startswith("Inherits@")
+
+
+def _last(nodes: list[Node], key: str) -> int:
+    return next((i for i in range(len(nodes) - 1, -1, -1) if nodes[i].key == key), -1)
+
+
+def _needs_resolve(nodes: list[Node]) -> bool:
+    """An ``Inherits`` or ``-Key`` line at any depth (the engine resolves every depth)."""
+    return any(_is_inherits(n.key) or n.key.startswith("-") or _needs_resolve(n.children) for n in nodes)
+
+
+def merge_partial(existing: list[Node], override: list[Node]) -> list[Node]:
+    """Join two definitions of the same block BEFORE inheritance is resolved.
+
+    Mirrors ``MiniYaml.MergePartial``: a ``-Key`` line stays in the list as a line
+    of its own, because what it removes usually arrives later, from a parent.
+    Applying it here would find nothing and silently forget the removal."""
+    if not existing:
+        return list(override)
+    if not override:
+        return list(existing)
+    out: list[Node] = []
+    plain: set[str] = set()
+    for node in (*existing, *override):
+        if node.key.startswith("-") or node.key not in plain:
+            if not node.key.startswith("-"):
+                plain.add(node.key)
+            out.append(node)
+            continue
+        i = _last(out, node.key)
+        if _last(out, "-" + node.key) > i:
+            out.append(node)  # removed since: apply, remove, then apply again
+            continue
+        out[i] = Node(node.key, node.value or out[i].value,
+                      merge_partial(out[i].children, node.children), node.file, node.line)
+    return out
 
 
 # --------------------------------------------------------------------------- #
@@ -285,13 +295,10 @@ class Ruleset:
                 if top.key.startswith("-"):
                     merged.pop(top.key[1:], None)
                     continue
-                if top.key in merged:
-                    prev = merged[top.key]
-                    prev.children = merge_definitions(prev.children, top.children)
-                    if top.value:
-                        prev.value = top.value
-                else:
-                    merged[top.key] = top.deep_copy()
+                prev = merged.get(top.key)
+                merged[top.key] = top if prev is None else Node(
+                    prev.key, top.value or prev.value,
+                    merge_partial(prev.children, top.children), prev.file, prev.line)
         return merged
 
     # ---- lookups ---------------------------------------------------------- #
@@ -338,20 +345,39 @@ class Ruleset:
             self._cycle_events = getattr(self, "_cycle_events", 0) + 1
             return None
         before = getattr(self, "_cycle_events", 0)
-        acc: list[Node] = []
-        index: dict[str, Node] = {}
-        for child in node.children:
-            if child.key == "Inherits" or child.key.startswith("Inherits@"):
-                parent = self._resolve_generic(
-                    child.value, lookup, _stack + (name,), cache_prefix)
-                if parent is not None:
-                    _merge_into(acc, index, parent.children)
-                continue
-            _merge_into(acc, index, [child])
+        acc = self._resolve_children(node.children, lookup, _stack + (name,), cache_prefix)
         resolved = Node(node.key, node.value, acc, node.file, node.line)
         if getattr(self, "_cycle_events", 0) == before:
             self._resolve_cache[cache_key] = resolved
         return resolved
+
+    def _resolve_children(self, nodes, lookup, stack, cache_prefix) -> list[Node]:
+        """``MiniYaml.ResolveInherits``: parents, removals and own lines in document order."""
+        out: list[Node] = []
+        for node in nodes:
+            if _is_inherits(node.key):
+                parent = self._resolve_generic(node.value, lookup, stack, cache_prefix)
+                for child in (parent.children if parent is not None else ()):
+                    self._merge_resolved(out, child, lookup, stack, cache_prefix)
+            elif node.key.startswith("-"):
+                out[:] = [n for n in out if n.key != node.key[1:]]
+            else:
+                self._merge_resolved(out, node, lookup, stack, cache_prefix)
+        return out
+
+    def _merge_resolved(self, out, node, lookup, stack, cache_prefix) -> None:
+        """``MiniYaml.MergeIntoResolved``: later lines win; removals inside a block apply too."""
+        i = _last(out, node.key)
+        old = out[i] if i >= 0 else None
+        children = merge_partial(old.children, node.children) if old is not None else node.children
+        if _needs_resolve(children):
+            children = self._resolve_children(children, lookup, stack, cache_prefix)
+        new = Node(node.key, node.value or (old.value if old is not None else node.value),
+                   children, node.file, node.line)
+        if old is not None:
+            out[i] = new
+        else:
+            out.append(new)
 
     def inherit_depth(self, name: str, _seen: frozenset = frozenset()) -> int:
         node = self.actor(name)
