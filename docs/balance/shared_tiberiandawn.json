@@ -141,8 +141,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "830"
+     "src": "mods/cameo/ContentPacks/TiberianDawn/Shared/yaml/buildings.yaml#Valued.Cost",
+     "v": "1000"
     },
     "design": {
      "class_anchor": null,
@@ -192,8 +192,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "420"
+     "src": "mods/cameo/ContentPacks/TiberianDawn/Shared/yaml/buildings.yaml#Valued.Cost",
+     "v": "500"
     },
     "design": {
      "class_anchor": null,

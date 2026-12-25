@@ -194,8 +194,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "6000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#Valued.Cost",
+     "v": "4000"
     },
     "design": {
      "category": "Aircraft",
@@ -206,8 +206,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "442000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#Health.HP",
+     "v": "500000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -223,8 +223,8 @@
      "RAAircraft"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "22100"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#Repairable.HpPerStep",
+     "v": "25000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -235,8 +235,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "177"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "200"
     },
     "shield_flat": {
      "src": "inherited",
@@ -644,8 +644,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "6670"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#Valued.Cost",
+     "v": "10000"
     },
     "design": {
      "category": "Aircraft",
@@ -656,8 +656,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "1435000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#Health.HP",
+     "v": "1000000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -674,8 +674,8 @@
      "RAAircraft"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "71750"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#Repairable.HpPerStep",
+     "v": "50000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -686,8 +686,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "574"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "400"
     },
     "shield_flat": {
      "src": "inherited",
@@ -764,8 +764,8 @@
      "v": "Infantry, Hacker, Fremen, Vehicle"
     },
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "4380"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#Valued.Cost",
+     "v": "5500"
     },
     "design": {
      "category": "Aircraft",
@@ -1179,8 +1179,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1800"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#Valued.Cost",
+     "v": "2700"
     },
     "design": {
      "category": "Aircraft",
@@ -1196,8 +1196,8 @@
      "v": 0.5
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "178000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#Health.HP",
+     "v": "160000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1213,8 +1213,8 @@
      "RAAircraft"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "8900"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#Repairable.HpPerStep",
+     "v": "8000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -1231,8 +1231,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "71"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "64"
     },
     "shield_flat": {
      "src": "inherited",
@@ -1558,8 +1558,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1310"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#Valued.Cost",
+     "v": "1400"
     },
     "design": {
      "category": "Aircraft",
@@ -1784,8 +1784,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2780"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/aircraft.yaml#Valued.Cost",
+     "v": "3600"
     },
     "design": {
      "category": "Aircraft",
@@ -1973,8 +1973,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "800"
+     "src": "inherited",
+     "v": "1000"
     },
     "design": {
      "class_anchor": null,
@@ -2027,8 +2027,8 @@
     },
     "buildable": false,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "7500"
+     "src": "inherited",
+     "v": "5000"
     },
     "design": {
      "class_anchor": null,
@@ -2158,8 +2158,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2000"
+     "src": "inherited",
+     "v": "3000"
     },
     "design": {
      "class_anchor": null,
@@ -2319,8 +2319,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "670"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/buildings.yaml#Valued.Cost",
+     "v": "800"
     },
     "design": {
      "class_anchor": null,
@@ -2395,8 +2395,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1600"
+     "src": "inherited",
+     "v": "2000"
     },
     "design": {
      "class_anchor": null,
@@ -2946,8 +2946,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "750"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#Valued.Cost",
+     "v": "500"
     },
     "design": {
      "category": "Infantry",
@@ -2963,8 +2963,8 @@
      "v": 0.5
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "20000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#Health.HP",
+     "v": "52000"
     },
     "name": "Firebat",
     "prerequisites": [
@@ -2990,8 +2990,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "20"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "52"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3207,8 +3207,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1160"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#Valued.Cost",
+     "v": "1176"
     },
     "design": {
      "category": "Infantry",
@@ -3224,8 +3224,8 @@
      "v": 1.03
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "41000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#Health.HP",
+     "v": "44000"
     },
     "name": "Ghost",
     "prerequisites": [
@@ -3251,8 +3251,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "42"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "45"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3454,8 +3454,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "980"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#Valued.Cost",
+     "v": "700"
     },
     "design": {
      "category": "Infantry",
@@ -3471,8 +3471,8 @@
      "v": 0.25
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "25000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#Health.HP",
+     "v": "78000"
     },
     "name": "Harakan",
     "prerequisites": [
@@ -3498,8 +3498,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "25"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "78"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3710,8 +3710,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1030"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#Valued.Cost",
+     "v": "1003"
     },
     "design": {
      "category": "Infantry",
@@ -3727,8 +3727,8 @@
      "v": 1.08
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "54000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#Health.HP",
+     "v": "60000"
     },
     "name": "Madcap",
     "prerequisites": [
@@ -3754,8 +3754,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "54"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "60"
     },
     "shield_condition": {
      "src": "inherited",
@@ -3874,8 +3874,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "920"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#Valued.Cost",
+     "v": "1000"
     },
     "design": {
      "category": "Infantry",
@@ -3886,8 +3886,8 @@
      "unit_class": 0.8
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "81000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#Health.HP",
+     "v": "90000"
     },
     "name": "Marauder",
     "prerequisites": [
@@ -3906,8 +3906,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "81"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "90"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3994,8 +3994,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "740"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#Valued.Cost",
+     "v": "689"
     },
     "design": {
      "category": "Infantry",
@@ -4011,8 +4011,8 @@
      "v": 0.31
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "36000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#Health.HP",
+     "v": "41000"
     },
     "name": "Marine",
     "prerequisites": [
@@ -4038,8 +4038,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "35"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "40"
     },
     "shield_condition": {
      "src": "inherited",
@@ -4485,8 +4485,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "400"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#Valued.Cost",
+     "v": "600"
     },
     "design": {
      "category": "Infantry",
@@ -4497,8 +4497,8 @@
      "unit_class": 0.5
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "57000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#Health.HP",
+     "v": "60000"
     },
     "name": "Reaper",
     "prerequisites": [
@@ -4517,8 +4517,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "57"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "60"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4734,8 +4734,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1420"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#Valued.Cost",
+     "v": "1744"
     },
     "design": {
      "category": "Infantry",
@@ -4751,8 +4751,8 @@
      "v": 1.06
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "46000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#Health.HP",
+     "v": "50000"
     },
     "name": "Specter",
     "prerequisites": [
@@ -4778,8 +4778,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "46"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "50"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5661,8 +5661,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1530"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Valued.Cost",
+     "v": "2300"
     },
     "design": {
      "category": "Vehicles",
@@ -5673,8 +5673,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "197000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Health.HP",
+     "v": "90000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5690,8 +5690,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "9850"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "4500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5702,8 +5702,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "79"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "36"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5859,8 +5859,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1600"
     },
     "design": {
      "category": "Tanks",
@@ -5876,8 +5876,8 @@
      "v": 0.33
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "149000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Health.HP",
+     "v": "125000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5893,8 +5893,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "7450"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "6250"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5911,8 +5911,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "60"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "50"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6140,8 +6140,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2540"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Valued.Cost",
+     "v": "2400"
     },
     "design": {
      "category": "Tanks",
@@ -6157,8 +6157,8 @@
      "v": 0.33
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "182000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Health.HP",
+     "v": "175000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6174,8 +6174,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "9100"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "8750"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6192,8 +6192,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "73"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "70"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6294,8 +6294,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2550"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1700"
     },
     "design": {
      "category": "Tanks",
@@ -6306,8 +6306,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "57000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Health.HP",
+     "v": "100000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6323,8 +6323,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "2850"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "5000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6335,8 +6335,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "23"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "40"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6514,8 +6514,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "330"
+     "src": "inherited",
+     "v": "500"
     },
     "design": {
      "category": "Vehicles",
@@ -6761,8 +6761,8 @@
      "v": "AttackTurretedCharged"
     },
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2660"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Valued.Cost",
+     "v": "2800"
     },
     "design": {
      "category": "Vehicles",
@@ -6773,8 +6773,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "154000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Health.HP",
+     "v": "150000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6789,8 +6789,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "7700"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "7500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6801,8 +6801,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "62"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "60"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6892,8 +6892,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1350"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Valued.Cost",
+     "v": "900"
     },
     "design": {
      "category": "Vehicles",
@@ -6904,8 +6904,8 @@
      "unit_class": 0.5
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "70000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Health.HP",
+     "v": "75000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6920,8 +6920,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "3500"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "3750"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6932,8 +6932,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "28"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "30"
     },
     "shield_flat": {
      "src": "inherited",
@@ -7071,8 +7071,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "3840"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Valued.Cost",
+     "v": "4500"
     },
     "design": {
      "category": "Tanks",
@@ -7083,8 +7083,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "313000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Health.HP",
+     "v": "300000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7100,8 +7100,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "15650"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "15000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -7112,8 +7112,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "125"
+     "src": "mods/cameo/ContentPacks/StarCraft/Terran/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "120"
     },
     "shield_flat": {
      "src": "inherited",

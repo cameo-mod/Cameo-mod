@@ -80,8 +80,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "3000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/aircraft.yaml#Valued.Cost",
+     "v": "2000"
     },
     "design": {
      "category": "Aircraft",
@@ -92,8 +92,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "172000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/aircraft.yaml#Health.HP",
+     "v": "200000"
     },
     "name": "actor_ordos_advancedcarryall.name",
     "prerequisites": [
@@ -105,8 +105,8 @@
     ],
     "resolved_firepower_modifiers": [],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth.Step",
-     "v": "43"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/aircraft.yaml#ChangesHealth.Step",
+     "v": "50"
     },
     "shield_flat": {
      "src": "inherited",
@@ -432,8 +432,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "3380"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/aircraft.yaml#Valued.Cost",
+     "v": "2250"
     },
     "design": {
      "category": "Aircraft",
@@ -444,8 +444,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "35000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/aircraft.yaml#Health.HP",
+     "v": "37500"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -462,8 +462,8 @@
      "RAAircraft"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "1750"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/aircraft.yaml#Repairable.HpPerStep",
+     "v": "1875"
     },
     "resolved_firepower_modifiers": [
      {
@@ -474,8 +474,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "14"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "15"
     },
     "shield_condition": {
      "src": "inherited",
@@ -704,8 +704,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "3510"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/aircraft.yaml#Valued.Cost",
+     "v": "2500"
     },
     "design": {
      "category": "Aircraft",
@@ -853,8 +853,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1200"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/aircraft.yaml#Valued.Cost",
+     "v": "800"
     },
     "design": {
      "category": "Aircraft",
@@ -865,8 +865,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "19000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/aircraft.yaml#Health.HP",
+     "v": "20000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -881,8 +881,8 @@
      "RAAircraft"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "950"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/aircraft.yaml#Repairable.HpPerStep",
+     "v": "1000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -893,8 +893,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "19"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "20"
     },
     "shield_condition": {
      "src": "inherited",
@@ -998,8 +998,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "4930"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/aircraft.yaml#Valued.Cost",
+     "v": "7000"
     },
     "design": {
      "category": "Aircraft",
@@ -1142,8 +1142,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1140"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/buildings.yaml#Valued.Cost",
+     "v": "1200"
     },
     "design": {
      "category": "Defenses",
@@ -1237,8 +1237,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1080"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/buildings.yaml#Valued.Cost",
+     "v": "1100"
     },
     "design": {
      "category": "Defenses",
@@ -1559,8 +1559,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1000"
+     "src": "inherited",
+     "v": "1500"
     },
     "design": {
      "class_anchor": null,
@@ -1703,8 +1703,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "730"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/buildings.yaml#Valued.Cost",
+     "v": "1100"
     },
     "design": {
      "class_anchor": null,
@@ -1714,8 +1714,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "80000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/buildings.yaml#Health.HP",
+     "v": "75000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1739,8 +1739,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "11"
+     "src": "inherited",
+     "v": "10"
     },
     "shield_flat": {
      "src": "inherited",
@@ -1937,8 +1937,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "4360"
+     "src": "inherited",
+     "v": "3000"
     },
     "design": {
      "class_anchor": null,
@@ -2154,8 +2154,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "330"
+     "src": "inherited",
+     "v": "500"
     },
     "design": {
      "class_anchor": null,
@@ -2320,8 +2320,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "520"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#Valued.Cost",
+     "v": "450"
     },
     "design": {
      "category": "Infantry",
@@ -2445,8 +2445,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "600"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#Valued.Cost",
+     "v": "400"
     },
     "design": {
      "category": "Infantry",
@@ -2457,8 +2457,8 @@
      "unit_class": 0.8
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "18000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#Health.HP",
+     "v": "30000"
     },
     "name": "actor_ordos_chemicaltrooper.name",
     "prerequisites": [
@@ -2478,8 +2478,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "18"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "30"
     },
     "shield_condition": {
      "src": "inherited",
@@ -2570,8 +2570,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "750"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#Valued.Cost",
+     "v": "500"
     },
     "design": {
      "category": "Infantry",
@@ -2582,8 +2582,8 @@
      "unit_class": 0.75
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "63000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#Health.HP",
+     "v": "75000"
     },
     "name": "actor_ordos_contaminator.name",
     "prerequisites": [
@@ -2603,8 +2603,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "63"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "75"
     },
     "shield_condition": {
      "src": "inherited",
@@ -2898,8 +2898,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "830"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#Valued.Cost",
+     "v": "1100"
     },
     "design": {
      "category": "Infantry",
@@ -2910,8 +2910,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "45000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#Health.HP",
+     "v": "50000"
     },
     "name": "actor_ordos_leech.name",
     "prerequisites": [
@@ -2931,8 +2931,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "18"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "20"
     },
     "shield_condition": {
      "src": "inherited",
@@ -3096,8 +3096,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "180"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#Valued.Cost",
+     "v": "120"
     },
     "design": {
      "category": "Infantry",
@@ -3113,8 +3113,8 @@
      "v": 0.67
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "21000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#Health.HP",
+     "v": "28000"
     },
     "name": "actor_ordos_lightinfantry.name",
     "prerequisites": [
@@ -3145,8 +3145,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "21"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "28"
     },
     "shield_condition": {
      "src": "inherited",
@@ -3303,8 +3303,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "900"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#Valued.Cost",
+     "v": "600"
     },
     "design": {
      "category": "Infantry",
@@ -3315,8 +3315,8 @@
      "unit_class": 0.6
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "14000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#Health.HP",
+     "v": "20000"
     },
     "name": "actor_ordos_mortartrooper.name",
     "prerequisites": [
@@ -3336,8 +3336,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "14"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "20"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4499,8 +4499,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1240"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1500"
     },
     "design": {
      "category": "Vehicles",
@@ -4511,8 +4511,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "50000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Health.HP",
+     "v": "45000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -4530,8 +4530,8 @@
      "Starport"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "2500"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "2250"
     },
     "resolved_firepower_modifiers": [
      {
@@ -4542,8 +4542,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "20"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "18"
     },
     "shield_condition": {
      "src": "inherited",
@@ -4640,8 +4640,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1590"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1500"
     },
     "design": {
      "category": "Vehicles",
@@ -4657,8 +4657,8 @@
      "v": 0.25
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "97000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Health.HP",
+     "v": "95000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -4676,8 +4676,8 @@
      "Starport"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "4850"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "4750"
     },
     "resolved_firepower_modifiers": [
      {
@@ -4694,8 +4694,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "39"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "38"
     },
     "shield_condition": {
      "src": "inherited",
@@ -4762,8 +4762,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "890"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Valued.Cost",
+     "v": "650"
     },
     "design": {
      "category": "Tanks",
@@ -4774,8 +4774,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "86000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Health.HP",
+     "v": "85000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -4792,8 +4792,8 @@
      "Starport"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "4300"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "4250"
     },
     "resolved_firepower_modifiers": [
      {
@@ -4905,8 +4905,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1430"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1250"
     },
     "design": {
      "category": "Vehicles",
@@ -4917,8 +4917,8 @@
      "unit_class": 0.5
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "60000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Health.HP",
+     "v": "55000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -4935,8 +4935,8 @@
      "Starport"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "3000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "2750"
     },
     "resolved_firepower_modifiers": [
      {
@@ -4947,8 +4947,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "24"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "22"
     },
     "shield_condition": {
      "src": "inherited",
@@ -5034,8 +5034,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1600"
     },
     "design": {
      "category": "Tanks",
@@ -5046,8 +5046,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "118000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Health.HP",
+     "v": "85000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5065,8 +5065,8 @@
      "Starport"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "5900"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "4250"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5077,8 +5077,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "47"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "34"
     },
     "shield_condition": {
      "src": "inherited",
@@ -5169,8 +5169,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "930"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1400"
     },
     "design": {
      "category": "Vehicles",
@@ -5181,8 +5181,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "50000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Health.HP",
+     "v": "32500"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5199,8 +5199,8 @@
      "Starport"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "2500"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "1625"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5211,8 +5211,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "20"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "13"
     },
     "shield_condition": {
      "src": "inherited",
@@ -5312,8 +5312,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "3390"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Valued.Cost",
+     "v": "2800"
     },
     "design": {
      "category": "Tanks",
@@ -5329,8 +5329,8 @@
      "v": 0.4
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "176000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Health.HP",
+     "v": "160000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5347,8 +5347,8 @@
      "Starport"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "8800"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "8000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5365,8 +5365,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "70"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "64"
     },
     "shield_condition": {
      "src": "inherited",
@@ -5463,8 +5463,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1330"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Valued.Cost",
+     "v": "950"
     },
     "design": {
      "category": "Tanks",
@@ -5475,8 +5475,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "118000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Health.HP",
+     "v": "115000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5493,8 +5493,8 @@
      "Starport"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "5900"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "5750"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5505,8 +5505,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "47"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "46"
     },
     "shield_condition": {
      "src": "inherited",
@@ -5704,8 +5704,8 @@
      "v": "Infantry, Hacker, Fremen"
     },
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "6140"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Valued.Cost",
+     "v": "4500"
     },
     "design": {
      "category": "Vehicles",
@@ -5844,8 +5844,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2170"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Valued.Cost",
+     "v": "2400"
     },
     "design": {
      "category": "Vehicles",
@@ -5856,8 +5856,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "117000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Health.HP",
+     "v": "105000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5875,8 +5875,8 @@
      "Starport"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "5850"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "5250"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5887,8 +5887,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "47"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "42"
     },
     "shield_condition": {
      "src": "inherited",
@@ -6118,8 +6118,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1670"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Valued.Cost",
+     "v": "2500"
     },
     "design": {
      "category": "Vehicles",
@@ -6130,8 +6130,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "78000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Health.HP",
+     "v": "70000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6149,8 +6149,8 @@
      "Starport"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "3900"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "3500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6161,8 +6161,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "31"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "28"
     },
     "shield_condition": {
      "src": "inherited",
@@ -6271,8 +6271,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1260"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1200"
     },
     "design": {
      "category": "Vehicles",
@@ -6283,8 +6283,8 @@
      "unit_class": 1.25
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "61000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Health.HP",
+     "v": "60000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6301,8 +6301,8 @@
      "Starport"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "3050"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "3000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6356,8 +6356,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "750"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Valued.Cost",
+     "v": "500"
     },
     "design": {
      "category": "Vehicles",
@@ -6515,7 +6515,7 @@
      "unit_class": 1.25
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
+     "src": "inherited",
      "v": "60000"
     },
     "integrity_pct": {
@@ -6533,7 +6533,7 @@
      "Starport"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
+     "src": "inherited",
      "v": "3000"
     },
     "resolved_firepower_modifiers": [
@@ -6635,8 +6635,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2100"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Valued.Cost",
+     "v": "2200"
     },
     "design": {
      "category": "Vehicles",
@@ -6647,8 +6647,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "84000"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Health.HP",
+     "v": "80000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6665,8 +6665,8 @@
      "Starport"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "4200"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "4000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6677,8 +6677,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "34"
+     "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "32"
     },
     "shield_condition": {
      "src": "inherited",

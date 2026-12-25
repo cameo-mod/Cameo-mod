@@ -6661,8 +6661,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1260"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/misc.yaml#Valued.Cost",
+     "v": "1700"
     },
     "design": {
      "class_anchor": null,
@@ -7514,8 +7514,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2250"
+     "src": "inherited",
+     "v": "3000"
     },
     "design": {
      "class_anchor": null,
@@ -8230,8 +8230,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1100"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/misc.yaml#Valued.Cost",
+     "v": "1000"
     },
     "design": {
      "class_anchor": null,
@@ -8356,8 +8356,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2250"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/misc.yaml#Valued.Cost",
+     "v": "1500"
     },
     "design": {
      "class_anchor": null,
@@ -8367,8 +8367,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "116000"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/misc.yaml#Health.HP",
+     "v": "120000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -8391,8 +8391,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "46"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Shared/yaml/misc.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "48"
     },
     "shield_flat": {
      "src": "inherited",
@@ -9089,8 +9089,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2000"
+     "src": "inherited",
+     "v": "3000"
     },
     "design": {
      "class_anchor": null,

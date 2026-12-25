@@ -719,8 +719,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2250"
+     "src": "inherited",
+     "v": "3000"
     },
     "design": {
      "class_anchor": null,
@@ -826,8 +826,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2000"
+     "src": "inherited",
+     "v": "3000"
     },
     "design": {
      "class_anchor": null,
@@ -1039,8 +1039,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1200"
+     "src": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/buildings.yaml#Valued.Cost",
+     "v": "800"
     },
     "design": {
      "class_anchor": null,
@@ -1291,8 +1291,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "160"
+     "src": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/infantry.yaml#Valued.Cost",
+     "v": "110"
     },
     "design": {
      "category": "Infantry",
@@ -1303,8 +1303,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "11000"
+     "src": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/infantry.yaml#Health.HP",
+     "v": "20000"
     },
     "name": "Rifle Infantry",
     "prerequisites": [
@@ -1323,8 +1323,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "12"
+     "src": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "21"
     },
     "shield_condition": {
      "src": "inherited",
@@ -1474,8 +1474,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "320"
+     "src": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/infantry.yaml#Valued.Cost",
+     "v": "480"
     },
     "design": {
      "category": "Infantry",
@@ -1486,8 +1486,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "19000"
+     "src": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/infantry.yaml#Health.HP",
+     "v": "13000"
     },
     "name": "Allied Rocket Soldier",
     "prerequisites": [
@@ -1506,8 +1506,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "19"
+     "src": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "13"
     },
     "shield_condition": {
      "src": "inherited",
@@ -2186,8 +2186,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "800"
+     "src": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/naval.yaml#Valued.Cost",
+     "v": "1200"
     },
     "design": {
      "category": "Naval",
@@ -2198,8 +2198,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "45000"
+     "src": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/naval.yaml#Health.HP",
+     "v": "40000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2222,8 +2222,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "18"
+     "src": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/naval.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "16"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2345,8 +2345,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2380"
+     "src": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/naval.yaml#Valued.Cost",
+     "v": "2200"
     },
     "design": {
      "category": "Naval",
@@ -2357,8 +2357,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "249000"
+     "src": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/naval.yaml#Health.HP",
+     "v": "250000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2814,8 +2814,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "4500"
+     "src": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/naval.yaml#Valued.Cost",
+     "v": "3000"
     },
     "design": {
      "category": "Naval",
@@ -2826,8 +2826,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "199000"
+     "src": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/naval.yaml#Health.HP",
+     "v": "225000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2851,8 +2851,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "80"
+     "src": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/naval.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "90"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3060,8 +3060,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1440"
+     "src": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/naval.yaml#Valued.Cost",
+     "v": "1600"
     },
     "design": {
      "category": "Naval",
@@ -3248,8 +3248,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1150"
+     "src": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/naval.yaml#Valued.Cost",
+     "v": "1300"
     },
     "design": {
      "category": "Naval",
@@ -3417,8 +3417,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2490"
+     "src": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/naval.yaml#Valued.Cost",
+     "v": "3000"
     },
     "design": {
      "category": "Naval",
@@ -3547,8 +3547,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/naval.yaml#Valued.Cost",
+     "v": "1000"
     },
     "design": {
      "category": "Naval",
@@ -3559,8 +3559,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "65000"
+     "src": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/naval.yaml#Health.HP",
+     "v": "100000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3583,8 +3583,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "26"
+     "src": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/naval.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "40"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3809,8 +3809,8 @@
      "v": "Infantry, Hacker, Fremen"
     },
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1460"
+     "src": "mods/cameo/ContentPacks/RedAlert/Shared/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1680"
     },
     "design": {
      "category": "Vehicles",

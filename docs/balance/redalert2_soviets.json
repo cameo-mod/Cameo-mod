@@ -204,8 +204,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "6000"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/aircraft.yaml#Valued.Cost",
+     "v": "4000"
     },
     "design": {
      "category": "Aircraft",
@@ -216,8 +216,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "407000"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/aircraft.yaml#Health.HP",
+     "v": "800000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -242,8 +242,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "163"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "320"
     },
     "shield_flat": {
      "src": "inherited",
@@ -858,8 +858,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1330"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/aircraft.yaml#Valued.Cost",
+     "v": "2000"
     },
     "design": {
      "category": "Aircraft",
@@ -870,8 +870,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "94000"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/aircraft.yaml#Health.HP",
+     "v": "57500"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -887,8 +887,8 @@
      "RAAircraft"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "4700"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/aircraft.yaml#Repairable.HpPerStep",
+     "v": "2875"
     },
     "resolved_firepower_modifiers": [
      {
@@ -899,8 +899,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "38"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "23"
     },
     "shield_flat": {
      "src": "inherited",
@@ -1402,8 +1402,8 @@
      "v": "Infantry, Hacker, Fremen, Vehicle"
     },
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "3720"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/aircraft.yaml#Valued.Cost",
+     "v": "3600"
     },
     "design": {
      "category": "Aircraft",
@@ -1484,8 +1484,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/buildings.yaml#Valued.Cost",
+     "v": "1000"
     },
     "design": {
      "class_anchor": null,
@@ -1539,8 +1539,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "inherited",
+     "v": "1000"
     },
     "design": {
      "class_anchor": null,
@@ -1754,8 +1754,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "3000"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/buildings.yaml#Valued.Cost",
+     "v": "2000"
     },
     "design": {
      "class_anchor": null,
@@ -1809,8 +1809,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2620"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/buildings.yaml#Valued.Cost",
+     "v": "2000"
     },
     "design": {
      "class_anchor": null,
@@ -1970,8 +1970,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "670"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/buildings.yaml#Valued.Cost",
+     "v": "600"
     },
     "design": {
      "class_anchor": null,
@@ -2412,8 +2412,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "650"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/defenses.yaml#Valued.Cost",
+     "v": "500"
     },
     "design": {
      "category": "Defenses",
@@ -3090,8 +3090,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "80"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#Valued.Cost",
+     "v": "100"
     },
     "design": {
      "category": "Infantry",
@@ -3107,8 +3107,8 @@
      "v": 0.19
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "37000"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#Health.HP",
+     "v": "26000"
     },
     "name": "Conscript",
     "prerequisites": [
@@ -3139,8 +3139,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "37"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "26"
     },
     "shield_condition": {
      "src": "inherited",
@@ -3355,8 +3355,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1050"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#Valued.Cost",
+     "v": "700"
     },
     "design": {
      "category": "Infantry",
@@ -3367,8 +3367,8 @@
      "unit_class": 0.8
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "21000"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#Health.HP",
+     "v": "30000"
     },
     "name": "Desolator",
     "prerequisites": [
@@ -3388,8 +3388,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "21"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "30"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3444,8 +3444,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "300"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#Valued.Cost",
+     "v": "200"
     },
     "design": {
      "class_anchor": null,
@@ -3455,8 +3455,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "1000"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#Health.HP",
+     "v": "5000"
     },
     "name": "Attack Dog",
     "prerequisites": [
@@ -3475,8 +3475,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "1"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "2"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3833,8 +3833,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "530"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#Valued.Cost",
+     "v": "416"
     },
     "design": {
      "category": "Infantry",
@@ -4163,8 +4163,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "800"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#Valued.Cost",
+     "v": "1200"
     },
     "design": {
      "class_anchor": null,
@@ -4174,8 +4174,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "23000"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#Health.HP",
+     "v": "15000"
     },
     "name": "actor-irontrooper.name",
     "prerequisites": [
@@ -4195,8 +4195,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "15"
+     "src": "inherited",
+     "v": "10"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4462,8 +4462,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "600"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#Valued.Cost",
+     "v": "500"
     },
     "design": {
      "category": "Infantry",
@@ -4474,8 +4474,8 @@
      "unit_class": 0.8
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "44000"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#Health.HP",
+     "v": "48000"
     },
     "name": "Tesla Trooper",
     "prerequisites": [
@@ -4494,8 +4494,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "44"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "48"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4605,8 +4605,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "470"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/naval.yaml#Valued.Cost",
+     "v": "600"
     },
     "design": {
      "category": "Naval",
@@ -5450,8 +5450,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1760"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1750"
     },
     "design": {
      "category": "Tanks",
@@ -5467,8 +5467,8 @@
      "v": 1.25
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "374000"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/vehicles.yaml#Health.HP",
+     "v": "350000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5484,8 +5484,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "18700"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "17500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5496,8 +5496,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "150"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "140"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6140,8 +6140,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1110"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/vehicles.yaml#Valued.Cost",
+     "v": "850"
     },
     "design": {
      "category": "Tanks",
@@ -6152,8 +6152,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "134000"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/vehicles.yaml#Health.HP",
+     "v": "130000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6168,8 +6168,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "6700"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "6500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6180,8 +6180,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "54"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "52"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6261,8 +6261,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "480"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/vehicles.yaml#Valued.Cost",
+     "v": "600"
     },
     "design": {
      "category": "Vehicles",
@@ -6273,8 +6273,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "9000"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/vehicles.yaml#Health.HP",
+     "v": "10000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6445,8 +6445,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1200"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1800"
     },
     "design": {
      "category": "Vehicles",
@@ -6457,8 +6457,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "89000"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/vehicles.yaml#Health.HP",
+     "v": "75000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6473,8 +6473,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "4450"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "3750"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6485,8 +6485,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "36"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "30"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6667,8 +6667,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "960"
+     "src": "mods/cameo/ContentPacks/RedAlert2/Soviets/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1200"
     },
     "design": {
      "category": "Vehicles",

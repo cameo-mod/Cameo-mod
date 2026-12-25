@@ -138,8 +138,8 @@
      "v": "Infantry, Hacker, Fremen, Vehicle"
     },
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2260"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/aircraft.yaml#Valued.Cost",
+     "v": "2400"
     },
     "design": {
      "category": "Aircraft",
@@ -340,8 +340,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "12250"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/aircraft.yaml#Valued.Cost",
+     "v": "10000"
     },
     "design": {
      "category": "Aircraft",
@@ -476,8 +476,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1460"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/aircraft.yaml#Valued.Cost",
+     "v": "1900"
     },
     "design": {
      "category": "Aircraft",
@@ -493,8 +493,8 @@
      "v": 0.25
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "152000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/aircraft.yaml#Health.HP",
+     "v": "152500"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -510,8 +510,8 @@
      "RAAircraft"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "7600"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/aircraft.yaml#Repairable.HpPerStep",
+     "v": "7625"
     },
     "resolved_firepower_modifiers": [
      {
@@ -623,8 +623,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1490"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/aircraft.yaml#Valued.Cost",
+     "v": "2200"
     },
     "design": {
      "category": "Aircraft",
@@ -635,8 +635,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "63000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/aircraft.yaml#Health.HP",
+     "v": "62500"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -652,8 +652,8 @@
      "RAAircraft"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "3150"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/aircraft.yaml#Repairable.HpPerStep",
+     "v": "3125"
     },
     "resolved_firepower_modifiers": [
      {
@@ -759,8 +759,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/aircraft.yaml#Valued.Cost",
+     "v": "3000"
     },
     "design": {
      "category": "Aircraft",
@@ -771,8 +771,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "85000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/aircraft.yaml#Health.HP",
+     "v": "70000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -788,8 +788,8 @@
      "RAAircraft"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "4250"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/aircraft.yaml#Repairable.HpPerStep",
+     "v": "3500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -800,8 +800,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "34"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "28"
     },
     "shield_flat": {
      "src": "inherited",
@@ -841,8 +841,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "750"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/buildings.yaml#Valued.Cost",
+     "v": "500"
     },
     "design": {
      "class_anchor": null,
@@ -974,8 +974,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "3000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/buildings.yaml#Valued.Cost",
+     "v": "2000"
     },
     "design": {
      "class_anchor": null,
@@ -1030,8 +1030,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/buildings.yaml#Valued.Cost",
+     "v": "1000"
     },
     "design": {
      "class_anchor": null,
@@ -1113,8 +1113,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2000"
+     "src": "inherited",
+     "v": "3000"
     },
     "design": {
      "class_anchor": null,
@@ -1457,8 +1457,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2710"
+     "src": "inherited",
+     "v": "3000"
     },
     "design": {
      "class_anchor": null,
@@ -1820,8 +1820,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1600"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/defenses.yaml#Valued.Cost",
+     "v": "1400"
     },
     "design": {
      "category": "Defenses",
@@ -2040,8 +2040,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "730"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/defenses.yaml#Valued.Cost",
+     "v": "600"
     },
     "design": {
      "category": "Defenses",
@@ -2235,8 +2235,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "450"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml#Valued.Cost",
+     "v": "300"
     },
     "design": {
      "category": "Infantry",
@@ -2247,8 +2247,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "5000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml#Health.HP",
+     "v": "12000"
     },
     "name": "Disc Thrower",
     "prerequisites": [
@@ -2267,8 +2267,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "5"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "12"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2625,8 +2625,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "700"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml#Valued.Cost",
+     "v": "1322"
     },
     "design": {
      "category": "Infantry",
@@ -2642,8 +2642,8 @@
      "v": 0.95
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "68000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml#Health.HP",
+     "v": "45000"
     },
     "name": "Falcon Enforcer",
     "prerequisites": [
@@ -2668,8 +2668,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "68"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "45"
     },
     "shield_condition": {
      "src": "inherited",
@@ -2733,8 +2733,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "470"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml#Valued.Cost",
+     "v": "700"
     },
     "design": {
      "category": "Aircraft",
@@ -2745,8 +2745,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "65000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml#Health.HP",
+     "v": "34000"
     },
     "name": "Jumpjet Infantry",
     "prerequisites": [
@@ -2772,8 +2772,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "65"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "34"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2864,8 +2864,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "180"
+     "src": "inherited",
+     "v": "120"
     },
     "design": {
      "category": "Infantry",
@@ -2876,8 +2876,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "13000"
+     "src": "inherited",
+     "v": "16000"
     },
     "name": "Light Infantry",
     "prerequisites": [
@@ -2896,8 +2896,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "13"
+     "src": "inherited",
+     "v": "16"
     },
     "shield_condition": {
      "src": "inherited",
@@ -3470,8 +3470,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "960"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml#Valued.Cost",
+     "v": "700"
     },
     "design": {
      "category": "Infantry",
@@ -3482,8 +3482,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "47000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml#Health.HP",
+     "v": "54000"
     },
     "name": "Riot Trooper",
     "prerequisites": [
@@ -3503,8 +3503,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "47"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "54"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3706,8 +3706,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1240"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml#Valued.Cost",
+     "v": "1500"
     },
     "design": {
      "category": "Infantry",
@@ -3718,8 +3718,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "71000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml#Health.HP",
+     "v": "80000"
     },
     "name": "Zone Trooper",
     "prerequisites": [
@@ -3740,8 +3740,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "9"
+     "src": "inherited",
+     "v": "10"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4174,8 +4174,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "6000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/naval.yaml#Valued.Cost",
+     "v": "4000"
     },
     "design": {
      "class_anchor": null,
@@ -4185,8 +4185,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "181000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/naval.yaml#Health.HP",
+     "v": "350000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -4210,8 +4210,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "47"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/naval.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "90"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4350,8 +4350,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1730"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/naval.yaml#Valued.Cost",
+     "v": "1600"
     },
     "design": {
      "class_anchor": null,
@@ -5362,8 +5362,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "51000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Health.HP",
+     "v": "30000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5379,8 +5379,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "2550"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "1500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5391,8 +5391,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "20"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "12"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5475,8 +5475,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2100"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1400"
     },
     "design": {
      "category": "Vehicles",
@@ -5487,8 +5487,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "20000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Health.HP",
+     "v": "35000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5505,8 +5505,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "1000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "1750"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5517,8 +5517,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "8"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "14"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5584,8 +5584,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "3300"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Valued.Cost",
+     "v": "2200"
     },
     "design": {
      "category": "Vehicles",
@@ -5596,8 +5596,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "33000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Health.HP",
+     "v": "50000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5614,8 +5614,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "1650"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "2500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5626,8 +5626,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "13"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "20"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5816,8 +5816,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "7910"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Valued.Cost",
+     "v": "8000"
     },
     "design": {
      "category": "Vehicles",
@@ -5828,8 +5828,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "1403000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Health.HP",
+     "v": "1200000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5847,8 +5847,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "70150"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "60000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5859,8 +5859,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "561"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "480"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6021,8 +6021,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "4060"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Valued.Cost",
+     "v": "4000"
     },
     "design": {
      "category": "Vehicles",
@@ -6033,8 +6033,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "923000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Health.HP",
+     "v": "800000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6052,8 +6052,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "46150"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "40000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6064,8 +6064,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "369"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "320"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6200,8 +6200,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2100"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1400"
     },
     "design": {
      "category": "Vehicles",
@@ -6212,8 +6212,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "57000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Health.HP",
+     "v": "150000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6229,8 +6229,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "2850"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "7500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6241,8 +6241,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "23"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "60"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6371,8 +6371,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "600"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Valued.Cost",
+     "v": "400"
     },
     "design": {
      "category": "Vehicles",
@@ -6383,8 +6383,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "27000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Health.HP",
+     "v": "27500"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6399,8 +6399,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "1350"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "1375"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6450,8 +6450,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "990"
+     "src": "inherited",
+     "v": "1000"
     },
     "design": {
      "category": "Vehicles",
@@ -6589,8 +6589,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1290"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Valued.Cost",
+     "v": "950"
     },
     "design": {
      "category": "Vehicles",
@@ -6601,8 +6601,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "104000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Health.HP",
+     "v": "100000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6618,8 +6618,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "5200"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "5000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6630,8 +6630,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "42"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "40"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6732,8 +6732,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1860"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1600"
     },
     "design": {
      "category": "Vehicles",
@@ -6744,8 +6744,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "124000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Health.HP",
+     "v": "120000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6761,8 +6761,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "6200"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "6000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6773,8 +6773,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "50"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "48"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6875,8 +6875,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "410"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Valued.Cost",
+     "v": "550"
     },
     "design": {
      "category": "Vehicles",
@@ -6887,8 +6887,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "31000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Health.HP",
+     "v": "30000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6904,8 +6904,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "1550"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "1500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -7017,8 +7017,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "720"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Valued.Cost",
+     "v": "950"
     },
     "design": {
      "category": "Vehicles",
@@ -7029,8 +7029,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "51000"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Health.HP",
+     "v": "50000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -7046,8 +7046,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "2550"
+     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "2500"
     },
     "resolved_firepower_modifiers": [
      {

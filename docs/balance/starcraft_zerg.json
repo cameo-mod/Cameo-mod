@@ -212,8 +212,8 @@
      "v": "Infantry, Hacker, Fremen, Vehicle"
     },
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1330"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#Valued.Cost",
+     "v": "2000"
     },
     "design": {
      "category": "Aircraft",
@@ -309,8 +309,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2250"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#Valued.Cost",
+     "v": "1500"
     },
     "design": {
      "category": "Aircraft",
@@ -321,8 +321,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "83000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#Health.HP",
+     "v": "100000"
     },
     "name": "Corruptor",
     "prerequisites": [
@@ -341,8 +341,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "33"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "40"
     },
     "shield_flat": {
      "src": "inherited",
@@ -431,8 +431,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "3000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#Valued.Cost",
+     "v": "2000"
     },
     "design": {
      "category": "Aircraft",
@@ -443,8 +443,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "174000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#Health.HP",
+     "v": "250000"
     },
     "name": "Devourer",
     "prerequisites": [
@@ -462,8 +462,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "70"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "100"
     },
     "shield_flat": {
      "src": "inherited",
@@ -573,8 +573,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1800"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#Valued.Cost",
+     "v": "1200"
     },
     "design": {
      "category": "Aircraft",
@@ -585,8 +585,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "59000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#Health.HP",
+     "v": "60000"
     },
     "name": "Dreadshroud",
     "prerequisites": [
@@ -670,8 +670,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2520"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#Valued.Cost",
+     "v": "2000"
     },
     "design": {
      "category": "Aircraft",
@@ -787,8 +787,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "3300"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#Valued.Cost",
+     "v": "2200"
     },
     "design": {
      "category": "Aircraft",
@@ -799,8 +799,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "91000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#Health.HP",
+     "v": "150000"
     },
     "name": "Guardian",
     "prerequisites": [
@@ -818,8 +818,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "36"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "60"
     },
     "shield_flat": {
      "src": "inherited",
@@ -996,8 +996,8 @@
      "v": "Infantry, Hacker, Fremen, Vehicle"
     },
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "670"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#Valued.Cost",
+     "v": "500"
     },
     "design": {
      "category": "Aircraft",
@@ -1098,8 +1098,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1800"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#Valued.Cost",
+     "v": "1200"
     },
     "design": {
      "category": "Aircraft",
@@ -1110,8 +1110,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "87000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#Health.HP",
+     "v": "125000"
     },
     "name": "Queen",
     "prerequisites": [
@@ -1129,8 +1129,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "35"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "50"
     },
     "shield_flat": {
      "src": "inherited",
@@ -1375,8 +1375,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2000"
+     "src": "inherited",
+     "v": "3000"
     },
     "design": {
      "class_anchor": null,
@@ -1456,8 +1456,8 @@
     },
     "buildable": false,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "7500"
+     "src": "inherited",
+     "v": "5000"
     },
     "design": {
      "class_anchor": null,
@@ -1721,8 +1721,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "7500"
+     "src": "inherited",
+     "v": "5000"
     },
     "design": {
      "class_anchor": null,
@@ -2672,8 +2672,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1340"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/defenses.yaml#Valued.Cost",
+     "v": "1250"
     },
     "design": {
      "class_anchor": null,
@@ -2891,8 +2891,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "750"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#Valued.Cost",
+     "v": "500"
     },
     "design": {
      "category": "Infantry",
@@ -2908,8 +2908,8 @@
      "v": 0.99
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "47000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#Health.HP",
+     "v": "80000"
     },
     "name": "Hydralisk",
     "prerequisites": [
@@ -2933,8 +2933,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "47"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "80"
     },
     "shield_condition": {
      "src": "inherited",
@@ -3175,8 +3175,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "450"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#Valued.Cost",
+     "v": "500"
     },
     "design": {
      "category": "Aircraft",
@@ -3187,8 +3187,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "27000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#Health.HP",
+     "v": "14000"
     },
     "name": "Shriek",
     "prerequisites": [
@@ -3213,8 +3213,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "27"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "14"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3351,8 +3351,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "350"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#Valued.Cost",
+     "v": "300"
     },
     "design": {
      "category": "Infantry",
@@ -3363,8 +3363,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "26000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#Health.HP",
+     "v": "40000"
     },
     "name": "Spithid",
     "prerequisites": [
@@ -3383,8 +3383,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "26"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "40"
     },
     "shield_condition": {
      "src": "inherited",
@@ -3510,8 +3510,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "530"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#Valued.Cost",
+     "v": "800"
     },
     "design": {
      "category": "Aircraft",
@@ -3522,8 +3522,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "42000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#Health.HP",
+     "v": "40000"
     },
     "name": "Swarmling",
     "prerequisites": [
@@ -3549,8 +3549,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "42"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "40"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3614,8 +3614,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "450"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#Valued.Cost",
+     "v": "300"
     },
     "design": {
      "category": "Infantry",
@@ -3626,8 +3626,8 @@
      "unit_class": 0.75
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "24000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#Health.HP",
+     "v": "32000"
     },
     "name": "Talon",
     "prerequisites": [
@@ -3646,8 +3646,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "24"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "32"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3707,8 +3707,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2930"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#Valued.Cost",
+     "v": "4400"
     },
     "design": {
      "category": "Tanks",
@@ -3719,8 +3719,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "456000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#Health.HP",
+     "v": "400000"
     },
     "name": "Ultralisk",
     "prerequisites": [
@@ -3738,8 +3738,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "182"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "160"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3803,8 +3803,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "270"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#Valued.Cost",
+     "v": "200"
     },
     "design": {
      "category": "Infantry",
@@ -3820,8 +3820,8 @@
      "v": 1.5
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "10000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#Health.HP",
+     "v": "11000"
     },
     "name": "Zergling",
     "prerequisites": [
@@ -3846,8 +3846,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "10"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "11"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4577,8 +4577,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "330"
+     "src": "inherited",
+     "v": "500"
     },
     "design": {
      "category": "Vehicles",
@@ -4691,8 +4691,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1870"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1500"
     },
     "design": {
      "category": "Tanks",
@@ -4703,8 +4703,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "152000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/vehicles.yaml#Health.HP",
+     "v": "150000"
     },
     "name": "Goremaw",
     "prerequisites": [
@@ -4724,8 +4724,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "61"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "60"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5154,8 +5154,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1190"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1000"
     },
     "design": {
      "category": "Vehicles",
@@ -5166,8 +5166,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "27000"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/vehicles.yaml#Health.HP",
+     "v": "25000"
     },
     "name": "Sporemaw",
     "prerequisites": [
@@ -5186,8 +5186,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "11"
+     "src": "mods/cameo/ContentPacks/StarCraft/Zerg/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "10"
     },
     "shield_flat": {
      "src": "inherited",

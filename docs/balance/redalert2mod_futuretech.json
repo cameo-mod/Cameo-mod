@@ -228,8 +228,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "930"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/aircraft.yaml#Valued.Cost",
+     "v": "900"
     },
     "design": {
      "category": "Aircraft",
@@ -570,8 +570,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "6850"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/aircraft.yaml#Valued.Cost",
+     "v": "10000"
     },
     "design": {
      "category": "Aircraft",
@@ -778,8 +778,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/aircraft.yaml#Valued.Cost",
+     "v": "1000"
     },
     "design": {
      "category": "Aircraft",
@@ -790,8 +790,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "39000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/aircraft.yaml#Health.HP",
+     "v": "50000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -806,8 +806,8 @@
      "RAAircraft"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "1950"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/aircraft.yaml#Repairable.HpPerStep",
+     "v": "2500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -818,8 +818,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "39"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/aircraft.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "50"
     },
     "shield_flat": {
      "src": "inherited",
@@ -1027,8 +1027,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/buildings.yaml#Valued.Cost",
+     "v": "1500"
     },
     "design": {
      "class_anchor": null,
@@ -1043,8 +1043,8 @@
      "v": 0.48
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "134000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/buildings.yaml#Health.HP",
+     "v": "120000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -1074,8 +1074,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "11"
+     "src": "inherited",
+     "v": "10"
     },
     "shield_flat": {
      "src": "inherited",
@@ -1109,8 +1109,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "10000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/buildings.yaml#Valued.Cost",
+     "v": "7500"
     },
     "design": {
      "class_anchor": null,
@@ -1385,8 +1385,8 @@
      "v": "Infantry"
     },
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "750"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/buildings.yaml#Valued.Cost",
+     "v": "800"
     },
     "design": {
      "class_anchor": null,
@@ -1452,8 +1452,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2870"
+     "src": "inherited",
+     "v": "3000"
     },
     "design": {
      "class_anchor": null,
@@ -1558,8 +1558,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "830"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/buildings.yaml#Valued.Cost",
+     "v": "800"
     },
     "design": {
      "class_anchor": null,
@@ -1667,8 +1667,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1500"
+     "src": "inherited",
+     "v": "1000"
     },
     "design": {
      "class_anchor": null,
@@ -1942,8 +1942,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "800"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Valued.Cost",
+     "v": "1200"
     },
     "design": {
      "category": "Infantry",
@@ -1954,8 +1954,8 @@
      "unit_class": 0.75
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "29000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Health.HP",
+     "v": "25000"
     },
     "name": "Black Widow",
     "prerequisites": [
@@ -1976,8 +1976,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "29"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "25"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2096,8 +2096,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "790"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Valued.Cost",
+     "v": "525"
     },
     "design": {
      "category": "Infantry",
@@ -2108,8 +2108,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "46000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Health.HP",
+     "v": "80000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2127,8 +2127,8 @@
      "RAInfantry"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "2300"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Repairable.HpPerStep",
+     "v": "4000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -2145,8 +2145,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "18"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "32"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2883,8 +2883,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "450"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Valued.Cost",
+     "v": "300"
     },
     "design": {
      "category": "Infantry",
@@ -2895,8 +2895,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "20000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Health.HP",
+     "v": "30000"
     },
     "name": "Enforcer",
     "prerequisites": [
@@ -2915,8 +2915,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "20"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "30"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3229,8 +3229,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "390"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Valued.Cost",
+     "v": "400"
     },
     "design": {
      "category": "Infantry",
@@ -3241,8 +3241,8 @@
      "unit_class": 0.5
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "24000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Health.HP",
+     "v": "25000"
     },
     "name": "Javelin Soldier",
     "prerequisites": [
@@ -3261,8 +3261,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "24"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "25"
     },
     "shield_condition": {
      "src": "inherited",
@@ -3357,8 +3357,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1050"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Valued.Cost",
+     "v": "700"
     },
     "design": {
      "category": "Infantry",
@@ -3369,8 +3369,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "58000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Health.HP",
+     "v": "67500"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3388,8 +3388,8 @@
      "RAInfantry"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "2900"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Repairable.HpPerStep",
+     "v": "3375"
     },
     "resolved_firepower_modifiers": [
      {
@@ -3406,8 +3406,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "23"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "27"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3628,8 +3628,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "300"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Valued.Cost",
+     "v": "200"
     },
     "design": {
      "category": "Infantry",
@@ -3640,8 +3640,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "18000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Health.HP",
+     "v": "30000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3657,8 +3657,8 @@
      "RAInfantry"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "900"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Repairable.HpPerStep",
+     "v": "1500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -3675,8 +3675,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "7"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "12"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3944,8 +3944,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "600"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Valued.Cost",
+     "v": "400"
     },
     "design": {
      "category": "Infantry",
@@ -3956,8 +3956,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "48000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Health.HP",
+     "v": "55000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -3974,8 +3974,8 @@
      "RAInfantry"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "2400"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#Repairable.HpPerStep",
+     "v": "2750"
     },
     "resolved_firepower_modifiers": [
      {
@@ -3992,8 +3992,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "19"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "22"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4784,8 +4784,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "890"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1000"
     },
     "design": {
      "category": "Vehicles",
@@ -4796,8 +4796,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "51000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Health.HP",
+     "v": "50000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -4813,8 +4813,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "2550"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "2500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -4999,8 +4999,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "10200"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Valued.Cost",
+     "v": "10000"
     },
     "design": {
      "category": "Tanks",
@@ -5016,8 +5016,8 @@
      "v": 0.25
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "757000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Health.HP",
+     "v": "650000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5035,8 +5035,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "37850"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "32500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5059,8 +5059,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "303"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "260"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5188,8 +5188,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1110"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Valued.Cost",
+     "v": "850"
     },
     "design": {
      "category": "Vehicles",
@@ -5200,8 +5200,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "126000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Health.HP",
+     "v": "115000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5216,8 +5216,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "6300"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "5750"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5228,8 +5228,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "50"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "46"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5313,8 +5313,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1910"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Valued.Cost",
+     "v": "2500"
     },
     "design": {
      "category": "Vehicles",
@@ -5325,8 +5325,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "352000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Health.HP",
+     "v": "320000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5342,8 +5342,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "17600"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "16000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5360,8 +5360,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "141"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "128"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5535,8 +5535,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2830"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Valued.Cost",
+     "v": "2400"
     },
     "design": {
      "category": "Tanks",
@@ -5547,8 +5547,8 @@
      "unit_class": 1.0
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "201000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Health.HP",
+     "v": "180000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5565,8 +5565,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "10050"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "9000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5577,8 +5577,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "80"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "72"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5870,8 +5870,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "3900"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Valued.Cost",
+     "v": "2600"
     },
     "design": {
      "category": "Vehicles",
@@ -5882,8 +5882,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "114000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Health.HP",
+     "v": "240000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -5899,8 +5899,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "5700"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "12000"
     },
     "resolved_firepower_modifiers": [
      {
@@ -5917,8 +5917,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "46"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "96"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5956,8 +5956,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1050"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1000"
     },
     "design": {
      "category": "Vehicles",
@@ -6032,8 +6032,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1360"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1200"
     },
     "design": {
      "category": "Vehicles",
@@ -6173,8 +6173,8 @@
      "v": "Infantry, Hacker, Fremen"
     },
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2130"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1700"
     },
     "design": {
      "category": "Vehicles",
@@ -6348,8 +6348,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1240"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1600"
     },
     "design": {
      "category": "Vehicles",
@@ -6360,8 +6360,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "52000"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Health.HP",
+     "v": "50000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -6378,8 +6378,8 @@
      "RAVehicle"
     ],
     "repairable_hp_per_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Repairable.HpPerStep",
-     "v": "2600"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Repairable.HpPerStep",
+     "v": "2500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -6396,8 +6396,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "21"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "20"
     },
     "shield_flat": {
      "src": "inherited",

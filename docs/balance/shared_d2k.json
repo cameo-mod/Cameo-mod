@@ -824,8 +824,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "220"
+     "src": "mods/cameo/ContentPacks/D2k/Shared/yaml/infantry.yaml#Valued.Cost",
+     "v": "150"
     },
     "design": {
      "category": "Infantry",
@@ -841,8 +841,8 @@
      "v": 0.91
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "25000"
+     "src": "mods/cameo/ContentPacks/D2k/Shared/yaml/infantry.yaml#Health.HP",
+     "v": "40000"
     },
     "name": "Light Infantry",
     "prerequisites": [
@@ -875,8 +875,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "25"
+     "src": "mods/cameo/ContentPacks/D2k/Shared/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "40"
     },
     "shield_condition": {
      "src": "inherited",

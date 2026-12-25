@@ -139,8 +139,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1990"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/aircraft.yaml#Valued.Cost",
+     "v": "1500"
     },
     "design": {
      "category": "Aircraft",
@@ -279,8 +279,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "830"
+     "src": "inherited",
+     "v": "1000"
     },
     "design": {
      "class_anchor": null,
@@ -492,8 +492,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2000"
+     "src": "inherited",
+     "v": "3000"
     },
     "design": {
      "class_anchor": null,
@@ -543,8 +543,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1000"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/buildings.yaml#Valued.Cost",
+     "v": "1200"
     },
     "design": {
      "class_anchor": null,
@@ -597,8 +597,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1360"
+     "src": "inherited",
+     "v": "2000"
     },
     "design": {
      "class_anchor": null,
@@ -652,8 +652,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1880"
+     "src": "inherited",
+     "v": "1500"
     },
     "design": {
      "class_anchor": null,
@@ -742,8 +742,8 @@
      "v": "Worker"
     },
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "6670"
+     "src": "inherited",
+     "v": "10000"
     },
     "design": {
      "class_anchor": null,
@@ -810,8 +810,8 @@
      "v": "Worker"
     },
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "10000"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/buildings.yaml#Valued.Cost",
+     "v": "15000"
     },
     "design": {
      "class_anchor": null,
@@ -890,8 +890,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "6670"
+     "src": "inherited",
+     "v": "10000"
     },
     "design": {
      "class_anchor": null,
@@ -1001,8 +1001,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "3750"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/buildings.yaml#Valued.Cost",
+     "v": "2500"
     },
     "design": {
      "class_anchor": null,
@@ -1056,8 +1056,8 @@
     },
     "buildable": false,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "7500"
+     "src": "inherited",
+     "v": "5000"
     },
     "design": {
      "class_anchor": null,
@@ -1190,8 +1190,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2120"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/defenses.yaml#Valued.Cost",
+     "v": "1500"
     },
     "design": {
      "category": "Defenses",
@@ -1336,8 +1336,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1010"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/defenses.yaml#Valued.Cost",
+     "v": "1500"
     },
     "design": {
      "category": "Defenses",
@@ -1642,8 +1642,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1670"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Valued.Cost",
+     "v": "2500"
     },
     "design": {
      "class_anchor": null,
@@ -1653,8 +1653,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "105000"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Health.HP",
+     "v": "50000"
     },
     "name": "Alleria",
     "prerequisites": [
@@ -1675,8 +1675,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "52"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "25"
     },
     "shield_condition": {
      "src": "inherited",
@@ -1773,8 +1773,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "3000"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Valued.Cost",
+     "v": "4500"
     },
     "design": {
      "class_anchor": null,
@@ -1784,8 +1784,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "177000"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Health.HP",
+     "v": "75000"
     },
     "name": "Ranger General Alleria",
     "prerequisites": [
@@ -1804,8 +1804,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "83"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "35"
     },
     "shield_condition": {
      "src": "inherited",
@@ -2139,8 +2139,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2170"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Valued.Cost",
+     "v": "2000"
     },
     "design": {
      "class_anchor": null,
@@ -2150,8 +2150,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "148000"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Health.HP",
+     "v": "150000"
     },
     "name": "Danath",
     "prerequisites": [
@@ -2171,8 +2171,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "49"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "50"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2236,8 +2236,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "3570"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Valued.Cost",
+     "v": "3500"
     },
     "design": {
      "class_anchor": null,
@@ -2423,8 +2423,8 @@
      "v": 0.5
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "27000"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Health.HP",
+     "v": "24000"
     },
     "name": "Dwarven Rifleman",
     "prerequisites": [
@@ -2449,8 +2449,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "27"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "24"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2619,8 +2619,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "710"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Valued.Cost",
+     "v": "600"
     },
     "design": {
      "category": "Infantry",
@@ -2636,8 +2636,8 @@
      "v": 0.75
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "23000"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Health.HP",
+     "v": "25000"
     },
     "name": "Elven Archer",
     "prerequisites": [
@@ -2664,8 +2664,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "23"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "25"
     },
     "shield_condition": {
      "src": "inherited",
@@ -2838,8 +2838,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "760"
+     "src": "inherited",
+     "v": "600"
     },
     "design": {
      "category": "Infantry",
@@ -2850,8 +2850,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "23000"
+     "src": "inherited",
+     "v": "25000"
     },
     "name": "Elven Ranger",
     "prerequisites": [
@@ -2877,8 +2877,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "23"
+     "src": "inherited",
+     "v": "25"
     },
     "shield_condition": {
      "src": "inherited",
@@ -2941,8 +2941,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "750"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Valued.Cost",
+     "v": "500"
     },
     "design": {
      "category": "Infantry",
@@ -2958,8 +2958,8 @@
      "v": 1.3
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "42000"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Health.HP",
+     "v": "50000"
     },
     "name": "Footman",
     "prerequisites": [
@@ -2979,8 +2979,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "42"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "50"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3497,8 +3497,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1080"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Valued.Cost",
+     "v": "1100"
     },
     "design": {
      "category": "Infantry",
@@ -3509,8 +3509,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "33000"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Health.HP",
+     "v": "35000"
     },
     "name": "High Elven Archer",
     "prerequisites": [
@@ -3529,8 +3529,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "33"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "35"
     },
     "shield_condition": {
      "src": "inherited",
@@ -4035,8 +4035,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "200"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Valued.Cost",
+     "v": "300"
     },
     "design": {
      "category": "Infantry",
@@ -4215,8 +4215,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "670"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Valued.Cost",
+     "v": "800"
     },
     "design": {
      "category": "Infantry",
@@ -4227,8 +4227,8 @@
      "unit_class": 0.6
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "44000"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Health.HP",
+     "v": "40000"
     },
     "name": "Mortar Team",
     "prerequisites": [
@@ -4248,8 +4248,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "44"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "40"
     },
     "shield_flat": {
      "src": "inherited",
@@ -4309,8 +4309,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "980"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Valued.Cost",
+     "v": "900"
     },
     "design": {
      "category": "Infantry",
@@ -4326,8 +4326,8 @@
      "v": 1.3
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "54000"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Health.HP",
+     "v": "80000"
     },
     "name": "Warcraft 3 Footman",
     "prerequisites": [
@@ -4346,8 +4346,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "54"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "80"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5092,8 +5092,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "1350"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/vehicles.yaml#Valued.Cost",
+     "v": "900"
     },
     "design": {
      "category": "Vehicles",
@@ -5104,8 +5104,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "42000"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/vehicles.yaml#Health.HP",
+     "v": "45000"
     },
     "name": "Ballista",
     "prerequisites": [
@@ -5126,8 +5126,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "17"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "18"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5547,8 +5547,8 @@
     },
     "buildable": true,
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "330"
+     "src": "inherited",
+     "v": "500"
     },
     "design": {
      "category": "Vehicles",
@@ -5762,8 +5762,8 @@
      "v": "AttackFrontalCharged"
     },
     "cost": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Valued.Cost",
-     "v": "2230"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/vehicles.yaml#Valued.Cost",
+     "v": "1800"
     },
     "design": {
      "category": "Vehicles",
@@ -5774,8 +5774,8 @@
      "unit_class": null
     },
     "hp": {
-     "src": "mods/cameo/rules/unified_balance.yaml#Health.HP",
-     "v": "78000"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/vehicles.yaml#Health.HP",
+     "v": "70000"
     },
     "name": "Siege Engine",
     "prerequisites": [
@@ -5796,8 +5796,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "mods/cameo/rules/unified_balance.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "31"
+     "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "28"
     },
     "shield_flat": {
      "src": "inherited",
