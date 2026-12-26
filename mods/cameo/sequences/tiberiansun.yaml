@@ -102,6 +102,10 @@ altengi:
 		Filename: ts_nod_engineer_altengi.shp
 	icon:
 		Filename: ts_gdi_engineer_icon.shp
+	die3:
+		Start: 149
+		Length: 15
+		ShadowStart: 441
 
 tse3:
 	Inherits: ^TSBasicInfantry
