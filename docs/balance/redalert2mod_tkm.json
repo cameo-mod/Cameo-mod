@@ -4379,6 +4379,21 @@
    }
   },
   "upgrades": {
+   "tkm_conyard_infiltrated": {
+    "build_limit": {
+     "src": "inherited",
+     "v": "1"
+    },
+    "buildable": false,
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "ResearchedUpgrade",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "Stolen TKM Building Plans"
+   },
    "tkm_upgrade_berezkaarsenalupgrade": {
     "build_limit": {
      "src": "inherited",

@@ -5249,6 +5249,8 @@ TKMJuggernautField:
 		ValidTargets: Infantry
 		InvalidTargets: Water, Air, Structure, Vehicle
 		Damage: 7000
+		Versus:
+			Flak: 200
 		Spread: 625
 		Falloff: 100, 60, 0
 		PercentageScale: 5714

@@ -3524,6 +3524,22 @@
         "spread": "67",
         "tag": "EnemyVehicle",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "3539",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "FriendlyFoot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3539",
+        "falloff": "100, 0",
+        "percentage_denominator": "10000",
+        "spread": "67",
+        "tag": "EnemyFoot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianDawn/GDI/yaml/weapons.yaml",

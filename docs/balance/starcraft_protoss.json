@@ -309,7 +309,7 @@
       "design_weapon_class": null,
       "pricing": true,
       "range": "5500",
-      "reloaddelay": "65",
+      "reloaddelay": "36",
       "slot": "Armament@SECONDARY1",
       "versus_templates": [
        "^Warhead_Flak_Medium_Flat",
@@ -336,7 +336,7 @@
       "design_weapon_class": null,
       "pricing": true,
       "range": "5500",
-      "reloaddelay": "65",
+      "reloaddelay": "36",
       "slot": "Armament@SECONDARY2",
       "versus_templates": [
        "^Warhead_Flak_Medium_Flat",
@@ -3373,8 +3373,8 @@
      "v": "35"
     },
     "shield_condition": {
-     "src": "inherited",
-     "v": "!disabled && (yuri_upgrade_infantrystealthsuits || shieldgen || shielded)"
+     "src": "mods/cameo/ContentPacks/StarCraft/Protoss/yaml/infantry.yaml#Shielded.RequiresCondition",
+     "v": "!disabled"
     },
     "shield_flat": {
      "src": "inherited",

@@ -482,7 +482,7 @@
      "~yuri_constructionyard",
      "yuri_battlelab",
      "yuri_lunarcommandcenter",
-     "derricklimit"
+     "derricklimit_tech_access"
     ],
     "queue": [
      "Building",
@@ -647,7 +647,7 @@
     "prerequisites": [
      "~yuri_constructionyard",
      "yuri_battlelab",
-     "derricklimit"
+     "derricklimit_tech_access"
     ],
     "queue": [
      "Building",

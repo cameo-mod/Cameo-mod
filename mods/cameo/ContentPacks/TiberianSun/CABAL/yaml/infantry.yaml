@@ -1100,6 +1100,26 @@ cabal_dissolver:
 		PlayerPalette: playerra2
 	QuantizeFacingsFromSequence:
 		Sequence: stand
+	GrantConditionOnPrerequisite@cabal_upgrade_fullassimilation:
+		Condition: cabal_upgrade_fullassimilation
+		Prerequisites: cabal_upgrade_fullassimilation
+	RevealsShroudMultiplier@FULLASSIMILATION:
+		RequiresCondition: cabal_upgrade_fullassimilation
+		Modifier: 120
+	DetectCloakedMultiplier@FULLASSIMILATION:
+		RequiresCondition: cabal_upgrade_fullassimilation
+		Modifier: 120
+	GrantConditionOnPrerequisite@cabal_upgrade_networkedcombatprotocols:
+		Condition: cabal_upgrade_networkedcombatprotocols
+		Prerequisites: cabal_upgrade_networkedcombatprotocols
+	FirepowerMultiplier@NETWORKPROTOCOLS:
+		RequiresCondition: cabal_upgrade_networkedcombatprotocols
+		Modifier: 108
+	ReloadDelayMultiplier@NETWORKPROTOCOLS:
+		RequiresCondition: cabal_upgrade_networkedcombatprotocols
+		Modifier: 95
+	ActorStatValues:
+		Upgrades: cabal_upgrade_overchargedservos, cabal_upgrade_networkedcombatprotocols, cabal_upgrade_fullassimilation
 	Voiced:
 		VoiceSet: TSCyborg
 

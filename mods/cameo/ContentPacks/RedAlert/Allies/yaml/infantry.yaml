@@ -178,6 +178,8 @@ ra1_allies_medic:
 		TargetRelationships: Ally
 		ForceTargetRelationships: None
 	Armament@GARRISONED:
+		TargetRelationships: Ally
+		ForceTargetRelationships: None
 		Name: garrisoned
 		Weapon: Heal
 	RenderRangeCircleCA:
@@ -232,6 +234,8 @@ ra1_allies_mechanic:
 		TargetRelationships: Ally
 		ForceTargetRelationships: None
 	Armament@GARRISONED:
+		TargetRelationships: Ally
+		ForceTargetRelationships: None
 		Name: garrisoned
 		Weapon: Repair
 	RenderRangeCircleCA:

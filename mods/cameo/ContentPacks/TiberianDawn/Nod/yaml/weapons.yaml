@@ -339,6 +339,8 @@ td_nod_laserturret_nodturretlaserinferno:
 		SecondaryBeamColor: FFFFFF
 	Warhead@Inferno_Medium:
 		Damage: 12000
+		Versus:
+			Heavy: 108
 td_nod_laserturret_laser_burning:
 	Inherits@w71: ^Warhead_Inferno_Medium
 	Inherits@w72: ^Projectile_Laser_Heavy

@@ -503,10 +503,35 @@ ixian_farasha:
 		Ammo: 100
 		InitialAmmo: 0
 		AmmoCondition: charged
+	# Keep one-tick drains at one tick. Apply rank speed only to positive regeneration.
+	ReloadAmmoDelayMultiplier@RANK-1:
+		Modifier: 100
+	ReloadAmmoDelayMultiplier@RANK-2:
+		Modifier: 100
+	ReloadAmmoDelayMultiplier@RANK-3:
+		Modifier: 100
+	ReloadAmmoDelayMultiplier@RANK-ELITE:
+		Modifier: 100
 	ReloadAmmoPoolCA@charged:
-		Count: 100
 		Delay: 50
-		RequiresCondition: charging
+		Count: 100
+		RequiresCondition: charging && !rank-veteran && !rank-elite
+	ReloadAmmoPoolCA@chargedRank1:
+		Delay: 42
+		Count: 100
+		RequiresCondition: charging && rank-veteran == 1 && !rank-elite
+	ReloadAmmoPoolCA@chargedRank2:
+		Delay: 35
+		Count: 100
+		RequiresCondition: charging && rank-veteran == 2 && !rank-elite
+	ReloadAmmoPoolCA@chargedRank3:
+		Delay: 27
+		Count: 100
+		RequiresCondition: charging && rank-veteran == 3 && !rank-elite
+	ReloadAmmoPoolCA@chargedRank4:
+		Delay: 20
+		Count: 100
+		RequiresCondition: charging && rank-elite
 	ReloadAmmoPoolCA@discharge:
 		Count: -1
 		Delay: 1

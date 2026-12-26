@@ -136,6 +136,8 @@ wc2_humans_humanscouttower:
 		RequiresCondition: hcannon_upg2 && cannon
 	ActorStatValues:
 		Upgrades: wc2_humans_upgrade_arrowstrength, wc2_humans_upgrade_arrowstrengthii, wc2_humans_upgrade_cannondamage, wc2_humans_upgrade_cannondamageii, wc2_humans_upgrade_armorstrength, wc2_humans_upgrade_armorstrengthii
+	GrantConditionOnAttack@unshroud:
+		ArmamentNames: primary, secondary, deployed, garrisoned, cannon
 
 wc2_humans_guardtower:
 	Inherits: wc2_humans_humanscouttower

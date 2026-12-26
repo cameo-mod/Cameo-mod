@@ -470,6 +470,8 @@ td_nod_laserturret:
 	Inherits@EliteCapacitors: ^EliteCapacitors
 	Inherits@BurningLasers: ^BurningLasers
 	Inherits@decoration: ^NodRankDecoration
+	ReloadDelayMultiplier@td_nod_upgrade_elitecapacitors:
+		Modifier: 77
 	Valued:
 		Cost: 1000
 	Tooltip:

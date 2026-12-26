@@ -1743,7 +1743,7 @@
     "prerequisites": [
      "~zerg_hatchery",
      "zerg_hive",
-     "derricklimit"
+     "derricklimit_tech_access"
     ],
     "queue": [
      "Building",
@@ -3000,11 +3000,11 @@
       "design_weapon_class": null,
       "extraction_note": "no_damage_warheads",
       "pricing": false,
-      "range": "2000",
+      "range": "1536",
       "slot": "Armament@PRIMARY",
       "versus_templates": [],
       "warheads": [],
-      "weapon": "DemoTruckTargeting",
+      "weapon": "SuicideBomberTargeting",
       "weapon_class_source": "none"
      }
     ],

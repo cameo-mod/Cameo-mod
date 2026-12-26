@@ -825,6 +825,7 @@ naxis_naximachinegunners:
 
 	-AttackTurreted:
 	AttackMultiTurreted:
+		PauseOnCondition: disabled || blinded
 		Armaments: deployed, dummy
 		Turrets: deploy, dummy
 		Voice: Attack
@@ -960,6 +961,7 @@ naxis_portableflak:
 
 	-AttackTurreted:
 	AttackMultiTurreted:
+		PauseOnCondition: disabled || blinded
 		Armaments: deployed, dummy
 		Turrets: deploy, dummy
 		Voice: Attack

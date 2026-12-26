@@ -1839,3 +1839,15 @@ HydraSpitField:
 			Heavy: 53
 			Medium: 66
 			Light: 96
+
+
+InfestedExplosionMelee1:
+	Inherits: InfestedExplosion
+	Warhead@Demolition_Heavy_Flat: AreaDamage
+		Damage: 172500
+
+
+InfestedExplosionMelee2:
+	Inherits: InfestedExplosion
+	Warhead@Demolition_Heavy_Flat: AreaDamage
+		Damage: 202500

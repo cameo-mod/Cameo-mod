@@ -4989,6 +4989,7 @@ CabalOverkillGunshipLaser:
 	Inherits@proj: ^Projectile_Laser_Heavy
 	Inherits@fx: ^ts_cabal_set9
 	Report: obelray1.aud
+	ValidTargets: Ground, Water
 	ReloadDelay: 40
 	Range: 6000
 	Projectile: LaserZap
@@ -5783,6 +5784,7 @@ CabalEliminatorField:
 		Falloff: 100, 65, 0
 		Damage: 7500
 		Versus:
+			Flak: 155
 			Plate: 70
 			Heroic: 40
 			Shield: 60

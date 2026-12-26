@@ -1131,7 +1131,7 @@
     "prerequisites": [
      "~futuretech_constructionyard",
      "futuretech_battlelab",
-     "derricklimit"
+     "derricklimit_tech_access"
     ],
     "queue": [
      "Building",

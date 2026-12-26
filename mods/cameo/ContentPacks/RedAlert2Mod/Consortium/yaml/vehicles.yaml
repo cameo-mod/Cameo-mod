@@ -427,6 +427,8 @@ steel_cougar:
 		VoiceSet: SteelCloneVoice
 	ActorStatValues:
 		Upgrades: steelconsortium_upgrade_pulseweapons, steelconsortium_upgrade_naniteinfusion, steelconsortium_upgrade_ferrocretecurtain, steelconsortium_upgrade_shieldresistance
+	AttackFrontal:
+		PauseOnCondition: disabled || blinded
 
 steel_hummer:
 	Inherits: ^Tank

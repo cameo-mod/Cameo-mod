@@ -542,6 +542,8 @@ td_gdi_havoc:
 	Inherits@ArmorPiercingBullets: ^ArmorPiercingBullets
 	Inherits@CuttingEdge: ^CuttingEdgeEquipment
 	Inherits@decoration: ^GDIRankDecoration
+	ReloadAmmoDelayMultiplier@RANK-ELITE:
+		Modifier: 63
 	Valued:
 		Cost: 4000
 	Tooltip:

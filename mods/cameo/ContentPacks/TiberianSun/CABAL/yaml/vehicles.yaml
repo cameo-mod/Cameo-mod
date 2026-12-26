@@ -362,6 +362,7 @@ cabal_manticore:
 		Weapon: CabalManticoreMissiles_AA
 	WithMuzzleOverlay:
 	AttackFollow:
+		PauseOnCondition: disabled || blinded
 		FacingTolerance: 512
 	Voiced:
 		VoiceSet: TSReaper
@@ -1118,3 +1119,5 @@ cabal_ravager:
 		RequiresCondition: !untargetable && !cabal_upgrade_firewallprotocol
 	Targetable@MC:
 		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
+	AttackFrontal:
+		PauseOnCondition: disabled || blinded

@@ -904,6 +904,7 @@ tkm_medictruck:
 	WithFacingSpriteBody:
 	WithSpriteTurret:
 	AttackTurreted:
+		PauseOnCondition: disabled || blinded
 	RenderSprites:
 		Image: tkm_medictruck
 		PlayerPalette: player_rgba
@@ -1094,6 +1095,7 @@ tkm_battlebus:
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
 	Inherits@anim: ^RA2Vehicle
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
+	Inherits@TKMUpgradeHeavyTitanPlating: ^TKMUpgradeHeavyTitanPlating
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@vo: ^AttackFrontalVoice
 	Inherits@EMP: ^FrontalEMP
@@ -1150,7 +1152,7 @@ tkm_battlebus:
 		PortOffsets: 384,0,128, -384,0,128, 224,-341,128, -224,-341,128, 224,341,128, -224,341,128
 		PauseOnCondition: chronobeamed
 	ActorStatValues:
-		Upgrades: tkm_upgrade_berezkaarsenalupgrade, tkm_upgrade_titanarsenalupgrade, tkm_upgrade_natoarsenalupgrade
+		Upgrades: tkm_upgrade_berezkaarsenalupgrade, tkm_upgrade_titanarsenalupgrade, tkm_upgrade_natoarsenalupgrade, tkm_upgrade_heavytitanplating
 	RevealOnFire:
 		ArmamentNames: primary, garrisoned
 	AutoTarget:

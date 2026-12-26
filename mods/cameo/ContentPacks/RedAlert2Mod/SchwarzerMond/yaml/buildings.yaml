@@ -191,6 +191,7 @@ schwarzermond_airfield:
 		Facing: 384
 	ProvidesPrerequisite@buildingname:
 	AttackTurreted:
+		PauseOnCondition: disabled
 	CarrierMaster:
 		Actors: schwarzermond_drone, schwarzermond_drone, schwarzermond_drone, schwarzermond_drone, schwarzermond_drone
 		RearmTicks: 75

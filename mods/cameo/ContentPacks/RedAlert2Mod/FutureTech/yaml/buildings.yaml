@@ -355,13 +355,16 @@ futuretech_hypercore:
 	Inherits@power: ^PowerPlant
 	Inherits@cashtrickler: ^LargeCashTricklerWithExperience
 	Inherits@cashtricklerlimit: ^CashTricklerLimited
+	GrantConditionOnPrerequisite@NoPassiveIncome:
+		Condition: no_passive_income
+		Prerequisites: derricklimit_is_0
 	Inherits@IDISABLE: ^DisabledOverlay
 	Inherits@shape: ^4x3Shape
 	Tooltip:
 		Name: Hypercore
 	Buildable:
 		BuildLimit: 1
-		Prerequisites: ~futuretech_constructionyard, futuretech_battlelab, derricklimit
+		Prerequisites: ~futuretech_constructionyard, futuretech_battlelab, derricklimit_tech_access
 		BuildPaletteOrder: 999
 		BuildDuration: 1500
 		BuildDurationModifier: 100
@@ -380,6 +383,7 @@ futuretech_hypercore:
 		Amount: 750
 	CashTrickler:
 		Amount: 750
+		PauseOnCondition: disabled || blinded || no_passive_income
 	ExperienceTrickler@1:
 		Amount: 750
 	-ToggleConditionOnOrder:
@@ -396,6 +400,8 @@ futuretech_hypercore:
 	RenderSprites:
 		PlayerPalette: playerra2future2
 
+	GrantExternalConditionToOwner@CashTricklers:
+		RequiresCondition: !no_passive_income
 futuretech_frostbiteturret:
 	Inherits: ^RA2Defense
 	Inherits@Template: ^AdvancedDefenseTemplate

@@ -343,6 +343,7 @@ zerg_lurker:
 
 	-AttackTurreted:
 	AttackMultiTurreted:
+		PauseOnCondition: disabled || blinded
 		Armaments: deployed, dummy
 		Turrets: deploy, dummy
 

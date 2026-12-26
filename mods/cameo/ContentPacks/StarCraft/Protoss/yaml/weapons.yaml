@@ -1060,7 +1060,7 @@ ZeratulSlice:
 CorsairFlash:
 	Inherits@finalmain: ^Warhead_Flak_Medium_Flat
 	ValidTargets: Air
-	ReloadDelay: 65
+	ReloadDelay: 36
 	Range: 5500
 	TargetActorCenter: true
 	Inherits@proj: ^Projectile_Flak_Medium

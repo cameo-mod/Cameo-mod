@@ -126,6 +126,7 @@ scrin_stormrider:
 		# 32 facings: max error 1.18 px, silhouette overlap >= 0.844.
 		LocalOffset: 386,1,577
 	AttackAircraft:
+		PauseOnCondition: disabled || blinded
 		FacingTolerance: 128
 		Voice: Attack
 	RenderSprites:
@@ -175,6 +176,7 @@ scrin_devastator_warship:
 		# Fit over 32 facings: max error 0.55 px, overlap >= 0.741.
 		LocalOffset: 556,0,694, -8,0,650
 	AttackAircraft:
+		PauseOnCondition: disabled || blinded
 		FacingTolerance: 192
 		AttackType: Hover
 		Voice: Attack
@@ -234,6 +236,7 @@ scrin_planetary_assault_carrier:
 	Armament:
 		Weapon: ScrinCarrierLaunch
 	AttackAircraft:
+		PauseOnCondition: disabled || blinded
 		FacingTolerance: 192
 		AttackType: Hover
 		Voice: Attack
@@ -337,6 +340,7 @@ scrin_mothership:
 		# the CENTER core bone, fit error 0.0 px over 32 facings.
 		LocalOffset: 0,0,979
 	AttackAircraft:
+		PauseOnCondition: disabled || blinded
 		FacingTolerance: 256
 		AttackType: Hover
 		Voice: Attack

@@ -228,7 +228,7 @@ ixian_storminfantry:
 	Inherits@AntiVeh: ^PrioritizeVehicle
 	Inherits@Armor: ^D2K_GeneralPurposeArmor
 	Valued:
-		Cost: 800
+		Cost: 650
 	Tooltip:
 		Name: actor_ixian_storminfantry.name
 	UpdatesPlayerStatistics:

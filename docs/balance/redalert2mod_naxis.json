@@ -2721,7 +2721,7 @@
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "5570",
-      "reloaddelay": "60",
+      "reloaddelay": "42",
       "slot": "Armament@AG",
       "versus_templates": [
        "^Warhead_Bullet_Medium",
@@ -2750,7 +2750,7 @@
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "8355",
-      "reloaddelay": "60",
+      "reloaddelay": "42",
       "slot": "Armament@AA",
       "versus_templates": [
        "NaxiWW2MachinegunSmall"

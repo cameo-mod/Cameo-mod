@@ -3028,7 +3028,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/D2k/Ixian/yaml/infantry.yaml#Valued.Cost",
-     "v": "800"
+     "v": "650"
     },
     "design": {
      "category": "Infantry",

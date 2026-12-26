@@ -136,6 +136,8 @@ wc2_orcs_orcwatchtower:
 		RequiresCondition: ocannon_upg2 && cannon
 	ActorStatValues:
 		Upgrades: wc2_orcs_upgrade_throwingaxestrength, wc2_orcs_upgrade_throwingaxestrengthii, wc2_orcs_upgrade_cannondamage, wc2_orcs_upgrade_cannondamageii, wc2_orcs_upgrade_armorstrength, wc2_orcs_upgrade_armorstrengthii
+	GrantConditionOnAttack@unshroud:
+		ArmamentNames: primary, secondary, deployed, garrisoned, cannon
 
 wc2_orcs_guardtower:
 	Inherits: wc2_orcs_orcwatchtower

@@ -346,6 +346,8 @@ forgotten_ruiner:
 		PlayerPalette: player_rgba
 	ActorStatValues:
 		Upgrades: forgotten_upgrade_chemicalweapons, forgotten_upgrade_chemicalfuel, forgotten_upgrade_friendlywildlife, forgotten_upgrade_junkarmor, forgotten_upgrade_tiberiumboosters, forgotten_upgrade_unity
+	AttackTurreted:
+		PauseOnCondition: disabled || blinded
 
 forgotten_rattytank:
 	Inherits: ^Tank
@@ -950,6 +952,7 @@ forgotten_nomadbarracks:
 	Turreted:
 		TurnSpeed: 13
 	AttackTurreted:
+		PauseOnCondition: disabled || blinded
 	WithSpriteTurret:
 	WithMuzzleOverlay:
 	Cargo:

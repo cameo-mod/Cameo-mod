@@ -933,6 +933,8 @@ RA160mm_tesla:
 		AimTargetStances: Enemy, Neutral
 	-Warhead@Concussion_Medium_Flat:
 	Warhead@Tesla_Heavy_Flat:
+		Versus:
+			Wood: 148
 		ValidTargets: Ground, Water
 		Damage: 120000
 		PercentageScale: 10000
@@ -1336,6 +1338,8 @@ RA160mmE_tesla_elite:
 	Report: vdesatta.wav, vdesattb.wav
 	ValidTargets: Ground, Water
 	Warhead@Tesla_Heavy_Flat:
+		Versus:
+			Wood: 148
 		ValidTargets: Ground, Water
 		Damage: 120000
 		PercentageScale: 10000
@@ -1603,6 +1607,10 @@ RA2120xmm_fire:
 		Inaccuracy: 150
 	Warhead@CannonFire_Light: AreaDamage
 		Damage: 12000
+		Versus:
+			Medium: 156
+			Heavy: 157
+			Superheavy: 161
 	Warhead@FireShrapnel: FireShrapnel
 		Weapon: AsianFlameFragment
 		Amount: 2
@@ -1700,6 +1708,10 @@ RA2120xmm_fire_elite:
 		Inaccuracy: 150
 	Warhead@CannonFire_Light: AreaDamage
 		Damage: 12000
+		Versus:
+			Medium: 156
+			Heavy: 157
+			Superheavy: 161
 	Warhead@FireShrapnel: FireShrapnel
 		Weapon: AsianFlameFragment
 		Amount: 2

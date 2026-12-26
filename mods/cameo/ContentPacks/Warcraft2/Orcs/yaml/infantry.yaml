@@ -330,6 +330,7 @@ wc2_orcs_ogre:
 		TargetTypes: Ground, Vehicle, Monster
 	#Weapons
 	Inherits@attacks_and_spells: ^WC2OgreOgreMageAttacksSpells
+	Inherits@ManaRank: ^WC2OrcsManaRank1
 	Garrisoner:
 		GarrisonType: Infantry
 	ActorStatValues:
@@ -344,6 +345,7 @@ wc2_orcs_deathknight:
 	Inherits@wc2_o_deathknight_haste: ^WC2OrcsDeathKnightHaste
 	Inherits@wc2_o_deathknight_deathanddecay: ^WC2OrcsDeathKnightDeathAndDecay
 	Inherits@wc2_o_deathknight_raisedead: ^WC2OrcsDeathKnightRaiseDead
+	Inherits@ManaRank: ^WC2OrcsManaRank1
 	Tooltip:
 		Name: Death Knight
 	Buildable:

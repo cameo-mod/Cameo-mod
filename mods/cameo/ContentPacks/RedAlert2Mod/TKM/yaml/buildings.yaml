@@ -21,6 +21,9 @@ tkm_constructionyard:
 		Produces: Upgrades
 	ProductionBar@Upgrades:
 		ProductionType: Upgrades
+	InfiltrateForSupportPower:
+		Proxy: tkm_conyard_infiltrated
+		Types: TechStealerInfiltrate
 	Targetable@TechStealerInfiltrate:
 		TargetTypes: TechStealerInfiltrate
 	ActorStatValues:

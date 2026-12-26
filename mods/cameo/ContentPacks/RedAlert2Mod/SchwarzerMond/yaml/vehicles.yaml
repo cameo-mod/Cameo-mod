@@ -623,6 +623,7 @@ schwarzermond_crystaltank:
 		RequiresCondition: rank-elite
 	RenderRangeCircle:
 	AttackFrontal:
+		PauseOnCondition: disabled || blinded
 	WithMuzzleOverlay:
 	Selectable:
 		DecorationBounds: 1280, 1280

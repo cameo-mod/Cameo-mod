@@ -1479,7 +1479,7 @@ ra1_soviets_katyusha_v1rockets:
 	Projectile: Bullet
 		Blockable: false
 		Shadow: true
-		Inaccuracy: 1000
+		Inaccuracy: 700
 		Image: MISSILE
 		TrailImage: smokey
 		TrailDelay: 1
@@ -10247,7 +10247,12 @@ ra1_soviets_siegemammothtank_mammothtusk2thermobaric:
 
 		ImpactActors: false
 		ValidTargets: Air
-	Warhead@Thermobaric_Heavy:
+	Warhead@Thermobaric_Heavy: AreaDamage
+		Versus:
+			Fighter: 105
+			Bomber: 97
+			Helicopter: 84
+			Spaceship: 74
 		ValidTargets: Ground, Water, Air
 		Damage: 48000
 		PercentageScale: 0
@@ -10438,6 +10443,12 @@ ra1_soviets_siegemammothtank_mammothtusk2thermobaric:
 		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
 ra1_soviets_siegemammothtank_mammothtusk2thermobarictargetingcomputer:
 	Inherits: ra1_soviets_siegemammothtank_mammothtusk2thermobaric
+	Warhead@Thermobaric_Heavy: AreaDamage
+		Versus:
+			Fighter: 105
+			Bomber: 104
+			Helicopter: 120
+			Spaceship: 145
 	ReloadDelay: 105
 	ValidTargets: Ground, Water, Air
 

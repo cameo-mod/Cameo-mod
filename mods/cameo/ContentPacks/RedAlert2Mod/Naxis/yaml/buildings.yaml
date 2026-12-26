@@ -223,6 +223,7 @@ naxis_airfield:
 		Facing: 128
 	ProvidesPrerequisite@buildingname:
 	AttackTurreted:
+		PauseOnCondition: disabled
 	CarrierMaster:
 		Actors: naxis_interceptor, naxis_interceptor, naxis_interceptor
 		RearmTicks: 90
@@ -596,6 +597,7 @@ naxis_naxibunker:
 		Stats: Armor, Sight, Cargo, Kills, Experience
 		Upgrades: naxis_upgrade_atlantikwall
 	AttackTurreted:
+		PauseOnCondition: disabled
 		Voice: Attack
 	Armament@mortar:
 		Weapon: NaxGrilleArty

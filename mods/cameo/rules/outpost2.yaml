@@ -1240,6 +1240,7 @@ EDEN_GP_LASER:
 		LocalOffset: 512,0,112
 		MuzzleSequence: muzzle
 	AttackTurreted:
+		PauseOnCondition: disabled
 		RequiresCondition: !build-incomplete
 	WithMuzzleOverlay:
 	-WithDeathAnimation:
@@ -1286,6 +1287,7 @@ EDEN_GP_EMP:
 		LocalOffset: 512,0,112
 		MuzzleSequence: muzzle
 	AttackTurreted:
+		PauseOnCondition: disabled
 		RequiresCondition: !build-incomplete
 	WithMuzzleOverlay:
 	-WithDeathAnimation:
@@ -1332,6 +1334,7 @@ EDEN_GP_RAILGUN:
 		LocalOffset: 512,0,112
 		MuzzleSequence: muzzle
 	AttackTurreted:
+		PauseOnCondition: disabled
 		RequiresCondition: !build-incomplete
 	WithMuzzleOverlay:
 	-WithDeathAnimation:
@@ -1883,7 +1886,7 @@ EDEN_LYNX_STARFLARE:
 		TurnSpeed: 20
 		Offset: -85,0,128
 	Armament:
-		Weapon: DemoTruckTargeting
+		Weapon: SuicideBomberTargeting
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	GrantConditionOnAttack:
@@ -1936,7 +1939,7 @@ EDEN_TIGER_STARFLARE:
 		TurnSpeed: 15
 		Offset: -85,0,128
 	Armament:
-		Weapon: DemoTruckTargeting
+		Weapon: SuicideBomberTargeting
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	GrantConditionOnAttack:
@@ -2432,6 +2435,7 @@ PLYMOUTH_GP_MICROWAVE:
 		LocalOffset: 512,0,112
 		MuzzleSequence: muzzle
 	AttackTurreted:
+		PauseOnCondition: disabled
 		RequiresCondition: !build-incomplete
 	WithMuzzleOverlay:
 	-WithDeathAnimation:
@@ -2478,6 +2482,7 @@ PLYMOUTH_GP_STICKYFOAM:
 		LocalOffset: 512,0,112
 		MuzzleSequence: muzzle
 	AttackTurreted:
+		PauseOnCondition: disabled
 		RequiresCondition: !build-incomplete
 	WithMuzzleOverlay:
 	-WithDeathAnimation:
@@ -2524,6 +2529,7 @@ PLYMOUTH_GP_RPG:
 		LocalOffset: 512,0,112
 		MuzzleSequence: muzzle
 	AttackTurreted:
+		PauseOnCondition: disabled
 		RequiresCondition: !build-incomplete
 	WithMuzzleOverlay:
 	-WithDeathAnimation:
@@ -2734,6 +2740,7 @@ PLYMOUTH_SPIDER:
 		ValidRelationships: Ally
 		ValidTargets: Repairing, Repair, lockdowned, plagued, ivanattached
 	AttackFrontal:
+		PauseOnCondition: disabled || blinded
 	AutoTarget:
 		DynamicWeaponPriority: true
 		ScanRadius: 6
@@ -2781,6 +2788,7 @@ PLYMOUTH_SCORPION:
 		Range: 10c0
 	SelectionDecorations:
 	AttackFrontal:
+		PauseOnCondition: disabled || blinded
 	Armament:
 		Weapon: PlymouthScorpionPatrol
 		LocalOffset: 171,0,85
@@ -3235,7 +3243,7 @@ PLYMOUTH_LYNX_STARFLARE:
 		TurnSpeed: 18
 		Offset: -85,0,128
 	Armament:
-		Weapon: DemoTruckTargeting
+		Weapon: SuicideBomberTargeting
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	GrantConditionOnAttack:
@@ -3281,7 +3289,7 @@ PLYMOUTH_TIGER_STARFLARE:
 	Armor:
 		Type: Heavy
 	Armament:
-		Weapon: DemoTruckTargeting
+		Weapon: SuicideBomberTargeting
 		LocalOffset: 171,0,85
 	RenderSprites:
 		Scale: 0.75

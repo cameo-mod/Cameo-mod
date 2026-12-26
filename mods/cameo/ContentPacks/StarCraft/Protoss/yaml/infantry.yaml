@@ -134,6 +134,12 @@ protoss_hightemplar:
 		Step: 35
 	Shielded:
 		RegenAmount: 70
+		RequiresCondition: !disabled
+	GrantCondition@shieldpermanent:
+		-RequiresCondition:
+	ChangesShield@personal_shield:
+		Step: 40
+		RequiresCondition: protoss_upgrade_plasmashields
 	Armament@Effect:
 		Weapon: PsiStormCosmetic
 		FireDelay: 0
@@ -298,6 +304,8 @@ protoss_zeratul:
 		Step: 250
 	Shielded:
 		RegenAmount: 500
+	ChangesShield@personal_shield:
+		Step: 100
 	AutoTarget:
 		DynamicWeaponPriority: true
 		ScanRadius: 10

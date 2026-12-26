@@ -1,5 +1,6 @@
 army_grunt:
 	Inherits: ^Soldier
+	RecycleLifeform:
 	Inherits@Template: ^SpecialForcesInfantryTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
@@ -36,6 +37,7 @@ army_grunt:
 		PlayerPalette: player_rgba
 army_bazooka:
 	Inherits: ^Soldier
+	RecycleLifeform:
 	Inherits@Template: ^SpecialForcesInfantryTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
@@ -73,6 +75,7 @@ army_bazooka:
 
 army_mortar:
 	Inherits: ^Soldier
+	RecycleLifeform:
 	Inherits@Template: ^SpecialForcesInfantryTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
@@ -112,6 +115,7 @@ army_mortar:
 		Upgrades: yuri_upgrade_infantrystealthsuits, ra1_soviets_upgrade_scorchedearth
 army_grenadier:
 	Inherits: ^Soldier
+	RecycleLifeform:
 	Inherits@Template: ^GrenadierInfantryTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
@@ -151,6 +155,7 @@ army_grenadier:
 
 army_sniper:
 	Inherits: ^Soldier
+	RecycleLifeform:
 	Inherits@Template: ^SniperInfantryTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
@@ -193,6 +198,7 @@ army_sniper:
 		Modifier: 155
 army_machinegunner:
 	Inherits: ^Soldier
+	RecycleLifeform:
 	Inherits@Template: ^HeavyInfantryTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove

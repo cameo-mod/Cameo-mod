@@ -795,6 +795,9 @@ steelconsortium_geothermalreactor:
 	Inherits@power: ^PowerPlant
 	Inherits@cashtrickler: ^LargeCashTricklerWithExperience
 	Inherits@cashtricklerlimit: ^CashTricklerLimited
+	GrantConditionOnPrerequisite@NoPassiveIncome:
+		Condition: no_passive_income
+		Prerequisites: derricklimit_is_0
 	Inherits@IDISABLE: ^DisabledOverlay
 	Inherits@shape: ^3x3Shape
 	Inherits@water: ^SteelUnderwaterStructure
@@ -809,7 +812,7 @@ steelconsortium_geothermalreactor:
 		BuildPaletteOrder: 999
 		BuildDuration: 1500
 		BuildDurationModifier: 100
-		Prerequisites: ~steelconsortium_consortiumconstructionyard, steelconsortium_consortiumbattlelab, derricklimit
+		Prerequisites: ~steelconsortium_consortiumconstructionyard, steelconsortium_consortiumbattlelab, derricklimit_tech_access
 		Description: Super Income Building. Produces 3x the income of an oil derrick.
 	Building:
 		Footprint: xxx xxx xxx
@@ -822,6 +825,7 @@ steelconsortium_geothermalreactor:
 		Amount: 750
 	CashTrickler:
 		Amount: 750
+		PauseOnCondition: disabled || blinded || no_passive_income
 	ExperienceTrickler@1:
 		Amount: 750
 	RenderSprites:
@@ -846,3 +850,5 @@ steelconsortium_geothermalreactor:
 ##############################################
 #   Red Alert 2 Consortium Infantry
 ##############################################
+	GrantExternalConditionToOwner@CashTricklers:
+		RequiresCondition: !no_passive_income

@@ -616,7 +616,7 @@ zerg_infestedterranbomber:
 	AttackFrontal:
 		FacingTolerance: 512
 	Armament@PRIMARY:
-		Weapon: DemoTruckTargeting
+		Weapon: SuicideBomberTargeting
 	GrantConditionOnAttack:
 		Condition: triggered
 		RequiresCondition: !disabled
@@ -625,7 +625,7 @@ zerg_infestedterranbomber:
 	FireWarheadsOnDeath:
 		Weapon: InfestedExplosion
 		EmptyWeapon: InfestedExplosion
-		RequiresCondition: triggered && !disabled && !chronobeamed
+		RequiresCondition: triggered && !disabled && !chronobeamed && !zerg_upgrade_meleeattackslevel1 && !zerg_upgrade_meleeattackslevel2
 	Selectable:
 		Bounds: 1024, 1024
 		DecorationBounds: 1448, 1448, 0, 0
@@ -638,6 +638,14 @@ zerg_infestedterranbomber:
 		PlayerPalette: player_rgba
 	ActorStatValues:
 		Upgrades: zerg_upgrade_meleeattackslevel1, zerg_upgrade_meleeattackslevel2, zerg_upgrade_carapacelevel1, zerg_upgrade_carapacelevel2
+	FireWarheadsOnDeath@Melee1:
+		Weapon: InfestedExplosionMelee1
+		EmptyWeapon: InfestedExplosionMelee1
+		RequiresCondition: triggered && !disabled && !chronobeamed && zerg_upgrade_meleeattackslevel1 && !zerg_upgrade_meleeattackslevel2
+	FireWarheadsOnDeath@Melee2:
+		Weapon: InfestedExplosionMelee2
+		EmptyWeapon: InfestedExplosionMelee2
+		RequiresCondition: triggered && !disabled && !chronobeamed && zerg_upgrade_meleeattackslevel2
 
 zerg_defiler:
 	Inherits: ^LargeZerg

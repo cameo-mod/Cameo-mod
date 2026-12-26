@@ -36,6 +36,8 @@ ts_gdi_medic:
 		TargetRelationships: Ally
 		ForceTargetRelationships: None
 	Armament@GARRISONED:
+		TargetRelationships: Ally
+		ForceTargetRelationships: None
 		Name: garrisoned
 		Weapon: TSRA2Heal
 	RenderRangeCircleCA:

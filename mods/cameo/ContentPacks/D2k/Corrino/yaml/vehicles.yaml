@@ -136,6 +136,7 @@ corrino_buggy:
 		MuzzleSequence: muzzle
 		MuzzlePalette: d2keffect
 	AttackTurreted:
+		PauseOnCondition: disabled || blinded
 		FacingTolerance: 0
 	WithMuzzleOverlay:
 	WithSpriteTurret:
@@ -194,6 +195,7 @@ corrino_bmp:
 		MuzzleSequence: muzzle
 		MuzzlePalette: d2keffect
 	AttackTurreted:
+		PauseOnCondition: disabled || blinded
 		FacingTolerance: 0
 	WithMuzzleOverlay:
 	WithSpriteTurret:

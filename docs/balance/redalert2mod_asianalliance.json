@@ -1711,7 +1711,7 @@
     "prerequisites": [
      "~asianalliance_constructionyard",
      "asianalliance_battlelab",
-     "derricklimit"
+     "derricklimit_tech_access"
     ],
     "queue": [
      "Building",

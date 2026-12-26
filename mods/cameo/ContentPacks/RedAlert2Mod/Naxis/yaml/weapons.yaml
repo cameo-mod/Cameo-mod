@@ -217,7 +217,7 @@ NaxiWW2KübelwagenMachinegun:
 		ContrailLength: 8
 		Speed: 10000
 		Width: 100
-		Inaccuracy: 400
+		Inaccuracy: 280
 	-Warhead@Bullet_Medium:
 	Warhead@Bullet_Medium_Flat: AreaDamage
 		ValidTargets: Ground, Water, Air
@@ -320,7 +320,7 @@ NaxiWW2Machinegun:
 		ContrailLength: 8
 		Speed: 10000
 		Width: 100
-		Inaccuracy: 400
+		Inaccuracy: 280
 	-Warhead@Bullet_Medium:
 	Warhead@Bullet_Medium_Flat: AreaDamage
 		ValidTargets: Ground, Water
@@ -423,7 +423,7 @@ NaxiWW2Machinegun_AA:
 		ContrailLength: 8
 		Speed: 10000
 		Width: 100
-		Inaccuracy: 400
+		Inaccuracy: 280
 	-Warhead@Bullet_Medium:
 	Warhead@Bullet_Medium_Flat: AreaDamage
 		ValidTargets: Air
@@ -512,7 +512,7 @@ NaxiWW2MachinegunSmall:
 	Inherits@xNaxiWW2Machinegun1: ^Projectile_Bullet_Medium
 	Inherits@xNaxiWW2Machinegun2: ^Effect_Bullet_Medium_RA2
 	Report: ra2m_shared_sounds|bghmga.wav, ra2m_shared_sounds|bghmgb.wav, ra2m_shared_sounds|bghmgc.wav, ra2m_shared_sounds|bghmgd.wav
-	ReloadDelay: 60
+	ReloadDelay: 42
 	Burst: 3
 	BurstDelays: 4
 	Range: 5570
@@ -526,7 +526,7 @@ NaxiWW2MachinegunSmall:
 		ContrailLength: 8
 		Speed: 10000
 		Width: 100
-		Inaccuracy: 400
+		Inaccuracy: 220
 	-Warhead@Bullet_Medium:
 	Warhead@Bullet_Medium_Flat: AreaDamage
 		ValidTargets: Ground, Water
@@ -5578,7 +5578,7 @@ NaxPlanegun_elite:
 		ContrailLength: 8
 		Speed: 10000
 		Width: 100
-		Inaccuracy: 600
+		Inaccuracy: 250
 	-Warhead@Bullet_Medium:
 	Warhead@Bullet_Medium_Flat: AreaDamage
 		ValidTargets: Ground, Water, Air

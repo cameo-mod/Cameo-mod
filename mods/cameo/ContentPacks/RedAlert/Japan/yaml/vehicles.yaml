@@ -706,6 +706,7 @@ japan_hovercrafttransport:
 	Turreted:
 		TurnSpeed: 26
 	AttackTurreted:
+		PauseOnCondition: disabled || blinded
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	Cargo:

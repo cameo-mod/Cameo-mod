@@ -2472,6 +2472,7 @@ td_gdi_empgrenadier_grenade_emp:
 	Inherits@6: ^MediumCannon
 	Inherits@8: ^HeavyMissile
 	Inherits@fx: ^td_gdi_set5
+	ValidTargets: Ground, Water
 	ReloadDelay: 111
 	Range: 5694
 	Report: toss1.aud
@@ -5405,11 +5406,33 @@ td_gdi_minigunner_minigun_field:
 		Versus:
 			Scout: 16
 			Light: 20
+			Medium: 32
+			Heavy: 22
+			Superheavy: 16
 		PercentageDenominator: 10000
 		InvalidTargets: Air, Water, Structure, Infantry
 	Inherits@Base: td_gdi_minigunner_minigun
 	Warhead@Bullet_Light: AreaDamage
-		ValidTargets: Air, Water, Structure, Infantry
+		ValidTargets: Air, Water, Structure
+	Warhead@FriendlyFoot: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Ally, Neutral
+		ValidTargets: Infantry
+		InvalidTargets: Air, Water, Structure
+		Damage: 3539
+		PercentageDenominator: 10000
+	Warhead@EnemyFoot: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Enemy
+		ValidTargets: Infantry
+		InvalidTargets: Air, Water, Structure
+		Damage: 3539
+		PercentageDenominator: 10000
+		Versus:
+			Plate: 76
+			Medium: 32
+			Heavy: 22
+			Superheavy: 16
 
 
 ^GDIMinigunnerFieldAPEnemyHit:
@@ -5511,6 +5534,11 @@ GDIMinigunnerFieldAP:
 		Inherits: ^GDIMinigunnerFieldAPEnemyHit
 		ValidTargets: Infantry
 		InvalidTargets: Water, Air, Structure
+		Versus:
+			Plate: 95
+			Medium: 45
+			Heavy: 32
+			Superheavy: 25
 	Warhead@Vehicles: AreaDamage
 		Inherits: ^GDIMinigunnerFieldAPEnemyHit
 		ValidTargets: Vehicle
@@ -5518,9 +5546,9 @@ GDIMinigunnerFieldAP:
 		Versus:
 			Scout: 12
 			Light: 14
-			Medium: 50
-			Heavy: 40
-			Superheavy: 34
+			Medium: 28
+			Heavy: 22
+			Superheavy: 17
 
 
 GDIAntiTankRocket:

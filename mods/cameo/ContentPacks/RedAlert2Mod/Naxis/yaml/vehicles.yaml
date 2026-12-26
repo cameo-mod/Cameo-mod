@@ -1068,7 +1068,7 @@ naxis_shoekarn:
 	AttackFrontal:
 		Voice: Attack
 		Armaments: secondary
-		PauseOnCondition: chronobeamed
+		PauseOnCondition: chronobeamed || disabled || blinded
 	Armament@mortar:
 		Name: secondary
 		Weapon: NaxGrilleArty

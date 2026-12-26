@@ -421,6 +421,9 @@ latinsyndicate_rushertank:
 		Prerequisites: latinsyndicate_upgrade_yuristolentechchainguns
 	ActorStatValues:
 		Upgrades: latinsyndicate_upgrade_cashrecovery, latinsyndicate_upgrade_sovietstolentechindustrialmethods, latinsyndicate_upgrade_alliedstolentechextramissilesandmiraging, latinsyndicate_doctrine_cartelrockets, latinsyndicate_upgrade_yuristolentechchainguns
+	ReloadDelayMultiplier@RusherSoloCannon:
+		RequiresCondition: !latinsyndicate_doctrine_cartelrockets && !rank-elite
+		Modifier: 80
 
 latinsyndicate_smokertank:
 	Inherits: ^Tank

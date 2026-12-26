@@ -816,7 +816,7 @@ ordos_leech:
 	Crushable:
 		CrushClasses: vehicle
 	Health:
-		HP: 50000
+		HP: 40000
 	ChangesHealth@SelfHealing:
 		Step: 20
 	Armament@PRIMARY:

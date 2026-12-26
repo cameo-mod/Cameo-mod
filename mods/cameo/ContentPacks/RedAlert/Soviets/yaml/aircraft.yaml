@@ -698,6 +698,8 @@ ra1_soviets_hindattackhelicopter:
 		BuildPaletteOrder: 20
 		Prerequisites: ~ra1_soviets_airfield, ~!ra1_soviets_doctrine_teslaandexperimentaltech
 		Description: actor_hind.description
+	ReloadAmmoDelayMultiplier@RANK-ELITE:
+		Modifier: 42
 	Valued:
 		Cost: 1800
 	Tooltip:
@@ -1047,6 +1049,9 @@ ra1_soviets_kamovattackhelicopter:
 		PlayerPalette: player_rgba
 	ActorStatValues:
 		Upgrades: ra1_soviets_promotion_hurricanerocketpods, ra1_soviets_upgrade_incendiarybullets, ra1_soviets_upgrade_teslaarcing, ra1_soviets_upgrade_teslarockets, ra1_soviets_upgrade_stalinium
+	# 2 ticks at 40 percent truncates to zero and stops the magazine timer.
+	ReloadAmmoDelayMultiplier@RANK-ELITE:
+		Modifier: 50
 
 ra1_soviets_hiptransport:
 	Inherits: ^Helicopter

@@ -2572,7 +2572,7 @@
     "prerequisites": [
      "~steelconsortium_consortiumconstructionyard",
      "steelconsortium_consortiumbattlelab",
-     "derricklimit"
+     "derricklimit_tech_access"
     ],
     "queue": [
      "Building",

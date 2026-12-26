@@ -893,6 +893,7 @@ ra1_allies_mobilegapgenerator:
 	Inherits: ^Tank
 	Inherits@EXT: ^ExternalConditions
 	Inherits@COMMANDOSKULL: ^CommandoSkull
+	Inherits@AdvancedRadarSystems: ^AdvancedRadarSystems
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@EMP: ^FrontalEMP
 	Inherits@ChronoArmor: ^ChronoArmor
@@ -973,13 +974,14 @@ ra1_allies_mobilegapgenerator:
 	TooltipExtras@Support:
 		Description: Support Vehicle
 	ActorStatValues:
-		Upgrades: ra1_allies_upgrade_chronoarmor
+		Upgrades: ra1_allies_upgrade_chronoarmor, ra1_allies_upgrade_advancedradarsystems
 
 ra1_allies_mobileradarjammer:
 	Inherits@BotChargedFix: ^BotChargedFix
 	Inherits: ^Tank
 	Inherits@EXT: ^ExternalConditions
 	Inherits@COMMANDOSKULL: ^CommandoSkull
+	Inherits@AdvancedRadarSystems: ^AdvancedRadarSystems
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@EMP: ^FrontalEMP
 	Inherits@ChronoArmor: ^ChronoArmor
@@ -1079,7 +1081,7 @@ ra1_allies_mobileradarjammer:
 	TooltipExtras@Support:
 		Description: Support Vehicle
 	ActorStatValues:
-		Upgrades: ra1_allies_upgrade_chronoarmor
+		Upgrades: ra1_allies_upgrade_chronoarmor, ra1_allies_upgrade_advancedradarsystems
 
 	####################################################################################################
 	#		Doctrines Soviets

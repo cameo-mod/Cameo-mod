@@ -2993,7 +2993,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/D2k/Ordos/yaml/infantry.yaml#Health.HP",
-     "v": "50000"
+     "v": "40000"
     },
     "name": "actor_ordos_leech.name",
     "prerequisites": [

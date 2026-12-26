@@ -3492,12 +3492,12 @@ AsianQuasar_EMP_AA:
 			CyborgHeavy: 136
 			ShipMedium: 130
 			ShipSuperheavy: 124
-			Spaceship: 116
+			Spaceship: 154
 			ShipHeavy: 116
 			AntiAirShip: 113
 			Concrete: 110
-			Helicopter: 109
-			Bomber: 108
+			Helicopter: 145
+			Bomber: 120
 			CyborgMedium: 107
 			Scout: 106
 			CyborgHeroic: 106
@@ -3509,7 +3509,7 @@ AsianQuasar_EMP_AA:
 			Steel: 77
 			Flak: 74
 			Wood: 67
-			Fighter: 64
+			Fighter: 110
 			AntiAirInfantry: 63
 			Heroic: 56
 			None: 54
@@ -4262,7 +4262,7 @@ AsianQuasarBoat_EMP_AA:
 			CyborgHeavy: 136
 			ShipMedium: 130
 			ShipSuperheavy: 124
-			Spaceship: 116
+			Spaceship: 154
 			ShipHeavy: 116
 			AntiAirShip: 113
 			Concrete: 110
@@ -11053,3 +11053,9 @@ AsianCrocBite_eliteContact:
 		Versus:
 			Flak: 232
 			None: 235
+
+
+AsianOilBombDragonFire:
+	Inherits: AsianOilBomb
+	Warhead@Demolition_Heavy: AreaDamage
+		Damage: 150000

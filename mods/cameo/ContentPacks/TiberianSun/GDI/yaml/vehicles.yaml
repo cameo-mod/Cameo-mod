@@ -848,6 +848,8 @@ ts_gdi_mammothprototype:
 		Prerequisite: existingmkii
 	ActorStatValues:
 		Upgrades: ts_gdi_upgrade_fieldmaintenance, ts_gdi_upgrade_mechengineering, ts_gdi_upgrade_railgunweaponry
+	GrantConditionOnAttack@unshroud:
+		ArmamentNames: primary, secondary, deployed, garrisoned, railgun, missiles
 
 ts_gdi_mammothmkii:
 	Inherits: ^Tank
@@ -904,12 +906,15 @@ ts_gdi_mammothmkii:
 		Weapon: TSMechMGII
 		LocalOffset: 600,0,350
 	AttackFrontal@primary:
+		PauseOnCondition: disabled || blinded
 		Armaments: railgun
 		FacingTolerance: 0
 	AttackFrontal@secondary:
+		PauseOnCondition: disabled || blinded
 		Armaments: mg
 		FacingTolerance: 256
 	AttackFrontal@upgrade:
+		PauseOnCondition: disabled || blinded
 		Armaments: railgun2
 		FacingTolerance: 0
 	AttackFollow:
@@ -953,6 +958,8 @@ ts_gdi_mammothmkii:
 		PlayerPalette: player_rgba
 	ActorStatValues:
 		Upgrades: ts_gdi_upgrade_fieldmaintenance, ts_gdi_upgrade_mechengineering, ts_gdi_upgrade_railgunweaponry
+	GrantConditionOnAttack@unshroud:
+		ArmamentNames: primary, secondary, deployed, garrisoned, railgun, railgun2, mg, missiles
 
 ts_gdi_disruptor:
 	Inherits: ^Tank

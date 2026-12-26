@@ -984,7 +984,7 @@
     "prerequisites": [
      "~latinsyndicate_syndicateconstructionyard",
      "latinsyndicate_spycenter",
-     "derricklimit"
+     "derricklimit_tech_access"
     ],
     "queue": [
      "Building",
@@ -1410,7 +1410,7 @@
     "prerequisites": [
      "~latinsyndicate_syndicateconstructionyard",
      "latinsyndicate_defensebureau",
-     "derricklimit"
+     "derricklimit_tech_access"
     ],
     "queue": [
      "Building",

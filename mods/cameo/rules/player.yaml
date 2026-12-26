@@ -314,6 +314,10 @@ Player:
 	ProvidesPrerequisite@derricklimit_is_infinite:
 		Prerequisite: derricklimit
 		RequiresCondition: derricklimit_is_infinite
+	# Tech sites mirror the current income cap, with a separate No Passive access path.
+	ProvidesPrerequisite@TechSiteAccess:
+		Prerequisite: derricklimit_tech_access
+		RequiresCondition: derricklimit_is_0 || (CashTrickler < 3 && derricklimit_is_3) || derricklimit_is_infinite
 	####################################################################################################
 	#		Airfield Quantity
 	####################################################################################################

@@ -1566,6 +1566,7 @@ ra1_soviets_stalinfist:
 # ^EpicVehicleTemplate like the M.A.D. tank; repair step = 5% of HP.
 ra1_soviets_mobileironcurtain:
 	Inherits: ^Vehicle
+	Inherits@HeavyArmorDoctrineRA1: ^HeavyArmorDoctrineRA1
 	Inherits@Template: ^EpicVehicleTemplate
 	Inherits@selection: ^SelectableSupportUnit
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove

@@ -254,6 +254,11 @@ asianalliance_militaryacademy:
 	Inherits@tech: ^IsTechnoBuilding
 	Inherits@cashtrickler: ^LargeCashTricklerWithExperience
 	Inherits@cashtricklerlimit: ^CashTricklerLimited
+	GrantConditionOnPrerequisite@NoPassiveIncome:
+		Condition: no_passive_income
+		Prerequisites: derricklimit_is_0
+	CashTrickler:
+		PauseOnCondition: disabled || blinded || no_passive_income
 	Inherits@shape: ^3x3Shape
 	Inherits@sell: ^AASpawnActorsOnSell
 	Inherits@CPQWP: ^CPQConditionWithPrimary
@@ -261,7 +266,7 @@ asianalliance_militaryacademy:
 		Queue: Building, RABuilding
 		BuildPaletteOrder: 140
 		BuildLimit: 1
-		Prerequisites: ~asianalliance_constructionyard, asianalliance_battlelab, derricklimit
+		Prerequisites: ~asianalliance_constructionyard, asianalliance_battlelab, derricklimit_tech_access
 		Description: Upgrades the Veterancy of Troops.
 	Tooltip:
 		Name: Military Academy
@@ -316,6 +321,8 @@ asianalliance_militaryacademy:
 	Voiced:
 		VoiceSet: CHPropagandaCenterVoice
 
+	GrantExternalConditionToOwner@CashTricklers:
+		RequiresCondition: !no_passive_income
 asianalliance_airforcecommand:
 	Inherits: ^RA2Building
 	Inherits@shape: ^3x2Shape
