@@ -417,6 +417,10 @@ ts_gdi_railguncommando:
 	Inherits@EXPERIENCE: ^TSGainsExperienceTD
 	Inherits@decoration: ^TSGDIRankDecoration
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	AutoTargetPriority@DEFAULT:
+		ValidTargets: Infantry, Vehicle, Monster, Creep, Water, Air, Defense
+	AutoTargetPriority@ATTACKANYTHING:
+		ValidTargets: Infantry, Vehicle, Monster, Creep, Water, Air, Structure, Defense, Ground
 	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
 	Inherits@COMMANDOSKULL: ^CommandoSkull
 	# Inherits@announce: ^AnnounceGlobal

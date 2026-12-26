@@ -4700,3 +4700,15 @@ ThermonautAssaultFlame:
 			Medium: 4
 			Heavy: 2
 			Superheavy: 2
+
+
+AS42ReserveAA:
+	Inherits: as42rockets
+	ValidTargets: Air
+	InvalidTargets: Ground, Water
+
+
+TKMReserveAA:
+	Inherits: tkmrockets
+	ValidTargets: Air
+	InvalidTargets: Ground, Water

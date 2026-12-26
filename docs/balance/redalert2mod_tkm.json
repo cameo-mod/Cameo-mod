@@ -2651,6 +2651,59 @@
       ],
       "weapon": "tkmfirerockets",
       "weapon_class_source": "template"
+     },
+     {
+      "damage_warheads": [
+       {
+        "damage": "18000",
+        "falloff": "100, 0",
+        "spread": "43",
+        "tag": "MissileAP_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "6214",
+      "reloaddelay": "64",
+      "requires": "tkm_upgrade_incendiaryrocketsupgrade",
+      "slot": "Armament@ReserveAA",
+      "versus_templates": [
+       "tkmrockets"
+      ],
+      "warheads": [
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "TKMReserveAA",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "garrisoned",
+      "damage_warheads": [
+       {
+        "damage": "18000",
+        "falloff": "100, 0",
+        "spread": "43",
+        "tag": "MissileAP_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": false,
+      "range": "6214",
+      "reloaddelay": "64",
+      "requires": "tkm_upgrade_incendiaryrocketsupgrade",
+      "slot": "Armament@GarrisonReserveAA",
+      "versus_templates": [
+       "tkmrockets"
+      ],
+      "warheads": [
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "TKMReserveAA",
+      "weapon_class_source": "template"
      }
     ],
     "armor": {
@@ -4875,6 +4928,32 @@
        "^Warhead_Flame_Light"
       ],
       "weapon": "tkmfirerockets",
+      "weapon_class_source": "template"
+     },
+     {
+      "damage_warheads": [
+       {
+        "damage": "20000",
+        "falloff": "100, 0",
+        "spread": "43",
+        "tag": "MissileAP_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "6379",
+      "reloaddelay": "30",
+      "requires": "tkm_upgrade_incendiaryrocketsupgrade",
+      "slot": "Armament@ReserveAA",
+      "versus_templates": [
+       "as42rockets"
+      ],
+      "warheads": [
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "AS42ReserveAA",
       "weapon_class_source": "template"
      }
     ],

@@ -5937,6 +5937,13 @@
         "spread": "46",
         "tag": "BulletCryo_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 48, 0",
+        "spread": "46",
+        "tag": "CryoFoot",
+        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Allies/yaml/weapons.yaml",

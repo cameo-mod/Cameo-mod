@@ -162,6 +162,7 @@ ra2_allies_gi:
 		LocalOffset: 128,0,256
 	Armament@DEPLOYED:
 		Name: deployed
+		Turret: deploy
 		Weapon: ra2_allies_gi_para
 		LocalOffset: 128,0,128
 	Armament@GARRISONED:

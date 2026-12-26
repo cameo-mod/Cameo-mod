@@ -1587,7 +1587,7 @@ ra1_soviets_mobileironcurtain:
 		Color: FF000080
 		Visible: WhenSelected
 		ValidRelationships: Ally
-		RequiresCondition: mic-ready
+		RequiresCondition: mic-ready && !disabled && !blinded
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 191
@@ -1614,6 +1614,7 @@ ra1_soviets_mobileironcurtain:
 	GrantTimedConditionOnDeploy:
 		StartsFullyCharged: true
 		DeployedCondition: mic-deployed
+		ReadyCondition: mic-ready
 		DeployedTicks: 250
 		CooldownTicks: 750
 		ShowSelectionBar: true

@@ -3146,6 +3146,8 @@ td_nod_buggymkii_laserbuggy2inferno_AA:
 	Range: 7911
 	ValidTargets: Air
 	Warhead@Inferno_Light:
+		Versus:
+			Helicopter: 138
 		PercentageDenominator: 10000
 		PercentageScale: 10000
 		Damage: 3000
@@ -4013,6 +4015,8 @@ td_nod_venom_venomlaserinferno:
 		SecondaryBeamZOffset: 2047
 		SecondaryBeamColor: FFFFFF
 	Warhead@Inferno_Medium:
+		Versus:
+			Helicopter: 115
 		ValidTargets: Ground, Water, Air
 		Damage: 8000
 td_nod_venom_laser_burning:

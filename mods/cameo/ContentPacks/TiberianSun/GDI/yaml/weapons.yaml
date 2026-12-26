@@ -510,6 +510,26 @@ TSSonicZapWeaponSonic:
 		Color: B4A7D645
 	Warhead@Sonic_Heavy:
 		Damage: 4000
+	Warhead@FocusedSonic: TargetDamage
+		ValidTargets: Ground, Water
+		ValidRelationships: Enemy
+		Damage: 1000
+		Versus:
+			None: 75
+			Flak: 225
+			Plate: 330
+			Shield: 400
+			Scout: 60
+			Light: 150
+			Medium: 250
+			Heavy: 350
+			Superheavy: 450
+			Concrete: 300
+			Steel: 160
+			Wood: 50
+			CyborgHeavy: 350
+			CyborgMedium: 220
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 TSZapWeapon_EMP:
 	Inherits@wh: ^Warhead_Tesla_Heavy
 	Inherits@proj: ^Projectile_Lightning_Heavy

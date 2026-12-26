@@ -468,6 +468,14 @@ tkm_rocketeer:
 	WithDeathAnimation:
 		DeathSequencePalette: playerra2
 		CrushedSequencePalette: ra2effect
+	Armament@ReserveAA:
+		Weapon: TKMReserveAA
+		LocalOffset: 500,0,400
+		RequiresCondition: tkm_upgrade_incendiaryrocketsupgrade
+	Armament@GarrisonReserveAA:
+		Weapon: TKMReserveAA
+		Name: garrisoned
+		RequiresCondition: tkm_upgrade_incendiaryrocketsupgrade
 tkm_engineer:
 	Inherits: ^Soldier
 	Inherits@anim: ^TDRAInfantry
@@ -566,7 +574,6 @@ tkm_engineer:
 	AttackFrontal:
 		Voice: Action
 		FacingTolerance: 0
-		RequiresCondition: tkm_upgrade_titanarsenalupgrade
 	RenderSprites:
 		PlayerPalette: playerra2
 	WithDeathAnimation:
@@ -586,7 +593,8 @@ tkm_engineer:
 	DamageMultiplier:
 		Modifier: 75
 		RequiresCondition: tkm_upgrade_natoarsenalupgrade
-	GrantConditionOnDeploy:
+	GrantTimedConditionOnDeploy:
+		AmmoPool: summon
 		StartsFullyCharged: true
 		DeployedTicks: 5
 		CooldownTicks: 100
@@ -770,11 +778,13 @@ tkm_von:
 		Condition: upspeed
 		Prerequisites: tkm_upgrade_berezkaarsenalupgrade
 	SpeedMultiplier@berezkacloak:
+		RequiresCondition: upspeed
 		Modifier: 150
 	GrantConditionOnPrerequisite@tkm_upgrade_natoarsenalupgrade:
 		Condition: tkm_upgrade_natoarsenalupgrade
 		Prerequisites: tkm_upgrade_natoarsenalupgrade
 	DamageMultiplier:
+		RequiresCondition: tkm_upgrade_natoarsenalupgrade
 		Modifier: 75
 	Voiced:
 		VoiceSet: TSInfantry

@@ -3177,6 +3177,19 @@ ra2_allies_gi_mg:
 	Report: igiat1a.wav, igiat1b.wav, igiat1c.wav
 	Warhead@Bullet_Light:
 		Damage: 2000
+	Warhead@GILine: SpreadDamage
+		ValidTargets: Infantry
+		InvalidTargets: Vehicle, Structure, Air, Water, wall, Husk
+		ValidRelationships: Enemy
+		Spread: 67
+		Falloff: 100, 0
+		Damage: 1200
+		Versus:
+			Flak: 82
+			Plate: 65
+			Shield: 0
+			Heroic: 35
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 ra2_allies_gi_para:
 	Inherits@xra2_allies_gi_para0: ^Warhead_Bullet_Medium
 	Inherits@xra2_allies_gi_para1: ^Projectile_Bullet_Medium
@@ -3192,6 +3205,19 @@ ra2_allies_gi_para:
 		Damage: 2000
 	Warhead@ShieldHit:
 		InvalidTargets: Air
+	Warhead@GILine: SpreadDamage
+		ValidTargets: Infantry
+		InvalidTargets: Vehicle, Structure, Air, Water, wall, Husk
+		ValidRelationships: Enemy
+		Spread: 100
+		Falloff: 100, 0
+		Damage: 3600
+		Versus:
+			Flak: 82
+			Plate: 65
+			Shield: 0
+			Heroic: 35
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 RA2vulcan2:
 	Inherits@xGuardianGIMG0: ^Warhead_Bullet_Medium
 	Inherits@xGuardianGIMG1: ^Projectile_Bullet_Medium

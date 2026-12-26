@@ -251,6 +251,13 @@
         "spread": "200",
         "tag": "Laser_Heavy_ExtraDamage",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "3000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "HarpyFoot",
+        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/Nod/yaml/weapons.yaml",
@@ -338,6 +345,13 @@
         "falloff": "100, 75, 50, 25",
         "spread": "200",
         "tag": "Laser_Heavy_ExtraDamage",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "3000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "HarpyFoot",
         "type": "SpreadDamage"
        }
       ],
@@ -1955,6 +1969,13 @@
         "falloff": "100, 0",
         "spread": "64",
         "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6600",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "AirTargets",
         "type": "AreaDamage"
        },
        {

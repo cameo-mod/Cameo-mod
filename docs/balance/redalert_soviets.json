@@ -9039,6 +9039,13 @@
         "spread": "200",
         "tag": "Tesla_Heavy_ExtraDamage",
         "type": "SpreadDamage"
+       },
+       {
+        "damage": "15000",
+        "falloff": "100, 0",
+        "spread": "93",
+        "tag": "TeslaFoot",
+        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Soviets/yaml/weapons.yaml",
@@ -9073,6 +9080,13 @@
         "falloff": "100, 75, 50, 25",
         "spread": "200",
         "tag": "Tesla_Heavy_ExtraDamage",
+        "type": "SpreadDamage"
+       },
+       {
+        "damage": "15000",
+        "falloff": "100, 0",
+        "spread": "93",
+        "tag": "TeslaFoot",
         "type": "SpreadDamage"
        }
       ],

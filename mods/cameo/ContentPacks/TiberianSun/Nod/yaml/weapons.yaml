@@ -1053,6 +1053,19 @@ TSLaserHarpyClaw:
 		ValidTargets: Ground, Air
 		Damage: 8000
 		PercentageScale: 9988
+	Warhead@HarpyFoot: SpreadDamage
+		ValidTargets: Infantry
+		InvalidTargets: Vehicle, Air, Water, Structure, Shielded, wall, Husk
+		ValidRelationships: Enemy
+		Spread: 64
+		Falloff: 100, 0
+		Damage: 3000
+		Versus:
+			Flak: 20
+			Plate: 0
+			Heroic: 0
+			Shield: 0
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 
 TSLaserHarpyMultiClaw:
 	Inherits: TSLaserHarpyClaw
@@ -1072,6 +1085,7 @@ TSLaserHarpyMultiClaw:
 		ValidTargets: Ground, Air
 		Damage: 4000
 		PercentageScale: 9975
+	-Warhead@HarpyFoot:
 
 TSLaserHarpyAOEClaw:
 	Inherits: TSLaserHarpyClaw
@@ -1598,7 +1612,14 @@ TSFieldCadreLaser:
 		ValidRelationships: Ally, Neutral
 	Warhead@OtherTargets: AreaDamage
 		Inherits: ^TSFieldCadreLaserEnemyHit
-		ValidTargets: Water, Structure, Air
+		ValidTargets: Water, Structure
+	Warhead@AirTargets: AreaDamage
+		Inherits: ^TSFieldCadreLaserEnemyHit
+		ValidTargets: Air
+		InvalidTargets: Water, Structure
+		Versus:
+			Fighter: 215
+			Helicopter: 170
 	Warhead@OtherGround: AreaDamage
 		Inherits: ^TSFieldCadreLaserEnemyHit
 		ValidTargets: Ground

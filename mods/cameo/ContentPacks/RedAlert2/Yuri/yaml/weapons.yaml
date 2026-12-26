@@ -3425,6 +3425,21 @@ RA2Virusgun2:
 		Falloff: 100, 0
 		DamageTypes: Prone75Percent, TriggerProne, RA2VirusDeath
 	-Warhead@Toxic_Light:
+	Warhead@MeltingImpact: SpreadDamage
+		ValidTargets: Vehicle, Structure
+		InvalidTargets: Infantry, Monster, Garrisoned, wall, Mine, ToxinImmune, Water, Air, Husk
+		ValidRelationships: Enemy
+		Spread: 32
+		Falloff: 100, 0
+		DamageCalculationType: ClosestTargetablePosition
+		Damage: 8000
+		Versus:
+			Shield: 0
+			Medium: 90
+			Heavy: 75
+			Superheavy: 55
+			Concrete: 75
+		DamageTypes: Prone75Percent, TriggerProne, SmallExplosionDeath
 RA2Virusgun3:
 	Warhead@Toxic_Medium:
 	Warhead@Glow:

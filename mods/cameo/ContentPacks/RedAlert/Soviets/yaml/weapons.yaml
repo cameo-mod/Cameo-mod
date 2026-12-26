@@ -12986,6 +12986,19 @@ ra1_soviets_gatlingtank_teslaragatlingtankcannon:
 	Warhead@EMPUnit: AffectsIntegrity
 		InvalidTargets: Air
 		Damage: 1000
+	Warhead@TeslaFoot: SpreadDamage
+		ValidTargets: Infantry
+		InvalidTargets: Vehicle, Water, Air, Structure, wall, Husk
+		ValidRelationships: Enemy
+		Spread: 93
+		Falloff: 100, 0
+		Damage: 15000
+		Versus:
+			Flak: 80
+			Plate: 60
+			Heroic: 30
+			Shield: 0
+		DamageTypes: Prone75Percent, TriggerProne, ElectricityDeath
 
 ra1_soviets_gatlingtank_teslaragatlingtankcannonarc:
 	Inherits@wh: ^Warhead_Tesla_Heavy
@@ -13015,6 +13028,19 @@ ra1_soviets_gatlingtank_teslaragatlingtankcannonarc:
 		AimChance: 100
 		AllowDirectHit: true
 		AimTargetStances: Enemy, Neutral
+	Warhead@TeslaFoot: SpreadDamage
+		ValidTargets: Infantry
+		InvalidTargets: Vehicle, Water, Air, Structure, wall, Husk
+		ValidRelationships: Enemy
+		Spread: 93
+		Falloff: 100, 0
+		Damage: 15000
+		Versus:
+			Flak: 80
+			Plate: 60
+			Heroic: 30
+			Shield: 0
+		DamageTypes: Prone75Percent, TriggerProne, ElectricityDeath
 
 ra1_soviets_gatlingtank_teslaragatlingtankcannonarcfragment1:
 	Inherits@wh: ^Warhead_Tesla_Heavy

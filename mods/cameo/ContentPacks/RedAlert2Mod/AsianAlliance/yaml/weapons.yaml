@@ -3306,6 +3306,19 @@ AsianQuasarAG_EMP:
 	Warhead@MagicWeaponPercentage:
 		ValidTargets: Ground, Water, Air
 		InvalidTargets: Air
+	Warhead@QuasarFoot: SpreadDamage
+		ValidTargets: Infantry
+		InvalidTargets: Vehicle, Air, Water, Structure, Shielded, Cyborg, wall, Husk
+		ValidRelationships: Enemy
+		Spread: 52
+		Falloff: 100, 0
+		Damage: 6000
+		Versus:
+			Flak: 50
+			Plate: 10
+			Shield: 0
+			Heroic: 0
+		DamageTypes: Prone75Percent, TriggerProne, ElectricityDeath
 AsianQuasar_AA:
 	Inherits@finalmain: ^Warhead_MissileAA_Medium
 	Inherits: AsianPhotonCannon
@@ -4244,8 +4257,8 @@ AsianQuasarBoat_EMP_AA:
 			ShipHeavy: 116
 			AntiAirShip: 113
 			Concrete: 110
-			Helicopter: 109
-			Bomber: 108
+			Helicopter: 145
+			Bomber: 120
 			CyborgMedium: 107
 			Scout: 106
 			CyborgHeroic: 106
@@ -4257,7 +4270,7 @@ AsianQuasarBoat_EMP_AA:
 			Steel: 77
 			Flak: 74
 			Wood: 67
-			Fighter: 64
+			Fighter: 110
 			AntiAirInfantry: 63
 			Heroic: 56
 			None: 54

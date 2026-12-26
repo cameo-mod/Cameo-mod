@@ -8345,6 +8345,10 @@ SteelAirTurret_EMP:
 	-Warhead@RailgunExtraDamage:
 	-Warhead@RailgunWeapon:
 	Warhead@Tesla_Heavy:
+		Versus:
+			Helicopter: 91
+			Fighter: 54
+			Bomber: 70
 		ValidTargets: Ground, Water, Air
 		Damage: 49600
 		DamageTypes: Prone100Percent, TriggerProne, ElectricityDeath, Tesla

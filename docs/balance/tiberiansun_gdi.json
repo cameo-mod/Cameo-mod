@@ -5244,6 +5244,13 @@
         "spread": "533",
         "tag": "Sonic_Heavy",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "1000",
+        "falloff": null,
+        "spread": null,
+        "tag": "FocusedSonic",
+        "type": "TargetDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/weapons.yaml",

@@ -119,6 +119,9 @@ army_minelayer:
 		PlayerPalette: player_rgba
 	Voiced:
 		VoiceSet: Armymen_Minelayer
+	ReloadAmmoPool:
+		Delay: 400
+		Count: 1
 	WithAmmoPipsDecoration:
 		Position: BottomLeft
 		RequiresSelection: True

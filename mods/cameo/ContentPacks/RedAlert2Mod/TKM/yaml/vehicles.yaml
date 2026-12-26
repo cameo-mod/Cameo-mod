@@ -159,6 +159,12 @@ tkm_as42:
 	RenderSprites:
 		Image: tkm_as42
 		PlayerPalette: player_rgba
+	Armament@ReserveAA:
+		Weapon: AS42ReserveAA
+		LocalOffset: -160,-276,232
+		MuzzleSequence: muzzle
+		AmmoUsage: 2
+		RequiresCondition: tkm_upgrade_incendiaryrocketsupgrade
 tkm_technical:
 	Inherits: ^Vehicle
 	Inherits@Template: ^ScoutVehicleTemplate

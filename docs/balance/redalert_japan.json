@@ -2437,6 +2437,13 @@
         "spread": "50",
         "tag": "SmallArmsPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 0",
+        "spread": "96",
+        "tag": "WaveforceInfantry",
+        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/weapons.yaml",
@@ -2496,6 +2503,13 @@
         "spread": "50",
         "tag": "SmallArmsPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 0",
+        "spread": "96",
+        "tag": "WaveforceInfantry",
+        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/weapons.yaml",
@@ -4242,6 +4256,13 @@
         "spread": "250",
         "tag": "HeavyAAWeaponPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "1100",
+        "falloff": "100, 0",
+        "spread": "60",
+        "tag": "WaveforceInfantry",
+        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/weapons.yaml",
@@ -7606,6 +7627,13 @@
         "spread": "76",
         "tag": "Waveforce_Heavy",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "3550",
+        "falloff": "100, 0",
+        "spread": "76",
+        "tag": "WaveforceInfantry",
+        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert/Japan/yaml/weapons.yaml",
