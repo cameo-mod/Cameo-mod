@@ -124,6 +124,8 @@ IronTrooperVoice:
 	Voices:
 		Select: idesseb, idessec, idessed, idessee
 		Move: idesmoa, idesmob, idesmoc, idesmod, idesmoe
+		Action: idesmoa, idesmob, idesmoc, idesmod, idesmoe
+		Feedback: idesmoa, idesmob, idesmoc, idesmod, idesmoe
 		Attack: idesata, idesatb, idesatc, idesatd, idesate, idesatf
 		Die: idesdia, idesdib, idesdic
 

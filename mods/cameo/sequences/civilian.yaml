@@ -134,6 +134,9 @@ moebius:
 	die6:
 		Start: 214
 		Length: 3
+	die7:
+		Filename: electro.shp
+		Length: *
 	die-crushed:
 		Filename: e1rot.shp
 		Start: 16

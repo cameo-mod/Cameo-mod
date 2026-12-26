@@ -1065,6 +1065,8 @@ CTFLAG:
 
 powerproxy.parabombs:
 	AirstrikePower:
+		Prerequisites:
+			1:
 		Icons:
 			1: parabombs
 		Names:
@@ -1091,6 +1093,8 @@ powerproxy.parabombs:
 
 powerproxy.sonarpulse:
 	SpawnActorPower:
+		Prerequisites:
+			1:
 		Icons:
 			1: sonar
 		Names:
@@ -1113,6 +1117,8 @@ powerproxy.sonarpulse:
 
 powerproxy.paratroopers:
 	ParatroopersPower:
+		Prerequisites:
+			1:
 		Icons:
 			1: paratroopers
 		Names:
@@ -1139,6 +1145,8 @@ powerproxy.paratroopers:
 
 powerproxy.emp:
 	DetonateWeaponPower:
+		Prerequisites:
+			1:
 		OrderName: crateemp
 		Icons:
 			1: chemp

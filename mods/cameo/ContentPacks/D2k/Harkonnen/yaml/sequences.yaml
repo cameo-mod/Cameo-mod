@@ -242,6 +242,34 @@ harkonnen_sardaukar_baron_elite:
 	icon:
 		Filename: d2k_sardaukar_elite_icon.shp
 		Scale: 1
+	die1:
+		Frames: 185, 192, 199, 206, 213, 220, 227
+		Length: 7
+		Tick: 120
+	die2:
+		Frames: 186, 193, 200, 207, 214, 221, 228
+		Length: 7
+		Tick: 120
+	die3:
+		Frames: 184, 191, 198, 205, 212, 219, 226
+		Length: 7
+		Tick: 120
+	die4:
+		Frames: 186, 193, 200, 207, 214, 221, 228
+		Length: 7
+		Tick: 120
+	die5:
+		Frames: 186, 193, 200, 207, 214, 221, 228
+		Length: 7
+		Tick: 120
+	die6:
+		Frames: 186, 193, 200, 207, 214, 221, 228
+		Length: 7
+		Tick: 120
+	die7:
+		Frames: 186, 193, 200, 207, 214, 221, 228
+		Length: 7
+		Tick: 120
 
 devastator:
 	Defaults:

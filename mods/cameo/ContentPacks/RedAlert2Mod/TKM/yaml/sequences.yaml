@@ -486,6 +486,8 @@ tkm_trooper:
 		Offset: 0,0
 	icon:
 		Filename: ra2m_tkm_icons|tkm_trooper_icon.png
+	muzzle:
+		Filename: shared_sprites|invisibleitem.shp
 
 tkm_spetsnaz:
 	Defaults:

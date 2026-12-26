@@ -4528,6 +4528,7 @@ ra2car:
 		Filename: invisibleitem.shp
 
 ra2bus:
+	Inherits: ^RA2MachineGunMuzzle
 	Defaults:
 		Filename: ra2_bus.shp
 	idle:
@@ -4536,6 +4537,7 @@ ra2bus:
 		Filename: invisibleitem.shp
 
 ra2cop:
+	Inherits: ^RA2MachineGunMuzzle
 	Defaults:
 		Filename: ra2_cop.shp
 	idle:
@@ -4544,6 +4546,7 @@ ra2cop:
 		Filename: invisibleitem.shp
 
 ra2euroc:
+	Inherits: ^RA2MachineGunMuzzle
 	Defaults:
 		Filename: ra2_euroc.shp
 	idle:
@@ -4552,6 +4555,7 @@ ra2euroc:
 		Filename: invisibleitem.shp
 
 ra2limo:
+	Inherits: ^RA2MachineGunMuzzle
 	Defaults:
 		Filename: ra2_limo.shp
 	idle:
@@ -4582,6 +4586,7 @@ ra2propa:
 		Filename: invisibleitem.shp
 
 ra2stang:
+	Inherits: ^RA2MachineGunMuzzle
 	Defaults:
 		Filename: ra2_stang.shp
 	idle:
