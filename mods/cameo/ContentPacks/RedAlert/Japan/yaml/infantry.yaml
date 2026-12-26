@@ -125,6 +125,10 @@ japan_tankbuster:
 		Upgrades: japan_upgrade_bushidodiscipline, japan_upgrade_stealthsuitintegration, japan_upgrade_advancedplasmaweapons
 	GrantExternalConditionToTransport:
 		Condition: ifv-miss
+	AutoTargetPriority@AirWeapon:
+		RequiresCondition: japan_upgrade_advancedplasmaweapons
+		ValidTargets: Air
+		InvalidTargets: NoAutoTarget, NavalYard
 
 japan_japaneseflamethrower:
 	Inherits: ^Soldier
@@ -226,7 +230,7 @@ japan_samurai:
 	ChangesHealth@SelfHealing:
 		Step: 35
 	Armament@PRIMARY:
-		Weapon: SamuraiBlade
+		Weapon: SamuraiBladeContact
 		RequiresCondition: !japan_upgrade_advancedplasmaweapons
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -255,6 +259,16 @@ japan_samurai:
 
 japan_archermaiden:
 	Inherits: japan_tankbuster
+	# Only Tankbuster fires two beams with the plasma upgrade.
+	-FirepowerMultiplier@japan_upgrade_advancedplasmaweapons:
+	-ReloadDelayMultiplier@japan_upgrade_advancedplasmaweapons:
+	-RangeMultiplier@japan_upgrade_advancedplasmaweapons:
+	-RevealsShroudMultiplier@japan_upgrade_advancedplasmaweapons:
+	-DetectCloakedMultiplier@japan_upgrade_advancedplasmaweapons:
+	-InaccuracyMultiplier@japan_upgrade_advancedplasmaweapons:
+	-GrantConditionOnPrerequisite@japan_upgrade_advancedplasmaweapons:
+	-FirepowerMultiplier@DualBeam:
+	-AutoTargetPriority@AirWeapon:
 	Inherits@Template: ^SniperInfantryTemplate
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
 	Inherits@vo: ^AttackFrontalVoice
@@ -362,40 +376,40 @@ japan_rocketangel:
 		Condition: firing4
 		RevokeDelay: 11
 	DamageMultiplier@firing1:
-		Modifier: 111
+		Modifier: 105
 		RequiresCondition: firing1
 	DamageMultiplier@firing2:
-		Modifier: 111
+		Modifier: 105
 		RequiresCondition: firing2
 	DamageMultiplier@firing3:
-		Modifier: 111
+		Modifier: 105
 		RequiresCondition: firing3
 	DamageMultiplier@firing4:
-		Modifier: 111
+		Modifier: 105
 		RequiresCondition: firing4
 	SpeedMultiplier@firing1:
-		Modifier: 77
+		Modifier: 88
 		RequiresCondition: firing1
 	TurnSpeedMultiplier@firing1:
-		Modifier: 77
+		Modifier: 88
 		RequiresCondition: firing1
 	SpeedMultiplier@firing2:
-		Modifier: 77
+		Modifier: 88
 		RequiresCondition: firing2
 	TurnSpeedMultiplier@firing2:
-		Modifier: 77
+		Modifier: 88
 		RequiresCondition: firing2
 	SpeedMultiplier@firing3:
-		Modifier: 77
+		Modifier: 88
 		RequiresCondition: firing3
 	TurnSpeedMultiplier@firing3:
-		Modifier: 77
+		Modifier: 88
 		RequiresCondition: firing3
 	SpeedMultiplier@firing4:
-		Modifier: 77
+		Modifier: 88
 		RequiresCondition: firing4
 	TurnSpeedMultiplier@firing4:
-		Modifier: 77
+		Modifier: 88
 		RequiresCondition: firing4
 	AttackAircraft:
 		Voice: Attack

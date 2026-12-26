@@ -1,6 +1,3 @@
-# Map/editor-ready Scrin aircraft visuals. Gameplay roles, weapons, carrier
-# logic, costs, prerequisites, and final balance remain deferred.
-
 ^ScrinAircraftShieldAlignment:
 	WithIdleOverlay@shield1:
 		FollowBodySpriteOffset: true
@@ -94,8 +91,14 @@ scrin_drone_ship:
 
 scrin_stormrider:
 	Inherits: ^ScrinAircraftVisual
+	Inherits@EXPERIENCE: ^GainsExperienceAircraft
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferAir: ^PrioritizeAir
+	Inherits@PreferVehicle: ^PrioritizeVehicle
 	Voiced:
 		VoiceSet: ScrinStormriderVoice
+	RevealsShroud:
+		Range: 10c0
 	Tooltip:
 		Name: actor_scrin_stormrider.name
 	Buildable:
@@ -105,7 +108,7 @@ scrin_stormrider:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Fast attack spacecraft effective against ground and air targets.
+		Description: Fast interceptor. Hunts aircraft and light vehicles. Vulnerable to sustained anti-air fire.
 	Valued:
 		Cost: 1000
 	Health:
@@ -123,6 +126,7 @@ scrin_stormrider:
 		# 32 facings: max error 1.18 px, silhouette overlap >= 0.844.
 		LocalOffset: 386,1,577
 	AttackAircraft:
+		PauseOnCondition: disabled || blinded
 		FacingTolerance: 128
 		Voice: Attack
 	RenderSprites:
@@ -130,6 +134,11 @@ scrin_stormrider:
 
 scrin_devastator_warship:
 	Inherits: ^ScrinAircraftVisual
+	Inherits@EXPERIENCE: ^GainsExperienceAircraft
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferDefence: ^PrioritizeDefence
+	Inherits@PreferInfantry: ^PrioritizeInfantry
+	Inherits@PreferBuilding: ^PrioritizeBuilding
 	Voiced:
 		VoiceSet: ScrinDevastatorVoice
 	WithIdleOverlay@shield1:
@@ -139,6 +148,8 @@ scrin_devastator_warship:
 	WithIdleOverlay@shield_damage:
 		Image: hexshield_directional_oval
 		Sequence: aircraft-large-west
+	RevealsShroud:
+		Range: 9c0
 	Tooltip:
 		Name: actor_scrin_devastator_warship.name
 	Buildable:
@@ -149,7 +160,7 @@ scrin_devastator_warship:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Heavy long-range assault warship.
+		Description: Long-range bombardment against infantry and buildings. Requires fighter cover.
 	Valued:
 		Cost: 2500
 	Health:
@@ -165,6 +176,7 @@ scrin_devastator_warship:
 		# Fit over 32 facings: max error 0.55 px, overlap >= 0.741.
 		LocalOffset: 556,0,694, -8,0,650
 	AttackAircraft:
+		PauseOnCondition: disabled || blinded
 		FacingTolerance: 192
 		AttackType: Hover
 		Voice: Attack
@@ -175,6 +187,10 @@ scrin_devastator_warship:
 
 scrin_planetary_assault_carrier:
 	Inherits: ^ScrinAircraftVisual
+	Inherits@EXPERIENCE: ^GainsExperienceAircraft
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferAir: ^PrioritizeAir
+	Inherits@PreferVehicle: ^PrioritizeVehicle
 	Voiced:
 		VoiceSet: ScrinPACVoice
 	# CarrierMaster stacks one pac-loaded token per docked fighter. Keep the
@@ -196,6 +212,8 @@ scrin_planetary_assault_carrier:
 	WithIdleOverlay@shield_damage:
 		Image: hexshield_directional_oval
 		Sequence: aircraft-colossal
+	RevealsShroud:
+		Range: 10c0
 	Tooltip:
 		Name: actor_scrin_planetary_assault_carrier.name
 	Buildable:
@@ -218,6 +236,7 @@ scrin_planetary_assault_carrier:
 	Armament:
 		Weapon: ScrinCarrierLaunch
 	AttackAircraft:
+		PauseOnCondition: disabled || blinded
 		FacingTolerance: 192
 		AttackType: Hover
 		Voice: Attack
@@ -239,6 +258,8 @@ scrin_invader_fighter:
 	# Interceptor-like hull, without inheriting ProtossPersonalShield.
 	Armor:
 		Type: Bomber
+	RevealsShroud:
+		Range: 6c0
 	Tooltip:
 		Name: actor_scrin_invader_fighter.name
 	Valued:
@@ -278,6 +299,10 @@ scrin_invader_fighter:
 
 scrin_mothership:
 	Inherits: ^ScrinAircraftVisual
+	Inherits@EXPERIENCE: ^GainsExperienceAircraft
+	Inherits@ScrinRanks: ^ScrinRanks
+	Inherits@PreferDefence: ^PrioritizeDefence
+	Inherits@PreferBuilding: ^PrioritizeBuilding
 	Voiced:
 		VoiceSet: ScrinMothershipVoice
 	WithIdleOverlay@shield1:
@@ -287,6 +312,8 @@ scrin_mothership:
 	WithIdleOverlay@shield_damage:
 		Sequence: capital-mobile-standard
 		Offset: 0,0,853
+	RevealsShroud:
+		Range: 10c0
 	Tooltip:
 		Name: actor_scrin_mothership.name
 	Buildable:
@@ -298,7 +325,7 @@ scrin_mothership:
 		Icon: icon
 		IconPalette: player_rgba
 		IconPaletteIsPlayerPalette: true
-		Description: Colossal command spacecraft with a devastating energy weapon.
+		Description: Slow siege craft. Destroys buildings with heavy energy shots. Needs an escort against mobile attackers.
 	Valued:
 		Cost: 7500
 	Health:
@@ -313,6 +340,7 @@ scrin_mothership:
 		# the CENTER core bone, fit error 0.0 px over 32 facings.
 		LocalOffset: 0,0,979
 	AttackAircraft:
+		PauseOnCondition: disabled || blinded
 		FacingTolerance: 256
 		AttackType: Hover
 		Voice: Attack

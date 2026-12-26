@@ -2734,11 +2734,11 @@ LatinSmokerCannon:
 			ARMOR: 70
 			Shield: 147
 			Wood: 150
-			Scout: 144
-			Light: 129
-			Medium: 128
+			Scout: 180
+			Light: 174
+			Medium: 191
 			None: 127
-			Heavy: 111
+			Heavy: 190
 			Steel: 107
 			Fighter: 98
 			Concrete: 92
@@ -8153,3 +8153,641 @@ ScrapCarSpawner:
 		Actors: latin_scrapcar_driveby, latin_scrapcar2_driveby
 		Range: 5
 		ValidTargets: Air, Ground, Water
+
+
+^PatrolLatinBuggyMGEnemyHit:
+	Damage: 8000
+	PercentageScale: 9988
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 99
+		COMPOSITE: 42
+		BLAST: 68
+		REFLECTOR: 69
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		Flak: 160
+		Plate: 151
+		Scout: 117
+		Light: 108
+		Fighter: 99
+		Wood: 98
+		Bomber: 92
+		Heroic: 89
+		Steel: 85
+		Medium: 84
+		Helicopter: 75
+		Heavy: 67
+		Concrete: 62
+		Spaceship: 57
+		Superheavy: 55
+		FlyingInfantry: 112
+		CyborgLight: 147
+		CyborgMedium: 116
+		CyborgHeavy: 101
+		CyborgHeroic: 70
+		AntiAirInfantry: 179
+		AntiAirVehicle: 95
+		AntiAirBuilding: 73
+		ShipLight: 103
+		ShipMedium: 72
+		ShipHeavy: 75
+		ShipSuperheavy: 68
+		AntiAirShip: 86
+		SubmarineLight: 69
+		SubmarineHeavy: 64
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		Fighter: 15
+		Wood: 14
+		Light: 13
+		Bomber: 12
+		Steel: 11
+		Medium: 10
+		Helicopter: 9
+		Concrete: 8
+		Heavy: 7
+		Spaceship: 6
+		Superheavy: 5
+		FlyingInfantry: 14
+		CyborgLight: 16
+		CyborgMedium: 14
+		CyborgHeavy: 11
+		CyborgHeroic: 9
+		AntiAirInfantry: 19
+		AntiAirVehicle: 11
+		AntiAirBuilding: 9
+		ShipLight: 13
+		ShipMedium: 9
+		ShipHeavy: 9
+		ShipSuperheavy: 7
+		AntiAirShip: 11
+		SubmarineLight: 8
+		SubmarineHeavy: 7
+	ValidRelationships: Enemy
+
+PatrolLatinBuggyMG:
+	Inherits: LatinBuggyMG
+	Warhead@Bullet_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^PatrolLatinBuggyMGEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^PatrolLatinBuggyMGEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^PatrolLatinBuggyMGEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^PatrolLatinBuggyMGEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 275
+			None: 275
+
+
+^PatrolLatinBuggyMG_eliteEnemyHit:
+	Damage: 8000
+	PercentageScale: 9988
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 99
+		COMPOSITE: 42
+		BLAST: 68
+		REFLECTOR: 69
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		Flak: 160
+		Plate: 151
+		Scout: 117
+		Light: 108
+		Fighter: 99
+		Wood: 98
+		Bomber: 92
+		Heroic: 89
+		Steel: 85
+		Medium: 84
+		Helicopter: 75
+		Heavy: 67
+		Concrete: 62
+		Spaceship: 57
+		Superheavy: 55
+		FlyingInfantry: 112
+		CyborgLight: 147
+		CyborgMedium: 116
+		CyborgHeavy: 101
+		CyborgHeroic: 70
+		AntiAirInfantry: 179
+		AntiAirVehicle: 95
+		AntiAirBuilding: 73
+		ShipLight: 103
+		ShipMedium: 72
+		ShipHeavy: 75
+		ShipSuperheavy: 68
+		AntiAirShip: 86
+		SubmarineLight: 69
+		SubmarineHeavy: 64
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		Fighter: 15
+		Wood: 14
+		Light: 13
+		Bomber: 12
+		Steel: 11
+		Medium: 10
+		Helicopter: 9
+		Concrete: 8
+		Heavy: 7
+		Spaceship: 6
+		Superheavy: 5
+		FlyingInfantry: 14
+		CyborgLight: 16
+		CyborgMedium: 14
+		CyborgHeavy: 11
+		CyborgHeroic: 9
+		AntiAirInfantry: 19
+		AntiAirVehicle: 11
+		AntiAirBuilding: 9
+		ShipLight: 13
+		ShipMedium: 9
+		ShipHeavy: 9
+		ShipSuperheavy: 7
+		AntiAirShip: 11
+		SubmarineLight: 8
+		SubmarineHeavy: 7
+	ValidRelationships: Enemy
+
+PatrolLatinBuggyMG_elite:
+	Inherits: LatinBuggyMG_elite
+	Warhead@Bullet_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^PatrolLatinBuggyMG_eliteEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^PatrolLatinBuggyMG_eliteEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^PatrolLatinBuggyMG_eliteEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^PatrolLatinBuggyMG_eliteEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 275
+			None: 275
+
+
+^PatrolLatinBuggyChaingunEnemyHit:
+	Damage: 8000
+	PercentageScale: 0
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 99
+		COMPOSITE: 42
+		BLAST: 68
+		REFLECTOR: 69
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		Flak: 160
+		Plate: 151
+		Scout: 117
+		Light: 108
+		Fighter: 99
+		Wood: 98
+		Bomber: 92
+		Heroic: 89
+		Steel: 85
+		Medium: 84
+		Helicopter: 75
+		Heavy: 67
+		Concrete: 62
+		Spaceship: 57
+		Superheavy: 55
+		FlyingInfantry: 112
+		CyborgLight: 147
+		CyborgMedium: 116
+		CyborgHeavy: 101
+		CyborgHeroic: 70
+		AntiAirInfantry: 179
+		AntiAirVehicle: 95
+		AntiAirBuilding: 73
+		ShipLight: 103
+		ShipMedium: 72
+		ShipHeavy: 75
+		ShipSuperheavy: 68
+		AntiAirShip: 86
+		SubmarineLight: 69
+		SubmarineHeavy: 64
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		Fighter: 15
+		Wood: 14
+		Light: 13
+		Bomber: 12
+		Steel: 11
+		Medium: 10
+		Helicopter: 9
+		Concrete: 8
+		Heavy: 7
+		Spaceship: 6
+		Superheavy: 5
+		FlyingInfantry: 14
+		CyborgLight: 16
+		CyborgMedium: 14
+		CyborgHeavy: 11
+		CyborgHeroic: 9
+		AntiAirInfantry: 19
+		AntiAirVehicle: 11
+		AntiAirBuilding: 9
+		ShipLight: 13
+		ShipMedium: 9
+		ShipHeavy: 9
+		ShipSuperheavy: 7
+		AntiAirShip: 11
+		SubmarineLight: 8
+		SubmarineHeavy: 7
+	ValidRelationships: Enemy
+
+PatrolLatinBuggyChaingun:
+	Inherits: LatinBuggyChaingun
+	Warhead@Bullet_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^PatrolLatinBuggyChaingunEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^PatrolLatinBuggyChaingunEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^PatrolLatinBuggyChaingunEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^PatrolLatinBuggyChaingunEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 275
+			None: 275
+
+
+^PatrolLatinBuggyChaingun_eliteEnemyHit:
+	Damage: 8000
+	PercentageScale: 0
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 99
+		COMPOSITE: 42
+		BLAST: 68
+		REFLECTOR: 69
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		Flak: 160
+		Plate: 151
+		Scout: 117
+		Light: 108
+		Fighter: 99
+		Wood: 98
+		Bomber: 92
+		Heroic: 89
+		Steel: 85
+		Medium: 84
+		Helicopter: 75
+		Heavy: 67
+		Concrete: 62
+		Spaceship: 57
+		Superheavy: 55
+		FlyingInfantry: 112
+		CyborgLight: 147
+		CyborgMedium: 116
+		CyborgHeavy: 101
+		CyborgHeroic: 70
+		AntiAirInfantry: 179
+		AntiAirVehicle: 95
+		AntiAirBuilding: 73
+		ShipLight: 103
+		ShipMedium: 72
+		ShipHeavy: 75
+		ShipSuperheavy: 68
+		AntiAirShip: 86
+		SubmarineLight: 69
+		SubmarineHeavy: 64
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		Fighter: 15
+		Wood: 14
+		Light: 13
+		Bomber: 12
+		Steel: 11
+		Medium: 10
+		Helicopter: 9
+		Concrete: 8
+		Heavy: 7
+		Spaceship: 6
+		Superheavy: 5
+		FlyingInfantry: 14
+		CyborgLight: 16
+		CyborgMedium: 14
+		CyborgHeavy: 11
+		CyborgHeroic: 9
+		AntiAirInfantry: 19
+		AntiAirVehicle: 11
+		AntiAirBuilding: 9
+		ShipLight: 13
+		ShipMedium: 9
+		ShipHeavy: 9
+		ShipSuperheavy: 7
+		AntiAirShip: 11
+		SubmarineLight: 8
+		SubmarineHeavy: 7
+	ValidRelationships: Enemy
+
+PatrolLatinBuggyChaingun_elite:
+	Inherits: LatinBuggyChaingun_elite
+	Warhead@Bullet_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^PatrolLatinBuggyChaingun_eliteEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^PatrolLatinBuggyChaingun_eliteEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^PatrolLatinBuggyChaingun_eliteEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^PatrolLatinBuggyChaingun_eliteEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 275
+			None: 275
+
+
+^PatrolLatinBuggyRocketEnemyHit:
+	Damage: 40000
+	PercentageScale: 0
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 64
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 95
+		COMPOSITE: 44
+		BLAST: 68
+		REFLECTOR: 71
+		ARMOR: 70
+		Shield: 145
+		Superheavy: 200
+		Heavy: 177
+		Medium: 161
+		Light: 146
+		Spaceship: 124
+		Helicopter: 123
+		Scout: 114
+		Bomber: 112
+		Concrete: 82
+		Fighter: 75
+		Plate: 64
+		Steel: 55
+		Wood: 53
+		Flak: 44
+		Heroic: 37
+		None: 33
+		FlyingInfantry: 85
+		CyborgLight: 69
+		CyborgMedium: 84
+		CyborgHeavy: 106
+		CyborgHeroic: 86
+		AntiAirInfantry: 38
+		AntiAirVehicle: 153
+		AntiAirBuilding: 67
+		ShipLight: 88
+		ShipMedium: 115
+		ShipHeavy: 99
+		ShipSuperheavy: 105
+		AntiAirShip: 101
+		SubmarineLight: 143
+		SubmarineHeavy: 141
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Superheavy: 20
+		Heavy: 19
+		Medium: 18
+		Light: 17
+		Scout: 16
+		Spaceship: 15
+		Helicopter: 14
+		Bomber: 13
+		Fighter: 12
+		Concrete: 11
+		Steel: 10
+		Wood: 9
+		Heroic: 8
+		Plate: 7
+		Flak: 6
+		None: 5
+		FlyingInfantry: 11
+		CyborgLight: 9
+		CyborgMedium: 10
+		CyborgHeavy: 12
+		CyborgHeroic: 13
+		AntiAirInfantry: 5
+		AntiAirVehicle: 17
+		AntiAirBuilding: 10
+		ShipLight: 12
+		ShipMedium: 14
+		ShipHeavy: 14
+		ShipSuperheavy: 14
+		AntiAirShip: 13
+		SubmarineLight: 16
+		SubmarineHeavy: 17
+	ValidRelationships: Enemy
+
+PatrolLatinBuggyRocket:
+	Inherits: LatinBuggyRocket
+	Warhead@MissileAP_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^PatrolLatinBuggyRocketEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^PatrolLatinBuggyRocketEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^PatrolLatinBuggyRocketEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^PatrolLatinBuggyRocketEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Heavy: 72
+			Medium: 121
+			Superheavy: 93
+
+
+^PatrolLatinBuggyRocket_eliteEnemyHit:
+	Damage: 40000
+	PercentageScale: 0
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 64
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 95
+		COMPOSITE: 44
+		BLAST: 68
+		REFLECTOR: 71
+		ARMOR: 70
+		Shield: 145
+		Superheavy: 200
+		Heavy: 177
+		Medium: 161
+		Light: 146
+		Spaceship: 124
+		Helicopter: 123
+		Scout: 114
+		Bomber: 112
+		Concrete: 82
+		Fighter: 75
+		Plate: 64
+		Steel: 55
+		Wood: 53
+		Flak: 44
+		Heroic: 37
+		None: 33
+		FlyingInfantry: 85
+		CyborgLight: 69
+		CyborgMedium: 84
+		CyborgHeavy: 106
+		CyborgHeroic: 86
+		AntiAirInfantry: 38
+		AntiAirVehicle: 153
+		AntiAirBuilding: 67
+		ShipLight: 88
+		ShipMedium: 115
+		ShipHeavy: 99
+		ShipSuperheavy: 105
+		AntiAirShip: 101
+		SubmarineLight: 143
+		SubmarineHeavy: 141
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Superheavy: 20
+		Heavy: 19
+		Medium: 18
+		Light: 17
+		Scout: 16
+		Spaceship: 15
+		Helicopter: 14
+		Bomber: 13
+		Fighter: 12
+		Concrete: 11
+		Steel: 10
+		Wood: 9
+		Heroic: 8
+		Plate: 7
+		Flak: 6
+		None: 5
+		FlyingInfantry: 11
+		CyborgLight: 9
+		CyborgMedium: 10
+		CyborgHeavy: 12
+		CyborgHeroic: 13
+		AntiAirInfantry: 5
+		AntiAirVehicle: 17
+		AntiAirBuilding: 10
+		ShipLight: 12
+		ShipMedium: 14
+		ShipHeavy: 14
+		ShipSuperheavy: 14
+		AntiAirShip: 13
+		SubmarineLight: 16
+		SubmarineHeavy: 17
+	ValidRelationships: Enemy
+
+PatrolLatinBuggyRocket_elite:
+	Inherits: LatinBuggyRocket_elite
+	Warhead@MissileAP_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^PatrolLatinBuggyRocket_eliteEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^PatrolLatinBuggyRocket_eliteEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^PatrolLatinBuggyRocket_eliteEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^PatrolLatinBuggyRocket_eliteEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Heavy: 72
+			Medium: 121
+			Superheavy: 93

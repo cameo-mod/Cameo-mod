@@ -17,7 +17,7 @@ ra1_allies_lighttank:
 		Prerequisites: ~ra1_allies_warfactory, ~!ra1_allies_promotion_sheridan
 		Description: actor_ltnk.description
 	Valued:
-		Cost: 1040
+		Cost: 900
 	Tooltip:
 		Name: Allied Light Tank
 		GenericName: Tank
@@ -74,7 +74,7 @@ ra1_allies_mediumtank:
 		BuildPaletteOrder: 110
 		Description: template_mbt.description
 	Valued:
-		Cost: 1280
+		Cost: 1150
 	Tooltip:
 		Name: Allied Medium Tank
 	UpdatesPlayerStatistics:
@@ -326,7 +326,7 @@ ra1_allies_ranger:
 		TurnSpeed: 35
 		Offset: 0,0,128
 	Armament:
-		Weapon: ra1_allies_ranger_machinegun
+		Weapon: AlliedRangerPatrol
 		MuzzleSequence: muzzle
 		LocalOffset: 128,0,43
 		RequiresCondition: !ra1_allies_upgrade_cryomissiles
@@ -345,7 +345,7 @@ ra1_allies_ranger:
 	Armament@Cryo:
 		MuzzleSequence: muzzle
 		LocalOffset: 128,0,43
-		Weapon: ra1_allies_ranger_machinegun_cryo
+		Weapon: AlliedRangerPatrolCryo
 		RequiresCondition: ra1_allies_upgrade_cryomissiles
 ra1_allies_minelayer:
 	Inherits: ^Tank
@@ -463,7 +463,7 @@ ra1_allies_sheridanassaulttank:
 		PauseOnCondition: ammo < 4
 		RequiresCondition: ra1_allies_upgrade_cryomissiles
 	Armament@MG:
-		Weapon: ra1_allies_sheridanassaulttank_chaingun
+		Weapon: SheridanFieldChainGun
 		LocalOffset: 384,-64,128
 		MuzzleSequence: muzzle
 		AmmoUsage: 1
@@ -551,12 +551,12 @@ ra1_allies_reconranger:
 		TurnSpeed: 32
 		Offset: -366,0,166
 	Armament:
-		Weapon: ra1_allies_reconranger_recoillessgun
+		Weapon: AlliedRangerFieldGun
 		MuzzleSequence: muzzle
 		LocalOffset: 730,0,166
 		RequiresCondition: !ra1_allies_upgrade_cryomissiles
 	Armament@Upgrade:
-		Weapon: ra1_allies_reconranger_recoillessgun_cryo
+		Weapon: AlliedFieldCryoRanger
 		MuzzleSequence: muzzle
 		LocalOffset: 730,0,166
 		RequiresCondition: ra1_allies_upgrade_cryomissiles
@@ -620,6 +620,15 @@ ra1_allies_tigerheavytank:
 	Inherits@AdvancedRadarSystems: ^AdvancedRadarSystems
 	Inherits@LaserTargetingSystems: ^LaserTargetingSystems
 	Inherits@ChronoArmor: ^ChronoArmor
+	GrantCondition@disable:
+		RequiresCondition: (superfreeze || chronodisabled || diskdrain || driver-dead || being-captured || leaflet || magnetfreeze) && !invulnerability
+	WithColoredOverlay@disabled:
+		RequiresCondition: diskdrain || leaflet
+	-GrantCondition@electronics:
+	-Integrity:
+	-ExternalCondition@EMP:
+	-TimedConditionBar@EMP:
+	-Targetable@lockdown:
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		Prerequisites: ~ra1_allies_warfactory, ~ra1_allies_promotion_tigerheavytank
@@ -642,7 +651,7 @@ ra1_allies_tigerheavytank:
 		TurnSpeed: 15
 		Offset: 0,0,0
 	Armament:
-		Weapon: ra1_allies_alliedtigerheavytank_cannon
+		Weapon: AlliedTigerDuel
 		Recoil: 75
 		RecoilRecovery: 50
 		LocalOffset: 1200,0,200
@@ -671,7 +680,7 @@ ra1_allies_tigerheavytank:
 		RecoilRecovery: 50
 		LocalOffset: 1200,0,200
 		MuzzleSequence: muzzle
-		Weapon: ra1_allies_alliedtigerheavytank_cannon_cryo
+		Weapon: AlliedTigerDuelCryo
 		RequiresCondition: ra1_allies_upgrade_cryomissiles
 ra1_allies_tankdestroyer:
 	Inherits: ^Tank
@@ -893,6 +902,7 @@ ra1_allies_mobilegapgenerator:
 	Inherits: ^Tank
 	Inherits@EXT: ^ExternalConditions
 	Inherits@COMMANDOSKULL: ^CommandoSkull
+	Inherits@AdvancedRadarSystems: ^AdvancedRadarSystems
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@EMP: ^FrontalEMP
 	Inherits@ChronoArmor: ^ChronoArmor
@@ -973,13 +983,14 @@ ra1_allies_mobilegapgenerator:
 	TooltipExtras@Support:
 		Description: Support Vehicle
 	ActorStatValues:
-		Upgrades: ra1_allies_upgrade_chronoarmor
+		Upgrades: ra1_allies_upgrade_chronoarmor, ra1_allies_upgrade_advancedradarsystems
 
 ra1_allies_mobileradarjammer:
 	Inherits@BotChargedFix: ^BotChargedFix
 	Inherits: ^Tank
 	Inherits@EXT: ^ExternalConditions
 	Inherits@COMMANDOSKULL: ^CommandoSkull
+	Inherits@AdvancedRadarSystems: ^AdvancedRadarSystems
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@EMP: ^FrontalEMP
 	Inherits@ChronoArmor: ^ChronoArmor
@@ -1079,7 +1090,7 @@ ra1_allies_mobileradarjammer:
 	TooltipExtras@Support:
 		Description: Support Vehicle
 	ActorStatValues:
-		Upgrades: ra1_allies_upgrade_chronoarmor
+		Upgrades: ra1_allies_upgrade_chronoarmor, ra1_allies_upgrade_advancedradarsystems
 
 	####################################################################################################
 	#		Doctrines Soviets

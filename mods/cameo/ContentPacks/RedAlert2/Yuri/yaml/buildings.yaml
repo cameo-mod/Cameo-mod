@@ -254,8 +254,10 @@ yuri_psychicsensor:
 	SupportPowerChargeBar:
 	RevealsShroudMultiplier@yuri_upgrade_psychicvision:
 		Modifier: 150
+		RequiresCondition: yuri_upgrade_psychicvision && !disabled
 	DetectCloakedMultiplier@yuri_upgrade_psychicvision:
 		Modifier: 150
+		RequiresCondition: yuri_upgrade_psychicvision && !disabled
 	CameoRangedGpsProvider:
 		Range: 20000
 		RequiresCondition: !disabled && !yuri_upgrade_psychicvision
@@ -303,6 +305,11 @@ yuri_lunarcommandcenter:
 	Inherits@tech: ^IsTechnoBuilding
 	Inherits@cashtrickler: ^LargeCashTricklerWithExperience
 	Inherits@cashtricklerlimit: ^CashTricklerLimited
+	GrantConditionOnPrerequisite@NoPassiveIncome:
+		Condition: no_passive_income
+		Prerequisites: derricklimit_is_0
+	CashTrickler:
+		PauseOnCondition: disabled || blinded || no_passive_income
 	Inherits@shape: ^4x3Shape
 	Inherits@sell: ^RA2YSpawnActorsOnSell
 	Inherits@CPQWP: ^CPQConditionWithPrimary
@@ -310,7 +317,7 @@ yuri_lunarcommandcenter:
 		Queue: Building, RABuilding
 		BuildLimit: 1
 		BuildPaletteOrder: 150
-		Prerequisites: ~yuri_constructionyard, yuri_battlelab, derricklimit
+		Prerequisites: ~yuri_constructionyard, yuri_battlelab, derricklimit_tech_access
 		Description: template_airfield.description
 	Building:
 		Footprint: =xx= xxxx xxxx
@@ -355,17 +362,24 @@ yuri_lunarcommandcenter:
 		ProductionType: RAAircraft
 		RequiresCondition: classicproductionqueues
 
+	GrantExternalConditionToOwner@CashTricklers:
+		RequiresCondition: !no_passive_income
 yuri_cloningvats:
 	Inherits: ^RA2Building
 	Inherits@tech: ^IsTechnoBuilding
 	Inherits@cashtrickler: ^LargeCashTricklerWithExperience
 	Inherits@cashtricklerlimit: ^CashTricklerLimited
+	GrantConditionOnPrerequisite@NoPassiveIncome:
+		Condition: no_passive_income
+		Prerequisites: derricklimit_is_0
+	CashTrickler:
+		PauseOnCondition: disabled || blinded || no_passive_income
 	Inherits@shape: ^3x3Shape
 	Inherits@sell: ^RA2YSpawnActorsOnSell
 	Inherits@CPQWP: ^CPQConditionWithPrimary
 	Buildable:
 		BuildPaletteOrder: 160
-		Prerequisites: ~yuri_constructionyard, yuri_battlelab, yuri_lunarcommandcenter, derricklimit
+		Prerequisites: ~yuri_constructionyard, yuri_battlelab, yuri_lunarcommandcenter, derricklimit_tech_access
 		Queue: Building, RABuilding
 		Description: Clones produced infantry.
 		BuildLimit: 1
@@ -388,3 +402,5 @@ yuri_cloningvats:
 		Path: 3,3
 	RenderSprites:
 		Image: ra2naclon
+	GrantExternalConditionToOwner@CashTricklers:
+		RequiresCondition: !no_passive_income

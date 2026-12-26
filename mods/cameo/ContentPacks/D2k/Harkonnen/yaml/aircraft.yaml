@@ -65,7 +65,6 @@ harkonnen_carryall_husk:
 		Explosion: D2KUnitExplodeMed
 harkonnen_gunship:
 	Inherits: ^RANeutralPlane
-	Inherits@reload: ^RearmableAircraft
 	Inherits@exp: ^D2KGainsExperienceRA
 	Inherits@decoration: ^DuneRankDecoration
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
@@ -96,15 +95,25 @@ harkonnen_gunship:
 		VTOL: True
 		IdleTurnSpeed: 4
 	Armament:
-		Weapon: OrniGun
+		PauseOnCondition: !ammo
+		Weapon: HarkonnenGunshipCannon
 		LocalOffset: 0,0,-128
+	AutoTarget:
+		InitialStance: HoldFire
 	AttackAircraft:
-		FacingTolerance: 0
+		FacingTolerance: 48
 	AmmoPool:
 		Ammo: 10
-		ReloadCount: 10
+		AmmoCondition: ammo
 
-		RearmSound: REARM1.WAV
+	ReloadAmmoPool:
+		Count: 10
+		Delay: 30
+		ResetOnFire: true
+	WithAmmoPipsDecoration:
+		Position: BottomLeft
+		RequiresSelection: true
+		PipCount: 6
 	Targetable:
 		TargetTypes: Air
 	-WithDeathAnimation:
@@ -124,7 +133,7 @@ harkonnen_advancedcarryall:
 	Tooltip:
 		Name: actor_harkonnen_advancedcarryall.name
 	Valued:
-		Cost: 800
+		Cost: 600
 	Buildable:
 		Queue: Aircraft, RAAircraft
 		BuildPaletteOrder: 30
@@ -132,7 +141,7 @@ harkonnen_advancedcarryall:
 		Description: actor_harkonnen_advancedcarryall.description
 		IconPalette: d2kunit
 	Health:
-		HP: 50000
+		HP: 65000
 	Armor:
 		Type: Light
 	Aircraft:

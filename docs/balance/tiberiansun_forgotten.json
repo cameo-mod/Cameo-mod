@@ -158,7 +158,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/aircraft.yaml#Health.HP",
-     "v": "17500"
+     "v": "37500"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -437,6 +437,27 @@
         "spread": "366",
         "tag": "Chemical_Heavy",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "180000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "Surface",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "180000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "Siege",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "180000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/weapons.yaml",
@@ -447,13 +468,12 @@
       "requires": "forgotten_upgrade_chemicalweapons",
       "slot": "Armament@UPGRADE",
       "versus_templates": [
-       "^Warhead_Chemical_Heavy",
-       "^ts_forgotten_set3"
+       "TSCropBombChem"
       ],
       "warheads": [
        "^Warhead_Chemical_Heavy"
       ],
-      "weapon": "TSCropBombChem",
+      "weapon": "TSCropBombChemSiege",
       "weapon_class_source": "template"
      }
     ],
@@ -574,6 +594,27 @@
         "spread": "366",
         "tag": "Chemical_Heavy",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "270000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "Surface",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "270000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "Siege",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "270000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/weapons.yaml",
@@ -584,13 +625,12 @@
       "requires": "forgotten_upgrade_chemicalweapons",
       "slot": "Armament@UPGRADE",
       "versus_templates": [
-       "^Warhead_Chemical_Heavy",
-       "^ts_forgotten_set3"
+       "TSLocustBombChem"
       ],
       "warheads": [
        "^Warhead_Chemical_Heavy"
       ],
-      "weapon": "TSLocustBombChem",
+      "weapon": "TSLocustBombChemSiege",
       "weapon_class_source": "template"
      }
     ],
@@ -601,7 +641,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/aircraft.yaml#Valued.Cost",
-     "v": "3000"
+     "v": "2500"
     },
     "design": {
      "category": "Aircraft",
@@ -2119,7 +2159,7 @@
      {
       "damage_warheads": [
        {
-        "damage": "32000",
+        "damage": "39000",
         "falloff": "100, 88, 72, 50, 0",
         "spread": "183",
         "tag": "Chemical_Light",
@@ -2130,18 +2170,16 @@
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "3183",
-      "reloaddelay": "55",
+      "reloaddelay": "48",
       "requires": "!forgotten_upgrade_chemicalweapons",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Chemical_Light",
-       "^Projectile_Chem_Light",
-       "^Effect_Chem_Light"
+       "TSChemspray"
       ],
       "warheads": [
        "^Warhead_Chemical_Light"
       ],
-      "weapon": "TSChemspray",
+      "weapon": "TSChemInfantrySpray",
       "weapon_class_source": "template"
      },
      {
@@ -3163,6 +3201,14 @@
       "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#FirepowerMultiplier@ScoutInfantryBuff.Modifier",
       "trait": "FirepowerMultiplier@ScoutInfantryBuff",
       "types": []
+     },
+     {
+      "modifier": 185,
+      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#FirepowerMultiplier@MutantFieldWeapon.Modifier",
+      "trait": "FirepowerMultiplier@MutantFieldWeapon",
+      "types": [
+       "primary"
+      ]
      }
     ],
     "self_heal_step": {
@@ -3288,6 +3334,14 @@
       "src": "inherited",
       "trait": "FirepowerMultiplier@ScoutInfantryBuff",
       "types": []
+     },
+     {
+      "modifier": 185,
+      "src": "inherited",
+      "trait": "FirepowerMultiplier@MutantFieldWeapon",
+      "types": [
+       "primary"
+      ]
      }
     ],
     "self_heal_step": {
@@ -3420,6 +3474,14 @@
       "src": "inherited",
       "trait": "FirepowerMultiplier@ScoutInfantryBuff",
       "types": []
+     },
+     {
+      "modifier": 185,
+      "src": "inherited",
+      "trait": "FirepowerMultiplier@MutantFieldWeapon",
+      "types": [
+       "primary"
+      ]
      }
     ],
     "self_heal_step": {
@@ -3573,6 +3635,41 @@
         "spread": null,
         "tag": "CollapsedTSInfantryMortarChemDemolition_HeavyPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "48000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "275",
+        "tag": "Surface",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "48000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "275",
+        "tag": "Siege",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "48000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "275",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "48000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "275",
+        "tag": "DualFoot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "48000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "275",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/weapons.yaml",
@@ -3584,16 +3681,13 @@
       "requires": "forgotten_upgrade_chemicalweapons",
       "slot": "Armament@UPGRADE",
       "versus_templates": [
-       "^Warhead_Chemical_Medium_Flat",
-       "^TSInfantryMortarLegacy",
-       "^Projectile_Chem_Medium",
-       "^Effect_Chem_Medium"
+       "TSInfantryMortarChem"
       ],
       "warheads": [
        "^Warhead_Demolition_Heavy",
        "^Warhead_Concussion_Medium"
       ],
-      "weapon": "TSInfantryMortarChem",
+      "weapon": "TSInfantryMortarChemSiege",
       "weapon_class_source": "template"
      },
      {
@@ -3962,6 +4056,11 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "firepower_multiplier": {
+     "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#FirepowerMultiplier@MutantFieldWeapon.Modifier",
+     "trait": "FirepowerMultiplier@MutantFieldWeapon",
+     "v": 5.8
+    },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#Health.HP",
      "v": "10000"
@@ -3987,6 +4086,14 @@
       "src": "inherited",
       "trait": "FirepowerMultiplier@ScoutInfantryBuff",
       "types": []
+     },
+     {
+      "modifier": 580,
+      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#FirepowerMultiplier@MutantFieldWeapon.Modifier",
+      "trait": "FirepowerMultiplier@MutantFieldWeapon",
+      "types": [
+       "primary"
+      ]
      }
     ],
     "self_heal_step": {
@@ -4124,6 +4231,14 @@
       "src": "inherited",
       "trait": "FirepowerMultiplier@ScoutInfantryBuff",
       "types": []
+     },
+     {
+      "modifier": 580,
+      "src": "inherited",
+      "trait": "FirepowerMultiplier@MutantFieldWeapon",
+      "types": [
+       "primary"
+      ]
      }
     ],
     "self_heal_step": {
@@ -4261,6 +4376,14 @@
       "src": "inherited",
       "trait": "FirepowerMultiplier@ScoutInfantryBuff",
       "types": []
+     },
+     {
+      "modifier": 580,
+      "src": "inherited",
+      "trait": "FirepowerMultiplier@MutantFieldWeapon",
+      "types": [
+       "primary"
+      ]
      }
     ],
     "self_heal_step": {
@@ -4374,7 +4497,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#Health.HP",
-     "v": "40000"
+     "v": "45000"
     },
     "name": "actor_forgotten_mutantsoldier.name",
     "prerequisites": [
@@ -4425,7 +4548,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#Mobile.Speed",
-     "v": "60"
+     "v": "65"
     }
    },
    "forgotten_mutantsoldier_sp": {
@@ -4505,7 +4628,7 @@
     },
     "hp": {
      "src": "inherited",
-     "v": "40000"
+     "v": "45000"
     },
     "name": "actor_forgotten_mutantsoldier.name",
     "resolved_firepower_modifiers": [
@@ -4548,7 +4671,7 @@
     },
     "speed": {
      "src": "inherited",
-     "v": "60"
+     "v": "65"
     }
    },
    "forgotten_rocketinfantry": {
@@ -7193,7 +7316,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1260"
+     "v": "1380"
     },
     "design": {
      "category": "Vehicles",
@@ -7295,7 +7418,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/vehicles.yaml#Valued.Cost",
-     "v": "850"
+     "v": "700"
     },
     "design": {
      "category": "Vehicles",
@@ -7570,6 +7693,41 @@
         "spread": "350",
         "tag": "MediumChemicalWeaponPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "42000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "275",
+        "tag": "Surface",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "42000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "275",
+        "tag": "Siege",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "42000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "275",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "42000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "275",
+        "tag": "DualFoot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "42000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "275",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/weapons.yaml",
@@ -7580,13 +7738,12 @@
       "requires": "forgotten_upgrade_chemicalweapons",
       "slot": "Armament@UPGRADE",
       "versus_templates": [
-       "^Warhead_Chemical_Medium",
-       "^ts_forgotten_mutflamerchem"
+       "MutFlamerChem"
       ],
       "warheads": [
        "^Warhead_Chemical_Medium"
       ],
-      "weapon": "MutFlamerChem",
+      "weapon": "MutFlamerChemSiege",
       "weapon_class_source": "template"
      }
     ],
@@ -7619,7 +7776,7 @@
     "prerequisites": [
      "~forgotten_warfactory",
      "forgotten_radar",
-     "~!forgotten_promotion_flametank"
+     "~!forgotten_promotion_flametank_available"
     ],
     "queue": [
      "Vehicle",
@@ -7934,6 +8091,41 @@
         "spread": "525",
         "tag": "HeavyChemicalWeaponPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "60000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "Surface",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "60000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "Siege",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "60000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "60000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "DualFoot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "60000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/weapons.yaml",
@@ -7944,13 +8136,12 @@
       "requires": "forgotten_upgrade_chemicalweapons",
       "slot": "Armament@UPGRADE",
       "versus_templates": [
-       "^Warhead_Chemical_Heavy",
-       "^ts_forgotten_muthflamerchem"
+       "MutHFlamerChem"
       ],
       "warheads": [
        "^Warhead_Chemical_Heavy"
       ],
-      "weapon": "MutHFlamerChem",
+      "weapon": "MutHFlamerChemSiege",
       "weapon_class_source": "template"
      }
     ],
@@ -8291,6 +8482,41 @@
         "spread": "66",
         "tag": "MissileChem_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "36000",
+        "falloff": "100, 82, 61, 38, 0",
+        "spread": "66",
+        "tag": "Surface",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "36000",
+        "falloff": "100, 82, 61, 38, 0",
+        "spread": "66",
+        "tag": "Siege",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "36000",
+        "falloff": "100, 82, 61, 38, 0",
+        "spread": "66",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "36000",
+        "falloff": "100, 82, 61, 38, 0",
+        "spread": "66",
+        "tag": "DualFoot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "36000",
+        "falloff": "100, 82, 61, 38, 0",
+        "spread": "66",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/weapons.yaml",
@@ -8301,14 +8527,12 @@
       "requires": "forgotten_upgrade_chemicalweapons",
       "slot": "Armament@UPGRADE",
       "versus_templates": [
-       "^Warhead_MissileChem_Medium",
-       "^Projectile_ArtilleryRocket_Medium",
-       "^ts_forgotten_set16"
+       "TSChemVanMissile"
       ],
       "warheads": [
        "^Warhead_MissileChem_Medium"
       ],
-      "weapon": "TSChemVanMissile",
+      "weapon": "TSChemVanMissileSiege",
       "weapon_class_source": "template"
      }
     ],
@@ -8429,6 +8653,41 @@
         "spread": "66",
         "tag": "MissileChem_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "36000",
+        "falloff": "100, 82, 61, 38, 0",
+        "spread": "66",
+        "tag": "Surface",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "36000",
+        "falloff": "100, 82, 61, 38, 0",
+        "spread": "66",
+        "tag": "Siege",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "36000",
+        "falloff": "100, 82, 61, 38, 0",
+        "spread": "66",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "36000",
+        "falloff": "100, 82, 61, 38, 0",
+        "spread": "66",
+        "tag": "DualFoot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "36000",
+        "falloff": "100, 82, 61, 38, 0",
+        "spread": "66",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/weapons.yaml",
@@ -8439,14 +8698,12 @@
       "requires": "forgotten_upgrade_chemicalweapons",
       "slot": "Armament@UPGRADE",
       "versus_templates": [
-       "^Warhead_MissileChem_Medium",
-       "^Projectile_ArtilleryRocket_Medium",
-       "^ts_forgotten_set16"
+       "TSChemMLRSMissile"
       ],
       "warheads": [
        "^Warhead_MissileChem_Medium"
       ],
-      "weapon": "TSChemMLRSMissile",
+      "weapon": "TSChemMLRSMissileSiege",
       "weapon_class_source": "template"
      }
     ],
@@ -8457,7 +8714,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2750"
+     "v": "2500"
     },
     "design": {
      "category": "Vehicles",
@@ -8727,6 +8984,34 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/weapons.yaml",
@@ -8736,14 +9021,12 @@
       "reloaddelay": "20",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
+       "TSRaiderCarCannon"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "TSRaiderCarCannon",
+      "weapon": "ForgottenRaiderPatrol",
       "weapon_class_source": "template"
      }
     ],
@@ -9534,7 +9817,7 @@
     "prerequisites": [
      "~forgotten_warfactory",
      "forgotten_radar",
-     "~!forgotten_promotion_warriortank"
+     "~!forgotten_promotion_warriortank_available"
     ],
     "queue": [
      "Vehicle",
@@ -9646,6 +9929,27 @@
         "spread": "525",
         "tag": "HeavyChemicalWeaponPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "128000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "Surface",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "128000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "Siege",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "128000",
+        "falloff": "100, 88, 72, 50, 0",
+        "spread": "366",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/weapons.yaml",
@@ -9656,13 +9960,12 @@
       "requires": "forgotten_upgrade_chemicalweapons",
       "slot": "Armament@UPGRADE",
       "versus_templates": [
-       "^Warhead_Chemical_Heavy",
-       "^ts_forgotten_tsbusmortarchem"
+       "TSBusMortarChem"
       ],
       "warheads": [
        "^Warhead_Chemical_Heavy"
       ],
-      "weapon": "TSBusMortarChem",
+      "weapon": "TSBusMortarChemSiege",
       "weapon_class_source": "template"
      }
     ],

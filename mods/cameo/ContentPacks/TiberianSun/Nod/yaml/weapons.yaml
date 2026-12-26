@@ -143,6 +143,10 @@ TSTibBazooka:
 		VerticalRateOfTurn: 20
 		TrailImage: spittrail
 	Warhead@MissileChem_Light:
+		Versus:
+			Helicopter: 117
+			Fighter: 104
+			Bomber: 105
 		Damage: 30000
 		FriendlyFireDamage: 90
 	Warhead@ShieldHit: GrantExternalCondition
@@ -400,10 +404,10 @@ TSFireballLauncher:
 	BurstDelays: 2
 	Report: flamtnk1.aud
 	Projectile: Bullet
-		Speed: 180
+		Speed: 320
 		Image: tsflameall
 		Palette: tseffect
-		Inaccuracy: 384
+		Inaccuracy: 256
 		LaunchAngle: 0
 	Warhead@Flame_Medium:
 		Damage: 8000
@@ -1031,6 +1035,9 @@ TSHarpyAOEClaw:
 	ReloadDelay: 24
 	Range: 4882
 	Burst: 5
+	TargetActorCenter: false
+	Projectile: InstantHitWithFakeBullets
+		Inaccuracy: 0
 TSLaserHarpyClaw:
 	Inherits@roleflat: ^Warhead_Laser_Heavy_Flat
 	Inherits@2: ^Warhead_Laser_Heavy
@@ -1053,6 +1060,19 @@ TSLaserHarpyClaw:
 		ValidTargets: Ground, Air
 		Damage: 8000
 		PercentageScale: 9988
+	Warhead@HarpyFoot: SpreadDamage
+		ValidTargets: Infantry
+		InvalidTargets: Vehicle, Air, Water, Structure, Shielded, wall, Husk
+		ValidRelationships: Enemy
+		Spread: 64
+		Falloff: 100, 0
+		Damage: 3000
+		Versus:
+			Flak: 20
+			Plate: 0
+			Heroic: 0
+			Shield: 0
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 
 TSLaserHarpyMultiClaw:
 	Inherits: TSLaserHarpyClaw
@@ -1072,6 +1092,7 @@ TSLaserHarpyMultiClaw:
 		ValidTargets: Ground, Air
 		Damage: 4000
 		PercentageScale: 9975
+	-Warhead@HarpyFoot:
 
 TSLaserHarpyAOEClaw:
 	Inherits: TSLaserHarpyClaw
@@ -1113,3 +1134,512 @@ TSToxinRifle:
 	Warhead@Chemical_Light:
 		Damage: 16000
 	-Warhead@Effect:
+
+TSNodFieldMinigun:
+	Inherits@Order: ^FieldRifleOrder
+	Warhead@OtherGroundOriginal: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidTargets: Ground
+		InvalidTargets: Air, Water, Structure, Infantry, Vehicle
+	Warhead@FriendlyOriginal: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Ally, Neutral
+		ValidTargets: Vehicle
+		InvalidTargets: Air, Water, Structure, Infantry
+	Warhead@EnemyVehicle: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Enemy
+		ValidTargets: Vehicle
+		Versus:
+			Scout: 24
+			Light: 20
+		InvalidTargets: Air, Water, Structure, Infantry
+	Inherits@Base: TSMinigun
+	Warhead@Bullet_Light: AreaDamage
+		ValidTargets: Air, Water, Structure, Infantry
+
+
+^TSNodBuggyFieldCannonImpact:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 67
+	Damage: 6000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 139
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Scout: 156
+		CyborgLight: 154
+		Plate: 134
+		Fighter: 133
+		Wood: 132
+		ShipLight: 125
+		FlyingInfantry: 124
+		Light: 118
+		CyborgMedium: 113
+		Heroic: 105
+		AntiAirVehicle: 97
+		CyborgHeavy: 95
+		AntiAirShip: 95
+		Bomber: 89
+		Steel: 81
+		Medium: 79
+		CyborgHeroic: 77
+		Helicopter: 75
+		ShipHeavy: 74
+		AntiAirBuilding: 73
+		ShipMedium: 72
+		SubmarineLight: 70
+		Heavy: 68
+		ShipSuperheavy: 67
+		Concrete: 66
+		SubmarineHeavy: 64
+		Spaceship: 61
+		Superheavy: 56
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 16
+		Flak: 15
+		AntiAirInfantry: 15
+		Plate: 14
+		Heroic: 13
+		Scout: 12
+		CyborgLight: 12
+		Fighter: 11
+		Wood: 10
+		FlyingInfantry: 10
+		Light: 9
+		CyborgMedium: 9
+		ShipLight: 9
+		Bomber: 8
+		Steel: 7
+		AntiAirVehicle: 7
+		AntiAirShip: 7
+		Medium: 6
+		CyborgHeavy: 6
+		Helicopter: 5
+		AntiAirBuilding: 5
+		ShipMedium: 5
+		ShipHeavy: 5
+		Concrete: 4
+		CyborgHeroic: 4
+		SubmarineLight: 4
+		Heavy: 3
+		ShipSuperheavy: 3
+		Spaceship: 2
+		SubmarineHeavy: 2
+		Superheavy: 1
+
+TSNodBuggyFieldCannon:
+	ValidTargets: Ground, Water, Air
+	ReloadDelay: 20
+	Range: 4787
+	TargetActorCenter: true
+	Warhead@Bullet_Light: AreaDamage
+		Inherits: ^TSNodBuggyFieldCannonImpact
+		ValidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Ally, Neutral, Enemy
+	Warhead@OtherGroundOriginal: AreaDamage
+		Inherits: ^TSNodBuggyFieldCannonImpact
+		ValidTargets: Ground
+		InvalidTargets: Air, Water, Structure, Infantry, Vehicle
+		ValidRelationships: Ally, Neutral, Enemy
+	Warhead@FriendlyOriginal: AreaDamage
+		Inherits: ^TSNodBuggyFieldCannonImpact
+		ValidTargets: Vehicle
+		InvalidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Ally, Neutral
+	Warhead@EnemyVehicle: AreaDamage
+		Inherits: ^TSNodBuggyFieldCannonImpact
+		ValidTargets: Vehicle
+		InvalidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Enemy
+		Versus:
+			Medium: 26
+			Heavy: 20
+	Projectile: InstantHitWithFakeBullets
+		Image: 50CAL
+		Inaccuracy: 67
+		FakeBulletNumber: 2
+		FakeBulletSpawnInterval: 2
+		FakeBulletSpeed: 2000
+		FakeBulletInaccuracy: 48
+		ContrailZOffset: 4000
+		ContrailStartColor: 888888
+		ContrailStartColorAlpha: 136
+		ContrailEndColor: 444444
+		ContrailEndColorAlpha: 0
+		ContrailStartWidth: 30
+		ContrailEndWidth: 60
+		ContrailLength: 6
+	Warhead@Effect: CreateEffect
+		Explosions: piff
+		ValidTargets: Ground, Ship, Air
+	Warhead@EffectWater: CreateEffect
+		Explosions: water_piff
+		ValidTargets: Water, Underwater
+		InvalidTargets: Ship, Structure, Bridge
+	Warhead@ShieldHit: GrantExternalCondition
+		Condition: shieldhit
+		Duration: 3
+		Range: 1250
+		ValidTargets: Shielded
+	Warhead@ShieldHitEffect: CreateEffect
+		ImpactSounds: shielded_bullet_hit1.wav, shielded_bullet_hit2.wav, shielded_bullet_hit3.wav, shielded_bullet_hit4.wav
+		ValidTargets: Shielded
+	Burst: 4
+	BurstDelays: 2
+	Report: chaingn1.aud
+
+
+^TSBuggyFieldLaserEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 64
+	Damage: 12000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 56
+		COMPOSITE: 71
+		BLAST: 95
+		REFLECTOR: 59
+		ARMOR: 70
+		Shield: 294
+		Superheavy: 162
+		Spaceship: 144
+		Concrete: 141
+		Plate: 134
+		Heavy: 124
+		Helicopter: 114
+		Steel: 103
+		Medium: 100
+		Flak: 97
+		Bomber: 88
+		Light: 80
+		Wood: 75
+		None: 70
+		Fighter: 68
+		Scout: 55
+		Heroic: 45
+		CyborgLight: 75
+		CyborgMedium: 98
+		CyborgHeavy: 129
+		CyborgHeroic: 85
+		AntiAirInfantry: 82
+		AntiAirVehicle: 89
+		AntiAirBuilding: 121
+		ShipLight: 77
+		ShipMedium: 119
+		ShipHeavy: 113
+		ShipSuperheavy: 129
+		AntiAirShip: 96
+		FlyingInfantry: 85
+		SubmarineLight: 121
+		SubmarineHeavy: 135
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PhysicalStateName: Temperature
+	PhysicalStateScale: 38
+	PercentageScale: 9992
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		Superheavy: 25
+		Heroic: 24
+		Spaceship: 23
+		Concrete: 22
+		Heavy: 21
+		Plate: 20
+		Helicopter: 19
+		Steel: 18
+		Medium: 17
+		Flak: 16
+		Bomber: 15
+		Wood: 14
+		Light: 13
+		None: 12
+		Fighter: 11
+		Scout: 10
+		CyborgLight: 12
+		CyborgMedium: 16
+		CyborgHeavy: 20
+		CyborgHeroic: 24
+		AntiAirInfantry: 14
+		AntiAirVehicle: 15
+		AntiAirBuilding: 20
+		ShipLight: 13
+		ShipMedium: 19
+		ShipHeavy: 19
+		ShipSuperheavy: 21
+		AntiAirShip: 16
+		FlyingInfantry: 14
+		SubmarineLight: 20
+		SubmarineHeavy: 22
+	ValidRelationships: Enemy
+
+TSBuggyFieldLaser:
+	Inherits: TSLaserRaiderCannon
+	Warhead@Laser_Heavy_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^TSBuggyFieldLaserEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^TSBuggyFieldLaserEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^TSBuggyFieldLaserEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+		Versus:
+			Flak: 117
+			None: 135
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^TSBuggyFieldLaserEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Scout: 108
+			Medium: 22
+			Heavy: 17
+			Superheavy: 40
+
+
+^TSLineFieldLaserEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 64
+	Damage: 4000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 56
+		COMPOSITE: 71
+		BLAST: 95
+		REFLECTOR: 59
+		ARMOR: 70
+		Shield: 294
+		Superheavy: 162
+		Spaceship: 144
+		Concrete: 141
+		Plate: 134
+		Heavy: 124
+		Helicopter: 114
+		Steel: 103
+		Medium: 100
+		Flak: 97
+		Bomber: 88
+		Light: 80
+		Wood: 75
+		None: 70
+		Fighter: 68
+		Scout: 55
+		Heroic: 45
+		CyborgLight: 75
+		CyborgMedium: 98
+		CyborgHeavy: 129
+		CyborgHeroic: 85
+		AntiAirInfantry: 82
+		AntiAirVehicle: 89
+		AntiAirBuilding: 121
+		ShipLight: 77
+		ShipMedium: 119
+		ShipHeavy: 113
+		ShipSuperheavy: 129
+		AntiAirShip: 96
+		FlyingInfantry: 85
+		SubmarineLight: 121
+		SubmarineHeavy: 135
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PhysicalStateName: Temperature
+	PhysicalStateScale: 75
+	PercentageScale: 9975
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		Superheavy: 25
+		Heroic: 24
+		Spaceship: 23
+		Concrete: 22
+		Heavy: 21
+		Plate: 20
+		Helicopter: 19
+		Steel: 18
+		Medium: 17
+		Flak: 16
+		Bomber: 15
+		Wood: 14
+		Light: 13
+		None: 12
+		Fighter: 11
+		Scout: 10
+		CyborgLight: 12
+		CyborgMedium: 16
+		CyborgHeavy: 20
+		CyborgHeroic: 24
+		AntiAirInfantry: 14
+		AntiAirVehicle: 15
+		AntiAirBuilding: 20
+		ShipLight: 13
+		ShipMedium: 19
+		ShipHeavy: 19
+		ShipSuperheavy: 21
+		AntiAirShip: 16
+		FlyingInfantry: 14
+		SubmarineLight: 20
+		SubmarineHeavy: 22
+	ValidRelationships: Enemy
+
+TSLineFieldLaser:
+	Inherits: TSLasergun
+	Warhead@Laser_Heavy_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^TSLineFieldLaserEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^TSLineFieldLaserEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^TSLineFieldLaserEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+		Versus:
+			Flak: 125
+			None: 150
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^TSLineFieldLaserEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Scout: 15
+			Light: 12
+			Medium: 66
+			Heavy: 55
+			Superheavy: 48
+
+
+^TSFieldCadreLaserEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 64
+	Damage: 6600
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 56
+		COMPOSITE: 70
+		BLAST: 96
+		REFLECTOR: 59
+		ARMOR: 70
+		Shield: 294
+		Superheavy: 200
+		Spaceship: 172
+		Concrete: 167
+		SubmarineHeavy: 159
+		Plate: 156
+		ShipSuperheavy: 150
+		CyborgHeavy: 149
+		Heavy: 142
+		SubmarineLight: 138
+		AntiAirBuilding: 137
+		ShipMedium: 134
+		Helicopter: 127
+		ShipHeavy: 126
+		Steel: 112
+		Medium: 108
+		CyborgMedium: 106
+		Flak: 104
+		AntiAirShip: 102
+		AntiAirVehicle: 94
+		Bomber: 92
+		CyborgHeroic: 88
+		FlyingInfantry: 87
+		AntiAirInfantry: 84
+		Light: 81
+		ShipLight: 77
+		Wood: 74
+		CyborgLight: 74
+		None: 68
+		Fighter: 66
+		Scout: 50
+		Heroic: 39
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PhysicalStateName: Temperature
+	PhysicalStateScale: 75
+	PercentageScale: 0
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		Superheavy: 25
+		Heroic: 24
+		CyborgHeroic: 24
+		Spaceship: 23
+		Concrete: 22
+		SubmarineHeavy: 22
+		Heavy: 21
+		ShipSuperheavy: 21
+		Plate: 20
+		CyborgHeavy: 20
+		AntiAirBuilding: 20
+		SubmarineLight: 20
+		Helicopter: 19
+		ShipMedium: 19
+		ShipHeavy: 19
+		Steel: 18
+		Medium: 17
+		Flak: 16
+		CyborgMedium: 16
+		AntiAirShip: 16
+		Bomber: 15
+		AntiAirVehicle: 15
+		Wood: 14
+		FlyingInfantry: 14
+		AntiAirInfantry: 14
+		Light: 13
+		ShipLight: 13
+		None: 12
+		CyborgLight: 12
+		Fighter: 11
+		Scout: 10
+	ValidRelationships: Enemy
+
+TSFieldCadreLaser:
+	Inherits: laserelitecadregun
+	Warhead@Laser_Heavy:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^TSFieldCadreLaserEnemyHit
+		ValidTargets: Water, Structure
+	Warhead@AirTargets: AreaDamage
+		Inherits: ^TSFieldCadreLaserEnemyHit
+		ValidTargets: Air
+		InvalidTargets: Water, Structure
+		Versus:
+			Fighter: 215
+			Helicopter: 170
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^TSFieldCadreLaserEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^TSFieldCadreLaserEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^TSFieldCadreLaserEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Versus:
+			Flak: 390
+			Plate: 370
+			None: 485

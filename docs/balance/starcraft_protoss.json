@@ -309,7 +309,7 @@
       "design_weapon_class": null,
       "pricing": true,
       "range": "5500",
-      "reloaddelay": "65",
+      "reloaddelay": "36",
       "slot": "Armament@SECONDARY1",
       "versus_templates": [
        "^Warhead_Flak_Medium_Flat",
@@ -336,7 +336,7 @@
       "design_weapon_class": null,
       "pricing": true,
       "range": "5500",
-      "reloaddelay": "65",
+      "reloaddelay": "36",
       "slot": "Armament@SECONDARY2",
       "versus_templates": [
        "^Warhead_Flak_Medium_Flat",
@@ -3140,14 +3140,12 @@
       "reloaddelay": "64",
       "slot": "Armament@1",
       "versus_templates": [
-       "^Warhead_Tesla_Heavy",
-       "^Projectile_Lightning_Heavy",
-       "^Effect_Tesla_Heavy"
+       "PsiStorm"
       ],
       "warheads": [
        "^Warhead_Tesla_Heavy"
       ],
-      "weapon": "PsiStorm",
+      "weapon": "ProtossTemplarStorm",
       "weapon_class_source": "template"
      },
      {
@@ -3168,14 +3166,12 @@
       "reloaddelay": "64",
       "slot": "Armament@2",
       "versus_templates": [
-       "^Warhead_Tesla_Heavy",
-       "^Projectile_Lightning_Heavy",
-       "^Effect_Tesla_Heavy"
+       "PsiStorm"
       ],
       "warheads": [
        "^Warhead_Tesla_Heavy"
       ],
-      "weapon": "PsiStorm",
+      "weapon": "ProtossTemplarStorm",
       "weapon_class_source": "template"
      },
      {
@@ -3196,14 +3192,12 @@
       "reloaddelay": "64",
       "slot": "Armament@3",
       "versus_templates": [
-       "^Warhead_Tesla_Heavy",
-       "^Projectile_Lightning_Heavy",
-       "^Effect_Tesla_Heavy"
+       "PsiStorm"
       ],
       "warheads": [
        "^Warhead_Tesla_Heavy"
       ],
-      "weapon": "PsiStorm",
+      "weapon": "ProtossTemplarStorm",
       "weapon_class_source": "template"
      },
      {
@@ -3224,14 +3218,12 @@
       "reloaddelay": "64",
       "slot": "Armament@4",
       "versus_templates": [
-       "^Warhead_Tesla_Heavy",
-       "^Projectile_Lightning_Heavy",
-       "^Effect_Tesla_Heavy"
+       "PsiStorm"
       ],
       "warheads": [
        "^Warhead_Tesla_Heavy"
       ],
-      "weapon": "PsiStorm",
+      "weapon": "ProtossTemplarStorm",
       "weapon_class_source": "template"
      },
      {
@@ -3252,14 +3244,12 @@
       "reloaddelay": "64",
       "slot": "Armament@5",
       "versus_templates": [
-       "^Warhead_Tesla_Heavy",
-       "^Projectile_Lightning_Heavy",
-       "^Effect_Tesla_Heavy"
+       "PsiStorm"
       ],
       "warheads": [
        "^Warhead_Tesla_Heavy"
       ],
-      "weapon": "PsiStorm",
+      "weapon": "ProtossTemplarStorm",
       "weapon_class_source": "template"
      },
      {
@@ -3280,14 +3270,12 @@
       "reloaddelay": "64",
       "slot": "Armament@6",
       "versus_templates": [
-       "^Warhead_Tesla_Heavy",
-       "^Projectile_Lightning_Heavy",
-       "^Effect_Tesla_Heavy"
+       "PsiStorm"
       ],
       "warheads": [
        "^Warhead_Tesla_Heavy"
       ],
-      "weapon": "PsiStorm",
+      "weapon": "ProtossTemplarStorm",
       "weapon_class_source": "template"
      },
      {
@@ -3308,14 +3296,12 @@
       "reloaddelay": "64",
       "slot": "Armament@7",
       "versus_templates": [
-       "^Warhead_Tesla_Heavy",
-       "^Projectile_Lightning_Heavy",
-       "^Effect_Tesla_Heavy"
+       "PsiStorm"
       ],
       "warheads": [
        "^Warhead_Tesla_Heavy"
       ],
-      "weapon": "PsiStorm",
+      "weapon": "ProtossTemplarStorm",
       "weapon_class_source": "template"
      },
      {
@@ -3336,14 +3322,12 @@
       "reloaddelay": "64",
       "slot": "Armament@8",
       "versus_templates": [
-       "^Warhead_Tesla_Heavy",
-       "^Projectile_Lightning_Heavy",
-       "^Effect_Tesla_Heavy"
+       "PsiStorm"
       ],
       "warheads": [
        "^Warhead_Tesla_Heavy"
       ],
-      "weapon": "PsiStorm",
+      "weapon": "ProtossTemplarStorm",
       "weapon_class_source": "template"
      }
     ],
@@ -3389,8 +3373,8 @@
      "v": "35"
     },
     "shield_condition": {
-     "src": "inherited",
-     "v": "!disabled && (yuri_upgrade_infantrystealthsuits || shieldgen || shielded)"
+     "src": "mods/cameo/ContentPacks/StarCraft/Protoss/yaml/infantry.yaml#Shielded.RequiresCondition",
+     "v": "!disabled"
     },
     "shield_flat": {
      "src": "inherited",
@@ -3432,7 +3416,7 @@
       "defined_in": "mods/cameo/ContentPacks/StarCraft/Protoss/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
-      "range": "1337",
+      "range": "1740",
       "reloaddelay": "26",
       "slot": "Armament",
       "versus_templates": [
@@ -3516,7 +3500,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/StarCraft/Protoss/yaml/infantry.yaml#Mobile.Speed",
-     "v": "60"
+     "v": "70"
     }
    },
    "protoss_patriarch": {
@@ -3767,7 +3751,7 @@
       "defined_in": "mods/cameo/ContentPacks/StarCraft/Protoss/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
-      "range": "1335",
+      "range": "1536",
       "reloaddelay": "30",
       "slot": "Armament",
       "versus_templates": [
@@ -3851,7 +3835,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/StarCraft/Protoss/yaml/infantry.yaml#Mobile.Speed",
-     "v": "70"
+     "v": "80"
     }
    },
    "protoss_zeratul": {

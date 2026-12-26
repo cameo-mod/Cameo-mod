@@ -651,7 +651,7 @@
 	GrantConditionOnPrerequisite@UPGRADEABLE:
 		Prerequisites: upgrade_conyard
 	DamageMultiplier@upgrade_conyard:
-		RequiresCondition: upgrade_conyard
+		RequiresCondition: stardecoration
 		Modifier: 75
 	ActorStatValues:
 		Upgrades: upgrade_conyard

@@ -242,6 +242,7 @@ protoss_analogue:
 	-WithDeathAnimation:
 	WithFacingSpriteBody:
 	AttackFrontal:
+		Armaments: primary, secondary, repair
 		FacingTolerance: 0
 	Passenger:
 		CustomPipType: blue
@@ -298,6 +299,8 @@ protoss_idol:
 		Step: 140
 	Shielded:
 		RegenAmount: 280
+	ChangesShield@personal_shield:
+		Step: 56
 	Armament@Upgrade1:
 		Weapon: ProtossWaveforceCannonChargedLaser
 		Recoil: 128
@@ -321,6 +324,7 @@ protoss_idol:
 	FirepowerMultiplier@TripleBeam:
 		Modifier: 223
 	ProximityExternalCondition@PropagandaEffect:
+		RequiresCondition: !disabled
 		Range: 5000
 		ValidRelationships: Ally
 		Condition: PropagandaEffect
@@ -390,6 +394,8 @@ protoss_reaver:
 		Step: 110
 	Shielded:
 		RegenAmount: 220
+	ChangesShield@personal_shield:
+		Step: 44
 	Armament@primary:
 		Name: primary
 		Weapon: ScarabLaunch
@@ -472,6 +478,8 @@ protoss_archon:
 		Step: 140
 	Shielded:
 		RegenAmount: 280
+	ChangesShield@personal_shield:
+		Step: 56
 	Targetable:
 		TargetTypes: Ground, Vehicle, Infantry
 	RevealsShroud:
@@ -619,6 +627,7 @@ protoss_positron:
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
 	Inherits@weapon: ^ProtossGroundWeaponUpgrades
 	Inherits@armor: ^ProtossGroundArmorUpgrades
+	Inherits@range: ^SingularityChargeUpgrade
 	Inherits@VehicleTurnRateInfantry: ^VehicleTurnRateInfantry
 	BotRoles:
 		Roles: guerrilla

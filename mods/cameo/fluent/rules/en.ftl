@@ -2835,3 +2835,12 @@ actor-irontrooper =
 
       Strong vs Infantry
       Weak vs Vehicles, Aircraft
+
+
+actor-ts-gdi-hammerhead = Hammerhead
+    .description = Transport gunship. Cargo capacity 2.
+        The gun attacks ground and surface naval targets.
+        Compatible passengers can fire aboard.
+
+actor_japan_shogunexecutioner_role =
+   .description = Superheavy walker with a close-range sword.

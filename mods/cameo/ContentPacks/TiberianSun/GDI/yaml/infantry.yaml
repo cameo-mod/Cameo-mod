@@ -1,6 +1,8 @@
 ts_gdi_lightinfantry:
 	Inherits: TSE1
 	Inherits@SERETraining: ^SERETraining
+	Armament@PRIMARY:
+		Weapon: TSGDIFieldMinigun
 	BotRoles:
 		Roles: guerrilla
 	Buildable:
@@ -28,12 +30,14 @@ ts_gdi_medic:
 	Health:
 		HP: 10000
 	Mobile:
-		Speed: 50
+		Speed: 60
 	Armament:
 		Weapon: TSRA2Heal
 		TargetRelationships: Ally
 		ForceTargetRelationships: None
 	Armament@GARRISONED:
+		TargetRelationships: Ally
+		ForceTargetRelationships: None
 		Name: garrisoned
 		Weapon: TSRA2Heal
 	RenderRangeCircleCA:
@@ -88,7 +92,7 @@ ts_gdi_discthrower:
 		BuildPaletteOrder: 29
 		Prerequisites: ~ts_gdi_barracks
 		Queue: Infantry, RAInfantry
-		Description: Fast infantry armed with grenades.\nCan attack air \n  Strong vs Buildings, slow-moving targets
+		Description: Fast infantry armed with grenades.\n  Strong vs Buildings, slow-moving targets
 	Mobile:
 		Speed: 60
 	Health:
@@ -163,7 +167,7 @@ ts_gdi_falconenforcer:
 	ChangesHealth@SelfHealing:
 		Step: 45
 	Armament@PRIMARY:
-		Weapon: TS30mm
+		Weapon: TS30mmFalconField
 		LocalOffset: 0,0,427
 		RequiresCondition: !ts_gdi_upgrade_railgunweaponry
 	Armament@GARRISONED:
@@ -171,7 +175,7 @@ ts_gdi_falconenforcer:
 		Weapon: TS30mm
 		RequiresCondition: !ts_gdi_upgrade_railgunweaponry
 	Armament@Upgrade:
-		Weapon: TS30mmRail
+		Weapon: TS30mmRailFalconField
 		LocalOffset: 0,0,427
 		RequiresCondition: ts_gdi_upgrade_railgunweaponry
 	Armament@UpgradeGARRISONED:
@@ -206,7 +210,7 @@ ts_gdi_riottrooper:
 	BotRoles:
 		Roles: guerrilla
 	Valued:
-		Cost: 700
+		Cost: 525
 	Tooltip:
 		Name: Riot Trooper
 	UpdatesPlayerStatistics:
@@ -223,7 +227,7 @@ ts_gdi_riottrooper:
 	ChangesHealth@SelfHealing:
 		Step: 54
 	Armament@PRIMARY:
-		Weapon: TSShotgun
+		Weapon: RiotFieldShotgun
 		LocalOffset: 0,0,427
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -415,6 +419,10 @@ ts_gdi_railguncommando:
 	Inherits@EXPERIENCE: ^TSGainsExperienceTD
 	Inherits@decoration: ^TSGDIRankDecoration
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
+	AutoTargetPriority@DEFAULT:
+		ValidTargets: Infantry, Vehicle, Monster, Creep, Water, Air, Defense
+	AutoTargetPriority@ATTACKANYTHING:
+		ValidTargets: Infantry, Vehicle, Monster, Creep, Water, Air, Structure, Defense, Ground
 	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
 	Inherits@COMMANDOSKULL: ^CommandoSkull
 	# Inherits@announce: ^AnnounceGlobal

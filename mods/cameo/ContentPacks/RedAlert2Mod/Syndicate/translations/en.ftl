@@ -159,3 +159,6 @@ upgrade_uplatin_mili =
 
 upgrade_uplatin_ngbunk2 =
    .description = Increases garrisoned buildings range, vision and armor by 30%.
+
+actor_latin_sub_role =
+   .description = Launches long-range missiles that leave radiation.

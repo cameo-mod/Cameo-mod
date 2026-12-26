@@ -256,6 +256,9 @@ World:
 
 SCSENTINELM:
 	Inherits: SCCOMMANDCENTERM
+	-ProvidesPrerequisite@conyard:
+	MustBeDestroyed:
+		RequiredForShortGame: false
 	Inherits@EXPERIENCE: ^GainsExperienceTDBuilding
 	Inherits@decoration: ^TerranRankDecoration
 	Inherits@weapon: ^TerranVehicleArmorUpgrades
@@ -617,6 +620,7 @@ SCCOMMANDCENTERM:
 
 SCBARRACKSM:
 	Inherits: SCCOMMANDCENTERM
+	-ProvidesPrerequisite@conyard:
 	Tooltip:
 		Name: Barracks
 	Valued:
@@ -633,6 +637,7 @@ SCBARRACKSM:
 
 SCENGINEERINGBAYM:
 	Inherits: SCCOMMANDCENTERM
+	-ProvidesPrerequisite@conyard:
 	Tooltip:
 		Name: Engineering Bay
 	Valued:
@@ -649,6 +654,7 @@ SCENGINEERINGBAYM:
 
 SCFACTORYM:
 	Inherits: SCCOMMANDCENTERM
+	-ProvidesPrerequisite@conyard:
 	Tooltip:
 		Name: Factory
 	Valued:
@@ -665,6 +671,7 @@ SCFACTORYM:
 
 SCSTARPORTM:
 	Inherits: SCCOMMANDCENTERM
+	-ProvidesPrerequisite@conyard:
 	Tooltip:
 		Name: Starport
 	Valued:
@@ -681,6 +688,7 @@ SCSTARPORTM:
 
 SCSCIENCEFACILITYM:
 	Inherits: SCCOMMANDCENTERM
+	-ProvidesPrerequisite@conyard:
 	Tooltip:
 		Name: Science Facility
 	Valued:

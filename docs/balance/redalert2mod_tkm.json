@@ -121,18 +121,18 @@
       "weapon_class_source": "template"
      },
      {
-      "burst": "2",
+      "burst": "1",
       "damage_warheads": [
        {
-        "damage": "6000",
-        "falloff": "100, 0",
-        "spread": "64",
-        "tag": "MissileAP_Medium_Flat",
+        "damage": "8000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "128",
+        "tag": "Flame_Light",
         "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml",
-      "design_weapon_class": 1.0,
+      "design_weapon_class": 0.875,
       "minrange": "1105",
       "pricing": true,
       "range": "5528",
@@ -140,14 +140,14 @@
       "requires": "tkm_upgrade_incendiaryrocketsupgrade",
       "slot": "Armament@PRIMARYTITAN",
       "versus_templates": [
-       "^Warhead_Concussion_Medium",
-       "^Projectile_Missile_Medium",
-       "^Effect_MissileAP_Medium"
+       "HueyTwinMissiles",
+       "^Warhead_Flame_Light"
       ],
       "warheads": [
-       "^Warhead_Concussion_Medium"
+       "^Warhead_Concussion_Medium",
+       "^Warhead_Flame_Light"
       ],
-      "weapon": "HueyTwinMissiles",
+      "weapon": "HueyIncendiaryMissiles",
       "weapon_class_source": "template"
      }
     ],
@@ -255,7 +255,7 @@
       "pricing": true,
       "range": "6271",
       "reloaddelay": "50",
-      "requires": "!tkm_upgrade_cryorocketsupgrade && !tkm_upgrade_twinrocketsupgrade && !uptitanarsenalupgrade",
+      "requires": "!tkm_upgrade_cryorocketsupgrade && !tkm_upgrade_twinrocketsupgrade && !tkm_upgrade_incendiaryrocketsupgrade",
       "slot": "Armament@BOMBS",
       "versus_templates": [
        "^Warhead_MissileAP_Medium",
@@ -993,7 +993,7 @@
     "buildable": false,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/buildings.yaml#Valued.Cost",
-     "v": "2500"
+     "v": "1500"
     },
     "design": {
      "class_anchor": null,
@@ -1835,6 +1835,34 @@
         "spread": "100",
         "tag": "Bullet_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 60, 0",
+        "spread": "625",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml",
@@ -1845,14 +1873,12 @@
       "requires": "!tkm_upgrade_titanarmorpiercingbulletsupgrade",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_Bullet_Medium_RA2"
+       "tkm_juggernaut"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "tkm_juggernaut",
+      "weapon": "TKMJuggernautField",
       "weapon_class_source": "template"
      },
      {
@@ -2212,6 +2238,27 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml",
@@ -2222,14 +2269,13 @@
       "requires": "!tkm_upgrade_semiautoriflesupgrade",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
+       "^FieldRifleOrder",
+       "tkm_rifleman_rifle"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "tkm_rifleman_rifle",
+      "weapon": "tkm_rifleman_rifle_field",
       "weapon_class_source": "template"
      },
      {
@@ -2239,6 +2285,34 @@
         "falloff": "100, 0",
         "spread": "67",
         "tag": "Bullet_Light",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "10000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "10000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "10000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "10000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Vehicles",
         "type": "AreaDamage"
        }
       ],
@@ -2250,14 +2324,12 @@
       "requires": "tkm_upgrade_semiautoriflesupgrade",
       "slot": "Armament@PRIMARYUPGRADE",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
+       "tkm_rifleman_semiautorifle"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "tkm_rifleman_semiautorifle",
+      "weapon": "TKMFieldSKS",
       "weapon_class_source": "template"
      },
      {
@@ -2604,6 +2676,59 @@
        "^Warhead_Flame_Light"
       ],
       "weapon": "tkmfirerockets",
+      "weapon_class_source": "template"
+     },
+     {
+      "damage_warheads": [
+       {
+        "damage": "18000",
+        "falloff": "100, 0",
+        "spread": "43",
+        "tag": "MissileAP_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "6214",
+      "reloaddelay": "64",
+      "requires": "tkm_upgrade_incendiaryrocketsupgrade",
+      "slot": "Armament@ReserveAA",
+      "versus_templates": [
+       "tkmrockets"
+      ],
+      "warheads": [
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "TKMReserveAA",
+      "weapon_class_source": "template"
+     },
+     {
+      "armament_name": "garrisoned",
+      "damage_warheads": [
+       {
+        "damage": "18000",
+        "falloff": "100, 0",
+        "spread": "43",
+        "tag": "MissileAP_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": false,
+      "range": "6214",
+      "reloaddelay": "64",
+      "requires": "tkm_upgrade_incendiaryrocketsupgrade",
+      "slot": "Armament@GarrisonReserveAA",
+      "versus_templates": [
+       "tkmrockets"
+      ],
+      "warheads": [
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "TKMReserveAA",
       "weapon_class_source": "template"
      }
     ],
@@ -2976,6 +3101,27 @@
         "spread": "300",
         "tag": "Flame_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "Flame_MediumProtected",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "Flame_MediumOther",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 90, 78, 60, 0",
+        "spread": "300",
+        "tag": "Flame_MediumVehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml",
@@ -2985,14 +3131,12 @@
       "reloaddelay": "32",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Flame_Medium",
-       "^Projectile_Flame_Medium",
-       "^Effect_Flame_Medium"
+       "ThermoF"
       ],
       "warheads": [
        "^Warhead_Flame_Medium"
       ],
-      "weapon": "ThermoF",
+      "weapon": "ThermonautAssaultFlame",
       "weapon_class_source": "template"
      },
      {
@@ -4235,6 +4379,21 @@
    }
   },
   "upgrades": {
+   "tkm_conyard_infiltrated": {
+    "build_limit": {
+     "src": "inherited",
+     "v": "1"
+    },
+    "buildable": false,
+    "design": {
+     "class_anchor": null,
+     "special": null,
+     "subtype": "ResearchedUpgrade",
+     "tech_tier": null,
+     "unit_class": null
+    },
+    "name": "Stolen TKM Building Plans"
+   },
    "tkm_upgrade_berezkaarsenalupgrade": {
     "build_limit": {
      "src": "inherited",
@@ -4743,18 +4902,16 @@
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "6214",
-      "reloaddelay": "64",
+      "reloaddelay": "38",
       "requires": "tkm_upgrade_cryorocketsupgrade",
       "slot": "Armament@PRIMARYNATO",
       "versus_templates": [
-       "^Warhead_MissileAP_Light",
-       "^Projectile_Missile_Light",
-       "^Effect_MissileAP_Light"
+       "tkmcryorockets"
       ],
       "warheads": [
        "^Warhead_MissileAP_Light"
       ],
-      "weapon": "tkmcryorockets",
+      "weapon": "AS42EMPRockets",
       "weapon_class_source": "template"
      },
      {
@@ -4812,6 +4969,32 @@
        "^Warhead_Flame_Light"
       ],
       "weapon": "tkmfirerockets",
+      "weapon_class_source": "template"
+     },
+     {
+      "damage_warheads": [
+       {
+        "damage": "20000",
+        "falloff": "100, 0",
+        "spread": "43",
+        "tag": "MissileAP_Light",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml",
+      "design_weapon_class": 0.75,
+      "pricing": true,
+      "range": "6379",
+      "reloaddelay": "30",
+      "requires": "tkm_upgrade_incendiaryrocketsupgrade",
+      "slot": "Armament@ReserveAA",
+      "versus_templates": [
+       "as42rockets"
+      ],
+      "warheads": [
+       "^Warhead_MissileAP_Light"
+      ],
+      "weapon": "AS42ReserveAA",
       "weapon_class_source": "template"
      }
     ],
@@ -5032,7 +5215,7 @@
       "pricing": true,
       "range": "7238",
       "reloaddelay": "83",
-      "requires": "!tkm_upgrade_cryorocketsupgrade && !tkm_upgrade_twinrocketsupgrade && !uptitanarsenalupgrade",
+      "requires": "!tkm_upgrade_cryorocketsupgrade && !tkm_upgrade_twinrocketsupgrade && !tkm_upgrade_incendiaryrocketsupgrade",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
        "^Warhead_Concussion_Medium",
@@ -5374,7 +5557,7 @@
     ],
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "48"
+     "v": "100"
     },
     "shield_flat": {
      "src": "inherited",
@@ -5766,6 +5949,34 @@
         "spread": "110",
         "tag": "Flak_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "spread": "110",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "spread": "110",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "spread": "110",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "spread": "110",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml",
@@ -5775,14 +5986,12 @@
       "reloaddelay": "10",
       "slot": "Armament@AG",
       "versus_templates": [
-       "^Warhead_Flak_Medium",
-       "^Projectile_Flak_Medium",
-       "^Effect_Flak_Medium"
+       "TKMQuadCannonAG"
       ],
       "warheads": [
        "^Warhead_Flak_Medium"
       ],
-      "weapon": "TKMQuadCannonAG",
+      "weapon": "BerezkaQuadGround",
       "weapon_class_source": "template"
      },
      {
@@ -5896,7 +6105,7 @@
       "extraction_note": "no_damage_warheads",
       "pricing": false,
       "range": "10000",
-      "reloaddelay": "20",
+      "reloaddelay": "75",
       "slot": "Armament",
       "versus_templates": [],
       "warheads": [],
@@ -6458,7 +6667,7 @@
     ],
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "48"
+     "v": "160"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6495,6 +6704,34 @@
         "spread": "100",
         "tag": "Bullet_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 55, 18, 0",
+        "spread": "205",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml",
@@ -6504,14 +6741,12 @@
       "reloaddelay": "5",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_Bullet_Medium_RA2"
+       "tkmstrykermg"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "tkmstrykermg",
+      "weapon": "NatoStrykerGun",
       "weapon_class_source": "template"
      },
      {
@@ -6737,8 +6972,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "80"
     },
     "shield_flat": {
      "src": "inherited",
@@ -6935,25 +7170,40 @@
         "spread": "100",
         "tag": "Bullet_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml",
-      "design_weapon_class": 1.0,
+      "design_weapon_class": null,
       "pricing": true,
       "range": "4153",
       "reloaddelay": "6",
       "requires": "!tkm_upgrade_titanarmorpiercingbulletsupgrade",
       "slot": "Armament",
-      "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_Bullet_Medium_RA2"
-      ],
-      "warheads": [
-       "^Warhead_Bullet_Medium"
-      ],
-      "weapon": "tkmtechmg",
-      "weapon_class_source": "template"
+      "versus_templates": [],
+      "warheads": [],
+      "weapon": "TKMTechnicalFieldMG",
+      "weapon_class_source": "none"
      },
      {
       "burst": "3",
@@ -7068,6 +7318,34 @@
         "spread": "300",
         "tag": "CannonHE_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml",
@@ -7077,14 +7355,12 @@
       "reloaddelay": "42",
       "slot": "Armament@cannon",
       "versus_templates": [
-       "^Warhead_CannonHE_Medium",
-       "^Projectile_Shell_Medium",
-       "^Effect_Clsn_Medium_RA2"
+       "tkmltgun"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "tkmltgun",
+      "weapon": "TechnicalTankFieldCannon",
       "weapon_class_source": "template"
      },
      {
@@ -7103,7 +7379,7 @@
       "pricing": true,
       "range": "5243",
       "reloaddelay": "64",
-      "requires": "tkm_upgrade_twinrocketsupgrade",
+      "requires": "tkm_upgrade_technicaltankrocketaddon",
       "slot": "Armament@missiles",
       "versus_templates": [
        "^Warhead_MissileAP_Light",
@@ -7580,12 +7856,12 @@
     },
     "build_duration": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/vehicles.yaml#Buildable.BuildDuration",
-     "v": "3000"
+     "v": "1800"
     },
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2500"
+     "v": "1500"
     },
     "design": {
      "category": "Vehicles",
@@ -7657,6 +7933,34 @@
         "spread": "110",
         "tag": "Flak_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "spread": "110",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "spread": "110",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "spread": "110",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "spread": "110",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/TKM/yaml/weapons.yaml",
@@ -7666,14 +7970,12 @@
       "reloaddelay": "8",
       "slot": "Armament@AG",
       "versus_templates": [
-       "^Warhead_Flak_Medium",
-       "^Projectile_Flak_Medium",
-       "^Effect_Flak_Medium"
+       "TKMZazaCannonAG"
       ],
       "warheads": [
        "^Warhead_Flak_Medium"
       ],
-      "weapon": "TKMZazaCannonAG",
+      "weapon": "TitanZazaGround",
       "weapon_class_source": "template"
      },
      {

@@ -146,6 +146,9 @@ asianalliance_pelican:
 		MuzzlePalette: ra2effect
 		PauseOnCondition: ammo < 2
 		RequiresCondition: asianalliance_doctrine_asianphalanx && rank-elite
+	ReloadAmmoDelayMultiplier@MissileRack:
+		RequiresCondition: !asianalliance_doctrine_asianphalanx
+		Modifier: 72
 	ReloadAmmoDelayMultiplier@asianalliance_doctrine_asianphalanx:
 		RequiresCondition: asianalliance_doctrine_asianphalanx
 		Modifier: 50
@@ -366,7 +369,7 @@ asianalliance_kami_chemical:
 		LocalOffset: 427,-171,-213, 427,171,-213
 		PauseOnCondition: ammo < 3
 	AmmoPool:
-		Ammo: 6
+		Ammo: 9
 		AmmoCondition: ammo
 	-DiveOnAttack:
 	-SpawnedExplodes:

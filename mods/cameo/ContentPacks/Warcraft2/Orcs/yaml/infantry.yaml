@@ -122,7 +122,7 @@ wc2_orcs_trollaxethrower:
 		Queue: Infantry, RAInfantry
 		Description: Basic ranged infantry.\nNot as durable as Grunt.\nCan attack air.
 	Armament:
-		Weapon: wc2axeFire
+		Weapon: TrollFieldAxe
 		FireDelay: 7
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -178,7 +178,7 @@ wc2_orcs_trollheadhunter:
 	Tooltip:
 		Name: Troll Headhunter
 	Valued:
-		Cost: 1000
+		Cost: 800
 	Power:
 		Amount: -50
 	Health:
@@ -193,7 +193,7 @@ wc2_orcs_trollheadhunter:
 		Queue: Infantry, RAInfantry
 		Description: Basic ranged infantry.\nNot as durable as Grunt.\nCan attack air.
 	Armament:
-		Weapon: wc2axeFirespear
+		Weapon: TrollFieldSpear
 		FireDelay: 7
 		LocalOffset: 0,0,256
 	Armament@GARRISONED:
@@ -330,6 +330,7 @@ wc2_orcs_ogre:
 		TargetTypes: Ground, Vehicle, Monster
 	#Weapons
 	Inherits@attacks_and_spells: ^WC2OgreOgreMageAttacksSpells
+	Inherits@ManaRank: ^WC2OrcsManaRank1
 	Garrisoner:
 		GarrisonType: Infantry
 	ActorStatValues:
@@ -344,6 +345,7 @@ wc2_orcs_deathknight:
 	Inherits@wc2_o_deathknight_haste: ^WC2OrcsDeathKnightHaste
 	Inherits@wc2_o_deathknight_deathanddecay: ^WC2OrcsDeathKnightDeathAndDecay
 	Inherits@wc2_o_deathknight_raisedead: ^WC2OrcsDeathKnightRaiseDead
+	Inherits@ManaRank: ^WC2OrcsManaRank1
 	Tooltip:
 		Name: Death Knight
 	Buildable:
@@ -566,7 +568,7 @@ wc2_orcs_hellscream_elite:
 	Inherits@WC2AxeUpg: ^WC2OrcsUpgradeAxeStrength
 	Inherits@WC2OShieldUpg: ^WC2OrcsUpgradeArmorStrength
 	Tooltip:
-		Name: Chieftan Grom Hellscream
+		Name: Chieftain Grom Hellscream
 	Valued:
 		Cost: 3500
 	Power:

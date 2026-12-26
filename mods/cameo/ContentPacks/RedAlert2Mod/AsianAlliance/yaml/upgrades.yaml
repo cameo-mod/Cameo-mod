@@ -173,3 +173,5 @@ asianalliance_upgrade_asiandiplomacy_proxy_actor:
 		Image: asianalliance_upgrade_asiandiplomacy
 	ProvidesPrerequisite:
 		Prerequisite: asianalliance_upgrade_asiandiplomacy
+	ProvidesPrerequisite@TeamUnitDiscount:
+		Prerequisite: asian_upgrade_diplomacy

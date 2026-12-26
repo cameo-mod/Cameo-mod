@@ -215,7 +215,7 @@ ra1_allies_longbow:
 		Offset: 0,0,427
 		RequiresCondition: parachute
 	AmmoPool:
-		Ammo: 3
+		Ammo: 5
 		AmmoCondition: ammo
 	ReloadAmmoPool:
 		Delay: 32
@@ -223,7 +223,7 @@ ra1_allies_longbow:
 	WithAmmoPipsDecoration:
 		Position: BottomLeft
 		RequiresSelection: True
-		PipCount: 3
+		PipCount: 5
 	GrantConditionOnDamageState@SmokeTrail:
 		Condition: enable-smoke
 	FireWarheadsOnDeath:

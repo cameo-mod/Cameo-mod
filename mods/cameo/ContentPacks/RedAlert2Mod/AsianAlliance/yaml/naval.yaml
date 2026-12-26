@@ -145,7 +145,7 @@ asianalliance_gunb:
 	Inherits@EMP: ^FrontalEMP
 	Inherits@AsianPhalanxUpgrade: ^AsianPhalanxUpgrade
 	Valued:
-		Cost: 1400
+		Cost: 1700
 	Tooltip:
 		Name: Asian Gun Boat
 	UpdatesPlayerStatistics:
@@ -268,6 +268,8 @@ asianalliance_lsub:
 		PlayerPalette: playerra2
 	ActorStatValues:
 		Upgrades: asianalliance_doctrine_asianphalanx
+	ReloadDelayMultiplier@TorpedoCycle:
+		Modifier: 70
 
 asianalliance_quasfrig:
 	Inherits: ^BoatUnit
@@ -279,7 +281,7 @@ asianalliance_quasfrig:
 	Inherits@AsianPhalanxUpgrade: ^AsianPhalanxUpgrade
 	Inherits@CelestialPowerUpgrades: ^CelestialPowerUpgrades
 	Valued:
-		Cost: 2000
+		Cost: 2300
 	Tooltip:
 		Name: Quasar Frigate
 	UpdatesPlayerStatistics:
@@ -401,7 +403,7 @@ asianalliance_tsun:
 		BuildPaletteOrder: 30
 		Prerequisites: ~asianalliance_cgyard, asianalliance_militaryacademy, ~asianalliance_upgrade_tsunami
 		Queue: Naval, RANaval
-		Description: actor_aatsun.description
+		Description: actor_asianalliance_tsun_role.description
 	Selectable:
 		DecorationBounds: 2048, 2048
 	Mobile:

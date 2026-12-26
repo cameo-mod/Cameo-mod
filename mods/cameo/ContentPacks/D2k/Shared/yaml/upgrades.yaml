@@ -9,7 +9,7 @@ upgrade_conyard:
 		BuildLimit: 1
 		BuildDuration: 1500
 		BuildDurationModifier: 100
-		Description: Construction Yard gets 25% more armor. Reduces cost and production time by 10% for all Defenses and upgrades Concrete Slabs.
+		Description: Construction Yards take 25% less damage. Unlocks larger slabs and discounts eligible defenses.
 		IconPalette: d2kunit
 	Valued:
 		Cost: 1250
@@ -27,7 +27,7 @@ upgrade_barracks:
 		BuildLimit: 1
 		BuildDuration: 1500
 		BuildDurationModifier: 100
-		Description: Barracks gets 25% more armor. Reduces cost and production time by 10% for all infantry.
+		Description: Barracks take 25% less damage. Eligible infantry receive a production discount.
 		IconPalette: d2kunit
 	Valued:
 		Cost: 1250

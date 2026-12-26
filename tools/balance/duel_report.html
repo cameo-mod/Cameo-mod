@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cameo · Paired skirmish review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c141b;color:#edf4f8;font:15px/1.55 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1170px,93%);margin:auto;padding:42px 0 72px}h1,h2,p{margin:0 0 10px}h1{font-size:clamp(32px,4.2vw,56px);letter-spacing:-.045em;line-height:1.2}h2{font-size:21px;letter-spacing:-.015em}
+small,.muted,summary{color:#a5b9c7}small{font-size:13px}header,section{margin-bottom:22px}.bar,.controls,.legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.bar{justify-content:space-between}
+.eyebrow,th{letter-spacing:.11em;text-transform:uppercase;font-size:11px;font-weight:700}.eyebrow{color:#85e1bd;margin-bottom:12px}
+select,button{background:#172832;color:inherit;border:1px solid #3b515e;border-radius:7px;font:inherit;padding:7px 11px;cursor:pointer}
+button:hover,select:hover,button.active{border-color:#85e1bd;color:#85e1bd}label{display:flex;gap:9px;align-items:center;color:#c9d8e0}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card,section{padding:20px;background:#121f29;border:1px solid #253846;border-radius:12px}
+.big{font-size:clamp(23px,2.7vw,35px);font-weight:650;letter-spacing:-.035em;margin:4px 0}.a{color:#ffbd72}.b{color:#85e1bd}
+svg{width:100%;display:block;margin:15px 0}svg text{font-size:14px;fill:#9ab0bf}.legend{font-size:14px}i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:currentColor}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:10px 12px;text-align:right;border-bottom:1px solid #283b47}th{color:#a5b9c7}td:first-child,th:first-child{text-align:left}tr:hover{background:#1c303c}
+.meter{width:110px;height:7px;background:#213542;display:inline-block;margin-left:12px;border-radius:4px;overflow:hidden}.meter span{display:block;height:100%;background:#85e1bd}summary{cursor:pointer}details p{margin:10px 0}footer{color:#a5b9c7}
+@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}.card,section{padding:13px}.meter{display:none}svg{min-width:630px}main{padding-top:23px}}
+</style></head><body><main>
+<header><div class="eyebrow">Cameo &nbsp; / &nbsp; Balance review &nbsp; / &nbsp; Paired skirmishes</div>
+<h1 id="title"></h1><p class="muted" id="intro"></p>
+<div class="controls"><label>Map <select id="map"><option value="">All maps</option></select></label>
+<label>Home cell <select id="home"><option value="">Both starts</option></select></label>
+<label>Perspective <select id="side"></select></label><button id="reset">Reset</button></div></header>
+<div class="legend" id="key"></div><p></p><div class="cards" id="cards"></div><p id="decision" class="muted" style="margin:12px 0 24px"></p>
+<section><div class="bar"><h2>When does the gap open?</h2><select id="metric" aria-label="Timeline metric">
+<option value="spent">Spending</option><option value="earned">Earnings</option><option value="army_value">Army value</option><option value="kills_cost">Kill credit</option><option value="deaths_cost">Losses</option></select></div>
+<p class="muted">Median credits at the same simulation tick. Each point keeps only pairs still recorded in both runs.</p>
+<div class="scroll"><svg viewBox="0 0 1040 292" id="plot" role="img" aria-label="Median credit timelines"></svg></div>
+<div class="legend"><span>Solid line · selected faction</span><span>Dashed line · opponent</span></div>
+<div class="controls" style="margin-top:14px"><label for="tick">Inspect tick</label><input id="tick" type="range" min="0" value="5" style="width:40%;accent-color:#85e1bd"><span id="probe"></span></div></section>
+<section><div class="bar"><h2>Unit exchanges</h2><select id="version" aria-label="Series for unit table"></select></div>
+<p class="muted">Aggregate credit for kills across selected games. Expand a unit for its victims. Created includes starting and free units.</p>
+<div class="scroll"><table><thead><tr><th>Unit</th><th>Created</th><th>Lost</th><th>Value lost</th><th>Kill credit</th><th>Credit / loss</th></tr></thead><tbody id="units"></tbody></table></div></section>
+<section><h2>Matched results</h2><p class="muted">One row per seed and home cell. Duration is measured in simulation ticks.</p><div class="scroll"><table><thead><tr><th>Map</th><th>Seed</th><th>Home</th><th class="a">A result</th><th class="b">B result</th><th>A ticks</th><th>B ticks</th><th>A spent</th><th>B spent</th></tr></thead><tbody id="matches"></tbody></table></div></section>
+<footer><details><summary>How to read this comparison</summary><p>The provisional 40–60% win band applies to a complete series with at least 15 distinct seeds and both starts. It is a screening rule. Small samples, bot decisions and map choice limit what it can establish about human games. A match with two losses is unresolved.</p><p>Kill credit goes to the unit that finished a target. It omits supporting damage and does not isolate cost efficiency. Income may include bot assistance. Aggregate exchanges can change with game duration.</p><p id="source"></p></details></footer>
+<script type="application/json" id="data">__SERIES__</script>
+<script>
+"use strict";
+const D=JSON.parse(document.querySelector("#data").textContent), $=id=>document.getElementById(id);
+const fmt=n=>n==null?"—":Math.round(n).toLocaleString("en-US"), esc=x=>String(x).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+const pretty=s=>s.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase()).replace(/\b(Gdi|Td|Nod)\b/g,x=>x==="Nod"?x:x.toUpperCase());
+const median=xs=>{if(!xs.length)return null;xs.sort((a,b)=>a-b);return(xs[(xs.length-1)>>1]+xs[xs.length>>1])/2};
+const options=(id,items)=>items.forEach((v,i)=>$(id).add(new Option(v,String(i))));
+$("title").textContent=D.factions.map(pretty).join(" vs ");
+$("intro").textContent=pretty(D.bot)+" bots · "+D.games.length+" games per version · paired seeds and swapped starts";
+options("side",D.factions.map(pretty));options("version",D.labels);$("version").value="1";
+$("key").innerHTML=D.labels.map((name,i)=>'<span class="'+(i?"b":"a")+'"><i></i>'+("AB"[i])+" · "+esc(name)+"</span>").join("");
+$("source").textContent="Cameo "+D.revision.slice(0,12)+" · YAML fingerprints "+D.hashes.join(" / ")+". Verify executable versions separately.";
+for(const m of new Set(D.games.map(p=>p[0].map)))$("map").add(new Option(m,m));
+const outcome=(run,s)=>run.sides.every(p=>p.outcome==="lost")?"unresolved":run.sides[s].outcome;
+function homes(){
+ $("home").length=1;
+ for(const h of new Set(D.games.filter(p=>!$("map").value||p[0].map===$("map").value).map(p=>p[0].sides[+$("side").value].home)))$("home").add(new Option(h,h));
+}
+function render(){
+ const s=+$("side").value, games=D.games.filter(([r])=>(!$("map").value||r.map===$("map").value)&&(!$("home").value||r.sides[s].home===$("home").value));
+ const vals=fn=>[0,1].map(i=>fn(games.map(p=>p[i]))), wins=vals(rs=>rs.filter(r=>outcome(r,s)==="won").length);
+ const card=(title,arr,note)=>'<div class="card"><small>'+title+'</small><div class="big"><span class="a">'+arr[0]+'</span> <span class="b">'+arr[1]+'</span></div><small>'+note+'</small></div>';
+ const ratio=(k,l)=>vals(rs=>{const total=f=>rs.reduce((x,r)=>x+r.sides[s][f],0);return total(l)?(total(k)/total(l)).toFixed(2)+"×":"—"});
+ $("cards").innerHTML=card("Wins",wins.map(n=>n+"/"+games.length),"Selected games")+card("Win rate",wins.map(n=>Math.round(n*100/games.length)+"%"),"All selected outcomes")+card("Median duration",vals(rs=>fmt(median(rs.map(r=>r.ticks)))),"Simulation ticks")+card("Kill credit / loss",ratio("killed","lost"),"Total credit ratio");
+ const unresolved=vals(rs=>rs.filter(r=>outcome(r,s)==="unresolved").length);
+ $("decision").textContent=($("home").value||games.length<30||unresolved.some(Boolean))?"Insufficient paired evidence for the 40–60% screen. Unresolved games · A "+unresolved[0]+" / B "+unresolved[1]:wins.map((n,i)=>"AB"[i]+" falls "+(n/games.length>=.4&&n/games.length<=.6?"inside":"outside")+" the proposed 40–60% band.").join(" ");
+ const metric=$("metric").value, times=[...new Set(games.flatMap(p=>p[0].sides[s].points.map(x=>x.tick)))].sort((a,b)=>a-b);
+ const pts=times.map(t=>{
+  const rows=games.map(p=>p.flatMap(r=>[s,1-s].map(j=>r.sides[j].points.find(q=>q.tick===t)?.[metric]))).filter(row=>row.every(Number.isFinite));
+  return {t,n:rows.length,v:[0,1,2,3].map(i=>median(rows.map(r=>r[i])))};
+ }).filter(x=>x.n);
+ const high=Math.max(1,...pts.flatMap(p=>p.v)),maxT=pts.at(-1)?.t||1,X=t=>80+920*t/maxT,Y=v=>246-220*v/high;
+ let svg="";
+ for(let i=0;i<=4;i++){const v=i*high/4,y=Y(v);svg+='<path d="M80 '+y+'H1000" stroke="#2c404e"/><text x="70" y="'+(y+5)+'" text-anchor="end">'+fmt(v)+'</text><text x="'+X(i*maxT/4)+'" y="275" text-anchor="middle">'+fmt(i*maxT/4)+'</text>'}
+ for(const i of [1,3,0,2])svg+='<polyline points="'+pts.map(p=>X(p.t)+","+Y(p.v[i])).join(" ")+'" stroke="'+(i<2?"#ffbd72":"#85e1bd")+'" stroke-width="'+(i%2?2:3.5)+'" stroke-dasharray="'+(i%2?"6 6":"none")+'" fill="none"/>';
+ $("plot").innerHTML=svg+'<path id="cursor" stroke="#c1d1d9" stroke-dasharray="3 3"/>';
+ const slider=$("tick");slider.max=Math.max(0,pts.length-1);
+ slider.oninput=()=>{const p=pts[+slider.value];if(!p){$("probe").textContent="No common timeline";return}
+ $("cursor").setAttribute("d","M"+X(p.t)+" 20V246");
+ $("probe").textContent=fmt(p.t)+" · "+p.n+" pairs · A "+fmt(p.v[0])+" vs "+fmt(p.v[1])+" · B "+fmt(p.v[2])+" vs "+fmt(p.v[3])};slider.oninput();
+ const units=new Map();
+ for(const pair of games)for(const u of pair[+$("version").value].sides[s].arsenal){
+  if(!units.has(u.type))units.set(u.type,{name:u.type,created:0,lost:0,lost_value:0,killed_value:0,victims:new Map()});
+  const v=units.get(u.type);for(const k of ["created","lost","lost_value","killed_value"])v[k]+=u[k];
+  for(const [name,value] of Object.entries(u.killed_by_victim||{}))v.victims.set(name,(v.victims.get(name)||0)+value);
+ }
+ const ordered=[...units.values()].sort((a,b)=>b.killed_value-a.killed_value);
+ $("units").innerHTML=ordered.map(u=>{
+  const victims=[...u.victims].sort((a,b)=>b[1]-a[1]).map(([name,v])=>esc(pretty(name))+" · "+fmt(v)).join("<br>");
+  const name=esc(pretty(u.name)),bar=Math.round(u.killed_value*100/Math.max(1,ordered[0].killed_value));
+  return "<tr><td>"+(victims?"<details><summary>"+name+"</summary><small>"+victims+"</small></details>":name)+"</td><td>"+fmt(u.created)+"</td><td>"+fmt(u.lost)+"</td><td>"+fmt(u.lost_value)+"</td><td>"+fmt(u.killed_value)+'<span class="meter"><span style="width:'+bar+'%"></span></span></td><td>'+(u.lost_value?(u.killed_value/u.lost_value).toFixed(2)+"×":"—")+"</td></tr>";
+ }).join("");
+ $("matches").innerHTML=games.map(([a,b])=>"<tr>"+[a.map,a.seed,a.sides[s].home,outcome(a,s),outcome(b,s),fmt(a.ticks),fmt(b.ticks),fmt(a.sides[s].spent),fmt(b.sides[s].spent)].map(v=>"<td>"+esc(v)+"</td>").join("")+"</tr>").join("");
+}
+for(const id of ["map","side","home","metric","version"])$(id).onchange=()=>{if(id==="map"||id==="side")homes();render()};
+$("reset").onclick=()=>{$("side").value="0";$("map").value="";$("metric").value="spent";$("version").value="1";$("tick").value="5";homes();render()};
+homes();render();
+</script></body></html>

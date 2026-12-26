@@ -117,10 +117,10 @@ wc2_orcs_orcwatchtower:
 		Condition: throwaxe_upg2
 		Prerequisites: wc2_orcs_upgrade_throwingaxestrengthii
 	FirepowerMultiplier@TAxeUpg:
-		Modifier: 125
-		RequiresCondition: throwaxe_upg && guard
+		Modifier: 115
+		RequiresCondition: throwaxe_upg && guard && !throwaxe_upg2
 	FirepowerMultiplier@TAxeUpg2:
-		Modifier: 125
+		Modifier: 135
 		RequiresCondition: throwaxe_upg2 && guard
 	GrantConditionOnPrerequisite@OCannonUpg:
 		Condition: ocannon_upg
@@ -129,13 +129,15 @@ wc2_orcs_orcwatchtower:
 		Condition: ocannon_upg2
 		Prerequisites: wc2_orcs_upgrade_cannondamageii
 	FirepowerMultiplier@OCannonUpg:
-		Modifier: 125
-		RequiresCondition: ocannon_upg && cannon
+		Modifier: 115
+		RequiresCondition: ocannon_upg && cannon && !ocannon_upg2
 	FirepowerMultiplier@OCannonUpg2:
-		Modifier: 125
+		Modifier: 135
 		RequiresCondition: ocannon_upg2 && cannon
 	ActorStatValues:
 		Upgrades: wc2_orcs_upgrade_throwingaxestrength, wc2_orcs_upgrade_throwingaxestrengthii, wc2_orcs_upgrade_cannondamage, wc2_orcs_upgrade_cannondamageii, wc2_orcs_upgrade_armorstrength, wc2_orcs_upgrade_armorstrengthii
+	GrantConditionOnAttack@unshroud:
+		ArmamentNames: primary, secondary, deployed, garrisoned, cannon
 
 wc2_orcs_guardtower:
 	Inherits: wc2_orcs_orcwatchtower

@@ -427,6 +427,8 @@ steel_cougar:
 		VoiceSet: SteelCloneVoice
 	ActorStatValues:
 		Upgrades: steelconsortium_upgrade_pulseweapons, steelconsortium_upgrade_naniteinfusion, steelconsortium_upgrade_ferrocretecurtain, steelconsortium_upgrade_shieldresistance
+	AttackFrontal:
+		PauseOnCondition: disabled || blinded
 
 steel_hummer:
 	Inherits: ^Tank
@@ -876,7 +878,7 @@ steelconsortium_quantumtank:
 	BotRoles:
 		Roles: guerrilla
 	Valued:
-		Cost: 1600
+		Cost: 1300
 	Tooltip:
 		Name: Quantum Tank
 	Buildable:
@@ -977,12 +979,12 @@ steelconsortium_manta:
 	ChangesHealth@SelfHealing:
 		Step: 22
 	Armament@AG1:
-		Weapon: SteelMantaAG
+		Weapon: SteelMantaPatrol
 		LocalOffset: 300,100,0
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect
 	Armament@AG2:
-		Weapon: SteelMantaAG
+		Weapon: SteelMantaPatrol
 		LocalOffset: 300,-100,0
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect
@@ -1072,16 +1074,16 @@ steelconsortium_barracuda:
 		Speed: 80
 		TurnSpeed: 16
 	Health:
-		HP: 40000
+		HP: 65000
 	Repairable:
-		HpPerStep: 2000
+		HpPerStep: 3250
 	ChangesHealth@SelfHealing:
-		Step: 16
+		Step: 26
 	Turreted:
 		TurnSpeed: 16
 	Armament@AG1:
 		Name: primary
-		Weapon: SteelMantaHunterCannons
+		Weapon: SteelBarracudaEscort
 		Recoil: 63
 		RecoilRecovery: 25
 		LocalOffset: 500,200,-150
@@ -1089,7 +1091,7 @@ steelconsortium_barracuda:
 		MuzzlePalette: ra2effect
 	Armament@AG2:
 		Name: primary
-		Weapon: SteelMantaHunterCannons
+		Weapon: SteelBarracudaEscort
 		Recoil: 63
 		RecoilRecovery: 25
 		LocalOffset: 500,-200,-150
@@ -1209,7 +1211,7 @@ steelconsortium_megalodon:
 		Step: 180
 	Armament@PRIMARY:
 		Weapon: SteelMegaSword
-		RequiresCondition: !rank-elite
+		RequiresCondition: !rank-elite && !steelconsortium_upgrade_quantumweaponpower
 	Armament@ELITE:
 		Weapon: SteelMegaSword_EMP
 		RequiresCondition: !rank-elite && steelconsortium_upgrade_quantumweaponpower

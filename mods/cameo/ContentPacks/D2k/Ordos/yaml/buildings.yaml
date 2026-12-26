@@ -12,6 +12,8 @@ ordos_constructionyard:
 
 ordos_windtrap:
 	Inherits: ^WindTrap
+	# Duration defaults to the discounted price. Apply this upgrade only once.
+	-ProductionTimeMultiplier@d2k_wind_trap_upgrade:
 	Buildable:
 		Factions: ordos
 		Prerequisites: ~ordos_constructionyard
@@ -267,6 +269,9 @@ ordos_barracks:
 
 # Generic spice refinery template. Common traits here; each faction actor below sets
 # its build prerequisite, its ixian_spiceharvester/delivery actors, and its sprite image.
+	DamageMultiplier@upgrade_barracks:
+		RequiresCondition: stardecoration
+		Modifier: 75
 
 ordos_refineryordos:
 	Inherits: ^D2KRefinery
@@ -318,6 +323,9 @@ ordos_lightfactory:
 		IconPalette: player
 	ProvidesPrerequisite@vehicle_production:
 		Prerequisite: ordos_light_vehicle_production
+	DamageMultiplier@PaidLightArmor:
+		RequiresCondition: ordos_upgrade_lightfactory
+		Modifier: 75
 
 ordos_heavyfactory:
 	Inherits: ^HeavyFactory
@@ -475,6 +483,16 @@ ordos_ixresearchcenter:
 
 # Generic high tech (aircraft) factory. Common traits here; each faction actor sets
 # its build prerequisite and sprite image.
+	ProvidesPrerequisite@ConventionalTech:
+		Prerequisite: ordos_palace
+		RequiresPrerequisites: global-swlimit, !techlevel.superweapons
+		RequiresCondition: !(powerdown || infiltrated)
+	GrantConditionOnPrerequisite@PromotedTransport:
+		Prerequisites: ordos_promotion_laboratorycrawler
+		Condition: transport-promoted
+	ProvidesPrerequisite@PromotedTransport:
+		Prerequisite: ordos_promotion_laboratorycrawler_available
+		RequiresCondition: transport-promoted && !(powerdown || infiltrated)
 
 ordos_starport:
 	Inherits: ^Starport

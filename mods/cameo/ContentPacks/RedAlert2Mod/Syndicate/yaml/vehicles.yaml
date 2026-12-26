@@ -20,6 +20,8 @@ latinsyndicate_mortarbike:
 		Name: Mortar Bike
 	Valued:
 		Cost: 500
+	Armor:
+		Type: Scout
 	Health:
 		HP: 28000
 	Repairable:
@@ -206,37 +208,37 @@ latinsyndicate_raiderbuggy:
 	Turreted:
 		TurnSpeed: 23
 	Armament:
-		Weapon: LatinBuggyMG
+		Weapon: PatrolLatinBuggyMG
 		LocalOffset: 500,0,300
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect
 		RequiresCondition: !rank-elite && !latinsyndicate_upgrade_yuristolentechchainguns
 	Armament@Elite:
-		Weapon: LatinBuggyMG_elite
+		Weapon: PatrolLatinBuggyMG_elite
 		LocalOffset: 500,0,300
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect
 		RequiresCondition: rank-elite && !latinsyndicate_upgrade_yuristolentechchainguns
 	Armament@Gatling:
-		Weapon: LatinBuggyChaingun
+		Weapon: PatrolLatinBuggyChaingun
 		LocalOffset: 500,0,300
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect
 		RequiresCondition: !rank-elite && latinsyndicate_upgrade_yuristolentechchainguns
 	Armament@GatlingElite:
-		Weapon: LatinBuggyChaingun_elite
+		Weapon: PatrolLatinBuggyChaingun_elite
 		LocalOffset: 500,0,300
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect
 		RequiresCondition: rank-elite && latinsyndicate_upgrade_yuristolentechchainguns
 	Armament@Rocket:
-		Weapon: LatinBuggyRocket
+		Weapon: PatrolLatinBuggyRocket
 		LocalOffset: 500,-100,300, 500,100,300
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect
 		RequiresCondition: !rank-elite
 	Armament@RocketElite:
-		Weapon: LatinBuggyRocket_elite
+		Weapon: PatrolLatinBuggyRocket_elite
 		LocalOffset: 500,100,300, 500,-100,300
 		MuzzleSequence: muzzle
 		MuzzlePalette: ra2effect
@@ -279,16 +281,16 @@ latinsyndicate_tortugatank:
 		BuildPaletteOrder: 20
 		Prerequisites: ~latinsyndicate_syndicatefactory, latinsyndicate_recyclingcenter
 		Queue: Vehicle, RAVehicle
-		Description: actor_latin_buggy.description
+		Description: Slow, heavily armored assault tank.\nScreens lighter units with machine-gun fire.\nCan mount gatling guns with stolen technology.
 	Mobile:
 		Speed: 45
 		TurnSpeed: 9
 	Health:
-		HP: 875000
+		HP: 750000
 	Repairable:
-		HpPerStep: 43750
+		HpPerStep: 37500
 	ChangesHealth@SelfHealing:
-		Step: 350
+		Step: 300
 	Turreted:
 		TurnSpeed: 9
 	Armament:
@@ -421,6 +423,9 @@ latinsyndicate_rushertank:
 		Prerequisites: latinsyndicate_upgrade_yuristolentechchainguns
 	ActorStatValues:
 		Upgrades: latinsyndicate_upgrade_cashrecovery, latinsyndicate_upgrade_sovietstolentechindustrialmethods, latinsyndicate_upgrade_alliedstolentechextramissilesandmiraging, latinsyndicate_doctrine_cartelrockets, latinsyndicate_upgrade_yuristolentechchainguns
+	ReloadDelayMultiplier@RusherSoloCannon:
+		RequiresCondition: !latinsyndicate_doctrine_cartelrockets && !rank-elite
+		Modifier: 80
 
 latinsyndicate_smokertank:
 	Inherits: ^Tank
@@ -971,7 +976,7 @@ latinsyndicate_missiletruck:
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 80
-		Prerequisites: ~latinsyndicate_syndicatefactory, latinsyndicate_latinempradar, ~!latinsyndicate_promotion_burritos
+		Prerequisites: ~latinsyndicate_syndicatefactory, latinsyndicate_latinempradar, ~!latinsyndicate_burritos_active
 		Description: actor_mssm.description
 	Valued:
 		Cost: 1000
@@ -1102,6 +1107,12 @@ latinsyndicate_lars:
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	AutoTarget:
+		DynamicWeaponPriority: false
+	AutoTargetPriority@AIR:
+		ValidTargets: Air
+		InvalidTargets: NoAutoTarget
+		Priority: 80
 	Inherits@vo: ^AttackFrontalVoice
 	Inherits@EMP: ^FrontalEMP
 	Inherits@gat: ^GatlingSpinUpUnitBehavior

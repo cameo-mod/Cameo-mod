@@ -53,8 +53,9 @@ actor_nax_kubel =
       Can attack air.
 
 actor_nax_litt =
-   .description = Commando armed with a gun that creates black holes.
-      Black holes damage nearby enemies and can be targeted
+   .description = Flying infantry with a burst-fire cannon.
+      Attacks ground and naval targets. Detects cloaked units.
+      Vulnerable to anti-air fire.
 
 actor_nax_merc =
    .description = Sniper Infantry with long range.
@@ -135,3 +136,11 @@ faction_ra2_naxis =
       - Strong early-game defense, weak mid-game transition
       - Industrial aesthetic with clanking heavy machinery
       - Satirical WWII-era parody faction
+
+
+actor_naxis_promotion_partisans =
+   .description = Opens the Shrek promotion.
+
+actor_naxis_promotion_shrek =
+   .description = Opens the Horten Bomber Strike promotion.
+      Panzerschreck infantry require the Naxis Academy.

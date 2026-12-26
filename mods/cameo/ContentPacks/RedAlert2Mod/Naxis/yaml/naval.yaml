@@ -49,6 +49,8 @@ naxis_tuboat:
 		VoiceSet: NaxiTankVoice
 	RenderSprites:
 		PlayerPalette: playerra2
+	ReloadDelayMultiplier@TorpedoCycle:
+		Modifier: 85
 
 naxis_muboat:
 	Inherits: ^BoatUnit
@@ -60,6 +62,10 @@ naxis_muboat:
 	Inherits@EMP: ^FrontalEMP
 	Inherits@sub: ^Submarine
 	Inherits@Wunderwaffe: ^Wunderwaffe
+	DetectCloaked:
+		DetectionTypes: Underwater
+		Range: 3c0
+	RenderDetectionCircle:
 	Valued:
 		Cost: 2400
 	Tooltip:

@@ -641,11 +641,11 @@ TSHellfireTwin:
 TSCABALEnlightedLaser:
 	Inherits@collapsewh: ^Warhead_Laser_Heavy
 	-TargetActorCenter:
-	Range: 10088
-	ReloadDelay: 120
 	Inherits@LASER: ^LaserWeapon
 	Inherits@EFFECT: ^TSLaserEffect
 	Inherits@fx: ^ts_cabal_set13
+	Range: 6656
+	ReloadDelay: 65
 	ValidTargets: Ground, Water
 	Report: obelmod1.aud
 	Projectile:
@@ -1966,7 +1966,7 @@ CabalArtilleryWalkerShell:
 	Inherits@collapsewh: ^Warhead_CannonHE_Heavy
 	Inherits@fx: ^ts_cabal_cabalartillerywalkershell
 	Report: tnkfire2.aud
-	ReloadDelay: 64
+	ReloadDelay: 90
 	Range: 11580
 	MinRange: 2315
 	TargetActorCenter: true
@@ -2156,7 +2156,7 @@ CabalArtilleryWalkerShellUpgraded:
 	Inherits@8: ^RailgunWeapon
 	Inherits@fx: ^ts_cabal_cabalartillerywalkershellupgraded
 	Report: tnkfire2.aud
-	ReloadDelay: 64
+	ReloadDelay: 90
 	Range: 11580
 	MinRange: 2315
 	TargetActorCenter: true
@@ -2436,7 +2436,7 @@ CabalArtilleryWalkerShellUpgraded:
 		PercentageScale: 0
 
 	InvalidTargets: wall
-	ValidTargets: Ground, Water, Air
+	ValidTargets: Ground, Water
 	Warhead@Concrete:
 		Damage: 100
 	Warhead@ShieldHit:
@@ -3020,6 +3020,10 @@ CabalLegionGun:
 	Warhead@Laser_Heavy_Flat:
 		ValidTargets: Ground, Water, Air
 		Damage: 120000
+		Versus:
+			Helicopter: 40
+			Fighter: 25
+			Bomber: 32
 		PercentageScale: 10000
 		PhysicalStateScale: 38
 ^CabalManticoreMissiles:
@@ -4989,6 +4993,7 @@ CabalOverkillGunshipLaser:
 	Inherits@proj: ^Projectile_Laser_Heavy
 	Inherits@fx: ^ts_cabal_set9
 	Report: obelray1.aud
+	ValidTargets: Ground, Water
 	ReloadDelay: 40
 	Range: 6000
 	Projectile: LaserZap
@@ -5051,3 +5056,895 @@ CabalOverkillDroneLaser:
 		ValidTargets: Ground, Water, Air
 		Damage: 8000
 		PercentageScale: 9988
+
+
+CabalMantisPulse:
+	Warhead@Laser_Heavy_Flat: AreaDamage
+		ValidRelationships: Ally, Neutral, Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Air, Water, Structure
+		Spread: 64
+		Damage: 12000
+		Falloff: 100, 0
+		Versus:
+			HAZMAT: 56
+			COMPOSITE: 71
+			BLAST: 95
+			REFLECTOR: 59
+			ARMOR: 70
+			Shield: 294
+			Superheavy: 162
+			Spaceship: 144
+			Concrete: 141
+			Plate: 134
+			Heavy: 124
+			Helicopter: 114
+			Steel: 103
+			Medium: 100
+			Flak: 97
+			Bomber: 88
+			Light: 80
+			Wood: 75
+			None: 70
+			Fighter: 68
+			Scout: 55
+			Heroic: 45
+			CyborgLight: 75
+			CyborgMedium: 98
+			CyborgHeavy: 129
+			CyborgHeroic: 85
+			AntiAirInfantry: 82
+			AntiAirVehicle: 89
+			AntiAirBuilding: 121
+			ShipLight: 77
+			ShipMedium: 119
+			ShipHeavy: 113
+			ShipSuperheavy: 129
+			AntiAirShip: 96
+			FlyingInfantry: 85
+			SubmarineLight: 121
+			SubmarineHeavy: 135
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PhysicalStateName: Temperature
+		PhysicalStateScale: 38
+		PercentageScale: 9992
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 35
+			Superheavy: 25
+			Heroic: 24
+			Spaceship: 23
+			Concrete: 22
+			Heavy: 21
+			Plate: 20
+			Helicopter: 19
+			Steel: 18
+			Medium: 17
+			Flak: 16
+			Bomber: 15
+			Wood: 14
+			Light: 13
+			None: 12
+			Fighter: 11
+			Scout: 10
+			CyborgLight: 12
+			CyborgMedium: 16
+			CyborgHeavy: 20
+			CyborgHeroic: 24
+			AntiAirInfantry: 14
+			AntiAirVehicle: 15
+			AntiAirBuilding: 20
+			ShipLight: 13
+			ShipMedium: 19
+			ShipHeavy: 19
+			ShipSuperheavy: 21
+			AntiAirShip: 16
+			FlyingInfantry: 14
+			SubmarineLight: 20
+			SubmarineHeavy: 22
+	Warhead@OtherGroundOriginal: AreaDamage
+		ValidRelationships: Ally, Neutral, Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Ground
+		Spread: 64
+		Damage: 12000
+		Falloff: 100, 0
+		Versus:
+			HAZMAT: 56
+			COMPOSITE: 71
+			BLAST: 95
+			REFLECTOR: 59
+			ARMOR: 70
+			Shield: 294
+			Superheavy: 162
+			Spaceship: 144
+			Concrete: 141
+			Plate: 134
+			Heavy: 124
+			Helicopter: 114
+			Steel: 103
+			Medium: 100
+			Flak: 97
+			Bomber: 88
+			Light: 80
+			Wood: 75
+			None: 70
+			Fighter: 68
+			Scout: 55
+			Heroic: 45
+			CyborgLight: 75
+			CyborgMedium: 98
+			CyborgHeavy: 129
+			CyborgHeroic: 85
+			AntiAirInfantry: 82
+			AntiAirVehicle: 89
+			AntiAirBuilding: 121
+			ShipLight: 77
+			ShipMedium: 119
+			ShipHeavy: 113
+			ShipSuperheavy: 129
+			AntiAirShip: 96
+			FlyingInfantry: 85
+			SubmarineLight: 121
+			SubmarineHeavy: 135
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PhysicalStateName: Temperature
+		PhysicalStateScale: 38
+		PercentageScale: 9992
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 35
+			Superheavy: 25
+			Heroic: 24
+			Spaceship: 23
+			Concrete: 22
+			Heavy: 21
+			Plate: 20
+			Helicopter: 19
+			Steel: 18
+			Medium: 17
+			Flak: 16
+			Bomber: 15
+			Wood: 14
+			Light: 13
+			None: 12
+			Fighter: 11
+			Scout: 10
+			CyborgLight: 12
+			CyborgMedium: 16
+			CyborgHeavy: 20
+			CyborgHeroic: 24
+			AntiAirInfantry: 14
+			AntiAirVehicle: 15
+			AntiAirBuilding: 20
+			ShipLight: 13
+			ShipMedium: 19
+			ShipHeavy: 19
+			ShipSuperheavy: 21
+			AntiAirShip: 16
+			FlyingInfantry: 14
+			SubmarineLight: 20
+			SubmarineHeavy: 22
+		InvalidTargets: Air, Water, Structure, Vehicle, Infantry
+	Warhead@FriendlyOriginal: AreaDamage
+		ValidRelationships: Ally, Neutral
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Vehicle, Infantry
+		Spread: 64
+		Damage: 12000
+		Falloff: 100, 0
+		Versus:
+			HAZMAT: 56
+			COMPOSITE: 71
+			BLAST: 95
+			REFLECTOR: 59
+			ARMOR: 70
+			Shield: 294
+			Superheavy: 162
+			Spaceship: 144
+			Concrete: 141
+			Plate: 134
+			Heavy: 124
+			Helicopter: 114
+			Steel: 103
+			Medium: 100
+			Flak: 97
+			Bomber: 88
+			Light: 80
+			Wood: 75
+			None: 70
+			Fighter: 68
+			Scout: 55
+			Heroic: 45
+			CyborgLight: 75
+			CyborgMedium: 98
+			CyborgHeavy: 129
+			CyborgHeroic: 85
+			AntiAirInfantry: 82
+			AntiAirVehicle: 89
+			AntiAirBuilding: 121
+			ShipLight: 77
+			ShipMedium: 119
+			ShipHeavy: 113
+			ShipSuperheavy: 129
+			AntiAirShip: 96
+			FlyingInfantry: 85
+			SubmarineLight: 121
+			SubmarineHeavy: 135
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PhysicalStateName: Temperature
+		PhysicalStateScale: 38
+		PercentageScale: 9992
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 35
+			Superheavy: 25
+			Heroic: 24
+			Spaceship: 23
+			Concrete: 22
+			Heavy: 21
+			Plate: 20
+			Helicopter: 19
+			Steel: 18
+			Medium: 17
+			Flak: 16
+			Bomber: 15
+			Wood: 14
+			Light: 13
+			None: 12
+			Fighter: 11
+			Scout: 10
+			CyborgLight: 12
+			CyborgMedium: 16
+			CyborgHeavy: 20
+			CyborgHeroic: 24
+			AntiAirInfantry: 14
+			AntiAirVehicle: 15
+			AntiAirBuilding: 20
+			ShipLight: 13
+			ShipMedium: 19
+			ShipHeavy: 19
+			ShipSuperheavy: 21
+			AntiAirShip: 16
+			FlyingInfantry: 14
+			SubmarineLight: 20
+			SubmarineHeavy: 22
+		InvalidTargets: Air, Water, Structure
+	Warhead@EnemyTrial: AreaDamage
+		ValidRelationships: Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Vehicle, Infantry
+		Spread: 64
+		Damage: 12000
+		Falloff: 100, 0
+		Versus:
+			HAZMAT: 56
+			COMPOSITE: 71
+			BLAST: 95
+			REFLECTOR: 59
+			ARMOR: 70
+			Shield: 294
+			Superheavy: 162
+			Spaceship: 144
+			Concrete: 141
+			Plate: 280
+			Heavy: 55
+			Helicopter: 114
+			Steel: 103
+			Medium: 100
+			Flak: 280
+			Bomber: 88
+			Light: 80
+			Wood: 75
+			None: 150
+			Fighter: 68
+			Scout: 275
+			Heroic: 45
+			CyborgLight: 75
+			CyborgMedium: 98
+			CyborgHeavy: 129
+			CyborgHeroic: 85
+			AntiAirInfantry: 82
+			AntiAirVehicle: 89
+			AntiAirBuilding: 121
+			ShipLight: 77
+			ShipMedium: 119
+			ShipHeavy: 113
+			ShipSuperheavy: 129
+			AntiAirShip: 96
+			FlyingInfantry: 85
+			SubmarineLight: 121
+			SubmarineHeavy: 135
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PhysicalStateName: Temperature
+		PhysicalStateScale: 38
+		PercentageScale: 9992
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 35
+			Superheavy: 25
+			Heroic: 24
+			Spaceship: 23
+			Concrete: 22
+			Heavy: 21
+			Plate: 20
+			Helicopter: 19
+			Steel: 18
+			Medium: 17
+			Flak: 16
+			Bomber: 15
+			Wood: 14
+			Light: 13
+			None: 12
+			Fighter: 11
+			Scout: 10
+			CyborgLight: 12
+			CyborgMedium: 16
+			CyborgHeavy: 20
+			CyborgHeroic: 24
+			AntiAirInfantry: 14
+			AntiAirVehicle: 15
+			AntiAirBuilding: 20
+			ShipLight: 13
+			ShipMedium: 19
+			ShipHeavy: 19
+			ShipSuperheavy: 21
+			AntiAirShip: 16
+			FlyingInfantry: 14
+			SubmarineLight: 20
+			SubmarineHeavy: 22
+		InvalidTargets: Air, Water, Structure
+	ValidTargets: Ground, Water, Air
+	ReloadDelay: 40
+	Range: 7082
+	TargetActorCenter: true
+	Warhead@Laser_Heavy_ExtraDamage: SpreadDamage
+		ValidTargets: Ground, Water, Air
+		Spread: 200
+		Damage: 1000
+		Falloff: 100, 75, 50, 25
+		Versus:
+			HAZMAT: 56
+			COMPOSITE: 70
+			BLAST: 96
+			REFLECTOR: 59
+			ARMOR: 70
+			Shield: 9
+			Scout: 36
+			None: 33
+			CyborgLight: 31
+			Light: 30
+			AntiAirInfantry: 30
+			Flak: 27
+			AntiAirVehicle: 27
+			CyborgMedium: 25
+			Medium: 24
+			Plate: 21
+			FlyingInfantry: 21
+			CyborgHeavy: 19
+			Heavy: 18
+			ShipLight: 16
+			SubmarineLight: 16
+			Heroic: 15
+			ShipMedium: 15
+			AntiAirShip: 15
+			CyborgHeroic: 13
+			ShipHeavy: 13
+			Superheavy: 12
+			SubmarineHeavy: 12
+			ShipSuperheavy: 10
+			Wood: 9
+			Steel: 9
+			Concrete: 9
+			Fighter: 9
+			Bomber: 9
+			Helicopter: 9
+			Spaceship: 9
+			AntiAirBuilding: 9
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	Projectile: LaserZap
+		Image: 50CAL
+		Inaccuracy: 67
+		FakeBulletNumber: 2
+		FakeBulletSpawnInterval: 2
+		FakeBulletSpeed: 2000
+		FakeBulletInaccuracy: 48
+		ContrailZOffset: 4000
+		ContrailStartColor: 888888
+		ContrailStartColorAlpha: 136
+		ContrailEndColor: 444444
+		ContrailEndColorAlpha: 0
+		ContrailStartWidth: 30
+		ContrailEndWidth: 60
+		ContrailLength: 6
+		Width: 70
+		ZOffset: 2047
+		Color: 9922CCDD
+		SecondaryBeam: true
+		SecondaryBeamWidth: 30
+		SecondaryBeamZOffset: 2047
+		SecondaryBeamColor: 222244CC
+	Warhead@EffectWater: CreateEffect
+		Explosions: water_piff
+		ValidTargets: Water, Underwater
+		InvalidTargets: Ship, Structure, Bridge
+	Warhead@ShieldHit: GrantExternalCondition
+		Condition: shieldhit
+		Duration: 3
+		Range: 1250
+		ValidTargets: Shielded
+	Warhead@ShieldHitEffect: CreateEffect
+		ImpactSounds: shielded_bullet_hit1.wav, shielded_bullet_hit2.wav, shielded_bullet_hit3.wav, shielded_bullet_hit4.wav
+		ValidTargets: Shielded
+	Warhead@Effect: CreateEffect
+		Explosions: cabal_laserimpact_s
+		ImpactSounds: drtelectro.wav
+		ValidTargets: Ground, Ship
+	Report: lastur1.aud
+
+
+^DevoutAssaultChaingunsEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Damage: 3200
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 99
+		COMPOSITE: 42
+		BLAST: 68
+		REFLECTOR: 69
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		Flak: 160
+		Plate: 151
+		Scout: 117
+		Light: 108
+		Fighter: 99
+		Wood: 98
+		Bomber: 92
+		Heroic: 89
+		Steel: 85
+		Medium: 84
+		Helicopter: 75
+		Heavy: 67
+		Concrete: 62
+		Spaceship: 57
+		Superheavy: 55
+		CyborgLight: 147
+		CyborgMedium: 116
+		CyborgHeavy: 101
+		CyborgHeroic: 70
+		AntiAirInfantry: 179
+		AntiAirVehicle: 95
+		AntiAirBuilding: 73
+		ShipLight: 103
+		ShipMedium: 72
+		ShipHeavy: 75
+		ShipSuperheavy: 68
+		AntiAirShip: 86
+		FlyingInfantry: 112
+		SubmarineLight: 69
+		SubmarineHeavy: 64
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 9996
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		Fighter: 15
+		Wood: 14
+		Light: 13
+		Bomber: 12
+		Steel: 11
+		Medium: 10
+		Helicopter: 9
+		Concrete: 8
+		Heavy: 7
+		Spaceship: 6
+		Superheavy: 5
+		CyborgLight: 16
+		CyborgMedium: 14
+		CyborgHeavy: 11
+		CyborgHeroic: 9
+		AntiAirInfantry: 19
+		AntiAirVehicle: 11
+		AntiAirBuilding: 9
+		ShipLight: 13
+		ShipMedium: 9
+		ShipHeavy: 9
+		ShipSuperheavy: 7
+		AntiAirShip: 11
+		FlyingInfantry: 14
+		SubmarineLight: 8
+		SubmarineHeavy: 7
+	ValidRelationships: Enemy
+
+DevoutAssaultChainguns:
+	Inherits: TSDevoutChainguns
+	Warhead@Bullet_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^DevoutAssaultChaingunsEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^DevoutAssaultChaingunsEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^DevoutAssaultChaingunsEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^DevoutAssaultChaingunsEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Damage: 20500
+
+
+^CabalSpiderLaserPatrolEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 64
+	Damage: 44000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 56
+		COMPOSITE: 70
+		BLAST: 96
+		REFLECTOR: 59
+		ARMOR: 70
+		Shield: 294
+		Superheavy: 200
+		Spaceship: 172
+		Concrete: 167
+		SubmarineHeavy: 159
+		Plate: 156
+		ShipSuperheavy: 150
+		CyborgHeavy: 149
+		Heavy: 142
+		SubmarineLight: 138
+		AntiAirBuilding: 137
+		ShipMedium: 134
+		Helicopter: 127
+		ShipHeavy: 126
+		Steel: 112
+		Medium: 108
+		CyborgMedium: 106
+		Flak: 104
+		AntiAirShip: 102
+		AntiAirVehicle: 94
+		Bomber: 92
+		CyborgHeroic: 88
+		FlyingInfantry: 87
+		AntiAirInfantry: 84
+		Light: 81
+		ShipLight: 77
+		Wood: 74
+		CyborgLight: 74
+		None: 68
+		Fighter: 66
+		Scout: 50
+		Heroic: 39
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PhysicalStateName: Temperature
+	PhysicalStateScale: 75
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 35
+		Superheavy: 25
+		Heroic: 24
+		CyborgHeroic: 24
+		Spaceship: 23
+		Concrete: 22
+		SubmarineHeavy: 22
+		Heavy: 21
+		ShipSuperheavy: 21
+		Plate: 20
+		CyborgHeavy: 20
+		AntiAirBuilding: 20
+		SubmarineLight: 20
+		Helicopter: 19
+		ShipMedium: 19
+		ShipHeavy: 19
+		Steel: 18
+		Medium: 17
+		Flak: 16
+		CyborgMedium: 16
+		AntiAirShip: 16
+		Bomber: 15
+		AntiAirVehicle: 15
+		Wood: 14
+		FlyingInfantry: 14
+		AntiAirInfantry: 14
+		Light: 13
+		ShipLight: 13
+		None: 12
+		CyborgLight: 12
+		Fighter: 11
+		Scout: 10
+	ValidRelationships: Enemy
+
+CabalSpiderLaserPatrol:
+	Inherits: CabalSpiderLaser
+	Warhead@Laser_Heavy:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^CabalSpiderLaserPatrolEnemyHit
+		ValidTargets: Water, Structure, Air
+		Versus:
+			Helicopter: 62
+	Warhead@MonsterOriginal: AreaDamage
+		Inherits: ^CabalSpiderLaserPatrolEnemyHit
+		ValidTargets: Monster
+		InvalidTargets: Water, Air, Structure
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^CabalSpiderLaserPatrolEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Monster, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^CabalSpiderLaserPatrolEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Monster
+		Versus:
+			Scout: 125
+			Light: 132
+	Warhead@Foot: AreaDamage
+		Inherits: ^CabalSpiderLaserPatrolEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Monster, Vehicle
+		Spread: 352
+		Falloff: 100, 72, 35, 0
+		Versus:
+			None: 160
+			Flak: 154
+			Plate: 116
+
+
+CabalSpiderCnc4LaserPatrol:
+	Inherits: CabalSpiderCnc4Laser
+	Warhead@Laser_Heavy:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^CabalSpiderLaserPatrolEnemyHit
+		ValidTargets: Water, Structure, Air
+		Versus:
+			Helicopter: 62
+	Warhead@MonsterOriginal: AreaDamage
+		Inherits: ^CabalSpiderLaserPatrolEnemyHit
+		ValidTargets: Monster
+		InvalidTargets: Water, Air, Structure
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^CabalSpiderLaserPatrolEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Monster, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^CabalSpiderLaserPatrolEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Monster
+		Versus:
+			Scout: 125
+			Light: 132
+			Medium: 146
+			Heavy: 170
+	Warhead@Foot: AreaDamage
+		Inherits: ^CabalSpiderLaserPatrolEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Monster, Vehicle
+		Spread: 352
+		Falloff: 100, 72, 35, 0
+		Versus:
+			None: 160
+			Flak: 154
+			Plate: 116
+
+
+CabalHackerCharge:
+	Inherits: TSCABALCharge_EMP
+	ValidTargets: MindControl, MindControlStructure
+	InvalidTargets: Infantry, Air, Creep, Aircraft, Paratrooper
+
+CabalEMPOnlyCharge:
+	Inherits: TSCABALCharge_EMP
+	InvalidTargets: MindControl, MindControlStructure
+
+CabalHackerDisable:
+	Inherits: TSCABALDisable_EMP
+	ValidTargets: MindControl, MindControlStructure
+	InvalidTargets: Infantry, Air, Creep, Aircraft, Paratrooper
+
+CabalEMPOnlyDisable:
+	Inherits: TSCABALDisable_EMP
+	InvalidTargets: MindControl, MindControlStructure
+
+
+CabalEliminatorField:
+	Inherits: CabalEliminatorGatling
+	Warhead@Bullet_Medium: AreaDamage
+		Versus:
+			Scout: 156
+			Medium: 31
+			Heavy: 29
+			Superheavy: 26
+		PercentageVersus:
+			Medium: 3
+			Heavy: 3
+			Superheavy: 2
+	Warhead@InfantryBurst: AreaDamage
+		ValidTargets: Infantry
+		InvalidTargets: Vehicle, Water, Air, Structure
+		ValidRelationships: Enemy
+		Spread: 700
+		Falloff: 100, 65, 0
+		Damage: 7500
+		Versus:
+			Flak: 155
+			Plate: 70
+			Heroic: 40
+			Shield: 60
+			CyborgHeavy: 65
+			CyborgHeroic: 40
+		DamageTypes: Prone75Percent, TriggerProne, BulletDeath
+	TargetActorCenter: false
+	Projectile: InstantHitWithFakeBullets
+		Inaccuracy: 0
+
+
+CabalCyborgFieldGun:
+	Inherits: CabalCyborgChaingun
+	Warhead@Bullet_Medium_Flat: AreaDamage
+		Versus:
+			Flak: 230
+
+
+CabalOrbPatrolLaser:
+	Inherits: CabalWaspLaser
+	Warhead@Laser_Heavy: AreaDamage
+		Versus:
+			None: 130
+			Flak: 146
+			Scout: 92
+			Light: 100
+			Medium: 84
+			Heavy: 70
+			Superheavy: 55
+
+
+CabalAssassinPatrolLaser:
+	Inherits: CabalWaspLaserStriker
+	Warhead@Laser_Heavy: AreaDamage
+		Versus:
+			None: 130
+			Flak: 146
+			Scout: 92
+			Light: 100
+			Medium: 84
+			Heavy: 70
+			Superheavy: 55
+
+
+^CabalCyborgSweepingGunEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Damage: 20000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 99
+		COMPOSITE: 42
+		BLAST: 68
+		REFLECTOR: 69
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		Flak: 230
+		Plate: 151
+		Scout: 117
+		Light: 108
+		Fighter: 99
+		Wood: 98
+		Bomber: 92
+		Heroic: 89
+		Steel: 85
+		Medium: 84
+		Helicopter: 75
+		Heavy: 67
+		Concrete: 62
+		Spaceship: 57
+		Superheavy: 55
+		CyborgLight: 147
+		CyborgMedium: 116
+		CyborgHeavy: 101
+		CyborgHeroic: 70
+		AntiAirInfantry: 179
+		AntiAirVehicle: 95
+		AntiAirBuilding: 73
+		ShipLight: 103
+		ShipMedium: 72
+		ShipHeavy: 75
+		ShipSuperheavy: 68
+		AntiAirShip: 86
+		FlyingInfantry: 112
+		SubmarineLight: 69
+		SubmarineHeavy: 64
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 9995
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		Fighter: 15
+		Wood: 14
+		Light: 13
+		Bomber: 12
+		Steel: 11
+		Medium: 10
+		Helicopter: 9
+		Concrete: 8
+		Heavy: 7
+		Spaceship: 6
+		Superheavy: 5
+		CyborgLight: 16
+		CyborgMedium: 14
+		CyborgHeavy: 11
+		CyborgHeroic: 9
+		AntiAirInfantry: 19
+		AntiAirVehicle: 11
+		AntiAirBuilding: 9
+		ShipLight: 13
+		ShipMedium: 9
+		ShipHeavy: 9
+		ShipSuperheavy: 7
+		AntiAirShip: 11
+		FlyingInfantry: 14
+		SubmarineLight: 8
+		SubmarineHeavy: 7
+	ValidRelationships: Enemy
+
+CabalCyborgSweepingGun:
+	Inherits: CabalCyborgFieldGun
+	Warhead@Bullet_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^CabalCyborgSweepingGunEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^CabalCyborgSweepingGunEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^CabalCyborgSweepingGunEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^CabalCyborgSweepingGunEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Spread: 620
+		Falloff: 100, 55, 0
+	TargetActorCenter: false
+	Projectile: InstantHitWithFakeBullets
+		Inaccuracy: 0
+
+
+CabalHeavyReaperTrapGround:
+	Inherits: CabalReaperTrapGround
+	Range: 6085
+
+CabalHeavyReaperTrapAir:
+	Inherits: CabalReaperTrapAir
+	Range: 9130

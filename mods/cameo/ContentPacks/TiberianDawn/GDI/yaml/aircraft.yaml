@@ -335,7 +335,7 @@ td_gdi_firehawk:
 		MuzzleSequence: muzzle
 		AmmoUsage: 0
 		PauseOnCondition: !ammo
-		RequiresCondition: td_gdi_upgrade_cuttingedgeequipment
+		RequiresCondition: td_gdi_upgrade_advancedmissiletargeting
 	Armament@BOMBS:
 		Weapon: td_gdi_firehawk_firehawkbomb
 		LocalOffset: 0,-256,-64, 0,256,-64

@@ -172,7 +172,7 @@ ra2_soviets_flaktrack:
 	BotRoles:
 		Roles: guerrilla
 	Valued:
-		Cost: 900
+		Cost: 1132
 	Tooltip:
 		Name: Flak Track
 	UpdatesPlayerStatistics:
@@ -484,7 +484,7 @@ ra2_soviets_teslatank:
 	Inherits@RA2TeslaOverload: ^RA2TeslaOverload
 	Inherits@TerrorDroneSurprise: ^TerrorDroneSurprise
 	Valued:
-		Cost: 1800
+		Cost: 1550
 	Tooltip:
 		Name: Tesla Tank
 	Buildable:

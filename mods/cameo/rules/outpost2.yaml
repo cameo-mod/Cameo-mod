@@ -1182,6 +1182,9 @@ EDEN_LIGHT_TOWER:
 		Prerequisites: ~eden_factory_structure
 		Queue: Defence, RADefence
 		Description: eden_light_tower.description
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
 
 EDEN_MINE_COMMON:
 	Inherits: ^OP2BaseMineCommon
@@ -1237,6 +1240,7 @@ EDEN_GP_LASER:
 		LocalOffset: 512,0,112
 		MuzzleSequence: muzzle
 	AttackTurreted:
+		PauseOnCondition: disabled
 		RequiresCondition: !build-incomplete
 	WithMuzzleOverlay:
 	-WithDeathAnimation:
@@ -1283,6 +1287,7 @@ EDEN_GP_EMP:
 		LocalOffset: 512,0,112
 		MuzzleSequence: muzzle
 	AttackTurreted:
+		PauseOnCondition: disabled
 		RequiresCondition: !build-incomplete
 	WithMuzzleOverlay:
 	-WithDeathAnimation:
@@ -1329,6 +1334,7 @@ EDEN_GP_RAILGUN:
 		LocalOffset: 512,0,112
 		MuzzleSequence: muzzle
 	AttackTurreted:
+		PauseOnCondition: disabled
 		RequiresCondition: !build-incomplete
 	WithMuzzleOverlay:
 	-WithDeathAnimation:
@@ -1813,6 +1819,7 @@ EDEN_LYNX_ACIDCLOUD:
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	RenderSprites:
@@ -1879,7 +1886,7 @@ EDEN_LYNX_STARFLARE:
 		TurnSpeed: 20
 		Offset: -85,0,128
 	Armament:
-		Weapon: DemoTruckTargeting
+		Weapon: SuicideBomberTargeting
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	GrantConditionOnAttack:
@@ -1932,7 +1939,7 @@ EDEN_TIGER_STARFLARE:
 		TurnSpeed: 15
 		Offset: -85,0,128
 	Armament:
-		Weapon: DemoTruckTargeting
+		Weapon: SuicideBomberTargeting
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	GrantConditionOnAttack:
@@ -1988,6 +1995,7 @@ EDEN_LYNX_THORSHAMMER:
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 
@@ -2027,6 +2035,7 @@ EDEN_TIGER_THORSHAMMER:
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 
@@ -2368,6 +2377,9 @@ PLYMOUTH_LIGHT_TOWER:
 		Prerequisites: ~plymouth_structure_factory
 		Queue: Defence, RADefence
 		Description: plymouth_light_tower.description
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
 
 PLYMOUTH_MINE_COMMON:
 	Inherits: ^OP2BaseMineCommon
@@ -2423,6 +2435,7 @@ PLYMOUTH_GP_MICROWAVE:
 		LocalOffset: 512,0,112
 		MuzzleSequence: muzzle
 	AttackTurreted:
+		PauseOnCondition: disabled
 		RequiresCondition: !build-incomplete
 	WithMuzzleOverlay:
 	-WithDeathAnimation:
@@ -2469,6 +2482,7 @@ PLYMOUTH_GP_STICKYFOAM:
 		LocalOffset: 512,0,112
 		MuzzleSequence: muzzle
 	AttackTurreted:
+		PauseOnCondition: disabled
 		RequiresCondition: !build-incomplete
 	WithMuzzleOverlay:
 	-WithDeathAnimation:
@@ -2515,6 +2529,7 @@ PLYMOUTH_GP_RPG:
 		LocalOffset: 512,0,112
 		MuzzleSequence: muzzle
 	AttackTurreted:
+		PauseOnCondition: disabled
 		RequiresCondition: !build-incomplete
 	WithMuzzleOverlay:
 	-WithDeathAnimation:
@@ -2638,7 +2653,7 @@ PLYMOUTH_SCOUT:
 		TurnSpeed: 27
 		Offset: -43,0,128
 	Armament:
-		Weapon: plymouthMachineGun
+		Weapon: PlymouthScoutPatrol
 		LocalOffset: 171,0,43
 		MuzzleSequence: muzzle
 	WithMoveAnimation:
@@ -2719,9 +2734,13 @@ PLYMOUTH_SPIDER:
 	SelectionDecorations:
 	Armament:
 		Weapon: ts_nod_mobilerepairvehicle
-		TargetStances: Ally
-		ForceTargetStances: None
+		TargetRelationships: Ally
+		ForceTargetRelationships: None
+	AutoTargetPriority@DEFAULT:
+		ValidRelationships: Ally
+		ValidTargets: Repairing, Repair, lockdowned, plagued, ivanattached
 	AttackFrontal:
+		PauseOnCondition: disabled || blinded
 	AutoTarget:
 		DynamicWeaponPriority: true
 		ScanRadius: 6
@@ -2769,8 +2788,9 @@ PLYMOUTH_SCORPION:
 		Range: 10c0
 	SelectionDecorations:
 	AttackFrontal:
+		PauseOnCondition: disabled || blinded
 	Armament:
-		Weapon: plymouthScorpion
+		Weapon: PlymouthScorpionPatrol
 		LocalOffset: 171,0,85
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -2836,7 +2856,7 @@ PLYMOUTH_LYNX_MICROWAVE:
 		Speed: 90
 	WithMoveAnimation:
 	Health:
-		HP: 25000
+		HP: 42000
 	Voiced:
 		VoiceSet: lynxVoice
 	Armor:
@@ -2850,6 +2870,7 @@ PLYMOUTH_LYNX_MICROWAVE:
 		Weapon: plymouthMobileMicrowave
 		LocalOffset: 171,0,85
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	RenderSprites:
@@ -2874,7 +2895,7 @@ PLYMOUTH_TIGER_MICROWAVE:
 		TurnSpeed: 10
 		Speed: 45
 	Health:
-		HP: 60000
+		HP: 100000
 	Voiced:
 		VoiceSet: op2tigerVoice
 	Armor:
@@ -2910,7 +2931,7 @@ PLYMOUTH_LYNX_RPG:
 		Speed: 90
 	WithMoveAnimation:
 	Health:
-		HP: 25000
+		HP: 42000
 	Voiced:
 		VoiceSet: lynxVoice
 	Armor:
@@ -2925,6 +2946,7 @@ PLYMOUTH_LYNX_RPG:
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	RenderSprites:
@@ -2949,7 +2971,7 @@ PLYMOUTH_TIGER_RPG:
 		TurnSpeed: 10
 		Speed: 45
 	Health:
-		HP: 60000
+		HP: 100000
 	Voiced:
 		VoiceSet: op2tigerVoice
 	Armor:
@@ -3000,6 +3022,7 @@ PLYMOUTH_LYNX_EMP:
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	RenderSprites:
@@ -3075,6 +3098,7 @@ PLYMOUTH_LYNX_STICKYFOAM:
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	RenderSprites:
@@ -3148,6 +3172,7 @@ PLYMOUTH_LYNX_ESG:
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	RenderSprites:
@@ -3218,7 +3243,7 @@ PLYMOUTH_LYNX_STARFLARE:
 		TurnSpeed: 18
 		Offset: -85,0,128
 	Armament:
-		Weapon: DemoTruckTargeting
+		Weapon: SuicideBomberTargeting
 		LocalOffset: 256,43,341
 		FireDelay: 5
 	GrantConditionOnAttack:
@@ -3264,7 +3289,7 @@ PLYMOUTH_TIGER_STARFLARE:
 	Armor:
 		Type: Heavy
 	Armament:
-		Weapon: DemoTruckTargeting
+		Weapon: SuicideBomberTargeting
 		LocalOffset: 171,0,85
 	RenderSprites:
 		Scale: 0.75
@@ -3282,7 +3307,7 @@ PLYMOUTH_LYNX_SUPERNOVA:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Buildable:
-		BuildDuration: 300
+		BuildDuration: 1200
 		BuildPaletteOrder: 90
 		Prerequisites: ~PLYMOUTH_FACTORY_VEHICLE, PLYMOUTH_LAB_ADVANCED
 		Queue: Vehicle, RAVehicle
@@ -3332,7 +3357,7 @@ PLYMOUTH_TIGER_SUPERNOVA:
 	Tooltip:
 		Name: Plymouth Supernova Tiger
 	Buildable:
-		BuildDuration: 300
+		BuildDuration: 1800
 		BuildPaletteOrder: 160
 		Prerequisites: ~PLYMOUTH_FACTORY_VEHICLE, PLYMOUTH_SMELTER_RARE, PLYMOUTH_LAB_ADVANCED
 		Queue: Vehicle, RAVehicle

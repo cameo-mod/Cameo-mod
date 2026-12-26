@@ -34,12 +34,12 @@ futuretech_enforcer:
 	RevealOnFire:
 		ArmamentNames: primary, deployed
 	Armament@PRIMARY:
-		Weapon: FutureEnforcerShotgun
+		Weapon: EnforcerFieldShotgun
 		RequiresCondition: !deployed && !rank-elite
 		LocalOffset: 128,0,256
 	Armament@PRIMARY2:
 		Name: deployed
-		Weapon: FutureEnforcerShotgunDeployed
+		Weapon: EnforcerFieldShotgunDeployed
 		RequiresCondition: deployed && !rank-elite
 		LocalOffset: 128,0,256
 		Turret: deploy
@@ -48,12 +48,12 @@ futuretech_enforcer:
 		Weapon: FutureEnforcerShotgunDeployed
 		RequiresCondition: !rank-elite
 	Armament@ELITE:
-		Weapon: FutureEnforcerShotgun_elite
+		Weapon: EnforcerFieldShotgun_elite
 		RequiresCondition: !deployed && rank-elite
 		LocalOffset: 128,0,256
 	Armament@ELITE2:
 		Name: deployed
-		Weapon: FutureEnforcerShotgunDeployed_elite
+		Weapon: EnforcerFieldShotgunDeployed_elite
 		RequiresCondition: deployed && rank-elite
 		LocalOffset: 128,0,256
 		Turret: deploy
@@ -641,12 +641,12 @@ futuretech_scoutdroid:
 	Armor@Scout:
 		Type: Scout
 	Armament@PRIMARY:
-		Weapon: Future_Wheel_MG
+		Weapon: FutureScoutPatrol
 		LocalOffset: 200,200,600, 200,-200,600
 		MuzzlePalette: ra2effect
 		RequiresCondition: !rank-elite
 	Armament@ELITE:
-		Weapon: Future_Wheel_MG_elite
+		Weapon: FutureScoutPatrol_elite
 		LocalOffset: 200,200,600, 200,-200,600
 		MuzzlePalette: ra2effect
 		RequiresCondition: rank-elite

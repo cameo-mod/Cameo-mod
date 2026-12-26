@@ -205,6 +205,8 @@ tkmtrenchtankdeployed:
 	WithDeathAnimation:
 		DeathSequencePalette: player_rgba
 		DeathPaletteIsPlayerPalette: true
+	BaseProvider:
+		Range: 8c0
 
 tkmratflakdeployed:
 	Inherits: ^Defense

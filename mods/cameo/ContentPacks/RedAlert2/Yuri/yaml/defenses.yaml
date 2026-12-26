@@ -209,6 +209,7 @@ yuri_geneticmutator:
 		OrderName: GeneticMutator
 		AllowMultiple: true
 		PauseOnCondition: disabled
+		Prerequisites:
 			1: ~techlevel.superweapons
 		Icons:
 			1: ra2mutate
@@ -346,6 +347,9 @@ yuri_gatlingcannon:
 		TurnSpeed: 40
 		InitialFacing: 896
 		Offset: -300,25,10
+	GrantConditionOnPowerState@LOWPOWER:
+		Condition: lowpower
+		ValidPowerStates: Low, Critical
 	AttackTurreted:
 		PauseOnCondition: lowpower || disabled
 	Armament@1:

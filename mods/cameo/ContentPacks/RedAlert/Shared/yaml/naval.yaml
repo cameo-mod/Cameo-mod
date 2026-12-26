@@ -630,6 +630,10 @@ ra1_soviets_missilesubmarine:
 	Inherits@ThermobaricRocketsUpgradeRA1: ^ThermobaricRocketsUpgradeRA1
 	Inherits@InfernoDoctrineRA1: ^InfernoDoctrineRA1
 	Inherits@StaliniumTeamUpgradeRA1: ^StaliniumTeamUpgradeRA1
+	DetectCloaked:
+		DetectionTypes: Underwater
+		Range: 3c0
+	RenderDetectionCircle:
 	Valued:
 		Cost: 3000
 	Tooltip:
@@ -675,8 +679,10 @@ ra1_soviets_missilesubmarine:
 	# FirepowerMultiplier@ra1_soviets_upgrade_thermobaricrockets:
 		# Modifier: 110
 	RangeMultiplier@ra1_soviets_upgrade_thermobaricrockets:
+		RequiresCondition: ra1_soviets_upgrade_thermobaricrockets
 		Modifier: 110
 	RevealsShroudMultiplier@ra1_soviets_upgrade_thermobaricrockets:
+		RequiresCondition: ra1_soviets_upgrade_thermobaricrockets
 		Modifier: 120
 	ActorStatValues:
 		Upgrades: ra1_soviets_upgrade_unstableisotopes, ra1_soviets_upgrade_thermobaricrockets, ra1_soviets_doctrine_inferno, ra1_soviets_upgrade_stalinium

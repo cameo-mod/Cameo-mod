@@ -203,7 +203,7 @@ naxis_wirbelwind:
 		Offset: -4,0,5
 	Armament:
 		Name: primary
-		Weapon: NaxQuadCannon
+		Weapon: NaxQuadCannonPatrol
 		Recoil: 64
 		RecoilRecovery: 38
 		LocalOffset: 512,200,80, 512,-200,80, 512,200,280, 512,-200,280
@@ -212,7 +212,7 @@ naxis_wirbelwind:
 		RequiresCondition: !rank-elite
 	Armament@elite:
 		Name: primary
-		Weapon: NaxQuadCannon_elite
+		Weapon: NaxQuadCannon_elitePatrol
 		Recoil: 64
 		RecoilRecovery: 38
 		LocalOffset: 512,200,80, 512,-200,80, 512,200,280, 512,-200,280
@@ -354,7 +354,7 @@ naxis_kingtigerheavytank:
 	BotRoles:
 		Roles: guerrilla
 	Valued:
-		Cost: 2000
+		Cost: 1700
 	Tooltip:
 		Name: King Tiger Heavy Tank
 	Buildable:
@@ -727,6 +727,8 @@ naxis_hetzer:
 		HpPerStep: 3750
 	ChangesHealth@SelfHealing:
 		Step: 30
+	RangeMultiplier@Ambush:
+		Modifier: 110
 	Armament@AG:
 		Weapon: NaxiHetzerDestroyer
 		LocalOffset: 300,0,300
@@ -761,7 +763,7 @@ naxis_jagdpanzer:
 	Inherits@TankArsenalRenovation: ^TankArsenalRenovation
 	Inherits@MassOpticsIntegration: ^MassOpticsIntegration
 	Valued:
-		Cost: 2000
+		Cost: 1650
 	Tooltip:
 		Name: Jagdpanzer
 	Buildable:
@@ -779,6 +781,8 @@ naxis_jagdpanzer:
 		HpPerStep: 6250
 	ChangesHealth@SelfHealing:
 		Step: 50
+	RangeMultiplier@Ambush:
+		Modifier: 110
 	Armament@AG:
 		Weapon: NaxiJadgDestroyer
 		LocalOffset: 400,0,300
@@ -1068,7 +1072,7 @@ naxis_shoekarn:
 	AttackFrontal:
 		Voice: Attack
 		Armaments: secondary
-		PauseOnCondition: chronobeamed
+		PauseOnCondition: chronobeamed || disabled || blinded
 	Armament@mortar:
 		Name: secondary
 		Weapon: NaxGrilleArty
@@ -1124,6 +1128,9 @@ naxis_nokana:
 		Locomotor: tracked
 		Speed: 60
 		TurnSpeed: 24
+	ChangesHealth@SelfHealing:
+		Step: 90
+		DamageCooldown: 125
 	Health:
 		HP: 450000
 	Repairable:
@@ -1182,7 +1189,7 @@ naxis_oldtank:
 	Inherits@bot: ^BotAutoDeployEvacuateCargo
 	Inherits@TankArsenalRenovation: ^TankArsenalRenovation
 	Valued:
-		Cost: 2000
+		Cost: 1650
 	Tooltip:
 		Name: Old Tank
 	UpdatesPlayerStatistics:

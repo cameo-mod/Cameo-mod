@@ -20,7 +20,7 @@ protoss_zealot:
 		Queue: Infantry, RAInfantry
 		Description: actor_sczealot.description
 	Mobile:
-		Speed: 70
+		Speed: 80
 	Health:
 		HP: 40000
 	ChangesHealth@SelfHealing:
@@ -134,6 +134,12 @@ protoss_hightemplar:
 		Step: 35
 	Shielded:
 		RegenAmount: 70
+		RequiresCondition: !disabled
+	GrantCondition@shieldpermanent:
+		-RequiresCondition:
+	ChangesShield@personal_shield:
+		Step: 40
+		RequiresCondition: protoss_upgrade_plasmashields
 	Armament@Effect:
 		Weapon: PsiStormCosmetic
 		FireDelay: 0
@@ -141,49 +147,49 @@ protoss_hightemplar:
 		PauseOnCondition: ammo < 8
 	Armament@1:
 		Name: primary
-		Weapon: PsiStorm
+		Weapon: ProtossTemplarStorm
 		FireDelay: 8
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 8
 	Armament@2:
 		Name: primary
-		Weapon: PsiStorm
+		Weapon: ProtossTemplarStorm
 		FireDelay: 16
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 8
 	Armament@3:
 		Name: primary
-		Weapon: PsiStorm
+		Weapon: ProtossTemplarStorm
 		FireDelay: 24
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 8
 	Armament@4:
 		Name: primary
-		Weapon: PsiStorm
+		Weapon: ProtossTemplarStorm
 		FireDelay: 32
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 8
 	Armament@5:
 		Name: primary
-		Weapon: PsiStorm
+		Weapon: ProtossTemplarStorm
 		FireDelay: 40
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 8
 	Armament@6:
 		Name: primary
-		Weapon: PsiStorm
+		Weapon: ProtossTemplarStorm
 		FireDelay: 48
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 8
 	Armament@7:
 		Name: primary
-		Weapon: PsiStorm
+		Weapon: ProtossTemplarStorm
 		FireDelay: 56
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 8
 	Armament@8:
 		Name: primary
-		Weapon: PsiStorm
+		Weapon: ProtossTemplarStorm
 		FireDelay: 64
 		AmmoUsage: 1
 		PauseOnCondition: ammo < 8
@@ -298,6 +304,8 @@ protoss_zeratul:
 		Step: 250
 	Shielded:
 		RegenAmount: 500
+	ChangesShield@personal_shield:
+		Step: 100
 	AutoTarget:
 		DynamicWeaponPriority: true
 		ScanRadius: 10
@@ -397,7 +405,7 @@ protoss_legionnaire:
 		Queue: Infantry, RAInfantry
 		Description: actor_sclegionnaire.description
 	Mobile:
-		Speed: 60
+		Speed: 70
 	Health:
 		HP: 60000
 	ChangesHealth@SelfHealing:

@@ -235,6 +235,18 @@ yuri_lashertank:
 		Step: 28
 	Turreted:
 		TurnSpeed: 21
+	FirepowerMultiplier@yuri_upgrade_psionicplasmabeams:
+		Modifier: 140
+		RequiresCondition: yuri_upgrade_psionicplasmabeams && yuri_doctrine_lasherlasercannon
+	ReloadDelayMultiplier@yuri_upgrade_psionicplasmabeams:
+		Modifier: 80
+		RequiresCondition: yuri_upgrade_psionicplasmabeams && yuri_doctrine_lasherlasercannon
+	RangeMultiplier@yuri_upgrade_psionicplasmabeams:
+		Modifier: 110
+		RequiresCondition: yuri_upgrade_psionicplasmabeams && yuri_doctrine_lasherlasercannon
+	GrantConditionOnPrerequisite@yuri_upgrade_psionicplasmabeams:
+		Condition: yuri_upgrade_psionicplasmabeams
+		Prerequisites: yuri_upgrade_psionicplasmabeams
 	Armament@PRIMARY:
 		Name: primary
 		Weapon: RA2LasherCannon
@@ -293,7 +305,7 @@ yuri_lashertank:
 	RenderSprites:
 		PlayerPalette: playerra2
 	ActorStatValues:
-		Upgrades: yuri_doctrine_lasherhecannon, yuri_doctrine_lashertoxicgasshells, yuri_doctrine_lasherlasercannon, yuri_doctrine_scrapvehiclearmor, yuri_doctrine_chaosgasemitters, yuri_doctrine_psionicvehicleshields, yuri_upgrade_toxicengines, yuri_upgrade_lasherarmorimprovements
+		Upgrades: yuri_doctrine_lasherhecannon, yuri_doctrine_lashertoxicgasshells, yuri_doctrine_lasherlasercannon, yuri_doctrine_scrapvehiclearmor, yuri_doctrine_chaosgasemitters, yuri_doctrine_psionicvehicleshields, yuri_upgrade_toxicengines, yuri_upgrade_lasherarmorimprovements, yuri_upgrade_psionicplasmabeams
 
 yuri_magnetron:
 	Inherits: ^Tank

@@ -2520,27 +2520,19 @@
         "type": "AreaDamagePercentage"
        }
       ],
-      "defined_in": "mods/cameo/weapons/warcraft2.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "6973",
       "reloaddelay": "25",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_CannonHE_Medium_Flat",
-       "^Warhead_CannonHE_Medium",
-       "^Projectile_Shell_Medium",
-       "^Effect_CannonHE_Medium",
-       "^FlakWeapon",
-       "^Chaingun",
-       "^Grenade",
-       "^TankDestroyerCannon",
-       "^ArrowWeapon"
+       "wc2arrowFire"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "wc2arrowFire",
+      "weapon": "ElvenFieldArrow",
       "weapon_class_source": "template"
      },
      {
@@ -2739,27 +2731,19 @@
         "type": "AreaDamagePercentage"
        }
       ],
-      "defined_in": "mods/cameo/weapons/warcraft2.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "6973",
       "reloaddelay": "25",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_CannonHE_Medium_Flat",
-       "^Warhead_CannonHE_Medium",
-       "^Projectile_Shell_Medium",
-       "^Effect_CannonHE_Medium",
-       "^FlakWeapon",
-       "^Chaingun",
-       "^Grenade",
-       "^TankDestroyerCannon",
-       "^ArrowWeapon"
+       "wc2arrowFire"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "wc2arrowFire",
+      "weapon": "ElvenFieldArrow",
       "weapon_class_source": "template"
      },
      {
@@ -3027,7 +3011,7 @@
       "pricing": true,
       "range": "8000",
       "reloaddelay": "40",
-      "requires": "(FSD_cond_1 && !wc2_cond_bot_owner) || (FSD_cond_1_AI && wc2_cond_bot_owner) || (FSD_cond_3 && !paladinhealing_upg) || (FSD_cond_4 && !paladinexorcism_upg)",
+      "requires": "(FSD_cond_1 && !wc2_cond_bot_owner) || (FSD_cond_1_AI && wc2_cond_bot_owner) || FSD_cond_2 || (FSD_cond_3 && !paladinhealing_upg) || (FSD_cond_4 && !paladinexorcism_upg)",
       "slot": "Armament",
       "versus_templates": [
        "^Warhead_Tesla_Super",
@@ -3044,7 +3028,7 @@
       "armament_name": "healing",
       "damage_warheads": [
        {
-        "damage": "-5000",
+        "damage": "-6000",
         "falloff": null,
         "spread": "128",
         "tag": "1Dam",
@@ -3069,7 +3053,7 @@
       "armament_name": "exorcism",
       "damage_warheads": [
        {
-        "damage": "4025",
+        "damage": "70000",
         "falloff": null,
         "spread": "128",
         "tag": "1Dam",
@@ -3079,8 +3063,8 @@
       "defined_in": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "60",
+      "range": "8500",
+      "reloaddelay": "40",
       "requires": "FSD_cond_4 && paladinexorcism_upg",
       "slot": "Armament@EXORCISM",
       "versus_templates": [
@@ -3177,7 +3161,7 @@
       "pricing": true,
       "range": "8000",
       "reloaddelay": "40",
-      "requires": "(FSD_cond_1 && !wc2_cond_bot_owner) || (FSD_cond_1_AI && wc2_cond_bot_owner) || (FSD_cond_3 && !paladinhealing_upg) || (FSD_cond_4 && !paladinexorcism_upg)",
+      "requires": "(FSD_cond_1 && !wc2_cond_bot_owner) || (FSD_cond_1_AI && wc2_cond_bot_owner) || FSD_cond_2 || (FSD_cond_3 && !paladinhealing_upg) || (FSD_cond_4 && !paladinexorcism_upg)",
       "slot": "Armament",
       "versus_templates": [
        "^Warhead_Tesla_Super",
@@ -3194,7 +3178,7 @@
       "armament_name": "healing",
       "damage_warheads": [
        {
-        "damage": "-4025",
+        "damage": "-6000",
         "falloff": null,
         "spread": "128",
         "tag": "1Dam",
@@ -3205,21 +3189,21 @@
       "design_weapon_class": null,
       "pricing": true,
       "range": "5120",
-      "reloaddelay": "60",
+      "reloaddelay": "40",
       "requires": "FSD_cond_3 && paladinhealing_upg",
       "slot": "Armament@HEAL",
       "versus_templates": [
-       "^wc2_humans_wc2paladinhealing"
+       "^wc2_humans_wc2priesthealing"
       ],
       "warheads": [],
-      "weapon": "wc2paladinhealing",
+      "weapon": "wc2priesthealing",
       "weapon_class_source": "none"
      },
      {
       "armament_name": "exorcism",
       "damage_warheads": [
        {
-        "damage": "4025",
+        "damage": "70000",
         "falloff": null,
         "spread": "128",
         "tag": "1Dam",
@@ -3229,8 +3213,8 @@
       "defined_in": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "60",
+      "range": "8500",
+      "reloaddelay": "40",
       "requires": "FSD_cond_4 && paladinexorcism_upg",
       "slot": "Armament@EXORCISM",
       "versus_templates": [
@@ -3378,23 +3362,19 @@
         "type": "AreaDamagePercentage"
        }
       ],
-      "defined_in": "mods/cameo/weapons/warcraft2.yaml",
+      "defined_in": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "7487",
       "reloaddelay": "35",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_Laser_ExtraDamage",
-       "^LaserWeapon",
-       "^HeavyMissile",
-       "^HeavyAAWeapon",
-       "wc2arrowFire"
+       "wc2highArrowFire"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "wc2highArrowFire",
+      "weapon": "HighElvenFieldArrow",
       "weapon_class_source": "template"
      },
      {
@@ -3498,7 +3478,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/infantry.yaml#Valued.Cost",
-     "v": "1100"
+     "v": "925"
     },
     "design": {
      "category": "Infantry",
@@ -3615,7 +3595,7 @@
       "armament_name": "healing",
       "damage_warheads": [
        {
-        "damage": "-4025",
+        "damage": "-18000",
         "falloff": null,
         "spread": "128",
         "tag": "1Dam",
@@ -3640,7 +3620,7 @@
       "armament_name": "exorcism",
       "damage_warheads": [
        {
-        "damage": "4025",
+        "damage": "70000",
         "falloff": null,
         "spread": "128",
         "tag": "1Dam",
@@ -3650,8 +3630,8 @@
       "defined_in": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "60",
+      "range": "8500",
+      "reloaddelay": "40",
       "requires": "FSD_cond_4 && paladinexorcism_upg",
       "slot": "Armament@EXORCISM",
       "versus_templates": [
@@ -5391,7 +5371,7 @@
       "armament_name": "healing",
       "damage_warheads": [
        {
-        "damage": "-4025",
+        "damage": "-18000",
         "falloff": null,
         "spread": "128",
         "tag": "1Dam",
@@ -5416,7 +5396,7 @@
       "armament_name": "exorcism",
       "damage_warheads": [
        {
-        "damage": "4025",
+        "damage": "70000",
         "falloff": null,
         "spread": "128",
         "tag": "1Dam",
@@ -5426,8 +5406,8 @@
       "defined_in": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "60",
+      "range": "8500",
+      "reloaddelay": "40",
       "requires": "FSD_cond_4 && paladinexorcism_upg",
       "slot": "Armament@EXORCISM",
       "versus_templates": [
@@ -5626,7 +5606,7 @@
        {
         "damage": "5",
         "falloff": "100, 90, 80, 70, 60, 50, 40, 30, 20, 10",
-        "spread": "500",
+        "spread": "125",
         "tag": "NuclearWarheadPercentage",
         "type": "AreaDamagePercentage"
        },
@@ -5882,7 +5862,7 @@
       "armament_name": "healing",
       "damage_warheads": [
        {
-        "damage": "-4025",
+        "damage": "-18000",
         "falloff": null,
         "spread": "128",
         "tag": "1Dam",
@@ -5907,7 +5887,7 @@
       "armament_name": "exorcism",
       "damage_warheads": [
        {
-        "damage": "4025",
+        "damage": "70000",
         "falloff": null,
         "spread": "128",
         "tag": "1Dam",
@@ -5917,8 +5897,8 @@
       "defined_in": "mods/cameo/ContentPacks/Warcraft2/Humans/yaml/weapons.yaml",
       "design_weapon_class": null,
       "pricing": true,
-      "range": "5120",
-      "reloaddelay": "60",
+      "range": "8500",
+      "reloaddelay": "40",
       "requires": "FSD_cond_4 && paladinexorcism_upg",
       "slot": "Armament@EXORCISM",
       "versus_templates": [

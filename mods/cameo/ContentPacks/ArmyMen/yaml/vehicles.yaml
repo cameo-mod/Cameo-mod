@@ -53,12 +53,13 @@ army_tank:
 	Turreted:
 		TurnSpeed: 20
 	Armament:
-		Weapon: armymen_tank_120mmhv
+		Weapon: ArmyArmorShell
 		Recoil: 64
 		RecoilRecovery: 38
 		LocalOffset: 720,0,80
 		MuzzleSequence: muzzle
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithMuzzleSmoke:
 		Weapons: ra1_allies_alliedmediumtank_cannon
@@ -119,6 +120,9 @@ army_minelayer:
 		PlayerPalette: player_rgba
 	Voiced:
 		VoiceSet: Armymen_Minelayer
+	ReloadAmmoPool:
+		Delay: 400
+		Count: 1
 	WithAmmoPipsDecoration:
 		Position: BottomLeft
 		RequiresSelection: True
@@ -132,7 +136,7 @@ army_medic:
 		Queue: Vehicle, RAVehicle
 		BuildPaletteOrder: 30
 		Prerequisites: ~army_garage, army_barracks
-		Description: actor_jeep.description
+		Description: actor_medi.description
 	Armor:
 		Type: Light
 	Valued:
@@ -163,6 +167,7 @@ army_medic:
 		Armaments: primary
 		RangeCircleType: heal
 	AttackTurreted:
+		PauseOnCondition: disabled
 	FireWarheadsOnDeath:
 		Weapon: UnitExplodeSmall
 	Voiced:
@@ -283,10 +288,12 @@ army_lunar_buggy:
 	Inherits@AntiVeh: ^PrioritizeVehicle
 	Inherits@AntiTank: ^PrioritizeTank
 	Inherits@AntiAir: ^PrioritizeAir
+	BotRoles:
+		Roles: guerrilla
 	Tooltip:
 		Name: Lunar Buggy
 	Valued:
-		Cost: 1000
+		Cost: 800
 	Buildable:
 		BuildPaletteOrder: 30
 		Prerequisites: ~army_garage
@@ -320,8 +327,6 @@ army_dundun:
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@AntiDef: ^PrioritizeDefence
 	Inherits@EMP: ^FrontalEMP
-	BotRoles:
-		Roles: guerrilla
 	Buildable:
 		Queue: Vehicle, RAVehicle
 		BuildDuration: 1500
@@ -459,7 +464,7 @@ army_toaster_artillery:
 		BuildPaletteOrder: 70
 		Description: actor_arty.description
 	Valued:
-		Cost: 2400
+		Cost: 1800
 	Tooltip:
 		Name: Toaster Artillery
 	UpdatesPlayerStatistics:
@@ -474,6 +479,8 @@ army_toaster_artillery:
 		Speed: 58
 		TurnSpeed: 24
 		Locomotor: lighttracked
+	RangeMultiplier@Toaster:
+		Modifier: 115
 	Armament@1:
 		Weapon: armymen_mortar
 		LocalOffset: -624,208,208, -624,-208,208
@@ -537,6 +544,7 @@ army_skateboard:
 		LocalOffset: -200,50,120, -200,-50,120
 		MuzzleSequence: muzzle
 	AttackFrontal:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithMuzzleSmoke:
 		Weapons: ra1_allies_alliedmediumtank_cannon

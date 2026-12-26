@@ -105,19 +105,21 @@ harkonnen_assaulttank:
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
-		HP: 70000
+		HP: 90000
 	Armor:
 		Type: Heavy
 	Mobile:
-		Speed: 65
+		Speed: 57
 		TurnSpeed: 13
 	Armament:
 		Weapon: 80mm_H
 		Recoil: 64
 		RecoilRecovery: 32
 		LocalOffset: 256,0,0
+	RangeMultiplier@AssaultMount:
+		Modifier: 110
 	AttackFrontal:
-		FacingTolerance: 0
+		FacingTolerance: 24
 	FireWarheadsOnDeath:
 		Weapon: D2KUnitExplodeMed
 		EmptyWeapon: D2KUnitExplodeMed
@@ -244,13 +246,15 @@ harkonnen_rockettank:
 		Pieces: 0, 2
 		Range: 4c0, 6c0
 	DetectCloaked:
-		Range: 4c0
+		Range: 6c0
 	Voiced:
 		VoiceSet: D2KMissileTank
 	-WithDeathAnimation:
 	RenderSprites:
 		Image: harkonnen_rockettank
 		PlayerPalette: player_rgba
+	ReloadDelayMultiplier@RocketTankPromotion:
+		Modifier: 90
 
 devastator:
 	Inherits@D2KT: ^D2KTank
@@ -501,6 +505,7 @@ harkonnen_flametank:
 	Inherits@decoration: ^DuneRankDecoration
 	Inherits@AUTOTARGET: ^AutoTargetGroundAssaultMove
 	Inherits@D2KSprite: ^D2KPaletteRender
+	Inherits@ScorchedEarthTeamUpgradeRA1: ^ScorchedEarthTeamUpgradeRA1
 	BotRoles:
 		Roles: guerrilla
 	Buildable:
@@ -521,9 +526,10 @@ harkonnen_flametank:
 		Speed: 65
 		TurnSpeed: 13
 	Armament:
-		Weapon: HarkonnenFlameTurret
+		Weapon: HarkonnenFlameTankSpray
 		LocalOffset: 256,0,0
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	FireWarheadsOnDeath:
 		Weapon: D2KUnitExplodeLarge
@@ -536,6 +542,8 @@ harkonnen_flametank:
 		VoiceSet: D2KVehicleVoice
 	MapEditorData:
 		Categories: Vehicle
+	ActorStatValues:
+		Upgrades: ra1_soviets_upgrade_nucleartankshells, ra1_soviets_upgrade_scorchedearth
 
 harkonnen_buzzsaw:
 	Inherits@D2KT: ^D2KTank
@@ -562,9 +570,10 @@ harkonnen_buzzsaw:
 		Speed: 43
 		TurnSpeed: 48
 	Armament:
-		Weapon: D2K70mmH
+		Weapon: HarkonnenSawCannon
 		LocalOffset: 256,0,0
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	FireWarheadsOnDeath:
 		Weapon: D2KUnitExplodeLarge
@@ -606,6 +615,7 @@ harkonnen_inkvine:
 		Weapon: harkonnen_inkvine_weapon
 		LocalOffset: 512,0,320
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 10
 		TargetFrozenActors: true
 	AutoTarget:
@@ -655,6 +665,7 @@ harkonnen_adp:
 		MuzzleSequence: muzzle
 		MuzzlePalette: d2keffect
 	AttackTurreted:
+		PauseOnCondition: disabled
 	WithMuzzleOverlay:
 	WithSpriteTurret:
 	FireWarheadsOnDeath:

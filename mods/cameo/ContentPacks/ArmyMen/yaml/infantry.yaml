@@ -1,10 +1,13 @@
 army_grunt:
 	Inherits: ^Soldier
+	RecycleLifeform:
 	Inherits@Template: ^SpecialForcesInfantryTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
 	Inherits@anim: ^RA2Infantry
+	BotRoles:
+		Roles: guerrilla
 	Valued:
 		Cost: 100
 	Tooltip:
@@ -21,7 +24,7 @@ army_grunt:
 	ChangesHealth@SelfHealing:
 		Step: 30
 	Armament@PRIMARY:
-		Weapon: armymen_grunt_carbine
+		Weapon: ArmyLineCarbine
 		LocalOffset: 500,0,400
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -34,11 +37,14 @@ army_grunt:
 		PlayerPalette: player_rgba
 army_bazooka:
 	Inherits: ^Soldier
+	RecycleLifeform:
 	Inherits@Template: ^SpecialForcesInfantryTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
 	Inherits@anim: ^RA2Infantry
+	BotRoles:
+		Roles: guerrilla
 	Valued:
 		Cost: 440
 	Tooltip:
@@ -47,7 +53,7 @@ army_bazooka:
 		BuildPaletteOrder: 30
 		Prerequisites: ~army_barracks
 		Queue: Infantry, RAInfantry
-		Description: template_scout_infantry.description
+		Description: actor_e3.description
 	Mobile:
 		Speed: 50
 	Health:
@@ -69,11 +75,15 @@ army_bazooka:
 
 army_mortar:
 	Inherits: ^Soldier
+	RecycleLifeform:
 	Inherits@Template: ^SpecialForcesInfantryTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@DECORATIONS: ^InfantryExperienceHospitalHazmatOverrides
 	Inherits@anim: ^RA2Infantry
+	Inherits@ScorchedEarthTeamUpgradeRA1: ^ScorchedEarthTeamUpgradeRA1
+	BotRoles:
+		Roles: guerrilla
 	Valued:
 		Cost: 500
 	Tooltip:
@@ -101,8 +111,11 @@ army_mortar:
 		VoiceSet: Armymen_Grunt
 	RenderSprites:
 		PlayerPalette: player_rgba
+	ActorStatValues:
+		Upgrades: yuri_upgrade_infantrystealthsuits, ra1_soviets_upgrade_scorchedearth
 army_grenadier:
 	Inherits: ^Soldier
+	RecycleLifeform:
 	Inherits@Template: ^GrenadierInfantryTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
@@ -110,6 +123,8 @@ army_grenadier:
 	Inherits@AntiInf: ^PrioritizeInfantry
 	Inherits@AntiBuil: ^PrioritizeBuilding
 	Inherits@anim: ^RA2Infantry
+	BotRoles:
+		Roles: guerrilla
 	Valued:
 		Cost: 230
 	Tooltip:
@@ -140,6 +155,7 @@ army_grenadier:
 
 army_sniper:
 	Inherits: ^Soldier
+	RecycleLifeform:
 	Inherits@Template: ^SniperInfantryTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
@@ -147,6 +163,8 @@ army_sniper:
 	Inherits@anim: ^RA2Infantry
 	Inherits@AntiInf: ^PrioritizeInfantry
 	Inherits@cloak: ^CloakedVehicle
+	BotRoles:
+		Roles: guerrilla
 	Valued:
 		Cost: 500
 	Tooltip:
@@ -175,8 +193,12 @@ army_sniper:
 	RenderSprites:
 		PlayerPalette: player_rgba
 	Cloak:
+	FirepowerMultiplier@FieldMarksman:
+		Types: primary
+		Modifier: 155
 army_machinegunner:
 	Inherits: ^Soldier
+	RecycleLifeform:
 	Inherits@Template: ^HeavyInfantryTemplate
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove

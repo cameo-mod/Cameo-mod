@@ -760,6 +760,11 @@ zerg_overmind:
 	Inherits@radar: ^RadarBuilding
 	Inherits@cashtrickler: ^LargeCashTricklerWithExperience
 	Inherits@cashtricklerlimit: ^CashTricklerLimited
+	GrantConditionOnPrerequisite@NoPassiveIncome:
+		Condition: no_passive_income
+		Prerequisites: derricklimit_is_0
+	CashTrickler:
+		PauseOnCondition: disabled || blinded || no_passive_income
 	Inherits@shape: ^2x2Shape
 	Inherits@DisabledOverlay: ^DisabledOverlay
 	Tooltip:
@@ -770,7 +775,7 @@ zerg_overmind:
 		Capacity: 10000
 	ProvidesPrerequisite@buildingname:
 	Buildable:
-		Prerequisites: ~zerg_hatchery, zerg_hive, derricklimit
+		Prerequisites: ~zerg_hatchery, zerg_hive, derricklimit_tech_access
 		Queue: Building, RABuilding
 		Description: actor_scovermind.description
 		IconPalette: windows256
@@ -803,6 +808,8 @@ zerg_overmind:
 	SpawnActorOnDeath@death3:
 		Actor: zerg_overlord
 
+	GrantExternalConditionToOwner@CashTricklers:
+		RequiresCondition: !no_passive_income
 zerg_infestedcommandcenter:
 	Inherits: ^BaseBuildingZerg
 	Inherits@shape: ^2x2Shape

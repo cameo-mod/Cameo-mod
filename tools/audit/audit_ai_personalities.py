@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the AI personality wiring.
 
-The five squad-manager instances intentionally duplicate their shared fields.
+The six squad-manager instances intentionally duplicate their shared fields.
 This audit compares every non-tuning field byte-for-byte and verifies that the
 random selector's condition set exactly matches the conditions consumed by the
 instances.
@@ -25,6 +25,9 @@ DIFFICULTIES = ("easiest", "veryeasy", "easy", "medium", "hard", "veryhard", "br
 # TIER-01 (TABLE_03_R2 079A06F2, Opus ruling 4: proposal values are the target): easiest..god PersonalityReactionDelay.
 REACTION_DELAYS = (5500, 5000, 4500, 4000, 3500, 3000, 2500, 2000, 1500, 1000)
 TUNING_FIELDS = {
+    # The guard floor and late-push bias are configured per personality.
+    "GuardFloorPercent",
+    "LatePushPersonalityPercent",
     "MinimumAttackForceDelay",
     "SquadSize",
     "SquadSizeRandomBonus",
@@ -267,6 +270,9 @@ def ladder_failures(roots, legal_zeros):
                 if condition and condition not in TIER_NAMES:
                     bots = {bot.strip() for bot in (child.get("Bots") or "").split(",")}
                     grants.setdefault(condition, set()).update(bots & all_tiers)
+            elif child.key == "BotLimits@classic" and child.get("RequiresCondition") == "classicbot":
+                # Classic is the fixed reference bot, separate from the difficulty ladder.
+                continue
             elif suffix in TIER_NAMES and family not in {"ProvidesPrerequisite", "ModularBot"}:
                 variants = families.setdefault(family, {})
                 tier = TIER_NAMES[suffix]
@@ -646,11 +652,14 @@ def main() -> int:
     bot_limits = [
         match.group(1)
         for line in lines
-        if (match := re.match(r"^\tBotLimits@([^:]+):$", line)) and match.group(1) != NOOB_TIER
+        if (match := re.match(r"^\tBotLimits@([^:]+):$", line)) and match.group(1) not in (NOOB_TIER, "classic")
     ]
     if bot_limits != list(DIFFICULTIES):
         failures.append(f"BotLimits difficulty order {bot_limits} != {list(DIFFICULTIES)}")
-    for name, expected_delay in zip(bot_limits, REACTION_DELAYS):
+    classic = field_blocks(lines_for_block(lines, "BotLimits@classic"))
+    if classic.get("RequiresCondition", "").strip() != "RequiresCondition: classicbot":
+        failures.append("classic must have a separate classicbot gate")
+    for name, expected_delay in zip(DIFFICULTIES, REACTION_DELAYS):
         block = lines_for_block(lines, f"BotLimits@{name}")
         fields = field_blocks(block)
         expected = f"PersonalityReactionDelay: {expected_delay}"
@@ -697,6 +706,12 @@ def main() -> int:
     parsed_fields = {}
     for name, block in blocks.items():
         fields = field_blocks(block)
+        # An omitted cap inherits SquadManagerBotModuleCAInfo.HarassCapPercent.
+        fields.setdefault("HarassCapPercent", "HarassCapPercent: 25")
+        fields["HarassCapPercent"] = fields["HarassCapPercent"].strip()
+        for tuning in ("GuardFloorPercent", "LatePushPersonalityPercent"):
+            if tuning not in fields:
+                failures.append(f"{name} is missing {tuning}")
         parsed_fields[name] = fields
         required = f"genericbot && personality-{name}"
         if fields.get("RequiresCondition", "").strip() != f"RequiresCondition: {required}":

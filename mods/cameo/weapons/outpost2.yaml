@@ -24,6 +24,255 @@ edenMachineGun:
 	Report: mgun11.aud
 	Warhead@Bullet_Light:
 		Damage: 4000
+		ValidRelationships: Ally, Neutral
+	Warhead@PriorityEnemy: AreaDamage
+		ValidRelationships: Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Water, Air, Infantry, Structure
+		Spread: 67
+		Damage: 4000
+		Falloff: 100, 0
+		Versus:
+			HAZMAT: 98
+			COMPOSITE: 42
+			BLAST: 69
+			REFLECTOR: 70
+			ARMOR: 70
+			Shield: 139
+			None: 200
+			AntiAirInfantry: 181
+			Flak: 163
+			Scout: 156
+			CyborgLight: 154
+			Plate: 134
+			Fighter: 133
+			Wood: 132
+			ShipLight: 125
+			FlyingInfantry: 124
+			Light: 118
+			CyborgMedium: 113
+			Heroic: 105
+			AntiAirVehicle: 97
+			CyborgHeavy: 95
+			AntiAirShip: 95
+			Bomber: 89
+			Steel: 81
+			Medium: 79
+			CyborgHeroic: 77
+			Helicopter: 75
+			ShipHeavy: 74
+			AntiAirBuilding: 73
+			ShipMedium: 72
+			SubmarineLight: 70
+			Heavy: 68
+			ShipSuperheavy: 67
+			Concrete: 66
+			SubmarineHeavy: 64
+			Spaceship: 61
+			Superheavy: 56
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PercentageScale: 10000
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 17
+			None: 16
+			Flak: 15
+			AntiAirInfantry: 15
+			Plate: 14
+			Heroic: 13
+			Scout: 12
+			CyborgLight: 12
+			Fighter: 11
+			Wood: 10
+			FlyingInfantry: 10
+			Light: 9
+			CyborgMedium: 9
+			ShipLight: 9
+			Bomber: 8
+			Steel: 7
+			AntiAirVehicle: 7
+			AntiAirShip: 7
+			Medium: 6
+			CyborgHeavy: 6
+			Helicopter: 5
+			AntiAirBuilding: 5
+			ShipMedium: 5
+			ShipHeavy: 5
+			Concrete: 4
+			CyborgHeroic: 4
+			SubmarineLight: 4
+			Heavy: 3
+			ShipSuperheavy: 3
+			Spaceship: 2
+			SubmarineHeavy: 2
+			Superheavy: 1
+	Warhead@OrdinaryEnemy: AreaDamage
+		ValidRelationships: Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Infantry, Structure, Vehicle
+		Spread: 67
+		Damage: 4000
+		Falloff: 100, 0
+		Versus:
+			HAZMAT: 98
+			COMPOSITE: 42
+			BLAST: 69
+			REFLECTOR: 70
+			ARMOR: 70
+			Shield: 139
+			None: 200
+			AntiAirInfantry: 181
+			Flak: 163
+			Scout: 156
+			CyborgLight: 154
+			Plate: 134
+			Fighter: 133
+			Wood: 132
+			ShipLight: 125
+			FlyingInfantry: 124
+			Light: 118
+			CyborgMedium: 113
+			Heroic: 105
+			AntiAirVehicle: 97
+			CyborgHeavy: 95
+			AntiAirShip: 95
+			Bomber: 89
+			Steel: 81
+			Medium: 79
+			CyborgHeroic: 77
+			Helicopter: 75
+			ShipHeavy: 74
+			AntiAirBuilding: 73
+			ShipMedium: 72
+			SubmarineLight: 70
+			Heavy: 68
+			ShipSuperheavy: 67
+			Concrete: 66
+			SubmarineHeavy: 64
+			Spaceship: 61
+			Superheavy: 56
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PercentageScale: 10000
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 17
+			None: 16
+			Flak: 15
+			AntiAirInfantry: 15
+			Plate: 14
+			Heroic: 13
+			Scout: 12
+			CyborgLight: 12
+			Fighter: 11
+			Wood: 10
+			FlyingInfantry: 10
+			Light: 9
+			CyborgMedium: 9
+			ShipLight: 9
+			Bomber: 8
+			Steel: 7
+			AntiAirVehicle: 7
+			AntiAirShip: 7
+			Medium: 6
+			CyborgHeavy: 6
+			Helicopter: 5
+			AntiAirBuilding: 5
+			ShipMedium: 5
+			ShipHeavy: 5
+			Concrete: 4
+			CyborgHeroic: 4
+			SubmarineLight: 4
+			Heavy: 3
+			ShipSuperheavy: 3
+			Spaceship: 2
+			SubmarineHeavy: 2
+			Superheavy: 1
+	Warhead@SpecialEnemy: AreaDamage
+		ValidRelationships: Enemy
+		FriendlyFireDamage: 50
+		FriendlyFireSpread: 50
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Infantry, Structure
+		Spread: 67
+		Damage: 4000
+		Falloff: 100, 0
+		Versus:
+			HAZMAT: 98
+			COMPOSITE: 42
+			BLAST: 69
+			REFLECTOR: 70
+			ARMOR: 70
+			Shield: 139
+			None: 200
+			AntiAirInfantry: 181
+			Flak: 163
+			Scout: 156
+			CyborgLight: 154
+			Plate: 134
+			Fighter: 133
+			Wood: 132
+			ShipLight: 125
+			FlyingInfantry: 124
+			Light: 118
+			CyborgMedium: 113
+			Heroic: 105
+			AntiAirVehicle: 97
+			CyborgHeavy: 95
+			AntiAirShip: 95
+			Bomber: 89
+			Steel: 81
+			Medium: 24
+			CyborgHeroic: 77
+			Helicopter: 75
+			ShipHeavy: 74
+			AntiAirBuilding: 73
+			ShipMedium: 72
+			SubmarineLight: 70
+			Heavy: 18
+			ShipSuperheavy: 67
+			Concrete: 66
+			SubmarineHeavy: 64
+			Spaceship: 61
+			Superheavy: 56
+		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+		PercentageScale: 10000
+		PercentageSpread: 50
+		PercentageVersus:
+			Shield: 17
+			None: 16
+			Flak: 15
+			AntiAirInfantry: 15
+			Plate: 14
+			Heroic: 13
+			Scout: 12
+			CyborgLight: 12
+			Fighter: 11
+			Wood: 10
+			FlyingInfantry: 10
+			Light: 9
+			CyborgMedium: 9
+			ShipLight: 9
+			Bomber: 8
+			Steel: 7
+			AntiAirVehicle: 7
+			AntiAirShip: 7
+			Medium: 6
+			CyborgHeavy: 6
+			Helicopter: 5
+			AntiAirBuilding: 5
+			ShipMedium: 5
+			ShipHeavy: 5
+			Concrete: 4
+			CyborgHeroic: 4
+			SubmarineLight: 4
+			Heavy: 3
+			ShipSuperheavy: 3
+			Spaceship: 2
+			SubmarineHeavy: 2
+			Superheavy: 1
 plymouthMachineGun:
 	Inherits@wh: ^Warhead_Bullet_Light
 	Inherits@proj: ^Projectile_Bullet_Light
@@ -3363,6 +3612,9 @@ plymouthMobileMicrowave:
 		Damage: 3500
 		Versus:
 			Wood: 50
+			None: 180
+			Flak: 170
+			Plate: 140
 		DamageTypes: Prone50Percent, TriggerProne, FireDeath
 
 	Inherits@fx: ^op2_outpost2_set2
@@ -3380,6 +3632,9 @@ plymouthMobileTigerMicrowave:
 		Damage: 3500
 		Versus:
 			Wood: 50
+			None: 180
+			Flak: 170
+			Plate: 140
 		DamageTypes: Prone50Percent, TriggerProne, FireDeath
 
 	Inherits@fx: ^op2_outpost2_set2
@@ -3452,6 +3707,18 @@ plymouthRPG:
 		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
 
 	Inherits@fx: ^op2_outpost2_set4
+	Warhead@ArmorPiercing: SpreadDamage
+		ValidRelationships: Enemy
+		ValidTargets: Vehicle
+		InvalidTargets: Infantry, Air, Water, Structure
+		Spread: 128
+		Damage: 15000
+		Versus:
+			Light: 90
+			Medium: 110
+			Heavy: 125
+			Superheavy: 110
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
 plymouthTigerRPG:
 	ReloadDelay: 40
 
@@ -3484,6 +3751,18 @@ plymouthTigerRPG:
 		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
 
 	Inherits@fx: ^op2_outpost2_set4
+	Warhead@ArmorPiercing: SpreadDamage
+		ValidRelationships: Enemy
+		ValidTargets: Vehicle
+		InvalidTargets: Infantry, Air, Water, Structure
+		Spread: 128
+		Damage: 15000
+		Versus:
+			Light: 90
+			Medium: 110
+			Heavy: 125
+			Superheavy: 110
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
 plymouthDefenceRPG:
 	Range: 7168
 	ReloadDelay: 50
@@ -4750,7 +5029,7 @@ plymouth_Tiger_EMP:
 	Inherits@fx: ^op2_outpost2_set1
 	ReloadDelay: 40
 	Warhead@2Ext: GrantExternalCondition
-		InvalidTargets: Air
+		InvalidTargets: Air, Shielded
 		Condition: empdisable
 		Duration: 150
 		Range: 768
@@ -5502,3 +5781,142 @@ supernova_missile_super:
 		Intensity: 5
 		Multiplier: 1,1
 	Inherits@fx: ^op2_outpost2_supernova_missile_super
+
+
+^PlymouthScoutPatrolEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 67
+	Damage: 4000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 139
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Scout: 156
+		CyborgLight: 154
+		Plate: 134
+		Fighter: 133
+		Wood: 132
+		ShipLight: 125
+		FlyingInfantry: 124
+		Light: 118
+		CyborgMedium: 113
+		Heroic: 105
+		AntiAirVehicle: 97
+		CyborgHeavy: 95
+		AntiAirShip: 95
+		Bomber: 89
+		Steel: 81
+		Medium: 79
+		CyborgHeroic: 77
+		Helicopter: 75
+		ShipHeavy: 74
+		AntiAirBuilding: 73
+		ShipMedium: 72
+		SubmarineLight: 70
+		Heavy: 68
+		ShipSuperheavy: 67
+		Concrete: 66
+		SubmarineHeavy: 64
+		Spaceship: 61
+		Superheavy: 56
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 16
+		Flak: 15
+		AntiAirInfantry: 15
+		Plate: 14
+		Heroic: 13
+		Scout: 12
+		CyborgLight: 12
+		Fighter: 11
+		Wood: 10
+		FlyingInfantry: 10
+		Light: 9
+		CyborgMedium: 9
+		ShipLight: 9
+		Bomber: 8
+		Steel: 7
+		AntiAirVehicle: 7
+		AntiAirShip: 7
+		Medium: 6
+		CyborgHeavy: 6
+		Helicopter: 5
+		AntiAirBuilding: 5
+		ShipMedium: 5
+		ShipHeavy: 5
+		Concrete: 4
+		CyborgHeroic: 4
+		SubmarineLight: 4
+		Heavy: 3
+		ShipSuperheavy: 3
+		Spaceship: 2
+		SubmarineHeavy: 2
+		Superheavy: 1
+	ValidRelationships: Enemy
+
+PlymouthScoutPatrol:
+	Inherits: plymouthMachineGun
+	Warhead@Bullet_Light:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^PlymouthScoutPatrolEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^PlymouthScoutPatrolEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^PlymouthScoutPatrolEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^PlymouthScoutPatrolEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Heavy: 18
+			Medium: 24
+			Superheavy: 12
+
+
+PlymouthScorpionPatrol:
+	Inherits: plymouthScorpion
+	Warhead@1Dam:
+		ValidRelationships: Ally, Neutral
+	Warhead@Field: SpreadDamage
+		ValidRelationships: Enemy
+		ValidTargets: Ground
+		InvalidTargets: Air, Water, Structure
+		Spread: 42
+		Damage: 2500
+		Versus:
+			None: 160
+			Flak: 150
+			Plate: 115
+			Scout: 120
+			Light: 105
+			Medium: 60
+			Heavy: 40
+			Superheavy: 25
+			Shield: 20
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath
+	Warhead@Site: SpreadDamage
+		ValidRelationships: Enemy
+		ValidTargets: Structure, Water
+		InvalidTargets: Air
+		Spread: 42
+		Damage: 500
+		Versus:
+			Wood: 50
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath

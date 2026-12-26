@@ -1711,7 +1711,7 @@
     "prerequisites": [
      "~asianalliance_constructionyard",
      "asianalliance_battlelab",
-     "derricklimit"
+     "derricklimit_tech_access"
     ],
     "queue": [
      "Building",
@@ -2281,7 +2281,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/buildings.yaml#Valued.Cost",
-     "v": "2500"
+     "v": "2000"
     },
     "design": {
      "class_anchor": null,
@@ -2729,14 +2729,12 @@
       "requires": "!rank-elite",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Melee_Medium",
-       "^Projectile_InstantHit",
-       "^Effect_Melee_Medium"
+       "AsianCrocBite"
       ],
       "warheads": [
        "^Warhead_Melee_Medium"
       ],
-      "weapon": "AsianCrocBite",
+      "weapon": "AsianCrocBiteContact",
       "weapon_class_source": "template"
      },
      {
@@ -2759,14 +2757,12 @@
       "requires": "rank-elite",
       "slot": "Armament@ELITE",
       "versus_templates": [
-       "^Warhead_Melee_Medium",
-       "^Projectile_InstantHit",
-       "^Effect_Melee_Medium"
+       "AsianCrocBite_elite"
       ],
       "warheads": [
        "^Warhead_Melee_Medium"
       ],
-      "weapon": "AsianCrocBite_elite",
+      "weapon": "AsianCrocBite_eliteContact",
       "weapon_class_source": "template"
      }
     ],
@@ -4069,7 +4065,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/infantry.yaml#Mobile.Speed",
-     "v": "53"
+     "v": "65"
     }
    },
    "asianalliance_japanesesamurai": {
@@ -4237,6 +4233,27 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/weapons.yaml",
@@ -4247,14 +4264,13 @@
       "requires": "!rank-elite",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Medium_RA2"
+       "^FieldRifleOrder",
+       "asianalliance_asianmilitia_shotgun"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "asianalliance_asianmilitia_shotgun",
+      "weapon": "asianalliance_asianmilitia_shotgun_field",
       "weapon_class_source": "template"
      },
      {
@@ -4267,6 +4283,34 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/weapons.yaml",
@@ -4277,14 +4321,12 @@
       "requires": "rank-elite",
       "slot": "Armament@ELITE",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Medium_RA2"
+       "asianalliance_asianmilitia_shotgun_elite"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "asianalliance_asianmilitia_shotgun_elite",
+      "weapon": "MilitiaEliteFieldShotgun",
       "weapon_class_source": "template"
      },
      {
@@ -4615,15 +4657,12 @@
       "requires": "!rank-elite",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_CannonHE_Heavy",
-       "^Projectile_Shell_Heavy",
-       "^Effect_Apoc_AP_RA2",
-       "^Effect_Flame_Heavy"
+       "AsianSinglePlasma"
       ],
       "warheads": [
        "^Warhead_CannonHE_Heavy"
       ],
-      "weapon": "AsianSinglePlasma",
+      "weapon": "AsianFieldPlasma",
       "weapon_class_source": "template"
      },
      {
@@ -4696,15 +4735,12 @@
       "requires": "rank-elite",
       "slot": "Armament@ELITE",
       "versus_templates": [
-       "^Warhead_CannonHE_Heavy",
-       "^Projectile_Shell_Heavy",
-       "^Effect_Apoc_AP_RA2",
-       "^Effect_Flame_Heavy"
+       "AsianSinglePlasma_elite"
       ],
       "warheads": [
        "^Warhead_CannonHE_Heavy"
       ],
-      "weapon": "AsianSinglePlasma_elite",
+      "weapon": "AsianFieldPlasma_elite",
       "weapon_class_source": "template"
      },
      {
@@ -5471,6 +5507,34 @@
         "spread": "250",
         "tag": "ArrowWeaponPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "13888",
+        "falloff": "100, 0",
+        "spread": "59",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "13888",
+        "falloff": "100, 0",
+        "spread": "59",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "13888",
+        "falloff": "100, 0",
+        "spread": "59",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "13888",
+        "falloff": "100, 0",
+        "spread": "59",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/weapons.yaml",
@@ -5482,10 +5546,10 @@
       "requires": "!rank-elite",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Arrow_Light_Flat"
+       "AsianMaidenBow"
       ],
       "warheads": [],
-      "weapon": "AsianMaidenBow",
+      "weapon": "AsianMaidenBowField",
       "weapon_class_source": "none"
      },
      {
@@ -5540,6 +5604,34 @@
         "spread": "250",
         "tag": "ArrowWeaponPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "13888",
+        "falloff": "100, 0",
+        "spread": "59",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "13888",
+        "falloff": "100, 0",
+        "spread": "59",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "13888",
+        "falloff": "100, 0",
+        "spread": "59",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "13888",
+        "falloff": "100, 0",
+        "spread": "59",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/weapons.yaml",
@@ -5550,9 +5642,11 @@
       "reloaddelay": "68",
       "requires": "rank-elite",
       "slot": "Armament@ELITE",
-      "versus_templates": [],
+      "versus_templates": [
+       "AsianMaidenBow_elite"
+      ],
       "warheads": [],
-      "weapon": "AsianMaidenBow_elite",
+      "weapon": "AsianMaidenBow_eliteField",
       "weapon_class_source": "none"
      },
      {
@@ -5991,7 +6085,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/naval.yaml#Valued.Cost",
-     "v": "1400"
+     "v": "1700"
     },
     "design": {
      "category": "Naval",
@@ -6711,7 +6805,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/naval.yaml#Valued.Cost",
-     "v": "2000"
+     "v": "2300"
     },
     "design": {
      "category": "Naval",
@@ -9146,6 +9240,13 @@
         "spread": "111",
         "tag": "MagicWeaponPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "6000",
+        "falloff": "100, 0",
+        "spread": "52",
+        "tag": "QuasarFoot",
+        "type": "SpreadDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/AsianAlliance/yaml/weapons.yaml",

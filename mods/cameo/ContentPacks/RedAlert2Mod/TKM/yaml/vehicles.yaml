@@ -116,7 +116,7 @@ tkm_as42:
 		AmmoUsage: 2
 		RequiresCondition: !tkm_upgrade_cryorocketsupgrade && !tkm_upgrade_twinrocketsupgrade && !tkm_upgrade_incendiaryrocketsupgrade
 	Armament@PRIMARYNATO:
-		Weapon: tkmcryorockets
+		Weapon: AS42EMPRockets
 		LocalOffset: -160,-276,232
 		LocalYaw: 100
 		MuzzleSequence: muzzle
@@ -159,6 +159,12 @@ tkm_as42:
 	RenderSprites:
 		Image: tkm_as42
 		PlayerPalette: player_rgba
+	Armament@ReserveAA:
+		Weapon: AS42ReserveAA
+		LocalOffset: -160,-276,232
+		MuzzleSequence: muzzle
+		AmmoUsage: 2
+		RequiresCondition: tkm_upgrade_incendiaryrocketsupgrade
 tkm_technical:
 	Inherits: ^Vehicle
 	Inherits@Template: ^ScoutVehicleTemplate
@@ -192,7 +198,7 @@ tkm_technical:
 		TurnSpeed: 35
 		Offset: -160,0,200
 	Armament:
-		Weapon: tkmtechmg
+		Weapon: TKMTechnicalFieldMG
 		LocalOffset: 171,0,285
 		MuzzleSequence: muzzle
 		RequiresCondition: !tkm_upgrade_titanarmorpiercingbulletsupgrade
@@ -257,7 +263,7 @@ tkm_technicaltank:
 		TurnSpeed: 22
 		Offset: -160,0,400
 	Armament@cannon:
-		Weapon: tkmltgun
+		Weapon: TechnicalTankFieldCannon
 		Recoil: 64
 		RecoilRecovery: 38
 		LocalOffset: 768,85,90, 768,-85,90
@@ -265,10 +271,10 @@ tkm_technicaltank:
 	Armament@missiles:
 		Weapon: tkmtwinrocketstechnicaltank
 		LocalOffset: 500,0,400
-		RequiresCondition: tkm_upgrade_twinrocketsupgrade
-	GrantConditionOnPrerequisite@tkm_upgrade_twinrocketsupgrade:
-		Condition: tkm_upgrade_twinrocketsupgrade
-		Prerequisites: tkm_upgrade_twinrocketsupgrade
+		RequiresCondition: tkm_upgrade_technicaltankrocketaddon
+	GrantConditionOnPrerequisite@tkm_upgrade_technicaltankrocketaddon:
+		Condition: tkm_upgrade_technicaltankrocketaddon
+		Prerequisites: tkm_upgrade_technicaltankrocketaddon
 	WithMuzzleOverlay:
 	AttackTurreted:
 	SelectionDecorations:
@@ -279,7 +285,7 @@ tkm_technicaltank:
 	Voiced:
 		VoiceSet: TSVehicle
 	ActorStatValues:
-		Upgrades: tkm_upgrade_twinrocketsupgrade, tkm_upgrade_heavytitanplating
+		Upgrades: tkm_upgrade_technicaltankrocketaddon, tkm_upgrade_heavytitanplating
 	DamageMultiplier:
 		Modifier: 75
 		RequiresCondition: tkm_upgrade_heavytitanplating
@@ -322,7 +328,7 @@ tkm_quadtruck:
 		TurnSpeed: 18
 		Offset: -350,0,250
 	Armament@AG:
-		Weapon: TKMQuadCannonAG
+		Weapon: BerezkaQuadGround
 		Recoil: 43
 		LocalOffset: 500,100,450, 500,-100,450
 		MuzzleSequence: muzzle
@@ -373,7 +379,7 @@ tkm_zaza:
 		TurnSpeed: 15
 		Offset: -160,0,500
 	Armament@AG:
-		Weapon: TKMZazaCannonAG
+		Weapon: TitanZazaGround
 		Recoil: 43
 		LocalOffset: 500,100,450, 500,-100,450
 		MuzzleSequence: muzzle
@@ -431,7 +437,7 @@ tkm_stryker:
 		TurnSpeed: 21
 		Offset: -350,0,325
 	Armament:
-		Weapon: tkmstrykermg
+		Weapon: NatoStrykerGun
 		LocalOffset: 171,0,85
 		MuzzleSequence: muzzle
 	Armament@missile:
@@ -619,7 +625,7 @@ tkm_trenchtruck:
 	Inherits@EMP: ^TurretEMP
 	Inherits@vo: ^AttackTurretedVoice
 	Valued:
-		Cost: 2500
+		Cost: 1500
 	Tooltip:
 		Name: Trench Truck
 	Transforms:
@@ -633,7 +639,7 @@ tkm_trenchtruck:
 		Prerequisites: ~tkm_warfactory, tkm_techcenter, ~tkm_upgrade_berezkaarsenalupgrade, ~!tkm_promotion_trenchtank
 		Queue: Vehicle, RAVehicle
 		Description: TKM forward base. Provides Buildable Area.
-		BuildDuration: 3000
+		BuildDuration: 1800
 	Armor:
 		Type: Heavy
 	Mobile:
@@ -753,7 +759,7 @@ tkm_radartruck:
 		BuildPaletteOrder: 25
 		Prerequisites: ~tkm_warfactory, ~tkm_promotion_radartruck
 		Queue: Vehicle, RAVehicle
-		Description: actor_jeep.description
+		Description: Long-range radar support. No direct damage.\n  Pulses mark nearby enemies for allied fire.\n  Marked targets take 25% more damage.
 	Mobile:
 		Speed: 75
 		TurnSpeed: 30
@@ -799,7 +805,7 @@ tkm_repairtruck:
 		BuildPaletteOrder: 26
 		Prerequisites: ~tkm_warfactory, ~tkm_promotion_repairtruck
 		Queue: Vehicle, RAVehicle
-		Description: actor_jeep.description
+		Description: actor_tkm_repairtruck.description
 	Armament@repair:
 		Name: repair
 		Weapon: RA2IFVRepair
@@ -808,6 +814,7 @@ tkm_repairtruck:
 		LocalOffset: 240,160,240
 		PauseOnCondition: !ammo
 	AmmoPool:
+		Armaments: repair
 		Ammo: 10
 		AmmoCondition: ammo
 	ReloadAmmoPool:
@@ -862,7 +869,7 @@ tkm_medictruck:
 		BuildPaletteOrder: 27
 		Prerequisites: ~tkm_warfactory, ~tkm_promotion_medictruck
 		Queue: Vehicle, RAVehicle
-		Description: actor_jeep.description
+		Description: actor_tkm_medictruck.description
 	Armament@Heal:
 		Weapon: TKMMedicHeal
 		TargetRelationships: Ally
@@ -897,6 +904,7 @@ tkm_medictruck:
 	WithFacingSpriteBody:
 	WithSpriteTurret:
 	AttackTurreted:
+		PauseOnCondition: disabled || blinded
 	RenderSprites:
 		Image: tkm_medictruck
 		PlayerPalette: player_rgba
@@ -1045,6 +1053,9 @@ tkm_t30:
 		Locomotor: tracked
 		Speed: 50
 		TurnSpeed: 10
+	ChangesHealth@SelfHealing:
+		Step: 80
+		DamageCooldown: 125
 	Health:
 		HP: 400000
 	Repairable:
@@ -1087,6 +1098,7 @@ tkm_battlebus:
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
 	Inherits@anim: ^RA2Vehicle
 	Inherits@EXPERIENCE: ^GainsExperienceRA2
+	Inherits@TKMUpgradeHeavyTitanPlating: ^TKMUpgradeHeavyTitanPlating
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@vo: ^AttackFrontalVoice
 	Inherits@EMP: ^FrontalEMP
@@ -1143,7 +1155,7 @@ tkm_battlebus:
 		PortOffsets: 384,0,128, -384,0,128, 224,-341,128, -224,-341,128, 224,341,128, -224,341,128
 		PauseOnCondition: chronobeamed
 	ActorStatValues:
-		Upgrades: tkm_upgrade_berezkaarsenalupgrade, tkm_upgrade_titanarsenalupgrade, tkm_upgrade_natoarsenalupgrade
+		Upgrades: tkm_upgrade_berezkaarsenalupgrade, tkm_upgrade_titanarsenalupgrade, tkm_upgrade_natoarsenalupgrade, tkm_upgrade_heavytitanplating
 	RevealOnFire:
 		ArmamentNames: primary, garrisoned
 	AutoTarget:
@@ -1252,7 +1264,8 @@ tkm_sandmarine:
 	Repairable:
 		HpPerStep: 6000
 	ChangesHealth@SelfHealing:
-		Step: 48
+		Step: 160
+		DamageCooldown: 125
 	Cargo:
 		InitialUnits:
 		Types: Infantry, Hacker, Fremen, Vehicle
@@ -1390,7 +1403,7 @@ tkm_flakbus:
 		BuildPaletteOrder: 25
 		Prerequisites: ~tkm_warfactory, tkm_techcenter, ~tkm_promotion_flakbus
 		Queue: Vehicle, RAVehicle
-		Description: actor_jeep.description
+		Description: actor_tkm_flakbus.description
 	Transforms:
 		IntoActor: tkmratflakdeployed
 		Offset: 0,0
@@ -1453,7 +1466,8 @@ tkm_bigshiee:
 	Repairable:
 		HpPerStep: 6000
 	ChangesHealth@SelfHealing:
-		Step: 48
+		Step: 100
+		DamageCooldown: 125
 	#Turreted:
 	#	TurnSpeed: 1023
 	Armament@PRIMARY:
@@ -1461,7 +1475,7 @@ tkm_bigshiee:
 		LocalOffset: -160,-276,232, -160,276,232
 		LocalYaw: 100
 		MuzzleSequence: muzzle
-		RequiresCondition: !tkm_upgrade_cryorocketsupgrade && !tkm_upgrade_twinrocketsupgrade && !uptitanarsenalupgrade
+		RequiresCondition: !tkm_upgrade_cryorocketsupgrade && !tkm_upgrade_twinrocketsupgrade && !tkm_upgrade_incendiaryrocketsupgrade
 	# Armament@SECONDARY:
 	# 	Weapon: SandmarineTusk
 	# 	LocalOffset: -160,276,232

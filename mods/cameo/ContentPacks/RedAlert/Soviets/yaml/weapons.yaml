@@ -1479,7 +1479,7 @@ ra1_soviets_katyusha_v1rockets:
 	Projectile: Bullet
 		Blockable: false
 		Shadow: true
-		Inaccuracy: 1000
+		Inaccuracy: 700
 		Image: MISSILE
 		TrailImage: smokey
 		TrailDelay: 1
@@ -2242,7 +2242,7 @@ ra1_soviets_v2rocketlauncher_scudthermobaric:
 		PhysicalStateScale: 100
 	Warhead@Demolition_Heavy:
 		InvalidTargets: Air
-		Damage: 195991
+		Damage: 117595
 	-Warhead@MissileHE_Heavy:
 	Warhead@ShieldHit:
 		InvalidTargets: Air
@@ -2381,6 +2381,9 @@ ra1_soviets_nuclearv2launcher_scudnukethermobaric:
 		TrailDelay: 2
 		ContrailDelay: 2
 	Warhead@Nuclear_Super: AreaDamage
+		Versus:
+			Heavy: 104
+			Superheavy: 108
 		InvalidTargets: Air
 		ValidRelationships: Enemy
 		AffectsParent: true
@@ -4158,6 +4161,27 @@ ra1_soviets_hindattackhelicopter_hindmissilesnuclear:
 		DamageTypes: Prone75Percent, TriggerProne, SmallExplosionDeath
 		UpdatesUnitStatistics: false
 		PercentageDenominator: 200
+	Warhead@NuclearPenetrator: AreaDamage
+		ValidTargets: Tank
+		InvalidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Enemy
+		Spread: 64
+		Falloff: 100, 50, 0
+		Damage: 2000
+		Versus:
+			None: 0
+			Wood: 0
+			Steel: 0
+			Plate: 0
+			Heroic: 0
+			Scout: 0
+			Light: 0
+			Medium: 25
+			Heavy: 100
+			Superheavy: 140
+			Shield: 0
+			AntiAirVehicle: 0
+		DamageTypes: ExplosionDeath
 ra1_soviets_kamovattackhelicopter_kamovmissilestesla:
 	Inherits@roleflat: ^Warhead_MissileTesla_Medium
 	Inherits@4: ^TeslaWeapon
@@ -7272,6 +7296,27 @@ ra1_soviets_migattackbomber_thermobaricmaverick:
 		ForceGround: true
 		OwnerType: InternalName
 		InternalOwner: Neutral
+	Warhead@NuclearPenetrator: AreaDamage
+		ValidTargets: Tank
+		InvalidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Enemy
+		Spread: 64
+		Falloff: 100, 50, 0
+		Damage: 36000
+		Versus:
+			None: 0
+			Wood: 0
+			Steel: 0
+			Plate: 0
+			Heroic: 0
+			Scout: 0
+			Light: 0
+			Medium: 25
+			Heavy: 100
+			Superheavy: 140
+			Shield: 0
+			AntiAirVehicle: 0
+		DamageTypes: ExplosionDeath
 ra1_soviets_su57attackbomber_missile:
 	Inherits@missilerole: ^Warhead_MissileAP_Heavy
 	Inherits@proj: ^Projectile_Missile_Heavy
@@ -7339,7 +7384,7 @@ ra1_soviets_su57attackbomber_missile_thermobaric:
 		PercentageDenominator: 10000
 		InvalidTargets: Air
 		PercentageScale: 7143
-		Damage: 48300
+		Damage: 55200
 	Warhead@Effect2: CreateEffect
 		ValidTargets: Ground, Water, Air
 		Explosions: large_napalm
@@ -7404,13 +7449,13 @@ ra1_soviets_heavytank_105mmthermobaric:
 			Steel: 153
 			Plate: 115
 			Concrete: 92
-			Scout: 91
-			Light: 90
-			Medium: 87
-			Heavy: 68
+			Scout: 120
+			Light: 104
+			Medium: 103
+			Heavy: 86
 			Fighter: 67
 			Bomber: 64
-			Superheavy: 57
+			Superheavy: 65
 			Helicopter: 56
 			Heroic: 53
 			Spaceship: 51
@@ -7478,6 +7523,10 @@ ra1_soviets_hammertank_cannon:
 	Projectile: Bullet
 		Speed: 682
 	Warhead@CannonHE_Heavy:
+		Versus:
+			Medium: 165
+			Heavy: 156
+			Superheavy: 148
 		Damage: 12000
 	Warhead@Effect: CreateEffect
 		Explosions: poof
@@ -7502,7 +7551,9 @@ ra1_soviets_hammertank_cannon_thermobaric:
 		Versus:
 			Scout: 110
 			Light: 99
-			Medium: 92
+			Medium: 124
+			Heavy: 117
+			Superheavy: 111
 			FlyingInfantry: 102
 			CyborgLight: 135
 			CyborgMedium: 129
@@ -7813,6 +7864,10 @@ ra1_soviets_kotinnucleartank_kotincannon:
 	Projectile: Bullet
 		Speed: 642
 	Warhead@CannonHE_Heavy:
+		Versus:
+			Medium: 180
+			Heavy: 172
+			Superheavy: 162
 		Damage: 12000
 	Warhead@Radiation: CreateTintedCells
 		InvalidTargets: RadiationImmmune
@@ -8141,11 +8196,11 @@ ra120mmThermobaricTargetingComputer:
 			Flak: 147
 			Concrete: 130
 			Plate: 128
-			Scout: 89
-			Light: 85
-			Medium: 84
-			Heavy: 83
-			Superheavy: 82
+			Scout: 122
+			Light: 110
+			Medium: 102
+			Heavy: 95
+			Superheavy: 93
 			Heroic: 74
 			Fighter: 69
 			Bomber: 63
@@ -8821,6 +8876,27 @@ MammothTuskThermobaric:
 			SubmarineHeavy: 23
 		DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
 		UpdatesUnitStatistics: false
+	Warhead@NuclearPenetrator: AreaDamage
+		ValidTargets: Tank
+		InvalidTargets: Air, Water, Structure, Infantry
+		ValidRelationships: Enemy
+		Spread: 64
+		Falloff: 100, 50, 0
+		Damage: 15000
+		Versus:
+			None: 0
+			Wood: 0
+			Steel: 0
+			Plate: 0
+			Heroic: 0
+			Scout: 0
+			Light: 0
+			Medium: 25
+			Heavy: 100
+			Superheavy: 140
+			Shield: 0
+			AntiAirVehicle: 0
+		DamageTypes: ExplosionDeath
 MammothTuskThermobaricTargetingComputer:
 	Inherits: MammothTuskThermobaric
 	ValidTargets: Ground, Water, Air
@@ -9532,11 +9608,11 @@ ra1_soviets_siegemammothtank_ra120mm2thermobaric:
 			Flak: 147
 			Concrete: 130
 			Plate: 128
-			Scout: 89
-			Light: 85
-			Medium: 84
-			Heavy: 83
-			Superheavy: 82
+			Scout: 122
+			Light: 110
+			Medium: 102
+			Heavy: 95
+			Superheavy: 93
 			Heroic: 74
 			Fighter: 69
 			Bomber: 63
@@ -9792,11 +9868,11 @@ ra1_soviets_siegemammothtank_ra120mm2thermobarictargetingcomputer:
 			Flak: 147
 			Concrete: 130
 			Plate: 128
-			Scout: 89
-			Light: 85
-			Medium: 84
-			Heavy: 83
-			Superheavy: 82
+			Scout: 122
+			Light: 110
+			Medium: 102
+			Heavy: 95
+			Superheavy: 93
 			Heroic: 74
 			Fighter: 69
 			Bomber: 63
@@ -10171,7 +10247,12 @@ ra1_soviets_siegemammothtank_mammothtusk2thermobaric:
 
 		ImpactActors: false
 		ValidTargets: Air
-	Warhead@Thermobaric_Heavy:
+	Warhead@Thermobaric_Heavy: AreaDamage
+		Versus:
+			Fighter: 105
+			Bomber: 97
+			Helicopter: 84
+			Spaceship: 74
 		ValidTargets: Ground, Water, Air
 		Damage: 48000
 		PercentageScale: 0
@@ -10362,6 +10443,12 @@ ra1_soviets_siegemammothtank_mammothtusk2thermobaric:
 		InvalidTargets: Vehicle, Structure, wall, Husk, Creep
 ra1_soviets_siegemammothtank_mammothtusk2thermobarictargetingcomputer:
 	Inherits: ra1_soviets_siegemammothtank_mammothtusk2thermobaric
+	Warhead@Thermobaric_Heavy: AreaDamage
+		Versus:
+			Fighter: 105
+			Bomber: 104
+			Helicopter: 120
+			Spaceship: 145
 	ReloadDelay: 105
 	ValidTargets: Ground, Water, Air
 
@@ -12986,6 +13073,19 @@ ra1_soviets_gatlingtank_teslaragatlingtankcannon:
 	Warhead@EMPUnit: AffectsIntegrity
 		InvalidTargets: Air
 		Damage: 1000
+	Warhead@TeslaFoot: SpreadDamage
+		ValidTargets: Infantry
+		InvalidTargets: Vehicle, Water, Air, Structure, wall, Husk
+		ValidRelationships: Enemy
+		Spread: 93
+		Falloff: 100, 0
+		Damage: 15000
+		Versus:
+			Flak: 80
+			Plate: 60
+			Heroic: 30
+			Shield: 0
+		DamageTypes: Prone75Percent, TriggerProne, ElectricityDeath
 
 ra1_soviets_gatlingtank_teslaragatlingtankcannonarc:
 	Inherits@wh: ^Warhead_Tesla_Heavy
@@ -13015,6 +13115,19 @@ ra1_soviets_gatlingtank_teslaragatlingtankcannonarc:
 		AimChance: 100
 		AllowDirectHit: true
 		AimTargetStances: Enemy, Neutral
+	Warhead@TeslaFoot: SpreadDamage
+		ValidTargets: Infantry
+		InvalidTargets: Vehicle, Water, Air, Structure, wall, Husk
+		ValidRelationships: Enemy
+		Spread: 93
+		Falloff: 100, 0
+		Damage: 15000
+		Versus:
+			Flak: 80
+			Plate: 60
+			Heroic: 30
+			Shield: 0
+		DamageTypes: Prone75Percent, TriggerProne, ElectricityDeath
 
 ra1_soviets_gatlingtank_teslaragatlingtankcannonarcfragment1:
 	Inherits@wh: ^Warhead_Tesla_Heavy
@@ -13282,6 +13395,10 @@ ra1_soviets_kotinnucleartank_kotincannonnuclearshell:
 	Projectile: Bullet
 		Speed: 642
 	Warhead@CannonNuke_Heavy:
+		Versus:
+			Medium: 141
+			Heavy: 135
+			Superheavy: 126
 		InvalidTargets: Air
 		Damage: 16000
 	Warhead@Radiation: CreateTintedCells
@@ -13893,17 +14010,17 @@ ra1_soviets_v2rocketlauncher_scud:
 	MinRange: 2519
 	Warhead@MissileHE_Heavy: AreaDamage
 		Versus:
-			None: 79
-			Light: 126
-			Medium: 118
-			Heavy: 114
-			Superheavy: 113
-			Scout: 129
-			Plate: 63
+			None: 120
+			Light: 98
+			Medium: 93
+			Heavy: 90
+			Superheavy: 88
+			Scout: 105
+			Plate: 88
 			Concrete: 115
 			Wood: 128
 			Steel: 116
-			Flak: 75
+			Flak: 115
 			Heroic: 62
 			Bomber: 95
 			Fighter: 103
@@ -14188,11 +14305,11 @@ ra1_soviets_mammothtank_ra120mmthermobaric:
 			Flak: 147
 			Concrete: 130
 			Plate: 128
-			Scout: 89
-			Light: 85
-			Medium: 84
-			Heavy: 83
-			Superheavy: 82
+			Scout: 122
+			Light: 110
+			Medium: 102
+			Heavy: 95
+			Superheavy: 93
 			Heroic: 74
 			Fighter: 69
 			Bomber: 63
@@ -14731,7 +14848,7 @@ ra1_soviets_mortarsoldier_siegemortarthermobaric_ExplicitDamage3of4:
 		ContrailStartColor: FFBB8844
 		ContrailEndColor: 33221100
 	Warhead@Thermobaric_Heavy:
-		Damage: 18000
+		Damage: 21000
 		DamageTypes: Prone75Percent, TriggerProne, FireDeath, Incendiary
 		PercentageScale: 10000
 		PercentageDenominator: 10000
@@ -14809,3 +14926,517 @@ MammothTuskTeslaFragment2Ground_ExplicitDamage1of4:
 		FadeFrames: 10
 	Warhead@ShieldHitEffect:
 		ImpactSounds: shielded_shell_hit1.wav, shielded_shell_hit2.wav, shielded_shell_hit3.wav, shielded_shell_hit4.wav
+
+ra1_soviets_rifleinfantry_carbine_field:
+	Inherits@Order: ^FieldRifleOrder
+	Warhead@OtherGroundOriginal: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidTargets: Ground
+		Damage: 3604
+		PercentageDenominator: 10000
+		InvalidTargets: Air, Water, Structure, Infantry, Vehicle
+	Warhead@FriendlyOriginal: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Ally, Neutral
+		ValidTargets: Vehicle
+		Damage: 3604
+		PercentageDenominator: 10000
+		InvalidTargets: Air, Water, Structure, Infantry
+	Warhead@EnemyVehicle: AreaDamage
+		Inherits: ^FieldRifleHit
+		ValidRelationships: Enemy
+		ValidTargets: Vehicle
+		Damage: 3604
+		Versus:
+			Scout: 24
+			Light: 20
+		PercentageDenominator: 10000
+		InvalidTargets: Air, Water, Structure, Infantry
+	Inherits@Base: ra1_soviets_rifleinfantry_carbine
+	Warhead@Bullet_Light: AreaDamage
+		ValidTargets: Air, Water, Structure, Infantry
+
+
+^SovietGatlingFieldEnemyHit:
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 100
+	Damage: 2000
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 98
+		COMPOSITE: 42
+		BLAST: 69
+		REFLECTOR: 70
+		ARMOR: 70
+		Shield: 150
+		None: 200
+		AntiAirInfantry: 181
+		Flak: 163
+		Plate: 155
+		CyborgLight: 151
+		Scout: 123
+		CyborgMedium: 121
+		FlyingInfantry: 118
+		Light: 114
+		ShipLight: 109
+		CyborgHeavy: 107
+		Fighter: 106
+		Wood: 104
+		AntiAirVehicle: 101
+		Bomber: 98
+		Heroic: 95
+		AntiAirShip: 93
+		Steel: 92
+		Medium: 90
+		ShipHeavy: 83
+		Helicopter: 82
+		AntiAirBuilding: 80
+		ShipMedium: 79
+		CyborgHeroic: 77
+		ShipSuperheavy: 76
+		SubmarineLight: 76
+		Heavy: 74
+		SubmarineHeavy: 72
+		Concrete: 69
+		Spaceship: 64
+		Superheavy: 62
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageScale: 10000
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		None: 20
+		Flak: 19
+		AntiAirInfantry: 19
+		Plate: 18
+		Heroic: 17
+		Scout: 16
+		CyborgLight: 16
+		Fighter: 15
+		Wood: 14
+		FlyingInfantry: 14
+		CyborgMedium: 14
+		Light: 13
+		ShipLight: 13
+		Bomber: 12
+		Steel: 11
+		CyborgHeavy: 11
+		AntiAirVehicle: 11
+		AntiAirShip: 11
+		Medium: 10
+		Helicopter: 9
+		CyborgHeroic: 9
+		AntiAirBuilding: 9
+		ShipMedium: 9
+		ShipHeavy: 9
+		Concrete: 8
+		SubmarineLight: 8
+		Heavy: 7
+		ShipSuperheavy: 7
+		SubmarineHeavy: 7
+		Spaceship: 6
+		Superheavy: 5
+	ValidRelationships: Enemy
+
+SovietGatlingField:
+	Inherits: ra1_soviets_gatlingtank_ragatlingtankcannon
+	Warhead@Bullet_Medium:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^SovietGatlingFieldEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^SovietGatlingFieldEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^SovietGatlingFieldEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^SovietGatlingFieldEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Damage: 10400
+
+
+^SovietIncendiaryGatlingFieldEnemyHit:
+	Damage: 4000
+	PercentageScale: 9975
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 200
+	Falloff: 100, 90, 78, 60, 0
+	Versus:
+		HAZMAT: 39
+		COMPOSITE: 76
+		BLAST: 66
+		REFLECTOR: 99
+		ARMOR: 70
+		Shield: 205
+		None: 200
+		Wood: 194
+		Flak: 165
+		Steel: 164
+		Scout: 117
+		Plate: 107
+		Concrete: 92
+		Light: 84
+		Fighter: 72
+		Medium: 69
+		Heroic: 63
+		Heavy: 61
+		Bomber: 59
+		Superheavy: 55
+		Helicopter: 52
+		Spaceship: 46
+		FlyingInfantry: 100
+		CyborgLight: 130
+		CyborgMedium: 107
+		CyborgHeavy: 81
+		CyborgHeroic: 59
+		AntiAirInfantry: 182
+		AntiAirVehicle: 76
+		AntiAirBuilding: 123
+		ShipLight: 128
+		ShipMedium: 80
+		ShipHeavy: 100
+		ShipSuperheavy: 95
+		AntiAirShip: 101
+		SubmarineLight: 70
+		SubmarineHeavy: 74
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PhysicalStateName: Temperature
+	PhysicalStateScale: 100
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 16
+		Wood: 15
+		Flak: 14
+		Steel: 13
+		Plate: 12
+		Concrete: 11
+		Heroic: 10
+		Scout: 9
+		Light: 8
+		Medium: 7
+		Heavy: 6
+		Superheavy: 5
+		Fighter: 4
+		Bomber: 3
+		Helicopter: 2
+		Spaceship: 1
+		FlyingInfantry: 6
+		CyborgLight: 11
+		CyborgMedium: 10
+		CyborgHeavy: 8
+		CyborgHeroic: 7
+		AntiAirInfantry: 15
+		AntiAirVehicle: 7
+		AntiAirBuilding: 12
+		ShipLight: 11
+		ShipMedium: 9
+		ShipHeavy: 9
+		ShipSuperheavy: 8
+		AntiAirShip: 10
+		SubmarineLight: 7
+		SubmarineHeavy: 7
+	ValidRelationships: Enemy
+
+SovietIncendiaryGatlingField:
+	Inherits: ra1_soviets_gatlingtank_incendiaryragatlingtankcannon
+	Warhead@Flame_Light_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^SovietIncendiaryGatlingFieldEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^SovietIncendiaryGatlingFieldEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^SovietIncendiaryGatlingFieldEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure
+	Warhead@Foot: AreaDamage
+		Inherits: ^SovietIncendiaryGatlingFieldEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure, Vehicle
+		Damage: 12500
+
+
+^RA1SovietFieldRocketEnemyHit:
+	Damage: 13216
+	PercentageScale: 9995
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 64
+	Falloff: 100, 0
+	Versus:
+		HAZMAT: 95
+		COMPOSITE: 44
+		BLAST: 68
+		REFLECTOR: 71
+		ARMOR: 70
+		Shield: 145
+		Superheavy: 200
+		Heavy: 177
+		Medium: 161
+		Light: 146
+		Spaceship: 124
+		Helicopter: 123
+		Scout: 114
+		Bomber: 112
+		Concrete: 82
+		Fighter: 75
+		Plate: 64
+		Steel: 55
+		Wood: 53
+		Flak: 44
+		Heroic: 37
+		None: 33
+		FlyingInfantry: 85
+		CyborgLight: 69
+		CyborgMedium: 84
+		CyborgHeavy: 106
+		CyborgHeroic: 86
+		AntiAirInfantry: 38
+		AntiAirVehicle: 153
+		AntiAirBuilding: 67
+		ShipLight: 88
+		ShipMedium: 115
+		ShipHeavy: 99
+		ShipSuperheavy: 105
+		AntiAirShip: 101
+		SubmarineLight: 143
+		SubmarineHeavy: 141
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 25
+		Superheavy: 20
+		Heavy: 19
+		Medium: 18
+		Light: 17
+		Scout: 16
+		Spaceship: 15
+		Helicopter: 14
+		Bomber: 13
+		Fighter: 12
+		Concrete: 11
+		Steel: 10
+		Wood: 9
+		Heroic: 8
+		Plate: 7
+		Flak: 6
+		None: 5
+		FlyingInfantry: 11
+		CyborgLight: 9
+		CyborgMedium: 10
+		CyborgHeavy: 12
+		CyborgHeroic: 13
+		AntiAirInfantry: 5
+		AntiAirVehicle: 17
+		AntiAirBuilding: 10
+		ShipLight: 12
+		ShipMedium: 14
+		ShipHeavy: 14
+		ShipSuperheavy: 14
+		AntiAirShip: 13
+		SubmarineLight: 16
+		SubmarineHeavy: 17
+	ValidRelationships: Enemy
+
+RA1SovietFieldRocket:
+	Inherits: ra1_soviets_rocketsoldier_rocketsra
+	Warhead@MissileAP_Medium_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^RA1SovietFieldRocketEnemyHit
+		ValidTargets: Water, Structure, Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^RA1SovietFieldRocketEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^RA1SovietFieldRocketEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^RA1SovietFieldRocketEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Light: 190
+			Medium: 255
+			Heavy: 285
+			Superheavy: 300
+
+
+^SovietFieldIncendiaryEnemyHit:
+	PercentageDenominator: 10000
+	Damage: 7208
+	PercentageScale: 9975
+	FriendlyFireDamage: 50
+	FriendlyFireSpread: 50
+	Spread: 200
+	Falloff: 100, 90, 78, 60, 0
+	Versus:
+		HAZMAT: 39
+		COMPOSITE: 76
+		BLAST: 66
+		REFLECTOR: 99
+		ARMOR: 70
+		Shield: 205
+		None: 200
+		Wood: 194
+		Flak: 165
+		Steel: 164
+		Scout: 117
+		Plate: 107
+		Concrete: 92
+		Light: 84
+		Fighter: 72
+		Medium: 69
+		Heroic: 63
+		Heavy: 61
+		Bomber: 59
+		Superheavy: 55
+		Helicopter: 52
+		Spaceship: 46
+		FlyingInfantry: 100
+		CyborgLight: 130
+		CyborgMedium: 107
+		CyborgHeavy: 81
+		CyborgHeroic: 59
+		AntiAirInfantry: 182
+		AntiAirVehicle: 76
+		AntiAirBuilding: 123
+		ShipLight: 128
+		ShipMedium: 80
+		ShipHeavy: 100
+		ShipSuperheavy: 95
+		AntiAirShip: 101
+		SubmarineLight: 70
+		SubmarineHeavy: 74
+	DamageTypes: Prone75Percent, TriggerProne, ExplosionDeath
+	PhysicalStateName: Temperature
+	PhysicalStateScale: 100
+	PercentageSpread: 50
+	PercentageVersus:
+		Shield: 17
+		None: 16
+		Wood: 15
+		Flak: 14
+		Steel: 13
+		Plate: 12
+		Concrete: 11
+		Heroic: 10
+		Scout: 9
+		Light: 8
+		Medium: 7
+		Heavy: 6
+		Superheavy: 5
+		Fighter: 4
+		Bomber: 3
+		Helicopter: 2
+		Spaceship: 1
+		FlyingInfantry: 6
+		CyborgLight: 11
+		CyborgMedium: 10
+		CyborgHeavy: 8
+		CyborgHeroic: 7
+		AntiAirInfantry: 15
+		AntiAirVehicle: 7
+		AntiAirBuilding: 12
+		ShipLight: 11
+		ShipMedium: 9
+		ShipHeavy: 9
+		ShipSuperheavy: 8
+		AntiAirShip: 10
+		SubmarineLight: 7
+		SubmarineHeavy: 7
+	ValidRelationships: Enemy
+
+SovietFieldIncendiary:
+	Inherits: ra1_soviets_rifleinfantry_carbine_incendiary
+	Warhead@Flame_Light_Flat:
+		ValidRelationships: Ally, Neutral
+	Warhead@OtherTargets: AreaDamage
+		Inherits: ^SovietFieldIncendiaryEnemyHit
+		ValidTargets: Water, Structure
+		InvalidTargets: Air
+	Warhead@OtherGround: AreaDamage
+		Inherits: ^SovietFieldIncendiaryEnemyHit
+		ValidTargets: Ground
+		InvalidTargets: Water, Air, Structure, Infantry, Vehicle
+	Warhead@Foot: AreaDamage
+		Inherits: ^SovietFieldIncendiaryEnemyHit
+		ValidTargets: Infantry
+		InvalidTargets: Water, Air, Structure
+	Warhead@Vehicles: AreaDamage
+		Inherits: ^SovietFieldIncendiaryEnemyHit
+		ValidTargets: Vehicle
+		InvalidTargets: Water, Air, Structure, Infantry
+		Versus:
+			Scout: 18
+			Light: 16
+			Medium: 56
+			Heavy: 45
+			Superheavy: 36
+
+
+Su57ConventionalAA:
+	Inherits: ra1_soviets_su57attackbomber_missile
+	ValidTargets: Air
+	InvalidTargets: Ground, Water
+
+
+SovietGradThermobaricRocket:
+	Inherits: ra1_soviets_grad_rocket_heavy
+	Warhead@MissileHE_Heavy_Flat:
+		Damage: 19200
+		Spread: 225
+
+
+SovietCommissarFieldPistol:
+	Inherits: ra1_soviets_commissar_pistol
+	ValidTargets: Infantry, Monster, Garrisoned, Air
+	Warhead@Sniper_Light:
+		ValidTargets: Infantry, Monster, Garrisoned, Air
+
+
+ra1_soviets_grenadier_grenade_field:
+	Inherits: ra1_soviets_grenadier_grenade
+	Projectile: Bullet
+		Speed: 195
+		Inaccuracy: 280
+
+
+ra1_soviets_grenadier_grenadethermobaric_field:
+	Inherits: ra1_soviets_grenadier_grenadethermobaric
+	Projectile: Bullet
+		Speed: 195
+		Inaccuracy: 280
+
+SovietInfernoField:
+	Inherits: ra1_soviets_firerocketsoldier_firerockets
+	Warhead@MissileFire_Light: AreaDamage
+		Versus:
+			None: 85
+			Flak: 68
+			Heavy: 92
+			Superheavy: 85
+
+SovietInfernoFieldScorched:
+	Inherits: ra1_soviets_firerocketsoldier_firerocketsthermobaric
+	Warhead@MissileFire_Medium: AreaDamage
+		Versus:
+			None: 95
+			Flak: 76
+			Heavy: 103
+			Superheavy: 95

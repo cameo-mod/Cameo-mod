@@ -293,7 +293,7 @@ wc2_orcs_golbinalchemist:
 	Inherits@WC2BUILDING: ^WC2OrcBuilding
 	Inherits@wc2_inventor: ^WC2Inventor
 	Tooltip:
-		Name: Golbin Alchemist
+		Name: Goblin Alchemist
 	Buildable:
 		Prerequisites: ~wc2_orcs_greathall, wc2_orcs_stronghold
 		Queue: Building, RABuilding
@@ -530,7 +530,7 @@ wc2_orcs_guardtower_plug:
 	Buildable:
 		Queue: BuildingAddons
 		Prerequisites: ~wc2_orcs_greathall, wc2_orcs_trolllumbermill, scouttowerupgradeavailable
-		Description: Ground base defense.
+		Description: Fires arrows at ground, naval and air targets.
 	Plug:
 		Type: wcscouttower
 	RenderSprites:
@@ -545,7 +545,7 @@ wc2_orcs_cannontower_plug:
 	Buildable:
 		Queue: BuildingAddons
 		Prerequisites: ~wc2_orcs_greathall, wc2_orcs_blacksmith, scouttowerupgradeavailable
-		Description: Anti-aircraft base defense.
+		Description: Fires shells at ground and naval targets.
 	Plug:
 		Type: wcscouttower2
 	RenderSprites:

@@ -343,10 +343,10 @@ plymouth_tiger_stickyfoam =
   .description = Slow and strong Stickyfoam vehicle
 
 plymouth_lynx_esg =
-  .description = Fast ESG vehicle
+  .description = Fast vehicle that scatters mines against infantry and vehicles.
 
 plymouth_tiger_esg =
-  .description = Slow and strong ESG vehicle
+  .description = Heavy vehicle that scatters mines against infantry and vehicles. Reloads in half the time of the Lynx.
 
 plymouth_lynx_starflare =
   .description = Fast starflare vehicle
@@ -386,10 +386,10 @@ eden_tiger_emp =
   .description = Slow and strong EMP vehicle
 
 eden_lynx_acidcloud =
-  .description = Fast AcidCloud vehicle
+  .description = Fast vehicle that scatters mines against infantry and vehicles.
 
 eden_tiger_acidcloud =
-  .description = Slow and strong AcidCloud vehicle
+  .description = Heavy vehicle that scatters mines against infantry and vehicles. Reloads in half the time of the Lynx.
 
 eden_lynx_starflare =
   .description = Fast starflare vehicle

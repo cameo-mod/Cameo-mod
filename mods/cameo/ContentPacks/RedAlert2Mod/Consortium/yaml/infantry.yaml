@@ -26,10 +26,10 @@ steelconsortium_clonetrooper:
 	ChangesHealth@SelfHealing:
 		Step: 17
 	Armament@PRIMARY:
-		Weapon: SteelCloneGun
+		Weapon: SteelCloneGunField
 		RequiresCondition: !rank-elite
 	Armament@ELITE:
-		Weapon: SteelCloneGun_elite
+		Weapon: SteelCloneGun_eliteField
 		RequiresCondition: rank-elite
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -44,10 +44,10 @@ steelconsortium_clonetrooper:
 		MuzzlePalette: ra2effect
 		RequiresCondition: rank-elite
 	Armament@UpgradePRIMARY:
-		Weapon: SteelCloneGunResonance
+		Weapon: SteelCloneGunResonanceField
 		RequiresCondition: !rank-elite && steelconsortium_upgrade_resonanceammo
 	Armament@UpgradeELITE:
-		Weapon: SteelCloneGunResonance_elite
+		Weapon: SteelCloneGunResonance_eliteField
 		RequiresCondition: rank-elite && steelconsortium_upgrade_resonanceammo
 	Armament@UpgradeGARRISONED:
 		Name: garrisoned
@@ -62,7 +62,7 @@ steelconsortium_clonetrooper:
 		MuzzlePalette: ra2effect
 		RequiresCondition: rank-elite && steelconsortium_upgrade_resonanceammo
 	FirepowerMultiplier@steelconsortium_upgrade_pulseweapons:
-		Modifier: 91
+		Modifier: 110
 	RangeMultiplier@steelconsortium_upgrade_pulseweapons:
 		Modifier: 130
 	AttackFrontal:
@@ -431,6 +431,7 @@ steelconsortium_steelrunner:
 	Inherits@VOICES: ^WithFeedbackVoiceLines
 	Inherits@SteelConsortiumNaniteInfusion: ^SteelConsortiumNaniteInfusionInfantry
 	Inherits@SteelConsortiumResonanceAmmo: ^SteelConsortiumResonanceAmmo
+	Inherits@PulseWeapons: ^SteelConsortiumPulseWeapons
 	BotRoles:
 		Roles: guerrilla
 	Tooltip:

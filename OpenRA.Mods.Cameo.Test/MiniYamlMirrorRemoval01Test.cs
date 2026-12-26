@@ -85,6 +85,53 @@ namespace OpenRA.Mods.Cameo.Test
 		}
 
 		[Test]
+		public void NestedWarheadInheritanceAndInheritsAliasMatchEngine()
+		{
+			string[] blocks =
+			[
+				"^SharedWarhead:\n\tDamage: 120\n\tArmor: Heavy\n\tType: Kinetic\n",
+				"^InheritedWarhead:\n\tInherits: ^SharedWarhead\n\t-Damage:\n\tDamage: 80\n\tArmor: Light\n",
+				"^BaseWeapon:\n\tWarhead@1Dam:\n\t\tInherits@Template: ^InheritedWarhead\n\t\tDamage: 60\n\tWarhead@2Mask:\n\t\tInherits@Template: ^SharedWarhead\n\t\t-Armor:\n",
+				"a:\n\tInherits: ^BaseWeapon\n\tWarhead@1Dam:\n\t\t-Type:\n\t\tType: Thermal\n\t\tArmor: Concrete\n"
+			];
+
+			AssertLikeEngine(blocks);
+			var resolved = Mirror(blocks);
+			Assert.That(resolved.Get("Warhead@1Dam", "Damage"), Is.EqualTo("60"));
+			Assert.That(resolved.Get("Warhead@1Dam", "Armor"), Is.EqualTo("Concrete"));
+			Assert.That(resolved.Get("Warhead@1Dam", "Type"), Is.EqualTo("Thermal"));
+			Assert.That(resolved.Child("Warhead@1Dam").Child("Inherits@Template"), Is.Null);
+			Assert.That(resolved.Child("Warhead@2Mask").Child("Armor"), Is.Null);
+		}
+
+		[Test]
+		public void NestedCycleKeepsMirrorGuardAndDoesNotPoisonUnrelatedWeapons()
+		{
+			string[] cycle =
+			[
+				"^CycleA:\n\tInherits: ^CycleB\n\tFromA: 1\n",
+				"^CycleB:\n\tInherits: ^CycleA\n\tFromB: 2\n",
+				"a:\n\tWarhead@Cycle:\n\t\tInherits@Template: ^CycleA\n\t\tDamage: 3\n",
+				"clean:\n\tWarhead@Direct:\n\t\tDamage: 9\n"
+			];
+			var rules = MiniYamlMirrorRuleset.FromTexts([], cycle.Select((text, i) => ($"{i}.yaml", text)));
+
+			var first = rules.ResolveWeapon("a");
+			Assert.That(first.Get("Warhead@Cycle", "FromA"), Is.EqualTo("1"));
+			Assert.That(first.Get("Warhead@Cycle", "FromB"), Is.EqualTo("2"));
+			Assert.That(first.Get("Warhead@Cycle", "Damage"), Is.EqualTo("3"));
+			Assert.That(rules.CycleEvents, Is.GreaterThan(0));
+			var firstCycleCount = rules.CycleEvents;
+
+			rules.ResolveWeapon("a");
+			Assert.That(rules.CycleEvents, Is.GreaterThan(firstCycleCount), "cycle-tainted resolutions must not be cached");
+			var afterSecondCycle = rules.CycleEvents;
+			Assert.That(rules.ResolveWeapon("clean").Get("Warhead@Direct", "Damage"), Is.EqualTo("9"));
+			Assert.That(rules.CycleEvents, Is.EqualTo(afterSecondCycle), "an unrelated weapon should resolve cleanly after a cycle");
+			Assert.Throws<OpenRA.YamlException>(() => Engine(cycle));
+		}
+
+		[Test]
 		public void JoiningBlocksChangesNoInput()
 		{
 			var first = MiniYamlMirror.LoadText("a:\n\tTrait:\n\t\tField: 1\n");

@@ -283,7 +283,7 @@ wc2_orcs_upgrade_bloodlust:
 	Buildable:
 		BuildPaletteOrder: 1
 		Queue: Research
-		Description: Allows Ogre-Magi to cast bloodlust.\nToggle Oger-Mage's modes by deploying them.\nTriples damage output of affected unit.\nUses 50 mana.
+		Description: Allows Ogre-Magi to cast bloodlust.\nToggle Ogre-Mage's modes by deploying them.\nTriples damage output of affected unit.\nUses 50 mana.
 		Prerequisites: ~wc2_orcs_upgrade_ogremage, ~!wc2_orcs_upgrade_bloodlust, ~wc2_orcs_blacksmith, wc2_orcs_altarofstorms
 	Valued:
 		Cost: 2500
@@ -298,7 +298,7 @@ wc2_orcs_upgrade_runes:
 	Buildable:
 		BuildPaletteOrder: 1
 		Queue: Research
-		Description: Allows Ogre-Magi to cast runes.\nToggle Oger-Mage's modes by deploying them.\nDeploys five land mines in a + shape.\nUses 200 mana.
+		Description: Allows Ogre-Magi to cast runes.\nToggle Ogre-Mage's modes by deploying them.\nDeploys five land mines in a + shape.\nUses 200 mana.
 		Prerequisites: ~wc2_orcs_upgrade_ogremage, ~!wc2_orcs_upgrade_runes, ~wc2_orcs_blacksmith, wc2_orcs_altarofstorms
 	Valued:
 		Cost: 2500

@@ -349,6 +349,10 @@ namespace OpenRA.Mods.CA.Traits
 		[Desc("BASE-02: factions whose 2nd production building is a barracks before the 2nd war factory (every other faction: war factory first).")]
 		public readonly FrozenSet<string> OpeningSecondBarracksFirstFactions = FrozenSet<string>.Empty;
 
+		[Desc("Factions whose basic combat units need a tech building before duplicate production buildings are useful. " +
+			"Try the first tech step after the second refinery in the standard opening.")]
+		public readonly FrozenSet<string> OpeningTechBeforeDuplicatesFactions = FrozenSet<string>.Empty;
+
 		[Desc("BASE-03 (AUDIT_BASE_01, Opus ruling): while SUSTAINED-CASH is active, the first copy of every building type (the tech chain and each building once)",
 			"still comes BEFORE the sustained production pick. Gated by SwitchCondition; row pb_sustained_keeps_essentials.")]
 		public readonly bool SustainedKeepsEssentials = false;

@@ -21,7 +21,7 @@ steelconsortium_upgrade_pulseweapons:
 	Buildable:
 		BuildPaletteOrder: 50
 		Queue: Upgrades
-		Description: Increases Firepower of all bullet based weapons by 30% and Range by 15%. Clone Troopers gain 60% more Firepower and 30% more Range instead.
+		Description: Increases Firepower of all bullet based weapons by 30% and Range by 15%. Clone Troopers gain 10% more Firepower and 30% more Range instead.
 		Prerequisites: ~steelconsortium_consortiumradar, !steelconsortium_upgrade_pulseweapons
 	RenderSprites:
 		Image: steelconsortium_upgrade_pulseweapons
@@ -62,7 +62,7 @@ steelconsortium_upgrade_empcannon:
 	Tooltip:
 		Name: Unlock Emp Cannon
 	Valued:
-		Cost: 7500
+		Cost: 5000
 	Buildable:
 		BuildPaletteOrder: 50
 		Queue: Research

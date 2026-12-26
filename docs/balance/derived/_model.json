@@ -116,26 +116,26 @@
   },
   "armor_census": {
    "Bomber": 84,
-   "Concrete": 346,
+   "Concrete": 349,
    "Fighter": 25,
    "Flak": 55,
-   "Heavy": 293,
+   "Heavy": 291,
    "Helicopter": 68,
    "Heroic": 41,
-   "Light": 349,
-   "Medium": 153,
-   "None": 249,
+   "Light": 350,
+   "Medium": 157,
+   "None": 245,
    "Plate": 96,
-   "Scout": 72,
+   "Scout": 73,
    "Spaceship": 22,
-   "Steel": 36,
-   "Superheavy": 101,
-   "Wood": 787
+   "Steel": 37,
+   "Superheavy": 102,
+   "Wood": 783
   },
   "reference_hp": 200000,
-  "reference_hp_measured": 63600,
-  "shield_hp_factor": 0.5404,
-  "shield_versus_mean": 185.04
+  "reference_hp_measured": 64350,
+  "shield_hp_factor": 0.5532,
+  "shield_versus_mean": 180.75
  },
  "weapon_efficiency": {
   "DEADZONE_WEIGHT": 1.0,
@@ -145,7 +145,7 @@
   ],
   "RANGE_WEIGHT": 0.25,
   "TARGETS_FLOOR": 0.5,
-  "median_weapon_range": 5701
+  "median_weapon_range": 5745.0
  },
  "weapon_timing": {
   "ENGINE_DEFAULT_BURST": 1,

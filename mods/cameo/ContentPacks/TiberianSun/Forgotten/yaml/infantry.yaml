@@ -144,6 +144,9 @@ forgotten_mutantsniper:
 		HP: 10000
 	ChangesHealth@SelfHealing:
 		Step: 10
+	FirepowerMultiplier@MutantFieldWeapon:
+		Types: primary
+		Modifier: 580
 	Armament@PRIMARY:
 		Weapon: TSSniper
 		LocalOffset: 128,0,256
@@ -325,6 +328,9 @@ forgotten_mutant:
 		Modifier: 100
 	FirepowerMultiplier@ScoutInfantryBuff:
 		Modifier: 30
+	FirepowerMultiplier@MutantFieldWeapon:
+		Types: primary
+		Modifier: 185
 	Armament@PRIMARY:
 		Weapon: forgotten_mutant_dualwield
 		LocalOffset: 128,0,256
@@ -382,9 +388,9 @@ forgotten_mutantsoldier:
 	# baseline scoutsman (40000 HP / 60 Spd / 5000 rng / 2x damage) at
 	# 250% cost — O=1.5x, P=2x, Q=4x, price=2.5x must hold EXACTLY.
 	Mobile:
-		Speed: 60
+		Speed: 65
 	Health:
-		HP: 40000
+		HP: 45000
 	ChangesHealth@SelfHealing:
 		Step: 40
 	DamageMultiplier@ScoutInfantryBuff:
@@ -513,6 +519,9 @@ forgotten_mutantsergeant:
 
 	FirepowerMultiplier:
 		Modifier: 108
+	AutoTargetPriority@AirWeapon:
+		ValidTargets: Air
+		InvalidTargets: NoAutoTarget, NavalYard
 forgotten_zombiemutant:
 	Inherits: ^Soldier
 	Inherits@Template: ^MeleeInfantryTemplate
@@ -653,7 +662,7 @@ forgotten_chemsprayinfantry:
 	ChangesHealth@SelfHealing:
 		Step: 64
 	Armament@PRIMARY:
-		Weapon: TSChemspray
+		Weapon: TSChemInfantrySpray
 		LocalOffset: 341,0,256
 		MuzzleSequence: muzzle
 		RequiresCondition: !forgotten_upgrade_chemicalweapons
@@ -726,7 +735,7 @@ forgotten_mutantmortarman:
 		RequiresCondition: !forgotten_upgrade_chemicalweapons
 		FireDelay: 15
 	Armament@UPGRADE:
-		Weapon: TSInfantryMortarChem
+		Weapon: TSInfantryMortarChemSiege
 		LocalOffset: 128,0,256
 		RequiresCondition: forgotten_upgrade_chemicalweapons
 		FireDelay: 15

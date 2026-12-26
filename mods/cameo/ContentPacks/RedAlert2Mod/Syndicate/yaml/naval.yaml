@@ -97,7 +97,7 @@ latin_sub:
 		BuildPaletteOrder: 20
 		Prerequisites: ~latin_cgyard, latinsyndicate_spycenter
 		Queue: Naval, RANaval
-		Description: actor_ra2sub.description
+		Description: actor_latin_sub_role.description
 	Mobile:
 		Speed: 55
 		TurnSpeed: 22

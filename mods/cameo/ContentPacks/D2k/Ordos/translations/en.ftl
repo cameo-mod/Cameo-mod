@@ -85,9 +85,8 @@ actor_ordos_dustdrone =
 
 actor_ordos_eyeinthesky =
    .name = Eye in the Sky
-   .description = Heavy combat aircraft armed for air interception.
-      Strong vs Infantry, Aircraft
-      Weak vs Anti-Air
+   .description = Heavy bomber that attacks ground and naval targets.
+      Vulnerable to anti-air fire.
 
 actor_ordos_facedancer =
    .name = Face Dancer

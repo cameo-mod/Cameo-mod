@@ -501,7 +501,7 @@
      "src": "inherited",
      "v": "100"
     },
-    "name": "Golbin Alchemist",
+    "name": "Goblin Alchemist",
     "prerequisites": [
      "~wc2_orcs_greathall",
      "wc2_orcs_stronghold"
@@ -2034,7 +2034,7 @@
      "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Health.HP",
      "v": "250000"
     },
-    "name": "Chieftan Grom Hellscream",
+    "name": "Chieftain Grom Hellscream",
     "prerequisites": [
      "~wc2_orcs_upgrade_warcraft3grunt"
     ],
@@ -2499,13 +2499,12 @@
       "reloaddelay": "38",
       "slot": "Armament",
       "versus_templates": [
-       "wc2arrowFire",
-       "^wc2_orcs_wc2axefire"
+       "wc2axeFire"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "wc2axeFire",
+      "weapon": "TrollFieldAxe",
       "weapon_class_source": "template"
      },
      {
@@ -2692,13 +2691,12 @@
       "reloaddelay": "38",
       "slot": "Armament",
       "versus_templates": [
-       "wc2arrowFire",
-       "^wc2_orcs_wc2axefire"
+       "wc2axeFire"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "wc2axeFire",
+      "weapon": "TrollFieldAxe",
       "weapon_class_source": "template"
      },
      {
@@ -2907,13 +2905,12 @@
       "reloaddelay": "40",
       "slot": "Armament",
       "versus_templates": [
-       "wc2highArrowFire",
-       "^wc2_orcs_wc2axefirespear"
+       "wc2axeFirespear"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "wc2axeFirespear",
+      "weapon": "TrollFieldSpear",
       "weapon_class_source": "template"
      },
      {
@@ -3007,7 +3004,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Valued.Cost",
-     "v": "1000"
+     "v": "800"
     },
     "design": {
      "category": "Infantry",
@@ -3180,7 +3177,7 @@
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "7711",
-      "reloaddelay": "40",
+      "reloaddelay": "32",
       "slot": "Armament",
       "versus_templates": [
        "^Warhead_Arrow_Medium",
@@ -3209,7 +3206,7 @@
       "design_weapon_class": 1.0,
       "pricing": false,
       "range": "7711",
-      "reloaddelay": "40",
+      "reloaddelay": "32",
       "slot": "Armament@GARRISONED",
       "versus_templates": [
        "^Warhead_Arrow_Medium",
@@ -3311,7 +3308,7 @@
       "design_weapon_class": 1.25,
       "pricing": true,
       "range": "7711",
-      "reloaddelay": "40",
+      "reloaddelay": "28",
       "slot": "Armament",
       "versus_templates": [
        "wc2_humans_alleria_arrow_elite"
@@ -3337,7 +3334,7 @@
       "design_weapon_class": 1.25,
       "pricing": false,
       "range": "7711",
-      "reloaddelay": "40",
+      "reloaddelay": "28",
       "slot": "Armament@GARRISONED",
       "versus_templates": [
        "wc2_humans_alleria_arrow_elite"
@@ -4673,7 +4670,7 @@
        {
         "damage": "5",
         "falloff": "100, 90, 80, 70, 60, 50, 40, 30, 20, 10",
-        "spread": "500",
+        "spread": "125",
         "tag": "NuclearWarheadPercentage",
         "type": "AreaDamagePercentage"
        },

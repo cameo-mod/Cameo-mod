@@ -69,7 +69,7 @@ td_gdi_apc:
 		Cost: 1800
 	Buildable:
 		BuildPaletteOrder: 30
-		Prerequisites: ~td_gdi_weaponsfactory, td_gdi_barracks, ~!td_gdi_promotion_assaultapc
+		Prerequisites: ~td_gdi_weaponsfactory, td_gdi_barracks, ~!td_gdi_promotion_assaultapc_available
 		Queue: Vehicle, RAVehicle
 		Description: actor_apc.description
 	Mobile:
@@ -154,12 +154,12 @@ td_gdi_humvee:
 		TurnSpeed: 30
 		Offset: -85,0,192
 	Armament:
-		Weapon: td_gdi_humvee_machinegun
+		Weapon: td_gdi_humvee_machinegun_escort
 		LocalOffset: 171,0,85
 		MuzzleSequence: muzzle
 		RequiresCondition: !td_gdi_upgrade_armorpiercingbullets
 	Armament@Upgrade:
-		Weapon: td_gdi_humvee_machinegun_ap
+		Weapon: td_gdi_humvee_machinegun_ap_escort
 		LocalOffset: 171,0,85
 		MuzzleSequence: muzzle
 		RequiresCondition: td_gdi_upgrade_armorpiercingbullets
@@ -175,6 +175,7 @@ td_gdi_battletank:
 	Inherits: ^Tank
 	Inherits@Template: ^MainBattleTankTemplate
 	Inherits@EXP: ^GainsExperienceTD
+	Inherits@CuttingEdgeEquipment: ^CuttingEdgeEquipment
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@EMP: ^TurretEMP
 	Inherits@AntiVeh: ^PrioritizeVehicle
@@ -260,7 +261,7 @@ td_gdi_battletank:
 	FirepowerMultiplier@td_gdi_upgrade_armorpiercingbullets:
 		Modifier: 105
 	ActorStatValues:
-		Upgrades: td_gdi_upgrade_longrangesensors, td_gdi_upgrade_armorpiercingbullets, td_gdi_upgrade_advancedmissiletargeting, td_gdi_upgrade_highvelocitycannons, td_gdi_upgrade_lightweightarmorplating
+		Upgrades: td_gdi_upgrade_longrangesensors, td_gdi_upgrade_armorpiercingbullets, td_gdi_upgrade_advancedmissiletargeting, td_gdi_upgrade_highvelocitycannons, td_gdi_upgrade_lightweightarmorplating, td_gdi_upgrade_cuttingedgeequipment
 
 td_gdi_mammothtank:
 	Inherits: ^Tank
@@ -291,11 +292,11 @@ td_gdi_mammothtank:
 		TurnSpeed: 12
 	Passenger:
 	Health:
-		HP: 280000
+		HP: 350000
 	Repairable:
-		HpPerStep: 14000
+		HpPerStep: 17500
 	ChangesHealth@SelfHealing:
-		Step: 112
+		Step: 140
 	WithSpriteTurret:
 	Turreted:
 		TurnSpeed: 12
@@ -505,7 +506,7 @@ td_gdi_archerartillery:
 		BuildPaletteOrder: 50
 		Prerequisites: ~td_gdi_weaponsfactory, td_gdi_advancedcommunicationscenter
 		Queue: Vehicle, RAVehicle
-		Description: actor_mlrs.description
+		Description: actor_td_gdi_archer_shell.description
 	Mobile:
 		Speed: 70
 		TurnSpeed: 14
@@ -581,6 +582,7 @@ td_gdi_assaultapc:
 		Image: td_gdi_assaultapc
 	WithMuzzleOverlay:
 	AttackFrontal:
+		PauseOnCondition: disabled || blinded
 		FacingTolerance: 0
 	Turreted:
 		TurnSpeed: 20
@@ -726,6 +728,7 @@ td_gdi_predatortank:
 	Inherits@Template: ^MainBattleTankTemplate
 	Inherits@exp: ^GainsExperienceTD
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
+	Inherits@CuttingEdgeEquipment: ^CuttingEdgeEquipment
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@EMP: ^TurretEMP
 	Inherits@AntiVeh: ^PrioritizeVehicle
@@ -816,7 +819,7 @@ td_gdi_predatortank:
 	FirepowerMultiplier@td_gdi_upgrade_armorpiercingbullets:
 		Modifier: 105
 	ActorStatValues:
-		Upgrades: td_gdi_upgrade_longrangesensors, td_gdi_upgrade_armorpiercingbullets, td_gdi_upgrade_advancedmissiletargeting, td_gdi_upgrade_highvelocitycannons, td_gdi_upgrade_lightweightarmorplating
+		Upgrades: td_gdi_upgrade_longrangesensors, td_gdi_upgrade_armorpiercingbullets, td_gdi_upgrade_advancedmissiletargeting, td_gdi_upgrade_highvelocitycannons, td_gdi_upgrade_lightweightarmorplating, td_gdi_upgrade_cuttingedgeequipment
 
 td_gdi_mammothtankmkiii:
 	Inherits: ^Tank
@@ -1002,7 +1005,7 @@ td_gdi_defenserig:
 		BuildPaletteOrder: 60
 		Prerequisites: ~td_gdi_weaponsfactory, td_gdi_advancedcommunicationscenter, ~td_gdi_promotion_gdidefenserig
 		Queue: Vehicle, RAVehicle
-		Description: actor_htnk.description
+		Description: actor_td_gdi_defenserig_role.description
 	Mobile:
 		Speed: 60
 		TurnSpeed: 12
@@ -1093,7 +1096,14 @@ td_gdi_defenserig:
 		LocalOffset: 640,0,480
 		ForceTargetRelationships: Enemy, Neutral
 		RequiresCondition: undeployed
+	PointDefense@deployed:
+		Armament: pointdefensedeployed
+		PointDefenseTypes: Missile, Bullet
+		ValidRelationships: Enemy
+		RequiresCondition: deployed && !disabled
 	Armament@pointdefensedeployed:
+		Name: pointdefensedeployed
+		PauseOnCondition: !pdammo
 		Weapon: GDIRigPDLaserTower
 		Turret: pointdefensedeployed
 		LocalOffset: 512,128,2280
@@ -1252,6 +1262,7 @@ td_gdi_defenserig:
 		RespawnTicks: 250
 		ShouldSpawnInitialLoad: false
 	AmmoPool@pld:
+		Armaments: pointdefense, pointdefensedeployed
 		Ammo: 20
 	WithAmmoPipsDecoration:
 		PipCount: 20

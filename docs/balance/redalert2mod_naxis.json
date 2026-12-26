@@ -620,7 +620,7 @@
     "firepower_multiplier": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#FirepowerMultiplier@DualWeapon.Modifier",
      "trait": "FirepowerMultiplier@DualWeapon",
-     "v": 0.5
+     "v": 0.7
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#Health.HP",
@@ -651,7 +651,7 @@
       "types": []
      },
      {
-      "modifier": 50,
+      "modifier": 70,
       "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/aircraft.yaml#FirepowerMultiplier@DualWeapon.Modifier",
       "trait": "FirepowerMultiplier@DualWeapon",
       "types": []
@@ -2648,7 +2648,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Health.HP",
-     "v": "17500"
+     "v": "30000"
     },
     "integrity_pct": {
      "src": "inherited",
@@ -2664,7 +2664,7 @@
     ],
     "repairable_hp_per_step": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Repairable.HpPerStep",
-     "v": "875"
+     "v": "1500"
     },
     "resolved_firepower_modifiers": [
      {
@@ -2676,7 +2676,7 @@
     ],
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "7"
+     "v": "12"
     },
     "shield_flat": {
      "src": "inherited",
@@ -2721,7 +2721,7 @@
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "5570",
-      "reloaddelay": "60",
+      "reloaddelay": "42",
       "slot": "Armament@AG",
       "versus_templates": [
        "^Warhead_Bullet_Medium",
@@ -2750,7 +2750,7 @@
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "8355",
-      "reloaddelay": "60",
+      "reloaddelay": "42",
       "slot": "Armament@AA",
       "versus_templates": [
        "NaxiWW2MachinegunSmall"
@@ -3158,7 +3158,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Health.HP",
-     "v": "20000"
+     "v": "26000"
     },
     "name": "Coneheads Knights",
     "prerequisites": [
@@ -3772,18 +3772,16 @@
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "7777",
-      "reloaddelay": "120",
+      "reloaddelay": "85",
       "requires": "!rank-elite",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Sniper_Light",
-       "^Projectile_Sniper_Light",
-       "^Effect_Sniper_Light"
+       "NaxiSniper"
       ],
       "warheads": [
        "^Warhead_Sniper_Light"
       ],
-      "weapon": "NaxiSniper",
+      "weapon": "NaxiSniperPatrol",
       "weapon_class_source": "template"
      },
      {
@@ -3809,18 +3807,16 @@
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "8888",
-      "reloaddelay": "120",
+      "reloaddelay": "85",
       "requires": "rank-elite",
       "slot": "Armament@ELITE",
       "versus_templates": [
-       "^Warhead_Sniper_Light",
-       "^Projectile_Sniper_Light",
-       "^Effect_Sniper_Light"
+       "NaxiSniper_elite"
       ],
       "warheads": [
        "^Warhead_Sniper_Light"
       ],
-      "weapon": "NaxiSniper_elite",
+      "weapon": "NaxiSniper_elitePatrol",
       "weapon_class_source": "template"
      },
      {
@@ -4175,6 +4171,34 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "6250",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/weapons.yaml",
@@ -4185,14 +4209,12 @@
       "requires": "!rank-elite",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
+       "naxis_naxiriflesoldier_rifle"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "naxis_naxiriflesoldier_rifle",
+      "weapon": "NaxisFieldRifle",
       "weapon_class_source": "template"
      },
      {
@@ -5615,7 +5637,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Valued.Cost",
-     "v": "1200"
+     "v": "1000"
     },
     "design": {
      "category": "Aircraft",
@@ -6164,7 +6186,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#Health.HP",
-     "v": "63000"
+     "v": "54000"
     },
     "name": "SS Soldier",
     "prerequisites": [
@@ -6191,7 +6213,7 @@
     ],
     "self_heal_step": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/infantry.yaml#ChangesHealth@SelfHealing.Step",
-     "v": "63"
+     "v": "54"
     },
     "shield_flat": {
      "src": "inherited",
@@ -8381,7 +8403,7 @@
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
-      "range": "6000",
+      "range": "7132",
       "reloaddelay": "80",
       "requires": "rank-elite",
       "slot": "Armament@elite",
@@ -8706,7 +8728,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2000"
+     "v": "1650"
     },
     "design": {
      "category": "Vehicles",
@@ -8845,7 +8867,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2000"
+     "v": "1700"
     },
     "design": {
      "category": "Tanks",
@@ -9523,8 +9545,8 @@
      }
     ],
     "self_heal_step": {
-     "src": "inherited",
-     "v": "10"
+     "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#ChangesHealth@SelfHealing.Step",
+     "v": "90"
     },
     "shield_flat": {
      "src": "inherited",
@@ -9690,7 +9712,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/vehicles.yaml#Valued.Cost",
-     "v": "2000"
+     "v": "1650"
     },
     "design": {
      "category": "Vehicles",
@@ -10718,6 +10740,38 @@
         "spread": "110",
         "tag": "NaxFlakAllyUncounted",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "percentage_denominator": "10000",
+        "spread": "110",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "percentage_denominator": "10000",
+        "spread": "110",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "percentage_denominator": "10000",
+        "spread": "110",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "percentage_denominator": "10000",
+        "spread": "110",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/weapons.yaml",
@@ -10728,14 +10782,12 @@
       "requires": "!rank-elite",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_Flak_Medium",
-       "^Projectile_Flak_Medium",
-       "^Effect_AlliedTigerCannon"
+       "NaxQuadCannon"
       ],
       "warheads": [
        "^Warhead_Flak_Medium"
       ],
-      "weapon": "NaxQuadCannon",
+      "weapon": "NaxQuadCannonPatrol",
       "weapon_class_source": "template"
      },
      {
@@ -10785,6 +10837,38 @@
         "spread": "110",
         "tag": "NaxFlakAllyUncounted",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "percentage_denominator": "10000",
+        "spread": "110",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "percentage_denominator": "10000",
+        "spread": "110",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "percentage_denominator": "10000",
+        "spread": "110",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "percentage_denominator": "10000",
+        "spread": "110",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/weapons.yaml",
@@ -10795,12 +10879,12 @@
       "requires": "rank-elite",
       "slot": "Armament@elite",
       "versus_templates": [
-       "NaxQuadCannon"
+       "NaxQuadCannon_elite"
       ],
       "warheads": [
        "^Warhead_Flak_Medium"
       ],
-      "weapon": "NaxQuadCannon_elite",
+      "weapon": "NaxQuadCannon_elitePatrol",
       "weapon_class_source": "template"
      },
      {

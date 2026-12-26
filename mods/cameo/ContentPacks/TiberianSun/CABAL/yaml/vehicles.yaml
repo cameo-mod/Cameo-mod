@@ -81,6 +81,11 @@ cabal_mobileconstructionvehicle:
 		Image: tsmcvblack
 		Scale: 18
 	-ActorStatValues:
+	GrantConditionOnPrerequisite@cabal_upgrade_firewallprotocol:
+		Condition: cabal_upgrade_firewallprotocol
+		Prerequisites: cabal_upgrade_firewallprotocol
+	Capturable:
+		RequiresCondition: !untargetable && !cabal_upgrade_firewallprotocol
 
 #######################################
 # TS Building
@@ -184,6 +189,11 @@ cabal_tiberiumharvester:
 	WithHarvestOverlay@harvesting:
 		Sequence: harvesting
 		Palette: ra2effect
+	GrantConditionOnPrerequisite@cabal_upgrade_firewallprotocol:
+		Condition: cabal_upgrade_firewallprotocol
+		Prerequisites: cabal_upgrade_firewallprotocol
+	Capturable:
+		RequiresCondition: !untargetable && !cabal_upgrade_firewallprotocol
 
 #TSWEED:
 #	Inherits: HARV
@@ -216,7 +226,7 @@ cabal_laserspider:
 	Inherits@REINFORCED: ^CabalUpgradeReinforcedChassis
 	Inherits@OVERCHARGE: ^CabalUpgradeOverchargedServosVehicle
 	Valued:
-		Cost: 1200
+		Cost: 950
 	Tooltip:
 		Name: Laser Spider
 	Buildable:
@@ -235,7 +245,7 @@ cabal_laserspider:
 	ChangesHealth@SelfHealing:
 		Step: 16
 	Armament@PRIMARY:
-		Weapon: CabalSpiderLaser
+		Weapon: CabalSpiderLaserPatrol
 		LocalOffset: 350,-30,250, 350,30,250
 		Recoil: 64
 		RecoilRecovery: 26
@@ -253,6 +263,10 @@ cabal_laserspider:
 		MoveSequence: walk
 		ValidMovementTypes: Horizontal, Turn
 	DeathSounds:
+	Capturable:
+		RequiresCondition: !untargetable && !cabal_upgrade_firewallprotocol
+	Targetable@MC:
+		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
 
 cabal_mantis:
 	Inherits: ^Vehicle
@@ -286,7 +300,7 @@ cabal_mantis:
 	ChangesHealth@SelfHealing:
 		Step: 14
 	Armament@PRIMARY:
-		Weapon: CabalMantisGun
+		Weapon: CabalMantisPulse
 		LocalOffset: 350,-30,250, 350,30,250
 		Recoil: 64
 		RecoilRecovery: 26
@@ -305,6 +319,10 @@ cabal_mantis:
 		ValidMovementTypes: Horizontal, Turn
 
 	DeathSounds:
+	Capturable:
+		RequiresCondition: !untargetable && !cabal_upgrade_firewallprotocol
+	Targetable@MC:
+		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
 
 cabal_manticore:
 	Inherits: ^Vehicle
@@ -344,6 +362,7 @@ cabal_manticore:
 		Weapon: CabalManticoreMissiles_AA
 	WithMuzzleOverlay:
 	AttackFollow:
+		PauseOnCondition: disabled || blinded
 		FacingTolerance: 512
 	Voiced:
 		VoiceSet: TSReaper
@@ -357,6 +376,10 @@ cabal_manticore:
 	SpawnActorOnDeath@backup:
 		Actor: cabal_manticore_backup
 		RequiresCondition: cabal_upgrade_backupsystems
+	Capturable:
+		RequiresCondition: !untargetable && !cabal_upgrade_firewallprotocol
+	Targetable@MC:
+		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
 
 cabal_artilleryspider:
 	Inherits: ^Vehicle
@@ -417,6 +440,10 @@ cabal_artilleryspider:
  	SpawnActorOnDeath@backup:
  		Actor: cabal_artilleryspider_backup
 		RequiresCondition: cabal_upgrade_backupsystems
+	Capturable:
+		RequiresCondition: !untargetable && !cabal_upgrade_firewallprotocol
+	Targetable@MC:
+		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
 
 cabal_tarantula:
 	Inherits: ^Tank
@@ -491,6 +518,10 @@ cabal_tarantula:
  	SpawnActorOnDeath@backup:
  		Actor: cabal_tarantula_backup
 		RequiresCondition: cabal_upgrade_backupsystems
+	Capturable:
+		RequiresCondition: !untargetable && !cabal_upgrade_firewallprotocol
+	Targetable@MC:
+		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
 
 cabal_scarabapc:
 	Inherits: ^Tank
@@ -502,7 +533,7 @@ cabal_scarabapc:
 	Inherits@REINFORCED: ^CabalUpgradeReinforcedChassis
 	Inherits@OVERCHARGE: ^CabalUpgradeOverchargedServosVehicle
 	Valued:
-		Cost: 4775
+		Cost: 5625
 	Tooltip:
 		Name: Scarab APC
 	UpdatesPlayerStatistics:
@@ -547,6 +578,10 @@ cabal_scarabapc:
 	RenderSprites:
 		PlayerPalette: player_rgba
 		Image: cabal_scarabapc
+	Capturable:
+		RequiresCondition: !loaded && !untargetable && !cabal_upgrade_firewallprotocol
+	Targetable@MC:
+		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
 
 cabal_berserker:
 	Inherits: ^Soldier
@@ -564,6 +599,8 @@ cabal_berserker:
 	Inherits@VehicleTurnRateInfantry: ^VehicleTurnRateInfantry
 	Selectable:
 		Bounds: 600, 600, 0, 0
+	AutoTarget:
+		ScanRadius: 10
 	Valued:
 		Cost: 10000
 	Tooltip:
@@ -577,7 +614,7 @@ cabal_berserker:
 		BuildLimit: 1
 		Description: actor_cabal_berserker.description
 	Mobile:
-		Speed: 60
+		Speed: 75
 		TurnSpeed: 24
 		PauseOnCondition: disabled
 	Health:
@@ -690,6 +727,8 @@ cabal_beholder:
 	RenderSprites:
 		Image: cabal_beholder
 		PlayerPalette: playerra2
+	Capturable:
+		RequiresCondition: !untargetable && !cabal_upgrade_firewallprotocol
 
 cabal_spidercnc4:
 	Inherits: ^Vehicle
@@ -705,7 +744,7 @@ cabal_spidercnc4:
 	Inherits@OVERCHARGE: ^CabalUpgradeOverchargedServosVehicle
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
 	Valued:
-		Cost: 1500
+		Cost: 1150
 	Tooltip:
 		Name: Spider CNC4
 	Buildable:
@@ -724,7 +763,7 @@ cabal_spidercnc4:
 	ChangesHealth@SelfHealing:
 		Step: 16
 	Armament@PRIMARY:
-		Weapon: CabalSpiderCnc4Laser
+		Weapon: CabalSpiderCnc4LaserPatrol
 		LocalOffset: 350,-30,250, 350,30,250
 		Recoil: 64
 		RecoilRecovery: 26
@@ -743,6 +782,10 @@ cabal_spidercnc4:
 		MoveSequence: walk
 		ValidMovementTypes: Horizontal, Turn
 	DeathSounds:
+	Capturable:
+		RequiresCondition: !untargetable && !cabal_upgrade_firewallprotocol
+	Targetable@MC:
+		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
 
 cabal_heavyreaper:
 	Inherits: ^Walker
@@ -761,7 +804,7 @@ cabal_heavyreaper:
 	Armor:
 		Type: Medium #Wood
 	Valued:
-		Cost: 1650
+		Cost: 1450
 	Tooltip:
 		Name: Heavy Reaper
 	Buildable:
@@ -782,7 +825,9 @@ cabal_heavyreaper:
 	Armament@SECONDARY:
 		Weapon: CabalHeavyReaperMissiles_AA
 	Armament@TRAP:
-		Weapon: CabalHeavyReaperTrap
+		Weapon: CabalHeavyReaperTrapGround
+	Armament@TRAPAIR:
+		Weapon: CabalHeavyReaperTrapAir
 	Voiced:
 		VoiceSet: TSReaper
 	UpdatesPlayerStatistics:
@@ -845,6 +890,7 @@ cabal_avatar:
 		Weapon: CabalAvatarLaser
 		LocalOffset: 0, 250, 550
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 12
 		Voice: Attack
 	HitShape:
@@ -865,6 +911,10 @@ cabal_avatar:
 	SpawnActorOnDeath@backup:
 		Actor: cabal_avatar_backup
 		RequiresCondition: cabal_upgrade_backupsystems
+	Capturable:
+		RequiresCondition: !untargetable && !cabal_upgrade_firewallprotocol
+	Targetable@MC:
+		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
 
 cabal_widow:
 	Inherits: ^Vehicle
@@ -901,6 +951,7 @@ cabal_widow:
 		MuzzleSequence: muzzle
 	WithMuzzleOverlay:
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 512
 	Voiced:
 		VoiceSet: TSCABALVehicles
@@ -915,6 +966,10 @@ cabal_widow:
 	SpawnActorOnDeath@backup:
 		Actor: cabal_widow_backup
 		RequiresCondition: cabal_upgrade_backupsystems
+	Capturable:
+		RequiresCondition: !untargetable && !cabal_upgrade_firewallprotocol
+	Targetable@MC:
+		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
 
 cabal_coredefender:
 	Inherits: ^Vehicle
@@ -1062,3 +1117,9 @@ cabal_ravager:
 		VoiceSet: TSCobra
 	RenderSprites:
 		PlayerPalette: playerra2
+	Capturable:
+		RequiresCondition: !untargetable && !cabal_upgrade_firewallprotocol
+	Targetable@MC:
+		RequiresCondition: !controlled && !prevent-mindcontrol && !untargetable && !cabal_upgrade_firewallprotocol
+	AttackFrontal:
+		PauseOnCondition: disabled || blinded

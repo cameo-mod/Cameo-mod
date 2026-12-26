@@ -579,6 +579,9 @@ ixian_shockraider:
 		Image: ordos_stealthraider
 	ActorStatValues:
 		Upgrades: ixian_upgrade_generalpurposearmor, ixian_upgrade_advancedixiantechnology
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 2
 
 ixian_mongoose:
 	Inherits: ^Vehicle
@@ -588,6 +591,9 @@ ixian_mongoose:
 	Inherits@PromotionUnitBuff: ^PromotionUnitBuff
 	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
 	Inherits@EMP: ^TurretEMP
+	Inherits@HeavyMissiles: ^D2K_HeavyMissilesUpgrade
+	Inherits@Armor: ^D2K_GeneralPurposeArmor
+	Inherits@IxianTechnology: ^D2K_AdvancedIxianTechnology
 	Tooltip:
 		Name: actor_ixian_mongoose.name
 	Valued:
@@ -1006,6 +1012,9 @@ ixian_stormraider:
 		PlayerPalette: player_rgba
 	ActorStatValues:
 		Upgrades: ixian_upgrade_generalpurposearmor, ixian_upgrade_advancedixiantechnology
+	Cargo:
+		Types: Infantry, Hacker, Fremen
+		MaxWeight: 2
 
 ixian_heavy_rocket_raider:
 	Inherits@D2KV: ^D2KVehicle
@@ -1034,7 +1043,7 @@ ixian_heavy_rocket_raider:
 	Tooltip:
 		Name: actor_heavy_rocket_raider_ixian.name
 	Valued:
-		Cost: 2000
+		Cost: 2300
 	UpdatesPlayerStatistics:
 		AddToArmyValue: true
 	Health:
@@ -1080,12 +1089,14 @@ ixian_heavy_rocket_raider:
 		PauseOnCondition: !ammo
 		MuzzleSequence: muzzle
 	Armament@Guns:
+		AmmoUsage: 0
 		Weapon: RaiderGuns
 		LocalOffset: 256,0,256
 		MuzzleSequence: muzzle
 		MuzzlePalette: d2keffect
 		RequiresCondition: !ixian_upgrade_tungstenneedleguns
 	Armament@Upgrade:
+		AmmoUsage: 0
 		Weapon: RaiderGuns_upgrade
 		LocalOffset: 256,0,256
 		MuzzleSequence: muzzle
@@ -1137,7 +1148,7 @@ ixian_ixcombatsiege:
 		Description: actor_ixian_ixcombatsiege.description
 		Prerequisites: ~ixian_vehicle_production, ixian_outpost
 	Valued:
-		Cost: 1200
+		Cost: 1000
 	Tooltip:
 		Name: actor_ixian_ixcombatsiege.name
 	UpdatesPlayerStatistics:
@@ -1345,6 +1356,7 @@ ixian_ixprojector:
 		RevokeAll: false
 		IsCyclic: false
 	AttackFrontal:
+		PauseOnCondition: disabled
 		FacingTolerance: 0
 	Targetable:
 		TargetTypes: Ground, Jammer, Vehicle

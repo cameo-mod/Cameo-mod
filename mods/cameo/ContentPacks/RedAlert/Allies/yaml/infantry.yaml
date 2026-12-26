@@ -62,6 +62,10 @@ ra1_allies_sniper:
 	-MustBeDestroyed:
 	ActorStatValues:
 		Upgrades: ra1_allies_upgrade_advancedradarsystems, ra1_allies_upgrade_infantryarmorplating, ra1_allies_upgrade_lasertargetingsystems, ra1_allies_upgrade_cryomissiles, ra1_allies_upgrade_gpssatellitesupport
+	FirepowerMultiplier@FieldMarksman:
+		Types: primary
+		Modifier: 155
+		RequiresCondition: !ra1_allies_upgrade_cryomissiles
 
 ra1_allies_tanya:
 	Inherits: ^Soldier
@@ -166,7 +170,7 @@ ra1_allies_medic:
 	Health:
 		HP: 10000
 	Mobile:
-		Speed: 50
+		Speed: 56
 	Armament:
 		Weapon: Heal
 		#Cursor: heal
@@ -174,6 +178,8 @@ ra1_allies_medic:
 		TargetRelationships: Ally
 		ForceTargetRelationships: None
 	Armament@GARRISONED:
+		TargetRelationships: Ally
+		ForceTargetRelationships: None
 		Name: garrisoned
 		Weapon: Heal
 	RenderRangeCircleCA:
@@ -228,6 +234,8 @@ ra1_allies_mechanic:
 		TargetRelationships: Ally
 		ForceTargetRelationships: None
 	Armament@GARRISONED:
+		TargetRelationships: Ally
+		ForceTargetRelationships: None
 		Name: garrisoned
 		Weapon: Repair
 	RenderRangeCircleCA:

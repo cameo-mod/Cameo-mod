@@ -31,7 +31,7 @@ td_gdi_minigunner:
 		Queue: Infantry, RAInfantry
 		Description: actor_e1.description
 	Armament@PRIMARY:
-		Weapon: td_gdi_minigunner_minigun
+		Weapon: td_gdi_minigunner_minigun_field
 		RequiresCondition: !td_gdi_upgrade_armorpiercingbullets
 	Armament@GARRISONED:
 		Name: garrisoned
@@ -39,7 +39,7 @@ td_gdi_minigunner:
 		MuzzleSequence: garrison-muzzle
 		RequiresCondition: !td_gdi_upgrade_armorpiercingbullets
 	Armament@Upgrade:
-		Weapon: td_gdi_minigunner_minigun_ap
+		Weapon: GDIMinigunnerFieldAP
 		LocalOffset: 128,0,256
 		RequiresCondition: td_gdi_upgrade_armorpiercingbullets
 	Armament@UpgradeGARRISONED:
@@ -52,6 +52,10 @@ td_gdi_minigunner:
 
 E1: #map import compatibility
 	Inherits: td_gdi_minigunner
+	Armament@Upgrade:
+		Weapon: td_gdi_minigunner_minigun_ap
+	Armament@PRIMARY:
+		Weapon: td_gdi_minigunner_minigun
 	Buildable:
 		Description: Basic infantry unit.\n  Strong vs Infantry\n  Weak vs Vehicles
 		-Queue:
@@ -131,7 +135,7 @@ td_gdi_rocketsoldier:
 		Prerequisites: ~td_gdi_barracks, ~!td_gdi_promotion_missilesoldier
 		Description: Anti-tank infantry.\n  Strong vs Vehicles, Aircraft\n  Weak vs Infantry
 	Armament@PRIMARY:
-		Weapon: td_gdi_rocketsoldier_rockets
+		Weapon: GDIAntiTankRocket
 		LocalOffset: 256,43,341
 		FireDelay: 5
 		RequiresCondition: !td_gdi_upgrade_advancedmissiletargeting
@@ -140,7 +144,7 @@ td_gdi_rocketsoldier:
 		Weapon: td_gdi_rocketsoldier_rockets
 		RequiresCondition: !td_gdi_upgrade_advancedmissiletargeting
 	Armament@AdvancedMissileTargeting:
-		Weapon: td_gdi_rocketsoldier_rocketsamt
+		Weapon: GDIAntiTankRocketAMT
 		LocalOffset: 256,43,341
 		FireDelay: 5
 		RequiresCondition: td_gdi_upgrade_advancedmissiletargeting
@@ -538,6 +542,8 @@ td_gdi_havoc:
 	Inherits@ArmorPiercingBullets: ^ArmorPiercingBullets
 	Inherits@CuttingEdge: ^CuttingEdgeEquipment
 	Inherits@decoration: ^GDIRankDecoration
+	ReloadAmmoDelayMultiplier@RANK-ELITE:
+		Modifier: 63
 	Valued:
 		Cost: 4000
 	Tooltip:
@@ -566,7 +572,7 @@ td_gdi_havoc:
 	ProducibleWithLevel:
 		InitialLevels: 1
 	Armament@ra1_allies_sniper:
-		Weapon: td_gdi_havoc_sniper
+		Weapon: GDIHavocFieldSniper
 		LocalOffset: 256,64,512
 		AmmoUsage: 5
 		PauseOnCondition: ammo < 5

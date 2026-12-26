@@ -487,11 +487,6 @@
      "tech_tier": 0.75,
      "unit_class": 1.0
     },
-    "firepower_multiplier": {
-     "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/aircraft.yaml#FirepowerMultiplier@AmmoCompensation.Modifier",
-     "trait": "FirepowerMultiplier@AmmoCompensation",
-     "v": 0.25
-    },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/aircraft.yaml#Health.HP",
      "v": "152500"
@@ -518,12 +513,6 @@
       "modifier": 50,
       "src": "inherited",
       "trait": "FirepowerMultiplier@GlobalBuffs",
-      "types": []
-     },
-     {
-      "modifier": 25,
-      "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/aircraft.yaml#FirepowerMultiplier@AmmoCompensation.Modifier",
-      "trait": "FirepowerMultiplier@AmmoCompensation",
       "types": []
      }
     ],
@@ -2466,7 +2455,28 @@
         "damage": "4000",
         "falloff": "100, 58, 32, 16, 6, 0",
         "spread": "110",
-        "tag": "Flak_Medium_Flat",
+        "tag": "FalconOther",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "spread": "110",
+        "tag": "FalconTerrain",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "spread": "110",
+        "tag": "FalconFriendly",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "spread": "110",
+        "tag": "FalconEnemy",
         "type": "AreaDamage"
        }
       ],
@@ -2478,12 +2488,10 @@
       "requires": "!ts_gdi_upgrade_railgunweaponry",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Flak_Medium_Flat",
-       "^Projectile_Flak_Medium",
-       "^Effect_Flak_Medium"
+       "TS30mm"
       ],
       "warheads": [],
-      "weapon": "TS30mm",
+      "weapon": "TS30mmFalconField",
       "weapon_class_source": "none"
      },
      {
@@ -2523,7 +2531,28 @@
         "damage": "7000",
         "falloff": "100, 58, 32, 16, 6, 0",
         "spread": "110",
-        "tag": "Flak_Medium",
+        "tag": "FalconOther",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "spread": "110",
+        "tag": "FalconTerrain",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "spread": "110",
+        "tag": "FalconFriendly",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "spread": "110",
+        "tag": "FalconEnemy",
         "type": "AreaDamage"
        },
        {
@@ -2556,14 +2585,12 @@
       "requires": "ts_gdi_upgrade_railgunweaponry",
       "slot": "Armament@Upgrade",
       "versus_templates": [
-       "^Warhead_Flak_Medium",
-       "^RailgunWeapon",
-       "^ts_gdi_ts30mmrail"
+       "TS30mmRail"
       ],
       "warheads": [
        "^Warhead_Flak_Medium"
       ],
-      "weapon": "TS30mmRail",
+      "weapon": "TS30mmRailFalconField",
       "weapon_class_source": "template"
      },
      {
@@ -2810,23 +2837,43 @@
         "spread": "67",
         "tag": "Bullet_Light",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "2000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/weapons/tiberiansun.yaml",
+      "defined_in": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/weapons.yaml",
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "4062",
       "reloaddelay": "12",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Light",
-       "^Projectile_Bullet_Light",
-       "^Effect_Bullet_Light"
+       "^FieldRifleOrder",
+       "TSMinigun"
       ],
       "warheads": [
        "^Warhead_Bullet_Light"
       ],
-      "weapon": "TSMinigun",
+      "weapon": "TSGDIFieldMinigun",
       "weapon_class_source": "template"
      },
      {
@@ -3057,7 +3104,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml#Mobile.Speed",
-     "v": "50"
+     "v": "60"
     }
    },
    "ts_gdi_railguncommando": {
@@ -3367,23 +3414,49 @@
         "spread": "100",
         "tag": "ChaingunPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "300",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "24000",
+        "falloff": "100, 50, 20, 0",
+        "spread": "380",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
-      "range": "4002",
+      "range": "4500",
       "reloaddelay": "46",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_CannonHE_Medium",
-       "^Projectile_Shell_Medium",
-       "^ts_gdi_tsshotgun"
+       "TSShotgun"
       ],
       "warheads": [
        "^Warhead_CannonHE_Medium"
       ],
-      "weapon": "TSShotgun",
+      "weapon": "RiotFieldShotgun",
       "weapon_class_source": "template"
      },
      {
@@ -3471,7 +3544,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/infantry.yaml#Valued.Cost",
-     "v": "700"
+     "v": "525"
     },
     "design": {
      "category": "Infantry",
@@ -4429,7 +4502,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/naval.yaml#Valued.Cost",
-     "v": "1200"
+     "v": "700"
     },
     "design": {
      "class_anchor": null,
@@ -4476,7 +4549,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/naval.yaml#Mobile.Speed",
-     "v": "60"
+     "v": "75"
     },
     "turn_speed": {
      "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/naval.yaml#Mobile.TurnSpeed",
@@ -5093,7 +5166,7 @@
     },
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1640"
+     "v": "3484"
     },
     "design": {
      "category": "Vehicles",
@@ -5197,6 +5270,13 @@
         "spread": "533",
         "tag": "Sonic_Heavy",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "1000",
+        "falloff": null,
+        "spread": null,
+        "tag": "FocusedSonic",
+        "type": "TargetDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/weapons.yaml",
@@ -5325,6 +5405,34 @@
         "spread": "300",
         "tag": "ShrapnelWeaponPercentage",
         "type": "AreaDamagePercentage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "12000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "18000",
+        "falloff": "100, 0",
+        "spread": "64",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/weapons.yaml",
@@ -5334,13 +5442,12 @@
       "reloaddelay": "60",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_MissileAP_Medium",
-       "^ts_gdi_set17"
+       "TSHoverMissile"
       ],
       "warheads": [
        "^Warhead_MissileAP_Medium"
       ],
-      "weapon": "TSHoverMissile",
+      "weapon": "TSHoverFieldMissile",
       "weapon_class_source": "template"
      }
     ],
@@ -6733,7 +6840,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1600"
+     "v": "1500"
     },
     "design": {
      "category": "Vehicles",
@@ -6814,9 +6921,30 @@
         "spread": "100",
         "tag": "Bullet_Medium_Flat",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "EnemyInfantry",
+        "type": "AreaDamage"
        }
       ],
-      "defined_in": "mods/cameo/weapons/tiberiansun.yaml",
+      "defined_in": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/weapons.yaml",
       "design_weapon_class": 1.0,
       "pricing": true,
       "range": "6305",
@@ -6824,17 +6952,14 @@
       "requires": "!ts_gdi_upgrade_sonicweaponry",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Medium_Flat",
-       "^Warhead_Flak_Medium",
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_Bullet_Medium"
+       "^FieldWalkerOrder",
+       "TSAssaultCannon"
       ],
       "warheads": [
        "^Warhead_Flak_Medium",
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "TSAssaultCannon",
+      "weapon": "TSWolverineFieldCannon",
       "weapon_class_source": "template"
      },
      {
@@ -6848,6 +6973,34 @@
         "spread": "100",
         "tag": "BulletSonic_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 75, 50, 25, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 75, 50, 25, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 75, 50, 25, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 75, 50, 25, 0",
+        "spread": "100",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/weapons.yaml",
@@ -6858,14 +7011,12 @@
       "requires": "ts_gdi_upgrade_sonicweaponry",
       "slot": "Armament@Upgrade",
       "versus_templates": [
-       "^Projectile_Sonic_Shell",
-       "^Effect_Sonic_Shell",
-       "^Warhead_BulletSonic_Medium"
+       "TSAssaultCannonSonic"
       ],
       "warheads": [
        "^Warhead_BulletSonic_Medium"
       ],
-      "weapon": "TSAssaultCannonSonic",
+      "weapon": "TSWolverineFieldSonic",
       "weapon_class_source": "template"
      }
     ],
@@ -6957,6 +7108,34 @@
         "spread": "100",
         "tag": "Bullet_Medium",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "8000",
+        "falloff": "100, 0",
+        "spread": "100",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/TiberianSun/GDI/yaml/weapons.yaml",
@@ -6967,14 +7146,12 @@
       "requires": "!ts_gdi_upgrade_sonicweaponry",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Bullet_Medium",
-       "^Projectile_Bullet_Medium",
-       "^Effect_Bullet_Medium"
+       "TSAssaultCannonTal"
       ],
       "warheads": [
        "^Warhead_Bullet_Medium"
       ],
-      "weapon": "TSAssaultCannonTal",
+      "weapon": "TSWolverineMkIIField",
       "weapon_class_source": "template"
      },
      {
