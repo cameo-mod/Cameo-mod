@@ -8430,14 +8430,16 @@ Naxis_Komet_AA:
 			Medium: 65
 			Heavy: 62
 			Superheavy: 56
-			Light: 55
+			Light: 44
 	Warhead@Foot: AreaDamage
 		Inherits: ^LunarRifleEnemyHit
+		Spread: 245
+		Falloff: 100, 62, 24, 0
 		ValidTargets: Infantry
 		InvalidTargets: Water, Air, Structure, Vehicle
 		Versus:
 			None: 145
-			Flak: 151
+			Flak: 195
 
 
 schwarzermond_lunarsoldier_rifle_patrol:

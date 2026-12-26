@@ -5026,9 +5026,11 @@ NatoStrykerGun:
 	Warhead@Foot: AreaDamage
 		Inherits: ^NatoStrykerGunEnemyHit
 		ValidTargets: Infantry
+		Spread: 205
+		Falloff: 100, 55, 18, 0
 		InvalidTargets: Water, Air, Structure, Vehicle
 		Versus:
-			Flak: 325
+			Flak: 390
 			None: 275
 
 

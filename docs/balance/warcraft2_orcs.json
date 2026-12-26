@@ -3007,7 +3007,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/Warcraft2/Orcs/yaml/infantry.yaml#Valued.Cost",
-     "v": "1000"
+     "v": "800"
     },
     "design": {
      "category": "Infantry",

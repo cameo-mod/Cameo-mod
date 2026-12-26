@@ -8681,7 +8681,7 @@ PatrolLatinBuggyRocket:
 		ValidTargets: Vehicle
 		InvalidTargets: Water, Air, Structure, Infantry
 		Versus:
-			Heavy: 108
+			Heavy: 72
 			Medium: 121
 			Superheavy: 93
 
@@ -8788,6 +8788,6 @@ PatrolLatinBuggyRocket_elite:
 		ValidTargets: Vehicle
 		InvalidTargets: Water, Air, Structure, Infantry
 		Versus:
-			Heavy: 108
+			Heavy: 72
 			Medium: 121
 			Superheavy: 93

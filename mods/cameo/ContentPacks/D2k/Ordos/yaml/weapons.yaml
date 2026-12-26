@@ -6602,3 +6602,14 @@ OrdosStealthCartridge:
 		Versus:
 			None: 135
 			Flak: 110
+
+
+OrdosCartridgeAir:
+	Inherits: DuneFieldInfantryLMG
+	ValidTargets: Air
+	InvalidTargets: Ground, Water
+
+OrdosCartridgePortAir:
+	Inherits: light_inf_lmg
+	ValidTargets: Air
+	InvalidTargets: Ground, Water

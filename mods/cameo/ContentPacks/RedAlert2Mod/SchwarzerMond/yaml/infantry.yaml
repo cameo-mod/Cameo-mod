@@ -467,7 +467,7 @@ schwarzermond_lunarsoldier:
 	# cost 500 (2.5x 200). Must resolve to 500.00. This makes SM's basic
 	# infantry very strong on purpose — flagged for in-game testing.
 	Valued:
-		Cost: 500
+		Cost: 400
 	Tooltip:
 		Name: Lunar Soldier
 	Buildable:

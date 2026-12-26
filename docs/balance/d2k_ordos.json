@@ -3175,6 +3175,76 @@
       "weapon_class_source": "none"
      },
      {
+      "damage_warheads": [
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Bullet_Light_Flat",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "OtherGroundOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "FriendlyOriginal",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "EnemyVehicle",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/D2k/Ordos/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": true,
+      "range": "5475",
+      "reloaddelay": "20",
+      "requires": "ordos_upgrade_lasercartridges",
+      "slot": "Armament@CartridgeAir",
+      "versus_templates": [
+       "DuneFieldInfantryLMG"
+      ],
+      "warheads": [],
+      "weapon": "OrdosCartridgeAir",
+      "weapon_class_source": "none"
+     },
+     {
+      "armament_name": "garrisoned",
+      "damage_warheads": [
+       {
+        "damage": "4000",
+        "falloff": "100, 0",
+        "spread": "67",
+        "tag": "Bullet_Light_Flat",
+        "type": "AreaDamage"
+       }
+      ],
+      "defined_in": "mods/cameo/ContentPacks/D2k/Ordos/yaml/weapons.yaml",
+      "design_weapon_class": null,
+      "pricing": false,
+      "range": "5475",
+      "reloaddelay": "20",
+      "requires": "ordos_upgrade_lasercartridges",
+      "slot": "Armament@CartridgePortAir",
+      "versus_templates": [
+       "light_inf_lmg"
+      ],
+      "warheads": [],
+      "weapon": "OrdosCartridgePortAir",
+      "weapon_class_source": "none"
+     },
+     {
       "armament_name": "garrisoned",
       "damage_warheads": [
        {

@@ -5888,3 +5888,35 @@ PlymouthScoutPatrol:
 			Heavy: 18
 			Medium: 24
 			Superheavy: 12
+
+
+PlymouthScorpionPatrol:
+	Inherits: plymouthScorpion
+	Warhead@1Dam:
+		ValidRelationships: Ally, Neutral
+	Warhead@Field: SpreadDamage
+		ValidRelationships: Enemy
+		ValidTargets: Ground
+		InvalidTargets: Air, Water, Structure
+		Spread: 42
+		Damage: 2500
+		Versus:
+			None: 160
+			Flak: 150
+			Plate: 115
+			Scout: 120
+			Light: 105
+			Medium: 60
+			Heavy: 40
+			Superheavy: 25
+			Shield: 20
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath
+	Warhead@Site: SpreadDamage
+		ValidRelationships: Enemy
+		ValidTargets: Structure, Water
+		InvalidTargets: Air
+		Spread: 42
+		Damage: 500
+		Versus:
+			Wood: 50
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath

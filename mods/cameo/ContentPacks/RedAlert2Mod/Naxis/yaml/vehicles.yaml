@@ -203,7 +203,7 @@ naxis_wirbelwind:
 		Offset: -4,0,5
 	Armament:
 		Name: primary
-		Weapon: NaxQuadCannon
+		Weapon: NaxQuadCannonPatrol
 		Recoil: 64
 		RecoilRecovery: 38
 		LocalOffset: 512,200,80, 512,-200,80, 512,200,280, 512,-200,280
@@ -212,7 +212,7 @@ naxis_wirbelwind:
 		RequiresCondition: !rank-elite
 	Armament@elite:
 		Name: primary
-		Weapon: NaxQuadCannon_elite
+		Weapon: NaxQuadCannon_elitePatrol
 		Recoil: 64
 		RecoilRecovery: 38
 		LocalOffset: 512,200,80, 512,-200,80, 512,200,280, 512,-200,280

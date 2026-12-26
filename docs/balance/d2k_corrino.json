@@ -2433,6 +2433,34 @@
         "spread": "120",
         "tag": "CannonAP",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "3000",
+        "falloff": "100, 0",
+        "spread": "120",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3000",
+        "falloff": "100, 0",
+        "spread": "120",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "3000",
+        "falloff": "100, 0",
+        "spread": "120",
+        "tag": "Foot",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "5600",
+        "falloff": "100, 0",
+        "spread": "120",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/D2k/Corrino/yaml/weapons.yaml",
@@ -2442,14 +2470,12 @@
       "reloaddelay": "30",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_CannonAP",
-       "^Projectile_Shell_Light",
-       "^Effect_CannonAP_Light"
+       "corrino_buggy_gun"
       ],
       "warheads": [
        "^Warhead_CannonAP"
       ],
-      "weapon": "corrino_buggy_gun",
+      "weapon": "CorrinoPatrolGun",
       "weapon_class_source": "template"
      }
     ],

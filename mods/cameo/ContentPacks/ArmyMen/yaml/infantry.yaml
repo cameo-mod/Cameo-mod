@@ -23,7 +23,7 @@ army_grunt:
 	ChangesHealth@SelfHealing:
 		Step: 30
 	Armament@PRIMARY:
-		Weapon: armymen_grunt_carbine
+		Weapon: ArmyLineCarbine
 		LocalOffset: 500,0,400
 	Armament@GARRISONED:
 		Name: garrisoned

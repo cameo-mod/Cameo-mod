@@ -98,6 +98,16 @@ ordos_lightinfantry:
 		MuzzleSequence: garrison-muzzle
 		MuzzlePalette: d2keffect
 		RequiresCondition: !ordos_upgrade_lasercartridges
+	Armament@CartridgeAir:
+		Weapon: OrdosCartridgeAir
+		LocalOffset: 128,0,256
+		RequiresCondition: ordos_upgrade_lasercartridges
+	Armament@CartridgePortAir:
+		Name: garrisoned
+		Weapon: OrdosCartridgePortAir
+		MuzzleSequence: garrison-muzzle
+		MuzzlePalette: d2keffect
+		RequiresCondition: ordos_upgrade_lasercartridges
 	Armament@UpgradeGARRISONED:
 		Name: garrisoned
 		Weapon: light_inf_lmg_ordos_upgrade

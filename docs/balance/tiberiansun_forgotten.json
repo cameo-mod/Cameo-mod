@@ -3163,6 +3163,14 @@
       "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#FirepowerMultiplier@ScoutInfantryBuff.Modifier",
       "trait": "FirepowerMultiplier@ScoutInfantryBuff",
       "types": []
+     },
+     {
+      "modifier": 185,
+      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#FirepowerMultiplier@MutantFieldWeapon.Modifier",
+      "trait": "FirepowerMultiplier@MutantFieldWeapon",
+      "types": [
+       "primary"
+      ]
      }
     ],
     "self_heal_step": {
@@ -3288,6 +3296,14 @@
       "src": "inherited",
       "trait": "FirepowerMultiplier@ScoutInfantryBuff",
       "types": []
+     },
+     {
+      "modifier": 185,
+      "src": "inherited",
+      "trait": "FirepowerMultiplier@MutantFieldWeapon",
+      "types": [
+       "primary"
+      ]
      }
     ],
     "self_heal_step": {
@@ -3420,6 +3436,14 @@
       "src": "inherited",
       "trait": "FirepowerMultiplier@ScoutInfantryBuff",
       "types": []
+     },
+     {
+      "modifier": 185,
+      "src": "inherited",
+      "trait": "FirepowerMultiplier@MutantFieldWeapon",
+      "types": [
+       "primary"
+      ]
      }
     ],
     "self_heal_step": {
@@ -3962,6 +3986,11 @@
      "tech_tier": null,
      "unit_class": null
     },
+    "firepower_multiplier": {
+     "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#FirepowerMultiplier@MutantFieldWeapon.Modifier",
+     "trait": "FirepowerMultiplier@MutantFieldWeapon",
+     "v": 3.33
+    },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#Health.HP",
      "v": "10000"
@@ -3987,6 +4016,14 @@
       "src": "inherited",
       "trait": "FirepowerMultiplier@ScoutInfantryBuff",
       "types": []
+     },
+     {
+      "modifier": 333,
+      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#FirepowerMultiplier@MutantFieldWeapon.Modifier",
+      "trait": "FirepowerMultiplier@MutantFieldWeapon",
+      "types": [
+       "primary"
+      ]
      }
     ],
     "self_heal_step": {
@@ -4124,6 +4161,14 @@
       "src": "inherited",
       "trait": "FirepowerMultiplier@ScoutInfantryBuff",
       "types": []
+     },
+     {
+      "modifier": 333,
+      "src": "inherited",
+      "trait": "FirepowerMultiplier@MutantFieldWeapon",
+      "types": [
+       "primary"
+      ]
      }
     ],
     "self_heal_step": {
@@ -4261,6 +4306,14 @@
       "src": "inherited",
       "trait": "FirepowerMultiplier@ScoutInfantryBuff",
       "types": []
+     },
+     {
+      "modifier": 333,
+      "src": "inherited",
+      "trait": "FirepowerMultiplier@MutantFieldWeapon",
+      "types": [
+       "primary"
+      ]
      }
     ],
     "self_heal_step": {
@@ -4374,7 +4427,7 @@
     },
     "hp": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#Health.HP",
-     "v": "40000"
+     "v": "45000"
     },
     "name": "actor_forgotten_mutantsoldier.name",
     "prerequisites": [
@@ -4425,7 +4478,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/infantry.yaml#Mobile.Speed",
-     "v": "60"
+     "v": "65"
     }
    },
    "forgotten_mutantsoldier_sp": {
@@ -4505,7 +4558,7 @@
     },
     "hp": {
      "src": "inherited",
-     "v": "40000"
+     "v": "45000"
     },
     "name": "actor_forgotten_mutantsoldier.name",
     "resolved_firepower_modifiers": [
@@ -4548,7 +4601,7 @@
     },
     "speed": {
      "src": "inherited",
-     "v": "60"
+     "v": "65"
     }
    },
    "forgotten_rocketinfantry": {

@@ -239,7 +239,7 @@ wc2_humans_highelvenarcher:
 	Tooltip:
 		Name: High Elven Archer
 	Valued:
-		Cost: 1100
+		Cost: 925
 	Power:
 		Amount: -55
 	Health:

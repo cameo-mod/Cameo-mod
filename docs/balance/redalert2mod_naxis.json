@@ -3772,18 +3772,16 @@
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "7777",
-      "reloaddelay": "120",
+      "reloaddelay": "85",
       "requires": "!rank-elite",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Sniper_Light",
-       "^Projectile_Sniper_Light",
-       "^Effect_Sniper_Light"
+       "NaxiSniper"
       ],
       "warheads": [
        "^Warhead_Sniper_Light"
       ],
-      "weapon": "NaxiSniper",
+      "weapon": "NaxiSniperPatrol",
       "weapon_class_source": "template"
      },
      {
@@ -3809,18 +3807,16 @@
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "8888",
-      "reloaddelay": "120",
+      "reloaddelay": "85",
       "requires": "rank-elite",
       "slot": "Armament@ELITE",
       "versus_templates": [
-       "^Warhead_Sniper_Light",
-       "^Projectile_Sniper_Light",
-       "^Effect_Sniper_Light"
+       "NaxiSniper_elite"
       ],
       "warheads": [
        "^Warhead_Sniper_Light"
       ],
-      "weapon": "NaxiSniper_elite",
+      "weapon": "NaxiSniper_elitePatrol",
       "weapon_class_source": "template"
      },
      {
@@ -10744,6 +10740,38 @@
         "spread": "110",
         "tag": "NaxFlakAllyUncounted",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "percentage_denominator": "10000",
+        "spread": "110",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "percentage_denominator": "10000",
+        "spread": "110",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "percentage_denominator": "10000",
+        "spread": "110",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "percentage_denominator": "10000",
+        "spread": "110",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/weapons.yaml",
@@ -10754,14 +10782,12 @@
       "requires": "!rank-elite",
       "slot": "Armament",
       "versus_templates": [
-       "^Warhead_Flak_Medium",
-       "^Projectile_Flak_Medium",
-       "^Effect_AlliedTigerCannon"
+       "NaxQuadCannon"
       ],
       "warheads": [
        "^Warhead_Flak_Medium"
       ],
-      "weapon": "NaxQuadCannon",
+      "weapon": "NaxQuadCannonPatrol",
       "weapon_class_source": "template"
      },
      {
@@ -10811,6 +10837,38 @@
         "spread": "110",
         "tag": "NaxFlakAllyUncounted",
         "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "percentage_denominator": "10000",
+        "spread": "110",
+        "tag": "OtherTargets",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "percentage_denominator": "10000",
+        "spread": "110",
+        "tag": "OtherGround",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "percentage_denominator": "10000",
+        "spread": "110",
+        "tag": "Vehicles",
+        "type": "AreaDamage"
+       },
+       {
+        "damage": "7000",
+        "falloff": "100, 58, 32, 16, 6, 0",
+        "percentage_denominator": "10000",
+        "spread": "110",
+        "tag": "Foot",
+        "type": "AreaDamage"
        }
       ],
       "defined_in": "mods/cameo/ContentPacks/RedAlert2Mod/Naxis/yaml/weapons.yaml",
@@ -10821,12 +10879,12 @@
       "requires": "rank-elite",
       "slot": "Armament@elite",
       "versus_templates": [
-       "NaxQuadCannon"
+       "NaxQuadCannon_elite"
       ],
       "warheads": [
        "^Warhead_Flak_Medium"
       ],
-      "weapon": "NaxQuadCannon_elite",
+      "weapon": "NaxQuadCannon_elitePatrol",
       "weapon_class_source": "template"
      },
      {

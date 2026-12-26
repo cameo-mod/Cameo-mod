@@ -129,7 +129,7 @@ corrino_buggy:
 		Offset: 0,0,0
 		TurnSpeed: 60
 	Armament:
-		Weapon: corrino_buggy_gun
+		Weapon: CorrinoPatrolGun
 		Recoil: 75
 		RecoilRecovery: 19
 		LocalOffset: 256,0,320

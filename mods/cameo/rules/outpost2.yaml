@@ -2773,7 +2773,7 @@ PLYMOUTH_SCORPION:
 	SelectionDecorations:
 	AttackFrontal:
 	Armament:
-		Weapon: plymouthScorpion
+		Weapon: PlymouthScorpionPatrol
 		LocalOffset: 171,0,85
 	Armament@GARRISONED:
 		Name: garrisoned

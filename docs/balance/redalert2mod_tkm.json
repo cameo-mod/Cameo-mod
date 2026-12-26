@@ -6687,8 +6687,8 @@
        },
        {
         "damage": "2000",
-        "falloff": "100, 0",
-        "spread": "100",
+        "falloff": "100, 55, 18, 0",
+        "spread": "205",
         "tag": "Foot",
         "type": "AreaDamage"
        }

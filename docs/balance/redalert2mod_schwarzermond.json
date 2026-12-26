@@ -3299,8 +3299,8 @@
        },
        {
         "damage": "24000",
-        "falloff": "100, 0",
-        "spread": "64",
+        "falloff": "100, 62, 24, 0",
+        "spread": "245",
         "tag": "Foot",
         "type": "AreaDamage"
        }
@@ -3364,8 +3364,8 @@
        },
        {
         "damage": "24000",
-        "falloff": "100, 0",
-        "spread": "64",
+        "falloff": "100, 62, 24, 0",
+        "spread": "245",
         "tag": "Foot",
         "type": "AreaDamage"
        }
@@ -3429,8 +3429,8 @@
        },
        {
         "damage": "24000",
-        "falloff": "100, 0",
-        "spread": "64",
+        "falloff": "100, 62, 24, 0",
+        "spread": "245",
         "tag": "Foot",
         "type": "AreaDamage"
        }
@@ -3494,8 +3494,8 @@
        },
        {
         "damage": "24000",
-        "falloff": "100, 0",
-        "spread": "64",
+        "falloff": "100, 62, 24, 0",
+        "spread": "245",
         "tag": "Foot",
         "type": "AreaDamage"
        }
@@ -3559,8 +3559,8 @@
        },
        {
         "damage": "24000",
-        "falloff": "100, 0",
-        "spread": "64",
+        "falloff": "100, 62, 24, 0",
+        "spread": "245",
         "tag": "Foot",
         "type": "AreaDamage"
        }
@@ -3624,8 +3624,8 @@
        },
        {
         "damage": "24000",
-        "falloff": "100, 0",
-        "spread": "64",
+        "falloff": "100, 62, 24, 0",
+        "spread": "245",
         "tag": "Foot",
         "type": "AreaDamage"
        }
@@ -3882,7 +3882,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/SchwarzerMond/yaml/infantry.yaml#Valued.Cost",
-     "v": "500"
+     "v": "400"
     },
     "design": {
      "category": "Infantry",

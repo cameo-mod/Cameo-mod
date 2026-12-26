@@ -258,11 +258,11 @@ naxis_naximercenarysniper:
 	ChangesHealth@SelfHealing:
 		Step: 8
 	Armament@PRIMARY:
-		Weapon: NaxiSniper
+		Weapon: NaxiSniperPatrol
 		LocalOffset: 500,0,400
 		RequiresCondition: !rank-elite
 	Armament@ELITE:
-		Weapon: NaxiSniper_elite
+		Weapon: NaxiSniper_elitePatrol
 		LocalOffset: 500,0,400
 		RequiresCondition: rank-elite
 	Armament@GARRISONED:

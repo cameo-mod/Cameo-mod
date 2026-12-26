@@ -178,7 +178,7 @@ wc2_orcs_trollheadhunter:
 	Tooltip:
 		Name: Troll Headhunter
 	Valued:
-		Cost: 1000
+		Cost: 800
 	Power:
 		Amount: -50
 	Health:
