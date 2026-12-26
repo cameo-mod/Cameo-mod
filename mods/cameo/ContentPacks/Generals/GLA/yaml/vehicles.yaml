@@ -253,6 +253,8 @@ gla_combatcycle_terror:
 		Prerequisites: gla_weaponsdealer, ~gla_terrorbikeprereq
 	Cargo:
 		InitialUnits: gla_terrorist
+	AttackGarrisoned:
+		PortCones: 88, 88, 88, 88, 88, 88
 	RenderSprites:
 		PlayerPalette: generals
 		Image: gla_combatcycle
