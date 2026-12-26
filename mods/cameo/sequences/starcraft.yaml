@@ -276,6 +276,8 @@ scbroodling:
 		Length: 7
 	icon:
 		Filename: scbroodlingicon.shp
+	muzzle:
+		Filename: shared_sprites|invisibleitem.shp
 
 sczmcv.bot:
 	Inherits: zerg_hatcherydrone

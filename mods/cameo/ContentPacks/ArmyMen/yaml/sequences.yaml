@@ -482,6 +482,8 @@ army_action_figure:
 	icon:
 		Filename: army_men_icons|army_action_figure_icon.png
 		Offset: 0,0
+	muzzle:
+		Filename: shared_sprites|invisibleitem.shp
 army_hq:
 	Defaults:
 		Offset: 2,-26

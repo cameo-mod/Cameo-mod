@@ -768,6 +768,8 @@ eden_scout:
 		Tick: 100
 	icon:
 		Filename: op2_shared_icons|eden_scout_icon.png
+	muzzle:
+		Filename: shared_sprites|invisibleitem.shp
 
 eden_lynx_laser:
 	Defaults:
@@ -1741,6 +1743,8 @@ plymouth_scout:
 		Tick: 100
 	icon:
 		Filename: op2_shared_icons|plymouth_scout_icon.shp
+	muzzle:
+		Filename: shared_sprites|invisibleitem.shp
 
 # plymouth_tech_platform:
 # 	stand:
