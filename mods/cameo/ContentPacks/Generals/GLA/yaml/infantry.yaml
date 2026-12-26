@@ -316,6 +316,7 @@ gla_toxinrebel:
 		Queue: Infantry, RAInfantry
 		Description: actor_gla_toxinrebel.description
 	Armament@PRIMARY:
+		-MuzzleSequence:
 		Weapon: gla_rebel_toxin
 		LocalOffset: 256,43,341
 	Armament@GARRISONED:

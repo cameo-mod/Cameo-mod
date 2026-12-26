@@ -332,100 +332,103 @@ wc2_orcs_altarofstorms:
 		VoiceSet: wc2orcaltarofstorms
 	# Support powers
 	# Spy of Kilrogg support power.
-	AirstrikePower@SPYOFKILROGG:
-		OrderName: wc2_spy_of_kilrogg
-		# Prerequisites:
-		# 	1: wc2_orcs_altarofstorms
-		# Icons:
-		# 	1: kilrogg
-		Icon: kilrogg
-		ChargeInterval: 3750
-		# Names:
-		# 	1: Spy of Kilrogg
-		# Descriptions:
-		# 	1: Reveals an area of the map\nand cloaked enemy units.
-		Name: Spy of Kilrogg
-		Description: Reveals an area of the map\nand cloaked enemy units.
-		SelectTargetSpeechNotification: SelectTarget
-		EndChargeSpeechNotification: SpyPlaneReady
-		CameraActor: camera.spyplane
-		CameraRemoveDelay: 150
-		SquadSizes:
-			1: 1
-		UnitTypes:
-			1: wc2_support_orc_eye_of_kilrogg
-		QuantizedFacings: 8
-		DisplayBeacon: true
-		BeaconImage: icon
-		BeaconPoster: kilrogg_beacon
-		ArrowSequence: wc2_arrow
-		ClockSequence: clock
-		CircleSequence: circles
-		#UseDirectionalTarget: True
-		DirectionArrowAnimation: wc2_airstrikedirection
-		SupportPowerPaletteOrder: 10
+	# CRASH_REFS_02: off. It has no prerequisite levels, so no button, and with "all tech" the level lookup throws.
+	#AirstrikePower@SPYOFKILROGG:
+	#	OrderName: wc2_spy_of_kilrogg
+	#	# Prerequisites:
+	#	# 	1: wc2_orcs_altarofstorms
+	#	# Icons:
+	#	# 	1: kilrogg
+	#	Icon: kilrogg
+	#	ChargeInterval: 3750
+	#	# Names:
+	#	# 	1: Spy of Kilrogg
+	#	# Descriptions:
+	#	# 	1: Reveals an area of the map\nand cloaked enemy units.
+	#	Name: Spy of Kilrogg
+	#	Description: Reveals an area of the map\nand cloaked enemy units.
+	#	SelectTargetSpeechNotification: SelectTarget
+	#	EndChargeSpeechNotification: SpyPlaneReady
+	#	CameraActor: camera.spyplane
+	#	CameraRemoveDelay: 150
+	#	SquadSizes:
+	#		1: 1
+	#	UnitTypes:
+	#		1: wc2_support_orc_eye_of_kilrogg
+	#	QuantizedFacings: 8
+	#	DisplayBeacon: true
+	#	BeaconImage: icon
+	#	BeaconPoster: kilrogg_beacon
+	#	ArrowSequence: wc2_arrow
+	#	ClockSequence: clock
+	#	CircleSequence: circles
+	#	#UseDirectionalTarget: True
+	#	DirectionArrowAnimation: wc2_airstrikedirection
+	#	SupportPowerPaletteOrder: 10
 	# Bloodlust support power.
-	GrantExternalConditionPower@BLOODLUST:
-		OrderName: wc2_bloodlust
-		#PauseOnCondition: lowpower
-		# Prerequisites:
-		# 	1: wc2_orcs_altarofstorms
-		# Icons:
-		# 	1: bloodlust
-		Icon: bloodlust
-		ChargeInterval: 3000
-		# Names:
-		# 	1: Bloodlust
-		# Descriptions:
-		# 	1: Triples damage output of units.
-		Name: Bloodlust
-		Description: Triples damage output of units.
-		Durations:
-			1: 500
-		SelectTargetSpeechNotification: SelectTarget
-		InsufficientPowerSpeechNotification: InsufficientPower
-		#BeginChargeSpeechNotification: IronCurtainCharging
-		#EndChargeSpeechNotification: IronCurtainReady
-		DisplayRadarPing: True
-		Conditions:
-			1: wc2_cond_bloodlust
-		OnFireSound: wc2_orcs_sounds|wc2_blodlust.aud
-		IncomingSound: ironcur9.aud
-		SupportPowerPaletteOrder: 20
-		ValidRelationships: Enemy, Neutral, Ally
-		Dimensions: 5, 5
-		Footprints:
-			1: __x__ _xxx_ xxxxx _xxx_ __x__
+	# CRASH_REFS_02: off. It has no prerequisite levels, so no button, and with "all tech" the level lookup throws.
+	#GrantExternalConditionPower@BLOODLUST:
+	#	OrderName: wc2_bloodlust
+	#	#PauseOnCondition: lowpower
+	#	# Prerequisites:
+	#	# 	1: wc2_orcs_altarofstorms
+	#	# Icons:
+	#	# 	1: bloodlust
+	#	Icon: bloodlust
+	#	ChargeInterval: 3000
+	#	# Names:
+	#	# 	1: Bloodlust
+	#	# Descriptions:
+	#	# 	1: Triples damage output of units.
+	#	Name: Bloodlust
+	#	Description: Triples damage output of units.
+	#	Durations:
+	#		1: 500
+	#	SelectTargetSpeechNotification: SelectTarget
+	#	InsufficientPowerSpeechNotification: InsufficientPower
+	#	#BeginChargeSpeechNotification: IronCurtainCharging
+	#	#EndChargeSpeechNotification: IronCurtainReady
+	#	DisplayRadarPing: True
+	#	Conditions:
+	#		1: wc2_cond_bloodlust
+	#	OnFireSound: wc2_orcs_sounds|wc2_blodlust.aud
+	#	IncomingSound: ironcur9.aud
+	#	SupportPowerPaletteOrder: 20
+	#	ValidRelationships: Enemy, Neutral, Ally
+	#	Dimensions: 5, 5
+	#	Footprints:
+	#		1: __x__ _xxx_ xxxxx _xxx_ __x__
 	# Runes support power.
-	IonCannonPower@RUNES:
-		OrderName: wc2_runes
-		PauseOnCondition: lowpower
-		# Prerequisites:
-		# 	1: ~techlevel.superweapons
-		Prerequisites: ~techlevel.superweapons
-		# Icons:
-		# 	1: runes
-		Icon: runes
-		Cursor: ability
-		ChargeInterval: 4500
-		# Names:
-		# 	1: Runes
-		# Descriptions:
-		# 	1: Deploy OgreMage runes anywhere on the map.\nThese are land mines.\nUse with caution.\nDisappears after a while.
-		Name: Runes
-		Description: Deploy OgreMage runes anywhere on the map.\nThese are land mines.\nUse with caution.\nDisappears after a while.
-		EndChargeSpeechNotification: AirstrikeReady
-		SelectTargetSpeechNotification: SelectTarget
-		InsufficientPowerSpeechNotification: InsufficientPower
-		OnFireSound: wc2_shared_sounds|wc2_spell.aud
-		DisplayTimerRelationships: Ally, Neutral
-		DisplayRadarPing: True
-		CameraActor: camera.small
-		SupportPowerPaletteOrder: 30
-		Weapon: wc2runesSuper
-		WeaponDelay: 15
-		Effect: wc2_effect_sparkle
-		EffectSequence: idle-longer
+	# CRASH_REFS_02: off. It has no prerequisite levels, so no button, and with "all tech" the level lookup throws.
+	#IonCannonPower@RUNES:
+	#	OrderName: wc2_runes
+	#	PauseOnCondition: lowpower
+	#	# Prerequisites:
+	#	# 	1: ~techlevel.superweapons
+	#	Prerequisites: ~techlevel.superweapons
+	#	# Icons:
+	#	# 	1: runes
+	#	Icon: runes
+	#	Cursor: ability
+	#	ChargeInterval: 4500
+	#	# Names:
+	#	# 	1: Runes
+	#	# Descriptions:
+	#	# 	1: Deploy OgreMage runes anywhere on the map.\nThese are land mines.\nUse with caution.\nDisappears after a while.
+	#	Name: Runes
+	#	Description: Deploy OgreMage runes anywhere on the map.\nThese are land mines.\nUse with caution.\nDisappears after a while.
+	#	EndChargeSpeechNotification: AirstrikeReady
+	#	SelectTargetSpeechNotification: SelectTarget
+	#	InsufficientPowerSpeechNotification: InsufficientPower
+	#	OnFireSound: wc2_shared_sounds|wc2_spell.aud
+	#	DisplayTimerRelationships: Ally, Neutral
+	#	DisplayRadarPing: True
+	#	CameraActor: camera.small
+	#	SupportPowerPaletteOrder: 30
+	#	Weapon: wc2runesSuper
+	#	WeaponDelay: 15
+	#	Effect: wc2_effect_sparkle
+	#	EffectSequence: idle-longer
 
 wc2_orcs_templeofthedamned:
 	Inherits@WC2BUILDING: ^WC2OrcBuilding
@@ -444,38 +447,39 @@ wc2_orcs_templeofthedamned:
 		VoiceSet: wc2orctempleofthedamnedvoice
 	# Support powers
 	# Haste
-	GrantExternalConditionPower@HASTE:
-		AllowMultiple: true
-		OrderName: wc2_haste
-		#PauseOnCondition: lowpower
-		# Prerequisites:
-		# 	1: wc2_orcs_templeofthedamned
-		# Icons:
-		# 	1: haste
-		Icon: haste
-		ChargeInterval: 3000
-		# Names:
-		# 	1: Haste
-		# Descriptions:
-		# 	1: Increases movement speed and attack rate.
-		Name: Haste
-		Description: Increases movement speed and attack rate.
-		Durations:
-			1: 500
-		SelectTargetSpeechNotification: SelectTarget
-		InsufficientPowerSpeechNotification: InsufficientPower
-		#BeginChargeSpeechNotification: IronCurtainCharging
-		#EndChargeSpeechNotification: IronCurtainReady
-		DisplayRadarPing: True
-		Conditions:
-			1: wc2_cond_haste
-		OnFireSound: wc2_orcs_sounds|wc2_haste.aud
-		#IncomingSound: ironcur9.aud
-		SupportPowerPaletteOrder: 30
-		ValidRelationships: Enemy, Neutral, Ally
-		Dimensions: 5, 5
-		Footprints:
-			1: __x__ _xxx_ xxxxx _xxx_ __x__
+	# CRASH_REFS_02: off. It has no prerequisite levels, so no button, and with "all tech" the level lookup throws.
+	#GrantExternalConditionPower@HASTE:
+	#	AllowMultiple: true
+	#	OrderName: wc2_haste
+	#	#PauseOnCondition: lowpower
+	#	# Prerequisites:
+	#	# 	1: wc2_orcs_templeofthedamned
+	#	# Icons:
+	#	# 	1: haste
+	#	Icon: haste
+	#	ChargeInterval: 3000
+	#	# Names:
+	#	# 	1: Haste
+	#	# Descriptions:
+	#	# 	1: Increases movement speed and attack rate.
+	#	Name: Haste
+	#	Description: Increases movement speed and attack rate.
+	#	Durations:
+	#		1: 500
+	#	SelectTargetSpeechNotification: SelectTarget
+	#	InsufficientPowerSpeechNotification: InsufficientPower
+	#	#BeginChargeSpeechNotification: IronCurtainCharging
+	#	#EndChargeSpeechNotification: IronCurtainReady
+	#	DisplayRadarPing: True
+	#	Conditions:
+	#		1: wc2_cond_haste
+	#	OnFireSound: wc2_orcs_sounds|wc2_haste.aud
+	#	#IncomingSound: ironcur9.aud
+	#	SupportPowerPaletteOrder: 30
+	#	ValidRelationships: Enemy, Neutral, Ally
+	#	Dimensions: 5, 5
+	#	Footprints:
+	#		1: __x__ _xxx_ xxxxx _xxx_ __x__
 	# Death and decay super weapon
 	IonCannonPower@DEATHANDDECAY:
 		AllowMultiple: true

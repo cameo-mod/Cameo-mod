@@ -390,6 +390,7 @@ wc2_humans_church:
 	IonCannonPower@HEALING:
 		OrderName: wc2_healing
 		PauseOnCondition: lowpower
+		Prerequisites:
 			1:
 		Icons:
 			1: healing
@@ -495,55 +496,57 @@ wc2_humans_magetower:
 		VoiceSet: wc2magetowervoice
 	# Support powers
 	# Slow
-	GrantExternalConditionPower@SLOW:
-		AllowMultiple: true
-		OrderName: wc2_slow
-		#PauseOnCondition: lowpower
-		Icon: slow
-		ChargeInterval: 3000
-		Name: Slow
-		Description: Decreases movement speed and attack rate.
-		Durations:
-			1: 500
-		SelectTargetSpeechNotification: SelectTarget
-		InsufficientPowerSpeechNotification: InsufficientPower
-		#BeginChargeSpeechNotification: IronCurtainCharging
-		#EndChargeSpeechNotification: IronCurtainReady
-		DisplayRadarPing: True
-		Conditions:
-			1: wc2_cond_slow
-		OnFireSound: wc2_humans_sounds|wc2_slow.aud
-		#IncomingSound: ironcur9.aud
-		SupportPowerPaletteOrder: 20
-		ValidRelationships: Enemy, Neutral, Ally
-		Dimensions: 5, 5
-		Footprints:
-			1: __x__ _xxx_ xxxxx _xxx_ __x__
+	# CRASH_REFS_02: off. It has no prerequisite levels, so no button, and with "all tech" the level lookup throws.
+	#GrantExternalConditionPower@SLOW:
+	#	AllowMultiple: true
+	#	OrderName: wc2_slow
+	#	#PauseOnCondition: lowpower
+	#	Icon: slow
+	#	ChargeInterval: 3000
+	#	Name: Slow
+	#	Description: Decreases movement speed and attack rate.
+	#	Durations:
+	#		1: 500
+	#	SelectTargetSpeechNotification: SelectTarget
+	#	InsufficientPowerSpeechNotification: InsufficientPower
+	#	#BeginChargeSpeechNotification: IronCurtainCharging
+	#	#EndChargeSpeechNotification: IronCurtainReady
+	#	DisplayRadarPing: True
+	#	Conditions:
+	#		1: wc2_cond_slow
+	#	OnFireSound: wc2_humans_sounds|wc2_slow.aud
+	#	#IncomingSound: ironcur9.aud
+	#	SupportPowerPaletteOrder: 20
+	#	ValidRelationships: Enemy, Neutral, Ally
+	#	Dimensions: 5, 5
+	#	Footprints:
+	#		1: __x__ _xxx_ xxxxx _xxx_ __x__
 	# Invisibility
-	GrantExternalConditionPower@INVISIBILITY:
-		AllowMultiple: true
-		OrderName: wc2_invisibility
-		#PauseOnCondition: lowpower
-		Icon: invisibility
-		ChargeInterval: 3000
-		Name: Invisibility
-		Description: Cloaks units.
-		Durations:
-			1: 500
-		SelectTargetSpeechNotification: SelectTarget
-		InsufficientPowerSpeechNotification: InsufficientPower
-		#BeginChargeSpeechNotification: IronCurtainCharging
-		#EndChargeSpeechNotification: IronCurtainReady
-		DisplayRadarPing: True
-		Conditions:
-			1: wc2_cond_invisibility
-		OnFireSound: wc2_humans_sounds|wc2_invisibl.aud
-		#IncomingSound: ironcur9.aud
-		SupportPowerPaletteOrder: 30
-		ValidRelationships: Enemy, Neutral, Ally
-		Dimensions: 5, 5
-		Footprints:
-			1: __x__ _xxx_ xxxxx _xxx_ __x__
+	# CRASH_REFS_02: off. It has no prerequisite levels, so no button, and with "all tech" the level lookup throws.
+	#GrantExternalConditionPower@INVISIBILITY:
+	#	AllowMultiple: true
+	#	OrderName: wc2_invisibility
+	#	#PauseOnCondition: lowpower
+	#	Icon: invisibility
+	#	ChargeInterval: 3000
+	#	Name: Invisibility
+	#	Description: Cloaks units.
+	#	Durations:
+	#		1: 500
+	#	SelectTargetSpeechNotification: SelectTarget
+	#	InsufficientPowerSpeechNotification: InsufficientPower
+	#	#BeginChargeSpeechNotification: IronCurtainCharging
+	#	#EndChargeSpeechNotification: IronCurtainReady
+	#	DisplayRadarPing: True
+	#	Conditions:
+	#		1: wc2_cond_invisibility
+	#	OnFireSound: wc2_humans_sounds|wc2_invisibl.aud
+	#	#IncomingSound: ironcur9.aud
+	#	SupportPowerPaletteOrder: 30
+	#	ValidRelationships: Enemy, Neutral, Ally
+	#	Dimensions: 5, 5
+	#	Footprints:
+	#		1: __x__ _xxx_ xxxxx _xxx_ __x__
 	# Blizzard super weapon
 	IonCannonPower@BLIZZARD:
 		AllowMultiple: true

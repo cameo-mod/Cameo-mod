@@ -1357,6 +1357,8 @@ ixian_apparition:
 		Tick: 80
 	icon:
 		Filename: d2k_ixian_icons|d2k_apparition_icon.shp
+	muzzle:
+		Filename: shared_sprites|invisibleitem.shp
 
 ixian_empbomber:
 	Defaults:

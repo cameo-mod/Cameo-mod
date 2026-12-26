@@ -31,6 +31,7 @@
     <Compile Remove="TeamLogMemoryTest.cs" />
     <ProjectReference Include="../OpenRA.Mods.CA/OpenRA.Mods.CA.csproj" />
     <ProjectReference Include="../OpenRA.Mods.Cameo/OpenRA.Mods.Cameo.csproj" />
+    <ProjectReference Include="../OpenRA.Mods.Generals/OpenRA.Mods.Generals.csproj" />
     <Compile Include="../OpenRA.Mods.CA/Traits/BotModules/BotModuleLogic/SpendOwnerCA.cs" Link="Dev/SpendOwnerCA.cs" Condition="'$(CameoDevLogging)' != 'true'" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/AblationSpec.cs" Link="Dev/AblationSpec.cs" />
     <Compile Include="../OpenRA.Mods.Cameo.Dev/AiMissionLogWriterDev.cs" Link="Dev/AiMissionLogWriterDev.cs" />

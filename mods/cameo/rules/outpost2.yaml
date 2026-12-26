@@ -651,31 +651,32 @@ op2_commonore_beacon_3bar:
 		Amount: -20
 	Voiced:
 		VoiceSet: spacePort
-	NukePower:
-		PauseOnCondition: lowpower
-		Prerequisites: ~techlevel.superweapons
-		Icon: supernova_missile_super_icon
-		Cursor: nuke
-		ChargeInterval: 9000
-		Description: Supernova Missile
-		LongDesc: support_supernova_missile.description
-		EndChargeSpeechNotification: NuclearWeaponAvailable
-		SelectTargetSpeechNotification: SelectTarget
-		InsufficientPowerSpeechNotification: InsufficientPower
-		LaunchSpeechNotification: NuclearWeaponLaunched
-		IncomingSpeechNotification: NuclearWarheadApproaching
-		MissileWeapons: supernova_missile_super
-		MissileDelay: 11
-		SpawnOffset: 3c0,-1c768,-2c512
-		DisplayBeacon: True
-		BeaconPoster: atomic
-		BeaconPosterPalette: beaconposter
-		DisplayRadarPing: True
-		CameraRange: 10c0
-		ArrowSequence: arrow
-		ClockSequence: clock
-		CircleSequence: circles
-		SupportPowerPaletteOrder: 30
+	# CRASH_REFS_02: off. It has no prerequisite levels, so no button, and with "all tech" the level lookup throws.
+	#NukePower:
+	#	PauseOnCondition: lowpower
+	#	Prerequisites: ~techlevel.superweapons
+	#	Icon: supernova_missile_super_icon
+	#	Cursor: nuke
+	#	ChargeInterval: 9000
+	#	Description: Supernova Missile
+	#	LongDesc: support_supernova_missile.description
+	#	EndChargeSpeechNotification: NuclearWeaponAvailable
+	#	SelectTargetSpeechNotification: SelectTarget
+	#	InsufficientPowerSpeechNotification: InsufficientPower
+	#	LaunchSpeechNotification: NuclearWeaponLaunched
+	#	IncomingSpeechNotification: NuclearWarheadApproaching
+	#	MissileWeapons: supernova_missile_super
+	#	MissileDelay: 11
+	#	SpawnOffset: 3c0,-1c768,-2c512
+	#	DisplayBeacon: True
+	#	BeaconPoster: atomic
+	#	BeaconPosterPalette: beaconposter
+	#	DisplayRadarPing: True
+	#	CameraRange: 10c0
+	#	ArrowSequence: arrow
+	#	ClockSequence: clock
+	#	CircleSequence: circles
+	#	SupportPowerPaletteOrder: 30
 	#WithNukeLaunchAnimation:
 	#	RequiresCondition: !build-incomplete
 	#WithNukeLaunchOverlay:
