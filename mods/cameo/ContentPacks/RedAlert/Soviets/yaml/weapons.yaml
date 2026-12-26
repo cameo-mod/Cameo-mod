@@ -2242,7 +2242,7 @@ ra1_soviets_v2rocketlauncher_scudthermobaric:
 		PhysicalStateScale: 100
 	Warhead@Demolition_Heavy:
 		InvalidTargets: Air
-		Damage: 195991
+		Damage: 117595
 	-Warhead@MissileHE_Heavy:
 	Warhead@ShieldHit:
 		InvalidTargets: Air
@@ -14010,17 +14010,17 @@ ra1_soviets_v2rocketlauncher_scud:
 	MinRange: 2519
 	Warhead@MissileHE_Heavy: AreaDamage
 		Versus:
-			None: 79
-			Light: 126
-			Medium: 118
-			Heavy: 114
-			Superheavy: 113
-			Scout: 129
-			Plate: 63
+			None: 120
+			Light: 98
+			Medium: 93
+			Heavy: 90
+			Superheavy: 88
+			Scout: 105
+			Plate: 88
 			Concrete: 115
 			Wood: 128
 			Steel: 116
-			Flak: 75
+			Flak: 115
 			Heroic: 62
 			Bomber: 95
 			Fighter: 103
@@ -15422,3 +15422,21 @@ ra1_soviets_grenadier_grenadethermobaric_field:
 	Projectile: Bullet
 		Speed: 195
 		Inaccuracy: 280
+
+SovietInfernoField:
+	Inherits: ra1_soviets_firerocketsoldier_firerockets
+	Warhead@MissileFire_Light: AreaDamage
+		Versus:
+			None: 85
+			Flak: 68
+			Heavy: 92
+			Superheavy: 85
+
+SovietInfernoFieldScorched:
+	Inherits: ra1_soviets_firerocketsoldier_firerocketsthermobaric
+	Warhead@MissileFire_Medium: AreaDamage
+		Versus:
+			None: 95
+			Flak: 76
+			Heavy: 103
+			Superheavy: 95

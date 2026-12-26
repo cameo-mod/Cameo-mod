@@ -17,7 +17,7 @@ ra1_allies_lighttank:
 		Prerequisites: ~ra1_allies_warfactory, ~!ra1_allies_promotion_sheridan
 		Description: actor_ltnk.description
 	Valued:
-		Cost: 1040
+		Cost: 900
 	Tooltip:
 		Name: Allied Light Tank
 		GenericName: Tank

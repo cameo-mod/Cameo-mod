@@ -1029,6 +1029,8 @@ naxis_coneheadsknights:
 	Inherits@undead: ^NaxiUndeadRevive
 	Inherits@OstfrontExperience: ^OstfrontExperience
 	Inherits@MassOpticsIntegration: ^MassOpticsIntegration
+	AutoTarget:
+		ScanRadius: 8
 	Valued:
 		Cost: 1000
 	Tooltip:

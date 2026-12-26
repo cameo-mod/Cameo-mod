@@ -3430,6 +3430,11 @@ TSChemspray:
 	Range: 3183
 	Warhead@Chemical_Light:
 		Damage: 32000
+TSChemInfantrySpray:
+	Inherits: TSChemspray
+	ReloadDelay: 48
+	Warhead@Chemical_Light: AreaDamage
+		Damage: 39000
 TSChemsprayUP:
 	Inherits@collapsewh: ^Warhead_Chemical_Heavy
 	Inherits: ^Effect_Chem_Heavy

@@ -6420,18 +6420,18 @@ AsianTwinPlasma:
 			REFLECTOR: 73
 			ARMOR: 70
 			Shield: 276
-			None: 160
-			Flak: 150
+			None: 85
+			Flak: 80
 			Wood: 129
-			Plate: 126
+			Plate: 100
 			Scout: 118
 			Steel: 115
 			Light: 107
 			Concrete: 106
-			Medium: 98
+			Medium: 121
 			Heroic: 93
-			Heavy: 90
-			Superheavy: 83
+			Heavy: 137
+			Superheavy: 129
 			Fighter: 66
 			Bomber: 59
 			Helicopter: 53
@@ -6834,18 +6834,18 @@ AsianTwinPlasma_elite:
 			REFLECTOR: 73
 			ARMOR: 70
 			Shield: 276
-			None: 160
-			Flak: 150
+			None: 85
+			Flak: 80
 			Wood: 129
-			Plate: 126
+			Plate: 100
 			Scout: 118
 			Steel: 115
 			Light: 107
 			Concrete: 106
-			Medium: 98
+			Medium: 121
 			Heroic: 93
-			Heavy: 90
-			Superheavy: 83
+			Heavy: 137
+			Superheavy: 129
 			Fighter: 66
 			Bomber: 59
 			Helicopter: 53
@@ -11059,3 +11059,25 @@ AsianOilBombDragonFire:
 	Inherits: AsianOilBomb
 	Warhead@Demolition_Heavy: AreaDamage
 		Damage: 150000
+
+AsianFieldPlasma:
+	Inherits: AsianSinglePlasma
+	Warhead@Plasma_Heavy_Flat: AreaDamage
+		Versus:
+			None: 80
+			Flak: 78
+			Plate: 95
+			Medium: 134
+			Heavy: 145
+			Superheavy: 136
+
+AsianFieldPlasma_elite:
+	Inherits: AsianSinglePlasma_elite
+	Warhead@Plasma_Heavy_Flat: AreaDamage
+		Versus:
+			None: 80
+			Flak: 78
+			Plate: 95
+			Medium: 134
+			Heavy: 145
+			Superheavy: 136

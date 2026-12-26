@@ -2159,7 +2159,7 @@
      {
       "damage_warheads": [
        {
-        "damage": "32000",
+        "damage": "39000",
         "falloff": "100, 88, 72, 50, 0",
         "spread": "183",
         "tag": "Chemical_Light",
@@ -2170,18 +2170,16 @@
       "design_weapon_class": 0.75,
       "pricing": true,
       "range": "3183",
-      "reloaddelay": "55",
+      "reloaddelay": "48",
       "requires": "!forgotten_upgrade_chemicalweapons",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_Chemical_Light",
-       "^Projectile_Chem_Light",
-       "^Effect_Chem_Light"
+       "TSChemspray"
       ],
       "warheads": [
        "^Warhead_Chemical_Light"
       ],
-      "weapon": "TSChemspray",
+      "weapon": "TSChemInfantrySpray",
       "weapon_class_source": "template"
      },
      {
@@ -7420,7 +7418,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/TiberianSun/Forgotten/yaml/vehicles.yaml#Valued.Cost",
-     "v": "850"
+     "v": "700"
     },
     "design": {
      "category": "Vehicles",

@@ -246,7 +246,7 @@ forgotten_bowler:
 	Inherits@JunkArmor: ^JunkArmor
 	Inherits@Unity: ^Unity
 	Valued:
-		Cost: 850
+		Cost: 700
 	Tooltip:
 		Name: actor_forgotten_bowler.name
 	Buildable:

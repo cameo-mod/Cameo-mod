@@ -404,10 +404,10 @@ TSFireballLauncher:
 	BurstDelays: 2
 	Report: flamtnk1.aud
 	Projectile: Bullet
-		Speed: 180
+		Speed: 320
 		Image: tsflameall
 		Palette: tseffect
-		Inaccuracy: 384
+		Inaccuracy: 256
 		LaunchAngle: 0
 	Warhead@Flame_Medium:
 		Damage: 8000

@@ -4317,18 +4317,18 @@ FutureMechPlasma:
 			REFLECTOR: 73
 			ARMOR: 70
 			Shield: 276
-			None: 160
-			Flak: 150
+			None: 110
+			Flak: 100
 			Wood: 129
-			Plate: 126
+			Plate: 108
 			Scout: 118
 			Steel: 115
 			Light: 107
 			Concrete: 106
-			Medium: 98
+			Medium: 110
 			Heroic: 93
-			Heavy: 90
-			Superheavy: 83
+			Heavy: 116
+			Superheavy: 110
 			Fighter: 66
 			Bomber: 59
 			Helicopter: 53
@@ -4491,18 +4491,18 @@ FutureMechPlasma_elite:
 			REFLECTOR: 73
 			ARMOR: 70
 			Shield: 276
-			None: 160
-			Flak: 150
+			None: 110
+			Flak: 100
 			Wood: 129
-			Plate: 126
+			Plate: 108
 			Scout: 118
 			Steel: 115
 			Light: 107
 			Concrete: 106
-			Medium: 98
+			Medium: 110
 			Heroic: 93
-			Heavy: 90
-			Superheavy: 83
+			Heavy: 116
+			Superheavy: 110
 			Fighter: 66
 			Bomber: 59
 			Helicopter: 53

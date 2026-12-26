@@ -211,7 +211,7 @@ futuretech_robottank:
 	BotRoles:
 		Roles: guerrilla
 	Valued:
-		Cost: 1600
+		Cost: 1450
 	Tooltip:
 		Name: Robot Tank
 	Buildable:

@@ -77,7 +77,7 @@ cabal_manticore_backup:
 		TurnSpeed: 0
 		Speed: 0
 	Health:
-		HP: 200000
+		HP: 50000
 	Repairable:
 		HpPerStep: 1500
 	ChangesHealth@SelfHealing:
@@ -93,9 +93,15 @@ cabal_manticore_backup:
 		MoveSequence: walk
 		ValidMovementTypes: Horizontal, Turn
 	-SpawnActorOnDeath@backup:
+	GrantCondition@BackupHusk:
+		Condition: backup-husk
+	AttackFrontal:
+		RequiresCondition: !backup-husk
+	AttackFollow:
+		RequiresCondition: !backup-husk
 	GrantPeriodicCondition@rebuild:
 		Condition: buildingrebirth
-		CooldownDuration: 40
+		CooldownDuration: 100
 		PauseOnCondition: chronobeamed
 	TransformOnCondition@buildingrebirth:
 		RequiresCondition: buildingrebirth
@@ -120,7 +126,7 @@ cabal_artilleryspider_backup:
 		Speed: 0
 		TurnSpeed: 0
 	Health:
-		HP: 100000
+		HP: 25000
 	Repairable:
 		HpPerStep: 5000
 	Voiced:
@@ -134,9 +140,13 @@ cabal_artilleryspider_backup:
 		MoveSequence: walk
 		ValidMovementTypes: Horizontal, Turn
  	-SpawnActorOnDeath@backup:
+	GrantCondition@BackupHusk:
+		Condition: backup-husk
+	AttackFrontal:
+		RequiresCondition: !backup-husk
 	GrantPeriodicCondition@rebuild:
 		Condition: buildingrebirth
-		CooldownDuration: 20
+		CooldownDuration: 100
 		PauseOnCondition: chronobeamed
 	TransformOnCondition@buildingrebirth:
 		RequiresCondition: buildingrebirth
@@ -162,7 +172,7 @@ cabal_tarantula_backup:
 		Speed: 0
 		TurnSpeed: 0
 	Health:
-		HP: 500000
+		HP: 55000
 	Repairable:
 		HpPerStep: 5000
 	Voiced:
@@ -179,6 +189,10 @@ cabal_tarantula_backup:
 		PlayerPalette: playerra2
 		Image: tstnkspid
  	-SpawnActorOnDeath@backup:
+	GrantCondition@BackupHusk:
+		Condition: backup-husk
+	AttackTurreted:
+		RequiresCondition: !backup-husk
 	GrantPeriodicCondition@rebuild:
 		Condition: buildingrebirth
 		CooldownDuration: 100
@@ -206,7 +220,7 @@ cabal_widow_backup:
 		TurnSpeed: 0
 		Speed: 0
 	Health:
-		HP: 300000
+		HP: 60000
 	Repairable:
 		HpPerStep: 5000
 	Voiced:
@@ -220,9 +234,13 @@ cabal_widow_backup:
 		MoveSequence: walk
 		ValidMovementTypes: Horizontal, Turn
 	-SpawnActorOnDeath@backup:
+	GrantCondition@BackupHusk:
+		Condition: backup-husk
+	AttackFrontal:
+		RequiresCondition: !backup-husk
 	GrantPeriodicCondition@rebuild:
 		Condition: buildingrebirth
-		CooldownDuration: 60
+		CooldownDuration: 100
 		PauseOnCondition: chronobeamed
 	TransformOnCondition@buildingrebirth:
 		RequiresCondition: buildingrebirth
@@ -247,7 +265,7 @@ cabal_avatar_backup:
 		TurnSpeed: 0
 		Speed: 0
 	Health:
-		HP: 2500000
+		HP: 500000
 	Repairable:
 		HpPerStep: 5000
 	Voiced:
@@ -261,6 +279,10 @@ cabal_avatar_backup:
 		MoveSequence: run
 		ValidMovementTypes: Horizontal, Turn
 	-SpawnActorOnDeath@backup:
+	GrantCondition@BackupHusk:
+		Condition: backup-husk
+	AttackFrontal:
+		RequiresCondition: !backup-husk
 	GrantPeriodicCondition@rebuild:
 		Condition: buildingrebirth
 		CooldownDuration: 500

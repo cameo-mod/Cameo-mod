@@ -6600,7 +6600,7 @@
     },
     "speed": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Mobile.Speed",
-     "v": "60"
+     "v": "75"
     },
     "turn_speed": {
      "src": "mods/cameo/ContentPacks/TiberianSun/CABAL/yaml/vehicles.yaml#Mobile.TurnSpeed",

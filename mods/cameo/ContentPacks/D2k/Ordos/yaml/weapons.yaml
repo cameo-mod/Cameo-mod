@@ -26,6 +26,9 @@ HeavyOrdosCombatTankCannon:
 	Warhead@CannonHE_Medium:
 		PercentageScale: 10000
 		Damage: 10000
+		Versus:
+			Heavy: 142
+			Superheavy: 132
 HeavyOrdosCombatTankRockets:
 	Inherits@missilerole: ^Warhead_MissileAP_Heavy
 	Inherits@proj: ^Projectile_Missile_Heavy_D2K
@@ -77,6 +80,10 @@ HeavyOrdosCombatTankRockets:
 	Warhead@CannonHE_Medium:
 		PercentageScale: 2499
 		Damage: 56000
+		Versus:
+			Heavy: 146
+			Superheavy: 135
+			None: 85
 	InvalidTargets: wall
 	Warhead@MediumChemicalWeaponPercentage: AreaDamagePercentage
 		ValidTargets: Ground, Water
@@ -401,7 +408,13 @@ HeavyOrdosCombatTankRockets:
 			SubmarineHeavy: 7
 		Falloff: 100, 45, 18
 		Range: 0, 233, 466
-	Warhead@CannonAP:
+	Warhead@CannonAP: AreaDamage
+		Versus:
+			Superheavy: 76
+			Heavy: 86
+			Medium: 105
+			None: 98
+			Flak: 92
 		ValidTargets: Ground, Water
 		Damage: 120000
 		PercentageScale: 2000
@@ -467,9 +480,9 @@ HeavyOrdosCombatTankRockets:
 			REFLECTOR: 75
 			ARMOR: 70
 			Shield: 144
-			Superheavy: 144
-			Heavy: 142
-			Medium: 141
+			Superheavy: 76
+			Heavy: 86
+			Medium: 105
 			Light: 138
 			Scout: 137
 			Concrete: 136
@@ -477,8 +490,8 @@ HeavyOrdosCombatTankRockets:
 			Wood: 127
 			Plate: 89
 			Heroic: 85
-			Flak: 84
-			None: 80
+			Flak: 92
+			None: 98
 			Spaceship: 71
 			Helicopter: 70
 			Bomber: 60
@@ -795,9 +808,9 @@ HeavyOrdosCombatTankRockets:
 			REFLECTOR: 75
 			ARMOR: 70
 			Shield: 144
-			Superheavy: 144
-			Heavy: 142
-			Medium: 141
+			Superheavy: 76
+			Heavy: 86
+			Medium: 105
 			Light: 138
 			Scout: 137
 			Concrete: 136
@@ -805,8 +818,8 @@ HeavyOrdosCombatTankRockets:
 			Wood: 127
 			Plate: 89
 			Heroic: 85
-			Flak: 84
-			None: 80
+			Flak: 92
+			None: 98
 			Spaceship: 71
 			Helicopter: 70
 			Bomber: 60
@@ -1135,9 +1148,9 @@ HeavyOrdosCombatTankRockets:
 			REFLECTOR: 75
 			ARMOR: 70
 			Shield: 144
-			Superheavy: 144
-			Heavy: 142
-			Medium: 141
+			Superheavy: 76
+			Heavy: 86
+			Medium: 105
 			Light: 138
 			Scout: 137
 			Concrete: 136
@@ -1145,8 +1158,8 @@ HeavyOrdosCombatTankRockets:
 			Wood: 127
 			Plate: 89
 			Heroic: 85
-			Flak: 84
-			None: 80
+			Flak: 92
+			None: 98
 			Spaceship: 71
 			Helicopter: 70
 			Bomber: 60

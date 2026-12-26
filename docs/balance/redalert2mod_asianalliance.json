@@ -4657,15 +4657,12 @@
       "requires": "!rank-elite",
       "slot": "Armament@PRIMARY",
       "versus_templates": [
-       "^Warhead_CannonHE_Heavy",
-       "^Projectile_Shell_Heavy",
-       "^Effect_Apoc_AP_RA2",
-       "^Effect_Flame_Heavy"
+       "AsianSinglePlasma"
       ],
       "warheads": [
        "^Warhead_CannonHE_Heavy"
       ],
-      "weapon": "AsianSinglePlasma",
+      "weapon": "AsianFieldPlasma",
       "weapon_class_source": "template"
      },
      {
@@ -4738,15 +4735,12 @@
       "requires": "rank-elite",
       "slot": "Armament@ELITE",
       "versus_templates": [
-       "^Warhead_CannonHE_Heavy",
-       "^Projectile_Shell_Heavy",
-       "^Effect_Apoc_AP_RA2",
-       "^Effect_Flame_Heavy"
+       "AsianSinglePlasma_elite"
       ],
       "warheads": [
        "^Warhead_CannonHE_Heavy"
       ],
-      "weapon": "AsianSinglePlasma_elite",
+      "weapon": "AsianFieldPlasma_elite",
       "weapon_class_source": "template"
      },
      {

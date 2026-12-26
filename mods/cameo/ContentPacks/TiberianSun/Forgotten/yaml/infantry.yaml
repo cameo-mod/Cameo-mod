@@ -662,7 +662,7 @@ forgotten_chemsprayinfantry:
 	ChangesHealth@SelfHealing:
 		Step: 64
 	Armament@PRIMARY:
-		Weapon: TSChemspray
+		Weapon: TSChemInfantrySpray
 		LocalOffset: 341,0,256
 		MuzzleSequence: muzzle
 		RequiresCondition: !forgotten_upgrade_chemicalweapons

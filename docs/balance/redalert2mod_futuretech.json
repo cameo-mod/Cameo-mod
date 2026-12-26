@@ -6398,7 +6398,7 @@
     "buildable": true,
     "cost": {
      "src": "mods/cameo/ContentPacks/RedAlert2Mod/FutureTech/yaml/vehicles.yaml#Valued.Cost",
-     "v": "1600"
+     "v": "1450"
     },
     "design": {
      "category": "Vehicles",

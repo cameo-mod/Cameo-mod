@@ -180,12 +180,12 @@ asianalliance_plasmatrooper:
 		Step: 64
 	Armament@PRIMARY:
 		Name: primary
-		Weapon: AsianSinglePlasma
+		Weapon: AsianFieldPlasma
 		LocalOffset: 427,0,341
 		RequiresCondition: !rank-elite
 	Armament@ELITE:
 		Name: primary
-		Weapon: AsianSinglePlasma_elite
+		Weapon: AsianFieldPlasma_elite
 		LocalOffset: 427,0,341
 		RequiresCondition: rank-elite
 	Armament@GARRISONED:

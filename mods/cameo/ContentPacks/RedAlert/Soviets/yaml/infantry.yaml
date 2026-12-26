@@ -467,7 +467,7 @@ ra1_soviets_firerocketsoldier:
 	Mobile:
 		Speed: 48
 	Armament@PRIMARY:
-		Weapon: ra1_soviets_firerocketsoldier_firerockets
+		Weapon: SovietInfernoField
 		LocalOffset: 256,43,341
 		FireDelay: 5
 		RequiresCondition: !ra1_soviets_upgrade_scorchedearth
@@ -476,7 +476,7 @@ ra1_soviets_firerocketsoldier:
 		Weapon: ra1_soviets_firerocketsoldier_firerockets
 		RequiresCondition: !ra1_soviets_upgrade_scorchedearth
 	Armament@Upgrade:
-		Weapon: ra1_soviets_firerocketsoldier_firerocketsthermobaric
+		Weapon: SovietInfernoFieldScorched
 		LocalOffset: 256,43,341
 		FireDelay: 5
 		RequiresCondition: ra1_soviets_upgrade_scorchedearth

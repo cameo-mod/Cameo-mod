@@ -599,6 +599,8 @@ cabal_berserker:
 	Inherits@VehicleTurnRateInfantry: ^VehicleTurnRateInfantry
 	Selectable:
 		Bounds: 600, 600, 0, 0
+	AutoTarget:
+		ScanRadius: 10
 	Valued:
 		Cost: 10000
 	Tooltip:
@@ -612,7 +614,7 @@ cabal_berserker:
 		BuildLimit: 1
 		Description: actor_cabal_berserker.description
 	Mobile:
-		Speed: 60
+		Speed: 75
 		TurnSpeed: 24
 		PauseOnCondition: disabled
 	Health:

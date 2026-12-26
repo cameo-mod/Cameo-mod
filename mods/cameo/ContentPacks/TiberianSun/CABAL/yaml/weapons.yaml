@@ -3020,6 +3020,10 @@ CabalLegionGun:
 	Warhead@Laser_Heavy_Flat:
 		ValidTargets: Ground, Water, Air
 		Damage: 120000
+		Versus:
+			Helicopter: 40
+			Fighter: 25
+			Bomber: 32
 		PercentageScale: 10000
 		PhysicalStateScale: 38
 ^CabalManticoreMissiles:
